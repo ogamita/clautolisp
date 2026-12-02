@@ -320,6 +320,22 @@ mouse, pan/zoom, coarse regen, offscreen-capable.
   (=cadgui-mdi-debug.md=) is prepared for Claude Desktop on thalassa to confirm
   on screen. Validated headless (=--mdi PREFIX=): =done=1; 2 prims=, driver runs
   continuously (INPUT/PARK ... DONE/DONE), =requests= list feeds =gui-await=.
+- DONE (2026-12-02, 2.5.15): clean terminal C-c for the live =--mdi= window.
+  Interrupting the running app from the terminal segfaulted: ECL's default
+  console-interrupt handler delivers an async interrupt to EVERY lisp thread,
+  and the document threads blocked in =park-mailbox-pop= (a with-lock region --
+  where the live driver now sits indefinitely) unwound the interrupt from the
+  wrong thread ("Attempted to give up lock ... not owned by process" ->
+  "write access to the environment while interrupts were disabled" -> invalid
+  memory access). Fix: =ecl_set_option(ECL_OPT_TRAP_SIGINT, 0)= before =cl_boot=
+  (ECL stops turning C-c into a per-thread lisp interrupt) PLUS our own
+  async-signal-safe handler that =_exit(130)=s straight to the OS, skipping the
+  ECL/Qt/Boehm teardown that crashes -- and =pthread_sigmask(SIG_UNBLOCK,SIGINT)=
+  in the main thread, because ECL's signal-handling thread otherwise blocks
+  SIGINT everywhere (without the unblock C-c was merely IGNORED, needing kill -9).
+  Verified: with both documents parked, a terminal SIGINT now exits rc=130 with
+  no lock/segfault/internal-error output (previously crashed; the intermediate
+  trap-only fix left it un-interruptible).
 - NEXT: window open/close/switch UI in the shell (open a new DocWindow, close
   one, focus a document -- the Qt chrome over the lifecycle, needs a display);
   grips/osnap/rubber-band + dynamic input (phase 3). The action-layer slices B-E

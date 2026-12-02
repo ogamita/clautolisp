@@ -73,6 +73,9 @@
 #include <cstring>
 #include <cmath>
 #include <climits>
+#include <csignal>
+#include <unistd.h>
+#include <pthread.h>
 
 // ---- embedded-ECL helpers ------------------------------------------------
 static cl_object eval_str(const char *code) {
@@ -405,6 +408,20 @@ static std::string cadgui_clautolisp_root(const char *argv0) {
 }
 
 static void boot_ecl_and_load(int argc, char **argv) {
+    // Do NOT let ECL trap SIGINT. This is a MULTI-THREADED embedded GUI: ECL's
+    // console-interrupt handler delivers an async interrupt to EVERY lisp thread
+    // at once, including the document threads blocked in park-mailbox-pop (a
+    // with-lock region -- and the live driver now blocks there indefinitely).
+    // Unwinding that interrupt from the wrong thread tries to release a lock it
+    // does not own ("Attempted to give up lock ... not owned by process"), which
+    // then trips "write access to the environment while interrupts were disabled"
+    // and segfaults -- the messy crash a terminal C-c produced. For a windowed
+    // tool the right behaviour for C-c is to just terminate; leaving SIGINT at
+    // its default disposition does exactly that, cleanly. (Quit from the window
+    // as usual; this only governs an interrupt from the launching terminal.)
+    // Must precede cl_boot. SIGSEGV/SIGFPE trapping stays on (ECL turns those
+    // into lisp conditions, which is useful and not the trigger here).
+    ecl_set_option(ECL_OPT_TRAP_SIGINT, 0);
     cl_boot(argc, argv);
     eval_str("(progn (ext:set-limit (quote ext:binding-stack) (* 1024 1024 64))"
              "       (ext:set-limit (quote ext:frame-stack) (* 1024 1024))"
@@ -836,6 +853,31 @@ static int run_mdi_live(const std::string &grabPrefix) {
     return app.exec();
 }
 
+// Terminal C-c handling. With ECL_OPT_TRAP_SIGINT off (see boot_ecl_and_load)
+// ECL does not turn SIGINT into a per-thread lisp interrupt -- that cured the
+// lock/segfault crash -- but ECL's signal-handling thread still BLOCKS SIGINT in
+// every thread, so a terminal C-c was simply ignored (the app had to be kill
+// -9'd). So: install our own async-signal-safe handler that _exit()s straight to
+// the OS -- deliberately skipping ECL/Qt/Boehm teardown, which is exactly the
+// unwind that crashes when document threads are parked in a with-lock region --
+// and UNBLOCK SIGINT in the main thread (which runs Qt's event loop) so the
+// handler actually receives it. _exit(130) is the conventional "terminated by
+// SIGINT" status and is async-signal-safe (no stdio/malloc/lisp).
+extern "C" void cadgui_sigint_handler(int) { _exit(130); }
+
+static void install_sigint_quit() {
+    struct sigaction sa;
+    std::memset(&sa, 0, sizeof sa);
+    sa.sa_handler = cadgui_sigint_handler;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+    sigaction(SIGINT, &sa, nullptr);
+    sigset_t set;
+    sigemptyset(&set);
+    sigaddset(&set, SIGINT);
+    pthread_sigmask(SIG_UNBLOCK, &set, nullptr);   // deliver C-c to THIS thread
+}
+
 int main(int argc, char **argv) {
     std::string mode, file;
     for (int i = 1; i < argc; i++) {
@@ -852,6 +894,7 @@ int main(int argc, char **argv) {
     // 1. ECL + the base scene, all on the main thread BEFORE any runner starts
     //    (no concurrency yet, so main may touch the model here).
     boot_ecl_and_load(argc, argv);
+    install_sigint_quit();                        // terminal C-c -> clean _exit(130)
 
     if (mode == "--mdidemo") {                    // the multi-window path: the
         return run_mdi_demo(file);                // driver + input are pure Lisp
