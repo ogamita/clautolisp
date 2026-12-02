@@ -71,6 +71,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <cmath>
+#include <climits>
 
 // ---- embedded-ECL helpers ------------------------------------------------
 static cl_object eval_str(const char *code) {
@@ -366,6 +367,24 @@ static void start_runner() {
 }
 
 // ---- main ----------------------------------------------------------------
+// Locate the clautolisp subproject root (the directory holding clautolisp.asd)
+// for the non-frozen load path. Prefer CADGUI_CLAUTOLISP_DIR; otherwise derive
+// it from the executable's own location -- the binary is always at
+// <root>/cadgui/shell/cadgui-shell -- so "./cadgui-shell" works from any cwd
+// without an env var. Falls back to "." when argv0 cannot be resolved.
+static std::string cadgui_clautolisp_root(const char *argv0) {
+    const char *env = std::getenv("CADGUI_CLAUTOLISP_DIR");
+    if (env && *env) return std::string(env);
+    char buf[PATH_MAX];
+    if (argv0 && realpath(argv0, buf)) {
+        std::string p(buf);                      // .../cadgui/shell/cadgui-shell
+        std::string::size_type slash = p.find_last_of('/');
+        if (slash != std::string::npos)
+            return p.substr(0, slash) + "/../..";  // .../cadgui/shell -> .../ (root)
+    }
+    return ".";
+}
+
 static void boot_ecl_and_load(int argc, char **argv) {
     cl_boot(argc, argv);
     eval_str("(progn (ext:set-limit (quote ext:binding-stack) (* 1024 1024 64))"
@@ -392,8 +411,9 @@ static void boot_ecl_and_load(int argc, char **argv) {
     ecl_init_module(NULL, CADGUI_LIB_INIT);
     std::fprintf(stderr, "cadgui-shell: engine ready (frozen library).\n");
 #else
-    const char *root = std::getenv("CADGUI_CLAUTOLISP_DIR");
-    std::string asd = std::string(root ? root : ".") + "/clautolisp.asd";
+    std::string root = cadgui_clautolisp_root(argv[0]);
+    std::string asd = root + "/clautolisp.asd";
+    std::fprintf(stderr, "cadgui-shell: clautolisp root = %s\n", root.c_str());
     // ecl skill EC1: (require :asdf) BEFORE loading Quicklisp. (In this
     // environment Quicklisp upgrades ASDF to 3.3.7.3 regardless, but keeping
     // the order is still correct practice.) NOTE: this ECL cannot reuse a WARM
