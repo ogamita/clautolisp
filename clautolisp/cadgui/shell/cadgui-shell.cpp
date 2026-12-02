@@ -50,6 +50,7 @@
 #include <QtWidgets/QWidget>
 #include <QtWidgets/QLineEdit>
 #include <QtWidgets/QVBoxLayout>
+#include <QtWidgets/QPlainTextEdit>
 #include <QtGui/QPainter>
 #include <QtGui/QPixmap>
 #include <QtGui/QColor>
@@ -182,6 +183,24 @@ static BlockingQueue<Cmd>     g_cmdQueue;        // command line -> runner
 static std::atomic<bool>      g_awaiting{false}; // runner is blocked in getpoint
 static std::atomic<int>       g_pointRequests{0};// total getpoint/entsel requests so far
 static QWidget               *g_canvas = nullptr;
+
+// ---- the trace console (live --mdi) ---------------------------------------
+// A window that mirrors every traced action/command/message, so a tester (or an
+// agent looking at the screen) can see what the engine is doing without reading
+// the terminal. gui_log is thread-safe: it writes stderr and, if the console
+// exists, queues an append onto the Qt main thread. cadgui-gui-log exposes it to
+// the Lisp side (the driver loop and per-document hooks log through it).
+static QPlainTextEdit *g_console = nullptr;
+static void gui_log(const std::string &msg) {
+    std::fprintf(stderr, "[cadgui] %s\n", msg.c_str()); std::fflush(stderr);
+    if (g_console) {
+        QString line = QString::fromStdString(msg);
+        QMetaObject::invokeMethod(g_console, [line] {
+            if (g_console) g_console->appendPlainText(line);
+        }, Qt::QueuedConnection);
+    }
+}
+static cl_object cadgui_gui_log(cl_object s) { gui_log(lisp_string(s)); return ECL_NIL; }
 
 static void requestRepaint() {                   // ask the MAIN thread to repaint
     if (g_canvas)
@@ -571,6 +590,7 @@ static cl_object cadgui_mdi_publish(cl_object idx_obj) {
     std::snprintf(form, sizeof form,
                   "(clautolisp.cadgui:cadgui-doc-display-list (aref *mdi-docs* %d))", idx);
     std::vector<Prim> prims = pull_prims(form);
+    gui_log("doc " + std::to_string(idx) + " publish: " + std::to_string(prims.size()) + " prims");
     { std::lock_guard<std::mutex> g(dv->mutex); dv->prims = std::move(prims); }
     if (dv->canvas)
         QMetaObject::invokeMethod(dv->canvas, [dv] { if (dv->canvas) dv->canvas->update(); },
@@ -583,8 +603,21 @@ public:
     int idx = 0;
     View view;
     bool haveFit = false;
+    bool viewReady = false;
     QPointF cursorDev;
     MdiCanvas() { setMinimumSize(360, 300); setMouseTracking(true); }
+    // Give the view a sane default BEFORE any geometry exists, so the first
+    // getpoint clicks map to reasonable world coordinates. Without this the
+    // default view (scale 1, origin at the top-left corner) turned a click into
+    // world (devX, -devY) -- hundreds of units away -- so the first LINE landed
+    // far off and looked like nothing was drawn. A later fit-to-first-geometry
+    // (haveFit) still recentres once a line appears.
+    void ensureViewInit() {
+        if (!viewReady && width() > 0 && height() > 0) {
+            view.fit(-10, -10, 10, 10, width(), height(), 28);
+            viewReady = true;
+        }
+    }
     void feedPoint(double wx, double wy) {
         char form[220];
         std::snprintf(form, sizeof form,
@@ -595,7 +628,14 @@ public:
 protected:
     void mousePressEvent(QMouseEvent *e) override {
         if (e->button() == Qt::LeftButton) {
-            QPointF w = view.toWorld(e->position().x(), e->position().y());
+            ensureViewInit();
+            double dx = e->position().x(), dy = e->position().y();
+            QPointF w = view.toWorld(dx, dy);
+            char buf[160];
+            std::snprintf(buf, sizeof buf,
+                "doc %d click: dev=(%.1f,%.1f) world=(%.4g,%.4g) viewReady=%d haveFit=%d",
+                idx, dx, dy, w.x(), w.y(), (int)viewReady, (int)haveFit);
+            gui_log(buf);
             feedPoint(w.x(), w.y());             // a click answers a getpoint
         } else if (e->button() == Qt::MiddleButton) { panning = true; panFrom = e->position(); }
     }
@@ -612,6 +652,7 @@ protected:
         view.zoomAt(e->position(), (e->angleDelta().y() > 0) ? 1.15 : 1.0/1.15); update();
     }
     void paintEvent(QPaintEvent *) override {
+        ensureViewInit();                        // sane view even before geometry
         std::vector<Prim> prims;
         { std::lock_guard<std::mutex> g(g_mdidocs[idx]->mutex); prims = g_mdidocs[idx]->prims; }
         if (!haveFit && !prims.empty()) {        // first content -> fit
@@ -653,6 +694,7 @@ public:
             if (s.empty()) return;
             // feed the TYPED command to this document (escape embedded quotes)
             std::string esc; for (char c : s) { if (c=='"'||c=='\\') esc.push_back('\\'); esc.push_back(c); }
+            gui_log("doc " + std::to_string(idx) + " command: " + s);
             std::string form = "(clautolisp.cadgui:cadgui-doc-feed *mdi-ws* (aref *mdi-docs* "
                                + std::to_string(idx) + ") \"" + esc + "\")";
             eval_str(form.c_str());
@@ -668,16 +710,22 @@ static const char *MDI_LIVE_SETUP =
   "  (defparameter *mdi-docs*"
   "    (vector"
   "      (clautolisp.cadgui:cadgui-open-document *mdi-ws* :a"
-  "        (lambda (h) (clautolisp.cadgui:cadgui-document-command-loop h (lambda () (cadgui-mdi-publish 0)))))"
+  "        (lambda (h) (clautolisp.cadgui:cadgui-document-command-loop h"
+  "          (lambda () (cadgui-gui-log (format nil \"doc 0 after-command: ~a entities\""
+  "                       (length (clautolisp.cadgui:cadgui-doc-display-list (aref *mdi-docs* 0)))))"
+  "                     (cadgui-mdi-publish 0)))))"
   "      (clautolisp.cadgui:cadgui-open-document *mdi-ws* :b"
-  "        (lambda (h) (clautolisp.cadgui:cadgui-document-command-loop h (lambda () (cadgui-mdi-publish 1)))))))"
+  "        (lambda (h) (clautolisp.cadgui:cadgui-document-command-loop h"
+  "          (lambda () (cadgui-gui-log (format nil \"doc 1 after-command: ~a entities\""
+  "                       (length (clautolisp.cadgui:cadgui-doc-display-list (aref *mdi-docs* 1)))))"
+  "                     (cadgui-mdi-publish 1)))))))"
   "  (dotimes (i (length *mdi-docs*))"
   "    (clautolisp.cadgui:cadgui-workspace-launch *mdi-ws* (aref *mdi-docs* i))"
-  "    (format *error-output* \"~&mdi-setup: doc ~a step=~a~%\" i (clautolisp.cadgui:cadgui-workspace-drive-step *mdi-ws*)))"
-  "  (finish-output *error-output*)"
+  "    (cadgui-gui-log (format nil \"setup: doc ~a step=~a\" i (clautolisp.cadgui:cadgui-workspace-drive-step *mdi-ws*))))"
   "  (mp:process-run-function \"mdi-driver\""
   "    (lambda () (loop (let ((ev (clautolisp.cadgui:cadgui-workspace-drive-step *mdi-ws* 3)))"
-  "                       (format *error-output* \"~&mdi-live-driver: ~a~%\" ev) (finish-output *error-output*)"
+  "                       (cadgui-gui-log (format nil \"driver: ~a  requests=~a\" ev"
+  "                         (clautolisp.cadgui:cadgui-workspace-pending-requests *mdi-ws*)))"
   "                       (when (eq ev :timeout) (return)))))))";
 
 static int run_mdi_live(const std::string &grabPrefix) {
@@ -685,7 +733,8 @@ static int run_mdi_live(const std::string &grabPrefix) {
     if (headless) qputenv("QT_QPA_PLATFORM", QByteArrayLiteral("offscreen"));
     ecl_def_c_function(c_string_to_object("CADGUI-MDI-PUBLISH"),
                        (cl_objectfn_fixed)cadgui_mdi_publish, 1);
-    eval_str(MDI_LIVE_SETUP);
+    ecl_def_c_function(c_string_to_object("CADGUI-GUI-LOG"),
+                       (cl_objectfn_fixed)cadgui_gui_log, 1);
 
     int argc0 = 0; QApplication app(argc0, nullptr);
     const int N = 2;
@@ -699,6 +748,18 @@ static int run_mdi_live(const std::string &grabPrefix) {
         w->move(40 + i*420, 60); w->show();
         wins.push_back(w);
     }
+    if (!headless) {                             // a trace console mirrors every action/command/message
+        g_console = new QPlainTextEdit;
+        g_console->setReadOnly(true);
+        g_console->setWindowTitle("cadgui trace");
+        g_console->resize(860, 320);
+        g_console->move(40, 440);
+        g_console->show();
+    }
+    // Run the setup (defines the workspace, launches docs, starts the driver
+    // thread) AFTER the windows + console exist, so the driver's logs reach the
+    // console and publish has its DocViews.
+    eval_str(MDI_LIVE_SETUP);
     if (!headless) return app.exec();            // live: real windows on a display
 
     // Headless: TYPE a LINE command in each window's command line (exercising the
