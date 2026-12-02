@@ -578,6 +578,10 @@ struct DocView {
     int idx = 0;
 };
 static std::vector<DocView*> g_mdidocs;
+// Per-document "awaiting a point" flag, set from the driver thread via
+// cadgui-gui-await and read by MdiCanvas::paintEvent to show a crosshair +
+// prompt. An atomic so the GUI thread never has to call Lisp to learn the state.
+static std::atomic<bool> g_docAwait[16];
 
 // Called FROM the document's own thread (cadgui-document-command-loop's
 // after-command hook) -> pulls this document's model on the thread that owns it
@@ -595,6 +599,23 @@ static cl_object cadgui_mdi_publish(cl_object idx_obj) {
     if (dv->canvas)
         QMetaObject::invokeMethod(dv->canvas, [dv] { if (dv->canvas) dv->canvas->update(); },
                                   Qt::QueuedConnection);
+    return ECL_NIL;
+}
+
+// Called FROM the Lisp driver thread after each drive-step: records whether
+// document idx is currently awaiting a point, and (on a change) nudges that
+// document's canvas to repaint so the crosshair + "specify point:" prompt
+// appear or disappear. GUI-thread-safe -- touches only an atomic and posts a
+// queued repaint; it never evaluates Lisp from the Qt thread.
+static cl_object cadgui_gui_await(cl_object idx_obj, cl_object on_obj) {
+    int idx = (int)ecl_to_fixnum(idx_obj);
+    if (idx < 0 || idx >= 16) return ECL_NIL;
+    bool on  = (on_obj != ECL_NIL);
+    bool was = g_docAwait[idx].exchange(on);
+    if (was != on && idx < (int)g_mdidocs.size() && g_mdidocs[idx]->canvas) {
+        QWidget *c = g_mdidocs[idx]->canvas;
+        QMetaObject::invokeMethod(c, [c] { if (c) c->update(); }, Qt::QueuedConnection);
+    }
     return ECL_NIL;
 }
 
@@ -676,6 +697,13 @@ protected:
             if (poly.size()>=2) g.drawPolyline(poly.constData(), poly.size());
             else if (poly.size()==1) g.drawPoint(poly.first());
         }
+        if (idx >= 0 && idx < 16 && g_docAwait[idx].load()) {    // awaiting a point
+            g.setPen(QPen(QColor(255, 210, 90), 1.0, Qt::DashLine));
+            g.drawLine(QPointF(0, cursorDev.y()), QPointF(width(), cursorDev.y()));
+            g.drawLine(QPointF(cursorDev.x(), 0), QPointF(cursorDev.x(), height()));
+            g.setPen(QColor(255, 210, 90));
+            g.drawText(8, 18, "specify point:");
+        }
     }
 private:
     bool panning = false; QPointF panFrom;
@@ -723,10 +751,13 @@ static const char *MDI_LIVE_SETUP =
   "    (clautolisp.cadgui:cadgui-workspace-launch *mdi-ws* (aref *mdi-docs* i))"
   "    (cadgui-gui-log (format nil \"setup: doc ~a step=~a\" i (clautolisp.cadgui:cadgui-workspace-drive-step *mdi-ws*))))"
   "  (mp:process-run-function \"mdi-driver\""
-  "    (lambda () (loop (let ((ev (clautolisp.cadgui:cadgui-workspace-drive-step *mdi-ws* 3)))"
-  "                       (cadgui-gui-log (format nil \"driver: ~a  requests=~a\" ev"
-  "                         (clautolisp.cadgui:cadgui-workspace-pending-requests *mdi-ws*)))"
-  "                       (when (eq ev :timeout) (return)))))))";
+  "    (lambda () (loop"
+  "      (let ((ev (clautolisp.cadgui:cadgui-workspace-drive-step *mdi-ws* nil)))"  // nil => block; the live driver never exits on idle
+  "        (let ((reqs (clautolisp.cadgui:cadgui-workspace-pending-requests *mdi-ws*)))"
+  "          (cadgui-gui-log (format nil \"driver: ~a  requests=~a\" ev reqs))"
+  "          (dotimes (i (length *mdi-docs*))"
+  "            (let ((key (clautolisp.cadgui:cadgui-doc-key (aref *mdi-docs* i))))"
+  "              (cadgui-gui-await i (if (some (lambda (r) (eq (getf r :document) key)) reqs) t nil))))))))))";
 
 static int run_mdi_live(const std::string &grabPrefix) {
     const bool headless = !grabPrefix.empty();
@@ -735,6 +766,8 @@ static int run_mdi_live(const std::string &grabPrefix) {
                        (cl_objectfn_fixed)cadgui_mdi_publish, 1);
     ecl_def_c_function(c_string_to_object("CADGUI-GUI-LOG"),
                        (cl_objectfn_fixed)cadgui_gui_log, 1);
+    ecl_def_c_function(c_string_to_object("CADGUI-GUI-AWAIT"),
+                       (cl_objectfn_fixed)cadgui_gui_await, 2);
 
     int argc0 = 0; QApplication app(argc0, nullptr);
     const int N = 2;

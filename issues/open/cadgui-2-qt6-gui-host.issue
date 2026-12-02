@@ -294,6 +294,32 @@ mouse, pan/zoom, coarse regen, offscreen-capable.
   command loop now ends on ANY non-string read (:eof or :exit), so a parked
   document's thread unwinds cleanly when closed. Test: open two, list, see the
   current, close one, the other is untouched.
+- DONE (2026-12-02, 2.5.14): the LIVE =--mdi= window is now genuinely
+  interactive -- two shell-side fixes to the symptoms pjb hit on thalassa (the
+  engine path was already green headless). (1) *Driver no longer dies on idle*:
+  the =MDI_LIVE_SETUP= driver loop called =cadgui-workspace-drive-step= with a
+  3 s timeout and did =(when (eq ev :timeout) (return))=, so after ~3 s of no
+  input the driver THREAD exited and every later click/command was never
+  consumed (pjb's trace showed =driver: TIMEOUT= then nothing) -- no line ever
+  drew. Now it blocks forever (=drive-step *mdi-ws* nil=; =park-mailbox-pop= with
+  a nil timeout never returns =:timeout=), so the live driver runs for the life
+  of the window; the headless watchdog terminates independently via
+  =cadgui-workspace-all-finished-p=, so a blocking driver is safe there too.
+  (2) *getpoint feedback on the MDI canvas*: it showed no crosshair/prompt while
+  a document awaited a point, so it "didn't look like it was asking". Added
+  =g_docAwait[]= atomics + an ECL-callable =cadgui-gui-await= (registered like
+  =CADGUI-GUI-LOG=) that the driver loop sets per document from
+  =cadgui-workspace-pending-requests= after each step; =MdiCanvas::paintEvent=
+  draws a dashed crosshair at the cursor + "specify point:" when its flag is set
+  (never calls Lisp from the Qt thread -- just an atomic + a queued repaint).
+  Also this cycle: =build.sh= defaults =CXX= to =c++= (Apple-clang/libc++ to
+  match Homebrew Qt6; fixes the arm64 =QString::toStdString[abi:cxx11]= link
+  error), the ECL loader derives the clautolisp root from =argv[0]= via realpath
+  (fixes "Component clautolisp/cadgui not found" when run from =shell/=), and
+  =run.sh --mdi= launches live. A =clautolisp/test/= visual-debug session
+  (=cadgui-mdi-debug.md=) is prepared for Claude Desktop on thalassa to confirm
+  on screen. Validated headless (=--mdi PREFIX=): =done=1; 2 prims=, driver runs
+  continuously (INPUT/PARK ... DONE/DONE), =requests= list feeds =gui-await=.
 - NEXT: window open/close/switch UI in the shell (open a new DocWindow, close
   one, focus a document -- the Qt chrome over the lifecycle, needs a display);
   grips/osnap/rubber-band + dynamic input (phase 3). The action-layer slices B-E
