@@ -301,6 +301,11 @@ separate binary for tool integrators.
   carry a trailing ~(100 . "AcDbObject")~. All measured on AutoCAD 2022
   and BricsCAD V25 / V26. user-manual § /DXF pointer group codes under
   cador/.
+- *A moved or copied checkout builds LibreDWG again* (2.4.36):
+  =make build-libredwg= (and so =make install=) discards a LibreDWG build
+  directory configured in another location and configures afresh, where
+  cmake used to stop with /The current CMakeCache.txt directory ... is
+  different than the directory ... where CMakeCache.txt was created/.
 - *The shipped LibreDWG reports its own version* (2.2.230): =LibreDWG
   0.14= (its =PACKAGE_VERSION=, =dwg_api_version_string()=, and the
   =999= comment of the DXF it writes), where it used to report
