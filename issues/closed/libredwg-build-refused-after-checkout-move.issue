@@ -1,0 +1,43 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: libredwg-build-refused-after-checkout-move — cmake refuses the libredwg build directory once the checkout is moved
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: claude/focused-maxwell-rpubih
+
+* Symptom
+
+After moving a checkout (=~/src/clautolisp= -> =~/src/ogamita/clautolisp=),
+=make install= fails in =build-libredwg=:
+
+#+begin_example
+cmake -DCMAKE_C_COMPILER=[/usr/bin/cc]
+CMake Error: The current CMakeCache.txt directory .../ogamita/clautolisp/clautolisp/third-party/libredwg/build/CMakeCache.txt
+is different than the directory .../src/clautolisp/clautolisp/third-party/libredwg/build where CMakeCache.txt was created.
+CMake Error: The source ".../ogamita/clautolisp/.../libredwg/CMakeLists.txt" does not match the source
+".../src/clautolisp/.../libredwg/CMakeLists.txt" used to generate cache.  Re-run cmake with a different source directory.
+#+end_example
+
+* Cause
+
+=clautolisp/third-party/libredwg/build/= is an untracked build product inside
+the submodule's working tree (it is not in git), so it travels with the
+checkout. cmake records the absolute build and source directories in
+=CMakeCache.txt= and refuses a cache whose recorded directories are not the
+current ones. =build-libredwg.sh= reset the cache only when the COMPILER
+changed.
+
+* Resolved (clautolisp 2.4.36)
+
+=clautolisp/drawing-dwg/reset-stale-cmake-build.sh BUILD SOURCE= runs before
+configure: when =CMAKE_CACHEFILE_DIR= or =CMAKE_HOME_DIRECTORY= does not name
+the current directory (compared by identity with =test -ef=, so a symlinked
+path to the same directory is kept, and a vanished old location counts as
+elsewhere), the whole build directory is discarded -- the generated Makefiles
+and dependency files name the old paths too -- and configured afresh. A moved
+tree costs one full LibreDWG rebuild. Test: =make -C clautolisp
+test-libredwg-relocated-build= (=drawing-dwg/tests/relocated-build-test.sh=);
+also checked against real cmake (configure, move the tree, reconfigure).
+
+Workaround for older versions: =rm -rf clautolisp/third-party/libredwg/build=.

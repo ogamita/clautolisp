@@ -162,7 +162,7 @@ MAN_FILES := $(wildcard documentation/man/*.1) \
         test-shipped-interrupt test-shipped-interrupt-ccl \
         check-docstrings spec-symbols operator-availability check-operator-availability \
         build build-sbcl build-ccl probe-check \
-        submodules build-libredwg test-libredwg-compiler-path \
+        submodules build-libredwg test-libredwg-compiler-path test-libredwg-relocated-build \
         build-read-autolisp-sbcl build-read-autolisp-ccl \
         build-clautolisp-sbcl build-clautolisp-ccl \
         run-file-compat run-file-compat-sbcl run-file-compat-ccl \
@@ -247,6 +247,9 @@ build-libredwg: submodules  ## Build the vendored libredwg submodule + the CFFI 
 
 test-libredwg-compiler-path:
 	drawing-dwg/tests/compiler-runtime-path-test.sh
+
+test-libredwg-relocated-build:  ## A libredwg build directory configured in another checkout location is discarded, not refused by cmake.
+	drawing-dwg/tests/relocated-build-test.sh
 
 test: test-checkout-registry test-sbcl test-installed-libraries
 
