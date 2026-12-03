@@ -148,7 +148,7 @@ for the catalogue.
 Declared terminal-IO encoding. Accepted-and-ignored on the
 terminal side (line-buffered by default).
 .TP
-.BR \-Ereplacement " " \fIR\fR ", " \-\-encoding\-replacement " " \fIR\fR
+.BR \-Ereplacement\-out " " \fIR\fR ", " \-\-encoding\-replacement\-out " " \fIR\fR
 What a clautolisp write puts in place of a character its encoding cannot
 hold: one character, or
 .BR error ", " low\-byte ", " best\-fit ", " escape .
@@ -157,12 +157,27 @@ Default: the dialect's. Per situation:
 and
 .BR \-Eterminal\-out\-replacement " (" \-\-terminal\-output\-encoding\-replacement ).
 Transmitted to the clautolisp engine (in-process: the
-.B *AUTOLISP-ENCODING-REPLACEMENT*
+.B *AUTOLISP-ENCODING-REPLACEMENT-OUT*
 globals; subprocess: the same options on its command line). Under
 .BR \-\-autocad " / " \-\-bricscad
 ignored, with a warning: each CAD writes such a character its own way.
 See
 .BR clautolisp (1).
+.TP
+.BR \-Ereplacement\-in " " \fIR\fR ", " \-\-encoding\-replacement\-in " " \fIR\fR
+What a clautolisp
+.B load
+or
+.B open
+reads in place of bytes its encoding cannot decode: one character, or
+.B error
+(the default) or
+.BR low\-byte .
+Transmitted to the clautolisp engine like
+.BR \-Ereplacement\-out
+.RB ( *AUTOLISP-ENCODING-REPLACEMENT-IN* );
+ignored, with a warning, under
+.BR \-\-autocad " / " \-\-bricscad .
 .SS CAD-specific options
 .TP
 .BR \-\-dwg " " \fIFILE\fR
@@ -563,9 +578,13 @@ is
 .BR ENCODING ,
 the per-situation
 .BI SITUATION [_ DIR ]_ENCODING
-and the three
-.B *ENCODING_REPLACEMENT
-variables.
+the
+.BR ENCODING_REPLACEMENT_OUT ,
+.B FILE_WRITE_ENCODING_REPLACEMENT
+and
+.B TERMINAL_OUT_ENCODING_REPLACEMENT
+variables, and
+.BR ENCODING_REPLACEMENT_IN .
 .B ALFE_CAD
 and
 .B ALFE_BACKEND_VARIANT
