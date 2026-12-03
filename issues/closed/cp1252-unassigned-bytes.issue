@@ -1,0 +1,92 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cp1252-unassigned-bytes -- windows-1252 sources holding 0x81 0x8D 0x8F 0x90 0x9D stop clautolisp, not the CAD
+#+STATUS: DONE
+#+PRIORITY: P1
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: fix-cp1252-undefined-bytes
+#+DATE: 2026-12-03
+
+* Symptom
+
+Found running the SCHME test harness (=make test-epure-alfe
+CAD=clautolisp=, clautolisp 2.4.33, Windows 11, SBCL build). The harness
+loads every source with =-Esource WINDOWS-1252=, as BricsCAD reads a source
+without a byte-order mark in the ANSI code page. One source,
+=LSP/fonctions-utilitaires/technique/unicode.lsp=, is UTF-8; its comments
+hold the right double quote U+201D, the bytes E2 80 9D. The load stopped:
+
+: AutoLISP builtin LOAD signaled an error: :CP1252 stream decoding error on
+:   #<SB-SYS:FD-STREAM for "file ...\unicode.lsp">: the octet sequence #(157) cannot be decoded.
+
+About 130 other UTF-8 sources of the same tree loaded, because their bytes
+avoid the five that windows-1252 leaves unassigned: 0x81, 0x8D, 0x8F, 0x90,
+0x9D.
+
+* Vendor behaviour (measured)
+
+Windows does not refuse these bytes. Its own code-page 1252 decoder, which
+BricsCAD and AutoCAD read ANSI files with, maps them to the C1 controls. Measured
+on Windows 11 (PowerShell 5.1, .NET Framework, which calls the OS
+tables):
+
+#+begin_src powershell
+$e = [System.Text.Encoding]::GetEncoding(1252)
+foreach ($b in 0x81,0x8D,0x8F,0x90,0x9D,0x80) {
+  "{0:X2} -> U+{1:X4}" -f $b, [int]$e.GetString([byte[]]($b))[0] }
+#+end_src
+
+: 81 -> U+0081
+: 8D -> U+008D
+: 8F -> U+008F
+: 90 -> U+0090
+: 9D -> U+009D
+: 80 -> U+20AC
+
+The WHATWG Encoding standard specifies windows-1252 the same way. So the CAD
+loads the file, with its comments garbled.
+
+* Cause
+
+clautolisp had three windows-1252 decoders. They did not agree:
+
+- babel's tables, used by =decode-autocad-source-octets= and by alfe's
+  =-Esource= transcoding, map the five bytes to U+0081 ... U+009D;
+- the single-octet fallback codec (CCL, ECL), built from babel's tables,
+  does too;
+- SBCL's native =:cp1252= codec, which =open-with-external-format= used
+  wherever the host ships the encoding, signals
+  =SB-INT:STREAM-DECODING-ERROR=. Writing (chr 157) signalled the
+  matching encoding error.
+
+So the same =-Esource windows-1252= load worked on CCL and failed on SBCL.
+
+* Resolution -- clautolisp 2.4.37 / alfe 2.4.37 / read-autolisp 2.4.18
+
+=*host-codec-overridden-encodings*= (=autolisp-reader/source/external-format.lisp=)
+lists =:cp1252= / =:windows-1252=. =external-format-fallback= now routes
+them through clautolisp's own single-octet codec on every host, SBCL
+included, so =load= with an encoding and =open= read and write the five
+bytes as the C1 controls, as Windows does. =character-encodable-p= already
+answered from the same tables, so the replacement policy
+(encoding-replacement-character-option) now agrees with what the stream
+writes.
+
+The codec now also honours a designator's =:replacement= (=(open f "w"
+"(:cp1252 :replacement #\\?)")=), which SBCL's native codec did and the
+fallback ignored: a character the encoding cannot hold is written as the
+replacement, and an unmapped byte reads as it. On CCL and ECL this was
+already the fallback path, so the option is honoured there for the first time.
+
+Only windows-1252 is listed. It is the code page measured. The other
+Windows code pages do not all fill their holes with C1 controls (some use
+private-use code points), so they keep the host codec until measured.
+
+* Tests
+
+- =read-file-as-cp1252-decodes-every-byte-like-windows= (autolisp-reader):
+  a file holding the five bytes and a UTF-8 U+201D, decoded with
+  =:cp1252= and =(:cp1252 :newline :crlf)=, then read.
+- =cp1252-open-maps-unassigned-bytes-like-windows= (builtins-core):
+  =open= in "CP-1252" writes each of U+0081 ... U+009D as its byte and
+  reads it back.

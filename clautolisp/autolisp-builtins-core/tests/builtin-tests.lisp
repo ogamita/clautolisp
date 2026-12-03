@@ -7530,6 +7530,22 @@ the low half."
   (uiop:with-temporary-file (:pathname path :type "txt" :keep nil)
     (is (equal '(#x80) (%open-and-read-octets path "WINDOWS-1252" 8364)))))
 
+(test cp1252-open-maps-unassigned-bytes-like-windows
+  ;; 0x81 0x8D 0x8F 0x90 0x9D are unassigned in windows-1252; Windows maps
+  ;; them to and from the C1 controls U+0081 ... U+009D (MultiByteToWideChar
+  ;; / WideCharToMultiByte, measured on Windows 11), so they round-trip
+  ;; instead of stopping the program -- on SBCL too, whose own :CP1252 codec
+  ;; refuses them (cp1252-unassigned-bytes.issue).
+  (reset-autolisp-symbol-table)
+  (dolist (byte '(#x81 #x8D #x8F #x90 #x9D))
+    (uiop:with-temporary-file (:pathname path :type "txt" :keep nil)
+      (is (equal (list byte) (%open-and-read-octets path "CP-1252" byte))
+          "U+~4,'0X written as CP-1252" byte))
+    (uiop:with-temporary-file (:pathname path :type "txt" :keep nil)
+      (let ((result (%encoding-roundtrip path "WINDOWS-1252" byte)))
+        (is (eql byte result)
+            "byte ~2,'0X read back as ~S" byte result)))))
+
 (test cross-dialect-encoding-roundtrip-table
   ;; Every row runs on every host. The CP-1252 rows used to be SKIPped on
   ;; a CL with no windows-1252 codec (CCL ships none); the built-in
