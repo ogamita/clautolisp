@@ -1053,16 +1053,24 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
         do (let* ((name (%command-name (first tokens)))
                   (handler (and name (gethash name *cador-commands*)))
                   (lisp (and name (not handler) (%registered-lisp-command host name))))
+             ;; undo.lisp: a top-level command is one undo step.
+             (when (and (or handler lisp) (zerop *cador-command-nesting*))
+               (funcall 'cador-undo-record-command host name))
              (cond (handler
                     (multiple-value-bind (rest ok)
-                        (handler-case (values (funcall handler host (rest tokens)) t)
+                        (handler-case (values (let ((*cador-command-nesting*
+                                                      (1+ *cador-command-nesting*)))
+                                                (funcall handler host (rest tokens)))
+                                              t)
                           (error (condition)
                             (%command-notice host "~A failed: ~A" name condition)
                             (values nil nil)))
                       (unless ok (return))
                       (setf tokens rest)))
                    ;; A LISP command: its own errors are the program's to see.
-                   (lisp (setf tokens (%run-lisp-command host lisp (rest tokens))))
+                   (lisp (setf tokens (let ((*cador-command-nesting*
+                                              (1+ *cador-command-nesting*)))
+                                        (%run-lisp-command host lisp (rest tokens)))))
                    (t
                     (when name (%command-notice host "unknown command ~A" name))
                     (return)))))

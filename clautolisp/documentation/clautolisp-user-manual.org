@@ -1653,6 +1653,36 @@ provides that surface through the host backend:
   translated to the base point, out of model space. A leading ~-~ is
   part of the command's *name* (each console form is defined
   explicitly), unlike the ~.~ / ~_~ prefixes which are modifiers.
+- *Undo groups, marks and U* (since 2.4.39). Each document keeps an undo
+  history:
+  - ~(vla-startundomark doc)~ / ~(vla-endundomark doc)~ and
+    ~(command "._undo" "_begin")~ / ~"_end"~ open and close a group.
+    Groups nest by count: only the outermost pair counts, and ~UNDOCTL~
+    bit 8 is set while one is open.
+  - ~(command "._undo" "_mark")~ places a mark; ~UNDOMARKS~ counts them.
+  - ~(command "._u")~ (or ~"._undo" "1"~, ~"._undo" n~) undoes the last
+    step: a closed group, or else the last top-level command (the
+    commands a LISP command runs make one step with it).
+  - ~(command "._undo" "_back")~ undoes back to the last mark and removes
+    it. With no mark it undoes everything recorded; an optional ~"_No"~
+    answer cancels.
+  - ~UNDO _Control _None~ / ~_One~ / ~_All~ and ~UNDO _Auto~ set ~UNDOCTL~
+    bits 1, 2 and 4.
+
+  An undo restores the drawing database: entities, xdata, dictionaries and
+  xrecords, symbol tables, block definitions, and the system variables
+  saved in the drawing (the application's, such as ~CMDECHO~, are not). A
+  surviving entity keeps its ename, and selection sets still hold it. An
+  entity created since the step reads as erased (~entget~ gives ~nil~).
+  Handles are never reused.
+
+  Each step holds a copy of the drawing, so a document keeps its last 50
+  command or group steps. Marks and the open group are always kept.
+  SPEC-UNCERTAIN (not yet measured on the vendors): nested ~UNDO _Begin~
+  counts, where AutoCAD documents it as closing the open group and
+  opening a new one. Also unmeasured: what ~U~ does at a mark (cador steps
+  over it), and LISP changes made outside any command or group, which
+  belong to the previous command's step.
 - Entity ActiveX *properties* read and write the entity's DXF groups:
   on an entity-backed VLA-object, ~TextString~ / ~TagString~ /
   ~Layer~ / ~Color~ / ~Height~ / ~Rotation~ (radians, the entget

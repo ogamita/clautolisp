@@ -136,6 +136,15 @@ clautolisp is a Common-Lisp-hosted AutoLISP interpreter shipped as a
 standalone CLI. read-autolisp is its tokenizer/reader available as a
 separate binary for tool integrators.
 
+- *cador has undo* (2.4.39, cador host): =Document.StartUndoMark= /
+  =EndUndoMark= and =UNDO _Begin= / =_End= open and close undo groups
+  (=UNDOCTL= bit 8 is set while one is open), =UNDO _Mark= places a mark
+  (=UNDOMARKS=), and =U=, =UNDO n= and =UNDO _Back= put the drawing back:
+  entities, xdata, dictionaries, tables and the drawing's system variables.
+  =(vla-startundomark doc)= used to fail with "has no method named
+  STARTUNDOMARK", and =UNDOCTL= was a constant 53. See the manual,
+  /Undo groups, marks and U/.
+
 - *The installed ASDF systems carry the data their sources read* (2.4.35):
   =make install-libraries= (and the release-libraries artefact) installed
   only =.lisp= / =.asd=, so a clautolisp loaded from =$PREFIX= with

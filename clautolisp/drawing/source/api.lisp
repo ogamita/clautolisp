@@ -116,6 +116,86 @@ does not affect the original."
              (drawing-objects drawing))
     new))
 
+(defun %restore-hash-in-place (live snapshot assign)
+  "Make hash-table LIVE hold SNAPSHOT's keys: an object LIVE already holds
+under a key keeps its identity and takes the snapshot's contents through
+ASSIGN (LIVE-OBJECT SNAPSHOT-OBJECT); a key only SNAPSHOT has takes the
+snapshot's object; a key only LIVE has is dropped. Returns the dropped
+objects."
+  (let ((dropped '()))
+    (maphash (lambda (key object)
+               (unless (nth-value 1 (gethash key snapshot))
+                 (push object dropped)))
+             live)
+    (let ((kept (make-hash-table :test (hash-table-test live))))
+      (maphash (lambda (key object)
+                 (multiple-value-bind (current presentp) (gethash key live)
+                   (setf (gethash key kept)
+                         (if (and presentp assign)
+                             (progn (funcall assign current object) current)
+                             object))))
+               snapshot)
+      (clrhash live)
+      (maphash (lambda (key object) (setf (gethash key live) object)) kept))
+    dropped))
+
+(defun %assign-entity (live snapshot)
+  (setf (entity-handle-kind live)      (entity-handle-kind snapshot)
+        (entity-handle-block live)     (entity-handle-block snapshot)
+        (entity-handle-layer live)     (entity-handle-layer snapshot)
+        (entity-handle-data live)      (entity-handle-data snapshot)
+        (entity-handle-deleted-p live) (entity-handle-deleted-p snapshot)
+        (entity-handle-object-p live)  (entity-handle-object-p snapshot)))
+
+(defun %assign-record (live snapshot)
+  (setf (symbol-table-record-kind live) (symbol-table-record-kind snapshot)
+        (symbol-table-record-name live) (symbol-table-record-name snapshot)
+        (symbol-table-record-data live) (symbol-table-record-data snapshot)))
+
+(defun restore-drawing (drawing snapshot &key (header-variable-p (constantly t)))
+  "Put DRAWING back in the state SNAPSHOT (a COPY-DRAWING of it) recorded:
+the undo of a drawing database. DRAWING stays the same object, and so do
+the entity, table-record and header-cell objects both states hold (a
+selection set, an ename, a COM wrapper that refers to one still does); an
+entity created since the snapshot leaves the entity table and is marked
+deleted, so a stale reference to it reads as erased. The handle seed never
+goes back: a handle once handed out is not reused. Only the header cells
+whose name satisfies HEADER-VARIABLE-P are restored (the host keeps the
+application's variables out of a drawing's undo). SNAPSHOT is consumed:
+DRAWING takes over its objects. Returns DRAWING."
+  (dolist (entity (%restore-hash-in-place (drawing-entities drawing)
+                                          (drawing-entities snapshot)
+                                          #'%assign-entity))
+    (setf (entity-handle-deleted-p entity) t))
+  (setf (drawing-creation-order drawing) (drawing-creation-order snapshot)
+        (drawing-handle-seed drawing) (max (drawing-handle-seed drawing)
+                                           (drawing-handle-seed snapshot)))
+  (let ((live-tables (drawing-tables drawing)))
+    (maphash (lambda (kind table)
+               (let ((live (gethash kind live-tables)))
+                 (if live
+                     (%restore-hash-in-place live table #'%assign-record)
+                     (setf (gethash kind live-tables) table))))
+             (drawing-tables snapshot))
+    (maphash (lambda (kind table)
+               (unless (nth-value 1 (gethash kind (drawing-tables snapshot)))
+                 (clrhash table)))
+             live-tables))
+  (let ((live (drawing-header-variables drawing)))
+    (maphash (lambda (name cell)
+               (when (funcall header-variable-p name)
+                 (let ((current (gethash name live)))
+                   (if current
+                       (setf (sysvar-cell-value current) (sysvar-cell-value cell))
+                       (setf (gethash name live) cell)))))
+             (drawing-header-variables snapshot)))
+  (setf (drawing-named-object-dictionary drawing) (drawing-named-object-dictionary snapshot)
+        (drawing-root-dictionary-handle drawing) (drawing-root-dictionary-handle snapshot)
+        (drawing-classes drawing) (drawing-classes snapshot))
+  (%restore-hash-in-place (drawing-blocks drawing) (drawing-blocks snapshot) nil)
+  (%restore-hash-in-place (drawing-objects drawing) (drawing-objects snapshot) nil)
+  drawing)
+
 ;;; --- Entity introspection ---------------------------------------
 
 (defun %entity-raw (drawing handle)
