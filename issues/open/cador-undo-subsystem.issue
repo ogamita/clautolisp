@@ -1,0 +1,73 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cador-undo-subsystem — undo groups, marks and rollback in the cador host
+#+STATUS: OPEN
+#+PRIORITY: P2
+#+TYPE: feature
+#+DATE: 2026-12-04
+
+* Context
+
+SCHMS+ (branch =hotfix-pe-crash-script-interrompt-maj-auto=, commit
+=a89a10567=) corrected the test in =schms_transaction_undo_non_interactif=
+(=src-vlx/plateforme.lsp=): outside an undo group (UNDOCTL bit 8 clear) it
+now opens one with =(vla-startundomark doc)= and closes it with
+=(vla-endundomark doc)=; inside a group it places =(command "._undo" "_mark")=
+and rolls back with =(command "._undo" "_back")=, else with =(command-s "._U")=.
+
+Under clautolisp (host cador) every caller now errors out. SCHMS+ pipeline
+107984 / 108048, jobs =test-cad-activex:clautolisp:{linux,windows}=: 10 of 15
+tests are in ERROR/FAIL, all with the same message:
+
+: VLA-OBJECT AutoCAD.Document has no method named STARTUNDOMARK.
+
+(the four =sigfic-cad-activex-migration= migrations, the five
+=transactions= tests, =sigfic-cad-activex/migration-v4-preserve-ancrage-et-calque=).
+The same group passes 15/15 on BricsCAD (job 650147, pipeline 108048).
+Before the correction, the inverted condition sent the "no group" case to
+=(command "._undo" "_mark")=, which cador accepts silently: the tests passed
+by accident.
+
+* Observed gap (clautolisp 2.4.33, --host cador)
+
+#+begin_src lisp
+(vl-load-com)
+(setq d (vla-get-activedocument (vlax-get-acad-object)))
+(vl-catch-all-error-message (vl-catch-all-apply 'vla-startundomark (list d)))
+;; => "VLA-OBJECT AutoCAD.Document has no method named STARTUNDOMARK."
+(vlax-method-applicable-p d 'startundomark)   ; => nil   (BricsCAD/AutoCAD: T)
+(getvar "UNDOCTL")                            ; => 53, constant (sysvar-catalogue.lisp)
+#+end_src
+
+- =Document.StartUndoMark= / =Document.EndUndoMark= are not implemented.
+- =UNDOCTL= is a constant 53: bit 8 (undo group active) never changes, so code
+  cannot detect an open group.
+- No =UNDO= command semantics (=_Begin=, =_End=, =_Mark=, =_Back=) nor =U=:
+  nothing is recorded, nothing is rolled back.
+
+* Expected (AutoCAD / BricsCAD behaviour)
+
+- =StartUndoMark= / =UNDO _Begin= open a group (nestable, counted) and set
+  UNDOCTL bit 8; =EndUndoMark= / =UNDO _End= close it and clear the bit when
+  the outermost group closes.
+- =UNDO _Mark= sets a mark; =UNDO _Back= undoes back to the last mark.
+- =U= (or =UNDO 1=) undoes the last group (or the last command outside groups),
+  restoring the drawing database (entities, xdata, dictionaries/xrecords,
+  sysvars recorded per document).
+- =UNDOMARKS= reports the number of marks.
+
+* Scope / plan
+
+1. Minimal step (unblocks SCHMS+ non-rollback paths): implement
+   =StartUndoMark=/=EndUndoMark= and =UNDO _Begin/_End/_Mark= as group/mark
+   bookkeeping with a dynamic UNDOCTL bit 8 and UNDOMARKS, no database undo
+   yet. The =sigfic-cad-activex-migration= tests only need this.
+2. Full step: record database changes per group (cador already owns the
+   model) and implement =U=, =UNDO _Back=, =UNDO n=. The SCHMS+
+   =transactions= tests (=rollback_groupe_dannulation=, =rollback_checkpoint=,
+   =retourne_valeur_derreur=) need this.
+
+* Validation
+
+- Unit tests in cador for group nesting, UNDOCTL bit 8, marks, U/Back.
+- SCHMS+ =make test-cad-activex-alfe CAD=clautolisp= on the hotfix branch:
+  same results as BricsCAD (15/15).
