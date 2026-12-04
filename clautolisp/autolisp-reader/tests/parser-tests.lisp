@@ -123,6 +123,42 @@ turns into SOURCE-DECODING-ERROR. A U+FFFD the file really contains is kept."
         (when (probe-file path)
           (delete-file path))))))
 
+(test read-file-as-cp1252-decodes-every-byte-like-windows
+  "windows-1252 leaves 0x81 0x8D 0x8F 0x90 0x9D unassigned, but Windows'
+own decoder (MultiByteToWideChar, which BricsCAD and AutoCAD use to read an
+ANSI source) maps them to the C1 controls U+0081 ... U+009D instead of
+refusing them: a UTF-8 file read as windows-1252 -- the closing quote U+201D
+is E2 80 9D -- must load as it does in the CAD, not stop on the 0x9D byte
+(cp1252-unassigned-bytes.issue). Every host, every line-ending variant."
+  (let ((path (merge-pathnames #P"autolisp-reader-cp1252-unassigned.lsp"
+                               (uiop:temporary-directory))))
+    (unwind-protect
+         (progn
+           (with-open-file (stream path :direction :output :if-exists :supersede
+                                        :element-type '(unsigned-byte 8))
+             ;; ; <81 8D 8F 90 9D> CR LF (princ "<E2 80 9D>")
+             (write-sequence
+              (coerce '(59 32 #x81 #x8D #x8F #x90 #x9D 13 10
+                        40 112 114 105 110 99 32 34 #xE2 #x80 #x9D 34 41)
+                      '(vector (unsigned-byte 8)))
+              stream))
+           (dolist (external-format '(:cp1252 (:cp1252 :newline :crlf)))
+             (let ((text (clautolisp.autolisp-reader.internal:decode-and-normalize-file
+                          path :external-format external-format)))
+               (is (equal (list #x81 #x8D #x8F #x90 #x9D)
+                          (map 'list #'char-code (subseq text 2 7)))
+                   "~S: unassigned bytes decoded as ~S" external-format
+                   (map 'list #'char-code (subseq text 2 7)))
+               (is (equal (list #xE2 #x20AC #x9D)
+                          (map 'list #'char-code
+                               (subseq text (- (length text) 5) (- (length text) 2))))
+                   "~S: UTF-8 U+201D decoded as ~S" external-format text))
+             (is (= 1 (length (read-result-objects
+                               (read-forms-from-file
+                                path :external-format external-format)))))))
+      (when (probe-file path)
+        (delete-file path)))))
+
 ;;; --- preceding-doc (source-aware-defun-documentation) -------------
 
 (test preceding-doc-attaches-to-following-cons-form

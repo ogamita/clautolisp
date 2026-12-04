@@ -60,6 +60,16 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *A windows-1252 source holding the bytes 0x81, 0x8D, 0x8F, 0x90 or
+  0x9D loads, as it does in the CAD* (2.4.37; read-autolisp 2.4.18):
+  windows-1252 leaves them unassigned, but Windows reads and writes them as
+  the C1 controls U+0081 ... U+009D, and so does clautolisp now on every
+  host. On SBCL, ~load~ under ~-Esource windows-1252~ (and ~open~ in
+  ~"CP-1252"~) stopped with a stream decoding error, typically on a UTF-8
+  file whose right quote (U+201D) is the bytes E2 80 9D. An explicit
+  ~(open f "w" "(:cp1252 :replacement #\\?)")~ now writes its replacement
+  on CCL and ECL too. See ~issues/closed/cp1252-unassigned-bytes.issue~.
+
 - *A character the file's encoding cannot hold no longer aborts the
   program unasked* (2.3.89): ~-Ereplacement R~ / ~--encoding-replacement R~
   (and ~-Efile-write-replacement~, ~-Eterminal-out-replacement~), surfaced

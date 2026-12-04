@@ -1996,6 +1996,13 @@ no probing:
                              ~LC_CTYPE~ / ~LANG~). Surfaced to user
                              code as the ~*AUTOLISP-FILE-ENCODING*~
                              global. (The old ~-e~ is gone.)
+                             windows-1252 decodes every byte as
+                             Windows does: the five it leaves
+                             unassigned (0x81, 0x8D, 0x8F, 0x90, 0x9D)
+                             read as the C1 controls U+0081 ...
+                             U+009D, so a UTF-8 file loaded as
+                             windows-1252 loads, garbled, as in the
+                             CAD, rather than stopping.
 - ~-Eterminal ENC~ (~-Eterminal-in~ / ~-Eterminal-out~) :: The
                              encoding of the REPL's own standard
                              input / output / error: clautolisp reopens

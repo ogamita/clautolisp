@@ -71,6 +71,16 @@ NIL when it carries none."
       (when (evenp (length tail))
         (getf tail :newline)))))
 
+(defun external-format-replacement (external-format)
+  "Return the :REPLACEMENT option of EXTERNAL-FORMAT (a character or a
+string, as SBCL takes it: \(:CP1252 :REPLACEMENT #\\?)), or NIL when it
+carries none."
+  (when (consp external-format)
+    (let ((tail (rest external-format)))
+      ;; Same well-formed-plist guard as EXTERNAL-FORMAT-NEWLINE.
+      (when (evenp (length tail))
+        (getf tail :replacement)))))
+
 (defun host-external-format-supported-p (external-format)
   "True when the running Common Lisp accepts EXTERNAL-FORMAT's base
 encoding as an :EXTERNAL-FORMAT of its own.
@@ -206,21 +216,40 @@ KEYWORD is not a single-octet encoding babel knows. Memoised."
             (gethash keyword *single-octet-tables*) entry))
     (values (car entry) (cdr entry))))
 
+(defparameter *host-codec-overridden-encodings* '(:cp1252 :windows-1252)
+  "Encodings opened through our single-octet codec even on a host that
+ships one of its own, because the host's codec is not the vendor's.
+
+windows-1252 leaves 0x81 0x8D 0x8F 0x90 0x9D unassigned. Windows itself
+(MultiByteToWideChar / WideCharToMultiByte, which BricsCAD and AutoCAD read
+and write ANSI files with) maps them to and from the C1 controls U+0081 ...
+U+009D, and so do babel's tables; SBCL's :CP1252 signals a decoding error
+instead, so a UTF-8 source loaded as windows-1252 -- the right quote U+201D
+is E2 80 9D -- stopped clautolisp where the CAD loads it
+\(cp1252-unassigned-bytes.issue). Only windows-1252 is listed: it is the
+code page measured, and the other Windows code pages do not all fill their
+holes with C1 controls.")
+
 (defun external-format-fallback (external-format)
   "Decide how EXTERNAL-FORMAT must be opened.
 
-Returns (values DECODE ENCODE NEWLINE) when the host has no codec for it
+Returns (values DECODE ENCODE NEWLINE REPLACEMENT) when the host has no codec for it
 but we can supply one, and (values NIL NIL NIL) when the native OPEN
 should be used — either because the host ships the encoding (the common
 case, and the one we leave strictly alone) or because we cannot supply
 it either, in which case the caller gets the host's own error rather
-than a substitute of ours."
+than a substitute of ours. The encodings of
+*HOST-CODEC-OVERRIDDEN-ENCODINGS* are the exception: ours is used even
+where the host has one."
   (let ((base (external-format-base external-format)))
-    (if (or (null base) (host-external-format-supported-p base))
+    (if (or (null base)
+            (and (host-external-format-supported-p base)
+                 (not (member base *host-codec-overridden-encodings*))))
         (values nil nil nil)
         (multiple-value-bind (decode encode) (single-octet-tables base)
           (if decode
-              (values decode encode (external-format-newline external-format))
+              (values decode encode (external-format-newline external-format)
+                      (external-format-replacement external-format))
               (values nil nil nil))))))
 
 (defun external-format-available-p (external-format)
@@ -260,6 +289,11 @@ for the same reason, so callers that already handle one handle both."))
   ((octets :initarg :octets :reader single-octet-stream-octets)
    (encoding :initarg :encoding :reader single-octet-stream-encoding)
    (newline :initarg :newline :initform nil :reader single-octet-stream-newline)
+   (replacement :initarg :replacement :initform nil
+                :reader single-octet-stream-replacement
+                :documentation "The designator's :REPLACEMENT (a character
+or a string), written for a character the encoding cannot hold and read for
+a byte it leaves unmapped; NIL to signal / pass the byte through.")
    (openp :initform t :accessor single-octet-stream-open-p))
   (:documentation
    "Slots shared by the input and output halves: the underlying
@@ -317,6 +351,10 @@ the :NEWLINE translation mode."))
             ;; practice, and silently losing a byte would corrupt a
             ;; round-trip the user has every right to expect.
             (let ((character (or (aref (single-octet-stream-decode stream) byte)
+                                 (let ((replacement (single-octet-stream-replacement stream)))
+                                   (and replacement
+                                        (plusp (length (string replacement)))
+                                        (char (string replacement) 0)))
                                  (code-char byte))))
               (case (single-octet-stream-newline stream)
                 (:crlf
@@ -354,11 +392,26 @@ the :NEWLINE translation mode."))
 ;;; output
 
 (defun %encode-character (stream character)
-  (or (gethash (char-code character) (single-octet-stream-encode stream))
-      (error 'unencodable-character-error
-             :stream stream
-             :character character
-             :external-format (single-octet-stream-encoding stream))))
+  "The bytes CHARACTER is written as on STREAM: a list of one byte, or the
+bytes of the stream's :REPLACEMENT when the encoding cannot hold it."
+  (let ((byte (gethash (char-code character) (single-octet-stream-encode stream)))
+        (replacement (single-octet-stream-replacement stream)))
+    (cond
+      (byte (list byte))
+      (replacement
+       (map 'list (lambda (substitute)
+                    (or (gethash (char-code substitute)
+                                 (single-octet-stream-encode stream))
+                        (error 'unencodable-character-error
+                               :stream stream
+                               :character substitute
+                               :external-format (single-octet-stream-encoding stream))))
+            (string replacement)))
+      (t
+       (error 'unencodable-character-error
+              :stream stream
+              :character character
+              :external-format (single-octet-stream-encoding stream))))))
 
 (defmethod trivial-gray-streams:stream-write-char
     ((stream single-octet-output-stream) character)
@@ -374,7 +427,8 @@ the :NEWLINE translation mode."))
        (write-byte 13 octets)
        (setf (single-octet-stream-column stream) 0))
       (t
-       (write-byte (%encode-character stream character) octets)
+       (dolist (byte (%encode-character stream character))
+         (write-byte byte octets))
        (if (char= character #\Newline)
            (setf (single-octet-stream-column stream) 0)
            (incf (single-octet-stream-column stream))))))
@@ -416,7 +470,7 @@ a missing file under :IF-DOES-NOT-EXIST NIL. Otherwise the file is
 opened as (UNSIGNED-BYTE 8) with the same options and wrapped in a
 transcoding character stream, so callers see one behaviour on every
 host and need not know which path they got."
-  (multiple-value-bind (decode encode newline)
+  (multiple-value-bind (decode encode newline replacement)
       (external-format-fallback external-format)
     (cond
       ((null decode)
@@ -432,10 +486,12 @@ host and need not know which path they got."
            (case direction
              (:input (make-instance 'single-octet-input-stream
                                     :octets octets :decode decode
-                                    :encoding base :newline newline))
+                                    :encoding base :newline newline
+                                    :replacement replacement))
              (:output (make-instance 'single-octet-output-stream
                                      :octets octets :encode encode
-                                     :encoding base :newline newline))
+                                     :encoding base :newline newline
+                                     :replacement replacement))
              ;; :IO would need one object that is both halves at once.
              ;; AutoLISP OPEN has no bidirectional mode, so rather than
              ;; ship an untested half-duplex wrapper we close the file
