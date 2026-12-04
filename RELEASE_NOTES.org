@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.16 / alfe 2.4.16 /
-read-autolisp 2.4.3). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.40 / alfe 2.4.40 /
+read-autolisp 2.4.19). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -46,7 +46,20 @@ NIHIL for its aliases), never a retired spelling; alfe's TRUSTEDPATHS
 registry writes are compare-and-set, so concurrent runs no longer erase
 each other's entry. The test suites no longer collide in a shared =/tmp=
 between users. read-autolisp's 2.4.3 is a stamp only (its reader is
-unchanged since 2.4.0).
+unchanged since 2.4.0). 2.4.40: cador has undo (StartUndoMark /
+EndUndoMark, a live =UNDOCTL=, =UNDO _Mark= / =_Back=, =U=). =load= and =open=
+read the bytes an encoding cannot decode as =-Ereplacement-in= says
+(=-Ereplacement= becomes =-Ereplacement-out=), and windows-1252 decodes 0x81,
+0x8D, 0x8F, 0x90 and 0x9D as Windows does. LOAD, SETVAR, ssget, ERRNO and the
+ARX / VBA functions behave as AutoCAD and BricsCAD measure them. XData read
+from DXF / DWG is a =(-3 ...)= cell, and a lambda compiles once per place in
+the source. The whole test suite passes on ECL 24.5.10. alfe adds
+=--cad-exit {quit,kill}=, waits for COM quiescence within the ready budget,
+and reports a busy CAD's windows, dialog texts and =CMDNAMES=. The installed
+ASDF systems carry their data files, building and testing a checkout never
+uses an installed copy, and a moved checkout builds LibreDWG again.
+read-autolisp takes 2.4.19: its reader changed (the windows-1252 bytes,
+=-Ereplacement-in=).
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
