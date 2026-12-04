@@ -98,6 +98,7 @@ from the cador package before the Phase-17a extraction.")
    #:drawing-error-location
    ;; Construction.
    #:copy-drawing
+   #:restore-drawing
    ;; Handle normalisation.
    #:handle->integer
    #:handle->string

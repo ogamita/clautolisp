@@ -1,9 +1,10 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: cador-undo-subsystem — undo groups, marks and rollback in the cador host
-#+STATUS: OPEN
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: feature
 #+DATE: 2026-12-04
+#+BRANCH: cador-undo-subsystem
 
 * Context
 
@@ -71,3 +72,54 @@ by accident.
 - Unit tests in cador for group nesting, UNDOCTL bit 8, marks, U/Back.
 - SCHMS+ =make test-cad-activex-alfe CAD=clautolisp= on the hotfix branch:
   same results as BricsCAD (15/15).
+
+* Resolution (clautolisp 2.4.40 / alfe 2.4.40)
+
+Both steps of the plan are in cador/source/undo.lisp.
+
+What is recorded, per document, as snapshots of the drawing (COPY-DRAWING):
+- a :command entry before each top-level engine command outside a group;
+- a :begin entry when the outermost group opens, which becomes a :group
+  when the group closes;
+- a :mark entry for each UNDO _Mark.
+
+Groups and system variables:
+- Document.StartUndoMark / EndUndoMark and UNDO _Begin / _End nest by
+  count.
+- UNDOCTL is live: bit 8 is set while a group is open, and bits 1, 2
+  and 4 follow UNDO _Control and _Auto.
+- UNDOMARKS counts the marks.
+
+Rollback:
+- U, UNDO n and UNDO _Back restore the drawing with the new
+  CLAUTOLISP.DRAWING:RESTORE-DRAWING. _Back goes to the last mark;
+  without a mark it undoes everything, unless answered _No.
+- The restore happens in place. Entities, xdata, dictionaries and
+  xrecords, tables, blocks and the drawing-saved sysvars come back.
+- Surviving entities, records and cells keep their identity, so enames,
+  selection sets and COM wrappers stay valid.
+- Entities created since the step read as erased, and the handle seed
+  never goes back.
+
+History is bounded at 50 command or group steps per document, each
+holding one snapshot (a 20 000-entity drawing copies in about 6 ms).
+
+Tests:
+- cador/tests/undo-tests.lisp: 13 tests;
+- drawing/tests/api-tests.lisp: restore-drawing-puts-back-the-snapshot-in-place.
+
+End to end, on clautolisp-sbcl --host cador:
+- the issue's snippet answers T for vlax-method-applicable-p;
+- UNDOCTL reads 53, then 61 inside the group, then 53;
+- both SCHMS+ transaction paths roll back (group then U, mark then _back).
+
+SPEC-UNCERTAIN points, also recorded in the user manual:
+- nested UNDO _Begin counts, where AutoCAD documents it as ending the
+  open group and starting a new one;
+- U steps over marks;
+- marks inside a group vanish when the group closes;
+- LISP changes outside commands and groups belong to the previous
+  command's step.
+
+Still to run: the SCHMS+ make test-cad-activex-alfe CAD=clautolisp
+validation on pjb's machine.

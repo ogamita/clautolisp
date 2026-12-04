@@ -184,6 +184,37 @@
       (is (equal '(8 . "0") (assoc 8 (entity-dxf (find-entity c 16)))))
       (is (string= "0" (drawing-variable c "CLAYER"))))))
 
+;;; --- restore-drawing: the undo of a database ---------------------
+
+(test restore-drawing-puts-back-the-snapshot-in-place
+  (let ((d (make-drawing)))
+    (add-entity d '((0 . "LINE") (8 . "0")))
+    (ensure-drawing-variable d "CLAYER" :value "0")
+    (ensure-drawing-variable d "OSMODE" :value 0)
+    (let ((snapshot (copy-drawing d))
+          (line (find-entity d 16)))
+      (modify-entity d 16 '((0 . "LINE") (8 . "CHANGED")))
+      (add-entity d '((0 . "CIRCLE") (8 . "0")))
+      (let ((circle (find-entity d 17))
+            (seed (drawing-handle-seed d)))
+        (set-drawing-variable d "CLAYER" "CHANGED")
+        (set-drawing-variable d "OSMODE" 3)
+        (is (eq d (restore-drawing d snapshot
+                                   :header-variable-p (lambda (name)
+                                                        (string-equal name "CLAYER")))))
+        ;; The surviving entity is the same object, with its old data.
+        (is (eq line (find-entity d 16)))
+        (is (equal '(8 . "0") (assoc 8 (entity-dxf line))))
+        ;; The new one is gone, and a stale reference reads as erased.
+        (is (null (find-entity d 17 :include-deleted t)))
+        (is (entity-handle-deleted-p circle))
+        (is (= 1 (drawing-entity-count d)))
+        ;; Handles are not reused.
+        (is (= seed (drawing-handle-seed d)))
+        ;; Only the variables the predicate accepts are restored.
+        (is (string= "0" (drawing-variable d "CLAYER")))
+        (is (eql 3 (drawing-variable d "OSMODE")))))))
+
 ;;; --- condition slots ---------------------------------------------
 
 (test drawing-error-carries-context
