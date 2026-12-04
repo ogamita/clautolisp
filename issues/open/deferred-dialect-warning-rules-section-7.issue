@@ -54,7 +54,7 @@ the vendors.
 
 ** A.4 Terminal input and alfe's CAD backends
 
--Ereplacement is forwarded to the clautolisp engine only. Under --autocad /
+-Ereplacement-out is forwarded to the clautolisp engine only. Under --autocad /
 --bricscad alfe ignores it with a warning: the CADs' own writes cannot be
 changed from outside.
 

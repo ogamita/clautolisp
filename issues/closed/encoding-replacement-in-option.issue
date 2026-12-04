@@ -1,0 +1,89 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: encoding-replacement-in-option -- -Ereplacement-in for bytes a read cannot decode; -Ereplacement becomes -Ereplacement-out
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: cp1252-unassigned-bytes
+#+BRANCH: feat-encoding-replacement-in
+#+DATE: 2026-12-03
+
+* Request (pjb, 2026-12-03)
+
+Found while chasing cp1252-unassigned-bytes.issue (a UTF-8 SCHME source loaded
+as windows-1252 stopped clautolisp on the byte 0x9D): an option like
+-Ereplacement, but for decoding errors on input. Rename -Ereplacement to
+-Ereplacement-out and add -Ereplacement-in, with the matching environment
+variables.
+
+Decisions (pjb, same day):
+
+- -Ereplacement-out keeps today's default: the dialect's (AutoCAD low-byte,
+  BricsCAD best-fit on Windows / escape elsewhere, the others escape).
+- Hard rename, no alias: -Ereplacement, --encoding-replacement,
+  *AUTOLISP-ENCODING-REPLACEMENT*, CLAUTOLISPENCODINGREPLACEMENT and the
+  CLAUTOLISP_ / ALFE_ / AUTOLISP_ENCODING_REPLACEMENT variables are no longer
+  read.
+- -Ereplacement-in takes one character, error or low-byte, and applies to every
+  input; default error.
+
+* Resolution -- clautolisp 2.4.38 / alfe 2.4.38 / read-autolisp 2.4.19
+
+Names:
+
+| what                  | output (renamed)                      | input (new)                          |
+|-----------------------+---------------------------------------+--------------------------------------|
+| option                | -Ereplacement-out, --encoding-replacement-out | -Ereplacement-in, --encoding-replacement-in |
+| environment (options) | CLAUTOLISP_/ALFE_/AUTOLISP_ENCODING_REPLACEMENT_OUT | CLAUTOLISP_/ALFE_/AUTOLISP_ENCODING_REPLACEMENT_IN |
+| AutoLISP global       | *AUTOLISP-ENCODING-REPLACEMENT-OUT*   | *AUTOLISP-ENCODING-REPLACEMENT-IN*   |
+| sysvar / env variable | CLAUTOLISPENCODINGREPLACEMENTOUT      | CLAUTOLISPENCODINGREPLACEMENTIN      |
+
+The per-situation output options (-Efile-write-replacement,
+-Eterminal-out-replacement) and their globals keep their names; they are
+output-only already.
+
+Input policy, in order: the global, the system variable, then error. Values:
+one character; error; low-byte (each undecodable byte read as the code point of
+the same value). The input policy never falls back to the output one.
+
+Mechanism. The hosts disagree on undecodable bytes (SBCL signals, CCL
+substitutes U+FFFD), so a policy other than error is applied by one decoder of
+our own, DECODE-OCTETS-WITH-REPLACEMENT (autolisp-reader external-format.lisp):
+single-octet code pages through clautolisp's tables, the others through babel,
+resuming one byte after the position babel reports. An encoding babel does not
+know keeps the host's decoding. The default path (error) is unchanged: the
+host's native stream.
+
+- LOAD: DECODE-AND-NORMALIZE-FILE / READ-FORMS-FROM-FILE take
+  :INPUT-REPLACEMENT (the UTF-16 BOM path included).
+- OPEN for reading: OPEN-WITH-EXTERNAL-FORMAT takes :INPUT-REPLACEMENT and then
+  decodes the file whole when it opens it, returning a string stream.
+
+Scope. The policy applies only where the read would signal:
+
+- windows-1252 decodes every byte since cp1252-unassigned-bytes (0x81 0x8D
+  0x8F 0x90 0x9D read as U+0081 ... U+009D, as on Windows), so the policy never
+  fires there;
+- under the AutoCAD dialects, a source that is not UTF-8 is reread as
+  windows-1252, a default (open f "r") does the same, and (open f "r" "utf8")
+  ends at the first bad byte -- measured vendor behaviour, left alone;
+- an explicit (:enc :replacement C) designator keeps its precedence;
+- the terminal is not covered: on Windows the console is read as UTF-16
+  (ReadConsoleW), where no byte can fail to decode, and on POSIX stdin is
+  reopened only under -Eterminal-in, on SBCL, whose codec cannot express
+  low-byte.
+
+A substitution warns [encoding-replacement-in] once per builtin and file,
+under every dialect but --lax (register entry in portability.lisp, annex
+regenerated).
+
+* Tests
+
+- autolisp-reader: decode-octets-with-replacement-per-byte,
+  read-file-with-input-replacement.
+- builtins-core (encoding-replacement-tests.lisp): default error, character
+  and low-byte for OPEN and LOAD, the system variable and its precedence, an
+  output-only value refused, the warning and --lax, the AutoCAD decoding left
+  alone.
+- autolisp-cli: option parsing, independence from -Ereplacement-out, the old
+  spellings as usage errors, transmission of the global, the environment
+  variables.

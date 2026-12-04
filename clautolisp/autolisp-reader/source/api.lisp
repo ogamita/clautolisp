@@ -420,18 +420,15 @@ PRODUCT/PLATFORM/VERSION; returns (values VALUE FOUNDP)."
                                        warn-on-integer-overflow-p source-name
                                        extended-string-escapes-p lone-cr-in-string
                                        external-format
-                                       source-policy)
+                                       source-policy
+                                       input-replacement)
   (read-forms-from-string
-   (cond
-     ;; AutoCAD's own decoding rule (LISPSYS 0 / 1-2): see
-     ;; DECODE-AUTOCAD-SOURCE-OCTETS.
-     (source-policy
-      (clautolisp.autolisp-reader.internal:decode-and-normalize-file
-       path :source-policy source-policy))
-     (external-format
-      (clautolisp.autolisp-reader.internal:decode-and-normalize-file
-       path :external-format external-format))
-     (t (clautolisp.autolisp-reader.internal:decode-and-normalize-file path)))
+   ;; SOURCE-POLICY is AutoCAD's own decoding rule (LISPSYS 0 / 1-2): see
+   ;; DECODE-AUTOCAD-SOURCE-OCTETS. INPUT-REPLACEMENT is -Ereplacement-in.
+   (clautolisp.autolisp-reader.internal:decode-and-normalize-file
+    path :source-policy source-policy
+         :external-format (and (null source-policy) external-format)
+         :input-replacement input-replacement)
    :options options
    :token-mode token-mode
    :warn-on-integer-overflow-p warn-on-integer-overflow-p

@@ -27,6 +27,11 @@
    #:lone-cr-in-string-literal-column
    #:source-decoding-error
    #:source-decoding-error-pathname
+   #:input-bytes-replaced
+   #:input-bytes-replaced-pathname
+   #:input-bytes-replaced-count
+   #:input-bytes-replaced-external-format
+   #:input-bytes-replaced-replacement
    #:source-is-a-directory
    #:diagnostic-span
    #:token
@@ -135,6 +140,7 @@
    #:clone-reader-options
    #:decode-and-normalize-stream
    #:decode-and-normalize-file
+   #:decode-octets-with-replacement
    #:diagnostic
    #:make-comment-object
    #:make-concrete-list-object

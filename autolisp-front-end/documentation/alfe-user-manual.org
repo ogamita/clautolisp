@@ -1370,9 +1370,9 @@ still an error, but a fixed boundary is never silently wrong).
   it when =--cad-log FILE= asks for a copy (see [[#cad-log][The CAD's log:
   =--cad-log=]]); a bare =-E= does not reach it.
 
-** Characters the encoding cannot hold: =-Ereplacement=
+** Characters the encoding cannot hold: =-Ereplacement-out=
 
-=-Ereplacement R= (=--encoding-replacement R=) chooses what a write puts in
+=-Ereplacement-out R= (=--encoding-replacement-out R=) chooses what a write puts in
 place of a character its encoding cannot hold -- =(chr 300)= written to a
 windows-1252 file: one character (=?=), or =error= (an AutoLISP error),
 =low-byte=, =best-fit= or =escape= (=\U+XXXX=). =-Efile-write-replacement R=
@@ -1381,22 +1381,31 @@ windows-1252 file: one character (=?=), or =error= (an AutoLISP error),
 makes or to the terminal, and win over the bare one.
 
 - Under =--clautolisp= the options are passed to the engine: in-process as
-  the globals =*AUTOLISP-ENCODING-REPLACEMENT*=,
+  the globals =*AUTOLISP-ENCODING-REPLACEMENT-OUT*=,
   =*AUTOLISP-FILE-WRITE-ENCODING-REPLACEMENT*= and
   =*AUTOLISP-TERMINAL-ENCODING-REPLACEMENT*=; to a spawned clautolisp
   (=--backend subprocess=) as the same options on its command line. Without
-  them clautolisp's =CLAUTOLISPENCODINGREPLACEMENT= system / environment
+  them clautolisp's =CLAUTOLISPENCODINGREPLACEMENTOUT= system / environment
   variable, then the dialect decides (=autocad= keeps the low byte,
   =bricscad= best-fits on Windows and escapes elsewhere, the others escape);
   the policy and the =[encoding-replacement]= warning are clautolisp's,
   described in its user manual ("Characters the encoding cannot hold").
-  alfe does not touch =$CLAUTOLISPENCODINGREPLACEMENT=: a spawned clautolisp
+  alfe does not touch =$CLAUTOLISPENCODINGREPLACEMENTOUT=: a spawned clautolisp
   inherits it from alfe's environment, and the in-process engine reads it
   likewise.
 - Under =--autocad= / =--bricscad= they are ignored, with a warning: each
   CAD writes such a character its own way -- AutoCAD 2022 the low byte,
   BricsCAD V25 on Windows a best fit, BricsCAD V26 on macOS =\U+XXXX= --
   and nothing alfe can pass it changes that.
+
+=-Ereplacement-in R= (=--encoding-replacement-in R=) is the input
+counterpart: what a clautolisp =load= or =open= reads in place of bytes its
+encoding cannot decode -- one character, =error= (the default) or =low-byte=
+(each byte read as the code point of the same value). It is passed to the
+engine the same way (the global =*AUTOLISP-ENCODING-REPLACEMENT-IN*=, or the
+option on a spawned clautolisp's command line), then clautolisp's
+=CLAUTOLISPENCODINGREPLACEMENTIN= system / environment variable decides; under
+=--autocad= / =--bricscad= it is ignored with a warning.
 
 ** Per-target defaults (measured 2026-07)
 
@@ -2541,9 +2550,10 @@ What alfe does with them:
 | =-Eterminal= | =$AUTOLISP_TERMINAL_ENCODING= | =$ALFE_TERMINAL_ENCODING= | an encoding |
 | =-Eterminal-in= | =$AUTOLISP_TERMINAL_IN_ENCODING= | =$ALFE_TERMINAL_IN_ENCODING= | an encoding |
 | =-Eterminal-out= | =$AUTOLISP_TERMINAL_OUT_ENCODING= | =$ALFE_TERMINAL_OUT_ENCODING= | an encoding |
-| =-Ereplacement= | =$AUTOLISP_ENCODING_REPLACEMENT= | =$ALFE_ENCODING_REPLACEMENT= | one character, error, low-byte, best-fit, escape |
+| =-Ereplacement-out= | =$AUTOLISP_ENCODING_REPLACEMENT_OUT= | =$ALFE_ENCODING_REPLACEMENT_OUT= | one character, error, low-byte, best-fit, escape |
 | =-Efile-write-replacement= | =$AUTOLISP_FILE_WRITE_ENCODING_REPLACEMENT= | =$ALFE_FILE_WRITE_ENCODING_REPLACEMENT= | as the option |
 | =-Eterminal-out-replacement= | =$AUTOLISP_TERMINAL_OUT_ENCODING_REPLACEMENT= | =$ALFE_TERMINAL_OUT_ENCODING_REPLACEMENT= | as the option |
+| =-Ereplacement-in= | =$AUTOLISP_ENCODING_REPLACEMENT_IN= | =$ALFE_ENCODING_REPLACEMENT_IN= | one character, error, low-byte |
 
 alfe's own:
 
