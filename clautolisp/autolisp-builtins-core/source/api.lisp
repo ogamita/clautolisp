@@ -2998,7 +2998,7 @@ an append to an existing file (probe-open-encoding, jobs 16968316289 and
 
 (defun %open-file-stream (path direction if-exists if-does-not-exist
                           external-format read-policy encoding-string mode-string
-                          &optional ccs-string)
+                          &optional ccs-string input-replacement)
   "The host stream OPEN hands back, or NIL. Plain
 OPEN-WITH-EXTERNAL-FORMAT, except under the AutoCAD dialects where three
 measured behaviours of AutoCAD 2022 (LISPSYS 1 / 2; E1 job 16980926802,
@@ -3015,14 +3015,18 @@ Under the Windows BricsCAD dialects, a \",ccs=UTF-8\" / \",ccs=UTF-16LE\"
 mode suffix writes the BOM first on \"w\" (and on an \"a\" that creates the
 file), as BricsCAD V25 does: %OPEN-CCS-WRITES-BOM-P. BricsCAD's positional
 encoding argument was measured to write none (probe-open-encoding), and the
-clautolisp / lax / strict behaviour is unchanged."
-  (flet ((plain (format)
+clautolisp / lax / strict behaviour is unchanged.
+
+INPUT-REPLACEMENT (-Ereplacement-in, already resolved: a character,
+:LOW-BYTE, or NIL to signal) applies to the ordinary :INPUT case only."
+  (flet ((plain (format &optional input-replacement)
            (clautolisp.autolisp-reader:open-with-external-format
             path
             :direction direction
             :if-exists if-exists
             :if-does-not-exist if-does-not-exist
-            :external-format format)))
+            :external-format format
+            :input-replacement input-replacement)))
     (cond
       ((and (eq read-policy :unicode) (eq direction :input))
        (multiple-value-bind (format skip-bom-p)
@@ -3059,6 +3063,19 @@ clautolisp / lax / strict behaviour is unchanged."
          (when stream
            (write-char (code-char #xFEFF) stream))
          stream))
+      ((eq direction :input)
+       ;; -Ereplacement-in: only here, where the read would signal; the two
+       ;; AutoCAD branches above are measured decodings and never do.
+       (handler-bind
+           ((clautolisp.autolisp-reader:input-bytes-replaced
+              (lambda (condition)
+                (clautolisp.autolisp-runtime:emit-encoding-replacement-in-warning
+                 "OPEN"
+                 (clautolisp.autolisp-reader:input-bytes-replaced-pathname condition)
+                 (clautolisp.autolisp-reader:input-bytes-replaced-count condition)
+                 (clautolisp.autolisp-reader:input-bytes-replaced-external-format condition)
+                 (clautolisp.autolisp-reader:input-bytes-replaced-replacement condition)))))
+         (plain external-format input-replacement)))
       (t (plain external-format)))))
 
 (defun builtin-open (filename mode &optional encoding)
@@ -3150,17 +3167,24 @@ clautolisp / lax / strict behaviour is unchanged."
                   "OPEN blocked: ~A is a gated file in an untrusted ~
 location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
                   path-string))))))
+        ;; -Ereplacement-in, resolved OUTSIDE the handler below: a value
+        ;; naming no policy is an AutoLISP error naming the variable, not a
+        ;; failed OPEN.
+        (let ((input-replacement
+                (and (eq direction :input)
+                     (clautolisp.autolisp-runtime:input-replacement-argument
+                      (clautolisp.autolisp-runtime:resolve-encoding-replacement-in)))))
         (handler-case
             (let ((stream (%open-file-stream path direction if-exists if-does-not-exist
                                              external-format read-policy
                                              encoding-string mode-string
-                                             ccs-encoding-string)))
+                                             ccs-encoding-string input-replacement)))
               (if stream
                   (errno-and-return 0 (make-autolisp-file stream path-string raw-mode-string
                                                                      external-format))
                   (errno-and-return 22 nil)))
           (error ()
-            (errno-and-return 22 nil)))))))
+            (errno-and-return 22 nil))))))))
 
 (defun resolve-existing-file (filename support-paths)
   ;; AutoLISP's `findfile` and `findtrustedfile` accept both absolute
@@ -3734,7 +3758,7 @@ contributes none -- there is nothing for us to check."
          (and format (list format)))))))
 
 (defun %encoding-replacement-sysvar-value ()
-  "The host's CLAUTOLISPENCODINGREPLACEMENT system variable (a string), or NIL
+  "The host's CLAUTOLISPENCODINGREPLACEMENTOUT system variable (a string), or NIL
 when the host has none (--host nihil)."
   (let ((value (let ((clautolisp.autolisp-runtime:*internal-sysvar-read* t))
                  (ignore-errors
@@ -3742,6 +3766,19 @@ when the host has none (--host nihil)."
                                clautolisp.autolisp-runtime:+encoding-replacement-sysvar+)))))
     (cond ((typep value 'autolisp-string) (autolisp-string-value value))
           ((stringp value) value))))
+
+(defun %encoding-replacement-in-sysvar-value ()
+  "The host's CLAUTOLISPENCODINGREPLACEMENTIN system variable (a string), or
+NIL when the host has none (--host nihil)."
+  (let ((value (let ((clautolisp.autolisp-runtime:*internal-sysvar-read* t))
+                 (ignore-errors
+                  (host-getvar (%sysvar-host (current-evaluation-host))
+                               clautolisp.autolisp-runtime:+encoding-replacement-in-sysvar+)))))
+    (cond ((typep value 'autolisp-string) (autolisp-string-value value))
+          ((stringp value) value))))
+
+(setf clautolisp.autolisp-runtime:*encoding-replacement-in-sysvar-reader*
+      '%encoding-replacement-in-sysvar-value)
 
 (defun %first-unencodable-format (character formats)
   (find-if-not (lambda (format)

@@ -438,8 +438,8 @@ The specification adopts none. Each dialect behaves as its product
 keeps the low byte; --dialect bricscad best-fits on Windows and escapes on
 macOS and Linux; --dialect clautolisp, --strict and --lax write the escape,
 as BricsCAD V26 does -- nothing is lost and it reads back unambiguously. The
--Ereplacement / --encoding-replacement option, the
-*AUTOLISP-ENCODING-REPLACEMENT* global and the CLAUTOLISPENCODINGREPLACEMENT
+-Ereplacement-out / --encoding-replacement-out option, the
+*AUTOLISP-ENCODING-REPLACEMENT-OUT* global and the CLAUTOLISPENCODINGREPLACEMENTOUT
 system / environment variable choose for every dialect, =error= included (an
 AutoLISP error vl-catch-all-apply catches, before anything is written).
 
@@ -458,6 +458,33 @@ code page's characters."
    ("clautolisp: the measurement" . "probes/error-processing/probe-error-catalogue.lsp")
    ("clautolisp: the user manual" . "clautolisp-user-manual.org, \"Source-file and terminal encoding\"")
    ("Microsoft: WideCharToMultiByte (best-fit)" . "https://learn.microsoft.com/en-us/windows/win32/api/stringapiset/nf-stringapiset-widechartomultibyte")))
+
+(register-dialect-warning
+ :tag "encoding-replacement-in"
+ :title "Bytes the source or file encoding cannot decode"
+ :kind :portability
+ :message "~A: ~D byte~:P of ~A that ~A cannot decode read as ~A, as no CAD does"
+ :arguments "WHO (\"LOAD\" or \"OPEN\"), the number of bytes, the file, the encoding, what they were read as"
+ :example ": [encoding-replacement-in] LOAD: 2 bytes of /tmp/f.lsp that UTF-8 cannot decode read as \"?\", as no CAD does"
+ :dialects
+ "A read that meets bytes its encoding cannot decode signals by default, under
+every dialect. The -Ereplacement-in / --encoding-replacement-in option, the
+*AUTOLISP-ENCODING-REPLACEMENT-IN* global and the
+CLAUTOLISPENCODINGREPLACEMENTIN system / environment variable choose instead
+one character, or low-byte (each byte read as the code point of the same
+value). The policy applies only where the read would signal: the AutoCAD
+dialects' measured decodings (a source that is not UTF-8 reread as
+windows-1252, (open f \"r\" \"utf8\") ending at the first bad byte) are left
+as they are.
+
+Every dialect but --lax warns, once per builtin and file: the vendors do not
+substitute this way, so the program reads different text on a CAD."
+ :rationale
+ "The substitution loses the bytes. Portable code keeps its sources and data
+files in the encoding they are read with, or names that encoding."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/encoding-replacement-in-option.issue")
+   ("clautolisp: the user manual" . "clautolisp-user-manual.org, \"Source-file and terminal encoding\"")))
 
 (register-dialect-warning
  :tag "printer-nil-file"

@@ -236,11 +236,11 @@ blanket choice would silently override it."
 
 (defun encoding-replacement-environment-group (key)
   "The environment group of the replacement option for KEY (\"all\",
-\"file/write\", \"terminal/out\")."
-  (if (string= key "all")
-      :encoding-replacement
-      (intern (format nil "~:@(~A~)-ENCODING-REPLACEMENT" (substitute #\- #\/ key))
-              :keyword)))
+\"file/write\", \"terminal/out\", or \"in\" for -Ereplacement-in)."
+  (cond ((string= key "all") :encoding-replacement-out)
+        ((string= key "in") :encoding-replacement-in)
+        (t (intern (format nil "~:@(~A~)-ENCODING-REPLACEMENT" (substitute #\- #\/ key))
+                   :keyword))))
 
 (defun %refresh-legacy-encoding-slots (opts)
   "Recompute the two legacy slots the downstream reads -- load-encoding
@@ -299,26 +299,41 @@ family + the bare -E/--encoding (sets every situation)."
                 specs))))))
 
 (defparameter *encoding-replacement-options*
-  '(("all"          "--encoding-replacement"                "-Ereplacement")
-    ("file/write"   "--file-write-encoding-replacement"     "-Efile-write-replacement")
-    ("terminal/out" "--terminal-output-encoding-replacement" "-Eterminal-out-replacement"))
-  "The encoding-replacement options (encoding-replacement-character-option):
-KEY in the cli-options table, long name, short name. The bare one reaches
-every output situation, a specific one wins over it whatever the order.")
+  '(("all"          "--encoding-replacement-out"             "-Ereplacement-out")
+    ("file/write"   "--file-write-encoding-replacement"      "-Efile-write-replacement")
+    ("terminal/out" "--terminal-output-encoding-replacement" "-Eterminal-out-replacement")
+    ("in"           "--encoding-replacement-in"              "-Ereplacement-in"))
+  "The encoding-replacement options (encoding-replacement-character-option,
+encoding-replacement-in-option): KEY in the cli-options table, long name,
+short name. \"all\" -- -Ereplacement-out -- reaches every output situation,
+and a specific output one wins over it whatever the order. \"in\" --
+-Ereplacement-in -- is the input policy, apart from the output ones.")
+
+(defun %input-replacement-key-p (key)
+  (string= key "in"))
 
 (defun %encoding-replacement-store (opts key value option &key environment)
   "Record the replacement policy VALUE (validated, canonical spelling) under
 KEY, or signal a usage error naming OPTION. ENVIRONMENT true records it in the
-environment layer (an AUTOLISP_..._ENCODING_REPLACEMENT variable), below the
+environment layer (an AUTOLISP_..._ENCODING_REPLACEMENT[_OUT|_IN] variable), below the
 command line."
-  (let ((policy (clautolisp.autolisp-runtime:parse-encoding-replacement (or value ""))))
+  (let* ((input-p (%input-replacement-key-p key))
+         (policy (if input-p
+                     (clautolisp.autolisp-runtime:parse-encoding-replacement-in (or value ""))
+                     (clautolisp.autolisp-runtime:parse-encoding-replacement (or value "")))))
     (when (or (null policy) (eq policy :invalid))
       (error 'cli-usage-error
              :option option
-             :message (format nil "~A expects one character, or error, low-byte, ~
-best-fit or escape; got ~S" option value)))
-    (let ((entry (cons key (clautolisp.autolisp-runtime:encoding-replacement-policy-name
-                            policy))))
+             :message (if input-p
+                          (format nil "~A expects one character, or error or low-byte; ~
+got ~S" option value)
+                          (format nil "~A expects one character, or error, low-byte, ~
+best-fit or escape; got ~S" option value))))
+    (let ((entry (cons key (if input-p
+                               (clautolisp.autolisp-runtime:encoding-replacement-in-policy-name
+                                policy)
+                               (clautolisp.autolisp-runtime:encoding-replacement-policy-name
+                                policy)))))
       (if environment
           (push entry (cli-options-environment-encoding-replacements opts))
           (push entry (cli-options-encoding-replacements opts))))))
@@ -329,22 +344,26 @@ best-fit or escape; got ~S" option value)))
 
 (defun cli-encoding-replacement (opts &optional situation)
   "The replacement policy name requested for SITUATION (\"file/write\" or
-\"terminal/out\"), or for every situation when SITUATION is NIL: the specific
-option, else the bare -Ereplacement, then the same two among the environment
-variables; NIL when none was given (the dialect default then applies)."
-  (or (%replacement-table-lookup (cli-options-encoding-replacements opts) situation t)
-      (%replacement-table-lookup (cli-options-environment-encoding-replacements opts)
-                                 situation t)))
+\"terminal/out\"), or for every output situation when SITUATION is NIL: the
+specific option, else the bare -Ereplacement-out, then the same two among the
+environment variables; NIL when none was given (the dialect default then
+applies). SITUATION \"in\" is -Ereplacement-in, then its variable: the input
+policy never falls back to an output one."
+  (let ((all-p (not (and situation (%input-replacement-key-p situation)))))
+    (or (%replacement-table-lookup (cli-options-encoding-replacements opts) situation all-p)
+        (%replacement-table-lookup (cli-options-environment-encoding-replacements opts)
+                                   situation all-p))))
 
 (defun cli-encoding-replacement-explicit (opts situation)
   "Only the option naming SITUATION (\"all\" for the bare one), or NIL --
 then the variable naming it, unless the command line gave the bare
--Ereplacement: the consumer falls back from a specific policy to the bare
+-Ereplacement-out: the consumer falls back from a specific policy to the bare
 one, and the bare option must keep beating a specific variable."
   (let ((command-line (cli-options-encoding-replacements opts)))
     (cond ((assoc situation command-line :test #'string=)
            (cdr (assoc situation command-line :test #'string=)))
           ((and (string/= situation "all")
+                (not (%input-replacement-key-p situation))
                 (assoc "all" command-line :test #'string=))
            nil)
           (t
@@ -353,16 +372,18 @@ one, and the bare option must keep beating a specific variable."
 
 (defun encoding-replacement-option-arguments (opts)
   "The argv fragment that gives a child clautolisp the replacement options of
-OPTS, short spellings, in the table's order: (\"-Ereplacement\" \"?\" ...).
+OPTS, short spellings, in the table's order: (\"-Ereplacement-out\" \"?\" ...).
 It carries the RESOLVED policies -- command line over environment -- since a
 driven child ignores the environment: the bare one, then each specific one
 that differs from what the child would infer from the bare one."
   (let ((all (cli-encoding-replacement opts nil)))
     (loop for (key nil short) in *encoding-replacement-options*
-          for value = (if (string= key "all")
-                          all
-                          (let ((resolved (cli-encoding-replacement opts key)))
-                            (and resolved (not (equal resolved all)) resolved)))
+          for value = (cond ((string= key "all") all)
+                            ((%input-replacement-key-p key)
+                             (cli-encoding-replacement opts key))
+                            (t
+                             (let ((resolved (cli-encoding-replacement opts key)))
+                               (and resolved (not (equal resolved all)) resolved))))
           when value append (list short value))))
 
 (defun %encoding-replacement-option-specs ()

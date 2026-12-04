@@ -147,16 +147,16 @@ dialect.")
 ;;; initform. One definition, in the earliest file that needs it, rather than
 ;;; the same name written twice (AGENTS.md: never scatter name tables).
 
-;;; CLAUTOLISPENCODINGREPLACEMENT -- what a write puts in place of a character
+;;; CLAUTOLISPENCODINGREPLACEMENTOUT -- what a write puts in place of a character
 ;;; its encoding cannot hold (encoding-replacement-character-option, pjb
 ;;; 2026-11-04: "an option for replacement-characters, with a
 ;;; clautolisp-specific sysvar / envvar"). A string: one character, or
 ;;; "error", "low-byte", "best-fit", "escape"; "" (the default) leaves it to
-;;; the -Ereplacement globals, then the dialect. Seeded from the environment
+;;; the -Ereplacement-out globals, then the dialect. Seeded from the environment
 ;;; variable of the same name; read by the write builtins at each write.
 
 (defun %encoding-replacement-initial-value ()
-  "The initial CLAUTOLISPENCODINGREPLACEMENT value: the environment variable
+  "The initial CLAUTOLISPENCODINGREPLACEMENTOUT value: the environment variable
 of the same name when it names a policy, otherwise \"\" (a bad value is
 dropped here rather than failing every later write)."
   (let* ((env (uiop:getenv clautolisp.autolisp-runtime:+encoding-replacement-sysvar+))
@@ -167,10 +167,28 @@ dropped here rather than failing every later write)."
         (if (= 1 (length text)) text (string-downcase text))
         "")))
 
+;;; CLAUTOLISPENCODINGREPLACEMENTIN -- what a read makes of bytes its encoding
+;;; cannot decode (-Ereplacement-in, pjb 2026-12-03). A string: one character,
+;;; "error" or "low-byte"; "" (the default) leaves it to the -Ereplacement-in
+;;; global, then error. Seeded from the environment variable of the same name;
+;;; read by LOAD and OPEN at each read.
+
+(defun %encoding-replacement-in-initial-value ()
+  "The initial CLAUTOLISPENCODINGREPLACEMENTIN value: the environment variable
+of the same name when it names an input policy, otherwise \"\"."
+  (let* ((env (uiop:getenv clautolisp.autolisp-runtime:+encoding-replacement-in-sysvar+))
+         (text (and env (string-trim '(#\Space #\Tab) env))))
+    (if (and text
+             (plusp (length text))
+             (not (eq :invalid (clautolisp.autolisp-runtime:parse-encoding-replacement-in text))))
+        (if (= 1 (length text)) text (string-downcase text))
+        "")))
+
 (defparameter *clautolisp-extension-sysvar-names*
   (list +default-drawing-format-sysvar+
         +new-drawing-template-sysvar+
-        clautolisp.autolisp-runtime:+encoding-replacement-sysvar+)
+        clautolisp.autolisp-runtime:+encoding-replacement-sysvar+
+        clautolisp.autolisp-runtime:+encoding-replacement-in-sysvar+)
   "The clautolisp-specific system variables with no vendor counterpart, which
 INSTALL-CLAUTOLISP-EXTENSION-SYSVARS adds on top of whichever vendor catalogue
 was loaded (SAVEFORMAT is NOT here — it is a BricsCAD sysvar already in the
@@ -300,8 +318,9 @@ document is actually created, not at start-up."
 (defun install-clautolisp-extension-sysvars (host)
   "Install the clautolisp-specific system variables that have no vendor
 counterpart, on top of whichever vendor catalogue was loaded:
-CLAUTOLISPDEFAULTDRAWINGFORMAT, CLAUTOLISPNEWDRAWINGTEMPLATE and
-CLAUTOLISPENCODINGREPLACEMENT. Returns HOST."
+CLAUTOLISPDEFAULTDRAWINGFORMAT, CLAUTOLISPNEWDRAWINGTEMPLATE,
+CLAUTOLISPENCODINGREPLACEMENTOUT and CLAUTOLISPENCODINGREPLACEMENTIN. Returns
+HOST."
   (setf (gethash +default-drawing-format-sysvar+ (cador-sysvars host))
         (make-sysvar-cell :name +default-drawing-format-sysvar+
                           :kind :string
@@ -320,6 +339,13 @@ CLAUTOLISPENCODINGREPLACEMENT. Returns HOST."
         (make-sysvar-cell :name clautolisp.autolisp-runtime:+encoding-replacement-sysvar+
                           :kind :string
                           :value (%encoding-replacement-initial-value)
+                          :read-only-p nil
+                          :host-derived-p nil
+                          :scope :not-saved))
+  (setf (gethash clautolisp.autolisp-runtime:+encoding-replacement-in-sysvar+ (cador-sysvars host))
+        (make-sysvar-cell :name clautolisp.autolisp-runtime:+encoding-replacement-in-sysvar+
+                          :kind :string
+                          :value (%encoding-replacement-in-initial-value)
                           :read-only-p nil
                           :host-derived-p nil
                           :scope :not-saved))

@@ -60,13 +60,42 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Bytes a read cannot decode: ~-Ereplacement-in~; ~-Ereplacement~ is now
+  ~-Ereplacement-out~* (2.4.38; read-autolisp 2.4.19). ~-Ereplacement-in R~ /
+  ~--encoding-replacement-in R~, the global ~*AUTOLISP-ENCODING-REPLACEMENT-IN*~
+  and the system / environment variable ~CLAUTOLISPENCODINGREPLACEMENTIN~
+  choose what ~load~ and ~open~ read in place of bytes their encoding cannot
+  decode: one character, ~error~ (the default, as before) or ~low-byte~ (each
+  byte read as U+00XX). It applies only where the read would signal -- not to
+  the AutoCAD dialects' measured decodings -- and warns
+  ~[encoding-replacement-in]~ once per file, but under ~--lax~. The output
+  options are renamed, with no alias: ~-Ereplacement~ / ~--encoding-replacement~
+  become ~-Ereplacement-out~ / ~--encoding-replacement-out~,
+  ~*AUTOLISP-ENCODING-REPLACEMENT*~ becomes
+  ~*AUTOLISP-ENCODING-REPLACEMENT-OUT*~, ~CLAUTOLISPENCODINGREPLACEMENT~ becomes
+  ~CLAUTOLISPENCODINGREPLACEMENTOUT~ and the ~*_ENCODING_REPLACEMENT~
+  variables ~*_ENCODING_REPLACEMENT_OUT~; the old names are no longer read. alfe
+  2.4.38 forwards ~-Ereplacement-in~ to the engine. See the user manual, /Bytes
+  the encoding cannot decode/, and ~issues/closed/encoding-replacement-in-option.issue~.
+
+- *A windows-1252 source holding the bytes 0x81, 0x8D, 0x8F, 0x90 or
+  0x9D loads, as it does in the CAD* (2.4.37; read-autolisp 2.4.18):
+  windows-1252 leaves them unassigned, but Windows reads and writes them as
+  the C1 controls U+0081 ... U+009D, and so does clautolisp now on every
+  host. On SBCL, ~load~ under ~-Esource windows-1252~ (and ~open~ in
+  ~"CP-1252"~) stopped with a stream decoding error, typically on a UTF-8
+  file whose right quote (U+201D) is the bytes E2 80 9D. An explicit
+  ~(open f "w" "(:cp1252 :replacement #\\?)")~ now writes its replacement
+  on CCL and ECL too. See ~issues/closed/cp1252-unassigned-bytes.issue~.
+
 - *A character the file's encoding cannot hold no longer aborts the
-  program unasked* (2.3.89): ~-Ereplacement R~ / ~--encoding-replacement R~
-  (and ~-Efile-write-replacement~, ~-Eterminal-out-replacement~), surfaced
-  as ~*AUTOLISP-ENCODING-REPLACEMENT*~, choose one character, ~error~,
+  program unasked* (2.3.89; renamed in 2.4.38): ~-Ereplacement-out R~ /
+  ~--encoding-replacement-out R~ (and ~-Efile-write-replacement~,
+  ~-Eterminal-out-replacement~), surfaced as
+  ~*AUTOLISP-ENCODING-REPLACEMENT-OUT*~, choose one character, ~error~,
   ~low-byte~ (AutoCAD), ~best-fit~ (BricsCAD on Windows) or ~escape~
   (~\U+XXXX~, BricsCAD on macOS); the system variable and environment
-  variable ~CLAUTOLISPENCODINGREPLACEMENT~ come next. By default each vendor
+  variable ~CLAUTOLISPENCODINGREPLACEMENTOUT~ come next. By default each vendor
   dialect follows its vendor, and ~--dialect clautolisp~, ~--strict~ and
   ~--lax~ write the escape; every dialect but ~--lax~ warns
   (~[encoding-replacement]~) the first time a function substitutes. ~error~
@@ -136,7 +165,7 @@ clautolisp is a Common-Lisp-hosted AutoLISP interpreter shipped as a
 standalone CLI. read-autolisp is its tokenizer/reader available as a
 separate binary for tool integrators.
 
-- *cador has undo* (2.4.39, cador host): =Document.StartUndoMark= /
+- *cador has undo* (2.4.40, cador host): =Document.StartUndoMark= /
   =EndUndoMark= and =UNDO _Begin= / =_End= open and close undo groups
   (=UNDOCTL= bit 8 is set while one is open), =UNDO _Mark= places a mark
   (=UNDOMARKS=), and =U=, =UNDO n= and =UNDO _Back= put the drawing back:
@@ -2037,10 +2066,11 @@ separate binary for tool integrators.
   each other's entry, and a registry read that fails no longer replaces the
   profile's whole =TRUSTEDPATHS= with alfe's entry. See the user manual,
   /alfe's workdir in AutoCAD's TRUSTEDPATHS/.
-- ~-Ereplacement~ and its per-situation forms (alfe 2.3.89) are passed to the
-  clautolisp engine, in-process and as a subprocess; under ~--autocad~ /
-  ~--bricscad~ they are ignored with a warning. See the user manual,
-  /Characters the encoding cannot hold: -Ereplacement/.
+- ~-Ereplacement-out~ (named ~-Ereplacement~ before 2.4.38) and its
+  per-situation forms (alfe 2.3.89), and ~-Ereplacement-in~ (alfe 2.4.38), are
+  passed to the clautolisp engine, in-process and as a subprocess; under
+  ~--autocad~ / ~--bricscad~ they are ignored with a warning. See the user
+  manual, /Characters the encoding cannot hold: -Ereplacement-out/.
 - An AutoCAD that takes more than two minutes to start no longer fails
   ~--mode automation~ / ~--epure~ with COM error 429 (alfe 2.3.101): with no
   AutoCAD running, alfe starts it itself and waits for the ready timeout

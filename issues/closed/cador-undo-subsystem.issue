@@ -73,7 +73,7 @@ by accident.
 - SCHMS+ =make test-cad-activex-alfe CAD=clautolisp= on the hotfix branch:
   same results as BricsCAD (15/15).
 
-* Resolution (clautolisp 2.4.39 / alfe 2.4.39)
+* Resolution (clautolisp 2.4.40 / alfe 2.4.40)
 
 Both steps of the plan are in cador/source/undo.lisp.
 

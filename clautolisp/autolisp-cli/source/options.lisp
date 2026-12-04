@@ -28,8 +28,8 @@
   (io-encoding      nil)              ; AC  = the `terminal' situation (-Eterminal); mirrored for downstream
   (situation-encodings nil)           ; AC  alist (KEY . canonical-enc): KEY = "all" | "<situation>" | "<situation>/<dir>"
                                       ;     built by the -E<situation>[-<dir>] / --<situation>-encoding family
-  (encoding-replacements nil)         ; AC  alist (KEY . policy-name): KEY = "all" | "file/write" | "terminal/out"
-                                      ;     built by -Ereplacement / -Efile-write-replacement / -Eterminal-out-replacement
+  (encoding-replacements nil)         ; AC  alist (KEY . policy-name): KEY = "all" | "file/write" | "terminal/out" | "in"
+                                      ;     built by -Ereplacement-out / -Efile-write-replacement / -Eterminal-out-replacement / -Ereplacement-in
   ;; The same two tables filled from the ENVIRONMENT (AUTOLISP_ENCODING,
   ;; AUTOLISP_SOURCE_ENCODING, ...; environment.lisp): a layer BELOW the
   ;; command line, so a bare -E on the command line still beats

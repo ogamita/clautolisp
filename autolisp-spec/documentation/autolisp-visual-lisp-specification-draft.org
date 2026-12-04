@@ -8771,12 +8771,12 @@ specification above./ The specification adopts none of the three
 behaviours. clautolisp applies a /replacement policy/ to WRITE-LINE,
 WRITE-CHAR, PRINC, PRIN1, PRINT and PROMPT whenever a character does not fit
 the destination's encoding: one character, =error=, =low-byte=, =best-fit= or
-=escape=. In order: the command-line option =-Ereplacement= (or
+=escape=. In order: the command-line option =-Ereplacement-out= (or
 =-Efile-write-replacement= / =-Eterminal-out-replacement=) through the
-=setq=-able globals =*AUTOLISP-ENCODING-REPLACEMENT*=,
+=setq=-able globals =*AUTOLISP-ENCODING-REPLACEMENT-OUT*=,
 =*AUTOLISP-FILE-WRITE-ENCODING-REPLACEMENT*= and
 =*AUTOLISP-TERMINAL-ENCODING-REPLACEMENT*=; the clautolisp system variable
-=CLAUTOLISPENCODINGREPLACEMENT= (seeded from the environment variable of the
+=CLAUTOLISPENCODINGREPLACEMENTOUT= (seeded from the environment variable of the
 same name); then the dialect. Each dialect behaves as its product, and
 =--dialect clautolisp= as BricsCAD V26 macOS (pjb, error-processing-per-dialect
 section 7):
