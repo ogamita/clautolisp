@@ -16,11 +16,16 @@ name: Release (Windows builder)
 # on GitLab (and all the CAD lanes); this workflow is the primary Windows path.
 #
 # SBCL SOURCE is selectable, so the two approaches trialled in parallel coexist:
-#   - `mingw' (DEFAULT): mingw-w64-x86_64-sbcl via pacman — proven green.
-#   - `choco':          the official SBCL MSI via Chocolatey (+ SBCL_HOME shim).
+#   - `choco' (DEFAULT): the official SBCL MSI via Chocolatey (+ SBCL_HOME
+#     shim). Default since release-2.4.40 (GitHub run 47362414380, green).
+#   - `mingw':           mingw-w64-x86_64-sbcl via pacman. MSYS2 dropped it from
+#     the MINGW64 repository index in December 2026 ("target not found",
+#     run 47352689034), as MINGW64 itself is being deprecated; kept only for a
+#     runner whose MSYS2 still has it. UCRT64 (which still ships SBCL) is not
+#     an option: the native DWG codec refuses UCRT64.
 # Choose per-run with the workflow_dispatch input, or repo-wide with the
 # `SBCL_SOURCE' repository variable (Settings > Secrets and variables > Actions
-# > Variables). Precedence: dispatch input > repo variable > `mingw'.
+# > Variables). Precedence: dispatch input > repo variable > `choco'.
 
 on:
   push:
@@ -30,8 +35,8 @@ on:
       sbcl_source:
         description: 'SBCL source'
         type: choice
-        options: [mingw, choco]
-        default: mingw
+        options: [choco, mingw]
+        default: choco
 
 permissions:
   contents: read           # builder-only: no Release is created from GitHub
@@ -47,14 +52,14 @@ jobs:
         include:
           - { arch: x86-64, runner: windows-latest, msystem: MINGW64, prefix: mingw-w64-x86_64, experimental: false }
     env:
-      # Precedence: dispatch input > repo variable SBCL_SOURCE > mingw.
-      SBCL_SOURCE: ${{ github.event.inputs.sbcl_source || vars.SBCL_SOURCE || 'mingw' }}
+      # Precedence: dispatch input > repo variable SBCL_SOURCE > choco.
+      SBCL_SOURCE: ${{ github.event.inputs.sbcl_source || vars.SBCL_SOURCE || 'choco' }}
     defaults:
       run:
         shell: msys2 {0}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with: { submodules: recursive }
 
       - name: Set up MSYS2 (${{ matrix.msystem }})
@@ -63,6 +68,9 @@ jobs:
           msystem: ${{ matrix.msystem }}
           release: false
           update: true
+          # MINGW64 is deprecated upstream, but the native DWG codec refuses
+          # UCRT64 and CLANG64 (scripts/avec-bash.ps1), so it stays on purpose.
+          suppress-deprecation-warnings: msystem-mingw64
           # Toolchain only — SBCL is installed by the selectable step below.
           install: >-
             git make zip unzip m4 curl diffutils
@@ -123,7 +131,7 @@ jobs:
         run: ls -l dist
 
       - name: Upload Windows artefacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           # Name matches the `gh run download -p 'clautolisp-*-windows-*'` glob
           # the GitLab collect:release job uses.
