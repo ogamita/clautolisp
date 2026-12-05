@@ -1124,6 +1124,20 @@ static void install_sigint_quit() {
     pthread_sigmask(SIG_UNBLOCK, &set, nullptr);   // deliver C-c to THIS thread
 }
 
+// Terminate skipping ECL's atexit teardown. cl_boot registers cl_shutdown via
+// atexit; at a normal process exit it runs cl_shutdown -> dlclose while the
+// cooperative-scheduler document threads are still alive (born parked on their
+// mailboxes, never joined), and on macOS that unwind aborts in set_guard_page
+// ("Unable to mprotect environment") -- the plain and open/close --mdi runs
+// printed their PASS line then exited 134. Flushing stdio and _exit()ing hands
+// the real status to the OS without running that teardown (same idiom as the
+// SIGINT handler above and the --mdi repeat self-test). Only --render, which
+// starts no runner thread, can still cl_shutdown() safely.
+[[noreturn]] static void cadgui_exit_no_teardown(int rc) {
+    std::fflush(nullptr);
+    _exit(rc);
+}
+
 int main(int argc, char **argv) {
     std::string mode, file;
     for (int i = 1; i < argc; i++) {
@@ -1143,10 +1157,10 @@ int main(int argc, char **argv) {
     install_sigint_quit();                        // terminal C-c -> clean _exit(130)
 
     if (mode == "--mdidemo") {                    // the multi-window path: the
-        return run_mdi_demo(file);                // driver + input are pure Lisp
+        cadgui_exit_no_teardown(run_mdi_demo(file));  // driver + input are pure Lisp
     }
     if (mode == "--mdi") {                         // the LIVE multi-window app
-        return run_mdi_live(file);                 // (file empty => live on a display)
+        cadgui_exit_no_teardown(run_mdi_live(file)); // (file empty => live on a display)
     }
 
     eval_str("(clautolisp.cadgui:cadgui-start)");
@@ -1228,7 +1242,8 @@ int main(int argc, char **argv) {
             }
         });
         watchdog.start(10);
-        return app.exec();                       // process exits; runner reaped
+        int rc = app.exec();                     // runner reaped
+        cadgui_exit_no_teardown(rc);             // skip ECL atexit teardown (runner started)
     }
 
     // LIVE: a real interactive window; the app lisp runs on its own thread.
@@ -1236,5 +1251,5 @@ int main(int argc, char **argv) {
     win.show();
     int rc = app.exec();
     g_cmdQueue.put(Cmd{true, ""});               // ask the runner to finish
-    return rc;
+    cadgui_exit_no_teardown(rc);                 // skip ECL atexit teardown (runner alive)
 }

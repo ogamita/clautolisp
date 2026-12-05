@@ -372,6 +372,20 @@ mouse, pan/zoom, coarse regen, offscreen-capable.
   doc published exactly once per command (=publishesA=2 publishesB=2 => PASS=;
   before the gate =publishesA=3 => FAIL=). The typed park request (point vs
   command line) remains the cleaner long-term model.
+- DONE (2026-12-06, 2.5.18): the =--mdi= shell no longer aborts at process exit
+  on macOS. =cl_boot= registers =cl_shutdown= via =atexit=; at a normal exit it
+  ran =cl_shutdown -> dlclose= while the cooperative-scheduler document threads
+  were still alive (born parked, never joined), and on macOS that unwind aborted
+  in =set_guard_page= ("Unable to mprotect environment") -- the plain and
+  open/close =--mdi= runs printed PASS then exited 134 (diagnosed by the thalassa
+  debug session). Fix: a =[[noreturn]]= =cadgui_exit_no_teardown(rc)= that flushes
+  stdio and =_exit(rc)=s, skipping the ECL teardown (same idiom as the SIGINT
+  handler and the repeat self-test); every runner-thread mode (=--mdi=,
+  =--mdidemo=, =--demo=, live single-window) exits through it, while =--render=
+  (no runner thread) still =cl_shutdown()=s. Linux was never affected (glibc and
+  its teardown are fine); verified on poseidon the cold headless plain /
+  =CADGUI_MDI_OPENCLOSE= / =CADGUI_MDI_REPEAT= runs still PASS and exit 0 (no
+  regression); the thalassa session re-checks 134 -> 0 on macOS.
 - NEXT: grips/osnap/rubber-band + dynamic input (phase 3). The action-layer
   slices B-E ([[cadgui-action-layer]]). A true MDI subwindow area / tab bar if
   separate top-level windows are not wanted (pjb to decide). The =_LINE=
