@@ -30,34 +30,27 @@ never opens. You must reproduce with **real interactive clicks**.
 - **Crash dump:** SIGSEGV on a **document thread** evaluating compiled cador code
   (`thread_entry_point` -> bordeaux-threads -> `ecl_interpret` ->
   `sigsegv_handler`), not on the Qt main thread.
-- **Diagnosis -- multi-threaded memory race.** ECL has no GIL. The cooperative
-  scheduler guarantees only one *context* runs at a time, but the **driver
-  thread also runs Lisp** -- `cadgui-workspace-pending-requests`, the
-  entity-count diff inside `cadgui-workspace-drive-step`, `cadgui-workspace-idle-p`,
-  `cadgui-gui-await`, `cadgui-gui-log`. `scheduler-resume-context` /
-  `scheduler-start` push the run token **non-blocking**, so a just-resumed
-  context runs *concurrently* with the driver until it next parks. When the
-  driver reads shared workspace/model state while that context thread is still
-  mutating it, memory corrupts -> SIGSEGV.
-- **Why new in 2.5.16:** the open/close work added per-driver-iteration Lisp
-  (`cadgui-workspace-idle-p` -> `scheduled-context-thread` + `thread-alive-p`,
-  plus the `*mdi-reqs*` drain). That widened the window in which the driver and a
-  live context execute Lisp at the same time, so a pre-existing race now fires.
-  2.5.15 drew many lines without this crash.
-- **Where to look:** `autolisp-runtime/source/scheduler.lisp`
-  (`scheduler-resume-context` is non-blocking by design);
-  `clautolisp/cadgui/source/multidoc.lisp` (`cadgui-workspace-drive-step`,
-  `cadgui-workspace-idle-p`); and the `MDI_LIVE_SETUP` driver loop +
-  `cadgui_mdi_publish` in `clautolisp/cadgui/shell/cadgui-shell.cpp`.
-- **Two fix directions** (pick with pjb if unsure):
-  (a) **Serialize** -- after the driver resumes/notifies a context, block until
-  that context re-parks (`scheduler-await-park`) *before* the driver touches any
-  shared workspace/model state. Driver and a live context then never run Lisp
-  concurrently. This is the real fix but touches the scheduler/driver core.
-  (b) **Revert open/close** -- roll the driver loop back to 2.5.15's simpler form
-  (drop the per-iteration idle gate + request drain), keeping only the safe
-  2.5.16 canvas fixes (no auto-zoom, crosshair gating), and defer runtime
-  window open/close until (a) lands. Restores stability fastest.
+- **RESOLVED 2026-12-06 -- NOT a memory race: a C stack overflow on the
+  document thread, caused by an ECL bug on macOS.** ECL creates threads with
+  default pthread attributes (512 KB of stack on macOS) but places each thread's
+  overflow limit from `RLIMIT_STACK` (8 MB). Deep but ordinary evaluation on a
+  document thread therefore ran off the real stack instead of signalling
+  `EXT:STACK-OVERFLOW`. Standalone proof: in plain `ecl`, native recursion that
+  signals a clean `STACK-OVERFLOW` on the main thread at depth 200000 kills the
+  process at depth ~20000 in a thread. Linux is unaffected (glibc's default
+  thread stack equals `RLIMIT_STACK`). Fixed by an ECL patch (threads get the
+  stack their environment assumes); details, the check, and the build note in
+  `clautolisp/cadgui/shell/NOTES-ecl.md`, section "ECL thread C stacks on macOS".
+  The crash was not deterministic at "the second command": a live session with
+  real clicks (5 commands over both windows) did not hit it -- usage near the
+  512 KB edge varies.
+- **A real but separate race remains, much narrower:** `cadgui-workspace-drive-step`
+  diffs every document's entity count (`%cadgui-note-entity-changes`) on EVERY
+  event, including an `:input` that arrives while a just-resumed document is
+  still mutating its drawing. It needs a click within milliseconds of a command
+  finishing, so it cannot explain crash 1. Narrow fix: diff only on `:park` /
+  `:done` events. The serialize-the-driver and revert-open/close directions
+  proposed earlier are NOT needed for crash 1.
 
 ### Crash 2 -- `(command "_QUIT" "_N")` aborts in cl_shutdown
 
@@ -71,6 +64,15 @@ never opens. You must reproduce with **real interactive clicks**.
   the shell (close windows, and if really exiting call `ext:quit` / app quit on
   the **Qt main thread**), never shut the engine from a worker. This is an
   engine/command-behaviour issue, separate from crash 1.
+- **Correction (2026-12-06, from the macOS crash report):** the abort is on the
+  **main thread during process exit**, not on a worker: `main` returns ->
+  `exit()` -> ECL's atexit `cl_shutdown` -> `dlclose`, and an ECL interrupt
+  signal lands mid-`dlclose` (`process_interrupt_handler` -> `set_guard_page`
+  -> `ecl_internal_error` -> abort). So QUIT made the app's event loop return
+  while document threads were still live. Likely fix: route QUIT to the shell
+  and end with `_exit()` after the windows close, as the C-c handler
+  (`cadgui_sigint_handler`) already does, so ECL's teardown never runs with
+  threads parked.
 
 ### Also reported (lower priority)
 

@@ -1,0 +1,47 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui-mdi-click-at-prompt-runs-as-command -- a canvas click with no pending getpoint is evaluated as a command line
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: bug
+#+DEPENDS: cadgui-2-qt6-gui-host
+#+BRANCH: qt6-gui
+#+DATE: 2026-12-06
+#+PARENT: cadgui-2-qt6-gui-host
+
+* Symptom
+
+In the live =cadgui-shell --mdi=, a left-click on a document's canvas while
+that document is idle at its command prompt (no getpoint/entsel pending) is
+fed to the document as INPUT, and the document's command loop reads it as the
+next COMMAND LINE: the point text (e.g. =-9.81,-7.719=) is evaluated as
+AutoLISP. Observed live on thalassa (clautolisp 2.5.16):
+
+#+begin_example
+doc 0 click: dev=(61.0,261.0) world=(-9.81,-7.719) viewReady=1 haveFit=0
+driver: INPUT  requests=((DOCUMENT B TYPE INPUT))
+doc 0 after-command: 1 entities
+doc 0 publish: 1 prims
+#+end_example
+
+There is no =doc 0 command:= line before =after-command=: the click itself
+ran as a command. Today the evaluation errors are swallowed (=ignore-errors=
+in =cadgui-document-command-loop=), so the visible effect is a spurious
+after-command/publish; but a click whose text happens to read as a valid form
+would run it.
+
+* Cause
+
+=MdiCanvas::mousePressEvent= always calls =cadgui-doc-feed-point=. Both a
+getpoint and the top-level command read park on the SAME per-document input
+channel, and the multiplexing driver cannot tell them apart (the
+=g_docInCommand= flag already exists on the C side for exactly this
+distinction, to gate the crosshair).
+
+* Fix direction
+
+Do not feed a click unless the document is awaiting a POINT: gate the feed on
+=g_docAwait[idx] && g_docInCommand[idx]= (the crosshair condition), or better,
+make the park request typed (point vs command line) -- the per-get-family typed
+request already noted in =cadgui-workspace-pending-requests=. Add a headless
+regression: click while idle at the prompt, assert no after-command fires and
+the entity count is unchanged.

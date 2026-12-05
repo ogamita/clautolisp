@@ -96,3 +96,45 @@ finite stack and `LD_LIBRARY_PATH` to the source ECL's `libecl.so`.
 (In the dev image you do NOT `asdf:load-system` the frozen engine -- there is no
 `.asd` on the runtime registry; you `(load "file.lisp")` the file under work,
 per EC11. Leave the system(s) you are editing OUT of the image.)
+
+## ECL thread C stacks on macOS -- needs a patched ECL (2026-12-06)
+
+The live `--mdi` shell runs each document on its own thread (the cooperative
+scheduler's context threads). **ECL 24.5.10 -- and ECL develop up to at least
+2026-12 -- creates threads with default pthread attributes**, while each thread's
+environment places its C stack overflow limit from `RLIMIT_STACK`
+(`ecl_cs_init`). On macOS a secondary thread's default stack is **512 KB**
+against an 8 MB `RLIMIT_STACK`, so the overflow check sits far beyond the end of
+the real stack: an ordinary but deep evaluation on a document thread runs off it
+and the process dies with
+
+    Detected access to an invalid or protected memory address.
+    ;;; Jumping to the outermost toplevel prompt   (repeated)
+
+This was crash 1 of the 2.5.16 debug session (`clautolisp/test/cadgui-mdi-debug.md`),
+first misread as a driver/context memory race. Linux is not affected: glibc's
+default thread stack already equals `RLIMIT_STACK`.
+
+**Fix:** an ECL patch that gives each new thread the stack its environment
+assumes (`pthread_attr_setstacksize` from the same computation as
+`ecl_cs_init`), with a regression test (`mp.process.c-stack-overflow`). On
+thalassa it is installed in `/usr/local` (built from `/usr/local/src/ecl`, branch
+`fix-thread-c-stack-size`); it is proposed upstream. Until an ECL release carries
+it, **build cadgui on macOS against a patched ECL**.
+
+Check an ECL: deep native recursion in a thread must signal
+`EXT:STACK-OVERFLOW`, like the main thread, not crash the process:
+
+    ecl --norc --eval '(progn
+      (defun deep (n) (if (= n 0) 0 (+ 1 (deep (- n 1))))) (compile (quote deep))
+      (let (r) (mp:process-join (mp:process-run-function "t"
+        (lambda () (setf r (handler-case (deep 200000)
+                             (ext:stack-overflow () :stack-overflow))))))
+        (print r)) (ext:quit 0))'
+
+Patched: prints `:STACK-OVERFLOW`. Unpatched on macOS: the process dies
+(SIGILL or SIGSEGV) with nothing printed.
+
+Note also that `run.sh`'s `ulimit -s 262144 || 131072 || 65536` chain does
+nothing on macOS: the hard limit there is 65520 KB, so every step fails and the
+shell runs with the 8 MB default. Harmless now, but do not count on it.

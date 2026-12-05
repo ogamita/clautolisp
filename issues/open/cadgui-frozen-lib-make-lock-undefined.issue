@@ -1,0 +1,39 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui-frozen-lib-make-lock-undefined -- build-cadgui-lib.sh fails (%MAKE-LOCK undefined) yet exits 0
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: bug
+#+DEPENDS: cadgui-2-qt6-gui-host
+#+BRANCH: qt6-gui
+#+DATE: 2026-12-06
+#+PARENT: cadgui-2-qt6-gui-host
+
+* Symptom
+
+On thalassa (macOS, ECL 24.5.10 from source with =libcmp.a=),
+=clautolisp/cadgui/shell/build-cadgui-lib.sh= stops with
+
+#+begin_example
+An error occurred during initialization:
+The function %MAKE-LOCK is undefined..
+build-cadgui-lib: ecl build failed (1)
+#+end_example
+
+so =clautolisp--cadgui--all-systems.a= / =cadgui-lib-init.h= are not produced
+and =CADGUI_USE_LIB=1 bash build.sh= refuses to link. Yet the script's exit
+status is 0, so a caller (or CI) sees success.
+
+* Probable cause (unverified)
+
+=%MAKE-LOCK= is bordeaux-threads' internal lock constructor for its ECL
+backend: the monolithic build appears to initialize a module that calls it
+before (or without) the bordeaux-threads implementation file that defines it --
+an initialization-order or missing-component problem in the monolithic
+static-library build.
+
+* To do
+
+1. Make the script propagate the ECL failure (non-zero exit).
+2. Find which module calls =%MAKE-LOCK= at load and why its definer is absent
+   from (or ordered after it in) the monolithic library; fix, rebuild, and check
+   the frozen =--mdi= shell starts.
