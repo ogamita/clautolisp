@@ -51,6 +51,8 @@
 #include <QtWidgets/QLineEdit>
 #include <QtWidgets/QVBoxLayout>
 #include <QtWidgets/QPlainTextEdit>
+#include <QtGui/QShortcut>
+#include <QtGui/QKeySequence>
 #include <QtGui/QPainter>
 #include <QtGui/QPixmap>
 #include <QtGui/QColor>
@@ -599,6 +601,26 @@ static std::vector<DocView*> g_mdidocs;
 // cadgui-gui-await and read by MdiCanvas::paintEvent to show a crosshair +
 // prompt. An atomic so the GUI thread never has to call Lisp to learn the state.
 static std::atomic<bool> g_docAwait[16];
+// True while a submitted command is still running in document i (set when the
+// command line / a typed form is submitted, cleared by the after-command
+// publish). Gates the getpoint crosshair so it shows only during a command's
+// point request, not at the idle top-level command prompt.
+static std::atomic<bool> g_docInCommand[16];
+
+// Dynamic document windows. g_mdidocs and g_mdiwins are PRE-SIZED to 16 nullptr
+// slots at startup and never resized, so the driver thread may read a slot while
+// the Qt thread assigns another with no vector-structure race (only index i <
+// g_mdi_nwins, set by the Qt thread before it posts the open request, is ever
+// read for i). g_mdi_nwins is the high-water count of windows ever opened (never
+// decremented -- a closed slot is retired, not reused), kept in lock-step with
+// the Lisp *mdi-ndocs*. Both counters live on their own thread: g_mdi_nwins is
+// touched only by the Qt thread, *mdi-ndocs* only by the driver thread.
+static const int CADGUI_MDI_MAX = 16;
+class DocWindow;                                  // defined below
+static std::vector<DocWindow*> g_mdiwins;
+static int g_mdi_nwins = 0;
+static void cadgui_mdi_new_document();            // open a new document window (Qt thread)
+static void cadgui_mdi_close_document(int idx);   // close a document window (Qt thread)
 
 // Called FROM the document's own thread (cadgui-document-command-loop's
 // after-command hook) -> pulls this document's model on the thread that owns it
@@ -607,11 +629,13 @@ static cl_object cadgui_mdi_publish(cl_object idx_obj) {
     int idx = (int)ecl_to_fixnum(idx_obj);
     if (idx < 0 || idx >= (int)g_mdidocs.size()) return ECL_NIL;
     DocView *dv = g_mdidocs[idx];
+    if (!dv) return ECL_NIL;                      // slot not opened yet / retired
     char form[160];
     std::snprintf(form, sizeof form,
                   "(clautolisp.cadgui:cadgui-doc-display-list (aref *mdi-docs* %d))", idx);
     std::vector<Prim> prims = pull_prims(form);
     gui_log("doc " + std::to_string(idx) + " publish: " + std::to_string(prims.size()) + " prims");
+    if (idx >= 0 && idx < 16) g_docInCommand[idx].store(false);   // command finished -> drop crosshair
     { std::lock_guard<std::mutex> g(dv->mutex); dv->prims = std::move(prims); }
     if (dv->canvas)
         QMetaObject::invokeMethod(dv->canvas, [dv] { if (dv->canvas) dv->canvas->update(); },
@@ -629,7 +653,7 @@ static cl_object cadgui_gui_await(cl_object idx_obj, cl_object on_obj) {
     if (idx < 0 || idx >= 16) return ECL_NIL;
     bool on  = (on_obj != ECL_NIL);
     bool was = g_docAwait[idx].exchange(on);
-    if (was != on && idx < (int)g_mdidocs.size() && g_mdidocs[idx]->canvas) {
+    if (was != on && idx < (int)g_mdidocs.size() && g_mdidocs[idx] && g_mdidocs[idx]->canvas) {
         QWidget *c = g_mdidocs[idx]->canvas;
         QMetaObject::invokeMethod(c, [c] { if (c) c->update(); }, Qt::QueuedConnection);
     }
@@ -690,16 +714,18 @@ protected:
         view.zoomAt(e->position(), (e->angleDelta().y() > 0) ? 1.15 : 1.0/1.15); update();
     }
     void paintEvent(QPaintEvent *) override {
-        ensureViewInit();                        // sane view even before geometry
+        ensureViewInit();                        // sane default view (world [-10,10])
+        // NOTE: deliberately NO auto-fit-to-geometry here. An earlier version
+        // refit the view to the first drawn entity's bounding box, which ZOOMED
+        // the view the moment the first line appeared -- so the line no longer
+        // sat where the user had clicked (it rescaled under them). Interactive
+        // drawing must keep the view fixed: a click maps through the current
+        // view and the line is drawn at those same world coordinates, unchanged.
+        // The user pans (middle-drag) / zooms (wheel) explicitly; geometry drawn
+        // outside the default view is reached that way (zoom-extents is a later
+        // addition). haveFit stays false (still logged, for click diagnostics).
         std::vector<Prim> prims;
         { std::lock_guard<std::mutex> g(g_mdidocs[idx]->mutex); prims = g_mdidocs[idx]->prims; }
-        if (!haveFit && !prims.empty()) {        // first content -> fit
-            double x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;
-            for (const Prim &pr : prims) for (size_t i=0;i+1<pr.pts.size();i+=2) {
-                x0=std::min(x0,pr.pts[i]); x1=std::max(x1,pr.pts[i]);
-                y0=std::min(y0,pr.pts[i+1]); y1=std::max(y1,pr.pts[i+1]); }
-            if (x0<=x1) { view.fit(x0,y0,x1,y1,width(),height(),28); haveFit=true; }
-        }
         QPainter g(this);
         g.setRenderHint(QPainter::Antialiasing, true);
         g.fillRect(rect(), QColor(18, 22, 30));
@@ -714,7 +740,13 @@ protected:
             if (poly.size()>=2) g.drawPolyline(poly.constData(), poly.size());
             else if (poly.size()==1) g.drawPoint(poly.first());
         }
-        if (idx >= 0 && idx < 16 && g_docAwait[idx].load()) {    // awaiting a point
+        if (idx >= 0 && idx < 16 && g_docAwait[idx].load() && g_docInCommand[idx].load()) {
+            // Crosshair ONLY while a command is mid-run and awaiting input (a
+            // getpoint), NOT at the top-level command prompt -- both park on the
+            // document's input channel and so both show as "awaiting input" in
+            // pending-requests, which made "specify point:" stick forever after a
+            // command finished. g_docInCommand (set when a command is submitted,
+            // cleared by the after-command publish) distinguishes the two.
             g.setPen(QPen(QColor(255, 210, 90), 1.0, Qt::DashLine));
             g.drawLine(QPointF(0, cursorDev.y()), QPointF(width(), cursorDev.y()));
             g.drawLine(QPointF(cursorDev.x(), 0), QPointF(cursorDev.x(), height()));
@@ -740,41 +772,125 @@ public:
             // feed the TYPED command to this document (escape embedded quotes)
             std::string esc; for (char c : s) { if (c=='"'||c=='\\') esc.push_back('\\'); esc.push_back(c); }
             gui_log("doc " + std::to_string(idx) + " command: " + s);
+            if (idx >= 0 && idx < 16) g_docInCommand[idx].store(true);   // a command is now running -> allow crosshair
             std::string form = "(clautolisp.cadgui:cadgui-doc-feed *mdi-ws* (aref *mdi-docs* "
                                + std::to_string(idx) + ") \"" + esc + "\")";
             eval_str(form.c_str());
         });
+        // Cmd/Ctrl+N: open a new document window; Cmd/Ctrl+W: close this one.
+        // QKeySequence::New/Close are the standard sequences (Cmd+N / Cmd+W on
+        // macOS, Ctrl+N / Ctrl+W elsewhere). WindowShortcut (the default) so each
+        // window owns its own copy -- the FOCUSED window handles it, with no
+        // "ambiguous shortcut" clash between the N document windows.
+        auto *newSc = new QShortcut(QKeySequence::New, this);
+        QObject::connect(newSc, &QShortcut::activated, this, [] { cadgui_mdi_new_document(); });
+        auto *closeSc = new QShortcut(QKeySequence::Close, this);
+        QObject::connect(closeSc, &QShortcut::activated, this, [this] { cadgui_mdi_close_document(idx); });
     }
 };
 
-// Set up the workspace + N documents (each publishing after every command) and
-// the Lisp driver thread. Registered C publish + the per-doc after-command hook.
+// Create the DocWindow + DocView for slot IDX, register them in the pre-sized
+// global slots, and show it. Qt-main-thread only (creates widgets). Does NOT
+// touch Lisp -- the caller posts the open request separately.
+static DocWindow *make_doc_window(int idx) {
+    DocView *dv = new DocView; dv->idx = idx;
+    DocWindow *w = new DocWindow(idx);
+    dv->canvas = w->canvas;
+    g_mdidocs[idx] = dv;
+    g_mdiwins[idx] = w;
+    w->resize(380, 340);
+    w->setWindowTitle(QString("cadgui doc %1").arg(QChar('A' + idx)));
+    w->move(40 + (idx % 4) * 300, 60 + (idx / 4) * 360);
+    w->show();
+    return w;
+}
+
+// Open a new document (Qt main thread): claim the next high-water index, build
+// its window, then POST the open request so the driver opens the Lisp document
+// at its safe point. g_mdi_nwins stays in lock-step with the Lisp *mdi-ndocs*.
+static void cadgui_mdi_new_document() {
+    int idx = g_mdi_nwins;
+    if (idx >= CADGUI_MDI_MAX) { gui_log("open refused: 16-document cap reached"); return; }
+    g_mdi_nwins++;
+    make_doc_window(idx);
+    gui_log("open doc " + std::to_string(idx) + " requested");
+    eval_str("(mdi-post-open)");
+}
+
+// Close a document (Qt main thread): post the close request (the driver ends the
+// Lisp document's thread at its safe point) and hide the window now. The slot is
+// retired, not reused.
+static void cadgui_mdi_close_document(int idx) {
+    if (idx < 0 || idx >= CADGUI_MDI_MAX || !g_mdiwins[idx]) return;
+    gui_log("close doc " + std::to_string(idx) + " requested");
+    g_docAwait[idx].store(false);
+    eval_str(("(mdi-post-close " + std::to_string(idx) + ")").c_str());
+    g_mdiwins[idx]->hide();
+}
+
+// Set up the workspace + documents and the Lisp driver thread. Documents can be
+// opened and closed AT RUNTIME: *mdi-docs* is a fixed 16-slot vector (matching
+// the C-side g_mdidocs/g_docAwait cap), *mdi-ndocs* the high-water count, and
+// MDI-OPEN-DOC / MDI-CLOSE-DOC do the lifecycle. Because the cooperative
+// scheduler's resume is non-blocking (a resumed context runs concurrently with
+// the driver), the only safe moment to mutate the context list / spawn or end a
+// document thread is when NO context is running (SCHEDULER-CURRENT-CONTEXT nil).
+// So open/close are REQUESTS: the Qt thread posts (:open) / (:close idx) to the
+// *mdi-reqs* mailbox and wakes the driver (SCHEDULER-NOTIFY-DRIVER); the driver
+// drains them in its loop, but only while idle (no runner) -- a context still
+// running leaves them queued for the next event, which always follows.
 static const char *MDI_LIVE_SETUP =
   "(progn"
   "  (defparameter *mdi-ws* (clautolisp.cadgui:cadgui-make-workspace))"
-  "  (defparameter *mdi-docs*"
-  "    (vector"
-  "      (clautolisp.cadgui:cadgui-open-document *mdi-ws* :a"
-  "        (lambda (h) (clautolisp.cadgui:cadgui-document-command-loop h"
-  "          (lambda () (cadgui-gui-log (format nil \"doc 0 after-command: ~a entities\""
-  "                       (length (clautolisp.cadgui:cadgui-doc-display-list (aref *mdi-docs* 0)))))"
-  "                     (cadgui-mdi-publish 0)))))"
-  "      (clautolisp.cadgui:cadgui-open-document *mdi-ws* :b"
-  "        (lambda (h) (clautolisp.cadgui:cadgui-document-command-loop h"
-  "          (lambda () (cadgui-gui-log (format nil \"doc 1 after-command: ~a entities\""
-  "                       (length (clautolisp.cadgui:cadgui-doc-display-list (aref *mdi-docs* 1)))))"
-  "                     (cadgui-mdi-publish 1)))))))"
-  "  (dotimes (i (length *mdi-docs*))"
-  "    (clautolisp.cadgui:cadgui-workspace-launch *mdi-ws* (aref *mdi-docs* i))"
+  "  (defparameter *mdi-sched* (clautolisp.cadgui:cadgui-workspace-scheduler *mdi-ws*))"
+  "  (defparameter *mdi-docs* (make-array 16 :initial-element nil))"
+  "  (defparameter *mdi-ndocs* 0)"
+  "  (defparameter *mdi-reqs* (clautolisp.autolisp-runtime:make-park-mailbox))"
+  "  (defun mdi-open-doc ()"                        // open+launch the next document; returns its index
+  "    (let* ((idx *mdi-ndocs*)"
+  "           (key (intern (string (char \"ABCDEFGHIJKLMNOP\" idx)) :keyword))"
+  "           (doc (clautolisp.cadgui:cadgui-open-document *mdi-ws* key"
+  "                  (lambda (h) (clautolisp.cadgui:cadgui-document-command-loop h"
+  "                    (lambda ()"
+  "                      (cadgui-gui-log (format nil \"doc ~a after-command: ~a entities\" idx"
+  "                        (length (clautolisp.cadgui:cadgui-doc-display-list (aref *mdi-docs* idx)))))"
+  "                      (cadgui-mdi-publish idx)))))))"
+  "      (setf (aref *mdi-docs* idx) doc)"
+  "      (incf *mdi-ndocs*)"
+  "      (clautolisp.cadgui:cadgui-workspace-launch *mdi-ws* doc)"
+  "      idx))"
+  "  (defun mdi-close-doc (idx)"                    // end a document's thread + drop it; retire the slot
+  "    (let ((doc (and (< idx *mdi-ndocs*) (aref *mdi-docs* idx))))"
+  "      (when doc"
+  "        (clautolisp.cadgui:cadgui-close-document *mdi-ws* doc)"
+  "        (setf (aref *mdi-docs* idx) nil)"
+  "        (cadgui-gui-log (format nil \"closed doc ~a\" idx)))))"
+  "  (defun mdi-handle-req (req)"
+  "    (case (first req) (:open (mdi-open-doc)) (:close (mdi-close-doc (second req)))))"
+  "  (defun mdi-post-open ()"                       // Qt thread: request a new document
+  "    (clautolisp.autolisp-runtime:park-mailbox-push *mdi-reqs* (list :open))"
+  "    (clautolisp.autolisp-runtime:scheduler-notify-driver *mdi-sched* (list :mdi-wake)))"  // a LIST: drive-step does (first ev)
+  "  (defun mdi-post-close (idx)"                   // Qt thread: request a document close
+  "    (clautolisp.autolisp-runtime:park-mailbox-push *mdi-reqs* (list :close idx))"
+  "    (clautolisp.autolisp-runtime:scheduler-notify-driver *mdi-sched* (list :mdi-wake)))"
+  "  (let ((i (mdi-open-doc)))"                     // initial doc 0: open+launch, then drive its park (one at a time)
+  "    (cadgui-gui-log (format nil \"setup: doc ~a step=~a\" i (clautolisp.cadgui:cadgui-workspace-drive-step *mdi-ws*))))"
+  "  (let ((i (mdi-open-doc)))"                     // initial doc 1
   "    (cadgui-gui-log (format nil \"setup: doc ~a step=~a\" i (clautolisp.cadgui:cadgui-workspace-drive-step *mdi-ws*))))"
   "  (mp:process-run-function \"mdi-driver\""
   "    (lambda () (loop"
   "      (let ((ev (clautolisp.cadgui:cadgui-workspace-drive-step *mdi-ws* nil)))"  // nil => block; the live driver never exits on idle
+  "        (loop while (and (clautolisp.cadgui:cadgui-workspace-idle-p *mdi-ws*)"  // drain open/close only at a safe (idle) point
+  "                         (let ((req (clautolisp.autolisp-runtime:park-mailbox-pop *mdi-reqs* 0)))"
+  "                           (if (eq req :timeout) nil (progn (mdi-handle-req req) t))))"
+  "              do (progn))"
   "        (let ((reqs (clautolisp.cadgui:cadgui-workspace-pending-requests *mdi-ws*)))"
   "          (cadgui-gui-log (format nil \"driver: ~a  requests=~a\" ev reqs))"
-  "          (dotimes (i (length *mdi-docs*))"
-  "            (let ((key (clautolisp.cadgui:cadgui-doc-key (aref *mdi-docs* i))))"
-  "              (cadgui-gui-await i (if (some (lambda (r) (eq (getf r :document) key)) reqs) t nil))))))))))";
+  "          (dotimes (i *mdi-ndocs*)"
+  "            (let ((d (aref *mdi-docs* i)))"
+  "              (when d"
+  "                (let ((key (clautolisp.cadgui:cadgui-doc-key d)))"
+  "                  (cadgui-gui-await i (if (some (lambda (r) (eq (getf r :document) key)) reqs) t nil))))))))))))";
 
 static int run_mdi_live(const std::string &grabPrefix) {
     const bool headless = !grabPrefix.empty();
@@ -787,17 +903,13 @@ static int run_mdi_live(const std::string &grabPrefix) {
                        (cl_objectfn_fixed)cadgui_gui_await, 2);
 
     int argc0 = 0; QApplication app(argc0, nullptr);
+    // Pre-size the slot vectors to the 16-document cap and never resize them, so
+    // the driver thread can read a slot while the Qt thread assigns another.
+    g_mdidocs.assign(CADGUI_MDI_MAX, nullptr);
+    g_mdiwins.assign(CADGUI_MDI_MAX, nullptr);
     const int N = 2;
-    std::vector<DocWindow *> wins;
-    for (int i = 0; i < N; i++) {
-        DocView *dv = new DocView; dv->idx = i;
-        DocWindow *w = new DocWindow(i);
-        dv->canvas = w->canvas;
-        g_mdidocs.push_back(dv);
-        w->resize(380, 340); w->setWindowTitle(QString("cadgui doc %1").arg(i == 0 ? "A" : "B"));
-        w->move(40 + i*420, 60); w->show();
-        wins.push_back(w);
-    }
+    for (int i = 0; i < N; i++) make_doc_window(i);
+    g_mdi_nwins = N;                             // high-water, in lock-step with *mdi-ndocs*
     if (!headless) {                             // a trace console mirrors every action/command/message
         g_console = new QPlainTextEdit;
         g_console->setReadOnly(true);
@@ -805,6 +917,8 @@ static int run_mdi_live(const std::string &grabPrefix) {
         g_console->resize(860, 320);
         g_console->move(40, 440);
         g_console->show();
+        auto *consoleNew = new QShortcut(QKeySequence::New, g_console);
+        QObject::connect(consoleNew, &QShortcut::activated, g_console, [] { cadgui_mdi_new_document(); });
     }
     // Run the setup (defines the workspace, launches docs, starts the driver
     // thread) AFTER the windows + console exist, so the driver's logs reach the
@@ -812,20 +926,64 @@ static int run_mdi_live(const std::string &grabPrefix) {
     eval_str(MDI_LIVE_SETUP);
     if (!headless) return app.exec();            // live: real windows on a display
 
+    // Headless open/close self-test (CADGUI_MDI_OPENCLOSE): open a THIRD document
+    // AT RUNTIME, draw a line in it, then close it -- exercising the exact C+Lisp
+    // path the live Ctrl+N / Ctrl+W shortcuts drive (make_doc_window + mdi-post-
+    // open/close + the driver-thread drain). Asserts: the runtime-opened doc drew
+    // its own line (1 prim); closing it dropped key :C from the workspace and
+    // ended its thread (:alive nil).
+    if (std::getenv("CADGUI_MDI_OPENCLOSE")) {
+        static int s = 0, drewPrims = -1;
+        static bool hadKeyC = false, goneKeyC = false, aliveAfter = true;
+        QTimer t;
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            switch (s++) {
+              case 2: cadgui_mdi_new_document(); break;         // open doc 2 (window + Lisp doc :C)
+              case 6: g_mdiwins[2]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+                      emit g_mdiwins[2]->cmd->returnPressed(); break;
+              case 8:  g_mdiwins[2]->canvas->feedPoint(0, 0); break;
+              case 10: g_mdiwins[2]->canvas->feedPoint(4, 4); break;
+              // (no :eof -- doc 2 stays live/parked at its command prompt; close
+              //  it the way Ctrl+W does, which must end the live thread.)
+              case 16:
+                  eval_str("(defparameter *oc-doc* (aref *mdi-docs* 2))");
+                  drewPrims = (int)ecl_to_fixnum(
+                      eval_str("(length (clautolisp.cadgui:cadgui-doc-display-list *oc-doc*))"));
+                  hadKeyC = eval_str("(if (member :c (clautolisp.cadgui:cadgui-workspace-document-keys *mdi-ws*)) t nil)")
+                            != ECL_NIL;
+                  cadgui_mdi_close_document(2); break;          // close doc 2
+              case 22: {
+                  goneKeyC = eval_str("(if (member :c (clautolisp.cadgui:cadgui-workspace-document-keys *mdi-ws*)) t nil)")
+                             == ECL_NIL;
+                  aliveAfter = eval_str("(if (getf (clautolisp.cadgui:cadgui-document-state *oc-doc*) :alive) t nil)")
+                               != ECL_NIL;
+                  bool pass = (drewPrims == 1) && hadKeyC && goneKeyC && !aliveAfter;
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi openclose drewPrims=%d hadKeyC=%d goneKeyC=%d aliveAfter=%d => %s\n",
+                      drewPrims, (int)hadKeyC, (int)goneKeyC, (int)aliveAfter, pass ? "PASS" : "FAIL");
+                  app.exit(pass ? 0 : 1); break;
+              }
+              default: break;
+            }
+        });
+        t.start(25);
+        return app.exec();
+    }
+
     // Headless: TYPE a LINE command in each window's command line (exercising the
     // real widget -> feed), then feed its two points; grab each window.
     static int step = 0;
     QTimer driver;
     QObject::connect(&driver, &QTimer::timeout, &app, [&] {
         switch (step++) {
-          case 1: wins[0]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
-                  emit wins[0]->cmd->returnPressed(); break;
-          case 2: wins[1]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
-                  emit wins[1]->cmd->returnPressed(); break;
-          case 3: wins[0]->canvas->feedPoint(0, 0);  break;
-          case 4: wins[1]->canvas->feedPoint(0, 0);  break;
-          case 5: wins[0]->canvas->feedPoint(5, 5);  break;
-          case 6: wins[1]->canvas->feedPoint(9, 9);  break;
+          case 1: g_mdiwins[0]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+                  emit g_mdiwins[0]->cmd->returnPressed(); break;
+          case 2: g_mdiwins[1]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+                  emit g_mdiwins[1]->cmd->returnPressed(); break;
+          case 3: g_mdiwins[0]->canvas->feedPoint(0, 0);  break;
+          case 4: g_mdiwins[1]->canvas->feedPoint(0, 0);  break;
+          case 5: g_mdiwins[0]->canvas->feedPoint(5, 5);  break;
+          case 6: g_mdiwins[1]->canvas->feedPoint(9, 9);  break;
           case 7: eval_str("(clautolisp.cadgui:cadgui-doc-feed *mdi-ws* (aref *mdi-docs* 0) :eof)"); break;
           case 8: eval_str("(clautolisp.cadgui:cadgui-doc-feed *mdi-ws* (aref *mdi-docs* 1) :eof)"); break;
           default: break;
@@ -841,7 +999,7 @@ static int run_mdi_live(const std::string &grabPrefix) {
             bool ok = true; size_t total = 0;
             for (int i = 0; i < N; i++) {
                 { std::lock_guard<std::mutex> g(g_mdidocs[i]->mutex); total += g_mdidocs[i]->prims.size(); }
-                QPixmap pm = wins[i]->canvas->grab();
+                QPixmap pm = g_mdiwins[i]->canvas->grab();
                 ok = ok && pm.save(QString::fromStdString(grabPrefix + (i==0?"-a.png":"-b.png")), "PNG");
             }
             std::fprintf(stderr, "cadgui-shell: --mdi done=%d; %zu prims across windows; saved %s\n",

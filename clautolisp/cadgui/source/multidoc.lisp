@@ -466,6 +466,19 @@ NIL -- which window the GUI should show as focused."
     (and key (find key (cadgui-workspace-docs workspace)
                    :key #'cadgui-doc-cador-key :test #'equal))))
 
+(defun cadgui-workspace-idle-p (workspace)
+  "True when NO live document context is currently running on WORKSPACE's
+scheduler -- the safe point at which a driver may open or close a document
+(mutating the context list / spawning or ending a thread). A context left as the
+scheduler's RUNNING one but whose thread has already finished (a document that
+ran to completion -- the scheduler clears RUNNING on park, not on return) counts
+as idle. A GUI driver gates runtime open/close on this."
+  (let ((rc (clautolisp.autolisp-runtime:scheduler-current-context
+             (cadgui-workspace-scheduler workspace))))
+    (or (null rc)
+        (let ((th (clautolisp.autolisp-runtime:scheduled-context-thread rc)))
+          (or (null th) (not (bordeaux-threads:thread-alive-p th)))))))
+
 (defun cadgui-document-state (doc &optional workspace)
   "A structured snapshot of DOC: its key, its drawable entity count, and whether
 its evaluation thread is still alive. Plain data (a plist) for an AI / test

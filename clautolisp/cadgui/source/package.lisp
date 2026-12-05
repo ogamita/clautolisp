@@ -67,6 +67,7 @@
    ;; its own cador host + input channel.
    #:cadgui-make-workspace
    #:cadgui-workspace-docs
+   #:cadgui-workspace-scheduler
    #:cadgui-open-document
    #:cadgui-doc-key
    #:cadgui-doc-host
@@ -87,6 +88,7 @@
    #:cadgui-close-document
    #:cadgui-workspace-document-keys
    #:cadgui-workspace-active-document
+   #:cadgui-workspace-idle-p
    #:cadgui-document-state
    #:cadgui-workspace-state
    #:cadgui-workspace-events

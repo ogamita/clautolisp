@@ -21,6 +21,15 @@ this issue scopes the deliverables, dependencies and acceptance themes.
 
 - *Interactive built-in commands*: wire =%cmd-*= to PARK on canvas input (cador
   D1 §13.5) so the built-in draw/modify commands read live points -- click-to-draw.
+  - PARITY (observed on thalassa, 2026-12-05): =(command "_LINE" ...)= must behave
+    like AutoCAD/BricsCAD LINE -- keep reading points, drawing a SEGMENT per point
+    as a connected run (a polyline-like chain of LINE entities), until an empty
+    input (nil) or ESC ends it. =(command "_LINE" (getpoint) (getpoint))= should
+    LEAVE the command still asking for the 3rd point; one segment is
+    =(command "_LINE" (getpoint) (getpoint) nil)=. The current engine LINE stops
+    after two points (one segment), so the trailing-nil / loop semantics is the
+    gap to close here. (cador LINE command, not the shell -- the GUI already
+    feeds points fine; this is command-implementation parity.)
 - *Grips* (hot-grip edit), *osnap* (object snaps) + *object-snap tracking*,
   *polar/ortho*, *dynamic input*.
 - *Selection*: all modes (window/crossing/fence/wpolygon/previous/last/all), grip

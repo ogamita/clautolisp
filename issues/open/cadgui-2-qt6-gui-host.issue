@@ -336,7 +336,33 @@ mouse, pan/zoom, coarse regen, offscreen-capable.
   Verified: with both documents parked, a terminal SIGINT now exits rc=130 with
   no lock/segfault/internal-error output (previously crashed; the intermediate
   trap-only fix left it un-interruptible).
-- NEXT: window open/close/switch UI in the shell (open a new DocWindow, close
-  one, focus a document -- the Qt chrome over the lifecycle, needs a display);
-  grips/osnap/rubber-band + dynamic input (phase 3). The action-layer slices B-E
-  ([[cadgui-action-layer]]). Then [[cadgui-3-2d-parity]].
+- DONE (2026-12-05, 2.5.16): the window open/close/switch UI + two interactive-
+  canvas fixes pjb caught on thalassa. (a) *Open/close at runtime*: Cmd/Ctrl+N
+  opens a new document window, Cmd/Ctrl+W closes the focused one. Documents are a
+  fixed 16-slot vector (C g_mdidocs/g_mdiwins pre-sized to match, no realloc race);
+  *mdi-ndocs* is the high-water count, a closed slot retired not reused. Because
+  the cooperative scheduler's resume is non-blocking (a resumed context runs
+  concurrently with the driver), open/close are REQUESTS the Qt thread posts to a
+  mailbox (MDI-POST-OPEN/CLOSE) + a driver wake; the DRIVER performs the lifecycle
+  (CADGUI-OPEN-DOCUMENT / CADGUI-CLOSE-DOCUMENT) only at an idle safe point, gated
+  on the new CADGUI-WORKSPACE-IDLE-P (true when no LIVE context thread is running
+  -- it treats a finished context the scheduler left as RUNNING, since RUNNING is
+  cleared on park not on return, as idle). Switch/focus is the OS window focus
+  (each window routes its own input to its own document). Verified headless
+  (CADGUI_MDI_OPENCLOSE): a runtime-opened doc draws its own line, and closing it
+  drops its key from the workspace and ends its thread
+  (drewPrims=1 hadKeyC=1 goneKeyC=1 aliveAfter=0). (b) *No auto-zoom on first
+  geometry*: MdiCanvas used to refit the view to the first drawn entity, which
+  rescaled the view the moment a line appeared so it no longer sat where the user
+  clicked; removed -- the view stays fixed (default world [-10,10] + explicit
+  pan/zoom), a click maps through the current view, the line stays put. (c)
+  *getpoint crosshair gated*: "specify point:" used to stick forever because the
+  top-level command read and a getpoint both show as "awaiting input"; now gated
+  on g_docInCommand (set on command submit, cleared by the after-command publish)
+  so the crosshair shows only while a command is actually asking for a point.
+- NEXT: grips/osnap/rubber-band + dynamic input (phase 3). The action-layer
+  slices B-E ([[cadgui-action-layer]]). A true MDI subwindow area / tab bar if
+  separate top-level windows are not wanted (pjb to decide). The =_LINE=
+  polyline/trailing-nil parity gap ([[cadgui-3-2d-parity]]). Then
+  [[cadgui-3-2d-parity]]. VISUAL SIGN-OFF of the above still wants eyes on a real
+  display (clautolisp/test/cadgui-mdi-debug.md).
