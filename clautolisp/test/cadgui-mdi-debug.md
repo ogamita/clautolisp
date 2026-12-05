@@ -74,6 +74,13 @@ never opens. You must reproduce with **real interactive clicks**.
   and end with `_exit()` after the windows close, as the C-c handler
   (`cadgui_sigint_handler`) already does, so ECL's teardown never runs with
   threads parked.
+- **Fixed in 2.5.18 (poseidon session):** every runner-thread mode now ends
+  through `cadgui_exit_no_teardown(rc)` (flush stdio, `_exit`), so ECL's atexit
+  `cl_shutdown` never runs with document threads alive. Re-checked on thalassa
+  with the patched ECL: the headless plain `--mdi`, `CADGUI_MDI_OPENCLOSE` and
+  `CADGUI_MDI_REPEAT` runs all PASS and exit 0 (plain and openclose exited 134
+  before). A live `(command "_QUIT" "_N")` ends `run_mdi_live` through the same
+  path, but has not been re-tried interactively yet.
 
 ### Also reported (lower priority)
 

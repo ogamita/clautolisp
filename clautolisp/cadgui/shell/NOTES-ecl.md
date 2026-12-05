@@ -117,10 +117,13 @@ default thread stack already equals `RLIMIT_STACK`.
 
 **Fix:** an ECL patch that gives each new thread the stack its environment
 assumes (`pthread_attr_setstacksize` from the same computation as
-`ecl_cs_init`), with a regression test (`mp.process.c-stack-overflow`). On
-thalassa it is installed in `/usr/local` (built from `/usr/local/src/ecl`, branch
-`fix-thread-c-stack-size`); it is proposed upstream. Until an ECL release carries
-it, **build cadgui on macOS against a patched ECL**.
+`ecl_cs_init`), with a regression test (`mp.process.c-stack-overflow`). It lives
+on branch `informatimago-develop` of the fork
+`git@gitlab.com:informatimago/ecl.git` (upstream develop + our patches; see the
+fork's `informatimago/README.org`). It is NOT proposed upstream: ECL's
+CONTRIBUTING refuses LLM-written contributions. On thalassa a build with the same
+patch is installed in `/usr/local`. Until upstream fixes it on its own, **build
+cadgui on macOS against an ECL built from `informatimago-develop`**.
 
 Check an ECL: deep native recursion in a thread must signal
 `EXT:STACK-OVERFLOW`, like the main thread, not crash the process:
