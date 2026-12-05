@@ -17,7 +17,8 @@ visible result to the action that caused it; fix what is broken; report.
 use**. These are the priority; the section-4 verify matrix is secondary. All of
 this was diagnosed from the terminal + crash dump by a headless agent that
 cannot see the screen -- you can, so you can actually reproduce and fix them.
-The headless harness (`CADGUI_MDI_OPENCLOSE` and the plain `--mdi` draw) does
+The headless harness (`CADGUI_MDI_OPENCLOSE`, `CADGUI_MDI_REPEAT` and the plain
+`--mdi` draw) does
 **NOT** reproduce crash 1: it uses synthetic click timing, so the race below
 never opens. You must reproduce with **real interactive clicks**.
 
@@ -98,6 +99,9 @@ doc B"), each a drawing canvas plus a command line, and a shared **"cadgui
 trace"** console window. Typing an AutoLISP command runs it in that document; a
 `(getpoint)` inside it parks and is answered by a **left-click on that
 document's canvas**. Two documents interleave through one cooperative scheduler.
+Since 2.5.17 a click on a document that is NOT asking for a point (idle at its
+prompt) is ignored, and the trace says `doc N click: ... -- ignored (no point
+requested)`; before, the click text ran as a command line.
 
 **Ground truth (already verified headless):** the engine, getpoint park/resume,
 `(command "LINE" ...)` drawing, and the canvas repaint ALL work offscreen -- a

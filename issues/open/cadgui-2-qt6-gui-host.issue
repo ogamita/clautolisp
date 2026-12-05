@@ -360,6 +360,18 @@ mouse, pan/zoom, coarse regen, offscreen-capable.
   top-level command read and a getpoint both show as "awaiting input"; now gated
   on g_docInCommand (set on command submit, cleared by the after-command publish)
   so the crosshair shows only while a command is actually asking for a point.
+- DONE (2026-12-06, 2.5.17): a canvas click on a document that is not asking
+  for a point is IGNORED ([[cadgui-mdi-click-at-prompt-runs-as-command]]).
+  Both a getpoint and the idle command read park on the same per-document
+  channel, so an unconditional feed was read as a command line (the point text
+  ran as AutoLISP). =MdiCanvas::mousePressEvent= now feeds only when
+  =doc_wants_point(idx)= (=g_docAwait && g_docInCommand=, the crosshair
+  condition) and logs =-- ignored (no point requested)= otherwise. Headless
+  regression =CADGUI_MDI_REPEAT=1= now sends REAL =QMouseEvent= presses: an idle
+  click on doc A, then a LINE in doc B answered by two clicks, and asserts every
+  doc published exactly once per command (=publishesA=2 publishesB=2 => PASS=;
+  before the gate =publishesA=3 => FAIL=). The typed park request (point vs
+  command line) remains the cleaner long-term model.
 - NEXT: grips/osnap/rubber-band + dynamic input (phase 3). The action-layer
   slices B-E ([[cadgui-action-layer]]). A true MDI subwindow area / tab bar if
   separate top-level windows are not wanted (pjb to decide). The =_LINE=

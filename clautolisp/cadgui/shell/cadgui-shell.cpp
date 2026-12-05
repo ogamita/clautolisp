@@ -606,6 +606,22 @@ static std::atomic<bool> g_docAwait[16];
 // publish). Gates the getpoint crosshair so it shows only during a command's
 // point request, not at the idle top-level command prompt.
 static std::atomic<bool> g_docInCommand[16];
+// Number of after-command publishes per document -- one per command the
+// document's command loop ran. Read by the headless self-tests to detect a
+// command that should not have run (e.g. a stray click evaluated as a command).
+static std::atomic<int> g_docPublishes[16];
+
+// True when document IDX is asking for a POINT: parked for input (g_docAwait)
+// WHILE a submitted command runs (g_docInCommand). Both a getpoint and the
+// idle top-level command prompt park on the same per-document input channel,
+// so g_docAwait alone cannot tell them apart -- a click fed at the idle prompt
+// was read as the next COMMAND LINE and its "x,y" text evaluated as AutoLISP
+// (cadgui-mdi-click-at-prompt-runs-as-command). This is exactly the condition
+// under which the canvas shows the "specify point:" crosshair, so a click is
+// accepted only when the user can see that a point is wanted.
+static bool doc_wants_point(int idx) {
+    return idx >= 0 && idx < 16 && g_docAwait[idx].load() && g_docInCommand[idx].load();
+}
 
 // Dynamic document windows. g_mdidocs and g_mdiwins are PRE-SIZED to 16 nullptr
 // slots at startup and never resized, so the driver thread may read a slot while
@@ -635,7 +651,10 @@ static cl_object cadgui_mdi_publish(cl_object idx_obj) {
                   "(clautolisp.cadgui:cadgui-doc-display-list (aref *mdi-docs* %d))", idx);
     std::vector<Prim> prims = pull_prims(form);
     gui_log("doc " + std::to_string(idx) + " publish: " + std::to_string(prims.size()) + " prims");
-    if (idx >= 0 && idx < 16) g_docInCommand[idx].store(false);   // command finished -> drop crosshair
+    if (idx >= 0 && idx < 16) {
+        g_docInCommand[idx].store(false);         // command finished -> drop crosshair
+        g_docPublishes[idx]++;
+    }
     { std::lock_guard<std::mutex> g(dv->mutex); dv->prims = std::move(prims); }
     if (dv->canvas)
         QMetaObject::invokeMethod(dv->canvas, [dv] { if (dv->canvas) dv->canvas->update(); },
@@ -697,6 +716,14 @@ protected:
             std::snprintf(buf, sizeof buf,
                 "doc %d click: dev=(%.1f,%.1f) world=(%.4g,%.4g) viewReady=%d haveFit=%d",
                 idx, dx, dy, w.x(), w.y(), (int)viewReady, (int)haveFit);
+            // A click answers a point request only.  At the idle command
+            // prompt the document parks on the same channel, so an
+            // unconditional feed would be read as a command line (the
+            // printed coordinates ran as a form).  Ignore it there.
+            if (!doc_wants_point(idx)) {
+                gui_log(std::string(buf) + " -- ignored (no point requested)");
+                return;
+            }
             gui_log(buf);
             feedPoint(w.x(), w.y());             // a click answers a getpoint
         } else if (e->button() == Qt::MiddleButton) { panning = true; panFrom = e->position(); }
@@ -967,6 +994,67 @@ static int run_mdi_live(const std::string &grabPrefix) {
             }
         });
         t.start(25);
+        return app.exec();
+    }
+
+    // Headless repeated-command self-test (CADGUI_MDI_REPEAT): the 2.5.16 live
+    // crash sequence -- a line in doc A, a line in doc B, then a SECOND line in
+    // doc B (and a second in A). The plain headless run below issues only ONE
+    // command per document, which never exercised a document's second command.
+    // Steps are spaced 100 ms apart so each command parks before its input
+    // arrives (no reliance on input queueing).
+    //
+    // It also sends REAL mouse presses through MdiCanvas::mousePressEvent (not
+    // feedPoint): one on doc A while it is idle at its command prompt, which
+    // must be IGNORED (cadgui-mdi-click-at-prompt-runs-as-command -- it used to
+    // be read as a command line and evaluated), and the two points of doc B's
+    // second LINE, which must be ACCEPTED. Asserts 2 prims in each window and
+    // exactly one publish per real command (2 per document): a stray click run
+    // as a command shows up as an extra publish.
+    if (std::getenv("CADGUI_MDI_REPEAT")) {
+        static int s = 0;
+        QTimer t;
+        auto line = [](int w) {
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        auto click = [](int w, double dx, double dy) {   // a real left-click at device (dx,dy)
+            QWidget *c = g_mdiwins[w]->canvas;
+            QPointF d(dx, dy);
+            QMouseEvent press(QEvent::MouseButtonPress, d, c->mapToGlobal(d.toPoint()),
+                              Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(c, &press);
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            switch (s++) {
+              case 1:  click(0, 120, 120); break;            // doc A idle at its prompt: ignored
+              case 3:  line(0); break;
+              case 5:  g_mdiwins[0]->canvas->feedPoint(0, 0); break;
+              case 7:  g_mdiwins[0]->canvas->feedPoint(5, 5); break;
+              case 9:  line(1); break;
+              case 11: g_mdiwins[1]->canvas->feedPoint(0, 0); break;
+              case 13: g_mdiwins[1]->canvas->feedPoint(9, 9); break;
+              case 15: line(1); break;                      // 2nd command in doc B
+              case 17: click(1, 100, 100); break;           // getpoint pending: accepted
+              case 19: click(1, 200, 150); break;
+              case 21: line(0); break;                      // 2nd command in doc A
+              case 23: g_mdiwins[0]->canvas->feedPoint(2, 0); break;
+              case 25: g_mdiwins[0]->canvas->feedPoint(2, 6); break;
+              case 32: {
+                  size_t pa, pb;
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); pa = g_mdidocs[0]->prims.size(); }
+                  { std::lock_guard<std::mutex> g(g_mdidocs[1]->mutex); pb = g_mdidocs[1]->prims.size(); }
+                  int na = g_docPublishes[0].load(), nb = g_docPublishes[1].load();
+                  bool pass = (pa == 2 && pb == 2 && na == 2 && nb == 2);
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi repeat primsA=%zu primsB=%zu publishesA=%d publishesB=%d => %s\n",
+                      pa, pb, na, nb, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);                      // skip teardown (threads parked)
+              }
+              default: break;
+            }
+        });
+        t.start(100);
         return app.exec();
     }
 
