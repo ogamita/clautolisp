@@ -11,6 +11,83 @@ visible result to the action that caused it; fix what is broken; report.
 
 ---
 
+## 0. START HERE -- reproducible crashes in 2.5.16 (the real task)
+
+2.5.16 was tested live on thalassa and **crashes reproducibly during normal
+use**. These are the priority; the section-4 verify matrix is secondary. All of
+this was diagnosed from the terminal + crash dump by a headless agent that
+cannot see the screen -- you can, so you can actually reproduce and fix them.
+The headless harness (`CADGUI_MDI_OPENCLOSE` and the plain `--mdi` draw) does
+**NOT** reproduce crash 1: it uses synthetic click timing, so the race below
+never opens. You must reproduce with **real interactive clicks**.
+
+### Crash 1 -- SIGSEGV during plain drawing (REGRESSION, highest priority)
+
+- **Repro (both live runs hit it):** draw a line in doc A, draw a line in doc B,
+  then issue a *second* `(command "LINE" (getpoint) (getpoint))` in doc B. It
+  dies with `Detected access to an invalid or protected memory address`, then an
+  endless loop of `Jumping to the outermost toplevel prompt`.
+- **Crash dump:** SIGSEGV on a **document thread** evaluating compiled cador code
+  (`thread_entry_point` -> bordeaux-threads -> `ecl_interpret` ->
+  `sigsegv_handler`), not on the Qt main thread.
+- **Diagnosis -- multi-threaded memory race.** ECL has no GIL. The cooperative
+  scheduler guarantees only one *context* runs at a time, but the **driver
+  thread also runs Lisp** -- `cadgui-workspace-pending-requests`, the
+  entity-count diff inside `cadgui-workspace-drive-step`, `cadgui-workspace-idle-p`,
+  `cadgui-gui-await`, `cadgui-gui-log`. `scheduler-resume-context` /
+  `scheduler-start` push the run token **non-blocking**, so a just-resumed
+  context runs *concurrently* with the driver until it next parks. When the
+  driver reads shared workspace/model state while that context thread is still
+  mutating it, memory corrupts -> SIGSEGV.
+- **Why new in 2.5.16:** the open/close work added per-driver-iteration Lisp
+  (`cadgui-workspace-idle-p` -> `scheduled-context-thread` + `thread-alive-p`,
+  plus the `*mdi-reqs*` drain). That widened the window in which the driver and a
+  live context execute Lisp at the same time, so a pre-existing race now fires.
+  2.5.15 drew many lines without this crash.
+- **Where to look:** `autolisp-runtime/source/scheduler.lisp`
+  (`scheduler-resume-context` is non-blocking by design);
+  `clautolisp/cadgui/source/multidoc.lisp` (`cadgui-workspace-drive-step`,
+  `cadgui-workspace-idle-p`); and the `MDI_LIVE_SETUP` driver loop +
+  `cadgui_mdi_publish` in `clautolisp/cadgui/shell/cadgui-shell.cpp`.
+- **Two fix directions** (pick with pjb if unsure):
+  (a) **Serialize** -- after the driver resumes/notifies a context, block until
+  that context re-parks (`scheduler-await-park`) *before* the driver touches any
+  shared workspace/model state. Driver and a live context then never run Lisp
+  concurrently. This is the real fix but touches the scheduler/driver core.
+  (b) **Revert open/close** -- roll the driver loop back to 2.5.15's simpler form
+  (drop the per-iteration idle gate + request drain), keeping only the safe
+  2.5.16 canvas fixes (no auto-zoom, crosshair gating), and defer runtime
+  window open/close until (a) lands. Restores stability fastest.
+
+### Crash 2 -- `(command "_QUIT" "_N")` aborts in cl_shutdown
+
+- **Repro:** type `(command "_QUIT" "_N")` in a doc command line.
+- **Crash dump:** `SIGABRT` in `cl_shutdown` -> `ecl_library_close_all` ->
+  `dlclose` -> `set_guard_page` -> `ecl_internal_error` -> abort
+  (`Unable to mprotect environment. [22: Invalid argument]`).
+- **Diagnosis:** cador's `QUIT` command tore the **embedded ECL engine down from
+  inside a document (worker) thread** while other threads were live -- fatal in
+  this embedded multi-thread host. `_QUIT` should route a graceful request to
+  the shell (close windows, and if really exiting call `ext:quit` / app quit on
+  the **Qt main thread**), never shut the engine from a worker. This is an
+  engine/command-behaviour issue, separate from crash 1.
+
+### Also reported (lower priority)
+
+- **Crosshair shows in BOTH windows** as soon as the first command is issued in
+  the first window. The crosshair is gated on `g_docAwait[idx] && g_docInCommand[idx]`
+  (both per-index atomics in `cadgui-shell.cpp`); `g_docInCommand` is set on
+  command submit and cleared by the after-command publish. Check that the gate is
+  read per-window in `MdiCanvas::paintEvent` and that doc B's `g_docInCommand`
+  is not being set when only doc A has a command running.
+- **`_NEW` typed at the command line does nothing** -- expected (`_new` is an
+  unbound symbol; the command line evaluates AutoLISP, not AutoCAD verbs). A real
+  new-window trigger wants a **menu / menu-bar item**, not only a QShortcut, on
+  macOS (pjb asked for this). Ctrl/Cmd+N is wired via `QShortcut` but needs the
+  menu to be discoverable.
+
+---
+
 ## 1. What this is
 
 `cadgui-shell --mdi` is the live multi-window CAD host: an embedded ECL running
@@ -109,7 +186,10 @@ hundreds or negative-hundreds.
    window focus (each window drives its own document). Open/close run on the
    driver thread at an idle safe point (`cadgui-workspace-idle-p`); if a window
    does not open/close, check for `open doc N requested` / `closed doc N` in the
-   trace.
+   trace. **CAUTION:** these are the very additions implicated in crash 1 (see
+   section 0) -- they pass headless but appear to have destabilised the live
+   drawing path. Treat section 0 as the task; this row is just how to exercise
+   the feature once the race is fixed (or reverted).
 
 4. **`_LINE` / bare `(getpoint)` at the command line.** `_LINE` / `_NEW` are not
    AutoLISP (they are AutoCAD command-line verbs) -- typed into the command line
