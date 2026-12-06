@@ -417,6 +417,29 @@
      mock '("._insert" "BLK" "0,0" "1" "1" "0" "V1" "V2" "" "._circle" "9,9" "1"))
     (is (equal '("INSERT" "CIRCLE") (%ct-types mock)))))
 
+(test command-dimlinear-creates-an-associative-dimension
+  ;; DIMLINEAR (0,0)-(10,0), dimension line at (5,3): a DIMENSION entity that
+  ;; references an anonymous *D block, group-70 type 0 (linear) | 32 (block
+  ;; reference), measuring the X span 10.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "DIMENSION" (autolisp-string-value (%ct-group data 0))))
+      (let ((blk (autolisp-string-value (%ct-group data 2))))
+        (is (and (>= (length blk) 2) (string= "*D" (subseq blk 0 2)))))  ; anonymous *D block
+      (is (= 32 (%ct-group data 70)))                                     ; 0 linear | 32 block ref
+      (is (< (abs (- 10.0d0 (%ct-group data 42))) 1d-9)))))               ; measurement
+
+(test command-dimaligned-measures-the-true-distance
+  ;; DIMALIGNED (0,0)-(3,4): a DIMENSION of group-70 type 1 (aligned) | 32,
+  ;; measuring the true distance 5 regardless of the dimension-line point.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimaligned" "0,0" "3,4" "4,-3"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "DIMENSION" (autolisp-string-value (%ct-group data 0))))
+      (is (= 33 (%ct-group data 70)))                                     ; 1 aligned | 32 block ref
+      (is (< (abs (- 5.0d0 (%ct-group data 42))) 1d-9)))))                ; |(3,4)-(0,0)| = 5
+
 (test command-layer-make-creates-and-sets-current
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command mock '("._layer" "_m" "MURS" ""))

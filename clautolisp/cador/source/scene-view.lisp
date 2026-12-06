@@ -114,6 +114,25 @@ bounding-box placeholder)."
         (%scene-block-items host owner-handle name
                             (lambda (p) (%transform-block-point p ip xs ys zs rot)))))))
 
+(defun %scene-entity-items (host handle entity)
+  "The display item(s) for ENTITY under HANDLE. A block reference expands to its
+member strokes: an INSERT at its placement, a DIMENSION at its anonymous *D block
+in world coordinates (identity transform). Every other entity yields its single
+display item. A block reference whose block is missing/empty falls back to the
+entity's own bounding-box placeholder. NIL when nothing is drawable."
+  (flet ((single ()
+           (let ((item (%scene-entity-display-item host handle entity)))
+             (and item (list item)))))
+    (cond
+      ((eq (entity-handle-kind entity) :insert)
+       (or (%scene-insert-items host handle entity) (single)))
+      ((and (eq (entity-handle-kind entity) :dimension)
+            (stringp (%entity-group-value entity 2)))
+       (or (%scene-block-items host handle (%entity-group-value entity 2)
+                               (lambda (p) p))
+           (single)))
+      (t (single)))))
+
 (defun cador-scene-display-list (host &optional (drawing (cador-active-drawing host)))
   "The display list of DRAWING's (model) space graphical entities: a list of
   (:POLYLINE HANDLE LAYER ACI CLOSED (X0 Y0 X1 Y1 ...))
@@ -139,14 +158,8 @@ counts there stay entity-based while the display list carries the strokes."
                    (not (entity-handle-deleted-p entity))
                    (main-space-entity-p entity)
                    (clautolisp.drawing:graphical-entity-p entity))
-          (if (eq (entity-handle-kind entity) :insert)
-              (let ((items (%scene-insert-items host (princ-to-string handle) entity)))
-                (if items
-                    (dolist (it items) (push it prims))
-                    (let ((item (%scene-entity-display-item host (princ-to-string handle) entity)))
-                      (when item (push item prims)))))
-              (let ((item (%scene-entity-display-item host (princ-to-string handle) entity)))
-                (when item (push item prims)))))))
+          (dolist (it (%scene-entity-items host (princ-to-string handle) entity))
+            (push it prims)))))
     (nreverse prims)))
 
 (defun cador-scene-entity-kinds (host &optional (drawing (cador-active-drawing host)))

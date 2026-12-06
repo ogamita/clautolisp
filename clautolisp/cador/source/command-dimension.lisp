@@ -1,0 +1,231 @@
+;;;; cador dimension commands -- DIMLINEAR / DIMALIGNED (and the shared dimension
+;;;; geometry pipeline) for cador-dimension-leader-suite.issue.
+;;;;
+;;;; A dimension is an associative DIMENSION entity that references an anonymous
+;;;; *D<n> block holding its DRAWN representation (extension lines, dimension
+;;;; line, arrowhead triangles, measurement text) in world coordinates, as the
+;;;; vendors store it. The scene renderer (scene-view.lisp) expands that block,
+;;;; so the dimension draws as its real geometry. DIMSTYLE values come straight
+;;;; from the DIM* sysvars via %sysvar-value, scaled by DIMSCALE.
+;;;;
+;;;; Arrowheads are CLOSED LWPOLYLINE triangles (not SOLIDs): cador renders a
+;;;; closed lwpolyline as its real outline, a SOLID only as a bounding box, so a
+;;;; triangle reads faithfully in the GUI. Measurement text is an MTEXT (cador
+;;;; renders text as its box, consistent with every other text entity).
+
+(in-package #:clautolisp.cador)
+
+;;; --- DIMSTYLE value helpers (all scaled by DIMSCALE where geometric) --------
+
+(defun %dim-var (host name default)
+  "A DIM* sysvar as a double-float."
+  (coerce (%num (%sysvar-value host name default)) 'double-float))
+
+(defun %dim-scale (host) (%dim-var host "DIMSCALE" 1.0d0))
+(defun %dim-arrow-size (host) (* (%dim-var host "DIMASZ" 0.18d0) (%dim-scale host)))
+(defun %dim-text-height (host) (* (%dim-var host "DIMTXT" 0.18d0) (%dim-scale host)))
+(defun %dim-ext-beyond (host) (* (%dim-var host "DIMEXE" 0.18d0) (%dim-scale host)))
+(defun %dim-ext-offset (host) (* (%dim-var host "DIMEXO" 0.0625d0) (%dim-scale host)))
+(defun %dim-text-gap (host) (* (%dim-var host "DIMGAP" 0.09d0) (%dim-scale host)))
+
+(defun %dim-decimals (host)
+  (let ((v (%sysvar-value host "DIMDEC" 4))) (if (integerp v) v 4)))
+
+(defun %dim-suppressed-p (host name)
+  "Whether extension line NAME (DIMSE1 / DIMSE2) is suppressed."
+  (let ((v (%sysvar-value host name 0))) (and v (not (eql v 0)))))
+
+(defun %dim-format (host measurement)
+  "The measurement text: MEASUREMENT to DIMDEC places (fixed)."
+  (format nil "~,VF" (%dim-decimals host) (coerce measurement 'double-float)))
+
+;;; --- geometry primitives, as DXF alists owned by the dimension block --------
+
+(defun %dim-line-member (a b layer)
+  "A LINE member from 2D point A to 2D point B."
+  (list (cons 0 "LINE") (cons 8 layer)
+        (cons 10 (list (first a) (second a) 0.0d0))
+        (cons 11 (list (first b) (second b) 0.0d0))))
+
+(defun %dim-arrowhead-member (host tip dir layer)
+  "A CLOSED LWPOLYLINE triangle arrowhead of length DIMASZ, tip at 2D point TIP,
+pointing along unit 2D vector DIR (the direction the arrow points INTO). The base
+straddles the shaft at width DIMASZ/3."
+  (let* ((asz (%dim-arrow-size host))
+         (back (list (- (first tip) (* asz (first dir)))
+                     (- (second tip) (* asz (second dir)))))
+         (perp (list (- (second dir)) (first dir)))
+         (half (/ asz 6.0d0))
+         (c1 (list (+ (first back) (* half (first perp)))
+                   (+ (second back) (* half (second perp)))))
+         (c2 (list (- (first back) (* half (first perp)))
+                   (- (second back) (* half (second perp))))))
+    (list (cons 0 "LWPOLYLINE") (cons 100 "AcDbEntity") (cons 100 "AcDbPolyline")
+          (cons 8 layer) (cons 90 3) (cons 70 1)
+          (cons 10 (list (first tip) (second tip)))
+          (cons 10 (list (first c1) (second c1)))
+          (cons 10 (list (first c2) (second c2))))))
+
+(defun %dim-text-member (host pos string layer)
+  "An MTEXT member of the measurement STRING, bottom-left near 2D point POS."
+  (list (cons 0 "MTEXT") (cons 100 "AcDbEntity") (cons 100 "AcDbMText")
+        (cons 8 layer)
+        (cons 10 (list (first pos) (second pos) 0.0d0))
+        (cons 40 (%dim-text-height host))
+        (cons 1 string)))
+
+;;; --- anonymous *D block builder ---------------------------------------------
+
+(defun %allocate-dimension-block-name (host)
+  "A fresh unused *D<n> anonymous dimension-block name."
+  (loop for n from 1
+        for name = (format nil "*D~D" n)
+        unless (cador-find-table-record host :block-record name)
+          return name))
+
+(defun %make-dimension-block (host members)
+  "Create a fresh anonymous *D block holding MEMBERS (each a DXF alist), in world
+coordinates, and return its name."
+  (let* ((name (%allocate-dimension-block-name host))
+         (header (list (cons 0 "BLOCK") (cons 2 name) (cons 70 1)
+                       (cons 10 (list 0.0d0 0.0d0 0.0d0)))))
+    (cador-add-table-record
+     host (make-symbol-table-record :kind :block-record :name name :data header))
+    (clautolisp.drawing:add-block (cador-active-drawing host) name header)
+    (dolist (data members) (%host-add-entity host data 'command name))
+    name))
+
+;;; --- the DIMENSION entity ---------------------------------------------------
+
+(defun %make-dimension-entity (host block-name defpoint textpos type aligned-p
+                               measurement user-text)
+  "Create the DIMENSION entity referencing BLOCK-NAME. DEFPOINT is group 10, the
+dimension-line definition point; TEXTPOS group 11, the text midpoint; TYPE the
+group-70 base type (0 linear/rotated, 1 aligned) -- the +32 block-reference bit
+is added here. MEASUREMENT goes to group 42, USER-TEXT (or \"\") to group 1."
+  (%command-entity
+   host
+   (list (cons 0 "DIMENSION") (cons 100 "AcDbEntity")
+         (cons 8 (%current-layer-name host))
+         (cons 2 block-name)
+         (cons 10 (list (first defpoint) (second defpoint) 0.0d0))
+         (cons 11 (list (first textpos) (second textpos) 0.0d0))
+         (cons 70 (logior type 32))
+         (cons 1 (or user-text ""))
+         (cons 3 (let ((s (%sysvar-value host "DIMSTYLE" "Standard")))
+                   (if (stringp s) s "Standard")))
+         (cons 42 (coerce measurement 'double-float))
+         (cons 100 "AcDbDimension")
+         (cons 100 (if aligned-p "AcDbAlignedDimension" "AcDbRotatedDimension")))))
+
+;;; --- linear / aligned dimension geometry ------------------------------------
+
+(defun %build-linear-dimension (host p1 p2 p3 aligned-p)
+  "Build a linear (ALIGNED-P nil) or aligned (ALIGNED-P t) dimension between
+extension-line origins P1 and P2 with the dimension line through P3 (all 2D).
+A linear dimension is horizontal or vertical, chosen by whether P3 is offset from
+the P1-P2 midpoint more vertically (horizontal dim) or horizontally (vertical
+dim). An aligned dimension's line is parallel to P1-P2 through P3."
+  (let* ((layer (%current-layer-name host))
+         (exo (%dim-ext-offset host))
+         (exe (%dim-ext-beyond host))
+         (gap (%dim-text-gap host)))
+    (multiple-value-bind (a1 a2 dl1 dl2 measurement)
+        ;; (a1 a2) extension-line origins; (dl1 dl2) the dimension-line endpoints
+        ;; at the two extension lines; MEASUREMENT the dimensioned distance.
+        (if aligned-p
+            ;; parallel to P1-P2, offset to pass through P3
+            (let* ((dx (- (first p2) (first p1))) (dy (- (second p2) (second p1)))
+                   (len (max 1d-9 (sqrt (+ (* dx dx) (* dy dy)))))
+                   (ux (/ dx len)) (uy (/ dy len))     ; unit along P1-P2
+                   (nx (- uy)) (ny ux)                 ; unit normal
+                   ;; signed offset of P3 from the P1-P2 line, along the normal
+                   (off (+ (* (- (first p3) (first p1)) nx)
+                           (* (- (second p3) (second p1)) ny))))
+              (values p1 p2
+                      (list (+ (first p1) (* off nx)) (+ (second p1) (* off ny)))
+                      (list (+ (first p2) (* off nx)) (+ (second p2) (* off ny)))
+                      len))
+            ;; linear: horizontal or vertical
+            (let ((mx (/ (+ (first p1) (first p2)) 2.0d0))
+                  (my (/ (+ (second p1) (second p2)) 2.0d0)))
+              (if (>= (abs (- (second p3) my)) (abs (- (first p3) mx)))
+                  ;; horizontal: dimension line at y = P3.y, measures the X extent
+                  (let ((dly (second p3)))
+                    (values p1 p2
+                            (list (first p1) dly) (list (first p2) dly)
+                            (abs (- (first p2) (first p1)))))
+                  ;; vertical: dimension line at x = P3.x, measures the Y extent
+                  (let ((dlx (first p3)))
+                    (values p1 p2
+                            (list dlx (second p1)) (list dlx (second p2))
+                            (abs (- (second p2) (second p1))))))))
+      (let ((members '())
+            ;; unit direction along the dimension line, from dl1 to dl2
+            (ddx (- (first dl2) (first dl1)))
+            (ddy (- (second dl2) (second dl1))))
+        (let* ((dlen (max 1d-9 (sqrt (+ (* ddx ddx) (* ddy ddy)))))
+               (ux (/ ddx dlen)) (uy (/ ddy dlen)))
+          ;; extension line 1 (a1 -> dl1), offset DIMEXO from the origin and
+          ;; extended DIMEXE beyond the dimension line, unless DIMSE1.
+          (flet ((ext-line (origin dl suppressed)
+                   (unless suppressed
+                     (let* ((ex (- (first dl) (first origin)))
+                            (ey (- (second dl) (second origin)))
+                            (elen (max 1d-9 (sqrt (+ (* ex ex) (* ey ey)))))
+                            (vx (/ ex elen)) (vy (/ ey elen)))
+                       (push (%dim-line-member
+                              (list (+ (first origin) (* exo vx)) (+ (second origin) (* exo vy)))
+                              (list (+ (first dl) (* exe vx)) (+ (second dl) (* exe vy)))
+                              layer)
+                             members)))))
+            (ext-line a1 dl1 (%dim-suppressed-p host "DIMSE1"))
+            (ext-line a2 dl2 (%dim-suppressed-p host "DIMSE2")))
+          ;; dimension line dl1 -> dl2
+          (push (%dim-line-member dl1 dl2 layer) members)
+          ;; arrowheads at each end, pointing inward along the dimension line
+          (push (%dim-arrowhead-member host dl1 (list ux uy) layer) members)
+          (push (%dim-arrowhead-member host dl2 (list (- ux) (- uy)) layer) members)
+          ;; measurement text, DIMGAP above the dimension-line midpoint
+          (let* ((mid (list (/ (+ (first dl1) (first dl2)) 2.0d0)
+                            (/ (+ (second dl1) (second dl2)) 2.0d0)))
+                 (nx (- uy)) (ny ux)                ; normal to the dimension line
+                 (tpos (list (+ (first mid) (* gap nx)) (+ (second mid) (* gap ny))))
+                 (text (%dim-format host measurement)))
+            (push (%dim-text-member host tpos text layer) members)
+            (let ((block (%make-dimension-block host (nreverse members))))
+              (%make-dimension-entity host block mid tpos (if aligned-p 1 0)
+                                      aligned-p measurement ""))))))))
+
+(defun %cmd-dimlinear (host tokens)
+  "DIMLINEAR: first extension-line origin, second extension-line origin, then the
+dimension-line location -> a horizontal or vertical linear DIMENSION."
+  (let ((p1 (%command-token-point (first tokens))))
+    (unless p1 (return-from %cmd-dimlinear tokens))
+    (pop tokens)
+    (let ((p2 (%command-token-point (first tokens))))
+      (unless p2 (return-from %cmd-dimlinear tokens))
+      (pop tokens)
+      (let ((p3 (%command-token-point (first tokens))))
+        (unless p3 (return-from %cmd-dimlinear tokens))
+        (pop tokens)
+        (%build-linear-dimension host (%xy p1) (%xy p2) (%xy p3) nil))))
+  tokens)
+
+(defun %cmd-dimaligned (host tokens)
+  "DIMALIGNED: first extension-line origin, second extension-line origin, then the
+dimension-line location -> a DIMENSION parallel to the two origins."
+  (let ((p1 (%command-token-point (first tokens))))
+    (unless p1 (return-from %cmd-dimaligned tokens))
+    (pop tokens)
+    (let ((p2 (%command-token-point (first tokens))))
+      (unless p2 (return-from %cmd-dimaligned tokens))
+      (pop tokens)
+      (let ((p3 (%command-token-point (first tokens))))
+        (unless p3 (return-from %cmd-dimaligned tokens))
+        (pop tokens)
+        (%build-linear-dimension host (%xy p1) (%xy p2) (%xy p3) t))))
+  tokens)
+
+(define-cador-command "DIMLINEAR"  '%cmd-dimlinear)
+(define-cador-command "DIMALIGNED" '%cmd-dimaligned)

@@ -98,6 +98,20 @@
         (is (null closed))
         (is (equal '(5.0d0 5.0d0 15.0d0 5.0d0) points))))))         ; member line at the placement
 
+(test scene-dimlinear-renders-as-expanded-dimension-geometry
+  ;; DIMLINEAR between (0,0) and (10,0) with the dimension line at (5,3): one
+  ;; :dimension entity whose anonymous *D block expands to the drawn geometry --
+  ;; two extension lines, the dimension line (0,3)-(10,3), two arrowhead triangles
+  ;; and the measurement text: six strokes. (P3 is offset vertically from the
+  ;; P1-P2 midpoint, so it is a HORIZONTAL linear dimension measuring the X span.)
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+    (is (equal '(:dimension) (clautolisp.cador:cador-scene-entity-kinds mock))) ; one entity
+    (let ((prims (%scene-list mock)))
+      (is (= 6 (length prims)))                                     ; expanded block strokes
+      (is (member '(0.0d0 3.0d0 10.0d0 3.0d0)                       ; the dimension line
+                  (mapcar #'sixth prims) :test #'equal)))))
+
 (test scene-nested-insert-expands-recursively
   ;; A block INNER holding a LINE (0,0)-(2,0); a block OUTER holding an INSERT of INNER
   ;; at (1,0); OUTER inserted at (10,10): the nested block expands with the composed

@@ -173,3 +173,27 @@ Leave the libredwg submodule unstaged.
   (5,5)-(15,5) with one :insert entity; a nested INNER-in-OUTER block expands with the
   composed transform to (11,10)-(13,10)); cadgui suite 443/443 (no regression); --demo
   / --mdidemo render still green.
+- DONE (2026-12-06, 2.5.95): PHASES 2+3 -- DIMSTYLE geometry pipeline + the first
+  dimensions, DIMLINEAR and DIMALIGNED. New command-dimension.lisp (registered in the
+  asd after command-hatch): DIMSTYLE value helpers (%dim-arrow-size / text-height /
+  ext-beyond / ext-offset / text-gap, all * DIMSCALE; %dim-decimals; %dim-suppressed-p
+  for DIMSE1/2; %dim-format), geometry-member builders (%dim-line-member,
+  %dim-arrowhead-member as a CLOSED LWPOLYLINE triangle so it renders faithfully,
+  %dim-text-member as MTEXT), the anonymous *D block builder
+  (%allocate-dimension-block-name "*D<n>", %make-dimension-block via %host-add-entity
+  owner), the DIMENSION entity (%make-dimension-entity -- group 2 *D block, 10 defpoint,
+  11 textpos, 70 type|32, 1 user text, 3 DIMSTYLE, 42 measurement, AcDbDimension +
+  AcDb(Rotated|Aligned)Dimension markers), and %build-linear-dimension computing the
+  extension lines (honouring DIMEXO/DIMEXE/DIMSE1/2), dimension line, two inward
+  arrowheads and the measurement text. DIMLINEAR picks horizontal vs vertical from P3
+  vs the P1-P2 midpoint; DIMALIGNED runs parallel to P1-P2. scene-view.lisp generalised:
+  %scene-entity-items now expands a :dimension's group-2 *D block (identity transform,
+  world-coord geometry) as well as an :insert. Verified: cador suite 2387/2387 100% (new
+  tests: DIMLINEAR (0,0)-(10,0) line at (5,3) -> one :dimension expanding to six strokes
+  incl. the dim line (0,3)-(10,3); DIMLINEAR entity type 0|32 measuring 10; DIMALIGNED
+  (0,0)-(3,4) type 1|32 measuring 5); cadgui suite 443/443 (no regression); --demo /
+  --mdidemo render still green.
+  NOTE: GUI action-layer wiring for the dimension commands is deferred to Phase 8 (they
+  are already driveable via typed/-command/Lisp); arrowheads use LWPOLYLINE triangles
+  (cador renders a SOLID only as a bbox); dimension text renders as its box, as all
+  cador text does.
