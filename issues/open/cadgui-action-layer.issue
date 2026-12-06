@@ -856,6 +856,17 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   as a bounding box (cador construction-line limitation), TRACE draws only under the
   BricsCAD dialect, 3DPOLY is a heavy POLYLINE with VERTEX subentities (display-list
   count question), WIPEOUT/BOUNDARY/INSERT need pre-existing geometry or a block def.
+- DONE (2026-12-06, 2.5.92): DRAW continues -- :boundary, the BOUNDARY command (the
+  seed-point companion to HATCH). +cadgui-boundary-command+ is "(command \"BOUNDARY\"
+  (getpoint) \"\")" -- one internal seed point (getpoint) and the "" ending point entry;
+  it traces the smallest CLOSED boundary (closed LWPOLYLINE / CIRCLE) enclosing that
+  point and adds a new LWPOLYLINE following it, leaving the source in place. Reuses
+  cador's %cmd-boundary + %enclosing-boundary. Registered category :draw with sample
+  args '() (interactive, end-of-input safe), Draw/Boundary bindings across all four GUI
+  namespaces, and menu + ribbon items on BOTH shells. Verified: cadgui suite 438/438
+  100% (new test: draw a closed rectangle (0,0)-(10,10), one :lwpolyline; BOUNDARY from
+  seed (5,5) -> count 1 -> 2, kinds (:lwpolyline :lwpolyline)); --demo / --mdidemo
+  render still green.
 
 * Where it sits, what it reuses
 

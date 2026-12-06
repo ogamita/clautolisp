@@ -455,6 +455,12 @@ first \"\" ends the selection and the second \"\" ends the command. Only closed 
 are hatched; open entities in SS are ignored. Reuses cador's %cmd-hatch +
 %command-selection (seed points and the _Properties option are available by typing the
 command directly).")
+(defparameter +cadgui-boundary-command+
+  "(command \"BOUNDARY\" (getpoint) \"\")"
+  "The :boundary action's AutoLISP: BOUNDARY reading one internal seed point (getpoint)
+and the \"\" ending point entry; it traces the smallest CLOSED boundary (closed
+LWPOLYLINE / CIRCLE) enclosing that point and adds a new LWPOLYLINE following it, leaving
+the source boundary in place. Reuses cador's %cmd-boundary + %enclosing-boundary.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -596,6 +602,12 @@ command directly).")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-hatch-command+))
    :gui-command (lambda () +cadgui-hatch-command+))
+  (cadgui-register-action
+   :boundary :category :draw
+   :doc "Start the interactive BOUNDARY command on the active drawing: one internal seed point (getpoint) traces the smallest closed boundary enclosing it and adds a new LWPOLYLINE following that boundary (the source stays). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-boundary-command+))
+   :gui-command (lambda () +cadgui-boundary-command+))
   (cadgui-register-action
    :draw-text :category :annotate
    :doc "Start the interactive TEXT command on the active drawing: an insertion point (getpoint), text height (getreal), rotation in degrees (getreal) and a string (getstring) draw a single-line TEXT entity. Returns the new scene entity count."

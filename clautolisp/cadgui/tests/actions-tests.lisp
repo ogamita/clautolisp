@@ -516,6 +516,24 @@
     (is (member :hatch (cadgui-entity-kinds)))            ; a HATCH entity was added
     (is (member :lwpolyline (cadgui-entity-kinds)))))     ; and the boundary remains
 
+(test cadgui-boundary-action-traces-a-polyline-around-a-seed-point
+  ;; BOUNDARY is seed-point driven. Draw a closed rectangle (0,0)-(10,10), then a seed
+  ;; point inside it (5,5) traces a NEW LWPOLYLINE following that boundary; the source
+  ;; rectangle stays, so the count goes 1 -> 2 (two lwpolylines).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (is (= 0 (cadgui-invoke-action :entity-count)))
+    (let* ((clicks (list (cadgui-point-line 0 0)        ; rectangle corner 1
+                         (cadgui-point-line 10 10)))     ; rectangle corner 2
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :draw-rectangle))
+    (is (= 1 (cadgui-invoke-action :entity-count)))      ; the source boundary
+    (let* ((clicks (list (cadgui-point-line 5 5)))       ; internal seed point
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :boundary))
+    (is (= 2 (cadgui-invoke-action :entity-count)))      ; source + traced boundary
+    (is (equal '(:lwpolyline :lwpolyline) (cadgui-entity-kinds)))))  ; both polylines
+
 (test cadgui-explode-action-breaks-a-polyline-into-its-segments
   ;; EXPLODE is selection-based. An open 3-vertex LWPOLYLINE (0,0)-(5,0)-(5,5) is one
   ;; entity; selecting it (a click on its first span) and exploding replaces it with
