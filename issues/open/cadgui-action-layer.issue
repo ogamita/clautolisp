@@ -649,6 +649,17 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   + ribbon items on BOTH shells. Verified: cadgui suite 372/372 100% (new test: two
   identical lines (0,0)-(2,0), window-selected, OVERKILLed -> count 2 -> 1, the kept
   original present); --demo / --mdidemo render still green.
+- DONE (2026-12-06, 2.5.73): the XPLODE MODIFY command as an action -- :xplode, the
+  fourth niche Modify verb. +cadgui-xplode-command+ reuses the interactive selection
+  loop (%cadgui-select-then-command), then XPLODE breaks each selected polyline into
+  its component LINE / ARC spans -- like EXPLODE but with per-object control; _E picks
+  the Explode (individual) choice (safe for both the AutoCAD 1-option and BricsCAD
+  2-option forms, since the loop stops on empty input). The polyline is erased and
+  replaced by its spans. Reuses cador's %cmd-xplode. Registered category :modify with
+  sample args '() (interactive, end-of-input safe), Modify/Xplode bindings across all
+  four GUI namespaces, and menu + ribbon items on BOTH shells. Verified: cadgui suite
+  374/374 100% (new test: an open 3-vertex PLINE (0,0)-(5,0)-(5,5) XPLODEd -> count
+  1 -> 2, two LINE spans); --demo / --mdidemo render still green.
 
 * Where it sits, what it reuses
 
@@ -688,8 +699,8 @@ the alfe protocol as seeds.
       2.5.61; :array-rect, 2.5.62; :array-polar, 2.5.63; :join, 2.5.64; :divide,
       2.5.65; :measure + :setbylayer, 2.5.66; :add-selected, 2.5.67; :pedit +
       the entity-kind query helper, 2.5.68; :convertpoly, 2.5.69; :array-3d, 2.5.70;
-      :align, 2.5.71; :overkill, 2.5.72). Remaining surfaces in design point 1 (grips,
-      fence/lasso selection) are wired as they are built.
+      :align, 2.5.71; :overkill, 2.5.72; :xplode, 2.5.73). Remaining surfaces in design
+      point 1 (grips, fence/lasso selection) are wired as they are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

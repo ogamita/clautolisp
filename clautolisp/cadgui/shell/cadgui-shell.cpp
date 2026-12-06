@@ -577,6 +577,8 @@ private:
         QObject::connect(aAlign, &QAction::triggered, this, [] { post_action(":align"); });
         QAction *aOverkill = modify->addAction("&Overkill");     // menu/Modify/Overkill -> :overkill
         QObject::connect(aOverkill, &QAction::triggered, this, [] { post_action(":overkill"); });
+        QAction *aXplode = modify->addAction("&Xplode");         // menu/Modify/Xplode -> :xplode
+        QObject::connect(aXplode, &QAction::triggered, this, [] { post_action(":xplode"); });
         QAction *aJoin = modify->addAction("&Join");             // menu/Modify/Join -> :join
         QObject::connect(aJoin, &QAction::triggered, this, [] { post_action(":join"); });
         QAction *aDivide = modify->addAction("Di&vide");         // menu/Modify/Divide -> :divide
@@ -660,6 +662,8 @@ private:
         QObject::connect(rAlign, &QAction::triggered, this, [] { post_action(":align"); });
         QAction *rOverkill = tb->addAction("Overkill");    // ribbon/Modify/Overkill -> :overkill
         QObject::connect(rOverkill, &QAction::triggered, this, [] { post_action(":overkill"); });
+        QAction *rXplode = tb->addAction("Xplode");        // ribbon/Modify/Xplode -> :xplode
+        QObject::connect(rXplode, &QAction::triggered, this, [] { post_action(":xplode"); });
         QAction *rJoin = tb->addAction("Join");            // ribbon/Modify/Join -> :join
         QObject::connect(rJoin, &QAction::triggered, this, [] { post_action(":join"); });
         QAction *rDivide = tb->addAction("Divide");        // ribbon/Modify/Divide -> :divide
@@ -1415,6 +1419,8 @@ private:
         QObject::connect(aAlign, &QAction::triggered, this, [this] { postDocAction(":align"); });
         QAction *aOverkill = modify->addAction("&Overkill");    // mdi-menu/Modify/Overkill -> :overkill
         QObject::connect(aOverkill, &QAction::triggered, this, [this] { postDocAction(":overkill"); });
+        QAction *aXplode = modify->addAction("&Xplode");        // mdi-menu/Modify/Xplode -> :xplode
+        QObject::connect(aXplode, &QAction::triggered, this, [this] { postDocAction(":xplode"); });
         QAction *aJoin = modify->addAction("&Join");            // mdi-menu/Modify/Join -> :join
         QObject::connect(aJoin, &QAction::triggered, this, [this] { postDocAction(":join"); });
         QAction *aDivide = modify->addAction("Di&vide");        // mdi-menu/Modify/Divide -> :divide
@@ -1497,6 +1503,8 @@ private:
         QObject::connect(rAlign, &QAction::triggered, this, [this] { postDocAction(":align"); });
         QAction *rOverkill = tb->addAction("Overkill"); // mdi-ribbon/Modify/Overkill -> :overkill
         QObject::connect(rOverkill, &QAction::triggered, this, [this] { postDocAction(":overkill"); });
+        QAction *rXplode = tb->addAction("Xplode");     // mdi-ribbon/Modify/Xplode -> :xplode
+        QObject::connect(rXplode, &QAction::triggered, this, [this] { postDocAction(":xplode"); });
         QAction *rJoin = tb->addAction("Join");         // mdi-ribbon/Modify/Join -> :join
         QObject::connect(rJoin, &QAction::triggered, this, [this] { postDocAction(":join"); });
         QAction *rDivide = tb->addAction("Divide");     // mdi-ribbon/Modify/Divide -> :divide

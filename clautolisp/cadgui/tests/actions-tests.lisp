@@ -584,6 +584,19 @@
       (is (= 1 (length pts)))                               ; duplicate erased
       (is (member '(0d0 0d0 2d0 0d0) pts :test #'equal))))) ; the kept original
 
+(test cadgui-xplode-action-breaks-a-polyline-into-its-segments
+  ;; XPLODE is selection-based like EXPLODE. An open 3-vertex LWPOLYLINE
+  ;; (0,0)-(5,0)-(5,5) is one entity; selecting it (a click on its first span) and
+  ;; xploding (_E, individual) replaces it with its two LINE spans, so 1 -> 2.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-invoke-action :eval-command "(command \"PLINE\" \"0,0\" \"5,0\" \"5,5\" \"\")")
+    (is (= 1 (cadgui-invoke-action :entity-count)))
+    (let* ((clicks (list "P" (cadgui-point-line 2 0) ""))  ; pick the polyline, end selection
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :xplode))
+    (is (= 2 (cadgui-invoke-action :entity-count)))))        ; two line segments
+
 (test cadgui-join-action-merges-collinear-lines-into-one
   ;; JOIN: two collinear lines (0,0)-(4,0) and (6,0)-(10,0), both on the X axis, merge
   ;; into a single line spanning them all -- (0,0)-(10,0) -- so the count goes 2 -> 1.

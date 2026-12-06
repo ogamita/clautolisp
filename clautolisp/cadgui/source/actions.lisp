@@ -329,6 +329,12 @@ OVERKILL (Express Tools) erases exact DUPLICATES among the selection -- two obje
 are duplicates when their kind, layer and every geometry group agree, and the
 first-created of each duplicate set is kept. The trailing \"\" accepts the options
 line (default tolerances). Reuses cador's %cmd-overkill.")
+(defparameter +cadgui-xplode-command+
+  (%cadgui-select-then-command "XPLODE" "\"_E\"")
+  "The :xplode action's AutoLISP: the interactive selection loop builds SS, then XPLODE
+breaks each selected polyline into its component LINE / ARC spans -- like EXPLODE but
+with per-object control; _E picks the Explode (individual) choice. The polyline is
+erased and replaced by its spans. Reuses cador's %cmd-xplode.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -534,6 +540,12 @@ line (default tolerances). Reuses cador's %cmd-overkill.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-overkill-command+))
    :gui-command (lambda () +cadgui-overkill-command+))
+  (cadgui-register-action
+   :xplode :category :modify
+   :doc "Start the interactive XPLODE command on the active drawing: select objects (click to pick, or drag a window/crossing box); each polyline is broken into its component LINE / ARC spans (like EXPLODE, with per-object control) and the polyline itself is erased. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-xplode-command+))
+   :gui-command (lambda () +cadgui-xplode-command+))
   (cadgui-register-action
    :join :category :modify
    :doc "Start the interactive JOIN command on the active drawing: select collinear lines (click to pick, or drag a window/crossing box); they merge into one line spanning them all (the first selected line is grown; the others are erased). Returns the new scene entity count."
