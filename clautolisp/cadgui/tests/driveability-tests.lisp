@@ -71,3 +71,41 @@
     (let ((text (with-output-to-string (s) (setf count (cadgui-driveability-report s)))))
       (is (search "DRIVEABILITY-VIOLATIONS 0" text))
       (is (= 0 count)))))
+
+(test cadgui-driveability-self-drives-the-workspace-and-dialog-routes
+  ;; The extended guard (c-ws / c-dlg): the feedable actions dispatch through the
+  ;; MDI workspace route and the dialogs submit through cadgui-submit-dialog,
+  ;; headless. A feedable built-in (e.g. :draw-line) is covered by the workspace
+  ;; drive, and the built-in :add-circle-dialog by the dialog drive.
+  (let ((ws-cov (cadgui-drive-all-actions-through-workspace))
+        (dlg-cov (cadgui-drive-all-dialogs)))
+    (is (gethash :draw-line ws-cov))
+    (is (gethash :eval-command ws-cov))
+    (is (gethash :add-circle-dialog dlg-cov))))
+
+(test cadgui-driveability-flags-a-feedable-action-the-workspace-route-cannot-drive
+  ;; (c-ws) a FEEDABLE action whose gui-command renderer breaks is reachable by
+  ;; the single-session fn (so not :untested) but fails the workspace route ->
+  ;; :workspace-untested. Its fn works, so only the workspace check flags it.
+  (cadgui-register-action :clal-guard-bad-feed :doc "demo" :params '((x integer "n"))
+                          :fn (lambda (x) x)
+                          :gui-command (lambda (x) (error "renderer boom ~A" x)))
+  (cadgui-register-action-sample-args :clal-guard-bad-feed '(1))
+  (unwind-protect
+       (let ((v (cadgui-run-driveability-check)))
+         (is (find-if (lambda (x) (and (eq :workspace-untested (getf x :kind))
+                                       (eq :clal-guard-bad-feed (getf x :id))))
+                      v)))
+    (remhash :clal-guard-bad-feed *cadgui-actions*)))
+
+(test cadgui-driveability-flags-a-dialog-with-no-headless-submit
+  ;; (c-dlg) a registered dialog that NO sample values and no test submit ->
+  ;; :dialog-untested.
+  (cadgui-register-dialog :clal-guard-no-submit :action :add-circle
+                          :fields '((cx real "x") (cy real "y") (r real "r")))
+  (unwind-protect
+       (let ((v (cadgui-run-driveability-check)))
+         (is (find-if (lambda (x) (and (eq :dialog-untested (getf x :kind))
+                                       (eq :clal-guard-no-submit (getf x :id))))
+                      v)))
+    (remhash :clal-guard-no-submit *cadgui-dialogs*)))

@@ -62,8 +62,12 @@
    #:cadgui-register-gui-binding
    #:cadgui-gui-bindings
    #:cadgui-register-action-sample-args
+   #:*cadgui-dialog-sample-values*
+   #:cadgui-register-dialog-sample-values
    #:cadgui-register-builtin-driveability
    #:cadgui-drive-all-actions
+   #:cadgui-drive-all-actions-through-workspace
+   #:cadgui-drive-all-dialogs
    #:cadgui-driveability-violations
    #:cadgui-run-driveability-check
    #:cadgui-driveability-report

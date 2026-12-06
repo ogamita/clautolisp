@@ -302,14 +302,18 @@ interactive input, command eval. cadgui-2-qt6-gui-host.issue."
                "trivial-gray-streams" "bordeaux-threads")
   :serial t
   :components
+  ;; NB load order: multidoc BEFORE driveability. The driveability guard now
+  ;; self-drives the MDI WORKSPACE route (cadgui-workspace-invoke-action) and the
+  ;; DIALOG submit route, so it layers ABOVE multidoc (actions -> multidoc ->
+  ;; guard). replay depends only on actions, so it stays last.
   ((:file "cadgui/source/package")
    (:file "cadgui/source/input")
    (:file "cadgui/source/session")
    (:file "cadgui/source/protocol")
    (:file "cadgui/source/actions")
+   (:file "cadgui/source/multidoc")
    (:file "cadgui/source/driveability")
-   (:file "cadgui/source/replay")
-   (:file "cadgui/source/multidoc"))
+   (:file "cadgui/source/replay"))
   :in-order-to ((asdf:test-op
                  (asdf:test-op "clautolisp/cadgui/tests")))
   :perform (asdf:test-op (op system)

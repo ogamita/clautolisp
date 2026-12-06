@@ -271,10 +271,31 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   dialog is a typed form over its action; submit draws one circle through the
   entry point; unknown dialog signals); the shell compiles + links; --render /
   --demo render OK.
-- NEXT in this issue: extend the driveability guard's coverage check (c) to the
-  workspace dispatch route and the dialog submit route (today it self-drives only
-  the single-session CADGUI-INVOKE-ACTION); wire the ribbon/dialog surfaces into
-  the MDI windows too.
+- DONE (2026-12-06, 2.5.47): the driveability guard's coverage check now spans
+  all THREE dispatch routes, not just the single-session one. The guard self-drives
+  (b/c as before) AND: (c-ws) every FEEDABLE action (one with a gui-command
+  renderer) through the MDI WORKSPACE route (=cadgui-drive-all-actions-through-workspace=
+  -- opens a throwaway document, invokes =cadgui-workspace-invoke-action= per
+  feedable action; coverage recorded only on SUCCESS so a broken renderer shows
+  :workspace-untested); and (c-dlg) every registered dialog through
+  =cadgui-submit-dialog= (=cadgui-drive-all-dialogs= with per-dialog sample field
+  values; a dialog with no headless submit shows :dialog-untested).
+  =cadgui-driveability-violations= gained :workspace-coverage / :dialog-coverage
+  keys and the two new violation kinds; =cadgui-run-driveability-check= runs all
+  three drives. Sample field values declared via =cadgui-register-dialog-sample-values=
+  (:add-circle-dialog -> (0 0 1)). So "the whole app is driveable" is now
+  mechanically enforced across the single-session, MDI-workspace AND dialog
+  routes: a feedable command the MDI route cannot drive, or a dialog nothing
+  submits headless, turns the guard red. LOAD ORDER: multidoc now loads BEFORE
+  driveability (actions -> multidoc -> guard), since the guard self-drives the
+  workspace route. Verified: cadgui suite 257/100% (new driveability tests:
+  the guard self-drives the workspace + dialog routes; a feedable action with a
+  broken renderer -> :workspace-untested; a dialog with no sample values ->
+  :dialog-untested; the builtin guard stays green across all three routes).
+- NEXT in this issue: bring the ribbon/dialog surfaces to the MDI windows too
+  (today they are on the single-document shell); and add the CI lane that runs
+  run-cadgui-driveability.sh on every change (the runner is ready; it now covers
+  all three routes).
 
 * Where it sits, what it reuses
 

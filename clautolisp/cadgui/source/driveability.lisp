@@ -57,6 +57,18 @@ An action with neither sample args here nor a test that dispatches it is :untest
   (setf (gethash id *cadgui-action-sample-args*) args)
   id)
 
+(defvar *cadgui-dialog-sample-values* (make-hash-table :test 'eq)
+  "DIALOG id -> a list of representative field VALUES the guard submits to drive
+the dialog headless (proving it is submittable + dispatches its action through
+CADGUI-SUBMIT-DIALOG -> CADGUI-INVOKE-ACTION). A dialog with neither sample values
+here nor a test that submits it is :dialog-untested.")
+
+(defun cadgui-register-dialog-sample-values (id values)
+  "Declare representative field VALUES for driving dialog ID in the guard. Returns ID."
+  (check-type id keyword)
+  (setf (gethash id *cadgui-dialog-sample-values*) values)
+  id)
+
 (defun cadgui-register-builtin-driveability ()
   "Declare the GUI bindings and sample args for the built-in actions. Idempotent."
   ;; The live shell's command line submits its text through the :eval-command
@@ -97,7 +109,10 @@ An action with neither sample args here nor a test that dispatches it is :untest
   (cadgui-register-gui-binding "ribbon/File/New" :new-drawing)
   (cadgui-register-gui-binding "ribbon/Draw/Line" :draw-line)
   (cadgui-register-gui-binding "ribbon/Draw/Circle" :draw-circle)
-  (cadgui-register-gui-binding "dialog/add-circle" :add-circle))
+  (cadgui-register-gui-binding "dialog/add-circle" :add-circle)
+  ;; Sample field values for the built-in dialogs, so the guard self-submits each
+  ;; through cadgui-submit-dialog (centre 0,0 radius 1 for the Add-Circle dialog).
+  (cadgui-register-dialog-sample-values :add-circle-dialog '(0 0 1)))
 
 (defun cadgui-register-cador-command-sample-args ()
   "Declare sample args for each adapted cador-command action (the *cador-commands*
@@ -137,13 +152,56 @@ result."
           (ignore-errors (apply #'cadgui-invoke-action id args)))))
     *cadgui-action-coverage*))
 
-(defun cadgui-driveability-violations (&key (coverage nil coverage-p))
+(defun cadgui-drive-all-actions-through-workspace ()
+  "Self-drive every FEEDABLE action (one with a GUI-COMMAND renderer) through the
+MDI WORKSPACE route -- CADGUI-WORKSPACE-INVOKE-ACTION, against a throwaway
+document -- and return a coverage table of the ids that dispatched WITHOUT error.
+Proves each feedable action is reachable through the workspace route and its
+renderer runs; the fed line is left unserved (no driver drains it), so this checks
+REACHABILITY, not command completion (that is covered by the per-action tests).
+Unlike CADGUI-INVOKE-ACTION's own coverage (recorded before the fn, so an erroring
+action still counts), coverage here is recorded only on SUCCESS -- so a feedable
+action whose GUI-COMMAND renderer breaks shows up :workspace-untested."
+  (let ((ws (cadgui-make-workspace))
+        (cov (make-hash-table :test 'eq)))
+    (unwind-protect
+         (let ((doc (cadgui-open-document ws :guard #'cadgui-document-command-loop)))
+           (dolist (id (cadgui-list-actions))
+             (let ((a (gethash id *cadgui-actions*)))
+               (when (action-gui-command a)
+                 (multiple-value-bind (args present) (gethash id *cadgui-action-sample-args*)
+                   (when (and present
+                              (ignore-errors
+                               (apply #'cadgui-workspace-invoke-action ws doc id args) t))
+                     (setf (gethash id cov) t)))))))
+      (cadgui-workspace-shutdown ws))
+    cov))
+
+(defun cadgui-drive-all-dialogs (&key (reset t))
+  "Self-submit every registered dialog that has sample values, through
+CADGUI-SUBMIT-DIALOG (which dispatches its action via the single entry point), and
+return a coverage table of the dialog ids submitted WITHOUT error. With RESET
+(default) start a fresh cadgui session first. A dialog whose submit errors (e.g. a
+field/arg mismatch against its action) is NOT recorded -- it shows :dialog-untested."
+  (when reset (cadgui-start))
+  (let ((cov (make-hash-table :test 'eq)))
+    (dolist (id (cadgui-list-dialogs))
+      (multiple-value-bind (vals present) (gethash id *cadgui-dialog-sample-values*)
+        (when (and present (ignore-errors (cadgui-submit-dialog id vals) t))
+          (setf (gethash id cov) t))))
+    cov))
+
+(defun cadgui-driveability-violations (&key (coverage nil coverage-p)
+                                            (workspace-coverage nil ws-p)
+                                            (dialog-coverage nil dlg-p))
   "The list of driveability violations -- each a (:kind K :id ID :detail S) plist;
 an EMPTY list means the app is fully driveable and introspectable (green). Checks
 (a) every action documented + typed, (b) every GUI binding names a registered
-action, and -- when COVERAGE (a hash of dispatched ids, e.g. from
-CADGUI-DRIVE-ALL-ACTIONS) is supplied -- (c) every registered action was actually
-dispatched headless."
+action, and -- when the corresponding coverage hash is supplied -- the headless
+dispatch checks: (c) COVERAGE: every registered action was dispatched through
+CADGUI-INVOKE-ACTION; (c-ws) WORKSPACE-COVERAGE: every FEEDABLE action was
+dispatched through the MDI workspace route; (c-dlg) DIALOG-COVERAGE: every
+registered dialog was submitted through CADGUI-SUBMIT-DIALOG."
   (let ((violations '()))
     (flet ((note (kind id detail) (push (list :kind kind :id id :detail detail) violations)))
       ;; (a) registered: documented + typed params
@@ -163,15 +221,34 @@ dispatched headless."
       (when coverage-p
         (dolist (id (cadgui-list-actions))
           (unless (gethash id coverage)
-            (note :untested id "no headless dispatch (add sample args or a test that drives it)")))))
+            (note :untested id "no headless dispatch (add sample args or a test that drives it)"))))
+      ;; (c-ws) every FEEDABLE action is driveable through the MDI workspace route
+      (when ws-p
+        (dolist (id (cadgui-list-actions))
+          (when (and (action-gui-command (gethash id *cadgui-actions*))
+                     (not (gethash id workspace-coverage)))
+            (note :workspace-untested id
+                  "feedable action not dispatched through cadgui-workspace-invoke-action (add sample args, or fix its gui-command renderer)"))))
+      ;; (c-dlg) every registered dialog is submittable headless
+      (when dlg-p
+        (dolist (id (cadgui-list-dialogs))
+          (unless (gethash id dialog-coverage)
+            (note :dialog-untested id
+                  "no headless submit (add sample values or a test that submits it via cadgui-submit-dialog)")))))
     (nreverse violations)))
 
 (defun cadgui-run-driveability-check ()
-  "Run the full guard: self-drive every action, then compute violations with
-coverage. Returns the violation list (empty = green). This is what the CI runner
-and the self-test call."
-  (let ((coverage (cadgui-drive-all-actions)))
-    (cadgui-driveability-violations :coverage coverage)))
+  "Run the full guard: self-drive every action (CADGUI-INVOKE-ACTION), every
+FEEDABLE action through the MDI workspace route (CADGUI-WORKSPACE-INVOKE-ACTION),
+and every dialog through CADGUI-SUBMIT-DIALOG, then compute violations with all
+three coverage tables. Returns the violation list (empty = green). This is what
+the CI runner and the self-test call."
+  (let ((coverage    (cadgui-drive-all-actions))
+        (ws-coverage  (cadgui-drive-all-actions-through-workspace))
+        (dlg-coverage (cadgui-drive-all-dialogs)))
+    (cadgui-driveability-violations :coverage coverage
+                                    :workspace-coverage ws-coverage
+                                    :dialog-coverage dlg-coverage)))
 
 (defun cadgui-driveability-report (&optional (stream *standard-output*))
   "Run the guard and print a human/CI-readable report to STREAM. Returns the
