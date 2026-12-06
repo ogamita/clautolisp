@@ -146,6 +146,12 @@ Circumscribed forms are available by typing the command directly).")
 (getpoint, getpoint) then the distance from the axis midpoint to the end of the OTHER
 axis (getdist); it draws an ELLIPSE with those axes. Reuses cador's %cmd-ellipse (the
 Center form is available by typing the command directly).")
+(defparameter +cadgui-draw-text-command+
+  "(command \"TEXT\" (getpoint) (getreal) (getreal) (getstring))"
+  "The :draw-text action's AutoLISP: TEXT reading its insertion point (getpoint), text
+height (getreal), rotation in degrees (getreal) and the string (getstring); it draws a
+single-line TEXT entity. Reuses cador's %cmd-text (the Justify and Style options are
+available by typing the command directly).")
 ;; The interactive OBJECT-SELECTION loop shared by every editing command (design
 ;; point 1 "window / crossing selection"). It builds the selection set SS by
 ;; reading selection GESTURES from the canvas until an empty line (Enter/Escape):
@@ -496,6 +502,12 @@ aligned to the path tangent, and the source objects are erased. Reuses cador's
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-ellipse-command+))
    :gui-command (lambda () +cadgui-draw-ellipse-command+))
+  (cadgui-register-action
+   :draw-text :category :annotate
+   :doc "Start the interactive TEXT command on the active drawing: an insertion point (getpoint), text height (getreal), rotation in degrees (getreal) and a string (getstring) draw a single-line TEXT entity. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-draw-text-command+))
+   :gui-command (lambda () +cadgui-draw-text-command+))
   ;; The EDITING actions (design point 1 "grip ops / canvas interaction"): each
   ;; opens the interactive object-SELECTION loop (clicks pick one entity; a
   ;; window/crossing rubber-band box picks many), then applies its transform,

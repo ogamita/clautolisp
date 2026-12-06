@@ -390,6 +390,20 @@
     (is (= 1 (cadgui-invoke-action :entity-count)))      ; one entity drawn
     (is (equal '(:ellipse) (cadgui-entity-kinds)))))      ; and it is an ELLIPSE
 
+(test cadgui-draw-text-action-draws-a-text-entity
+  ;; TEXT at (0,0), height 2.5, rotation 0, string "HELLO" -> one :text entity.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (is (= 0 (cadgui-invoke-action :entity-count)))
+    (let* ((clicks (list (cadgui-point-line 0 0)      ; insertion point
+                         "2.5"                          ; text height
+                         "0"                            ; rotation (degrees)
+                         "HELLO"))                      ; the string
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :draw-text))
+    (is (= 1 (cadgui-invoke-action :entity-count)))      ; one entity drawn
+    (is (equal '(:text) (cadgui-entity-kinds)))))         ; and it is a TEXT
+
 (test cadgui-explode-action-breaks-a-polyline-into-its-segments
   ;; EXPLODE is selection-based. An open 3-vertex LWPOLYLINE (0,0)-(5,0)-(5,5) is one
   ;; entity; selecting it (a click on its first span) and exploding replaces it with

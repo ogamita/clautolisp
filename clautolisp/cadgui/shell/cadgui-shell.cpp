@@ -611,6 +611,9 @@ private:
         QObject::connect(aPEdit, &QAction::triggered, this, [] { post_action(":pedit"); });
         QAction *aCvt = modify->addAction("&Convert Polyline");  // menu/Modify/ConvertPoly -> :convertpoly
         QObject::connect(aCvt, &QAction::triggered, this, [] { post_action(":convertpoly"); });
+        QMenu *annotate = mb->addMenu("&Annotate");
+        QAction *aText = annotate->addAction("&Text");           // menu/Annotate/Text -> :draw-text
+        QObject::connect(aText, &QAction::triggered, this, [] { post_action(":draw-text"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
@@ -714,6 +717,9 @@ private:
         QObject::connect(rPEdit, &QAction::triggered, this, [] { post_action(":pedit"); });
         QAction *rCvt = tb->addAction("Convert");          // ribbon/Modify/ConvertPoly -> :convertpoly
         QObject::connect(rCvt, &QAction::triggered, this, [] { post_action(":convertpoly"); });
+        tb->addSeparator();
+        QAction *rText = tb->addAction("Text");            // ribbon/Annotate/Text -> :draw-text
+        QObject::connect(rText, &QAction::triggered, this, [] { post_action(":draw-text"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");     // dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
@@ -1489,6 +1495,9 @@ private:
         QObject::connect(aPEdit, &QAction::triggered, this, [this] { postDocAction(":pedit"); });
         QAction *aCvt = modify->addAction("&Convert Polyline"); // mdi-menu/Modify/ConvertPoly -> :convertpoly
         QObject::connect(aCvt, &QAction::triggered, this, [this] { postDocAction(":convertpoly"); });
+        QMenu *annotate = mb->addMenu("&Annotate");
+        QAction *aText = annotate->addAction("&Text");          // mdi-menu/Annotate/Text -> :draw-text
+        QObject::connect(aText, &QAction::triggered, this, [this] { postDocAction(":draw-text"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
@@ -1591,6 +1600,9 @@ private:
         QObject::connect(rPEdit, &QAction::triggered, this, [this] { postDocAction(":pedit"); });
         QAction *rCvt = tb->addAction("Convert");       // mdi-ribbon/Modify/ConvertPoly -> :convertpoly
         QObject::connect(rCvt, &QAction::triggered, this, [this] { postDocAction(":convertpoly"); });
+        tb->addSeparator();
+        QAction *rText = tb->addAction("Text");         // mdi-ribbon/Annotate/Text -> :draw-text
+        QObject::connect(rText, &QAction::triggered, this, [this] { postDocAction(":draw-text"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });

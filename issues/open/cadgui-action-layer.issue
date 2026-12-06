@@ -760,6 +760,15 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   namespaces, and menu + ribbon items on BOTH shells. Verified: cadgui suite 404/404
   100% (new test: ELLIPSE axis (-5,0)-(5,0), other-axis distance 3 -> one entity, kind
   (:ellipse)); --demo / --mdidemo render still green.
+- DONE (2026-12-06, 2.5.83): open the ANNOTATE category -- :draw-text, the TEXT command,
+  the first action in a new :annotate category. +cadgui-draw-text-command+ is "(command
+  \"TEXT\" (getpoint) (getreal) (getreal) (getstring))" -- insertion point, height,
+  rotation in degrees, and the string, drawing a single-line TEXT entity. Reuses cador's
+  %cmd-text (Justify / Style by typing the command). A new &Annotate menu was added to
+  BOTH shells (after Modify) and an Annotate ribbon section, with Annotate/Text bindings
+  across all four GUI namespaces. Verified: cadgui suite 407/407 100% (new test: TEXT at
+  (0,0) h 2.5 rot 0 "HELLO" -> one entity, kind (:text)); --demo / --mdidemo render still
+  green (the shell relink picks up the new menu).
 
 * Where it sits, what it reuses
 
