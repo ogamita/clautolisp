@@ -551,6 +551,8 @@ private:
         QObject::connect(aOffset, &QAction::triggered, this, [] { post_action(":offset"); });
         QAction *aExplode = modify->addAction("E&xplode");       // menu/Modify/Explode -> :explode
         QObject::connect(aExplode, &QAction::triggered, this, [] { post_action(":explode"); });
+        QAction *aBreak = modify->addAction("&Break");           // menu/Modify/Break -> :break
+        QObject::connect(aBreak, &QAction::triggered, this, [] { post_action(":break"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
@@ -594,6 +596,8 @@ private:
         QObject::connect(rOffset, &QAction::triggered, this, [] { post_action(":offset"); });
         QAction *rExplode = tb->addAction("Explode");      // ribbon/Modify/Explode -> :explode
         QObject::connect(rExplode, &QAction::triggered, this, [] { post_action(":explode"); });
+        QAction *rBreak = tb->addAction("Break");          // ribbon/Modify/Break -> :break
+        QObject::connect(rBreak, &QAction::triggered, this, [] { post_action(":break"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");     // dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
@@ -1309,6 +1313,8 @@ private:
         QObject::connect(aOffset, &QAction::triggered, this, [this] { postDocAction(":offset"); });
         QAction *aExplode = modify->addAction("E&xplode");      // mdi-menu/Modify/Explode -> :explode
         QObject::connect(aExplode, &QAction::triggered, this, [this] { postDocAction(":explode"); });
+        QAction *aBreak = modify->addAction("&Break");          // mdi-menu/Modify/Break -> :break
+        QObject::connect(aBreak, &QAction::triggered, this, [this] { postDocAction(":break"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
@@ -1351,6 +1357,8 @@ private:
         QObject::connect(rOffset, &QAction::triggered, this, [this] { postDocAction(":offset"); });
         QAction *rExplode = tb->addAction("Explode");   // mdi-ribbon/Modify/Explode -> :explode
         QObject::connect(rExplode, &QAction::triggered, this, [this] { postDocAction(":explode"); });
+        QAction *rBreak = tb->addAction("Break");       // mdi-ribbon/Modify/Break -> :break
+        QObject::connect(rBreak, &QAction::triggered, this, [this] { postDocAction(":break"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });

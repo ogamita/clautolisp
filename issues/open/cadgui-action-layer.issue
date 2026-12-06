@@ -437,6 +437,16 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   on the picked side and keeps the original; explode turns a 3-vertex polyline into its
   two line spans, count 1 -> 2); --demo / --mdidemo render still green.
 
+- DONE (2026-12-06, 2.5.56): another first-class MODIFY command -- :break --
+  continuing the Modify build-out. +cadgui-break-command+ is
+  (command "BREAK" (entsel) (getpoint)): the object pick IS the first break point,
+  then a second point; the span between them is removed (reuses cador's %cmd-break).
+  Registered category :modify with sample args '() (interactive, end-of-input safe),
+  Modify/Break bindings across all four GUI namespaces, and menu + ribbon items on
+  BOTH shells. Verified: cadgui suite 309/309 100% (new test: breaking (0,0)-(10,0)
+  between (3,0) and (7,0) leaves (0,0)-(3,0) and (7,0)-(10,0)); --demo / --mdidemo
+  render still green.
+
 * Where it sits, what it reuses
 
 Established WITH phase 2 (not a late add-on), so every later phase registers its
@@ -470,8 +480,8 @@ the alfe protocol as seeds.
       selection is an interactive gesture loop, and a rubber-band drag on either
       canvas window/crossing-selects (direction chooses), feeding the same action
       layer. More Modify commands are wired as first-class actions as they land
-      (:offset + :explode, 2.5.55). Remaining surfaces in design point 1 (grips,
-      fence/lasso selection) are wired as they are built.
+      (:offset + :explode, 2.5.55; :break, 2.5.56). Remaining surfaces in design
+      point 1 (grips, fence/lasso selection) are wired as they are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

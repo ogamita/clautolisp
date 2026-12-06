@@ -191,6 +191,13 @@ is kept). Reuses cador's %cmd-offset + %offset-entity.")
 EXPLODE breaks each selected LWPOLYLINE into its per-span LINE segments (the
 polyline itself is erased). Clicks pick one; a window/crossing box picks many.
 Reuses cador's %cmd-explode + %explode-lwpolyline.")
+(defparameter +cadgui-break-command+
+  "(command \"BREAK\" (entsel) (getpoint))"
+  "The :break action's AutoLISP. BREAK removes the span of a LINE between two
+points: the object pick (entsel) IS the first break point, then a second point
+(getpoint). Breaking a line between two interior points leaves two shorter
+collinear lines (the gap is removed); a break that reaches an end just trims that
+end. Reuses cador's %cmd-break.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -318,6 +325,12 @@ Reuses cador's %cmd-explode + %explode-lwpolyline.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-explode-command+))
    :gui-command (lambda () +cadgui-explode-command+))
+  (cadgui-register-action
+   :break :category :modify
+   :doc "Start the interactive BREAK command on the active drawing: pick the object to break (entsel) -- the pick point is the first break point -- then a second point (getpoint); the span between them is removed, leaving two shorter lines (or trimming an end if the break reaches one). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-break-command+))
+   :gui-command (lambda () +cadgui-break-command+))
   ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
   ;; action layer. get-state already REPORTS the sysvars; this is the write side.
   (cadgui-register-action

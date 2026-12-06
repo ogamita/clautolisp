@@ -344,3 +344,19 @@
            (*cadgui-input-hook* (lambda () (pop clicks))))
       (cadgui-invoke-action :explode))
     (is (= 2 (cadgui-invoke-action :entity-count)))))        ; two line segments
+
+(test cadgui-break-action-removes-the-span-between-two-points
+  ;; BREAK: the object pick (entsel) is the first break point, then a second point
+  ;; (getpoint). Breaking the line (0,0)-(10,0) between (3,0) and (7,0) removes the
+  ;; middle span, leaving two collinear lines (0,0)-(3,0) and (7,0)-(10,0).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 10 0)
+    (let* ((clicks (list (cadgui-point-line 3 0)     ; pick -> first break point (3,0)
+                         (cadgui-point-line 7 0)))   ; second break point (7,0)
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :break))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 2 (length pts)))
+      (is (member '(0d0 0d0 3d0 0d0) pts :test #'equal))      ; left stub
+      (is (member '(7d0 0d0 10d0 0d0) pts :test #'equal)))))  ; right stub
