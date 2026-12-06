@@ -741,6 +741,16 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   ribbon items on BOTH shells. Verified: cadgui suite 397/397 100% (new test: RECTANG
   (0,0)-(4,2) -> one entity, kind (:lwpolyline), the display item CLOSED); --demo /
   --mdidemo render still green.
+- DONE (2026-12-06, 2.5.81): DRAW continues -- :draw-polygon, the POLYGON command.
+  +cadgui-draw-polygon-command+ is "(command \"POLYGON\" (getreal) (getpoint) \"_I\"
+  (getdist))" -- a side count (getreal, whole >= 3), a centre (getpoint), _Inscribed and
+  the circumradius (getdist), drawing a CLOSED regular polygon (an LWPOLYLINE) with its
+  vertices on that circle. Reuses cador's %cmd-polygon (Edge / Circumscribed forms by
+  typing the command). Registered category :draw with sample args '() (interactive,
+  end-of-input safe), Draw/Polygon bindings across all four GUI namespaces, and menu +
+  ribbon items on BOTH shells. Verified: cadgui suite 401/401 100% (new test: POLYGON 4
+  sides, centre (0,0), inscribed r 5 -> one entity, kind (:lwpolyline), the display item
+  CLOSED); --demo / --mdidemo render still green.
 
 * Where it sits, what it reuses
 

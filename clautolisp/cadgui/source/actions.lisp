@@ -133,6 +133,13 @@ command directly).")
   "The :draw-rectangle action's AutoLISP: RECTANG reading two opposite corners
 (getpoint); it draws a CLOSED 4-vertex LWPOLYLINE rectangle whose sides are parallel to
 the axes. Reuses cador's %cmd-rectang.")
+(defparameter +cadgui-draw-polygon-command+
+  "(command \"POLYGON\" (getreal) (getpoint) \"_I\" (getdist))"
+  "The :draw-polygon action's AutoLISP: POLYGON reading the number of sides (getreal, a
+whole number >= 3), a centre point (getpoint), then _Inscribed and the circumradius
+(getdist); it draws a CLOSED regular polygon (an LWPOLYLINE) with its vertices on the
+circle of that radius about the centre. Reuses cador's %cmd-polygon (the Edge and
+Circumscribed forms are available by typing the command directly).")
 ;; The interactive OBJECT-SELECTION loop shared by every editing command (design
 ;; point 1 "window / crossing selection"). It builds the selection set SS by
 ;; reading selection GESTURES from the canvas until an empty line (Enter/Escape):
@@ -471,6 +478,12 @@ aligned to the path tangent, and the source objects are erased. Reuses cador's
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-rectangle-command+))
    :gui-command (lambda () +cadgui-draw-rectangle-command+))
+  (cadgui-register-action
+   :draw-polygon :category :draw
+   :doc "Start the interactive POLYGON command on the active drawing: a number of sides (getreal, a whole number >= 3), a centre point (getpoint) and a circumradius (getdist, Inscribed) draw a closed regular polygon (an LWPOLYLINE) with its vertices on that circle. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-draw-polygon-command+))
+   :gui-command (lambda () +cadgui-draw-polygon-command+))
   ;; The EDITING actions (design point 1 "grip ops / canvas interaction"): each
   ;; opens the interactive object-SELECTION loop (clicks pick one entity; a
   ;; window/crossing rubber-band box picks many), then applies its transform,

@@ -361,6 +361,21 @@
     (is (equal '(:lwpolyline) (cadgui-entity-kinds)))     ; a lightweight polyline
     (is (fifth (first (cadgui-display-list))))))          ; and it is CLOSED
 
+(test cadgui-draw-polygon-action-draws-a-closed-regular-polygon
+  ;; POLYGON: 4 sides, centre (0,0), Inscribed, radius 5 -> one closed regular polygon
+  ;; (an LWPOLYLINE) with four vertices on the circle of radius 5.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (is (= 0 (cadgui-invoke-action :entity-count)))
+    (let* ((clicks (list "4"                           ; number of sides
+                         (cadgui-point-line 0 0)       ; centre
+                         "5"))                          ; circumradius (Inscribed)
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :draw-polygon))
+    (is (= 1 (cadgui-invoke-action :entity-count)))      ; one entity drawn
+    (is (equal '(:lwpolyline) (cadgui-entity-kinds)))     ; a lightweight polyline
+    (is (fifth (first (cadgui-display-list))))))          ; and it is CLOSED
+
 (test cadgui-explode-action-breaks-a-polyline-into-its-segments
   ;; EXPLODE is selection-based. An open 3-vertex LWPOLYLINE (0,0)-(5,0)-(5,5) is one
   ;; entity; selecting it (a click on its first span) and exploding replaces it with
