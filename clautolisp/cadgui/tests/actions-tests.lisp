@@ -191,3 +191,55 @@
       (is (= 2 (length pts)))
       (is (member '(0d0 0d0 10d0 0d0) pts :test #'equal))      ; original kept
       (is (member '(20d0 20d0 30d0 20d0) pts :test #'equal))))) ; copy displaced
+
+(test cadgui-rotate-action-turns-the-selected-entity
+  ;; ROTATE: entsel picks the entity, then a base point and an angle in decimal
+  ;; DEGREES (getreal) turn it about the base. Rotating (0,0)-(10,0) by 90 degrees
+  ;; about (0,0) gives (0,0)-(0,10). Trig is inexact (cos 90 ~ 6e-17), so compare
+  ;; the four coordinates with a tolerance.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 10 0)
+    (let* ((clicks (list (cadgui-point-line 5 0)     ; entsel: pick the line
+                         (cadgui-point-line 0 0)     ; base point
+                         "90"))                      ; angle: 90 degrees
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :rotate))
+    (let ((pts (sixth (first (cadgui-display-list)))))
+      (is (= 4 (length pts)))
+      (loop for got in pts
+            for want in '(0d0 0d0 0d0 10d0)
+            do (is (< (abs (- got want)) 1d-6))))))
+
+(test cadgui-scale-action-scales-the-selected-entity
+  ;; SCALE: entsel picks the entity, then a base point and a scale FACTOR (getreal)
+  ;; scale it about the base. Scaling (0,0)-(10,0) by 2 about (0,0) gives
+  ;; (0,0)-(20,0) -- exact.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 10 0)
+    (let* ((clicks (list (cadgui-point-line 5 0)     ; entsel: pick the line
+                         (cadgui-point-line 0 0)     ; base point
+                         "2"))                       ; scale factor
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :scale))
+    (is (equal '(0d0 0d0 20d0 0d0)
+               (sixth (first (cadgui-display-list)))))))
+
+(test cadgui-mirror-action-reflects-the-selected-entity
+  ;; MIRROR: entsel picks the entity, then the two points of the mirror line place
+  ;; a reflected clone, keeping the original (the fixed _N answer). Mirroring the
+  ;; line (1,0)-(1,5) across the Y axis (points (0,0),(0,1)) gives (-1,0)-(-1,5) --
+  ;; exact. Two entities result: the original and the reflection.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 1 0 1 5)                          ; a line at x = 1
+    (let* ((clicks (list (cadgui-point-line 1 2)       ; entsel: pick the line
+                         (cadgui-point-line 0 0)       ; mirror-line point 1
+                         (cadgui-point-line 0 1)))     ; mirror-line point 2 (Y axis)
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :mirror))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 2 (length pts)))
+      (is (member '(1d0 0d0 1d0 5d0) pts :test #'equal))        ; original kept
+      (is (member '(-1d0 0d0 -1d0 5d0) pts :test #'equal)))))   ; reflection

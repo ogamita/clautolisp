@@ -472,6 +472,12 @@ private:
         QObject::connect(aErase, &QAction::triggered, this, [] { post_action(":erase"); });
         QAction *aCopy = modify->addAction("&Copy");             // menu/Modify/Copy -> :copy
         QObject::connect(aCopy, &QAction::triggered, this, [] { post_action(":copy"); });
+        QAction *aRotate = modify->addAction("&Rotate");         // menu/Modify/Rotate -> :rotate
+        QObject::connect(aRotate, &QAction::triggered, this, [] { post_action(":rotate"); });
+        QAction *aScale = modify->addAction("&Scale");           // menu/Modify/Scale -> :scale
+        QObject::connect(aScale, &QAction::triggered, this, [] { post_action(":scale"); });
+        QAction *aMirror = modify->addAction("Mirro&r");         // menu/Modify/Mirror -> :mirror
+        QObject::connect(aMirror, &QAction::triggered, this, [] { post_action(":mirror"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
@@ -505,6 +511,12 @@ private:
         QObject::connect(rErase, &QAction::triggered, this, [] { post_action(":erase"); });
         QAction *rCopy = tb->addAction("Copy");            // ribbon/Modify/Copy -> :copy
         QObject::connect(rCopy, &QAction::triggered, this, [] { post_action(":copy"); });
+        QAction *rRotate = tb->addAction("Rotate");        // ribbon/Modify/Rotate -> :rotate
+        QObject::connect(rRotate, &QAction::triggered, this, [] { post_action(":rotate"); });
+        QAction *rScale = tb->addAction("Scale");          // ribbon/Modify/Scale -> :scale
+        QObject::connect(rScale, &QAction::triggered, this, [] { post_action(":scale"); });
+        QAction *rMirror = tb->addAction("Mirror");        // ribbon/Modify/Mirror -> :mirror
+        QObject::connect(rMirror, &QAction::triggered, this, [] { post_action(":mirror"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");     // dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
@@ -1133,6 +1145,12 @@ private:
         QObject::connect(aErase, &QAction::triggered, this, [this] { postDocAction(":erase"); });
         QAction *aCopy = modify->addAction("&Copy");            // mdi-menu/Modify/Copy -> :copy
         QObject::connect(aCopy, &QAction::triggered, this, [this] { postDocAction(":copy"); });
+        QAction *aRotate = modify->addAction("&Rotate");        // mdi-menu/Modify/Rotate -> :rotate
+        QObject::connect(aRotate, &QAction::triggered, this, [this] { postDocAction(":rotate"); });
+        QAction *aScale = modify->addAction("&Scale");          // mdi-menu/Modify/Scale -> :scale
+        QObject::connect(aScale, &QAction::triggered, this, [this] { postDocAction(":scale"); });
+        QAction *aMirror = modify->addAction("Mirro&r");        // mdi-menu/Modify/Mirror -> :mirror
+        QObject::connect(aMirror, &QAction::triggered, this, [this] { postDocAction(":mirror"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
@@ -1165,6 +1183,12 @@ private:
         QObject::connect(rErase, &QAction::triggered, this, [this] { postDocAction(":erase"); });
         QAction *rCopy = tb->addAction("Copy");         // mdi-ribbon/Modify/Copy -> :copy
         QObject::connect(rCopy, &QAction::triggered, this, [this] { postDocAction(":copy"); });
+        QAction *rRotate = tb->addAction("Rotate");     // mdi-ribbon/Modify/Rotate -> :rotate
+        QObject::connect(rRotate, &QAction::triggered, this, [this] { postDocAction(":rotate"); });
+        QAction *rScale = tb->addAction("Scale");       // mdi-ribbon/Modify/Scale -> :scale
+        QObject::connect(rScale, &QAction::triggered, this, [this] { postDocAction(":scale"); });
+        QAction *rMirror = tb->addAction("Mirror");     // mdi-ribbon/Modify/Mirror -> :mirror
+        QObject::connect(rMirror, &QAction::triggered, this, [this] { postDocAction(":mirror"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });

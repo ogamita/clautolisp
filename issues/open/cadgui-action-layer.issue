@@ -377,6 +377,25 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   cadgui-copy-action-clones-the-selected-entity: a picked line is erased to an empty
   scene; a picked line copied by (20,20) yields the original plus a displaced copy);
   shell compiles + links; --mdidemo / --demo headless render OK.
+- DONE (2026-12-06, 2.5.53): the TRANSFORM editing actions over the selection
+  surface -- :rotate ((command "ROTATE" (entsel) "" (getpoint) (getreal)), angle in
+  decimal degrees), :scale ((command "SCALE" (entsel) "" (getpoint) (getreal)),
+  factor about the base), and :mirror ((command "MIRROR" (entsel) "" (getpoint)
+  (getpoint) "_N"), a reflected clone keeping the original via the fixed _N answer).
+  All three reuse cador's existing %cmd-rotate / %cmd-scale / %cmd-mirror and the
+  entsel/getpoint bridge; rotate/scale read the angle/factor as a getreal line, and
+  they drive + test through the same scripted-click path as :move/:erase/:copy.
+  Wired on BOTH shells in the Modify menu + ribbon (Rotate, Scale, Mirror) next to
+  Move/Erase/Copy: menu/Modify/{Rotate,Scale,Mirror},
+  ribbon/Modify/{Rotate,Scale,Mirror}, mdi-menu/Modify/{Rotate,Scale,Mirror},
+  mdi-ribbon/Modify/{Rotate,Scale,Mirror} -> :rotate / :scale / :mirror. Verified:
+  cadgui suite 295/295 100% (new tests cadgui-rotate-action-turns-the-selected-entity:
+  a line (0,0)-(10,0) rotated 90 degrees about (0,0) ends at (0,0)-(0,10), compared
+  with a 1e-6 tolerance since trig is inexact; cadgui-scale-action-scales-the-selected-entity:
+  scaled by 2 about (0,0) to (0,0)-(20,0), exact; cadgui-mirror-action-reflects-the-selected-entity:
+  (1,0)-(1,5) mirrored across the Y axis yields the original plus the reflection
+  (-1,0)-(-1,5), keeping both); shell compiles + links; --mdidemo / --demo headless
+  render OK.
 
 * Where it sits, what it reuses
 
@@ -406,9 +425,9 @@ the alfe protocol as seeds.
       The SYSVAR-SET surface is wired too (:set-sysvar + a Set-Sysvar dialog, 2.5.50)
       on both shells, and the first EDITING action opens the SELECTION surface
       (:move -- entsel + base/destination translate, 2.5.51; then :erase + :copy,
-      2.5.52). Remaining surfaces in design point 1 (grips, more edit/selection
-      commands -- rotate/scale/mirror, window/crossing selection) are wired as they
-      are built.
+      2.5.52; then the transforms :rotate + :scale + :mirror, 2.5.53). Remaining
+      surfaces in design point 1 (grips, window/crossing selection) are wired as
+      they are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

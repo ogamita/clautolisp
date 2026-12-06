@@ -140,6 +140,24 @@ reuses cador's %cmd-erase.")
   "The :copy action's AutoLISP: COPY is MOVE that clones -- entsel selects an
 entity, then a base point and destination (getpoint) place a COPY displaced by their
 difference, leaving the original. Reuses cador's %cmd-copy.")
+(defparameter +cadgui-rotate-command+
+  "(command \"ROTATE\" (entsel) \"\" (getpoint) (getreal))"
+  "The :rotate action's AutoLISP: ROTATE selects an entity (entsel), ends the
+selection (the \"\" -- RETURN), reads a base point (getpoint), then a rotation angle
+in decimal DEGREES (getreal), turning the selection about the base. Reuses cador's
+%cmd-rotate. entsel + getpoint park on the canvas; getreal reads the angle.")
+(defparameter +cadgui-scale-command+
+  "(command \"SCALE\" (entsel) \"\" (getpoint) (getreal))"
+  "The :scale action's AutoLISP: SCALE selects an entity (entsel), ends the
+selection (the \"\" -- RETURN), reads a base point (getpoint), then a scale FACTOR
+(getreal), scaling the selection about the base. Reuses cador's %cmd-scale.")
+(defparameter +cadgui-mirror-command+
+  "(command \"MIRROR\" (entsel) \"\" (getpoint) (getpoint) \"_N\")"
+  "The :mirror action's AutoLISP: MIRROR selects an entity (entsel), ends the
+selection (the \"\" -- RETURN), reads the two points of the mirror line (getpoint),
+then answers the delete-source prompt with _N (keep the original), leaving a
+reflected clone. Reuses cador's %cmd-mirror. The two getpoints park on the canvas;
+the _N keyword is fixed (the GUI keeps the source).")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -236,6 +254,24 @@ difference, leaving the original. Reuses cador's %cmd-copy.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-copy-command+))
    :gui-command (lambda () +cadgui-copy-command+))
+  (cadgui-register-action
+   :rotate :category :modify
+   :doc "Start the interactive ROTATE command on the active drawing: entsel picks an entity, then a base point (getpoint) and a rotation angle in decimal degrees (getreal) turn it about the base. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-rotate-command+))
+   :gui-command (lambda () +cadgui-rotate-command+))
+  (cadgui-register-action
+   :scale :category :modify
+   :doc "Start the interactive SCALE command on the active drawing: entsel picks an entity, then a base point (getpoint) and a scale factor (getreal) scale it about the base. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-scale-command+))
+   :gui-command (lambda () +cadgui-scale-command+))
+  (cadgui-register-action
+   :mirror :category :modify
+   :doc "Start the interactive MIRROR command on the active drawing: entsel picks an entity, then the two points of the mirror line (getpoint) place a reflected clone, keeping the original. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-mirror-command+))
+   :gui-command (lambda () +cadgui-mirror-command+))
   ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
   ;; action layer. get-state already REPORTS the sysvars; this is the write side.
   (cadgui-register-action
