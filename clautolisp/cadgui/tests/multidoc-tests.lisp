@@ -182,9 +182,13 @@
          (progn
            (cadgui-workspace-launch ws da)
            (is (eq :park (cadgui-workspace-drive-step ws)))   ; da awaits getpoint #1
-           ;; the app EMITS a request the driver can read as data
-           (is (equal '((:document :a :type :input))
+           ;; the app EMITS a request the driver can read as data -- and it is
+           ;; TYPED: getpoint parks with KIND :point, threaded from cador's
+           ;; prompt-api seam through the scheduler park META.
+           (is (equal '((:document :a :type :point))
                       (cadgui-workspace-pending-requests ws)))
+           ;; the same typed kind is visible in the document's get-state.
+           (is (eq :point (getf (cadgui-document-state da ws) :awaiting-type)))
            ;; answer it with a point, drive to the next park (getpoint #2)
            (cadgui-doc-feed-point ws da 0 0)
            (is (eq :input (cadgui-workspace-drive-step ws)))  ; answer delivered
@@ -208,6 +212,46 @@
              (is (not (null done)))
              ;; entity-created precedes done in the stream
              (is (< (position created events) (position done events)))))
+      (cadgui-workspace-shutdown ws))))
+
+(test cadgui-pending-request-carries-the-get-family-type
+  ;; Each parked read reports the PRECISE get-family it expects -- :string, then
+  ;; :keyword, then :point -- not a generic :input. The kind is threaded from the
+  ;; host-get* method through cador's prompt-api park META into pending-requests,
+  ;; the :request event and get-state's :awaiting-type. An AI / test driver thus
+  ;; knows what kind of value to supply for each open request.
+  (let* ((ws (cadgui-make-workspace))
+         (thunk (lambda (h)
+                  (clautolisp.autolisp-host:host-getstring h nil)
+                  (clautolisp.autolisp-host:host-initget h 0 '("Yes" "No"))
+                  (clautolisp.autolisp-host:host-getkword h nil)
+                  (clautolisp.autolisp-host:host-getpoint h nil)))
+         (d (cadgui-open-document ws :d thunk)))
+    (unwind-protect
+         (progn
+           (cadgui-workspace-launch ws d)
+           (is (eq :park (cadgui-workspace-drive-step ws)))      ; awaits getstring
+           (is (equal '((:document :d :type :string))
+                      (cadgui-workspace-pending-requests ws)))
+           (is (eq :string (getf (cadgui-document-state d ws) :awaiting-type)))
+           (cadgui-doc-feed ws d "hello")
+           (is (eq :input (cadgui-workspace-drive-step ws)))     ; answer delivered
+           (is (eq :park (cadgui-workspace-drive-step ws)))      ; awaits getkword
+           (is (equal '((:document :d :type :keyword))
+                      (cadgui-workspace-pending-requests ws)))
+           (cadgui-doc-feed ws d "Yes")
+           (is (eq :input (cadgui-workspace-drive-step ws)))
+           (is (eq :park (cadgui-workspace-drive-step ws)))      ; awaits getpoint
+           (is (equal '((:document :d :type :point))
+                      (cadgui-workspace-pending-requests ws)))
+           (cadgui-doc-feed-point ws d 1 1)
+           (is (eq :input (cadgui-workspace-drive-step ws)))
+           (is (eq :done (cadgui-workspace-drive-step ws)))
+           ;; the recorded request events carry the three distinct types in order
+           (let ((req-types (loop for e in (cadgui-workspace-events ws)
+                                  when (eq (first e) :request)
+                                    collect (getf (rest e) :type))))
+             (is (equal '(:string :keyword :point) req-types))))
       (cadgui-workspace-shutdown ws))))
 
 (test cadgui-entity-diff-recorded-only-at-park-or-done

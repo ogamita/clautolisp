@@ -65,6 +65,16 @@ lost."
       ((null ch) :would-block)
       (t (unread-char ch stream) :ready))))
 
+(defvar *cador-read-input-kind* :input
+  "The get-family KIND the current prompt read expects, as a keyword -- :point,
+:string, :integer, :real, :distance, :angle, :keyword or :entity -- or the
+neutral :input when a read is not tied to a specific get* (e.g. grread). Each
+host-get* method BINDS it around its READ-PROMPT-LINE call; %CADOR-MAYBE-PARK-READ
+forwards it as the opaque META of the scheduler park, so a GUI / AI driver learns
+the precise expected input type of a parked request instead of a generic :input.
+It is advisory metadata only: the resumed read still returns a line that the
+get* method parses -- binding it never changes what is read.")
+
 (defun %cador-maybe-park-read (host reader)
   "Bridge a cador prompt read to the runtime scheduler when -- and only when --
 the caller runs on a parking-capable context thread (slice 3f). When the active
@@ -86,7 +96,8 @@ shared across all documents)."
                   (clautolisp.autolisp-runtime:scheduler-current-context scheduler))))
     (if (and scheduler sc
              (clautolisp.autolisp-runtime:scheduler-on-context-thread-p scheduler))
-        (clautolisp.autolisp-runtime:scheduler-park scheduler sc reader)
+        (clautolisp.autolisp-runtime:scheduler-park scheduler sc reader
+                                                     *cador-read-input-kind*)
         (funcall reader))))
 
 (defun %pending-input-line (host)
@@ -292,7 +303,8 @@ non-numeric."
   (multiple-value-bind (bits kwords) (cador-take-initget host)
     (declare (ignore bits kwords))
     (when prompt (host-prompt host prompt))
-    (let ((line (read-prompt-line host)))
+    (let ((line (let ((*cador-read-input-kind* :string))
+                  (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)
         (t (clautolisp.autolisp-runtime:make-autolisp-string line))))))
@@ -302,7 +314,8 @@ non-numeric."
   (multiple-value-bind (bits kwords) (cador-take-initget host)
     (declare (ignore bits kwords))
     (when prompt (host-prompt host prompt))
-    (let ((line (read-prompt-line host)))
+    (let ((line (let ((*cador-read-input-kind* :integer))
+                  (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)
         (t (parse-integer-token line))))))
@@ -312,7 +325,8 @@ non-numeric."
   (multiple-value-bind (bits kwords) (cador-take-initget host)
     (declare (ignore bits kwords))
     (when prompt (host-prompt host prompt))
-    (let ((line (read-prompt-line host)))
+    (let ((line (let ((*cador-read-input-kind* :real))
+                  (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)
         (t (parse-real line))))))
@@ -322,7 +336,8 @@ non-numeric."
   (multiple-value-bind (bits kwords) (cador-take-initget host)
     (declare (ignore bits kwords))
     (when prompt (host-prompt host prompt))
-    (let ((line (read-prompt-line host)))
+    (let ((line (let ((*cador-read-input-kind* :point))
+                  (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)
         (t (parse-coordinate-list line))))))
@@ -336,7 +351,8 @@ non-numeric."
   (multiple-value-bind (bits kwords) (cador-take-initget host)
     (declare (ignore bits kwords))
     (when prompt (host-prompt host prompt))
-    (let ((line (read-prompt-line host)))
+    (let ((line (let ((*cador-read-input-kind* :distance))
+                  (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)
         (t (%parse-distance-input host line))))))
@@ -361,7 +377,8 @@ getdist Notes). system-variables.issue."
   (multiple-value-bind (bits kwords) (cador-take-initget host)
     (declare (ignore bits kwords))
     (when prompt (host-prompt host prompt))
-    (let ((line (read-prompt-line host)))
+    (let ((line (let ((*cador-read-input-kind* :angle))
+                  (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)
         (t (parse-angle line))))))
@@ -374,7 +391,8 @@ getdist Notes). system-variables.issue."
   (multiple-value-bind (bits kwords) (cador-take-initget host)
     (declare (ignore bits))
     (when prompt (host-prompt host prompt))
-    (let ((line (read-prompt-line host)))
+    (let ((line (let ((*cador-read-input-kind* :keyword))
+                  (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)
         (t
@@ -418,7 +436,8 @@ typed point. Returns (ENAME POINT) or NIL; RETURN gives NIL."
         (multiple-value-bind (entity point rest) (%take-pick host (cador-pending-input host))
           (cond (entity (setf (cador-pending-input host) rest) (result entity point))
                 (t (pop (cador-pending-input host)) nil)))
-        (let* ((line (read-prompt-line host))
+        (let* ((line (let ((*cador-read-input-kind* :entity))
+                       (read-prompt-line host)))
                (point (and (stringp line) (parse-coordinate-list line)))
                (entity (and point (%pick-entity host (%xy point)))))
           (and entity (result entity point))))))

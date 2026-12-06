@@ -169,16 +169,19 @@ for an AI / test driver (cadgui-action-layer slice C)."
 
 (defun cadgui-workspace-pending-requests (workspace)
   "The OPEN input requests: for each document currently parked awaiting input, a
-(:document KEY :type :input) plist. What an AI / test driver reads to know which
-document to answer next. TYPE is :input generically -- the cadgui canvas renders
-it as a point pick when the shell is in pick mode; a per-get-family typed request
-(point vs string vs keyword) is the follow-up over cador's prompt-api seam."
+(:document KEY :type KIND) plist. What an AI / test driver reads to know which
+document to answer next AND what kind of value it expects. TYPE is the get-family
+KIND the parked read wants -- :point / :string / :keyword / :entity / :integer /
+:real / :distance / :angle -- threaded from cador's prompt-api seam via the park
+META; it is :input only when the read is not tied to a specific get*."
   (let ((out '()))
     (maphash (lambda (sc awaiting)
                (when awaiting
                  (let ((doc (%cadgui-doc-by-context workspace sc)))
                    (when doc
-                     (push (list :document (cadgui-doc-key doc) :type :input) out)))))
+                     (push (list :document (cadgui-doc-key doc)
+                                 :type (if (keywordp awaiting) awaiting :input))
+                           out)))))
              (cadgui-workspace-awaiting workspace))
     (nreverse out)))
 
@@ -254,13 +257,20 @@ response, no blocking read on the driver thread."
                (setf (gethash sc (cadgui-workspace-queued workspace)) (rest q))
                (%cadgui-record-event workspace (%cadgui-answer-event workspace sc line))
                (clautolisp.autolisp-runtime:scheduler-resume-context sc line))
-             ;; no input yet -- the document is now awaiting (a REQUEST)
-             (progn
-               (setf (gethash sc (cadgui-workspace-awaiting workspace)) t)
+             ;; no input yet -- the document is now awaiting (a REQUEST). The
+             ;; park's opaque META (fourth element) carries the get-family KIND
+             ;; from cador's *cador-read-input-kind* -- :point / :string /
+             ;; :keyword / :entity / :integer / :real / :distance / :angle, or
+             ;; :input when the read is not tied to a get*. Store it as the
+             ;; awaiting value (truthy, so the awaiting checks still hold) so
+             ;; both the :request event and pending-requests carry the precise
+             ;; expected input type instead of a generic :input.
+             (let ((kind (or (fourth ev) :input)))
+               (setf (gethash sc (cadgui-workspace-awaiting workspace)) kind)
                (let ((doc (%cadgui-doc-by-context workspace sc)))
                  (when doc
                    (%cadgui-record-event
-                    workspace (list :request :document (cadgui-doc-key doc) :type :input))))))
+                    workspace (list :request :document (cadgui-doc-key doc) :type kind))))))
          :park))
       ((eq (first ev) :input)
        (let* ((doc (second ev)) (line (third ev))
@@ -492,7 +502,10 @@ as idle. A GUI driver gates runtime open/close on this."
   "A structured snapshot of DOC: its key, its drawable entity count, and whether
 its evaluation thread is still alive. Plain data (a plist) for an AI / test
 driver (action-layer get-state). With WORKSPACE, also reports :AWAITING -- whether
-DOC is currently parked awaiting input (an open request the driver must answer)."
+DOC is currently parked awaiting input (an open request the driver must answer) --
+and :AWAITING-TYPE, the get-family KIND that request expects (:point / :string /
+:keyword / :entity / :integer / :real / :distance / :angle, or :input), or NIL
+when DOC is not awaiting."
   (append
    (list :key (cadgui-doc-key doc)
          :entities (length (cadgui-doc-display-list doc))
@@ -500,10 +513,10 @@ DOC is currently parked awaiting input (an open request the driver must answer).
                            (cadgui-doc-context doc))))
                   (and th (bordeaux-threads:thread-alive-p th) t)))
    (when workspace
-     (list :awaiting
-           (and (gethash (cadgui-doc-context doc)
-                         (cadgui-workspace-awaiting workspace))
-                t)))))
+     (let ((awaiting (gethash (cadgui-doc-context doc)
+                              (cadgui-workspace-awaiting workspace))))
+       (list :awaiting (and awaiting t)
+             :awaiting-type (and (keywordp awaiting) awaiting))))))
 
 (defun cadgui-workspace-state (workspace)
   "A structured snapshot of WORKSPACE for an AI / test driver -- the action

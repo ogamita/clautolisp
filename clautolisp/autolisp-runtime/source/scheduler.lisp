@@ -445,18 +445,24 @@ driver and a parking context agree on the same mailbox."
             (setf (document-scheduler-driver-mailbox scheduler)
                   (make-park-mailbox))))))
 
-(defun scheduler-park (scheduler sc request)
+(defun scheduler-park (scheduler sc request &optional meta)
   "Called by SC's OWN thread at a park point: save SC's env, mark SC :PARKED and
 clear RUNNING (control returns to the runner), notify the driver with (:park sc
-REQUEST), then block on SC's mailbox until resumed. On resume with a response
+REQUEST META), then block on SC's mailbox until resumed. On resume with a response
 token, re-promote SC and reinstall its environment on this thread and return the
-token (the RESPONSE); on :exit, return :exit without reinstalling (teardown)."
+token (the RESPONSE); on :exit, return :exit without reinstalling (teardown).
+
+META is an OPAQUE host-supplied descriptor of the park (the scheduler never
+inspects it) carried verbatim in the notification, so a driver can report WHAT
+the parked read expects without the scheduler knowing host semantics. cador uses
+it for the typed get-family kind (:point / :string / :keyword / :entity ...); it
+defaults to NIL and every existing 3-argument caller is unchanged."
   (%scheduler-save-env sc)
   (bordeaux-threads:with-lock-held ((document-scheduler-lock scheduler))
     (setf (scheduled-context-status sc) :parked)
     (when (eq (document-scheduler-running scheduler) sc)
       (setf (document-scheduler-running scheduler) nil)))
-  (park-mailbox-push (%scheduler-driver-mailbox scheduler) (list :park sc request))
+  (park-mailbox-push (%scheduler-driver-mailbox scheduler) (list :park sc request meta))
   (let ((token (park-mailbox-pop (scheduled-context-mailbox sc))))
     (unless (eq token :exit)
       (%scheduler-set-running scheduler sc)
@@ -470,13 +476,15 @@ returns to the single runner\" step."
   (park-mailbox-pop (%scheduler-driver-mailbox scheduler) timeout))
 
 (defun scheduler-serve-park (scheduler notification)
-  "Driver-side: given a (:park sc REQUEST) NOTIFICATION, obtain the response by
-running REQUEST on the DRIVER thread (where a blocking read is legitimate), then
+  "Driver-side: given a (:park sc REQUEST [META]) NOTIFICATION, obtain the response
+by running REQUEST on the DRIVER thread (where a blocking read is legitimate), then
 resume SC by pushing the response to its mailbox. Does NOT touch RUNNING — the
-resumed context re-promotes itself — so %ASSERT-SINGLE-RUNNER never trips.
-Returns SC."
+resumed context re-promotes itself — so %ASSERT-SINGLE-RUNNER never trips. The
+opaque META (if any) is for drivers that inspect the notification directly; this
+run-the-reader path ignores it. Returns SC."
   (declare (ignore scheduler))
-  (destructuring-bind (tag sc request) notification
+  (destructuring-bind (tag sc request &optional meta) notification
+    (declare (ignore meta))
     (assert (eq tag :park))
     (let ((response (funcall request)))
       (park-mailbox-push (scheduled-context-mailbox sc) response)

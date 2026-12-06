@@ -146,15 +146,29 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   entries are skipped (forward-compatible). Tests (replay-tests.lisp): record a
   drawing session, replay on a fresh session, assert identical final geometry; the
   transcript round-trips through print/read; replay skips unknown entry kinds.
-- NEXT in this issue: thread a per-get-family TYPE (point / string / keyword /
-  entity) through cador's prompt-api park seam so =:request= events and
-  =pending-requests= carry the precise expected input type (today :input);
-  extend get-state further with selection + sysvars + view; adapter over cador's
-  =*cador-commands*= so every cador command is a registered action (which, with
-  the driveability guard now live, makes the "every command is an action"
-  acceptance criterion mechanically enforced); wire the Qt widgets exclusively
-  through =invoke-action= as the shell's menus/ribbon/dialogs are built, each
-  declaring its binding in =*cadgui-gui-bindings*=.
+- DONE (2026-12-06, 2.5.41): per-get-family TYPED requests. Each parked prompt
+  read now carries the PRECISE expected input type instead of a generic :input.
+  cador binds a dynamic =*cador-read-input-kind*= in every host-get* method
+  (:point / :string / :keyword / :entity / :integer / :real / :distance /
+  :angle; :input when a read is not tied to a get*, e.g. grread); it is forwarded
+  as the opaque META of =scheduler-park= (a new optional, host-agnostic
+  passthrough in the generic scheduler -- =(:park sc request META)=, NIL for
+  every existing 3-arg caller). The cadgui multiplexing driver reads that META
+  on :park and threads the kind into the =:request= event, into
+  =cadgui-workspace-pending-requests= (=:type KIND=), and into
+  =cadgui-document-state= (new =:awaiting-type=). An AI / test driver now learns
+  WHAT kind of value each open request expects. Tests: the structured-interaction
+  test asserts the getpoint request is typed =:point= (and get-state's
+  =:awaiting-type=); a new =cadgui-pending-request-carries-the-get-family-type=
+  drives :string -> :keyword -> :point in one document and asserts the typed
+  request changes at each park. All suites green (cadgui 184, cador 2370,
+  autolisp-runtime 1034).
+- NEXT in this issue: extend get-state further with selection + sysvars + view;
+  adapter over cador's =*cador-commands*= so every cador command is a registered
+  action (which, with the driveability guard now live, makes the "every command
+  is an action" acceptance criterion mechanically enforced); wire the Qt widgets
+  exclusively through =invoke-action= as the shell's menus/ribbon/dialogs are
+  built, each declaring its binding in =*cadgui-gui-bindings*=.
 
 * Where it sits, what it reuses
 
