@@ -342,6 +342,13 @@ ROTATE3D turns it about the Z axis (_Z) through a point (getpoint) by an angle i
 degrees (getreal). About Z this follows ROTATE's 2-D turn (positive = counter-
 clockwise); the general command also accepts the X / Y axes or a two-point axis.
 Reuses cador's %cmd-rotate3d.")
+(defparameter +cadgui-chprop-command+
+  (%cadgui-select-then-command "CHPROP" "\"_C\"" "(getstring)" "\"\"")
+  "The :chprop action's AutoLISP: the interactive selection loop builds SS, then CHPROP
+changes the selection's COLOUR -- _C then a colour answer (getstring: an ACI number
+1..255, or BYLAYER / BYBLOCK), the trailing \"\" ending the property loop. The general
+command also changes layer, linetype, ltscale, thickness and lineweight the same way
+(option then value). Reuses cador's %cmd-chprop.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -559,6 +566,12 @@ Reuses cador's %cmd-rotate3d.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-rotate3d-command+))
    :gui-command (lambda () +cadgui-rotate3d-command+))
+  (cadgui-register-action
+   :chprop :category :modify
+   :doc "Start the interactive CHPROP command on the active drawing: select objects (click to pick, or drag a window/crossing box), then a colour answer (an ACI number 1..255, or BYLAYER / BYBLOCK); the selection's colour is changed. The general command also changes layer, linetype, ltscale, thickness and lineweight. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-chprop-command+))
+   :gui-command (lambda () +cadgui-chprop-command+))
   (cadgui-register-action
    :join :category :modify
    :doc "Start the interactive JOIN command on the active drawing: select collinear lines (click to pick, or drag a window/crossing box); they merge into one line spanning them all (the first selected line is grown; the others are erased). Returns the new scene entity count."

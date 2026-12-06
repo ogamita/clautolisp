@@ -618,6 +618,22 @@
       (is (< (abs (- (third p)  0d0)) 1d-9))
       (is (< (abs (- (fourth p) 2d0)) 1d-9)))))
 
+(test cadgui-chprop-action-changes-the-colour
+  ;; CHPROP: a ByLayer line (ACI 256); selecting it and answering the colour prompt
+  ;; with 1 turns it red (ACI 1). The display item is
+  ;; (:POLYLINE HANDLE LAYER ACI CLOSED POINTS), so the fourth element is the colour.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 2 0)                              ; ByLayer (ACI 256)
+    (flet ((item () (find '(0d0 0d0 2d0 0d0) (cadgui-display-list)
+                          :key #'sixth :test #'equal)))
+      (is (= 256 (fourth (item))))                         ; starts ByLayer
+      (let* ((clicks (list "P" (cadgui-point-line 1 0) ""  ; pick the line, end selection
+                           "1"))                            ; colour answer: ACI 1 (red)
+             (*cadgui-input-hook* (lambda () (pop clicks))))
+        (cadgui-invoke-action :chprop))
+      (is (= 1 (fourth (item)))))))                         ; now red (ACI 1)
+
 (test cadgui-join-action-merges-collinear-lines-into-one
   ;; JOIN: two collinear lines (0,0)-(4,0) and (6,0)-(10,0), both on the X axis, merge
   ;; into a single line spanning them all -- (0,0)-(10,0) -- so the count goes 2 -> 1.
