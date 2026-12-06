@@ -169,6 +169,12 @@ a POINT entity there. Reuses cador's %cmd-point.")
 the first \"\" ending point entry and the next two \"\" answering the start/end tangent
 prompts with defaults; it draws a SPLINE through the fit points. Reuses cador's
 %cmd-spline (more fit points are available by typing the command directly).")
+(defparameter +cadgui-draw-donut-command+
+  "(command \"DONUT\" (getreal) (getreal) (getpoint) \"\")"
+  "The :draw-donut action's AutoLISP: DONUT reading an inside diameter and an outside
+diameter (getreal x2), one center point (getpoint) and the \"\" ending center-point
+entry; it draws a donut as a closed, constant-width LWPOLYLINE. Reuses cador's
+%cmd-donut (more centers are available by typing the command directly).")
 ;; The interactive OBJECT-SELECTION loop shared by every editing command (design
 ;; point 1 "window / crossing selection"). It builds the selection set SS by
 ;; reading selection GESTURES from the canvas until an empty line (Enter/Escape):
@@ -531,6 +537,12 @@ aligned to the path tangent, and the source objects are erased. Reuses cador's
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-spline-command+))
    :gui-command (lambda () +cadgui-draw-spline-command+))
+  (cadgui-register-action
+   :draw-donut :category :draw
+   :doc "Start the interactive DONUT command on the active drawing: an inside diameter and an outside diameter (getreal), then one center point (getpoint) draw a donut as a closed, constant-width LWPOLYLINE. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-draw-donut-command+))
+   :gui-command (lambda () +cadgui-draw-donut-command+))
   (cadgui-register-action
    :draw-text :category :annotate
    :doc "Start the interactive TEXT command on the active drawing: an insertion point (getpoint), text height (getreal), rotation in degrees (getreal) and a string (getstring) draw a single-line TEXT entity. Returns the new scene entity count."

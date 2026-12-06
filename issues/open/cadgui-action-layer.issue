@@ -794,6 +794,16 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   and menu + ribbon items on BOTH shells. Verified: cadgui suite 416/416 100% (new test:
   SPLINE through (0,0),(2,3),(5,1) -> one entity, kind (:spline)); --demo / --mdidemo
   render still green.
+- DONE (2026-12-06, 2.5.87): DRAW continues -- :draw-donut, the DONUT command.
+  +cadgui-draw-donut-command+ is "(command \"DONUT\" (getreal) (getreal) (getpoint) \"\")"
+  -- an inside diameter and an outside diameter (getreal x2), one center point (getpoint)
+  and the "" ending center-point entry, drawing a donut as the vendors' closed,
+  constant-width two-arc LWPOLYLINE. Reuses cador's %cmd-donut (more centers by typing
+  the command directly). Registered category :draw with sample args '() (interactive,
+  end-of-input safe), Draw/Donut bindings across all four GUI namespaces, and menu +
+  ribbon items on BOTH shells. Verified: cadgui suite 419/419 100% (new test: DONUT
+  inside=2 outside=6 centered at (4,4) -> one entity, kind (:lwpolyline)); --demo /
+  --mdidemo render still green.
 
 * Where it sits, what it reuses
 

@@ -442,6 +442,19 @@
     (is (= 1 (cadgui-invoke-action :entity-count)))      ; one entity drawn
     (is (equal '(:spline) (cadgui-entity-kinds)))))       ; and it is a SPLINE
 
+(test cadgui-draw-donut-action-draws-a-donut
+  ;; DONUT inside=2 outside=6 centered at (4,4) -> one closed :lwpolyline.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (is (= 0 (cadgui-invoke-action :entity-count)))
+    (let* ((clicks (list "2"                      ; inside diameter
+                         "6"                       ; outside diameter
+                         (cadgui-point-line 4 4))) ; center point
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :draw-donut))
+    (is (= 1 (cadgui-invoke-action :entity-count)))      ; one entity drawn
+    (is (equal '(:lwpolyline) (cadgui-entity-kinds)))))   ; and it is an LWPOLYLINE
+
 (test cadgui-explode-action-breaks-a-polyline-into-its-segments
   ;; EXPLODE is selection-based. An open 3-vertex LWPOLYLINE (0,0)-(5,0)-(5,5) is one
   ;; entity; selecting it (a click on its first span) and exploding replaces it with

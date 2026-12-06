@@ -544,6 +544,8 @@ private:
         QObject::connect(aPoint, &QAction::triggered, this, [] { post_action(":draw-point"); });
         QAction *aSpline = draw->addAction("&Spline");           // menu/Draw/Spline -> :draw-spline
         QObject::connect(aSpline, &QAction::triggered, this, [] { post_action(":draw-spline"); });
+        QAction *aDonut = draw->addAction("&Donut");             // menu/Draw/Donut -> :draw-donut
+        QObject::connect(aDonut, &QAction::triggered, this, [] { post_action(":draw-donut"); });
         QAction *aCircleDlg = draw->addAction("Circle by &Parameters...");  // dialog/add-circle
         QObject::connect(aCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
         QMenu *modify = mb->addMenu("&Modify");
@@ -656,6 +658,8 @@ private:
         QObject::connect(rPoint, &QAction::triggered, this, [] { post_action(":draw-point"); });
         QAction *rSpline = tb->addAction("Spline");    // ribbon/Draw/Spline -> :draw-spline
         QObject::connect(rSpline, &QAction::triggered, this, [] { post_action(":draw-spline"); });
+        QAction *rDonut = tb->addAction("Donut");      // ribbon/Draw/Donut -> :draw-donut
+        QObject::connect(rDonut, &QAction::triggered, this, [] { post_action(":draw-donut"); });
         QAction *rCircleDlg = tb->addAction("Circle...");  // dialog/add-circle
         QObject::connect(rCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
         tb->addSeparator();
@@ -1440,6 +1444,8 @@ private:
         QObject::connect(aPoint, &QAction::triggered, this, [this] { postDocAction(":draw-point"); });
         QAction *aSpline = draw->addAction("&Spline");          // mdi-menu/Draw/Spline -> :draw-spline
         QObject::connect(aSpline, &QAction::triggered, this, [this] { postDocAction(":draw-spline"); });
+        QAction *aDonut = draw->addAction("&Donut");            // mdi-menu/Draw/Donut -> :draw-donut
+        QObject::connect(aDonut, &QAction::triggered, this, [this] { postDocAction(":draw-donut"); });
         QAction *aCircleDlg = draw->addAction("Circle by &Parameters...");  // mdi-dialog/add-circle
         QObject::connect(aCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
         QMenu *modify = mb->addMenu("&Modify");
@@ -1551,6 +1557,8 @@ private:
         QObject::connect(rPoint, &QAction::triggered, this, [this] { postDocAction(":draw-point"); });
         QAction *rSpline = tb->addAction("Spline");     // mdi-ribbon/Draw/Spline -> :draw-spline
         QObject::connect(rSpline, &QAction::triggered, this, [this] { postDocAction(":draw-spline"); });
+        QAction *rDonut = tb->addAction("Donut");       // mdi-ribbon/Draw/Donut -> :draw-donut
+        QObject::connect(rDonut, &QAction::triggered, this, [this] { postDocAction(":draw-donut"); });
         QAction *rCircleDlg = tb->addAction("Circle..."); // mdi-dialog/add-circle
         QObject::connect(rCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
         tb->addSeparator();
