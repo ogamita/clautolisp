@@ -125,7 +125,12 @@ radius (getdist) interactively from the canvas.")
              (layer string "layer name (default \"0\")")
              (color integer "ACI colour (optional)"))
    :fn (lambda (x1 y1 x2 y2 &key (layer "0") color)
-         (cadgui-add-line x1 y1 x2 y2 :layer layer :color color)))
+         (cadgui-add-line x1 y1 x2 y2 :layer layer :color color))
+   ;; feedable: exact (non-interactive) geometry as (command "LINE" "x1,y1" "x2,y2"),
+   ;; so an MDI document can draw it through the workspace route too.
+   :gui-command (lambda (x1 y1 x2 y2 &key (layer "0") color)
+                  (declare (ignore layer color))
+                  (format nil "(command \"LINE\" \"~A,~A\" \"~A,~A\")" x1 y1 x2 y2)))
   (cadgui-register-action
    :add-circle :category :draw
    :doc "Add a CIRCLE centred (CX CY) with radius R. Returns its ename."
@@ -133,7 +138,12 @@ radius (getdist) interactively from the canvas.")
              (layer string "layer name (default \"0\")")
              (color integer "ACI colour (optional)"))
    :fn (lambda (cx cy r &key (layer "0") color)
-         (cadgui-add-circle cx cy r :layer layer :color color)))
+         (cadgui-add-circle cx cy r :layer layer :color color))
+   ;; feedable: exact (non-interactive) geometry as (command "CIRCLE" "cx,cy" "r"),
+   ;; so the MDI Add-Circle dialog draws into the target document's model.
+   :gui-command (lambda (cx cy r &key (layer "0") color)
+                  (declare (ignore layer color))
+                  (format nil "(command \"CIRCLE\" \"~A,~A\" \"~A\")" cx cy r)))
   (cadgui-register-action
    :eval-command :category :script
    :doc "Evaluate STRING as AutoLISP against the active drawing; returns the new scene entity count."

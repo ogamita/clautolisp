@@ -464,6 +464,30 @@
            (is (= 1 (length (cadgui-doc-display-list da)))))
       (cadgui-workspace-shutdown ws))))
 
+(test cadgui-workspace-submit-dialog-draws-into-the-target-document
+  ;; The MDI dialog surface: an "Add Circle" dialog submitted against a document
+  ;; through cadgui-workspace-submit-dialog -- it dispatches :add-circle through
+  ;; the workspace route (now that :add-circle is feedable), rendering exact
+  ;; (command "CIRCLE" "cx,cy" "r") text fed to THAT document, so the circle lands
+  ;; in its OWN model. The values are exact (non-interactive): no getpoint parks.
+  (let* ((ws (cadgui-make-workspace))
+         (da (cadgui-open-document ws :a #'cadgui-document-command-loop)))
+    (unwind-protect
+         (progn
+           (cadgui-workspace-launch ws da)
+           (is (eq :park (cadgui-workspace-drive-step ws)))    ; reading a command
+           (let ((text (cadgui-workspace-submit-dialog ws da :add-circle-dialog '(5 5 3))))
+             (is (search "CIRCLE" text)))
+           (is (eq :input (cadgui-workspace-drive-step ws)))   ; command delivered + run
+           (is (eq :park (cadgui-workspace-drive-step ws)))     ; re-parked reading next
+           (cadgui-doc-feed ws da :eof)
+           (is (eq :input (cadgui-workspace-drive-step ws)))
+           (is (eq :done (cadgui-workspace-drive-step ws)))
+           ;; the dialog, submitted through the workspace route, drew one circle
+           ;; in THIS document's model
+           (is (= 1 (length (cadgui-doc-display-list da)))))
+      (cadgui-workspace-shutdown ws))))
+
 (test cadgui-workspace-invoke-action-rejects-unknown-and-non-feedable
   ;; The route is guarded: an unknown id signals cadgui-unknown-action, and a
   ;; registered-but-not-document-feedable action (a pure query / session op with

@@ -292,10 +292,26 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   the guard self-drives the workspace + dialog routes; a feedable action with a
   broken renderer -> :workspace-untested; a dialog with no sample values ->
   :dialog-untested; the builtin guard stays green across all three routes).
-- NEXT in this issue: bring the ribbon/dialog surfaces to the MDI windows too
-  (today they are on the single-document shell); and add the CI lane that runs
-  run-cadgui-driveability.sh on every change (the runner is ready; it now covers
-  all three routes).
+- DONE (2026-12-06, 2.5.48): the RIBBON and DIALOG surfaces now reach the MDI
+  windows too, so all four surfaces (command, menu, ribbon, dialog) exist on BOTH
+  shells. Each MDI DocWindow gained a ribbon toolbar (New Doc / Line / Circle /
+  Circle... / Zoom Extents) and an "Add Circle" dialog, routed through the
+  workspace dispatch against that window's document. To let the dialog draw into
+  the right document, :add-line and :add-circle are now FEEDABLE -- their
+  gui-command renders exact (non-interactive) geometry as (command "LINE"
+  "x1,y1" "x2,y2") / (command "CIRCLE" "cx,cy" "r") -- and a new
+  =cadgui-workspace-submit-dialog= (multidoc.lisp) submits a dialog's values
+  through the workspace route (cadgui-workspace-invoke-action) instead of the
+  single session, so the circle lands in the document's OWN model. New
+  guard-checked bindings "mdi-ribbon/Draw/Line" -> :draw-line,
+  "mdi-ribbon/Draw/Circle" -> :draw-circle, "mdi-dialog/add-circle" -> :add-circle.
+  Shell (cadgui-shell.cpp): DocWindow builds the ribbon + an Add-Circle QDialog
+  whose OK posts =(cadgui-workspace-submit-dialog *mdi-ws* (aref *mdi-docs* IDX)
+  :add-circle-dialog (list X Y R))=. Verified: cadgui suite 264/264 100% (new test:
+  cadgui-workspace-submit-dialog draws one circle into the target document through
+  the workspace route); shell compiles + links; --mdidemo / --mdi headless render OK.
+- NEXT in this issue: add the CI lane that runs run-cadgui-driveability.sh on
+  every change (the runner is ready and now covers all three dispatch routes).
 
 * Where it sits, what it reuses
 
@@ -316,9 +332,11 @@ the alfe protocol as seeds.
       command line + File/Draw menu via =cadgui-invoke-action=) and the MDI
       multi-window shell (2.5.45, per-document command line + Draw menu via the
       workspace-scoped =cadgui-workspace-invoke-action=), with no direct-eval
-      back-door. The single-document shell's ribbon toolbar + Add-Circle dialog are
-      wired the same way (2.5.46). Completes once those surfaces reach the MDI
-      windows too and the guard's coverage check spans the workspace / dialog routes.
+      back-door. ALL FOUR surfaces (command line, menu, ribbon, dialog) are now
+      wired on BOTH shells -- single-document (2.5.46) and MDI (2.5.48) -- and the
+      guard's coverage check spans the single-session, workspace and dialog routes
+      (2.5.47). Remaining surfaces in design point 1 (grips, canvas interaction
+      modes, sysvar-set widgets) are wired as they are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

@@ -973,6 +973,7 @@ public:
         // items (Zoom Extents) / Quit do not mutate a document model, so they act
         // on the workspace / widgets directly and are not bound.
         buildMenuBar(lay);
+        buildRibbon(lay);                        // toolbar: same actions, workspace-routed
         canvas = new MdiCanvas; canvas->idx = i;
         cmd = new QLineEdit; cmd->setPlaceholderText("command, e.g. (command \"LINE\" (getpoint) (getpoint))");
         lay->addWidget(canvas, 1); lay->addWidget(cmd, 0);
@@ -1030,10 +1031,59 @@ private:
         QObject::connect(aLine, &QAction::triggered, this, [this] { postDocAction(":draw-line"); });
         QAction *aCircle = draw->addAction("&Circle");          // mdi-menu/Draw/Circle -> :draw-circle
         QObject::connect(aCircle, &QAction::triggered, this, [this] { postDocAction(":draw-circle"); });
+        QAction *aCircleDlg = draw->addAction("Circle by &Parameters...");  // mdi-dialog/add-circle
+        QObject::connect(aCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
         lay->setMenuBar(mb);
+    }
+    // The MDI ribbon: a toolbar of the same actions as the menu, routed through
+    // the workspace dispatch against THIS window's document (post*). A second GUI
+    // surface over the one action layer, with its own guard-checked "mdi-ribbon/..."
+    // bindings; Zoom Extents is view-only.
+    void buildRibbon(QVBoxLayout *lay) {
+        auto *tb = new QToolBar("Ribbon", this);
+        QAction *rNew = tb->addAction("New Doc");       // lifecycle: not bound
+        QObject::connect(rNew, &QAction::triggered, this, [] { cadgui_mdi_new_document(); });
+        tb->addSeparator();
+        QAction *rLine = tb->addAction("Line");         // mdi-ribbon/Draw/Line -> :draw-line
+        QObject::connect(rLine, &QAction::triggered, this, [this] { postDocAction(":draw-line"); });
+        QAction *rCircle = tb->addAction("Circle");     // mdi-ribbon/Draw/Circle -> :draw-circle
+        QObject::connect(rCircle, &QAction::triggered, this, [this] { postDocAction(":draw-circle"); });
+        QAction *rCircleDlg = tb->addAction("Circle..."); // mdi-dialog/add-circle
+        QObject::connect(rCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
+        tb->addSeparator();
+        QAction *rZoom = tb->addAction("Zoom Extents"); // view only: not bound
+        QObject::connect(rZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
+        lay->addWidget(tb, 0);
+    }
+    // The MDI Add-Circle dialog: a typed form (centre X/Y + radius) submitted
+    // against THIS window's document through the WORKSPACE dialog route
+    // (cadgui-workspace-submit-dialog), so the circle lands in the document's own
+    // model. The OK button mutates no model directly -- it posts the submit form.
+    void openAddCircleDialog() {
+        QDialog dlg(this);
+        dlg.setWindowTitle("Add Circle");
+        auto *form = new QFormLayout(&dlg);
+        auto *ex = new QLineEdit("0"); auto *ey = new QLineEdit("0"); auto *er = new QLineEdit("5");
+        form->addRow("Centre X", ex);
+        form->addRow("Centre Y", ey);
+        form->addRow("Radius", er);
+        auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+        form->addRow(bb);
+        QObject::connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+        QObject::connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+        if (dlg.exec() != QDialog::Accepted) return;
+        bool okx = false, oky = false, okr = false;
+        double x = ex->text().toDouble(&okx), y = ey->text().toDouble(&oky), r = er->text().toDouble(&okr);
+        if (!(okx && oky && okr)) { gui_log("add-circle dialog: non-numeric field ignored"); return; }
+        char buf[220];
+        std::snprintf(buf, sizeof buf,
+            "(clautolisp.cadgui:cadgui-workspace-submit-dialog *mdi-ws* (aref *mdi-docs* %d) "
+            ":add-circle-dialog (list %.10g %.10g %.10g))",
+            idx, x, y, r);
+        eval_str(buf);
     }
 };
 

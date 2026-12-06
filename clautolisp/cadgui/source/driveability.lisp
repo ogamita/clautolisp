@@ -100,6 +100,14 @@ here nor a test that submits it is :dialog-untested.")
   (cadgui-register-gui-binding "mdi-command-line-submit" :eval-command)
   (cadgui-register-gui-binding "mdi-menu/Draw/Line" :draw-line)
   (cadgui-register-gui-binding "mdi-menu/Draw/Circle" :draw-circle)
+  ;; The MDI windows' ribbon toolbar + Add-Circle dialog -- the same surfaces as
+  ;; the single-document shell, but routed through the workspace dispatch
+  ;; (cadgui-workspace-invoke-action / cadgui-workspace-submit-dialog) against the
+  ;; window's document. Each names a registered, feedable action (the dialog's
+  ;; :add-circle is now feedable), so they draw into the right document's model.
+  (cadgui-register-gui-binding "mdi-ribbon/Draw/Line" :draw-line)
+  (cadgui-register-gui-binding "mdi-ribbon/Draw/Circle" :draw-circle)
+  (cadgui-register-gui-binding "mdi-dialog/add-circle" :add-circle)
   ;; The RIBBON (the single-document shell's toolbar) is another GUI surface over
   ;; the same registered actions; the DIALOG surface submits an action from a
   ;; typed form (the OK button goes through cadgui-submit-dialog -> invoke-action).

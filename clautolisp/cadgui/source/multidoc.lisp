@@ -248,6 +248,17 @@ hang off this route too."
         (cadgui-doc-feed workspace doc text)
         text))))
 
+(defun cadgui-workspace-submit-dialog (workspace doc id values)
+  "Submit dialog ID with VALUES (a list, one per field) against DOC in WORKSPACE --
+the MDI counterpart of CADGUI-SUBMIT-DIALOG. Dispatches the dialog's action through
+the workspace route (CADGUI-WORKSPACE-INVOKE-ACTION), so the geometry is drawn in
+DOC's OWN model rather than the single session's. THE route an MDI window's dialog
+OK button takes. Signals CADGUI-UNKNOWN-DIALOG for an unknown id, or
+CADGUI-ACTION-NOT-FEEDABLE if the dialog's action is not document-feedable."
+  (let ((d (gethash id *cadgui-dialogs*)))
+    (unless d (error 'cadgui-unknown-dialog :id id))
+    (apply #'cadgui-workspace-invoke-action workspace doc (dialog-action d) values)))
+
 (defun cadgui-workspace-launch (workspace doc)
   "Kick DOC's evaluation without waiting (the driver's DRIVE-STEP consumes the
 resulting park). Start documents one at a time -- launch, then DRIVE-STEP its

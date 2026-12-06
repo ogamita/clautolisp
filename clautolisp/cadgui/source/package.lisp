@@ -94,6 +94,7 @@
    #:cadgui-doc-feed
    #:cadgui-doc-feed-point
    #:cadgui-workspace-invoke-action
+   #:cadgui-workspace-submit-dialog
    #:cadgui-workspace-launch
    #:cadgui-workspace-drive-step
    #:cadgui-document-run-command
