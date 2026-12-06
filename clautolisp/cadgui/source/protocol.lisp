@@ -83,6 +83,41 @@ of cadgui-selection-geometry)."
              (when color (list (cons 62 color)))
              (list (cons 10 (list (%df cx) (%df cy) 0d0)) (cons 40 (%df r)))))))
 
+;;; --- system variables: the sysvar-set surface -------------------------
+;;; get-state already REPORTS the sysvar table (cadgui-workspace-sysvars); these
+;;; are the write side, so a GUI settings widget / an AI driver SETS a system
+;;; variable through the one action layer (the :set-sysvar action) rather than
+;;; touching the host. host-setvar validates + coerces the value to the sysvar's
+;;; kind and signals on an unknown or read-only name.
+
+(defun cadgui-get-sysvar (name)
+  "The current value of system variable NAME on the active drawing (getvar), or
+NIL for an unknown name. A string sysvar is returned as a plain CL string --
+getvar wraps strings in an autolisp-string for AutoLISP consumption; this read
+side unwraps it, so the value is in the same native form get-state reports
+(cadgui-workspace-sysvars) and is directly usable by a GUI / AI / test driver."
+  (let* ((host (cadgui-session-host (cadgui-session-or-start)))
+         (value (clautolisp.autolisp-host:host-getvar host name)))
+    (if (typep value 'clautolisp.autolisp-runtime:autolisp-string)
+        (clautolisp.autolisp-runtime:autolisp-string-value value)
+        value)))
+
+(defun cadgui-set-sysvar (name value)
+  "Set system variable NAME to VALUE on the active drawing (setvar) through the
+cador HAL; returns the coerced value stored. Signals on an unknown or read-only
+sysvar."
+  (let ((host (cadgui-session-host (cadgui-session-or-start))))
+    (clautolisp.autolisp-host:host-setvar host name value)))
+
+(defun %cadgui-autolisp-literal (value)
+  "Render VALUE as an AutoLISP literal for a (setvar NAME <literal>) command
+string -- strings quoted, integers/reals printed, anything else via ~A."
+  (typecase value
+    (string  (format nil "~S" value))   ; "foo" -> the AutoLISP string literal "foo"
+    (integer (format nil "~D" value))
+    (real    (format nil "~F" value))
+    (t       (format nil "~A" value))))
+
 ;;; --- command evaluation (slice E) -------------------------------------
 ;;; cadgui-eval-command evaluates an AutoLISP string against the active drawing
 ;;; through the REAL engine (run-autolisp-string + the core builtins, with the

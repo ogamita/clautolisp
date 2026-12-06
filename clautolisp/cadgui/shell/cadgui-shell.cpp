@@ -469,6 +469,9 @@ private:
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
         QObject::connect(aZoom, &QAction::triggered, this, [this] { canvas->zoomExtents(); });
+        QMenu *settings = mb->addMenu("&Settings");
+        QAction *aSysvar = settings->addAction("Set &Sysvar...");  // dialog/set-sysvar -> :set-sysvar
+        QObject::connect(aSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
         lay->setMenuBar(mb);
     }
     // The RIBBON: a toolbar of the same registered actions, a second GUI surface
@@ -488,6 +491,9 @@ private:
         QObject::connect(rCircle, &QAction::triggered, this, [] { post_action(":draw-circle"); });
         QAction *rCircleDlg = tb->addAction("Circle...");  // dialog/add-circle
         QObject::connect(rCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
+        tb->addSeparator();
+        QAction *rSysvar = tb->addAction("Sysvar...");     // dialog/set-sysvar -> :set-sysvar
+        QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
         tb->addSeparator();
         QAction *rZoom = tb->addAction("Zoom Extents");    // view only: not bound
         QObject::connect(rZoom, &QAction::triggered, this, [this] { canvas->zoomExtents(); });
@@ -519,6 +525,29 @@ private:
             "(clautolisp.cadgui:cadgui-submit-dialog :add-circle-dialog (list %.10g %.10g %.10g))",
             x, y, r);
         g_cmdQueue.put(Cmd{false, buf});
+    }
+    // The Settings > Set Sysvar... dialog: a NAME + VALUE form submitting the
+    // :set-sysvar action through cadgui-submit-dialog -> cadgui-invoke-action (its
+    // "dialog/set-sysvar" binding is guard-checked). The OK button mutates no state
+    // directly; it posts the submit form to the runner. Both fields are strings
+    // (host-setvar coerces the value to the sysvar's kind).
+    void openSetSysvarDialog() {
+        QDialog dlg(this);
+        dlg.setWindowTitle("Set Sysvar");
+        auto *form = new QFormLayout(&dlg);
+        auto *en = new QLineEdit("USERS1"); auto *ev = new QLineEdit("");
+        form->addRow("Name", en);
+        form->addRow("Value", ev);
+        auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+        form->addRow(bb);
+        QObject::connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+        QObject::connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+        if (dlg.exec() != QDialog::Accepted) return;
+        std::string name = en->text().toStdString(), value = ev->text().toStdString();
+        if (name.empty()) { gui_log("set-sysvar dialog: empty name ignored"); return; }
+        g_cmdQueue.put(Cmd{false,
+            "(clautolisp.cadgui:cadgui-submit-dialog :set-sysvar-dialog (list "
+            + lisp_string_literal(name) + " " + lisp_string_literal(value) + "))"});
     }
 };
 
@@ -1086,6 +1115,9 @@ private:
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
+        QMenu *settings = mb->addMenu("&Settings");
+        QAction *aSysvar = settings->addAction("Set &Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
+        QObject::connect(aSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
         lay->setMenuBar(mb);
     }
     // The MDI ribbon: a toolbar of the same actions as the menu, routed through
@@ -1105,6 +1137,9 @@ private:
         QObject::connect(rCircle, &QAction::triggered, this, [this] { postDocAction(":draw-circle"); });
         QAction *rCircleDlg = tb->addAction("Circle..."); // mdi-dialog/add-circle
         QObject::connect(rCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
+        tb->addSeparator();
+        QAction *rSysvar = tb->addAction("Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
+        QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
         tb->addSeparator();
         QAction *rZoom = tb->addAction("Zoom Extents"); // view only: not bound
         QObject::connect(rZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
@@ -1136,6 +1171,29 @@ private:
             ":add-circle-dialog (list %.10g %.10g %.10g))",
             idx, x, y, r);
         eval_str(buf);
+    }
+    // The MDI Set-Sysvar dialog: a NAME + VALUE form submitted against THIS
+    // window's document through the WORKSPACE dialog route
+    // (cadgui-workspace-submit-dialog -> :set-sysvar), so the sysvar is set on the
+    // document's own host. The OK button mutates no state directly.
+    void openSetSysvarDialog() {
+        QDialog dlg(this);
+        dlg.setWindowTitle("Set Sysvar");
+        auto *form = new QFormLayout(&dlg);
+        auto *en = new QLineEdit("USERS1"); auto *ev = new QLineEdit("");
+        form->addRow("Name", en);
+        form->addRow("Value", ev);
+        auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+        form->addRow(bb);
+        QObject::connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+        QObject::connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+        if (dlg.exec() != QDialog::Accepted) return;
+        std::string name = en->text().toStdString(), value = ev->text().toStdString();
+        if (name.empty()) { gui_log("set-sysvar dialog: empty name ignored"); return; }
+        std::string f = "(clautolisp.cadgui:cadgui-workspace-submit-dialog *mdi-ws* (aref *mdi-docs* "
+                      + std::to_string(idx) + ") :set-sysvar-dialog (list "
+                      + lisp_string_literal(name) + " " + lisp_string_literal(value) + "))";
+        eval_str(f.c_str());
     }
 };
 

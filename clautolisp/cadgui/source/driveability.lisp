@@ -90,6 +90,9 @@ here nor a test that submits it is :dialog-untested.")
   (cadgui-register-action-sample-args :draw-line '())
   (cadgui-register-action-sample-args :draw-circle '())
   (cadgui-register-action-sample-args :draw-lines '())
+  ;; the sysvar-set surface: USERI1 is a user integer scratch sysvar (writable, no
+  ;; side effects), so the guard can drive :set-sysvar through every route.
+  (cadgui-register-action-sample-args :set-sysvar '("USERI1" 7))
   (cadgui-register-gui-binding "menu/File/New" :new-drawing)
   (cadgui-register-gui-binding "menu/Draw/Line" :draw-line)
   (cadgui-register-gui-binding "menu/Draw/Lines" :draw-lines)
@@ -112,6 +115,7 @@ here nor a test that submits it is :dialog-untested.")
   (cadgui-register-gui-binding "mdi-ribbon/Draw/Lines" :draw-lines)
   (cadgui-register-gui-binding "mdi-ribbon/Draw/Circle" :draw-circle)
   (cadgui-register-gui-binding "mdi-dialog/add-circle" :add-circle)
+  (cadgui-register-gui-binding "mdi-dialog/set-sysvar" :set-sysvar)
   ;; The RIBBON (the single-document shell's toolbar) is another GUI surface over
   ;; the same registered actions; the DIALOG surface submits an action from a
   ;; typed form (the OK button goes through cadgui-submit-dialog -> invoke-action).
@@ -123,9 +127,12 @@ here nor a test that submits it is :dialog-untested.")
   (cadgui-register-gui-binding "ribbon/Draw/Lines" :draw-lines)
   (cadgui-register-gui-binding "ribbon/Draw/Circle" :draw-circle)
   (cadgui-register-gui-binding "dialog/add-circle" :add-circle)
+  (cadgui-register-gui-binding "dialog/set-sysvar" :set-sysvar)
   ;; Sample field values for the built-in dialogs, so the guard self-submits each
-  ;; through cadgui-submit-dialog (centre 0,0 radius 1 for the Add-Circle dialog).
-  (cadgui-register-dialog-sample-values :add-circle-dialog '(0 0 1)))
+  ;; through cadgui-submit-dialog (centre 0,0 radius 1 for Add-Circle; the user
+  ;; string sysvar USERS1 for Set-Sysvar).
+  (cadgui-register-dialog-sample-values :add-circle-dialog '(0 0 1))
+  (cadgui-register-dialog-sample-values :set-sysvar-dialog '("USERS1" "cadgui")))
 
 (defun cadgui-register-cador-command-sample-args ()
   "Declare sample args for each adapted cador-command action (the *cador-commands*

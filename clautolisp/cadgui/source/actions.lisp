@@ -196,7 +196,19 @@ is nil -- so the loop ends WITHOUT ending the command loop. Unlike +cadgui-draw-
    :doc "Start the interactive variable-point LINE command (BricsCAD _LINE) on the active drawing; it reads a first point then loops getpoint, drawing a segment from each point to the next, until getpoint returns nil (empty line / Enter / Escape). Returns the new scene entity count."
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-lines-command+))
-   :gui-command (lambda () +cadgui-draw-lines-command+)))
+   :gui-command (lambda () +cadgui-draw-lines-command+))
+  ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
+  ;; action layer. get-state already REPORTS the sysvars; this is the write side.
+  (cadgui-register-action
+   :set-sysvar :category :settings
+   :doc "Set system variable NAME to VALUE on the active drawing (setvar). Returns the coerced value stored. Signals on an unknown or read-only sysvar."
+   :params '((name string "system variable name, e.g. \"USERI1\" or \"OSMODE\"")
+             (value t "new value (coerced to the sysvar's type)"))
+   :fn (lambda (name value) (cadgui-set-sysvar name value))
+   ;; feedable: render (setvar "NAME" <literal>) so an MDI document sets the sysvar
+   ;; on its OWN host through the workspace route.
+   :gui-command (lambda (name value)
+                  (format nil "(setvar ~S ~A)" name (%cadgui-autolisp-literal value)))))
 
 (cadgui-register-builtin-actions)         ; populate the registry at load time
 
@@ -326,6 +338,12 @@ CADGUI-UNKNOWN-DIALOG for an unknown id."
   ;; :draw-circle. Its fields are :add-circle's three required typed params.
   (cadgui-register-dialog
    :add-circle-dialog :title "Add Circle" :action :add-circle
-   :fields '((cx real "centre X") (cy real "centre Y") (r real "radius"))))
+   :fields '((cx real "centre X") (cy real "centre Y") (r real "radius")))
+  ;; The Settings > Set Sysvar... dialog: a NAME + VALUE form submitting :set-sysvar
+  ;; -- the typed-form counterpart of the action. Its two fields are :set-sysvar's
+  ;; params (value as a string, which host-setvar coerces to the sysvar's kind).
+  (cadgui-register-dialog
+   :set-sysvar-dialog :title "Set Sysvar" :action :set-sysvar
+   :fields '((name string "system variable name") (value string "new value"))))
 
 (cadgui-register-builtin-dialogs)

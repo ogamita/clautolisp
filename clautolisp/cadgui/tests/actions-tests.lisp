@@ -131,3 +131,16 @@
     (cadgui-submit-dialog :add-circle-dialog '(5 5 3))
     (is (= 1 (cadgui-invoke-action :entity-count))))
   (signals cadgui-unknown-dialog (cadgui-submit-dialog :no-such-dialog '())))
+
+(test cadgui-set-sysvar-action-sets-a-system-variable
+  ;; The sysvar-set surface (design point 1): :set-sysvar WRITES a system variable
+  ;; through the one action layer; get-state's read side (cadgui-get-sysvar) sees
+  ;; the new value. An integer sysvar (USERI1) straight through the action, and a
+  ;; string sysvar (USERS1) through the Set-Sysvar dialog -- which submits the same
+  ;; :set-sysvar action through cadgui-invoke-action.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-invoke-action :set-sysvar "USERI1" 42)
+    (is (= 42 (cadgui-get-sysvar "USERI1")))
+    (cadgui-submit-dialog :set-sysvar-dialog '("USERS1" "cadgui"))
+    (is (string= "cadgui" (cadgui-get-sysvar "USERS1")))))

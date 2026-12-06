@@ -25,6 +25,10 @@
    #:cadgui-regen-serial
    #:cadgui-selection
    #:cadgui-selection-geometry
+   ;; System-variable write side (the sysvar-set surface; get-state already
+   ;; reports them via cadgui-workspace-sysvars).
+   #:cadgui-get-sysvar
+   #:cadgui-set-sysvar
    ;; Interactive input bridge (slice D) -- a GUI-backed cador prompt stream so
    ;; getpoint/entsel/ssget drive from the canvas. The shell sets the hook to its
    ;; nested-event-loop await; it returns the next input line (e.g. a point "x,y").

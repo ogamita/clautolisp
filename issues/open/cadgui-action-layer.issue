@@ -334,6 +334,21 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   cadgui-draw-lines-draws-a-variable-point-polyline-through-the-workspace-route --
   3 points through the workspace action route draw 2 segments, ended by an empty
   line); shell compiles + links; --mdidemo / --demo headless render OK.
+- DONE (2026-12-06, 2.5.50): the SYSVAR-SET surface (design point 1). get-state
+  already REPORTED the sysvars (cadgui-workspace-sysvars); this adds the WRITE side
+  through the one action layer. New action :set-sysvar (category :settings): sets a
+  system variable via host-setvar (validates + coerces to the sysvar's kind,
+  signals on an unknown/read-only name); feedable, rendering (setvar "NAME"
+  <literal>) so an MDI document sets it on its OWN host. Helpers cadgui-set-sysvar /
+  cadgui-get-sysvar (protocol.lisp, exported). New dialog :set-sysvar-dialog (NAME +
+  VALUE form) submitting :set-sysvar through cadgui-submit-dialog. Wired on BOTH
+  shells: a Settings menu + ribbon "Set Sysvar..." opening the dialog (single
+  session cadgui-submit-dialog; MDI cadgui-workspace-submit-dialog), guard-checked
+  bindings dialog/set-sysvar + mdi-dialog/set-sysvar. Verified: cadgui suite
+  280/280 100% (new test cadgui-set-sysvar-action-sets-a-system-variable: an integer
+  sysvar through the action, a string sysvar through the dialog, both read back via
+  cadgui-get-sysvar -- which unwraps the autolisp-string a string getvar returns);
+  shell compiles + links; --mdidemo / --demo headless render OK.
 
 * Where it sits, what it reuses
 
@@ -360,8 +375,9 @@ the alfe protocol as seeds.
       (2.5.47). The first CANVAS INTERACTION MODE is now wired too: the
       variable-point LINE chain (:draw-lines, 2.5.49) -- canvas clicks answer its
       getpoint loop and Enter/Escape (an empty line) ends the chain, on both shells.
-      Remaining surfaces in design point 1 (grips, other canvas interaction modes,
-      sysvar-set widgets) are wired as they are built.
+      The SYSVAR-SET surface is wired too (:set-sysvar + a Set-Sysvar dialog, 2.5.50)
+      on both shells. Remaining surfaces in design point 1 (grips, other canvas
+      interaction modes) are wired as they are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

@@ -6,6 +6,7 @@
                 #:cadgui-start #:cadgui-session-host #:*cadgui-session*
                 #:cadgui-display-list #:cadgui-extents #:cadgui-entity-count
                 #:cadgui-regen-serial #:cadgui-selection #:cadgui-selection-geometry
+                #:cadgui-get-sysvar #:cadgui-set-sysvar
                 #:cadgui-invoke-action #:cadgui-list-actions #:cadgui-describe-action
                 #:cadgui-unknown-action #:cadgui-register-action #:*cadgui-actions*
                 #:cadgui-register-builtin-actions
