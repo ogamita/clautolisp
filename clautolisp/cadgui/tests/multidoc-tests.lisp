@@ -157,9 +157,23 @@
                    (db-st (find :b (getf st :documents) :key (lambda (p) (getf p :key)))))
                (is (= 1 (getf da-st :entities)))           ; da drew its line
                (is (= 0 (getf db-st :entities)))           ; db still empty
-               (is (getf da-st :alive)) (is (getf db-st :alive)))
+               (is (getf da-st :alive)) (is (getf db-st :alive))
+               ;; :view -- da drew a line so it has extents (XMIN YMIN XMAX YMAX);
+               ;; db is empty so its view is NIL.
+               (is (= 4 (length (getf da-st :view))))
+               (is (null (getf db-st :view))))
              (is (member :add-line (getf st :actions)))
-             (is (member :eval-command (getf st :actions)))))
+             (is (member :eval-command (getf st :actions)))
+             ;; :selection -- nothing is picked (the command getpoints, never
+             ;; entsels), so the active document's selection is empty.
+             (is (null (getf st :selection)))
+             ;; :sysvars -- the full table as (NAME VALUE) pairs, non-empty, each
+             ;; a two-element entry with a string name.
+             (let ((sv (getf st :sysvars)))
+               (is (consp sv))
+               (is (every (lambda (e) (and (consp e) (= 2 (length e))
+                                           (stringp (first e))))
+                          sv)))))
       (cadgui-workspace-shutdown ws))))
 
 (test cadgui-structured-interaction-request-answer-and-entity-event-stream

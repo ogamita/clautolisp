@@ -93,4 +93,6 @@
    #:cadgui-workspace-state
    #:cadgui-workspace-events
    #:cadgui-workspace-pending-requests
+   #:cadgui-workspace-selection
+   #:cadgui-workspace-sysvars
    #:cadgui-workspace-shutdown))

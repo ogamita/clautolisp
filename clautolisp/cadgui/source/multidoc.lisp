@@ -499,9 +499,10 @@ as idle. A GUI driver gates runtime open/close on this."
           (or (null th) (not (bordeaux-threads:thread-alive-p th)))))))
 
 (defun cadgui-document-state (doc &optional workspace)
-  "A structured snapshot of DOC: its key, its drawable entity count, and whether
-its evaluation thread is still alive. Plain data (a plist) for an AI / test
-driver (action-layer get-state). With WORKSPACE, also reports :AWAITING -- whether
+  "A structured snapshot of DOC: its key, its drawable entity count, its :VIEW
+(model-space extents), and whether its evaluation thread is still alive. Plain
+data (a plist) for an AI / test driver (action-layer get-state). With WORKSPACE,
+also reports :AWAITING -- whether
 DOC is currently parked awaiting input (an open request the driver must answer) --
 and :AWAITING-TYPE, the get-family KIND that request expects (:point / :string /
 :keyword / :entity / :integer / :real / :distance / :angle, or :input), or NIL
@@ -509,6 +510,11 @@ when DOC is not awaiting."
   (append
    (list :key (cadgui-doc-key doc)
          :entities (length (cadgui-doc-display-list doc))
+         ;; :view -- the document's model-space extents (XMIN YMIN XMAX YMAX) as
+         ;; double-floats, or NIL when empty; what a zoom-extents / an AI driver
+         ;; reads as the current drawing bounds. Per-document (measured on DOC's
+         ;; own drawing, no need to make it current).
+         :view (cadgui-doc-extents doc)
          :alive (let ((th (clautolisp.autolisp-runtime:scheduled-context-thread
                            (cadgui-doc-context doc))))
                   (and th (bordeaux-threads:thread-alive-p th) t)))
@@ -518,12 +524,36 @@ when DOC is not awaiting."
        (list :awaiting (and awaiting t)
              :awaiting-type (and (keywordp awaiting) awaiting))))))
 
+(defun cadgui-workspace-selection (workspace)
+  "The handle id of the ACTIVE document's current pick (the entsel selection /
+highlight), or NIL when nothing is picked. cador tracks last-pick per the active
+document session, so this reflects WORKSPACE's active document (:active). Plain
+data for an AI / test driver (action-layer get-state)."
+  (let ((host (cadgui-workspace-host workspace)))
+    (ignore-errors
+     (let ((e (clautolisp.cador:cador-last-pick host)))
+       (and e (list (clautolisp.cador:entity-handle-id e)))))))
+
+(defun cadgui-workspace-sysvars (workspace)
+  "The host's system variables as a sorted list of (NAME VALUE) pairs -- the full
+sysvar table as plain data for an AI / test driver (action-layer get-state). NAME
+is the sysvar's string name; VALUE is its current value."
+  (let ((host (cadgui-workspace-host workspace))
+        (out '()))
+    (maphash (lambda (name cell)
+               (push (list name (clautolisp.cador:sysvar-cell-value cell)) out))
+             (clautolisp.cador:cador-sysvars host))
+    (sort out #'string< :key #'first)))
+
 (defun cadgui-workspace-state (workspace)
   "A structured snapshot of WORKSPACE for an AI / test driver -- the action
 layer's GET-STATE (cadgui-action-layer slice B): the ACTIVE document key, each
 open document's state (CADGUI-DOCUMENT-STATE), and the registered ACTION ids.
 I.e. what is open, which is current, what each holds, and what can be invoked --
 as plain data, no screen-scraping.
+
+Also reports :SELECTION (the active document's current pick handle, or NIL) and
+:SYSVARS (the full system-variable table as (NAME VALUE) pairs).
 
 Includes the structured-interaction surface (slice C): :REQUESTS, the open input
 requests (which documents are parked awaiting input), and :EVENTS, the structured
@@ -534,6 +564,8 @@ order."
         :documents (mapcar (lambda (doc) (cadgui-document-state doc workspace))
                            (reverse (cadgui-workspace-docs workspace)))
         :actions (cadgui-list-actions)
+        :selection (cadgui-workspace-selection workspace)
+        :sysvars (cadgui-workspace-sysvars workspace)
         :requests (cadgui-workspace-pending-requests workspace)
         :events (cadgui-workspace-events workspace)))
 

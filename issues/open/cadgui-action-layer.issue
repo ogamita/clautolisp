@@ -180,9 +180,22 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   are registered in the =:command= category, documented+typed, and invoking
   =:cmd-line= with ="0,0" "10,0" ""= through the single entry point draws one line.
   Guard stays green over all ~40 command actions (cadgui suite 192, 100%).
-- NEXT in this issue: extend get-state further with selection + sysvars + view;
-  wire the Qt widgets exclusively through =invoke-action= as the shell's
-  menus/ribbon/dialogs are built, each declaring its binding in
+- DONE (2026-12-06, 2.5.43): get-state EXTENDED with selection + sysvars + view.
+  =cadgui-document-state= now carries =:view= (the document's drawing extents);
+  =cadgui-workspace-state= now carries =:selection= (the active host's last-pick
+  entity handles, via =cador-last-pick=) and =:sysvars= (every host sysvar as a
+  sorted =(NAME VALUE)= list, via =cador-sysvars= / =sysvar-cell-value=). Two new
+  exported accessors =cadgui-workspace-selection= and =cadgui-workspace-sysvars=
+  back them (each guarded with =ignore-errors= so a host without a session yields
+  NIL rather than erroring). An AI / test driver now reads not just the pending
+  prompt + its type but the full observable model state -- active command,
+  selection, sysvars, and view -- through one structured =get-state=. Tests:
+  =cadgui-workspace-state-is-structured-introspection= asserts the active doc's
+  =:view= is a 4-element extents list (nil for an empty doc), =:selection= is nil
+  with no pick, and =:sysvars= is a non-empty list of =(string value)= pairs.
+  cadgui suite 197, 100%.
+- NEXT in this issue: wire the Qt widgets exclusively through =invoke-action= as
+  the shell's menus/ribbon/dialogs are built, each declaring its binding in
   =*cadgui-gui-bindings*=.
 
 * Where it sits, what it reuses
