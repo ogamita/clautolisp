@@ -660,6 +660,17 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   four GUI namespaces, and menu + ribbon items on BOTH shells. Verified: cadgui suite
   374/374 100% (new test: an open 3-vertex PLINE (0,0)-(5,0)-(5,5) XPLODEd -> count
   1 -> 2, two LINE spans); --demo / --mdidemo render still green.
+- DONE (2026-12-06, 2.5.74): the ROTATE3D MODIFY command as an action -- :rotate3d,
+  the fifth niche Modify verb. +cadgui-rotate3d-command+ reuses the interactive
+  selection loop (%cadgui-select-then-command), then ROTATE3D turns the selection about
+  the Z axis (_Z) through a point (getpoint) by an angle in degrees (getreal). About Z
+  this follows ROTATE's 2-D turn (positive = counter-clockwise); the general command
+  also accepts the X / Y axes or a two-point axis. Reuses cador's %cmd-rotate3d.
+  Registered category :modify with sample args '() (interactive, end-of-input safe),
+  Modify/Rotate3D bindings across all four GUI namespaces, and menu + ribbon items on
+  BOTH shells. Verified: cadgui suite 379/379 100% (new test: the line (0,0)-(2,0)
+  rotated 90 degrees about the Z axis through the origin -> (0,0)-(0,2), asserted within
+  1e-9); --demo / --mdidemo render still green.
 
 * Where it sits, what it reuses
 
@@ -699,8 +710,9 @@ the alfe protocol as seeds.
       2.5.61; :array-rect, 2.5.62; :array-polar, 2.5.63; :join, 2.5.64; :divide,
       2.5.65; :measure + :setbylayer, 2.5.66; :add-selected, 2.5.67; :pedit +
       the entity-kind query helper, 2.5.68; :convertpoly, 2.5.69; :array-3d, 2.5.70;
-      :align, 2.5.71; :overkill, 2.5.72; :xplode, 2.5.73). Remaining surfaces in design
-      point 1 (grips, fence/lasso selection) are wired as they are built.
+      :align, 2.5.71; :overkill, 2.5.72; :xplode, 2.5.73; :rotate3d, 2.5.74). Remaining
+      surfaces in design point 1 (grips, fence/lasso selection) are wired as they are
+      built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

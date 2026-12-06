@@ -335,6 +335,13 @@ line (default tolerances). Reuses cador's %cmd-overkill.")
 breaks each selected polyline into its component LINE / ARC spans -- like EXPLODE but
 with per-object control; _E picks the Explode (individual) choice. The polyline is
 erased and replaced by its spans. Reuses cador's %cmd-xplode.")
+(defparameter +cadgui-rotate3d-command+
+  (%cadgui-select-then-command "ROTATE3D" "\"_Z\"" "(getpoint)" "(getreal)")
+  "The :rotate3d action's AutoLISP: the interactive selection loop builds SS, then
+ROTATE3D turns it about the Z axis (_Z) through a point (getpoint) by an angle in
+degrees (getreal). About Z this follows ROTATE's 2-D turn (positive = counter-
+clockwise); the general command also accepts the X / Y axes or a two-point axis.
+Reuses cador's %cmd-rotate3d.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -546,6 +553,12 @@ erased and replaced by its spans. Reuses cador's %cmd-xplode.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-xplode-command+))
    :gui-command (lambda () +cadgui-xplode-command+))
+  (cadgui-register-action
+   :rotate3d :category :modify
+   :doc "Start the interactive ROTATE3D command on the active drawing: select objects (click to pick, or drag a window/crossing box), then a point on the Z axis (getpoint) and a rotation angle in decimal degrees (getreal); the objects turn about that Z axis (positive = counter-clockwise, following the 2-D ROTATE). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-rotate3d-command+))
+   :gui-command (lambda () +cadgui-rotate3d-command+))
   (cadgui-register-action
    :join :category :modify
    :doc "Start the interactive JOIN command on the active drawing: select collinear lines (click to pick, or drag a window/crossing box); they merge into one line spanning them all (the first selected line is grown; the others are erased). Returns the new scene entity count."

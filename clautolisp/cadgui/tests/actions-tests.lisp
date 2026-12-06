@@ -597,6 +597,27 @@
       (cadgui-invoke-action :xplode))
     (is (= 2 (cadgui-invoke-action :entity-count)))))        ; two line segments
 
+(test cadgui-rotate3d-action-turns-about-the-z-axis
+  ;; ROTATE3D about the Z axis follows the 2-D ROTATE: the line (0,0)-(2,0), turned 90
+  ;; degrees about the Z axis through the origin, ends up (0,0)-(0,2). _Z selects the
+  ;; axis, the point gives it an origin, the number is the angle in degrees.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 2 0)
+    (let* ((clicks (list "P" (cadgui-point-line 1 0) ""  ; pick the line, end selection
+                         (cadgui-point-line 0 0)          ; a point on the Z axis
+                         "90"))                            ; rotation angle (degrees)
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :rotate3d))
+    (let* ((pts (mapcar #'sixth (cadgui-display-list)))
+           (p (first pts)))                                ; (x0 y0 x1 y1)
+      (is (= 1 (length pts)))                              ; still one line
+      ;; endpoints (0,0) and (0,2) within tolerance (sin 90 leaves fp dust in x1)
+      (is (< (abs (- (first p)  0d0)) 1d-9))
+      (is (< (abs (- (second p) 0d0)) 1d-9))
+      (is (< (abs (- (third p)  0d0)) 1d-9))
+      (is (< (abs (- (fourth p) 2d0)) 1d-9)))))
+
 (test cadgui-join-action-merges-collinear-lines-into-one
   ;; JOIN: two collinear lines (0,0)-(4,0) and (6,0)-(10,0), both on the X axis, merge
   ;; into a single line spanning them all -- (0,0)-(10,0) -- so the count goes 2 -> 1.
