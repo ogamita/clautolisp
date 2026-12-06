@@ -465,6 +465,9 @@ private:
         QObject::connect(aCircle, &QAction::triggered, this, [] { post_action(":draw-circle"); });
         QAction *aCircleDlg = draw->addAction("Circle by &Parameters...");  // dialog/add-circle
         QObject::connect(aCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
+        QMenu *modify = mb->addMenu("&Modify");
+        QAction *aMove = modify->addAction("&Move");             // menu/Modify/Move -> :move
+        QObject::connect(aMove, &QAction::triggered, this, [] { post_action(":move"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
@@ -491,6 +494,9 @@ private:
         QObject::connect(rCircle, &QAction::triggered, this, [] { post_action(":draw-circle"); });
         QAction *rCircleDlg = tb->addAction("Circle...");  // dialog/add-circle
         QObject::connect(rCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
+        tb->addSeparator();
+        QAction *rMove = tb->addAction("Move");            // ribbon/Modify/Move -> :move
+        QObject::connect(rMove, &QAction::triggered, this, [] { post_action(":move"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");     // dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
@@ -1112,6 +1118,9 @@ private:
         QObject::connect(aCircle, &QAction::triggered, this, [this] { postDocAction(":draw-circle"); });
         QAction *aCircleDlg = draw->addAction("Circle by &Parameters...");  // mdi-dialog/add-circle
         QObject::connect(aCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
+        QMenu *modify = mb->addMenu("&Modify");
+        QAction *aMove = modify->addAction("&Move");            // mdi-menu/Modify/Move -> :move
+        QObject::connect(aMove, &QAction::triggered, this, [this] { postDocAction(":move"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
@@ -1137,6 +1146,9 @@ private:
         QObject::connect(rCircle, &QAction::triggered, this, [this] { postDocAction(":draw-circle"); });
         QAction *rCircleDlg = tb->addAction("Circle..."); // mdi-dialog/add-circle
         QObject::connect(rCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
+        tb->addSeparator();
+        QAction *rMove = tb->addAction("Move");         // mdi-ribbon/Modify/Move -> :move
+        QObject::connect(rMove, &QAction::triggered, this, [this] { postDocAction(":move"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });

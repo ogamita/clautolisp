@@ -349,6 +349,21 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   sysvar through the action, a string sysvar through the dialog, both read back via
   cadgui-get-sysvar -- which unwraps the autolisp-string a string getvar returns);
   shell compiles + links; --mdidemo / --demo headless render OK.
+- DONE (2026-12-06, 2.5.51): the first EDITING action -- MOVE -- which opens the
+  SELECTION surface. New action :move (category :modify, +cadgui-move-command+ =
+  (command "MOVE" (entsel) "" (getpoint) (getpoint))): entsel picks the entity under
+  the click, the "" ends the object selection, and the two getpoints are the base +
+  destination that translate it. It reuses cador's existing %cmd-move /
+  %command-selection / %entity-translate and the host-entsel + getpoint input
+  bridge, so it drives + tests through the SAME doc-feed / scripted-click path as the
+  draw commands, and it lights up the selection highlight (entsel sets
+  cador-last-pick). Wired on BOTH shells with a Modify menu + ribbon "Move":
+  menu/Modify/Move, ribbon/Modify/Move, mdi-menu/Modify/Move, mdi-ribbon/Modify/Move
+  -> :move (single session post_action; MDI postDocAction via the workspace route).
+  Verified: cadgui suite 281/281 100% (new test
+  cadgui-move-action-translates-the-selected-entity: a line (0,0)-(10,0) entsel'd
+  and moved by (20,20) ends at (20,20)-(30,20)); shell compiles + links; --mdidemo /
+  --demo headless render OK.
 
 * Where it sits, what it reuses
 
@@ -376,8 +391,10 @@ the alfe protocol as seeds.
       variable-point LINE chain (:draw-lines, 2.5.49) -- canvas clicks answer its
       getpoint loop and Enter/Escape (an empty line) ends the chain, on both shells.
       The SYSVAR-SET surface is wired too (:set-sysvar + a Set-Sysvar dialog, 2.5.50)
-      on both shells. Remaining surfaces in design point 1 (grips, other canvas
-      interaction modes) are wired as they are built.
+      on both shells, and the first EDITING action opens the SELECTION surface
+      (:move -- entsel + base/destination translate, 2.5.51). Remaining surfaces in
+      design point 1 (grips, other edit/selection commands) are wired as they are
+      built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

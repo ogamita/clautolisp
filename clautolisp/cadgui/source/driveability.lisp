@@ -93,10 +93,15 @@ here nor a test that submits it is :dialog-untested.")
   ;; the sysvar-set surface: USERI1 is a user integer scratch sysvar (writable, no
   ;; side effects), so the guard can drive :set-sysvar through every route.
   (cadgui-register-action-sample-args :set-sysvar '("USERI1" 7))
+  ;; the first editing action: MOVE. Driven with no args like the draw commands --
+  ;; in the headless self-drive its entsel/getpoints hit end of input and it cancels
+  ;; (record-only); the guard records DISPATCH through the entry point, not a result.
+  (cadgui-register-action-sample-args :move '())
   (cadgui-register-gui-binding "menu/File/New" :new-drawing)
   (cadgui-register-gui-binding "menu/Draw/Line" :draw-line)
   (cadgui-register-gui-binding "menu/Draw/Lines" :draw-lines)
   (cadgui-register-gui-binding "menu/Draw/Circle" :draw-circle)
+  (cadgui-register-gui-binding "menu/Modify/Move" :move)
   ;; The MDI multi-window shell: each per-document window's command line and Draw
   ;; menu dispatch the SAME registered actions, but through the workspace route
   ;; (cadgui-workspace-invoke-action), which feeds the command text to that
@@ -106,6 +111,7 @@ here nor a test that submits it is :dialog-untested.")
   (cadgui-register-gui-binding "mdi-menu/Draw/Line" :draw-line)
   (cadgui-register-gui-binding "mdi-menu/Draw/Lines" :draw-lines)
   (cadgui-register-gui-binding "mdi-menu/Draw/Circle" :draw-circle)
+  (cadgui-register-gui-binding "mdi-menu/Modify/Move" :move)
   ;; The MDI windows' ribbon toolbar + Add-Circle dialog -- the same surfaces as
   ;; the single-document shell, but routed through the workspace dispatch
   ;; (cadgui-workspace-invoke-action / cadgui-workspace-submit-dialog) against the
@@ -114,6 +120,7 @@ here nor a test that submits it is :dialog-untested.")
   (cadgui-register-gui-binding "mdi-ribbon/Draw/Line" :draw-line)
   (cadgui-register-gui-binding "mdi-ribbon/Draw/Lines" :draw-lines)
   (cadgui-register-gui-binding "mdi-ribbon/Draw/Circle" :draw-circle)
+  (cadgui-register-gui-binding "mdi-ribbon/Modify/Move" :move)
   (cadgui-register-gui-binding "mdi-dialog/add-circle" :add-circle)
   (cadgui-register-gui-binding "mdi-dialog/set-sysvar" :set-sysvar)
   ;; The RIBBON (the single-document shell's toolbar) is another GUI surface over
@@ -126,6 +133,7 @@ here nor a test that submits it is :dialog-untested.")
   (cadgui-register-gui-binding "ribbon/Draw/Line" :draw-line)
   (cadgui-register-gui-binding "ribbon/Draw/Lines" :draw-lines)
   (cadgui-register-gui-binding "ribbon/Draw/Circle" :draw-circle)
+  (cadgui-register-gui-binding "ribbon/Modify/Move" :move)
   (cadgui-register-gui-binding "dialog/add-circle" :add-circle)
   (cadgui-register-gui-binding "dialog/set-sysvar" :set-sysvar)
   ;; Sample field values for the built-in dialogs, so the guard self-submits each

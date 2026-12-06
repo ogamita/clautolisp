@@ -144,3 +144,21 @@
     (is (= 42 (cadgui-get-sysvar "USERI1")))
     (cadgui-submit-dialog :set-sysvar-dialog '("USERS1" "cadgui"))
     (is (string= "cadgui" (cadgui-get-sysvar "USERS1")))))
+
+(test cadgui-move-action-translates-the-selected-entity
+  ;; The first EDITING action: MOVE opens the SELECTION surface. (command "MOVE"
+  ;; (entsel) "" (getpoint) (getpoint)) picks the entity under the first scripted
+  ;; click, ends the selection, then reads a base point and a destination and
+  ;; translates the entity by their displacement -- all through the one action
+  ;; layer, driven by scripted canvas clicks (the slice-D input bridge).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 10 0)                       ; a line along y = 0
+    (let* ((clicks (list (cadgui-point-line 5 0)     ; entsel: pick the line
+                         (cadgui-point-line 0 0)     ; base point
+                         (cadgui-point-line 20 20))) ; destination -> move by (20,20)
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :move))
+    ;; the line moved: (0,0)-(10,0) + (20,20) = (20,20)-(30,20)
+    (is (equal '(20d0 20d0 30d0 20d0)
+               (sixth (first (cadgui-display-list)))))))

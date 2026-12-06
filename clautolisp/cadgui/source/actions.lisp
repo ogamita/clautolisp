@@ -122,6 +122,14 @@ previous point to each new one, until getpoint returns nil. getpoint returns nil
 an empty input line (Enter) or end of input (Escape) -- parse-coordinate-list of \"\"
 is nil -- so the loop ends WITHOUT ending the command loop. Unlike +cadgui-draw-line-command+
 (exactly two points), the point count is unbounded.")
+(defparameter +cadgui-move-command+
+  "(command \"MOVE\" (entsel) \"\" (getpoint) (getpoint))"
+  "The :move action's AutoLISP: the first EDITING command. MOVE selects an entity
+interactively (entsel picks the entity under the click), ends the selection (the
+\"\" -- RETURN), then reads a base point and a destination (getpoint), translating
+the selection by their displacement. entsel + both getpoints park on the active
+canvas, so MOVE drives through the same input bridge as the draw commands; it also
+lights up the selection highlight (entsel sets cador-last-pick).")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -197,6 +205,15 @@ is nil -- so the loop ends WITHOUT ending the command loop. Unlike +cadgui-draw-
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-lines-command+))
    :gui-command (lambda () +cadgui-draw-lines-command+))
+  ;; The first EDITING action (design point 1 "grip ops / canvas interaction"): MOVE
+  ;; selects an entity then translates it. It opens the SELECTION surface (entsel)
+  ;; and the host transform path, reusing cador's %cmd-move + %command-selection.
+  (cadgui-register-action
+   :move :category :modify
+   :doc "Start the interactive MOVE command on the active drawing: entsel picks an entity, then a base point and destination (getpoint) translate it by their displacement. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-move-command+))
+   :gui-command (lambda () +cadgui-move-command+))
   ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
   ;; action layer. get-state already REPORTS the sysvars; this is the write side.
   (cadgui-register-action
