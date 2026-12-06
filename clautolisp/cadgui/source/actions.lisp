@@ -314,6 +314,14 @@ cador's %cmd-convertpoly.")
 number of rows, columns and levels, then the row spacing (+Y), column spacing (+X)
 and level spacing (+Z). The original holds cell (0,0,0); the remaining cells are
 filled with translated copies. Reuses cador's %cmd-3darray.")
+(defparameter +cadgui-align-command+
+  (%cadgui-select-then-command "ALIGN" "(getpoint)" "(getpoint)" "(getpoint)" "(getpoint)"
+                                        "\"\"" "\"_N\"")
+  "The :align action's AutoLISP: the interactive selection loop builds SS, then ALIGN
+moves and rotates it onto two source/destination point pairs -- first source then
+first destination (which sets the translation), second source then second destination
+(which sets the rotation). The \"\" ends the point list and _N answers the scale prompt
+with No (align by move + rotate, no scaling). Reuses cador's %cmd-align.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -507,6 +515,12 @@ filled with translated copies. Reuses cador's %cmd-3darray.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-array-3d-command+))
    :gui-command (lambda () +cadgui-array-3d-command+))
+  (cadgui-register-action
+   :align :category :modify
+   :doc "Start the interactive ALIGN command on the active drawing: select objects (click to pick, or drag a window/crossing box), then two source/destination point pairs (getpoint) -- first source, first destination, second source, second destination; the objects are moved so the first source lands on the first destination and rotated so the source direction matches the destination direction (no scaling). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-align-command+))
+   :gui-command (lambda () +cadgui-align-command+))
   (cadgui-register-action
    :join :category :modify
    :doc "Start the interactive JOIN command on the active drawing: select collinear lines (click to pick, or drag a window/crossing box); they merge into one line spanning them all (the first selected line is grown; the others are erased). Returns the new scene entity count."

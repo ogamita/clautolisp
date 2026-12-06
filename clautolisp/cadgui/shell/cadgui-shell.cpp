@@ -573,6 +573,8 @@ private:
         QObject::connect(aArrayP, &QAction::triggered, this, [] { post_action(":array-polar"); });
         QAction *aArray3 = modify->addAction("&3D Array");       // menu/Modify/Array3D -> :array-3d
         QObject::connect(aArray3, &QAction::triggered, this, [] { post_action(":array-3d"); });
+        QAction *aAlign = modify->addAction("Ali&gn");           // menu/Modify/Align -> :align
+        QObject::connect(aAlign, &QAction::triggered, this, [] { post_action(":align"); });
         QAction *aJoin = modify->addAction("&Join");             // menu/Modify/Join -> :join
         QObject::connect(aJoin, &QAction::triggered, this, [] { post_action(":join"); });
         QAction *aDivide = modify->addAction("Di&vide");         // menu/Modify/Divide -> :divide
@@ -652,6 +654,8 @@ private:
         QObject::connect(rArrayP, &QAction::triggered, this, [] { post_action(":array-polar"); });
         QAction *rArray3 = tb->addAction("3D Array");      // ribbon/Modify/Array3D -> :array-3d
         QObject::connect(rArray3, &QAction::triggered, this, [] { post_action(":array-3d"); });
+        QAction *rAlign = tb->addAction("Align");          // ribbon/Modify/Align -> :align
+        QObject::connect(rAlign, &QAction::triggered, this, [] { post_action(":align"); });
         QAction *rJoin = tb->addAction("Join");            // ribbon/Modify/Join -> :join
         QObject::connect(rJoin, &QAction::triggered, this, [] { post_action(":join"); });
         QAction *rDivide = tb->addAction("Divide");        // ribbon/Modify/Divide -> :divide
@@ -1403,6 +1407,8 @@ private:
         QObject::connect(aArrayP, &QAction::triggered, this, [this] { postDocAction(":array-polar"); });
         QAction *aArray3 = modify->addAction("&3D Array");      // mdi-menu/Modify/Array3D -> :array-3d
         QObject::connect(aArray3, &QAction::triggered, this, [this] { postDocAction(":array-3d"); });
+        QAction *aAlign = modify->addAction("Ali&gn");          // mdi-menu/Modify/Align -> :align
+        QObject::connect(aAlign, &QAction::triggered, this, [this] { postDocAction(":align"); });
         QAction *aJoin = modify->addAction("&Join");            // mdi-menu/Modify/Join -> :join
         QObject::connect(aJoin, &QAction::triggered, this, [this] { postDocAction(":join"); });
         QAction *aDivide = modify->addAction("Di&vide");        // mdi-menu/Modify/Divide -> :divide
@@ -1481,6 +1487,8 @@ private:
         QObject::connect(rArrayP, &QAction::triggered, this, [this] { postDocAction(":array-polar"); });
         QAction *rArray3 = tb->addAction("3D Array");   // mdi-ribbon/Modify/Array3D -> :array-3d
         QObject::connect(rArray3, &QAction::triggered, this, [this] { postDocAction(":array-3d"); });
+        QAction *rAlign = tb->addAction("Align");       // mdi-ribbon/Modify/Align -> :align
+        QObject::connect(rAlign, &QAction::triggered, this, [this] { postDocAction(":align"); });
         QAction *rJoin = tb->addAction("Join");         // mdi-ribbon/Modify/Join -> :join
         QObject::connect(rJoin, &QAction::triggered, this, [this] { postDocAction(":join"); });
         QAction *rDivide = tb->addAction("Divide");     // mdi-ribbon/Modify/Divide -> :divide

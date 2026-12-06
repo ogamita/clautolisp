@@ -542,6 +542,31 @@
       (is (member '(10d0 0d0 12d0 0d0) pts :test #'equal))    ; column 1 (+10 X)
       (is (member '(0d0 5d0 2d0 5d0) pts :test #'equal)))))   ; row 1 (+5 Y)
 
+(test cadgui-align-action-moves-and-rotates-onto-point-pairs
+  ;; ALIGN: select the line (0,0)-(2,0), then two source/destination point pairs --
+  ;; first source (0,0) -> first destination (0,0) (no translation), second source
+  ;; (2,0) -> second destination (0,2). The source direction +X is rotated onto the
+  ;; destination direction +Y (90 degrees about the origin), so the line ends up
+  ;; (0,0)-(0,2). _N answers the scale prompt with No, so length is preserved.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 2 0)
+    (let* ((clicks (list "P" (cadgui-point-line 1 0) ""  ; pick the line, end selection
+                         (cadgui-point-line 0 0)          ; first source
+                         (cadgui-point-line 0 0)          ; first destination
+                         (cadgui-point-line 2 0)          ; second source
+                         (cadgui-point-line 0 2)))        ; second destination
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :align))
+    (let* ((pts (mapcar #'sixth (cadgui-display-list)))
+           (p (first pts)))                                  ; (x0 y0 x1 y1)
+      (is (= 1 (length pts)))                                ; still one line
+      ;; endpoints (0,0) and (0,2) within tolerance (sin 90 leaves fp dust in x1)
+      (is (< (abs (- (first p)  0d0)) 1d-9))
+      (is (< (abs (- (second p) 0d0)) 1d-9))
+      (is (< (abs (- (third p)  0d0)) 1d-9))
+      (is (< (abs (- (fourth p) 2d0)) 1d-9)))))
+
 (test cadgui-join-action-merges-collinear-lines-into-one
   ;; JOIN: two collinear lines (0,0)-(4,0) and (6,0)-(10,0), both on the X axis, merge
   ;; into a single line spanning them all -- (0,0)-(10,0) -- so the count goes 2 -> 1.
