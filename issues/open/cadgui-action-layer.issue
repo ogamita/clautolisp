@@ -825,6 +825,16 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   GUI namespaces, and menu + ribbon items on BOTH shells. Verified: cadgui suite
   425/425 100% (new test: SOLID over corners (0,0),(4,0),(0,3),(4,3) -> one entity,
   kind (:solid)); --demo / --mdidemo render still green.
+- DONE (2026-12-06, 2.5.90): DRAW continues -- :draw-mline, the MLINE command.
+  +cadgui-draw-mline-command+ is "(command \"MLINE\" (getpoint) (getpoint) (getpoint)
+  \"\")" -- three vertex points (getpoint x3) and the "" ending vertex entry, drawing
+  one multiline (parallel line elements at the current CMLSTYLE / CMLSCALE / CMLJUST)
+  through the vertices. Reuses cador's %cmd-mline (more vertices and the Close option by
+  typing the command directly). Registered category :draw with sample args '()
+  (interactive, end-of-input safe), Draw/Multiline bindings across all four GUI
+  namespaces, and menu + ribbon items on BOTH shells. Verified: cadgui suite 428/428
+  100% (new test: MLINE through (0,0),(5,0),(5,4) -> one entity, kind (:mline)); --demo
+  / --mdidemo render still green.
 
 * Where it sits, what it reuses
 

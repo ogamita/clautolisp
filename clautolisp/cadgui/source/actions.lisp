@@ -188,6 +188,13 @@ available by typing the command directly).")
 the vendors' staggered (bowtie) order and the \"\" ending corner entry; it draws one
 filled SOLID quadrilateral. Reuses cador's %cmd-solid (a three-corner triangle, by
 RETURNing after the third corner, is available by typing the command directly).")
+(defparameter +cadgui-draw-mline-command+
+  "(command \"MLINE\" (getpoint) (getpoint) (getpoint) \"\")"
+  "The :draw-mline action's AutoLISP: MLINE reading three vertex points (getpoint x3)
+and the \"\" ending vertex entry; it draws one multiline (MLINE) -- parallel line
+elements at the current CMLSTYLE / CMLSCALE / CMLJUST -- through the vertices. Reuses
+cador's %cmd-mline (more vertices and the Close option are available by typing the
+command directly).")
 ;; The interactive OBJECT-SELECTION loop shared by every editing command (design
 ;; point 1 "window / crossing selection"). It builds the selection set SS by
 ;; reading selection GESTURES from the canvas until an empty line (Enter/Escape):
@@ -568,6 +575,12 @@ aligned to the path tangent, and the source objects are erased. Reuses cador's
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-solid-command+))
    :gui-command (lambda () +cadgui-draw-solid-command+))
+  (cadgui-register-action
+   :draw-mline :category :draw
+   :doc "Start the interactive MLINE command on the active drawing: three vertex points (getpoint) draw one multiline (parallel line elements at the current CMLSTYLE/CMLSCALE/CMLJUST) through them. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-draw-mline-command+))
+   :gui-command (lambda () +cadgui-draw-mline-command+))
   (cadgui-register-action
    :draw-text :category :annotate
    :doc "Start the interactive TEXT command on the active drawing: an insertion point (getpoint), text height (getreal), rotation in degrees (getreal) and a string (getstring) draw a single-line TEXT entity. Returns the new scene entity count."

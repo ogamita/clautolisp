@@ -483,6 +483,19 @@
     (is (= 1 (cadgui-invoke-action :entity-count)))      ; one entity drawn
     (is (equal '(:solid) (cadgui-entity-kinds)))))        ; and it is a SOLID
 
+(test cadgui-draw-mline-action-draws-one-multiline
+  ;; MLINE through (0,0),(5,0),(5,4) -> one :mline entity (parallel line elements).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (is (= 0 (cadgui-invoke-action :entity-count)))
+    (let* ((clicks (list (cadgui-point-line 0 0)       ; vertex 1
+                         (cadgui-point-line 5 0)        ; vertex 2
+                         (cadgui-point-line 5 4)))      ; vertex 3
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :draw-mline))
+    (is (= 1 (cadgui-invoke-action :entity-count)))      ; a SINGLE multiline entity
+    (is (equal '(:mline) (cadgui-entity-kinds)))))        ; and it is an MLINE
+
 (test cadgui-explode-action-breaks-a-polyline-into-its-segments
   ;; EXPLODE is selection-based. An open 3-vertex LWPOLYLINE (0,0)-(5,0)-(5,5) is one
   ;; entity; selecting it (a click on its first span) and exploding replaces it with
