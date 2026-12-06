@@ -226,6 +226,12 @@ in the window is re-angled while an object wholly inside moves whole. Reuses cad
 picked LINE (entsel) grows (or shrinks, for a negative delta) by that amount at the
 END NEAREST the pick -- the other end and the direction are unchanged. Reuses cador's
 %cmd-lengthen.")
+(defparameter +cadgui-matchprop-command+
+  "(command \"MATCHPROP\" (entsel) (entsel) \"\")"
+  "The :matchprop action's AutoLISP. MATCHPROP copies properties from a SOURCE
+object (the first entsel) onto a picked TARGET object (the second entsel): the
+target takes the source's layer, colour, linetype, lineweight and the other matched
+properties. Reuses cador's %cmd-matchprop.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -383,6 +389,12 @@ END NEAREST the pick -- the other end and the direction are unchanged. Reuses ca
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-lengthen-command+))
    :gui-command (lambda () +cadgui-lengthen-command+))
+  (cadgui-register-action
+   :matchprop :category :modify
+   :doc "Start the interactive MATCHPROP command on the active drawing: pick a source object (entsel), then a target object (entsel); the target takes the source's layer, colour, linetype and other matched properties. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-matchprop-command+))
+   :gui-command (lambda () +cadgui-matchprop-command+))
   ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
   ;; action layer. get-state already REPORTS the sysvars; this is the write side.
   (cadgui-register-action

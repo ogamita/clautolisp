@@ -431,3 +431,21 @@
     (let ((pts (mapcar #'sixth (cadgui-display-list))))
       (is (= 1 (length pts)))
       (is (equal '(0d0 0d0 5d0 0d0) (first pts))))))  ; the (4,0) end grew to (5,0)
+
+(test cadgui-matchprop-action-copies-the-source-colour-onto-the-target
+  ;; MATCHPROP: pick a source then a target; the target takes the source's properties.
+  ;; A red source line (ACI 1) and a ByLayer target line (ACI 256): matching from the
+  ;; source onto the target turns the target red. The display item is
+  ;; (:POLYLINE HANDLE LAYER ACI CLOSED POINTS), so the fourth element is the colour.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 5 0 :color 1)    ; source, red (ACI 1)
+    (cadgui-add-line 0 5 5 5)             ; target, ByLayer (ACI 256)
+    (flet ((target-item ()
+             (find '(0d0 5d0 5d0 5d0) (cadgui-display-list) :key #'sixth :test #'equal)))
+      (is (= 256 (fourth (target-item))))               ; target starts ByLayer
+      (let* ((clicks (list (cadgui-point-line 2 0)      ; pick the source (red) line
+                           (cadgui-point-line 2 5)))    ; pick the target line
+             (*cadgui-input-hook* (lambda () (pop clicks))))
+        (cadgui-invoke-action :matchprop))
+      (is (= 1 (fourth (target-item)))))))               ; target now red (ACI 1)

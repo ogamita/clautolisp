@@ -561,6 +561,8 @@ private:
         QObject::connect(aStretch, &QAction::triggered, this, [] { post_action(":stretch"); });
         QAction *aLengthen = modify->addAction("&Lengthen");     // menu/Modify/Lengthen -> :lengthen
         QObject::connect(aLengthen, &QAction::triggered, this, [] { post_action(":lengthen"); });
+        QAction *aMatch = modify->addAction("Match &Properties"); // menu/Modify/MatchProp -> :matchprop
+        QObject::connect(aMatch, &QAction::triggered, this, [] { post_action(":matchprop"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
@@ -614,6 +616,8 @@ private:
         QObject::connect(rStretch, &QAction::triggered, this, [] { post_action(":stretch"); });
         QAction *rLengthen = tb->addAction("Lengthen");    // ribbon/Modify/Lengthen -> :lengthen
         QObject::connect(rLengthen, &QAction::triggered, this, [] { post_action(":lengthen"); });
+        QAction *rMatch = tb->addAction("Match");          // ribbon/Modify/MatchProp -> :matchprop
+        QObject::connect(rMatch, &QAction::triggered, this, [] { post_action(":matchprop"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");     // dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
@@ -1339,6 +1343,8 @@ private:
         QObject::connect(aStretch, &QAction::triggered, this, [this] { postDocAction(":stretch"); });
         QAction *aLengthen = modify->addAction("&Lengthen");    // mdi-menu/Modify/Lengthen -> :lengthen
         QObject::connect(aLengthen, &QAction::triggered, this, [this] { postDocAction(":lengthen"); });
+        QAction *aMatch = modify->addAction("Match &Properties");// mdi-menu/Modify/MatchProp -> :matchprop
+        QObject::connect(aMatch, &QAction::triggered, this, [this] { postDocAction(":matchprop"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
@@ -1391,6 +1397,8 @@ private:
         QObject::connect(rStretch, &QAction::triggered, this, [this] { postDocAction(":stretch"); });
         QAction *rLengthen = tb->addAction("Lengthen"); // mdi-ribbon/Modify/Lengthen -> :lengthen
         QObject::connect(rLengthen, &QAction::triggered, this, [this] { postDocAction(":lengthen"); });
+        QAction *rMatch = tb->addAction("Match");       // mdi-ribbon/Modify/MatchProp -> :matchprop
+        QObject::connect(rMatch, &QAction::triggered, this, [this] { postDocAction(":matchprop"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
