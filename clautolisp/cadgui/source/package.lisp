@@ -47,6 +47,15 @@
    #:cadgui-unknown-action-id
    #:cadgui-action-not-feedable
    #:cadgui-action-not-feedable-id
+   ;; Dialogs (design point 1): typed parameter forms that submit one action.
+   #:*cadgui-dialogs*
+   #:cadgui-register-dialog
+   #:cadgui-register-builtin-dialogs
+   #:cadgui-list-dialogs
+   #:cadgui-describe-dialog
+   #:cadgui-submit-dialog
+   #:cadgui-unknown-dialog
+   #:cadgui-unknown-dialog-id
    ;; Driveability guard (slice D): the CHECKED invariant that every action is
    ;; registered + reachable only via invoke-action + headlessly driven.
    #:*cadgui-gui-bindings*

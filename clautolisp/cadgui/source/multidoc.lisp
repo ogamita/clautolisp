@@ -589,8 +589,10 @@ open document's state (CADGUI-DOCUMENT-STATE), and the registered ACTION ids.
 I.e. what is open, which is current, what each holds, and what can be invoked --
 as plain data, no screen-scraping.
 
-Also reports :SELECTION (the active document's current pick handle, or NIL) and
-:SYSVARS (the full system-variable table as (NAME VALUE) pairs).
+Also reports :SELECTION (the active document's current pick handle, or NIL),
+:SYSVARS (the full system-variable table as (NAME VALUE) pairs), and :DIALOGS
+(the available typed parameter forms -- id, title, action, fields -- that an AI /
+test driver can fill and submit through CADGUI-SUBMIT-DIALOG).
 
 Includes the structured-interaction surface (slice C): :REQUESTS, the open input
 requests (which documents are parked awaiting input), and :EVENTS, the structured
@@ -601,6 +603,11 @@ order."
         :documents (mapcar (lambda (doc) (cadgui-document-state doc workspace))
                            (reverse (cadgui-workspace-docs workspace)))
         :actions (cadgui-list-actions)
+        ;; :dialogs -- the available typed parameter forms (id + title + action +
+        ;; fields), the "open dialogs + fields/values" introspection the design
+        ;; calls for, as plain data an AI / test driver can fill and submit
+        ;; (cadgui-submit-dialog) without the Qt UI.
+        :dialogs (mapcar #'cadgui-describe-dialog (cadgui-list-dialogs))
         :selection (cadgui-workspace-selection workspace)
         :sysvars (cadgui-workspace-sysvars workspace)
         :requests (cadgui-workspace-pending-requests workspace)

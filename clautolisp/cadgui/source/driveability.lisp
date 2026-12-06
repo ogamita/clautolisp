@@ -87,7 +87,17 @@ An action with neither sample args here nor a test that dispatches it is :untest
   ;; GUI entry points, each still naming a registered (and here, feedable) action.
   (cadgui-register-gui-binding "mdi-command-line-submit" :eval-command)
   (cadgui-register-gui-binding "mdi-menu/Draw/Line" :draw-line)
-  (cadgui-register-gui-binding "mdi-menu/Draw/Circle" :draw-circle))
+  (cadgui-register-gui-binding "mdi-menu/Draw/Circle" :draw-circle)
+  ;; The RIBBON (the single-document shell's toolbar) is another GUI surface over
+  ;; the same registered actions; the DIALOG surface submits an action from a
+  ;; typed form (the OK button goes through cadgui-submit-dialog -> invoke-action).
+  ;; Each is a declared, guard-checked binding to a registered action -- so a
+  ;; ribbon button or dialog that mutated state by another route would be a
+  ;; binding to no action, or no binding at all.
+  (cadgui-register-gui-binding "ribbon/File/New" :new-drawing)
+  (cadgui-register-gui-binding "ribbon/Draw/Line" :draw-line)
+  (cadgui-register-gui-binding "ribbon/Draw/Circle" :draw-circle)
+  (cadgui-register-gui-binding "dialog/add-circle" :add-circle))
 
 (defun cadgui-register-cador-command-sample-args ()
   "Declare sample args for each adapted cador-command action (the *cador-commands*

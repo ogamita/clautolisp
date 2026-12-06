@@ -98,3 +98,36 @@
   (is (plusp (cadgui-invoke-action :entity-count)))
   (is (zerop (cadgui-invoke-action :new-drawing)))
   (is (zerop (cadgui-invoke-action :entity-count))))
+
+(test cadgui-ribbon-and-dialog-bindings-resolve
+  ;; The ribbon + dialog surfaces are other GUI surfaces over the SAME registered
+  ;; actions -- each signal binding names a registered action (guard check (b)).
+  (let ((bindings (cadgui-gui-bindings)))
+    (is (eq :new-drawing (cdr (assoc "ribbon/File/New" bindings :test #'string=))))
+    (is (eq :draw-line   (cdr (assoc "ribbon/Draw/Line" bindings :test #'string=))))
+    (is (eq :draw-circle (cdr (assoc "ribbon/Draw/Circle" bindings :test #'string=))))
+    (is (eq :add-circle  (cdr (assoc "dialog/add-circle" bindings :test #'string=))))))
+
+(test cadgui-dialog-is-a-typed-form-over-an-action
+  ;; A dialog is the GUI-shaped way to supply an action's args: its fields are
+  ;; typed (NAME TYPE DOC) triples and it names the action it submits.
+  (is (member :add-circle-dialog (cadgui-list-dialogs)))
+  (let ((d (cadgui-describe-dialog :add-circle-dialog)))
+    (is (not (null d)))
+    (is (eq :add-circle-dialog (getf d :id)))
+    (is (stringp (getf d :title)))
+    (is (eq :add-circle (getf d :action)))
+    (is (= 3 (length (getf d :fields))))
+    (is (every (lambda (f) (= 3 (length f))) (getf d :fields))))
+  (is (null (cadgui-describe-dialog :no-such-dialog))))
+
+(test cadgui-submit-dialog-invokes-the-action-through-the-entry-point
+  ;; The OK button's route: cadgui-submit-dialog applies the dialog's action to
+  ;; the collected field values through the single entry point. Submitting
+  ;; add-circle with (centre radius) draws one circle.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (is (zerop (cadgui-invoke-action :entity-count)))
+    (cadgui-submit-dialog :add-circle-dialog '(5 5 3))
+    (is (= 1 (cadgui-invoke-action :entity-count))))
+  (signals cadgui-unknown-dialog (cadgui-submit-dialog :no-such-dialog '())))

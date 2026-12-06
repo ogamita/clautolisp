@@ -232,3 +232,76 @@ ARGS is the command's input, as AutoLISP arguments fed to (command ~S ...)."
         collect id))
 
 (cadgui-register-cador-command-actions)   ; adapt the cador command table at load
+
+;;; --- dialogs: typed parameter forms that submit ONE action ------------------
+;;;
+;;; cadgui-action-layer design point 1/3: a dialog's controls are part of the one
+;;; action layer, and get-state reports "open dialogs + fields/values". A dialog
+;;; is the GUI-shaped way to supply an action's args: its FIELDS are the action's
+;;; typed (NAME TYPE DOC) params, so the SAME metadata drives the GUI's widgets,
+;;; an AI / test driver's fill, and the introspection a get-state reports.
+;;; Submitting a dialog is just INVOKE-ACTION with the collected values -- so a
+;;; dialog mutates state only through the one entry point, inside the guard's
+;;; no-back-door invariant. The Qt shell builds + shows the widgets; the model
+;;; side is this registry plus CADGUI-SUBMIT-DIALOG, which is fully
+;;; headless-testable (fill + submit, no Qt).
+
+(defstruct (cadgui-dialog (:conc-name dialog-))
+  (id     nil :type symbol)     ; stable keyword id, e.g. :add-circle-dialog
+  (title  ""  :type string)
+  (action nil :type symbol)     ; the action this dialog submits
+  (fields nil))                 ; ((NAME TYPE DOC) ...), the typed fields to collect
+
+(defvar *cadgui-dialogs* (make-hash-table :test 'eq)
+  "The dialog registry: ID -> CADGUI-DIALOG. Typed parameter forms, each
+submitting ONE registered action through CADGUI-INVOKE-ACTION.")
+
+(define-condition cadgui-unknown-dialog (error)
+  ((id :initarg :id :reader cadgui-unknown-dialog-id))
+  (:report (lambda (c s) (format s "No cadgui dialog ~S." (cadgui-unknown-dialog-id c)))))
+
+(defun cadgui-register-dialog (id &key title action fields)
+  "Register (or replace) dialog ID submitting ACTION (a registered action id).
+FIELDS is a list of (NAME TYPE DOC) the form collects; it defaults to ACTION's
+own typed params -- a dialog is a form over the action's args. Returns ID."
+  (check-type id keyword)
+  (check-type action keyword)
+  (let ((a (gethash action *cadgui-actions*)))
+    (setf (gethash id *cadgui-dialogs*)
+          (make-cadgui-dialog :id id :title (or title (string id)) :action action
+                              :fields (or fields (and a (action-params a))))))
+  id)
+
+(defun cadgui-list-dialogs ()
+  "Ids of all registered dialogs, sorted by name."
+  (sort (loop for d being the hash-values of *cadgui-dialogs* collect (dialog-id d))
+        #'string< :key #'symbol-name))
+
+(defun cadgui-describe-dialog (id)
+  "A plist (:id :title :action :fields) describing dialog ID, or NIL -- the
+structured self-description the GUI builds its widgets from and an AI driver reads
+(each field a (NAME TYPE DOC) triple, the same shape as an action's params)."
+  (let ((d (gethash id *cadgui-dialogs*)))
+    (when d (list :id (dialog-id d) :title (dialog-title d)
+                  :action (dialog-action d) :fields (dialog-fields d)))))
+
+(defun cadgui-submit-dialog (id values)
+  "Submit dialog ID with VALUES (a list, one per field in order): invoke the
+dialog's action with those values through the SINGLE entry point
+(CADGUI-INVOKE-ACTION). THE route the GUI's OK button and an AI / test driver both
+take, so a dialog never mutates state by another path. Signals
+CADGUI-UNKNOWN-DIALOG for an unknown id."
+  (let ((d (gethash id *cadgui-dialogs*)))
+    (unless d (error 'cadgui-unknown-dialog :id id))
+    (apply #'cadgui-invoke-action (dialog-action d) values)))
+
+(defun cadgui-register-builtin-dialogs ()
+  "Register cadgui's built-in dialogs. Idempotent (re-registration replaces)."
+  ;; The Draw > Circle... dialog: centre X/Y + radius, submitting :add-circle --
+  ;; exact parametric geometry, the dialog counterpart to the interactive
+  ;; :draw-circle. Its fields are :add-circle's three required typed params.
+  (cadgui-register-dialog
+   :add-circle-dialog :title "Add Circle" :action :add-circle
+   :fields '((cx real "centre X") (cy real "centre Y") (r real "radius"))))
+
+(cadgui-register-builtin-dialogs)

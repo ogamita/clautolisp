@@ -73,6 +73,10 @@
 #include <QtWidgets/QPlainTextEdit>
 #include <QtWidgets/QMenuBar>
 #include <QtWidgets/QMenu>
+#include <QtWidgets/QToolBar>
+#include <QtWidgets/QDialog>
+#include <QtWidgets/QFormLayout>
+#include <QtWidgets/QDialogButtonBox>
 #include <QtGui/QAction>
 #include <QtGui/QShortcut>
 #include <QtGui/QKeySequence>
@@ -409,6 +413,7 @@ public:
         // the widgets and are deliberately NOT bound. The menu signal STRINGS
         // here mirror the Lisp bindings ("menu/File/New", "menu/Draw/Line", ...).
         buildMenuBar(lay);
+        buildRibbon(lay);                        // a toolbar: the SAME actions, as buttons
         canvas = new Canvas; canvas->setMinimumSize(480, 360);
         cmd = new QLineEdit; cmd->setPlaceholderText("command: e.g. (command \"CIRCLE\" (getpoint) 5.0)");
         lay->addWidget(canvas, 1); lay->addWidget(cmd, 0);
@@ -433,11 +438,60 @@ private:
         QObject::connect(aLine, &QAction::triggered, this, [] { post_action(":draw-line"); });
         QAction *aCircle = draw->addAction("&Circle");           // menu/Draw/Circle -> :draw-circle
         QObject::connect(aCircle, &QAction::triggered, this, [] { post_action(":draw-circle"); });
+        QAction *aCircleDlg = draw->addAction("Circle by &Parameters...");  // dialog/add-circle
+        QObject::connect(aCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
         QObject::connect(aZoom, &QAction::triggered, this, [this] { canvas->zoomExtents(); });
         lay->setMenuBar(mb);
+    }
+    // The RIBBON: a toolbar of the same registered actions, a second GUI surface
+    // over the one action layer. Each model-mutating button posts the SAME
+    // (cadgui-invoke-action ...) form as its menu twin (its "ribbon/..." binding
+    // is declared Lisp-side and guard-checked); Zoom Extents is view-only.
+    void buildRibbon(QVBoxLayout *lay) {
+        auto *tb = new QToolBar("Ribbon", this);
+        QAction *rNew = tb->addAction("New");          // ribbon/File/New -> :new-drawing
+        QObject::connect(rNew, &QAction::triggered, this, [] { post_action(":new-drawing"); });
+        tb->addSeparator();
+        QAction *rLine = tb->addAction("Line");        // ribbon/Draw/Line -> :draw-line
+        QObject::connect(rLine, &QAction::triggered, this, [] { post_action(":draw-line"); });
+        QAction *rCircle = tb->addAction("Circle");    // ribbon/Draw/Circle -> :draw-circle
+        QObject::connect(rCircle, &QAction::triggered, this, [] { post_action(":draw-circle"); });
+        QAction *rCircleDlg = tb->addAction("Circle...");  // dialog/add-circle
+        QObject::connect(rCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
+        tb->addSeparator();
+        QAction *rZoom = tb->addAction("Zoom Extents");    // view only: not bound
+        QObject::connect(rZoom, &QAction::triggered, this, [this] { canvas->zoomExtents(); });
+        lay->addWidget(tb, 0);
+    }
+    // The DIALOG surface: a typed parameter form (centre X/Y + radius) that submits
+    // the :add-circle action. The OK button does NOT touch the model directly: it
+    // posts (cadgui-submit-dialog :add-circle-dialog (list X Y R)) to the runner,
+    // which routes through cadgui-invoke-action -- so the dialog stays inside the
+    // one-entry-point invariant (its "dialog/add-circle" binding is guard-checked).
+    void openAddCircleDialog() {
+        QDialog dlg(this);
+        dlg.setWindowTitle("Add Circle");
+        auto *form = new QFormLayout(&dlg);
+        auto *ex = new QLineEdit("0"); auto *ey = new QLineEdit("0"); auto *er = new QLineEdit("5");
+        form->addRow("Centre X", ex);
+        form->addRow("Centre Y", ey);
+        form->addRow("Radius", er);
+        auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+        form->addRow(bb);
+        QObject::connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+        QObject::connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+        if (dlg.exec() != QDialog::Accepted) return;
+        bool okx = false, oky = false, okr = false;
+        double x = ex->text().toDouble(&okx), y = ey->text().toDouble(&oky), r = er->text().toDouble(&okr);
+        if (!(okx && oky && okr)) { gui_log("add-circle dialog: non-numeric field ignored"); return; }
+        char buf[200];
+        std::snprintf(buf, sizeof buf,
+            "(clautolisp.cadgui:cadgui-submit-dialog :add-circle-dialog (list %.10g %.10g %.10g))",
+            x, y, r);
+        g_cmdQueue.put(Cmd{false, buf});
     }
 };
 

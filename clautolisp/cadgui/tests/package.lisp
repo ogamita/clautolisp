@@ -15,6 +15,8 @@
                 #:cadgui-run-driveability-check #:cadgui-driveability-report
                 #:cadgui-recording-transcript #:cadgui-replay-transcript
                 #:cadgui-transcript-actions
+                #:cadgui-register-dialog #:cadgui-list-dialogs #:cadgui-describe-dialog
+                #:cadgui-submit-dialog #:cadgui-unknown-dialog
                 #:cadgui-make-workspace #:cadgui-workspace-docs #:cadgui-open-document
                 #:cadgui-doc-supply-point #:cadgui-doc-host #:cadgui-workspace-start
                 #:cadgui-workspace-serve #:cadgui-workspace-run #:cadgui-workspace-shutdown

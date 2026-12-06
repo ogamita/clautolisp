@@ -248,9 +248,33 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   =...-eval-command-routes-typed-text= routes a typed form; =...-rejects-unknown-and-non-feedable=
   checks the two error paths); shell compiles + links; --mdidemo / --mdi headless
   render OK.
-- NEXT in this issue: wire the ribbon/dialog surfaces through the action layer as
-  they are built, each declaring its binding in =*cadgui-gui-bindings*=; and extend
-  the driveability guard's coverage to the workspace dispatch route.
+- DONE (2026-12-06, 2.5.46): the RIBBON and DIALOG surfaces are wired through the
+  action layer, completing design point 1's "ribbon button / dialog control"
+  surfaces. RIBBON: the single-document shell gained a toolbar (New / Line /
+  Circle / Circle... / Zoom Extents) -- a second GUI surface over the SAME
+  registered actions, each model-mutating button posting the same
+  =(cadgui-invoke-action ...)= form as its menu twin, with new guard-checked
+  ="ribbon/..."= bindings. DIALOG: a new typed-parameter-form abstraction
+  (actions.lisp) -- a =cadgui-dialog= is the GUI-shaped way to supply an action's
+  args, its FIELDS being typed (NAME TYPE DOC) triples (defaulting to the action's
+  params). =cadgui-register-dialog= / =-list-dialogs= / =-describe-dialog= /
+  =-submit-dialog= plus the built-in =:add-circle-dialog= (centre X/Y + radius ->
+  :add-circle). =cadgui-submit-dialog= applies the dialog's action to the
+  collected values through the ONE entry point, so a dialog's OK button never
+  mutates by another route (binding ="dialog/add-circle"= -> :add-circle,
+  guard-checked). get-state now reports :DIALOGS (id/title/action/fields), the
+  "open dialogs + fields/values" introspection the design calls for, so an AI /
+  test driver can fill + submit a dialog with no Qt. Shell (cadgui-shell.cpp):
+  MainWindow builds the ribbon toolbar and an "Add Circle" QDialog (QFormLayout +
+  OK/Cancel) whose OK posts =(cadgui-submit-dialog :add-circle-dialog (list X Y R))=.
+  Verified: cadgui suite 252/100% (new tests: ribbon/dialog bindings resolve; a
+  dialog is a typed form over its action; submit draws one circle through the
+  entry point; unknown dialog signals); the shell compiles + links; --render /
+  --demo render OK.
+- NEXT in this issue: extend the driveability guard's coverage check (c) to the
+  workspace dispatch route and the dialog submit route (today it self-drives only
+  the single-session CADGUI-INVOKE-ACTION); wire the ribbon/dialog surfaces into
+  the MDI windows too.
 
 * Where it sits, what it reuses
 
@@ -271,7 +295,9 @@ the alfe protocol as seeds.
       command line + File/Draw menu via =cadgui-invoke-action=) and the MDI
       multi-window shell (2.5.45, per-document command line + Draw menu via the
       workspace-scoped =cadgui-workspace-invoke-action=), with no direct-eval
-      back-door. Completes once the ribbon/dialog surfaces are wired the same way.
+      back-door. The single-document shell's ribbon toolbar + Add-Circle dialog are
+      wired the same way (2.5.46). Completes once those surfaces reach the MDI
+      windows too and the guard's coverage check spans the workspace / dialog routes.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)
