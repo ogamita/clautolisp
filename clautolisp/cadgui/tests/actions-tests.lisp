@@ -503,3 +503,21 @@
       (is (member '(20d0 0d0 22d0 0d0) pts :test #'equal))    ; column 2 (+20 X)
       (is (member '(0d0 5d0 2d0 5d0) pts :test #'equal))      ; row 1 (+5 Y)
       (is (member '(20d0 5d0 22d0 5d0) pts :test #'equal))))) ; row 1, column 2
+
+(test cadgui-array-polar-action-copies-around-a-centre
+  ;; Polar ARRAY: select the line (0,0)-(2,0), centre (0,0), 4 items over a 360 fill.
+  ;; The original holds the first position and three rotated copies fill the circle,
+  ;; so four entities result. (The rotation math itself is covered by the :rotate
+  ;; test; here the count and the kept original verify the polar array dispatched.)
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 2 0)
+    (let* ((clicks (list "P" (cadgui-point-line 1 0) ""  ; pick the line, end selection
+                         (cadgui-point-line 0 0)          ; centre of the array
+                         "4"                               ; item count (incl. original)
+                         "360"))                           ; fill angle (whole circle)
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :array-polar))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 4 (length pts)))                               ; original + 3 copies
+      (is (member '(0d0 0d0 2d0 0d0) pts :test #'equal))))) ; original kept, first position

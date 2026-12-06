@@ -253,6 +253,14 @@ the number of rows, the number of columns, the row spacing and the column spacin
 Copies fill the rows x columns grid (the original holds cell (0,0)); row spacing
 offsets along +Y, column spacing along +X. Reuses cador's %cmd-classic-array +
 %rect-array.")
+(defparameter +cadgui-array-polar-command+
+  (%cadgui-select-then-command "ARRAYPOLAR" "(getpoint)" "\"_I\"" "(getreal)" "\"_F\"" "(getreal)" "\"_X\"")
+  "The :array-polar action's AutoLISP: the interactive selection loop builds SS, then
+ARRAYPOLAR arrays it around a centre point (getpoint) -- _I the item count (getreal,
+including the original) and _F the fill angle in degrees (getreal), then _X exits the
+option loop. The original holds the first position; the remaining items are spaced
+evenly around the centre (over the whole circle for a 360 fill). Reuses cador's
+%cmd-arraypolar + %polar-array.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -434,6 +442,12 @@ offsets along +Y, column spacing along +X. Reuses cador's %cmd-classic-array +
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-array-rect-command+))
    :gui-command (lambda () +cadgui-array-rect-command+))
+  (cadgui-register-action
+   :array-polar :category :modify
+   :doc "Start the interactive polar ARRAY command on the active drawing: select objects (click to pick, or drag a window/crossing box), then a centre point (getpoint), the item count (getreal, including the original) and the fill angle in degrees (getreal); the items are spaced evenly around the centre. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-array-polar-command+))
+   :gui-command (lambda () +cadgui-array-polar-command+))
   ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
   ;; action layer. get-state already REPORTS the sysvars; this is the write side.
   (cadgui-register-action
