@@ -802,6 +802,28 @@ public:
             idx, wx, wy);
         eval_str(form);
     }
+    // Fit the view to this document's geometry (View menu). Computes the bounding
+    // box from the prims the canvas already holds (read under the lock, same as
+    // paintEvent) -- no Lisp call, so it is safe on the Qt thread. Keeps the
+    // current view when the document is empty.
+    void zoomExtents() {
+        std::vector<Prim> prims;
+        if (idx >= 0 && idx < (int)g_mdidocs.size() && g_mdidocs[idx]) {
+            std::lock_guard<std::mutex> g(g_mdidocs[idx]->mutex); prims = g_mdidocs[idx]->prims;
+        }
+        bool any = false; double x0=0, y0=0, x1=0, y1=0;
+        for (const Prim &pr : prims)
+            for (size_t i = 0; i + 1 < pr.pts.size(); i += 2) {
+                double x = pr.pts[i], y = pr.pts[i+1];
+                if (!any) { x0 = x1 = x; y0 = y1 = y; any = true; }
+                else { x0 = std::min(x0,x); y0 = std::min(y0,y); x1 = std::max(x1,x); y1 = std::max(y1,y); }
+            }
+        if (any && width() > 0 && height() > 0) {
+            view.fit(x0, y0, x1, y1, width(), height(), 28);
+            viewReady = true;
+            update();
+        }
+    }
 protected:
     void mousePressEvent(QMouseEvent *e) override {
         if (e->button() == Qt::LeftButton) {
@@ -886,19 +908,26 @@ public:
     MdiCanvas *canvas; QLineEdit *cmd; int idx;
     DocWindow(int i) : idx(i) {
         auto *lay = new QVBoxLayout(this); lay->setContentsMargins(0,0,0,0); lay->setSpacing(0);
+        // The per-window menu bar: like the single-document shell, every
+        // MODEL-MUTATING item dispatches a registered action -- but through the
+        // WORKSPACE route (cadgui-workspace-invoke-action), which feeds the
+        // command text to THIS window's document so it runs on that document's
+        // scheduler context. The Lisp bindings for these signals ("mdi-menu/...",
+        // "mdi-command-line-submit") are declared in
+        // cadgui-register-builtin-driveability; the guard enforces each names a
+        // registered action. Document lifecycle (New/Close document) and view-only
+        // items (Zoom Extents) / Quit do not mutate a document model, so they act
+        // on the workspace / widgets directly and are not bound.
+        buildMenuBar(lay);
         canvas = new MdiCanvas; canvas->idx = i;
         cmd = new QLineEdit; cmd->setPlaceholderText("command, e.g. (command \"LINE\" (getpoint) (getpoint))");
         lay->addWidget(canvas, 1); lay->addWidget(cmd, 0);
         QObject::connect(cmd, &QLineEdit::returnPressed, this, [this] {
             std::string s = cmd->text().toStdString(); cmd->clear();
             if (s.empty()) return;
-            // feed the TYPED command to this document (escape embedded quotes)
-            std::string esc; for (char c : s) { if (c=='"'||c=='\\') esc.push_back('\\'); esc.push_back(c); }
             gui_log("doc " + std::to_string(idx) + " command: " + s);
-            if (idx >= 0 && idx < 16) g_docInCommand[idx].store(true);   // a command is now running -> allow crosshair
-            std::string form = "(clautolisp.cadgui:cadgui-doc-feed *mdi-ws* (aref *mdi-docs* "
-                               + std::to_string(idx) + ") \"" + esc + "\")";
-            eval_str(form.c_str());
+            // "mdi-command-line-submit" -> :eval-command, carrying the typed text.
+            postDocEvalCommand(s);
         });
         // Cmd/Ctrl+N: open a new document window; Cmd/Ctrl+W: close this one.
         // QKeySequence::New/Close are the standard sequences (Cmd+N / Cmd+W on
@@ -909,6 +938,48 @@ public:
         QObject::connect(newSc, &QShortcut::activated, this, [] { cadgui_mdi_new_document(); });
         auto *closeSc = new QShortcut(QKeySequence::Close, this);
         QObject::connect(closeSc, &QShortcut::activated, this, [this] { cadgui_mdi_close_document(idx); });
+    }
+private:
+    // Dispatch a no-argument document-feedable action against THIS window's
+    // document through the workspace action layer. A command is about to run, so
+    // mark the document in-command (lets the canvas show the picking crosshair).
+    void postDocAction(const char *keyword) {
+        if (idx >= 0 && idx < 16) g_docInCommand[idx].store(true);
+        std::string form = "(clautolisp.cadgui:cadgui-workspace-invoke-action *mdi-ws* (aref *mdi-docs* "
+                           + std::to_string(idx) + ") " + keyword + ")";
+        eval_str(form.c_str());
+    }
+    // The command line: :eval-command carrying the typed AutoLISP (escaped as a
+    // Lisp string literal), dispatched against THIS window's document.
+    void postDocEvalCommand(const std::string &s) {
+        if (idx >= 0 && idx < 16) g_docInCommand[idx].store(true);
+        std::string esc; for (char c : s) { if (c=='"'||c=='\\') esc.push_back('\\'); esc.push_back(c); }
+        std::string form = "(clautolisp.cadgui:cadgui-workspace-invoke-action *mdi-ws* (aref *mdi-docs* "
+                           + std::to_string(idx) + ") :eval-command \"" + esc + "\")";
+        eval_str(form.c_str());
+    }
+    void buildMenuBar(QVBoxLayout *lay) {
+        auto *mb = new QMenuBar(this);
+        QMenu *file = mb->addMenu("&File");
+        QAction *aNew = file->addAction("&New Document");       // lifecycle: not bound
+        aNew->setShortcut(QKeySequence::New);
+        QObject::connect(aNew, &QAction::triggered, this, [] { cadgui_mdi_new_document(); });
+        QAction *aClose = file->addAction("&Close Document");   // lifecycle: not bound
+        aClose->setShortcut(QKeySequence::Close);
+        QObject::connect(aClose, &QAction::triggered, this, [this] { cadgui_mdi_close_document(idx); });
+        file->addSeparator();
+        QAction *aQuit = file->addAction("&Quit");              // app/view only: not bound
+        aQuit->setShortcut(QKeySequence::Quit);
+        QObject::connect(aQuit, &QAction::triggered, this, [] { QApplication::quit(); });
+        QMenu *draw = mb->addMenu("&Draw");
+        QAction *aLine = draw->addAction("&Line");              // mdi-menu/Draw/Line -> :draw-line
+        QObject::connect(aLine, &QAction::triggered, this, [this] { postDocAction(":draw-line"); });
+        QAction *aCircle = draw->addAction("&Circle");          // mdi-menu/Draw/Circle -> :draw-circle
+        QObject::connect(aCircle, &QAction::triggered, this, [this] { postDocAction(":draw-circle"); });
+        QMenu *view = mb->addMenu("&View");
+        QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
+        QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
+        lay->setMenuBar(mb);
     }
 };
 

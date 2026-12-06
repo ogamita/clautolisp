@@ -211,6 +211,43 @@ Non-blocking."
   "Feed a world point (X,Y) for DOC through the multiplexing driver."
   (cadgui-doc-feed workspace doc (cadgui-point-line x y)))
 
+;;; --- the MDI workspace dispatch: the action layer, per document -------------
+;;;
+;;; The single-session CADGUI-INVOKE-ACTION (actions.lisp) runs an action's fn
+;;; against *cadgui-session* -- fine when one document owns the whole process. In
+;;; the MDI workspace a command must instead run INSIDE its document's scheduler
+;;; context (so its getpoints park on THAT document's canvas and interleave with
+;;; its siblings), which only the document's own command loop, fed a line, can do.
+;;; So the MDI analogue does not call the fn: it RENDERS the action to AutoLISP
+;;; command text (the action's GUI-COMMAND) and feeds it to the target document.
+;;; This is THE single state-mutating route for the MDI GUI -- the per-window
+;;; command line and the Draw menus both go through here -- and the driveability
+;;; guard still enforces that every declared GUI binding names a registered
+;;; action. An action with no GUI-COMMAND (a pure query / session-level op like
+;;; :entity-count or :new-drawing) is not document-feedable and signals.
+
+(defun cadgui-workspace-invoke-action (workspace doc id &rest args)
+  "Invoke document-feedable action ID (with ARGS) against DOC in WORKSPACE -- THE
+single MDI dispatch entry point for the GUI. Renders ID to AutoLISP command text
+via the action's GUI-COMMAND and feeds it to DOC's command loop through the
+multiplexing driver (CADGUI-DOC-FEED), so it runs on DOC's own scheduler context:
+its getpoints park on DOC's canvas and interleave with the other documents.
+Non-blocking (the driver's DRIVE-STEP consumes the resulting work). Returns the
+command text fed. Signals CADGUI-UNKNOWN-ACTION for an unknown id, or
+CADGUI-ACTION-NOT-FEEDABLE for an action that is not document-feedable.
+Records dispatch into *CADGUI-ACTION-COVERAGE* / *CADGUI-TRANSCRIPT* when bound,
+exactly like the single-session CADGUI-INVOKE-ACTION, so coverage and record/replay
+hang off this route too."
+  (let ((a (gethash id *cadgui-actions*)))
+    (unless a (error 'cadgui-unknown-action :id id))
+    (let ((renderer (action-gui-command a)))
+      (unless renderer (error 'cadgui-action-not-feedable :id id))
+      (when *cadgui-action-coverage* (setf (gethash id *cadgui-action-coverage*) t))
+      (when *cadgui-transcript* (push (list* :invoke id args) (cdr *cadgui-transcript*)))
+      (let ((text (apply renderer args)))
+        (cadgui-doc-feed workspace doc text)
+        text))))
+
 (defun cadgui-workspace-launch (workspace doc)
   "Kick DOC's evaluation without waiting (the driver's DRIVE-STEP consumes the
 resulting park). Start documents one at a time -- launch, then DRIVE-STEP its

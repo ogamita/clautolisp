@@ -21,7 +21,13 @@
   (params   nil)                  ; ((NAME TYPE DOC) ...), for introspection
   (doc      ""  :type string)
   (category nil :type symbol)     ; :draw :edit :view :select :query :script ...
-  (fn       nil))                 ; the implementation: (apply fn args)
+  (fn       nil)                  ; the SINGLE-SESSION implementation: (apply fn args)
+  ;; GUI-COMMAND: NIL, or a function of the action's ARGS returning the AutoLISP
+  ;; command TEXT the MDI workspace dispatch feeds to a document's command loop
+  ;; (CADGUI-WORKSPACE-INVOKE-ACTION). An action is "document-feedable" iff this
+  ;; is non-NIL -- i.e. it can run inside a scheduler document context (where its
+  ;; getpoints park on that document's canvas), not only on the single session.
+  (gui-command nil))
 
 (defvar *cadgui-actions* (make-hash-table :test 'eq)
   "The action registry: ID -> CADGUI-ACTION. The single surface the GUI, the
@@ -31,6 +37,13 @@ introspect (CADGUI-LIST-ACTIONS / CADGUI-DESCRIBE-ACTION).")
 (define-condition cadgui-unknown-action (error)
   ((id :initarg :id :reader cadgui-unknown-action-id))
   (:report (lambda (c s) (format s "No cadgui action ~S." (cadgui-unknown-action-id c)))))
+
+(define-condition cadgui-action-not-feedable (error)
+  ((id :initarg :id :reader cadgui-action-not-feedable-id))
+  (:report (lambda (c s)
+             (format s "cadgui action ~S is not document-feedable (no GUI command ~
+text); it cannot be invoked against an MDI document."
+                     (cadgui-action-not-feedable-id c)))))
 
 (defvar *cadgui-action-coverage* nil
   "NIL (off) or a hash-table that CADGUI-INVOKE-ACTION records each invoked action
@@ -42,14 +55,18 @@ coverage is tied to REAL dispatch through the single entry point, not a hand lis
 newest first -- the record/replay transcript (slice E). CADGUI-INVOKE-ACTION
 pushes to it when it is non-nil; CADGUI-RECORDING-TRANSCRIPT binds and reads it.")
 
-(defun cadgui-register-action (id &key params (doc "") category fn)
+(defun cadgui-register-action (id &key params (doc "") category fn gui-command)
   "Register (or replace) the action ID (a keyword). PARAMS is a list of
-(NAME TYPE DOC) for introspection; FN is the implementation. Returns ID."
+(NAME TYPE DOC) for introspection; FN is the single-session implementation.
+GUI-COMMAND, when supplied, is a function of the action's ARGS returning the
+AutoLISP command text the MDI workspace dispatch feeds to a document (making the
+action document-feedable). Returns ID."
   (check-type id keyword)
   (check-type fn (or function symbol))
+  (check-type gui-command (or null function symbol))
   (setf (gethash id *cadgui-actions*)
         (make-cadgui-action :id id :params params :doc (or doc "")
-                            :category category :fn fn))
+                            :category category :fn fn :gui-command gui-command))
   id)
 
 (defun cadgui-invoke-action (id &rest args)
@@ -83,6 +100,21 @@ structured self-description an AI driver reads to discover what is possible."
 
 ;;; --- the built-in actions: the existing cadgui operations, registered once ---
 
+;; The AutoLISP a Draw-menu action issues. Factored so the single-session fn and
+;; the MDI command-text renderer stay the ONE source of truth. Both commands read
+;; their geometry INTERACTIVELY: getpoint / getdist park on the active canvas (in
+;; the single session, on the runner thread's input hook; in the MDI workspace, on
+;; the document's scheduler context). NB cador's (command ...) is token-based --
+;; (command "LINE") with no tokens draws nothing -- so the getpoints are what make
+;; the menu interactive.
+(defparameter +cadgui-draw-line-command+
+  "(command \"LINE\" (getpoint) (getpoint))"
+  "The :draw-line action's AutoLISP: LINE reading its two endpoints via getpoint.")
+(defparameter +cadgui-draw-circle-command+
+  "(command \"CIRCLE\" (getpoint) (getdist))"
+  "The :draw-circle action's AutoLISP: CIRCLE reading its centre (getpoint) and
+radius (getdist) interactively from the canvas.")
+
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
   (cadgui-register-action
@@ -106,7 +138,9 @@ structured self-description an AI driver reads to discover what is possible."
    :eval-command :category :script
    :doc "Evaluate STRING as AutoLISP against the active drawing; returns the new scene entity count."
    :params '((string string "an AutoLISP form to evaluate"))
-   :fn (lambda (string) (cadgui-eval-command string)))
+   :fn (lambda (string) (cadgui-eval-command string))
+   ;; feedable: the command TEXT a document runs IS the string argument.
+   :gui-command (lambda (string) string))
   (cadgui-register-action
    :entity-count :category :query
    :doc "Number of drawable primitives currently in the scene."
@@ -129,14 +163,16 @@ structured self-description an AI driver reads to discover what is possible."
    :fn (lambda () (cadgui-start) (cadgui-entity-count)))
   (cadgui-register-action
    :draw-line :category :draw
-   :doc "Start the interactive LINE command on the active drawing; it reads its points from the canvas. Returns the new scene entity count."
+   :doc "Start the interactive LINE command on the active drawing; it reads its two endpoints from the canvas (getpoint). Returns the new scene entity count."
    :params '()
-   :fn (lambda () (cadgui-eval-command "(command \"LINE\")")))
+   :fn (lambda () (cadgui-eval-command +cadgui-draw-line-command+))
+   :gui-command (lambda () +cadgui-draw-line-command+))
   (cadgui-register-action
    :draw-circle :category :draw
-   :doc "Start the interactive CIRCLE command on the active drawing; it reads centre + radius from the canvas. Returns the new scene entity count."
+   :doc "Start the interactive CIRCLE command on the active drawing; it reads centre (getpoint) + radius (getdist) from the canvas. Returns the new scene entity count."
    :params '()
-   :fn (lambda () (cadgui-eval-command "(command \"CIRCLE\")"))))
+   :fn (lambda () (cadgui-eval-command +cadgui-draw-circle-command+))
+   :gui-command (lambda () +cadgui-draw-circle-command+)))
 
 (cadgui-register-builtin-actions)         ; populate the registry at load time
 
@@ -159,15 +195,20 @@ structured self-description an AI driver reads to discover what is possible."
 (upcased). Shared by the action registration and the guard's sample args."
   (intern (concatenate 'string "CMD-" (string-upcase name)) :keyword))
 
-(defun %cadgui-run-cador-command (name args)
-  "Run cador command NAME against the active drawing, feeding ARGS -- a string of
+(defun %cador-command-text (name args)
+  "The AutoLISP command text for cador command NAME with ARGS -- a string of
 AutoLISP arguments appended to (command \"NAME\" ...). Empty ARGS just issues the
-command (it then reads from the active input channel, or cancels at end of input).
-Returns the new scene entity count (the regen signal), like CADGUI-EVAL-COMMAND."
-  (cadgui-eval-command
-   (if (and args (plusp (length args)))
-       (format nil "(command ~S ~A)" name args)
-       (format nil "(command ~S)" name))))
+command. The ONE source of truth for both the single-session fn and the MDI
+command-text renderer of a :cmd-<NAME> action."
+  (if (and args (plusp (length args)))
+      (format nil "(command ~S ~A)" name args)
+      (format nil "(command ~S)" name)))
+
+(defun %cadgui-run-cador-command (name args)
+  "Run cador command NAME against the active drawing, feeding ARGS. Empty ARGS
+just issues the command (it then reads from the active input channel, or cancels
+at end of input). Returns the new scene entity count, like CADGUI-EVAL-COMMAND."
+  (cadgui-eval-command (%cador-command-text name args)))
 
 (defun cadgui-register-cador-command-actions ()
   "Register one cadgui action per cador command (CLAUTOLISP.CADOR:CADOR-COMMAND-NAMES),
@@ -183,7 +224,11 @@ ARGS is the command's input, as AutoLISP arguments fed to (command ~S ...)."
             :params '((args string
                        "the command's input, as AutoLISP args to (command ...); empty issues the command alone"))
             :fn (let ((cmd name))
-                  (lambda (&optional (args "")) (%cadgui-run-cador-command cmd args))))
+                  (lambda (&optional (args "")) (%cadgui-run-cador-command cmd args)))
+            ;; feedable in the MDI workspace too: the renderer returns the same
+            ;; (command "NAME" ARGS) text, fed to the target document's loop.
+            :gui-command (let ((cmd name))
+                           (lambda (&optional (args "")) (%cador-command-text cmd args))))
         collect id))
 
 (cadgui-register-cador-command-actions)   ; adapt the cador command table at load

@@ -79,7 +79,15 @@ An action with neither sample args here nor a test that dispatches it is :untest
   (cadgui-register-action-sample-args :draw-circle '())
   (cadgui-register-gui-binding "menu/File/New" :new-drawing)
   (cadgui-register-gui-binding "menu/Draw/Line" :draw-line)
-  (cadgui-register-gui-binding "menu/Draw/Circle" :draw-circle))
+  (cadgui-register-gui-binding "menu/Draw/Circle" :draw-circle)
+  ;; The MDI multi-window shell: each per-document window's command line and Draw
+  ;; menu dispatch the SAME registered actions, but through the workspace route
+  ;; (cadgui-workspace-invoke-action), which feeds the command text to that
+  ;; document's loop. The signals are namespaced "mdi-..." so they are distinct
+  ;; GUI entry points, each still naming a registered (and here, feedable) action.
+  (cadgui-register-gui-binding "mdi-command-line-submit" :eval-command)
+  (cadgui-register-gui-binding "mdi-menu/Draw/Line" :draw-line)
+  (cadgui-register-gui-binding "mdi-menu/Draw/Circle" :draw-circle))
 
 (defun cadgui-register-cador-command-sample-args ()
   "Declare sample args for each adapted cador-command action (the *cador-commands*

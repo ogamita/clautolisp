@@ -45,6 +45,8 @@
    #:cadgui-describe-action
    #:cadgui-unknown-action
    #:cadgui-unknown-action-id
+   #:cadgui-action-not-feedable
+   #:cadgui-action-not-feedable-id
    ;; Driveability guard (slice D): the CHECKED invariant that every action is
    ;; registered + reachable only via invoke-action + headlessly driven.
    #:*cadgui-gui-bindings*
@@ -78,6 +80,7 @@
    #:cadgui-workspace-run
    #:cadgui-doc-feed
    #:cadgui-doc-feed-point
+   #:cadgui-workspace-invoke-action
    #:cadgui-workspace-launch
    #:cadgui-workspace-drive-step
    #:cadgui-document-run-command

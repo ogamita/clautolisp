@@ -216,10 +216,41 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   invoking :new-drawing through the entry point resets to an empty drawing); the
   shell compiles + links, and --render and --demo both render OK (--demo: 6 prims,
   1 selected -- the entmake + entsel ran through the action layer).
-- NEXT in this issue: extend the action-layer GUI wiring to the MDI workspace
-  (a workspace-scoped dispatch so a per-document menu/command routes through
-  invoke-action against the active document's host), and to ribbon/dialog
-  surfaces as they are built, each declaring its binding in =*cadgui-gui-bindings*=.
+- DONE (2026-12-06, 2.5.45): the MDI multi-window shell's per-document menus +
+  command line are wired through the action layer, via a new WORKSPACE-scoped
+  dispatch. Because an MDI command must run INSIDE its document's scheduler
+  context (so its getpoints park on THAT document's canvas and interleave with
+  the siblings), the single-session =cadgui-invoke-action= (which runs an action's
+  fn against =*cadgui-session*=) does not fit; instead =cadgui-workspace-invoke-action=
+  (multidoc.lisp) RENDERS the action to AutoLISP command text and feeds it to the
+  target document's loop (=cadgui-doc-feed=). To support this, actions gained a
+  =gui-command= slot -- a function of the action's args returning that command
+  text -- set for the document-feedable actions (=:eval-command= passes its string
+  through; =:draw-line= / =:draw-circle= issue the interactive LINE / CIRCLE forms;
+  every =:cmd-<NAME>= adapter renders =(command "NAME" ARGS)=). An action with no
+  =gui-command= (a pure query / session op like =:entity-count= / =:new-drawing=)
+  is not document-feedable and signals =cadgui-action-not-feedable=. New MDI GUI
+  bindings (="mdi-command-line-submit"= -> :eval-command, ="mdi-menu/Draw/Line"= ->
+  :draw-line, ="mdi-menu/Draw/Circle"= -> :draw-circle) are declared + guard-checked.
+  Shell (cadgui-shell.cpp): each DocWindow gained a menu bar (File: New/Close
+  Document, Quit; Draw: Line/Circle; View: Zoom Extents); its command line and
+  Draw menu dispatch through =cadgui-workspace-invoke-action= against that window's
+  document; document lifecycle + Zoom Extents (now a real bbox fit) stay direct.
+  BUGFIX along the way: the 2.5.44 =:draw-line= / =:draw-circle= issued a bare
+  =(command "LINE")= / =(command "CIRCLE")=, but cador's (command ...) is
+  token-based -- with no tokens it draws nothing -- so the menu items were no-ops;
+  they now issue the interactive getpoint/getdist forms (factored into
+  =+cadgui-draw-line-command+= / =+cadgui-draw-circle-command+=, the one source of
+  truth for both the single-session fn and the MDI renderer). Verified: cadgui
+  suite 237/100% (three new multidoc tests:
+  =cadgui-workspace-invoke-action-feeds-a-document-through-the-action-layer= drives
+  :draw-line to draw one line in the target document;
+  =...-eval-command-routes-typed-text= routes a typed form; =...-rejects-unknown-and-non-feedable=
+  checks the two error paths); shell compiles + links; --mdidemo / --mdi headless
+  render OK.
+- NEXT in this issue: wire the ribbon/dialog surfaces through the action layer as
+  they are built, each declaring its binding in =*cadgui-gui-bindings*=; and extend
+  the driveability guard's coverage to the workspace dispatch route.
 
 * Where it sits, what it reuses
 
@@ -235,11 +266,12 @@ the alfe protocol as seeds.
       (Built-ins are; the =*cador-commands*= adapter (2.5.42) registers every
       cador command, so the whole engine command table is now actions.)
 - [-] GUI widgets mutate state ONLY via =invoke-action= (guard enforces). The
-      guard + =*cadgui-gui-bindings*= enforce it for declared bindings. The live
-      single-document shell is now fully wired this way (2.5.44): command line and
-      the File/Draw menu bar all dispatch through =cadgui-invoke-action=, no
-      direct-eval back-door. Completes once the MDI workspace surfaces (per-doc
-      menus/commands) and the ribbon/dialogs are wired the same way.
+      guard + =*cadgui-gui-bindings*= enforce it for declared bindings. BOTH live
+      shells are now fully wired this way: the single-document shell (2.5.44,
+      command line + File/Draw menu via =cadgui-invoke-action=) and the MDI
+      multi-window shell (2.5.45, per-document command line + Draw menu via the
+      workspace-scoped =cadgui-workspace-invoke-action=), with no direct-eval
+      back-door. Completes once the ribbon/dialog surfaces are wired the same way.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

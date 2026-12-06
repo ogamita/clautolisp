@@ -405,3 +405,75 @@
                (is (equal '(0d0 0d0 5d0 5d0) (sixth (first sa))))
                (is (equal '(0d0 0d0 9d0 9d0) (sixth (first sb))))))
         (cadgui-workspace-shutdown ws)))))
+
+(test cadgui-workspace-invoke-action-feeds-a-document-through-the-action-layer
+  ;; The MDI dispatch route (the per-window menu / command line): a registered,
+  ;; document-feedable action is invoked against a document through
+  ;; cadgui-workspace-invoke-action, which renders it to AutoLISP command text and
+  ;; feeds it to THAT document's loop -- so it runs on the document's own scheduler
+  ;; context (its getpoints park on its canvas), exactly like a typed command.
+  (let* ((ws (cadgui-make-workspace))
+         (da (cadgui-open-document ws :a #'cadgui-document-command-loop)))
+    (unwind-protect
+         (progn
+           (cadgui-workspace-launch ws da)
+           (is (eq :park (cadgui-workspace-drive-step ws)))    ; reading a command
+           ;; "Draw > Line" (menu or command line) invoked through the action layer
+           (let ((text (cadgui-workspace-invoke-action ws da :draw-line)))
+             (is (search "LINE" text)))                        ; rendered to (command "LINE" ...)
+           (is (eq :input (cadgui-workspace-drive-step ws)))   ; run it -> getpoint #1
+           (is (eq :park (cadgui-workspace-drive-step ws)))
+           (cadgui-doc-feed-point ws da 0 0)
+           (is (eq :input (cadgui-workspace-drive-step ws)))   ; -> getpoint #2
+           (is (eq :park (cadgui-workspace-drive-step ws)))
+           (cadgui-doc-feed-point ws da 5 5)
+           (is (eq :input (cadgui-workspace-drive-step ws)))   ; LINE draws, loop reads next
+           (is (eq :park (cadgui-workspace-drive-step ws)))
+           (cadgui-doc-feed ws da :eof)
+           (is (eq :input (cadgui-workspace-drive-step ws)))
+           (is (eq :done (cadgui-workspace-drive-step ws)))
+           ;; the action, dispatched through the workspace route, drew one line in
+           ;; THIS document's model
+           (is (= 1 (length (cadgui-doc-display-list da))))
+           (is (equal '(0d0 0d0 5d0 5d0) (sixth (first (cadgui-doc-display-list da))))))
+      (cadgui-workspace-shutdown ws))))
+
+(test cadgui-workspace-invoke-action-eval-command-routes-typed-text
+  ;; The MDI command line: "mdi-command-line-submit" -> :eval-command carries the
+  ;; typed AutoLISP straight through (the renderer returns its string argument).
+  (let* ((ws (cadgui-make-workspace))
+         (da (cadgui-open-document ws :a #'cadgui-document-command-loop)))
+    (unwind-protect
+         (progn
+           (cadgui-workspace-launch ws da)
+           (is (eq :park (cadgui-workspace-drive-step ws)))
+           (let ((text (cadgui-workspace-invoke-action
+                        ws da :eval-command "(command \"LINE\" (getpoint) (getpoint))")))
+             (is (string= "(command \"LINE\" (getpoint) (getpoint))" text)))
+           (is (eq :input (cadgui-workspace-drive-step ws)))
+           (is (eq :park (cadgui-workspace-drive-step ws)))
+           (cadgui-doc-feed-point ws da 1 1)
+           (is (eq :input (cadgui-workspace-drive-step ws)))
+           (is (eq :park (cadgui-workspace-drive-step ws)))
+           (cadgui-doc-feed-point ws da 4 2)
+           (is (eq :input (cadgui-workspace-drive-step ws)))
+           (is (eq :park (cadgui-workspace-drive-step ws)))
+           (cadgui-doc-feed ws da :eof)
+           (is (eq :input (cadgui-workspace-drive-step ws)))
+           (is (eq :done (cadgui-workspace-drive-step ws)))
+           (is (= 1 (length (cadgui-doc-display-list da)))))
+      (cadgui-workspace-shutdown ws))))
+
+(test cadgui-workspace-invoke-action-rejects-unknown-and-non-feedable
+  ;; The route is guarded: an unknown id signals cadgui-unknown-action, and a
+  ;; registered-but-not-document-feedable action (a pure query / session op with
+  ;; no GUI command, e.g. :entity-count) signals cadgui-action-not-feedable.
+  (let* ((ws (cadgui-make-workspace))
+         (da (cadgui-open-document ws :a #'cadgui-document-command-loop)))
+    (unwind-protect
+         (progn
+           (signals cadgui-unknown-action
+             (cadgui-workspace-invoke-action ws da :no-such-action))
+           (signals cadgui-action-not-feedable
+             (cadgui-workspace-invoke-action ws da :entity-count)))
+      (cadgui-workspace-shutdown ws))))

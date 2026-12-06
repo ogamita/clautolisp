@@ -19,6 +19,7 @@
                 #:cadgui-doc-supply-point #:cadgui-doc-host #:cadgui-workspace-start
                 #:cadgui-workspace-serve #:cadgui-workspace-run #:cadgui-workspace-shutdown
                 #:cadgui-doc-feed #:cadgui-doc-feed-point #:cadgui-workspace-launch
+                #:cadgui-workspace-invoke-action #:cadgui-action-not-feedable
                 #:cadgui-workspace-drive-step #:cadgui-document-command-loop
                 #:cadgui-doc-display-list #:cadgui-workspace-all-finished-p
                 #:cadgui-close-document #:cadgui-workspace-document-keys
