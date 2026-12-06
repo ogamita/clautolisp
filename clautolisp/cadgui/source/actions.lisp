@@ -245,6 +245,14 @@ the pick point, and the piece under the pick is removed. Reuses cador's %cmd-tri
 other object is a boundary, so EXTEND takes just the object pick (entsel): the END of
 the picked LINE nearest the pick is lengthened until it meets the nearest boundary in
 that direction. Reuses cador's %cmd-extend + %extend-line.")
+(defparameter +cadgui-array-rect-command+
+  (%cadgui-select-then-command "-ARRAY" "\"_R\"" "(getreal)" "(getreal)" "(getreal)" "(getreal)")
+  "The :array-rect action's AutoLISP: the interactive selection loop builds SS, then
+the classic -ARRAY makes a RECTANGULAR array of it -- _R then four (getreal) values:
+the number of rows, the number of columns, the row spacing and the column spacing.
+Copies fill the rows x columns grid (the original holds cell (0,0)); row spacing
+offsets along +Y, column spacing along +X. Reuses cador's %cmd-classic-array +
+%rect-array.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -420,6 +428,12 @@ that direction. Reuses cador's %cmd-extend + %extend-line.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-extend-command+))
    :gui-command (lambda () +cadgui-extend-command+))
+  (cadgui-register-action
+   :array-rect :category :modify
+   :doc "Start the interactive rectangular ARRAY command on the active drawing: select objects (click to pick, or drag a window/crossing box), then four numbers (getreal) -- rows, columns, row spacing, column spacing -- fill a grid of copies (the original holds cell (0,0); rows offset along +Y, columns along +X). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-array-rect-command+))
+   :gui-command (lambda () +cadgui-array-rect-command+))
   ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
   ;; action layer. get-state already REPORTS the sysvars; this is the write side.
   (cadgui-register-action

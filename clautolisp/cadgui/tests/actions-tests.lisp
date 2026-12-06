@@ -482,3 +482,24 @@
       (is (= 2 (length pts)))
       (is (member '(0d0 0d0 6d0 0d0) pts :test #'equal))      ; extended to the boundary
       (is (member '(6d0 -5d0 6d0 5d0) pts :test #'equal)))))  ; boundary untouched
+
+(test cadgui-array-rect-action-fills-a-grid-of-copies
+  ;; Rectangular ARRAY: select the line (0,0)-(2,0), then 2 rows, 3 columns, row
+  ;; spacing 5, column spacing 10. The 2x3 grid holds 6 copies (the original at cell
+  ;; (0,0)); columns offset along +X by 10, rows along +Y by 5. The result set is the
+  ;; same whichever way the cells are ordered, so assert the count and some members.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 2 0)
+    (let* ((clicks (list "P" (cadgui-point-line 1 0) ""  ; pick the line, end selection
+                         "2" "3"                          ; rows, columns
+                         "5" "10"))                       ; row spacing, column spacing
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :array-rect))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 6 (length pts)))
+      (is (member '(0d0 0d0 2d0 0d0) pts :test #'equal))      ; original, cell (0,0)
+      (is (member '(10d0 0d0 12d0 0d0) pts :test #'equal))    ; column 1 (+10 X)
+      (is (member '(20d0 0d0 22d0 0d0) pts :test #'equal))    ; column 2 (+20 X)
+      (is (member '(0d0 5d0 2d0 5d0) pts :test #'equal))      ; row 1 (+5 Y)
+      (is (member '(20d0 5d0 22d0 5d0) pts :test #'equal))))) ; row 1, column 2

@@ -567,6 +567,8 @@ private:
         QObject::connect(aTrim, &QAction::triggered, this, [] { post_action(":trim"); });
         QAction *aExtend = modify->addAction("E&xtend");         // menu/Modify/Extend -> :extend
         QObject::connect(aExtend, &QAction::triggered, this, [] { post_action(":extend"); });
+        QAction *aArrayR = modify->addAction("Rectangular &Array"); // menu/Modify/ArrayRect -> :array-rect
+        QObject::connect(aArrayR, &QAction::triggered, this, [] { post_action(":array-rect"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
@@ -626,6 +628,8 @@ private:
         QObject::connect(rTrim, &QAction::triggered, this, [] { post_action(":trim"); });
         QAction *rExtend = tb->addAction("Extend");        // ribbon/Modify/Extend -> :extend
         QObject::connect(rExtend, &QAction::triggered, this, [] { post_action(":extend"); });
+        QAction *rArrayR = tb->addAction("Array");         // ribbon/Modify/ArrayRect -> :array-rect
+        QObject::connect(rArrayR, &QAction::triggered, this, [] { post_action(":array-rect"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");     // dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
@@ -1357,6 +1361,8 @@ private:
         QObject::connect(aTrim, &QAction::triggered, this, [this] { postDocAction(":trim"); });
         QAction *aExtend = modify->addAction("E&xtend");        // mdi-menu/Modify/Extend -> :extend
         QObject::connect(aExtend, &QAction::triggered, this, [this] { postDocAction(":extend"); });
+        QAction *aArrayR = modify->addAction("Rectangular &Array");// mdi-menu/Modify/ArrayRect -> :array-rect
+        QObject::connect(aArrayR, &QAction::triggered, this, [this] { postDocAction(":array-rect"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
@@ -1415,6 +1421,8 @@ private:
         QObject::connect(rTrim, &QAction::triggered, this, [this] { postDocAction(":trim"); });
         QAction *rExtend = tb->addAction("Extend");     // mdi-ribbon/Modify/Extend -> :extend
         QObject::connect(rExtend, &QAction::triggered, this, [this] { postDocAction(":extend"); });
+        QAction *rArrayR = tb->addAction("Array");      // mdi-ribbon/Modify/ArrayRect -> :array-rect
+        QObject::connect(rArrayR, &QAction::triggered, this, [this] { postDocAction(":array-rect"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
