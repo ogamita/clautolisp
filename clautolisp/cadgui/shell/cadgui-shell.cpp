@@ -575,6 +575,10 @@ private:
         QObject::connect(aJoin, &QAction::triggered, this, [] { post_action(":join"); });
         QAction *aDivide = modify->addAction("Di&vide");         // menu/Modify/Divide -> :divide
         QObject::connect(aDivide, &QAction::triggered, this, [] { post_action(":divide"); });
+        QAction *aMeasure = modify->addAction("&Measure");       // menu/Modify/Measure -> :measure
+        QObject::connect(aMeasure, &QAction::triggered, this, [] { post_action(":measure"); });
+        QAction *aSetbl = modify->addAction("Set By La&yer");    // menu/Modify/SetByLayer -> :setbylayer
+        QObject::connect(aSetbl, &QAction::triggered, this, [] { post_action(":setbylayer"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
@@ -642,6 +646,10 @@ private:
         QObject::connect(rJoin, &QAction::triggered, this, [] { post_action(":join"); });
         QAction *rDivide = tb->addAction("Divide");        // ribbon/Modify/Divide -> :divide
         QObject::connect(rDivide, &QAction::triggered, this, [] { post_action(":divide"); });
+        QAction *rMeasure = tb->addAction("Measure");      // ribbon/Modify/Measure -> :measure
+        QObject::connect(rMeasure, &QAction::triggered, this, [] { post_action(":measure"); });
+        QAction *rSetbl = tb->addAction("ByLayer");        // ribbon/Modify/SetByLayer -> :setbylayer
+        QObject::connect(rSetbl, &QAction::triggered, this, [] { post_action(":setbylayer"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");     // dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
@@ -1381,6 +1389,10 @@ private:
         QObject::connect(aJoin, &QAction::triggered, this, [this] { postDocAction(":join"); });
         QAction *aDivide = modify->addAction("Di&vide");        // mdi-menu/Modify/Divide -> :divide
         QObject::connect(aDivide, &QAction::triggered, this, [this] { postDocAction(":divide"); });
+        QAction *aMeasure = modify->addAction("&Measure");      // mdi-menu/Modify/Measure -> :measure
+        QObject::connect(aMeasure, &QAction::triggered, this, [this] { postDocAction(":measure"); });
+        QAction *aSetbl = modify->addAction("Set By La&yer");   // mdi-menu/Modify/SetByLayer -> :setbylayer
+        QObject::connect(aSetbl, &QAction::triggered, this, [this] { postDocAction(":setbylayer"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
@@ -1447,6 +1459,10 @@ private:
         QObject::connect(rJoin, &QAction::triggered, this, [this] { postDocAction(":join"); });
         QAction *rDivide = tb->addAction("Divide");     // mdi-ribbon/Modify/Divide -> :divide
         QObject::connect(rDivide, &QAction::triggered, this, [this] { postDocAction(":divide"); });
+        QAction *rMeasure = tb->addAction("Measure");   // mdi-ribbon/Modify/Measure -> :measure
+        QObject::connect(rMeasure, &QAction::triggered, this, [this] { postDocAction(":measure"); });
+        QAction *rSetbl = tb->addAction("ByLayer");     // mdi-ribbon/Modify/SetByLayer -> :setbylayer
+        QObject::connect(rSetbl, &QAction::triggered, this, [this] { postDocAction(":setbylayer"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });

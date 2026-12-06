@@ -560,6 +560,20 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   1 -> 4, each point a single coordinate pair in the display list, the line unchanged);
   --demo / --mdidemo render still green.
 
+- DONE (2026-12-06, 2.5.66): two more MODIFY commands as actions -- :measure and
+  :setbylayer. +cadgui-measure-command+ is (command "MEASURE" (entsel) (getreal)):
+  POINT markers every N units from the start of a picked object, up to its length
+  (reuses cador's %cmd-measure, the DIVIDE sibling). +cadgui-setbylayer-command+ reuses
+  the interactive selection loop, then SETBYLAYER clears each selected object's
+  explicit colour / linetype / lineweight / transparency overrides back to ByLayer
+  (reuses cador's %cmd-setbylayer). Both registered category :modify with sample
+  args '() (interactive, end-of-input safe), Modify/Measure + Modify/SetByLayer
+  bindings across all four GUI namespaces, and menu + ribbon items on BOTH shells.
+  Verified: cadgui suite 351/351 100% (new tests: measuring (0,0)-(4,0) at spacing 1.5
+  places markers at (1.5,0) and (3,0), count 1 -> 3; setbylayer on a red line (ACI 1)
+  reverts it to ByLayer ACI 256 -- asserted on the display item's colour field);
+  --demo / --mdidemo render still green.
+
 * Where it sits, what it reuses
 
 Established WITH phase 2 (not a late add-on), so every later phase registers its
@@ -596,8 +610,8 @@ the alfe protocol as seeds.
       (:offset + :explode, 2.5.55; :break, 2.5.56; :fillet + :chamfer, 2.5.57;
       :stretch, 2.5.58; :lengthen, 2.5.59; :matchprop, 2.5.60; :trim + :extend,
       2.5.61; :array-rect, 2.5.62; :array-polar, 2.5.63; :join, 2.5.64; :divide,
-      2.5.65). Remaining surfaces in design point 1 (grips, fence/lasso selection)
-      are wired as they are built.
+      2.5.65; :measure + :setbylayer, 2.5.66). Remaining surfaces in design point 1
+      (grips, fence/lasso selection) are wired as they are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

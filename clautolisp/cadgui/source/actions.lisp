@@ -272,6 +272,18 @@ lines; a window/crossing box picks many. Reuses cador's %cmd-join.")
   "The :divide action's AutoLISP. DIVIDE marks a picked object (entsel) into N equal
 segments (getreal) by placing N-1 POINT entities along it at the equal division
 points; the object itself is unchanged. Reuses cador's %cmd-divide.")
+(defparameter +cadgui-measure-command+
+  "(command \"MEASURE\" (entsel) (getreal))"
+  "The :measure action's AutoLISP. MEASURE marks a picked object (entsel) at a fixed
+spacing (getreal) by placing POINT entities along it every that-many drawing units
+from the start, up to its length; the object itself is unchanged. Reuses cador's
+%cmd-measure.")
+(defparameter +cadgui-setbylayer-command+
+  (%cadgui-select-then-command "SETBYLAYER" "\"_Y\"" "\"_Y\"")
+  "The :setbylayer action's AutoLISP: the interactive selection loop builds SS, then
+SETBYLAYER clears each selected object's explicit colour / linetype / lineweight /
+transparency overrides, so those properties revert to ByLayer (the two _Y answer the
+include-blocks / keep-ByBlock prompts). Reuses cador's %cmd-setbylayer.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -471,6 +483,18 @@ points; the object itself is unchanged. Reuses cador's %cmd-divide.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-divide-command+))
    :gui-command (lambda () +cadgui-divide-command+))
+  (cadgui-register-action
+   :measure :category :modify
+   :doc "Start the interactive MEASURE command on the active drawing: pick an object (entsel) and a spacing (getreal); POINT markers are placed along the object every that-many units from the start, up to its length (the object itself is unchanged). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-measure-command+))
+   :gui-command (lambda () +cadgui-measure-command+))
+  (cadgui-register-action
+   :setbylayer :category :modify
+   :doc "Start the interactive SETBYLAYER command on the active drawing: select objects (click to pick, or drag a window/crossing box); their explicit colour, linetype, lineweight and transparency overrides are cleared, reverting those properties to ByLayer. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-setbylayer-command+))
+   :gui-command (lambda () +cadgui-setbylayer-command+))
   ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
   ;; action layer. get-state already REPORTS the sysvars; this is the write side.
   (cadgui-register-action

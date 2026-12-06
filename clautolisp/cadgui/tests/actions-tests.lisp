@@ -556,3 +556,35 @@
       (is (member '(1d0 0d0) pts :test #'equal))            ; division point at 1
       (is (member '(2d0 0d0) pts :test #'equal))            ; division point at 2
       (is (member '(3d0 0d0) pts :test #'equal)))))          ; division point at 3
+
+(test cadgui-measure-action-places-markers-at-fixed-spacing
+  ;; MEASURE: pick the line (0,0)-(4,0) and a spacing of 1.5; POINT markers land every
+  ;; 1.5 units from the start -- at (1.5,0) and (3,0) (the next would be 4.5, past the
+  ;; end) -- so the scene goes from 1 to 3 entities, the line unchanged.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 4 0)
+    (let* ((clicks (list (cadgui-point-line 2 0)   ; pick the line
+                         "1.5"))                     ; spacing
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :measure))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 3 (length pts)))                               ; line + 2 markers
+      (is (member '(0d0 0d0 4d0 0d0) pts :test #'equal))    ; the line, unchanged
+      (is (member '(1.5d0 0d0) pts :test #'equal))          ; marker at 1.5
+      (is (member '(3d0 0d0) pts :test #'equal)))))          ; marker at 3.0
+
+(test cadgui-setbylayer-action-clears-the-colour-override
+  ;; SETBYLAYER: a red line (explicit ACI 1); selecting it and running SETBYLAYER
+  ;; clears the colour override, so the line reverts to ByLayer (ACI 256). The display
+  ;; item's fourth element is the colour.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 5 0 :color 1)   ; red (ACI 1)
+    (flet ((line-item ()
+             (find '(0d0 0d0 5d0 0d0) (cadgui-display-list) :key #'sixth :test #'equal)))
+      (is (= 1 (fourth (line-item))))                   ; starts red
+      (let* ((clicks (list "W" (cadgui-point-line -1 -1) (cadgui-point-line 6 1) ""))  ; window the line
+             (*cadgui-input-hook* (lambda () (pop clicks))))
+        (cadgui-invoke-action :setbylayer))
+      (is (= 256 (fourth (line-item)))))))               ; now ByLayer
