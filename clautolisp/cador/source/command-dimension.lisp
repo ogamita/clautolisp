@@ -97,12 +97,13 @@ coordinates, and return its name."
 
 ;;; --- the DIMENSION entity ---------------------------------------------------
 
-(defun %make-dimension-entity (host block-name defpoint textpos type aligned-p
+(defun %make-dimension-entity (host block-name defpoint textpos type subclass
                                measurement user-text)
   "Create the DIMENSION entity referencing BLOCK-NAME. DEFPOINT is group 10, the
 dimension-line definition point; TEXTPOS group 11, the text midpoint; TYPE the
-group-70 base type (0 linear/rotated, 1 aligned) -- the +32 block-reference bit
-is added here. MEASUREMENT goes to group 42, USER-TEXT (or \"\") to group 1."
+group-70 base type (0 linear/rotated, 1 aligned, 3 diameter, 4 radius) -- the +32
+block-reference bit is added here. SUBCLASS is the AcDb*Dimension subclass marker
+string. MEASUREMENT goes to group 42, USER-TEXT (or \"\") to group 1."
   (%command-entity
    host
    (list (cons 0 "DIMENSION") (cons 100 "AcDbEntity")
@@ -116,7 +117,7 @@ is added here. MEASUREMENT goes to group 42, USER-TEXT (or \"\") to group 1."
                    (if (stringp s) s "Standard")))
          (cons 42 (coerce measurement 'double-float))
          (cons 100 "AcDbDimension")
-         (cons 100 (if aligned-p "AcDbAlignedDimension" "AcDbRotatedDimension")))))
+         (cons 100 subclass))))
 
 ;;; --- linear / aligned dimension geometry ------------------------------------
 
@@ -195,7 +196,9 @@ dim). An aligned dimension's line is parallel to P1-P2 through P3."
             (push (%dim-text-member host tpos text layer) members)
             (let ((block (%make-dimension-block host (nreverse members))))
               (%make-dimension-entity host block mid tpos (if aligned-p 1 0)
-                                      aligned-p measurement ""))))))))
+                                      (if aligned-p "AcDbAlignedDimension"
+                                          "AcDbRotatedDimension")
+                                      measurement ""))))))))
 
 (defun %cmd-dimlinear (host tokens)
   "DIMLINEAR: first extension-line origin, second extension-line origin, then the
@@ -227,5 +230,101 @@ dimension-line location -> a DIMENSION parallel to the two origins."
         (%build-linear-dimension host (%xy p1) (%xy p2) (%xy p3) t))))
   tokens)
 
-(define-cador-command "DIMLINEAR"  '%cmd-dimlinear)
-(define-cador-command "DIMALIGNED" '%cmd-dimaligned)
+;;; --- radial dimensions: DIMRADIUS / DIMDIAMETER -----------------------------
+
+(defun %dim-circle-center-radius (entity)
+  "(values CENTER-2D RADIUS) for a CIRCLE or ARC ENTITY, or NIL for anything else."
+  (when (member (entity-handle-kind entity) '(:circle :arc))
+    (let ((c (%entity-group-value entity 10)) (r (%entity-group-value entity 40)))
+      (when (and c (realp r)) (values (%xy c) (%num r))))))
+
+(defun %build-radial-dimension (host entity leader diameter-p)
+  "Build a DIMRADIUS (DIAMETER-P nil) or DIMDIAMETER (DIAMETER-P t) on the CIRCLE/
+ARC ENTITY, with the text at 2D point LEADER. The leader runs toward LEADER from
+the arc; radius marks one arc point, diameter spans both ends of the diameter
+through LEADER. Measurement is R (radius) or 2R (diameter). Returns the DIMENSION
+ename, or NIL when ENTITY is not a circle/arc."
+  (multiple-value-bind (center radius) (%dim-circle-center-radius entity)
+    (when center
+      (let* ((layer (%current-layer-name host))
+             (u (let ((d (%v- leader center)))
+                  (if (< (%vlen d) 1d-9) (list 1.0d0 0.0d0) (%vunit d))))
+             (p1 (%v+ center (%v* radius u)))               ; arc point toward the leader
+             (gap (%dim-text-gap host))
+             (nrm (list (- (second u)) (first u)))
+             (tpos (%v+ leader (%v* gap nrm)))
+             (members '()))
+        (if diameter-p
+            (let ((p2 (%v- center (%v* radius u))))
+              (push (%dim-line-member p2 p1 layer) members)            ; the diameter line
+              (push (%dim-arrowhead-member host p1 u layer) members)   ; arrow out to p1
+              (push (%dim-arrowhead-member host p2 (%v* -1.0d0 u) layer) members)
+              (push (%dim-line-member p1 leader layer) members)        ; short leader to text
+              (push (%dim-text-member host tpos
+                                      (format nil "%%c~A" (%dim-format host (* 2.0d0 radius)))
+                                      layer)
+                    members)
+              (let ((block (%make-dimension-block host (nreverse members))))
+                (%make-dimension-entity host block center tpos 3
+                                        "AcDbDiametricDimension" (* 2.0d0 radius) "")))
+            (progn
+              (push (%dim-line-member p1 leader layer) members)        ; the radial leader
+              (push (%dim-arrowhead-member host p1 (%vunit (%v- p1 leader)) layer) members)
+              (push (%dim-text-member host tpos
+                                      (format nil "R~A" (%dim-format host radius))
+                                      layer)
+                    members)
+              (let ((block (%make-dimension-block host (nreverse members))))
+                (%make-dimension-entity host block center tpos 4
+                                        "AcDbRadialDimension" radius ""))))))))
+
+(defun %cmd-dimradius (host tokens)
+  "DIMRADIUS: pick a CIRCLE / ARC, then the text location -> a radius DIMENSION."
+  (multiple-value-bind (entity pick rest) (%take-pick host tokens)
+    (declare (ignore pick))
+    (unless entity (return-from %cmd-dimradius tokens))
+    (setf tokens rest)
+    (let ((leader (%command-token-point (first tokens))))
+      (unless leader (return-from %cmd-dimradius tokens))
+      (pop tokens)
+      (%build-radial-dimension host entity (%xy leader) nil)))
+  tokens)
+
+(defun %cmd-dimdiameter (host tokens)
+  "DIMDIAMETER: pick a CIRCLE / ARC, then the text location -> a diameter DIMENSION."
+  (multiple-value-bind (entity pick rest) (%take-pick host tokens)
+    (declare (ignore pick))
+    (unless entity (return-from %cmd-dimdiameter tokens))
+    (setf tokens rest)
+    (let ((leader (%command-token-point (first tokens))))
+      (unless leader (return-from %cmd-dimdiameter tokens))
+      (pop tokens)
+      (%build-radial-dimension host entity (%xy leader) t)))
+  tokens)
+
+;;; --- DIMCENTER: a center mark cross (plain model-space lines) ----------------
+
+(defun %cmd-dimcenter (host tokens)
+  "DIMCENTER: pick a CIRCLE / ARC -> a center-mark cross of size DIMCEN (scaled by
+DIMSCALE) drawn as two model-space LINEs through the centre. Not an associative
+DIMENSION, as the vendors' simple center mark is not."
+  (multiple-value-bind (entity pick rest) (%take-pick host tokens)
+    (declare (ignore pick))
+    (unless entity (return-from %cmd-dimcenter tokens))
+    (setf tokens rest)
+    (multiple-value-bind (center radius) (%dim-circle-center-radius entity)
+      (declare (ignore radius))
+      (when center
+        (let* ((layer (%current-layer-name host))
+               (d (let ((v (abs (* (%dim-var host "DIMCEN" 0.09d0) (%dim-scale host)))))
+                    (if (< v 1d-9) (* 0.09d0 (%dim-scale host)) v)))
+               (cx (first center)) (cy (second center)))
+          (%command-entity host (%dim-line-member (list (- cx d) cy) (list (+ cx d) cy) layer))
+          (%command-entity host (%dim-line-member (list cx (- cy d)) (list cx (+ cy d)) layer))))))
+  tokens)
+
+(define-cador-command "DIMLINEAR"   '%cmd-dimlinear)
+(define-cador-command "DIMALIGNED"  '%cmd-dimaligned)
+(define-cador-command "DIMRADIUS"   '%cmd-dimradius)
+(define-cador-command "DIMDIAMETER" '%cmd-dimdiameter)
+(define-cador-command "DIMCENTER"   '%cmd-dimcenter)

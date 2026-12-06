@@ -197,3 +197,17 @@ Leave the libredwg submodule unstaged.
   are already driveable via typed/-command/Lisp); arrowheads use LWPOLYLINE triangles
   (cador renders a SOLID only as a bbox); dimension text renders as its box, as all
   cador text does.
+- DONE (2026-12-06, 2.5.96): PHASE 4 -- radial family: DIMRADIUS, DIMDIAMETER, DIMCENTER.
+  %make-dimension-entity generalised to take the AcDb*Dimension subclass marker string
+  (linear/aligned callers updated). %dim-circle-center-radius reads a CIRCLE/ARC's centre
+  (10) and radius (40). %build-radial-dimension: DIMRADIUS draws a leader from the arc
+  point toward the text with one arrowhead and "R<radius>" text (type 4,
+  AcDbRadialDimension, measurement R); DIMDIAMETER draws the diameter line through both
+  arc points with two outward arrowheads, a short leader and "%%c<diameter>" text (type
+  3, AcDbDiametricDimension, measurement 2R). DIMCENTER draws a center-mark cross as two
+  plain model-space LINEs of size DIMCEN*DIMSCALE through the centre (not an associative
+  DIMENSION, matching the vendors' simple center mark). All pick the circle/arc with
+  %take-pick (entsel). Verified: cador suite 2394/2394 100% (new tests: DIMRADIUS on a
+  r=5 circle -> type 4|32 measuring 5, main space ("CIRCLE" "DIMENSION"); DIMDIAMETER
+  -> type 3|32 measuring 10; DIMCENTER -> ("CIRCLE" "LINE" "LINE")); cadgui suite 443/443
+  (no regression); --demo / --mdidemo render still green.

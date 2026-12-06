@@ -440,6 +440,35 @@
       (is (= 33 (%ct-group data 70)))                                     ; 1 aligned | 32 block ref
       (is (< (abs (- 5.0d0 (%ct-group data 42))) 1d-9)))))                ; |(3,4)-(0,0)| = 5
 
+(test command-dimradius-creates-a-radial-dimension
+  ;; A circle centre (0,0) r 5; DIMRADIUS picks it (a point on it) and the text at
+  ;; (10,0): a DIMENSION of group-70 type 4 (radius) | 32, measuring the radius 5.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (clautolisp.autolisp-host:host-command mock '("._dimradius" "5,0" "10,0"))
+    (is (equal '("CIRCLE" "DIMENSION") (%ct-types mock)))                 ; block members excluded
+    (let ((data (%ct-last-data mock)))
+      (is (= 36 (%ct-group data 70)))                                     ; 4 radius | 32
+      (is (< (abs (- 5.0d0 (%ct-group data 42))) 1d-9)))))                ; R = 5
+
+(test command-dimdiameter-measures-twice-the-radius
+  ;; DIMDIAMETER on the same circle: type 3 (diameter) | 32, measuring 2R = 10.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (clautolisp.autolisp-host:host-command mock '("._dimdiameter" "5,0" "10,0"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "DIMENSION" (autolisp-string-value (%ct-group data 0))))
+      (is (= 35 (%ct-group data 70)))                                     ; 3 diameter | 32
+      (is (< (abs (- 10.0d0 (%ct-group data 42))) 1d-9)))))               ; diameter = 10
+
+(test command-dimcenter-draws-a-center-cross
+  ;; DIMCENTER on a circle draws two model-space LINEs through the centre (a cross);
+  ;; it is not an associative DIMENSION.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (clautolisp.autolisp-host:host-command mock '("._dimcenter" "5,0"))
+    (is (equal '("CIRCLE" "LINE" "LINE") (%ct-types mock)))))
+
 (test command-layer-make-creates-and-sets-current
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command mock '("._layer" "_m" "MURS" ""))
