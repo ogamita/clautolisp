@@ -175,6 +175,13 @@ prompts with defaults; it draws a SPLINE through the fit points. Reuses cador's
 diameter (getreal x2), one center point (getpoint) and the \"\" ending center-point
 entry; it draws a donut as a closed, constant-width LWPOLYLINE. Reuses cador's
 %cmd-donut (more centers are available by typing the command directly).")
+(defparameter +cadgui-draw-polyline-command+
+  "(command \"PLINE\" (getpoint) (getpoint) (getpoint) (getpoint) \"\")"
+  "The :draw-polyline action's AutoLISP: PLINE reading four vertex points (getpoint x4)
+and the \"\" ending vertex entry; it draws one open LWPOLYLINE through the vertices.
+Unlike :draw-lines (a chain of separate LINE entities), PLINE yields a single polyline.
+Reuses cador's %cmd-pline (more vertices, Close, and the Arc/Width sub-keywords are
+available by typing the command directly).")
 ;; The interactive OBJECT-SELECTION loop shared by every editing command (design
 ;; point 1 "window / crossing selection"). It builds the selection set SS by
 ;; reading selection GESTURES from the canvas until an empty line (Enter/Escape):
@@ -543,6 +550,12 @@ aligned to the path tangent, and the source objects are erased. Reuses cador's
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-donut-command+))
    :gui-command (lambda () +cadgui-draw-donut-command+))
+  (cadgui-register-action
+   :draw-polyline :category :draw
+   :doc "Start the interactive PLINE command on the active drawing: four vertex points (getpoint) draw one open LWPOLYLINE through them (unlike :draw-lines, which chains separate LINE entities). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-draw-polyline-command+))
+   :gui-command (lambda () +cadgui-draw-polyline-command+))
   (cadgui-register-action
    :draw-text :category :annotate
    :doc "Start the interactive TEXT command on the active drawing: an insertion point (getpoint), text height (getreal), rotation in degrees (getreal) and a string (getstring) draw a single-line TEXT entity. Returns the new scene entity count."

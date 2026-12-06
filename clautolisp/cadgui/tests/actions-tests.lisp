@@ -455,6 +455,20 @@
     (is (= 1 (cadgui-invoke-action :entity-count)))      ; one entity drawn
     (is (equal '(:lwpolyline) (cadgui-entity-kinds)))))   ; and it is an LWPOLYLINE
 
+(test cadgui-draw-polyline-action-draws-one-polyline-through-four-vertices
+  ;; PLINE through (0,0),(4,0),(4,3),(0,3) -> one open :lwpolyline (not a line chain).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (is (= 0 (cadgui-invoke-action :entity-count)))
+    (let* ((clicks (list (cadgui-point-line 0 0)       ; vertex 1
+                         (cadgui-point-line 4 0)        ; vertex 2
+                         (cadgui-point-line 4 3)        ; vertex 3
+                         (cadgui-point-line 0 3)))      ; vertex 4
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :draw-polyline))
+    (is (= 1 (cadgui-invoke-action :entity-count)))      ; a SINGLE entity, not four
+    (is (equal '(:lwpolyline) (cadgui-entity-kinds)))))   ; and it is one LWPOLYLINE
+
 (test cadgui-explode-action-breaks-a-polyline-into-its-segments
   ;; EXPLODE is selection-based. An open 3-vertex LWPOLYLINE (0,0)-(5,0)-(5,5) is one
   ;; entity; selecting it (a click on its first span) and exploding replaces it with

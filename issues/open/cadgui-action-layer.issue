@@ -804,6 +804,17 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   ribbon items on BOTH shells. Verified: cadgui suite 419/419 100% (new test: DONUT
   inside=2 outside=6 centered at (4,4) -> one entity, kind (:lwpolyline)); --demo /
   --mdidemo render still green.
+- DONE (2026-12-06, 2.5.88): DRAW continues -- :draw-polyline, the PLINE command.
+  +cadgui-draw-polyline-command+ is "(command \"PLINE\" (getpoint) (getpoint) (getpoint)
+  (getpoint) \"\")" -- four vertex points (getpoint x4) and the "" ending vertex entry,
+  drawing ONE open LWPOLYLINE through the vertices. Distinct from :draw-lines, which
+  chains separate LINE entities; PLINE yields a single polyline. Reuses cador's
+  %cmd-pline (more vertices, Close, and the Arc/Width sub-keywords by typing the command
+  directly). Registered category :draw with sample args '() (interactive, end-of-input
+  safe), Draw/Polyline bindings across all four GUI namespaces, and menu + ribbon items
+  on BOTH shells. Verified: cadgui suite 422/422 100% (new test: PLINE through
+  (0,0),(4,0),(4,3),(0,3) -> ONE entity, kind (:lwpolyline), not four lines); --demo /
+  --mdidemo render still green.
 
 * Where it sits, what it reuses
 
