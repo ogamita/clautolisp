@@ -356,6 +356,14 @@ takes a change point (getpoint): for a LINE the endpoint NEAREST the change poin
 to it; for a CIRCLE the distance from its centre to the change point becomes the new
 radius. (The command's _Properties branch changes colour / layer / etc. like CHPROP.)
 Reuses cador's %cmd-change.")
+(defparameter +cadgui-flatten-command+
+  (%cadgui-select-then-command "FLATTEN" "\"_Y\"")
+  "The :flatten action's AutoLISP: the interactive selection loop builds SS, then
+FLATTEN (Express Tools) projects every point of the selection onto Z = 0 -- each 3D
+point group's Z becomes 0 and the elevation (group 38) is cleared; X and Y are
+unchanged. _Y answers the \"remove hidden lines?\" prompt. The change is invisible in
+the XY display list (which drops Z); observe it with cadgui-entity-z-values. Reuses
+cador's %cmd-flatten.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -585,6 +593,12 @@ Reuses cador's %cmd-change.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-change-command+))
    :gui-command (lambda () +cadgui-change-command+))
+  (cadgui-register-action
+   :flatten :category :modify
+   :doc "Start the interactive FLATTEN command on the active drawing: select objects (click to pick, or drag a window/crossing box); every point of the selection is projected onto Z = 0 (each 3D point's Z becomes 0 and the elevation is cleared; X and Y are unchanged). The change is invisible in the XY display list; query it with entity Z-values. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-flatten-command+))
+   :gui-command (lambda () +cadgui-flatten-command+))
   (cadgui-register-action
    :join :category :modify
    :doc "Start the interactive JOIN command on the active drawing: select collinear lines (click to pick, or drag a window/crossing box); they merge into one line spanning them all (the first selected line is grown; the others are erased). Returns the new scene entity count."

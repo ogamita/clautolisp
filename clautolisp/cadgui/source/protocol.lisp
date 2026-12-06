@@ -43,6 +43,15 @@ polyline)."
   (clautolisp.cador:cador-scene-entity-kinds
    (cadgui-session-host (cadgui-session-or-start))))
 
+(defun cadgui-entity-z-values ()
+  "The Z coordinates of each display-list entity's defining points, one sublist per
+entity, in the same order -- the Z peer of cadgui-display-list. The display list
+projects to XY and drops Z, so it cannot show a change in elevation; this reports each
+entity's point Z values (and elevation), for commands that change only Z (e.g. FLATTEN
+projecting everything onto Z = 0)."
+  (clautolisp.cador:cador-scene-entity-z-values
+   (cadgui-session-host (cadgui-session-or-start))))
+
 (defun cadgui-regen-serial ()
   "The active drawing's monotonic modification serial (DRAWING-DBTICK): it
 changes on EVERY database change and never resets. The shell reads it before

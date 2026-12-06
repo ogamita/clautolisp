@@ -649,6 +649,23 @@
       (is (= 1 (length pts)))                               ; still one line
       (is (member '(0d0 0d0 3d0 3d0) pts :test #'equal))))) ; nearest end moved to (3,3)
 
+(test cadgui-flatten-action-projects-every-point-onto-z-zero
+  ;; FLATTEN projects every point onto Z = 0. A 3D line (0,0,1)-(2,0,3) keeps its X/Y
+  ;; (still (0,0)-(2,0) in the XY display list) but its Z values go (1,3) -> (0,0).
+  ;; Z is invisible in the display list, so the change is observed with
+  ;; cadgui-entity-z-values -- the Z peer of cadgui-display-list.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-invoke-action :eval-command "(command \"LINE\" \"0,0,1\" \"2,0,3\" \"\")")
+    (is (equal '((1.0d0 3.0d0)) (cadgui-entity-z-values)))  ; starts off the Z=0 plane
+    (let* ((clicks (list "P" (cadgui-point-line 1 0) ""))   ; pick the line, end selection
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :flatten))
+    (is (equal '((0.0d0 0.0d0)) (cadgui-entity-z-values)))  ; every point now on Z = 0
+    ;; X and Y are untouched -- the XY display list is unchanged.
+    (is (member '(0d0 0d0 2d0 0d0) (mapcar #'sixth (cadgui-display-list))
+                :test #'equal))))
+
 (test cadgui-join-action-merges-collinear-lines-into-one
   ;; JOIN: two collinear lines (0,0)-(4,0) and (6,0)-(10,0), both on the X axis, merge
   ;; into a single line spanning them all -- (0,0)-(10,0) -- so the count goes 2 -> 1.

@@ -585,6 +585,8 @@ private:
         QObject::connect(aChProp, &QAction::triggered, this, [] { post_action(":chprop"); });
         QAction *aChange = modify->addAction("C&hange Point");   // menu/Modify/Change -> :change
         QObject::connect(aChange, &QAction::triggered, this, [] { post_action(":change"); });
+        QAction *aFlatten = modify->addAction("F&latten");       // menu/Modify/Flatten -> :flatten
+        QObject::connect(aFlatten, &QAction::triggered, this, [] { post_action(":flatten"); });
         QAction *aJoin = modify->addAction("&Join");             // menu/Modify/Join -> :join
         QObject::connect(aJoin, &QAction::triggered, this, [] { post_action(":join"); });
         QAction *aDivide = modify->addAction("Di&vide");         // menu/Modify/Divide -> :divide
@@ -676,6 +678,8 @@ private:
         QObject::connect(rChProp, &QAction::triggered, this, [] { post_action(":chprop"); });
         QAction *rChange = tb->addAction("Change");        // ribbon/Modify/Change -> :change
         QObject::connect(rChange, &QAction::triggered, this, [] { post_action(":change"); });
+        QAction *rFlatten = tb->addAction("Flatten");      // ribbon/Modify/Flatten -> :flatten
+        QObject::connect(rFlatten, &QAction::triggered, this, [] { post_action(":flatten"); });
         QAction *rJoin = tb->addAction("Join");            // ribbon/Modify/Join -> :join
         QObject::connect(rJoin, &QAction::triggered, this, [] { post_action(":join"); });
         QAction *rDivide = tb->addAction("Divide");        // ribbon/Modify/Divide -> :divide
@@ -1439,6 +1443,8 @@ private:
         QObject::connect(aChProp, &QAction::triggered, this, [this] { postDocAction(":chprop"); });
         QAction *aChange = modify->addAction("C&hange Point");  // mdi-menu/Modify/Change -> :change
         QObject::connect(aChange, &QAction::triggered, this, [this] { postDocAction(":change"); });
+        QAction *aFlatten = modify->addAction("F&latten");      // mdi-menu/Modify/Flatten -> :flatten
+        QObject::connect(aFlatten, &QAction::triggered, this, [this] { postDocAction(":flatten"); });
         QAction *aJoin = modify->addAction("&Join");            // mdi-menu/Modify/Join -> :join
         QObject::connect(aJoin, &QAction::triggered, this, [this] { postDocAction(":join"); });
         QAction *aDivide = modify->addAction("Di&vide");        // mdi-menu/Modify/Divide -> :divide
@@ -1529,6 +1535,8 @@ private:
         QObject::connect(rChProp, &QAction::triggered, this, [this] { postDocAction(":chprop"); });
         QAction *rChange = tb->addAction("Change");     // mdi-ribbon/Modify/Change -> :change
         QObject::connect(rChange, &QAction::triggered, this, [this] { postDocAction(":change"); });
+        QAction *rFlatten = tb->addAction("Flatten");   // mdi-ribbon/Modify/Flatten -> :flatten
+        QObject::connect(rFlatten, &QAction::triggered, this, [this] { postDocAction(":flatten"); });
         QAction *rJoin = tb->addAction("Join");         // mdi-ribbon/Modify/Join -> :join
         QObject::connect(rJoin, &QAction::triggered, this, [this] { postDocAction(":join"); });
         QAction *rDivide = tb->addAction("Divide");     // mdi-ribbon/Modify/Divide -> :divide

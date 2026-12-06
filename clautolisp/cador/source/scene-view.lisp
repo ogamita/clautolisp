@@ -92,6 +92,31 @@ tests need for commands that change an entity's kind (PEDIT, CONVERTPOLY)."
           (push (entity-handle-kind entity) kinds))))
     (nreverse kinds)))
 
+(defun cador-scene-entity-z-values (host &optional (drawing (cador-active-drawing host)))
+  "The Z coordinates of each model-space graphical entity's defining points, one
+sublist per entity, in the same order and with the same filtering as
+CADOR-SCENE-DISPLAY-LIST. The Z peer of the display list: the display item projects
+to XY and drops Z, so it cannot show a change in elevation -- this reports the Z of
+every 3D point group (codes 10-18) plus the elevation (group 38), which the GUI and
+tests need for commands that change only Z (FLATTEN). An entity whose points are all
+2D contributes an empty sublist."
+  (let ((rows '()))
+    (dolist (handle (reverse (clautolisp.drawing:drawing-creation-order drawing)))
+      (let ((entity (clautolisp.drawing:find-entity drawing handle)))
+        (when (and entity
+                   (not (entity-handle-deleted-p entity))
+                   (main-space-entity-p entity)
+                   (clautolisp.drawing:graphical-entity-p entity))
+          (let ((zs '()))
+            (dolist (pair (entity-handle-data entity))
+              (when (and (consp pair) (integerp (car pair)) (<= 10 (car pair) 18)
+                         (consp (cdr pair)) (= 3 (length (cdr pair))))
+                (push (%num (third (cdr pair))) zs)))
+            (let ((elev (%entity-group-value entity 38)))
+              (when elev (push (%num elev) zs)))
+            (push (nreverse zs) rows)))))
+    (nreverse rows)))
+
 (defun cador-entity-scene-item (host entity)
   "The display-list item (:POLYLINE ...) for a single live graphical ENTITY --
 the selection-highlight peer of CADOR-SCENE-DISPLAY-LIST -- or NIL. Same

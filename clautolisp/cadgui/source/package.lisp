@@ -23,6 +23,7 @@
    #:cadgui-add-circle
    #:cadgui-entity-count
    #:cadgui-entity-kinds
+   #:cadgui-entity-z-values
    #:cadgui-regen-serial
    #:cadgui-selection
    #:cadgui-selection-geometry
