@@ -140,6 +140,12 @@ whole number >= 3), a centre point (getpoint), then _Inscribed and the circumrad
 (getdist); it draws a CLOSED regular polygon (an LWPOLYLINE) with its vertices on the
 circle of that radius about the centre. Reuses cador's %cmd-polygon (the Edge and
 Circumscribed forms are available by typing the command directly).")
+(defparameter +cadgui-draw-ellipse-command+
+  "(command \"ELLIPSE\" (getpoint) (getpoint) (getdist))"
+  "The :draw-ellipse action's AutoLISP: ELLIPSE reading one axis's two endpoints
+(getpoint, getpoint) then the distance from the axis midpoint to the end of the OTHER
+axis (getdist); it draws an ELLIPSE with those axes. Reuses cador's %cmd-ellipse (the
+Center form is available by typing the command directly).")
 ;; The interactive OBJECT-SELECTION loop shared by every editing command (design
 ;; point 1 "window / crossing selection"). It builds the selection set SS by
 ;; reading selection GESTURES from the canvas until an empty line (Enter/Escape):
@@ -484,6 +490,12 @@ aligned to the path tangent, and the source objects are erased. Reuses cador's
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-polygon-command+))
    :gui-command (lambda () +cadgui-draw-polygon-command+))
+  (cadgui-register-action
+   :draw-ellipse :category :draw
+   :doc "Start the interactive ELLIPSE command on the active drawing: one axis's two endpoints (getpoint, getpoint) and the distance from the axis midpoint to the end of the other axis (getdist) draw an ELLIPSE. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-draw-ellipse-command+))
+   :gui-command (lambda () +cadgui-draw-ellipse-command+))
   ;; The EDITING actions (design point 1 "grip ops / canvas interaction"): each
   ;; opens the interactive object-SELECTION loop (clicks pick one entity; a
   ;; window/crossing rubber-band box picks many), then applies its transform,

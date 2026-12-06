@@ -751,6 +751,15 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   ribbon items on BOTH shells. Verified: cadgui suite 401/401 100% (new test: POLYGON 4
   sides, centre (0,0), inscribed r 5 -> one entity, kind (:lwpolyline), the display item
   CLOSED); --demo / --mdidemo render still green.
+- DONE (2026-12-06, 2.5.82): DRAW continues -- :draw-ellipse, the ELLIPSE command.
+  +cadgui-draw-ellipse-command+ is "(command \"ELLIPSE\" (getpoint) (getpoint)
+  (getdist))" -- one axis's two endpoints then the distance from the axis midpoint to
+  the end of the OTHER axis, drawing an ELLIPSE. Reuses cador's %cmd-ellipse (the Center
+  form by typing the command). Registered category :draw with sample args '()
+  (interactive, end-of-input safe), Draw/Ellipse bindings across all four GUI
+  namespaces, and menu + ribbon items on BOTH shells. Verified: cadgui suite 404/404
+  100% (new test: ELLIPSE axis (-5,0)-(5,0), other-axis distance 3 -> one entity, kind
+  (:ellipse)); --demo / --mdidemo render still green.
 
 * Where it sits, what it reuses
 

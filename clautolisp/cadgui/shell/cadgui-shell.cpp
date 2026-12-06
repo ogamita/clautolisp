@@ -538,6 +538,8 @@ private:
         QObject::connect(aRect, &QAction::triggered, this, [] { post_action(":draw-rectangle"); });
         QAction *aPoly = draw->addAction("&Polygon");            // menu/Draw/Polygon -> :draw-polygon
         QObject::connect(aPoly, &QAction::triggered, this, [] { post_action(":draw-polygon"); });
+        QAction *aEllipse = draw->addAction("&Ellipse");         // menu/Draw/Ellipse -> :draw-ellipse
+        QObject::connect(aEllipse, &QAction::triggered, this, [] { post_action(":draw-ellipse"); });
         QAction *aCircleDlg = draw->addAction("Circle by &Parameters...");  // dialog/add-circle
         QObject::connect(aCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
         QMenu *modify = mb->addMenu("&Modify");
@@ -639,6 +641,8 @@ private:
         QObject::connect(rRect, &QAction::triggered, this, [] { post_action(":draw-rectangle"); });
         QAction *rPoly = tb->addAction("Polygon");     // ribbon/Draw/Polygon -> :draw-polygon
         QObject::connect(rPoly, &QAction::triggered, this, [] { post_action(":draw-polygon"); });
+        QAction *rEllipse = tb->addAction("Ellipse");  // ribbon/Draw/Ellipse -> :draw-ellipse
+        QObject::connect(rEllipse, &QAction::triggered, this, [] { post_action(":draw-ellipse"); });
         QAction *rCircleDlg = tb->addAction("Circle...");  // dialog/add-circle
         QObject::connect(rCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
         tb->addSeparator();
@@ -1412,6 +1416,8 @@ private:
         QObject::connect(aRect, &QAction::triggered, this, [this] { postDocAction(":draw-rectangle"); });
         QAction *aPoly = draw->addAction("&Polygon");           // mdi-menu/Draw/Polygon -> :draw-polygon
         QObject::connect(aPoly, &QAction::triggered, this, [this] { postDocAction(":draw-polygon"); });
+        QAction *aEllipse = draw->addAction("&Ellipse");        // mdi-menu/Draw/Ellipse -> :draw-ellipse
+        QObject::connect(aEllipse, &QAction::triggered, this, [this] { postDocAction(":draw-ellipse"); });
         QAction *aCircleDlg = draw->addAction("Circle by &Parameters...");  // mdi-dialog/add-circle
         QObject::connect(aCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
         QMenu *modify = mb->addMenu("&Modify");
@@ -1512,6 +1518,8 @@ private:
         QObject::connect(rRect, &QAction::triggered, this, [this] { postDocAction(":draw-rectangle"); });
         QAction *rPoly = tb->addAction("Polygon");      // mdi-ribbon/Draw/Polygon -> :draw-polygon
         QObject::connect(rPoly, &QAction::triggered, this, [this] { postDocAction(":draw-polygon"); });
+        QAction *rEllipse = tb->addAction("Ellipse");   // mdi-ribbon/Draw/Ellipse -> :draw-ellipse
+        QObject::connect(rEllipse, &QAction::triggered, this, [this] { postDocAction(":draw-ellipse"); });
         QAction *rCircleDlg = tb->addAction("Circle..."); // mdi-dialog/add-circle
         QObject::connect(rCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
         tb->addSeparator();

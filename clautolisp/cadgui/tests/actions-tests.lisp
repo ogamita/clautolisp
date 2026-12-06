@@ -376,6 +376,20 @@
     (is (equal '(:lwpolyline) (cadgui-entity-kinds)))     ; a lightweight polyline
     (is (fifth (first (cadgui-display-list))))))          ; and it is CLOSED
 
+(test cadgui-draw-ellipse-action-draws-an-ellipse
+  ;; ELLIPSE from one axis's endpoints (-5,0) and (5,0), other-axis distance 3 -> one
+  ;; :ellipse entity (major axis along X, half-minor 3).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (is (= 0 (cadgui-invoke-action :entity-count)))
+    (let* ((clicks (list (cadgui-point-line -5 0)     ; first axis endpoint
+                         (cadgui-point-line 5 0)       ; second axis endpoint
+                         "3"))                          ; distance to the other axis
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :draw-ellipse))
+    (is (= 1 (cadgui-invoke-action :entity-count)))      ; one entity drawn
+    (is (equal '(:ellipse) (cadgui-entity-kinds)))))      ; and it is an ELLIPSE
+
 (test cadgui-explode-action-breaks-a-polyline-into-its-segments
   ;; EXPLODE is selection-based. An open 3-vertex LWPOLYLINE (0,0)-(5,0)-(5,5) is one
   ;; entity; selecting it (a click on its first span) and exploding replaces it with
