@@ -364,6 +364,15 @@ point group's Z becomes 0 and the elevation (group 38) is cleared; X and Y are
 unchanged. _Y answers the \"remove hidden lines?\" prompt. The change is invisible in
 the XY display list (which drops Z); observe it with cadgui-entity-z-values. Reuses
 cador's %cmd-flatten.")
+(defparameter +cadgui-array-path-command+
+  (%cadgui-select-then-command "ARRAYPATH" "(entsel)" "\"_M\"" "\"_D\"" "\"_I\""
+                                           "(getreal)" "\"_X\"")
+  "The :array-path action's AutoLISP: the interactive selection loop builds SS, then
+ARRAYPATH copies the selection along a PATH object picked with (entsel). _M _D sets the
+Divide method and _I then a count (getreal) lays that many copies evenly along the path
+(the first at its start, the last at its end); _X exits the option loop. The copies are
+aligned to the path tangent, and the source objects are erased. Reuses cador's
+%cmd-arraypath.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -599,6 +608,12 @@ cador's %cmd-flatten.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-flatten-command+))
    :gui-command (lambda () +cadgui-flatten-command+))
+  (cadgui-register-action
+   :array-path :category :modify
+   :doc "Start the interactive ARRAYPATH command on the active drawing: select objects (click to pick, or drag a window/crossing box), then pick a path object (entsel) and a count (getreal); that many copies are laid evenly along the path (Divide method), aligned to its tangent, and the source objects are erased. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-array-path-command+))
+   :gui-command (lambda () +cadgui-array-path-command+))
   (cadgui-register-action
    :join :category :modify
    :doc "Start the interactive JOIN command on the active drawing: select collinear lines (click to pick, or drag a window/crossing box); they merge into one line spanning them all (the first selected line is grown; the others are erased). Returns the new scene entity count."

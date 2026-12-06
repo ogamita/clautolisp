@@ -707,8 +707,22 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   Modify/Flatten bindings across all four GUI namespaces, and menu + ribbon items on
   BOTH shells. Verified: cadgui suite 386/386 100% (new test: a 3D line (0,0,1)-(2,0,3)
   FLATTENed -> Z values (1,3) -> (0,0) via cadgui-entity-z-values, XY display item
-  unchanged); --demo / --mdidemo render still green. With this the MODIFY category is
-  fully wired as first-class actions.
+  unchanged); --demo / --mdidemo render still green. (This left ARRAYPATH as the one
+  remaining geometry Modify verb -- wired next in 2.5.78.)
+- DONE (2026-12-06, 2.5.78): the ARRAYPATH MODIFY command as an action -- :array-path,
+  the final geometry Modify verb. +cadgui-array-path-command+ reuses the interactive
+  selection loop (%cadgui-select-then-command), then ARRAYPATH copies the selection
+  along a PATH object picked with (entsel): _M _D sets the Divide method and _I then a
+  count (getreal) lays that many copies evenly along the path (first at its start, last
+  at its end), _X exits the option loop. The copies align to the path tangent and the
+  source objects are erased. Reuses cador's %cmd-arraypath. Registered category :modify
+  with sample args '() (interactive, end-of-input safe), Modify/ArrayPath bindings
+  across all four GUI namespaces, and menu + ribbon items on BOTH shells. Verified:
+  cadgui suite 390/390 100% (new test: a source line (0,5)-(1,5) arrayed along a path
+  (0,0)-(10,0), Divide 3 -> count 2 -> 4, the path kept and the middle copy at
+  (4.5,0)-(5.5,0)); --demo / --mdidemo render still green. With this every geometry
+  MODIFY command is wired as a first-class action (3DROTATE is an alias of ROTATE3D,
+  and ARRAYCLASSIC is a recognised dialog no-op).
 
 * Where it sits, what it reuses
 
@@ -749,9 +763,9 @@ the alfe protocol as seeds.
       2.5.65; :measure + :setbylayer, 2.5.66; :add-selected, 2.5.67; :pedit +
       the entity-kind query helper, 2.5.68; :convertpoly, 2.5.69; :array-3d, 2.5.70;
       :align, 2.5.71; :overkill, 2.5.72; :xplode, 2.5.73; :rotate3d, 2.5.74; :chprop,
-      2.5.75; :change, 2.5.76; :flatten + the Z-query helper, 2.5.77 -- with which the
-      MODIFY category is fully wired). Remaining surfaces in design point 1 (grips,
-      fence/lasso selection) are wired as they are built.
+      2.5.75; :change, 2.5.76; :flatten + the Z-query helper, 2.5.77; :array-path,
+      2.5.78 -- with which every geometry MODIFY command is wired). Remaining surfaces
+      in design point 1 (grips, fence/lasso selection) are wired as they are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

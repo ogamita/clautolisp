@@ -666,6 +666,26 @@
     (is (member '(0d0 0d0 2d0 0d0) (mapcar #'sixth (cadgui-display-list))
                 :test #'equal))))
 
+(test cadgui-array-path-action-lays-copies-along-a-path
+  ;; ARRAYPATH: a source line (0,5)-(1,5) is arrayed along a path line (0,0)-(10,0),
+  ;; Divide method, 3 items. The 3 copies land at path lengths 0, 5, 10 with the
+  ;; source's centre (0.5,5) on each; the path is straight so no rotation, and the
+  ;; source is erased. The path line stays, so the count goes 2 -> 4.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 10 0)                             ; the path
+    (cadgui-add-line 0 5 1 5)                              ; the source object
+    (is (= 2 (length (cadgui-display-list))))
+    (let* ((clicks (list "P" (cadgui-point-line 0.5 5) "" ; pick the source, end selection
+                         (cadgui-point-line 5 0)          ; entsel the path object
+                         "3"))                             ; item count (Divide)
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :array-path))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 4 (length pts)))                               ; path + 3 copies
+      (is (member '(0d0 0d0 10d0 0d0) pts :test #'equal))   ; the path, kept
+      (is (member '(4.5d0 0d0 5.5d0 0d0) pts :test #'equal))))) ; the middle copy
+
 (test cadgui-join-action-merges-collinear-lines-into-one
   ;; JOIN: two collinear lines (0,0)-(4,0) and (6,0)-(10,0), both on the X axis, merge
   ;; into a single line spanning them all -- (0,0)-(10,0) -- so the count goes 2 -> 1.
