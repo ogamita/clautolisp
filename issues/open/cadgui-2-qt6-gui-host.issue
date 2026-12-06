@@ -418,8 +418,19 @@ mouse, pan/zoom, coarse regen, offscreen-capable.
   =CL_SOURCE_REGISTRY= at the quicklisp software tree
   (=(:source-registry (:tree ".../quicklisp/dists/quicklisp/software/") :ignore-inherited-configuration)=)
   so bundled ASDF 3.1.8.8 resolves babel / cffi / trivial-gray-streams itself;
-  =PATH= must include =/ucrt64/bin:/opt/local/bin= for the DLLs. A Windows
-  launch wrapper that sets these is the standing follow-up.
+  =PATH= must include =/ucrt64/bin:/opt/local/bin= for the DLLs.
+- DONE (2026-12-06, 2.5.21): =cadgui/shell/run-windows.sh=, the Windows launch
+  wrapper (MSYS2 UCRT). Mirrors =run.sh= but sets up everything the bare
+  Windows ECL needs, deriving all paths from =$HOME= / the Quicklisp location
+  (no hardcoded user) and converting them to Windows-native =C:/...= form with
+  =cygpath -m=: pins =XDG_CACHE_HOME= / =XDG_CONFIG_HOME= / =XDG_DATA_HOME=
+  absolute, points =CL_SOURCE_REGISTRY= at the Quicklisp software tree (bypassing
+  the broken =setup.lisp=), puts =/ucrt64/bin:/opt/local/bin= on =PATH=, gives
+  ECL a writable =TMP=, exports =CADGUI_CLAUTOLISP_DIR=, clears the fasl cache,
+  and defaults =QT_QPA_PLATFORM=offscreen= for the PNG modes (native platform for
+  =--mdi=). =ECL_PREFIX= / =MINGW_PREFIX= / =QL_HOME= / =TMPDIR= override.
+  Verified on pfenny: =./run-windows.sh --demo= with no manual env renders the
+  scene (6 prims, 1 selected), exit 0.
 - NEXT: grips/osnap/rubber-band + dynamic input (phase 3). The action-layer
   slices B-E ([[cadgui-action-layer]]). A true MDI subwindow area / tab bar if
   separate top-level windows are not wanted (pjb to decide). The =_LINE=
