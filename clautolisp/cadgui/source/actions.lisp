@@ -198,6 +198,20 @@ points: the object pick (entsel) IS the first break point, then a second point
 (getpoint). Breaking a line between two interior points leaves two shorter
 collinear lines (the gap is removed); a break that reaches an end just trims that
 end. Reuses cador's %cmd-break.")
+(defparameter +cadgui-fillet-command+
+  "(command \"FILLET\" (entsel) (entsel))"
+  "The :fillet action's AutoLISP. FILLET joins two picked LINEs with an arc of the
+current FILLETRAD radius; each pick keeps the end on its side of the corner. With
+FILLETRAD 0 (the default) it just trims/extends both lines to a clean corner at
+their intersection. Set a non-zero radius first through :set-sysvar FILLETRAD (the
+action layer composes). Reuses cador's %cmd-fillet + %fillet-lines.")
+(defparameter +cadgui-chamfer-command+
+  "(command \"CHAMFER\" (entsel) (entsel))"
+  "The :chamfer action's AutoLISP. CHAMFER bevels the corner between two picked
+LINEs by the current CHAMFERA / CHAMFERB distances; each pick keeps the end on its
+side. With both distances 0 (the default) it trims/extends both lines to a clean
+corner at their intersection. Set non-zero bevels first through :set-sysvar
+CHAMFERA / CHAMFERB. Reuses cador's %cmd-chamfer + %chamfer-lines.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -331,6 +345,18 @@ end. Reuses cador's %cmd-break.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-break-command+))
    :gui-command (lambda () +cadgui-break-command+))
+  (cadgui-register-action
+   :fillet :category :modify
+   :doc "Start the interactive FILLET command on the active drawing: pick two lines (entsel); they are joined by an arc of the current FILLETRAD radius (0 by default -- a clean corner at their intersection), each pick keeping the end on its side. Set FILLETRAD via :set-sysvar first for a rounded fillet. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-fillet-command+))
+   :gui-command (lambda () +cadgui-fillet-command+))
+  (cadgui-register-action
+   :chamfer :category :modify
+   :doc "Start the interactive CHAMFER command on the active drawing: pick two lines (entsel); the corner between them is beveled by the current CHAMFERA / CHAMFERB distances (0 by default -- a clean corner at their intersection), each pick keeping the end on its side. Set CHAMFERA / CHAMFERB via :set-sysvar first for a bevel. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-chamfer-command+))
+   :gui-command (lambda () +cadgui-chamfer-command+))
   ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
   ;; action layer. get-state already REPORTS the sysvars; this is the write side.
   (cadgui-register-action

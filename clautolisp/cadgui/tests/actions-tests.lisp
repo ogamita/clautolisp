@@ -360,3 +360,41 @@
       (is (= 2 (length pts)))
       (is (member '(0d0 0d0 3d0 0d0) pts :test #'equal))      ; left stub
       (is (member '(7d0 0d0 10d0 0d0) pts :test #'equal)))))  ; right stub
+
+(test cadgui-fillet-action-trims-two-lines-to-their-corner-at-zero-radius
+  ;; FILLET with FILLETRAD 0 (the default): pick two crossing lines; each is
+  ;; trimmed/extended to a clean corner at their intersection, keeping the end on the
+  ;; picked side. L1 (0,0)-(10,0) and L2 (5,-5)-(5,5) cross at (5,0). Picking L1 near
+  ;; (2,0) keeps its (0,0) end; picking L2 near (5,-3) keeps its (5,-5) end. No arc is
+  ;; added at radius 0, so two lines remain: (0,0)-(5,0) and (5,0)-(5,-5).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 10 0)
+    (cadgui-add-line 5 -5 5 5)
+    (let* ((clicks (list (cadgui-point-line 2 0)      ; pick L1 (keeps the 0,0 side)
+                         (cadgui-point-line 5 -3)))   ; pick L2 (keeps the 5,-5 side)
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :fillet))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 2 (length pts)))
+      (is (member '(0d0 0d0 5d0 0d0) pts :test #'equal))       ; L1 trimmed to corner
+      (is (member '(5d0 0d0 5d0 -5d0) pts :test #'equal)))))   ; L2 trimmed to corner
+
+(test cadgui-chamfer-action-trims-two-lines-to-their-corner-at-zero-distance
+  ;; CHAMFER with CHAMFERA / CHAMFERB 0 (the default) behaves like a zero fillet: pick
+  ;; two crossing lines; each is trimmed/extended to the corner, no bevel line added.
+  ;; L1 (0,0)-(10,0) and L2 (5,-5)-(5,5) cross at (5,0). Picking L1 near (8,0) keeps
+  ;; its (10,0) end; picking L2 near (5,3) keeps its (5,5) end: (10,0)-(5,0) and
+  ;; (5,0)-(5,5) remain.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 10 0)
+    (cadgui-add-line 5 -5 5 5)
+    (let* ((clicks (list (cadgui-point-line 8 0)      ; pick L1 (keeps the 10,0 side)
+                         (cadgui-point-line 5 3)))    ; pick L2 (keeps the 5,5 side)
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :chamfer))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 2 (length pts)))
+      (is (member '(10d0 0d0 5d0 0d0) pts :test #'equal))      ; L1 trimmed to corner
+      (is (member '(5d0 0d0 5d0 5d0) pts :test #'equal)))))    ; L2 trimmed to corner

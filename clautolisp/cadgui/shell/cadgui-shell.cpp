@@ -553,6 +553,10 @@ private:
         QObject::connect(aExplode, &QAction::triggered, this, [] { post_action(":explode"); });
         QAction *aBreak = modify->addAction("&Break");           // menu/Modify/Break -> :break
         QObject::connect(aBreak, &QAction::triggered, this, [] { post_action(":break"); });
+        QAction *aFillet = modify->addAction("&Fillet");         // menu/Modify/Fillet -> :fillet
+        QObject::connect(aFillet, &QAction::triggered, this, [] { post_action(":fillet"); });
+        QAction *aChamfer = modify->addAction("C&hamfer");       // menu/Modify/Chamfer -> :chamfer
+        QObject::connect(aChamfer, &QAction::triggered, this, [] { post_action(":chamfer"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
@@ -598,6 +602,10 @@ private:
         QObject::connect(rExplode, &QAction::triggered, this, [] { post_action(":explode"); });
         QAction *rBreak = tb->addAction("Break");          // ribbon/Modify/Break -> :break
         QObject::connect(rBreak, &QAction::triggered, this, [] { post_action(":break"); });
+        QAction *rFillet = tb->addAction("Fillet");        // ribbon/Modify/Fillet -> :fillet
+        QObject::connect(rFillet, &QAction::triggered, this, [] { post_action(":fillet"); });
+        QAction *rChamfer = tb->addAction("Chamfer");      // ribbon/Modify/Chamfer -> :chamfer
+        QObject::connect(rChamfer, &QAction::triggered, this, [] { post_action(":chamfer"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");     // dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
@@ -1315,6 +1323,10 @@ private:
         QObject::connect(aExplode, &QAction::triggered, this, [this] { postDocAction(":explode"); });
         QAction *aBreak = modify->addAction("&Break");          // mdi-menu/Modify/Break -> :break
         QObject::connect(aBreak, &QAction::triggered, this, [this] { postDocAction(":break"); });
+        QAction *aFillet = modify->addAction("&Fillet");        // mdi-menu/Modify/Fillet -> :fillet
+        QObject::connect(aFillet, &QAction::triggered, this, [this] { postDocAction(":fillet"); });
+        QAction *aChamfer = modify->addAction("C&hamfer");      // mdi-menu/Modify/Chamfer -> :chamfer
+        QObject::connect(aChamfer, &QAction::triggered, this, [this] { postDocAction(":chamfer"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
@@ -1359,6 +1371,10 @@ private:
         QObject::connect(rExplode, &QAction::triggered, this, [this] { postDocAction(":explode"); });
         QAction *rBreak = tb->addAction("Break");       // mdi-ribbon/Modify/Break -> :break
         QObject::connect(rBreak, &QAction::triggered, this, [this] { postDocAction(":break"); });
+        QAction *rFillet = tb->addAction("Fillet");     // mdi-ribbon/Modify/Fillet -> :fillet
+        QObject::connect(rFillet, &QAction::triggered, this, [this] { postDocAction(":fillet"); });
+        QAction *rChamfer = tb->addAction("Chamfer");   // mdi-ribbon/Modify/Chamfer -> :chamfer
+        QObject::connect(rChamfer, &QAction::triggered, this, [this] { postDocAction(":chamfer"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
