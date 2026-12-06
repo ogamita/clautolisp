@@ -614,6 +614,8 @@ private:
         QMenu *annotate = mb->addMenu("&Annotate");
         QAction *aText = annotate->addAction("&Text");           // menu/Annotate/Text -> :draw-text
         QObject::connect(aText, &QAction::triggered, this, [] { post_action(":draw-text"); });
+        QAction *aMText = annotate->addAction("&MText");         // menu/Annotate/MText -> :draw-mtext
+        QObject::connect(aMText, &QAction::triggered, this, [] { post_action(":draw-mtext"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
@@ -720,6 +722,8 @@ private:
         tb->addSeparator();
         QAction *rText = tb->addAction("Text");            // ribbon/Annotate/Text -> :draw-text
         QObject::connect(rText, &QAction::triggered, this, [] { post_action(":draw-text"); });
+        QAction *rMText = tb->addAction("MText");          // ribbon/Annotate/MText -> :draw-mtext
+        QObject::connect(rMText, &QAction::triggered, this, [] { post_action(":draw-mtext"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");     // dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
@@ -1498,6 +1502,8 @@ private:
         QMenu *annotate = mb->addMenu("&Annotate");
         QAction *aText = annotate->addAction("&Text");          // mdi-menu/Annotate/Text -> :draw-text
         QObject::connect(aText, &QAction::triggered, this, [this] { postDocAction(":draw-text"); });
+        QAction *aMText = annotate->addAction("&MText");        // mdi-menu/Annotate/MText -> :draw-mtext
+        QObject::connect(aMText, &QAction::triggered, this, [this] { postDocAction(":draw-mtext"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
@@ -1603,6 +1609,8 @@ private:
         tb->addSeparator();
         QAction *rText = tb->addAction("Text");         // mdi-ribbon/Annotate/Text -> :draw-text
         QObject::connect(rText, &QAction::triggered, this, [this] { postDocAction(":draw-text"); });
+        QAction *rMText = tb->addAction("MText");       // mdi-ribbon/Annotate/MText -> :draw-mtext
+        QObject::connect(rMText, &QAction::triggered, this, [this] { postDocAction(":draw-mtext"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });

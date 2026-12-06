@@ -769,6 +769,15 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   across all four GUI namespaces. Verified: cadgui suite 407/407 100% (new test: TEXT at
   (0,0) h 2.5 rot 0 "HELLO" -> one entity, kind (:text)); --demo / --mdidemo render still
   green (the shell relink picks up the new menu).
+- DONE (2026-12-06, 2.5.84): ANNOTATE continues -- :draw-mtext, the MTEXT command.
+  +cadgui-draw-mtext-command+ is "(command \"MTEXT\" (getpoint) (getpoint) (getstring)
+  \"\")" -- two opposite corners of the text box (the width is their X span) then one
+  line of text, the trailing "" ending text entry, drawing a multiline MTEXT entity.
+  Reuses cador's %cmd-mtext. Registered category :annotate with sample args '()
+  (interactive, end-of-input safe), Annotate/MText bindings across all four GUI
+  namespaces, and menu + ribbon items on BOTH shells. Verified: cadgui suite 410/410
+  100% (new test: MTEXT corners (0,0)-(10,3), text "HELLO" -> one entity, kind
+  (:mtext)); --demo / --mdidemo render still green.
 
 * Where it sits, what it reuses
 

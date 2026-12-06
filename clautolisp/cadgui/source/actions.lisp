@@ -152,6 +152,13 @@ Center form is available by typing the command directly).")
 height (getreal), rotation in degrees (getreal) and the string (getstring); it draws a
 single-line TEXT entity. Reuses cador's %cmd-text (the Justify and Style options are
 available by typing the command directly).")
+(defparameter +cadgui-draw-mtext-command+
+  "(command \"MTEXT\" (getpoint) (getpoint) (getstring) \"\")"
+  "The :draw-mtext action's AutoLISP: MTEXT reading the two opposite corners of its text
+box (getpoint, getpoint -- the width is the corners' X span) then one line of text
+(getstring), the trailing \"\" ending text entry; it draws a multiline MTEXT entity.
+Reuses cador's %cmd-mtext (the Height / Justify / Rotation options are available by
+typing the command directly).")
 ;; The interactive OBJECT-SELECTION loop shared by every editing command (design
 ;; point 1 "window / crossing selection"). It builds the selection set SS by
 ;; reading selection GESTURES from the canvas until an empty line (Enter/Escape):
@@ -508,6 +515,12 @@ aligned to the path tangent, and the source objects are erased. Reuses cador's
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-text-command+))
    :gui-command (lambda () +cadgui-draw-text-command+))
+  (cadgui-register-action
+   :draw-mtext :category :annotate
+   :doc "Start the interactive MTEXT command on the active drawing: two opposite corners of the text box (getpoint, getpoint) and a line of text (getstring) draw a multiline MTEXT entity. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-draw-mtext-command+))
+   :gui-command (lambda () +cadgui-draw-mtext-command+))
   ;; The EDITING actions (design point 1 "grip ops / canvas interaction"): each
   ;; opens the interactive object-SELECTION loop (clicks pick one entity; a
   ;; window/crossing rubber-band box picks many), then applies its transform,
