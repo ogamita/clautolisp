@@ -145,16 +145,21 @@
     (cadgui-submit-dialog :set-sysvar-dialog '("USERS1" "cadgui"))
     (is (string= "cadgui" (cadgui-get-sysvar "USERS1")))))
 
+;; The editing actions now open the INTERACTIVE object-selection loop: each
+;; gesture is a discriminator line then its payload -- "P" + a point picks one
+;; entity (a click); "W"/"C" + two corner points window/crossing-select many (a
+;; rubber-band box); an empty line ends the selection. These single-pick tests
+;; feed the "P" discriminator, the pick point, then "" to close the selection,
+;; followed by the command's own trailing reads (base/destination, angle, ...).
+
 (test cadgui-move-action-translates-the-selected-entity
-  ;; The first EDITING action: MOVE opens the SELECTION surface. (command "MOVE"
-  ;; (entsel) "" (getpoint) (getpoint)) picks the entity under the first scripted
-  ;; click, ends the selection, then reads a base point and a destination and
-  ;; translates the entity by their displacement -- all through the one action
-  ;; layer, driven by scripted canvas clicks (the slice-D input bridge).
+  ;; MOVE: pick one entity ("P" + point), end selection (""), then a base point
+  ;; and a destination translate it -- all through the one action layer, driven by
+  ;; scripted canvas gestures (the slice-D input bridge).
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (cadgui-add-line 0 0 10 0)                       ; a line along y = 0
-    (let* ((clicks (list (cadgui-point-line 5 0)     ; entsel: pick the line
+    (let* ((clicks (list "P" (cadgui-point-line 5 0) ""  ; pick the line, end selection
                          (cadgui-point-line 0 0)     ; base point
                          (cadgui-point-line 20 20))) ; destination -> move by (20,20)
            (*cadgui-input-hook* (lambda () (pop clicks))))
@@ -164,24 +169,23 @@
                (sixth (first (cadgui-display-list)))))))
 
 (test cadgui-erase-action-deletes-the-selected-entity
-  ;; ERASE: entsel picks the entity under the scripted click and deletes it --
-  ;; (command "ERASE" (entsel) ""). One interactive read (the pick).
+  ;; ERASE: pick one entity ("P" + point), end selection (""); it is deleted.
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (cadgui-add-line 0 0 10 0)
     (is (= 1 (length (cadgui-display-list))))
-    (let* ((clicks (list (cadgui-point-line 5 0)))   ; entsel: pick the line
+    (let* ((clicks (list "P" (cadgui-point-line 5 0) ""))  ; pick, end selection
            (*cadgui-input-hook* (lambda () (pop clicks))))
       (cadgui-invoke-action :erase))
     (is (zerop (length (cadgui-display-list))))))     ; gone
 
 (test cadgui-copy-action-clones-the-selected-entity
-  ;; COPY is MOVE that clones: entsel picks the entity, then base + destination
-  ;; place a COPY displaced by their difference, leaving the original.
+  ;; COPY is MOVE that clones: pick one entity, end selection, then base +
+  ;; destination place a COPY displaced by their difference, leaving the original.
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (cadgui-add-line 0 0 10 0)                         ; original along y = 0
-    (let* ((clicks (list (cadgui-point-line 5 0)       ; entsel: pick the line
+    (let* ((clicks (list "P" (cadgui-point-line 5 0) ""  ; pick, end selection
                          (cadgui-point-line 0 0)       ; base point
                          (cadgui-point-line 20 20)))   ; destination -> copy by (20,20)
            (*cadgui-input-hook* (lambda () (pop clicks))))
@@ -193,14 +197,14 @@
       (is (member '(20d0 20d0 30d0 20d0) pts :test #'equal))))) ; copy displaced
 
 (test cadgui-rotate-action-turns-the-selected-entity
-  ;; ROTATE: entsel picks the entity, then a base point and an angle in decimal
-  ;; DEGREES (getreal) turn it about the base. Rotating (0,0)-(10,0) by 90 degrees
-  ;; about (0,0) gives (0,0)-(0,10). Trig is inexact (cos 90 ~ 6e-17), so compare
-  ;; the four coordinates with a tolerance.
+  ;; ROTATE: pick one entity, end selection, then a base point and an angle in
+  ;; decimal DEGREES (getreal) turn it about the base. Rotating (0,0)-(10,0) by 90
+  ;; degrees about (0,0) gives (0,0)-(0,10). Trig is inexact (cos 90 ~ 6e-17), so
+  ;; compare the four coordinates with a tolerance.
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (cadgui-add-line 0 0 10 0)
-    (let* ((clicks (list (cadgui-point-line 5 0)     ; entsel: pick the line
+    (let* ((clicks (list "P" (cadgui-point-line 5 0) ""  ; pick, end selection
                          (cadgui-point-line 0 0)     ; base point
                          "90"))                      ; angle: 90 degrees
            (*cadgui-input-hook* (lambda () (pop clicks))))
@@ -212,13 +216,13 @@
             do (is (< (abs (- got want)) 1d-6))))))
 
 (test cadgui-scale-action-scales-the-selected-entity
-  ;; SCALE: entsel picks the entity, then a base point and a scale FACTOR (getreal)
-  ;; scale it about the base. Scaling (0,0)-(10,0) by 2 about (0,0) gives
+  ;; SCALE: pick one entity, end selection, then a base point and a scale FACTOR
+  ;; (getreal) scale it about the base. Scaling (0,0)-(10,0) by 2 about (0,0) gives
   ;; (0,0)-(20,0) -- exact.
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (cadgui-add-line 0 0 10 0)
-    (let* ((clicks (list (cadgui-point-line 5 0)     ; entsel: pick the line
+    (let* ((clicks (list "P" (cadgui-point-line 5 0) ""  ; pick, end selection
                          (cadgui-point-line 0 0)     ; base point
                          "2"))                       ; scale factor
            (*cadgui-input-hook* (lambda () (pop clicks))))
@@ -227,14 +231,14 @@
                (sixth (first (cadgui-display-list)))))))
 
 (test cadgui-mirror-action-reflects-the-selected-entity
-  ;; MIRROR: entsel picks the entity, then the two points of the mirror line place
-  ;; a reflected clone, keeping the original (the fixed _N answer). Mirroring the
-  ;; line (1,0)-(1,5) across the Y axis (points (0,0),(0,1)) gives (-1,0)-(-1,5) --
-  ;; exact. Two entities result: the original and the reflection.
+  ;; MIRROR: pick one entity, end selection, then the two points of the mirror line
+  ;; place a reflected clone, keeping the original (the fixed _N answer). Mirroring
+  ;; the line (1,0)-(1,5) across the Y axis (points (0,0),(0,1)) gives (-1,0)-(-1,5)
+  ;; -- exact. Two entities result: the original and the reflection.
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (cadgui-add-line 1 0 1 5)                          ; a line at x = 1
-    (let* ((clicks (list (cadgui-point-line 1 2)       ; entsel: pick the line
+    (let* ((clicks (list "P" (cadgui-point-line 1 2) ""  ; pick, end selection
                          (cadgui-point-line 0 0)       ; mirror-line point 1
                          (cadgui-point-line 0 1)))     ; mirror-line point 2 (Y axis)
            (*cadgui-input-hook* (lambda () (pop clicks))))
@@ -243,3 +247,66 @@
       (is (= 2 (length pts)))
       (is (member '(1d0 0d0 1d0 5d0) pts :test #'equal))        ; original kept
       (is (member '(-1d0 0d0 -1d0 5d0) pts :test #'equal)))))   ; reflection
+
+;; --- window / crossing BOX selection feeding the edit commands ----------------
+;; A rubber-band box is a "W"/"C" discriminator then its two corner points. Window
+;; ("W") takes entities WHOLLY inside the rectangle; crossing ("C") also takes any
+;; that cross its boundary. The direction of the drag chooses W vs C in the shell;
+;; here the gesture is scripted directly.
+
+(test cadgui-erase-window-box-selects-entities-wholly-inside
+  ;; Two lines: a short one inside a small box near the origin, and a long diagonal
+  ;; that leaves it. A WINDOW box (0,0)-(2,2) takes only the one wholly inside.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 1 0)      ; wholly inside the box
+    (cadgui-add-line 0 0 10 10)    ; leaves the box
+    (is (= 2 (length (cadgui-display-list))))
+    (let* ((clicks (list "W" (cadgui-point-line -0.5 -0.5) (cadgui-point-line 2 2) ""))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :erase))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 1 (length pts)))                               ; only the diagonal left
+      (is (member '(0d0 0d0 10d0 10d0) pts :test #'equal)))))
+
+(test cadgui-erase-crossing-box-selects-entities-it-touches
+  ;; Same two lines; a CROSSING box (0,0)-(2,2) takes the inside one AND the
+  ;; diagonal it crosses -- both erased, leaving an empty scene.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 1 0)
+    (cadgui-add-line 0 0 10 10)
+    (let* ((clicks (list "C" (cadgui-point-line -0.5 -0.5) (cadgui-point-line 2 2) ""))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :erase))
+    (is (zerop (length (cadgui-display-list))))))
+
+(test cadgui-move-window-box-translates-every-selected-entity
+  ;; A window box selects TWO entities; MOVE then translates both by the same
+  ;; displacement -- the selection set carries through the command, not just one
+  ;; pick. Two short lines inside (0,0)-(3,3), moved by (10,0).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 1 0)      ; both wholly inside the window
+    (cadgui-add-line 0 2 1 2)
+    (let* ((clicks (list "W" (cadgui-point-line -0.5 -0.5) (cadgui-point-line 3 3) ""
+                         (cadgui-point-line 0 0)       ; base point
+                         (cadgui-point-line 10 0)))    ; destination -> +X by 10
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :move))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 2 (length pts)))
+      (is (member '(10d0 0d0 11d0 0d0) pts :test #'equal))      ; first line moved
+      (is (member '(10d0 2d0 11d0 2d0) pts :test #'equal)))))   ; second line moved
+
+(test cadgui-select-loop-with-no-input-selects-nothing
+  ;; END-OF-INPUT safety (the driveability self-drive feeds nothing): the selection
+  ;; loop's leading getstring hits EOF, the (AND K ...) guard ends the loop, and
+  ;; ERASE runs over an empty set -- nothing erased, no error, no hang.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 10 0)
+    (let* ((clicks '())                                 ; no input at all
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :erase))
+    (is (= 1 (length (cadgui-display-list))))))          ; untouched

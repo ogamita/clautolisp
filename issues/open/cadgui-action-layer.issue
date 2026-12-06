@@ -396,6 +396,29 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   (1,0)-(1,5) mirrored across the Y axis yields the original plus the reflection
   (-1,0)-(-1,5), keeping both); shell compiles + links; --mdidemo / --demo headless
   render OK.
+- DONE (2026-12-06, 2.5.54): WINDOW / CROSSING box selection -- the BricsCAD-faithful
+  canvas gesture (design point 1 "grips / canvas interaction"). Every editing command's
+  object selection is now an INTERACTIVE loop (+cadgui-select-body+, shared by all six
+  via %cadgui-select-then-command): it reads selection GESTURES until an empty line --
+  "P" + a point picks one entity (entsel, a click), "W"/"C" + two corners
+  window/crossing-selects many (ssget "_W"/"_C"), unioned into the set SS, which the
+  command then transforms. getstring reads the leading discriminator (cador binds
+  *CADOR-READ-INPUT-KIND* :string); the (AND K ...) guard is end-of-input safe, so the
+  driveability self-drive still terminates record-only. Shell: the canvas learns the
+  pending read kind (input.lisp threads *CADOR-READ-INPUT-KIND* into *cadgui-pending-input*;
+  the single-session await reads it, the MDI driver passes it to cadgui-gui-await ->
+  g_docSelecting[]), and a rubber-band drag on EITHER canvas feeds the gesture:
+  left->right = window (solid green box), right->left = crossing (dashed blue box),
+  a plain click = a pick. The single-session shell routes the discriminator through a
+  new g_lineQueue (points still via g_pointQueue); the MDI shell feeds the mode token +
+  corners through cadgui-doc-feed (the driver mailbox queues them in order). No new menu
+  items (window/crossing is the gesture, not a command), matching BricsCAD. Verified:
+  cadgui suite 303/303 100% (new tests: erase-window picks only the wholly-inside line,
+  erase-crossing picks it plus the diagonal it crosses, move-window translates BOTH
+  selected lines, and the no-input loop selects nothing without hang); a new headless
+  box-select self-test (CADGUI_MDI_BOXSEL) injects a REAL rubber-band drag through the
+  MDI canvas and asserts the window box erases both lines (PASS); --mdi repeat/openclose
+  self-tests and --demo/--mdidemo render all still green.
 
 * Where it sits, what it reuses
 
@@ -425,9 +448,12 @@ the alfe protocol as seeds.
       The SYSVAR-SET surface is wired too (:set-sysvar + a Set-Sysvar dialog, 2.5.50)
       on both shells, and the first EDITING action opens the SELECTION surface
       (:move -- entsel + base/destination translate, 2.5.51; then :erase + :copy,
-      2.5.52; then the transforms :rotate + :scale + :mirror, 2.5.53). Remaining
-      surfaces in design point 1 (grips, window/crossing selection) are wired as
-      they are built.
+      2.5.52; then the transforms :rotate + :scale + :mirror, 2.5.53). WINDOW /
+      CROSSING box selection is wired too (2.5.54): every editing command's object
+      selection is an interactive gesture loop, and a rubber-band drag on either
+      canvas window/crossing-selects (direction chooses), feeding the same action
+      layer. Remaining surfaces in design point 1 (grips, fence/lasso selection) are
+      wired as they are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

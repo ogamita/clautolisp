@@ -122,42 +122,62 @@ previous point to each new one, until getpoint returns nil. getpoint returns nil
 an empty input line (Enter) or end of input (Escape) -- parse-coordinate-list of \"\"
 is nil -- so the loop ends WITHOUT ending the command loop. Unlike +cadgui-draw-line-command+
 (exactly two points), the point count is unbounded.")
+;; The interactive OBJECT-SELECTION loop shared by every editing command (design
+;; point 1 "window / crossing selection"). It builds the selection set SS by
+;; reading selection GESTURES from the canvas until an empty line (Enter/Escape):
+;;   "P" then a point  -> entsel picks the entity under that point (a click)
+;;   "W"/"C" then two corner points -> ssget window / crossing over the rectangle
+;;                                     (a rubber-band box; direction chooses W vs C)
+;; Each gesture's members are unioned into SS. The leading discriminator is read
+;; with getstring (cador binds *CADOR-READ-INPUT-KIND* :STRING, which the shell
+;; reads to know it must feed a gesture, not a plain point). The (AND K ...) guard
+;; makes it END-OF-INPUT safe: getstring at EOF yields nil/"" and the loop exits,
+;; so the driveability self-drive (which feeds nothing) terminates record-only.
+;; This is the ONE source of truth for both shells and the headless tests.
+(defparameter +cadgui-select-body+
+  "(progn (setq ss (ssadd)) (setq k (getstring)) (while (and k (> (strlen k) 0)) (if (= k \"P\") (progn (setq e (entsel)) (if e (setq ss (ssadd (car e) ss)))) (progn (setq g (ssget (strcat \"_\" k) (getpoint) (getpoint))) (if g (progn (setq i 0) (while (< i (sslength g)) (setq ss (ssadd (ssname g i) ss)) (setq i (1+ i))))))) (setq k (getstring))))"
+  "AutoLISP that builds the object-selection set SS interactively from canvas
+gestures (clicks and window/crossing boxes), END-OF-INPUT safe. See the comment
+above; SS is left holding the selection for the enclosing command.")
+
+(defun %cadgui-select-then-command (cmd &rest trailing)
+  "Compose the AutoLISP for an editing command CMD driven by the interactive
+selection loop: build SS (+cadgui-select-body+), then (command CMD SS \"\" . TRAILING)
+-- TRAILING are extra AutoLISP argument forms (e.g. \"(getpoint)\" base/destination,
+\"(getreal)\" an angle/factor, or a literal keyword like \"\\\"_N\\\"\"). The \"\" ends
+the command's object selection; SS supplies the picked / boxed entities."
+  (format nil "(progn ~A (command ~S ss \"\"~{ ~A~}))" +cadgui-select-body+ cmd trailing))
+
 (defparameter +cadgui-move-command+
-  "(command \"MOVE\" (entsel) \"\" (getpoint) (getpoint))"
-  "The :move action's AutoLISP: the first EDITING command. MOVE selects an entity
-interactively (entsel picks the entity under the click), ends the selection (the
-\"\" -- RETURN), then reads a base point and a destination (getpoint), translating
-the selection by their displacement. entsel + both getpoints park on the active
-canvas, so MOVE drives through the same input bridge as the draw commands; it also
-lights up the selection highlight (entsel sets cador-last-pick).")
+  (%cadgui-select-then-command "MOVE" "(getpoint)" "(getpoint)")
+  "The :move action's AutoLISP: the interactive selection loop builds SS (clicks
+and/or window/crossing boxes), then MOVE translates it by a base point and a
+destination (getpoint). Reuses cador's %cmd-move + %command-selection.")
 (defparameter +cadgui-erase-command+
-  "(command \"ERASE\" (entsel) \"\")"
-  "The :erase action's AutoLISP: ERASE selects an entity (entsel) and ends the
-selection (the \"\" -- RETURN), deleting it. One interactive read (the entsel pick);
-reuses cador's %cmd-erase.")
+  (%cadgui-select-then-command "ERASE")
+  "The :erase action's AutoLISP: the interactive selection loop builds SS, then
+ERASE deletes it. Clicks pick one entity; a window/crossing box picks many.
+Reuses cador's %cmd-erase.")
 (defparameter +cadgui-copy-command+
-  "(command \"COPY\" (entsel) \"\" (getpoint) (getpoint))"
-  "The :copy action's AutoLISP: COPY is MOVE that clones -- entsel selects an
-entity, then a base point and destination (getpoint) place a COPY displaced by their
-difference, leaving the original. Reuses cador's %cmd-copy.")
+  (%cadgui-select-then-command "COPY" "(getpoint)" "(getpoint)")
+  "The :copy action's AutoLISP: the interactive selection loop builds SS, then
+COPY clones it displaced by a base point and a destination (getpoint), leaving the
+original. Reuses cador's %cmd-copy.")
 (defparameter +cadgui-rotate-command+
-  "(command \"ROTATE\" (entsel) \"\" (getpoint) (getreal))"
-  "The :rotate action's AutoLISP: ROTATE selects an entity (entsel), ends the
-selection (the \"\" -- RETURN), reads a base point (getpoint), then a rotation angle
-in decimal DEGREES (getreal), turning the selection about the base. Reuses cador's
-%cmd-rotate. entsel + getpoint park on the canvas; getreal reads the angle.")
+  (%cadgui-select-then-command "ROTATE" "(getpoint)" "(getreal)")
+  "The :rotate action's AutoLISP: the interactive selection loop builds SS, then
+ROTATE turns it about a base point (getpoint) by an angle in decimal DEGREES
+(getreal). Reuses cador's %cmd-rotate.")
 (defparameter +cadgui-scale-command+
-  "(command \"SCALE\" (entsel) \"\" (getpoint) (getreal))"
-  "The :scale action's AutoLISP: SCALE selects an entity (entsel), ends the
-selection (the \"\" -- RETURN), reads a base point (getpoint), then a scale FACTOR
-(getreal), scaling the selection about the base. Reuses cador's %cmd-scale.")
+  (%cadgui-select-then-command "SCALE" "(getpoint)" "(getreal)")
+  "The :scale action's AutoLISP: the interactive selection loop builds SS, then
+SCALE scales it about a base point (getpoint) by a factor (getreal). Reuses
+cador's %cmd-scale.")
 (defparameter +cadgui-mirror-command+
-  "(command \"MIRROR\" (entsel) \"\" (getpoint) (getpoint) \"_N\")"
-  "The :mirror action's AutoLISP: MIRROR selects an entity (entsel), ends the
-selection (the \"\" -- RETURN), reads the two points of the mirror line (getpoint),
-then answers the delete-source prompt with _N (keep the original), leaving a
-reflected clone. Reuses cador's %cmd-mirror. The two getpoints park on the canvas;
-the _N keyword is fixed (the GUI keeps the source).")
+  (%cadgui-select-then-command "MIRROR" "(getpoint)" "(getpoint)" "\"_N\"")
+  "The :mirror action's AutoLISP: the interactive selection loop builds SS, then
+MIRROR reflects it across the two mirror-line points (getpoint), answering the
+delete-source prompt with _N (keep the original). Reuses cador's %cmd-mirror.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -233,42 +253,43 @@ the _N keyword is fixed (the GUI keeps the source).")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-lines-command+))
    :gui-command (lambda () +cadgui-draw-lines-command+))
-  ;; The first EDITING action (design point 1 "grip ops / canvas interaction"): MOVE
-  ;; selects an entity then translates it. It opens the SELECTION surface (entsel)
-  ;; and the host transform path, reusing cador's %cmd-move + %command-selection.
+  ;; The EDITING actions (design point 1 "grip ops / canvas interaction"): each
+  ;; opens the interactive object-SELECTION loop (clicks pick one entity; a
+  ;; window/crossing rubber-band box picks many), then applies its transform,
+  ;; reusing cador's %cmd-* + %command-selection over the built selection set SS.
   (cadgui-register-action
    :move :category :modify
-   :doc "Start the interactive MOVE command on the active drawing: entsel picks an entity, then a base point and destination (getpoint) translate it by their displacement. Returns the new scene entity count."
+   :doc "Start the interactive MOVE command on the active drawing: select objects (click to pick, or drag a window/crossing box), then a base point and destination (getpoint) translate them by their displacement. Returns the new scene entity count."
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-move-command+))
    :gui-command (lambda () +cadgui-move-command+))
   (cadgui-register-action
    :erase :category :modify
-   :doc "Start the interactive ERASE command on the active drawing: entsel picks an entity and it is deleted. Returns the new scene entity count."
+   :doc "Start the interactive ERASE command on the active drawing: select objects (click to pick, or drag a window/crossing box) and they are deleted. Returns the new scene entity count."
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-erase-command+))
    :gui-command (lambda () +cadgui-erase-command+))
   (cadgui-register-action
    :copy :category :modify
-   :doc "Start the interactive COPY command on the active drawing: entsel picks an entity, then a base point and destination (getpoint) place a copy displaced by their difference, leaving the original. Returns the new scene entity count."
+   :doc "Start the interactive COPY command on the active drawing: select objects (click to pick, or drag a window/crossing box), then a base point and destination (getpoint) place copies displaced by their difference, leaving the originals. Returns the new scene entity count."
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-copy-command+))
    :gui-command (lambda () +cadgui-copy-command+))
   (cadgui-register-action
    :rotate :category :modify
-   :doc "Start the interactive ROTATE command on the active drawing: entsel picks an entity, then a base point (getpoint) and a rotation angle in decimal degrees (getreal) turn it about the base. Returns the new scene entity count."
+   :doc "Start the interactive ROTATE command on the active drawing: select objects (click to pick, or drag a window/crossing box), then a base point (getpoint) and a rotation angle in decimal degrees (getreal) turn them about the base. Returns the new scene entity count."
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-rotate-command+))
    :gui-command (lambda () +cadgui-rotate-command+))
   (cadgui-register-action
    :scale :category :modify
-   :doc "Start the interactive SCALE command on the active drawing: entsel picks an entity, then a base point (getpoint) and a scale factor (getreal) scale it about the base. Returns the new scene entity count."
+   :doc "Start the interactive SCALE command on the active drawing: select objects (click to pick, or drag a window/crossing box), then a base point (getpoint) and a scale factor (getreal) scale them about the base. Returns the new scene entity count."
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-scale-command+))
    :gui-command (lambda () +cadgui-scale-command+))
   (cadgui-register-action
    :mirror :category :modify
-   :doc "Start the interactive MIRROR command on the active drawing: entsel picks an entity, then the two points of the mirror line (getpoint) place a reflected clone, keeping the original. Returns the new scene entity count."
+   :doc "Start the interactive MIRROR command on the active drawing: select objects (click to pick, or drag a window/crossing box), then the two points of the mirror line (getpoint) place a reflected clone, keeping the original. Returns the new scene entity count."
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-mirror-command+))
    :gui-command (lambda () +cadgui-mirror-command+))

@@ -18,9 +18,13 @@ the shell supplies it, or NIL at end of input. The shell sets it to the C
 nested-event-loop await; a test to a scripted provider. NIL => no input (EOF).")
 
 (defvar *cadgui-pending-input* nil
-  "NIL, or :POINT while a cador read is blocked awaiting a canvas pick -- the
-shell reads it to put the canvas in point/crosshair mode. getpoint and entsel
-both await a point, so one kind covers the common case.")
+  "NIL while no cador read is blocked, else the KIND keyword of the read awaiting
+input (cador's *CADOR-READ-INPUT-KIND*): :POINT / :ENTITY for a canvas pick,
+:STRING for the interactive object-selection discriminator (the window/crossing
+box loop), :REAL / :DISTANCE / :ANGLE / :INTEGER / :KEYWORD otherwise. The shell
+reads it to drive the canvas: :STRING means a SELECT-objects prompt (a click or a
+rubber-band box feeds a gesture), any point kind means a plain crosshair pick.
+Historically this was only :POINT; it now carries the exact kind.")
 
 (defun cadgui-point-line (x y)
   "The text line a getpoint/entsel read expects for the world point (X,Y)."
@@ -41,7 +45,13 @@ channel) or, failing that, the global *cadgui-input-hook*."))
 
 (defun %cis-fill (s)
   "Block for the next input line and buffer it (with a trailing newline)."
-  (setf *cadgui-pending-input* :point)
+  ;; Publish the EXACT read kind cador is blocked on (it binds
+  ;; *CADOR-READ-INPUT-KIND* around each get-family read), so the shell can tell
+  ;; a SELECT-objects discriminator (:STRING -> accept a rubber-band box) from a
+  ;; plain point pick. Default :POINT preserves the historical behaviour when no
+  ;; kind is bound (bare stream reads).
+  (setf *cadgui-pending-input*
+        (or clautolisp.cador::*cador-read-input-kind* :point))
   (unwind-protect
        (let* ((reader (or (%cis-fill-fn s) *cadgui-input-hook*))
               (line (and reader (funcall reader))))

@@ -213,8 +213,12 @@ static Snapshot buildSnapshot() {          // calls Lisp -> runner thread only
 // ---- the cross-thread channels --------------------------------------------
 struct Cmd { bool quit = false; std::string text; };
 static BlockingQueue<QPointF> g_pointQueue;      // click -> runner's getpoint
+static BlockingQueue<std::string> g_lineQueue;   // selection gesture discriminator ("P"/"W"/"C"/"") -> runner's getstring
 static BlockingQueue<Cmd>     g_cmdQueue;        // command line -> runner
-static std::atomic<bool>      g_awaiting{false}; // runner is blocked in getpoint
+static std::atomic<bool>      g_awaiting{false}; // runner is blocked in a get-family read
+static std::atomic<bool>      g_selecting{false};// the pending read is the object-selection discriminator (:string): the
+                                                 // canvas feeds a GESTURE (a click picks one; a drag-box window/crossing
+                                                 // -selects many; Enter/Escape ends the selection) instead of a plain point
 static std::atomic<int>       g_pointRequests{0};// total getpoint/entsel requests so far
 static QWidget               *g_canvas = nullptr;
 
@@ -287,10 +291,23 @@ static void requestRepaint() {                   // ask the MAIN thread to repai
 #  define CTRACE(...) do {} while (0)
 #endif
 
-static cl_object cadgui_shell_await_input() {    // *cadgui-input-hook* -> "x,y"
-    g_pointRequests++;                           // one more getpoint/entsel request
-    CTRACE("runner: awaiting point (request #%d)", g_pointRequests.load());
-    g_awaiting = true;  requestRepaint();        // show the crosshair
+static cl_object cadgui_shell_await_input() {    // *cadgui-input-hook* -> "x,y" or a gesture token
+    g_pointRequests++;                           // one more get-family request
+    // cador publishes the exact read kind it is blocked on in *cadgui-pending-input*
+    // (set by %cis-fill just before calling this hook). :string is the interactive
+    // object-selection discriminator -- the canvas must feed a GESTURE token, not a
+    // point -- so it is served from the separate line queue.
+    bool sel = (eval_str("(if (eq clautolisp.cadgui:*cadgui-pending-input* :string) t nil)") != ECL_NIL);
+    g_selecting = sel;
+    CTRACE("runner: awaiting %s (request #%d)", sel ? "selection gesture" : "point",
+           g_pointRequests.load());
+    g_awaiting = true;  requestRepaint();        // show the crosshair / selection mode
+    if (sel) {                                   // object-selection discriminator read
+        std::string line = g_lineQueue.take();   // BLOCKS: "P"/"W"/"C" or "" (end selection)
+        g_awaiting = false; g_selecting = false; requestRepaint();
+        CTRACE("runner: selection gesture '%s'", line.c_str());
+        return ecl_make_simple_base_string(line.c_str(), (cl_index)line.size());
+    }
     QPointF w = g_pointQueue.take();             // BLOCKS the runner thread
     g_awaiting = false; requestRepaint();
     if (is_cancel_point(w)) {                     // Enter/Escape: an empty line
@@ -353,30 +370,65 @@ public:
         update();
     }
 protected:
+    // Feed the finished selection gesture: a plain click (no drag) picks the one
+    // entity under it ("P" + the point); a drag-box window/crossing-selects
+    // (direction chooses: left->right = window "W", right->left = crossing "C"),
+    // feeding the mode token then the two world corners. See +cadgui-select-body+.
+    void feedSelectGesture() {
+        QPointF a = view.toWorld(selPressDev.x(), selPressDev.y());
+        if (selDragging) {
+            QPointF b = view.toWorld(selCurDev.x(), selCurDev.y());
+            g_lineQueue.put((selCurDev.x() >= selPressDev.x()) ? std::string("W")
+                                                              : std::string("C"));
+            g_pointQueue.put(a);                 // corner 1  (ssget's first getpoint)
+            g_pointQueue.put(b);                 // corner 2  (ssget's second getpoint)
+        } else {
+            g_lineQueue.put(std::string("P"));   // pick: entsel reads the point next
+            g_pointQueue.put(a);
+        }
+    }
     void mousePressEvent(QMouseEvent *e) override {
-        if (e->button() == Qt::LeftButton && g_awaiting.load())
-            g_pointQueue.put(view.toWorld(e->position().x(), e->position().y()));
-        else if (e->button() == Qt::MiddleButton) { panning = true; panFrom = e->position(); }
+        if (e->button() == Qt::LeftButton && g_awaiting.load()) {
+            if (g_selecting.load()) {            // begin a selection gesture (decide on release)
+                selPressed = true; selDragging = false;
+                selPressDev = selCurDev = e->position();
+            } else {                             // a plain point pick
+                g_pointQueue.put(view.toWorld(e->position().x(), e->position().y()));
+            }
+        } else if (e->button() == Qt::MiddleButton) { panning = true; panFrom = e->position(); }
     }
     void mouseMoveEvent(QMouseEvent *e) override {
         cursorDev = e->position();
+        if (selPressed) {                        // track the rubber-band box
+            selCurDev = e->position();
+            if ((selCurDev - selPressDev).manhattanLength() > 3) selDragging = true;
+        }
         if (panning) { QPointF d = e->position() - panFrom; view.ox += d.x(); view.oy += d.y();
                        panFrom = e->position(); }
         update();
     }
     void mouseReleaseEvent(QMouseEvent *e) override {
         if (e->button() == Qt::MiddleButton) panning = false;
+        else if (e->button() == Qt::LeftButton && selPressed) {
+            selPressed = false;
+            selCurDev = e->position();            // the release point is the box's final corner
+            if ((selCurDev - selPressDev).manhattanLength() > 3) selDragging = true;
+            feedSelectGesture();
+            selDragging = false; update();
+        }
     }
     void wheelEvent(QWheelEvent *e) override {
         double f = (e->angleDelta().y() > 0) ? 1.15 : 1.0/1.15;
         view.zoomAt(e->position(), f); update();
     }
     void keyPressEvent(QKeyEvent *e) override {
-        // Enter/Escape while a getpoint is pending ends the current pick with an
-        // empty line -- how a variable-point command (the LINE chain) terminates.
+        // Enter/Escape while a read is pending ends it with an empty line: a
+        // variable-point command (the LINE chain) terminates, and the object-
+        // selection loop (:string) closes its selection.
         if ((e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter ||
              e->key() == Qt::Key_Escape) && g_awaiting.load()) {
-            g_pointQueue.put(cancel_point());
+            if (g_selecting.load()) g_lineQueue.put(std::string());  // end selection
+            else                    g_pointQueue.put(cancel_point());
             return;
         }
         if (e->key() == Qt::Key_E) zoomExtents();
@@ -416,9 +468,26 @@ protected:
             g.drawLine(QPointF(0, cursorDev.y()), QPointF(width(), cursorDev.y()));
             g.drawLine(QPointF(cursorDev.x(), 0), QPointF(cursorDev.x(), height()));
         }
+        // The rubber-band selection box: solid green = window (L->R, entities wholly
+        // inside); dashed blue = crossing (R->L, also entities it touches) -- the
+        // BricsCAD convention, so the box LOOKS like the selection it will make.
+        if (selPressed && selDragging) {
+            bool window = (selCurDev.x() >= selPressDev.x());
+            QColor edge = window ? QColor(120, 220, 160) : QColor(120, 180, 230);
+            QPen pen(edge); pen.setWidthF(1.2);
+            pen.setStyle(window ? Qt::SolidLine : Qt::DashLine);
+            g.setPen(pen);
+            QRectF box = QRectF(selPressDev, selCurDev).normalized();
+            g.fillRect(box, QColor(edge.red(), edge.green(), edge.blue(), 40));
+            g.drawRect(box);
+        }
     }
 private:
     bool panning = false; QPointF panFrom;
+    // Rubber-band selection gesture state (only while g_selecting): press anchor,
+    // current corner, and whether it has moved far enough to be a box (vs a click).
+    bool selPressed = false, selDragging = false;
+    QPointF selPressDev, selCurDev;
 };
 
 // ---- the main window ------------------------------------------------------
@@ -842,6 +911,10 @@ static std::atomic<bool> g_docInCommand[16];
 // document's command loop ran. Read by the headless self-tests to detect a
 // command that should not have run (e.g. a stray click evaluated as a command).
 static std::atomic<int> g_docPublishes[16];
+// True when document i's pending read is the object-selection discriminator
+// (:string): the canvas feeds a GESTURE (click pick / window-crossing box) rather
+// than a point. Set from the driver thread alongside g_docAwait (cadgui-gui-await).
+static std::atomic<bool> g_docSelecting[16];
 
 // True when document IDX is asking for a POINT: parked for input (g_docAwait)
 // WHILE a submitted command runs (g_docInCommand). Both a getpoint and the
@@ -853,6 +926,11 @@ static std::atomic<int> g_docPublishes[16];
 // accepted only when the user can see that a point is wanted.
 static bool doc_wants_point(int idx) {
     return idx >= 0 && idx < 16 && g_docAwait[idx].load() && g_docInCommand[idx].load();
+}
+// True when document IDX's pending read (while a command runs) is a selection
+// discriminator -- the canvas feeds a click/box gesture, not a point.
+static bool doc_wants_select(int idx) {
+    return doc_wants_point(idx) && g_docSelecting[idx].load();
 }
 
 // Dynamic document windows. g_mdidocs and g_mdiwins are PRE-SIZED to 16 nullptr
@@ -899,10 +977,13 @@ static cl_object cadgui_mdi_publish(cl_object idx_obj) {
 // document's canvas to repaint so the crosshair + "specify point:" prompt
 // appear or disappear. GUI-thread-safe -- touches only an atomic and posts a
 // queued repaint; it never evaluates Lisp from the Qt thread.
-static cl_object cadgui_gui_await(cl_object idx_obj, cl_object on_obj) {
+static cl_object cadgui_gui_await(cl_object idx_obj, cl_object on_obj, cl_object sel_obj) {
     int idx = (int)ecl_to_fixnum(idx_obj);
     if (idx < 0 || idx >= 16) return ECL_NIL;
     bool on  = (on_obj != ECL_NIL);
+    // SEL: the parked read is the object-selection discriminator (:string) -- the
+    // canvas feeds a gesture (click or window/crossing box) instead of a point.
+    g_docSelecting[idx].store(sel_obj != ECL_NIL);
     bool was = g_docAwait[idx].exchange(on);
     if (was != on && idx < (int)g_mdidocs.size() && g_mdidocs[idx] && g_mdidocs[idx]->canvas) {
         QWidget *c = g_mdidocs[idx]->canvas;
@@ -949,6 +1030,37 @@ public:
             "(clautolisp.cadgui:cadgui-doc-feed *mdi-ws* (aref *mdi-docs* %d) \"\")", idx);
         eval_str(form);
     }
+    // Feed a verbatim selection token ("P"/"W"/"C") to this document. Safe to call
+    // in sequence with feedPoint: the driver mailbox queues the lines, so a
+    // multi-line gesture (mode + two corners) is delivered in order to the loop's
+    // getstring + getpoint reads.
+    void feedLine(const char *s) {
+        char form[200];
+        std::snprintf(form, sizeof form,
+            "(clautolisp.cadgui:cadgui-doc-feed *mdi-ws* (aref *mdi-docs* %d) \"%s\")", idx, s);
+        eval_str(form);
+    }
+    // Feed the finished selection gesture (see +cadgui-select-body+): a plain click
+    // picks the one entity under it ("P" + point); a drag-box window/crossing-selects
+    // (left->right = window "W", right->left = crossing "C") feeding mode + 2 corners.
+    void feedSelectGesture() {
+        QPointF a = view.toWorld(selPressDev.x(), selPressDev.y());
+        if (selDragging) {
+            QPointF b = view.toWorld(selCurDev.x(), selCurDev.y());
+            const char *mode = (selCurDev.x() >= selPressDev.x()) ? "W" : "C";
+            gui_log(std::string("doc ") + std::to_string(idx) + " gesture box " + mode
+                    + " (" + std::to_string(a.x()) + "," + std::to_string(a.y()) + ")-("
+                    + std::to_string(b.x()) + "," + std::to_string(b.y()) + ")");
+            feedLine(mode);
+            feedPoint(a.x(), a.y());
+            feedPoint(b.x(), b.y());
+        } else {
+            gui_log(std::string("doc ") + std::to_string(idx) + " gesture pick ("
+                    + std::to_string(a.x()) + "," + std::to_string(a.y()) + ")");
+            feedLine("P");
+            feedPoint(a.x(), a.y());
+        }
+    }
     // Fit the view to this document's geometry (View menu). Computes the bounding
     // box from the prims the canvas already holds (read under the lock, same as
     // paintEvent) -- no Lisp call, so it is safe on the Qt thread. Keeps the
@@ -989,28 +1101,47 @@ protected:
                 gui_log(std::string(buf) + " -- ignored (no point requested)");
                 return;
             }
+            if (doc_wants_select(idx)) {         // object-selection: begin a gesture
+                selPressed = true; selDragging = false;
+                selPressDev = selCurDev = e->position();
+                gui_log(std::string(buf) + " -- selection gesture begin");
+                return;
+            }
             gui_log(buf);
             feedPoint(w.x(), w.y());             // a click answers a getpoint
         } else if (e->button() == Qt::MiddleButton) { panning = true; panFrom = e->position(); }
     }
     void mouseMoveEvent(QMouseEvent *e) override {
         cursorDev = e->position();
+        if (selPressed) {                        // track the rubber-band box
+            selCurDev = e->position();
+            if ((selCurDev - selPressDev).manhattanLength() > 3) selDragging = true;
+        }
         if (panning) { QPointF d = e->position() - panFrom; view.ox += d.x(); view.oy += d.y();
                        panFrom = e->position(); }
         update();
     }
     void mouseReleaseEvent(QMouseEvent *e) override {
         if (e->button() == Qt::MiddleButton) panning = false;
+        else if (e->button() == Qt::LeftButton && selPressed) {
+            selPressed = false;
+            selCurDev = e->position();            // the release point is the box's final corner
+            if ((selCurDev - selPressDev).manhattanLength() > 3) selDragging = true;
+            feedSelectGesture();
+            selDragging = false; update();
+        }
     }
     void wheelEvent(QWheelEvent *e) override {
         view.zoomAt(e->position(), (e->angleDelta().y() > 0) ? 1.15 : 1.0/1.15); update();
     }
     void keyPressEvent(QKeyEvent *e) override {
-        // Enter/Escape while this document is awaiting a point ends the current pick
-        // with an empty line -- how the variable-point LINE chain terminates.
+        // Enter/Escape while this document is awaiting input ends the current read
+        // with an empty line: the variable-point LINE chain terminates, and the
+        // object-selection loop (:string) closes its selection.
         if ((e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter ||
              e->key() == Qt::Key_Escape) && doc_wants_point(idx)) {
-            feedCancel();
+            if (doc_wants_select(idx)) feedLine("");   // end the object selection
+            else                       feedCancel();
             return;
         }
         if (e->key() == Qt::Key_E) zoomExtents();
@@ -1053,11 +1184,26 @@ protected:
             g.drawLine(QPointF(0, cursorDev.y()), QPointF(width(), cursorDev.y()));
             g.drawLine(QPointF(cursorDev.x(), 0), QPointF(cursorDev.x(), height()));
             g.setPen(QColor(255, 210, 90));
-            g.drawText(8, 18, "specify point:");
+            g.drawText(8, 18, doc_wants_select(idx) ? "select objects:" : "specify point:");
+        }
+        // The rubber-band selection box (same convention as the single-document
+        // canvas): solid green = window (L->R), dashed blue = crossing (R->L).
+        if (selPressed && selDragging) {
+            bool window = (selCurDev.x() >= selPressDev.x());
+            QColor edge = window ? QColor(120, 220, 160) : QColor(120, 180, 230);
+            QPen pen(edge); pen.setWidthF(1.2);
+            pen.setStyle(window ? Qt::SolidLine : Qt::DashLine);
+            g.setPen(pen);
+            QRectF box = QRectF(selPressDev, selCurDev).normalized();
+            g.fillRect(box, QColor(edge.red(), edge.green(), edge.blue(), 40));
+            g.drawRect(box);
         }
     }
 private:
     bool panning = false; QPointF panFrom;
+    // Rubber-band selection gesture state (only while doc_wants_select).
+    bool selPressed = false, selDragging = false;
+    QPointF selPressDev, selCurDev;
 };
 
 class DocWindow : public QWidget {
@@ -1349,8 +1495,10 @@ static const char *MDI_LIVE_SETUP =
   "          (dotimes (i *mdi-ndocs*)"
   "            (let ((d (aref *mdi-docs* i)))"
   "              (when d"
-  "                (let ((key (clautolisp.cadgui:cadgui-doc-key d)))"
-  "                  (cadgui-gui-await i (if (some (lambda (r) (eq (getf r :document) key)) reqs) t nil))))))))))))";
+  "                (let* ((key (clautolisp.cadgui:cadgui-doc-key d))"
+  "                       (req (find key reqs :key (lambda (r) (getf r :document)))))"
+  "                  (cadgui-gui-await i (if req t nil)"
+  "                                    (if (and req (eq (getf req :type) :string)) t nil))))))))))))";
 
 static int run_mdi_live(const std::string &grabPrefix) {
     const bool headless = !grabPrefix.empty();
@@ -1360,7 +1508,7 @@ static int run_mdi_live(const std::string &grabPrefix) {
     ecl_def_c_function(c_string_to_object("CADGUI-GUI-LOG"),
                        (cl_objectfn_fixed)cadgui_gui_log, 1);
     ecl_def_c_function(c_string_to_object("CADGUI-GUI-AWAIT"),
-                       (cl_objectfn_fixed)cadgui_gui_await, 2);
+                       (cl_objectfn_fixed)cadgui_gui_await, 3);
 
     int argc0 = 0; QApplication app(argc0, nullptr);
     // Pre-size the slot vectors to the 16-document cap and never resize them, so
@@ -1483,6 +1631,71 @@ static int run_mdi_live(const std::string &grabPrefix) {
                       "cadgui-shell: --mdi repeat primsA=%zu primsB=%zu publishesA=%d publishesB=%d => %s\n",
                       pa, pb, na, nb, pass ? "PASS" : "FAIL");
                   _exit(pass ? 0 : 1);                      // skip teardown (threads parked)
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
+    // Headless box-selection self-test (CADGUI_MDI_BOXSEL): draw two short lines in
+    // doc A, run ERASE (which opens the interactive object-selection loop), then
+    // inject a REAL rubber-band drag over the whole view -- press left, move,
+    // release right = a WINDOW box -- followed by Enter to close the selection. A
+    // window box takes entities WHOLLY inside it, so both lines are erased. This
+    // exercises the C++ gesture path end to end: MdiCanvas press/move/release ->
+    // feedSelectGesture -> "W" + two world corners -> the select loop -> ERASE.
+    if (std::getenv("CADGUI_MDI_BOXSEL")) {
+        static int s = 0;
+        QTimer t;
+        auto line = [](int w) {
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        auto drag = [](int w, double x0, double y0, double x1, double y1) {
+            QWidget *c = g_mdiwins[w]->canvas;
+            QPointF a(x0, y0), mid((x0+x1)/2, (y0+y1)/2), b(x1, y1);
+            QMouseEvent pr(QEvent::MouseButtonPress, a, c->mapToGlobal(a.toPoint()),
+                           Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(c, &pr);
+            QMouseEvent mv(QEvent::MouseMove, mid, c->mapToGlobal(mid.toPoint()),
+                           Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(c, &mv);
+            QMouseEvent rl(QEvent::MouseButtonRelease, b, c->mapToGlobal(b.toPoint()),
+                           Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(c, &rl);
+        };
+        auto enter = [](int w) {
+            QWidget *c = g_mdiwins[w]->canvas;
+            QKeyEvent k(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
+            QApplication::sendEvent(c, &k);
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            switch (s++) {
+              case 1:  line(0); break;
+              case 3:  g_mdiwins[0]->canvas->feedPoint(0, 0); break;
+              case 5:  g_mdiwins[0]->canvas->feedPoint(1, 0); break;      // line 1: (0,0)-(1,0)
+              case 7:  line(0); break;
+              case 9:  g_mdiwins[0]->canvas->feedPoint(0, 2); break;
+              case 11: g_mdiwins[0]->canvas->feedPoint(1, 2); break;      // line 2: (0,2)-(1,2)
+              case 13:
+                  g_docInCommand[0].store(true);                           // as postDocAction(":erase") does
+                  eval_str("(clautolisp.cadgui:cadgui-workspace-invoke-action "
+                           "*mdi-ws* (aref *mdi-docs* 0) :erase)"); break; // parks on select
+              case 16: {                                                  // window box over the whole view
+                  QWidget *c = g_mdiwins[0]->canvas;
+                  drag(0, 30, 30, c->width() - 30.0, c->height() - 30.0); break;
+              }
+              case 18: enter(0); break;                                   // close the selection
+              case 24: {
+                  size_t pa;
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); pa = g_mdidocs[0]->prims.size(); }
+                  bool pass = (pa == 0);     // window box erased both lines
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi boxsel primsA=%zu (want 0) => %s\n",
+                      pa, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);
               }
               default: break;
             }
