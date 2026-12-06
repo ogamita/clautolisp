@@ -622,3 +622,19 @@
     (is (equal '(:lwpolyline) (cadgui-entity-kinds)))     ; now a polyline
     (is (equal '(0d0 0d0 5d0 0d0)                          ; geometry unchanged
                (sixth (first (cadgui-display-list)))))))
+
+(test cadgui-convertpoly-action-converts-lwpolyline-to-heavy-polyline
+  ;; CONVERTPOLY _Heavy: an LWPOLYLINE becomes the old-style heavy POLYLINE form. The
+  ;; KIND change is the observable: before, the one entity is (:lwpolyline); after,
+  ;; a :polyline is present and no :lwpolyline remains (the sub-entities created by the
+  ;; heavy form are not asserted on, so the check is robust to them).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-invoke-action :eval-command "(command \"PLINE\" \"0,0\" \"5,0\" \"\")")
+    (is (equal '(:lwpolyline) (cadgui-entity-kinds)))     ; a lightweight polyline
+    (let* ((clicks (list "P" (cadgui-point-line 2 0) ""))  ; pick the polyline
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :convertpoly))
+    (let ((kinds (cadgui-entity-kinds)))
+      (is (member :polyline kinds))                         ; now a heavy polyline
+      (is (not (member :lwpolyline kinds))))))              ; the lightweight one is gone

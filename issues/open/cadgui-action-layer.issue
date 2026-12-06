@@ -601,6 +601,20 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   PEDITed becomes kinds (:lwpolyline) with its coordinates untouched); --demo /
   --mdidemo render still green.
 
+- DONE (2026-12-06, 2.5.69): the CONVERTPOLY MODIFY command as an action --
+  :convertpoly, completing the kind-conversion pair opened in 2.5.68.
+  +cadgui-convertpoly-command+ reuses the interactive selection loop, then CONVERTPOLY
+  _Heavy converts each selected LWPOLYLINE into the old-style heavy POLYLINE form
+  (POLYLINE header + VERTEX per vertex + SEQEND); geometry kept, only the entity kind
+  changes. The _H option must precede the selection, so the form is composed directly
+  (progn <select-body> (command "CONVERTPOLY" "_H" ss "")) rather than through
+  %cadgui-select-then-command. Reuses cador's %cmd-convertpoly. Registered category
+  :modify with sample args '() (interactive, end-of-input safe), Modify/ConvertPoly
+  bindings across all four GUI namespaces, and menu + ribbon items on BOTH shells.
+  Verified: cadgui suite 360/360 100% (new test: a PLINE -- kinds (:lwpolyline) --
+  CONVERTPOLYed _H now has a :polyline present and no :lwpolyline, asserted via
+  cadgui-entity-kinds); --demo / --mdidemo render still green.
+
 * Where it sits, what it reuses
 
 Established WITH phase 2 (not a late add-on), so every later phase registers its
@@ -638,8 +652,8 @@ the alfe protocol as seeds.
       :stretch, 2.5.58; :lengthen, 2.5.59; :matchprop, 2.5.60; :trim + :extend,
       2.5.61; :array-rect, 2.5.62; :array-polar, 2.5.63; :join, 2.5.64; :divide,
       2.5.65; :measure + :setbylayer, 2.5.66; :add-selected, 2.5.67; :pedit +
-      the entity-kind query helper, 2.5.68). Remaining surfaces in design point 1
-      (grips, fence/lasso selection) are wired as they are built.
+      the entity-kind query helper, 2.5.68; :convertpoly, 2.5.69). Remaining surfaces
+      in design point 1 (grips, fence/lasso selection) are wired as they are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

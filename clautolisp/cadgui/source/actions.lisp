@@ -298,6 +298,14 @@ answering _Y to \"turn it into one?\" converts the line into a 2-vertex LWPOLYLI
 trailing \"\" exits the option loop). The geometry is unchanged -- only the entity KIND
 changes (observe it with cadgui-entity-kinds, since a line and a polyline render
 identically in the display list). Reuses cador's %cmd-pedit.")
+(defparameter +cadgui-convertpoly-command+
+  (format nil "(progn ~A (command \"CONVERTPOLY\" \"_H\" ss \"\"))" +cadgui-select-body+)
+  "The :convertpoly action's AutoLISP. CONVERTPOLY _Heavy converts the selected
+LWPOLYLINE(s) into the old-style heavy POLYLINE form (a POLYLINE header with one
+VERTEX per vertex and a SEQEND); the geometry is kept, only the entity KIND changes
+(observe it with cadgui-entity-kinds). The option _H must precede the selection, so
+this is composed directly rather than through %cadgui-select-then-command. Reuses
+cador's %cmd-convertpoly.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -521,6 +529,12 @@ identically in the display list). Reuses cador's %cmd-pedit.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-pedit-command+))
    :gui-command (lambda () +cadgui-pedit-command+))
+  (cadgui-register-action
+   :convertpoly :category :modify
+   :doc "Start the interactive CONVERTPOLY command on the active drawing: select lightweight polylines (click to pick, or drag a window/crossing box); each is converted to the old-style heavy POLYLINE form (geometry kept -- only the entity kind). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-convertpoly-command+))
+   :gui-command (lambda () +cadgui-convertpoly-command+))
   ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
   ;; action layer. get-state already REPORTS the sysvars; this is the write side.
   (cadgui-register-action
