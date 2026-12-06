@@ -815,6 +815,16 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   on BOTH shells. Verified: cadgui suite 422/422 100% (new test: PLINE through
   (0,0),(4,0),(4,3),(0,3) -> ONE entity, kind (:lwpolyline), not four lines); --demo /
   --mdidemo render still green.
+- DONE (2026-12-06, 2.5.89): DRAW continues -- :draw-solid, the SOLID command.
+  +cadgui-draw-solid-command+ is "(command \"SOLID\" (getpoint) (getpoint) (getpoint)
+  (getpoint) \"\")" -- four corner points (getpoint x4) in the vendors' staggered
+  (bowtie) order and the "" ending corner entry, drawing one filled SOLID
+  quadrilateral. Reuses cador's %cmd-solid (a three-corner triangle, by RETURNing after
+  the third corner, by typing the command directly). Registered category :draw with
+  sample args '() (interactive, end-of-input safe), Draw/Solid bindings across all four
+  GUI namespaces, and menu + ribbon items on BOTH shells. Verified: cadgui suite
+  425/425 100% (new test: SOLID over corners (0,0),(4,0),(0,3),(4,3) -> one entity,
+  kind (:solid)); --demo / --mdidemo render still green.
 
 * Where it sits, what it reuses
 

@@ -182,6 +182,12 @@ and the \"\" ending vertex entry; it draws one open LWPOLYLINE through the verti
 Unlike :draw-lines (a chain of separate LINE entities), PLINE yields a single polyline.
 Reuses cador's %cmd-pline (more vertices, Close, and the Arc/Width sub-keywords are
 available by typing the command directly).")
+(defparameter +cadgui-draw-solid-command+
+  "(command \"SOLID\" (getpoint) (getpoint) (getpoint) (getpoint) \"\")"
+  "The :draw-solid action's AutoLISP: SOLID reading four corner points (getpoint x4) in
+the vendors' staggered (bowtie) order and the \"\" ending corner entry; it draws one
+filled SOLID quadrilateral. Reuses cador's %cmd-solid (a three-corner triangle, by
+RETURNing after the third corner, is available by typing the command directly).")
 ;; The interactive OBJECT-SELECTION loop shared by every editing command (design
 ;; point 1 "window / crossing selection"). It builds the selection set SS by
 ;; reading selection GESTURES from the canvas until an empty line (Enter/Escape):
@@ -556,6 +562,12 @@ aligned to the path tangent, and the source objects are erased. Reuses cador's
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-polyline-command+))
    :gui-command (lambda () +cadgui-draw-polyline-command+))
+  (cadgui-register-action
+   :draw-solid :category :draw
+   :doc "Start the interactive SOLID command on the active drawing: four corner points (getpoint) in the staggered (bowtie) order draw one filled SOLID quadrilateral. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-draw-solid-command+))
+   :gui-command (lambda () +cadgui-draw-solid-command+))
   (cadgui-register-action
    :draw-text :category :annotate
    :doc "Start the interactive TEXT command on the active drawing: an insertion point (getpoint), text height (getreal), rotation in degrees (getreal) and a string (getstring) draw a single-line TEXT entity. Returns the new scene entity count."
