@@ -398,3 +398,21 @@
       (is (= 2 (length pts)))
       (is (member '(10d0 0d0 5d0 0d0) pts :test #'equal))      ; L1 trimmed to corner
       (is (member '(5d0 0d0 5d0 5d0) pts :test #'equal)))))    ; L2 trimmed to corner
+
+(test cadgui-stretch-action-moves-only-the-endpoint-inside-the-crossing-window
+  ;; STRETCH: two points define a crossing window, then base and second points give
+  ;; the displacement. The line (0,0)-(4,0) with a crossing window (3,-1)-(5,1) has its
+  ;; (4,0) end inside and its (0,0) end outside; stretching base (4,0) -> second (6,1)
+  ;; (displacement (2,1)) moves only the inside end, re-angling the line to (0,0)-(6,1).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 4 0)
+    (let* ((clicks (list (cadgui-point-line 3 -1)    ; crossing window corner 1
+                         (cadgui-point-line 5 1)     ; crossing window corner 2
+                         (cadgui-point-line 4 0)     ; base point
+                         (cadgui-point-line 6 1)))   ; second point -> displacement (2,1)
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :stretch))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 1 (length pts)))
+      (is (equal '(0d0 0d0 6d0 1d0) (first pts))))))  ; only the inside end moved

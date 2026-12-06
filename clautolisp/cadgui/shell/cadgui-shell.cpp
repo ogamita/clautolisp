@@ -557,6 +557,8 @@ private:
         QObject::connect(aFillet, &QAction::triggered, this, [] { post_action(":fillet"); });
         QAction *aChamfer = modify->addAction("C&hamfer");       // menu/Modify/Chamfer -> :chamfer
         QObject::connect(aChamfer, &QAction::triggered, this, [] { post_action(":chamfer"); });
+        QAction *aStretch = modify->addAction("&Stretch");       // menu/Modify/Stretch -> :stretch
+        QObject::connect(aStretch, &QAction::triggered, this, [] { post_action(":stretch"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
@@ -606,6 +608,8 @@ private:
         QObject::connect(rFillet, &QAction::triggered, this, [] { post_action(":fillet"); });
         QAction *rChamfer = tb->addAction("Chamfer");      // ribbon/Modify/Chamfer -> :chamfer
         QObject::connect(rChamfer, &QAction::triggered, this, [] { post_action(":chamfer"); });
+        QAction *rStretch = tb->addAction("Stretch");      // ribbon/Modify/Stretch -> :stretch
+        QObject::connect(rStretch, &QAction::triggered, this, [] { post_action(":stretch"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");     // dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
@@ -1327,6 +1331,8 @@ private:
         QObject::connect(aFillet, &QAction::triggered, this, [this] { postDocAction(":fillet"); });
         QAction *aChamfer = modify->addAction("C&hamfer");      // mdi-menu/Modify/Chamfer -> :chamfer
         QObject::connect(aChamfer, &QAction::triggered, this, [this] { postDocAction(":chamfer"); });
+        QAction *aStretch = modify->addAction("&Stretch");      // mdi-menu/Modify/Stretch -> :stretch
+        QObject::connect(aStretch, &QAction::triggered, this, [this] { postDocAction(":stretch"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
@@ -1375,6 +1381,8 @@ private:
         QObject::connect(rFillet, &QAction::triggered, this, [this] { postDocAction(":fillet"); });
         QAction *rChamfer = tb->addAction("Chamfer");   // mdi-ribbon/Modify/Chamfer -> :chamfer
         QObject::connect(rChamfer, &QAction::triggered, this, [this] { postDocAction(":chamfer"); });
+        QAction *rStretch = tb->addAction("Stretch");   // mdi-ribbon/Modify/Stretch -> :stretch
+        QObject::connect(rStretch, &QAction::triggered, this, [this] { postDocAction(":stretch"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });

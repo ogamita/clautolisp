@@ -463,6 +463,19 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   (5,0)-(5,-5) at the corner (5,0); chamfer, picking the other sides, leaves
   (10,0)-(5,0) and (5,0)-(5,5)); --demo / --mdidemo render still green.
 
+- DONE (2026-12-06, 2.5.58): the STRETCH MODIFY command as an action.
+  +cadgui-stretch-command+ is
+  (command "STRETCH" "_C" (getpoint) (getpoint) "" (getpoint) (getpoint)): the two
+  (getpoint) corners define a CROSSING window, then a base point and a second point
+  give the displacement. Object endpoints inside the window move by that displacement
+  while endpoints outside stay, so a line with one end in the window is re-angled and
+  an object wholly inside moves whole. Reuses cador's %cmd-stretch. Registered category
+  :modify with sample args '() (interactive, end-of-input safe), Modify/Stretch
+  bindings across all four GUI namespaces, and menu + ribbon items on BOTH shells.
+  Verified: cadgui suite 319/319 100% (new test: the line (0,0)-(4,0) with a crossing
+  window (3,-1)-(5,1) and displacement (4,0)->(6,1) re-angles to (0,0)-(6,1) -- only
+  the inside end moved); --demo / --mdidemo render still green.
+
 * Where it sits, what it reuses
 
 Established WITH phase 2 (not a late add-on), so every later phase registers its
@@ -496,9 +509,9 @@ the alfe protocol as seeds.
       selection is an interactive gesture loop, and a rubber-band drag on either
       canvas window/crossing-selects (direction chooses), feeding the same action
       layer. More Modify commands are wired as first-class actions as they land
-      (:offset + :explode, 2.5.55; :break, 2.5.56; :fillet + :chamfer, 2.5.57).
-      Remaining surfaces in design point 1 (grips, fence/lasso selection) are
-      wired as they are built.
+      (:offset + :explode, 2.5.55; :break, 2.5.56; :fillet + :chamfer, 2.5.57;
+      :stretch, 2.5.58). Remaining surfaces in design point 1 (grips, fence/lasso
+      selection) are wired as they are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

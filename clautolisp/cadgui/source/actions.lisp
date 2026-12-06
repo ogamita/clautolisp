@@ -212,6 +212,14 @@ LINEs by the current CHAMFERA / CHAMFERB distances; each pick keeps the end on i
 side. With both distances 0 (the default) it trims/extends both lines to a clean
 corner at their intersection. Set non-zero bevels first through :set-sysvar
 CHAMFERA / CHAMFERB. Reuses cador's %cmd-chamfer + %chamfer-lines.")
+(defparameter +cadgui-stretch-command+
+  "(command \"STRETCH\" \"_C\" (getpoint) (getpoint) \"\" (getpoint) (getpoint))"
+  "The :stretch action's AutoLISP. STRETCH drags the parts of objects that lie
+within a CROSSING window: the two (getpoint) corners define the crossing window,
+then a base point and a second point give the displacement. Object endpoints inside
+the window move by that displacement; endpoints outside stay, so a line with one end
+in the window is re-angled while an object wholly inside moves whole. Reuses cador's
+%cmd-stretch.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -357,6 +365,12 @@ CHAMFERA / CHAMFERB. Reuses cador's %cmd-chamfer + %chamfer-lines.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-chamfer-command+))
    :gui-command (lambda () +cadgui-chamfer-command+))
+  (cadgui-register-action
+   :stretch :category :modify
+   :doc "Start the interactive STRETCH command on the active drawing: two points (getpoint) define a crossing window, then a base point and a second point give the displacement. Object endpoints inside the window move by that displacement (endpoints outside stay; an object wholly inside moves whole). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-stretch-command+))
+   :gui-command (lambda () +cadgui-stretch-command+))
   ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
   ;; action layer. get-state already REPORTS the sysvars; this is the write side.
   (cadgui-register-action
