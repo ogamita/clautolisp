@@ -496,6 +496,26 @@
     (is (= 1 (cadgui-invoke-action :entity-count)))      ; a SINGLE multiline entity
     (is (equal '(:mline) (cadgui-entity-kinds)))))        ; and it is an MLINE
 
+(test cadgui-hatch-action-fills-a-closed-boundary
+  ;; HATCH is selection-based. Draw a CLOSED rectangle (0,0)-(10,10) -- one closed
+  ;; LWPOLYLINE -- then pick it (a click on its bottom edge) and hatch: the rectangle
+  ;; stays and a HATCH entity is added over it, so the count goes 1 -> 2.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (is (= 0 (cadgui-invoke-action :entity-count)))
+    (let* ((clicks (list (cadgui-point-line 0 0)        ; rectangle corner 1
+                         (cadgui-point-line 10 10)))     ; rectangle corner 2
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :draw-rectangle))
+    (is (= 1 (cadgui-invoke-action :entity-count)))      ; the closed boundary
+    (is (equal '(:lwpolyline) (cadgui-entity-kinds)))
+    (let* ((clicks (list "P" (cadgui-point-line 5 0) "")) ; pick the rectangle, end selection
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :hatch))
+    (is (= 2 (cadgui-invoke-action :entity-count)))      ; rectangle + its hatch
+    (is (member :hatch (cadgui-entity-kinds)))            ; a HATCH entity was added
+    (is (member :lwpolyline (cadgui-entity-kinds)))))     ; and the boundary remains
+
 (test cadgui-explode-action-breaks-a-polyline-into-its-segments
   ;; EXPLODE is selection-based. An open 3-vertex LWPOLYLINE (0,0)-(5,0)-(5,5) is one
   ;; entity; selecting it (a click on its first span) and exploding replaces it with

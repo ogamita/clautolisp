@@ -446,6 +446,15 @@ Divide method and _I then a count (getreal) lays that many copies evenly along t
 (the first at its start, the last at its end); _X exits the option loop. The copies are
 aligned to the path tangent, and the source objects are erased. Reuses cador's
 %cmd-arraypath.")
+(defparameter +cadgui-hatch-command+
+  (format nil "(progn ~A (command \"HATCH\" \"_S\" ss \"\" \"\"))" +cadgui-select-body+)
+  "The :hatch action's AutoLISP: the interactive selection loop builds SS, then HATCH
+fills each CLOSED boundary in SS with the current pattern (HPNAME / HPSCALE / HPANG;
+ANSI31 by default) -- \"_S\" enters select-objects mode, SS supplies the boundaries, the
+first \"\" ends the selection and the second \"\" ends the command. Only closed boundaries
+are hatched; open entities in SS are ignored. Reuses cador's %cmd-hatch +
+%command-selection (seed points and the _Properties option are available by typing the
+command directly).")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -581,6 +590,12 @@ aligned to the path tangent, and the source objects are erased. Reuses cador's
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-mline-command+))
    :gui-command (lambda () +cadgui-draw-mline-command+))
+  (cadgui-register-action
+   :hatch :category :draw
+   :doc "Start the interactive HATCH command on the active drawing: the selection loop builds SS (clicks and/or window/crossing boxes), then HATCH fills each CLOSED boundary in SS with the current pattern (ANSI31 by default). Open entities are ignored. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-hatch-command+))
+   :gui-command (lambda () +cadgui-hatch-command+))
   (cadgui-register-action
    :draw-text :category :annotate
    :doc "Start the interactive TEXT command on the active drawing: an insertion point (getpoint), text height (getreal), rotation in degrees (getreal) and a string (getstring) draw a single-line TEXT entity. Returns the new scene entity count."

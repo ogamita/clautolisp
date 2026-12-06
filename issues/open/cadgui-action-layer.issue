@@ -835,6 +835,27 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   namespaces, and menu + ribbon items on BOTH shells. Verified: cadgui suite 428/428
   100% (new test: MLINE through (0,0),(5,0),(5,4) -> one entity, kind (:mline)); --demo
   / --mdidemo render still green.
+- DONE (2026-12-06, 2.5.91): DRAW continues -- :hatch, the HATCH command, the first
+  SELECTION-BASED Draw action (a boundary fill, not a point-driven primitive).
+  +cadgui-hatch-command+ is the interactive selection loop (+cadgui-select-body+) then
+  "(command \"HATCH\" \"_S\" ss \"\" \"\")" -- "_S" enters select-objects mode, SS
+  supplies the boundaries, the first "" ends the selection and the second "" ends the
+  command. HATCH fills each CLOSED boundary in SS with the current pattern (HPNAME /
+  HPSCALE / HPANG; ANSI31 default); open entities in SS are ignored. Reuses cador's
+  %cmd-hatch + %command-selection (seed points and _Properties by typing the command
+  directly). Registered category :draw with sample args '() (interactive, end-of-input
+  safe -- an empty SS hatches nothing), Draw/Hatch bindings across all four GUI
+  namespaces, and menu + ribbon items on BOTH shells. Verified: cadgui suite 434/434
+  100% (new test: draw a closed rectangle (0,0)-(10,10) -> one :lwpolyline; pick it and
+  HATCH -> count 1 -> 2, kinds include :hatch and the :lwpolyline boundary remains);
+  --demo / --mdidemo render still green.
+  Design note: the straightforward point-driven Draw PRIMITIVES are now all first-class
+  (LINE, LINES, CIRCLE, ARC, RECTANG, POLYGON, ELLIPSE, POINT, SPLINE, DONUT, PLINE,
+  SOLID, MLINE) and ANNOTATE is complete (TEXT, MTEXT -- cador has no DIM*/LEADER
+  commands). The remaining unwired Draw commands each carry a caveat: RAY/XLINE render
+  as a bounding box (cador construction-line limitation), TRACE draws only under the
+  BricsCAD dialect, 3DPOLY is a heavy POLYLINE with VERTEX subentities (display-list
+  count question), WIPEOUT/BOUNDARY/INSERT need pre-existing geometry or a block def.
 
 * Where it sits, what it reuses
 
