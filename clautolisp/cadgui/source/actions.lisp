@@ -114,6 +114,14 @@ structured self-description an AI driver reads to discover what is possible."
   "(command \"CIRCLE\" (getpoint) (getdist))"
   "The :draw-circle action's AutoLISP: CIRCLE reading its centre (getpoint) and
 radius (getdist) interactively from the canvas.")
+(defparameter +cadgui-draw-lines-command+
+  "(if (setq cadgui-p0 (getpoint)) (while (setq cadgui-p1 (getpoint)) (command \"LINE\" cadgui-p0 cadgui-p1) (setq cadgui-p0 cadgui-p1)))"
+  "The :draw-lines action's AutoLISP: the BricsCAD _LINE -- a VARIABLE-point line
+chain. It reads a first point, then LOOPS getpoint, drawing a LINE segment from the
+previous point to each new one, until getpoint returns nil. getpoint returns nil on
+an empty input line (Enter) or end of input (Escape) -- parse-coordinate-list of \"\"
+is nil -- so the loop ends WITHOUT ending the command loop. Unlike +cadgui-draw-line-command+
+(exactly two points), the point count is unbounded.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -182,7 +190,13 @@ radius (getdist) interactively from the canvas.")
    :doc "Start the interactive CIRCLE command on the active drawing; it reads centre (getpoint) + radius (getdist) from the canvas. Returns the new scene entity count."
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-circle-command+))
-   :gui-command (lambda () +cadgui-draw-circle-command+)))
+   :gui-command (lambda () +cadgui-draw-circle-command+))
+  (cadgui-register-action
+   :draw-lines :category :draw
+   :doc "Start the interactive variable-point LINE command (BricsCAD _LINE) on the active drawing; it reads a first point then loops getpoint, drawing a segment from each point to the next, until getpoint returns nil (empty line / Enter / Escape). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-draw-lines-command+))
+   :gui-command (lambda () +cadgui-draw-lines-command+)))
 
 (cadgui-register-builtin-actions)         ; populate the registry at load time
 

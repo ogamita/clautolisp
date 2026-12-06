@@ -372,6 +372,42 @@
            (is (= 1 (length (cadgui-doc-display-list da)))))
       (cadgui-workspace-shutdown ws))))
 
+(test cadgui-draw-lines-draws-a-variable-point-polyline-through-the-workspace-route
+  ;; The :draw-lines action is the BricsCAD _LINE: dispatched through the MDI
+  ;; workspace action route, it reads a first point then LOOPS getpoint, drawing a
+  ;; segment from each point to the next, until getpoint returns nil. Headless, the
+  ;; Enter/Escape that ends the chain is an empty "" line (getpoint nil) -- which,
+  ;; unlike :eof, does NOT end the document's command loop. N points -> N-1 segments.
+  (let* ((ws (cadgui-make-workspace))
+         (da (cadgui-open-document ws :a #'cadgui-document-command-loop)))
+    (unwind-protect
+         (progn
+           (cadgui-workspace-launch ws da)
+           (is (eq :park (cadgui-workspace-drive-step ws)))    ; reading a command
+           ;; the GUI (menu/ribbon) dispatches the action; it feeds its loop form
+           (cadgui-workspace-invoke-action ws da :draw-lines)
+           (is (eq :input (cadgui-workspace-drive-step ws)))   ; run it -> getpoint #1 (first point)
+           (is (eq :park (cadgui-workspace-drive-step ws)))
+           (cadgui-doc-feed-point ws da 0 0)
+           (is (eq :input (cadgui-workspace-drive-step ws)))   ; -> getpoint #2
+           (is (eq :park (cadgui-workspace-drive-step ws)))
+           (cadgui-doc-feed-point ws da 5 0)
+           (is (eq :input (cadgui-workspace-drive-step ws)))   ; segment (0,0)-(5,0) drawn, -> getpoint
+           (is (eq :park (cadgui-workspace-drive-step ws)))
+           (cadgui-doc-feed-point ws da 5 5)
+           (is (eq :input (cadgui-workspace-drive-step ws)))   ; segment (5,0)-(5,5) drawn, -> getpoint
+           (is (eq :park (cadgui-workspace-drive-step ws)))
+           ;; Enter/Escape: an empty line -> getpoint nil -> the while loop ends
+           (cadgui-doc-feed ws da "")
+           (is (eq :input (cadgui-workspace-drive-step ws)))   ; getpoint nil, command returns
+           (is (eq :park (cadgui-workspace-drive-step ws)))    ; loop parks reading the NEXT command
+           (cadgui-doc-feed ws da :eof)
+           (is (eq :input (cadgui-workspace-drive-step ws)))   ; :eof -> loop returns
+           (is (eq :done (cadgui-workspace-drive-step ws)))
+           ;; 3 points -> 2 line segments in this document's model
+           (is (= 2 (length (cadgui-doc-display-list da)))))
+      (cadgui-workspace-shutdown ws))))
+
 (test cadgui-two-documents-run-typed-commands-interleaved-without-cross-bleed
   ;; Regression: the documents share ONE session, so its HAL host is one slot.
   ;; Run two TYPED LINE commands INTERLEAVED (A's command, then B's, then A's

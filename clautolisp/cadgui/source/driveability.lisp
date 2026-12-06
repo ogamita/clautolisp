@@ -89,8 +89,10 @@ here nor a test that submits it is :dialog-untested.")
   (cadgui-register-action-sample-args :new-drawing '())
   (cadgui-register-action-sample-args :draw-line '())
   (cadgui-register-action-sample-args :draw-circle '())
+  (cadgui-register-action-sample-args :draw-lines '())
   (cadgui-register-gui-binding "menu/File/New" :new-drawing)
   (cadgui-register-gui-binding "menu/Draw/Line" :draw-line)
+  (cadgui-register-gui-binding "menu/Draw/Lines" :draw-lines)
   (cadgui-register-gui-binding "menu/Draw/Circle" :draw-circle)
   ;; The MDI multi-window shell: each per-document window's command line and Draw
   ;; menu dispatch the SAME registered actions, but through the workspace route
@@ -99,6 +101,7 @@ here nor a test that submits it is :dialog-untested.")
   ;; GUI entry points, each still naming a registered (and here, feedable) action.
   (cadgui-register-gui-binding "mdi-command-line-submit" :eval-command)
   (cadgui-register-gui-binding "mdi-menu/Draw/Line" :draw-line)
+  (cadgui-register-gui-binding "mdi-menu/Draw/Lines" :draw-lines)
   (cadgui-register-gui-binding "mdi-menu/Draw/Circle" :draw-circle)
   ;; The MDI windows' ribbon toolbar + Add-Circle dialog -- the same surfaces as
   ;; the single-document shell, but routed through the workspace dispatch
@@ -106,6 +109,7 @@ here nor a test that submits it is :dialog-untested.")
   ;; window's document. Each names a registered, feedable action (the dialog's
   ;; :add-circle is now feedable), so they draw into the right document's model.
   (cadgui-register-gui-binding "mdi-ribbon/Draw/Line" :draw-line)
+  (cadgui-register-gui-binding "mdi-ribbon/Draw/Lines" :draw-lines)
   (cadgui-register-gui-binding "mdi-ribbon/Draw/Circle" :draw-circle)
   (cadgui-register-gui-binding "mdi-dialog/add-circle" :add-circle)
   ;; The RIBBON (the single-document shell's toolbar) is another GUI surface over
@@ -116,6 +120,7 @@ here nor a test that submits it is :dialog-untested.")
   ;; binding to no action, or no binding at all.
   (cadgui-register-gui-binding "ribbon/File/New" :new-drawing)
   (cadgui-register-gui-binding "ribbon/Draw/Line" :draw-line)
+  (cadgui-register-gui-binding "ribbon/Draw/Lines" :draw-lines)
   (cadgui-register-gui-binding "ribbon/Draw/Circle" :draw-circle)
   (cadgui-register-gui-binding "dialog/add-circle" :add-circle)
   ;; Sample field values for the built-in dialogs, so the guard self-submits each

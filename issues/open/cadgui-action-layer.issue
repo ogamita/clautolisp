@@ -317,6 +317,23 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   .github/workflows/ci.yml as job cadgui-driveability (apt ECL, no
   setup-lisp) and recorded in .github/workflows/README.md. Both YAML files
   parse; check-ci-classify-changes / check-native-pipeline-changes pass.
+- DONE (2026-12-06, 2.5.49): the first CANVAS INTERACTION MODE -- a VARIABLE-point
+  LINE command (BricsCAD _LINE). New action :draw-lines (actions.lisp,
+  +cadgui-draw-lines-command+): reads a first point, then LOOPS getpoint drawing a
+  LINE segment from each point to the next, until getpoint returns nil. The chain
+  ends when getpoint gets an EMPTY line (parse-coordinate-list "" is nil) -- Enter
+  or Escape -- which, unlike :eof, does NOT end the command loop, so N points draw
+  N-1 segments. Wired on BOTH shells, all three surfaces: menu/ribbon "Line Chain"/
+  "Lines" -> :draw-lines (single session post_action; MDI postDocAction via the
+  workspace route). Enter/Escape on the canvas now delivers that empty line: the
+  single-session Canvas puts a NaN cancel sentinel on g_pointQueue (await returns
+  ""), and MdiCanvas feeds "" through cadgui-doc-feed; both canvases take ClickFocus
+  so a pick click gives them keyboard focus. New guard-checked bindings
+  menu/Draw/Lines, ribbon/Draw/Lines, mdi-menu/Draw/Lines, mdi-ribbon/Draw/Lines ->
+  :draw-lines. Verified: cadgui suite 278/278 100% (new test:
+  cadgui-draw-lines-draws-a-variable-point-polyline-through-the-workspace-route --
+  3 points through the workspace action route draw 2 segments, ended by an empty
+  line); shell compiles + links; --mdidemo / --demo headless render OK.
 
 * Where it sits, what it reuses
 
@@ -340,8 +357,11 @@ the alfe protocol as seeds.
       back-door. ALL FOUR surfaces (command line, menu, ribbon, dialog) are now
       wired on BOTH shells -- single-document (2.5.46) and MDI (2.5.48) -- and the
       guard's coverage check spans the single-session, workspace and dialog routes
-      (2.5.47). Remaining surfaces in design point 1 (grips, canvas interaction
-      modes, sysvar-set widgets) are wired as they are built.
+      (2.5.47). The first CANVAS INTERACTION MODE is now wired too: the
+      variable-point LINE chain (:draw-lines, 2.5.49) -- canvas clicks answer its
+      getpoint loop and Enter/Escape (an empty line) ends the chain, on both shells.
+      Remaining surfaces in design point 1 (grips, other canvas interaction modes,
+      sysvar-set widgets) are wired as they are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

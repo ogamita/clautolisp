@@ -218,6 +218,14 @@ static std::atomic<bool>      g_awaiting{false}; // runner is blocked in getpoin
 static std::atomic<int>       g_pointRequests{0};// total getpoint/entsel requests so far
 static QWidget               *g_canvas = nullptr;
 
+// A canvas key (Enter/Escape) answers a pending getpoint with an EMPTY line, so an
+// interactive VARIABLE-point command (the :draw-lines chain) terminates. A NaN
+// point on g_pointQueue is that cancel sentinel; cadgui_shell_await_input turns it
+// into "" -- and parse-coordinate-list of "" is nil, so getpoint returns nil and
+// the command's getpoint loop ends (without ending the command loop itself).
+static QPointF cancel_point() { return QPointF(NAN, NAN); }
+static bool    is_cancel_point(const QPointF &p) { return std::isnan(p.x()) || std::isnan(p.y()); }
+
 // ---- the single sanctioned route: cadgui-invoke-action --------------------
 // Every MODEL-MUTATING entry point in the single-document shell -- the command
 // line and the menu bar -- dispatches through clautolisp.cadgui:cadgui-invoke-action,
@@ -285,6 +293,10 @@ static cl_object cadgui_shell_await_input() {    // *cadgui-input-hook* -> "x,y"
     g_awaiting = true;  requestRepaint();        // show the crosshair
     QPointF w = g_pointQueue.take();             // BLOCKS the runner thread
     g_awaiting = false; requestRepaint();
+    if (is_cancel_point(w)) {                     // Enter/Escape: an empty line
+        CTRACE("runner: getpoint cancelled (empty line)");
+        return ecl_make_simple_base_string("", 0);
+    }
     CTRACE("runner: got point %.3g,%.3g", w.x(), w.y());
     char buf[80];
     std::snprintf(buf, sizeof buf, "%.10g,%.10g", w.x(), w.y());
@@ -330,6 +342,10 @@ public:
     bool haveFit = false;
     QPointF cursorDev;
 
+    // ClickFocus: clicking the canvas to pick a point also gives it keyboard focus,
+    // so a following Enter/Escape reaches keyPressEvent to end a variable-point pick.
+    Canvas() { setFocusPolicy(Qt::ClickFocus); }
+
     void refresh() { if (!haveFit) zoomExtents(); update(); }   // snapshot already stored
     void zoomExtents() {
         Snapshot s = loadSnapshot();
@@ -356,6 +372,13 @@ protected:
         view.zoomAt(e->position(), f); update();
     }
     void keyPressEvent(QKeyEvent *e) override {
+        // Enter/Escape while a getpoint is pending ends the current pick with an
+        // empty line -- how a variable-point command (the LINE chain) terminates.
+        if ((e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter ||
+             e->key() == Qt::Key_Escape) && g_awaiting.load()) {
+            g_pointQueue.put(cancel_point());
+            return;
+        }
         if (e->key() == Qt::Key_E) zoomExtents();
     }
     void paintEvent(QPaintEvent *) override {
@@ -436,6 +459,8 @@ private:
         QMenu *draw = mb->addMenu("&Draw");
         QAction *aLine = draw->addAction("&Line");               // menu/Draw/Line -> :draw-line
         QObject::connect(aLine, &QAction::triggered, this, [] { post_action(":draw-line"); });
+        QAction *aLines = draw->addAction("Line &Chain");        // menu/Draw/Lines -> :draw-lines
+        QObject::connect(aLines, &QAction::triggered, this, [] { post_action(":draw-lines"); });
         QAction *aCircle = draw->addAction("&Circle");           // menu/Draw/Circle -> :draw-circle
         QObject::connect(aCircle, &QAction::triggered, this, [] { post_action(":draw-circle"); });
         QAction *aCircleDlg = draw->addAction("Circle by &Parameters...");  // dialog/add-circle
@@ -457,6 +482,8 @@ private:
         tb->addSeparator();
         QAction *rLine = tb->addAction("Line");        // ribbon/Draw/Line -> :draw-line
         QObject::connect(rLine, &QAction::triggered, this, [] { post_action(":draw-line"); });
+        QAction *rLines = tb->addAction("Lines");      // ribbon/Draw/Lines -> :draw-lines
+        QObject::connect(rLines, &QAction::triggered, this, [] { post_action(":draw-lines"); });
         QAction *rCircle = tb->addAction("Circle");    // ribbon/Draw/Circle -> :draw-circle
         QObject::connect(rCircle, &QAction::triggered, this, [] { post_action(":draw-circle"); });
         QAction *rCircleDlg = tb->addAction("Circle...");  // dialog/add-circle
@@ -836,7 +863,9 @@ public:
     bool haveFit = false;
     bool viewReady = false;
     QPointF cursorDev;
-    MdiCanvas() { setMinimumSize(360, 300); setMouseTracking(true); }
+    // ClickFocus so a pick click gives the canvas keyboard focus and a following
+    // Enter/Escape reaches keyPressEvent to end a variable-point pick (the chain).
+    MdiCanvas() { setMinimumSize(360, 300); setMouseTracking(true); setFocusPolicy(Qt::ClickFocus); }
     // Give the view a sane default BEFORE any geometry exists, so the first
     // getpoint clicks map to reasonable world coordinates. Without this the
     // default view (scale 1, origin at the top-left corner) turned a click into
@@ -854,6 +883,15 @@ public:
         std::snprintf(form, sizeof form,
             "(clautolisp.cadgui:cadgui-doc-feed-point *mdi-ws* (aref *mdi-docs* %d) %.10g %.10g)",
             idx, wx, wy);
+        eval_str(form);
+    }
+    // Enter/Escape: feed an EMPTY line to this document, ending the current getpoint
+    // (getpoint nil) so a variable-point command (the LINE chain) terminates. Unlike
+    // :eof this does NOT end the document's command loop.
+    void feedCancel() {
+        char form[160];
+        std::snprintf(form, sizeof form,
+            "(clautolisp.cadgui:cadgui-doc-feed *mdi-ws* (aref *mdi-docs* %d) \"\")", idx);
         eval_str(form);
     }
     // Fit the view to this document's geometry (View menu). Computes the bounding
@@ -911,6 +949,16 @@ protected:
     }
     void wheelEvent(QWheelEvent *e) override {
         view.zoomAt(e->position(), (e->angleDelta().y() > 0) ? 1.15 : 1.0/1.15); update();
+    }
+    void keyPressEvent(QKeyEvent *e) override {
+        // Enter/Escape while this document is awaiting a point ends the current pick
+        // with an empty line -- how the variable-point LINE chain terminates.
+        if ((e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter ||
+             e->key() == Qt::Key_Escape) && doc_wants_point(idx)) {
+            feedCancel();
+            return;
+        }
+        if (e->key() == Qt::Key_E) zoomExtents();
     }
     void paintEvent(QPaintEvent *) override {
         ensureViewInit();                        // sane default view (world [-10,10])
@@ -1029,6 +1077,8 @@ private:
         QMenu *draw = mb->addMenu("&Draw");
         QAction *aLine = draw->addAction("&Line");              // mdi-menu/Draw/Line -> :draw-line
         QObject::connect(aLine, &QAction::triggered, this, [this] { postDocAction(":draw-line"); });
+        QAction *aLines = draw->addAction("Line &Chain");       // mdi-menu/Draw/Lines -> :draw-lines
+        QObject::connect(aLines, &QAction::triggered, this, [this] { postDocAction(":draw-lines"); });
         QAction *aCircle = draw->addAction("&Circle");          // mdi-menu/Draw/Circle -> :draw-circle
         QObject::connect(aCircle, &QAction::triggered, this, [this] { postDocAction(":draw-circle"); });
         QAction *aCircleDlg = draw->addAction("Circle by &Parameters...");  // mdi-dialog/add-circle
@@ -1049,6 +1099,8 @@ private:
         tb->addSeparator();
         QAction *rLine = tb->addAction("Line");         // mdi-ribbon/Draw/Line -> :draw-line
         QObject::connect(rLine, &QAction::triggered, this, [this] { postDocAction(":draw-line"); });
+        QAction *rLines = tb->addAction("Lines");       // mdi-ribbon/Draw/Lines -> :draw-lines
+        QObject::connect(rLines, &QAction::triggered, this, [this] { postDocAction(":draw-lines"); });
         QAction *rCircle = tb->addAction("Circle");     // mdi-ribbon/Draw/Circle -> :draw-circle
         QObject::connect(rCircle, &QAction::triggered, this, [this] { postDocAction(":draw-circle"); });
         QAction *rCircleDlg = tb->addAction("Circle..."); // mdi-dialog/add-circle
