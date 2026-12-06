@@ -252,3 +252,26 @@ Leave the libredwg submodule unstaged.
   vertex); cadgui suite 443/443 (no regression); lib + frozen-shell rebuilt clean (scene-
   view.lisp is in the shared lib); --demo (6 prims) / --mdidemo render still green.
   Remaining: Phase 6 (MLEADER + MLEADERSTYLE), Phase 8 (action-layer GUI wiring).
+
+- DONE (2026-12-07, 2.5.99): PHASE 8 (pulled ahead of 6, pjb's call) -- action-layer GUI
+  wiring. All 7 dimension + 2 leader commands are now first-class :annotate actions,
+  reachable through the single cadgui-invoke-action entry point from GUI/CLI/scripts.
+  actions.lisp: 9 interactive command constants (+cadgui-dim-linear/aligned/angular/
+  radius/diameter/ordinate/center-command+, +cadgui-leader/qleader-command+) + 9
+  cadgui-register-action forms (:annotate, documented, typed, fn via cadgui-eval-command,
+  gui-command for MDI document-feed). Point dimensions read getpoint; radial/center pick
+  their circle/arc via entsel; leaders read a vertex run + getstring annotation.
+  driveability.lisp: 9 sample-args + 36 GUI bindings (menu / mdi-menu / ribbon /
+  mdi-ribbon x {Linear Aligned Angular Radius Diameter Ordinate Center Leader QLeader}).
+  cadgui-shell.cpp: 36 QActions -- 9 in each of the single-session Annotate menu + ribbon
+  (post_action) and the MDI Annotate menu + ribbon (postDocAction). Tests (actions-tests):
+  a behavioural test per action driving it through the entry point with interactive input
+  (dim-linear/aligned/angular/ordinate -> one :dimension; dim-radius/diameter on a circle
+  -> (:circle :dimension); dim-center -> (:circle :line :line); leader -> :leader + :mtext;
+  qleader -> :leader), plus a binding-resolution test across all four namespaces. The
+  driveability guard additionally self-drives all 9 at EOF and checks every binding
+  resolves. Verified: cadgui suite 494/494 100% (was 443; +51 checks), cador suite
+  unchanged at 2417/2417 (no cador change), lib + frozen shell rebuilt clean (the C++
+  compiled with all 36 new QActions), --demo (6 prims) / --mdidemo render green.
+  Remaining: Phase 6 (MLEADER + MLEADERSTYLE) -- pjb has OK'd probing BricsCAD on thalassa
+  for the AcDbMLeader CONTEXT_DATA structure, so it can target full round-trip fidelity.

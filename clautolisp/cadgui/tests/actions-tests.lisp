@@ -555,6 +555,124 @@
     (is (member "ANSI37" (cadgui-entity-hatch-patterns) :test #'equal))   ; new pattern set
     (is (not (member "ANSI31" (cadgui-entity-hatch-patterns) :test #'equal))))) ; old gone
 
+;;; --- the dimension + leader annotate actions --------------------------------
+;;; Each drives its cador DIM*/LEADER command through the single entry point with
+;;; interactive getpoint/entsel/getstring input, so the whole GUI->action->command
+;;; path is exercised. cadgui-entity-kinds is entity-based (one entry per entity),
+;;; so a dimension that renders as many strokes still reports a single :dimension.
+;;; (The driveability guard separately self-drives every one of these actions at
+;;; EOF and checks all four GUI-namespace bindings resolve.)
+
+(test cadgui-dim-linear-action-creates-a-dimension
+  ;; DIMLINEAR (0,0)-(10,0), dimension line at (5,3): one associative :dimension.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((clicks (list (cadgui-point-line 0 0) (cadgui-point-line 10 0)
+                         (cadgui-point-line 5 3)))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :dim-linear))
+    (is (equal '(:dimension) (cadgui-entity-kinds)))
+    (is (plusp (cadgui-invoke-action :entity-count)))))  ; renders as several strokes
+
+(test cadgui-dim-aligned-action-creates-a-dimension
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((clicks (list (cadgui-point-line 0 0) (cadgui-point-line 3 4)
+                         (cadgui-point-line 4 -3)))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :dim-aligned))
+    (is (equal '(:dimension) (cadgui-entity-kinds)))))
+
+(test cadgui-dim-angular-action-creates-a-dimension
+  ;; DIMANGULAR vertex (0,0), rays to (1,0) and (0,1), arc through (1,1).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((clicks (list (cadgui-point-line 0 0) (cadgui-point-line 1 0)
+                         (cadgui-point-line 0 1) (cadgui-point-line 1 1)))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :dim-angular))
+    (is (equal '(:dimension) (cadgui-entity-kinds)))))
+
+(test cadgui-dim-ordinate-action-creates-a-dimension
+  ;; DIMORDINATE feature (3,4), leader straight up to (3,9): one ordinate dimension.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((clicks (list (cadgui-point-line 3 4) (cadgui-point-line 3 9)))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :dim-ordinate))
+    (is (equal '(:dimension) (cadgui-entity-kinds)))))
+
+(test cadgui-dim-radius-action-dimensions-a-circle
+  ;; A circle centre (0,0) r 5, then DIMRADIUS picks it (entsel at (5,0)) and the
+  ;; text at (10,0): the circle stays and a radius :dimension is added.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-invoke-action :eval-command "(command \"CIRCLE\" \"0,0\" \"5\")")
+    (is (equal '(:circle) (cadgui-entity-kinds)))
+    (let* ((clicks (list (cadgui-point-line 5 0) (cadgui-point-line 10 0)))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :dim-radius))
+    (is (equal '(:circle :dimension) (cadgui-entity-kinds)))))
+
+(test cadgui-dim-diameter-action-dimensions-a-circle
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-invoke-action :eval-command "(command \"CIRCLE\" \"0,0\" \"5\")")
+    (let* ((clicks (list (cadgui-point-line 5 0) (cadgui-point-line 10 0)))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :dim-diameter))
+    (is (equal '(:circle :dimension) (cadgui-entity-kinds)))))
+
+(test cadgui-dim-center-action-marks-a-circle-centre
+  ;; DIMCENTER on a circle draws a center cross (two model-space LINEs), not a
+  ;; DIMENSION -- so the kinds become (:circle :line :line).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-invoke-action :eval-command "(command \"CIRCLE\" \"0,0\" \"5\")")
+    (let* ((clicks (list (cadgui-point-line 5 0)))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :dim-center))
+    (is (equal '(:circle :line :line) (cadgui-entity-kinds)))))
+
+(test cadgui-leader-action-creates-a-leader-with-annotation
+  ;; LEADER (0,0)-(5,2), then the annotation "Note": an MTEXT plus a :leader entity.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((clicks (list (cadgui-point-line 0 0) (cadgui-point-line 5 2) "Note"))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :leader))
+    (is (member :leader (cadgui-entity-kinds)))
+    (is (member :mtext (cadgui-entity-kinds)))))
+
+(test cadgui-qleader-action-creates-a-leader
+  ;; QLEADER (0,0)-(4,0)-(6,2), then "R5": a :leader with an MTEXT annotation.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((clicks (list (cadgui-point-line 0 0) (cadgui-point-line 4 0)
+                         (cadgui-point-line 6 2) "R5"))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :qleader))
+    (is (member :leader (cadgui-entity-kinds)))))
+
+(test cadgui-annotate-dimension-bindings-resolve-in-all-namespaces
+  ;; The 9 dimension/leader actions are bound on both shells (single + MDI) in
+  ;; both the menu and ribbon namespaces, and each names a registered :annotate
+  ;; action -- guard check (b), stated explicitly for the suite.
+  (dolist (id '(:dim-linear :dim-aligned :dim-angular :dim-radius :dim-diameter
+                :dim-ordinate :dim-center :leader :qleader))
+    (let ((d (cadgui-describe-action id)))
+      (is (not (null d)) "annotate action ~S must be registered" id)
+      (is (plusp (length (getf d :doc))) "annotate action ~S must be documented" id)
+      (is (member id (cadgui-list-actions :annotate)) "~S must be an :annotate action" id)))
+  (let ((bindings (cadgui-gui-bindings)))
+    (dolist (ns '("menu" "mdi-menu" "ribbon" "mdi-ribbon"))
+      (is (eq :dim-linear (cdr (assoc (format nil "~A/Annotate/Linear" ns)
+                                      bindings :test #'string=))))
+      (is (eq :leader (cdr (assoc (format nil "~A/Annotate/Leader" ns)
+                                  bindings :test #'string=))))
+      (is (eq :qleader (cdr (assoc (format nil "~A/Annotate/QLeader" ns)
+                                   bindings :test #'string=)))))))
+
 (test cadgui-explode-action-breaks-a-polyline-into-its-segments
   ;; EXPLODE is selection-based. An open 3-vertex LWPOLYLINE (0,0)-(5,0)-(5,5) is one
   ;; entity; selecting it (a click on its first span) and exploding replaces it with

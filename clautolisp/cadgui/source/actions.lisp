@@ -159,6 +159,54 @@ box (getpoint, getpoint -- the width is the corners' X span) then one line of te
 (getstring), the trailing \"\" ending text entry; it draws a multiline MTEXT entity.
 Reuses cador's %cmd-mtext (the Height / Justify / Rotation options are available by
 typing the command directly).")
+;; The dimension + leader actions (the :annotate category). Each reads its
+;; geometry interactively: point-based dimensions via getpoint, radial/center
+;; dimensions pick their circle/arc via entsel, leaders read a vertex run plus an
+;; annotation string. Reuse cador's DIM*/LEADER commands (command-dimension.lisp);
+;; the measured value, DIMSTYLE options and text overrides are available by typing
+;; the command directly.
+(defparameter +cadgui-dim-linear-command+
+  "(command \"DIMLINEAR\" (getpoint) (getpoint) (getpoint))"
+  "The :dim-linear action's AutoLISP: DIMLINEAR reading the two extension-line origins
+(getpoint x2) and the dimension-line location (getpoint); draws a horizontal or vertical
+linear DIMENSION.")
+(defparameter +cadgui-dim-aligned-command+
+  "(command \"DIMALIGNED\" (getpoint) (getpoint) (getpoint))"
+  "The :dim-aligned action's AutoLISP: DIMALIGNED reading the two extension-line origins
+(getpoint x2) and the dimension-line location (getpoint); draws a DIMENSION parallel to
+the two origins.")
+(defparameter +cadgui-dim-angular-command+
+  "(command \"DIMANGULAR\" (getpoint) (getpoint) (getpoint) (getpoint))"
+  "The :dim-angular action's AutoLISP: DIMANGULAR (3-point) reading the vertex, the two
+ray endpoints and the arc location (getpoint x4); draws an angular DIMENSION measuring the
+angle between the rays.")
+(defparameter +cadgui-dim-radius-command+
+  "(command \"DIMRADIUS\" (entsel) (getpoint))"
+  "The :dim-radius action's AutoLISP: DIMRADIUS picking a CIRCLE/ARC (entsel) and the text
+location (getpoint); draws a radius DIMENSION.")
+(defparameter +cadgui-dim-diameter-command+
+  "(command \"DIMDIAMETER\" (entsel) (getpoint))"
+  "The :dim-diameter action's AutoLISP: DIMDIAMETER picking a CIRCLE/ARC (entsel) and the
+text location (getpoint); draws a diameter DIMENSION.")
+(defparameter +cadgui-dim-ordinate-command+
+  "(command \"DIMORDINATE\" (getpoint) (getpoint))"
+  "The :dim-ordinate action's AutoLISP: DIMORDINATE reading the feature point and the
+leader endpoint (getpoint x2); a near-vertical leader makes an X-datum, a near-horizontal
+leader a Y-datum ordinate DIMENSION.")
+(defparameter +cadgui-dim-center-command+
+  "(command \"DIMCENTER\" (entsel))"
+  "The :dim-center action's AutoLISP: DIMCENTER picking a CIRCLE/ARC (entsel); draws a
+center-mark cross (two model-space LINEs, not an associative DIMENSION).")
+(defparameter +cadgui-leader-command+
+  "(command \"LEADER\" (getpoint) (getpoint) \"\" (getstring))"
+  "The :leader action's AutoLISP: LEADER reading two vertex points (getpoint x2), the
+trailing \"\" ending the vertex run, then the annotation string (getstring); draws a
+LEADER with an MTEXT annotation at the last vertex.")
+(defparameter +cadgui-qleader-command+
+  "(command \"QLEADER\" (getpoint) (getpoint) (getpoint) \"\" (getstring))"
+  "The :qleader action's AutoLISP: QLEADER reading three vertex points (getpoint x3), the
+trailing \"\" ending the vertex run, then the annotation string (getstring); draws a
+LEADER with an MTEXT annotation.")
 (defparameter +cadgui-draw-point-command+
   "(command \"POINT\" (getpoint))"
   "The :draw-point action's AutoLISP: POINT reading one location (getpoint) and placing
@@ -633,6 +681,60 @@ hatch; _P then the three values restyle it.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-mtext-command+))
    :gui-command (lambda () +cadgui-draw-mtext-command+))
+  (cadgui-register-action
+   :dim-linear :category :annotate
+   :doc "Start the interactive DIMLINEAR command on the active drawing: two extension-line origins (getpoint, getpoint) and the dimension-line location (getpoint) draw a horizontal or vertical linear dimension (an associative DIMENSION entity whose anonymous *D block holds the drawn extension lines, dimension line, arrowheads and measurement text). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-dim-linear-command+))
+   :gui-command (lambda () +cadgui-dim-linear-command+))
+  (cadgui-register-action
+   :dim-aligned :category :annotate
+   :doc "Start the interactive DIMALIGNED command on the active drawing: two extension-line origins (getpoint, getpoint) and the dimension-line location (getpoint) draw a dimension parallel to the two origins, measuring their true distance. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-dim-aligned-command+))
+   :gui-command (lambda () +cadgui-dim-aligned-command+))
+  (cadgui-register-action
+   :dim-angular :category :annotate
+   :doc "Start the interactive DIMANGULAR command on the active drawing (3-point form): the vertex, two ray endpoints and the arc location (getpoint x4) draw an angular dimension measuring the angle between the rays, with a dimension arc, arrowheads and the angle text in degrees. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-dim-angular-command+))
+   :gui-command (lambda () +cadgui-dim-angular-command+))
+  (cadgui-register-action
+   :dim-radius :category :annotate
+   :doc "Start the interactive DIMRADIUS command on the active drawing: pick a CIRCLE or ARC (entsel), then the text location (getpoint); draws a radius dimension with a leader, one arrowhead to the curve and \"R\"-prefixed measurement text. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-dim-radius-command+))
+   :gui-command (lambda () +cadgui-dim-radius-command+))
+  (cadgui-register-action
+   :dim-diameter :category :annotate
+   :doc "Start the interactive DIMDIAMETER command on the active drawing: pick a CIRCLE or ARC (entsel), then the text location (getpoint); draws a diameter dimension spanning both ends of the diameter with two arrowheads and diameter-symbol-prefixed measurement text. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-dim-diameter-command+))
+   :gui-command (lambda () +cadgui-dim-diameter-command+))
+  (cadgui-register-action
+   :dim-ordinate :category :annotate
+   :doc "Start the interactive DIMORDINATE command on the active drawing: a feature point then the leader endpoint (getpoint, getpoint). A near-vertical leader makes an X-datum (the feature's X coordinate), a near-horizontal leader a Y-datum; draws an ordinate dimension with a leader line and the coordinate text. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-dim-ordinate-command+))
+   :gui-command (lambda () +cadgui-dim-ordinate-command+))
+  (cadgui-register-action
+   :dim-center :category :annotate
+   :doc "Start the interactive DIMCENTER command on the active drawing: pick a CIRCLE or ARC (entsel); draws a center-mark cross (two model-space LINEs through the centre, of size DIMCEN*DIMSCALE) -- not an associative DIMENSION, matching the vendors' simple center mark. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-dim-center-command+))
+   :gui-command (lambda () +cadgui-dim-center-command+))
+  (cadgui-register-action
+   :leader :category :annotate
+   :doc "Start the interactive LEADER command on the active drawing: two vertex points (getpoint, getpoint), the vertex run then ends, and an annotation string (getstring); draws a LEADER (vertex polyline plus an arrowhead at the first vertex) with an MTEXT annotation at the last vertex. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-leader-command+))
+   :gui-command (lambda () +cadgui-leader-command+))
+  (cadgui-register-action
+   :qleader :category :annotate
+   :doc "Start the interactive QLEADER command on the active drawing: three vertex points (getpoint x3), the vertex run then ends, and an annotation string (getstring); draws a LEADER with an MTEXT annotation. A pragmatic subset of the vendor QLEADER (no settings dialog). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-qleader-command+))
+   :gui-command (lambda () +cadgui-qleader-command+))
   ;; The EDITING actions (design point 1 "grip ops / canvas interaction"): each
   ;; opens the interactive object-SELECTION loop (clicks pick one entity; a
   ;; window/crossing rubber-band box picks many), then applies its transform,

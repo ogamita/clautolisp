@@ -634,6 +634,24 @@ private:
         QObject::connect(aText, &QAction::triggered, this, [] { post_action(":draw-text"); });
         QAction *aMText = annotate->addAction("&MText");         // menu/Annotate/MText -> :draw-mtext
         QObject::connect(aMText, &QAction::triggered, this, [] { post_action(":draw-mtext"); });
+        QAction *aDimLinear = annotate->addAction("&Linear");       // menu/Annotate/Linear -> :dim-linear
+        QObject::connect(aDimLinear, &QAction::triggered, this, [] { post_action(":dim-linear"); });
+        QAction *aDimAligned = annotate->addAction("&Aligned");     // menu/Annotate/Aligned -> :dim-aligned
+        QObject::connect(aDimAligned, &QAction::triggered, this, [] { post_action(":dim-aligned"); });
+        QAction *aDimAngular = annotate->addAction("A&ngular");     // menu/Annotate/Angular -> :dim-angular
+        QObject::connect(aDimAngular, &QAction::triggered, this, [] { post_action(":dim-angular"); });
+        QAction *aDimRadius = annotate->addAction("&Radius");       // menu/Annotate/Radius -> :dim-radius
+        QObject::connect(aDimRadius, &QAction::triggered, this, [] { post_action(":dim-radius"); });
+        QAction *aDimDiameter = annotate->addAction("&Diameter");   // menu/Annotate/Diameter -> :dim-diameter
+        QObject::connect(aDimDiameter, &QAction::triggered, this, [] { post_action(":dim-diameter"); });
+        QAction *aDimOrdinate = annotate->addAction("&Ordinate");   // menu/Annotate/Ordinate -> :dim-ordinate
+        QObject::connect(aDimOrdinate, &QAction::triggered, this, [] { post_action(":dim-ordinate"); });
+        QAction *aDimCenter = annotate->addAction("&Center Mark");  // menu/Annotate/Center -> :dim-center
+        QObject::connect(aDimCenter, &QAction::triggered, this, [] { post_action(":dim-center"); });
+        QAction *aLeader = annotate->addAction("Lea&der");          // menu/Annotate/Leader -> :leader
+        QObject::connect(aLeader, &QAction::triggered, this, [] { post_action(":leader"); });
+        QAction *aQLeader = annotate->addAction("&Quick Leader");   // menu/Annotate/QLeader -> :qleader
+        QObject::connect(aQLeader, &QAction::triggered, this, [] { post_action(":qleader"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
@@ -760,6 +778,24 @@ private:
         QObject::connect(rText, &QAction::triggered, this, [] { post_action(":draw-text"); });
         QAction *rMText = tb->addAction("MText");          // ribbon/Annotate/MText -> :draw-mtext
         QObject::connect(rMText, &QAction::triggered, this, [] { post_action(":draw-mtext"); });
+        QAction *rDimLinear = tb->addAction("Linear");     // ribbon/Annotate/Linear -> :dim-linear
+        QObject::connect(rDimLinear, &QAction::triggered, this, [] { post_action(":dim-linear"); });
+        QAction *rDimAligned = tb->addAction("Aligned");   // ribbon/Annotate/Aligned -> :dim-aligned
+        QObject::connect(rDimAligned, &QAction::triggered, this, [] { post_action(":dim-aligned"); });
+        QAction *rDimAngular = tb->addAction("Angular");   // ribbon/Annotate/Angular -> :dim-angular
+        QObject::connect(rDimAngular, &QAction::triggered, this, [] { post_action(":dim-angular"); });
+        QAction *rDimRadius = tb->addAction("Radius");     // ribbon/Annotate/Radius -> :dim-radius
+        QObject::connect(rDimRadius, &QAction::triggered, this, [] { post_action(":dim-radius"); });
+        QAction *rDimDiameter = tb->addAction("Diameter"); // ribbon/Annotate/Diameter -> :dim-diameter
+        QObject::connect(rDimDiameter, &QAction::triggered, this, [] { post_action(":dim-diameter"); });
+        QAction *rDimOrdinate = tb->addAction("Ordinate"); // ribbon/Annotate/Ordinate -> :dim-ordinate
+        QObject::connect(rDimOrdinate, &QAction::triggered, this, [] { post_action(":dim-ordinate"); });
+        QAction *rDimCenter = tb->addAction("Center Mark");// ribbon/Annotate/Center -> :dim-center
+        QObject::connect(rDimCenter, &QAction::triggered, this, [] { post_action(":dim-center"); });
+        QAction *rLeader = tb->addAction("Leader");        // ribbon/Annotate/Leader -> :leader
+        QObject::connect(rLeader, &QAction::triggered, this, [] { post_action(":leader"); });
+        QAction *rQLeader = tb->addAction("Quick Leader"); // ribbon/Annotate/QLeader -> :qleader
+        QObject::connect(rQLeader, &QAction::triggered, this, [] { post_action(":qleader"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");     // dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
@@ -1558,6 +1594,24 @@ private:
         QObject::connect(aText, &QAction::triggered, this, [this] { postDocAction(":draw-text"); });
         QAction *aMText = annotate->addAction("&MText");        // mdi-menu/Annotate/MText -> :draw-mtext
         QObject::connect(aMText, &QAction::triggered, this, [this] { postDocAction(":draw-mtext"); });
+        QAction *aDimLinear = annotate->addAction("&Linear");       // mdi-menu/Annotate/Linear -> :dim-linear
+        QObject::connect(aDimLinear, &QAction::triggered, this, [this] { postDocAction(":dim-linear"); });
+        QAction *aDimAligned = annotate->addAction("&Aligned");     // mdi-menu/Annotate/Aligned -> :dim-aligned
+        QObject::connect(aDimAligned, &QAction::triggered, this, [this] { postDocAction(":dim-aligned"); });
+        QAction *aDimAngular = annotate->addAction("A&ngular");     // mdi-menu/Annotate/Angular -> :dim-angular
+        QObject::connect(aDimAngular, &QAction::triggered, this, [this] { postDocAction(":dim-angular"); });
+        QAction *aDimRadius = annotate->addAction("&Radius");       // mdi-menu/Annotate/Radius -> :dim-radius
+        QObject::connect(aDimRadius, &QAction::triggered, this, [this] { postDocAction(":dim-radius"); });
+        QAction *aDimDiameter = annotate->addAction("&Diameter");   // mdi-menu/Annotate/Diameter -> :dim-diameter
+        QObject::connect(aDimDiameter, &QAction::triggered, this, [this] { postDocAction(":dim-diameter"); });
+        QAction *aDimOrdinate = annotate->addAction("&Ordinate");   // mdi-menu/Annotate/Ordinate -> :dim-ordinate
+        QObject::connect(aDimOrdinate, &QAction::triggered, this, [this] { postDocAction(":dim-ordinate"); });
+        QAction *aDimCenter = annotate->addAction("&Center Mark");  // mdi-menu/Annotate/Center -> :dim-center
+        QObject::connect(aDimCenter, &QAction::triggered, this, [this] { postDocAction(":dim-center"); });
+        QAction *aLeader = annotate->addAction("Lea&der");          // mdi-menu/Annotate/Leader -> :leader
+        QObject::connect(aLeader, &QAction::triggered, this, [this] { postDocAction(":leader"); });
+        QAction *aQLeader = annotate->addAction("&Quick Leader");   // mdi-menu/Annotate/QLeader -> :qleader
+        QObject::connect(aQLeader, &QAction::triggered, this, [this] { postDocAction(":qleader"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
@@ -1683,6 +1737,24 @@ private:
         QObject::connect(rText, &QAction::triggered, this, [this] { postDocAction(":draw-text"); });
         QAction *rMText = tb->addAction("MText");       // mdi-ribbon/Annotate/MText -> :draw-mtext
         QObject::connect(rMText, &QAction::triggered, this, [this] { postDocAction(":draw-mtext"); });
+        QAction *rDimLinear = tb->addAction("Linear");     // mdi-ribbon/Annotate/Linear -> :dim-linear
+        QObject::connect(rDimLinear, &QAction::triggered, this, [this] { postDocAction(":dim-linear"); });
+        QAction *rDimAligned = tb->addAction("Aligned");   // mdi-ribbon/Annotate/Aligned -> :dim-aligned
+        QObject::connect(rDimAligned, &QAction::triggered, this, [this] { postDocAction(":dim-aligned"); });
+        QAction *rDimAngular = tb->addAction("Angular");   // mdi-ribbon/Annotate/Angular -> :dim-angular
+        QObject::connect(rDimAngular, &QAction::triggered, this, [this] { postDocAction(":dim-angular"); });
+        QAction *rDimRadius = tb->addAction("Radius");     // mdi-ribbon/Annotate/Radius -> :dim-radius
+        QObject::connect(rDimRadius, &QAction::triggered, this, [this] { postDocAction(":dim-radius"); });
+        QAction *rDimDiameter = tb->addAction("Diameter"); // mdi-ribbon/Annotate/Diameter -> :dim-diameter
+        QObject::connect(rDimDiameter, &QAction::triggered, this, [this] { postDocAction(":dim-diameter"); });
+        QAction *rDimOrdinate = tb->addAction("Ordinate"); // mdi-ribbon/Annotate/Ordinate -> :dim-ordinate
+        QObject::connect(rDimOrdinate, &QAction::triggered, this, [this] { postDocAction(":dim-ordinate"); });
+        QAction *rDimCenter = tb->addAction("Center Mark");// mdi-ribbon/Annotate/Center -> :dim-center
+        QObject::connect(rDimCenter, &QAction::triggered, this, [this] { postDocAction(":dim-center"); });
+        QAction *rLeader = tb->addAction("Leader");        // mdi-ribbon/Annotate/Leader -> :leader
+        QObject::connect(rLeader, &QAction::triggered, this, [this] { postDocAction(":leader"); });
+        QAction *rQLeader = tb->addAction("Quick Leader"); // mdi-ribbon/Annotate/QLeader -> :qleader
+        QObject::connect(rQLeader, &QAction::triggered, this, [this] { postDocAction(":qleader"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
