@@ -420,6 +420,23 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   MDI canvas and asserts the window box erases both lines (PASS); --mdi repeat/openclose
   self-tests and --demo/--mdidemo render all still green.
 
+- DONE (2026-12-06, 2.5.55): two more first-class MODIFY commands wired as actions
+  -- :offset and :explode -- continuing the Modify build-out (the same pattern as
+  :rotate/:scale/:mirror). :offset is NOT selection-based: +cadgui-offset-command+ is
+  (command "OFFSET" (getdist) (entsel) (getpoint) ""), a distance then (object, side
+  point) pairs until Enter, placing a parallel copy that distance away on the picked
+  side (reuses cador's %cmd-offset + %offset-entity). :explode IS selection-based: it
+  reuses +cadgui-select-body+ via %cadgui-select-then-command, so a click or a
+  window/crossing box selects the polylines, then EXPLODE breaks each LWPOLYLINE into
+  its per-span LINE segments (reuses %cmd-explode + %explode-lwpolyline). Both are
+  registered category :modify with sample args '() (interactive, end-of-input safe for
+  the self-drive), given Modify/Offset + Modify/Explode bindings across all four GUI
+  namespaces (menu/, ribbon/, mdi-menu/, mdi-ribbon/), and added as menu + ribbon items
+  on BOTH shells (post_action / postDocAction). Verified: cadgui suite 305/305 100%
+  (new tests: offset places a parallel clone (0,5)-(10,5) of (0,0)-(10,0) at distance 5
+  on the picked side and keeps the original; explode turns a 3-vertex polyline into its
+  two line spans, count 1 -> 2); --demo / --mdidemo render still green.
+
 * Where it sits, what it reuses
 
 Established WITH phase 2 (not a late add-on), so every later phase registers its
@@ -452,8 +469,9 @@ the alfe protocol as seeds.
       CROSSING box selection is wired too (2.5.54): every editing command's object
       selection is an interactive gesture loop, and a rubber-band drag on either
       canvas window/crossing-selects (direction chooses), feeding the same action
-      layer. Remaining surfaces in design point 1 (grips, fence/lasso selection) are
-      wired as they are built.
+      layer. More Modify commands are wired as first-class actions as they land
+      (:offset + :explode, 2.5.55). Remaining surfaces in design point 1 (grips,
+      fence/lasso selection) are wired as they are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

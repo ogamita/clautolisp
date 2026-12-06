@@ -310,3 +310,37 @@
            (*cadgui-input-hook* (lambda () (pop clicks))))
       (cadgui-invoke-action :erase))
     (is (= 1 (length (cadgui-display-list))))))          ; untouched
+
+;; --- OFFSET and EXPLODE: two more first-class Modify commands ------------------
+
+(test cadgui-offset-action-places-a-parallel-copy-on-the-picked-side
+  ;; OFFSET is not selection-based: a distance (getdist), then one object (entsel)
+  ;; and a side point (getpoint). Offsetting the line (0,0)-(10,0) by 5 with a side
+  ;; point ABOVE (5,5) places a parallel clone (0,5)-(10,5); the original is kept, so
+  ;; two lines result.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 10 0)
+    (let* ((clicks (list "5"                         ; offset distance (getdist)
+                         (cadgui-point-line 5 0)     ; pick the line (entsel)
+                         (cadgui-point-line 5 5)     ; side point: above
+                         ""))                        ; Enter: end the object loop
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :offset))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 2 (length pts)))
+      (is (member '(0d0 0d0 10d0 0d0) pts :test #'equal))      ; original kept
+      (is (member '(0d0 5d0 10d0 5d0) pts :test #'equal)))))   ; parallel clone above
+
+(test cadgui-explode-action-breaks-a-polyline-into-its-segments
+  ;; EXPLODE is selection-based. An open 3-vertex LWPOLYLINE (0,0)-(5,0)-(5,5) is one
+  ;; entity; selecting it (a click on its first span) and exploding replaces it with
+  ;; its two LINE spans -- the polyline itself is erased, so the count goes 1 -> 2.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-invoke-action :eval-command "(command \"PLINE\" \"0,0\" \"5,0\" \"5,5\" \"\")")
+    (is (= 1 (cadgui-invoke-action :entity-count)))
+    (let* ((clicks (list "P" (cadgui-point-line 2 0) ""))  ; pick the polyline, end selection
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :explode))
+    (is (= 2 (cadgui-invoke-action :entity-count)))))        ; two line segments

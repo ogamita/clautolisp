@@ -178,6 +178,19 @@ cador's %cmd-scale.")
   "The :mirror action's AutoLISP: the interactive selection loop builds SS, then
 MIRROR reflects it across the two mirror-line points (getpoint), answering the
 delete-source prompt with _N (keep the original). Reuses cador's %cmd-mirror.")
+(defparameter +cadgui-offset-command+
+  "(command \"OFFSET\" (getdist) (entsel) (getpoint) \"\")"
+  "The :offset action's AutoLISP. OFFSET is NOT selection-based: it reads a
+distance (getdist), then one object to offset (entsel) and a side point (getpoint)
+naming which side the parallel copy goes, then \"\" ends the object loop. Offsetting
+a LINE places a parallel clone that distance away on the picked side (the original
+is kept). Reuses cador's %cmd-offset + %offset-entity.")
+(defparameter +cadgui-explode-command+
+  (%cadgui-select-then-command "EXPLODE")
+  "The :explode action's AutoLISP: the interactive selection loop builds SS, then
+EXPLODE breaks each selected LWPOLYLINE into its per-span LINE segments (the
+polyline itself is erased). Clicks pick one; a window/crossing box picks many.
+Reuses cador's %cmd-explode + %explode-lwpolyline.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -293,6 +306,18 @@ delete-source prompt with _N (keep the original). Reuses cador's %cmd-mirror.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-mirror-command+))
    :gui-command (lambda () +cadgui-mirror-command+))
+  (cadgui-register-action
+   :offset :category :modify
+   :doc "Start the interactive OFFSET command on the active drawing: a distance (getdist), then an object to offset (entsel) and a side point (getpoint) place a parallel copy that distance away on the picked side, keeping the original; repeats until Enter. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-offset-command+))
+   :gui-command (lambda () +cadgui-offset-command+))
+  (cadgui-register-action
+   :explode :category :modify
+   :doc "Start the interactive EXPLODE command on the active drawing: select objects (click to pick, or drag a window/crossing box), then each selected polyline is broken into its line segments (the polyline is erased). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-explode-command+))
+   :gui-command (lambda () +cadgui-explode-command+))
   ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
   ;; action layer. get-state already REPORTS the sysvars; this is the write side.
   (cadgui-register-action

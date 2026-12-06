@@ -547,6 +547,10 @@ private:
         QObject::connect(aScale, &QAction::triggered, this, [] { post_action(":scale"); });
         QAction *aMirror = modify->addAction("Mirro&r");         // menu/Modify/Mirror -> :mirror
         QObject::connect(aMirror, &QAction::triggered, this, [] { post_action(":mirror"); });
+        QAction *aOffset = modify->addAction("&Offset");         // menu/Modify/Offset -> :offset
+        QObject::connect(aOffset, &QAction::triggered, this, [] { post_action(":offset"); });
+        QAction *aExplode = modify->addAction("E&xplode");       // menu/Modify/Explode -> :explode
+        QObject::connect(aExplode, &QAction::triggered, this, [] { post_action(":explode"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
@@ -586,6 +590,10 @@ private:
         QObject::connect(rScale, &QAction::triggered, this, [] { post_action(":scale"); });
         QAction *rMirror = tb->addAction("Mirror");        // ribbon/Modify/Mirror -> :mirror
         QObject::connect(rMirror, &QAction::triggered, this, [] { post_action(":mirror"); });
+        QAction *rOffset = tb->addAction("Offset");        // ribbon/Modify/Offset -> :offset
+        QObject::connect(rOffset, &QAction::triggered, this, [] { post_action(":offset"); });
+        QAction *rExplode = tb->addAction("Explode");      // ribbon/Modify/Explode -> :explode
+        QObject::connect(rExplode, &QAction::triggered, this, [] { post_action(":explode"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");     // dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
@@ -1297,6 +1305,10 @@ private:
         QObject::connect(aScale, &QAction::triggered, this, [this] { postDocAction(":scale"); });
         QAction *aMirror = modify->addAction("Mirro&r");        // mdi-menu/Modify/Mirror -> :mirror
         QObject::connect(aMirror, &QAction::triggered, this, [this] { postDocAction(":mirror"); });
+        QAction *aOffset = modify->addAction("&Offset");        // mdi-menu/Modify/Offset -> :offset
+        QObject::connect(aOffset, &QAction::triggered, this, [this] { postDocAction(":offset"); });
+        QAction *aExplode = modify->addAction("E&xplode");      // mdi-menu/Modify/Explode -> :explode
+        QObject::connect(aExplode, &QAction::triggered, this, [this] { postDocAction(":explode"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
@@ -1335,6 +1347,10 @@ private:
         QObject::connect(rScale, &QAction::triggered, this, [this] { postDocAction(":scale"); });
         QAction *rMirror = tb->addAction("Mirror");     // mdi-ribbon/Modify/Mirror -> :mirror
         QObject::connect(rMirror, &QAction::triggered, this, [this] { postDocAction(":mirror"); });
+        QAction *rOffset = tb->addAction("Offset");     // mdi-ribbon/Modify/Offset -> :offset
+        QObject::connect(rOffset, &QAction::triggered, this, [this] { postDocAction(":offset"); });
+        QAction *rExplode = tb->addAction("Explode");   // mdi-ribbon/Modify/Explode -> :explode
+        QObject::connect(rExplode, &QAction::triggered, this, [this] { postDocAction(":explode"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
