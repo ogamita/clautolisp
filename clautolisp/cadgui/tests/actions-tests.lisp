@@ -522,6 +522,26 @@
       (is (= 4 (length pts)))                               ; original + 3 copies
       (is (member '(0d0 0d0 2d0 0d0) pts :test #'equal))))) ; original kept, first position
 
+(test cadgui-array-3d-action-fills-a-3d-grid-of-copies
+  ;; 3-D rectangular ARRAY: select the line (0,0)-(2,0), then 2 rows, 2 columns, 2
+  ;; levels, row spacing 5 (+Y), column spacing 10 (+X), level spacing 7 (+Z). The
+  ;; 2x2x2 grid holds 8 copies (the original at cell (0,0,0)). The display list
+  ;; projects to XY (Z dropped), so each of the four XY footprints appears twice --
+  ;; once per level -- and the entity count is 8 regardless of cell ordering.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 2 0)
+    (let* ((clicks (list "P" (cadgui-point-line 1 0) ""  ; pick the line, end selection
+                         "2" "2" "2"                      ; rows, columns, levels
+                         "5" "10" "7"))                   ; row, column, level spacing
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :array-3d))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 8 (length pts)))                                 ; 2 x 2 x 2 copies
+      (is (member '(0d0 0d0 2d0 0d0) pts :test #'equal))      ; original, cell (0,0,0)
+      (is (member '(10d0 0d0 12d0 0d0) pts :test #'equal))    ; column 1 (+10 X)
+      (is (member '(0d0 5d0 2d0 5d0) pts :test #'equal)))))   ; row 1 (+5 Y)
+
 (test cadgui-join-action-merges-collinear-lines-into-one
   ;; JOIN: two collinear lines (0,0)-(4,0) and (6,0)-(10,0), both on the X axis, merge
   ;; into a single line spanning them all -- (0,0)-(10,0) -- so the count goes 2 -> 1.

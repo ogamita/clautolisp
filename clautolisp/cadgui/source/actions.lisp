@@ -306,6 +306,14 @@ VERTEX per vertex and a SEQEND); the geometry is kept, only the entity KIND chan
 (observe it with cadgui-entity-kinds). The option _H must precede the selection, so
 this is composed directly rather than through %cadgui-select-then-command. Reuses
 cador's %cmd-convertpoly.")
+(defparameter +cadgui-array-3d-command+
+  (%cadgui-select-then-command "3DARRAY" "\"_R\"" "(getreal)" "(getreal)" "(getreal)"
+                                         "(getreal)" "(getreal)" "(getreal)")
+  "The :array-3d action's AutoLISP: the interactive selection loop builds SS, then
+3DARRAY _Rectangular fills a 3-D grid of copies -- _R then six (getreal) values: the
+number of rows, columns and levels, then the row spacing (+Y), column spacing (+X)
+and level spacing (+Z). The original holds cell (0,0,0); the remaining cells are
+filled with translated copies. Reuses cador's %cmd-3darray.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -493,6 +501,12 @@ cador's %cmd-convertpoly.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-array-polar-command+))
    :gui-command (lambda () +cadgui-array-polar-command+))
+  (cadgui-register-action
+   :array-3d :category :modify
+   :doc "Start the interactive 3-D rectangular ARRAY command on the active drawing: select objects (click to pick, or drag a window/crossing box), then six numbers (getreal) -- rows, columns, levels, then row spacing (+Y), column spacing (+X) and level spacing (+Z) -- fill a 3-D grid of copies (the original holds cell (0,0,0)). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-array-3d-command+))
+   :gui-command (lambda () +cadgui-array-3d-command+))
   (cadgui-register-action
    :join :category :modify
    :doc "Start the interactive JOIN command on the active drawing: select collinear lines (click to pick, or drag a window/crossing box); they merge into one line spanning them all (the first selected line is grown; the others are erased). Returns the new scene entity count."

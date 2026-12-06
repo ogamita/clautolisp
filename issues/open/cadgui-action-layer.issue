@@ -614,6 +614,18 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   Verified: cadgui suite 360/360 100% (new test: a PLINE -- kinds (:lwpolyline) --
   CONVERTPOLYed _H now has a :polyline present and no :lwpolyline, asserted via
   cadgui-entity-kinds); --demo / --mdidemo render still green.
+- DONE (2026-12-06, 2.5.70): the 3DARRAY MODIFY command as an action -- :array-3d,
+  starting the long tail of niche Modify verbs now that the common + conversion ones
+  are complete. +cadgui-array-3d-command+ reuses the interactive selection loop
+  (%cadgui-select-then-command), then 3DARRAY _Rectangular fills a 3-D grid of copies
+  -- _R then six (getreal) values: rows, columns, levels, then row spacing (+Y),
+  column spacing (+X), level spacing (+Z). The original holds cell (0,0,0); the other
+  cells are filled with translated copies. Reuses cador's %cmd-3darray. Registered
+  category :modify with sample args '() (interactive, end-of-input safe), Modify/Array3D
+  bindings across all four GUI namespaces, and menu + ribbon items on BOTH shells.
+  Verified: cadgui suite 364/364 100% (new test: a line arrayed 2x2x2 yields 8 entities,
+  with the +X column copy and +Y row copy present in the XY-projected display list);
+  --demo / --mdidemo render still green.
 
 * Where it sits, what it reuses
 
@@ -652,8 +664,9 @@ the alfe protocol as seeds.
       :stretch, 2.5.58; :lengthen, 2.5.59; :matchprop, 2.5.60; :trim + :extend,
       2.5.61; :array-rect, 2.5.62; :array-polar, 2.5.63; :join, 2.5.64; :divide,
       2.5.65; :measure + :setbylayer, 2.5.66; :add-selected, 2.5.67; :pedit +
-      the entity-kind query helper, 2.5.68; :convertpoly, 2.5.69). Remaining surfaces
-      in design point 1 (grips, fence/lasso selection) are wired as they are built.
+      the entity-kind query helper, 2.5.68; :convertpoly, 2.5.69; :array-3d, 2.5.70).
+      Remaining surfaces in design point 1 (grips, fence/lasso selection) are wired as
+      they are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)
