@@ -38,6 +38,7 @@ GITLAB-ONLY; keep that banner and this table in step.
 | `test:clautolisp:file-compat:ccl` | `ccl-test` → file-compat (CCL) |
 | `test:alfe:ccl` | `ccl-test` → alfe FiveAM (CCL) |
 | `build:alfe:sbcl` | `alfe-binary` → build + version + smoke + artifact |
+| `test:cadgui:driveability` | `cadgui-driveability` → driveability guard (ECL, apt) |
 
 ## GitLab-only (NOT mirrored, and why)
 

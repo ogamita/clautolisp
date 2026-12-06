@@ -175,3 +175,25 @@ jobs:
           path: autolisp-front-end/tools/alfe/bin/alfe-sbcl
           if-no-files-found: error
           retention-days: 14
+
+  # --------------------------------------------------------------------- #
+  # cadgui driveability guard: the action-layer invariant that every user
+  # operation is a registered action, reachable only through
+  # cadgui-invoke-action, and headlessly driven down all three dispatch
+  # routes (single-session, MDI workspace, dialog). Runs cold on ECL,
+  # headless (no Qt / GUI / CAD), so it mirrors here as its own job.
+  # ECL comes from apt (the guard only cold-loads -- no image-op / libcmp.a
+  # -- so the Debian ECL is enough); setup-lisp is NOT needed (pure ECL, no
+  # SBCL/CCL/Quicklisp). Mirrors GitLab test:cadgui:driveability.
+  cadgui-driveability:
+    name: cadgui — driveability guard (ECL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install ECL
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ecl
+
+      - name: cadgui — driveability guard (all three dispatch routes)
+        run: bash clautolisp/cadgui/shell/run-cadgui-driveability.sh

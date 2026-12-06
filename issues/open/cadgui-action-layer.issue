@@ -310,8 +310,13 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   :add-circle-dialog (list X Y R))=. Verified: cadgui suite 264/264 100% (new test:
   cadgui-workspace-submit-dialog draws one circle into the target document through
   the workspace route); shell compiles + links; --mdidemo / --mdi headless render OK.
-- NEXT in this issue: add the CI lane that runs run-cadgui-driveability.sh on
-  every change (the runner is ready and now covers all three dispatch routes).
+- DONE: CI lane test:cadgui:driveability (.gitlab-ci.yml) runs
+  run-cadgui-driveability.sh cold on apt ECL on every code change
+  (rules-code-change; GIT_SUBMODULE_STRATEGY none; no .fasl-cache -- the
+  guard wipes its own ECL cache). A COMMON Linux lane, so mirrored into
+  .github/workflows/ci.yml as job cadgui-driveability (apt ECL, no
+  setup-lisp) and recorded in .github/workflows/README.md. Both YAML files
+  parse; check-ci-classify-changes / check-native-pipeline-changes pass.
 
 * Where it sits, what it reuses
 

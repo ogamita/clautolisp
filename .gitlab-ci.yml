@@ -9,7 +9,7 @@
 # to master or a release tag/branch:
 #   test:clautolisp:sbcl        test:clautolisp:ccl
 #   test:clautolisp:file-compat:sbcl   test:clautolisp:file-compat:ccl
-#   test:autolisp-test:sbcl
+#   test:autolisp-test:sbcl      test:cadgui:driveability
 #   test:alfe:sbcl   test:alfe:ccl   test:alfe:conformance
 #   test:alfe:spec-coverage      build:alfe:sbcl
 #
@@ -590,6 +590,28 @@ test:clautolisp:file-compat:ccl:
     when: always
     paths:
       - clautolisp/.artifacts/file-compat-ccl.json
+
+# ---------------------------------------------------------------------
+# cadgui driveability guard -- the action-layer invariant that every
+# user operation is a registered action, reachable only through
+# cadgui-invoke-action, and headlessly driven down all three dispatch
+# routes (single-session, MDI workspace, dialog). The guard FAILS the
+# build on any un-registered / unreachable / untested action.
+# Runs cold on ECL, headless -- no Qt / GUI / CAD runner -- so it is a
+# COMMON Linux lane and is mirrored into .github/workflows/ci.yml.
+# ECL is not in the CI image, but the guard only cold-loads (no
+# image-op / libcmp.a), so the apt ECL is sufficient; it also wipes its
+# own ECL fasl cache every run, so .fasl-cache is deliberately NOT
+# inherited. No submodules are needed (pure ECL, no libredwg).
+test:cadgui:driveability:
+  rules: *rules-code-change
+  stage: test
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends ecl
+  script:
+    - bash clautolisp/cadgui/shell/run-cadgui-driveability.sh
 
 # ---------------------------------------------------------------------
 # autolisp-test + alfe lanes — parity with the GitHub Actions workflow
