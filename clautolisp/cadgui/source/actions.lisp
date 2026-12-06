@@ -220,6 +220,12 @@ then a base point and a second point give the displacement. Object endpoints ins
 the window move by that displacement; endpoints outside stay, so a line with one end
 in the window is re-angled while an object wholly inside moves whole. Reuses cador's
 %cmd-stretch.")
+(defparameter +cadgui-lengthen-command+
+  "(command \"LENGTHEN\" \"_DE\" (getreal) (entsel) \"\")"
+  "The :lengthen action's AutoLISP, in Delta mode: a length delta (getreal), then a
+picked LINE (entsel) grows (or shrinks, for a negative delta) by that amount at the
+END NEAREST the pick -- the other end and the direction are unchanged. Reuses cador's
+%cmd-lengthen.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -371,6 +377,12 @@ in the window is re-angled while an object wholly inside moves whole. Reuses cad
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-stretch-command+))
    :gui-command (lambda () +cadgui-stretch-command+))
+  (cadgui-register-action
+   :lengthen :category :modify
+   :doc "Start the interactive LENGTHEN command (Delta mode) on the active drawing: a length delta (getreal), then a picked line (entsel) grows by that amount (shrinks for a negative delta) at the end nearest the pick; the other end stays. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-lengthen-command+))
+   :gui-command (lambda () +cadgui-lengthen-command+))
   ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
   ;; action layer. get-state already REPORTS the sysvars; this is the write side.
   (cadgui-register-action

@@ -416,3 +416,18 @@
     (let ((pts (mapcar #'sixth (cadgui-display-list))))
       (is (= 1 (length pts)))
       (is (equal '(0d0 0d0 6d0 1d0) (first pts))))))  ; only the inside end moved
+
+(test cadgui-lengthen-action-grows-the-end-nearest-the-pick
+  ;; LENGTHEN (Delta mode): a length delta, then a picked line grows by that amount at
+  ;; the end nearest the pick. The line (0,0)-(4,0) lengthened by 1 with the pick near
+  ;; (4,0) extends that end along the line to (5,0): the result is (0,0)-(5,0).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 4 0)
+    (let* ((clicks (list "1"                         ; length delta (getreal)
+                         (cadgui-point-line 4 0)))   ; pick near the (4,0) end
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :lengthen))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 1 (length pts)))
+      (is (equal '(0d0 0d0 5d0 0d0) (first pts))))))  ; the (4,0) end grew to (5,0)

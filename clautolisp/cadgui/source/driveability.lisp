@@ -112,6 +112,7 @@ here nor a test that submits it is :dialog-untested.")
   (cadgui-register-action-sample-args :fillet '())
   (cadgui-register-action-sample-args :chamfer '())
   (cadgui-register-action-sample-args :stretch '())
+  (cadgui-register-action-sample-args :lengthen '())
   (cadgui-register-gui-binding "menu/File/New" :new-drawing)
   (cadgui-register-gui-binding "menu/Draw/Line" :draw-line)
   (cadgui-register-gui-binding "menu/Draw/Lines" :draw-lines)
@@ -128,6 +129,7 @@ here nor a test that submits it is :dialog-untested.")
   (cadgui-register-gui-binding "menu/Modify/Fillet" :fillet)
   (cadgui-register-gui-binding "menu/Modify/Chamfer" :chamfer)
   (cadgui-register-gui-binding "menu/Modify/Stretch" :stretch)
+  (cadgui-register-gui-binding "menu/Modify/Lengthen" :lengthen)
   ;; The MDI multi-window shell: each per-document window's command line and Draw
   ;; menu dispatch the SAME registered actions, but through the workspace route
   ;; (cadgui-workspace-invoke-action), which feeds the command text to that
@@ -149,6 +151,7 @@ here nor a test that submits it is :dialog-untested.")
   (cadgui-register-gui-binding "mdi-menu/Modify/Fillet" :fillet)
   (cadgui-register-gui-binding "mdi-menu/Modify/Chamfer" :chamfer)
   (cadgui-register-gui-binding "mdi-menu/Modify/Stretch" :stretch)
+  (cadgui-register-gui-binding "mdi-menu/Modify/Lengthen" :lengthen)
   ;; The MDI windows' ribbon toolbar + Add-Circle dialog -- the same surfaces as
   ;; the single-document shell, but routed through the workspace dispatch
   ;; (cadgui-workspace-invoke-action / cadgui-workspace-submit-dialog) against the
@@ -169,6 +172,7 @@ here nor a test that submits it is :dialog-untested.")
   (cadgui-register-gui-binding "mdi-ribbon/Modify/Fillet" :fillet)
   (cadgui-register-gui-binding "mdi-ribbon/Modify/Chamfer" :chamfer)
   (cadgui-register-gui-binding "mdi-ribbon/Modify/Stretch" :stretch)
+  (cadgui-register-gui-binding "mdi-ribbon/Modify/Lengthen" :lengthen)
   (cadgui-register-gui-binding "mdi-dialog/add-circle" :add-circle)
   (cadgui-register-gui-binding "mdi-dialog/set-sysvar" :set-sysvar)
   ;; The RIBBON (the single-document shell's toolbar) is another GUI surface over
@@ -193,6 +197,7 @@ here nor a test that submits it is :dialog-untested.")
   (cadgui-register-gui-binding "ribbon/Modify/Fillet" :fillet)
   (cadgui-register-gui-binding "ribbon/Modify/Chamfer" :chamfer)
   (cadgui-register-gui-binding "ribbon/Modify/Stretch" :stretch)
+  (cadgui-register-gui-binding "ribbon/Modify/Lengthen" :lengthen)
   (cadgui-register-gui-binding "dialog/add-circle" :add-circle)
   (cadgui-register-gui-binding "dialog/set-sysvar" :set-sysvar)
   ;; Sample field values for the built-in dialogs, so the guard self-submits each
