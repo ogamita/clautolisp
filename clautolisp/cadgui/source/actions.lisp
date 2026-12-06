@@ -291,6 +291,13 @@ KIND as a picked source object (entsel), inheriting its layer and properties; th
 two (getpoint) are the new object's defining points (for a line source: the two
 endpoints of a new LINE). Reuses cador's %cmd-addselected, which dispatches the
 source kind's own draw command.")
+(defparameter +cadgui-pedit-command+
+  "(command \"PEDIT\" (entsel) \"_Y\" \"\")"
+  "The :pedit action's AutoLISP. PEDIT edits a polyline; picking a LINE (entsel) and
+answering _Y to \"turn it into one?\" converts the line into a 2-vertex LWPOLYLINE (the
+trailing \"\" exits the option loop). The geometry is unchanged -- only the entity KIND
+changes (observe it with cadgui-entity-kinds, since a line and a polyline render
+identically in the display list). Reuses cador's %cmd-pedit.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -508,6 +515,12 @@ source kind's own draw command.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-addselected-command+))
    :gui-command (lambda () +cadgui-addselected-command+))
+  (cadgui-register-action
+   :pedit :category :modify
+   :doc "Start the interactive PEDIT command on the active drawing: pick a line (entsel); it is converted into a 2-vertex polyline (the geometry is unchanged -- only the entity kind). Query the result with get-state / entity kinds. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-pedit-command+))
+   :gui-command (lambda () +cadgui-pedit-command+))
   ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
   ;; action layer. get-state already REPORTS the sysvars; this is the write side.
   (cadgui-register-action

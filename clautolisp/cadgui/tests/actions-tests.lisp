@@ -606,3 +606,19 @@
       (is (= 2 (length items)))                            ; source + new line
       (is (not (null new)))                                ; the new line exists
       (is (= 1 (fourth new))))))                           ; it inherited ACI 1 (red)
+
+(test cadgui-pedit-action-converts-a-line-into-a-polyline
+  ;; PEDIT: pick a LINE and answer yes; it becomes a 2-vertex LWPOLYLINE. The geometry
+  ;; is unchanged, so the display list still shows one polyline-shaped item -- the KIND
+  ;; change is only visible through cadgui-entity-kinds (the kind peer of the display
+  ;; list). Before: (:line); after: (:lwpolyline); the coordinates are untouched.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 5 0)
+    (is (equal '(:line) (cadgui-entity-kinds)))           ; a plain line to start
+    (let* ((clicks (list (cadgui-point-line 2 0)))        ; pick the line
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :pedit))
+    (is (equal '(:lwpolyline) (cadgui-entity-kinds)))     ; now a polyline
+    (is (equal '(0d0 0d0 5d0 0d0)                          ; geometry unchanged
+               (sixth (first (cadgui-display-list)))))))

@@ -33,6 +33,16 @@ Drives zoom-extents."
   "Number of drawable primitives currently in the scene (a coarse regen signal)."
   (length (cadgui-display-list)))
 
+(defun cadgui-entity-kinds ()
+  "The model kind (:LINE :LWPOLYLINE :CIRCLE :ARC :POINT ...) of each entity in the
+active drawing's display list, in the same order -- the KIND peer of
+cadgui-display-list. The display list renders everything as a polyline, so it cannot
+distinguish a LINE from an LWPOLYLINE; this reports what each displayed entity IS,
+for commands that change an entity's kind (e.g. PEDIT turning a line into a
+polyline)."
+  (clautolisp.cador:cador-scene-entity-kinds
+   (cadgui-session-host (cadgui-session-or-start))))
+
 (defun cadgui-regen-serial ()
   "The active drawing's monotonic modification serial (DRAWING-DBTICK): it
 changes on EVERY database change and never resets. The shell reads it before

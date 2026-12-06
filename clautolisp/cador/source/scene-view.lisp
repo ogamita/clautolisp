@@ -75,6 +75,23 @@ own drawing while another document is active)."
             (when item (push item prims))))))
     (nreverse prims)))
 
+(defun cador-scene-entity-kinds (host &optional (drawing (cador-active-drawing host)))
+  "The ENTITY-HANDLE-KIND (:LINE :LWPOLYLINE :CIRCLE :ARC :POINT ...) of each
+model-space graphical entity of DRAWING, in the same order and with the same
+filtering as CADOR-SCENE-DISPLAY-LIST. The KIND peer of the display list: the
+display item renders every entity as a polyline, so it cannot tell a LINE from an
+LWPOLYLINE -- this reports what each displayed entity actually IS, which the GUI and
+tests need for commands that change an entity's kind (PEDIT, CONVERTPOLY)."
+  (let ((kinds '()))
+    (dolist (handle (reverse (clautolisp.drawing:drawing-creation-order drawing)))
+      (let ((entity (clautolisp.drawing:find-entity drawing handle)))
+        (when (and entity
+                   (not (entity-handle-deleted-p entity))
+                   (main-space-entity-p entity)
+                   (clautolisp.drawing:graphical-entity-p entity))
+          (push (entity-handle-kind entity) kinds))))
+    (nreverse kinds)))
+
 (defun cador-entity-scene-item (host entity)
   "The display-list item (:POLYLINE ...) for a single live graphical ENTITY --
 the selection-highlight peer of CADOR-SCENE-DISPLAY-LIST -- or NIL. Same

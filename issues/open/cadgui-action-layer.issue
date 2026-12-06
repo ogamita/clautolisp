@@ -587,6 +587,20 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   new line (0,10)-(5,10) gives a second line that inherited ACI 1, count 1 -> 2);
   --demo / --mdidemo render still green.
 
+- DONE (2026-12-06, 2.5.68): the model-KIND query helper + the first kind-changing
+  MODIFY command, PEDIT. New introspection: cador-scene-entity-kinds (cador, exported)
+  and its cadgui wrapper cadgui-entity-kinds (exported) report the ENTITY-HANDLE-KIND
+  (:line :lwpolyline ...) of each displayed entity, in the same order and with the same
+  filtering as the display list -- the KIND peer of cadgui-display-list, needed because
+  a line and a polyline render identically. :pedit (+cadgui-pedit-command+ =
+  (command "PEDIT" (entsel) "_Y" "")) picks a line and converts it into a 2-vertex
+  LWPOLYLINE (geometry unchanged, only the kind). Reuses cador's %cmd-pedit. Registered
+  category :modify with sample args '() (interactive, end-of-input safe), Modify/PEdit
+  bindings across all four GUI namespaces, and menu + ribbon items on BOTH shells.
+  Verified: cadgui suite 357/357 100% (new test: a line (0,0)-(5,0) -- kinds (:line) --
+  PEDITed becomes kinds (:lwpolyline) with its coordinates untouched); --demo /
+  --mdidemo render still green.
+
 * Where it sits, what it reuses
 
 Established WITH phase 2 (not a late add-on), so every later phase registers its
@@ -623,9 +637,9 @@ the alfe protocol as seeds.
       (:offset + :explode, 2.5.55; :break, 2.5.56; :fillet + :chamfer, 2.5.57;
       :stretch, 2.5.58; :lengthen, 2.5.59; :matchprop, 2.5.60; :trim + :extend,
       2.5.61; :array-rect, 2.5.62; :array-polar, 2.5.63; :join, 2.5.64; :divide,
-      2.5.65; :measure + :setbylayer, 2.5.66; :add-selected, 2.5.67). Remaining
-      surfaces in design point 1 (grips, fence/lasso selection) are wired as they
-      are built.
+      2.5.65; :measure + :setbylayer, 2.5.66; :add-selected, 2.5.67; :pedit +
+      the entity-kind query helper, 2.5.68). Remaining surfaces in design point 1
+      (grips, fence/lasso selection) are wired as they are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

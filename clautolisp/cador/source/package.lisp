@@ -266,6 +266,7 @@
    #:*command-log-channel-active*
    ;; Scene view -- the drawable display list of the model (cadgui, scene-view.lisp)
    #:cador-scene-display-list
+   #:cador-scene-entity-kinds
    #:cador-scene-extents
    #:cador-entity-scene-item
    ;; Entity-allocation helpers (Phase 10)

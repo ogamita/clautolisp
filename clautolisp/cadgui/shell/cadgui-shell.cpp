@@ -581,6 +581,8 @@ private:
         QObject::connect(aSetbl, &QAction::triggered, this, [] { post_action(":setbylayer"); });
         QAction *aAddSel = modify->addAction("Add Se&lected");   // menu/Modify/AddSelected -> :add-selected
         QObject::connect(aAddSel, &QAction::triggered, this, [] { post_action(":add-selected"); });
+        QAction *aPEdit = modify->addAction("Edit Pol&yline");   // menu/Modify/PEdit -> :pedit
+        QObject::connect(aPEdit, &QAction::triggered, this, [] { post_action(":pedit"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
@@ -654,6 +656,8 @@ private:
         QObject::connect(rSetbl, &QAction::triggered, this, [] { post_action(":setbylayer"); });
         QAction *rAddSel = tb->addAction("AddSel");        // ribbon/Modify/AddSelected -> :add-selected
         QObject::connect(rAddSel, &QAction::triggered, this, [] { post_action(":add-selected"); });
+        QAction *rPEdit = tb->addAction("PEdit");          // ribbon/Modify/PEdit -> :pedit
+        QObject::connect(rPEdit, &QAction::triggered, this, [] { post_action(":pedit"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");     // dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
@@ -1399,6 +1403,8 @@ private:
         QObject::connect(aSetbl, &QAction::triggered, this, [this] { postDocAction(":setbylayer"); });
         QAction *aAddSel = modify->addAction("Add Se&lected");  // mdi-menu/Modify/AddSelected -> :add-selected
         QObject::connect(aAddSel, &QAction::triggered, this, [this] { postDocAction(":add-selected"); });
+        QAction *aPEdit = modify->addAction("Edit Pol&yline");  // mdi-menu/Modify/PEdit -> :pedit
+        QObject::connect(aPEdit, &QAction::triggered, this, [this] { postDocAction(":pedit"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
@@ -1471,6 +1477,8 @@ private:
         QObject::connect(rSetbl, &QAction::triggered, this, [this] { postDocAction(":setbylayer"); });
         QAction *rAddSel = tb->addAction("AddSel");     // mdi-ribbon/Modify/AddSelected -> :add-selected
         QObject::connect(rAddSel, &QAction::triggered, this, [this] { postDocAction(":add-selected"); });
+        QAction *rPEdit = tb->addAction("PEdit");       // mdi-ribbon/Modify/PEdit -> :pedit
+        QObject::connect(rPEdit, &QAction::triggered, this, [this] { postDocAction(":pedit"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
