@@ -77,3 +77,44 @@
       (is (= -1.0d0 x0)) (is (= -2.0d0 y0))
       (is (= 3.0d0 x1)) (is (= 4.0d0 y1))
       (is (every (lambda (v) (typep v 'double-float)) (list x0 y0 x1 y1))))))
+
+(test scene-insert-expands-its-block-into-member-strokes
+  ;; A block B1 holding one LINE (0,0)-(10,0), inserted at (5,5): the display list
+  ;; EXPANDS the block into that member stroke transformed to (5,5)-(15,5) -- not the
+  ;; old bounding-box placeholder. The KIND peer still reports one :insert entity.
+  (let ((mock (make-cador)))
+    (host-entmake mock (list (cons 0 "BLOCK") (cons 2 "B1") (cons 70 0)
+                             (cons 10 '(0.0d0 0.0d0 0.0d0))))
+    (host-entmake mock (list (cons 0 "LINE") (cons 8 "0")           ; a member of B1
+                             (cons 10 '(0.0d0 0.0d0 0.0d0)) (cons 11 '(10.0d0 0.0d0 0.0d0))))
+    (host-entmake mock (list (cons 0 "ENDBLK")))
+    (clautolisp.autolisp-host:host-command mock '("._insert" "B1" "5,5" "1" "1" "0" ""))
+    (is (equal '(:insert) (clautolisp.cador:cador-scene-entity-kinds mock))) ; one INSERT entity
+    (let ((prims (%scene-list mock)))
+      (is (= 1 (length prims)))                                     ; one member stroke, not a box
+      (destructuring-bind (type handle layer aci closed points) (first prims)
+        (declare (ignore handle layer aci))
+        (is (eq :polyline type))
+        (is (null closed))
+        (is (equal '(5.0d0 5.0d0 15.0d0 5.0d0) points))))))         ; member line at the placement
+
+(test scene-nested-insert-expands-recursively
+  ;; A block INNER holding a LINE (0,0)-(2,0); a block OUTER holding an INSERT of INNER
+  ;; at (1,0); OUTER inserted at (10,10): the nested block expands with the composed
+  ;; transform -> the line at (11,10)-(13,10).
+  (let ((mock (make-cador)))
+    (host-entmake mock (list (cons 0 "BLOCK") (cons 2 "INNER") (cons 70 0)
+                             (cons 10 '(0.0d0 0.0d0 0.0d0))))
+    (host-entmake mock (list (cons 0 "LINE") (cons 8 "0")
+                             (cons 10 '(0.0d0 0.0d0 0.0d0)) (cons 11 '(2.0d0 0.0d0 0.0d0))))
+    (host-entmake mock (list (cons 0 "ENDBLK")))
+    (host-entmake mock (list (cons 0 "BLOCK") (cons 2 "OUTER") (cons 70 0)
+                             (cons 10 '(0.0d0 0.0d0 0.0d0))))
+    (host-entmake mock (list (cons 0 "INSERT") (cons 2 "INNER")
+                             (cons 10 '(1.0d0 0.0d0 0.0d0))
+                             (cons 41 1.0d0) (cons 42 1.0d0) (cons 43 1.0d0) (cons 50 0.0d0)))
+    (host-entmake mock (list (cons 0 "ENDBLK")))
+    (clautolisp.autolisp-host:host-command mock '("._insert" "OUTER" "10,10" "1" "1" "0" ""))
+    (let ((prims (%scene-list mock)))
+      (is (= 1 (length prims)))
+      (is (equal '(11.0d0 10.0d0 13.0d0 10.0d0) (sixth (first prims)))))))

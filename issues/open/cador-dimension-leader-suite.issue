@@ -1,0 +1,175 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cador-dimension-leader-suite — DIMENSION and LEADER commands with associative entities + block-expansion rendering
+#+STATUS: NEXT
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: cadgui-action-layer
+#+TARGET: release 3.0
+#+BRANCH: qt6-gui
+#+DATE: 2026-12-06
+#+PARENT: cadgui-release-3.0-epic
+
+* Context
+
+cador has NO dimension or leader COMMANDS. The entity/style scaffolding is
+partly present but the command layer and drawn geometry are absent:
+
+- DIMENSION / LEADER / MULTILEADER / ARC_DIMENSION / LARGE_RADIAL_DIMENSION are
+  listed in =*known-dxf-types*= (drawing/source/entity-families.lisp:81-113) but
+  have NO =register-entity-family= form -- entmake accepts them verbatim (no
+  required codes, no subclass markers, no default layer), and they default to
+  graphical via =graphical-entity-p='s permissive fallback.
+- The DIMSTYLE table and all DIM* sysvars EXIST (DIMASZ, DIMTXT, DIMEXE, DIMEXO,
+  DIMGAP, DIMTAD, DIMDEC, DIMSCALE, DIMSE1/2, DIMSTYLE ...), read with the
+  established =(%sysvar-value host "DIMASZ" default)= (command-draw.lisp:392).
+  Template defaults differ per dialect (imperial vs ISO).
+- There are NO =%cmd-dim*= / =%cmd-leader= handlers and NO =define-cador-command=
+  for any of them.
+
+The one measured DXF fact: a DIMENSION carries angle groups 50/51/52/53 and a 75
+text-placement flag BEFORE 53/50 (drawing/source/dxf.lisp:182,230-234).
+
+* Confirmed architecture (user decision, 2026-12-06): associative entities + block expansion
+
+Each dimension/leader is a REAL entity (DIMENSION / LEADER) that references an
+anonymous =*D<n>= block holding its drawn representation (extension lines,
+dimension line, arrowhead SOLIDs, measurement MTEXT) -- exactly as AutoCAD
+stores it, so it round-trips to DXF. To make that render, the scene renderer
+gains a BLOCK-EXPANSION path (which also fixes INSERT rendering, today a
+bounding-box placeholder).
+
+** Why block expansion is required (research findings)
+
+- The scene renderer has NO block expansion today. =%scene-entity-points=
+  (scene-view.lisp:17-40) special-cases only :circle; everything else (INSERT
+  included) falls to =%ss-entity-outline= (nil for unknown kinds) then a
+  bounding-box RECTANGLE. So a dimension's =*D= block would render as one box,
+  not its graphics.
+- =%entity-bounding-box= (vlax-api.lisp:540-664) is the only place block members
+  are consulted, and only for POINTS (a box), never segment geometry. Members
+  are owned by the block (not model space), so the creation-order walk in
+  =cador-scene-display-list= excludes them; they are reachable via
+  =%block-entity-handles host name= (entity-api.lisp:792-808).
+- The display list is consumed by the shell as a LIST of
+  =(:polyline handle layer aci closed points)= items (cadgui-shell.cpp
+  pull_prims:154-169); it renders however many it is given. So expansion can
+  emit MULTIPLE strokes per owner entity, each tagged with the OWNER's handle,
+  with NO C++ change.
+- =cador-scene-entity-kinds= walks ENTITIES (one per graphical main-space
+  entity), not strokes -- so a dimension stays observable as ONE :dimension
+  entity even while its block expands to many display strokes. This decouples
+  the test observable (kinds / a pattern-style query peer) from stroke count.
+- =entity-count= = (length display-list); after expansion an INSERT/dimension
+  contributes N strokes, not 1. No existing draw/modify test creates a block
+  entity, so this is low-risk; dimension tests must assert via the KIND peer,
+  not a raw count.
+
+* Block/definition primitives available
+
+- drawing layer: =add-block (drawing name header-data)= (api.lisp:382),
+  members added with =:block NAME= via =add-entity= (api.lisp:358),
+  =find-block= / =block-entities= (api.lisp:389).
+- cador: =%cmd-block= absorbs selected entities into a definition
+  (command-api.lisp:476); =%allocate-anonymous-block-name= makes "*U<n>" names
+  (entity-api.lisp:1504) -- NO "*D" naming exists yet; =%entmake-open-block= /
+  =%entmake-close-block= (entity-api.lisp:1512/1570); =%insert-block=
+  (vlax-api.lisp:443) places a reference to an existing definition.
+- There is NO single "make a block from a list of entities and return a
+  reference" helper; the two halves (build/absorb vs place) exist separately.
+  Phase 1 adds a small helper for the dimension path.
+
+* Entity-creation + command-registration pattern (reused per command)
+
+- =%command-entity (host data)= (command-api.lisp:149) -> =%host-add-entity=;
+  data is a =(code . value)= DXF alist (0=type, 8=layer, 10/11/40 geometry,
+  100=subclass markers). Returns (values entity ename).
+- =define-cador-command (names handler)= (command-api.lisp:989), handler a
+  quoted symbol of =(host tokens) -> unconsumed-tokens=.
+- Token helpers: =%command-token-point=, =%command-token-number=,
+  =%command-option-p=, =%entsel-token-p= / =%entsel-entity=, =%take-pick=.
+
+* Phase plan
+
+** Phase 1 -- renderer block/INSERT expansion (foundation)
+  - Add a block-expansion path to =cador-scene-display-list= (and the doc/
+    per-drawing variant): when an entity references a block definition (INSERT
+    via group 2; a dimension via its =*D= block), emit one display item per
+    member stroke, transformed by the insertion placement (10 insert point,
+    41/42/43 scale, 50 rotation), each tagged with the OWNER entity's handle.
+    Reuse =%block-entity-handles= + the insert transform used by
+    =%entity-bounding-box='s :insert arm.
+  - Member strokes come from the member entity's own outline (:line, :arc,
+    :lwpolyline, :solid, :text ...). Nested blocks: expand recursively (bounded).
+  - Keep the KIND peer walking entities (one :insert / :dimension), so counts
+    stay entity-based there.
+  - Fixes INSERT rendering as a side effect (was a bbox).
+  - Tests: define a block of known LINEs, INSERT it, assert the display list now
+    contains the member strokes (not a 4-corner box), at the placed transform.
+
+** Phase 2 -- DIMSTYLE geometry helpers
+  - A small module computing, from DIM* sysvars, the pieces every dimension
+    needs: arrow size (DIMASZ*DIMSCALE), text height (DIMTXT*DIMSCALE), extension
+    beyond dim line (DIMEXE), offset from origin (DIMEXO), text gap (DIMGAP),
+    text above/centred (DIMTAD), decimals (DIMDEC), suppress ext line 1/2
+    (DIMSE1/2). Helpers to build an arrowhead SOLID and a measurement MTEXT.
+  - A =%make-dimension host subtype defpoints user-text= helper that builds the
+    DIMENSION entity (group 1 user text, 2 block name, 3 style, 10/13/14 defpts,
+    70 type+flags, 50..53 angles, 42 measurement) AND its =*D= block of drawn
+    primitives, returning the DIMENSION ename. Adds =*D<n>= anonymous naming.
+
+** Phase 3 -- linear dimensions: DIMLINEAR + DIMALIGNED
+  - Two extension-line origins + a dimension-line location; horizontal/vertical/
+    rotated (LINEAR) or parallel to the two origins (ALIGNED). Build ext lines,
+    dim line, two arrowheads, measurement text; honour DIMSE1/2, DIMTAD, user
+    text override. Register commands; add :dimension render/outline support if
+    the generic block expansion needs a kind nudge.
+
+** Phase 4 -- radial family: DIMRADIUS + DIMDIAMETER + DIMCENTER
+  - Pick a circle/arc (entsel) + a leader/text point. Radius/diameter leader with
+    one arrowhead to the curve, "R"/"%%c" prefixed measurement; DIMCENTER marks.
+
+** Phase 5 -- angular + ordinate: DIMANGULAR (2-line and 3-point) + DIMORDINATE
+  - Angular: dimension ARC between two lines or three points, angular text.
+  - Ordinate: a single extension to an X or Y datum with the coordinate text.
+
+** Phase 6 -- MLEADER + MLEADERSTYLE
+  - The AcDbMLeader context data (most complex). MLEADERSTYLE object defaults
+    already exist in default-objects.lisp.
+
+** Phase 7 -- LEADER / QLEADER
+  - Simpler: a vertex polyline + arrowhead + an MTEXT/attached annotation.
+    (May be pulled earlier as a proof of the geometry pipeline if useful.)
+
+** Phase 8 -- action-layer wiring
+  - Register every command as a first-class :annotate action across all four GUI
+    namespaces + both shells, with behavioural tests, per the cadgui-action-layer
+    methodology. A new Annotate ribbon group already exists (TEXT/MTEXT). Add a
+    DIMENSION/LEADER query peer of the display list if a test needs to observe a
+    dimension's measurement/subtype beyond its :dimension kind.
+
+* Methodology (unchanged)
+
+Each slice: implement -> cadgui suite + lib + shell build + --demo/--mdidemo
+green -> lockstep DEVELOP bump in BOTH version.lisp files -> plain-ASCII commit
+(CI check) -> push to qt6-gui. Never push master, never force-push, never merge.
+Leave the libredwg submodule unstaged.
+
+* Log
+
+- OPEN (2026-12-06): issue filed. Architecture confirmed (associative entities +
+  block expansion). Phase plan above. Next: Phase 1 (renderer block expansion).
+- DONE (2026-12-06, 2.5.94): PHASE 1 -- renderer block/INSERT expansion.
+  scene-view.lisp: %scene-transform-flat (map a point transform over a flat coord
+  list), %scene-block-items (expand a block's members, each tagged with the owner
+  INSERT's handle, recursing into nested INSERT members with a COMPOSED transform,
+  members keeping their own layer/colour) and %scene-insert-items (read the insert
+  placement 10/41/42/43/50 and expand). cador-scene-display-list now expands an
+  INSERT into one display item per member stroke instead of the bounding-box
+  placeholder (kept only when the insert names no / an empty block). The KIND peer
+  (cador-scene-entity-kinds) still reports one entry per ENTITY, so counts there stay
+  entity-based. Fixes INSERT rendering (was a bbox) as a side effect; enables a
+  dimension's *D block to render in later phases. Verified: cador suite 2377/2377 100%
+  (new tests: a block of one LINE inserted at (5,5) expands to that stroke at
+  (5,5)-(15,5) with one :insert entity; a nested INNER-in-OUTER block expands with the
+  composed transform to (11,10)-(13,10)); cadgui suite 443/443 (no regression); --demo
+  / --mdidemo render still green.

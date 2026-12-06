@@ -53,6 +53,67 @@ HANDLE (a string), or NIL when ENTITY has no drawable geometry."
             closed
             points))))
 
+(defun %scene-transform-flat (flat fn)
+  "Map the point-transform FN over each (X Y) pair of the flat coordinate list
+FLAT (X0 Y0 X1 Y1 ...), returning a new flat list of double-floats. FN takes a
+3D point (X Y Z) and returns a transformed 3D point; Z is carried as 0."
+  (loop for (x y) on flat by #'cddr
+        for p = (funcall fn (list (%scene-df x) (%scene-df y) 0.0d0))
+        collect (%scene-df (first p))
+        collect (%scene-df (second p))))
+
+(defun %scene-block-items (host owner-handle name transform)
+  "Display items for the members of block NAME, each coordinate mapped through
+TRANSFORM (a function of a 3D point), every item tagged with OWNER-HANDLE (the
+referencing INSERT's handle, for pick correlation). A member that is itself an
+INSERT recurses with a COMPOSED transform, so nested blocks expand too. Members
+keep their own layer and colour. This is the block-expansion peer of the INSERT
+arm of %ENTITY-BOUNDING-BOX: the renderer draws a block reference as its members'
+real geometry, not a bounding-box placeholder."
+  (loop for mh in (%block-entity-handles host name)
+        for member = (cador-find-entity-by-handle host mh)
+        when (and member
+                  (not (entity-handle-deleted-p member))
+                  (clautolisp.drawing:graphical-entity-p member))
+          append (if (eq (entity-handle-kind member) :insert)
+                     (let ((nm (%entity-group-value member 2)))
+                       (if nm
+                           (let ((ip (or (%entity-group-value member 10) '(0.0d0 0.0d0 0.0d0)))
+                                 (xs (coerce (or (%entity-group-value member 41) 1.0d0) 'double-float))
+                                 (ys (coerce (or (%entity-group-value member 42) 1.0d0) 'double-float))
+                                 (zs (coerce (or (%entity-group-value member 43) 1.0d0) 'double-float))
+                                 (rot (coerce (or (%entity-group-value member 50) 0.0d0) 'double-float)))
+                             (%scene-block-items
+                              host owner-handle nm
+                              (lambda (p)
+                                (funcall transform (%transform-block-point p ip xs ys zs rot)))))
+                           '()))
+                     (multiple-value-bind (pts closed) (%scene-entity-points host member)
+                       (when pts
+                         (list (list :polyline
+                                     owner-handle
+                                     (let ((layer (%entity-group-value member 8)))
+                                       (if (stringp layer) layer "0"))
+                                     (let ((aci (%entity-group-value member 62)))
+                                       (if (integerp aci) aci 256))
+                                     closed
+                                     (%scene-transform-flat pts transform))))))))
+
+(defun %scene-insert-items (host owner-handle entity)
+  "Expand INSERT ENTITY into display items for its block members at the insert's
+placement (10 insertion point, 41/42/43 scale, 50 rotation), each tagged with
+OWNER-HANDLE. NIL when the insert names no block (then the caller keeps the
+bounding-box placeholder)."
+  (let ((name (%entity-group-value entity 2)))
+    (when name
+      (let ((ip (or (%entity-group-value entity 10) '(0.0d0 0.0d0 0.0d0)))
+            (xs (coerce (or (%entity-group-value entity 41) 1.0d0) 'double-float))
+            (ys (coerce (or (%entity-group-value entity 42) 1.0d0) 'double-float))
+            (zs (coerce (or (%entity-group-value entity 43) 1.0d0) 'double-float))
+            (rot (coerce (or (%entity-group-value entity 50) 0.0d0) 'double-float)))
+        (%scene-block-items host owner-handle name
+                            (lambda (p) (%transform-block-point p ip xs ys zs rot)))))))
+
 (defun cador-scene-display-list (host &optional (drawing (cador-active-drawing host)))
   "The display list of DRAWING's (model) space graphical entities: a list of
   (:POLYLINE HANDLE LAYER ACI CLOSED (X0 Y0 X1 Y1 ...))
@@ -63,7 +124,14 @@ the polyline closes, and the last element the flat double-float coordinates.
 The render peer of HOST-SSGET \"X\"; the whole surface the cadgui canvas needs.
 DRAWING defaults to the active one; pass a specific open document's drawing to
 render it without making it current (a multi-document GUI renders each window's
-own drawing while another document is active)."
+own drawing while another document is active).
+
+A block reference (INSERT) is EXPANDED into one item per member stroke, each
+transformed by the insert placement and tagged with the INSERT's own handle, so
+a block -- and a dimension's anonymous *D block -- draws as its real geometry.
+An INSERT that names no (or an empty) block keeps the bounding-box placeholder.
+The KIND peer (CADOR-SCENE-ENTITY-KINDS) still reports one entry per ENTITY, so
+counts there stay entity-based while the display list carries the strokes."
   (let ((prims '()))
     (dolist (handle (reverse (clautolisp.drawing:drawing-creation-order drawing)))
       (let ((entity (clautolisp.drawing:find-entity drawing handle)))
@@ -71,8 +139,14 @@ own drawing while another document is active)."
                    (not (entity-handle-deleted-p entity))
                    (main-space-entity-p entity)
                    (clautolisp.drawing:graphical-entity-p entity))
-          (let ((item (%scene-entity-display-item host (princ-to-string handle) entity)))
-            (when item (push item prims))))))
+          (if (eq (entity-handle-kind entity) :insert)
+              (let ((items (%scene-insert-items host (princ-to-string handle) entity)))
+                (if items
+                    (dolist (it items) (push it prims))
+                    (let ((item (%scene-entity-display-item host (princ-to-string handle) entity)))
+                      (when item (push item prims)))))
+              (let ((item (%scene-entity-display-item host (princ-to-string handle) entity)))
+                (when item (push item prims)))))))
     (nreverse prims)))
 
 (defun cador-scene-entity-kinds (host &optional (drawing (cador-active-drawing host)))
