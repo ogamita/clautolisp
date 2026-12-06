@@ -429,6 +429,19 @@
     (is (= 1 (cadgui-invoke-action :entity-count)))      ; one entity drawn
     (is (equal '(:point) (cadgui-entity-kinds)))))        ; and it is a POINT
 
+(test cadgui-draw-spline-action-draws-a-spline
+  ;; SPLINE through three fit points (0,0),(2,3),(5,1) -> one :spline entity.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (is (= 0 (cadgui-invoke-action :entity-count)))
+    (let* ((clicks (list (cadgui-point-line 0 0)      ; fit point 1
+                         (cadgui-point-line 2 3)       ; fit point 2
+                         (cadgui-point-line 5 1)))     ; fit point 3
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :draw-spline))
+    (is (= 1 (cadgui-invoke-action :entity-count)))      ; one entity drawn
+    (is (equal '(:spline) (cadgui-entity-kinds)))))       ; and it is a SPLINE
+
 (test cadgui-explode-action-breaks-a-polyline-into-its-segments
   ;; EXPLODE is selection-based. An open 3-vertex LWPOLYLINE (0,0)-(5,0)-(5,5) is one
   ;; entity; selecting it (a click on its first span) and exploding replaces it with

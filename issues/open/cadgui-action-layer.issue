@@ -785,6 +785,15 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   namespaces, and menu + ribbon items on BOTH shells. Verified: cadgui suite 413/413
   100% (new test: POINT at (3,4) -> one entity, kind (:point)); --demo / --mdidemo render
   still green.
+- DONE (2026-12-06, 2.5.86): DRAW continues -- :draw-spline, the SPLINE command.
+  +cadgui-draw-spline-command+ is "(command \"SPLINE\" (getpoint) (getpoint) (getpoint)
+  \"\" \"\" \"\")" -- three fit points, the first "" ending point entry and the next two
+  "" answering the start/end tangent prompts with defaults, drawing a SPLINE through the
+  fit points. Reuses cador's %cmd-spline. Registered category :draw with sample args '()
+  (interactive, end-of-input safe), Draw/Spline bindings across all four GUI namespaces,
+  and menu + ribbon items on BOTH shells. Verified: cadgui suite 416/416 100% (new test:
+  SPLINE through (0,0),(2,3),(5,1) -> one entity, kind (:spline)); --demo / --mdidemo
+  render still green.
 
 * Where it sits, what it reuses
 

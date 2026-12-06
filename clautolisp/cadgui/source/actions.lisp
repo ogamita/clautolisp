@@ -163,6 +163,12 @@ typing the command directly).")
   "(command \"POINT\" (getpoint))"
   "The :draw-point action's AutoLISP: POINT reading one location (getpoint) and placing
 a POINT entity there. Reuses cador's %cmd-point.")
+(defparameter +cadgui-draw-spline-command+
+  "(command \"SPLINE\" (getpoint) (getpoint) (getpoint) \"\" \"\" \"\")"
+  "The :draw-spline action's AutoLISP: SPLINE reading three fit points (getpoint x3),
+the first \"\" ending point entry and the next two \"\" answering the start/end tangent
+prompts with defaults; it draws a SPLINE through the fit points. Reuses cador's
+%cmd-spline (more fit points are available by typing the command directly).")
 ;; The interactive OBJECT-SELECTION loop shared by every editing command (design
 ;; point 1 "window / crossing selection"). It builds the selection set SS by
 ;; reading selection GESTURES from the canvas until an empty line (Enter/Escape):
@@ -519,6 +525,12 @@ aligned to the path tangent, and the source objects are erased. Reuses cador's
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-point-command+))
    :gui-command (lambda () +cadgui-draw-point-command+))
+  (cadgui-register-action
+   :draw-spline :category :draw
+   :doc "Start the interactive SPLINE command on the active drawing: three fit points (getpoint) draw a SPLINE through them (the start/end tangent prompts take their defaults). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-draw-spline-command+))
+   :gui-command (lambda () +cadgui-draw-spline-command+))
   (cadgui-register-action
    :draw-text :category :annotate
    :doc "Start the interactive TEXT command on the active drawing: an insertion point (getpoint), text height (getreal), rotation in degrees (getreal) and a string (getstring) draw a single-line TEXT entity. Returns the new scene entity count."
