@@ -588,3 +588,21 @@
              (*cadgui-input-hook* (lambda () (pop clicks))))
         (cadgui-invoke-action :setbylayer))
       (is (= 256 (fourth (line-item)))))))               ; now ByLayer
+
+(test cadgui-add-selected-action-clones-the-kind-and-properties
+  ;; ADDSELECTED: a red source line (0,0)-(5,0) (ACI 1); pick it, then draw a new line
+  ;; from (0,10) to (5,10). A second LINE results, inheriting the source's colour
+  ;; (ACI 1), so the scene goes 1 -> 2 and the new line is red too.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 5 0 :color 1)   ; red source line
+    (let* ((clicks (list (cadgui-point-line 2 0)    ; pick the source line
+                         (cadgui-point-line 0 10)   ; new line start
+                         (cadgui-point-line 5 10))) ; new line end
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :add-selected))
+    (let* ((items (cadgui-display-list))
+           (new (find '(0d0 10d0 5d0 10d0) items :key #'sixth :test #'equal)))
+      (is (= 2 (length items)))                            ; source + new line
+      (is (not (null new)))                                ; the new line exists
+      (is (= 1 (fourth new))))))                           ; it inherited ACI 1 (red)

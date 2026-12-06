@@ -574,6 +574,19 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   reverts it to ByLayer ACI 256 -- asserted on the display item's colour field);
   --demo / --mdidemo render still green.
 
+- DONE (2026-12-06, 2.5.67): the ADDSELECTED MODIFY command as an action --
+  :add-selected. +cadgui-addselected-command+ is
+  (command "ADDSELECTED" (entsel) (getpoint) (getpoint) ""): pick a source object to
+  clone the KIND of, then the new object's defining points; a new object of the same
+  kind is drawn inheriting the source's layer and properties (for a line source the
+  two points are the new LINE's endpoints). Reuses cador's %cmd-addselected, which
+  dispatches the source kind's own draw command. Registered category :modify with
+  sample args '() (interactive, end-of-input safe), Modify/AddSelected bindings across
+  all four GUI namespaces, and menu + ribbon items on BOTH shells. Verified: cadgui
+  suite 354/354 100% (new test: with a red source line (0,0)-(5,0) (ACI 1), adding a
+  new line (0,10)-(5,10) gives a second line that inherited ACI 1, count 1 -> 2);
+  --demo / --mdidemo render still green.
+
 * Where it sits, what it reuses
 
 Established WITH phase 2 (not a late add-on), so every later phase registers its
@@ -610,8 +623,9 @@ the alfe protocol as seeds.
       (:offset + :explode, 2.5.55; :break, 2.5.56; :fillet + :chamfer, 2.5.57;
       :stretch, 2.5.58; :lengthen, 2.5.59; :matchprop, 2.5.60; :trim + :extend,
       2.5.61; :array-rect, 2.5.62; :array-polar, 2.5.63; :join, 2.5.64; :divide,
-      2.5.65; :measure + :setbylayer, 2.5.66). Remaining surfaces in design point 1
-      (grips, fence/lasso selection) are wired as they are built.
+      2.5.65; :measure + :setbylayer, 2.5.66; :add-selected, 2.5.67). Remaining
+      surfaces in design point 1 (grips, fence/lasso selection) are wired as they
+      are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

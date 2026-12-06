@@ -284,6 +284,13 @@ from the start, up to its length; the object itself is unchanged. Reuses cador's
 SETBYLAYER clears each selected object's explicit colour / linetype / lineweight /
 transparency overrides, so those properties revert to ByLayer (the two _Y answer the
 include-blocks / keep-ByBlock prompts). Reuses cador's %cmd-setbylayer.")
+(defparameter +cadgui-addselected-command+
+  "(command \"ADDSELECTED\" (entsel) (getpoint) (getpoint) \"\")"
+  "The :add-selected action's AutoLISP. ADDSELECTED starts a new object of the SAME
+KIND as a picked source object (entsel), inheriting its layer and properties; the
+two (getpoint) are the new object's defining points (for a line source: the two
+endpoints of a new LINE). Reuses cador's %cmd-addselected, which dispatches the
+source kind's own draw command.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -495,6 +502,12 @@ include-blocks / keep-ByBlock prompts). Reuses cador's %cmd-setbylayer.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-setbylayer-command+))
    :gui-command (lambda () +cadgui-setbylayer-command+))
+  (cadgui-register-action
+   :add-selected :category :modify
+   :doc "Start the interactive ADDSELECTED command on the active drawing: pick a source object (entsel) to clone the KIND of, then the new object's defining points (getpoint); a new object of the same kind is drawn, inheriting the source's layer and properties. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-addselected-command+))
+   :gui-command (lambda () +cadgui-addselected-command+))
   ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
   ;; action layer. get-state already REPORTS the sysvars; this is the write side.
   (cadgui-register-action
