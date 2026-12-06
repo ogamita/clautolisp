@@ -537,3 +537,22 @@
     (let ((pts (mapcar #'sixth (cadgui-display-list))))
       (is (= 1 (length pts)))
       (is (equal '(0d0 0d0 10d0 0d0) (first pts))))))  ; one line spanning both
+
+(test cadgui-divide-action-places-division-point-markers
+  ;; DIVIDE: pick the line (0,0)-(4,0) and divide into 4 equal segments; three POINT
+  ;; markers land at (1,0), (2,0), (3,0) and the line is unchanged, so the scene goes
+  ;; from 1 entity to 4 (the line plus three points). Each POINT renders as a single
+  ;; coordinate pair in the display list.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 4 0)
+    (let* ((clicks (list (cadgui-point-line 2 0)   ; pick the line
+                         "4"))                       ; divide into 4 segments
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :divide))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 4 (length pts)))                               ; line + 3 point markers
+      (is (member '(0d0 0d0 4d0 0d0) pts :test #'equal))    ; the line, unchanged
+      (is (member '(1d0 0d0) pts :test #'equal))            ; division point at 1
+      (is (member '(2d0 0d0) pts :test #'equal))            ; division point at 2
+      (is (member '(3d0 0d0) pts :test #'equal)))))          ; division point at 3

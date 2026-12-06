@@ -267,6 +267,11 @@ evenly around the centre (over the whole circle for a 360 fill). Reuses cador's
 merges the selected COLLINEAR lines into a single line spanning them all (the first
 selected line is grown to the full extent; the others are erased). Clicks pick the
 lines; a window/crossing box picks many. Reuses cador's %cmd-join.")
+(defparameter +cadgui-divide-command+
+  "(command \"DIVIDE\" (entsel) (getreal))"
+  "The :divide action's AutoLISP. DIVIDE marks a picked object (entsel) into N equal
+segments (getreal) by placing N-1 POINT entities along it at the equal division
+points; the object itself is unchanged. Reuses cador's %cmd-divide.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -460,6 +465,12 @@ lines; a window/crossing box picks many. Reuses cador's %cmd-join.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-join-command+))
    :gui-command (lambda () +cadgui-join-command+))
+  (cadgui-register-action
+   :divide :category :modify
+   :doc "Start the interactive DIVIDE command on the active drawing: pick an object (entsel) and a number N (getreal); N-1 POINT markers are placed along the object at the equal division points, splitting it into N equal segments (the object itself is unchanged). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-divide-command+))
+   :gui-command (lambda () +cadgui-divide-command+))
   ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
   ;; action layer. get-state already REPORTS the sysvars; this is the write side.
   (cadgui-register-action

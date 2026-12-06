@@ -573,6 +573,8 @@ private:
         QObject::connect(aArrayP, &QAction::triggered, this, [] { post_action(":array-polar"); });
         QAction *aJoin = modify->addAction("&Join");             // menu/Modify/Join -> :join
         QObject::connect(aJoin, &QAction::triggered, this, [] { post_action(":join"); });
+        QAction *aDivide = modify->addAction("Di&vide");         // menu/Modify/Divide -> :divide
+        QObject::connect(aDivide, &QAction::triggered, this, [] { post_action(":divide"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
@@ -638,6 +640,8 @@ private:
         QObject::connect(rArrayP, &QAction::triggered, this, [] { post_action(":array-polar"); });
         QAction *rJoin = tb->addAction("Join");            // ribbon/Modify/Join -> :join
         QObject::connect(rJoin, &QAction::triggered, this, [] { post_action(":join"); });
+        QAction *rDivide = tb->addAction("Divide");        // ribbon/Modify/Divide -> :divide
+        QObject::connect(rDivide, &QAction::triggered, this, [] { post_action(":divide"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");     // dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
@@ -1375,6 +1379,8 @@ private:
         QObject::connect(aArrayP, &QAction::triggered, this, [this] { postDocAction(":array-polar"); });
         QAction *aJoin = modify->addAction("&Join");            // mdi-menu/Modify/Join -> :join
         QObject::connect(aJoin, &QAction::triggered, this, [this] { postDocAction(":join"); });
+        QAction *aDivide = modify->addAction("Di&vide");        // mdi-menu/Modify/Divide -> :divide
+        QObject::connect(aDivide, &QAction::triggered, this, [this] { postDocAction(":divide"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
@@ -1439,6 +1445,8 @@ private:
         QObject::connect(rArrayP, &QAction::triggered, this, [this] { postDocAction(":array-polar"); });
         QAction *rJoin = tb->addAction("Join");         // mdi-ribbon/Modify/Join -> :join
         QObject::connect(rJoin, &QAction::triggered, this, [this] { postDocAction(":join"); });
+        QAction *rDivide = tb->addAction("Divide");     // mdi-ribbon/Modify/Divide -> :divide
+        QObject::connect(rDivide, &QAction::triggered, this, [this] { postDocAction(":divide"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
