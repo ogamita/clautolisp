@@ -52,3 +52,25 @@
                           :fn (lambda (x) (list :echoed x)))
   (is (equal '(:echoed 42) (cadgui-invoke-action :test-echo 42)))
   (is (member :test-echo (cadgui-list-actions))))
+
+(test cadgui-cador-commands-are-registered-as-actions
+  ;; The *cador-commands* adapter: every cador command is a cadgui action in the
+  ;; :command category, reachable + introspectable through the single entry point.
+  (let ((actions (cadgui-list-actions)))
+    (is (member :cmd-line actions))
+    (is (member :cmd-circle actions))
+    (is (member :cmd-line (cadgui-list-actions :command)))
+    ;; a non-command builtin is not miscategorised as :command
+    (is (not (member :add-line (cadgui-list-actions :command)))))
+  ;; each adapted action is documented + typed -- what the driveability guard (a)
+  ;; requires, so adapting the whole table keeps the guard green.
+  (let ((d (cadgui-describe-action :cmd-line)))
+    (is (plusp (length (getf d :doc))))
+    (is (= 1 (length (getf d :params))))
+    (is (every (lambda (p) (= 3 (length p))) (getf d :params))))
+  ;; invoking a command action through the single entry point actually runs the
+  ;; command: (command "LINE" "0,0" "10,0" "") draws one line.
+  (cadgui-start)
+  (let ((before (cadgui-invoke-action :entity-count)))
+    (cadgui-invoke-action :cmd-line "\"0,0\" \"10,0\" \"\"")
+    (is (= (1+ before) (cadgui-invoke-action :entity-count)))))

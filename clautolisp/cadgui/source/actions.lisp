@@ -119,3 +119,51 @@ structured self-description an AI driver reads to discover what is possible."
    :fn (lambda () (cadgui-selection))))
 
 (cadgui-register-builtin-actions)         ; populate the registry at load time
+
+;;; --- the *cador-commands* adapter: every cador command is a cadgui action ----
+;;;
+;;; cadgui-action-layer acceptance criterion -- "every cadgui command is a
+;;; registered action." cador already owns the command table (*cador-commands*,
+;;; enumerable via CADOR-COMMAND-NAMES); rather than re-declare each by hand, adapt
+;;; the whole table: ONE cadgui action per command name, dispatched through the
+;;; SAME single entry point (CADGUI-INVOKE-ACTION) so the driveability guard covers
+;;; them too. The action runs the command by name through AutoLISP's (command ...)
+;;; -- the sanctioned path: it feeds ARGS to the command and logs / nests
+;;; correctly -- against the active drawing. With the guard now live, registering
+;;; the table here makes the "every command is an action" criterion MECHANICALLY
+;;; enforced: a command the engine gains but does not expose would show up
+;;; untested/unregistered.
+
+(defun cadgui-cador-command-action-id (name)
+  "The cadgui action id for cador command NAME (a string): the keyword :CMD-<NAME>
+(upcased). Shared by the action registration and the guard's sample args."
+  (intern (concatenate 'string "CMD-" (string-upcase name)) :keyword))
+
+(defun %cadgui-run-cador-command (name args)
+  "Run cador command NAME against the active drawing, feeding ARGS -- a string of
+AutoLISP arguments appended to (command \"NAME\" ...). Empty ARGS just issues the
+command (it then reads from the active input channel, or cancels at end of input).
+Returns the new scene entity count (the regen signal), like CADGUI-EVAL-COMMAND."
+  (cadgui-eval-command
+   (if (and args (plusp (length args)))
+       (format nil "(command ~S ~A)" name args)
+       (format nil "(command ~S)" name))))
+
+(defun cadgui-register-cador-command-actions ()
+  "Register one cadgui action per cador command (CLAUTOLISP.CADOR:CADOR-COMMAND-NAMES),
+so every engine command is reachable AND introspectable through the single action
+layer. Idempotent (re-registration replaces). Returns the list of ids registered."
+  (loop for name in (clautolisp.cador:cador-command-names)
+        for id = (cadgui-cador-command-action-id name)
+        do (cadgui-register-action
+            id :category :command
+            :doc (format nil "Run the cador ~A command against the active drawing. ~
+ARGS is the command's input, as AutoLISP arguments fed to (command ~S ...)."
+                         name name)
+            :params '((args string
+                       "the command's input, as AutoLISP args to (command ...); empty issues the command alone"))
+            :fn (let ((cmd name))
+                  (lambda (&optional (args "")) (%cadgui-run-cador-command cmd args))))
+        collect id))
+
+(cadgui-register-cador-command-actions)   ; adapt the cador command table at load

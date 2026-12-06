@@ -163,12 +163,27 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   drives :string -> :keyword -> :point in one document and asserts the typed
   request changes at each park. All suites green (cadgui 184, cador 2370,
   autolisp-runtime 1034).
+- DONE (2026-12-06, 2.5.42): the =*cador-commands*= ADAPTER -- every cador
+  command is now a registered cadgui action. =cadgui-register-cador-command-actions=
+  (actions.lisp) walks =clautolisp.cador:cador-command-names= and registers one
+  action =:cmd-<NAME>= per command, category =:command=, with a docstring and a
+  typed =(args string ...)= param; its fn runs the command through AutoLISP's
+  =(command "NAME" ARGS...)= against the active drawing (the sanctioned path, so
+  logging / nesting are correct). =cadgui-register-cador-command-sample-args=
+  (driveability.lisp) declares ="" sample args for each, so the guard SELF-DRIVES
+  (dispatches) them: with the guard live, every engine command is now mechanically
+  required to be a registered, documented, typed, covered action -- a command the
+  engine gains but does not expose shows up untested. Headless self-drive is safe:
+  the cadgui input bridge returns end-of-input when no hook is set, so a command
+  issued with empty args cancels rather than blocking. Test
+  (=cadgui-cador-commands-are-registered-as-actions=): =:cmd-line= / =:cmd-circle=
+  are registered in the =:command= category, documented+typed, and invoking
+  =:cmd-line= with ="0,0" "10,0" ""= through the single entry point draws one line.
+  Guard stays green over all ~40 command actions (cadgui suite 192, 100%).
 - NEXT in this issue: extend get-state further with selection + sysvars + view;
-  adapter over cador's =*cador-commands*= so every cador command is a registered
-  action (which, with the driveability guard now live, makes the "every command
-  is an action" acceptance criterion mechanically enforced); wire the Qt widgets
-  exclusively through =invoke-action= as the shell's menus/ribbon/dialogs are
-  built, each declaring its binding in =*cadgui-gui-bindings*=.
+  wire the Qt widgets exclusively through =invoke-action= as the shell's
+  menus/ribbon/dialogs are built, each declaring its binding in
+  =*cadgui-gui-bindings*=.
 
 * Where it sits, what it reuses
 
@@ -180,8 +195,9 @@ the alfe protocol as seeds.
 
 * Acceptance criteria
 
-- [ ] Every cadgui canvas interaction + command is a registered action.
-      (Built-ins are; the =*cador-commands*= adapter is the remaining NEXT item.)
+- [X] Every cadgui canvas interaction + command is a registered action.
+      (Built-ins are; the =*cador-commands*= adapter (2.5.42) registers every
+      cador command, so the whole engine command table is now actions.)
 - [-] GUI widgets mutate state ONLY via =invoke-action= (guard enforces). The
       guard + =*cadgui-gui-bindings*= enforce it for declared bindings; completes
       as the Qt menus/ribbon/dialogs are built and declared.

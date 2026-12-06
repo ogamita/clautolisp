@@ -69,7 +69,18 @@ An action with neither sample args here nor a test that dispatches it is :untest
   (cadgui-register-action-sample-args :entity-count '())
   (cadgui-register-action-sample-args :selection '()))
 
+(defun cadgui-register-cador-command-sample-args ()
+  "Declare sample args for each adapted cador-command action (the *cador-commands*
+adapter in actions.lisp), so the guard self-drives -- i.e. DISPATCHES -- it.
+Empty args just issue the command; in the headless self-drive its reads hit end of
+input and it cancels, which is enough: the guard records DISPATCH through the single
+entry point, not a particular result. Idempotent."
+  (dolist (name (clautolisp.cador:cador-command-names))
+    (cadgui-register-action-sample-args
+     (cadgui-cador-command-action-id name) '(""))))
+
 (cadgui-register-builtin-driveability)
+(cadgui-register-cador-command-sample-args)
 
 ;;; --- the checks -------------------------------------------------------------
 
