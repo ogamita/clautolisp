@@ -112,6 +112,19 @@
       (is (member '(0.0d0 3.0d0 10.0d0 3.0d0)                       ; the dimension line
                   (mapcar #'sixth prims) :test #'equal)))))
 
+(test scene-dimangular-renders-its-arc-as-a-sampled-curve
+  ;; DIMANGULAR vertex (0,0), rays to (1,0) and (0,1), arc through (1,1): one
+  ;; :dimension entity whose *D block expands to six strokes -- two extension
+  ;; lines, the dimension ARC, two arrowhead triangles and the angle text. The
+  ;; ARC member must render as its true sampled outline (many vertices), not a
+  ;; four-corner bounding box, so one stroke has far more than four points.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimangular" "0,0" "1,0" "0,1" "1,1"))
+    (is (equal '(:dimension) (clautolisp.cador:cador-scene-entity-kinds mock)))
+    (let ((prims (%scene-list mock)))
+      (is (= 6 (length prims)))                                     ; expanded block strokes
+      (is (some (lambda (p) (> (length (sixth p)) 8)) prims)))))    ; the sampled arc curve
+
 (test scene-nested-insert-expands-recursively
   ;; A block INNER holding a LINE (0,0)-(2,0); a block OUTER holding an INSERT of INNER
   ;; at (1,0); OUTER inserted at (10,10): the nested block expands with the composed

@@ -469,6 +469,29 @@
     (clautolisp.autolisp-host:host-command mock '("._dimcenter" "5,0"))
     (is (equal '("CIRCLE" "LINE" "LINE") (%ct-types mock)))))
 
+(test command-dimangular-measures-the-angle-between-two-rays
+  ;; DIMANGULAR vertex (0,0), rays to (1,0) and (0,1), arc through (1,1): a
+  ;; DIMENSION of group-70 type 5 (3-point angular) | 32, measuring 90 degrees.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimangular" "0,0" "1,0" "0,1" "1,1"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "DIMENSION" (autolisp-string-value (%ct-group data 0))))
+      (let ((blk (autolisp-string-value (%ct-group data 2))))
+        (is (and (>= (length blk) 2) (string= "*D" (subseq blk 0 2)))))     ; anonymous *D block
+      (is (= 37 (%ct-group data 70)))                                        ; 5 angular | 32 block ref
+      (is (< (abs (- 90.0d0 (%ct-group data 42))) 1d-6)))))                  ; angle in degrees
+
+(test command-dimordinate-measures-a-feature-coordinate
+  ;; DIMORDINATE feature (3,4), leader straight up to (3,9) -> a near-vertical
+  ;; leader, so an X-datum ordinate (group-70 type 6 | 64 X-type | 32 block ref =
+  ;; 102), measuring the feature's X coordinate 3.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimordinate" "3,4" "3,9"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "DIMENSION" (autolisp-string-value (%ct-group data 0))))
+      (is (= 102 (%ct-group data 70)))                                       ; 6 ordinate | 64 X | 32
+      (is (< (abs (- 3.0d0 (%ct-group data 42))) 1d-9)))))                   ; X = 3
+
 (test command-layer-make-creates-and-sets-current
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command mock '("._layer" "_m" "MURS" ""))

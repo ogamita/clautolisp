@@ -211,3 +211,25 @@ Leave the libredwg submodule unstaged.
   r=5 circle -> type 4|32 measuring 5, main space ("CIRCLE" "DIMENSION"); DIMDIAMETER
   -> type 3|32 measuring 10; DIMCENTER -> ("CIRCLE" "LINE" "LINE")); cadgui suite 443/443
   (no regression); --demo / --mdidemo render still green.
+
+- DONE (2026-12-07, 2.5.97): PHASE 5 -- angular + ordinate: DIMANGULAR (3-point) +
+  DIMORDINATE. New %dim-arc-member builds an ARC *D-block member (groups 50/51 in
+  RADIANS, matching cador's internal arc convention). %build-angular-dimension takes
+  vertex V + two ray endpoints + the arc location LOC: it computes each ray's angle,
+  picks the arc side whose midpoint faces LOC (so the drawn angle is the one the user
+  dragged toward), and emits two extension lines out to the arc radius, the dimension
+  ARC, two arrowheads tangent at the arc ends, and the angle text; DIMENSION type 5
+  (3-point angular) | 32, subclass AcDb3PointAngularDimension, measurement in DEGREES.
+  %build-ordinate-dimension takes a feature point + leader endpoint: a near-vertical
+  leader makes an X-datum (measures feature.x, group-70 bit 64 set), a near-horizontal
+  leader a Y-datum (measures feature.y); a single leader line + coordinate text, no
+  arrowhead (as the vendors' ordinate dimension has none); subclass AcDbOrdinateDimension.
+  Angular group 42 is stored in degrees to keep cador's "42 == the number in the text"
+  invariant across every dimension type (SPEC-UNCERTAIN: a vendor probe could confirm
+  whether AutoCAD/BricsCAD use radians for the angular 42; the value round-trips verbatim
+  as 42 is not a DXF degree group). Verified: cador suite 2404/2404 100% (new tests:
+  DIMANGULAR 0/90 deg rays -> type 5|32 = 37 measuring 90; DIMORDINATE vertical leader
+  -> type 6|64|32 = 102 measuring the feature X; scene-dimangular renders six strokes
+  with the ARC member sampled as a many-vertex curve, not a bounding box); cadgui suite
+  443/443 (no regression); lib + frozen-shell build clean; --demo (6 prims) / --mdidemo
+  render still green.

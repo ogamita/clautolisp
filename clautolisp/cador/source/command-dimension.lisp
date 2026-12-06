@@ -1,5 +1,12 @@
-;;;; cador dimension commands -- DIMLINEAR / DIMALIGNED (and the shared dimension
+;;;; cador dimension commands -- DIMLINEAR / DIMALIGNED / DIMRADIUS /
+;;;; DIMDIAMETER / DIMCENTER / DIMANGULAR / DIMORDINATE (and the shared dimension
 ;;;; geometry pipeline) for cador-dimension-leader-suite.issue.
+;;;;
+;;;; Angular measurement (group 42) is stored in DEGREES here, matching the number
+;;;; shown in the dimension text, so cador keeps the invariant "group 42 == the
+;;;; value in the text" for every dimension type. (SPEC-UNCERTAIN: a vendor probe
+;;;; could confirm whether AutoCAD/BricsCAD store the angular 42 in radians; the
+;;;; value round-trips verbatim either way, as 42 is not a DXF degree group.)
 ;;;;
 ;;;; A dimension is an associative DIMENSION entity that references an anonymous
 ;;;; *D<n> block holding its DRAWN representation (extension lines, dimension
@@ -73,6 +80,14 @@ straddles the shaft at width DIMASZ/3."
         (cons 10 (list (first pos) (second pos) 0.0d0))
         (cons 40 (%dim-text-height host))
         (cons 1 string)))
+
+(defun %dim-arc-member (center radius a0 a1 layer)
+  "An ARC member, centre 2D CENTER, RADIUS, from angle A0 to A1 (RADIANS, CCW --
+cador stores arc groups 50/51 in radians internally)."
+  (list (cons 0 "ARC") (cons 8 layer)
+        (cons 10 (list (first center) (second center) 0.0d0))
+        (cons 40 radius)
+        (cons 50 a0) (cons 51 a1)))
 
 ;;; --- anonymous *D block builder ---------------------------------------------
 
@@ -323,8 +338,114 @@ DIMENSION, as the vendors' simple center mark is not."
           (%command-entity host (%dim-line-member (list cx (- cy d)) (list cx (+ cy d)) layer))))))
   tokens)
 
+;;; --- angular dimension: DIMANGULAR (3-point) --------------------------------
+
+(defun %build-angular-dimension (host v p1 p2 loc)
+  "3-point angular DIMENSION: vertex V, rays toward P1 and P2, dimension arc
+through LOC (all 2D). Draws extension lines from the rays out to the arc, the
+dimension arc on the side LOC lies on, arrowheads tangent at the arc ends, and
+the angle text (in degrees) at the arc midpoint. Returns the DIMENSION ename."
+  (let* ((layer (%current-layer-name host))
+         (u1 (let ((d (%v- p1 v))) (if (< (%vlen d) 1d-9) (list 1.0d0 0.0d0) (%vunit d))))
+         (u2 (let ((d (%v- p2 v))) (if (< (%vlen d) 1d-9) (list 0.0d0 1.0d0) (%vunit d))))
+         (a1 (atan (second u1) (first u1)))
+         (a2 (atan (second u2) (first u2)))
+         (sweep-ccw (mod (- a2 a1) (* 2 pi)))
+         (rad (max 1d-9 (%vlen (%v- loc v))))
+         (ul (let ((d (%v- loc v))) (if (< (%vlen d) 1d-9) u1 (%vunit d)))))
+    ;; pick the arc side (CCW from a1, else CCW from a2) whose midpoint faces LOC
+    (multiple-value-bind (astart sweep)
+        (let* ((mid-a (+ a1 (/ sweep-ccw 2.0d0)))
+               (sweep-b (- (* 2 pi) sweep-ccw))
+               (mid-b (+ a2 (/ sweep-b 2.0d0)))
+               (dot-a (+ (* (cos mid-a) (first ul)) (* (sin mid-a) (second ul))))
+               (dot-b (+ (* (cos mid-b) (first ul)) (* (sin mid-b) (second ul)))))
+          (if (>= dot-a dot-b) (values a1 sweep-ccw) (values a2 sweep-b)))
+      (let* ((aend (+ astart sweep))
+             (amid (+ astart (/ sweep 2.0d0)))
+             (gap (%dim-text-gap host))
+             (deg (* sweep (/ 180.0d0 pi)))
+             (astart-pt (%v+ v (%v* rad (list (cos astart) (sin astart)))))
+             (aend-pt (%v+ v (%v* rad (list (cos aend) (sin aend)))))
+             (members '()))
+        ;; extension lines from the rays out to the arc radius
+        (push (%dim-line-member p1 (%v+ v (%v* rad u1)) layer) members)
+        (push (%dim-line-member p2 (%v+ v (%v* rad u2)) layer) members)
+        ;; the dimension arc
+        (push (%dim-arc-member v rad astart aend layer) members)
+        ;; arrowheads tangent at the arc ends (CCW at the start, CW at the end)
+        (push (%dim-arrowhead-member host astart-pt
+                                     (list (- (sin astart)) (cos astart)) layer)
+              members)
+        (push (%dim-arrowhead-member host aend-pt
+                                     (list (sin aend) (- (cos aend))) layer)
+              members)
+        ;; angle text, DIMGAP beyond the arc at its midpoint
+        (let* ((tpos (%v+ v (%v* (+ rad gap) (list (cos amid) (sin amid)))))
+               (text (format nil "~A%%d" (%dim-format host deg))))
+          (push (%dim-text-member host tpos text layer) members)
+          (let ((block (%make-dimension-block host (nreverse members))))
+            (%make-dimension-entity host block v tpos 5
+                                    "AcDb3PointAngularDimension" deg "")))))))
+
+(defun %cmd-dimangular (host tokens)
+  "DIMANGULAR (3-point): vertex, first ray endpoint, second ray endpoint, then the
+arc location -> an angular DIMENSION measuring the angle between the two rays."
+  (let ((v (%command-token-point (first tokens))))
+    (unless v (return-from %cmd-dimangular tokens))
+    (pop tokens)
+    (let ((p1 (%command-token-point (first tokens))))
+      (unless p1 (return-from %cmd-dimangular tokens))
+      (pop tokens)
+      (let ((p2 (%command-token-point (first tokens))))
+        (unless p2 (return-from %cmd-dimangular tokens))
+        (pop tokens)
+        (let ((loc (%command-token-point (first tokens))))
+          (unless loc (return-from %cmd-dimangular tokens))
+          (pop tokens)
+          (%build-angular-dimension host (%xy v) (%xy p1) (%xy p2) (%xy loc))))))
+  tokens)
+
+;;; --- ordinate dimension: DIMORDINATE ----------------------------------------
+
+(defun %build-ordinate-dimension (host feature leader)
+  "Ordinate DIMENSION: FEATURE point, LEADER endpoint (both 2D). A near-vertical
+leader makes an X-datum (measures FEATURE.x, group-70 bit 64 set); a near-
+horizontal leader a Y-datum (measures FEATURE.y). A single leader line plus the
+coordinate text, no arrowhead -- as the vendors' ordinate dimension has none.
+Returns the DIMENSION ename."
+  (let* ((layer (%current-layer-name host))
+         (dx (abs (- (first leader) (first feature))))
+         (dy (abs (- (second leader) (second feature))))
+         (gap (%dim-text-gap host)))
+    (multiple-value-bind (measurement type)
+        (if (> dx dy)
+            (values (second feature) 6)              ; horizontal leader -> Y-datum
+            (values (first feature) (logior 6 64)))  ; vertical leader   -> X-datum
+      (let ((members (list (%dim-line-member feature leader layer)
+                           (%dim-text-member host
+                                             (list (+ (first leader) gap) (second leader))
+                                             (%dim-format host measurement) layer))))
+        (let ((block (%make-dimension-block host members)))
+          (%make-dimension-entity host block feature leader type
+                                  "AcDbOrdinateDimension" measurement ""))))))
+
+(defun %cmd-dimordinate (host tokens)
+  "DIMORDINATE: feature point, then leader endpoint -> an ordinate DIMENSION of the
+feature point's X (vertical leader) or Y (horizontal leader) coordinate."
+  (let ((feature (%command-token-point (first tokens))))
+    (unless feature (return-from %cmd-dimordinate tokens))
+    (pop tokens)
+    (let ((leader (%command-token-point (first tokens))))
+      (unless leader (return-from %cmd-dimordinate tokens))
+      (pop tokens)
+      (%build-ordinate-dimension host (%xy feature) (%xy leader))))
+  tokens)
+
 (define-cador-command "DIMLINEAR"   '%cmd-dimlinear)
 (define-cador-command "DIMALIGNED"  '%cmd-dimaligned)
 (define-cador-command "DIMRADIUS"   '%cmd-dimradius)
 (define-cador-command "DIMDIAMETER" '%cmd-dimdiameter)
 (define-cador-command "DIMCENTER"   '%cmd-dimcenter)
+(define-cador-command "DIMANGULAR"  '%cmd-dimangular)
+(define-cador-command "DIMORDINATE" '%cmd-dimordinate)
