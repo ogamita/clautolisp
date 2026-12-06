@@ -232,6 +232,19 @@ END NEAREST the pick -- the other end and the direction are unchanged. Reuses ca
 object (the first entsel) onto a picked TARGET object (the second entsel): the
 target takes the source's layer, colour, linetype, lineweight and the other matched
 properties. Reuses cador's %cmd-matchprop.")
+(defparameter +cadgui-trim-command+
+  "(command \"TRIM\" (entsel) \"\")"
+  "The :trim action's AutoLISP. In the vendors' current quick mode (TRIMEXTENDMODE 1,
+the default) every other object is a cutting edge, so TRIM takes just the object pick
+(entsel): the picked LINE is cut back to the nearest intersections on either side of
+the pick point, and the piece under the pick is removed. Reuses cador's %cmd-trim +
+%trim-line.")
+(defparameter +cadgui-extend-command+
+  "(command \"EXTEND\" (entsel) \"\")"
+  "The :extend action's AutoLISP. In quick mode (TRIMEXTENDMODE 1, the default) every
+other object is a boundary, so EXTEND takes just the object pick (entsel): the END of
+the picked LINE nearest the pick is lengthened until it meets the nearest boundary in
+that direction. Reuses cador's %cmd-extend + %extend-line.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -395,6 +408,18 @@ properties. Reuses cador's %cmd-matchprop.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-matchprop-command+))
    :gui-command (lambda () +cadgui-matchprop-command+))
+  (cadgui-register-action
+   :trim :category :modify
+   :doc "Start the interactive TRIM command on the active drawing: in quick mode (the default) every other object is a cutting edge, so just pick the object to trim (entsel); the picked line is cut back to the nearest intersections on either side of the pick, and the piece under the pick is removed. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-trim-command+))
+   :gui-command (lambda () +cadgui-trim-command+))
+  (cadgui-register-action
+   :extend :category :modify
+   :doc "Start the interactive EXTEND command on the active drawing: in quick mode (the default) every other object is a boundary, so just pick the object to extend (entsel); the end of the picked line nearest the pick is lengthened until it meets the nearest boundary in that direction. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-extend-command+))
+   :gui-command (lambda () +cadgui-extend-command+))
   ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
   ;; action layer. get-state already REPORTS the sysvars; this is the write side.
   (cadgui-register-action

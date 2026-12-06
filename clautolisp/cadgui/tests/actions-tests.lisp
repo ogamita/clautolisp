@@ -449,3 +449,36 @@
              (*cadgui-input-hook* (lambda () (pop clicks))))
         (cadgui-invoke-action :matchprop))
       (is (= 1 (fourth (target-item)))))))               ; target now red (ACI 1)
+
+(test cadgui-trim-action-cuts-the-picked-piece-back-to-the-crossing-edge
+  ;; TRIM in quick mode: every other object is a cutting edge. A horizontal line
+  ;; (0,0)-(10,0) crossed by a vertical line at x=5 ((5,-5)-(5,5)); picking the LEFT
+  ;; half of the horizontal line (near (2,0)) removes that piece, leaving (5,0)-(10,0).
+  ;; The vertical cutting line is untouched.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 10 0)      ; the line to trim
+    (cadgui-add-line 5 -5 5 5)      ; the crossing cutting edge
+    (let* ((clicks (list (cadgui-point-line 2 0)))   ; pick the left half to cut away
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :trim))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 2 (length pts)))
+      (is (member '(5d0 0d0 10d0 0d0) pts :test #'equal))     ; left piece trimmed off
+      (is (member '(5d0 -5d0 5d0 5d0) pts :test #'equal)))))  ; cutting edge untouched
+
+(test cadgui-extend-action-lengthens-the-picked-end-to-the-boundary
+  ;; EXTEND in quick mode: every other object is a boundary. A short line (0,0)-(4,0)
+  ;; and a vertical boundary at x=6 ((6,-5)-(6,5)); picking near the (4,0) end extends
+  ;; that end along the line until it meets the boundary at (6,0): (0,0)-(6,0).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 4 0)       ; the short line to extend
+    (cadgui-add-line 6 -5 6 5)      ; the boundary
+    (let* ((clicks (list (cadgui-point-line 4 0)))   ; pick near the end to extend
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :extend))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 2 (length pts)))
+      (is (member '(0d0 0d0 6d0 0d0) pts :test #'equal))      ; extended to the boundary
+      (is (member '(6d0 -5d0 6d0 5d0) pts :test #'equal)))))  ; boundary untouched

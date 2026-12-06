@@ -497,6 +497,22 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   ByLayer target (ACI 256) turns the target red -- asserted on the display item's
   colour field); --demo / --mdidemo render still green.
 
+- DONE (2026-12-06, 2.5.61): the TRIM and EXTEND MODIFY commands as actions, in the
+  vendors' quick mode (TRIMEXTENDMODE 1, the default -- every other object is a
+  cutting edge / boundary, no edge pre-selection). +cadgui-trim-command+ is
+  (command "TRIM" (entsel) "") and +cadgui-extend-command+ is
+  (command "EXTEND" (entsel) ""): just pick the object. TRIM cuts the picked LINE back
+  to the nearest intersections on either side of the pick and removes the piece under
+  it; EXTEND lengthens the END nearest the pick until it meets the nearest boundary in
+  that direction. Reuses cador's %cmd-trim + %trim-line and %cmd-extend + %extend-line
+  (shared %trim-or-extend, %edges-for -> all selectable entities in quick mode). Both
+  registered category :modify with sample args '() (interactive, end-of-input safe),
+  Modify/Trim + Modify/Extend bindings across all four GUI namespaces, and menu +
+  ribbon items on BOTH shells. Verified: cadgui suite 329/329 100% (new tests: trimming
+  the left half of (0,0)-(10,0) against a crossing edge at x=5 leaves (5,0)-(10,0);
+  extending (0,0)-(4,0) to a boundary at x=6 gives (0,0)-(6,0), each leaving the
+  edge/boundary untouched); --demo / --mdidemo render still green.
+
 * Where it sits, what it reuses
 
 Established WITH phase 2 (not a late add-on), so every later phase registers its
@@ -531,8 +547,9 @@ the alfe protocol as seeds.
       canvas window/crossing-selects (direction chooses), feeding the same action
       layer. More Modify commands are wired as first-class actions as they land
       (:offset + :explode, 2.5.55; :break, 2.5.56; :fillet + :chamfer, 2.5.57;
-      :stretch, 2.5.58; :lengthen, 2.5.59; :matchprop, 2.5.60). Remaining surfaces
-      in design point 1 (grips, fence/lasso selection) are wired as they are built.
+      :stretch, 2.5.58; :lengthen, 2.5.59; :matchprop, 2.5.60; :trim + :extend,
+      2.5.61). Remaining surfaces in design point 1 (grips, fence/lasso selection)
+      are wired as they are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

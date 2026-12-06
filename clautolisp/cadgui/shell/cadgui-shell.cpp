@@ -563,6 +563,10 @@ private:
         QObject::connect(aLengthen, &QAction::triggered, this, [] { post_action(":lengthen"); });
         QAction *aMatch = modify->addAction("Match &Properties"); // menu/Modify/MatchProp -> :matchprop
         QObject::connect(aMatch, &QAction::triggered, this, [] { post_action(":matchprop"); });
+        QAction *aTrim = modify->addAction("&Trim");             // menu/Modify/Trim -> :trim
+        QObject::connect(aTrim, &QAction::triggered, this, [] { post_action(":trim"); });
+        QAction *aExtend = modify->addAction("E&xtend");         // menu/Modify/Extend -> :extend
+        QObject::connect(aExtend, &QAction::triggered, this, [] { post_action(":extend"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
@@ -618,6 +622,10 @@ private:
         QObject::connect(rLengthen, &QAction::triggered, this, [] { post_action(":lengthen"); });
         QAction *rMatch = tb->addAction("Match");          // ribbon/Modify/MatchProp -> :matchprop
         QObject::connect(rMatch, &QAction::triggered, this, [] { post_action(":matchprop"); });
+        QAction *rTrim = tb->addAction("Trim");            // ribbon/Modify/Trim -> :trim
+        QObject::connect(rTrim, &QAction::triggered, this, [] { post_action(":trim"); });
+        QAction *rExtend = tb->addAction("Extend");        // ribbon/Modify/Extend -> :extend
+        QObject::connect(rExtend, &QAction::triggered, this, [] { post_action(":extend"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");     // dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
@@ -1345,6 +1353,10 @@ private:
         QObject::connect(aLengthen, &QAction::triggered, this, [this] { postDocAction(":lengthen"); });
         QAction *aMatch = modify->addAction("Match &Properties");// mdi-menu/Modify/MatchProp -> :matchprop
         QObject::connect(aMatch, &QAction::triggered, this, [this] { postDocAction(":matchprop"); });
+        QAction *aTrim = modify->addAction("&Trim");            // mdi-menu/Modify/Trim -> :trim
+        QObject::connect(aTrim, &QAction::triggered, this, [this] { postDocAction(":trim"); });
+        QAction *aExtend = modify->addAction("E&xtend");        // mdi-menu/Modify/Extend -> :extend
+        QObject::connect(aExtend, &QAction::triggered, this, [this] { postDocAction(":extend"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
@@ -1399,6 +1411,10 @@ private:
         QObject::connect(rLengthen, &QAction::triggered, this, [this] { postDocAction(":lengthen"); });
         QAction *rMatch = tb->addAction("Match");       // mdi-ribbon/Modify/MatchProp -> :matchprop
         QObject::connect(rMatch, &QAction::triggered, this, [this] { postDocAction(":matchprop"); });
+        QAction *rTrim = tb->addAction("Trim");         // mdi-ribbon/Modify/Trim -> :trim
+        QObject::connect(rTrim, &QAction::triggered, this, [this] { postDocAction(":trim"); });
+        QAction *rExtend = tb->addAction("Extend");     // mdi-ribbon/Modify/Extend -> :extend
+        QObject::connect(rExtend, &QAction::triggered, this, [this] { postDocAction(":extend"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
