@@ -532,6 +532,8 @@ private:
         QObject::connect(aLines, &QAction::triggered, this, [] { post_action(":draw-lines"); });
         QAction *aCircle = draw->addAction("&Circle");           // menu/Draw/Circle -> :draw-circle
         QObject::connect(aCircle, &QAction::triggered, this, [] { post_action(":draw-circle"); });
+        QAction *aArc = draw->addAction("&Arc");                 // menu/Draw/Arc -> :draw-arc
+        QObject::connect(aArc, &QAction::triggered, this, [] { post_action(":draw-arc"); });
         QAction *aCircleDlg = draw->addAction("Circle by &Parameters...");  // dialog/add-circle
         QObject::connect(aCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
         QMenu *modify = mb->addMenu("&Modify");
@@ -627,6 +629,8 @@ private:
         QObject::connect(rLines, &QAction::triggered, this, [] { post_action(":draw-lines"); });
         QAction *rCircle = tb->addAction("Circle");    // ribbon/Draw/Circle -> :draw-circle
         QObject::connect(rCircle, &QAction::triggered, this, [] { post_action(":draw-circle"); });
+        QAction *rArc = tb->addAction("Arc");          // ribbon/Draw/Arc -> :draw-arc
+        QObject::connect(rArc, &QAction::triggered, this, [] { post_action(":draw-arc"); });
         QAction *rCircleDlg = tb->addAction("Circle...");  // dialog/add-circle
         QObject::connect(rCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
         tb->addSeparator();
@@ -1394,6 +1398,8 @@ private:
         QObject::connect(aLines, &QAction::triggered, this, [this] { postDocAction(":draw-lines"); });
         QAction *aCircle = draw->addAction("&Circle");          // mdi-menu/Draw/Circle -> :draw-circle
         QObject::connect(aCircle, &QAction::triggered, this, [this] { postDocAction(":draw-circle"); });
+        QAction *aArc = draw->addAction("&Arc");                // mdi-menu/Draw/Arc -> :draw-arc
+        QObject::connect(aArc, &QAction::triggered, this, [this] { postDocAction(":draw-arc"); });
         QAction *aCircleDlg = draw->addAction("Circle by &Parameters...");  // mdi-dialog/add-circle
         QObject::connect(aCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
         QMenu *modify = mb->addMenu("&Modify");
@@ -1488,6 +1494,8 @@ private:
         QObject::connect(rLines, &QAction::triggered, this, [this] { postDocAction(":draw-lines"); });
         QAction *rCircle = tb->addAction("Circle");     // mdi-ribbon/Draw/Circle -> :draw-circle
         QObject::connect(rCircle, &QAction::triggered, this, [this] { postDocAction(":draw-circle"); });
+        QAction *rArc = tb->addAction("Arc");           // mdi-ribbon/Draw/Arc -> :draw-arc
+        QObject::connect(rArc, &QAction::triggered, this, [this] { postDocAction(":draw-arc"); });
         QAction *rCircleDlg = tb->addAction("Circle..."); // mdi-dialog/add-circle
         QObject::connect(rCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
         tb->addSeparator();

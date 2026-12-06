@@ -723,6 +723,16 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   (4.5,0)-(5.5,0)); --demo / --mdidemo render still green. With this every geometry
   MODIFY command is wired as a first-class action (3DROTATE is an alias of ROTATE3D,
   and ARRAYCLASSIC is a recognised dialog no-op).
+- DONE (2026-12-06, 2.5.79): with MODIFY complete, begin the DRAW category -- :draw-arc,
+  the three-point ARC. +cadgui-draw-arc-command+ is "(command \"ARC\" (getpoint)
+  (getpoint) (getpoint))" -- a start, a point ON the arc, and an end, producing an ARC
+  through the three (the Center and other keyword forms stay available by typing the
+  command). Reuses cador's %cmd-arc. Registered category :draw with sample args '()
+  (interactive, end-of-input safe), Draw/Arc bindings across all four GUI namespaces,
+  and menu + ribbon items on BOTH shells -- joining the draw actions already wired
+  (:draw-line, :draw-lines, :draw-circle). Verified: cadgui suite 393/393 100% (new
+  test: ARC through (0,0),(1,1),(2,0) -> one entity, kind (:arc) via
+  cadgui-entity-kinds); --demo / --mdidemo render still green.
 
 * Where it sits, what it reuses
 

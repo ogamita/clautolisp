@@ -122,6 +122,12 @@ previous point to each new one, until getpoint returns nil. getpoint returns nil
 an empty input line (Enter) or end of input (Escape) -- parse-coordinate-list of \"\"
 is nil -- so the loop ends WITHOUT ending the command loop. Unlike +cadgui-draw-line-command+
 (exactly two points), the point count is unbounded.")
+(defparameter +cadgui-draw-arc-command+
+  "(command \"ARC\" (getpoint) (getpoint) (getpoint))"
+  "The :draw-arc action's AutoLISP: ARC in its three-point form -- a start point, a
+point ON the arc, and an end point (all getpoint), producing an ARC through the three.
+Reuses cador's %cmd-arc (the Center and other keyword forms are available by typing the
+command directly).")
 ;; The interactive OBJECT-SELECTION loop shared by every editing command (design
 ;; point 1 "window / crossing selection"). It builds the selection set SS by
 ;; reading selection GESTURES from the canvas until an empty line (Enter/Escape):
@@ -448,6 +454,12 @@ aligned to the path tangent, and the source objects are erased. Reuses cador's
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-lines-command+))
    :gui-command (lambda () +cadgui-draw-lines-command+))
+  (cadgui-register-action
+   :draw-arc :category :draw
+   :doc "Start the interactive three-point ARC command on the active drawing: a start point, a point on the arc, and an end point (getpoint) draw an ARC through the three. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-draw-arc-command+))
+   :gui-command (lambda () +cadgui-draw-arc-command+))
   ;; The EDITING actions (design point 1 "grip ops / canvas interaction"): each
   ;; opens the interactive object-SELECTION loop (clicks pick one entity; a
   ;; window/crossing rubber-band box picks many), then applies its transform,

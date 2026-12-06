@@ -332,6 +332,21 @@
       (is (member '(0d0 0d0 10d0 0d0) pts :test #'equal))      ; original kept
       (is (member '(0d0 5d0 10d0 5d0) pts :test #'equal)))))   ; parallel clone above
 
+(test cadgui-draw-arc-action-draws-an-arc-through-three-points
+  ;; ARC in its three-point form: a start, a point ON the arc, and an end draw one ARC.
+  ;; (0,0), (1,1), (2,0) circumscribe a circle centred (1,0) r 1; the result is a single
+  ;; :arc entity (the display list renders it as a polyline, so its KIND is the tell).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (is (= 0 (cadgui-invoke-action :entity-count)))
+    (let* ((clicks (list (cadgui-point-line 0 0)      ; start point
+                         (cadgui-point-line 1 1)      ; a point on the arc
+                         (cadgui-point-line 2 0)))    ; end point
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :draw-arc))
+    (is (= 1 (cadgui-invoke-action :entity-count)))      ; one entity drawn
+    (is (equal '(:arc) (cadgui-entity-kinds)))))          ; and it is an ARC
+
 (test cadgui-explode-action-breaks-a-polyline-into-its-segments
   ;; EXPLODE is selection-based. An open 3-vertex LWPOLYLINE (0,0)-(5,0)-(5,5) is one
   ;; entity; selecting it (a click on its first span) and exploding replaces it with
