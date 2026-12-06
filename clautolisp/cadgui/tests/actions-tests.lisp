@@ -347,6 +347,20 @@
     (is (= 1 (cadgui-invoke-action :entity-count)))      ; one entity drawn
     (is (equal '(:arc) (cadgui-entity-kinds)))))          ; and it is an ARC
 
+(test cadgui-draw-rectangle-action-draws-a-closed-rectangle
+  ;; RECTANG from two opposite corners (0,0) and (4,2) draws one closed, axis-aligned
+  ;; 4-vertex LWPOLYLINE. The display item's fifth element is the CLOSED flag.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (is (= 0 (cadgui-invoke-action :entity-count)))
+    (let* ((clicks (list (cadgui-point-line 0 0)      ; first corner
+                         (cadgui-point-line 4 2)))    ; opposite corner
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :draw-rectangle))
+    (is (= 1 (cadgui-invoke-action :entity-count)))      ; one entity drawn
+    (is (equal '(:lwpolyline) (cadgui-entity-kinds)))     ; a lightweight polyline
+    (is (fifth (first (cadgui-display-list))))))          ; and it is CLOSED
+
 (test cadgui-explode-action-breaks-a-polyline-into-its-segments
   ;; EXPLODE is selection-based. An open 3-vertex LWPOLYLINE (0,0)-(5,0)-(5,5) is one
   ;; entity; selecting it (a click on its first span) and exploding replaces it with

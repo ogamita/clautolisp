@@ -128,6 +128,11 @@ is nil -- so the loop ends WITHOUT ending the command loop. Unlike +cadgui-draw-
 point ON the arc, and an end point (all getpoint), producing an ARC through the three.
 Reuses cador's %cmd-arc (the Center and other keyword forms are available by typing the
 command directly).")
+(defparameter +cadgui-draw-rectangle-command+
+  "(command \"RECTANG\" (getpoint) (getpoint))"
+  "The :draw-rectangle action's AutoLISP: RECTANG reading two opposite corners
+(getpoint); it draws a CLOSED 4-vertex LWPOLYLINE rectangle whose sides are parallel to
+the axes. Reuses cador's %cmd-rectang.")
 ;; The interactive OBJECT-SELECTION loop shared by every editing command (design
 ;; point 1 "window / crossing selection"). It builds the selection set SS by
 ;; reading selection GESTURES from the canvas until an empty line (Enter/Escape):
@@ -460,6 +465,12 @@ aligned to the path tangent, and the source objects are erased. Reuses cador's
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-arc-command+))
    :gui-command (lambda () +cadgui-draw-arc-command+))
+  (cadgui-register-action
+   :draw-rectangle :category :draw
+   :doc "Start the interactive RECTANG command on the active drawing: two opposite corner points (getpoint) draw a closed, axis-aligned rectangle (a 4-vertex LWPOLYLINE). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-draw-rectangle-command+))
+   :gui-command (lambda () +cadgui-draw-rectangle-command+))
   ;; The EDITING actions (design point 1 "grip ops / canvas interaction"): each
   ;; opens the interactive object-SELECTION loop (clicks pick one entity; a
   ;; window/crossing rubber-band box picks many), then applies its transform,

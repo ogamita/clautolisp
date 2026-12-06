@@ -733,6 +733,14 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   (:draw-line, :draw-lines, :draw-circle). Verified: cadgui suite 393/393 100% (new
   test: ARC through (0,0),(1,1),(2,0) -> one entity, kind (:arc) via
   cadgui-entity-kinds); --demo / --mdidemo render still green.
+- DONE (2026-12-06, 2.5.80): DRAW continues -- :draw-rectangle, the RECTANG command.
+  +cadgui-draw-rectangle-command+ is "(command \"RECTANG\" (getpoint) (getpoint))" --
+  two opposite corners drawing a CLOSED, axis-aligned 4-vertex LWPOLYLINE. Reuses
+  cador's %cmd-rectang. Registered category :draw with sample args '() (interactive,
+  end-of-input safe), Draw/Rectangle bindings across all four GUI namespaces, and menu +
+  ribbon items on BOTH shells. Verified: cadgui suite 397/397 100% (new test: RECTANG
+  (0,0)-(4,2) -> one entity, kind (:lwpolyline), the display item CLOSED); --demo /
+  --mdidemo render still green.
 
 * Where it sits, what it reuses
 
