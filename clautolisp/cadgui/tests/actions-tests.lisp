@@ -567,6 +567,23 @@
       (is (< (abs (- (third p)  0d0)) 1d-9))
       (is (< (abs (- (fourth p) 2d0)) 1d-9)))))
 
+(test cadgui-overkill-action-erases-exact-duplicates
+  ;; OVERKILL: two identical lines (0,0)-(2,0) are drawn; a window box selects both,
+  ;; and OVERKILL erases the duplicate (same kind, layer and geometry), keeping the
+  ;; first-created, so the count goes 2 -> 1.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 2 0)
+    (cadgui-add-line 0 0 2 0)                              ; exact duplicate
+    (is (= 2 (length (cadgui-display-list))))
+    (let* ((clicks (list "W" (cadgui-point-line -0.5 -0.5)  ; window encloses both
+                             (cadgui-point-line 2.5 0.5) ""))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :overkill))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 1 (length pts)))                               ; duplicate erased
+      (is (member '(0d0 0d0 2d0 0d0) pts :test #'equal))))) ; the kept original
+
 (test cadgui-join-action-merges-collinear-lines-into-one
   ;; JOIN: two collinear lines (0,0)-(4,0) and (6,0)-(10,0), both on the X axis, merge
   ;; into a single line spanning them all -- (0,0)-(10,0) -- so the count goes 2 -> 1.

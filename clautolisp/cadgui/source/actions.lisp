@@ -322,6 +322,13 @@ moves and rotates it onto two source/destination point pairs -- first source the
 first destination (which sets the translation), second source then second destination
 (which sets the rotation). The \"\" ends the point list and _N answers the scale prompt
 with No (align by move + rotate, no scaling). Reuses cador's %cmd-align.")
+(defparameter +cadgui-overkill-command+
+  (%cadgui-select-then-command "OVERKILL" "\"\"")
+  "The :overkill action's AutoLISP: the interactive selection loop builds SS, then
+OVERKILL (Express Tools) erases exact DUPLICATES among the selection -- two objects
+are duplicates when their kind, layer and every geometry group agree, and the
+first-created of each duplicate set is kept. The trailing \"\" accepts the options
+line (default tolerances). Reuses cador's %cmd-overkill.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -521,6 +528,12 @@ with No (align by move + rotate, no scaling). Reuses cador's %cmd-align.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-align-command+))
    :gui-command (lambda () +cadgui-align-command+))
+  (cadgui-register-action
+   :overkill :category :modify
+   :doc "Start the interactive OVERKILL command on the active drawing: select objects (click to pick, or drag a window/crossing box); exact duplicates among them are erased (two objects are duplicates when their kind, layer and every geometry group agree; the first-created of each set is kept). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-overkill-command+))
+   :gui-command (lambda () +cadgui-overkill-command+))
   (cadgui-register-action
    :join :category :modify
    :doc "Start the interactive JOIN command on the active drawing: select collinear lines (click to pick, or drag a window/crossing box); they merge into one line spanning them all (the first selected line is grown; the others are erased). Returns the new scene entity count."
