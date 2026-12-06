@@ -539,6 +539,16 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   rotation math itself is covered by the :rotate test); --demo / --mdidemo render
   still green.
 
+- DONE (2026-12-06, 2.5.64): the JOIN MODIFY command as an action -- :join.
+  +cadgui-join-command+ reuses the interactive selection loop (+cadgui-select-body+),
+  then JOIN merges the selected COLLINEAR lines into a single line spanning them all
+  (the first selected line is grown to the full extent; the others are erased). Reuses
+  cador's %cmd-join. Registered category :modify with sample args '() (interactive,
+  end-of-input safe), Modify/Join bindings across all four GUI namespaces, and menu +
+  ribbon items on BOTH shells. Verified: cadgui suite 340/340 100% (new test: the two
+  collinear lines (0,0)-(4,0) and (6,0)-(10,0) joined by a window box become the one
+  line (0,0)-(10,0), count 2 -> 1); --demo / --mdidemo render still green.
+
 * Where it sits, what it reuses
 
 Established WITH phase 2 (not a late add-on), so every later phase registers its
@@ -574,8 +584,9 @@ the alfe protocol as seeds.
       layer. More Modify commands are wired as first-class actions as they land
       (:offset + :explode, 2.5.55; :break, 2.5.56; :fillet + :chamfer, 2.5.57;
       :stretch, 2.5.58; :lengthen, 2.5.59; :matchprop, 2.5.60; :trim + :extend,
-      2.5.61; :array-rect, 2.5.62; :array-polar, 2.5.63). Remaining surfaces in
-      design point 1 (grips, fence/lasso selection) are wired as they are built.
+      2.5.61; :array-rect, 2.5.62; :array-polar, 2.5.63; :join, 2.5.64). Remaining
+      surfaces in design point 1 (grips, fence/lasso selection) are wired as they
+      are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

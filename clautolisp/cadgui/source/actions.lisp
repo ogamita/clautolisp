@@ -261,6 +261,12 @@ including the original) and _F the fill angle in degrees (getreal), then _X exit
 option loop. The original holds the first position; the remaining items are spaced
 evenly around the centre (over the whole circle for a 360 fill). Reuses cador's
 %cmd-arraypolar + %polar-array.")
+(defparameter +cadgui-join-command+
+  (%cadgui-select-then-command "JOIN")
+  "The :join action's AutoLISP: the interactive selection loop builds SS, then JOIN
+merges the selected COLLINEAR lines into a single line spanning them all (the first
+selected line is grown to the full extent; the others are erased). Clicks pick the
+lines; a window/crossing box picks many. Reuses cador's %cmd-join.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -448,6 +454,12 @@ evenly around the centre (over the whole circle for a 360 fill). Reuses cador's
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-array-polar-command+))
    :gui-command (lambda () +cadgui-array-polar-command+))
+  (cadgui-register-action
+   :join :category :modify
+   :doc "Start the interactive JOIN command on the active drawing: select collinear lines (click to pick, or drag a window/crossing box); they merge into one line spanning them all (the first selected line is grown; the others are erased). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-join-command+))
+   :gui-command (lambda () +cadgui-join-command+))
   ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
   ;; action layer. get-state already REPORTS the sysvars; this is the write side.
   (cadgui-register-action

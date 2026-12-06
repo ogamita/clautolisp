@@ -521,3 +521,19 @@
     (let ((pts (mapcar #'sixth (cadgui-display-list))))
       (is (= 4 (length pts)))                               ; original + 3 copies
       (is (member '(0d0 0d0 2d0 0d0) pts :test #'equal))))) ; original kept, first position
+
+(test cadgui-join-action-merges-collinear-lines-into-one
+  ;; JOIN: two collinear lines (0,0)-(4,0) and (6,0)-(10,0), both on the X axis, merge
+  ;; into a single line spanning them all -- (0,0)-(10,0) -- so the count goes 2 -> 1.
+  ;; A window box over both selects them regardless of pick order.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 4 0)
+    (cadgui-add-line 6 0 10 0)
+    (is (= 2 (length (cadgui-display-list))))
+    (let* ((clicks (list "W" (cadgui-point-line -1 -1) (cadgui-point-line 11 1) ""))  ; window both
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :join))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 1 (length pts)))
+      (is (equal '(0d0 0d0 10d0 0d0) (first pts))))))  ; one line spanning both
