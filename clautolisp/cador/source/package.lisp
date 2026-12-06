@@ -268,6 +268,7 @@
    #:cador-scene-display-list
    #:cador-scene-entity-kinds
    #:cador-scene-entity-z-values
+   #:cador-scene-entity-hatch-patterns
    #:cador-scene-extents
    #:cador-entity-scene-item
    ;; Entity-allocation helpers (Phase 10)

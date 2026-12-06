@@ -867,6 +867,22 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   100% (new test: draw a closed rectangle (0,0)-(10,10), one :lwpolyline; BOUNDARY from
   seed (5,5) -> count 1 -> 2, kinds (:lwpolyline :lwpolyline)); --demo / --mdidemo
   render still green.
+- DONE (2026-12-06, 2.5.93): DRAW continues -- :hatchedit, the HATCHEDIT command,
+  restyling an existing hatch's pattern in place. +cadgui-hatchedit-command+ is
+  "(command \"HATCHEDIT\" (entsel) \"_P\" (getstring) (getreal) (getreal))" -- pick a
+  HATCH (entsel), then _P (Properties) a new pattern name (getstring), scale (getreal)
+  and angle in degrees (getreal); the boundary loops are kept, only the pattern changes.
+  Reuses cador's %cmd-hatchedit + %take-pick + %take-pattern. Because HATCHEDIT changes
+  neither the entity count nor the kind, it needed a new PATTERN query peer of the
+  display list: cador-scene-entity-hatch-patterns (scene-view.lisp) /
+  cadgui-entity-hatch-patterns (protocol.lisp) -- one entry per displayed entity, the
+  HATCH's group-2 pattern name or NIL, modelled on cador-scene-entity-z-values. Exported
+  from the cador + cadgui packages and imported into the cadgui tests package. Registered
+  category :draw with sample args '() (interactive, end-of-input safe), Draw/HatchEdit
+  bindings across all four GUI namespaces, and menu + ribbon items on BOTH shells.
+  Verified: cadgui suite 443/443 100% (new test: hatch a rectangle, default pattern
+  ANSI31; HATCHEDIT the hatch to ANSI37 scale 2 angle 45 -> entity count unchanged (2),
+  pattern now ANSI37 and no longer ANSI31); --demo / --mdidemo render still green.
 
 * Where it sits, what it reuses
 

@@ -24,6 +24,7 @@
    #:cadgui-entity-count
    #:cadgui-entity-kinds
    #:cadgui-entity-z-values
+   #:cadgui-entity-hatch-patterns
    #:cadgui-regen-serial
    #:cadgui-selection
    #:cadgui-selection-geometry

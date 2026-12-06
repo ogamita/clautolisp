@@ -117,6 +117,27 @@ tests need for commands that change only Z (FLATTEN). An entity whose points are
             (push (nreverse zs) rows)))))
     (nreverse rows)))
 
+(defun cador-scene-entity-hatch-patterns (host &optional (drawing (cador-active-drawing host)))
+  "The hatch pattern name (DXF group 2) of each model-space graphical entity, one
+entry per entity, in the same order and with the same filtering as
+CADOR-SCENE-DISPLAY-LIST. The PATTERN peer of the display list: the display item
+renders a hatch as its boundary polyline and cannot show the pattern, so this reports
+the pattern name of every HATCH (the string cador stored, e.g. \"ANSI31\" or \"SOLID\")
+and NIL for any non-HATCH entity -- which the GUI and tests need for commands that
+change a hatch's pattern (HATCHEDIT)."
+  (let ((names '()))
+    (dolist (handle (reverse (clautolisp.drawing:drawing-creation-order drawing)))
+      (let ((entity (clautolisp.drawing:find-entity drawing handle)))
+        (when (and entity
+                   (not (entity-handle-deleted-p entity))
+                   (main-space-entity-p entity)
+                   (clautolisp.drawing:graphical-entity-p entity))
+          (push (when (eq (entity-handle-kind entity) :hatch)
+                  (let ((name (%entity-group-value entity 2)))
+                    (and (stringp name) name)))
+                names))))
+    (nreverse names)))
+
 (defun cador-entity-scene-item (host entity)
   "The display-list item (:POLYLINE ...) for a single live graphical ENTITY --
 the selection-highlight peer of CADOR-SCENE-DISPLAY-LIST -- or NIL. Same

@@ -52,6 +52,15 @@ projecting everything onto Z = 0)."
   (clautolisp.cador:cador-scene-entity-z-values
    (cadgui-session-host (cadgui-session-or-start))))
 
+(defun cadgui-entity-hatch-patterns ()
+  "The hatch pattern name of each display-list entity, one entry per entity, in the same
+order -- the PATTERN peer of cadgui-display-list. The display list renders a hatch as its
+boundary polyline and cannot show the pattern; this reports each HATCH entity's pattern
+name (e.g. \"ANSI31\", \"SOLID\") and NIL for any non-HATCH entity, for commands that
+change a hatch's pattern (HATCHEDIT)."
+  (clautolisp.cador:cador-scene-entity-hatch-patterns
+   (cadgui-session-host (cadgui-session-or-start))))
+
 (defun cadgui-regen-serial ()
   "The active drawing's monotonic modification serial (DRAWING-DBTICK): it
 changes on EVERY database change and never resets. The shell reads it before

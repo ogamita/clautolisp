@@ -461,6 +461,13 @@ command directly).")
 and the \"\" ending point entry; it traces the smallest CLOSED boundary (closed
 LWPOLYLINE / CIRCLE) enclosing that point and adds a new LWPOLYLINE following it, leaving
 the source boundary in place. Reuses cador's %cmd-boundary + %enclosing-boundary.")
+(defparameter +cadgui-hatchedit-command+
+  "(command \"HATCHEDIT\" (entsel) \"_P\" (getstring) (getreal) (getreal))"
+  "The :hatchedit action's AutoLISP: HATCHEDIT picking a HATCH entity (entsel), then _P
+(Properties) a new pattern name (getstring), scale (getreal) and angle in degrees
+(getreal); it replaces that hatch's pattern in place (the boundary loops are kept).
+Reuses cador's %cmd-hatchedit + %take-pick + %take-pattern. The pick must land on a
+hatch; _P then the three values restyle it.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -608,6 +615,12 @@ the source boundary in place. Reuses cador's %cmd-boundary + %enclosing-boundary
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-boundary-command+))
    :gui-command (lambda () +cadgui-boundary-command+))
+  (cadgui-register-action
+   :hatchedit :category :draw
+   :doc "Start the interactive HATCHEDIT command on the active drawing: pick a HATCH entity (entsel), then a new pattern name (getstring), scale (getreal) and angle in degrees (getreal) restyle it in place (its boundary loops are kept). Returns the scene entity count (unchanged)."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-hatchedit-command+))
+   :gui-command (lambda () +cadgui-hatchedit-command+))
   (cadgui-register-action
    :draw-text :category :annotate
    :doc "Start the interactive TEXT command on the active drawing: an insertion point (getpoint), text height (getreal), rotation in degrees (getreal) and a string (getstring) draw a single-line TEXT entity. Returns the new scene entity count."

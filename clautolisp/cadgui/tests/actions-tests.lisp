@@ -534,6 +534,27 @@
     (is (= 2 (cadgui-invoke-action :entity-count)))      ; source + traced boundary
     (is (equal '(:lwpolyline :lwpolyline) (cadgui-entity-kinds)))))  ; both polylines
 
+(test cadgui-hatchedit-action-restyles-a-hatch-pattern
+  ;; Draw a closed rectangle, HATCH it (default pattern ANSI31), then HATCHEDIT the hatch
+  ;; to a new pattern. The entity count is unchanged; only the hatch's pattern changes.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((clicks (list (cadgui-point-line 0 0) (cadgui-point-line 10 10)))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :draw-rectangle))                ; the closed boundary
+    (let* ((clicks (list "P" (cadgui-point-line 5 0) ""))    ; pick it and hatch
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :hatch))
+    (is (= 2 (cadgui-invoke-action :entity-count)))          ; rectangle + hatch
+    (is (member "ANSI31" (cadgui-entity-hatch-patterns) :test #'equal)) ; default pattern
+    ;; restyle: pick the hatch (newest at (5,0)), _P, pattern ANSI37, scale 2, angle 45
+    (let* ((clicks (list (cadgui-point-line 5 0) "ANSI37" "2" "45"))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :hatchedit))
+    (is (= 2 (cadgui-invoke-action :entity-count)))          ; count unchanged (edit in place)
+    (is (member "ANSI37" (cadgui-entity-hatch-patterns) :test #'equal))   ; new pattern set
+    (is (not (member "ANSI31" (cadgui-entity-hatch-patterns) :test #'equal))))) ; old gone
+
 (test cadgui-explode-action-breaks-a-polyline-into-its-segments
   ;; EXPLODE is selection-based. An open 3-vertex LWPOLYLINE (0,0)-(5,0)-(5,5) is one
   ;; entity; selecting it (a click on its first span) and exploding replaces it with
