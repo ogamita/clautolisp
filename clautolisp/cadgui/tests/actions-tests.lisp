@@ -634,6 +634,21 @@
         (cadgui-invoke-action :chprop))
       (is (= 1 (fourth (item)))))))                         ; now red (ACI 1)
 
+(test cadgui-change-action-moves-the-nearest-endpoint-to-the-change-point
+  ;; CHANGE (change-point form): a LINE's endpoint NEAREST the change point moves to it.
+  ;; The line (0,0)-(2,0) with change point (3,3): (2,0) is nearer (3,3) than (0,0) is,
+  ;; so (2,0) moves there, leaving (0,0)-(3,3).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 2 0)
+    (let* ((clicks (list "P" (cadgui-point-line 1 0) ""  ; pick the line, end selection
+                         (cadgui-point-line 3 3)))        ; the change point
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :change))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 1 (length pts)))                               ; still one line
+      (is (member '(0d0 0d0 3d0 3d0) pts :test #'equal))))) ; nearest end moved to (3,3)
+
 (test cadgui-join-action-merges-collinear-lines-into-one
   ;; JOIN: two collinear lines (0,0)-(4,0) and (6,0)-(10,0), both on the X axis, merge
   ;; into a single line spanning them all -- (0,0)-(10,0) -- so the count goes 2 -> 1.

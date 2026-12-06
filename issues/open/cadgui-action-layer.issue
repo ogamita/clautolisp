@@ -682,6 +682,17 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   ribbon items on BOTH shells. Verified: cadgui suite 381/381 100% (new test: a ByLayer
   line (ACI 256) CHPROPed _C 1 -> ACI 1, asserted via the display item's fourth
   element); --demo / --mdidemo render still green.
+- DONE (2026-12-06, 2.5.76): the CHANGE MODIFY command as an action -- :change, the
+  seventh niche Modify verb. +cadgui-change-command+ reuses the interactive selection
+  loop (%cadgui-select-then-command), then CHANGE takes a change point (getpoint): for
+  a LINE the endpoint NEAREST the change point moves to it, and for a CIRCLE the
+  distance from its centre to the change point becomes the new radius. (The command's
+  _Properties branch changes colour / layer / etc. like CHPROP.) Reuses cador's
+  %cmd-change. Registered category :modify with sample args '() (interactive,
+  end-of-input safe), Modify/Change bindings across all four GUI namespaces, and menu +
+  ribbon items on BOTH shells. Verified: cadgui suite 383/383 100% (new test: the line
+  (0,0)-(2,0) with change point (3,3) -> (0,0)-(3,3), the nearer end moved); --demo /
+  --mdidemo render still green.
 
 * Where it sits, what it reuses
 
@@ -722,8 +733,8 @@ the alfe protocol as seeds.
       2.5.65; :measure + :setbylayer, 2.5.66; :add-selected, 2.5.67; :pedit +
       the entity-kind query helper, 2.5.68; :convertpoly, 2.5.69; :array-3d, 2.5.70;
       :align, 2.5.71; :overkill, 2.5.72; :xplode, 2.5.73; :rotate3d, 2.5.74; :chprop,
-      2.5.75). Remaining surfaces in design point 1 (grips, fence/lasso selection) are
-      wired as they are built.
+      2.5.75; :change, 2.5.76). Remaining surfaces in design point 1 (grips, fence/lasso
+      selection) are wired as they are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

@@ -583,6 +583,8 @@ private:
         QObject::connect(aRotate3d, &QAction::triggered, this, [] { post_action(":rotate3d"); });
         QAction *aChProp = modify->addAction("Change &Properties");// menu/Modify/ChProp -> :chprop
         QObject::connect(aChProp, &QAction::triggered, this, [] { post_action(":chprop"); });
+        QAction *aChange = modify->addAction("C&hange Point");   // menu/Modify/Change -> :change
+        QObject::connect(aChange, &QAction::triggered, this, [] { post_action(":change"); });
         QAction *aJoin = modify->addAction("&Join");             // menu/Modify/Join -> :join
         QObject::connect(aJoin, &QAction::triggered, this, [] { post_action(":join"); });
         QAction *aDivide = modify->addAction("Di&vide");         // menu/Modify/Divide -> :divide
@@ -672,6 +674,8 @@ private:
         QObject::connect(rRotate3d, &QAction::triggered, this, [] { post_action(":rotate3d"); });
         QAction *rChProp = tb->addAction("Props");         // ribbon/Modify/ChProp -> :chprop
         QObject::connect(rChProp, &QAction::triggered, this, [] { post_action(":chprop"); });
+        QAction *rChange = tb->addAction("Change");        // ribbon/Modify/Change -> :change
+        QObject::connect(rChange, &QAction::triggered, this, [] { post_action(":change"); });
         QAction *rJoin = tb->addAction("Join");            // ribbon/Modify/Join -> :join
         QObject::connect(rJoin, &QAction::triggered, this, [] { post_action(":join"); });
         QAction *rDivide = tb->addAction("Divide");        // ribbon/Modify/Divide -> :divide
@@ -1433,6 +1437,8 @@ private:
         QObject::connect(aRotate3d, &QAction::triggered, this, [this] { postDocAction(":rotate3d"); });
         QAction *aChProp = modify->addAction("Change &Properties");// mdi-menu/Modify/ChProp -> :chprop
         QObject::connect(aChProp, &QAction::triggered, this, [this] { postDocAction(":chprop"); });
+        QAction *aChange = modify->addAction("C&hange Point");  // mdi-menu/Modify/Change -> :change
+        QObject::connect(aChange, &QAction::triggered, this, [this] { postDocAction(":change"); });
         QAction *aJoin = modify->addAction("&Join");            // mdi-menu/Modify/Join -> :join
         QObject::connect(aJoin, &QAction::triggered, this, [this] { postDocAction(":join"); });
         QAction *aDivide = modify->addAction("Di&vide");        // mdi-menu/Modify/Divide -> :divide
@@ -1521,6 +1527,8 @@ private:
         QObject::connect(rRotate3d, &QAction::triggered, this, [this] { postDocAction(":rotate3d"); });
         QAction *rChProp = tb->addAction("Props");      // mdi-ribbon/Modify/ChProp -> :chprop
         QObject::connect(rChProp, &QAction::triggered, this, [this] { postDocAction(":chprop"); });
+        QAction *rChange = tb->addAction("Change");     // mdi-ribbon/Modify/Change -> :change
+        QObject::connect(rChange, &QAction::triggered, this, [this] { postDocAction(":change"); });
         QAction *rJoin = tb->addAction("Join");         // mdi-ribbon/Modify/Join -> :join
         QObject::connect(rJoin, &QAction::triggered, this, [this] { postDocAction(":join"); });
         QAction *rDivide = tb->addAction("Divide");     // mdi-ribbon/Modify/Divide -> :divide

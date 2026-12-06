@@ -349,6 +349,13 @@ changes the selection's COLOUR -- _C then a colour answer (getstring: an ACI num
 1..255, or BYLAYER / BYBLOCK), the trailing \"\" ending the property loop. The general
 command also changes layer, linetype, ltscale, thickness and lineweight the same way
 (option then value). Reuses cador's %cmd-chprop.")
+(defparameter +cadgui-change-command+
+  (%cadgui-select-then-command "CHANGE" "(getpoint)")
+  "The :change action's AutoLISP: the interactive selection loop builds SS, then CHANGE
+takes a change point (getpoint): for a LINE the endpoint NEAREST the change point moves
+to it; for a CIRCLE the distance from its centre to the change point becomes the new
+radius. (The command's _Properties branch changes colour / layer / etc. like CHPROP.)
+Reuses cador's %cmd-change.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -572,6 +579,12 @@ command also changes layer, linetype, ltscale, thickness and lineweight the same
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-chprop-command+))
    :gui-command (lambda () +cadgui-chprop-command+))
+  (cadgui-register-action
+   :change :category :modify
+   :doc "Start the interactive CHANGE command on the active drawing: select objects (click to pick, or drag a window/crossing box), then a change point (getpoint); a LINE's endpoint nearest the change point moves to it, and a CIRCLE's radius becomes the distance from its centre to the change point. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-change-command+))
+   :gui-command (lambda () +cadgui-change-command+))
   (cadgui-register-action
    :join :category :modify
    :doc "Start the interactive JOIN command on the active drawing: select collinear lines (click to pick, or drag a window/crossing box); they merge into one line spanning them all (the first selected line is grown; the others are erased). Returns the new scene entity count."
