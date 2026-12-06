@@ -1,0 +1,251 @@
+(in-package #:clautolisp.cador)
+
+;;;; The undo subsystem (cador-undo-subsystem.issue).
+;;;;
+;;;; Each document keeps an undo history, newest entry first. An entry is
+;;;; (KIND . SNAPSHOT), SNAPSHOT a COPY-DRAWING of the document's drawing
+;;;; taken when the entry was made:
+;;;;
+;;;;   :COMMAND  before a top-level engine command ran outside a group;
+;;;;   :BEGIN    when the outermost group opened (still open);
+;;;;   :GROUP    a closed group: its :BEGIN once the outermost group ends;
+;;;;   :MARK     UNDO Mark.
+;;;;
+;;;; U (UNDO 1) puts the drawing back to the newest :COMMAND / :GROUP /
+;;;; :BEGIN entry, dropping it and every mark above it; UNDO Back to the
+;;;; newest :MARK (everything, when there is none). A restore is
+;;;; RESTORE-DRAWING: the drawing object, and the entities, records and cells
+;;;; that survive, keep their identity, so enames, selection sets and COM
+;;;; wrappers stay valid; an entity created since reads as erased.
+;;;;
+;;;; Groups -- Document.StartUndoMark / EndUndoMark, UNDO BEgin / End -- nest
+;;;; by count: only the outermost pair makes an entry, and UNDOCTL bit 8 is
+;;;; set while one is open. Inside a group no :COMMAND entry is made.
+;;;;
+;;;; SPEC-UNCERTAIN (not probed on the vendors): a nested UNDO BEgin
+;;;; counts (AutoCAD documents it as ending the open group and starting a
+;;;; new one; the issue and SCHMS+ rely on StartUndoMark nesting); the marks
+;;;; inside a group disappear when it closes; U skips over marks; the handle
+;;;; seed is not rolled back; the application's (non-drawing) system
+;;;; variables are not restored; a LISP expression's changes outside any
+;;;; command or group belong to the step of the command before them.
+
+(defparameter *cador-undo-step-limit* 50
+  "How many :COMMAND / :GROUP steps a document keeps (each holds a copy of
+the drawing); the oldest are forgotten beyond it. Marks and the open group
+are always kept.")
+
+(defstruct undo-state
+  (drawing nil)            ; the drawing the history belongs to
+  (entries '())            ; newest first, (KIND . SNAPSHOT)
+  (depth 0)                ; open group nesting
+  (enabled t)              ; UNDO Control All/One (UNDOCTL bit 1)
+  (one nil)                ; UNDO Control One (UNDOCTL bit 2)
+  (auto t)                 ; UNDO Auto (UNDOCTL bit 4)
+  (other-bits 48))         ; the UNDOCTL bits cador does not model (16, 32)
+
+(defun %stored-undoctl (host)
+  (let* ((cell (ignore-errors (cador-sysvar host "UNDOCTL")))
+         (value (and cell (sysvar-cell-value cell))))
+    (if (integerp value) value 53)))
+
+(defun %fresh-undo-state (host)
+  (let ((bits (%stored-undoctl host)))
+    (make-undo-state :drawing (cador-active-drawing host)
+                     :enabled (logtest bits 1)
+                     :one (logtest bits 2)
+                     :auto (logtest bits 4)
+                     :other-bits (logand bits (lognot 15)))))
+
+(defun %undo-state (host)
+  "The current document's UNDO-STATE. A history recorded against another
+drawing object (the document's drawing was replaced) is dropped."
+  (let* ((session (cador-document-session host))
+         (state (doc-session-undo session)))
+    (if (and state (eq (undo-state-drawing state) (cador-active-drawing host)))
+        state
+        (setf (doc-session-undo session) (%fresh-undo-state host)))))
+
+(defun %undo-step-entry-p (entry)
+  (member (car entry) '(:command :group :begin)))
+
+(defun %undo-trim (state)
+  "Forget the oldest :COMMAND / :GROUP entries beyond the step limit."
+  (let ((steps (count-if (lambda (entry) (member (car entry) '(:command :group)))
+                         (undo-state-entries state))))
+    (when (> steps *cador-undo-step-limit*)
+      (let ((excess (- steps *cador-undo-step-limit*)))
+        (setf (undo-state-entries state)
+              (nreverse
+               (remove-if (lambda (entry)
+                            (and (plusp excess)
+                                 (member (car entry) '(:command :group))
+                                 (decf excess)
+                                 t))
+                          (reverse (undo-state-entries state)))))))))
+
+(defun %undo-push (host state kind)
+  (push (cons kind (clautolisp.drawing:copy-drawing (cador-active-drawing host)))
+        (undo-state-entries state))
+  (%undo-trim state))
+
+(defun %undo-restore-to (host state position)
+  "Restore the snapshot of entry POSITION and drop it and every newer entry;
+an open group among them is closed."
+  (let* ((entries (undo-state-entries state))
+         (entry (nth position entries)))
+    (when (find :begin entries :key #'car :end (1+ position))
+      (setf (undo-state-depth state) 0))
+    (setf (undo-state-entries state) (nthcdr (1+ position) entries))
+    (clautolisp.drawing:restore-drawing (cador-active-drawing host) (cdr entry)
+                                        :header-variable-p #'drawing-saved-sysvar-p)
+    t))
+
+;;; --- The operations ---------------------------------------------------
+
+(defun cador-undo-record-command (host name)
+  "Record the undo step of the top-level engine command NAME, about to run.
+UNDO and U are not steps; nothing is recorded inside a group or with UNDO
+disabled."
+  (let ((state (%undo-state host)))
+    (when (and (undo-state-enabled state)
+               (zerop (undo-state-depth state))
+               (not (member name '("UNDO" "U" "REDO") :test #'string-equal)))
+      (when (undo-state-one state)
+        (setf (undo-state-entries state) '()))
+      (%undo-push host state :command))))
+
+(defun cador-undo-begin (host)
+  "Open an undo group (Document.StartUndoMark, UNDO BEgin)."
+  (let ((state (%undo-state host)))
+    (when (undo-state-enabled state)
+      (when (zerop (undo-state-depth state))
+        (%undo-push host state :begin))
+      (incf (undo-state-depth state)))
+    nil))
+
+(defun cador-undo-end (host)
+  "Close an undo group (Document.EndUndoMark, UNDO End); the outermost close
+turns the group into one step. Without an open group, nothing happens."
+  (let ((state (%undo-state host)))
+    (when (plusp (undo-state-depth state))
+      (when (zerop (decf (undo-state-depth state)))
+        (let* ((entries (undo-state-entries state))
+               (position (position :begin entries :key #'car)))
+          (when position
+            (setf (undo-state-entries state)
+                  (cons (cons :group (cdr (nth position entries)))
+                        (nthcdr (1+ position) entries)))
+            (%undo-trim state)))))
+    nil))
+
+(defun cador-undo-mark (host)
+  "UNDO Mark."
+  (let ((state (%undo-state host)))
+    (when (undo-state-enabled state)
+      (%undo-push host state :mark))
+    nil))
+
+(defun cador-undo-marks (host)
+  "The number of marks (UNDOMARKS)."
+  (count :mark (undo-state-entries (%undo-state host)) :key #'car))
+
+(defun cador-undo-steps (host &optional (count 1))
+  "U / UNDO COUNT: undo the COUNT newest steps. Returns how many were undone."
+  (let ((state (%undo-state host))
+        (done 0))
+    (loop repeat count
+          for position = (position-if #'%undo-step-entry-p (undo-state-entries state))
+          while position
+          do (%undo-restore-to host state position)
+             (incf done))
+    done))
+
+(defun cador-undo-back (host)
+  "UNDO Back: undo back to the newest mark, which goes too; with no mark,
+everything recorded. Returns :MARK, :EVERYTHING, or NIL with nothing to undo."
+  (let* ((state (%undo-state host))
+         (entries (undo-state-entries state))
+         (position (position :mark entries :key #'car)))
+    (cond (position (%undo-restore-to host state position) :mark)
+          (entries (%undo-restore-to host state (1- (length entries))) :everything)
+          (t nil))))
+
+(defun cador-undo-control (host mode)
+  "UNDO Control: MODE :ALL, :NONE or :ONE."
+  (let ((state (%undo-state host)))
+    (ecase mode
+      (:all (setf (undo-state-enabled state) t (undo-state-one state) nil))
+      (:one (setf (undo-state-enabled state) t (undo-state-one state) t
+                  (undo-state-entries state) '() (undo-state-depth state) 0))
+      (:none (setf (undo-state-enabled state) nil (undo-state-one state) nil
+                   (undo-state-entries state) '() (undo-state-depth state) 0)))
+    nil))
+
+(defun cador-undoctl (host)
+  "The live UNDOCTL: 1 enabled, 2 one-step, 4 auto, 8 a group is open, plus
+the stored bits cador does not model."
+  (let ((state (%undo-state host)))
+    (logior (undo-state-other-bits state)
+            (if (undo-state-enabled state) 1 0)
+            (if (undo-state-one state) 2 0)
+            (if (undo-state-auto state) 4 0)
+            (if (plusp (undo-state-depth state)) 8 0))))
+
+;;; --- The UNDO and U commands ------------------------------------------
+
+(defun %undo-yes-no-token-p (token)
+  (and (stringp token)
+       (or (string= token "")
+           (%command-option-p token "y" "yes" "n" "no"))))
+
+(defun %cmd-undo (host tokens)
+  "UNDO: Enter the number of operations to undo or
+[Auto/Control/BEgin/End/Mark/Back] <1>."
+  (let ((token (first tokens)))
+    (cond
+      ((or (null tokens) (equal token ""))
+       (cador-undo-steps host 1)
+       (rest tokens))
+      ((or (realp token) (%command-token-number token))
+       (let ((count (if (realp token) token (%command-token-number token))))
+         (cador-undo-steps host (max 0 (round count))))
+       (rest tokens))
+      ((%command-option-p token "be" "begin") (cador-undo-begin host) (rest tokens))
+      ((%command-option-p token "e" "end") (cador-undo-end host) (rest tokens))
+      ((%command-option-p token "m" "mark") (cador-undo-mark host) (rest tokens))
+      ((%command-option-p token "b" "back")
+       (let ((rest (rest tokens)))
+         (if (plusp (cador-undo-marks host))
+             (progn (cador-undo-back host) rest)
+             ;; "This will undo everything. OK? <Y>"
+             (let ((answer (and (%undo-yes-no-token-p (first rest)) (pop rest))))
+               (unless (and answer (%command-option-p answer "n" "no"))
+                 (cador-undo-back host))
+               rest))))
+      ((%command-option-p token "a" "auto")
+       (let ((rest (rest tokens))
+             (state (%undo-state host)))
+         (cond ((%command-option-p (first rest) "on")
+                (setf (undo-state-auto state) t) (rest rest))
+               ((%command-option-p (first rest) "off")
+                (setf (undo-state-auto state) nil) (rest rest))
+               (t (when (equal (first rest) "") (pop rest)) rest))))
+      ((%command-option-p token "c" "control")
+       (let ((rest (rest tokens)))
+         (cond ((%command-option-p (first rest) "a" "all")
+                (cador-undo-control host :all) (rest rest))
+               ((%command-option-p (first rest) "n" "none")
+                (cador-undo-control host :none) (rest rest))
+               ((%command-option-p (first rest) "o" "one")
+                (cador-undo-control host :one) (rest rest))
+               (t (when (equal (first rest) "") (pop rest)) rest))))
+      (t (error "invalid option ~S" token)))))
+
+(defun %cmd-u (host tokens)
+  "U: undo the last step."
+  (cador-undo-steps host 1)
+  tokens)
+
+(define-cador-command "UNDO" '%cmd-undo)
+(define-cador-command "U" '%cmd-u)

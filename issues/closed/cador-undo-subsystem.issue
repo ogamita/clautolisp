@@ -1,0 +1,125 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cador-undo-subsystem — undo groups, marks and rollback in the cador host
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: feature
+#+DATE: 2026-12-04
+#+BRANCH: cador-undo-subsystem
+
+* Context
+
+SCHMS+ (branch =hotfix-pe-crash-script-interrompt-maj-auto=, commit
+=a89a10567=) corrected the test in =schms_transaction_undo_non_interactif=
+(=src-vlx/plateforme.lsp=): outside an undo group (UNDOCTL bit 8 clear) it
+now opens one with =(vla-startundomark doc)= and closes it with
+=(vla-endundomark doc)=; inside a group it places =(command "._undo" "_mark")=
+and rolls back with =(command "._undo" "_back")=, else with =(command-s "._U")=.
+
+Under clautolisp (host cador) every caller now errors out. SCHMS+ pipeline
+107984 / 108048, jobs =test-cad-activex:clautolisp:{linux,windows}=: 10 of 15
+tests are in ERROR/FAIL, all with the same message:
+
+: VLA-OBJECT AutoCAD.Document has no method named STARTUNDOMARK.
+
+(the four =sigfic-cad-activex-migration= migrations, the five
+=transactions= tests, =sigfic-cad-activex/migration-v4-preserve-ancrage-et-calque=).
+The same group passes 15/15 on BricsCAD (job 650147, pipeline 108048).
+Before the correction, the inverted condition sent the "no group" case to
+=(command "._undo" "_mark")=, which cador accepts silently: the tests passed
+by accident.
+
+* Observed gap (clautolisp 2.4.33, --host cador)
+
+#+begin_src lisp
+(vl-load-com)
+(setq d (vla-get-activedocument (vlax-get-acad-object)))
+(vl-catch-all-error-message (vl-catch-all-apply 'vla-startundomark (list d)))
+;; => "VLA-OBJECT AutoCAD.Document has no method named STARTUNDOMARK."
+(vlax-method-applicable-p d 'startundomark)   ; => nil   (BricsCAD/AutoCAD: T)
+(getvar "UNDOCTL")                            ; => 53, constant (sysvar-catalogue.lisp)
+#+end_src
+
+- =Document.StartUndoMark= / =Document.EndUndoMark= are not implemented.
+- =UNDOCTL= is a constant 53: bit 8 (undo group active) never changes, so code
+  cannot detect an open group.
+- No =UNDO= command semantics (=_Begin=, =_End=, =_Mark=, =_Back=) nor =U=:
+  nothing is recorded, nothing is rolled back.
+
+* Expected (AutoCAD / BricsCAD behaviour)
+
+- =StartUndoMark= / =UNDO _Begin= open a group (nestable, counted) and set
+  UNDOCTL bit 8; =EndUndoMark= / =UNDO _End= close it and clear the bit when
+  the outermost group closes.
+- =UNDO _Mark= sets a mark; =UNDO _Back= undoes back to the last mark.
+- =U= (or =UNDO 1=) undoes the last group (or the last command outside groups),
+  restoring the drawing database (entities, xdata, dictionaries/xrecords,
+  sysvars recorded per document).
+- =UNDOMARKS= reports the number of marks.
+
+* Scope / plan
+
+1. Minimal step (unblocks SCHMS+ non-rollback paths): implement
+   =StartUndoMark=/=EndUndoMark= and =UNDO _Begin/_End/_Mark= as group/mark
+   bookkeeping with a dynamic UNDOCTL bit 8 and UNDOMARKS, no database undo
+   yet. The =sigfic-cad-activex-migration= tests only need this.
+2. Full step: record database changes per group (cador already owns the
+   model) and implement =U=, =UNDO _Back=, =UNDO n=. The SCHMS+
+   =transactions= tests (=rollback_groupe_dannulation=, =rollback_checkpoint=,
+   =retourne_valeur_derreur=) need this.
+
+* Validation
+
+- Unit tests in cador for group nesting, UNDOCTL bit 8, marks, U/Back.
+- SCHMS+ =make test-cad-activex-alfe CAD=clautolisp= on the hotfix branch:
+  same results as BricsCAD (15/15).
+
+* Resolution (clautolisp 2.4.40 / alfe 2.4.40)
+
+Both steps of the plan are in cador/source/undo.lisp.
+
+What is recorded, per document, as snapshots of the drawing (COPY-DRAWING):
+- a :command entry before each top-level engine command outside a group;
+- a :begin entry when the outermost group opens, which becomes a :group
+  when the group closes;
+- a :mark entry for each UNDO _Mark.
+
+Groups and system variables:
+- Document.StartUndoMark / EndUndoMark and UNDO _Begin / _End nest by
+  count.
+- UNDOCTL is live: bit 8 is set while a group is open, and bits 1, 2
+  and 4 follow UNDO _Control and _Auto.
+- UNDOMARKS counts the marks.
+
+Rollback:
+- U, UNDO n and UNDO _Back restore the drawing with the new
+  CLAUTOLISP.DRAWING:RESTORE-DRAWING. _Back goes to the last mark;
+  without a mark it undoes everything, unless answered _No.
+- The restore happens in place. Entities, xdata, dictionaries and
+  xrecords, tables, blocks and the drawing-saved sysvars come back.
+- Surviving entities, records and cells keep their identity, so enames,
+  selection sets and COM wrappers stay valid.
+- Entities created since the step read as erased, and the handle seed
+  never goes back.
+
+History is bounded at 50 command or group steps per document, each
+holding one snapshot (a 20 000-entity drawing copies in about 6 ms).
+
+Tests:
+- cador/tests/undo-tests.lisp: 13 tests;
+- drawing/tests/api-tests.lisp: restore-drawing-puts-back-the-snapshot-in-place.
+
+End to end, on clautolisp-sbcl --host cador:
+- the issue's snippet answers T for vlax-method-applicable-p;
+- UNDOCTL reads 53, then 61 inside the group, then 53;
+- both SCHMS+ transaction paths roll back (group then U, mark then _back).
+
+SPEC-UNCERTAIN points, also recorded in the user manual:
+- nested UNDO _Begin counts, where AutoCAD documents it as ending the
+  open group and starting a new one;
+- U steps over marks;
+- marks inside a group vanish when the group closes;
+- LISP changes outside commands and groups belong to the previous
+  command's step.
+
+Still to run: the SCHMS+ make test-cad-activex-alfe CAD=clautolisp
+validation on pjb's machine.

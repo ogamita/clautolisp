@@ -511,14 +511,20 @@ really is the implementation this file names for it. NIL otherwise."
              (return (pathname located)))))))))
 
 (defun evaluate-load-onfailure (object)
+  ;; A function -- an object, or a symbol naming one -- is called, as the
+  ;; documentation says; a symbol that names NO function is returned as it
+  ;; is: AutoCAD 2022 answered (load "missing" 'sym), SYM undefined, with SYM
+  ;; itself (sunset campaign B6), where this used to fail calling it.
   (cond
     ((null object) nil)
     ((or (typep object 'autolisp-subr)
          (typep object 'clautolisp.autolisp-runtime:autolisp-usubr))
      (call-autolisp-function object))
     ((typep object 'autolisp-symbol)
-     (call-autolisp-function
-      (resolve-autolisp-function-designator object)))
+     (let ((fn (ignore-errors (resolve-autolisp-function-designator object))))
+       (if fn
+           (call-autolisp-function fn)
+           object)))
     (t
      object)))
 
@@ -738,17 +744,23 @@ TRUSTEDPATHS to trust it."
     (when encoding-supplied-p
       (%dispatch-load-encoding-diagnostic encoding-string))
     (cond
+      ;; A missing file, measured (sunset campaign B6, 2026-11-17): an error
+      ;; on all three products, leaving ERRNO 0; AutoCAD returns ONFAILURE
+      ;; instead when one is given (a quoted symbol as the symbol), BricsCAD
+      ;; ignores ONFAILURE and signals anyway.
       ((null resolved)
-       (set-autolisp-errno 73)
-       (if onfailure-supplied-p
-           (evaluate-load-onfailure onfailure)
+       (if (and onfailure-supplied-p (not (%bricscad-product-p)))
+           (progn (set-autolisp-errno 0)
+                  (evaluate-load-onfailure onfailure))
            (call-with-autolisp-error-handler
             (lambda ()
-              (signal-builtin-host-error
-               :load-file-not-found
-               "LOAD"
-               "LOAD could not locate ~A."
-               value)))))
+              (error (clautolisp.autolisp-runtime:autolisp-runtime-error-class-for-code
+                      :load-file-not-found)
+                     :code :load-file-not-found
+                     :errno 0
+                     :message (format nil "LOAD could not locate ~A." value)
+                     :details (list :builtin "LOAD" value)
+                     :call-stack (current-autolisp-call-stack))))))
       ;; A .lap is a host FASL: hand it to the host loader rather than to
       ;; the AutoLISP reader. It must be tried BEFORE the unsupported-type
       ;; branch below, and it is deliberately NOT listed there: .vlx and
@@ -928,9 +940,11 @@ explicitly.~%"))
                   :function function :arguments arg-list)
                  clautolisp.autolisp-runtime:*autolisp-catch-stack*)))
   (handler-case
-      (let ((result (apply #'call-autolisp-function function arg-list)))
-        (set-autolisp-errno 0)
-        result)
+      ;; A successful call leaves ERRNO as the called function left it: on
+      ;; AutoCAD the 36 / 47 / 8 a failed ENTMAKE / ENTNEXT sets survive the
+      ;; VL-CATCH-ALL-APPLY around it (sunset campaign B9, 2026-11-16). This
+      ;; used to reset it to 0.
+      (apply #'call-autolisp-function function arg-list)
     (autolisp-termination (condition)
       ;; (exit) and (quit) are catchable by VL-CATCH-ALL-APPLY on
       ;; AutoCAD and BricsCAD: the vendor implementations signal a
@@ -2984,7 +2998,7 @@ an append to an existing file (probe-open-encoding, jobs 16968316289 and
 
 (defun %open-file-stream (path direction if-exists if-does-not-exist
                           external-format read-policy encoding-string mode-string
-                          &optional ccs-string)
+                          &optional ccs-string input-replacement)
   "The host stream OPEN hands back, or NIL. Plain
 OPEN-WITH-EXTERNAL-FORMAT, except under the AutoCAD dialects where three
 measured behaviours of AutoCAD 2022 (LISPSYS 1 / 2; E1 job 16980926802,
@@ -3001,14 +3015,18 @@ Under the Windows BricsCAD dialects, a \",ccs=UTF-8\" / \",ccs=UTF-16LE\"
 mode suffix writes the BOM first on \"w\" (and on an \"a\" that creates the
 file), as BricsCAD V25 does: %OPEN-CCS-WRITES-BOM-P. BricsCAD's positional
 encoding argument was measured to write none (probe-open-encoding), and the
-clautolisp / lax / strict behaviour is unchanged."
-  (flet ((plain (format)
+clautolisp / lax / strict behaviour is unchanged.
+
+INPUT-REPLACEMENT (-Ereplacement-in, already resolved: a character,
+:LOW-BYTE, or NIL to signal) applies to the ordinary :INPUT case only."
+  (flet ((plain (format &optional input-replacement)
            (clautolisp.autolisp-reader:open-with-external-format
             path
             :direction direction
             :if-exists if-exists
             :if-does-not-exist if-does-not-exist
-            :external-format format)))
+            :external-format format
+            :input-replacement input-replacement)))
     (cond
       ((and (eq read-policy :unicode) (eq direction :input))
        (multiple-value-bind (format skip-bom-p)
@@ -3045,6 +3063,19 @@ clautolisp / lax / strict behaviour is unchanged."
          (when stream
            (write-char (code-char #xFEFF) stream))
          stream))
+      ((eq direction :input)
+       ;; -Ereplacement-in: only here, where the read would signal; the two
+       ;; AutoCAD branches above are measured decodings and never do.
+       (handler-bind
+           ((clautolisp.autolisp-reader:input-bytes-replaced
+              (lambda (condition)
+                (clautolisp.autolisp-runtime:emit-encoding-replacement-in-warning
+                 "OPEN"
+                 (clautolisp.autolisp-reader:input-bytes-replaced-pathname condition)
+                 (clautolisp.autolisp-reader:input-bytes-replaced-count condition)
+                 (clautolisp.autolisp-reader:input-bytes-replaced-external-format condition)
+                 (clautolisp.autolisp-reader:input-bytes-replaced-replacement condition)))))
+         (plain external-format input-replacement)))
       (t (plain external-format)))))
 
 (defun builtin-open (filename mode &optional encoding)
@@ -3136,17 +3167,24 @@ clautolisp / lax / strict behaviour is unchanged."
                   "OPEN blocked: ~A is a gated file in an untrusted ~
 location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
                   path-string))))))
+        ;; -Ereplacement-in, resolved OUTSIDE the handler below: a value
+        ;; naming no policy is an AutoLISP error naming the variable, not a
+        ;; failed OPEN.
+        (let ((input-replacement
+                (and (eq direction :input)
+                     (clautolisp.autolisp-runtime:input-replacement-argument
+                      (clautolisp.autolisp-runtime:resolve-encoding-replacement-in)))))
         (handler-case
             (let ((stream (%open-file-stream path direction if-exists if-does-not-exist
                                              external-format read-policy
                                              encoding-string mode-string
-                                             ccs-encoding-string)))
+                                             ccs-encoding-string input-replacement)))
               (if stream
                   (errno-and-return 0 (make-autolisp-file stream path-string raw-mode-string
                                                                      external-format))
                   (errno-and-return 22 nil)))
           (error ()
-            (errno-and-return 22 nil)))))))
+            (errno-and-return 22 nil))))))))
 
 (defun resolve-existing-file (filename support-paths)
   ;; AutoLISP's `findfile` and `findtrustedfile` accept both absolute
@@ -3720,7 +3758,7 @@ contributes none -- there is nothing for us to check."
          (and format (list format)))))))
 
 (defun %encoding-replacement-sysvar-value ()
-  "The host's CLAUTOLISPENCODINGREPLACEMENT system variable (a string), or NIL
+  "The host's CLAUTOLISPENCODINGREPLACEMENTOUT system variable (a string), or NIL
 when the host has none (--host nihil)."
   (let ((value (let ((clautolisp.autolisp-runtime:*internal-sysvar-read* t))
                  (ignore-errors
@@ -3728,6 +3766,19 @@ when the host has none (--host nihil)."
                                clautolisp.autolisp-runtime:+encoding-replacement-sysvar+)))))
     (cond ((typep value 'autolisp-string) (autolisp-string-value value))
           ((stringp value) value))))
+
+(defun %encoding-replacement-in-sysvar-value ()
+  "The host's CLAUTOLISPENCODINGREPLACEMENTIN system variable (a string), or
+NIL when the host has none (--host nihil)."
+  (let ((value (let ((clautolisp.autolisp-runtime:*internal-sysvar-read* t))
+                 (ignore-errors
+                  (host-getvar (%sysvar-host (current-evaluation-host))
+                               clautolisp.autolisp-runtime:+encoding-replacement-in-sysvar+)))))
+    (cond ((typep value 'autolisp-string) (autolisp-string-value value))
+          ((stringp value) value))))
+
+(setf clautolisp.autolisp-runtime:*encoding-replacement-in-sysvar-reader*
+      '%encoding-replacement-in-sysvar-value)
 
 (defun %first-unencodable-format (character formats)
   (find-if-not (lambda (format)
@@ -5644,12 +5695,16 @@ most recent first."
 ;;; reaches the methods in cador/source/entity-api.lisp.
 
 (defun require-ename (object operator-name)
+  ;; A bad argument on both products, leaving ERRNO 0 -- (entget nil),
+  ;; (entupd nil) measured by the sunset campaign's B9 -- not the 4 the
+  ;; :INVALID-* codes map to.
   (unless (typep object 'autolisp-ename)
-    (signal-builtin-argument-error
-     :invalid-ename
-     operator-name
-     "~A expects an ENAME, got ~S."
-     operator-name object))
+    (error (clautolisp.autolisp-runtime:autolisp-runtime-error-class-for-code :invalid-ename)
+           :code :invalid-ename
+           :errno 0
+           :message (format nil "~A expects an ENAME, got ~S." operator-name object)
+           :details (list :builtin operator-name operator-name object)
+           :call-stack (current-autolisp-call-stack)))
   object)
 
 (defun builtin-entget (ename &optional applist)
@@ -5673,11 +5728,41 @@ most recent first."
   ;; Documented to set ERRNO on failure. Code 31 = "Attempt to
   ;; modify deleted entity" / 2 for unknown ename. We use 2 as
   ;; the conservative shared code when the host returns nil.
+  ;;
+  ;; Data without its (-1 . ename) entry -- or nil -- is not an error on the
+  ;; products: ENTMOD returns nil, leaving ERRNO 47 on AutoCAD and 0 on
+  ;; BricsCAD, and 0 on both for nil (sunset campaign B9).
   (require-proper-list data "ENTMOD")
-  (let ((result (host-entmod (current-evaluation-host) data)))
-    (if result
-        (errno-and-return 0 result)
-        (errno-and-return 2 nil))))
+  (cond
+    ((null data) (errno-and-return 0 nil))
+    ((not (find-if (lambda (pair)
+                     (and (consp pair) (eql (car pair) -1)
+                          (typep (cdr pair) 'autolisp-ename)))
+                   data))
+     (errno-and-return (if (%bricscad-product-p) 0 47) nil))
+    (t
+     (let ((result (host-entmod (current-evaluation-host) data)))
+       (if result
+           (errno-and-return 0 result)
+           (errno-and-return 2 nil))))))
+
+(defun %bricscad-product-p ()
+  "True when the current dialect's product is BricsCAD."
+  (eq :bricscad (ignore-errors
+                 (clautolisp.autolisp-reader:autolisp-dialect-product
+                  (clautolisp.autolisp-runtime:current-evaluation-dialect)))))
+
+(defun %entmake-failure-errno ()
+  "The ERRNO a refused ENTMAKE / ENTMAKEX leaves, as measured (sunset campaign
+B9, probe-entity-access.lsp): AutoCAD 30 for data without a type, 36 for an
+unknown type, 47 for a missing required group (a LINE without its points);
+BricsCAD 0 for all. A dialect without a product follows AutoCAD."
+  (if (%bricscad-product-p)
+      0
+      (case clautolisp.autolisp-runtime:*entmake-failure-reason*
+        (:no-type 30)
+        (:missing-group 47)
+        (t 36))))
 
 (defun builtin-entmake (data)
   ;; Documented to set ERRNO on failure. Code 36 = "Bad entity type".
@@ -5695,7 +5780,7 @@ most recent first."
     (cond
       ((typep result 'autolisp-string) (errno-and-return 0 result))
       (result (errno-and-return 0 data))
-      (t (errno-and-return 36 nil)))))
+      (t (errno-and-return (%entmake-failure-errno) nil)))))
 
 (defun builtin-entmakex (data)
   ;; Same ERRNO contract as ENTMAKE, but the return value is the new
@@ -5705,7 +5790,7 @@ most recent first."
   (let ((result (host-entmakex (current-evaluation-host) data)))
     (if result
         (errno-and-return 0 result)
-        (errno-and-return 36 nil))))
+        (errno-and-return (%entmake-failure-errno) nil))))
 
 (defun builtin-entdel (ename)
   ;; Not in the canonical ERRNO :coupled list; reset on success only.
@@ -5725,10 +5810,14 @@ most recent first."
   (host-entlast (current-evaluation-host)))
 
 (defun builtin-entnext (&optional ename)
-  ;; (entnext) returning nil at end-of-list is not an error; do
-  ;; not touch ERRNO.
-  (host-entnext (current-evaluation-host)
-                (and ename (require-ename ename "ENTNEXT"))))
+  ;; (entnext ENAME) past the last entity is nil on both products, and
+  ;; leaves ERRNO 8 on AutoCAD, 0 on BricsCAD (sunset campaign B9). (entnext)
+  ;; with no entity at all is not an error: ERRNO untouched.
+  (let ((result (host-entnext (current-evaluation-host)
+                              (and ename (require-ename ename "ENTNEXT")))))
+    (if (and ename (null result))
+        (errno-and-return (if (%bricscad-product-p) 0 8) nil)
+        result)))
 
 (defun builtin-handent (handle-string)
   ;; Documented failure code 13 = "Invalid handle".
@@ -5749,6 +5838,46 @@ most recent first."
   object)
 
 ;;; --- Phase 11: selection-set builtins -----------------------------
+
+(defun %ssget-filter-errno (filter)
+  "The ERRNO AutoCAD leaves for a malformed -4 grouping in the SSGET FILTER,
+or NIL when it is well formed -- measured by the sunset campaign's B9
+(probe-entity-access.lsp, 2026-11-16): a group left open 56, an unknown
+operator 58, a closer without its opener 59, a NOT without exactly one
+operand 61. Relational -4 operators (\"<\", \"<=\", \"=\" ...) take the next
+pair as their operand; only \"<NAME\" / \"NAME>\" with a NAME of letters
+group."
+  (let ((stack '()))                    ; (OPERATOR . OPERAND-COUNT) frames
+    (flet ((operand () (when stack (incf (cdr (first stack)))))
+           (word-p (s) (and (plusp (length s)) (every #'alpha-char-p s))))
+      (loop with pairs = filter
+            while pairs
+            do (let* ((pair (pop pairs))
+                      (value (and (consp pair) (eql (car pair) -4)
+                                  (typep (cdr pair) 'autolisp-string)
+                                  (string-upcase (autolisp-string-value (cdr pair))))))
+                 (cond
+                   ((null value) (operand))
+                   ((and (> (length value) 1) (char= #\< (char value 0))
+                         (word-p (subseq value 1)))
+                    (let ((op (subseq value 1)))
+                      (unless (member op '("AND" "OR" "XOR" "NOT") :test #'string=)
+                        (return-from %ssget-filter-errno 58))
+                      (push (cons op 0) stack)))
+                   ((and (> (length value) 1) (char= #\> (char value (1- (length value))))
+                         (word-p (subseq value 0 (1- (length value)))))
+                    (let ((op (subseq value 0 (1- (length value)))))
+                      (unless (member op '("AND" "OR" "XOR" "NOT") :test #'string=)
+                        (return-from %ssget-filter-errno 58))
+                      (unless (and stack (string= op (car (first stack))))
+                        (return-from %ssget-filter-errno 59))
+                      (when (and (string= op "NOT") (/= 1 (cdr (first stack))))
+                        (return-from %ssget-filter-errno 61))
+                      (pop stack)
+                      (operand)))
+                   ;; a relational operator: the next pair is its operand
+                   (t (pop pairs) (operand)))))
+      (and stack 56))))
 
 (defun builtin-ssget (&rest arguments)
   ;; (ssget)                   -> interactive (host-not-supported)
@@ -5788,6 +5917,12 @@ most recent first."
       (t
        (setf mode (first arguments)
              filter (second arguments))))
+    ;; A malformed -4 grouping selects nothing on either product: nil,
+    ;; with AutoCAD's ERRNO (56-61), BricsCAD's 0 (sunset campaign B9).
+    (let ((bad (and (consp filter) (%ssget-filter-errno filter))))
+      (when bad
+        (return-from builtin-ssget
+          (errno-and-return (if (%bricscad-product-p) 0 bad) nil))))
     (let ((result (if points
                       (host-ssget host filter :mode mode :points points)
                       (host-ssget host filter :mode mode))))
@@ -11483,11 +11618,113 @@ under it. A list of strings, nil when the key is absent or empty."
 
 (defun builtin-setcfg (path value)
   ;; (setcfg path value) — write a value into AppData. Returns
-  ;; the new value on success.
+  ;; the new value on success. AutoCAD only writes under its AppData section:
+  ;; (setcfg "NoSuchSection/x" "v") is nil there, while BricsCAD stores it
+  ;; (sunset campaign B8, probe-host-fns.lsp, 2026-11-16).
   (let* ((k (autolisp-string-value (require-string path "SETCFG")))
          (v (require-string value "SETCFG")))
-    (setf (gethash k *acad-cfg*) v)
-    v))
+    (if (and (not (%bricscad-product-p))
+             (not (and (>= (length k) 8) (string-equal "AppData/" k :end2 8))))
+        nil
+        (progn (setf (gethash k *acad-cfg*) v)
+               v))))
+
+;;; --- ARXLOAD / ARXUNLOAD, VL-VBALOAD / VL-VBARUN --------------------------
+;;;
+;;; clautolisp loads no ARX module and has no VBA, so every load fails; what
+;;; matters is HOW, as the products answered a missing module / project /
+;;; macro (sunset campaign B7, probe-arx-vba.lsp, 2026-11-16):
+;;;
+;;;                           AutoCAD 2022                 BricsCAD
+;;;   ARXLOAD missing         error, ERRNO 93; with        error, ONFAILURE
+;;;                           ONFAILURE: that, ERRNO 93    ignored
+;;;   ARXUNLOAD not loaded    likewise, ERRNO 94           likewise
+;;;   VL-VBALOAD missing      error (no VBA in batch)      nil
+;;;   VL-VBARUN missing       T                            nil
+
+(defun %arx-failure (operator errno file onfailure onfailure-p)
+  (cond ((%bricscad-product-p)
+         (clautolisp.autolisp-runtime:signal-autolisp-runtime-error-errno 0 :builtin-error "~A failed" operator))
+        (onfailure-p (errno-and-return errno onfailure))
+        (t (clautolisp.autolisp-runtime:signal-autolisp-runtime-error-errno errno :builtin-error
+                                                "~A failed: ~S" operator file))))
+
+(defun builtin-arxload (file &optional (onfailure nil onfailure-p))
+  (%arx-failure "ARXLOAD" 93 (autolisp-string-value (require-string file "ARXLOAD"))
+                onfailure onfailure-p))
+
+(defun builtin-arxunload (file &optional (onfailure nil onfailure-p))
+  (%arx-failure "ARXUNLOAD" 94 (autolisp-string-value (require-string file "ARXUNLOAD"))
+                onfailure onfailure-p))
+
+(defun builtin-vl-vbaload (file)
+  (require-string file "VL-VBALOAD")
+  (if (%bricscad-product-p)
+      nil
+      (clautolisp.autolisp-runtime:signal-autolisp-runtime-error-errno 0 :builtin-error
+                                           "VL-VBALOAD: no VBA is available")))
+
+(defun builtin-vl-vbarun (macro)
+  (require-string macro "VL-VBARUN")
+  (if (%bricscad-product-p) nil (autolisp-true)))
+
+;;; --- CVUNIT --------------------------------------------------------------
+;;;
+;;; (cvunit VALUE FROM TO): VALUE (a number or a 2D / 3D point) from unit FROM
+;;; to unit TO, or nil when a unit is unknown or the two are not of one kind.
+;;; AutoCAD reads acad.unt; clautolisp carries the common units of that file
+;;; here -- length, angle, temperature, mass, time. Measured (sunset campaign
+;;; B8, probe-host-fns.lsp, 2026-11-16): AutoCAD 100 celsius -> fahrenheit
+;;; 212.0, 0 celsius -> kelvin 273.15, 1 inch -> mm 25.4, a point converted
+;;; element by element, inch -> kilogram and an unknown unit nil. BricsCAD
+;;; answers nil for the temperature (offset) units; its macOS build converts
+;;; lengths (its Windows build answered nil even for inch -> mm, which is not
+;;; followed).
+
+(defparameter *cvunit-units*
+  ;; (NAMES KIND FACTOR &optional OFFSET): base = value * FACTOR + OFFSET
+  `((("mm" "millimeter" "millimeters" "millimetre" "millimetres") :length 1/1000)
+    (("cm" "centimeter" "centimeters" "centimetre" "centimetres") :length 1/100)
+    (("m" "meter" "meters" "metre" "metres") :length 1d0)
+    (("km" "kilometer" "kilometers" "kilometre" "kilometres") :length 1000d0)
+    (("micron" "microns") :length 1d-6)
+    (("in" "inch" "inches") :length 254/10000)
+    (("ft" "foot" "feet") :length 3048/10000)
+    (("yd" "yard" "yards") :length 9144/10000)
+    (("mi" "mile" "miles") :length 1609344/1000)
+    (("radian" "radians" "rad") :angle 1d0)
+    (("degree" "degrees" "deg") :angle ,(/ pi 180d0))
+    (("grad" "grads" "gradian" "gradians") :angle ,(/ pi 200d0))
+    (("circle" "circles" "revolution" "revolutions") :angle ,(* 2 pi))
+    (("kelvin") :temperature 1)
+    (("celsius" "centigrade") :temperature 1 27315/100)
+    (("fahrenheit") :temperature 5/9 ,(- 27315/100 (* 32 5/9)))
+    (("rankine") :temperature 5/9)
+    (("gram" "grams" "g") :mass 0.001d0)
+    (("kilogram" "kilograms" "kg") :mass 1d0)
+    (("pound" "pounds" "lb") :mass 0.45359237d0)
+    (("second" "seconds" "sec") :time 1d0)
+    (("minute" "minutes" "min") :time 60d0)
+    (("hour" "hours" "hr") :time 3600d0)
+    (("day" "days") :time 86400d0)))
+
+(defun %cvunit-unit (name)
+  (find-if (lambda (unit) (member name (first unit) :test #'string-equal)) *cvunit-units*))
+
+(defun builtin-cvunit (value from to)
+  (let ((a (%cvunit-unit (autolisp-string-value (require-string from "CVUNIT"))))
+        (b (%cvunit-unit (autolisp-string-value (require-string to "CVUNIT")))))
+    (when (and a b (eq (second a) (second b))
+               (not (and (eq (second a) :temperature) (%bricscad-product-p))))
+      ;; In exact rationals, floated at the end: AutoCAD's 100 celsius ->
+      ;; fahrenheit is exactly 212.0.
+      (flet ((convert (x)
+               (let ((base (+ (* (rational x) (rational (third a))) (rational (or (fourth a) 0)))))
+                 (coerce (/ (- base (rational (or (fourth b) 0))) (rational (third b)))
+                         'double-float))))
+        (cond ((realp value) (convert value))
+              ((and (consp value) (every #'realp value)) (mapcar #'convert value))
+              (t nil))))))
 
 ;;; ---- Stubs (CAD/COM/UI-coupled, no host) ----
 ;;;
@@ -11534,8 +11771,6 @@ under it. A list of strings, nil when the key is absent or empty."
 (defun builtin-vl-vlx-loaded-p (name)  (declare (ignore name)) nil)
 (defun builtin-vl-unload-vlx (name)    (declare (ignore name)) nil)
 (defun builtin-vl-list-exported-functions (&optional name) (declare (ignore name)) nil)
-(defun builtin-vl-vbaload  (file) (declare (ignore file)) nil)
-(defun builtin-vl-vbarun   (proc) (declare (ignore proc)) nil)
 (defun builtin-command-function (&rest arguments)
   ;; The FUNCTION binding of COMMAND / COMMAND-S. A direct call
   ;; (command ...) is still the special form (EVAL-COMMAND-FORM), but on
@@ -11831,7 +12066,9 @@ stub. Used by CORE-BUILTINS to bulk-install the M6 inventory."
     "VL-LAYERSTATES-RESTORE" "VL-LAYERSTATES-SAVE"
     "VL-LAYERSTATES-SETDESCRIPTION" "VL-LAYERSTATES-SETPROPERTYMASK"
     ;; ARX* (5)
-    "ARX" "ARXLOAD" "ARXUNLOAD" "AUTOARXLOAD" "VL-ARX-IMPORT"
+    ;; ARXLOAD / ARXUNLOAD are real (they fail, as the products do for a
+    ;; missing module: BUILTIN-ARXLOAD).
+    "ARX" "AUTOARXLOAD" "VL-ARX-IMPORT"
     ;; ACAD* (6) — ACAD_STRLSORT is a real builtin (pure string-list
     ;; sort, see BUILTIN-ACAD-STRLSORT), so it is NOT in this list.
     "ACAD-POP-DBMOD" "ACAD-PUSH-DBMOD" "ACAD_COLORDLG"
@@ -12529,6 +12766,9 @@ docstring above the def for the upgrade-path reference.")
    (make-core-builtin-subr "VL-REGISTRY-DESCENDENTS" #'builtin-vl-registry-descendents)
    (make-core-builtin-subr "GETCFG"                  #'builtin-getcfg)
    (make-core-builtin-subr "SETCFG"                  #'builtin-setcfg)
+   (make-core-builtin-subr "ARXLOAD"                 #'builtin-arxload)
+   (make-core-builtin-subr "ARXUNLOAD"               #'builtin-arxunload)
+   (make-core-builtin-subr "CVUNIT"                  #'builtin-cvunit)
    ;; misc stubs
    (make-core-builtin-subr "ADS"                     #'builtin-ads)
    (make-core-builtin-subr "INITDIA"                 #'builtin-initdia)

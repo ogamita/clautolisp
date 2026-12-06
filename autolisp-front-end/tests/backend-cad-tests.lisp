@@ -2670,6 +2670,25 @@ fallback step, not the explicit-override steps ahead of it."
     (is (not (uiop:process-alive-p info))
         "the process outlived kill-engine-process")))
 
+(test killed-cad-shutdown-kills-at-once
+  "--cad-exit kill: the CAD alfe launched is killed without its QUIT, at once
+(no natural-exit grace), and a deliberate kill is not a bad shutdown."
+  (let* ((info (uiop:launch-program (list "sleep" "60") :output nil :error-output nil))
+         (start (get-internal-real-time))
+         (outcome (alfe.backend.cad-common::killed-cad-shutdown :bricscad info)))
+    (is (eq :killed outcome))
+    (is (not (uiop:process-alive-p info)))
+    (is (< (/ (- (get-internal-real-time) start) internal-time-units-per-second) 5)
+        "the kill waited for a grace")))
+
+(test shutdown-cad-session-honours-cad-exit-kill
+  "With *CAD-EXIT-MODE* :KILL, SHUTDOWN-CAD-SESSION sends no stop request (no
+protocol needed) and kills the CAD; the default :QUIT keeps the stop."
+  (let ((info (uiop:launch-program (list "sleep" "60") :output nil :error-output nil)))
+    (let ((alfe.backend:*cad-exit-mode* :kill))
+      (is (eq :killed (alfe.backend.cad-common::shutdown-cad-session :bricscad nil info))))
+    (is (not (uiop:process-alive-p info)))))
+
 (test kill-engine-process-allows-natural-exit
   "A CAD that has acknowledged shutdown may still be finishing QUIT."
   (let ((info (uiop:launch-program (list "sh" "-c" "sleep 0.3; exit 0")
@@ -4692,14 +4711,31 @@ process gone (alfe-owned-cad-termination-after-recorded-results)."
                                :drawing-path "C:/job/dessin.dwg"
                                :status-path #p"/w/s" :error-path #p"/w/e")
           (let* ((text (uiop:read-file-string path))
-                 (ready (search "If Not OwnedComIsReady(app, BudgetSecs(30)) Then" text))
+                 (ready (search "If Not OwnedComIsReady(app, BudgetSecs(" text))
                  (capture (search " -Operation Capture -IdentityFile " text))
                  (open (search "app.Documents.Open(dwgFile)" text)))
             ;; identity first: a created CAD that never gets ready can still
             ;; be ended on the failed start (alfe-cad-lifecycle-rules, rule 3)
             (is (and ready capture open (< capture ready open)))
             (is (search "Set state = a.GetAcadState" text))
-            (is (search "COM application did not become quiescent before opening the job drawing" text))))))))
+            (is (search "COM application did not become quiescent before opening the job drawing" text))
+            ;; a CAD that never gets quiescent leaves the windows holding it
+            ;; busy beside the run (alfe-com-open-before-quiescent)
+            ;; -- after a minute of busy, while the CAD is surely alive, and
+            ;; again on the failure
+            (is (search " -Operation Windows -ProcessId " text))
+            (is (search "If Not listed And Timer - started > 60 Then" text))
+            (is (search "ListBusyWindows \"busy-windows.txt\"" text))
+            ;; busy with no dialog: the CAD's own CMDNAMES / CMDACTIVE
+            (is (search "LogBusyState a, \"MINUTE\"" text))
+            (is (search "LogBusyState app, \"END\"" text))
+            (let ((at-end (search "ListBusyWindows \"busy-windows-end.txt\"" text)))
+              (is (and at-end (< ready at-end open))))))))
+    (is (search "'Capture','Finish','Windows'"
+                alfe.backend.cad-common::*owned-cad-process-script*))
+    (is (search "EnumWindows" alfe.backend.cad-common::*owned-cad-process-script*))
+    ;; a dialog's own text says what it asks, not only its title
+    (is (search "EnumChildWindows" alfe.backend.cad-common::*owned-cad-process-script*))))
 
 (test owned-com-ready-windows-mocked-handshake
   "Exercise native VBScript object returns and bounded non-ready outcomes."
@@ -4714,7 +4750,7 @@ process gone (alfe-owned-cad-termination-after-recorded-results)."
                (ready alfe.backend.cad-common::*owned-com-ready-vbs*))
           (with-open-file (out path :direction :output :if-exists :supersede)
             (write-string prefix out)
-            (write-string (subseq ready 0 (search "If Not OwnedComIsReady(app, BudgetSecs(30)) Then" ready)) out)
+            (write-string (subseq ready 0 (search "If Not OwnedComIsReady(app, BudgetSecs(" ready)) out)
             (write-string "result=OwnedComIsReady(app, seconds)
 expected=(scenario=\"ready\")
 If result<>expected Then WScript.Quit 1

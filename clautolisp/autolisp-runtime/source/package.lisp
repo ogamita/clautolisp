@@ -175,6 +175,7 @@
    #:count-usubr-compilation
    #:usubr-site
    #:make-usubr-site
+   #:lambda-source-site
    #:autolisp-usubr-site
    #:usubr-site-call-count
    #:usubr-site-compiled-body
@@ -278,6 +279,8 @@
    #:autolisp-errno
    #:autolisp-runtime-error-errno
    #:signal-autolisp-runtime-error
+   #:signal-autolisp-runtime-error-errno
+   #:*entmake-failure-reason*
    #:*resolve-unbound-function-hook*
    #:*vlax-collection-items-hook*
    #:*com-point-wrap-hook*
@@ -439,6 +442,16 @@
    #:emit-encoding-replacement-warning
    #:*encoding-replacement-warnings-seen*
    #:+encoding-replacement-sysvar+
+   ;; ... and its input counterpart: what a read makes of bytes the encoding
+   ;; cannot decode (-Ereplacement-in).
+   #:parse-encoding-replacement-in
+   #:encoding-replacement-in-policy-name
+   #:resolve-encoding-replacement-in
+   #:emit-encoding-replacement-in-warning
+   #:*encoding-replacement-in-warnings-seen*
+   #:+encoding-replacement-in-sysvar+
+   #:*encoding-replacement-in-sysvar-reader*
+   #:input-replacement-argument
    #:*internal-sysvar-read*
    #:*clautolisp-sysvar-warnings-seen*
    ;; `/...' subfolder-recursion warning, platform-gated to Windows

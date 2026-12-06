@@ -123,7 +123,7 @@ the evaluation, and what went to *ERROR-OUTPUT*."
   ;; vl-catch-all-apply catches -- and nothing of the line was written.
   (dolist (dialect '("strict" "autocad-2022" "lax"))
     (multiple-value-bind (file result)
-        (%er-write dialect *er-chr-300* :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT* \"error\")")
+        (%er-write dialect *er-chr-300* :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-OUT* \"error\")")
       (is (and (stringp result) (search "ERROR:" result) (search "U+012C" result))
           "~A: expected a caught AutoLISP error naming U+012C, got ~S" dialect result)
       (is (string= "" file) "~A: nothing may be written, got ~S" dialect file))))
@@ -178,33 +178,33 @@ the evaluation, and what went to *ERROR-OUTPUT*."
 
 (test encoding-replacement-global-overrides-the-dialect
   (is (string= "a#b" (%er-write "strict" *er-a-zhong-b*
-                                :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT* \"#\")")))
+                                :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-OUT* \"#\")")))
   (is (string= "a\\U+4E2Db" (%er-write "autocad-2022" *er-a-zhong-b*
-                                       :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT* \"escape\")")))
+                                       :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-OUT* \"escape\")")))
   ;; A symbol works as well as a string.
   (is (string= "aIb" (%er-write "strict" (coerce (list #\a (code-char 300) #\b) 'string)
-                                :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT* 'best-fit)")))
+                                :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-OUT* 'best-fit)")))
   ;; "error" makes a vendor dialect signal.
   (multiple-value-bind (file result)
       (%er-write "autocad-2022" *er-chr-300*
-                 :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT* \"error\")")
+                 :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-OUT* \"error\")")
     (is (string= "" file))
     (is (search "ERROR:" result))))
 
 (test encoding-replacement-per-situation-global-wins
   (is (string= "a*b" (%er-write "strict" *er-a-zhong-b*
-                                :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT* \"#\"
+                                :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-OUT* \"#\"
                                                 *AUTOLISP-FILE-WRITE-ENCODING-REPLACEMENT* \"*\")")))
   ;; The terminal one does not reach a file.
   (is (string= "a#b" (%er-write "strict" *er-a-zhong-b*
-                                :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT* \"#\"
+                                :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-OUT* \"#\"
                                                 *AUTOLISP-TERMINAL-ENCODING-REPLACEMENT* \"*\")"))))
 
 (test encoding-replacement-invalid-global-is-an-autolisp-error
   (multiple-value-bind (file result)
-      (%er-write "lax" *er-chr-300* :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT* \"question\")")
+      (%er-write "lax" *er-chr-300* :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-OUT* \"question\")")
     (is (string= "" file))
-    (is (and (stringp result) (search "*AUTOLISP-ENCODING-REPLACEMENT*" result))
+    (is (and (stringp result) (search "*AUTOLISP-ENCODING-REPLACEMENT-OUT*" result))
         "got ~S" result)))
 
 (test encoding-replacement-applies-to-every-writer
@@ -235,7 +235,7 @@ the evaluation, and what went to *ERROR-OUTPUT*."
   ;; (open f "w" "(:cp1252 :replacement #\?)") is left to the designator,
   ;; whatever the policy says -- even "error" under --strict.
   (is (string= "?" (%er-write "strict" *er-chr-300*
-                              :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT* \"error\")"
+                              :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-OUT* \"error\")"
                               :open-arguments "\"w\" \"(:cp1252 :replacement #\\\\?)\""))))
 
 (test encoding-replacement-terminal
@@ -269,20 +269,20 @@ the evaluation, and what went to *ERROR-OUTPUT*."
 ;;; --- the clautolisp system variable / environment variable ----------------
 
 (test encoding-replacement-sysvar
-  ;; CLAUTOLISPENCODINGREPLACEMENT decides when no global does ...
+  ;; CLAUTOLISPENCODINGREPLACEMENTOUT decides when no global does ...
   (is (string= "a+b" (%er-write "strict" *er-a-zhong-b*
-                                :prelude "(setvar \"CLAUTOLISPENCODINGREPLACEMENT\" \"+\")")))
+                                :prelude "(setvar \"CLAUTOLISPENCODINGREPLACEMENTOUT\" \"+\")")))
   (is (string= "aIb" (%er-write "clautolisp" (coerce (list #\a (code-char 300) #\b) 'string)
-                                :prelude "(setvar \"CLAUTOLISPENCODINGREPLACEMENT\" \"best-fit\")")))
-  ;; ... the -Ereplacement global wins over it ...
+                                :prelude "(setvar \"CLAUTOLISPENCODINGREPLACEMENTOUT\" \"best-fit\")")))
+  ;; ... the -Ereplacement-out global wins over it ...
   (is (string= "a#b" (%er-write "strict" *er-a-zhong-b*
-                                :prelude "(setvar \"CLAUTOLISPENCODINGREPLACEMENT\" \"+\")
-                                          (setq *AUTOLISP-ENCODING-REPLACEMENT* \"#\")")))
+                                :prelude "(setvar \"CLAUTOLISPENCODINGREPLACEMENTOUT\" \"+\")
+                                          (setq *AUTOLISP-ENCODING-REPLACEMENT-OUT* \"#\")")))
   ;; ... a value naming no policy is an AutoLISP error at the write ...
   (multiple-value-bind (file result)
-      (%er-write "lax" *er-chr-300* :prelude "(setvar \"CLAUTOLISPENCODINGREPLACEMENT\" \"question\")")
+      (%er-write "lax" *er-chr-300* :prelude "(setvar \"CLAUTOLISPENCODINGREPLACEMENTOUT\" \"question\")")
     (is (string= "" file))
-    (is (and (stringp result) (search "CLAUTOLISPENCODINGREPLACEMENT" result)) "got ~S" result))
+    (is (and (stringp result) (search "CLAUTOLISPENCODINGREPLACEMENTOUT" result)) "got ~S" result))
   ;; ... and reading it for the write is not the program's use of it: no
   ;; [clautolisp-sysvar] notice under a vendor dialect.
   (multiple-value-bind (file result warnings)
@@ -307,3 +307,114 @@ the evaluation, and what went to *ERROR-OUTPUT*."
     (is (string= "escape" (seeded " ESCAPE ")))
     (is (string= "" (seeded "question")))
     (is (string= "" (seeded "")))))
+
+;;;; --- the input replacement (encoding-replacement-in-option.issue) -----
+;;;;
+;;;; -Ereplacement-in / *AUTOLISP-ENCODING-REPLACEMENT-IN* /
+;;;; CLAUTOLISPENCODINGREPLACEMENTIN: what LOAD and OPEN make of bytes their
+;;;; encoding cannot decode. Default: error, as before. The file holds
+;;;; a <E9> b -- E9 starts a UTF-8 sequence that b does not continue.
+
+(defparameter *eri-bad-utf-8* '(97 #xE9 98)
+  "a, a lone E9, b: not UTF-8.")
+
+(defun %eri-run (octets expression &key (dialect "clautolisp") (prelude ""))
+  "Write OCTETS to a file, then evaluate EXPRESSION -- a format control taking
+the file's name -- under DIALECT after PRELUDE, through vl-catch-all-apply.
+Returns (values RESULT WARNINGS): the value as a CL string (\"ERROR: ...\" for
+an AutoLISP error) and what went to *ERROR-OUTPUT*."
+  (let ((path (namestring (merge-pathnames (format nil "clautolisp-eri-~D.lsp" (random 1000000))
+                                           (uiop:temporary-directory))))
+        (errors (make-string-output-stream)))
+    (with-open-file (out path :direction :output :if-exists :supersede
+                              :element-type '(unsigned-byte 8))
+      (write-sequence (coerce octets '(vector (unsigned-byte 8))) out))
+    (unwind-protect
+         (let ((clautolisp.autolisp-runtime:*enc-diagnostic-stream* (make-broadcast-stream))
+               (clautolisp.autolisp-runtime:*encoding-replacement-in-warnings-seen*
+                (make-hash-table :test 'equal))
+               (*error-output* errors))
+           (reset-autolisp-symbol-table)
+           (let ((result
+                   (%al (format nil "(progn (setq *AUTOLISP-DIALECT* '~A)
+                                       ~A
+                                       (setq r (vl-catch-all-apply
+                                                 (function (lambda () ~A))))
+                                       (if (vl-catch-all-error-p r)
+                                           (strcat \"ERROR: \" (vl-catch-all-error-message r))
+                                           r))"
+                                dialect prelude (format nil expression path)))))
+             (values (if (typep result 'clautolisp.autolisp-runtime:autolisp-string)
+                         (clautolisp.autolisp-runtime:autolisp-string-value result)
+                         result)
+                     (get-output-stream-string errors))))
+      (ignore-errors (delete-file path)))))
+
+(defparameter *eri-read-line*
+  "(progn (setq f (open ~S \"r\" \"UTF-8\")) (setq l (read-line f)) (close f) l)")
+
+(defparameter *eri-load*
+  "(progn (load ~S) eri-v)")
+
+(defun %eri-source (octets)
+  "(setq eri-v \"<OCTETS>\") as bytes."
+  (append (map 'list #'char-code "(setq eri-v \"") octets (map 'list #'char-code "\")")))
+
+(test encoding-replacement-in-default-is-an-error
+  ;; OPEN under the error policy is the host's stream: CCL's UTF-8 decoder
+  ;; never signals (it reads a bad byte as U+FFFD), so there is no error for
+  ;; the policy to leave alone. LOAD decodes through babel on every host.
+  #-ccl
+  (is (eql 0 (search "ERROR: " (%eri-run *eri-bad-utf-8* *eri-read-line*))))
+  (is (eql 0 (search "ERROR: " (%eri-run (%eri-source *eri-bad-utf-8*) *eri-load*))))
+  #-ccl
+  (is (eql 0 (search "ERROR: " (%eri-run *eri-bad-utf-8* *eri-read-line*
+                                          :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-IN* \"error\")")))))
+
+(test encoding-replacement-in-character-and-low-byte
+  (is (equal "a?b" (%eri-run *eri-bad-utf-8* *eri-read-line*
+                             :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-IN* \"?\")")))
+  (is (equal (coerce (list #\a (code-char #xE9) #\b) 'string)
+             (%eri-run *eri-bad-utf-8* *eri-read-line*
+                       :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-IN* 'low-byte)")))
+  (is (equal "a#b" (%eri-run (%eri-source *eri-bad-utf-8*) *eri-load*
+                             :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-IN* \"#\")")))
+  ;; a valid file reads as it always did
+  (is (equal "aeb" (%eri-run '(97 101 98) *eri-read-line*
+                             :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-IN* \"?\")"))))
+
+(test encoding-replacement-in-sysvar
+  (is (equal "a+b" (%eri-run *eri-bad-utf-8* *eri-read-line*
+                             :prelude "(setvar \"CLAUTOLISPENCODINGREPLACEMENTIN\" \"+\")")))
+  ;; the global wins over the system variable
+  (is (equal "a#b" (%eri-run *eri-bad-utf-8* *eri-read-line*
+                             :prelude "(setvar \"CLAUTOLISPENCODINGREPLACEMENTIN\" \"+\")
+                                       (setq *AUTOLISP-ENCODING-REPLACEMENT-IN* \"#\")")))
+  ;; an output-only policy is refused, naming the variable
+  (let ((result (%eri-run *eri-bad-utf-8* *eri-read-line*
+                          :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-IN* \"escape\")")))
+    (is (and (stringp result) (search "*AUTOLISP-ENCODING-REPLACEMENT-IN*" result))
+        "got ~S" result)))
+
+(test encoding-replacement-in-warns-once-per-file-but-not-under-lax
+  (multiple-value-bind (result warnings)
+      (%eri-run *eri-bad-utf-8*
+                "(progn (setq f (open ~S \"r\" \"UTF-8\")) (read-line f) (close f) 1)"
+                :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-IN* \"?\")")
+    (declare (ignore result))
+    (is (search "[encoding-replacement-in]" warnings) "got ~S" warnings)
+    (is (search "OPEN: 1 byte" warnings) "got ~S" warnings))
+  (multiple-value-bind (result warnings)
+      (%eri-run *eri-bad-utf-8* *eri-read-line* :dialect "lax"
+                :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-IN* \"?\")")
+    (is (equal "a?b" result))
+    (is (not (search "[encoding-replacement-in]" warnings)) "got ~S" warnings)))
+
+(test encoding-replacement-in-leaves-the-autocad-decodings-alone
+  ;; Under the AutoCAD dialects at LISPSYS 1 / 2 a source that is not UTF-8
+  ;; is reread as windows-1252 (measured): the policy, which applies only
+  ;; where a read would signal, does not turn E9 into "?" there.
+  (is (equal (coerce (list #\a (code-char #xE9) #\b) 'string)
+             (%eri-run (%eri-source *eri-bad-utf-8*) *eri-load*
+                       :dialect "autocad-2026"
+                       :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-IN* \"?\")"))))

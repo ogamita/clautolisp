@@ -226,6 +226,9 @@ fi
 # runtime DLL is absent from PATH.  Probe the actual compilation pipeline so
 # the failure is actionable instead of appearing later as silent Error 1s.
 mkdir -p "$build"
+# A build directory configured in another location (the checkout was moved
+# or copied) is refused by cmake; discard it whole first.
+sh "$here/reset-stale-cmake-build.sh" "$build" "$lr"
 if [ -f "$build/CMakeCache.txt" ]; then
   cached_compiler="$(sed -nE 's/^CMAKE_C_COMPILER[^=]*=(.*)$/\1/p' "$build/CMakeCache.txt" | head -n 1)"
   if [ -n "$cached_compiler" ] && [ "$cached_compiler" != "$compiler_path" ]; then

@@ -123,6 +123,91 @@ turns into SOURCE-DECODING-ERROR. A U+FFFD the file really contains is kept."
         (when (probe-file path)
           (delete-file path))))))
 
+(test read-file-as-cp1252-decodes-every-byte-like-windows
+  "windows-1252 leaves 0x81 0x8D 0x8F 0x90 0x9D unassigned, but Windows'
+own decoder (MultiByteToWideChar, which BricsCAD and AutoCAD use to read an
+ANSI source) maps them to the C1 controls U+0081 ... U+009D instead of
+refusing them: a UTF-8 file read as windows-1252 -- the closing quote U+201D
+is E2 80 9D -- must load as it does in the CAD, not stop on the 0x9D byte
+(cp1252-unassigned-bytes.issue). Every host, every line-ending variant."
+  (let ((path (merge-pathnames #P"autolisp-reader-cp1252-unassigned.lsp"
+                               (uiop:temporary-directory))))
+    (unwind-protect
+         (progn
+           (with-open-file (stream path :direction :output :if-exists :supersede
+                                        :element-type '(unsigned-byte 8))
+             ;; ; <81 8D 8F 90 9D> CR LF (princ "<E2 80 9D>")
+             (write-sequence
+              (coerce '(59 32 #x81 #x8D #x8F #x90 #x9D 13 10
+                        40 112 114 105 110 99 32 34 #xE2 #x80 #x9D 34 41)
+                      '(vector (unsigned-byte 8)))
+              stream))
+           (dolist (external-format '(:cp1252 (:cp1252 :newline :crlf)))
+             (let ((text (clautolisp.autolisp-reader.internal:decode-and-normalize-file
+                          path :external-format external-format)))
+               (is (equal (list #x81 #x8D #x8F #x90 #x9D)
+                          (map 'list #'char-code (subseq text 2 7)))
+                   "~S: unassigned bytes decoded as ~S" external-format
+                   (map 'list #'char-code (subseq text 2 7)))
+               (is (equal (list #xE2 #x20AC #x9D)
+                          (map 'list #'char-code
+                               (subseq text (- (length text) 5) (- (length text) 2))))
+                   "~S: UTF-8 U+201D decoded as ~S" external-format text))
+             (is (= 1 (length (read-result-objects
+                               (read-forms-from-file
+                                path :external-format external-format)))))))
+      (when (probe-file path)
+        (delete-file path)))))
+
+(test decode-octets-with-replacement-per-byte
+  "The -Ereplacement-in decoder: each byte the encoding cannot decode becomes
+the replacement character, or under :LOW-BYTE its own code point; the rest
+decodes as usual. NIL for an encoding it does not know."
+  (flet ((decode (octets format replacement)
+           (multiple-value-list
+            (clautolisp.autolisp-reader.internal:decode-octets-with-replacement
+             (coerce octets '(vector (unsigned-byte 8))) format replacement))))
+    ;; a <E9> b: E9 opens a sequence b does not continue
+    (is (equal (list "a?b" 1) (decode '(97 #xE9 98) :utf-8 #\?)))
+    (is (equal (list (coerce (list #\a (code-char #xE9) #\b) 'string) 1)
+               (decode '(97 #xE9 98) :utf-8 :low-byte)))
+    ;; a truncated sequence at the end: each of its bytes is replaced
+    (is (equal (list "a??" 2) (decode '(97 #xE2 #x80) :utf-8 #\?)))
+    ;; valid multi-byte text is untouched
+    (is (equal (list (string (code-char #x201D)) 0) (decode '(#xE2 #x80 #x9D) :utf-8 #\?)))
+    ;; a single-octet code page with holes (cp1250 leaves 0x81 unassigned)
+    (is (equal (list "x?" 1) (decode '(120 #x81) :cp1250 #\?)))
+    ;; windows-1252 has none left: 0x9D decodes as Windows does
+    (is (equal (list (string (code-char #x9D)) 0) (decode '(#x9D) :cp1252 #\?)))
+    (is (equal '(nil) (decode '(97) :no-such-codec-xyzzy #\?)))))
+
+(test read-file-with-input-replacement
+  "decode-and-normalize-file honours :INPUT-REPLACEMENT, and signals
+INPUT-BYTES-REPLACED with the count; without it the file is refused."
+  (let ((path (merge-pathnames #P"autolisp-reader-input-replacement.lsp"
+                               (uiop:temporary-directory))))
+    (unwind-protect
+         (progn
+           (with-open-file (stream path :direction :output :if-exists :supersede
+                                        :element-type '(unsigned-byte 8))
+             (write-sequence (coerce '(40 112 114 105 110 99 32 34 #xE9 34 41)
+                                     '(vector (unsigned-byte 8)))
+                             stream))
+           (is (eq :error
+                   (handler-case (progn (read-forms-from-file path :external-format :utf-8)
+                                        :read)
+                     (error () :error))))
+           (let ((count nil))
+             (handler-bind ((clautolisp.autolisp-reader:input-bytes-replaced
+                              (lambda (condition)
+                                (setf count (clautolisp.autolisp-reader:input-bytes-replaced-count condition)))))
+               (is (equal "(princ \"?\")"
+                          (clautolisp.autolisp-reader.internal:decode-and-normalize-file
+                           path :external-format :utf-8 :input-replacement #\?))))
+             (is (eql 1 count))))
+      (when (probe-file path)
+        (delete-file path)))))
+
 ;;; --- preceding-doc (source-aware-defun-documentation) -------------
 
 (test preceding-doc-attaches-to-following-cons-form

@@ -1300,6 +1300,25 @@ file values were copied unconverted, so an ARC of 0..90 degrees from a
 vendor DXF read as ~(51 . 90.0)~ (90 radians), and a saved ARC of
 0..pi/2 opened elsewhere as 0..1.57 degrees.
 
+*** XData in DXF and DWG files
+
+A DXF file stores an object's extended data (XData) as a flat run of
+groups at its end: ~(1001 . "APP")~ opens each application, followed by
+its 1000-1071 groups. ~entget~ reports it, as on AutoCAD and BricsCAD, as
+one trailing cell ~(-3 ("APP" (1000 . ...) ...) ("APP2" ...))~, shown only
+for the applications named in ~entget~'s second argument. cador folds the
+file's run into that cell when it loads a DXF (or a DWG, which goes through
+DXF) -- for entities, block definitions, symbol-table records and objects
+-- and writes it back as 1001 groups when it saves. A table record's
+XData is shown like an entity's: by ~entget~ of its ~tblobjname~ for the
+requested applications only, never by ~tblsearch~ or ~tblnext~. So
+~(ssget "_X" '((-3 ("APP"))))~ and ~(entget e '("APP"))~ see the XData of
+a drawing opened with ~--dwg~ or ~vla-open~, and XData attached with
+~entmod~ survives a save. Up to 2.4.30 the groups stayed flat in the
+entity's list: ~entget~ showed them without being asked, the ~-3~ filter
+matched nothing, and a ~-3~ cell attached at run time was saved as an
+invalid group ~-3~.
+
 *** DXF pointer group codes under cador
 
 cador stores the drawing's object references as handles, but -- like
@@ -1634,6 +1653,36 @@ provides that surface through the host backend:
   translated to the base point, out of model space. A leading ~-~ is
   part of the command's *name* (each console form is defined
   explicitly), unlike the ~.~ / ~_~ prefixes which are modifiers.
+- *Undo groups, marks and U* (since 2.4.40). Each document keeps an undo
+  history:
+  - ~(vla-startundomark doc)~ / ~(vla-endundomark doc)~ and
+    ~(command "._undo" "_begin")~ / ~"_end"~ open and close a group.
+    Groups nest by count: only the outermost pair counts, and ~UNDOCTL~
+    bit 8 is set while one is open.
+  - ~(command "._undo" "_mark")~ places a mark; ~UNDOMARKS~ counts them.
+  - ~(command "._u")~ (or ~"._undo" "1"~, ~"._undo" n~) undoes the last
+    step: a closed group, or else the last top-level command (the
+    commands a LISP command runs make one step with it).
+  - ~(command "._undo" "_back")~ undoes back to the last mark and removes
+    it. With no mark it undoes everything recorded; an optional ~"_No"~
+    answer cancels.
+  - ~UNDO _Control _None~ / ~_One~ / ~_All~ and ~UNDO _Auto~ set ~UNDOCTL~
+    bits 1, 2 and 4.
+
+  An undo restores the drawing database: entities, xdata, dictionaries and
+  xrecords, symbol tables, block definitions, and the system variables
+  saved in the drawing (the application's, such as ~CMDECHO~, are not). A
+  surviving entity keeps its ename, and selection sets still hold it. An
+  entity created since the step reads as erased (~entget~ gives ~nil~).
+  Handles are never reused.
+
+  Each step holds a copy of the drawing, so a document keeps its last 50
+  command or group steps. Marks and the open group are always kept.
+  SPEC-UNCERTAIN (not yet measured on the vendors): nested ~UNDO _Begin~
+  counts, where AutoCAD documents it as closing the open group and
+  opening a new one. Also unmeasured: what ~U~ does at a mark (cador steps
+  over it), and LISP changes made outside any command or group, which
+  belong to the previous command's step.
 - Entity ActiveX *properties* read and write the entity's DXF groups:
   on an entity-backed VLA-object, ~TextString~ / ~TagString~ /
   ~Layer~ / ~Color~ / ~Height~ / ~Rotation~ (radians, the entget
@@ -1977,6 +2026,13 @@ no probing:
                              ~LC_CTYPE~ / ~LANG~). Surfaced to user
                              code as the ~*AUTOLISP-FILE-ENCODING*~
                              global. (The old ~-e~ is gone.)
+                             windows-1252 decodes every byte as
+                             Windows does: the five it leaves
+                             unassigned (0x81, 0x8D, 0x8F, 0x90, 0x9D)
+                             read as the C1 controls U+0081 ...
+                             U+009D, so a UTF-8 file loaded as
+                             windows-1252 loads, garbled, as in the
+                             CAD, rather than stopping.
 - ~-Eterminal ENC~ (~-Eterminal-in~ / ~-Eterminal-out~) :: The
                              encoding of the REPL's own standard
                              input / output / error: clautolisp reopens
@@ -1996,17 +2052,22 @@ no probing:
                              situation wins over it, whatever the order.
                              An unknown ~-E<name>~ is an error listing
                              the situations (~--list-situations~).
-- ~-Ereplacement R~ / ~--encoding-replacement R~ :: What a write puts in
+- ~-Ereplacement-out R~ / ~--encoding-replacement-out R~ :: What a write puts in
                              place of a character its encoding cannot
                              hold. See /Characters the encoding cannot
                              hold/ below. Surfaced as
-                             ~*AUTOLISP-ENCODING-REPLACEMENT*~.
+                             ~*AUTOLISP-ENCODING-REPLACEMENT-OUT*~.
 - ~-Efile-write-replacement R~ / ~--file-write-encoding-replacement R~ :: The
                              same for the files ~open~ makes only
                              (~*AUTOLISP-FILE-WRITE-ENCODING-REPLACEMENT*~).
 - ~-Eterminal-out-replacement R~ / ~--terminal-output-encoding-replacement R~ :: The
                              same for the terminal only
                              (~*AUTOLISP-TERMINAL-ENCODING-REPLACEMENT*~).
+- ~-Ereplacement-in R~ / ~--encoding-replacement-in R~ :: What ~load~ and
+                             ~open~ read in place of bytes their
+                             encoding cannot decode. See /Bytes the
+                             encoding cannot decode/ below. Surfaced as
+                             ~*AUTOLISP-ENCODING-REPLACEMENT-IN*~.
 
 *** Characters the encoding cannot hold
 A file written in windows-1252 -- the vendors' default write -- cannot hold
@@ -2020,7 +2081,7 @@ place (measured 2026-11-03, catalogue cases 535-545):
 | BricsCAD V26 macOS     | ~\U+012C~                  | ~a\U+4E2Db~             |
 
 clautolisp decides with a /replacement policy/, the value R of
-~-Ereplacement~ and of the globals it seeds:
+~-Ereplacement-out~ and of the globals it seeds:
 
 | R           | written in place of the character                                    |
 |-------------+----------------------------------------------------------------------|
@@ -2031,7 +2092,7 @@ clautolisp decides with a /replacement policy/, the value R of
 | ~escape~    | the characters ~\U+XXXX~ (BricsCAD on macOS)                         |
 
 Without the option, the clautolisp system variable
-~CLAUTOLISPENCODINGREPLACEMENT~ decides -- its initial value is the
+~CLAUTOLISPENCODINGREPLACEMENTOUT~ decides -- its initial value is the
 environment variable of the same name, ~""~ (the default) leaving it to the
 dialect -- and then the dialect: each vendor dialect does what its CAD does
 (~--dialect autocad~ keeps the low byte, ~--dialect bricscad~ best-fits on
@@ -2051,7 +2112,7 @@ it and ~vl-catch-all-apply~ catches it. It names the character and the
 encoding, and nothing of the text is written:
 
 #+BEGIN_SRC autolisp
-(setq *AUTOLISP-ENCODING-REPLACEMENT* "error")
+(setq *AUTOLISP-ENCODING-REPLACEMENT-OUT* "error")
 (setq f (open "log.txt" "w"))            ; windows-1252 under --dialect autocad
 (vl-catch-all-apply 'write-line (list (chr 300) f))
 ;; => #<%catch-all-apply-error%>
@@ -2059,14 +2120,14 @@ encoding, and nothing of the text is written:
 #+END_SRC
 
 The policy is read at each write, so a program may change it:
-~(setq *AUTOLISP-ENCODING-REPLACEMENT* "?")~, or ~'escape~ -- a string or
+~(setq *AUTOLISP-ENCODING-REPLACEMENT-OUT* "?")~, or ~'escape~ -- a string or
 a symbol; ~nil~ gives the decision back to the dialect, and a value that names
 no policy is an AutoLISP error at the next write that needs it. The
 per-situation globals ~*AUTOLISP-FILE-WRITE-ENCODING-REPLACEMENT*~ (files
 ~open~ makes) and ~*AUTOLISP-TERMINAL-ENCODING-REPLACEMENT*~ (the terminal)
-come before ~*AUTOLISP-ENCODING-REPLACEMENT*~, and their options before
-~-Ereplacement~, whatever the order on the command line; all of them come
-before ~CLAUTOLISPENCODINGREPLACEMENT~, which a program may also ~setvar~
+come before ~*AUTOLISP-ENCODING-REPLACEMENT-OUT*~, and their options before
+~-Ereplacement-out~, whatever the order on the command line; all of them come
+before ~CLAUTOLISPENCODINGREPLACEMENTOUT~, which a program may also ~setvar~
 (reading it for the write is not the program's use of it: no
 ~[clautolisp-sysvar]~ notice).
 
@@ -2075,8 +2136,48 @@ It applies to ~write-line~, ~write-char~, ~princ~, ~prin1~, ~print~ and
 and on the terminal. An explicit external format that carries its own
 replacement keeps its precedence: ~(open f "w" "(:cp1252 :replacement
 #\\?)")~ writes ~?~ whatever the policy says. A UTF-8 file holds every
-character, so nothing is replaced there. Reading is not concerned: an invalid
-byte sequence in a file read is decoded as described above.
+character, so nothing is replaced there. Reading has a policy of its own,
+~-Ereplacement-in~ (next section).
+
+*** Bytes the encoding cannot decode
+A read can meet bytes that its encoding cannot decode: a lone ~E9~ in a file
+read as UTF-8 (a windows-1252 ~é~), or ~0x81~ in a file read as windows-1250.
+By default ~load~ and ~open~ signal an error, as they always have. The input
+policy R of ~-Ereplacement-in~ (~--encoding-replacement-in~) and of the
+global it seeds, ~*AUTOLISP-ENCODING-REPLACEMENT-IN*~, reads them otherwise,
+one byte at a time:
+
+| R           | read in place of each byte that cannot be decoded            |
+|-------------+--------------------------------------------------------------|
+| one char    | that character, e.g. ~?~                                     |
+| ~error~     | nothing: an AutoLISP error (the default)                     |
+| ~low-byte~  | the character whose code is the byte's value, U+0000-U+00FF  |
+
+Without the option and the global, the clautolisp system variable
+~CLAUTOLISPENCODINGREPLACEMENTIN~ decides -- its initial value is the
+environment variable of the same name, ~""~ (the default) meaning ~error~.
+The input policy is apart from the output one: ~-Ereplacement-out~ does not
+set it, nor it ~-Ereplacement-out~.
+
+#+BEGIN_SRC autolisp
+(setq *AUTOLISP-ENCODING-REPLACEMENT-IN* "?")
+(setq f (open "legacy.txt" "r" "UTF-8"))   ; holds a <E9> b
+(read-line f)                              ; => "a?b"
+#+END_SRC
+
+It applies to the sources ~load~ reads and to the files ~open~ opens for
+reading, wherever the read would otherwise signal. It leaves alone what is
+not an error: windows-1252 decodes every byte (the five it leaves
+unassigned read as U+0081 ... U+009D, as on Windows), and under the AutoCAD
+dialects a source that is not UTF-8 is read as windows-1252 and ~(open f "r"
+"utf8")~ ends at the first bad byte, as AutoCAD does. An explicit external
+format that carries its own replacement keeps its precedence. The terminal is
+not concerned. A file read under a policy other than ~error~ is decoded
+whole when it is opened.
+
+A substitution prints the ~[encoding-replacement-in]~ warning, once per
+builtin and file, under every dialect but ~--lax~: no CAD reads the bytes this
+way (the dialect-warnings annex, ~[encoding-replacement-in]~).
 
 *** Under the AutoCAD dialects, LISPSYS decides
 As on AutoCAD 2021 and later, the default encoding of the source files
@@ -2464,9 +2565,10 @@ command line  >  $CLAUTOLISP_<X>  >  $AUTOLISP_<X>  >  built-in default
 | =-Eterminal= | =$AUTOLISP_TERMINAL_ENCODING= | =$CLAUTOLISP_TERMINAL_ENCODING= | an encoding |
 | =-Eterminal-in= | =$AUTOLISP_TERMINAL_IN_ENCODING= | =$CLAUTOLISP_TERMINAL_IN_ENCODING= | an encoding |
 | =-Eterminal-out= | =$AUTOLISP_TERMINAL_OUT_ENCODING= | =$CLAUTOLISP_TERMINAL_OUT_ENCODING= | an encoding |
-| =-Ereplacement= | =$AUTOLISP_ENCODING_REPLACEMENT= | =$CLAUTOLISP_ENCODING_REPLACEMENT= | one character, error, low-byte, best-fit, escape |
+| =-Ereplacement-out= | =$AUTOLISP_ENCODING_REPLACEMENT_OUT= | =$CLAUTOLISP_ENCODING_REPLACEMENT_OUT= | one character, error, low-byte, best-fit, escape |
 | =-Efile-write-replacement= | =$AUTOLISP_FILE_WRITE_ENCODING_REPLACEMENT= | =$CLAUTOLISP_FILE_WRITE_ENCODING_REPLACEMENT= | as the option |
 | =-Eterminal-out-replacement= | =$AUTOLISP_TERMINAL_OUT_ENCODING_REPLACEMENT= | =$CLAUTOLISP_TERMINAL_OUT_ENCODING_REPLACEMENT= | as the option |
+| =-Ereplacement-in= | =$AUTOLISP_ENCODING_REPLACEMENT_IN= | =$CLAUTOLISP_ENCODING_REPLACEMENT_IN= | one character, error, low-byte |
 
 clautolisp's own options:
 
@@ -2543,11 +2645,16 @@ export of one would change what a run *does*.
   documents opened later in the session. A drawing created from a template
   keeps its entities through a DWG round trip — see /The ActiveX / COM
   object model/ above for why.
-- ~$CLAUTOLISPENCODINGREPLACEMENT~ :: initial value of the system variable
+- ~$CLAUTOLISPENCODINGREPLACEMENTOUT~ :: initial value of the system variable
   of the same name: what a write puts in place of a character its encoding
   cannot hold -- one character, ~error~, ~low-byte~, ~best-fit~ or ~escape~
   (see /Characters the encoding cannot hold/). Empty, or a value naming no
   policy, leaves it to the dialect.
+- ~$CLAUTOLISPENCODINGREPLACEMENTIN~ :: initial value of the system variable
+  of the same name: what ~load~ and ~open~ read in place of bytes their
+  encoding cannot decode -- one character, ~error~ or ~low-byte~ (see /Bytes
+  the encoding cannot decode/). Empty, or a value naming no policy, means
+  ~error~.
 - ~$CLAUTOLISP_REGISTRY_FILE~ :: a file to use as the registry store
   instead of the platform's real one -- the Windows registry, the macOS
   defaults database, or ~$XDG_CONFIG_HOME/clautolisp/registry.sexp~ --
@@ -3846,6 +3953,24 @@ bodies, so an honest program does not approach it, and crossing it means
 the same code is being compiled again and again. If you see it, the
 report is worth making — it is far more likely to be a defect in
 clautolisp than in your program.
+
+**** A lambda compiles once per place in the source
+A ~lambda~ is compiled once for the place where it is written, however it
+reaches the function that calls it. That covers ~(lambda ...)~,
+~(function (lambda ...))~ and ~'(lambda ...)~, inside a compiled function
+or interpreted, at top level or in a loop. Each evaluation still builds
+its own closure, with its own variables. What the closures share is the
+compiled body.
+
+#+BEGIN_SRC autolisp
+(defun f (groups) (mapcar (function (lambda (g) (nth 4 g))) groups))
+(repeat 1100 (f groups))   ; the lambda's body is compiled once
+#+END_SRC
+
+Before clautolisp 2.4.33, the two designator spellings in a compiled
+function, and every spelling in an interpreted loop, were compiled again
+on every evaluation once ~mapcar~ had applied them to 16 elements or
+more. That is the repeated compilation this warning was reporting.
 
 *** ~CLAL-COMPILE-FILE~ / ~CLAL-COMPILE-SYSTEM~ -- compile an application
 ~(clal-compile-file SOURCE [OUTPUT])~ compiles one AutoLISP source file

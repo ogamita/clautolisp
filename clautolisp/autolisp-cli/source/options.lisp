@@ -28,8 +28,8 @@
   (io-encoding      nil)              ; AC  = the `terminal' situation (-Eterminal); mirrored for downstream
   (situation-encodings nil)           ; AC  alist (KEY . canonical-enc): KEY = "all" | "<situation>" | "<situation>/<dir>"
                                       ;     built by the -E<situation>[-<dir>] / --<situation>-encoding family
-  (encoding-replacements nil)         ; AC  alist (KEY . policy-name): KEY = "all" | "file/write" | "terminal/out"
-                                      ;     built by -Ereplacement / -Efile-write-replacement / -Eterminal-out-replacement
+  (encoding-replacements nil)         ; AC  alist (KEY . policy-name): KEY = "all" | "file/write" | "terminal/out" | "in"
+                                      ;     built by -Ereplacement-out / -Efile-write-replacement / -Eterminal-out-replacement / -Ereplacement-in
   ;; The same two tables filled from the ENVIRONMENT (AUTOLISP_ENCODING,
   ;; AUTOLISP_SOURCE_ENCODING, ...; environment.lisp): a layer BELOW the
   ;; command line, so a bare -E on the command line still beats
@@ -66,6 +66,8 @@
   (timeout          nil)              ; A   positive integer
   (ready-timeout    nil)              ; A   --ready-timeout SECS: the CAD's start
                                       ;     (READY), apart from --timeout
+  (cad-exit         :quit)            ; A   --cad-exit {quit,kill}: how a CAD alfe
+                                      ;     started ends after the run
   (verbosity        :info)            ; AC  :debug / :verbose / :info / :warn
   (help-p           nil)              ; AC
   (version-p        nil)              ; AC

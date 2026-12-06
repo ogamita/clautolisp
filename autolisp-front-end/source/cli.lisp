@@ -140,6 +140,7 @@
                 #:cli-options-write-workdir-path
                 #:cli-options-cad-log
                 #:cli-options-ready-timeout
+                #:cli-options-cad-exit
                 #:cli-options-result-files
                 #:cli-options-cleanup-report
                 #:cli-options-main
@@ -191,6 +192,7 @@
            #:cli-options-workdir
            #:cli-options-timeout
            #:cli-options-ready-timeout
+           #:cli-options-cad-exit
            #:cli-options-help-p
            #:cli-options-version-p
            #:cli-options-list-encodings-p
@@ -358,15 +360,20 @@ Dialect, host, encoding:
                          (long forms: --SITUATION-encoding /
                           --SITUATION-{input,output,read,write}-encoding;
                           ENC accepts a -mac/-dos/-unix/-lf/-cr/-crlf suffix.)
-  -Ereplacement R        What a clautolisp write puts in place of a character its
+  -Ereplacement-out R    What a clautolisp write puts in place of a character its
                          encoding cannot hold: one character, or error, low-byte,
                          best-fit, escape (\\U+XXXX); default: the dialect's.
-                         Long form --encoding-replacement. Per situation:
+                         Long form --encoding-replacement-out. Per situation:
                          -Efile-write-replacement / -Eterminal-out-replacement
                          (--file-write-encoding-replacement,
                           --terminal-output-encoding-replacement).
                          Passed to the clautolisp engine; ignored, with a warning,
                          under --autocad/--bricscad (each CAD has its own way).
+  -Ereplacement-in R     What a clautolisp LOAD or OPEN read makes of bytes its
+                         encoding cannot decode: one character, error (the
+                         default) or low-byte (each byte read as U+00XX). Long
+                         form --encoding-replacement-in. Passed to the clautolisp
+                         engine; ignored, with a warning, under --autocad/--bricscad.
 
 CAD-specific options:
   --dwg FILE             Drawing to open before running the script.
@@ -396,6 +403,11 @@ Bootstrap and runtime:
                          60 s in batch mode, 300 s in automation, 420 s under
                          --epure; never less than --timeout.
                          Mirrors $AUTOLISP_READY_WAIT_SECS.
+  --cad-exit {quit,kill} How a CAD alfe started ends after the run. quit (the
+                         default): it is asked to stop and quits by itself.
+                         kill: once the results are recorded it is killed
+                         at once, without quitting -- for a CAD whose exit
+                         crashes. A CAD alfe attached to is only released.
   --no-init, -norc       Skip the user init files, loaded in this order (all
                          that exist): ~/.autolisp, ~/.config/autolisp/init.lsp,
                          ~/.alfe, ~/.config/alfe/init.lsp.
@@ -792,6 +804,18 @@ error rather than silently last-winning."
     :handler (lambda (opts value name)
                (setf (cli-options-ready-timeout opts)
                      (parse-timeout value name))))
+   ;; --cad-exit {quit,kill}: how a CAD alfe started ends after the run
+   ;; (ALFE.BACKEND:*CAD-EXIT-MODE*).
+   (make-option-spec
+    :longs '("--cad-exit") :takes-arg-p t
+    :handler (lambda (opts value name)
+               (setf (cli-options-cad-exit opts)
+                     (cond ((string-equal value "quit") :quit)
+                           ((string-equal value "kill") :kill)
+                           (t (error 'cli-usage-error
+                                     :option name
+                                     :message (format nil "~A expects quit or kill, not ~S"
+                                                      name value)))))))
    (make-option-spec
     :longs '("--dry-run") :takes-arg-p nil
     :handler (lambda (opts value name)
@@ -1853,7 +1877,8 @@ engine."
          (shutdown-error nil)
          (alfe.backend:*recorded-outcome* nil)
          (alfe.backend:*interrupt-requested* nil)
-         (alfe.backend:*forced-shutdown* nil))
+         (alfe.backend:*forced-shutdown* nil)
+         (alfe.backend:*cad-exit-mode* (cli-options-cad-exit options)))
     ;; Everything after the workdir exists is protected: whatever fails --
     ;; a hook, the engine's start, the plan -- the CAD alfe started is shut
     ;; down and the workdir cleaned up (alfe-cad-lifecycle-rules, rule 5).
@@ -2171,14 +2196,16 @@ A report that cannot be written is warned about."
           (log-warn "cli: --cleanup-report ~A cannot be written: ~A" file e))))))
 
 (defun %warn-encoding-replacement-ignored (options backend)
-  "-Ereplacement and its per-situation forms are clautolisp's: a CAD writes an
-unencodable character its own way (AutoCAD the low byte, BricsCAD a best-fit
-or \\U+XXXX; encoding-replacement-character-option), and nothing alfe can pass
-it changes that. Warned, never silently dropped."
+  "-Ereplacement-out, its per-situation forms and -Ereplacement-in are
+clautolisp's: a CAD writes an unencodable character its own way (AutoCAD the
+low byte, BricsCAD a best-fit or \\U+XXXX; encoding-replacement-character-option)
+and decodes a source its own way, and nothing alfe can pass it changes that.
+Warned, never silently dropped."
   (let ((given (clautolisp.autolisp-cli:encoding-replacement-option-arguments options)))
     (when (and given (not (eq (alfe.backend:backend-name backend) :clautolisp)))
-      (log-warn "cli: ~{~A ~A~^ ~} ignored: the ~(~A~) backend writes a character ~
-its encoding cannot hold its own way; the option is clautolisp's."
+      (log-warn "cli: ~{~A ~A~^ ~} ignored: the ~(~A~) backend handles a character ~
+its encoding cannot hold, or a byte it cannot decode, its own way; the option ~
+is clautolisp's."
                 given (alfe.backend:backend-name backend)))))
 
 (defun write-cad-log-if-asked (options backend workdir)

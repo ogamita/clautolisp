@@ -146,6 +146,14 @@ dependency-inversion pattern of *INSTRUMENT-USUBR-HOOK* / *DEBUG-BREAK-HOOK*.")
     :initarg :details
     :initform nil
     :reader autolisp-runtime-error-details)
+   ;; The ERRNO the error leaves, when it is the product's rather than the
+   ;; code's (SETVAR: AutoCAD 22 / 87 / 20, BricsCAD 0 / 20 --
+   ;; setvar-validation-as-measured). NIL: AUTOLISP-RUNTIME-ERROR-ERRNO
+   ;; derives it from the code.
+   (explicit-errno
+    :initarg :errno
+    :initform nil
+    :reader autolisp-runtime-error-explicit-errno)
    (call-stack
     :initarg :call-stack
     :initform nil
@@ -240,6 +248,22 @@ and refused or failed -- the remote CAD said no, a DWG failed to parse."))
 (defun signal-autolisp-runtime-error (code control-string &rest arguments)
   (error (autolisp-runtime-error-class-for-code code)
          :code code
+         :message (apply #'format nil control-string arguments)
+         :details arguments
+         :call-stack (current-autolisp-call-stack)))
+
+(defvar *entmake-failure-reason* nil
+  "Why the host's last ENTMAKE / ENTMAKEX refused its data -- :NO-TYPE,
+:UNKNOWN-TYPE, :MISSING-GROUP, or NIL for another reason -- so the builtin
+leaves the product's ERRNO (AutoCAD 30 / 36 / 47, BricsCAD 0; sunset campaign
+B9). Set by the host before it returns NIL.")
+
+(defun signal-autolisp-runtime-error-errno (errno code control-string &rest arguments)
+  "SIGNAL-AUTOLISP-RUNTIME-ERROR, the error leaving ERRNO (an integer) rather
+than the one its CODE maps to."
+  (error (autolisp-runtime-error-class-for-code code)
+         :code code
+         :errno errno
          :message (apply #'format nil control-string arguments)
          :details arguments
          :call-stack (current-autolisp-call-stack)))
@@ -898,6 +922,7 @@ CONTEXT's session. Returns VALUE."
 (defun autolisp-runtime-error-errno (condition)
   (let ((code (autolisp-runtime-error-code condition)))
     (cond
+      ((autolisp-runtime-error-explicit-errno condition))
       ((eq code :unbound-variable)
        2)
       ((eq code :undefined-function)
@@ -3476,8 +3501,8 @@ PORTABILITY-WARNING-MODE: `:error' signals instead of printing."
 ;;; comes from, in order: the per-situation global
 ;;; (*AUTOLISP-FILE-WRITE-ENCODING-REPLACEMENT* /
 ;;; *AUTOLISP-TERMINAL-ENCODING-REPLACEMENT*), the general
-;;; *AUTOLISP-ENCODING-REPLACEMENT*, then the dialect's default. The CLI's
-;;; -Ereplacement family seeds the globals; user code may SETQ them.
+;;; *AUTOLISP-ENCODING-REPLACEMENT-OUT*, then the dialect's default. The CLI's
+;;; -Ereplacement-out family seeds the globals; user code may SETQ them.
 
 (defparameter *encoding-replacement-policy-names*
   '(("error" . :error) ("low-byte" . :low-byte)
@@ -3545,7 +3570,7 @@ variable, raised where the write needs it."
         ((typep value 'autolisp-symbol) (autolisp-symbol-name value))
         (t (princ-to-string value))))
 
-(defparameter +encoding-replacement-sysvar+ "CLAUTOLISPENCODINGREPLACEMENT"
+(defparameter +encoding-replacement-sysvar+ "CLAUTOLISPENCODINGREPLACEMENTOUT"
   "The clautolisp system variable -- and the environment variable that seeds
 it -- giving the replacement policy when no AutoLISP global does.")
 
@@ -3555,8 +3580,8 @@ it -- giving the replacement policy when no AutoLISP global does.")
   "The replacement policy for SITUATION (:FILE, a stream OPEN made, or
 :TERMINAL), as (values POLICY SOURCE): a CHARACTER, :LOW-BYTE, :BEST-FIT,
 :ESCAPE, or :ERROR to signal. In order: the per-situation global, the
-general *AUTOLISP-ENCODING-REPLACEMENT* (both seeded by the -Ereplacement
-options), SYSVAR-VALUE -- the CLAUTOLISPENCODINGREPLACEMENT system variable,
+general *AUTOLISP-ENCODING-REPLACEMENT-OUT* (both seeded by the -Ereplacement-out
+options), SYSVAR-VALUE -- the CLAUTOLISPENCODINGREPLACEMENTOUT system variable,
 read by the caller from the host, seeded from the environment variable of the
 same name -- and the dialect's default. SOURCE is :GLOBAL, :SYSVAR or
 :DIALECT."
@@ -3565,7 +3590,7 @@ same name -- and the dialect's default. SOURCE is :GLOBAL, :SYSVAR or
                        (:file "*AUTOLISP-FILE-WRITE-ENCODING-REPLACEMENT*")
                        (:terminal "*AUTOLISP-TERMINAL-ENCODING-REPLACEMENT*"))
                      context)
-                    (%encoding-replacement-variable "*AUTOLISP-ENCODING-REPLACEMENT*"
+                    (%encoding-replacement-variable "*AUTOLISP-ENCODING-REPLACEMENT-OUT*"
                                                     context))))
     (cond
       (policy (values policy :global))
@@ -3583,6 +3608,137 @@ same name -- and the dialect's default. SOURCE is :GLOBAL, :SYSVAR or
        (values (dialect-encoding-replacement-default
                 (ignore-errors (current-evaluation-dialect)))
                :dialect)))))
+
+
+;;; --- the input replacement (-Ereplacement-in) ---------------------------
+;;;
+;;; What a read does with bytes its encoding cannot decode: an AutoLISP error
+;;; (the default, and what clautolisp always did), one character in their
+;;; place, or LOW-BYTE -- each such byte read as the code point of the same
+;;; value, U+0000 ... U+00FF. A policy applies only where the read would
+;;; otherwise signal: the AutoCAD dialects' measured decodings (a source that
+;;; is not UTF-8 reread as windows-1252; (open f "r" "utf8") ending at the
+;;; first bad byte) are left alone, and so is an explicit
+;;; (open f "r" "(:utf-8 :replacement #\?)") designator. In order: the
+;;; *AUTOLISP-ENCODING-REPLACEMENT-IN* global (seeded by -Ereplacement-in),
+;;; the CLAUTOLISPENCODINGREPLACEMENTIN system variable (seeded from the
+;;; environment variable of the same name), then :ERROR.
+
+(defparameter *encoding-replacement-in-policy-names*
+  '(("error" . :error) ("low-byte" . :low-byte))
+  "The named policies an input replacement value may give instead of a
+character.")
+
+(defun parse-encoding-replacement-in (text)
+  "The input policy TEXT (a CL string) names: a CHARACTER when TEXT is one
+character, :ERROR / :LOW-BYTE for those words (any case), NIL for an empty
+TEXT, :INVALID for anything else."
+  (cond
+    ((zerop (length text)) nil)
+    ((= 1 (length text)) (char text 0))
+    (t (or (cdr (assoc text *encoding-replacement-in-policy-names* :test #'string-equal))
+           :invalid))))
+
+(defun encoding-replacement-in-policy-name (policy)
+  "POLICY spelt as -Ereplacement-in and the global take it back."
+  (if (characterp policy)
+      (string policy)
+      (car (rassoc policy *encoding-replacement-in-policy-names*))))
+
+(defparameter +encoding-replacement-in-sysvar+ "CLAUTOLISPENCODINGREPLACEMENTIN"
+  "The clautolisp system variable -- and the environment variable that seeds
+it -- giving the input replacement policy when no AutoLISP global does.")
+
+(defvar *encoding-replacement-in-sysvar-reader* nil
+  "A function of no argument returning the host's
+CLAUTOLISPENCODINGREPLACEMENTIN (a string) or NIL; NIL when no host protocol
+is loaded. The runtime does not depend on the host protocol, so the builtins
+install it.")
+
+(defun %encoding-replacement-in-sysvar-value ()
+  "The host's CLAUTOLISPENCODINGREPLACEMENTIN (a string), or NIL when the
+host has none (--host nihil)."
+  (and *encoding-replacement-in-sysvar-reader*
+       (ignore-errors (funcall *encoding-replacement-in-sysvar-reader*))))
+
+(defun resolve-encoding-replacement-in (&key (context (current-evaluation-context))
+                                             (sysvar-value
+                                              (%encoding-replacement-in-sysvar-value)))
+  "The input replacement policy, as (values POLICY SOURCE): a CHARACTER,
+:LOW-BYTE, or :ERROR to signal. In order: the
+*AUTOLISP-ENCODING-REPLACEMENT-IN* global, SYSVAR-VALUE (the
+CLAUTOLISPENCODINGREPLACEMENTIN system variable), then :ERROR. SOURCE is
+:GLOBAL, :SYSVAR or :DEFAULT. A value that names no policy is an AutoLISP
+error naming where it came from."
+  (multiple-value-bind (value boundp)
+      (ignore-errors (lookup-variable
+                      (intern-autolisp-symbol "*AUTOLISP-ENCODING-REPLACEMENT-IN*")
+                      context))
+    (let ((from-global
+            (when (and boundp value)
+              (let ((policy (cond ((typep value 'autolisp-string)
+                                   (parse-encoding-replacement-in (autolisp-string-value value)))
+                                  ((typep value 'autolisp-symbol)
+                                   (parse-encoding-replacement-in (autolisp-symbol-name value)))
+                                  (t :invalid))))
+                (when (eq policy :invalid)
+                  (signal-autolisp-runtime-error
+                   :invalid-encoding-replacement
+                   "*AUTOLISP-ENCODING-REPLACEMENT-IN* is ~A: expected a one-character ~
+string, \"error\" or \"low-byte\" (nil for the default, error)."
+                   (autolisp-princ-to-string-for-message value)))
+                policy))))
+      (cond
+        (from-global (values from-global :global))
+        ((and (stringp sysvar-value)
+              (plusp (length (string-trim " " sysvar-value))))
+         (let ((policy (parse-encoding-replacement-in (string-trim " " sysvar-value))))
+           (when (eq policy :invalid)
+             (signal-autolisp-runtime-error
+              :invalid-encoding-replacement
+              "~A is ~S: expected one character, \"error\" or \"low-byte\" ~
+(\"\" for the default, error)."
+              +encoding-replacement-in-sysvar+ sysvar-value))
+           (values policy :sysvar)))
+        (t (values :error :default))))))
+
+(defun input-replacement-argument (policy)
+  "POLICY as the reader's :INPUT-REPLACEMENT argument: NIL for :ERROR (the
+read keeps its native decoding and signals), else the policy."
+  (if (eq policy :error) nil policy))
+
+(defvar *encoding-replacement-in-warnings-seen* (make-hash-table :test 'equal)
+  "(WHO . FILE) pairs already reported by EMIT-ENCODING-REPLACEMENT-IN-WARNING
+in this run: the notice is once per builtin and file.")
+
+(defun emit-encoding-replacement-in-warning (who path count encoding replacement)
+  "The `[encoding-replacement-in]' notice: WHO (\"LOAD\" or \"OPEN\") read
+COUNT bytes of PATH that ENCODING cannot decode as REPLACEMENT (a character or
+:LOW-BYTE). Once per builtin and file; not under --lax. Honours
+PORTABILITY-WARNING-MODE: `:error' signals instead of printing."
+  (let* ((dialect (ignore-errors (current-evaluation-dialect)))
+         (dialect-name (and dialect
+                            (ignore-errors
+                             (clautolisp.autolisp-reader:autolisp-dialect-name dialect))))
+         (mode (or (and dialect
+                        (ignore-errors
+                         (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                          dialect)))
+                   :warn)))
+    (unless (eq dialect-name :lax)
+      (let ((message (%portability-diagnostic
+                      "encoding-replacement-in" (%portability-warning-location nil)
+                      who count (namestring path)
+                      (string-upcase (princ-to-string encoding))
+                      (if (characterp replacement)
+                          (format nil "~S" (string replacement))
+                          "their own code points (low-byte)")))
+            (key (cons who (namestring path))))
+        (when (eq mode :error)
+          (signal-autolisp-runtime-error :non-portable-construct "~A" message))
+        (unless (gethash key *encoding-replacement-in-warnings-seen*)
+          (setf (gethash key *encoding-replacement-in-warnings-seen*) t)
+          (format *error-output* "~&~A~%" message))))))
 
 (defvar *encoding-replacement-warnings-seen* (make-hash-table :test 'equal)
   "(CALLER . WHO) pairs already reported by EMIT-ENCODING-REPLACEMENT-WARNING
@@ -3687,7 +3843,7 @@ not once per read.")
 
 (defvar *internal-sysvar-read* nil
   "True while clautolisp itself reads one of its own system variables (the
-write builtins reading CLAUTOLISPENCODINGREPLACEMENT): the program did not
+write builtins reading CLAUTOLISPENCODINGREPLACEMENTOUT): the program did not
 use it, so the `[clautolisp-sysvar]' notice is not due.")
 
 (defun emit-clautolisp-sysvar-warning (name &optional vendor-note)
@@ -5320,6 +5476,63 @@ name; a LAMBDA has none and passes NIL."
                                               function-name)
           (return))))))
 
+;;; ONE SITE PER LAMBDA SOURCE, for the closures the transpiler's
+;;; LOAD-TIME-VALUE cannot reach (function-lambda-designator-recompiled-per-
+;;; call). Two ways of reaching EVAL-LAMBDA-FORM had no site:
+;;;
+;;;   - a DESIGNATOR -- (function (lambda ...)) or '(lambda ...) -- which
+;;;     FUNCTION and QUOTE return as the LIST, and which MAPCAR, APPLY and
+;;;     every other caller turn into a closure at the call;
+;;;   - a LAMBDA the INTERPRETER evaluates: a top-level loop, or a DEFUN not
+;;;     yet called often enough to be compiled itself.
+;;;
+;;; Each of those minted a closure whose call count started at zero, and
+;;; MAPCAR over 16 elements or more is enough to take one over the default
+;;; threshold: the host compiler ran once PER EVALUATION -- 1100 times for
+;;; 1100 calls, measured, and the 1001-compilations warning in a SCHMS+ run.
+;;;
+;;; The identity they all have is the SOURCE: the cons after LAMBDA is the
+;;; same object on every evaluation of one form, whether the interpreter
+;;; reaches it, a compiled function quotes it, or a designator carries it.
+;;; Keyed on that, all three share one site -- and with the transpiler's
+;;; own LAMBDA, since it registers the same cons.
+;;;
+;;; WHY A WEAK TABLE, after lambda-in-a-loop-never-compiles avoided one. The
+;;; transpiler could give a compiled LAMBDA a site of its own; nothing can
+;;; give one to a list that reaches MAPCAR as a VALUE, which may also be
+;;; built at run time -- (list 'lambda ...) is a new key on each call, and a
+;;; strong table would keep every one of them. Weak keys are what make
+;;; keying on the source safe, so the cost that issue declined is paid
+;;; here, behind MAKE-WEAK-KEY-EQ-HASH-TABLE. A Lisp it does not know gets
+;;; NIL and the old behaviour (a closure deciding alone), never a leak.
+
+(defun make-weak-key-eq-hash-table ()
+  "An EQ hash table whose entries go away with their keys, or NIL on a Lisp
+this function does not know how to ask -- the caller then does without
+rather than retain every key it is shown. Safe to share between threads:
+SBCL synchronizes weak tables anyway, CCL's tables are shared by default."
+  #+sbcl (make-hash-table :test 'eq :weakness :key :synchronized t)
+  #+ccl (make-hash-table :test 'eq :weak :key)
+  #+ecl (make-hash-table :test 'eq :weakness :key :synchronized t)
+  #+clisp (make-hash-table :test 'eq :weak :key)
+  #-(or sbcl ccl ecl clisp) nil)
+
+(defvar *lambda-source-sites* (make-weak-key-eq-hash-table)
+  "LAMBDA source (the cons after the LAMBDA symbol) -> its USUBR-SITE. See
+LAMBDA-SOURCE-SITE. NIL where weak tables are unavailable.")
+
+(defun lambda-source-site (arguments)
+  "The USUBR-SITE every closure of the LAMBDA whose source is ARGUMENTS (the
+form minus its LAMBDA) shares, made on first sight. NIL when there is no
+weak table on this Lisp.
+
+Only the BODY's compilation is shared through it, never an environment:
+see the SITE slot of AUTOLISP-USUBR."
+  (let ((table *lambda-source-sites*))
+    (when (and table (consp arguments))
+      (or (gethash arguments table)
+          (setf (gethash arguments table) (make-usubr-site))))))
+
 (defun eval-lambda-form (arguments context &optional site)
   "Build the closure a LAMBDA form denotes.
 
@@ -5329,14 +5542,18 @@ closure whose site already has a compiled body starts life with it, so
 a lambda in a loop compiles ONCE rather than once per iteration or,
 at the default threshold, never at all.
 
-NIL SITE is the interpreter's case and keeps the old behaviour exactly:
-the decision stays on the closure."
+NIL SITE -- the interpreter's LAMBDA, and a lambda DESIGNATOR made into a
+function by MAPCAR, APPLY and the like -- takes the site of the SOURCE,
+ARGUMENTS itself (LAMBDA-SOURCE-SITE), so those closures share one
+decision as well (function-lambda-designator-recompiled-per-call)."
   (unless (>= (length arguments) 2)
     (signal-autolisp-runtime-error
      :wrong-number-of-arguments
      "LAMBDA expects a lambda list and at least one body form, got ~D arguments."
      (length arguments)))
   (maybe-warn-about-rest-separator (first arguments) "LAMBDA")
+  (unless site
+    (setf site (lambda-source-site arguments)))
   (let ((function (make-autolisp-usubr "LAMBDA"
                                        (first arguments)
                                        (rest arguments)
@@ -5876,8 +6093,26 @@ UTF-8, :ANSI for windows-1252, NIL (plain decoding) for anything else."
                         (lambda (condition)
                           (emit-lone-cr-in-string-warning
                            condition dialect
-                           (getf effective-options :lone-cr-in-string)))))
-                   (apply #'read-runtime-from-file path effective-options))
+                           (getf effective-options :lone-cr-in-string))))
+                      ;; -Ereplacement-in replaced undecodable bytes.
+                      (clautolisp.autolisp-reader:input-bytes-replaced
+                        (lambda (condition)
+                          (emit-encoding-replacement-in-warning
+                           "LOAD"
+                           (clautolisp.autolisp-reader:input-bytes-replaced-pathname condition)
+                           (clautolisp.autolisp-reader:input-bytes-replaced-count condition)
+                           (clautolisp.autolisp-reader:input-bytes-replaced-external-format
+                            condition)
+                           (clautolisp.autolisp-reader:input-bytes-replaced-replacement
+                            condition)))))
+                   (apply #'read-runtime-from-file path
+                          ;; The caller's :INPUT-REPLACEMENT, if any, comes
+                          ;; first and wins (GETF takes the first).
+                          (append effective-options
+                                  (list :input-replacement
+                                        (input-replacement-argument
+                                         (resolve-encoding-replacement-in
+                                          :context context))))))
                  context)))
            (when (and *after-load-file-hook* resolved)
              (funcall *after-load-file-hook* resolved)))))

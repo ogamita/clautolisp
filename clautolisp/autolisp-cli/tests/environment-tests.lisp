@@ -169,7 +169,7 @@
 
 (test replacement-variables-sit-below-the-command-line
   (let ((opts (%parse-with-environment
-               '("-Ereplacement" "escape")
+               '("-Ereplacement-out" "escape")
                '(("AUTOLISP_FILE_WRITE_ENCODING_REPLACEMENT" . "?")))))
     (is (equal "escape"
                (clautolisp.autolisp-cli:cli-encoding-replacement opts "file/write")))
@@ -177,13 +177,36 @@
     ;; specific variable must not shadow the bare option.
     (is (null (clautolisp.autolisp-cli:cli-encoding-replacement-explicit opts "file/write")))
     ;; A driven child is handed the resolved policies.
-    (is (equal '("-Ereplacement" "escape")
+    (is (equal '("-Ereplacement-out" "escape")
                (clautolisp.autolisp-cli:encoding-replacement-option-arguments opts))))
   (let ((opts (%parse-with-environment
                '() '(("AUTOLISP_FILE_WRITE_ENCODING_REPLACEMENT" . "?")))))
     (is (equal "?" (clautolisp.autolisp-cli:cli-encoding-replacement opts "file/write")))
     (is (equal '("-Efile-write-replacement" "?")
                (clautolisp.autolisp-cli:encoding-replacement-option-arguments opts)))))
+
+(test replacement-in-variable-sits-below-the-command-line
+  (let ((opts (%parse-with-environment
+               '() '(("CLAUTOLISP_ENCODING_REPLACEMENT_IN" . "?")
+                     ("AUTOLISP_ENCODING_REPLACEMENT_IN" . "low-byte"))
+               :program :clautolisp)))
+    (is (equal "?" (clautolisp.autolisp-cli:cli-encoding-replacement opts "in")))
+    (is (equal '("-Ereplacement-in" "?")
+               (clautolisp.autolisp-cli:encoding-replacement-option-arguments opts))))
+  (let ((opts (%parse-with-environment
+               '("-Ereplacement-in" "error")
+               '(("AUTOLISP_ENCODING_REPLACEMENT_IN" . "?")))))
+    (is (equal "error" (clautolisp.autolisp-cli:cli-encoding-replacement opts "in"))))
+  ;; the bare output option does not hide the input variable
+  (let ((opts (%parse-with-environment
+               '("-Ereplacement-out" "#")
+               '(("AUTOLISP_ENCODING_REPLACEMENT_IN" . "?")))))
+    (is (equal "?" (clautolisp.autolisp-cli:cli-encoding-replacement-explicit opts "in"))))
+  (handler-case
+      (progn (%parse-with-environment '() '(("AUTOLISP_ENCODING_REPLACEMENT_IN" . "escape")))
+             (fiveam:fail "AUTOLISP_ENCODING_REPLACEMENT_IN=escape was accepted"))
+    (clautolisp.autolisp-cli:cli-error (e)
+      (is (equal "AUTOLISP_ENCODING_REPLACEMENT_IN" (clautolisp.autolisp-cli:cli-error-option e))))))
 
 (test invalid-encoding-variable-names-the-variable
   (handler-case

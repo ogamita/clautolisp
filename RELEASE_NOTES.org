@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.16 / alfe 2.4.16 /
-read-autolisp 2.4.3). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.40 / alfe 2.4.40 /
+read-autolisp 2.4.19). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -46,7 +46,20 @@ NIHIL for its aliases), never a retired spelling; alfe's TRUSTEDPATHS
 registry writes are compare-and-set, so concurrent runs no longer erase
 each other's entry. The test suites no longer collide in a shared =/tmp=
 between users. read-autolisp's 2.4.3 is a stamp only (its reader is
-unchanged since 2.4.0).
+unchanged since 2.4.0). 2.4.40: cador has undo (StartUndoMark /
+EndUndoMark, a live =UNDOCTL=, =UNDO _Mark= / =_Back=, =U=). =load= and =open=
+read the bytes an encoding cannot decode as =-Ereplacement-in= says
+(=-Ereplacement= becomes =-Ereplacement-out=), and windows-1252 decodes 0x81,
+0x8D, 0x8F, 0x90 and 0x9D as Windows does. LOAD, SETVAR, ssget, ERRNO and the
+ARX / VBA functions behave as AutoCAD and BricsCAD measure them. XData read
+from DXF / DWG is a =(-3 ...)= cell, and a lambda compiles once per place in
+the source. The whole test suite passes on ECL 24.5.10. alfe adds
+=--cad-exit {quit,kill}=, waits for COM quiescence within the ready budget,
+and reports a busy CAD's windows, dialog texts and =CMDNAMES=. The installed
+ASDF systems carry their data files, building and testing a checkout never
+uses an installed copy, and a moved checkout builds LibreDWG again.
+read-autolisp takes 2.4.19: its reader changed (the windows-1252 bytes,
+=-Ereplacement-in=).
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
@@ -60,13 +73,42 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Bytes a read cannot decode: ~-Ereplacement-in~; ~-Ereplacement~ is now
+  ~-Ereplacement-out~* (2.4.38; read-autolisp 2.4.19). ~-Ereplacement-in R~ /
+  ~--encoding-replacement-in R~, the global ~*AUTOLISP-ENCODING-REPLACEMENT-IN*~
+  and the system / environment variable ~CLAUTOLISPENCODINGREPLACEMENTIN~
+  choose what ~load~ and ~open~ read in place of bytes their encoding cannot
+  decode: one character, ~error~ (the default, as before) or ~low-byte~ (each
+  byte read as U+00XX). It applies only where the read would signal -- not to
+  the AutoCAD dialects' measured decodings -- and warns
+  ~[encoding-replacement-in]~ once per file, but under ~--lax~. The output
+  options are renamed, with no alias: ~-Ereplacement~ / ~--encoding-replacement~
+  become ~-Ereplacement-out~ / ~--encoding-replacement-out~,
+  ~*AUTOLISP-ENCODING-REPLACEMENT*~ becomes
+  ~*AUTOLISP-ENCODING-REPLACEMENT-OUT*~, ~CLAUTOLISPENCODINGREPLACEMENT~ becomes
+  ~CLAUTOLISPENCODINGREPLACEMENTOUT~ and the ~*_ENCODING_REPLACEMENT~
+  variables ~*_ENCODING_REPLACEMENT_OUT~; the old names are no longer read. alfe
+  2.4.38 forwards ~-Ereplacement-in~ to the engine. See the user manual, /Bytes
+  the encoding cannot decode/, and ~issues/closed/encoding-replacement-in-option.issue~.
+
+- *A windows-1252 source holding the bytes 0x81, 0x8D, 0x8F, 0x90 or
+  0x9D loads, as it does in the CAD* (2.4.37; read-autolisp 2.4.18):
+  windows-1252 leaves them unassigned, but Windows reads and writes them as
+  the C1 controls U+0081 ... U+009D, and so does clautolisp now on every
+  host. On SBCL, ~load~ under ~-Esource windows-1252~ (and ~open~ in
+  ~"CP-1252"~) stopped with a stream decoding error, typically on a UTF-8
+  file whose right quote (U+201D) is the bytes E2 80 9D. An explicit
+  ~(open f "w" "(:cp1252 :replacement #\\?)")~ now writes its replacement
+  on CCL and ECL too. See ~issues/closed/cp1252-unassigned-bytes.issue~.
+
 - *A character the file's encoding cannot hold no longer aborts the
-  program unasked* (2.3.89): ~-Ereplacement R~ / ~--encoding-replacement R~
-  (and ~-Efile-write-replacement~, ~-Eterminal-out-replacement~), surfaced
-  as ~*AUTOLISP-ENCODING-REPLACEMENT*~, choose one character, ~error~,
+  program unasked* (2.3.89; renamed in 2.4.38): ~-Ereplacement-out R~ /
+  ~--encoding-replacement-out R~ (and ~-Efile-write-replacement~,
+  ~-Eterminal-out-replacement~), surfaced as
+  ~*AUTOLISP-ENCODING-REPLACEMENT-OUT*~, choose one character, ~error~,
   ~low-byte~ (AutoCAD), ~best-fit~ (BricsCAD on Windows) or ~escape~
   (~\U+XXXX~, BricsCAD on macOS); the system variable and environment
-  variable ~CLAUTOLISPENCODINGREPLACEMENT~ come next. By default each vendor
+  variable ~CLAUTOLISPENCODINGREPLACEMENTOUT~ come next. By default each vendor
   dialect follows its vendor, and ~--dialect clautolisp~, ~--strict~ and
   ~--lax~ write the escape; every dialect but ~--lax~ warns
   (~[encoding-replacement]~) the first time a function substitutes. ~error~
@@ -135,6 +177,45 @@ refactors with no user-visible effect do not require an entry.
 clautolisp is a Common-Lisp-hosted AutoLISP interpreter shipped as a
 standalone CLI. read-autolisp is its tokenizer/reader available as a
 separate binary for tool integrators.
+
+- *cador has undo* (2.4.40, cador host): =Document.StartUndoMark= /
+  =EndUndoMark= and =UNDO _Begin= / =_End= open and close undo groups
+  (=UNDOCTL= bit 8 is set while one is open), =UNDO _Mark= places a mark
+  (=UNDOMARKS=), and =U=, =UNDO n= and =UNDO _Back= put the drawing back:
+  entities, xdata, dictionaries, tables and the drawing's system variables.
+  =(vla-startundomark doc)= used to fail with "has no method named
+  STARTUNDOMARK", and =UNDOCTL= was a constant 53. See the manual,
+  /Undo groups, marks and U/.
+
+- *The installed ASDF systems carry the data their sources read* (2.4.35):
+  =make install-libraries= (and the release-libraries artefact) installed
+  only =.lisp= / =.asd=, so a clautolisp loaded from =$PREFIX= with
+  =(asdf:load-system "clautolisp")= had empty GETCNAME and cadtui locale
+  tables and no NEW-drawing template, without any error. =cador/data/=,
+  =cadtui/data/= and =drawing/template/= are now installed. A missing table
+  is now a compile error, not a silently empty table.
+
+- *Building and testing from a checkout uses that checkout, never an
+  installed copy* (2.4.34): when ASDF could also see a clautolisp under
+  =$PREFIX= (for instance =XDG_DATA_DIRS=/opt/local/share=), =make test= ran
+  the installed sources, and the build took =tui-core= and
+  =clautolisp-tui-curses= from there. =make test= now starts with
+  =test-checkout-registry=, which checks this against a planted copy. New
+  installed files: =share/common-lisp/source/clautolisp/tools/checkout-source-registry{,-test}.lisp=.
+  See =issues/closed/make-test-loads-installed-clautolisp.issue=.
+
+- *A =lambda= is compiled once per place in the source* (2.4.33):
+  =(function (lambda ...))= and ='(lambda ...)= in a compiled function, and
+  any lambda in an interpreted loop, were compiled again on every
+  evaluation once =mapcar= applied them to 16 elements or more. That
+  triggered the "host compiler has now run 1001 times" warning. See the
+  manual, /A lambda compiles once per place in the source/.
+
+- *XData read from a DXF or DWG file is a =(-3 ...)= cell* (2.4.31,
+  cador host): the file's flat =1001= / =10xx= groups used to stay in the
+  entity's list, so =(ssget "_X" '((-3 ("APP"))))= found nothing and
+  =(entget e '("APP"))= had no =-3=; a =-3= cell attached by =entmod= was
+  saved as an invalid group =-3=. See the manual, /XData in DXF and DWG files/.
 
 - *=xdsize= and =xdroom= work* (2.3.34): they were stubs returning nil.
   =(xdsize LIST)= gives the bytes an xdata list takes, =(xdroom ENAME)= the
@@ -271,6 +352,11 @@ separate binary for tool integrators.
   carry a trailing ~(100 . "AcDbObject")~. All measured on AutoCAD 2022
   and BricsCAD V25 / V26. user-manual § /DXF pointer group codes under
   cador/.
+- *A moved or copied checkout builds LibreDWG again* (2.4.36):
+  =make build-libredwg= (and so =make install=) discards a LibreDWG build
+  directory configured in another location and configures afresh, where
+  cmake used to stop with /The current CMakeCache.txt directory ... is
+  different than the directory ... where CMakeCache.txt was created/.
 - *The shipped LibreDWG reports its own version* (2.2.230): =LibreDWG
   0.14= (its =PACKAGE_VERSION=, =dwg_api_version_string()=, and the
   =999= comment of the DXF it writes), where it used to report
@@ -1981,15 +2067,23 @@ separate binary for tool integrators.
 
 * alfe — AutoLisp FrontEnd (=autolisp-front-end/documentation/alfe-user-manual.org=)
 
+- New ~--cad-exit {quit,kill}~ (alfe 2.4.32): how a CAD alfe started ends
+  after the run. ~quit~, the default, is unchanged (asked to stop, it quits by
+  itself); ~kill~ kills it at once once the results are recorded, without its
+  QUIT -- for a CAD whose own exit crashes, as BricsCAD V26.2.7 macOS does
+  (SIGSEGV in its BIM module's unload, a crash report each time). The drawing
+  is not saved; a CAD alfe attached to is only released. See the user manual,
+  the options table.
 - Fixed (alfe 2.4.16): two alfe runs of the same Windows user that trust
   their workdir in AutoCAD's =TRUSTEDPATHS= at the same time no longer erase
   each other's entry, and a registry read that fails no longer replaces the
   profile's whole =TRUSTEDPATHS= with alfe's entry. See the user manual,
   /alfe's workdir in AutoCAD's TRUSTEDPATHS/.
-- ~-Ereplacement~ and its per-situation forms (alfe 2.3.89) are passed to the
-  clautolisp engine, in-process and as a subprocess; under ~--autocad~ /
-  ~--bricscad~ they are ignored with a warning. See the user manual,
-  /Characters the encoding cannot hold: -Ereplacement/.
+- ~-Ereplacement-out~ (named ~-Ereplacement~ before 2.4.38) and its
+  per-situation forms (alfe 2.3.89), and ~-Ereplacement-in~ (alfe 2.4.38), are
+  passed to the clautolisp engine, in-process and as a subprocess; under
+  ~--autocad~ / ~--bricscad~ they are ignored with a warning. See the user
+  manual, /Characters the encoding cannot hold: -Ereplacement-out/.
 - An AutoCAD that takes more than two minutes to start no longer fails
   ~--mode automation~ / ~--epure~ with COM error 429 (alfe 2.3.101): with no
   AutoCAD running, alfe starts it itself and waits for the ready timeout

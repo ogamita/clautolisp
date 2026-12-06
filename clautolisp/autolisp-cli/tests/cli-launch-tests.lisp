@@ -336,13 +336,13 @@ alongside tui/gui/auto; a typo is a usage error (dcl-ncurses-renderer.issue)."
    clautolisp.autolisp-cli::*common-option-specs* argv))
 
 (test encoding-replacement-options-parse
-  (let ((opts (%parse-common "-Ereplacement" "?")))
+  (let ((opts (%parse-common "-Ereplacement-out" "?")))
     (is (equal "?" (clautolisp.autolisp-cli:cli-encoding-replacement opts)))
     (is (equal "?" (clautolisp.autolisp-cli:cli-encoding-replacement opts "file/write"))))
-  (let ((opts (%parse-common "--encoding-replacement" "ESCAPE")))
+  (let ((opts (%parse-common "--encoding-replacement-out" "ESCAPE")))
     (is (equal "escape" (clautolisp.autolisp-cli:cli-encoding-replacement opts))))
   ;; the specific option wins over the bare one, whatever the order
-  (let ((opts (%parse-common "-Efile-write-replacement" "error" "-Ereplacement" "#")))
+  (let ((opts (%parse-common "-Efile-write-replacement" "error" "-Ereplacement-out" "#")))
     (is (equal "error" (clautolisp.autolisp-cli:cli-encoding-replacement opts "file/write")))
     (is (equal "#" (clautolisp.autolisp-cli:cli-encoding-replacement opts "terminal/out"))))
   (let ((opts (%parse-common "--terminal-output-encoding-replacement" "low-byte")))
@@ -350,16 +350,50 @@ alongside tui/gui/auto; a typo is a usage error (dcl-ncurses-renderer.issue)."
     (is (null (clautolisp.autolisp-cli:cli-encoding-replacement opts "file/write")))
     (is (equal '("-Eterminal-out-replacement" "low-byte")
                (clautolisp.autolisp-cli:encoding-replacement-option-arguments opts))))
-  (signals clautolisp.autolisp-cli:cli-usage-error (%parse-common "-Ereplacement" "question"))
-  (signals clautolisp.autolisp-cli:cli-usage-error (%parse-common "-Ereplacement" "")))
+  (signals clautolisp.autolisp-cli:cli-usage-error (%parse-common "-Ereplacement-out" "question"))
+  (signals clautolisp.autolisp-cli:cli-usage-error (%parse-common "-Ereplacement-out" "")))
+
+(test encoding-replacement-in-option-parse
+  ;; -Ereplacement-in is the input policy: one character, error or low-byte;
+  ;; it neither inherits -Ereplacement-out nor gives it its value.
+  (let ((opts (%parse-common "-Ereplacement-in" "?")))
+    (is (equal "?" (clautolisp.autolisp-cli:cli-encoding-replacement opts "in")))
+    (is (null (clautolisp.autolisp-cli:cli-encoding-replacement opts)))
+    (is (equal '("-Ereplacement-in" "?")
+               (clautolisp.autolisp-cli:encoding-replacement-option-arguments opts))))
+  (let ((opts (%parse-common "--encoding-replacement-in" "LOW-BYTE" "-Ereplacement-out" "#")))
+    (is (equal "low-byte" (clautolisp.autolisp-cli:cli-encoding-replacement opts "in")))
+    (is (equal "#" (clautolisp.autolisp-cli:cli-encoding-replacement opts "file/write")))
+    (is (equal '("-Ereplacement-out" "#" "-Ereplacement-in" "low-byte")
+               (clautolisp.autolisp-cli:encoding-replacement-option-arguments opts))))
+  (let ((opts (%parse-common "-Ereplacement-out" "#")))
+    (is (null (clautolisp.autolisp-cli:cli-encoding-replacement opts "in")))
+    (is (null (clautolisp.autolisp-cli:cli-encoding-replacement-explicit opts "in"))))
+  ;; best-fit and escape are output policies only.
+  (signals clautolisp.autolisp-cli:cli-usage-error (%parse-common "-Ereplacement-in" "escape"))
+  (signals clautolisp.autolisp-cli:cli-usage-error (%parse-common "-Ereplacement-in" "best-fit"))
+  (signals clautolisp.autolisp-cli:cli-usage-error (%parse-common "-Ereplacement-in" "")))
+
+(test encoding-replacement-old-spelling-is-gone
+  ;; Renamed -Ereplacement-out / --encoding-replacement-out (2.4.38): the old
+  ;; spellings are usage errors, not silent synonyms.
+  (signals clautolisp.autolisp-cli:cli-usage-error (%parse-common "-Ereplacement" "?"))
+  (signals clautolisp.autolisp-cli:cli-usage-error (%parse-common "--encoding-replacement" "?")))
 
 (test encoding-replacement-options-transmitted
-  ;; -Ereplacement seeds *AUTOLISP-ENCODING-REPLACEMENT*; the others stay nil.
-  (let* ((opts (%parse-common "-Ereplacement" "?" "-Efile-write-replacement" "best-fit"))
+  ;; -Ereplacement-out seeds *AUTOLISP-ENCODING-REPLACEMENT-OUT*; the others stay nil.
+  (let* ((opts (%parse-common "-Ereplacement-out" "?" "-Efile-write-replacement" "best-fit"))
          (bindings (clautolisp.autolisp-cli::cli-options->transmit-bindings opts)))
     (flet ((value (name)
              (let ((v (second (assoc name bindings :test #'string=))))
                (and v (clautolisp.autolisp-runtime:autolisp-string-value v)))))
-      (is (equal "?" (value "*AUTOLISP-ENCODING-REPLACEMENT*")))
+      (is (equal "?" (value "*AUTOLISP-ENCODING-REPLACEMENT-OUT*")))
       (is (equal "best-fit" (value "*AUTOLISP-FILE-WRITE-ENCODING-REPLACEMENT*")))
-      (is (null (value "*AUTOLISP-TERMINAL-ENCODING-REPLACEMENT*"))))))
+      (is (null (value "*AUTOLISP-TERMINAL-ENCODING-REPLACEMENT*")))
+      (is (null (value "*AUTOLISP-ENCODING-REPLACEMENT-IN*")))))
+  (let* ((opts (%parse-common "-Ereplacement-in" "low-byte"))
+         (bindings (clautolisp.autolisp-cli::cli-options->transmit-bindings opts)))
+    (is (equal "low-byte"
+               (clautolisp.autolisp-runtime:autolisp-string-value
+                (second (assoc "*AUTOLISP-ENCODING-REPLACEMENT-IN*" bindings
+                               :test #'string=)))))))

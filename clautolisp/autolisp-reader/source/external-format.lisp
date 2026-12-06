@@ -71,6 +71,16 @@ NIL when it carries none."
       (when (evenp (length tail))
         (getf tail :newline)))))
 
+(defun external-format-replacement (external-format)
+  "Return the :REPLACEMENT option of EXTERNAL-FORMAT (a character or a
+string, as SBCL takes it: \(:CP1252 :REPLACEMENT #\\?)), or NIL when it
+carries none."
+  (when (consp external-format)
+    (let ((tail (rest external-format)))
+      ;; Same well-formed-plist guard as EXTERNAL-FORMAT-NEWLINE.
+      (when (evenp (length tail))
+        (getf tail :replacement)))))
+
 (defun host-external-format-supported-p (external-format)
   "True when the running Common Lisp accepts EXTERNAL-FORMAT's base
 encoding as an :EXTERNAL-FORMAT of its own.
@@ -206,21 +216,40 @@ KEYWORD is not a single-octet encoding babel knows. Memoised."
             (gethash keyword *single-octet-tables*) entry))
     (values (car entry) (cdr entry))))
 
+(defparameter *host-codec-overridden-encodings* '(:cp1252 :windows-1252)
+  "Encodings opened through our single-octet codec even on a host that
+ships one of its own, because the host's codec is not the vendor's.
+
+windows-1252 leaves 0x81 0x8D 0x8F 0x90 0x9D unassigned. Windows itself
+(MultiByteToWideChar / WideCharToMultiByte, which BricsCAD and AutoCAD read
+and write ANSI files with) maps them to and from the C1 controls U+0081 ...
+U+009D, and so do babel's tables; SBCL's :CP1252 signals a decoding error
+instead, so a UTF-8 source loaded as windows-1252 -- the right quote U+201D
+is E2 80 9D -- stopped clautolisp where the CAD loads it
+\(cp1252-unassigned-bytes.issue). Only windows-1252 is listed: it is the
+code page measured, and the other Windows code pages do not all fill their
+holes with C1 controls.")
+
 (defun external-format-fallback (external-format)
   "Decide how EXTERNAL-FORMAT must be opened.
 
-Returns (values DECODE ENCODE NEWLINE) when the host has no codec for it
+Returns (values DECODE ENCODE NEWLINE REPLACEMENT) when the host has no codec for it
 but we can supply one, and (values NIL NIL NIL) when the native OPEN
 should be used — either because the host ships the encoding (the common
 case, and the one we leave strictly alone) or because we cannot supply
 it either, in which case the caller gets the host's own error rather
-than a substitute of ours."
+than a substitute of ours. The encodings of
+*HOST-CODEC-OVERRIDDEN-ENCODINGS* are the exception: ours is used even
+where the host has one."
   (let ((base (external-format-base external-format)))
-    (if (or (null base) (host-external-format-supported-p base))
+    (if (or (null base)
+            (and (host-external-format-supported-p base)
+                 (not (member base *host-codec-overridden-encodings*))))
         (values nil nil nil)
         (multiple-value-bind (decode encode) (single-octet-tables base)
           (if decode
-              (values decode encode (external-format-newline external-format))
+              (values decode encode (external-format-newline external-format)
+                      (external-format-replacement external-format))
               (values nil nil nil))))))
 
 (defun external-format-available-p (external-format)
@@ -237,6 +266,116 @@ made it work, which would have surfaced as a spurious CLI rejection of
          (or (host-external-format-supported-p base)
              (not (null (single-octet-tables base))))
          t)))
+
+;;; --- decoding with an input replacement (-Ereplacement-in) ----------
+;;;
+;;; The host codecs disagree on undecodable bytes: SBCL's signal (or, given
+;;; (:ENC :REPLACEMENT C), substitute per malformed SEQUENCE), CCL's quietly
+;;; substitute U+FFFD. A replacement policy is therefore applied by one
+;;; host-independent decoder of our own, and only when the user asked for one:
+;;; the default path stays the host's native stream.
+
+(defun %host-default-external-format (path)
+  "The external format the host opens PATH with when none is given, as a
+keyword (:UTF-8 when it cannot tell)."
+  (let ((format (ignore-errors
+                 (with-open-file (stream path :direction :input)
+                   (stream-external-format stream)))))
+    #+ccl
+    (when (and format (not (or (keywordp format) (consp format))))
+      (setf format (ignore-errors (ccl::external-format-character-encoding format))))
+    (or (external-format-base format) :utf-8)))
+
+(defun %replacement-for-octet (replacement octet)
+  (if (characterp replacement) replacement (code-char octet)))
+
+(defun decode-octets-with-replacement (octets external-format replacement)
+  "Decode OCTETS (a vector of (UNSIGNED-BYTE 8)) in EXTERNAL-FORMAT's
+encoding, each byte that cannot be decoded read as REPLACEMENT (a character)
+or, for :LOW-BYTE, as the code point of the same value. Returns (values TEXT
+COUNT), COUNT the bytes replaced, or NIL when the encoding is one this
+decoder does not know -- the caller then keeps the host's own decoding. Line
+endings are left as they are."
+  (let ((base (or (external-format-base external-format) :utf-8))
+        (count 0))
+    (let ((decode (single-octet-tables base)))
+      (when decode
+        ;; A single-octet table: NIL, or babel's U+FFFD, marks a byte the
+        ;; encoding leaves unassigned (cp1250's 0x81, ...).
+        (return-from decode-octets-with-replacement
+          (values (map 'string
+                       (lambda (octet)
+                         (let ((character (aref decode octet)))
+                           (if (or (null character) (= (char-code character) #xFFFD))
+                               (progn (incf count)
+                                      (%replacement-for-octet replacement octet))
+                               character)))
+                       octets)
+                  count))))
+    (unless (ignore-errors (babel-encodings:get-character-encoding base))
+      (return-from decode-octets-with-replacement nil))
+    (let ((end (length octets))
+          (start 0))
+      (values
+       (with-output-to-string (out)
+         (loop
+           (handler-case
+               (progn
+                 (write-string (babel:octets-to-string octets :start start :end end
+                                                              :encoding base :errorp t)
+                               out)
+                 (return))
+             (babel-encodings:character-decoding-error (condition)
+               ;; babel reports the absolute index of the first byte it could
+               ;; not decode: decode what precedes it, replace that one byte,
+               ;; and go on after it.
+               (let ((position (babel-encodings:character-coding-error-position condition)))
+                 (unless (and (integerp position) (<= start position) (< position end))
+                   (error condition))
+                 (write-string (babel:octets-to-string octets :start start :end position
+                                                              :encoding base :errorp t)
+                               out)
+                 (write-char (%replacement-for-octet replacement (aref octets position)) out)
+                 (incf count)
+                 (setf start (1+ position)))))))
+       count))))
+
+(defun %crlf-to-newline (text)
+  (with-output-to-string (out)
+    (loop with length = (length text)
+          for i from 0 below length
+          for character = (char text i)
+          unless (and (char= character #\Return)
+                      (< (1+ i) length)
+                      (char= (char text (1+ i)) #\Newline))
+            do (write-char character out))))
+
+(defun %input-replacement-stream (path open-args external-format replacement)
+  "A string input stream over the text of PATH decoded with REPLACEMENT (see
+DECODE-OCTETS-WITH-REPLACEMENT), the line-ending option of EXTERNAL-FORMAT
+applied; NIL when PATH cannot be opened and OPEN-ARGS say so; :NATIVE when the
+decoder does not know the encoding."
+  (let* ((binary-args (%remove-from-plist open-args :external-format :element-type
+                                          :direction))
+         (octets-stream (apply #'open path :direction :input
+                               :element-type '(unsigned-byte 8) binary-args)))
+    (when octets-stream
+      (let ((octets (unwind-protect
+                         (let ((buffer (make-array (file-length octets-stream)
+                                                   :element-type '(unsigned-byte 8))))
+                           (subseq buffer 0 (read-sequence buffer octets-stream)))
+                      (close octets-stream))))
+        (multiple-value-bind (text count)
+            (decode-octets-with-replacement octets external-format replacement)
+          (cond
+            ((null text) :native)
+            (t
+             (%signal-input-bytes-replaced path count external-format replacement)
+             (make-string-input-stream
+              (case (external-format-newline external-format)
+                (:crlf (%crlf-to-newline text))
+                (:cr (substitute #\Newline #\Return text))
+                (t text))))))))))
 
 ;;; --- the transcoding streams ----------------------------------------
 
@@ -260,6 +399,11 @@ for the same reason, so callers that already handle one handle both."))
   ((octets :initarg :octets :reader single-octet-stream-octets)
    (encoding :initarg :encoding :reader single-octet-stream-encoding)
    (newline :initarg :newline :initform nil :reader single-octet-stream-newline)
+   (replacement :initarg :replacement :initform nil
+                :reader single-octet-stream-replacement
+                :documentation "The designator's :REPLACEMENT (a character
+or a string), written for a character the encoding cannot hold and read for
+a byte it leaves unmapped; NIL to signal / pass the byte through.")
    (openp :initform t :accessor single-octet-stream-open-p))
   (:documentation
    "Slots shared by the input and output halves: the underlying
@@ -317,6 +461,10 @@ the :NEWLINE translation mode."))
             ;; practice, and silently losing a byte would corrupt a
             ;; round-trip the user has every right to expect.
             (let ((character (or (aref (single-octet-stream-decode stream) byte)
+                                 (let ((replacement (single-octet-stream-replacement stream)))
+                                   (and replacement
+                                        (plusp (length (string replacement)))
+                                        (char (string replacement) 0)))
                                  (code-char byte))))
               (case (single-octet-stream-newline stream)
                 (:crlf
@@ -354,11 +502,26 @@ the :NEWLINE translation mode."))
 ;;; output
 
 (defun %encode-character (stream character)
-  (or (gethash (char-code character) (single-octet-stream-encode stream))
-      (error 'unencodable-character-error
-             :stream stream
-             :character character
-             :external-format (single-octet-stream-encoding stream))))
+  "The bytes CHARACTER is written as on STREAM: a list of one byte, or the
+bytes of the stream's :REPLACEMENT when the encoding cannot hold it."
+  (let ((byte (gethash (char-code character) (single-octet-stream-encode stream)))
+        (replacement (single-octet-stream-replacement stream)))
+    (cond
+      (byte (list byte))
+      (replacement
+       (map 'list (lambda (substitute)
+                    (or (gethash (char-code substitute)
+                                 (single-octet-stream-encode stream))
+                        (error 'unencodable-character-error
+                               :stream stream
+                               :character substitute
+                               :external-format (single-octet-stream-encoding stream))))
+            (string replacement)))
+      (t
+       (error 'unencodable-character-error
+              :stream stream
+              :character character
+              :external-format (single-octet-stream-encoding stream))))))
 
 (defmethod trivial-gray-streams:stream-write-char
     ((stream single-octet-output-stream) character)
@@ -374,7 +537,8 @@ the :NEWLINE translation mode."))
        (write-byte 13 octets)
        (setf (single-octet-stream-column stream) 0))
       (t
-       (write-byte (%encode-character stream character) octets)
+       (dolist (byte (%encode-character stream character))
+         (write-byte byte octets))
        (if (char= character #\Newline)
            (setf (single-octet-stream-column stream) 0)
            (incf (single-octet-stream-column stream))))))
@@ -407,6 +571,7 @@ the :NEWLINE translation mode."))
 
 (defun open-with-external-format (path &rest open-args
                                   &key (direction :input) external-format
+                                       input-replacement
                                   &allow-other-keys)
   "CL:OPEN, with the single-octet fallback spliced in.
 
@@ -415,8 +580,24 @@ to offer either — this is CL:OPEN verbatim, including its NIL return for
 a missing file under :IF-DOES-NOT-EXIST NIL. Otherwise the file is
 opened as (UNSIGNED-BYTE 8) with the same options and wrapped in a
 transcoding character stream, so callers see one behaviour on every
-host and need not know which path they got."
-  (multiple-value-bind (decode encode newline)
+host and need not know which path they got.
+
+INPUT-REPLACEMENT (a character or :LOW-BYTE; NIL, the default, to keep the
+host's decoding) reads an :INPUT file whole through
+DECODE-OCTETS-WITH-REPLACEMENT instead (-Ereplacement-in), unless
+EXTERNAL-FORMAT carries a :REPLACEMENT of its own, which keeps its
+precedence."
+  (setf open-args (%remove-from-plist open-args :input-replacement))
+  (when (and input-replacement
+             (eq direction :input)
+             (null (external-format-replacement external-format)))
+    (let ((stream (%input-replacement-stream
+                   path open-args
+                   (or external-format (%host-default-external-format path))
+                   input-replacement)))
+      (unless (eq stream :native)
+        (return-from open-with-external-format stream))))
+  (multiple-value-bind (decode encode newline replacement)
       (external-format-fallback external-format)
     (cond
       ((null decode)
@@ -432,10 +613,12 @@ host and need not know which path they got."
            (case direction
              (:input (make-instance 'single-octet-input-stream
                                     :octets octets :decode decode
-                                    :encoding base :newline newline))
+                                    :encoding base :newline newline
+                                    :replacement replacement))
              (:output (make-instance 'single-octet-output-stream
                                      :octets octets :encode encode
-                                     :encoding base :newline newline))
+                                     :encoding base :newline newline
+                                     :replacement replacement))
              ;; :IO would need one object that is both halves at once.
              ;; AutoLISP OPEN has no bidirectional mode, so rather than
              ;; ship an untested half-duplex wrapper we close the file
@@ -450,8 +633,8 @@ host and need not know which path they got."
 ;;;
 ;;; encoding-replacement-character-option.issue. What to WRITE in place of a
 ;;; character the target encoding cannot hold. The policy is decided by the
-;;; runtime (the dialect default, the -Ereplacement option, the
-;;; *AUTOLISP-ENCODING-REPLACEMENT* global); this part only knows encodings:
+;;; runtime (the dialect default, the -Ereplacement-out option, the
+;;; *AUTOLISP-ENCODING-REPLACEMENT-OUT* global); this part only knows encodings:
 ;;; whether a character fits one, and what each policy turns it into.
 ;;;
 ;;; The check is done HERE rather than left to the stream for two reasons.

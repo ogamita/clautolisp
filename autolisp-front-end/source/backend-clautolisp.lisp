@@ -527,7 +527,7 @@ resolved at START-ENGINE time."
   (terminal-in-encoding nil)
   (terminal-out-encoding nil)
   (log-encoding nil)
-  ;; The -Ereplacement family the user gave, as the child's argv fragment
+  ;; The -Ereplacement-out family the user gave, as the child's argv fragment
   ;; (encoding-replacement-character-option); NIL when none.
   (encoding-replacement-arguments nil)
   ;; The user's --dribble / --dribble-interactors request, forwarded to
@@ -1285,8 +1285,9 @@ write cp1252 into a pipe alfe read as UTF-8."
     (list "--host" (if host (string-downcase (symbol-name host)) "cador"))))
 
 (defun %forward-encoding-replacement (session)
-  "-Ereplacement / -Efile-write-replacement / -Eterminal-out-replacement for
-the child, those the user gave (encoding-replacement-character-option)."
+  "-Ereplacement-out / -Efile-write-replacement / -Eterminal-out-replacement /
+-Ereplacement-in for the child, those the user gave
+(encoding-replacement-character-option, encoding-replacement-in-option)."
   (clautolisp-subprocess-session-encoding-replacement-arguments session))
 
 (defun %forward-dwg (session)

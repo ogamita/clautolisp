@@ -6081,7 +6081,6 @@ descendents, delete, and persistence across a fresh store load."
                   "(vl-list-loaded-vlx)"
                   "(vl-vlx-loaded-p \"foo.vlx\")"
                   "(vl-cmdf \"FOO\")"
-                  "(vl-vbaload \"x.vba\")"
                   "(vl-get-resource \"foo\")"
                   "(vl-annotative-supported 'foo)"
                   "(vl-annotative-get 'foo)"
@@ -6117,7 +6116,6 @@ representative call (complete-unit-tests.issue coverage backfill)."
                   "(vl-list-exported-functions)"
                   "(vl-list-exported-functions \"APP\")"
                   "(vl-unload-vlx \"foo.vlx\")"
-                  "(vl-vbarun \"Macro\")"
                   "(vl-local-undo-pop)"
                   "(vl-local-undo-push)"
                   "(vl-local-undo-reset)"
@@ -7531,6 +7529,22 @@ the low half."
     (is (equal '(#xE9) (%open-and-read-octets path "CP-1252" 233))))
   (uiop:with-temporary-file (:pathname path :type "txt" :keep nil)
     (is (equal '(#x80) (%open-and-read-octets path "WINDOWS-1252" 8364)))))
+
+(test cp1252-open-maps-unassigned-bytes-like-windows
+  ;; 0x81 0x8D 0x8F 0x90 0x9D are unassigned in windows-1252; Windows maps
+  ;; them to and from the C1 controls U+0081 ... U+009D (MultiByteToWideChar
+  ;; / WideCharToMultiByte, measured on Windows 11), so they round-trip
+  ;; instead of stopping the program -- on SBCL too, whose own :CP1252 codec
+  ;; refuses them (cp1252-unassigned-bytes.issue).
+  (reset-autolisp-symbol-table)
+  (dolist (byte '(#x81 #x8D #x8F #x90 #x9D))
+    (uiop:with-temporary-file (:pathname path :type "txt" :keep nil)
+      (is (equal (list byte) (%open-and-read-octets path "CP-1252" byte))
+          "U+~4,'0X written as CP-1252" byte))
+    (uiop:with-temporary-file (:pathname path :type "txt" :keep nil)
+      (let ((result (%encoding-roundtrip path "WINDOWS-1252" byte)))
+        (is (eql byte result)
+            "byte ~2,'0X read back as ~S" byte result)))))
 
 (test cross-dialect-encoding-roundtrip-table
   ;; Every row runs on every host. The CP-1252 rows used to be SKIPped on
@@ -9253,3 +9267,124 @@ error; its message is nil under the default dialect, as on AutoCAD 2022
                (let ((v (%real-print "(mapcar (function (lambda (c) (= (chr c) (read (vl-prin1-to-string (chr c)))))) '(7 9 27))"
                                      :autocad-2022)))
                  (mapcar (lambda (x) (and x t)) v))))))
+
+;;; --- Entity calls: ERRNO and results as the products measure them -------
+;;; (entity-access-arx-vba-vendor-divergences; sunset campaign B9,
+;;; probe-entity-access.lsp, 2026-11-16)
+
+(defun %ee (form dialect)
+  (run-autolisp-string form
+                       :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect)
+                       :setup-fn #'%install-cador-and-core))
+
+(test entmake-refuses-an-unknown-type-like-the-products
+  ;; pjb, 2026-11-16: do as the products -- nil, AutoCAD ERRNO 36.
+  (is (null (%ee "(entmake '((0 . \"NOSUCHTYPE\")))" :autocad-2022)))
+  (is (null (%ee "(entmakex '((0 . \"NOSUCHTYPE\")))" :bricscad-v26)))
+  ;; a type the products know, without a clautolisp family, is still taken
+  (is (not (null (%ee "(entmake '((0 . \"WIPEOUT\") (8 . \"0\") (90 . 5)))" :autocad-2022)))))
+
+(test entmake-failures-leave-the-products-errno
+  (is (eql 36 (%ee "(progn (entmake '((0 . \"NOSUCHTYPE\"))) (getvar \"ERRNO\"))" :autocad-2022)))
+  (is (eql 47 (%ee "(progn (entmake '((0 . \"LINE\"))) (getvar \"ERRNO\"))" :autocad-2022)))
+  (is (eql 30 (%ee "(progn (entmake '((10 0.0 0.0 0.0))) (getvar \"ERRNO\"))" :autocad-2022)))
+  (dolist (form '("(progn (entmake '((0 . \"NOSUCHTYPE\"))) (getvar \"ERRNO\"))"
+                  "(progn (entmake '((0 . \"LINE\"))) (getvar \"ERRNO\"))"
+                  "(progn (entmake '((10 0.0 0.0 0.0))) (getvar \"ERRNO\"))"))
+    (is (eql 0 (%ee form :bricscad-v26)) "~A under bricscad-v26" form)))
+
+(test entmod-without-its-ename-returns-nil
+  (is (equal '(nil 47) (%ee "(list (entmod '((0 . \"LINE\") (10 0.0 0.0 0.0))) (getvar \"ERRNO\"))" :autocad-2022)))
+  (is (equal '(nil 0) (%ee "(list (entmod '((0 . \"LINE\") (10 0.0 0.0 0.0))) (getvar \"ERRNO\"))" :bricscad-v26)))
+  (is (equal '(nil 0) (%ee "(list (entmod nil) (getvar \"ERRNO\"))" :autocad-2022))))
+
+(test entnext-past-the-end-leaves-the-products-errno
+  (is (eql 8 (%ee "(progn (setq e (entmakex '((0 . \"POINT\") (10 0.0 0.0 0.0)))) (entnext e) (getvar \"ERRNO\"))" :autocad-2022)))
+  (is (eql 0 (%ee "(progn (setq e (entmakex '((0 . \"POINT\") (10 0.0 0.0 0.0)))) (entnext e) (getvar \"ERRNO\"))" :bricscad-v26))))
+
+(test a-bad-ename-leaves-errno-0
+  (is (eql 0 (%ee "(progn (vl-catch-all-apply 'entget '(nil)) (getvar \"ERRNO\"))" :autocad-2022)))
+  (is (eql 0 (%ee "(progn (vl-catch-all-apply 'entupd '(nil)) (getvar \"ERRNO\"))" :autocad-2022))))
+
+(test vl-catch-all-apply-keeps-the-called-functions-errno
+  ;; AutoCAD's 36 survived the VL-CATCH-ALL-APPLY around a failed ENTMAKE.
+  (is (eql 36 (%ee "(progn (vl-catch-all-apply 'entmake (list '((0 . \"NOSUCHTYPE\")))) (getvar \"ERRNO\"))"
+                   :autocad-2022))))
+
+(test ssget-malformed-grouping-is-nil-with-the-products-errno
+  ;; sunset campaign B9: nil on both products, AutoCAD's ERRNO 56-61.
+  (let ((line "(entmakex '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 1.0 1.0 0.0)))"))
+    (flet ((sel (filter dialect)
+             (%ee (format nil "(progn ~A (list (ssget \"X\" '~A) (getvar \"ERRNO\")))" line filter)
+                  dialect)))
+      (is (equal '(nil 56) (sel "((-4 . \"<AND\") (0 . \"LINE\"))" :autocad-2022)))
+      (is (equal '(nil 56) (sel "((-4 . \"<OR\"))" :autocad-2022)))
+      (is (equal '(nil 59) (sel "((-4 . \"AND>\"))" :autocad-2022)))
+      (is (equal '(nil 58) (sel "((-4 . \"<NOSUCHOP\") (0 . \"LINE\") (-4 . \"NOSUCHOP>\"))" :autocad-2022)))
+      (is (equal '(nil 61) (sel "((-4 . \"<NOT\") (0 . \"LINE\") (0 . \"CIRCLE\") (-4 . \"NOT>\"))" :autocad-2022)))
+      (is (equal '(nil 0) (sel "((-4 . \"<AND\") (0 . \"LINE\"))" :bricscad-v26)))
+      ;; well formed: selects, and a relational -4 operator is not a group
+      (is (car (sel "((-4 . \"<OR\") (0 . \"LINE\") (0 . \"CIRCLE\") (-4 . \"OR>\"))" :autocad-2022)))
+      (is (car (sel "((-4 . \"<OR\") (0 . \"LINE\") (-4 . \">=\") (40 . 0.5) (-4 . \"OR>\"))" :autocad-2022))))))
+
+;;; --- ARX / VBA / CVUNIT / SETCFG as the products answer
+;;; (entity-access-arx-vba-vendor-divergences 5-6; sunset campaign B7, B8)
+
+(test arxload-honours-onfailure-on-autocad-only
+  (is (eql 1 (%ee "(if (vl-catch-all-error-p (vl-catch-all-apply 'arxload '(\"x.arx\"))) 1 0)" :autocad-2022)))
+  (is (equal '("failed" 93)
+             (let ((r (%ee "(list (arxload \"x.arx\" \"failed\") (getvar \"ERRNO\"))" :autocad-2022)))
+               (list (autolisp-string-value (first r)) (second r)))))
+  (is (eql 94 (%ee "(progn (arxunload \"x.arx\" 'no) (getvar \"ERRNO\"))" :autocad-2022)))
+  ;; BricsCAD ignores ONFAILURE: an error either way
+  (is (eql 1 (%ee "(if (vl-catch-all-error-p (vl-catch-all-apply 'arxload '(\"x.arx\" \"failed\"))) 1 0)" :bricscad-v26))))
+
+(test vba-answers-per-product
+  (is (eql 1 (%ee "(if (vl-catch-all-error-p (vl-catch-all-apply 'vl-vbaload '(\"x.dvb\"))) 1 0)" :autocad-2022)))
+  (is (null (%ee "(vl-vbaload \"x.dvb\")" :bricscad-v26)))
+  (is (%ee "(vl-vbarun \"NoSuchMacro\")" :autocad-2022))
+  (is (null (%ee "(vl-vbarun \"NoSuchMacro\")" :bricscad-v26))))
+
+(test cvunit-converts-as-measured
+  (is (= 212d0 (%ee "(cvunit 100.0 \"celsius\" \"fahrenheit\")" :autocad-2022)))
+  (is (< (abs (- 273.15d0 (%ee "(cvunit 0.0 \"celsius\" \"kelvin\")" :autocad-2022))) 1d-9))
+  (is (< (abs (- 25.4d0 (%ee "(cvunit 1.0 \"inch\" \"mm\")" :autocad-2022))) 1d-9))
+  (let ((p (%ee "(cvunit '(1.0 2.0) \"inch\" \"mm\")" :autocad-2022)))
+    (is (and (< (abs (- 25.4d0 (first p))) 1d-9) (< (abs (- 50.8d0 (second p))) 1d-9))))
+  (is (null (%ee "(cvunit 1.0 \"inch\" \"kilogram\")" :autocad-2022)))
+  (is (null (%ee "(cvunit 1.0 \"clautolispnosuchunit\" \"mm\")" :autocad-2022)))
+  ;; BricsCAD: no temperature units
+  (is (null (%ee "(cvunit 100.0 \"celsius\" \"fahrenheit\")" :bricscad-v26))))
+
+(test setcfg-outside-appdata-per-product
+  (is (null (%ee "(setcfg \"NoSuchSection/ClautolispTest\" \"x\")" :autocad-2022)))
+  (is (%ee "(setcfg \"NoSuchSection/ClautolispTest\" \"x\")" :bricscad-v26))
+  (is (%ee "(setcfg \"AppData/ClautolispTest/Short\" \"v\")" :autocad-2022)))
+
+;;; --- LOAD as the products answer (sunset campaign B6, 2026-11-17) ------
+
+(test load-missing-file-onfailure-per-product
+  ;; AutoCAD returns ONFAILURE as given -- a quoted symbol is NOT called
+  (is (equal "CAD-PROBE-LE-FAILED"
+             (let ((r (%ee "(load \"clautolisp-no-such-file.lsp\" 'cad-probe-le-failed)" :autocad-2022)))
+               (and (typep r 'autolisp-symbol) (autolisp-symbol-name r)))))
+  (is (eql 0 (%ee "(progn (load \"clautolisp-no-such-file.lsp\" \"x\") (getvar \"ERRNO\"))" :autocad-2022)))
+  (is (eql 0 (%ee "(progn (vl-catch-all-apply 'load '(\"clautolisp-no-such-file.lsp\")) (getvar \"ERRNO\"))" :autocad-2022)))
+  ;; BricsCAD ignores ONFAILURE: an error even with one
+  (is (eql 1 (%ee "(if (vl-catch-all-error-p (vl-catch-all-apply 'load '(\"clautolisp-no-such-file.lsp\" \"x\"))) 1 0)" :bricscad-v26))))
+
+(test load-reads-a-utf-16le-source-with-its-bom
+  (uiop:with-temporary-file (:pathname path :type "lsp" :keep nil)
+    (let ((text (format nil "(setq clautolisp-utf16-v \"A~CB\")~%" (code-char 233))))
+      (with-open-file (out path :direction :output :element-type '(unsigned-byte 8)
+                                :if-exists :supersede)
+        (write-byte #xFF out) (write-byte #xFE out)
+        (loop for c across text
+              do (write-byte (ldb (byte 8 0) (char-code c)) out)
+                 (write-byte (ldb (byte 8 8) (char-code c)) out))))
+    (dolist (dialect '(:autocad-2022 :bricscad-v26 :clautolisp))
+      (is (equal '(65 233 66)
+                 (%ee (format nil "(progn (load ~S) (vl-string->list clautolisp-utf16-v))"
+                              (substitute #\/ #\\ (namestring path)))
+                      dialect))
+          "a UTF-16LE source under ~S" dialect))))

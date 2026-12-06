@@ -2182,7 +2182,7 @@ that cannot be read is warned about and skipped."
     (format nil "~4,'0D-~2,'0D-~2,'0DT~2,'0D:~2,'0D:~2,'0DZ" y mo d h mi s)))
 
 (defparameter *owned-cad-process-script*
-  "param([ValidateSet('Capture','Finish')][string]$Operation,[string]$IdentityFile,[Int64]$WindowHandle=0,[int]$ProcessId=0,[string]$Invocation='',[string]$ReportFile='',[int]$GraceSeconds=20,[int]$KillSeconds=10)
+  "param([ValidateSet('Capture','Finish','Windows')][string]$Operation,[string]$IdentityFile,[Int64]$WindowHandle=0,[int]$ProcessId=0,[string]$Invocation='',[string]$ReportFile='',[int]$GraceSeconds=20,[int]$KillSeconds=10)
 $ErrorActionPreference='Stop'
 function Write-Atomic([string]$Path,[string[]]$Lines) {
  $tmp=$Path+'.tmp'
@@ -2197,6 +2197,61 @@ function Get-OwnerSid([int]$Id) {
   if($o.ReturnValue -ne 0){return ''}
   return [string]$o.Sid
  } catch { return '' }
+}
+if($Operation -eq 'Windows') {
+ # Diagnostics for a CAD that never becomes quiescent: the top-level windows of
+ # the process and of its children (a modal dialog, a crash reporter), one per
+ # line -- pid, class, visible, enabled, title -- into ReportFile (UTF-8).
+ Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+public static class BusyCadWindows {
+ public delegate bool EnumProc(IntPtr h,IntPtr l);
+ [DllImport(\"user32.dll\")] public static extern bool EnumWindows(EnumProc f,IntPtr l);
+ [DllImport(\"user32.dll\")] public static extern uint GetWindowThreadProcessId(IntPtr h,out uint pid);
+ [DllImport(\"user32.dll\",CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h,StringBuilder s,int n);
+ [DllImport(\"user32.dll\",CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr h,StringBuilder s,int n);
+ [DllImport(\"user32.dll\")] public static extern bool IsWindowVisible(IntPtr h);
+ [DllImport(\"user32.dll\")] public static extern bool IsWindowEnabled(IntPtr h);
+ [DllImport(\"user32.dll\")] public static extern bool EnumChildWindows(IntPtr p,EnumProc f,IntPtr l);
+ // A dialog's message and buttons (Static, Button children): what it asks.
+ public static string Texts(IntPtr d) {
+  var r=new List<string>();
+  EnumChildWindows(d,delegate(IntPtr h,IntPtr l){
+   var c=new StringBuilder(256); GetClassName(h,c,256);
+   var k=c.ToString();
+   if((k==\"Static\"||k==\"Button\") && IsWindowVisible(h)){
+    var t=new StringBuilder(2048); GetWindowText(h,t,2048);
+    var x=t.ToString().Replace(\"\\r\",\" \").Replace(\"\\n\",\" \").Trim();
+    if(x.Length>0){r.Add(k+\"=\"+x);}
+   }
+   return true;},IntPtr.Zero);
+  return String.Join(\" | \",r.ToArray());
+ }
+ public static List<string> List(HashSet<uint> pids) {
+  var r=new List<string>();
+  EnumWindows(delegate(IntPtr h,IntPtr l){
+   uint pid; GetWindowThreadProcessId(h,out pid);
+   if(pids.Contains(pid) && IsWindowVisible(h)){
+    var t=new StringBuilder(512); GetWindowText(h,t,512);
+    var c=new StringBuilder(256); GetClassName(h,c,256);
+    r.Add(pid+\" \"+c+\" enabled=\"+(IsWindowEnabled(h)?1:0)+\" \"+t);
+    if(c.ToString()==\"#32770\"){r.Add(\"  \"+Texts(h));}
+   }
+   return true;},IntPtr.Zero);
+  return r;
+ }
+}
+'@
+ $ids=New-Object 'System.Collections.Generic.HashSet[uint32]'
+ [void]$ids.Add([uint32]$ProcessId)
+ try { Get-CimInstance Win32_Process -Filter ('ParentProcessId='+$ProcessId) | ForEach-Object { [void]$ids.Add([uint32]$_.ProcessId) } } catch {}
+ $lines=@([BusyCadWindows]::List($ids))
+ if($lines.Count -eq 0){$lines=@('no visible top-level window for pid '+$ProcessId)}
+ Set-Content -LiteralPath $ReportFile -Value $lines -Encoding UTF8
+ exit 0
 }
 if($Operation -eq 'Capture') {
  [uint32]$cadId=$ProcessId
@@ -2493,8 +2548,42 @@ bridgeTrustChanged = True
 ")
 
 (defparameter *owned-com-ready-vbs*
-  "Function OwnedComIsReady(a, secs)
-  Dim deadline, state, idle, problem, detail
+  "' What holds a CAD busy -- usually a modal dialog -- goes beside the run, as
+' busy-windows.txt (alfe-com-open-before-quiescent).
+' Busy with no dialog: what does the CAD itself say is running? Each read
+' may be refused while busy; the refusal is reported too.
+Sub LogBusyState(a, label)
+  Dim docs, cmds, active, e
+  docs = \"?\"
+  cmds = \"?\"
+  active = \"?\"
+  e = \"\"
+  On Error Resume Next
+  Err.Clear
+  docs = CStr(a.Documents.Count)
+  If Err.Number <> 0 Then e = e & \" docs:\" & Err.Number
+  Err.Clear
+  cmds = CStr(a.ActiveDocument.GetVariable(\"CMDNAMES\"))
+  If Err.Number <> 0 Then e = e & \" cmdnames:\" & Err.Number
+  Err.Clear
+  active = CStr(a.ActiveDocument.GetVariable(\"CMDACTIVE\"))
+  If Err.Number <> 0 Then e = e & \" cmdactive:\" & Err.Number
+  Err.Clear
+  On Error GoTo 0
+  AppendLine errFile, \"COM.BUSY.STATE.\" & label & \"=documents=\" & docs & \" CMDNAMES=\" & cmds & \" CMDACTIVE=\" & active & \" errors=\" & Trim(e)
+End Sub
+Sub ListBusyWindows(report)
+  If lifeCadPid > 0 Then
+    On Error Resume Next
+    lifeShell.Run \"powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \" & Chr(34) & lifeHelper & Chr(34) & \" -Operation Windows -ProcessId \" & CStr(lifeCadPid) & \" -ReportFile \" & Chr(34) & fso.BuildPath(lifeRoot, report) & Chr(34), 0, True
+    On Error GoTo 0
+    AppendLine errFile, \"COM.BUSY.WINDOWS=\" & fso.BuildPath(lifeRoot, report)
+  End If
+End Sub
+Function OwnedComIsReady(a, secs)
+  Dim deadline, state, idle, problem, detail, started, listed
+  started = Timer
+  listed = False
   deadline = DateAdd(\"s\", secs, Now)
   OwnedComIsReady = False
   Do
@@ -2510,14 +2599,28 @@ bridgeTrustChanged = True
     On Error GoTo 0
     If problem = 0 And idle Then
       OwnedComIsReady = True
+      VBSDebug \"COM application quiescent after \" & Round(Timer - started, 1) & \" s\"
       Exit Function
     End If
     If Now >= deadline Then Exit Do
+    ' Busy for a minute: look now, while the CAD is surely still there.
+    If Not listed And Timer - started > 60 Then
+      ListBusyWindows \"busy-windows.txt\"
+      LogBusyState a, \"MINUTE\"
+      listed = True
+    End If
     WScript.Sleep 250
   Loop
   AppendLine errFile, \"COM.READY.ERROR=\" & problem & \" \" & detail
+  AppendLine errFile, \"COM.READY.WAITED=\" & Round(Timer - started, 1) & \" of \" & secs & \" s\"
 End Function
-If Not OwnedComIsReady(app, BudgetSecs(30)) Then
+' A slow start is still a start: the wait for quiescence gets what is left of
+' the READY timeout (the user's statement of how long a start may take), not
+' a fixed 30 s that PF5S26BT's AutoCAD overran (alfe-com-open-before-quiescent).
+If Not OwnedComIsReady(app, BudgetSecs(86400)) Then
+  ' And at the end, beside the one-minute snapshot (empty if the CAD is gone).
+  ListBusyWindows \"busy-windows-end.txt\"
+  LogBusyState app, \"END\"
   AppendLine errFile, \"ERROR COM bridge: COM application did not become quiescent before opening the job drawing\"
   If created Then
     On Error Resume Next
@@ -2824,6 +2927,71 @@ the batch process's or the created CAD's end."
         (end-created-com-cad workdir))
       (kill-engine-process info :grace 0 :timeout *cad-kill-wait*)))
 
+;;; --cad-exit kill (ALFE.BACKEND:*CAD-EXIT-MODE* :KILL): the run is over and
+;;; its results are recorded, so the CAD alfe started is not asked to stop and
+;;; quit -- its own exit is what crashes on BricsCAD V26 macOS (SIGSEGV in
+;;; BdmModule::uninitApp, a crash report each time) -- it is killed at once.
+;;; SIGKILL, not SIGTERM: a GUI CAD may handle SIGTERM by running the same
+;;; exit path. Its drawing is left as is (not saved), as a QUIT without saving
+;;; would; lock files (.dwl, .dwl2) stay behind.
+
+(defun %kill-engine-now (info)
+  "SIGKILL the process INFO and poll, bounded by *CAD-KILL-WAIT*, until it is
+gone. Returns :KILLED, :EXITED when it was already gone, :SURVIVED, or NIL
+when INFO is NIL."
+  (when info
+    (if (not (ignore-errors (uiop:process-alive-p info)))
+        :exited
+        (progn
+          (ignore-errors (uiop:terminate-process info :urgent t))
+          (let ((start (get-internal-real-time)))
+            (loop while (and (ignore-errors (uiop:process-alive-p info))
+                             (< (/ (float (- (get-internal-real-time) start))
+                                   internal-time-units-per-second)
+                                *cad-kill-wait*))
+                  do (sleep 0.2)))
+          (if (ignore-errors (uiop:process-alive-p info)) :survived :killed)))))
+
+(defun %kill-launched-pid-now (launched)
+  "SIGKILL the CAD known by LAUNCHED (PID START-TIME), only while it is still
+that process. Returns :KILLED, :EXITED, :SURVIVED, or NIL when LAUNCHED is NIL."
+  (when launched
+    (if (not (launched-pid-alive-p launched))
+        :exited
+        (progn
+          (ignore-errors
+           (uiop:run-program (list "kill" "-KILL" (princ-to-string (first launched)))
+                             :ignore-error-status t :output nil :error-output nil))
+          (let ((start (get-internal-real-time)))
+            (loop while (and (launched-pid-alive-p launched)
+                             (< (/ (- (get-internal-real-time) start)
+                                   internal-time-units-per-second)
+                                *cad-kill-wait*))
+                  do (sleep 0.2)))
+          (if (launched-pid-alive-p launched) :survived :killed)))))
+
+(defun killed-cad-shutdown (backend info &key workdir com-p launched-pid)
+  "The --cad-exit kill shutdown. COM-P: the bridge's forced end (the CAD it
+created is ended by its revalidated handle; one it attached to is only
+released). Otherwise INFO, the CAD alfe launched, and LAUNCHED-PID, a CAD a
+launcher started, are killed at once. A deliberate kill is not a bad
+shutdown: only a CAD that survives it signals. Returns how it ended."
+  (log-verbose "backend ~(~A~): --cad-exit kill: ending the CAD without its QUIT" backend)
+  (if com-p
+      (progn
+        (kill-engine-process info :grace 0 :timeout *cad-kill-wait*)
+        (end-created-com-cad workdir))
+      (let* ((engine (%kill-engine-now info))
+             (launched (%kill-launched-pid-now launched-pid))
+             (outcome (if (member :survived (list engine launched))
+                          :survived
+                          (or launched engine))))
+        (when (eq outcome :survived)
+          (error 'backend-protocol-error :backend backend :phase :shutdown
+                 :code :cad-survived
+                 :message "The CAD alfe started is still running after its kill (--cad-exit kill)."))
+        outcome)))
+
 (defun shutdown-cad-session (backend protocol info &key workdir com-p launched-pid)
   "The shutdown of a CAD session, the same for every CAD
 (alfe-cad-lifecycle-rules). COM-P: Windows automation, through the retained
@@ -2842,6 +3010,10 @@ shutdown, which the CLI reports only when the script succeeded."
     (return-from shutdown-cad-session
       (progn (end-launched-pid launched-pid :grace 0)
              (forced-cad-shutdown backend info :workdir workdir :com-p com-p))))
+  (when (eq alfe.backend:*cad-exit-mode* :kill)
+    (return-from shutdown-cad-session
+      (killed-cad-shutdown backend info :workdir workdir :com-p com-p
+                                        :launched-pid launched-pid)))
   (let ((stop-error nil)
         (outcome nil))
     (unwind-protect

@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: entity-access-arx-vba-vendor-divergences -- ENTMAKE / ENTMOD / SSGET ERRNO, ENTGET order, ARX ONFAILURE and VBA, as AutoCAD / BricsCAD do
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: divergence
 #+DEPENDS: windows-runner-sunset-probe-campaign
@@ -92,3 +92,39 @@ SSGET "X" filters return nil.
 | =(vl-vbaload "clautolisp-no-such-project.dvb")= | ((ERROR "type d'argument incorrect: VLA-OBJECT nil") 0) | (NIL 0) | (NIL 0) |
 | =(vl-vbarun "ClautolispNoSuchMacro")= | (T 0) | (NIL 101) | (NIL 0) |
 | =(vl-vbarun "")= | (T 0) | (NIL 0) | (NIL 0) |
+
+* Progress -- 2026-11-16 (clautolisp 2.4.22)
+
+- [X] 1. ENTMAKE / ENTMAKEX refuse a type nobody knows (pjb: do like the
+  products): VALIDATE-ENTITY-DXF refuses a type that is neither a family nor
+  in *KNOWN-DXF-TYPES* (the DXF reference's ENTITIES / OBJECTS sections,
+  tables, records, BLOCK / ENDBLK); a known type without a family (WIPEOUT)
+  is still taken unchanged.
+- [X] 2. ERRNO of failing entity calls, per product (AutoCAD; BricsCAD 0):
+  ENTMAKE without a type 30, unknown type 36, missing group 47 (the host
+  reports the reason in *ENTMAKE-FAILURE-REASON*); ENTMOD without
+  (-1 . ename) returns nil with 47 instead of signalling, (entmod nil) nil
+  with 0; ENTNEXT past the end 8; a bad ename (ENTGET / ENTUPD of nil)
+  leaves 0. And VL-CATCH-ALL-APPLY no longer resets ERRNO after a successful
+  call -- AutoCAD's codes survive it. And SSGET with a malformed -4
+  grouping: nil on both, AutoCAD ERRNO 56 (left open) / 58 (unknown
+  operator) / 59 (closer without opener) / 61 (NOT without one operand),
+  BricsCAD 0 (2.4.23, %SSGET-FILTER-ERRNO).
+- [X] 3. ENTGET order per product: already modelled (%VENDOR-HEADER-ORDER,
+  from entget-pointers section 10); B9 confirms it on all three.
+- [X] 4. ENTMOD of a dictionary XRECORD: the AutoCAD no-op (D3) now returns
+  the data, as AutoCAD answered non-nil; BricsCAD applies, as before (2.4.23).
+- [X] 5. ARXLOAD / ARXUNLOAD (2.4.24): real functions, failing as the
+  products do for a module clautolisp cannot load -- AutoCAD an error with
+  ERRNO 93 / 94, or ONFAILURE when given; BricsCAD an error, ONFAILURE
+  ignored.
+- [X] 6. VL-VBALOAD / VL-VBARUN (2.4.24): a missing project is an error on
+  AutoCAD (no VBA in batch), nil on BricsCAD; a missing macro T on AutoCAD,
+  nil on BricsCAD.
+- [X] From B8 (probe-host-fns.lsp), same MR: CVUNIT implemented (it was
+  deferred) with the common length / angle / temperature / mass / time units
+  in exact rationals -- 100 celsius -> 212.0 fahrenheit, 0 -> 273.15 kelvin,
+  1 inch -> 25.4 mm, points element by element, nil across kinds or for an
+  unknown unit, no temperature units under BricsCAD; SETCFG outside
+  AppData/ nil on AutoCAD, stored on BricsCAD.
+

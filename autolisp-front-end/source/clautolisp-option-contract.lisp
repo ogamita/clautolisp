@@ -126,11 +126,13 @@
      :forward (%situation-cli-flags))
     ("--console-output-encoding" :engine "folded into --terminal-output-encoding"
      :forward (%situation-cli-flags))
-    ("--encoding-replacement" :engine "direct: *AUTOLISP-ENCODING-REPLACEMENT*; subprocess: -Ereplacement"
+    ("--encoding-replacement-out" :engine "direct: *AUTOLISP-ENCODING-REPLACEMENT-OUT*; subprocess: -Ereplacement-out"
      :forward (%forward-encoding-replacement))
     ("--file-write-encoding-replacement" :engine "direct: *AUTOLISP-FILE-WRITE-ENCODING-REPLACEMENT*; subprocess: -Efile-write-replacement"
      :forward (%forward-encoding-replacement))
     ("--terminal-output-encoding-replacement" :engine "direct: *AUTOLISP-TERMINAL-ENCODING-REPLACEMENT*; subprocess: -Eterminal-out-replacement"
+     :forward (%forward-encoding-replacement))
+    ("--encoding-replacement-in" :engine "direct: *AUTOLISP-ENCODING-REPLACEMENT-IN*; subprocess: -Ereplacement-in"
      :forward (%forward-encoding-replacement))
     ;; the debugger (aldo) options, shared with the clautolisp program
     ;; (debugger-public-interface-and-on-error.issue, pjb 2026-10-06). The
@@ -155,6 +157,7 @@
     ("--bootstrap-phase"    :no-effect "CAD bootstrap truncation")
     ("--cad-log"            :no-effect "no CAD log to collect: warned and ignored in both variants")
     ("--ready-timeout"      :no-effect "no CAD start to wait for: the engine is in-process or a child")
+    ("--cad-exit"           :no-effect "no CAD to end: the engine is in-process or a child")
     ("--timeout"            :no-effect "no per-action timeout in either variant; *AUTOLISP-TIMEOUT* via the shared bindings")
     ("--cadstdio-encoding"  :no-effect "no CAD subprocess pipes")
     ("--cadstdio-input-encoding"  :no-effect "no CAD subprocess pipes")

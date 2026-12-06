@@ -261,7 +261,9 @@ that is not part of a drawing."))
   (block-entity-handles nil)
   ;; (DRAWING . owner handle -> its extension dictionary's handle): the
   ;; measured ones a fresh drawing has (dictionary-api).
-  (extension-dictionaries nil))
+  (extension-dictionaries nil)
+  ;; undo.lisp: the document's undo history (an UNDO-STATE), made on first use.
+  (undo nil))
 
 (defun cador-document-session (host &optional (key (cador-active-document-key host)))
   "The DOC-SESSION of document KEY (default: the current one), made on first use."
@@ -335,6 +337,11 @@ that is not part of a drawing."))
 
 (defun (setf cador-named-object-dictionary) (new host)
   (setf (drawing-named-object-dictionary (cador-active-drawing host)) new))
+
+(defvar *cador-command-nesting* 0
+  "How many engine commands are running: a command run from inside another
+(a LISP command's own COMMAND calls) is part of the outer command's undo
+step, so only nesting 0 records one (undo.lisp).")
 
 (defvar *cador-in-lisp-command* nil
   "True while COMMAND runs a LISP command registered with vlax-add-cmd:

@@ -1,4 +1,4 @@
-.TH CLAUTOLISP 1 "November 2026" "clautolisp 2.4.16" "User Commands"
+.TH CLAUTOLISP 1 "December 2026" "clautolisp 2.4.40" "User Commands"
 .SH NAME
 clautolisp \- standalone AutoLISP evaluator and interactive REPL.
 .SH SYNOPSIS
@@ -222,7 +222,7 @@ Declared terminal-IO encoding. Surfaced as
 to user code. The CL streams are not rebound at runtime — terminal
 IO is line-buffered.
 .TP
-.BR \-Ereplacement " " \fIR\fR ", " \-\-encoding\-replacement " " \fIR\fR
+.BR \-Ereplacement\-out " " \fIR\fR ", " \-\-encoding\-replacement\-out " " \fIR\fR
 What a write puts in place of a character its encoding cannot hold
 (a file
 .B open
@@ -239,7 +239,7 @@ or
 BricsCAD on Windows) or
 .B escape
 (\fB\eU+XXXX\fR; BricsCAD on macOS). Without it, the system variable
-.B CLAUTOLISPENCODINGREPLACEMENT
+.B CLAUTOLISPENCODINGREPLACEMENTOUT
 (seeded from the environment variable of the same name), then the
 dialect:
 .BR autocad :
@@ -257,7 +257,7 @@ warning the first time a calling function makes a builtin substitute
 (not under
 .BR lax ).
 Surfaced as
-.BR *AUTOLISP-ENCODING-REPLACEMENT* .
+.BR *AUTOLISP-ENCODING-REPLACEMENT-OUT* .
 .TP
 .BR \-Efile\-write\-replacement " " \fIR\fR ", " \-\-file\-write\-encoding\-replacement " " \fIR\fR
 The same, for the files
@@ -268,6 +268,27 @@ makes only
 .BR \-Eterminal\-out\-replacement " " \fIR\fR ", " \-\-terminal\-output\-encoding\-replacement " " \fIR\fR
 The same, for the terminal only
 .RB ( *AUTOLISP-TERMINAL-ENCODING-REPLACEMENT* ).
+.TP
+.BR \-Ereplacement\-in " " \fIR\fR ", " \-\-encoding\-replacement\-in " " \fIR\fR
+What
+.B load
+and
+.B open
+read in place of bytes their encoding cannot decode: one character, or
+.B error
+(the default: an AutoLISP error) or
+.B low\-byte
+(each byte read as the code point of the same value). Without it, the
+system variable
+.B CLAUTOLISPENCODINGREPLACEMENTIN
+(seeded from the environment variable of the same name), then
+.BR error .
+It applies only where the read would signal. A substitution prints the
+.B [encoding\-replacement\-in]
+warning once per builtin and file (not under
+.BR lax ).
+Surfaced as
+.BR *AUTOLISP-ENCODING-REPLACEMENT-IN* .
 .SS Init files
 .TP
 .BR \-norc ", " \-\-no-init
@@ -361,9 +382,13 @@ and the per-situation
 .RB ( SOURCE_ENCODING ,
 .BR FILE_WRITE_ENCODING ,
 .BR TERMINAL_OUT_ENCODING ,
-\&...), and the three
-.B *ENCODING_REPLACEMENT
-variables.
+\&...), the
+.BR ENCODING_REPLACEMENT_OUT ,
+.B FILE_WRITE_ENCODING_REPLACEMENT
+and
+.B TERMINAL_OUT_ENCODING_REPLACEMENT
+variables, and
+.BR ENCODING_REPLACEMENT_IN .
 .B CLAUTOLISP_TRACE
 and
 .B CLAUTOLISP_OPTIMIZE
@@ -405,10 +430,19 @@ are consulted next when it is unset.
 Directory holding the DWG codec shared library, searched before the
 development tree and the installed layout.
 .TP
-.B CLAUTOLISPENCODINGREPLACEMENT
+.B CLAUTOLISPENCODINGREPLACEMENTOUT
 Initial value of the system variable of the same name: what a write puts
 in place of a character its encoding cannot hold (see
-.BR \-Ereplacement ).
+.BR \-Ereplacement\-out ).
+An unknown value is ignored.
+.TP
+.B CLAUTOLISPENCODINGREPLACEMENTIN
+Initial value of the system variable of the same name: what
+.B load
+and
+.B open
+read in place of bytes their encoding cannot decode (see
+.BR \-Ereplacement\-in ).
 An unknown value is ignored.
 .TP
 .B CLAUTOLISP_PREFIX

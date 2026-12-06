@@ -39,11 +39,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-lisp
+
+      - name: clautolisp — the test images load this checkout, not an installed copy
+        run: make -C clautolisp test-checkout-registry
 
       - name: clautolisp — FiveAM suite (SBCL)
         run: make -C clautolisp test-sbcl
+
+      - name: clautolisp — the installed ASDF systems carry the data their sources read
+        run: make -C clautolisp test-installed-libraries
 
       # The compiler gates: the whole corpus with every function body
       # compiled, then with every instrumented body compiled (both assert
@@ -92,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-lisp
         with:
           ccl: "true"
@@ -129,7 +135,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-lisp
 
       - name: Build alfe-sbcl
@@ -163,7 +169,7 @@ jobs:
           }
 
       - name: Upload alfe-sbcl artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: alfe-sbcl-linux-x64
           path: autolisp-front-end/tools/alfe/bin/alfe-sbcl

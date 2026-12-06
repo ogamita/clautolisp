@@ -1,0 +1,133 @@
+#+TITLE: Require native COM quiescence before opening the job DWG
+#+STATUS: DONE (clautolisp/alfe 2.4.30, 2026-11-19; qualified natively on PF5S26BT, job 18176798078)
+#+PRIORITY: P1
+#+TYPE: bug
+#+DEPENDS: native-cad-validation
+#+BRANCH: codex/alfe-com-job-drawing
+
+* Evidence
+SCHME !339 BricsCAD jobs 564960, 564958 and 565290 lose their application
+before READY, at app.HWND, after Documents.Open/Activate. Windows events for
+564960 record BricsCAD faults in KERNELBASE.dll and ntdll.dll. The bridge opens
+the requested DWG immediately after CreateObject responds, and only then
+captures the owned process. The exact native crash cause remains unconfirmed.
+
+* Correction under qualification
+Both COM emitters require GetAcadState().IsQuiescent before Documents.Open,
+with a bounded 30-second check. Capture the exact created application's window
+process identity before opening the file, so a file-open crash does not erase
+the ownership evidence. No attach/replacement instance lookup and no fallback
+to a blank drawing. A failed readiness check remains a startup failure.
+
+* References
+- https://help.autodesk.com/cloudhelp/2024/KOR/AutoCAD-ActiveX-Reference/files/GUID-820F93B4-7B83-4708-8E21-0D43D7D1C828.htm
+- https://developer.bricsys.com/bricscad/help/en_US/V9/DevRef/source/IDR_VBA_Objects953.htm
+
+* Native qualification (2026-11-17, PF5S26BT, master 3476a558)
+
+The gate works as specified: it refuses to open the job drawing while the
+application is not quiescent, and alfe reports a startup failure (exit 69).
+verify:epure-lifecycle:windows, jobs 18100605195 and 18102246438 (the second
+after pjb dismissed the dialogs by hand): every native automation row --
+AutoCAD and BricsCAD, with and without the EPURE plug-in -- ends with
+
+: ERROR COM bridge: COM application did not become quiescent before opening the job drawing
+
+(bridge exit 4, ATTACHED=0 CREATED=1); the simulated lifecycle cases pass.
+pjb saw what holds the applications busy: the SCHMS "Nouveautes" dialog and
+EPURE startup dialogs (plus one BricsCAD crash report). They come back on
+every start, so dismissing them once does not help. BricsCAD batch with EPURE
+stays at BOOTING until killed at 420 s (forced=True), and crashed with
+0xC000041D in the first run.
+
+Next: the runner's CAD profiles must not show startup dialogs (SCHMS/EPURE
+"don't show again" or plug-in settings), then rerun
+verify:epure-lifecycle:windows. The issue stays open until a native run
+passes.
+
+* What holds the CAD busy (2026-11-17, alfe 2.4.27, job 18109127968)
+
+busy-windows.txt for bricscad-automation-without-epure-plugin:
+
+: 29856 wxWindowNR enabled=1 mini-command-line-frame
+: 29856 wxWindowNR enabled=0 LookFrom
+: 29856 #32770 enabled=1 Rapport de plantage
+: 29856 BricscadMainWindow enabled=0 BricsCAD Pro - [Dessin1]
+
+BricsCAD's own crash-report dialog, modal (the main window is disabled). A
+forced end of a CAD leaves a crash behind, and the next start shows it: a
+failed run prepares the next one's failure. With EPURE, BricsCAD also faulted
+for real (event 1000, 0xC0000409 in ucrtbase.dll). For the EPURE rows the
+list came too late: verify-epure-lifecycle.ps1 killed the CAD at
+TimeoutSeconds+30 = 390 s, before alfe's 420 s EPURE READY budget, so the
+bridge found the process gone (COM.READY.ERROR=462).
+
+alfe 2.4.28: the bridge lists the windows after one minute of busy
+(busy-windows.txt, the CAD still alive) and again on the failure
+(busy-windows-end.txt); the harness waits for alfe's EPURE budget.
+Runner side: BricsCAD's crash reporting must not prompt on the runner
+profile, and pending crash reports must be cleared.
+
+* AutoCAD with EPURE (2026-11-17, alfe 2.4.28, job 18111021859)
+
+busy-windows.txt, one minute into the wait:
+
+: 11608 #32770 enabled=1 Message AutoCAD
+: 11608 AfxMDIFrame140u enabled=0 Autodesk AutoCAD 2022 - [Dessin1.dwg]
+
+A modal AutoCAD alert. pjb: EPURE is not correctly installed on PF5S26BT and
+shows a dialog; its per-user setup must be rerun for each CAD version.
+BricsCAD with EPURE showed "Rapport de plantage" again in the same run.
+alfe 2.4.29 also writes a dialog's Static and Button texts, so the next
+report says what such an alert asks.
+
+* After the EPURE setup was rerun (2026-11-18, alfe 2.4.29, job 18113031000)
+
+No dialog any more: busy-windows.txt shows only enabled main windows
+(AutoCAD "Autodesk AutoCAD 2022 - [Dessin1.dwg]"; BricsCAD "BricsCAD Pro",
+with no document). Yet all four native automation rows, with and without
+the EPURE plug-in, stay not quiescent for 223-364 s (COM.READY.ERROR=0).
+Busy without a dialog suggests an active command or LISP (a startup script
+waiting at the command line?). alfe 2.4.30 logs COM.BUSY.STATE (document
+count, CMDNAMES, CMDACTIVE) after a minute of busy and at the end.
+
+* The CAD start itself hangs (2026-11-18, alfe 2.4.30, job 18138721392)
+
+COM.BUSY.STATE after a minute of busy: every read refused with 0x80010001
+(RPC_E_CALL_REJECTED), with no dialog (busy-windows.txt: only the enabled
+AutoCAD main frame). And probe:cad-session-state:windows (job 18138408700)
+now times out BricsCAD in batch mode too (exit 75, 307 s) -- a path with
+no COM and no quiescence gate -- while on 2026-11-17, before the EPURE
+user setup was rerun, BricsCAD batch reached READY in 8 s and automation
+in 51 s; AutoCAD batch still OK (45 s).
+
+So the CAD's main thread is held at startup, outside alfe: most likely
+startup code installed by the EPURE setup (LISP or .NET) waiting on a
+network resource, a licence or a share. Needs an observation at the
+console of PF5S26BT: start each CAD by hand in the runner's profile and
+see what its command line shows and when it becomes usable.
+
+* Resolution (2026-11-19, clautolisp/alfe 2.4.30, master 99a72e48)
+
+verify:epure-lifecycle:windows passes natively on PF5S26BT (job
+18176798078, 794 s): autocad-automation, bricscad-automation,
+bricscad-batch and both controls without the EPURE plug-in all passed,
+cleanup "exited", no crash event, no dump. The quiescence gate holds
+(alfe 2.4.26 gives it the READY budget) and, when a CAD stays busy, the
+bridge now says why (busy-windows.txt with dialog texts, COM.BUSY.STATE).
+
+What held the CADs on 2026-11-17/18 was the machine, not alfe: the SNCF
+"Nouveautes"/EPURE dialogs, BricsCAD's pending crash reports, an EPURE
+installation that alerted at start, then a ~600 s startup. The
+session-state probe with DIAG.PATH (job 18176797998) shows the Epure
+profile loading its startup from V:\EPUREPLUS (acaddoc.lsp, on_start.lsp,
+com\lisp\sncf_startup.lsp, sncf_com.lsp), first in ACADPREFIX -- on
+2026-11-17 AutoCAD used the local C:\EPURE2022. The same rows took
+607-609 s on 2026-11-18 and 98-118 s on 2026-11-19: most likely V: is a
+network drive and was slow or unreachable (pjb's hypothesis); to confirm
+on the machine, and why the user setup points at V: rather than a local
+copy.
+
+Seen in passing: autocad-automation-without-epure-plugin exited with
+0xC0000005 at close (passed: the lifecycle accepts an exit fault after
+RESTORED; no event 1000, no dump), autocad-automation with 0x0482BABE.

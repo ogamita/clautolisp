@@ -45,6 +45,28 @@ by U+FFFD instead of signalling, where SBCL's signal a STREAM-DECODING-ERROR;
 this condition makes the two hosts agree (the class name ends in
 DECODING-ERROR, so the engine maps it to EX_DATAERR like the host's own)."))
 
+(define-condition clautolisp.autolisp-reader:input-bytes-replaced (condition)
+  ((pathname :initarg :pathname
+             :reader clautolisp.autolisp-reader:input-bytes-replaced-pathname)
+   (count :initarg :count
+          :reader clautolisp.autolisp-reader:input-bytes-replaced-count)
+   (external-format :initarg :external-format
+                    :reader clautolisp.autolisp-reader:input-bytes-replaced-external-format)
+   (replacement :initarg :replacement
+                :reader clautolisp.autolisp-reader:input-bytes-replaced-replacement))
+  (:documentation
+   "SIGNALled (unhandled, it is silent) when a read under an input replacement
+policy (-Ereplacement-in) replaced COUNT bytes of PATHNAME that EXTERNAL-FORMAT
+cannot decode, so that the runtime, which knows the dialect, can issue the
+`[encoding-replacement-in]' notice."))
+
+(defun %signal-input-bytes-replaced (path count external-format replacement)
+  (when (plusp count)
+    (signal 'clautolisp.autolisp-reader:input-bytes-replaced
+            :pathname path :count count
+            :external-format (or (external-format-base external-format) external-format)
+            :replacement replacement)))
+
 (defun %octets-contain-utf-8-replacement-p (octets)
   "True when OCTETS hold the UTF-8 encoding of U+FFFD (EF BF BD) literally."
   (loop for i from 0 below (- (length octets) 2)
@@ -171,13 +193,55 @@ STREAM-ERROR rather than a FILE-ERROR, so a -l DIRECTORY exited EX_IOERR (74)
 there instead of EX_NOINPUT (66) (exit-status-directory-load-file-is-noinput,
 added by clautolisp 2.2.224)."))
 
-(defun decode-and-normalize-file (path &key external-format source-policy)
+(defun %utf-16-bom-encoding (path)
+  "The UTF-16 encoding PATH's byte-order mark names -- :UTF-16LE for FF FE,
+:UTF-16BE for FE FF -- or NIL."
+  (ignore-errors
+   (with-open-file (in path :element-type '(unsigned-byte 8))
+     (let ((a (read-byte in nil)) (b (read-byte in nil)))
+       (cond ((and (eql a #xFF) (eql b #xFE)) :utf-16le)
+             ((and (eql a #xFE) (eql b #xFF)) :utf-16be))))))
+
+(defun decode-and-normalize-file (path &key external-format source-policy
+                                            input-replacement)
+  "The text of the source file PATH, line endings normalised. A UTF-16
+byte-order mark decides the encoding; else SOURCE-POLICY (:ANSI / :UNICODE)
+decodes it as AutoCAD does; else EXTERNAL-FORMAT, or the host's default.
+INPUT-REPLACEMENT (a character, or :LOW-BYTE; NIL to signal) reads the bytes
+the encoding cannot decode as that instead of signalling (-Ereplacement-in),
+and signals INPUT-BYTES-REPLACED when it did; it yields to SOURCE-POLICY,
+which never signals."
   (when (ignore-errors (uiop:directory-exists-p path))
     (error 'clautolisp.autolisp-reader:source-is-a-directory :pathname path))
+  ;; A UTF-16 source with its byte-order mark loads on AutoCAD 2022 and
+  ;; BricsCAD alike, whatever the default encoding (sunset campaign B6,
+  ;; probe-load-encoding.lsp, 2026-11-17: BricsCAD's ",ccs=UTF-16LE" file
+  ;; read back as written); it failed here with the host Lisp's decoding
+  ;; error. The mark decides; the decoded text drops it.
+  (let ((utf-16 (%utf-16-bom-encoding path)))
+    (when utf-16
+      (return-from decode-and-normalize-file
+        (normalize-line-endings
+         (if input-replacement
+             (multiple-value-bind (text count)
+                 (decode-octets-with-replacement (subseq (%read-file-octets path) 2)
+                                                 utf-16 input-replacement)
+               (%signal-input-bytes-replaced path count utf-16 input-replacement)
+               text)
+             (babel:octets-to-string (%read-file-octets path) :start 2 :encoding utf-16))))))
   (when source-policy
     (return-from decode-and-normalize-file
       (normalize-line-endings
        (decode-autocad-source-octets (%read-file-octets path) source-policy))))
+  (when input-replacement
+    (let ((format (or external-format (%host-default-external-format path))))
+      (multiple-value-bind (text count)
+          (decode-octets-with-replacement (%read-file-octets path) format
+                                          input-replacement)
+        (when text
+          (%signal-input-bytes-replaced path count format input-replacement)
+          (return-from decode-and-normalize-file
+            (normalize-line-endings text))))))
   ;; Goes through OPEN-WITH-EXTERNAL-FORMAT rather than WITH-OPEN-FILE so
   ;; that (load "f" "cp1252") reads the same bytes on every host — the
   ;; same hole OPEN had, and it would have been odd to close one and not

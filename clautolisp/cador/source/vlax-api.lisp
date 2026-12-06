@@ -1977,6 +1977,21 @@ built against that document's drawing."
                      (gethash "ModelSpace" props) (com-object->vla (%block-object host "*Model_Space"))
                      (gethash "PaperSpace" props) (com-object->vla (%block-object host "*Paper_Space"))
                      (gethash "Layouts" props) (com-object->vla (%layouts-collection host))))))
+          ;; undo.lisp: the document's undo groups.
+          (setf (gethash "StartUndoMark" (cador-com-object-methods doc))
+                (lambda (host object args)
+                  (declare (ignore args))
+                  (call-with-cador-document
+                   host (cador-com-object-document-key object)
+                   (lambda () (cador-undo-begin host)))
+                  nil)
+                (gethash "EndUndoMark" (cador-com-object-methods doc))
+                (lambda (host object args)
+                  (declare (ignore args))
+                  (call-with-cador-document
+                   host (cador-com-object-document-key object)
+                   (lambda () (cador-undo-end host)))
+                  nil))
           (setf (gethash "Activate" (cador-com-object-methods doc))
                 (lambda (host object args)
                   (declare (ignore args))
