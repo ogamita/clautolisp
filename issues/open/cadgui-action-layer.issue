@@ -778,6 +778,13 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   namespaces, and menu + ribbon items on BOTH shells. Verified: cadgui suite 410/410
   100% (new test: MTEXT corners (0,0)-(10,3), text "HELLO" -> one entity, kind
   (:mtext)); --demo / --mdidemo render still green.
+- DONE (2026-12-06, 2.5.85): DRAW continues -- :draw-point, the POINT command.
+  +cadgui-draw-point-command+ is "(command \"POINT\" (getpoint))" -- one location placing
+  a POINT entity. Reuses cador's %cmd-point. Registered category :draw with sample args
+  '() (interactive, end-of-input safe), Draw/Point bindings across all four GUI
+  namespaces, and menu + ribbon items on BOTH shells. Verified: cadgui suite 413/413
+  100% (new test: POINT at (3,4) -> one entity, kind (:point)); --demo / --mdidemo render
+  still green.
 
 * Where it sits, what it reuses
 

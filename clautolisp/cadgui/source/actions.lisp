@@ -159,6 +159,10 @@ box (getpoint, getpoint -- the width is the corners' X span) then one line of te
 (getstring), the trailing \"\" ending text entry; it draws a multiline MTEXT entity.
 Reuses cador's %cmd-mtext (the Height / Justify / Rotation options are available by
 typing the command directly).")
+(defparameter +cadgui-draw-point-command+
+  "(command \"POINT\" (getpoint))"
+  "The :draw-point action's AutoLISP: POINT reading one location (getpoint) and placing
+a POINT entity there. Reuses cador's %cmd-point.")
 ;; The interactive OBJECT-SELECTION loop shared by every editing command (design
 ;; point 1 "window / crossing selection"). It builds the selection set SS by
 ;; reading selection GESTURES from the canvas until an empty line (Enter/Escape):
@@ -509,6 +513,12 @@ aligned to the path tangent, and the source objects are erased. Reuses cador's
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-ellipse-command+))
    :gui-command (lambda () +cadgui-draw-ellipse-command+))
+  (cadgui-register-action
+   :draw-point :category :draw
+   :doc "Start the interactive POINT command on the active drawing: one location (getpoint) places a POINT entity there. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-draw-point-command+))
+   :gui-command (lambda () +cadgui-draw-point-command+))
   (cadgui-register-action
    :draw-text :category :annotate
    :doc "Start the interactive TEXT command on the active drawing: an insertion point (getpoint), text height (getreal), rotation in degrees (getreal) and a string (getstring) draw a single-line TEXT entity. Returns the new scene entity count."
