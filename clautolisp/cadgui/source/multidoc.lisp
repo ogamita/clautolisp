@@ -231,10 +231,19 @@ response, no blocking read on the driver thread."
   (let* ((sched (cadgui-workspace-scheduler workspace))
          (ev (clautolisp.autolisp-runtime:scheduler-await-park sched timeout)))
     (when (eq ev :timeout) (return-from cadgui-workspace-drive-step :timeout))
-    ;; Safe point: the runner has yielded, so NO context is running -- diff each
-    ;; document's model and record any :entity-created events the LAST resume
-    ;; produced, before this step resumes another context.
-    (%cadgui-note-entity-changes workspace)
+    ;; Diff the models for :entity-created events ONLY on :park / :done, never on
+    ;; :input. A :park or :done event IS a context going quiescent, and the single
+    ;; runner guarantees every other document is parked/finished too, so no
+    ;; context is mutating a model -- a safe point to walk the display lists. An
+    ;; :input event, by contrast, is pushed by the Qt thread (CADGUI-DOC-FEED)
+    ;; asynchronously, unrelated to any context's state: a context resumed by an
+    ;; earlier step (SCHEDULER-RESUME-CONTEXT is non-blocking) may still be
+    ;; mid-draw when the :input arrives, so diffing then could walk a display list
+    ;; under concurrent mutation. Nothing is lost by waiting: a resume's model
+    ;; growth is always caught at that context's own subsequent :park or :done.
+    ;; (See [[cadgui-mdi-entity-diff-race]].)
+    (when (member (first ev) '(:park :done))
+      (%cadgui-note-entity-changes workspace))
     (cond
       ((eq (first ev) :park)
        (let* ((sc (second ev))

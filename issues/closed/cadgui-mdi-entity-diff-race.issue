@@ -1,0 +1,58 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui-mdi-entity-diff-race -- entity-count diff ran on :input, racing a still-running context
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS: cadgui-2-qt6-gui-host
+#+BRANCH: qt6-gui
+#+DATE: 2026-12-06
+#+PARENT: cadgui-2-qt6-gui-host
+
+* Symptom
+
+A latent data race in the live multiplexing driver, found by code inspection
+during the 2.5.16 crash debugging (recorded there as "real but separate race";
+NOT the cause of the observed crashes -- those were the ECL macOS thread C-stack
+bug). Under rapid multi-window interaction it could walk a document's display
+list while that document's context thread was concurrently mutating it, which on
+a destructively built list can read inconsistent structure (corruption / abort).
+
+* Cause
+
+=cadgui-workspace-drive-step= (clautolisp/cadgui/source/multidoc.lisp) called
+=%cadgui-note-entity-changes= right after =scheduler-await-park= returned, on
+EVERY event, under the comment "the runner has yielded, so NO context is
+running." That premise holds for =:park= and =:done= (the awaited event IS a
+context going quiescent, and the single runner guarantees every other document
+is parked/finished too), but NOT for =:input=: an =:input= event is pushed by
+the Qt main thread (=cadgui-doc-feed=) asynchronously, unrelated to any
+context's state. Because =scheduler-resume-context= is non-blocking, a context
+resumed by an earlier step can still be mid-draw when the next step's
+=await-park= returns an =:input= (e.g. the user clicks in another window during
+the sub-millisecond a command runs between two getpoints). The diff
+(=(length (cadgui-doc-display-list doc))=) then walks that list under concurrent
+mutation.
+
+* Fix (2.5.19)
+
+Gate the diff to run only when =(first ev)= is =:park= or =:done=; skip it on
+=:input= (and =:unknown=/=:timeout=). Nothing is lost: a resume's model growth is
+always caught at that context's own subsequent =:park= or =:done=, so the
+=:entity-created= event stream is unchanged in content and ordering -- only the
+unsafe early diff on =:input= is removed.
+
+* Verification
+
+- New fiveam regression =cadgui-entity-diff-recorded-only-at-park-or-done=
+  (clautolisp/cadgui/tests/multidoc-tests.lisp): drives two interleaved LINE
+  documents, asserts no =:input= step appends an =:entity-created= event, and
+  that gating loses nothing (both documents' =:entity-created= events still
+  produced with =:added 1=, each before its own =:done=). The existing
+  entity-event-stream test (records =:entity-created= at the =:done= step) still
+  passes, since the diff still runs on =:done=.
+- The cold headless =--mdi= runs (plain / =CADGUI_MDI_OPENCLOSE= /
+  =CADGUI_MDI_REPEAT=) still PASS and exit 0 on poseidon.
+
+The race window is concurrency-timing, so the regression encodes the invariant
+(diff gated to park/done) and guards against entity-event loss rather than
+reproducing the crash deterministically.

@@ -210,6 +210,61 @@
              (is (< (position created events) (position done events)))))
       (cadgui-workspace-shutdown ws))))
 
+(test cadgui-entity-diff-recorded-only-at-park-or-done
+  ;; The entity-count diff (%cadgui-note-entity-changes) must run ONLY on :park
+  ;; and :done steps, never on :input: on an :input step a context resumed by an
+  ;; earlier step may still be mid-draw (SCHEDULER-RESUME-CONTEXT is non-blocking),
+  ;; so diffing then could walk a display list under concurrent mutation. This
+  ;; drives two interleaved LINE documents and asserts (a) no :input step ever
+  ;; appends an :entity-created event, and (b) gating loses nothing -- both
+  ;; documents' :entity-created events are still produced with the right count,
+  ;; each before its own :done. ([[cadgui-mdi-entity-diff-race]])
+  (let* ((ws (cadgui-make-workspace))
+         (line-thunk
+           (lambda (h)
+             (let ((p1 (host-getpoint h nil)) (p2 (host-getpoint h nil)))
+               (clautolisp.autolisp-host:host-entmake
+                h (list (cons 0 "LINE")
+                        (cons 10 (list (first p1) (second p1) 0d0))
+                        (cons 11 (list (first p2) (second p2) 0d0)))))))
+         (da (cadgui-open-document ws :a line-thunk))
+         (db (cadgui-open-document ws :b line-thunk)))
+    (labels ((created-count ()
+               (count :entity-created (cadgui-workspace-events ws) :key #'first))
+             (step ()
+               ;; one drive-step; if it was an :input step the diff must NOT have
+               ;; appended an :entity-created event (the gated-out case)
+               (let* ((before (created-count))
+                      (r (cadgui-workspace-drive-step ws 3)))
+                 (when (eq r :input)
+                   (is (= before (created-count))))
+                 r))
+             (ev-find (type key events)
+               (find-if (lambda (e) (and (eq (first e) type)
+                                         (eq (getf (rest e) :document) key)))
+                        events)))
+      (unwind-protect
+           (progn
+             (cadgui-workspace-launch ws da) (step)          ; A parks at getpoint #1
+             (cadgui-workspace-launch ws db) (step)          ; B parks at getpoint #1
+             (cadgui-doc-feed-point ws da 0 0) (step) (step) ; resume A -> park #2
+             (cadgui-doc-feed-point ws db 0 0) (step) (step) ; resume B -> park #2
+             (cadgui-doc-feed-point ws da 5 5) (step) (step) ; resume A -> draw, done
+             (cadgui-doc-feed-point ws db 9 9) (step) (step) ; resume B -> draw, done
+             (let* ((events  (cadgui-workspace-events ws))
+                    (ca      (ev-find :entity-created :a events))
+                    (cb      (ev-find :entity-created :b events))
+                    (da-done (ev-find :done :a events))
+                    (db-done (ev-find :done :b events)))
+               (is (= 2 (created-count)))            ; one per document, none lost
+               (is (not (null ca))) (is (= 1 (getf (rest ca) :added)))
+               (is (not (null cb))) (is (= 1 (getf (rest cb) :added)))
+               (is (not (null da-done))) (is (not (null db-done)))
+               ;; each entity-created still precedes its own document's :done
+               (is (< (position ca events) (position da-done events)))
+               (is (< (position cb events) (position db-done events)))))
+        (cadgui-workspace-shutdown ws)))))
+
 (test cadgui-workspace-open-close-document-lifecycle
   ;; Multi-document lifecycle on the shared host: open two documents, list them,
   ;; see which is current, close one (ending its parked thread + its cador

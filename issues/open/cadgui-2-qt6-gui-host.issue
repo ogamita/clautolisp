@@ -386,6 +386,19 @@ mouse, pan/zoom, coarse regen, offscreen-capable.
   its teardown are fine); verified on poseidon the cold headless plain /
   =CADGUI_MDI_OPENCLOSE= / =CADGUI_MDI_REPEAT= runs still PASS and exit 0 (no
   regression); the thalassa session re-checks 134 -> 0 on macOS.
+- DONE (2026-12-06, 2.5.19): closed the entity-count diff race
+  ([[cadgui-mdi-entity-diff-race]]). =cadgui-workspace-drive-step= diffed the
+  document models (=%cadgui-note-entity-changes=) on EVERY event, including
+  =:input=; but an =:input= event is pushed by the Qt thread asynchronously and
+  a context resumed by an earlier step (non-blocking resume) may still be
+  mid-draw, so the diff could walk a display list under concurrent mutation. The
+  diff now runs only on =:park= / =:done= (the awaited event IS a context going
+  quiescent; single-runner => every other document is parked/finished too). No
+  =:entity-created= event is lost -- a resume's growth is caught at that
+  context's own next park/done. New regression
+  =cadgui-entity-diff-recorded-only-at-park-or-done=; the cold headless =--mdi=
+  runs still PASS and exit 0. Found during the 2.5.16 debug; it was never the
+  cause of an observed crash (that was the ECL macOS stack bug).
 - NEXT: grips/osnap/rubber-band + dynamic input (phase 3). The action-layer
   slices B-E ([[cadgui-action-layer]]). A true MDI subwindow area / tab bar if
   separate top-level windows are not wanted (pjb to decide). The =_LINE=
