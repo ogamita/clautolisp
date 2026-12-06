@@ -130,6 +130,16 @@ interactively (entsel picks the entity under the click), ends the selection (the
 the selection by their displacement. entsel + both getpoints park on the active
 canvas, so MOVE drives through the same input bridge as the draw commands; it also
 lights up the selection highlight (entsel sets cador-last-pick).")
+(defparameter +cadgui-erase-command+
+  "(command \"ERASE\" (entsel) \"\")"
+  "The :erase action's AutoLISP: ERASE selects an entity (entsel) and ends the
+selection (the \"\" -- RETURN), deleting it. One interactive read (the entsel pick);
+reuses cador's %cmd-erase.")
+(defparameter +cadgui-copy-command+
+  "(command \"COPY\" (entsel) \"\" (getpoint) (getpoint))"
+  "The :copy action's AutoLISP: COPY is MOVE that clones -- entsel selects an
+entity, then a base point and destination (getpoint) place a COPY displaced by their
+difference, leaving the original. Reuses cador's %cmd-copy.")
 
 (defun cadgui-register-builtin-actions ()
   "Register cadgui's built-in actions. Idempotent (re-registration replaces)."
@@ -214,6 +224,18 @@ lights up the selection highlight (entsel sets cador-last-pick).")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-move-command+))
    :gui-command (lambda () +cadgui-move-command+))
+  (cadgui-register-action
+   :erase :category :modify
+   :doc "Start the interactive ERASE command on the active drawing: entsel picks an entity and it is deleted. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-erase-command+))
+   :gui-command (lambda () +cadgui-erase-command+))
+  (cadgui-register-action
+   :copy :category :modify
+   :doc "Start the interactive COPY command on the active drawing: entsel picks an entity, then a base point and destination (getpoint) place a copy displaced by their difference, leaving the original. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-copy-command+))
+   :gui-command (lambda () +cadgui-copy-command+))
   ;; The SYSVAR-SET surface (design point 1): set a system variable through the one
   ;; action layer. get-state already REPORTS the sysvars; this is the write side.
   (cadgui-register-action

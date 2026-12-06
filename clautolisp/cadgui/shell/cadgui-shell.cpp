@@ -468,6 +468,10 @@ private:
         QMenu *modify = mb->addMenu("&Modify");
         QAction *aMove = modify->addAction("&Move");             // menu/Modify/Move -> :move
         QObject::connect(aMove, &QAction::triggered, this, [] { post_action(":move"); });
+        QAction *aErase = modify->addAction("&Erase");           // menu/Modify/Erase -> :erase
+        QObject::connect(aErase, &QAction::triggered, this, [] { post_action(":erase"); });
+        QAction *aCopy = modify->addAction("&Copy");             // menu/Modify/Copy -> :copy
+        QObject::connect(aCopy, &QAction::triggered, this, [] { post_action(":copy"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
@@ -497,6 +501,10 @@ private:
         tb->addSeparator();
         QAction *rMove = tb->addAction("Move");            // ribbon/Modify/Move -> :move
         QObject::connect(rMove, &QAction::triggered, this, [] { post_action(":move"); });
+        QAction *rErase = tb->addAction("Erase");          // ribbon/Modify/Erase -> :erase
+        QObject::connect(rErase, &QAction::triggered, this, [] { post_action(":erase"); });
+        QAction *rCopy = tb->addAction("Copy");            // ribbon/Modify/Copy -> :copy
+        QObject::connect(rCopy, &QAction::triggered, this, [] { post_action(":copy"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");     // dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
@@ -1121,6 +1129,10 @@ private:
         QMenu *modify = mb->addMenu("&Modify");
         QAction *aMove = modify->addAction("&Move");            // mdi-menu/Modify/Move -> :move
         QObject::connect(aMove, &QAction::triggered, this, [this] { postDocAction(":move"); });
+        QAction *aErase = modify->addAction("&Erase");          // mdi-menu/Modify/Erase -> :erase
+        QObject::connect(aErase, &QAction::triggered, this, [this] { postDocAction(":erase"); });
+        QAction *aCopy = modify->addAction("&Copy");            // mdi-menu/Modify/Copy -> :copy
+        QObject::connect(aCopy, &QAction::triggered, this, [this] { postDocAction(":copy"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
@@ -1149,6 +1161,10 @@ private:
         tb->addSeparator();
         QAction *rMove = tb->addAction("Move");         // mdi-ribbon/Modify/Move -> :move
         QObject::connect(rMove, &QAction::triggered, this, [this] { postDocAction(":move"); });
+        QAction *rErase = tb->addAction("Erase");       // mdi-ribbon/Modify/Erase -> :erase
+        QObject::connect(rErase, &QAction::triggered, this, [this] { postDocAction(":erase"); });
+        QAction *rCopy = tb->addAction("Copy");         // mdi-ribbon/Modify/Copy -> :copy
+        QObject::connect(rCopy, &QAction::triggered, this, [this] { postDocAction(":copy"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });

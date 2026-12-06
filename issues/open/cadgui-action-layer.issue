@@ -364,6 +364,19 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   cadgui-move-action-translates-the-selected-entity: a line (0,0)-(10,0) entsel'd
   and moved by (20,20) ends at (20,20)-(30,20)); shell compiles + links; --mdidemo /
   --demo headless render OK.
+- DONE (2026-12-06, 2.5.52): two more EDITING actions over the selection surface --
+  :erase ((command "ERASE" (entsel) "")) deletes the picked entity, and :copy
+  ((command "COPY" (entsel) "" (getpoint) (getpoint))) is MOVE that clones (base +
+  destination place a copy, leaving the original). Both reuse cador's existing
+  %cmd-erase / %cmd-copy and the entsel/getpoint bridge, driving + testing through
+  the same scripted-click path as :move. Wired on BOTH shells in the Modify menu +
+  ribbon (Erase, Copy) next to Move: menu/Modify/{Erase,Copy},
+  ribbon/Modify/{Erase,Copy}, mdi-menu/Modify/{Erase,Copy},
+  mdi-ribbon/Modify/{Erase,Copy} -> :erase / :copy. Verified: cadgui suite 286/286 100%
+  (new tests cadgui-erase-action-deletes-the-selected-entity and
+  cadgui-copy-action-clones-the-selected-entity: a picked line is erased to an empty
+  scene; a picked line copied by (20,20) yields the original plus a displaced copy);
+  shell compiles + links; --mdidemo / --demo headless render OK.
 
 * Where it sits, what it reuses
 
@@ -392,9 +405,10 @@ the alfe protocol as seeds.
       getpoint loop and Enter/Escape (an empty line) ends the chain, on both shells.
       The SYSVAR-SET surface is wired too (:set-sysvar + a Set-Sysvar dialog, 2.5.50)
       on both shells, and the first EDITING action opens the SELECTION surface
-      (:move -- entsel + base/destination translate, 2.5.51). Remaining surfaces in
-      design point 1 (grips, other edit/selection commands) are wired as they are
-      built.
+      (:move -- entsel + base/destination translate, 2.5.51; then :erase + :copy,
+      2.5.52). Remaining surfaces in design point 1 (grips, more edit/selection
+      commands -- rotate/scale/mirror, window/crossing selection) are wired as they
+      are built.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

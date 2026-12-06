@@ -162,3 +162,32 @@
     ;; the line moved: (0,0)-(10,0) + (20,20) = (20,20)-(30,20)
     (is (equal '(20d0 20d0 30d0 20d0)
                (sixth (first (cadgui-display-list)))))))
+
+(test cadgui-erase-action-deletes-the-selected-entity
+  ;; ERASE: entsel picks the entity under the scripted click and deletes it --
+  ;; (command "ERASE" (entsel) ""). One interactive read (the pick).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 10 0)
+    (is (= 1 (length (cadgui-display-list))))
+    (let* ((clicks (list (cadgui-point-line 5 0)))   ; entsel: pick the line
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :erase))
+    (is (zerop (length (cadgui-display-list))))))     ; gone
+
+(test cadgui-copy-action-clones-the-selected-entity
+  ;; COPY is MOVE that clones: entsel picks the entity, then base + destination
+  ;; place a COPY displaced by their difference, leaving the original.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 10 0)                         ; original along y = 0
+    (let* ((clicks (list (cadgui-point-line 5 0)       ; entsel: pick the line
+                         (cadgui-point-line 0 0)       ; base point
+                         (cadgui-point-line 20 20)))   ; destination -> copy by (20,20)
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :copy))
+    ;; two entities now: the original and the displaced copy
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 2 (length pts)))
+      (is (member '(0d0 0d0 10d0 0d0) pts :test #'equal))      ; original kept
+      (is (member '(20d0 20d0 30d0 20d0) pts :test #'equal))))) ; copy displaced
