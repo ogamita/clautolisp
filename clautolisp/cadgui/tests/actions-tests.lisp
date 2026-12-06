@@ -74,3 +74,27 @@
   (let ((before (cadgui-invoke-action :entity-count)))
     (cadgui-invoke-action :cmd-line "\"0,0\" \"10,0\" \"\"")
     (is (= (1+ before) (cadgui-invoke-action :entity-count)))))
+
+(test cadgui-menu-actions-are-registered-and-bound
+  ;; The live shell's menu bar dispatches NAMED, registered actions through the
+  ;; single entry point -- no direct-eval back-door. Each menu item is a real
+  ;; action (File/New, Draw/Line, Draw/Circle), documented + typed, in the right
+  ;; category, and the GUI binding table declares each signal -> that action id.
+  (dolist (id '(:new-drawing :draw-line :draw-circle))
+    (let ((d (cadgui-describe-action id)))
+      (is (not (null d)) "menu action ~S must be registered" id)
+      (is (plusp (length (getf d :doc))) "menu action ~S must be documented" id)))
+  (is (member :new-drawing (cadgui-list-actions :file)))
+  (is (member :draw-line (cadgui-list-actions :draw)))
+  (is (member :draw-circle (cadgui-list-actions :draw)))
+  ;; the menu bindings resolve to those registered actions (guard check (b)).
+  (let ((bindings (cadgui-gui-bindings)))
+    (is (eq :new-drawing (cdr (assoc "menu/File/New" bindings :test #'string=))))
+    (is (eq :draw-line   (cdr (assoc "menu/Draw/Line" bindings :test #'string=))))
+    (is (eq :draw-circle (cdr (assoc "menu/Draw/Circle" bindings :test #'string=)))))
+  ;; invoking File/New through the entry point resets to a fresh, empty drawing.
+  (cadgui-start)
+  (cadgui-invoke-action :add-line 0 0 10 10)
+  (is (plusp (cadgui-invoke-action :entity-count)))
+  (is (zerop (cadgui-invoke-action :new-drawing)))
+  (is (zerop (cadgui-invoke-action :entity-count))))

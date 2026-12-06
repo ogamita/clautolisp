@@ -194,9 +194,32 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   =:view= is a 4-element extents list (nil for an empty doc), =:selection= is nil
   with no pick, and =:sysvars= is a non-empty list of =(string value)= pairs.
   cadgui suite 197, 100%.
-- NEXT in this issue: wire the Qt widgets exclusively through =invoke-action= as
-  the shell's menus/ribbon/dialogs are built, each declaring its binding in
-  =*cadgui-gui-bindings*=.
+- DONE (2026-12-06, 2.5.44): the live single-document shell's MENU BAR is wired
+  exclusively through =cadgui-invoke-action=. Three named builtin actions back
+  the menus -- =:new-drawing= (:file, starts a fresh empty document),
+  =:draw-line= and =:draw-circle= (:draw, start the interactive LINE / CIRCLE
+  command on the active drawing) -- each documented + typed, with sample args and
+  a declared GUI binding (="menu/File/New"= -> :new-drawing, ="menu/Draw/Line"= ->
+  :draw-line, ="menu/Draw/Circle"= -> :draw-circle) in
+  =cadgui-register-builtin-driveability=, so the guard now mechanically enforces
+  the no-back-door rule for the menus. Shell side (cadgui-shell.cpp): a QMenuBar
+  on MainWindow (File: New/Quit, Draw: Line/Circle, View: Zoom Extents); every
+  MODEL-MUTATING item posts a =(cadgui-invoke-action ...)= form to the runner
+  thread (post_action / post_eval_command), and the runner now READS + EVALs that
+  form instead of calling cadgui-eval-command directly -- so the command line
+  (="command-line-submit"= -> :eval-command) and the menus share the one route,
+  with NO direct-eval back-door. View-only items (Zoom Extents) and Quit mutate no
+  model state and stay unbound. The --demo headless path posts through the same
+  :eval-command route, so it validates exactly the live path. Verified: cadgui
+  suite 212/100% (new =cadgui-menu-actions-are-registered-and-bound=: the menu
+  actions are registered, documented, categorised, their bindings resolve, and
+  invoking :new-drawing through the entry point resets to an empty drawing); the
+  shell compiles + links, and --render and --demo both render OK (--demo: 6 prims,
+  1 selected -- the entmake + entsel ran through the action layer).
+- NEXT in this issue: extend the action-layer GUI wiring to the MDI workspace
+  (a workspace-scoped dispatch so a per-document menu/command routes through
+  invoke-action against the active document's host), and to ribbon/dialog
+  surfaces as they are built, each declaring its binding in =*cadgui-gui-bindings*=.
 
 * Where it sits, what it reuses
 
@@ -212,8 +235,11 @@ the alfe protocol as seeds.
       (Built-ins are; the =*cador-commands*= adapter (2.5.42) registers every
       cador command, so the whole engine command table is now actions.)
 - [-] GUI widgets mutate state ONLY via =invoke-action= (guard enforces). The
-      guard + =*cadgui-gui-bindings*= enforce it for declared bindings; completes
-      as the Qt menus/ribbon/dialogs are built and declared.
+      guard + =*cadgui-gui-bindings*= enforce it for declared bindings. The live
+      single-document shell is now fully wired this way (2.5.44): command line and
+      the File/Draw menu bar all dispatch through =cadgui-invoke-action=, no
+      direct-eval back-door. Completes once the MDI workspace surfaces (per-doc
+      menus/commands) and the ribbon/dialogs are wired the same way.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)

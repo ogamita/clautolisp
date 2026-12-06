@@ -71,6 +71,9 @@
 #include <QtWidgets/QLineEdit>
 #include <QtWidgets/QVBoxLayout>
 #include <QtWidgets/QPlainTextEdit>
+#include <QtWidgets/QMenuBar>
+#include <QtWidgets/QMenu>
+#include <QtGui/QAction>
 #include <QtGui/QShortcut>
 #include <QtGui/QKeySequence>
 #include <QtGui/QPainter>
@@ -210,6 +213,36 @@ static BlockingQueue<Cmd>     g_cmdQueue;        // command line -> runner
 static std::atomic<bool>      g_awaiting{false}; // runner is blocked in getpoint
 static std::atomic<int>       g_pointRequests{0};// total getpoint/entsel requests so far
 static QWidget               *g_canvas = nullptr;
+
+// ---- the single sanctioned route: cadgui-invoke-action --------------------
+// Every MODEL-MUTATING entry point in the single-document shell -- the command
+// line and the menu bar -- dispatches through clautolisp.cadgui:cadgui-invoke-action,
+// never a direct eval. The driveability guard enforces the other half of the
+// invariant on the Lisp side: each declared GUI binding must name a registered
+// action. The shell posts the invoke FORM to its runner thread (which owns the
+// Lisp model); the runner reads-and-evaluates it. A queued string is therefore
+// ALWAYS a cadgui-invoke-action call -- see install_runner_hooks.
+//   lisp_string_literal wraps a std::string as a Lisp string literal (escaping
+//   the two reader-significant characters, " and \), so arbitrary command text
+//   survives the trip as the :eval-command action's string argument.
+static std::string lisp_string_literal(const std::string &s) {
+    std::string out = "\"";
+    for (char c : s) { if (c == '"' || c == '\\') out.push_back('\\'); out.push_back(c); }
+    out.push_back('"');
+    return out;
+}
+// Post an action with no string argument, e.g. :new-drawing / :draw-line.
+static void post_action(const char *keyword) {
+    g_cmdQueue.put(Cmd{false, std::string("(clautolisp.cadgui:cadgui-invoke-action ")
+                               + keyword + ")"});
+}
+// Post the :eval-command action carrying AUTOLISP text (the command line, and
+// the --demo harness). The text runs through AutoLISP inside the action's fn.
+static void post_eval_command(const std::string &autolisp) {
+    g_cmdQueue.put(Cmd{false,
+        "(clautolisp.cadgui:cadgui-invoke-action :eval-command "
+        + lisp_string_literal(autolisp) + ")"});
+}
 
 // ---- the trace console (live --mdi) ---------------------------------------
 // A window that mirrors every traced action/command/message, so a tester (or an
@@ -367,13 +400,44 @@ public:
     Canvas *canvas; QLineEdit *cmd;
     MainWindow() {
         auto *lay = new QVBoxLayout(this); lay->setContentsMargins(0,0,0,0); lay->setSpacing(0);
+        // The menu bar: the first GUI surface wired through the action layer.
+        // Each state-mutating item posts a (cadgui-invoke-action ...) form to the
+        // runner (post_action); its binding is declared on the Lisp side in
+        // cadgui-register-builtin-driveability, and the driveability guard FAILS
+        // the build if a bound signal names no registered action. View-only items
+        // (Zoom Extents) and Quit mutate no model state, so they act directly on
+        // the widgets and are deliberately NOT bound. The menu signal STRINGS
+        // here mirror the Lisp bindings ("menu/File/New", "menu/Draw/Line", ...).
+        buildMenuBar(lay);
         canvas = new Canvas; canvas->setMinimumSize(480, 360);
         cmd = new QLineEdit; cmd->setPlaceholderText("command: e.g. (command \"CIRCLE\" (getpoint) 5.0)");
         lay->addWidget(canvas, 1); lay->addWidget(cmd, 0);
         QObject::connect(cmd, &QLineEdit::returnPressed, this, [this] {
             std::string s = cmd->text().toStdString(); cmd->clear();
-            if (!s.empty()) g_cmdQueue.put(Cmd{false, s});       // hand it to the runner
+            if (!s.empty()) post_eval_command(s);   // "command-line-submit" -> :eval-command
         });
+    }
+private:
+    void buildMenuBar(QVBoxLayout *lay) {
+        auto *mb = new QMenuBar(this);
+        QMenu *file = mb->addMenu("&File");
+        QAction *aNew = file->addAction("&New Drawing");
+        aNew->setShortcut(QKeySequence::New);                    // menu/File/New -> :new-drawing
+        QObject::connect(aNew, &QAction::triggered, this, [] { post_action(":new-drawing"); });
+        file->addSeparator();
+        QAction *aQuit = file->addAction("&Quit");               // view/app only: not bound
+        aQuit->setShortcut(QKeySequence::Quit);
+        QObject::connect(aQuit, &QAction::triggered, this, [] { QApplication::quit(); });
+        QMenu *draw = mb->addMenu("&Draw");
+        QAction *aLine = draw->addAction("&Line");               // menu/Draw/Line -> :draw-line
+        QObject::connect(aLine, &QAction::triggered, this, [] { post_action(":draw-line"); });
+        QAction *aCircle = draw->addAction("&Circle");           // menu/Draw/Circle -> :draw-circle
+        QObject::connect(aCircle, &QAction::triggered, this, [] { post_action(":draw-circle"); });
+        QMenu *view = mb->addMenu("&View");
+        QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
+        aZoom->setShortcut(QKeySequence(Qt::Key_E));
+        QObject::connect(aZoom, &QAction::triggered, this, [this] { canvas->zoomExtents(); });
+        lay->setMenuBar(mb);
     }
 };
 
@@ -389,19 +453,24 @@ static void install_runner_hooks() {
     eval_str("(setf clautolisp.cadgui:*cadgui-input-hook*"
              "      (symbol-function 'cadgui-shell-await-input))");
     // The runner loop (CL-USER so c_string_to_object reads the bare symbols in
-    // the CL-USER package): take a command, eval it (may block in getpoint on
-    // the point queue), publish a fresh snapshot, repeat until a NIL command.
-    // Publish (re-export + repaint) only when the command changed something
-    // visible: the drawing (regen-on-dbmod, via the monotonic drawing-dbtick) OR
-    // the selection (an entsel highlights without modifying the model). A pure
-    // query redraws nothing.
+    // the CL-USER package): take a queued FORM, READ + EVAL it (may block in
+    // getpoint on the point queue), publish a fresh snapshot, repeat until a NIL
+    // command. Every queued form is a (clautolisp.cadgui:cadgui-invoke-action ...)
+    // call -- the command line and the menu bar both post one (see
+    // post_eval_command / post_action) -- so EVERY model mutation in the shell
+    // goes through the single action entry point, no direct-eval back-door. The
+    // form is fully package-qualified, so read-from-string resolves it whatever
+    // *package* the runner thread carries. Publish (re-export + repaint) only
+    // when the command changed something visible: the drawing (regen-on-dbmod,
+    // via the monotonic drawing-dbtick) OR the selection (an entsel highlights
+    // without modifying the model). A pure query redraws nothing.
     eval_str("(defun cadgui-shell-runner ()"
              "  (loop"
              "    (let ((cmd (cadgui-shell-next-command)))"
              "      (when (null cmd) (return))"
              "      (let ((serial (clautolisp.cadgui:cadgui-regen-serial))"
              "            (sel (clautolisp.cadgui:cadgui-selection)))"
-             "        (handler-case (clautolisp.cadgui:cadgui-eval-command cmd)"
+             "        (handler-case (eval (read-from-string cmd))"
              "          (error (e) (format *error-output* \"~&cadgui command error: ~a~%\" e)))"
              "        (when (or (/= serial (clautolisp.cadgui:cadgui-regen-serial))"
              "                  (not (equal sel (clautolisp.cadgui:cadgui-selection))))"
@@ -1229,11 +1298,12 @@ int main(int argc, char **argv) {
         win.canvas->resize(480, 360);
         win.show();                              // give widgets geometry (offscreen)
         // 1) draw a LINE between two getpoint'd clicks; 2) (entsel) a third click
-        //    ON that line -> it highlights (the selection overdraw).
-        g_cmdQueue.put(Cmd{false,
-            "(entmake (list (cons 0 \"LINE\") (cons 62 7)"
-            "               (cons 10 (getpoint)) (cons 11 (getpoint))))"});
-        g_cmdQueue.put(Cmd{false, "(entsel)"});
+        //    ON that line -> it highlights (the selection overdraw). Both post
+        //    through the action layer (:eval-command) -- the same route the live
+        //    command line uses -- so the headless path validates exactly it.
+        post_eval_command("(entmake (list (cons 0 \"LINE\") (cons 62 7)"
+                          "               (cons 10 (getpoint)) (cons 11 (getpoint))))");
+        post_eval_command("(entsel)");
         // clicks 0,1 are the line's endpoints; click 2 is its device midpoint,
         // which lies on the drawn segment, so entsel picks it.
         static const QPointF clicks[] = { QPointF(120, 120), QPointF(360, 250),

@@ -67,7 +67,19 @@ An action with neither sample args here nor a test that dispatches it is :untest
   (cadgui-register-action-sample-args :add-circle '(0 0 1))
   (cadgui-register-action-sample-args :eval-command '("(+ 1 2)"))
   (cadgui-register-action-sample-args :entity-count '())
-  (cadgui-register-action-sample-args :selection '()))
+  (cadgui-register-action-sample-args :selection '())
+  ;; The live shell's menu bar: each state-mutating menu item dispatches a named
+  ;; action through cadgui-invoke-action (the shell posts the invoke form to its
+  ;; runner thread). Declaring the binding here is what makes the guard enforce
+  ;; "no GUI back-door" for the menus -- a menu that mutated state by a direct
+  ;; eval would be a binding to no action, or no binding at all. Zoom-extents and
+  ;; Quit mutate no model state and so are not bound.
+  (cadgui-register-action-sample-args :new-drawing '())
+  (cadgui-register-action-sample-args :draw-line '())
+  (cadgui-register-action-sample-args :draw-circle '())
+  (cadgui-register-gui-binding "menu/File/New" :new-drawing)
+  (cadgui-register-gui-binding "menu/Draw/Line" :draw-line)
+  (cadgui-register-gui-binding "menu/Draw/Circle" :draw-circle))
 
 (defun cadgui-register-cador-command-sample-args ()
   "Declare sample args for each adapted cador-command action (the *cador-commands*

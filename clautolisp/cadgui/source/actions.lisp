@@ -116,7 +116,27 @@ structured self-description an AI driver reads to discover what is possible."
    :selection :category :select
    :doc "Handle string(s) of the current entsel selection, or NIL."
    :params '()
-   :fn (lambda () (cadgui-selection))))
+   :fn (lambda () (cadgui-selection)))
+  ;; --- named actions the live shell's menu bar dispatches (slice: GUI wiring) --
+  ;; The File / Draw menus mutate model state, so each is a REGISTERED action the
+  ;; shell invokes through CADGUI-INVOKE-ACTION (its binding declared in
+  ;; driveability.lisp), never a direct eval. View-only operations (zoom-extents)
+  ;; and Quit mutate no model state and stay in the shell, unbound.
+  (cadgui-register-action
+   :new-drawing :category :file
+   :doc "Start a FRESH, EMPTY drawing (a new cador document) and make it active. Returns the new scene entity count (0)."
+   :params '()
+   :fn (lambda () (cadgui-start) (cadgui-entity-count)))
+  (cadgui-register-action
+   :draw-line :category :draw
+   :doc "Start the interactive LINE command on the active drawing; it reads its points from the canvas. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command "(command \"LINE\")")))
+  (cadgui-register-action
+   :draw-circle :category :draw
+   :doc "Start the interactive CIRCLE command on the active drawing; it reads centre + radius from the canvas. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command "(command \"CIRCLE\")"))))
 
 (cadgui-register-builtin-actions)         ; populate the registry at load time
 
