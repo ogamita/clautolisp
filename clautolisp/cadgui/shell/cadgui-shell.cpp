@@ -35,7 +35,27 @@
 //                    awaiting, wait for the published snapshot, save FILE. The
 //                    headless validation of the multi-threaded live path.
 
-#include <ecl/ecl.h>
+#ifdef _WIN32
+// This ECL is built with native Win32 threads (ECL_WINDOWS_THREADS), so ecl.h
+// hard-typedefs pthread_t / pthread_mutex_t / pthread_cond_t as HANDLE. That
+// clashes with winpthread's <pthread.h>, which Qt's libstdc++ pulls in. Rename
+// ECL's copies while ecl.h is processed -- ECL only uses them for its own
+// internal mp structs, which this shell never touches -- so both can coexist.
+// Also stop windows.h (pulled in by ecl.h) from defining the min/max macros
+// that would break Qt's headers.
+#  ifndef NOMINMAX
+#    define NOMINMAX 1
+#  endif
+#  define pthread_t       ecl_win_pthread_t
+#  define pthread_mutex_t ecl_win_pthread_mutex_t
+#  define pthread_cond_t  ecl_win_pthread_cond_t
+#  include <ecl/ecl.h>
+#  undef pthread_t
+#  undef pthread_mutex_t
+#  undef pthread_cond_t
+#else
+#  include <ecl/ecl.h>
+#endif
 
 // When built with -DCADGUI_USE_LIB, the whole clautolisp/cadgui closure is
 // linked in as a monolithic static library (build-cadgui-lib.sh) and
@@ -77,7 +97,9 @@
 #include <climits>
 #include <csignal>
 #include <unistd.h>
-#include <pthread.h>
+#ifndef _WIN32
+#include <pthread.h>        // pthread_sigmask (POSIX terminal-SIGINT handler)
+#endif
 
 // ---- embedded-ECL helpers ------------------------------------------------
 static cl_object eval_str(const char *code) {
@@ -400,7 +422,12 @@ static std::string cadgui_clautolisp_root(const char *argv0) {
     const char *env = std::getenv("CADGUI_CLAUTOLISP_DIR");
     if (env && *env) return std::string(env);
     char buf[PATH_MAX];
+#ifdef _WIN32
+    if (argv0 && _fullpath(buf, argv0, PATH_MAX)) {
+        for (char *c = buf; *c; ++c) if (*c == '\\') *c = '/';  // slash-normalise
+#else
     if (argv0 && realpath(argv0, buf)) {
+#endif
         std::string p(buf);                      // .../cadgui/shell/cadgui-shell
         std::string::size_type slash = p.find_last_of('/');
         if (slash != std::string::npos)
@@ -1109,9 +1136,12 @@ static int run_mdi_live(const std::string &grabPrefix) {
 // and UNBLOCK SIGINT in the main thread (which runs Qt's event loop) so the
 // handler actually receives it. _exit(130) is the conventional "terminated by
 // SIGINT" status and is async-signal-safe (no stdio/malloc/lisp).
+#ifndef _WIN32
 extern "C" void cadgui_sigint_handler(int) { _exit(130); }
+#endif
 
 static void install_sigint_quit() {
+#ifndef _WIN32
     struct sigaction sa;
     std::memset(&sa, 0, sizeof sa);
     sa.sa_handler = cadgui_sigint_handler;
@@ -1122,6 +1152,9 @@ static void install_sigint_quit() {
     sigemptyset(&set);
     sigaddset(&set, SIGINT);
     pthread_sigmask(SIG_UNBLOCK, &set, nullptr);   // deliver C-c to THIS thread
+#endif
+    // Windows: MinGW has no sigaction/pthread_sigmask; the console Ctrl-C default
+    // (terminate) is acceptable for the offscreen/headless modes used here.
 }
 
 // Terminate skipping ECL's atexit teardown. cl_boot registers cl_shutdown via

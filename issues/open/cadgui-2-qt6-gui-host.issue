@@ -399,6 +399,27 @@ mouse, pan/zoom, coarse regen, offscreen-capable.
   =cadgui-entity-diff-recorded-only-at-park-or-done=; the cold headless =--mdi=
   runs still PASS and exit 0. Found during the 2.5.16 debug; it was never the
   cause of an observed crash (that was the ECL macOS stack bug).
+- DONE (2026-12-06, 2.5.20): =cadgui-shell.cpp= now compiles, links and renders
+  on Windows (MSYS2 UCRT MinGW, ECL 24.5.10 @ /opt/local, Qt6 6.12.1 @ /ucrt64).
+  Four =_WIN32=-guarded source fixes, all no-ops on Linux/macOS: (1) this ECL is
+  built with ECL_WINDOWS_THREADS, so =ecl.h= hard-typedefs =pthread_t= /
+  =pthread_mutex_t= / =pthread_cond_t= as HANDLE and clashes with the winpthread
+  =<pthread.h>= that Qt's libstdc++ pulls in -- rename ECL's copies across the
+  =ecl.h= include (plus =NOMINMAX= so windows.h does not break Qt's min/max); (2)
+  skip the POSIX =<pthread.h>= include; (3) =cadgui_clautolisp_root= uses
+  =_fullpath= + slash-normalise instead of =realpath=; (4) the SIGINT handler
+  (=sigaction= / =pthread_sigmask=) is POSIX-only -- MinGW keeps the console
+  Ctrl-C default. Linux syntax-check clean (guards compile out). Confirmed cold
+  =--demo= render on pfenny: =scene 6 prims, 1 selected=, exit 0, PNG matches the
+  Linux offscreen render (green box / blue circle / white selected line).
+  LAUNCH ENV on Windows (quicklisp's =setup.lisp= computes NIL pathname
+  components on this UCRT ECL, so bypass it): set =XDG_CACHE_HOME= /
+  =XDG_CONFIG_HOME= / =XDG_DATA_HOME= to absolute paths and point
+  =CL_SOURCE_REGISTRY= at the quicklisp software tree
+  (=(:source-registry (:tree ".../quicklisp/dists/quicklisp/software/") :ignore-inherited-configuration)=)
+  so bundled ASDF 3.1.8.8 resolves babel / cffi / trivial-gray-streams itself;
+  =PATH= must include =/ucrt64/bin:/opt/local/bin= for the DLLs. A Windows
+  launch wrapper that sets these is the standing follow-up.
 - NEXT: grips/osnap/rubber-band + dynamic input (phase 3). The action-layer
   slices B-E ([[cadgui-action-layer]]). A true MDI subwindow area / tab bar if
   separate top-level windows are not wanted (pjb to decide). The =_LINE=
