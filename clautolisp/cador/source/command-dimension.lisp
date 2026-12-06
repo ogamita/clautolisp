@@ -1,6 +1,6 @@
-;;;; cador dimension commands -- DIMLINEAR / DIMALIGNED / DIMRADIUS /
-;;;; DIMDIAMETER / DIMCENTER / DIMANGULAR / DIMORDINATE (and the shared dimension
-;;;; geometry pipeline) for cador-dimension-leader-suite.issue.
+;;;; cador dimension + leader commands -- DIMLINEAR / DIMALIGNED / DIMRADIUS /
+;;;; DIMDIAMETER / DIMCENTER / DIMANGULAR / DIMORDINATE / LEADER / QLEADER (and the
+;;;; shared dimension geometry pipeline) for cador-dimension-leader-suite.issue.
 ;;;;
 ;;;; Angular measurement (group 42) is stored in DEGREES here, matching the number
 ;;;; shown in the dimension text, so cador keeps the invariant "group 42 == the
@@ -442,6 +442,66 @@ feature point's X (vertical leader) or Y (horizontal leader) coordinate."
       (%build-ordinate-dimension host (%xy feature) (%xy leader))))
   tokens)
 
+;;; --- leaders: LEADER / QLEADER ----------------------------------------------
+
+(defun %build-leader (host verts text)
+  "Create a LEADER entity through VERTS (>=2 2D points) and, when TEXT is non-empty,
+an MTEXT annotation at the last vertex. The LEADER carries its vertices as repeated
+group-10 points, the current DIMSTYLE (group 3), arrowhead-on (71), straight path
+(72) and MTEXT-annotation (73) flags, and the vertex count (76); the renderer draws
+the vertex polyline plus an arrowhead at the first vertex. Returns the LEADER ename."
+  (let* ((layer (%current-layer-name host))
+         (style (let ((s (%sysvar-value host "DIMSTYLE" "Standard")))
+                  (if (stringp s) s "Standard")))
+         (end (car (last verts))))
+    (when (and text (plusp (length text)))
+      (%command-entity host
+                       (list (cons 0 "MTEXT") (cons 100 "AcDbEntity") (cons 100 "AcDbMText")
+                             (cons 8 layer)
+                             (cons 10 (list (first end) (second end) 0.0d0))
+                             (cons 40 (%dim-text-height host))
+                             (cons 1 text))))
+    (%command-entity host
+                     (append
+                      (list (cons 0 "LEADER") (cons 100 "AcDbEntity")
+                            (cons 8 layer) (cons 100 "AcDbLeader")
+                            (cons 3 style) (cons 71 1) (cons 72 0) (cons 73 3)
+                            (cons 76 (length verts)))
+                      (loop for v in verts
+                            collect (cons 10 (list (first v) (second v) 0.0d0)))))))
+
+(defun %collect-leader-points (tokens)
+  "(values VERTS REST): pop leading point tokens off TOKENS as 2D vertices until a
+non-point token, returning the vertices (in order) and the remaining tokens."
+  (let ((verts '()))
+    (loop for tok = (first tokens)
+          for p = (and tok (%command-token-point tok))
+          while p do (push (%xy p) verts) (pop tokens))
+    (values (nreverse verts) tokens)))
+
+(defun %cmd-leader (host tokens)
+  "LEADER: a run of vertex points, an empty token ending the run, then the
+annotation text -> a LEADER with an MTEXT annotation at the last vertex."
+  (multiple-value-bind (verts rest) (%collect-leader-points tokens)
+    (setf tokens rest)
+    (when (and tokens (string= (first tokens) "")) (pop tokens))  ; vertex-run terminator
+    (when (>= (length verts) 2)
+      (let ((text (if tokens (prog1 (first tokens) (pop tokens)) "")))
+        (%build-leader host verts text))))
+  tokens)
+
+(defun %cmd-qleader (host tokens)
+  "QLEADER: a run of vertex points (arrow, optional bends, landing), then the
+annotation text -> a LEADER with an MTEXT annotation. A pragmatic subset of the
+vendor QLEADER (no settings dialog)."
+  (multiple-value-bind (verts rest) (%collect-leader-points tokens)
+    (setf tokens rest)
+    (when (and tokens (string= (first tokens) "")) (pop tokens))
+    (when (>= (length verts) 2)
+      (let ((text (if tokens (prog1 (first tokens) (pop tokens)) "")))
+        (%build-leader host verts text))))
+  tokens)
+
 (define-cador-command "DIMLINEAR"   '%cmd-dimlinear)
 (define-cador-command "DIMALIGNED"  '%cmd-dimaligned)
 (define-cador-command "DIMRADIUS"   '%cmd-dimradius)
@@ -449,3 +509,5 @@ feature point's X (vertical leader) or Y (horizontal leader) coordinate."
 (define-cador-command "DIMCENTER"   '%cmd-dimcenter)
 (define-cador-command "DIMANGULAR"  '%cmd-dimangular)
 (define-cador-command "DIMORDINATE" '%cmd-dimordinate)
+(define-cador-command "LEADER"      '%cmd-leader)
+(define-cador-command "QLEADER"     '%cmd-qleader)

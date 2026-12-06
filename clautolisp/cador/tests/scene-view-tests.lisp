@@ -125,6 +125,22 @@
       (is (= 6 (length prims)))                                     ; expanded block strokes
       (is (some (lambda (p) (> (length (sixth p)) 8)) prims)))))    ; the sampled arc curve
 
+(test scene-leader-renders-as-a-vertex-polyline-plus-an-arrowhead
+  ;; LEADER (0,0)-(5,0) with no annotation: one :leader entity rendering as two
+  ;; strokes -- the open vertex polyline through (0,0)-(5,0), and a CLOSED
+  ;; arrowhead triangle whose tip is the first (arrow) vertex (0,0).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._leader" "0,0" "5,0" ""))
+    (is (equal '(:leader) (clautolisp.cador:cador-scene-entity-kinds mock)))
+    (let ((prims (%scene-list mock)))
+      (is (= 2 (length prims)))                                     ; polyline + arrowhead
+      (let ((poly (find nil prims :key #'fifth))                    ; the open stroke
+            (head (find t prims :key #'fifth)))                     ; the closed triangle
+        (is (equal '(0.0d0 0.0d0 5.0d0 0.0d0) (sixth poly)))        ; the vertex polyline
+        (is (not (null head)))                                      ; an arrowhead exists
+        (is (< (abs (first (sixth head))) 1d-9))                    ; its tip X = 0
+        (is (< (abs (second (sixth head))) 1d-9))))))               ; its tip Y = 0
+
 (test scene-nested-insert-expands-recursively
   ;; A block INNER holding a LINE (0,0)-(2,0); a block OUTER holding an INSERT of INNER
   ;; at (1,0); OUTER inserted at (10,10): the nested block expands with the composed

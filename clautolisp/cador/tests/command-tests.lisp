@@ -492,6 +492,28 @@
       (is (= 102 (%ct-group data 70)))                                       ; 6 ordinate | 64 X | 32
       (is (< (abs (- 3.0d0 (%ct-group data 42))) 1d-9)))))                   ; X = 3
 
+(test command-leader-draws-a-leader-with-an-annotation
+  ;; LEADER through (0,0)-(5,2), then "Note": an MTEXT annotation at the last
+  ;; vertex plus a LEADER entity carrying the two vertices (group 76 = 2) and the
+  ;; MTEXT-annotation flag (group 73 = 3).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._leader" "0,0" "5,2" "" "Note"))
+    (is (equal '("MTEXT" "LEADER") (%ct-types mock)))                        ; annotation + leader
+    (let ((data (%ct-last-data mock)))
+      (is (string= "LEADER" (autolisp-string-value (%ct-group data 0))))
+      (is (= 2 (%ct-group data 76)))                                         ; vertex count
+      (is (= 3 (%ct-group data 73))))))                                      ; MTEXT annotation
+
+(test command-qleader-accepts-several-vertices
+  ;; QLEADER through (0,0)-(4,0)-(6,2), then "R5": a LEADER of three vertices
+  ;; (group 76 = 3) with the MTEXT annotation.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._qleader" "0,0" "4,0" "6,2" "" "R5"))
+    (is (equal '("MTEXT" "LEADER") (%ct-types mock)))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "LEADER" (autolisp-string-value (%ct-group data 0))))
+      (is (= 3 (%ct-group data 76))))))
+
 (test command-layer-make-creates-and-sets-current
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command mock '("._layer" "_m" "MURS" ""))

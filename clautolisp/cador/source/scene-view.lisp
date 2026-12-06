@@ -114,12 +114,47 @@ bounding-box placeholder)."
         (%scene-block-items host owner-handle name
                             (lambda (p) (%transform-block-point p ip xs ys zs rot)))))))
 
+(defun %leader-vertices (entity)
+  "The group-10 vertices of a LEADER ENTITY as a list of (X Y) double-float pairs."
+  (loop for pair in (entity-handle-data entity)
+        when (and (consp pair) (group-code-equal-p (car pair) 10) (consp (cdr pair)))
+          collect (list (%scene-df (first (cdr pair))) (%scene-df (second (cdr pair))))))
+
+(defun %scene-leader-items (host handle entity)
+  "Display items for a LEADER: its vertex polyline (open) plus a synthesized
+arrowhead triangle at the first vertex, pointing back along the first segment and
+DIMASZ*DIMSCALE long (the drawn representation the vendors keep inside the entity).
+NIL when the LEADER has fewer than two vertices. The arrowhead is a second stroke
+tagged with the same handle -- the 'one entity, N strokes' decoupling dimensions
+use -- so a LEADER draws as its real geometry, not a bounding-box placeholder."
+  (let ((verts (%leader-vertices entity)))
+    (when (>= (length verts) 2)
+      (let* ((layer (let ((l (%entity-group-value entity 8))) (if (stringp l) l "0")))
+             (aci (let ((a (%entity-group-value entity 62))) (if (integerp a) a 256)))
+             (flat (loop for (x y) in verts collect x collect y))
+             (v0 (first verts)) (v1 (second verts))
+             (dx (- (first v0) (first v1))) (dy (- (second v0) (second v1)))
+             (len (max 1d-9 (sqrt (+ (* dx dx) (* dy dy)))))
+             (ux (/ dx len)) (uy (/ dy len))     ; unit from v1 toward v0 (arrow direction)
+             (asz (let ((v (* (%scene-df (%sysvar-value host "DIMASZ" 0.18d0))
+                              (%scene-df (%sysvar-value host "DIMSCALE" 1.0d0)))))
+                    (if (< (abs v) 1d-9) 0.18d0 v)))
+             (bx (- (first v0) (* asz ux))) (by (- (second v0) (* asz uy)))
+             (half (/ asz 6.0d0))
+             (px (- uy)) (py ux))
+        (list (list :polyline handle layer aci nil flat)
+              (list :polyline handle layer aci t
+                    (list (%scene-df (first v0)) (%scene-df (second v0))
+                          (%scene-df (+ bx (* half px))) (%scene-df (+ by (* half py)))
+                          (%scene-df (- bx (* half px))) (%scene-df (- by (* half py))))))))))
+
 (defun %scene-entity-items (host handle entity)
   "The display item(s) for ENTITY under HANDLE. A block reference expands to its
 member strokes: an INSERT at its placement, a DIMENSION at its anonymous *D block
-in world coordinates (identity transform). Every other entity yields its single
-display item. A block reference whose block is missing/empty falls back to the
-entity's own bounding-box placeholder. NIL when nothing is drawable."
+in world coordinates (identity transform). A LEADER draws as its vertex polyline
+plus an arrowhead. Every other entity yields its single display item. A block
+reference whose block is missing/empty falls back to the entity's own bounding-box
+placeholder. NIL when nothing is drawable."
   (flet ((single ()
            (let ((item (%scene-entity-display-item host handle entity)))
              (and item (list item)))))
@@ -131,6 +166,8 @@ entity's own bounding-box placeholder. NIL when nothing is drawable."
        (or (%scene-block-items host handle (%entity-group-value entity 2)
                                (lambda (p) p))
            (single)))
+      ((eq (entity-handle-kind entity) :leader)
+       (or (%scene-leader-items host handle entity) (single)))
       (t (single)))))
 
 (defun cador-scene-display-list (host &optional (drawing (cador-active-drawing host)))

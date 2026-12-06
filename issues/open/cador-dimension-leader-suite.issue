@@ -233,3 +233,22 @@ Leave the libredwg submodule unstaged.
   with the ARC member sampled as a many-vertex curve, not a bounding box); cadgui suite
   443/443 (no regression); lib + frozen-shell build clean; --demo (6 prims) / --mdidemo
   render still green.
+
+- DONE (2026-12-07, 2.5.98): PHASE 7 (pulled ahead of 6) -- LEADER / QLEADER. Unlike a
+  dimension, a LEADER keeps its drawn geometry inside the entity (no *D block), so the
+  renderer grew a :leader arm: %scene-leader-items emits the vertex polyline (open) plus
+  a synthesized CLOSED arrowhead triangle at the first vertex, DIMASZ*DIMSCALE long,
+  pointing back along the first segment -- the same "one entity, N strokes" decoupling
+  INSERT/DIMENSION use, so a LEADER draws as its real geometry rather than a bounding box
+  (LEADER is unregistered, hence permissively graphical, so it already reached the scan).
+  %leader-vertices collects the repeated group-10 vertices. %build-leader creates the
+  LEADER (group 3 DIMSTYLE, 71 arrowhead-on, 72 straight, 73 MTEXT-annotation, 76 vertex
+  count, repeated 10 vertices) and, when the annotation text is non-empty, an MTEXT at
+  the last vertex. %cmd-leader reads a vertex run + "" terminator + text; %cmd-qleader is
+  the same, accepting several vertices (a pragmatic subset -- no settings dialog). Verified:
+  cador suite 2417/2417 100% (new tests: LEADER (0,0)-(5,2)+"Note" -> ("MTEXT" "LEADER"),
+  group 76 = 2 and 73 = 3; QLEADER three vertices -> group 76 = 3; scene-leader renders two
+  strokes, an open polyline (0,0)-(5,0) and a closed arrowhead whose tip is the arrow
+  vertex); cadgui suite 443/443 (no regression); lib + frozen-shell rebuilt clean (scene-
+  view.lisp is in the shared lib); --demo (6 prims) / --mdidemo render still green.
+  Remaining: Phase 6 (MLEADER + MLEADERSTYLE), Phase 8 (action-layer GUI wiring).
