@@ -258,14 +258,20 @@ pass and the Group-A usability fixes.
   following the cursor, it and the crosshair vanish when the line is placed, and
   the line lands where the ghost pointed; toolbar Circle shows a dashed ghost
   circle (centre->cursor). getdist fix confirmed: (getdist '(0 0 0)) + a click at
-  (22.46,5.328) -> 23.0823 (was 22.459), and Circle radius is right.
-  Minor noted (to watch, not yet a confirmed bug): the FIRST ghost frame can lag
-  -- a mouse move that lands before the read parks and pulls the preview is not
-  repainted until the NEXT move, so with very fast moves the ghost/crosshair can
-  sit at the anchor for one frame. Likely only synthetic fast-move timing; if it
-  recurs for a human, repaint on the await-on transition using the last cursor
-  position (cadgui_gui_await already posts a repaint there -- ensure the ghost
-  uses the current cursorDev).
+  (22.46,5.328) -> 23.0823 (was 22.459), and Circle radius is right. (An earlier
+  "first ghost frame lag" note was retracted: it was a desktop overlay window
+  swallowing mouse moves, not a cadgui bug.)
+- FIXED 2.5.117: typing (quit) / (exit) on a document's command line aborted the
+  whole --mdi app (SIGABRT). autolisp-termination is a SERIOUS-CONDITION, so it
+  escaped the ignore-errors in cadgui-document-command-loop, reached the shell's
+  *debugger-hook*, and (ext:quit) on the document thread faulted the Qt main
+  thread mid-paint. Two fixes: the command loop now CONTAINS autolisp-termination
+  (abort the routine to the prompt, AutoCAD-style -- it does NOT close the CAD);
+  and the debugger hook now _exit()s through a C entry (cadgui-lisp-fatal) instead
+  of ext:quit, so ANY condition escaping a document thread exits cleanly rather
+  than aborting. Lisp regression (loop survives (quit), draws the next command) +
+  a CADGUI_MDI_QUIT headless self-test. The separate "no QUIT command / swallowed
+  unknown-command / commands-first command line" work is the next feature slice.
 - NEXT: B3c -- hover highlight (mouse over an entity highlights it) + pick-first /
   noun-verb selection (an idle click on a hovered entity selects it and shows its
   grips, with no command running). B3d -- LIVE grip drag: press on a grip (grip

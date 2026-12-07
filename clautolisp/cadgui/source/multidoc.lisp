@@ -481,7 +481,17 @@ the owning thread, so the paint is race-free)."
     (let ((line (clautolisp.cador:read-prompt-line host)))
       (unless (stringp line) (return))          ; :EOF / :EXIT / anything non-string
       (when (plusp (length (string-trim '(#\Space #\Tab) line)))
-        (ignore-errors (cadgui-document-run-command host line))
+        ;; (quit)/(exit) signal AUTOLISP-TERMINATION, a SERIOUS-CONDITION that
+        ;; IGNORE-ERRORS does NOT catch; unhandled it escaped this document thread
+        ;; to the live shell's *debugger-hook*, whose (ext:quit) on a non-main
+        ;; thread then aborted the whole app (SIGABRT). AutoCAD's (quit)/(exit)
+        ;; abort the current routine back to the command prompt -- they do NOT
+        ;; close the CAD (that is File > Quit / the QUIT command) -- so swallow it
+        ;; and keep this document's loop reading. An ERROR is contained the same
+        ;; way (the command failed; stay at the prompt).
+        (handler-case (cadgui-document-run-command host line)
+          (clautolisp.autolisp-runtime:autolisp-termination () nil)
+          (error () nil))
         (when after-command (ignore-errors (funcall after-command)))))))
 
 (defun cadgui-doc-display-list (doc)

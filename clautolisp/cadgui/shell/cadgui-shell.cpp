@@ -1170,6 +1170,20 @@ static std::string cadgui_clautolisp_root(const char *argv0) {
     return ".";
 }
 
+// Called by the Lisp *debugger-hook* when a condition reaches the debugger.
+// Safe on ANY thread, unlike ext:quit: ext:quit / si_quit on a non-main (document)
+// thread interrupts the Qt main thread with mp:exit-process while it is mid-paint
+// with no Lisp frame to unwind to -> SIGSEGV -> abort (the (quit)-on-a-document
+// SIGABRT). So flush stdio and _exit straight to the OS -- the same no-teardown
+// path main uses, since the scheduler's document threads are parked, never joined.
+extern "C" cl_object cadgui_lisp_fatal(cl_object status) {
+    int rc = 70;
+    if (ECL_FIXNUMP(status)) rc = (int)ecl_to_fixnum(status);
+    std::fflush(nullptr);
+    _exit(rc);
+    return ECL_NIL;                           // unreachable (_exit does not return)
+}
+
 static void boot_ecl_and_load(int argc, char **argv) {
     // Do NOT let ECL trap SIGINT. This is a MULTI-THREADED embedded GUI: ECL's
     // console-interrupt handler delivers an async interrupt to EVERY lisp thread
@@ -1189,8 +1203,16 @@ static void boot_ecl_and_load(int argc, char **argv) {
     eval_str("(progn (ext:set-limit (quote ext:binding-stack) (* 1024 1024 64))"
              "       (ext:set-limit (quote ext:frame-stack) (* 1024 1024))"
              "       (ext:set-limit (quote ext:lisp-stack) (* 1024 1024 64)))");
+    // The debugger hook must NOT call ext:quit: it can fire on a document thread
+    // (a serious-condition escaping cadgui-document-command-loop), and ext:quit
+    // there faults the Qt main thread. Route to cadgui-lisp-fatal, which _exit()s
+    // safely from any thread. Register the C entry BEFORE installing the hook.
+    ecl_def_c_function(c_string_to_object("CADGUI-LISP-FATAL"),
+                       (cl_objectfn_fixed)cadgui_lisp_fatal, 1);
     eval_str("(setf *debugger-hook* (lambda (c h) (declare (ignore h))"
-             "  (format *error-output* \"~&cadgui-shell lisp error: ~a~%\" c) (ext:quit 7)))");
+             "  (format *error-output* \"~&cadgui-shell lisp error: ~a~%\" c)"
+             "  (finish-output *error-output*)"
+             "  (cadgui-lisp-fatal 7)))");
 #ifdef CADGUI_USE_LIB
     // Frozen engine: initialize the linked-in monolithic library from C. This
     // runs every module's top-level forms (defpackage/defun/...), exactly as
@@ -2400,6 +2422,50 @@ static int run_mdi_live(const std::string &grabPrefix) {
                       "cadgui-shell: --mdi repeat primsA=%zu primsB=%zu publishesA=%d publishesB=%d => %s\n",
                       pa, pb, na, nb, pass ? "PASS" : "FAIL");
                   _exit(pass ? 0 : 1);                      // skip teardown (threads parked)
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
+    // Headless (quit)-on-a-document self-test (CADGUI_MDI_QUIT): typing (quit) on a
+    // document's command line used to abort the whole app -- autolisp-termination
+    // is a serious-condition, so it escaped the ignore-errors in
+    // cadgui-document-command-loop, reached *debugger-hook*, and (ext:quit) on the
+    // document thread faulted the Qt main thread (SIGABRT). Now (quit) aborts the
+    // routine to the prompt and the app lives. Draw a line in doc A, type (quit),
+    // then draw a SECOND line: the app must still be alive and doc A must take the
+    // second command (2 prims). Reaching the check at all proves there was no abort.
+    if (std::getenv("CADGUI_MDI_QUIT")) {
+        static int s = 0;
+        QTimer t;
+        auto line = [](int w) {
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        auto typ = [](int w, const char *text) {
+            g_mdiwins[w]->cmd->setText(text);
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            switch (s++) {
+              case 1:  line(0); break;
+              case 3:  g_mdiwins[0]->canvas->feedPoint(0, 0); break;
+              case 5:  g_mdiwins[0]->canvas->feedPoint(5, 5); break;
+              case 7:  typ(0, "(quit)"); break;            // must NOT abort the app
+              case 9:  line(0); break;                     // doc A still takes a command
+              case 11: g_mdiwins[0]->canvas->feedPoint(2, 0); break;
+              case 13: g_mdiwins[0]->canvas->feedPoint(2, 6); break;
+              case 20: {
+                  size_t pa;
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); pa = g_mdidocs[0]->prims.size(); }
+                  bool pass = (pa == 2);
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi quit primsA=%zu (want 2, app survived (quit)) => %s\n",
+                      pa, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);                     // skip teardown (threads parked)
               }
               default: break;
             }

@@ -171,6 +171,32 @@
              (is (equal '(0d0 0d0 9d0 9d0) (sixth (first sb))))))
       (cadgui-workspace-shutdown ws))))
 
+(test cadgui-document-command-loop-survives-quit
+  ;; (quit)/(exit) signal AUTOLISP-TERMINATION, a serious-condition. It used to
+  ;; escape the command loop's ignore-errors and -- in the live shell -- abort the
+  ;; whole app through the debugger hook (ext:quit on a document thread). The loop
+  ;; now contains it (abort the routine to the prompt, AutoCAD-style), so the
+  ;; document stays alive and takes the NEXT command. Type (quit), then draw a line.
+  (let* ((ws (cadgui-make-workspace))
+         (da (cadgui-open-document ws :a #'cadgui-document-command-loop)))
+    (unwind-protect
+         (progn
+           (cadgui-workspace-launch ws da) (cadgui-workspace-drive-step ws)
+           (cadgui-doc-feed ws da "(quit)")                 ; must NOT kill the loop
+           (cadgui-workspace-drive-step ws) (cadgui-workspace-drive-step ws)
+           (cadgui-doc-feed ws da "(command \"LINE\" (getpoint) (getpoint))")
+           (cadgui-workspace-drive-step ws) (cadgui-workspace-drive-step ws)
+           (cadgui-doc-feed-point ws da 0 0)
+           (cadgui-workspace-drive-step ws) (cadgui-workspace-drive-step ws)
+           (cadgui-doc-feed-point ws da 4 4)
+           (cadgui-workspace-drive-step ws) (cadgui-workspace-drive-step ws)
+           (let* ((st (cadgui-workspace-state ws))
+                  (da-st (find :a (getf st :documents)
+                               :key (lambda (p) (getf p :key)))))
+             (is (getf da-st :alive))                       ; survived (quit)
+             (is (= 1 (getf da-st :entities)))))            ; and drew the later line
+      (cadgui-workspace-shutdown ws))))
+
 (test cadgui-workspace-state-is-structured-introspection
   ;; Action-layer get-state: the live workspace as plain data an AI / test driver
   ;; reads -- the active document, each open document's state, and the invocable
