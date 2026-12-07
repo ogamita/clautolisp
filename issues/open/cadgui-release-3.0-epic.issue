@@ -51,12 +51,12 @@ sub-issues (below); detail lives there, decisions and status live here.
 | # | sub-issue                     | what                                    | status  | depends |
 |---+-------------------------------+-----------------------------------------+---------+---------|
 | 1 | [[cadgui-1-ecl-port]]         | port clautolisp to ECL (embed target)   | DONE    | -       |
-| 2 | [[cadgui-2-qt6-gui-host]]     | the cadgui host: Qt6 canvas on embed ECL| NEXT    | 1       |
+| 2 | [[cadgui-2-qt6-gui-host]]     | the cadgui host: Qt6 canvas on embed ECL| DONE    | 1       |
 | 3 | [[cadgui-3-2d-parity]]        | full 2D user compatibility              | planned | 2       |
 | 4 | [[cadgui-4-crx-api]]          | CRX: the C/C++ extension ABI            | planned | 2       |
 | 5 | [[cadgui-5-3d-file]]          | 3D file support (OCCT + ACIS)           | planned | 3       |
 | 6 | [[cadgui-6-3d-gui]]           | 3D GUI (BricsCAD-like)                   | planned | 5       |
-| X | [[cadgui-action-layer]]       | Action Layer (cross-cutting)            | planned | 2       |
+| X | [[cadgui-action-layer]]       | Action Layer (cross-cutting)            | DONE    | 2       |
 
 Sequencing: 2D-complete + CRX (phases 1-4) is a shippable, extensible 2D CAD;
 3D (5-6) is demand-gated. The Action Layer is built WITH phase 2 so every later
@@ -101,10 +101,19 @@ not registered, typed, documented and headless-tested.
 
 - Phase 1 (ECL port): *DONE* -- suite green on ECL 24.5.10, merged to master
   (MR !555), clautolisp/alfe 2.4.20. [[cadgui-1-ecl-port]]
-- Phase 2 (cadgui host): *ACTIVE* -- Qt-API decided, two spikes validated, the
-  =--host cadgui= CLI identity established (2.4.21). Next: the cadgui module +
-  canvas. [[cadgui-2-qt6-gui-host]]
-- Phases 3-6 + Action Layer: planned, scoped in their sub-issues.
+- Phase 2 (cadgui host): *DONE* (2.5.105) -- embedded-ECL Qt6 shell (live single-
+  document window + offscreen render), display-list boundary, getpoint/entsel/
+  ssget input bridge, =(command ...)= + =C:= commands through the real engine,
+  the frozen monolithic-lib workflow, and all 7 acceptance criteria reconciled.
+  [[cadgui-2-qt6-gui-host]]
+- Action Layer: *DONE* -- one =cadgui-invoke-action= entry point for every canvas
+  interaction + command, enforced by the driveability guard (CI lane
+  =test:cadgui:driveability=). [[cadgui-action-layer]]
+- Dimension/leader suite: *DONE* (2.5.100) -- DIMLINEAR/ALIGNED/ANGULAR/ORDINATE,
+  DIMRADIUS/DIAMETER/CENTER, LEADER/QLEADER, MLEADER as associative entities with
+  block-expansion rendering. [[cador-dimension-leader-suite]]
+- Phases 3-6 (2D parity, CRX ABI, 3D file, 3D GUI): DEFERRED, scoped in their
+  sub-issues.
 
 * Pointers
 
