@@ -1,0 +1,175 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui-interactive-ux-pass1 — first hands-on review of the cadgui shell: command line, console, keyboard, preview, grips
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: cadgui-2-qt6-gui-host
+#+TARGET: release 3.0
+#+BRANCH: qt6-gui
+#+DATE: 2026-12-07
+#+PARENT: cadgui-release-3.0-epic
+
+* Context
+
+First hands-on review of the running cadgui Qt6 shell (pjb, 2026-12-07, driving
+the =--mdi= shell live). The headless API and the offscreen render are green
+([[cadgui-2-qt6-gui-host]] acceptance all met), but driving the window by hand
+surfaces a set of usability gaps: the command line does not behave like a CAD
+command line, several draw commands do not match BricsCAD interaction, there is
+no live preview while drawing, and there is no hover / pick-first / visible grip
+editing. This issue captures that first review, triaged into the Phase-2
+usability regressions (the shell is not yet usable as a command line) and the
+Phase-3 parity interactions ([[cadgui-3-2d-parity]]). BricsCAD on thalassa is the
+reference for every interaction below.
+
+Code anchors are from cadgui/shell/cadgui-shell.cpp (the shell), cador/source/
+command-*.lisp (the engine commands), cadgui/source/actions.lisp (the menu/ribbon
+action strings), multidoc.lisp / protocol.lisp / input.lisp (the eval + input
+bridge). Line numbers are indicative (2026-12-07).
+
+* Group A — Phase-2 shell usability (the command line is not a command line)
+
+These make the shell unusable as a CAD front end and block manual testing of
+everything else; do them first.
+
+** A1. Bare command names must dispatch as commands
+
+- Observed: typing =LINE= RET or =_LINE= RET does nothing (silent no-op). To draw
+  you must type a full lisp form, e.g. =(command "LINE" (getpoint) (getpoint))=.
+- Cause: there is NO command-vs-lisp discrimination. Both the single-doc runner
+  and cadgui-document-command-loop (multidoc.lisp ~459-477) pass the typed line
+  VERBATIM to run-autolisp-string (protocol.lisp ~178). A bare token reads as an
+  AutoLISP symbol, evaluates unbound, and the error is swallowed (ignore-errors,
+  multidoc.lisp ~476; single-doc formats to *error-output*, cadgui-shell.cpp
+  ~953). The QLineEdit placeholders even tell the user to type a lisp form
+  (cadgui-shell.cpp 567, 1540).
+- Want (AutoCAD/BricsCAD rule): if the input starts with =(= (or ='= / =!=) it is
+  a LISP expression; otherwise the first whitespace token is a COMMAND NAME (strip
+  a leading =_= / =.=), looked up in the command table, and invoked as
+  =(command "NAME" ...)= so the command then prompts for its own input on the
+  canvas. Unknown command name -> "Unknown command NAME." to the console, not a
+  swallowed error. Command aliases (PGP) are [[cadgui-3-2d-parity]].
+
+** A2. Normal keyboard input goes to the command line, not the canvas
+
+- Observed: the window captures =e= (reset/zoom-extents) and other plain
+  keystrokes at the canvas; letters other than E/Enter/Esc are dropped
+  (cadgui-shell.cpp Canvas::keyPressEvent 462-476; MdiCanvas 1432-1446; the canvas
+  has Qt::ClickFocus 385). The user must click into the QLineEdit to type.
+- Want: all ordinary keyboard input (not modified command-keys) is routed to the
+  command input text area by default, wherever focus is -- so the user can just
+  start typing a command. View operations (zoom-extents etc.) stay on explicit
+  command-keys / shortcuts / toolbar, NOT a bare =e=.
+
+** A3. Console is a REPL transcript, not a trace log
+
+- Observed: =g_console= (cadgui-shell.cpp 290, 2052) is fed only by gui_log; the
+  single-doc shell does not even echo the typed input; the return value is
+  discarded (cadgui-shell.cpp ~947-957); princ/print output is not redirected to
+  the console; no =result:= line anywhere.
+- Want: evaluate a typed lisp form and show a REPL transcript in the console --
+  echo the input, the command's printed output, then the result:
+  : command: (+ 1 2)
+  : result: 3
+  : command: (princ "Hello World!")
+  : Hello World!
+  : result: "Hello World!"
+  : command: (progn (print 1) (print '+) (princ 2) (print '=) (princ (+ 1 2)))
+  : 1
+  : + 2
+  : = 3
+  : result: 3
+  The whole output block of a command begins and ends with a newline whether or
+  not the command issued them. Requires binding AutoLISP *standard-output* to the
+  console sink for the duration of the eval, capturing the return value, and
+  printing =result:= with the AutoLISP printed representation.
+
+* Group B — Phase-3 interaction parity ([[cadgui-3-2d-parity]])
+
+These are the hands-on elaboration of the Phase-3 click-to-draw / grips /
+selection deliverables, with the concrete BricsCAD behaviors observed.
+
+** B1. Live preview / rubber-band while drawing
+
+- Observed: no dynamic preview exists. mouseMoveEvent only tracks the cursor, the
+  selection drag-box and middle-drag pan (cadgui-shell.cpp 438-447 / 1409-1418);
+  paintEvent draws only selection-gesture visuals (crosshair, selection box,
+  lasso), never the geometry the command will create.
+- Want: while reading the next point, draw the committed geometry once and the
+  PENDING element following the mouse (a ghost segment to the cursor, a ghost
+  circle/ellipse growing with the pick). Qt: repaint the pending element each
+  mouseMove (equivalent of "instance drawing").
+
+** B2. Per-command interactive point semantics (match BricsCAD)
+
+- LINE: multiple clicks -> multiple connected segments (a chain), rubber-band to
+  the cursor, until Esc/Enter. (The :draw-lines action already loops unbounded,
+  actions.lisp 117-124; :draw-line is fixed at 2, 110-112 -- unify on the loop.)
+  Engine-level LINE trailing-nil / loop parity is already noted in
+  [[cadgui-3-2d-parity]].
+- PLINE / polyline: UNBOUNDED vertices -> ONE polyline, Esc to finish. Currently
+  the menu action reads exactly 4 vertices then "" (actions.lisp 239-245) -> the
+  observed "4 clicks and it is done".
+- CIRCLE: pick centre, then a ghost circle follows the mouse (radius = distance)
+  until the click. (Menu reads getpoint + getdist, actions.lisp 113-116 -- needs
+  the preview.)
+- ELLIPSE: pick centre, pick first axis endpoint (+ axis), then a ghost ellipse
+  starting at eccentricity 1 (a circle); the mouse distance to the centre sets the
+  eccentricity (<1 or >1) until the click finishes it. (Menu currently reads 2
+  axis endpoints + 1 distance, actions.lisp 143-148 -- wrong model; observed
+  "nothing happens after 3 clicks".)
+- SPLINE: interactive fit points until Esc (menu fixed at 3, actions.lisp 227-232;
+  observed "nothing happens").
+- DONUT: BricsCAD asks for a segment giving the INNER diameter, another giving the
+  OUTER diameter, builds a template, then the user clicks where to insert it
+  (repeatable). Current menu reads 2 reals + 1 centre point (actions.lisp 233-238)
+  -> observed "3 clicks -> a horizontal line".
+- POLYGON: observed "3 clicks and nothing". Menu reads getreal (sides) + centre +
+  "_I" + getdist (actions.lisp 136-142); a click cannot satisfy getreal -- needs
+  the command-line number entry (A1/A2) and/or a preview.
+- SOLID, MLINE / multiline, HATCH, BOUNDARY, HATCHEDIT: verify each interactively
+  and bring to BricsCAD parity (menu strings are fixed-count snapshots today:
+  SOLID 4 pts, MLINE 3 pts, HATCH is selection-driven, BOUNDARY 1 seed point,
+  HATCHEDIT pick+params; actions.lisp 246-257, 517-538).
+
+** B3. Hover highlight + pick-first selection + visible grips
+
+- Observed: no hover hit-testing; a plain click does nothing unless a read is
+  pending (MDI explicitly logs "ignored (no point requested)", cadgui-shell.cpp
+  1386-1389); no pick-first / noun-verb selection; grips are computed
+  (cadgui-grip-points, protocol.lisp 93-100; cador entity-grip-points,
+  command-grip.lisp 25-70) but the shell NEVER renders them (buildSnapshot pulls
+  only display-list + selection-geometry + extents). CLAL-GRIPEDIT is two blind
+  picks (actions.lisp 215-222), no visible grips, no drag.
+- Want:
+  - Moving the mouse over an entity highlights it (hover).
+  - Click on a highlighted entity selects it (modeless pick-first).
+  - A selected entity displays its grips. Grip kinds per the grip sysvars (there
+    is a sysvar for the predefined handles; grips can also be added to an entity /
+    block by lisp). E.g. a polyline shows SQUARES on vertices and TRIANGLES on
+    edge midpoints.
+  - Drag a square -> move that vertex (the two incident edges follow).
+  - Drag a triangle -> move that edge (translate both incident vertices; vertices
+    beyond adjust).
+  - A circle's grips let you change its diameter.
+  This is the visible, live-drag grip editing on top of the existing
+  cadgui-grip-points / CLAL-GRIPEDIT machinery.
+
+* Proposed slice order
+
+1. A1 (bare command dispatch) + A2 (keyboard to command line) -- together they
+   make the command line usable; unblock all manual testing.
+2. A3 (REPL console transcript).
+3. B1 (rubber-band preview) + B2 LINE/PLINE/CIRCLE (the common cases).
+4. B2 ELLIPSE/SPLINE/DONUT/POLYGON and the rest.
+5. B3 (hover + pick-first + visible draggable grips).
+
+Each slice: implement + a headless/offscreen test through the Action Layer (the
+driveability guard requires it) + an offscreen golden where rendering matters +
+doc. Group B rolls up into [[cadgui-3-2d-parity]]; this issue tracks the first
+pass and the Group-A usability fixes.
+
+* Status
+
+- TODO (2026-12-07): filed from pjb's first hands-on review. Grounded by a code
+  map of the current shell. No implementation yet.
