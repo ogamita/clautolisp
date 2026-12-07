@@ -554,6 +554,47 @@
     (is (= 1 (cadgui-invoke-action :entity-count)))      ; a SINGLE multiline entity
     (is (equal '(:mline) (cadgui-entity-kinds)))))        ; and it is an MLINE
 
+;;; cadgui-interactive-ux-pass1 B2: PLINE/SPLINE/MLINE read an UNBOUNDED vertex
+;;; run (loop getpoint until nil = Enter/Escape) and build ONE entity -- no longer
+;;; the old fixed point counts. The input hook returning nil when exhausted is the
+;;; Enter that ends the run.
+
+(test cadgui-draw-polyline-is-unbounded-one-polyline
+  ;; SIX vertices (past the old fixed four) -> still ONE open LWPOLYLINE.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((clicks (list (cadgui-point-line 0 0) (cadgui-point-line 4 0)
+                         (cadgui-point-line 4 3) (cadgui-point-line 8 3)
+                         (cadgui-point-line 8 6) (cadgui-point-line 0 6)))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :draw-polyline))
+    (is (= 1 (cadgui-invoke-action :entity-count)))      ; ONE polyline, not six lines
+    (is (equal '(:lwpolyline) (cadgui-entity-kinds)))))
+
+(test cadgui-draw-spline-is-unbounded-one-spline
+  ;; FIVE fit points (past the old fixed three) -> one SPLINE.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((clicks (list (cadgui-point-line 0 0) (cadgui-point-line 2 3)
+                         (cadgui-point-line 5 1) (cadgui-point-line 7 4)
+                         (cadgui-point-line 9 0)))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :draw-spline))
+    (is (= 1 (cadgui-invoke-action :entity-count)))
+    (is (equal '(:spline) (cadgui-entity-kinds)))))
+
+(test cadgui-draw-mline-is-unbounded-one-mline
+  ;; FIVE vertices (past the old fixed three) -> one MLINE.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((clicks (list (cadgui-point-line 0 0) (cadgui-point-line 5 0)
+                         (cadgui-point-line 5 4) (cadgui-point-line 10 4)
+                         (cadgui-point-line 10 8)))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :draw-mline))
+    (is (= 1 (cadgui-invoke-action :entity-count)))
+    (is (equal '(:mline) (cadgui-entity-kinds)))))
+
 (test cadgui-hatch-action-fills-a-closed-boundary
   ;; HATCH is selection-based. Draw a CLOSED rectangle (0,0)-(10,10) -- one closed
   ;; LWPOLYLINE -- then pick it (a click on its bottom edge) and hatch: the rectangle

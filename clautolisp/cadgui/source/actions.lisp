@@ -300,11 +300,12 @@ no new canvas machinery: entsel and getpoint are ordinary picks.")
   "The :draw-point action's AutoLISP: POINT reading one location (getpoint) and placing
 a POINT entity there. Reuses cador's %cmd-point.")
 (defparameter +cadgui-draw-spline-command+
-  "(command \"SPLINE\" (getpoint) (getpoint) (getpoint) \"\" \"\" \"\")"
-  "The :draw-spline action's AutoLISP: SPLINE reading three fit points (getpoint x3),
-the first \"\" ending point entry and the next two \"\" answering the start/end tangent
-prompts with defaults; it draws a SPLINE through the fit points. Reuses cador's
-%cmd-spline (more fit points are available by typing the command directly).")
+  "(progn (setq cadgui-sp-pts nil) (while (setq cadgui-sp-p (getpoint)) (setq cadgui-sp-pts (cons cadgui-sp-p cadgui-sp-pts))) (if cadgui-sp-pts (apply (quote command) (append (list \"SPLINE\") (reverse cadgui-sp-pts) (list \"\" \"\" \"\")))))"
+  "The :draw-spline action's AutoLISP: SPLINE reading an UNBOUNDED run of fit points --
+it loops getpoint until nil (Enter / Escape) collecting them, then issues ONE
+ (command \"SPLINE\" p1 ... \"\" \"\" \"\") (the first \"\" ends point entry, the next
+two answer the start/end tangent prompts with defaults); it draws a SPLINE through the
+fit points. Reuses cador's %cmd-spline.")
 (defparameter +cadgui-draw-donut-command+
   "(command \"DONUT\" (getreal) (getreal) (getpoint) \"\")"
   "The :draw-donut action's AutoLISP: DONUT reading an inside diameter and an outside
@@ -312,12 +313,14 @@ diameter (getreal x2), one center point (getpoint) and the \"\" ending center-po
 entry; it draws a donut as a closed, constant-width LWPOLYLINE. Reuses cador's
 %cmd-donut (more centers are available by typing the command directly).")
 (defparameter +cadgui-draw-polyline-command+
-  "(command \"PLINE\" (getpoint) (getpoint) (getpoint) (getpoint) \"\")"
-  "The :draw-polyline action's AutoLISP: PLINE reading four vertex points (getpoint x4)
-and the \"\" ending vertex entry; it draws one open LWPOLYLINE through the vertices.
-Unlike :draw-lines (a chain of separate LINE entities), PLINE yields a single polyline.
-Reuses cador's %cmd-pline (more vertices, Close, and the Arc/Width sub-keywords are
-available by typing the command directly).")
+  "(progn (setq cadgui-pl-pts nil) (while (setq cadgui-pl-p (getpoint)) (setq cadgui-pl-pts (cons cadgui-pl-p cadgui-pl-pts))) (if cadgui-pl-pts (apply (quote command) (append (list \"PLINE\") (reverse cadgui-pl-pts) (list \"\")))))"
+  "The :draw-polyline action's AutoLISP: PLINE reading an UNBOUNDED run of vertex points
+-- it loops getpoint until nil (an empty input line / Enter / Escape) collecting the
+vertices, then issues ONE (command \"PLINE\" v1 v2 ... \"\") so the whole run becomes a
+single open LWPOLYLINE. Unlike :draw-lines (a chain of separate LINE entities), PLINE
+yields one polyline. (COMMAND is an ordinary &rest subr, so apply builds the single call
+from the collected points.) Reuses cador's %cmd-pline (Close and the Arc/Width
+sub-keywords are available by typing the command directly).")
 (defparameter +cadgui-draw-solid-command+
   "(command \"SOLID\" (getpoint) (getpoint) (getpoint) (getpoint) \"\")"
   "The :draw-solid action's AutoLISP: SOLID reading four corner points (getpoint x4) in
@@ -325,12 +328,12 @@ the vendors' staggered (bowtie) order and the \"\" ending corner entry; it draws
 filled SOLID quadrilateral. Reuses cador's %cmd-solid (a three-corner triangle, by
 RETURNing after the third corner, is available by typing the command directly).")
 (defparameter +cadgui-draw-mline-command+
-  "(command \"MLINE\" (getpoint) (getpoint) (getpoint) \"\")"
-  "The :draw-mline action's AutoLISP: MLINE reading three vertex points (getpoint x3)
-and the \"\" ending vertex entry; it draws one multiline (MLINE) -- parallel line
-elements at the current CMLSTYLE / CMLSCALE / CMLJUST -- through the vertices. Reuses
-cador's %cmd-mline (more vertices and the Close option are available by typing the
-command directly).")
+  "(progn (setq cadgui-ml-pts nil) (while (setq cadgui-ml-p (getpoint)) (setq cadgui-ml-pts (cons cadgui-ml-p cadgui-ml-pts))) (if cadgui-ml-pts (apply (quote command) (append (list \"MLINE\") (reverse cadgui-ml-pts) (list \"\")))))"
+  "The :draw-mline action's AutoLISP: MLINE reading an UNBOUNDED run of vertex points --
+it loops getpoint until nil (Enter / Escape), then issues ONE (command \"MLINE\" v1 ...
+\"\") so the run becomes a single multiline (MLINE) -- parallel line elements at the
+current CMLSTYLE / CMLSCALE / CMLJUST. Reuses cador's %cmd-mline (the Close option is
+available by typing the command directly).")
 ;; The interactive OBJECT-SELECTION loop shared by every editing command (design
 ;; point 1 "window / crossing selection"). It builds the selection set SS by
 ;; reading selection GESTURES from the canvas until an empty line (Enter/Escape):
