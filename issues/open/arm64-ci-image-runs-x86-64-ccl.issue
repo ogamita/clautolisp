@@ -1,0 +1,71 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: arm64-ci-image-runs-x86-64-ccl — build:clautolisp-ci-image:arm64:native always fails: the Dockerfile installs and runs the x86-64 CCL
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: fix-arm64-ci-image-ccl
+#+DATE: 2026-12-04
+
+* Symptom
+
+=build:clautolisp-ci-image:arm64:native= (.gitlab/native.yml, runner
+"docker on thalassa", tags linux/arm64/docker) fails on every master and
+release pipeline. It is =allow_failure=, so nothing is blocked, but each
+pipeline carries a red job, and the native arm64 CI image is never refreshed.
+On release-2.4.40 it was job 18652592015 (child pipeline 3153930334); the
+same day it failed on master six times (18656824539 ... 18665242815). There
+was no success in the project's last 500 jobs.
+
+The failing step is the Dockerfile's Quicklisp layer, at its =ccl= call:
+
+: rosetta error: failed to open elf at /lib64/ld-linux-x86-64.so.2
+:  Trace/breakpoint trap
+: error building image: error building stage: failed to execute command:
+:   waiting for process to exit: exit status 133
+
+* Cause
+
+=clautolisp/docker/Dockerfile= is written for amd64 only:
+
+- =FROM --platform=linux/amd64 debian:bookworm-slim=;
+- the CCL layer downloads =linuxx86.tar.gz= and wraps =/opt/ccl/lx86cl64=
+  as =/usr/local/bin/ccl=;
+- the Quicklisp layer then runs =ccl --no-init ...=.
+
+The arm64 jobs build the same file with =/kaniko/executor
+--custom-platform=linux/arm64=. Kaniko then takes the arm64 base: apt, gcc
+and SBCL install natively, and the SBCL Quicklisp part succeeds. The x86-64
+=lx86cl64= is handed to Docker Desktop's Rosetta on the Apple Silicon host,
+which needs an x86-64 dynamic loader that an arm64 image does not have.
+
+CCL 1.13 publishes no Linux arm64 build (only linuxx86 and the 32-bit
+linuxarm), so there is no arm64 CCL to install instead.
+
+* Fix to make
+
+In the Dockerfile, keyed on =TARGETARCH= (kaniko sets it from
+--custom-platform):
+
+1. drop the hard =--platform=linux/amd64= from =FROM= (or make it
+   =--platform=$TARGETPLATFORM=), so the base matches the requested
+   platform;
+2. on arm64, skip the CCL layer and the =ccl= half of the Quicklisp layer
+   (=/usr/local/bin/ccl= absent);
+3. check that no lane running on =clautolisp-ci:*-arm64= expects =ccl=.
+   release:linux:arm64 is not one: it runs on =$ARM64_BASE= (digest-pinned
+   buildpack-deps, poseidon qemu), not on this image.
+
+The amd64 image (build:clautolisp-ci-image) must stay byte-for-byte
+equivalent: same layers and the same CCL.
+
+Same check for =build:clautolisp-ci-image:arm64:emulated= (poseidon
+qemu-user): it uses the same Dockerfile, so it fails the same way when it
+runs. It is manual and was not run here.
+
+* Validation
+
+- =build:clautolisp-ci-image:arm64:native= green on thalassa, pushing
+  =clautolisp-ci:<sha>-arm64= (and =:arm64= on master);
+- an arm64 lane using the new image passes;
+- =build:clautolisp-ci-image= (amd64) unchanged and green.
