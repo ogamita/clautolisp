@@ -1484,6 +1484,27 @@ order -- the ghost the shell would show before each pick."
     (is (eq :unknown (kind "exit")))
     (is (eq :unknown (kind "quit y")))))          ; first token decides
 
+(test cadgui-translate-input-line-dash-projects-the-command-ui
+  ;; A leading "-" on a known command runs that command (not reported unknown)
+  ;; and flags PROJECTED (its UI is to be driven at the command prompt). The dash
+  ;; is NOT a plain no-op prefix: it must change the 4th return value.
+  (flet ((kind (s) (nth-value 1 (cadgui-translate-input-line s)))
+         (name (s) (nth-value 2 (cadgui-translate-input-line s)))
+         (proj (s) (nth-value 3 (cadgui-translate-input-line s))))
+    ;; "-LINE" dispatches as LINE, projected.
+    (is (eq :command (kind "-LINE")))
+    (is (string= "LINE" (name "-LINE")))
+    (is (proj "-LINE"))
+    (is (proj "-circle"))                          ; case-insensitive, projected
+    ;; the plain command is NOT projected.
+    (is (not (proj "LINE")))
+    ;; a lone "-" is not a command (no base name) -> not projected, and the bare
+    ;; dash token is data/lisp or unknown, never a false projection.
+    (is (not (proj "-")))
+    ;; an unknown base stays unknown (dash does not invent a command).
+    (is (eq :unknown (kind "-quit")))
+    (is (not (proj "-quit")))))
+
 (test cadgui-report-unknown-command-reaches-the-console-hook
   ;; The unknown-command notice must reach the GUI console (the live --mdi shell
   ;; wires *cadgui-console-hook* to its trace console), not be swallowed.

@@ -115,9 +115,12 @@ so a host that never sets CMDECHO keeps echoing. system-variables.issue
   "The upcased command name of TOKEN with the \".\" (English) and \"_\"
 \(non-localized) prefix modifiers stripped; NIL for tokens that read as
 data (numbers, points, RETURN, PAUSE). A leading \"-\" is NOT a
-modifier — \"-FOO\" is a distinct, explicitly-defined command whose
-user interface is projected on the console TUI — so it stays part of
-the name and each dash form is registered explicitly in the dispatch."
+modifier — it marks a command whose user interface is projected on the
+command prompt (the BricsCAD/AutoCAD \"-COMMAND\" convention) — so it
+stays part of the name. A dash form may be registered explicitly (a
+distinct \"-FOO\" command), and when it is, it wins; otherwise the shell
+dispatch (cadgui-translate-input-line) strips the \"-\" and runs the base
+command FOO in projected mode."
   (and (stringp token)
        (plusp (length token))
        (not (string= token "\\"))

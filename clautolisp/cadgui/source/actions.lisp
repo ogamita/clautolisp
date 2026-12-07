@@ -139,7 +139,7 @@ command line dispatches this form. The seed of the eventual PGP alias table.")
 
 (defun cadgui-translate-input-line (line)
   "Translate a raw command-line INPUT string into the AutoLISP SOURCE to evaluate.
-Returns (values SOURCE KIND NAME):
+Returns (values SOURCE KIND NAME PROJECTED):
  - :empty   -- blank line; SOURCE nil.
  - :lisp    -- a lisp expression (LINE began with ( ' or !); SOURCE is it (for !
    the bang is stripped), or a first token that reads as data (a number/point).
@@ -147,29 +147,44 @@ Returns (values SOURCE KIND NAME):
    action form for a bare known draw command, else (command \"NAME\" arg ...). NAME
    is the command name.
  - :unknown -- a bare first token that is neither lisp nor a known command; SOURCE
-   nil, NAME the normalised token."
+   nil, NAME the normalised token.
+PROJECTED is non-nil when the command carried a leading \"-\" asking for its user
+interface to be projected onto the command prompt (BricsCAD/AutoCAD \"-COMMAND\"
+convention): \"-LINE\" runs LINE, but its prompts/reads are meant to appear at and be
+read from the command line rather than driven only through the GUI. A \"-FOO\" for
+which a command literally named \"-FOO\" is registered is NOT projection -- that
+explicit dash command wins and runs as itself (PROJECTED nil)."
   (let ((s (string-trim '(#\Space #\Tab #\Newline #\Return) line)))
     (cond
-      ((zerop (length s)) (values nil :empty nil))
-      ((find (char s 0) "('") (values s :lisp nil))
+      ((zerop (length s)) (values nil :empty nil nil))
+      ((find (char s 0) "('") (values s :lisp nil nil))
       ((char= (char s 0) #\!)
-       (values (string-trim '(#\Space #\Tab) (subseq s 1)) :lisp nil))
+       (values (string-trim '(#\Space #\Tab) (subseq s 1)) :lisp nil nil))
       (t
        (let* ((tokens (%cadgui-split-tokens s))
-              (name (clautolisp.cador:cador-command-name (first tokens))))
+              (raw (first tokens))
+              ;; A leading "-" projects the command's UI onto the command prompt,
+              ;; UNLESS a distinct command literally named "-FOO" is registered
+              ;; (that explicit dash command takes precedence and runs as itself).
+              (projected (and (stringp raw) (> (length raw) 1)
+                              (char= (char raw 0) #\-)
+                              (not (clautolisp.cador:cador-known-command-p raw))
+                              (clautolisp.cador:cador-known-command-p (subseq raw 1))))
+              (eff (if projected (subseq raw 1) raw))
+              (name (clautolisp.cador:cador-command-name eff)))
          (cond
-           ((null name) (values s :lisp nil)) ; a number / point / data token -> lisp
-           ((clautolisp.cador:cador-known-command-p (first tokens))
+           ((null name) (values s :lisp nil nil)) ; a number / point / data token -> lisp
+           ((clautolisp.cador:cador-known-command-p eff)
             (if (rest tokens)
                 (values (format nil "(command ~S~{ ~S~})" name (rest tokens))
-                        :command name)
+                        :command name projected)
                 (let* ((id (cdr (assoc name *cadgui-command-actions* :test #'string=)))
                        (a (and id (gethash id *cadgui-actions*)))
                        (guicmd (and a (action-gui-command a))))
                   (if guicmd
-                      (values (funcall guicmd) :command name)
-                      (values (format nil "(command ~S)" name) :command name)))))
-           (t (values nil :unknown name))))))))
+                      (values (funcall guicmd) :command name projected)
+                      (values (format nil "(command ~S)" name) :command name projected)))))
+           (t (values nil :unknown name nil))))))))
 
 ;; cadgui-report-unknown-command lives in protocol.lisp (the REPL transcript).
 
