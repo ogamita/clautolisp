@@ -230,6 +230,27 @@ static QWidget               *g_canvas = nullptr;
 static QPointF cancel_point() { return QPointF(NAN, NAN); }
 static bool    is_cancel_point(const QPointF &p) { return std::isnan(p.x()) || std::isnan(p.y()); }
 
+// A polygon/fence lasso is a "WP"/"CP"/"F" discriminator then the clicked vertex
+// points, closed by an empty line (getpoint -> nil ends the vertex loop). For a
+// polygon the drag direction chooses window vs crossing exactly as the box does:
+// a CLOCKWISE outline is a window polygon ("WP", wholly inside), a COUNTER-
+// CLOCKWISE one a crossing polygon ("CP", inside or touching) -- the modern
+// AutoCAD lasso convention. The vertices are world points (y up), so a negative
+// signed area is clockwise.
+static bool lasso_is_clockwise(const QVector<QPointF> &p) {
+    double a = 0;
+    for (int i = 0; i < p.size(); ++i) {
+        const QPointF &u = p[i], &v = p[(i + 1) % p.size()];
+        a += u.x() * v.y() - v.x() * u.y();
+    }
+    return a < 0;
+}
+// The lasso mode token for a finished gesture: "F" for a fence (open polyline),
+// else "WP"/"CP" by outline direction.
+static const char *lasso_mode(const QVector<QPointF> &p, bool fence) {
+    return fence ? "F" : (lasso_is_clockwise(p) ? "WP" : "CP");
+}
+
 // ---- the single sanctioned route: cadgui-invoke-action --------------------
 // Every MODEL-MUTATING entry point in the single-document shell -- the command
 // line and the menu bar -- dispatches through clautolisp.cadgui:cadgui-invoke-action,
@@ -387,11 +408,28 @@ protected:
             g_pointQueue.put(a);
         }
     }
+    // Feed the finished fence/polygon LASSO (see +cadgui-select-body+): the mode
+    // token then each world vertex, then a cancel point (the empty line that ends
+    // the vertex getpoint loop). Shift builds a polygon (WP/CP by direction), Ctrl
+    // a fence (F, an open polyline).
+    void feedLasso() {
+        g_lineQueue.put(std::string(lasso_mode(selPolyWorld, lassoFence)));
+        for (const QPointF &v : selPolyWorld) g_pointQueue.put(v);
+        g_pointQueue.put(cancel_point());        // end the vertex loop
+    }
     void mousePressEvent(QMouseEvent *e) override {
         if (e->button() == Qt::LeftButton && g_awaiting.load()) {
-            if (g_selecting.load()) {            // begin a selection gesture (decide on release)
-                selPressed = true; selDragging = false;
-                selPressDev = selCurDev = e->position();
+            if (g_selecting.load()) {            // object-selection gesture
+                bool mod = (e->modifiers() & (Qt::ShiftModifier | Qt::ControlModifier));
+                if (lassoActive || mod) {        // build a polygon/fence lasso vertex by vertex
+                    if (!lassoActive) { lassoActive = true;
+                                        lassoFence = (e->modifiers() & Qt::ControlModifier); }
+                    selPolyWorld.push_back(view.toWorld(e->position().x(), e->position().y()));
+                    update();
+                } else {                         // begin a drag-box (decide W/C on release)
+                    selPressed = true; selDragging = false;
+                    selPressDev = selCurDev = e->position();
+                }
             } else {                             // a plain point pick
                 g_pointQueue.put(view.toWorld(e->position().x(), e->position().y()));
             }
@@ -427,7 +465,10 @@ protected:
         // selection loop (:string) closes its selection.
         if ((e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter ||
              e->key() == Qt::Key_Escape) && g_awaiting.load()) {
-            if (g_selecting.load()) g_lineQueue.put(std::string());  // end selection
+            if (lassoActive) {                   // commit (or, if too few vertices, drop) the lasso
+                if ((int)selPolyWorld.size() >= (lassoFence ? 2 : 3)) feedLasso();
+                lassoActive = false; lassoFence = false; selPolyWorld.clear(); update();
+            } else if (g_selecting.load()) g_lineQueue.put(std::string());  // end selection
             else                    g_pointQueue.put(cancel_point());
             return;
         }
@@ -481,6 +522,19 @@ protected:
             g.fillRect(box, QColor(edge.red(), edge.green(), edge.blue(), 40));
             g.drawRect(box);
         }
+        // The lasso in progress: a polygon (dashed, closed to the first vertex to
+        // preview the enclosed region) or a fence (solid, left open).
+        if (lassoActive && !selPolyWorld.isEmpty()) {
+            QColor edge = lassoFence ? QColor(230, 180, 120) : QColor(160, 210, 120);
+            QPen pen(edge); pen.setWidthF(1.2);
+            pen.setStyle(lassoFence ? Qt::SolidLine : Qt::DashLine);
+            g.setPen(pen);
+            QVector<QPointF> dev;
+            for (const QPointF &v : selPolyWorld) dev.push_back(view.toDev(v.x(), v.y()));
+            if (!lassoFence && dev.size() >= 2) dev.push_back(dev.first());
+            if (dev.size() >= 2) g.drawPolyline(dev.constData(), dev.size());
+            for (const QPointF &d : dev) g.drawEllipse(d, 2.5, 2.5);
+        }
     }
 private:
     bool panning = false; QPointF panFrom;
@@ -488,6 +542,9 @@ private:
     // current corner, and whether it has moved far enough to be a box (vs a click).
     bool selPressed = false, selDragging = false;
     QPointF selPressDev, selCurDev;
+    // Polygon/fence lasso state: vertices accumulated (world), fence vs polygon.
+    bool lassoActive = false, lassoFence = false;
+    QVector<QPointF> selPolyWorld;
 };
 
 // ---- the main window ------------------------------------------------------
@@ -1275,6 +1332,17 @@ public:
             feedPoint(a.x(), a.y());
         }
     }
+    // Feed the finished fence/polygon LASSO: the mode token, each world vertex,
+    // then an empty line ending the vertex getpoint loop. Shift builds a polygon
+    // (WP/CP by direction), Ctrl a fence (F).
+    void feedLasso() {
+        const char *mode = lasso_mode(selPolyWorld, lassoFence);
+        gui_log(std::string("doc ") + std::to_string(idx) + " gesture lasso " + mode
+                + " (" + std::to_string(selPolyWorld.size()) + " vertices)");
+        feedLine(mode);
+        for (const QPointF &v : selPolyWorld) feedPoint(v.x(), v.y());
+        feedLine("");                            // end the vertex loop (getpoint -> nil)
+    }
     // Fit the view to this document's geometry (View menu). Computes the bounding
     // box from the prims the canvas already holds (read under the lock, same as
     // paintEvent) -- no Lisp call, so it is safe on the Qt thread. Keeps the
@@ -1316,6 +1384,15 @@ protected:
                 return;
             }
             if (doc_wants_select(idx)) {         // object-selection: begin a gesture
+                bool mod = (e->modifiers() & (Qt::ShiftModifier | Qt::ControlModifier));
+                if (lassoActive || mod) {        // polygon/fence lasso: add a vertex
+                    if (!lassoActive) { lassoActive = true;
+                                        lassoFence = (e->modifiers() & Qt::ControlModifier); }
+                    selPolyWorld.push_back(w);
+                    gui_log(std::string(buf) + " -- lasso vertex");
+                    update();
+                    return;
+                }
                 selPressed = true; selDragging = false;
                 selPressDev = selCurDev = e->position();
                 gui_log(std::string(buf) + " -- selection gesture begin");
@@ -1354,7 +1431,10 @@ protected:
         // object-selection loop (:string) closes its selection.
         if ((e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter ||
              e->key() == Qt::Key_Escape) && doc_wants_point(idx)) {
-            if (doc_wants_select(idx)) feedLine("");   // end the object selection
+            if (lassoActive) {                         // commit (or drop) the lasso
+                if ((int)selPolyWorld.size() >= (lassoFence ? 2 : 3)) feedLasso();
+                lassoActive = false; lassoFence = false; selPolyWorld.clear(); update();
+            } else if (doc_wants_select(idx)) feedLine("");   // end the object selection
             else                       feedCancel();
             return;
         }
@@ -1412,12 +1492,27 @@ protected:
             g.fillRect(box, QColor(edge.red(), edge.green(), edge.blue(), 40));
             g.drawRect(box);
         }
+        // The lasso in progress: polygon (dashed, closed) or fence (solid, open).
+        if (lassoActive && !selPolyWorld.isEmpty()) {
+            QColor edge = lassoFence ? QColor(230, 180, 120) : QColor(160, 210, 120);
+            QPen pen(edge); pen.setWidthF(1.2);
+            pen.setStyle(lassoFence ? Qt::SolidLine : Qt::DashLine);
+            g.setPen(pen);
+            QVector<QPointF> dev;
+            for (const QPointF &v : selPolyWorld) dev.push_back(view.toDev(v.x(), v.y()));
+            if (!lassoFence && dev.size() >= 2) dev.push_back(dev.first());
+            if (dev.size() >= 2) g.drawPolyline(dev.constData(), dev.size());
+            for (const QPointF &d : dev) g.drawEllipse(d, 2.5, 2.5);
+        }
     }
 private:
     bool panning = false; QPointF panFrom;
     // Rubber-band selection gesture state (only while doc_wants_select).
     bool selPressed = false, selDragging = false;
     QPointF selPressDev, selCurDev;
+    // Polygon/fence lasso state: vertices accumulated (world), fence vs polygon.
+    bool lassoActive = false, lassoFence = false;
+    QVector<QPointF> selPolyWorld;
 };
 
 class DocWindow : public QWidget {
@@ -2122,6 +2217,67 @@ static int run_mdi_live(const std::string &grabPrefix) {
                   bool pass = (pa == 0);     // window box erased both lines
                   std::fprintf(stderr,
                       "cadgui-shell: --mdi boxsel primsA=%zu (want 0) => %s\n",
+                      pa, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
+    // Headless fence/polygon LASSO self-test (CADGUI_MDI_LASSO): draw two short
+    // lines in doc A, run ERASE (opening the object-selection loop), then inject a
+    // real Shift+click POLYGON tracing a quad over the whole view, finished with
+    // Enter, then Enter again to close the selection. A polygon enclosing both
+    // lines erases them. This drives the C++ lasso gesture end to end: MdiCanvas
+    // Shift-press -> lasso vertices -> feedLasso -> "WP"/"CP" + N points + "" ->
+    // the select loop -> ERASE.
+    if (std::getenv("CADGUI_MDI_LASSO")) {
+        static int s = 0;
+        QTimer t;
+        auto line = [](int w) {
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        auto shiftclick = [](int w, double dx, double dy) {   // a Shift+left-click: lasso vertex
+            QWidget *c = g_mdiwins[w]->canvas;
+            QPointF d(dx, dy);
+            QMouseEvent press(QEvent::MouseButtonPress, d, c->mapToGlobal(d.toPoint()),
+                              Qt::LeftButton, Qt::LeftButton, Qt::ShiftModifier);
+            QApplication::sendEvent(c, &press);
+        };
+        auto enter = [](int w) {
+            QWidget *c = g_mdiwins[w]->canvas;
+            QKeyEvent k(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
+            QApplication::sendEvent(c, &k);
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            QWidget *c = g_mdiwins[0]->canvas;
+            switch (s++) {
+              case 1:  line(0); break;
+              case 3:  g_mdiwins[0]->canvas->feedPoint(0, 0); break;
+              case 5:  g_mdiwins[0]->canvas->feedPoint(1, 0); break;      // line 1: (0,0)-(1,0)
+              case 7:  line(0); break;
+              case 9:  g_mdiwins[0]->canvas->feedPoint(0, 2); break;
+              case 11: g_mdiwins[0]->canvas->feedPoint(1, 2); break;      // line 2: (0,2)-(1,2)
+              case 13:
+                  g_docInCommand[0].store(true);
+                  eval_str("(clautolisp.cadgui:cadgui-workspace-invoke-action "
+                           "*mdi-ws* (aref *mdi-docs* 0) :erase)"); break; // parks on select
+              case 16: shiftclick(0, 30, 30); break;                      // polygon over the whole view
+              case 18: shiftclick(0, c->width() - 30.0, 30); break;
+              case 20: shiftclick(0, c->width() - 30.0, c->height() - 30.0); break;
+              case 22: shiftclick(0, 30, c->height() - 30.0); break;
+              case 24: enter(0); break;                                   // commit the lasso
+              case 26: enter(0); break;                                   // close the selection
+              case 32: {
+                  size_t pa;
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); pa = g_mdidocs[0]->prims.size(); }
+                  bool pass = (pa == 0);     // the polygon lasso erased both lines
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi lasso primsA=%zu (want 0) => %s\n",
                       pa, pass ? "PASS" : "FAIL");
                   _exit(pass ? 0 : 1);
               }

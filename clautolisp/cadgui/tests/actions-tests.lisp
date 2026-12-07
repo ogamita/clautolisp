@@ -299,6 +299,64 @@
       (is (member '(10d0 0d0 11d0 0d0) pts :test #'equal))      ; first line moved
       (is (member '(10d0 2d0 11d0 2d0) pts :test #'equal)))))   ; second line moved
 
+;; --- fence / polygon LASSO selection feeding the edit commands ----------------
+;; A lasso is a "WP"/"CP"/"F" discriminator then a list of vertex points closed
+;; by an empty line (the shell sends it for the terminating Enter). Window-polygon
+;; ("WP") takes entities wholly inside the polygon; crossing-polygon ("CP") also
+;; those it crosses; fence ("F") those the open polyline passes through. The shell
+;; collects the clicked vertices; here the gesture is scripted directly.
+
+(test cadgui-erase-window-polygon-lasso-selects-entities-wholly-inside
+  ;; A diamond polygon around the origin; the short line inside it is erased, the
+  ;; long diagonal leaving it survives -- WP keeps only what lies wholly inside.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line -1 0 1 0)     ; wholly inside the diamond
+    (cadgui-add-line 0 0 10 10)    ; leaves it
+    (is (= 2 (length (cadgui-display-list))))
+    (let* ((clicks (list "WP"
+                         (cadgui-point-line 0 -3) (cadgui-point-line 3 0)
+                         (cadgui-point-line 0 3)  (cadgui-point-line -3 0)
+                         ""         ; end the polygon vertices (getpoint -> nil)
+                         ""))       ; end the selection loop (getstring -> "")
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :erase))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 1 (length pts)))                               ; only the diagonal left
+      (is (member '(0d0 0d0 10d0 10d0) pts :test #'equal)))))
+
+(test cadgui-erase-crossing-polygon-lasso-selects-entities-it-touches
+  ;; Same two lines; a CP diamond takes the inside line AND the diagonal it
+  ;; crosses -- both erased, leaving an empty scene.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line -1 0 1 0)
+    (cadgui-add-line 0 0 10 10)
+    (let* ((clicks (list "CP"
+                         (cadgui-point-line 0 -3) (cadgui-point-line 3 0)
+                         (cadgui-point-line 0 3)  (cadgui-point-line -3 0)
+                         "" ""))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :erase))
+    (is (zerop (length (cadgui-display-list))))))
+
+(test cadgui-erase-fence-lasso-selects-entities-its-line-crosses
+  ;; A fence is an OPEN polyline; here a two-point fence from (5,-5) to (5,5)
+  ;; (a vertical segment at x=5) crosses the diagonal line but misses the short
+  ;; line near the origin -- only the diagonal is erased.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line -1 0 1 0)     ; near the origin, x in -1..1: fence misses it
+    (cadgui-add-line 0 0 10 10)    ; crosses x=5 at (5,5): fence hits it
+    (let* ((clicks (list "F"
+                         (cadgui-point-line 5 -5) (cadgui-point-line 5 5)
+                         "" ""))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :erase))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 1 (length pts)))                               ; the diagonal is gone
+      (is (member '(-1d0 0d0 1d0 0d0) pts :test #'equal)))))  ; short line remains
+
 (test cadgui-select-loop-with-no-input-selects-nothing
   ;; END-OF-INPUT safety (the driveability self-drive feeds nothing): the selection
   ;; loop's leading getstring hits EOF, the (AND K ...) guard ends the loop, and
