@@ -435,14 +435,15 @@
     (is (fifth (first (cadgui-display-list))))))          ; and it is CLOSED
 
 (test cadgui-draw-ellipse-action-draws-an-ellipse
-  ;; ELLIPSE from one axis's endpoints (-5,0) and (5,0), other-axis distance 3 -> one
-  ;; :ellipse entity (major axis along X, half-minor 3).
+  ;; ELLIPSE from THREE picks: one axis's endpoints (-5,0) and (5,0), then a third point
+  ;; (0,3) whose distance from the axis midpoint (0,0) sets the other semi-axis (3) -> one
+  ;; :ellipse entity (major axis along X, half-minor 3). Every input is a canvas pick.
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (is (= 0 (cadgui-invoke-action :entity-count)))
     (let* ((clicks (list (cadgui-point-line -5 0)     ; first axis endpoint
                          (cadgui-point-line 5 0)       ; second axis endpoint
-                         "3"))                          ; distance to the other axis
+                         (cadgui-point-line 0 3)))     ; other-axis end (a PICK, not "3")
            (*cadgui-input-hook* (lambda () (pop clicks))))
       (cadgui-invoke-action :draw-ellipse))
     (is (= 1 (cadgui-invoke-action :entity-count)))      ; one entity drawn
@@ -501,13 +502,14 @@
     (is (equal '(:spline) (cadgui-entity-kinds)))))       ; and it is a SPLINE
 
 (test cadgui-draw-donut-action-draws-a-donut
-  ;; DONUT inside=2 outside=6 centered at (4,4) -> one closed :lwpolyline.
+  ;; DONUT: inside-diameter segment (0,0)-(2,0) = 2, outside-diameter segment (0,0)-(6,0)
+  ;; = 6, one centre (4,4) -> one closed :lwpolyline. Every input is a canvas pick.
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (is (= 0 (cadgui-invoke-action :entity-count)))
-    (let* ((clicks (list "2"                      ; inside diameter
-                         "6"                       ; outside diameter
-                         (cadgui-point-line 4 4))) ; center point
+    (let* ((clicks (list (cadgui-point-line 0 0) (cadgui-point-line 2 0)  ; inside dia segment
+                         (cadgui-point-line 0 0) (cadgui-point-line 6 0)  ; outside dia segment
+                         (cadgui-point-line 4 4)))                         ; centre point
            (*cadgui-input-hook* (lambda () (pop clicks))))
       (cadgui-invoke-action :draw-donut))
     (is (= 1 (cadgui-invoke-action :entity-count)))      ; one entity drawn
@@ -540,6 +542,52 @@
       (cadgui-invoke-action :draw-solid))
     (is (= 1 (cadgui-invoke-action :entity-count)))      ; one entity drawn
     (is (equal '(:solid) (cadgui-entity-kinds)))))        ; and it is a SOLID
+
+;;; cadgui-interactive-ux-pass1 B2: ELLIPSE / POLYGON / DONUT / SOLID are now
+;;; click- and segment-drivable (not typed-number-only), matching BricsCAD. The
+;;; fixed-input tests above still pass (a typed number satisfies getdist); these
+;;; prove the new pick-driven and unbounded behaviours.
+
+(test cadgui-draw-polygon-radius-is-click-drivable
+  ;; sides typed "4", centre (0,0) picked, radius a PICKED vertex (5,0) -> distance 5
+  ;; from the centre base -> one closed regular polygon.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((clicks (list "4"                           ; number of sides (typed)
+                         (cadgui-point-line 0 0)       ; centre (pick)
+                         (cadgui-point-line 5 0)))     ; a vertex (PICK, not "5")
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :draw-polygon))
+    (is (= 1 (cadgui-invoke-action :entity-count)))
+    (is (equal '(:lwpolyline) (cadgui-entity-kinds)))
+    (is (fifth (first (cadgui-display-list))))))          ; CLOSED
+
+(test cadgui-draw-donut-diameters-as-segments-centres-unbounded
+  ;; inside diameter a SEGMENT (0,0)-(2,0) = 2, outside a SEGMENT (0,0)-(6,0) = 6,
+  ;; then TWO centre picks -> TWO donuts from the one template (unbounded centres).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((clicks (list (cadgui-point-line 0 0) (cadgui-point-line 2 0)  ; inside dia segment
+                         (cadgui-point-line 0 0) (cadgui-point-line 6 0)  ; outside dia segment
+                         (cadgui-point-line 4 4)                           ; centre 1
+                         (cadgui-point-line 12 4)))                        ; centre 2
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :draw-donut))
+    (is (= 2 (cadgui-invoke-action :entity-count)))      ; TWO donuts, unbounded centres
+    (is (equal '(:lwpolyline :lwpolyline) (cadgui-entity-kinds)))))
+
+(test cadgui-draw-solid-triangle-from-three-corners
+  ;; Only THREE corners (0,0),(4,0),(2,3) then Enter -> one filled triangular SOLID
+  ;; (the old form required exactly four corners).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((clicks (list (cadgui-point-line 0 0)       ; corner 1
+                         (cadgui-point-line 4 0)        ; corner 2
+                         (cadgui-point-line 2 3)))      ; corner 3
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :draw-solid))
+    (is (= 1 (cadgui-invoke-action :entity-count)))
+    (is (equal '(:solid) (cadgui-entity-kinds)))))
 
 (test cadgui-draw-mline-action-draws-one-multiline
   ;; MLINE through (0,0),(5,0),(5,4) -> one :mline entity (parallel line elements).

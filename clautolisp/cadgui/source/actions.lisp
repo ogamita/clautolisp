@@ -209,18 +209,25 @@ command directly).")
 (getpoint); it draws a CLOSED 4-vertex LWPOLYLINE rectangle whose sides are parallel to
 the axes. Reuses cador's %cmd-rectang.")
 (defparameter +cadgui-draw-polygon-command+
-  "(command \"POLYGON\" (getreal) (getpoint) \"_I\" (getdist))"
+  "(progn (setq cadgui-pg-n (getreal)) (setq cadgui-pg-c (getpoint)) (if (and cadgui-pg-n cadgui-pg-c) (command \"POLYGON\" cadgui-pg-n cadgui-pg-c \"_I\" (getdist cadgui-pg-c))))"
   "The :draw-polygon action's AutoLISP: POLYGON reading the number of sides (getreal, a
-whole number >= 3), a centre point (getpoint), then _Inscribed and the circumradius
-(getdist); it draws a CLOSED regular polygon (an LWPOLYLINE) with its vertices on the
+whole number >= 3), a centre point (getpoint), then _Inscribed and the circumradius. The
+radius is read with (getdist CENTRE) -- getdist WITH the centre as its base resolves on a
+SINGLE pick (distance centre->picked vertex), so the radius is click-drivable, not a
+typed-number-only (getdist) that would stall waiting for a second point. A typed number
+still works. It draws a CLOSED regular polygon (an LWPOLYLINE) with its vertices on the
 circle of that radius about the centre. Reuses cador's %cmd-polygon (the Edge and
 Circumscribed forms are available by typing the command directly).")
 (defparameter +cadgui-draw-ellipse-command+
-  "(command \"ELLIPSE\" (getpoint) (getpoint) (getdist))"
-  "The :draw-ellipse action's AutoLISP: ELLIPSE reading one axis's two endpoints
-(getpoint, getpoint) then the distance from the axis midpoint to the end of the OTHER
-axis (getdist); it draws an ELLIPSE with those axes. Reuses cador's %cmd-ellipse (the
-Center form is available by typing the command directly).")
+  "(progn (setq cadgui-el-p1 (getpoint)) (setq cadgui-el-p2 (getpoint)) (setq cadgui-el-p3 (getpoint)) (if (and cadgui-el-p1 cadgui-el-p2 cadgui-el-p3) (command \"ELLIPSE\" cadgui-el-p1 cadgui-el-p2 (distance (list (/ (+ (car cadgui-el-p1) (car cadgui-el-p2)) 2.0) (/ (+ (cadr cadgui-el-p1) (cadr cadgui-el-p2)) 2.0) 0.0) cadgui-el-p3))))"
+  "The :draw-ellipse action's AutoLISP: ELLIPSE reading THREE picks (getpoint x3) -- the
+two endpoints of one axis, then a third point whose distance from that axis's midpoint
+sets the half-length of the OTHER axis. The other-axis half-length is computed in lisp
+with (distance MIDPOINT p3), so every input is an ordinary canvas pick: the command is
+click-drivable with exactly three clicks. (The old form's bare (getdist) could not consume
+a pick -- it stalled waiting for a second point -- which is the observed \"nothing happens
+after 3 clicks\".) Reuses cador's %cmd-ellipse (the Center form is available by typing the
+command directly).")
 (defparameter +cadgui-draw-text-command+
   "(command \"TEXT\" (getpoint) (getreal) (getreal) (getstring))"
   "The :draw-text action's AutoLISP: TEXT reading its insertion point (getpoint), text
@@ -307,11 +314,14 @@ it loops getpoint until nil (Enter / Escape) collecting them, then issues ONE
 two answer the start/end tangent prompts with defaults); it draws a SPLINE through the
 fit points. Reuses cador's %cmd-spline.")
 (defparameter +cadgui-draw-donut-command+
-  "(command \"DONUT\" (getreal) (getreal) (getpoint) \"\")"
-  "The :draw-donut action's AutoLISP: DONUT reading an inside diameter and an outside
-diameter (getreal x2), one center point (getpoint) and the \"\" ending center-point
-entry; it draws a donut as a closed, constant-width LWPOLYLINE. Reuses cador's
-%cmd-donut (more centers are available by typing the command directly).")
+  "(progn (setq cadgui-do-i1 (getpoint)) (setq cadgui-do-i2 (getpoint)) (setq cadgui-do-o1 (getpoint)) (setq cadgui-do-o2 (getpoint)) (if (and cadgui-do-i1 cadgui-do-i2 cadgui-do-o1 cadgui-do-o2) (progn (setq cadgui-do-pts nil) (while (setq cadgui-do-p (getpoint)) (setq cadgui-do-pts (cons cadgui-do-p cadgui-do-pts))) (if cadgui-do-pts (apply (quote command) (append (list \"DONUT\" (distance cadgui-do-i1 cadgui-do-i2) (distance cadgui-do-o1 cadgui-do-o2)) (reverse cadgui-do-pts) (list \"\")))))))"
+  "The :draw-donut action's AutoLISP: DONUT matching BricsCAD's model -- a SEGMENT giving
+the inside diameter (two getpoints), a SEGMENT giving the outside diameter (two getpoints),
+then an UNBOUNDED run of centre points (loop getpoint until nil = Enter / Escape). Each
+diameter is computed in lisp as (distance p1 p2) of its segment, so every input is a canvas
+pick. It issues ONE (command \"DONUT\" inside outside c1 c2 ... \"\") so every clicked centre
+gets a donut from the one template (a closed, constant-width LWPOLYLINE). The old form read
+2 typed reals + exactly one centre. Reuses cador's %cmd-donut.")
 (defparameter +cadgui-draw-polyline-command+
   "(progn (setq cadgui-pl-pts nil) (while (setq cadgui-pl-p (getpoint)) (setq cadgui-pl-pts (cons cadgui-pl-p cadgui-pl-pts))) (if cadgui-pl-pts (apply (quote command) (append (list \"PLINE\") (reverse cadgui-pl-pts) (list \"\")))))"
   "The :draw-polyline action's AutoLISP: PLINE reading an UNBOUNDED run of vertex points
@@ -322,11 +332,12 @@ yields one polyline. (COMMAND is an ordinary &rest subr, so apply builds the sin
 from the collected points.) Reuses cador's %cmd-pline (Close and the Arc/Width
 sub-keywords are available by typing the command directly).")
 (defparameter +cadgui-draw-solid-command+
-  "(command \"SOLID\" (getpoint) (getpoint) (getpoint) (getpoint) \"\")"
-  "The :draw-solid action's AutoLISP: SOLID reading four corner points (getpoint x4) in
-the vendors' staggered (bowtie) order and the \"\" ending corner entry; it draws one
-filled SOLID quadrilateral. Reuses cador's %cmd-solid (a three-corner triangle, by
-RETURNing after the third corner, is available by typing the command directly).")
+  "(progn (setq cadgui-so-pts nil) (while (setq cadgui-so-p (getpoint)) (setq cadgui-so-pts (cons cadgui-so-p cadgui-so-pts))) (if (>= (length cadgui-so-pts) 3) (apply (quote command) (append (list \"SOLID\") (reverse cadgui-so-pts) (list \"\")))))"
+  "The :draw-solid action's AutoLISP: SOLID reading an UNBOUNDED run of corner points in
+the vendors' staggered (bowtie) order -- it loops getpoint until nil (Enter / Escape),
+then issues ONE (command \"SOLID\" c1 c2 c3 [c4] \"\") once at least three corners are in.
+Three corners draw a filled triangle, four a filled quadrilateral. The old form read
+exactly four. Reuses cador's %cmd-solid.")
 (defparameter +cadgui-draw-mline-command+
   "(progn (setq cadgui-ml-pts nil) (while (setq cadgui-ml-p (getpoint)) (setq cadgui-ml-pts (cons cadgui-ml-p cadgui-ml-pts))) (if cadgui-ml-pts (apply (quote command) (append (list \"MLINE\") (reverse cadgui-ml-pts) (list \"\")))))"
   "The :draw-mline action's AutoLISP: MLINE reading an UNBOUNDED run of vertex points --
