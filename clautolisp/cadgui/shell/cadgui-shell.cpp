@@ -211,6 +211,43 @@ static Snapshot buildSnapshot() {          // calls Lisp -> runner thread only
     return s;
 }
 
+// ---- the draw preview / ghost (cadgui-interactive-ux-pass1 B1) -------------
+// While a draw command reads its next point, it publishes the PENDING element to
+// the AutoLISP global *cadgui-preview* (see cadgui-preview, protocol.lisp). The
+// shell PULLS it once when the read blocks -- on the CL-owning thread, in the
+// draw form's live context (the same re-entrant eval the input await already
+// does) -- then, on each mouse-move, paints a ghost that follows the cursor.
+// Kinds: SEGMENT (a rubber line from the anchor), POLYLINE (the committed chain
+// plus a rubber segment to the cursor), CIRCLE (a ghost circle whose radius is
+// the centre->cursor distance), ELLIPSE (a ghost ellipse on the fixed axis, the
+// other semi-axis = midpoint->cursor distance).
+struct PreviewSpec {
+    std::string kind;                     // "" (none), SEGMENT, POLYLINE, CIRCLE, ELLIPSE
+    std::vector<QPointF> pts;             // the committed WORLD points so far
+};
+// MUST be called on a CL-owning thread inside the draw form's context.
+static PreviewSpec pull_preview() {
+    PreviewSpec pv;
+    cl_object spec = eval_str("(clautolisp.cadgui:cadgui-preview)");
+    if (spec == ECL_NIL) return pv;
+    pv.kind = lisp_string(cl_symbol_name(ecl_car(spec)));
+    for (cl_object q = ecl_cdr(spec); q != ECL_NIL; q = ecl_cdr(q)) {
+        cl_object pt = ecl_car(q);
+        pv.pts.push_back(QPointF(ecl_to_double(ecl_car(pt)),
+                                 ecl_to_double(ecl_car(ecl_cdr(pt)))));
+    }
+    return pv;
+}
+static std::mutex   g_previewMutex;
+static PreviewSpec  g_preview;                        // single-document shell
+static void     storePreview(PreviewSpec p) { std::lock_guard<std::mutex> g(g_previewMutex); g_preview = std::move(p); }
+static PreviewSpec loadPreview()             { std::lock_guard<std::mutex> g(g_previewMutex); return g_preview; }
+// Per-document previews for the MDI shell (indexed like g_docAwait et al.).
+static std::mutex   g_docPreviewMutex;
+static PreviewSpec  g_docPreview[16];
+static void     storeDocPreview(int i, PreviewSpec p) { if (i<0||i>=16) return; std::lock_guard<std::mutex> g(g_docPreviewMutex); g_docPreview[i] = std::move(p); }
+static PreviewSpec loadDocPreview(int i)              { std::lock_guard<std::mutex> g(g_docPreviewMutex); return (i<0||i>=16) ? PreviewSpec() : g_docPreview[i]; }
+
 // ---- the cross-thread channels --------------------------------------------
 struct Cmd { bool quit = false; std::string text; };
 static BlockingQueue<QPointF> g_pointQueue;      // click -> runner's getpoint
@@ -345,7 +382,13 @@ static cl_object cadgui_shell_await_input() {    // *cadgui-input-hook* -> "x,y"
         CTRACE("runner: selection gesture '%s'", line.c_str());
         return ecl_make_simple_base_string(line.c_str(), (cl_index)line.size());
     }
+    // Pull the draw command's pending-element preview (set by its form just before
+    // this getpoint) so the canvas can ghost it to the cursor (B1). On the runner
+    // thread, in the form's live context -- the re-entrant eval is safe (same as the
+    // *cadgui-pending-input* read above).
+    storePreview(pull_preview());
     QPointF w = g_pointQueue.take();             // BLOCKS the runner thread
+    storePreview(PreviewSpec());                 // read answered: drop the ghost
     g_awaiting = false; requestRepaint();
     if (is_cancel_point(w)) {                     // Enter/Escape: an empty line
         CTRACE("runner: getpoint cancelled (empty line)");
@@ -389,6 +432,47 @@ struct View {
     }
 };
 
+// Paint the pending-element ghost (B1): PV is what the active draw command
+// published; CURWORLD is the live cursor in world coordinates. A dashed, pale-blue
+// overlay. All geometry is parametrised in WORLD coordinates and mapped through
+// VIEW.toDev per vertex, so it is correct under the flipped-Y view transform.
+static void paintPreview(QPainter &g, const View &view, const PreviewSpec &pv,
+                         QPointF curWorld) {
+    if (pv.kind.empty() || pv.pts.empty()) return;
+    const double kPi = 3.14159265358979323846;
+    QPen pen(QColor(150, 200, 255, 210)); pen.setWidthF(1.4); pen.setStyle(Qt::DashLine);
+    g.setPen(pen); g.setBrush(Qt::NoBrush);
+    if (pv.kind == "SEGMENT") {
+        g.drawLine(view.toDev(pv.pts[0].x(), pv.pts[0].y()),
+                   view.toDev(curWorld.x(), curWorld.y()));
+    } else if (pv.kind == "POLYLINE") {
+        QVector<QPointF> dev;
+        for (const QPointF &p : pv.pts) dev.push_back(view.toDev(p.x(), p.y()));
+        dev.push_back(view.toDev(curWorld.x(), curWorld.y()));   // rubber to cursor
+        if (dev.size() >= 2) g.drawPolyline(dev.constData(), dev.size());
+    } else if (pv.kind == "CIRCLE") {
+        QPointF c = pv.pts[0];
+        double r = std::hypot(curWorld.x() - c.x(), curWorld.y() - c.y());
+        g.drawEllipse(view.toDev(c.x(), c.y()), r * view.scale, r * view.scale);
+    } else if (pv.kind == "ELLIPSE" && pv.pts.size() >= 2) {
+        QPointF p1 = pv.pts[0], p2 = pv.pts[1];
+        QPointF mid((p1.x() + p2.x()) / 2.0, (p1.y() + p2.y()) / 2.0);
+        double a = std::hypot(p2.x() - p1.x(), p2.y() - p1.y()) / 2.0;   // semi-major (world)
+        double ux = (a > 1e-9) ? (p2.x() - p1.x()) / (2 * a) : 1.0;      // unit major axis
+        double uy = (a > 1e-9) ? (p2.y() - p1.y()) / (2 * a) : 0.0;
+        double b = std::hypot(curWorld.x() - mid.x(), curWorld.y() - mid.y()); // semi-minor
+        QVector<QPointF> dev;
+        const int N = 48;
+        for (int i = 0; i <= N; ++i) {
+            double t = 2 * kPi * i / N;
+            double wx = mid.x() + a * std::cos(t) * ux - b * std::sin(t) * uy;
+            double wy = mid.y() + a * std::cos(t) * uy + b * std::sin(t) * ux;
+            dev.push_back(view.toDev(wx, wy));
+        }
+        g.drawPolyline(dev.constData(), dev.size());
+    }
+}
+
 // ---- the canvas: paints the SNAPSHOT (read cross-thread, under the lock) ----
 class Canvas : public QWidget {
 public:
@@ -403,7 +487,9 @@ public:
 
     // ClickFocus: clicking the canvas to pick a point also gives it keyboard focus,
     // so a following Enter/Escape reaches keyPressEvent to end a variable-point pick.
-    Canvas() { setFocusPolicy(Qt::ClickFocus); }
+    // MouseTracking: mouseMoveEvent fires with no button held, so the pick crosshair
+    // and the B1 pending-element ghost follow the cursor between clicks.
+    Canvas() { setFocusPolicy(Qt::ClickFocus); setMouseTracking(true); }
 
     void refresh() { if (!haveFit) zoomExtents(); update(); }   // snapshot already stored
     void zoomExtents() {
@@ -538,6 +624,8 @@ protected:
             g.setPen(QPen(QColor(120, 220, 160), 1.0));
             g.drawLine(QPointF(0, cursorDev.y()), QPointF(width(), cursorDev.y()));
             g.drawLine(QPointF(cursorDev.x(), 0), QPointF(cursorDev.x(), height()));
+            // the pending-element ghost, following the cursor (B1)
+            paintPreview(g, view, loadPreview(), view.toWorld(cursorDev.x(), cursorDev.y()));
         }
         // The rubber-band selection box: solid green = window (L->R, entities wholly
         // inside); dashed blue = crossing (R->L, also entities it touches) -- the
@@ -1292,6 +1380,11 @@ static cl_object cadgui_gui_await(cl_object idx_obj, cl_object on_obj, cl_object
     // SEL: the parked read is the object-selection discriminator (:string) -- the
     // canvas feeds a gesture (click or window/crossing box) instead of a point.
     g_docSelecting[idx].store(sel_obj != ECL_NIL);
+    // Pull (or clear) this document's pending-element preview (B1). Called from the
+    // driver thread -- a CL-owning thread -- just as the document parks at the
+    // getpoint whose form set *cadgui-preview*, so the re-entrant eval is safe and
+    // the value is this document's (documents share the one session namespace).
+    storeDocPreview(idx, on ? pull_preview() : PreviewSpec());
     bool was = g_docAwait[idx].exchange(on);
     if (was != on && idx < (int)g_mdidocs.size() && g_mdidocs[idx] && g_mdidocs[idx]->canvas) {
         QWidget *c = g_mdidocs[idx]->canvas;
@@ -1527,6 +1620,9 @@ protected:
             g.drawLine(QPointF(cursorDev.x(), 0), QPointF(cursorDev.x(), height()));
             g.setPen(QColor(255, 210, 90));
             g.drawText(8, 18, doc_wants_select(idx) ? "select objects:" : "specify point:");
+            // the pending-element ghost, following the cursor (B1)
+            paintPreview(g, view, loadDocPreview(idx),
+                         view.toWorld(cursorDev.x(), cursorDev.y()));
         }
         // The rubber-band selection box (same convention as the single-document
         // canvas): solid green = window (L->R), dashed blue = crossing (R->L).
