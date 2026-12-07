@@ -69,6 +69,7 @@
 #include <QtWidgets/QApplication>
 #include <QtWidgets/QWidget>
 #include <QtWidgets/QLineEdit>
+#include <QtWidgets/QLabel>
 #include <QtWidgets/QVBoxLayout>
 #include <QtWidgets/QPlainTextEdit>
 #include <QtWidgets/QMenuBar>
@@ -1431,6 +1432,12 @@ static std::vector<DocWindow*> g_mdiwins;
 static int g_mdi_nwins = 0;
 static void cadgui_mdi_new_document();            // open a new document window (Qt thread)
 static void cadgui_mdi_close_document(int idx);   // close a document window (Qt thread)
+// Update document IDX's own command-prompt line (the per-window prompt surface --
+// so each MDI document shows ITS prompt at ITS command line, not only the generic
+// in-canvas text or the shared trace console). Thread-safe: may be called from the
+// driver thread; it posts a queued set-text to the Qt main thread. Defined after
+// DocWindow (which owns the label). TEXT empty clears the line.
+static void doc_set_prompt_line(int idx, const QString &text);
 
 // Called FROM the document's own thread (cadgui-document-command-loop's
 // after-command hook) -> pulls this document's model on the thread that owns it
@@ -1488,6 +1495,13 @@ static cl_object cadgui_gui_await(cl_object idx_obj, cl_object on_obj, cl_object
         QWidget *c = g_mdidocs[idx]->canvas;
         QMetaObject::invokeMethod(c, [c] { if (c) c->update(); }, Qt::QueuedConnection);
     }
+    // Mirror the pick prompt onto THIS document's own command-prompt line so the
+    // prompt is visible at the document (not only as in-canvas text). The prompt
+    // text is still generic here; a later slice carries the command-specific
+    // BricsCAD-style text. Cleared when the read ends.
+    doc_set_prompt_line(idx, on ? (g_docSelecting[idx].load() ? QStringLiteral("select objects:")
+                                                              : QStringLiteral("specify point:"))
+                                 : QString());
     return ECL_NIL;
 }
 
@@ -1774,7 +1788,7 @@ private:
 
 class DocWindow : public QWidget {
 public:
-    MdiCanvas *canvas; QLineEdit *cmd; int idx;
+    MdiCanvas *canvas; QLineEdit *cmd; QLabel *promptLine; int idx;
     DocWindow(int i) : idx(i) {
         auto *lay = new QVBoxLayout(this); lay->setContentsMargins(0,0,0,0); lay->setSpacing(0);
         // The per-window menu bar: like the single-document shell, every
@@ -1790,8 +1804,13 @@ public:
         buildMenuBar(lay);
         buildRibbon(lay);                        // toolbar: same actions, workspace-routed
         canvas = new MdiCanvas; canvas->idx = i;
+        // This document's own command-prompt line: shows ITS current prompt
+        // (populated by doc_set_prompt_line from cadgui_gui_await) just above the
+        // command input, so prompts read at the document, per-document.
+        promptLine = new QLabel; promptLine->setText(QString());
+        promptLine->setStyleSheet("QLabel { color:#8fd0ff; padding:1px 6px; }");
         cmd = new QLineEdit; cmd->setPlaceholderText("command, e.g. (command \"LINE\" (getpoint) (getpoint))");
-        lay->addWidget(canvas, 1); lay->addWidget(cmd, 0);
+        lay->addWidget(canvas, 1); lay->addWidget(promptLine, 0); lay->addWidget(cmd, 0);
         QObject::connect(cmd, &QLineEdit::returnPressed, this, [this] {
             std::string s = cmd->text().toStdString(); cmd->clear();
             if (s.empty()) return;
@@ -2180,6 +2199,17 @@ private:
         eval_str(f.c_str());
     }
 };
+
+// Set document IDX's own command-prompt line (see the forward declaration). Posts
+// a queued set-text to the Qt main thread so it is safe to call from the driver
+// thread; captures the text by value and re-checks the window still exists.
+static void doc_set_prompt_line(int idx, const QString &text) {
+    if (idx < 0 || idx >= (int)g_mdiwins.size()) return;
+    DocWindow *w = g_mdiwins[idx];
+    if (!w) return;
+    QMetaObject::invokeMethod(w, [w, text] { if (w && w->promptLine) w->promptLine->setText(text); },
+                              Qt::QueuedConnection);
+}
 
 // Create the DocWindow + DocView for slot IDX, register them in the pre-sized
 // global slots, and show it. Qt-main-thread only (creates widgets). Does NOT
