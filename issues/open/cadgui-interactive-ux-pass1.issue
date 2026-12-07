@@ -253,7 +253,19 @@ pass and the Group-A usability fixes.
     unpickable (*pick-tolerance* 1d-3 world units, no pixel pickbox) + two minors
     (stale grips after a missed pick; trace console stops tail-following). Coupled
     to B3c -- settle there.
-  On-screen appearance of the B1 ghost still needs a live re-check after 2.5.116.
+- RE-VALIDATED (2026-12-07, thalassa, 2.5.116): both fixes confirmed live. Row G
+  now FULL PASS -- toolbar Line shows a dashed rubber SEGMENT from the anchor
+  following the cursor, it and the crosshair vanish when the line is placed, and
+  the line lands where the ghost pointed; toolbar Circle shows a dashed ghost
+  circle (centre->cursor). getdist fix confirmed: (getdist '(0 0 0)) + a click at
+  (22.46,5.328) -> 23.0823 (was 22.459), and Circle radius is right.
+  Minor noted (to watch, not yet a confirmed bug): the FIRST ghost frame can lag
+  -- a mouse move that lands before the read parks and pulls the preview is not
+  repainted until the NEXT move, so with very fast moves the ghost/crosshair can
+  sit at the anchor for one frame. Likely only synthetic fast-move timing; if it
+  recurs for a human, repaint on the await-on transition using the last cursor
+  position (cadgui_gui_await already posts a repaint there -- ensure the ghost
+  uses the current cursorDev).
 - NEXT: B3c -- hover highlight (mouse over an entity highlights it) + pick-first /
   noun-verb selection (an idle click on a hovered entity selects it and shows its
   grips, with no command running). B3d -- LIVE grip drag: press on a grip (grip
