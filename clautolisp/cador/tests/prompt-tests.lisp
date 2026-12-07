@@ -61,6 +61,39 @@ stream containing LINES (one per get* read)."
   (let ((mock (cador-with-input '("12.5"))))
     (is (= 12.5d0 (clautolisp.autolisp-host:host-getdist mock nil)))))
 
+(test host-getdist-with-base-point-returns-distance
+  ;; A pick / coordinate answer with a BASE: distance(base, point), not
+  ;; the point's X (the cadgui CIRCLE-radius live bug).
+  (let ((mock (cador-with-input '("3,4"))))
+    (is (= 5.0d0 (clautolisp.autolisp-host:host-getdist
+                  mock nil :base '(0.0d0 0.0d0 0.0d0))))))
+
+(test host-getdist-with-base-point-3d
+  (let ((mock (cador-with-input '("4,6,3"))))
+    (is (= 5.0d0 (clautolisp.autolisp-host:host-getdist
+                  mock nil :base '(1.0d0 2.0d0 3.0d0))))))
+
+(test host-getdist-with-base-typed-number-passes-through
+  ;; With a base, a typed magnitude is still returned verbatim.
+  (let ((mock (cador-with-input '("7.5"))))
+    (is (= 7.5d0 (clautolisp.autolisp-host:host-getdist
+                  mock nil :base '(0.0d0 0.0d0 0.0d0))))))
+
+(test host-getdist-with-base-live-repro
+  ;; Exact numbers from the thalassa live session: base (0 0 0), pick at
+  ;; (22.46 5.328). Old code returned 22.459... (the X); fixed -> ~23.08.
+  (let* ((mock (cador-with-input '("22.46,5.328")))
+         (got  (clautolisp.autolisp-host:host-getdist
+                mock nil :base '(0.0d0 0.0d0 0.0d0))))
+    (is (< (abs (- got 23.0831d0)) 1d-3))
+    (is (> got 23.0d0))))                      ; definitely not the bare X 22.46
+
+(test host-getdist-no-base-reads-two-points
+  ;; (getdist) with no base: a first point then a second; the distance
+  ;; between them is the result.
+  (let ((mock (cador-with-input '("0,0" "3,4"))))
+    (is (= 5.0d0 (clautolisp.autolisp-host:host-getdist mock nil)))))
+
 (test host-getangle-parses-radian-real
   ;; 0.5 round-trips losslessly through CL's reader; 1.5708 would
   ;; lose precision in the single-float -> double-float coerce.

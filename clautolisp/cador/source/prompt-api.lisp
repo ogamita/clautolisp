@@ -347,7 +347,15 @@ non-numeric."
   (host-getpoint host prompt :controls controls))
 
 (defmethod host-getdist ((host cador) prompt &key base controls)
-  (declare (ignore base controls))
+  ;; (getdist [BASE]): the user answers with a typed magnitude OR a
+  ;; point. A coordinate -- a GUI pick, or "x,y[,z]" typed at the
+  ;; prompt -- is told from a magnitude by its comma; "17", "17 1/2"
+  ;; and "1'-6\"" carry none. With a BASE a single point yields
+  ;; distance(BASE,point); with no base the first point is followed by
+  ;; a second and the distance between the two is returned (spec,
+  ;; getdist). Before this, BASE was ignored and a picked "x,y" was
+  ;; number-parsed to its X -- cadgui CIRCLE radius was wrong.
+  (declare (ignore controls))
   (multiple-value-bind (bits kwords) (cador-take-initget host)
     (declare (ignore bits kwords))
     (when prompt (host-prompt host prompt))
@@ -355,7 +363,20 @@ non-numeric."
                   (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)
-        (t (%parse-distance-input host line))))))
+        (t
+         (let ((point (%distance-input-point line)))
+           (cond
+             ((null point) (%parse-distance-input host line))
+             (base (%distance-between base point))
+             (t
+              (let ((line2 (let ((*cador-read-input-kind* :distance))
+                             (read-prompt-line host))))
+                (cond
+                  ((eq line2 :eof) nil)
+                  (t (let ((point2 (%distance-input-point line2)))
+                       (if point2
+                           (%distance-between point point2)
+                           (%parse-distance-input host line2))))))))))))))
 
 (defun %parse-distance-input (host line)
   "A typed distance, in the current linear units: under LUNITS 3/4 (feet and
@@ -368,6 +389,23 @@ getdist Notes). system-variables.issue."
     (or (and (member lunits '(3 4 5))
              (clautolisp.autolisp-runtime:parse-autolisp-distance line lunits))
         (parse-real line))))
+
+(defun %distance-input-point (line)
+  "Return LINE as a parsed coordinate when it is a point entry (a pick,
+or \"x,y[,z]\" typed at the prompt -- recognised by its comma), else NIL
+so the caller reads LINE as a typed distance magnitude (\"17\",
+\"17 1/2\", \"1'-6\\\"\")."
+  (and (find #\, line) (parse-coordinate-list line)))
+
+(defun %distance-between (a b)
+  "3D Euclidean distance between two coordinate lists, each of 2 or 3
+reals; a missing component counts as 0."
+  (flet ((c (p i) (let ((v (nth i p)))
+                    (if (realp v) (coerce v 'double-float) 0.0d0))))
+    (let ((dx (- (c a 0) (c b 0)))
+          (dy (- (c a 1) (c b 1)))
+          (dz (- (c a 2) (c b 2))))
+      (sqrt (+ (* dx dx) (* dy dy) (* dz dz))))))
 
 (defmethod host-getangle ((host cador) prompt &key base controls)
   ;; Parse the entered angle and return it in RADIANS. A bare number is
