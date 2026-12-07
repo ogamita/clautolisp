@@ -173,3 +173,26 @@ pass and the Group-A usability fixes.
 
 - TODO (2026-12-07): filed from pjb's first hands-on review. Grounded by a code
   map of the current shell. No implementation yet.
+- DONE (2026-12-07, 2.5.106): A1 -- bare command dispatch. A typed command line is
+  translated: ( ' ! -> lisp; a bare known draw command -> its interactive action
+  form (reads points from the canvas); with args -> (command "NAME" ...); unknown
+  -> reported. New cador-command-name / cador-known-command-p; cadgui
+  cadgui-translate-input-line + *cadgui-command-actions*. Wired into the
+  :eval-command action and the MDI document command loop.
+- DONE (2026-12-07, 2.5.107): A2 -- keyboard routed to the command line. Each
+  canvas forwards non-pick keystrokes to its command QLineEdit (focused by
+  default); the bare 'e' zoom-extents shortcut is removed (toolbar/menu/ZOOM
+  reach it). C++ shell change; verified by compile + offscreen --demo.
+- DONE (2026-12-07, 2.5.108): A3 -- REPL console transcript. A typed form echoes
+  command:, the captured princ/print output, then result: (AutoLISP prin1),
+  newline-framed. *cadgui-console-hook* routes it to the GUI console (C++
+  CADGUI-CONSOLE-APPEND), or *standard-output* with no hook. cadgui-eval-command*
+  returns the form value for result:. cadgui suite 633 checks; --demo shows the
+  transcript.
+- NEXT: Group B. B2's richer per-command interaction (unbounded PLINE as one
+  polyline, ELLIPSE eccentricity, DONUT template, continuing commands) needs the
+  cador command model to PARK and read its own input (cadgui-3-2d-parity:
+  "wire %cmd-* to PARK on canvas input") -- cador commands today only consume
+  supplied tokens, so this is an engine change, not just an action-form edit. B1
+  (rubber-band preview) and B3 (hover/pick-first/visible draggable grips) are
+  shell + protocol work needing live-display verification.
