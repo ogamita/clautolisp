@@ -148,13 +148,95 @@ use -- so a LEADER draws as its real geometry, not a bounding-box placeholder."
                           (%scene-df (+ bx (* half px))) (%scene-df (+ by (* half py)))
                           (%scene-df (- bx (* half px))) (%scene-df (- by (* half py))))))))))
 
+(defun %scene-arrowhead-flat (host tip dir)
+  "A flat (TIPX TIPY C1X C1Y C2X C2Y) closed-triangle arrowhead at 2D TIP pointing
+along unit 2D DIR, DIMASZ*DIMSCALE long with base width DIMASZ/3."
+  (let* ((asz (let ((v (* (%scene-df (%sysvar-value host "DIMASZ" 0.18d0))
+                          (%scene-df (%sysvar-value host "DIMSCALE" 1.0d0)))))
+                (if (< (abs v) 1d-9) 0.18d0 v)))
+         (ux (first dir)) (uy (second dir))
+         (bx (- (first tip) (* asz ux))) (by (- (second tip) (* asz uy)))
+         (half (/ asz 6.0d0))
+         (px (- uy)) (py ux))
+    (list (%scene-df (first tip)) (%scene-df (second tip))
+          (%scene-df (+ bx (* half px))) (%scene-df (+ by (* half py)))
+          (%scene-df (- bx (* half px))) (%scene-df (- by (* half py))))))
+
+(defun %mleader-geometry (entity)
+  "Walk a MULTILEADER's nested CONTEXT_DATA{ LEADER{ LEADER_LINE{} } } to extract
+its drawn geometry. Returns (values VERTICES LANDING CONTENT-BASE TEXT-POS TEXT-STRING
+TEXT-HEIGHT): VERTICES the LEADER_LINE group-10 points (arrowhead at the first),
+LANDING the LEADER group-10 point, CONTENT-BASE and TEXT-POS the CONTEXT_DATA group-10
+and group-12 points, TEXT-STRING the group-304 content, TEXT-HEIGHT the group-41. The
+same code (10, 304, 41) means different things per block, so a state machine keyed on
+the 300/302/304/305/303/301 markers disambiguates them."
+  (let ((state nil) (vertices '()) landing content-base text-pos text-string text-height)
+    (dolist (pair (entity-handle-data entity))
+      (when (consp pair)
+        (let ((code (car pair)) (val (cdr pair)))
+          (cond
+            ((and (eql code 300) (equal val "CONTEXT_DATA{")) (setf state :ctx))
+            ((and (eql code 302) (equal val "LEADER{"))       (setf state :leader))
+            ((and (eql code 304) (equal val "LEADER_LINE{"))  (setf state :line))
+            ((eql code 305) (setf state :leader))
+            ((eql code 303) (setf state :ctx))
+            ((eql code 301) (setf state nil))
+            ((and (eql code 10) (eq state :line) (consp val))
+             (push (list (%scene-df (first val)) (%scene-df (second val))) vertices))
+            ((and (eql code 10) (eq state :leader) (consp val))
+             (setf landing (list (%scene-df (first val)) (%scene-df (second val)))))
+            ((and (eql code 10) (eq state :ctx) (consp val) (null content-base))
+             (setf content-base (list (%scene-df (first val)) (%scene-df (second val)))))
+            ((and (eql code 12) (eq state :ctx) (consp val))
+             (setf text-pos (list (%scene-df (first val)) (%scene-df (second val)))))
+            ((and (eql code 304) (eq state :ctx) (stringp val))
+             (setf text-string val))
+            ((and (eql code 41) (eq state :ctx) (null text-height) (realp val))
+             (setf text-height (%scene-df val)))))))
+    (values (nreverse vertices) landing content-base text-pos text-string
+            (or text-height 1.0d0))))
+
+(defun %scene-mleader-items (host handle entity)
+  "Display items for a MULTILEADER: the leader polyline (vertices -> landing ->
+content base), an arrowhead at the first vertex, and a placeholder box for the
+MTEXT content. NIL when the leader has no vertices or landing."
+  (multiple-value-bind (vertices landing content-base text-pos text-string text-height)
+      (%mleader-geometry entity)
+    (when (and vertices landing)
+      (let* ((layer (let ((l (%entity-group-value entity 8))) (if (stringp l) l "0")))
+             (aci (let ((a (%entity-group-value entity 62))) (if (integerp a) a 256)))
+             (path (append vertices (list landing)
+                           (when content-base (list content-base))))
+             (flat (loop for (x y) in path collect x collect y))
+             (v0 (first vertices)) (v1 (or (second vertices) landing))
+             (dx (- (first v0) (first v1))) (dy (- (second v0) (second v1)))
+             (len (max 1d-9 (sqrt (+ (* dx dx) (* dy dy)))))
+             (dir (list (/ dx len) (/ dy len)))
+             (items (list (list :polyline handle layer aci nil flat)
+                          (list :polyline handle layer aci t
+                                (%scene-arrowhead-flat host v0 dir)))))
+        ;; placeholder box for the MTEXT content, if any
+        (when (and text-pos text-string (plusp (length text-string)))
+          (let* ((h (max 1d-6 text-height))
+                 (w (max h (* (length text-string) h 0.6d0)))
+                 (x0 (first text-pos)) (y0 (second text-pos)))
+            (setf items
+                  (append items
+                          (list (list :polyline handle layer aci t
+                                      (list (%scene-df x0) (%scene-df y0)
+                                            (%scene-df (+ x0 w)) (%scene-df y0)
+                                            (%scene-df (+ x0 w)) (%scene-df (+ y0 h))
+                                            (%scene-df x0) (%scene-df (+ y0 h)))))))))
+        items))))
+
 (defun %scene-entity-items (host handle entity)
   "The display item(s) for ENTITY under HANDLE. A block reference expands to its
 member strokes: an INSERT at its placement, a DIMENSION at its anonymous *D block
 in world coordinates (identity transform). A LEADER draws as its vertex polyline
-plus an arrowhead. Every other entity yields its single display item. A block
-reference whose block is missing/empty falls back to the entity's own bounding-box
-placeholder. NIL when nothing is drawable."
+plus an arrowhead; a MULTILEADER as its leader path, arrowhead and a text box.
+Every other entity yields its single display item. A block reference whose block
+is missing/empty falls back to the entity's own bounding-box placeholder. NIL when
+nothing is drawable."
   (flet ((single ()
            (let ((item (%scene-entity-display-item host handle entity)))
              (and item (list item)))))
@@ -168,6 +250,8 @@ placeholder. NIL when nothing is drawable."
            (single)))
       ((eq (entity-handle-kind entity) :leader)
        (or (%scene-leader-items host handle entity) (single)))
+      ((eq (entity-handle-kind entity) :multileader)
+       (or (%scene-mleader-items host handle entity) (single)))
       (t (single)))))
 
 (defun cador-scene-display-list (host &optional (drawing (cador-active-drawing host)))

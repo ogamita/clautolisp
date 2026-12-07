@@ -141,6 +141,25 @@
         (is (< (abs (first (sixth head))) 1d-9))                    ; its tip X = 0
         (is (< (abs (second (sixth head))) 1d-9))))))               ; its tip Y = 0
 
+(test scene-mleader-renders-as-leader-path-arrowhead-and-text-box
+  ;; MLEADER arrowhead (0,0), landing (8,5), text "X": one :multileader entity that
+  ;; renders as three strokes -- the open leader path (arrowhead -> landing ->
+  ;; content base), a closed arrowhead triangle at the arrow vertex, and a closed
+  ;; placeholder box for the MTEXT content.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._mleader" "0,0" "8,5" "X"))
+    (is (equal '(:multileader) (clautolisp.cador:cador-scene-entity-kinds mock)))
+    (let* ((prims (%scene-list mock))
+           (open (remove-if #'fifth prims))        ; fifth = closed flag
+           (closed (remove-if-not #'fifth prims)))
+      (is (= 3 (length prims)))
+      (is (= 1 (length open)))                      ; the leader path
+      (is (= 2 (length closed)))                    ; arrowhead + text box
+      (is (equal '(0.0d0 0.0d0) (subseq (sixth (first open)) 0 2)))  ; path starts at arrowhead
+      (is (>= (length (sixth (first open))) 6))     ; arrowhead + landing + content base
+      (is (member 8.0d0 (sixth (first open))))      ; the landing vertex X
+      (is (member 5.0d0 (sixth (first open)))))))   ; the landing vertex Y
+
 (test scene-nested-insert-expands-recursively
   ;; A block INNER holding a LINE (0,0)-(2,0); a block OUTER holding an INSERT of INNER
   ;; at (1,0); OUTER inserted at (10,10): the nested block expands with the composed

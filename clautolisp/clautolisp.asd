@@ -247,6 +247,7 @@
    (:file "cador/source/command-edit")
    (:file "cador/source/command-hatch")
    (:file "cador/source/command-dimension")
+   (:file "cador/source/command-mleader")
    (:file "cador/source/command-builtins")
    (:file "cador/source/command-file")
    (:file "cador/source/undo")

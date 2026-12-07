@@ -207,6 +207,11 @@ LEADER with an MTEXT annotation at the last vertex.")
   "The :qleader action's AutoLISP: QLEADER reading three vertex points (getpoint x3), the
 trailing \"\" ending the vertex run, then the annotation string (getstring); draws a
 LEADER with an MTEXT annotation.")
+(defparameter +cadgui-mleader-command+
+  "(command \"MLEADER\" (getpoint) (getpoint) (getstring))"
+  "The :mleader action's AutoLISP: MLEADER reading the arrowhead point and the landing
+point (getpoint x2) then the annotation string (getstring); draws a MULTILEADER
+(AcDbMLeader) with a straight leader, a horizontal dogleg and MTEXT content.")
 (defparameter +cadgui-draw-point-command+
   "(command \"POINT\" (getpoint))"
   "The :draw-point action's AutoLISP: POINT reading one location (getpoint) and placing
@@ -735,6 +740,12 @@ hatch; _P then the three values restyle it.")
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-qleader-command+))
    :gui-command (lambda () +cadgui-qleader-command+))
+  (cadgui-register-action
+   :mleader :category :annotate
+   :doc "Start the interactive MLEADER command on the active drawing: the arrowhead point and the landing point (getpoint x2) then an annotation string (getstring) draw a MULTILEADER (AcDbMLeader) -- a straight leader with an arrowhead, a horizontal dogleg and MTEXT content at the landing. A pragmatic subset of the vendor MLEADER (no in-place editor or options). Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-mleader-command+))
+   :gui-command (lambda () +cadgui-mleader-command+))
   ;; The EDITING actions (design point 1 "grip ops / canvas interaction"): each
   ;; opens the interactive object-SELECTION loop (clicks pick one entity; a
   ;; window/crossing rubber-band box picks many), then applies its transform,

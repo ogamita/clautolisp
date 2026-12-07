@@ -654,12 +654,23 @@
       (cadgui-invoke-action :qleader))
     (is (member :leader (cadgui-entity-kinds)))))
 
+(test cadgui-mleader-action-creates-a-multileader
+  ;; MLEADER arrowhead (0,0), landing (8,5), then the annotation "Note": a single
+  ;; :multileader entity (the AcDbMLeader renders as several strokes).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((clicks (list (cadgui-point-line 0 0) (cadgui-point-line 8 5) "Note"))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :mleader))
+    (is (equal '(:multileader) (cadgui-entity-kinds)))
+    (is (plusp (cadgui-invoke-action :entity-count)))))
+
 (test cadgui-annotate-dimension-bindings-resolve-in-all-namespaces
   ;; The 9 dimension/leader actions are bound on both shells (single + MDI) in
   ;; both the menu and ribbon namespaces, and each names a registered :annotate
   ;; action -- guard check (b), stated explicitly for the suite.
   (dolist (id '(:dim-linear :dim-aligned :dim-angular :dim-radius :dim-diameter
-                :dim-ordinate :dim-center :leader :qleader))
+                :dim-ordinate :dim-center :leader :qleader :mleader))
     (let ((d (cadgui-describe-action id)))
       (is (not (null d)) "annotate action ~S must be registered" id)
       (is (plusp (length (getf d :doc))) "annotate action ~S must be documented" id)
@@ -671,6 +682,8 @@
       (is (eq :leader (cdr (assoc (format nil "~A/Annotate/Leader" ns)
                                   bindings :test #'string=))))
       (is (eq :qleader (cdr (assoc (format nil "~A/Annotate/QLeader" ns)
+                                   bindings :test #'string=))))
+      (is (eq :mleader (cdr (assoc (format nil "~A/Annotate/MLeader" ns)
                                    bindings :test #'string=)))))))
 
 (test cadgui-explode-action-breaks-a-polyline-into-its-segments

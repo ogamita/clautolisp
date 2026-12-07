@@ -652,6 +652,8 @@ private:
         QObject::connect(aLeader, &QAction::triggered, this, [] { post_action(":leader"); });
         QAction *aQLeader = annotate->addAction("&Quick Leader");   // menu/Annotate/QLeader -> :qleader
         QObject::connect(aQLeader, &QAction::triggered, this, [] { post_action(":qleader"); });
+        QAction *aMLeader = annotate->addAction("&Multileader");     // menu/Annotate/MLeader -> :mleader
+        QObject::connect(aMLeader, &QAction::triggered, this, [] { post_action(":mleader"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
         aZoom->setShortcut(QKeySequence(Qt::Key_E));
@@ -796,6 +798,8 @@ private:
         QObject::connect(rLeader, &QAction::triggered, this, [] { post_action(":leader"); });
         QAction *rQLeader = tb->addAction("Quick Leader"); // ribbon/Annotate/QLeader -> :qleader
         QObject::connect(rQLeader, &QAction::triggered, this, [] { post_action(":qleader"); });
+        QAction *rMLeader = tb->addAction("Multileader");  // ribbon/Annotate/MLeader -> :mleader
+        QObject::connect(rMLeader, &QAction::triggered, this, [] { post_action(":mleader"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");     // dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });
@@ -1612,6 +1616,8 @@ private:
         QObject::connect(aLeader, &QAction::triggered, this, [this] { postDocAction(":leader"); });
         QAction *aQLeader = annotate->addAction("&Quick Leader");   // mdi-menu/Annotate/QLeader -> :qleader
         QObject::connect(aQLeader, &QAction::triggered, this, [this] { postDocAction(":qleader"); });
+        QAction *aMLeader = annotate->addAction("&Multileader");    // mdi-menu/Annotate/MLeader -> :mleader
+        QObject::connect(aMLeader, &QAction::triggered, this, [this] { postDocAction(":mleader"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");      // view only: not bound
         QObject::connect(aZoom, &QAction::triggered, this, [this] { if (canvas) canvas->zoomExtents(); });
@@ -1755,6 +1761,8 @@ private:
         QObject::connect(rLeader, &QAction::triggered, this, [this] { postDocAction(":leader"); });
         QAction *rQLeader = tb->addAction("Quick Leader"); // mdi-ribbon/Annotate/QLeader -> :qleader
         QObject::connect(rQLeader, &QAction::triggered, this, [this] { postDocAction(":qleader"); });
+        QAction *rMLeader = tb->addAction("Multileader");  // mdi-ribbon/Annotate/MLeader -> :mleader
+        QObject::connect(rMLeader, &QAction::triggered, this, [this] { postDocAction(":mleader"); });
         tb->addSeparator();
         QAction *rSysvar = tb->addAction("Sysvar...");  // mdi-dialog/set-sysvar -> :set-sysvar
         QObject::connect(rSysvar, &QAction::triggered, this, [this] { openSetSysvarDialog(); });

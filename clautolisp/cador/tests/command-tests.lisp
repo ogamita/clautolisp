@@ -514,6 +514,18 @@
       (is (string= "LEADER" (autolisp-string-value (%ct-group data 0))))
       (is (= 3 (%ct-group data 76))))))
 
+(test command-mleader-creates-a-multileader-with-context-data
+  ;; MLEADER arrowhead (0,0), landing (8,5), text "Note": a MULTILEADER / AcDbMLeader
+  ;; carrying the nested CONTEXT_DATA{ ... LEADER{ ... } } block and the text string.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._mleader" "0,0" "8,5" "Note"))
+    (is (equal '("MULTILEADER") (%ct-types mock)))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "MULTILEADER" (autolisp-string-value (%ct-group data 0))))
+      (is (string= "CONTEXT_DATA{" (autolisp-string-value (%ct-group data 300)))) ; nested context
+      (is (string= "LEADER{" (autolisp-string-value (%ct-group data 302))))       ; leader sub-block
+      (is (string= "Note" (autolisp-string-value (%ct-group data 304)))))))       ; the label text
+
 (test command-layer-make-creates-and-sets-current
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command mock '("._layer" "_m" "MURS" ""))

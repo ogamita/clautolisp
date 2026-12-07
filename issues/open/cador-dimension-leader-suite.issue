@@ -350,3 +350,37 @@ Leave the libredwg submodule unstaged.
   default colour/flag/attachment values are recorded under "Phase 6" above. The /Users/pjb/
   mlprobe probe dir on thalassa was removed afterward. Phase 6 can now build to the exact
   BricsCAD reference. OPEN QUESTION resolved: build to the BricsCAD-native structure.
+
+- DONE (2026-12-07, 2.5.100): PHASE 6 -- MLEADER (AcDbMLeader multileader), the final phase.
+  Built to the BricsCAD V26 native reference. New file cador/source/command-mleader.lisp
+  (registered in clautolisp.asd after command-dimension): %make-mleader-entity emits a
+  MULTILEADER whose AcDbMLeader carries the nested CONTEXT_DATA{ ... LEADER{ ... LEADER_LINE{
+  ... } } } block in BricsCAD's group-code order -- content base/scale, text height/string
+  (304)/position/normal/direction, the LEADER landing point + dogleg direction + length, the
+  LEADER_LINE arrowhead vertex, and the post-context leader-style/attachment property block
+  with BricsCAD's observed colour/flag defaults. %cmd-mleader reads arrowhead + landing points
+  + text (a pragmatic subset -- no in-place editor). cador uses its own DIM* sysvars for the
+  geometry (text height DIMTXT*DIMSCALE, arrowhead DIMASZ*DIMSCALE, dogleg = 2*text height),
+  and emits the object-reference handles (340/341/343) as null "0" since it does not resolve
+  the MLEADERSTYLE/STYLE records to handles yet (SPEC: refine later). Renderer: a :multileader
+  arm in scene-view.lisp -- %mleader-geometry is a state machine keyed on the 300/302/304/305/
+  303/301 markers (the same code 10/304/41 means different things per block) extracting the
+  vertices/landing/content-base/text; %scene-mleader-items draws the leader path (arrowhead ->
+  landing -> content base), an arrowhead triangle at the arrow vertex (shared %scene-arrowhead-
+  flat helper), and a placeholder box for the MTEXT content. GUI: :mleader is a first-class
+  :annotate action (actions.lisp constant + registration; driveability sample-args + 4
+  bindings; cadgui-shell.cpp 4 QActions as Multileader on both shells' Annotate menu+ribbon).
+  Tests: command-mleader (MULTILEADER with CONTEXT_DATA{ + LEADER{ + the text), scene-mleader
+  (one :multileader -> three strokes: open leader path through the arrowhead + landing, a
+  closed arrowhead, a closed text box), cadgui-mleader-action (one :multileader via the entry
+  point), plus :mleader added to the all-namespaces binding-resolution test and the
+  driveability self-drive. Verified: cador suite 2430/2430 100%, cadgui suite 503/503 100%
+  (was 494), lib + frozen shell rebuilt clean (the C++ compiled with the 4 new QActions),
+  --demo (6 prims) / --mdidemo render green.
+
+  SUITE COMPLETE: all eight phases done. The full dimension + leader + multileader family
+  (DIMLINEAR/ALIGNED/ANGULAR/RADIUS/DIAMETER/ORDINATE/CENTER, LEADER/QLEADER, MLEADER) are
+  associative entities that render as real geometry and are clickable across all four GUI
+  namespaces on both shells. Remaining polish (deferred, not blocking): resolve MLEADER's
+  340/341/343 object handles; a DXF load->save->load round-trip test for MLEADER; DIMANGULAR
+  2-line form and the angular group-42 unit probe.
