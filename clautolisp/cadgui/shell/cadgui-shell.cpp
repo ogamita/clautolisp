@@ -379,6 +379,11 @@ public:
     View view;
     bool haveFit = false;
     QPointF cursorDev;
+    // The command line to route typing to. On a CAD the command line always holds
+    // the keyboard: the canvas never swallows letters. Ordinary keystrokes are
+    // forwarded here; view ops (zoom extents) are toolbar/menu/command actions,
+    // not bare-letter canvas keys. Set by the window after it builds the edit.
+    QLineEdit *commandEdit = nullptr;
 
     // ClickFocus: clicking the canvas to pick a point also gives it keyboard focus,
     // so a following Enter/Escape reaches keyPressEvent to end a variable-point pick.
@@ -472,7 +477,16 @@ protected:
             else                    g_pointQueue.put(cancel_point());
             return;
         }
-        if (e->key() == Qt::Key_E) zoomExtents();
+        // Everything else is keyboard input for the command line (letters, digits,
+        // Enter-to-submit): forward it there and move the keyboard focus with it, so
+        // typing a command never gets lost on the canvas. (Zoom Extents moved off
+        // the bare 'e' key -- it is a toolbar/menu action.)
+        if (commandEdit) {
+            commandEdit->setFocus(Qt::OtherFocusReason);
+            QApplication::sendEvent(commandEdit, e);
+            return;
+        }
+        QWidget::keyPressEvent(e);
     }
     void paintEvent(QPaintEvent *) override {
         Snapshot s = loadSnapshot();                             // read cross-thread
@@ -570,6 +584,8 @@ public:
             std::string s = cmd->text().toStdString(); cmd->clear();
             if (!s.empty()) post_eval_command(s);   // "command-line-submit" -> :eval-command
         });
+        canvas->commandEdit = cmd;                   // route canvas typing to the command line
+        cmd->setFocus();                             // the command line holds the keyboard by default
     }
 private:
     void buildMenuBar(QVBoxLayout *lay) {
@@ -715,7 +731,8 @@ private:
         QObject::connect(aMLeader, &QAction::triggered, this, [] { post_action(":mleader"); });
         QMenu *view = mb->addMenu("&View");
         QAction *aZoom = view->addAction("Zoom &Extents");       // view only: not bound
-        aZoom->setShortcut(QKeySequence(Qt::Key_E));
+        // No bare-'e' shortcut: letters go to the command line (Alt+E via the menu
+        // accelerator, the ribbon button, and the ZOOM command still reach it).
         QObject::connect(aZoom, &QAction::triggered, this, [this] { canvas->zoomExtents(); });
         QMenu *settings = mb->addMenu("&Settings");
         QAction *aSysvar = settings->addAction("Set &Sysvar...");  // dialog/set-sysvar -> :set-sysvar
@@ -1274,6 +1291,9 @@ public:
     bool haveFit = false;
     bool viewReady = false;
     QPointF cursorDev;
+    // The command line to route typing to (see Canvas::commandEdit); set by the
+    // document window after it builds its edit.
+    QLineEdit *commandEdit = nullptr;
     // ClickFocus so a pick click gives the canvas keyboard focus and a following
     // Enter/Escape reaches keyPressEvent to end a variable-point pick (the chain).
     MdiCanvas() { setMinimumSize(360, 300); setMouseTracking(true); setFocusPolicy(Qt::ClickFocus); }
@@ -1442,7 +1462,15 @@ protected:
             else                       feedCancel();
             return;
         }
-        if (e->key() == Qt::Key_E) zoomExtents();
+        // Everything else is keyboard input for the command line: forward it there
+        // and move the keyboard focus with it. Zoom Extents is a toolbar/menu action,
+        // not a bare-letter canvas key.
+        if (commandEdit) {
+            commandEdit->setFocus(Qt::OtherFocusReason);
+            QApplication::sendEvent(commandEdit, e);
+            return;
+        }
+        QWidget::keyPressEvent(e);
     }
     void paintEvent(QPaintEvent *) override {
         ensureViewInit();                        // sane default view (world [-10,10])
@@ -1546,6 +1574,8 @@ public:
             // "mdi-command-line-submit" -> :eval-command, carrying the typed text.
             postDocEvalCommand(s);
         });
+        canvas->commandEdit = cmd;                   // route canvas typing to the command line
+        cmd->setFocus();                             // the command line holds the keyboard by default
         // Cmd/Ctrl+N: open a new document window; Cmd/Ctrl+W: close this one.
         // QKeySequence::New/Close are the standard sequences (Cmd+N / Cmd+W on
         // macOS, Ctrl+N / Ctrl+W elsewhere). WindowShortcut (the default) so each
