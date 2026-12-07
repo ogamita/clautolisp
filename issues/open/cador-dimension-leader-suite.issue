@@ -136,6 +136,52 @@ bounding-box placeholder).
   - The AcDbMLeader context data (most complex). MLEADERSTYLE object defaults
     already exist in default-objects.lisp.
 
+  Reference structure (captured 2026-12-07 from libredwg's example_2018.dxf on
+  thalassa, which targets ODA/AutoCAD compatibility; a BricsCAD-native sample
+  could refine colour/flag specifics -- see the log). A MULTILEADER / AcDbMLeader
+  with one straight leader + MTEXT content looks like, in ASCII DXF:
+
+    0 MULTILEADER / 5 <handle> / 330 <owner> / 100 AcDbEntity / 8 <layer>
+    [160 <n> + 310 <hex> ... : a BINARY context blob some writers emit. cador
+      will NOT reproduce this -- it is redundant with the ASCII CONTEXT_DATA and
+      infeasible to synthesise; AutoCAD/BricsCAD rebuild it on load.]
+    100 AcDbMLeader
+    270 2                         ; context/version
+    300 CONTEXT_DATA{
+      40 <scale>  10/20/30 <content base pt>
+      41 <text height>  140 <arrowhead size>  145 <landing gap>
+      174 1 175 6 176 0 177 0
+      290 1                       ; has text content
+      304 <MTEXT string>
+      11/21/31 <text normal 0,0,1>  340 <text style handle>
+      12/22/32 <text location>  13/23/33 <text direction 1,0,0>
+      42/43/44/45 ...  170 1  90 <text colour>  171 1 172 5
+      91 <blk colour> 141 0 92 0 291 0 292 0 173 0 293 0 142 0 143 0 294/295/296 0
+      110/120/130 <landing/block base>  111.. <dir x>  112.. <dir y>  297 0
+      302 LEADER{
+        290 1 291 1
+        10/20/30 <last leader vertex / landing end>  11/21/31 <dogleg vector>
+        90 0  40 <dogleg length>
+        304 LEADER_LINE{
+          10/20/30 <leader vertex>        ; repeated per vertex
+          91 <index> 170 1 92 <colour> 340 0 171 -2 40 0 341 0 93 0 271 0
+        305 }                             ; end LEADER_LINE
+      303 }                               ; end LEADER
+      273 9 272 9
+    301 }                                 ; end CONTEXT_DATA
+    340 <leader style handle>  90 <override flags>
+    170 1  91 <leader line colour>  341 <ltype id>  171 <lineweight>
+    290 1 291 1                           ; enable landing / dogleg
+    41 <dogleg length>  42 <arrowhead size>  172 2 (content=MTEXT)
+    343 <text style>  173 1  95 6  174 1 175 0  92 <text colour>  292 0
+    93 <block colour>  10/20/30 <block scale> ... (block-content props)
+
+  Plan: a scene-view :multileader arm walking CONTEXT_DATA -> LEADER -> LEADER_LINE
+  for the leader polyline(s) + an arrowhead at the first vertex (reuse the LEADER
+  render path), with the 304 text as a bbox stroke; %cmd-mleader building the
+  entity from CMLEADERSTYLE + a vertex run + text. A query peer may be needed if a
+  test must observe the content text beyond the :multileader kind.
+
 ** Phase 7 -- LEADER / QLEADER
   - Simpler: a vertex polyline + arrowhead + an MTEXT/attached annotation.
     (May be pulled earlier as a proof of the geometry pipeline if useful.)
@@ -275,3 +321,12 @@ Leave the libredwg submodule unstaged.
   compiled with all 36 new QActions), --demo (6 prims) / --mdidemo render green.
   Remaining: Phase 6 (MLEADER + MLEADERSTYLE) -- pjb has OK'd probing BricsCAD on thalassa
   for the AcDbMLeader CONTEXT_DATA structure, so it can target full round-trip fidelity.
+
+- PROBE (2026-12-07): BricsCAD V26 on thalassa (macOS arm64) is a GUI/Aqua app; pjb and
+  ogamita are logged in at the live console, so driving it headless over ssh would pop
+  windows onto pjb's real screen -- not done unprompted. Captured the AcDbMLeader reference
+  structure from libredwg's example_2018.dxf on thalassa instead (/Users/pjb/src/others/
+  libredwg; libredwg targets ODA/AutoCAD compatibility). The full group-code layout is
+  recorded under "Phase 6" above. OPEN QUESTION for pjb: implement MLEADER from this
+  ODA/libredwg reference, or first obtain a BricsCAD-native sample (pjb creates one MLEADER
+  and SAVEAS DXF) to pin BricsCAD's exact colour/flag/attachment values?
