@@ -101,13 +101,21 @@ command-line behaviour, in the build order pjb chose.
    console-emit/transcript (unknown-command + REPL echo) yet routed per-document
    (it still lands in the shared trace window). Headless test for a fully
    command-channel-driven "-LINE" is pending that routing.
-3. *QUIT / EXIT command.* Define QUIT (EXIT alias) in cador as a HOST EXIT REQUEST
-   (a host hook, e.g. host-request-exit), NOT a process exit. cadgui's host posts
-   the request to the Qt MAIN thread (queued, like menu Quit ->
-   QApplication::quit -> cadgui_exit_no_teardown); NEVER exits from a document
-   thread (see [[cadgui-no-exit-off-main-thread]]). _N = exit without saving
-   (first). Headless --mdi test: =(command "_QUIT" "_N")= fires the request with
-   no abort.
+3. *QUIT / EXIT command.* DONE (2.5.121). QUIT (EXIT alias) is a cador command
+   (%cmd-quit) that calls the new host-protocol generic host-request-exit (host
+   save): the default cador method records the disposition on the host (cador-exit-
+   requested) and calls an installed exit hook. The hook is a PER-HOST SLOT
+   (cador-exit-hook), preferred over the global *cador-exit-hook* special because a
+   document context thread sees the shared host object's slots but NOT a special's
+   global value (learned the hard way). %cmd-quit parses the leading token
+   (_N/N/No -> :nosave, _Y/Y/Yes -> :save, else :prompt). cadgui's host installs the
+   hook so it calls cadgui-request-exit, which POSTS QApplication::quit() to the Qt
+   MAIN thread (never exits off the document thread -- see
+   [[cadgui-no-exit-off-main-thread]]). Headless test CADGUI_MDI_QUITCMD drives
+   =(command "_QUIT" "_N")= and asserts the request reached C with the app alive.
+   Shell gotchas hit + fixed: a 0-arg ecl_def_c_function does not dispatch (use >=1
+   arg), and the registered C functions intern into eval_str's *package*, not
+   CL-USER, so the hook references cadgui-request-exit BARE.
 4. *Save-on-quit semantics.* _Y saves every modified drawing first (prompt a name
    for an untitled one); bare QUIT with modified drawings prompts
    "Save changes? [Yes/No/Cancel]", Cancel aborts the quit; no modified drawing
