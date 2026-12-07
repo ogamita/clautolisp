@@ -1455,3 +1455,41 @@ order -- the ghost the shell would show before each pick."
     (let ((kinds (cadgui-entity-kinds)))
       (is (member :polyline kinds))                         ; now a heavy polyline
       (is (not (member :lwpolyline kinds))))))              ; the lightweight one is gone
+
+;;; --- commands-first command line + visible unknown command -----------------
+;;; cadgui-interactive-ux-pass1 / cadgui-commands-first-quit-and-prompts slice 1:
+;;; a line NOT starting with ( ' or ! is dispatched command-first (AutoCAD-style);
+;;; a first token that is neither lisp data nor a known command is :unknown and
+;;; must be reported visibly, not swallowed.
+
+(test cadgui-translate-input-line-is-commands-first
+  (flet ((kind (s) (nth-value 1 (cadgui-translate-input-line s)))
+         (name (s) (nth-value 2 (cadgui-translate-input-line s))))
+    ;; explicit lisp: paren / quote / bang
+    (is (eq :lisp (kind "(command \"LINE\")")))
+    (is (eq :lisp (kind "'foo")))
+    (is (eq :lisp (kind "!x")))
+    ;; data tokens read as lisp, not commands
+    (is (eq :lisp (kind "42")))
+    (is (eq :lisp (kind "3,4")))
+    ;; a known command dispatches command-first (case-insensitive)
+    (is (eq :command (kind "LINE")))
+    (is (eq :command (kind "line")))
+    (is (eq :command (kind "circle")))
+    ;; a command-shaped token that is NOT a known command is :unknown (so it can
+    ;; be reported) -- this is the commands-first gap the live shell showed with
+    ;; quit / exit before the QUIT command exists.
+    (is (eq :unknown (kind "quit")))
+    (is (string= "QUIT" (name "quit")))
+    (is (eq :unknown (kind "exit")))
+    (is (eq :unknown (kind "quit y")))))          ; first token decides
+
+(test cadgui-report-unknown-command-reaches-the-console-hook
+  ;; The unknown-command notice must reach the GUI console (the live --mdi shell
+  ;; wires *cadgui-console-hook* to its trace console), not be swallowed.
+  (let ((captured '()))
+    (let ((*cadgui-console-hook* (lambda (txt) (push txt captured))))
+      (cadgui-report-unknown-command "quit" "QUIT"))
+    (is (= 1 (length captured)))
+    (is (search "Unknown command" (first captured)))
+    (is (search "QUIT" (first captured)))))

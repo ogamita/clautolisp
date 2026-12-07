@@ -66,16 +66,31 @@ command-line behaviour, in the build order pjb chose.
 
 * Slices (build order per pjb: commands-first + "-" first, then prompts)
 
-1. *Surface unknown commands + confirm commands-first.* Make an unknown first
-   token visible on the document (prompt/trace), not only the REPL console. Tests
-   that a bare known command runs and an unknown one reports.
-2. *The "-" prompt projection.* Detect a leading "-" on a command at dispatch and
-   run it in a "prompt-at-the-command-line" mode: getpoint/getdist/getkword and
-   the option prompts write to and read from the command line, with a canvas click
-   still accepted as the point. Keep DCL dialogs as-is (no TUI mapping yet). This
-   is the substantial piece -- it touches where the get-family's prompt/echo and
-   input routing go (the input bridge + *cadgui-pending-input* + the prompt
-   surface). Headless test: a "-LINE" driven entirely from the command channel.
+1. *Confirm + lock commands-first; locate the real visibility gap.* DONE
+   (2.5.118). The engine already does commands-first and reports unknown commands:
+   cadgui-translate-input-line classifies "(" / "'" / "!" and data tokens as
+   :lisp, a known token as :command, and a command-shaped-but-unknown token
+   (e.g. "quit") as :unknown; cadgui-report-unknown-command emits "Unknown
+   command NAME" through *cadgui-console-hook*, and the shell's console_append
+   force-scrolls to the tail. Tests lock this (cadgui-translate-input-line-is-
+   commands-first, cadgui-report-unknown-command-reaches-the-console-hook).
+   FINDING: the report lands in the single shared "cadgui trace" window, because
+   an MDI DOCUMENT has no command-prompt/transcript line of its own (just a
+   canvas + an input QLineEdit) -- that, not any swallowing, is why a tester
+   watching the document "sees nothing". Giving each document its own command-
+   prompt/transcript area is the fix, and the "-" projection (slice 2) and the
+   BricsCAD prompts (slice 5) both need it -- so it is built in slice 2.
+2. *Per-document command prompt + the "-" prompt projection.* Give each MDI
+   document a command-prompt/transcript line (routed per-document: a console-emit
+   / prompt must carry the document it came from -- the document's context thread
+   knows which). Then detect a leading "-" on a command at dispatch and run it in
+   a "prompt-at-the-command-line" mode: getpoint/getdist/getkword and the option
+   prompts write to and read from that per-document command prompt, with a canvas
+   click still accepted as the point. Keep DCL dialogs as-is (no TUI mapping yet).
+   The substantial piece -- it touches where the get-family's prompt/echo and
+   input routing go (the input bridge + *cadgui-pending-input* + the new per-doc
+   prompt surface). Headless test: a "-LINE" driven entirely from the command
+   channel.
 3. *QUIT / EXIT command.* Define QUIT (EXIT alias) in cador as a HOST EXIT REQUEST
    (a host hook, e.g. host-request-exit), NOT a process exit. cadgui's host posts
    the request to the Qt MAIN thread (queued, like menu Quit ->
