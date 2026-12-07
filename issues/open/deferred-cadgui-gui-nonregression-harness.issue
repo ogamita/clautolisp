@@ -1,0 +1,125 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui GUI non-regression harness — one cross-platform script to validate the live app on Linux/macOS/Windows, CI-integrable
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: cadgui-2-qt6-gui-host cadgui-interactive-ux-pass1
+#+TARGET: release 3.0
+#+BRANCH: qt6-gui
+#+DATE: 2026-12-07
+#+PARENT: cadgui-release-3.0-epic
+
+* Context
+
+The cadgui shell is validated two ways today, and neither is a reusable,
+cross-platform non-regression suite:
+
+1. *Headless/offscreen self-tests* built into =cadgui-shell.cpp= (run under
+   =QT_QPA_PLATFORM=offscreen=): the plain =--mdi <prefix>= two-window draw, and
+   the env-gated modes =CADGUI_MDI_OPENCLOSE=, =CADGUI_MDI_REPEAT=,
+   =CADGUI_MDI_BOXSEL=, =CADGUI_MDI_LASSO=. These exit 0 and print PASS/FAIL
+   lines. They drive synthetic click timing, so they verify the engine/draw/
+   open-close/selection *paths* but NOT on-screen appearance, and (by the doc's
+   own note) cannot reproduce the interactive race in crash 1.
+
+2. *A one-off human/computer-use checklist* — =clautolisp/test/cadgui-mdi-debug.md=
+   — written for Claude Desktop on thalassa (macOS) with screen view + real
+   clicks. It is prose + a section-4 matrix (rows A-K), not an automated script,
+   and it is macOS/thalassa-specific.
+
+pjb's request (2026-12-07): consolidate this into *a proper GUI non-regression
+testing script that runs on the Linux, macOS and Windows builds of the app*, set
+it in place, and later integrate it into CI. The headless self-tests are the
+seed; this issue is about making them a first-class, portable, documented suite
+with recorded expected results, plus a plan for the rows that genuinely need a
+live screen.
+
+* What we test and the expected results
+
+Canonical matrix, merged from =cadgui-mdi-debug.md= section 4 (rows A-K) and the
+Group-B interactive UX work that landed after that doc was written (B1 engine-
+park ghost preview, B3a/B3b grips). "Headless" = verifiable now under
+=QT_QPA_PLATFORM=offscreen=; "Live" = needs a real display + real cursor/clicks.
+
+| Row  | Action                                             | Expected result                                                                 | Mode     | Current harness coverage                         |
+|------+----------------------------------------------------+---------------------------------------------------------------------------------+----------+--------------------------------------------------|
+| A    | Launch                                             | doc A, doc B (+ trace) windows; trace shows =setup: doc 0 step=PARK=, =doc 1 PARK= | Headless | plain =--mdi= builds 2 doc windows + publishes   |
+| B    | Type =(command "LINE" (getpoint)(getpoint))= in A | command line clears; trace =doc 0 command:= then =driver: INPUT= / =PARK requests= | Headless | engine path exercised                            |
+| C    | One click in doc A canvas                         | one =doc 0 click: ... world=(...)= in trace                                      | Headless | synthetic clicks log it                          |
+| D    | Second click in doc A                             | *a line segment appears between the two clicks*; =after-command: 1 entities=, =publish: 1 prims= | Headless | plain =--mdi= => 1 prim; visible in grab PNG     |
+| E    | World coords logged at C/D                        | =world== values near the picked spot, small and sane (not ~hundreds/negatives)   | Headless | lasso box 320x240 => world=(+/-13.11, +/-9.836)  |
+| F    | Repeat B-D in doc B                               | doc B gets its own line; *doc A unchanged*; doc 0 prims stays 1                   | Headless | plain =--mdi== 1 prim each, independent          |
+| G    | While doc A awaits a point (after B, before click)| dashed *crosshair + "specify point:"* on canvas; *B1 ghost rubber-band preview* follows the cursor; both vanish when the command completes | *Live*   | *NOT verifiable offscreen* — THE live-only row   |
+| H    | Interleave: LINE in A then B; feed A pt, B pt, A pt2, B pt2 | each window draws its OWN line, no cross-bleed; =requests= lists BOTH while both await; each =publish: 1 prims= | Partly   | =CADGUI_MDI_REPEAT= proves per-doc independence; true simultaneous dual-await => Live |
+| I    | Cmd+N (Ctrl+N) in any window                      | a new document window (doc C) opens; trace =open doc 2 requested=, =driver: PARK= for C | Headless | =CADGUI_MDI_OPENCLOSE= hadKeyC=1                  |
+| J    | Draw a line in doc C, then Cmd+W (Ctrl+W)         | doc C closes (window gone); doc A/B untouched; =close doc 2 requested=, =closed doc 2= | Headless | =CADGUI_MDI_OPENCLOSE= goneKeyC=1 aliveAfter=0   |
+| K    | After a draw (row D): view stays put              | line stays where clicked — *no zoom/rescale*; =haveFit=0= stays 0 in click lines | Headless | all click lines report haveFit=0                 |
+| L    | Box selection (window/crossing)                   | entities inside the box select; nothing spurious; selection highlight draws      | Headless | =CADGUI_MDI_BOXSEL= primsA=0 (want 0) PASS        |
+| M    | Lasso selection (WP/CP gesture)                   | polygon gesture selects the enclosed set; =gesture lasso WP (N vertices)=         | Headless | =CADGUI_MDI_LASSO= 4-vertex WP PASS               |
+| N    | Select an entity => grips draw (B3a)              | squares at line/polyline vertices, a diamond at a circle/arc radius grip          | *Live*   | offscreen PNG shows grips render; appearance => Live |
+| O    | Polyline edge-midpoint grips (B3b)                | triangle grips at each segment midpoint (+ wrap edge if closed); dragging one translates both incident vertices | *Live*   | engine tested (grip-stretch unit test); drag UX => Live |
+| X    | Crash 1 regression (plain drawing SIGSEGV)        | line in A, line in B, then a SECOND LINE in B must NOT die with "invalid or protected memory" / endless "Jumping to the outermost toplevel prompt" | Both     | =CADGUI_MDI_REPEAT= PASS (engine); macOS fix in 2.5.18; *real interactive clicks* needed to fully confirm |
+
+Notes already established:
+- Section 0 crashes of =cadgui-mdi-debug.md= were macOS-specific and are RESOLVED
+  in 2.5.18 (ECL-on-macOS C stack overflow on document threads: 512 KB pthread
+  stack vs 8 MB =RLIMIT_STACK=). Linux unaffected. The headless harness by design
+  cannot reproduce crash 1 (synthetic click timing).
+- The engine/draw/open-close/selection rows all PASS headless on Linux (exit 0,
+  no crash). Verified 2026-12-07 at 2.5.114 / HEAD 661137ed.
+
+* Design / plan
+
+1. *Promote the self-tests to a named suite.* Keep the logic in
+   =cadgui-shell.cpp= (it must drive the real app), but give it a single stable
+   entry: e.g. =--selftest <name|all> [--out <dir>]=, each sub-test emitting a
+   machine-readable line =SELFTEST <name>: PASS|FAIL (detail)= and a nonzero exit
+   on any FAIL. Fold the existing env-gated modes (=CADGUI_MDI_*=) behind it;
+   keep the env vars as aliases for now.
+2. *One portable runner script.* A thin wrapper (shell + a tiny portable core,
+   likely a Lisp or Python driver) that: locates/builds the shell, sets
+   =QT_QPA_PLATFORM=offscreen=, runs =--selftest all=, collects the PASS/FAIL
+   lines and the grab PNGs, diffs against recorded expected results, and returns
+   one aggregate exit code. Must run identically on Linux, macOS and Windows
+   (mind: path separators, =offscreen= vs =minimal= platform plugins, Qt plugin
+   discovery, the MSYS2/MinGW Qt 6.12 toolchain on =pfenny= for Windows).
+3. *Recorded expected results.* Check in a golden file (this matrix, plus the
+   exact expected PASS lines and the sane world-coord bounds) so a regression is
+   a diff, not a judgement call. Grab PNGs compared structurally (prim counts /
+   bounding boxes via the already-printed "scene N prims, M selected"), not
+   pixel-exact, to stay portable across platform font/AA differences.
+4. *Live-only rows (G, N, O, and full X).* These cannot be automated headless.
+   Plan: (a) keep a short scripted computer-use checklist (generalise
+   =cadgui-mdi-debug.md= off thalassa-only to Linux/macOS/Windows), driven by a
+   screen-capable agent or a human; and/or (b) investigate a real-display CI
+   (Xvfb on Linux gives a true cursor/compositor, which may let the crosshair/
+   ghost/grip *rendering* and even crash-1 timing be captured as screenshots).
+5. *CI integration (later).* Add a CI job per OS (reuse the cached GitLab
+   toolchain images per [[bocl-ci-cross-env]] pattern; Windows via the MSYS2/MinGW
+   Qt on a Windows runner) that builds the shell and runs =--selftest all=
+   offscreen, uploading grab PNGs as artifacts. Gate on the aggregate exit code.
+   The ASCII-only commit/MR rule and the Windows PowerShell CI check still apply.
+
+* Acceptance criteria
+
+- [ ] A single documented entry point runs every headless self-test and reports
+      machine-readable PASS/FAIL with a nonzero aggregate exit on any failure.
+- [ ] One runner script produces the same result on Linux, macOS and Windows
+      builds (offscreen), with recorded golden expected results checked in.
+- [ ] The live-only rows (G, N, O; full crash-1 X) are captured in a portable
+      scripted checklist that is not thalassa/macOS-specific.
+- [ ] A per-OS CI job builds + runs the headless suite and gates on its exit
+      code, with grab PNGs uploaded as artifacts. (May land after the script.)
+
+* References
+
+- =clautolisp/test/cadgui-mdi-debug.md= — the original thalassa/macOS live
+  checklist this generalises.
+- Existing self-test modes in =clautolisp/cadgui/shell/cadgui-shell.cpp=:
+  =--mdi=, =CADGUI_MDI_OPENCLOSE=, =CADGUI_MDI_REPEAT=, =CADGUI_MDI_BOXSEL=,
+  =CADGUI_MDI_LASSO=.
+- Build/run: from =clautolisp/cadgui/shell/= — =bash run-cadgui-tests.sh=,
+  =bash build-cadgui-lib.sh=, =CADGUI_USE_LIB=1 bash build.sh=, then
+  =QT_QPA_PLATFORM=offscreen ./cadgui-shell --mdi <prefix>=.
+- [[cadgui-interactive-ux-pass1]] (B1/B3 interactive UX this matrix now covers),
+  [[cadgui-2-qt6-gui-host]], [[cadgui-release-3.0-epic]], [[bocl-ci-cross-env]].
