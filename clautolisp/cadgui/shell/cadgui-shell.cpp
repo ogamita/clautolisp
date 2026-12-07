@@ -86,6 +86,7 @@
 #include <QtGui/QMouseEvent>
 #include <QtGui/QWheelEvent>
 #include <QtGui/QKeyEvent>
+#include <QtGui/QTextCursor>
 #include <QtCore/QString>
 #include <QtCore/QPointF>
 #include <QtCore/QTimer>
@@ -298,6 +299,21 @@ static void gui_log(const std::string &msg) {
     }
 }
 static cl_object cadgui_gui_log(cl_object s) { gui_log(lisp_string(s)); return ECL_NIL; }
+
+// Append RAW text to the console, preserving its own newlines (unlike gui_log,
+// which prefixes "[cadgui] " and adds a paragraph break): the command-line REPL
+// transcript (*cadgui-console-hook*) uses this so `command:'/output/`result:'
+// land verbatim. Queued onto the Qt main thread.
+static void console_append(const std::string &text) {
+    if (g_console) {
+        QString t = QString::fromStdString(text);
+        QMetaObject::invokeMethod(g_console, [t] {
+            if (g_console) { g_console->moveCursor(QTextCursor::End);
+                             g_console->insertPlainText(t); }
+        }, Qt::QueuedConnection);
+    }
+}
+static cl_object cadgui_console_append(cl_object s) { console_append(lisp_string(s)); return ECL_NIL; }
 
 static void requestRepaint() {                   // ask the MAIN thread to repaint
     if (g_canvas)
@@ -2068,6 +2084,8 @@ static int run_mdi_live(const std::string &grabPrefix) {
                        (cl_objectfn_fixed)cadgui_mdi_publish, 1);
     ecl_def_c_function(c_string_to_object("CADGUI-GUI-LOG"),
                        (cl_objectfn_fixed)cadgui_gui_log, 1);
+    ecl_def_c_function(c_string_to_object("CADGUI-CONSOLE-APPEND"),
+                       (cl_objectfn_fixed)cadgui_console_append, 1);
     ecl_def_c_function(c_string_to_object("CADGUI-GUI-AWAIT"),
                        (cl_objectfn_fixed)cadgui_gui_await, 3);
 
@@ -2088,6 +2106,9 @@ static int run_mdi_live(const std::string &grabPrefix) {
         g_console->show();
         auto *consoleNew = new QShortcut(QKeySequence::New, g_console);
         QObject::connect(consoleNew, &QShortcut::activated, g_console, [] { cadgui_mdi_new_document(); });
+        // Route the command-line REPL transcript into the console (A3).
+        eval_str("(setq clautolisp.cadgui:*cadgui-console-hook* "
+                 "(function cl-user::cadgui-console-append))");
     }
     // Run the setup (defines the workspace, launches docs, starts the driver
     // thread) AFTER the windows + console exist, so the driver's logs reach the

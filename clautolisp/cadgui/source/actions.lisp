@@ -171,12 +171,7 @@ Returns (values SOURCE KIND NAME):
                       (values (format nil "(command ~S)" name) :command name)))))
            (t (values nil :unknown name))))))))
 
-(defun cadgui-report-unknown-command (name &optional (stream *standard-output*))
-  "Report an unknown command NAME on STREAM, AutoCAD-style. A3 routes
-*standard-output* to the console; until then this reaches the terminal."
-  (fresh-line stream)
-  (format stream "Unknown command \"~A\".~%" name)
-  (values))
+;; cadgui-report-unknown-command lives in protocol.lisp (the REPL transcript).
 
 ;;; --- the built-in actions: the existing cadgui operations, registered once ---
 
@@ -657,8 +652,9 @@ an unknown command is reported. Returns the new scene entity count."
              (cadgui-translate-input-line string)
            (case kind
              (:empty (cadgui-entity-count))
-             (:unknown (cadgui-report-unknown-command name) (cadgui-entity-count))
-             (t (cadgui-eval-command source)))))
+             (:unknown (cadgui-report-unknown-command string name) (cadgui-entity-count))
+             (t (cadgui-run-command-line string (lambda () (cadgui-eval-command* source)))
+                (cadgui-entity-count)))))
    ;; feedable: the command TEXT a document runs IS the string argument; the
    ;; document's own loop (cadgui-document-run-command) translates it there.
    :gui-command (lambda (string) string))

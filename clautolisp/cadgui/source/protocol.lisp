@@ -171,11 +171,72 @@ session's host to our persistent cador document, so commands draw on it."
    (clautolisp.autolisp-runtime:evaluation-context-session context)
    host))
 
-(defun cadgui-eval-command (string)
-  "Evaluate STRING as AutoLISP against the active drawing and return the new
-scene entity count (the regen signal)."
+(defun cadgui-eval-command* (string)
+  "Evaluate STRING as AutoLISP against the active drawing and return the FORM's
+value (the value of the last form) -- for a REPL that echoes result:."
   (let ((host (cadgui-session-host (cadgui-session-or-start))))
     (clautolisp.autolisp-runtime:run-autolisp-string
      string
-     :setup-fn (lambda (context) (%cadgui-setup-context context host))))
+     :setup-fn (lambda (context) (%cadgui-setup-context context host)))))
+
+(defun cadgui-eval-command (string)
+  "Evaluate STRING as AutoLISP against the active drawing and return the new
+scene entity count (the regen signal)."
+  (cadgui-eval-command* string)
   (cadgui-entity-count))
+
+;;; --- command-line REPL transcript (cadgui-interactive-ux-pass1 A3) ----------
+;;; The command line is a REPL: a typed form echoes `command: <input>', then the
+;;; command's printed output (princ/print, captured off *standard-output*), then
+;;; `result: <value>' (the AutoLISP prin1 of the form's value), the whole block
+;;; framed with a leading and trailing newline. The transcript goes to the GUI
+;;; console through *cadgui-console-hook* (set by the shell), or to
+;;; *standard-output* when there is no hook (tests / terminal).
+
+(defvar *cadgui-console-hook* nil
+  "NIL, or a function of one STRING appending text to the GUI console. When set,
+the command-line REPL transcript is routed through it; otherwise to
+*standard-output*.")
+
+(defun cadgui-console-emit (text)
+  "Append TEXT to the GUI console (via *cadgui-console-hook*), or, with no hook,
+to *standard-output*."
+  (if *cadgui-console-hook*
+      (funcall *cadgui-console-hook* text)
+      (write-string text *standard-output*))
+  (values))
+
+(defun cadgui-result-string (value)
+  "The AutoLISP prin1 representation of VALUE, for the result: line."
+  (handler-case
+      (clautolisp.autolisp-builtins-core:autolisp-value->string value nil)
+    (error () (princ-to-string value))))
+
+(defun cadgui-repl-transcript (input printed value)
+  "The REPL transcript block for INPUT: the echoed command, the PRINTED output (if
+any), and the result, newline-framed (a leading and trailing newline whether or
+not the command printed them)."
+  (with-output-to-string (s)
+    (terpri s)
+    (format s "command: ~A~%" input)
+    (when (plusp (length printed))
+      (write-string printed s)
+      (unless (char= (char printed (1- (length printed))) #\Newline) (terpri s)))
+    (format s "result: ~A~%" (cadgui-result-string value))))
+
+(defun cadgui-run-command-line (input thunk)
+  "Run a command line as a REPL step: evaluate THUNK capturing its AutoLISP printed
+output, then emit the transcript for INPUT to the console. Returns THUNK's value."
+  (let (value printed)
+    (let ((out (make-string-output-stream)))
+      (let ((*standard-output* out)) (setf value (funcall thunk)))
+      (setf printed (get-output-stream-string out)))
+    (cadgui-console-emit (cadgui-repl-transcript input printed value))
+    value))
+
+(defun cadgui-report-unknown-command (input name)
+  "Emit an `Unknown command' transcript for INPUT (whose command NAME is not known)
+to the console."
+  (cadgui-console-emit
+   (format nil "~%command: ~A~%Unknown command \"~A\".~%" input name))
+  (values))

@@ -189,3 +189,62 @@
     (let ((a (gethash (cdr entry) *cadgui-actions*)))
       (is (not (null a)))                            ; the action id is registered
       (is (not (null (clautolisp.cadgui::action-gui-command a)))))))  ; and has a form
+
+;;;; cadgui-interactive-ux-pass1 A3: the command line is a REPL transcript.
+
+(defun %cadgui-capture-eval (input)
+  "Run INPUT through the :eval-command action with the console captured; return
+the transcript string."
+  (let ((log (make-string-output-stream)))
+    (let ((*cadgui-console-hook* (lambda (s) (write-string s log))))
+      (cadgui-invoke-action :eval-command input))
+    (get-output-stream-string log)))
+
+(test cadgui-repl-echoes-command-and-result
+  ;; (+ 1 2) -> command: (+ 1 2) / result: 3, framed with leading+trailing newline.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let ((out (%cadgui-capture-eval "(+ 1 2)")))
+      (is (search "command: (+ 1 2)" out))
+      (is (search "result: 3" out))
+      (is (plusp (length out)))
+      (is (char= #\Newline (char out 0)))                      ; leading newline frame
+      (is (char= #\Newline (char out (1- (length out))))))))   ; trailing newline frame
+
+(test cadgui-repl-shows-printed-output-then-result
+  ;; (princ "Hello World!") prints the text, then result: is the prin1 (quoted).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let ((out (%cadgui-capture-eval "(princ \"Hello World!\")")))
+      (is (search "command: (princ \"Hello World!\")" out))
+      (is (search "Hello World!" out))                         ; the princ output
+      (is (search "result: \"Hello World!\"" out)))))          ; the quoted result
+
+(test cadgui-repl-nested-progn-prints-and-results
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let ((out (%cadgui-capture-eval
+                "(progn (print 1) (print '+) (princ 2) (print '=) (princ (+ 1 2)))")))
+      (is (search "command: (progn" out))
+      (is (search "result: 3" out)))))                         ; the progn's value
+
+(test cadgui-repl-unknown-command-reports
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let ((out (%cadgui-capture-eval "NOSUCHCMD")))
+      (is (search "command: NOSUCHCMD" out))
+      (is (search "Unknown command \"NOSUCHCMD\"" out)))))
+
+(test cadgui-result-string-is-autolisp-prin1
+  ;; result: uses the AutoLISP prin1 form (strings quoted), not CL's printer.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (is (string= "3" (cadgui-result-string (cadgui-eval-command* "(+ 1 2)"))))
+    (is (string= "\"hi\"" (cadgui-result-string (cadgui-eval-command* "\"hi\""))))))
+
+(test cadgui-console-emit-falls-back-to-standard-output
+  ;; With no hook, the transcript goes to *standard-output* (terminal / tests).
+  (let ((*cadgui-console-hook* nil))
+    (is (string= "hello"
+                 (with-output-to-string (*standard-output*)
+                   (cadgui-console-emit "hello"))))))

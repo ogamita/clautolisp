@@ -43,10 +43,17 @@
    #:cadgui-install-input
    ;; Command evaluation (slice E)
    #:cadgui-eval-command
+   #:cadgui-eval-command*
    ;; Command-line input translation (cadgui-interactive-ux-pass1 A1)
    #:cadgui-translate-input-line
    #:cadgui-report-unknown-command
    #:*cadgui-command-actions*
+   ;; Command-line REPL transcript (cadgui-interactive-ux-pass1 A3)
+   #:*cadgui-console-hook*
+   #:cadgui-console-emit
+   #:cadgui-result-string
+   #:cadgui-repl-transcript
+   #:cadgui-run-command-line
    ;; Action layer (cadgui-action-layer slice 1) -- one registry + dispatch +
    ;; introspection; the surface the GUI, CLI, scripts and an AI driver share.
    #:*cadgui-actions*

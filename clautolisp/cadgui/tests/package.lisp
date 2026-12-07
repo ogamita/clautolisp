@@ -36,9 +36,11 @@
                 #:cadgui-add-line #:cadgui-add-circle
                 #:cadgui-input-stream #:*cadgui-input-hook* #:*cadgui-pending-input*
                 #:cadgui-point-line #:cadgui-install-input
-                #:cadgui-eval-command
+                #:cadgui-eval-command #:cadgui-eval-command*
                 #:cadgui-translate-input-line #:cadgui-report-unknown-command
-                #:*cadgui-command-actions*)
+                #:*cadgui-command-actions*
+                #:*cadgui-console-hook* #:cadgui-console-emit #:cadgui-result-string
+                #:cadgui-repl-transcript #:cadgui-run-command-line)
   (:import-from #:clautolisp.autolisp-host
                 #:host-getpoint #:host-entsel)
   (:export #:run-all-tests #:cadgui-suite))
