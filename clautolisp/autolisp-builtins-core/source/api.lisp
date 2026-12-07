@@ -5914,6 +5914,15 @@ group."
        (setf mode (first arguments)
              points (list (second arguments) (third arguments))
              filter (fourth arguments)))
+      ;; (ssget "_F" PTLIST [FILTER]) / "_WP" / "_CP": fence or polygon
+      ;; selection. The single second argument is itself the list of
+      ;; points; it travels to the host as :POINTS unchanged.
+      ((and (typep (first arguments) 'autolisp-string)
+            (member (autolisp-string-value (first arguments)) '("F" "_F" "WP" "_WP" "CP" "_CP")
+                    :test #'string-equal))
+       (setf mode (first arguments)
+             points (second arguments)
+             filter (third arguments)))
       (t
        (setf mode (first arguments)
              filter (second arguments))))

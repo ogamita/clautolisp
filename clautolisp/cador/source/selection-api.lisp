@@ -430,6 +430,129 @@ else from %ENTITY-BOUNDING-BOX; NIL when it has no geometry."
                      (destructuring-bind (bx0 by0 bx1 by1) box
                        (and (<= bx0 x1) (<= x0 bx1) (<= by0 y1) (<= y0 by1))))))))))
 
+;;; --- fence / polygon selection geometry (ssget F / WP / CP) -----------------
+
+(defun %ss-poly (points)
+  "Normalise a list of POINTS (each an AutoLISP point) to a list of (X Y) doubles."
+  (loop for p in points
+        when (and (consp p) (realp (%ss-numeric (first p))) (realp (%ss-numeric (second p))))
+          collect (list (%ss-num (first p)) (%ss-num (second p)))))
+
+(defun %ss-point-in-polygon-p (x y poly)
+  "True when (X Y) is inside the closed polygon POLY (a list of (X Y)), by the
+even-odd ray-casting rule. A point on an edge may read either way (good enough
+for selection)."
+  (let ((inside nil) (n (length poly)))
+    (when (>= n 3)
+      (loop for i from 0 below n
+            for j = (mod (1- i) n)
+            for (xi yi) = (nth i poly)
+            for (xj yj) = (nth j poly)
+            do (when (and (not (eq (> yi y) (> yj y)))
+                          (< x (+ xi (/ (* (- xj xi) (- y yi)) (- yj yi)))))
+                 (setf inside (not inside)))))
+    inside))
+
+(defun %ss-segments-cross-p (ax ay bx by cx cy dx dy)
+  "True when segment A-B intersects segment C-D (proper or touching)."
+  (flet ((cross (ox oy px py qx qy)
+           (- (* (- px ox) (- qy oy)) (* (- py oy) (- qx ox)))))
+    (let ((d1 (cross cx cy dx dy ax ay))
+          (d2 (cross cx cy dx dy bx by))
+          (d3 (cross ax ay bx by cx cy))
+          (d4 (cross ax ay bx by dx dy)))
+      (or (and (not (eq (> d1 0) (> d2 0))) (not (eq (> d3 0) (> d4 0)))
+               (/= d1 d2) (/= d3 d4))
+          ;; collinear/touching endpoints
+          (and (zerop d1) (<= (min cx dx) ax (max cx dx)) (<= (min cy dy) ay (max cy dy)))
+          (and (zerop d2) (<= (min cx dx) bx (max cx dx)) (<= (min cy dy) by (max cy dy)))
+          (and (zerop d3) (<= (min ax bx) cx (max ax bx)) (<= (min ay by) cy (max ay by)))
+          (and (zerop d4) (<= (min ax bx) dx (max ax bx)) (<= (min ay by) dy (max ay by)))))))
+
+(defun %ss-entity-vertices (host entity)
+  "The entity's outline vertices as a list of (X Y): its exact outline, a sampled
+circle, else its bounding-box corners. NIL when it has no geometry."
+  (if (eq (entity-handle-kind entity) :circle)
+      (let ((c (%entity-group-value entity 10)) (r (%entity-group-value entity 40)))
+        (and c (realp r)
+             (%ss-arc-points (%ss-num (first c)) (%ss-num (second c)) (%ss-num r)
+                             0d0 (coerce (* 2 pi) 'double-float) 32)))
+      (multiple-value-bind (points closed) (%ss-entity-outline entity)
+        (declare (ignore closed))
+        (or points
+            (let ((box (%ss-entity-box host entity)))
+              (and box (destructuring-bind (x0 y0 x1 y1) box
+                         (list (list x0 y0) (list x1 y0) (list x1 y1) (list x0 y1)))))))))
+
+(defun %ss-entity-segments (host entity)
+  "The entity's outline as a list of (AX AY BX BY) segments (circle sampled,
+closed outlines and bbox wrapped). NIL when it has fewer than two vertices."
+  (let* ((kind (entity-handle-kind entity))
+         (verts (%ss-entity-vertices host entity)))
+    (when (and verts (rest verts))
+      (multiple-value-bind (pts closed) (%ss-entity-outline entity)
+        (declare (ignore pts))
+        (let ((wrap (or (eq kind :circle)              ; circle/bbox are closed loops
+                        (and (not (member kind '(:line :arc :point))) (null (%ss-entity-outline entity)))
+                        closed)))
+          (loop for (a b) on (if wrap (append verts (list (first verts))) verts)
+                while b collect (list (first a) (second a) (first b) (second b))))))))
+
+(defun %ss-entity-inside-polygon-p (host entity poly)
+  "Window-polygon (WP): every outline vertex of ENTITY lies inside POLY."
+  (let ((verts (%ss-entity-vertices host entity)))
+    (and verts
+         (every (lambda (v) (%ss-point-in-polygon-p (first v) (second v) poly)) verts))))
+
+(defun %ss-entity-meets-polygon-p (host entity poly)
+  "Crossing-polygon (CP): ENTITY has a vertex inside POLY, or one of its segments
+crosses a POLY edge."
+  (let ((verts (%ss-entity-vertices host entity))
+        (segs (%ss-entity-segments host entity))
+        (edges (loop for (a b) on (append poly (list (first poly)))
+                     while b collect (list (first a) (second a) (first b) (second b)))))
+    (or (and verts (some (lambda (v) (%ss-point-in-polygon-p (first v) (second v) poly)) verts))
+        (and segs (some (lambda (s)
+                          (destructuring-bind (ax ay bx by) s
+                            (some (lambda (e)
+                                    (destructuring-bind (cx cy dx dy) e
+                                      (%ss-segments-cross-p ax ay bx by cx cy dx dy)))
+                                  edges)))
+                        segs)))))
+
+(defun %ss-entity-meets-fence-p (host entity fence)
+  "Fence (F): one of ENTITY's segments crosses one of the open FENCE polyline's
+segments."
+  (let ((segs (%ss-entity-segments host entity))
+        (fsegs (loop for (a b) on fence while b
+                     collect (list (first a) (second a) (first b) (second b)))))
+    (and segs fsegs
+         (some (lambda (s)
+                 (destructuring-bind (ax ay bx by) s
+                   (some (lambda (f)
+                           (destructuring-bind (cx cy dx dy) f
+                             (%ss-segments-cross-p ax ay bx by cx cy dx dy)))
+                         fsegs)))
+               segs))))
+
+(defun %ss-select-by (host filter predicate)
+  "The pickset AP of the graphical main-space entities satisfying (PREDICATE HOST
+ENTITY), in creation order, or NIL when none does. The polygon/fence peer of
+%SS-SELECT-IN-RECT."
+  (let ((matches '()))
+    (dolist (handle (reverse (cador-creation-order host)))
+      (let ((entity (gethash handle (cador-entities host))))
+        (when (and entity (not (entity-handle-deleted-p entity))
+                   (main-space-entity-p entity)
+                   (clautolisp.drawing:graphical-entity-p entity)
+                   (or (null filter) (entity-matches-filter-p entity filter))
+                   (funcall predicate host entity))
+          (push entity matches))))
+    (and matches
+         (let ((set (make-pickset :members (nreverse matches))))
+           (cador-register-pickset host set)
+           (pickset->ap set)))))
+
 (defun %ss-select-in-rect (host filter rect predicate)
   "The pickset AP of the graphical main-space entities satisfying PREDICATE
 over RECT and FILTER, in creation order, or NIL when none does."
@@ -537,11 +660,28 @@ over RECT and FILTER, in creation order, or NIL when none does."
                            (if (string-equal (string-left-trim "_" mode-string) "W")
                                #'%ss-entity-inside-rect-p
                                #'%ss-entity-meets-rect-p)))
+      ((member mode-string '("F" "_F" "WP" "_WP" "CP" "_CP") :test #'string-equal)
+       ;; Fence (F): entities crossed by the open polyline POINTS.
+       ;; Window-polygon (WP): entities entirely inside the closed polygon.
+       ;; Crossing-polygon (CP): entities inside or crossing the polygon.
+       (let ((bare (string-left-trim "_" mode-string))
+             (poly (%ss-poly points)))
+         (unless (and poly (>= (length poly) (if (string-equal (string-left-trim "_" mode-string) "F") 2 3)))
+           (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+            :invalid-ssget-arguments
+            "SSGET ~S needs a point list (>= ~D points), got ~S."
+            mode-string (if (string-equal bare "F") 2 3) points))
+         (%ss-select-by
+          host filter
+          (cond
+            ((string-equal bare "F")  (lambda (h e) (%ss-entity-meets-fence-p h e poly)))
+            ((string-equal bare "WP") (lambda (h e) (%ss-entity-inside-polygon-p h e poly)))
+            (t                        (lambda (h e) (%ss-entity-meets-polygon-p h e poly)))))))
       (t
        (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
         :unsupported-ssget-mode
-        "cador does not yet support ssget mode ~S; accepted modes are ~S, ~S, ~S, ~S and ~S."
-        mode-string "X" "_X" "_I" "_W" "_C")))))
+        "cador does not yet support ssget mode ~S; accepted modes are ~S, ~S, ~S, ~S, ~S, ~S, ~S and ~S."
+        mode-string "X" "_X" "_I" "_W" "_C" "_F" "_WP" "_CP")))))
 
 (defmethod host-ssadd ((host cador) ap ename)
   ;; (ssadd)        — create a new empty pickset (handled via the

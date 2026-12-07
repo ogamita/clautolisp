@@ -169,6 +169,74 @@ square polyline around it excluded (their ink never enters it)."
                  (clautolisp.autolisp-runtime:autolisp-runtime-error (c) c))
                'clautolisp.autolisp-runtime:autolisp-runtime-error))))
 
+;;; ssget "_F" / "_WP" / "_CP" -- fence and polygon selection.  The
+;;; rectangle fixture SEED-WINDOW-CROSSING doubles as the polygon fixture:
+;;; a polygon tracing the rectangle must agree with "_W"/"_C", and a
+;;; polygon with a diagonal edge must differ from any bounding box.
+
+(test ssget-window-polygon-matches-the-rectangle-of-window
+  "A WP polygon tracing the rectangle (0,0)-(10,10) selects exactly what
+ssget _W does: the entities lying entirely inside it."
+  (let* ((mock (make-cador))
+         (seeded (seed-window-crossing mock))
+         (set (host-ssget mock nil :mode (al-mode "_WP")
+                          :points '((0.0d0 0.0d0) (10.0d0 0.0d0)
+                                    (10.0d0 10.0d0) (0.0d0 10.0d0)))))
+    (is (equal '(:circle-inside :line-inside) (selected-names mock set seeded)))))
+
+(test ssget-crossing-polygon-matches-the-rectangle-of-crossing
+  "A CP polygon tracing the rectangle agrees with ssget _C: inside or
+crossing, so the enclosing circle and surrounding square stay excluded."
+  (let* ((mock (make-cador))
+         (seeded (seed-window-crossing mock))
+         (set (host-ssget mock nil :mode (al-mode "_CP")
+                          :points '((0.0d0 0.0d0) (10.0d0 0.0d0)
+                                    (10.0d0 10.0d0) (0.0d0 10.0d0)))))
+    (is (equal '(:arc-partly :circle-crossing :circle-inside :line-inside :line-through)
+               (selected-names mock set seeded)))))
+
+(test ssget-crossing-polygon-respects-a-diagonal-edge
+  "A triangle (0,0)-(12,0)-(0,12) has a diagonal hypotenuse no bounding box
+has: the crossing circle at (10,5) r2, selected by the rectangle, now lies
+beyond the hypotenuse and is excluded, while the lines through the area
+stay selected.  This proves genuine point-in-polygon geometry, not a bbox."
+  (let* ((mock (make-cador))
+         (seeded (seed-window-crossing mock))
+         (names (selected-names mock
+                 (host-ssget mock nil :mode (al-mode "_CP")
+                             :points '((0.0d0 0.0d0) (12.0d0 0.0d0) (0.0d0 12.0d0)))
+                 seeded)))
+    (is (null (member :circle-crossing names)))
+    (is (member :line-inside names))
+    (is (member :line-through names))))
+
+(test ssget-fence-selects-entities-its-line-crosses
+  "A vertical fence x=5 crosses the line spanning the area and the small
+circle centred on it, but not the line wholly off to the side (x in 1..2)
+nor the crossing circle at x=10."
+  (let* ((mock (make-cador))
+         (seeded (seed-window-crossing mock))
+         (names (selected-names mock
+                 (host-ssget mock nil :mode (al-mode "_F")
+                             :points '((5.0d0 -5.0d0) (5.0d0 15.0d0)))
+                 seeded)))
+    (is (member :line-through names))
+    (is (member :circle-inside names))
+    (is (null (member :line-inside names)))
+    (is (null (member :circle-crossing names)))))
+
+(test ssget-polygon-without-enough-points-signals
+  "WP/CP need at least three points; two is a runtime error, as _W/_C need
+exactly two."
+  (let ((mock (make-cador)))
+    (seed-window-crossing mock)
+    (is (typep (handler-case
+                   (progn (host-ssget mock nil :mode (al-mode "_WP")
+                                      :points '((0.0d0 0.0d0) (10.0d0 10.0d0)))
+                          nil)
+                 (clautolisp.autolisp-runtime:autolisp-runtime-error (c) c))
+               'clautolisp.autolisp-runtime:autolisp-runtime-error))))
+
 (test ssget-x-with-comma-alternation-matches-any
   (let ((mock (make-cador)))
     (seed-three-lines mock)
