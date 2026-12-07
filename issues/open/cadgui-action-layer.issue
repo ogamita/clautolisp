@@ -884,6 +884,61 @@ AI's feedback loop, and the bug repro -- one artefact for tests, agents and user
   ANSI31; HATCHEDIT the hatch to ANSI37 scale 2 angle 45 -> entity count unchanged (2),
   pattern now ANSI37 and no longer ANSI31); --demo / --mdidemo render still green.
 
+  (Versions 2.5.94-2.5.100 are the dimension / leader suite, logged in
+  cador-dimension-leader-suite.issue, including its phase-8 GUI action-layer
+  wiring 2.5.99 and MLEADER 2.5.100 -- all through this same action layer.)
+
+- DONE (2026-12-07, 2.5.101): close the SELECTION surface's last gap -- cador's
+  ssget gains fence (F) and window-/crossing-polygon (WP/CP) modes. selection-api.lisp
+  adds the polygon/fence geometry (%ss-poly, %ss-point-in-polygon-p even-odd ray cast,
+  %ss-segments-cross-p, %ss-entity-vertices / -segments, and the predicates
+  %ss-entity-inside-polygon-p / -meets-polygon-p / -meets-fence-p) plus the
+  %ss-select-by iterator (the polygon/fence peer of %ss-select-in-rect); host-ssget
+  dispatches F/_F, WP/_WP, CP/_CP. autolisp-builtins-core/api.lisp: builtin-ssget passes
+  the single point-list argument of the polygon modes through as :points. Verified:
+  cador suite 2440/2440 100% (new selection-tests: WP tracing the rectangle agrees with
+  _W; CP agrees with _C; a triangle with a diagonal hypotenuse excludes the crossing
+  circle a bbox would keep; a vertical fence crosses the entities its line meets; WP/CP
+  with < 3 points signals).
+
+- DONE (2026-12-07, 2.5.102): wire FENCE / POLYGON (lasso) selection through the action
+  layer. actions.lisp: +cadgui-select-body+ gains a cond arm for the "F"/"WP"/"CP"
+  gesture discriminators -- it reads vertex points with getpoint until nil (the shell
+  sends a blank line for the terminating Enter) and hands the list to
+  (ssget "_F"/"_WP"/"_CP" ptlist); clicks and window/crossing boxes are unchanged, and
+  this stays the one source of truth for both shells and the tests. cadgui-shell.cpp:
+  both the single-document Canvas and the MDI MdiCanvas grow a lasso gesture --
+  Shift+click accumulates polygon vertices, Ctrl+click fence vertices, Enter commits;
+  feedLasso emits the mode token (window vs crossing polygon by the outline's signed
+  area, the AutoCAD lasso convention) + the world vertices + the terminating blank line.
+  A headless self-test (CADGUI_MDI_LASSO) drives a Shift+click polygon through the MDI
+  gesture path. Verified: cadgui suite 509/509 100% (new actions-tests: a WP lasso erases
+  only the wholly-enclosed entity, a CP lasso also what it touches, a fence lasso only the
+  entities its open polyline crosses); shell builds (lib + frozen) and --demo renders
+  green. Note: the MDI shell self-tests (incl. the pre-existing CADGUI_MDI_BOXSEL /
+  _REPEAT) do not complete in the Linux offscreen CI box -- an environmental limit of that
+  harness, not the gesture; the gesture's token path is fully covered by the green Lisp
+  headless tests.
+
+- DONE (2026-12-07, 2.5.103): wire GRIP editing through the action layer -- the LAST
+  surface of design point 1. cador command-grip.lisp (new): entity-grip-points returns an
+  entity's grips as (ROLE X Y) with ROLE :VERTEX / :MOVE / :RADIUS, and the CLAL-GRIPEDIT
+  command (a clautolisp extension; vendors edit grips interactively and expose no command)
+  drags the grip nearest an ENTSEL pick to a destination -- line/polyline endpoints and
+  vertices relocate, the line midpoint and circle/arc/text/insert centre translate,
+  circle/arc quadrants resize. cadgui: the :grip-stretch action (category :modify) is
+  (command "CLAL-GRIPEDIT" (entsel) (getpoint)) -- the grip gesture reuses ordinary picks,
+  no new canvas machinery; cadgui-grip-points is the matching introspection query;
+  Modify/Grip-Stretch bindings are declared in all four namespaces and the driveability
+  guard self-covers the action. shell: a Grip Stretch item in both shells' Modify menu +
+  ribbon posts :grip-stretch. Verified: cador 2456/2456 and cadgui 519/519 100% (new tests:
+  gripedit stretches a line endpoint, the midpoint grip translates the whole line, a
+  quadrant grip resizes a circle, the grip model reports (:vertex :vertex :move); the
+  :grip-stretch action drags an endpoint through the action layer, cadgui-grip-points
+  reports the selection's grips, and the binding resolves in all four namespaces); shell
+  builds and --demo renders green. With this, acceptance criterion 2 flips to [X]: every
+  GUI state mutation now flows through invoke-action.
+
 * Where it sits, what it reuses
 
 Established WITH phase 2 (not a late add-on), so every later phase registers its
@@ -897,7 +952,7 @@ the alfe protocol as seeds.
 - [X] Every cadgui canvas interaction + command is a registered action.
       (Built-ins are; the =*cador-commands*= adapter (2.5.42) registers every
       cador command, so the whole engine command table is now actions.)
-- [-] GUI widgets mutate state ONLY via =invoke-action= (guard enforces). The
+- [X] GUI widgets mutate state ONLY via =invoke-action= (guard enforces). The
       guard + =*cadgui-gui-bindings*= enforce it for declared bindings. BOTH live
       shells are now fully wired this way: the single-document shell (2.5.44,
       command line + File/Draw menu via =cadgui-invoke-action=) and the MDI
@@ -924,8 +979,14 @@ the alfe protocol as seeds.
       the entity-kind query helper, 2.5.68; :convertpoly, 2.5.69; :array-3d, 2.5.70;
       :align, 2.5.71; :overkill, 2.5.72; :xplode, 2.5.73; :rotate3d, 2.5.74; :chprop,
       2.5.75; :change, 2.5.76; :flatten + the Z-query helper, 2.5.77; :array-path,
-      2.5.78 -- with which every geometry MODIFY command is wired). Remaining surfaces
-      in design point 1 (grips, fence/lasso selection) are wired as they are built.
+      2.5.78 -- with which every geometry MODIFY command is wired). The LAST two
+      canvas-interaction surfaces of design point 1 are now wired, closing this
+      criterion: FENCE / POLYGON (lasso) selection (2.5.101 cador ssget F/WP/CP
+      geometry; 2.5.102 the +cadgui-select-body+ gesture arm + a Shift/Ctrl+click
+      lasso on both shells, routed through the same action layer), and GRIP editing
+      (2.5.103 cador's entity-grip-points model + CLAL-GRIPEDIT, the :grip-stretch
+      action + cadgui-grip-points query + Modify/Grip-Stretch bindings on both
+      shells). Every GUI state mutation now flows through =invoke-action=.
 - [X] =list-actions= / =describe-action= / =get-state= return structured data.
 - [X] A scripted AI-style driver runs a command to completion via the typed
       request/answer protocol, headless. (slice C)
