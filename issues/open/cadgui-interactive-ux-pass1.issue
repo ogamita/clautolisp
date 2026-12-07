@@ -189,10 +189,31 @@ pass and the Group-A usability fixes.
   CADGUI-CONSOLE-APPEND), or *standard-output* with no hook. cadgui-eval-command*
   returns the form value for result:. cadgui suite 633 checks; --demo shows the
   transcript.
-- NEXT: Group B. B2's richer per-command interaction (unbounded PLINE as one
-  polyline, ELLIPSE eccentricity, DONUT template, continuing commands) needs the
-  cador command model to PARK and read its own input (cadgui-3-2d-parity:
-  "wire %cmd-* to PARK on canvas input") -- cador commands today only consume
-  supplied tokens, so this is an engine change, not just an action-form edit. B1
-  (rubber-band preview) and B3 (hover/pick-first/visible draggable grips) are
-  shell + protocol work needing live-display verification.
+- DONE (2026-12-07, 2.5.109): B2 part 1 -- PLINE / SPLINE / MLINE read an
+  UNBOUNDED vertex run (loop getpoint until nil = Enter/Escape) and build ONE
+  entity via (apply (quote command) ...). COMMAND is an applicable &rest subr, so
+  no engine park is needed for these: the whole vertex list is passed in one call.
+  The observed "4 clicks and it is done" is fixed -- any number of vertices, one
+  polyline. New tests feed more points than the old fixed counts.
+- DONE (2026-12-07, 2.5.110): B2 part 2 -- ELLIPSE / POLYGON / DONUT / SOLID are
+  click-drivable (were typed-number-only, so clicking stalled). ELLIPSE: three
+  picks, the other semi-axis = (distance axis-midpoint p3). POLYGON: circumradius
+  via (getdist CENTRE) -- a base that is a pick result resolves on one further
+  pick. DONUT: BricsCAD's model -- a segment (two picks) for each diameter, then
+  an UNBOUNDED run of centre picks, one template. SOLID: unbounded corner picks
+  (3 -> triangle, 4 -> quad). KEY FINDING: getdist consumes a pick only when its
+  base is itself a pick result; a hand-built (list ...) base and the no-base
+  two-point read both fail headlessly -- so ELLIPSE/DONUT gather getpoints and
+  compute distances in lisp (distance ...), not via getdist. Suite 646 checks.
+- VERIFIED NO CHANGE (2026-12-07): B2 the rest -- HATCH is selection-driven
+  through the shared +cadgui-select-body+ (already unbounded clicks); BOUNDARY's
+  single seed getpoint is correct; HATCHEDIT is a pick (entsel) + typed pattern /
+  scale / angle, matching BricsCAD. None had PLINE's fixed-count bug.
+- NEXT: B1 (rubber-band / ghost preview while reading the next point) and B3
+  (hover highlight + pick-first selection + visible draggable grips). Both are Qt
+  shell paintEvent work + a protocol channel the shell renders, and both need
+  LIVE-DISPLAY verification in the --mdi shell (the offscreen --demo renders only
+  a fixed scene). A true ghost that follows the mouse mid-command needs the engine
+  to publish pending geometry while a getpoint is blocked (cadgui-3-2d-parity:
+  "wire %cmd-* to PARK on canvas input"); a generic rubber-band from a getpoint
+  BASE to the cursor is a smaller first step that still needs the shell render.
