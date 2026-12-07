@@ -1,0 +1,103 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui entsel is nearly unpickable in the GUI -- needs a pixel pickbox; + two selection-polish minors
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS: cadgui-2-qt6-gui-host cadgui-interactive-ux-pass1
+#+TARGET: release 3.0
+#+BRANCH: qt6-gui
+#+DATE: 2026-12-07
+#+PARENT: cadgui-release-3.0-epic
+
+* Context
+
+Live validation of the cadgui shell on thalassa (2.5.114, real mouse and
+keyboard) found object selection in the GUI effectively unusable, plus two
+smaller selection-display defects. Captured here from that session. The two
+correctness bugs it also found -- getdist ignoring its base (2.5.115) and the
+MDI ghost preview reading the wrong namespace (2.5.116) -- are already fixed;
+this issue is the remaining selection work, which is coupled to the paused B3c
+(hover / pick-first / noun-verb selection) slice of
+[[cadgui-interactive-ux-pass1]].
+
+* BUG -- entsel / ssget pick is nearly impossible in the GUI (P2)
+
+=*pick-tolerance*= (command-geometry.lisp:26) is 1d-3 DRAWING units, used by
+=%pick-entity= (command-geometry.lisp:190):
+
+#+begin_src lisp
+(defun %pick-entity (host point)
+  (find-if (lambda (e) (<= (%entity-point-distance host e point) *pick-tolerance*))
+           (%selectable-entities host)))
+#+end_src
+
+That 1d-3 world tolerance is right for a DRIVEN command that supplies a point
+exactly ON the object (headless, no pixels -- see the defparameter's own
+docstring). But a human clicking in the window lands a few hundredths of a unit
+off, so the pick misses:
+
+- a click ~0.04 units from a polyline edge -> nil;
+- a click ~0.08 from a circle -> nil;
+- it only hits when the pixel happens to coincide with geometry the outline was
+  drawn through (a horizontal line on its exact row; a vertex at the very click
+  that created it).
+
+Consequence: menu "Grip Stretch" is unusable, and so is ANY entsel/ssget pick in
+the live shell. (Grips themselves draw fine once an entity is selected -- B3a/
+B3b verified -- the problem is purely acquiring the pick.)
+
+** Fix direction (design decision -- why this is an issue, not a patch)
+
+The vendors use PICKBOX: a square, measured in PIXELS, around the cursor. The
+pick must therefore use a tolerance of =PICKBOX-pixels * world-units-per-pixel=,
+and only the shell knows the current view scale. Options, to decide:
+
+1. *Host pick-tolerance slot.* Add =cador-pick-tolerance= (a host slot);
+   =%pick-entity= uses =(or (cador-pick-tolerance host) *pick-tolerance*)=. The
+   shell sets it from its View whenever the scale changes (zoom/pan) and before
+   feeding a pick. Smallest engine change; the GUI protocol gains one setter.
+2. *PICKBOX sysvar + per-pick world-per-pixel.* Honour a PICKBOX sysvar
+   (pixels) and have the shell supply world-per-pixel with each pick; the engine
+   multiplies. Closer to the vendor model, more protocol.
+
+Either way: a driven/headless pick (no shell) must keep the current 1d-3 exact
+behaviour so the existing command tests stay green. This is a prerequisite for
+B3c being usable (pick-first selection needs a hittable pick), so settle it with
+that slice.
+
+* MINOR 1 -- a missed entsel leaves the previous pick's grips displayed
+
+After a pick that returns nil, the previously picked entity's grips stay drawn.
+Grips come from =cador-last-pick= (via cadgui-doc-grip-points /
+cadgui-grip-points); a nil pick does not clear it. Decide the intended
+behaviour (AutoCAD keeps a noun-verb selection across an empty pick but clears
+it on a click in empty space with nothing to select) and make the grip display
+match -- likely clear last-pick / the grip overlay on an empty pick in the
+pick-first model. Couple with B3c.
+
+* MINOR 2 -- the trace console stops auto-following once scrolled by hand
+
+The trace window auto-scrolls to the tail until the user scrolls up by hand,
+after which it never resumes following new lines. Want the standard behaviour:
+stick to the bottom while the view IS at the bottom; stop following when the
+user scrolls up; resume following when they scroll back to the bottom. Pure
+shell (Qt) change in cadgui-shell.cpp's trace console widget.
+
+* Acceptance criteria
+
+- [ ] A human click within a PICKBOX-sized pixel box of an object selects it in
+      the live shell (entsel, ssget, Grip Stretch), on Linux/macOS/Windows.
+- [ ] A driven/headless pick keeps the exact 1d-3 behaviour; cador + cadgui
+      suites stay green; a new test covers the GUI (wider) tolerance path.
+- [ ] A missed pick leaves no stale grips (per the chosen pick-first model).
+- [ ] The trace console resumes tail-following when scrolled back to the bottom.
+
+* References
+
+- Found by the thalassa live section-4 pass (2026-12-07); see
+  [[cadgui-gui-nonregression-harness]] rows N/O and the live-only notes.
+- Engine: =clautolisp/cador/source/command-geometry.lisp= (=*pick-tolerance*=,
+  =%pick-entity=); picks reach it via host-entsel / ssget.
+- Grips: cadgui-grip-points / cadgui-doc-grip-points (cador-last-pick).
+- [[cadgui-interactive-ux-pass1]] B3c (hover / pick-first / noun-verb) -- settle
+  this with that slice; [[cadgui-action-layer]].

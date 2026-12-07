@@ -236,11 +236,30 @@ pass and the Group-A usability fixes.
   emits an :EDGE grip at every LWPOLYLINE segment midpoint (+ the wrap edge when
   closed), drawn as a TRIANGLE; %apply-grip :EDGE translates both incident vertices
   so the whole segment moves. cadgui 666 + cador 2456 checks.
+- LIVE PASS (2026-12-07, thalassa, 2.5.114): a screen-capable agent drove the
+  section-4 matrix of clautolisp/test/cadgui-mdi-debug.md with real mouse and
+  keyboard. A-F, H-K PASS; crash-1 GONE; B3a/B3b grips confirmed (line -> 3 square
+  grips; polyline -> squares + edge triangles; edge-drag through CLAL-GRIPEDIT
+  moves both incident vertices). Three bugs found:
+  - FIXED 2.5.115: getdist ignored its base point and number-parsed a picked
+    "x,y" to its X, so CIRCLE radius was wrong. host-getdist now returns
+    distance(base,pick) (and reads two points with no base). See the cador
+    prompt-tests.
+  - FIXED 2.5.116: the B1 ghost never showed in --mdi -- the draw form published
+    *cadgui-preview* in the DOCUMENT's namespace but the driver read it in the
+    default context. cadgui-preview now takes a context; cadgui-doc-preview /
+    pull_doc_preview read each document's own. Headless MDI regression added.
+  - FILED [[cadgui-entsel-pickbox-and-selection-polish]]: entsel/ssget nearly
+    unpickable (*pick-tolerance* 1d-3 world units, no pixel pickbox) + two minors
+    (stale grips after a missed pick; trace console stops tail-following). Coupled
+    to B3c -- settle there.
+  On-screen appearance of the B1 ghost still needs a live re-check after 2.5.116.
 - NEXT: B3c -- hover highlight (mouse over an entity highlights it) + pick-first /
   noun-verb selection (an idle click on a hovered entity selects it and shows its
   grips, with no command running). B3d -- LIVE grip drag: press on a grip (grip
   hit-test), drag, release feeds CLAL-GRIPEDIT the grip point + destination. Both
   are shell interaction behaviours (hit-testing, a new idle-selection path, drag
   state) with UX choices (hover tolerance, modeless pick semantics) and need
-  LIVE-DISPLAY verification in the --mdi shell -- paused here for a hands-on pass
-  over A / B1 / B2 / B3a / B3b before building the last two interactive slices.
+  LIVE-DISPLAY verification in the --mdi shell. B3c now also carries the pickbox
+  fix ([[cadgui-entsel-pickbox-and-selection-polish]]), a prerequisite for a
+  hittable pick-first click.
