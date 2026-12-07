@@ -226,9 +226,21 @@ pass and the Group-A usability fixes.
   Shell compiles clean, offscreen --demo OK. The live ghost is a DISPLAY behaviour
   to confirm by driving the --mdi shell (the offscreen --demo renders a fixed scene
   only, so it cannot exercise a cursor-following ghost).
-- NEXT: B3 -- hover highlight + pick-first (noun-verb) selection + VISIBLE,
-  draggable grips. Grips are already computed (cadgui-grip-points / cador
-  entity-grip-points) but never rendered; the first slice is to put them in the
-  snapshot and draw squares on vertices / triangles on edges / the circle radius
-  grips, then hover hit-testing and pick-first, then live drag onto CLAL-GRIPEDIT.
-  Shell + protocol work needing live-display verification in the --mdi shell.
+- DONE (2026-12-07, 2.5.113): B3a -- a selected entity DISPLAYS its grips. The
+  shell draws a handle at each grip (square for :vertex/:move, diamond for :radius):
+  single-doc via Snapshot.grips, MDI via DocView (which also gains the entsel
+  highlight overdraw it never had). New cadgui-doc-selection-geometry /
+  cadgui-doc-grip-points. Verified by the offscreen --demo (the selected line shows
+  its three square grips). Suite 662 checks.
+- DONE (2026-12-07, 2.5.114): B3b -- polyline edge-midpoint grips. entity-grip-points
+  emits an :EDGE grip at every LWPOLYLINE segment midpoint (+ the wrap edge when
+  closed), drawn as a TRIANGLE; %apply-grip :EDGE translates both incident vertices
+  so the whole segment moves. cadgui 666 + cador 2456 checks.
+- NEXT: B3c -- hover highlight (mouse over an entity highlights it) + pick-first /
+  noun-verb selection (an idle click on a hovered entity selects it and shows its
+  grips, with no command running). B3d -- LIVE grip drag: press on a grip (grip
+  hit-test), drag, release feeds CLAL-GRIPEDIT the grip point + destination. Both
+  are shell interaction behaviours (hit-testing, a new idle-selection path, drag
+  state) with UX choices (hover tolerance, modeless pick semantics) and need
+  LIVE-DISPLAY verification in the --mdi shell -- paused here for a hands-on pass
+  over A / B1 / B2 / B3a / B3b before building the last two interactive slices.
