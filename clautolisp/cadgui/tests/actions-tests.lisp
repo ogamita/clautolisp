@@ -943,6 +943,36 @@ order -- the ghost the shell would show before each pick."
       (is (= 3 (length grips)))
       (is (equal '(:vertex :vertex :move) (mapcar #'first grips))))))
 
+(test cadgui-grip-points-reports-polyline-vertex-and-edge-grips
+  ;; cadgui-interactive-ux-pass1 B3b: an open 3-vertex LWPOLYLINE shows a :VERTEX
+  ;; grip (a square) on each vertex and an :EDGE grip (a triangle) at each segment
+  ;; midpoint.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-invoke-action :eval-command "(command \"PLINE\" \"0,0\" \"4,0\" \"4,3\" \"\")")
+    (let* ((clicks (list (cadgui-point-line 2 0)))     ; pick on the first span
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-eval-command "(entsel)"))
+    (let ((grips (cadgui-grip-points)))
+      (is (equal '(:vertex :vertex :vertex :edge :edge) (mapcar #'first grips)))
+      (is (equal '(2.0d0 0.0d0) (rest (fourth grips))))   ; midpoint of (0,0)-(4,0)
+      (is (equal '(4.0d0 1.5d0) (rest (fifth grips)))))))  ; midpoint of (4,0)-(4,3)
+
+(test cadgui-grip-stretch-drags-a-polyline-edge-grip
+  ;; B3b: dragging an :EDGE grip translates BOTH incident vertices (the whole
+  ;; segment moves). Polyline (0,0)-(10,0)-(10,10): drag the (0,0)-(10,0) edge grip
+  ;; at its midpoint (5,0) to (5,-4) -> the first two vertices drop by 4; (10,10)
+  ;; stays.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-invoke-action :eval-command "(command \"PLINE\" \"0,0\" \"10,0\" \"10,10\" \"\")")
+    (let* ((clicks (list (cadgui-point-line 5 0)       ; entsel: entity + edge grip
+                         (cadgui-point-line 5 -4)))    ; getpoint: destination
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :grip-stretch))
+    (is (equal '(0d0 -4d0 10d0 -4d0 10d0 10d0)
+               (sixth (first (cadgui-display-list)))))))
+
 (test cadgui-grip-stretch-binding-resolves-in-all-namespaces
   ;; :grip-stretch is a registered, documented :modify action bound under Modify
   ;; in both shells' menu and ribbon namespaces -- guard check (b).

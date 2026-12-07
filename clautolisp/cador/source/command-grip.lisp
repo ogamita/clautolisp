@@ -36,9 +36,22 @@
                    (list :vertex bx by)
                    (list :move (* 0.5d0 (+ ax bx)) (* 0.5d0 (+ ay by))))))))
       (:lwpolyline
-       (loop for pair in (entity-handle-data entity)
-             when (and (consp pair) (group-code-equal-p (car pair) 10) (consp (cdr pair)))
-               collect (list :vertex (%num (first (cdr pair))) (%num (second (cdr pair))))))
+       ;; A :VERTEX grip on every vertex (a square), plus an :EDGE grip at every
+       ;; segment midpoint (a triangle) -- dragging the edge grip translates both
+       ;; its incident vertices (see %apply-grip). A CLOSED polyline also gets the
+       ;; wrap edge (last vertex -> first).
+       (let ((verts (loop for pair in (entity-handle-data entity)
+                          when (and (consp pair) (group-code-equal-p (car pair) 10)
+                                    (consp (cdr pair)))
+                            collect (list (%num (first (cdr pair))) (%num (second (cdr pair))))))
+             (closed (logtest 1 (or (%entity-group-value entity 70) 0))))
+         (flet ((edge (a b) (list :edge (* 0.5d0 (+ (first a) (first b)))
+                                       (* 0.5d0 (+ (second a) (second b))))))
+           (append
+            (loop for v in verts collect (list :vertex (first v) (second v)))
+            (loop for (a b) on verts when b collect (edge a b))
+            (when (and closed (>= (length verts) 2))
+              (list (edge (car (last verts)) (first verts))))))))
       (:circle
        (let ((c (%entity-group-value entity 10))
              (r (%num (or (%entity-group-value entity 40) 0.0d0))))
@@ -82,6 +95,33 @@
         (dx (%num (first dest))) (dy (%num (second dest))))
     (ecase role
       (:move (%entity-translate entity (- dx gx) (- dy gy) 0.0d0))
+      (:edge
+       ;; An LWPOLYLINE edge-midpoint grip: translate BOTH incident vertices by the
+       ;; grip->dest delta, so the whole segment moves (its neighbours' other edges
+       ;; follow). The incident vertices are the consecutive 10-group pair whose
+       ;; midpoint is the grip (for a closed polyline, also the last->first pair).
+       (let* ((ddx (- dx gx)) (ddy (- dy gy))
+              (vpairs (loop for pair in (entity-handle-data entity)
+                            when (and (consp pair) (group-code-equal-p (car pair) 10)
+                                      (consp (cdr pair)))
+                              collect pair)))
+         (flet ((mid (p q) (list (* 0.5d0 (+ (%num (first (cdr p))) (%num (first (cdr q)))))
+                                 (* 0.5d0 (+ (%num (second (cdr p))) (%num (second (cdr q)))))))
+                (shift (pair) (let ((v (cdr pair)))
+                                (setf (cdr pair)
+                                      (if (cddr v)
+                                          (list (+ (%num (first v)) ddx) (+ (%num (second v)) ddy)
+                                                (%num (third v)))
+                                          (list (+ (%num (first v)) ddx) (+ (%num (second v)) ddy)))))))
+           (let ((edges (append (loop for (p q) on vpairs while q collect (cons p q))
+                                (when (and (logtest 1 (or (%entity-group-value entity 70) 0))
+                                           (>= (length vpairs) 2))
+                                  (list (cons (car (last vpairs)) (first vpairs)))))))
+             (dolist (e edges)
+               (let ((m (mid (car e) (cdr e))))
+                 (when (and (< (abs (- (first m) gx)) 1d-6) (< (abs (- (second m) gy)) 1d-6))
+                   (shift (car e)) (shift (cdr e))
+                   (return))))))))
       (:radius
        (let ((c (%entity-group-value entity 10)))
          (when (consp c)

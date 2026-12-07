@@ -511,6 +511,10 @@ static void paintGrips(QPainter &g, const View &view, const std::vector<Grip> &g
             QPointF pts[4] = { QPointF(d.x(), d.y() - h - 1), QPointF(d.x() + h + 1, d.y()),
                                QPointF(d.x(), d.y() + h + 1), QPointF(d.x() - h - 1, d.y()) };
             g.drawConvexPolygon(pts, 4);
+        } else if (gp.role == "EDGE") {        // triangle (polyline segment midpoint)
+            QPointF pts[3] = { QPointF(d.x(), d.y() - h - 1.5), QPointF(d.x() + h + 1.5, d.y() + h),
+                               QPointF(d.x() - h - 1.5, d.y() + h) };
+            g.drawConvexPolygon(pts, 3);
         } else {                               // square (VERTEX / MOVE)
             g.drawRect(QRectF(d.x() - h, d.y() - h, 2 * h, 2 * h));
         }
