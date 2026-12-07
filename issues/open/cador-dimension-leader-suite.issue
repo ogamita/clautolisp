@@ -136,10 +136,29 @@ bounding-box placeholder).
   - The AcDbMLeader context data (most complex). MLEADERSTYLE object defaults
     already exist in default-objects.lisp.
 
-  Reference structure (captured 2026-12-07 from libredwg's example_2018.dxf on
-  thalassa, which targets ODA/AutoCAD compatibility; a BricsCAD-native sample
-  could refine colour/flag specifics -- see the log). A MULTILEADER / AcDbMLeader
-  with one straight leader + MTEXT content looks like, in ASCII DXF:
+  BRICSCAD-NATIVE REFERENCE (captured 2026-12-07 -- pjb authorised driving BricsCAD
+  V26 on thalassa; the probe scripted vla-AddMLeader with arrowhead (0,0), landing
+  (8,5), text "PROBE", then DXFOUT). This is the AUTHORITATIVE target. Decoded:
+
+    geometry of a straight MLEADER = arrowhead at the LEADER_LINE's group-10 vertex
+    (0,0) -> the LEADER's group-10 landing point (8,5) -> a dogleg of length 41
+    (8.0) along the LEADER's group-11 direction (1,0) -> ends at the CONTEXT_DATA
+    group-10 content base (16,5) -> MTEXT at group-12 (18, 7.03). So:
+      LEADER_LINE.10 (repeated) = leader vertices, arrowhead at the first.
+      LEADER.10 = landing point;  LEADER.11 = dogleg dir;  prop 41 = dogleg length.
+      CONTEXT_DATA.10 = landing + dogleg (text anchor); CONTEXT_DATA.12 = text pos.
+
+    BricsCAD V26 native defaults observed: text colour (90/92/93) = -1056964608
+    (0xC1000000, BYLAYER); background/frame colour (91) = -1073741824 (0xC0000000,
+    BYBLOCK); 92 inside context = 16777216 (0x01000000); content type 172 = 2
+    (MTEXT); leader type 170 = 1 (straight); lineweight 171 = -2 (ByBlock); landing
+    290=1 / dogleg 291=1; arrowhead size 42 = 140 = 4.0; text height 41(ctx) = 4.0;
+    landing gap 145 = 1.5(prop 141) / 2.0(ctx 145); override flags 90 = 263168.
+    Text style handle 340/343 = 11 (Standard). NB no 272/273 inside LEADER here
+    (they sit after 303}); libredwg's example put 273/272 inside -- follow BricsCAD.
+
+  The full captured entity (ASCII, R2018) is in the probe output; the group-code
+  skeleton, matching the libredwg layout below, is:
 
     0 MULTILEADER / 5 <handle> / 330 <owner> / 100 AcDbEntity / 8 <layer>
     [160 <n> + 310 <hex> ... : a BINARY context blob some writers emit. cador
@@ -322,11 +341,12 @@ Leave the libredwg submodule unstaged.
   Remaining: Phase 6 (MLEADER + MLEADERSTYLE) -- pjb has OK'd probing BricsCAD on thalassa
   for the AcDbMLeader CONTEXT_DATA structure, so it can target full round-trip fidelity.
 
-- PROBE (2026-12-07): BricsCAD V26 on thalassa (macOS arm64) is a GUI/Aqua app; pjb and
-  ogamita are logged in at the live console, so driving it headless over ssh would pop
-  windows onto pjb's real screen -- not done unprompted. Captured the AcDbMLeader reference
-  structure from libredwg's example_2018.dxf on thalassa instead (/Users/pjb/src/others/
-  libredwg; libredwg targets ODA/AutoCAD compatibility). The full group-code layout is
-  recorded under "Phase 6" above. OPEN QUESTION for pjb: implement MLEADER from this
-  ODA/libredwg reference, or first obtain a BricsCAD-native sample (pjb creates one MLEADER
-  and SAVEAS DXF) to pin BricsCAD's exact colour/flag/attachment values?
+- PROBE (2026-12-07): BricsCAD V26 on thalassa (macOS arm64) is a GUI/Aqua app. First
+  captured the AcDbMLeader layout from libredwg's example_2018.dxf (ODA/AutoCAD compatible)
+  as a non-intrusive reference. pjb then authorised driving BricsCAD directly, so a scripted
+  probe (open -a "BricsCAD V26" --args -b run.scr, running a LISP that calls vla-AddMLeader
+  then DXFOUT and QUITs) produced a BRICSCAD-NATIVE MLEADER -- it ran first try and BricsCAD
+  self-quit, leaving no window open. The authoritative decoded structure + BricsCAD V26
+  default colour/flag/attachment values are recorded under "Phase 6" above. The /Users/pjb/
+  mlprobe probe dir on thalassa was removed afterward. Phase 6 can now build to the exact
+  BricsCAD reference. OPEN QUESTION resolved: build to the BricsCAD-native structure.
