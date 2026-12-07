@@ -1,0 +1,126 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui command line: commands-first dispatch, the "-" prompt projection, a QUIT/EXIT command, and BricsCAD-style command prompts
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: cadgui-2-qt6-gui-host cadgui-interactive-ux-pass1 cadgui-action-layer
+#+TARGET: release 3.0
+#+BRANCH: qt6-gui
+#+DATE: 2026-12-07
+#+PARENT: cadgui-release-3.0-epic
+
+* Context
+
+Direction from pjb (2026-12-07) while reviewing the live cadgui shell, plus the
+proposal relayed from the thalassa live session. Covers four related pieces of
+command-line behaviour, in the build order pjb chose.
+
+** Decisions (pjb)
+
+- *Commands-first command line.* A line NOT starting with "(" (or "!") is tried
+  as a COMMAND first (AutoCAD-style); only if its first token is not a command is
+  the line evaluated as AutoLISP. An unknown first token must be SHOWN, not
+  swallowed.
+- *The "-" prefix = project the UI to the command prompt.* "-CMD" runs the command
+  with its user interface projected to the COMMAND PROMPT instead of the GUI: for
+  every step that would use the window to get an argument (even just drawing
+  "specify a point"), it PROMPTS at the command line and READS from the command
+  line -- while STILL allowing a mouse click in the window if the user has one and
+  wants it. DCL dialogs: DEFER mapping them to a TUI under "-COMMANDS" in a GUI
+  for now; keep using the DCL dialogs as they are.
+- *Command prompts must be command-specific*, matching BricsCAD's wording and
+  option lists, not a generic "select a point". Examples pjb gave (BricsCAD, fr):
+  - =_LINE=: "Depart de la ligne:", then "Definissez l'extremite ou
+    [Angle/Longueur/annUler]:", then ".../Reprendre/annUler]:", then
+    ".../Reprendre/Fermer/annUler]:".
+  - =_CIRCLE=: "Selectionnez le centre du cercle ou [2 Points/3 Points/
+    Tangente-Tangente-Rayon/Tangente-Tangente-Tangente/convertir l'Arc en cercle/
+    cercles Multiples]:", then "Definissez le rayon ou [Diametre]:".
+  - Scope now = *prompt TEXT + options incrementally* (pjb): add the BricsCAD-shape
+    English prompt text now, wire the options that already have engine support,
+    and file the rest as follow-up parity slices. Canonical text is ENGLISH;
+    localization is deferred to the cadtui-locale issues
+    ([[cadtui-locale-option-keywords]]).
+
+** Findings (current code, 2026-12-07)
+
+1. *Commands-first ALREADY largely exists* in =cadgui-translate-input-line=
+   (actions.lisp:140): "(" / "'" / "!" -> :lisp; otherwise the first token is a
+   command name -> if known and bare, run its interactive action form; if known
+   with args, =(command "NAME" args...)=; if a data token, :lisp; else :unknown.
+   So the dispatch order pjb wants is in place -- the remaining gaps are below.
+2. *Unknown commands are emitted but not seen.* :unknown ->
+   =cadgui-report-unknown-command= (protocol.lisp:289) -> =cadgui-console-emit=.
+   In the live --mdi window the user watches the document / trace, not that REPL
+   console, so the notice is effectively invisible (what the thalassa session saw
+   as "swallowed"). Needs surfacing on the document's prompt/trace.
+3. *cador commands are batch token-consumers, NOT interactive.* =%cmd-line=
+   (command-api.lisp:152) pops points from a pre-supplied =tokens= list; it never
+   calls getpoint or host-prompt. So there is no "command prompt sequence" to
+   project today -- the interactive prompting lives in the cadgui ACTION FORMS
+   (actions.lisp, the =+cadgui-draw-*-command+= defparameters), whose getpoint
+   calls currently pass no prompt. Command-specific prompts are added THERE.
+4. *"-" is currently just stripped.* =cador-command-name= drops the "_" "." "-"
+   prefixes (command-api.lisp), so "-LINE" == "LINE" today, with no UI-projection.
+   pjb's "-" semantics are NEW.
+
+* Slices (build order per pjb: commands-first + "-" first, then prompts)
+
+1. *Surface unknown commands + confirm commands-first.* Make an unknown first
+   token visible on the document (prompt/trace), not only the REPL console. Tests
+   that a bare known command runs and an unknown one reports.
+2. *The "-" prompt projection.* Detect a leading "-" on a command at dispatch and
+   run it in a "prompt-at-the-command-line" mode: getpoint/getdist/getkword and
+   the option prompts write to and read from the command line, with a canvas click
+   still accepted as the point. Keep DCL dialogs as-is (no TUI mapping yet). This
+   is the substantial piece -- it touches where the get-family's prompt/echo and
+   input routing go (the input bridge + *cadgui-pending-input* + the prompt
+   surface). Headless test: a "-LINE" driven entirely from the command channel.
+3. *QUIT / EXIT command.* Define QUIT (EXIT alias) in cador as a HOST EXIT REQUEST
+   (a host hook, e.g. host-request-exit), NOT a process exit. cadgui's host posts
+   the request to the Qt MAIN thread (queued, like menu Quit ->
+   QApplication::quit -> cadgui_exit_no_teardown); NEVER exits from a document
+   thread (see [[cadgui-no-exit-off-main-thread]]). _N = exit without saving
+   (first). Headless --mdi test: =(command "_QUIT" "_N")= fires the request with
+   no abort.
+4. *Save-on-quit semantics.* _Y saves every modified drawing first (prompt a name
+   for an untitled one); bare QUIT with modified drawings prompts
+   "Save changes? [Yes/No/Cancel]", Cancel aborts the quit; no modified drawing
+   exits at once. This WRITES FILES -- confirm the exact save/prompt UX with pjb
+   before building. Headless test: _Y on a modified, titled drawing writes the
+   file.
+5. *BricsCAD-style command prompts (text now, options incrementally).* Give the
+   draw action-forms command-specific English getpoint prompts matching the
+   BricsCAD shape ("Specify next point or [Close/Undo]", radius "or [Diameter]",
+   CIRCLE centre "or [2P/3P/Ttr/...]"), evolving through the sequence (Close
+   appears after >= 2 points). Wire options already supported by the engine (LINE
+   Close exists in %cmd-line); file the rest (LINE Undo/Angle/Length, CIRCLE
+   2P/3P/TTR/TTT geometry) as follow-up parity slices. Localization deferred.
+6. *Docs.* clautolisp user-manual entry + a RELEASE_NOTES line (user-visible).
+   QUIT is a CAD command, not an AutoLISP operator -> no autolisp-spec entry.
+
+* Acceptance criteria
+
+- [ ] A bare command runs; an unknown command is SHOWN on the document; a paren/
+      bang/data line still evaluates as AutoLISP.
+- [ ] "-CMD" prompts and reads at the command line for every GUI-argument step,
+      with a canvas click still accepted; DCL dialogs unchanged.
+- [ ] QUIT/EXIT exits the app via a host request routed to the Qt main thread,
+      never from a document thread; _N exits without saving; _Y saves modified
+      drawings first; bare QUIT prompts and Cancel aborts.
+- [ ] Draw commands show command-specific prompts (English) matching the BricsCAD
+      shape; wired options work; unsupported options are filed, not faked.
+- [ ] User manual + RELEASE_NOTES updated; headless --mdi tests for "-LINE",
+      "_QUIT _N", and "_QUIT _Y" (file written).
+
+* References
+
+- Dispatch: =cadgui-translate-input-line= (actions.lisp:140);
+  =cadgui-report-unknown-command= (protocol.lisp:289); =cador-command-name= /
+  prefix stripping (command-api.lisp).
+- Batch commands: =%cmd-line= / =%cmd-circle= (command-api.lisp:152/184);
+  =define-cador-command= registry.
+- Draw action forms: the =+cadgui-draw-*-command+= defparameters (actions.lisp).
+- [[cadgui-interactive-ux-pass1]] (A1 dispatch, B2 per-command semantics),
+  [[cadgui-no-exit-off-main-thread]] (the 2.5.117 (quit) crash lesson),
+  [[cadtui-locale-option-keywords]], [[cadgui-action-layer]].
