@@ -99,6 +99,9 @@
   (:import-from #:clautolisp.cador
                 #:cador
                 #:make-cador
+                #:cador-exit-requested
+                #:cador-exit-hook
+                #:*cador-exit-hook*
                 #:cador-scene-display-list
                 #:cador-scene-extents
                 #:entity-handle

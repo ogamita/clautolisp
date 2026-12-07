@@ -1013,6 +1013,43 @@ should dispatch it as a command, not evaluate it as a lisp symbol)."
   (let ((name (%command-name token)))
     (and name (gethash name *cador-commands*) t)))
 
+;;; QUIT / EXIT -- a host TERMINATION REQUEST, never a process exit here. The
+;;; handler runs on a cador command thread (in a GUI host, a DOCUMENT thread),
+;;; where exiting the process would fault the UI thread; so it only calls
+;;; HOST-REQUEST-EXIT, and the host routes the actual quit to its own main thread.
+(defvar *cador-exit-hook* nil
+  "NIL, or a function (HOST SAVE) a host may install globally so HOST-REQUEST-EXIT
+can perform the termination it is asked for. Consulted only as a fallback: prefer
+the per-host CADOR-EXIT-HOOK slot, which (living on the shared host object) is seen
+from every document thread, whereas this special's global value is not reliably
+seen across the context threads bordeaux-threads spawns.")
+
+(defmethod host-request-exit ((host cador) save)
+  "Record the exit request on the host (CADOR-EXIT-REQUESTED) and, if an interactive
+host installed an exit hook (the per-host CADOR-EXIT-HOOK slot, else the global
+*CADOR-EXIT-HOOK*), call it to carry the quit out. Returns nil; never terminates the
+calling thread."
+  (setf (cador-exit-requested host) (or save :prompt))
+  (let ((hook (or (cador-exit-hook host) *cador-exit-hook*)))
+    (when hook (funcall hook host save)))
+  nil)
+
+(defun %cmd-quit (host tokens)
+  "QUIT / EXIT: request that the host terminate. Consumes an optional leading
+disposition token -- _N / N / No -> :NOSAVE (exit without saving), _Y / Y / Yes ->
+:SAVE, RETURN (\"\") or anything else -> :PROMPT (let the host ask). The actual
+save-on-quit file writing belongs to the host (slice 4); here we only fire the
+request via HOST-REQUEST-EXIT."
+  (let* ((tok  (first tokens))
+         (nosave (%command-option-p tok "n" "no"))
+         (save   (%command-option-p tok "y" "yes"))
+         (disp   (cond (nosave :nosave) (save :save) (t :prompt))))
+    (when (or nosave save (equal tok "")) (pop tokens))
+    (host-request-exit host disp))
+  nil)
+
+(define-cador-command '("QUIT" "EXIT") '%cmd-quit)
+
 (define-cador-command "LINE"   '%cmd-line)
 (define-cador-command "CIRCLE" '%cmd-circle)
 (define-cador-command "TEXT"   '%cmd-text)

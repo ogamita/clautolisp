@@ -225,6 +225,7 @@ when the file cannot be read."))
 ;; Command dispatch
 (defgeneric host-command (host arguments)             (:documentation "Issue an AutoLISP (command ...) sequence. ARGUMENTS is the normalized token-string list produced by the runtime's COMMAND special form: each element is command-line input text; the empty string \"\" is the RETURN token and the one-backslash string \"\\\\\" is the PAUSE token. Returns nil on success."))
 (defgeneric host-command-log (host)                   (:documentation "Return the session's recorded (command ...) token sequences, oldest first — a list of token-string lists as passed to HOST-COMMAND. Backends without a command log signal :host-not-supported. Consumed by the CLAL-COMMAND-LOG clautolisp extension."))
+(defgeneric host-request-exit (host save)             (:documentation "Request that the host application terminate (backs the QUIT / EXIT command). SAVE says what to do with modified drawings first: :NOSAVE discard them, :SAVE save them all, :PROMPT ask the user (the host decides the dialog). This is a REQUEST, never a process exit from the calling thread — which in a GUI host is a document / worker thread, where exiting faults the UI; an interactive host posts the quit to its UI thread, while the batch host merely records the request. Returns nil."))
 
 ;; Interactive prompts
 (defgeneric host-prompt    (host string)              (:documentation "Display a prompt string."))

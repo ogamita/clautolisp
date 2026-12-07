@@ -61,6 +61,38 @@
      mock '("._line" "0,0" "1,0" "1,1" "_c"))
     (is (equal '("LINE" "LINE" "LINE" "LINE") (%ct-types mock)))))
 
+(test command-quit-requests-host-exit-without-terminating
+  ;; QUIT / EXIT fire HOST-REQUEST-EXIT (recorded on the host) and parse the
+  ;; leading disposition token; they never terminate the calling thread.
+  (let ((mock (make-cador)))
+    (is (null (cador-exit-requested mock)))        ; nothing requested yet
+    ;; _N -> exit without saving.
+    (clautolisp.autolisp-host:host-command mock '("quit" "_n"))
+    (is (eq :nosave (cador-exit-requested mock))))
+  ;; EXIT is an alias; Y -> save; bare / RETURN -> prompt.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("exit" "_y"))
+    (is (eq :save (cador-exit-requested mock))))
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("quit"))
+    (is (eq :prompt (cador-exit-requested mock))))
+  ;; An interactive host's global *CADOR-EXIT-HOOK* fallback is called with (HOST SAVE).
+  (let ((mock (make-cador)) (seen '()))
+    (let ((*cador-exit-hook* (lambda (h s) (push (cons h s) seen))))
+      (clautolisp.autolisp-host:host-command mock '("quit" "_n")))
+    (is (= 1 (length seen)))
+    (is (eq mock (car (first seen))))
+    (is (eq :nosave (cdr (first seen)))))
+  ;; The per-host CADOR-EXIT-HOOK slot is preferred and also receives (HOST SAVE)
+  ;; -- this is the path the GUI uses, since it crosses document threads.
+  (let ((mock (make-cador)) (slot '()) (special '()))
+    (setf (cador-exit-hook mock) (lambda (h s) (push (cons h s) slot)))
+    (let ((*cador-exit-hook* (lambda (h s) (push (cons h s) special))))
+      (clautolisp.autolisp-host:host-command mock '("exit" "_y")))
+    (is (= 1 (length slot)))                       ; slot hook fired
+    (is (eq :save (cdr (first slot))))
+    (is (null special))))                          ; special NOT also fired (slot wins)
+
 (test command-text-justified-draws-a-text-entity
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command

@@ -207,7 +207,21 @@ current) document. Managed through HOST-OPEN/CLOSE/ACTIVATE-DOCUMENT.")
                              :accessor cador-active-document-key
                              :documentation "The KEY (in DOCUMENTS) of the
 current document — the one ACTIVE-DRAWING points at. HOST-ACTIVATE-DOCUMENT
-swaps both together."))
+swaps both together.")
+   (exit-requested           :initform nil
+                             :accessor cador-exit-requested
+                             :documentation "NIL, or the SAVE disposition
+(:nosave / :save / :prompt) of a pending HOST-REQUEST-EXIT — set by the default
+HOST-REQUEST-EXIT method so batch / headless hosts can observe that QUIT / EXIT
+fired without the process terminating. Interactive hosts additionally act on it
+through CADOR-EXIT-HOOK / *CADOR-EXIT-HOOK*.")
+   (exit-hook                :initform nil
+                             :accessor cador-exit-hook
+                             :documentation "NIL, or a function (HOST SAVE) an
+interactive host installs so HOST-REQUEST-EXIT performs the termination it is
+asked for (e.g. post a quit to the UI thread). Preferred over the *CADOR-EXIT-HOOK*
+special because, living on the SHARED host object, it is seen reliably from every
+document thread (a thread-local special binding would not be)."))
   (:default-initargs :name "cador")
   (:documentation "In-memory deterministic CAD-database substitute
 backend for clautolisp. Holds an active CLAUTOLISP.DRAWING:DRAWING

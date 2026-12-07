@@ -1476,13 +1476,15 @@ order -- the ghost the shell would show before each pick."
     (is (eq :command (kind "LINE")))
     (is (eq :command (kind "line")))
     (is (eq :command (kind "circle")))
-    ;; a command-shaped token that is NOT a known command is :unknown (so it can
-    ;; be reported) -- this is the commands-first gap the live shell showed with
-    ;; quit / exit before the QUIT command exists.
-    (is (eq :unknown (kind "quit")))
+    ;; QUIT / EXIT are now real commands (slice 3) -> command-first, not :unknown.
+    (is (eq :command (kind "quit")))
     (is (string= "QUIT" (name "quit")))
-    (is (eq :unknown (kind "exit")))
-    (is (eq :unknown (kind "quit y")))))          ; first token decides
+    (is (eq :command (kind "exit")))
+    ;; a command-shaped token that is NOT a known command is :unknown (so it can be
+    ;; reported) -- the commands-first gap the live shell showed for typos.
+    (is (eq :unknown (kind "zzznosuchcmd")))
+    (is (string= "ZZZNOSUCHCMD" (name "zzznosuchcmd")))
+    (is (eq :unknown (kind "zzznosuchcmd y")))))  ; first token decides
 
 (test cadgui-translate-input-line-dash-projects-the-command-ui
   ;; A leading "-" on a known command runs that command (not reported unknown)
@@ -1502,8 +1504,8 @@ order -- the ghost the shell would show before each pick."
     ;; dash token is data/lisp or unknown, never a false projection.
     (is (not (proj "-")))
     ;; an unknown base stays unknown (dash does not invent a command).
-    (is (eq :unknown (kind "-quit")))
-    (is (not (proj "-quit")))))
+    (is (eq :unknown (kind "-zzznosuchcmd")))
+    (is (not (proj "-zzznosuchcmd")))))
 
 (test cadgui-report-unknown-command-reaches-the-console-hook
   ;; The unknown-command notice must reach the GUI console (the live --mdi shell

@@ -81,6 +81,7 @@
    ;; --- Command dispatch -----------------------------------------
    #:host-command
    #:host-command-log
+   #:host-request-exit
    ;; --- Interactive prompts (autolisp-spec ch.18) ---------------
    #:host-prompt
    #:host-initget

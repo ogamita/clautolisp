@@ -157,6 +157,10 @@
    #:cador-command-names
    #:cador-command-name
    #:cador-known-command-p
+   ;; QUIT / EXIT termination-request plumbing
+   #:*cador-exit-hook*
+   #:cador-exit-hook
+   #:cador-exit-requested
    ;; Class hierarchy
    #:cador
    #:make-cador

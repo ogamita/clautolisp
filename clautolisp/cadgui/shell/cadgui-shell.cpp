@@ -1505,6 +1505,28 @@ static cl_object cadgui_gui_await(cl_object idx_obj, cl_object on_obj, cl_object
     return ECL_NIL;
 }
 
+// --- QUIT / EXIT command termination request (slice 3) --------------------------
+// The QUIT / EXIT cador command calls host-request-exit, which (via the installed
+// *cador-exit-hook*) calls this C function. It runs on the DOCUMENT thread, so it
+// must NOT exit the process here (that faults the Qt main thread -- see
+// cadgui-no-exit-off-main-thread); it POSTS QApplication::quit() to the Qt main
+// thread, exactly as the menu Quit action does. g_exitRequests counts the fires
+// (so the headless self-test can observe the request reached C), and
+// g_suppressRealQuit lets that test exercise the full chain without ending the
+// event loop before it can assert.
+static std::atomic<int>  g_exitRequests{0};
+static std::atomic<bool> g_suppressRealQuit{false};
+// Takes the SAVE disposition (a keyword / nil), currently unused -- the save-on-quit
+// semantics are slice 4. A one-argument fixed C function (nargs 1), like
+// cadgui_lisp_fatal: a zero-arg ecl_def_c_function does not dispatch on this ECL.
+extern "C" cl_object cadgui_request_exit(cl_object save) {
+    (void)save;
+    g_exitRequests++;
+    if (!g_suppressRealQuit.load())
+        QMetaObject::invokeMethod(qApp, [] { QApplication::quit(); }, Qt::QueuedConnection);
+    return ECL_NIL;
+}
+
 class MdiCanvas : public QWidget {
 public:
     int idx = 0;
@@ -2327,6 +2349,8 @@ static int run_mdi_live(const std::string &grabPrefix) {
                        (cl_objectfn_fixed)cadgui_console_append, 1);
     ecl_def_c_function(c_string_to_object("CADGUI-GUI-AWAIT"),
                        (cl_objectfn_fixed)cadgui_gui_await, 3);
+    ecl_def_c_function(c_string_to_object("CADGUI-REQUEST-EXIT"),
+                       (cl_objectfn_fixed)cadgui_request_exit, 1);
 
     int argc0 = 0; QApplication app(argc0, nullptr);
     // Pre-size the slot vectors to the 16-document cap and never resize them, so
@@ -2353,6 +2377,18 @@ static int run_mdi_live(const std::string &grabPrefix) {
     // thread) AFTER the windows + console exist, so the driver's logs reach the
     // console and publish has its DocViews.
     eval_str(MDI_LIVE_SETUP);
+    // Install the host exit hook on the SHARED cador host (now that MDI_LIVE_SETUP
+    // created it): QUIT / EXIT -> host-request-exit -> this hook -> cadgui-request-
+    // exit, which posts QApplication::quit() to the Qt main thread. It must be a
+    // host-object slot, not a global special -- the document context threads do not
+    // see a special's global value, but they do see the shared host's slots.
+    // NB cadgui-request-exit is referenced BARE (not cl-user::): the C functions
+    // intern into eval_str's post-setup *package*, exactly as MDI_LIVE_SETUP calls
+    // (cadgui-mdi-publish ...) bare; a cl-user:: qualifier names a different, unbound
+    // symbol and the funcall would be silently swallowed by the command loop.
+    eval_str("(setf (clautolisp.cador:cador-exit-hook "
+             "(clautolisp.cadgui:cadgui-doc-host (aref *mdi-docs* 0))) "
+             "(lambda (h s) (declare (ignore h)) (cadgui-request-exit s)))");
     if (!headless) return app.exec();            // live: real windows on a display
 
     // Headless open/close self-test (CADGUI_MDI_OPENCLOSE): open a THIRD document
@@ -2496,6 +2532,52 @@ static int run_mdi_live(const std::string &grabPrefix) {
                       "cadgui-shell: --mdi quit primsA=%zu (want 2, app survived (quit)) => %s\n",
                       pa, pass ? "PASS" : "FAIL");
                   _exit(pass ? 0 : 1);                     // skip teardown (threads parked)
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
+    // Headless QUIT-command self-test (CADGUI_MDI_QUITCMD): the QUIT / EXIT command,
+    // typed on a DOCUMENT's command line, must fire the host-exit REQUEST through the
+    // *cador-exit-hook* to cadgui-request-exit (g_exitRequests) WITHOUT exiting the
+    // process off the document thread and without aborting the app. g_suppressRealQuit
+    // keeps the request from ending the event loop so we can still assert: draw a line
+    // in doc A, type (command "_QUIT" "_N"), draw a SECOND line; the app must be alive,
+    // doc A must take the second command (2 prims), and the request must have reached C.
+    if (std::getenv("CADGUI_MDI_QUITCMD")) {
+        g_suppressRealQuit.store(true);
+        static int s = 0;
+        QTimer t;
+        auto line = [](int w) {
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        auto typ = [](int w, const char *text) {
+            g_mdiwins[w]->cmd->setText(text);
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            switch (s++) {
+              case 1:  line(0); break;
+              case 3:  g_mdiwins[0]->canvas->feedPoint(0, 0); break;
+              case 5:  g_mdiwins[0]->canvas->feedPoint(5, 5); break;
+              case 7:  typ(0, "(command \"_QUIT\" \"_N\")"); break;  // request, no abort
+              case 9:  line(0); break;                               // doc A still alive
+              case 11: g_mdiwins[0]->canvas->feedPoint(2, 0); break;
+              case 13: g_mdiwins[0]->canvas->feedPoint(2, 6); break;
+              case 20: {
+                  size_t pa;
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); pa = g_mdidocs[0]->prims.size(); }
+                  int req = g_exitRequests.load();
+                  bool pass = (pa == 2) && (req >= 1);
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi quitcmd primsA=%zu exitRequests=%d "
+                      "(want 2 and >=1, app survived QUIT command) => %s\n",
+                      pa, req, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);
               }
               default: break;
             }
