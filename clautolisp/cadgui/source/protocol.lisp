@@ -99,6 +99,47 @@ the pick; this query is the matching read side (cador's entity-grip-points)."
          (entity (clautolisp.cador:cador-last-pick host)))
     (when entity (clautolisp.cador:entity-grip-points entity))))
 
+;;; --- draw preview / rubber-band (cadgui-interactive-ux-pass1 B1) -------
+;;; While a draw command reads its next point (a getpoint is blocked on the
+;;; canvas), the command publishes the PENDING element to the AutoLISP global
+;;; *CADGUI-PREVIEW* so the shell can draw a GHOST that follows the cursor. The
+;;; published value is (KIND p0 p1 ...): KIND a string naming how to rubber-band
+;;; to the cursor, p0.. the committed points so far (AutoLISP points -- plain CL
+;;; lists of numbers). The draw forms (command-draw action strings) setq it right
+;;; before each getpoint; NIL / unbound means no ghost. The shell pulls this once
+;;; when the read blocks (same dynamic context as the getpoint) and, on each
+;;; mouse-move, repaints the committed geometry plus the rubber element to the
+;;; live cursor. g_awaiting gates display, so a stale value never shows.
+;;;
+;;; KINDs the shell understands:
+;;;   SEGMENT  p0            -- a rubber line p0 -> cursor (LINE, the line chain)
+;;;   POLYLINE p0 p1 ... pk  -- the committed chain p0..pk, plus pk -> cursor
+;;;   CIRCLE   centre        -- a ghost circle, radius = distance centre -> cursor
+;;;   ELLIPSE  a1 a2         -- a ghost ellipse on axis a1-a2, the other semi-axis
+;;;                            = distance (midpoint a1 a2) -> cursor
+
+(defparameter +cadgui-preview-symbol+ "*CADGUI-PREVIEW*"
+  "The AutoLISP global the draw forms publish the pending-element preview to.")
+
+(defun cadgui-preview ()
+  "The pending-element preview the active draw command published to the AutoLISP
+global *CADGUI-PREVIEW*, as (KIND (X0 Y0) (X1 Y1) ...) -- KIND a keyword, each
+point a list of two CL doubles -- or NIL when no command is mid-read. The shell
+pulls this when a getpoint blocks and draws the ghost to the cursor (B1)."
+  (let ((sym (clautolisp.autolisp-runtime:find-autolisp-symbol +cadgui-preview-symbol+)))
+    (when (and sym (clautolisp.autolisp-runtime:autolisp-symbol-value-bound-p sym))
+      (let ((val (clautolisp.autolisp-runtime:autolisp-symbol-value sym)))
+        (when (and (consp val) (rest val))
+          (let ((kind (first val)))
+            (cons (intern (string-upcase
+                           (if (typep kind 'clautolisp.autolisp-runtime:autolisp-string)
+                               (clautolisp.autolisp-runtime:autolisp-string-value kind)
+                               (princ-to-string kind)))
+                          :keyword)
+                  (loop for p in (rest val)
+                        when (and (consp p) (numberp (first p)) (numberp (second p)))
+                          collect (list (%df (first p)) (%df (second p)))))))))))
+
 ;;; --- model builders: populate the model via the REAL cador HAL --------
 
 (defun cadgui-add-line (x1 y1 x2 y2 &key (layer "0") color)

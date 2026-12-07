@@ -643,6 +643,86 @@
     (is (= 1 (cadgui-invoke-action :entity-count)))
     (is (equal '(:mline) (cadgui-entity-kinds)))))
 
+;;; cadgui-interactive-ux-pass1 B1: while a draw command reads its next point, it
+;;; publishes the PENDING element to *cadgui-preview* so the shell can draw a ghost
+;;; that follows the cursor. These tests sample (cadgui-preview) from inside the
+;;; input hook -- the same live dynamic context the shell's await runs in -- at each
+;;; getpoint, and assert the published kind + committed points in call order.
+
+(defun %cadgui-preview-trace (action clicks)
+  "Invoke ACTION, feeding CLICKS one per getpoint; at each input-hook call record
+(cadgui-preview) BEFORE returning the click. Returns the recorded previews in call
+order -- the ghost the shell would show before each pick."
+  (let ((trace '()) (remaining clicks))
+    (let ((*cadgui-input-hook*
+            (lambda () (push (cadgui-preview) trace) (pop remaining))))
+      (cadgui-invoke-action action))
+    (nreverse trace)))
+
+(test cadgui-draw-lines-publishes-a-segment-preview-per-pick
+  ;; The LINE chain: no ghost before the first pick, then a SEGMENT anchored at the
+  ;; last committed point before every subsequent pick (rubber-band to the cursor).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let ((trace (%cadgui-preview-trace
+                  :draw-lines
+                  (list (cadgui-point-line 0 0) (cadgui-point-line 5 0)
+                        (cadgui-point-line 5 5) ""))))   ; "" ends the chain
+      (is (equal (list nil
+                       (list :segment (list 0.0d0 0.0d0))
+                       (list :segment (list 5.0d0 0.0d0))
+                       (list :segment (list 5.0d0 5.0d0)))
+                 trace)))))
+
+(test cadgui-draw-circle-publishes-a-circle-preview-anchored-at-the-centre
+  ;; CIRCLE: no ghost while reading the centre, then a CIRCLE anchored at the centre
+  ;; while reading the radius pick (the shell grows the ghost circle to the cursor).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let ((trace (%cadgui-preview-trace
+                  :draw-circle
+                  (list (cadgui-point-line 2 3) (cadgui-point-line 5 3)))))  ; centre, rim
+      (is (equal (list nil (list :circle (list 2.0d0 3.0d0))) trace)))
+    (is (equal '(:circle) (cadgui-entity-kinds)))))      ; and it drew the circle
+
+(test cadgui-draw-polyline-publishes-a-growing-polyline-preview
+  ;; PLINE: the preview is the committed chain so far; empty (no ghost) before the
+  ;; first vertex, then one more committed point each pick.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let ((trace (%cadgui-preview-trace
+                  :draw-polyline
+                  (list (cadgui-point-line 0 0) (cadgui-point-line 4 0)
+                        (cadgui-point-line 4 3) ""))))
+      (is (equal (list nil
+                       (list :polyline (list 0.0d0 0.0d0))
+                       (list :polyline (list 0.0d0 0.0d0) (list 4.0d0 0.0d0))
+                       (list :polyline (list 0.0d0 0.0d0) (list 4.0d0 0.0d0)
+                             (list 4.0d0 3.0d0)))
+                 trace)))))
+
+(test cadgui-draw-ellipse-publishes-segment-then-ellipse-preview
+  ;; ELLIPSE: a SEGMENT ghost of the first axis while reading its far end, then an
+  ;; ELLIPSE ghost on the fixed axis while reading the third (other-axis) point.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let ((trace (%cadgui-preview-trace
+                  :draw-ellipse
+                  (list (cadgui-point-line -5 0) (cadgui-point-line 5 0)
+                        (cadgui-point-line 0 3)))))
+      (is (equal (list nil
+                       (list :segment (list -5.0d0 0.0d0))
+                       (list :ellipse (list -5.0d0 0.0d0) (list 5.0d0 0.0d0)))
+                 trace)))
+    (is (equal '(:ellipse) (cadgui-entity-kinds)))))
+
+(test cadgui-preview-is-nil-when-no-command-is-reading
+  ;; With no draw command mid-read, the preview channel is clear -- the shell shows
+  ;; no ghost.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (is (null (cadgui-preview)))))
+
 (test cadgui-hatch-action-fills-a-closed-boundary
   ;; HATCH is selection-based. Draw a CLOSED rectangle (0,0)-(10,10) -- one closed
   ;; LWPOLYLINE -- then pick it (a click on its bottom edge) and hatch: the rectangle

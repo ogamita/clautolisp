@@ -29,6 +29,7 @@
    #:cadgui-selection
    #:cadgui-selection-geometry
    #:cadgui-grip-points
+   #:cadgui-preview
    ;; System-variable write side (the sysvar-set surface; get-state already
    ;; reports them via cadgui-workspace-sysvars).
    #:cadgui-get-sysvar
