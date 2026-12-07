@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: cadgui-frozen-lib-make-lock-undefined -- build-cadgui-lib.sh fails (%MAKE-LOCK undefined) yet exits 0
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: bug
 #+DEPENDS: cadgui-2-qt6-gui-host
@@ -37,3 +37,46 @@ static-library build.
 2. Find which module calls =%MAKE-LOCK= at load and why its definer is absent
    from (or ordered after it in) the monolithic library; fix, rebuild, and check
    the frozen =--mdi= shell starts.
+
+* Resolution (2026-12-07, 2.5.104)
+
+Root cause confirmed by isolating it from clautolisp entirely: on thalassa's ECL
+24.5.10, =asdf:make-build :bordeaux-threads :type :static-library :monolithic t=
+fails cold with "The function BT2::%MAKE-LOCK is undefined" -- =%MAKE-LOCK= is
+bordeaux-threads-2's ECL lock constructor (=apiv2/impl-ecl.lisp=), and ECL's
+monolithic bundle initialisation forward-references it (the bundle runs a
+top-level init that needs it before =impl-ecl= is initialised in link order).
+Debian's ECL happened to order the bundle init safely, so Linux never hit it,
+which is why the full cadgui lib built here but not on macOS. NOT a missing /
+non-threaded ECL: thalassa's ECL has =:threads=, the =MP= package and
+=mp:make-lock=.
+
+Fix (three macOS issues in the build chain, only the first was in the title):
+
+1. =build-cadgui-lib.lisp= now =(asdf:load-system "clautolisp/cadgui")= BEFORE
+   =asdf:make-build=, so every function -- including =BT2::%MAKE-LOCK= -- is
+   defined in the running image before the monolithic bundle is emitted. Also
+   hardened the driver to =(ext:quit 2)= when =make-build= returns without
+   producing the archive, closing the "prints an init error yet exits 0" hole
+   (to-do #1); the shell script already propagated a non-zero =ecl= exit.
+2. =make-build= names the archive after the primary system, and that name varies
+   by ASDF version -- =clautolisp--cadgui--all-systems.a= on Debian's ECL but
+   =cadgui--all-systems.a= on macOS's. =build-cadgui-lib.sh= now discovers
+   =*all-systems.a= by glob and normalises it to the canonical name =build.sh=
+   links, instead of hardcoding the Debian name (which macOS never produced).
+3. =nm --defined-only= is GNU-only; BSD/macOS =nm= rejects it, so the init-symbol
+   extraction returned empty on macOS. The script now uses plain portable =nm=.
+
+Verified end to end:
+- Linux (Debian ECL 24.5.10): =build-cadgui-lib.sh= green, canonical archive +
+  =cadgui-lib-init.h= produced, exit 0.
+- macOS (thalassa, ECL 24.5.10, isolated worktree + cache, not pjb's tree): the
+  full =clautolisp/cadgui= monolithic lib now BUILDS (the =%MAKE-LOCK= failure is
+  gone), make-build wrote =cadgui--all-systems.a=, the glob normalised it to
+  =clautolisp--cadgui--all-systems.a=, and portable =nm= extracted the
+  =init_lib__...= symbol. (The bordeaux-threads-alone monolithic repro confirmed
+  the root cause: fails cold, succeeds after =load-system=.)
+
+Not retested here: linking + launching the frozen Qt6 =--mdi= shell on macOS
+(needs the Qt6 toolchain on thalassa); the lib + header, the inputs to that link,
+now generate correctly, and the link path is identical to the green Linux one.

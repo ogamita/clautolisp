@@ -30,6 +30,18 @@
               (or (ext:getenv "CADGUI_CLAUTOLISP_DIR") ".")))
        (out  (merge-pathnames "cadgui/shell/" root)))
   (asdf:load-asd (merge-pathnames "clautolisp.asd" root))
+  ;; Load the whole system INTO THE IMAGE before make-build. ECL's monolithic
+  ;; bundle initialisation forward-references BT2::%MAKE-LOCK (bordeaux-threads-2's
+  ;; ECL lock constructor, apiv2/impl-ecl.lisp) when the system is not already
+  ;; loaded, aborting the build with "The function BT2::%MAKE-LOCK is undefined"
+  ;; on some ECL builds -- reproduced on macOS / ECL 24.5.10, where make-build of
+  ;; a monolithic bundle whose closure includes bordeaux-threads fails. Debian's
+  ;; ECL happened to order the bundle init safely, so Linux never hit it. Loading
+  ;; the system first (so every function is defined in the running image before
+  ;; the bundle is emitted) fixes it on both. Verified against bordeaux-threads
+  ;; alone on thalassa: make-build fails cold, succeeds after load-system.
+  (format t "~&build-cadgui-lib: loading clautolisp/cadgui into the image ...~%")
+  (asdf:load-system "clautolisp/cadgui")
   (format t "~&build-cadgui-lib: building the monolithic static library ...~%")
   ;; NB: ECL's monolithic bundle assigns a RANDOMISED init symbol
   ;; (init_lib__<tag>); :init-name is not honoured here. build-cadgui-lib.sh
@@ -38,6 +50,15 @@
                               :type :static-library
                               :monolithic t
                               :move-here out)))
+    ;; Belt-and-suspenders: if make-build somehow returns without producing the
+    ;; archive (e.g. a bundle init error ECL only prints at C level and does not
+    ;; signal to the debugger-hook), fail loudly with a non-zero exit rather than
+    ;; letting the caller see success -- the bug this file documents.
+    (let ((path (if (consp lib) (first lib) lib)))
+      (unless (and path (probe-file path))
+        (format *error-output* "~&build-cadgui-lib: make-build produced no library~%")
+        (finish-output)
+        (ext:quit 2)))
     (format t "~&build-cadgui-lib: wrote ~A~%" lib)))
 (finish-output)
 (ext:quit 0)
