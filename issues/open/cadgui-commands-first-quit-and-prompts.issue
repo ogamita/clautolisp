@@ -80,17 +80,27 @@ command-line behaviour, in the build order pjb chose.
    watching the document "sees nothing". Giving each document its own command-
    prompt/transcript area is the fix, and the "-" projection (slice 2) and the
    BricsCAD prompts (slice 5) both need it -- so it is built in slice 2.
-2. *Per-document command prompt + the "-" prompt projection.* Give each MDI
-   document a command-prompt/transcript line (routed per-document: a console-emit
-   / prompt must carry the document it came from -- the document's context thread
-   knows which). Then detect a leading "-" on a command at dispatch and run it in
-   a "prompt-at-the-command-line" mode: getpoint/getdist/getkword and the option
-   prompts write to and read from that per-document command prompt, with a canvas
-   click still accepted as the point. Keep DCL dialogs as-is (no TUI mapping yet).
-   The substantial piece -- it touches where the get-family's prompt/echo and
-   input routing go (the input bridge + *cadgui-pending-input* + the new per-doc
-   prompt surface). Headless test: a "-LINE" driven entirely from the command
-   channel.
+2. *Per-document command prompt + the "-" prompt projection.* PARTIALLY DONE.
+   - 2a (2.5.120): each MDI document window now has its OWN command-prompt line (a
+     QLabel above its command input). cadgui_gui_await mirrors the document's pick
+     prompt onto that line via a thread-safe queued set-text (doc_set_prompt_line),
+     so the prompt reads at the document it belongs to. Prompt text is still
+     generic ("specify point:"/"select objects:") -- slice 5 carries the command-
+     specific text. All headless --mdi self-tests pass; visual appearance to be
+     confirmed live on thalassa.
+   - 2b (2.5.119): dispatch recognizes a leading "-". cadgui-translate-input-line
+     strips the "-" from a known command and runs the base command, returning a
+     4th PROJECTED value (an explicitly registered "-FOO" still wins). "-LINE" no
+     longer reports "unknown command". %command-name docstring updated. Tests:
+     cadgui-translate-input-line-dash-projects-the-command-ui.
+   REMAINING (deferred to a slice-2c / folded into slice 5): the PROJECTED flag is
+   not yet consumed to change the read behavior -- today "-LINE" runs LINE and the
+   command-line input already works during reads (so you can type coordinates), but
+   the shell does not yet SUPPRESS the GUI crosshair or route the prompt text
+   exclusively to the command line for a projected command, nor is the per-document
+   console-emit/transcript (unknown-command + REPL echo) yet routed per-document
+   (it still lands in the shared trace window). Headless test for a fully
+   command-channel-driven "-LINE" is pending that routing.
 3. *QUIT / EXIT command.* Define QUIT (EXIT alias) in cador as a HOST EXIT REQUEST
    (a host hook, e.g. host-request-exit), NOT a process exit. cadgui's host posts
    the request to the Qt MAIN thread (queued, like menu Quit ->
