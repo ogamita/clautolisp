@@ -513,6 +513,16 @@ cadgui-grip-points (cadgui-interactive-ux-pass1 B3)."
          (entity (clautolisp.cador:cador-last-pick host)))
     (when entity (clautolisp.cador:entity-grip-points entity))))
 
+(defun cadgui-doc-preview (doc)
+  "DOC's pending-element draw preview (its *CADGUI-PREVIEW*), read in DOC's OWN
+namespace, as (KIND (X0 Y0) ...) or NIL. The MDI peer of cadgui-preview: the
+draw form's (setq *CADGUI-PREVIEW* ...) ran in this document's namespace, so the
+MDI driver thread -- whose default context is not a document's -- must read it
+through DOC's context, or the ghost never shows (cadgui-interactive-ux-pass1
+B1, MDI preview fix)."
+  (cadgui-preview (clautolisp.autolisp-runtime:scheduled-context-context
+                   (cadgui-doc-context doc))))
+
 (defun cadgui-workspace-all-finished-p (workspace)
   "True when every document's evaluation thread has finished -- the shell polls
 this to know when a batch of driven work is quiescent."

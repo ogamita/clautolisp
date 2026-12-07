@@ -121,14 +121,25 @@ the pick; this query is the matching read side (cador's entity-grip-points)."
 (defparameter +cadgui-preview-symbol+ "*CADGUI-PREVIEW*"
   "The AutoLISP global the draw forms publish the pending-element preview to.")
 
-(defun cadgui-preview ()
+(defun cadgui-preview (&optional context)
   "The pending-element preview the active draw command published to the AutoLISP
 global *CADGUI-PREVIEW*, as (KIND (X0 Y0) (X1 Y1) ...) -- KIND a keyword, each
 point a list of two CL doubles -- or NIL when no command is mid-read. The shell
-pulls this when a getpoint blocks and draws the ghost to the cursor (B1)."
+pulls this when a getpoint blocks and draws the ghost to the cursor (B1).
+
+CONTEXT, when given (an evaluation-context), reads the global in THAT document's
+namespace. The draw form's (setq *CADGUI-PREVIEW* ...) runs in the current
+document's namespace; the single-document shell reads it back in that same
+(default) context, but the MDI driver thread's default context is NOT a
+document's, so it must pass the document's context (see cadgui-doc-preview) --
+without it the read found the variable unbound and the MDI ghost never showed."
   (let ((sym (clautolisp.autolisp-runtime:find-autolisp-symbol +cadgui-preview-symbol+)))
-    (when (and sym (clautolisp.autolisp-runtime:autolisp-symbol-value-bound-p sym))
-      (let ((val (clautolisp.autolisp-runtime:autolisp-symbol-value sym)))
+    (when sym
+      (multiple-value-bind (val boundp)
+          (if context
+              (clautolisp.autolisp-runtime:lookup-variable sym context)
+              (clautolisp.autolisp-runtime:lookup-variable sym))
+       (when boundp
         (when (and (consp val) (rest val))
           (let ((kind (first val)))
             (cons (intern (string-upcase
@@ -138,7 +149,7 @@ pulls this when a getpoint blocks and draws the ghost to the cursor (B1)."
                           :keyword)
                   (loop for p in (rest val)
                         when (and (consp p) (numberp (first p)) (numberp (second p)))
-                          collect (list (%df (first p)) (%df (second p)))))))))))
+                          collect (list (%df (first p)) (%df (second p))))))))))))
 
 ;;; --- model builders: populate the model via the REAL cador HAL --------
 

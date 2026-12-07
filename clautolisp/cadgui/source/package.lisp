@@ -123,6 +123,7 @@
    #:cadgui-doc-extents
    #:cadgui-doc-selection-geometry
    #:cadgui-doc-grip-points
+   #:cadgui-doc-preview
    #:cadgui-workspace-all-finished-p
    #:cadgui-close-document
    #:cadgui-workspace-document-keys

@@ -247,10 +247,9 @@ struct PreviewSpec {
     std::string kind;                     // "" (none), SEGMENT, POLYLINE, CIRCLE, ELLIPSE
     std::vector<QPointF> pts;             // the committed WORLD points so far
 };
-// MUST be called on a CL-owning thread inside the draw form's context.
-static PreviewSpec pull_preview() {
+// Turn a (KIND (X0 Y0) ...) preview s-expr into a PreviewSpec.
+static PreviewSpec parse_preview_spec(cl_object spec) {
     PreviewSpec pv;
-    cl_object spec = eval_str("(clautolisp.cadgui:cadgui-preview)");
     if (spec == ECL_NIL) return pv;
     pv.kind = lisp_string(cl_symbol_name(ecl_car(spec)));
     for (cl_object q = ecl_cdr(spec); q != ECL_NIL; q = ecl_cdr(q)) {
@@ -259,6 +258,21 @@ static PreviewSpec pull_preview() {
                                  ecl_to_double(ecl_car(ecl_cdr(pt)))));
     }
     return pv;
+}
+// MUST be called on a CL-owning thread inside the draw form's context.
+// Single-document shell: reads *cadgui-preview* in the default context.
+static PreviewSpec pull_preview() {
+    return parse_preview_spec(eval_str("(clautolisp.cadgui:cadgui-preview)"));
+}
+// MDI: read document IDX's *cadgui-preview* in ITS OWN namespace. The draw
+// form set the global in the document's namespace, but the driver thread's
+// default context is not a document's, so pull_preview() read it unbound and
+// the ghost never showed -- cadgui-doc-preview resolves it in DOC's context.
+static PreviewSpec pull_doc_preview(int idx) {
+    char form[96];
+    std::snprintf(form, sizeof form,
+                  "(clautolisp.cadgui:cadgui-doc-preview (aref *mdi-docs* %d))", idx);
+    return parse_preview_spec(eval_str(form));
 }
 static std::mutex   g_previewMutex;
 static PreviewSpec  g_preview;                        // single-document shell
@@ -1442,9 +1456,11 @@ static cl_object cadgui_gui_await(cl_object idx_obj, cl_object on_obj, cl_object
     g_docSelecting[idx].store(sel_obj != ECL_NIL);
     // Pull (or clear) this document's pending-element preview (B1). Called from the
     // driver thread -- a CL-owning thread -- just as the document parks at the
-    // getpoint whose form set *cadgui-preview*, so the re-entrant eval is safe and
-    // the value is this document's (documents share the one session namespace).
-    storeDocPreview(idx, on ? pull_preview() : PreviewSpec());
+    // getpoint whose form set *cadgui-preview*, so the re-entrant eval is safe.
+    // Each document has its OWN namespace, so read through THIS document's context
+    // (pull_doc_preview) -- the driver thread's default context would read the
+    // global unbound and the ghost would never show.
+    storeDocPreview(idx, on ? pull_doc_preview(idx) : PreviewSpec());
     bool was = g_docAwait[idx].exchange(on);
     if (was != on && idx < (int)g_mdidocs.size() && g_mdidocs[idx] && g_mdidocs[idx]->canvas) {
         QWidget *c = g_mdidocs[idx]->canvas;

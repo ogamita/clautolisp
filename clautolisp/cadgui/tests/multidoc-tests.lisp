@@ -57,6 +57,45 @@
              (is (= 20.0 (first (second br)))) (is (= 20.0 (second (second br))))))
       (cadgui-workspace-shutdown ws))))
 
+(test cadgui-doc-preview-reads-each-documents-own-namespace
+  ;; B1 MDI fix: a draw form publishes *CADGUI-PREVIEW* in the DOCUMENT's
+  ;; namespace. While a document parks at its next getpoint, the driver thread
+  ;; must read it through THAT document's context (cadgui-doc-preview) -- the
+  ;; driver thread's default context is not a document's, so plain cadgui-preview
+  ;; found it unbound and the live MDI ghost never showed. A sets a SEGMENT
+  ;; preview after its first point; B sets none. Each reads only its own.
+  (let* ((ws (cadgui-make-workspace))
+         (da (cadgui-open-document ws :a
+               (lambda (h)
+                 (host-getpoint h nil)              ; point 1 (served below)
+                 (cadgui-document-run-command
+                  h "(setq *cadgui-preview* (list \"SEGMENT\" (list 3.0 4.0)))")
+                 (host-getpoint h nil))))           ; point 2 -- parks, preview live
+         (db (cadgui-open-document ws :b
+               (lambda (h)
+                 (host-getpoint h nil)
+                 (host-getpoint h nil)))))
+    (unwind-protect
+         (let ((na (cadgui-workspace-start ws da))
+               (nb (cadgui-workspace-start ws db)))
+           (is (eq :park (first na)))
+           (is (eq :park (first nb)))
+           (cadgui-doc-supply-point da 3 4)
+           (setf na (cadgui-workspace-serve ws na))   ; A -> parks at point 2
+           (cadgui-doc-supply-point db 0 0)
+           (setf nb (cadgui-workspace-serve ws nb))   ; B -> parks at point 2
+           (is (eq :park (first na)))
+           (is (eq :park (first nb)))
+           ;; A's own namespace carries the SEGMENT; read through its context.
+           (let ((pv (cadgui-doc-preview da)))
+             (is (not (null pv)))
+             (is (eq :segment (first pv)))
+             (is (= 3.0d0 (first (second pv))))
+             (is (= 4.0d0 (second (second pv)))))
+           ;; B never published one: its namespace reads nil (per-document).
+           (is (null (cadgui-doc-preview db))))
+      (cadgui-workspace-shutdown ws))))
+
 (test cadgui-workspace-run-drives-both-documents-each-drawing-in-its-own-model
   ;; The unattended batch driver: pre-supply each document's corner points, run
   ;; the workspace to quiescence, and confirm each document drew its OWN line in
