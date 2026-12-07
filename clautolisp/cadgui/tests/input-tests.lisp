@@ -101,3 +101,91 @@
     (is (member :line (cadgui-entity-kinds)))        ; the pre-drawn line
     (is (member :circle (cadgui-entity-kinds)))      ; and the command's circle at the getpoint
     (is (= 1 (length (cadgui-selection))))))         ; the entsel recorded the picked line
+
+;;;; cadgui-interactive-ux-pass1 A1: bare command names dispatch as commands.
+
+(test cadgui-translate-blank-line-is-empty
+  (multiple-value-bind (source kind) (cadgui-translate-input-line "   ")
+    (is (null source))
+    (is (eq :empty kind))))
+
+(test cadgui-translate-paren-form-is-lisp-unchanged
+  (multiple-value-bind (source kind) (cadgui-translate-input-line "(+ 1 2)")
+    (is (eq :lisp kind))
+    (is (string= "(+ 1 2)" source))))
+
+(test cadgui-translate-quote-form-is-lisp
+  (multiple-value-bind (source kind) (cadgui-translate-input-line "'foo")
+    (is (eq :lisp kind))
+    (is (string= "'foo" source))))
+
+(test cadgui-translate-bang-strips-to-lisp
+  ;; !x echoes a lisp value; the bang marks lisp and is stripped.
+  (multiple-value-bind (source kind) (cadgui-translate-input-line "!x")
+    (is (eq :lisp kind))
+    (is (string= "x" source))))
+
+(test cadgui-translate-bare-known-command-dispatches-interactive-form
+  ;; LINE RET -> the interactive :draw-lines action form (reads points via
+  ;; getpoint), NOT the symbol LINE. The form must be a canvas-reading command.
+  (multiple-value-bind (source kind name) (cadgui-translate-input-line "LINE")
+    (is (eq :command kind))
+    (is (string= "LINE" name))
+    (is (stringp source))
+    (is (search "getpoint" source))               ; it reads points from the canvas
+    (is (search "LINE" source))))
+
+(test cadgui-translate-strips-underscore-prefix
+  ;; _LINE (the non-localized spelling) dispatches exactly like LINE.
+  (multiple-value-bind (source kind name) (cadgui-translate-input-line "_LINE")
+    (is (eq :command kind))
+    (is (string= "LINE" name))
+    (is (search "getpoint" source))))
+
+(test cadgui-translate-command-with-args-is-scripted
+  ;; LINE with supplied tokens becomes a scripted (command "LINE" "0,0" "10,10").
+  (multiple-value-bind (source kind name)
+      (cadgui-translate-input-line "LINE 0,0 10,10")
+    (is (eq :command kind))
+    (is (string= "LINE" name))
+    (is (string= "(command \"LINE\" \"0,0\" \"10,10\")" source))))
+
+(test cadgui-translate-bare-circle-reads-centre-and-radius
+  (multiple-value-bind (source kind) (cadgui-translate-input-line "CIRCLE")
+    (is (eq :command kind))
+    (is (search "CIRCLE" source))
+    (is (search "getdist" source))))               ; centre getpoint + radius getdist
+
+(test cadgui-translate-unknown-command-is-flagged
+  (multiple-value-bind (source kind name)
+      (cadgui-translate-input-line "NOSUCHCMD")
+    (is (eq :unknown kind))
+    (is (null source))
+    (is (string= "NOSUCHCMD" name))))
+
+(test cadgui-translate-number-token-is-lisp
+  ;; A bare data token (a number) is not a command: evaluate it as lisp.
+  (multiple-value-bind (source kind) (cadgui-translate-input-line "3.14")
+    (is (eq :lisp kind))
+    (is (string= "3.14" source))))
+
+(test cadgui-bare-line-command-draws-through-the-action
+  ;; End to end: typing LINE at the command line (the :eval-command action) and
+  ;; then clicking two points + Enter draws ONE line segment through the real
+  ;; engine -- the bare-command dispatch wired to the interactive :draw-lines form.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((clicks (list (cadgui-point-line 0 0)         ; first point
+                         (cadgui-point-line 5 5)))         ; second point; then nil ends
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :eval-command "LINE"))
+    (is (= 1 (cadgui-entity-count)))                 ; one segment drawn
+    (is (equal '(:line) (cadgui-entity-kinds)))))
+
+(test cadgui-command-name-table-entries-resolve-to-registered-actions
+  ;; Every command-name alias must point at a registered action that carries an
+  ;; interactive gui-command form, else the bare command would silently no-op.
+  (dolist (entry *cadgui-command-actions*)
+    (let ((a (gethash (cdr entry) *cadgui-actions*)))
+      (is (not (null a)))                            ; the action id is registered
+      (is (not (null (clautolisp.cadgui::action-gui-command a)))))))  ; and has a form

@@ -155,6 +155,8 @@
    #:cador-close-document
    #:*cador-command-ui-hook*
    #:cador-command-names
+   #:cador-command-name
+   #:cador-known-command-p
    ;; Class hierarchy
    #:cador
    #:make-cador

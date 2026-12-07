@@ -98,6 +98,86 @@ structured self-description an AI driver reads to discover what is possible."
       (list :id (action-id a) :category (action-category a)
             :doc (action-doc a) :params (action-params a)))))
 
+;;; --- command-line input translation (bare command names dispatch as commands) -
+;;;
+;;; A CAD command line is NOT a lisp REPL: typing LINE<Enter> must START the LINE
+;;; command, not evaluate the symbol LINE. cador's (command ...) is token-based --
+;;; (command "LINE") with no tokens draws nothing -- so a bare known DRAW command
+;;; dispatches the INTERACTIVE action form (the one the menu feeds, which reads its
+;;; points via getpoint and parks on the canvas). A line beginning with ( ' or ! is
+;;; a lisp expression; a first token that is neither lisp nor a known command is an
+;;; "unknown command". cadgui-2-qt6-gui-host / cadgui-interactive-ux-pass1 (A1).
+
+(defparameter *cadgui-command-actions*
+  '(("LINE" . :draw-lines) ("PLINE" . :draw-polyline) ("POLYLINE" . :draw-polyline)
+    ("CIRCLE" . :draw-circle) ("ARC" . :draw-arc)
+    ("RECTANG" . :draw-rectangle) ("RECTANGLE" . :draw-rectangle)
+    ("POLYGON" . :draw-polygon) ("ELLIPSE" . :draw-ellipse) ("SPLINE" . :draw-spline)
+    ("DONUT" . :draw-donut) ("DOUGHNUT" . :draw-donut) ("SOLID" . :draw-solid)
+    ("MLINE" . :draw-mline) ("POINT" . :draw-point)
+    ("TEXT" . :draw-text) ("DTEXT" . :draw-text) ("MTEXT" . :draw-mtext)
+    ("HATCH" . :hatch) ("BHATCH" . :hatch) ("HATCHEDIT" . :hatchedit)
+    ("BOUNDARY" . :boundary) ("BPOLY" . :boundary)
+    ("DIMLINEAR" . :dim-linear) ("DIMALIGNED" . :dim-aligned)
+    ("DIMANGULAR" . :dim-angular) ("DIMRADIUS" . :dim-radius)
+    ("DIMDIAMETER" . :dim-diameter) ("DIMCENTER" . :dim-center)
+    ("DIMORDINATE" . :dim-ordinate)
+    ("LEADER" . :leader) ("QLEADER" . :qleader) ("MLEADER" . :mleader))
+  "Command name (UPPERCASE) -> the cadgui action id whose interactive AutoLISP form
+starts that command reading its input from the canvas. A bare command name on the
+command line dispatches this form. The seed of the eventual PGP alias table.")
+
+(defun %cadgui-split-tokens (string)
+  "Whitespace-split STRING into its non-empty tokens."
+  (let ((tokens '()) (start nil) (len (length string)))
+    (dotimes (i len)
+      (let ((ws (member (char string i) '(#\Space #\Tab #\Newline #\Return))))
+        (cond ((and ws start) (push (subseq string start i) tokens) (setf start nil))
+              ((and (not ws) (null start)) (setf start i)))))
+    (when start (push (subseq string start) tokens))
+    (nreverse tokens)))
+
+(defun cadgui-translate-input-line (line)
+  "Translate a raw command-line INPUT string into the AutoLISP SOURCE to evaluate.
+Returns (values SOURCE KIND NAME):
+ - :empty   -- blank line; SOURCE nil.
+ - :lisp    -- a lisp expression (LINE began with ( ' or !); SOURCE is it (for !
+   the bang is stripped), or a first token that reads as data (a number/point).
+ - :command -- a command line; SOURCE is the AutoLISP that runs it: the interactive
+   action form for a bare known draw command, else (command \"NAME\" arg ...). NAME
+   is the command name.
+ - :unknown -- a bare first token that is neither lisp nor a known command; SOURCE
+   nil, NAME the normalised token."
+  (let ((s (string-trim '(#\Space #\Tab #\Newline #\Return) line)))
+    (cond
+      ((zerop (length s)) (values nil :empty nil))
+      ((find (char s 0) "('") (values s :lisp nil))
+      ((char= (char s 0) #\!)
+       (values (string-trim '(#\Space #\Tab) (subseq s 1)) :lisp nil))
+      (t
+       (let* ((tokens (%cadgui-split-tokens s))
+              (name (clautolisp.cador:cador-command-name (first tokens))))
+         (cond
+           ((null name) (values s :lisp nil)) ; a number / point / data token -> lisp
+           ((clautolisp.cador:cador-known-command-p (first tokens))
+            (if (rest tokens)
+                (values (format nil "(command ~S~{ ~S~})" name (rest tokens))
+                        :command name)
+                (let* ((id (cdr (assoc name *cadgui-command-actions* :test #'string=)))
+                       (a (and id (gethash id *cadgui-actions*)))
+                       (guicmd (and a (action-gui-command a))))
+                  (if guicmd
+                      (values (funcall guicmd) :command name)
+                      (values (format nil "(command ~S)" name) :command name)))))
+           (t (values nil :unknown name))))))))
+
+(defun cadgui-report-unknown-command (name &optional (stream *standard-output*))
+  "Report an unknown command NAME on STREAM, AutoCAD-style. A3 routes
+*standard-output* to the console; until then this reaches the terminal."
+  (fresh-line stream)
+  (format stream "Unknown command \"~A\".~%" name)
+  (values))
+
 ;;; --- the built-in actions: the existing cadgui operations, registered once ---
 
 ;; The AutoLISP a Draw-menu action issues. Factored so the single-session fn and
@@ -568,10 +648,19 @@ hatch; _P then the three values restyle it.")
                   (format nil "(command \"CIRCLE\" \"~A,~A\" \"~A\")" cx cy r)))
   (cadgui-register-action
    :eval-command :category :script
-   :doc "Evaluate STRING as AutoLISP against the active drawing; returns the new scene entity count."
-   :params '((string string "an AutoLISP form to evaluate"))
-   :fn (lambda (string) (cadgui-eval-command string))
-   ;; feedable: the command TEXT a document runs IS the string argument.
+   :doc "Evaluate STRING as a command line against the active drawing: a bare
+command name (LINE) starts that command interactively, a lisp form is evaluated,
+an unknown command is reported. Returns the new scene entity count."
+   :params '((string string "a command name or an AutoLISP form"))
+   :fn (lambda (string)
+         (multiple-value-bind (source kind name)
+             (cadgui-translate-input-line string)
+           (case kind
+             (:empty (cadgui-entity-count))
+             (:unknown (cadgui-report-unknown-command name) (cadgui-entity-count))
+             (t (cadgui-eval-command source)))))
+   ;; feedable: the command TEXT a document runs IS the string argument; the
+   ;; document's own loop (cadgui-document-run-command) translates it there.
    :gui-command (lambda (string) string))
   (cadgui-register-action
    :entity-count :category :query

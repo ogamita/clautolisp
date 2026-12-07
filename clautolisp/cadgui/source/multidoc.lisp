@@ -446,15 +446,20 @@ Unlike cadgui-eval-command (which spins a FRESH session with no scheduler, so
 its getpoint would read synchronously), this reuses the CURRENT evaluation
 context -- the one the scheduler installed -- so the whole get-family parks
 cooperatively and the document interleaves with its siblings."
-  (let* ((ctx (clautolisp.autolisp-runtime:current-evaluation-context))
-         (dialect (clautolisp.autolisp-reader:autolisp-dialect-strict))
-         (options (clautolisp.autolisp-runtime:derive-reader-options-for-dialect
-                   dialect :source-name "<cadgui>"))
-         (forms (clautolisp.autolisp-runtime:read-runtime-from-string string :options options)))
-    (clautolisp.autolisp-builtins-core:install-core-builtins)
-    (clautolisp.autolisp-runtime:set-runtime-session-host
-     (clautolisp.autolisp-runtime:evaluation-context-session ctx) host)
-    (clautolisp.autolisp-runtime:autolisp-eval-progn forms ctx)))
+  (multiple-value-bind (source kind name) (cadgui-translate-input-line string)
+    (case kind
+      (:empty nil)
+      (:unknown (cadgui-report-unknown-command name) nil)
+      (t
+       (let* ((ctx (clautolisp.autolisp-runtime:current-evaluation-context))
+              (dialect (clautolisp.autolisp-reader:autolisp-dialect-strict))
+              (options (clautolisp.autolisp-runtime:derive-reader-options-for-dialect
+                        dialect :source-name "<cadgui>"))
+              (forms (clautolisp.autolisp-runtime:read-runtime-from-string source :options options)))
+         (clautolisp.autolisp-builtins-core:install-core-builtins)
+         (clautolisp.autolisp-runtime:set-runtime-session-host
+          (clautolisp.autolisp-runtime:evaluation-context-session ctx) host)
+         (clautolisp.autolisp-runtime:autolisp-eval-progn forms ctx))))))
 
 (defun cadgui-document-command-loop (host &optional after-command)
   "A document's interactive command loop (its thunk): read a command line from

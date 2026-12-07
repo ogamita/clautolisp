@@ -997,6 +997,19 @@ tokens it did not consume.")
   (sort (loop for name being the hash-keys of *cador-commands* collect name)
         #'string<))
 
+(defun cador-command-name (token)
+  "The normalized (upcased, \"_\"/\".\"-stripped) command name of TOKEN, or NIL
+when TOKEN reads as data (a number, a point, RETURN, PAUSE) rather than a command
+name. The public face of %command-name, for a command-line front end that must
+tell a command name from a typed lisp value."
+  (%command-name token))
+
+(defun cador-known-command-p (token)
+  "True when TOKEN names a command the engine knows (so a command-line front end
+should dispatch it as a command, not evaluate it as a lisp symbol)."
+  (let ((name (%command-name token)))
+    (and name (gethash name *cador-commands*) t)))
+
 (define-cador-command "LINE"   '%cmd-line)
 (define-cador-command "CIRCLE" '%cmd-circle)
 (define-cador-command "TEXT"   '%cmd-text)
