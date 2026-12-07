@@ -7,6 +7,7 @@
                 #:cadgui-display-list #:cadgui-extents #:cadgui-entity-count
                 #:cadgui-entity-kinds #:cadgui-entity-z-values #:cadgui-entity-hatch-patterns
                 #:cadgui-regen-serial #:cadgui-selection #:cadgui-selection-geometry
+                #:cadgui-grip-points
                 #:cadgui-get-sysvar #:cadgui-set-sysvar
                 #:cadgui-invoke-action #:cadgui-list-actions #:cadgui-describe-action
                 #:cadgui-unknown-action #:cadgui-register-action #:*cadgui-actions*

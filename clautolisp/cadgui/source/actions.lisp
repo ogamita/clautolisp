@@ -212,6 +212,14 @@ LEADER with an MTEXT annotation.")
   "The :mleader action's AutoLISP: MLEADER reading the arrowhead point and the landing
 point (getpoint x2) then the annotation string (getstring); draws a MULTILEADER
 (AcDbMLeader) with a straight leader, a horizontal dogleg and MTEXT content.")
+(defparameter +cadgui-grip-stretch-command+
+  "(command \"CLAL-GRIPEDIT\" (entsel) (getpoint))"
+  "The :grip-stretch action's AutoLISP: CLAL-GRIPEDIT reads the picked entity
+and the grip under the pick (entsel), then the destination (getpoint); it drags
+that grip there -- an endpoint/vertex grip relocates the defining point, the
+midpoint/centre grip translates the entity, a circle/arc quadrant grip resets the
+radius. Reuses cador's %cmd-gripedit + entity-grip-points. The grip gesture needs
+no new canvas machinery: entsel and getpoint are ordinary picks.")
 (defparameter +cadgui-draw-point-command+
   "(command \"POINT\" (getpoint))"
   "The :draw-point action's AutoLISP: POINT reading one location (getpoint) and placing
@@ -757,6 +765,12 @@ hatch; _P then the three values restyle it.")
   ;; opens the interactive object-SELECTION loop (clicks pick one entity; a
   ;; window/crossing rubber-band box picks many), then applies its transform,
   ;; reusing cador's %cmd-* + %command-selection over the built selection set SS.
+  (cadgui-register-action
+   :grip-stretch :category :modify
+   :doc "Start the interactive grip stretch on the active drawing: pick an entity near one of its grips (entsel), then a destination (getpoint). The grip nearest the pick is dragged there -- an endpoint/vertex grip relocates that defining point, the midpoint/centre grip translates the entity, a circle/arc quadrant grip resets the radius. Reuses cador's CLAL-GRIPEDIT. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-grip-stretch-command+))
+   :gui-command (lambda () +cadgui-grip-stretch-command+))
   (cadgui-register-action
    :move :category :modify
    :doc "Start the interactive MOVE command on the active drawing: select objects (click to pick, or drag a window/crossing box), then a base point and destination (getpoint) translate them by their displacement. Returns the new scene entity count."

@@ -90,6 +90,15 @@ NIL."
 of cadgui-selection-geometry)."
   (mapcar #'second (cadgui-selection-geometry)))
 
+(defun cadgui-grip-points ()
+  "The grips of the current GUI selection (the entity last picked by entsel), as
+a list of (ROLE X Y) -- ROLE one of :VERTEX, :MOVE, :RADIUS -- for the shell to
+draw the grip handles, or NIL. The :grip-stretch action drags the grip nearest
+the pick; this query is the matching read side (cador's entity-grip-points)."
+  (let* ((host (cadgui-session-host (cadgui-session-or-start)))
+         (entity (clautolisp.cador:cador-last-pick host)))
+    (when entity (clautolisp.cador:entity-grip-points entity))))
+
 ;;; --- model builders: populate the model via the REAL cador HAL --------
 
 (defun cadgui-add-line (x1 y1 x2 y2 &key (layer "0") color)

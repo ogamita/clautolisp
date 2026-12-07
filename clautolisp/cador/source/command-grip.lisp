@@ -1,0 +1,124 @@
+;;;; cador grip editing -- the CLAL-GRIPEDIT clautolisp extension command and
+;;;; the entity grip-point model behind it (cadgui-action-layer.issue, design
+;;;; point 1 "grips").
+;;;;
+;;;; Vendors edit grips interactively and expose no grip command; clautolisp
+;;;; models grips explicitly so the cadgui grip gesture can route a grip stretch
+;;;; through the one action layer, exactly like every other state mutation. A
+;;;; grip has a ROLE that says how dragging it edits the entity:
+;;;;
+;;;;   :vertex  relocate the defining point under the grip (a line/polyline
+;;;;            endpoint or vertex, a POINT) to the destination.
+;;;;   :move    translate the whole entity by (destination - grip) -- the line
+;;;;            midpoint grip, a circle/arc centre, a text/insert insertion.
+;;;;   :radius  reset a circle/arc radius to the distance centre->destination
+;;;;            (the quadrant grips).
+;;;;
+;;;; CLAL-GRIPEDIT <entity> <destination>: the entity comes from an ENTSEL whose
+;;;; pick point also chooses the grip (the grip nearest the click); the
+;;;; destination is where that grip is dragged. The cadgui :grip-stretch action
+;;;; is simply (command "CLAL-GRIPEDIT" (entsel) (getpoint)), so the grip gesture
+;;;; reuses the ordinary entsel + getpoint picks with no new canvas machinery.
+
+(in-package #:clautolisp.cador)
+
+(defun entity-grip-points (entity)
+  "The grips of ENTITY as a list of (ROLE X Y): ROLE is :VERTEX, :MOVE or
+:RADIUS (see the file header). NIL when ENTITY has no grips."
+  (let ((kind (entity-handle-kind entity)))
+    (case kind
+      (:line
+       (let ((a (%entity-group-value entity 10)) (b (%entity-group-value entity 11)))
+         (when (and (consp a) (consp b))
+           (let ((ax (%num (first a))) (ay (%num (second a)))
+                 (bx (%num (first b))) (by (%num (second b))))
+             (list (list :vertex ax ay)
+                   (list :vertex bx by)
+                   (list :move (* 0.5d0 (+ ax bx)) (* 0.5d0 (+ ay by))))))))
+      (:lwpolyline
+       (loop for pair in (entity-handle-data entity)
+             when (and (consp pair) (group-code-equal-p (car pair) 10) (consp (cdr pair)))
+               collect (list :vertex (%num (first (cdr pair))) (%num (second (cdr pair))))))
+      (:circle
+       (let ((c (%entity-group-value entity 10))
+             (r (%num (or (%entity-group-value entity 40) 0.0d0))))
+         (when (consp c)
+           (let ((cx (%num (first c))) (cy (%num (second c))))
+             (list (list :move cx cy)
+                   (list :radius (+ cx r) cy)
+                   (list :radius cx (+ cy r))
+                   (list :radius (- cx r) cy)
+                   (list :radius cx (- cy r)))))))
+      (:arc
+       (let ((c (%entity-group-value entity 10))
+             (r (%num (or (%entity-group-value entity 40) 0.0d0))))
+         (when (consp c)
+           (let ((cx (%num (first c))) (cy (%num (second c))))
+             (list (list :move cx cy)
+                   (list :radius (+ cx r) cy))))))
+      (:point
+       (let ((p (%entity-group-value entity 10)))
+         (when (consp p) (list (list :vertex (%num (first p)) (%num (second p)))))))
+      ((:text :mtext :attrib :attdef :insert)
+       (let ((p (%entity-group-value entity 10)))
+         (when (consp p) (list (list :move (%num (first p)) (%num (second p)))))))
+      (t
+       (let ((p (%entity-group-value entity 10)))
+         (when (consp p) (list (list :move (%num (first p)) (%num (second p))))))))))
+
+(defun %grip-nearest (entity pick)
+  "The (ROLE X Y) grip of ENTITY nearest the picked point PICK, or NIL."
+  (let ((grips (entity-grip-points entity)))
+    (when (and grips (consp pick))
+      (let ((px (%num (first pick))) (py (%num (second pick)))
+            (best nil) (bestd nil))
+        (dolist (g grips best)
+          (let ((d (+ (expt (- (second g) px) 2) (expt (- (third g) py) 2))))
+            (when (or (null bestd) (< d bestd)) (setf best g bestd d))))))))
+
+(defun %apply-grip (entity grip dest)
+  "Move GRIP (ROLE X Y) of ENTITY to DEST (a point), by GRIP's role."
+  (let ((role (first grip)) (gx (second grip)) (gy (third grip))
+        (dx (%num (first dest))) (dy (%num (second dest))))
+    (ecase role
+      (:move (%entity-translate entity (- dx gx) (- dy gy) 0.0d0))
+      (:radius
+       (let ((c (%entity-group-value entity 10)))
+         (when (consp c)
+           (%entity-set-group entity 40
+                              (%vlen (list (- dx (%num (first c))) (- dy (%num (second c)))))))))
+      (:vertex
+       ;; Relocate the defining-point group (10/11) whose value is nearest the
+       ;; grip -- on a LWPOLYLINE that is the one vertex the grip belongs to.
+       (let ((best nil) (bestd nil))
+         (dolist (pair (entity-handle-data entity))
+           (when (and (consp pair)
+                      (member (car pair) '(10 11) :test #'group-code-equal-p)
+                      (consp (cdr pair)))
+             (let ((d (+ (expt (- (%num (first (cdr pair))) gx) 2)
+                         (expt (- (%num (second (cdr pair))) gy) 2))))
+               (when (or (null bestd) (< d bestd)) (setf best pair bestd d)))))
+         (when best
+           (setf (cdr best)
+                 (if (cddr (cdr best))
+                     (list dx dy (%num (third (cdr best))))
+                     (list dx dy)))))))))
+
+(defun %cmd-gripedit (host tokens)
+  "CLAL-GRIPEDIT <entity> <destination>: stretch the entity's grip nearest the
+ENTSEL pick to the destination (see the file header)."
+  (multiple-value-bind (entity pick)
+      (if (%entsel-token-p (first tokens))
+          (%entsel-entity host (first tokens))
+          (let ((p (%command-token-point (first tokens))))
+            (values (and p (%pick-entity host p)) p)))
+    (when (and entity pick)
+      (pop tokens)
+      (let ((dest (%command-token-point (first tokens))))
+        (when dest
+          (pop tokens)
+          (let ((grip (%grip-nearest entity pick)))
+            (when grip (%apply-grip entity grip dest)))))))
+  tokens)
+
+(define-cador-command "CLAL-GRIPEDIT" '%cmd-gripedit)

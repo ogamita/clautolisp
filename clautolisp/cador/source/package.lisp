@@ -189,6 +189,7 @@
    #:entity-handle-layer
    #:entity-handle-data
    #:entity-handle-deleted-p
+   #:entity-grip-points
    #:pickset
    #:make-pickset
    #:pickset-id

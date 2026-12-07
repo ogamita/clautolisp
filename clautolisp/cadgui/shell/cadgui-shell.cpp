@@ -618,6 +618,8 @@ private:
         QAction *aCircleDlg = draw->addAction("Circle by &Parameters...");  // dialog/add-circle
         QObject::connect(aCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
         QMenu *modify = mb->addMenu("&Modify");
+        QAction *aGrip = modify->addAction("Grip &Stretch");     // menu/Modify/Grip Stretch -> :grip-stretch
+        QObject::connect(aGrip, &QAction::triggered, this, [] { post_action(":grip-stretch"); });
         QAction *aMove = modify->addAction("&Move");             // menu/Modify/Move -> :move
         QObject::connect(aMove, &QAction::triggered, this, [] { post_action(":move"); });
         QAction *aErase = modify->addAction("&Erase");           // menu/Modify/Erase -> :erase
@@ -764,6 +766,8 @@ private:
         QAction *rCircleDlg = tb->addAction("Circle...");  // dialog/add-circle
         QObject::connect(rCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
         tb->addSeparator();
+        QAction *rGrip = tb->addAction("Grip Stretch");    // ribbon/Modify/Grip Stretch -> :grip-stretch
+        QObject::connect(rGrip, &QAction::triggered, this, [] { post_action(":grip-stretch"); });
         QAction *rMove = tb->addAction("Move");            // ribbon/Modify/Move -> :move
         QObject::connect(rMove, &QAction::triggered, this, [] { post_action(":move"); });
         QAction *rErase = tb->addAction("Erase");          // ribbon/Modify/Erase -> :erase
@@ -1620,6 +1624,8 @@ private:
         QAction *aCircleDlg = draw->addAction("Circle by &Parameters...");  // mdi-dialog/add-circle
         QObject::connect(aCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
         QMenu *modify = mb->addMenu("&Modify");
+        QAction *aGrip = modify->addAction("Grip &Stretch");    // mdi-menu/Modify/Grip Stretch -> :grip-stretch
+        QObject::connect(aGrip, &QAction::triggered, this, [this] { postDocAction(":grip-stretch"); });
         QAction *aMove = modify->addAction("&Move");            // mdi-menu/Modify/Move -> :move
         QObject::connect(aMove, &QAction::triggered, this, [this] { postDocAction(":move"); });
         QAction *aErase = modify->addAction("&Erase");          // mdi-menu/Modify/Erase -> :erase
@@ -1765,6 +1771,8 @@ private:
         QAction *rCircleDlg = tb->addAction("Circle..."); // mdi-dialog/add-circle
         QObject::connect(rCircleDlg, &QAction::triggered, this, [this] { openAddCircleDialog(); });
         tb->addSeparator();
+        QAction *rGrip = tb->addAction("Grip Stretch"); // mdi-ribbon/Modify/Grip Stretch -> :grip-stretch
+        QObject::connect(rGrip, &QAction::triggered, this, [this] { postDocAction(":grip-stretch"); });
         QAction *rMove = tb->addAction("Move");         // mdi-ribbon/Modify/Move -> :move
         QObject::connect(rMove, &QAction::triggered, this, [this] { postDocAction(":move"); });
         QAction *rErase = tb->addAction("Erase");       // mdi-ribbon/Modify/Erase -> :erase

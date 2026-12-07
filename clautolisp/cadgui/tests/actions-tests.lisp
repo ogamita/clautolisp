@@ -744,6 +744,48 @@
       (is (eq :mleader (cdr (assoc (format nil "~A/Annotate/MLeader" ns)
                                    bindings :test #'string=)))))))
 
+;; --- grip editing through the action layer ------------------------------------
+;; A grip stretch is entsel (pick the entity and, by the pick point, the grip) +
+;; getpoint (destination). The grip gesture reuses ordinary picks -- no new canvas
+;; machinery -- and routes through the one action layer like every other mutation.
+
+(test cadgui-grip-stretch-action-drags-a-line-endpoint-grip
+  ;; Pick the endpoint grip at (10,0) of the line (0,0)-(10,0) and drag it to
+  ;; (15,5): the endpoint moves, the other end stays -- all through :grip-stretch.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 10 0)
+    (let* ((clicks (list (cadgui-point-line 10 0)     ; entsel: entity + grip pick
+                         (cadgui-point-line 15 5)))   ; getpoint: destination
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :grip-stretch))
+    (is (equal '(0d0 0d0 15d0 5d0) (sixth (first (cadgui-display-list)))))))
+
+(test cadgui-grip-points-reports-the-selections-grips
+  ;; The matching introspection: after an entsel picks the line, cadgui-grip-points
+  ;; reports its two :VERTEX endpoint grips and one :MOVE midpoint grip.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 10 0)
+    (let* ((clicks (list (cadgui-point-line 10 0)))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-eval-command "(entsel)"))               ; sets the GUI selection
+    (let ((grips (cadgui-grip-points)))
+      (is (= 3 (length grips)))
+      (is (equal '(:vertex :vertex :move) (mapcar #'first grips))))))
+
+(test cadgui-grip-stretch-binding-resolves-in-all-namespaces
+  ;; :grip-stretch is a registered, documented :modify action bound under Modify
+  ;; in both shells' menu and ribbon namespaces -- guard check (b).
+  (let ((d (cadgui-describe-action :grip-stretch)))
+    (is (not (null d)))
+    (is (plusp (length (getf d :doc))))
+    (is (member :grip-stretch (cadgui-list-actions :modify))))
+  (let ((bindings (cadgui-gui-bindings)))
+    (dolist (ns '("menu" "mdi-menu" "ribbon" "mdi-ribbon"))
+      (is (eq :grip-stretch (cdr (assoc (format nil "~A/Modify/Grip Stretch" ns)
+                                        bindings :test #'string=)))))))
+
 (test cadgui-explode-action-breaks-a-polyline-into-its-segments
   ;; EXPLODE is selection-based. An open 3-vertex LWPOLYLINE (0,0)-(5,0)-(5,5) is one
   ;; entity; selecting it (a click on its first span) and exploding replaces it with

@@ -931,3 +931,61 @@
                (is (= 0 (g 51))))))
       (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore))))
 
+
+;;; --- CLAL-GRIPEDIT: grip-stretch through the action layer -------------
+;;; The entity comes from a pick point (here a point string, which %pick-entity
+;;; resolves to the entity under it); its value is also the grip pick, so the
+;;; grip NEAREST the pick is the one stretched. See command-grip.lisp.
+
+(test command-gripedit-stretches-a-line-endpoint-grip
+  ;; Pick the endpoint grip at (10,0) of a line and drag it to (15,5): the
+  ;; endpoint (group 11) moves, the other end (group 10) stays put.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._clal-gripedit" "10,0" "15,5"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "LINE" (autolisp-string-value (%ct-group data 0))))
+      (let ((a (%ct-group data 10)) (b (%ct-group data 11)))
+        (is (< (abs (- 0.0d0 (first a))) 1d-6))        ; (0,0) unchanged
+        (is (< (abs (- 0.0d0 (second a))) 1d-6))
+        (is (< (abs (- 15.0d0 (first b))) 1d-6))        ; endpoint dragged to (15,5)
+        (is (< (abs (- 5.0d0 (second b))) 1d-6))))))
+
+(test command-gripedit-midpoint-grip-translates-the-whole-line
+  ;; The midpoint grip is a :MOVE grip: dragging it from (5,0) to (5,3) shifts
+  ;; the whole line up by 3 -- both ends move, keeping its length.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._clal-gripedit" "5,0" "5,3"))
+    (let ((data (%ct-last-data mock)))
+      (let ((a (%ct-group data 10)) (b (%ct-group data 11)))
+        (is (< (abs (- 0.0d0 (first a))) 1d-6))
+        (is (< (abs (- 3.0d0 (second a))) 1d-6))        ; (0,0) -> (0,3)
+        (is (< (abs (- 10.0d0 (first b))) 1d-6))
+        (is (< (abs (- 3.0d0 (second b))) 1d-6))))))    ; (10,0) -> (10,3)
+
+(test command-gripedit-quadrant-grip-resizes-a-circle
+  ;; A circle's quadrant grips are :RADIUS grips: dragging the (5,0) quadrant of
+  ;; a radius-5 circle to (8,0) resets the radius to 8; the centre stays.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (clautolisp.autolisp-host:host-command mock '("._clal-gripedit" "5,0" "8,0"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "CIRCLE" (autolisp-string-value (%ct-group data 0))))
+      (is (< (abs (- 8.0d0 (%ct-group data 40))) 1d-6))  ; radius 5 -> 8
+      (let ((c (%ct-group data 10)))
+        (is (< (abs (- 0.0d0 (first c))) 1d-6))          ; centre unchanged
+        (is (< (abs (- 0.0d0 (second c))) 1d-6))))))
+
+(test command-gripedit-reports-the-grip-model-for-an-entity
+  ;; The grip-point model backing the command: a line exposes two :VERTEX grips
+  ;; (its ends) and one :MOVE grip (its midpoint).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (let* ((e (clautolisp.cador::cador-find-entity-by-handle
+               mock (clautolisp.autolisp-runtime:autolisp-ename-value
+                     (host-entlast mock))))
+           (grips (clautolisp.cador:entity-grip-points e)))
+      (is (= 3 (length grips)))
+      (is (equal '(:vertex :vertex :move) (mapcar #'first grips)))
+      (is (member '(:move 5.0d0 0.0d0) grips :test #'equal)))))
