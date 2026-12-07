@@ -80,6 +80,52 @@
         (host-entsel host nil))
       (is (null (cadgui-selection))))))
 
+;;; cadgui-interactive-ux-pass1 B3: a selected entity displays its grips. The grips
+;;; are computed (cador entity-grip-points) and read back by cadgui-grip-points;
+;;; the shell draws a handle at each (square for :vertex/:move, diamond for
+;;; :radius). These assert the read side; the render is a display behaviour.
+
+(test cadgui-grip-points-reports-a-selected-lines-grips
+  ;; A picked LINE shows two :VERTEX grips (its endpoints) and a :MOVE grip (its
+  ;; midpoint).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let ((host (cadgui-session-host *cadgui-session*)))
+      (cadgui-add-line 0 0 10 0)
+      (is (null (cadgui-grip-points)))                 ; nothing picked -> no grips
+      (let* ((clicks (list (cadgui-point-line 5 0)))
+             (*cadgui-input-hook* (lambda () (pop clicks))))
+        (host-entsel host nil))
+      (let ((grips (cadgui-grip-points)))
+        (is (equal '(:vertex :vertex :move) (mapcar #'first grips)))
+        (is (equal '(0d0 0d0)  (rest (first grips))))   ; endpoint (0,0)
+        (is (equal '(10d0 0d0) (rest (second grips))))  ; endpoint (10,0)
+        (is (equal '(5d0 0d0)  (rest (third grips))))))))  ; midpoint :move grip
+
+(test cadgui-grip-points-reports-a-selected-circles-grips
+  ;; A picked CIRCLE shows a :MOVE centre grip and four :RADIUS quadrant grips.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let ((host (cadgui-session-host *cadgui-session*)))
+      (cadgui-add-circle 0 0 5)
+      (let* ((clicks (list (cadgui-point-line 5 0)))   ; on the rim
+             (*cadgui-input-hook* (lambda () (pop clicks))))
+        (host-entsel host nil))
+      (let ((grips (cadgui-grip-points)))
+        (is (= 5 (length grips)))
+        (is (equal '(:move :radius :radius :radius :radius) (mapcar #'first grips)))))))
+
+(test cadgui-doc-grip-points-and-selection-are-nil-without-a-pick
+  ;; The MDI peers cadgui-doc-selection-geometry / cadgui-doc-grip-points are wired
+  ;; and return NIL for a fresh document with nothing picked.
+  (let* ((ws (cadgui-make-workspace))
+         (da (cadgui-open-document ws :a #'cadgui-document-command-loop)))
+    (unwind-protect
+         (progn
+           (is (null (cadgui-doc-selection-geometry da)))
+           (is (null (cadgui-doc-grip-points da))))
+      (cadgui-workspace-shutdown ws))))
+
 (test cadgui-sample-c-command-getpoints-then-entsels-end-to-end
   ;; cadgui-2-qt6-gui-host acceptance box 4: a SAMPLE user-defined C: command that
   ;; calls getpoint THEN entsel runs end to end, each input satisfied by a scripted

@@ -494,6 +494,25 @@ document is current. Same (:POLYLINE ...) format as cadgui-display-list."
   "(XMIN YMIN XMAX YMAX) of DOC's own drawing, or NIL -- DOC's zoom-extents."
   (clautolisp.cador:cador-scene-extents (cadgui-doc-host doc) (cadgui-doc-drawing doc)))
 
+(defun cadgui-doc-selection-geometry (doc)
+  "The display-list item(s) of DOC's current pick (the entity last picked by entsel
+on the shared host), for the window to overdraw highlighted, or NIL. Same
+(:POLYLINE HANDLE LAYER ACI CLOSED POINTS) format as cadgui-selection-geometry --
+the MDI peer of that single-session reader (cadgui-interactive-ux-pass1 B3)."
+  (let* ((host (cadgui-doc-host doc))
+         (entity (clautolisp.cador:cador-last-pick host)))
+    (when entity
+      (let ((item (clautolisp.cador:cador-entity-scene-item host entity)))
+        (and item (list item))))))
+
+(defun cadgui-doc-grip-points (doc)
+  "The grips of DOC's current pick as (ROLE X Y) -- ROLE :VERTEX / :MOVE / :RADIUS
+-- for the window to draw the grip handles, or NIL. The MDI peer of
+cadgui-grip-points (cadgui-interactive-ux-pass1 B3)."
+  (let* ((host (cadgui-doc-host doc))
+         (entity (clautolisp.cador:cador-last-pick host)))
+    (when entity (clautolisp.cador:entity-grip-points entity))))
+
 (defun cadgui-workspace-all-finished-p (workspace)
   "True when every document's evaluation thread has finished -- the shell polls
 this to know when a batch of driven work is quiescent."

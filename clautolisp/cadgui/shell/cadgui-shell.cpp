@@ -192,10 +192,31 @@ static QColor aci_to_rgb(long aci) {
     }
 }
 
+// ---- grips (cadgui-interactive-ux-pass1 B3) -------------------------------
+// A grip of the current pick: a ROLE (VERTEX / MOVE / RADIUS, from cador's
+// entity-grip-points) and its world position. The window draws a small handle at
+// each -- a square for VERTEX / MOVE, a diamond for RADIUS -- so a selected entity
+// shows its grips (the read side of CLAL-GRIPEDIT / :grip-stretch).
+struct Grip { std::string role; double x = 0, y = 0; };
+static std::vector<Grip> pull_grips(const char *form) {
+    std::vector<Grip> grips;
+    cl_object gl = eval_str(form);
+    for (cl_object p = gl; p != ECL_NIL; p = ecl_cdr(p)) {
+        cl_object g = ecl_car(p);
+        Grip out;
+        out.role = lisp_string(cl_symbol_name(ecl_car(g)));
+        out.x = ecl_to_double(ecl_car(ecl_cdr(g)));
+        out.y = ecl_to_double(ecl_car(ecl_cdr(ecl_cdr(g))));
+        grips.push_back(out);
+    }
+    return grips;
+}
+
 // ---- the SNAPSHOT: the runner publishes it, the main thread paints it ------
 struct Snapshot {
     std::vector<Prim> prims;
     std::vector<Prim> selected;              // entsel-highlighted geometry, overdrawn
+    std::vector<Grip> grips;                 // the selection's grips, drawn as handles (B3)
     double x0 = 0, y0 = 0, x1 = 0, y1 = 0;
     bool haveExtents = false;
 };
@@ -207,6 +228,7 @@ static Snapshot buildSnapshot() {          // calls Lisp -> runner thread only
     Snapshot s;
     s.prims = pull_display_list();
     s.selected = pull_selection();
+    s.grips = pull_grips("(clautolisp.cadgui:cadgui-grip-points)");
     s.haveExtents = pull_extents(s.x0, s.y0, s.x1, s.y1);
     return s;
 }
@@ -473,6 +495,29 @@ static void paintPreview(QPainter &g, const View &view, const PreviewSpec &pv,
     }
 }
 
+// Paint the current pick's grips (B3): a small fixed-size handle at each grip --
+// a square for VERTEX / MOVE, a diamond for RADIUS -- in the unselected-grip
+// colour. Device-space markers (a constant screen size, like the vendors), so they
+// do not scale with zoom.
+static void paintGrips(QPainter &g, const View &view, const std::vector<Grip> &grips) {
+    if (grips.empty()) return;
+    const double h = 3.5;                      // half marker size, px
+    QColor fill(90, 150, 255);                 // AutoCAD-ish unselected grip blue
+    g.setPen(QPen(QColor(225, 235, 255), 1.0));
+    g.setBrush(fill);
+    for (const Grip &gp : grips) {
+        QPointF d = view.toDev(gp.x, gp.y);
+        if (gp.role == "RADIUS") {             // diamond
+            QPointF pts[4] = { QPointF(d.x(), d.y() - h - 1), QPointF(d.x() + h + 1, d.y()),
+                               QPointF(d.x(), d.y() + h + 1), QPointF(d.x() - h - 1, d.y()) };
+            g.drawConvexPolygon(pts, 4);
+        } else {                               // square (VERTEX / MOVE)
+            g.drawRect(QRectF(d.x() - h, d.y() - h, 2 * h, 2 * h));
+        }
+    }
+    g.setBrush(Qt::NoBrush);
+}
+
 // ---- the canvas: paints the SNAPSHOT (read cross-thread, under the lock) ----
 class Canvas : public QWidget {
 public:
@@ -620,6 +665,7 @@ protected:
                 else if (poly.size() == 1) g.drawPoint(poly.first());
             }
         }
+        paintGrips(g, view, s.grips);                            // the selection's grips (B3)
         if (g_awaiting.load()) {                                 // crosshair while picking
             g.setPen(QPen(QColor(120, 220, 160), 1.0));
             g.drawLine(QPointF(0, cursorDev.y()), QPointF(width(), cursorDev.y()));
@@ -1290,6 +1336,8 @@ static int run_mdi_demo(const std::string &prefix) {
 struct DocView {
     std::mutex mutex;
     std::vector<Prim> prims;
+    std::vector<Prim> selected;              // the document's entsel highlight (B3)
+    std::vector<Grip> grips;                 // the selection's grips, drawn as handles (B3)
     QWidget *canvas = nullptr;               // the MdiCanvas (a QWidget) to repaint
     int idx = 0;
 };
@@ -1356,12 +1404,20 @@ static cl_object cadgui_mdi_publish(cl_object idx_obj) {
     std::snprintf(form, sizeof form,
                   "(clautolisp.cadgui:cadgui-doc-display-list (aref *mdi-docs* %d))", idx);
     std::vector<Prim> prims = pull_prims(form);
+    // The document's current pick: highlight geometry + its grips (B3).
+    std::snprintf(form, sizeof form,
+                  "(clautolisp.cadgui:cadgui-doc-selection-geometry (aref *mdi-docs* %d))", idx);
+    std::vector<Prim> selected = pull_prims(form);
+    std::snprintf(form, sizeof form,
+                  "(clautolisp.cadgui:cadgui-doc-grip-points (aref *mdi-docs* %d))", idx);
+    std::vector<Grip> grips = pull_grips(form);
     gui_log("doc " + std::to_string(idx) + " publish: " + std::to_string(prims.size()) + " prims");
     if (idx >= 0 && idx < 16) {
         g_docInCommand[idx].store(false);         // command finished -> drop crosshair
         g_docPublishes[idx]++;
     }
-    { std::lock_guard<std::mutex> g(dv->mutex); dv->prims = std::move(prims); }
+    { std::lock_guard<std::mutex> g(dv->mutex); dv->prims = std::move(prims);
+      dv->selected = std::move(selected); dv->grips = std::move(grips); }
     if (dv->canvas)
         QMetaObject::invokeMethod(dv->canvas, [dv] { if (dv->canvas) dv->canvas->update(); },
                                   Qt::QueuedConnection);
@@ -1592,8 +1648,9 @@ protected:
         // The user pans (middle-drag) / zooms (wheel) explicitly; geometry drawn
         // outside the default view is reached that way (zoom-extents is a later
         // addition). haveFit stays false (still logged, for click diagnostics).
-        std::vector<Prim> prims;
-        { std::lock_guard<std::mutex> g(g_mdidocs[idx]->mutex); prims = g_mdidocs[idx]->prims; }
+        std::vector<Prim> prims, selected; std::vector<Grip> grips;
+        { std::lock_guard<std::mutex> g(g_mdidocs[idx]->mutex); prims = g_mdidocs[idx]->prims;
+          selected = g_mdidocs[idx]->selected; grips = g_mdidocs[idx]->grips; }
         QPainter g(this);
         g.setRenderHint(QPainter::Antialiasing, true);
         g.fillRect(rect(), QColor(18, 22, 30));
@@ -1608,6 +1665,20 @@ protected:
             if (poly.size()>=2) g.drawPolyline(poly.constData(), poly.size());
             else if (poly.size()==1) g.drawPoint(poly.first());
         }
+        // The entsel selection, overdrawn highlighted (thick dashed white), as the
+        // single-document canvas does -- the MDI had no highlight before (B3).
+        if (!selected.empty()) {
+            QPen hp(QColor(255, 255, 255)); hp.setWidthF(3.0); hp.setStyle(Qt::DashLine);
+            g.setPen(hp);
+            for (const Prim &pr : selected) {
+                QVector<QPointF> poly;
+                for (size_t i=0;i+1<pr.pts.size();i+=2) poly.push_back(view.toDev(pr.pts[i],pr.pts[i+1]));
+                if (pr.closed && !poly.isEmpty()) poly.push_back(poly.first());
+                if (poly.size()>=2) g.drawPolyline(poly.constData(), poly.size());
+                else if (poly.size()==1) g.drawPoint(poly.first());
+            }
+        }
+        paintGrips(g, view, grips);                  // the selection's grips (B3)
         if (idx >= 0 && idx < 16 && g_docAwait[idx].load() && g_docInCommand[idx].load()) {
             // Crosshair ONLY while a command is mid-run and awaiting input (a
             // getpoint), NOT at the top-level command prompt -- both park on the

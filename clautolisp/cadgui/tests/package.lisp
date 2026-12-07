@@ -29,6 +29,7 @@
                 #:cadgui-action-not-feedable
                 #:cadgui-workspace-drive-step #:cadgui-document-command-loop
                 #:cadgui-doc-display-list #:cadgui-workspace-all-finished-p
+                #:cadgui-doc-selection-geometry #:cadgui-doc-grip-points
                 #:cadgui-close-document #:cadgui-workspace-document-keys
                 #:cadgui-workspace-active-document #:cadgui-workspace-state
                 #:cadgui-document-state

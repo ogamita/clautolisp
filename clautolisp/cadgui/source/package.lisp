@@ -121,6 +121,8 @@
    #:cadgui-document-command-loop
    #:cadgui-doc-display-list
    #:cadgui-doc-extents
+   #:cadgui-doc-selection-geometry
+   #:cadgui-doc-grip-points
    #:cadgui-workspace-all-finished-p
    #:cadgui-close-document
    #:cadgui-workspace-document-keys
