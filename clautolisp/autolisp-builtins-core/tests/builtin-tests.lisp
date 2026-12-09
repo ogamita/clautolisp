@@ -3103,6 +3103,86 @@ the host's prompt-output / command log after the run."
       ;; Should not signal — strict default encoding is iso-8859-1.
       (call-autolisp-function load-fn (make-autolisp-string (namestring p))))))
 
+(defun %load-octets-message (octets &optional (setup "") (encoding "\"utf-8\""))
+  "Write OCTETS to a temporary .lsp, LOAD it (with ENCODING as LOAD's third
+argument unless NIL) after SETUP, and return (values ERROR-MESSAGE-OR-NIL
+FOO): FOO is the value of the symbol FOO the file may set."
+  (reset-autolisp-symbol-table)
+  (uiop:with-temporary-file (:pathname p :stream s :type "lsp"
+                             :keep nil :direction :output
+                             :element-type '(unsigned-byte 8))
+    (write-sequence octets s)
+    :close-stream
+    (let ((result (run-autolisp-string
+                   (format nil "~A (setq foo nil)
+                     (setq r (vl-catch-all-apply 'load (list ~S~@[ nil ~A~])))
+                     (list (if (vl-catch-all-error-p r) (vl-catch-all-error-message r)) foo)"
+                           setup (namestring p) encoding)
+                   :setup-fn #'install-core-into)))
+      (values (and (first result) (autolisp-string-value (first result)))
+              (second result)))))
+
+(defun %ascii-octets (string)
+  (map '(vector (unsigned-byte 8)) #'char-code string))
+
+(test load-protected-lisp-says-so
+  "A protected (encrypted) Lisp file gives a clear diagnostic, not an
+encoding error (protected-lisp-load-diagnostic)."
+  (dolist (magic '("AutoCAD PROTECTED LISP file" "BWF PROTECTED LISP"))
+    (let ((message (%load-octets-message
+                    (concatenate '(vector (unsigned-byte 8))
+                                 (%ascii-octets magic)
+                                 #(13 10 26 233 0 255 128 7)))))
+      (is (and message (search "protected (encrypted) Lisp file" message))
+          "~A: ~S" magic message)
+      (is (and message (search "PROTECTED LISP" message)) "~A: ~S" magic message))))
+
+(test load-decoding-error-is-an-autolisp-error-naming-file-encoding-offset
+  "A source that is not valid in its encoding reports the file, the
+encoding and the byte offset, not the host's stream object
+(encoding-utf-8-bom-name-and-cl-error-leaks)."
+  (let ((message (%load-octets-message
+                  (concatenate '(vector (unsigned-byte 8))
+                               (%ascii-octets "(setq foo \"<")
+                               #(233)
+                               (%ascii-octets (format nil ">\")~%"))))))
+    (is (and message (search "not valid in utf-8" message)) "~S" message)
+    (is (and message (search "byte offset 12" message)) "~S" message)
+    (is (and message (not (search "#<" message))) "~S" message)
+    (is (and message (not (search "signaled an error" message))) "~S" message)))
+
+(test autolisp-file-encoding-utf-8-bom-is-utf-8
+  "*AUTOLISP-FILE-ENCODING* \"utf-8-bom\" reads UTF-8 and skips the mark."
+  (multiple-value-bind (message foo)
+      (%load-octets-message
+       (concatenate '(vector (unsigned-byte 8))
+                    #(#xEF #xBB #xBF)
+                    (%ascii-octets "(setq foo \"<")
+                    #(#xC3 #xA9)
+                    (%ascii-octets (format nil ">\")~%")))
+       "(setq *AUTOLISP-FILE-ENCODING* \"utf-8-bom\")"
+       nil)
+    (is (null message) "~S" message)
+    (is (typep foo 'autolisp-string))
+    (is (and (typep foo 'autolisp-string)
+             (string= (format nil "<~C>" (code-char #xE9))
+                      (autolisp-string-value foo))))))
+
+(test builtin-arity-errors-speak-autolisp
+  "A builtin called with the wrong number of arguments says too few / too
+many arguments, not the host's \"invalid number of arguments\"."
+  (reset-autolisp-symbol-table)
+  (let ((many (run-autolisp-string
+               "(vl-catch-all-error-message (vl-catch-all-apply 'vle-nth0 '((1) 2)))"
+               :setup-fn #'install-core-into))
+        (few (run-autolisp-string
+              "(vl-catch-all-error-message (vl-catch-all-apply 'vle-sublist '((1) 2)))"
+              :setup-fn #'install-core-into)))
+    (is (string= "too many arguments: VLE-NTH0 expects 1, got 2"
+                 (autolisp-string-value many)))
+    (is (string= "too few arguments: VLE-SUBLIST expects 3, got 2"
+                 (autolisp-string-value few)))))
+
 (test phase-encoding-autocad-default-is-utf-8
   ;; Under autocad-2026, the default source encoding is :utf-8 — a
   ;; UTF-8 file with non-ASCII bytes loads, and an iso-8859-1-only

@@ -150,16 +150,79 @@
          :details (list* :builtin builtin-name arguments)
          :call-stack (current-autolisp-call-stack)))
 
+(defun %function-lambda-list (function)
+  "FUNCTION's lambda list when the host can tell, else :UNKNOWN."
+  (handler-case
+      (progn
+        #+sbcl (sb-kernel:%fun-lambda-list function)
+        #+ccl (multiple-value-bind (arglist known) (ccl:arglist function)
+                (if known arglist :unknown))
+        #-(or sbcl ccl) :unknown)
+    (error () :unknown)))
+
+(defun builtin-arity (function)
+  "(values MIN MAX) arguments FUNCTION accepts, MAX NIL when unbounded;
+(values NIL NIL) when its lambda list is not known."
+  (let ((lambda-list (%function-lambda-list function)))
+    (if (or (eq lambda-list :unknown) (not (listp lambda-list)))
+        (values nil nil)
+        (let ((min 0) (max 0) (state :required))
+          (dolist (item lambda-list (values min max))
+            (case item
+              (&optional (setf state :optional))
+              ((&rest &body &key) (return (values min nil)))
+              (&aux (return (values min max)))
+              (t (when (member item lambda-list-keywords)
+                   (return (values nil nil)))
+                 (ecase state
+                   (:required (incf min) (incf max))
+                   (:optional (incf max))))))))))
+
+(defun signal-builtin-arity-error (builtin-name count min max)
+  ;; AutoCAD and BricsCAD say "too few arguments" / "too many arguments";
+  ;; the host's own "invalid number of arguments: 3" leaked through the
+  ;; generic wrapper before (encoding-utf-8-bom-name-and-cl-error-leaks).
+  (error (clautolisp.autolisp-runtime:autolisp-runtime-error-class-for-code
+          :wrong-number-of-arguments)
+         :code :wrong-number-of-arguments
+         :message (format nil "~A arguments: ~A expects ~A, got ~D"
+                          (if (< count min) "too few" "too many")
+                          builtin-name
+                          (cond ((null max) (format nil "at least ~D" min))
+                                ((= min max) (format nil "~D" min))
+                                (t (format nil "~D to ~D" min max)))
+                          count)
+         :details (list :builtin builtin-name count)
+         :call-stack (current-autolisp-call-stack)))
+
+(defun signal-builtin-source-error (builtin-name condition code)
+  "Re-signal the reader CONDITION (a source file LOAD cannot read) as an
+AutoLISP error naming the file, in the engine's words, not the host's."
+  (error (clautolisp.autolisp-runtime:autolisp-runtime-error-class-for-code code)
+         :code code
+         :message (format nil "~A: ~A" builtin-name condition)
+         :details (list :builtin builtin-name :condition condition)
+         :call-stack (current-autolisp-call-stack)))
+
 (defun wrap-builtin-function (builtin-name function)
-  (lambda (&rest arguments)
-    (handler-case
-        (apply function arguments)
-      (autolisp-runtime-error (condition)
-        (error condition))
-      (file-error (condition)
-        (make-builtin-runtime-error :builtin-file-error builtin-name condition))
-      (error (condition)
-        (make-builtin-runtime-error :builtin-error builtin-name condition)))))
+  (multiple-value-bind (min max) (builtin-arity function)
+    (lambda (&rest arguments)
+      (when min
+        (let ((count (length arguments)))
+          (when (or (< count min) (and max (> count max)))
+            (signal-builtin-arity-error builtin-name count min max))))
+      (handler-case
+          (apply function arguments)
+        (autolisp-runtime-error (condition)
+          (error condition))
+        (clautolisp.autolisp-reader:source-decoding-error (condition)
+          (signal-builtin-source-error builtin-name condition :source-decoding-error))
+        (clautolisp.autolisp-reader:protected-lisp-source (condition)
+          (signal-builtin-source-error builtin-name condition :protected-lisp-file))
+        (file-error (condition)
+          (make-builtin-runtime-error :builtin-file-error builtin-name condition))
+        (error (condition)
+          (make-builtin-runtime-error :builtin-error builtin-name condition))))))
 
 ;;; --- ERRNO helpers ------------------------------------------------
 ;;;

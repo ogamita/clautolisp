@@ -581,6 +581,10 @@ LOCALE-DEFAULT-SOURCE-ENCODING."
     ((null s) nil)
     ((zerop (length s)) nil)
     ((or (string-equal s "utf-8") (string-equal s "utf8"))      :utf-8)
+    ;; "UTF-8-BOM" (OPEN's and VLE-FILE-ENCODING's spelling) is UTF-8:
+    ;; the reader skips the mark (encoding-utf-8-bom-name-and-cl-error-leaks;
+    ;; it was "Undefined external-format: :UTF-8-BOM" on LOAD).
+    ((string= (squeeze-encoding-name s) "UTF8BOM")              :utf-8)
     ((or (string-equal s "iso-8859-1") (string-equal s "iso88591")
          (string-equal s "latin-1")    (string-equal s "latin1"))
                                                                 :iso-8859-1)

@@ -27,6 +27,11 @@
    #:lone-cr-in-string-literal-column
    #:source-decoding-error
    #:source-decoding-error-pathname
+   #:source-decoding-error-encoding
+   #:source-decoding-error-offset
+   #:protected-lisp-source
+   #:protected-lisp-source-pathname
+   #:protected-lisp-source-kind
    #:input-bytes-replaced
    #:input-bytes-replaced-pathname
    #:input-bytes-replaced-count
