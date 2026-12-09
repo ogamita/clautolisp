@@ -25,3 +25,10 @@ but =(load_dialog "base")= returns =-1=. The AutoCAD reference says the
 * Acceptance criteria
 =(load_dialog "base")= loads =base.dcl= from the support path in every
 dialect; unit test with a fixture DCL.
+
+* Measured on BricsCAD V26 for macOS (2026-12-09)
+alfe --bricscad --mode batch, BricsCAD V26 26.2.7 on thalassa (macOS 26.5),
+same probe run under clautolisp 2.5.117 --dialect bricscad-v26.
+
+=(load_dialog "image")= (BricsCAD's own =image.dcl= on its support path)
+returns 1 on BricsCAD; =-1= on clautolisp.

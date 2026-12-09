@@ -20,8 +20,12 @@ with BricsCAD; four diverge.
 
 * Already correct (markers can close to Vendor-cited)
 - vle-subst-nth out-of-range IDX -> list unchanged.
-- vle-list-split -> 2-list (head tail), splitter dropped; at head -> (nil (a b c));
-  not present -> ((a b c) nil).
+- vle-list-split -> 2-list (head tail); not present -> ((a b c) nil).
+  CORRECTION 2026-12-09: the splitter is NOT dropped. The B2 results
+  (probe-results/bricscad/macos/20261024T201604Z) read
+  =((A B) (C D))= for split at C and =(NIL (A B C))= at A: the splitter
+  heads the tail. clautolisp drops it (=((1 2) (4 5))=, =(nil (B C))=), so
+  this is a divergence, now tracked by =vle-extension-documented-examples=.
 - vle-string-replace -> replace ALL; empty new-str deletes.
 - vle-string-split -> empty tokens between adjacent delimiters KEPT.
 

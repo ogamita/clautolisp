@@ -3,7 +3,7 @@
 #+STATUS: TODO
 #+PRIORITY: P2
 #+TYPE: divergence
-#+DEPENDS: bricscad-access
+#+DEPENDS: -
 #+BRANCH: fix-vle-extension-documented-examples
 #+DATE: 2026-12-09
 
@@ -19,16 +19,14 @@ EULA and are not published).
 BricsCAD ships =vle-extension.lsp=, a Lisp emulation of its native VLE-*
 functions with a documentation block and examples per function. Running
 those examples against clautolisp's native VLE-* (and comparing with the
-emulation itself) gives the differences below. The documentation is only
-the vendor's description; per AGENTS.md § Dialect Divergence, each needs a
-probe on real BricsCAD (extend =probes/sources/probe-vle.lsp=) before it is
-classified. Already measured and tracked elsewhere, not repeated here:
+emulation itself) gives the differences below. Every one was then
+MEASURED on BricsCAD V26 (section below): BricsCAD agrees with its
+documentation each time, so these are case 2 divergences resolved in
+BricsCAD's favour (VLE-* is a BricsCAD extension; clautolisp implements it). Already measured and tracked elsewhere, not repeated here:
 =vle-rgb2aci= (three-integer form; clautolisp rejects =(vle-rgb2aci 0 76 57)=)
 and =vle-aci2rgb= 10–249 (=(vle-aci2rgb 128)= is nil, doc says =(0 76 57)=) —
-see =vle-extension-vendor-divergences=. =vle-list-split=: the doc example
-=((1 2) (3 4 5))= keeps the splitter, but the B2 probe measured BricsCAD V26
-dropping it, which clautolisp does — doc versus product, not a clautolisp
-defect.
+see =vle-extension-vendor-divergences=. =vle-list-split= was listed there as
+already correct; it is not (see the measurement).
 
 * Differences
 | function        | clautolisp                               | doc / emulation                                   |
@@ -45,6 +43,35 @@ defect.
 says (the documented range is ENAME or nil).
 
 * Acceptance criteria
-- vle-sunid returns nil when there is no sun object.
-- The others are probed on BricsCAD V26, then fixed or recorded as
-  divergences with their =*** clautolisp= note; =vle-filename= implemented.
+- Each row of the measurement below gives BricsCAD's value under
+  =--dialect bricscad-*= (tests cite the measurement as Vendor).
+- vle-sunid returns nil when there is no sun object (BricsCAD returns the
+  sun's ENAME; a headless clautolisp has none).
+- vle-filename implemented, splitting on the separators of the dialect's
+  platform (BricsCAD macOS: =/= only).
+- The probe cases below are added to =probes/sources/probe-vle.lsp=.
+
+* Measured on BricsCAD V26 for macOS (2026-12-09)
+alfe --bricscad --mode batch, BricsCAD V26 26.2.7 on thalassa (macOS 26.5),
+same probe run under clautolisp 2.5.117 --dialect bricscad-v26.
+
+| expression                                 | BricsCAD V26 macOS           | clautolisp 2.5.117      |
+|--------------------------------------------+------------------------------+-------------------------|
+| (vle-list-split '(1 2 3 4 5) 3)            | ((1 2) (3 4 5))              | ((1 2) (4 5))           |
+| (vle-list-split '(a b c) 'a)               | (nil (A B C))                | (nil (B C))             |
+| (vle-round 2.5) / (vle-round -2.5)         | 3 / -3                       | 2 / -2                  |
+| (vle-roundto 2.345 2)                      | 2.35                         | 2.35                    |
+| (vle-append '(1 2 3) '(4 5 6))             | (1 2 3 (4 5 6))              | (1 2 3 4 5 6)           |
+| (vle-sublist '(1 2 3 4 5 6 7) 2 -1)        | (3 4 5 6 7)                  | nil                     |
+| (vle-sublist '(1 2 3 4 5 6 7) -5 2)        | (1 2)                        | nil                     |
+| (vle-nth0 nil)                             | error: bad argument type <NIL> ; expected <LIST> | nil |
+| (vle-list-intersect '(1 1 2 3) '(1 3 3))   | (1 3)                        | (1 1 3)                 |
+| (vle-filename "/tmp/TestFile.log")         | "TestFile.log"               | undefined function      |
+| (vle-filename "C:\\Example\\TestFile.log") | the string unchanged (macOS) | undefined function   |
+| (type vle-filename)                        | SUBR                         | nil                     |
+| (vle-sunid)                                | <Entity name: ...>           | 0                       |
+| (vle-aci2rgb 128)                          | (0 76 57)                    | nil                     |
+| (vle-rgb2aci 0 76 57)                      | 128                          | error: invalid number of arguments: 3 |
+
+The 22 documented-example tests (=vle-examples-tests.lsp= of the local
+harness) pass 22/22 on BricsCAD V26 and 16/22 on clautolisp.

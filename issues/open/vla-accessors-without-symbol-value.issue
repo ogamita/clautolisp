@@ -26,7 +26,7 @@ Code that tests =(boundp 'vla-...)=, passes an accessor to =mapcar= /
 The load check flagged about 25 such names in the BricsCAD VLE / BIM files
 and the AutoCAD support files.
 
-Side question (unverified): the special forms (=if=, =setq=, =foreach=, ...)
+Side question: the special forms (=if=, =setq=, =foreach=, ...)
 have no symbol value either; what =(type if)= gives on AutoCAD and BricsCAD
 is to be probed.
 
@@ -38,3 +38,15 @@ that resolves them at call time.
 * Acceptance criteria
 =(type vla-get-activedocument)= is =SUBR= after =(vl-load-com)= under
 =--dialect autocad=; probe the special-form question and record it.
+
+* Measured on BricsCAD V26 for macOS (2026-12-09)
+alfe --bricscad --mode batch, BricsCAD V26 26.2.7 on thalassa (macOS 26.5),
+same probe run under clautolisp 2.5.117 --dialect bricscad-v26.
+
+| expression                                          | BricsCAD V26 macOS | clautolisp 2.5.117 |
+|-----------------------------------------------------+--------------------+--------------------|
+| (progn (vl-load-com) (type vla-get-activedocument)) | SUBR               | nil                |
+| (type if)                                           | SUBR               | nil                |
+
+So the special forms are SUBR-valued too on BricsCAD; AutoCAD still to be
+measured.

@@ -68,3 +68,20 @@ dialect — the dialect's host profile, not the real OS (AGENTS.md
   =3darray.lsp= and =mvsetup.lsp= load without the shim.
 - PLATFORM / ACADVER / PROGRAM / PRODUCT / codepages have probe-cited values
   per dialect, with tests.
+
+* Measured on BricsCAD V26 for macOS (2026-12-09)
+alfe --bricscad --mode batch, BricsCAD V26 26.2.7 on thalassa (macOS 26.5),
+same probe run under clautolisp 2.5.117 --dialect bricscad-v26.
+
+| sysvar      | BricsCAD V26 macOS                 | clautolisp 2.5.117 |
+|-------------+------------------------------------+--------------------|
+| PLATFORM    | "Mac OS X Version 26.5 (x86_64)"   | "clautolisp"       |
+| ACADVER     | "26.0 BricsCAD"                    | "2.5.117"          |
+| PROGRAM     | "BRICSCAD"                         | "clautolisp"       |
+| PRODUCT     | "BricsCAD"                         | "clautolisp"       |
+| SYSCODEPAGE | "MAC_ROMAN"                        | "US-ASCII"         |
+| DWGCODEPAGE | "ANSI_1252"                        | "US-ASCII"         |
+
+Note "(x86_64)" on an arm64 Mac: the value names the build's architecture,
+not the machine's. AutoCAD for Mac and the Windows engines remain to be
+measured.

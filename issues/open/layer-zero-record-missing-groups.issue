@@ -30,3 +30,11 @@ in the same state; check them all.
 Every pre-seeded symbol-table record returns the groups AutoCAD returns for
 it in a new drawing (layer 0: 70, 62, 6, plus 290/370/390 as the spec
 lists); test on =tblsearch= / =tblnext= for each table's default records.
+
+* Measured on BricsCAD V26 for macOS (2026-12-09)
+alfe --bricscad --mode batch, BricsCAD V26 26.2.7 on thalassa (macOS 26.5),
+same probe run under clautolisp 2.5.117 --dialect bricscad-v26.
+
+: (tblsearch "LAYER" "0")
+: BricsCAD V26: ((0 . "LAYER") (2 . "0") (70 . 0) (62 . 7) (6 . "Continuous"))
+: clautolisp:   ((0 . "LAYER") (2 . "0"))

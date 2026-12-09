@@ -36,3 +36,11 @@ it; confirm on BricsCAD macOS with a probe file holding MacRoman bytes.
 The shipped =vle-extension.lsp= loads under =--dialect bricscad-mac= (and
 under =bricscad-v26= when the profile's platform is macOS), with a
 regression test on a MacRoman fixture.
+
+* Measured on BricsCAD V26 for macOS (2026-12-09)
+alfe --bricscad --mode batch, BricsCAD V26 26.2.7 on thalassa (macOS 26.5),
+same probe run under clautolisp 2.5.117 --dialect bricscad-v26.
+
+=(getvar "SYSCODEPAGE")= is ="MAC_ROMAN"= on BricsCAD V26 for macOS
+(clautolisp: ="US-ASCII"=), which is consistent with BricsCAD decoding a
+non-BOM source as MacRoman. The bricscad-mac profile should carry both.

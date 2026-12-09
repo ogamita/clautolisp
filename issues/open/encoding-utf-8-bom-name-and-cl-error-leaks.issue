@@ -42,3 +42,9 @@ messages.
 * Acceptance criteria
 Tests: =utf-8-bom= loads a BOM file; an invalid byte sequence yields an
 AutoLISP error without CL type or stream names, under SBCL and CCL.
+
+* Another leak (2026-12-09)
+=(vle-rgb2aci 0 76 57)= on clautolisp: ="AutoLISP builtin VLE-RGB2ACI signaled
+an error: invalid number of arguments: 3"= — the wrapper's prefix around a
+CL arity message. BricsCAD's wording for a wrong argument is
+="bad argument type <NIL> ; expected <LIST> at [vle-nth0]"=.
