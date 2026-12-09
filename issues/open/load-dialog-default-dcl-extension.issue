@@ -32,3 +32,24 @@ same probe run under clautolisp 2.5.117 --dialect bricscad-v26.
 
 =(load_dialog "image")= (BricsCAD's own =image.dcl= on its support path)
 returns 1 on BricsCAD; =-1= on clautolisp.
+
+* Measured on BricsCAD V25 and AutoCAD 2022, Windows (2026-12-09)
+alfe on pfenny (Windows 11): BricsCAD V25 25.2.05 fr_FR (--mode batch,
+profile Default), AutoCAD 2022 24.1 fr-fr (--mode batch = AcCoreConsole);
+same probe under clautolisp 2.5.117 --dialect bricscad-v25 / autocad-2022.
+
+(load_dialog "image") returns 1 on BricsCAD V25. AutoCAD 2022's
+AcCoreConsole returns -1 for every DCL file (no DCL in the core console).
+
+In acad.exe (AutoCAD 2022, --mode automation):
+| expression                          | AutoCAD 2022 | clautolisp 2.5.117 |
+|-------------------------------------+--------------+--------------------|
+| (load_dialog "acad")                | 1            | -1                 |
+| (load_dialog "acad.dcl")            | 2            | a handle           |
+| (load_dialog "base") / "base.dcl"   | -1 / -1      | -1 / a handle      |
+| (load_dialog (findfile "base.dcl")) | -1           | a handle           |
+So the extension IS assumed (confirmed), and base.dcl is not loadable as a
+dialog file in AutoCAD (it holds the base definitions every DCL file
+includes): clautolisp accepting it is a second, smaller divergence.
+ai_utils' =(ai_dcl "acad")= returns nil on clautolisp (local harness test
+"ai_dcl loads acad.dcl from the support path once").

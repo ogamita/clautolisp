@@ -38,3 +38,13 @@ same probe run under clautolisp 2.5.117 --dialect bricscad-v26.
 : (tblsearch "LAYER" "0")
 : BricsCAD V26: ((0 . "LAYER") (2 . "0") (70 . 0) (62 . 7) (6 . "Continuous"))
 : clautolisp:   ((0 . "LAYER") (2 . "0"))
+
+* Measured on BricsCAD V25 and AutoCAD 2022, Windows (2026-12-09)
+alfe on pfenny (Windows 11): BricsCAD V25 25.2.05 fr_FR (--mode batch,
+profile Default), AutoCAD 2022 24.1 fr-fr (--mode batch = AcCoreConsole);
+same probe under clautolisp 2.5.117 --dialect bricscad-v25 / autocad-2022.
+
+(tblsearch "LAYER" "0") gives ((0 . "LAYER") (2 . "0") (70 . 0) (62 . 7)
+(6 . "Continuous")) on both. On AutoCAD 2022 the AutoCAD library tests that
+clautolisp fails on layers (entmake / entmod / -LAYER _LOck fixtures,
+ai_entity_locked) all PASS.

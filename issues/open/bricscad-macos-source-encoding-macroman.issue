@@ -1,5 +1,5 @@
 # -*- mode:org; coding:utf-8 -*-
-#+TITLE: bricscad-macos-source-encoding-macroman — vle-extension.lsp shipped with BricsCAD macOS (MacRoman) is unreadable under --dialect bricscad-v26
+#+TITLE: bricscad-macos-source-encoding-macroman — BricsCAD's own vle-extension.lsp (MacRoman on macOS, cp1252 on Windows) is unreadable under --dialect bricscad-*
 #+STATUS: TODO
 #+PRIORITY: P1
 #+TYPE: divergence
@@ -44,3 +44,15 @@ same probe run under clautolisp 2.5.117 --dialect bricscad-v26.
 =(getvar "SYSCODEPAGE")= is ="MAC_ROMAN"= on BricsCAD V26 for macOS
 (clautolisp: ="US-ASCII"=), which is consistent with BricsCAD decoding a
 non-BOM source as MacRoman. The bricscad-mac profile should carry both.
+
+* Measured on BricsCAD V25 and AutoCAD 2022, Windows (2026-12-09)
+alfe on pfenny (Windows 11): BricsCAD V25 25.2.05 fr_FR (--mode batch,
+profile Default), AutoCAD 2022 24.1 fr-fr (--mode batch = AcCoreConsole);
+same probe under clautolisp 2.5.117 --dialect bricscad-v25 / autocad-2022.
+
+The same failure on Windows: BricsCAD V25's own vle-extension.lsp (cp1252
+there) does not load under --dialect bricscad-v25 either (":UTF-8 stream
+decoding error"), while BricsCAD V25 reports SYSCODEPAGE "ANSI_1252" and
+loads it. So the default source decoding of the BricsCAD profiles should
+follow the product's SYSCODEPAGE on both platforms (MAC_ROMAN / ANSI_1252),
+not UTF-8.

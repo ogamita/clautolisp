@@ -34,3 +34,11 @@ AutoLISP code locks, freezes and turns layers off through these two paths;
 entmod of a LAYER record updates the table (70, 62, 6 at least);
 =-LAYER= =_LOck= / =_Unlock= / =_Freeze= / =_Thaw= / =_ON= / =_OFF= update group
 70 / 62 as AutoCAD does; tests through =tblsearch=.
+
+* Measured on BricsCAD V25 and AutoCAD 2022, Windows (2026-12-09)
+alfe on pfenny (Windows 11): BricsCAD V25 25.2.05 fr_FR (--mode batch,
+profile Default), AutoCAD 2022 24.1 fr-fr (--mode batch = AcCoreConsole);
+same probe under clautolisp 2.5.117 --dialect bricscad-v25 / autocad-2022.
+
+AutoCAD 2022 passes the three fixture tests: entmake of a LAYER record is
+seen by tblsearch, entmod sets bit 4 of group 70, -LAYER _LOck sets it.

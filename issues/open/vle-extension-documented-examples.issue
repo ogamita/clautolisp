@@ -75,3 +75,22 @@ same probe run under clautolisp 2.5.117 --dialect bricscad-v26.
 
 The 22 documented-example tests (=vle-examples-tests.lsp= of the local
 harness) pass 22/22 on BricsCAD V26 and 16/22 on clautolisp.
+
+* Measured on BricsCAD V25 and AutoCAD 2022, Windows (2026-12-09)
+alfe on pfenny (Windows 11): BricsCAD V25 25.2.05 fr_FR (--mode batch,
+profile Default), AutoCAD 2022 24.1 fr-fr (--mode batch = AcCoreConsole);
+same probe under clautolisp 2.5.117 --dialect bricscad-v25 / autocad-2022.
+
+BricsCAD V25 agrees with V26 on every row of the table above, except:
+- vle-filename does not exist in V25 (added in V26): =(type vle-filename)=
+  is nil, the call is "no function definition". Version facet:
+  bricscad-v25 should not define it (or warn), bricscad-v26 should.
+- vle-atoi32 saturates in V25: =(vle-atoi32 "2684354560")= and
+  =(vle-atoi32 "4294967295")= are 2147483647, where V26 and the Bricsys
+  documentation give the wrapped -1610612736; clautolisp wraps in both
+  dialects (and gives -1 for "4294967295").
+- Integers are already 64-bit in V25: =(* 10 268435456)= is 2684354560 and
+  =(vle-int64to32 ...)= -1610612736. clautolisp keeps 32-bit integers under
+  bricscad-v25 too (the spec says V26 >= 64-bit; V25 is measured here).
+The documented-example suite gives 20/22 on BricsCAD V25 (vle-filename,
+vle-atoi32), 22/22 on V26, 16/22 on clautolisp.

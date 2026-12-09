@@ -50,3 +50,11 @@ same probe run under clautolisp 2.5.117 --dialect bricscad-v26.
 
 So the special forms are SUBR-valued too on BricsCAD; AutoCAD still to be
 measured.
+
+* Measured on BricsCAD V25 and AutoCAD 2022, Windows (2026-12-09)
+alfe on pfenny (Windows 11): BricsCAD V25 25.2.05 fr_FR (--mode batch,
+profile Default), AutoCAD 2022 24.1 fr-fr (--mode batch = AcCoreConsole);
+same probe under clautolisp 2.5.117 --dialect bricscad-v25 / autocad-2022.
+
+(type vla-get-activedocument) and (type if) are SUBR on BricsCAD V25 and on
+AutoCAD 2022 as well: all three measured products agree.

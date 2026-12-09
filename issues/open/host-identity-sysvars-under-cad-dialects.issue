@@ -85,3 +85,21 @@ same probe run under clautolisp 2.5.117 --dialect bricscad-v26.
 Note "(x86_64)" on an arm64 Mac: the value names the build's architecture,
 not the machine's. AutoCAD for Mac and the Windows engines remain to be
 measured.
+
+* Measured on BricsCAD V25 and AutoCAD 2022, Windows (2026-12-09)
+alfe on pfenny (Windows 11): BricsCAD V25 25.2.05 fr_FR (--mode batch,
+profile Default), AutoCAD 2022 24.1 fr-fr (--mode batch = AcCoreConsole);
+same probe under clautolisp 2.5.117 --dialect bricscad-v25 / autocad-2022.
+
+| sysvar      | BricsCAD V25 Windows                       | AutoCAD 2022 Windows                       | clautolisp   |
+|-------------+--------------------------------------------+--------------------------------------------+--------------|
+| PLATFORM    | "Microsoft Windows NT Version 10.0 (x64)"  | "Microsoft Windows NT Version 10.0 (x64)"  | "clautolisp" |
+| ACADVER     | "25.0 BricsCAD"                            | "24.1s (LMS Tech)" (acad.exe), "24.1" (AcCoreConsole) | "2.5.117" |
+| PROGRAM     | "BRICSCAD"                                 | "acad"                                     | "clautolisp" |
+| PRODUCT     | "BricsCAD"                                 | "AutoCAD"                                  | "clautolisp" |
+| SYSCODEPAGE | "ANSI_1252"                                | "ANSI_1252"                                | "US-ASCII"   |
+| DWGCODEPAGE | "ANSI_1252"                                | "ANSI_1252"                                | "US-ASCII"   |
+
+The AutoCAD 2022 for Windows support files hit the same PLATFORM trap:
+3d.lsp, 3darray.lsp, mvsetup.lsp and attredef.lsp abort with (exit) under
+--dialect autocad-2022.
