@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: bricscad-macos-source-encoding-macroman — BricsCAD's own vle-extension.lsp (MacRoman on macOS, cp1252 on Windows) is unreadable under --dialect bricscad-*
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P1
 #+TYPE: divergence
 #+DEPENDS: -
@@ -56,3 +56,13 @@ decoding error"), while BricsCAD V25 reports SYSCODEPAGE "ANSI_1252" and
 loads it. So the default source decoding of the BricsCAD profiles should
 follow the product's SYSCODEPAGE on both platforms (MAC_ROMAN / ANSI_1252),
 not UTF-8.
+
+* Resolution (clautolisp 2.4.42 / alfe 2.4.42, 2026-12-09)
+
+Under a BricsCAD dialect with a UTF-8 effective file encoding, a source is
+read as UTF-8 when it has a BOM or is valid UTF-8, and otherwise in the
+product's code page: MacRoman for bricscad-mac, cp1252 for the Windows
+dialects (reader source policy =(:utf-8-or FALLBACK)=). MAC_ROMAN is a known
+DWGCODEPAGE/SYSCODEPAGE spelling. Documented in the user manual ("Under the
+BricsCAD dialects, the product's code page is the fallback"). Test:
+=bricscad-source-falls-back-on-the-product-codepage=.

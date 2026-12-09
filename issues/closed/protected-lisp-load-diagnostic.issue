@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: protected-lisp-load-diagnostic — loading a protected Lisp file gives an encoding error instead of a clear diagnostic
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: bug
 #+DEPENDS: -
@@ -32,3 +32,10 @@ clautolisp cannot load.
 
 * Acceptance criteria
 A test fixture with each header gives that message under every dialect.
+
+* Resolution (clautolisp 2.4.42 / alfe 2.4.42, 2026-12-09)
+
+Loading a protected Lisp file (=AutoCAD PROTECTED LISP= or
+=BWF PROTECTED LISP= header) signals a :protected-lisp-file AutoLISP error
+naming the file and its kind, instead of a decoding error. Test:
+=load-protected-lisp-says-so=.

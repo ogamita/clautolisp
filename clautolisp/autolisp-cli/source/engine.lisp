@@ -150,11 +150,15 @@ host Lisp's printed structure, which is what the user saw before
                           (clautolisp.autolisp-reader:source-decoding-error-pathname condition)))
                         (and source (ignore-errors (namestring (pathname source))))))
               (format (and source (ignore-errors (stream-external-format source))))
-              (encoding (if (consp format) (first format) format)))
+              (encoding (if (typep condition 'clautolisp.autolisp-reader:source-decoding-error)
+                            (clautolisp.autolisp-reader:source-decoding-error-encoding condition)
+                            (if (consp format) (first format) format)))
+              (offset (and (typep condition 'clautolisp.autolisp-reader:source-decoding-error)
+                           (clautolisp.autolisp-reader:source-decoding-error-offset condition))))
          (format stream "~&~A: ~@[~A: ~]read error: bytes that are not valid ~
-~:[in the source encoding~;~:*~(~A~)~] (choose the encoding with -Esource ~
-ENCODING)~%"
-                 program file encoding)))
+~:[in the source encoding~;~:*~(~A~)~]~@[ (first at byte offset ~D)~] ~
+(choose the encoding with -Esource ENCODING)~%"
+                 program file encoding offset)))
       ((typep condition 'file-error)
        ;; In the engine's own words: each host Lisp words its FILE-ERROR
        ;; report differently, and alfe's direct variant (on CCL) must print

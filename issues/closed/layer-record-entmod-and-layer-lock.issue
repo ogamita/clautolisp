@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: layer-record-entmod-and-layer-lock — entmod on a LAYER record returns nil, and -LAYER _LOck does not set the locked bit
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: bug
 #+DEPENDS: entmake-symbol-table-records
@@ -42,3 +42,11 @@ same probe under clautolisp 2.5.117 --dialect bricscad-v25 / autocad-2022.
 
 AutoCAD 2022 passes the three fixture tests: entmake of a LAYER record is
 seen by tblsearch, entmod sets bit 4 of group 70, -LAYER _LOck sets it.
+
+* Resolution (clautolisp 2.4.42 / alfe 2.4.42, 2026-12-09)
+
+- =entmod= on a table record (found by its handle) updates the record's
+  non-structural groups and returns the new entget view.
+- -LAYER LOck / Unlock set and clear bit 4 of group 70, Freeze / Thaw bit 1,
+  ON / OFF the sign of group 62; the Color option sets group 62.
+Tests: cador/tests/layer-record-tests.lisp.

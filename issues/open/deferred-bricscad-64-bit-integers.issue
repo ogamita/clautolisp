@@ -1,0 +1,31 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-bricscad-64-bit-integers — BricsCAD V25+ integers are 64-bit; clautolisp keeps 32-bit under every dialect
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: fix-bricscad-64-bit-integers
+#+DATE: 2026-12-09
+
+* Context
+Deferred from =vle-extension-documented-examples= (fixed on branch
+fix-vendor-library-findings, 2.4.42). The Windows measurement of that issue
+(BricsCAD V25 25.2.05 on pfenny, 2026-12-09) found that integers are already
+64-bit in V25: =(* 10 268435456)= is 2684354560 and
+=(vle-int64to32 2684354560)= is -1610612736. The spec says V26 >= 64-bit.
+
+* Problem
+clautolisp signals INTEGER-OVERFLOW ("outside the AutoLISP 32-bit integer
+range") for =(* 10 268435456)= under =--dialect bricscad-v25= and
+=bricscad-v26= alike. The 32-bit range is assumed in the arithmetic, in
+=require-int32= and in the =(signed-byte 32)= type tests across the
+builtins, so the change is runtime-wide, not local to VLE-*.
+
+* Proposal
+Make the integer width a dialect facet (32 for AutoCAD and BricsCAD < 25,
+64 for BricsCAD >= 25, measured), and route the overflow checks and the
+integer predicates through it.
+
+* Acceptance criteria
+=(* 10 268435456)= is 2684354560 under bricscad-v25 / v26 and still
+overflows under autocad-*; =vle-int64to32= wraps; tests per dialect.

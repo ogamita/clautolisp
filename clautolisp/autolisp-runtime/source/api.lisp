@@ -581,6 +581,10 @@ LOCALE-DEFAULT-SOURCE-ENCODING."
     ((null s) nil)
     ((zerop (length s)) nil)
     ((or (string-equal s "utf-8") (string-equal s "utf8"))      :utf-8)
+    ;; "UTF-8-BOM" (OPEN's and VLE-FILE-ENCODING's spelling) is UTF-8:
+    ;; the reader skips the mark (encoding-utf-8-bom-name-and-cl-error-leaks;
+    ;; it was "Undefined external-format: :UTF-8-BOM" on LOAD).
+    ((string= (squeeze-encoding-name s) "UTF8BOM")              :utf-8)
     ((or (string-equal s "iso-8859-1") (string-equal s "iso88591")
          (string-equal s "latin-1")    (string-equal s "latin1"))
                                                                 :iso-8859-1)
@@ -1541,9 +1545,60 @@ must not create a new frame-local binding mid-execution (§16.1)."
                                             symbol
                                             :createp nil))
               (boundp (and cell (binding-cell-bound-p cell))))
-         (values (and boundp (binding-cell-value cell))
-                 boundp
-                 :namespace))))))
+         (if boundp
+             (values (binding-cell-value cell) t :namespace)
+             (resolve-unbound-variable-value symbol context)))))))
+
+(defvar *special-operator-subrs* (make-hash-table :test #'equal)
+  "Special operator name -> the SUBR object that is its value (see
+RESOLVE-UNBOUND-VARIABLE-VALUE).")
+
+(defun special-operator-subr (name)
+  "The SUBR that is the value of special operator NAME: AutoCAD 2022,
+BricsCAD V25 and V26 all give (type if) = SUBR
+(vla-accessors-without-symbol-value, measured 2026-12-09). Applying it
+is an error: a special form cannot be called as a function."
+  (or (gethash name *special-operator-subrs*)
+      (setf (gethash name *special-operator-subrs*)
+            (make-autolisp-subr
+             name
+             (lambda (&rest arguments)
+               (declare (ignore arguments))
+               (signal-autolisp-runtime-error
+                :invalid-function-object
+                "~A is a special form; it cannot be applied as a function."
+                name))))))
+
+(defparameter *resolve-unbound-variable-hook* nil
+  "When non-nil, a function (SYMBOL CONTEXT) called when SYMBOL, read as a
+variable, has no value: it returns the callable that is SYMBOL's value
+\(a Visual LISP vla-* accessor after vl-load-com), or NIL. Narrower than
+*RESOLVE-UNBOUND-FUNCTION-HOOK*: an unset user variable named vla-xxx must
+still read as nil. Set by the builtins layer (RESOLVE-VLA-ACCESSOR-VALUE).")
+
+(defun resolve-unbound-variable-value (symbol context)
+  "(values VALUE BOUNDP ORIGIN) for SYMBOL, which has no value: a special
+operator's value is its SUBR (the cell is left alone, so SETQ still works
+and the form still dispatches as a special form); a Visual LISP vla-*
+accessor, after (vl-load-com), is built
+by *RESOLVE-UNBOUND-VARIABLE-HOOK* and stored, as AutoCAD binds it
+\(type vla-get-activedocument) = SUBR;
+anything else is unbound."
+  (cond
+    ((and (special-operator-function symbol)
+          ;; LET is a BricsCAD extension: no value under AutoCAD.
+          (not (and (string= "LET" (autolisp-symbol-name symbol))
+                    (eq :autocad (ignore-errors
+                                  (clautolisp.autolisp-reader:autolisp-dialect-product
+                                   (current-evaluation-dialect context)))))))
+     (values (special-operator-subr (autolisp-symbol-name symbol)) t :special))
+    ((and *resolve-unbound-variable-hook*
+          (let ((accessor (funcall *resolve-unbound-variable-hook* symbol context)))
+            (when accessor
+              (set-variable symbol accessor context)
+              (return-from resolve-unbound-variable-value
+                (values accessor t :namespace))))))
+    (t (values nil nil :namespace))))
 
 (defun set-variable (symbol value &optional (context (current-evaluation-context)))
   (let ((binding (find-dynamic-binding symbol (evaluation-context-dynamic-frame context))))
@@ -2236,6 +2291,7 @@ the builtins earlier in the same process -- otherwise its results depend on
 what ran before it (install-core-builtins-leaks-com-hooks-across-suites).
 This is the one list of those hooks: a new one gets added here too."
   `(let ((*resolve-unbound-function-hook* nil)
+         (*resolve-unbound-variable-hook* nil)
          (*vlax-collection-items-hook* nil)
          (*com-point-wrap-hook* nil)
          (*com-point-unwrap-hook* nil)
@@ -6050,11 +6106,27 @@ UTF-8, :ANSI for windows-1252, NIL (plain decoding) for anything else."
          ;; (LISPSYS 1 / 2) a file that is not UTF-8 reads as
          ;; windows-1252. An explicit encoding (LOAD's third argument)
          ;; is honoured as given.
+         (product (ignore-errors
+                   (clautolisp.autolisp-reader:autolisp-dialect-product dialect)))
          (source-policy
           (and effective-encoding
-               (eq :autocad (ignore-errors
-                             (clautolisp.autolisp-reader:autolisp-dialect-product dialect)))
-               (%autocad-source-policy effective-encoding)))
+               (case product
+                 (:autocad (%autocad-source-policy effective-encoding))
+                 ;; BricsCAD: a UTF-8 default falls back on the product's
+                 ;; SYSCODEPAGE for a file that is not UTF-8 -- MacRoman on
+                 ;; macOS, windows-1252 elsewhere. BricsCAD V26 macOS and
+                 ;; V25 Windows both load their own non-UTF-8
+                 ;; vle-extension.lsp and report SYSCODEPAGE MAC_ROMAN /
+                 ;; ANSI_1252 (bricscad-macos-source-encoding-macroman,
+                 ;; measured 2026-12-09).
+                 (:bricscad (and (eq :unicode (%autocad-source-policy effective-encoding))
+                                 (list :utf-8-or
+                                       (if (eq :macos (ignore-errors
+                                                       (clautolisp.autolisp-reader:autolisp-dialect-platform
+                                                        dialect)))
+                                           :mac-roman
+                                           :cp1252))))
+                 (t nil))))
          (effective-options
           (cond
             (source-policy

@@ -1,6 +1,9 @@
 (defpackage #:clautolisp.autolisp-builtins-core
   (:use #:cl)
   (:import-from #:clautolisp.autolisp-runtime
+                #:aci-palette-lookup
+                #:aci-hue-ring-rgb
+                #:aci-nearest-index
                 #:autolisp-catch-all-error
                 #:autolisp-catch-all-error-message
                 #:blackboard-ref
@@ -225,4 +228,5 @@
    #:apply-dialect-trust-sysvar-defaults
    #:install-sysvar-dialect-controller
    #:forget-sysvar-dialect-controller
-   #:ensure-sysvar-table-matches-dialect))
+   #:ensure-sysvar-table-matches-dialect
+   #:*sysvar-dialect-identity*))

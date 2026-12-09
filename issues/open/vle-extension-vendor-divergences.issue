@@ -42,7 +42,7 @@ and vle-search covers that.
 =(vle-vector-normalise '(0 0 0))= is =(0.0 0.0 0.0)= on BricsCAD; clautolisp
 returned nil. Adopt the zero vector.
 
-** vle-rgb2aci -- argument shape  [TODO: owner decision + arity change]
+** vle-rgb2aci -- argument shape  [FIXED 2.4.42]
 BricsCAD accepts a single packed INTEGER (=(vle-rgb2aci 255)= -> 1) and THREE
 ints (=(vle-rgb2aci 255 0 0)= -> 1), and REJECTS the (R G B) LIST form.
 clautolisp accepts ONLY the list. Needs: accept int (packed 24-bit) and the
@@ -50,7 +50,7 @@ clautolisp accepts ONLY the list. Needs: accept int (packed 24-bit) and the
 lenient extension or reject it like BricsCAD. Arity change + the existing test
 (m3c-vle-rgb2aci-nearest-known asserts the list form) make this the owner's call.
 
-** vle-aci2rgb -- the 10-249 algorithmic range  [TODO: needs the full palette]
+** vle-aci2rgb -- the 10-249 algorithmic range  [FIXED 2.4.42]
 BricsCAD returns real RGB across 10-249 (sampled: 10 -> (255 0 0), 150 ->
 (0 127 255), 249 -> (76 38 47)); clautolisp returns nil there (only 0-9 / 250-255
 tabulated). Three samples are not the table -- this needs the full 256-entry ACI
@@ -78,3 +78,12 @@ against clautolisp hits the two remaining items: =(vle-rgb2aci 0 76 57)=
 (documented → =(0 76 57)=) is nil. Both documented values are usable test
 cases once fixed. The other differences that run found are filed as
 =vle-extension-documented-examples=.
+
+* Update (clautolisp 2.4.42, 2026-12-09)
+- vle-rgb2aci takes three integers =(vle-rgb2aci 0 76 57)= -> 128, or one
+  packed integer (red in the low byte, =(vle-rgb2aci 255)= -> 1). The (R G B)
+  list form is kept as a clautolisp lenient extension. The search runs over
+  1..255 with the lowest index winning a tie.
+- vle-aci2rgb covers 10-249: the 24-hue x 10-shade ring (=(vle-aci2rgb 128)=
+  -> (0 76 57), 10 -> (255 0 0), 150 -> (0 127 255), 249 -> (76 38 47)).
+Remaining: the clautolisp baseline of vle-vector-getucs, still to compare.

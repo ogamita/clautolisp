@@ -516,12 +516,19 @@ overlay and are reproduced by replaying it."
             (push (cons name value) (sdc-user-values c))))))
   value)
 
+(defvar *sysvar-dialect-identity* nil
+  "While the dialect controller re-applies the overlays, the dialect
+itself (e.g. :bricscad-mac), where the overlays' argument is its template
+(:bricscad-v26): what a platform-dependent overlay -- the vendor identity
+sysvars -- must look at.")
+
 (defun %sync-sysvar-table-to-dialect (c dialect-keyword &optional (identity dialect-keyword))
   (setf (sdc-syncing c) t)
   (unwind-protect
        (let ((host (sdc-host c)))
          (host-restore-sysvars host (sdc-base c))
-         (funcall (sdc-apply-overlays c) host dialect-keyword)
+         (let ((*sysvar-dialect-identity* (or identity dialect-keyword)))
+           (funcall (sdc-apply-overlays c) host dialect-keyword))
          ;; Oldest first: the alist is pushed onto, so a name set twice
          ;; appears once, already carrying its latest value.
          (dolist (entry (reverse (sdc-user-values c)))

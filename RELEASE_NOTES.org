@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.40 / alfe 2.4.40 /
-read-autolisp 2.4.19). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.42 / alfe 2.4.42 /
+read-autolisp 2.4.42). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -60,6 +60,21 @@ ASDF systems carry their data files, building and testing a checkout never
 uses an installed copy, and a moved checkout builds LibreDWG again.
 read-autolisp takes 2.4.19: its reader changed (the windows-1252 bytes,
 =-Ereplacement-in=).
+2.4.42 follows the AutoLISP libraries bundled with BricsCAD V26 and
+AutoCAD for Mac 2026/2027. Under an AutoCAD or BricsCAD dialect, PLATFORM,
+ACADVER, PROGRAM, PRODUCT, VENDORNAME and the code-page sysvars name that
+product. A BricsCAD dialect reads a source that is not UTF-8 in the product's
+code page (MacRoman on macOS, cp1252 elsewhere). =utf-8-bom= is an encoding
+name. Decoding errors, wrong argument counts and protected Lisp files are
+reported as AutoLISP errors that name the file, encoding and byte offset.
+=vla-get-*= / =vla-put-*= and the special forms have SUBR values.
+=load_dialog= assumes =.dcl=. The default table records (layer 0, the
+linetypes, STYLE Standard) carry their groups, =entmod= changes a table
+record, and =-LAYER= locks, freezes and turns layers off. The vle-*
+functions give the documented results, including =vle-filename=, the full
+=vle-aci2rgb= palette and the three-integer =vle-rgb2aci=. COM adds
+=Document.Views= and =Layer.TrueColor= (an AcCmColor). read-autolisp takes
+2.4.42: its reader changed (protected-Lisp detection, decoding errors).
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

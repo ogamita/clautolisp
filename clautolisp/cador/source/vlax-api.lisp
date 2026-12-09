@@ -209,6 +209,35 @@ layout block (*Paper_Space is a fresh drawing's \"Layout1\")."
                                     :collection-p t
                                     :collection-kind :layers))))
 
+(defun %view-object (host name)
+  "The identity-stable AutoCAD.View COM object for named view NAME."
+  (%live-com-object
+   host (concatenate 'string "VIEW:" (string-upcase name))
+   (lambda ()
+     (let* ((object (make-cador-com-object :progid "AutoCAD.View"))
+            (props (cador-com-object-properties object)))
+       (setf (gethash "Name" props)       (%al-string name)
+             (gethash "ObjectName" props) (%al-string "AcDbViewTableRecord"))
+       object))))
+
+(defun %views-collection (host)
+  "The document's live Views collection object, over the VIEW table
+(com-document-views-layer-truecolor)."
+  (%live-com-object
+   host "VIEWS"
+   (lambda () (make-cador-com-object :progid "AutoCAD.Views"
+                                    :collection-p t
+                                    :collection-kind :views))))
+
+(defun %table-names-sorted (host kind)
+  "The record names of symbol table KIND, sorted case-insensitively."
+  (let ((names '()))
+    (maphash (lambda (name record)
+               (declare (ignore record))
+               (push name names))
+             (cador-table host kind))
+    (sort names #'string-lessp)))
+
 (defun %block-names (host)
   "Ordered names of the document's block definitions: *Model_Space and
 *Paper_Space first (as vendor Blocks collections have them), then every
@@ -247,13 +276,11 @@ the drawing for a live collection, the stored list for a static one."
                                :test #'string-equal)
                        (list "*Model_Space"))))
       ((eq kind :layers)
-       (let ((names '()))
-         (maphash (lambda (name record)
-                    (declare (ignore record))
-                    (push name names))
-                  (cador-table host :layer))
-         (mapcar (lambda (name) (com-object->vla (%layer-object host name)))
-                 (sort names #'string-lessp))))
+       (mapcar (lambda (name) (com-object->vla (%layer-object host name)))
+               (%table-names-sorted host :layer)))
+      ((eq kind :views)
+       (mapcar (lambda (name) (com-object->vla (%view-object host name)))
+               (%table-names-sorted host :view)))
       ((and (consp kind) (eq (car kind) :block-entities))
        (mapcar (lambda (handle)
                  (host-vlax-ename->vla-object host (handle->ename host handle)))
@@ -1360,6 +1387,144 @@ Anything else is an invalid argument, as on the vendors."
            (eql value -1)))
       (t (invalid)))))
 
+;;; --- AcCmColor (Layer.TrueColor) ------------------------------------
+;;;
+;;; An AutoCAD.AcCmColor is a detached value object: vla-get-truecolor
+;;; builds a fresh one from the layer record, edits to it (vla-put-colorindex,
+;;; SetRGB) change only the object, and vla-put-truecolor writes it back.
+
+(defconstant +color-method-by-layer+ 192)
+(defconstant +color-method-by-block+ 193)
+(defconstant +color-method-by-rgb+   194)
+(defconstant +color-method-by-aci+   195)
+
+(defun %accmcolor-p (object)
+  (string-equal (cador-com-object-progid object) "AutoCAD.AcCmColor"))
+
+(defun %color-index-rgb (index)
+  "The (R G B) an ACI INDEX shows as; ByBlock (0) and ByLayer (256) as black."
+  (if (<= 1 index 255)
+      (clautolisp.autolisp-runtime:aci-palette-lookup index)
+      (list 0 0 0)))
+
+(defun %accmcolor-set (object method index r g b)
+  "Store the colour state in OBJECT's properties, EntityColor included
+(the method in the high byte, the index or packed RGB below, as a signed
+32-bit integer)."
+  (let* ((props (cador-com-object-properties object))
+         (low (if (= method +color-method-by-rgb+)
+                  (logior (ash r 16) (ash g 8) b)
+                  (logand index #xffffff)))
+         (entity (logior (ash method 24) low)))
+    (setf (gethash "ColorMethod" props) method
+          (gethash "ColorIndex" props)  index
+          (gethash "Red" props)         r
+          (gethash "Green" props)       g
+          (gethash "Blue" props)        b
+          (gethash "EntityColor" props) (if (logbitp 31 entity)
+                                            (- entity (ash 1 32))
+                                            entity))
+    object))
+
+(defun %accmcolor-set-index (object index)
+  (destructuring-bind (r g b) (%color-index-rgb index)
+    (%accmcolor-set object
+                    (case index
+                      (0 +color-method-by-block+)
+                      (256 +color-method-by-layer+)
+                      (t +color-method-by-aci+))
+                    index r g b)))
+
+(defun %accmcolor-set-rgb (object r g b)
+  (dolist (component (list r g b))
+    (unless (and (integerp component) (<= 0 component 255))
+      (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+       :invalid-com-property-value
+       "Automation Error E_INVALIDARG; SetRGB expects integers 0..255, got ~S."
+       (list r g b))))
+  (%accmcolor-set object +color-method-by-rgb+
+                  (clautolisp.autolisp-runtime:aci-nearest-index r g b)
+                  r g b))
+
+(defun %make-accmcolor (host)
+  "A new registered AutoCAD.AcCmColor, white (ACI 7) until set."
+  (let ((object (make-cador-com-object :progid "AutoCAD.AcCmColor")))
+    (setf (gethash "ColorName" (cador-com-object-properties object)) (%al-string "")
+          (gethash "BookName" (cador-com-object-properties object))  (%al-string "")
+          (gethash "SetRGB" (cador-com-object-methods object))
+          (lambda (host object args)
+            (declare (ignore host))
+            (destructuring-bind (&optional r g b) args
+              (%accmcolor-set-rgb object r g b))
+            nil))
+    (%accmcolor-set-index object 7)
+    (%register-cador-com-object host object)))
+
+(defun %accmcolor-after-put (object name value)
+  "Keep an AcCmColor consistent after vlax-put-property stored VALUE
+under NAME: a ColorIndex selects that ACI; a ColorMethod of ByLayer /
+ByBlock selects 256 / 0."
+  (when (%accmcolor-p object)
+    (cond
+      ((string-equal name "ColorIndex")
+       (unless (and (integerp value) (<= 0 value 256))
+         (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+          :invalid-com-property-value
+          "Automation Error E_INVALIDARG; ColorIndex expects 0..256, got ~S." value))
+       (%accmcolor-set-index object value))
+      ((string-equal name "ColorMethod")
+       (case value
+         (192 (%accmcolor-set-index object 256))
+         (193 (%accmcolor-set-index object 0))
+         (t nil))))))
+
+(defun %layer-true-color (host layer)
+  "A fresh AcCmColor for LAYER: its true colour (group 420) when it has
+one, else its ACI (group 62, the off sign dropped)."
+  (let ((color (%make-accmcolor host))
+        (true (%layer-record-group host layer 420))
+        (index (abs (or (%layer-record-group host layer 62) 7))))
+    (if (integerp true)
+        (%accmcolor-set color +color-method-by-rgb+ index
+                        (ldb (byte 8 16) true) (ldb (byte 8 8) true) (ldb (byte 8 0) true))
+        (%accmcolor-set-index color index))
+    (com-object->vla color)))
+
+(defun %remove-layer-record-group (host name code)
+  (let ((record (cador-find-table-record host :layer name)))
+    (when record
+      (setf (symbol-table-record-data record)
+            (remove code (symbol-table-record-data record) :key #'car)))))
+
+(defun %put-layer-true-color (host layer value)
+  "Layer.TrueColor put: an ACI colour goes to group 62, an RGB one to
+420 with its nearest ACI in 62; a layer that is off stays off."
+  (let* ((color (resolve-vla-object host value 'vlax-put-property))
+         (props (cador-com-object-properties color))
+         (off (minusp (or (%layer-record-group host layer 62) 7))))
+    (unless (%accmcolor-p color)
+      (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+       :invalid-com-property-value
+       "Layer.TrueColor expects an AcCmColor object, got ~A."
+       (cador-com-object-progid color)))
+    (flet ((set-index (index)
+             (%set-layer-record-group host layer 62 (if off (- index) index))))
+      (if (eql (gethash "ColorMethod" props) +color-method-by-rgb+)
+          (let ((r (gethash "Red" props))
+                (g (gethash "Green" props))
+                (b (gethash "Blue" props)))
+            (set-index (gethash "ColorIndex" props))
+            (%set-layer-record-group host layer 420 (logior (ash r 16) (ash g 8) b)))
+          (let ((index (gethash "ColorIndex" props)))
+            ;; A layer has no ByLayer / ByBlock colour.
+            (unless (and (integerp index) (<= 1 index 255))
+              (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+               :invalid-com-property-value
+               "Automation Error E_INVALIDARG; a layer colour must be 1..255, got ~S." index))
+            (set-index index)
+            (%remove-layer-record-group host layer 420))))
+    value))
+
 (defun %layer-com-property-get (host object name)
   "Read a mutable AutoCAD.Layer property (Color, Linetype) off the layer's
 :layer table record. Returns (values VALUE T) when handled."
@@ -1368,6 +1533,8 @@ Anything else is an invalid argument, as on the vendors."
         (cond
           ((string-equal name "Color")
            (values (or (%layer-record-group host layer 62) 7) t))
+          ((string-equal name "TrueColor")
+           (values (%layer-true-color host layer) t))
           ((string-equal name "Linetype")
            (values (%al-string (or (%layer-record-group host layer 6) "Continuous")) t))
           ;; On: a non-negative colour (a layer is turned off by negating 62).
@@ -1408,7 +1575,10 @@ T) when handled."
               :invalid-com-property-value
               "Layer.Color expects an integer color index, got ~S." value))
            (%set-layer-record-group host layer 62 value)
+           (%remove-layer-record-group host layer 420)
            (values value t))
+          ((string-equal name "TrueColor")
+           (values (%put-layer-true-color host layer value) t))
           ((string-equal name "Linetype")
            (let ((string (%com-string value)))
              (unless string
@@ -1561,7 +1731,8 @@ profile, CPROFILE. Returns (values VALUE T) when handled."
 (defun %object-com-property-known-p (host object name)
   (or (%entity-com-property-known-p host object name)
       (and (%layer-object-p object)
-           (member name '("Color" "Linetype" "LayerOn" "Freeze" "Lock" "Plottable")
+           (member name '("Color" "TrueColor" "Linetype" "LayerOn" "Freeze" "Lock"
+                          "Plottable")
                    :test #'string-equal)
            t)
       (and (%document-object-p object)
@@ -1828,7 +1999,9 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
                     (%com-boolean-in value string)
                     value)))
     (if (nth-value 1 (gethash string (cador-com-object-properties object)))
-        (setf (gethash string (cador-com-object-properties object)) value)
+        (progn
+          (setf (gethash string (cador-com-object-properties object)) value)
+          (%accmcolor-after-put object string value))
         ;; Entity-backed objects write their properties into the
         ;; entity's DXF groups.
         (multiple-value-bind (result handled-p)
@@ -1974,6 +2147,7 @@ built against that document's drawing."
                (setf (gethash "Blocks" props) (com-object->vla (%blocks-collection host))
                      (gethash "Layers" props) (com-object->vla (%layers-collection host))
                      (gethash "Linetypes" props) (com-object->vla (%linetypes-collection host))
+                     (gethash "Views" props) (com-object->vla (%views-collection host))
                      (gethash "ModelSpace" props) (com-object->vla (%block-object host "*Model_Space"))
                      (gethash "PaperSpace" props) (com-object->vla (%block-object host "*Paper_Space"))
                      (gethash "Layouts" props) (com-object->vla (%layouts-collection host))))))

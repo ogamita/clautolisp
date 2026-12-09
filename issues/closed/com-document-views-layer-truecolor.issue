@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: com-document-views-layer-truecolor — COM model: Document has no Views property, Layer has no TrueColor
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: -
@@ -27,3 +27,18 @@ Both are standard properties of the AutoCAD/BricsCAD object models
 =(vla-get-views doc)= returns a collection over the VIEW table;
 =(vla-get-truecolor layer)= returns an AcCmColor object with =Red=, =Green=,
 =Blue=, =ColorIndex=, =ColorMethod=, =SetRGB=; tests for both.
+
+* Resolution (clautolisp 2.4.42 / alfe 2.4.42, 2026-12-09)
+
+- =Document.Views= is a live collection over the VIEW table (AutoCAD.View
+  members, Item by index or name, Count).
+- =Layer.TrueColor= returns a fresh AutoCAD.AcCmColor (Red, Green, Blue,
+  ColorIndex, ColorMethod, EntityColor, ColorName, BookName; SetRGB). Putting
+  ColorIndex on it sets the ACI and its RGB (what Bricsys' vle-aci2rgb
+  emulation does); SetRGB makes it a true colour whose ColorIndex is the
+  nearest ACI. =vla-put-truecolor= writes it back: ACI into group 62, a true
+  colour into 420 with the nearest ACI in 62, a layer that is off stays off.
+  Layer.Color clears 420.
+The ACI palette moved to autolisp-runtime (aci-palette.lisp) so cador and
+the vle-* builtins share it. Tests: =vlax-document-views-is-a-live-collection-over-the-view-table=,
+=vlax-layer-truecolor-is-an-accmcolor=.

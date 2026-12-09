@@ -52,6 +52,9 @@
     ("VL-LOCAL-UNDO-PUSH" :bricscad 24 nil)
     ;; BricsCAD V25.1.06: vle-vector-to2d.
     ("VLE-VECTOR-TO2D" :bricscad 25 nil)
+    ;; BricsCAD V26: vle-filename (measured: absent from V25.2.05, present
+    ;; in V26.2.7; vle-extension-documented-examples, 2026-12-09).
+    ("VLE-FILENAME" :bricscad 26 nil)
     ;; BricsCAD V26.1.07: "We removed the (mod) and (round) functions, as
     ;; they are not compatible with AutoLISP."
     ("MOD" :bricscad nil 26)

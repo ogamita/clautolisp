@@ -889,6 +889,33 @@ the (command …) token stream does not carry (deferred, schms-call-inventory §
                        (cons 62 7) (cons 6 "Continuous")))))
   name)
 
+(defun %layer-color-number (token)
+  "The ACI number -LAYER's Color option TOKEN names (1-255, or a standard
+colour name: red yellow green cyan blue magenta white), or NIL."
+  (let ((n (ignore-errors (parse-integer token))))
+    (if (and n (<= 1 n 255))
+        n
+        (let ((i (position (string-left-trim "_" token)
+                           '("red" "yellow" "green" "cyan" "blue" "magenta" "white")
+                           :test #'string-equal)))
+          (and i (1+ i))))))
+
+(defun %apply-layer-state-option (host name option)
+  "Apply the -LAYER state OPTION (a lower-case keyword or its abbreviation:
+on off f freeze t thaw lo lock u unlock) to layer NAME, if it exists."
+  (when (cador-find-table-record host :layer name)
+    (let ((flags (or (%layer-record-group host name 70) 0))
+          (color (or (%layer-record-group host name 62) 7)))
+      (flet ((flag (bit on) (%set-layer-record-group
+                             host name 70 (if on (logior flags bit) (logandc2 flags bit)))))
+        (cond
+          ((member option '("lo" "lock") :test #'string=) (flag 4 t))
+          ((member option '("u" "unlock") :test #'string=) (flag 4 nil))
+          ((member option '("f" "freeze") :test #'string=) (flag 1 t))
+          ((member option '("t" "thaw") :test #'string=) (flag 1 nil))
+          ((string= option "off") (%set-layer-record-group host name 62 (- (abs color))))
+          ((string= option "on") (%set-layer-record-group host name 62 (abs color))))))))
+
 (defun %cmd-layer (host tokens)
   "LAYER / -LAYER: an option loop until RETURN. New/Make create layer records
 (Make also sets CLAYER, Set sets CLAYER creating the layer if needed); Color
@@ -917,18 +944,33 @@ are honoured (New/Off/... accept them)."
                (cador-set-sysvar host "CLAYER" n))))
           ((%command-option-p token "c" "color" "colour")
            (pop tokens)
-           (let ((color (and (%plain-string-token (first tokens)) (pop tokens)))
-                 (who (and (%plain-string-token (first tokens)) (pop tokens))))
-             (declare (ignore color))
-             (when who (mapc (lambda (n) (%ensure-layer host n)) (names who)))))
+           (let* ((color (and (%plain-string-token (first tokens)) (pop tokens)))
+                  (who (and (%plain-string-token (first tokens)) (pop tokens)))
+                  (aci (and color (%layer-color-number color))))
+             (when who
+               (dolist (n (names who))
+                 (%ensure-layer host n)
+                 (when aci
+                   ;; An OFF layer stays off: its colour keeps the minus sign.
+                   (let ((old (or (%layer-record-group host n 62) 7)))
+                     (%set-layer-record-group host n 62 (if (minusp old) (- aci) aci))))))))
           ((%command-option-p token "l" "ltype" "linetype")
            (pop tokens)
            (let ((lt (and (%plain-string-token (first tokens)) (pop tokens)))
                  (who (and (%plain-string-token (first tokens)) (pop tokens))))
              (declare (ignore lt))
              (when who (mapc (lambda (n) (%ensure-layer host n)) (names who)))))
+          ;; The state options change the named layers' group 70 / 62 as
+          ;; AutoCAD does: Freeze/Thaw bit 1, LOck/Unlock bit 4, OFF/ON the
+          ;; sign of the colour (layer-record-entmod-and-layer-lock;
+          ;; AutoCAD 2022 measured -LAYER _LOck setting bit 4).
           ((%command-option-p token "on" "off" "f" "freeze" "t" "thaw"
-                                    "lo" "lock" "u" "unlock" "p" "plot" "a" "?")
+                                    "lo" "lock" "u" "unlock")
+           (let ((option (string-downcase (string-left-trim "_." (pop tokens)))))
+             (when (%plain-string-token (first tokens))
+               (dolist (n (names (pop tokens)))
+                 (%apply-layer-state-option host n option)))))
+          ((%command-option-p token "p" "plot" "a" "?")
            (pop tokens)
            (when (%plain-string-token (first tokens)) (pop tokens)))
           (t (return)))))

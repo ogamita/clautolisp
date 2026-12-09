@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: layer-zero-record-missing-groups — tblsearch "LAYER" "0" lacks groups 70, 62 and 6
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: bug
 #+DEPENDS: -
@@ -48,3 +48,12 @@ same probe under clautolisp 2.5.117 --dialect bricscad-v25 / autocad-2022.
 (6 . "Continuous")) on both. On AutoCAD 2022 the AutoCAD library tests that
 clautolisp fails on layers (entmake / entmod / -LAYER _LOck fixtures,
 ai_entity_locked) all PASS.
+
+* Resolution (clautolisp 2.4.42 / alfe 2.4.42, 2026-12-09)
+
+The default table records are seeded with their groups:
+LAYER "0" (70 0, 62 7, 6 "Continuous"); LTYPE ByBlock / ByLayer / Continuous
+(70, 3, 72 65, 73 0, 40 0.0); STYLE Standard (70 0, 40 0, 41 1, 50 0, 71 0,
+42 0.2, 3 "txt", 4 ""); DIMSTYLE, VPORT and APPID (70 . 0). The STYLE /
+DIMSTYLE / VPORT values follow the DXF defaults (not measured). Test:
+cador/tests/layer-record-tests.lisp.

@@ -1574,3 +1574,62 @@ entity; returns (values HATCH-DATA MOCK)."
                (is (eql 0 (host-getvar mock "LISPSYS")))
                (is (string= "fr_FR" (autolisp-string-value (host-getvar mock "LOCALE")))))))
       (loop for (var . value) in saved do (setf (uiop:getenv var) (or value ""))))))
+
+;;; com-document-views-layer-truecolor
+
+(test vlax-document-views-is-a-live-collection-over-the-view-table
+  (let* ((host (make-cador))
+         (doc (%a1-active-document host))
+         (views (host-vlax-get-property host doc "Views")))
+    (is (= 0 (host-vlax-get-property host views "Count")))
+    (clautolisp.cador::cador-add-table-record
+     host (make-symbol-table-record
+           :id "7C" :kind :view :name "FACADE"
+           :data '((0 . "VIEW") (2 . "FACADE") (70 . 0))))
+    ;; Live: the new VIEW record shows up without re-fetching Views.
+    (is (= 1 (host-vlax-get-property host views "Count")))
+    (let ((view (host-vlax-invoke-method host views "Item" '(0))))
+      (is (string= "FACADE" (%a1-str (host-vlax-get-property host view "Name"))))
+      (is (string= "AcDbViewTableRecord"
+                   (%a1-str (host-vlax-get-property host view "ObjectName"))))
+      (is (equalp view (host-vlax-invoke-method host views "Item" '("facade")))))))
+
+(test vlax-layer-truecolor-is-an-accmcolor
+  (let* ((host (make-cador))
+         (doc (%a1-active-document host))
+         (layers (host-vlax-get-property host doc "Layers"))
+         (layer (host-vlax-invoke-method host layers "Add" '("TC"))))
+    (host-vlax-put-property host layer "Color" 1)
+    (let ((color (host-vlax-get-property host layer "TrueColor")))
+      (is (= 1 (host-vlax-get-property host color "ColorIndex")))
+      (is (= 195 (host-vlax-get-property host color "ColorMethod")))
+      (is (equal '(255 0 0) (list (host-vlax-get-property host color "Red")
+                                  (host-vlax-get-property host color "Green")
+                                  (host-vlax-get-property host color "Blue"))))
+      ;; Bricsys' vle-aci2rgb emulation: put an index, read the RGB.
+      (host-vlax-put-property host color "ColorIndex" 5)
+      (is (equal '(0 0 255) (list (host-vlax-get-property host color "Red")
+                                  (host-vlax-get-property host color "Green")
+                                  (host-vlax-get-property host color "Blue"))))
+      ;; Edits to the colour object leave the layer alone until put back.
+      (is (= 1 (host-vlax-get-property host layer "Color")))
+      (host-vlax-put-property host layer "TrueColor" color)
+      (is (= 5 (%a1-layer-record-group host "TC" 62))))
+    ;; SetRGB: ByRGB, true colour in 420, nearest ACI in 62.
+    (let ((color (host-vlax-get-property host layer "TrueColor")))
+      (host-vlax-invoke-method host color "SetRGB" '(10 200 30))
+      (is (= 194 (host-vlax-get-property host color "ColorMethod")))
+      (host-vlax-put-property host layer "TrueColor" color)
+      (is (= (+ (ash 10 16) (ash 200 8) 30) (%a1-layer-record-group host "TC" 420)))
+      (is (= (clautolisp.autolisp-runtime:aci-nearest-index 10 200 30)
+             (%a1-layer-record-group host "TC" 62))))
+    (let ((color (host-vlax-get-property host layer "TrueColor")))
+      (is (equal '(194 10 200 30)
+                 (list (host-vlax-get-property host color "ColorMethod")
+                       (host-vlax-get-property host color "Red")
+                       (host-vlax-get-property host color "Green")
+                       (host-vlax-get-property host color "Blue")))))
+    ;; Layer.Color drops the true colour.
+    (host-vlax-put-property host layer "Color" 2)
+    (is (null (%a1-layer-record-group host "TC" 420)))
+    (is (host-vlax-property-available-p host layer "TrueColor"))))

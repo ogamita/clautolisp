@@ -953,6 +953,17 @@ operator under its ~*** clautolisp~ note.
   ~Save~ / ~Restore~ / ~Delete~ -- and ~(setvar "CVPORT" n)~ makes viewport
   n current. ~Join~ is not implemented. ~(setview nil)~ is an error, except
   under the BricsCAD dialects (~nil~).
+- *Who is running.* Under the ~autocad-*~ and ~bricscad*~ dialects, ~PLATFORM~,
+  ~ACADVER~, ~PROGRAM~, ~PRODUCT~, ~VENDORNAME~, ~SYSCODEPAGE~ and
+  ~DWGCODEPAGE~ report the selected product's values, as measured on it:
+  ~bricscad-mac~ answers ~"Mac OS X Version 26.5 (x86_64)"~, ~"26.0 BricsCAD"~,
+  ~"BRICSCAD"~, ~"BricsCAD"~, ~"MAC_ROMAN"~ / ~"ANSI_1252"~; ~autocad-2022~
+  answers ~"Microsoft Windows NT Version 10.0 (x64)"~, ~"24.1s (LMS Tech)"~,
+  ~"acad"~, ~"AutoCAD"~, ~"ANSI_1252"~. Vendor programs that check them (AutoCAD's
+  ~3d.lsp~, ~mvsetup.lsp~ ...) then run. ~strict~, ~clautolisp~ and ~lax~ keep
+  clautolisp's identity (~"clautolisp"~, its version). To know that you run on
+  clautolisp whatever the dialect, test ~*AUTOLISP-BACKEND*~ (~CLAUTOLISP~) or
+  ~*AUTOLISP-VERSION*~, not ~PRODUCT~.
 - *~getcname~.* ~(getcname "_LINE")~ gives the command's local name and
   ~(getcname "LIGNE")~ its ~"_LINE"~, from tables measured on each product
   (French so far), in the session's language (~LANG~); under English a
@@ -2178,6 +2189,23 @@ whole when it is opened.
 A substitution prints the ~[encoding-replacement-in]~ warning, once per
 builtin and file, under every dialect but ~--lax~: no CAD reads the bytes this
 way (the dialect-warnings annex, ~[encoding-replacement-in]~).
+
+*** Under the BricsCAD dialects, the product's code page is the fallback
+BricsCAD reads a source file as UTF-8 when it starts with a byte-order mark
+or is valid UTF-8, and otherwise in the product's ~SYSCODEPAGE~:
+MacRoman on macOS (~--dialect bricscad-mac~), windows-1252 on Windows
+(~bricscad~, ~bricscad-v25~, ~bricscad-v26~). That is how BricsCAD loads its
+own ~vle-extension.lsp~, which is MacRoman on macOS and windows-1252 on
+Windows; clautolisp does the same for ~load~ without an encoding argument.
+~(load "x" nil "utf-8")~ still means exactly UTF-8, and a
+~*AUTOLISP-FILE-ENCODING*~ that is not UTF-8 is used as given. The name
+~"utf-8-bom"~ is accepted there too, as UTF-8 (the mark is skipped).
+
+A file that cannot be read in its encoding is an AutoLISP error naming the
+file, the encoding and the offset of the first bad byte. A protected
+(encrypted) Lisp file -- one starting with ~AutoCAD PROTECTED LISP~ or
+~BWF PROTECTED LISP~ -- is refused with a message saying so: clautolisp
+cannot decrypt it.
 
 *** Under the AutoCAD dialects, LISPSYS decides
 As on AutoCAD 2021 and later, the default encoding of the source files

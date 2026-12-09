@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: vle-extension-documented-examples — VLE-* results differ from the examples in Bricsys vle-extension.lsp
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: divergence
 #+DEPENDS: -
@@ -94,3 +94,17 @@ BricsCAD V25 agrees with V26 on every row of the table above, except:
   bricscad-v25 too (the spec says V26 >= 64-bit; V25 is measured here).
 The documented-example suite gives 20/22 on BricsCAD V25 (vle-filename,
 vle-atoi32), 22/22 on V26, 16/22 on clautolisp.
+
+* Resolution (clautolisp 2.4.42 / alfe 2.4.42, 2026-12-09)
+
+All the documented examples of vle-extension.lsp now give BricsCAD's
+results (measured on V26 macOS): vle-round / vle-roundto round half away
+from zero, vle-append is =(lst item)=, vle-sublist takes negative start and
+count, vle-nth0..9 reject a non-list, vle-list-intersect deduplicates,
+vle-sunid returns nil without a sun, vle-list-split keeps the splitter in the
+tail, and vle-filename (BricsCAD 26) exists. vle-atoi32 saturates before
+BricsCAD 26 and wraps from 26. The documented rgb2aci / aci2rgb cases are
+fixed too (vle-extension-vendor-divergences). 64-bit integers for BricsCAD
+V25+ are deferred: deferred-bricscad-64-bit-integers. Tests:
+=vle-documented-examples-bricscad-v26=,
+=vle-atoi32-saturates-on-bricscad-v25-wraps-on-v26=; probe-vle.lsp extended.

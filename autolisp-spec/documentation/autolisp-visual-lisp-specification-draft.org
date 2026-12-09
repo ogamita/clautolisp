@@ -84956,6 +84956,49 @@ used if not NIL; if NIL, all file lines are loaded
 
 #+LATEX: \newpage
 
+** Function Entry: VLE-FILENAME
+*** Name
+`vle-filename`
+
+*** Class
+BricsCAD VLE Library Function
+
+*** Syntax
+#+begin_example
+(vle-filename path)
+#+end_example
+
+*** Arguments and Values
+- path  a string: a file path
+
+*** Description
+Returns the file-name part of path, extension included: what follows the
+last directory separator. The separators are those of the platform the
+product runs on: / and \ on Windows, / only on macOS and Linux.
+
+*** Return Values
+A string: the file name with its extension, or path unchanged when it
+contains no separator.
+
+*** Examples
+#+begin_example
+(vle-filename "C:\\Example\\TestFile.log")  => "TestFile.log"   ; Windows
+(vle-filename "/tmp/TestFile.log")          => "TestFile.log"
+(vle-filename "C:\\Example\\TestFile.log")  => "C:\\Example\\TestFile.log"   ; macOS
+#+end_example
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V26: documented (vle-extension.lsp); measured on V26 for macOS
+  (2026-12-09). Absent from BricsCAD V25.
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured on BricsCAD V26 macOS and V25 Windows, 2026-12-09
+  (clautolisp issues/closed/vle-extension-documented-examples.issue).
+
+#+LATEX: \newpage
+
 ** Function Entry: VLE-FILEP
 *** Name
 `vle-filep`
