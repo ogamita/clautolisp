@@ -280,6 +280,7 @@
    #:signal-autolisp-runtime-error-errno
    #:*entmake-failure-reason*
    #:*resolve-unbound-function-hook*
+   #:*resolve-unbound-variable-hook*
    #:*vlax-collection-items-hook*
    #:*com-point-wrap-hook*
    #:*com-point-unwrap-hook*

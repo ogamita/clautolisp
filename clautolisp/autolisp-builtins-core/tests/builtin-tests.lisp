@@ -3420,6 +3420,23 @@ many arguments, not the host's \"invalid number of arguments\"."
   (is (eq :undefined-function
           (%vla-code "(vla-get-activedocument (vlax-get-acad-object))"))))
 
+(test vla-accessors-and-special-forms-have-subr-values
+  "(type vla-get-activedocument) after vl-load-com and (type if) are SUBR on
+AutoCAD 2022, BricsCAD V25 and V26 (vla-accessors-without-symbol-value);
+an unset user variable named vla-xxx still reads as nil; SETQ and IF still
+work as special forms."
+  (flet ((names (source)
+           (mapcar (lambda (x) (and x (autolisp-symbol-name x))) (%vla source))))
+    (is (equal '("SUBR" "SUBR" "SUBR" "SUBR" "SUBR" nil nil)
+               (names "(vl-load-com)
+                       (list (type vla-get-activedocument) (type vla-put-color)
+                             (type vla-startundomark) (type if) (type setq)
+                             (type vla-obj) vla-doc)")))
+    (is (equal '(nil "SUBR")
+               (names "(list (type vla-get-activedocument) (type foreach))"))))
+  (is (eql 3 (%vla "(vl-load-com) (setq vla-obj 1) (if (= vla-obj 1) (setq x 3) 4)")))
+  (is (eq :invalid-function-object (%vla-code "(apply if '(t 1 2))"))))
+
 (test vla-get-activedocument-resolves-end-to-end
   (let ((doc (%vla "(vl-load-com)(vla-get-activedocument (vlax-get-acad-object))")))
     (is (typep doc 'clautolisp.autolisp-runtime:autolisp-vla-object))))

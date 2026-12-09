@@ -8708,6 +8708,54 @@ host does the case-insensitive match."
                    (apply #'builtin-vlax-invoke-method obj method args)))))
         (t nil)))))
 
+(defparameter *well-known-activex-methods*
+  '("ACTIVATE" "ADD" "ADD3DFACE" "ADD3DPOLY" "ADDARC" "ADDATTRIBUTE" "ADDBOX"
+    "ADDCIRCLE" "ADDCONE" "ADDCYLINDER" "ADDDIMALIGNED" "ADDDIMANGULAR"
+    "ADDDIMDIAMETRIC" "ADDDIMORDINATE" "ADDDIMRADIAL" "ADDDIMROTATED"
+    "ADDELLIPSE" "ADDHATCH" "ADDITEMS" "ADDLEADER" "ADDLIGHTWEIGHTPOLYLINE"
+    "ADDLINE" "ADDMLINE" "ADDMTEXT" "ADDOBJECT" "ADDPOINT" "ADDPOLYLINE"
+    "ADDRASTER" "ADDRAY" "ADDREGION" "ADDSOLID" "ADDSPHERE" "ADDSPLINE"
+    "ADDTABLE" "ADDTEXT" "ADDTOLERANCE" "ADDVERTEX" "ADDXLINE" "ADDXRECORD"
+    "APPENDINNERLOOP" "APPENDOUTERLOOP" "ARRAYPOLAR" "ARRAYRECTANGULAR"
+    "ATTACHEXTERNALREFERENCE" "AUDITINFO" "BIND" "BOOLEAN" "CLEAR" "CLOSE"
+    "CONVERTTOANONYMOUSBLOCK" "CONVERTTOSTATICBLOCK" "COPY" "COPYOBJECTS"
+    "DELETE" "DETACH" "ENDUNDOMARK" "ERASE" "EVAL" "EVALUATE" "EXPLODE"
+    "EXPORT" "GETATTRIBUTES" "GETBOUNDINGBOX" "GETBULGE"
+    "GETCONSTANTATTRIBUTES" "GETDYNAMICBLOCKPROPERTIES"
+    "GETEXTENSIONDICTIONARY" "GETFONT" "GETINTERFACEOBJECT" "GETNAME"
+    "GETOBJECT" "GETVARIABLE" "GETWIDTH" "GETXDATA" "GETXRECORDDATA"
+    "HANDLETOOBJECT" "HIGHLIGHT" "IMPORT" "INSERTBLOCK" "INTERSECTWITH"
+    "ITEM" "LISTARX" "LOADARX" "LOADDVB" "MIRROR" "MIRROR3D" "MOVE" "NEW"
+    "OBJECTIDTOOBJECT" "OFFSET" "OPEN" "POSTCOMMAND" "PURGEALL" "QUIT"
+    "REGEN" "RELOAD" "REMOVE" "REMOVEITEMS" "ROTATE" "ROTATE3D" "RUNMACRO"
+    "SAVE" "SAVEAS" "SCALEENTITY" "SELECT" "SELECTATPOINT"
+    "SELECTBYPOLYGON" "SELECTONSCREEN" "SENDCOMMAND" "SETBULGE" "SETFONT"
+    "SETRGB" "SETVARIABLE" "SETWIDTH" "SETXDATA" "SETXRECORDDATA"
+    "STARTUNDOMARK" "TRANSFORMBY" "UNLOAD" "UNLOADARX" "UPDATE" "WBLOCK"
+    "ZOOMALL" "ZOOMCENTER" "ZOOMEXTENTS" "ZOOMPICKWINDOW" "ZOOMPREVIOUS"
+    "ZOOMSCALED" "ZOOMWINDOW")
+  "The AutoCAD ActiveX method names (upper case) a VLA-<method> symbol can
+take its value from without being called: the type library defines far
+more, but these are the ones AutoLISP code passes around or tests with
+BOUNDP. A name outside the list still resolves when CALLED.")
+
+(defun resolve-vla-accessor-value (symbol context)
+  "Runtime hook (*RESOLVE-UNBOUND-VARIABLE-HOOK*): the SUBR that is the
+value of an unbound VLA-* SYMBOL after (vl-load-com), as on AutoCAD and
+BricsCAD where (type vla-get-activedocument) is SUBR
+\(vla-accessors-without-symbol-value, measured 2026-12-09). Properties
+\(VLA-GET-x / VLA-PUT-x) always resolve; a method only when it is a
+well-known ActiveX method, so that an unset user variable such as VLA-OBJ
+still reads as nil."
+  (when *com-loaded-p*
+    (let ((name (autolisp-symbol-name symbol)))
+      (when (or (%string-prefix-p "VLA-GET-" name)
+                (%string-prefix-p "VLA-PUT-" name)
+                (and (%string-prefix-p "VLA-" name)
+                     (member (subseq name 4) *well-known-activex-methods*
+                             :test #'string-equal)))
+        (resolve-vla-accessor symbol context)))))
+
 (defun builtin-vlax-property-available-p (vla name)
   (if (host-vlax-property-available-p
        (current-evaluation-host) vla
@@ -13136,6 +13184,8 @@ variable convention below."
   (setf *com-loaded-p* nil)
   (setf clautolisp.autolisp-runtime:*resolve-unbound-function-hook*
         #'resolve-vla-accessor)
+  (setf clautolisp.autolisp-runtime:*resolve-unbound-variable-hook*
+        #'resolve-vla-accessor-value)
   ;; The VLAX-FOR special form (in the runtime) gets its collection
   ;; members through this hook, since the runtime cannot reach the host
   ;; COM protocol directly.

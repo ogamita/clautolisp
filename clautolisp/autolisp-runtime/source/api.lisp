@@ -1545,9 +1545,53 @@ must not create a new frame-local binding mid-execution (§16.1)."
                                             symbol
                                             :createp nil))
               (boundp (and cell (binding-cell-bound-p cell))))
-         (values (and boundp (binding-cell-value cell))
-                 boundp
-                 :namespace))))))
+         (if boundp
+             (values (binding-cell-value cell) t :namespace)
+             (resolve-unbound-variable-value symbol context)))))))
+
+(defvar *special-operator-subrs* (make-hash-table :test #'equal)
+  "Special operator name -> the SUBR object that is its value (see
+RESOLVE-UNBOUND-VARIABLE-VALUE).")
+
+(defun special-operator-subr (name)
+  "The SUBR that is the value of special operator NAME: AutoCAD 2022,
+BricsCAD V25 and V26 all give (type if) = SUBR
+(vla-accessors-without-symbol-value, measured 2026-12-09). Applying it
+is an error: a special form cannot be called as a function."
+  (or (gethash name *special-operator-subrs*)
+      (setf (gethash name *special-operator-subrs*)
+            (make-autolisp-subr
+             name
+             (lambda (&rest arguments)
+               (declare (ignore arguments))
+               (signal-autolisp-runtime-error
+                :invalid-function-object
+                "~A is a special form; it cannot be applied as a function."
+                name))))))
+
+(defun resolve-unbound-variable-value (symbol context)
+  "(values VALUE BOUNDP ORIGIN) for SYMBOL, which has no value: a special
+operator's value is its SUBR (the cell is left alone, so SETQ still works
+and the form still dispatches as a special form); a Visual LISP vla-*
+accessor, after (vl-load-com), is built
+by *RESOLVE-UNBOUND-VARIABLE-HOOK* and stored, as AutoCAD binds it
+\(type vla-get-activedocument) = SUBR;
+anything else is unbound."
+  (cond
+    ((and (special-operator-function symbol)
+          ;; LET is a BricsCAD extension: no value under AutoCAD.
+          (not (and (string= "LET" (autolisp-symbol-name symbol))
+                    (eq :autocad (ignore-errors
+                                  (clautolisp.autolisp-reader:autolisp-dialect-product
+                                   (current-evaluation-dialect context)))))))
+     (values (special-operator-subr (autolisp-symbol-name symbol)) t :special))
+    ((and *resolve-unbound-variable-hook*
+          (let ((accessor (funcall *resolve-unbound-variable-hook* symbol context)))
+            (when accessor
+              (set-variable symbol accessor context)
+              (return-from resolve-unbound-variable-value
+                (values accessor t :namespace))))))
+    (t (values nil nil :namespace))))
 
 (defun set-variable (symbol value &optional (context (current-evaluation-context)))
   (let ((binding (find-dynamic-binding symbol (evaluation-context-dynamic-frame context))))
@@ -2199,6 +2243,13 @@ layer wires the dynamic Visual-LISP `vla-*' accessor façade without the
 runtime having to depend on the builtins system (a layer above it). See
 RESOLVE-VLA-ACCESSOR in autolisp-builtins-core.")
 
+(defparameter *resolve-unbound-variable-hook* nil
+  "When non-nil, a function (SYMBOL CONTEXT) called when SYMBOL, read as a
+variable, has no value: it returns the callable that is SYMBOL's value
+\(a Visual LISP vla-* accessor after vl-load-com), or NIL. Narrower than
+*RESOLVE-UNBOUND-FUNCTION-HOOK*: an unset user variable named vla-xxx must
+still read as nil. Set by the builtins layer (RESOLVE-VLA-ACCESSOR-VALUE).")
+
 (defparameter *vlax-collection-items-hook* nil
   "When non-nil, a function (COLLECTION-VLA) returning a CL list of an
 ActiveX collection's member values; used by the VLAX-FOR special form.
@@ -2240,6 +2291,7 @@ the builtins earlier in the same process -- otherwise its results depend on
 what ran before it (install-core-builtins-leaks-com-hooks-across-suites).
 This is the one list of those hooks: a new one gets added here too."
   `(let ((*resolve-unbound-function-hook* nil)
+         (*resolve-unbound-variable-hook* nil)
          (*vlax-collection-items-hook* nil)
          (*com-point-wrap-hook* nil)
          (*com-point-unwrap-hook* nil)
