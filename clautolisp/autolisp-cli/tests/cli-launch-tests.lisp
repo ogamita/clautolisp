@@ -53,6 +53,34 @@ decision 2026-12-09); strict / clautolisp / lax keep clautolisp's."
                (subseq (identity-after :clautolisp) 0 4)))
     (is (equal "clautolisp" (first (identity-after :strict))))))
 
+(test dialect-controller-resync-keeps-the-dialect-platform
+  "The sysvar dialect controller re-applies the overlays with the
+product's template (:bricscad-v26, :autocad-2026); the identity must still
+follow the dialect itself, or --dialect bricscad-mac / autocad-mac-2026
+report Windows (found end to end on the 2.4.42 binary)."
+  (flet ((platform-after-resync (dialect template)
+           (let* ((context (setup-mock-evaluation-context))
+                  (host (clautolisp.autolisp-runtime:current-evaluation-host context)))
+             (unwind-protect
+                  (progn
+                    (clautolisp.autolisp-cli::apply-clautolisp-host-identity
+                     context "2.4.42" "CLAUTOLISP")
+                    (clautolisp.autolisp-cli::install-runtime-dialect-sysvar-tracking
+                     context dialect)
+                    (clautolisp.autolisp-cli::apply-dialect-sysvar-defaults context dialect)
+                    ;; What every GETVAR does: re-sync to (template, dialect).
+                    (clautolisp.autolisp-builtins-core:ensure-sysvar-table-matches-dialect
+                     host template dialect)
+                    (list (mock-getvar context "PLATFORM")
+                          (mock-getvar context "SYSCODEPAGE")))
+               (clautolisp.autolisp-builtins-core:forget-sysvar-dialect-controller)))))
+    (is (equal '("Mac OS X Version 26.5 (x86_64)" "MAC_ROMAN")
+               (platform-after-resync :bricscad-mac :bricscad-v26)))
+    (is (equal '("Mac OS X Version 26.5 (x86_64)" "MAC_ROMAN")
+               (platform-after-resync :autocad-mac-2026 :autocad-2026)))
+    (is (equal '("Microsoft Windows NT Version 10.0 (x64)" "ANSI_1252")
+               (platform-after-resync :bricscad-v25 :bricscad-v26)))))
+
 (test identity-stamping-blank-version-leaves-acadver-untouched
   ;; An empty version string must not clobber ACADVER with "".
   (let* ((context (setup-mock-evaluation-context))

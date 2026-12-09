@@ -228,4 +228,5 @@
    #:apply-dialect-trust-sysvar-defaults
    #:install-sysvar-dialect-controller
    #:forget-sysvar-dialect-controller
-   #:ensure-sysvar-table-matches-dialect))
+   #:ensure-sysvar-table-matches-dialect
+   #:*sysvar-dialect-identity*))

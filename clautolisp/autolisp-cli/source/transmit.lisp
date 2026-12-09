@@ -606,8 +606,11 @@ the controller in autolisp-builtins-core/source/secureload.lisp."
            (when (typep host 'clautolisp.cador:cador)
              (clautolisp.cador:apply-command-log-preferences host))
            ;; ... and the product's identity (the base snapshot has the
-           ;; clautolisp one).
-           (apply-dialect-host-identity host dialect-keyword)))))))
+           ;; clautolisp one) -- for the dialect itself, not its template:
+           ;; bricscad-mac and bricscad-v26 share a template, not a PLATFORM.
+           (apply-dialect-host-identity
+            host (or clautolisp.autolisp-builtins-core:*sysvar-dialect-identity*
+                     dialect-keyword))))))))
 
 (defun transmit-dialect-keyword (bindings)
   "Recover the dialect keyword (:strict / :autocad-2026 / :bricscad-v26
