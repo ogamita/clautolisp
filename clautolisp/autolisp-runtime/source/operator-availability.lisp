@@ -503,6 +503,7 @@
     ("VLE-SUBLIST" . :bricscad)
     ("VLE-SUBST-NTH" . :bricscad)
     ("VLE-SUNID" . :bricscad)
+    ("VLE-FILENAME" . :bricscad)
     ("VLE-TABLE-LIST" . :bricscad)
     ("VLE-TABLE-LIST-ALL" . :bricscad)
     ("VLE-TAN" . :bricscad)

@@ -87,7 +87,7 @@
     "VLE-IS-CURVE" "VLE-LICENSELEVEL"
     "VLE-LISPINSTALL" "VLE-LISPVERSION" "VLE-NTH<X>"
     "VLE-SAFEARRAY->LIST" "VLE-SELECTIONSET->LIST"
-    "VLE-SUNID" "VLE-TABLE-LIST" "VLE-TABLE-LIST-ALL" "VLE-TBLSEARCH"
+    "VLE-SUNID" "VLE-FILENAME" "VLE-TABLE-LIST" "VLE-TABLE-LIST-ALL" "VLE-TBLSEARCH"
     ;; --- M4 VLISP-* IDE stubs ---
     "VLISP-COMPILE" "VLISP-EXPORT-SYMBOL" "VLISP-IMPORT-SYMBOL"
     "VLISP-IMPORT-EXSUBRS" "VLISP-OPTIMIZER"
@@ -10189,13 +10189,27 @@ later M3 (vector math) functions can pick it up from one place.")
 
 ;;; ---- Nth shortcuts (VLE-NTH0..NTH9, PUT-NTH, SUBST-NTH, REMOVE-NTH)
 
+(defun require-vle-list (lst operator-name)
+  "Signal BricsCAD's VLE argument error unless LST is a non-empty proper list.
+;;; Vendor: BricsCAD V26 and V25: (vle-nth0 nil) is \"bad argument type <NIL>
+;;;   ; expected <LIST> at [vle-nth0]\" (vle-extension-documented-examples,
+;;;   measured 2026-12-09); the vle-extension.lsp emulation also stops on NIL."
+  (unless (and (consp lst) (proper-list-p lst))
+    (signal-builtin-argument-error
+     :invalid-proper-list-argument
+     (string-upcase operator-name)
+     "bad argument type <~A> ; expected <LIST> at [~A]"
+     (if (null lst) "NIL" (autolisp-string-value (builtin-vl-prin1-to-string lst)))
+     operator-name))
+  lst)
+
 (defmacro define-vle-nth-shortcut (n)
   "Emit (defun builtin-vle-nthN (lst) (nth N lst)) so VLE-NTH0
 through VLE-NTH9 share a single source spec without 10 hand-
 written copies. Body matches the spec: 0-based index, returns
 the element at position N or NIL if shorter."
   `(defun ,(intern (format nil "BUILTIN-VLE-NTH~D" n)) (lst)
-     (require-proper-list lst ,(format nil "VLE-NTH~D" n))
+     (require-vle-list lst ,(format nil "vle-nth~D" n))
      (nth ,n lst)))
 
 (define-vle-nth-shortcut 0)
@@ -10284,31 +10298,35 @@ the element at position N or NIL if shorter."
   (butlast lst))
 
 (defun builtin-vle-list-split (lst item)
-  ;; (vle-list-split lst item) — split LST at ITEM and return both
-  ;; parts. We interpret the result as a 2-list (head tail), with
-  ;; ITEM dropped at the split point.
-  ;;
-  ;;; SPEC-UNCERTAIN: result shape (head tail) vs (head . tail);
-  ;;;   whether the splitter item lands in head, in tail, or is
-  ;;;   dropped; behaviour when ITEM not present. Probe queued in
-  ;;;   deferred-spec-research.issue.
+  ;; (vle-list-split lst item) — split LST at ITEM and return the
+  ;; 2-list (head tail), where TAIL starts with ITEM.
+  ;;; Vendor: BricsCAD V26 / V25 (vle-extension-documented-examples,
+  ;;;   2026-12-09; probe-results/bricscad/macos/20261024T201604Z):
+  ;;;   (vle-list-split '(1 2 3 4 5) 3) -> ((1 2) (3 4 5)),
+  ;;;   (vle-list-split '(a b c) 'a) -> (nil (A B C)); not present ->
+  ;;;   ((a b c) nil). The splitter heads the tail.
   (require-proper-list lst "VLE-LIST-SPLIT")
   (let ((tail (member-if (lambda (e) (autolisp-value= e item)) lst)))
     (cond
       ((null tail) (list lst nil))   ; not found
-      (t (list (ldiff lst tail) (rest tail))))))
+      (t (list (ldiff lst tail) tail)))))
 
 (defun builtin-vle-sublist (lst start-idx nritems)
   ;; (vle-sublist lst startidx nritems) — return NRITEMS items
   ;; from LST starting at STARTIDX (0-based). Clamps to list end.
+  ;;; Vendor: BricsCAD V26 / V25 and the vle-extension.lsp documentation
+  ;;;   (vle-extension-documented-examples, 2026-12-09): a negative STARTIDX
+  ;;;   counts as 0 ((vle-sublist '(1 2 3 4 5 6 7) -5 2) -> (1 2)); a
+  ;;;   negative NRITEMS takes every item after STARTIDX
+  ;;;   ((vle-sublist '(1 2 3 4 5 6 7) 2 -1) -> (3 4 5 6 7)).
   (require-proper-list lst "VLE-SUBLIST")
-  (let* ((s (require-int32 start-idx "VLE-SUBLIST"))
+  (let* ((s (max 0 (require-int32 start-idx "VLE-SUBLIST")))
          (n (require-int32 nritems   "VLE-SUBLIST"))
          (len (length lst)))
     (cond
-      ((or (minusp s) (>= s len) (not (plusp n))) nil)
-      (t (let ((end (min (+ s n) len)))
-           (subseq lst s end))))))
+      ((or (>= s len) (zerop n)) nil)
+      ((minusp n) (subseq lst s))
+      (t (subseq lst s (min (+ s n) len))))))
 
 ;;; ---- Set-style list ops (LIST-DIFF, LIST-INTERSECT, LIST-SUBTRACT, LIST-UNION)
 
@@ -10332,12 +10350,17 @@ deciding membership."
                      lst2)))
 
 (defun builtin-vle-list-intersect (lst1 lst2)
-  ;; (vle-list-intersect lst1 lst2) — items in both lists.
+  ;; (vle-list-intersect lst1 lst2) — items in both lists, each once,
+  ;; in LST1's order.
+  ;;; Vendor: BricsCAD V26 / V25: (vle-list-intersect '(1 1 2 3) '(1 3 3))
+  ;;;   -> (1 3) (vle-extension-documented-examples, 2026-12-09).
   (require-proper-list lst1 "VLE-LIST-INTERSECT")
   (require-proper-list lst2 "VLE-LIST-INTERSECT")
-  (remove-if-not (lambda (x)
-                   (some (lambda (y) (autolisp-list-equal x y)) lst2))
-                 lst1))
+  (let ((result '()))
+    (dolist (x lst1 (nreverse result))
+      (when (and (some (lambda (y) (autolisp-list-equal x y)) lst2)
+                 (notany (lambda (y) (autolisp-list-equal x y)) result))
+        (push x result)))))
 
 (defun builtin-vle-list-subtract (lst1 lst2)
   ;; (vle-list-subtract lst1 lst2) — set difference LST1 - LST2.
@@ -10396,9 +10419,12 @@ deciding membership."
 
 ;;; ---- Other list helpers (APPEND, MEMBER, SEARCH)
 
-(defun builtin-vle-append (&rest lists)
-  ;; (vle-append . lists) — same as APPEND.
-  (apply #'append lists))
+(defun builtin-vle-append (lst item)
+  ;; (vle-append lst item) — "replacement for (append lst (list item))".
+  ;;; Vendor: BricsCAD V26 / V25: (vle-append '(1 2 3) '(4 5 6)) ->
+  ;;;   (1 2 3 (4 5 6)) (vle-extension-documented-examples, 2026-12-09).
+  (require-proper-list lst "VLE-APPEND")
+  (append lst (list item)))
 
 (defun builtin-vle-member (item lst)
   ;; (vle-member item lst) — T when LST contains ITEM, else nil.
@@ -10493,24 +10519,46 @@ contract: AutoCAD's 32-bit integer wrap."
   (let ((n (require-number x "VLE-FLOOR")))
     (floor n)))
 
+(defun round-half-away-from-zero (n)
+  "The integer nearest N, ties away from zero (2.5 -> 3, -2.5 -> -3)."
+  (if (minusp n)
+      (- (floor (+ (- n) 1/2)))
+      (floor (+ n 1/2))))
+
 (defun builtin-vle-round (x)
+  ;;; Vendor: BricsCAD V26 / V25: (vle-round 2.5) -> 3, (vle-round -2.5) -> -3,
+  ;;;   ties away from zero, not CL's ties-to-even
+  ;;;   (vle-extension-documented-examples, 2026-12-09).
   (let ((n (require-number x "VLE-ROUND")))
-    (round n)))
+    (round-half-away-from-zero n)))
 
 (defun builtin-vle-roundto (x digits)
-  ;; (vle-roundto x digits) — round to DIGITS decimal places.
+  ;; (vle-roundto x digits) — round to DIGITS decimal places, ties away
+  ;; from zero as VLE-ROUND.
   (let* ((n (coerce (require-number x "VLE-ROUNDTO") 'double-float))
          (d (require-int32 digits "VLE-ROUNDTO"))
          (factor (expt 10.0d0 d)))
-    (/ (coerce (round (* n factor)) 'double-float) factor)))
+    (/ (coerce (round-half-away-from-zero (* n factor)) 'double-float) factor)))
 
 (defun builtin-vle-atoi32 (numstr)
   ;; (vle-atoi32 numstr) — parse string to 32-bit signed int.
   ;; Truncates 64-bit values to 32-bit (matching the BricsCAD
   ;; contract for x64 builds).
+  ;;; Vendor: BricsCAD V25 (25.2.05, Windows) SATURATES instead:
+  ;;;   (vle-atoi32 "2684354560") and (vle-atoi32 "4294967295") are
+  ;;;   2147483647, where V26 and the Bricsys documentation wrap to
+  ;;;   -1610612736 (vle-extension-documented-examples, 2026-12-09).
   (let* ((s (autolisp-string-value (require-string numstr "VLE-ATOI32")))
-         (parsed (or (ignore-errors (parse-integer s :junk-allowed t)) 0)))
-    (clamp-to-int32 parsed)))
+         (parsed (or (ignore-errors (parse-integer s :junk-allowed t)) 0))
+         (dialect (ignore-errors (current-evaluation-dialect)))
+         (version (and dialect
+                       (eq :bricscad (ignore-errors
+                                      (clautolisp.autolisp-reader:autolisp-dialect-product dialect)))
+                       (ignore-errors
+                        (clautolisp.autolisp-reader:autolisp-dialect-version dialect)))))
+    (if (and (integerp version) (< version 26))
+        (max (- (ash 1 31)) (min (1- (ash 1 31)) parsed))
+        (clamp-to-int32 parsed))))
 
 (defun builtin-vle-itoa32 (intval)
   ;; (vle-itoa32 intval) — render integer in 32-bit form.
@@ -10957,55 +11005,88 @@ when the input is zero-length under TOL."
 are the algorithmic hue ring and are not yet covered — see
 deferred-spec-research.issue § VLE-ACI2RGB.")
 
+(defun aci-hue-ring-rgb (index)
+  "The (R G B) of ACI INDEX in 10..249: the AutoCAD hue ring. INDEX - 10
+splits into 24 hues 15 degrees apart (red at 0) and 10 shades: shade pairs
+have the value 1, 0.8, 0.6, 0.5, 0.3; the even shade is fully saturated,
+the odd shade half-saturated (each channel V * (1 + c) / 2 for a hue
+channel c in 0..1). Channels are V * 255 * c, floored.
+;;; Vendor: BricsCAD V26 (probe-vle.lsp, B2 2026-10-24): 10 -> (255 0 0),
+;;;   150 -> (0 127 255), 249 -> (76 38 47); the vle-extension.lsp
+;;;   documentation: 128 -> (0 76 57). All four fall out of this scheme."
+  (multiple-value-bind (hue shade) (floor (- index 10) 10)
+    (let* ((value (aref #(1 1 4/5 4/5 3/5 3/5 1/2 1/2 3/10 3/10) shade))
+           (pastel (oddp shade))
+           (degrees (* 15 hue)))
+      (flet ((channel (offset)
+               ;; Hue channel strength in 0..1 for the channel whose
+               ;; full-strength sector is centred on OFFSET degrees.
+               (let* ((d (mod (- degrees offset) 360))
+                      (d (if (> d 180) (- 360 d) d)))
+                 (cond ((<= d 60) 1)
+                       ((>= d 120) 0)
+                       (t (/ (- 120 d) 60))))))
+        (mapcar (lambda (c)
+                  (floor (* 255 value (if pastel (/ (1+ c) 2) c))))
+                (list (channel 0) (channel 120) (channel 240)))))))
+
 (defun aci-palette-lookup (index)
-  "Return the (R G B) triple for INDEX, or NIL when INDEX is in
-the un-tabulated 10-249 range."
+  "Return the (R G B) triple for ACI INDEX (0..255), or NIL out of range."
   (let ((row (assoc index *aci-base-palette*)))
-    (and row (rest row))))
+    (cond (row (rest row))
+          ((<= 10 index 249) (aci-hue-ring-rgb index))
+          (t nil))))
 
 (defun builtin-vle-aci2rgb (color)
-  ;; (vle-aci2rgb color) -> (R G B) list, or NIL for indices we
-  ;; haven't tabulated yet (10-249).
-  ;;
-  ;;; SPEC-UNCERTAIN: ACI 10-249 range. We return NIL there until
-  ;;;   the full 256-entry palette is checked-in. Probe queued in
-  ;;;   deferred-spec-research.issue § VLE-ACI2RGB.
+  ;; (vle-aci2rgb color) -> (R G B) list, NIL out of 0..255.
+  ;;; Vendor: the 10-249 hue ring follows ACI-HUE-RING-RGB, checked against
+  ;;;   BricsCAD V26 samples and the vle-extension.lsp documentation
+  ;;;   ((vle-aci2rgb 128) -> (0 76 57)); vle-extension-vendor-divergences.
   (let* ((idx (require-int32 color "VLE-ACI2RGB"))
          (rgb (aci-palette-lookup idx)))
     (and rgb (list (nth 0 rgb) (nth 1 rgb) (nth 2 rgb)))))
 
-(defun builtin-vle-rgb2aci (rgb)
-  ;; (vle-rgb2aci rgb) — find the nearest ACI index for the given
-  ;; RGB. Spec is loose on the argument shape (single 24-bit
-  ;; integer vs 3 separate values); we accept the most common
-  ;; in-practice form: a 3-element list (R G B), each 0-255.
-  ;;
-  ;;; SPEC-UNCERTAIN: argument shape. Spec arguments list mentions
-  ;;;   both "an integer specifying the RGB value" and three
-  ;;;   separate red/green/blue ints. We accept the list form.
-  ;;;   Probe queued in deferred-spec-research.issue § VLE-RGB2ACI.
-  (require-proper-list rgb "VLE-RGB2ACI")
-  (unless (= 3 (length rgb))
-    (signal-builtin-argument-error
-     :invalid-rgb "VLE-RGB2ACI"
-     "VLE-RGB2ACI expects a 3-element (R G B) list, got ~D-element list."
-     (length rgb)))
-  (let* ((r (require-int32 (nth 0 rgb) "VLE-RGB2ACI"))
-         (g (require-int32 (nth 1 rgb) "VLE-RGB2ACI"))
-         (b (require-int32 (nth 2 rgb) "VLE-RGB2ACI"))
-         (best-idx nil)
-         (best-d2 nil))
-    (dolist (row *aci-base-palette*)
-      (let* ((idx (first row))
-             (rr  (second row))
-             (gg  (third row))
-             (bb  (fourth row))
-             (d2  (+ (expt (- r rr) 2)
-                     (expt (- g gg) 2)
-                     (expt (- b bb) 2))))
-        (when (or (null best-d2) (< d2 best-d2))
-          (setf best-d2 d2  best-idx idx))))
-    (or best-idx 7)))
+(defun builtin-vle-rgb2aci (rgb &optional (green nil green-p) (blue nil blue-p))
+  ;; (vle-rgb2aci rgb) / (vle-rgb2aci red green blue) — the nearest ACI
+  ;; index (1..255) for a colour.
+  ;;; Vendor: BricsCAD V26 accepts a packed integer (red in the low byte:
+  ;;;   (vle-rgb2aci 255) -> 1) and three integers ((vle-rgb2aci 255 0 0)
+  ;;;   -> 1, documented (vle-rgb2aci 0 76 57) -> 128), and rejects the
+  ;;;   (R G B) list (probe-vle.lsp, B2 2026-10-24). clautolisp keeps the
+  ;;;   list form as a lenient extension, since earlier clautolisp code
+  ;;;   uses it; vle-extension-vendor-divergences.
+  (multiple-value-bind (r g b)
+      (cond
+        ((or green-p blue-p)
+         (unless (and green-p blue-p)
+           (signal-builtin-argument-error
+            :wrong-number-of-arguments "VLE-RGB2ACI"
+            "too few arguments: VLE-RGB2ACI takes 1 or 3 arguments"))
+         (values (require-int32 rgb "VLE-RGB2ACI")
+                 (require-int32 green "VLE-RGB2ACI")
+                 (require-int32 blue "VLE-RGB2ACI")))
+        ((integerp rgb)
+         (values (ldb (byte 8 0) rgb) (ldb (byte 8 8) rgb) (ldb (byte 8 16) rgb)))
+        (t
+         (require-proper-list rgb "VLE-RGB2ACI")
+         (unless (= 3 (length rgb))
+           (signal-builtin-argument-error
+            :invalid-rgb "VLE-RGB2ACI"
+            "VLE-RGB2ACI expects a 3-element (R G B) list, got ~D-element list."
+            (length rgb)))
+         (values (require-int32 (nth 0 rgb) "VLE-RGB2ACI")
+                 (require-int32 (nth 1 rgb) "VLE-RGB2ACI")
+                 (require-int32 (nth 2 rgb) "VLE-RGB2ACI"))))
+    (let ((best-idx 7)
+          (best-d2 nil))
+      ;; 1..255 in order, strict <: the lowest index wins a tie, so
+      ;; pure red is 1, not 10.
+      (loop for idx from 1 to 255
+            for (rr gg bb) = (aci-palette-lookup idx)
+            for d2 = (+ (expt (- r rr) 2) (expt (- g gg) 2) (expt (- b bb) 2))
+            when (or (null best-d2) (< d2 best-d2))
+              do (setf best-d2 d2 best-idx idx))
+      best-idx)))
 
 ;;; ---- Misc ----
 
@@ -11142,8 +11223,30 @@ into the argv list uiop:run-program wants."
 (defun builtin-vle-selectionset->list (ss) (declare (ignore ss)) nil)
 ;;; STUB: VLE-START-TRANSACTION — needs transaction manager.
 (defun builtin-vle-start-transaction () nil)
-;;; STUB: VLE-SUNID — Bricsys sun-ID generator; returns a placeholder integer.
-(defun builtin-vle-sunid () 0)
+(defun builtin-vle-sunid ()
+  ;; (vle-sunid) -> the ENAME of the drawing's sun, or NIL.
+  ;;; Vendor: documented range "ENAME or NIL"; BricsCAD V26 returns the
+  ;;;   sun's ENAME. clautolisp has no sun object, so NIL (it returned 0,
+  ;;;   which SunStudy.lsp passed to entget); vle-extension-documented-examples.
+  nil)
+
+(defun builtin-vle-filename (path)
+  ;; (vle-filename path) -> the file name part of PATH (with extension).
+  ;;; Vendor: BricsCAD V26 macOS: (vle-filename "/tmp/TestFile.log") ->
+  ;;;   "TestFile.log", and a Windows path is returned unchanged since only
+  ;;;   / separates there; documented (Windows) "C:\\Example\\TestFile.log"
+  ;;;   -> "TestFile.log". Absent from V25 (operator-versions.lisp).
+  ;;;   vle-extension-documented-examples, 2026-12-09.
+  (let* ((s (autolisp-string-value (require-string path "VLE-FILENAME")))
+         (windows (let ((dialect (ignore-errors (current-evaluation-dialect))))
+                    (if (and dialect
+                             (ignore-errors
+                              (clautolisp.autolisp-reader:autolisp-dialect-platform dialect)))
+                        (eq :windows (clautolisp.autolisp-reader:autolisp-dialect-platform dialect))
+                        (uiop:os-windows-p))))
+         (cut (position-if (lambda (c) (or (char= c #\/) (and windows (char= c #\\))))
+                           s :from-end t)))
+    (make-autolisp-string (if cut (subseq s (1+ cut)) s))))
 ;;; STUB: VLE-TABLE-LIST — needs CAD symbol-table store.
 (defun builtin-vle-table-list (name) (declare (ignore name)) nil)
 ;;; STUB: VLE-TABLE-LIST-ALL — needs CAD symbol-table store.
@@ -12740,6 +12843,7 @@ docstring above the def for the upgrade-path reference.")
    (make-core-builtin-subr "VLE-SELECTIONSET->LIST"  #'builtin-vle-selectionset->list)
    (make-core-builtin-subr "VLE-START-TRANSACTION"   #'builtin-vle-start-transaction)
    (make-core-builtin-subr "VLE-SUNID"               #'builtin-vle-sunid)
+   (make-core-builtin-subr "VLE-FILENAME"            #'builtin-vle-filename)
    (make-core-builtin-subr "VLE-TABLE-LIST"          #'builtin-vle-table-list)
    (make-core-builtin-subr "VLE-TABLE-LIST-ALL"      #'builtin-vle-table-list-all)
    (make-core-builtin-subr "VLE-TBLSEARCH"           #'builtin-vle-tblsearch)

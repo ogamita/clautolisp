@@ -97,4 +97,25 @@
   (cad-probe--vle "(vle-rgb2aci (list 255 0 0))")  ; list form (clautolisp)
   (cad-probe--vle "(vle-rgb2aci 255)")             ; packed-integer form
   (cad-probe--vle "(vle-rgb2aci 255 0 0)")         ; three-argument form
+
+  ;; The vle-extension.lsp documented examples
+  ;; (vle-extension-documented-examples, measured on BricsCAD V26 / V25
+  ;; 2026-12-09); clautolisp follows BricsCAD on each.
+  (cad-probe-note "vle" "documented-examples"
+    "vle-extension.lsp examples: round ties, append, sublist negatives, ...")
+  (cad-probe--vle "(vle-list-split (list 1 2 3 4 5) 3)")
+  (cad-probe--vle "(vle-round 2.5)")
+  (cad-probe--vle "(vle-round -2.5)")
+  (cad-probe--vle "(vle-roundto 2.345 2)")
+  (cad-probe--vle "(vle-append (list 1 2 3) (list 4 5 6))")
+  (cad-probe--vle "(vle-sublist (list 1 2 3 4 5 6 7) 2 -1)")
+  (cad-probe--vle "(vle-sublist (list 1 2 3 4 5 6 7) -5 2)")
+  (cad-probe--vle "(vle-nth0 nil)")
+  (cad-probe--vle "(vle-list-intersect (list 1 1 2 3) (list 1 3 3))")
+  (cad-probe--vle "(vle-filename \"/tmp/TestFile.log\")")
+  (cad-probe--vle "(vle-filename \"C:\\\\Example\\\\TestFile.log\")")
+  (cad-probe--vle "(type vle-filename)")
+  (cad-probe--vle "(type (vle-sunid))")
+  (cad-probe--vle "(vle-aci2rgb 128)")
+  (cad-probe--vle "(vle-rgb2aci 0 76 57)")
   (princ))

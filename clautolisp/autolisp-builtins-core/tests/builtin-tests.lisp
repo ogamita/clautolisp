@@ -4711,14 +4711,15 @@ their respective spec descriptions."
                                   :setup-fn #'install-core-into))))
 
 (test m3a-vle-list-split-returns-head-tail
-  "(vle-list-split lst item) returns (head tail) with the
-splitter dropped at the split point."
+  "(vle-list-split lst item) returns (head tail), the splitter heading
+the tail (BricsCAD V26 / V25, vle-extension-documented-examples)."
   (reset-autolisp-symbol-table)
   (let ((split (run-autolisp-string "(vle-list-split '(a b 0 c d) 0)"
                                     :setup-fn #'install-core-into)))
     (is (equal (list (list (intern-autolisp-symbol "A")
                            (intern-autolisp-symbol "B"))
-                     (list (intern-autolisp-symbol "C")
+                     (list 0
+                           (intern-autolisp-symbol "C")
                            (intern-autolisp-symbol "D")))
                split))))
 
@@ -4820,6 +4821,38 @@ doesn't carry the COM types these predicate over."
                   "(vle-vlaobjectp 5)"))
     (is (null (run-autolisp-string form :setup-fn #'install-core-into))
         "~A should be nil under the stub impl" form)))
+
+(test vle-documented-examples-bricscad-v26
+  "The vle-extension.lsp documented examples, with the values BricsCAD V26
+gives (vle-extension-documented-examples, measured 2026-12-09)."
+  (reset-autolisp-symbol-table)
+  (flet ((ev (form) (run-autolisp-string form :setup-fn #'install-core-into)))
+    (is (equal '((1 2) (3 4 5)) (ev "(vle-list-split '(1 2 3 4 5) 3)")))
+    (is (eql 3 (ev "(vle-round 2.5)")))
+    (is (eql -3 (ev "(vle-round -2.5)")))
+    (is (eql 2 (ev "(vle-round 2.4)")))
+    (is (< (abs (- (ev "(vle-roundto 2.345 2)") 2.35d0)) 1d-9))
+    (is (equal '(1 2 3 (4 5 6)) (ev "(vle-append '(1 2 3) '(4 5 6))")))
+    (is (equal '(3 4 5 6 7) (ev "(vle-sublist '(1 2 3 4 5 6 7) 2 -1)")))
+    (is (equal '(1 2) (ev "(vle-sublist '(1 2 3 4 5 6 7) -5 2)")))
+    (is (equal '(1 3) (ev "(vle-list-intersect '(1 1 2 3) '(1 3 3))")))
+    (is (null (ev "(vle-sunid)")))
+    (is (string= "TestFile.log"
+                 (autolisp-string-value (ev "(vle-filename \"/tmp/TestFile.log\")"))))
+    (let ((message (ev "(vl-catch-all-error-message (vl-catch-all-apply 'vle-nth0 '(nil)))")))
+      (is (typep message 'autolisp-string))
+      (is (string= "bad argument type <NIL> ; expected <LIST> at [vle-nth0]"
+                   (autolisp-string-value message))))))
+
+(test vle-atoi32-saturates-on-bricscad-v25-wraps-on-v26
+  "BricsCAD V25 saturates vle-atoi32, V26 wraps it (measured 2026-12-09)."
+  (reset-autolisp-symbol-table)
+  (is (eql 2147483647
+           (run-autolisp-string "(setq *AUTOLISP-DIALECT* 'bricscad-v25) (vle-atoi32 \"2684354560\")"
+                                :setup-fn #'install-core-into)))
+  (is (eql -1610612736
+           (run-autolisp-string "(setq *AUTOLISP-DIALECT* 'bricscad-v26) (vle-atoi32 \"2684354560\")"
+                                :setup-fn #'install-core-into))))
 
 (test m3a-vle-rounding
   "CEILING / FLOOR / ROUND / ROUNDTO match their spec descriptions."
@@ -5091,13 +5124,20 @@ session's encoding; the per-handle reset is the stub."
     (is (plusp (length (autolisp-string-value result))))))
 
 (test m3c-vle-aci2rgb-known-indices
-  "ACI 1 -> red, 7 -> white, 100 -> nil (in the un-tabulated 10-249 range)."
+  "ACI 1 -> red, 7 -> white, and the 10-249 hue ring as BricsCAD V26
+measures it (10, 150, 249: probe-vle B2) and documents it (128)."
   (reset-autolisp-symbol-table)
   (is (equal '(255 0 0)
              (run-autolisp-string "(vle-aci2rgb 1)" :setup-fn #'install-core-into)))
   (is (equal '(255 255 255)
              (run-autolisp-string "(vle-aci2rgb 7)" :setup-fn #'install-core-into)))
-  (is (null (run-autolisp-string "(vle-aci2rgb 100)"
+  (loop for (aci rgb) in '((10 (255 0 0)) (150 (0 127 255)) (249 (76 38 47))
+                           (128 (0 76 57)) (100 (0 255 63)) (11 (255 127 127))
+                           (13 (204 102 102)) (17 (127 63 63)))
+        do (is (equal rgb (run-autolisp-string (format nil "(vle-aci2rgb ~D)" aci)
+                                               :setup-fn #'install-core-into))
+               "ACI ~D" aci))
+  (is (null (run-autolisp-string "(vle-aci2rgb 256)"
                                  :setup-fn #'install-core-into))))
 
 (test m3c-vle-rgb2aci-nearest-known
@@ -5107,6 +5147,13 @@ palette entry."
   (is (eql 1 (run-autolisp-string "(vle-rgb2aci '(255 0 0))"
                                   :setup-fn #'install-core-into)))
   (is (eql 5 (run-autolisp-string "(vle-rgb2aci '(0 0 255))"
+                                  :setup-fn #'install-core-into)))
+  ;; BricsCAD V26 forms: three integers, packed integer (red low byte).
+  (is (eql 128 (run-autolisp-string "(vle-rgb2aci 0 76 57)"
+                                    :setup-fn #'install-core-into)))
+  (is (eql 1 (run-autolisp-string "(vle-rgb2aci 255 0 0)"
+                                  :setup-fn #'install-core-into)))
+  (is (eql 1 (run-autolisp-string "(vle-rgb2aci 255)"
                                   :setup-fn #'install-core-into))))
 
 (test m3c-vle-ping-alive-always-true
@@ -5398,12 +5445,12 @@ family in one shot."
           "~A returned ~S, expected ~A" form r expected))))
 
 (test coverage-vle-append-int64to32-startapp
-  "Three M3 gap-fills: VLE-APPEND is the AutoLISP APPEND;
+  "Three M3 gap-fills: VLE-APPEND is (append lst (list item));
 VLE-INT64TO32 wraps to 32-bit signed; VLE-STARTAPP returns nil
 when given a non-existent command (we don't actually spawn /bin/true
 to keep the test deterministic across hosts)."
   (reset-autolisp-symbol-table)
-  (is (equal '(1 2 3 4)
+  (is (equal '(1 2 (3 4))
              (run-autolisp-string "(vle-append '(1 2) '(3 4))"
                                   :setup-fn #'install-core-into)))
   (is (eql 42
@@ -6202,11 +6249,12 @@ representative call (complete-unit-tests.issue coverage backfill)."
     (is (null (run-autolisp-string form :setup-fn #'install-core-into))
         "~A should return nil under the stub impl" form)))
 
-(test vle-sunid-returns-zero
-  "vle-sunid is the one VLE-* stub with a non-nil documented return: the
-stub yields integer 0 (complete-unit-tests.issue)."
+(test vle-sunid-returns-nil-without-a-sun
+  "vle-sunid's documented range is ENAME or NIL; clautolisp has no sun
+object, so NIL (vle-extension-documented-examples: the former 0 was passed
+to entget by BricsCAD's SunStudy.lsp)."
   (reset-autolisp-symbol-table)
-  (is (eql 0 (run-autolisp-string "(vle-sunid)" :setup-fn #'install-core-into))))
+  (is (null (run-autolisp-string "(vle-sunid)" :setup-fn #'install-core-into))))
 
 ;;;; ----- complete-unit-tests: VLAX-* coverage backfill -----
 ;;;; (complete-unit-tests.issue) The untested VLAX-* operators. The pure
