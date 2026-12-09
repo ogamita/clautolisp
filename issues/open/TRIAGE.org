@@ -1085,7 +1085,7 @@ Trouves en chargeant et testant (autolisp-test) les .lsp livres par les deux pro
 ** NEXT host-identity-sysvars-under-cad-dialects (P1)
 [[file:host-identity-sysvars-under-cad-dialects.issue][host-identity-sysvars-under-cad-dialects]] : NOUVEAU 2026-12-09 : PLATFORM/ACADVER/PROGRAM/PRODUCT/codepages valent clautolisp sous --dialect autocad/bricscad ; cause unique des 42 echecs de chargement AutoCAD 2026/2027 (3d, 3darray, mvsetup sortent par (exit)). DECISION pjb 2026-12-09 : aligner sur le dialecte choisi, detection de clautolisp par les *AUTOLISP-...*.
 ** TODO bricscad-macos-source-encoding-macroman (P1)
-[[file:bricscad-macos-source-encoding-macroman.issue][bricscad-macos-source-encoding-macroman]] : NOUVEAU 2026-12-09 : vle-extension.lsp (MacRoman, livre avec BricsCAD macOS) illisible sous bricscad-v26 / bricscad-mac.
+[[file:bricscad-macos-source-encoding-macroman.issue][bricscad-macos-source-encoding-macroman]] : NOUVEAU 2026-12-09 : vle-extension.lsp livre avec BricsCAD (MacRoman sur macOS, cp1252 sous Windows) illisible sous bricscad-v26 / bricscad-mac / bricscad-v25.
 ** TODO encoding-utf-8-bom-name-and-cl-error-leaks (P2)
 [[file:encoding-utf-8-bom-name-and-cl-error-leaks.issue][encoding-utf-8-bom-name-and-cl-error-leaks]] : NOUVEAU 2026-12-09 : nom d encodage utf-8-bom refuse (Undefined external-format) et erreurs de decodage SBCL remontees telles quelles dans AutoLISP.
 ** TODO vla-accessors-without-symbol-value (P2)
