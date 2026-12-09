@@ -633,6 +633,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "cador/tests/registry-native-tests")
    (:file "cador/tests/command-log-tests")
    (:file "cador/tests/undo-tests")
+   (:file "cador/tests/layer-record-tests")
    (:file "cador/tests/run"))
   :perform (asdf:test-op (op system)
                          (declare (ignore op system))
