@@ -1569,6 +1569,13 @@ is an error: a special form cannot be called as a function."
                 "~A is a special form; it cannot be applied as a function."
                 name))))))
 
+(defparameter *resolve-unbound-variable-hook* nil
+  "When non-nil, a function (SYMBOL CONTEXT) called when SYMBOL, read as a
+variable, has no value: it returns the callable that is SYMBOL's value
+\(a Visual LISP vla-* accessor after vl-load-com), or NIL. Narrower than
+*RESOLVE-UNBOUND-FUNCTION-HOOK*: an unset user variable named vla-xxx must
+still read as nil. Set by the builtins layer (RESOLVE-VLA-ACCESSOR-VALUE).")
+
 (defun resolve-unbound-variable-value (symbol context)
   "(values VALUE BOUNDP ORIGIN) for SYMBOL, which has no value: a special
 operator's value is its SUBR (the cell is left alone, so SETQ still works
@@ -2242,13 +2249,6 @@ to let the normal :undefined-function error fire. This is how the builtins
 layer wires the dynamic Visual-LISP `vla-*' accessor façade without the
 runtime having to depend on the builtins system (a layer above it). See
 RESOLVE-VLA-ACCESSOR in autolisp-builtins-core.")
-
-(defparameter *resolve-unbound-variable-hook* nil
-  "When non-nil, a function (SYMBOL CONTEXT) called when SYMBOL, read as a
-variable, has no value: it returns the callable that is SYMBOL's value
-\(a Visual LISP vla-* accessor after vl-load-com), or NIL. Narrower than
-*RESOLVE-UNBOUND-FUNCTION-HOOK*: an unset user variable named vla-xxx must
-still read as nil. Set by the builtins layer (RESOLVE-VLA-ACCESSOR-VALUE).")
 
 (defparameter *vlax-collection-items-hook* nil
   "When non-nil, a function (COLLECTION-VLA) returning a CL list of an

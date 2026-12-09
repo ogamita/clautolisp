@@ -8,7 +8,7 @@
 ;;;;     make -C clautolisp operator-availability
 ;;;; and `make -C clautolisp check-operator-availability' fails on drift.
 ;;;;
-;;;; 65 AutoCAD-only, 471 BricsCAD-only.
+;;;; 65 AutoCAD-only, 472 BricsCAD-only.
 
 (in-package #:clautolisp.autolisp-runtime)
 
@@ -445,6 +445,7 @@
     ("VLE-FASTCOM" . :bricscad)
     ("VLE-FILE->LIST" . :bricscad)
     ("VLE-FILE-ENCODING" . :bricscad)
+    ("VLE-FILENAME" . :bricscad)
     ("VLE-FILEP" . :bricscad)
     ("VLE-FLOOR" . :bricscad)
     ("VLE-GETGEOMEXTENTS" . :bricscad)
@@ -503,7 +504,6 @@
     ("VLE-SUBLIST" . :bricscad)
     ("VLE-SUBST-NTH" . :bricscad)
     ("VLE-SUNID" . :bricscad)
-    ("VLE-FILENAME" . :bricscad)
     ("VLE-TABLE-LIST" . :bricscad)
     ("VLE-TABLE-LIST-ALL" . :bricscad)
     ("VLE-TAN" . :bricscad)
