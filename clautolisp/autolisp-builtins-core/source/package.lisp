@@ -1,6 +1,9 @@
 (defpackage #:clautolisp.autolisp-builtins-core
   (:use #:cl)
   (:import-from #:clautolisp.autolisp-runtime
+                #:aci-palette-lookup
+                #:aci-hue-ring-rgb
+                #:aci-nearest-index
                 #:autolisp-catch-all-error
                 #:autolisp-catch-all-error-message
                 #:blackboard-ref

@@ -281,6 +281,9 @@
    #:*entmake-failure-reason*
    #:*resolve-unbound-function-hook*
    #:*resolve-unbound-variable-hook*
+   #:aci-palette-lookup
+   #:aci-hue-ring-rgb
+   #:aci-nearest-index
    #:*vlax-collection-items-hook*
    #:*com-point-wrap-hook*
    #:*com-point-unwrap-hook*

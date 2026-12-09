@@ -121,6 +121,7 @@
    (:file "autolisp-runtime/source/pathname-mapping")
    (:file "autolisp-runtime/source/model")
    (:file "autolisp-runtime/source/terminal-color")
+   (:file "autolisp-runtime/source/aci-palette")
    (:file "autolisp-runtime/source/portability")
    (:file "autolisp-runtime/source/text-metrics")
    (:file "autolisp-runtime/source/operator-availability")

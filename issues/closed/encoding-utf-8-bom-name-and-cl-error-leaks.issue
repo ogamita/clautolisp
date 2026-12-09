@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: encoding-utf-8-bom-name-and-cl-error-leaks — "utf-8-bom" encoding name rejected, and SBCL decoding errors leak into AutoLISP error messages
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: bug
 #+DEPENDS: -
@@ -48,3 +48,15 @@ AutoLISP error without CL type or stream names, under SBCL and CCL.
 an error: invalid number of arguments: 3"= — the wrapper's prefix around a
 CL arity message. BricsCAD's wording for a wrong argument is
 ="bad argument type <NIL> ; expected <LIST> at [vle-nth0]"=.
+
+* Resolution (clautolisp 2.4.42 / alfe 2.4.42, 2026-12-09)
+
+- "utf-8-bom" (any spelling squeezing to UTF8BOM) is accepted as
+  =*AUTOLISP-FILE-ENCODING*= and decodes as UTF-8, the BOM being skipped.
+- A decoding failure is an AutoLISP error (:source-decoding-error) naming the
+  file, the encoding and the byte offset of the first invalid octet, instead
+  of the host Lisp's condition.
+- Calling a builtin with the wrong number of arguments says so in AutoLISP
+  terms ("too many arguments: VLE-NTH0 expects 1, got 2").
+Tests: =load-decoding-error-is-an-autolisp-error-naming-file-encoding-offset=,
+=autolisp-file-encoding-utf-8-bom-is-utf-8=, =builtin-arity-errors-speak-autolisp=.

@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: load-dialog-default-dcl-extension — load_dialog without an extension returns -1 instead of assuming .dcl
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: bug
 #+DEPENDS: -
@@ -53,3 +53,10 @@ dialog file in AutoCAD (it holds the base definitions every DCL file
 includes): clautolisp accepting it is a second, smaller divergence.
 ai_utils' =(ai_dcl "acad")= returns nil on clautolisp (local harness test
 "ai_dcl loads acad.dcl from the support path once").
+
+* Resolution (clautolisp 2.4.42 / alfe 2.4.42, 2026-12-09)
+
+=load_dialog= appends ".dcl" to a name without an extension, as the
+documentation says, so =(load_dialog "base")= and ai_dcl work. Under an
+AutoCAD dialect =base.dcl= itself is refused (-1), as measured. Test:
+=load-dialog-assumes-the-dcl-extension=.

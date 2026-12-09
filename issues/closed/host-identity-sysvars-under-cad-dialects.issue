@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: host-identity-sysvars-under-cad-dialects — PLATFORM, ACADVER, PROGRAM, PRODUCT and the codepages name clautolisp under --dialect autocad/bricscad
-#+STATUS: NEXT
+#+STATUS: DONE
 #+PRIORITY: P1
 #+TYPE: divergence
 #+DEPENDS: -
@@ -103,3 +103,21 @@ same probe under clautolisp 2.5.117 --dialect bricscad-v25 / autocad-2022.
 The AutoCAD 2022 for Windows support files hit the same PLATFORM trap:
 3d.lsp, 3darray.lsp, mvsetup.lsp and attredef.lsp abort with (exit) under
 --dialect autocad-2022.
+
+* Resolution (clautolisp 2.4.42 / alfe 2.4.42, 2026-12-09)
+
+Under an AutoCAD or BricsCAD dialect the identity sysvars now name the
+vendor product (autolisp-cli transmit.lisp, =dialect-host-identity=):
+- BricsCAD: ACADVER "N.0 BricsCAD", PROGRAM "BRICSCAD", PRODUCT "BricsCAD",
+  VENDORNAME "Bricsys", SYSCODEPAGE "MAC_ROMAN" on macOS else "ANSI_1252",
+  DWGCODEPAGE "ANSI_1252";
+- AutoCAD: ACADVER "24.1s (LMS Tech)" on Windows, the bare release number on
+  macOS (2026 -> "25.1", 2027 -> "26.0"), PROGRAM "acad", PRODUCT "AutoCAD",
+  VENDORNAME "Autodesk";
+- PLATFORM per the dialect's platform (Windows / macOS / Linux strings).
+They are applied with the dialect's sysvar defaults and again whenever
+=*AUTOLISP-DIALECT*= changes. clautolisp stays detectable through the
+=*AUTOLISP-...*= variables (decision pjb 2026-12-09); autolisp-test's
+platform-detect.lsp now recognises it by =*AUTOLISP-BACKEND*=.
+The AutoCAD-for-Mac and BricsCAD-Linux values are set by analogy (not
+measured). Test: autolisp-cli =cad-dialects-report-the-vendor-identity=.

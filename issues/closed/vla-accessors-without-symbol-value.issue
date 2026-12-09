@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: vla-accessors-without-symbol-value — vla-*/vlax-* accessors have no symbol value after (vl-load-com)
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: divergence
 #+DEPENDS: -
@@ -58,3 +58,12 @@ same probe under clautolisp 2.5.117 --dialect bricscad-v25 / autocad-2022.
 
 (type vla-get-activedocument) and (type if) are SUBR on BricsCAD V25 and on
 AutoCAD 2022 as well: all three measured products agree.
+
+* Resolution (clautolisp 2.4.42 / alfe 2.4.42, 2026-12-09)
+
+An unbound symbol now gets a chance to resolve before it reads as nil
+(=*resolve-unbound-variable-hook*=): with COM loaded, every VLA-GET-* /
+VLA-PUT-* accessor and the well-known ActiveX methods resolve to a SUBR, as on
+AutoCAD. Special forms (SETQ, IF, ...) also evaluate to a SUBR value, which
+signals an invalid-function error if applied; LET is excluded under AutoCAD,
+where it is not a special form. Test: =vla-accessors-and-special-forms-have-subr-values=.
