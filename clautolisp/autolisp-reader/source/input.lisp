@@ -190,7 +190,21 @@ not AutoLISP source."))
 POLICY :ANSI (LISPSYS 0) -- windows-1252, a leading UTF-8 BOM SKIPPED and
 otherwise ignored (the UTF-8 bytes after it still read as windows-1252);
 POLICY :UNICODE (LISPSYS 1 / 2) -- UTF-8, BOM or not, and a file that is
-not valid UTF-8 read as windows-1252 instead (a fallback, not an error)."
+not valid UTF-8 read as windows-1252 instead (a fallback, not an error).
+POLICY (:UTF-8-OR ENCODING) -- the BricsCAD rule: UTF-8 when the file has a
+BOM or is well-formed UTF-8, else ENCODING, the product's SYSCODEPAGE
+(MacRoman on macOS, windows-1252 on Windows), which is how BricsCAD loads
+its own vle-extension.lsp (bricscad-macos-source-encoding-macroman)."
+  (when (consp policy)
+    (destructuring-bind (kind fallback) policy
+      (assert (eq kind :utf-8-or))
+      (let ((body (%strip-utf-8-bom octets)))
+        (return-from decode-autocad-source-octets
+          (if (or (not (eq body octets))
+                  (= (utf-8-valid-prefix-length body) (length body)))
+              (babel:octets-to-string body :encoding :utf-8 :errorp nil)
+              (or (decode-octets-with-replacement body fallback (code-char #xFFFD))
+                  (babel:octets-to-string body :encoding :cp1252 :errorp nil)))))))
   (let ((body (%strip-utf-8-bom octets)))
     (ecase policy
       (:ansi (babel:octets-to-string body :encoding :cp1252 :errorp nil))

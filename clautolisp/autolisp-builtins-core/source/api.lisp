@@ -6683,6 +6683,7 @@ of an already-known UTF-* / ISO-* / etc. spelling."
            (string-equal "CP" raw :end2 2)
            (every #'digit-char-p (subseq raw 2)))
       (string-equal raw "ANSI")
+      (clautolisp.autolisp-runtime:resolve-encoding-spelling-alias raw)
       (string-equal raw "MBCS")
       (string-equal raw "US-ASCII")
       (string-equal raw "ASCII")
@@ -6713,6 +6714,10 @@ ANSI row, expanded'."
     ((and (>= (length raw) 3)
           (string-equal "CP-" raw :end2 3))
      raw)
+    ;; BricsCAD macOS reports "MAC_ROMAN": the spelling-alias table's
+    ;; canonical name ("MAC-ROMAN").
+    ((clautolisp.autolisp-runtime:resolve-encoding-spelling-alias raw)
+     (values (clautolisp.autolisp-runtime:resolve-encoding-spelling-alias raw)))
     ;; Vendor "ANSI_NNNN" → "CP-NNNN".
     ((and (>= (length raw) 5)
           (string-equal "ANSI_" raw :end2 5))

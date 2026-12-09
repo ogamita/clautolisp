@@ -3168,6 +3168,41 @@ encoding and the byte offset, not the host's stream object
              (string= (format nil "<~C>" (code-char #xE9))
                       (autolisp-string-value foo))))))
 
+(defun %e-acute-source (octet)
+  "(setq foo \"<X>\") with X the single OCTET, and a newline."
+  (concatenate '(vector (unsigned-byte 8))
+               (%ascii-octets "(setq foo \"<")
+               (vector octet)
+               (%ascii-octets (format nil ">\")~%"))))
+
+(defun %foo-is-e-acute (foo)
+  (and (typep foo 'autolisp-string)
+       (string= (format nil "<~C>" (code-char #xE9)) (autolisp-string-value foo))))
+
+(test bricscad-source-falls-back-on-the-product-codepage
+  "Under a BricsCAD dialect a source that is not UTF-8 reads in the
+product's SYSCODEPAGE: MacRoman on macOS (#x8E is e-acute), windows-1252
+on Windows (#xE9); a UTF-8 source still reads as UTF-8
+(bricscad-macos-source-encoding-macroman)."
+  (multiple-value-bind (message foo)
+      (%load-octets-message (%e-acute-source #x8E)
+                            "(setq *AUTOLISP-DIALECT* 'bricscad-mac)" nil)
+    (is (null message) "~S" message)
+    (is (%foo-is-e-acute foo) "bricscad-mac MacRoman: ~S" foo))
+  (multiple-value-bind (message foo)
+      (%load-octets-message (%e-acute-source #xE9)
+                            "(setq *AUTOLISP-DIALECT* 'bricscad-v25)" nil)
+    (is (null message) "~S" message)
+    (is (%foo-is-e-acute foo) "bricscad-v25 cp1252: ~S" foo))
+  (multiple-value-bind (message foo)
+      (%load-octets-message (concatenate '(vector (unsigned-byte 8))
+                                         (%ascii-octets "(setq foo \"<")
+                                         #(#xC3 #xA9)
+                                         (%ascii-octets (format nil ">\")~%")))
+                            "(setq *AUTOLISP-DIALECT* 'bricscad-mac)" nil)
+    (is (null message) "~S" message)
+    (is (%foo-is-e-acute foo) "bricscad-mac UTF-8: ~S" foo)))
+
 (test builtin-arity-errors-speak-autolisp
   "A builtin called with the wrong number of arguments says too few / too
 many arguments, not the host's \"invalid number of arguments\"."

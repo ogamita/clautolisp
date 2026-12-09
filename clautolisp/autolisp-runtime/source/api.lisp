@@ -6054,11 +6054,27 @@ UTF-8, :ANSI for windows-1252, NIL (plain decoding) for anything else."
          ;; (LISPSYS 1 / 2) a file that is not UTF-8 reads as
          ;; windows-1252. An explicit encoding (LOAD's third argument)
          ;; is honoured as given.
+         (product (ignore-errors
+                   (clautolisp.autolisp-reader:autolisp-dialect-product dialect)))
          (source-policy
           (and effective-encoding
-               (eq :autocad (ignore-errors
-                             (clautolisp.autolisp-reader:autolisp-dialect-product dialect)))
-               (%autocad-source-policy effective-encoding)))
+               (case product
+                 (:autocad (%autocad-source-policy effective-encoding))
+                 ;; BricsCAD: a UTF-8 default falls back on the product's
+                 ;; SYSCODEPAGE for a file that is not UTF-8 -- MacRoman on
+                 ;; macOS, windows-1252 elsewhere. BricsCAD V26 macOS and
+                 ;; V25 Windows both load their own non-UTF-8
+                 ;; vle-extension.lsp and report SYSCODEPAGE MAC_ROMAN /
+                 ;; ANSI_1252 (bricscad-macos-source-encoding-macroman,
+                 ;; measured 2026-12-09).
+                 (:bricscad (and (eq :unicode (%autocad-source-policy effective-encoding))
+                                 (list :utf-8-or
+                                       (if (eq :macos (ignore-errors
+                                                       (clautolisp.autolisp-reader:autolisp-dialect-platform
+                                                        dialect)))
+                                           :mac-roman
+                                           :cp1252))))
+                 (t nil))))
          (effective-options
           (cond
             (source-policy

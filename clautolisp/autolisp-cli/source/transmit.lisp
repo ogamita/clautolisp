@@ -375,6 +375,85 @@ See issues/closed/clautolisp-mock-host-getvar.issue."
           (clautolisp.autolisp-host:host-set-derived-sysvar
            host "ACADVER" version-string))))))
 
+;;; --- vendor identity under a CAD dialect ----------------------------
+;;;
+;;; pjb DECISION 2026-12-09 (host-identity-sysvars-under-cad-dialects):
+;;; under --dialect autocad-* / bricscad-*, PLATFORM, ACADVER, PROGRAM,
+;;; PRODUCT, VENDORNAME, SYSCODEPAGE and DWGCODEPAGE take the selected
+;;; product's values -- vendor code (AutoCAD's 3d.lsp, 3darray.lsp,
+;;; mvsetup.lsp) checks them and (exit)s on an unknown program. Code that
+;;; must know it runs on clautolisp tests the *AUTOLISP-...* variables
+;;; instead. strict / clautolisp / lax keep the clautolisp identity
+;;; (APPLY-CLAUTOLISP-HOST-IDENTITY).
+;;;
+;;; Measured 2026-12-09 (alfe probes):
+;;;   BricsCAD V26 macOS (26.2.7, thalassa): PLATFORM "Mac OS X Version 26.5
+;;;     (x86_64)", ACADVER "26.0 BricsCAD", PROGRAM "BRICSCAD", PRODUCT
+;;;     "BricsCAD", SYSCODEPAGE "MAC_ROMAN", DWGCODEPAGE "ANSI_1252".
+;;;   BricsCAD V25 Windows (25.2.05, pfenny): PLATFORM "Microsoft Windows NT
+;;;     Version 10.0 (x64)", ACADVER "25.0 BricsCAD", both codepages
+;;;     "ANSI_1252".
+;;;   AutoCAD 2022 Windows (24.1, pfenny): the same PLATFORM, ACADVER
+;;;     "24.1s (LMS Tech)" (acad.exe; AcCoreConsole: "24.1"), PROGRAM
+;;;     "acad", PRODUCT "AutoCAD", both codepages "ANSI_1252".
+;;; NOT measured, by analogy: AutoCAD for Mac (the BricsCAD macOS PLATFORM
+;;; form, ACADVER the bare release number as its About box gives it --
+;;; 2026 = 25.1, 2027 = 26.0 -- PROGRAM "acad"), BricsCAD Linux (PLATFORM
+;;; "Linux (x86_64)", ANSI_1252), and every other AutoCAD year (the
+;;; ACADVER release numbers Autodesk documents per year).
+
+(defparameter *autocad-release-numbers*
+  '((2013 . "19.0") (2014 . "19.1") (2015 . "20.0") (2016 . "20.1")
+    (2017 . "21.0") (2018 . "22.0") (2019 . "23.0") (2020 . "23.1")
+    (2021 . "24.0") (2022 . "24.1") (2023 . "24.2") (2024 . "24.3")
+    (2025 . "25.0") (2026 . "25.1") (2027 . "26.0"))
+  "AutoCAD year -> the release number ACADVER starts with.")
+
+(defun %platform-sysvar-value (platform)
+  (ecase platform
+    (:windows "Microsoft Windows NT Version 10.0 (x64)")
+    (:macos "Mac OS X Version 26.5 (x86_64)")
+    (:linux "Linux (x86_64)")))
+
+(defun dialect-host-identity (dialect-keyword)
+  "The vendor identity sysvars (an alist NAME -> VALUE) DIALECT-KEYWORD's
+product reports, or NIL for a dialect without a product (strict,
+clautolisp, lax), which keeps the clautolisp identity."
+  (let* ((dialect (ignore-errors
+                   (clautolisp.autolisp-reader:find-autolisp-dialect dialect-keyword)))
+         (product (and dialect (clautolisp.autolisp-reader:autolisp-dialect-product dialect)))
+         (platform (and dialect (or (clautolisp.autolisp-reader:autolisp-dialect-platform dialect)
+                                    :windows)))
+         (version (and dialect (clautolisp.autolisp-reader:autolisp-dialect-version dialect))))
+    (case product
+      (:bricscad
+       (list (cons "PLATFORM" (%platform-sysvar-value platform))
+             (cons "ACADVER" (format nil "~D.0 BricsCAD" (or version 26)))
+             (cons "PROGRAM" "BRICSCAD")
+             (cons "PRODUCT" "BricsCAD")
+             (cons "VENDORNAME" "Bricsys")
+             (cons "SYSCODEPAGE" (if (eq platform :macos) "MAC_ROMAN" "ANSI_1252"))
+             (cons "DWGCODEPAGE" "ANSI_1252")))
+      (:autocad
+       (let ((release (or (cdr (assoc version *autocad-release-numbers*)) "25.1")))
+         (list (cons "PLATFORM" (%platform-sysvar-value platform))
+               (cons "ACADVER" (if (eq platform :macos)
+                                   release
+                                   (format nil "~As (LMS Tech)" release)))
+               (cons "PROGRAM" "acad")
+               (cons "PRODUCT" "AutoCAD")
+               (cons "VENDORNAME" "Autodesk")
+               (cons "SYSCODEPAGE" (if (eq platform :macos) "MAC_ROMAN" "ANSI_1252"))
+               (cons "DWGCODEPAGE" "ANSI_1252"))))
+      (t nil))))
+
+(defun apply-dialect-host-identity (host dialect-keyword)
+  "Stamp DIALECT-KEYWORD's vendor identity (DIALECT-HOST-IDENTITY) on HOST,
+when it has one."
+  (when host
+    (loop for (name . value) in (dialect-host-identity dialect-keyword)
+          do (clautolisp.autolisp-host:host-set-derived-sysvar host name value))))
+
 (defun install-transmit-variables (context bindings)
   "Intern each binding's name as an AutoLISP symbol and set it to
 the binding's value in CONTEXT. Called once, before the first user
@@ -525,7 +604,10 @@ the controller in autolisp-builtins-core/source/secureload.lisp."
                                  dialect-keyword)))
            ;; ... and the product's log preferences.
            (when (typep host 'clautolisp.cador:cador)
-             (clautolisp.cador:apply-command-log-preferences host))))))))
+             (clautolisp.cador:apply-command-log-preferences host))
+           ;; ... and the product's identity (the base snapshot has the
+           ;; clautolisp one).
+           (apply-dialect-host-identity host dialect-keyword)))))))
 
 (defun transmit-dialect-keyword (bindings)
   "Recover the dialect keyword (:strict / :autocad-2026 / :bricscad-v26
@@ -569,7 +651,8 @@ See issues/closed/bricscad-dialect-sysvar-parity.issue."
       (when (and host
                  (eq :bricscad-v26 (clautolisp.autolisp-reader:autolisp-dialect-template-name
                                     dialect-keyword)))
-        (clautolisp.cador:apply-bricscad-dialect-sysvars host)))))
+        (clautolisp.cador:apply-bricscad-dialect-sysvars host))
+      (apply-dialect-host-identity host dialect-keyword))))
 
 (defun call-with-dynamic-transmit-binding (context name value thunk)
   "Set the *AUTOLISP-…* variable NAME to VALUE for the duration of

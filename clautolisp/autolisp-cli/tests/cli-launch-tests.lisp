@@ -27,6 +27,32 @@
     (is (string= "clautolisp" (mock-getvar context "PLATFORM")))
     (is (string= "1.7.13" (mock-getvar context "ACADVER")))))
 
+(test cad-dialects-report-the-vendor-identity
+  "Under --dialect autocad-* / bricscad-* the identity sysvars take the
+product's measured values (host-identity-sysvars-under-cad-dialects, pjb
+decision 2026-12-09); strict / clautolisp / lax keep clautolisp's."
+  (flet ((identity-after (dialect)
+           (let ((context (setup-mock-evaluation-context)))
+             (clautolisp.autolisp-cli::apply-clautolisp-host-identity
+              context "2.4.42" "CLAUTOLISP")
+             (clautolisp.autolisp-cli::apply-dialect-sysvar-defaults context dialect)
+             (mapcar (lambda (name) (mock-getvar context name))
+                     '("PLATFORM" "ACADVER" "PROGRAM" "PRODUCT"
+                       "SYSCODEPAGE" "DWGCODEPAGE")))))
+    (is (equal '("Mac OS X Version 26.5 (x86_64)" "26.0 BricsCAD" "BRICSCAD" "BricsCAD"
+                 "MAC_ROMAN" "ANSI_1252")
+               (identity-after :bricscad-mac)))
+    (is (equal '("Microsoft Windows NT Version 10.0 (x64)" "25.0 BricsCAD" "BRICSCAD"
+                 "BricsCAD" "ANSI_1252" "ANSI_1252")
+               (identity-after :bricscad-v25)))
+    (is (equal '("Microsoft Windows NT Version 10.0 (x64)" "24.1s (LMS Tech)" "acad"
+                 "AutoCAD" "ANSI_1252" "ANSI_1252")
+               (identity-after :autocad-2022)))
+    (is (equal "acad" (third (identity-after :autocad-mac-2026))))
+    (is (equal '("clautolisp" "2.4.42" "clautolisp" "clautolisp")
+               (subseq (identity-after :clautolisp) 0 4)))
+    (is (equal "clautolisp" (first (identity-after :strict))))))
+
 (test identity-stamping-blank-version-leaves-acadver-untouched
   ;; An empty version string must not clobber ACADVER with "".
   (let* ((context (setup-mock-evaluation-context))
