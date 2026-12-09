@@ -9533,10 +9533,24 @@ through cador-snapshot. Callbacks must be autolisp-symbols
 ;;; their own via dcl-runtime install-default-renderer.
 
 (defun builtin-load-dialog (path)
+  ;; (load_dialog "acad") loads acad.dcl: the extension is assumed when
+  ;; omitted -- documented, and measured on AutoCAD 2022 ((load_dialog
+  ;; "acad") -> 1) and BricsCAD V25 / V26 ((load_dialog "image") -> 1).
+  ;; It used to try the LOAD extensions (.vlx .fas .lsp) instead
+  ;; (load-dialog-default-dcl-extension). AutoCAD 2022 also refuses
+  ;; base.dcl, which only holds the definitions every DCL file includes:
+  ;; -1 for it, by name or by path, under the AutoCAD dialects.
   (let* ((value (autolisp-string-value (require-string path "LOAD_DIALOG")))
+         (value (if (filename-extension-present-p (normalize-path-string value))
+                    value
+                    (concatenate 'string value ".dcl")))
          (resolved (resolve-load-pathname value)))
     (cond
       ((null resolved) -1)
+      ((and (%autocad-dialect-p)
+            (string-equal "base" (pathname-name resolved))
+            (string-equal "dcl" (pathname-type resolved)))
+       -1)
       (t (or (dcl-runtime-load-dialog (namestring resolved)) -1)))))
 
 (defun builtin-unload-dialog (id)

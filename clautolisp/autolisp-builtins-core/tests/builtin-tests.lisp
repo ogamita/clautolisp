@@ -3203,6 +3203,33 @@ on Windows (#xE9); a UTF-8 source still reads as UTF-8
     (is (null message) "~S" message)
     (is (%foo-is-e-acute foo) "bricscad-mac UTF-8: ~S" foo)))
 
+(test load-dialog-assumes-the-dcl-extension
+  "(load_dialog \"fixture\") loads fixture.dcl (load-dialog-default-dcl-extension);
+base.dcl is refused under the AutoCAD dialects, as AutoCAD 2022 does."
+  (let ((dir (uiop:ensure-directory-pathname
+              (merge-pathnames (format nil "clautolispdcl~36R/" (random (expt 36 8)))
+                               (uiop:temporary-directory)))))
+    (ensure-directories-exist dir)
+    (unwind-protect
+         (progn
+           (dolist (name '("fixture.dcl" "base.dcl"))
+             (with-open-file (out (merge-pathnames name dir) :direction :output
+                                                             :if-exists :supersede)
+               (write-line "fixture : dialog { label = \"Fixture\"; ok_only; }" out)))
+           (flet ((load-dialog (dialect file)
+                    (reset-autolisp-symbol-table)
+                    (run-autolisp-string
+                     (format nil "(setq *AUTOLISP-DIALECT* '~A) (load_dialog ~S)"
+                             dialect (namestring (merge-pathnames file dir)))
+                     :setup-fn #'install-core-into)))
+             (is (plusp (load-dialog "autocad-2022" "fixture")))
+             (is (plusp (load-dialog "bricscad-v26" "fixture")))
+             (is (eql -1 (load-dialog "clautolisp" "missing")))
+             (is (eql -1 (load-dialog "autocad-2022" "base")))
+             (is (eql -1 (load-dialog "autocad-2022" "base.dcl")))
+             (is (plusp (load-dialog "clautolisp" "base")))))
+      (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore))))
+
 (test builtin-arity-errors-speak-autolisp
   "A builtin called with the wrong number of arguments says too few / too
 many arguments, not the host's \"invalid number of arguments\"."
