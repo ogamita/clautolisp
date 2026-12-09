@@ -1,0 +1,32 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: layer-zero-record-missing-groups — tblsearch "LAYER" "0" lacks groups 70, 62 and 6
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: fix-layer-zero-record-missing-groups
+#+DATE: 2026-12-09
+
+* Context
+Found by running the AutoLISP libraries bundled with BricsCAD V26 (26.2.7,
+macOS) and AutoCAD for Mac 2026 (25.1.119.325) / 2027 (26.0.60.171) through
+clautolisp 2.5.117 (load check of every file and every ALPM system, plus
+autolisp-test unit tests whose expectations come from the vendors'
+documentation). The harness lives outside this repository
+(=ogamita/autolisp=, local only: the vendor sources are under the vendors'
+EULA and are not published).
+
+* Problem
+: (tblsearch "LAYER" "0")  ; clautolisp
+: ((0 . "LAYER") (2 . "0"))
+A layer created with =-LAYER _New= has =(70 . 0) (62 . 7) (6 . "Continuous")=,
+and every AutoCAD LAYER record carries these groups. =ai_utils.lsp=
+=ai_entity_locked= does =(logand 4 (cdr (assoc 70 (tblsearch "layer" ...))))=
+and fails with "LOGAND expects a 32-bit AutoLISP integer, got NIL" for any
+entity on layer 0. Other pre-seeded records (the other tables) are likely
+in the same state; check them all.
+
+* Acceptance criteria
+Every pre-seeded symbol-table record returns the groups AutoCAD returns for
+it in a new drawing (layer 0: 70, 62, 6, plus 290/370/390 as the spec
+lists); test on =tblsearch= / =tblnext= for each table's default records.

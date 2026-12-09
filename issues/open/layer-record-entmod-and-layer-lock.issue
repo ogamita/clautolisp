@@ -1,0 +1,36 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: layer-record-entmod-and-layer-lock — entmod on a LAYER record returns nil, and -LAYER _LOck does not set the locked bit
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS: entmake-symbol-table-records
+#+BRANCH: fix-layer-record-entmod-and-layer-lock
+#+DATE: 2026-12-09
+
+* Context
+Found by running the AutoLISP libraries bundled with BricsCAD V26 (26.2.7,
+macOS) and AutoCAD for Mac 2026 (25.1.119.325) / 2027 (26.0.60.171) through
+clautolisp 2.5.117 (load check of every file and every ALPM system, plus
+autolisp-test unit tests whose expectations come from the vendors'
+documentation). The harness lives outside this repository
+(=ogamita/autolisp=, local only: the vendor sources are under the vendors'
+EULA and are not published).
+
+* Problem
+On a layer created by =(command "_.-LAYER" "_New" "L" "")= (which works and
+shows in =tblsearch=):
+- =(entmod (subst (cons 70 4) (assoc 70 d) d))= on its =entget= (through
+  =tblobjname=) returns nil and leaves the record unchanged;
+- =(command "_.-LAYER" "_LOck" "L" "")= leaves group 70 at 0 (bit 4 unset).
+Only =vla-put-lock= sets the bit.
+
+Creating the record with =entmake= is not seen by =tblsearch= either; that
+part is already tracked by =entmake-symbol-table-records= (DEFERRED).
+
+AutoLISP code locks, freezes and turns layers off through these two paths;
+=ai_utils.lsp= tests the bit with =ai_entity_locked=.
+
+* Acceptance criteria
+entmod of a LAYER record updates the table (70, 62, 6 at least);
+=-LAYER= =_LOck= / =_Unlock= / =_Freeze= / =_Thaw= / =_ON= / =_OFF= update group
+70 / 62 as AutoCAD does; tests through =tblsearch=.

@@ -1080,3 +1080,25 @@ $ALFE_BACKEND_OVERRIDE (qui le surclasse desormais, comme documente) ;
 [[file:../closed/cli-options-host-default-is-deprecated-mock.issue][--host default stored as :mock]] : FERME 2026-11-14 (2.4.8) : clautolisp
 =*AUTOLISP-HOST*= lisait =MOCK= sans =--host= et =NULL= pour =--host null/none= ;
 desormais =CADOR= / =NIHIL=. (alfe n etait pas touche : il demarre a =:cador=.)
+* 2026-12-09 Bibliotheques AutoLISP livrees avec BricsCAD V26 et AutoCAD Mac 2026/2027
+Trouves en chargeant et testant (autolisp-test) les .lsp livres par les deux produits avec clautolisp 2.5.117 (banc local ogamita/autolisp, sources sous licence des editeurs, non publiees).
+** NEXT host-identity-sysvars-under-cad-dialects (P1)
+[[file:host-identity-sysvars-under-cad-dialects.issue][host-identity-sysvars-under-cad-dialects]] : NOUVEAU 2026-12-09 : PLATFORM/ACADVER/PROGRAM/PRODUCT/codepages valent clautolisp sous --dialect autocad/bricscad ; cause unique des 42 echecs de chargement AutoCAD 2026/2027 (3d, 3darray, mvsetup sortent par (exit)). DECISION pjb 2026-12-09 : aligner sur le dialecte choisi, detection de clautolisp par les *AUTOLISP-...*.
+** TODO bricscad-macos-source-encoding-macroman (P1)
+[[file:bricscad-macos-source-encoding-macroman.issue][bricscad-macos-source-encoding-macroman]] : NOUVEAU 2026-12-09 : vle-extension.lsp (MacRoman, livre avec BricsCAD macOS) illisible sous bricscad-v26 / bricscad-mac.
+** TODO encoding-utf-8-bom-name-and-cl-error-leaks (P2)
+[[file:encoding-utf-8-bom-name-and-cl-error-leaks.issue][encoding-utf-8-bom-name-and-cl-error-leaks]] : NOUVEAU 2026-12-09 : nom d encodage utf-8-bom refuse (Undefined external-format) et erreurs de decodage SBCL remontees telles quelles dans AutoLISP.
+** TODO vla-accessors-without-symbol-value (P2)
+[[file:vla-accessors-without-symbol-value.issue][vla-accessors-without-symbol-value]] : NOUVEAU 2026-12-09 : vla-*/vlax-* sans valeur de symbole apres (vl-load-com) ; AutoCAD : SUBR.
+** TODO load-dialog-default-dcl-extension (P2)
+[[file:load-dialog-default-dcl-extension.issue][load-dialog-default-dcl-extension]] : NOUVEAU 2026-12-09 : (load_dialog "base") rend -1 ; .dcl suppose par la doc ; casse ai_dcl.
+** TODO layer-record-entmod-and-layer-lock (P2)
+[[file:layer-record-entmod-and-layer-lock.issue][layer-record-entmod-and-layer-lock]] : NOUVEAU 2026-12-09 : entmod d un enregistrement LAYER rend nil ; -LAYER _LOck ne pose pas le bit 4.
+** TODO layer-zero-record-missing-groups (P2)
+[[file:layer-zero-record-missing-groups.issue][layer-zero-record-missing-groups]] : NOUVEAU 2026-12-09 : (tblsearch "LAYER" "0") sans 70/62/6 ; casse ai_entity_locked.
+** TODO vle-extension-documented-examples (P2)
+[[file:vle-extension-documented-examples.issue][vle-extension-documented-examples]] : NOUVEAU 2026-12-09 : vle-round/roundto (arrondi bancaire), vle-append, vle-sublist negatifs, vle-filename absente, vle-nth0 nil, vle-list-intersect, vle-sunid rend 0 ; a sonder sur BricsCAD.
+** TODO com-document-views-layer-truecolor (P3)
+[[file:com-document-views-layer-truecolor.issue][com-document-views-layer-truecolor]] : NOUVEAU 2026-12-09 : modele COM : Document.Views et Layer.TrueColor absents.
+** TODO protected-lisp-load-diagnostic (P3)
+[[file:protected-lisp-load-diagnostic.issue][protected-lisp-load-diagnostic]] : NOUVEAU 2026-12-09 : Lisp protege (BWF / AutoCAD PROTECTED LISP) : erreur d encodage au lieu d un diagnostic clair.

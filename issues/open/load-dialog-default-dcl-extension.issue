@@ -1,0 +1,27 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: load-dialog-default-dcl-extension — load_dialog without an extension returns -1 instead of assuming .dcl
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: fix-load-dialog-default-dcl-extension
+#+DATE: 2026-12-09
+
+* Context
+Found by running the AutoLISP libraries bundled with BricsCAD V26 (26.2.7,
+macOS) and AutoCAD for Mac 2026 (25.1.119.325) / 2027 (26.0.60.171) through
+clautolisp 2.5.117 (load check of every file and every ALPM system, plus
+autolisp-test unit tests whose expectations come from the vendors'
+documentation). The harness lives outside this repository
+(=ogamita/autolisp=, local only: the vendor sources are under the vendors'
+EULA and are not published).
+
+* Problem
+=(load_dialog "base.dcl")= finds AutoCAD's =base.dcl= on the support path,
+but =(load_dialog "base")= returns =-1=. The AutoCAD reference says the
+=.dcl= extension is assumed when omitted. =ai_utils.lsp= =ai_dcl= calls
+=(load_dialog "base")=, so it fails in clautolisp.
+
+* Acceptance criteria
+=(load_dialog "base")= loads =base.dcl= from the support path in every
+dialect; unit test with a fixture DCL.

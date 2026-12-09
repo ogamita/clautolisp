@@ -1,0 +1,38 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: bricscad-macos-source-encoding-macroman — vle-extension.lsp shipped with BricsCAD macOS (MacRoman) is unreadable under --dialect bricscad-v26
+#+STATUS: TODO
+#+PRIORITY: P1
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: fix-bricscad-macos-source-encoding-macroman
+#+DATE: 2026-12-09
+
+* Context
+Found by running the AutoLISP libraries bundled with BricsCAD V26 (26.2.7,
+macOS) and AutoCAD for Mac 2026 (25.1.119.325) / 2027 (26.0.60.171) through
+clautolisp 2.5.117 (load check of every file and every ALPM system, plus
+autolisp-test unit tests whose expectations come from the vendors'
+documentation). The harness lives outside this repository
+(=ogamita/autolisp=, local only: the vendor sources are under the vendors'
+EULA and are not published).
+
+* Problem
+=Contents/MacOS/vle-extension.lsp= in BricsCAD V26 for macOS is MacRoman
+without a BOM (its non-ASCII bytes are MacRoman), and BricsCAD macOS loads
+it. clautolisp 2.5.117 fails:
+
+: (load ".../vle-extension.lsp")
+: ; error: AutoLISP builtin LOAD signaled an error: :UTF-8 stream decoding error on ...
+
+under =--dialect bricscad-v26= and =--dialect bricscad-mac=, while
+=--dialect autocad-mac-2026= loads it.
+
+* Proposal
+Make the default source decoding of the BricsCAD macOS profile match the
+product (MacRoman for a non-BOM file, as BricsCAD macOS does), or detect
+it; confirm on BricsCAD macOS with a probe file holding MacRoman bytes.
+
+* Acceptance criteria
+The shipped =vle-extension.lsp= loads under =--dialect bricscad-mac= (and
+under =bricscad-v26= when the profile's platform is macOS), with a
+regression test on a MacRoman fixture.

@@ -1,0 +1,70 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: host-identity-sysvars-under-cad-dialects — PLATFORM, ACADVER, PROGRAM, PRODUCT and the codepages name clautolisp under --dialect autocad/bricscad
+#+STATUS: NEXT
+#+PRIORITY: P1
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: fix-host-identity-sysvars-under-cad-dialects
+#+DATE: 2026-12-09
+
+* Context
+Found by running the AutoLISP libraries bundled with BricsCAD V26 (26.2.7,
+macOS) and AutoCAD for Mac 2026 (25.1.119.325) / 2027 (26.0.60.171) through
+clautolisp 2.5.117 (load check of every file and every ALPM system, plus
+autolisp-test unit tests whose expectations come from the vendors'
+documentation). The harness lives outside this repository
+(=ogamita/autolisp=, local only: the vendor sources are under the vendors'
+EULA and are not published).
+
+* Problem
+Under =--dialect autocad-2026=, =autocad-mac-2026= and =bricscad-v26= alike:
+
+| sysvar      | clautolisp     | expected (vendor)                         |
+|-------------+----------------+-------------------------------------------|
+| PLATFORM    | ="clautolisp"= | the operating system version (spec), e.g. a "macOS Version ..." / "Microsoft Windows ..." string |
+| ACADVER     | ="2.5.117"=    | the product release string (="25.1s ..."= family for AutoCAD 2026; exact text to probe) |
+| PROGRAM     | ="clautolisp"= | ="acad"= (AutoCAD)                        |
+| PRODUCT     | ="clautolisp"= | ="AutoCAD"= / ="BricsCAD"=                |
+| DWGCODEPAGE, SYSCODEPAGE | ="US-ASCII"= | an ANSI codepage name (="ANSI_1252"= ...) |
+
+Exact vendor values must come from a probe (harvest:sysvars jobs) before
+the values are chosen; the point here is that clautolisp's own name and
+version leak into variables that code uses to pick a branch.
+
+* Consequence observed
+=ai_utils.lsp= (=ai_acadapp=) does not recognise =PLATFORM=, so it requires
+=acapp.arx=, which is absent; =3d.lsp=, =3darray.lsp= and =mvsetup.lsp= then
+abort with =(exit)= while loading. That single cause accounts for all 42
+load failures out of 140 for each of AutoCAD 2026 and 2027 (13 files × 8
+locales and the ALPM systems that include them). With a shim making
+=(getvar "PLATFORM")= return a macOS version string, the 140 loads pass for
+both products.
+
+Related: =(type acad_colordlg)= is =SUBR= in clautolisp, while on AutoCAD
+it is provided by =acapp.arx= (EXRXSUBR).
+
+* Decision (pjb, 2026-12-09)
+Every sysvar whose value depends on the dialect (PLATFORM, ACADVER, PROGRAM,
+PRODUCT, the codepages, and the like) takes the value it has in the SELECTED
+dialect — the dialect's host profile, not the real OS (AGENTS.md
+"Architecture"). Code that needs to know it runs under clautolisp tests the
+=*AUTOLISP-...*= variables (=*AUTOLISP-VERSION*=, =*AUTOLISP-DIALECT*=), not these sysvars.
+
+* Proposal
+- Inventory the sysvars that name the product, its version or the platform
+  (start from the sysvar catalogue: the host-derived ones), and give each a
+  per-dialect value in the vendor's format, taken from the harvest:sysvars
+  probe results where they exist (BricsCAD V26 macOS is harvested; the
+  Windows engines and AutoCAD for Mac are to be harvested).
+- Platform facet: =autocad-mac-*= / =bricscad-mac= report the macOS strings,
+  the Windows spellings the Windows ones.
+- Document the values in each sysvar's =*** clautolisp= note, and point to
+  the =*AUTOLISP-...*= variables in the user manual as the way to detect
+  clautolisp.
+- Coordinate with =bricscad-sysvars-on-macos= (path sysvars).
+
+* Acceptance criteria
+- Under =--dialect autocad-mac-2026=, the AutoCAD for Mac 2026 =3d.lsp=,
+  =3darray.lsp= and =mvsetup.lsp= load without the shim.
+- PLATFORM / ACADVER / PROGRAM / PRODUCT / codepages have probe-cited values
+  per dialect, with tests.

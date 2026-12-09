@@ -1,0 +1,34 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: protected-lisp-load-diagnostic — loading a protected Lisp file gives an encoding error instead of a clear diagnostic
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: fix-protected-lisp-load-diagnostic
+#+DATE: 2026-12-09
+
+* Context
+Found by running the AutoLISP libraries bundled with BricsCAD V26 (26.2.7,
+macOS) and AutoCAD for Mac 2026 (25.1.119.325) / 2027 (26.0.60.171) through
+clautolisp 2.5.117 (load check of every file and every ALPM system, plus
+autolisp-test unit tests whose expectations come from the vendors'
+documentation). The harness lives outside this repository
+(=ogamita/autolisp=, local only: the vendor sources are under the vendors'
+EULA and are not published).
+
+* Problem
+BricsCAD's =X-Solids.lsp= starts with the "BWF PROTECTED LISP" magic
+(encrypted). clautolisp reports
+
+: read error: bytes that are not valid in the source encoding (choose the encoding with -Esource ENCODING)
+
+which sends the user looking for an encoding problem. The same holds for
+AutoCAD "AutoCAD PROTECTED LISP" files.
+
+* Proposal
+Recognise the known protected-Lisp headers at the load boundary and signal
+an AutoLISP error saying the file is a protected (encrypted) Lisp file that
+clautolisp cannot load.
+
+* Acceptance criteria
+A test fixture with each header gives that message under every dialect.

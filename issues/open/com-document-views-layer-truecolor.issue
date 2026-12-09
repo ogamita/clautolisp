@@ -1,0 +1,29 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: com-document-views-layer-truecolor — COM model: Document has no Views property, Layer has no TrueColor
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: -
+#+BRANCH: fix-com-document-views-layer-truecolor
+#+DATE: 2026-12-09
+
+* Context
+Found by running the AutoLISP libraries bundled with BricsCAD V26 (26.2.7,
+macOS) and AutoCAD for Mac 2026 (25.1.119.325) / 2027 (26.0.60.171) through
+clautolisp 2.5.117 (load check of every file and every ALPM system, plus
+autolisp-test unit tests whose expectations come from the vendors'
+documentation). The harness lives outside this repository
+(=ogamita/autolisp=, local only: the vendor sources are under the vendors'
+EULA and are not published).
+
+* Problem
+- BricsCAD BIM =View2Png.lsp=: =VLA-OBJECT AutoCAD.Document has no property named VIEWS.=
+- Bricsys' Lisp emulation of =vle-aci2rgb= (which goes through a layer's
+  colour): =VLA-OBJECT AutoCAD.Layer has no property named TRUECOLOR.=
+Both are standard properties of the AutoCAD/BricsCAD object models
+(=Views= collection; =TrueColor= returning an =AcCmColor=).
+
+* Acceptance criteria
+=(vla-get-views doc)= returns a collection over the VIEW table;
+=(vla-get-truecolor layer)= returns an AcCmColor object with =Red=, =Green=,
+=Blue=, =ColorIndex=, =ColorMethod=, =SetRGB=; tests for both.

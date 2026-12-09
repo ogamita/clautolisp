@@ -1,0 +1,50 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: vle-extension-documented-examples — VLE-* results differ from the examples in Bricsys vle-extension.lsp
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: divergence
+#+DEPENDS: bricscad-access
+#+BRANCH: fix-vle-extension-documented-examples
+#+DATE: 2026-12-09
+
+* Context
+Found by running the AutoLISP libraries bundled with BricsCAD V26 (26.2.7,
+macOS) and AutoCAD for Mac 2026 (25.1.119.325) / 2027 (26.0.60.171) through
+clautolisp 2.5.117 (load check of every file and every ALPM system, plus
+autolisp-test unit tests whose expectations come from the vendors'
+documentation). The harness lives outside this repository
+(=ogamita/autolisp=, local only: the vendor sources are under the vendors'
+EULA and are not published).
+
+BricsCAD ships =vle-extension.lsp=, a Lisp emulation of its native VLE-*
+functions with a documentation block and examples per function. Running
+those examples against clautolisp's native VLE-* (and comparing with the
+emulation itself) gives the differences below. The documentation is only
+the vendor's description; per AGENTS.md § Dialect Divergence, each needs a
+probe on real BricsCAD (extend =probes/sources/probe-vle.lsp=) before it is
+classified. Already measured and tracked elsewhere, not repeated here:
+=vle-rgb2aci= (three-integer form; clautolisp rejects =(vle-rgb2aci 0 76 57)=)
+and =vle-aci2rgb= 10–249 (=(vle-aci2rgb 128)= is nil, doc says =(0 76 57)=) —
+see =vle-extension-vendor-divergences=. =vle-list-split=: the doc example
+=((1 2) (3 4 5))= keeps the splitter, but the B2 probe measured BricsCAD V26
+dropping it, which clautolisp does — doc versus product, not a clautolisp
+defect.
+
+* Differences
+| function        | clautolisp                               | doc / emulation                                   |
+|-----------------+------------------------------------------+---------------------------------------------------|
+| vle-round, vle-roundto | ties to even: =(vle-round 2.5)= → 2 (CL =round=?) | emulation =(fix (+ x 0.5))=: ties away from zero |
+| vle-append      | =(vle-append '(1 2 3) '(4 5 6))= → (1 2 3 4 5 6) | → (1 2 3 (4 5 6)), "replacement for (append lst (list item))" |
+| vle-sublist     | nritems < 0 → nil; startidx < 0 → nil    | nritems < 0: all items after startidx; startidx < 0: 0 is used |
+| vle-filename    | undefined                                | documented: =(vle-filename "C:\\Example\\TestFile.log")= → "TestFile.log" |
+| vle-nth0 nil    | nil                                      | emulation prints "; error : not a list" and exits |
+| vle-list-intersect | keeps duplicates                      | emulation removes them (doc silent)               |
+| vle-sunid       | 0 (headless: no sun)                     | "ENAME or NIL"; BricsCAD's SunStudy.lsp passes the result to entget |
+
+=vle-sunid= returning a non-ENAME is a clautolisp bug whatever the probe
+says (the documented range is ENAME or nil).
+
+* Acceptance criteria
+- vle-sunid returns nil when there is no sun object.
+- The others are probed on BricsCAD V26, then fixed or recorded as
+  divergences with their =*** clautolisp= note; =vle-filename= implemented.

@@ -66,3 +66,11 @@ TODO. vle-member and vle-vector-normalise are FIXED on branch
 fix-b1-b2-divergences (adopt the measured BricsCAD behaviour; markers flipped to
 Vendor cites; tests updated; version bumped). vle-rgb2aci (arity + list-form
 decision) and vle-aci2rgb (full palette) remain, plus the getucs baseline check.
+
+* Seen again by the vendor-library run (2026-12-09, clautolisp 2.5.117)
+Running the examples of Bricsys' =vle-extension.lsp= (BricsCAD V26 macOS)
+against clautolisp hits the two remaining items: =(vle-rgb2aci 0 76 57)=
+(documented → 128) is rejected for its arity, and =(vle-aci2rgb 128)=
+(documented → =(0 76 57)=) is nil. Both documented values are usable test
+cases once fixed. The other differences that run found are filed as
+=vle-extension-documented-examples=.
