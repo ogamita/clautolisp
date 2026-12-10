@@ -1,0 +1,25 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: bricscad-print-nil-in-list-uppercase — BricsCAD prints NIL in capitals inside a list; clautolisp prints nil
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-10
+
+* Context
+=(vl-prin1-to-string (mapcar 'minusp '(1.0 2.0 3.0)))= is =(NIL NIL NIL)= on
+BricsCAD V26 (probe-getucs.lsp, 2026-12-10), and every earlier BricsCAD
+capture agrees: =(NIL T)= (conformance E2), =(T NIL NIL)= (entity-defaults),
+=(NIL (A B C))= (vle-list-split). AutoCAD prints =(nil T)= for the same E2 case.
+A top-level nil prints =nil= on both. clautolisp prints =(nil T)= under every
+dialect, AutoCAD's spelling.
+
+* Proposal
+Under the BricsCAD dialects, prin1 / princ / print / vl-prin1-to-string /
+vl-princ-to-string spell a NIL element of a list as =NIL=. Check princ and
+the dotted / nested cases on BricsCAD first (probe), and whether V25 agrees.
+
+* Acceptance criteria
+=(vl-prin1-to-string (list nil t))= is "(NIL T)" under bricscad-v25 / v26 and
+"(nil T)" under autocad-*; tests per dialect.

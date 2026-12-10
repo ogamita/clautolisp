@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: vle-extension-vendor-divergences -- VLE-* edge semantics as BricsCAD does
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: divergence
 #+DEPENDS: windows-runner-sunset-probe-campaign
@@ -87,3 +87,17 @@ cases once fixed. The other differences that run found are filed as
 - vle-aci2rgb covers 10-249: the 24-hue x 10-shade ring (=(vle-aci2rgb 128)=
   -> (0 76 57), 10 -> (255 0 0), 150 -> (0 127 255), 249 -> (76 38 47)).
 Remaining: the clautolisp baseline of vle-vector-getucs, still to compare.
+
+* Resolution (clautolisp 2.4.46 / alfe 2.4.46, 2026-12-10)
+The vle-vector-getucs baseline, the last open item: probes/sources/probe-getucs.lsp
+ran 14 normals on BricsCAD V25 (Windows) and V26 (macOS) -- +/- world-Z,
+near-Z on both sides of the 1/64 threshold, the four world X / Y axes, a
+diagonal, a non-unit normal, (3 4 0) and the zero vector. V25 and V26 agree.
+clautolisp gave BricsCAD's basis on every normal but one: the zero normal is
+=((0.0 0.0 0.0) (0.0 0.0 0.0))= on BricsCAD, nil on clautolisp. Fixed; the
+SPEC-UNCERTAIN marker on the orientation is gone. Test:
+=vle-vector-getucs-follows-bricscad=.
+
+The same run found two printer differences, not getucs ones, filed apart:
+=bricscad-print-negative-zero-in-list= (getucs' -0.0 components print 0.0
+inside a list on BricsCAD) and =bricscad-print-nil-in-list-uppercase=.

@@ -1,0 +1,31 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: bricscad-print-negative-zero-in-list — BricsCAD prints -0.0 as 0.0 inside a list (and V25 everywhere)
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-10
+
+* Context
+Found by probes/sources/probe-getucs.lsp (vle-extension-vendor-divergences,
+2026-12-10), through =vl-prin1-to-string=:
+
+| form                  | BricsCAD V25 | BricsCAD V26 | clautolisp (bricscad-v26) |
+|-----------------------+--------------+--------------+---------------------------|
+| (- 0.0)               | 0.0          | -0.0         | -0.0                      |
+| (* -1.0 0.0)          | (not run)    | -0.0         | -0.0                      |
+| (list (- 0.0) 1.0)    | (0.0 1.0)    | (0.0 1.0)    | (-0.0 1.0)                |
+
+=(= (- 0.0) 0.0)= is T and =(minusp (- 0.0))= nil on both. So vle-vector-getucs'
+basis, numerically right, prints =(-0.0 1.0 0.0)= in clautolisp where BricsCAD
+shows =(0.0 1.0 0.0)=.
+
+* Proposal
+Under the BricsCAD dialects, print a negative zero as =0.0= inside a list
+(V25, V26) and at top level on V25 (V26 keeps =-0.0=). Measure AutoCAD and
+princ / prin1 / print before deciding the AutoCAD dialects.
+
+* Acceptance criteria
+probe-getucs.lsp under --dialect bricscad-v25 / v26 prints as BricsCAD on
+the zero lines; a test per dialect.

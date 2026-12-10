@@ -11029,16 +11029,16 @@ when the input is zero-length under TOL."
 (defun builtin-vle-vector-getucs (normal)
   ;; AutoCAD's "Arbitrary Axis Algorithm" — given a Z-axis (NORMAL),
   ;; return the (X-axis Y-axis) basis pair that defines the
-  ;; entity's OCS / UCS.
-  ;;
-  ;;; SPEC-UNCERTAIN: orientation when normal == ±world-Z (the
-  ;;;   algorithm has a 1/64 threshold; we match Autodesk's
-  ;;;   documented formula but haven't probe-validated against a
-  ;;;   real CAD). Queued in deferred-spec-research.issue.
+  ;; entity's OCS / UCS. The 1/64 threshold, the orientation at
+  ;; +/- world-Z, near-Z, the world axes, a diagonal and a non-unit
+  ;; normal all give BricsCAD's basis (probe-getucs.lsp, V25 Windows and
+  ;; V26 macOS, 2026-12-10; vle-extension-vendor-divergences). The zero
+  ;; normal has no basis: BricsCAD answers two zero vectors.
   (multiple-value-bind (nx ny nz) (coerce-vec3 normal "VLE-VECTOR-GETUCS")
     (multiple-value-bind (unx uny unz) (vec3-normalize nx ny nz)
       (when (null unx)
-        (return-from builtin-vle-vector-getucs nil))
+        (return-from builtin-vle-vector-getucs
+          (list (list 0.0d0 0.0d0 0.0d0) (list 0.0d0 0.0d0 0.0d0))))
       (let* ((threshold (/ 1.0d0 64.0d0))
              ;; Reference up: world-Y if normal is near vertical,
              ;; otherwise world-Z.

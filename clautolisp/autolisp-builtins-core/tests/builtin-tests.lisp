@@ -5273,6 +5273,33 @@ unit-length and mutually orthogonal."
     (is (close-vec3-p (first  basis) '(1d0 0d0 0d0)))
     (is (close-vec3-p (second basis) '(0d0 1d0 0d0)))))
 
+(test vle-vector-getucs-follows-bricscad
+  "The basis BricsCAD V25 (Windows) and V26 (macOS) give for each normal
+(probe-getucs.lsp, 2026-12-10; vle-extension-vendor-divergences)."
+  (dolist (case '(("(0 0 1)"     (1 0 0) (0 1 0))
+                  ("(0 0 -1)"    (-1 0 0) (0 1 0))
+                  ("(0.01 0 1)"  (0.999950003749688d0 0 -0.00999950003749688d0) (0 1 0))
+                  ("(0 0.01 1)"  (1 0 0) (0 0.999950003749688d0 -0.00999950003749688d0))
+                  ("(0.01 0 -1)" (-0.999950003749688d0 0 -0.00999950003749688d0) (0 1 0))
+                  ("(0.015 0 1)" (0.999887518980816d0 0 -0.0149983127847122d0) (0 1 0))
+                  ("(1 0 0)"     (0 1 0) (0 0 1))
+                  ("(-1 0 0)"    (0 -1 0) (0 0 1))
+                  ("(0 1 0)"     (-1 0 0) (0 0 1))
+                  ("(0 -1 0)"    (1 0 0) (0 0 1))
+                  ("(1 1 1)"     (-0.707106781186548d0 0.707106781186548d0 0)
+                                 (-0.408248290463863d0 -0.408248290463863d0 0.816496580927726d0))
+                  ("(0 0 5)"     (1 0 0) (0 1 0))
+                  ("(3 4 0)"     (-0.8d0 0.6d0 0) (0 0 1))
+                  ("(0 0 0)"     (0 0 0) (0 0 0))))
+    (destructuring-bind (normal x-axis y-axis) case
+      (reset-autolisp-symbol-table)
+      (let ((basis (run-autolisp-string (format nil "(vle-vector-getucs '~A)" normal)
+                                        :setup-fn #'install-core-into)))
+        (is (and (consp basis)
+                 (close-vec3-p (first basis) (mapcar (lambda (c) (coerce c 'double-float)) x-axis))
+                 (close-vec3-p (second basis) (mapcar (lambda (c) (coerce c 'double-float)) y-axis)))
+            "getucs ~A: ~S" normal basis)))))
+
 (test m3b-vle-vector-to2d-to3d
   "TO2D drops Z; TO3D pads Z=0 on a 2-list input."
   (reset-autolisp-symbol-table)

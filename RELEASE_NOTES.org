@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.45 / alfe 2.4.45 /
-read-autolisp 2.4.45). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.46 / alfe 2.4.46 /
+read-autolisp 2.4.46). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -86,6 +86,8 @@ cannot hold returns it and stores what fits, as BricsCAD V25 / V26 do
 (=(setvar "USERI1" 2147483648)= reads back 0), with a
 =[setvar-readback-differs]= warning. MAXHATCH and HPMAXCONTOURPOINTS accept
 their documented range. read-autolisp takes 2.4.45: its dialect table changed.
+2.4.46: =(vle-vector-getucs '(0 0 0))= is two zero vectors, as on BricsCAD;
+the basis of every other normal was measured to match BricsCAD V25 and V26.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
