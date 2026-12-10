@@ -177,6 +177,8 @@
                 #:host-snapshot-sysvars
                 #:host-restore-sysvars
                 #:host-sysvar-names
+                #:host-sysvar-access
+                #:host-set-derived-sysvar
                 #:host-command-log
                 #:host-registry-read #:host-registry-write
                 #:host-registry-delete #:host-registry-descendents

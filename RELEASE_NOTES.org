@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.47 / alfe 2.4.47 /
-read-autolisp 2.4.47). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.48 / alfe 2.4.48 /
+read-autolisp 2.4.48). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -99,6 +99,19 @@ Windows, =(- 0.0)= is +0.0, =vle-atoi32= saturates, and the
 32-bit-sysvar SETVAR wraps before its range check; macOS keeps
 V26's behaviour. =vle-lispversion= names the version ("27.0 (x64)").
 read-autolisp takes 2.4.47: its dialect table changed.
+2.4.48: the BricsCAD operators clautolisp lacked, as measured on BricsCAD
+V27.1.07: the binary file family =vle-read-<type>[-be]= /
+=vle-write-<type>[-be]= (int8 to uint64, float, double) with
+=vle-read-string= / =vle-write-string=, on files =open= now opens "rb",
+"wb" or "ab"; =vl-sysvar-list=, =vl-sysvar-p=, =vl-sysvar-read-only-p=
+(V26+); =vl-ucs-world=, =vl-ucs-previous=, =vl-ucs-view=,
+=vl-ucs-entity= (V27); =vle-getboundingbox=, =vle-set-cassoc=, and the
+other names =vle-cassoc=, =vle-get-cassoc=, =vle-get-cdrassoc=,
+=vle-get-cadrassoc=, =vle-find=, =vle-remove-idx=, =vle-replace=,
+=vle-entgetold=. A CIRCLE's bounding box is its true extent. alfe: a
+=$BRICSCAD_EXE= / =$AUTOCAD_EXE= naming no file is an error naming the
+variable, not a silent fall back to another installed CAD, and an MSYS
+path (=/c/Program Files/...=) is read as the Windows path it names.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

@@ -36,6 +36,7 @@
            #:*gui-availability-override*
            ;; binary discovery
            #:env-binary
+           #:native-windows-path
            #:first-existing
            #:windows-program-files-roots
            #:windows-glob-existing-files
@@ -285,15 +286,47 @@ so it is visible there."
 
 ;;; --- binary discovery helpers ------------------------------------
 
-(defun env-binary (name)
-  "Return the env-var value as a string if it's set, exists on disk,
-and is executable. Returns NIL otherwise. Used by every backend's
-DETECT for its primary `$<BACKEND>_EXE` override."
+(defun native-windows-path (value)
+  "VALUE with an MSYS / Cygwin drive spelling made native: /c/x and
+/cygdrive/c/x become C:/x. A native SBCL or CCL on Windows cannot open
+the MSYS spelling, which is the one an MSYS2 shell gives
+(alfe-cad-exe-env-msys-path-ignored). Any other VALUE is returned as is."
+  (flet ((drive (letter rest)
+           (format nil "~:@(~C~):~A" letter (if (plusp (length rest)) rest "/"))))
+    (cond
+      ((and (>= (length value) 2)
+            (char= (char value 0) #\/)
+            (alpha-char-p (char value 1))
+            (or (= (length value) 2) (char= (char value 2) #\/)))
+       (drive (char value 1) (subseq value 2)))
+      ((and (> (length value) 10)
+            (string-equal "/cygdrive/" value :end2 10)
+            (alpha-char-p (char value 10))
+            (or (= (length value) 11) (char= (char value 11) #\/)))
+       (drive (char value 10) (subseq value 11)))
+      (t value))))
+
+(defun env-binary (name &key backend)
+  "The path the environment variable NAME names, when it is set and the
+file exists; on Windows an MSYS / Cygwin spelling (/c/..., /cygdrive/c/...)
+is made native first (NATIVE-WINDOWS-PATH). NIL when NAME is unset or
+empty. When it is set but names no file: NIL, unless BACKEND is given --
+the `$<BACKEND>_EXE' overrides -- in which case BACKEND-NOT-AVAILABLE
+(:no-binary) names the variable: running another program than the one
+asked for, silently, is worse than stopping
+(alfe-cad-exe-env-msys-path-ignored)."
   (let ((value (uiop:getenv name)))
-    (when (and value
-               (plusp (length value))
-               (probe-file value))
-      value)))
+    (when (and value (plusp (length value)))
+      (let ((path (if (windows-p) (native-windows-path value) value)))
+        (cond ((probe-file path) path)
+              (backend
+               (error 'backend-not-available
+                      :backend backend
+                      :code :no-binary
+                      :message (format nil "$~A is set to ~S, which names no file~@[ (read as ~S)~]."
+                                       name value (and (string/= path value) path))
+                      :details (list :variable name :value value :path path)))
+              (t nil))))))
 
 (defun first-existing (candidates)
   "Return the first candidate path that exists on disk, or NIL when

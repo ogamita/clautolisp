@@ -544,6 +544,16 @@ CLAL-SYSVAR-APROPOS clautolisp extensions."
              (cador-sysvars host))
     (sort names #'string<)))
 
+(defmethod host-sysvar-access ((host cador) name)
+  "NIL, :READ-ONLY or :READ-WRITE for NAME, the way GETVAR / SETVAR see it: a
+variable the dialect's product version predates (LISPSYS) is unknown."
+  (let* ((string (string-upcase name))
+         (cell (cador-sysvar host string)))
+    (cond ((null cell) nil)
+          ((%sysvar-absent-in-dialect-version-p string) nil)
+          ((sysvar-cell-read-only-p cell) :read-only)
+          (t :read-write))))
+
 (defmethod host-setvar ((host cador) name value)
   (let* ((string (ensure-sysvar-name name 'setvar))
          (cell (cador-sysvar host string)))

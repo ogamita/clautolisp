@@ -212,7 +212,7 @@ installation is found."
                                    (os (host-os)))
   "Run the platform-aware binary search documented in the issue.
 Returns the absolute path of a usable bricscad executable, or NIL."
-  (or (env-binary "BRICSCAD_EXE")
+  (or (env-binary "BRICSCAD_EXE" :backend :bricscad)
       (cond
         ((eq os :macos)   (macos-bricscad-app-binary))
         ((eq os :linux)   (first-existing (linux-bricscad-candidates)))

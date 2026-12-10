@@ -86807,6 +86807,2054 @@ key lst) lst)
 
 #+LATEX: \newpage
 
+** Function Entry: VLE-CASSOC
+*** Name
+`vle-cassoc`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-cassoc key lst)
+#+end_example
+
+*** Description
+Another name for `vle-cdrassoc`: (cdr (assoc key lst)). BricsCAD's own error messages name `vle-cdrassoc`.
+
+*** Return Values
+As `vle-cdrassoc`.
+
+*** Side Effects
+None.
+
+*** Examples
+#+begin_example
+(vle-cassoc 2 '((1 . "a") (2 . "b")))   ; => "b"
+#+end_example
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: defined; behaviour measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+- No DevRef page of its own.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-GET-CASSOC
+*** Name
+`vle-get-cassoc`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-get-cassoc key lst)
+#+end_example
+
+*** Description
+Another name for `vle-cdrassoc`: (cdr (assoc key lst)). BricsCAD's own error messages name `vle-cdrassoc`.
+
+*** Return Values
+As `vle-cdrassoc`.
+
+*** Side Effects
+None.
+
+*** Examples
+#+begin_example
+(vle-get-cassoc 2 '((1 . "a") (2 . "b")))   ; => "b"
+#+end_example
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: defined; behaviour measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+- No DevRef page of its own.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-GET-CDRASSOC
+*** Name
+`vle-get-cdrassoc`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-get-cdrassoc key lst)
+#+end_example
+
+*** Description
+Another name for `vle-cdrassoc`: (cdr (assoc key lst)). BricsCAD's own error messages name `vle-cdrassoc`.
+
+*** Return Values
+As `vle-cdrassoc`.
+
+*** Side Effects
+None.
+
+*** Examples
+#+begin_example
+(vle-get-cdrassoc 11 '((11 (1 2 3))))   ; => ((1 2 3))
+#+end_example
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: defined; behaviour measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+- No DevRef page of its own.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-GET-CADRASSOC
+*** Name
+`vle-get-cadrassoc`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-get-cadrassoc key lst)
+#+end_example
+
+*** Description
+Another name for `vle-cadrassoc`: (cadr (assoc key lst)). BricsCAD's own error messages name `vle-cadrassoc`.
+
+*** Return Values
+As `vle-cadrassoc`.
+
+*** Side Effects
+None.
+
+*** Examples
+#+begin_example
+(vle-get-cadrassoc 11 '((11 (1 2 3))))   ; => (1 2 3)
+#+end_example
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: defined; behaviour measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+- No DevRef page of its own.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-FIND
+*** Name
+`vle-find`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-find item lst)
+#+end_example
+
+*** Description
+Another name for `vle-member`: T when LST contains ITEM, else NIL. BricsCAD's own error messages name `vle-member`.
+
+*** Return Values
+As `vle-member`.
+
+*** Side Effects
+None.
+
+*** Examples
+#+begin_example
+(vle-find 2 '(1 2 3))   ; => T
+(vle-find 9 '(1 2 3))   ; => nil
+#+end_example
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: defined; behaviour measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+- No DevRef page of its own.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-REMOVE-IDX
+*** Name
+`vle-remove-idx`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-remove-idx idx lst)
+#+end_example
+
+*** Description
+Another name for `vle-remove-nth`: LST without its element at the 0-based IDX. BricsCAD's own error messages name `vle-remove-nth`.
+
+*** Return Values
+As `vle-remove-nth`.
+
+*** Side Effects
+None.
+
+*** Examples
+#+begin_example
+(vle-remove-idx 1 '(a b c d))   ; => (A C D)
+#+end_example
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: defined; behaviour measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+- No DevRef page of its own.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-REPLACE
+*** Name
+`vle-replace`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-replace lst idx item)
+#+end_example
+
+*** Description
+Another name for `vle-subst-nth`: a copy of LST whose element at the 0-based IDX is ITEM. BricsCAD's own error messages name `vle-subst-nth`.
+
+*** Return Values
+As `vle-subst-nth`.
+
+*** Side Effects
+None.
+
+*** Examples
+#+begin_example
+(vle-replace '(1 2 3) 1 9)   ; => (1 9 3)
+#+end_example
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: defined; behaviour measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+- No DevRef page of its own.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-ENTGETOLD
+*** Name
+`vle-entgetold`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-entgetold code ename)
+#+end_example
+
+*** Description
+Another name for `vle-entget`: BricsCAD's VLE-ENTGET, which takes two arguments there (an integer first). BricsCAD's own error messages name `vle-entget`.
+
+*** Return Values
+As `vle-entget`.
+
+*** Side Effects
+None.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: defined; behaviour measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+- No DevRef page of its own.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-SET-CASSOC
+*** Name
+`vle-set-cassoc`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-set-cassoc key lst value)
+#+end_example
+
+*** Description
+A copy of LST in which every pair whose car is KEY has VALUE as its cdr. LST itself is not modified; a KEY LST does not hold returns the copy unchanged.
+
+*** Return Values
+The new list.
+
+*** Side Effects
+None.
+
+*** Examples
+#+begin_example
+(vle-set-cassoc 2 '((1 . "a") (2 . "b") (2 . "c")) "z")
+   ; => ((1 . "a") (2 . "z") (2 . "z"))
+#+end_example
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: defined; behaviour measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+- No DevRef page.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-GETBOUNDINGBOX
+*** Name
+`vle-getboundingbox`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-getboundingbox ename)
+#+end_example
+
+*** Description
+The bounding box of the entity ENAME, the box its GetBoundingBox method gives. ENAME must be an entity name (a VLA-object is a bad argument).
+
+*** Return Values
+((minx miny minz) (maxx maxy maxz)); for NIL, the empty box ((1e+80 1e+80 1e+80) (-1e+80 -1e+80 -1e+80)).
+
+*** Side Effects
+None.
+
+*** Examples
+#+begin_example
+; a CIRCLE of radius 2 centred on (5 5 0):
+(vle-getboundingbox c)   ; => ((3.0 3.0 0.0) (7.0 7.0 0.0))
+#+end_example
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: defined; behaviour measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+- No DevRef page.
+
+#+LATEX: \newpage
+
+** Function Entry: VL-SYSVAR-LIST
+*** Name
+`vl-sysvar-list`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vl-sysvar-list)
+#+end_example
+
+*** Description
+The names of every system variable, upper case. `_' sorts between the digits and the letters ("3DOSMODE" "_LINFO" "ACADLSPASDOC").
+
+*** Return Values
+A list of strings.
+
+*** Side Effects
+None.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V26: documented (since V26.2); behaviour measured on V27.1.07 (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VL-SYSVAR-P
+*** Name
+`vl-sysvar-p`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vl-sysvar-p name)
+#+end_example
+
+*** Description
+Whether NAME (a string or a symbol, any case) is a system variable.
+
+*** Return Values
+T or NIL. Any other argument type is an error.
+
+*** Side Effects
+None.
+
+*** Examples
+#+begin_example
+(vl-sysvar-p "osmode")   ; => T
+(vl-sysvar-p 'osmode)    ; => T
+(vl-sysvar-p "NOSUCHVAR")   ; => nil
+#+end_example
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V26: documented (since V26.2); behaviour measured on V27.1.07 (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VL-SYSVAR-READ-ONLY-P
+*** Name
+`vl-sysvar-read-only-p`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vl-sysvar-read-only-p name)
+#+end_example
+
+*** Description
+Whether NAME (a string or a symbol, any case) is a read-only system variable.
+
+*** Return Values
+T for a read-only variable; NIL for a writable one and for an unknown name.
+
+*** Side Effects
+None.
+
+*** Examples
+#+begin_example
+(vl-sysvar-read-only-p "ACADVER")   ; => T
+(vl-sysvar-read-only-p "OSMODE")    ; => nil
+#+end_example
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V26: documented (since V26.2); behaviour measured on V27.1.07 (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VL-UCS-WORLD
+*** Name
+`vl-ucs-world`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vl-ucs-world)
+#+end_example
+
+*** Description
+Makes the World Coordinate System the current UCS. Sets the current UCS.
+
+*** Return Values
+T.
+
+*** Side Effects
+Sets the current UCS (UCSORG, UCSXDIR, UCSYDIR, WORLDUCS).
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V27.1.07: defined (absent from V27.1.05); behaviour measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+- No DevRef page yet.
+
+#+LATEX: \newpage
+
+** Function Entry: VL-UCS-PREVIOUS
+*** Name
+`vl-ucs-previous`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vl-ucs-previous)
+#+end_example
+
+*** Description
+Restores the UCS that was current before the last UCS change. Sets the current UCS.
+
+*** Return Values
+NIL, whether or not there was a UCS to restore.
+
+*** Side Effects
+Sets the current UCS (UCSORG, UCSXDIR, UCSYDIR, WORLDUCS).
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V27.1.07: defined (absent from V27.1.05); behaviour measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+- No DevRef page yet.
+
+#+LATEX: \newpage
+
+** Function Entry: VL-UCS-VIEW
+*** Name
+`vl-ucs-view`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vl-ucs-view)
+#+end_example
+
+*** Description
+Makes the current UCS parallel to the view plane. Sets the current UCS.
+
+*** Return Values
+T.
+
+*** Side Effects
+Sets the current UCS (UCSORG, UCSXDIR, UCSYDIR, WORLDUCS).
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V27.1.07: defined (absent from V27.1.05); behaviour measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+- No DevRef page yet.
+
+#+LATEX: \newpage
+
+** Function Entry: VL-UCS-ENTITY
+*** Name
+`vl-ucs-entity`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vl-ucs-entity obj)
+#+end_example
+
+*** Description
+Aligns the current UCS with the entity OBJ (an entity name or a VLA-object), as the UCS command's Object option does: for a LINE, the origin is its start point and X runs along it; for a CIRCLE, the origin is its centre and X and Y are its OCS axes.
+
+*** Return Values
+T; NIL (and the UCS unchanged) when OBJ is NIL.
+
+*** Side Effects
+Sets the current UCS (UCSORG, UCSXDIR, UCSYDIR, WORLDUCS).
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V27.1.07: defined (absent from V27.1.05); behaviour measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+- No DevRef page yet.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-STRING
+*** Name
+`vle-read-string`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-string file count)
+#+end_example
+
+*** Description
+Reads a string from the binary file FILE. COUNT <= 0 reads up to and past a NUL byte; COUNT > 0 reads COUNT bytes, the string stopping at the first NUL among them. One byte is one character.
+
+*** Return Values
+The string; "" at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-STRING
+*** Name
+`vle-write-string`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-string file string count)
+#+end_example
+
+*** Description
+Writes STRING to the binary file FILE. COUNT <= 0 writes STRING and a NUL byte; 0 < COUNT <= (strlen STRING) writes its first COUNT characters and no NUL; a larger COUNT is an error.
+
+*** Return Values
+STRING.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-INT8
+*** Name
+`vle-read-int8`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-int8 file)
+#+end_example
+
+*** Description
+Reads a 8-bit signed integer, little-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The integer; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-INT8
+*** Name
+`vle-write-int8`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-int8 file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 8-bit signed integer, little-endian, to the file FILE (opened "wb" or "ab"). VALUE must be an integer; one outside the field is wrapped into it, without error.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-INT8-BE
+*** Name
+`vle-read-int8-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-int8-be file)
+#+end_example
+
+*** Description
+Reads a 8-bit signed integer, big-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The integer; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-INT8-BE
+*** Name
+`vle-write-int8-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-int8-be file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 8-bit signed integer, big-endian, to the file FILE (opened "wb" or "ab"). VALUE must be an integer; one outside the field is wrapped into it, without error.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-UINT8
+*** Name
+`vle-read-uint8`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-uint8 file)
+#+end_example
+
+*** Description
+Reads a 8-bit unsigned integer, little-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The integer; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-UINT8
+*** Name
+`vle-write-uint8`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-uint8 file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 8-bit unsigned integer, little-endian, to the file FILE (opened "wb" or "ab"). VALUE must be an integer; one outside the field is wrapped into it, without error.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-UINT8-BE
+*** Name
+`vle-read-uint8-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-uint8-be file)
+#+end_example
+
+*** Description
+Reads a 8-bit unsigned integer, big-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The integer; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-UINT8-BE
+*** Name
+`vle-write-uint8-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-uint8-be file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 8-bit unsigned integer, big-endian, to the file FILE (opened "wb" or "ab"). VALUE must be an integer; one outside the field is wrapped into it, without error.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-INT16
+*** Name
+`vle-read-int16`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-int16 file)
+#+end_example
+
+*** Description
+Reads a 16-bit signed integer, little-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The integer; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-INT16
+*** Name
+`vle-write-int16`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-int16 file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 16-bit signed integer, little-endian, to the file FILE (opened "wb" or "ab"). VALUE must be an integer; one outside the field is wrapped into it, without error.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-INT16-BE
+*** Name
+`vle-read-int16-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-int16-be file)
+#+end_example
+
+*** Description
+Reads a 16-bit signed integer, big-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The integer; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-INT16-BE
+*** Name
+`vle-write-int16-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-int16-be file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 16-bit signed integer, big-endian, to the file FILE (opened "wb" or "ab"). VALUE must be an integer; one outside the field is wrapped into it, without error.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-UINT16
+*** Name
+`vle-read-uint16`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-uint16 file)
+#+end_example
+
+*** Description
+Reads a 16-bit unsigned integer, little-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The integer; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-UINT16
+*** Name
+`vle-write-uint16`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-uint16 file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 16-bit unsigned integer, little-endian, to the file FILE (opened "wb" or "ab"). VALUE must be an integer; one outside the field is wrapped into it, without error.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-UINT16-BE
+*** Name
+`vle-read-uint16-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-uint16-be file)
+#+end_example
+
+*** Description
+Reads a 16-bit unsigned integer, big-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The integer; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-UINT16-BE
+*** Name
+`vle-write-uint16-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-uint16-be file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 16-bit unsigned integer, big-endian, to the file FILE (opened "wb" or "ab"). VALUE must be an integer; one outside the field is wrapped into it, without error.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-INT32
+*** Name
+`vle-read-int32`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-int32 file)
+#+end_example
+
+*** Description
+Reads a 32-bit signed integer, little-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The integer; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-INT32
+*** Name
+`vle-write-int32`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-int32 file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 32-bit signed integer, little-endian, to the file FILE (opened "wb" or "ab"). VALUE must be an integer; one outside the field is wrapped into it, without error.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-INT32-BE
+*** Name
+`vle-read-int32-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-int32-be file)
+#+end_example
+
+*** Description
+Reads a 32-bit signed integer, big-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The integer; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-INT32-BE
+*** Name
+`vle-write-int32-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-int32-be file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 32-bit signed integer, big-endian, to the file FILE (opened "wb" or "ab"). VALUE must be an integer; one outside the field is wrapped into it, without error.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-UINT32
+*** Name
+`vle-read-uint32`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-uint32 file)
+#+end_example
+
+*** Description
+Reads a 32-bit unsigned integer, little-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The integer; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-UINT32
+*** Name
+`vle-write-uint32`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-uint32 file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 32-bit unsigned integer, little-endian, to the file FILE (opened "wb" or "ab"). VALUE must be an integer; one outside the field is wrapped into it, without error.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-UINT32-BE
+*** Name
+`vle-read-uint32-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-uint32-be file)
+#+end_example
+
+*** Description
+Reads a 32-bit unsigned integer, big-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The integer; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-UINT32-BE
+*** Name
+`vle-write-uint32-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-uint32-be file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 32-bit unsigned integer, big-endian, to the file FILE (opened "wb" or "ab"). VALUE must be an integer; one outside the field is wrapped into it, without error.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-INT64
+*** Name
+`vle-read-int64`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-int64 file)
+#+end_example
+
+*** Description
+Reads a 64-bit signed integer, little-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The integer; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-INT64
+*** Name
+`vle-write-int64`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-int64 file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 64-bit signed integer, little-endian, to the file FILE (opened "wb" or "ab"). VALUE must be an integer; one outside the field is wrapped into it, without error.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-INT64-BE
+*** Name
+`vle-read-int64-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-int64-be file)
+#+end_example
+
+*** Description
+Reads a 64-bit signed integer, big-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The integer; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-INT64-BE
+*** Name
+`vle-write-int64-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-int64-be file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 64-bit signed integer, big-endian, to the file FILE (opened "wb" or "ab"). VALUE must be an integer; one outside the field is wrapped into it, without error.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-UINT64
+*** Name
+`vle-read-uint64`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-uint64 file)
+#+end_example
+
+*** Description
+Reads a 64-bit unsigned integer, little-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The integer; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-UINT64
+*** Name
+`vle-write-uint64`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-uint64 file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 64-bit unsigned integer, little-endian, to the file FILE (opened "wb" or "ab"). VALUE must be an integer; one outside the field is wrapped into it, without error.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-UINT64-BE
+*** Name
+`vle-read-uint64-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-uint64-be file)
+#+end_example
+
+*** Description
+Reads a 64-bit unsigned integer, big-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The integer; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-UINT64-BE
+*** Name
+`vle-write-uint64-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-uint64-be file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 64-bit unsigned integer, big-endian, to the file FILE (opened "wb" or "ab"). VALUE must be an integer; one outside the field is wrapped into it, without error.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-FLOAT
+*** Name
+`vle-read-float`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-float file)
+#+end_example
+
+*** Description
+Reads a 32-bit IEEE 754 real, little-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The real; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-FLOAT
+*** Name
+`vle-write-float`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-float file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 32-bit IEEE 754 real, little-endian, to the file FILE (opened "wb" or "ab"). VALUE may be an integer.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-FLOAT-BE
+*** Name
+`vle-read-float-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-float-be file)
+#+end_example
+
+*** Description
+Reads a 32-bit IEEE 754 real, big-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The real; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-FLOAT-BE
+*** Name
+`vle-write-float-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-float-be file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 32-bit IEEE 754 real, big-endian, to the file FILE (opened "wb" or "ab"). VALUE may be an integer.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-DOUBLE
+*** Name
+`vle-read-double`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-double file)
+#+end_example
+
+*** Description
+Reads a 64-bit IEEE 754 real, little-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The real; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-DOUBLE
+*** Name
+`vle-write-double`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-double file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 64-bit IEEE 754 real, little-endian, to the file FILE (opened "wb" or "ab"). VALUE may be an integer.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-READ-DOUBLE-BE
+*** Name
+`vle-read-double-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-read-double-be file)
+#+end_example
+
+*** Description
+Reads a 64-bit IEEE 754 real, big-endian, from the file FILE (opened "rb"; a text descriptor works too).
+
+*** Return Values
+The real; NIL at end of file.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
+** Function Entry: VLE-WRITE-DOUBLE-BE
+*** Name
+`vle-write-double-be`
+
+*** Class
+BricsCAD Extension Function
+
+*** Syntax
+#+begin_example
+(vle-write-double-be file value)
+#+end_example
+
+*** Description
+Writes VALUE as a 64-bit IEEE 754 real, big-endian, to the file FILE (opened "wb" or "ab"). VALUE may be an integer.
+
+*** Return Values
+VALUE.
+
+*** Side Effects
+Advances the file position.
+
+*** Examples
+Not documented by the vendor; see Source Notes.
+
+*** Availability
+- AutoCAD 2026: not documented.
+- BricsCAD V25, V26 and V27: documented (DevRef, LISP extension functions); round trip and end of file measured (probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10).
+- Status: BricsCAD-only.
+
+*** Source Notes
+- Measured: probes/sources/probe-vle-more.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+
+#+LATEX: \newpage
+
 ** Function Entry: VLE-SHOWPROMPTMENU
 *** Name
 `vle-showpromptmenu`

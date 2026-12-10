@@ -644,9 +644,16 @@ the host language preference (macOS =AppleLanguages=, then =LC_ALL= /
 
 The algorithm searches, in order:
 
-1. =$BRICSCAD_EXE= if the variable points at an existing file;
+1. =$BRICSCAD_EXE= when it is set and not empty: it must name an existing
+   file, or alfe exits with =69= (=EX_UNAVAILABLE=) naming the variable and
+   its value -- it never falls back to another installed BricsCAD;
 2. the first match of =/Applications/BricsCAD*.app=;
 3. failing that, alfe exits with =69= (=EX_UNAVAILABLE=).
+
+The same holds for =$AUTOCAD_EXE= and =$AUTOCAD_ACCORECONSOLE=. On Windows
+an MSYS / Cygwin spelling of the path (=/c/Program Files/...=,
+=/cygdrive/c/...=) is read as the Windows path it names (=C:/Program
+Files/...=).
 
 The actual executable is =$app/Contents/MacOS/bricscad=.
 

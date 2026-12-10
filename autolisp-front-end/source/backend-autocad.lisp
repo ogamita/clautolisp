@@ -180,7 +180,7 @@ AutoCAD (alfe-cad-console-encoding.issue / DWG-TrueView discovery)."
 
 (defun discover-autocad-binary (&key
                                   (os (host-os)))
-  (or (env-binary "AUTOCAD_EXE")
+  (or (env-binary "AUTOCAD_EXE" :backend :autocad)
       (when (eq os :windows)
         (first-existing (windows-acad-candidates)))))
 
@@ -340,7 +340,7 @@ install without a licence, or hit by Autodesk's Qt bootstrap bug
 and the conformance corpus skips its AutoCAD scenarios instead of failing
 them."
   (setf *accoreconsole-unavailable-reason* nil)
-  (or (env-binary "AUTOCAD_ACCORECONSOLE")
+  (or (env-binary "AUTOCAD_ACCORECONSOLE" :backend :autocad)
       (case os
         (:windows (first-existing (windows-accoreconsole-candidates)))
         (:macos

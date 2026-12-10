@@ -65,7 +65,18 @@
     ;; (measured on pfenny / thalassa, 2026-12-10). A dialect has no minor
     ;; version, so V27 follows its latest build.
     ("MOD" :bricscad 27 nil)
-    ("ROUND" :bricscad 27 nil))
+    ("ROUND" :bricscad 27 nil)
+    ;; BricsCAD V26.2: vl-sysvar-list / -p / -read-only-p (V26 release
+    ;; notes; absent from V25.2.05's atoms-family, 2026-12-10).
+    ("VL-SYSVAR-LIST" :bricscad 26 nil)
+    ("VL-SYSVAR-P" :bricscad 26 nil)
+    ("VL-SYSVAR-READ-ONLY-P" :bricscad 26 nil)
+    ;; BricsCAD V27.1.07: the vl-ucs-* family (absent from V27.1.05;
+    ;; probe-vle-more.lsp, 2026-12-10).
+    ("VL-UCS-ENTITY" :bricscad 27 nil)
+    ("VL-UCS-PREVIOUS" :bricscad 27 nil)
+    ("VL-UCS-VIEW" :bricscad 27 nil)
+    ("VL-UCS-WORLD" :bricscad 27 nil))
   "(NAME PRODUCT SINCE UNTIL): the operators a product's documentation says
 appeared (SINCE) or were removed (UNTIL) in a given version.")
 

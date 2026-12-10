@@ -109,6 +109,7 @@
                 #:host-snapshot-sysvars
                 #:host-restore-sysvars
                 #:host-sysvar-names
+                #:host-sysvar-access
                 #:host-registry-read #:host-registry-write
                 #:host-registry-delete #:host-registry-descendents
                 #:host-command

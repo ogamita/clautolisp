@@ -132,3 +132,127 @@ STDERR)."
     (multiple-value-bind (result stderr) (%vendor-run dialect +error-call+)
       (is (eql 1 result) "~A: ~S" dialect result)
       (is (not (search "[vendor-operator]" stderr)) "~A: ~S" dialect stderr))))
+
+;;;; deferred-bricscad-predefined-operators-missing: the BricsCAD operators
+;;;; clautolisp lacked, each against BricsCAD V27.1.07 Windows
+;;;; (probes/sources/probe-vle-more.lsp, 2026-12-10).
+
+(defun %v27-print (source)
+  "(vl-prin1-to-string SOURCE's value) under bricscad-v27 on a fresh cador,
+as a CL string."
+  (reset-autolisp-symbol-table)
+  (let ((*error-output* (make-string-output-stream)))
+    (autolisp-string-value
+     (run-autolisp-string
+      (format nil "(vl-prin1-to-string ~A)" source)
+      :setup-fn #'%install-cador-and-core
+      :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :bricscad-v27)))))
+
+(test bricscad-assoc-aliases-as-measured
+  (let ((al "'((1 . \"a\") (2 . \"b\") (11 (1 2 3)) (2 . \"dup\"))"))
+    (flet ((call (fn key) (%v27-print (format nil "(~A ~A ~A)" fn key al))))
+      (is (string= "\"b\"" (call "vle-cassoc" 2)))
+      (is (string= "\"b\"" (call "vle-get-cassoc" 2)))
+      (is (string= "((1 2 3))" (call "vle-get-cdrassoc" 11)))
+      (is (string= "(1 2 3)" (call "vle-get-cadrassoc" 11)))
+      (is (string= "nil" (call "vle-cassoc" 9))))
+    ;; vle-set-cassoc: a copy, every matching pair set, the original kept.
+    (is (string= "(((1 . \"a\") (2 . \"z\") (11 (1 2 3)) (2 . \"z\")) ((1 . \"a\") (2 . \"b\") (11 (1 2 3)) (2 . \"dup\")))"
+                 (%v27-print (format nil "(progn (setq al ~A) (list (vle-set-cassoc 2 al \"z\") al))" al))))
+    (is (string= "((1 . \"a\") (2 . \"b\") (11 4 5 6) (2 . \"dup\"))"
+                 (%v27-print (format nil "(vle-set-cassoc 11 ~A '(4 5 6))" al))))))
+
+(test bricscad-list-aliases-as-measured
+  (is (string= "T" (%v27-print "(vle-find 2 '(1 2 3 2))")))
+  (is (string= "nil" (%v27-print "(vle-find 9 '(1 2 3))")))
+  (is (string= "(A C D)" (%v27-print "(vle-remove-idx 1 '(a b c d))")))
+  (is (string= "(1 9 3)" (%v27-print "(vle-replace '(1 2 3) 1 9)")))
+  (is (search "ERROR" (%v27-print "(vl-catch-all-apply 'vle-find (list '(1 2) 2))")
+              :key #'char-upcase)))
+
+(test vl-sysvar-family-as-measured
+  (is (string= "T" (%v27-print "(vl-sysvar-p \"osmode\")")))
+  (is (string= "T" (%v27-print "(vl-sysvar-p 'osmode)")))
+  (is (string= "nil" (%v27-print "(vl-sysvar-p \"NOSUCHVAR\")")))
+  (is (string= "T" (%v27-print "(vl-catch-all-error-p (vl-catch-all-apply 'vl-sysvar-p '(42)))")))
+  (is (string= "T" (%v27-print "(vl-sysvar-read-only-p \"ACADVER\")")))
+  (is (string= "T" (%v27-print "(vl-sysvar-read-only-p 'dwgname)")))
+  (is (string= "nil" (%v27-print "(vl-sysvar-read-only-p \"OSMODE\")")))
+  (is (string= "nil" (%v27-print "(vl-sysvar-read-only-p \"NOSUCHVAR\")")))
+  (is (string= "T" (%v27-print "(if (member \"OSMODE\" (vl-sysvar-list)) T)")))
+  ;; `_' sorts between the digits and the letters, as in BricsCAD's list.
+  (let ((name< 'clautolisp.autolisp-builtins-core::%bricscad-sysvar-name<))
+    (is (funcall name< "3DOSMODE" "_LINFO"))
+    (is (funcall name< "_LINFO" "ACADLSPASDOC"))
+    (is (funcall name< "RASTERPREVIEW" "RE_INIT"))
+    (is (funcall name< "RE_INIT" "REALWORLDSCALE")))
+  (is (string= "T" (%v27-print "(progn (setq l (vl-sysvar-list)) (if (< (vl-position \"HIGHLIGHT_ALPHA\" l) (vl-position \"HIGHLIGHTCOLOR\" l)) T))"))))
+
+(test vle-getboundingbox-as-measured
+  (is (string= "((1.0 2.0 0.0) (11.0 7.0 0.0))"
+               (%v27-print "(vle-getboundingbox (entmakex '((0 . \"LINE\") (10 1.0 2.0 0.0) (11 11.0 7.0 0.0))))")))
+  (is (string= "((3.0 3.0 0.0) (7.0 7.0 0.0))"
+               (%v27-print "(vle-getboundingbox (entmakex '((0 . \"CIRCLE\") (10 5.0 5.0 0.0) (40 . 2.0))))")))
+  (is (string= "((1e+80 1e+80 1e+80) (-1e+80 -1e+80 -1e+80))"
+               (%v27-print "(vle-getboundingbox nil)"))))
+
+(test vl-ucs-family-as-measured
+  (flet ((ucs (form) (%v27-print (format nil "(list ~A (getvar \"UCSORG\") (getvar \"UCSXDIR\") (getvar \"UCSYDIR\") (getvar \"WORLDUCS\"))" form))))
+    (is (string= "(T (0.0 0.0 0.0) (1.0 0.0 0.0) (0.0 1.0 0.0) 1)" (ucs "(vl-ucs-world)")))
+    (is (string= "(T (1.0 2.0 0.0) (0.894427190999916 0.447213595499958 0.0) (-0.447213595499958 0.894427190999916 0.0) 0)"
+                 (ucs "(vl-ucs-entity (entmakex '((0 . \"LINE\") (10 1.0 2.0 0.0) (11 11.0 7.0 0.0))))")))
+    (is (string= "(T (0.0 0.0 0.0) (-1.0 0.0 0.0) (0.0 0.0 1.0) 0)"
+                 (ucs "(vl-ucs-entity (entmakex '((0 . \"CIRCLE\") (10 0.0 0.0 0.0) (40 . 1.0) (210 0.0 1.0 0.0))))")))
+    (is (string= "(T (5.0 5.0 0.0) (1.0 0.0 0.0) (0.0 1.0 0.0) 0)"
+                 (ucs "(vl-ucs-entity (vlax-ename->vla-object (entmakex '((0 . \"CIRCLE\") (10 5.0 5.0 0.0) (40 . 2.0)))))")))
+    ;; NIL: no change, NIL; VL-UCS-PREVIOUS returns NIL and restores.
+    (is (string= "(NIL (0.0 0.0 0.0) (1.0 0.0 0.0) (0.0 1.0 0.0) 1)" (ucs "(vl-ucs-entity nil)")))
+    (is (string= "(NIL (0.0 0.0 0.0) (1.0 0.0 0.0) (0.0 1.0 0.0) 1)"
+                 (ucs "(progn (vl-ucs-entity (entmakex '((0 . \"CIRCLE\") (10 5.0 5.0 0.0) (40 . 2.0)))) (vl-ucs-previous))")))
+    (is (string= "(T (0.0 0.0 0.0) (1.0 0.0 0.0) (0.0 1.0 0.0) 1)" (ucs "(vl-ucs-view)")))))
+
+(test vle-binary-io-round-trip-as-measured
+  (let ((path (namestring (uiop:tmpize-pathname
+                           (merge-pathnames "clal-vle-binary.bin" (uiop:temporary-directory))))))
+    (unwind-protect
+         (progn
+           (is (string=
+                "(-1 255 -2 258 65535 -3 16909060 4294967295 -4 1 1.5 -2.25 0.1 \"abc\" \"hel\" \",ÿ\" 224 64 NIL NIL \"\")"
+                (%v27-print
+                 (format nil "(progn
+  (setq f (open ~S \"wb\"))
+  (vle-write-int8 f -1) (vle-write-uint8 f 255) (vle-write-int16 f -2)
+  (vle-write-int16-be f 258) (vle-write-uint16 f 65535) (vle-write-int32 f -3)
+  (vle-write-int32-be f 16909060) (vle-write-uint32 f 4294967295) (vle-write-int64 f -4)
+  (vle-write-uint64-be f 1) (vle-write-float f 1.5) (vle-write-double f -2.25)
+  (vle-write-double-be f 0.1) (vle-write-string f \"abc\" 0) (vle-write-string f \"hello\" 3)
+  (vle-write-int8 f 300) (vle-write-uint8 f -1)
+  (vle-write-float f 7)
+  (close f)
+  (setq f (open ~S \"rb\"))
+  (setq r (list (vle-read-int8 f) (vle-read-uint8 f) (vle-read-int16 f) (vle-read-int16-be f)
+    (vle-read-uint16 f) (vle-read-int32 f) (vle-read-int32-be f) (vle-read-uint32 f)
+    (vle-read-int64 f) (vle-read-uint64-be f) (vle-read-float f) (vle-read-double f)
+    (vle-read-double-be f) (vle-read-string f 0) (vle-read-string f 3) (vle-read-string f 4)
+    (vle-read-uint8 f) (vle-read-uint8 f) (vle-read-uint8 f) (vle-read-int32 f)
+    (vle-read-string f 0)))
+  (close f)
+  r)" path path))))
+           ;; A write returns its argument; a longer count, a real to an
+           ;; integer writer and a closed descriptor are errors.
+           (is (string= "(300 T T T)"
+                        (%v27-print
+                         (format nil "(progn (setq f (open ~S \"wb\"))
+  (setq r (list (vle-write-int8 f 300)
+                (vl-catch-all-error-p (vl-catch-all-apply 'vle-write-string (list f \"x\" 4)))
+                (vl-catch-all-error-p (vl-catch-all-apply 'vle-write-int8 (list f 1.0)))))
+  (close f)
+  (append r (list (vl-catch-all-error-p (vl-catch-all-apply 'vle-write-int8 (list f 1))))))" path))))
+           ;; Bivalent descriptors: READ-LINE on "rb" ends at CR LF.
+           (is (string= "(\"AB\" 67)"
+                        (%v27-print
+                         (format nil "(progn (setq f (open ~S \"wb\"))
+  (vle-write-string f \"AB\" 2) (vle-write-uint8 f 13) (vle-write-uint8 f 10) (vle-write-uint8 f 67)
+  (close f) (setq f (open ~S \"rb\")) (setq r (list (read-line f) (vle-read-uint8 f))) (close f) r)"
+                                 path path)))))
+      (ignore-errors (delete-file path)))))

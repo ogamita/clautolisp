@@ -72,6 +72,7 @@
    #:host-snapshot-sysvars
    #:host-restore-sysvars
    #:host-sysvar-names
+   #:host-sysvar-access
    #:host-layout-names
    #:link-runtime-session-to-host
    #:request-host-document-activation

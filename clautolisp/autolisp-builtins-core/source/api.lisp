@@ -3255,6 +3255,11 @@ INPUT-REPLACEMENT (-Ereplacement-in, already resolved: a character,
     (emit-dotdot-path-portability-warning path-string "OPEN")
     (multiple-value-bind (mode-string ccs-encoding-string)
         (%split-bricscad-mode-suffix raw-mode-string)
+     ;; BricsCAD's binary modes "rb" / "wb" / "ab": one byte per character
+     ;; (ISO-8859-1), whatever encoding is asked for (probe-vle-more.lsp).
+     (let ((binary-p (%binary-open-mode-p mode-string)))
+      (when binary-p
+        (setf mode-string (subseq mode-string 0 1)))
       (when ccs-encoding-string
         (%dispatch-open-encoding-diagnostic :ccs-suffix ccs-encoding-string))
       (when encoding-string
@@ -3267,6 +3272,7 @@ INPUT-REPLACEMENT (-Ereplacement-in, already resolved: a character,
           (%check-open-encoding-supported effective-encoding-string "OPEN")))
       (multiple-value-setq (external-format read-policy)
         (cond
+          (binary-p (values :latin-1 nil))
           ;; Positional wins over CCS when both supplied — more
           ;; explicit form. Document for users via the
           ;; foreign-dialect diagnostic the ccs= already emitted.
@@ -3322,7 +3328,7 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
                                                                      external-format))
                   (errno-and-return 22 nil)))
           (error ()
-            (errno-and-return 22 nil))))))))
+            (errno-and-return 22 nil)))))))))
 
 (defun resolve-existing-file (filename support-paths)
   ;; AutoLISP's `findfile` and `findtrustedfile` accept both absolute
@@ -3818,6 +3824,12 @@ time it is called."
                     (require-open-file-stream file "READ-LINE")
                     *standard-input*)))
     (let ((line (read-line stream nil nil)))
+      ;; An "rb" descriptor reads the bytes as they are: BricsCAD's
+      ;; READ-LINE still ends the line at CR LF (probe-vle-more.lsp).
+      (when (and line file (%binary-file-descriptor-p file)
+                 (plusp (length line))
+                 (char= (char line (1- (length line))) #\Return))
+        (setf line (subseq line 0 (1- (length line)))))
       (if line
           (errno-and-return 0 (make-autolisp-string line))
           (errno-and-return 8 nil)))))
@@ -3833,6 +3845,219 @@ time it is called."
         (if character
             (%character->code character (%character-code-mode))
             nil))))
+
+;;; --- BricsCAD binary file I/O: VLE-READ-* / VLE-WRITE-* -------------------
+;;;
+;;; deferred-bricscad-predefined-operators-missing. BricsCAD (V25 and later)
+;;; reads and writes binary files through a family of VLE-READ-<type>[-BE] /
+;;; VLE-WRITE-<type>[-BE] functions on a descriptor OPEN gave; the types are
+;;; int8 uint8 int16 uint16 int32 uint32 int64 uint64 float double, little
+;;; endian unless -BE, plus VLE-READ-STRING / VLE-WRITE-STRING. Measured on
+;;; BricsCAD V27.1.07 Windows (probes/sources/probe-vle-more.lsp, 2026-12-10):
+;;;
+;;;   - a write returns its value argument, WRAPPED into the field without
+;;;     error ((vle-write-int8 f 300) writes #x2C and returns 300; a negative
+;;;     value to an unsigned writer writes its two's complement);
+;;;   - the integer writers refuse a real; the float writers take an integer;
+;;;   - (vle-write-string f s n): n <= 0 writes S and a NUL; 0 < n <= (strlen
+;;;     s) writes the first n characters and no NUL; n > (strlen s) is an
+;;;     error;
+;;;   - (vle-read-string f n): n <= 0 reads up to and past a NUL; n > 0 reads n
+;;;     bytes and the string stops at the first NUL among them;
+;;;   - at end of file the numeric readers answer NIL and VLE-READ-STRING "";
+;;;   - a descriptor is BIVALENT: binary reads work on an "r" descriptor, and
+;;;     READ-LINE on an "rb" one (CR LF ends the line).
+;;;
+;;; clautolisp opens "rb" / "wb" / "ab" as an ISO-8859-1 character stream, so
+;;; one character is one byte both ways and the text functions keep working on
+;;; a binary descriptor. On a TEXT descriptor the binary functions see the
+;;; decoded characters, which are the file's bytes only for ASCII content.
+
+(defun %binary-open-mode-p (mode-string)
+  "True when MODE-STRING (the OPEN mode, any ,ccs= suffix removed) is one of
+BricsCAD's binary modes \"rb\" \"wb\" \"ab\" (either case)."
+  (and (= (length mode-string) 2)
+       (member (char-downcase (char mode-string 0)) '(#\r #\w #\a))
+       (char-equal (char mode-string 1) #\b)))
+
+(defun %binary-file-descriptor-p (file)
+  (let ((mode (clautolisp.autolisp-runtime:autolisp-file-mode file)))
+    (and (stringp mode)
+         (%binary-open-mode-p (%split-bricscad-mode-suffix mode)))))
+
+(defun %binary-stream (file operator-name)
+  "The open host stream of FILE; a closed descriptor or a non-file is a bad
+argument, as on BricsCAD (`expected FILE')."
+  (require-open-file-stream file operator-name))
+
+(defun %read-octets (stream count)
+  "COUNT bytes from STREAM as a list of integers, or NIL when the file ends
+first."
+  (loop repeat count
+        for character = (read-char stream nil nil)
+        unless character do (return-from %read-octets nil)
+        collect (logand (char-code character) #xFF)))
+
+(defun %write-octets (stream octets)
+  (dolist (octet octets)
+    (write-char (code-char octet) stream)))
+
+(defun %octets->unsigned (octets big-endian-p)
+  (let ((value 0))
+    (dolist (octet (if big-endian-p octets (reverse octets)) value)
+      (setf value (logior (ash value 8) octet)))))
+
+(defun %unsigned->octets (value size big-endian-p)
+  (let ((octets (loop for i below size
+                      collect (ldb (byte 8 (* 8 i)) value))))
+    (if big-endian-p (nreverse octets) octets)))
+
+(defun %signed-of-width (value bits)
+  (let ((v (ldb (byte bits 0) value)))
+    (if (logbitp (1- bits) v) (- v (ash 1 bits)) v)))
+
+(defun %ieee-bits (x format)
+  "The IEEE 754 bit pattern of the real X as FORMAT (:single / :double)."
+  (multiple-value-bind (mantissa-bits bias)
+      (ecase format (:single (values 23 127)) (:double (values 52 1023)))
+    (let* ((x (if (eq format :single)
+                  (coerce x 'single-float)
+                  (coerce x 'double-float)))
+           (sign (if (minusp (float-sign x)) 1 0))
+           (exponent-bits (if (eq format :single) 8 11))
+           (sign-shift (+ mantissa-bits exponent-bits)))
+      (if (zerop x)
+          (ash sign sign-shift)
+          (multiple-value-bind (mantissa exponent) (integer-decode-float x)
+            (if (< mantissa (ash 1 mantissa-bits))
+                ;; subnormal: biased exponent 0
+                (logior (ash sign sign-shift) mantissa)
+                (logior (ash sign sign-shift)
+                        (ash (+ exponent mantissa-bits bias) mantissa-bits)
+                        (- mantissa (ash 1 mantissa-bits)))))))))
+
+(defun %ieee-value (bits format operator-name)
+  "The double-float an IEEE 754 FORMAT bit pattern stands for. An infinity
+or a NaN has no AutoLISP value: an error."
+  (multiple-value-bind (mantissa-bits exponent-bits bias)
+      (ecase format (:single (values 23 8 127)) (:double (values 52 11 1023)))
+    (let* ((fraction (ldb (byte mantissa-bits 0) bits))
+           (exponent (ldb (byte exponent-bits mantissa-bits) bits))
+           (negative (logbitp (+ mantissa-bits exponent-bits) bits))
+           (magnitude
+             (cond
+               ((= exponent (1- (ash 1 exponent-bits)))
+                (signal-builtin-argument-error
+                 :invalid-binary-real operator-name
+                 "~A read an IEEE infinity or NaN, which has no AutoLISP value."
+                 operator-name))
+               ((zerop exponent)
+                (scale-float (coerce fraction 'double-float)
+                             (- 1 bias mantissa-bits)))
+               (t (scale-float (coerce (+ fraction (ash 1 mantissa-bits)) 'double-float)
+                               (- exponent bias mantissa-bits))))))
+      (if negative (- magnitude) magnitude))))
+
+(defun %vle-read-binary (file type big-endian-p operator-name)
+  (let* ((stream (%binary-stream file operator-name))
+         (size (ecase type
+                 ((:int8 :uint8) 1) ((:int16 :uint16) 2)
+                 ((:int32 :uint32 :float) 4) ((:int64 :uint64 :double) 8)))
+         (octets (%read-octets stream size)))
+    (when octets
+      (let ((raw (%octets->unsigned octets big-endian-p)))
+        (ecase type
+          ((:uint8 :uint16 :uint32) raw)
+          ;; AutoLISP integers stop at 64 signed bits: an uint64 above
+          ;; INT64_MAX comes back wrapped (SPEC-UNCERTAIN: not measured).
+          (:uint64 (%signed-of-width raw 64))
+          (:int8 (%signed-of-width raw 8))
+          (:int16 (%signed-of-width raw 16))
+          (:int32 (%signed-of-width raw 32))
+          (:int64 (%signed-of-width raw 64))
+          (:float (%ieee-value raw :single operator-name))
+          (:double (%ieee-value raw :double operator-name)))))))
+
+(defun %vle-write-binary (file value type big-endian-p operator-name)
+  (let ((stream (%binary-stream file operator-name)))
+    (multiple-value-bind (bits size)
+        (ecase type
+          ((:int8 :uint8)   (values (require-int32 value operator-name) 1))
+          ((:int16 :uint16) (values (require-int32 value operator-name) 2))
+          ((:int32 :uint32) (values (require-int32 value operator-name) 4))
+          ((:int64 :uint64) (values (require-int32 value operator-name) 8))
+          (:float  (values (%ieee-bits (require-number value operator-name) :single) 4))
+          (:double (values (%ieee-bits (require-number value operator-name) :double) 8)))
+      (%write-octets stream (%unsigned->octets (ldb (byte (* 8 size) 0) bits)
+                                               size big-endian-p))
+      value)))
+
+(defmacro define-vle-binary-io (type)
+  (let ((le-read  (intern (format nil "BUILTIN-VLE-READ-~A" type)))
+        (be-read  (intern (format nil "BUILTIN-VLE-READ-~A-BE" type)))
+        (le-write (intern (format nil "BUILTIN-VLE-WRITE-~A" type)))
+        (be-write (intern (format nil "BUILTIN-VLE-WRITE-~A-BE" type)))
+        (key (intern (string type) :keyword)))
+    `(progn
+       (defun ,le-read (file)
+         (%vle-read-binary file ,key nil ,(format nil "VLE-READ-~A" type)))
+       (defun ,be-read (file)
+         (%vle-read-binary file ,key t ,(format nil "VLE-READ-~A-BE" type)))
+       (defun ,le-write (file value)
+         (%vle-write-binary file value ,key nil ,(format nil "VLE-WRITE-~A" type)))
+       (defun ,be-write (file value)
+         (%vle-write-binary file value ,key t ,(format nil "VLE-WRITE-~A-BE" type))))))
+
+(define-vle-binary-io "INT8")
+(define-vle-binary-io "UINT8")
+(define-vle-binary-io "INT16")
+(define-vle-binary-io "UINT16")
+(define-vle-binary-io "INT32")
+(define-vle-binary-io "UINT32")
+(define-vle-binary-io "INT64")
+(define-vle-binary-io "UINT64")
+(define-vle-binary-io "FLOAT")
+(define-vle-binary-io "DOUBLE")
+
+(defparameter *vle-binary-io-types*
+  '("INT8" "UINT8" "INT16" "UINT16" "INT32" "UINT32" "INT64" "UINT64"
+    "FLOAT" "DOUBLE"))
+
+(defun builtin-vle-read-string (file count)
+  "(vle-read-string file n): N <= 0 reads up to and past a NUL; N > 0 reads N
+bytes, the string stopping at the first NUL among them. At end of file, \"\"."
+  (let ((stream (%binary-stream file "VLE-READ-STRING"))
+        (n (require-int32 count "VLE-READ-STRING")))
+    (make-autolisp-string
+     (with-output-to-string (out)
+       (if (plusp n)
+           (let ((ended nil))
+             (loop repeat n
+                   for character = (read-char stream nil nil)
+                   while character
+                   do (cond (ended)
+                            ((char= character (code-char 0)) (setf ended t))
+                            (t (write-char character out)))))
+           (loop for character = (read-char stream nil nil)
+                 while (and character (char/= character (code-char 0)))
+                 do (write-char character out)))))))
+
+(defun builtin-vle-write-string (file string count)
+  "(vle-write-string file s n): N <= 0 writes S and a NUL; 0 < N <= (strlen
+S) writes S's first N characters; a longer N is an error. Returns S."
+  (let* ((stream (%binary-stream file "VLE-WRITE-STRING"))
+         (text (autolisp-string-value (require-string string "VLE-WRITE-STRING")))
+         (n (require-int32 count "VLE-WRITE-STRING")))
+    (when (> n (length text))
+      (signal-builtin-argument-error
+       :invalid-string-argument "VLE-WRITE-STRING"
+       "VLE-WRITE-STRING cannot write ~D characters of the ~D-character string ~S."
+       n (length text) text))
+    (let ((out (%encodable-output-text (if (plusp n) (subseq text 0 n) text)
+                                       stream "VLE-WRITE-STRING" file)))
+      (write-string out stream)
+      (unless (plusp n) (write-char (code-char 0) stream)))
+    string))
 
 ;;; --- the encoding replacement (encoding-replacement-character-option) ---
 ;;;
@@ -12440,6 +12665,211 @@ stub. Used by CORE-BUILTINS to bulk-install the M6 inventory."
   "Names registered as nil-returning M6 stubs. See *m6-stub-names*'s
 docstring above the def for the upgrade-path reference.")
 
+;;; --- BricsCAD predefined operators clautolisp lacked ------------------------
+;;;
+;;; deferred-bricscad-predefined-operators-missing: every one of these was
+;;; measured on BricsCAD V27.1.07 Windows (probes/sources/probe-vle-more.lsp,
+;;; 2026-12-10). Several are other names for an existing VLE-* function --
+;;; BricsCAD's own error messages name the function they delegate to
+;;; ("... at [vle-member]" for VLE-FIND) -- and are registered as such.
+
+(defun builtin-vle-set-cassoc (key alist value)
+  "(vle-set-cassoc key lst val): a COPY of LST where every pair whose car is
+KEY has VAL as its cdr; LST itself is unchanged, and a missing KEY returns
+the copy as it was."
+  (require-proper-list alist "VLE-SET-CASSOC")
+  (mapcar (lambda (pair)
+            (if (and (consp pair) (autolisp-value= (car pair) key))
+                (cons (car pair) value)
+                pair))
+          alist))
+
+;;; VL-SYSVAR-LIST / VL-SYSVAR-P / VL-SYSVAR-READ-ONLY-P (BricsCAD V26+).
+
+(defun %sysvar-designator-name (object operator-name)
+  "The upcased name a VL-SYSVAR-* argument designates: a string or a symbol;
+anything else is a bad argument (`expected <STRING>')."
+  (string-upcase
+   (cond ((typep object 'autolisp-symbol) (autolisp-symbol-name object))
+         (t (autolisp-string-value (require-string object operator-name))))))
+
+(defun %bricscad-sysvar-name< (a b)
+  "BricsCAD's VL-SYSVAR-LIST order: by character code, except that `_' sorts
+between the digits and the letters (\"3DOSMODE\" \"_LINFO\" \"ACADVER\",
+\"RASTERPREVIEW\" \"RE_INIT\" \"REALWORLDSCALE\")."
+  (flet ((key (s) (substitute #\: #\_ s)))
+    (string< (key a) (key b))))
+
+(defun builtin-vl-sysvar-list ()
+  "The names of every system variable, upcased, in BricsCAD's order."
+  (mapcar #'make-autolisp-string
+          (sort (copy-list (host-sysvar-names (current-evaluation-host)))
+                #'%bricscad-sysvar-name<)))
+
+(defun builtin-vl-sysvar-p (name)
+  (if (host-sysvar-access (current-evaluation-host)
+                          (%sysvar-designator-name name "VL-SYSVAR-P"))
+      (autolisp-true)
+      nil))
+
+(defun builtin-vl-sysvar-read-only-p (name)
+  "T for a read-only system variable; NIL for a writable one AND for an
+unknown name, as on BricsCAD."
+  (if (eq :read-only
+          (host-sysvar-access (current-evaluation-host)
+                              (%sysvar-designator-name name "VL-SYSVAR-READ-ONLY-P")))
+      (autolisp-true)
+      nil))
+
+;;; VLE-GETBOUNDINGBOX: the entity's ((minx miny minz) (maxx maxy maxz)) box,
+;;; the box GetBoundingBox gives. An entity name only (a VLA-object is a bad
+;;; argument); NIL answers the empty box ((1e80 1e80 1e80) (-1e80 -1e80
+;;; -1e80)), as on BricsCAD.
+
+(defun builtin-vle-getboundingbox (ename)
+  (if (null ename)
+      (list (list 1d80 1d80 1d80) (list -1d80 -1d80 -1d80))
+      (let* ((host (current-evaluation-host))
+             (vla (host-vlax-ename->vla-object
+                   host (require-ename ename "VLE-GETBOUNDINGBOX")))
+             (box (host-vlax-invoke-method host vla "GetBoundingBox" '())))
+        (and (consp box)
+             (mapcar (lambda (point)
+                       (mapcar (lambda (c) (coerce c 'double-float)) point))
+                     box)))))
+
+;;; VL-UCS-WORLD / VL-UCS-PREVIOUS / VL-UCS-VIEW / VL-UCS-ENTITY (BricsCAD
+;;; V27.1.07; not in 27.1.05). Each sets the current UCS -- UCSORG UCSXDIR
+;;; UCSYDIR WORLDUCS -- the way the UCS command's World / Previous / View /
+;;; Object options do:
+;;;
+;;;   - VL-UCS-WORLD, VL-UCS-VIEW and VL-UCS-ENTITY return T;
+;;;   - VL-UCS-PREVIOUS restores the UCS before the last change and returns
+;;;     NIL, whether or not there was one to restore;
+;;;   - (vl-ucs-entity nil) returns NIL and leaves the UCS alone; it takes an
+;;;     entity name or a VLA-object;
+;;;   - a LINE: origin its start point, X along it, Y = normal x X; a CIRCLE:
+;;;     origin its centre, X and Y its OCS axes.
+;;;
+;;; clautolisp's UCS command is a no-op, so only these functions feed the
+;;; previous-UCS stack. SPEC-UNCERTAIN (not measured): the other entity kinds
+;;; (origin the group-10 point, X and Y the OCS axes turned by group 50) and
+;;; VL-UCS-VIEW off the top view (X and Y the arbitrary axes of VIEWDIR, the
+;;; origin kept).
+
+(defvar *ucs-previous-stacks* (make-hash-table :test #'eq)
+  "Host -> the UCSs VL-UCS-PREVIOUS can return to, most recent first.")
+
+(defun %current-ucs (host)
+  (list (host-getvar host "UCSORG")
+        (host-getvar host "UCSXDIR")
+        (host-getvar host "UCSYDIR")))
+
+(defun %install-ucs (host origin xdir ydir)
+  (flet ((d (v) (mapcar (lambda (c) (coerce c 'double-float)) v)))
+    (let ((origin (d origin)) (xdir (d xdir)) (ydir (d ydir)))
+      (host-set-derived-sysvar host "UCSORG" origin)
+      (host-set-derived-sysvar host "UCSXDIR" xdir)
+      (host-set-derived-sysvar host "UCSYDIR" ydir)
+      (host-set-derived-sysvar host "UCSNAME" "")
+      (host-set-derived-sysvar
+       host "WORLDUCS"
+       (if (and (every #'zerop origin)
+                (equal xdir '(1d0 0d0 0d0))
+                (equal ydir '(0d0 1d0 0d0)))
+           1 0)))))
+
+(defun %change-ucs (origin xdir ydir)
+  "Remember the current UCS for VL-UCS-PREVIOUS, then make ORIGIN XDIR YDIR
+current. Returns T."
+  (let ((host (current-evaluation-host)))
+    (push (%current-ucs host) (gethash host *ucs-previous-stacks*))
+    (%install-ucs host origin xdir ydir)
+    (autolisp-true)))
+
+(defun builtin-vl-ucs-world ()
+  (%change-ucs '(0 0 0) '(1 0 0) '(0 1 0)))
+
+(defun builtin-vl-ucs-previous ()
+  (let* ((host (current-evaluation-host))
+         (previous (pop (gethash host *ucs-previous-stacks*))))
+    (when previous
+      (apply #'%install-ucs host previous))
+    nil))
+
+(defun %normal-axes (normal)
+  "The arbitrary-axis (X Y) pair of NORMAL, VLE-VECTOR-GETUCS's."
+  (builtin-vle-vector-getucs normal))
+
+(defun builtin-vl-ucs-view ()
+  (let* ((host (current-evaluation-host))
+         (axes (%normal-axes (or (host-getvar host "VIEWDIR") '(0d0 0d0 1d0)))))
+    (%change-ucs (host-getvar host "UCSORG") (first axes) (second axes))))
+
+(defun %group (data code)
+  (cdr (assoc code data :test #'eql)))
+
+(defun %ocs->wcs (point xdir ydir normal)
+  (destructuring-bind (px py &optional (pz 0d0)) point
+    (loop for x in xdir for y in ydir for z in normal
+          collect (+ (* px x) (* py y) (* pz z)))))
+
+(defun %unit (v)
+  (let ((length (sqrt (reduce #'+ (mapcar (lambda (c) (* c c)) v)))))
+    (and (> length 1d-12) (mapcar (lambda (c) (/ c length)) v))))
+
+(defun %cross (a b)
+  (destructuring-bind (ax ay az) a
+    (destructuring-bind (bx by bz) b
+      (list (- (* ay bz) (* az by))
+            (- (* az bx) (* ax bz))
+            (- (* ax by) (* ay bx))))))
+
+(defparameter *ocs-point-entity-kinds*
+  '("CIRCLE" "ARC" "TEXT" "ATTRIB" "ATTDEF" "INSERT" "SHAPE" "SOLID" "TRACE")
+  "The entity kinds whose group 10 is in OCS coordinates.")
+
+(defun builtin-vl-ucs-entity (object)
+  (when (null object)
+    (return-from builtin-vl-ucs-entity nil))
+  (let* ((host (current-evaluation-host))
+         (ename (if (typep object 'autolisp-vla-object)
+                    (host-vlax-vla-object->ename host object)
+                    (require-ename object "VL-UCS-ENTITY")))
+         (data (host-entget host ename nil))
+         (kind (let ((k (%group data 0)))
+                 (string-upcase (if (typep k 'autolisp-string) (autolisp-string-value k) (or k "")))))
+         (normal (or (%unit (mapcar (lambda (c) (coerce c 'double-float))
+                                    (or (%group data 210) '(0 0 1))))
+                     '(0d0 0d0 1d0)))
+         (start (%group data 10)))
+    (unless (consp start)
+      (return-from builtin-vl-ucs-entity nil))
+    (let* ((start (mapcar (lambda (c) (coerce c 'double-float))
+                          (if (= (length start) 2) (append start '(0)) start)))
+           (axes (%normal-axes normal)))
+      (cond
+        ((string= kind "LINE")
+         (let* ((end (mapcar (lambda (c) (coerce c 'double-float))
+                             (or (%group data 11) start)))
+                (xdir (%unit (mapcar #'- end start)))
+                (ydir (and xdir (%unit (%cross normal xdir)))))
+           (if ydir
+               (%change-ucs start xdir ydir)
+               (%change-ucs start (first axes) (second axes)))))
+        (t
+         (let* ((ocs-p (member kind *ocs-point-entity-kinds* :test #'string=))
+                (origin (if ocs-p (%ocs->wcs start (first axes) (second axes) normal) start))
+                (rotation (let ((r (%group data 50)))
+                            (if (and (realp r)
+                                     (member kind '("TEXT" "ATTRIB" "ATTDEF" "INSERT" "SHAPE")
+                                             :test #'string=))
+                                r 0)))
+                (c (cos rotation)) (s (sin rotation))
+                (xdir (mapcar (lambda (x y) (+ (* c x) (* s y))) (first axes) (second axes)))
+                (ydir (mapcar (lambda (x y) (- (* c y) (* s x))) (first axes) (second axes))))
+           (%change-ucs origin xdir ydir)))))))
+
 (defun core-builtins ()
   (append
    (list
@@ -12989,6 +13419,26 @@ docstring above the def for the upgrade-path reference.")
    (make-core-builtin-subr "VLE-APPEND"        #'builtin-vle-append)
    (make-core-builtin-subr "VLE-MEMBER"        #'builtin-vle-member)
    (make-core-builtin-subr "VLE-SEARCH"        #'builtin-vle-search)
+   ;; BricsCAD's other names for these (probe-vle-more.lsp, V27.1.07):
+   (make-core-builtin-subr "VLE-CASSOC"        #'builtin-vle-cdrassoc)
+   (make-core-builtin-subr "VLE-GET-CASSOC"    #'builtin-vle-cdrassoc)
+   (make-core-builtin-subr "VLE-GET-CDRASSOC"  #'builtin-vle-cdrassoc)
+   (make-core-builtin-subr "VLE-GET-CADRASSOC" #'builtin-vle-cadrassoc)
+   (make-core-builtin-subr "VLE-SET-CASSOC"    #'builtin-vle-set-cassoc)
+   (make-core-builtin-subr "VLE-FIND"          #'builtin-vle-member)
+   (make-core-builtin-subr "VLE-REMOVE-IDX"    #'builtin-vle-remove-nth)
+   (make-core-builtin-subr "VLE-REPLACE"       #'builtin-vle-subst-nth)
+   (make-core-builtin-subr "VLE-ENTGETOLD"     #'builtin-vle-entget)
+   (make-core-builtin-subr "VLE-GETBOUNDINGBOX" #'builtin-vle-getboundingbox)
+   (make-core-builtin-subr "VL-SYSVAR-LIST"    #'builtin-vl-sysvar-list)
+   (make-core-builtin-subr "VL-SYSVAR-P"       #'builtin-vl-sysvar-p)
+   (make-core-builtin-subr "VL-SYSVAR-READ-ONLY-P" #'builtin-vl-sysvar-read-only-p)
+   (make-core-builtin-subr "VL-UCS-WORLD"      #'builtin-vl-ucs-world)
+   (make-core-builtin-subr "VL-UCS-PREVIOUS"   #'builtin-vl-ucs-previous)
+   (make-core-builtin-subr "VL-UCS-VIEW"       #'builtin-vl-ucs-view)
+   (make-core-builtin-subr "VL-UCS-ENTITY"     #'builtin-vl-ucs-entity)
+   (make-core-builtin-subr "VLE-READ-STRING"   #'builtin-vle-read-string)
+   (make-core-builtin-subr "VLE-WRITE-STRING"  #'builtin-vle-write-string)
    (make-core-builtin-subr "VLE-INTEGERP"      #'builtin-vle-integerp)
    (make-core-builtin-subr "VLE-REALP"         #'builtin-vle-realp)
    (make-core-builtin-subr "VLE-NUMBERP"       #'builtin-vle-numberp)
@@ -13192,6 +13642,15 @@ docstring above the def for the upgrade-path reference.")
    ;; rest of the M6 inventory is spliced in below via the APPEND
    ;; the defun opens with.
    (make-core-builtin-subr "ALERT" #'builtin-alert))
+   ;; VLE-READ-<type>[-BE] / VLE-WRITE-<type>[-BE] (DEFINE-VLE-BINARY-IO).
+   (loop for type in *vle-binary-io-types*
+         append (loop for (prefix suffix) in '(("READ" "") ("READ" "-BE")
+                                               ("WRITE" "") ("WRITE" "-BE"))
+                      for name = (format nil "VLE-~A-~A~A" prefix type suffix)
+                      collect (make-core-builtin-subr
+                               name (symbol-function
+                                     (find-symbol (format nil "BUILTIN-~A" name)
+                                                  '#:clautolisp.autolisp-builtins-core)))))
    (mapcar #'make-m6-stub-subr *m6-stub-names*)))
 
 (defun find-core-builtin (name)
