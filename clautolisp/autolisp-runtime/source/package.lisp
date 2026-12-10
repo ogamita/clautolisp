@@ -432,6 +432,7 @@
    ;; a clautolisp-only system variable used under a vendor dialect.
    #:emit-clautolisp-sysvar-warning
    #:emit-errno-setvar-warning
+   #:emit-setvar-readback-warning
    #:emit-printer-nil-file-warning
    #:printer-explicit-nil-file-action
    #:*printer-nil-file-warned*

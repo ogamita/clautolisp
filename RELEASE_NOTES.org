@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.44 / alfe 2.4.44 /
-read-autolisp 2.4.44). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.45 / alfe 2.4.45 /
+read-autolisp 2.4.45). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -81,6 +81,11 @@ leaves the 64-bit range as BricsCAD does (see below). Under every other
 dialect integers stay 32-bit. =atoi= saturates at the integer width instead
 of returning a number nothing could print. read-autolisp takes 2.4.44: its
 reader reads integer literals at the dialect's width.
+2.4.45: under a BricsCAD dialect, SETVAR of an integer the system variable
+cannot hold returns it and stores what fits, as BricsCAD V25 / V26 do
+(=(setvar "USERI1" 2147483648)= reads back 0), with a
+=[setvar-readback-differs]= warning. MAXHATCH and HPMAXCONTOURPOINTS accept
+their documented range. read-autolisp takes 2.4.45: its dialect table changed.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
@@ -2031,6 +2036,13 @@ separate binary for tool integrators.
 
 ** Other AutoLISP semantics matches
 
+- SETVAR of an integer the system variable cannot hold: AutoCAD refuses it;
+  BricsCAD returns it and stores the low 16 bits (USERI1..5, OSMODE, AUNITS,
+  MAXSORT ...) or 32 bits (TREEMAX ...) -- =(setvar "USERI1" 2147483648)=
+  reads back 0 -- and the BricsCAD dialects do the same, each time with the
+  =[setvar-readback-differs]= warning. A 32-bit variable with a range wraps
+  before the check on V25, after it on V26; WARNINGMESSAGES is 64-bit on V26.
+  Measured by =probes/sources/probe-useri.lsp=.
 - Integer width follows the dialect: 64-bit under BricsCAD (x64, V25 and
   V26 measured by =probes/sources/probe-int64.lsp=), 32-bit otherwise.
   Under 64 bits, an integer literal up to 9223372036854775807 reads as an

@@ -106,6 +106,21 @@
 ;;; :SHORT variables and to :INTEGER ones whose range fits in 16 bits; an
 ;;; :INTEGER without a range takes any integer, as it did (HPMAXLINES is
 ;;; 32-bit).
+;;;
+;;; BricsCAD stores what the variable can hold, and SETVAR still returns the
+;;; value given (bricscad-setvar-integer-readback, probe-useri.lsp, V25 and
+;;; V26, 2026-12-10). A 16-bit variable keeps the low 16 bits, then the range
+;;; applies; a 32-bit one the low 32 bits -- after the range check on V26,
+;;; before it on V25; a real goes through a 32-bit conversion first, an
+;;; out-of-range one becoming -2147483648 (low 16 bits: 0), and is refused by
+;;; a 32-bit variable. The width: the range when there is one (MAXHATCH,
+;;; typed :SHORT, is 100..10000000 and keeps 70000), else :SHORT, else the
+;;; measured *SYSVAR-16-BIT-INTEGERS*, else 32; WARNINGMESSAGES is 64-bit
+;;; from V26. Every stored value that differs from the one given draws
+;;; [setvar-readback-differs].
+;;; SPEC-UNCERTAIN: an unranged :INTEGER variable is taken as 32-bit; AUNITS
+;;;   and MAXSORT, typed :INTEGER, measured 16-bit, so others may be too.
+;;;   HPMAXLINES ignores every SETVAR on V25 and V26 (not modelled).
 
 (defvar *sysvar-range-table* nil
   "NAME -> (LO HI DOCUMENTED-ONLY-P) for the AutoCAD rules and the BricsCAD
@@ -135,6 +150,29 @@ hash tables.")
   (let ((u (mod n 65536)))
     (if (>= u 32768) (- u 65536) u)))
 
+(defun %wrap-signed (n bits)
+  "N as a signed BITS-bit integer, two's complement."
+  (let ((u (mod n (ash 1 bits))))
+    (if (>= u (ash 1 (1- bits))) (- u (ash 1 bits)) u)))
+
+(defparameter *sysvar-16-bit-integers* '("MAXSORT")
+  "Integer system variables with no documented range that BricsCAD measures
+16-bit: (setvar \"MAXSORT\" 70000) reads back 4464 (probe-useri.lsp).")
+
+(defun %sysvar-integer-width (name kind range bricscad)
+  "The width in bits of the integer system variable NAME."
+  (cond
+    ((and bricscad (string-equal name "WARNINGMESSAGES"))
+     (if (%current-dialect-feature :warningmessages-64-bit) 64 32))
+    (range
+     (if (and (or (null (first range)) (>= (first range) -32768))
+              (or (null (second range)) (<= (second range) 32767)))
+         16 32))
+    ((or (eq kind :short)
+         (member name *sysvar-16-bit-integers* :test #'string-equal))
+     16)
+    (t 32)))
+
 (defun %setvar-refuse (errno name value)
   (clautolisp.autolisp-runtime:signal-autolisp-runtime-error-errno
    errno :invalid-sysvar-value
@@ -146,26 +184,44 @@ leaving the product's ERRNO (see the table above)."
   (let ((bricscad (eq (ignore-errors (%current-product)) :bricscad)))
     (case kind
       ((:integer :short)
-       (let* ((n (cond ((integerp value) value)
-                       ((realp value)
-                        (multiple-value-bind (whole fraction) (truncate value)
-                          (cond ((zerop fraction) whole)
-                                (bricscad whole)
-                                (t (%setvar-refuse 87 name value)))))
-                       (t (%setvar-refuse (if bricscad 0 87) name value))))
-              (range (%sysvar-range name bricscad))
-              (sixteen (or (eq kind :short)
-                           (and range
-                                (or (null (first range)) (>= (first range) -32768))
-                                (or (null (second range)) (<= (second range) 32767))))))
-         (when (and sixteen (not (<= -32768 n 32767)))
-           (if bricscad
-               (setf n (%wrap-16 n))
-               (%setvar-refuse 22 name value)))
-         (when (and range
-                    (or (and (first range) (< n (first range)))
-                        (and (second range) (> n (second range)))))
-           (%setvar-refuse (if bricscad 0 22) name value))
+       (let* ((range (%sysvar-range name bricscad))
+              (width (%sysvar-integer-width name kind range bricscad))
+              (given (cond ((integerp value) value)
+                           ((realp value)
+                            (multiple-value-bind (whole fraction) (truncate value)
+                              (cond ((zerop fraction) whole)
+                                    (bricscad whole)
+                                    (t (%setvar-refuse 87 name value)))))
+                           (t (%setvar-refuse (if bricscad 0 87) name value))))
+              (n given))
+         (flet ((check-range ()
+                  (when (and range
+                             (or (and (first range) (< n (first range)))
+                                 (and (second range) (> n (second range)))))
+                    (%setvar-refuse (if bricscad 0 22) name value))))
+           (cond
+             ((not bricscad)
+              (when (and (= width 16) (not (<= -32768 n 32767)))
+                (%setvar-refuse 22 name value))
+              (check-range))
+             (t
+              ;; A real outside 32 bits: the x86 conversion's -2147483648,
+              ;; which a 32-bit variable refuses (WARNINGMESSAGES on V25
+              ;; excepted: it stores it).
+              (when (and (floatp value) (/= width 64)
+                         (not (typep n '(signed-byte 32))))
+                (if (or (= width 16) (string-equal name "WARNINGMESSAGES"))
+                    (setf n (- (ash 1 31)))
+                    (%setvar-refuse 0 name value)))
+              (case width
+                (16 (setf n (%wrap-16 n)) (check-range))
+                (32 (cond ((%current-dialect-feature :sysvar-long-wraps-before-range)
+                           (setf n (%wrap-signed n 32)) (check-range))
+                          (t (check-range) (setf n (%wrap-signed n 32)))))
+                (t (setf n (%wrap-signed n 64)) (check-range)))
+              (unless (= n given)
+                (clautolisp.autolisp-runtime:emit-setvar-readback-warning
+                 name value n width)))))
          n))
       ((:real)
        (if (realp value)
