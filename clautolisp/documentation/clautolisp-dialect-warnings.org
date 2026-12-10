@@ -47,7 +47,7 @@ Portable AutoLISP has NO rest parameter: a defun/lambda lambda list is
 
 `&REST' is a real, undocumented BricsCAD extension (V25 and V26) --
 confirmed by harvest, EXTPROBE REST-BINDS=(2 3 4) -- and clautolisp
-provides it. Silent under --dialect bricscad-v25 / bricscad-v26,
+provides it. Silent under every BricsCAD dialect (bricscad-v25 ... v27),
 clautolisp and lax; --strict and the AutoCAD dialects warn.
 
 A bare `&' is NOT a rest separator: it is an ordinary symbol, and in a
@@ -93,7 +93,7 @@ established, construct by construct:
   value written and does not assign at all (SETF-THEN-FOO=nil).
   clautolisp declines to imitate it.
 
-Silent under --dialect bricscad-v25 / bricscad-v26 (native),
+Silent under every BricsCAD dialect (native),
 --dialect clautolisp (implemented as a blessed extension) and --lax.
 Warns under --strict and the AutoCAD dialects.
 

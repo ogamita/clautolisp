@@ -164,7 +164,7 @@ annex generator and for any `--list-dialect-warnings' style report."
 
 `&REST' is a real, undocumented BricsCAD extension (V25 and V26) --
 confirmed by harvest, EXTPROBE REST-BINDS=(2 3 4) -- and clautolisp
-provides it. Silent under --dialect bricscad-v25 / bricscad-v26,
+provides it. Silent under every BricsCAD dialect (bricscad-v25 ... v27),
 clautolisp and lax; --strict and the AutoCAD dialects warn.
 
 A bare `&' is NOT a rest separator: it is an ordinary symbol, and in a
@@ -202,7 +202,7 @@ established, construct by construct:
   value written and does not assign at all (SETF-THEN-FOO=nil).
   clautolisp declines to imitate it.
 
-Silent under --dialect bricscad-v25 / bricscad-v26 (native),
+Silent under every BricsCAD dialect (native),
 --dialect clautolisp (implemented as a blessed extension) and --lax.
 Warns under --strict and the AutoCAD dialects."
  :rationale
@@ -1236,9 +1236,21 @@ rather than look up -- a static linter, a documentation generator, or a
   (maphash (lambda (label entry) (declare (ignore label)) (funcall function entry))
            *portability-constructs*))
 
+(defun %dialect-name-in-p (dialect-name names)
+  "T iff DIALECT-NAME, or the template it shares behaviour with, is in
+NAMES: every BricsCAD spelling (bricscad-v27, bricscad-mac, ...) folds
+onto :bricscad-v26, every AutoCAD one onto :autocad-2026."
+  (and dialect-name
+       (or (member dialect-name names)
+           (member (ignore-errors
+                    (clautolisp.autolisp-reader:autolisp-dialect-template-name
+                     dialect-name))
+                   names))
+       t))
+
 (defun portability-construct-supported-p (entry dialect-name)
   "T iff DIALECT-NAME's target host provides ENTRY's construct natively."
-  (and entry (member dialect-name (portability-construct-native-in entry)) t))
+  (and entry (%dialect-name-in-p dialect-name (portability-construct-native-in entry))))
 
 (defun portability-construct-silent-p (entry dialect-name)
   "T iff no diagnostic should be emitted for ENTRY under DIALECT-NAME --
@@ -1247,7 +1259,7 @@ accepts extensions quietly. NIL when ENTRY is NIL: an unknown construct
 is not the catalogue's business and never warns."
   (and entry
        (or (portability-construct-supported-p entry dialect-name)
-           (and (member dialect-name (portability-construct-silent-in entry)) t))))
+           (%dialect-name-in-p dialect-name (portability-construct-silent-in entry)))))
 
 ;;; ------------------------------------------------------------------
 ;;; The catalogue

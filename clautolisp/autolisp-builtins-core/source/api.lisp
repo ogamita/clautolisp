@@ -3524,8 +3524,10 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
 
 (defun %day-of-week-sunday-value (dialect-name)
   "The number DIALECT-NAME's engine uses for Sunday (see the note above)."
-  (case dialect-name
-    ((:bricscad-v25 :bricscad-v26) 7)
+  (case (and dialect-name
+             (ignore-errors
+              (clautolisp.autolisp-reader:autolisp-dialect-template-name dialect-name)))
+    ((:bricscad-v26) 7)
     (t 0)))
 
 (defun autolisp-day-of-week (common-lisp-day-of-week &optional dialect-name)
