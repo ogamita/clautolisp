@@ -256,3 +256,38 @@ as a CL string."
   (close f) (setq f (open ~S \"rb\")) (setq r (list (read-line f) (vle-read-uint8 f))) (close f) r)"
                                  path path)))))
       (ignore-errors (delete-file path)))))
+
+;;;; deferred-vle-entget-and-getgeomextents-stubs: vle-entget (code ename) and
+;;;; vle-getgeomextents, against BricsCAD V27.1.07 Windows
+;;;; (probes/sources/probe-vle-entget.lsp, 2026-12-10).
+
+(test vle-entget-takes-a-code-and-an-ename-as-measured
+  (flet ((on-line (form)
+           (%v27-print (format nil "(progn (setq e (entmakex '((0 . \"LINE\") (8 . \"0\") (10 1.0 2.0 0.0) (11 11.0 7.0 0.0)))) ~A)" form))))
+    (is (string= "\"0\"" (on-line "(vle-entget 8 e)")))
+    (is (string= "\"LINE\"" (on-line "(vle-entget 0 e)")))
+    (is (string= "(11.0 7.0 0.0)" (on-line "(vle-entget 11 e)")))
+    (is (string= "\"0\"" (on-line "(vle-entget 8.0 e)")))
+    (is (string= "256" (on-line "(vle-entget 62 e)")))
+    (is (string= "nil" (on-line "(vle-entget 999 e)")))
+    (is (string= "\"0\"" (on-line "(vle-entgetold 8 e)")))
+    (is (string= "nil" (on-line "(progn (entdel e) (vle-entget 8 e))")))
+    (dolist (bad '("(vle-entget 8 nil)" "(vle-entget \"8\" e)" "(vle-entget e 8)"
+                   "(vle-entget 8 (vlax-ename->vla-object e))"))
+      (is (string= "T" (on-line (format nil "(vl-catch-all-error-p (vl-catch-all-apply '(lambda () ~A)))" bad)))
+          "~A should be an error" bad)))
+  ;; The first occurrence of a repeated code.
+  (is (string= "(0.0 0.0)"
+               (%v27-print "(vle-entget 10 (entmakex '((0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (8 . \"0\") (100 . \"AcDbPolyline\") (90 . 2) (70 . 0) (10 0.0 0.0) (10 4.0 0.0))))"))))
+
+(test vle-getgeomextents-boxes-as-measured
+  (flet ((box (dxf) (%v27-print (format nil "(vle-getgeomextents (entmakex '~A))" dxf))))
+    (is (string= "((-1.0 0.0 -1.0) (1.0 0.0 1.0))"
+                 (box "((0 . \"CIRCLE\") (10 0.0 0.0 0.0) (40 . 1.0) (210 0.0 1.0 0.0))")))
+    (is (string= "((0.0 0.0 0.0) (1.0 1.0 0.0))"
+                 (box "((0 . \"ARC\") (10 0.0 0.0 0.0) (40 . 1.0) (50 . 0.0) (51 . 1.5707963267949))")))
+    (is (string= "((0.0 0.0 0.0) (5.5 3.0 0.0))"
+                 (box "((0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (8 . \"0\") (100 . \"AcDbPolyline\") (90 . 3) (70 . 0) (10 0.0 0.0) (10 4.0 0.0) (42 . 1.0) (10 4.0 3.0))")))
+    (is (string= "((-4.0 -2.0 0.0) (4.0 2.0 0.0))"
+                 (box "((0 . \"ELLIPSE\") (100 . \"AcDbEntity\") (8 . \"0\") (100 . \"AcDbEllipse\") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5) (41 . 0.0) (42 . 6.28318530717959))"))))
+  (is (string= "((1e+80 1e+80 1e+80) (-1e+80 -1e+80 -1e+80))" (%v27-print "(vle-getgeomextents nil)"))))

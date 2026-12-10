@@ -81965,14 +81965,14 @@ BricsCAD Extension Function
 
 *** Syntax
 #+begin_example
-(vle-entget ename)
+(vle-entget code ename)
 #+end_example
 
 *** Description
-Optimised `entget` for known entity names.
+The value of the first group CODE of the entity ENAME: `(cdr (assoc code (entget ename)))`. CODE is an integer (a real is taken as one); ENAME an entity name (NIL or a VLA-object is a bad argument). A ByLayer colour answers 256 for code 62 though ENTGET has no 62 group. The V26 DevRef catalogue's one-argument syntax is wrong: BricsCAD V27 requires two.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+The group's value; NIL for an absent code or a deleted entity.
 
 *** Side Effects
 Vendor-defined.
@@ -81986,6 +81986,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured: probes/sources/probe-vle-entget.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
 - [vle-entget (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/OptimisedCodePatterns.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -85100,7 +85101,7 @@ BricsCAD VLE Library Function
 - list-of-enames list of entity names
 
 *** Description
-returns the bounding box (geometric extents) for given entity or entities
+The same function as `vle-getboundingbox`: the entity's ((minx miny minz) (maxx maxy maxz)) box; an entity name only, NIL giving the empty box ((1e+80 1e+80 1e+80) (-1e+80 -1e+80 -1e+80)). BricsCAD's errors for it name vle-getboundingbox.
 
 *** Return Values
 '(minpoint
@@ -85126,6 +85127,7 @@ returns  '((-1.0 2.0 0.0) (10.0 12.0
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured: probes/sources/probe-vle-entget.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
 - [vle-getgeomextents (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlegetgeomextents.htm)
 - Status: documented (Phase 3 follow-up: body filled from the BricsCAD V26 per-symbol page on 2026-04-26).
 

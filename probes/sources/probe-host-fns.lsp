@@ -101,8 +101,17 @@
   (cad-probe--hf "(menugroup \"ACAD\")")
   (cad-probe--hf "(tablet 0)")
 
-  (cad-probe-note "host-fns" "startapp"
-    "STARTAPP of a program that does not exist (nothing is launched)")
-  (cad-probe--hf "(startapp \"clautolisp-no-such-program-b8.exe\")")
-  (cad-probe--hf "(startapp \"clautolisp-no-such-program-b8.exe\" \"arg\")")
+  ;; On Windows, BricsCAD answers a STARTAPP of a missing program with a
+  ;; MODAL alert that blocks the session until someone dismisses it -- an
+  ;; unattended / CI run hangs on it. There it runs only on request.
+  (if (or (not (getenv "OS"))
+          (not (wcmatch (strcase (getenv "OS")) "WINDOWS*"))
+          (getenv "CLAL_PROBE_STARTAPP_MISSING"))
+    (progn
+      (cad-probe-note "host-fns" "startapp"
+        "STARTAPP of a program that does not exist (nothing is launched)")
+      (cad-probe--hf "(startapp \"clautolisp-no-such-program-b8.exe\")")
+      (cad-probe--hf "(startapp \"clautolisp-no-such-program-b8.exe\" \"arg\")"))
+    (cad-probe-note "host-fns" "startapp"
+      "STARTAPP of a missing program skipped on Windows (modal alert); set CLAL_PROBE_STARTAPP_MISSING to run it"))
   (princ))
