@@ -1,0 +1,78 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: reader-printer-vendor-divergences -- READ / PRIN1 cases where AutoCAD and BricsCAD differ, or both differ from clautolisp, not modelled yet
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: divergence
+#+DEPENDS: windows-runner-sunset-probe-campaign
+#+BRANCH: language-parity-p2
+#+DATE: 2026-10-28
+
+Measured by the sunset campaign's B3 probe (probe-reader-printer.lsp,
+2026-10-28: AutoCAD 2022 job 17540963671, BricsCAD V25 Windows 17540963675,
+V26 macOS 17540963672); the full table is in the spec's READ / PRIN1
+"Tested Behaviour". Fixed in 2.3.76: exponent reals without a dot, octal
+escapes, unknown escapes dropping the backslash, PRIN1's control-character
+escapes. Left:
+
+1. BOTH products, clautolisp differs: READ ".5" is an error (AutoCAD
+   "misplaced dot", BricsCAD syntax error); clautolisp reads 0.5 (a
+   regression test, strict-real-accepts-dot-with-digits-on-either-side,
+   asserts it, from a SCHMS literal "42." -- which stays a real on both).
+   Decide: follow the products (READ and LOAD alike?) or keep the leniency
+   and warn. The probe measured READ only: measure LOAD of a file holding
+   (setq x .5) first.
+2. Per product, to model behind the dialect:
+   - "+.5" / "-.5": AutoCAD the symbol + / -, BricsCAD the symbol +.5;
+   - "1.5.2": AutoCAD the symbol 1, BricsCAD 1.5.2 (clautolisp's);
+   - "a.b": AutoCAD A (and "(a.b)" is (A)), BricsCAD A.B (clautolisp's);
+   - a block comment before the token: (read ";| c |; 3") is 3 on
+     AutoCAD, nil on BricsCAD (clautolisp's);
+   - "\u0041": AutoCAD "uu0041", BricsCAD "U0041" (clautolisp "u0041");
+   - "\0": AutoCAD ends the string, BricsCAD gives two NULs;
+   - PRIN1 of an astral character: AutoCAD \000 (its code page).
+
+Resolution (2.4.50, 2026-12-10)
+-------------------------------
+
+Modelled behind the vendor dialects, from the reader-printer probe (AutoCAD
+2022 2026-11-17; BricsCAD V25 / V27 Windows and V26 macOS 2026-12-10, which
+agree with each other except for the astral character). The reader asks the
+active dialect through a resolver the runtime installs
+(INSTALL-READER-DIALECT-RESOLVER), so READ, LOAD and the CLI entry file read
+alike; feature-matrix rows in dialect.lisp:
+
+1. .5 -- :real-needs-integer-part (both products): a real needs a digit
+   before its dot. ".5" is a read error ("Misplaced dot"); "+.5" / "-.5" are
+   not reals. Decision: follow the products, READ and LOAD alike -- both
+   products have one reader, and a SCHMS ".5" that a vendor refuses to load
+   is better found under the vendor dialect than in the CAD. The
+   vendor-neutral dialects (strict, clautolisp, lax) keep the lenient
+   reading (".5" is 0.5), so strict-real-accepts-dot-with-digits-on-either-
+   side still holds there; "42." stays a real everywhere. The new probe
+   suite language-parity (probes/sources/probe-language-parity.lsp) LOADs a
+   file holding (setq v .5) (and +.5, 42., 1.5.2, a.b, "A\0B", "A\u0041B",
+   a leading block comment) to confirm LOAD = READ on the products.
+2. - "+.5" / "-.5", "1.5.2", "a.b", "(a.b)": :symbol-ends-at-dot (AutoCAD)
+     -- a symbol ends at its first dot and the rest of the token is dropped:
+     +, -, the symbol 1, A, (A); BricsCAD keeps +.5, 1.5.2, A.B.
+   - a block comment before the token: AutoCAD 2022 skips it, (read ";| c
+     |; 3") is 3 -- %READ-LEADING-COMMENT-POLICY no longer returns NIL under
+     autocad (the NIL in read-string-does-not-skip-comments was reported,
+     not probed). BricsCAD V25 / V26 NIL, V27 3, unchanged.
+   - "\u0041": :string-escape-bare-u -- AutoCAD "uu0041", BricsCAD "U0041".
+   - "\0": :string-nul (APPLY-STRING-NUL-POLICY) -- AutoCAD ends the string
+     at the NUL, BricsCAD keeps the length and zero-fills after it ("A" NUL
+     NUL): both store C strings.
+   - the astral character: not a PRIN1 matter. (chr 128512) prints as
+     U+F600 and READ of the print is EQUAL to it on AutoCAD 2022 and
+     BricsCAD V25 / V27 Windows, so the string holds U+F600: CHR keeps the
+     low 16 bits on Windows (:chr-16-bit, both products, Windows only);
+     BricsCAD V26 macOS keeps U+1F600. The language-parity probe's
+     (vl-string->list (chr 128512)) confirms it directly.
+
+Tests: builtin-read-vendor-lexical-matrix, builtin-chr-astral-16-bit-on-
+windows (autolisp-builtins-core/tests/builtin-tests.lisp), the autocad case
+of builtin-read-leading-comment-dialect-matrix. The reader-printer suite run
+under clautolisp --dialect autocad-2022 / bricscad-v25 / bricscad-v27 /
+bricscad-mac-v26 now matches each vendor run case for case (the ".5" error
+message wording aside).

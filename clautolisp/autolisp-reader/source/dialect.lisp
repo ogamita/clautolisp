@@ -529,6 +529,30 @@ platform+version spelling (dialect-platform-version-axis.issue):
     ;; reads what follows -- (read ";| c |; 3") is 3 (probe-v27, 2026-12-10).
     (:read-skips-leading-comment :bricscad t nil nil)
     (:read-skips-leading-comment :bricscad t 27  t)
+    ;; A NUL made by a string escape ("A\0B"): AutoCAD 2022 ends the string
+    ;; there ("A"); BricsCAD V25 / V26 / V27 keep its length but copy only
+    ;; what precedes the NUL ("A" NUL NUL) -- probe reader-printer
+    ;; (2026-11-17 / 2026-12-10). See APPLY-STRING-NUL-POLICY.
+    (:string-nul :autocad  t nil :truncate)
+    (:string-nul :bricscad t nil :zero-fill)
+    ;; A bare \u escape (no +): AutoCAD 2022 "uu", BricsCAD "U" -- "A\u0041B"
+    ;; reads as "Auu0041B" / "AU0041B" (same probes).
+    (:string-escape-bare-u :autocad  t nil :doubled)
+    (:string-escape-bare-u :bricscad t nil :upcase)
+    ;; A real needs a digit before its dot on both products: READ of ".5"
+    ;; is an error ("misplaced dot" / "syntax-error"), "+.5" and "-.5" are
+    ;; symbols (probe reader-printer, 2026-11-17 / 2026-12-10).
+    (:real-needs-integer-part :autocad  t nil t)
+    (:real-needs-integer-part :bricscad t nil t)
+    ;; AutoCAD 2022 ends a symbol at its first dot and drops the rest of the
+    ;; token: a.b -> A, (a.b) -> (A), 1.5.2 -> the symbol 1, +.5 -> +.
+    ;; BricsCAD keeps the dots.
+    (:symbol-ends-at-dot :autocad t nil t)
+    ;; CHR of an astral code keeps its low 16 bits on Windows (UTF-16 code
+    ;; units): (chr 128512) is U+F600 on AutoCAD 2022 and BricsCAD V25 / V27
+    ;; Windows, U+1F600 on BricsCAD V26 macOS (probe reader-printer).
+    (:chr-16-bit :autocad  :windows nil t)
+    (:chr-16-bit :bricscad :windows nil t)
 ;; UTF-8 became the AutoLISP default source/file encoding in
     ;; AutoCAD 2025+ (autolisp-spec ch.7); earlier AutoCAD is legacy
     ;; single-byte. BricsCAD V25/V26 are UTF-8 throughout.

@@ -2799,6 +2799,17 @@ Unicode beyond."
       character)))
 
 (defun builtin-chr (code)
+  ;; On Windows both products keep strings as UTF-16 code units and CHR
+  ;; keeps the low 16 bits of an astral code: (chr 128512) is U+F600 on
+  ;; AutoCAD 2022 and BricsCAD V25 / V27 Windows -- it prints as U+F600 and
+  ;; READ of the print is EQUAL to it -- but U+1F600 on BricsCAD V26 macOS
+  ;; (probe reader-printer, 2026-11-17 / 2026-12-10).
+  (when (and (integerp code)
+             (> code #xFFFF)
+             (ignore-errors
+              (clautolisp.autolisp-reader:dialect-feature-for
+               (current-evaluation-dialect) :chr-16-bit)))
+    (setf code (logand code #xFFFF)))
   (make-autolisp-string
    (string (int32->character code "CHR"))))
 
@@ -3725,9 +3736,11 @@ confirmed live against both vendors):
   bricscad          -- :nil,  warn -- for BOTH kinds (real BricsCAD
                        V25 Windows / V26 macOS); from V27 :skip, silent
                        (27.1.05 and 27.1.07 skip the comment, measured).
-  autocad           -- line:  :skip, silent (already matches
-                                clautolisp);
-                        block: :nil,  warn (real AutoCAD 2022, Windows).
+  autocad           -- :skip, silent, for BOTH kinds: AutoCAD 2022
+                       (Windows) skips a line comment, and (read
+                       \";| c |; 3\") is 3 there too (probe reader-printer,
+                       2026-11-17) -- the block-comment NIL first
+                       reported was never probe-measured.
   strict            -- :skip for both, but WARN for both -- strict
                        names no vendor, and both kinds are a real
                        hazard on at least one real engine.
@@ -3744,10 +3757,7 @@ confirmed live against both vendors):
              dialect :read-skips-leading-comment))
        (values :skip nil name))
       ((eq product :bricscad) (values :nil t name))
-      ((eq product :autocad)
-       (if (eq comment-kind :block)
-           (values :nil t name)
-           (values :skip nil name)))
+      ((eq product :autocad) (values :skip nil name))
       ((eq name :strict) (values :skip t name))
       (t (values :skip nil name)))))
 

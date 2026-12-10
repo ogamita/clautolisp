@@ -837,19 +837,15 @@ under --dialect clautolisp / --lax."
                               text)
                 (is (bar-p result))
                 (is (not (search "[read-leading-comment]" warning)))))
-            ;; --dialect autocad: a leading LINE comment is skipped
-            ;; silently (matches clautolisp already); a leading BLOCK
-            ;; comment returns NIL, and warns.
-            (multiple-value-bind (result warning)
-                (read-under (clautolisp.autolisp-reader:autolisp-dialect-autocad-2026)
-                            line-comment)
-              (is (bar-p result))
-              (is (string= "" warning)))
-            (multiple-value-bind (result warning)
-                (read-under (clautolisp.autolisp-reader:autolisp-dialect-autocad-2026)
-                            block-comment)
-              (is (null result))
-              (is (search "[read-leading-comment]" warning)))
+            ;; --dialect autocad: both kinds are skipped silently --
+            ;; AutoCAD 2022 reads (read ";| c |; 3") as 3 (probe
+            ;; reader-printer, 2026-11-17).
+            (dolist (text (list line-comment block-comment))
+              (multiple-value-bind (result warning)
+                  (read-under (clautolisp.autolisp-reader:autolisp-dialect-autocad-2026)
+                              text)
+                (is (bar-p result))
+                (is (string= "" warning))))
             ;; --strict: keeps the lenient skip-and-return behaviour,
             ;; but warns for both kinds -- strict names no vendor and
             ;; both kinds are a hazard on at least one real engine.
@@ -871,6 +867,88 @@ under --dialect clautolisp / --lax."
                 (multiple-value-bind (result warning) (read-under dialect text)
                   (is (bar-p result))
                   (is (string= "" warning))))))))
+    (clautolisp.autolisp-runtime:reset-default-evaluation-context)))
+
+(test builtin-chr-astral-16-bit-on-windows
+  "reader-printer-vendor-divergences: (chr 128512) is U+F600 on AutoCAD
+2022 and BricsCAD V25 / V27 Windows (UTF-16 code units, low 16 bits),
+U+1F600 on BricsCAD V26 macOS and under clautolisp."
+  (reset-autolisp-symbol-table)
+  (install-core-builtins)
+  (unwind-protect
+       (let ((chr-fn (autolisp-symbol-function (find-autolisp-symbol "CHR"))))
+         (flet ((chr-under (name code)
+                  (let* ((session (make-runtime-session
+                                   :dialect (clautolisp.autolisp-reader:find-autolisp-dialect name)))
+                         (context (make-evaluation-context :session session)))
+                    (set-default-evaluation-context context)
+                    (char-code (char (autolisp-string-value
+                                      (call-autolisp-function chr-fn code))
+                                     0)))))
+           (is (= #xF600 (chr-under :autocad-2022 128512)))
+           (is (= #xF600 (chr-under :bricscad-v27 128512)))
+           (is (= #xF600 (chr-under :bricscad-v25 128512)))
+           (is (= 128512 (chr-under :bricscad-mac-v26 128512)))
+           (is (= 128512 (chr-under :clautolisp 128512)))
+           (is (= 65 (chr-under :bricscad-v27 65)))))
+    (clautolisp.autolisp-runtime:reset-default-evaluation-context)))
+
+(test builtin-read-vendor-lexical-matrix
+  "reader-printer-vendor-divergences: READ follows the active dialect's
+product (probe reader-printer, AutoCAD 2022 2026-11-17, BricsCAD V25 /
+V26 / V27 2026-12-10) -- a real needs a digit before its dot (.5 is an
+error, +.5 / -.5 are not reals), AutoCAD ends a symbol at its first dot,
+a NUL escape truncates (AutoCAD) or zero-fills (BricsCAD) the string, and
+a bare \\u escape is \"uu\" (AutoCAD) or \"U\" (BricsCAD). The
+vendor-neutral clautolisp dialect keeps the lenient reading."
+  (reset-autolisp-symbol-table)
+  (install-core-builtins)
+  (unwind-protect
+       (let ((read-fn (autolisp-symbol-function (find-autolisp-symbol "READ"))))
+         (labels ((read-under (dialect text)
+                    (let* ((session (make-runtime-session :dialect dialect))
+                           (context (make-evaluation-context :session session)))
+                      (set-default-evaluation-context context)
+                      (call-autolisp-function read-fn (make-autolisp-string text))))
+                  (read-error-p (dialect text)
+                    (handler-case (progn (read-under dialect text) nil)
+                      (autolisp-runtime-error () t)))
+                  (sym (value)
+                    (and (typep value 'autolisp-symbol) (autolisp-symbol-name value)))
+                  (codes (value)
+                    (map 'list #'char-code (autolisp-string-value value))))
+           (let ((acad (clautolisp.autolisp-reader:autolisp-dialect-autocad-2026))
+                 (brx (clautolisp.autolisp-reader:autolisp-dialect-bricscad-v27))
+                 (clal (clautolisp.autolisp-reader:autolisp-dialect-clautolisp)))
+             ;; .5 / +.5 / -.5
+             (is (read-error-p acad ".5"))
+             (is (read-error-p brx ".5"))
+             (is (eql 0.5d0 (read-under clal ".5")))
+             (is (equal "+" (sym (read-under acad "+.5"))))
+             (is (equal "-" (sym (read-under acad "-.5"))))
+             (is (equal "+.5" (sym (read-under brx "+.5"))))
+             (is (eql -0.5d0 (read-under clal "-.5")))
+             ;; A digit before the dot is still a real everywhere.
+             (dolist (d (list acad brx clal))
+               (is (eql 42d0 (read-under d "42.")))
+               (is (eql 0.5d0 (read-under d "0.5"))))
+             ;; Dotted symbol tokens.
+             (is (equal "A" (sym (read-under acad "a.b"))))
+             (is (equal "1" (sym (read-under acad "1.5.2"))))
+             (is (equal '("A") (mapcar #'sym (read-under acad "(a.b)"))))
+             (is (equal "A.B" (sym (read-under brx "a.b"))))
+             (is (equal "1.5.2" (sym (read-under brx "1.5.2"))))
+             (is (equal "A.B" (sym (read-under clal "a.b"))))
+             ;; NUL escape.
+             (let ((text (format nil "\"A~C0B\"" #\\)))
+               (is (equal '(65) (codes (read-under acad text))))
+               (is (equal '(65 0 0) (codes (read-under brx text))))
+               (is (equal '(65 0 66) (codes (read-under clal text)))))
+             ;; Bare \u escape.
+             (let ((text (format nil "\"A~Cu0041B\"" #\\)))
+               (is (equal '(65 117 117 48 48 52 49 66) (codes (read-under acad text))))
+               (is (equal '(65 85 48 48 52 49 66) (codes (read-under brx text))))
+               (is (equal '(65 117 48 48 52 49 66) (codes (read-under clal text))))))))
     (clautolisp.autolisp-runtime:reset-default-evaluation-context)))
 
 (test builtin-load-binds-autolisp-load-pathname

@@ -964,17 +964,16 @@ OTHER -- confirmed live against real installs, not inferred:
   any real object, it behaves as if EOF were reached immediately.
   BricsCAD V27 (27.1.05 and 27.1.07, Windows) skips the comment, of
   either kind, and returns the following object, like clautolisp.
-- AutoCAD 2022 (Windows) returns NIL only for the BLOCK form; a
-  leading LINE comment is skipped and the following object returned --
-  the same as clautolisp's own reader.
+- AutoCAD 2022 (Windows) skips a leading comment of either kind and
+  returns the following object -- the same as clautolisp's own reader
+  (a block comment before 3 reads as 3, probe reader-printer 2026-11-17;
+  the block-comment NIL first reported was not reproduced).
 - clautolisp's own reader is uniform and lenient: it always skips a
   leading comment, of either kind, and returns the following object.
 
 So `--dialect bricscad-v25' / `bricscad-v26' reproduce BricsCAD's NIL
-for both kinds (and warn for both), `bricscad-v27' skips silently; `--dialect autocad' reproduces AutoCAD's NIL for a
-leading BLOCK comment only (and warns only for that kind -- a leading
-LINE comment stays silent, since clautolisp already matches AutoCAD
-there); `--strict' KEEPS clautolisp's lenient skip-and-return behaviour
+for both kinds (and warn for both), `bricscad-v27' skips silently; `--dialect autocad' skips both kinds
+silently, as AutoCAD 2022 does (2.4.50); `--strict' KEEPS clautolisp's lenient skip-and-return behaviour
 for both kinds but WARNS for both, because strict names no vendor and
 at least one real engine disagrees either way; `--dialect clautolisp'
 and `--lax' stay silent for both -- the same deliberate convenience
