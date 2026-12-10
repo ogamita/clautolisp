@@ -126,6 +126,7 @@
    #:autolisp-dialect-strict
    #:autolisp-dialect-autocad-2026
    #:autolisp-dialect-bricscad-v26
+   #:autolisp-dialect-bricscad-v27
    #:autolisp-dialect-clautolisp
    #:autolisp-dialect-lax
    ;; Host-independent external formats (cp1252-codec-host-independent).
@@ -193,6 +194,7 @@
    #:*autolisp-dialect-strict*
    #:*autolisp-dialect-autocad-2026*
    #:*autolisp-dialect-bricscad-v26*
+   #:*autolisp-dialect-bricscad-v27*
    #:*autolisp-dialect-clautolisp*
    #:*autolisp-dialect-lax*
    ;; Host-independent external formats (cp1252-codec-host-independent).

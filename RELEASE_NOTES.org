@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.46 / alfe 2.4.46 /
-read-autolisp 2.4.46). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.47 / alfe 2.4.47 /
+read-autolisp 2.4.47). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -88,6 +88,17 @@ cannot hold returns it and stores what fits, as BricsCAD V25 / V26 do
 their documented range. read-autolisp takes 2.4.45: its dialect table changed.
 2.4.46: =(vle-vector-getucs '(0 0 0))= is two zero vectors, as on BricsCAD;
 the basis of every other normal was measured to match BricsCAD V25 and V26.
+2.4.47: new dialect =bricscad-v27= (BricsCAD V27.1.05 / 27.1.07 Windows,
+measured with the whole probe suite); =bricscad= and =--bricscad= now mean
+V27. Under V27, =read= skips a leading =;= or =;| |;= comment, and =mod= /
+=round= are back (27.1.07). Every BricsCAD dialect prints NIL in capitals
+inside a list (=(NIL T)=) and through =prin1= / =princ= / =print= to a file,
+prints a real below 1e-13 as 0.0 inside a list, and =rtos= drops the sign
+of a value that rounds to zero. =round= takes a single argument. On
+Windows, =(- 0.0)= is +0.0, =vle-atoi32= saturates, and the
+32-bit-sysvar SETVAR wraps before its range check; macOS keeps
+V26's behaviour. =vle-lispversion= names the version ("27.0 (x64)").
+read-autolisp takes 2.4.47: its dialect table changed.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

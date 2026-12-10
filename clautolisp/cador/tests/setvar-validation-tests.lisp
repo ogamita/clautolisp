@@ -121,7 +121,7 @@ value read back."
 
 (test bricscad-setvar-32-bit-readback
   (let ((mock (make-cador)))
-    (dolist (dialect '(:bricscad-v25 :bricscad-v26))
+    (dolist (dialect '(:bricscad-v25 :bricscad-v26 :bricscad-v27 :bricscad-mac-v26))
       (%with-dialect (dialect)
         ;; MAXHATCH is typed :SHORT but ranges 100..10000000: it keeps 70000
         (is (equal '(70000 70000 0) (%sv mock "MAXHATCH" 70000)))
@@ -129,14 +129,16 @@ value read back."
         (is (equal '(4294967297 1 0) (%sv mock "TREEMAX" 4294967297)))
         (is (eq :error (first (%sv mock "TREEMAX" 1.0d10))))
         (is (eq :error (first (%sv mock "HPOBJWARNING" 2147483648))))))
-    ;; a 32-bit variable with a range: V25 wraps first, V26 checks first
-    (%with-dialect (:bricscad-v25)
-      (is (equal '(4294967297 1 0) (%sv mock "HPOBJWARNING" 4294967297)))
-      (is (equal '(2147483648 -2147483648 0) (%sv mock "WARNINGMESSAGES" 2147483648)))
-      (is (equal '(1.0d10 -2147483648 0) (%sv mock "WARNINGMESSAGES" 1.0d10))))
-    (%with-dialect (:bricscad-v26)
+    ;; a 32-bit variable with a range: Windows (V25, V27) wraps first,
+    ;; macOS (V26) checks first
+    (dolist (dialect '(:bricscad-v25 :bricscad-v26 :bricscad-v27))
+      (%with-dialect (dialect)
+        (is (equal '(4294967297 1 0) (%sv mock "HPOBJWARNING" 4294967297)))
+        (is (equal '(2147483648 -2147483648 0) (%sv mock "WARNINGMESSAGES" 2147483648)))
+        (is (equal '(1.0d10 -2147483648 0) (%sv mock "WARNINGMESSAGES" 1.0d10)))))
+    (%with-dialect (:bricscad-mac-v26)
       (is (eq :error (first (%sv mock "HPOBJWARNING" 4294967297))))
-      ;; WARNINGMESSAGES is 64-bit on V26
+      ;; WARNINGMESSAGES is 64-bit on macOS
       (is (equal '(2147483648 2147483648 0) (%sv mock "WARNINGMESSAGES" 2147483648)))
       (is (equal '(1.0d10 10000000000 0) (%sv mock "WARNINGMESSAGES" 1.0d10))))))
 

@@ -39,7 +39,7 @@ decision 2026-12-09); strict / clautolisp / lax keep clautolisp's."
              (mapcar (lambda (name) (mock-getvar context name))
                      '("PLATFORM" "ACADVER" "PROGRAM" "PRODUCT"
                        "SYSCODEPAGE" "DWGCODEPAGE")))))
-    (is (equal '("Mac OS X Version 26.5 (x86_64)" "26.0 BricsCAD" "BRICSCAD" "BricsCAD"
+    (is (equal '("Mac OS X Version 26.5 (x86_64)" "27.0 BricsCAD" "BRICSCAD" "BricsCAD"
                  "MAC_ROMAN" "ANSI_1252")
                (identity-after :bricscad-mac)))
     (is (equal '("Microsoft Windows NT Version 10.0 (x64)" "25.0 BricsCAD" "BRICSCAD"

@@ -830,6 +830,13 @@ under --dialect clautolisp / --lax."
                             block-comment)
               (is (null result))
               (is (search "[read-leading-comment]" warning)))
+            ;; --dialect bricscad-v27: V27 skips the comment, silently.
+            (dolist (text (list line-comment block-comment))
+              (multiple-value-bind (result warning)
+                  (read-under (clautolisp.autolisp-reader:autolisp-dialect-bricscad-v27)
+                              text)
+                (is (bar-p result))
+                (is (not (search "[read-leading-comment]" warning)))))
             ;; --dialect autocad: a leading LINE comment is skipped
             ;; silently (matches clautolisp already); a leading BLOCK
             ;; comment returns NIL, and warns.
@@ -5003,15 +5010,20 @@ gives (vle-extension-documented-examples, measured 2026-12-09)."
       (is (string= "bad argument type <NIL> ; expected <LIST> at [vle-nth0]"
                    (autolisp-string-value message))))))
 
-(test vle-atoi32-saturates-on-bricscad-v25-wraps-on-v26
-  "BricsCAD V25 saturates vle-atoi32, V26 wraps it (measured 2026-12-09)."
-  (reset-autolisp-symbol-table)
-  (is (eql 2147483647
-           (run-autolisp-string "(setq *AUTOLISP-DIALECT* 'bricscad-v25) (vle-atoi32 \"2684354560\")"
-                                :setup-fn #'install-core-into)))
-  (is (eql -1610612736
-           (run-autolisp-string "(setq *AUTOLISP-DIALECT* 'bricscad-v26) (vle-atoi32 \"2684354560\")"
-                                :setup-fn #'install-core-into))))
+(test vle-atoi32-saturates-on-windows-wraps-on-macos
+  "BricsCAD Windows (V25, V27) saturates vle-atoi32, V26 macOS wraps it
+(measured 2026-12-09 / 2026-12-10)."
+  (dolist (case '(("bricscad-v25" 2147483647) ("bricscad-v26" 2147483647)
+                  ("bricscad-v27" 2147483647) ("bricscad-mac-v26" -1610612736)))
+    (reset-autolisp-symbol-table)
+    (is (eql (second case)
+             (run-autolisp-string (format nil "(setq *AUTOLISP-DIALECT* '~A) (vle-atoi32 \"2684354560\")"
+                                          (first case))
+                                  :setup-fn #'install-core-into)))))
+
+(test vle-lispversion-names-the-bricscad-version
+  (is (string= "27.0 (x64)" (autolisp-string-value (%axis "bricscad-v27" nil "(vle-lispversion)"))))
+  (is (string= "25.0 (x64)" (autolisp-string-value (%axis "bricscad-v25" nil "(vle-lispversion)")))))
 
 (defun %int-width (dialect source)
   "SOURCE evaluated under DIALECT (deferred-bricscad-64-bit-integers)."
@@ -9705,3 +9717,69 @@ error; its message is nil under the default dialect, as on AutoCAD 2022
                               (substitute #\/ #\\ (namestring path)))
                       dialect))
           "a UTF-16LE source under ~S" dialect))))
+
+;;; --- BricsCAD printing: NIL inside a list, tiny reals inside a list,
+;;; negative zero, and RTOS of a value that rounds to zero. Measured on
+;;; BricsCAD V26 macOS by probes/sources/probe-print-nil-zero.lsp
+;;; (2026-12-10); V25's top-level 0.0 for (- 0.0) from probe-getucs.
+
+(test bricscad-prints-nil-uppercase-inside-a-list
+  (dolist (dialect '("bricscad-v25" "bricscad-v26" "bricscad-v27"))
+    (is (string= "(NIL T)" (autolisp-string-value
+                            (%axis dialect nil "(vl-prin1-to-string (list nil t))"))))
+    (is (string= "(NIL . 1)" (autolisp-string-value
+                              (%axis dialect nil "(vl-prin1-to-string (cons nil 1))"))))
+    (is (string= "nil" (autolisp-string-value
+                        (%axis dialect nil "(vl-prin1-to-string nil)")))))
+  (is (string= "(nil T)" (autolisp-string-value
+                          (%axis "autocad-2022" nil "(vl-prin1-to-string (list nil t))")))))
+
+(test bricscad-prints-tiny-reals-in-a-list-as-zero
+  (flet ((p (dialect form) (autolisp-string-value
+                            (%axis dialect nil (format nil "(vl-prin1-to-string ~A)" form)))))
+    (dolist (dialect '("bricscad-v25" "bricscad-v26" "bricscad-v27"))
+      (is (string= "(0.0)" (p dialect "(list (- 0.0))")))
+      (is (string= "(0.0)" (p dialect "(list 5e-14)")))
+      (is (string= "(1 . 0.0)" (p dialect "(cons 1 -5e-14)")))
+      (is (string= "(1e-13)" (p dialect "(list 1e-13)")))
+      (is (string= "5e-14" (p dialect "5e-14"))))
+    ;; Top-level negative zero keeps its sign; but (- 0.0) is +0.0 on
+    ;; Windows (V25, V27), -0.0 on macOS (V26).
+    (is (string= "0.0" (p "bricscad-v25" "(- 0.0)")))
+    (is (string= "0.0" (p "bricscad-v27" "(- 0.0)")))
+    (is (string= "-0.0" (p "bricscad-v27" "(* -1.0 0.0)")))
+    (is (string= "-0.0" (p "bricscad-v27" "-0.0")))
+    (is (string= "-0.0" (p "bricscad-mac-v26" "(- 0.0)")))
+    (is (string= "(5.0e-14)" (p "autocad-2022" "(list 5e-14)")))))
+
+(test bricscad-rtos-drops-the-sign-of-a-value-rounding-to-zero
+  (flet ((r (dialect form) (autolisp-string-value
+                            (%axis dialect nil (format nil "(progn (setvar \"DIMZIN\" 0) ~A)" form)))))
+    (is (string= "0.000" (r "bricscad-v26" "(rtos -0.0001 2 3)")))
+    (is (string= "0.000" (r "bricscad-v26" "(rtos (- 0.0) 2 3)")))
+    (is (string= "0" (r "bricscad-v26" "(rtos -0.4 2 0)")))
+    (is (string= "-0.001" (r "bricscad-v26" "(rtos -0.0005 2 3)")))
+    (is (string= "-1" (r "bricscad-v26" "(rtos -0.5 2 0)")))
+    (is (string= "-0.00E+00" (r "bricscad-mac-v26" "(rtos (- 0.0) 1 2)")))
+    (is (string= "0.00E+00" (r "bricscad-v27" "(rtos (- 0.0) 1 2)")))
+    (is (string= "-0.00E+00" (r "bricscad-v27" "(rtos -0.0 1 2)")))
+    (is (string= "-1.000E-20" (r "bricscad-v26" "(rtos -1e-20 1 3)")))
+    (is (string= "-0.000" (r "autocad-2022" "(rtos -0.0001 2 3)")))))
+
+(test bricscad-prin1-of-nil-to-a-file-is-uppercase
+  (flet ((written (dialect)
+           (autolisp-string-value
+            (%axis dialect nil
+                   "(progn (setq tmp (vl-filename-mktemp \"pn\" nil \".txt\") f (open tmp \"w\"))
+                           (prin1 nil f) (princ \" \" f) (princ (list nil) f) (close f)
+                           (setq f (open tmp \"r\") line (read-line f)) (close f)
+                           (vl-file-delete tmp) line)"))))
+    (is (string= "NIL (NIL)" (written "bricscad-v26")))
+    (is (string= "nil (nil)" (written "autocad-2022")))))
+
+(test bricscad-round-takes-one-argument
+  ;; V25.2.05 and V27.1.07: (round 2.567 2) is a wrong-number-of-arguments error.
+  (is (eql 3 (%axis "bricscad-v27" nil "(round 2.5)")))
+  (is (string= "ERROR" (autolisp-string-value
+                        (%axis "bricscad-v27" nil
+                               "(if (vl-catch-all-error-p (vl-catch-all-apply 'round '(2.567 2))) \"ERROR\" \"OK\")")))))

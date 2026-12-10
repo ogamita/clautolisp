@@ -146,13 +146,14 @@ positional FILE argument; ~--~ is *not* recognised as end-of-options.
 ** Dialect selection
 - ~--dialect NAME~ ::
   Select a named dialect. NAME must be one of ~strict~,
-  ~autocad-2026~, ~bricscad-v26~, ~clautolisp~. Default: ~strict~.
+  ~autocad-2026~, ~bricscad-v26~, ~bricscad-v27~, ~clautolisp~ (or a
+  spelling ~--list-dialects~ prints). Default: ~strict~.
 - ~--strict~ ::
   Shorthand for ~--dialect strict~.
 - ~--autocad~ ::
   Shorthand for ~--dialect autocad-2026~.
 - ~--bricscad~ ::
-  Shorthand for ~--dialect bricscad-v26~.
+  Shorthand for ~--dialect bricscad-v27~.
 - ~--clautolisp~ ::
   Shorthand for ~--dialect clautolisp~. The ~clautolisp~ dialect
   is a superset of ~strict~ — same conservative reader knobs that
@@ -328,6 +329,7 @@ not duplicate them. The four named profiles are:
 | ~strict~            | strict     | no               | no                    | no             | silent-NIL            | iso-8859-1       |
 | ~autocad-2026~      | strict     | no               | yes                   | no             | silent-NIL            | utf-8            |
 | ~bricscad-v26~      | lax        | yes              | yes                   | yes            | silent-NIL            | utf-8            |
+| ~bricscad-v27~      | lax        | yes              | yes                   | yes            | silent-NIL            | utf-8            |
 | ~clautolisp~        | strict     | no               | no                    | no             | silent-NIL            | utf-8            |
 
 The ~clautolisp~ dialect inherits the conservative reader knobs
