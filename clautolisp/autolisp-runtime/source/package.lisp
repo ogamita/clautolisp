@@ -423,6 +423,7 @@
    #:dispatch-autolisp-command
    #:current-evaluation-dialect
    #:current-evaluation-dialect-name
+   #:current-integer-bits
    ;; `..'-path portability warning (cad-path-dotdot-resolution): the
    ;; path builtins call the emitter, which is silent only in --lax.
    #:emit-dotdot-path-portability-warning

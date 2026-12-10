@@ -7,6 +7,9 @@
    #:reader-options-retain-comments-p
    #:reader-options-recover-malformed-p
    #:reader-options-warn-on-integer-overflow-p
+   #:reader-options-integer-bits
+   #:autolisp-dialect-integer-bits
+   #:install-reader-integer-bits-resolver
    #:reader-options-extended-string-escapes-p
    #:reader-options-canonical-case
    #:reader-options-lone-cr-in-string

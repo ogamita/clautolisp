@@ -23,6 +23,7 @@
                  (extended-string-escapes-p nil)
                  (canonical-case :upcase)
                  (lone-cr-in-string :keep)
+                 (integer-bits nil)
                  source-name)))
   (token-mode :strict :type keyword)
   (retain-comments-p nil :type boolean)
@@ -35,6 +36,11 @@
   ;; and LOAD does in AutoCAD) or :newline (an LF, as LOAD does in
   ;; BricsCAD). issues/closed/lone-cr-in-string-literal.issue.
   (lone-cr-in-string :keep :type (member :keep :newline))
+  ;; The width of an integer literal: 32 (AutoCAD) or 64 (BricsCAD x64,
+  ;; deferred-bricscad-64-bit-integers). NIL: ask *INTEGER-BITS-RESOLVER*,
+  ;; which the runtime points at the current dialect, so READ, LOAD and the
+  ;; CLI's entry file all follow (setq *AUTOLISP-DIALECT* ...).
+  (integer-bits nil :type (member nil 32 64))
   (source-name nil :type (or null string)))
 
 (defstruct token
@@ -117,6 +123,7 @@
          (reader-options-extended-string-escapes-p options)
          :canonical-case (reader-options-canonical-case options)
          :lone-cr-in-string (reader-options-lone-cr-in-string options)
+         :integer-bits (reader-options-integer-bits options)
          :source-name (reader-options-source-name options)
          initargs))
 

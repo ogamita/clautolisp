@@ -476,7 +476,14 @@ platform+version spelling (dialect-platform-version-axis.issue):
 ;;;; highest MIN-VERSION <= the queried version wins).
 
 (defparameter *autolisp-feature-matrix*
-  '(;; UTF-8 became the AutoLISP default source/file encoding in
+  '(;; Integer width. AutoCAD: 32-bit. BricsCAD x64: 64-bit -- documented
+    ;; since the V15 DevRef (vle-int64to32: "BricsCAD x64 allows 64 bit
+    ;; integers", same text in V25 / V26 / V27) and measured on V25 Windows
+    ;; and V26 macOS (probe-int64, deferred-bricscad-64-bit-integers,
+    ;; 2026-12-10). No sysvar switches it; there is no x86 BricsCAD dialect.
+    (:integer-bits :autocad  t nil 32)
+    (:integer-bits :bricscad t nil 64)
+;; UTF-8 became the AutoLISP default source/file encoding in
     ;; AutoCAD 2025+ (autolisp-spec ch.7); earlier AutoCAD is legacy
     ;; single-byte. BricsCAD V25/V26 are UTF-8 throughout.
     (:default-utf8-encoding :autocad  t 2025 t)
@@ -569,6 +576,13 @@ version facets."
                    (autolisp-dialect-platform dialect)
                    (autolisp-dialect-version dialect)))
 
+(defun autolisp-dialect-integer-bits (dialect)
+  "The integer width of DIALECT: 64 for BricsCAD, 32 otherwise (AutoCAD,
+and strict / clautolisp / lax, which keep AutoCAD's portable range)."
+  (multiple-value-bind (bits foundp)
+      (and dialect (dialect-feature-for dialect :integer-bits))
+    (if (and foundp (member bits '(32 64))) bits 32)))
+
 (defun reader-options-from-dialect (dialect &key source-name retain-comments-p
                                                    recover-malformed-p)
   "Build a `reader-options` from DIALECT, optionally overriding the
@@ -578,6 +592,7 @@ non-dialect-level knobs."
    :extended-string-escapes-p (autolisp-dialect-extended-string-escapes-p dialect)
    :warn-on-integer-overflow-p (autolisp-dialect-warn-on-integer-overflow-p dialect)
    :canonical-case (autolisp-dialect-canonical-case dialect)
+   :integer-bits (autolisp-dialect-integer-bits dialect)
    :retain-comments-p retain-comments-p
    :recover-malformed-p recover-malformed-p
    :source-name source-name))

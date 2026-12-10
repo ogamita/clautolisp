@@ -5013,6 +5013,89 @@ gives (vle-extension-documented-examples, measured 2026-12-09)."
            (run-autolisp-string "(setq *AUTOLISP-DIALECT* 'bricscad-v26) (vle-atoi32 \"2684354560\")"
                                 :setup-fn #'install-core-into))))
 
+(defun %int-width (dialect source)
+  "SOURCE evaluated under DIALECT (deferred-bricscad-64-bit-integers)."
+  (reset-autolisp-symbol-table)
+  ;; :DIALECT, not only the SETQ: the reader widens literals from the
+  ;; dialect the source is read under, as --dialect does.
+  (run-autolisp-string (format nil "(setq *AUTOLISP-DIALECT* '~A) ~A" dialect source)
+                       :setup-fn #'install-core-into
+                       :dialect (clautolisp.autolisp-reader:find-autolisp-dialect
+                                 (intern (symbol-name dialect) :keyword))))
+
+(defun %int-width-errs-p (dialect expression)
+  "True when EXPRESSION (an AutoLISP call, quoted-applied) errors under DIALECT."
+  (not (null (%int-width dialect (format nil "(vl-catch-all-error-p (vl-catch-all-apply (function (lambda () ~A)) nil))"
+                                         expression)))))
+
+(test bricscad-integers-are-64-bit
+  "The issue's acceptance case: BricsCAD x64 integers are 64-bit, measured
+on V25 (Windows) and V26 (macOS) by probes/sources/probe-int64.lsp."
+  (dolist (dialect '(bricscad-v25 bricscad-v26))
+    (is (eql 2684354560 (%int-width dialect "(* 10 268435456)")))
+    (is (eql 2147483648 (%int-width dialect "(+ 2147483647 1)")))
+    (is (eql 4294967296 (%int-width dialect "(* 65536 65536)")))
+    (is (eql 4611686018427387903
+             (%int-width dialect "(/ (+ 4611686018427387903 4611686018427387904) 2)"))
+        "integer / on int64 under ~A" dialect)))
+
+(test autocad-integers-still-overflow
+  "AutoCAD keeps its 32-bit integers: the same products signal."
+  (dolist (dialect '(autocad-2026 strict))
+    (is (%int-width-errs-p dialect "(* 10 268435456)"))
+    (is (%int-width-errs-p dialect "(+ 2147483647 1)"))))
+
+(test bricscad-64-bit-overflow-per-operator
+  "Past 64 bits, + and 1+ become reals while * wraps (V25 = V26)."
+  (dolist (dialect '(bricscad-v25 bricscad-v26))
+    (let ((max "(+ 4611686018427387903 4611686018427387904)"))
+      (is (eql 9223372036854775807 (%int-width dialect max)))
+      (is (typep (%int-width dialect (format nil "(+ ~A 1)" max)) 'double-float))
+      (is (typep (%int-width dialect (format nil "(1+ ~A)" max)) 'double-float)))
+    (is (eql 0 (%int-width dialect "(* 4294967296 4294967296)")))
+    (is (eql -9223372036709301616 (%int-width dialect "(* 3037000500 3037000500)")))
+    (is (eql 9223372030926249001 (%int-width dialect "(* 3037000499 3037000499)")))))
+
+(test bricscad-operators-that-stay-32-bit
+  "EXPT and FIX still promote past int32; LSH and BOOLE are 32-bit."
+  (dolist (dialect '(bricscad-v25 bricscad-v26))
+    (is (eql 2147483648.0d0 (%int-width dialect "(expt 2 31)")))
+    (is (eql 1073741824 (%int-width dialect "(expt 2 30)")))
+    (is (eql 1.0d10 (%int-width dialect "(fix 1e10)")))
+    (is (eql 4294967296 (%int-width dialect "(fix (* 65536 65536))")))
+    (is (eql -2147483648 (%int-width dialect "(lsh 1 31)")))
+    (is (eql 1 (%int-width dialect "(lsh 1 32)")))
+    (is (eql 1073741824 (%int-width dialect "(lsh 1 62)")))
+    (is (eql 2147483647 (%int-width dialect "(lsh -1 -1)")))
+    (is (eql 0 (%int-width dialect "(lsh (* 65536 65536) -1)")))
+    (is (eql 1 (%int-width dialect "(boole 6 (* 65536 65536) 1)")))))
+
+(test bricscad-64-bit-integer-operators
+  "The operators measured to work on the full 64 bits."
+  (dolist (dialect '(bricscad-v25 bricscad-v26))
+    (is (eql 4294967296 (%int-width dialect "(logand (1- (* 2 65536 65536)) (* 65536 65536))")))
+    (is (eql 4294967297 (%int-width dialect "(logior (* 65536 65536) 1)")))
+    (is (eql -4294967297 (%int-width dialect "(~ (* 65536 65536))")))
+    (is (eql 2147483648 (%int-width dialect "(gcd (* 65536 65536) (* 3 32768 65536))")))
+    (is (eql -8 (%int-width dialect "(rem (+ 4611686018427387903 4611686018427387904) 10)"))
+        "REM goes through a double: the dividend becomes 2^63, i.e. INT64_MIN")
+    (is (eql 9223372036854775807 (%int-width dialect "(atoi \"99999999999999999999\")")))
+    (is (eql -4294967296 (%int-width dialect "(atoi \"-4294967296\")")))
+    (is (string= "2684354560"
+                 (autolisp-string-value (%int-width dialect "(itoa (* 10 268435456))"))))
+    (is (eql 1 (%int-width dialect "(vle-int64to32 (1+ (* 65536 65536)))")))
+    (is (eql -1610612736 (%int-width dialect "(vle-int64to32 (* 10 268435456))")))
+    (is (string= "-1610612736"
+                 (autolisp-string-value (%int-width dialect "(vle-itoa32 (* 10 268435456))"))))
+    (is (string= "INT" (string-upcase
+                        (autolisp-symbol-name (%int-width dialect "(type (* 10 268435456))")))))))
+
+(test atoi-saturates-at-the-dialect-width
+  "ATOI used to return an integer no AutoLISP operation could print."
+  (is (eql 2147483647 (%int-width 'autocad-2026 "(atoi \"2147483648\")")))
+  (is (eql -2147483648 (%int-width 'autocad-2026 "(atoi \"-99999999999\")")))
+  (is (eql 2147483648 (%int-width 'bricscad-v26 "(atoi \"2147483648\")"))))
+
 (test m3a-vle-rounding
   "CEILING / FLOOR / ROUND / ROUNDTO match their spec descriptions."
   (reset-autolisp-symbol-table)

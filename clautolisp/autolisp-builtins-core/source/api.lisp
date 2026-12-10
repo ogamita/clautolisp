@@ -2257,10 +2257,44 @@ forms (autolisp-spec ch. 16, \"OPEN External-Format Argument\"):
       (autolisp-true)
       nil))
 
-(defun arithmetic-result (value)
+;;; Integer width (deferred-bricscad-64-bit-integers). AutoCAD's integers
+;;; are 32-bit; BricsCAD x64's are 64-bit, and what happens past 64 bits
+;;; depends on the operator. Measured on BricsCAD V25 (Windows) and V26
+;;; (macOS), identical on every case (probes/sources/probe-int64.lsp,
+;;; 2026-12-10); the V27 DevRef reads the same:
+;;;   + - 1+ 1- abs  overflow -> a real
+;;;   * /            wrap (two's complement, 64-bit)
+;;;   rem            through a double: (rem 9223372036854775807 10) = -8
+;;;   expt fix       still 32-bit: an integer only within int32, else a real
+;;;   atoi           saturates at +/-(2^63-1)
+;;;   lsh boole      32-bit: the low 32 bits, the result sign-extended
+;;;   logand logior ~ gcd min max itoa  64-bit
+
+(defparameter +int64-min+ (- (ash 1 63)))
+(defparameter +int64-max+ (1- (ash 1 63)))
+
+(defun %wrap-signed (value bits)
+  "VALUE reduced to a signed BITS-bit integer, two's complement."
+  (let ((low (ldb (byte bits 0) value)))
+    (if (logbitp (1- bits) low)
+        (- low (ash 1 bits))
+        low)))
+
+(defun %integer-bits ()
+  (current-integer-bits))
+
+(defun arithmetic-result (value &optional (on-64-bit-overflow :real))
+  "VALUE as an AutoLISP number. An integer outside the dialect's width
+signals :integer-overflow under 32 bits; under 64 bits (BricsCAD) it
+becomes a real (ON-64-BIT-OVERFLOW :real, as + and 1+ do) or wraps
+(:wrap, as * does)."
   (cond
     ((typep value '(signed-byte 32))
      value)
+    ((and (integerp value) (= 64 (%integer-bits)))
+     (cond ((typep value '(signed-byte 64)) value)
+           ((eq on-64-bit-overflow :wrap) (%wrap-signed value 64))
+           (t (coerce value 'double-float))))
     ((integerp value)
      (signal-builtin-argument-error
       :integer-overflow
@@ -2282,7 +2316,8 @@ forms (autolisp-spec ch. 16, \"OPEN External-Format Argument\"):
 (defun builtin-* (&rest arguments)
   (dolist (argument arguments)
     (require-number argument "*"))
-  (arithmetic-result (apply #'* arguments)))
+  ;; BricsCAD: (* 4294967296 4294967296) = 0 -- * wraps where + goes real.
+  (arithmetic-result (apply #'* arguments) :wrap))
 
 (defun builtin-- (first-number &rest more-numbers)
   (require-number first-number "-")
@@ -2313,7 +2348,8 @@ forms (autolisp-spec ch. 16, \"OPEN External-Format Argument\"):
           (all-integer
            (arithmetic-result
             (reduce (lambda (a b) (truncate a b))
-                    more-numbers :initial-value first-number)))
+                    more-numbers :initial-value first-number)
+            :wrap))
           (t
            (arithmetic-result (apply #'/ first-number more-numbers))))
       (division-by-zero ()
@@ -2341,14 +2377,30 @@ forms (autolisp-spec ch. 16, \"OPEN External-Format Argument\"):
   (arithmetic-result (apply #'min first-number more-numbers)))
 
 (defun require-int32 (object operator-name)
-  (unless (typep object '(signed-byte 32))
+  "OBJECT, when it is an AutoLISP integer of the dialect's width: 32-bit,
+or 64-bit under BricsCAD (deferred-bricscad-64-bit-integers). The name is
+historical; an operator that works on 32 bits whatever the width (LSH,
+BOOLE, the VLE-*32 helpers) reduces the value itself."
+  (unless (or (typep object '(signed-byte 32))
+              (and (typep object '(signed-byte 64)) (= 64 (%integer-bits))))
     (signal-builtin-argument-error
      :invalid-integer-argument
      operator-name
-     "~A expects a 32-bit AutoLISP integer, got ~S."
+     "~A expects a ~D-bit AutoLISP integer, got ~S."
      operator-name
+     (%integer-bits)
      object))
   object)
+
+(defun %int64-through-double (n)
+  "N as BricsCAD's REM sees it: converted to a double, then back to a
+64-bit integer the x86-64 way (out of range -> INT64_MIN). Exact below
+2^53; (rem 9223372036854775807 10) is -8 on V25 and V26 because the
+dividend becomes 2^63, which converts to INT64_MIN."
+  (let ((d (coerce n 'double-float)))
+    (if (or (>= d 9.223372036854775808d18) (< d -9.223372036854775808d18))
+        +int64-min+
+        (truncate d))))
 
 (defun builtin-rem (&rest numbers)
   ;; AutoLISP REM takes integer OR real operands and is variadic, reduced
@@ -2369,6 +2421,9 @@ forms (autolisp-spec ch. 16, \"OPEN External-Format Argument\"):
       (cond
         ((null numbers)        (arithmetic-result 0))
         ((null (cdr numbers))  (arithmetic-result (car numbers)))
+        ((and (every #'integerp numbers) (= 64 (%integer-bits)))
+         (arithmetic-result
+          (reduce #'rem (mapcar #'%int64-through-double numbers))))
         (t                     (arithmetic-result (reduce #'rem numbers))))
     (division-by-zero ()
       (signal-builtin-host-error
@@ -2408,9 +2463,20 @@ forms (autolisp-spec ch. 16, \"OPEN External-Format Argument\"):
   (arithmetic-result (apply #'logior first-integer more-integers)))
 
 (defun builtin-lsh (integer count)
-  (arithmetic-result
-   (ash (require-int32 integer "LSH")
-        (require-int32 count "LSH"))))
+  (require-int32 integer "LSH")
+  (require-int32 count "LSH")
+  (if (= 64 (%integer-bits))
+      ;; BricsCAD (V25 / V26): a 32-bit shift whatever the width -- the low
+      ;; 32 bits, the count modulo 32, a logical right shift, the result
+      ;; sign-extended: (lsh 1 31) = -2147483648, (lsh 1 32) = 1,
+      ;; (lsh -1 -1) = 2147483647, (lsh 4294967296 -1) = 0.
+      (let ((bits (ldb (byte 32 0) integer))
+            (shift (mod (abs count) 32)))
+        (%wrap-signed (if (minusp count)
+                          (ash bits (- shift))
+                          (ash bits shift))
+                      32))
+      (arithmetic-result (ash integer count))))
 
 (defun builtin-strcat (&rest strings)
   (make-autolisp-string
@@ -4041,7 +4107,17 @@ says -- or an AutoLISP error when the policy is to signal."
                    scaled))))))))))
 
 (defun builtin-atoi (string)
-  (parse-autolisp-integer (autolisp-string-value (require-string string "ATOI"))))
+  ;; The digits saturate at the dialect's width, as C strtol / strtoll do:
+  ;; BricsCAD (64-bit) measured (atoi "99999999999999999999") =
+  ;; 9223372036854775807 (V25 / V26, probe-int64).
+  ;;; SPEC-UNCERTAIN: AutoCAD's 32-bit saturation is inferred (strtol on a
+  ;;;   32-bit long), not measured; it used to return an integer no
+  ;;;   AutoLISP operation could print.
+  (let ((value (parse-autolisp-integer
+                (autolisp-string-value (require-string string "ATOI")))))
+    (if (= 64 (%integer-bits))
+        (max +int64-min+ (min +int64-max+ value))
+        (max (- (ash 1 31)) (min (1- (ash 1 31)) value)))))
 
 (defun %atof-hex-float (text)
   "The value of TEXT's leading C99 hexadecimal-floating constant, as C strtod
@@ -4557,17 +4633,26 @@ two answers are not portable.~%"
   (relational-order-p arguments :>= ">="))
 
 (defun builtin-abs (object)
-  (abs (require-number object "ABS")))
+  ;; (abs most-negative): no integer to hold it -- a real under 64 bits,
+  ;; the overflow error under 32.
+  (arithmetic-result (abs (require-number object "ABS"))))
 
 (defun builtin-fix (object)
-  (let ((value (truncate (require-number object "FIX"))))
-    (unless (typep value '(signed-byte 32))
-      (signal-builtin-argument-error
-       :integer-overflow
-       "FIX"
-       "FIX result is outside the AutoLISP 32-bit integer range: ~S."
-       value))
-    value))
+  (let* ((number (require-number object "FIX"))
+         (value (truncate number)))
+    (cond
+      ((typep value '(signed-byte 32)) value)
+      ((= 64 (%integer-bits))
+       ;; BricsCAD V25 / V26: FIX stays 32-bit -- (fix 1e10) is
+       ;; 10000000000.0, the truncated REAL (probe-int64). An integer
+       ;; argument is already what FIX returns.
+       (if (integerp number) number (coerce value 'double-float)))
+      (t
+       (signal-builtin-argument-error
+        :integer-overflow
+        "FIX"
+        "FIX result is outside the AutoLISP 32-bit integer range: ~S."
+        value)))))
 
 (defun builtin-float (object)
   (coerce (require-number object "FLOAT") 'double-float))
@@ -4739,7 +4824,11 @@ two answers are not portable.~%"
     (arithmetic-result
      (if (and (integerp base) (integerp power)
               (not (minusp power))
-              (integerp result))
+              (integerp result)
+              ;; BricsCAD (64-bit): EXPT still promotes past int32 --
+              ;; (expt 2 31) is 2147483648.0 on V25 and V26 (probe-int64).
+              (or (typep result '(signed-byte 32))
+                  (/= 64 (%integer-bits))))
          result
          (coerce result 'double-float)))))
 
@@ -4836,6 +4925,10 @@ two answers are not portable.~%"
   (let ((selector (require-int32 op "BOOLE")))
     (dolist (argument arguments)
       (require-int32 argument "BOOLE"))
+    ;; BricsCAD (64-bit): BOOLE stays 32-bit -- (boole 6 4294967296 1) is 1
+    ;; on V25 and V26 (probe-int64): each operand's low 32 bits.
+    (when (= 64 (%integer-bits))
+      (setf arguments (mapcar (lambda (n) (%wrap-signed n 32)) arguments)))
     (case selector
       (1 (arithmetic-result (apply #'logand -1 arguments)))      ; AND
       (6 (arithmetic-result (apply #'logxor 0 arguments)))       ; XOR
@@ -6440,7 +6533,9 @@ follows the current CL *package*); an object already an AutoLISP value is
 returned as-is; anything else is a CL error."
   (typecase value
     (null    nil)
-    (integer (if (typep value '(signed-byte 32))
+    (integer (if (or (typep value '(signed-byte 32))
+                     (and (typep value '(signed-byte 64))
+                          (= 64 (%integer-bits))))
                  value
                  (error "CLAL-COMMON-LISP: integer ~A is out of the AutoLISP range."
                         value)))
@@ -10587,7 +10682,7 @@ table -- which it was, on every predicate and every relational operator."
   (autolisp-true-symbol))
 
 (defun builtin-vle-integerp (x)
-  (if (typep x '(signed-byte 32)) (autolisp-true) nil))
+  (if (typep x '(signed-byte 64)) (autolisp-true) nil))
 
 (defun builtin-vle-realp (x)
   (if (typep x 'double-float) (autolisp-true) nil))
