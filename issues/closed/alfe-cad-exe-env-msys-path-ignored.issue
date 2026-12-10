@@ -1,10 +1,10 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: alfe-cad-exe-env-msys-path-ignored — alfe silently ignores a $BRICSCAD_EXE it cannot open and runs another BricsCAD
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: bug
 #+DEPENDS: -
-#+BRANCH: -
+#+BRANCH: bricscad-v27-issues
 #+DATE: 2026-12-10
 
 * Context
@@ -34,3 +34,18 @@ used for the V27 probe runs, bricscad-v27 branch).
 BRICSCAD_EXE="/c/Program Files/Bricsys/BricsCAD V27 en_US/bricscad.exe"
 runs that program; BRICSCAD_EXE=/nonexistent fails with the variable
 named; a test for each in backend-cad-tests.lisp.
+
+* Resolution
+Fixed in alfe 2.4.48 (bricscad-v27-issues, 2026-12-10).
+ENV-BINARY (backend-cad-common.lisp) now
+1. reads the variable through NATIVE-WINDOWS-PATH on Windows: /c/x,
+   /cygdrive/c/x and /c become C:/x and C:/, as cygpath -m would; any
+   other spelling is left alone;
+2. when given the backend (BRICSCAD_EXE, AUTOCAD_EXE and
+   AUTOCAD_ACCORECONSOLE pass it), signals BACKEND-NOT-AVAILABLE with code
+   :no-binary -- "$BRICSCAD_EXE is set to ..., which names no file (read
+   as ...)" -- instead of returning NIL, so DETECT no longer falls through
+   to another installed CAD. An unset or empty variable still means
+   "auto-detect".
+Tests: native-windows-path-translates-msys-drive-spellings and
+bricscad-detect-with-unusable-env-var-names-it (backend-cad-tests.lisp).

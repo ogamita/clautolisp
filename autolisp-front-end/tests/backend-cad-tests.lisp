@@ -190,6 +190,30 @@ not 'recognise the binary'."
                        (alfe.backend.bricscad:bricscad-backend-executable-path
                         backend))))))))
 
+(test native-windows-path-translates-msys-drive-spellings
+  "alfe-cad-exe-env-msys-path-ignored: /c/... and /cygdrive/c/... are C:/...."
+  (flet ((n (s) (alfe.backend.cad-common:native-windows-path s)))
+    (is (string= "C:/Program Files/Bricsys/BricsCAD V27 en_US/bricscad.exe"
+                 (n "/c/Program Files/Bricsys/BricsCAD V27 en_US/bricscad.exe")))
+    (is (string= "D:/x/y.exe" (n "/cygdrive/d/x/y.exe")))
+    (is (string= "C:/" (n "/c")))
+    (is (string= "C:/already/native.exe" (n "C:/already/native.exe")))
+    (is (string= "/usr/bin/true" (n "/usr/bin/true")))
+    (is (string= "/cd/x" (n "/cd/x")))))
+
+(test bricscad-detect-with-unusable-env-var-names-it
+  "alfe-cad-exe-env-msys-path-ignored: a $BRICSCAD_EXE naming no file is a
+:no-binary error naming the variable, never a silent fallback onto another
+installed BricsCAD."
+  (with-env ("BRICSCAD_EXE" "/nonexistent/clal-probe/bricscad")
+    (let ((backend (alfe.backend.bricscad:make-bricscad-backend)))
+      (handler-case
+          (progn (alfe.backend:detect backend)
+                 (fail "DETECT accepted an unusable $BRICSCAD_EXE"))
+        (alfe.error:backend-not-available (e)
+          (is (eq :no-binary (alfe.error:backend-error-code e)))
+          (is (search "$BRICSCAD_EXE" (alfe.error:backend-error-message e))))))))
+
 (test bricscad-detect-without-binary-signals-not-available
   "With no binary on disk and no env var, DETECT signals
 BACKEND-NOT-AVAILABLE. Skipped if a real BricsCAD install happens

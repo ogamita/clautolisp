@@ -1,0 +1,34 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-vle-entget-and-getgeomextents-stubs — vle-entget takes (code ename) on BricsCAD; vle-getgeomextents is a NIL stub
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-10
+
+* Context
+Measured on BricsCAD V27.1.07 Windows (probes/sources/probe-vle-more.lsp,
+2026-12-10), while resolving deferred-bricscad-predefined-operators-missing:
+
+- =(vle-entgetold ename)= is "too few / too many arguments", and
+  =(vle-entgetold ename '("*"))= is "bad argument type <Entity name>;
+  expected <INTEGER> at [vle-entget]": BricsCAD's vle-entget (which
+  vle-entgetold delegates to) takes two arguments, an integer first --
+  presumably =(vle-entget code ename)=. The spec (from the V26 DevRef
+  catalogue page) and clautolisp have =(vle-entget ename)=, a stub that
+  returns NIL.
+- =(vle-getgeomextents circle)= is =((3.0 3.0 0.0) (7.0 7.0 0.0))= for a
+  circle of radius 2 at (5 5 0); clautolisp's vle-getgeomextents is still
+  a stub returning NIL (vle-getboundingbox, new in 2.4.48, gives the box).
+
+* Proposal
+Probe vle-entget's two-argument form (what it returns for a present and
+an absent group code, a multi-occurrence code such as 10 on an
+LWPOLYLINE), then implement vle-entget / vle-entgetold on HOST-ENTGET
+and vle-getgeomextents on the GetBoundingBox path; fix the spec's
+Syntax line.
+
+* Acceptance criteria
+vle-entget, vle-entgetold and vle-getgeomextents return what BricsCAD
+returns on the probe, with a test each.

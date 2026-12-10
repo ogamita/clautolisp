@@ -624,10 +624,31 @@ cador approximates from the stored groups (deferred-spec-research)."
                                      (+ ay (+ (* lx s) (* ly c)))
                                      az)
                                points)))))))
+             (circle-box (e)
+               ;; A CIRCLE is its centre +/- r * sqrt(1 - n_i^2) on each
+               ;; axis i of its unit normal n: ((3 3 0) (7 7 0)) for r 2 at
+               ;; (5 5 0), as BricsCAD's vle-getboundingbox gives it
+               ;; (probe-vle-more.lsp, V27.1.07). The centre is taken as
+               ;; WCS, exact for the usual world-Z normal (SPEC-UNCERTAIN
+               ;; for a tilted circle, whose 10 group is in OCS).
+               (let ((centre (%entity-group-value e 10))
+                     (r (%entity-group-value e 40))
+                     (n (or (%entity-group-value e 210) '(0.0d0 0.0d0 1.0d0))))
+                 (when (and (consp centre) (realp r))
+                   (let* ((len (sqrt (reduce #'+ (mapcar (lambda (c) (* c c)) n))))
+                          (extents (mapcar (lambda (c)
+                                             (let ((u (if (plusp len) (/ c len) 0)))
+                                               (* r (sqrt (max 0 (- 1 (* u u)))))))
+                                           n))
+                          (centre (list (first centre) (second centre)
+                                        (or (third centre) 0.0d0))))
+                     (push (mapcar #'- centre extents) points)
+                     (push (mapcar #'+ centre extents) points)))))
              (collect-entity (e)
-               (if (member (entity-handle-kind e) '(:text :attrib :attdef))
-                   (text-box e (entity-handle-kind e))
-                   (dolist (p (entity-points e)) (push p points)))
+               (case (entity-handle-kind e)
+                 ((:text :attrib :attdef) (text-box e (entity-handle-kind e)))
+                 (:circle (circle-box e))
+                 (t (dolist (p (entity-points e)) (push p points))))
                ;; MTEXT (TEXT / ATTRIB / ATTDEF have their measured box
                ;; above): extend the box by the text height in the
                ;; direction the VERTICAL JUSTIFICATION dictates -- a
