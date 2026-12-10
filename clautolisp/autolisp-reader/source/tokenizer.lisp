@@ -3,6 +3,29 @@
 (defconstant +int32-min+ -2147483648)
 (defconstant +int32-max+ 2147483647)
 
+(defvar *integer-bits-resolver* nil
+  "NIL, or a function of no argument returning 32 or 64: the integer width
+a reader-options without an explicit INTEGER-BITS reads literals with. The
+runtime installs one answering the current dialect.")
+
+(defun reader-integer-bits (options)
+  "The integer width (32 or 64) OPTIONS reads integer literals with."
+  (or (reader-options-integer-bits options)
+      (and *integer-bits-resolver*
+           (let ((bits (ignore-errors (funcall *integer-bits-resolver*))))
+             (and (member bits '(32 64)) bits)))
+      32))
+
+(defun integer-literal-in-range-p (value bits)
+  "Whether an integer literal VALUE is read as an integer under BITS.
+32: the signed 32-bit range. 64: magnitude at most 2^63-1 -- BricsCAD V25
+(Windows) and V26 (macOS) read 9223372036854775807 as an integer but both
+9223372036854775808 and -9223372036854775808 as reals (probe-int64,
+2026-12-10): the literal's magnitude is read, then negated."
+  (if (= bits 64)
+      (<= (abs value) (1- (ash 1 63)))
+      (<= +int32-min+ value +int32-max+)))
+
 (defun line-break-char-p (ch)
   "LF, or a lone CR: NORMALIZE-LINE-ENDINGS has already turned every CR LF
 into LF, and keeps a lone CR for SCAN-STRING-LITERAL to decide on."
@@ -429,7 +452,8 @@ can capture them as doc-strings for the next form."
     (cond
       ((strict-integer-lexeme-p lexeme)
        (let ((integer-value (parse-integer lexeme)))
-         (if (<= +int32-min+ integer-value +int32-max+)
+         (if (integer-literal-in-range-p integer-value
+                                         (reader-integer-bits options))
              (values
               (make-token
                :kind :integer
@@ -452,7 +476,8 @@ can capture them as doc-strings for the next form."
                     :severity :warning
                     :code :integer-overflow-read-as-real
                     :message
-                    "Integer-shaped token is outside signed 32-bit range and was read as a real."
+                    (format nil "Integer-shaped token is outside the signed ~D-bit range and was read as a real."
+                            (reader-integer-bits options))
                     :span span))
                   '())))))
       ((strict-real-lexeme-p lexeme)

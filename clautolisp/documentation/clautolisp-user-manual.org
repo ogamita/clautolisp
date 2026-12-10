@@ -976,6 +976,23 @@ operator under its ~*** clautolisp~ note.
   show the new value at once, as BricsCAD does; the others the old one
   until the drawing is saved, as AutoCAD does. Group 72 is 1000 under
   AutoCAD, 100 under BricsCAD.
+- *Integer width.* Under the ~bricscad*~ dialects integers are 64-bit, as on
+  BricsCAD x64 (V25 on Windows and V26 on macOS measured identically by
+  ~probes/sources/probe-int64.lsp~; the Bricsys reference says the same up
+  to V27): ~(* 10 268435456)~ is ~2684354560~ and a literal up to
+  ~9223372036854775807~ reads as an ~INT~ (beyond it, or ~-9223372036854775808~,
+  as a ~REAL~). Each operator leaves the 64-bit range as BricsCAD does:
+  ~+~ ~-~ ~1+~ ~1-~ ~abs~ return a real; ~*~ and integer ~/~ wrap
+  (~(* 4294967296 4294967296)~ is ~0~); ~rem~ converts its operands through a
+  double (~(rem 9223372036854775807 10)~ is ~-8~). ~expt~ and ~fix~ still
+  return an integer only within the 32-bit range (~(expt 2 31)~ is
+  ~2147483648.0~, ~(fix 1e10)~ is ~10000000000.0~); ~lsh~ and ~boole~ work on
+  the low 32 bits (~(lsh 1 32)~ is ~1~); ~logand~, ~logior~, =~=, ~gcd~,
+  ~min~ / ~max~, ~itoa~, ~vle-int64to32~ and ~vle-itoa32~ take all 64 bits.
+  Every other dialect keeps AutoCAD's 32-bit integers, and an integer result
+  outside them is an error. ~atoi~ saturates at the width:
+  ~(atoi "99999999999999999999")~ is ~9223372036854775807~ under BricsCAD,
+  ~2147483647~ otherwise.
 - *How a real prints.* ~prin1~ / ~princ~ / ~print~ / ~vl-prin1-to-string~ /
   ~vl-princ-to-string~ spell a real as the dialect's product does, as
   measured: the ~autocad-*~ dialects with six significant digits (~0.333333~,

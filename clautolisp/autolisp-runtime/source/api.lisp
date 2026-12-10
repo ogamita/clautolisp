@@ -678,6 +678,21 @@ subsequent dialect-sensitive operation."
             (clautolisp.autolisp-runtime.internal::evaluation-context-session context)))
       (clautolisp.autolisp-reader:autolisp-dialect-strict)))
 
+(defun current-integer-bits (&optional (context (current-evaluation-context)))
+  "The integer width of the active dialect: 64 under BricsCAD (x64), 32
+otherwise (deferred-bricscad-64-bit-integers). The runtime REPRESENTS any
+(signed-byte 64) as an INT under every dialect; this width only decides what
+the reader and the arithmetic PRODUCE, so a 32-bit dialect never makes one."
+  (let ((dialect (ignore-errors (current-evaluation-dialect context))))
+    (if dialect
+        (clautolisp.autolisp-reader:autolisp-dialect-integer-bits dialect)
+        32)))
+
+;;; Every read whose options leave INTEGER-BITS unset -- READ, LOAD, the
+;;; CLI's entry file -- reads integer literals at the active dialect's width.
+(clautolisp.autolisp-reader:install-reader-integer-bits-resolver
+ (lambda () (current-integer-bits)))
+
 (defun current-evaluation-dialect-name (&optional (context (current-evaluation-context)))
   "The keyword name of the active dialect (:strict, :autocad-2026,
 :bricscad-v26, :clautolisp, :lax, ...), or NIL when it cannot be
@@ -1771,7 +1786,7 @@ binding. A no-op when SYMBOL has no namespace cell yet."
 
 (defun runtime-value-p (object)
   (or (null object)
-      (typep object '(signed-byte 32))
+      (typep object '(signed-byte 64))
       (typep object 'double-float)
       (consp object)
       (typep object 'clautolisp.autolisp-runtime.internal::autolisp-symbol)
@@ -4732,7 +4747,7 @@ the identity environment and the mapping layer short-circuits."
 
 (defun self-evaluating-runtime-value-p (object)
   (or (null object)
-      (typep object '(signed-byte 32))
+      (typep object '(signed-byte 64))
       (typep object 'double-float)
       (typep object 'autolisp-string)
       (typep object 'autolisp-file)
@@ -5087,7 +5102,7 @@ AutoLISP 2D/3D points)."
        (let ((length (list-length value)))     ; nil on dotted/circular
          (and length (<= 2 length 3)))
        (every (lambda (element)
-                (or (typep element '(signed-byte 32))
+                (or (typep element '(signed-byte 64))
                     (typep element 'double-float)))
               value)))
 
@@ -5098,7 +5113,7 @@ no command-input reading (nil, symbols, nested lists, functions, …)."
   (cond
     ((typep value 'autolisp-string)
      (autolisp-string-value value))
-    ((or (typep value '(signed-byte 32))
+    ((or (typep value '(signed-byte 64))
          (typep value 'double-float))
      (format-command-number value))
     ((command-point-p value)
@@ -5234,7 +5249,7 @@ COMMAND-S special forms and the VL-CMDF builtin."
   "Signal unless COUNT is a valid REPEAT count; return the number of
 iterations. The count check and its diagnostic in one place, for the
 interpreter and for compiled code."
-  (unless (typep count '(signed-byte 32))
+  (unless (typep count '(signed-byte 64))
     (signal-autolisp-runtime-error
      :invalid-repeat-count
      "REPEAT count must evaluate to an integer, got ~S."
@@ -5916,7 +5931,7 @@ forms have unevaluated operands it must not instrument (spec §5.3)."
 (defun autolisp-type (object)
   (cond
     ((null object) nil)
-    ((typep object '(signed-byte 32))
+    ((typep object '(signed-byte 64))
      (intern-autolisp-symbol "INT"))
     ((typep object 'double-float)
      (intern-autolisp-symbol "REAL"))

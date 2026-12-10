@@ -148,6 +148,17 @@ PRODUCT/PLATFORM/VERSION; returns (values VALUE FOUNDP)."
   (clautolisp.autolisp-reader.internal::dialect-feature
    feature product platform version))
 
+(defun autolisp-dialect-integer-bits (dialect)
+  (clautolisp.autolisp-reader.internal::autolisp-dialect-integer-bits dialect))
+
+(defun reader-options-integer-bits (options)
+  (clautolisp.autolisp-reader.internal::reader-options-integer-bits options))
+
+(defun install-reader-integer-bits-resolver (function)
+  "Make FUNCTION (no argument -> 32 or 64) the integer width of every read
+whose options leave INTEGER-BITS unset. NIL restores the 32-bit default."
+  (setf clautolisp.autolisp-reader.internal::*integer-bits-resolver* function))
+
 (defun dialect-feature-for (dialect feature)
   "DIALECT-FEATURE keyed off a DIALECT descriptor's facets."
   (clautolisp.autolisp-reader.internal::dialect-feature-for dialect feature))

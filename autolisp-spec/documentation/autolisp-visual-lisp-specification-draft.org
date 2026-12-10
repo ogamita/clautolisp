@@ -674,7 +674,7 @@ AutoLISP recognises two numeric types: *integer* and *real* (IEEE-754 double-pre
 - ~(/ INT 0)~ — signals *divide by zero*.
 - ~(/ REAL 0.0)~ — undefined-behaviour territory on some hosts (BricsCAD V26 / macOS aborts the application); programs must avoid it.
 
-Integer width on modern AutoLISP is at least 64 bits in BricsCAD V26: ~(+ 2147483640 100) = 2147483740~ exceeds the historical 31-bit range without promotion or overflow. AutoCAD's per-version width remains 32-bit signed int historically; verification against AutoCAD 2026 is deferred (no licensed seat available).
+Integer width is 64 bits (signed) on BricsCAD x64, V25 and V26 measured identically on Windows and macOS (probes/sources/probe-int64.lsp, 2026-12-10); the Bricsys reference says "BricsCAD x64 allows 64 bit integers" up to V27. AutoCAD's integers are 32-bit signed. Under 64 bits, each operator leaves the range its own way: ~+~ ~-~ ~1+~ ~1-~ ~abs~ return a real; ~*~ and integer ~/~ wrap (~(* 4294967296 4294967296) = 0~); ~rem~ converts its operands through a double (~(rem 9223372036854775807 10) = -8~); ~expt~ and ~fix~ return an integer only within the 32-bit range (~(expt 2 31) = 2147483648.0~); ~lsh~ and ~boole~ work on the low 32 bits (~(lsh 1 32) = 1~); ~logand~, ~logior~, =~=, ~gcd~, ~min~, ~max~ and ~itoa~ take all 64 bits; ~atoi~ saturates at 2^63-1. An integer literal beyond 2^63-1, and ~-9223372036854775808~ itself, reads as a real.
 
 Floating-point underflow goes to ~0.0~ rather than to a denormal indicator: ~(* 1.0e-300 1.0e-300) = 0.0~.
 

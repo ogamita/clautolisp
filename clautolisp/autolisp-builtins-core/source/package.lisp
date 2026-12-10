@@ -4,6 +4,7 @@
                 #:aci-palette-lookup
                 #:aci-hue-ring-rgb
                 #:aci-nearest-index
+                #:current-integer-bits
                 #:autolisp-catch-all-error
                 #:autolisp-catch-all-error-message
                 #:blackboard-ref
