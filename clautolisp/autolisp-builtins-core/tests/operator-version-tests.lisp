@@ -37,6 +37,10 @@
   (is (search "removed in BricsCAD V26"
               (%version-notice :bricscad-v26 "(mod 7 3)")))
   (is (not (search "[version-operator]" (%version-notice :bricscad-v25 "(mod 7 3)"))))
+  ;; ... and V27.1.07 restored it (27.1.05 lacked it; V27 is its latest build).
+  (is (not (search "[version-operator]" (%version-notice :bricscad-v27 "(mod 7 3)"))))
+  (is (not (search "[version-operator]" (%version-notice :bricscad-v27 "(round 2.5)"))))
+  (is (search "removed in BricsCAD V26" (%version-notice :bricscad-v26 "(round 2.5)")))
   ;; BricsCAD V21 added VL-INFP.
   (is (not (search "[version-operator]" (%version-notice :bricscad-v26 "(vl-infp 1.0)"))))
   ;; A dialect without a version is never gated.

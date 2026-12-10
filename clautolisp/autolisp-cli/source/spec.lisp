@@ -510,7 +510,7 @@ specs without mutating the shared template."
     :environment :dialect
     :handler (lambda (opts value name)
                (declare (ignore value name))
-               (setf (cli-options-dialect opts) :bricscad-v26
+               (setf (cli-options-dialect opts) :bricscad-v27
                      (cli-options-backend opts) :bricscad)))
    (make-option-spec
     :longs '("--clautolisp") :shorts nil :takes-arg-p nil

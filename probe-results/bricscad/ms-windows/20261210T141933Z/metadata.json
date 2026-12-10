@@ -1,0 +1,10 @@
+{
+  "product": "bricscad",
+  "platform": "ms-windows",
+  "timestamp_utc": "20261210T141933Z",
+  "status": "completed",
+  "exit_code": 76,
+  "runner_template": "\"/opt/local/bin/alfe\" --no-init --bricscad --cad bricscad-v27-en_US --mode batch --timeout 180 -l __PROBE_FILE__",
+  "result_file": "probe-results/bricscad/ms-windows/20261210T141933Z/results.sexp",
+  "cad": "bricscad-v27-en_US 27.1.07"
+}

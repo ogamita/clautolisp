@@ -109,18 +109,18 @@
 ;;;
 ;;; BricsCAD stores what the variable can hold, and SETVAR still returns the
 ;;; value given (bricscad-setvar-integer-readback, probe-useri.lsp, V25 and
-;;; V26, 2026-12-10). A 16-bit variable keeps the low 16 bits, then the range
-;;; applies; a 32-bit one the low 32 bits -- after the range check on V26,
-;;; before it on V25; a real goes through a 32-bit conversion first, an
+;;; V27 Windows, V26 macOS, 2026-12-10). A 16-bit variable keeps the low 16 bits, then the range
+;;; applies; a 32-bit one the low 32 bits -- after the range check on macOS,
+;;; before it on Windows; a real goes through a 32-bit conversion first, an
 ;;; out-of-range one becoming -2147483648 (low 16 bits: 0), and is refused by
 ;;; a 32-bit variable. The width: the range when there is one (MAXHATCH,
 ;;; typed :SHORT, is 100..10000000 and keeps 70000), else :SHORT, else the
 ;;; measured *SYSVAR-16-BIT-INTEGERS*, else 32; WARNINGMESSAGES is 64-bit
-;;; from V26. Every stored value that differs from the one given draws
+;;; on macOS. Every stored value that differs from the one given draws
 ;;; [setvar-readback-differs].
 ;;; SPEC-UNCERTAIN: an unranged :INTEGER variable is taken as 32-bit; AUNITS
 ;;;   and MAXSORT, typed :INTEGER, measured 16-bit, so others may be too.
-;;;   HPMAXLINES ignores every SETVAR on V25 and V26 (not modelled).
+;;;   HPMAXLINES ignores every SETVAR on V25, V26 and V27 (not modelled).
 
 (defvar *sysvar-range-table* nil
   "NAME -> (LO HI DOCUMENTED-ONLY-P) for the AutoCAD rules and the BricsCAD

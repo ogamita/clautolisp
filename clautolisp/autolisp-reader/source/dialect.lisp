@@ -190,6 +190,25 @@
    :default-source-encoding :utf-8
    :default-file-encoding   :utf-8))
 
+(defparameter *autolisp-dialect-bricscad-v27*
+  ;; BricsCAD V27 (27.1.05 fr_FR and 27.1.07 en_US measured on Windows,
+  ;; 2026-12-10). The reader and runtime knobs are V26's; what differs
+  ;; between versions lives in the feature / version matrix below.
+  (make-autolisp-dialect
+   :name :bricscad-v27
+   :product :bricscad
+   :platform :windows
+   :version 27
+   :token-mode :lax
+   :extended-string-escapes-p t
+   :warn-on-integer-overflow-p t
+   :canonical-case :upcase
+   :hex-float-atof-p t
+   :open-ccs-mode-p t
+   :unbound-variable-mode :silent-nil
+   :default-source-encoding :utf-8
+   :default-file-encoding   :utf-8))
+
 (defparameter *autolisp-dialect-bricscad-v25*
   ;; BricsCAD V25 currently mirrors V26 exactly — no AutoLISP-surface
   ;; divergence has been product-tested between the two yet. Kept as a
@@ -266,7 +285,8 @@
         (cons :autocad       *autolisp-dialect-autocad-2026*)   ; alias -> last known
         (cons :bricscad-v25  *autolisp-dialect-bricscad-v25*)
         (cons :bricscad-v26  *autolisp-dialect-bricscad-v26*)
-        (cons :bricscad      *autolisp-dialect-bricscad-v26*)   ; alias -> last known
+        (cons :bricscad-v27  *autolisp-dialect-bricscad-v27*)
+        (cons :bricscad      *autolisp-dialect-bricscad-v27*)   ; alias -> last known
         (cons :clautolisp    *autolisp-dialect-clautolisp*)
         (cons :lax           *autolisp-dialect-lax*)))
 
@@ -277,7 +297,7 @@
   ;; An unversioned vendor name maps to the last known version.
   '(:strict
     :autocad-2022 :autocad-2026 :autocad :autocad-mac
-    :bricscad-v25 :bricscad-v26 :bricscad :bricscad-mac :bricscad-linux
+    :bricscad-v25 :bricscad-v26 :bricscad-v27 :bricscad :bricscad-mac :bricscad-linux
     :clautolisp
     :lax)
   "Ordered list of selectable dialect-name keywords (strict first, lax
@@ -322,7 +342,7 @@ and/or a version (`autocad-2027', `autocad-mac-2027',
 ;;;; still resolve through *autolisp-named-dialects* first, unchanged.
 
 (defparameter *autolisp-dialect-latest-version*
-  '((:autocad . 2026) (:bricscad . 26))
+  '((:autocad . 2026) (:bricscad . 27))
   "The `latest known' release per product, used when --dialect names a
 bare product (or a platform variant) without a version. Bump these as
 newer AutoCAD / BricsCAD releases are characterised. AutoCAD 2026 is
@@ -339,7 +359,7 @@ not shift.")
 dialect inherits (the latest-known windows descriptor for that product)."
   (ecase product
     (:autocad  *autolisp-dialect-autocad-2026*)
-    (:bricscad *autolisp-dialect-bricscad-v26*)))
+    (:bricscad *autolisp-dialect-bricscad-v27*)))
 
 (defun %split-on-dash (string)
   (loop with start = 0
@@ -483,14 +503,32 @@ platform+version spelling (dialect-platform-version-axis.issue):
     ;; 2026-12-10). No sysvar switches it; there is no x86 BricsCAD dialect.
     (:integer-bits :autocad  t nil 32)
     (:integer-bits :bricscad t nil 64)
-    ;; SETVAR of a 32-bit integer system variable with a range: V25 wraps
-    ;; the value to 32 bits before the range check, V26 checks the value
-    ;; given -- (setvar "HPOBJWARNING" 4294967297) is 1 on V25, refused on
-    ;; V26. WARNINGMESSAGES is 64-bit from V26 (probe-useri, 2026-12-10).
-    (:sysvar-long-wraps-before-range :bricscad t nil t)
-    (:sysvar-long-wraps-before-range :bricscad t 26  nil)
-    (:warningmessages-64-bit :bricscad t nil nil)
-    (:warningmessages-64-bit :bricscad t 26  t)
+    ;; SETVAR of a 32-bit integer system variable with a range: Windows
+    ;; wraps the value to 32 bits before the range check, macOS checks the
+    ;; value given -- (setvar "HPOBJWARNING" 4294967297) is 1 on V25 and
+    ;; V27 Windows, refused on V26 macOS. WARNINGMESSAGES is 64-bit on
+    ;; macOS only (probe-useri, 2026-12-10: V27.1.05 / 27.1.07 Windows
+    ;; answer exactly as V25 Windows).
+    (:sysvar-long-wraps-before-range :bricscad t      nil t)
+    (:sysvar-long-wraps-before-range :bricscad :macos nil nil)
+    (:warningmessages-64-bit :bricscad t      nil nil)
+    (:warningmessages-64-bit :bricscad :macos nil t)
+    ;; (- 0.0): macOS negates (-0.0), Windows computes 0 - x (+0.0, printed
+    ;; 0.0) -- V26 macOS vs V25 / V27 Windows (27.1.05, 27.1.07), where a
+    ;; literal -0.0 and (* -1.0 0.0) still print -0.0 (probe-getucs /
+    ;; probe-print-nil-zero, 2026-12-10).
+    (:unary-minus-negates-zero :bricscad t      nil nil)
+    (:unary-minus-negates-zero :bricscad :macos nil t)
+    ;; vle-atoi32 beyond 32 bits: Windows (V25.2.05, V27.1.05, V27.1.07)
+    ;; saturates to +/-2147483647, macOS (V26.2.07) wraps as the Bricsys
+    ;; documentation says (probe-int64, 2026-12-10).
+    (:vle-atoi32-wraps :bricscad t      nil nil)
+    (:vle-atoi32-wraps :bricscad :macos nil t)
+    ;; READ of a string whose first content is a comment: V25 / V26 return
+    ;; NIL, V27 (27.1.05 and 27.1.07) skips the comment, ; or ;| |;, and
+    ;; reads what follows -- (read ";| c |; 3") is 3 (probe-v27, 2026-12-10).
+    (:read-skips-leading-comment :bricscad t nil nil)
+    (:read-skips-leading-comment :bricscad t 27  t)
 ;; UTF-8 became the AutoLISP default source/file encoding in
     ;; AutoCAD 2025+ (autolisp-spec ch.7); earlier AutoCAD is legacy
     ;; single-byte. BricsCAD V25/V26 are UTF-8 throughout.

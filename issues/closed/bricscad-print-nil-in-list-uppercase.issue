@@ -1,10 +1,10 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: bricscad-print-nil-in-list-uppercase — BricsCAD prints NIL in capitals inside a list; clautolisp prints nil
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: divergence
 #+DEPENDS: -
-#+BRANCH: -
+#+BRANCH: bricscad-v27
 #+DATE: 2026-12-10
 
 * Context
@@ -23,3 +23,17 @@ the dotted / nested cases on BricsCAD first (probe), and whether V25 agrees.
 * Acceptance criteria
 =(vl-prin1-to-string (list nil t))= is "(NIL T)" under bricscad-v25 / v26 and
 "(nil T)" under autocad-*; tests per dialect.
+
+* Resolution (clautolisp 2.4.47 / alfe 2.4.47, 2026-12-10)
+Measured by probes/sources/probe-print-nil-zero.lsp on BricsCAD V26.2.07
+macOS, V25.2.05 Windows and V27.1.05 / 27.1.07 Windows -- all agree:
+- inside a list or a dotted pair, at any depth, every printer writes NIL:
+  =(NIL T)=, =(NIL . 1)=, =("x" NIL)=;
+- at top level VL-PRIN1-TO-STRING / VL-PRINC-TO-STRING give "nil", but
+  PRIN1 / PRINC / PRINT writing to a file write "NIL".
+AutoCAD keeps "nil" everywhere. clautolisp now prints so under every
+BricsCAD dialect (AUTOLISP-VALUE->STRING's IN-LIST-P / STREAM-P).
+SPEC-UNCERTAIN: PRIN1 / PRINC / PRINT were measured into a file; the
+terminal is taken to print the same. Tests:
+=bricscad-prints-nil-uppercase-inside-a-list=,
+=bricscad-prin1-of-nil-to-a-file-is-uppercase=.

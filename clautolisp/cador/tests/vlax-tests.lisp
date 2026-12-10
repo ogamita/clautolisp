@@ -1547,6 +1547,16 @@ entity; returns (values HATCH-DATA MOCK)."
       ;; One of the 26 rows both platforms agree on.
       (is (eql 251 (host-getvar mock "GRIDMAJORCOLOR"))))))
 
+(test bricscad-v27-factory-defaults
+  ;; V27.1.05 / 27.1.07 Windows changed INETLOCATION (2026-12-10).
+  (flet ((inet (dialect)
+           (%with-dialect (dialect)
+             (let ((mock (make-cador)))
+               (clautolisp.cador:apply-bricscad-dialect-sysvars mock)
+               (autolisp-string-value (host-getvar mock "INETLOCATION"))))))
+    (is (string= "https://bricscad.octave.com" (inet :bricscad-v27)))
+    (is (string= "http://www.bricsys.com" (inet :bricscad-v26)))))
+
 ;;; --- dialect-platform-version-axis: sysvars by the dialect's version.
 
 (test lispsys-and-locale-follow-the-dialect-version

@@ -881,10 +881,11 @@ permissive parsing, and the runtime knobs documented in
 
 - ~--dialect NAME~       :: Select the named dialect. NAME is one of
                             ~strict~, ~autocad-2026~, ~bricscad-v26~,
-                            ~clautolisp~, ~lax~.
+                            ~bricscad-v27~, ~clautolisp~, ~lax~ (and
+                            the spellings ~--list-dialects~ prints).
 - ~--strict~             :: Equivalent to ~--dialect strict~.
 - ~--autocad~            :: Equivalent to ~--dialect autocad-2026~.
-- ~--bricscad~           :: Equivalent to ~--dialect bricscad-v26~.
+- ~--bricscad~           :: Equivalent to ~--dialect bricscad-v27~.
 - ~--clautolisp~         :: Equivalent to ~--dialect clautolisp~.
 - ~--lax~                :: Equivalent to ~--dialect lax~. Silences
                             every encoding-dispatch diagnostic

@@ -176,6 +176,9 @@ whose options leave INTEGER-BITS unset. NIL restores the 32-bit default."
 (defun autolisp-dialect-bricscad-v26 ()
   (symbol-value 'clautolisp.autolisp-reader.internal::*autolisp-dialect-bricscad-v26*))
 
+(defun autolisp-dialect-bricscad-v27 ()
+  (symbol-value 'clautolisp.autolisp-reader.internal::*autolisp-dialect-bricscad-v27*))
+
 (defun autolisp-dialect-clautolisp ()
   (symbol-value 'clautolisp.autolisp-reader.internal::*autolisp-dialect-clautolisp*))
 

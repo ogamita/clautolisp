@@ -1,0 +1,36 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: alfe-cad-exe-env-msys-path-ignored — alfe silently ignores a $BRICSCAD_EXE it cannot open and runs another BricsCAD
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-10
+
+* Context
+On pfenny (Windows, MSYS2; BricsCAD V25 fr_FR, V27 en_US, V27 fr_FR
+installed), a probe run was started with
+
+: BRICSCAD_EXE="/c/Program Files/Bricsys/BricsCAD V27 en_US/bricscad.exe"
+: alfe --no-init --bricscad --mode batch -l run-probes.lsp
+
+alfe 2.4.40 ran BricsCAD V27 *fr_FR* (LOCALE "fr_FR", the V27x64\fr_FR
+profile) without a word. ENV-BINARY (backend-cad-common.lisp) returns the
+variable only when PROBE-FILE finds it; the native Windows SBCL cannot
+resolve the MSYS spelling /c/..., so it returned NIL and DETECT fell
+through to the auto-detected installation. The same holds for
+$AUTOCAD_EXE and every other `$<BACKEND>_EXE'.
+
+=--cad bricscad-v27-en_US= selects the right program (the work-around
+used for the V27 probe runs, bricscad-v27 branch).
+
+* Proposal
+1. A set but unusable `$<BACKEND>_EXE' is an error (:no-binary, naming
+   the variable and its value), never a silent fallback.
+2. On Windows, translate an MSYS / Cygwin path (/c/..., /cygdrive/c/...)
+   before probing, as cygpath -w would.
+
+* Acceptance criteria
+BRICSCAD_EXE="/c/Program Files/Bricsys/BricsCAD V27 en_US/bricscad.exe"
+runs that program; BRICSCAD_EXE=/nonexistent fails with the variable
+named; a test for each in backend-cad-tests.lisp.

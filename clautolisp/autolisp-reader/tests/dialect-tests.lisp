@@ -85,7 +85,7 @@ via the existing alias."
     (is (eq :windows (autolisp-dialect-platform autocad)))
     (is (eql 2026    (autolisp-dialect-version autocad)))
     (is (eq :windows (autolisp-dialect-platform bricscad)))
-    (is (eql 26      (autolisp-dialect-version bricscad)))))
+    (is (eql 27      (autolisp-dialect-version bricscad)))))
 
 (test dialect-mac-suffix-selects-macos-latest
   "`autocad-mac' selects macOS at the latest-known version; the derived
@@ -112,7 +112,7 @@ descriptor is EQ-stable across lookups."
     (is (eql 2027    (autolisp-dialect-version amac2027)))
     (is (eq :autocad-mac-2027 (autolisp-dialect-name amac2027)))
     (is (eq :linux   (autolisp-dialect-platform blinux)))
-    (is (eql 26      (autolisp-dialect-version blinux)))    ; latest known
+    (is (eql 27      (autolisp-dialect-version blinux)))    ; latest known
     (is (eq :macos   (autolisp-dialect-platform bmacv26)))
     (is (eql 26      (autolisp-dialect-version bmacv26)))))
 

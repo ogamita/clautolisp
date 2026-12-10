@@ -429,10 +429,11 @@ bits. A real is first converted to a 32-bit integer, an out-of-range one
 becoming -2147483648: (setvar \"USERI1\" 1e10) reads back 0. The range
 check comes after the wrap for a 16-bit variable, so (setvar \"AUNITS\"
 2147483648) is accepted (0) where 70000 (4464) is refused. For a 32-bit
-variable with a range, V25 wraps before the check and V26 checks the value
-given: (setvar \"HPOBJWARNING\" 4294967297) is 1 on V25, an error on V26.
-WARNINGMESSAGES is 64-bit on V26, 32-bit on V25. Measured identically on
-V25 (Windows) and V26 (macOS) otherwise (probe-useri.lsp, 2026-12-10).
+variable with a range, Windows wraps before the check and macOS checks the
+value given: (setvar \"HPOBJWARNING\" 4294967297) is 1 on V25 and V27
+Windows, an error on V26 macOS. WARNINGMESSAGES is 64-bit on macOS, 32-bit
+on Windows. Measured identically on V25 / V27 (Windows) and V26 (macOS)
+otherwise (probe-useri.lsp, 2026-12-10).
 AutoCAD refuses a value outside 16 bits for a 16-bit variable. The notice
 fires under the BricsCAD dialects, each time a stored value differs from
 the one given."
@@ -916,14 +917,16 @@ OTHER -- confirmed live against real installs, not inferred:
 - BricsCAD (V25 Windows, V26 macOS) returns NIL for BOTH forms: the
   instant the first non-blank content it meets is any comment, before
   any real object, it behaves as if EOF were reached immediately.
+  BricsCAD V27 (27.1.05 and 27.1.07, Windows) skips the comment, of
+  either kind, and returns the following object, like clautolisp.
 - AutoCAD 2022 (Windows) returns NIL only for the BLOCK form; a
   leading LINE comment is skipped and the following object returned --
   the same as clautolisp's own reader.
 - clautolisp's own reader is uniform and lenient: it always skips a
   leading comment, of either kind, and returns the following object.
 
-So `--dialect bricscad' reproduces BricsCAD's NIL for both kinds (and
-warns for both); `--dialect autocad' reproduces AutoCAD's NIL for a
+So `--dialect bricscad-v25' / `bricscad-v26' reproduce BricsCAD's NIL
+for both kinds (and warn for both), `bricscad-v27' skips silently; `--dialect autocad' reproduces AutoCAD's NIL for a
 leading BLOCK comment only (and warns only for that kind -- a leading
 LINE comment stays silent, since clautolisp already matches AutoCAD
 there); `--strict' KEEPS clautolisp's lenient skip-and-return behaviour

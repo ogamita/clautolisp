@@ -206,6 +206,13 @@ returns nil. See the file header for provenance.")
 ;;;; values: leave this empty until the pristine-profile dump is
 ;;;; classified and human-vetted for locale/template rows.
 
+(defparameter *bricscad-version-factory-defaults*
+  '((27 ("INETLOCATION" . "https://bricscad.octave.com")))
+  "(SINCE (NAME . VALUE) ...): factory defaults that changed in BricsCAD
+version SINCE, laid over *BRICSCAD-FACTORY-DEFAULTS*. V27.1.05 and 27.1.07
+(Windows) give INETLOCATION https://bricscad.octave.com, V25 / V26
+http://www.bricsys.com (probe-sysvar-flags, 2026-12-10).")
+
 (defparameter *bricscad-v25-absent-sysvars*
   '("APPAUTOLOAD" "CLAYOUT" "PDFSHXBESTFONT" "PDFSHXLAYER" "PDFSHXTHRESHOLD"
     "SPLDEGREE" "SPLKNOTS" "SPLMETHOD")
@@ -382,6 +389,12 @@ cador only; no-ops on hosts without a sysvar table. Returns HOST."
        host (car row) (cdr row)))
     (dolist (row (rest (assoc (%current-dialect-platform) *bricscad-platform-factory-defaults*)))
       (clautolisp.autolisp-host:host-set-derived-sysvar host (car row) (cdr row)))
+    (let ((version (%current-dialect-version)))
+      (loop for (since . rows) in *bricscad-version-factory-defaults*
+            when (and (integerp version) (>= version since))
+              do (dolist (row rows)
+                   (clautolisp.autolisp-host:host-set-derived-sysvar
+                    host (car row) (cdr row)))))
     (dolist (name *bricscad-writable-sysvars*)
       (let ((cell (ignore-errors (cador-sysvar host name))))
         (when cell (setf (sysvar-cell-read-only-p cell) nil)))))

@@ -21,7 +21,8 @@
 
 (defparameter *version-gated-operators*
   ;; (NAME PRODUCT SINCE UNTIL) -- available when SINCE <= version < UNTIL
-  ;; (NIL = unbounded). Sources: help.autodesk.com "What's New or Changed
+  ;; (NIL = unbounded). Several rows of one product are alternatives: an
+  ;; operator removed and later restored has a row per period. Sources: help.autodesk.com "What's New or Changed
   ;; with AutoLISP" (GUID-037BF4D4-755E-4A5C-8136-80E85CCEDF3E) and the
   ;; function pages; BricsCAD release notes (boa.bricscad.octave.com
   ;; releasenotes.jsp) and the DevRef history pages.
@@ -58,7 +59,13 @@
     ;; BricsCAD V26.1.07: "We removed the (mod) and (round) functions, as
     ;; they are not compatible with AutoLISP."
     ("MOD" :bricscad nil 26)
-    ("ROUND" :bricscad nil 26))
+    ("ROUND" :bricscad nil 26)
+    ;; ... and back in BricsCAD V27.1.07: (type mod) is SUBR, (mod 7 3) 1,
+    ;; (round 2.5) 3 (one argument), while V27.1.05 and V26.2.07 lack both
+    ;; (measured on pfenny / thalassa, 2026-12-10). A dialect has no minor
+    ;; version, so V27 follows its latest build.
+    ("MOD" :bricscad 27 nil)
+    ("ROUND" :bricscad 27 nil))
   "(NAME PRODUCT SINCE UNTIL): the operators a product's documentation says
 appeared (SINCE) or were removed (UNTIL) in a given version.")
 
@@ -69,11 +76,15 @@ appeared (SINCE) or were removed (UNTIL) in a given version.")
           collect (list product since until)))
 
 (defun %version-gate-violation (gates product version)
-  "The gate GATES PRODUCT / VERSION falls outside, or NIL."
-  (and (integerp version)
-       (find-if (lambda (gate)
-                  (destructuring-bind (gate-product since until) gate
-                    (and (eq gate-product product)
-                         (or (and since (< version since))
-                             (and until (>= version until))))))
-                gates)))
+  "The gate GATES PRODUCT / VERSION falls outside, or NIL. PRODUCT's rows
+are alternatives (an operator removed, then restored): VERSION violates
+them only when it lies in none, and the first row it misses is returned."
+  (when (integerp version)
+    (flet ((outside (gate)
+             (destructuring-bind (since until) (rest gate)
+               (or (and since (< version since))
+                   (and until (>= version until))))))
+      (let ((rows (remove product gates :key #'first :test-not #'eq)))
+        (and rows
+             (every #'outside rows)
+             (first rows))))))

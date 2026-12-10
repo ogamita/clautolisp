@@ -2324,9 +2324,18 @@ becomes a real (ON-64-BIT-OVERFLOW :real, as + and 1+ do) or wraps
   (dolist (argument more-numbers)
     (require-number argument "-"))
   (arithmetic-result
-   (if more-numbers
-       (apply #'- first-number more-numbers)
-       (- first-number))))
+   (cond (more-numbers (apply #'- first-number more-numbers))
+         ;; BricsCAD on Windows negates as 0 - x: (- 0.0) is +0.0 there
+         ;; and prints 0.0, while a literal -0.0 and (* -1.0 0.0) print
+         ;; -0.0; macOS negates, (- 0.0) is -0.0 (probe-print-nil-zero,
+         ;; V25 / V27 Windows, V26 macOS, 2026-12-10).
+         ((and (floatp first-number)
+               (zerop first-number)
+               (%bricscad-product-dialect-p)
+               (not (clautolisp.autolisp-reader:dialect-feature-for
+                     (current-evaluation-dialect) :unary-minus-negates-zero)))
+          (- 0d0 first-number))
+         (t (- first-number)))))
 
 (defun builtin-/ (first-number &rest more-numbers)
   ;; AutoLISP `/` follows the per-spec rule (autolisp-spec, chapter 3,
@@ -3706,7 +3715,8 @@ The matrix (issues/closed/read-string-does-not-skip-comments.issue,
 confirmed live against both vendors):
 
   bricscad          -- :nil,  warn -- for BOTH kinds (real BricsCAD
-                       V25 Windows / V26 macOS).
+                       V25 Windows / V26 macOS); from V27 :skip, silent
+                       (27.1.05 and 27.1.07 skip the comment, measured).
   autocad           -- line:  :skip, silent (already matches
                                 clautolisp);
                         block: :nil,  warn (real AutoCAD 2022, Windows).
@@ -3721,6 +3731,10 @@ confirmed live against both vendors):
          (product (and dialect
                        (clautolisp.autolisp-reader:autolisp-dialect-product dialect))))
     (cond
+      ((and (eq product :bricscad)
+            (clautolisp.autolisp-reader:dialect-feature-for
+             dialect :read-skips-leading-comment))
+       (values :skip nil name))
       ((eq product :bricscad) (values :nil t name))
       ((eq product :autocad)
        (if (eq comment-kind :block)
@@ -4205,10 +4219,38 @@ character is escaped -- tab, newline, return and escape by name (\\t \\n \\r
                         (t (write-char character out))))))
       (write-char #\" out))))
 
-(defun autolisp-value->string (object princp)
+;;; How BricsCAD prints NIL and a tiny real (bricscad-print-nil-in-list-uppercase,
+;;; bricscad-print-negative-zero-in-list; probes/sources/probe-print-nil-zero.lsp,
+;;; BricsCAD V26 macOS, V25 and V27 (27.1.05 / 27.1.07) Windows, 2026-12-10):
+;;;   - NIL is "NIL" inside a list or a dotted pair, at any depth, through every
+;;;     printer, and "NIL" at top level when PRIN1 / PRINC / PRINT write it to a
+;;;     stream; VL-PRIN1-TO-STRING / VL-PRINC-TO-STRING of a top-level nil give
+;;;     "nil". AutoCAD writes "nil" everywhere: (nil T).
+;;;   - a real of magnitude below 1e-13 is "0.0" inside a list or a dotted pair
+;;;     -- (list (- 0.0)) is (0.0), (list 5e-14) is (0.0), (list 1e-13) is
+;;;     (1e-13) -- and keeps its own spelling at top level: -0.0 is -0.0.
+;;;     (- 0.0) is 0.0 on Windows only because its - yields +0.0 there
+;;;     (BUILTIN--, feature :unary-minus-negates-zero).
+;;; SPEC-UNCERTAIN: PRIN1 / PRINC / PRINT were measured into a file; the
+;;;   terminal is taken to print the same.
+
+(defun %bricscad-printer-p ()
+  (eq :bricscad (ignore-errors
+                 (clautolisp.autolisp-reader:autolisp-dialect-product
+                  (current-evaluation-dialect)))))
+
+(defun %bricscad-real-spelling (value in-list-p)
+  "BricsCAD's spelling of VALUE when it is not the product's ordinary one,
+else NIL (see above)."
+  (and in-list-p (< (abs value) 1d-13) "0.0"))
+
+(defun autolisp-value->string (object princp &optional in-list-p stream-p)
+  "OBJECT as PRIN1 (PRINCP false) or PRINC writes it. IN-LIST-P: OBJECT is an
+element (or the dotted tail) of a list being printed; STREAM-P: PRIN1 / PRINC
+/ PRINT write it to a stream rather than VL-PRIN1-TO-STRING to a string."
   (cond
     ((null object)
-     "nil")
+     (if (and (or in-list-p stream-p) (%bricscad-printer-p)) "NIL" "nil"))
     ((integerp object)
      (format nil "~D" object))
     ((floatp object)
@@ -4217,7 +4259,8 @@ character is escaped -- tab, newline, return and escape by name (\\t \\n \\r
      ;; runtime's single host-independent formatter — princ alone diverges
      ;; between SBCL ("1.0e20") and CCL ("1.0E+20"). See AUTOLISP-FORMAT-REAL.
      ;; spelt as the dialect's product prints it (AUTOLISP-PRINT-REAL).
-     (clautolisp.autolisp-runtime:autolisp-print-real object))
+     (or (and (%bricscad-printer-p) (%bricscad-real-spelling object in-list-p))
+         (clautolisp.autolisp-runtime:autolisp-print-real object)))
     ((typep object 'autolisp-string)
      (if princp
          (autolisp-string-value object)
@@ -4254,13 +4297,13 @@ character is escaped -- tab, newline, return and escape by name (\\t \\n \\r
                      nil)
                     ((consp tail)
                      (write-char #\Space out)
-                     (write-string (autolisp-value->string (car tail) princp) out)
+                     (write-string (autolisp-value->string (car tail) princp t) out)
                      (emit-tail (cdr tail)))
                     (t
                      (write-string " . " out)
-                     (write-string (autolisp-value->string tail princp) out)))))
+                     (write-string (autolisp-value->string tail princp t) out)))))
          (write-char #\( out)
-         (write-string (autolisp-value->string (car object) princp) out)
+         (write-string (autolisp-value->string (car object) princp t) out)
          (emit-tail (cdr object))
          (write-char #\) out))))
     (t
@@ -4316,7 +4359,7 @@ to the command line; warn as the dialect asks (`[printer-nil-file]')."
 (defun builtin-prin1 (&optional (object nil object-p) (file nil file-p))
   (unless object-p (return-from builtin-prin1 (%no-argument-printer-value :prin1)))
   (%check-printer-file-argument file file-p "PRIN1")
-  (%write-autolisp-text (autolisp-value->string object nil) file "PRIN1")
+  (%write-autolisp-text (autolisp-value->string object nil nil t) file "PRIN1")
   object)
 
 (defun builtin-princ (&optional (object nil object-p) (file nil file-p))
@@ -4324,7 +4367,7 @@ to the command line; warn as the dialect asks (`[printer-nil-file]')."
   (%check-printer-file-argument file file-p "PRINC")
   ;; (princ nil) writes "nil" like any other value: the old WHEN only kept
   ;; the no-argument call silent, which now returns above.
-  (%write-autolisp-text (autolisp-value->string object t) file "PRINC")
+  (%write-autolisp-text (autolisp-value->string object t nil t) file "PRINC")
   object)
 
 (defun builtin-print (&optional (object nil object-p) (file nil file-p))
@@ -4339,7 +4382,7 @@ to the command line; warn as the dialect asks (`[printer-nil-file]')."
   ;; space afterwards".
   (let ((stream (output-stream-for-file file "PRINT")))
     (terpri stream)
-    (%write-output-text (autolisp-value->string object nil) stream "PRINT"
+    (%write-output-text (autolisp-value->string object nil nil t) stream "PRINT"
                         (and file (require-file file "PRINT")))
     (write-char #\Space stream))
   object)
@@ -4880,6 +4923,13 @@ two answers are not portable.~%"
   ;; hosts. CL's `round` is half-to-even; we emulate the AutoLISP
   ;; convention to match deployed behaviour.
   (require-number object "ROUND")
+  ;; BricsCAD's ROUND takes one argument: (round 2.567 2) is "too few / too
+  ;; many arguments at [ROUND]" on V25.2.05 and V27.1.07 (2026-12-10).
+  (when (and divisor (%bricscad-product-dialect-p))
+    (signal-builtin-argument-error
+     :wrong-number-of-arguments
+     "ROUND"
+     "ROUND takes one argument under BricsCAD."))
   (when divisor (require-number divisor "ROUND"))
   (let* ((value (if divisor
                     (progn
@@ -5101,7 +5151,7 @@ non-negative. system-variables.issue, 'rtos/distance float-format'."
         (subseq s 0 (1- (length s)))
         s)))
 
-(defun %format-scientific-real (n p &optional half-even)
+(defun %format-scientific-real (n p &optional half-even keep-negative-zero)
   "Scientific (mode 1) formatting for RTOS in AutoCAD style: uppercase
 E, an always-signed exponent zero-padded to at least two digits, e.g.
 `(rtos 100.0 1 2)' => \"1.00E+02\". CL's bare `~E' would emit the
@@ -5132,8 +5182,13 @@ HALF-EVEN selects the BricsCAD rule."
       (when (>= ticks (expt 10 (1+ p)))
         (setf ticks (/ ticks 10) e (1+ e))))
     (let ((digits (format nil "~v,'0D" (1+ p) ticks)))
+      ;; KEEP-NEGATIVE-ZERO: BricsCAD keeps the sign of a negative zero,
+      ;; (rtos (- 0.0) 1 2) is \"-0.00E+00\" on V26 macOS (on Windows
+      ;; (- 0.0) is +0.0: \"0.00E+00\"); probe-print-nil-zero.lsp, 2026-12-10.
       (format nil "~:[~;-~]~A~:[~*~;.~A~]E~:[+~;-~]~2,'0D"
-              (and (minusp n) (plusp ticks))
+              (or (and (minusp n) (plusp ticks))
+                  (and keep-negative-zero (zerop n)
+                       (minusp (float-sign (float n 1d0)))))
               (subseq digits 0 1)
               (plusp p) (subseq digits 1)
               (minusp e) (abs e)))))
@@ -5323,11 +5378,21 @@ Canonical AutoCAD example: (rtos 17.5 5 2) => \"17 1/2\"."
          (n (coerce number 'double-float)))
     (make-autolisp-string
      (case m
-       (1 (%format-scientific-real n p (%bricscad-product-dialect-p)))
+       (1 (%format-scientific-real n p (%bricscad-product-dialect-p)
+                                   (%bricscad-product-dialect-p)))
        (3 (%format-engineering-real n p unitmode dimzin))
        (4 (%format-architectural-real n p unitmode dimzin))
        (5 (%format-fractional-real n p unitmode))
-       (otherwise (%apply-dimzin-decimal (%format-decimal-real n p) dimzin))))))
+       (otherwise
+        ;; BricsCAD drops the sign of a value that ROUNDS to zero:
+        ;; (rtos -0.0001 2 3) is \"0.000\", (rtos -0.4 2 0) \"0\", (rtos (- 0.0)
+        ;; 2 3) \"0.000\", while (rtos -0.0005 2 3) stays \"-0.001\" (V26,
+        ;; probe-print-nil-zero.lsp, 2026-12-10).
+        (let ((n (if (and (%bricscad-product-dialect-p)
+                          (zerop (%fixed-ticks n (max 0 p))))
+                     (abs n)
+                     n)))
+          (%apply-dimzin-decimal (%format-decimal-real n p) dimzin)))))))
 
 (defun %fixed-ticks (x places)
   "X rounded to PLACES decimals, halves away from zero, as an integer count
@@ -10769,19 +10834,18 @@ contract: AutoCAD's 32-bit integer wrap."
   ;; (vle-atoi32 numstr) — parse string to 32-bit signed int.
   ;; Truncates 64-bit values to 32-bit (matching the BricsCAD
   ;; contract for x64 builds).
-  ;;; Vendor: BricsCAD V25 (25.2.05, Windows) SATURATES instead:
-  ;;;   (vle-atoi32 "2684354560") and (vle-atoi32 "4294967295") are
-  ;;;   2147483647, where V26 and the Bricsys documentation wrap to
-  ;;;   -1610612736 (vle-extension-documented-examples, 2026-12-09).
+  ;;; Vendor: BricsCAD on Windows (V25.2.05, V27.1.05, V27.1.07)
+  ;;;   SATURATES instead: (vle-atoi32 "2684354560") and (vle-atoi32
+  ;;;   "4294967295") are 2147483647, where V26 macOS and the Bricsys
+  ;;;   documentation wrap to -1610612736 (vle-extension-documented-examples,
+  ;;;   2026-12-09; probe-int64 on V27, 2026-12-10). Feature :vle-atoi32-wraps.
   (let* ((s (autolisp-string-value (require-string numstr "VLE-ATOI32")))
          (parsed (or (ignore-errors (parse-integer s :junk-allowed t)) 0))
-         (dialect (ignore-errors (current-evaluation-dialect)))
-         (version (and dialect
-                       (eq :bricscad (ignore-errors
-                                      (clautolisp.autolisp-reader:autolisp-dialect-product dialect)))
-                       (ignore-errors
-                        (clautolisp.autolisp-reader:autolisp-dialect-version dialect)))))
-    (if (and (integerp version) (< version 26))
+         (dialect (ignore-errors (current-evaluation-dialect))))
+    (if (and dialect
+             (eq :bricscad (ignore-errors
+                            (clautolisp.autolisp-reader:autolisp-dialect-product dialect)))
+             (not (clautolisp.autolisp-reader:dialect-feature-for dialect :vle-atoi32-wraps)))
         (max (- (ash 1 31)) (min (1- (ash 1 31)) parsed))
         (clamp-to-int32 parsed))))
 
@@ -11375,8 +11439,20 @@ into the argv list uiop:run-program wants."
 (defun builtin-vle-licenselevel () (make-autolisp-string "FULL"))
 ;;; STUB: VLE-LISPINSTALL — BricsCAD install path.
 (defun builtin-vle-lispinstall () (make-autolisp-string ""))
-;;; STUB: VLE-LISPVERSION — VLE library version string.
-(defun builtin-vle-lispversion () (make-autolisp-string "0.0"))
+;;; VLE-LISPVERSION — the LispEx version: "NN.0 (x64)" for BricsCAD VNN
+;;; (\"25.0 (x64)\" V25 Windows, \"26.0 (x64)\" V26 macOS, \"27.0 (x64)\"
+;;; V27 Windows -- probe-int64, 2026-12-10); "0.0" outside a BricsCAD
+;;; dialect with a version.
+(defun builtin-vle-lispversion ()
+  (let* ((dialect (ignore-errors (current-evaluation-dialect)))
+         (version (and dialect
+                       (eq :bricscad (ignore-errors
+                                      (clautolisp.autolisp-reader:autolisp-dialect-product dialect)))
+                       (ignore-errors
+                        (clautolisp.autolisp-reader:autolisp-dialect-version dialect)))))
+    (make-autolisp-string (if (integerp version)
+                              (format nil "~D.0 (x64)" version)
+                              "0.0"))))
 ;;; STUB: VLE-NTH<X> — spec entry is the template that VLE-NTH0..NTH9 instantiate; no callable function under that exact name. Registered as a no-op so boundp probes succeed.
 (defun builtin-vle-nth<x> (&rest _) (declare (ignore _)) nil)
 ;;; STUB: VLE-SAFEARRAY->LIST — needs SAFEARRAY (no COM in clautolisp).
