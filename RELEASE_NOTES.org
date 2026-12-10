@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.42 / alfe 2.4.42 /
-read-autolisp 2.4.42). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.44 / alfe 2.4.44 /
+read-autolisp 2.4.44). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -75,6 +75,12 @@ functions give the documented results, including =vle-filename=, the full
 =vle-aci2rgb= palette and the three-integer =vle-rgb2aci=. COM adds
 =Document.Views= and =Layer.TrueColor= (an AcCmColor). read-autolisp takes
 2.4.42: its reader changed (protected-Lisp detection, decoding errors).
+2.4.44: under a BricsCAD dialect integers are 64-bit, as on BricsCAD x64
+(V25 and V26 measured): =(* 10 268435456)= is 2684354560, and each operator
+leaves the 64-bit range as BricsCAD does (see below). Under every other
+dialect integers stay 32-bit. =atoi= saturates at the integer width instead
+of returning a number nothing could print. read-autolisp takes 2.4.44: its
+reader reads integer literals at the dialect's width.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
@@ -2025,6 +2031,16 @@ separate binary for tool integrators.
 
 ** Other AutoLISP semantics matches
 
+- Integer width follows the dialect: 64-bit under BricsCAD (x64, V25 and
+  V26 measured by =probes/sources/probe-int64.lsp=), 32-bit otherwise.
+  Under 64 bits, an integer literal up to 9223372036854775807 reads as an
+  INT; =+=, =-=, =1+=, =1-= and =abs= turn an overflow into a real; =*= and
+  integer =/= wrap; =rem= goes through a double, as BricsCAD does; =expt=
+  and =fix= return an integer only within the 32-bit range; =lsh= and
+  =boole= work on the low 32 bits; =logand=, =logior=, =~=, =gcd=, =itoa=,
+  =vle-int64to32= and =vle-itoa32= take the full 64 bits. =atoi= saturates
+  at the width (2147483647 under 32 bits). See the user manual
+  § /Where the dialect changes a returned value/.
 - ~command~ / ~command-s~ are real special forms routed through the
   Host Abstraction Layer: arguments evaluate, values normalize to
   command-line token strings (points as ~"X,Y[,Z]"~, ~""~ = RETURN,

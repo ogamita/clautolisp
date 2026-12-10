@@ -1,0 +1,76 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-bricscad-64-bit-integers — BricsCAD V25+ integers are 64-bit; clautolisp keeps 32-bit under every dialect
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: fix-bricscad-64-bit-integers
+#+DATE: 2026-12-09
+
+* Context
+Deferred from =vle-extension-documented-examples= (fixed on branch
+fix-vendor-library-findings, 2.4.42). The Windows measurement of that issue
+(BricsCAD V25 25.2.05 on pfenny, 2026-12-09) found that integers are already
+64-bit in V25: =(* 10 268435456)= is 2684354560 and
+=(vle-int64to32 2684354560)= is -1610612736. The spec says V26 >= 64-bit.
+
+* Problem
+clautolisp signals INTEGER-OVERFLOW ("outside the AutoLISP 32-bit integer
+range") for =(* 10 268435456)= under =--dialect bricscad-v25= and
+=bricscad-v26= alike. The 32-bit range is assumed in the arithmetic, in
+=require-int32= and in the =(signed-byte 32)= type tests across the
+builtins, so the change is runtime-wide, not local to VLE-*.
+
+* Proposal
+Make the integer width a dialect facet (32 for AutoCAD and BricsCAD < 25,
+64 for BricsCAD >= 25, measured), and route the overflow checks and the
+integer predicates through it.
+
+* Acceptance criteria
+=(* 10 268435456)= is 2684354560 under bricscad-v25 / v26 and still
+overflows under autocad-*; =vle-int64to32= wraps; tests per dialect.
+
+* Measurements (2026-12-10)
+
+=probes/sources/probe-int64.lsp= (about 90 cases) run on BricsCAD V26
+(macOS, thalassa) and BricsCAD V25 25.2 fr_FR (Windows, pfenny). The two
+outputs are identical except =vle-atoi32= (V25 saturates, V26 wraps,
+already modelled in 2.4.42). The Bricsys reference (V25, V26, V27) says
+"BricsCAD x64 allows 64 bit integers" in the remarks of vle-int64to32,
+vle-atoi32 and vle-itoa32, the same text since V15; no sysvar or platform
+difference is documented, and vle-lispversion answers "NN.0 (x64)".
+
+- Literals: integers up to 9223372036854775807; 9223372036854775808,
+  -9223372036854775808 and 99999999999999999999 read as reals.
+- =+ - 1+ 1-=: an int64 overflow gives a real
+  (=(+ 9223372036854775807 1)= is 9.22337203685478e+18).
+- =*=: wraps at 64 bits (=(* 4294967296 4294967296)= is 0,
+  =(* 3037000500 3037000500)= is -9223372036709301616). Integer =/= too.
+- =rem=: through a double: =(rem 9223372036854775807 10)= is -8.
+- =expt=, =fix=: a real outside int32 (=(expt 2 31)= 2147483648.0,
+  =(fix 1e10)= 10000000000.0).
+- =lsh=: 32-bit ((lsh 1 31) -2147483648, (lsh 1 32) 1, (lsh -1 -1)
+  2147483647); =boole=: low 32 bits ((boole 6 4294967296 1) 1).
+- =logand=, =logior=, =~=, =gcd=, =min=, =max=, =itoa=, =rtos=, =princ=:
+  64-bit. =atoi= saturates at 2^63-1.
+- =vle-int64to32=: (vle-int64to32 4294967297) 1; =vle-int32to64= does not
+  exist. =(setvar "USERI1" 2147483648)= is accepted and then reads 0 (not
+  modelled).
+
+* Resolution (clautolisp 2.4.44 / alfe 2.4.44, 2026-12-10)
+
+The integer width is a dialect feature (=:integer-bits=, 64 for every
+BricsCAD dialect, 32 otherwise; =autolisp-dialect-integer-bits=). The
+runtime accepts any (signed-byte 64) as an INT; the reader reads literals at
+the dialect's width; =arithmetic-result= turns a 64-bit overflow into a real
+or wraps it (=*=, =/=); =require-int32= accepts the dialect's width; =rem=,
+=expt=, =fix=, =lsh=, =boole= and =atoi= follow the measurements above.
+Under AutoCAD and the portable dialects nothing changes, except that =atoi=
+now saturates at 32 bits instead of returning an integer no operation could
+print (inferred, not measured on AutoCAD). The probe run under
+=--dialect bricscad-v25= and =bricscad-v26= now gives BricsCAD's output on
+every line. Tests: =bricscad-integers-are-64-bit=,
+=autocad-integers-still-overflow=, =bricscad-64-bit-overflow-per-operator=,
+=bricscad-operators-that-stay-32-bit=, =bricscad-64-bit-integer-operators=,
+=atoi-saturates-at-the-dialect-width=,
+=integer-literal-width-follows-the-dialect=.
