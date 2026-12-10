@@ -11642,8 +11642,29 @@ into the argv list uiop:run-program wants."
 (defun builtin-vle-ename-valid (ename) (declare (ignore ename)) nil)
 ;;; STUB: VLE-END-TRANSACTION — needs transaction manager.
 (defun builtin-vle-end-transaction () nil)
-;;; STUB: VLE-ENTGET — needs entity DB.
-(defun builtin-vle-entget (ename) (declare (ignore ename)) nil)
+;;; VLE-ENTGET (code ename): the value of ENAME's first group CODE, i.e.
+;;; (cdr (assoc code (entget ename))) -- measured on BricsCAD V27.1.07
+;;; (probe-vle-entget.lsp, 2026-12-10; the V26 DevRef catalogue's
+;;; (vle-entget ename) is wrong). CODE is an integer, or a real taken as
+;;; one ((vle-entget 8.0 e) is the layer); ENAME an entity name (NIL or a
+;;; VLA-object is a bad argument). An absent code, or a deleted entity,
+;;; answers NIL. VLE-ENTGETOLD is the same function.
+(defun builtin-vle-entget (code ename)
+  (unless (realp code)
+    (signal-builtin-argument-error
+     :invalid-integer-argument "VLE-ENTGET"
+     "VLE-ENTGET expects an integer group code, got ~S." code))
+  (let ((data (host-entget (current-evaluation-host)
+                           (require-ename ename "VLE-ENTGET")
+                           nil)))
+    (let ((pair (assoc code data
+                       :test (lambda (wanted key) (and (realp key) (= wanted key))))))
+      (cond (pair (cdr pair))
+            ;; A ByLayer colour has no 62 group in ENTGET, but BricsCAD's
+            ;; vle-entget answers 256 (measured on a LINE). The other
+            ;; defaulted groups (6, 370, 48 ...) were not measured.
+            ((and data (= code 62)) 256)
+            (t nil)))))
 ;;; STUB: VLE-ENTGET-M — multi-entity entget; needs entity DB.
 (defun builtin-vle-entget-m (enames) (declare (ignore enames)) nil)
 ;;; STUB: VLE-ENTGET-MASSOC — entget + cadrassoc combo.
@@ -11654,8 +11675,6 @@ into the argv list uiop:run-program wants."
 (defun builtin-vle-entmod-m (datas) (declare (ignore datas)) nil)
 ;;; STUB: VLE-EXTENSIONS-ACTIVE — BricsCAD VLE-loaded flag. T (we register the names).
 (defun builtin-vle-extensions-active () (autolisp-true))
-;;; STUB: VLE-GETGEOMEXTENTS — needs entity DB.
-(defun builtin-vle-getgeomextents (ename) (declare (ignore ename)) nil)
 ;;; STUB: VLE-HIDEPROMPTMENU — interactive UI menu; no-op in headless.
 (defun builtin-vle-hidepromptmenu () nil)
 ;;; STUB: VLE-SHOWPROMPTMENU — interactive UI menu; no-op in headless.
@@ -13521,7 +13540,9 @@ current. Returns T."
    (make-core-builtin-subr "VLE-ENTMOD"              #'builtin-vle-entmod)
    (make-core-builtin-subr "VLE-ENTMOD-M"            #'builtin-vle-entmod-m)
    (make-core-builtin-subr "VLE-EXTENSIONS-ACTIVE"   #'builtin-vle-extensions-active)
-   (make-core-builtin-subr "VLE-GETGEOMEXTENTS"      #'builtin-vle-getgeomextents)
+   ;; The same function as VLE-GETBOUNDINGBOX on BricsCAD V27.1.07: same
+   ;; boxes, and its errors name vle-getboundingbox (probe-vle-entget.lsp).
+   (make-core-builtin-subr "VLE-GETGEOMEXTENTS"      #'builtin-vle-getboundingbox)
    (make-core-builtin-subr "VLE-HIDEPROMPTMENU"      #'builtin-vle-hidepromptmenu)
    (make-core-builtin-subr "VLE-SHOWPROMPTMENU"      #'builtin-vle-showpromptmenu)
    (make-core-builtin-subr "VLE-IS-CURVE"            #'builtin-vle-is-curve)

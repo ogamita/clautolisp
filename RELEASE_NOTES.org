@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.48 / alfe 2.4.48 /
-read-autolisp 2.4.48). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.49 / alfe 2.4.49 /
+read-autolisp 2.4.49). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -112,6 +112,13 @@ other names =vle-cassoc=, =vle-get-cassoc=, =vle-get-cdrassoc=,
 =$BRICSCAD_EXE= / =$AUTOCAD_EXE= naming no file is an error naming the
 variable, not a silent fall back to another installed CAD, and an MSYS
 path (=/c/Program Files/...=) is read as the Windows path it names.
+2.4.49: =vle-entget= takes =(code ename)= and answers that group's value, as
+BricsCAD V27 does (it was a one-argument stub returning nil);
+=vle-entgetold= is the same function. =vle-getgeomextents= is
+=vle-getboundingbox=, and the boxes of an ARC, an ELLIPSE and a bulged
+LWPOLYLINE are exact (=vla-getboundingbox= too). The probe suite no
+longer calls =startapp= on a missing program on Windows, where BricsCAD
+answers with a modal alert that hangs an unattended run.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
