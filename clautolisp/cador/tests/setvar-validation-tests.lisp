@@ -92,3 +92,72 @@ value read back."
     (%with-dialect (:autocad-2022)
       (is (equal '(13 13 0) (%sv mock "DIMALTZ" 13)))
       (is (eql 22 (third (%sv mock "DIMALTZ" -1)))))))
+
+;;; An integer the system variable cannot hold (bricscad-setvar-integer-readback;
+;;; probe-useri.lsp, BricsCAD V25 Windows and V26 macOS, 2026-12-10): BricsCAD
+;;; returns the value given and stores what fits; AutoCAD refuses.
+
+(defun %sv-warning (mock name value)
+  "(values (RESULT STORED ERRNO) WARNING-TEXT) of (setvar NAME VALUE)."
+  (let* ((*error-output* (make-string-output-stream))
+         (outcome (%sv mock name value)))
+    (values outcome (get-output-stream-string *error-output*))))
+
+(test bricscad-setvar-16-bit-readback
+  (let ((mock (make-cador)))
+    (dolist (dialect '(:bricscad-v25 :bricscad-v26))
+      (%with-dialect (dialect)
+        (is (equal '(2147483648 0 0) (%sv mock "USERI1" 2147483648)))
+        (is (equal '(4294967297 1 0) (%sv mock "USERI5" 4294967297)))
+        (is (equal '(-4294967303 -7 0) (%sv mock "USERI1" -4294967303)))
+        (is (equal '(4611686018427400249 12345 0) (%sv mock "USERI1" 4611686018427400249)))
+        ;; a real goes through a 32-bit conversion: 1e10 -> -2^31 -> 0
+        (is (equal '(1.0d10 0 0) (%sv mock "USERI1" 1.0d10)))
+        (is (equal '(40000.7d0 -25536 0) (%sv mock "USERI1" 40000.7d0)))
+        ;; MAXSORT and AUNITS are 16-bit too; AUNITS checks 0..4 after the wrap
+        (is (equal '(70000 4464 0) (%sv mock "MAXSORT" 70000)))
+        (is (equal '(2147483648 0 0) (%sv mock "AUNITS" 2147483648)))
+        (is (eq :error (first (%sv mock "AUNITS" 70000))))))))
+
+(test bricscad-setvar-32-bit-readback
+  (let ((mock (make-cador)))
+    (dolist (dialect '(:bricscad-v25 :bricscad-v26))
+      (%with-dialect (dialect)
+        ;; MAXHATCH is typed :SHORT but ranges 100..10000000: it keeps 70000
+        (is (equal '(70000 70000 0) (%sv mock "MAXHATCH" 70000)))
+        (is (equal '(2147483648 -2147483648 0) (%sv mock "TREEMAX" 2147483648)))
+        (is (equal '(4294967297 1 0) (%sv mock "TREEMAX" 4294967297)))
+        (is (eq :error (first (%sv mock "TREEMAX" 1.0d10))))
+        (is (eq :error (first (%sv mock "HPOBJWARNING" 2147483648))))))
+    ;; a 32-bit variable with a range: V25 wraps first, V26 checks first
+    (%with-dialect (:bricscad-v25)
+      (is (equal '(4294967297 1 0) (%sv mock "HPOBJWARNING" 4294967297)))
+      (is (equal '(2147483648 -2147483648 0) (%sv mock "WARNINGMESSAGES" 2147483648)))
+      (is (equal '(1.0d10 -2147483648 0) (%sv mock "WARNINGMESSAGES" 1.0d10))))
+    (%with-dialect (:bricscad-v26)
+      (is (eq :error (first (%sv mock "HPOBJWARNING" 4294967297))))
+      ;; WARNINGMESSAGES is 64-bit on V26
+      (is (equal '(2147483648 2147483648 0) (%sv mock "WARNINGMESSAGES" 2147483648)))
+      (is (equal '(1.0d10 10000000000 0) (%sv mock "WARNINGMESSAGES" 1.0d10))))))
+
+(test bricscad-setvar-readback-warns
+  "pjb, 2026-12-10: accepted as BricsCAD does, with a warning."
+  (let ((mock (make-cador)))
+    (%with-dialect (:bricscad-v26)
+      (multiple-value-bind (outcome text) (%sv-warning mock "USERI1" 2147483648)
+        (is (equal '(2147483648 0 0) outcome))
+        (is (search "[setvar-readback-differs]" text))
+        (is (search "reads back 0" text))
+        (is (search "16-bit" text)))
+      (multiple-value-bind (outcome text) (%sv-warning mock "USERI1" 1.0d10)
+        (is (equal '(1.0d10 0 0) outcome))
+        (is (search "[setvar-readback-differs]" text)))
+      ;; a value that fits, or a fraction dropped, is not a readback surprise
+      (is (string= "" (nth-value 1 (%sv-warning mock "USERI1" 32767))))
+      (is (string= "" (nth-value 1 (%sv-warning mock "USERI1" 2.5d0))))
+      (is (string= "" (nth-value 1 (%sv-warning mock "MAXHATCH" 70000)))))
+    (%with-dialect (:autocad-2026)
+      (multiple-value-bind (outcome text) (%sv-warning mock "USERI1" 70000)
+        (is (eq :error (first outcome)))
+        (is (eql 22 (third outcome)))
+        (is (string= "" text))))))

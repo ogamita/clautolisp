@@ -3564,6 +3564,23 @@ PORTABILITY-WARNING-MODE: `:error' signals instead of printing."
           (setf *errno-setvar-warned* t)
           (format *error-output* "~&~A~%" message))))))
 
+(defun emit-setvar-readback-warning (name given stored bits)
+  "Emit `[setvar-readback-differs]': BricsCAD accepted (setvar NAME GIVEN)
+but the variable, BITS wide, holds STORED. Each time; honours the dialect's
+PORTABILITY-WARNING-MODE (`:error' signals instead of printing)."
+  (let* ((dialect (ignore-errors (current-evaluation-dialect)))
+         (mode (or (and dialect
+                        (ignore-errors
+                         (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                          dialect)))
+                   :warn))
+         (message (%portability-diagnostic
+                   "setvar-readback-differs" (%portability-warning-location nil)
+                   name given stored name bits)))
+    (when (eq mode :error)
+      (signal-autolisp-runtime-error :non-portable-construct "~A" message))
+    (format *error-output* "~&~A~%" message)))
+
 ;;; --- the encoding replacement (encoding-replacement-character-option) ---
 ;;;
 ;;; What a write does with a character the target encoding cannot hold. No

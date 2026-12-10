@@ -992,7 +992,11 @@ operator under its ~*** clautolisp~ note.
   Every other dialect keeps AutoCAD's 32-bit integers, and an integer result
   outside them is an error. ~atoi~ saturates at the width:
   ~(atoi "99999999999999999999")~ is ~9223372036854775807~ under BricsCAD,
-  ~2147483647~ otherwise.
+  ~2147483647~ otherwise. A system variable keeps its own width: under the
+  ~bricscad*~ dialects ~(setvar "USERI1" 2147483648)~ returns ~2147483648~
+  and ~(getvar "USERI1")~ then gives ~0~ (the low 16 bits), as on BricsCAD,
+  with a ~[setvar-readback-differs]~ warning; the other dialects refuse the
+  value, as AutoCAD does.
 - *How a real prints.* ~prin1~ / ~princ~ / ~print~ / ~vl-prin1-to-string~ /
   ~vl-princ-to-string~ spell a real as the dialect's product does, as
   measured: the ~autocad-*~ dialects with six significant digits (~0.333333~,

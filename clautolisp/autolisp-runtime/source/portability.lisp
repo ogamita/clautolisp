@@ -414,6 +414,39 @@ notice only says that no vendor guarantees it."
    ("Bricsys: ERRNO system variable" . "https://help.bricsys.com/en-us/document/system-variable-reference/e/errno-system-variable")))
 
 (register-dialect-warning
+ :tag "setvar-readback-differs"
+ :title "SETVAR value the system variable cannot hold"
+ :kind :portability
+ :message "(setvar \"~A\" ~A) is accepted by BricsCAD but reads back ~A: ~A holds ~D-bit integers; AutoCAD refuses the value"
+ :arguments "the variable, the value given, the value stored, the variable again, its width in bits"
+ :example ": [setvar-readback-differs] in SAVE-COUNTER: (setvar \"USERI1\" 2147483648) is accepted by BricsCAD but reads back 0: USERI1 holds 16-bit integers; AutoCAD refuses the value"
+ :dialects
+ "BricsCAD's SETVAR returns the value given, but stores only what the
+variable can hold: a 16-bit variable (USERI1..5, OSMODE, AUNITS, MAXSORT
+...) keeps the low 16 bits, signed -- (setvar \"USERI1\" 2147483648) reads
+back 0, 70000 reads back 4464 -- and a 32-bit one (TREEMAX ...) the low 32
+bits. A real is first converted to a 32-bit integer, an out-of-range one
+becoming -2147483648: (setvar \"USERI1\" 1e10) reads back 0. The range
+check comes after the wrap for a 16-bit variable, so (setvar \"AUNITS\"
+2147483648) is accepted (0) where 70000 (4464) is refused. For a 32-bit
+variable with a range, V25 wraps before the check and V26 checks the value
+given: (setvar \"HPOBJWARNING\" 4294967297) is 1 on V25, an error on V26.
+WARNINGMESSAGES is 64-bit on V26, 32-bit on V25. Measured identically on
+V25 (Windows) and V26 (macOS) otherwise (probe-useri.lsp, 2026-12-10).
+AutoCAD refuses a value outside 16 bits for a 16-bit variable. The notice
+fires under the BricsCAD dialects, each time a stored value differs from
+the one given."
+ :rationale
+ "A program that stores a counter, a handle-derived number or a bit mask in
+a USERIn variable reads back a different number with no error: the bug
+surfaces far from the SETVAR. BricsCAD's 64-bit integers make the values
+that trigger it easy to produce."
+ :references
+ '(("clautolisp: the measurement" . "probes/sources/probe-useri.lsp")
+   ("clautolisp: the ticket" . "issues/closed/bricscad-setvar-integer-readback.issue")
+   ("clautolisp: emitted by" . "clautolisp/cador/source/sysvar-api.lisp, VALIDATE-SETVAR-VALUE")))
+
+(register-dialect-warning
  :tag "encoding-replacement"
  :title "Character the target encoding cannot hold"
  :kind :portability

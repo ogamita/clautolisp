@@ -483,6 +483,14 @@ platform+version spelling (dialect-platform-version-axis.issue):
     ;; 2026-12-10). No sysvar switches it; there is no x86 BricsCAD dialect.
     (:integer-bits :autocad  t nil 32)
     (:integer-bits :bricscad t nil 64)
+    ;; SETVAR of a 32-bit integer system variable with a range: V25 wraps
+    ;; the value to 32 bits before the range check, V26 checks the value
+    ;; given -- (setvar "HPOBJWARNING" 4294967297) is 1 on V25, refused on
+    ;; V26. WARNINGMESSAGES is 64-bit from V26 (probe-useri, 2026-12-10).
+    (:sysvar-long-wraps-before-range :bricscad t nil t)
+    (:sysvar-long-wraps-before-range :bricscad t 26  nil)
+    (:warningmessages-64-bit :bricscad t nil nil)
+    (:warningmessages-64-bit :bricscad t 26  t)
 ;; UTF-8 became the AutoLISP default source/file encoding in
     ;; AutoCAD 2025+ (autolisp-spec ch.7); earlier AutoCAD is legacy
     ;; single-byte. BricsCAD V25/V26 are UTF-8 throughout.
