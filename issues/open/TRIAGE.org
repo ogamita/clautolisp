@@ -1018,8 +1018,8 @@ epure-qualification-accepts-failed-lifecycle — FERME 2026-12-11 sur la requali
 ** DONE Hosted tests share Windows log preferences
    [[file:../closed/alfe-hosted-tests-share-windows-log-preferences.issue]]
 
-** NEXT EPURE COM script/runtime ordering
-[[file:alfe-epure-com-script-runtime-race.issue]]
+** DONE EPURE COM script/runtime ordering
+[[file:../closed/alfe-epure-com-script-runtime-race.issue]] — FERME 2026-12-11 : correctif present (hook :run-common-prelude), preuve native 2026-11-19 job 18182663230 (2 API EPURE, DWG exact, fin propre) ; issues/closed/.
 
 ** WONTFIX SNCF ARX startup failure under SSH
 alfe-autocad-sncf-arx-startup-failure — WONTFIX 2026-12-11 : bogue fournisseur (decision pjb) ; issues/closed/.

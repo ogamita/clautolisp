@@ -1,5 +1,7 @@
 #+TITLE: COM runtime can overtake asynchronous EPURE SCRIPT startup
-#+STATUS: NEXT
+#+STATUS: DONE
+#+BRANCH: fix-alfe
+#+CLOSED: 2026-12-11
 #+PRIORITY: P1
 #+TYPE: bug
 #+DEPENDS: native-cad-validation
@@ -25,3 +27,26 @@ exact job DWG under a cold BricsCAD profile. A cold AutoCAD profile likewise
 needs AcadDoc.lsp/S::STARTUP; this restores both APIs. Shutdown qualification
 remains open separately: AutoCAD returns BABE variants and earlier real AVs.
 Failed experimental generic shutdown changes are excluded from this fix.
+
+* Resolution (verified 2026-12-11, branch fix-alfe)
+
+Fixed in the code, natively proven; nothing to change.
+
+- The correction is in place: the EPURE plug-in's =:run-common-prelude= hook
+  (=autolisp-front-end/plugins/epure/epure.lisp=) loads EPURE on the
+  bootstrap's own Lisp stack, automation (COM) only; batch is unchanged.
+  The regression is =plugin-shipped-tests.lisp= (the hook returns the
+  prelude for :automation and nothing for :batch).
+- The native proof this issue required -- both EPURE APIs, the exact DWG,
+  clean owned-process termination -- is in the 2026-11-19 requalification
+  on PF5S26BT (master f4611e6a, an ancestor of fix-alfe; job 18182663230,
+  epure-lifecycle):
+  - bricscad-automation: ALFE.API.COM_WAY.OK, ALFE.API.COM_TL_CONTINU.OK,
+    ALFE.DWG.OK (the job's qualification.dwg), profile Epure; cleanup
+    already-gone, forced=0, disappeared=1, cleanup=ok.
+  - autocad-automation: the same three OK markers; cleanup exited,
+    forced=0, disappeared=1, cleanup=ok. Its exit code 0xC0000005 is the
+    vendor quit crash tracked (WONTFIX, vendor bug, pjb's decision) by
+    epure-autocad-clean-profile-quit, which this issue already set apart
+    ("Shutdown qualification remains open separately").
+  - ApiMatches=2 in every lifecycle.json of that job, batch included.
