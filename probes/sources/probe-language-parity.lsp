@@ -63,9 +63,13 @@
   (cad-probe--lp "(cad-probe--lp-typed (rem -7.5 2))")
   (cad-probe--lp "(cad-probe--lp-typed (rem 7.5 -2))")
   (cad-probe--lp "(cad-probe--lp-typed (rem -7.5 -2))")
-  (cad-probe--lp "(cad-probe--lp-typed (rem 7 0))")
-  (cad-probe--lp "(cad-probe--lp-typed (rem 7 0.0))")
-  (cad-probe--lp "(cad-probe--lp-typed (rem 7.0 0))")
+  ;; A zero divisor: NOT on BricsCAD, where real division by zero aborts
+  ;; the application (probe-numeric-edges.lsp) and would end the run.
+  (if (/= cad-probe-product "bricscad")
+    (progn
+      (cad-probe--lp "(cad-probe--lp-typed (rem 7 0))")
+      (cad-probe--lp "(cad-probe--lp-typed (rem 7 0.0))")
+      (cad-probe--lp "(cad-probe--lp-typed (rem 7.0 0))")))
   (cad-probe--lp "(cad-probe--lp-typed (rem 20 7 4))")
   (cad-probe--lp "(cad-probe--lp-typed (rem 20.0 7 4))")
   (cad-probe--lp "(cad-probe--lp-typed (rem 20 7 4.0))")

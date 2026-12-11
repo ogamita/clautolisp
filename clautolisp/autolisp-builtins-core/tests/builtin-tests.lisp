@@ -869,6 +869,39 @@ under --dialect clautolisp / --lax."
                   (is (string= "" warning))))))))
     (clautolisp.autolisp-runtime:reset-default-evaluation-context)))
 
+(test builtin-equal-fuzz-vendor-matrix
+  "equal-list-fuzz (probe language-parity, AutoCAD 2022 and BricsCAD V25,
+2026-12-11): the fuzz reaches list leaves, points and dotted pairs; a
+negative fuzz works as its magnitude; a supplied non-number fuzz (nil
+included) is an error; the bound is strict on AutoCAD, inclusive elsewhere."
+  (progn
+       (let ((eval-fn (lambda (name text) (%ee text name))))
+         (flet ((e (name text) (funcall eval-fn name text))
+                (err-p (name text)
+                  (handler-case (progn (funcall eval-fn name text) nil)
+                    (autolisp-runtime-error () t))))
+           (dolist (d '(:autocad-2022 :bricscad-v25 :clautolisp))
+             (is (e d "(equal '(1.0 2.0 3.0) '(1.05 1.95 3.0) 0.1)"))
+             (is (null (e d "(equal '(1.0 2.0 3.0) '(1.05 1.85 3.0) 0.1)")))
+             (is (e d "(equal '(1.0 . 2.0) '(1.05 . 2.05) 0.1)"))
+             (is (null (e d "(equal '(1.0 2.0) '(1.0 2.0 3.0) 0.1)")))
+             (is (e d "(equal 1.0 1.05 -0.1)"))
+             (is (e d "(equal 1 1 -1)"))
+             (is (e d "(equal 1.0 1.0 0)"))
+             (is (err-p d "(equal 1.0 1.05 nil)"))
+             (is (err-p d "(equal 1.0 1.0 \"0.1\")"))
+             (is (err-p d "(equal 1.0 1.05 'a)")))
+           ;; The bound.
+           (is (null (e :autocad-2022 "(equal 1 2 1)")))
+           (is (null (e :autocad-2022 "(equal 1.0 1.5 0.5)")))
+           (is (e :bricscad-v25 "(equal 1 2 1)"))
+           (is (e :bricscad-v25 "(equal 1.0 1.5 0.5)"))
+           (is (e :clautolisp "(equal 1 2 1)"))
+           ;; VL-LIST->STRING keeps 16 bits of an astral code on BricsCAD Windows.
+           (is (equal '(#xF600) (e :bricscad-v25 "(vl-string->list (vl-list->string '(128512)))")))
+           (is (equal '(128512) (e :bricscad-mac-v26 "(vl-string->list (vl-list->string '(128512)))")))
+           (is (equal '(128512) (e :clautolisp "(vl-string->list (vl-list->string '(128512)))")))))))
+
 (test builtin-chr-astral-16-bit-on-windows
   "reader-printer-vendor-divergences: (chr 128512) is U+F600 on AutoCAD
 2022 and BricsCAD V25 / V27 Windows (UTF-16 code units, low 16 bits),

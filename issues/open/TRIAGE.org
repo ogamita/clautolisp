@@ -933,7 +933,7 @@ opendcl-conformance. All =TODO=.
 * 2026-10-29 REM real operands
 
 | Priority | Status | Issue | Scope |
-| P2 | NEXT | [[file:rem-real-operands.issue][rem-real-operands]] | Real arithmetic blocks SCHMS arc regression qualification |
+| P2 | DONE | [[file:../closed/rem-real-operands.issue][rem-real-operands]] | FERME 2026-12-11 (2.4.50) : REM verifie sur AutoCAD 2022 et BricsCAD V25 (probe language-parity), aucun ecart ; reste cote SCHMS. |
 
 * 2026-10-29 Detached AutoCAD COM server after bootstrap timeout
 
@@ -943,7 +943,7 @@ opendcl-conformance. All =TODO=.
 * NEXT alfe-cad-owned-com-teardown (P1)
 [[file:alfe-cad-owned-com-teardown.issue][Ordered CAD restoration and owned COM process closure]]; native Windows validation pending.
 
-- NEXT =equal-list-fuzz= — P2, EQUAL ignores numeric fuzz inside lists; scalar/list reproducer and SCHMS rotation test reference included.
+- DONE =equal-list-fuzz= — P2, ferme 2026-12-11 (2.4.50) : fuzz negatif = sa valeur absolue, fuzz non numerique (nil compris) = erreur, borne stricte sous AutoCAD (probe language-parity).
 
 * SCHME historical-suite qualification incidents
 | Status | Priority | Issue | Remaining validation |

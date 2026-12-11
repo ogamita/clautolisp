@@ -2931,6 +2931,22 @@ None.
 - [equal (AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-7E85CB8F-B4DA-42F3-ABD3-89342A11EF9B.htm)
 - Status: documented (Phase 3 body fill).
 
+*** Tested Behaviour (probe language-parity, 2026-12-11)
+AutoCAD 2022 (accoreconsole) and BricsCAD V25 (Windows):
+- The fuzz applies to every numeric leaf: list elements, point coordinates,
+  nested lists, both halves of a dotted pair. Structure and length stay
+  strict: ~(equal '(1.0 2.0) '(1.0 2.0 3.0) 0.1)~ is ~nil~.
+- A negative fuzz works as its magnitude: ~(equal 1.0 1.05 -0.1)~ and
+  ~(equal 1 1 -1)~ are ~T~ on both.
+- A supplied fuzz must be a number: ~nil~, a string or a symbol is a
+  bad-argument error on both ("numberp: nil" / "bad argument type <NIL>").
+- A 0 fuzz is ordinary ~equal~: ~(equal 1 1.0 0)~ is ~T~.
+- The bound differs: AutoCAD requires |a-b| below the fuzz (~(equal 1 2 1)~,
+  ~(equal 1.0 1.5 0.5)~ are ~nil~), BricsCAD accepts |a-b| equal to it (~T~).
+clautolisp (2.4.50) follows both, with the strict bound under the AutoCAD
+dialects (feature row ~:equal-fuzz-strict-bound~);
+issues/closed/equal-list-fuzz.issue.
+
 #+LATEX: \newpage
 
 ** The Comparison Operators =, /=, <, <=, >, >=

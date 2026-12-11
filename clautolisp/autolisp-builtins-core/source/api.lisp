@@ -1292,24 +1292,31 @@ when no debug session is active (the hook declines)."
           (autolisp-equal-p (cdr a) (cdr b))))
     (t nil)))
 
-(defun autolisp-equal-fuzz-p (a b tolerance)
+(defun autolisp-equal-fuzz-p (a b tolerance &optional strict-bound-p)
   ;; Like autolisp-equal-p, but every NUMERIC LEAF compares within
   ;; +-TOLERANCE -- recursively, so the fuzz reaches the coordinates of a
   ;; point, the leaves of a nested list, and both halves of a dotted pair.
   ;; Structure, length, strings and non-numeric atoms stay strict (a
   ;; number is never fuzz-equal to a non-number, and (5.0) is never equal
   ;; to (5.0 5.0)). Autodesk documents this fuzz for lists of reals,
-  ;; points included -- equal-list-fuzz.issue. TOLERANCE is a non-zero
-  ;; number here (builtin-equal maps nil / 0 fuzz to strict autolisp-equal-p
-  ;; before calling this).
+  ;; points included -- equal-list-fuzz.issue. TOLERANCE is a positive
+  ;; number here (builtin-equal maps a 0 fuzz to strict autolisp-equal-p
+  ;; and a negative one to its magnitude before calling this).
+  ;; STRICT-BOUND-P: |a-b| must be BELOW the tolerance (AutoCAD 2022:
+  ;; (equal 1 2 1) and (equal 1.0 1.5 0.5) are nil), not at most it
+  ;; (BricsCAD V25: T) -- probe language-parity, 2026-12-11.
   (cond
-    ((and (numberp a) (numberp b)) (<= (abs (- a b)) tolerance))
+    ((and (numberp a) (numberp b))
+     (or (= a b)
+         (if strict-bound-p
+             (< (abs (- a b)) tolerance)
+             (<= (abs (- a b)) tolerance))))
     ((eql a b) t)
     ((and (typep a 'autolisp-string) (typep b 'autolisp-string))
      (string= (autolisp-string-value a) (autolisp-string-value b)))
     ((and (consp a) (consp b))
-     (and (autolisp-equal-fuzz-p (car a) (car b) tolerance)
-          (autolisp-equal-fuzz-p (cdr a) (cdr b) tolerance)))
+     (and (autolisp-equal-fuzz-p (car a) (car b) tolerance strict-bound-p)
+          (autolisp-equal-fuzz-p (cdr a) (cdr b) tolerance strict-bound-p)))
     (t nil)))
 
 (defun builtin-eq (a b)
@@ -1323,28 +1330,36 @@ when no debug session is active (the hook declines)."
      (autolisp-true))
     (t nil)))
 
-(defun builtin-equal (a b &optional fuzz)
+(defun builtin-equal (a b &optional (fuzz nil fuzz-p))
   ;; AutoLISP allows a third numeric `fuzz` argument that loosens
-  ;; numeric comparisons by ±fuzz. When fuzz is nil or 0 the call
-  ;; reduces to ordinary equal.
-  (let ((tolerance (if (or (null fuzz) (and (numberp fuzz) (zerop fuzz)))
-                       nil
-                       fuzz)))
+  ;; numeric comparisons by +-fuzz. Measured on AutoCAD 2022 and BricsCAD
+  ;; V25 (probe language-parity, 2026-12-11): a supplied fuzz must be a
+  ;; number -- nil, a string or a symbol is a bad-argument error on both --
+  ;; a negative fuzz works as its magnitude ((equal 1.0 1.05 -0.1) is T),
+  ;; and a 0 fuzz is ordinary equal. AutoCAD's bound is strict, BricsCAD's
+  ;; is not (autolisp-equal-fuzz-p).
+  (when (and fuzz-p (not (numberp fuzz)))
+    (signal-builtin-argument-error
+     :invalid-number-argument
+     "EQUAL"
+     "EQUAL fuzz must be a number, got ~S."
+     fuzz))
+  (let ((tolerance (if (or (not fuzz-p) (zerop fuzz)) nil (abs fuzz))))
     (cond
       ((null tolerance)
        (if (autolisp-equal-p a b) (autolisp-true) nil))
-      ((not (numberp tolerance))
-       (signal-builtin-argument-error
-        :invalid-number-argument
-        "EQUAL"
-        "EQUAL fuzz must be a number, got ~S."
-        fuzz))
       (t
        ;; Fuzz applies to numeric leaves at any depth, not just when both
        ;; top-level operands are numbers -- so (equal '(5.0) (list near) 1e-9)
        ;; is T like the scalar case (equal-list-fuzz.issue). A scalar pair is
        ;; just two numeric leaves, so this keeps the old scalar behaviour.
-       (if (autolisp-equal-fuzz-p a b tolerance) (autolisp-true) nil)))))
+       (if (autolisp-equal-fuzz-p
+            a b tolerance
+            (ignore-errors
+             (clautolisp.autolisp-reader:dialect-feature-for
+              (current-evaluation-dialect) :equal-fuzz-strict-bound)))
+           (autolisp-true)
+           nil)))))
 
 (defun builtin-vl-every (function-designator first-list &rest more-lists)
   (let* ((function (resolve-autolisp-function-designator function-designator))
@@ -2698,9 +2713,14 @@ dividend becomes 2^63, which converts to INT64_MIN."
      codes))
   (make-autolisp-string
    (with-output-to-string (out)
-     (let ((mode (%character-code-mode)))
+     (let ((mode (%character-code-mode))
+           (mask-16-p (ignore-errors
+                       (clautolisp.autolisp-reader:dialect-feature-for
+                        (current-evaluation-dialect) :list-string-16-bit))))
        (dolist (code codes)
-         (let* ((int (require-int32 code "VL-LIST->STRING"))
+         (let* ((int (let ((int (require-int32 code "VL-LIST->STRING")))
+                       ;; BricsCAD Windows: an astral code keeps its low 16 bits.
+                       (if (and mask-16-p (> int #xFFFF)) (logand int #xFFFF) int)))
                 (character (and (<= 0 int) (%code->character int mode))))
            (unless character
              (signal-builtin-argument-error

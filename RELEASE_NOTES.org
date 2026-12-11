@@ -124,8 +124,11 @@ products do: =.5= is a read error and =+.5= is not a real; AutoCAD ends a
 symbol at its first dot (=a.b= is =A=) and skips a leading block comment;
 an escaped NUL ends the string (AutoCAD) or zero-fills the rest of it
 (BricsCAD); a bare =\u= escape is "uu" (AutoCAD) or "U" (BricsCAD). On
-Windows, =chr= of an astral code keeps its low 16 bits. The strict,
-clautolisp and lax dialects keep the lenient reading. New probe suite
+Windows, =chr= of an astral code keeps its low 16 bits (and, on BricsCAD,
+=vl-list->string=). The strict, clautolisp and lax dialects keep the
+lenient reading. =equal='s fuzz: a negative fuzz works as its magnitude, a
+non-number fuzz (nil included) is an error, and under AutoCAD the bound is
+strict. =rem= is vendor-verified unchanged. New probe suite
 =language-parity=.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

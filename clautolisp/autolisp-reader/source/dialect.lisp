@@ -553,6 +553,13 @@ platform+version spelling (dialect-platform-version-axis.issue):
     ;; Windows, U+1F600 on BricsCAD V26 macOS (probe reader-printer).
     (:chr-16-bit :autocad  :windows nil t)
     (:chr-16-bit :bricscad :windows nil t)
+    ;; VL-LIST->STRING keeps the low 16 bits of an astral code on BricsCAD
+    ;; Windows too: (vl-list->string '(128512)) is U+F600 on V25
+    ;; (probe language-parity, 2026-12-11).
+    (:list-string-16-bit :bricscad :windows nil t)
+    ;; EQUAL with a fuzz: AutoCAD 2022 wants |a-b| BELOW the fuzz -- (equal 1
+    ;; 2 1) is nil -- BricsCAD V25 at most the fuzz (T), like clautolisp.
+    (:equal-fuzz-strict-bound :autocad t nil t)
 ;; UTF-8 became the AutoLISP default source/file encoding in
     ;; AutoCAD 2025+ (autolisp-spec ch.7); earlier AutoCAD is legacy
     ;; single-byte. BricsCAD V25/V26 are UTF-8 throughout.

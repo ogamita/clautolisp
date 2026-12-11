@@ -1,9 +1,9 @@
 #+TITLE: EQUAL ignores numeric fuzz inside lists and point coordinates
-#+STATUS: NEXT
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: compatibility
 #+DEPENDS: -
-#+BRANCH: -
+#+BRANCH: language-parity-p2
 #+DATE: 2026-10-29
 
 * Reproduction and observation
@@ -12,7 +12,7 @@ Run the adjacent =equal-list-fuzz-repro.lsp= with:
 
 #+begin_src sh
 clautolisp --no-init --host cador --dialect bricscad-v26 \
-  -l issues/open/equal-list-fuzz-repro.lsp
+  -l issues/closed/equal-list-fuzz-repro.lsp
 #+end_src
 
 Observed using the locally available SBCL executable 2.3.73: scalar T,
@@ -73,3 +73,29 @@ Remaining (native qualification, kept open): qualify the reproducer on AutoCAD
 and BricsCAD, and pin NEGATIVE fuzz and invalid-fuzz against the vendor contract
 -- clautolisp currently rejects everything under a negative tolerance (abs diff
 >= 0 > negative) and signals on a non-number fuzz; neither is vendor-probed.
+
+* Vendor-qualified 2026-12-11 -- clautolisp 2.4.50, branch language-parity-p2
+
+Probe suite language-parity on AutoCAD 2022 (accoreconsole) and BricsCAD V25
+fr_FR (pfenny). The reproducer qualifies on both: (equal 5.0 near 1e-9) T,
+(equal '(5.0) (list near) 1e-9) T, (equal '(5.0) '(5.01) 1e-9) nil. The fuzz
+reaches list leaves, a 3-coordinate point, nested lists and both halves of a
+dotted pair; a length mismatch stays nil -- all as clautolisp. Three changes
+(builtin-equal / autolisp-equal-fuzz-p, api.lisp):
+
+  - NEGATIVE fuzz works as its magnitude on both products: (equal 1.0 1.05
+    -0.1), (equal 1 1 -1), (equal '(1.0) '(1.0) -0.1) are T (clautolisp
+    rejected everything).
+  - a supplied NON-NUMBER fuzz is an error on both -- nil included ((equal
+    1.0 1.05 nil): "bad argument type <NIL> ; expected <NUMBER>" / "numberp:
+    nil"); clautolisp treated nil as "no fuzz". Now an error in every dialect.
+  - the BOUND: AutoCAD 2022 wants |a-b| BELOW the fuzz -- (equal 1 2 1),
+    (equal 1 1.5 0.5), (equal 1.0 1.5 0.5), (equal 1.0 1.25 0.25) are nil --
+    BricsCAD V25 accepts |a-b| = fuzz (T), as clautolisp did. Feature row
+    :equal-fuzz-strict-bound (AutoCAD) in dialect.lisp.
+
+A 0 fuzz is ordinary equal on both ((equal 1.0 1.0 0) T, (equal 1 1.0 0) T).
+Test: builtin-equal-fuzz-vendor-matrix (autolisp-builtins-core/tests/
+builtin-tests.lisp). BricsCAD V27 was not run (its "BricsCAD Setup" window was
+up on pfenny); V25 stands for BricsCAD, as V25 and V27 agreed on every other
+probe of the day.

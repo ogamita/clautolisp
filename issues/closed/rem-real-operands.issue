@@ -1,9 +1,9 @@
 #+TITLE: REM rejects real operands required by SCHMS arc geometry
-#+STATUS: NEXT
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: compatibility
 #+DEPENDS: -
-#+BRANCH: -
+#+BRANCH: language-parity-p2
 #+DATE: 2026-10-29
 
 * Minimal reproduction
@@ -12,7 +12,7 @@ Run the adjacent =rem-real-operands-repro.lsp= with:
 
 #+begin_src sh
 clautolisp --no-init --host cador --dialect bricscad-v26 \
-  -l issues/open/rem-real-operands-repro.lsp
+  -l issues/closed/rem-real-operands-repro.lsp
 #+end_src
 
 Observed with the locally installed SBCL binary 2.3.73:
@@ -69,3 +69,26 @@ Remaining (kept open until done):
   - verify on a live product the exact value for ZERO and ONE operand (SPEC-
     UNCERTAIN in the source) and REAL zero-divisor behaviour (the fix keeps the
     integer div-by-zero signal; a real 0.0 divisor is not yet pinned to vendor).
+
+* Vendor-qualified 2026-12-11 -- clautolisp 2.4.50, branch language-parity-p2
+
+New probe suite language-parity (probes/sources/probe-language-parity.lsp),
+run on AutoCAD 2022 (accoreconsole, pfenny) and BricsCAD V25 fr_FR (pfenny):
+every REM case answers as clautolisp already does -- no code change:
+
+  (rem) -> 0, (rem 5) -> 5, (rem 5.5) -> 5.5 (zero / one operand);
+  (rem 12.0 16) / (rem 12 16.0) -> 12.0 REAL; (rem 7 2.5) -> 2.0;
+  (rem -7.5 2) -> -1.5, (rem 7.5 -2) -> 1.5, (rem -7.5 -2) -> -1.5 (the
+  dividend's sign); (rem 20 7 4) -> 2, (rem 20.0 7 4) -> 2.0,
+  (rem 100 30 7 4) -> 3 (left fold); (rem 0.0 5) -> 0.0;
+  (rem 5 "2") -> a bad-argument error.
+
+Zero divisor: (rem 7 0), (rem 7 0.0), (rem 7.0 0) are an error on AutoCAD
+2022 ("division par zero"), as in clautolisp. NOT run on BricsCAD: the first
+BricsCAD run, which included them, died without a single record -- real
+division by zero aborts BricsCAD (probe-numeric-edges.lsp) -- so the probe now
+skips them when cad-probe-product is "bricscad". clautolisp keeps signalling.
+
+Left to SCHMS (external, not a clautolisp task): run its candidate geometry
+suite on a >= 2.3.77 runtime and un-pend the seven cases in
+tests/warning-sites/pending/.
