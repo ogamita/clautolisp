@@ -5384,6 +5384,49 @@ ended (autocad-com-bootstrap-timeout-leaves-detached-engine)."
                                    t))))
         (is (equal '(0) ended))))))
 
+(test run-watchdog-abandons-a-phase-past-its-bound
+  "A phase that outlasts its bound plus the slack: the watchdog names it,
+ends the CAD the backend registered, and exits 75; a phase re-armed in time,
+one with no bound, and a stopped watchdog never fire
+(alfe-bricscad-batch-hangs-past-timeout)."
+  (let ((alfe.backend:*watchdog-slack* 0)
+        (exits '())
+        (ended nil)
+        (out (make-string-output-stream)))
+    (unwind-protect
+         (progn
+           ;; Fires: a 0.3 s phase, never left.
+           (alfe.backend:start-run-watchdog
+            :stream out :period 0.05 :exit-fn (lambda (code) (push code exits)))
+           (alfe.backend:watchdog-note-emergency (lambda () (setf ended t)))
+           (alfe.backend:watchdog-phase :teardown 0.3)
+           (loop repeat 300 until exits do (sleep 0.05))
+           (is (equal '(75) exits))
+           (is (eq t ended))
+           (let ((text (get-output-stream-string out)))
+             (is (search "the teardown phase has run" text) "~A" text)
+             (is (search "ending the CAD this run launched" text) "~A" text))
+           ;; Never fires: re-armed, unbounded, then stopped.
+           (setf exits '() ended nil)
+           (alfe.backend:start-run-watchdog
+            :stream out :period 0.05 :exit-fn (lambda (code) (push code exits)))
+           (alfe.backend:watchdog-phase :start 0.5)
+           (sleep 0.3)
+           (alfe.backend:watchdog-phase :eval nil)
+           (sleep 0.6)
+           (alfe.backend:watchdog-phase :teardown 0.4)
+           (alfe.backend:stop-run-watchdog)
+           (sleep 0.6)
+           (is (null exits))
+           (is (null ended)))
+      (alfe.backend:stop-run-watchdog))))
+
+(test run-plan-watchdog-is-for-the-executable-only
+  "RUN-PLAN starts no watchdog unless the alfe executable enabled it: a test
+calling RUN must never see its process exit."
+  (is (null alfe.backend:*run-watchdog-enabled-p*))
+  (is (null alfe.backend::*run-watchdog*)))
+
 (test ready-wait-ends-on-a-failed-bootstrap
   "A bootstrap that publishes FAILED will never be READY: the wait returns at
 once, the status giving the reason, instead of costing the whole timeout."

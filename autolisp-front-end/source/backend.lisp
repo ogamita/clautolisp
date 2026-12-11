@@ -22,7 +22,15 @@
 
 (defpackage #:alfe.backend
   (:use #:cl)
-  (:export ;; backend registry
+  (:export ;; the run watchdog: every phase of a CAD run is bounded
+           #:*run-watchdog-enabled-p*
+           #:*watchdog-slack*
+           #:*watchdog-teardown-bound*
+           #:start-run-watchdog
+           #:stop-run-watchdog
+           #:watchdog-phase
+           #:watchdog-note-emergency
+           ;; backend registry
            #:*backends*
            #:register-backend
            #:find-backend
@@ -470,3 +478,176 @@ non-NIL, is the originating ALFE.ERROR:BACKEND-ERROR."
                             (mapcar #'eval-result-error-output results))
        :condition (and last (eval-result-condition last))
        :exit-code (and last (eval-result-exit-code last))))))
+
+
+;;; --- The run watchdog (alfe-bricscad-batch-hangs-past-timeout) --------
+;;;
+;;; Each wait of a CAD run has its own bound -- the READY wait, a request's
+;;; --timeout, the shutdown's acknowledgement and kill waits -- but a step
+;;; nobody bounded (a blocked file or process call, a hook, a helper that
+;;; never returns) left alfe hanging until the CI job's own limit: a
+;;; BricsCAD batch run with --timeout 1200 was killed by the runner at
+;;; 3600 s, its output lost. The watchdog bounds every PHASE of the run as
+;;; a whole: when one outlasts its bound plus *WATCHDOG-SLACK*, it says
+;;; which phase, prints a backtrace of the stuck thread where it can, ends
+;;; the CAD alfe launched (the emergency the backend registered once it had
+;;; spawned it) and exits 75 (EX_TEMPFAIL).
+;;;
+;;; It is enabled by the alfe executable only (*RUN-WATCHDOG-ENABLED-P*):
+;;; a test calling RUN or RUN-PLAN must never see its process exit.
+
+(defvar *run-watchdog-enabled-p* nil
+  "True in the alfe executable: RUN-PLAN then watches a CAD run's phases.")
+
+(defparameter *watchdog-slack* 120
+  "Seconds a phase may outlast its own bound before the watchdog ends the run.")
+
+(defparameter *watchdog-teardown-bound* 300
+  "Seconds the teardown (shutdown, CAD log, cleanup report, workdir) may take.")
+
+(defvar *run-watchdog* nil
+  "The current run's watchdog, or NIL. Set globally (never bound): the
+watchdog thread and the backends must all see it.")
+
+(defstruct (run-watchdog (:constructor %make-run-watchdog))
+  (lock (bt:make-lock "alfe run watchdog"))
+  (phase nil)
+  (phase-start 0)
+  (bound nil)
+  (deadline nil)
+  (emergency nil)
+  (thread nil)
+  (main-thread nil)
+  (stream nil)
+  (exit-fn nil)
+  (stopped nil))
+
+(defun %watchdog-now () (get-internal-real-time))
+
+(defun %watchdog-elapsed (start)
+  (/ (float (- (%watchdog-now) start)) internal-time-units-per-second))
+
+(defun %watchdog-exit (code)
+  "End the process at once with CODE, from the watchdog thread: the main
+thread is stuck and cannot be asked to unwind."
+  #+sbcl (sb-ext:exit :code code :abort t)
+  #-sbcl (uiop:quit code nil))
+
+(defun start-run-watchdog (&key (stream *error-output*) (exit-fn #'%watchdog-exit)
+                                (period 1))
+  "Start watching the current run (see the section comment). EXIT-FN, called
+with the exit status, and PERIOD (seconds between two checks) are the
+tests' knobs. Returns the watchdog."
+  (stop-run-watchdog)
+  (let ((watchdog (%make-run-watchdog :stream stream :exit-fn exit-fn
+                                      :main-thread (bt:current-thread))))
+    (setf (run-watchdog-thread watchdog)
+          (bt:make-thread (lambda () (%watchdog-loop watchdog period))
+                          :name "alfe run watchdog"))
+    (setf *run-watchdog* watchdog)))
+
+(defun stop-run-watchdog ()
+  "Stop watching: the run is over (or a test is)."
+  (let ((watchdog *run-watchdog*))
+    (when watchdog
+      (bt:with-lock-held ((run-watchdog-lock watchdog))
+        (setf (run-watchdog-stopped watchdog) t))
+      (setf *run-watchdog* nil))
+    nil))
+
+(defun watchdog-phase (phase seconds)
+  "The run enters PHASE (a keyword), which must end within SECONDS plus
+*WATCHDOG-SLACK*; SECONDS NIL: a phase with no bound of its own (a request
+with no explicit --timeout, kept alive while the CAD lives). A no-op when no
+watchdog runs."
+  (let ((watchdog *run-watchdog*))
+    (when watchdog
+      (bt:with-lock-held ((run-watchdog-lock watchdog))
+        (let ((now (%watchdog-now)))
+          (setf (run-watchdog-phase watchdog) phase
+                (run-watchdog-phase-start watchdog) now
+                (run-watchdog-bound watchdog) seconds
+                (run-watchdog-deadline watchdog)
+                (and seconds
+                     (+ now (round (* (+ seconds *watchdog-slack*)
+                                      internal-time-units-per-second)))))))
+      (alfe.logging:log-debug "watchdog: phase ~(~A~)~@[, bound ~D s~]" phase seconds))
+    phase))
+
+(defun watchdog-note-emergency (function)
+  "FUNCTION ends the CAD this run launched, when the watchdog has to abandon
+the run: each backend registers it as soon as it has spawned the engine.
+NIL clears it."
+  (let ((watchdog *run-watchdog*))
+    (when watchdog
+      (bt:with-lock-held ((run-watchdog-lock watchdog))
+        (setf (run-watchdog-emergency watchdog) function))))
+  function)
+
+(defun %watchdog-loop (watchdog period)
+  (loop
+    (sleep period)
+    (multiple-value-bind (stopped expired)
+        (bt:with-lock-held ((run-watchdog-lock watchdog))
+          (values (run-watchdog-stopped watchdog)
+                  (let ((deadline (run-watchdog-deadline watchdog)))
+                    (and deadline (> (%watchdog-now) deadline)))))
+      (cond (stopped (return))
+            (expired (%watchdog-fire watchdog) (return))))))
+
+(defun %call-bounded (function seconds)
+  "Call FUNCTION in its own thread, waiting at most SECONDS for it."
+  (let* ((done nil)
+         (thread (bt:make-thread (lambda () (ignore-errors (funcall function))
+                                   (setf done t))
+                                 :name "alfe watchdog task"))
+         (begin (%watchdog-now)))
+    (declare (ignorable thread))
+    (loop until (or done (>= (%watchdog-elapsed begin) seconds))
+          do (sleep 0.1))
+    done))
+
+(defun %watchdog-fire (watchdog)
+  (let ((stream (run-watchdog-stream watchdog))
+        phase bound began emergency)
+    (bt:with-lock-held ((run-watchdog-lock watchdog))
+      (setf phase (run-watchdog-phase watchdog)
+            bound (run-watchdog-bound watchdog)
+            began (run-watchdog-phase-start watchdog)
+            emergency (run-watchdog-emergency watchdog)))
+    (ignore-errors
+     (format stream "~&alfe: watchdog: the ~(~A~) phase has run ~D s, past its bound of ~D s ~
+(plus ~D s); the run is abandoned, exit status 75.~%"
+             phase (round (%watchdog-elapsed began)) bound *watchdog-slack*)
+     (finish-output stream))
+    ;; Where the run stood: the stuck thread's backtrace, when it can be
+    ;; interrupted (SBCL; not inside a blocking foreign call on Windows).
+    #+sbcl
+    (let ((main (run-watchdog-main-thread watchdog)))
+      (when (and main (bt:thread-alive-p main))
+        (%call-bounded
+         (lambda ()
+           (let ((printed nil))
+             (ignore-errors
+              (sb-thread:interrupt-thread
+               main (lambda ()
+                      (ignore-errors
+                       (format stream "~&alfe: watchdog: backtrace of the stuck thread:~%")
+                       (sb-debug:print-backtrace :stream stream :count 40)
+                       (finish-output stream))
+                      (setf printed t))))
+             (loop repeat 50 until printed do (sleep 0.1))
+             (unless printed
+               (ignore-errors
+                (format stream "~&alfe: watchdog: no backtrace (the thread is inside a blocking call)~%")))))
+         10)))
+    (when emergency
+      (ignore-errors
+       (format stream "~&alfe: watchdog: ending the CAD this run launched~%")
+       (finish-output stream))
+      (unless (%call-bounded emergency 80)
+        (ignore-errors
+         (format stream "~&alfe: watchdog: the CAD could not be ended in time~%"))))
+    (ignore-errors (finish-output stream))
+    (ignore-errors (finish-output *standard-output*))
+    (funcall (run-watchdog-exit-fn watchdog) 75)))

@@ -1848,6 +1848,15 @@ started is what ATTACHED/CREATED say.")
             (log-debug "backend AUTOCAD: spawned, process-info-pid = ~A"
                        (ignore-errors (uiop:process-info-pid process-info))))
           (setf (autocad-session-process-info session) process-info)
+          ;; Should the run have to be abandoned (the watchdog), this ends
+          ;; what was just launched, as a failed start does.
+          (alfe.backend:watchdog-note-emergency
+           (lambda ()
+             (when process-info
+               (kill-engine-process process-info :grace 0
+                                                 :timeout alfe.backend.cad-common::*cad-kill-wait*))
+             (when (eq (autocad-session-variant session) :automation)
+               (alfe.backend.cad-common::end-created-com-cad workdir))))
           ;; Reap the engine when the start does NOT complete. Without this,
           ;; a READY timeout signalled below left the spawned AutoCAD alive:
           ;; alfe reported the timeout and returned, but the CI job kept
@@ -1865,6 +1874,9 @@ started is what ATTACHED/CREATED say.")
                   (setq started-ok t)
                   session)
               (unless started-ok
+                ;; Its own bound: the receipt wait, the kill, the capture.
+                (alfe.backend:watchdog-phase
+                 :abort-start alfe.backend:*watchdog-teardown-bound*)
                 ;; A bridge still inside CreateObject is not ended there: the
                 ;; CAD it is creating would be nobody's
                 ;; (autocad-com-bootstrap-timeout-leaves-detached-engine).
@@ -1902,6 +1914,7 @@ unwind-protect that reaps the engine when it does not get there."
   (declare (ignorable session))
   (block nil
           (when wait-for-ready
+            (alfe.backend:watchdog-phase :start ready-timeout)
             (log-verbose "backend AUTOCAD: waiting for READY (timeout ~A s)"
                          ready-timeout)
             (multiple-value-bind (state elapsed last details)

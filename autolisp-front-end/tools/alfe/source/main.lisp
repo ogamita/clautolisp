@@ -18,6 +18,9 @@
   "Image entry point. ARGV is the full command-line argument list, of
 which the first element is the program name (per UIOP). We discard it
 and delegate to ALFE.CLI:RUN, then exit with its returned exit code."
+  ;; The executable, not a test calling RUN, may be ended by the run
+  ;; watchdog (alfe-bricscad-batch-hangs-past-timeout).
+  (setf alfe.backend:*run-watchdog-enabled-p* t)
   (handler-case
       (let ((exit-code (run (rest argv) :version *version*)))
         (finish-output)

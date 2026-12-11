@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.58 / alfe 2.4.58 /
-read-autolisp 2.4.58). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.59 / alfe 2.4.59 /
+read-autolisp 2.4.59). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -163,6 +163,12 @@ across CreateObject -- even when CreateObject fails -- so alfe can end it
 after ending the bridge, waiting first, up to 120 s, for a bridge still
 inside CreateObject. Only a sole new process is ever claimed: a CAD that
 was already running, or several starting at once, are left alone.
+2.4.59: a CAD run can no longer hang alfe past its bounds: a watchdog
+bounds each phase (start, requests under an explicit =--timeout=, a failed
+start's cleanup, teardown). A phase stuck past its bound plus 120 s is
+abandoned with =alfe: watchdog: ...= naming it, the stuck code's backtrace,
+the CAD alfe launched ended, and exit status 75 -- instead of a CI job
+killed at its own limit with nothing logged.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

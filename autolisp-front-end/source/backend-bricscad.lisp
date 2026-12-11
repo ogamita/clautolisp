@@ -2092,7 +2092,20 @@ own."
               (when process-info
                 (log-debug "backend BRICSCAD: spawned, process-info-pid = ~A"
                            (ignore-errors (uiop:process-info-pid process-info))))
-              (setf (bricscad-session-process-info session) process-info))
+              (setf (bricscad-session-process-info session) process-info)
+              ;; Should the run have to be abandoned (the watchdog), this
+              ;; ends what was just launched, as a failed start does.
+              (alfe.backend:watchdog-note-emergency
+               (lambda ()
+                 (when process-info
+                   (kill-engine-process process-info :grace 0
+                                                     :timeout alfe.backend.cad-common::*cad-kill-wait*))
+                 (when (and (windows-p) (eq variant :automation))
+                   (alfe.backend.cad-common::end-created-com-cad workdir))
+                 (when (%macos-automation-p session)
+                   (alfe.backend.cad-common::end-launched-pid
+                    (%macos-cad-process workdir "launched-cad-pid.txt")
+                    :grace 0)))))
             ;; From here on the engine is spawned. If we exit abnormally
             ;; (e.g. READY-timeout signals below), the error unwinds past the
             ;; caller's SESSION binding, so its SHUTDOWN never runs and the
@@ -2105,6 +2118,7 @@ own."
               (unwind-protect
                   (progn
                     (when wait-for-ready
+                      (alfe.backend:watchdog-phase :start ready-timeout)
                       (log-verbose "backend BRICSCAD: waiting for READY (timeout ~A s)"
                                    ready-timeout)
                       (multiple-value-bind (ok elapsed last)
@@ -2168,6 +2182,8 @@ own."
                     (setq started-ok t)
                     session)
                 (unless started-ok
+                  (alfe.backend:watchdog-phase
+                   :abort-start alfe.backend:*watchdog-teardown-bound*)
                   (let ((info (bricscad-session-process-info session)))
                     (when info
                       (ignore-errors

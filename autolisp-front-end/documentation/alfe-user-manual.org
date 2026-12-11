@@ -725,6 +725,20 @@ the drawing and loads the runtime. The bridge gives up 10 s before alfe does,
 says why, and ends a CAD it created: alfe never kills a bridge in the middle of
 a wait. A bootstrap that reports =FAILED= ends the start at once.
 
+*The run as a whole is bounded too* (alfe 2.4.59). Beside those waits, alfe
+watches each phase of a CAD run: the start (its =READY= timeout), the requests
+(with an explicit =--timeout=: that timeout plus 60 s per action; without one
+a running request is not bounded, as above), a failed start's cleanup and the
+teardown (300 s each). A phase that outlasts its bound by more than 120 s means
+alfe itself is stuck somewhere no wait foresaw: alfe then prints
+
+: alfe: watchdog: the eval phase has run 1502 s, past its bound of 1260 s (plus 120 s); the run is abandoned, exit status 75.
+
+followed, where it can, by the backtrace of the stuck code, ends the CAD it
+launched, and exits with 75. A CI job therefore always gets alfe's exit status
+and its diagnostic before its own time limit, rather than a job killed with
+nothing logged. Report that output: it says where alfe stood.
+
 ** A start that fails
 
 If the CAD does not start -- no =READY= in time, a bootstrap =FAILED=, the

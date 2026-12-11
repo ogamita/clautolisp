@@ -51,6 +51,7 @@
                "clautolisp/cador"
                "clautolisp/autolisp-init-files"
                "cffi"
+               "bordeaux-threads"       ; the run watchdog (backend.lisp)
                "uiop")
   :serial t
   :components

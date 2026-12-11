@@ -1695,9 +1695,7 @@ the table is in the alfe specification, Exit status):
                (with-run-context (options :version version)
                  (%with-error-hook
                    (run-hook :cli-parsed options)
-                   (let ((backend (resolve-backend
-                                   options
-                                   :detect-p (not (cli-options-dry-run-p options)))))
+                   (let ((backend (%resolve-backend-watched options)))
                      ;; The debugger options a CAD backend cannot honour are
                      ;; refused, never silently ignored -- dry run included.
                      (check-debugger-options-for-backend
@@ -1895,6 +1893,21 @@ until the request times out (verify-epure-api-rows-test-unloaded-functions)."
         (check-expression-complete (alfe.backend:action-payload action)))))
   plan)
 
+(defun %resolve-backend-watched (options)
+  "RESOLVE-BACKEND -- under the run watchdog in the alfe executable: the
+detection probes install paths, which may sit on a network drive that no
+longer answers (alfe-bricscad-batch-hangs-past-timeout)."
+  (flet ((resolve ()
+           (resolve-backend options
+                            :detect-p (not (cli-options-dry-run-p options)))))
+    (if alfe.backend:*run-watchdog-enabled-p*
+        (progn
+          (alfe.backend:start-run-watchdog)
+          (alfe.backend:watchdog-phase :detect 600)
+          (unwind-protect (resolve)
+            (alfe.backend:stop-run-watchdog)))
+        (resolve))))
+
 (defun run-plan (options backend &key version-text)
   "Drive a real backend through the action plan. Returns the exit code.
 VERSION-TEXT propagates the alfe version string from RUN so backends
@@ -1904,6 +1917,13 @@ engine."
                (cli-options-load-encoding options)
                (cli-options-io-encoding options))
   (let* ((started-at (get-internal-real-time))
+         ;; Every phase of a CAD run is bounded as a whole, in the alfe
+         ;; executable (alfe-bricscad-batch-hangs-past-timeout).
+         (watchdog (and alfe.backend:*run-watchdog-enabled-p*
+                        (not (member (alfe.backend:backend-name backend)
+                                     '(:clautolisp :echo)))
+                        (prog1 (alfe.backend:start-run-watchdog)
+                          (alfe.backend:watchdog-phase :prepare 600))))
          ;; The plan first, before a workdir exists or a CAD is launched: a
          ;; plug-in that cannot build its part of it (EPUREE without ALPM)
          ;; says so at once, not after a two-minute CAD start.
@@ -1917,6 +1937,9 @@ engine."
          (alfe.backend:*interrupt-requested* nil)
          (alfe.backend:*forced-shutdown* nil)
          (alfe.backend:*cad-exit-mode* (cli-options-cad-exit options)))
+    ;; The start's own bound (its READY wait) is set by the backend once it
+    ;; knows it; until then, the preparation's.
+    (alfe.backend:watchdog-phase :start 600)
     ;; Everything after the workdir exists is protected: whatever fails --
     ;; a hook, the engine's start, the plan -- the CAD alfe started is shut
     ;; down and the workdir cleaned up (alfe-cad-lifecycle-rules, rule 5).
@@ -1959,6 +1982,12 @@ engine."
            (setf exit-code
              (progn
              (run-hook :engine-started session)
+             ;; An explicit --timeout bounds each request; with none, a
+             ;; running request is kept alive while the CAD lives.
+             (alfe.backend:watchdog-phase
+              :eval (let ((timeout (cli-options-timeout options)))
+                      (and timeout
+                           (* (max 1 (length plan)) (+ timeout 60)))))
              (log-verbose "cli: resolved plan with ~D action~:P" (length plan))
              (loop for action in plan
                    for i from 1
@@ -2034,8 +2063,13 @@ engine."
            (setf completed t))
       ;; Runs on every exit, the start's failures included; never signals:
       ;; a shutdown problem must not hide the error that is unwinding.
-      (setf shutdown-error
-            (%teardown-run options backend workdir session completed)))))
+      (alfe.backend:watchdog-phase
+       :teardown alfe.backend:*watchdog-teardown-bound*)
+      (unwind-protect
+           (setf shutdown-error
+                 (%teardown-run options backend workdir session completed))
+        (when watchdog
+          (alfe.backend:stop-run-watchdog))))))
     ;; Only a run that completed gets here; an error has gone on unwinding.
     (%run-exit-status exit-code shutdown-error)))
 
