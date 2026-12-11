@@ -1,0 +1,57 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-error-catalogue-geometry-entities -- curves, entities and tables: nil, error or value per dialect
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: divergence
+#+DEPENDS: deferred-dialect-warning-rules-section-7
+#+BRANCH: -
+#+DATE: 2026-12-11
+
+Split out of =issues/closed/error-processing-per-dialect.issue= (section
+2.2, 2.4, 2.5 and 3). Case numbers are those of
+=probes/error-processing/probe-error-catalogue.lsp=; full rows in
+=probes/error-processing/results/catalogue-divergences.org= and
+=clautolisp-vs-vendors.org=. Vendors: AutoCAD 2022 accoreconsole, BricsCAD
+V25 Windows and V26 macOS (2026-11-03). clautolisp column re-measured on
+2.4.52 (2026-12-11) where the case needs no drawing; "to measure" elsewhere.
+
+How each dialect answers, and when a dialect warning is due, follows the
+rules of section 7 of the parent ticket, which pjb is revising in
+=deferred-dialect-warning-rules-section-7.issue=: settle that first.
+
+* Cases
+
+Curves (agree with and extend cador-curve-length-and-sampling.issue):
+
+| # | expression | AutoCAD-2022 | BricsCAD |
+|---+---+---+---|
+| 354-356, 359-360 | getParamAtPoint / getDistAtPoint, point off a LINE or a Z=0 LWPOLYLINE | nil | 0.0 |
+| 362, 363 | getParamAtPoint, point on an LWPOLYLINE at elevation 5 | 0.5 (Z ignored) | nil |
+| 364 | getParamAtDist of an LWPOLYLINE past the end | nil | the end param |
+| 367 | getParamAtDist of an ARC past the end | 9.9 (extrapolated) | 15.0 |
+| 369 | getDistAtParam of an ARC past the end | 30.0 (extrapolated) | nil |
+| 371 | getParamAtDist of a CIRCLE past 2piR | 0.950444 (wraps) | 19.8 |
+| 380 | getEndParam of an ERASED entity | error | 1.414 |
+| 408 | =(vlax-ename->vla-object erased)= | nil | a VLA-OBJECT |
+
+Entities and tables:
+
+| # | expression | AutoCAD-2022 | BricsCAD | clautolisp |
+|---+---+---+---+---|
+| 296, 297, 300 | entmakex with layer "", color 999, undefined text style | nil [errno 25/27] | ENAME | to measure |
+| 304 | entmod with (62 . 999) | nil [errno 27] | the list | to measure |
+| 301, 302 | entmod of an incomplete list | see catalogue | | differs |
+| 305 | entmod of an ERASED entity | the list | the list | to measure |
+| 288 | =(entnext nil)= | error | error | nil |
+| 295 | entmakex with a malformed group | error | error | no error |
+| 281 | =(textbox nil)= | error | error | ((0.0 0.0 0.0) (0.0 0.0 0.0)) |
+| 282 | =(textbox '((1 . "a")))= | ((0.126 -0.041) (1.794 1.852)) | V26 same, V25 differs | to measure |
+| 322, 325 | tblsearch / tblnext of a bad table name | error | error | nil |
+| 279 | =(osnap '(0 0) "_bogus")= | nil | (0.0 0.0 0.0) | nil, both dialects |
+| 276 | =(trans '(0 0 0) 0 99)= | (0 0 0) | nil | (0.0 0.0 0.0), both dialects |
+| 312 | =(ssget "BOGUS")= | error [errno 98] | nil | error "cador does not yet support ssget mode", both dialects |
+
+* To do
+
+Rows where both vendors signal and clautolisp does not (288, 295, 281,
+322, 325) first; then the per-dialect rows.

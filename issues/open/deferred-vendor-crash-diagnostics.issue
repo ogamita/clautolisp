@@ -1,0 +1,38 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-vendor-crash-diagnostics -- a [vendor-crash] error for the cases that kill the CAD
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: divergence
+#+DEPENDS: deferred-dialect-warning-rules-section-7
+#+BRANCH: -
+#+DATE: 2026-12-11
+
+Split out of =issues/closed/error-processing-per-dialect.issue= (section
+2.1 and 3.8). Case numbers are those of
+=probes/error-processing/probe-error-catalogue.lsp=; full rows in
+=probes/error-processing/results/catalogue-divergences.org= and
+=clautolisp-vs-vendors.org=. Vendors: AutoCAD 2022 accoreconsole, BricsCAD
+V25 Windows and V26 macOS (2026-11-03). clautolisp column re-measured on
+2.4.52 (2026-12-11) where the case needs no drawing; "to measure" elsewhere.
+
+How each dialect answers, and when a dialect warning is due, follows the
+rules of section 7 of the parent ticket, which pjb is revising in
+=deferred-dialect-warning-rules-section-7.issue=: settle that first.
+
+* Cases
+
+| # | expression | AutoCAD-2022 | BricsCAD-V25 | BricsCAD-V26 |
+|---+---+---+---+---|
+| 157 | =(reverse '(1 . 2))= | error | lispex.dll ACCESS_VIOLATION a few evaluations later | SIGSEGV at once |
+| 392 | =(command-s "_LINE" "pas-un-point" "")= | ACCESS_VIOLATION, also at top level | nil | nil |
+| 397 | =(command-s "_LAYER" "_S" "PCAT_NOPE_LAYER" "")= | dies | nil | nil |
+| 399 | =(command-s "_CIRCLE" '(0 0) -5)= | dies | nil | nil |
+
+* To do
+
+Under the dialect whose product dies, signal an error tagged
+[vendor-crash], with a message naming the vendor behaviour, so that code
+tested under clautolisp does not pass something that kills the CAD (parent
+ticket, 3.8). Not to be modelled as a crash. 392-399 need
+deferred-error-catalogue-command first (knowing that the input was
+refused).

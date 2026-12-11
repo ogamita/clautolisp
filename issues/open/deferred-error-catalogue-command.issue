@@ -1,0 +1,37 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-error-catalogue-command -- COMMAND / COMMAND-S refusing input, per dialect
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: divergence
+#+DEPENDS: deferred-dialect-warning-rules-section-7
+#+BRANCH: -
+#+DATE: 2026-12-11
+
+Split out of =issues/closed/error-processing-per-dialect.issue= (section
+1 (P11, P13, P14) and 2.3). Case numbers are those of
+=probes/error-processing/probe-error-catalogue.lsp=; full rows in
+=probes/error-processing/results/catalogue-divergences.org= and
+=clautolisp-vs-vendors.org=. Vendors: AutoCAD 2022 accoreconsole, BricsCAD
+V25 Windows and V26 macOS (2026-11-03). clautolisp column re-measured on
+2.4.52 (2026-12-11) where the case needs no drawing; "to measure" elsewhere.
+
+How each dialect answers, and when a dialect warning is due, follows the
+rules of section 7 of the parent ticket, which pjb is revising in
+=deferred-dialect-warning-rules-section-7.issue=: settle that first.
+
+* Measured
+
+| case | situation | AutoCAD-2022 | BricsCAD V25 = V26 | clautolisp 2.4.52 |
+|---+---+---+---+---|
+| P11 | =(command "_LINE" "pas-un-point" "")= in a command | *error* "Fonction annulee" (the ESC message); the SCRIPT is cancelled too | nil; CMDACTIVE 4; execution goes on | nil, both dialects |
+| P13, 392 | =(command-s "_LINE" "pas-un-point" "")= | ACCESS_VIOLATION (see deferred-vendor-crash-diagnostics) | nil | nil |
+| 389 | =(command-s "_NOSUCHCMD")= | error "Erreur inconnue de (command-s)." | nil | to measure |
+| 395 | =(command-s "_LINE" '(0 0) nil)= | same error | nil | to measure |
+
+* Why deferred
+
+clautolisp's COMMAND forwards the tokens to the host command engine
+(eval-command-form, autolisp-runtime api.lisp) and returns nil; it does
+not know whether a command refused a token. Modelling AutoCAD needs the
+host command layer (cador) to report a refused input, so that --dialect
+autocad can signal "Function cancelled" through *error*.

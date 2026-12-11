@@ -566,7 +566,12 @@ platform+version spelling (dialect-platform-version-axis.issue):
     ;; EQUAL with a fuzz: AutoCAD 2022 wants |a-b| BELOW the fuzz -- (equal 1
     ;; 2 1) is nil -- BricsCAD V25 at most the fuzz (T), like clautolisp.
     (:equal-fuzz-strict-bound :autocad t nil t)
-;; UTF-8 became the AutoLISP default source/file encoding in
+    ;; ERROR loses its message on BricsCAD: (error "x") reaches both
+    ;; VL-CATCH-ALL-APPLY and *error* as the bare word "error", on V25 and
+    ;; V27 Windows and V26 macOS (probe-error-handler P12 / P12B, 2026-11-03
+    ;; and 2026-12-11). AutoCAD has no ERROR at all.
+    (:error-message-lost :bricscad t nil t)
+    ;; UTF-8 became the AutoLISP default source/file encoding in
     ;; AutoCAD 2025+ (autolisp-spec ch.7); earlier AutoCAD is legacy
     ;; single-byte. BricsCAD V25/V26 are UTF-8 throughout.
     (:default-utf8-encoding :autocad  t 2025 t)

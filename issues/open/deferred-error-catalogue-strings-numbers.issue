@@ -1,0 +1,50 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-error-catalogue-strings-numbers -- string and number builtins: error vs value per dialect
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: divergence
+#+DEPENDS: deferred-dialect-warning-rules-section-7
+#+BRANCH: -
+#+DATE: 2026-12-11
+
+Split out of =issues/closed/error-processing-per-dialect.issue= (section
+2.2, 2.3 and 3). Case numbers are those of
+=probes/error-processing/probe-error-catalogue.lsp=; full rows in
+=probes/error-processing/results/catalogue-divergences.org= and
+=clautolisp-vs-vendors.org=. Vendors: AutoCAD 2022 accoreconsole, BricsCAD
+V25 Windows and V26 macOS (2026-11-03). clautolisp column re-measured on
+2.4.52 (2026-12-11) where the case needs no drawing; "to measure" elsewhere.
+
+How each dialect answers, and when a dialect warning is due, follows the
+rules of section 7 of the parent ticket, which pjb is revising in
+=deferred-dialect-warning-rules-section-7.issue=: settle that first.
+
+* Cases
+
+| # | expression | AutoCAD-2022 | BricsCAD | clautolisp 2.4.52 |
+|---+---+---+---+---|
+| 12-14 | =(expt 0 -1)=, =(expt -8.0 (/ 1.0 3))= | error | inf.0 / nan.0 | error; the second with a HOST message |
+| 63 | =(rtos 1.0 2 -1)= | error | "1" | "1", both dialects |
+| 67 | =(distof "1" 9)= | error | 1.0 | 1.0, both dialects |
+| 62, 70 | rtos / angtos mode 9 | error | error | "1.00" / "57.30": no error |
+| 104 | =(chr 65.5)= | error (fixnump) | "A" | error, both dialects |
+| 111 | =(vl-string-subst nil "a" "b")= | error | "b" | error, both dialects |
+| 95 | =(strcat nil)= | error stringp nil | nil | error |
+| 109 | =(vl-string-search "a" "abc" 99)= | error | nil | nil, both dialects |
+| 30, 31, 46, 47 | =(max)=, =(min)=, =(-)=, =(/)= | 0 | 0 | error "too few arguments" |
+| 49 | =(/ 0)= | 0 | 0 | error "Division by zero" |
+| 17, 60, 133 | inf.0 from exp / atof / read | value | value | error, with a HOST message (FLOATING-POINT-OVERFLOW) |
+| 99 | =(ascii "")= | 0 | 0 | error |
+| 266 | =(distance '(0 0) '(1 1 1))= | 1.41421 (2D) | 1.41421 (2D) | 1.73205 |
+| 265 | =(distance '(0 0) '(1))= | error | error | 1.0: no error |
+
+(gcd 0 0), case 34, and the integer rows 523-527 were settled by
+numeric-edges-vendor-divergences (2.4.51).
+
+* To do
+
+1. The rows where both vendors agree and clautolisp differs (30, 31, 46,
+   47, 49, 99, 266, 265, 62, 70, 17/60/133) are plain clautolisp bugs: fix
+   them in every dialect. 14, 17, 60 and 133 also leak the HOST Lisp's
+   message (FLOATING-POINT-OVERFLOW, a type error).
+2. The others per dialect, under the section 7 rules.

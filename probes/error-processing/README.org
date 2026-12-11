@@ -1,7 +1,7 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: error-processing probes -- *error*, catch-all and failing builtins, per product
 
-Standalone probes behind =issues/open/error-processing-per-dialect.issue=.
+Standalone probes behind =issues/closed/error-processing-per-dialect.issue=.
 They are NOT run by =make probe=, and they do not use =probe-core.lsp=. The
 handler probe must raise errors at TOP LEVEL, outside any
 vl-catch-all-apply, so it cannot run through alfe or the probe harness: both
@@ -29,7 +29,7 @@ products.
 
 #+begin_src sh
 # BricsCAD on macOS: one run of the handler probe, one catalogue run with crash resume
-./run-bricscad-macos.sh out-handler 0 P1 P1B P1F P2 P2B P3 P4 P5 P6 P8 P9 P10 P11 P12 P13 P14
+./run-bricscad-macos.sh out-handler 0 P1 P1B P1F P2 P2B P3 P4 P5 P6 P6B P6C P8 P9 P10 P11 P12 P12B P13 P14
 PROBE_TIMEOUT=120 ./drive-catalogue.sh ./run-bricscad-macos.sh catalogue-bricscad.txt
 # Windows host, MSYS2 bash (copy an empty drawing to OUTDIR/empty.dwg for accoreconsole)
 ./run-windows.sh accoreconsole out-acc 0 P1 P2 P3
