@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.59 / alfe 2.4.59 /
-read-autolisp 2.4.59). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.60 / alfe 2.4.60 /
+read-autolisp 2.4.60). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -169,6 +169,12 @@ start's cleanup, teardown). A phase stuck past its bound plus 120 s is
 abandoned with =alfe: watchdog: ...= naming it, the stuck code's backtrace,
 the CAD alfe launched ended, and exit status 75 -- instead of a CI job
 killed at its own limit with nothing logged.
+2.4.60: on MS-Windows, when the CAD alfe ran ends badly (an exception's
+exit code, ended by force, a failed start, a CAD that stopped answering),
+its crash evidence -- the crash events, its dumps, the WER report -- is
+copied into the workdir's =crash/= (attributed by PID and creation time,
+with a manifest), the log names the exception and faulting module, and the
+workdir is kept. The exit status is unchanged.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

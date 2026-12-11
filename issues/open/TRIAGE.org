@@ -969,7 +969,7 @@ shared native ACK guard are awaiting qualification.
 * 2026-11-02 Collecte des données de crash CAO par ALFE
 
 | Priority | Status | Issue | Scope |
-| P1 | TODO | [[file:alfe-cad-crash-report-collection.issue][alfe-cad-crash-report-collection]] | Collecter rapports Autodesk/WER et dumps attribués au job dans le workdir avant nettoyage ; un crash post-JUnit reste un échec |
+| P1 | DONE | [[file:../closed/alfe-cad-crash-report-collection.issue][alfe-cad-crash-report-collection]] | FERME 2026-12-11 (2.4.60, fix-alfe) : preuves de crash (événements WER, dumps, rapport) attribuées par PID + date de création, copiées dans workdir/crash/ ; statut de sortie inchangé (décision pjb). Was: Collecter rapports Autodesk/WER et dumps attribués au job dans le workdir avant nettoyage |
 
 * 2026-11-04 Batch triage (issues added in 4e95dd0a, 1615e2cc, b13999ae, e42da95b)
 

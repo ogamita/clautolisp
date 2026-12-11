@@ -905,6 +905,34 @@ bridge reference, but never closes the pre-existing application or documents.
 CI runners use fresh instances; clearing residual CAD processes of the dedicated
 runner account before a job is a separate runner preflight policy.
 
+** When the CAD crashes: its crash evidence
+
+On MS-Windows, when the CAD this run owned ends badly -- its exit code is an
+exception's (=0xC0000005=, =0xC000041D=...), it had to be ended, the start
+failed, or it stopped answering -- alfe copies what Windows kept of its crash
+into the workdir's =crash/= directory before cleaning up (alfe 2.4.60):
+
+- the Application log's crash events (=Application Error= 1000 and its
+  =Windows Error Reporting= 1001), in =crash-events.txt=;
+- its dumps from =%LOCALAPPDATA%\CrashDumps= (=<exe>.<pid>.dmp=);
+- the WER report folder the event names (=Report.wer=...).
+
+The evidence is attributed by the process's PID *and* creation time, as the
+crash event records them: never by a file name or a nearby time alone.
+Autodesk's own crash reporter (CER) keeps AutoCAD's reports apart, in folders
+that do not name the process: those written since the CAD started are listed,
+not claimed. Nothing is moved, deleted or sent to Autodesk or Microsoft.
+=crash/crash-manifest.txt= lists each copy with its size, SHA-256 and source.
+
+The log says what crashed:
+
+: alfe: warning: the CAD (pid 18736, bricscad.exe) crashed: exception 0xC000041D in ntdll.dll; its crash evidence (3 files) is kept in C:\...\crash\
+
+and the workdir is then kept even without =--keep-workdir=, so that a CI job
+can publish it. *The exit status is not changed*: a run that failed still
+fails, with the evidence beside it; a crash after the results were recorded
+remains a diagnostic.
+
 ** How the run's exit status is decided
 
 The script's status comes first (alfe 2.3.122):

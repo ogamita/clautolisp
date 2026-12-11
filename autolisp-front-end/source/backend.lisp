@@ -22,7 +22,9 @@
 
 (defpackage #:alfe.backend
   (:use #:cl)
-  (:export ;; the run watchdog: every phase of a CAD run is bounded
+  (:export ;; a CAD crash's evidence, collected before the cleanup
+           #:collect-crash-evidence
+           ;; the run watchdog: every phase of a CAD run is bounded
            #:*run-watchdog-enabled-p*
            #:*watchdog-slack*
            #:*watchdog-teardown-bound*
@@ -479,6 +481,19 @@ non-NIL, is the originating ALFE.ERROR:BACKEND-ERROR."
        :condition (and last (eval-result-condition last))
        :exit-code (and last (eval-result-exit-code last))))))
 
+
+;;; --- A CAD crash's evidence (alfe-cad-crash-report-collection) --------
+
+(defgeneric collect-crash-evidence (backend workdir &key abnormal-p)
+  (:documentation "After the shutdown, before the cleanup: copy the crash
+evidence of the CAD this run owned (crash events, dumps, the WER report) into
+WORKDIR's crash/ directory, and log what it says. ABNORMAL-P: the run did not
+end well (a failed start, a CAD that stopped answering, a shutdown that had to
+terminate it). Returns true when a crash was attributed -- the workdir is then
+kept. Never changes the run's exit status.")
+  (:method (backend workdir &key abnormal-p)
+    (declare (ignore backend workdir abnormal-p))
+    nil))
 
 ;;; --- The run watchdog (alfe-bricscad-batch-hangs-past-timeout) --------
 ;;;

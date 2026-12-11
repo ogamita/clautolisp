@@ -5427,6 +5427,149 @@ calling RUN must never see its process exit."
   (is (null alfe.backend:*run-watchdog-enabled-p*))
   (is (null alfe.backend::*run-watchdog*)))
 
+(test cad-crash-suspect-is-the-cad-this-run-owned
+  "The crash evidence worth collecting: the COM-created CAD whose exit code
+is a crash's, which had to be ended, or whose run ended badly; the batch CAD
+alfe launched when the run ended badly; nothing for a clean end
+(alfe-cad-crash-report-collection)."
+  (with-cad-test-directories
+    (let ((dir (%fresh-test-directory)))
+      (flet ((suspect (&rest keys)
+               (apply #'alfe.backend.cad-common::cad-crash-suspect dir keys))
+             (cleanup (&rest pairs)
+               (alfe.backend:write-key-value-file
+                (merge-pathnames "owned-cad-cleanup.txt" dir)
+                (append '(("pid" . "4242") ("start-ticks" . "639306153894907223")) pairs))))
+        (is (null (suspect :abnormal-p t)))
+        ;; the batch CAD alfe launched: only when the run ended badly
+        (alfe.backend:write-key-value-file
+         (merge-pathnames "cad-launch.txt" dir)
+         '(("pid" . "777") ("not-before-ticks" . "639306153800000000")))
+        (is (null (suspect)))
+        (is (equal '(:pid 777 :not-before-ticks "639306153800000000")
+                   (let ((s (suspect :abnormal-p t))) (list :pid (getf s :pid) :not-before-ticks (getf s :not-before-ticks)))))
+        ;; a captured COM identity wins over the launch record
+        (with-open-file (out (merge-pathnames "owned-cad-process.json" dir) :direction :output)
+          (write-line "{ \"pid\":  4242, \"startTicks\":  \"639306153894907223\", \"name\": \"acad\" }" out))
+        (is (null (suspect)))
+        (is (equal "639306153894907223" (getf (suspect :abnormal-p t) :start-ticks)))
+        ;; its cleanup report: a crash's exit code, or a forced end
+        (cleanup '("exit-code-hex" . "0x0000BABE") '("forced" . "0"))
+        (is (null (suspect)))
+        (cleanup '("exit-code-hex" . "0xC0000005") '("forced" . "0"))
+        (is (equal 4242 (getf (suspect) :pid)))
+        (is (search "0xC0000005" (getf (suspect) :reason)))
+        (cleanup '("exit-code-hex" . "0x00000000") '("forced" . "1"))
+        (is (equal "it had to be ended" (getf (suspect) :reason)))))))
+
+(test cad-crash-evidence-is-logged-and-keeps-nothing-else
+  "The collector runs the helper on the suspect with its exact identity, and
+answers true only when the manifest says a crash was attributed; on another
+OS, or with no suspect, nothing runs (alfe-cad-crash-report-collection)."
+  (with-cad-test-directories
+    (let ((dir (%fresh-test-directory))
+          (commands '()))
+      (alfe.backend:write-key-value-file
+       (merge-pathnames "owned-cad-cleanup.txt" dir)
+       '(("pid" . "4242") ("start-ticks" . "639306153894907223")
+         ("exit-code-hex" . "0xC000041D") ("forced" . "0")))
+      (flet ((launcher-writing (crashed)
+               (lambda (command &rest keys)
+                 (declare (ignore keys))
+                 (push command commands)
+                 (let ((out (uiop:ensure-directory-pathname
+                             (second (member "-OutDir" command :test #'equal)))))
+                   (ensure-directories-exist out)
+                   (alfe.backend:write-key-value-file
+                    (merge-pathnames "crash-manifest.txt" out)
+                    `(("contract" . "1") ("pid" . "4242") ("crashed" . ,crashed)
+                      ("app-name" . "bricscad.exe") ("exception-code" . "0xC000041D")
+                      ("faulting-module" . "ntdll.dll") ("items" . "1") ("complete" . "1")
+                      ("item-1" . "crash-dump|copied|10|ABC|01-bricscad.exe.4242.dmp|C:\\x"))))
+                 (uiop:launch-program (if (uiop:os-windows-p)
+                                          '("cmd" "/c" "exit 0")
+                                          '("sh" "-c" "exit 0"))))))
+        (let ((alfe.backend.cad-common:*host-os-override* :linux))
+          (is (null (alfe.backend.cad-common:collect-cad-crash-evidence
+                     dir :launcher (launcher-writing "1"))))
+          (is (null commands)))
+        (let ((alfe.backend.cad-common:*host-os-override* :windows))
+          (is (eq t (alfe.backend.cad-common:collect-cad-crash-evidence
+                     dir :launcher (launcher-writing "1"))))
+          (let ((command (first commands)))
+            (is (equal "4242" (second (member "-ProcessId" command :test #'equal))))
+            (is (equal "639306153894907223" (second (member "-StartTicks" command :test #'equal))))
+            (is (not (member "-NotBeforeTicks" command :test #'equal))))
+          (is (probe-file (merge-pathnames "collect-cad-crash.ps1" dir)))
+          (is (null (alfe.backend.cad-common:collect-cad-crash-evidence
+                     dir :launcher (launcher-writing "0")))))))))
+
+(test cad-crash-evidence-from-a-real-crash
+  "MS-Windows: a process that crashes for real ([Environment]::FailFast) has
+its WER crash event attributed by PID and creation time, its manifest and
+events written into crash/; the same PID with another creation time, and
+another PID, attribute nothing (alfe-cad-crash-report-collection).
+
+Opt-in ($ALFE_TEST_REAL_CRASH=1): Windows keeps only the most recent dumps
+in CrashDumps (10 by default), so each real crash can push out a CAD's
+crash dump the machine still holds; the test removes its own dump."
+  (if (not (and (alfe.backend.cad-common:windows-p)
+                (equal (uiop:getenv "ALFE_TEST_REAL_CRASH") "1")))
+      (fiveam:skip "MS-Windows with $ALFE_TEST_REAL_CRASH=1 only: a real crash dump displaces older ones")
+      (with-cad-test-directories
+        (let* ((dir (%fresh-test-directory))
+               (ps (merge-pathnames "crash.ps1" dir))
+               (out (merge-pathnames "fixture.txt" dir)))
+          ;; Start a PowerShell that fails fast, recording its PID and creation
+          ;; time (UTC ticks) first.
+          (with-open-file (stream ps :direction :output)
+            (format stream "$p=Start-Process powershell -ArgumentList '-NoProfile','-Command','Start-Sleep -Milliseconds 500; [Environment]::FailFast(''alfe crash fixture'')' -PassThru -WindowStyle Hidden~%")
+            (format stream "$t=$p.StartTime.ToUniversalTime().Ticks~%")
+            (format stream "$null=$p.WaitForExit(60000)~%")
+            (format stream "[IO.File]::WriteAllText('~A',(\"pid=\"+$p.Id+\"`nstart-ticks=\"+$t+\"`nend=1`n\"))~%"
+                    (uiop:native-namestring out)))
+          (let* ((transcript (with-output-to-string (o)
+                               (uiop:run-program (list "powershell" "-NoProfile" "-ExecutionPolicy" "Bypass"
+                                                       "-File" (uiop:native-namestring ps))
+                                                 :ignore-error-status t
+                                                 :output o :error-output o)))
+                 (fixture (alfe.backend:read-key-value-file out))
+                 (pid (alfe.backend:key-value fixture "pid"))
+                 (ticks (alfe.backend:key-value fixture "start-ticks")))
+            (is (and pid ticks) "fixture: ~S~%~A~%script:~%~A" fixture transcript
+                (uiop:read-file-string ps))
+            (flet ((collect (pid ticks &optional (wait 3))
+                     (alfe.backend:write-key-value-file
+                      (merge-pathnames "owned-cad-cleanup.txt" dir)
+                      `(("pid" . ,pid) ("start-ticks" . ,ticks)
+                        ("exit-code-hex" . "0x80131623") ("forced" . "0")))
+                     (uiop:delete-directory-tree (merge-pathnames "crash/" dir)
+                                                 :validate t :if-does-not-exist :ignore)
+                     (prog1 (alfe.backend.cad-common:collect-cad-crash-evidence dir :wait wait)
+                       (setf fixture (alfe.backend:read-key-value-file
+                                      (merge-pathnames "crash/crash-manifest.txt" dir))))))
+              (is (eq t (collect pid ticks 30)))
+              (is (equal "1" (alfe.backend:key-value fixture "crashed")))
+              (is (equal "event-pid-and-creation-time"
+                         (alfe.backend:key-value fixture "attribution")))
+              (is (equal "powershell.exe"
+                         (string-downcase (alfe.backend:key-value fixture "app-name"))))
+              (is (probe-file (merge-pathnames "crash/crash-events.txt" dir)))
+              ;; the same PID, created an hour later: another process
+              (is (null (collect pid (princ-to-string (+ (parse-integer ticks) 36000000000)))))
+              (is (equal "0" (alfe.backend:key-value fixture "crashed")))
+              ;; another PID
+              (is (null (collect "4" ticks)))
+              ;; its own dump, written by WER for this run's crash only
+              (when pid
+                (dolist (dump (directory
+                               (merge-pathnames
+                                (format nil "CrashDumps/*.~A.dmp" pid)
+                                (uiop:ensure-directory-pathname
+                                 (uiop:getenv "LOCALAPPDATA")))))
+                  (when (search "powershell" (string-downcase (file-namestring dump)))
+                    (ignore-errors (delete-file dump)))))))))))
+
 (test ready-wait-ends-on-a-failed-bootstrap
   "A bootstrap that publishes FAILED will never be READY: the wait returns at
 once, the status giving the reason, instead of costing the whole timeout."

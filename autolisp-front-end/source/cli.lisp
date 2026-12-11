@@ -2131,7 +2131,8 @@ shutdown's error, or NIL; never signals. COMPLETED is NIL when an error is
 unwinding: a shutdown problem is then only warned about, the run's own
 error being what is reported. The workdir is kept on a shutdown error (its
 evidence) or with --keep-workdir."
-  (let ((shutdown-error nil))
+  (let ((shutdown-error nil)
+        (crash-evidence nil))
     (when session
       (%safe-hook :pre-shutdown session :reason :cli-exit)
       (handler-case (shutdown session :reason :cli-exit)
@@ -2140,11 +2141,24 @@ evidence) or with --keep-workdir."
     (when (and shutdown-error (not completed))
       (format *error-output* "~&alfe: warning: the CAD shutdown after that failure: ~A~%"
               shutdown-error))
+    ;; The CAD is gone: what Windows kept of a crash of it is copied into the
+    ;; workdir, which is then kept. The exit status is not changed
+    ;; (alfe-cad-crash-report-collection).
+    (setf crash-evidence
+          (ignore-errors
+           (alfe.backend:collect-crash-evidence
+            backend workdir
+            :abnormal-p (or (not completed)
+                            shutdown-error
+                            (eq (getf alfe.backend:*recorded-outcome* :status) :aborted)))))
     (ignore-errors (write-cad-log-if-asked options backend workdir))
     (write-cleanup-report-if-asked options workdir shutdown-error)
     (ignore-errors (alfe.dribble:stop-dribble))
+    (when (and crash-evidence (not (cli-options-keep-workdir-p options)))
+      (log-warn "cli: the workdir ~A is kept: it holds the CAD's crash evidence" workdir))
     (handler-case (cleanup-workdir backend workdir
                                    :keep-p (or shutdown-error
+                                               crash-evidence
                                                (cli-options-keep-workdir-p options)))
       (error (condition)
         (log-warn "cli: the workdir ~A could not be removed: ~A" workdir condition)))

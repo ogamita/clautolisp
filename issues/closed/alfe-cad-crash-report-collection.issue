@@ -1,9 +1,9 @@
 #+TITLE: ALFE : conserver les rapports et dumps de crash CAO dans le workdir avant nettoyage
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P1
 #+TYPE: enhancement
 #+DEPENDS: -
-#+BRANCH: -
+#+BRANCH: fix-alfe
 #+DATE: 2026-11-02
 
 * Demande et contexte
@@ -14,8 +14,8 @@ occasion doivent être récupérés par ALFE pour l’analyse, avant de fermer l
 dialogue et de nettoyer les processus du job. Demande explicite de pjb.
 
 Cette fonctionnalité complète la fermeture des moteurs possédés décrite dans
-[[file:../closed/alfe-cad-owned-com-teardown.issue][alfe-cad-owned-com-teardown]] et le traitement des échecs avant READY dans
-[[file:../closed/autocad-com-bootstrap-timeout-leaves-detached-engine.issue][autocad-com-bootstrap-timeout-leaves-detached-engine]]. Elle reste à implémenter ;
+[[file:alfe-cad-owned-com-teardown.issue][alfe-cad-owned-com-teardown]] et le traitement des échecs avant READY dans
+[[file:autocad-com-bootstrap-timeout-leaves-detached-engine.issue][autocad-com-bootstrap-timeout-leaves-detached-engine]]. Elle reste à implémenter ;
 la présence d’un JUnit valide n’est pas une preuve d’absence de crash.
 
 * Comportement attendu
@@ -82,3 +82,54 @@ borné des seuls processus positivement possédés par le job.
 - Qualifier ensuite sur Windows avec AutoCAD et BricsCAD : vérifier les
   emplacements réellement utilisés, les preuves d’attribution et les
   artefacts récupérés après disparition du moteur et du rapporteur.
+
+* Résolution (2.4.60, branche fix-alfe)
+
+Décision de pjb (2026-12-11) : implémenter la collecte *sans toucher au
+statut de sortie* -- le job reste en échec s'il l'était, mais les logs
+disent ce qui s'est passé. Le point « un crash post-JUnit rend ALFE non
+nul » de la section précédente est donc écarté par décision.
+
+Implémentation (MS-Windows) :
+- après l'arrêt, avant le nettoyage (=%teardown-run=, générique
+  =alfe.backend:collect-crash-evidence=), quand le CAO possédé finit mal :
+  code de sortie NTSTATUS d'exception, fin forcée, démarrage raté, CAO qui
+  ne répond plus. Un échec d'assertion avec un CAO sain ne déclenche rien ;
+- le CAO visé : celui créé par COM (rapport =owned-cad-cleanup.txt= ou
+  identité capturée, PID + date de création exacte) ou celui lancé en
+  batch (=cad-launch.txt= : PID, créé après le lancement) ;
+- =collect-cad-crash.ps1= (émis dans le workdir, borné à 120 s) :
+  événements Application 1000 attribués par =ProcessId= ET
+  =ProcessCreationTime=, 1001 par l'identifiant de rapport ; dumps
+  =CrashDumps\<exe>.<pid>.dmp= écrits depuis le démarrage ; dossier de
+  rapport WER nommé par 1001. Copies dans =workdir/crash/= (originaux
+  intacts, rien n'est envoyé), lecture partagée, réessais si verrouillé,
+  plafond de taille, =crash-manifest.txt= (taille, SHA-256, source,
+  méthode d'attribution, problèmes : =complete=0= si une copie manque) ;
+- les rapports Autodesk CER (dossiers numérotés, sans PID) écrits depuis
+  le démarrage sont listés, jamais attribués ni copiés ;
+- le log nomme l'exception et le module fautif, et le workdir est conservé.
+
+Vérifié :
+- tests =cad-crash-suspect-is-the-cad-this-run-owned=,
+  =cad-crash-evidence-is-logged-and-keeps-nothing-else= (toutes
+  plates-formes) ;
+- =cad-crash-evidence-from-a-real-crash= (Windows, opt-in
+  =$ALFE_TEST_REAL_CRASH=1=) : un vrai crash (FailFast) attribué par PID et
+  date de création ; même PID avec une autre date, autre PID : rien.
+  Vert nativement sur pfenny ;
+- le collecteur sur un vrai crash BricsCAD V25 passé de pfenny (pid 18736,
+  0xC000041D dans ntdll.dll) : événement attribué, rapport WER et deux
+  dumps copiés (183 Mo) avec leurs SHA-256 ;
+- une vraie session AutoCAD 2022 dont le démarrage a échoué (AutoCAD
+  disparu sans crash) : collecte lancée, rien d'attribué, aucun faux
+  positif.
+
+Limite constatée : Windows ne garde que les 10 dumps les plus récents
+dans CrashDumps ; un crash suivant peut en évincer un plus ancien. D'où
+la copie avant nettoyage, et le test de crash réel en opt-in.
+
+Reste à observer : un vrai crash d'AutoCAD et de BricsCAD pendant une
+session alfe (aucun n'est survenu pendant cette qualification) ; rouvrir
+si le manifeste ne l'attribue pas.
+

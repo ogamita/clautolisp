@@ -1848,6 +1848,11 @@ started is what ATTACHED/CREATED say.")
             (log-debug "backend AUTOCAD: spawned, process-info-pid = ~A"
                        (ignore-errors (uiop:process-info-pid process-info))))
           (setf (autocad-session-process-info session) process-info)
+          ;; Batch (accoreconsole): that process IS the CAD; its crash is
+          ;; attributed by its PID (alfe-cad-crash-report-collection).
+          (when (and process-info (windows-p)
+                     (not (eq (autocad-session-variant session) :automation)))
+            (alfe.backend.cad-common:record-cad-launch workdir process-info))
           ;; Should the run have to be abandoned (the watchdog), this ends
           ;; what was just launched, as a failed start does.
           (alfe.backend:watchdog-note-emergency
@@ -2039,6 +2044,9 @@ unwind-protect that reaps the engine when it does not get there."
 
 ;;; The CAD's own command-history log, which the bootstrap directs into the
 ;;; workdir's logs/ (--cad-log; ALFE.BACKEND.CAD-COMMON:COLLECT-CAD-LOG).
+(defmethod alfe.backend:collect-crash-evidence ((backend autocad-backend) workdir &key abnormal-p)
+  (alfe.backend.cad-common:collect-cad-crash-evidence workdir :abnormal-p abnormal-p))
+
 (defmethod alfe.backend:collect-engine-log ((backend autocad-backend) workdir &key cli-options)
   (if workdir
       (alfe.backend.cad-common:collect-cad-log :autocad workdir cli-options)

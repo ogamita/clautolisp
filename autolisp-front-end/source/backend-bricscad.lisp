@@ -2093,6 +2093,10 @@ own."
                 (log-debug "backend BRICSCAD: spawned, process-info-pid = ~A"
                            (ignore-errors (uiop:process-info-pid process-info))))
               (setf (bricscad-session-process-info session) process-info)
+              ;; Batch: that process IS the CAD; its crash is attributed by
+              ;; its PID, created after now (alfe-cad-crash-report-collection).
+              (when (and process-info (windows-p) (eq variant :batch))
+                (alfe.backend.cad-common:record-cad-launch workdir process-info))
               ;; Should the run have to be abandoned (the watchdog), this
               ;; ends what was just launched, as a failed start does.
               (alfe.backend:watchdog-note-emergency
@@ -2292,6 +2296,9 @@ own."
 
 ;;; The CAD's own command-history log, which the bootstrap directs into the
 ;;; workdir's logs/ (--cad-log; ALFE.BACKEND.CAD-COMMON:COLLECT-CAD-LOG).
+(defmethod alfe.backend:collect-crash-evidence ((backend bricscad-backend) workdir &key abnormal-p)
+  (alfe.backend.cad-common:collect-cad-crash-evidence workdir :abnormal-p abnormal-p))
+
 (defmethod alfe.backend:collect-engine-log ((backend bricscad-backend) workdir &key cli-options)
   (if workdir
       (alfe.backend.cad-common:collect-cad-log :bricscad workdir cli-options)

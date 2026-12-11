@@ -97,7 +97,10 @@
            #:cad-log-files
            #:cad-log-decode-encoding
            #:decode-cad-log-octets
-           #:collect-cad-log))
+           #:collect-cad-log
+           ;; a CAD crash's evidence (alfe-cad-crash-report-collection)
+           #:record-cad-launch
+           #:collect-cad-crash-evidence))
 
 (in-package #:alfe.backend.cad-common)
 
@@ -3316,3 +3319,287 @@ CAD's own exit code is logged, never signalled. Returns CLOSE's plist."
                  :details (list :workdir workdir :cleanup (getf result :cleanup)))))
       result)))
 
+
+;;; --- A CAD crash's evidence (alfe-cad-crash-report-collection) --------
+;;;
+;;; When a CAD this run owned ends badly, what Windows kept of its crash --
+;;; the Application-log crash events (WER 1000, and 1001 by its report id),
+;;; the CrashDumps <exe>.<pid>.dmp, the WER report folder -- is copied into
+;;; the workdir's crash/ directory before anything is cleaned up, and the
+;;; log says what crashed and where. Attribution is by the process's PID AND
+;;; creation time (event 1000's ProcessCreationTime): never by a name or a
+;;; nearby time alone. Nothing is moved, deleted or submitted. The run's exit
+;;; status is not changed: a failed run stays failed, with the evidence.
+
+(defparameter *crash-collection-wait* 10
+  "Seconds the collector waits for WER's crash event after the CAD is gone.")
+
+(defparameter *crash-collection-bound* 120
+  "Seconds the whole collection may take (copying large dumps included).")
+
+(defparameter *collect-cad-crash-script* "param([int]$ProcessId,[string]$StartTicks='',[string]$NotBeforeTicks='',[string]$OutDir,[int]$WaitSeconds=10,[Int64]$MaxBytes=1073741824)
+# Collect the crash evidence of ONE process, the CAD this alfe run owned:
+# the Application-log crash events whose ProcessId and ProcessCreationTime
+# are that process's (WER event 1000; 1001 by its report id), the
+# CrashDumps <exe>.<pid>.dmp written since it started, and the WER report
+# folder event 1001 names. Copies go to OutDir; nothing is moved, deleted
+# or submitted. Writes OutDir\\crash-manifest.txt (key=value). Exit 0: a
+# crash was attributed; 2: none; 1: the collection itself failed.
+$ErrorActionPreference='Stop'
+$m=[ordered]@{contract='1';pid=[string]$ProcessId;'start-ticks'=$StartTicks;'not-before-ticks'=$NotBeforeTicks;crashed='0';attribution='';'exception-code'='';'faulting-module'='';'app-name'='';'app-path'='';'report-id'='';'report-folder'='';'event-time-utc'='';items='0';'copied-bytes'='0';complete='1';problems=''}
+$problems=New-Object System.Collections.Generic.List[string]
+function Note([string]$t){$problems.Add($t)}
+function Save(){
+ $m.problems=($problems -join '; ')
+ if($problems.Count -gt 0){$m.complete='0'}
+ $lines=@(); foreach($k in $m.Keys){$lines+=('{0}={1}' -f $k,(([string]$m[$k]) -replace \"[`r`n]+\",' '))}
+ $lines+='end=1'
+ $tmp=Join-Path $OutDir 'crash-manifest.txt.tmp'
+ [IO.File]::WriteAllLines($tmp,[string[]]$lines,(New-Object Text.UTF8Encoding($false)))
+ Move-Item -LiteralPath $tmp -Destination (Join-Path $OutDir 'crash-manifest.txt') -Force
+}
+$n=0
+function CopyItem([string]$source,[string]$kind){
+ $script:n++
+ $name=('{0:D2}-{1}' -f $script:n,[IO.Path]::GetFileName($source))
+ $dest=Join-Path $OutDir $name
+ $status='copied'; $size=''; $hash=''
+ try{
+  $fi=Get-Item -LiteralPath $source
+  $size=[string]$fi.Length
+  if(([Int64]$m.'copied-bytes' + $fi.Length) -gt $MaxBytes){$status='skipped-size-limit'; Note(\"$source not copied: size limit\")}
+  else{
+   $done=$false
+   for($try=0;$try -lt 10 -and -not $done;$try++){
+    try{
+     $in=[IO.File]::Open($source,'Open','Read','ReadWrite,Delete')
+     try{$out=[IO.File]::Create($dest); try{$in.CopyTo($out)}finally{$out.Dispose()}}finally{$in.Dispose()}
+     $done=$true
+    }catch{Start-Sleep -Milliseconds 500}
+   }
+   if(-not $done){$status='locked'; Note(\"$source could not be read\")}
+   else{
+    $m.'copied-bytes'=[string]([Int64]$m.'copied-bytes' + (Get-Item -LiteralPath $dest).Length)
+    if((Get-Item -LiteralPath $dest).Length -ne $fi.Length){$status='partial'; Note(\"$source copied partially\")}
+    $hash=(Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash
+   }
+  }
+ }catch{$status='error'; Note(\"$source : \"+$_.Exception.Message)}
+ $m[('item-{0}' -f $script:n)]=('{0}|{1}|{2}|{3}|{4}|{5}' -f $kind,$status,$size,$hash,$name,$source)
+ $m.items=[string]$script:n
+}
+try{
+ New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+ if($StartTicks){$start=[DateTime]::new([Int64]$StartTicks,[DateTimeKind]::Utc)}
+ elseif($NotBeforeTicks){$start=[DateTime]::new([Int64]$NotBeforeTicks,[DateTimeKind]::Utc)}
+ else{throw 'neither -StartTicks nor -NotBeforeTicks'}
+ $fileTime=$start.ToFileTimeUtc()
+ # The crash event: WER writes it after the process died, give it a moment.
+ $deadline=[DateTime]::UtcNow.AddSeconds($WaitSeconds)
+ $crash=$null
+ do{
+  try{
+   $crash=Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000;StartTime=$start.ToLocalTime().AddSeconds(-5)} -ErrorAction Stop |
+     Where-Object {
+      $p=$_.Properties
+      $p.Count -gt 9 -and [int64]$p[8].Value -eq $ProcessId -and (
+       ($StartTicks -and [Math]::Abs([int64]$p[9].Value - $fileTime) -lt 10000000) -or
+       ((-not $StartTicks) -and [int64]$p[9].Value -ge $fileTime))
+     } | Select-Object -First 1
+  }catch{ if($_.Exception.Message -notmatch 'No events were found|Aucun'){Note('event log: '+$_.Exception.Message)} }
+  if(-not $crash){Start-Sleep -Milliseconds 500}
+ }while(-not $crash -and [DateTime]::UtcNow -lt $deadline)
+ $dumpRoot=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'CrashDumps'
+ $dumps=@()
+ if(Test-Path -LiteralPath $dumpRoot){
+  $dumps=@(Get-ChildItem -LiteralPath $dumpRoot -File | Where-Object {$_.Name -match ('\\.'+$ProcessId+'\\.dmp$') -and $_.LastWriteTimeUtc -ge $start})
+ }
+ if($crash){
+  $p=$crash.Properties
+  $m.crashed='1'
+  $m.attribution=$(if($StartTicks){'event-pid-and-creation-time'}else{'event-pid-created-after-launch'})
+  $m.'app-name'=[string]$p[0].Value; $m.'faulting-module'=[string]$p[3].Value
+  $m.'exception-code'=('0x'+([string]$p[6].Value).ToUpper()); $m.'app-path'=[string]$p[10].Value
+  $m.'report-id'=[string]$p[12].Value; $m.'event-time-utc'=$crash.TimeCreated.ToUniversalTime().ToString('o')
+  $text=@($crash.Message)
+  $report=$null
+  if($m.'report-id'){
+   try{
+    $report=Get-WinEvent -FilterHashtable @{LogName='Application';Id=1001;StartTime=$crash.TimeCreated.AddSeconds(-5)} -ErrorAction Stop |
+      Where-Object {$_.Properties.Count -gt 19 -and [string]$_.Properties[19].Value -eq $m.'report-id'} | Select-Object -First 1
+   }catch{}
+  }
+  if($report){
+   $text+=$report.Message
+   $folder=([string]$report.Properties[16].Value) -replace '^\\\\\\\\\\?\\\\',''
+   if($folder -and (Test-Path -LiteralPath $folder)){
+    $m.'report-folder'=$folder
+    Get-ChildItem -LiteralPath $folder -File | ForEach-Object {CopyItem $_.FullName 'wer-report'}
+   }elseif($folder){$m.'report-folder'=$folder; Note(\"WER report folder $folder not found\")}
+  }
+  [IO.File]::WriteAllText((Join-Path $OutDir 'crash-events.txt'),($text -join \"`r`n----`r`n\"),(New-Object Text.UTF8Encoding($false)))
+ }elseif($dumps.Count -gt 0){
+  $m.crashed='1'; $m.attribution='dump-name-pid-written-after-start'
+ }
+ foreach($d in $dumps){CopyItem $d.FullName 'crash-dump'}
+ # Autodesk's own crash reporter (CER) keeps AutoCAD's reports apart from
+ # WER, in numbered folders that do not name the process: listed, never
+ # claimed nor copied.
+ $cer=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Autodesk\\CER'
+ $m.'cer-candidates'='0'
+ if(Test-Path -LiteralPath $cer){
+  $c=@(Get-ChildItem -LiteralPath $cer -Directory | ForEach-Object {Get-ChildItem -LiteralPath $_.FullName -Directory} | Where-Object {$_.LastWriteTimeUtc -ge $start})
+  $m.'cer-candidates'=[string]$c.Count
+  for($i=0;$i -lt $c.Count;$i++){$m[('cer-candidate-{0}' -f ($i+1))]=$c[$i].FullName}
+ }
+ Save
+ if($m.crashed -eq '1'){exit 0}else{exit 2}
+}catch{
+ Note('collection failed: '+$_.Exception.Message)
+ try{Save}catch{}
+ exit 1
+}
+")
+
+(defun %dotnet-utc-ticks (universal-time)
+  "UNIVERSAL-TIME as .NET UTC ticks (100 ns since 0001-01-01)."
+  (+ 621355968000000000
+     (* 10000000 (- universal-time (encode-universal-time 0 0 0 1 1 1970 0)))))
+
+(defun record-cad-launch (workdir process-info)
+  "Note, in WORKDIR's cad-launch.txt, the PID of the CAD process alfe has just
+launched (batch mode: PROCESS-INFO is the CAD) and when, so that its crash can
+be attributed: the crash event names a process created after that moment."
+  (let ((pid (ignore-errors (uiop:process-info-pid process-info))))
+    (when (and workdir pid)
+      (ignore-errors
+       (write-key-value-file
+        (merge-pathnames "cad-launch.txt" workdir)
+        `(("pid" . ,(princ-to-string pid))
+          ("not-before-ticks" . ,(princ-to-string
+                                  (%dotnet-utc-ticks (- (get-universal-time) 5))))))))
+    pid))
+
+(defun %json-field (text name)
+  "The value of NAME in the flat JSON object TEXT, as a string, or NIL."
+  (let* ((key (format nil "\"~A\"" name))
+         (at (and text (search key text))))
+    (when at
+      (let* ((colon (position #\: text :start (+ at (length key))))
+             (start (and colon (position-if-not (lambda (c) (member c '(#\Space #\Tab #\" #\Newline #\Return)))
+                                                text :start (1+ colon))))
+             (end (and start (position-if (lambda (c) (member c '(#\, #\" #\} #\Newline #\Return)))
+                                          text :start start))))
+        (and start end (subseq text start end))))))
+
+(defun %crash-like-exit-code-p (hex)
+  "True for an exit code that is an NTSTATUS error or warning (0x8.......
+and up): an exception, a fail-fast, a heap corruption -- not AutoCAD's
+customary 0xBABE nor a plain status."
+  (let ((code (and hex (plusp (length hex))
+                   (ignore-errors (parse-integer (string-left-trim "0xX" hex) :radix 16)))))
+    (and code (>= code #x80000000))))
+
+(defun cad-crash-suspect (workdir &key abnormal-p)
+  "The CAD of this run whose crash evidence is worth collecting, as a plist
+(:PID :START-TICKS | :NOT-BEFORE-TICKS :REASON), or NIL: the COM-created CAD
+(its cleanup report, else its captured identity) when its exit code is a
+crash's, it had to be ended, or the run ended badly (ABNORMAL-P); the batch
+CAD alfe launched (cad-launch.txt) when the run ended badly."
+  (let* ((cleanup (read-key-value-file (merge-pathnames "owned-cad-cleanup.txt" workdir)))
+         (identity-file (merge-pathnames "owned-cad-process.json" workdir))
+         (identity (and (probe-file identity-file)
+                        (ignore-errors (uiop:read-file-string identity-file))))
+         (launch (read-key-value-file (merge-pathnames "cad-launch.txt" workdir))))
+    (flet ((int (text) (and text (ignore-errors (parse-integer text)))))
+      (cond
+        ((and cleanup (int (key-value cleanup "pid")) (key-value cleanup "start-ticks"))
+         (let ((reason (cond ((%crash-like-exit-code-p (key-value cleanup "exit-code-hex"))
+                              (format nil "exit code ~A" (key-value cleanup "exit-code-hex")))
+                             ((equal (key-value cleanup "forced") "1") "it had to be ended")
+                             (abnormal-p "the run ended badly"))))
+           (when reason
+             (list :pid (int (key-value cleanup "pid"))
+                   :start-ticks (key-value cleanup "start-ticks")
+                   :reason reason))))
+        ((and identity (int (%json-field identity "pid")) (%json-field identity "startTicks"))
+         (when abnormal-p
+           (list :pid (int (%json-field identity "pid"))
+                 :start-ticks (%json-field identity "startTicks")
+                 :reason "the run ended badly")))
+        ((and launch (int (key-value launch "pid")) (key-value launch "not-before-ticks"))
+         (when abnormal-p
+           (list :pid (int (key-value launch "pid"))
+                 :not-before-ticks (key-value launch "not-before-ticks")
+                 :reason "the run ended badly")))))))
+
+(defun %crash-manifest-items (manifest)
+  (loop for i from 1 to (or (ignore-errors (parse-integer (or (key-value manifest "items") "0"))) 0)
+        collect (key-value manifest (format nil "item-~D" i))))
+
+(defun collect-cad-crash-evidence (workdir &key abnormal-p
+                                              (launcher #'uiop:launch-program)
+                                              (wait *crash-collection-wait*))
+  "Collect, into WORKDIR's crash/, the crash evidence of this run's CAD
+(CAD-CRASH-SUSPECT), on MS-Windows, and log it. Returns true when a crash was
+attributed. Bounded by *CRASH-COLLECTION-BOUND*; never signals."
+  (let ((suspect (and workdir (windows-p)
+                      (ignore-errors (cad-crash-suspect workdir :abnormal-p abnormal-p)))))
+    (when suspect
+      (handler-case
+          (let* ((script (merge-pathnames "collect-cad-crash.ps1" workdir))
+                 (out (uiop:ensure-directory-pathname (merge-pathnames "crash/" workdir)))
+                 (pid (getf suspect :pid)))
+            (with-open-file (stream script :direction :output :if-exists :supersede
+                                           :external-format :utf-8)
+              (write-string *collect-cad-crash-script* stream))
+            (log-verbose "crash evidence: collecting for the CAD (pid ~D): ~A" pid (getf suspect :reason))
+            (let* ((info (funcall launcher
+                                  (append
+                                   (list "powershell" "-NoProfile" "-NonInteractive"
+                                         "-ExecutionPolicy" "Bypass"
+                                         "-File" (uiop:native-namestring script)
+                                         "-ProcessId" (princ-to-string pid)
+                                         "-OutDir" (uiop:native-namestring out)
+                                         "-WaitSeconds" (princ-to-string wait))
+                                   (if (getf suspect :start-ticks)
+                                       (list "-StartTicks" (getf suspect :start-ticks))
+                                       (list "-NotBeforeTicks" (getf suspect :not-before-ticks))))
+                                  :output nil :error-output nil))
+                   (begin (get-internal-real-time)))
+              (loop while (and (ignore-errors (uiop:process-alive-p info))
+                               (< (%elapsed-seconds begin) *crash-collection-bound*))
+                    do (sleep 0.2))
+              (when (ignore-errors (uiop:process-alive-p info))
+                (log-warn "crash evidence: the collection for the CAD (pid ~D) took more than ~D s; stopped"
+                          pid *crash-collection-bound*))
+              (kill-engine-process info))
+            (let ((manifest (read-key-value-file (merge-pathnames "crash-manifest.txt" out))))
+              (let ((cer (loop for i from 1
+                               for path = (key-value manifest (format nil "cer-candidate-~D" i))
+                               while path collect path)))
+                (when cer
+                  (log-warn "the Autodesk crash reporter (CER) holds ~D report~:P written since the CAD (pid ~D) started, not attributed to it: ~{~A~^, ~}"
+                            (length cer) pid cer)))
+              (cond
+                ((null manifest)
+                 (log-warn "crash evidence: the collector wrote no manifest for the CAD (pid ~D)" pid)
+                 nil)
+                ((equal (key-value manifest "crashed") "1")
+                 (log-warn "the CAD (pid ~D~@[, ~A~]) crashed~@[: exception ~A~]~@[ in ~A~]; its crash evidence (~D file~:P~@[, incomplete: ~A~]) is kept in ~A"
+                           pid (key-value manifest "app-name")
+                           (key-value manifest "exception-code")
+                           (key-value manifest "faulting-module")
+                           (length (%crash-manifest-items manifest))
+                           (and (equal (key-value manifest "complete") "0")
+                                (key-value manifest "problems"))
+                           (uiop:native-namestring out))
+                 t)
+                (t
+                 (log-verbose "crash evidence: none for the CAD (pid ~D)~@[ (~A)~]"
+                              pid (let ((p (key-value manifest "problems")))
+                                    (and p (plusp (length p)) p)))
+                 nil))))
+        (error (condition)
+          (log-warn "crash evidence: the collection failed: ~A" condition)
+          nil)))))

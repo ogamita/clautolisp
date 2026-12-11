@@ -290,6 +290,18 @@ EXEMPTIONS = {
         "a parameter of alfe's emitted owned-cad-process.ps1, not an alfe option",
     "-Invocation":
         "a parameter of alfe's emitted owned-cad-process.ps1, not an alfe option",
+    # Parameters of alfe's emitted collect-cad-crash.ps1, which
+    # COLLECT-CAD-CRASH-EVIDENCE runs on the CAD it owned: the helper's own
+    # calling convention, its output documented in the user manual (When the
+    # CAD crashes), not options of alfe. (-ProcessId is the one above.)
+    "-StartTicks":
+        "a parameter of alfe's emitted collect-cad-crash.ps1, not an alfe option",
+    "-NotBeforeTicks":
+        "a parameter of alfe's emitted collect-cad-crash.ps1, not an alfe option",
+    "-OutDir":
+        "a parameter of alfe's emitted collect-cad-crash.ps1, not an alfe option",
+    "-WaitSeconds":
+        "a parameter of alfe's emitted collect-cad-crash.ps1, not an alfe option",
 }
 
 
