@@ -1,0 +1,35 @@
+#+TITLE: BricsCAD bootstrap disables SECURELOAD
+#+STATUS: DONE
+#+PRIORITY: P1
+#+TYPE: bug
+#+DEPENDS: native-cad-validation
+#+BRANCH: codex/alfe-com-job-drawing
+
+* Evidence
+The emitted COM bridge of SCHME job 564204 unconditionally sent SECURELOAD=0
+before runtime loading. The batch SCR emitter contains the same legacy rule.
+
+* Implementation
+The COM bridge now approves only the invocation runtime directory through
+TRUSTEDPATHS and restores the original value before cleanup, without changing
+SECURELOAD. Emitter regression checks pass; native COM validation remains.
+The separate batch emitter still needs its own correction and validation.
+
+* Resolution (2.4.54, branch fix-alfe)
+The batch emitter (EMIT-RUN-SCR, backend-bricscad.lisp) no longer reads or
+writes SECURELOAD. run.scr appends the invocation's runtime directory
+(<workdir>/..., forward slashes, the form *com-runtime-trust-vbs* appends)
+to TRUSTEDPATHS before the load, unless it is already there; the SETVAR is
+caught, so an admin-configured read-only TRUSTEDPATHS (BricsCAD V26) leaves
+the load to SECURELOAD and nothing is restored. After the session it puts
+TRUSTEDPATHS back, only when it changed it, before the :after-load lines
+and the final _QUIT.
+
+Test: bricscad-emit-run-scr-loads-runtime-and-quits now checks that the
+script never mentions SECURELOAD, that the entry is the workdir with
+/..., and the order entry < save < trust < load < restore. Spec (batch
+mode, COM document selection) and user manual updated.
+
+The COM half was already done (see Implementation) and ran in the
+2026-11-19 native requalification. The batch half runs natively in the
+fix-alfe MR pipeline's Windows jobs (verify:epure batch rows).

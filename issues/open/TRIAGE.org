@@ -948,7 +948,7 @@ Ordered CAD restoration and owned COM process closure. FERME 2026-12-11 sur la r
 * SCHME historical-suite qualification incidents
 | Status | Priority | Issue | Remaining validation |
 | DONE | P1 | alfe-com-dwg-ignored (COM ignores explicit DWG) | FERME 2026-12-11 sur la requalification native du 2026-11-19 (decision pjb); issues/closed/. |
-| NEXT | P1 | [[file:alfe-bricscad-bootstrap-secureload-zero.issue][BricsCAD bootstrap security]] | Native COM and separate batch correction |
+| DONE | P1 | [[file:../closed/alfe-bricscad-bootstrap-secureload-zero.issue][BricsCAD bootstrap security]] | FERME 2026-12-11 (2.4.54, fix-alfe) : run.scr passe par TRUSTEDPATHS, SECURELOAD intact |
 
 ** DONE Owned COM close transient rejection :P1:
 alfe-owned-com-close-transient-rejection — FERME 2026-12-11 sur la requalification native du 2026-11-19 (decision pjb); issues/closed/. Was: native SCHME !339

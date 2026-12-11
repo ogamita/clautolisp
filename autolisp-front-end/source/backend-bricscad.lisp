@@ -379,6 +379,17 @@ unnamed \"<<Profil sans nom>>\") rather than trust the default."
 
 ;;; --- emitter: run.scr (batch mode) --------------------------------
 
+(defun runtime-trust-entry (runtime-load-path)
+  "The TRUSTEDPATHS entry approving the directory of RUNTIME-LOAD-PATH and
+its subdirectories: forward slashes, no trailing separator, then `/...',
+the form the COM bridge appends (*com-runtime-trust-vbs*)."
+  (let ((directory (uiop:native-namestring
+                    (uiop:pathname-directory-pathname
+                     (truename runtime-load-path)))))
+    (concatenate 'string
+                 (string-right-trim "/" (substitute #\/ #\\ directory))
+                 "/...")))
+
 (defun emit-run-scr (workdir runtime-load-path
                      &key (quit-on-finish-p t))
   "Write WORKDIR/run.scr — the SCR script BricsCAD runs in batch
@@ -387,8 +398,10 @@ autolisp-remote-io runtime) and, when QUIT-ON-FINISH-P is true,
 closes the active document without saving and quits without saving
 (._QUIT _N): alfe's shutdown never saves a drawing; a script that wants its
 drawing saved saves it itself (alfe-cad-lifecycle-rules, pjb 2026-11-09).
-SECURELOAD, set to 0 for the runtime's load, is put back once the session
-ends, while BricsCAD still runs.
+SECURELOAD is never touched (alfe-bricscad-bootstrap-secureload-zero): like
+the COM bridge, run.scr approves only the invocation's runtime directory by
+appending WORKDIR/... to TRUSTEDPATHS, and puts TRUSTEDPATHS back once the
+session ends, while BricsCAD still runs -- only when it changed it.
 
 Returns the path of the emitted file."
   (let* ((path (merge-pathnames "run.scr" workdir))
@@ -401,22 +414,28 @@ Returns the path of the emitted file."
                  ;; fired the script at all.
                  (format out "(setq alfe-scr-mark (open ~S \"w\"))~%" marker)
                  (format out "(if alfe-scr-mark (progn (write-line \"run.scr executing\" alfe-scr-mark) (close alfe-scr-mark)))~%")
-                 ;; Disable the LISP load-security prompt before the load:
-                 ;; the runtime lives in a temp workdir, which SECURELOAD>0
-                 ;; would otherwise block with a modal "load unsigned file?"
-                 ;; dialog. SECURELOAD is a system variable (not a LISP atom),
-                 ;; so probe it via getvar; vl-catch-all-apply keeps a host
-                 ;; that rejects the sysvar from aborting the script.
-                 (format out "(setq alfe--old-secureload (getvar \"SECURELOAD\"))~%")
-                 (format out "(if alfe--old-secureload (vl-catch-all-apply 'setvar '(\"SECURELOAD\" 0)))~%")
+                 ;; Trust the runtime directory before the load: the runtime
+                 ;; lives in a temp workdir, which SECURELOAD>0 would
+                 ;; otherwise block with a modal "load unsigned file?"
+                 ;; dialog. SECURELOAD itself stays as the user set it
+                 ;; (alfe-bricscad-bootstrap-secureload-zero); only this
+                 ;; directory (and below) is approved, through TRUSTEDPATHS,
+                 ;; as the COM bridge does. TRUSTEDPATHS may be read-only
+                 ;; (admin-configured BricsCAD V26): the SETVAR is caught, a
+                 ;; refusal leaves the load to SECURELOAD, and nothing is
+                 ;; restored then.
+                 (format out "(setq alfe--trust-entry ~S)~%"
+                         (runtime-trust-entry runtime-load-path))
+                 (format out "(setq alfe--old-trustedpaths (getvar \"TRUSTEDPATHS\"))~%")
+                 (format out "(setq alfe--trust-changed (if (and alfe--old-trustedpaths (not (vl-string-search (strcase alfe--trust-entry) (strcase alfe--old-trustedpaths)))) (not (vl-catch-all-error-p (vl-catch-all-apply 'setvar (list \"TRUSTEDPATHS\" (if (= alfe--old-trustedpaths \"\") alfe--trust-entry (strcat alfe--old-trustedpaths \";\" alfe--trust-entry))))))))~%")
                  ;; Plug-in lines (hook :launcher-lines): EPURE runs its
                  ;; control script here, before alfe's runtime is loaded.
                  (dolist (line (launcher-lines :before-load :scr :batch))
                    (write-line line out))
                  (format out "(load ~S)~%"
                          (namestring (truename runtime-load-path)))
-                 ;; The session has ended: put SECURELOAD back as it was.
-                 (format out "(if alfe--old-secureload (vl-catch-all-apply 'setvar (list \"SECURELOAD\" alfe--old-secureload)))~%")
+                 ;; The session has ended: put TRUSTEDPATHS back as it was.
+                 (format out "(if alfe--trust-changed (vl-catch-all-apply 'setvar (list \"TRUSTEDPATHS\" alfe--old-trustedpaths)))~%")
                  ;; The load only returns when the session ends, so these
                  ;; run after it, before the final _QUIT.
                  (dolist (line (launcher-lines :after-load :scr :batch))

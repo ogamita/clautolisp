@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.52 / alfe 2.4.52 /
-read-autolisp 2.4.52). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.54 / alfe 2.4.54 /
+read-autolisp 2.4.54). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -145,6 +145,10 @@ handler, as on both products (now measured and tested). alfe's
 =alfe-error= no longer relies on BricsCAD's =error=: there it raises the way
 it does on AutoCAD, with a message that quotes the text, instead of the bare
 "error".
+2.4.54: alfe's BricsCAD batch mode (=run.scr=) no longer sets =SECURELOAD=
+to 0: like the COM bridge, it adds only the run's own directory to
+=TRUSTEDPATHS= for the session, and puts =TRUSTEDPATHS= back before
+BricsCAD quits.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

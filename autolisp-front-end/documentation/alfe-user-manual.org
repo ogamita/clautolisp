@@ -697,8 +697,12 @@ harmless and unnecessary.
 
 BricsCAD keeps neither =TRUSTEDPATHS= nor =SECURELOAD= in the registry
 (both are "not saved" there, and the registry of the project's runner has
-neither). alfe's BricsCAD launch script sets =SECURELOAD= to 0 for the
-session instead.
+neither). alfe's BricsCAD launch script, in batch mode as in COM mode,
+leaves =SECURELOAD= as you set it: it appends the run's own directory
+(=<workdir>/...=) to =TRUSTEDPATHS= for the session, and puts
+=TRUSTEDPATHS= back before BricsCAD quits. Where =TRUSTEDPATHS= is
+read-only (admin-configured), the change is refused, and the load is left
+to =SECURELOAD=.
 
 ** Timeouts
 

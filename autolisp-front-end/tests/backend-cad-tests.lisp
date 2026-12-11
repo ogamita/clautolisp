@@ -292,8 +292,10 @@ creates it. Backs the pre-launch quarantine of a corrupt per-user default.cui."
    - disables FILEDIA,
    - closes without saving, then quits without saving (._QUIT _N), when
      QUIT-ON-FINISH-P is on: alfe's shutdown never saves a drawing;
-   - saves SECURELOAD before setting it to 0 for the load, and puts it
-     back once the session has ended."
+   - never touches SECURELOAD (alfe-bricscad-bootstrap-secureload-zero):
+     appends the runtime directory to TRUSTEDPATHS before the load, and
+     puts TRUSTEDPATHS back, only if it changed it, once the session has
+     ended."
   (let* ((workdir (uiop:ensure-directory-pathname
                    (merge-pathnames
                     (format nil "alfe-test-bcad-scr-~D/" (random 999999))
@@ -316,11 +318,19 @@ creates it. Backs the pre-launch quarantine of a corrupt per-user default.cui."
             (is (search "(vla-close (vla-get-ActiveDocument (vlax-get-acad-object)) :vlax-false)" content))
             (is (< (search "(vla-close" content) (search "._QUIT _N" content)))
             (is (not (search "QSAVE" content)))
-            (let ((save (search "(setq alfe--old-secureload (getvar \"SECURELOAD\"))" content))
-                  (zero (search "'(\"SECURELOAD\" 0)" content))
-                  (load (search "run-common.lsp" content))
-                  (restore (search "(list \"SECURELOAD\" alfe--old-secureload)" content)))
-              (is (and save zero load restore (< save zero load restore))))))
+            (is (not (search "SECURELOAD" content)))
+            (let* ((entry (alfe.backend.bricscad::runtime-trust-entry run-common))
+                   (declare-entry (search (format nil "(setq alfe--trust-entry ~S)" entry) content))
+                   (save (search "(setq alfe--old-trustedpaths (getvar \"TRUSTEDPATHS\"))" content))
+                   (trust (search "(setq alfe--trust-changed" content))
+                   (load (search "(load " content))
+                   (restore (search "(if alfe--trust-changed (vl-catch-all-apply 'setvar (list \"TRUSTEDPATHS\" alfe--old-trustedpaths)))" content)))
+              (is (not (find #\\ entry)))
+              (is (uiop:string-suffix-p entry "/..."))
+              (is (search (string-right-trim "/" (substitute #\/ #\\ (uiop:native-namestring (truename workdir))))
+                          entry))
+              (is (and declare-entry save trust load restore
+                       (< declare-entry save trust load restore))))))
       (uiop:delete-directory-tree workdir :validate t
                                           :if-does-not-exist :ignore))))
 
