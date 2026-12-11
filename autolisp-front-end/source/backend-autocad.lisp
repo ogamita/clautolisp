@@ -849,8 +849,18 @@ Function AcadPidList()
   AcadPidList = s
 End Function
 
+' EXACTLY ONE appeared: it is this run's, and lifeSolePid holds it for the
+' capture's fallback. SEVERAL appeared -- another run's CreateObject at the
+' same moment -- and none is claimed: they are recorded as CANDIDATE=, not
+' PID= / CREATEDPID=, which a sweeper would take for ownership
+' (autocad-created-process-recording-scope). The exact identity is the one
+' the capture takes from this COM object's own window.
 Sub RecordCreatedProcesses(path, before)
-  Dim wmi, processes, proc
+  Dim wmi, processes, proc, pidList, dateList, count, i, pids, dates
+  lifeSolePid = 0
+  count = 0
+  pidList = \"\"
+  dateList = \"\"
   On Error Resume Next
   Set wmi = GetObject(\"winmgmts:\\\\.\\root\\cimv2\")
   If Err.Number <> 0 Then
@@ -863,13 +873,30 @@ Sub RecordCreatedProcesses(path, before)
   For Each proc In processes
     If InStr(1, proc.CommandLine & \"\", \"/Automation\", 1) > 0 _
        And InStr(before, \",\" & proc.ProcessId & \",\") = 0 Then
-      If path <> \"\" Then AppendLine path, \"PID=\" & proc.ProcessId & \" CREATED=\" & proc.CreationDate
-      If flagsFile <> \"\" Then AppendLine flagsFile, \"CREATEDPID=\" & proc.ProcessId
-      VBSDebug \"recorded created acad.exe pid \" & proc.ProcessId
+      count = count + 1
+      pidList = pidList & proc.ProcessId & \",\"
+      dateList = dateList & proc.CreationDate & \",\"
     End If
   Next
   Err.Clear
   On Error GoTo 0
+  pids = Split(pidList, \",\")
+  dates = Split(dateList, \",\")
+  If count = 1 Then
+    lifeSolePid = CLng(pids(0))
+    If path <> \"\" Then AppendLine path, \"PID=\" & pids(0) & \" CREATED=\" & dates(0)
+    If flagsFile <> \"\" Then AppendLine flagsFile, \"CREATEDPID=\" & pids(0)
+    ' Its creation time too: alfe, if this bridge is ended before it can
+    ' capture the identity, captures it from this receipt, checked against it.
+    If flagsFile <> \"\" Then AppendLine flagsFile, \"CREATEDSTART=\" & dates(0)
+    VBSDebug \"recorded created acad.exe pid \" & pids(0)
+  ElseIf count > 1 Then
+    For i = 0 To count - 1
+      If path <> \"\" Then AppendLine path, \"CANDIDATE=\" & pids(i) & \" CREATED=\" & dates(i)
+      If flagsFile <> \"\" Then AppendLine flagsFile, \"CREATEDPID.CANDIDATE=\" & pids(i)
+    Next
+    VBSDebug \"ambiguous: \" & count & \" acad.exe /Automation appeared across CreateObject; none claimed\"
+  End If
 End Sub
 
 Sub RecordComError(stage, num, desc)
@@ -1147,6 +1174,10 @@ If app Is Nothing Then
     If app Is Nothing Then
       AppendLine errFile, \"ERROR COM bridge: could not launch \" & progId & \": \" & errDescription
       RecordComError launchStage, errNumber, errDescription
+      ' A failed call can still have started the server (429 measured on
+      ' AutoCAD 2022, DCOM had launched acad.exe): the one that appeared
+      ' across it is recorded, for alfe's failed-start path to end.
+      RecordCreatedProcesses createdFile, pidsBefore
       EmitFlags False, False
       WScript.Quit 4
     End If
@@ -1158,6 +1189,10 @@ If app Is Nothing Then
     If errNumber <> 0 Then
       AppendLine errFile, \"ERROR COM bridge: could not launch \" & progId & \": \" & errDescription
       RecordComError \"createobject\", errNumber, errDescription
+      ' A failed call can still have started the server (429 measured on
+      ' AutoCAD 2022, DCOM had launched acad.exe): the one that appeared
+      ' across it is recorded, for alfe's failed-start path to end.
+      RecordCreatedProcesses createdFile, pidsBefore
       EmitFlags False, False
       WScript.Quit 4
     End If
@@ -1186,6 +1221,11 @@ If Not TouchApp(app, 10) Then
       \"dialog is waiting for input on the machine's desktop.\"
   End If
   RecordComError \"touch\", 0, lastTouchError
+  ' Its window cannot be asked for: the one new acad.exe, if there was
+  ' exactly one, is captured so that alfe's failed-start path ends it.
+  If created Then
+    If CaptureOwnedByPid(lifeSolePid, \"sole-new-process\") = 0 Then VBSDebug \"created acad.exe captured by pid \" & lifeSolePid
+  End If
   EmitFlags attached, created
   WScript.Quit 4
 End If
@@ -1825,6 +1865,14 @@ started is what ATTACHED/CREATED say.")
                   (setq started-ok t)
                   session)
               (unless started-ok
+                ;; A bridge still inside CreateObject is not ended there: the
+                ;; CAD it is creating would be nobody's
+                ;; (autocad-com-bootstrap-timeout-leaves-detached-engine).
+                (when (and process-info
+                           (eq (autocad-session-variant session) :automation))
+                  (ignore-errors
+                   (alfe.backend.cad-common::await-com-creation-receipt
+                    (session-workdir session) process-info)))
                 (when process-info
                   (ignore-errors
                    (log-warn "backend AUTOCAD: start aborted; terminating spawned engine (pid ~A)"

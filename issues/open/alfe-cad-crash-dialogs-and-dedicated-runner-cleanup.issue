@@ -16,7 +16,7 @@ sessions or ALFE attaching to an existing interactive application.
 
 Related existing issues:
 - [[file:../closed/alfe-cad-owned-com-teardown.issue][Owned COM teardown and restoration acknowledgement]].
-- [[file:autocad-com-bootstrap-timeout-leaves-detached-engine.issue][Detached RPC-created AutoCAD after bootstrap failure]].
+- [[file:../closed/autocad-com-bootstrap-timeout-leaves-detached-engine.issue][Detached RPC-created AutoCAD after bootstrap failure]].
 
 * Problem
 AutoCAD can crash while leaving an Autodesk crash/log submission dialog open.

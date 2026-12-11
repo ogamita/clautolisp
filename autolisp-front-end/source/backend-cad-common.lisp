@@ -2215,7 +2215,7 @@ that cannot be read is warned about and skipped."
     (format nil "~4,'0D-~2,'0D-~2,'0DT~2,'0D:~2,'0D:~2,'0DZ" y mo d h mi s)))
 
 (defparameter *owned-cad-process-script*
-  "param([ValidateSet('Capture','Finish','Windows')][string]$Operation,[string]$IdentityFile,[Int64]$WindowHandle=0,[int]$ProcessId=0,[string]$Invocation='',[string]$ReportFile='',[int]$GraceSeconds=20,[int]$KillSeconds=10)
+  "param([ValidateSet('Capture','Finish','Windows')][string]$Operation,[string]$IdentityFile,[Int64]$WindowHandle=0,[int]$ProcessId=0,[string]$Invocation='',[string]$ReportFile='',[int]$GraceSeconds=20,[int]$KillSeconds=10,[string]$Evidence='window',[string]$ExpectStart='')
 $ErrorActionPreference='Stop'
 function Write-Atomic([string]$Path,[string[]]$Lines) {
  $tmp=$Path+'.tmp'
@@ -2299,8 +2299,18 @@ public static class OwnedCadWindow {
   [void][OwnedCadWindow]::GetWindowThreadProcessId([IntPtr]$WindowHandle,[ref]$cadId)
  }
  if(!$cadId){throw 'Cannot identify the COM application window process.'}
+ # A receipt's process may have exited by itself (AutoCAD 2022 does when
+ # its CreateObject failed, 429): exit 3, nothing to capture or end.
+ if($ExpectStart -and !(Get-Process -Id $cadId -ErrorAction SilentlyContinue)){[Console]::Out.WriteLine('gone: pid {0} has already exited' -f $cadId); exit 3}
  $cad=Get-Process -Id $cadId -ErrorAction Stop
- $identity=[ordered]@{pid=[int]$cadId;startTicks=$cad.StartTime.ToUniversalTime().Ticks.ToString();name=$cad.ProcessName;session=[int]$cad.SessionId;sid=(Get-OwnerSid ([int]$cadId));invocation=$Invocation;capturedUtc=[DateTime]::UtcNow.ToString('o')}
+ # A receipt taken before the CAD could answer (CREATEDSTART=, WMI time):
+ # the PID must still name the process created then, to the second.
+ if($ExpectStart) {
+  $want=[Management.ManagementDateTimeConverter]::ToDateTime($ExpectStart).ToUniversalTime()
+  $have=$cad.StartTime.ToUniversalTime()
+  if([Math]::Abs(($have-$want).TotalSeconds) -ge 1){throw ('pid {0} started at {1:o}, the receipt says {2:o}' -f $cadId,$have,$want)}
+ }
+ $identity=[ordered]@{pid=[int]$cadId;startTicks=$cad.StartTime.ToUniversalTime().Ticks.ToString();name=$cad.ProcessName;session=[int]$cad.SessionId;sid=(Get-OwnerSid ([int]$cadId));invocation=$Invocation;evidence=$Evidence;capturedUtc=[DateTime]::UtcNow.ToString('o')}
  Write-Atomic $IdentityFile @(($identity | ConvertTo-Json))
  Write-Atomic ($IdentityFile + '.pid') @([string]$cadId)
  exit 0
@@ -2362,8 +2372,41 @@ exit 1
   "' Watchdog (alfe-cad-lifecycle-rules): the bridge outlives neither alfe nor
 ' the CAD. lifeAlfePid and lifeCadPid are set by the capture; left Empty (a
 ' test fixture), the watch is off.
-Dim lifeAlfePid, lifeCadPid, lifeTick
+Dim lifeAlfePid, lifeCadPid, lifeTick, lifeSolePid
 lifeTick = 0
+' The window handle of APP, read with bounded retries: a CAD still starting
+' rejects calls (RPC_E_CALL_REJECTED), and an unguarded read ended the bridge
+' with no identity captured. 0 when it never answered.
+Function OwnedWindowHandle(a)
+  Dim attempt, h
+  OwnedWindowHandle = 0
+  For attempt = 1 To 40
+    On Error Resume Next
+    Err.Clear
+    h = a.HWND
+    If Err.Number = 0 Then
+      On Error GoTo 0
+      OwnedWindowHandle = h
+      Exit Function
+    End If
+    Err.Clear
+    On Error GoTo 0
+    WScript.Sleep 250
+  Next
+End Function
+' Capture the created CAD by PID, when its window cannot be read. Only for
+' lifeSolePid: the ONE acad.exe /Automation that appeared across this run's
+' CreateObject (set by the AutoCAD bridge; several appearing is ambiguous and
+' leaves it 0). Returns the helper's exit code, or -1 when there is no such
+' PID (autocad-com-bootstrap-timeout-leaves-detached-engine).
+Function CaptureOwnedByPid(pid, evidence)
+  Dim sh, root
+  CaptureOwnedByPid = -1
+  If CLng(\"0\" & pid) <= 0 Then Exit Function
+  root = fso.GetParentFolderName(runFile)
+  Set sh = CreateObject(\"WScript.Shell\")
+  CaptureOwnedByPid = sh.Run(\"powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \" & Chr(34) & fso.BuildPath(root, \"owned-cad-process.ps1\") & Chr(34) & \" -Operation Capture -IdentityFile \" & Chr(34) & fso.BuildPath(root, \"owned-cad-process.json\") & Chr(34) & \" -Invocation \" & Chr(34) & root & Chr(34) & \" -ProcessId \" & CStr(pid) & \" -Evidence \" & evidence, 0, True)
+End Function
 Function ProcessAlive(pid)
   Dim procs
   ProcessAlive = True
@@ -2434,7 +2477,7 @@ On Error GoTo 0
 ")
 (defparameter *owned-com-capture-vbs*
   "' Keep this exact COM reference; never rediscover an arbitrary ROT instance.
-Dim lifeShell, lifeRoot, lifeHelper, lifeIdentity, lifeRequest, lifeResult, lifeCode, lifeDoc, lifeStream, lifeAttempt, lifeError, lifeDescription
+Dim lifeShell, lifeRoot, lifeHelper, lifeIdentity, lifeRequest, lifeResult, lifeCode, lifeDoc, lifeStream, lifeAttempt, lifeError, lifeDescription, lifeHandle
 Set lifeShell = CreateObject(\"WScript.Shell\")
 lifeRoot = fso.GetParentFolderName(runFile)
 lifeHelper = fso.BuildPath(lifeRoot, \"owned-cad-process.ps1\")
@@ -2442,14 +2485,26 @@ lifeIdentity = fso.BuildPath(lifeRoot, \"owned-cad-process.json\")
 lifeRequest = fso.BuildPath(lifeRoot, \"close-owned.request\")
 lifeResult = fso.BuildPath(lifeRoot, \"close-owned.result\")
 lifeAlfePid = CLng(\"0${ALFE_PID}\")
+' Captured as soon as the CAD answers, BEFORE the waits that can outlast the
+' READY timeout (AutoCAD's WaitQuiescent): a start that fails there must still
+' leave the identity alfe's failed-start path ends the CAD by
+' (autocad-com-bootstrap-timeout-leaves-detached-engine).
+lifeHandle = OwnedWindowHandle(app)
 If created Then
-  lifeCode = lifeShell.Run(\"powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \" & Chr(34) & lifeHelper & Chr(34) & \" -Operation Capture -IdentityFile \" & Chr(34) & lifeIdentity & Chr(34) & \" -Invocation \" & Chr(34) & lifeRoot & Chr(34) & \" -WindowHandle \" & CStr(app.HWND), 0, True)
-  If lifeCode <> 0 Then WScript.Quit 5
+  lifeCode = 1
+  If lifeHandle <> 0 Then lifeCode = lifeShell.Run(\"powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \" & Chr(34) & lifeHelper & Chr(34) & \" -Operation Capture -IdentityFile \" & Chr(34) & lifeIdentity & Chr(34) & \" -Invocation \" & Chr(34) & lifeRoot & Chr(34) & \" -WindowHandle \" & CStr(lifeHandle) & \" -Evidence window\", 0, True)
+  If lifeCode <> 0 Then lifeCode = CaptureOwnedByPid(lifeSolePid, \"sole-new-process\")
+  If lifeCode <> 0 Then
+    AppendLine errFile, \"ERROR COM bridge: the identity of the CAD this run created could not be captured (window handle \" & lifeHandle & \", sole new process \" & CLng(\"0\" & lifeSolePid) & \")\"
+    WScript.Quit 5
+  End If
   lifeCadPid = ReadPid(lifeIdentity & \".pid\")
 Else
   ' An attached CAD is watched, never ended: its identity goes elsewhere.
-  lifeCode = lifeShell.Run(\"powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \" & Chr(34) & lifeHelper & Chr(34) & \" -Operation Capture -IdentityFile \" & Chr(34) & fso.BuildPath(lifeRoot, \"attached-cad-process.json\") & Chr(34) & \" -Invocation \" & Chr(34) & lifeRoot & Chr(34) & \" -WindowHandle \" & CStr(app.HWND), 0, True)
-  If lifeCode = 0 Then lifeCadPid = ReadPid(fso.BuildPath(lifeRoot, \"attached-cad-process.json.pid\"))
+  If lifeHandle <> 0 Then
+    lifeCode = lifeShell.Run(\"powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \" & Chr(34) & lifeHelper & Chr(34) & \" -Operation Capture -IdentityFile \" & Chr(34) & fso.BuildPath(lifeRoot, \"attached-cad-process.json\") & Chr(34) & \" -Invocation \" & Chr(34) & lifeRoot & Chr(34) & \" -WindowHandle \" & CStr(lifeHandle), 0, True)
+    If lifeCode = 0 Then lifeCadPid = ReadPid(fso.BuildPath(lifeRoot, \"attached-cad-process.json.pid\"))
+  End If
 End If
 ' The load below enters the file protocol loop; retain APP while it runs.
 ")
@@ -2671,10 +2726,17 @@ End If
   (setf text (uiop:frob-substrings text '("${READY_BUDGET}") *cad-ready-budget-vbs*))
   (let* ((document-start (or (search "Dim docReady, docAttempt" text)
                              (error "Cannot locate COM drawing open boundary.")))
-         (text (concatenate 'string (subseq text 0 document-start)
-                            ;; identity first: a created CAD that never gets
-                            ;; ready can still be ended (rule 3)
-                            *owned-com-watch-vbs* *owned-com-capture-vbs* *owned-com-ready-vbs*
+         ;; Identity first, as soon as the application answers: before the
+         ;; plug-in's after-app lines and AutoCAD's WaitQuiescent, so a
+         ;; created CAD that never gets ready can still be ended (rule 3;
+         ;; autocad-com-bootstrap-timeout-leaves-detached-engine). A bridge
+         ;; without that slot (a test fixture) captures at the document.
+         (capture-start (let ((slot (search "${PLUGIN_AFTER_APP}" text)))
+                          (if (and slot (< slot document-start)) slot document-start)))
+         (text (concatenate 'string (subseq text 0 capture-start)
+                            *owned-com-watch-vbs* *owned-com-capture-vbs*
+                            (subseq text capture-start document-start)
+                            *owned-com-ready-vbs*
                             *owned-com-snapshot-vbs*
                             (subseq text document-start)))
          (marker "${PLUGIN_BEFORE_LOAD}")
@@ -2928,13 +2990,124 @@ while it is still that process. Returns :EXITED, :TERMINATED, :KILLED or
             ((progn (signal-it "-KILL") (wait-gone 2)) :killed)
             (t :survived)))))
 
-(defun end-created-com-cad (workdir &key (helper #'run-owned-cad-helper))
+(defparameter *com-creation-receipt-wait* 120
+  "Seconds a failed start waits for a COM bridge still inside CreateObject to
+come out of it, before the bridge is ended. CreateObject returns only once
+the CAD has registered -- past a short READY timeout, measured on AutoCAD
+2022 -- and until then nobody knows which process it is creating: ended in
+the call, the bridge leaves a CAD nobody can name
+(autocad-com-bootstrap-timeout-leaves-detached-engine).")
+
+(defun com-creation-settled-p (workdir)
+  "True once the bridge's com-flags.txt says what CreateObject gave: the
+receipt (CREATEDPID=, CREATEDPID.CANDIDATE=) or the flags (CREATED=)."
+  (let ((flags (and workdir (merge-pathnames "com-flags.txt" workdir))))
+    (and flags (probe-file flags)
+         (some (lambda (line)
+                 (or (uiop:string-prefix-p "CREATEDPID" line)
+                     (uiop:string-prefix-p "CREATED=" line)))
+               (ignore-errors (uiop:read-file-lines flags))))))
+
+(defun await-com-creation-receipt (workdir bridge-process-info
+                                   &key (timeout *com-creation-receipt-wait*))
+  "On a failed start, before the COM bridge is ended: while it is still inside
+CreateObject (COM-CREATION-SETTLED-P false, the bridge alive), wait up to
+TIMEOUT seconds for the call to return, so that the CAD it created has a
+receipt to be ended by. Returns T when settled, NIL otherwise."
+  (cond ((com-creation-settled-p workdir) t)
+        ((not (ignore-errors (uiop:process-alive-p bridge-process-info))) nil)
+        (t
+         (log-warn "the COM bridge is still inside CreateObject; waiting up to ~D s for the CAD it creates to be known"
+                   timeout)
+         (let ((begin (get-internal-real-time)))
+           (loop
+             (when (com-creation-settled-p workdir) (return t))
+             (when (or (not (ignore-errors (uiop:process-alive-p bridge-process-info)))
+                       (>= (%elapsed-seconds begin) timeout))
+               (return (com-creation-settled-p workdir)))
+             (sleep 0.5))))))
+
+(defun created-process-receipt (workdir)
+  "The CAD the COM bridge recorded right after CreateObject, before it could
+answer: (VALUES PID START) from WORKDIR's com-flags.txt -- START the process's
+WMI creation time -- when exactly one process appeared, NIL otherwise (none,
+several: CREATEDPID.CANDIDATE=, or no CREATEDSTART=)."
+  (let ((flags (and workdir (merge-pathnames "com-flags.txt" workdir)))
+        (pids '())
+        (start nil))
+    (when (and flags (probe-file flags))
+      (dolist (line (uiop:read-file-lines flags))
+        (let ((line (string-trim '(#\Return #\Space #\Tab) line)))
+          (cond ((uiop:string-prefix-p "CREATEDPID.CANDIDATE=" line)
+                 (return-from created-process-receipt nil))
+                ((uiop:string-prefix-p "CREATEDPID=" line)
+                 (pushnew (subseq line (length "CREATEDPID=")) pids :test #'string=))
+                ((uiop:string-prefix-p "CREATEDSTART=" line)
+                 (setf start (subseq line (length "CREATEDSTART=")))))))
+      (let ((pid (and (= 1 (length pids))
+                      (ignore-errors (parse-integer (first pids))))))
+        (when (and pid (plusp pid) start (plusp (length start)))
+          (values pid start))))))
+
+(defun capture-created-from-receipt (workdir &key (launcher #'uiop:launch-program))
+  "Write owned-cad-process.json from the bridge's receipt (CREATED-PROCESS-RECEIPT)
+when the bridge was ended before it captured the identity itself -- a start
+that timed out while the CAD was still starting
+(autocad-com-bootstrap-timeout-leaves-detached-engine: it survived the job).
+The helper refuses unless that PID still names the process created at the
+receipt's time. Returns T when the identity file exists afterwards."
+  (multiple-value-bind (pid start) (created-process-receipt workdir)
+    (when pid
+      (let ((info (funcall launcher
+                           (list "powershell" "-NoProfile" "-NonInteractive"
+                                 "-ExecutionPolicy" "Bypass"
+                                 "-File" (uiop:native-namestring
+                                          (merge-pathnames "owned-cad-process.ps1" workdir))
+                                 "-Operation" "Capture"
+                                 "-IdentityFile" (uiop:native-namestring
+                                                  (merge-pathnames "owned-cad-process.json" workdir))
+                                 "-Invocation" (uiop:native-namestring workdir)
+                                 "-ProcessId" (princ-to-string pid)
+                                 "-ExpectStart" start
+                                 "-Evidence" "sole-new-process-receipt")
+                           :output (merge-pathnames "owned-cad-capture.log" workdir)
+                           :if-output-exists :supersede
+                           :error-output :output))
+            (begin (get-internal-real-time)))
+        (loop while (and (ignore-errors (uiop:process-alive-p info))
+                         (< (%elapsed-seconds begin) 60))
+              do (sleep 0.2))
+        (let ((code (and (not (ignore-errors (uiop:process-alive-p info)))
+                         (ignore-errors (uiop:wait-process info)))))
+          (kill-engine-process info)
+          (when (eql code 3)
+            (log-warn "failed start: the CAD recorded by the COM bridge (pid ~D) has already exited" pid)
+            (return-from capture-created-from-receipt nil)))
+        (or (and (probe-file (merge-pathnames "owned-cad-process.json" workdir)) t)
+            (progn
+              (log-warn "failed start: the CAD recorded by the COM bridge (pid ~D) could not be captured: ~A"
+                        pid
+                        (let ((text (ignore-errors
+                                     (uiop:read-file-string
+                                      (merge-pathnames "owned-cad-capture.log" workdir)))))
+                          (if (and text (plusp (length (string-trim '(#\Space #\Tab #\Return #\Newline) text))))
+                              (string-trim '(#\Space #\Tab #\Return #\Newline) text)
+                              "the helper wrote nothing")))
+              nil))))))
+
+(defun end-created-com-cad (workdir &key (helper #'run-owned-cad-helper)
+                                         (capture #'capture-created-from-receipt))
   "On a failed start: terminate the CAD the COM bridge CREATED, when it had
 captured its identity (owned-cad-process.json, written only for a created
-CAD -- never for one the bridge attached to). The helper revalidates that
-identity and ends that process, with no grace: the start has failed, there is
-nothing to wait for (alfe-cad-lifecycle-rules, rule 3). Returns the helper's
-outcome, or NIL when no CAD was created or captured."
+CAD -- never for one the bridge attached to) -- or, when the bridge was ended
+first, from its receipt (CAPTURE-CREATED-FROM-RECEIPT). The helper revalidates
+that identity and ends that process, with no grace: the start has failed,
+there is nothing to wait for (alfe-cad-lifecycle-rules, rule 3). Returns the
+helper's outcome, or NIL when no CAD was created or captured."
+  (when (and workdir
+             (not (probe-file (merge-pathnames "owned-cad-process.json" workdir)))
+             (probe-file (merge-pathnames "owned-cad-process.ps1" workdir)))
+    (ignore-errors (funcall capture workdir)))
   (when (and workdir (probe-file (merge-pathnames "owned-cad-process.json" workdir)))
     (ignore-errors (funcall helper workdir :grace 0 :kill-timeout *cad-kill-wait*))
     (let* ((cleanup (read-key-value-file (merge-pathnames "owned-cad-cleanup.txt" workdir)))
@@ -3142,3 +3315,4 @@ CAD's own exit code is logged, never signalled. Returns CLOSE's plist."
                  :message (%owned-failure-message failure (getf result :cleanup))
                  :details (list :workdir workdir :cleanup (getf result :cleanup)))))
       result)))
+

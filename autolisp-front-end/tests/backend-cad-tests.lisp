@@ -3395,12 +3395,23 @@ one risk worth caring about on a machine somebody else also uses."
 how it is found")
     (is (search "PID=" text))
     (is (search "CREATED=" text))
-    ;; recorded only on the CREATE path: an attached instance is somebody
-    ;; else's and must never be swept
-    (let ((record (search "RecordCreatedProcesses createdFile" text))
-          (created (search "created = True" text)))
-      (is (and record created (< created record))
-          "the record must follow `created = True'"))))
+    ;; recorded only on the CREATE path -- after CreateObject, failed ones
+    ;; included (a 429 can still have started the server) -- and only what
+    ;; appeared across it: an attached instance is somebody else's and must
+    ;; never be swept
+    (let ((attach (search "Set app = GetObject(, progId)" text))
+          (before (search "pidsBefore = AcadPidList()" text))
+          (created (search "created = True" text))
+          (records (loop with start = 0
+                         for at = (search "RecordCreatedProcesses createdFile, pidsBefore"
+                                          text :start2 start)
+                         while at collect at do (setf start (1+ at)))))
+      (is (= 3 (length records)) "~D record calls" (length records))
+      (is (and attach before (< attach before)))
+      (is (every (lambda (at) (and before (< before at))) records)
+          "every record must follow `pidsBefore = AcadPidList()'")
+      (is (and created (find-if (lambda (at) (< created at)) records))
+          "the success path records after `created = True'"))))
 
 (test autocad-created-registry-outlives-the-workdir
   "The file cannot live in the workdir: the case it serves is the run
@@ -4053,7 +4064,9 @@ The clautolisp backend has none to collect: :UNSUPPORTED, warned, no file."
         (let ((text (uiop:read-file-string path)))
           (is (search "owned-cad-process.ps1" text))
           (is (search "-ExecutionPolicy Bypass" text))
-          (is (search "app.HWND" text))
+          ;; the window handle, read from the exact object, guarded
+          (is (search "lifeHandle = OwnedWindowHandle(app)" text))
+          (is (search "h = a.HWND" text))
           (is (search "close-owned.request" text))
           (is (search "lifeDoc.Close False" text))
           (is (search "Call app.Quit" text))
@@ -4404,6 +4417,205 @@ that wrote it exits 0; a run whose script failed keeps its own status."
                "-IdentityFile" (uiop:native-namestring (merge-pathnames "owned-cad-process.json" dir))
                "-ReportFile" (uiop:native-namestring (merge-pathnames "owned-cad-cleanup.txt" dir))
                "-GraceSeconds" (princ-to-string grace) "-KillSeconds" "10"))
+
+(test com-bridges-capture-the-created-cad-before-waiting
+  "Both COM bridges capture the identity of a CAD they created as soon as it
+answers -- before the plug-in's after-app lines and, in AutoCAD, before
+WaitQuiescent, whose wait can outlast the READY timeout -- with a guarded
+window-handle read and the sole new process as fallback. The AutoCAD bridge
+also captures that process when the instance never answers (the TouchApp
+failure), and records several new processes as CANDIDATE= only
+(autocad-com-bootstrap-timeout-leaves-detached-engine,
+autocad-created-process-recording-scope)."
+  (with-cad-test-directories
+    (let* ((dir (%fresh-test-directory))
+           (acad (merge-pathnames "bridge-autocad.vbs" dir))
+           (bcad (merge-pathnames "bridge-bricscad.vbs" dir)))
+      (alfe.backend.autocad:emit-bridge-vbs
+       acad :runtime-load-path (merge-pathnames "run-common.lsp" dir)
+            :status-path (merge-pathnames "status.txt" dir)
+            :error-path (merge-pathnames "err.txt" dir)
+            :flags-path (merge-pathnames "com-flags.txt" dir)
+            :created-registry (merge-pathnames "created-registry.txt" dir))
+      (alfe.backend.bricscad:emit-bridge-vbs
+       bcad :runtime-load-path (merge-pathnames "run-common.lsp" dir)
+            :status-path (merge-pathnames "status.txt" dir)
+            :error-path (merge-pathnames "err.txt" dir))
+      (dolist (path (list acad bcad))
+        (let* ((text (uiop:read-file-string path))
+               (capture (search "lifeHandle = OwnedWindowHandle(app)" text))
+               (ready (search "If Not OwnedComIsReady(app" text))
+               (document (search "Dim docReady, docAttempt" text)))
+          (is (and capture ready document (< capture ready document))
+              "~A: capture ~A, ready ~A, document ~A"
+              (pathname-name path) capture ready document)
+          (is (search "If lifeCode <> 0 Then lifeCode = CaptureOwnedByPid(lifeSolePid, \"sole-new-process\")" text))
+          (is (not (search "CStr(app.HWND)" text)) "~A: an unguarded HWND read" (pathname-name path))))
+      (let* ((text (uiop:read-file-string acad))
+             (capture (search "lifeHandle = OwnedWindowHandle(app)" text))
+             (quiescent (search (format nil "~%WaitQuiescent app, BudgetSecs(waitSecs)") text))
+             (touch-failure (search "RecordComError \"touch\", 0, lastTouchError" text)))
+        (is (and capture quiescent (< capture quiescent)))
+        (is (and touch-failure
+                 (search "CaptureOwnedByPid(lifeSolePid, \"sole-new-process\") = 0"
+                         text :start2 touch-failure)))
+        (is (search "\"CANDIDATE=\" & pids(i)" text))
+        (is (search "lifeSolePid = CLng(pids(0))" text))
+        ;; A failed launch or CreateObject (429) can still have started the
+        ;; server: both failure branches leave a receipt before quitting.
+        (dolist (failure '("RecordComError launchStage, errNumber, errDescription"
+                           "RecordComError \"createobject\", errNumber, errDescription"))
+          (let* ((at (search failure text))
+                 (record (and at (search "RecordCreatedProcesses createdFile, pidsBefore"
+                                         text :start2 at)))
+                 (quit (and at (search "WScript.Quit 4" text :start2 at))))
+            (is (and record quit (< record quit)) "~A: receipt ~A, quit ~A" failure record quit)))))))
+
+(defparameter *ownership-driver-vbs*
+  "Option Explicit
+Dim fso, runFile, flagsFile, sh, fake, before, i, n
+Set fso = CreateObject(\"Scripting.FileSystemObject\")
+Set sh = CreateObject(\"WScript.Shell\")
+runFile = WScript.Arguments(0)
+flagsFile = fso.BuildPath(fso.GetParentFolderName(runFile), \"com-flags.txt\")
+fake = WScript.Arguments(1)
+n = CInt(WScript.Arguments(2))
+Sub VBSDebug(m)
+End Sub
+Sub AppendLine(path, line)
+  Dim f
+  Set f = fso.OpenTextFile(path, 8, True)
+  f.WriteLine line
+  f.Close
+End Sub
+before = AcadPidList()
+For i = 1 To n
+  sh.Run Chr(34) & fake & Chr(34) & \" /k rem /Automation\", 0, False
+Next
+WScript.Sleep 1500
+RecordCreatedProcesses fso.BuildPath(fso.GetParentFolderName(runFile), \"created.txt\"), before
+AppendLine fso.BuildPath(fso.GetParentFolderName(runFile), \"driver.txt\"), \"SOLE=\" & CLng(\"0\" & lifeSolePid)
+AppendLine fso.BuildPath(fso.GetParentFolderName(runFile), \"driver.txt\"), \"CAPTURE=\" & CaptureOwnedByPid(lifeSolePid, \"sole-new-process\")
+"
+  "A CreateObject stand-in for the ownership test: N processes named acad.exe
+appear (a copy of cmd.exe, /k keeps it alive, /Automation on its command
+line), then the bridge's own RecordCreatedProcesses and CaptureOwnedByPid
+run, as in a start that never reaches READY.")
+
+(defun %ownership-driver (dir)
+  "Emit the real AutoCAD bridge into DIR (which writes owned-cad-process.ps1
+beside it) and return the path of a driver made of *OWNERSHIP-DRIVER-VBS*
+and the bridge's AcadPidList, RecordCreatedProcesses and watch block."
+  (let* ((bridge (merge-pathnames "bridge-autocad.vbs" dir))
+         (text (progn
+                 (alfe.backend.autocad:emit-bridge-vbs
+                  bridge
+                  :runtime-load-path (merge-pathnames "run-common.lsp" dir)
+                  :status-path (merge-pathnames "status.txt" dir)
+                  :error-path (merge-pathnames "err.txt" dir)
+                  :flags-path (merge-pathnames "com-flags.txt" dir)
+                  :created-registry (merge-pathnames "created-registry.txt" dir))
+                 (uiop:read-file-string bridge)))
+         (driver (merge-pathnames "ownership-driver.vbs" dir)))
+    (flet ((between (start end)
+             (let* ((i (search start text))
+                    (j (and i (search end text :start2 i))))
+               (assert (and i j) () "~A not found in the bridge" start)
+               (subseq text i j))))
+      (with-open-file (out driver :direction :output :if-exists :supersede
+                                  :external-format :utf-8)
+        (write-string *ownership-driver-vbs* out)
+        (write-string (between "Function AcadPidList()" "Sub RecordComError") out)
+        (write-string (between "' Watchdog (alfe-cad-lifecycle-rules)"
+                               "' Keep this exact COM reference")
+                      out)))
+    driver))
+
+(defun %powershell-output (command)
+  (string-trim '(#\Space #\Return #\Newline)
+               (uiop:run-program (list "powershell" "-NoProfile" "-NonInteractive" "-Command" command)
+                                 :output :string :ignore-error-status t)))
+
+(defun %pid-alive-p (pid)
+  (equal "1" (%powershell-output
+              (format nil "if (Get-Process -Id ~D -ErrorAction SilentlyContinue) {'1'} else {'0'}" pid))))
+
+(test com-bootstrap-failure-ends-only-the-sole-created-cad
+  "A start that never reaches READY: the CAD the bridge CREATED is a child of
+the COM service, not of the bridge, and its window cannot be asked for. When
+exactly one acad.exe /Automation appeared across CreateObject, it is captured
+by PID and alfe's failed-start path (END-CREATED-COM-CAD) ends it; a CAD that
+was running before is untouched. When two appeared -- another run's
+CreateObject at the same moment -- neither is claimed: CANDIDATE= records,
+no identity, nothing ended (autocad-com-bootstrap-timeout-leaves-detached-engine,
+autocad-created-process-recording-scope)."
+  (if (not (alfe.backend.cad-common:windows-p))
+      (fiveam:skip "the COM bridge and its helper run on MS-Windows only")
+      (with-cad-test-directories
+        (let* ((bin (%fresh-test-directory))
+               (fake (merge-pathnames "acad.exe" bin))
+               (started '()))
+          (uiop:copy-file (merge-pathnames "System32/cmd.exe"
+                                           (uiop:ensure-directory-pathname (uiop:getenv "SystemRoot")))
+                          fake)
+          (flet ((fake-pids ()
+                   ;; every acad.exe of THIS test's copy, and only those
+                   (mapcar #'parse-integer
+                           (remove "" (uiop:split-string
+                                       (%powershell-output
+                                        (format nil "Get-CimInstance Win32_Process -Filter \"Name='acad.exe'\" | Where-Object { $_.ExecutablePath -like '*\\~A\\acad.exe' } | ForEach-Object { $_.ProcessId }"
+                                                ;; this test's own directory: its name is
+                                                ;; unique, whatever form the path takes
+                                                (car (last (pathname-directory bin)))))
+                                       :separator '(#\Newline #\Return))
+                                   :test #'string=))))
+            (unwind-protect
+                 (let ((pre (parse-integer
+                             (%powershell-output
+                              (format nil "(Start-Process -FilePath '~A' -ArgumentList '/k','rem','/Automation' -WindowStyle Hidden -PassThru).Id"
+                                      (uiop:native-namestring fake))))))
+                   (push pre started)
+                   (sleep 1)
+                   ;; exactly one appeared: captured, then ended
+                   (let* ((dir (%fresh-test-directory))
+                          (driver (%ownership-driver dir)))
+                     (uiop:run-program (list "cscript" "//nologo" (uiop:native-namestring driver)
+                                             (uiop:native-namestring (merge-pathnames "run-common.lsp" dir))
+                                             (uiop:native-namestring fake) "1")
+                                       :ignore-error-status t)
+                     (let* ((identity (merge-pathnames "owned-cad-process.json" dir))
+                            (json (and (probe-file identity) (uiop:read-file-string identity)))
+                            (created (uiop:read-file-string (merge-pathnames "created.txt" dir))))
+                       (setf started (append (fake-pids) started))
+                       (is (not (null json)) "the sole created process was not captured")
+                       (is (search "sole-new-process" (or json "")))
+                       (is (search "PID=" created))
+                       (is (not (search "CANDIDATE=" created)))
+                       (alfe.backend.cad-common::end-created-com-cad dir)
+                       (let ((cleanup (alfe.backend.cad-common::read-key-value-file
+                                       (merge-pathnames "owned-cad-cleanup.txt" dir))))
+                         (is (equal "1" (alfe.backend.cad-common::key-value cleanup "disappeared"))))
+                       (is (%pid-alive-p pre) "the CAD running before was ended")
+                       (is (equal (list pre) (fake-pids))
+                           "processes left: ~S (only ~D expected)" (fake-pids) pre)))
+                   ;; two appeared: neither claimed, nothing ended
+                   (let* ((dir (%fresh-test-directory))
+                          (driver (%ownership-driver dir)))
+                     (uiop:run-program (list "cscript" "//nologo" (uiop:native-namestring driver)
+                                             (uiop:native-namestring (merge-pathnames "run-common.lsp" dir))
+                                             (uiop:native-namestring fake) "2")
+                                       :ignore-error-status t)
+                     (setf started (append (fake-pids) started))
+                     (let ((created (uiop:read-file-string (merge-pathnames "created.txt" dir))))
+                       (is (not (probe-file (merge-pathnames "owned-cad-process.json" dir)))
+                           "an ambiguous creation was claimed")
+                       (is (= 2 (count-if (lambda (line) (eql 0 (search "CANDIDATE=" line)))
+                                          (uiop:split-string created :separator '(#\Newline)))))
+                       (is (not (search "PID=" created))))
+                     (alfe.backend.cad-common::end-created-com-cad dir)
+                     (is (= 3 (length (fake-pids))) "an unclaimed process was ended")))
+              (dolist (pid (remove-duplicates (append (fake-pids) started)))
+                (%powershell-output (format nil "Stop-Process -Id ~D -Force -ErrorAction SilentlyContinue" pid)))))))))
 
 (test owned-cad-helper-on-real-processes
   (if (not (alfe.backend.cad-common:windows-p))
@@ -5102,6 +5314,75 @@ attached CAD, or none created) nothing is touched."
           (write-line "{\"pid\": 4242}" out))
         (is (equal "forced" (alfe.backend.cad-common::end-created-com-cad dir :helper #'helper)))
         (is (equal '(0) (car calls)))))))
+
+(test created-process-receipt-names-only-a-sole-new-process
+  "The receipt the COM bridge leaves after CreateObject names a process only
+when exactly one appeared and its start time was recorded; CANDIDATE= lines
+(several appeared) name none (autocad-created-process-recording-scope)."
+  (with-cad-test-directories
+    (let ((dir (%fresh-test-directory)))
+      (flet ((receipt (&rest lines)
+               (with-open-file (out (merge-pathnames "com-flags.txt" dir)
+                                    :direction :output :if-exists :supersede)
+                 (dolist (line lines) (write-line line out)))
+               (multiple-value-list (alfe.backend.cad-common::created-process-receipt dir))))
+        (is (equal '(nil) (multiple-value-list
+                           (alfe.backend.cad-common::created-process-receipt dir))))
+        (is (equal '(4242 "20261211153525.728366+060")
+                   (receipt "CREATEDPID=4242" "CREATEDSTART=20261211153525.728366+060"
+                            "ATTACHED=0" "CREATED=0")))
+        (is (equal '(nil) (receipt "CREATEDPID=4242")))
+        (is (equal '(nil) (receipt "CANDIDATE=4242" "CANDIDATE=4343"
+                                   "CREATEDPID.CANDIDATE=4242" "CREATEDPID.CANDIDATE=4343")))
+        (is (alfe.backend.cad-common::com-creation-settled-p dir))))))
+
+(test failed-start-ends-the-cad-known-only-by-its-receipt
+  "When the bridge was ended before it captured the CAD it created, the failed
+start captures it from the receipt, then ends it; when that capture yields no
+identity -- the process has already exited (helper exit 3) -- nothing is
+ended (autocad-com-bootstrap-timeout-leaves-detached-engine)."
+  (with-cad-test-directories
+    (let ((dir (%fresh-test-directory))
+          (ended '()))
+      (with-open-file (out (merge-pathnames "owned-cad-process.ps1" dir) :direction :output)
+        (write-line "# stub" out))
+      (with-open-file (out (merge-pathnames "com-flags.txt" dir) :direction :output)
+        (write-line "CREATEDPID=4242" out)
+        (write-line "CREATEDSTART=20261211153525.728366+060" out))
+      (flet ((helper (workdir &key grace kill-timeout)
+               (declare (ignore kill-timeout))
+               (push grace ended)
+               (alfe.backend:write-key-value-file
+                (merge-pathnames "owned-cad-cleanup.txt" workdir)
+                '(("outcome" . "forced") ("disappeared" . "1") ("pid" . "4242")))
+               0)
+             (exits-3 (command &rest keys)
+               (declare (ignore keys))
+               (is (equal "4242" (second (member "-ProcessId" command :test #'equal))))
+               (is (equal "20261211153525.728366+060"
+                          (second (member "-ExpectStart" command :test #'equal))))
+               (uiop:launch-program (if (uiop:os-windows-p)
+                                        '("cmd" "/c" "exit 3")
+                                        '("sh" "-c" "exit 3")))))
+        ;; The receipt's process has already exited: no identity, nothing ended.
+        (is (null (alfe.backend.cad-common::capture-created-from-receipt
+                   dir :launcher #'exits-3)))
+        (is (null (alfe.backend.cad-common::end-created-com-cad
+                   dir :helper #'helper
+                       :capture (lambda (workdir)
+                                  (alfe.backend.cad-common::capture-created-from-receipt
+                                   workdir :launcher #'exits-3)))))
+        (is (null ended))
+        ;; Captured from the receipt: that CAD is ended, with no grace.
+        (is (equal "forced"
+                   (alfe.backend.cad-common::end-created-com-cad
+                    dir :helper #'helper
+                        :capture (lambda (workdir)
+                                   (with-open-file (out (merge-pathnames "owned-cad-process.json" workdir)
+                                                        :direction :output)
+                                     (write-line "{\"pid\": 4242}" out))
+                                   t))))
+        (is (equal '(0) ended))))))
 
 (test ready-wait-ends-on-a-failed-bootstrap
   "A bootstrap that publishes FAILED will never be READY: the wait returns at

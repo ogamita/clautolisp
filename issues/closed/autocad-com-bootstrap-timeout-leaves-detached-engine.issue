@@ -1,9 +1,9 @@
 #+TITLE: AutoCAD bootstrap timeout leaves a detached COM engine and blocks subsequent CI builds
-#+STATUS: NEXT
+#+STATUS: DONE
 #+PRIORITY: P1
 #+TYPE: compatibility
 #+DEPENDS: -
-#+BRANCH: -
+#+BRANCH: fix-alfe
 #+DATE: 2026-10-29
 
 * Confirmed failure sequence
@@ -46,7 +46,7 @@ owner FullControl, ExpandString values and SECURELOAD already 0. No registry
 value or ACL was changed. The warning alone therefore does not establish the
 reason for BOOTING; do not conflate this cleanup bug with that separate cause.
 The earlier session-state investigation remains in
-[[file:autocad-com-fails-in-disconnected-windows-session.issue][autocad-com-fails-in-disconnected-windows-session.issue]].
+[[file:../open/autocad-com-fails-in-disconnected-windows-session.issue][autocad-com-fails-in-disconnected-windows-session.issue]].
 
 * Acceptance and regression test
 
@@ -107,3 +107,50 @@ owned-process identity file is absent. Cleanup must use a positively owned
 reference or an identity captured before the blocking call; it must still
 preserve attached or foreign CAD processes. Requalify this path natively;
 normal shutdown coverage alone does not establish it.
+
+* Resolution (2.4.58, branch fix-alfe)
+
+The identity of a CAD the bridge creates no longer waits for READY:
+- both COM bridges capture it as soon as the application answers, before
+  the plug-in's after-app lines and AutoCAD's WaitQuiescent, by a guarded
+  window-handle read, with the sole new =acad.exe /Automation= as fallback;
+- right after CreateObject, and on its failure branches (our own launch
+  failing, CreateObject failing with 429), the AutoCAD bridge records a
+  receipt: =CREATEDPID== plus =CREATEDSTART== (WMI creation time) when
+  exactly one process appeared, =CREATEDPID.CANDIDATE== only when several
+  did;
+- on a failed start, alfe waits (up to 120 s) for a bridge still inside
+  CreateObject to leave that receipt before ending the bridge, then, with
+  no identity file, captures the process from the receipt -- the helper
+  refuses unless that PID still names the process started at the receipt's
+  time, to the second -- and ends it (=end-created-com-cad=, also used by
+  the second Control-C).
+
+A CAD that was running before, or several appearing at once, is never
+claimed.
+
+Native requalification on AutoCAD 2022 (pfenny, 2026-12-11), alfe run
+from the branch sources with =--mode automation --ready-timeout 25=, the
+bootstrap made to time out:
+
+- no AutoCAD running before: the bridge was ended while still inside
+  CreateObject; alfe waited for the call to return, captured the created
+  acad.exe (PID 26500) from the receipt (=evidence=
+  =sole-new-process-receipt=) and ended it: =owned-cad-cleanup.txt=
+  =disappeared=1=, no acad.exe left;
+- an =acad.exe /Automation= already running (a fake): same outcome for the
+  created PID 30744; the pre-existing process was untouched;
+- CreateObject failing with 429: the server DCOM had started is recorded
+  too; when it has already exited, alfe says so (helper exit 3) and ends
+  nothing.
+
+Regression tests: =com-bridges-capture-the-created-cad-before-waiting=,
+=created-process-receipt-names-only-a-sole-new-process=,
+=failed-start-ends-the-cad-known-only-by-its-receipt= (all platforms) and
+=com-bootstrap-failure-ends-only-the-sole-created-cad= (Windows: a fake
+=acad.exe /Automation= created beside a pre-existing one, then two created
+at once; green natively on pfenny).
+
+Not replayed here: EPURE AutoCAD followed by the compilation in the same
+SNCF runner session. Reopen if a failed bootstrap there still leaves an
+acad.exe behind (the job log then names the PID and the capture outcome).

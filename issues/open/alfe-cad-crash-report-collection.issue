@@ -15,7 +15,7 @@ dialogue et de nettoyer les processus du job. Demande explicite de pjb.
 
 Cette fonctionnalité complète la fermeture des moteurs possédés décrite dans
 [[file:../closed/alfe-cad-owned-com-teardown.issue][alfe-cad-owned-com-teardown]] et le traitement des échecs avant READY dans
-[[file:autocad-com-bootstrap-timeout-leaves-detached-engine.issue][autocad-com-bootstrap-timeout-leaves-detached-engine]]. Elle reste à implémenter ;
+[[file:../closed/autocad-com-bootstrap-timeout-leaves-detached-engine.issue][autocad-com-bootstrap-timeout-leaves-detached-engine]]. Elle reste à implémenter ;
 la présence d’un JUnit valide n’est pas une preuve d’absence de crash.
 
 * Comportement attendu

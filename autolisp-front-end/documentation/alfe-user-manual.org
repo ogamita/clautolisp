@@ -867,6 +867,21 @@ The work directory contains =owned-cad-process.ps1=, the captured
 =owned-cad-cleanup-report.txt=. These files are private to one invocation and
 must not be reused by another.
 
+A start that fails before READY (a timeout while AutoCAD is still booting,
+a CreateObject error) ends the AutoCAD the bridge created too. The bridge
+captures its identity as soon as it answers, and right after CreateObject --
+even a failed one -- records the =acad.exe /Automation= that appeared in
+=com-flags.txt= (=CREATEDPID== and =CREATEDSTART==, its creation time). When
+the bridge had to be ended before capturing the identity, alfe first waits,
+up to 120 s, for a bridge still inside CreateObject, then captures that
+process from the record (the helper's output is kept in
+=owned-cad-capture.log=) and ends it. The PID must still name the process
+started at the recorded time. Only a sole new process is claimed: when
+several appear at once (another run's CreateObject), they are recorded as
+=CREATEDPID.CANDIDATE== and none is ended; a CAD that was already running is
+never touched. The log then says =failed start: the CAD the bridge created
+(pid N) is gone=, or that it had already exited by itself.
+
 The generated PowerShell helper is invoked with a process-scoped execution
 policy; this does not change the machine or user execution-policy settings.
 Domain policy still takes precedence.

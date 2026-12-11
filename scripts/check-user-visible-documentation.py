@@ -280,6 +280,16 @@ EXEMPTIONS = {
         "a parameter of alfe's emitted owned-cad-process.ps1, not an alfe option",
     "-KillSeconds":
         "a parameter of alfe's emitted owned-cad-process.ps1, not an alfe option",
+    # Its Capture from the COM bridge's receipt (CAPTURE-CREATED-FROM-RECEIPT,
+    # a failed start ended before the bridge captured the CAD it created).
+    "-ProcessId":
+        "a parameter of alfe's emitted owned-cad-process.ps1, not an alfe option",
+    "-ExpectStart":
+        "a parameter of alfe's emitted owned-cad-process.ps1, not an alfe option",
+    "-Evidence":
+        "a parameter of alfe's emitted owned-cad-process.ps1, not an alfe option",
+    "-Invocation":
+        "a parameter of alfe's emitted owned-cad-process.ps1, not an alfe option",
 }
 
 

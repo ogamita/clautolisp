@@ -908,8 +908,9 @@ opendcl-conformance. All =TODO=.
 * Native EPURE qualification (2026-10-23)
 - DONE =cad-epure-shutdown-dialogs= (P1) -- save dialogs, printer restoration,
   COM close retries and native exit verification. FERME 2026-12-11 sur la requalification native du 2026-11-19 (decision pjb); issues/closed/.
-- TODO =autocad-created-process-recording-scope= (P1) -- creation registry and
+- DONE =autocad-created-process-recording-scope= (P1) -- creation registry and
   quit bridge need exact identity when another Automation instance exists.
+  FERME 2026-12-11 (2.4.58, fix-alfe): sole new process only, CANDIDATE= otherwise; issues/closed/.
 
 * SCHMS qualification -- 2026-10-27
 
@@ -938,7 +939,7 @@ opendcl-conformance. All =TODO=.
 * 2026-10-29 Detached AutoCAD COM server after bootstrap timeout
 
 | Priority | Status | Issue | Scope |
-| P1 | NEXT | [[file:autocad-com-bootstrap-timeout-leaves-detached-engine.issue][autocad-com-bootstrap-timeout-leaves-detached-engine]] | Failed EPURE bootstrap leaves RPC-parented acad.exe and blocks later compilation |
+| P1 | DONE | [[file:../closed/autocad-com-bootstrap-timeout-leaves-detached-engine.issue][autocad-com-bootstrap-timeout-leaves-detached-engine]] | FERME 2026-12-11 (2.4.58, fix-alfe) : identite capturee avant l'attente + recu CREATEDPID/CREATEDSTART ; requalifie sur AutoCAD 2022 (pfenny). Was: Failed EPURE bootstrap leaves RPC-parented acad.exe and blocks later compilation |
 
 * DONE alfe-cad-owned-com-teardown (P1)
 Ordered CAD restoration and owned COM process closure. FERME 2026-12-11 sur la requalification native du 2026-11-19 (decision pjb); issues/closed/.

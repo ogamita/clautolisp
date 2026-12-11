@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.57 / alfe 2.4.57 /
-read-autolisp 2.4.57). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.58 / alfe 2.4.58 /
+read-autolisp 2.4.58). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -155,6 +155,14 @@ the clautolisp engine does, instead of a CAD that waited for the rest of it
 until the timeout (75). And a CAD whose runtime is still reading an open
 form now restores the session and acknowledges the shutdown (it ended in
 RESTORE-NOT-ACKNOWLEDGED or SHUTDOWN-TIMEOUT).
+2.4.58: an AutoCAD start that fails before READY no longer leaves the
+=acad.exe= the COM bridge created running (it survived the job, parented
+by the RPC service, and blocked the next builds). The bridge captures that
+CAD's identity as soon as it answers, and records the process that appeared
+across CreateObject -- even when CreateObject fails -- so alfe can end it
+after ending the bridge, waiting first, up to 120 s, for a bridge still
+inside CreateObject. Only a sole new process is ever claimed: a CAD that
+was already running, or several starting at once, are left alone.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
