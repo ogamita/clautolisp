@@ -312,10 +312,12 @@ _$ (/ 7.0 2)
 =(/ total nombre)= est un bogue AutoLISP classique quand les deux sont
 entiers : écrivez =(/ total (float nombre))=.
 
-Les entiers sont sur 32 bits : de -2147483648 à 2147483647. clautolisp
-signale un dépassement comme une erreur (les logiciels de CAO
-reviennent silencieusement à l'autre bout de l'intervalle) ; utilisez
-des réels pour les valeurs plus grandes.
+Les entiers sont sur 32 bits : de -2147483648 à 2147483647 (le littéral
+-2147483648 se lit pourtant comme un réel, comme dans AutoCAD).
+clautolisp signale un dépassement comme une erreur ; AutoCAD revient
+silencieusement à l'autre bout de l'intervalle, et clautolisp aussi sous
+=--dialect autocad= ; BricsCAD a des entiers sur 64 bits. Utilisez des
+réels pour les valeurs plus grandes.
 
 #+begin_example
 _$ (* 65536 65536)

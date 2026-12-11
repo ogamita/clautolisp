@@ -39,9 +39,12 @@ profiles have no product, hence no row: they keep clautolisp's reading)."
 (Windows) and V26 (macOS) read 9223372036854775807 as an integer but both
 9223372036854775808 and -9223372036854775808 as reals (probe-int64,
 2026-12-10): the literal's magnitude is read, then negated."
+  ;; 32 bits too: the magnitude is read, then negated -- AutoCAD 2022
+  ;; reads -2147483648 as a REAL ((gcd -2147483648 6) is "fixnump:
+  ;; -2.14748e+09", probe numeric-edges 2026-12-11).
   (if (= bits 64)
       (<= (abs value) (1- (ash 1 63)))
-      (<= +int32-min+ value +int32-max+)))
+      (<= (abs value) +int32-max+)))
 
 (defun line-break-char-p (ch)
   "LF, or a lone CR: NORMALIZE-LINE-ENDINGS has already turned every CR LF

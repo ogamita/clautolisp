@@ -172,11 +172,11 @@ is the builtin's, including that rule."
     "(1+ 5)" "(1- 5)" "(1+ 2.5)" "(1- 2.5)"
     "(1+ 2147483646)" "(1- -2147483647)"
     "(vl-catch-all-error-message (vl-catch-all-apply (function 1+) (list 2147483647)))"
-    "(vl-catch-all-error-message (vl-catch-all-apply (function 1-) (list -2147483648)))"
+    "(vl-catch-all-error-message (vl-catch-all-apply (function 1-) (list (- -2147483647 1))))"
     "(vl-catch-all-error-message (vl-catch-all-apply (function 1+) (list \"s\")))"
     ;; unary minus negates; and the one value whose negation overflows
     "(- 5)" "(- -5)" "(- 2.5)"
-    "(vl-catch-all-error-message (vl-catch-all-apply (function -) (list -2147483648)))"
+    "(vl-catch-all-error-message (vl-catch-all-apply (function -) (list (- -2147483647 1))))"
     ;; eq: identity, plus the documented string rule the fast path declines
     "(eq 'a 'a)" "(eq 'a 'b)" "(eq nil nil)" "(eq 1 1)" "(eq 1 2)"
     "(eq \"abc\" \"abc\")" "(eq \"abc\" \"abd\")" "(eq \"a\" 'a)"

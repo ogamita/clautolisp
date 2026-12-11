@@ -1,10 +1,10 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: numeric-edges-vendor-divergences -- integer overflow and atof hex-float, as AutoCAD / BricsCAD do
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P1
 #+TYPE: divergence
 #+DEPENDS: windows-runner-sunset-probe-campaign
-#+BRANCH: -
+#+BRANCH: numeric-edges
 #+DATE: 2026-10-29
 
 Measured by the sunset campaign's B1 probe (probes/sources/probe-numeric-edges.lsp)
@@ -77,3 +77,45 @@ Integer overflow (divergence 1): for now, each dialect keeps its current
 behaviour. No change to the arithmetic; revisit with the measured table above
 when a dialect's behaviour is to move.
 
+* Resolution -- 2026-12-11, clautolisp 2.4.51 (branch numeric-edges)
+
+Divergence 1 done for the vendor dialects; the strict and clautolisp
+dialects keep signalling, as decided 2026-11-16.
+
+BricsCAD already matched: since deferred-bricscad-64-bit-integers its
+dialects run 64-bit integers, and the numeric-edges suite run under
+clautolisp --dialect bricscad-v25 / bricscad-v27 / bricscad-mac-v26 equals
+every vendor run case for case.
+
+AutoCAD: the probe was extended with an "overflow-rule" block (which
+operator, which bound, several operands, real contagion, expt / lsh / fix /
+gcd / rem / /) and run again on AutoCAD 2022 (accoreconsole) and BricsCAD
+V25 on pfenny (probe-results/{autocad,bricscad}/ms-windows/20261211T*). It
+showed that the one "promote to real" case in the table above is not an
+arithmetic rule at all: the LITERAL -2147483648 reads as a REAL on AutoCAD
+((gcd -2147483648 6) is "fixnump: -2.14748e+09") -- the magnitude is read,
+then negated, the rule already measured for BricsCAD's 64-bit literals.
+Every integer overflow wraps, on both bounds and for every operator:
+
+  (- -2000000000 2000000000) -> 294967296, (* 65536 65536) -> 0,
+  (+ 2000000000 2000000000 2000000000) -> 1705032704, (expt 2 32) -> 0,
+  (expt -3 20) -> -808182895; with a real operand the exact real, no wrap
+  of the intermediate ((+ 2147483647 1 0.0) -> 2147483648.0).
+
+Modelled:
+  - reader: a 32-bit integer literal's MAGNITUDE must fit (tokenizer.lisp
+    integer-literal-in-range-p) -- -2147483648 is a real at 32 bits, every
+    dialect, as on AutoCAD;
+  - arithmetic-result wraps to 32 bits under :int32-overflow-wraps (AutoCAD
+    dialects), so + - * 1+ 1- abs expt and integer / wrap; lsh takes the
+    32-bit path (count mod 32: (lsh 1 32) -> 1) and fix out of range returns
+    the real, as BricsCAD already did;
+  - GCD (both products): at least two arguments; a negative operand is an
+    error; a zero operand too on AutoCAD, (gcd 0 5) = 5 on BricsCAD;
+  - BricsCAD EXPT is an integer only while |result| <= 2^31-1 ((expt -2 31)
+    -> -2147483648.0, (expt -3 19) -> -1162261467).
+
+Remaining differences, under each vendor dialect: the error-message wording
+only. Tests: autocad-integers-still-overflow (rewritten: AutoCAD wraps,
+strict signals), gcd-arguments-as-the-products, builtin-basic-arithmetic's
+(gcd) case; two compiler-corpus cases now build INT_MIN as (- -2147483647 1).

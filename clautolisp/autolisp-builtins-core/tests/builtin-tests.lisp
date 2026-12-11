@@ -93,7 +93,9 @@
     (is (= 5 (call-autolisp-function rem-fn 5)))                     ; one operand -> itself
     (is (= 4 (call-autolisp-function gcd-fn 20 12)))
     (is (= 6 (call-autolisp-function gcd-fn 54 24 18)))
-    (is (= 0 (call-autolisp-function gcd-fn)))
+    ;; Fewer than two arguments is an arity error on both products.
+    (is (eq t (handler-case (progn (call-autolisp-function gcd-fn) nil)
+                (autolisp-runtime-error () t))))
     (is (= 12 (call-autolisp-function lcm-fn 3 4)))
     (is (= 0 (call-autolisp-function lcm-fn 0 5)))
     (is (= 1 (call-autolisp-function lcm-fn)))
@@ -5163,10 +5165,44 @@ on V25 (Windows) and V26 (macOS) by probes/sources/probe-int64.lsp."
         "integer / on int64 under ~A" dialect)))
 
 (test autocad-integers-still-overflow
-  "AutoCAD keeps its 32-bit integers: the same products signal."
-  (dolist (dialect '(autocad-2026 strict))
-    (is (%int-width-errs-p dialect "(* 10 268435456)"))
-    (is (%int-width-errs-p dialect "(+ 2147483647 1)"))))
+  "AutoCAD keeps its 32-bit integers and WRAPS past them (AutoCAD 2022,
+probe numeric-edges 2026-10-24 / 2026-12-11); strict still signals."
+  (is (%int-width-errs-p 'strict "(* 10 268435456)"))
+  (is (%int-width-errs-p 'strict "(+ 2147483647 1)"))
+  (dolist (dialect '(autocad-2026 autocad-2022))
+    (is (eql -1610612736 (%int-width dialect "(* 10 268435456)")))
+    (is (eql -2147483648 (%int-width dialect "(+ 2147483647 1)")))
+    (is (eql -2147483556 (%int-width dialect "(+ 2147483640 100)")))
+    (is (eql 294967296 (%int-width dialect "(- -2000000000 2000000000)")))
+    (is (eql 0 (%int-width dialect "(* 65536 65536)")))
+    (is (eql 1705032704 (%int-width dialect "(+ 2000000000 2000000000 2000000000)")))
+    ;; A real operand: exact, then real -- no wrap of the intermediate.
+    (is (eql 2147483648.0d0 (%int-width dialect "(+ 2147483647 1 0.0)")))
+    (is (eql -2147483648 (%int-width dialect "(expt 2 31)")))
+    (is (eql 0 (%int-width dialect "(expt 2 32)")))
+    (is (eql -808182895 (%int-width dialect "(expt -3 20)")))
+    (is (eql -2147483648 (%int-width dialect "(lsh 1 31)")))
+    (is (eql 1 (%int-width dialect "(lsh 1 32)")))
+    (is (eql 3.0d9 (%int-width dialect "(fix 3000000000.0)")))
+    ;; The literal -2147483648 is a REAL: its magnitude is read, then negated.
+    (is (eql -2147483648.0d0 (%int-width dialect "-2147483648")))
+    (is (eql -2147483649.0d0 (%int-width dialect "(- -2147483648 1)")))))
+
+(test gcd-arguments-as-the-products
+  "GCD (probe numeric-edges, 2026-12-11): at least two arguments; a negative
+operand is refused by both products, a zero one by AutoCAD only."
+  (dolist (dialect '(autocad-2022 bricscad-v25 strict))
+    (is (eql 2 (%int-width dialect "(gcd 6 4)")))
+    (is (%int-width-errs-p dialect "(gcd 12)"))
+    (is (%int-width-errs-p dialect "(gcd)"))
+    (is (%int-width-errs-p dialect "(gcd -6 4)"))
+    (is (%int-width-errs-p dialect "(gcd 6 -4)")))
+  (is (%int-width-errs-p 'autocad-2022 "(gcd 0 5)"))
+  (is (eql 5 (%int-width 'bricscad-v25 "(gcd 0 5)")))
+  ;; BricsCAD EXPT: an integer only while |result| <= 2^31-1.
+  (is (eql -2147483648.0d0 (%int-width 'bricscad-v25 "(expt -2 31)")))
+  (is (eql -1162261467 (%int-width 'bricscad-v25 "(expt -3 19)")))
+  (is (eql 3486784401.0d0 (%int-width 'bricscad-v25 "(expt -3 20)"))))
 
 (test bricscad-64-bit-overflow-per-operator
   "Past 64 bits, + and 1+ become reals while * wraps (V25 = V26)."
