@@ -4424,6 +4424,38 @@ that wrote it exits 0; a run whose script failed keeps its own status."
               (is (probe-file marker))
               (is (search "restored" (uiop:read-file-string marker)))))))))
 
+(test protocol-prepared-close-abandons-an-open-form
+  "A form left open -- here a string PowerShell 5.1 made from -x '(= \"\" x)'
+-- keeps the runtime reading. PREPARE-SHUTDOWN must still end the read, restore
+the session and publish RESTORED; it used to append its stop line to the open
+form for ever (RESTORE-NOT-ACKNOWLEDGED, verify-epure-api-rows-test-unloaded-functions)."
+  (let ((binary (clautolisp-engine-binary)))
+    (if (not binary)
+        (fail "The hosted runtime is required for the cleanup regression test.")
+        (with-cad-test-directories
+          (let* ((dir (%fresh-test-directory))
+                 (marker (merge-pathnames "restored.txt" dir)))
+            (multiple-value-bind (statuses stdout stderr)
+                ;; PREPARE-CAD-SHUTDOWN signals RESTORE-NOT-ACKNOWLEDGED
+                ;; when RESTORED does not come within its 10 s.
+                (handler-case
+                    (drive-hosted-engine
+                     binary
+                     (list (format nil
+                             "(defun autolisp-restore-session (/ f) (setq f (open ~S \"w\")) (write-line \"restored\" f) (close f) T)"
+                             (namestring marker))
+                           "(print (= \" (toutes_options nil)))")
+                     :prepare-shutdown-p t
+                     :done-timeout 3)
+                  (alfe.error:backend-protocol-error (condition)
+                    (fail "the shutdown was not acknowledged: ~A" condition)
+                    (values nil "" "")))
+              (declare (ignore stdout stderr))
+              (when statuses
+                (is (search "DONE 1 OK" (first statuses)))
+                (is (not (search "DONE 2" (second statuses)))))
+              (is (probe-file marker))))))))
+
 (test cad-shutdown-restoration-precedes-owned-close
   (let* ((restore-name 'alfe.protocol.file::prepare-cad-shutdown)
          (close-name 'alfe.backend.cad-common::close-owned-com-bridge)

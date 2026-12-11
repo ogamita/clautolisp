@@ -147,25 +147,29 @@ Write-Host "================ EPURE's own API, called from alfe"
 # functions answer in that session, which is the whole point of --epure.
 #
 #   TRUSTEDPATHS=...  alfe -norc --quiet --$cad --epure \
-#     -x '(print (= "" (toutes_options nil)))' \
-#     -x '(print (equal (quote ((enabled) (message))) (f_DateHeure_UTC 0)))'
+#     -x '(print (and com_way com_tl_continu T))'
 #
-# must print T twice.
+# must print T. com_way and com_tl_continu are in COM/lisp/SNCF_Com.lsp,
+# which EPURE loads at start-up; the form reads them without calling them
+# (com_way would search the path). The first pair tried here,
+# toutes_options and f_DateHeure_UTC, are NOT loaded at start-up
+# (toutes_options is in COM/gestsauv/Sauvprm.lsp): every row failed
+# (verify-epure-api-rows-test-unloaded-functions). verify:epure-api tests
+# the same two functions with atoms-family.
 #
-# It is run BOTH ways: with -x as pjb wrote it, and from a file. On this
-# host PowerShell has been seen to strip the double quotes out of a
-# native command's arguments (it silently emptied the ActiveX probe's
-# labels), and that artefact must not be read as EPURE failing.
+# It is run BOTH ways: with -x, and from a file. Windows PowerShell 5.1
+# mangles a double quote inside a native command's argument -- the "" of
+# '(= "" x)' arrived as one ", an open string -- so the -x form has none.
+# alfe now refuses an open -x form at once (exit 65) instead of a CAD
+# waiting for its end until the timeout (75).
 $epureDirs = @("$env:APPDATA\SNCF\Epure\Epure 2022_b",
                "$env:APPDATA\SNCF\Epure\Epure 2022")
 $env:TRUSTEDPATHS = (@($env:TRUSTEDPATHS) + $epureDirs | Where-Object { $_ }) -join ';'
 Write-Host "--- TRUSTEDPATHS=$env:TRUSTEDPATHS"
 
 $apiFile = Join-Path ([System.IO.Path]::GetTempPath()) 'alfe-epure-api.lsp'
-@'
-(print (= "" (toutes_options nil)))
-(print (equal (quote ((enabled) (message))) (f_DateHeure_UTC 0)))
-'@ | Set-Content -Path $apiFile -Encoding ASCII
+$apiForm = '(print (and com_way com_tl_continu T))'
+$apiForm | Set-Content -Path $apiFile -Encoding ASCII
 
 foreach ($cad in $cads) {
     $t = if ($cad -eq 'bricscad') { $bricscadTimeout } else { $timeout }
@@ -173,14 +177,13 @@ foreach ($cad in $cads) {
     Write-Host ""
     Write-Host "--- alfe -norc --quiet --$cad --epure -x ... -x ...   (as typed)"
     $out = & $alfe -norc --quiet --$cad --epure --timeout $t `
-        -x '(print (= "" (toutes_options nil)))' `
-        -x '(print (equal (quote ((enabled) (message))) (f_DateHeure_UTC 0)))' 2>&1 | Out-String
+        -x $apiForm 2>&1 | Out-String
     $status = $LASTEXITCODE
     Write-Host $out
     $ts = ([regex]::Matches($out, '(?m)^\s*T\s*$')).Count
     Write-Host "--- exit $status, T printed $ts time(s)"
     $summary += [pscustomobject]@{
-        Label = "--$cad --epure EPURE API (-x)"; Exit = $status; Marker = ($ts -ge 2) }
+        Label = "--$cad --epure EPURE API (-x)"; Exit = $status; Marker = ($ts -ge 1) }
 
     Write-Host ""
     Write-Host "--- the same two forms from a file (immune to argument quoting)"
@@ -190,7 +193,7 @@ foreach ($cad in $cads) {
     $ts = ([regex]::Matches($out, '(?m)^\s*T\s*$')).Count
     Write-Host "--- exit $status, T printed $ts time(s)"
     $summary += [pscustomobject]@{
-        Label = "--$cad --epure EPURE API (file)"; Exit = $status; Marker = ($ts -ge 2) }
+        Label = "--$cad --epure EPURE API (file)"; Exit = $status; Marker = ($ts -ge 1) }
 
     Get-Process bricscad, acad -ErrorAction SilentlyContinue |
         ForEach-Object { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
@@ -271,7 +274,20 @@ foreach ($row in $summary) {
 # The question asked of this job is "what happens", so a CAD that is not
 # installed is not a failure; a CAD that ran and did not reach the
 # marker is.
+#
+# EPURE's API rows answer a yes/no question, so on a CAD that is there --
+# its control run (no --epure) exited 0 -- they must exit 0 AND print T: a
+# timeout (75) or an error (1) fails the job. They used to count only when
+# they exited 0 without T, and four failing rows passed the job
+# (verify-epure-api-rows-test-unloaded-functions).
+$installed = @{}
+foreach ($row in $summary) {
+    if ($row.Label -match '^--(\w+) \(control, no --epure\)' -and $row.Exit -eq 0) {
+        $installed[$Matches[1]] = $true
+    }
+}
 $bad = @($summary | Where-Object {
-    ($_.Label -match '--epure$' -or $_.Label -match 'EPURE API') -and
-    $_.Exit -eq 0 -and -not $_.Marker }).Count
+    ($_.Label -match '--epure$' -and $_.Exit -eq 0 -and -not $_.Marker) -or
+    ($_.Label -match '^--(\w+) --epure EPURE API' -and $installed[$Matches[1]] -and
+     ($_.Exit -ne 0 -or -not $_.Marker)) }).Count
 exit $bad

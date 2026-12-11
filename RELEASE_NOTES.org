@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.54 / alfe 2.4.54 /
-read-autolisp 2.4.54). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.55 / alfe 2.4.55 /
+read-autolisp 2.4.55). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -149,6 +149,12 @@ it does on AutoCAD, with a message that quotes the text, instead of the bare
 to 0: like the COM bridge, it adds only the run's own directory to
 =TRUSTEDPATHS= for the session, and puts =TRUSTEDPATHS= back before
 BricsCAD quits.
+2.4.55: with =--autocad= / =--bricscad=, alfe refuses an =-x= expression
+left open (a list, a string or a comment) at once, with exit status 65, as
+the clautolisp engine does, instead of a CAD that waited for the rest of it
+until the timeout (75). And a CAD whose runtime is still reading an open
+form now restores the session and acknowledges the shutdown (it ended in
+RESTORE-NOT-ACKNOWLEDGED or SHUTDOWN-TIMEOUT).
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

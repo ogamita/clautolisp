@@ -1027,6 +1027,14 @@ stdout — use an explicit printing primitive in the expression
 to come back. This is uniform across the =--clautolisp=,
 =--bricscad= and =--autocad= backends.
 
+An =-x EXPR= left open -- a list, a string or a comment that does not
+end, as =(print (= " x))= -- is refused before anything runs: alfe
+reports the reader's =UNEXPECTED-EOF= and exits with status 65, on
+every backend (a CAD is not even started). Watch for it under Windows
+PowerShell 5.1, which mangles the double quotes inside an argument it
+passes to a program: its =-x '(= "" x)'= reaches alfe as =(= " x)=.
+Put such an expression in a file and use =-l FILE= instead.
+
 The interactive REPL (=-i= / =--interactive=) is the only context
 where values are auto-printed: there, each top-level form's value
 is read, evaluated and printed (read-eval-print loop). =-x= and

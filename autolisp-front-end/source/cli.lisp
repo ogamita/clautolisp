@@ -1857,6 +1857,44 @@ is EX_CANTCREAT (73) (sysexits-exit-statuses.issue)."
              :message (format nil "cannot create the workdir~@[ ~A~]: ~A"
                               workdir-root condition)))))
 
+(defun check-expression-complete (text &key (source-name "<-x>"))
+  "Signal the reader's :unexpected-eof error when TEXT, an expression sent
+to a CAD as one request, ends inside a list, a string or a comment; return
+T otherwise. The CAD-side reader (autolisp-protocol-remote-read) would wait
+for the rest of such a form until the request timed out (75): PowerShell
+5.1 turns the \"\" of -x '(= \"\" x)' into one \"
+(verify-epure-api-rows-test-unloaded-functions). The clautolisp engine
+refuses the same text at once with EX_DATAERR (65), and so does alfe now,
+before any CAD is started. Any other reader complaint is left to the CAD,
+whose reader is the one that counts."
+  (handler-case
+      (progn
+        (clautolisp.autolisp-runtime:read-runtime-from-string
+         text
+         :options (clautolisp.autolisp-runtime:derive-reader-options-for-dialect
+                   (clautolisp.autolisp-reader:autolisp-dialect-strict)
+                   :source-name source-name))
+        t)
+    (simple-error (condition)
+      (let ((first (first (simple-condition-format-arguments condition))))
+        (if (and (typep first 'clautolisp.autolisp-reader:diagnostic)
+                 (eq :unexpected-eof
+                     (clautolisp.autolisp-reader:diagnostic-code first)))
+            (error condition)
+            t)))))
+
+(defun %check-cad-expressions-complete (backend plan)
+  "Return PLAN, after refusing an :eval action whose text is incomplete
+(a list, string or comment left open) when BACKEND is a CAD's: the
+reader's error ends the run with EX_DATAERR (65), as the clautolisp
+engine ends it, instead of a CAD that waits for the rest of the form
+until the request times out (verify-epure-api-rows-test-unloaded-functions)."
+  (unless (eq (alfe.backend:backend-name backend) :clautolisp)
+    (dolist (action plan)
+      (when (eq (alfe.backend:action-kind action) :eval)
+        (check-expression-complete (alfe.backend:action-payload action)))))
+  plan)
+
 (defun run-plan (options backend &key version-text)
   "Drive a real backend through the action plan. Returns the exit code.
 VERSION-TEXT propagates the alfe version string from RUN so backends
@@ -1869,7 +1907,7 @@ engine."
          ;; The plan first, before a workdir exists or a CAD is launched: a
          ;; plug-in that cannot build its part of it (EPUREE without ALPM)
          ;; says so at once, not after a two-minute CAD start.
-         (plan (effective-plan options))
+         (plan (%check-cad-expressions-complete backend (effective-plan options)))
          (workdir (%prepare-workdir-or-fail backend (cli-options-workdir options)))
          (session nil)
          (exit-code nil)

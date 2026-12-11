@@ -821,6 +821,26 @@ caller uses to break its outer loop."
     (is (null text))
     (is (not (null eof)))))
 
+(test protocol-incomplete-cad-expression-is-refused
+  "CHECK-EXPRESSION-COMPLETE refuses a request text left open -- a string
+(what PowerShell 5.1 makes of -x '(= \"\" x)'), a list -- with the reader's
+error, which ends the run with EX_DATAERR (65) as the clautolisp engine does;
+a complete text, and one the CAD's reader alone may judge, pass
+(verify-epure-api-rows-test-unloaded-functions)."
+  (dolist (text '("(print (= \" (toutes_options nil)))" "(print (+ 1 2)"))
+    (let ((condition (handler-case
+                         (progn (alfe.cli::check-expression-complete text) nil)
+                       (error (c) c))))
+      (is (not (null condition)) "~S was not refused" text)
+      (when condition
+        (is (= clautolisp.sysexits:+ex-dataerr+
+               (alfe.error:exit-code-for-condition condition))
+            "~S: exit ~A" text (alfe.error:exit-code-for-condition condition)))))
+  (is (eq t (alfe.cli::check-expression-complete
+             "(print (= \"\" (toutes_options nil)))")))
+  (is (eq t (alfe.cli::check-expression-complete
+             "(print (and com_way com_tl_continu T))"))))
+
 ;;; --- control commands ----------------------------------------------
 
 (test protocol-send-control-validates-command
@@ -1487,6 +1507,7 @@ it unchanged."
 (defun drive-hosted-engine (binary forms &key assume-no-rest-p dialect
                                               (explicit-no-rest-p t)
                                               prepare-shutdown-p
+                                              (done-timeout 30)
                                               open-write-ccs
                                               open-write-arg
                                               forms-fn)
@@ -1502,6 +1523,8 @@ emitter's own default — the target — decides the shadow path.
 FORMS-FN, a function of the workdir called once the session exists and
 before the engine starts, returns the forms to send instead of FORMS —
 for a test that has to stage files of its own next to the session.
+DONE-TIMEOUT is how long each request's DONE line is waited for: a test
+that sends a form expected never to complete gives a short one.
 OPEN-WRITE-CCS is emitted as *ALFE-OPEN-WRITE-CCS*, OPEN-WRITE-ARG as
 *ALFE-OPEN-WRITE-ARG*. The subprocess uses a private registry store, so its
 LOGFILEMODE/LOGFILEPATH changes cannot reopen another concurrent test
@@ -1546,7 +1569,7 @@ process's log through the shared Windows registry."
                    do (alfe.protocol.file:send-stdin session form)
                       (multiple-value-bind (ok elapsed last)
                           (alfe.protocol.file:wait-for-status-prefix
-                           session (format nil "DONE ~D" i) :timeout 30)
+                           session (format nil "DONE ~D" i) :timeout done-timeout)
                         ;; A DONE line can be overwritten before the
                         ;; poll sees it -- a quit publishes DONE n QUIT
                         ;; and then STOPPED at once -- so on a miss

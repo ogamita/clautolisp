@@ -94,5 +94,5 @@ Not covered here: verify:epure:windows's four "EPURE API" rows fail, and
 the -x row of each ends in a failed shutdown (RESTORE-NOT-ACKNOWLEDGED on
 AutoCAD, SHUTDOWN-TIMEOUT on BricsCAD) after its script error -- alfe's -x
 error path does not reach the restoration handshake. That is
-verify-epure-api-rows-test-unloaded-functions, item 3, which stays open
-and is treated on the fix-alfe branch.
+verify-epure-api-rows-test-unloaded-functions, item 3, since fixed
+on the fix-alfe branch (2.4.55).
