@@ -1835,6 +1835,12 @@ started is what ATTACHED/CREATED say.")
                                (eq launcher #'uiop:launch-program))
                     (setf (autocad-session-trusted session)
                           (ignore-errors (trust-workdir-for-run workdir)))))
+               ;; A dedicated CI account: a previous job's leftover CAD first
+               ;; -- never when asked to attach to a running AutoCAD.
+               (_ (unless (or (and cli-options
+                                   (eq :attach (alfe.cli:cli-options-backend-variant cli-options)))
+                              (equal (cad-com-mode cli-options "AUTOCAD_COM_MODE") "attach"))
+                    (alfe.backend.cad-common:dedicated-runner-preflight workdir)))
                (_ (log-verbose "backend AUTOCAD: launching: ~{~A~^ ~}" argv))
                (process-info
                  (when launcher
@@ -2045,7 +2051,10 @@ unwind-protect that reaps the engine when it does not get there."
 ;;; The CAD's own command-history log, which the bootstrap directs into the
 ;;; workdir's logs/ (--cad-log; ALFE.BACKEND.CAD-COMMON:COLLECT-CAD-LOG).
 (defmethod alfe.backend:collect-crash-evidence ((backend autocad-backend) workdir &key abnormal-p)
-  (alfe.backend.cad-common:collect-cad-crash-evidence workdir :abnormal-p abnormal-p))
+  ;; The evidence first, then what the CAD left behind (its crash reporter):
+  ;; ending WerFault while it writes would truncate the dump.
+  (prog1 (alfe.backend.cad-common:collect-cad-crash-evidence workdir :abnormal-p abnormal-p)
+    (alfe.backend.cad-common:end-cad-leftovers workdir :abnormal-p abnormal-p)))
 
 (defmethod alfe.backend:collect-engine-log ((backend autocad-backend) workdir &key cli-options)
   (if workdir

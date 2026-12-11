@@ -5570,6 +5570,115 @@ crash dump the machine still holds; the test removes its own dump."
                   (when (search "powershell" (string-downcase (file-namestring dump)))
                     (ignore-errors (delete-file dump)))))))))))
 
+(test cad-leftovers-and-preflight-run-only-when-they-should
+  "What a CAD left behind is looked for only after it ended badly, with its
+exact identity; the dedicated-runner preflight runs only on MS-Windows with
+$ALFE_DEDICATED_CAD_RUNNER=1 (alfe-cad-crash-dialogs-and-dedicated-runner-cleanup)."
+  (with-cad-test-directories
+    (let ((dir (%fresh-test-directory))
+          (commands '()))
+      (flet ((runner (command bound)
+               (declare (ignore bound))
+               (push command commands)
+               (let ((report (second (member "-ReportFile" command :test #'equal))))
+                 (alfe.backend:write-key-value-file
+                  report '(("found" . "1") ("ended" . "1")
+                           ("processes" . "4343:senddmp.exe:ended"))))
+               0))
+        (alfe.backend:write-key-value-file
+         (merge-pathnames "owned-cad-cleanup.txt" dir)
+         '(("pid" . "4242") ("start-ticks" . "639306153894907223")
+           ("exit-code-hex" . "0x0000BABE") ("forced" . "0")))
+        (let ((alfe.backend.cad-common:*host-os-override* :windows))
+          ;; a clean end: nothing is looked for
+          (is (null (alfe.backend.cad-common:end-cad-leftovers dir :runner #'runner)))
+          (is (null commands))
+          ;; a bad end: the Descendants operation, on the exact identity
+          (is (= 1 (alfe.backend.cad-common:end-cad-leftovers dir :abnormal-p t :runner #'runner)))
+          (let ((command (first commands)))
+            (is (equal "Descendants" (second (member "-Operation" command :test #'equal))))
+            (is (equal "4242" (second (member "-ProcessId" command :test #'equal))))
+            (is (equal "639306153894907223"
+                       (second (member "-NotBeforeTicks" command :test #'equal)))))
+          (is (search "End-OwnedDescendants"
+                      (uiop:read-file-string (merge-pathnames "owned-cad-process.ps1" dir))))
+          ;; the preflight: opt-in only
+          (setf commands '())
+          (let ((saved (uiop:getenv "ALFE_DEDICATED_CAD_RUNNER")))
+            (unwind-protect
+                 (progn
+                   (setf (uiop:getenv "ALFE_DEDICATED_CAD_RUNNER") "")
+                   (is (null (alfe.backend.cad-common:dedicated-runner-preflight dir :runner #'runner)))
+                   (is (null commands))
+                   (setf (uiop:getenv "ALFE_DEDICATED_CAD_RUNNER") "1")
+                   (is (eq t (alfe.backend.cad-common:dedicated-runner-preflight dir :runner #'runner)))
+                   (is (= 1 (length commands))))
+              (setf (uiop:getenv "ALFE_DEDICATED_CAD_RUNNER") (or saved "")))))
+        (let ((alfe.backend.cad-common:*host-os-override* :linux))
+          (setf commands '())
+          (is (null (alfe.backend.cad-common:end-cad-leftovers dir :abnormal-p t :runner #'runner)))
+          (is (null commands)))))))
+
+(test cad-leftovers-ends-a-reporter-that-outlives-its-cad
+  "MS-Windows: a fake CAD (a cmd.exe copy named acad.exe) starts a fake
+reporter (senddmp.exe) and is ended; END-CAD-LEFTOVERS then ends that
+reporter, and only it: an unrelated process of the same name, started before,
+is left alone. The opt-in preflight ends this account's fake acad.exe
+(alfe-cad-crash-dialogs-and-dedicated-runner-cleanup)."
+  (if (not (alfe.backend.cad-common:windows-p))
+      (fiveam:skip "process ownership and WerFault are MS-Windows only")
+      (with-cad-test-directories
+        (let* ((dir (%fresh-test-directory))
+               (bin (uiop:ensure-directory-pathname (merge-pathnames "bin/" dir)))
+               (cad (merge-pathnames "acad.exe" bin))
+               (reporter (merge-pathnames "senddmp.exe" bin))
+               (ps (merge-pathnames "fixture.ps1" dir))
+               (out (merge-pathnames "fixture.txt" dir)))
+          (ensure-directories-exist bin)
+          (uiop:copy-file "C:/Windows/System32/cmd.exe" cad)
+          (uiop:copy-file "C:/Windows/System32/cmd.exe" reporter)
+          (with-open-file (stream ps :direction :output)
+            ;; an unrelated senddmp.exe first, then the CAD, which starts its
+            ;; own reporter; the CAD is then killed, as a crash would end it
+            (format stream "$other=Start-Process -FilePath '~A' -ArgumentList '/k','rem','other' -WindowStyle Hidden -PassThru~%"
+                    (uiop:native-namestring reporter))
+            (format stream "$cad=Start-Process -FilePath '~A' -ArgumentList '/c','start','/b','~A','/c','ping','-n','60','127.0.0.1','&','ping','-n','60','127.0.0.1' -WindowStyle Hidden -PassThru~%"
+                    (uiop:native-namestring cad) (uiop:native-namestring reporter))
+            (format stream "Start-Sleep -Seconds 2~%")
+            (format stream "$t=$cad.StartTime.ToUniversalTime().Ticks~%")
+            (format stream "$rep=@(Get-CimInstance Win32_Process -Filter ('ParentProcessId='+$cad.Id) | Where-Object {$_.Name -eq 'senddmp.exe'})[0].ProcessId~%")
+            (format stream "Stop-Process -Id $cad.Id -Force~%")
+            (format stream "[IO.File]::WriteAllText('~A',('cad='+$cad.Id+\"`nticks=\"+$t+\"`nreporter=\"+$rep+\"`nother=\"+$other.Id+\"`nend=1`n\"))~%"
+                    (uiop:native-namestring out)))
+          (uiop:run-program (list "powershell" "-NoProfile" "-ExecutionPolicy" "Bypass"
+                                  "-File" (uiop:native-namestring ps))
+                            :ignore-error-status t)
+          (let* ((fixture (alfe.backend:read-key-value-file out))
+                 (alive (lambda (pid)
+                          (search "True"
+                                  (uiop:run-program
+                                   (list "powershell" "-NoProfile" "-Command"
+                                         (format nil "[bool](Get-Process -Id ~A -ErrorAction SilentlyContinue)" pid))
+                                   :output :string :ignore-error-status t)))))
+            (unwind-protect
+                 (progn
+                   (is (alfe.backend:key-value fixture "reporter") "fixture: ~S" fixture)
+                   (is (funcall alive (alfe.backend:key-value fixture "reporter")))
+                   (alfe.backend:write-key-value-file
+                    (merge-pathnames "owned-cad-cleanup.txt" dir)
+                    `(("pid" . ,(alfe.backend:key-value fixture "cad"))
+                      ("start-ticks" . ,(alfe.backend:key-value fixture "ticks"))
+                      ("exit-code-hex" . "0x00000001") ("forced" . "1")))
+                   (is (<= 1 (alfe.backend.cad-common:end-cad-leftovers dir)))
+                   (is (not (funcall alive (alfe.backend:key-value fixture "reporter"))))
+                   (is (funcall alive (alfe.backend:key-value fixture "other"))))
+              (dolist (key '("reporter" "other"))
+                (let ((pid (alfe.backend:key-value fixture key)))
+                  (when pid
+                    (uiop:run-program (list "powershell" "-NoProfile" "-Command"
+                                            (format nil "Stop-Process -Id ~A -Force -ErrorAction SilentlyContinue" pid))
+                                      :ignore-error-status t))))))))))
+
 (test ready-wait-ends-on-a-failed-bootstrap
   "A bootstrap that publishes FAILED will never be READY: the wait returns at
 once, the status giving the reason, instead of costing the whole timeout."

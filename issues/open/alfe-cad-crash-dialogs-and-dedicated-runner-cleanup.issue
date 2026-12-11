@@ -103,3 +103,41 @@ No crash-report dialog appeared, and consecutive jobs on the same runner
 checked out and launched both CADs (six jobs in a row). The BricsCAD
 "Rapport de plantage" seen on 2026-11-17/18 was a backlog of reports from
 forced ends, cleared by pjb; a deterministic fixture for it is still owed.
+
+* Progress (2026-12-11, fix-alfe, alfe 2.4.61) -- issue stays OPEN
+
+Implemented (backend-cad-common.lisp, both Windows backends):
+- Leftovers: after a bad end (the same suspect as the crash evidence of
+  2.4.60, and only after that evidence is copied), =end-cad-leftovers= runs the
+  owned-process helper's new =Descendants= operation: the transitive
+  Win32_Process tree of the CAD (each child created after its parent and after
+  the CAD's start, same session) plus =WerFault.exe -p <pid>=. A different
+  owner SID is reported =foreign-owner=, a recycled PID =pid-reused=; neither
+  is touched. Each process is logged =pid:name:ended|gone|survived|kill-failed=.
+- Dedicated-runner preflight: opt-in =ALFE_DEDICATED_CAD_RUNNER=1=, before a
+  launch and never on attach; ends acad/accoreconsole/bricscad/senddmp/
+  bricscad_crash_reporter processes of the current SID, and WerFault
+  reporting for those or for a dead PID; writes
+  =dedicated-runner-preflight.txt=.
+- User manual section "What a crashed CAD leaves behind, and the
+  dedicated-runner preflight"; release note 2.4.61.
+
+Evidence so far (fixtures only):
+- Linux suite: cad-leftovers-and-preflight-run-only-when-they-should (13).
+- PF5S26BT native session: cad-leftovers-ends-a-reporter-that-outlives-its-cad
+  5/5 (fake acad.exe + senddmp.exe children ended, an unrelated senddmp.exe
+  untouched); the same 13 gating checks; a direct preflight run ended a fake
+  acad.exe of this account (found=1 ended=1).
+
+Against the acceptance criteria:
+1. Covered by fixture: reporter surviving its CAD parent; timeout (2.4.59
+   watchdog); detached COM activation (2.4.58). Still owed: a hung
+   crash-report *dialog* fixture, cancellation, inherited-USERNAME fixture.
+2.-3. Partly: ending is bounded and logged, the exit status is unchanged and
+   the evidence kept (2.4.60); exclusive reopening of checkout logs not tested.
+4. Still owed: a second job on the SNCF runner after a residue, with
+   ALFE_DEDICATED_CAD_RUNNER=1 set in the runner's environment (pjb's call).
+5. Foreign SID and recycled PID are refused by the helper; attach never runs
+   the preflight (gating test). A service-session case is not tested.
+6. Still owed: native AutoCAD and BricsCAD qualification with a real crash
+   dialog. Per this criterion the issue is not closed on this evidence.

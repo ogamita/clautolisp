@@ -100,7 +100,10 @@
            #:collect-cad-log
            ;; a CAD crash's evidence (alfe-cad-crash-report-collection)
            #:record-cad-launch
-           #:collect-cad-crash-evidence))
+           #:collect-cad-crash-evidence
+           ;; what a CAD leaves behind; the dedicated-runner preflight
+           #:end-cad-leftovers
+           #:dedicated-runner-preflight))
 
 (in-package #:alfe.backend.cad-common)
 
@@ -2218,7 +2221,7 @@ that cannot be read is warned about and skipped."
     (format nil "~4,'0D-~2,'0D-~2,'0DT~2,'0D:~2,'0D:~2,'0DZ" y mo d h mi s)))
 
 (defparameter *owned-cad-process-script*
-  "param([ValidateSet('Capture','Finish','Windows')][string]$Operation,[string]$IdentityFile,[Int64]$WindowHandle=0,[int]$ProcessId=0,[string]$Invocation='',[string]$ReportFile='',[int]$GraceSeconds=20,[int]$KillSeconds=10,[string]$Evidence='window',[string]$ExpectStart='')
+  "param([ValidateSet('Capture','Finish','Windows','Descendants')][string]$Operation,[string]$IdentityFile,[Int64]$WindowHandle=0,[int]$ProcessId=0,[string]$Invocation='',[string]$ReportFile='',[int]$GraceSeconds=20,[int]$KillSeconds=10,[string]$Evidence='window',[string]$ExpectStart='',[string]$NotBeforeTicks='0')
 $ErrorActionPreference='Stop'
 function Write-Atomic([string]$Path,[string[]]$Lines) {
  $tmp=$Path+'.tmp'
@@ -2287,6 +2290,50 @@ public static class BusyCadWindows {
  $lines=@([BusyCadWindows]::List($ids))
  if($lines.Count -eq 0){$lines=@('no visible top-level window for pid '+$ProcessId)}
  Set-Content -LiteralPath $ReportFile -Value $lines -Encoding UTF8
+ exit 0
+}
+# The processes the CAD left behind (alfe-cad-crash-dialogs-and-dedicated-
+# runner-cleanup): its descendants -- created after their parent, in its
+# session, by the same account -- and the WerFault.exe -p <its pid> that WER
+# started for its crash. A crash reporter (senddmp.exe, bricscad_crash_reporter
+# .exe) or its dialog must not outlive the run. Ended through a handle whose
+# creation time is checked again; reported as pid:name:outcome.
+function End-OwnedDescendants([int]$root,[int64]$rootTicks,[string]$sid,[int]$session){
+ $out=@()
+ try{$all=@(Get-CimInstance Win32_Process -ErrorAction Stop)}catch{return @('query:'+$_.Exception.Message)}
+ $owned=@{}; $owned[$root]=$rootTicks
+ $found=New-Object System.Collections.ArrayList
+ $changed=$true
+ while($changed){
+  $changed=$false
+  foreach($q in $all){
+   $qid=[int]$q.ProcessId
+   if($owned.ContainsKey($qid) -or $null -eq $q.CreationDate){continue}
+   $created=$q.CreationDate.ToUniversalTime().Ticks
+   $parent=[int]$q.ParentProcessId
+   $child=$owned.ContainsKey($parent) -and $created -ge $owned[$parent]
+   $wer=($q.Name -match '(?i)^werfault\\.exe$') -and ([string]$q.CommandLine -match ('(?i)\\s-p\\s+'+$root+'(\\s|$)')) -and $created -ge $rootTicks
+   if(($child -or $wer) -and [int]$q.SessionId -eq $session){$owned[$qid]=$created; [void]$found.Add($q); $changed=$true}
+  }
+ }
+ foreach($q in $found){
+  $tag=('{0}:{1}' -f $q.ProcessId,$q.Name)
+  $qs=Get-OwnerSid ([int]$q.ProcessId)
+  if($sid -and $qs -and $qs -ne $sid){$out+=($tag+':foreign-owner'); continue}
+  $pp=$null; try{$pp=Get-Process -Id ([int]$q.ProcessId) -ErrorAction Stop}catch{}
+  if(!$pp){$out+=($tag+':gone'); continue}
+  try{$same=[Math]::Abs($pp.StartTime.ToUniversalTime().Ticks - $q.CreationDate.ToUniversalTime().Ticks) -lt 10000000}catch{$same=$false}
+  if(!$same){$out+=($tag+':pid-reused'); continue}
+  try{$pp.Kill(); if($pp.WaitForExit(5000)){$out+=($tag+':ended')}else{$out+=($tag+':survived')}}catch{$out+=($tag+':kill-failed')}
+ }
+ return $out
+}
+if($Operation -eq 'Descendants') {
+ $me=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+ $session=(Get-Process -Id $PID).SessionId
+ $list=@(End-OwnedDescendants $ProcessId ([int64]$NotBeforeTicks) $me $session)
+ $ended=@($list | Where-Object {$_ -match ':ended$'}).Count
+ Write-Atomic $ReportFile @(('pid='+$ProcessId),('found='+$list.Count),('ended='+$ended),('processes='+($list -join ' ')),'end=1')
  exit 0
 }
 if($Operation -eq 'Capture') {
@@ -3602,4 +3649,125 @@ attributed. Bounded by *CRASH-COLLECTION-BOUND*; never signals."
                  nil))))
         (error (condition)
           (log-warn "crash evidence: the collection failed: ~A" condition)
+          nil)))))
+
+
+;;; --- What a CAD leaves behind, and the dedicated-runner preflight ------
+;;; (alfe-cad-crash-dialogs-and-dedicated-runner-cleanup)
+
+(defun %run-helper-bounded (command bound)
+  "Run COMMAND (a list), waiting at most BOUND seconds; its exit code, or NIL."
+  (let ((info (uiop:launch-program command :output nil :error-output nil))
+        (begin (get-internal-real-time)))
+    (loop while (and (ignore-errors (uiop:process-alive-p info))
+                     (< (%elapsed-seconds begin) bound))
+          do (sleep 0.2))
+    (prog1 (launcher-exit-code info)
+      (kill-engine-process info))))
+
+(defun end-cad-leftovers (workdir &key abnormal-p
+                                     (runner #'%run-helper-bounded))
+  "After a CAD of this run ended badly (CAD-CRASH-SUSPECT), and after its
+crash evidence was collected: end what it left behind -- its descendants,
+created after it in its session by this account (a crash reporter and its
+dialog), and the WerFault.exe WER started for it. MS-Windows only. Returns
+the number of processes ended."
+  (let ((suspect (and workdir (windows-p)
+                      (ignore-errors (cad-crash-suspect workdir :abnormal-p abnormal-p)))))
+    (when suspect
+      (handler-case
+          (let ((script (merge-pathnames "owned-cad-process.ps1" workdir))
+                (report (merge-pathnames "cad-leftovers.txt" workdir)))
+            (unless (probe-file script)
+              (with-open-file (out script :direction :output :if-exists :supersede)
+                (write-string *owned-cad-process-script* out)))
+            (funcall runner
+                     (list "powershell" "-NoProfile" "-NonInteractive" "-ExecutionPolicy" "Bypass"
+                           "-File" (uiop:native-namestring script)
+                           "-Operation" "Descendants"
+                           "-ProcessId" (princ-to-string (getf suspect :pid))
+                           "-NotBeforeTicks" (or (getf suspect :start-ticks)
+                                                 (getf suspect :not-before-ticks))
+                           "-ReportFile" (uiop:native-namestring report))
+                     60)
+            (let* ((pairs (read-key-value-file report))
+                   (ended (or (ignore-errors (parse-integer (or (key-value pairs "ended") "")))
+                              0))
+                   (processes (key-value pairs "processes")))
+              (cond ((null pairs)
+                     (log-warn "what the CAD (pid ~D) left behind could not be checked" (getf suspect :pid)))
+                    ((and processes (plusp (length processes)))
+                     (log-warn "the CAD (pid ~D) left ~D process~:*~[es~;~:;es~] behind: ~A"
+                               (getf suspect :pid) (or (ignore-errors (parse-integer (key-value pairs "found"))) 0) processes)))
+              ended))
+        (error (condition)
+          (log-warn "what the CAD left behind could not be ended: ~A" condition)
+          0)))))
+
+(defparameter *dedicated-runner-preflight-script* "param([string]$ReportFile,[int]$WaitSeconds=15)
+# Dedicated CAD runner preflight (opt-in: $ALFE_DEDICATED_CAD_RUNNER=1, for
+# CI accounts nothing else uses): before alfe launches a CAD, the CAD and
+# crash-reporter processes THIS account still runs -- a previous job's
+# residue -- are ended. Owner SID, never a user name; any other account's
+# process is left alone. Reported as pid:name:outcome.
+$ErrorActionPreference='Stop'
+$names='acad.exe','accoreconsole.exe','bricscad.exe','senddmp.exe','bricscad_crash_reporter.exe','werfault.exe'
+$me=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$out=@()
+try{
+ $all=@(Get-CimInstance Win32_Process | Where-Object {$names -contains $_.Name.ToLowerInvariant()})
+ $cads=@($all | Where-Object {$_.Name -notmatch '(?i)^werfault\\.exe$'} | ForEach-Object {[int]$_.ProcessId})
+ foreach($q in $all){
+  $tag=('{0}:{1}' -f $q.ProcessId,$q.Name)
+  # WerFault only when it reports for a CAD or reporter, or for a process gone.
+  if($q.Name -match '(?i)^werfault\\.exe$'){
+   if([string]$q.CommandLine -match '(?i)\\s-p\\s+(\\d+)'){$t=[int]$Matches[1]}else{continue}
+   if(-not ($cads -contains $t) -and (Get-Process -Id $t -ErrorAction SilentlyContinue)){continue}
+  }
+  $owner=$null
+  try{$o=Invoke-CimMethod -InputObject $q -MethodName GetOwnerSid; $owner=$o.Sid}catch{}
+  if($owner -ne $me){continue}
+  try{
+   $p=Get-Process -Id ([int]$q.ProcessId) -ErrorAction Stop
+   $p.Kill()
+   if($p.WaitForExit($WaitSeconds*1000)){$out+=($tag+':ended')}else{$out+=($tag+':survived')}
+  }catch{$out+=($tag+':kill-failed')}
+ }
+}catch{$out+=('query:'+$_.Exception.Message)}
+$ended=@($out | Where-Object {$_ -match ':ended$'}).Count
+$failed=@($out | Where-Object {$_ -notmatch ':ended$'}).Count
+[IO.File]::WriteAllLines($ReportFile,[string[]]@(('found='+$out.Count),('ended='+$ended),('failed='+$failed),('processes='+($out -join ' ')),'end=1'),(New-Object Text.UTF8Encoding($false)))
+if($failed -gt 0){exit 1}
+exit 0
+")
+
+(defun dedicated-runner-preflight (workdir &key (runner #'%run-helper-bounded))
+  "With $ALFE_DEDICATED_CAD_RUNNER=1, on MS-Windows: before a CAD is launched,
+end the CAD and crash-reporter processes this account still runs -- a
+previous job's residue on a CI account nothing else uses. Never for an
+attachment (the caller does not call it then). Returns T when it ran."
+  (when (and workdir (windows-p)
+             (equal (uiop:getenv "ALFE_DEDICATED_CAD_RUNNER") "1"))
+    (let ((script (merge-pathnames "dedicated-runner-preflight.ps1" workdir))
+          (report (merge-pathnames "dedicated-runner-preflight.txt" workdir)))
+      (handler-case
+          (progn
+            (with-open-file (out script :direction :output :if-exists :supersede)
+              (write-string *dedicated-runner-preflight-script* out))
+            (funcall runner
+                     (list "powershell" "-NoProfile" "-NonInteractive" "-ExecutionPolicy" "Bypass"
+                           "-File" (uiop:native-namestring script)
+                           "-ReportFile" (uiop:native-namestring report))
+                     90)
+            (let* ((pairs (read-key-value-file report))
+                   (processes (key-value pairs "processes")))
+              (cond ((null pairs)
+                     (log-warn "dedicated runner preflight: no report"))
+                    ((and processes (plusp (length processes)))
+                     (log-warn "dedicated runner preflight: ended this account's leftover CAD processes: ~A"
+                               processes))
+                    (t (log-verbose "dedicated runner preflight: no leftover CAD process")))
+              t))
+        (error (condition)
+          (log-warn "dedicated runner preflight failed: ~A" condition)
           nil)))))

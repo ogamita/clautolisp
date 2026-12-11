@@ -903,7 +903,7 @@ Domain policy still takes precedence.
 For interactive attachment, restoration ends the runtime loop and releases the
 bridge reference, but never closes the pre-existing application or documents.
 CI runners use fresh instances; clearing residual CAD processes of the dedicated
-runner account before a job is a separate runner preflight policy.
+runner account before a job is the opt-in runner preflight described below.
 
 ** When the CAD crashes: its crash evidence
 
@@ -932,6 +932,43 @@ and the workdir is then kept even without =--keep-workdir=, so that a CI job
 can publish it. *The exit status is not changed*: a run that failed still
 fails, with the evidence beside it; a crash after the results were recorded
 remains a diagnostic.
+
+** What a crashed CAD leaves behind, and the dedicated-runner preflight
+
+A crashed CAD does not always go alone: its crash reporter (=senddmp.exe= for
+AutoCAD, =bricscad_crash_reporter.exe= for BricsCAD, =WerFault.exe= for
+Windows) and its helper processes may survive it, showing a dialog that no one
+on a CI runner will ever close, and holding files the next job needs. On
+MS-Windows, after the crash evidence is copied (so that nothing is lost), alfe
+ends what the CAD this run owned left behind (alfe 2.4.61):
+
+- the processes it started, and the ones they started in turn, each created
+  after its parent and after the CAD's own start, in the same session;
+- =WerFault.exe= reporting on that CAD's PID.
+
+A process owned by another account, or whose PID now names a newer process, is
+left alone and reported. The log names each one:
+
+: alfe: warning: the CAD (pid 36748) left 1 process behind: 5120:senddmp.exe:ended
+
+This step runs only when the CAD ended badly, as for its crash evidence; the
+exit status is not changed.
+
+On a *dedicated* runner -- an account that runs nothing but these jobs, one at
+a time -- a previous job killed from outside (a CI timeout, a cancelled job)
+may still have left a CAD or its crash dialog running, which no step of that
+job could end. Setting the environment variable =ALFE_DEDICATED_CAD_RUNNER=1=
+makes alfe, before it launches a CAD (never when attaching to one), end this
+account's =acad.exe=, =accoreconsole.exe=, =bricscad.exe=, =senddmp.exe= and
+=bricscad_crash_reporter.exe= processes, and the =WerFault.exe= reporting on
+one of them or on a process that no longer exists. Other accounts' processes
+are never touched. The log lists what was ended, and the workdir keeps it in
+=dedicated-runner-preflight.txt=:
+
+: alfe: warning: dedicated runner preflight: ended this account's leftover CAD processes: 4924:acad.exe:ended
+
+*Do not set it on a workstation or a shared account*: it would end the CAD you
+are working in.
 
 ** How the run's exit status is decided
 

@@ -2083,6 +2083,9 @@ own."
                                                  cli-options))
                           :protocol-session protocol
                           :variant variant)))
+            ;; A dedicated CI account: a previous job's leftover CAD first.
+            (unless (%attach-requested-p cli-options)
+              (alfe.backend.cad-common:dedicated-runner-preflight workdir))
             (log-verbose "backend BRICSCAD: launching: ~{~A~^ ~}" argv)
             (let ((process-info
                     (when launcher
@@ -2297,7 +2300,10 @@ own."
 ;;; The CAD's own command-history log, which the bootstrap directs into the
 ;;; workdir's logs/ (--cad-log; ALFE.BACKEND.CAD-COMMON:COLLECT-CAD-LOG).
 (defmethod alfe.backend:collect-crash-evidence ((backend bricscad-backend) workdir &key abnormal-p)
-  (alfe.backend.cad-common:collect-cad-crash-evidence workdir :abnormal-p abnormal-p))
+  ;; The evidence first, then what the CAD left behind (its crash reporter):
+  ;; ending WerFault while it writes would truncate the dump.
+  (prog1 (alfe.backend.cad-common:collect-cad-crash-evidence workdir :abnormal-p abnormal-p)
+    (alfe.backend.cad-common:end-cad-leftovers workdir :abnormal-p abnormal-p)))
 
 (defmethod alfe.backend:collect-engine-log ((backend bricscad-backend) workdir &key cli-options)
   (if workdir
