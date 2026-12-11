@@ -1,0 +1,42 @@
+#+TITLE: Windows COM backends ignore the explicit job DWG
+#+STATUS: DONE
+#+PRIORITY: P1
+#+TYPE: bug
+#+DEPENDS: native-cad-validation
+#+BRANCH: codex/alfe-com-job-drawing
+
+* Evidence
+SCHME !339 job 564204 ran ALFE 2.3.78 with a unique job DWG, but the emitted
+BricsCAD bridge only used Documents.Add / ActiveDocument, never Documents.Open.
+The historical suite then loaded its resources from the runner's Documents
+folder. AutoCAD's COM emitter has the same omission. The emitted bridges and
+native logs are retained by the SCHME qualification job.
+
+* Implementation
+Pass the requested DWG into both COM emitters, open it before plug-in startup
+and activate it. No failed open may silently fall back to a blank drawing.
+Unit emitter checks pass under SBCL; native validation is still required.
+
+* Closed (pjb, 2026-12-11) on the 2026-11-19 native evidence
+
+Closed by pjb's decision on the native requalification of 2026-11-19
+(PF5S26BT, master f4611e6a, pipeline 3089160014, native child 3089165835):
+verify:epure-lifecycle:windows (18182663230), verify:epure:windows
+(18182663143), verify:epure-api:windows (18182663142),
+verify:autocad-activex:windows (18182663149),
+probe:cad-heavy-automation:windows (18182663151),
+probe:cad-session-state:windows (18182663150) and
+verify:bricscad-hidden-ui:windows (18189776985) all succeeded; the runner's
+CAD sweep after verify:epure found 0 CAD still running.
+
+For this ticket: the COM emitters open the requested DWG
+(app.Documents.Open in backend-autocad.lisp and backend-bricscad.lisp) before
+plug-in start-up, and the EPURE / lifecycle jobs ran on that path without a
+fall-back to a blank drawing.
+
+Not covered here: verify:epure:windows's four "EPURE API" rows fail, and
+the -x row of each ends in a failed shutdown (RESTORE-NOT-ACKNOWLEDGED on
+AutoCAD, SHUTDOWN-TIMEOUT on BricsCAD) after its script error -- alfe's -x
+error path does not reach the restoration handshake. That is
+verify-epure-api-rows-test-unloaded-functions, item 3, which stays open
+and is treated on the fix-alfe branch.

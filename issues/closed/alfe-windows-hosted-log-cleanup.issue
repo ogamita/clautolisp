@@ -1,5 +1,5 @@
 #+TITLE: Intermittent Windows hosted protocol log cleanup failure
-#+STATUS: TODO
+#+STATUS: WONTFIX
 #+PRIORITY: P3
 #+TYPE: bug
 #+DEPENDS: reproducible-lock-owner
@@ -46,3 +46,9 @@ SCHMS's pure ActiveX suite now uses its native GUI launcher with an explicit
 clean profile and the same assertions, avoiding the old bridge for this lane.
 This is a qualification workaround, not proof that ALFE's current lifecycle is
 fixed. No failed assertion is suppressed.
+
+* Closed, not reproduced (pjb, 2026-12-11)
+
+The locked Drawing1 log has not recurred since 2026-10; the SCHMS
+occurrence ran the old 2.3.23 bridge. No change was made for it: the lock
+owner was never identified. Reopen with that identity if it happens again.

@@ -1,5 +1,5 @@
 #+TITLE: EPURE diagnostic jobs do not qualify native process closure
-#+STATUS: NEXT
+#+STATUS: DONE
 #+PRIORITY: P1
 #+TYPE: test
 #+DEPENDS: native-windows-validation
@@ -71,3 +71,28 @@ is recorded in the receipt, not failed. test-epure-lifecycle.ps1 now expects
 the crash and BABE fixtures to pass with their codes recorded, and a run
 without a cleanup report to fail.
 
+* Closed (pjb, 2026-12-11) on the 2026-11-19 native evidence
+
+Closed by pjb's decision on the native requalification of 2026-11-19
+(PF5S26BT, master f4611e6a, pipeline 3089160014, native child 3089165835):
+verify:epure-lifecycle:windows (18182663230), verify:epure:windows
+(18182663143), verify:epure-api:windows (18182663142),
+verify:autocad-activex:windows (18182663149),
+probe:cad-heavy-automation:windows (18182663151),
+probe:cad-session-state:windows (18182663150) and
+verify:bricscad-hidden-ui:windows (18189776985) all succeeded; the runner's
+CAD sweep after verify:epure found 0 CAD still running.
+
+For this ticket: verify:epure-lifecycle:windows (18182663230) ran the
+contract-2 gate (test-epure-lifecycle.ps1): the success, crash and BABE
+fixtures pass with their native codes recorded, the duplicate-API fixtures
+fail as expected, and a run without a cleanup report fails. The live check
+that a failed native child turns the parent native:qualification bridge red
+was not made separately; pjb closed on this evidence.
+
+Not covered here: verify:epure:windows's four "EPURE API" rows fail, and
+the -x row of each ends in a failed shutdown (RESTORE-NOT-ACKNOWLEDGED on
+AutoCAD, SHUTDOWN-TIMEOUT on BricsCAD) after its script error -- alfe's -x
+error path does not reach the restoration handshake. That is
+verify-epure-api-rows-test-unloaded-functions, item 3, which stays open
+and is treated on the fix-alfe branch.

@@ -1,5 +1,5 @@
 #+TITLE: Native EPURE shutdown leaves save dialogs and output callbacks active
-#+STATUS: NEXT
+#+STATUS: DONE
 #+PRIORITY: P1
 #+TYPE: bug
 #+DEPENDS: native Windows CAD qualification
@@ -90,3 +90,26 @@ rows (AutoCAD, BricsCAD batch and automation) all exit 0 with their marker.
 Its four "EPURE API" rows still fail (toutes_options is not loaded at EPURE
 start-up) -- unchanged since 2026-11-17 (job 18100605445), filed as
 verify-epure-api-rows-test-unloaded-functions.
+
+* Closed (pjb, 2026-12-11) on the 2026-11-19 native evidence
+
+Closed by pjb's decision on the native requalification of 2026-11-19
+(PF5S26BT, master f4611e6a, pipeline 3089160014, native child 3089165835):
+verify:epure-lifecycle:windows (18182663230), verify:epure:windows
+(18182663143), verify:epure-api:windows (18182663142),
+verify:autocad-activex:windows (18182663149),
+probe:cad-heavy-automation:windows (18182663151),
+probe:cad-session-state:windows (18182663150) and
+verify:bricscad-hidden-ui:windows (18189776985) all succeeded; the runner's
+CAD sweep after verify:epure found 0 CAD still running.
+
+For this ticket: no shutdown dialog held a run; the --epure and control rows
+of verify:epure:windows (AutoCAD, BricsCAD batch and automation) exit 0 with
+their marker.
+
+Not covered here: verify:epure:windows's four "EPURE API" rows fail, and
+the -x row of each ends in a failed shutdown (RESTORE-NOT-ACKNOWLEDGED on
+AutoCAD, SHUTDOWN-TIMEOUT on BricsCAD) after its script error -- alfe's -x
+error path does not reach the restoration handshake. That is
+verify-epure-api-rows-test-unloaded-functions, item 3, which stays open
+and is treated on the fix-alfe branch.

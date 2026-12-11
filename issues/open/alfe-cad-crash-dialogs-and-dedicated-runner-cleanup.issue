@@ -15,7 +15,7 @@ from an earlier job. This policy does not extend to personal accounts, service
 sessions or ALFE attaching to an existing interactive application.
 
 Related existing issues:
-- [[file:alfe-cad-owned-com-teardown.issue][Owned COM teardown and restoration acknowledgement]].
+- [[file:../closed/alfe-cad-owned-com-teardown.issue][Owned COM teardown and restoration acknowledgement]].
 - [[file:autocad-com-bootstrap-timeout-leaves-detached-engine.issue][Detached RPC-created AutoCAD after bootstrap failure]].
 
 * Problem

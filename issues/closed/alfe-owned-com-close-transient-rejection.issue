@@ -1,0 +1,43 @@
+#+TITLE: Owned COM close fails after native tests and RESTORED
+#+STATUS: DONE
+#+PRIORITY: P1
+#+TYPE: bug
+#+DEPENDS: native-cad-validation
+#+BRANCH: codex/alfe-com-job-drawing
+
+* Evidence
+SCHME !339 job 564957 executes all 23 local historical assertions successfully
+with ALFE 2.3.83. The protocol reaches RESTORED, but close-owned.result is 1
+and the owned AutoCAD remains alive, blocking profile restoration. The emitted
+bridge attempts Document.Close and Quit only once, then waits for process exit
+while retaining its COM references. It discards the original COM error.
+The exact reason for this native close rejection remains to be confirmed.
+
+* Correction under qualification
+Retry document closure and Quit at most 40 times, 250 ms apart; preserve the
+COM error, release owned automation references, and still require captured
+PID/creation identity disappearance. Never attach to or kill another instance.
+Persistent failure must remain a nonzero CLI result. Attached sessions stay open.
+
+* Closed (pjb, 2026-12-11) on the 2026-11-19 native evidence
+
+Closed by pjb's decision on the native requalification of 2026-11-19
+(PF5S26BT, master f4611e6a, pipeline 3089160014, native child 3089165835):
+verify:epure-lifecycle:windows (18182663230), verify:epure:windows
+(18182663143), verify:epure-api:windows (18182663142),
+verify:autocad-activex:windows (18182663149),
+probe:cad-heavy-automation:windows (18182663151),
+probe:cad-session-state:windows (18182663150) and
+verify:bricscad-hidden-ui:windows (18189776985) all succeeded; the runner's
+CAD sweep after verify:epure found 0 CAD still running.
+
+For this ticket: the bounded close / Quit retry (40 x 250 ms, COM error kept,
+references released, identity disappearance still required) is in
+backend-cad-common.lisp, and the owned teardowns of the run all completed.
+
+Not covered here: verify:epure:windows's four "EPURE API" rows fail, and
+the -x row of each ends in a failed shutdown (RESTORE-NOT-ACKNOWLEDGED on
+AutoCAD, SHUTDOWN-TIMEOUT on BricsCAD) after its script error -- alfe's -x
+error path does not reach the restoration handshake. That is
+verify-epure-api-rows-test-unloaded-functions, item 3, which stays open
+and is treated on the fix-alfe branch.

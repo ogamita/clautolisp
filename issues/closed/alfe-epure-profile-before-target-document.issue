@@ -1,0 +1,46 @@
+#+TITLE: EPURE profile starts application before the target document guard
+#+STATUS: DONE
+#+PRIORITY: P1
+#+TYPE: bug
+#+DEPENDS: native-cad-validation
+#+BRANCH: codex/alfe-com-job-drawing
+
+* Evidence
+Pascal confirms that SCHME !339 job565287 on runner0 is blocked on the SCHME
+news dialogue (with mojibake), before READY, not the foreign-DWG warning.
+The shared RFR guard is loaded before EPURE's explicit control script, but
+the epure plugin previously activated its profile in :after-app, before the
+requested DWG was opened. A guard loaded later cannot prevent earlier native
+profile/document initialization. This does not prove an early NOP restoration.
+
+* Correction under qualification
+Add :after-document to both Windows COM emitters; activate EPURE's profile
+there, before runtime trust setup and control. The RFR caller installs its
+factorized guard in that exact document first, requires a native ACK and
+restores its temporary trusted paths. A missing ACK, wrong document or wrong
+explicit profile fails startup; no business assertion is simulated.
+
+* Closed (pjb, 2026-12-11) on the 2026-11-19 native evidence
+
+Closed by pjb's decision on the native requalification of 2026-11-19
+(PF5S26BT, master f4611e6a, pipeline 3089160014, native child 3089165835):
+verify:epure-lifecycle:windows (18182663230), verify:epure:windows
+(18182663143), verify:epure-api:windows (18182663142),
+verify:autocad-activex:windows (18182663149),
+probe:cad-heavy-automation:windows (18182663151),
+probe:cad-session-state:windows (18182663150) and
+verify:bricscad-hidden-ui:windows (18189776985) all succeeded; the runner's
+CAD sweep after verify:epure found 0 CAD still running.
+
+For this ticket: EPURE's profile is activated in :after-document; the run
+shows the profile switch in place (probe:cad-session-state reports
+DIAG.PROFILE "Epure" for the EPURE runs, the unnamed profile otherwise), and
+no start-up stalled before READY. The SCHME guard ACK on the caller side is
+SCHME's to qualify.
+
+Not covered here: verify:epure:windows's four "EPURE API" rows fail, and
+the -x row of each ends in a failed shutdown (RESTORE-NOT-ACKNOWLEDGED on
+AutoCAD, SHUTDOWN-TIMEOUT on BricsCAD) after its script error -- alfe's -x
+error path does not reach the restoration handshake. That is
+verify-epure-api-rows-test-unloaded-functions, item 3, which stays open
+and is treated on the fix-alfe branch.

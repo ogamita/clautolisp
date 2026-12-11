@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: accoreconsole-macos-headless-qt-blocker — --cad accoreconsole on macOS: alfe now attempts it, but AcCoreConsole aborts bootstrap before READY (Qt init)
-#+STATUS: BLOCKED
+#+STATUS: WONTFIX
 #+PRIORITY: P1
 #+TYPE: cad-runtime
 #+DEPENDS: -
@@ -146,3 +146,21 @@ explicit $AUTOCAD_ACCORECONSOLE (--cad accoreconsole) is not probed. This
 issue stays parked on the Autodesk Qt bug: a fixed build, or a licensed one,
 will simply probe as runnable.
 
+* Closed as a vendor bug (pjb, 2026-12-11)
+
+AcCoreConsole on macOS (AutoCAD for Mac V26 W.119.M.325, V27 X.60.M.171)
+aborts its bootstrap in Qt initialisation before READY, even on Autodesk's
+own start-up files: Autodesk's bug. alfe already handles it (2.3.119): DETECT
+probes the bundled AcCoreConsole and reports --autocad unavailable (69) when
+the probe cannot run AutoLISP, caching the verdict 24 h; a fixed or licensed
+build will simply probe as runnable. The draft relaxed-DETECT branch
+(feat-accoreconsole-macos) is not shipped.
+Workaround: on macOS, drive BricsCAD, or AutoCAD on Windows; alfe's DETECT
+reports the headless AutoCAD unavailable instead of hanging on it.
+
+Nothing remains to change in alfe or clautolisp. alfe already contains it
+where it can: the created CAD is identified and ended within the budget,
+and since contract 2 (2026-11-06, alfe-owned-cad-termination-after-recorded-results)
+a native fault after the results are recorded is reported as a diagnostic,
+not a failure. pjb's 2026-11-06 decision stopped the native investigation;
+the evidence above stays as the record if the vendor asks for it.

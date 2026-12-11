@@ -1,5 +1,5 @@
 #+TITLE: Terminer le CAD possede apres resultats persistants, independamment de son code de sortie
-#+STATUS: IN-PROGRESS
+#+STATUS: DONE
 #+PRIORITY: P1
 #+TYPE: enhancement
 #+DEPENDS: none
@@ -177,3 +177,13 @@ autocad-automation native 0xC0000005 cleanup "exited"; bricscad-automation 0
 Native AutoCAD and BricsCAD with alfe-sbcl: results kept after an exit fault
 (0xC0000005, 0x010FBABE) following the recorded result and restoration,
 disappearance proved. CCL is not covered by this run.
+
+* Closed (pjb, 2026-12-11)
+
+Closed by pjb's decision: contract 2 is implemented in alfe / clautolisp
+2.3.107 (the persistent result frontier, --result-file, --cleanup-report,
+the guaranteed end of the created CAD only, a native fault after the
+frontier kept as a diagnostic) and validated natively on AutoCAD 2022 and
+BricsCAD V25 (2026-11-06, again 2026-11-19). Not done here: adapting the
+SCHME CI consumers to --result-file / --cleanup-report, which is the SCHME
+repository's work, and an optional native run under CCL.

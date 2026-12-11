@@ -576,7 +576,7 @@ retrofitted as they are touched.
 | vl-catch-all-apply-optional-arglist           | divergence      | DONE     | **RÉSOLU 1.8.45, issues/closed/.** L'argument est devenu OPTIONNEL et vaut liste vide. LES DEUX questions du ticket sont tranchées, avec le raisonnement dans le ticket pour qu'on ne les rejoue pas. (1) Dialectes silencieux = bricscad (établi par le fichier vendeur) + lax + clautolisp ; AutoCAD volontairement EXCLU — sa documentation exigeant l'argument ne dit rien de ce que fait le moteur, et ce projet s'est déjà trompé ainsi (le « Sunday=1 » de vl-file-systime, un exemple qu'aucun document vendeur ne soutenait) ; la sonde probes/sources/probe-vl-catch-all-apply.lsp pose la question et la liste bougera à la réponse, pas avant. (2) --strict ACCEPTE et AVERTIT plutôt que de refuser : refuser empêcherait de charger un fichier vendeur ne serait-ce que pour le lire, et la convention du dépôt est qu'un problème de dialecte se signale, ne se lève pas. Enregistré comme :vendor-divergence, donc entrée d'annexe et contrôle de cohérence des tags. TROUVÉ EN CODANT : ma première version testait le NOM du dialecte contre :bricscad et avertissait sous --dialect bricscad — qui résout en :bricscad-v26 ; les noms sont versionnés, une famille se teste sur le PRODUIT. Attrapé en exécutant, pas en relisant. Test épinglé sur l'ARITÉ et non sur le fichier vendeur (non redistribuable, absent hors macOS : un test qui le chargerait passerait en étant sauté là où il compte). Spec 0.9.6, qui corrige au passage une dérive préexistante — l'en-tête disait 0.9.5, la prose annonçait encore 0.9.2. ANCIEN TEXTE : NOUVEAU 2026-08-16, trouvé en vérifiant macroman-encoding-name de bout en bout : une fois le défaut d'encodage levé, le vle-extension.lsp livré par BricsCAD V26 va plus loin et échoue sur l'ARITÉ. L'appel est celui du VENDEUR (offset 4452) : =(vl-catch-all-apply 'vl-load-com)=, un seul argument — BricsCAD charge ce fichier au démarrage, donc BricsCAD accepte forcément la forme à un argument, alors que clautolisp exige les deux dans TOUS les dialectes. Conséquence : aucun système ALPM référençant la bibliothèque BricsCAD installée ne charge sous =--dialect bricscad= — le dialecte qui prétend émuler ce moteur refuse le fichier du moteur. NE PAS deviner la portée : le comportement d'AutoCAD n'est PAS connu (aucune sonde), d'où un critère d'acceptation qui exige une mesure avant de choisir entre « bricscad+lax+clautolisp » et « tous les dialectes » ; --strict doit rester strict. Le test de régression doit porter sur l'arité, pas sur ce fichier vendeur (non redistribuable, absent hors macOS) |
 | autocad-runtime-vlax-sleep-and-rest           | cad-runtime     | DONE     | RÉSOLU 2026-09-26 — VÉRIFIÉ sur le vrai backend AutoCAD (vendor:probes:autocad, enfant natif 2885828771, pipeline MR !292 ; AutoCAD 2022 accoreconsole/Windows). Le fix runtime (alfe 1.6.4/1.6.6, clautolisp 1.6.15 : autolisp-busy-wait-ms sur (getvar "DATE"), plus de vlax-sleep/(command) apply-escape) fait ce que le ticket prédisait : la boucle protocole TIENT à READY (18.65/16.61/18.15 s, « READY 0 », plus de « backend unreachable/crashed »), accepte les formes et émet de vrais verdicts — PASS entity-lifecycle (101 conforms), PASS selection (21), DIVERGED drawing-data (7 unexpected, recorded not gated). Le crash de portabilité runtime, seul objet de CE ticket, est éliminé. La divergence drawing-data (xdata non exposée sous AutoCAD) est une VRAIE divergence de fidélité que le ticket anticipait — suivie sous drawing-data-structures-parity, pas un crash runtime. Débloqué par le fix du pont AutoCAD (lastTouchError, alfe 2.2.119, MR !287). issues/closed/ |
 | accoreconsole-deported-load-highbyte          | cad-runtime/enc | DONE     | RÉSOLU 2026-09-28 (alfe 2.2.134..2.2.141, MR !313 + !320), VÉRIFIÉ sur le runner AutoCAD. Décision mainteneur : ne PAS shadower les builtins (AutoCAD n'a pas de fonctions à arité variable, et shadower ré-entre la boucle protocole) ; à la place des opérateurs alfe-* à arité fixe (alfe-load/-onfailure/*, alfe-princ*/print*/prin1* + raccourcis 1-arg), et alfe-load réécrit les appels natifs du code chargé en alfe-* (en préservant l'identité des cons) puis évalue directement. Le code que alfe contrôle (autolisp-test, scénarios outils-autolisp, REPL) appelle alfe-load ; le code utilisateur ordinaire garde les builtins natifs. Documenté dans le manuel alfe (« The alfe-* operators »). La vraie panne accoreconsole n'était PAS l'octet haut : autolisp-source-resolve-load-path n'utilisait que findfile, or le findfile d'accoreconsole cherche dans le Support File Search Path et PAS le répertoire courant → un nom relatif au cwd renvoyait nil → « LOAD failed » (masqué par le (/ 1 0) de autolisp-force-error ; confirmé qu'accoreconsole n'a pas de (error), donc ce mécanisme reste). Fix : repli dans le résolveur (chemin tel quel, puis +".lsp", s'il s'ouvre), seulement quand findfile échoue → BricsCAD/clautolisp inchangés. Vérif encoding:experiment:autocad:windows : alfe-load.ascii = OK, source.*.cp = 65 233 90 (A é Z) sur accoreconsole ; idem BricsCAD mac+windows et clautolisp. Suite unitaire alfe 1334/1334 (+ test protocol-alfe-load-reads-a-non-ascii-file). issues/closed/ |
-| accoreconsole-macos-headless-qt-blocker       | cad-runtime     | BLOCKED  | PARKED — Autodesk macOS bug (V26 W.119.M.325 + V27 X.60.M.171, even their own acad20XX.LSP fails); real AutoCAD conformance runs on Windows |
+| accoreconsole-macos-headless-qt-blocker       | cad-runtime     | WONTFIX  | WONTFIX 2026-12-11 : bogue Autodesk (decision pjb) ; issues/closed/. Was: PARKED — Autodesk macOS bug (V26 W.119.M.325 + V27 X.60.M.171, even their own acad20XX.LSP fails); real AutoCAD conformance runs on Windows |
 | alfe-bricscad-automation-macos                | alfe-backend    | DONE     | RÉSOLU 1.8.34 — pjb a choisi l'option A : « sur macos, les scripts ne marchent pas en combinaison avec --automation ». `--mode automation' devient WINDOWS-ONLY et signale BACKEND-NOT-AVAILABLE :NO-AUTOMATION hors Windows — le refus que Linux donnait déjà — au lieu de lancer un CAD et d'expirer à 240 s. Le refus vit dans CHOOSE-EFFECTIVE-MODE et non dans BUILD-LAUNCH-ARGV : c'est ce qui le rend IMMÉDIAT, l'émetteur et le constructeur d'argv passant tous deux par là, donc rien n'est écrit dans le workdir et aucun process n'est lancé avant l'erreur. DEUX messages distincts, car deux situations y arrivent : `--mode automation' explicite (« pas supporté sur cet OS, utilisez --mode batch ») et `--mode auto' SANS binaire (l'ancien repli sur automation disparaît, donc le message nomme le vrai problème : BricsCAD introuvable) — c'est la moitié la plus utile, un utilisateur sans BricsCAD recevait avant 240 s de silence. GARDÉS délibérément, comme le ticket le demande : l'émetteur AppleScript, MACOS-APP-BUNDLE-FOR, le préflight Accessibility et le rapport d'état du launcher — ils ont rendu les cinq tours d'investigation interprétables, et l'option B (piloter le launcher à la main devant la machine) reste ouverte ; un test vérifie que l'émetteur est toujours FBOUNDP pour qu'une passe « code mort » ne le supprime pas. 4 tests neufs écrits pour affirmer la bonne chose sur LES DEUX plateformes (sur Windows le mode se résout, ailleurs il refuse), donc non vacués sur la lane Windows. 599 checks, Fail: 0, vérifiés par NOM dans le log. issues/closed/ |
 | alfe-autocad-vbscript-comments                | cad-runtime     | DONE     | CORRIGÉ EN CODE 1.8.33, mais reste OUVERT : un critère d'acceptation de pjb n'est pas rempli. Le gabarit VBScript s'ouvrait sur des commentaires `;;' (syntaxe Lisp ; VBScript veut une apostrophe ou REM) — erreur de syntaxe ligne 1, avant tout contact avec le COM AutoCAD. DEUX exemplaires du ticket ont coexisté quelques heures : celui poussé depuis Windows (message cscript réel, repro exacte, critères d'acceptation) et un plus court classé en closed/ au moment du correctif ; FUSIONNÉS en gardant le texte Windows, la copie closed/ supprimée. Critères : 1 fait (plus de `;;'), 3 fait (3 tests portant sur le FICHIER ÉMIS, dont un qui prouve que le détecteur sait échouer), 4 fait (protocole du pont intact) ; **2 NON VÉRIFIÉ** — un run réel `alfe --autocad --cad acad-2022 --mode automation' atteignant READY, qui exige le runner Windows+AutoCAD. Aucun job ne pouvait l'atteindre : les jobs CAD portaient les tags bricscad/autocad, qu'AUCUN runner ne porte (zéro pour les deux, vérifié par API) — corrigé dans la même livraison via le tag unique `cad'. En marge : BricsCAD portait le MÊME défaut au même endroit (en-tête copié, jamais signalé car son chemin automation Windows n'a pas été exercé), plus un tiret cadratin alors que le fichier est écrit UTF-8 sans BOM et lu en ANSI par cscript. Prochaine étape = programmer les sondes AutoCAD sur le runner `cad' désormais atteignable. **CRITÈRE 2 CONFIRMÉ SUR LE RUNNER 2026-09-27 (job 16761201252), ticket CLOS** : `alfe --autocad --epure' en mode automation a atteint READY en 30,95 s (status READY 0), est entré dans autolisp-protocol-server-loop et a bouclé une requête (DONE 1 en 0,40 s). Le FAIL porte sur une fonction EPURE indéfinie — autre question, autre ticket : le moteur a reçu la forme, l'a évaluée et a répondu, ce qu'un VBScript que cscript refuse de parser ne pourrait jamais faire. Les 4 critères sont donc satisfaits, trois par des tests et celui-là par la machine. À NE PAS MÉLIRE : la PREMIÈRE des deux invocations du job est morte avant READY sur un rejet COM transitoire (corrigé sous alfe-autocad-hung-instance-blocks-com-bootstrap) ; qui ne lit que la ligne de résumé `exit 1' conclurait l'inverse. issues/closed/ |
 | dialect-platform-version-axis                 | dialect-design  | DONE | FERME 2026-10-25 (clautolisp 2.3.60-2.3.62, MR !489) : LISPSYS 1 mesure (remis a 0), LOCALE avant 2019, impression des reels par produit + [real-format] ; le reste ouvert dans deferred-dialect-matrix-population. |
@@ -618,7 +618,7 @@ retrofitted as they are touched.
 | vport-active-snapang-and-handle | bug | DONE | FERME 2026-10-25 (clautolisp 2.3.65) : l'enregistrement VPORT *Active montre les groupes des CAD (50 = SNAPANG ...), mis a jour tout de suite sous BricsCAD, a la sauvegarde sous AutoCAD, comme mesure. |
 | dxf-angles-probe-accoreconsole-export | infra | DONE | FERME 2026-10-23 (2.3.44) : COM saute sur accoreconsole, export par SAVEAS commande, DXFANG-DONE (job 17414697754). issues/closed/. -- NOUVEAU 2026-10-23 (P3) : sur accoreconsole la sonde dxf-angles s arrete a l export COM (pas de COM), avant le repli SAVEAS ; sauter COM quand PROGRAM = accoreconsole. |
 | alfe-cad-quit-saves-modified-drawing | bug | DONE | FERME 2026-10-23 (2.3.44) : AutoCAD a fini avec DBMOD 4 (sauvegarde COM sans effet), QUIT N a termine la session, pjb : aucun AutoCAD reste ouvert. issues/closed/. -- CORRIGE 2026-10-23 (2.3.44, P1) : le QUIT final d alfe repondait Oui a Enregistrer les modifications -- dessin modifie enregistre, ou dialogue Enregistrer sous bloquant (AutoCAD reste ouvert sur dxf-angles-probe.dxf) ; maintenant QUIT seul si DBMOD = 0, sinon QUIT N ; la sonde laisse son document non modifie. Reste : passe AutoCAD + question pjb sur l attachement. |
-| alfe-windows-old-exe-left-suspended | infra | TODO | NOUVEAU 2026-10-23 (P2) : pjb a trouve un processus alfe.exe-old* suspendu sur PF5S26B (reste de l episode AutoCAD bloque ?) et l a termine ; trouver le renommage, faire balayer aussi les alfe orphelins par sweep-orphaned-cad.ps1, verifier qu un job qui expire tue alfe et sa CAO. |
+| alfe-windows-old-exe-left-suspended | infra | WONTFIX | FERME 2026-12-11 non reproduit (decision pjb), issues/closed/. Was: NOUVEAU 2026-10-23 (P2) : pjb a trouve un processus alfe.exe-old* suspendu sur PF5S26B (reste de l episode AutoCAD bloque ?) et l a termine ; trouver le renommage, faire balayer aussi les alfe orphelins par sweep-orphaned-cad.ps1, verifier qu un job qui expire tue alfe et sa CAO. |
 | alfe-template-option | feature | DONE | FERME 2026-10-26 (alfe 2.3.68, MR !495) : alfe --template NAME/PATH, copie par execution ; verifie sur AutoCAD 2022 et BricsCAD V25 (MEASUREMENT 0 / 1) ; corrige --dwg ignore par le backend BricsCAD. Reste : deferred-alfe-template-default-and-macos. |
 | deferred-alfe-template-default-and-macos | feature | DEFERRED | NOUVEAU 2026-10-26 (P3) : --template default (QNEW / MEASUREINIT / BASEFILE) ; verification sur le runner macOS. |
 | alfe-batch-timeout-not-enforced | bug | DONE | FERME 2026-10-25 : mal diagnostique -- le --timeout d'alfe a bien joue (READY timeout 180 s, moteur tue, sortie 75) ; les 12m45s etaient la recherche du gabarit de run-probes.sh (find -maxdepth 9 sur tout %LOCALAPPDATA%), restreinte aux dossiers du produit. |
@@ -903,11 +903,11 @@ opendcl-conformance. All =TODO=.
 
 | Issue | Type | Status | Notes |
 |-------+------+--------+-------|
-| alfe-windows-hosted-log-cleanup | bug | TODO | Intermittent locked Drawing1 log during protocol-real-literals cleanup; next Windows SBCL run passes, lock owner unverified. |
+| alfe-windows-hosted-log-cleanup | bug | WONTFIX | FERME 2026-12-11 non reproduit (decision pjb), issues/closed/. Was: Intermittent locked Drawing1 log during protocol-real-literals cleanup; next Windows SBCL run passes, lock owner unverified. |
 
 * Native EPURE qualification (2026-10-23)
-- NEXT =cad-epure-shutdown-dialogs= (P1) -- save dialogs, printer restoration,
-  COM close retries and native exit verification; account matrix pending.
+- DONE =cad-epure-shutdown-dialogs= (P1) -- save dialogs, printer restoration,
+  COM close retries and native exit verification. FERME 2026-12-11 sur la requalification native du 2026-11-19 (decision pjb); issues/closed/.
 - TODO =autocad-created-process-recording-scope= (P1) -- creation registry and
   quit bridge need exact identity when another Automation instance exists.
 
@@ -940,18 +940,18 @@ opendcl-conformance. All =TODO=.
 | Priority | Status | Issue | Scope |
 | P1 | NEXT | [[file:autocad-com-bootstrap-timeout-leaves-detached-engine.issue][autocad-com-bootstrap-timeout-leaves-detached-engine]] | Failed EPURE bootstrap leaves RPC-parented acad.exe and blocks later compilation |
 
-* NEXT alfe-cad-owned-com-teardown (P1)
-[[file:alfe-cad-owned-com-teardown.issue][Ordered CAD restoration and owned COM process closure]]; native Windows validation pending.
+* DONE alfe-cad-owned-com-teardown (P1)
+Ordered CAD restoration and owned COM process closure. FERME 2026-12-11 sur la requalification native du 2026-11-19 (decision pjb); issues/closed/.
 
 - DONE =equal-list-fuzz= — P2, ferme 2026-12-11 (2.4.50) : fuzz negatif = sa valeur absolue, fuzz non numerique (nil compris) = erreur, borne stricte sous AutoCAD (probe language-parity).
 
 * SCHME historical-suite qualification incidents
 | Status | Priority | Issue | Remaining validation |
-| NEXT | P1 | [[file:alfe-com-dwg-ignored.issue][COM ignores explicit DWG]] | Native AutoCAD and BricsCAD |
+| DONE | P1 | alfe-com-dwg-ignored (COM ignores explicit DWG) | FERME 2026-12-11 sur la requalification native du 2026-11-19 (decision pjb); issues/closed/. |
 | NEXT | P1 | [[file:alfe-bricscad-bootstrap-secureload-zero.issue][BricsCAD bootstrap security]] | Native COM and separate batch correction |
 
-** NEXT Owned COM close transient rejection :P1:
-[[file:alfe-owned-com-close-transient-rejection.issue]] — Native SCHME !339
+** DONE Owned COM close transient rejection :P1:
+alfe-owned-com-close-transient-rejection — FERME 2026-12-11 sur la requalification native du 2026-11-19 (decision pjb); issues/closed/. Was: native SCHME !339
 564957: 23 assertions pass, RESTORED, process still alive. Bounded close retries
 and reference release are under qualification; native close error not yet known.
 
@@ -960,8 +960,8 @@ and reference release are under qualification; native close error not yet known.
 Documents.Open; require quiescence and capture ownership first. Crash cause
 not yet proven; native qualification required.
 
-** NEXT EPURE profile before target document guard :P1:
-[[file:alfe-epure-profile-before-target-document.issue]] — Human-confirmed
+** DONE EPURE profile before target document guard :P1:
+alfe-epure-profile-before-target-document — FERME 2026-12-11 sur la requalification native du 2026-11-19 (decision pjb); issues/closed/. Was: human-confirmed
 SCHME news dialogue before READY. New :after-document profile ordering and
 shared native ACK guard are awaiting qualification.
 
@@ -1011,8 +1011,8 @@ Resolved notes) stay.
 * DONE Native child ARM64 image self-reference (P3)
 [[file:../closed/native-child-arm64-image-self-reference.issue]] — Docker receives the literal variable; inherited pinned digest must be qualified.
 
-* NEXT Strict EPURE native lifecycle qualification (P1)
-[[file:epure-qualification-accepts-failed-lifecycle.issue]] — Diagnostic green is insufficient; owned PID/kernel/exit and API assertions are required.
+* DONE Strict EPURE native lifecycle qualification (P1)
+epure-qualification-accepts-failed-lifecycle — FERME 2026-12-11 sur la requalification native du 2026-11-19 (decision pjb); issues/closed/. Was: diagnostic green is insufficient; owned PID/kernel/exit and API assertions are required.
 
 ** DONE Hosted tests share Windows log preferences
    [[file:../closed/alfe-hosted-tests-share-windows-log-preferences.issue]]
@@ -1020,11 +1020,11 @@ Resolved notes) stay.
 ** NEXT EPURE COM script/runtime ordering
 [[file:alfe-epure-com-script-runtime-race.issue]]
 
-** NEXT SNCF ARX startup failure under SSH
-[[file:alfe-autocad-sncf-arx-startup-failure.issue]]
+** WONTFIX SNCF ARX startup failure under SSH
+alfe-autocad-sncf-arx-startup-failure — WONTFIX 2026-12-11 : bogue fournisseur (decision pjb) ; issues/closed/.
 
-** NEXT EPURE AutoCAD clean quit outside ALFE
-[[file:epure-autocad-clean-profile-quit.issue]] — Native C0000005 under the EPURE profile, exit0 under the unnamed-profile control. Blocks !476/!507 qualification.
+** WONTFIX EPURE AutoCAD clean quit outside ALFE
+epure-autocad-clean-profile-quit — WONTFIX 2026-12-11 : bogue fournisseur (decision pjb) ; issues/closed/. Was: native C0000005 under the EPURE profile, exit0 under the unnamed-profile control. Blocks !476/!507 qualification.
 
 ** DONE Parallel Windows unit temporary fixtures
 [[file:../closed/ci-windows-unit-temp-collision.issue]] — Per-job TEMP/TMP/TMPDIR for unit lanes; native Windows/macOS parallel-process regression passes.
@@ -1032,24 +1032,25 @@ Resolved notes) stay.
 ** DONE Supply missing Windows USERPROFILE in ALFE child launches
 [[file:../closed/alfe-windows-missing-userprofile.issue]] — Known-folder resolution, scoped environment and native child regression; implemented on unmerged !476/!507.
 
-** NEXT AutoCAD page-heap startup wide-string over-read
-[[file:autocad-pageheap-startup-wide-string-overread.issue]] — First protected AV precedes Quit; keep separate from MFC shutdown corruption.
+** WONTFIX AutoCAD page-heap startup wide-string over-read
+autocad-pageheap-startup-wide-string-overread — WONTFIX 2026-12-11 : bogue fournisseur (decision pjb) ; issues/closed/. Was: first protected AV precedes Quit; keep separate from MFC shutdown corruption.
 
-* IN-PROGRESS alfe-owned-cad-termination-after-recorded-results (P1)
+* DONE alfe-owned-cad-termination-after-recorded-results (P1)
+FERME 2026-12-11 (decision pjb), issues/closed/ ; l'adaptation des consommateurs SCHME releve du depot SCHME.
 Implemente en 2.3.107 (contrat 2, --result-file, --cleanup-report) ; valide
 nativement sur AutoCAD 2022 et BricsCAD V25 (verify:autocad-activex:windows,
 2026-11-06) ; reste l'adaptation des consommateurs CI SCHME.
-[[file:alfe-owned-cad-termination-after-recorded-results.issue][Decision pjb 2026-11-06 : resultats persistants puis terminaison garantie du seul CAD cree]].
+Decision pjb 2026-11-06 : resultats persistants puis terminaison garantie du seul CAD cree.
 Apres fin du script et restauration acquittees, conserver le resultat quel que
 soit le code natif ; forcer si necessaire, confirmer disparition et nettoyage.
 Implementation a faire ; pas de qualification retroactive. Bilan et arret des
 recherches de crash tiers : [[file:../documentation/cad-termination-observations-20261106.org]].
 
-* IN-PROGRESS alfe-cad-lifecycle-rules (P1)
-[[file:alfe-cad-lifecycle-rules.issue][Decision pjb 2026-11-09 : meme cycle de vie pour tous les CAD]] : l'arret ne
+* DONE alfe-cad-lifecycle-rules (P1)
+FERME 2026-12-11 (decision pjb), issues/closed/ ; MR-A a MR-E faits. Etait : Decision pjb 2026-11-09 : meme cycle de vie pour tous les CAD : l'arret ne
 sauve jamais, ne quitte/tue que le CAD lance par alfe, statut du script
 prioritaire, demarrage protege, Ctrl-C par le protocole, delais coherents.
-MR-A (2.3.121) fait ; MR-B a MR-E a suivre.
+MR-A a MR-E faits.
 
 * TODO deferred-clautolisp-request-timeout (P2)
 [[file:deferred-clautolisp-request-timeout.issue][--timeout ne borne pas un run clautolisp]] : ni direct ni subprocess ne

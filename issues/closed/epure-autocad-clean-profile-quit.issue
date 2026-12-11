@@ -1,5 +1,5 @@
 #+TITLE: EPURE AutoCAD profile returns C0000005 on an unchanged drawing quit
-#+STATUS: NEXT
+#+STATUS: WONTFIX
 #+PRIORITY: P1
 #+TYPE: bug
 #+DEPENDS: native-cad-validation
@@ -105,3 +105,19 @@ thread-state lifetime defect without being stopped by the unrelated small
 allocation. Settings are backed up/restored by existence, type and value.
 The limited capture task is registered but not started; administrator READY
 and a newly coordinated reservation are still required. No merge.
+
+* Closed as a vendor bug (pjb, 2026-12-11)
+
+The C0000005 at Quit under the EPURE profile happens without alfe at all
+(minimal native control above; exit 0 under the unnamed profile): a heap
+defect in AutoCAD / the EPURE modules, not in the caller.
+Workaround in place: contract 2 -- the results are recorded before the CAD
+is closed, the fault at Quit is reported as a diagnostic, and the created
+CAD is still ended.
+
+Nothing remains to change in alfe or clautolisp. alfe already contains it
+where it can: the created CAD is identified and ended within the budget,
+and since contract 2 (2026-11-06, alfe-owned-cad-termination-after-recorded-results)
+a native fault after the results are recorded is reported as a diagnostic,
+not a failure. pjb's 2026-11-06 decision stopped the native investigation;
+the evidence above stays as the record if the vendor asks for it.

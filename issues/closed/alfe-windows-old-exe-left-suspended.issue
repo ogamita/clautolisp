@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: alfe-windows-old-exe-left-suspended -- a suspended alfe.exe-old* process was left running on the Windows runner
-#+STATUS: TODO
+#+STATUS: WONTFIX
 #+PRIORITY: P2
 #+TYPE: infra
 #+DEPENDS: -
@@ -58,3 +58,10 @@ alfe.exe-old* was still running; pjb terminated it.
    cancelled ends alfe and the CAD it started (the GitLab Windows shell
    executor's kill of the job's process tree; acad.exe started by COM is
    not in that tree -- the sweep's created-instance registry covers it).
+
+* Closed, not reproduced (pjb, 2026-12-11)
+
+No leftover alfe.exe-old* process has been seen since 2026-10-23. Items 1
+and 2 were settled (cause fixed in 2.3.44; the sweep deliberately not
+widened). Item 3, a timed-out or cancelled CI job, was never exercised on
+purpose. Reopen if a leftover alfe or CAD process is seen again.
