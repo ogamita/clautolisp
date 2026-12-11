@@ -1,0 +1,11 @@
+{
+  "product": "bricscad",
+  "platform": "ms-windows",
+  "timestamp_utc": "20261211T110200Z",
+  "status": "completed",
+  "exit_code": 0,
+  "runner_template": "pfenny: bricscad.exe /b run.scr (scheduled task), driver loading probe-core.lsp + probe-numeric-edges.lsp",
+  "result_file": "probe-results/bricscad/ms-windows/20261211T110200Z/results.sexp",
+  "cad": "bricscad-v25-fr_FR",
+  "suites": "numeric-edges"
+}

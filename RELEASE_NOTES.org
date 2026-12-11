@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.50 / alfe 2.4.50 /
-read-autolisp 2.4.50). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.51 / alfe 2.4.51 /
+read-autolisp 2.4.51). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -130,6 +130,13 @@ lenient reading. =equal='s fuzz: a negative fuzz works as its magnitude, a
 non-number fuzz (nil included) is an error, and under AutoCAD the bound is
 strict. =rem= is vendor-verified unchanged. New probe suite
 =language-parity=.
+2.4.51: under the AutoCAD dialects, 32-bit integer arithmetic wraps as
+AutoCAD does (=(* 65536 65536)= is 0, =(expt 2 32)= 0, =(lsh 1 32)= 1)
+instead of signalling, and =fix= out of range returns the real; the strict
+and clautolisp dialects still signal. The literal =-2147483648= reads as a
+real, as on AutoCAD. =gcd= wants at least two arguments and refuses a
+negative operand (and, under AutoCAD, a zero one); BricsCAD's =expt= is an
+integer only while its magnitude fits 31 bits.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

@@ -1,0 +1,11 @@
+{
+  "product": "autocad",
+  "platform": "ms-windows",
+  "timestamp_utc": "20261211T104500Z",
+  "status": "completed",
+  "exit_code": 0,
+  "runner_template": "pfenny: accoreconsole.exe /s run.scr (SECURELOAD 0, LISPSYS 0), driver loading probe-core.lsp + probe-numeric-edges.lsp",
+  "result_file": "probe-results/autocad/ms-windows/20261211T104500Z/results.sexp",
+  "cad": "autocad-2022 (ACADVER 24.1, fr)",
+  "suites": "numeric-edges"
+}

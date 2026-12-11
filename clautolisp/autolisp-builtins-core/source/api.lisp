@@ -2298,11 +2298,24 @@ forms (autolisp-spec ch. 16, \"OPEN External-Format Argument\"):
 (defun %integer-bits ()
   (current-integer-bits))
 
+(defun %int32-overflow-wraps-p ()
+  "True under a dialect whose 32-bit integer arithmetic WRAPS (AutoCAD):
+(+ 2147483640 100) is -2147483556, (* 65536 65536) is 0, (expt 2 31) is
+-2147483648 on AutoCAD 2022 (probe numeric-edges, 2026-10-24 / 2026-12-11).
+Elsewhere at 32 bits (strict, clautolisp) an overflow signals."
+  (and (/= 64 (%integer-bits))
+       (ignore-errors
+        (clautolisp.autolisp-reader:dialect-feature-for
+         (current-evaluation-dialect) :int32-overflow-wraps))))
+
 (defun arithmetic-result (value &optional (on-64-bit-overflow :real))
   "VALUE as an AutoLISP number. An integer outside the dialect's width
-signals :integer-overflow under 32 bits; under 64 bits (BricsCAD) it
-becomes a real (ON-64-BIT-OVERFLOW :real, as + and 1+ do) or wraps
-(:wrap, as * does)."
+wraps to 32 bits under AutoCAD (%INT32-OVERFLOW-WRAPS-P) and signals
+:integer-overflow under the other 32-bit dialects; under 64 bits
+(BricsCAD) it becomes a real (ON-64-BIT-OVERFLOW :real, as + and 1+ do)
+or wraps (:wrap, as * does). A result with a real operand is a real,
+computed exactly first: (+ 2147483647 1 0.0) is 2147483648.0 on AutoCAD
+too -- no wrap of the integer intermediate."
   (cond
     ((typep value '(signed-byte 32))
      value)
@@ -2310,6 +2323,8 @@ becomes a real (ON-64-BIT-OVERFLOW :real, as + and 1+ do) or wraps
      (cond ((typep value '(signed-byte 64)) value)
            ((eq on-64-bit-overflow :wrap) (%wrap-signed value 64))
            (t (coerce value 'double-float))))
+    ((and (integerp value) (%int32-overflow-wraps-p))
+     (%wrap-signed value 32))
     ((integerp value)
      (signal-builtin-argument-error
       :integer-overflow
@@ -2456,12 +2471,27 @@ dividend becomes 2^63, which converts to INT64_MIN."
        "Division by zero in REM."))))
 
 (defun builtin-gcd (&rest arguments)
+  ;; Measured (probe numeric-edges, 2026-12-11): fewer than two arguments is
+  ;; an arity error on AutoCAD 2022 and BricsCAD V25; a negative operand is
+  ;; refused by both ("argument incorrect: -6" / "bad argument type <-6>");
+  ;; a zero operand by AutoCAD only -- (gcd 0 5) is 5 on BricsCAD.
+  (when (< (length arguments) 2)
+    (signal-builtin-argument-error
+     :wrong-number-of-arguments
+     "GCD"
+     "GCD expects at least two integers, got ~D argument~:P."
+     (length arguments)))
   (dolist (argument arguments)
-    (require-int32 argument "GCD"))
-  (arithmetic-result
-   (if arguments
-       (apply #'gcd arguments)
-       0)))
+    (require-int32 argument "GCD")
+    (when (or (minusp argument)
+              (and (zerop argument) (not (%bricscad-product-dialect-p))))
+      (signal-builtin-argument-error
+       :invalid-integer-argument
+       "GCD"
+       "GCD expects ~:[positive~;non-negative~] integers, got ~S."
+       (%bricscad-product-dialect-p)
+       argument)))
+  (arithmetic-result (apply #'gcd arguments)))
 
 (defun builtin-lcm (&rest arguments)
   (dolist (argument arguments)
@@ -2489,7 +2519,9 @@ dividend becomes 2^63, which converts to INT64_MIN."
 (defun builtin-lsh (integer count)
   (require-int32 integer "LSH")
   (require-int32 count "LSH")
-  (if (= 64 (%integer-bits))
+  (if (or (= 64 (%integer-bits)) (%int32-overflow-wraps-p))
+      ;; AutoCAD 2022 too: (lsh 1 31) = -2147483648, (lsh 1 32) = 1
+      ;; (probe numeric-edges, 2026-12-11).
       ;; BricsCAD (V25 / V26): a 32-bit shift whatever the width -- the low
       ;; 32 bits, the count modulo 32, a logical right shift, the result
       ;; sign-extended: (lsh 1 31) = -2147483648, (lsh 1 32) = 1,
@@ -4942,7 +4974,9 @@ two answers are not portable.~%"
          (value (truncate number)))
     (cond
       ((typep value '(signed-byte 32)) value)
-      ((= 64 (%integer-bits))
+      ((or (= 64 (%integer-bits)) (%int32-overflow-wraps-p))
+       ;; AutoCAD 2022 too: (fix 3000000000.0) is 3.0e+09, a REAL (probe
+       ;; numeric-edges, 2026-12-11).
        ;; BricsCAD V25 / V26: FIX stays 32-bit -- (fix 1e10) is
        ;; 10000000000.0, the truncated REAL (probe-int64). An integer
        ;; argument is already what FIX returns.
@@ -5126,8 +5160,11 @@ two answers are not portable.~%"
               (not (minusp power))
               (integerp result)
               ;; BricsCAD (64-bit): EXPT still promotes past int32 --
-              ;; (expt 2 31) is 2147483648.0 on V25 and V26 (probe-int64).
-              (or (typep result '(signed-byte 32))
+              ;; (expt 2 31) is 2147483648.0 on V25 and V26 (probe-int64),
+              ;; and by MAGNITUDE: (expt -2 31) is -2147483648.0 too, (expt
+              ;; -3 19) the integer -1162261467 (probe numeric-edges,
+              ;; 2026-12-11). AutoCAD wraps (arithmetic-result).
+              (or (<= (abs result) 2147483647)
                   (/= 64 (%integer-bits))))
          result
          (coerce result 'double-float)))))

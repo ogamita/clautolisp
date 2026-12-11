@@ -503,6 +503,12 @@ platform+version spelling (dialect-platform-version-axis.issue):
     ;; 2026-12-10). No sysvar switches it; there is no x86 BricsCAD dialect.
     (:integer-bits :autocad  t nil 32)
     (:integer-bits :bricscad t nil 64)
+    ;; Past 32 bits, AutoCAD's integer arithmetic WRAPS (two's complement):
+    ;; (+ 2147483640 100) -> -2147483556, (* 65536 65536) -> 0, (expt 2 32)
+    ;; -> 0, (lsh 1 32) -> 1; FIX out of range returns the real (AutoCAD
+    ;; 2022, probe numeric-edges 2026-10-24 / 2026-12-11). The strict and
+    ;; clautolisp dialects keep signalling (pjb, 2026-11-16).
+    (:int32-overflow-wraps :autocad t nil t)
     ;; SETVAR of a 32-bit integer system variable with a range: Windows
     ;; wraps the value to 32 bits before the range check, macOS checks the
     ;; value given -- (setvar "HPOBJWARNING" 4294967297) is 1 on V25 and
