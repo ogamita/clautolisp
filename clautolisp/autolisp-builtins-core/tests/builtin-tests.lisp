@@ -9613,6 +9613,51 @@ the toplevel does; return its value."
   (is (null (%error-handler-value "SEEN")))
   (is (eq (find-autolisp-symbol "T") (%error-handler-value "R"))))
 
+(test error-inside-error-handler-aborts-the-handler
+  "error-processing-per-dialect, P6B / P6C: an error raised inside *error*
+aborts the handler -- the rest of its body does not run -- on AutoCAD 2022
+and on BricsCAD V25 / V27 alike (2026-12-11). The first P6 suggested that
+BricsCAD ignored it, but its second error was (strcat msg nil), which
+BricsCAD answers with nil."
+  (reset-autolisp-symbol-table)
+  (install-core-builtins)
+  (%error-handler-run
+   "(setq seen nil)
+    (defun c:p6b (/ *error*)
+      (defun *error* (msg)
+        (setq seen (list msg))
+        (car 1)
+        (setq seen (cons \"fin\" seen)))
+      (/ 1 0))")
+  (is (eq t (handler-case (progn (%error-handler-run "(c:p6b)") nil)
+              (autolisp-runtime-error () t)))
+      "the second error must leave the toplevel")
+  (let ((seen (%error-handler-value "SEEN")))
+    (is (= 1 (length seen)) "the handler must stop at (car 1): ~S" seen)))
+
+(test error-message-per-dialect
+  "error-processing-per-dialect, P12 / P12B: BricsCAD V25 / V26 / V27 hand
+the bare word \"error\" to VL-CATCH-ALL-ERROR-MESSAGE and to *error* for
+(error \"msg\"), and warn [error-message-lost] once; the other dialects keep
+the message."
+  (let ((form "(vl-catch-all-error-message (vl-catch-all-apply (function error) (list \"msg-a\")))"))
+    (let* ((clautolisp.autolisp-runtime:*error-message-lost-warned* nil)
+           (out (make-string-output-stream))
+           (value (let ((*error-output* out))
+                    (list (%ee form :bricscad-v25) (%ee form :bricscad-mac-v26))))
+           (text (get-output-stream-string out)))
+      (is (equal '("error" "error")
+                 (mapcar #'autolisp-string-value value)))
+      (is (search "[error-message-lost]" text))
+      (is (= 1 (loop :with tag := "[error-message-lost]"
+                     :for start := (search tag text) :then (search tag text :start2 (1+ start))
+                     :while start :count t))
+          "warned once per run: ~S" text))
+    (let ((*error-output* (make-broadcast-stream)))
+      (dolist (d '(:autocad-2022 :clautolisp :strict))
+        (is (equal "msg-a" (autolisp-string-value (%ee form d)))
+            "~S keeps the message" d)))))
+
 ;;; --- vl-exit-with-error / -value outside a VLX ----------------------
 ;;;
 ;;; vl-exit-with-error-leaks-host-condition. With no separate-namespace

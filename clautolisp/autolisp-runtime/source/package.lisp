@@ -437,6 +437,8 @@
    #:printer-explicit-nil-file-action
    #:*printer-nil-file-warned*
    #:*errno-setvar-warned*
+   #:emit-error-message-lost-warning
+   #:*error-message-lost-warned*
    ;; encoding-replacement-character-option: the replacement policy and its
    ;; `[encoding-replacement]' notice.
    #:parse-encoding-replacement

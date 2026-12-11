@@ -9540,6 +9540,19 @@ When defined, handles errors signaled to the AutoLISP environment.
 *** Recovery and Handling
 Typical uses include restoring system variables, cleanup, and filtering cancel messages.
 
+Measured on AutoCAD 2022 (accoreconsole), BricsCAD V25 / V27 (Windows) and
+V26 (macOS), =probes/error-processing/probe-error-handler.lsp=
+(~issues/closed/error-processing-per-dialect.issue~):
+
+- ~*error*~ runs BEFORE the stack unwinds: a handler local to a command, or
+  bound in a sub-function, is the one called, and it sees the locals of the
+  function where the error happened (P1-P4, P8).
+- An error caught by ~vl-catch-all-apply~ never reaches ~*error*~ (P5).
+- An error raised INSIDE ~*error*~ aborts the handler: the rest of its body
+  does not run (P6B, P6C, 2026-12-11, every product).
+- ~(exit)~ calls ~*error*~ with "quit / exit abort" (AutoCAD localises it);
+  ~vl-exit-with-error~ outside a VLX does not call it (P9, P10).
+
 *** Compatibility
 Central across AutoCAD-compatible behavior; also documented by BricsCAD.
 
@@ -9638,8 +9651,9 @@ for any runtime error, ~*error*~ handlers run, and ~vl-catch-all-apply~ traps
 it as a catch-all error object.
 
 Neither vendor documents this function, but BricsCAD provides it (see
-/Tested Behaviour/), and the message of the error it signals is the text of
-~message~. AutoCAD has none: resolving the symbol fails with "no function
+/Tested Behaviour/). The message is LOST there: the error reaches
+~vl-catch-all-error-message~ and ~*error*~ as the bare word "error", whatever
+~message~ was. AutoCAD has none: resolving the symbol fails with "no function
 definition: ERROR" -- an error raised while resolving the operator, which can
 escape ~vl-catch-all-apply~. Code that must also run on AutoCAD raises with an
 operation that fails on every host instead (alfe's CAD-side runtime defines
@@ -9659,7 +9673,18 @@ Aborts the running evaluation; ~*error*~ handlers may run.
   :   (vl-catch-all-apply (function (lambda () (error "How do you do"))) nil))
   : => "How do you do"
   It is assumed present in the other BricsCAD versions and platforms; the
-  BricsCAD Developer Reference (V22-V25) has no page for it.
+  BricsCAD Developer Reference (V22-V25) has no page for it. Every probe
+  since disagrees on the message (below); this REPL reading is the only one
+  that showed it.
+- BricsCAD V25 and V27 / Windows, V26 / macOS: the message is the bare word
+  "error". =probe-error-function.lsp= (catch-all message of
+  ~(error "clal-error-probe-marker")~ and of a symbol argument: "error",
+  2026-10-24 to 2026-12-10, Windows and macOS runs under =probe-results/=);
+  =probes/error-processing/probe-error-handler.lsp= P12 / P12B (2026-11-03,
+  2026-12-11): ~(error "msg")~ inside a command run from a script gives
+  "error" both to ~vl-catch-all-error-message~ and to the command's local
+  ~*error*~. ~(error)~ with no argument: "too few / too many arguments at
+  [error]".
 - BricsCAD V25 / Windows (job 17033123930) and V26 / macOS (job 17034595786):
   the encoding probe reports =error-primitive.bound = yes=.
 - AutoCAD 2022 / Windows: no ~error~ function. The deported loader failed with
@@ -9678,9 +9703,11 @@ Aborts the running evaluation; ~*error*~ handlers may run.
 clautolisp implementation deviation -- not part of the normative
 specification above.
 
-clautolisp provides ~error~ as a builtin under every dialect, with BricsCAD's
-semantics: the message of the error it signals is the text of ~message~. It
-is a BricsCAD operator (chapter 25, case 1, extension) that clautolisp also
+clautolisp provides ~error~ as a builtin under every dialect. The message of
+the error it signals is the text of ~message~, except under ~--dialect
+bricscad~, which signals "error" as BricsCAD does and says so once per run
+(~[error-message-lost]~, ~issues/closed/error-processing-per-dialect.issue~).
+It is a BricsCAD operator (chapter 25, case 1, extension) that clautolisp also
 adopts as its own extension: a call emits the once-per-session
 ~[vendor-operator]~ notice (~ERROR is a BricsCAD-only operator~) under
 ~--autocad~ and ~--strict~, and is silent under ~--bricscad~, ~--clautolisp~

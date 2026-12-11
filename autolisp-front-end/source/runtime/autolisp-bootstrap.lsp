@@ -675,10 +675,14 @@
 ;;; every host alfe drives. It is what alfe's own CAD-side code raises with,
 ;;; and what portable user code can raise with, instead of ERROR:
 ;;;
-;;; - ERROR is a BricsCAD operator (undocumented; V26 verified by pjb,
-;;;   2026-10-15) that clautolisp provides too: where (type error) is SUBR,
-;;;   alfe-error calls ERROR on MSG, and every handler gets MSG verbatim. Tested
-;;;   by TYPE, not by atoms-family, so a user's (defun error ...) is never
+;;; - ERROR is a BricsCAD operator (undocumented) that clautolisp provides
+;;;   too, but BricsCAD V25 / V26 / V27 DROP its message: every handler gets
+;;;   the bare word "error" (error-processing-per-dialect, 2026-12-11), and
+;;;   clautolisp --dialect bricscad does the same. So alfe-error calls ERROR
+;;;   on MSG only where (type error) is SUBR AND a trial call keeps its
+;;;   message (clautolisp outside --dialect bricscad); there every handler
+;;;   gets MSG verbatim. Elsewhere it takes the AutoCAD way below. Tested by
+;;;   TYPE, not by atoms-family, so a user's (defun error ...) is never
 ;;;   called, and an AutoCAD without ERROR never resolves the symbol as a
 ;;;   function (reading an unbound variable is nil, not an error).
 ;;; - AutoCAD has no ERROR, and alfe does NOT define one there: other code
@@ -703,7 +707,10 @@
 ;;; never returns.
 (defun alfe-error (alfe--msg / *AUTOLISP-WARN-OUT-OF-DIALECT*)
   (setq alfe--msg (autolisp-str alfe--msg))
-  (if (= (type error) 'SUBR)
+  (if (and (= (type error) 'SUBR)
+           (= (vl-catch-all-error-message
+               (vl-catch-all-apply 'error (list "alfe-error-keeps-message")))
+              "alfe-error-keeps-message"))
     (error alfe--msg))
   (itoa alfe--msg)
   (/ 1 0)

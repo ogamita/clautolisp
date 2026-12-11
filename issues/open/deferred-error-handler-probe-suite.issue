@@ -1,0 +1,35 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-error-handler-probe-suite -- run probe-error-handler.lsp as a regular probe suite
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: deferred-dialect-warning-rules-section-7
+#+BRANCH: -
+#+DATE: 2026-12-11
+
+Split out of =issues/closed/error-processing-per-dialect.issue= (section
+5.4). Case numbers are those of
+=probes/error-processing/probe-error-catalogue.lsp=; full rows in
+=probes/error-processing/results/catalogue-divergences.org= and
+=clautolisp-vs-vendors.org=. Vendors: AutoCAD 2022 accoreconsole, BricsCAD
+V25 Windows and V26 macOS (2026-11-03). clautolisp column re-measured on
+2.4.52 (2026-12-11) where the case needs no drawing; "to measure" elsewhere.
+
+How each dialect answers, and when a dialect warning is due, follows the
+rules of section 7 of the parent ticket, which pjb is revising in
+=deferred-dialect-warning-rules-section-7.issue=: settle that first.
+
+* Why
+
+=probes/error-processing/probe-error-handler.lsp= needs one script line
+per command (C:P1 .. C:P14, P6B, P6C, P12B): its point is to run each
+command at TOP LEVEL, where *error* is called, not under the
+vl-catch-all-apply of the probe harness. It is run by hand
+(run-windows.sh, run-bricscad-macos.sh; on 2026-12-11 by a scheduled task
+on the Windows host).
+
+* To do
+
+Give probes/scripts/run-probes.sh a way to append script lines per suite
+(a manifest field, or a companion .scr), so this suite runs in CI on every
+product and its log is committed under probe-results/ like the others.

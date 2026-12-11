@@ -1,0 +1,42 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-error-catalogue-system -- system, COM, registry and DCL calls: nil vs error per dialect
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: deferred-dialect-warning-rules-section-7
+#+BRANCH: -
+#+DATE: 2026-12-11
+
+Split out of =issues/closed/error-processing-per-dialect.issue= (section
+2.2-2.5 and 3). Case numbers are those of
+=probes/error-processing/probe-error-catalogue.lsp=; full rows in
+=probes/error-processing/results/catalogue-divergences.org= and
+=clautolisp-vs-vendors.org=. Vendors: AutoCAD 2022 accoreconsole, BricsCAD
+V25 Windows and V26 macOS (2026-11-03). clautolisp column re-measured on
+2.4.52 (2026-12-11) where the case needs no drawing; "to measure" elsewhere.
+
+How each dialect answers, and when a dialect warning is due, follows the
+rules of section 7 of the parent ticket, which pjb is revising in
+=deferred-dialect-warning-rules-section-7.issue=: settle that first.
+
+* Cases
+
+| # | expression | AutoCAD-2022 | BricsCAD | clautolisp |
+|---+---+---+---+---|
+| 217 | =(vl-symbol-value nil)= | error | nil | error, both dialects |
+| 335 | =(getvar nil)= | error | nil | error, both dialects |
+| 213, 214 | =(boundp 1)= and another non-symbol | see catalogue | | error |
+| 227 | =(function undefined-fn)= | the symbol | error | the symbol, both dialects |
+| 228 | =(vl-acad-defun 'undefined-fn)= | 2095 | T | error: clautolisp wants 2 arguments |
+| 260 | vl-bt return value | nil | a value | to measure |
+| 415, 416, 427, 442 | vlax-property-available-p etc. without COM (accoreconsole) | error | nil | not meaningful: accoreconsole has no COM |
+| 486, 488, 490, 491 | vl-registry-read bad root, startapp nil, vl-bb-ref nil, vl-doc-ref nil | error | nil | to measure |
+| 498, 504 | grtext -99, vl-get-resource of a missing name | nil | a value | to measure |
+| 473-483 | DCL calls with no active dialog | nil | nil | error (set_tile: "no DCL dialog is currently active"); done_dialog 1 |
+
+(setvar range, cases 339-344, is settled: clautolisp now refuses what
+both vendors refuse.)
+
+* To do
+
+The DCL rows first: both vendors answer nil, clautolisp signals.

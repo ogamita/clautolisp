@@ -1,10 +1,10 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: error-processing-per-dialect -- how *error*, exit, catch-all and failing builtins differ between AutoCAD and BricsCAD
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P1
 #+TYPE: divergence-cat
 #+DEPENDS: -
-#+BRANCH: -
+#+BRANCH: error-processing-per-dialect
 #+DATE: 2026-11-03
 
 * Why
@@ -345,3 +345,58 @@ The data dialect warning should help them detect these cases.
 | 2.6     | no change (just ensure the value dialect warning as for the others)                       |
 | 2.7     | same as BricsCAD-V26 macOS, but we may have an option to generate a replacement character |
 
+
+* Resolution -- clautolisp / alfe 2.4.52, 2026-12-11
+
+The mechanism rows of section 1 were re-measured on 2026-12-11 (AutoCAD
+2022 accoreconsole, BricsCAD V25 and V27 fr_FR, Windows), with three new
+commands in probe-error-handler.lsp (P6B, P6C, P12B):
+
+- P6 was a probe artefact. Its second error, (strcat msg nil), is no error
+  on BricsCAD (catalogue case 95: nil). With (car 1) or (/ 1 0) inside
+  *error*, BricsCAD aborts the handler exactly like AutoCAD. clautolisp
+  already did so in every dialect; now tested
+  (error-inside-error-handler-aborts-the-handler) and written in the spec's
+  *error* entry, with the other mechanism rows (P1-P5, P8-P10).
+- P12 holds on V25 and V27 as on V26: (error "msg") reaches both
+  VL-CATCH-ALL-ERROR-MESSAGE and *error* as the bare word "error" (a symbol
+  argument too). The committed probe-error-function results, Windows and
+  macOS, agree; pjb's 2026-10-15 REPL reading on V26 macOS is the only one
+  that showed the message. Modelled: feature row :error-message-lost
+  (bricscad); under --dialect bricscad ERROR signals "error" and warns
+  [error-message-lost] once per run; the other dialects keep the message.
+  Spec ERROR entry corrected. Test error-message-per-dialect.
+  Consequence found by the alfe suite: alfe-error, alfe's portable raise,
+  called ERROR wherever (type error) is SUBR, believing BricsCAD kept the
+  message, so on a real BricsCAD every alfe runtime failure reached user
+  handlers as "error". It now calls ERROR only when a trial call keeps the
+  message, and otherwise raises with (itoa MSG), whose message quotes MSG,
+  as on AutoCAD; the [error-message-lost] notice honours
+  *AUTOLISP-WARN-OUT-OF-DIALECT*, which alfe-error binds to nil.
+- P11 (COMMAND refusing input) needs the host command layer to report a
+  refused token: deferred-error-catalogue-command.
+- P1F is not characterised (2.8): deferred-autocad-function-lambda-variable-call.
+
+Already settled before this branch: LOAD / ARXLOAD with ONFAILURE per
+vendor (3.6; sunset campaign B6 / B7), the integer rows of 2.6
+(numeric-edges-vendor-divergences, 2.4.51), the integers TYPE could not
+name, setvar out of range (now refused like the vendors), the encoding
+rows of 2.7 (encoding-replacement-character-option).
+
+The catalogue families are split into their own tickets, each with the
+clautolisp column re-measured on 2.4.52 where no drawing is needed:
+
+- deferred-error-catalogue-lists (2.2, 2.3; host messages leaking from
+  APPLY / FOREACH on a dotted list);
+- deferred-error-catalogue-strings-numbers (2.2, 2.3, 3.3-3.5);
+- deferred-error-catalogue-geometry-entities (curves, entmake / entmod,
+  tables, osnap, trans, ssget);
+- deferred-error-catalogue-command (P11, P13, command-s errors);
+- deferred-error-catalogue-system (vl-symbol-value / getvar nil, COM,
+  registry, DCL with no dialog);
+- deferred-vendor-crash-diagnostics (2.1, 3.8);
+- deferred-autocad-function-lambda-variable-call (P1F, 2.8);
+- deferred-error-handler-probe-suite (5.4).
+
+The warning policy of section 7 stays with pjb in
+deferred-dialect-warning-rules-section-7; the family tickets depend on it.

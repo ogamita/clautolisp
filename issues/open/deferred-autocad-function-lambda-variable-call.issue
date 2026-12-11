@@ -1,0 +1,36 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-autocad-function-lambda-variable-call -- AutoCAD: a (function (lambda ...)) value called through a variable
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: deferred-dialect-warning-rules-section-7
+#+BRANCH: -
+#+DATE: 2026-12-11
+
+Split out of =issues/closed/error-processing-per-dialect.issue= (section
+1 (P1F) and 2.8). Case numbers are those of
+=probes/error-processing/probe-error-catalogue.lsp=; full rows in
+=probes/error-processing/results/catalogue-divergences.org= and
+=clautolisp-vs-vendors.org=. Vendors: AutoCAD 2022 accoreconsole, BricsCAD
+V25 Windows and V26 macOS (2026-11-03). clautolisp column re-measured on
+2.4.52 (2026-12-11) where the case needs no drawing; "to measure" elsewhere.
+
+How each dialect answers, and when a dialect warning is due, follows the
+rules of section 7 of the parent ticket, which pjb is revising in
+=deferred-dialect-warning-rules-section-7.issue=: settle that first.
+
+* Measured
+
+- P1F, loaded code: (p2-transaction (function (lambda () ...))) where the
+  callee does (f): AutoCAD 2022 "fonction incorrecte: (quote #<SUBR @...
+  -lambda->)"; BricsCAD works.
+- Catalogue 241, 250: a LAMBDA value created by EVAL of a READ form,
+  called through a variable or MAPCAR: AutoCAD "fonction incorrecte:
+  #<SUBR -lambda->"; BricsCAD works.
+- A plain (lambda ...) in a loaded file worked on AutoCAD (P1, P2).
+
+* To do
+
+Characterise it with a loaded-code probe (which forms fail: FUNCTION vs
+QUOTE vs bare LAMBDA, called as (f), via APPLY, via MAPCAR) before
+modelling anything. The parent ticket says: do not model it without that.

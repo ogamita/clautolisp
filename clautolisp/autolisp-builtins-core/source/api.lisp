@@ -5022,6 +5022,14 @@ two answers are not portable.~%"
            (t
             (format nil "~A" message-or-string)))))
     (declare (ignore details))
+    ;; BricsCAD V25 / V26 / V27 drop the message: VL-CATCH-ALL-ERROR-MESSAGE
+    ;; and *error* both see the bare word "error" (probe-error-handler P12 /
+    ;; P12B, error-processing-per-dialect).
+    (when (ignore-errors
+           (clautolisp.autolisp-reader:dialect-feature-for
+            (current-evaluation-dialect) :error-message-lost))
+      (clautolisp.autolisp-runtime:emit-error-message-lost-warning message)
+      (setf message "error"))
     (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
      :user-error
      "~A"

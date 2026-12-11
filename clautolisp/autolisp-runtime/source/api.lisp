@@ -3569,6 +3569,30 @@ PORTABILITY-WARNING-MODE: `:error' signals instead of printing."
           (setf *errno-setvar-warned* t)
           (format *error-output* "~&~A~%" message))))))
 
+(defvar *error-message-lost-warned* nil
+  "True once EMIT-ERROR-MESSAGE-LOST-WARNING has printed in this run.")
+
+(defun emit-error-message-lost-warning (message)
+  "Emit `[error-message-lost]' for (error MESSAGE) under a dialect where ERROR
+drops its message (BricsCAD): once per run. Honours the dialect's
+PORTABILITY-WARNING-MODE: `:error' signals instead of printing. Silenced by
+*AUTOLISP-WARN-OUT-OF-DIALECT* = NIL (alfe's portable raise binds it)."
+  (unless (%warn-out-of-dialect-p (ignore-errors (current-evaluation-context)))
+    (return-from emit-error-message-lost-warning nil))
+  (let* ((dialect (ignore-errors (current-evaluation-dialect)))
+         (mode (or (and dialect
+                        (ignore-errors
+                         (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                          dialect)))
+                   :warn))
+         (text (%portability-diagnostic
+                "error-message-lost" (%portability-warning-location nil) message)))
+    (when (eq mode :error)
+      (signal-autolisp-runtime-error :non-portable-construct "~A" text))
+    (unless *error-message-lost-warned*
+      (setf *error-message-lost-warned* t)
+      (format *error-output* "~&~A~%" text))))
+
 (defun emit-setvar-readback-warning (name given stored bits)
   "Emit `[setvar-readback-differs]': BricsCAD accepted (setvar NAME GIVEN)
 but the variable, BITS wide, holds STORED. Each time; honours the dialect's

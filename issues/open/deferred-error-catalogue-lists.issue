@@ -1,0 +1,43 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-error-catalogue-lists -- list functions on improper lists and non-lists, per dialect
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: divergence
+#+DEPENDS: deferred-dialect-warning-rules-section-7
+#+BRANCH: -
+#+DATE: 2026-12-11
+
+Split out of =issues/closed/error-processing-per-dialect.issue= (section
+2.2, 2.3 and 3). Case numbers are those of
+=probes/error-processing/probe-error-catalogue.lsp=; full rows in
+=probes/error-processing/results/catalogue-divergences.org= and
+=clautolisp-vs-vendors.org=. Vendors: AutoCAD 2022 accoreconsole, BricsCAD
+V25 Windows and V26 macOS (2026-11-03). clautolisp column re-measured on
+2.4.52 (2026-12-11) where the case needs no drawing; "to measure" elsewhere.
+
+How each dialect answers, and when a dialect warning is due, follows the
+rules of section 7 of the parent ticket, which pjb is revising in
+=deferred-dialect-warning-rules-section-7.issue=: settle that first.
+
+* Cases
+
+| # | expression | AutoCAD-2022 | BricsCAD | clautolisp 2.4.52 |
+|---+---+---+---+---|
+| 152 | =(last '(1 . 2))= | error "liste incorrecte" | 1 | error, both dialects |
+| 160 | =(append '(1 . 2) '(3))= | error | (1 3) | error, both dialects |
+| 159 | =(append '(1) 2)= | error | error | (1 . 2): no error |
+| 172 | =(apply '+ '(1 . 2))= | error | 1 | error, with the HOST message "Attempt to use VALUES-LIST on a dotted list" |
+| 180 | =(subst 1 2 3)= | error | 3 | 3, both dialects |
+| 195, 196 | =(foreach x 1 x)=, =(foreach x '(1 . 2) x)= | error | 1 | error; 196 with the HOST message "The value 2 is not of type LIST" |
+| 149 | =(nth 1.5 '(1 2))= | error (fixnump) | 2 (index truncated) | error |
+| 157 | =(reverse '(1 . 2))= | error "liste incorrecte: 2" | CRASH, see deferred-vendor-crash-diagnostics | error |
+
+* To do
+
+1. Measure the clautolisp column under --dialect autocad / bricscad.
+2. Model the BricsCAD answers under --dialect bricscad (with the warning
+   section 7 decides), the AutoCAD errors under --dialect autocad.
+3. (append '(1) 2): both vendors signal; clautolisp must too.
+4. Errors that carry the HOST Lisp's message (172, 196) must be AutoLISP
+   errors with an AutoLISP message, in every dialect.
+5. Tests in autolisp-builtins-core/tests, one per row.

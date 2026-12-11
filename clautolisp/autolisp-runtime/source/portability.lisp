@@ -414,6 +414,35 @@ notice only says that no vendor guarantees it."
    ("Bricsys: ERRNO system variable" . "https://help.bricsys.com/en-us/document/system-variable-reference/e/errno-system-variable")))
 
 (register-dialect-warning
+ :tag "error-message-lost"
+ :title "ERROR's message, lost on BricsCAD"
+ :kind :portability
+ :message "(error ~S) reports only \"error\" on BricsCAD: VL-CATCH-ALL-ERROR-MESSAGE and *error* never see the message; AutoCAD has no ERROR function"
+ :arguments "the message given to ERROR"
+ :example ": [error-message-lost] in C:RUN: (error \"no layer\") reports only \"error\" on BricsCAD: VL-CATCH-ALL-ERROR-MESSAGE and *error* never see the message; AutoCAD has no ERROR function"
+ :dialects
+ "BricsCAD has an undocumented ERROR function, but the message it is
+given does not survive: (error \"msg\") reaches VL-CATCH-ALL-ERROR-MESSAGE
+and the *error* handler as the bare word \"error\", on BricsCAD V25 and
+V27 (Windows) and V26 (macOS), inside a command run from a script
+(probe-error-handler.lsp, P12 and P12B). AutoCAD 2022 has no ERROR: the
+call is \"no function definition: ERROR\".
+
+Under --dialect bricscad clautolisp signals with the message \"error\",
+as BricsCAD does, and says so once per run. Everywhere else the message
+is kept (ERROR there is already flagged by [vendor-operator] under
+--dialect autocad and --strict); --clautolisp and --lax are silent."
+ :rationale
+ "A program that reports its failures with ERROR shows the user nothing
+on BricsCAD and stops with an undefined-function error on AutoCAD. The
+portable spelling is a user function that prints the message and calls
+(exit), or VL-EXIT-WITH-ERROR inside a separate-namespace VLX."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/error-processing-per-dialect.issue")
+   ("clautolisp: the measurement" . "probes/error-processing/probe-error-handler.lsp")
+   ("clautolisp: emitted by" . "clautolisp/autolisp-builtins-core/source/api.lisp, the ERROR builtin")))
+
+(register-dialect-warning
  :tag "setvar-readback-differs"
  :title "SETVAR value the system variable cannot hold"
  :kind :portability
