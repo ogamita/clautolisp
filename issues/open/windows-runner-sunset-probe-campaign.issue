@@ -441,8 +441,8 @@ artefacts. Folded into the spec's READ, PRIN1 and SETVAR "Tested Behaviour".
 - B3: clautolisp read 1e3 / 1E+03 as SYMBOLS (both products: 1000.0), kept
   the backslash of octal and unknown escapes (both decode / drop it), and
   PRIN1 wrote control characters raw (both escape them): FIXED in 2.3.76.
-  Left (READ ".5", the per-product readings):
-  issues/open/reader-printer-vendor-divergences.issue.
+  The rest (READ ".5", the per-product readings): modelled in 2.4.50,
+  issues/closed/reader-printer-vendor-divergences.issue.
 - B4: AutoCAD refuses out-of-range values (ERRNO 22) and bad types (87),
   BricsCAD refuses or wraps to 16 bits with ERRNO 0; both use ERRNO 20 for a
   read-only name, return the value given, accept a symbol name. clautolisp

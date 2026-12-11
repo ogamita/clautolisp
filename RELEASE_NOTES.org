@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.49 / alfe 2.4.49 /
-read-autolisp 2.4.49). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.50 / alfe 2.4.50 /
+read-autolisp 2.4.50). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -119,6 +119,17 @@ BricsCAD V27 does (it was a one-argument stub returning nil);
 LWPOLYLINE are exact (=vla-getboundingbox= too). The probe suite no
 longer calls =startapp= on a missing program on Windows, where BricsCAD
 answers with a modal alert that hangs an unattended run.
+2.4.50: under the AutoCAD and BricsCAD dialects READ and LOAD read as the
+products do: =.5= is a read error and =+.5= is not a real; AutoCAD ends a
+symbol at its first dot (=a.b= is =A=) and skips a leading block comment;
+an escaped NUL ends the string (AutoCAD) or zero-fills the rest of it
+(BricsCAD); a bare =\u= escape is "uu" (AutoCAD) or "U" (BricsCAD). On
+Windows, =chr= of an astral code keeps its low 16 bits (and, on BricsCAD,
+=vl-list->string=). The strict, clautolisp and lax dialects keep the
+lenient reading. =equal='s fuzz: a negative fuzz works as its magnitude, a
+non-number fuzz (nil included) is an error, and under AutoCAD the bound is
+strict. =rem= is vendor-verified unchanged. New probe suite
+=language-parity=.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

@@ -693,6 +693,11 @@ the reader and the arithmetic PRODUCE, so a 32-bit dialect never makes one."
 (clautolisp.autolisp-reader:install-reader-integer-bits-resolver
  (lambda () (current-integer-bits)))
 
+;;; ... and reads string literals the way the active dialect's product does
+;;; (a NUL made by an escape, a bare \u escape).
+(clautolisp.autolisp-reader:install-reader-dialect-resolver
+ (lambda () (ignore-errors (current-evaluation-dialect))))
+
 (defun current-evaluation-dialect-name (&optional (context (current-evaluation-context)))
   "The keyword name of the active dialect (:strict, :autocad-2026,
 :bricscad-v26, :clautolisp, :lax, ...), or NIL when it cannot be

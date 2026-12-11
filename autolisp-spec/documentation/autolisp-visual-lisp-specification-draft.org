@@ -2931,6 +2931,22 @@ None.
 - [equal (AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-7E85CB8F-B4DA-42F3-ABD3-89342A11EF9B.htm)
 - Status: documented (Phase 3 body fill).
 
+*** Tested Behaviour (probe language-parity, 2026-12-11)
+AutoCAD 2022 (accoreconsole) and BricsCAD V25 (Windows):
+- The fuzz applies to every numeric leaf: list elements, point coordinates,
+  nested lists, both halves of a dotted pair. Structure and length stay
+  strict: ~(equal '(1.0 2.0) '(1.0 2.0 3.0) 0.1)~ is ~nil~.
+- A negative fuzz works as its magnitude: ~(equal 1.0 1.05 -0.1)~ and
+  ~(equal 1 1 -1)~ are ~T~ on both.
+- A supplied fuzz must be a number: ~nil~, a string or a symbol is a
+  bad-argument error on both ("numberp: nil" / "bad argument type <NIL>").
+- A 0 fuzz is ordinary ~equal~: ~(equal 1 1.0 0)~ is ~T~.
+- The bound differs: AutoCAD requires |a-b| below the fuzz (~(equal 1 2 1)~,
+  ~(equal 1.0 1.5 0.5)~ are ~nil~), BricsCAD accepts |a-b| equal to it (~T~).
+clautolisp (2.4.50) follows both, with the strict bound under the AutoCAD
+dialects (feature row ~:equal-fuzz-strict-bound~);
+issues/closed/equal-list-fuzz.issue.
+
 #+LATEX: \newpage
 
 ** The Comparison Operators =, /=, <, <=, >, >=
@@ -8855,15 +8871,15 @@ is handled differently by every engine tested:
 | Engine                             | leading LINE comment (`;`)   | leading BLOCK comment          |
 |------------------------------------+-------------------------------+---------------------------------|
 | BricsCAD (V25 Windows, V26 macOS)  | returns `NIL`                 | returns `NIL`                  |
-| AutoCAD 2022 (Windows)             | skips it, returns the object  | returns `NIL`                  |
+| AutoCAD 2022 (Windows)             | skips it, returns the object  | skips it, returns the object (probe, 2026-11-17) |
 | clautolisp (its own default)       | skips it, returns the object  | skips it, returns the object   |
 
 (the BLOCK-comment column is the `;| ... |;` form)
 
-So BricsCAD returns `NIL` the instant the first non-blank thing its
-reader meets is any comment, of either kind, before any real object.
-AutoCAD only does that for a *block* comment — a leading line comment
-is skipped exactly like `load` would skip it. clautolisp's own reader
+So BricsCAD V25 / V26 return `NIL` the instant the first non-blank thing
+their reader meets is any comment, of either kind, before any real object.
+AutoCAD 2022 skips both kinds: the block-comment `NIL` first reported for
+it was not reproduced by the probe, where `(read ";| c |; 3")` is 3. clautolisp's own reader
 is uniformly lenient for both. (Trailing comments — after the first
 object, or between repeated `read` calls on one string — are not
 characterized here.)
@@ -8875,9 +8891,9 @@ ch. 25) wherever the effective behavior is a hazard on a real engine:
 
 - `--dialect bricscad`: returns `NIL` for a leading comment of either
   kind (matching real BricsCAD exactly) and warns for both.
-- `--dialect autocad`: skips a leading line comment silently (matches
-  real AutoCAD and clautolisp's own default); returns `NIL` and warns
-  for a leading block comment (matching real AutoCAD).
+- `--dialect autocad`: skips a leading comment of either kind silently
+  (matches real AutoCAD 2022 and clautolisp's own default; 2.4.50 --
+  before, a leading block comment returned `NIL` and warned).
 - `--strict`: keeps clautolisp's lenient skip-and-return behavior for
   both kinds, but warns for both — strict names no vendor, and at
   least one real engine disagrees either way.
@@ -8927,10 +8943,16 @@ two tokens; but a block comment BEFORE the token, =(read ";| c |; 3")=, gives
 *** clautolisp: READ
 Exponent reals without a dot (1e3) are reals, octal escapes are decoded and
 any other unknown escape drops its backslash, in every dialect, as both
-products (2.3.76; before: a symbol, and the backslash kept). The product
-differences above -- ".5" accepted as 0.5, the AutoCAD readings of +.5,
-1.5.2, a.b and a leading block comment, \u and \0 -- are not modelled yet:
-issues/open/reader-printer-vendor-divergences.issue.
+products (2.3.76; before: a symbol, and the backslash kept). Since 2.4.50
+the product differences above are modelled under the vendor dialects (the
+feature-matrix rows :real-needs-integer-part, :symbol-ends-at-dot,
+:string-nul, :string-escape-bare-u), for READ and LOAD alike: ".5" is a read
+error, "+.5" is the symbol + (AutoCAD) or +.5 (BricsCAD), AutoCAD ends a
+symbol at its first dot, "A\0B" is "A" (AutoCAD) or "A" NUL NUL (BricsCAD),
+"A\u0041B" is "Auu0041B" / "AU0041B", and AutoCAD skips a leading block
+comment. The vendor-neutral dialects (strict, clautolisp, lax) keep the
+lenient reading: ".5" and "+.5" are reals, "a.b" one symbol, "A\0B" three
+characters.
 
 #+LATEX: \newpage
 

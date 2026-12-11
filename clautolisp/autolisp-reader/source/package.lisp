@@ -10,6 +10,7 @@
    #:reader-options-integer-bits
    #:autolisp-dialect-integer-bits
    #:install-reader-integer-bits-resolver
+   #:install-reader-dialect-resolver
    #:reader-options-extended-string-escapes-p
    #:reader-options-canonical-case
    #:reader-options-lone-cr-in-string

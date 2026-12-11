@@ -50,6 +50,7 @@ probe-pending-divergences.lsp cad-probe-run-pending-divergences-probes
 probe-vle.lsp                 cad-probe-run-vle-probes
 probe-numeric-edges.lsp       cad-probe-run-numeric-edges-probes
 probe-reader-printer.lsp      cad-probe-run-reader-printer-probes
+probe-language-parity.lsp     cad-probe-run-language-parity-probes
 probe-setvar-edges.lsp        cad-probe-run-setvar-edges-probes
 probe-sysvar-flags.lsp        cad-probe-run-sysvar-flags-probes
 probe-ssget-window-crossing.lsp cad-probe-run-ssget-window-crossing-probes
