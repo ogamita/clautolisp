@@ -1379,11 +1379,16 @@ in-use dialogs."
                    (opened (second (member "/i" argv :test #'string=))))
               (is (string= "/usr/bin/true" (first argv)))
               (is (member "/i" argv :test #'string=))
-              (is (search (namestring workdir) opened)
-                  "the drawing handed to the CAD is not in this run's workdir: ~S"
-                  opened)
-              (is (probe-file opened)
-                  "the drawing handed to the CAD does not exist: ~S" opened))
+              ;; Compared as truenames, inside the workdir: on MS-Windows the
+              ;; drawing's path carries a drive the temporary workdir's
+              ;; namestring may not, and on macOS /var is /private/var
+              ;; (alfe-windows-test-portability-remainder).
+              (let ((file (probe-file opened)))
+                (is (not (null file)) "the drawing handed to the CAD does not exist: ~S" opened)
+                (when file
+                  (is (uiop:subpathp file (truename workdir))
+                      "the drawing handed to the CAD is not in this run's workdir: ~S"
+                      opened))))
             (let ((argv (alfe.backend.autocad:build-launch-argv
                          with-acc protocol :mode :batch
                          :dwg (namestring
@@ -2737,10 +2742,16 @@ ignores the polite signal. `uiop:wait-process' would block here for as
 long as the process chose to live — which on Windows is what froze alfe
 in shutdown and hung the whole job.
 
-The child traps SIGTERM and keeps running; the call must still come back
-promptly, and must escalate to :urgent so the process really dies."
+The child ignores the polite stop and keeps running; the call must still
+come back promptly, and must escalate to :urgent so the process really dies.
+Elsewhere a shell traps SIGTERM. On MS-Windows, where a native session may
+have no sh (alfe-windows-test-portability-remainder), the child is ping, in
+System32 on every installation: a console process, which taskkill without
+/F -- uiop's polite terminate -- cannot stop."
   (let ((info (uiop:launch-program
-               (list "sh" "-c" "trap '' TERM; sleep 60")
+               (if (uiop:os-windows-p)
+                   (list "ping" "-n" "61" "127.0.0.1")
+                   (list "sh" "-c" "trap '' TERM; sleep 60"))
                :output nil :error-output nil)))
     (unwind-protect
         (let ((start (get-internal-real-time)))
