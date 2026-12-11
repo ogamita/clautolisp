@@ -2022,6 +2022,45 @@ removes the workdir afterwards (no --keep-workdir)."
     (is (plusp (length workdir)))
     (is (not (uiop:directory-exists-p (uiop:ensure-directory-pathname workdir))))))
 
+(test bricscad-print-command-dwg-wins-over-a-cached-template
+  "The launch argv names the --dwg drawing, not the template the backend had
+already cached -- what DETECT caches from $AUTOLISP_BRICSCAD_TEMPLATE or
+$AUTOLISP_DWG -- even when its directory and its name have spaces
+(alfe-bricscad-ignores-dwg-option: the session ran on Dessin1 while the
+transport reported success). Checked on the real launch seam, the argv
+--print-command prints."
+  (let* ((root (uiop:ensure-directory-pathname
+                (merge-pathnames (format nil "alfe dwg precedence ~D/" (random 1000000))
+                                 (uiop:temporary-directory))))
+         (cached (merge-pathnames "cached template.dwg" root))
+         (requested (merge-pathnames "requested drawing.dwg" root))
+         (binary (%fake-bricscad-binary)))
+    (unwind-protect
+        (progn
+          (touch-file cached "cached")
+          (touch-file requested "requested")
+          (let* ((backend (alfe.backend.bricscad:make-bricscad-backend
+                           :executable-path binary :variant :batch
+                           :template-path (uiop:native-namestring cached)))
+                 (options (make-cli-options :backend :bricscad
+                                            :mode :batch
+                                            :dwg (uiop:native-namestring requested)
+                                            :actions (list (action-eval "(princ)"))))
+                 (stdout (make-string-output-stream))
+                 (code (print-command-plan options backend
+                                           :version-text "0.0.1"
+                                           :stream stdout))
+                 (command (get-output-stream-string stdout)))
+            (is (= 0 code))
+            (is (search "requested drawing.dwg" command)
+                "the --dwg drawing is not on the launch line: ~A" command)
+            (is (search "alfe dwg precedence" command)
+                "the --dwg drawing's directory is not on the launch line: ~A" command)
+            (is (not (search "cached template.dwg" command))
+                "the cached template is still on the launch line: ~A" command)))
+      (ignore-errors (delete-file binary))
+      (uiop:delete-directory-tree root :validate t :if-does-not-exist :ignore))))
+
 (test bricscad-print-command-plan-keep-workdir-leaves-staged-artefacts
   "With --keep-workdir the staged workdir survives, holding the exact
 run.scr and run-common.lsp the printed command refers to."

@@ -200,6 +200,41 @@ foreach ($cad in $cads) {
 }
 
 Write-Host ""
+Write-Host "================ --dwg under --epure: does BricsCAD open the requested drawing?"
+# alfe-bricscad-ignores-dwg-option: the session used to run on Dessin1 while
+# the transport reported success. Without EPURE that was checked natively on
+# 2026-11-16 (pfenny, BricsCAD V25); this row is the same check WITH the
+# EPURE plug-in, on the host that has it. A directory and a name with
+# spaces; the forms come from a file, out of PowerShell's quoting.
+# BricsCAD only: AutoCAD's drawing selection is not this issue's.
+if ($cads -contains 'bricscad') {
+    $dwgDir = Join-Path ([System.IO.Path]::GetTempPath()) 'alfe dwg check'
+    New-Item -ItemType Directory -Force -Path $dwgDir | Out-Null
+    $dwg = Join-Path $dwgDir 'probe drawing.dwg'
+    Copy-Item -Force (Join-Path $PSScriptRoot '..\autolisp-front-end\source\empty.dwg') $dwg
+    $dwgProbe = Join-Path ([System.IO.Path]::GetTempPath()) 'alfe-epure-dwg-probe.lsp'
+    @'
+(princ (strcat "DWGNAME=" (getvar "DWGNAME") "\n"))
+(princ (strcat "DWGPREFIX=" (getvar "DWGPREFIX") "\n"))
+'@ | Set-Content -Path $dwgProbe -Encoding ASCII
+    Write-Host "--- alfe -norc --quiet --bricscad --epure --dwg `"$dwg`" -l $dwgProbe"
+    $out = & $alfe -norc --quiet --bricscad --epure --timeout $bricscadTimeout `
+        --dwg $dwg -l $dwgProbe 2>&1 | Out-String
+    $status = $LASTEXITCODE
+    Write-Host $out
+    $named = $out -match '(?m)^DWGNAME=probe drawing\.dwg\s*$'
+    # The directory's own name, not the whole path: the temporary
+    # directory may come back in its 8.3 short form on one side only.
+    $placed = $out -match '(?m)^DWGPREFIX=.*\\alfe dwg check\\?\s*$'
+    Write-Host "--- exit $status, DWGNAME ok $named, DWGPREFIX ok $placed"
+    $summary += [pscustomobject]@{
+        Label = "--bricscad --epure --dwg (requested drawing)"; Exit = $status
+        Marker = ($named -and $placed) }
+    Get-Process bricscad -ErrorAction SilentlyContinue |
+        ForEach-Object { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
+}
+
+Write-Host ""
 Write-Host "================ experiment: (load control.scr) instead of ._SCRIPT"
 # pjb, 2026-09-25: "perhaps the simplest would be to do (load control)
 # (load run-common) in our run.scr". Nothing is changed in the plug-in to
@@ -286,8 +321,9 @@ foreach ($row in $summary) {
         $installed[$Matches[1]] = $true
     }
 }
+# The --dwg row is a yes/no question too (alfe-bricscad-ignores-dwg-option).
 $bad = @($summary | Where-Object {
     ($_.Label -match '--epure$' -and $_.Exit -eq 0 -and -not $_.Marker) -or
-    ($_.Label -match '^--(\w+) --epure EPURE API' -and $installed[$Matches[1]] -and
+    ($_.Label -match '^--(\w+) --epure (EPURE API|--dwg)' -and $installed[$Matches[1]] -and
      ($_.Exit -ne 0 -or -not $_.Marker)) }).Count
 exit $bad
