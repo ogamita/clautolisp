@@ -1695,9 +1695,7 @@ the table is in the alfe specification, Exit status):
                (with-run-context (options :version version)
                  (%with-error-hook
                    (run-hook :cli-parsed options)
-                   (let ((backend (resolve-backend
-                                   options
-                                   :detect-p (not (cli-options-dry-run-p options)))))
+                   (let ((backend (%resolve-backend-watched options)))
                      ;; The debugger options a CAD backend cannot honour are
                      ;; refused, never silently ignored -- dry run included.
                      (check-debugger-options-for-backend
@@ -1770,7 +1768,7 @@ of the backend's CAD, or of the dialect's product under clautolisp --
 else --dwg. An unknown template fails the run with the templates found
 listed (EX_NOINPUT), and so does a --dwg naming no file under the BricsCAD
 backend, which would otherwise start on the cached template or a new
-drawing, silently (alfe-bricscad-ignores-dwg-option; that issue keeps
+drawing, silently (deferred-alfe-bricscad-ignores-dwg-option; that issue keeps
 AutoCAD's and clautolisp's drawing selection unchanged -- the clautolisp
 engine refuses a missing drawing itself, with the same status)."
   (let ((template (cli-options-template options)))
@@ -1857,6 +1855,59 @@ is EX_CANTCREAT (73) (sysexits-exit-statuses.issue)."
              :message (format nil "cannot create the workdir~@[ ~A~]: ~A"
                               workdir-root condition)))))
 
+(defun check-expression-complete (text &key (source-name "<-x>"))
+  "Signal the reader's :unexpected-eof error when TEXT, an expression sent
+to a CAD as one request, ends inside a list, a string or a comment; return
+T otherwise. The CAD-side reader (autolisp-protocol-remote-read) would wait
+for the rest of such a form until the request timed out (75): PowerShell
+5.1 turns the \"\" of -x '(= \"\" x)' into one \"
+(verify-epure-api-rows-test-unloaded-functions). The clautolisp engine
+refuses the same text at once with EX_DATAERR (65), and so does alfe now,
+before any CAD is started. Any other reader complaint is left to the CAD,
+whose reader is the one that counts."
+  (handler-case
+      (progn
+        (clautolisp.autolisp-runtime:read-runtime-from-string
+         text
+         :options (clautolisp.autolisp-runtime:derive-reader-options-for-dialect
+                   (clautolisp.autolisp-reader:autolisp-dialect-strict)
+                   :source-name source-name))
+        t)
+    (simple-error (condition)
+      (let ((first (first (simple-condition-format-arguments condition))))
+        (if (and (typep first 'clautolisp.autolisp-reader:diagnostic)
+                 (eq :unexpected-eof
+                     (clautolisp.autolisp-reader:diagnostic-code first)))
+            (error condition)
+            t)))))
+
+(defun %check-cad-expressions-complete (backend plan)
+  "Return PLAN, after refusing an :eval action whose text is incomplete
+(a list, string or comment left open) when BACKEND is a CAD's: the
+reader's error ends the run with EX_DATAERR (65), as the clautolisp
+engine ends it, instead of a CAD that waits for the rest of the form
+until the request times out (verify-epure-api-rows-test-unloaded-functions)."
+  (unless (eq (alfe.backend:backend-name backend) :clautolisp)
+    (dolist (action plan)
+      (when (eq (alfe.backend:action-kind action) :eval)
+        (check-expression-complete (alfe.backend:action-payload action)))))
+  plan)
+
+(defun %resolve-backend-watched (options)
+  "RESOLVE-BACKEND -- under the run watchdog in the alfe executable: the
+detection probes install paths, which may sit on a network drive that no
+longer answers (alfe-bricscad-batch-hangs-past-timeout)."
+  (flet ((resolve ()
+           (resolve-backend options
+                            :detect-p (not (cli-options-dry-run-p options)))))
+    (if alfe.backend:*run-watchdog-enabled-p*
+        (progn
+          (alfe.backend:start-run-watchdog)
+          (alfe.backend:watchdog-phase :detect 600)
+          (unwind-protect (resolve)
+            (alfe.backend:stop-run-watchdog)))
+        (resolve))))
+
 (defun run-plan (options backend &key version-text)
   "Drive a real backend through the action plan. Returns the exit code.
 VERSION-TEXT propagates the alfe version string from RUN so backends
@@ -1866,10 +1917,17 @@ engine."
                (cli-options-load-encoding options)
                (cli-options-io-encoding options))
   (let* ((started-at (get-internal-real-time))
+         ;; Every phase of a CAD run is bounded as a whole, in the alfe
+         ;; executable (alfe-bricscad-batch-hangs-past-timeout).
+         (watchdog (and alfe.backend:*run-watchdog-enabled-p*
+                        (not (member (alfe.backend:backend-name backend)
+                                     '(:clautolisp :echo)))
+                        (prog1 (alfe.backend:start-run-watchdog)
+                          (alfe.backend:watchdog-phase :prepare 600))))
          ;; The plan first, before a workdir exists or a CAD is launched: a
          ;; plug-in that cannot build its part of it (EPUREE without ALPM)
          ;; says so at once, not after a two-minute CAD start.
-         (plan (effective-plan options))
+         (plan (%check-cad-expressions-complete backend (effective-plan options)))
          (workdir (%prepare-workdir-or-fail backend (cli-options-workdir options)))
          (session nil)
          (exit-code nil)
@@ -1879,6 +1937,9 @@ engine."
          (alfe.backend:*interrupt-requested* nil)
          (alfe.backend:*forced-shutdown* nil)
          (alfe.backend:*cad-exit-mode* (cli-options-cad-exit options)))
+    ;; The start's own bound (its READY wait) is set by the backend once it
+    ;; knows it; until then, the preparation's.
+    (alfe.backend:watchdog-phase :start 600)
     ;; Everything after the workdir exists is protected: whatever fails --
     ;; a hook, the engine's start, the plan -- the CAD alfe started is shut
     ;; down and the workdir cleaned up (alfe-cad-lifecycle-rules, rule 5).
@@ -1921,6 +1982,12 @@ engine."
            (setf exit-code
              (progn
              (run-hook :engine-started session)
+             ;; An explicit --timeout bounds each request; with none, a
+             ;; running request is kept alive while the CAD lives.
+             (alfe.backend:watchdog-phase
+              :eval (let ((timeout (cli-options-timeout options)))
+                      (and timeout
+                           (* (max 1 (length plan)) (+ timeout 60)))))
              (log-verbose "cli: resolved plan with ~D action~:P" (length plan))
              (loop for action in plan
                    for i from 1
@@ -1996,8 +2063,13 @@ engine."
            (setf completed t))
       ;; Runs on every exit, the start's failures included; never signals:
       ;; a shutdown problem must not hide the error that is unwinding.
-      (setf shutdown-error
-            (%teardown-run options backend workdir session completed)))))
+      (alfe.backend:watchdog-phase
+       :teardown alfe.backend:*watchdog-teardown-bound*)
+      (unwind-protect
+           (setf shutdown-error
+                 (%teardown-run options backend workdir session completed))
+        (when watchdog
+          (alfe.backend:stop-run-watchdog))))))
     ;; Only a run that completed gets here; an error has gone on unwinding.
     (%run-exit-status exit-code shutdown-error)))
 
@@ -2059,7 +2131,8 @@ shutdown's error, or NIL; never signals. COMPLETED is NIL when an error is
 unwinding: a shutdown problem is then only warned about, the run's own
 error being what is reported. The workdir is kept on a shutdown error (its
 evidence) or with --keep-workdir."
-  (let ((shutdown-error nil))
+  (let ((shutdown-error nil)
+        (crash-evidence nil))
     (when session
       (%safe-hook :pre-shutdown session :reason :cli-exit)
       (handler-case (shutdown session :reason :cli-exit)
@@ -2068,11 +2141,24 @@ evidence) or with --keep-workdir."
     (when (and shutdown-error (not completed))
       (format *error-output* "~&alfe: warning: the CAD shutdown after that failure: ~A~%"
               shutdown-error))
+    ;; The CAD is gone: what Windows kept of a crash of it is copied into the
+    ;; workdir, which is then kept. The exit status is not changed
+    ;; (alfe-cad-crash-report-collection).
+    (setf crash-evidence
+          (ignore-errors
+           (alfe.backend:collect-crash-evidence
+            backend workdir
+            :abnormal-p (or (not completed)
+                            shutdown-error
+                            (eq (getf alfe.backend:*recorded-outcome* :status) :aborted)))))
     (ignore-errors (write-cad-log-if-asked options backend workdir))
     (write-cleanup-report-if-asked options workdir shutdown-error)
     (ignore-errors (alfe.dribble:stop-dribble))
+    (when (and crash-evidence (not (cli-options-keep-workdir-p options)))
+      (log-warn "cli: the workdir ~A is kept: it holds the CAD's crash evidence" workdir))
     (handler-case (cleanup-workdir backend workdir
                                    :keep-p (or shutdown-error
+                                               crash-evidence
                                                (cli-options-keep-workdir-p options)))
       (error (condition)
         (log-warn "cli: the workdir ~A could not be removed: ~A" workdir condition)))

@@ -193,9 +193,21 @@
   (setq alfe--acc "")
   (while (not (autolisp-protocol-form-complete-p alfe--acc))
     (setq alfe--line (autolisp-protocol-remote-read-line))
-    (if (= alfe--acc "")
-      (setq alfe--acc alfe--line)
-      (setq alfe--acc (strcat alfe--acc "\n" alfe--line))))
+    (cond
+      ;; A stop (PREPARE-SHUTDOWN, SHUTDOWN, INTERRUPT) while a form is
+      ;; still open: the form is abandoned. Appending the stop line to it,
+      ;; as every other line is, kept the form open for ever -- the stop
+      ;; line comes back on each call -- and the loop never got to restore
+      ;; the session: RESTORE-NOT-ACKNOWLEDGED (AutoCAD), SHUTDOWN-TIMEOUT
+      ;; (BricsCAD) after an -x whose string PowerShell had left open
+      ;; (verify-epure-api-rows-test-unloaded-functions).
+      ((and *AUTOLISP_PROTOCOL_STOP*
+            (= alfe--line "__AUTOLISP_PROTOCOL_STOP__"))
+        (setq alfe--acc alfe--line))
+      ((= alfe--acc "")
+        (setq alfe--acc alfe--line))
+      (T
+        (setq alfe--acc (strcat alfe--acc "\n" alfe--line)))))
   ;; Keep the request's TEXT: the server loop hands it to
   ;; autolisp-eval-request-source with the form, so the CAD reads the
   ;; request as it was written instead of a re-print of it, which kept

@@ -1,5 +1,5 @@
 #+TITLE: Global page heap exposes an AutoCAD startup wide-string over-read
-#+STATUS: NEXT
+#+STATUS: WONTFIX
 #+PRIORITY: P1
 #+TYPE: bug
 #+DEPENDS: vendor-cad-validation
@@ -32,3 +32,18 @@ verify the effective filter in that next capture. Obtain matching Autodesk
 symbols/source if needed to name the startup helper and its input contract.
 Detailed evidence is in
 [[file:../../autolisp-front-end/documentation/epure-autocad-shutdown-offline-analysis.org]].
+
+* Closed as a vendor bug (pjb, 2026-12-11)
+
+The protected access violation under page heap is an over-read in an
+AutoCAD start-up helper (14-byte allocation, 16-byte copy), before Quit and
+before any alfe code runs: Autodesk's.
+Workaround: it only faults with page heap enabled (a diagnostic setting);
+normal runs read the extra bytes without harm, and page heap stays off.
+
+Nothing remains to change in alfe or clautolisp. alfe already contains it
+where it can: the created CAD is identified and ended within the budget,
+and since contract 2 (2026-11-06, alfe-owned-cad-termination-after-recorded-results)
+a native fault after the results are recorded is reported as a diagnostic,
+not a failure. pjb's 2026-11-06 decision stopped the native investigation;
+the evidence above stays as the record if the vendor asks for it.

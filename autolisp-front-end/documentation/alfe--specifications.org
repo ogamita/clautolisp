@@ -930,9 +930,11 @@ identity could not be captured; 6 the CAD process disappeared during the run.
 Selected by =--mode batch= or =BRICSCAD_COM_MODE=off=. Launches a NEW
 =bricscad.exe /Automation <drawing> [/p PROFILE] /b <run.scr>= (the
 =/Automation= switch hides the main frame; it is not COM). =run.scr=, the same
-on every platform: marks its start, saves and zeroes =SECURELOAD=, runs the
-plug-in =:before-load= lines, =(load run-common.lsp)= (which returns when the
-session ends), restores =SECURELOAD=, runs the =:after-load= lines, then
+on every platform: marks its start, appends =<workdir>/...= to
+=TRUSTEDPATHS= (=SECURELOAD= untouched; a refused =SETVAR= is caught), runs
+the plug-in =:before-load= lines, =(load run-common.lsp)= (which returns when
+the session ends), restores =TRUSTEDPATHS= if it changed it, runs the
+=:after-load= lines, then
 =._FILEDIA 0=, closes the active document without saving
 (=vla-close ... :vlax-false=) and =._QUIT _N=. alfe gives the process 20 s to
 exit after =STOPPED=, then terminates it.
@@ -2658,7 +2660,8 @@ Batch engines retain SHUTDOWN/STOPPED, with restoration preceding STOPPING.
 An explicit =--dwg= SHALL select that exact drawing before launch plug-ins
 and runtime loading. Both COM backends SHALL fail if the file cannot be
 opened; they SHALL NOT silently replace it with an unnamed active document.
-Both COM backends SHALL preserve =SECURELOAD= and restore any temporary workdir
+Both COM backends, and the BricsCAD batch =run.scr=, SHALL preserve
+=SECURELOAD= and restore any temporary workdir
 entry in =TRUSTEDPATHS= before closing an owned application or leaving an
 attached application open.
 

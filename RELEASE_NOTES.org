@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.52 / alfe 2.4.52 /
-read-autolisp 2.4.52). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.63 / alfe 2.4.63 /
+read-autolisp 2.4.63). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -145,6 +145,49 @@ handler, as on both products (now measured and tested). alfe's
 =alfe-error= no longer relies on BricsCAD's =error=: there it raises the way
 it does on AutoCAD, with a message that quotes the text, instead of the bare
 "error".
+2.4.54: alfe's BricsCAD batch mode (=run.scr=) no longer sets =SECURELOAD=
+to 0: like the COM bridge, it adds only the run's own directory to
+=TRUSTEDPATHS= for the session, and puts =TRUSTEDPATHS= back before
+BricsCAD quits.
+2.4.55: with =--autocad= / =--bricscad=, alfe refuses an =-x= expression
+left open (a list, a string or a comment) at once, with exit status 65, as
+the clautolisp engine does, instead of a CAD that waited for the rest of it
+until the timeout (75). And a CAD whose runtime is still reading an open
+form now restores the session and acknowledges the shutdown (it ended in
+RESTORE-NOT-ACKNOWLEDGED or SHUTDOWN-TIMEOUT).
+2.4.58: an AutoCAD start that fails before READY no longer leaves the
+=acad.exe= the COM bridge created running (it survived the job, parented
+by the RPC service, and blocked the next builds). The bridge captures that
+CAD's identity as soon as it answers, and records the process that appeared
+across CreateObject -- even when CreateObject fails -- so alfe can end it
+after ending the bridge, waiting first, up to 120 s, for a bridge still
+inside CreateObject. Only a sole new process is ever claimed: a CAD that
+was already running, or several starting at once, are left alone.
+2.4.59: a CAD run can no longer hang alfe past its bounds: a watchdog
+bounds each phase (start, requests under an explicit =--timeout=, a failed
+start's cleanup, teardown). A phase stuck past its bound plus 120 s is
+abandoned with =alfe: watchdog: ...= naming it, the stuck code's backtrace,
+the CAD alfe launched ended, and exit status 75 -- instead of a CI job
+killed at its own limit with nothing logged.
+2.4.60: on MS-Windows, when the CAD alfe ran ends badly (an exception's
+exit code, ended by force, a failed start, a CAD that stopped answering),
+its crash evidence -- the crash events, its dumps, the WER report -- is
+copied into the workdir's =crash/= (attributed by PID and creation time,
+with a manifest), the log names the exception and faulting module, and the
+workdir is kept. The exit status is unchanged.
+2.4.61: on MS-Windows, after a crashed CAD's evidence is kept, alfe ends
+what it left behind -- its crash reporter (=senddmp.exe=,
+=bricscad_crash_reporter.exe=, =WerFault.exe=) and the processes it started
+-- and logs each one. With =ALFE_DEDICATED_CAD_RUNNER=1= (a dedicated CI
+account only), alfe first ends this account's leftover CAD processes and
+crash dialogs from an earlier job before launching a CAD.
+2.4.62: BricsCAD V27 on MS-Windows no longer ends every batch run with
+exit status 76 ("the CAD shutdown did not"): a QUIT run from its startup
+script closed its window but left its process running until alfe
+terminated it. Its script now closes the drawing without the QUIT and alfe
+closes its window, which ends it cleanly; any CAD alfe launched on
+MS-Windows that is still running 5 s after its session has its window
+closed before it is terminated. BricsCAD V25 is unchanged.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

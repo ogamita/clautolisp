@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: alfe-cad-lifecycle-rules -- one launch/quit behaviour for every CAD, platform and mode
-#+STATUS: IN-PROGRESS
+#+STATUS: DONE
 #+PRIORITY: P1
 #+TYPE: enhancement
 #+DEPENDS: alfe-owned-cad-termination-after-recorded-results
@@ -62,7 +62,7 @@ only when the script succeeded, alongside a log line giving the script's result.
   Bridge watchdogs: alfe's PID and the CAD's (attached CADs captured to
   attached-cad-process.json, never used to end them). The clautolisp
   subprocess --timeout is deferred to
-  [[file:deferred-clautolisp-request-timeout.issue][deferred-clautolisp-request-timeout]]: it needs the same
+  [[file:../open/deferred-clautolisp-request-timeout.issue][deferred-clautolisp-request-timeout]]: it needs the same
   per-action bound in the direct variant (the parity contract).
 - [X] MR-D (2.3.124): macOS BricsCAD automation -- the AppleScript launcher
   records the PID and start time of the BricsCAD it launched or attached to;
@@ -106,3 +106,14 @@ only when the script succeeded, alongside a log line giving the script's result.
   refuses with exit 69 as designed. Needs a session with the grant.
 - A manual Control-C check (interactive; CI cannot send it).
 - The SCHME CI consumers (from alfe-owned-cad-termination-after-recorded-results).
+
+* Closed (pjb, 2026-12-11)
+
+Closed by pjb's decision: MR-A to MR-E are merged and validated natively on
+Windows (2026-11-10, and again on 2026-11-19). The three items of "Remaining
+before closing" were not done: the macOS BricsCAD automation path (needs a
+thalassa session with the Accessibility grant and
+ALFE_ENABLE_MACOS_AUTOMATION), a manual Control-C check, and the SCHME CI
+consumers, which belong to the SCHME repository
+(alfe-owned-cad-termination-after-recorded-results). --timeout for a
+clautolisp run stays in deferred-clautolisp-request-timeout.

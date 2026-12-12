@@ -1,5 +1,5 @@
 #+TITLE: Remaining alfe test portability failures on Windows
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: bug
 #+DEPENDS:
@@ -25,3 +25,15 @@ the process fixture's shell dependency and document or replace it.
 2.2.227: actions-load-missing-file now accepts a Windows drive prefix,
 while retaining EX_NOINPUT (66), the full pathname suffix, and the missing
 file reason in its expectations.
+
+* Resolution (2.4.56, branch fix-alfe)
+- kill-engine-process-is-bounded-not-blocking: on MS-Windows the child is
+  ping -n 61 127.0.0.1 (System32, every installation) instead of sh. A
+  console process refuses taskkill without /F -- uiop's polite terminate --
+  so the check is unchanged: the call must return within the bound AND
+  escalate to :urgent. Elsewhere the SIGTERM-trapping shell stays.
+- autocad-build-launch-argv-batch-discovers-template-and-still-requires-accoreconsole:
+  the drawing must exist and lie inside this run's workdir, compared as
+  truenames with uiop:subpathp (drive letter, /private/var), instead of a
+  namestring search.
+Both pass on Linux; the Windows test lane runs them natively.

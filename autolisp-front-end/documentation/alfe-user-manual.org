@@ -697,8 +697,12 @@ harmless and unnecessary.
 
 BricsCAD keeps neither =TRUSTEDPATHS= nor =SECURELOAD= in the registry
 (both are "not saved" there, and the registry of the project's runner has
-neither). alfe's BricsCAD launch script sets =SECURELOAD= to 0 for the
-session instead.
+neither). alfe's BricsCAD launch script, in batch mode as in COM mode,
+leaves =SECURELOAD= as you set it: it appends the run's own directory
+(=<workdir>/...=) to =TRUSTEDPATHS= for the session, and puts
+=TRUSTEDPATHS= back before BricsCAD quits. Where =TRUSTEDPATHS= is
+read-only (admin-configured), the change is refused, and the load is left
+to =SECURELOAD=.
 
 ** Timeouts
 
@@ -720,6 +724,20 @@ Windows (DCOM) allows it, and the bridge then waits for the application, opens
 the drawing and loads the runtime. The bridge gives up 10 s before alfe does,
 says why, and ends a CAD it created: alfe never kills a bridge in the middle of
 a wait. A bootstrap that reports =FAILED= ends the start at once.
+
+*The run as a whole is bounded too* (alfe 2.4.59). Beside those waits, alfe
+watches each phase of a CAD run: the start (its =READY= timeout), the requests
+(with an explicit =--timeout=: that timeout plus 60 s per action; without one
+a running request is not bounded, as above), a failed start's cleanup and the
+teardown (300 s each). A phase that outlasts its bound by more than 120 s means
+alfe itself is stuck somewhere no wait foresaw: alfe then prints
+
+: alfe: watchdog: the eval phase has run 1502 s, past its bound of 1260 s (plus 120 s); the run is abandoned, exit status 75.
+
+followed, where it can, by the backtrace of the stuck code, ends the CAD it
+launched, and exits with 75. A CI job therefore always gets alfe's exit status
+and its diagnostic before its own time limit, rather than a job killed with
+nothing logged. Report that output: it says where alfe stood.
 
 ** A start that fails
 
@@ -763,7 +781,14 @@ Two rules hold for every CAD, on every platform (alfe 2.3.121):
 2. *alfe quits or kills only a CAD it started.*
    - =--mode batch= always launches a new CAD: at the end its script closes
      the drawing without saving and quits it (=._QUIT _N=); one that is still
-     running after the grace period is terminated.
+     running after the grace period is terminated. On MS-Windows a CAD still
+     running 5 s into that grace has its window closed, as a user would
+     (=WM_CLOSE= to its own main window, nothing else) before any
+     termination. BricsCAD V27 needs it (alfe 2.4.62): a QUIT run from its
+     startup script closes its window but its process never ends, so its
+     script closes the drawing *without* the QUIT and alfe closes its window,
+     which ends it with exit code 0. The verbose log says so:
+     : alfe[verbose]: backend BRICSCAD: BricsCAD V27 on MS-Windows: its script's QUIT would leave it running; run.scr closes the drawing and alfe closes its window
    - =--mode automation= either launches a CAD (=--backend launch=, the
      default) -- then every document is closed without saving and the CAD is
      quit, or terminated if it does not exit -- or connects to a running one
@@ -863,6 +888,21 @@ The work directory contains =owned-cad-process.ps1=, the captured
 =owned-cad-cleanup-report.txt=. These files are private to one invocation and
 must not be reused by another.
 
+A start that fails before READY (a timeout while AutoCAD is still booting,
+a CreateObject error) ends the AutoCAD the bridge created too. The bridge
+captures its identity as soon as it answers, and right after CreateObject --
+even a failed one -- records the =acad.exe /Automation= that appeared in
+=com-flags.txt= (=CREATEDPID== and =CREATEDSTART==, its creation time). When
+the bridge had to be ended before capturing the identity, alfe first waits,
+up to 120 s, for a bridge still inside CreateObject, then captures that
+process from the record (the helper's output is kept in
+=owned-cad-capture.log=) and ends it. The PID must still name the process
+started at the recorded time. Only a sole new process is claimed: when
+several appear at once (another run's CreateObject), they are recorded as
+=CREATEDPID.CANDIDATE== and none is ended; a CAD that was already running is
+never touched. The log then says =failed start: the CAD the bridge created
+(pid N) is gone=, or that it had already exited by itself.
+
 The generated PowerShell helper is invoked with a process-scoped execution
 policy; this does not change the machine or user execution-policy settings.
 Domain policy still takes precedence.
@@ -870,7 +910,72 @@ Domain policy still takes precedence.
 For interactive attachment, restoration ends the runtime loop and releases the
 bridge reference, but never closes the pre-existing application or documents.
 CI runners use fresh instances; clearing residual CAD processes of the dedicated
-runner account before a job is a separate runner preflight policy.
+runner account before a job is the opt-in runner preflight described below.
+
+** When the CAD crashes: its crash evidence
+
+On MS-Windows, when the CAD this run owned ends badly -- its exit code is an
+exception's (=0xC0000005=, =0xC000041D=...), it had to be ended, the start
+failed, or it stopped answering -- alfe copies what Windows kept of its crash
+into the workdir's =crash/= directory before cleaning up (alfe 2.4.60):
+
+- the Application log's crash events (=Application Error= 1000 and its
+  =Windows Error Reporting= 1001), in =crash-events.txt=;
+- its dumps from =%LOCALAPPDATA%\CrashDumps= (=<exe>.<pid>.dmp=);
+- the WER report folder the event names (=Report.wer=...).
+
+The evidence is attributed by the process's PID *and* creation time, as the
+crash event records them: never by a file name or a nearby time alone.
+Autodesk's own crash reporter (CER) keeps AutoCAD's reports apart, in folders
+that do not name the process: those written since the CAD started are listed,
+not claimed. Nothing is moved, deleted or sent to Autodesk or Microsoft.
+=crash/crash-manifest.txt= lists each copy with its size, SHA-256 and source.
+
+The log says what crashed:
+
+: alfe: warning: the CAD (pid 18736, bricscad.exe) crashed: exception 0xC000041D in ntdll.dll; its crash evidence (3 files) is kept in C:\...\crash\
+
+and the workdir is then kept even without =--keep-workdir=, so that a CI job
+can publish it. *The exit status is not changed*: a run that failed still
+fails, with the evidence beside it; a crash after the results were recorded
+remains a diagnostic.
+
+** What a crashed CAD leaves behind, and the dedicated-runner preflight
+
+A crashed CAD does not always go alone: its crash reporter (=senddmp.exe= for
+AutoCAD, =bricscad_crash_reporter.exe= for BricsCAD, =WerFault.exe= for
+Windows) and its helper processes may survive it, showing a dialog that no one
+on a CI runner will ever close, and holding files the next job needs. On
+MS-Windows, after the crash evidence is copied (so that nothing is lost), alfe
+ends what the CAD this run owned left behind (alfe 2.4.61):
+
+- the processes it started, and the ones they started in turn, each created
+  after its parent and after the CAD's own start, in the same session;
+- =WerFault.exe= reporting on that CAD's PID.
+
+A process owned by another account, or whose PID now names a newer process, is
+left alone and reported. The log names each one:
+
+: alfe: warning: the CAD (pid 36748) left 1 process behind: 5120:senddmp.exe:ended
+
+This step runs only when the CAD ended badly, as for its crash evidence; the
+exit status is not changed.
+
+On a *dedicated* runner -- an account that runs nothing but these jobs, one at
+a time -- a previous job killed from outside (a CI timeout, a cancelled job)
+may still have left a CAD or its crash dialog running, which no step of that
+job could end. Setting the environment variable =ALFE_DEDICATED_CAD_RUNNER=1=
+makes alfe, before it launches a CAD (never when attaching to one), end this
+account's =acad.exe=, =accoreconsole.exe=, =bricscad.exe=, =senddmp.exe= and
+=bricscad_crash_reporter.exe= processes, and the =WerFault.exe= reporting on
+one of them or on a process that no longer exists. Other accounts' processes
+are never touched. The log lists what was ended, and the workdir keeps it in
+=dedicated-runner-preflight.txt=:
+
+: alfe: warning: dedicated runner preflight: ended this account's leftover CAD processes: 4924:acad.exe:ended
+
+*Do not set it on a workstation or a shared account*: it would end the CAD you
+are working in.
 
 ** How the run's exit status is decided
 
@@ -1022,6 +1127,14 @@ stdout — use an explicit printing primitive in the expression
 (=(print …)=, =(princ …)=, =(prin1 …)=) when you want the value
 to come back. This is uniform across the =--clautolisp=,
 =--bricscad= and =--autocad= backends.
+
+An =-x EXPR= left open -- a list, a string or a comment that does not
+end, as =(print (= " x))= -- is refused before anything runs: alfe
+reports the reader's =UNEXPECTED-EOF= and exits with status 65, on
+every backend (a CAD is not even started). Watch for it under Windows
+PowerShell 5.1, which mangles the double quotes inside an argument it
+passes to a program: its =-x '(= "" x)'= reaches alfe as =(= " x)=.
+Put such an expression in a file and use =-l FILE= instead.
 
 The interactive REPL (=-i= / =--interactive=) is the only context
 where values are auto-printed: there, each top-level form's value

@@ -1,5 +1,5 @@
 #+TITLE: SNCF native ARX fails during AutoCAD startup in SSH diagnostics
-#+STATUS: NEXT
+#+STATUS: WONTFIX
 #+PRIORITY: P1
 #+TYPE: bug
 #+DEPENDS: native-cad-validation
@@ -65,3 +65,19 @@ post-test C0000005 shutdown is tracked in epure-autocad-clean-profile-quit.issue
 The implemented ALFE environment requirement has its own resolved issue:
 [[file:../closed/alfe-windows-missing-userprofile.issue]]. The proprietary
 ARX defect tracked here remains open; neither issue resolves shutdown.
+
+* Closed as a vendor bug (pjb, 2026-12-11)
+
+The defect is in SNCF's proprietary EPURE ARX module, which mishandles an
+empty or oversized USERPROFILE-derived value at AutoCAD start-up. alfe's
+part (supplying USERPROFILE to its child launches) is closed as
+alfe-windows-missing-userprofile; the remaining routine is the vendor's.
+Workaround in place: alfe always gives its CAD children a valid USERPROFILE
+(backend-cad-common.lisp), so the routine never sees the empty value.
+
+Nothing remains to change in alfe or clautolisp. alfe already contains it
+where it can: the created CAD is identified and ended within the budget,
+and since contract 2 (2026-11-06, alfe-owned-cad-termination-after-recorded-results)
+a native fault after the results are recorded is reported as a diagnostic,
+not a failure. pjb's 2026-11-06 decision stopped the native investigation;
+the evidence above stays as the record if the vendor asks for it.
