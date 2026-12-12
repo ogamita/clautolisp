@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.61 / alfe 2.4.61 /
-read-autolisp 2.4.61). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.62 / alfe 2.4.62 /
+read-autolisp 2.4.62). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -181,6 +181,13 @@ what it left behind -- its crash reporter (=senddmp.exe=,
 -- and logs each one. With =ALFE_DEDICATED_CAD_RUNNER=1= (a dedicated CI
 account only), alfe first ends this account's leftover CAD processes and
 crash dialogs from an earlier job before launching a CAD.
+2.4.62: BricsCAD V27 on MS-Windows no longer ends every batch run with
+exit status 76 ("the CAD shutdown did not"): a QUIT run from its startup
+script closed its window but left its process running until alfe
+terminated it. Its script now closes the drawing without the QUIT and alfe
+closes its window, which ends it cleanly; any CAD alfe launched on
+MS-Windows that is still running 5 s after its session has its window
+closed before it is terminated. BricsCAD V25 is unchanged.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

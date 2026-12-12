@@ -302,6 +302,11 @@ EXEMPTIONS = {
         "a parameter of alfe's emitted collect-cad-crash.ps1, not an alfe option",
     "-WaitSeconds":
         "a parameter of alfe's emitted collect-cad-crash.ps1, not an alfe option",
+    # Parameter of alfe's emitted close-cad-frame.ps1, which CLOSE-CAD-FRAME
+    # runs to close the window of a CAD it launched (the window class); the
+    # behaviour is documented in the user manual (alfe's shutdown rules).
+    "-Class":
+        "a parameter of alfe's emitted close-cad-frame.ps1, not an alfe option",
 }
 
 

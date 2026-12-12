@@ -5880,3 +5880,149 @@ the CAD alone after the loop."
                         "(setq *AUTOLISP_QUIT_AFTER_SESSION* nil)")
                     text))))))
 
+
+(defun %long-running-child ()
+  "A child process that runs about a minute unless ended."
+  (uiop:launch-program (if (uiop:os-windows-p)
+                           (list "ping" "-n" "60" "127.0.0.1")
+                           (list "sleep" "60"))
+                       :output nil :error-output nil))
+
+(test kill-engine-process-nudges-a-cad-that-outlives-its-quit
+  "A CAD still running NUDGE-AFTER seconds into its natural-exit grace is
+nudged once (its window asked to close: BricsCAD V27 keeps running after its
+script's QUIT, alfe-bricscad-v27-quit-timeout); one that then exits has
+exited by itself; one that exits sooner is never nudged; one that ignores
+the nudge is still terminated at the end of the grace."
+  ;; exits before NUDGE-AFTER: never nudged
+  (let* ((calls 0)
+         (quick (uiop:launch-program (if (uiop:os-windows-p)
+                                         (list "cmd" "/c" "exit" "0")
+                                         (list "true"))
+                                     :output nil :error-output nil)))
+    (is (eq :exited (alfe.backend.cad-common:kill-engine-process
+                     quick :grace 4 :nudge-after 2 :nudge (lambda () (incf calls)))))
+    (is (= 0 calls)))
+  ;; outlives NUDGE-AFTER, exits on the nudge: :exited, nudged once
+  (let* ((calls 0)
+         (child (%long-running-child))
+         (begin (get-internal-real-time)))
+    (is (eq :exited (alfe.backend.cad-common:kill-engine-process
+                     child :grace 8 :nudge-after 1
+                           :nudge (lambda () (incf calls) (uiop:terminate-process child :urgent t)))))
+    (is (= 1 calls))
+    (is (< (/ (- (get-internal-real-time) begin) internal-time-units-per-second) 8)))
+  ;; ignores the nudge: nudged once, then terminated
+  (let* ((calls 0)
+         (child (%long-running-child)))
+    (is (member (alfe.backend.cad-common:kill-engine-process
+                 child :grace 2 :nudge-after 1 :nudge (lambda () (incf calls)))
+                '(:terminated :killed)))
+    (is (= 1 calls))
+    (is (not (uiop:process-alive-p child)))))
+
+(defparameter *window-fixture-script* "param([string]$ClassFile)
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -TypeDefinition @'
+using System; using System.Text; using System.Runtime.InteropServices;
+public static class AlfeFixtureClass {
+  [DllImport(\"user32.dll\")] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  public static string Of(IntPtr h) { var c = new StringBuilder(256); GetClassName(h, c, 256); return c.ToString(); }
+}
+'@
+$f = New-Object System.Windows.Forms.Form
+$f.ShowInTaskbar = $false
+$f.Opacity = 0
+$f.Add_Shown({ Set-Content -LiteralPath $ClassFile -Value ([AlfeFixtureClass]::Of($f.Handle)) -Encoding ASCII })
+[System.Windows.Forms.Application]::Run($f)
+")
+
+(test close-cad-frame-closes-only-the-named-window
+  "CLOSE-CAD-FRAME asks only MS-Windows, only the given process's windows of
+the given class, and terminates nothing: a fixture process with a window
+stays up when another class is named, and exits when its own window's class
+is (alfe-bricscad-v27-quit-timeout)."
+  (with-cad-test-directories
+    (let ((dir (%fresh-test-directory))
+          (commands '()))
+      (flet ((runner (command bound)
+               (declare (ignore bound))
+               (push command commands)
+               0))
+        (let ((alfe.backend.cad-common:*host-os-override* :linux))
+          (is (null (alfe.backend.cad-common:close-cad-frame dir 4242 "BricscadMainWindow" :runner #'runner)))
+          (is (null commands)))
+        (let ((alfe.backend.cad-common:*host-os-override* :windows))
+          (is (eq t (alfe.backend.cad-common:close-cad-frame dir 4242 "BricscadMainWindow" :runner #'runner)))
+          (let ((command (first commands)))
+            (is (equal "4242" (second (member "-ProcessId" command :test #'equal))))
+            (is (equal "BricscadMainWindow" (second (member "-Class" command :test #'equal)))))
+          (is (search "PostMessage" (uiop:read-file-string (merge-pathnames "close-cad-frame.ps1" dir))))
+          ;; no window found (exit 2): not asked
+          (is (null (alfe.backend.cad-common:close-cad-frame
+                     dir 4242 "BricscadMainWindow" :runner (lambda (c b) (declare (ignore c b)) 2))))))
+      (when (uiop:os-windows-p)
+        (let* ((script (merge-pathnames "window-fixture.ps1" dir))
+               (class-file (merge-pathnames "window-class.txt" dir))
+               (fixture nil))
+          (with-open-file (out script :direction :output :if-exists :supersede)
+            (write-string *window-fixture-script* out))
+          (unwind-protect
+               (progn
+                 (setf fixture (uiop:launch-program
+                                (list "powershell" "-NoProfile" "-NonInteractive" "-ExecutionPolicy" "Bypass"
+                                      "-File" (uiop:native-namestring script)
+                                      "-ClassFile" (uiop:native-namestring class-file))
+                                :output nil :error-output nil))
+                 (let ((begin (get-internal-real-time)))
+                   (loop until (or (probe-file class-file)
+                                   (> (/ (- (get-internal-real-time) begin) internal-time-units-per-second) 60))
+                         do (sleep 0.3)))
+                 (let ((class (and (probe-file class-file)
+                                   (string-trim '(#\Space #\Return #\Newline)
+                                                (uiop:read-file-string class-file))))
+                       (pid (uiop:process-info-pid fixture)))
+                   (is (plusp (length (or class ""))))
+                   ;; another class: nothing asked, the fixture stays up
+                   (is (null (alfe.backend.cad-common:close-cad-frame dir pid "BricscadMainWindow")))
+                   (sleep 2)
+                   (is (uiop:process-alive-p fixture))
+                   ;; its own window's class: asked, and it exits by itself
+                   (is (eq t (alfe.backend.cad-common:close-cad-frame dir pid class)))
+                   (let ((begin (get-internal-real-time)))
+                     (loop while (and (uiop:process-alive-p fixture)
+                                      (< (/ (- (get-internal-real-time) begin) internal-time-units-per-second) 20))
+                           do (sleep 0.3)))
+                   (is (not (uiop:process-alive-p fixture)))))
+            (when (and fixture (uiop:process-alive-p fixture))
+              (uiop:terminate-process fixture :urgent t))))))))
+
+(test bricscad-v27-run-scr-leaves-the-quit-to-alfe
+  "BricsCAD V27 on MS-Windows keeps running after its startup script's QUIT
+(alfe-bricscad-v27-quit-timeout): its run.scr still closes the drawing
+without saving but leaves QUIT out, and its shutdown closes its window
+(:FRAME-CLASS). Older versions, and other systems, keep the QUIT."
+  (is (eql 27 (alfe.backend.bricscad::bricscad-major-version
+               "C:/Program Files/Bricsys/BricsCAD V27 fr_FR/bricscad.exe")))
+  (is (eql 25 (alfe.backend.bricscad::bricscad-major-version
+               "C:\\Program Files\\Bricsys\\BricsCAD V25 fr_FR\\bricscad.exe")))
+  (is (null (alfe.backend.bricscad::bricscad-major-version "/opt/bricsys/bricscad/v25/bricscad")))
+  (is (null (alfe.backend.bricscad::bricscad-major-version nil)))
+  (let ((alfe.backend.cad-common:*host-os-override* :windows))
+    (is (alfe.backend.bricscad::script-quit-leaves-bricscad-running-p
+         "C:/Program Files/Bricsys/BricsCAD V27 fr_FR/bricscad.exe"))
+    (is (not (alfe.backend.bricscad::script-quit-leaves-bricscad-running-p
+              "C:/Program Files/Bricsys/BricsCAD V25 fr_FR/bricscad.exe"))))
+  (let ((alfe.backend.cad-common:*host-os-override* :linux))
+    (is (not (alfe.backend.bricscad::script-quit-leaves-bricscad-running-p
+              "/opt/BricsCAD V27/bricscad"))))
+  (with-cad-test-directories
+    (let* ((workdir (%fresh-test-directory))
+           (run-common (merge-pathnames "run-common.lsp" workdir)))
+      (with-open-file (out run-common :direction :output :if-exists :supersede)
+        (write-string "(setq *AUTOLISP-DEBUG* nil)" out))
+      (let ((without (read-back (alfe.backend.bricscad:emit-run-scr workdir run-common :quit-line-p nil))))
+        (is (search "(vla-close (vla-get-ActiveDocument (vlax-get-acad-object)) :vlax-false)" without))
+        (is (not (search "_QUIT" without))))
+      (let ((with (read-back (alfe.backend.bricscad:emit-run-scr workdir run-common))))
+        (is (search "._QUIT _N" with))))))

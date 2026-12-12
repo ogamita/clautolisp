@@ -781,7 +781,14 @@ Two rules hold for every CAD, on every platform (alfe 2.3.121):
 2. *alfe quits or kills only a CAD it started.*
    - =--mode batch= always launches a new CAD: at the end its script closes
      the drawing without saving and quits it (=._QUIT _N=); one that is still
-     running after the grace period is terminated.
+     running after the grace period is terminated. On MS-Windows a CAD still
+     running 5 s into that grace has its window closed, as a user would
+     (=WM_CLOSE= to its own main window, nothing else) before any
+     termination. BricsCAD V27 needs it (alfe 2.4.62): a QUIT run from its
+     startup script closes its window but its process never ends, so its
+     script closes the drawing *without* the QUIT and alfe closes its window,
+     which ends it with exit code 0. The verbose log says so:
+     : alfe[verbose]: backend BRICSCAD: BricsCAD V27 on MS-Windows: its script's QUIT would leave it running; run.scr closes the drawing and alfe closes its window
    - =--mode automation= either launches a CAD (=--backend launch=, the
      default) -- then every document is closed without saving and the CAD is
      quit, or terminated if it does not exit -- or connects to a running one

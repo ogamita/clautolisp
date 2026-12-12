@@ -390,14 +390,34 @@ the form the COM bridge appends (*com-runtime-trust-vbs*)."
                  (string-right-trim "/" (substitute #\/ #\\ directory))
                  "/...")))
 
+(defun bricscad-major-version (executable)
+  "The major version of the BricsCAD EXECUTABLE, read from its install
+directory (=.../BricsCAD V27 fr_FR/bricscad.exe= -> 27), or NIL."
+  (let* ((path (and executable (namestring executable)))
+         (at (and path (search "BricsCAD V" path :test #'char-equal))))
+    (when at
+      (parse-integer path :start (+ at (length "BricsCAD V")) :junk-allowed t))))
+
+(defun script-quit-leaves-bricscad-running-p (executable)
+  "True for the BricsCAD whose QUIT, run from its startup script (/b), closes
+its window but never ends its process: V27 on MS-Windows (alfe 2.4.62,
+alfe-bricscad-v27-quit-timeout; neither WM_QUIT nor time ends it then). Its
+run.scr leaves QUIT out, and alfe closes its window after the session
+(SHUTDOWN-CAD-SESSION :FRAME-CLASS), which ends it with exit code 0."
+  (let ((major (bricscad-major-version executable)))
+    (and (windows-p) major (>= major 27))))
+
 (defun emit-run-scr (workdir runtime-load-path
-                     &key (quit-on-finish-p t))
+                     &key (quit-on-finish-p t) (quit-line-p t))
   "Write WORKDIR/run.scr — the SCR script BricsCAD runs in batch
 (-B) mode. The script loads run-common.lsp (which itself loads the
 autolisp-remote-io runtime) and, when QUIT-ON-FINISH-P is true,
 closes the active document without saving and quits without saving
 (._QUIT _N): alfe's shutdown never saves a drawing; a script that wants its
 drawing saved saves it itself (alfe-cad-lifecycle-rules, pjb 2026-11-09).
+QUIT-LINE-P false leaves the QUIT itself out -- the drawing is still closed --
+for a BricsCAD that its script's QUIT would leave running
+(SCRIPT-QUIT-LEAVES-BRICSCAD-RUNNING-P): alfe closes its window instead.
 SECURELOAD is never touched (alfe-bricscad-bootstrap-secureload-zero): like
 the COM bridge, run.scr approves only the invocation's runtime directory by
 appending WORKDIR/... to TRUSTEDPATHS, and puts TRUSTEDPATHS back once the
@@ -447,7 +467,9 @@ Returns the path of the emitted file."
                    (format out "._FILEDIA 0~%")
                    ;; QUIT can open a GUI save dialog even with a Lisp answer.
                    ;; Close the owned batch document explicitly first.
-                   (format out "(vl-load-com)~%(vla-close (vla-get-ActiveDocument (vlax-get-acad-object)) :vlax-false)~%._QUIT _N~%"))))
+                   (format out "(vl-load-com)~%(vla-close (vla-get-ActiveDocument (vlax-get-acad-object)) :vlax-false)~%")
+                   (when quit-line-p
+                     (format out "._QUIT _N~%")))))
          (text (alfe.plugin:run-hook :launcher-script raw
                                      :kind :scr :variant :batch :path path)))
     (with-open-file (out path :direction :output
@@ -1998,9 +2020,15 @@ own."
              ;; Batch always launches the CAD, so it always quits it -- after
              ;; an interactive session too (alfe-cad-lifecycle-rules, rule 2):
              ;; a run.scr without _QUIT left BricsCAD to be terminated.
-             (let ((scr (emit-run-scr workdir run-common :quit-on-finish-p t)))
-               (log-debug "backend BRICSCAD: wrote run.scr (quit-on-finish-p ~A) -> ~A"
-                          t scr)))
+             (let* ((quit-line-p (not (script-quit-leaves-bricscad-running-p
+                                         (bricscad-backend-executable-path backend))))
+                    (scr (emit-run-scr workdir run-common :quit-on-finish-p t
+                                                          :quit-line-p quit-line-p)))
+               (unless quit-line-p
+                 (log-verbose "backend BRICSCAD: BricsCAD V~D on MS-Windows: its script's QUIT would leave it running; run.scr closes the drawing and alfe closes its window"
+                              (bricscad-major-version (bricscad-backend-executable-path backend))))
+               (log-debug "backend BRICSCAD: wrote run.scr (quit-on-finish-p ~A, quit line ~A) -> ~A"
+                          t quit-line-p scr)))
             (:automation
              (cond
                ((windows-p)
@@ -2291,7 +2319,10 @@ own."
                         (eq (bricscad-session-variant session) :automation))
             :launched-pid (when (%macos-automation-p session)
                             (%macos-cad-process (session-workdir session)
-                                                "launched-cad-pid.txt")))
+                                                "launched-cad-pid.txt"))
+            ;; V27 keeps running after its script's QUIT; its window closes
+            ;; it (alfe-bricscad-v27-quit-timeout)
+            :frame-class "BricscadMainWindow")
         ;; Stopped whatever the shutdown signals: a second SHUTDOWN must
         ;; find nothing to do.
         (session-state-set session :stopped))))

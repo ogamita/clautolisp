@@ -103,6 +103,7 @@
            #:collect-cad-crash-evidence
            ;; what a CAD leaves behind; the dedicated-runner preflight
            #:end-cad-leftovers
+           #:close-cad-frame
            #:dedicated-runner-preflight))
 
 (in-package #:alfe.backend.cad-common)
@@ -1016,7 +1017,15 @@ is terminated -- the same for every CAD, batch and automation alike.")
 (defparameter *cad-kill-wait* 10
   "Seconds to wait for a terminated process to be gone.")
 
-(defun kill-engine-process (info &key (timeout 6) (grace 0))
+(defparameter *cad-close-frame-after* 5
+  "Seconds into its natural-exit grace after which a CAD alfe launched that is
+still running is asked to close its main window (WM_CLOSE), MS-Windows.
+BricsCAD V27 destroys its frame on a QUIT run from its startup script but its
+process never ends (alfe-bricscad-v27-quit-timeout); closing the window, as a
+user would, ends it with exit code 0. A CAD that exits by itself sooner is
+never asked.")
+
+(defun kill-engine-process (info &key (timeout 6) (grace 0) nudge (nudge-after 5))
   "Best-effort terminate the launched engine within TIMEOUT seconds, NEVER
 blocking indefinitely. GRACE optionally allows natural exit before termination.
 Returns how it ended: :EXITED (by itself, within GRACE, or already gone),
@@ -1038,13 +1047,21 @@ warns about. Shared here so both use it."
     (return-from kill-engine-process nil))
   (let ((outcome :exited))
     ;; A STOPPED protocol precedes the final QUIT in the CAD script.
-    ;; Give that command a bounded opportunity to close naturally.
-    (let ((start (get-internal-real-time)))
-      (loop while (and (ignore-errors (uiop:process-alive-p info))
-                       (< (/ (float (- (get-internal-real-time) start))
-                             internal-time-units-per-second)
-                          grace))
-            do (sleep 0.2)))
+    ;; Give that command a bounded opportunity to close naturally. NUDGE,
+    ;; a function, is called once if the CAD is still running NUDGE-AFTER
+    ;; seconds into the grace (closing its window: *CAD-CLOSE-FRAME-AFTER*);
+    ;; the grace goes on, and a CAD that then exits has exited by itself.
+    (let ((start (get-internal-real-time))
+          (nudged nil))
+      (flet ((elapsed ()
+               (/ (float (- (get-internal-real-time) start))
+                  internal-time-units-per-second)))
+        (loop while (and (ignore-errors (uiop:process-alive-p info))
+                         (< (elapsed) grace))
+              do (when (and nudge (not nudged) (>= (elapsed) nudge-after))
+                   (setf nudged t)
+                   (ignore-errors (funcall nudge)))
+                 (sleep 0.2))))
     (ignore-errors
      (when (uiop:process-alive-p info)
        (when (plusp grace)
@@ -3248,7 +3265,7 @@ shutdown: only a CAD that survives it signals. Returns how it ended."
                  :message "The CAD alfe started is still running after its kill (--cad-exit kill)."))
         outcome)))
 
-(defun shutdown-cad-session (backend protocol info &key workdir com-p launched-pid)
+(defun shutdown-cad-session (backend protocol info &key workdir com-p launched-pid frame-class)
   "The shutdown of a CAD session, the same for every CAD
 (alfe-cad-lifecycle-rules). COM-P: Windows automation, through the retained
 bridge (FINISH-OWNED-COM-SESSION: a created CAD is closed and quit, ended if
@@ -3257,7 +3274,10 @@ and is released); INFO is then the bridge. Otherwise INFO is the CAD alfe
 launched: it is asked to stop (SHUTDOWN, STOPPED within
 *CAD-STOP-ACK-TIMEOUT*), its script closes the drawing without saving and
 quits, and it has *CAD-NATURAL-EXIT-GRACE* seconds to exit -- or none when
-the stop was not acknowledged -- before it is terminated.
+the stop was not acknowledged -- before it is terminated. FRAME-CLASS, on
+MS-Windows, names its main window's class: still running
+*CAD-CLOSE-FRAME-AFTER* seconds into that grace, it is asked to close that
+window (CLOSE-CAD-FRAME), as a user would.
 
 Signals, after INFO is gone, the first problem: the stop not acknowledged,
 the owned close's failure, or a CAD that had to be terminated -- a bad
@@ -3297,7 +3317,16 @@ shutdown, which the CLI reports only when the script succeeded."
                                               (com-p *cad-stop-ack-timeout*)
                                               (stop-error 0)
                                               (t *cad-natural-exit-grace*))
-                                 :timeout *cad-kill-wait*))
+                                 :timeout *cad-kill-wait*
+                                 ;; a launched CAD whose QUIT left it running
+                                 ;; (BricsCAD V27): close its window
+                                 :nudge (when (and frame-class (not com-p) (windows-p))
+                                          (lambda ()
+                                            (let ((pid (ignore-errors (uiop:process-info-pid info))))
+                                              (when (close-cad-frame workdir pid frame-class)
+                                                (log-verbose "backend ~(~A~): the CAD (pid ~D) still runs ~D s after its session ended; its window was asked to close"
+                                                             backend pid *cad-close-frame-after*)))))
+                                 :nudge-after *cad-close-frame-after*))
       ;; forced while the close was under way: the created CAD goes too
       (when (and com-p alfe.backend:*forced-shutdown*)
         (end-created-com-cad workdir))
@@ -3664,6 +3693,58 @@ attributed. Bounded by *CRASH-COLLECTION-BOUND*; never signals."
           do (sleep 0.2))
     (prog1 (launcher-exit-code info)
       (kill-engine-process info))))
+
+(defparameter *close-cad-frame-script* "param([int]$ProcessId,[string]$Class)
+# Post WM_CLOSE to the top-level windows of class $Class owned by process
+# $ProcessId -- what closing the CAD's window does -- and nothing else.
+# Exit 0: asked at least one window; 2: none found; 1: error.
+$ErrorActionPreference='Stop'
+if(-not $env:TEMP){$env:TEMP=$PSScriptRoot;$env:TMP=$PSScriptRoot}
+try{
+Add-Type -TypeDefinition @'
+using System; using System.Text; using System.Runtime.InteropServices;
+public static class AlfeCloseFrame {
+  delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport(\"user32.dll\")] static extern bool EnumWindows(EnumProc f, IntPtr l);
+  [DllImport(\"user32.dll\")] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  [DllImport(\"user32.dll\")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+  [DllImport(\"user32.dll\")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  public static int Close(uint pid, string cls) {
+    int n = 0;
+    EnumWindows((h, l) => {
+      uint p; GetWindowThreadProcessId(h, out p);
+      if (p == pid) {
+        var c = new StringBuilder(256); GetClassName(h, c, 256);
+        if (c.ToString() == cls && PostMessage(h, 0x0010, IntPtr.Zero, IntPtr.Zero)) n++;
+      }
+      return true; }, IntPtr.Zero);
+    return n;
+  }
+}
+'@
+ $n=[AlfeCloseFrame]::Close([uint32]$ProcessId,$Class)
+ if($n -gt 0){exit 0}else{exit 2}
+}catch{[Console]::Error.WriteLine($_.Exception.Message);exit 1}
+")
+
+(defun close-cad-frame (workdir pid frame-class &key (runner #'%run-helper-bounded))
+  "Ask the CAD PID to close its main window -- the top-level windows of class
+FRAME-CLASS it owns -- with WM_CLOSE, as a user closing it would; nothing is
+terminated here. MS-Windows only. T when a window was asked to close."
+  (when (and (windows-p) workdir pid frame-class)
+    (handler-case
+        (let ((script (merge-pathnames "close-cad-frame.ps1" workdir)))
+          (with-open-file (out script :direction :output :if-exists :supersede)
+            (write-string *close-cad-frame-script* out))
+          (eql 0 (funcall runner
+                          (list "powershell" "-NoProfile" "-NonInteractive" "-ExecutionPolicy" "Bypass"
+                                "-File" (uiop:native-namestring script)
+                                "-ProcessId" (princ-to-string pid)
+                                "-Class" frame-class)
+                          30)))
+      (error (condition)
+        (log-warn "the CAD's window could not be asked to close: ~A" condition)
+        nil))))
 
 (defun end-cad-leftovers (workdir &key abnormal-p
                                      (runner #'%run-helper-bounded))
