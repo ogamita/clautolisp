@@ -201,7 +201,7 @@ foreach ($cad in $cads) {
 
 Write-Host ""
 Write-Host "================ --dwg under --epure: does BricsCAD open the requested drawing?"
-# alfe-bricscad-ignores-dwg-option: the session used to run on Dessin1 while
+# deferred-alfe-bricscad-ignores-dwg-option: the session used to run on Dessin1 while
 # the transport reported success. Without EPURE that was checked natively on
 # 2026-11-16 (pfenny, BricsCAD V25); this row is the same check WITH the
 # EPURE plug-in, on the host that has it. A directory and a name with
@@ -321,7 +321,7 @@ foreach ($row in $summary) {
         $installed[$Matches[1]] = $true
     }
 }
-# The --dwg row is a yes/no question too (alfe-bricscad-ignores-dwg-option).
+# The --dwg row is a yes/no question too (deferred-alfe-bricscad-ignores-dwg-option).
 $bad = @($summary | Where-Object {
     ($_.Label -match '--epure$' -and $_.Exit -eq 0 -and -not $_.Marker) -or
     ($_.Label -match '^--(\w+) --epure (EPURE API|--dwg)' -and $installed[$Matches[1]] -and

@@ -2026,7 +2026,7 @@ removes the workdir afterwards (no --keep-workdir)."
   "The launch argv names the --dwg drawing, not the template the backend had
 already cached -- what DETECT caches from $AUTOLISP_BRICSCAD_TEMPLATE or
 $AUTOLISP_DWG -- even when its directory and its name have spaces
-(alfe-bricscad-ignores-dwg-option: the session ran on Dessin1 while the
+(deferred-alfe-bricscad-ignores-dwg-option: the session ran on Dessin1 while the
 transport reported success). Checked on the real launch seam, the argv
 --print-command prints."
   (let* ((root (uiop:ensure-directory-pathname
@@ -5573,7 +5573,7 @@ crash dump the machine still holds; the test removes its own dump."
 (test cad-leftovers-and-preflight-run-only-when-they-should
   "What a CAD left behind is looked for only after it ended badly, with its
 exact identity; the dedicated-runner preflight runs only on MS-Windows with
-$ALFE_DEDICATED_CAD_RUNNER=1 (alfe-cad-crash-dialogs-and-dedicated-runner-cleanup)."
+$ALFE_DEDICATED_CAD_RUNNER=1 (deferred-alfe-cad-crash-dialogs-and-dedicated-runner-cleanup)."
   (with-cad-test-directories
     (let ((dir (%fresh-test-directory))
           (commands '()))
@@ -5624,7 +5624,7 @@ $ALFE_DEDICATED_CAD_RUNNER=1 (alfe-cad-crash-dialogs-and-dedicated-runner-cleanu
 reporter (senddmp.exe) and is ended; END-CAD-LEFTOVERS then ends that
 reporter, and only it: an unrelated process of the same name, started before,
 is left alone. The opt-in preflight ends this account's fake acad.exe
-(alfe-cad-crash-dialogs-and-dedicated-runner-cleanup)."
+(deferred-alfe-cad-crash-dialogs-and-dedicated-runner-cleanup)."
   (if (not (alfe.backend.cad-common:windows-p))
       (fiveam:skip "process ownership and WerFault are MS-Windows only")
       (with-cad-test-directories

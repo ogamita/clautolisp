@@ -1768,7 +1768,7 @@ of the backend's CAD, or of the dialect's product under clautolisp --
 else --dwg. An unknown template fails the run with the templates found
 listed (EX_NOINPUT), and so does a --dwg naming no file under the BricsCAD
 backend, which would otherwise start on the cached template or a new
-drawing, silently (alfe-bricscad-ignores-dwg-option; that issue keeps
+drawing, silently (deferred-alfe-bricscad-ignores-dwg-option; that issue keeps
 AutoCAD's and clautolisp's drawing selection unchanged -- the clautolisp
 engine refuses a missing drawing itself, with the same status)."
   (let ((template (cli-options-template options)))

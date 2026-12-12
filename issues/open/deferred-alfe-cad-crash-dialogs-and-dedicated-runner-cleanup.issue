@@ -1,10 +1,10 @@
 # -*- mode:org; coding:utf-8 -*-
-#+TITLE: ALFE must close crashed CAD engines and crash-report dialogs on dedicated CI runners
-#+STATUS: NEXT
+#+TITLE: deferred-alfe-cad-crash-dialogs-and-dedicated-runner-cleanup -- ALFE must close crashed CAD engines and crash-report dialogs on dedicated CI runners
+#+STATUS: DEFERRED
 #+PRIORITY: P1
 #+TYPE: bug
 #+DEPENDS: native-cad-validation
-#+BRANCH: fix-alfe-cad-crash-dialogs-and-dedicated-runner-cleanup
+#+BRANCH: -
 #+DATE: 2026-11-02
 
 * Context
@@ -141,3 +141,10 @@ Against the acceptance criteria:
    the preflight (gating test). A service-session case is not tested.
 6. Still owed: native AutoCAD and BricsCAD qualification with a real crash
    dialog. Per this criterion the issue is not closed on this evidence.
+
+* Deferred (2026-12-12, fix-alfe, alfe 2.4.63)
+
+Deferred by pjb: what is left needs PF5S26BT with access to the licence
+manager and the EPURE plug-in, which it does not have now (only BricsCAD V27
+fr_FR without EPURE runs there). The work done so far is merged with fix-alfe
+(MR !603). Resume, and close, when native AutoCAD and BricsCAD qualification with a real crash dialog on PF5S26BT is done (criterion 6), with the remaining fixtures and the second-job check (criteria 1 and 4).

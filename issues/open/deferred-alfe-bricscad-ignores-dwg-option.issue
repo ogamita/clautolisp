@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
-#+TITLE: alfe BricsCAD batch ignores the --dwg drawing option
-#+STATUS: TODO
+#+TITLE: deferred-alfe-bricscad-ignores-dwg-option -- alfe BricsCAD batch ignores the --dwg drawing option
+#+STATUS: DEFERRED
 #+PRIORITY: P1
 #+TYPE: bug
 #+DEPENDS: -
@@ -108,3 +108,10 @@ fixture then became visible; that is a different bootstrap issue.
   BricsCAD (line 183, "no function definition <ROOT>") -- the account's file,
   not alfe; and one run warned its workdir could not be removed because
   BricsCAD still held engine-console-stderr.txt (a cleanup race to watch).
+
+* Deferred (2026-12-12, fix-alfe, alfe 2.4.63)
+
+Deferred by pjb: what is left needs PF5S26BT with access to the licence
+manager and the EPURE plug-in, which it does not have now (only BricsCAD V27
+fr_FR without EPURE runs there). The work done so far is merged with fix-alfe
+(MR !603). Resume, and close, when the EPURE row (=--bricscad --epure --dwg=) of verify:epure:windows on PF5S26BT is green.

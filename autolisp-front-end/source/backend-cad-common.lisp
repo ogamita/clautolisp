@@ -3682,7 +3682,7 @@ attributed. Bounded by *CRASH-COLLECTION-BOUND*; never signals."
 
 
 ;;; --- What a CAD leaves behind, and the dedicated-runner preflight ------
-;;; (alfe-cad-crash-dialogs-and-dedicated-runner-cleanup)
+;;; (deferred-alfe-cad-crash-dialogs-and-dedicated-runner-cleanup)
 
 (defun %run-helper-bounded (command bound)
   "Run COMMAND (a list), waiting at most BOUND seconds; its exit code, or NIL."

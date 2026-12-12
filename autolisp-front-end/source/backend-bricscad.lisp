@@ -392,8 +392,12 @@ the form the COM bridge appends (*com-runtime-trust-vbs*)."
 
 (defun bricscad-major-version (executable)
   "The major version of the BricsCAD EXECUTABLE, read from its install
-directory (=.../BricsCAD V27 fr_FR/bricscad.exe= -> 27), or NIL."
-  (let* ((path (and executable (namestring executable)))
+directory (=.../BricsCAD V27 fr_FR/bricscad.exe= -> 27), or NIL. A string
+is searched as is: NAMESTRING would parse it, and CCL reads the drive of
+=C:/...= as a logical host."
+  (let* ((path (typecase executable
+                 (string executable)
+                 (pathname (namestring executable))))
          (at (and path (search "BricsCAD V" path :test #'char-equal))))
     (when at
       (parse-integer path :start (+ at (length "BricsCAD V")) :junk-allowed t))))

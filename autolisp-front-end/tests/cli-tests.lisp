@@ -820,7 +820,7 @@ had already parsed them."
 (test a-missing-dwg-fails-under-the-bricscad-backend
   "--dwg naming no file must fail the run (EX_NOINPUT) under the BricsCAD
 backend, which used to start on the cached template or a new drawing
-instead, silently (alfe-bricscad-ignores-dwg-option). AutoCAD's drawing
+instead, silently (deferred-alfe-bricscad-ignores-dwg-option). AutoCAD's drawing
 selection is left as it was, per that issue. An existing --dwg -- spaces
 in its name included -- is handed over as given."
   (let* ((missing (namestring (merge-pathnames
