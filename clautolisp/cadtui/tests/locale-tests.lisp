@@ -225,5 +225,10 @@
   (is (string= "Zzz"   (international-option-keyword "_CHAMFER" "Zzz" "fr_FR" :product :autocad)))
   (is (string= "Par"   (international-option-keyword "_PLINE" "Par" "fr_FR" :product :autocad)))
   (is (string= "Through" (local-option-keyword "_OFFSET" "Through" "xx_XX" :product :autocad)))
-  ;; the "(?)" keyword is left to measure: not in the dictionary.
-  (is (string= "?" (international-option-keyword "_TRIM" "?" "fr_FR" :product :bricscad))))
+  ;; the "(?)" keyword, measured in English on BricsCAD V27 (2.4.77): "?" is
+  ;; the abbreviation of "sélectionner les options (?)", as of its English
+  ;; "selection options (?)".
+  (is (string= "selection options (?)"
+               (international-option-keyword "_TRIM" "?" "fr_FR" :product :bricscad)))
+  (is (string= "sélectionner les options (?)"
+               (local-option-keyword "_MIRROR" "selection options (?)" "fr_FR" :product :bricscad))))

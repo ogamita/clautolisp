@@ -25,6 +25,28 @@
   (is (equal "Par" (%optkw "offset" "through" :autocad "fr_FR" 2022)))
   (is (equal "Par" (%optkw "._OFFSET" "Through" :autocad "fr_FR" 2022))))
 
+(test option-keyword-table-holds-the-v27-measured-pairs
+  ;; measured: BricsCAD V27.1.07 en_US against V27.1.05 fr_FR (Windows),
+  ;; paired by position (probe-results/optkw/fr_FR/bricscad-v27-windows-paired.sexp)
+  ;; V27 changed V25's spelling; V25 keeps its own
+  (is (equal "étendue (ET)" (%optkw "_ZOOM" "Extents" :bricscad "fr_FR" 27)))
+  (is (equal "étendu (ET)" (%optkw "_ZOOM" "Extents" :bricscad "fr_FR" 25)))
+  (is (eq :measured (third (%optkw-entry "_ZOOM" "Extents" :bricscad "fr_FR" 27))))
+  ;; an existing international spelling is kept: "In", not "zoom In"
+  (is (equal "zoom Avant" (%optkw "_ZOOM" "In" :bricscad "fr_FR" 27)))
+  ;; the "(?)" option, measured in English: at V27 and, the French text
+  ;; being V25's, at V25 too
+  (dolist (version '(25 27))
+    (is (equal "sélectionner les options (?)"
+               (%optkw "_TRIM" "selection options (?)" :bricscad "fr_FR" version))
+        "TRIM ~A" version))
+  (is (equal "sélectionner les options (?)"
+             (%optkw "_MOVE" "selection options (?)" :bricscad "fr_FR" 27)))
+  ;; the selection modes "?" lists, under the pseudo command _SELECT
+  (is (equal "Dans la Fenêtre" (%optkw "_SELECT" "inside Window" :bricscad "fr_FR" 27)))
+  ;; a documented keyword the first prompt does not show stays
+  (is (eq :documented (third (%optkw-entry "_-HATCH" "Gradient" :bricscad "fr_FR" 27)))))
+
 (test option-keyword-table-holds-the-documented-keywords
   ;; read off the vendors' command references, paired by option id
   (is (equal "Grenzen" (%optkw "_ZOOM" "Extents" :autocad "de_DE" 2026)))

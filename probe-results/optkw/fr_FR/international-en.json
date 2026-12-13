@@ -11,6 +11,9 @@
     "The international strings are the documented option labels as the reference",
     "writes them (BricsCAD's reference shows the prompt's capitals, e.g. mEthod;",
     "Autodesk's shows plain headings, e.g. Method) -- not a measured English prompt.",
+    "Exception: BricsCAD's 'selection options (?)' (no reference documents it) is",
+    "MEASURED, on BricsCAD V27.1.07 en_US (2026-12-13), whose French twin",
+    "V27.1.05 fr_FR shows the same 'sélectionner les options (?)' as V25.",
     "Used by: scripts/cadtui-optkw-to-sexp.py --pair (see its docstring)."
   ],
   "autocad": {
@@ -69,42 +72,42 @@
       "_TRIM": {
         "url": "https://help.bricsys.com/en-us/document/command-reference/t/trim-command?version=V25",
         "local":         ["Mode", "sélectionner les options (?)"],
-        "international": ["mOde", null]
+        "international": ["mOde", "selection options (?)"]
       },
       "_EXTEND": {
         "url": "https://help.bricsys.com/en-us/document/command-reference/e/extend-command?version=V25",
         "local":         ["Mode", "sélectionner les options (?)"],
-        "international": ["mOde", null]
+        "international": ["mOde", "selection options (?)"]
       },
       "_FILLET": {
         "url": "https://help.bricsys.com/en-us/document/command-reference/f/fillet-command?version=V25",
         "local":         ["PAramètres raccord...", "Polyligne", "Rayon",  "Ajuster", "annUler", "Multiple", "sélectionner les options (?)"],
-        "international": ["fillet Settings",            "Polyline",  "Radius", "Trim",    "Undo",    "Multiple", null]
+        "international": ["fillet Settings",            "Polyline",  "Radius", "Trim",    "Undo",    "Multiple", "selection options (?)"]
       },
       "_CHAMFER": {
         "url": "https://help.bricsys.com/en-us/document/command-reference/c/chamfer-command?version=V25",
         "local":         ["PAramètres du chanfrein...", "POlyligne", "ANgle", "Distance", "méthodE", "AJuster", "annUler", "Multiple", "sélectionner les options (?)"],
-        "international": ["chamfer Settings",                "Polyline",  "Angle", "Distance", "mEthod",       "Trim",    "Undo",    "Multiple", null]
+        "international": ["chamfer Settings",                "Polyline",  "Angle", "Distance", "mEthod",       "Trim",    "Undo",    "Multiple", "selection options (?)"]
       },
       "_MIRROR": {
         "url": "https://help.bricsys.com/en-us/document/command-reference/m/mirror-command?version=V25",
         "local":         ["sélectionner les options (?)"],
-        "international": [null]
+        "international": ["selection options (?)"]
       },
       "_ROTATE": {
         "url": "https://help.bricsys.com/en-us/document/command-reference/r/rotate-command?version=V25",
         "local":         ["sélectionner les options (?)"],
-        "international": [null]
+        "international": ["selection options (?)"]
       },
       "_SCALE": {
         "url": "https://help.bricsys.com/en-us/document/command-reference/s/scale-command?version=V25",
         "local":         ["sélectionner les options (?)"],
-        "international": [null]
+        "international": ["selection options (?)"]
       },
       "_BREAK": {
         "url": "https://help.bricsys.com/en-us/document/command-reference/b/break-command?version=V25",
         "local":         ["sélectionner les options (?)"],
-        "international": [null]
+        "international": ["selection options (?)"]
       },
       "_RECTANG": {
         "url": "https://help.bricsys.com/en-us/document/command-reference/r/rectang-command?version=V25",

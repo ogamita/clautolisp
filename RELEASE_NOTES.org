@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.76 / alfe 2.4.76 /
-read-autolisp 2.4.76). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.77 / alfe 2.4.77 /
+read-autolisp 2.4.77). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -240,6 +240,10 @@ documents: =(type f)= is =LIST=, =defun-q-list-ref= returns the value
 itself, and any list whose car is a lambda list is called as a function
 (in a call, =apply=, =mapcar=). Under the BricsCAD dialect a list operator
 other than a LAMBDA form is evaluated, then called.
+2.4.77: the option keywords measured on an English and a French BricsCAD
+V27 (the first prompts of 55 commands) win in =option-keywords.sexp=,
+which now holds 400 measured entries, BricsCAD's =selection options (?)=
+and the selection modes it lists among them.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

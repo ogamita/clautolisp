@@ -28,6 +28,9 @@ BX_LOCALES = {'FR_FR': 'fr_FR', 'DE_DE': 'de_DE', 'ES_ES': 'es_ES',
               'PL_PL': 'pl_PL'}
 MEASURED_FILE = 'clautolisp/cadtui/data/locale/fr_FR/option-keyword.sexp'
 MEASURED = {'locale': 'fr_FR', ':AUTOCAD': 2022, ':BRICSCAD': 25}
+# Pairs measured on an English and a localised install of one version
+# (scripts/optkw-probe-pair.py): applied after MEASURED_FILE, at their version.
+PAIRED_FILES = ['probe-results/optkw/fr_FR/bricscad-v27-windows-paired.sexp']
 INVENTORY = 'autolisp-spec/documentation/commands-inventory.sexp'
 
 # English prompt headings, not keywords (the docs mix both).
@@ -264,7 +267,46 @@ def build(docscan, only=None):
                          .setdefault(cmd, {})[vnum(ver)] = pairs
                     stats[(site, ver, locale)] = stats.get((site, ver, locale), 0) + len(pairs)
     apply_measured(table, measured)
+    for path in PAIRED_FILES:
+        if os.path.exists(path):
+            apply_paired(table, *load_paired(path))
     return table, stats
+
+
+def load_paired(path):
+    """(PRODUCT VERSION LOCALE {command: [(intl, local)]}) of a file written
+    by scripts/optkw-probe-pair.py."""
+    data = sexp_read(open(path, encoding='utf-8').read())
+    product, version, locale = data[0].upper(), int(data[1]), data[2]
+    commands = {}
+    for cmd in data[3:]:
+        commands[cmd[0].upper()] = [(i, l) for (i,), l in cmd[1:]]
+    return product, version, locale, commands
+
+
+def apply_paired(table, product, version, locale, commands):
+    """Measured pairs win at VERSION. The row there starts from the row that
+    applies to VERSION (its own, else the latest one below it), so the
+    documented keywords the probe's first prompt does not show stay. A
+    measured pair replaces the entry with the same local keyword or the same
+    international one (either ignoring case) -- keeping that entry's
+    international spelling, so a keyword keeps one international name across
+    versions -- or is added."""
+    for cmd, pairs in commands.items():
+        versions = table.setdefault(locale, {}).setdefault(product, {}) \
+                        .setdefault(cmd, {})
+        if version not in versions:
+            below = [v for v in versions if v < version]
+            versions[version] = list(versions[max(below)]) if below else []
+        row = versions[version]
+        for intl, local in pairs:
+            at = next((n for n, (i, l, s) in enumerate(row)
+                       if l.lower() == local.lower() or i.lower() == intl.lower()),
+                      None)
+            if at is None:
+                row.append((intl, local, ':MEASURED'))
+            else:
+                row[at] = (row[at][0], local, ':MEASURED')
 
 
 def apply_measured(table, measured):
@@ -314,6 +356,7 @@ def emit(table, out):
         ';;;; (help.autodesk.com, help.bricsys.com; scripts/docscan-harvest.py)',
         ';;;; and the measured prompts of',
         ';;;; ' + MEASURED_FILE,
+        *(';;;; ' + f for f in PAIRED_FILES),
         ';;;; -- do not hand-edit, re-run the scripts.',
         ';;;;',
         ';;;; ((LOCALE (PRODUCT (COMMAND (VERSION (INTL LOCAL SOURCE) ...) ...) ...) ...) ...)',

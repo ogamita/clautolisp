@@ -496,3 +496,46 @@ REMAINS (updated)
        --versions=2022,2026,2027,25,26,27
    (then copied to clautolisp/cador/data/); adding the other years to
    --versions once harvested lists them where they differ.
+
+## BricsCAD V27 measured in English and French (2026-12-13, clautolisp 2.4.77)
+
+pfenny now has BricsCAD V27.1.07 en_US besides V27.1.05 fr_FR. One probe,
+autolisp-front-end/tests/scenarios/entities/defunq-alias-optkw-probe.lsp,
+run in each (bricscad.exe /b with a script, one-shot interactive scheduled
+task, results appended to a file), entered 63 commands and read each first
+prompt off the LOGFILE (BricsCAD appends every command to one log; its
+results are in the ANSI code page, cp1252). COMMAND is a special form on
+BricsCAD: APPLY of it is "bad argument type", so the probe EVALs a built
+(command ...) form.
+
+- scripts/optkw-probe-pair.py pairs the two transcripts BY POSITION (the
+  same options in the same order on both installs; split on "/" outside
+  parentheses, "Scale (nx/nxp)" is one option): 55 commands, 281 pairs,
+  none unpaired -> probe-results/optkw/fr_FR/bricscad-v27-windows-paired.sexp.
+- "(?)": English "selection options (?)" <-> "sélectionner les options
+  (?)", at TRIM, EXTEND, FILLET, CHAMFER, MIRROR, ROTATE, SCALE, BREAK,
+  MOVE, COPY, STRETCH, ERASE, EXPLODE, JOIN. Entering "?" lists the
+  selection-mode keywords (26: "select ALL entities" <-> "sélectionner
+  TOUTes les entités", "inside Window" <-> "Dans la Fenêtre", ...), stored
+  under the pseudo command _SELECT. The V25 pairing table
+  (international-en.json) takes the measured English label for its eight
+  nulls: cadtui's option-keyword.sexp has none left to measure (86 pairs).
+- scripts/docscan-extract.py applies the paired file at its version
+  (PAIRED_FILES): a measured pair replaces the entry with the same local or
+  international keyword (keeping that entry's international spelling, so
+  ZOOM's "zoom In" stays "In") or is added; a version row the docs lack
+  starts from the row that applied to it. Measured entries 123 -> 400.
+- Findings: V27 changed French spellings V25 had ("étendu (ET)" ->
+  "étendue (ET)" at ZOOM Extents); English prompts carry their own
+  abbreviation capitals (mOde, sOlid, ENtity) where the reference shows
+  plain words; some options are reached only past the first prompt and
+  stay :DOCUMENTED.
+
+REMAINS (the ticket stays open)
+1. AutoCAD: measure prompts on an English and a French AutoCAD (the same
+   probe; AutoCAD's prompts are in the log too) -- when AutoCAD is
+   available again. Its "?"-less selection prompts and deeper prompts too.
+2. Deeper prompts (the options after the first point) on BricsCAD, and
+   other BricsCAD locales (needs those installs).
+3. The AutoCAD years 2025..2021 (harvest still running): re-run the
+   extractor with them in --versions, copy to clautolisp/cador/data/.
