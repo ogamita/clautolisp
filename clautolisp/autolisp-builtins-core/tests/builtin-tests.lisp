@@ -6807,11 +6807,11 @@ representative call (complete-unit-tests.issue)."
         "~A should return nil under the stub impl" form)))
 
 (test misc-value-returning-builtins
-  "DIMY_TILE returns the fixed tile height 20; EXPAND is the identity (NOT a
+  "DIMY_TILE returns 0 with no active dialog (the products do), 20 in one; EXPAND is the identity (NOT a
 nil stub); LISP$VERSION returns the 'clautolisp <ver>' string
 (complete-unit-tests.issue)."
   (reset-autolisp-symbol-table)
-  (is (eql 20 (run-autolisp-string "(dimy_tile \"K\")" :setup-fn #'install-core-into)))
+  (is (eql 0 (run-autolisp-string "(dimy_tile \"K\")" :setup-fn #'install-core-into)))
   (is (eql 5 (run-autolisp-string "(expand 5)" :setup-fn #'install-core-into)))
   (is (search "clautolisp"
               (%reg-str (run-autolisp-string "(lisp$version)" :setup-fn #'install-core-into)))))

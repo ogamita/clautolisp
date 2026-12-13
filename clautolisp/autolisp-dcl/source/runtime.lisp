@@ -174,6 +174,14 @@ loaded source. Returns nil on parse error."
        :unknown-dcl-handle
        "No DCL source is loaded under handle ~A." id)))
 
+(defun dcl-runtime-source-loaded-p (id &optional name)
+  "True when a DCL source is loaded under the handle ID -- and, NAME given,
+defines the dialog NAME."
+  (let ((source (gethash id *loaded-sources*)))
+    (and source
+         (or (null name) (lookup-tile-class source name))
+         t)))
+
 (defun lookup-tile-class (source name)
   (cdr (assoc name (dcl-source-tiles source) :test #'string-equal)))
 
@@ -262,6 +270,32 @@ exit). Returns the dialog's terminal status integer."
                 tile)
                (t (some #'walk (dcl-tile-children tile))))))
     (walk (dcl-dialog-tile dialog))))
+
+(defun dcl-runtime-tile-key-p (dialog-id key)
+  "True when the dialog DIALOG-ID has a tile whose key is KEY."
+  (and (dcl-runtime-find-tile (find-active-dialog dialog-id) key) t))
+
+(defun dcl-runtime-tile-attribute-text (dialog-id key attribute)
+  "The DCL attribute ATTRIBUTE of the tile KEY of the dialog DIALOG-ID, as the
+text the DCL source gives it (get_attr): a string as written, a number in
+decimal, true / false, a keyword value in lower case; NIL when there is no
+such tile or attribute. It is the source's value, not the tile's current one
+(set_tile does not change it: BricsCAD V25 / V27)."
+  (let ((tile (dcl-runtime-find-tile (find-active-dialog dialog-id) key)))
+    (when tile
+      (let ((entry (assoc attribute (dcl-tile-attributes tile) :test #'string-equal)))
+        (when entry
+          (let ((value (cdr entry)))
+            (typecase value
+              (string value)
+              ((eql t) "true")
+              (null "false")
+              (keyword (string-downcase (symbol-name value)))
+              (t (princ-to-string value)))))))))
+
+(defun dcl-runtime-list-operation-p ()
+  "True while a start_list ... end_list batch is open."
+  (and *current-list-operation* t))
 
 (defun dcl-runtime-set-tile (dialog-id key value)
   (let ((dialog (find-active-dialog dialog-id)))

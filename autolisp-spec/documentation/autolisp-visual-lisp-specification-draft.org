@@ -69322,6 +69322,9 @@ Success indicator under host semantics.
 *** Side Effects
 Initializes the active dialog state and dialog tiles.
 
+*** Compatibility
+A handle no DCL source is loaded under (also after `unload_dialog`), or a dialog name the source does not define, is nil, not an error. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -69387,6 +69390,9 @@ Dialog termination code or host-defined success value.
 *** Side Effects
 Ends the active dialog session.
 
+*** Compatibility
+With no active dialog it returns the point `(0 0)`, whatever the status argument. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -69451,6 +69457,9 @@ Host-defined success value.
 *** Side Effects
 Changes dialog callback behavior.
 
+*** Compatibility
+With no active dialog it answers nil, before looking at its arguments (`(set_tile 1 "y")` is nil too). Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -69482,6 +69491,9 @@ String tile value under DCL semantics.
 
 *** Side Effects
 None.
+
+*** Compatibility
+With no active dialog it answers nil, before looking at its arguments (`(set_tile 1 "y")` is nil too). Inside a dialog, a key with no tile is nil too. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -69515,6 +69527,9 @@ Host-defined success value.
 *** Side Effects
 Mutates dialog tile state.
 
+*** Compatibility
+With no active dialog it answers nil, before looking at its arguments (`(set_tile 1 "y")` is nil too). Inside a dialog, a key with no tile is nil and sets nothing. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -69546,6 +69561,9 @@ Host-defined success value.
 
 *** Side Effects
 Mutates dialog UI state.
+
+*** Compatibility
+With no active dialog it answers nil, before looking at its arguments (`(set_tile 1 "y")` is nil too). Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -69657,6 +69675,9 @@ Updates the contents of the active list-box or pop-up-list tile.
   (end_list)
   #+end_example
 
+*** Compatibility
+Outside a `start_list` ... `end_list` batch it returns nil. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible.
@@ -69699,6 +69720,9 @@ Latches the named tile as the active list target.
 
 *** Examples
 Not documented on the vendor page.
+
+*** Compatibility
+With no active dialog it answers nil, before looking at its arguments (`(set_tile 1 "y")` is nil too). Inside a dialog, a key with no tile is nil. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -69775,6 +69799,9 @@ Latches the named tile as the active image target.
 
 *** Examples
 See `fill_image` and `slide_image`.
+
+*** Compatibility
+With no active dialog it answers nil, before looking at its arguments (`(set_tile 1 "y")` is nil too). Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -69943,6 +69970,9 @@ None.
 *** Examples
 - `(setq tile_width (dimx_tile "my_tile"))`.
 
+*** Compatibility
+With no active dialog it returns 0. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible.
@@ -69980,6 +70010,9 @@ None.
 
 *** Examples
 - `(setq tile_height (dimy_tile "my_tile"))`.
+
+*** Compatibility
+With no active dialog it returns 0. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -70020,6 +70053,9 @@ None.
 *** Examples
 Not documented on the vendor page.
 
+*** Compatibility
+The attribute as the DCL source writes it -- a number in decimal (`edit_width = 7;` gives "7"), true / false, a keyword value in lower case; `value` stays the source's after a `set_tile`. "" when no dialog is active, the key has no tile, or the tile no such attribute. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible.
@@ -70058,6 +70094,9 @@ Updates the per-tile client-data binding.
 
 *** Examples
 Not documented on the vendor page.
+
+*** Compatibility
+With no active dialog it answers nil, before looking at its arguments (`(set_tile 1 "y")` is nil too). Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
 
 *** Availability
 - AutoCAD 2026: documented.

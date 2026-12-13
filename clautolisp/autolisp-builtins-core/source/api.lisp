@@ -10084,14 +10084,17 @@ through cador-snapshot. Callbacks must be autolisp-symbols
   ;; -> t on success, nil otherwise. The dialog created by this
   ;; call becomes the *active* dialog; subsequent set_tile /
   ;; action_tile / etc. target it implicitly.
+  ;; A handle no source is loaded under, or a dialog the source does not
+  ;; define, is nil (deferred-error-catalogue-system, cases 473 / 474;
+  ;; AutoCAD 2022, BricsCAD V25 / V26 / V27).
   (declare (ignore default-point))
-  (let* ((handle (require-int32 id "NEW_DIALOG"))
-         (dialog-id (dcl-runtime-new-dialog
-                     handle (autolisp-string-value
-                             (require-string name "NEW_DIALOG")))))
-    (when (and action (not (null action)))
-      (dcl-runtime-action-tile dialog-id "" action))
-    (autolisp-true)))
+  (let ((handle (require-int32 id "NEW_DIALOG"))
+        (dialog-name (autolisp-string-value (require-string name "NEW_DIALOG"))))
+    (when (dcl-runtime-source-loaded-p handle dialog-name)
+      (let ((dialog-id (dcl-runtime-new-dialog handle dialog-name)))
+        (when (and action (not (null action)))
+          (dcl-runtime-action-tile dialog-id "" action))
+        (autolisp-true)))))
 
 (defun builtin-start-dialog ()
   ;; (start_dialog) — no arguments. Drives the renderer's run-fn
@@ -10102,7 +10105,9 @@ through cador-snapshot. Callbacks must be autolisp-symbols
     (t (dcl-runtime-start-dialog (current-dialog-id)))))
 
 (defun builtin-done-dialog (&optional status)
-  ;; (done_dialog [STATUS]) — close the active dialog.
+  ;; (done_dialog [STATUS]) — close the active dialog. With none, the
+  ;; products answer the point (0 0) whatever STATUS is (case 477; AutoCAD
+  ;; 2022, BricsCAD V25 / V26 / V27).
   (let ((s (cond
              ((null status) 1)
              ((integerp status) status)
@@ -10110,64 +10115,98 @@ through cador-snapshot. Callbacks must be autolisp-symbols
         (id (current-dialog-id)))
     (cond
       (id (dcl-runtime-done-dialog id s))
-      (t s))))
+      (t (list 0 0)))))
+
+;;; With no active dialog, every tile function answers nil -- before it
+;;; looks at its arguments: (set_tile 1 "y") is nil too -- and so does one
+;;; naming a key the dialog has no tile for (deferred-error-catalogue-system,
+;;; cases 475-483; AutoCAD 2022, BricsCAD V25 / V26 / V27).
+
+(defun %dialog-tile-key (key operator)
+  "The id of the active dialog when it has a tile KEY (a string, checked), or
+NIL when no dialog is active or it has no such tile."
+  (let ((id (current-dialog-id)))
+    (when id
+      (let ((k (autolisp-string-value (require-string key operator))))
+        (and (dcl-runtime-tile-key-p id k) id)))))
 
 (defun builtin-action-tile (key callback)
-  ;; (action_tile KEY CALLBACK-STRING) -> t on success
-  (dcl-runtime-action-tile
-   (require-current-dialog-id "ACTION_TILE")
-   (autolisp-string-value (require-string key "ACTION_TILE"))
-   callback)
-  (autolisp-true))
+  ;; (action_tile KEY CALLBACK-STRING) -> t on success, nil with no dialog
+  (when (current-dialog-id)
+    (dcl-runtime-action-tile
+     (current-dialog-id)
+     (autolisp-string-value (require-string key "ACTION_TILE"))
+     callback)
+    (autolisp-true)))
 
 (defun builtin-set-tile (key value)
-  ;; (set_tile KEY VALUE) -> VALUE
-  (dcl-runtime-set-tile
-   (require-current-dialog-id "SET_TILE")
-   (autolisp-string-value (require-string key "SET_TILE"))
-   (cond
-     ((typep value 'autolisp-string) (autolisp-string-value value))
-     (t (princ-to-string value))))
-  value)
+  ;; (set_tile KEY VALUE) -> VALUE; nil with no dialog or no tile KEY
+  (let ((id (%dialog-tile-key key "SET_TILE")))
+    (when id
+      (dcl-runtime-set-tile
+       id
+       (autolisp-string-value key)
+       (cond
+         ((typep value 'autolisp-string) (autolisp-string-value value))
+         (t (princ-to-string value))))
+      value)))
 
 (defun builtin-get-tile (key)
-  ;; (get_tile KEY) -> string
-  (make-autolisp-string
-   (or (dcl-runtime-get-tile
-        (require-current-dialog-id "GET_TILE")
-        (autolisp-string-value (require-string key "GET_TILE")))
-       "")))
+  ;; (get_tile KEY) -> string; nil with no dialog or no tile KEY
+  (let ((id (%dialog-tile-key key "GET_TILE")))
+    (when id
+      (make-autolisp-string
+       (or (dcl-runtime-get-tile id (autolisp-string-value key)) "")))))
+
+(defun builtin-get-attr (key attribute)
+  ;; (get_attr KEY ATTRIBUTE) -> the DCL attribute's text as the source
+  ;; gives it, "" when there is no dialog, no tile KEY or no such attribute
+  ;; (case 484; BricsCAD V25 / V27 inside a dialog).
+  (let ((id (current-dialog-id)))
+    (make-autolisp-string
+     (or (and id
+              (dcl-runtime-tile-attribute-text
+               id
+               (autolisp-string-value (require-string key "GET_ATTR"))
+               (autolisp-string-value (require-string attribute "GET_ATTR"))))
+         ""))))
 
 (defun builtin-mode-tile (key mode)
   ;; (mode_tile KEY MODE) -> nil
-  (dcl-runtime-mode-tile
-   (require-current-dialog-id "MODE_TILE")
-   (autolisp-string-value (require-string key "MODE_TILE"))
-   (require-int32 mode "MODE_TILE"))
+  (when (current-dialog-id)
+    (dcl-runtime-mode-tile
+     (current-dialog-id)
+     (autolisp-string-value (require-string key "MODE_TILE"))
+     (require-int32 mode "MODE_TILE")))
   nil)
 
 (defun builtin-client-data-tile (key &optional value)
   ;; (client_data_tile KEY [VALUE])
-  (let ((id (require-current-dialog-id "CLIENT_DATA_TILE"))
-        (k (autolisp-string-value (require-string key "CLIENT_DATA_TILE"))))
-    (cond
-      (value (dcl-runtime-set-client-data id k value))
-      (t (dcl-runtime-client-data id k)))))
+  ;; nil with no dialog (BricsCAD V25 / V27)
+  (let ((id (current-dialog-id)))
+    (when id
+      (let ((k (autolisp-string-value (require-string key "CLIENT_DATA_TILE"))))
+        (cond
+          (value (dcl-runtime-set-client-data id k value))
+          (t (dcl-runtime-client-data id k)))))))
 
 (defun builtin-dimx-tile (key)
-  ;; (dimx_tile KEY) -> integer width. Headless: fixed value.
+  ;; (dimx_tile KEY) -> integer width. Headless: fixed value; 0 with no
+  ;; dialog (BricsCAD V25 / V27).
   (declare (ignore key))
-  100)
+  (if (current-dialog-id) 100 0))
 
 (defun builtin-dimy-tile (key)
   (declare (ignore key))
-  20)
+  (if (current-dialog-id) 20 0))
 
 (defun builtin-start-image (key)
   ;; (start_image KEY) — open an image-paint batch on KEY.
-  (let ((k (autolisp-string-value (require-string key "START_IMAGE"))))
-    (dcl-runtime-start-image k)
-    (autolisp-true)))
+  ;; nil with no dialog (BricsCAD V25 / V27)
+  (when (current-dialog-id)
+    (let ((k (autolisp-string-value (require-string key "START_IMAGE"))))
+      (dcl-runtime-start-image k)
+      (autolisp-true))))
 
 (defun builtin-end-image ()
   (dcl-runtime-end-image)
@@ -10204,21 +10243,25 @@ through cador-snapshot. Callbacks must be autolisp-symbols
   ;; (start_list KEY [OPERATION [INDEX]])
   ;; OPERATION: 1 = change one item at INDEX; 2 = append;
   ;; 3 = clear and replace (default).
-  (let ((k (autolisp-string-value (require-string key "START_LIST")))
+  ;; nil with no dialog or no tile KEY (case 479)
+  (let ((k (and (%dialog-tile-key key "START_LIST") (autolisp-string-value key)))
         (op (cond ((null operation) 3)
                   ((integerp operation) operation)
                   (t (require-int32 operation "START_LIST"))))
         (idx (cond ((null index) 0)
                    ((integerp index) index)
                    (t (require-int32 index "START_LIST")))))
-    (dcl-runtime-start-list k op idx)
-    (make-autolisp-string k)))
+    (when k
+      (dcl-runtime-start-list k op idx)
+      (make-autolisp-string k))))
 
 (defun builtin-add-list (text)
-  ;; (add_list STRING) -> STRING
+  ;; (add_list STRING) -> STRING; nil outside a start_list ... end_list
+  ;; batch (case 480)
   (let ((s (autolisp-string-value (require-string text "ADD_LIST"))))
-    (dcl-runtime-add-list s)
-    (make-autolisp-string s)))
+    (when (dcl-runtime-list-operation-p)
+      (dcl-runtime-add-list s)
+      (make-autolisp-string s))))
 
 (defun builtin-end-list ()
   (dcl-runtime-end-list)
@@ -12804,8 +12847,9 @@ stub. Used by CORE-BUILTINS to bulk-install the M6 inventory."
     ;; picking).
     "NENTSEL" "NENTSELP"
     "SSNAMEX"
-    ;; DCL dialogs / tiles (3)
-    "GET_ATTR" "INIT_DIALOG" "REDRAW_DIALOG"
+    ;; DCL dialogs / tiles (2)
+    ;; GET_ATTR is real (BUILTIN-GET-ATTR).
+    "INIT_DIALOG" "REDRAW_DIALOG"
     ;; Graphics primitives (GR*) (7)
     ;; GRREAD is no longer a nil stub — it has a real keyboard (code 2)
     ;; implementation (see builtin-grread / host-grread on cador).
@@ -13352,6 +13396,7 @@ current. Returns T."
    (make-core-builtin-subr "ACTION_TILE"        #'builtin-action-tile)
    (make-core-builtin-subr "SET_TILE"           #'builtin-set-tile)
    (make-core-builtin-subr "GET_TILE"           #'builtin-get-tile)
+   (make-core-builtin-subr "GET_ATTR"           #'builtin-get-attr)
    (make-core-builtin-subr "MODE_TILE"          #'builtin-mode-tile)
    (make-core-builtin-subr "CLIENT_DATA_TILE"   #'builtin-client-data-tile)
    (make-core-builtin-subr "DIMX_TILE"          #'builtin-dimx-tile)
