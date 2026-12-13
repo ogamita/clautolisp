@@ -99538,6 +99538,17 @@ product and product version is the normative data file
 - ~clal-load-pgp~ replaces the session's table with the aliases of a
   ~.pgp~ file, as the products' REINIT reloads their alias file;
   ~clal-read-pgp~ reads one without installing it.
+- ~command~, ~command-s~ and ~vl-cmdf~ accept an alias as the command
+  name, as typed at the command line: ~(command "L" '(0 0) '(10 0) "")~
+  draws a LINE. The ~_~ and ~.~ prefixes may precede it (~"_L"~,
+  ~"._L"~): the alias then stands for the command its table names, and a
+  local command name (LIGNE under fr_FR) for its international one. A
+  command name wins over an alias spelled the same. An alias is not a
+  command name for ~getcname~: ~(getcname "L")~ is ~nil~. Measured on
+  BricsCAD V27.1.07 en_US and V27.1.05 fr_FR (2026-12-13): ~L~, ~_L~,
+  ~._L~, ~C~ and ~REC~ through ~command~, ~L~ and ~_L~ through
+  ~command-s~ and ~vl-cmdf~; ~LIGNE~ draws under fr_FR and not under
+  en_US. AutoCAD is to measure.
 
 The tables measured so far (2026-12-13), each read off the files the
 installation ships (the CAD itself need not run):

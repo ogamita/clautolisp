@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: Keyboard aliases -- more locales, AutoCAD en_US, aliases in (command ...)
-#+STATUS: TODO
+#+STATUS: PARTIAL
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: cadtui-locale-probe-pgp-aliases
@@ -16,9 +16,36 @@ Still to do:
    ja_JP ko_KR zh_CN, from AutoCAD for Mac); BricsCAD only fr_FR and
    en_US: other BricsCAD locales need localised installs. Each is one
    more LOCALE:PRODUCT:VERSION:PATH source to scripts/pgp-to-aliases-sexp.py.
-3. Measure, on both products, whether (command "L" ...) / (command-s
-   ...) / vl-cmdf accept a keyboard alias as the command name; if they
-   do, cador's COMMAND should resolve it through HOST-COMMAND-ALIASES.
+3. BricsCAD DONE 2.4.78, AutoCAD to measure. Measure, on both products,
+   whether (command "L" ...) / (command-s ...) / vl-cmdf accept a
+   keyboard alias as the command name; if they do, cador's COMMAND
+   should resolve it through HOST-COMMAND-ALIASES.
+   Measured 2026-12-13 on BricsCAD V27.1.07 en_US and V27.1.05 fr_FR
+   (defunq-alias-optkw-probe.lsp, entity created or not):
+   | name    | command | command-s | vl-cmdf | en_US       | fr_FR       |
+   |---------+---------+-----------+---------+-------------+-------------|
+   | L       | LINE    | LINE      | LINE    | same        | same        |
+   | _L, ._L | LINE    | LINE (_L) | LINE    | same        | same        |
+   | C, _C   | CIRCLE  |           |         | same        | same        |
+   | REC     | LWPOLY  |           |         | same        | same        |
+   | CE      | nothing |           |         | not an alias| not an alias|
+   | LINE    |         |           |         | LINE        | NOTHING     |
+   | LIGNE   |         |           |         | NOTHING     | LINE        |
+   GETCNAME of L, _L, LI, PL: nil on both (an alias is not a command
+   name). COMMAND is a special form on BricsCAD: (apply 'command ...)
+   is "bad argument type <#<SPECIAL-FORM ...>> ; expected <FUNCTION> at
+   [apply]".
+   Implemented in 2.4.78: cador's COMMAND resolves an unknown name
+   through the session's alias table, then a local command name through
+   GETCNAME (%resolve-command-name), so COMMAND-S and VL-CMDF, which go
+   through it, too. Spec: Commands, Keyboard command aliases.
+   REMAINS: (a) AutoCAD; (b) cador still runs the bare English name
+   (LINE) under fr_FR, which BricsCAD fr_FR refuses ("Impossible de
+   reconnaître la commande") -- a divergence to settle with the locale
+   rules of command names (cador's engine knows only the English
+   names; refusing them would break every program written with bare
+   English names run under a French locale, which BricsCAD itself
+   refuses -- so it would be faithful, and is left for pjb to decide).
 4. Measure AutoCAD's rule for an alias defined twice in acad.pgp (the
    spec infers "the later definition wins" from the file's own
    comments; AutoCAD cannot be driven on PF5S26BT, licence manager).
