@@ -1,4 +1,8 @@
-FROM --platform=linux/amd64 debian:bookworm-slim
+# The base follows the platform the image is built for: amd64 by default,
+# arm64 for build:clautolisp-ci-image:arm64:* (kaniko --custom-platform).
+# CCL publishes no Linux arm64 build, so the arm64 image has no ccl
+# (arm64-ci-image-runs-x86-64-ccl); the amd64 image is unchanged.
+FROM debian:bookworm-slim
 
 ARG DEBIAN_FRONTEND=noninteractive
 ARG CCL_VERSION=1.13
@@ -36,7 +40,11 @@ RUN apt-get update \
 
 WORKDIR /opt
 
-RUN git clone --depth 1 --branch "v${CCL_VERSION}" https://github.com/Clozure/ccl.git ccl \
+RUN if [ "$(dpkg --print-architecture)" != amd64 ]; then \
+      echo "no CCL for $(dpkg --print-architecture): CCL ${CCL_VERSION} has no Linux build for it"; \
+      exit 0; \
+    fi \
+ && git clone --depth 1 --branch "v${CCL_VERSION}" https://github.com/Clozure/ccl.git ccl \
  && curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors --connect-timeout 30 -4 \
       -o /tmp/linuxx86.tar.gz \
       "https://github.com/Clozure/ccl/releases/download/v${CCL_VERSION}/linuxx86.tar.gz" \
@@ -57,10 +65,12 @@ RUN curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors --connect-timeout 30
       --eval '(load #P"/root/quicklisp/setup.lisp")' \
       --eval '(ql:quickload (list "fiveam" "bordeaux-threads" "trivial-gray-streams" "babel" "alexandria" "cffi" "usocket") :silent t)' \
       --eval '(sb-ext:quit)' \
- && ccl --no-init --quiet \
-      --eval '(load #P"/root/quicklisp/setup.lisp")' \
-      --eval '(ql:quickload (list "fiveam" "bordeaux-threads" "trivial-gray-streams" "babel" "alexandria" "cffi" "usocket") :silent t)' \
-      --eval '(ccl:quit)' \
+ && if command -v ccl >/dev/null; then \
+      ccl --no-init --quiet \
+        --eval '(load #P"/root/quicklisp/setup.lisp")' \
+        --eval '(ql:quickload (list "fiveam" "bordeaux-threads" "trivial-gray-streams" "babel" "alexandria" "cffi" "usocket") :silent t)' \
+        --eval '(ccl:quit)'; \
+    fi \
  && rm -f /tmp/quicklisp.lisp
 
 WORKDIR /workspace
