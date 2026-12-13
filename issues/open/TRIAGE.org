@@ -939,7 +939,7 @@ opendcl-conformance. All =TODO=.
 
 * Additional Windows deployment issue (2026-10-28)
 
-- NEXT =windows-upgrade-selects-stale-libredwg= — P1, verified 2.3.23 -> 2.3.75 upgrade: stale DLL chosen ahead of the actual shim import; DWG write passes after isolating only the obsolete DLL.
+- DONE =windows-upgrade-selects-stale-libredwg= — CLOSED 2026-12-13: since 2.4.19 the shim's PE import is preloaded; installed-prefix upgrade test on pfenny (2.4.52 ZIPs + an unusable libredwg-0.dll beside the shim) passes all five checks incl. NATIVE-DWG-SAVED. Cleanup deferred: =deferred-run-forest-run-obsolete-dll-cleanup= (TODO, P3).
 
 * Additional CAD host issue (2026-10-29)
 

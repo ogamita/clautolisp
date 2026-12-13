@@ -1,0 +1,29 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-run-forest-run-obsolete-dll-cleanup -- the merge installer keeps a release's obsolete libraries in the prefix
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: deployment
+#+DEPENDS: windows-upgrade-selects-stale-libredwg
+#+BRANCH: -
+#+DATE: 2026-12-13
+
+* Context
+
+Deferred from windows-upgrade-selects-stale-libredwg (closed 2026-12-13).
+run-forest-run's merge installer extracts a new release over the old prefix
+and never removes the files the old release had and the new one has not (the
+2.3.23 libredwg.dll beside the 2.3.75 shim on winservadm). clautolisp no
+longer chooses such a file (since 2.4.19 it preloads the DLL the shim
+imports), so this is housekeeping, not a failure.
+
+* To do
+
+- Ship a manifest of the package's own files in each release archive (for
+  example share/doc/clautolisp/MANIFEST), so an installer can tell the
+  package's obsolete files from unrelated ones.
+- In run-forest-run (another project): after a merge install, remove only
+  the files listed in the PREVIOUS release's manifest and absent from the new
+  one; never touch a file no manifest lists.
+- Test: upgrade a disposable prefix from an older release to a newer one
+  whose library names changed; the old names are gone, an unrelated file
+  placed in the prefix stays.
