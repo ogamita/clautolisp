@@ -74,6 +74,7 @@
            #:action-main
            #:action-interactive
            #:action-quit
+           #:action-script-line
            ;; structured result returned by EVAL-PLAN
            #:eval-result
            #:make-eval-result
@@ -412,13 +413,16 @@ include SESSION inherit a single canonical check."
   :eval        — the expression text as a string
   :main        — the entry-point symbol-name as a string
   :interactive — NIL
+  :script-line — the line's text (--script-line): run at the engine's TOP
+                 LEVEL after the other actions -- by a CAD from its command
+                 script once the session has ended
   :quit        — NIL"
   (kind     :eval  :type keyword)
   (payload  nil))
 
 (defun make-action (kind &optional payload)
   "Constructor exported to alfe.cli. Validates KIND."
-  (unless (member kind '(:load :eval :main :interactive :quit))
+  (unless (member kind '(:load :eval :main :interactive :script-line :quit))
     (error "Unknown action kind ~S." kind))
   (%make-action :kind kind :payload payload))
 
@@ -436,6 +440,9 @@ include SESSION inherit a single canonical check."
 
 (defun action-quit ()
   (make-action :quit nil))
+
+(defun action-script-line (text)
+  (make-action :script-line text))
 
 ;;; --- structured EVAL-PLAN result ------------------------------------
 

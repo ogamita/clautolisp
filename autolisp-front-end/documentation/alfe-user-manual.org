@@ -739,6 +739,19 @@ launched, and exits with 75. A CI job therefore always gets alfe's exit status
 and its diagnostic before its own time limit, rather than a job killed with
 nothing logged. Report that output: it says where alfe stood.
 
+*Under =--clautolisp=* (alfe 2.4.69) there is no CAD to wait for, and
+=--timeout SECS= (or =$AUTOLISP_WAIT_SECS=) bounds each batch action --
+each =-l=, =-x=, =--main= -- by itself, under both =--backend direct= and
+=--backend subprocess=. An action still running at the deadline is
+abandoned, with the rest of the run; alfe prints
+
+: alfe: an action ran past --timeout 1 s; the run is abandoned, exit status 75.
+
+and exits with 75. The subprocess variant kills its clautolisp child, and
+leaves none behind. A run that talks to you -- =-i=, a debugger, a DCL
+dialog on the terminal -- is not bounded. Without =--timeout=, an action
+takes as long as it needs.
+
 ** A start that fails
 
 If the CAD does not start -- no =READY= in time, a bootstrap =FAILED=, the
@@ -1098,6 +1111,7 @@ REPL with =-i=).
 | =FILE.lsp= (positional)  | Equivalent to =-l FILE.lsp=.                    |
 | =-i= / =--interactive=   | Enter REPL after the queue (same context). Auto-printing is enabled in the REPL only.      |
 | =--quit=               | Force engine shutdown after the queue.          |
+| =--script-line LINE=   | After the queue, run LINE at the engine's TOP LEVEL as a line of a CAD command script, where an uncaught error calls =*error*=. See "Script lines" below. |
 | =--dry-run=            | Print the resolved plan; don't run anything.    |
 | =--print-command=      | Stage the workdir for real, print the CAD command line that would be launched, launch nothing. CAD backends only. |
 | =--on-error POLICY=    | What an uncaught AutoLISP error does under =--clautolisp= (=quit=, =debug=, =ignore=), and how alfe reports its own unexpected conditions. See "The debugger (aldo)" below. |
@@ -1118,6 +1132,37 @@ from which =alfe= was invoked.  This is true for every backend.  In
 particular, AutoCAD and BricsCAD receive an absolute pathname: their batch
 processes run inside alfe's temporary workdir, which is not the caller's
 current directory.
+
+** Script lines (=--script-line=)
+
+Every =-l=, =-x= and =--main= action runs inside alfe's session, and on a
+CAD that session evaluates each request under =vl-catch-all-apply=: an
+error there never reaches =*error*=. =--script-line LINE= runs LINE where a
+user's command script would, at the engine's top level, after the other
+actions; an uncaught error then calls =*error*= -- the command's local one
+if it has one -- and the script goes on with its next line.
+
+- On AutoCAD and BricsCAD the lines are written into the command script
+  alfe launches the CAD with, after the runtime's =(load ...)=, which
+  returns only once alfe's session has ended; the last one writes
+  =script-lines-done.txt= in the workdir, and alfe waits for it (up to
+  600 s) before the CAD's QUIT and natural-exit grace. Their output is the
+  CAD's, not alfe's. =--mode batch= only: under =--mode automation= the
+  option is refused (no command script).
+- Under =--clautolisp= (direct and subprocess alike) the engine runs them
+  itself, as =clautolisp --script-line= does: an expression =(...)= is
+  evaluated, =NAME= calls a defined =C:NAME= (a leading =_= or =.=
+  ignored), any other line goes to the host's command line; =(exit)= /
+  =(quit)= call =*error*= with =quit / exit abort= rather than ending the
+  run, and an error =*error*= does not consume prints =; error: MESSAGE=.
+
+#+begin_src sh
+alfe --bricscad --mode batch --script-line '(load "handlers.lsp")' \
+     --script-line P1 --script-line P2
+#+end_src
+
+The probe harness runs its =*.script-lines= suites this way
+(=probes/sources/probe-error-handler.script-lines=).
 
 ** Action output semantics
 

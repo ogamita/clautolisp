@@ -1,0 +1,86 @@
+#+TITLE: Native Windows Emacs release build needs writable temp and explicit UTF-8
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: issues-clautolisp-bricscad
+#+DATE: 2026-10-28
+
+* Reproduction
+
+On pfenny, Windows MSYS2 over SSH, source =scripts/environnement-windows.sh=
+then run =make release install collect-artefacts= at 2.3.75 (upstream
+=1ad230be=). The resolved Emacs is the native mingw64 executable.
+The SSH environment does not define TMPDIR, TEMP or TMP.
+
+1. =org-texinfo-supports-math-p= calls =make-temp-file= during the dialect
+   warnings Texinfo export. Emacs selects the drive root and fails with
+   =permission-denied (Creating file with prefix Permission denied c:/test)=.
+2. After supplying a writable user temp directory, =build-paged-spec.el=
+   prompts =Select coding system (default utf-8)= when writing
+   =build/pages/1-brief-history.txt=. Its inherited coding system is
+   =iso-latin-1-dos=. In batch the prompt fails with =Error reading from stdin=.
+
+The source pages contain non-Latin-1 characters. This is a build environment
+failure, unrelated to the AutoLISP reader or SCHMS DCL.
+
+* Evidence and workaround
+
+=scripts/run-emacs.sh= normalizes Windows temp paths to POSIX paths without
+checking whether the selected Emacs is a POSIX or native Windows executable.
+The disposable build wrapper supplies TMPDIR/TEMP/TMP as Windows paths to an
+existing writable user temp directory and sets the Emacs language environment
+to UTF-8. The text and Org page generators then each emit 4652 pages.
+
+Adding =--eval= ahead of =--script= is not safe: Emacs reorders script loading
+and the custom script sees the eval option in =command-line-args-left=.
+The temporary wrapper maps =--script= to =--load= before adding its eval.
+A durable fix should keep the documented script invocation intact.
+
+* Acceptance
+
+- Run release documentation under native and POSIX Emacs on Windows.
+- Cover missing temp variables and Windows-form temp variables; require a
+  writable temp directory, without writing to the drive root.
+- Write all generated text/Org/HTML/reference files explicitly as UTF-8.
+- No interactive encoding prompts in batch, including non-Latin-1 input.
+- Preserve script arguments and check the full release/install/collection.
+
+* Fix 2026-12-13 -- branch issues-clautolisp-bricscad (pending pfenny check)
+
+=scripts/run-emacs.sh= now asks the selected Emacs for its =system-type=
+(override: RUN_EMACS_FLAVOUR=native|posix).
+- POSIX Emacs under MSYS2: unchanged (Windows-form temp variables made POSIX).
+- native Windows Emacs: TMPDIR/TEMP/TMP all set, in Windows form (cygpath -m),
+  to the first WRITABLE one of TMPDIR, TEMP, TMP, /tmp, ~/tmp (created if
+  needed) -- never the drive root. The UTF-8 language environment is set by
+  an =--eval= placed right after =--batch=, and =--script FILE= is passed on
+  as =-l FILE=, so the eval is not reordered into the script's
+  =command-line-args-left=: the script sees exactly the arguments after FILE,
+  as with =--script= (checked against a real Emacs).
+The three page generators (build-paged-{spec,html,info}.el) also write UTF-8
+explicitly, whatever Emacs and locale run them.
+
+Checked here: scripts/tests/run-emacs-msys2-test.sh (fake POSIX and native
+Emacs: Windows-form, empty and missing temp variables, the --script rewrite,
+--batch exactly once, the UTF-8 form present); =make -C autolisp-spec pages=
+under LANG=C through the native path gives the same 4721 pages, byte for
+byte, as the plain run.
+
+* Closed -- 2026-12-13 (checked on pfenny)
+
+A disposable shallow clone of the branch on pfenny, scripts/
+environnement-windows.sh sourced (EMACS = /mingw64/bin/emacs, Emacs 30.2
+native), TEMP / TMP / TMPDIR unset -- the reported setup:
+- the two reported failures: the dialect-warnings Texinfo export (its
+  make-temp-file now goes to c:/msys64/tmp, not the drive root) and
+  build-paged-spec (4719 pages, UTF-8, no coding prompt);
+- the pages are byte-identical (md5 of every file) to the Linux run, and to
+  the run with the POSIX /usr/bin/emacs on pfenny, which also exports the
+  Texinfo;
+- =make release-documentation= then =make install-documentation= into a
+  prefix inside the clone: both exit 0 (21 min; every PDF, info, HTML and
+  page set; 9567 files installed); no coding prompt, permission error or
+  drive-root temp file in the log.
+Not run: release-programs / release-libraries / collect-artefacts, which use
+no Emacs. Clone and prefix removed afterwards.

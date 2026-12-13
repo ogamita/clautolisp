@@ -1,9 +1,9 @@
 #+TITLE: Windows upgrade selects stale libredwg.dll instead of the shim import
-#+STATUS: NEXT
+#+STATUS: DONE
 #+PRIORITY: P1
 #+TYPE: bug
 #+DEPENDS: -
-#+BRANCH: -
+#+BRANCH: issues-clautolisp-bricscad
 #+DATE: 2026-10-28
 
 * Verified deployment regression
@@ -100,3 +100,22 @@ Remaining: the installed-prefix upgrade test on Windows with a genuinely
 incompatible stale libredwg.dll (scripts/test-windows-release.ps1 -Prefix, as
 the issue describes) once 2.4.19 is built; the package-owned obsolete-file
 cleanup with run-forest-run.
+
+* Closed -- 2026-12-13 (installed-prefix upgrade test)
+
+On pfenny, a disposable prefix extracted from the 2.4.52 release ZIPs
+(binaries + libraries, windows-x86-64), whose shim's dependency is
+lib/clautolisp/windows/x86-64/libredwg.dll, with an UNUSABLE stale candidate
+libredwg-0.dll (not a PE image) planted beside it -- it sorts first, so the
+old first-name-containing-redwg search would have chosen it.
+scripts/test-windows-release.ps1 -Prefix: all five checks pass (clautolisp,
+alfe, read-autolisp, NATIVE-HOME-INIT42, NATIVE-DWG-SAVED), with HOME absent
+and only Windows on PATH. Control: with the unusable file put in place of
+libredwg.dll itself, VLA-SAVEAS fails -- the planted file is genuinely
+unloadable. Prefix removed afterwards.
+
+(Over ssh pfenny has an empty TEMP; the test needs TEMP/TMP set to a
+writable directory, otherwise New-Item tries C:\WINDOWS.)
+
+The run-forest-run obsolete-file cleanup is another project's work:
+deferred-run-forest-run-obsolete-dll-cleanup.

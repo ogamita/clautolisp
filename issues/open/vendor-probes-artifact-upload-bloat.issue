@@ -51,3 +51,15 @@ Remaining: step 1 (count what dist/vendor-probes/ held, needs runner access --
 expected now moot, as the clean caps it to one run) and step 3 (an explicit
 artifact paths/exclude bound as belt-and-braces against a future pathological
 run). Kept open for step 3.
+
+* Step 3 done 2026-12-13 -- branch issues-clautolisp-bricscad
+
+.vendor-probe-artifacts in .gitlab/native.yml now has an artifacts:exclude
+bound: anything nested more than one level inside a kept workdir
+(dist/vendor-probes/*/*-workdir/*/*/**), and the drawing and lock files a CAD
+leaves beside the protocol files (*.dwg, *.bak, *.dwl, *.dwl2, *.sv$). A kept
+workdir is flat plus logs/ and crash/, so the protocol files, logs and crash
+reports are all still uploaded. CI configuration only, no version bump.
+
+Left: see the next vendor:probes:* run upload its artifact (file count in the
+"found N matching artifact files" line, a few hundred at most); then close.

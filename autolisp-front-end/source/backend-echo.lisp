@@ -161,6 +161,8 @@ exists so the acceptance criterion in alfe-backend-interface.issue
             (:main
              (format t "main ~A~%" payload)
              (setf final-value "T"))
+            (:script-line
+             (format t "script-line ~A~%" payload))
             (:interactive
              (format t "(interactive)~%")
              (setf final-value nil))

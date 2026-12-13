@@ -1,6 +1,11 @@
 (defpackage #:clautolisp.autolisp-reader
   (:use #:cl)
   (:export
+   #:autolisp-infinity
+   #:autolisp-infinity-p
+   #:autolisp-nan
+   #:autolisp-nan-p
+   #:autolisp-nan-negative-p
    #:make-reader-options
    #:reader-options
    #:reader-options-token-mode
@@ -146,6 +151,11 @@
   (:use #:cl)
   (:import-from #:uiop #:with-safe-io-syntax)
   (:export
+   #:autolisp-infinity
+   #:autolisp-infinity-p
+   #:autolisp-nan
+   #:autolisp-nan-p
+   #:autolisp-nan-negative-p
    #:combine-spans
    #:clone-reader-options
    #:decode-and-normalize-stream

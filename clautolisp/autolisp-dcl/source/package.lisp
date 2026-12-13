@@ -61,6 +61,10 @@
    #:dcl-runtime-image-slide
    #:dcl-runtime-end-image
    #:dcl-runtime-find-tile
+   #:dcl-runtime-tile-key-p
+   #:dcl-runtime-tile-attribute-text
+   #:dcl-runtime-list-operation-p
+   #:dcl-runtime-source-loaded-p
    #:dcl-runtime-fire-action
    #:current-dialog-id
    #:require-current-dialog-id

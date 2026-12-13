@@ -822,3 +822,66 @@
                (is (= 0 (g 51))))))
       (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore))))
 
+
+;;; Keyboard aliases and local command names as COMMAND's command name
+;;; (deferred-aliases-more-locales item 3). Measured on BricsCAD V27.1.07
+;;; en_US and V27.1.05 fr_FR (2026-12-13): (command "L" ...), "_L", "._L",
+;;; "C", "REC" draw; so do COMMAND-S and VL-CMDF; "LIGNE" draws under fr_FR.
+
+(defmacro %ct-with-locale ((locale) &body body)
+  (let ((saved (gensym "SAVED")))
+    `(let ((,saved (mapcar (lambda (v) (cons v (uiop:getenv v)))
+                           '("LC_ALL" "LC_MESSAGES" "LANG"))))
+       (unwind-protect
+            (progn (setf (uiop:getenv "LC_ALL") ,locale
+                         (uiop:getenv "LC_MESSAGES") ""
+                         (uiop:getenv "LANG") ,locale)
+                   ,@body)
+         (loop for (var . value) in ,saved
+               do (setf (uiop:getenv var) (or value "")))))))
+
+(defun %ct-aliased (aliases tokens)
+  "The entity kinds one (command . TOKENS) draws on a host whose session
+aliases are ALIASES."
+  (let ((mock (make-cador)))
+    (setf (clautolisp.autolisp-host:host-command-aliases mock) aliases)
+    (clautolisp.autolisp-host:host-command mock tokens)
+    (%ct-types mock)))
+
+(test command-accepts-a-keyboard-alias
+  (%ct-with-locale ("en_US.UTF-8")
+  (let ((aliases '(("L" . "LINE") ("C" . "CIRCLE") ("-LA" . "-LAYER"))))
+    (dolist (name '("L" "l" "_L" "._L" "_.L"))
+      (is (equal '("LINE") (%ct-aliased aliases (list name "0,0" "10,0" "")))
+          "~S" name))
+    (is (equal '("CIRCLE") (%ct-aliased aliases '("C" "5,5" "2"))))
+    ;; a name that is neither a command nor an alias stays unknown
+    (is (null (%ct-aliased aliases '("ZZQ" "0,0" "10,0" ""))))
+    ;; a command wins over an alias of the same name
+    (is (equal '("LINE") (%ct-aliased '(("LINE" . "CIRCLE")) '("LINE" "0,0" "10,0" "")))))))
+
+(test command-accepts-a-local-alias-and-a-local-command-name
+  (%ct-with-locale ("fr_FR.UTF-8")
+    ;; the French alias L stands for the local LIGNE, which is _LINE
+    (is (equal '("LINE") (%ct-aliased '(("L" . "LIGNE")) '("L" "0,0" "10,0" ""))))
+    (is (equal '("LINE") (%ct-aliased '(("L" . "LIGNE")) '("_L" "0,0" "10,0" ""))))
+    ;; the local command name itself
+    (is (equal '("LINE") (%ct-aliased '() '("LIGNE" "0,0" "10,0" ""))))
+    (is (equal '("CIRCLE") (%ct-aliased '() '("CERCLE" "5,5" "2"))))))
+
+(test command-refuses-a-bare-international-name-under-a-local-locale
+  ;; BricsCAD V27.1.05 fr_FR: (command "LINE" ...) draws nothing,
+  ;; "_LINE" and "LIGNE" draw; V27.1.07 en_US: "LINE" draws.
+  (%ct-with-locale ("fr_FR.UTF-8")
+    (is (null (%ct-aliased '() '("LINE" "0,0" "10,0" ""))))
+    (is (null (%ct-aliased '() '("line" "0,0" "10,0" ""))))
+    (is (null (%ct-aliased '() '("CIRCLE" "5,5" "2"))))
+    (is (equal '("LINE") (%ct-aliased '() '("_LINE" "0,0" "10,0" ""))))
+    (is (equal '("LINE") (%ct-aliased '() '("._LINE" "0,0" "10,0" ""))))
+    (is (equal '("CIRCLE") (%ct-aliased '() '("_CIRCLE" "5,5" "2"))))
+    ;; a command named alike in both languages stays accepted bare
+    (is (null (clautolisp.cador::%bare-international-name (make-cador) "ZOOM")))
+    (is (equal "LIGNE" (clautolisp.cador::%bare-international-name (make-cador) "LINE"))))
+  (%ct-with-locale ("en_US.UTF-8")
+    (is (equal '("LINE") (%ct-aliased '() '("LINE" "0,0" "10,0" ""))))
+    (is (equal '("CIRCLE") (%ct-aliased '() '("CIRCLE" "5,5" "2"))))))

@@ -1258,6 +1258,9 @@ Side effects are those of:
 *** Exceptional Situations
 Erroneous if the list argument is not acceptable to the active host semantics.
 
+*** Compatibility
+A list that is not a proper list -- `(foreach x 1 x)`, `(foreach x '(1 . 2) x)` -- is an error on AutoCAD 2022 ("consp") and is walked as far as its conses go on BricsCAD (`1`). clautolisp signals an AutoLISP error under every dialect for now. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.67 (deferred-error-catalogue-lists).
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page), and *verified
   by probe* 2026-08-31 (Windows).
@@ -1455,7 +1458,7 @@ None.
 
 *** Exceptional Situations
 - `arg` neither a symbol nor a lambda form: `:invalid-function-designator`.
-- An undefined function name only surfaces when the value is actually applied — `(function missing)` itself does not signal.
+- An undefined function name only surfaces when the value is actually applied — `(function missing)` itself does not signal. Except on BricsCAD, which resolves the name at once (see Compatibility): `(function missing)` is "bad argument type <MISSING> ; expected <FUNCTION> at [function]".
 
 *** Examples
 - `(setq v (function +)) (apply v '(1 2)) => 3`
@@ -1509,15 +1512,17 @@ Two subtle effects fall out of the compiler hint:
 2. For lambda forms, Autodesk recommends `function` over `quote` so the byte-compiler can optimise the body once, rather than rebuilding it on every call. Source: Lee Mac, *The Apostrophe and the Quote Function*.
 
 *** Compatibility
-Autodesk classifies `function` as a special form. Both vendors document the "identical to quote with compiler hint" semantics. clautolisp implements the same late-resolution semantic: the form returns its unevaluated argument.
+Autodesk classifies `function` as a special form. Both vendors document the "identical to quote with compiler hint" semantics, but BricsCAD does not implement it: measured on BricsCAD V25 and V27 fr_FR (MS-Windows, 2026-12-13), `(function f)` is f's function object itself — `(eq (function f) f)` is `T`, `(type (function f))` is `SUBR`, and a later `(defun f ...)` does not change what the value calls (early resolution) — `(function (lambda ...))` is the function the lambda makes (`SUBR`), and an undefined name signals at once. AutoCAD 2022 returns the symbol (`(type (function f))` is `SYM`).
+
+clautolisp implementation deviation — not part of the normative specification above: under the BricsCAD dialects, `function` resolves early as BricsCAD does (a name through the same lookup as a call, the `vla-*` accessor façade included); under every other dialect it returns its unevaluated argument (late resolution). The choice is made when the form runs, so `(setq *AUTOLISP-DIALECT* ...)` switches it, compiled bodies included. See ~issues/closed/type-of-defun-subr-or-usubr.issue~.
 
 *** Notes
 - The portable HOF rule lives at the language level: it does not depend on whether the producer is interpreted, byte-compiled (FAS/VLX), or hosted by clautolisp.
 - `function` is widely used with `mapcar`, `vl-some`, `vl-every`, `vl-remove-if`, `vl-member-if`, and other Visual LISP higher-order utilities. Whether the argument is a symbol or a lambda, the consumer resolves it via the same dispatch path used by `apply`.
 
 *** Availability
-- AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
+- AutoCAD 2026: documented (per Autodesk reference page). AutoCAD 2022: returns the symbol (probe-pending-divergences, 2026-11-16).
+- BricsCAD V25, V27: early resolution to the function object (measured 2026-12-13); V26: `(type (function f))` is `SUBR` (2026-11-16).
 - clautolisp: implemented (eval-function-form returns arg unevaluated; apply/mapcar/vl-* honour late resolution against the dynamic scope chain).
 - Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
 
@@ -1571,6 +1576,8 @@ Host-dependent command-execution result; exact return-value conventions are not 
 Command failure, invalid input, and command-loop state errors are host-dependent.
 
 *** Compatibility
+A =nil= among the arguments: AutoCAD 2022 signals an error ("Erreur inconnue de (command-s)." for COMMAND-S); BricsCAD sends none of the tokens, cancels the pending command and returns nil -- =(command-s "_LINE" '(0 0) '(5 5) nil)= draws nothing -- and COMMAND leaves ERRNO -3, COMMAND-S leaves it unchanged. clautolisp follows the dialect's product (the error without one). A =T= or other symbol argument is ignored by BricsCAD, which keeps the command pending. Measured: BricsCAD V27.1.07 en_US (2026-12-13, deferred-error-catalogue-command, case 395); AutoCAD 2022 accoreconsole (2026-11-03). clautolisp: since 2.4.83.
+
 - central AutoLISP host interaction facility
 - related to `command-s`
 
@@ -1907,21 +1914,36 @@ Historically, older non-compiled AutoLISP implementations represented `defun` de
 - appends to or rewrites function bodies as lists,
 - expects to retrieve a function definition structurally rather than only call it.
 
-Accordingly, `defun-q` is not just another spelling of `defun`. It defines a callable function while also preserving a list-form definition that can be retrieved and manipulated by compatibility utilities such as `defun-q-list-ref` and `defun-q-list-set`.
+Accordingly, `defun-q` is not just another spelling of `defun`. The function it defines IS a list: the symbol's value is the list `(ARGUMENTS EXPR ...)`, which AutoLISP calls as a function, and which compatibility utilities such as `defun-q-list-ref` and `defun-q-list-set` retrieve and replace.
 
 Autodesk explicitly says that `defun-q` is provided strictly for backward compatibility and should not be used for other purposes.
 
 *** Evaluation Rules
-- the defining form establishes a global function binding
-- the defined function is callable in the usual way
-- the definition is also retained in list form for reflective compatibility operations
+- the defining form binds `sym` to the LIST `(ARGUMENTS EXPR ...)`, not
+  evaluated: the lambda list followed by the body forms. `(type sym)` is
+  `LIST`; `car`, `cdr`, `length`, printing and `equal` see that list.
+- A LIST FUNCTION -- a proper list whose car is a lambda list (a list of
+  symbols, `nil` included) -- is called like any function: in operator
+  position through a symbol whose value it is, through `apply` and
+  `mapcar`, or given directly as a function argument. It is called as the
+  LAMBDA with the same lambda list and body would be: the same binding of
+  the arguments and `/` locals, the same arity check.
+- The value is the function: a program that replaces the value -- the
+  historical startup idiom `(setq s::startup (append s::startup more))` --
+  changes what a later call runs.
+- The rule is not reserved to `defun-q`: any variable whose value is such
+  a list is callable: `(setq f '((x) (* x 3)))` then `(f 4)` => 12.
+- Under the BricsCAD dialect a call form whose operator is a list other
+  than a LAMBDA form EVALUATES that operator and calls the result
+  (`((quote ((x) (* x 2))) 3)` => 6; `(((x) (* x 2)) 3)` evaluates
+  `((x) (* x 2))`, a call of `X`). Elsewhere such an operator is an
+  error (AutoCAD not measured).
 
 *** Return Values
-Returns the function name.
+Returns the function name, a symbol (`(type (defun-q f () 1))` => `SYM`).
 
 *** Side Effects
-- defines or redefines a global function
-- stores a list-structured representation of the definition for later access by compatibility functions
+- sets the value of `sym` to the list definition
 
 *** Compatibility
 Autodesk documents duplicate names as tolerated with first occurrence used and later duplicates ignored.
@@ -1948,8 +1970,14 @@ Modern `defun` covers the first concern. `defun-q` exists only for the second, c
 - AutoCAD 2022, BricsCAD V25 and V26: verified behaviourally by runtime
   probe 2026-08-09 -- `defun-q` defines a callable, and
   `defun-q-list-ref` returns the list form `((X) X)`, on every engine.
-- Status: verified on both vendors (no longer "presumed compatible").
-  (`defun-q-list-set` was not part of that probe and stays presumed.)
+- BricsCAD V25 and V27 (V27.1.07 en_US, V27.1.05 fr_FR, MS-Windows),
+  measured 2026-12-13 (defun-q-function-is-a-list): the value is the list
+  (`(type dq)` => `LIST`; `(vl-prin1-to-string dq)` => `"((A / B) (SETQ B
+  1) (+ A B))"`; `(defun-q dq0 () 1)` prints `(NIL 1)`), it is called
+  directly and through `apply` / `mapcar`, appending to it changes what it
+  runs, and any setq'd list of that shape is callable. AutoCAD: the list
+  representation is documented; the calling rules are to measure.
+- Status: verified on BricsCAD; documented on AutoCAD.
 
 *** Source Notes
 - [defun-q (AutoLISP)](https://help.autodesk.com/cloudhelp/2024/FRA/AutoCAD-AutoLISP-Reference/files/GUID-5EE138EF-D531-441B-9F12-8D5645C540FE.htm)
@@ -1980,8 +2008,10 @@ Returns the stored list structure of a function defined with `defun-q`.
 This is the reflective accessor that makes the special purpose of `defun-q` concrete: code can inspect the compatibility-preserved structural definition rather than only call the function.
 
 *** Return Values
-- the function's list definition if the named function was defined as a list
-- `nil` if the argument does not designate a list-defined function
+- the value of the symbol when that value is a list function -- the very
+  list, `eq` to it (BricsCAD V27 measured: `(eq (defun-q-list-ref 'dq)
+  dq)` => `T`)
+- `nil` otherwise: a `defun`'d function, a built-in, an unbound symbol
 
 Autodesk's example shows a result of the form:
 
@@ -2054,13 +2084,12 @@ Defines or redefines a function from a list-structured compatibility representat
 Together, `defun-q`, `defun-q-list-ref`, and `defun-q-list-set` form the compatibility triad for programs that manipulate function definitions as list data.
 
 *** Return Values
-Under-specified in the current source set.
-
-The function-handling summary identifies it as a compatibility function that "defines a function as a list", but the dedicated page was not collected in this pass.
+Returns `sym` (BricsCAD V27 measured: `(defun-q-list-set 'dq2 '((x) (* x
+2)))` => `DQ2`).
 
 *** Side Effects
-- defines or redefines the named function
-- installs a list-based compatibility definition
+- sets the value of `sym` to `list`, which is then a list function
+  (`(type dq2)` => `LIST`, `(dq2 3)` => 6)
 
 *** Affected By
 - validity of the supplied list structure
@@ -2473,15 +2502,18 @@ An opaque callable object.
 - called in functional position; passed to `apply` / `mapcar`; `type`
 
 *** Compatibility
-Cross-vendor divergence for *user-defined* functions: BricsCAD V26 returns
-`SUBR` for a user lambda, whereas clautolisp returns `USUBR` (its printer
-shows `#<USUBR LAMBDA>`). See "Type Entry: USUBR". A program must not rely
-on a single designator for user functions across hosts.
+A *user-defined* function -- `defun`'d at run time, loaded from a `.lsp`, or
+an evaluated `lambda` -- is `SUBR` on AutoCAD 2022 and on BricsCAD V25, V26
+and V27 (probe-pending-divergences, 2026-11-16; BricsCAD V25 / V27 fr_FR
+again 2026-12-13). The load path does not decide it. clautolisp follows the
+products: `SUBR` under the AutoCAD and BricsCAD dialects, `USUBR` under
+strict, clautolisp and lax, which model no product. See "Type Entry: USUBR".
 
 *** Availability
+- AutoCAD 2022: `SUBR` for built-ins and user functions (probe).
 - AutoCAD 2026: `SUBR` for built-ins (per `type` reference).
-- BricsCAD V26: `SUBR` for built-ins and, per probe, user lambdas.
-- Status: documented; user-function designator is host-divergent.
+- BricsCAD V25, V26, V27: `SUBR` for built-ins and user functions (probe).
+- Status: documented (built-ins); user functions measured.
 
 *** Source Notes
 - [type (AutoLISP)](https://help.autodesk.com/cloudhelp/2026/PLK/AutoCAD-LT-AutoLISP-Reference/files/GUID-506C9CC8-B0BD-4A4C-B4C2-006750504509.htm)
@@ -2507,14 +2539,17 @@ An opaque callable object created by user code.
 - called in functional position; passed to `apply` / `mapcar`; `type`
 
 *** Compatibility
-Cross-vendor divergence: BricsCAD V26's probe returns `SUBR` (not `USUBR`)
-for a user lambda; clautolisp returns `USUBR`. See "Type Entry: SUBR".
+Neither product returns `USUBR` for a user function: AutoCAD 2022 and
+BricsCAD V25 / V26 / V27 return `SUBR`, whether the function was `defun`'d,
+loaded or made by `lambda`. clautolisp returns `USUBR` only under the
+dialects that model no product (strict, clautolisp, lax), and `SUBR` under
+the AutoCAD and BricsCAD ones. See "Type Entry: SUBR".
 
 *** Availability
-- AutoCAD 2026: designator for user functions to be confirmed by probe.
-- BricsCAD V26: user lambdas observed as `SUBR`, not `USUBR`.
-- clautolisp: `USUBR` for user functions.
-- Status: host-divergent (SUBR vs USUBR); probe evidence.
+- AutoCAD 2022: user functions are `SUBR`, not `USUBR` (probe, 2026-11-16).
+- BricsCAD V25, V26, V27: user functions are `SUBR`, not `USUBR` (probe).
+- clautolisp: `USUBR` under strict, clautolisp and lax only.
+- Status: documented by Autodesk; not observed on either product.
 
 *** Source Notes
 - [type (AutoLISP)](https://help.autodesk.com/cloudhelp/2026/PLK/AutoCAD-LT-AutoLISP-Reference/files/GUID-506C9CC8-B0BD-4A4C-B4C2-006750504509.htm)
@@ -2798,6 +2833,9 @@ Side effects are those of the called function.
 - `(apply '+ '(1 2 3))` returns `6`.
 - `(apply 'strcat '("a" "b" "c"))` returns `"abc"`.
 
+*** Compatibility
+A dotted argument list -- `(apply '+ '(1 . 2))` -- is an error on AutoCAD 2022 ("Erreur au niveau de la fin de la liste d'arguments: 2") and `1` on BricsCAD (the tail is dropped). clautolisp signals an AutoLISP error under every dialect for now. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.67 (deferred-error-catalogue-lists).
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -2924,6 +2962,9 @@ None.
 - Structural equality on lists: `(equal '(a b c) '(a b c))` returns `T`.
 - Numeric tolerance: with `(setq a 1.123456)` and `(setq b 1.123457)`, `(equal a b)` returns `nil`, while `(equal a b 0.000001)` returns `T`.
 
+*** Compatibility
+A NaN is EQUAL to itself (the same object) and to no other NaN: (equal n n) is T, (equal (- i i) (* i 0)) nil, with or without a fuzz; MEMBER, ASSOC and VL-POSITION find it in a list. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -3032,6 +3073,8 @@ Side effects are those of evaluating the argument expressions.
 - `(= 'a) => T` ; `(=)` signals an error (too few arguments).
 
 *** Compatibility
+A NaN is not = to anything, itself included: (= n n) is nil. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 Unlike ~eq~, numbers and strings compare by value/content; unlike ~equal~, lists compare by identity. Never signals a type error. See "The Comparison Operators =, /=, <, <=, >, >=" and "Function Entry: EQ" / "Function Entry: EQUAL".
 
 *** Availability
@@ -3079,6 +3122,8 @@ Side effects are those of evaluating the arguments.
 - `(/= nil nil) => nil` ; `(/= 'a 'b) => T`
 
 *** Compatibility
+A NaN differs from everything, itself included: (/= n n) is T. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 The inequality counterpart of ~=~, over adjacent pairs (not Common Lisp's "all pairwise distinct"). See "The Comparison Operators =, /=, <, <=, >, >=".
 
 *** Availability
@@ -3125,6 +3170,8 @@ Side effects are those of evaluating the arguments.
 - `(< 'a) => T` — one argument is not checked; `(<)` signals an error (too few arguments).
 
 *** Compatibility
+Every ordering involving a NaN is false: (< n 1), (< 1 n), (<= n n) and (>= n n) are nil (and so for > and >=). Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 See "The Comparison Operators =, /=, <, <=, >, >=" for the shared rules.
 
 *** Availability
@@ -4014,8 +4061,12 @@ Erroneous for non-numeric arguments or host-specific numeric overflow conditions
 - `(+ 1 2 3) => 6`
 
 *** Compatibility
+(+ inf (- inf)) is the IEEE NaN (-nan(ind).0 on Windows); any NaN operand gives a NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 Core arithmetic primitive across dialects.
 
+
+A result beyond the double range is the IEEE infinity, printed =inf.0= / =-inf.0=, not an error: =(+ 1.7e308 1.7e308)= is =inf.0=. An infinity operand gives an infinity. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -4048,6 +4099,13 @@ Numeric difference.
 *** Side Effects
 None.
 
+*** Compatibility
+inf - inf is the IEEE NaN, printed -nan(ind).0 on Windows and nan.0 on macOS; any NaN operand gives a NaN, and (- nan) is that NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
+`(-)` with no argument returns `0` on both products. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
+
+
+A result beyond the double range is the IEEE infinity, printed =inf.0= / =-inf.0=, not an error: =(- -1.7e308 1.7e308)= is =-inf.0=. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -4080,6 +4138,13 @@ Numeric product.
 *** Side Effects
 None.
 
+*** Compatibility
+(* inf 0) is the IEEE NaN (-nan(ind).0 on Windows); any NaN operand gives a NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
+`(*)` with no argument returns `0`, not `1` (Autodesk documents it; BricsCAD V27 answers it). Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
+
+
+A result beyond the double range is the IEEE infinity, printed =inf.0= / =-inf.0=, not an error: =(* 1e300 1e300)= is =inf.0=, =(* -1e300 1e300)= =-inf.0=. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -4115,6 +4180,13 @@ None.
 *** Exceptional Situations
 Division by zero and invalid numeric arguments are erroneous.
 
+*** Compatibility
+(/ inf inf) is the IEEE NaN (-nan(ind).0 on Windows); any NaN operand gives a NaN, (/ nan) the NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
+`(/)` with no argument returns `0`, and `(/ x)` with one argument returns `x` itself -- `(/ 5)` is `5`, `(/ 0)` is `0`, `(/ 5.0)` is `5.0` -- not its reciprocal. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
+
+
+A result beyond the double range is the IEEE infinity, printed =inf.0= / =-inf.0=, not an error: =(/ 1e300 1e-300)= is =inf.0=; =(/ 1 inf.0)= is 0.0. Division by zero is still an error. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -4158,6 +4230,9 @@ Non-negative number of the same general magnitude.
 *** Side Effects
 None.
 
+*** Compatibility
+(abs nan) is the positive NaN, printed nan.0. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -4188,8 +4263,12 @@ Truncates a real to an integer.
 Integer value.
 
 *** Compatibility
+(fix nan) is -9223372036854775808 on BricsCAD (64-bit integers); clautolisp returns the NaN itself under the other dialects, as FIX of an out-of-range real is a real there. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 The documentation on integers and reals makes `fix` especially relevant to the integer-range model.
 
+
+=(fix inf.0)= is =inf.0=, a real. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -4255,6 +4334,9 @@ Tests whether a number is zero.
 *** Side Effects
 None.
 
+*** Compatibility
+(zerop nan) is nil. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -4287,6 +4369,9 @@ Tests whether a number is negative.
 
 *** Side Effects
 None.
+
+*** Compatibility
+(minusp nan) is nil. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -4376,6 +4461,9 @@ None.
 - `(atan 2.0 -3.0)` returns `2.55359`.
 - `(atan 1.0 0.0)` returns `1.5708`.
 
+*** Compatibility
+(atan nan) is the NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible.
@@ -4415,6 +4503,9 @@ None.
 - `(cos 0.0)` returns `1.0`.
 - `(cos pi)` returns `-1.0`.
 
+*** Compatibility
+(cos nan) is the NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible.
@@ -4453,6 +4544,9 @@ None.
 *** Examples
 - `(sin 1.0)` returns `0.841471`.
 - `(sin 0.0)` returns `0.0`.
+
+*** Compatibility
+(sin nan) is the NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -4494,6 +4588,11 @@ None.
 - `(exp 2.2)` returns `9.02501`.
 - `(exp -0.4)` returns `0.67032`.
 
+*** Compatibility
+(exp nan) is the NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
+A result beyond the double range is the IEEE infinity, printed =inf.0= / =-inf.0=, not an error: =(exp 1000)= is =inf.0=, =(exp -1000)= 0.0. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible.
@@ -4533,6 +4632,11 @@ None.
 *** Examples
 - `(expt 2 4)` returns `16`.
 - `(expt 3.0 2.0)` returns `9.0`.
+
+*** Compatibility
+A NaN base or power gives the NaN; a negative base to a non-integer power -- (expt -8.0 (/ 1.0 3)) -- is the NaN on BricsCAD and an error on AutoCAD 2022 (catalogue case 14), and clautolisp follows the dialect's product. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
+A result beyond the double range is the IEEE infinity, printed =inf.0= / =-inf.0=, not an error: =(expt 10.0 400)= is =inf.0=, =(expt -10.0 401)= =-inf.0=, and =(expt 0 -1)= =inf.0=. A negative base to a non-integer power is an error on AutoCAD 2022 (BricsCAD answers a NaN); clautolisp signals "EXPT result is undefined for -8.0^0.333333333333333.". Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -4576,6 +4680,9 @@ None.
 - `(log 4.5)` returns `1.50408`.
 - `(log 1.22)` returns `0.198851`.
 
+*** Compatibility
+(log nan) is a bad-argument error, as (log -1) is. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible. The BricsCAD-only `log10` is documented separately in chapter 24.
@@ -4614,6 +4721,9 @@ None.
 *** Examples
 - `(sqrt 4)` returns `2.0`.
 - `(sqrt 2.0)` returns `1.41421`.
+
+*** Compatibility
+(sqrt nan) is a bad-argument error, as (sqrt -1) is. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -4655,6 +4765,11 @@ None.
 - `(max -88 19 5 2)` returns `19`.
 - `(max 2.1 4 8)` returns `8.0`.
 
+*** Compatibility
+With a NaN, a candidate replaces the running maximum unless that maximum is >= it -- false for a NaN: (max nan 1) is 1, (max 1 nan) the NaN. MIN likewise. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
+`(max)` with no argument returns `0` on both products. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible.
@@ -4695,6 +4810,11 @@ None.
 - `(min 73 2 48 5)` returns `2`.
 - `(min 73.0 2 48 5)` returns `2.0`.
 - `(min 2 4 6.7)` returns `2.0`.
+
+*** Compatibility
+With a NaN, a candidate replaces the running minimum unless that minimum is <= it -- false for a NaN: (min nan 1) is 1, (min 1 nan) the NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
+`(min)` with no argument returns `0` on both products. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -4775,6 +4895,9 @@ None.
 - `(rem 42 12)` returns `6`.
 - `(rem 12.0 16)` returns `12.0`.
 - `(rem 26 7 2)` returns `1` (`(26 mod 7) = 5`, then `(5 mod 2) = 1`).
+
+*** Compatibility
+(rem nan 2) is 0.0. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -5488,6 +5611,8 @@ None.
 *** Compatibility
 Autodesk explicitly documents behavior changes after AutoCAD 2021 due to Unicode support.
 
+
+`(ascii "")` returns `0` on both products (no error). Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 *** Notes
 This function is one of the clearest probes into the observable character model of a given host/version.
 
@@ -5691,6 +5816,11 @@ Probe results from `results/bricscad/macos/20260426T122808Z/results.sexp`:
 
 The `0x1p4 → 16.0` result is the most significant finding: BricsCAD V26 *does* accept hex-float input. The conservative `clautolisp` lex model rejects it; conformant code that targets BricsCAD V26 may expand the lex model to include hex-floats. Locale sensitivity is *not* present on the macOS build; portable AutoLISP code should not rely on locale.
 
+*** Compatibility
+Like the C runtime's strtod, (atof "inf") is inf.0, (atof "nan") the positive NaN (nan.0) and (atof "-nan(ind)") the negative one (-nan(ind).0). Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
+A result beyond the double range is the IEEE infinity, printed =inf.0= / =-inf.0=, not an error: =(atof "1e999")= is =inf.0=, =(atof "-1e999")= =-inf.0=. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
+
 *** Availability
 - AutoCAD 2026: documented (Autodesk reference page).
 - BricsCAD V26: documented + product-tested on macOS (probe suite, 2026-04-26).
@@ -5772,8 +5902,14 @@ None.
 - conversion mode and precision
 
 *** Compatibility
+(rtos nan 2 2) is "NaN"; in the scientific mode the sign shows, (rtos nan 1 2) is "-NaN" for the NaN inf - inf gives. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 This function is part of the language/host formatting boundary, not purely a generic printer primitive.
 
+
+A mode above 5 is an error -- `(rtos 1.0 6)`, `(rtos 1.0 9)`: "bad argument type <9> ; expected <INTEGER> at [rtos]" (AutoCAD 2022: "mode rtos: 9") -- while mode 0 and negative modes are accepted (BricsCAD V27: `(rtos 1.0 0)` and `(rtos 1.0 -1)` are "1"). Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
+
+An infinity is ="Infinity"= / ="-Infinity"=. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
 *** Notes
 - Autodesk documents the accepted `mode` values as the linear-unit formats corresponding to `LUNITS`:
   - `1` scientific
@@ -5897,6 +6033,11 @@ A string if successful; otherwise `nil`.
 - Autodesk documents that the result is additionally affected by `UNITMODE` and `DIMZIN`.
 - Autodesk documents that negative angles are reduced to an equivalent positive angle between `0` and `2*pi` before formatting.
 - Measured (probes/sources/probe-rtos.lsp, AutoCAD 2022 and BricsCAD V26, 2026-10-03): in surveyor's units, an angle a hair past north (`1.5707963268`) at precision 0 is `"N 0d W"` on AutoCAD (the unrounded side) but `"N 0d E"` on BricsCAD (a deviation that rounds to zero is called east). A French AutoCAD prints `O` (Ouest) for west.
+
+*** Compatibility
+(angtos nan 0 2) is "0". Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
+A mode above 4 is an error -- `(angtos 1.0 5)`, `(angtos 1.0 9)`: "bad argument type <9> ; expected <INTEGER> at [angtos]" -- while negative modes are accepted (BricsCAD V27: `(angtos 1.0 -1)` is "57.3"). Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -6285,6 +6426,9 @@ Erroneous if arguments are not acceptable list values.
 *** Examples
 - `(append '(a b c) '(d e f)) => (A B C D E F)`
 - `(append '((a) (b)) '((c) (d))) => ((A) (B) (C) (D))`
+
+*** Compatibility
+The last argument must be a list as well: `(append '(1) 2)` is an error on both products ("bad argument type <2> ; expected <LIST> at [append]" on BricsCAD), not a dotted `(1 . 2)`. A dotted list before it -- `(append '(1 . 2) '(3))` -- is an error on AutoCAD 2022 and `(1 3)` on BricsCAD; clautolisp signals. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.67 (deferred-error-catalogue-lists).
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -8903,6 +9047,9 @@ ch. 25) wherever the effective behavior is a hazard on a real engine:
   unchanged — the same convenience already granted to every other
   clautolisp-only leniency.
 
+*** Compatibility
+A result beyond the double range is the IEEE infinity, printed =inf.0= / =-inf.0=, not an error: =(read "1e999")= is =inf.0=; an exponent below the range reads 0.0. =(read "inf.0")= is the symbol INF.0: there is no infinity literal. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page). Comment
   handling: undocumented; product-tested as of the AutoCAD 2022
@@ -9549,7 +9696,11 @@ V26 (macOS), =probes/error-processing/probe-error-handler.lsp=
   function where the error happened (P1-P4, P8).
 - An error caught by ~vl-catch-all-apply~ never reaches ~*error*~ (P5).
 - An error raised INSIDE ~*error*~ aborts the handler: the rest of its body
-  does not run (P6B, P6C, 2026-12-11, every product).
+  does not run (P6B, P6C, 2026-12-11, every product). On BricsCAD V27 two
+  calls are exceptions there (2026-12-13): ~(strcat msg nil)~ returns nil
+  and ~(exit)~ returns, and the handler goes on, while the same ~strcat~ is
+  an error outside ~*error*~ (issue
+  =bricscad-error-handler-soft-errors=; not modelled).
 - ~(exit)~ calls ~*error*~ with "quit / exit abort" (AutoCAD localises it);
   ~vl-exit-with-error~ outside a VLX does not call it (P9, P10).
 
@@ -10303,6 +10454,8 @@ Returns `nil` when the command finishes successfully on the supplied arguments.
 Invokes command processing and may modify the drawing, command stack, and UI state.
 
 *** Compatibility
+A =nil= among the arguments: AutoCAD 2022 signals an error ("Erreur inconnue de (command-s)." for COMMAND-S); BricsCAD sends none of the tokens, cancels the pending command and returns nil -- =(command-s "_LINE" '(0 0) '(5 5) nil)= draws nothing -- and COMMAND leaves ERRNO -3, COMMAND-S leaves it unchanged. clautolisp follows the dialect's product (the error without one). A =T= or other symbol argument is ignored by BricsCAD, which keeps the command pending. Measured: BricsCAD V27.1.07 en_US (2026-12-13, deferred-error-catalogue-command, case 395); AutoCAD 2022 accoreconsole (2026-11-03). clautolisp: since 2.4.83.
+
 Closely related to `command`, but documented separately by Autodesk. Precise sequencing differences should be treated as host-significant.
 
 *** Availability
@@ -12408,6 +12561,394 @@ command log (e.g. the bare NullHost).
   rationale and probing convention.
 
 #+LATEX: \newpage
+
+** Function Entry: CLAL-COMMAND-ALIAS
+*** Name
+~clal-command-alias~
+
+*** Class
+clautolisp Extension Function
+
+*** Syntax
+#+begin_example
+(clal-command-alias alias)
+#+end_example
+
+*** Arguments and Values
+- ~alias~ -- string, a keyboard alias; compared case-insensitively,
+  surrounding blanks ignored.
+
+*** Description
+Return the command the keyboard alias ~alias~ stands for in the
+session: the session's alias table (Commands, Keyboard command aliases),
+the specified one of its locale, product and version unless
+~clal-load-pgp~ installed another.
+
+*** Return Values
+A string, the command as named in the session's locale, or ~nil~ when
+~alias~ is not an alias.
+
+*** Side Effects
+None.
+
+*** Affected By
+- The session's locale, dialect product and version; ~clal-load-pgp~.
+
+*** Exceptional Situations
+- ~:invalid-argument~ when ~alias~ is not a string.
+- A host backend that keeps no alias table (NullHost) knows no alias:
+  ~nil~.
+
+*** Examples
+#+begin_example
+(clal-command-alias "L")       ; en_US
+=> "LINE"
+(clal-command-alias "l")       ; fr_FR
+=> "LIGNE"
+(clal-command-alias "CL")      ; fr_FR, AutoCAD dialect
+=> "TRAITAXE"
+(clal-command-alias "CL")      ; fr_FR, BricsCAD dialect
+=> "COULEUR"
+(clal-command-alias "LINE")
+=> nil
+#+end_example
+
+*** Availability
+- clautolisp: documented (this entry); implemented since
+  clautolisp 2.4.72.
+- AutoCAD: NOT present.
+- BricsCAD: NOT present.
+
+*** Source Notes
+- clautolisp-only extension; see Commands, Keyboard command aliases.
+
+** Function Entry: CLAL-COMMAND-ALIASES
+*** Name
+~clal-command-aliases~
+
+*** Class
+clautolisp Extension Function
+
+*** Syntax
+#+begin_example
+(clal-command-aliases)
+#+end_example
+
+*** Arguments and Values
+None.
+
+*** Description
+Return the session's keyboard alias table (see ~clal-command-alias~).
+
+*** Return Values
+A fresh list of ~("ALIAS" . "COMMAND")~ dotted pairs of strings.
+
+*** Side Effects
+None.
+
+*** Affected By
+- The session's locale, dialect product and version; ~clal-load-pgp~.
+
+*** Exceptional Situations
+- A host backend that keeps no alias table (NullHost): ~nil~.
+
+*** Examples
+#+begin_example
+(length (clal-command-aliases))          ; en_US, bricscad-v27
+=> 376
+(assoc "L" (clal-command-aliases))       ; fr_FR
+=> ("L" . "LIGNE")
+#+end_example
+
+*** Availability
+- clautolisp: documented (this entry); implemented since
+  clautolisp 2.4.72.
+- AutoCAD: NOT present.
+- BricsCAD: NOT present.
+
+*** Source Notes
+- clautolisp-only extension; see Commands, Keyboard command aliases.
+
+** Function Entry: CLAL-READ-PGP
+*** Name
+~clal-read-pgp~
+
+*** Class
+clautolisp Extension Function
+
+*** Syntax
+#+begin_example
+(clal-read-pgp filename)
+#+end_example
+
+*** Arguments and Values
+- ~filename~ -- string naming a ~.pgp~ alias file, found as ~findfile~
+  finds a file (the support and trusted paths for a bare name); ~.pgp~
+  is assumed when it has no extension.
+
+*** Description
+Read the command aliases the alias file defines, by the rules of
+Commands, Keyboard command aliases: the ~ALIAS,*COMMAND~ lines count,
+an alias defined twice takes its later definition. The file is read as
+UTF-16 after a UTF-16 BOM, otherwise as UTF-8 (with or without a BOM),
+and, when it is not UTF-8, in the platform's code page: MacRoman on
+macOS (AutoCAD for Mac's French ~acad.pgp~), windows-1252 elsewhere --
+the platform being the dialect's, else the system's.
+
+*** Return Values
+A list of ~("ALIAS" . "COMMAND")~ dotted pairs of upper-case strings, in
+the order of their first definition; ~nil~ when there is no such file
+(or it defines no alias).
+
+*** Side Effects
+None: the session's aliases are unchanged (see ~clal-load-pgp~).
+
+*** Affected By
+- The support and trusted paths, for a bare name.
+
+*** Exceptional Situations
+- ~:invalid-argument~ when ~filename~ is not a string.
+
+*** Examples
+#+begin_example
+;; my.pgp:   L,  *LINE
+;;           DEL, DEL, 8, File to delete: ,
+;;           zz, *zoom
+;;           ZZ, *PAN
+(clal-read-pgp "my")
+=> (("L" . "LINE") ("ZZ" . "PAN"))
+(clal-read-pgp "no-such-file")
+=> nil
+#+end_example
+
+*** Availability
+- clautolisp: documented (this entry); implemented since
+  clautolisp 2.4.72.
+- AutoCAD: NOT present.
+- BricsCAD: NOT present.
+
+*** Source Notes
+- clautolisp-only extension; see Commands, Keyboard command aliases.
+
+** Function Entry: CLAL-LOAD-PGP
+*** Name
+~clal-load-pgp~
+
+*** Class
+clautolisp Extension Function
+
+*** Syntax
+#+begin_example
+(clal-load-pgp [filename])
+#+end_example
+
+*** Arguments and Values
+- ~filename~ -- string naming a ~.pgp~ alias file, as for
+  ~clal-read-pgp~; omitted or ~nil~: none.
+
+*** Description
+Make the aliases of the alias file the session's, as the products'
+REINIT reloads their alias file. Without ~filename~ (or with ~nil~),
+put back the specified table of the session's locale, product and
+version (Commands, Keyboard command aliases).
+
+*** Return Values
+The number of aliases the session now has; ~nil~ when there is no such
+file, the session's aliases unchanged.
+
+*** Side Effects
+Replaces the session's alias table (~clal-command-alias~,
+~clal-command-aliases~). A file that defines no alias leaves the session
+with none.
+
+*** Affected By
+- The support and trusted paths, for a bare name.
+
+*** Exceptional Situations
+- ~:invalid-argument~ when ~filename~ is neither a string nor ~nil~.
+- ~:host-not-supported~ when the host backend keeps no alias table
+  (NullHost).
+
+*** Examples
+#+begin_example
+(clal-load-pgp "my")             ; the file above
+=> 2
+(clal-command-alias "zz")
+=> "PAN"
+(clal-load-pgp)                  ; back to the specified table
+=> 376                           ; (en_US, bricscad-v27)
+(clal-load-pgp "no-such-file")
+=> nil
+#+end_example
+
+*** Availability
+- clautolisp: documented (this entry); implemented since
+  clautolisp 2.4.72.
+- AutoCAD: NOT present.
+- BricsCAD: NOT present.
+
+*** Source Notes
+- clautolisp-only extension; see Commands, Keyboard command aliases.
+
+** Function Entry: CLAL-OPTION-KEYWORDS
+*** Name
+~clal-option-keywords~
+
+*** Class
+clautolisp Extension Function
+
+*** Syntax
+#+begin_example
+(clal-option-keywords command)
+#+end_example
+
+*** Arguments and Values
+- ~command~ :: a string, the international name of a command, with or
+  without its ~_~ (~"_OFFSET"~, ~"offset"~).
+
+*** Description
+Return the option keywords of COMMAND that the session translates: the
+pairs of the specified table (Commands, Command option keywords) for the
+session's locale, dialect product and version.
+
+*** Return Values
+A fresh list of ~("INTERNATIONAL" . "LOCAL")~ dotted pairs of strings;
+~nil~ when the session has no translation for COMMAND (en_US, a command
+the table does not cover): its keywords are then their own local forms.
+
+*** Side Effects
+None.
+
+*** Affected By
+- The session's locale, dialect product and version.
+
+*** Exceptional Situations
+- COMMAND not a string: a bad-argument-type error.
+- A host backend that keeps no table (NullHost): ~nil~.
+
+*** Examples
+#+begin_example
+(assoc "Through" (clal-option-keywords "_OFFSET"))  ; fr_FR, autocad-2022
+=> ("Through" . "Par")
+(clal-option-keywords "_OFFSET")                    ; en_US
+=> nil
+#+end_example
+
+*** Availability
+- clautolisp: documented (this entry); implemented since
+  clautolisp 2.4.74.
+- AutoCAD: NOT present.
+- BricsCAD: NOT present.
+
+*** Source Notes
+- clautolisp-only extension; see Commands, Command option keywords.
+
+** Function Entry: CLAL-OPTION-KEYWORD
+*** Name
+~clal-option-keyword~
+
+*** Class
+clautolisp Extension Function
+
+*** Syntax
+#+begin_example
+(clal-option-keyword command keyword)
+#+end_example
+
+*** Arguments and Values
+- ~command~ :: a string, the international name of a command.
+- ~keyword~ :: a string, one of its international option keywords; a
+  leading ~_~ is ignored.
+
+*** Description
+Return the session's local form of COMMAND's international option
+KEYWORD, compared case-insensitively.
+
+*** Return Values
+A string, or ~nil~ when the session has no translation for it (the
+local form is then KEYWORD itself).
+
+*** Side Effects
+None.
+
+*** Affected By
+- The session's locale, dialect product and version.
+
+*** Exceptional Situations
+- COMMAND or KEYWORD not a string: a bad-argument-type error.
+
+*** Examples
+#+begin_example
+(clal-option-keyword "_CHAMFER" "Undo")      ; fr_FR, autocad-2022
+=> "aNnuler"
+(clal-option-keyword "_OFFSET" "_through")   ; fr_FR, autocad-2022
+=> "Par"
+#+end_example
+
+*** Availability
+- clautolisp: documented (this entry); implemented since
+  clautolisp 2.4.74.
+- AutoCAD: NOT present.
+- BricsCAD: NOT present.
+
+*** Source Notes
+- clautolisp-only extension; see Commands, Command option keywords.
+
+** Function Entry: CLAL-INTERNATIONAL-OPTION-KEYWORD
+*** Name
+~clal-international-option-keyword~
+
+*** Class
+clautolisp Extension Function
+
+*** Syntax
+#+begin_example
+(clal-international-option-keyword command input)
+#+end_example
+
+*** Arguments and Values
+- ~command~ :: a string, the international name of a command.
+- ~input~ :: a string, what a user typed at one of its prompts.
+
+*** Description
+Return the international option keyword of COMMAND that INPUT stands
+for in the session, comparing case-insensitively: ~_X~ names the
+international keyword X; otherwise INPUT is a whole local keyword, or
+the abbreviation of a measured one (its capitals, or the capitals in a
+trailing parenthesis: ~"étendu (ET)"~ is ~ET~). A documented keyword's
+abbreviation is not known, so only its whole form matches.
+
+*** Return Values
+A string, or ~nil~ when INPUT is none of COMMAND's keywords in the
+session's table.
+
+*** Side Effects
+None.
+
+*** Affected By
+- The session's locale, dialect product and version.
+
+*** Exceptional Situations
+- COMMAND or INPUT not a string: a bad-argument-type error.
+
+*** Examples
+#+begin_example
+(clal-international-option-keyword "_CHAMFER" "N")      ; fr_FR, autocad-2022
+=> "Undo"
+(clal-international-option-keyword "_CHAMFER" "Ecart")
+=> "Distance"
+(clal-international-option-keyword "_CHAMFER" "_undo")
+=> "Undo"
+#+end_example
+
+*** Availability
+- clautolisp: documented (this entry); implemented since
+  clautolisp 2.4.74.
+- AutoCAD: NOT present.
+- BricsCAD: NOT present.
+
+*** Source Notes
+- clautolisp-only extension; see Commands, Command option keywords.
 
 ** Function Entry: CLAL-SYSVAR-LIST
 *** Name
@@ -65985,6 +66526,9 @@ None.
 *** Exceptional Situations
 Erroneous for invalid point arguments.
 
+*** Compatibility
+Each point must be a list of 2 or 3 numbers: a 1- or 4-coordinate list, `nil` or a dotted pair is "bad argument type <P> ; expected <LIST> at [distance]" (AutoCAD 2022: "point 2D/3D"). When either point is 2D the distance is 2D: `(distance '(0 0) '(1 1 1))` is `1.41421`, the other point's Z is ignored, not taken as 0. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -66117,6 +66661,8 @@ An association list representing the next table entry, or `nil` when no further 
 Advances table-iteration state.
 
 *** Compatibility
+A table name other than LAYER, LTYPE, VIEW, STYLE, BLOCK, UCS, APPID, DIMSTYLE and VPORT (in any case) -- `(tblnext "BOGUS")` -- is an error on both products (AutoCAD 2022 "fonction rejetée par AutoCAD", ERRNO 19; BricsCAD "invalid table name"), not nil: clautolisp signals it under every dialect. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.80 (deferred-error-catalogue-geometry-entities).
+
 Central to symbol-table iteration over host database structures.
 
 *** Availability
@@ -66261,6 +66807,8 @@ Modifies the drawing database.
 Erroneous if the entity definition list is invalid or requests an illegal modification.
 
 *** Compatibility
+ENTMOD returns the list it was given: `(entmod (list (cons -1 e) '(8 . "0")))` is that two-group list, not the entity's stored data. Measured: AutoCAD 2022 and BricsCAD V25 / V26 (error-processing catalogue case 305, 2026-11-03), BricsCAD V27.1.07 en_US and V27.1.05 fr_FR (2026-12-13). The products differ for an ERASED entity: the list on AutoCAD 2022 and BricsCAD V25 / V26, nil (ERRNO 0) on BricsCAD V27; clautolisp answers nil (deferred-error-catalogue-geometry-entities, per-dialect rows). clautolisp: since 2.4.80.
+
 Semantically paired with `entget`.
 
 *** Availability
@@ -66359,8 +66907,12 @@ Creates an entity in the drawing database.
 Invalid definitions may fail or be erroneous depending on host behavior.
 
 *** Compatibility
+A group with no value -- `(cons 10 nil)`, that is `(10)` -- is an error on both products (AutoCAD 2022 "groupe DXF incorrect: (10)", BricsCAD "bad argument type <(10)> ; expected <LIST> at [invalid DXF/XED data]"), measured through ENTMAKEX: clautolisp signals it under every dialect, for ENTMAKE and ENTMAKEX. A lone `(-3)` extended-data marker is not such a group. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.80 (deferred-error-catalogue-geometry-entities).
+
 One of the most characteristic AutoLISP functions because it exposes CAD entities through list structure.
 
+
+A group belongs to the subclass whose marker precedes it. When the marker of an ancestor subclass is followed by the family's own marker, a group the ancestor requires placed after that second marker makes the call fail (nil): ARC's 10 / 40 after =(100 . "AcDbArc")= once =(100 . "AcDbCircle")= came first, and ATTDEF / ATTRIB's 10 / 40 / 1 after =(100 . "AcDbAttributeDefinition")= / =(100 . "AcDbAttribute")= once =(100 . "AcDbText")= came first. Groups before any marker, optional ancestor groups (39, 210, 7, 41, 72, ...), common ones (8, 62) and data without the ancestor's marker are accepted. AutoCAD 2022 accepts every ARC arrangement and refuses the attribute ones; BricsCAD refuses both, leaving ERRNO unchanged. Measured: AutoCAD 2022, BricsCAD V25 / V26 (2026-11-16), BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.70 (entmake-subclass-group-order); ARC under the BricsCAD dialects only.
 *** clautolisp
 
 On success ~entmake~ returns the *supplied* definition list verbatim —
@@ -66762,6 +67314,8 @@ Association list for the matching entry, or `nil`.
 May affect table-iteration state when the optional flag is used.
 
 *** Compatibility
+A table name other than LAYER, LTYPE, VIEW, STYLE, BLOCK, UCS, APPID, DIMSTYLE and VPORT (in any case) -- `(tblsearch "BOGUS" "0")` -- is an error on both products (AutoCAD 2022 "fonction rejetée par AutoCAD", ERRNO 19; BricsCAD "invalid table name"), not nil: clautolisp signals it under every dialect. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.80 (deferred-error-catalogue-geometry-entities).
+
 Part of the core CAD database querying model.
 
 *** Availability
@@ -67096,6 +67650,8 @@ Returns the next entity following the supplied entity, or the first non-deleted 
 None.
 
 *** Compatibility
+`(entnext nil)` -- an argument that is not an entity name -- is an error on both products (AutoCAD 2022 "type d'argument incorrect: lentityp nil", BricsCAD "bad argument type <NIL> ; expected ENTITYNAME at [entnext]"), and not `(entnext)`: clautolisp signals it under every dialect. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.80 (deferred-error-catalogue-geometry-entities).
+
 Important for object traversal and subentity walking.
 
 *** Availability
@@ -68090,6 +68646,10 @@ List of two points, or `nil`.
 None.
 
 *** Compatibility
+With no 40 group the height is the TEXTSIZE system variable: with TEXTSIZE 2.5, `(textbox '((1 . "a")))` is `((0.126194 -0.0409277 0.0) (1.794 1.85198 0.0))` on AutoCAD 2022 and BricsCAD V26 / V27, and twice that with TEXTSIZE 5.0 (BricsCAD V27). Measured: error-processing catalogue case 282 (2026-11-03); BricsCAD V27.1.07 en_US and V27.1.05 fr_FR (2026-12-13). clautolisp: since 2.4.80; 1.0 when the host has no TEXTSIZE.
+
+`(textbox nil)` is an error on both products (AutoCAD 2022 "liste entget non définie", BricsCAD "bad argument type <NIL> ; expected <LIST> at [textbox]"), not an empty box: clautolisp signals it under every dialect. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.80 (deferred-error-catalogue-geometry-entities).
+
 Depends on host text and font metrics behavior.
 
 *** Availability
@@ -68371,6 +68931,11 @@ markers returns ~nil~ under ~--dialect autocad-2026~, ~clautolisp~ and
 ~strict~ (the normative dialects); ~--dialect bricscad-v26~ and ~--lax~
 reproduce BricsCAD's leniency and accept it. ~strict~ and
 ~--dialect bricscad-v26~ emit the ~[entmake-subclass-marker]~ warning.
+
+*** Compatibility
+A group with no value -- `(cons 10 nil)`, that is `(10)` -- is an error on both products (AutoCAD 2022 "groupe DXF incorrect: (10)", BricsCAD "bad argument type <(10)> ; expected <LIST> at [invalid DXF/XED data]"): clautolisp signals it under every dialect, for ENTMAKE and ENTMAKEX. A lone `(-3)` extended-data marker is not such a group. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.80 (deferred-error-catalogue-geometry-entities).
+
+A group belongs to the subclass whose marker precedes it. When the marker of an ancestor subclass is followed by the family's own marker, a group the ancestor requires placed after that second marker makes the call fail (nil): ARC's 10 / 40 after =(100 . "AcDbArc")= once =(100 . "AcDbCircle")= came first, and ATTDEF / ATTRIB's 10 / 40 / 1 after =(100 . "AcDbAttributeDefinition")= / =(100 . "AcDbAttribute")= once =(100 . "AcDbText")= came first. Groups before any marker, optional ancestor groups (39, 210, 7, 41, 72, ...), common ones (8, 62) and data without the ancestor's marker are accepted. AutoCAD 2022 accepts every ARC arrangement and refuses the attribute ones; BricsCAD refuses both, leaving ERRNO unchanged. Measured: AutoCAD 2022, BricsCAD V25 / V26 (2026-11-16), BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.70 (entmake-subclass-group-order); ARC under the BricsCAD dialects only.
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -69280,6 +69845,9 @@ Success indicator under host semantics.
 *** Side Effects
 Initializes the active dialog state and dialog tiles.
 
+*** Compatibility
+A handle no DCL source is loaded under (also after `unload_dialog`), or a dialog name the source does not define, is nil, not an error. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -69345,6 +69913,9 @@ Dialog termination code or host-defined success value.
 *** Side Effects
 Ends the active dialog session.
 
+*** Compatibility
+With no active dialog it returns the point `(0 0)`, whatever the status argument. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -69409,6 +69980,9 @@ Host-defined success value.
 *** Side Effects
 Changes dialog callback behavior.
 
+*** Compatibility
+With no active dialog it answers nil, before looking at its arguments (`(set_tile 1 "y")` is nil too). Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -69440,6 +70014,9 @@ String tile value under DCL semantics.
 
 *** Side Effects
 None.
+
+*** Compatibility
+With no active dialog it answers nil, before looking at its arguments (`(set_tile 1 "y")` is nil too). Inside a dialog, a key with no tile is nil too. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -69473,6 +70050,9 @@ Host-defined success value.
 *** Side Effects
 Mutates dialog tile state.
 
+*** Compatibility
+With no active dialog it answers nil, before looking at its arguments (`(set_tile 1 "y")` is nil too). Inside a dialog, a key with no tile is nil and sets nothing. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -69504,6 +70084,9 @@ Host-defined success value.
 
 *** Side Effects
 Mutates dialog UI state.
+
+*** Compatibility
+With no active dialog it answers nil, before looking at its arguments (`(set_tile 1 "y")` is nil too). Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -69615,6 +70198,9 @@ Updates the contents of the active list-box or pop-up-list tile.
   (end_list)
   #+end_example
 
+*** Compatibility
+Outside a `start_list` ... `end_list` batch it returns nil. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible.
@@ -69657,6 +70243,9 @@ Latches the named tile as the active list target.
 
 *** Examples
 Not documented on the vendor page.
+
+*** Compatibility
+With no active dialog it answers nil, before looking at its arguments (`(set_tile 1 "y")` is nil too). Inside a dialog, a key with no tile is nil. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -69733,6 +70322,9 @@ Latches the named tile as the active image target.
 
 *** Examples
 See `fill_image` and `slide_image`.
+
+*** Compatibility
+With no active dialog it answers nil, before looking at its arguments (`(set_tile 1 "y")` is nil too). Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -69901,6 +70493,9 @@ None.
 *** Examples
 - `(setq tile_width (dimx_tile "my_tile"))`.
 
+*** Compatibility
+With no active dialog it returns 0. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible.
@@ -69938,6 +70533,9 @@ None.
 
 *** Examples
 - `(setq tile_height (dimy_tile "my_tile"))`.
+
+*** Compatibility
+With no active dialog it returns 0. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -69978,6 +70576,9 @@ None.
 *** Examples
 Not documented on the vendor page.
 
+*** Compatibility
+The attribute as the DCL source writes it -- a number in decimal (`edit_width = 7;` gives "7"), true / false, a keyword value in lower case; `value` stays the source's after a `set_tile`. "" when no dialog is active, the key has no tile, or the tile no such attribute. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible.
@@ -70016,6 +70617,9 @@ Updates the per-tile client-data binding.
 
 *** Examples
 Not documented on the vendor page.
+
+*** Compatibility
+With no active dialog it answers nil, before looking at its arguments (`(set_tile 1 "y")` is nil too). Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V25 / V27 fr_FR inside a dialog (2026-12-13). clautolisp: since 2.4.68, under every dialect (deferred-error-catalogue-system).
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -70832,6 +71436,9 @@ Exposes the designated function to external ObjectARX callers.
 - Autodesk documents this as useful for non-`c:` functions that should be callable from external ObjectARX applications.
 - This is part of the host integration boundary rather than portable core language semantics.
 
+*** Compatibility
+One argument, as documented: zero or two arguments are "too few / too many arguments". A symbol -- naming a defined function or not --, a string and nil give T on BricsCAD V27.1.07 en_US, a number nil, and the function stays callable (measured 2026-12-13). AutoCAD 2022 answered 2095 for `(vl-acad-defun 'undefined-function)` (error-processing catalogue case 228, 2026-11-03): the documented integer. clautolisp answers BricsCAD's T under every dialect (deferred-error-catalogue-system); since 2.4.81 it takes the one argument (it required two).
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - AutoCAD 2022: verified present as a SUBR by runtime probe 2026-08-09.
@@ -70872,6 +71479,9 @@ Removes external visibility of the designated function.
 
 *** Notes
 - Autodesk documents use on `c:` functions and functions previously exposed with `vl-acad-defun`.
+
+*** Compatibility
+One argument, as documented: zero or two arguments are "too few / too many arguments". A symbol -- naming a defined function or not --, a string and nil give T on BricsCAD V27.1.07 en_US, a number nil, and the function stays callable (measured 2026-12-13). AutoCAD 2022 answered 2095 for `(vl-acad-defun 'undefined-function)` (error-processing catalogue case 228, 2026-11-03): the documented integer. clautolisp answers BricsCAD's T under every dialect (deferred-error-catalogue-system); since 2.4.81 it takes the one argument (it required two).
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -76243,12 +76853,17 @@ AutoLISP error WITHOUT a message, whatever ~msg~ is:
 ~vl-catch-all-apply~ returns a catch-all error object whose message is
 ~nil~ on AutoCAD and ~""~ on BricsCAD. clautolisp does the same, per
 dialect (the BricsCAD dialects ~""~, every other dialect AutoCAD's ~nil~),
-raising the error where ~vl-exit-with-error~ is called: ~*error*~ (a
-local one included) is called with an empty message, and without one the
-error is reported and ~--on-error~ applies. (Before 2.3.28 it escaped every
-handler to the host Lisp's debugger: issue
+raising the error where ~vl-exit-with-error~ is called. At the top level
+~*error*~ (global or local) is NOT called and the evaluation stops there, as
+on AutoCAD 2022 and BricsCAD V25 / V27 (probe-error-handler P10; again on
+BricsCAD V27.1.07, 2026-12-13, Q3 / Q4): under the AutoCAD, BricsCAD and
+strict dialects since 2.4.85, and, as both products agree, under the
+clautolisp and lax dialects too since 2.4.87. With no ~*error*~ the error is reported and
+~--on-error~ applies (not measured on the CADs). (Before 2.3.28 it escaped
+every handler to the host Lisp's debugger: issue
 =vl-exit-with-error-leaks-host-condition=; from 2.3.28 to 2.3.37 the error
-carried ~msg~: issue =vl-exit-outside-vlx-caught-diverges=.)
+carried ~msg~: issue =vl-exit-outside-vlx-caught-diverges=; before 2.4.85
+~*error*~ was called in every dialect.)
 
 #+LATEX: \newpage
 
@@ -82710,6 +83325,9 @@ This function verifies whether the specified number is an infinite value.
 *** Return Values
 T if the value is infinite,
 NIL otherwise
+
+*** Compatibility
+(vl-infp nan) is nil. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
 
 *** Availability
 - AutoCAD 2022: present (undocumented; AutoCAD 2026's reference does not
@@ -98944,9 +99562,10 @@ inputs a typical ~(command "NAME" …)~ call supplies.
 *** Option keywords
 Where a command prompts with bracketed keywords (e.g. LINE's
 ~[Close/Undo]~), those keywords are its *options*. Each entry's
-~Options~ row lists the international option keywords; the localised
-spellings and their per-locale abbreviations live in the cadtui locale
-dictionaries (~option-keyword~ category), not here.
+~Options~ row lists the international option keywords; their localised
+spellings are specified per locale, product and version in the normative
+data file ~option-keywords.sexp~ (Normative Rules, Command option
+keywords).
 
 ** Normative Rules
 The following rules apply uniformly to every entry in this chapter
@@ -98957,8 +99576,200 @@ Command names are case-insensitive. The canonical form in this
 specification is the uppercase international (English) name; the
 ~_~-prefixed spelling (e.g. ~_LINE~) forces the international name on a
 localised install, and a leading ~.~ forces the built-in (un-redefined)
-command. Localised names and keyboard aliases are recorded in the cadtui
-locale dictionaries, not in this chapter.
+command. Localised names are recorded in the cadtui locale
+dictionaries, not in this chapter; keyboard aliases follow.
+
+*** Keyboard command aliases
+A keyboard alias is a short name the user types for a command: ~L~ for
+LINE, ~LA~ for LAYER. Unlike a command name it is local: it stands for
+the command as named in the session's locale (~L~ is LINE under en_US
+and LIGNE under fr_FR), and its spelling is just what the file says. An
+alias is normally not ~_~-prefixed, but nothing forbids it: AutoCAD
+2022's French ~acad.pgp~ defines ~_BMAKE~ (BMAKE being the former
+international name of BLOCK) for BLOC.
+
+The aliases are part of this specification. The table of each locale,
+product and product version is the normative data file
+~autolisp-spec/documentation/aliases.sexp~:
+
+#+begin_example
+((LOCALE (PRODUCT (VERSION (ALIAS . COMMAND) ...) ...) ...) ...)
+
+(("en_US" (:AUTOCAD  (2026 ... ("CL" . "COMMANDLINE") ... ("L" . "LINE") ...)
+                     (2027 ...))
+          (:BRICSCAD (27 ... ("CL" . "CENTERLINE") ... ("L" . "LINE") ...)))
+ ("fr_FR" (:AUTOCAD  (2022 ... ("CL" . "TRAITAXE") ... ("L" . "LIGNE") ...)
+                     (2026 ... ("CL" . "COULEUR") ...)
+                     (2027 ...))
+          (:BRICSCAD (25 ... ("VU" . "VUES") ...)
+                     (27 ... ("VU" . "VUE") ...)))
+ ...)
+#+end_example
+
+- ~LOCALE~ is a locale string (~"fr_FR"~), ~PRODUCT~ ~:AUTOCAD~ or
+  ~:BRICSCAD~, ~VERSION~ the product's dialect version (AutoCAD: the
+  year, 2022; BricsCAD: the major version, 27), ascending; ~ALIAS~ and
+  ~COMMAND~ are upper-case strings without blanks or commas.
+- A version is listed only when its table differs from the previous
+  version's: a version that changed nothing needs no copy.
+- A table is read off the alias file the product ships for that locale
+  (AutoCAD's ~acad.pgp~, BricsCAD's ~default.pgp~) by
+  ~scripts/pgp-to-aliases-sexp.py~. Only the command aliases count: a
+  line ~ALIAS,*COMMAND~. The other lines (comments after ~;~, external
+  commands such as ~DEL,DEL,8,File to delete: ,~) define none.
+- An alias defined twice takes its *later* definition. Both products'
+  files tell the user to append their own aliases at the end, to
+  override the shipped ones. AutoCAD 2022's French ~acad.pgp~ defines
+  six aliases twice: ~CL~ is COULEUR, then TRAITAXE (centre line, the
+  ~CL~ of every English table).
+- The table of a session is the one of its locale (~LC_ALL~,
+  ~LC_MESSAGES~, ~LANG~). A locale with no table takes the first one of
+  its language; failing that, en_US's. Within the locale, the table is
+  the one of the dialect's product, AutoCAD's for the non-vendor
+  dialects. A locale with no table for that product takes the other
+  product's latest.
+- Within the product, the table is the one of the greatest ~VERSION~ not
+  strictly greater than the dialect's version: ~bricscad-v26~ takes the
+  V25 table, ~autocad-2025~ the 2022 one. A dialect with no version
+  (strict, clautolisp, lax) takes the last one. A dialect older than
+  every listed version takes the first one.
+- ~clal-load-pgp~ replaces the session's table with the aliases of a
+  ~.pgp~ file, as the products' REINIT reloads their alias file;
+  ~clal-read-pgp~ reads one without installing it.
+- ~command~, ~command-s~ and ~vl-cmdf~ accept an alias as the command
+  name, as typed at the command line: ~(command "L" '(0 0) '(10 0) "")~
+  draws a LINE. The ~_~ and ~.~ prefixes may precede it (~"_L"~,
+  ~"._L"~): the alias then stands for the command its table names, and a
+  local command name (LIGNE under fr_FR) for its international one. A
+  command name wins over an alias spelled the same. An alias is not a
+  command name for ~getcname~: ~(getcname "L")~ is ~nil~. Measured on
+  BricsCAD V27.1.07 en_US and V27.1.05 fr_FR (2026-12-13): ~L~, ~_L~,
+  ~._L~, ~C~ and ~REC~ through ~command~, ~L~ and ~_L~ through
+  ~command-s~ and ~vl-cmdf~; ~LIGNE~ draws under fr_FR and not under
+  en_US. AutoCAD is to measure.
+- Under a locale whose command names are translated, a bare command name
+  is read as a LOCAL name: an international name without its ~_~ prefix
+  is unknown where the command's local name is another word.
+  ~(command "LINE" ...)~ draws nothing under fr_FR (BricsCAD V27.1.05:
+  "Impossible de reconnaître la commande"); ~"_LINE"~, ~"._LINE"~ and
+  ~"LIGNE"~ draw. A command named alike in both languages (~ZOOM~) is
+  accepted bare. Portable programs therefore write ~"_LINE"~, never
+  ~"LINE"~. clautolisp applies the rule to the commands of the locale's
+  ~getcname~ table, the locale being the session's (=LC_ALL=,
+  =LC_MESSAGES=, =LANG=).
+
+The tables measured so far (2026-12-13), each read off the files the
+installation ships (the CAD itself need not run):
+
+| Locale                    | Product  | Versions   | Source                                   |
+|---------------------------+----------+------------+------------------------------------------|
+| fr_FR                     | AutoCAD  | 2022       | 2022 fr-FR ~acad.pgp~ (Windows)          |
+| de_DE, en_US, es_ES,      | AutoCAD  | 2026, 2027 | AutoCAD for Mac ~Support/@ll@/acad.pgp~  |
+| fr_FR, it_IT, ja_JP,      |          |            |                                          |
+| ko_KR, zh_CN              |          |            |                                          |
+| fr_FR                     | BricsCAD | 25, 27     | V25 / V27 fr_FR ~default.pgp~ (Windows)  |
+| en_US                     | BricsCAD | 27         | V27 en_US ~default.pgp~ (Windows)        |
+
+AutoCAD's Japanese, Korean and Chinese files are its English table
+(English command names). The tables do vary with the version: AutoCAD
+2027 adds aliases to 2026 in every language (fr_FR ~DETECTION~ for
+DETECTERBLOC), and BricsCAD V27 fr_FR removed 22 of V25's 332 aliases,
+added 57, and pointed 24 at renamed commands (~VU~: VUES, then VUE).
+They also vary with the platform, which the table does not distinguish:
+AutoCAD 2022 (Windows) and 2026 (macOS) fr_FR differ in more than
+their versions (~CL~: TRAITAXE on Windows, there being a centre-line
+command; COULEUR on the Mac), and BricsCAD on macOS lacks the two
+Windows-only aliases ~CO~ (COLLAGSPEC) and ~VBA~. AutoCAD for Mac's
+French ~acad.pgp~ is MacRoman, not UTF-8 (its accents are in comments
+only).
+
+*** Command option keywords
+An option keyword is one of the words a command's prompt offers in
+brackets: OFFSET's ~[Through/Erase/Layer]~. Like a command name it has
+an international (English) form and a local one: ~"Par"~, ~"Effacer"~,
+~"Calque"~ in French AutoCAD. A program passes the international form
+with a leading ~_~ (~(command "_OFFSET" "_Through" ...)~), which every
+locale accepts; a user types the local form, or its abbreviation, the
+capitals the prompt shows (~aNnuler~: ~N~).
+
+The local forms are part of this specification. They are the normative
+data file ~autolisp-spec/documentation/option-keywords.sexp~:
+
+#+begin_example
+((LOCALE (PRODUCT (COMMAND (VERSION (INTL LOCAL SOURCE) ...) ...) ...) ...) ...)
+
+(("fr_FR" (:AUTOCAD ("_CHAMFER" (2022 ("Undo" "aNnuler" :MEASURED)
+                                      ("Distance" "Ecart" :MEASURED) ...)
+                                (2026 ...))
+                    ("_OFFSET" (2022 ("Through" "Par" :MEASURED) ...)) ...)
+          (:BRICSCAD ("_ZOOM" (25 ("Extents" "étendu (ET)" :MEASURED) ...)) ...))
+ ...)
+#+end_example
+
+- ~LOCALE~, ~PRODUCT~ and ~VERSION~ are those of the keyboard aliases;
+  ~COMMAND~ is the international command name, ~_~-prefixed and upper
+  case (~"_OFFSET"~).
+- ~INTL~ is the keyword as the product's English command reference
+  writes it, ~LOCAL~ its form in ~LOCALE~.
+- ~SOURCE~ says where the pair comes from. ~:MEASURED~: read off the
+  product's own prompt in that locale; its capitals are the
+  abbreviation. ~:DOCUMENTED~: read off the vendor's command reference
+  in that language, which writes the keyword as an ordinary heading;
+  its capitals are not the abbreviation. A measured pair wins over a
+  documented one. It also holds at the later versions whose reference
+  does not change that keyword.
+- The references are paired exactly, not by position: Autodesk and
+  Bricsys give each option of a command page an identifier that is the
+  same in every language and version of the page. The English heading
+  is the international keyword, the same identifier's heading in the
+  locale's page the local one. Some Bricsys pages leave a list of options
+  without identifier (ZOOM's); its terms are paired by position, and only
+  when the English and the local page have the same number of them. A heading that is a prompt rather than a
+  keyword (~Enter offset distance~, ~Corner of window~) is not kept.
+- A keyword whose local form is the international one is not listed.
+  An absent keyword, command, product or locale (en_US above all) has no
+  translation: its local form is its international form.
+- A command's versions are listed only where its keywords change, and
+  the version is chosen as for the aliases: the greatest ~VERSION~ not
+  above the dialect's, the first when all are above, the last for a
+  dialect with no version. The locale is the session's (~LC_ALL~,
+  ~LC_MESSAGES~, ~LANG~), else the first locale of its language; the
+  product is the dialect's, AutoCAD's for the non-vendor dialects.
+- The table is generated by ~scripts/docscan-harvest.py~ (which fetches
+  the references' command pages) and ~scripts/docscan-extract.py~
+  (which keeps the keywords, never the references' prose), with the
+  measured fr_FR prompts of
+  ~clautolisp/cadtui/data/locale/fr_FR/option-keyword.sexp~ and of
+  ~probe-results/optkw/fr_FR/bricscad-v27-windows-paired.sexp~ (the
+  first prompts of an English and a French BricsCAD V27, paired by
+  position by ~scripts/optkw-probe-pair.py~). A measured pair replaces
+  the entry with the same local or international keyword, keeping that
+  entry's international spelling, or is added.
+- ~clal-option-keywords~, ~clal-option-keyword~ and
+  ~clal-international-option-keyword~ query the session's table.
+
+The table as generated on 2026-12-13:
+
+| Product  | Locales                                       | Versions         | Commands per locale | Pairs   |
+|----------+-----------------------------------------------+------------------+---------------------+---------|
+| AutoCAD  | cs_CZ de_DE es_ES fr_FR hu_HU it_IT ja_JP     | 2022, 2026, 2027 | about 320           | ~33,000 |
+|          | ko_KR pl_PL pt_BR ru_RU zh_CN zh_TW           |                  |                     |         |
+| BricsCAD | de_DE es_ES fr_FR it_IT ja_JP pl_PL pt_BR     | 25, 26, 27       | about 690           | ~44,000 |
+
+The measured pairs (400 entries) are the first prompts of 13
+commands on AutoCAD 2022 and BricsCAD V25 fr_FR, and of 55 commands on
+BricsCAD V27 fr_FR, paired with the same prompts measured on BricsCAD
+V27 en_US. BricsCAD's ~selection options (?)~ (~sélectionner les options
+(?)~) lists, when entered, the selection-mode keywords; they are listed
+under the pseudo command ~_SELECT~. The Autodesk reference
+also exists in Korean, Chinese, Russian, Czech, Hungarian and Polish,
+the Bricsys one in neither Korean nor Chinese; Autodesk publishes no
+Dutch or Turkish reference. AutoCAD's command list is its 2026
+reference's: a command new in 2027 is missing. The Japanese AutoCAD
+reference writes each keyword followed by its abbreviation in
+parentheses (OFFSET's Through: the Japanese word, then ~(T)~), which
+~clal-international-option-keyword~ does not use, the entry being
+:DOCUMENTED.
 
 *** Availability
 The ~Compatibility~ row records whether the command is present in

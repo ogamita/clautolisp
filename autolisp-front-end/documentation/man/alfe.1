@@ -116,6 +116,12 @@ run in the clautolisp executable.
 .TP
 .B \-\-quit
 Force the engine to shut down after the queue.
+.TP
+.BR \-\-script\-line " " \fILINE\fR
+After the queue, run LINE at the engine's top level as a line of a CAD
+command script, where an uncaught error calls *error*. On a CAD,
+.B \-\-mode batch
+only. Repeatable.
 .SS Dialect, host, encoding
 .TP
 .BR \-\-dialect " " \fINAME\fR

@@ -65,13 +65,15 @@
          (lsh-fn (autolisp-symbol-function (find-autolisp-symbol "LSH"))))
     (is (= 0 (call-autolisp-function +-fn)))
     (is (= 6 (call-autolisp-function +-fn 1 2 3)))
-    (is (= 1 (call-autolisp-function *-fn)))
+    ;; (*) is 0 and (/ x) is x on AutoCAD and BricsCAD -- not CL's 1 and
+    ;; reciprocal (deferred-error-catalogue-strings-numbers, 2.4.66).
+    (is (= 0 (call-autolisp-function *-fn)))
     (is (= 24 (call-autolisp-function *-fn 2 3 4)))
     (is (= -7 (call-autolisp-function --fn 7)))
     (is (= 5 (call-autolisp-function --fn 10 2 3)))
-    (is (= 0.5d0 (call-autolisp-function /-fn 2)))
+    (is (eql 2 (call-autolisp-function /-fn 2)))
     (is (= 5 (call-autolisp-function /-fn 20 2 2)))
-    (is (typep (call-autolisp-function /-fn 2) 'double-float))
+    (is (typep (call-autolisp-function /-fn 2.0d0) 'double-float))
     (is (typep (call-autolisp-function /-fn 20 2 2) '(signed-byte 32)))
     (is (= 8 (call-autolisp-function 1+-fn 7)))
     (is (= 6 (call-autolisp-function 1--fn 7)))
@@ -461,7 +463,10 @@
          (reverse-fn (autolisp-symbol-function (find-autolisp-symbol "REVERSE"))))
     (is (null (call-autolisp-function append-fn)))
     (is (equal '(1 2 3 4) (call-autolisp-function append-fn '(1 2) '(3 4))))
-    (is (equal '(1 2 . 3) (call-autolisp-function append-fn '(1 2) 3)))
+    ;; Both products refuse a last argument that is not a list
+    ;; (deferred-error-catalogue-lists, case 159).
+    (is (eq t (handler-case (progn (call-autolisp-function append-fn '(1 2) 3) nil)
+                (autolisp-runtime-error () t))))
     (is (= 3 (call-autolisp-function length-fn '(1 2 3))))
     (is (eql 30 (call-autolisp-function nth-fn 2 '(10 20 30 40))))
     (is (null (call-autolisp-function nth-fn 9 '(10 20 30 40))))
@@ -6614,8 +6619,8 @@ representative call (complete-unit-tests.issue coverage backfill)."
 integer; the stub returns T — value-promotion is tracked in
 deferred-stubbed-functions.issue, so this pins current behaviour."
   (reset-autolisp-symbol-table)
-  (dolist (form '("(vl-acad-defun 'foo 1)"
-                  "(vl-acad-undefun 'foo 1)"
+  (dolist (form '("(vl-acad-defun 'foo)"
+                  "(vl-acad-undefun 'foo)"
                   "(vl-hidepromptmenu)"
                   "(vl-showpromptmenu)"))
     (is (string= "T" (autolisp-symbol-name
@@ -6802,11 +6807,11 @@ representative call (complete-unit-tests.issue)."
         "~A should return nil under the stub impl" form)))
 
 (test misc-value-returning-builtins
-  "DIMY_TILE returns the fixed tile height 20; EXPAND is the identity (NOT a
+  "DIMY_TILE returns 0 with no active dialog (the products do), 20 in one; EXPAND is the identity (NOT a
 nil stub); LISP$VERSION returns the 'clautolisp <ver>' string
 (complete-unit-tests.issue)."
   (reset-autolisp-symbol-table)
-  (is (eql 20 (run-autolisp-string "(dimy_tile \"K\")" :setup-fn #'install-core-into)))
+  (is (eql 0 (run-autolisp-string "(dimy_tile \"K\")" :setup-fn #'install-core-into)))
   (is (eql 5 (run-autolisp-string "(expand 5)" :setup-fn #'install-core-into)))
   (is (search "clautolisp"
               (%reg-str (run-autolisp-string "(lisp$version)" :setup-fn #'install-core-into)))))
@@ -9666,23 +9671,25 @@ the message."
 ;;; document namespace it is now an AutoLISP error with the message, and
 ;;; vl-exit-with-value is the value of the toplevel form.
 
-(test vl-exit-with-error-at-toplevel-calls-error-handler
-  "Outside a VLX, vl-exit-with-error is an AutoLISP error WITHOUT a message
-(measured, vl-exit-outside-vlx-caught-diverges): *error* -- a local one
-too, called before the locals unwind -- receives the empty message."
+(test vl-exit-with-error-at-toplevel-skips-error-handler
+  "Outside a VLX, at the top level, vl-exit-with-error ends the evaluation
+WITHOUT calling *error*, global or local, in every dialect, as on AutoCAD
+2022 and BricsCAD V25 / V27 (probe-error-handler P10, Q3 / Q4):
+vl-exit-with-error-skips-error-in-every-dialect."
   (reset-autolisp-symbol-table)
   (install-core-builtins)
   (%error-handler-run
-   "(setq seen nil)
+   "(setq seen nil after nil)
     (defun *error* (msg) (setq seen (strcat \"GLOBAL[\" msg \"]\")))")
-  (%error-handler-run "(vl-exit-with-error \"boom\")")
-  (is (equal "GLOBAL[]" (%error-handler-value "SEEN")))
+  (is (null (%error-handler-run "(vl-exit-with-error \"boom\") (setq after 1)")))
+  (is (null (%error-handler-value "SEEN")))
+  (is (null (%error-handler-value "AFTER")))
   (%error-handler-run
    "(defun f (n / *error*)
       (defun *error* (msg) (setq seen (strcat \"LOCAL[\" msg \"] n=\" (itoa n))))
       (vl-exit-with-error \"inner\"))")
   (%error-handler-run "(f 3)")
-  (is (equal "LOCAL[] n=3" (%error-handler-value "SEEN"))))
+  (is (null (%error-handler-value "SEEN"))))
 
 (test vl-exit-without-handler-is-an-autolisp-error
   "With no *error*, both vl-exit-* surface as the AutoLISP error

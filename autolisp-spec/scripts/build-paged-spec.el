@@ -29,6 +29,13 @@
 (require 'cl-lib)
 (require 'subr-x)
 
+;; Generated pages are UTF-8 whatever the host locale (a native Windows Emacs
+;; otherwise infers iso-latin-1-dos and, in batch, prompts for a coding
+;; system on a closed stdin): windows-native-emacs-release-environment.issue.
+(prefer-coding-system 'utf-8-unix)
+(setq-default buffer-file-coding-system 'utf-8-unix)
+(setq coding-system-for-write 'utf-8-unix)
+
 ;;; --- argv ----------------------------------------------------------
 
 (defun alref-build/argv ()

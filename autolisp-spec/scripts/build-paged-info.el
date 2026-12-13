@@ -21,6 +21,13 @@
 (require 'cl-lib)
 (require 'org)
 (require 'ox-texinfo)
+
+;; Generated pages are UTF-8 whatever the host locale (a native Windows Emacs
+;; otherwise infers iso-latin-1-dos and, in batch, prompts for a coding
+;; system on a closed stdin): windows-native-emacs-release-environment.issue.
+(prefer-coding-system 'utf-8-unix)
+(setq-default buffer-file-coding-system 'utf-8-unix)
+(setq coding-system-for-write 'utf-8-unix)
 (require 'subr-x)
 
 ;; The spec's texi export is quadratic in ox-texinfo's stock node naming --

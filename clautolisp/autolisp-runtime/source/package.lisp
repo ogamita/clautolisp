@@ -421,6 +421,7 @@
    #:*host-command-function*
    #:command-token-from-value
    #:dispatch-autolisp-command
+   #:run-autolisp-script-line
    #:current-evaluation-dialect
    #:current-evaluation-dialect-name
    #:current-integer-bits

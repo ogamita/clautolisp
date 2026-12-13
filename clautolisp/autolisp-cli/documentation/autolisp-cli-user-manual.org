@@ -54,7 +54,7 @@ The handler mutates OPTS directly (typically via SETF on a slot).
 =--quiet= / =-q=, =--verbose= / =-v=, =--debug= / =-d=,
 =--dialect=, the dialect shorthands (=--strict= / =--autocad= /
 =--bricscad= / =--clautolisp=), =--host=, =--load= / =-l=,
-=--eval= / =-x=, =--interactive= / =-i=, =-e=, =-E=,
+=--eval= / =-x=, =--interactive= / =-i=, =--script-line=, =-e=, =-E=,
 =--no-init= / =-norc=, =--no-color=.
 
 Each tool prepends or appends its own tool-specific specs. alfe

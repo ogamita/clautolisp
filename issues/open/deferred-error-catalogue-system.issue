@@ -4,7 +4,7 @@
 #+PRIORITY: P3
 #+TYPE: divergence
 #+DEPENDS: deferred-dialect-warning-rules-section-7
-#+BRANCH: -
+#+BRANCH: issues-clautolisp-bricscad
 #+DATE: 2026-12-11
 
 Split out of =issues/closed/error-processing-per-dialect.issue= (section
@@ -27,12 +27,12 @@ rules of section 7 of the parent ticket, which pjb is revising in
 | 335 | =(getvar nil)= | error | nil | error, both dialects |
 | 213, 214 | =(boundp 1)= and another non-symbol | see catalogue | | error |
 | 227 | =(function undefined-fn)= | the symbol | error | the symbol, both dialects |
-| 228 | =(vl-acad-defun 'undefined-fn)= | 2095 | T | error: clautolisp wants 2 arguments |
+| 228 | =(vl-acad-defun 'undefined-fn)= | 2095 | T | T since 2.4.81 (one argument) |
 | 260 | vl-bt return value | nil | a value | to measure |
 | 415, 416, 427, 442 | vlax-property-available-p etc. without COM (accoreconsole) | error | nil | not meaningful: accoreconsole has no COM |
 | 486, 488, 490, 491 | vl-registry-read bad root, startapp nil, vl-bb-ref nil, vl-doc-ref nil | error | nil | to measure |
 | 498, 504 | grtext -99, vl-get-resource of a missing name | nil | a value | to measure |
-| 473-483 | DCL calls with no active dialog | nil | nil | error (set_tile: "no DCL dialog is currently active"); done_dialog 1 |
+| 473-485 | DCL calls with no active dialog | nil | nil | nil since 2.4.68 (done_dialog (0 0), get_attr "") |
 
 (setvar range, cases 339-344, is settled: clautolisp now refuses what
 both vendors refuse.)
@@ -40,3 +40,43 @@ both vendors refuse.)
 * To do
 
 The DCL rows first: both vendors answer nil, clautolisp signals.
+
+* Progress (2026-12-13, clautolisp 2.4.68, branch issues-clautolisp-bricscad) -- issue stays OPEN
+
+DCL rows done, under every dialect (all products agree, so no section 7
+rule is involved). Re-measured on BricsCAD V25 and V27 fr_FR, with an
+in-dialog part the catalogue lacked (probe: a dialog opened by
+new_dialog, never started, closed by term_dialog; V25 and V27 identical):
+- no active dialog: set_tile, get_tile, mode_tile, action_tile,
+  start_list, client_data_tile, start_image -> nil, before any argument
+  check ((set_tile 1 "y") -> nil); done_dialog -> (0 0) whatever the
+  status; add_list -> nil; get_attr -> ""; dimx_tile / dimy_tile -> 0;
+- new_dialog of an unloaded handle (also after unload_dialog) or of a
+  dialog the source does not define -> nil;
+- inside a dialog: get_tile / set_tile / start_list of a key with no
+  tile -> nil; add_list outside start_list -> nil; get_attr is real now:
+  the attribute as the source writes it ("7" for edit_width = 7, "v0"
+  for value even after a set_tile), "" for a missing tile or attribute.
+- Tests: autolisp-builtins-core/tests/dcl-edge-catalogue-tests.lisp
+  (2 tests, 72 checks). Spec: Compatibility of the 13 functions.
+
+Left: the other rows above (217, 335, 213/214, 227, 228, 260, 486-504),
+per dialect under the section 7 rules.
+
+* Progress (2026-12-13, clautolisp 2.4.81)
+
+Case 228 done: vl-acad-defun / vl-acad-undefun take ONE argument, as
+documented; clautolisp required two, so every documented call was an
+error. Measured on BricsCAD V27.1.07 en_US: a symbol (defined or not), a
+string and nil -> T, a number -> nil, zero or two arguments -> "too few /
+too many arguments"; the function stays callable. clautolisp answers T
+under every dialect (AutoCAD 2022's 2095 is the per-dialect question).
+Test vl-acad-defun-takes-one-name; vl-stub-family-returns-true now calls
+them with one argument. Spec: Compatibility of both.
+
+The clautolisp column of the other rows is in the catalogue
+(probes/error-processing/results/catalogue-divergences.org): 217, 335,
+488, 490, 491 error where BricsCAD answers nil and AutoCAD errors; 486,
+498, 504 nil where BricsCAD answers nil / "x" / ""; 260 nil (AutoCAD) where
+BricsCAD returns the call stack; 227 the symbol (AutoCAD) where BricsCAD
+errors. All per dialect: they wait for the section 7 rules.

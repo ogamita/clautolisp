@@ -6026,3 +6026,90 @@ without saving but leaves QUIT out, and its shutdown closes its window
         (is (not (search "_QUIT" without))))
       (let ((with (read-back (alfe.backend.bricscad:emit-run-scr workdir run-common))))
         (is (search "._QUIT _N" with))))))
+
+;;; --- --script-line in the command script (deferred-error-handler-probe-suite)
+
+(test cad-run-scr-puts-script-lines-after-the-session
+  "The --script-line lines go after the runtime's LOAD (which returns only
+when alfe's session has ended), at the CAD's top level, followed by the line
+writing script-lines-done.txt, before the drawing is closed and the CAD
+quits; script-lines-pending.txt tells the shutdown to wait for it. Without
+lines there is neither."
+  (let ((workdir (uiop:ensure-directory-pathname
+                  (merge-pathnames
+                   (format nil "alfe-test-script-lines-~D/" (random 999999))
+                   (uiop:temporary-directory)))))
+    (unwind-protect
+         (progn
+           (ensure-directories-exist workdir)
+           (let ((run-common (merge-pathnames "run-common.lsp" workdir)))
+             (with-open-file (out run-common :direction :output :if-exists :supersede
+                                             :if-does-not-exist :create)
+               (write-string "(princ)" out))
+             (let* ((scr (alfe.backend.bricscad:emit-run-scr
+                          workdir run-common :script-lines '("P1" "(princ \"x\")")))
+                    (content (read-back scr))
+                    (load (search "run-common.lsp\")" content))
+                    (restore (search "(setq quit *AUTOLISP_VENDOR_QUIT*)" content))
+                    (p1 (search (format nil "~%P1~%") content))
+                    (expr (search "(princ \"x\")" content))
+                    (done (search "script-lines-done.txt" content))
+                    (close (search "(vla-close" content)))
+               (is (and load restore p1 expr done close))
+               ;; QUIT / EXIT get their vendor definitions back before the
+               ;; first line: the bootstrap redefined them for the session.
+               (is (< load restore p1 expr done close))
+               (is (probe-file (merge-pathnames "script-lines-pending.txt" workdir))))
+             (delete-file (merge-pathnames "script-lines-pending.txt" workdir))
+             (let ((content (read-back (alfe.backend.bricscad:emit-run-scr workdir run-common))))
+               (is (not (search "script-lines-done" content)))
+               (is (not (probe-file (merge-pathnames "script-lines-pending.txt" workdir)))))
+             (let* ((scr (merge-pathnames "batch.scr" workdir))
+                    (content (progn (alfe.backend.autocad::emit-batch-scr
+                                     scr run-common :script-lines '("P1"))
+                                    (read-back scr))))
+               (is (< (search "run-common.lsp\")" content)
+                      (search (format nil "~%P1~%") content)
+                      (search "script-lines-done.txt" content)
+                      (search "._QUIT _N" content))))
+           ;; The bootstrap keeps the vendor's QUIT and EXIT, once, before
+           ;; its own DEFUNs replace them.
+           (let* ((bootstrap (uiop:read-file-string
+                              (asdf:system-relative-pathname
+                               "autolisp-front-end" "source/runtime/autolisp-bootstrap.lsp")))
+                  (keep-quit (search "(if (not *AUTOLISP_VENDOR_QUIT*) (setq *AUTOLISP_VENDOR_QUIT* quit))" bootstrap))
+                  (keep-exit (search "(if (not *AUTOLISP_VENDOR_EXIT*) (setq *AUTOLISP_VENDOR_EXIT* exit))" bootstrap))
+                  (defun-quit (search "(defun quit ()" bootstrap))
+                  (defun-exit (search "(defun exit ()" bootstrap)))
+             (is (and keep-quit keep-exit defun-quit defun-exit))
+             (is (< keep-quit defun-quit))
+             (is (< keep-exit defun-exit)))))
+      (uiop:delete-directory-tree workdir :validate t :if-does-not-exist :ignore))))
+
+(test cad-script-lines-need-batch
+  "--script-line under --mode automation is refused: only a command script
+has a top level after alfe's session."
+  (let ((opts (alfe.cli:parse-arguments '("--bricscad" "--script-line" "P1"))))
+    (signals alfe.error:backend-bootstrap-error
+      (alfe.backend.cad-common:refuse-script-lines-outside-batch :bricscad opts :automation))
+    (is (null (alfe.backend.cad-common:refuse-script-lines-outside-batch :bricscad opts :batch)))))
+
+(test cad-shutdown-waits-for-the-script-lines
+  "%WAIT-FOR-SCRIPT-LINES: nothing to wait for without the pending marker;
+:DONE once script-lines-done.txt is there; :TIMEOUT otherwise."
+  (let ((workdir (uiop:ensure-directory-pathname
+                  (merge-pathnames
+                   (format nil "alfe-test-script-wait-~D/" (random 999999))
+                   (uiop:temporary-directory)))))
+    (unwind-protect
+         (progn
+           (ensure-directories-exist workdir)
+           (is (null (alfe.backend.cad-common::%wait-for-script-lines workdir nil nil)))
+           (alfe.backend.cad-common:script-lines-scr-text workdir '("P1"))
+           (let ((alfe.backend.cad-common:*cad-script-lines-timeout* 1))
+             (is (eq :timeout (alfe.backend.cad-common::%wait-for-script-lines workdir nil nil))))
+           (with-open-file (out (merge-pathnames "script-lines-done.txt" workdir)
+                                :direction :output :if-does-not-exist :create)
+             (write-line "" out))
+           (is (eq :done (alfe.backend.cad-common::%wait-for-script-lines workdir nil nil))))
+      (uiop:delete-directory-tree workdir :validate t :if-does-not-exist :ignore))))

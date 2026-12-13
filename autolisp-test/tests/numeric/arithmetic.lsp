@@ -30,8 +30,10 @@
   '((operator . "-") (area . "numeric") (profile . strict)) '(- 100 10 20 30) 40)
 
 ;; *
-(deftest "times-zero-args-is-1"
-  '((operator . "*") (area . "numeric") (profile . strict)) '(*) 1)
+;; (*) is 0, not CL's 1: Autodesk's "* (multiply)" reference documents it and
+;; BricsCAD V27 answers it (deferred-error-catalogue-strings-numbers).
+(deftest "times-zero-args-is-0"
+  '((operator . "*") (area . "numeric") (profile . strict)) '(*) 0)
 
 (deftest "times-one-arg"
   '((operator . "*") (area . "numeric") (profile . strict)) '(* 7) 7)

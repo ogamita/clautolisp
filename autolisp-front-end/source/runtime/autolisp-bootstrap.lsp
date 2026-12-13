@@ -2104,6 +2104,13 @@
   (and (= (type alfe--msg) 'STR)
        (= alfe--msg *AUTOLISP_QUIT_SIGNAL*)))
 
+;; Keep the vendor's own QUIT and EXIT before redefining them (once: a
+;; second load of this file must not keep the redefinitions instead), so
+;; that --script-line lines, run at the CAD's top level after the session,
+;; get them back (see script-lines-scr-text in backend-cad-common.lisp).
+(if (not *AUTOLISP_VENDOR_QUIT*) (setq *AUTOLISP_VENDOR_QUIT* quit))
+(if (not *AUTOLISP_VENDOR_EXIT*) (setq *AUTOLISP_VENDOR_EXIT* exit))
+
 (defun quit ()
   (setq *AUTOLISP_QUIT_REQUESTED* T)
   (autolisp-raise *AUTOLISP_QUIT_SIGNAL*))

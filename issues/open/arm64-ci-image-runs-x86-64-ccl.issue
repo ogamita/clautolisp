@@ -69,3 +69,24 @@ runs. It is manual and was not run here.
   =clautolisp-ci:<sha>-arm64= (and =:arm64= on master);
 - an arm64 lane using the new image passes;
 - =build:clautolisp-ci-image= (amd64) unchanged and green.
+
+* Fixed 2026-12-13 -- branch issues-clautolisp-bricscad (pending CI)
+
+Dockerfile: =FROM debian:bookworm-slim= (the base follows the build
+platform); the CCL layer exits early, with a message, when
+=dpkg --print-architecture= is not amd64; the Quicklisp layer runs its ccl
+half only =if command -v ccl=. (dpkg rather than TARGETARCH: it holds under
+kaniko, buildx and a plain build alike.)
+
+Point 3 checked: no lane runs on the arm64 image -- test:clautolisp:linux-
+arm64:{native,emulated} run on =$ARM64_BASE= with their own SBCL toolchain
+(SBCL only), release:linux:arm64 likewise.
+
+Checked locally (docker buildx, qemu for arm64):
+- linux/arm64: builds; aarch64, SBCL 2.2.9, no ccl ("no CCL for arm64"
+  printed), Quicklisp loads, emacs present.
+- linux/amd64: builds; x86_64, SBCL 2.2.9, Clozure CL 1.13 LinuxX8664 --
+  same packages and CCL; the layer digests change (the RUN text gained the
+  guard), not the contents.
+
+Left: =build:clautolisp-ci-image:arm64:native= green on thalassa, then close.

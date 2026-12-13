@@ -14,6 +14,7 @@
   ;; Action queue + positional args
   (actions          nil :type list)   ; AC  ((:file . PATH)/(:expression . TEXT)/(:main . FN)/(:interactive . T)/(:quit . T))
   (positional       nil :type list)   ; AC  positional FILE args, in source order
+  (script-lines     nil :type list)   ; AC  --script-line LINE..., in order: run at the top level after the actions
   ;; Backend + mode (alfe)
   (backend          nil)              ; A   :clautolisp / :bricscad / :autocad
   (mode             :auto)            ; A   :auto / :automation / :batch

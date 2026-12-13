@@ -128,6 +128,11 @@ CLAUTOLISP.DRAWING:DRAWING. Phase 17a holds exactly one; Phase 17f
 will grow a set of open drawings with this as the active pointer.")
    (vla-objects              :initform (make-hash-table :test #'eq)
                              :reader   cador-vla-objects)
+   (session-command-aliases  :initform :specified
+                             :accessor cador-session-command-aliases
+                             :documentation "The keyboard command
+aliases CLAL-LOAD-PGP installed in this session, or :SPECIFIED for the
+specified table of the session's locale and product (command-aliases.lisp).")
    (prompt-stream            :initform nil
                              :accessor cador-prompt-stream
                              :documentation "Optional input stream

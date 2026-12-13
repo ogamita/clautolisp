@@ -61,6 +61,8 @@
                 #:vbs-escape
                 #:expand-plugin-slots
                 #:launcher-lines
+                #:script-lines-scr-text
+                #:refuse-script-lines-outside-batch
                 #:cad-com-mode
                 #:check-com-attach-pid
                 #:call-launcher
@@ -1357,7 +1359,7 @@ EMIT-BRIDGE-VBS.")
 
 ;;; --- emitter: batch SCR (accoreconsole) ---------------------------
 
-(defun emit-batch-scr (path runtime-load-path)
+(defun emit-batch-scr (path runtime-load-path &key script-lines)
   "Write the accoreconsole SCR. Loads run-common.lsp, whose load returns only
 when the session ends; then quits WITHOUT saving (._QUIT _N). alfe's shutdown
 never saves a drawing: a script that wants its drawing saved saves it itself
@@ -1376,6 +1378,10 @@ otherwise -- QUIT has already ended the script."
                          (namestring (truename runtime-load-path)))
                  (dolist (line (launcher-lines :after-load :scr :batch))
                    (write-line line out))
+                 ;; --script-line: at the CAD's top level, the session over
+                 (let ((text (script-lines-scr-text
+                              (uiop:pathname-directory-pathname path) script-lines)))
+                   (when text (write-string text out)))
                  (format out "._QUIT _N~%"))
                :kind :scr :variant :batch :path path)))
     (with-open-file (out path :direction :output
@@ -1755,6 +1761,7 @@ started is what ATTACHED/CREATED say.")
         ;; why an automation run dies where batch survives
         ;; (autocad-com-fails-in-disconnected-windows-session).
         (alfe.backend.cad-common:announce-gui-availability "backend AUTOCAD" variant)
+        (refuse-script-lines-outside-batch :autocad cli-options variant)
         (case variant
           (:automation
            (let ((vbs (merge-pathnames "bridge-autocad.vbs" workdir)))
@@ -1791,7 +1798,10 @@ started is what ATTACHED/CREATED say.")
              (log-debug "backend AUTOCAD: wrote bridge-autocad.vbs -> ~A" vbs)))
           (:batch
            (let ((scr (merge-pathnames "run.scr" workdir)))
-             (emit-batch-scr scr run-common)
+             (emit-batch-scr scr run-common
+                             :script-lines (and cli-options
+                                                (clautolisp.autolisp-cli:cli-options-script-lines
+                                                 cli-options)))
              (log-debug "backend AUTOCAD: wrote run.scr -> ~A" scr))))
         (let* ((argv (alfe.plugin:run-hook
                       :launch-argv

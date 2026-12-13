@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-error-catalogue-geometry-entities -- curves, entities and tables: nil, error or value per dialect
-#+STATUS: TODO
+#+STATUS: PARTIAL
 #+PRIORITY: P2
 #+TYPE: divergence
 #+DEPENDS: deferred-dialect-warning-rules-section-7
@@ -55,3 +55,39 @@ Entities and tables:
 
 Rows where both vendors signal and clautolisp does not (288, 295, 281,
 322, 325) first; then the per-dialect rows.
+
+* Progress 2026-12-13 (clautolisp 2.4.80)
+
+Re-measured on BricsCAD V27.1.07 en_US and V27.1.05 fr_FR (identical
+answers; probe .vlf-scratch geo-probe, not committed):
+
+| # | expression | BricsCAD V27 |
+|---+---+---|
+| 288 | (entnext nil) | bad argument type <NIL> ; expected ENTITYNAME at [entnext] |
+| 281 | (textbox nil) | bad argument type <NIL> ; expected <LIST> at [textbox] |
+| 295 | entmakex / entmake with (10) | bad argument type <(10)> ; expected <LIST> at [invalid DXF/XED data] |
+| 295c | entmakex with (8) | bad argument type <(8)> ; expected <STRING> at [invalid DXF/XED data] |
+| 295d | entmakex with a lone (-3) | ENAME |
+| 322, 325 | tblsearch / tblnext "BOGUS" | invalid table name |
+|  | tblsearch "layer", tblnext "Ltype" | found (case-insensitive) |
+|  | tblsearch "LINETYPE" / "BLOCK_RECORD" / "TEXTSTYLE" | invalid table name |
+|  | tblobjname "BOGUS" | nil (no error) |
+| 282 | (textbox '((1 . "a"))), TEXTSIZE 2.5 then 5.0 | AutoCAD's value, then twice it: height = TEXTSIZE |
+| 305 | entmod (-1 erased) (8 . "0") | nil, ERRNO 0 (V25 / V26 and AutoCAD: the list) |
+|  | entmod (-1 live) (8 . "0") | the two-group list itself |
+
+Done, under every dialect:
+- 288, 281, 295 (and any group with no value, (-3) excepted), 322, 325
+  signal an AutoLISP error; the nine table names only, in any case.
+- 282: TEXTBOX's height without a 40 group is TEXTSIZE.
+- ENTMOD returns the list it was given (it returned the stored data with
+  a (5 . handle) group).
+Tests: entity-edge-catalogue-tests.lisp (6 tests). Spec: Compatibility of
+ENTNEXT, TEXTBOX, ENTMAKE, ENTMAKEX, TBLSEARCH, TBLNEXT, ENTMOD.
+
+clautolisp column measured (2.4.79, both dialects): 296 / 297 / 300 ENAME,
+304 the list (BricsCAD's answers; AutoCAD's nil + ERRNO 25 / 27 is the
+per-dialect question); 305 nil ERRNO 2 (BricsCAD V27 nil ERRNO 0).
+
+REMAINS: the per-dialect rows (curves; 296-305 under --dialect autocad;
+279, 276, 312) -- they wait for the section 7 rules.

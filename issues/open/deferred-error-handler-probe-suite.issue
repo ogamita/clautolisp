@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-error-handler-probe-suite -- run probe-error-handler.lsp as a regular probe suite
-#+STATUS: TODO
+#+STATUS: PARTIAL
 #+PRIORITY: P3
 #+TYPE: divergence
 #+DEPENDS: deferred-dialect-warning-rules-section-7
@@ -33,3 +33,85 @@ on the Windows host).
 Give probes/scripts/run-probes.sh a way to append script lines per suite
 (a manifest field, or a companion .scr), so this suite runs in CI on every
 product and its log is committed under probe-results/ like the others.
+
+* Progress (2026-12-13, clautolisp / alfe 2.4.84) -- PARTIAL, stays open
+
+Done:
+- =--script-line LINE=, a shared option of alfe and clautolisp
+  (autolisp-cli spec.lisp, slot SCRIPT-LINES): LINE runs after the actions
+  at the engine's TOP LEVEL (RUN-AUTOLISP-SCRIPT-LINE, autolisp-runtime):
+  =(EXPR)= evaluated, =NAME= calls C:NAME, anything else is a host command
+  line; an uncaught error calls *error* (the local one honoured), (exit) /
+  (quit) call it with "quit / exit abort", an error *error* does not consume
+  is reported "; error: MSG" and the next line runs.
+- alfe: a :SCRIPT-LINE action after the queue, before :QUIT. --clautolisp
+  direct runs it in-process, subprocess forwards --script-line (option
+  contract :engine :plan). AutoCAD / BricsCAD --mode batch: the lines go
+  into run.scr after the runtime's LOAD (which returns when the session
+  ends), then a line writing script-lines-done.txt; SHUTDOWN-CAD-SESSION
+  waits for it (*CAD-SCRIPT-LINES-TIMEOUT*, 600 s; less if the CAD exits)
+  before the natural-exit grace. --mode automation refuses the option.
+- probes/scripts/run-probes.sh: a manifest source named *.script-lines is a
+  suite of top-level lines (@PROBES@, @RUN_DIR@ substituted): in the .scr on
+  the accoreconsole route, --script-line arguments on the alfe / clautolisp
+  route; probe-log.txt is committed with the results.
+  probe-error-handler.script-lines (P1 P1B P1F P2 P2B P3 P4 P5 P6 P6B P6C P8
+  P9 P10 P12 P12B) runs by default; probe-error-handler-cancel.script-lines
+  (P11 P13 P14: AutoCAD cancels its script or dies) is quarantined.
+- Verified on clautolisp: PROBE_SUITES=error-handler,error-handler-cancel
+  make probe-clautolisp logs every command, run status completed.
+  Tests: script-line-runs-at-the-top-level (clautolisp),
+  cli-plan-puts-script-lines-after-the-actions,
+  cad-run-scr-puts-script-lines-after-the-session,
+  cad-script-lines-need-batch, cad-shutdown-waits-for-the-script-lines
+  (alfe).
+
+Left (why still open):
+- run the suite on a real CAD: done on BricsCAD (see below); AutoCAD
+  through accoreconsole still to do;
+- the error texts and *error* behaviour per dialect follow the section 7
+  rules (deferred-dialect-warning-rules-section-7).
+
+* BricsCAD run (2026-12-13, clautolisp / alfe 2.4.85)
+
+pfenny, a disposable clone of this branch, alfe built there, the suite
+started from a one-shot interactive scheduled task:
+PROBE_SUITES=error-handler run-probes.sh bricscad (alfe chose BricsCAD V25
+fr_FR). Every line ran at BricsCAD's top level, *error* called each time,
+through "=== fin".
+
+The first run showed P9 "(exit)" reaching *error* as
+"bad argument type <"__AUTOLISP_QUIT_SIGNAL__"> ... at [itoa]": alfe's
+bootstrap redefines QUIT / EXIT for its session and the redefinition stayed
+for the script lines. Fixed (alfe 2.4.85): the bootstrap keeps the vendor
+definitions (*AUTOLISP_VENDOR_QUIT* / *AUTOLISP_VENDOR_EXIT*) and the
+script-lines block restores them first. Re-run: P9 "quit / exit abort".
+
+Against clautolisp --dialect bricscad-v25, the same suite:
+- same: P1B P2B (handler restored), P1 sees the saved handler as SUBR, P3
+  P4 locals, P5, P8, P9, P12 / P12B ("error").
+- messages: BricsCAD's own texts ("divide by zero at [/]", "bad argument
+  type <NIL> ; expected <STRING> at [strcat]", "no function definition
+  <X> ; expected FUNCTION at [eval]") versus clautolisp's -- the
+  error-catalogue rows (deferred-error-catalogue-*), not new.
+- P10: BricsCAD calls no *error* for vl-exit-with-error; clautolisp called it
+  with "". As AutoCAD 2022 does the same (error-processing-per-dialect P10),
+  clautolisp 2.4.85 skips *error* for it under the AutoCAD, BricsCAD and
+  strict dialects, and 2.4.87 in every dialect, the two products agreeing
+  (pjb, 2026-12-13; test vl-exit-with-error-skips-error-in-every-dialect;
+  follow-up probes Q3 / Q4 / Q5 / Q6 on V27.1.07 en_US).
+- P6: an error inside *error* -- (strcat msg nil) -- does not abort the
+  handler on BricsCAD; follow-up probes on V27 show it is specific to some
+  calls: new issue bricscad-error-handler-soft-errors.
+
+The probe-results directory stayed on pfenny (a disposable clone, removed);
+the logs are quoted above.
+
+The cancel suite (PROBE_SUITES=error-handler-cancel, quarantined for
+AutoCAD only) on BricsCAD V25 fr_FR: P11, P13, P14 call no *error*, the
+refused command / command-s return nil and execution goes on -- the same as
+clautolisp --dialect bricscad-v25. The only difference, CMDACTIVE 4 on
+BricsCAD against 0, is the script bit of the .scr the lines run from.
+
+Left: AutoCAD through accoreconsole (no AutoCAD available); the section 7
+rules.

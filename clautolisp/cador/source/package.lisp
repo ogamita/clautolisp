@@ -101,6 +101,8 @@
                 #:host-dictobjname
                 #:host-regapp
                 #:host-getcname
+                #:host-command-aliases
+                #:host-option-keywords
                 #:host-getvar
                 #:host-setvar
                 #:host-set-derived-sysvar

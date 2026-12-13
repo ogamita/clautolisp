@@ -1095,6 +1095,23 @@ operator under its ~*** clautolisp~ note.
 - ~-x EXPRESSION~        :: Evaluate EXPRESSION instead of reading a
                             file. Implies expression mode. Must be
                             followed by exactly one argument.
+- ~--script-line LINE~   :: After the other actions, run LINE at the
+                            TOP LEVEL, as a CAD runs a line of its
+                            command script: an expression =(...)= is
+                            evaluated, the name of a =C:NAME= command
+                            calls it (a leading =_= or =.= ignored; no
+                            further token on the line), anything else
+                            is a command line for the host (its
+                            space-separated tokens, as =COMMAND= sends
+                            them). An uncaught error calls =*error*=
+                            -- the command's local one, if any -- and
+                            =(exit)= / =(quit)= call it too, with
+                            =quit / exit abort=, instead of ending the
+                            program; an error =*error*= does not
+                            consume is reported as =; error: MESSAGE=
+                            and the next line runs. Repeatable, run in
+                            order. =alfe --script-line= runs the same
+                            lines on a CAD.
 
 ** REPL behaviour
 - ~--quiet~              :: Suppress the REPL banner; only the prompt
@@ -3605,6 +3622,62 @@ rigs, next to the drawing the executed commands changed. Raises
 $ clautolisp -x "(progn (command \"._LINE\" (list 0.0 0.0 0.0) (list 10.0 10.0 0.0) \"\") (print (clal-command-log)))"
 (("._LINE" "0.0,0.0,0.0" "10.0,10.0,0.0" ""))
 #+END_SRC
+
+*** ~CLAL-COMMAND-ALIAS~ / ~CLAL-COMMAND-ALIASES~ / ~CLAL-LOAD-PGP~ -- keyboard command aliases
+The keyboard aliases (~L~ for LINE, ~LA~ for LAYER) are part of the
+specified language: one table per locale, product and version,
+~autolisp-spec/documentation/aliases.sexp~, read off the alias files
+AutoCAD and BricsCAD ship (~acad.pgp~, ~default.pgp~). The session uses
+the table of its locale (~LANG~), of its dialect's product, and of the
+greatest version not above the dialect's (the latest when the dialect
+has none).
+
+#+BEGIN_SRC autolisp
+$ LANG=fr_FR.UTF-8 clautolisp --dialect bricscad-v27 -x "(prin1 (clal-command-alias \"L\"))"
+"LIGNE"
+
+$ LANG=fr_FR.UTF-8 clautolisp --dialect autocad-2022 -x "(prin1 (clal-command-alias \"CL\"))"
+"TRAITAXE"
+
+$ LANG=fr_FR.UTF-8 clautolisp --dialect autocad-2026 -x "(prin1 (clal-command-alias \"CL\"))"
+"COULEUR"
+#+END_SRC
+
+~(clal-command-aliases)~ returns the session's whole table, a list of
+~("ALIAS" . "COMMAND")~ pairs.
+
+~(clal-read-pgp FILE)~ returns the ~("ALIAS" . "COMMAND")~ pairs a
+~.pgp~ file defines, without installing them. ~(clal-load-pgp FILE)~
+makes them the session's aliases and returns how many there are, like
+the products' REINIT; ~(clal-load-pgp)~ puts the specified table back.
+Both find a bare name on the support path as ~findfile~ does, assume
+~.pgp~, and return ~nil~ when there is no such file.
+
+*** ~CLAL-OPTION-KEYWORDS~ / ~CLAL-OPTION-KEYWORD~ / ~CLAL-INTERNATIONAL-OPTION-KEYWORD~ -- command option keywords
+The words a command's prompt offers (OFFSET's ~Through~, ~Erase~,
+~Layer~) have a local form per locale: ~Par~, ~Effacer~, ~Calque~ in
+French AutoCAD. Those forms are part of the specified language: one
+table per locale, product, command and version,
+~autolisp-spec/documentation/option-keywords.sexp~, read off the
+vendors' command references in every language they publish, and off
+the prompts measured on French installs, which win. The session uses
+its locale, its dialect's product and version, as for the aliases.
+
+#+BEGIN_SRC autolisp
+$ LANG=fr_FR.UTF-8 clautolisp --dialect autocad-2022 -x "(prin1 (clal-option-keyword \"_OFFSET\" \"Through\"))"
+"Par"
+
+$ LANG=fr_FR.UTF-8 clautolisp --dialect autocad-2022 -x "(prin1 (clal-international-option-keyword \"_CHAMFER\" \"N\"))"
+"Undo"
+#+END_SRC
+
+~(clal-option-keywords COMMAND)~ returns the ~("INTERNATIONAL" .
+"LOCAL")~ pairs of COMMAND. Each function returns ~nil~ when the session
+has no translation (en_US, for one): a keyword is then its own local
+form. ~clal-international-option-keyword~ accepts a whole local keyword,
+~_~ followed by an international one, or the abbreviation of a measured
+keyword; the references do not show abbreviations, so a documented
+keyword must be typed whole.
 
 *** ~CLAL-SYSVAR-LIST~ -- list every sysvar known to the host
 ~(clal-sysvar-list)~ returns a list of strings: the sysvar names

@@ -85,6 +85,8 @@
                 #:check-com-attach-pid
                 #:expand-plugin-slots
                 #:launcher-lines
+                #:script-lines-scr-text
+                #:refuse-script-lines-outside-batch
                 #:call-launcher
                 #:discover-runtime-lsp
                 #:discover-bootstrap-lsp
@@ -412,7 +414,7 @@ run.scr leaves QUIT out, and alfe closes its window after the session
     (and (windows-p) major (>= major 27))))
 
 (defun emit-run-scr (workdir runtime-load-path
-                     &key (quit-on-finish-p t) (quit-line-p t))
+                     &key (quit-on-finish-p t) (quit-line-p t) script-lines)
   "Write WORKDIR/run.scr — the SCR script BricsCAD runs in batch
 (-B) mode. The script loads run-common.lsp (which itself loads the
 autolisp-remote-io runtime) and, when QUIT-ON-FINISH-P is true,
@@ -464,6 +466,9 @@ Returns the path of the emitted file."
                  ;; run after it, before the final _QUIT.
                  (dolist (line (launcher-lines :after-load :scr :batch))
                    (write-line line out))
+                 ;; --script-line: at the CAD's top level, the session over
+                 (let ((text (script-lines-scr-text workdir script-lines)))
+                   (when text (write-string text out)))
                  (when quit-on-finish-p
                    ;; The trailing space-then-newline on FILEDIA is
                    ;; intentional — BricsCAD's SCR parser treats the
@@ -2019,6 +2024,7 @@ own."
           ;; BricsCAD --mode automation is COM too and needs it
           ;; (autocad-com-fails-in-disconnected-windows-session).
           (alfe.backend.cad-common:announce-gui-availability "backend BRICSCAD" variant)
+          (refuse-script-lines-outside-batch :bricscad cli-options variant)
           (case variant
             (:batch
              ;; Batch always launches the CAD, so it always quits it -- after
@@ -2027,7 +2033,11 @@ own."
              (let* ((quit-line-p (not (script-quit-leaves-bricscad-running-p
                                          (bricscad-backend-executable-path backend))))
                     (scr (emit-run-scr workdir run-common :quit-on-finish-p t
-                                                          :quit-line-p quit-line-p)))
+                                                          :quit-line-p quit-line-p
+                                                          :script-lines
+                                                          (and cli-options
+                                                               (clautolisp.autolisp-cli:cli-options-script-lines
+                                                                cli-options)))))
                (unless quit-line-p
                  (log-verbose "backend BRICSCAD: BricsCAD V~D on MS-Windows: its script's QUIT would leave it running; run.scr closes the drawing and alfe closes its window"
                               (bricscad-major-version (bricscad-backend-executable-path backend))))
