@@ -9673,10 +9673,9 @@ the message."
 
 (test vl-exit-with-error-at-toplevel-skips-error-handler
   "Outside a VLX, at the top level, vl-exit-with-error ends the evaluation
-WITHOUT calling *error*, global or local, under the default (strict)
-dialect, as on AutoCAD 2022 and BricsCAD V25 / V27 (probe-error-handler P10,
-Q3 / Q4). The clautolisp dialect still calls it with the empty message:
-vl-exit-with-error-skips-error-under-vendor-dialects."
+WITHOUT calling *error*, global or local, in every dialect, as on AutoCAD
+2022 and BricsCAD V25 / V27 (probe-error-handler P10, Q3 / Q4):
+vl-exit-with-error-skips-error-in-every-dialect."
   (reset-autolisp-symbol-table)
   (install-core-builtins)
   (%error-handler-run

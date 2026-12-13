@@ -159,7 +159,7 @@ error comes back as (:ERROR message)."
 ;;;; evaluation stops there; under VL-CATCH-ALL-APPLY it is an error, with an
 ;;;; empty message on BricsCAD (Q5).
 
-(test vl-exit-with-error-skips-error-under-vendor-dialects
+(test vl-exit-with-error-skips-error-in-every-dialect
   (flet ((vx-run (dialect-name)
            (reset-autolisp-symbol-table)
            (let ((*error-output* (make-broadcast-stream))
@@ -182,15 +182,24 @@ error comes back as (:ERROR message)."
                                    v)
                            v)))
                    '("VX-BEFORE" "VX-HIT" "VX-AFTER"))))
-    (dolist (dialect '(:strict :autocad-2022 :bricscad-v25 :bricscad-v27))
+    ;; every dialect: AutoCAD and BricsCAD agree, clautolisp and lax follow
+    (dolist (dialect '(:strict :autocad-2022 :bricscad-v25 :bricscad-v27 :clautolisp :lax))
       (is (equal '(1 nil nil) (vx-run dialect)) "~S" dialect))
     (dolist (dialect '(:bricscad-v25 :bricscad-v27))
       (is (equal '(:error "")
                  (%command-nil-run dialect "(vl-exit-with-error \"message-vx\")"))
           "~S" dialect))
-    ;; clautolisp's own dialects: an error that *ERROR* receives (no message)
-    (dolist (dialect '(:clautolisp :lax))
-      (is (equal '(1 ("") nil) (vx-run dialect)) "~S" dialect))))
+    ;; with no *ERROR* it is still reported as an AutoLISP error
+    (reset-autolisp-symbol-table)
+    (is (eq :signalled
+            (handler-case
+                (let ((*error-output* (make-broadcast-stream)))
+                  (run-autolisp-string
+                   "(setq *error* nil) (vl-exit-with-error \"m\")"
+                   :setup-fn (lambda (context) (install-core-into context))
+                   :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :clautolisp))
+                  :returned)
+              (clautolisp.autolisp-runtime:autolisp-runtime-error () :signalled))))))
 
 ;;;; RUN-AUTOLISP-SCRIPT-LINE (--script-line; deferred-error-handler-probe-suite):
 ;;;; a line runs at the TOP LEVEL, where an uncaught error calls *ERROR*.

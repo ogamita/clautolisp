@@ -76853,12 +76853,12 @@ AutoLISP error WITHOUT a message, whatever ~msg~ is:
 ~vl-catch-all-apply~ returns a catch-all error object whose message is
 ~nil~ on AutoCAD and ~""~ on BricsCAD. clautolisp does the same, per
 dialect (the BricsCAD dialects ~""~, every other dialect AutoCAD's ~nil~),
-raising the error where ~vl-exit-with-error~ is called. At the top level,
-under the AutoCAD, BricsCAD and strict dialects, ~*error*~ (global or local)
-is NOT called and the evaluation stops there, as on AutoCAD 2022 and BricsCAD
-V25 / V27 (probe-error-handler P10; again on BricsCAD V27.1.07, 2026-12-13,
-Q3 / Q4) -- since 2.4.85; under the clautolisp and lax dialects it is called
-with the empty message. With no ~*error*~ the error is reported and
+raising the error where ~vl-exit-with-error~ is called. At the top level
+~*error*~ (global or local) is NOT called and the evaluation stops there, as
+on AutoCAD 2022 and BricsCAD V25 / V27 (probe-error-handler P10; again on
+BricsCAD V27.1.07, 2026-12-13, Q3 / Q4): under the AutoCAD, BricsCAD and
+strict dialects since 2.4.85, and, as both products agree, under the
+clautolisp and lax dialects too since 2.4.87. With no ~*error*~ the error is reported and
 ~--on-error~ applies (not measured on the CADs). (Before 2.3.28 it escaped
 every handler to the host Lisp's debugger: issue
 =vl-exit-with-error-leaks-host-condition=; from 2.3.28 to 2.3.37 the error

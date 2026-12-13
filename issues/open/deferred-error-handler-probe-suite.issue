@@ -97,7 +97,8 @@ Against clautolisp --dialect bricscad-v25, the same suite:
 - P10: BricsCAD calls no *error* for vl-exit-with-error; clautolisp called it
   with "". As AutoCAD 2022 does the same (error-processing-per-dialect P10),
   clautolisp 2.4.85 skips *error* for it under the AutoCAD, BricsCAD and
-  strict dialects (test vl-exit-with-error-skips-error-under-vendor-dialects;
+  strict dialects, and 2.4.87 in every dialect, the two products agreeing
+  (pjb, 2026-12-13; test vl-exit-with-error-skips-error-in-every-dialect;
   follow-up probes Q3 / Q4 / Q5 / Q6 on V27.1.07 en_US).
 - P6: an error inside *error* -- (strcat msg nil) -- does not abort the
   handler on BricsCAD; follow-up probes on V27 show it is specific to some

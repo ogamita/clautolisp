@@ -3142,22 +3142,17 @@ matches on :undefined-function is affected."
 ;;; namespace's toplevel, it is the value of the form. (VL-EXIT-WITH-ERROR
 ;;; raises its AutoLISP error itself when no boundary takes the exit.)
 (defun %vl-exit-ends-silently-p (condition context)
-  "True when CONDITION, VL-EXIT-WITH-ERROR / VL-EXIT-WITH-VALUE called
-outside a VLX, ends the top-level evaluation without calling *ERROR*: under
-the vendor dialects (AutoCAD, BricsCAD, and strict, their intersection).
-Measured on AutoCAD 2022 and BricsCAD V25 / V27 (probe-error-handler P10,
-error-processing-per-dialect) and again on BricsCAD V27.1.07 en_US
-(2026-12-13, Q3 / Q4: a local or the global *ERROR*): the handler is not
-called and the command stops there. Under VL-CATCH-ALL-APPLY it is still an
-error (message nil on AutoCAD, empty on BricsCAD). The clautolisp and lax
-dialects keep calling *ERROR*, which a program can then see."
-  (and (eq :vl-exit-outside-vlx (autolisp-runtime-error-code condition))
-       (let ((dialect (ignore-errors (current-evaluation-dialect context))))
-         (and dialect
-              (or (eq dialect (clautolisp.autolisp-reader:autolisp-dialect-strict))
-                  (member (ignore-errors
-                           (clautolisp.autolisp-reader:autolisp-dialect-product dialect))
-                          '(:autocad :bricscad)))))))
+  "True when CONDITION is VL-EXIT-WITH-ERROR / VL-EXIT-WITH-VALUE called
+outside a VLX: it ends the top-level evaluation without calling *ERROR*, in
+every dialect. Measured on AutoCAD 2022 and BricsCAD V25 / V27
+(probe-error-handler P10, error-processing-per-dialect) and again on
+BricsCAD V27.1.07 en_US (2026-12-13, Q3 / Q4: a local or the global
+*ERROR*): the handler is not called and the command stops there. The two
+products agree, so the clautolisp and lax dialects follow them (pjb,
+2026-12-13). Under VL-CATCH-ALL-APPLY it is still an error (message nil on
+AutoCAD, empty on BricsCAD)."
+  (declare (ignore context))
+  (eq :vl-exit-outside-vlx (autolisp-runtime-error-code condition)))
 
 (defun call-with-autolisp-error-handler (thunk &optional (context (current-evaluation-context)))
   (block handled
