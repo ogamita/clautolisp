@@ -147,6 +147,38 @@ removes only alfe's own protocol/ scratch and leaves the caller's files."
     (alfe.workdir:remove-workdir base)
     (is (not (uiop:directory-exists-p base)))))
 
+(test workdir-removal-retries-a-file-still-in-use
+  "On Windows a workdir file can stay open a moment after the CAD exits
+(BricsCAD's crash-reporter child holds engine-console-stderr.txt): the
+removal is retried, and only the last failure is signalled."
+  (let ((alfe.workdir::*workdir-removal-delay* 0)
+        (alfe.workdir::*workdir-removal-attempts* 4)
+        (base (uiop:ensure-directory-pathname
+               (merge-pathnames (format nil "alfe-clautolisp-~D-rtr123/" (random 999999))
+                                (uiop:temporary-directory)))))
+    (ensure-directories-exist base)
+    ;; fails twice, then the real removal: done, in three attempts
+    (let ((calls 0))
+      (alfe.workdir::%delete-tree-patiently
+       base (lambda (directory &rest keys)
+              (incf calls)
+              (if (< calls 3)
+                  (error "file in use")
+                  (apply #'uiop:delete-directory-tree directory keys))))
+      (is (= 3 calls))
+      (is (not (uiop:directory-exists-p base))))
+    ;; never succeeds: every attempt made, then the error
+    (let ((calls 0))
+      (is (eq :signalled
+              (handler-case
+                  (alfe.workdir::%delete-tree-patiently
+                   base (lambda (directory &rest keys)
+                          (declare (ignore directory keys))
+                          (incf calls)
+                          (error "file in use")))
+                (error () :signalled))))
+      (is (= 4 calls)))))
+
 ;;; --- workdir random tag is seeded (workdir-random-tag-unseeded) ---
 
 (test workdir-random-tag-is-seeded-and-varies

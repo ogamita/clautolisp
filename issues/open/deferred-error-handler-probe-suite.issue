@@ -106,5 +106,11 @@ Against clautolisp --dialect bricscad-v25, the same suite:
 The probe-results directory stayed on pfenny (a disposable clone, removed);
 the logs are quoted above.
 
-Left: AutoCAD through accoreconsole (no AutoCAD available); the
-cancel suite (P11 P13 P14) on BricsCAD; the section 7 rules.
+The cancel suite (PROBE_SUITES=error-handler-cancel, quarantined for
+AutoCAD only) on BricsCAD V25 fr_FR: P11, P13, P14 call no *error*, the
+refused command / command-s return nil and execution goes on -- the same as
+clautolisp --dialect bricscad-v25. The only difference, CMDACTIVE 4 on
+BricsCAD against 0, is the script bit of the .scr the lines run from.
+
+Left: AutoCAD through accoreconsole (no AutoCAD available); the section 7
+rules.

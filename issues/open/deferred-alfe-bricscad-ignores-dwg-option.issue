@@ -108,6 +108,10 @@ fixture then became visible; that is a different bootstrap issue.
   BricsCAD (line 183, "no function definition <ROOT>") -- the account's file,
   not alfe; and one run warned its workdir could not be removed because
   BricsCAD still held engine-console-stderr.txt (a cleanup race to watch).
+  Fixed in alfe 2.4.86 (2026-12-13): it happened on every BricsCAD batch run
+  on PF5S26BT (4 of 4, V25 and V27; some 60 workdirs had piled up in
+  /tmp). REMOVE-WORKDIR now retries the deletion (15 x 1 s); the re-run left
+  no workdir and no warning. Test workdir-removal-retries-a-file-still-in-use.
 
 * Deferred (2026-12-12, fix-alfe, alfe 2.4.63)
 
