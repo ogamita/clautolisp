@@ -6381,9 +6381,14 @@ most recent first."
                    data))
      (errno-and-return (if (%bricscad-product-p) 0 47) nil))
     (t
+     ;; ENTMOD returns the list it was given, not the entity's stored data:
+     ;; (entmod (list (cons -1 e) '(8 . "0"))) is that two-group list on
+     ;; BricsCAD V27.1.07 en_US / V27.1.05 fr_FR (2026-12-13), as on AutoCAD
+     ;; 2022 and BricsCAD V25 / V26 (error catalogue case 305) -- not the
+     ;; stored data with its (5 . handle) group added.
      (let ((result (host-entmod (current-evaluation-host) data)))
        (if result
-           (errno-and-return 0 result)
+           (errno-and-return 0 data)
            (errno-and-return 2 nil))))))
 
 (defun %bricscad-product-p ()
@@ -6457,6 +6462,23 @@ requires after the family's own subclass marker, which the products refuse."
                       ((and after-family-marker (member code required))
                        (return t)))))))))))))
 
+(defun require-entity-groups (data operator-name)
+  ;; A group with no value -- (cons 10 nil), that is (10) -- is an error on
+  ;; AutoCAD 2022 ("groupe DXF incorrect: (10)") and BricsCAD V25 / V26 ("bad
+  ;; argument type <(10)> ; expected <LIST> at [invalid DXF/XED data]"), not
+  ;; an entity made without it (error catalogue case 295,
+  ;; deferred-error-catalogue-geometry-entities). (-3) is left alone: an
+  ;; extended-data marker, not a group with a missing value.
+  (dolist (pair data data)
+    (when (and (consp pair) (integerp (car pair)) (null (cdr pair))
+               (/= -3 (car pair)))
+      (signal-builtin-argument-error
+       :invalid-list-argument
+       operator-name
+       "~A: invalid DXF group ~A."
+       operator-name
+       (autolisp-string-value (builtin-vl-prin1-to-string pair))))))
+
 (defun builtin-entmake (data)
   ;; Documented to set ERRNO on failure. Code 36 = "Bad entity type".
   ;; AutoCAD / BricsCAD return the SUPPLIED entity-definition list on
@@ -6469,6 +6491,7 @@ requires after the family's own subclass marker, which the products refuse."
   ;; (the vendor block-creation contract); the host signals that case
   ;; by returning the name as a string.
   (require-proper-list data "ENTMAKE")
+  (require-entity-groups data "ENTMAKE")
   (when (%entmake-subclass-order-refused-p data)
     (return-from builtin-entmake
       (let ((clautolisp.autolisp-runtime:*entmake-failure-reason* nil))
@@ -6484,6 +6507,7 @@ requires after the family's own subclass marker, which the products refuse."
   ;; entity's ENAME (not the DXF list): the ename feeds straight into
   ;; entget / entmod / entdel. See issues/closed/entmakex-returns-list.
   (require-proper-list data "ENTMAKEX")
+  (require-entity-groups data "ENTMAKEX")
   (when (%entmake-subclass-order-refused-p data)
     (return-from builtin-entmakex
       (let ((clautolisp.autolisp-runtime:*entmake-failure-reason* nil))
@@ -6510,12 +6534,16 @@ requires after the family's own subclass marker, which the products refuse."
   ;; not an error; do not touch ERRNO.
   (host-entlast (current-evaluation-host)))
 
-(defun builtin-entnext (&optional ename)
+(defun builtin-entnext (&optional (ename nil ename-p))
   ;; (entnext ENAME) past the last entity is nil on both products, and
   ;; leaves ERRNO 8 on AutoCAD, 0 on BricsCAD (sunset campaign B9). (entnext)
   ;; with no entity at all is not an error: ERRNO untouched.
-  (let ((result (host-entnext (current-evaluation-host)
-                              (and ename (require-ename ename "ENTNEXT")))))
+  ;; (entnext nil) -- an argument that is not an ename -- is a bad argument on
+  ;; AutoCAD 2022 and BricsCAD V25 / V26 (error catalogue case 288,
+  ;; deferred-error-catalogue-geometry-entities), not (entnext).
+  (when ename-p
+    (require-ename ename "ENTNEXT"))
+  (let ((result (host-entnext (current-evaluation-host) ename)))
     (if (and ename (null result))
         (errno-and-return (if (%bricscad-product-p) 0 8) nil)
         result)))
@@ -6693,6 +6721,23 @@ point."
 
 ;;; --- Phase 11: table walkers --------------------------------------
 
+;;; The symbol tables TBLSEARCH / TBLNEXT walk. Another name is an error on
+;;; AutoCAD 2022 ("argument(s) incorrects de la fonction de table", ERRNO 19)
+;;; and BricsCAD V25 / V26 ("invalid table name"), not nil (error catalogue
+;;; cases 322, 325, deferred-error-catalogue-geometry-entities).
+(defparameter +symbol-table-names+
+  '("LAYER" "LTYPE" "VIEW" "STYLE" "BLOCK" "UCS" "APPID" "DIMSTYLE" "VPORT"))
+
+(defun require-symbol-table-name (kind operator-name)
+  (let ((name (autolisp-string-value (require-string kind operator-name))))
+    (unless (member name +symbol-table-names+ :test #'string-equal)
+      (signal-builtin-argument-error
+       :invalid-table-kind
+       operator-name
+       "~A: invalid table name ~S."
+       operator-name name))
+    name))
+
 (defun builtin-tblsearch (kind name &optional next-after)
   ;; Documented to set ERRNO on bad table-name argument. Code 1 =
   ;; "Invalid symbol-table name" (used for the KIND argument); a
@@ -6700,7 +6745,7 @@ point."
   ;; an error and leaves ERRNO alone.
   (declare (ignore next-after))
   (let ((result (host-tblsearch (current-evaluation-host)
-                                (autolisp-string-value (require-string kind "TBLSEARCH"))
+                                (require-symbol-table-name kind "TBLSEARCH")
                                 (autolisp-string-value (require-string name "TBLSEARCH")))))
     (if result
         (errno-and-return 0 result)
@@ -6709,7 +6754,7 @@ point."
 (defun builtin-tblnext (kind &optional rewind)
   ;; (tblnext) returning nil at end-of-table is not an error.
   (host-tblnext (current-evaluation-host)
-                (autolisp-string-value (require-string kind "TBLNEXT"))
+                (require-symbol-table-name kind "TBLNEXT")
                 :rewind (autolisp-true-p rewind)))
 
 (defun builtin-tblobjname (kind name)
@@ -11050,11 +11095,28 @@ the caller can fall back to a placeholder triple)."
   ;; spaces, chosen by the dialect's product. 41 is the width factor. This
   ;; used to be ((0 0 0) (0.6 x height x length, height 0)) for any string.
   (require-proper-list entity-list "TEXTBOX")
+  ;; (textbox nil) is an error on AutoCAD 2022 and BricsCAD V25 / V26 (error
+  ;; catalogue case 281), not an empty box.
+  (when (null entity-list)
+    (signal-builtin-argument-error
+     :invalid-list-argument
+     "TEXTBOX"
+     "TEXTBOX expects an entity definition list, got nil."))
   (flet ((group (code default)
            (let ((pair (assoc code entity-list)))
              (if (and pair (numberp (cdr pair)))
                  (coerce (cdr pair) 'double-float)
-                 default))))
+                 default)))
+         ;; With no 40 group the height is TEXTSIZE: on BricsCAD V27.1.07
+         ;; en_US / V27.1.05 fr_FR (2026-12-13) the box of "a" doubles when
+         ;; TEXTSIZE goes from 2.5 to 5.0, and with TEXTSIZE 2.5 it is AutoCAD
+         ;; 2022's and BricsCAD V26's value (error catalogue case 282). 1.0
+         ;; without a host that answers TEXTSIZE.
+         (default-height ()
+           (let ((size (ignore-errors (host-getvar (current-evaluation-host) "TEXTSIZE"))))
+             (if (and (realp size) (plusp size))
+                 (coerce size 'double-float)
+                 1.0d0))))
     (let* ((text-pair (assoc 1 entity-list))
            (text (if (and text-pair (typep (cdr text-pair) 'autolisp-string))
                      (autolisp-string-value (cdr text-pair))
@@ -11065,7 +11127,7 @@ the caller can fall back to a placeholder triple)."
                                          dialect)))))
       (multiple-value-bind (x0 y0 x1 y1)
           (clautolisp.autolisp-runtime:text-ink-box
-           text (group 40 1.0d0) :width-factor (group 41 1.0d0) :bricscad bricscad)
+           text (group 40 (default-height)) :width-factor (group 41 1.0d0) :bricscad bricscad)
         (list (list x0 y0 0.0d0)
               (list x1 y1 0.0d0))))))
 

@@ -66593,6 +66593,8 @@ An association list representing the next table entry, or `nil` when no further 
 Advances table-iteration state.
 
 *** Compatibility
+A table name other than LAYER, LTYPE, VIEW, STYLE, BLOCK, UCS, APPID, DIMSTYLE and VPORT (in any case) -- `(tblnext "BOGUS")` -- is an error on both products (AutoCAD 2022 "fonction rejetée par AutoCAD", ERRNO 19; BricsCAD "invalid table name"), not nil: clautolisp signals it under every dialect. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.80 (deferred-error-catalogue-geometry-entities).
+
 Central to symbol-table iteration over host database structures.
 
 *** Availability
@@ -66737,6 +66739,8 @@ Modifies the drawing database.
 Erroneous if the entity definition list is invalid or requests an illegal modification.
 
 *** Compatibility
+ENTMOD returns the list it was given: `(entmod (list (cons -1 e) '(8 . "0")))` is that two-group list, not the entity's stored data. Measured: AutoCAD 2022 and BricsCAD V25 / V26 (error-processing catalogue case 305, 2026-11-03), BricsCAD V27.1.07 en_US and V27.1.05 fr_FR (2026-12-13). The products differ for an ERASED entity: the list on AutoCAD 2022 and BricsCAD V25 / V26, nil (ERRNO 0) on BricsCAD V27; clautolisp answers nil (deferred-error-catalogue-geometry-entities, per-dialect rows). clautolisp: since 2.4.80.
+
 Semantically paired with `entget`.
 
 *** Availability
@@ -66835,6 +66839,8 @@ Creates an entity in the drawing database.
 Invalid definitions may fail or be erroneous depending on host behavior.
 
 *** Compatibility
+A group with no value -- `(cons 10 nil)`, that is `(10)` -- is an error on both products (AutoCAD 2022 "groupe DXF incorrect: (10)", BricsCAD "bad argument type <(10)> ; expected <LIST> at [invalid DXF/XED data]"), measured through ENTMAKEX: clautolisp signals it under every dialect, for ENTMAKE and ENTMAKEX. A lone `(-3)` extended-data marker is not such a group. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.80 (deferred-error-catalogue-geometry-entities).
+
 One of the most characteristic AutoLISP functions because it exposes CAD entities through list structure.
 
 
@@ -67240,6 +67246,8 @@ Association list for the matching entry, or `nil`.
 May affect table-iteration state when the optional flag is used.
 
 *** Compatibility
+A table name other than LAYER, LTYPE, VIEW, STYLE, BLOCK, UCS, APPID, DIMSTYLE and VPORT (in any case) -- `(tblsearch "BOGUS" "0")` -- is an error on both products (AutoCAD 2022 "fonction rejetée par AutoCAD", ERRNO 19; BricsCAD "invalid table name"), not nil: clautolisp signals it under every dialect. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.80 (deferred-error-catalogue-geometry-entities).
+
 Part of the core CAD database querying model.
 
 *** Availability
@@ -67574,6 +67582,8 @@ Returns the next entity following the supplied entity, or the first non-deleted 
 None.
 
 *** Compatibility
+`(entnext nil)` -- an argument that is not an entity name -- is an error on both products (AutoCAD 2022 "type d'argument incorrect: lentityp nil", BricsCAD "bad argument type <NIL> ; expected ENTITYNAME at [entnext]"), and not `(entnext)`: clautolisp signals it under every dialect. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.80 (deferred-error-catalogue-geometry-entities).
+
 Important for object traversal and subentity walking.
 
 *** Availability
@@ -68568,6 +68578,10 @@ List of two points, or `nil`.
 None.
 
 *** Compatibility
+With no 40 group the height is the TEXTSIZE system variable: with TEXTSIZE 2.5, `(textbox '((1 . "a")))` is `((0.126194 -0.0409277 0.0) (1.794 1.85198 0.0))` on AutoCAD 2022 and BricsCAD V26 / V27, and twice that with TEXTSIZE 5.0 (BricsCAD V27). Measured: error-processing catalogue case 282 (2026-11-03); BricsCAD V27.1.07 en_US and V27.1.05 fr_FR (2026-12-13). clautolisp: since 2.4.80; 1.0 when the host has no TEXTSIZE.
+
+`(textbox nil)` is an error on both products (AutoCAD 2022 "liste entget non définie", BricsCAD "bad argument type <NIL> ; expected <LIST> at [textbox]"), not an empty box: clautolisp signals it under every dialect. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.80 (deferred-error-catalogue-geometry-entities).
+
 Depends on host text and font metrics behavior.
 
 *** Availability
@@ -68851,6 +68865,8 @@ reproduce BricsCAD's leniency and accept it. ~strict~ and
 ~--dialect bricscad-v26~ emit the ~[entmake-subclass-marker]~ warning.
 
 *** Compatibility
+A group with no value -- `(cons 10 nil)`, that is `(10)` -- is an error on both products (AutoCAD 2022 "groupe DXF incorrect: (10)", BricsCAD "bad argument type <(10)> ; expected <LIST> at [invalid DXF/XED data]"): clautolisp signals it under every dialect, for ENTMAKE and ENTMAKEX. A lone `(-3)` extended-data marker is not such a group. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.80 (deferred-error-catalogue-geometry-entities).
+
 A group belongs to the subclass whose marker precedes it. When the marker of an ancestor subclass is followed by the family's own marker, a group the ancestor requires placed after that second marker makes the call fail (nil): ARC's 10 / 40 after =(100 . "AcDbArc")= once =(100 . "AcDbCircle")= came first, and ATTDEF / ATTRIB's 10 / 40 / 1 after =(100 . "AcDbAttributeDefinition")= / =(100 . "AcDbAttribute")= once =(100 . "AcDbText")= came first. Groups before any marker, optional ancestor groups (39, 210, 7, 41, 72, ...), common ones (8, 62) and data without the ancestor's marker are accepted. AutoCAD 2022 accepts every ARC arrangement and refuses the attribute ones; BricsCAD refuses both, leaving ERRNO unchanged. Measured: AutoCAD 2022, BricsCAD V25 / V26 (2026-11-16), BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.70 (entmake-subclass-group-order); ARC under the BricsCAD dialects only.
 
 *** Availability

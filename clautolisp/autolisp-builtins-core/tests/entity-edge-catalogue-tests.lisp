@@ -1,0 +1,91 @@
+;;;; -*- mode:lisp; coding:utf-8 -*-
+(in-package #:clautolisp.autolisp-builtins-core.tests)
+
+(in-suite autolisp-builtins-core-suite)
+
+;;;; deferred-error-catalogue-geometry-entities: the rows where AutoCAD 2022
+;;;; and BricsCAD V25 / V26 both signal and clautolisp did not (error
+;;;; catalogue cases 281, 288, 295, 322, 325), under every dialect.
+;;;; Uses %EDGE-RUN (numeric-edge-catalogue-tests.lisp) and
+;;;; %EDGE-ERROR-MESSAGE (list-edge-catalogue-tests.lisp).
+
+(defun %entity-edge-check (source expected)
+  (dolist (dialect +list-edge-dialects+)
+    (let ((message (%edge-error-message dialect source)))
+      (is (and message (search expected message))
+          "~S ~A: ~S" dialect source message))))
+
+(test entnext-of-nil-is-a-bad-argument
+  ;; case 288; (entnext) with no argument is not an error
+  (%entity-edge-check "(entnext nil)" "ENTNEXT expects an ENAME")
+  (dolist (dialect +list-edge-dialects+)
+    (let ((message (%edge-error-message dialect "(entnext)")))
+      (is (not (and message (search "ENTNEXT expects an ENAME" message)))
+          "~S (entnext): ~S" dialect message))))
+
+(test textbox-of-nil-is-an-error
+  ;; case 281
+  (%entity-edge-check "(textbox nil)" "TEXTBOX expects an entity definition list"))
+
+(test entmake-refuses-a-group-with-no-value
+  ;; case 295
+  (%entity-edge-check
+   "(entmakex (list '(0 . \"LINE\") (cons 10 nil) '(11 5.0 5.0 0.0)))"
+   "ENTMAKEX: invalid DXF group (10).")
+  (%entity-edge-check
+   "(entmake (list '(0 . \"LINE\") (cons 10 nil) '(11 5.0 5.0 0.0)))"
+   "ENTMAKE: invalid DXF group (10)."))
+
+(test table-walkers-refuse-an-unknown-table-name
+  ;; cases 322, 325
+  (%entity-edge-check "(tblsearch \"BOGUS\" \"0\")" "TBLSEARCH: invalid table name \"BOGUS\".")
+  (%entity-edge-check "(tblnext \"BOGUS\")" "TBLNEXT: invalid table name \"BOGUS\".")
+  ;; the nine symbol tables, in any case, pass the check
+  (dolist (dialect +list-edge-dialects+)
+    (dolist (kind '("LAYER" "ltype" "View" "STYLE" "BLOCK" "UCS" "APPID" "DIMSTYLE" "VPORT"))
+      (let ((message (%edge-error-message dialect (format nil "(tblnext ~S)" kind))))
+        (is (not (and message (search "invalid table name" message)))
+            "~S ~A: ~S" dialect kind message)))))
+
+;;;; Measured on BricsCAD V27.1.07 en_US and V27.1.05 fr_FR (2026-12-13):
+;;;; TEXTBOX's default height is TEXTSIZE (case 282) and ENTMOD returns the
+;;;; list it was given (case 305's live counterpart).
+
+(defun %entity-edge-host ()
+  "A fresh cador installed as the session host."
+  (clautolisp.autolisp-runtime:reset-default-evaluation-context)
+  (let ((session (clautolisp.autolisp-runtime:evaluation-context-session
+                  (clautolisp.autolisp-runtime:current-evaluation-context)))
+        (mock (clautolisp.cador:make-cador)))
+    (setf (clautolisp.autolisp-runtime.internal::runtime-session-host session) mock)
+    mock))
+
+(test textbox-without-a-height-uses-textsize
+  (let ((mock (%entity-edge-host))
+        (a (list (cons 1 (make-autolisp-string "a")))))
+    (flet ((box (data) (clautolisp.autolisp-builtins-core::builtin-textbox data))
+           (near (x y) (< (abs (- x y)) 1d-5)))
+      (clautolisp.autolisp-host:host-setvar mock "TEXTSIZE" 2.5d0)
+      (let ((b (box a)))
+        ;; AutoCAD 2022 / BricsCAD V26 / V27 with TEXTSIZE 2.5
+        (is (near 0.126194d0 (first (first b))))
+        (is (near 1.794d0 (first (second b))))
+        (is (near 1.85198d0 (second (second b)))))
+      (clautolisp.autolisp-host:host-setvar mock "TEXTSIZE" 5.0d0)
+      (let ((b (box a)))
+        (is (near 3.587995d0 (first (second b))))
+        (is (near 3.703956d0 (second (second b)))))
+      ;; an explicit 40 group wins
+      (is (near 0.717599d0
+                (first (second (box (append a (list (cons 40 1.0d0))))))))))
+  (clautolisp.autolisp-runtime:reset-default-evaluation-context))
+
+(test entmod-returns-the-list-it-was-given
+  (let* ((mock (%entity-edge-host))
+         (ename (clautolisp.autolisp-builtins-core::builtin-entmakex
+                 (list (cons 0 (make-autolisp-string "LINE"))
+                       (list 10 0.0d0 0.0d0 0.0d0) (list 11 1.0d0 1.0d0 0.0d0))))
+         (data (list (cons -1 ename) (cons 8 (make-autolisp-string "0")))))
+    (declare (ignore mock))
+    (is (eq data (clautolisp.autolisp-builtins-core::builtin-entmod data))))
+  (clautolisp.autolisp-runtime:reset-default-evaluation-context))
