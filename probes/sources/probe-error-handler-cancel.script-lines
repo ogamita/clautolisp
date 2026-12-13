@@ -1,0 +1,10 @@
+# The error-handler probes that end the run on AutoCAD 2022 (quarantined:
+# run only when PROBE_SUITES names error-handler-cancel): P11, a refused
+# COMMAND input, cancels the script; P13 / P14, the same under COMMAND-S,
+# kill accoreconsole (ACCESS_VIOLATION). BricsCAD returns nil for all three.
+(setq *probe-dir* "@RUN_DIR@")
+(load "@PROBES@/error-processing/probe-error-handler.lsp")
+P11
+P13
+P14
+(plog "=== fin cancel" 1)

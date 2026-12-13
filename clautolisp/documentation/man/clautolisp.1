@@ -46,6 +46,11 @@ Evaluate EXPR instead of reading a file.
 .TP
 .BR \-i ", " \-\-interactive
 Enter the REPL after the action queue is drained (same context).
+.TP
+.BR \-\-script\-line " " \fILINE\fR
+After the actions, run LINE at the top level as a line of a CAD command
+script: (EXPR), a C:NAME command, or a host command line. An uncaught
+error calls *error*. Repeatable.
 .SS Dialect
 .TP
 .BR \-\-dialect " " \fINAME\fR

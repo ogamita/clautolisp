@@ -1,0 +1,27 @@
+# Error-handler probes at the CAD's TOP LEVEL (deferred-error-handler-probe-suite).
+# Each line below is a line of the CAD's command script, run after the probe
+# session (alfe/clautolisp: --script-line; accoreconsole: the .scr), where an
+# uncaught error calls *error* -- not under the harness's vl-catch-all-apply.
+# @PROBES@ is the probes/ directory, @RUN_DIR@ this run's directory; the
+# commands log to @RUN_DIR@/probe-log.txt, committed with the results.
+# P11, P13, P14 (a refused COMMAND input: AutoCAD cancels the script or dies)
+# are in probe-error-handler-cancel.script-lines, quarantined.
+(setq *probe-dir* "@RUN_DIR@")
+(load "@PROBES@/error-processing/probe-error-handler.lsp")
+P1
+P1B
+P1F
+P2
+P2B
+P3
+P4
+P5
+P6
+P6B
+P6C
+P8
+P9
+P10
+P12
+P12B
+(plog "=== fin" 1)

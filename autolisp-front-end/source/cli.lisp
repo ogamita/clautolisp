@@ -48,6 +48,7 @@
                 #:action-main
                 #:action-interactive
                 #:action-quit
+                #:action-script-line
                 #:make-eval-result
                 #:eval-result-status
                 #:eval-result-value
@@ -145,6 +146,7 @@
                 #:cli-options-cleanup-report
                 #:cli-options-main
                 #:cli-options-positional
+                #:cli-options-script-lines
                 #:make-option-spec
                 #:option-spec-longs
                 #:*common-option-specs*
@@ -326,6 +328,11 @@ Actions (processed in order):
   --main FN              Call FN as the script entry point after loading.
   -i, --interactive      Drop into a REPL after the action queue.
   --quit                 Force the engine to shut down after the queue.
+  --script-line LINE     After the actions, run LINE at the engine's TOP LEVEL, as
+                         a line of a CAD command script: (EXPR), a C:NAME command
+                         or a command line; an error in it calls *error*.
+                         Repeatable, in order. On a CAD: --mode batch only; the
+                         lines run from its script after alfe's session.
 
 Dialect, host, encoding:
   --dialect NAME         strict (default), autocad[-mac][-YEAR], autocad-2022,
@@ -1154,6 +1161,17 @@ conformance scenarios under tests/scenarios/{bricscad,cli}/."
 
 ;;; --- action plan ----------------------------------------------------
 
+(defun %with-script-line-actions (actions lines)
+  "ACTIONS with one :SCRIPT-LINE action per --script-line LINE, after the
+others and before an explicit :QUIT: a CAD runs them from its command script
+once alfe's session has ended, so they come last for every backend."
+  (if (null lines)
+      actions
+      (let ((quit (member :quit actions :key #'action-kind)))
+        (append (ldiff actions quit)
+                (mapcar #'action-script-line lines)
+                quit))))
+
 (defun plan-from-options (options)
   "Return the ordered action plan from OPTIONS. PURE — does not
 touch the filesystem.
@@ -1180,9 +1198,11 @@ inspect it without worrying about user init files on the test
 host. The init-file prepending lives in EFFECTIVE-PLAN below — it
 walks the filesystem, so only the live run path + the dry-run
 renderer go through it."
-  (let* ((actions (copy-list (cli-options-actions options)))
+  (let* ((actions (%with-script-line-actions
+                   (copy-list (cli-options-actions options))
+                   (cli-options-script-lines options)))
          (has-content
-           (some (lambda (a) (member (action-kind a) '(:load :eval :main)))
+           (some (lambda (a) (member (action-kind a) '(:load :eval :main :script-line)))
                  actions))
          (has-interactive
            (or (cli-options-interactive-p options)

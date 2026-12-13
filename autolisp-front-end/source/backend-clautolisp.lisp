@@ -936,6 +936,13 @@ program does: *AUTOLISP-EXPRESSION* is bound to TEXT for the duration."
 (defun direct-eval (session action)
   (direct-eval-text session (action-payload action)))
 
+(defun direct-script-line (session action)
+  "Run ACTION's --script-line text at the engine's top level, as the
+clautolisp program does (RUN-AUTOLISP-SCRIPT-LINE)."
+  (clautolisp.autolisp-runtime:run-autolisp-script-line
+   (action-payload action)
+   (clautolisp-direct-session-context session)))
+
 (defun direct-main (session action)
   "Call the AutoLISP function named in ACTION's payload, with no arguments.
 The clautolisp program has no --main, so the subprocess variant runs it as
@@ -1215,10 +1222,10 @@ the engine's output, as in the subprocess variant."
                                 (setf current (cons action index))
                                 ;; Each action is a top-level read: a document switch the
                                 ;; previous one requested (NEW / OPEN ...) takes effect here.
-                                (when (member kind '(:load :eval :main))
+                                (when (member kind '(:load :eval :main :script-line))
                                   (clautolisp.autolisp-runtime:apply-pending-document-switch context))
                                 (let ((value (%call-with-action-deadline
-                                              (and (member kind '(:load :eval :main))
+                                              (and (member kind '(:load :eval :main :script-line))
                                                    action-timeout)
                                               (lambda ()
                                              (flet ((run ()
@@ -1226,6 +1233,7 @@ the engine's output, as in the subprocess variant."
                                                         (:load        (direct-load session action))
                                                         (:eval        (direct-eval session action))
                                                         (:main        (direct-main session action))
+                                                        (:script-line (direct-script-line session action))
                                                         (:interactive (direct-interactive-refused))
                                                         (:quit        nil))))
                                                ;; --on-error ignore: report the
@@ -1234,7 +1242,7 @@ the engine's output, as in the subprocess variant."
                                                ;; program does
                                                ;; (RUN-ACTIONS-CONTINUING-PAST-
                                                ;; ERRORS; clautolisp-issue-on-error).
-                                               (if (and (member kind '(:load :eval :main))
+                                               (if (and (member kind '(:load :eval :main :script-line))
                                                         (eq clautolisp.autolisp-runtime:*clal-on-error*
                                                             :ignore))
                                                    (let ((value nil))
@@ -1259,7 +1267,7 @@ the engine's output, as in the subprocess variant."
                                                 nil))))
                                   (when timed-out
                                     (return))
-                                  (when (member kind '(:load :eval :main))
+                                  (when (member kind '(:load :eval :main :script-line))
                                     (setf final-value value))
                                   (setf current nil)
                                   (when after-action
@@ -1355,6 +1363,10 @@ when the engine drains its argv-driven action queue)."
      (list "-x" (format nil "(~A)" (action-payload action))))
     (:interactive
      (list "-i"))
+    (:script-line
+     ;; the child runs its --script-line lines after its other actions,
+     ;; where the plan has them
+     (list "--script-line" (action-payload action)))
     (:quit
      nil)))
 
@@ -1746,7 +1758,7 @@ in-process engine reaches the :QUIT after the last one."
          ;; (ACTION . INDEX) of the plan's actions the child runs as -l / -x.
          (queue (loop for action in child-plan
                       for index from 1
-                      when (member (action-kind action) '(:load :eval :main))
+                      when (member (action-kind action) '(:load :eval :main :script-line))
                         collect (cons action index)))
          (repl (loop for action in child-plan
                      for index from 1

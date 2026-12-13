@@ -103,6 +103,8 @@
      :forward :plan)
     ("--quit"               :engine "ends the plan; implicit in the child"
      :forward :plan)
+    ("--script-line"        :engine "both: RUN-AUTOLISP-SCRIPT-LINE after the other actions (direct: in-process; subprocess: --script-line)"
+     :forward :plan)
     ("--no-color"           :engine "direct: *COLOR-OUTPUT*; subprocess: $NO_COLOR"
      :forward :environment)
     ("--encoding"           :engine "every situation below"

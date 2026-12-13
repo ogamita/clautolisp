@@ -1095,6 +1095,23 @@ operator under its ~*** clautolisp~ note.
 - ~-x EXPRESSION~        :: Evaluate EXPRESSION instead of reading a
                             file. Implies expression mode. Must be
                             followed by exactly one argument.
+- ~--script-line LINE~   :: After the other actions, run LINE at the
+                            TOP LEVEL, as a CAD runs a line of its
+                            command script: an expression =(...)= is
+                            evaluated, the name of a =C:NAME= command
+                            calls it (a leading =_= or =.= ignored; no
+                            further token on the line), anything else
+                            is a command line for the host (its
+                            space-separated tokens, as =COMMAND= sends
+                            them). An uncaught error calls =*error*=
+                            -- the command's local one, if any -- and
+                            =(exit)= / =(quit)= call it too, with
+                            =quit / exit abort=, instead of ending the
+                            program; an error =*error*= does not
+                            consume is reported as =; error: MESSAGE=
+                            and the next line runs. Repeatable, run in
+                            order. =alfe --script-line= runs the same
+                            lines on a CAD.
 
 ** REPL behaviour
 - ~--quiet~              :: Suppress the REPL banner; only the prompt

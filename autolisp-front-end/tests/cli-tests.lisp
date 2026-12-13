@@ -1100,3 +1100,21 @@ $AUTOLISP_BACKEND."
      (let ((opts (%parse-in-environment '(("ALFE_CAD" . "acad-2026")))))
        (is (null (cli-options-backend opts)))
        (is (equal "acad-2026" (clautolisp.autolisp-cli:cli-options-cad opts)))))))
+
+;;; --- --script-line (deferred-error-handler-probe-suite) ---------------
+
+(test cli-plan-puts-script-lines-after-the-actions
+  "--script-line LINE becomes a :SCRIPT-LINE action after the other actions
+and before the :QUIT, wherever it was given; alone, it is content (no REPL)."
+  (let* ((opts (parse-arguments '("--script-line" "P1" "-l" "a.lsp"
+                                  "--script-line" "(princ 2)" "-x" "(princ 1)")))
+         (plan (plan-from-options opts)))
+    (is (equal '(:load :eval :script-line :script-line :quit)
+               (mapcar #'action-kind plan)))
+    (is (equal '("P1" "(princ 2)")
+               (mapcar #'action-payload
+                       (remove :script-line plan :key #'action-kind :test-not #'eq)))))
+  (let ((plan (plan-from-options (parse-arguments '("--script-line" "P1")))))
+    (is (equal '(:script-line :quit) (mapcar #'action-kind plan))))
+  (let ((plan (plan-from-options (parse-arguments '("-x" "1" "--quit" "--script-line" "P1")))))
+    (is (equal '(:eval :script-line :quit) (mapcar #'action-kind plan)))))

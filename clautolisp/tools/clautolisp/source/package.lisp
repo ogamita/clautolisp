@@ -42,6 +42,7 @@
                 #:source-span-start-line)
   (:import-from #:clautolisp.autolisp-runtime
                 #:autolisp-eval-progn
+                #:run-autolisp-script-line
                 #:autolisp-eval-toplevel-progn
                 #:autolisp-load-file-in-context
                 #:autolisp-runtime-error

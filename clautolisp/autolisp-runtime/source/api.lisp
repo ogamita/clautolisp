@@ -5294,6 +5294,102 @@ return nil and create nothing; AutoCAD 2022 signals an error."
   ;; runtime errors (the *error* channel).
   (eval-command-form arguments context t))
 
+(defun %script-line-tokens (line)
+  "LINE split at spaces and tabs, as a CAD script reads a command line (a
+space is Enter)."
+  (let ((tokens '()) (start nil))
+    (loop for i from 0 to (length line)
+          for c = (if (< i (length line)) (char line i) #\Space)
+          do (if (member c '(#\Space #\Tab))
+                 (when start
+                   (push (subseq line start i) tokens)
+                   (setf start nil))
+                 (unless start (setf start i))))
+    (nreverse tokens)))
+
+(defun run-autolisp-script-line (line &optional (context (current-evaluation-context)))
+  "Run LINE as a CAD command script runs one of its lines, at the TOP LEVEL:
+an uncaught error inside it calls *ERROR* (CALL-WITH-AUTOLISP-ERROR-HANDLER),
+as on the CAD's command line, and is not caught by any caller's
+VL-CATCH-ALL-APPLY. LINE is either
+- an AutoLISP expression (it starts with an open parenthesis), evaluated;
+- the name of a LISP command, NAME for a defined C:NAME (a leading _ or .
+  ignored), called with no argument; the command takes no further token on
+  the line (its prompts would wait for the terminal);
+- otherwise a command line for the host: its space-separated tokens go to the
+  host command channel, as COMMAND sends them.
+A blank line does nothing. An error *ERROR* does not consume -- none is
+defined, or *ERROR* itself fails -- is reported as the CAD's default handler
+does (; error: MESSAGE on the command line), and the script goes on with
+its next line. Returns the value of the expression or command, or NIL.
+alfe's and clautolisp's --script-line (deferred-error-handler-probe-suite)."
+  (handler-case (%run-autolisp-script-line line context)
+    (autolisp-runtime-error (condition)
+      (format *standard-output* "~&; error: ~A~%"
+              (autolisp-runtime-error-message condition))
+      (finish-output *standard-output*)
+      nil)))
+
+(defun %call-at-script-top-level (thunk context)
+  "THUNK under the top-level error handling of a command-script line: an
+AutoLISP error calls *ERROR* (CALL-WITH-AUTOLISP-ERROR-HANDLER), and so does
+an (EXIT) or (QUIT), with the message the CADs give it, quit / exit abort --
+on a CAD's command line they end the command, not the application."
+  (block handled
+    (handler-bind
+        ((autolisp-termination
+           (lambda (condition)
+             (declare (ignore condition))
+             (set-autolisp-errno 0 context)
+             (let ((handler (resolve-autolisp-error-handler context)))
+               (return-from handled
+                 (if handler
+                     (call-autolisp-function-in-context
+                      handler context (make-autolisp-string "quit / exit abort"))
+                     (progn
+                       (format *standard-output* "~&; error: quit / exit abort~%")
+                       nil)))))))
+      (call-with-autolisp-error-handler thunk context))))
+
+(defun %run-autolisp-script-line (line context)
+  (let ((text (string-trim '(#\Space #\Tab #\Return #\Newline) line)))
+    (cond
+      ((zerop (length text)) nil)
+      ((char= (char text 0) #\()
+       (let* ((dialect (current-evaluation-dialect context))
+              (options (derive-reader-options-for-dialect
+                        dialect :source-name "<script-line>"))
+              (forms (read-runtime-from-string text :options options)))
+         (%call-at-script-top-level
+          (lambda () (autolisp-eval-progn forms context))
+          context)))
+      (t
+       (let* ((tokens (%script-line-tokens text))
+              (name (string-left-trim "_." (first tokens)))
+              (symbol (and (plusp (length name))
+                           (find-autolisp-symbol (concatenate 'string "C:" (string-upcase name)))))
+              (function (and symbol
+                             (multiple-value-bind (value bound-p) (lookup-function symbol context)
+                               (and bound-p value)))))
+         (cond
+           (function
+            (%call-at-script-top-level
+             (lambda ()
+               (when (rest tokens)
+                 (signal-autolisp-runtime-error
+                  :invalid-argument
+                  "Script line ~S: the LISP command ~A takes no further input on its line."
+                  text name))
+               (call-autolisp-function-in-context function context))
+             context))
+           (t
+            (%call-at-script-top-level
+             (lambda ()
+               (dispatch-autolisp-command
+                (mapcar #'make-autolisp-string tokens) context)
+               nil)
+             context))))))))
+
 (defun eval-progn-form (arguments context)
   (autolisp-eval-progn arguments context))
 

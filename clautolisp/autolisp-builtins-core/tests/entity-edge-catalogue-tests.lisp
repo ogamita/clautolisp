@@ -152,3 +152,51 @@ error comes back as (:ERROR message)."
                  (search "COMMAND argument must be" (second value)))
             "~S: ~S" dialect value))
       (is (equal '(0 . 1) (drawn dialect "(command \"_LINE\" '(0 0) '(5 5) \"\")")) "~S" dialect))))
+
+;;;; RUN-AUTOLISP-SCRIPT-LINE (--script-line; deferred-error-handler-probe-suite):
+;;;; a line runs at the TOP LEVEL, where an uncaught error calls *ERROR*.
+
+(test script-line-runs-at-the-top-level
+  (clautolisp.autolisp-runtime:reset-default-evaluation-context)
+  (let* ((context (clautolisp.autolisp-runtime:current-evaluation-context))
+         (session (clautolisp.autolisp-runtime:evaluation-context-session context)))
+    (install-core-into context)
+    (setf (clautolisp.autolisp-runtime.internal::runtime-session-host session)
+          (clautolisp.cador:make-cador))
+    (flet ((line (text)
+             (let ((*standard-output* (make-broadcast-stream)))
+               (clautolisp.autolisp-runtime:run-autolisp-script-line text context)))
+           (value (name)
+             (let ((v (clautolisp.autolisp-runtime:autolisp-symbol-value
+                       (clautolisp.autolisp-runtime:intern-autolisp-symbol name))))
+               (if (typep v 'clautolisp.autolisp-runtime:autolisp-string)
+                   (clautolisp.autolisp-runtime:autolisp-string-value v)
+                   v))))
+      (line "(setq *error* (lambda (msg) (setq sl-global msg)))")
+      (line "(defun c:slp1 () (setq sl-before 1) (/ 1 0) (setq sl-after 1))")
+      (line "(defun c:slp2 (/ *error*) (defun *error* (msg) (setq sl-local msg)) (strcat \"a\" nil))")
+      (line "(defun c:slp3 () (setq sl-ok 3))")
+      ;; the global *error* is called, the command stops at the error
+      (line "SLP1")
+      (is (eql 1 (value "SL-BEFORE")))
+      (is (null (value "SL-AFTER")))
+      (is (search "zero" (or (value "SL-GLOBAL") "")))
+      ;; a local *error* wins; _ and . prefixes are ignored
+      (line "._slp2")
+      (is (search "STRCAT" (or (value "SL-LOCAL") "")))
+      (is (eql 3 (progn (line "slp3") (value "SL-OK"))))
+      ;; an expression line, a blank line
+      (is (eql 7 (line "  (+ 3 4)  ")))
+      (is (null (line "   ")))
+      ;; a host command line draws
+      (line "_LINE 0,0 5,5 \"\"")
+      (is (clautolisp.autolisp-runtime:autolisp-symbol-value
+           (clautolisp.autolisp-runtime:intern-autolisp-symbol "SL-OK")))
+      (line "(setq sl-type (cdr (assoc 0 (entget (entlast)))))")
+      (is (equal "LINE" (value "SL-TYPE")))
+      ;; a LISP command takes no further token on its line: the error goes
+      ;; to *error* too
+      (line "(setq sl-global nil)")
+      (line "SLP3 extra")
+      (is (search "takes no further input" (or (value "SL-GLOBAL") "")))))
+  (clautolisp.autolisp-runtime:reset-default-evaluation-context))

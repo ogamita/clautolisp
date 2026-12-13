@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.83 / alfe 2.4.83 /
-read-autolisp 2.4.83). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.84 / alfe 2.4.84 /
+read-autolisp 2.4.84). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -269,6 +269,11 @@ comparison with it is false, it is =equal= only to itself, and it prints
 =command-s= cancels the command, as on BricsCAD V27: nothing is drawn, the
 value is nil, and =command= leaves ERRNO -3. The other dialects keep the
 error AutoCAD signals.
+2.4.84: =--script-line LINE= (alfe and clautolisp) runs LINE after the
+actions at the engine's top level, as a line of a CAD command script, where
+an uncaught error calls =*error*=; on AutoCAD and BricsCAD (=--mode batch=)
+the lines go into the CAD's own script, after alfe's session. The probe
+harness runs its =*.script-lines= suites so (=probe-error-handler=).
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

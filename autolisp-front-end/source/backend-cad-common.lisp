@@ -78,6 +78,9 @@
            ;; plug-in support: launcher script slots, launch options
            #:expand-plugin-slots
            #:launcher-lines
+           #:script-lines-scr-text
+           #:refuse-script-lines-outside-batch
+           #:*cad-script-lines-timeout*
            #:call-launcher
            ;; CAD program discovery + denotation (backend selection)
            #:cad-program
@@ -1196,6 +1199,71 @@ live pipe to its end would wait for the process."
 ;;; the working directory and environment a plug-in asks for through the
 ;;; hook :launch-options. With no active plug-in every function here is the
 ;;; identity on what it is given.
+
+;;; --- --script-line: lines run at the CAD's top level ----------------
+;;;
+;;; deferred-error-handler-probe-suite. Each request of alfe's session runs
+;;; under the runtime's VL-CATCH-ALL-APPLY, so *ERROR* is never reached
+;;; there. The command script's lines AFTER the runtime's LOAD -- which
+;;; returns only when the session has ended -- run at the CAD's top level,
+;;; as a user's script does. --script-line LINE puts LINE there; the last
+;;; line writes script-lines-done.txt, which SHUTDOWN-CAD-SESSION waits for
+;;; (script-lines-pending.txt says there is one to wait for) before the
+;;; CAD's natural-exit grace starts.
+
+(defparameter *cad-script-lines-timeout* 600
+  "Seconds alfe waits, once its session has ended, for the CAD to run the
+--script-line lines (script-lines-done.txt). A line that cancels the script
+(AutoCAD's *error* after a refused COMMAND input) never lets it appear: the
+CAD is then shut down as usual at the end of the wait.")
+
+(defun script-lines-scr-text (workdir lines)
+  "The command-script text running LINES at the CAD's top level, then
+writing WORKDIR/script-lines-done.txt; NIL without LINES. Writes
+WORKDIR/script-lines-pending.txt, so the shutdown waits for that marker."
+  (when lines
+    (let ((done (namestring (merge-pathnames "script-lines-done.txt" workdir))))
+      (with-open-file (out (merge-pathnames "script-lines-pending.txt" workdir)
+                           :direction :output :if-exists :supersede
+                           :if-does-not-exist :create)
+        (format out "~D~%" (length lines)))
+      (ignore-errors (delete-file (merge-pathnames "script-lines-done.txt" workdir)))
+      (with-output-to-string (out)
+        (dolist (line lines)
+          (write-line line out))
+        (format out "(progn (setq alfe--script-lines-done (open ~S \"w\")) (if alfe--script-lines-done (close alfe--script-lines-done)) (princ))~%"
+                (substitute #\/ #\\ done))))))
+
+(defun refuse-script-lines-outside-batch (backend cli-options variant)
+  "Signal a usage error when --script-line was given for a CAD VARIANT other
+than :BATCH: only a command script has a top level after alfe's session."
+  (when (and cli-options
+             (clautolisp.autolisp-cli:cli-options-script-lines cli-options)
+             (not (eq variant :batch)))
+    (error 'backend-bootstrap-error
+           :backend backend
+           :code :script-lines-need-batch
+           :message "--script-line runs its lines from the CAD's command script: it needs --mode batch.")))
+
+(defun %wait-for-script-lines (workdir info launched-pid)
+  "When WORKDIR/script-lines-pending.txt exists, wait up to
+*CAD-SCRIPT-LINES-TIMEOUT* for WORKDIR/script-lines-done.txt -- less if the
+CAD process INFO ends first. Returns :DONE, :ENDED, :TIMEOUT, or NIL when
+there was nothing to wait for."
+  (when (and workdir (probe-file (merge-pathnames "script-lines-pending.txt" workdir)))
+    (let ((done (merge-pathnames "script-lines-done.txt" workdir))
+          (deadline (+ (get-universal-time) *cad-script-lines-timeout*)))
+      (loop
+        (when (probe-file done)
+          (return :done))
+        (when (and info (not launched-pid)
+                   (not (ignore-errors (uiop:process-alive-p info))))
+          (return :ended))
+        (when (> (get-universal-time) deadline)
+          (log-warn "cad-common: the CAD did not finish its --script-line lines within ~D s"
+                    *cad-script-lines-timeout*)
+          (return :timeout))
+        (sleep 0.2)))))
 
 (defun launcher-lines (slot kind variant)
   "The lines the active plug-ins put in SLOT of a launcher script of KIND
@@ -3308,6 +3376,10 @@ shutdown, which the CLI reports only when the script succeeded."
                               :message (format nil "The CAD did not acknowledge the shutdown within ~D s."
                                                *cad-stop-ack-timeout*)))))
              (error (condition) (setf stop-error condition))))
+      ;; --script-line: the script runs its lines once the session has
+      ;; ended; the natural-exit grace starts after them
+      (unless (or com-p stop-error alfe.backend:*forced-shutdown*)
+        (%wait-for-script-lines workdir info launched-pid))
       (setf outcome
             (kill-engine-process info
                                  ;; the bridge answers and exits; a CAD that

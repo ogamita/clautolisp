@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-error-handler-probe-suite -- run probe-error-handler.lsp as a regular probe suite
-#+STATUS: TODO
+#+STATUS: PARTIAL
 #+PRIORITY: P3
 #+TYPE: divergence
 #+DEPENDS: deferred-dialect-warning-rules-section-7
@@ -33,3 +33,42 @@ on the Windows host).
 Give probes/scripts/run-probes.sh a way to append script lines per suite
 (a manifest field, or a companion .scr), so this suite runs in CI on every
 product and its log is committed under probe-results/ like the others.
+
+* Progress (2026-12-13, clautolisp / alfe 2.4.84) -- PARTIAL, stays open
+
+Done:
+- =--script-line LINE=, a shared option of alfe and clautolisp
+  (autolisp-cli spec.lisp, slot SCRIPT-LINES): LINE runs after the actions
+  at the engine's TOP LEVEL (RUN-AUTOLISP-SCRIPT-LINE, autolisp-runtime):
+  =(EXPR)= evaluated, =NAME= calls C:NAME, anything else is a host command
+  line; an uncaught error calls *error* (the local one honoured), (exit) /
+  (quit) call it with "quit / exit abort", an error *error* does not consume
+  is reported "; error: MSG" and the next line runs.
+- alfe: a :SCRIPT-LINE action after the queue, before :QUIT. --clautolisp
+  direct runs it in-process, subprocess forwards --script-line (option
+  contract :engine :plan). AutoCAD / BricsCAD --mode batch: the lines go
+  into run.scr after the runtime's LOAD (which returns when the session
+  ends), then a line writing script-lines-done.txt; SHUTDOWN-CAD-SESSION
+  waits for it (*CAD-SCRIPT-LINES-TIMEOUT*, 600 s; less if the CAD exits)
+  before the natural-exit grace. --mode automation refuses the option.
+- probes/scripts/run-probes.sh: a manifest source named *.script-lines is a
+  suite of top-level lines (@PROBES@, @RUN_DIR@ substituted): in the .scr on
+  the accoreconsole route, --script-line arguments on the alfe / clautolisp
+  route; probe-log.txt is committed with the results.
+  probe-error-handler.script-lines (P1 P1B P1F P2 P2B P3 P4 P5 P6 P6B P6C P8
+  P9 P10 P12 P12B) runs by default; probe-error-handler-cancel.script-lines
+  (P11 P13 P14: AutoCAD cancels its script or dies) is quarantined.
+- Verified on clautolisp: PROBE_SUITES=error-handler,error-handler-cancel
+  make probe-clautolisp logs every command, run status completed.
+  Tests: script-line-runs-at-the-top-level (clautolisp),
+  cli-plan-puts-script-lines-after-the-actions,
+  cad-run-scr-puts-script-lines-after-the-session,
+  cad-script-lines-need-batch, cad-shutdown-waits-for-the-script-lines
+  (alfe).
+
+Left (why still open):
+- run the suite on a real CAD: BricsCAD through alfe batch (pfenny and
+  thalassa were unreachable on 2026-12-13), AutoCAD through accoreconsole;
+  then commit the CI logs under probe-results/;
+- the error texts and *error* behaviour per dialect follow the section 7
+  rules (deferred-dialect-warning-rules-section-7).
