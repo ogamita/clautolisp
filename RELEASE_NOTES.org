@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.73 / alfe 2.4.73 /
-read-autolisp 2.4.73). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.74 / alfe 2.4.74 /
+read-autolisp 2.4.74). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -229,6 +229,12 @@ file, like REINIT).
 measured version not above it), and cover AutoCAD 2022, 2026 and 2027
 (de_DE, en_US, es_ES, fr_FR, it_IT, ja_JP, ko_KR, zh_CN) and BricsCAD
 V25 and V27.
+2.4.74: command option keywords are part of the spec
+(=option-keywords.sexp=: per locale, product, command and version, read
+off the vendors' command references in every language they publish,
+the prompts measured on French installs winning). New
+=clal-option-keywords=, =clal-option-keyword= and
+=clal-international-option-keyword=.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

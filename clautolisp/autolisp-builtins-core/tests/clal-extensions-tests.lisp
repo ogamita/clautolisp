@@ -1439,3 +1439,60 @@ needs the compiler, which the test image loads)."
   (is (eq t (handler-case
                 (progn (clautolisp.autolisp-builtins-core::builtin-clal-command-alias 1) nil)
               (clautolisp.autolisp-runtime:autolisp-runtime-error () t)))))
+
+;;; --- clal-option-keyword(s) / clal-international-option-keyword -----
+;;; (spec: Commands, Command option keywords). A stub host serves the
+;;; specified AutoCAD 2022 fr_FR table, whatever the test's locale.
+
+(defclass %optkw-fr-host () ())
+
+(defmethod clautolisp.autolisp-host:host-option-keywords ((host %optkw-fr-host) command)
+  (clautolisp.cador::cador-option-keyword-table :autocad "fr_FR" command 2022))
+
+(defun %optkw-setup ()
+  (clautolisp.autolisp-runtime:reset-default-evaluation-context)
+  (setf (clautolisp.autolisp-runtime.internal::runtime-session-host
+         (clautolisp.autolisp-runtime:evaluation-context-session
+          (clautolisp.autolisp-runtime:current-evaluation-context)))
+        (make-instance '%optkw-fr-host)))
+
+(defun %optkw-call (function &rest strings)
+  (let ((result (apply function (mapcar #'%pgp-string strings))))
+    (and result (clautolisp.autolisp-runtime:autolisp-string-value result))))
+
+(test clal-option-keyword-translates-both-ways
+  (%optkw-setup)
+  (let ((local 'clautolisp.autolisp-builtins-core::builtin-clal-option-keyword)
+        (intl 'clautolisp.autolisp-builtins-core::builtin-clal-international-option-keyword))
+    (is (equal "Par"     (%optkw-call local "_OFFSET" "Through")))
+    (is (equal "Par"     (%optkw-call local "offset" "_through")))
+    (is (equal "aNnuler" (%optkw-call local "_CHAMFER" "Undo")))
+    (is (null (%optkw-call local "_CHAMFER" "Bogus")))
+    (is (null (%optkw-call local "_NOSUCHCOMMAND" "Undo")))
+    ;; whole local keyword, the abbreviation of a measured one, _X
+    (is (equal "Undo"     (%optkw-call intl "_CHAMFER" "annuler")))
+    (is (equal "Undo"     (%optkw-call intl "_CHAMFER" "N")))
+    (is (equal "Angle"    (%optkw-call intl "_CHAMFER" "an")))
+    (is (equal "Distance" (%optkw-call intl "_CHAMFER" "Ecart")))
+    (is (equal "Undo"     (%optkw-call intl "_CHAMFER" "_undo")))
+    (is (null (%optkw-call intl "_CHAMFER" "_Bogus")))
+    (is (null (%optkw-call intl "_CHAMFER" "Zzz")))))
+
+(test clal-option-keywords-lists-the-pairs
+  (%optkw-setup)
+  (let ((pairs (%pgp-pairs (clautolisp.autolisp-builtins-core::builtin-clal-option-keywords
+                            (%pgp-string "_OFFSET")))))
+    (is (equal "Par" (cdr (assoc "Through" pairs :test #'string=)))))
+  (is (null (clautolisp.autolisp-builtins-core::builtin-clal-option-keywords
+             (%pgp-string "_NOSUCHCOMMAND"))))
+  (is (eq t (handler-case
+                (progn (clautolisp.autolisp-builtins-core::builtin-clal-option-keywords 1) nil)
+              (clautolisp.autolisp-runtime:autolisp-runtime-error () t)))))
+
+(test option-keyword-abbreviation-reads-the-capitals
+  (let ((abbrev 'clautolisp.autolisp-builtins-core::option-keyword-abbreviation))
+    (is (string= "N"  (funcall abbrev "aNnuler")))
+    (is (string= "AN" (funcall abbrev "ANgle")))
+    (is (string= "ET" (funcall abbrev "étendu (ET)")))
+    (is (string= "PA" (funcall abbrev "PAramètres raccord...")))
+    (is (string= "par" (funcall abbrev "par")))))

@@ -3616,13 +3616,13 @@ greatest version not above the dialect's (the latest when the dialect
 has none).
 
 #+BEGIN_SRC autolisp
-$ LANG=fr_FR.UTF-8 clautolisp --dialect bricscad-v27 -x "(clal-command-alias \"L\")"
+$ LANG=fr_FR.UTF-8 clautolisp --dialect bricscad-v27 -x "(prin1 (clal-command-alias \"L\"))"
 "LIGNE"
 
-$ LANG=fr_FR.UTF-8 clautolisp --dialect autocad-2022 -x "(clal-command-alias \"CL\")"
+$ LANG=fr_FR.UTF-8 clautolisp --dialect autocad-2022 -x "(prin1 (clal-command-alias \"CL\"))"
 "TRAITAXE"
 
-$ LANG=fr_FR.UTF-8 clautolisp --dialect autocad-2026 -x "(clal-command-alias \"CL\")"
+$ LANG=fr_FR.UTF-8 clautolisp --dialect autocad-2026 -x "(prin1 (clal-command-alias \"CL\"))"
 "COULEUR"
 #+END_SRC
 
@@ -3635,6 +3635,32 @@ makes them the session's aliases and returns how many there are, like
 the products' REINIT; ~(clal-load-pgp)~ puts the specified table back.
 Both find a bare name on the support path as ~findfile~ does, assume
 ~.pgp~, and return ~nil~ when there is no such file.
+
+*** ~CLAL-OPTION-KEYWORDS~ / ~CLAL-OPTION-KEYWORD~ / ~CLAL-INTERNATIONAL-OPTION-KEYWORD~ -- command option keywords
+The words a command's prompt offers (OFFSET's ~Through~, ~Erase~,
+~Layer~) have a local form per locale: ~Par~, ~Effacer~, ~Calque~ in
+French AutoCAD. Those forms are part of the specified language: one
+table per locale, product, command and version,
+~autolisp-spec/documentation/option-keywords.sexp~, read off the
+vendors' command references in every language they publish, and off
+the prompts measured on French installs, which win. The session uses
+its locale, its dialect's product and version, as for the aliases.
+
+#+BEGIN_SRC autolisp
+$ LANG=fr_FR.UTF-8 clautolisp --dialect autocad-2022 -x "(prin1 (clal-option-keyword \"_OFFSET\" \"Through\"))"
+"Par"
+
+$ LANG=fr_FR.UTF-8 clautolisp --dialect autocad-2022 -x "(prin1 (clal-international-option-keyword \"_CHAMFER\" \"N\"))"
+"Undo"
+#+END_SRC
+
+~(clal-option-keywords COMMAND)~ returns the ~("INTERNATIONAL" .
+"LOCAL")~ pairs of COMMAND. Each function returns ~nil~ when the session
+has no translation (en_US, for one): a keyword is then its own local
+form. ~clal-international-option-keyword~ accepts a whole local keyword,
+~_~ followed by an international one, or the abbreviation of a measured
+keyword; the references do not show abbreviations, so a documented
+keyword must be typed whole.
 
 *** ~CLAL-SYSVAR-LIST~ -- list every sysvar known to the host
 ~(clal-sysvar-list)~ returns a list of strings: the sysvar names

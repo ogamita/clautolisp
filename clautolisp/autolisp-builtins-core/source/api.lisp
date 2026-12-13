@@ -7359,6 +7359,68 @@ session (\"L\" -> \"LINE\", \"LIGNE\" under fr_FR), nil when it is none."
 (\"ALIAS\" . \"COMMAND\")."
   (%autolisp-alias-list (host-command-aliases (current-evaluation-host))))
 
+;;; Command option keywords (spec: Commands, Command option keywords)
+
+(defun option-keyword-abbreviation (keyword)
+  "The abbreviation a prompt offers for its option KEYWORD: the capitals inside
+a trailing parenthesis when they are all capitals (\"étendu (ET)\" -> \"ET\"),
+else the capital letters of KEYWORD (\"aNnuler\" -> \"N\", \"ANgle\" -> \"AN\");
+KEYWORD itself when it has none."
+  (let* ((open (position #\( keyword :from-end t))
+         (close (and open (position #\) keyword :start open)))
+         (inside (and close (subseq keyword (1+ open) close))))
+    (if (and inside (plusp (length inside)) (notany #'lower-case-p inside))
+        inside
+        (let ((caps (remove-if-not #'upper-case-p
+                                   (if open (subseq keyword 0 open) keyword))))
+          (if (plusp (length caps)) caps keyword)))))
+
+(defun %session-option-keywords (command operator)
+  (host-option-keywords (current-evaluation-host)
+                        (autolisp-string-value (require-string command operator))))
+
+(defun %bare-keyword (keyword operator)
+  (string-trim '(#\Space #\Tab)
+               (autolisp-string-value (require-string keyword operator))))
+
+(defun builtin-clal-option-keywords (command)
+  "CLAL-OPTION-KEYWORDS: the option keywords of COMMAND (\"_OFFSET\") in the
+session, a list of (\"INTERNATIONAL\" . \"LOCAL\"); nil when the session has
+no translation for it."
+  (mapcar (lambda (entry)
+            (cons (make-autolisp-string (first entry))
+                  (make-autolisp-string (second entry))))
+          (%session-option-keywords command "CLAL-OPTION-KEYWORDS")))
+
+(defun builtin-clal-option-keyword (command keyword)
+  "CLAL-OPTION-KEYWORD: the session's local form of COMMAND's international
+option KEYWORD (a leading _ is ignored): (clal-option-keyword \"_OFFSET\"
+\"Through\") -> \"Par\" under AutoCAD fr_FR; nil when it has none."
+  (let* ((entries (%session-option-keywords command "CLAL-OPTION-KEYWORD"))
+         (name (string-left-trim "_" (%bare-keyword keyword "CLAL-OPTION-KEYWORD")))
+         (entry (find name entries :key #'first :test #'string-equal)))
+    (and entry (make-autolisp-string (second entry)))))
+
+(defun builtin-clal-international-option-keyword (command input)
+  "CLAL-INTERNATIONAL-OPTION-KEYWORD: the international option keyword of
+COMMAND that INPUT stands for in the session: _X names the international
+keyword X; otherwise INPUT is a whole local keyword or the abbreviation of a
+measured one (\"N\" -> \"Undo\" for AutoCAD fr_FR _CHAMFER). Nil when it is
+none."
+  (let* ((operator "CLAL-INTERNATIONAL-OPTION-KEYWORD")
+         (entries (%session-option-keywords command operator))
+         (text (%bare-keyword input operator))
+         (entry (if (and (plusp (length text)) (char= #\_ (char text 0)))
+                    (find (subseq text 1) entries :key #'first :test #'string-equal)
+                    (or (find text entries :key #'second :test #'string-equal)
+                        (find-if (lambda (entry)
+                                   (and (eq (third entry) :measured)
+                                        (string-equal
+                                         text
+                                         (option-keyword-abbreviation (second entry)))))
+                                 entries)))))
+    (and entry (make-autolisp-string (first entry)))))
+
 (defun builtin-getvar (name)
   (let ((string (autolisp-string-value (require-string name "GETVAR"))))
     (when (%lispsys-name-p string)
@@ -13447,6 +13509,10 @@ current. Returns T."
    (make-core-builtin-subr "CLAL-LOAD-PGP"        #'builtin-clal-load-pgp)
    (make-core-builtin-subr "CLAL-COMMAND-ALIAS"   #'builtin-clal-command-alias)
    (make-core-builtin-subr "CLAL-COMMAND-ALIASES" #'builtin-clal-command-aliases)
+   (make-core-builtin-subr "CLAL-OPTION-KEYWORDS" #'builtin-clal-option-keywords)
+   (make-core-builtin-subr "CLAL-OPTION-KEYWORD"  #'builtin-clal-option-keyword)
+   (make-core-builtin-subr "CLAL-INTERNATIONAL-OPTION-KEYWORD"
+                           #'builtin-clal-international-option-keyword)
    (make-core-builtin-subr "GETVAR"     #'builtin-getvar)
    (make-core-builtin-subr "SETVAR"     #'builtin-setvar)
    ;; clautolisp exit-status channel: autolisp-set-status keeps the CAD

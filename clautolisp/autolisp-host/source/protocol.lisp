@@ -210,6 +210,11 @@ when the file cannot be read."))
     (declare (ignore aliases))
     (signal-host-not-supported host "CLAL-LOAD-PGP")))
 
+;; Command option keywords (spec: Commands, Command option keywords)
+(defgeneric host-option-keywords (host command)
+  (:documentation "The option keywords of COMMAND (a CL string, \"_OFFSET\" or \"offset\") in HOST's session: a list of (INTERNATIONAL LOCAL SOURCE), CL strings and SOURCE :MEASURED or :DOCUMENTED. NIL when HOST has no translation for COMMAND (the international keywords are then the local ones). The default knows none.")
+  (:method (host command) (declare (ignore host command)) nil))
+
 ;; System variables
 (defgeneric host-getvar (host name)                   (:documentation "Return the value of the named system variable."))
 (defgeneric host-setvar (host name value)             (:documentation "Set the named system variable to VALUE; returns VALUE."))

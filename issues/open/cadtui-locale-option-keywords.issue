@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: cadtui localisation — command option-keyword probe (P3, CI/runner, hardest)
-#+STATUS: TODO
+#+STATUS: PARTIAL
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: cadtui
@@ -437,3 +437,62 @@ REMAINS
    driven; the scope is the first prompt of 13 commands.
 3. BricsCAD V26 macOS writes no log in batch mode.
 4. Other locales.
+
+## The option keywords become spec data, from the references (2026-12-13, clautolisp 2.4.74)
+
+Decision (pjb, 2026-12-13): build the full table from the vendors' command
+references -- every command, every language each site publishes, every
+available version -- each pair tagged :DOCUMENTED or :MEASURED, a
+measurement winning; fetch slowly; keep only the option names, never the
+prose. Like the keyboard aliases (2.4.72), the table is part of the
+specified language.
+
+- scripts/docscan-harvest.py fetches the command pages (1 page/s per site,
+  resumable, cached gzipped under build/docscan/, git-ignored).
+  Autodesk: the 911 GUIDs of commands-inventory.sexp x ENU FRA DEU ESP
+  ITA JPN KOR CHS CHT PTB RUS CSY PLK HUN x 2027 2026 2022 (then 2025..2021).
+  Bricsys: the 1240 inventory commands + 286 listed only by the site's
+  sitemap x EN_US FR_FR DE_DE ES_ES IT_IT JA_JP PT_BR PL_PL x V27 V26 V25.
+  Phase 1 fetches every command in English, phase 2 the other pairs for the
+  515 / 919 commands whose English page has option headings.
+- scripts/docscan-extract.py pairs EXACTLY, not by position: both sites
+  give each option of a page an id that is the same in every language and
+  version (Autodesk: <div class="section" id> around an <h3>, <dt id>;
+  Bricsys: <dl id="CMD_<cmd>__dl_...">; the 173 V27 pages, ZOOM among
+  them, whose lists carry no id pair by position, when both pages have the
+  same number of terms). It drops headings that are prompts
+  (Enter offset distance, Corner of window, ... name, more than 3 words)
+  and identity pairs, merges the measured fr_FR pairs (this issue's
+  option-keyword.sexp), and writes
+  autolisp-spec/documentation/option-keywords.sexp (copy:
+  clautolisp/cador/data/option-keywords.sexp, embedded at compile time).
+- Result: AutoCAD 13 locales x 2022/2026/2027, BricsCAD 7 locales x
+  25/26/27, about 77,000 pairs (33,000 + 44,000); 121 measured entries.
+- Served by HOST-OPTION-KEYWORDS (cador: the session's locale, dialect
+  product and version, as the aliases) and CLAL-OPTION-KEYWORDS /
+  CLAL-OPTION-KEYWORD / CLAL-INTERNATIONAL-OPTION-KEYWORD. cadtui keeps its
+  measured option-keyword.sexp: it is the :MEASURED input of the table.
+
+Findings
+- The references disagree with the prompts: Autodesk FRA CHAMFER says
+  "Distance" where the French prompt says "Ecart" (measured wins). The
+  references show no abbreviation capitals (Annuler, not aNnuler), except
+  Autodesk's Japanese pages (通過点(T)); a documented keyword must be typed
+  whole.
+- Bricsys publishes no Korean or Chinese reference (the pages are empty
+  shells); Autodesk none in Dutch or Turkish (404).
+- The AutoCAD command list is the 2026 inventory's: commands new in 2027
+  are missing (no sitemap at help.autodesk.com).
+
+REMAINS (updated)
+1. The BricsCAD "sélectionner les options (?)" pairing still wants an
+   English BricsCAD prompt.
+2. Measure more prompts (deeper prompts, other locales: BricsCAD V26 macOS
+   can change its locale) to turn :DOCUMENTED pairs into :MEASURED ones.
+3. The AutoCAD years 2025..2021 are still being harvested. The committed
+   table was generated with
+     python3 -I scripts/docscan-extract.py build/docscan \
+       autolisp-spec/documentation/option-keywords.sexp \
+       --versions=2022,2026,2027,25,26,27
+   (then copied to clautolisp/cador/data/); adding the other years to
+   --versions once harvested lists them where they differ.

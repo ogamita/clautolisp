@@ -12700,6 +12700,166 @@ with none.
 *** Source Notes
 - clautolisp-only extension; see Commands, Keyboard command aliases.
 
+** Function Entry: CLAL-OPTION-KEYWORDS
+*** Name
+~clal-option-keywords~
+
+*** Class
+clautolisp Extension Function
+
+*** Syntax
+#+begin_example
+(clal-option-keywords command)
+#+end_example
+
+*** Arguments and Values
+- ~command~ :: a string, the international name of a command, with or
+  without its ~_~ (~"_OFFSET"~, ~"offset"~).
+
+*** Description
+Return the option keywords of COMMAND that the session translates: the
+pairs of the specified table (Commands, Command option keywords) for the
+session's locale, dialect product and version.
+
+*** Return Values
+A fresh list of ~("INTERNATIONAL" . "LOCAL")~ dotted pairs of strings;
+~nil~ when the session has no translation for COMMAND (en_US, a command
+the table does not cover): its keywords are then their own local forms.
+
+*** Side Effects
+None.
+
+*** Affected By
+- The session's locale, dialect product and version.
+
+*** Exceptional Situations
+- COMMAND not a string: a bad-argument-type error.
+- A host backend that keeps no table (NullHost): ~nil~.
+
+*** Examples
+#+begin_example
+(assoc "Through" (clal-option-keywords "_OFFSET"))  ; fr_FR, autocad-2022
+=> ("Through" . "Par")
+(clal-option-keywords "_OFFSET")                    ; en_US
+=> nil
+#+end_example
+
+*** Availability
+- clautolisp: documented (this entry); implemented since
+  clautolisp 2.4.74.
+- AutoCAD: NOT present.
+- BricsCAD: NOT present.
+
+*** Source Notes
+- clautolisp-only extension; see Commands, Command option keywords.
+
+** Function Entry: CLAL-OPTION-KEYWORD
+*** Name
+~clal-option-keyword~
+
+*** Class
+clautolisp Extension Function
+
+*** Syntax
+#+begin_example
+(clal-option-keyword command keyword)
+#+end_example
+
+*** Arguments and Values
+- ~command~ :: a string, the international name of a command.
+- ~keyword~ :: a string, one of its international option keywords; a
+  leading ~_~ is ignored.
+
+*** Description
+Return the session's local form of COMMAND's international option
+KEYWORD, compared case-insensitively.
+
+*** Return Values
+A string, or ~nil~ when the session has no translation for it (the
+local form is then KEYWORD itself).
+
+*** Side Effects
+None.
+
+*** Affected By
+- The session's locale, dialect product and version.
+
+*** Exceptional Situations
+- COMMAND or KEYWORD not a string: a bad-argument-type error.
+
+*** Examples
+#+begin_example
+(clal-option-keyword "_CHAMFER" "Undo")      ; fr_FR, autocad-2022
+=> "aNnuler"
+(clal-option-keyword "_OFFSET" "_through")   ; fr_FR, autocad-2022
+=> "Par"
+#+end_example
+
+*** Availability
+- clautolisp: documented (this entry); implemented since
+  clautolisp 2.4.74.
+- AutoCAD: NOT present.
+- BricsCAD: NOT present.
+
+*** Source Notes
+- clautolisp-only extension; see Commands, Command option keywords.
+
+** Function Entry: CLAL-INTERNATIONAL-OPTION-KEYWORD
+*** Name
+~clal-international-option-keyword~
+
+*** Class
+clautolisp Extension Function
+
+*** Syntax
+#+begin_example
+(clal-international-option-keyword command input)
+#+end_example
+
+*** Arguments and Values
+- ~command~ :: a string, the international name of a command.
+- ~input~ :: a string, what a user typed at one of its prompts.
+
+*** Description
+Return the international option keyword of COMMAND that INPUT stands
+for in the session, comparing case-insensitively: ~_X~ names the
+international keyword X; otherwise INPUT is a whole local keyword, or
+the abbreviation of a measured one (its capitals, or the capitals in a
+trailing parenthesis: ~"étendu (ET)"~ is ~ET~). A documented keyword's
+abbreviation is not known, so only its whole form matches.
+
+*** Return Values
+A string, or ~nil~ when INPUT is none of COMMAND's keywords in the
+session's table.
+
+*** Side Effects
+None.
+
+*** Affected By
+- The session's locale, dialect product and version.
+
+*** Exceptional Situations
+- COMMAND or INPUT not a string: a bad-argument-type error.
+
+*** Examples
+#+begin_example
+(clal-international-option-keyword "_CHAMFER" "N")      ; fr_FR, autocad-2022
+=> "Undo"
+(clal-international-option-keyword "_CHAMFER" "Ecart")
+=> "Distance"
+(clal-international-option-keyword "_CHAMFER" "_undo")
+=> "Undo"
+#+end_example
+
+*** Availability
+- clautolisp: documented (this entry); implemented since
+  clautolisp 2.4.74.
+- AutoCAD: NOT present.
+- BricsCAD: NOT present.
+
+*** Source Notes
+- clautolisp-only extension; see Commands, Command option keywords.
+
 ** Function Entry: CLAL-SYSVAR-LIST
 *** Name
 ~clal-sysvar-list~
@@ -99282,9 +99442,10 @@ inputs a typical ~(command "NAME" …)~ call supplies.
 *** Option keywords
 Where a command prompts with bracketed keywords (e.g. LINE's
 ~[Close/Undo]~), those keywords are its *options*. Each entry's
-~Options~ row lists the international option keywords; the localised
-spellings and their per-locale abbreviations live in the cadtui locale
-dictionaries (~option-keyword~ category), not here.
+~Options~ row lists the international option keywords; their localised
+spellings are specified per locale, product and version in the normative
+data file ~option-keywords.sexp~ (Normative Rules, Command option
+keywords).
 
 ** Normative Rules
 The following rules apply uniformly to every entry in this chapter
@@ -99380,6 +99541,84 @@ command; COULEUR on the Mac), and BricsCAD on macOS lacks the two
 Windows-only aliases ~CO~ (COLLAGSPEC) and ~VBA~. AutoCAD for Mac's
 French ~acad.pgp~ is MacRoman, not UTF-8 (its accents are in comments
 only).
+
+*** Command option keywords
+An option keyword is one of the words a command's prompt offers in
+brackets: OFFSET's ~[Through/Erase/Layer]~. Like a command name it has
+an international (English) form and a local one: ~"Par"~, ~"Effacer"~,
+~"Calque"~ in French AutoCAD. A program passes the international form
+with a leading ~_~ (~(command "_OFFSET" "_Through" ...)~), which every
+locale accepts; a user types the local form, or its abbreviation, the
+capitals the prompt shows (~aNnuler~: ~N~).
+
+The local forms are part of this specification. They are the normative
+data file ~autolisp-spec/documentation/option-keywords.sexp~:
+
+#+begin_example
+((LOCALE (PRODUCT (COMMAND (VERSION (INTL LOCAL SOURCE) ...) ...) ...) ...) ...)
+
+(("fr_FR" (:AUTOCAD ("_CHAMFER" (2022 ("Undo" "aNnuler" :MEASURED)
+                                      ("Distance" "Ecart" :MEASURED) ...)
+                                (2026 ...))
+                    ("_OFFSET" (2022 ("Through" "Par" :MEASURED) ...)) ...)
+          (:BRICSCAD ("_ZOOM" (25 ("Extents" "étendu (ET)" :MEASURED) ...)) ...))
+ ...)
+#+end_example
+
+- ~LOCALE~, ~PRODUCT~ and ~VERSION~ are those of the keyboard aliases;
+  ~COMMAND~ is the international command name, ~_~-prefixed and upper
+  case (~"_OFFSET"~).
+- ~INTL~ is the keyword as the product's English command reference
+  writes it, ~LOCAL~ its form in ~LOCALE~.
+- ~SOURCE~ says where the pair comes from. ~:MEASURED~: read off the
+  product's own prompt in that locale; its capitals are the
+  abbreviation. ~:DOCUMENTED~: read off the vendor's command reference
+  in that language, which writes the keyword as an ordinary heading;
+  its capitals are not the abbreviation. A measured pair wins over a
+  documented one. It also holds at the later versions whose reference
+  does not change that keyword.
+- The references are paired exactly, not by position: Autodesk and
+  Bricsys give each option of a command page an identifier that is the
+  same in every language and version of the page. The English heading
+  is the international keyword, the same identifier's heading in the
+  locale's page the local one. Some Bricsys pages leave a list of options
+  without identifier (ZOOM's); its terms are paired by position, and only
+  when the English and the local page have the same number of them. A heading that is a prompt rather than a
+  keyword (~Enter offset distance~, ~Corner of window~) is not kept.
+- A keyword whose local form is the international one is not listed.
+  An absent keyword, command, product or locale (en_US above all) has no
+  translation: its local form is its international form.
+- A command's versions are listed only where its keywords change, and
+  the version is chosen as for the aliases: the greatest ~VERSION~ not
+  above the dialect's, the first when all are above, the last for a
+  dialect with no version. The locale is the session's (~LC_ALL~,
+  ~LC_MESSAGES~, ~LANG~), else the first locale of its language; the
+  product is the dialect's, AutoCAD's for the non-vendor dialects.
+- The table is generated by ~scripts/docscan-harvest.py~ (which fetches
+  the references' command pages) and ~scripts/docscan-extract.py~
+  (which keeps the keywords, never the references' prose), from the
+  measured fr_FR prompts of
+  ~clautolisp/cadtui/data/locale/fr_FR/option-keyword.sexp~.
+- ~clal-option-keywords~, ~clal-option-keyword~ and
+  ~clal-international-option-keyword~ query the session's table.
+
+The table as generated on 2026-12-13:
+
+| Product  | Locales                                       | Versions         | Commands per locale | Pairs   |
+|----------+-----------------------------------------------+------------------+---------------------+---------|
+| AutoCAD  | cs_CZ de_DE es_ES fr_FR hu_HU it_IT ja_JP     | 2022, 2026, 2027 | about 320           | ~33,000 |
+|          | ko_KR pl_PL pt_BR ru_RU zh_CN zh_TW           |                  |                     |         |
+| BricsCAD | de_DE es_ES fr_FR it_IT ja_JP pl_PL pt_BR     | 25, 26, 27       | about 690           | ~44,000 |
+
+The measured pairs (121 entries) are those of 13 commands' first
+prompts, AutoCAD 2022 and BricsCAD V25 fr_FR. The Autodesk reference
+also exists in Korean, Chinese, Russian, Czech, Hungarian and Polish,
+the Bricsys one in neither Korean nor Chinese; Autodesk publishes no
+Dutch or Turkish reference. AutoCAD's command list is its 2026
+reference's: a command new in 2027 is missing. The Japanese AutoCAD
+reference writes each keyword with its abbreviation (~通過点(T)~),
+which ~clal-international-option-keyword~ does not use, the entry being
+:DOCUMENTED.
 
 *** Availability
 The ~Compatibility~ row records whether the command is present in

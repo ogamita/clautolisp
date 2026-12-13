@@ -251,7 +251,12 @@
    (:file "cador/source/undo")
    (:file "cador/source/viewports")
    (:file "cador/source/getcname")
+   ;; the data files the next sources embed at compile time: a change
+   ;; to one recompiles them
+   (:static-file "cador/data/aliases.sexp")
    (:file "cador/source/command-aliases")
+   (:static-file "cador/data/option-keywords.sexp")
+   (:file "cador/source/option-keywords")
    (:file "cador/source/com-progids")
    (:file "cador/source/vlax-api"))
   :in-order-to ((asdf:test-op
@@ -628,6 +633,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "cador/tests/pointer-dialect-tests")
    (:file "cador/tests/getcname-tests")
    (:file "cador/tests/command-aliases-tests")
+   (:file "cador/tests/option-keywords-tests")
    (:file "cador/tests/entity-defaults-tests")
    (:file "cador/tests/xrecord-payload-tests")
    (:file "cador/tests/intersect-tests")
