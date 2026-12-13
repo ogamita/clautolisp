@@ -5303,8 +5303,14 @@ interpreter and for compiled code."
   (max 0 count))
 
 (defun check-foreach-sequence (sequence)
-  "Signal unless SEQUENCE is a list FOREACH can walk; return it."
-  (unless (listp sequence)
+  "Signal unless SEQUENCE is a list FOREACH can walk; return it.
+A dotted list -- (foreach x '(1 . 2) x) -- used to pass, and the walk then
+leaked the host Lisp's type error (catalogue case 196): an AutoLISP error
+under every dialect for now, as on AutoCAD 2022 (deferred-error-catalogue-
+lists; BricsCAD's 1 waits for the section 7 rules)."
+  (unless (loop for tail = sequence then (cdr tail)
+                when (null tail) return t
+                unless (consp tail) return nil)
     (signal-autolisp-runtime-error
      :invalid-foreach-sequence
      "FOREACH list argument must evaluate to a proper list, got ~S."

@@ -463,7 +463,10 @@
          (reverse-fn (autolisp-symbol-function (find-autolisp-symbol "REVERSE"))))
     (is (null (call-autolisp-function append-fn)))
     (is (equal '(1 2 3 4) (call-autolisp-function append-fn '(1 2) '(3 4))))
-    (is (equal '(1 2 . 3) (call-autolisp-function append-fn '(1 2) 3)))
+    ;; Both products refuse a last argument that is not a list
+    ;; (deferred-error-catalogue-lists, case 159).
+    (is (eq t (handler-case (progn (call-autolisp-function append-fn '(1 2) 3) nil)
+                (autolisp-runtime-error () t))))
     (is (= 3 (call-autolisp-function length-fn '(1 2 3))))
     (is (eql 30 (call-autolisp-function nth-fn 2 '(10 20 30 40))))
     (is (null (call-autolisp-function nth-fn 9 '(10 20 30 40))))

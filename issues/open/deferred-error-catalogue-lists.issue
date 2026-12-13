@@ -4,7 +4,7 @@
 #+PRIORITY: P2
 #+TYPE: divergence
 #+DEPENDS: deferred-dialect-warning-rules-section-7
-#+BRANCH: -
+#+BRANCH: issues-clautolisp-bricscad
 #+DATE: 2026-12-11
 
 Split out of =issues/closed/error-processing-per-dialect.issue= (section
@@ -41,3 +41,24 @@ rules of section 7 of the parent ticket, which pjb is revising in
 4. Errors that carry the HOST Lisp's message (172, 196) must be AutoLISP
    errors with an AutoLISP message, in every dialect.
 5. Tests in autolisp-builtins-core/tests, one per row.
+
+* Progress (2026-12-13, clautolisp 2.4.67, branch issues-clautolisp-bricscad) -- issue stays OPEN
+
+Done, under every dialect:
+- Item 3: (append '(1) 2) signals "APPEND expects a list, got 2." (case
+  159), as both products do.
+- Item 4: (apply '+ '(1 . 2)) is "APPLY expects a proper list of arguments,
+  got (1 . 2)." and (foreach x '(1 . 2) x) "FOREACH list argument must
+  evaluate to a proper list, got (1 . 2)." -- AutoLISP errors; the host
+  Lisp's VALUES-LIST / type-error messages no longer leak (cases 172, 196).
+  The FOREACH check is CHECK-FOREACH-SEQUENCE, which compiled code calls
+  too.
+- Tests: autolisp-builtins-core/tests/list-edge-catalogue-tests.lisp (3
+  tests, 44 checks, strict / autocad-2022 / bricscad-v25 / -v27).
+- Spec: Compatibility of APPEND, APPLY, FOREACH.
+- Item 1: the clautolisp column above was measured on 2.4.52 under both
+  dialects (the catalogue's clautolisp-autocad / -bricscad columns).
+
+Left: item 2, BricsCAD's values under --dialect bricscad (152 last, 160
+append, 172 apply, 180 subst, 195/196 foreach, 149 nth), with the warning
+the section 7 rules decide (deferred-dialect-warning-rules-section-7, pjb).

@@ -1260,13 +1260,19 @@ when no debug session is active (the hook declines)."
   (let ((function (resolve-autolisp-function-designator function-designator))
         (arguments (cond
                      ((null argument-list) '())
-                     ((listp argument-list) argument-list)
+                     ((proper-list-p argument-list) argument-list)
+                     ;; A dotted argument list -- (apply '+ '(1 . 2)) --
+                     ;; used to reach CL's APPLY and leak its VALUES-LIST
+                     ;; message (catalogue case 172): an AutoLISP error, as
+                     ;; on AutoCAD 2022, under every dialect for now
+                     ;; (deferred-error-catalogue-lists; BricsCAD's 1 waits
+                     ;; for the section 7 rules).
                      (t
                       (signal-builtin-argument-error
                        :invalid-list-argument
                        "APPLY"
-                       "APPLY expects a list of arguments, got ~S."
-                       argument-list)))))
+                       "APPLY expects a proper list of arguments, got ~A."
+                       (autolisp-string-value (builtin-vl-prin1-to-string argument-list)))))))
     (apply #'call-autolisp-function function arguments)))
 
 (defun builtin-eval (form)
@@ -1552,6 +1558,16 @@ when no debug session is active (the hook declines)."
       (progn
         (dolist (list (butlast lists))
           (require-proper-list list "APPEND"))
+        ;; The last argument is a list too: (append '(1) 2) is an error on
+        ;; AutoCAD 2022 and BricsCAD V25 / V26 (catalogue case 159), not
+        ;; CL's dotted (1 . 2) -- deferred-error-catalogue-lists.
+        (let ((last-list (car (last lists))))
+          (unless (listp last-list)
+            (signal-builtin-argument-error
+             :invalid-list-argument
+             "APPEND"
+             "APPEND expects a list, got ~A."
+             (autolisp-string-value (builtin-vl-prin1-to-string last-list)))))
         (apply #'append lists))))
 
 (defun builtin-assoc (key alist)

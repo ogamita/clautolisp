@@ -1258,6 +1258,9 @@ Side effects are those of:
 *** Exceptional Situations
 Erroneous if the list argument is not acceptable to the active host semantics.
 
+*** Compatibility
+A list that is not a proper list -- `(foreach x 1 x)`, `(foreach x '(1 . 2) x)` -- is an error on AutoCAD 2022 ("consp") and is walked as far as its conses go on BricsCAD (`1`). clautolisp signals an AutoLISP error under every dialect for now. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.67 (deferred-error-catalogue-lists).
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page), and *verified
   by probe* 2026-08-31 (Windows).
@@ -2805,6 +2808,9 @@ Side effects are those of the called function.
 *** Examples
 - `(apply '+ '(1 2 3))` returns `6`.
 - `(apply 'strcat '("a" "b" "c"))` returns `"abc"`.
+
+*** Compatibility
+A dotted argument list -- `(apply '+ '(1 . 2))` -- is an error on AutoCAD 2022 ("Erreur au niveau de la fin de la liste d'arguments: 2") and `1` on BricsCAD (the tail is dropped). clautolisp signals an AutoLISP error under every dialect for now. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.67 (deferred-error-catalogue-lists).
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -6315,6 +6321,9 @@ Erroneous if arguments are not acceptable list values.
 *** Examples
 - `(append '(a b c) '(d e f)) => (A B C D E F)`
 - `(append '((a) (b)) '((c) (d))) => ((A) (B) (C) (D))`
+
+*** Compatibility
+The last argument must be a list as well: `(append '(1) 2)` is an error on both products ("bad argument type <2> ; expected <LIST> at [append]" on BricsCAD), not a dotted `(1 . 2)`. A dotted list before it -- `(append '(1 . 2) '(3))` -- is an error on AutoCAD 2022 and `(1 3)` on BricsCAD; clautolisp signals. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.67 (deferred-error-catalogue-lists).
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
