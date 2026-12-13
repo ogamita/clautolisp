@@ -60,9 +60,10 @@ vl-catch-all-apply; ERRNO reset to 0 first; CMDACTIVE 4 is the script bit):
 | - | =(command "_LINE" '(0 0) T)= | nil | 5 | 0 | - |
 | - | =(command "_LINE" '(0 0) 'FOO)= | nil | 5 | 0 | - |
 
-395c killed BricsCAD in a run where it followed 389-395b; its run alone
-(fresh session) is still to be done (pfenny went offline). See
-deferred-vendor-crash-diagnostics.
+395c killed BricsCAD in a run where it followed 389-395b, and again run
+alone in a fresh session (V27.1.07 en_US, 2026-12-13: only `version' ran
+before it; the crash reporter started, nothing after the case was written).
+See deferred-vendor-crash-diagnostics.
 
 clautolisp 2.4.52 signalled "COMMAND argument must be ..." for a nil
 argument under every dialect. Since 2.4.83, under the BricsCAD dialects
@@ -78,4 +79,4 @@ clautolisp, every dialect, on the other cases: nil, as BricsCAD (389, 392,
 argument ignored with the command left pending (clautolisp signals).
 
 Left: AutoCAD's *error* "Function cancelled" for a refused input (P11),
-which needs cador to report a refusal; the section 7 rules; 395c alone.
+which needs cador to report a refusal; the section 7 rules.

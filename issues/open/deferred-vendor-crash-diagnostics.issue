@@ -41,7 +41,7 @@ refused).
 
 | # | expression | AutoCAD-2022 | BricsCAD-V27 en_US |
 |---+---+---+---|
-| 395c | =(command "_LINE" '(0 0) nil '(5 5) "")= | to measure | crash (bricscad_crash_reporter), after 389-395b in the same session |
+| 395c | =(command "_LINE" '(0 0) nil '(5 5) "")= | to measure | crash (bricscad_crash_reporter), after 389-395b in the same session and again alone in a fresh session (V27.1.07 en_US, 2026-12-13) |
 
 To confirm alone in a fresh session. clautolisp 2.4.83 under the BricsCAD
 dialects cancels the command there (a nil argument cancels it,
