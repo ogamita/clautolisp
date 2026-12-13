@@ -1912,21 +1912,36 @@ Historically, older non-compiled AutoLISP implementations represented `defun` de
 - appends to or rewrites function bodies as lists,
 - expects to retrieve a function definition structurally rather than only call it.
 
-Accordingly, `defun-q` is not just another spelling of `defun`. It defines a callable function while also preserving a list-form definition that can be retrieved and manipulated by compatibility utilities such as `defun-q-list-ref` and `defun-q-list-set`.
+Accordingly, `defun-q` is not just another spelling of `defun`. The function it defines IS a list: the symbol's value is the list `(ARGUMENTS EXPR ...)`, which AutoLISP calls as a function, and which compatibility utilities such as `defun-q-list-ref` and `defun-q-list-set` retrieve and replace.
 
 Autodesk explicitly says that `defun-q` is provided strictly for backward compatibility and should not be used for other purposes.
 
 *** Evaluation Rules
-- the defining form establishes a global function binding
-- the defined function is callable in the usual way
-- the definition is also retained in list form for reflective compatibility operations
+- the defining form binds `sym` to the LIST `(ARGUMENTS EXPR ...)`, not
+  evaluated: the lambda list followed by the body forms. `(type sym)` is
+  `LIST`; `car`, `cdr`, `length`, printing and `equal` see that list.
+- A LIST FUNCTION -- a proper list whose car is a lambda list (a list of
+  symbols, `nil` included) -- is called like any function: in operator
+  position through a symbol whose value it is, through `apply` and
+  `mapcar`, or given directly as a function argument. It is called as the
+  LAMBDA with the same lambda list and body would be: the same binding of
+  the arguments and `/` locals, the same arity check.
+- The value is the function: a program that replaces the value -- the
+  historical startup idiom `(setq s::startup (append s::startup more))` --
+  changes what a later call runs.
+- The rule is not reserved to `defun-q`: any variable whose value is such
+  a list is callable: `(setq f '((x) (* x 3)))` then `(f 4)` => 12.
+- Under the BricsCAD dialect a call form whose operator is a list other
+  than a LAMBDA form EVALUATES that operator and calls the result
+  (`((quote ((x) (* x 2))) 3)` => 6; `(((x) (* x 2)) 3)` evaluates
+  `((x) (* x 2))`, a call of `X`). Elsewhere such an operator is an
+  error (AutoCAD not measured).
 
 *** Return Values
-Returns the function name.
+Returns the function name, a symbol (`(type (defun-q f () 1))` => `SYM`).
 
 *** Side Effects
-- defines or redefines a global function
-- stores a list-structured representation of the definition for later access by compatibility functions
+- sets the value of `sym` to the list definition
 
 *** Compatibility
 Autodesk documents duplicate names as tolerated with first occurrence used and later duplicates ignored.
@@ -1953,8 +1968,14 @@ Modern `defun` covers the first concern. `defun-q` exists only for the second, c
 - AutoCAD 2022, BricsCAD V25 and V26: verified behaviourally by runtime
   probe 2026-08-09 -- `defun-q` defines a callable, and
   `defun-q-list-ref` returns the list form `((X) X)`, on every engine.
-- Status: verified on both vendors (no longer "presumed compatible").
-  (`defun-q-list-set` was not part of that probe and stays presumed.)
+- BricsCAD V25 and V27 (V27.1.07 en_US, V27.1.05 fr_FR, MS-Windows),
+  measured 2026-12-13 (defun-q-function-is-a-list): the value is the list
+  (`(type dq)` => `LIST`; `(vl-prin1-to-string dq)` => `"((A / B) (SETQ B
+  1) (+ A B))"`; `(defun-q dq0 () 1)` prints `(NIL 1)`), it is called
+  directly and through `apply` / `mapcar`, appending to it changes what it
+  runs, and any setq'd list of that shape is callable. AutoCAD: the list
+  representation is documented; the calling rules are to measure.
+- Status: verified on BricsCAD; documented on AutoCAD.
 
 *** Source Notes
 - [defun-q (AutoLISP)](https://help.autodesk.com/cloudhelp/2024/FRA/AutoCAD-AutoLISP-Reference/files/GUID-5EE138EF-D531-441B-9F12-8D5645C540FE.htm)
@@ -1985,8 +2006,10 @@ Returns the stored list structure of a function defined with `defun-q`.
 This is the reflective accessor that makes the special purpose of `defun-q` concrete: code can inspect the compatibility-preserved structural definition rather than only call the function.
 
 *** Return Values
-- the function's list definition if the named function was defined as a list
-- `nil` if the argument does not designate a list-defined function
+- the value of the symbol when that value is a list function -- the very
+  list, `eq` to it (BricsCAD V27 measured: `(eq (defun-q-list-ref 'dq)
+  dq)` => `T`)
+- `nil` otherwise: a `defun`'d function, a built-in, an unbound symbol
 
 Autodesk's example shows a result of the form:
 
@@ -2059,13 +2082,12 @@ Defines or redefines a function from a list-structured compatibility representat
 Together, `defun-q`, `defun-q-list-ref`, and `defun-q-list-set` form the compatibility triad for programs that manipulate function definitions as list data.
 
 *** Return Values
-Under-specified in the current source set.
-
-The function-handling summary identifies it as a compatibility function that "defines a function as a list", but the dedicated page was not collected in this pass.
+Returns `sym` (BricsCAD V27 measured: `(defun-q-list-set 'dq2 '((x) (* x
+2)))` => `DQ2`).
 
 *** Side Effects
-- defines or redefines the named function
-- installs a list-based compatibility definition
+- sets the value of `sym` to `list`, which is then a list function
+  (`(type dq2)` => `LIST`, `(dq2 3)` => 6)
 
 *** Affected By
 - validity of the supplied list structure

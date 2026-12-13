@@ -1689,6 +1689,23 @@ when it actually invokes the binding."
       (typep value 'autolisp-usubr)
       (lambda-form-p value)))
 
+(defun list-function-p (value)
+  "True iff VALUE is a LIST FUNCTION: a proper list whose car is a lambda
+list -- a list of symbols, possibly NIL -- and whose cdr is the body, as
+DEFUN-Q and DEFUN-Q-LIST-SET make (defun-q-function-is-a-list). AutoLISP
+calls such a list: BricsCAD V25 / V27 measured 2026-12-13, (setq f '((x)
+\(* x 3))) (f 4) => 12, through APPLY and MAPCAR too; Autodesk documents
+DEFUN-Q as defining \"a function as a list\". A LAMBDA form is not one (its
+car is the symbol LAMBDA)."
+  (and (consp value)
+       (listp (car value))
+       (loop for tail on (car value)
+             always (and (typep (car tail) 'autolisp-symbol)
+                         (listp (cdr tail))))
+       ;; proper: LIST-LENGTH is NIL on a circular list, an error on a dotted one
+       (ignore-errors (list-length value))
+       t))
+
 (defun lookup-function (symbol &optional (context (current-evaluation-context)))
   ;; Walk the dynamic-frame chain looking for a *callable* binding,
   ;; falling back to the namespace cell. Non-callable shadows are
@@ -1732,8 +1749,9 @@ when it actually invokes the binding."
           for binding = (frame-binding frame symbol)
           when (and binding
                     (clautolisp.autolisp-runtime.internal::dynamic-binding-bound-p binding)
-                    (callable-value-p
-                     (clautolisp.autolisp-runtime.internal::dynamic-binding-value binding)))
+                    (let ((value (clautolisp.autolisp-runtime.internal::dynamic-binding-value
+                                  binding)))
+                      (or (callable-value-p value) (list-function-p value))))
             do (return-from lookup-function
                  (values (clautolisp.autolisp-runtime.internal::dynamic-binding-value binding)
                          t
@@ -1743,7 +1761,7 @@ when it actually invokes the binding."
                                        :createp nil))
          (boundp (and cell (binding-cell-bound-p cell)))
          (value  (and boundp (binding-cell-value cell))))
-    (if (and boundp (callable-value-p value))
+    (if (and boundp (or (callable-value-p value) (list-function-p value)))
         (values value t :namespace)
         (values nil nil :namespace))))
 
@@ -1832,11 +1850,17 @@ binding. A no-op when SYMBOL has no namespace cell yet."
   (nth-value 1 (lookup-function object)))
 
 (defun autolisp-function-list-definition (object &optional (context (current-evaluation-context)))
-  (let ((cell (namespace-binding-cell (evaluation-context-current-namespace context)
-                                      object
-                                      :createp nil)))
-    (and cell
-         (binding-cell-compatibility-definition cell))))
+  "The list function OBJECT holds -- what DEFUN-Q-LIST-REF answers: OBJECT's
+value when that is a list function (DEFUN-Q and DEFUN-Q-LIST-SET store the
+list itself as the value, so the answer is EQ to it, as BricsCAD V25 / V27
+measured), else NIL -- a DEFUN'd function, a built-in, an unbound symbol."
+  (multiple-value-bind (value boundp) (lookup-variable object context)
+    (or (and boundp (list-function-p value) value)
+        (let ((cell (namespace-binding-cell (evaluation-context-current-namespace context)
+                                            object
+                                            :createp nil)))
+          (and cell
+               (binding-cell-compatibility-definition cell))))))
 
 (defun set-autolisp-function-list-definition (symbol definition
                                               &optional (context (current-evaluation-context)))
@@ -3067,7 +3091,7 @@ matches on :undefined-function is affected."
          (lookup-function designator context)
        (declare (ignore origin))
        (if boundp
-           binding
+           (%named-list-function binding designator context)
            (resolve-unbound-function-or-signal designator context))))
     ((and (consp designator)
           (= (length designator) 2)
@@ -3082,6 +3106,9 @@ matches on :undefined-function is affected."
      (resolve-autolisp-function-designator (second designator) context))
     ((lambda-form-p designator)
      (eval-lambda-form (rest designator) context))
+    ;; (apply '((x) (* x 10)) '(2)) => 20 on BricsCAD V27 (measured)
+    ((list-function-p designator)
+     (eval-lambda-form designator context))
     (t
      (signal-autolisp-runtime-error
       :invalid-function-designator
@@ -4599,8 +4626,13 @@ flag only."
   ;; gets captured. This makes the lisp-1 parameter-shadowing
   ;; path (issue function-value.issue) work without changing the
   ;; surface semantics of FUNCTION ≡ QUOTE.
-  (when (lambda-form-p function)
-    (setf function (eval-lambda-form (rest function) context)))
+  (cond ((lambda-form-p function)
+         (setf function (eval-lambda-form (rest function) context)))
+        ;; A list function (DEFUN-Q's value): (LAMBDA-LIST . BODY) is what
+        ;; EVAL-LAMBDA-FORM takes. Its source site is the list itself, so
+        ;; repeated calls share one compile decision.
+        ((list-function-p function)
+         (setf function (eval-lambda-form function context))))
   (let ((clautolisp.autolisp-runtime.internal::*active-evaluation-context* context)
         ;; Capture the trace decision ONCE on entry. Per-symbol
         ;; trace state can change mid-call (e.g. the traced
@@ -5776,15 +5808,14 @@ decision as well (function-lambda-designator-recompiled-per-call)."
        name))
     (maybe-warn-about-rest-separator lambda-list "DEFUN-Q"
                                      (autolisp-symbol-name name))
-    (let ((function (make-autolisp-usubr (autolisp-symbol-name name)
-                                         lambda-list
-                                         body
-                                         context))
-          (definition (compatibility-definition-from-parts lambda-list body)))
-      (set-function name function context)
-      (set-autolisp-function-list-definition name definition context)
-      (instrument-defun-if-debugging function)
-      name)))
+    ;; The function IS the list (defun-q-function-is-a-list): BricsCAD V25
+    ;; and V27 (en_US, fr_FR) measured 2026-12-13 -- (type dq) => LIST, (car
+    ;; dq) => the lambda list, (setq dq (append dq '(...))) changes what (dq)
+    ;; runs, DEFUN-Q-LIST-REF answers a list EQ to the value. Autodesk
+    ;; documents DEFUN-Q as defining "a function as a list". Calls coerce
+    ;; it (LIST-FUNCTION-P).
+    (set-function name (compatibility-definition-from-parts lambda-list body) context)
+    name))
 
 (defun eval-defun-form (arguments context)
   (unless (>= (length arguments) 2)
@@ -5932,6 +5963,41 @@ forms have unevaluated operands it must not instrument (spec §5.3)."
        (typep (first form) 'autolisp-symbol)
        (string= "LAMBDA" (autolisp-symbol-name (first form)))))
 
+(defun %named-list-function (binding symbol context)
+  "BINDING, SYMBOL's function: a list function becomes its closure named
+SYMBOL, so an arity error names it as BricsCAD does (\"too few / too many
+arguments at [DQ]\"); anything else is BINDING itself."
+  (if (list-function-p binding)
+      (let ((function (eval-lambda-form binding context)))
+        (setf (clautolisp.autolisp-runtime.internal::autolisp-usubr-name function)
+              (autolisp-symbol-name symbol))
+        function)
+      binding))
+
+(defun %evaluated-call-operator-p (operator context)
+  "True when OPERATOR, a list that is not a LAMBDA form, is EVALUATED to get
+the function to call: under the BricsCAD dialect. BricsCAD V27 (en_US,
+fr_FR) measured 2026-12-13: ((quote ((x) (* x 2))) 3) => 6, and (((x) (*
+x 2)) 3) evaluates ((x) (* x 2)) -- \"no function definition <X>\".
+AutoCAD is not measured: there it stays an error."
+  (and (consp operator)
+       (not (lambda-form-p operator))
+       (eq :bricscad (%current-dialect-product context))))
+
+(defun %call-operator-function (operator context)
+  "The function a list OPERATOR denotes: a LAMBDA form's closure, or the
+value of an evaluated operator (%EVALUATED-CALL-OPERATOR-P), which must be
+callable."
+  (if (lambda-form-p operator)
+      (autolisp-eval operator context)
+      (let ((value (autolisp-eval operator context)))
+        (if (or (callable-value-p value) (list-function-p value))
+            value
+            (signal-autolisp-runtime-error
+             :invalid-call-operator
+             "AutoLISP call operator must be a function name or lambda form, got ~S."
+             value)))))
+
 (defun autolisp-eval (form &optional (context (current-evaluation-context)))
   ;; Push a backtrace frame for every form being evaluated. Using
   ;; let-binding around the body via a fresh dynamic binding ensures
@@ -5983,18 +6049,19 @@ forms have unevaluated operands it must not instrument (spec §5.3)."
             (eval-special-operator operator arguments context))
            (t
             (unless (or (lambda-form-p operator)
-                        (typep operator 'autolisp-symbol))
+                        (typep operator 'autolisp-symbol)
+                        (%evaluated-call-operator-p operator context))
               (signal-autolisp-runtime-error
                :invalid-call-operator
                "AutoLISP call operator must be a function name or lambda form, got ~S."
                operator))
             (let ((function
-                    (if (lambda-form-p operator)
-                        (autolisp-eval operator context)
+                    (if (consp operator)
+                        (%call-operator-function operator context)
                         (multiple-value-bind (binding boundp origin) (lookup-function operator context)
                           (declare (ignore origin))
                           (if boundp
-                              binding
+                              (%named-list-function binding operator context)
                               (resolve-unbound-function-or-signal operator context))))))
               (apply #'call-autolisp-function-in-context
                      function

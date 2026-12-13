@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: defun-q-function-is-a-list -- a DEFUN-Q function is a LIST on BricsCAD, a USUBR (SUBR) in clautolisp
-#+STATUS: TODO
+#+STATUS: PARTIAL
 #+PRIORITY: P3
 #+TYPE: divergence
 #+DEPENDS: -
@@ -36,3 +36,58 @@ replace it); BricsCAD does so.
 
 The probe used: the type-of-fn rows of
 probes/sources/probe-pending-divergences.lsp plus a (type dq) case.
+
+* Measured and implemented (2026-12-13, clautolisp 2.4.76)
+
+BricsCAD V27.1.07 en_US and V27.1.05 fr_FR on MS-Windows (PF5S26BT), one
+probe of 47 cases, identical answers on both:
+
+#+begin_example
+(defun-q dq (a / b) (setq b 1) (+ a b))
+(type dq)                         LIST
+(vl-prin1-to-string dq)           "((A / B) (SETQ B 1) (+ A B))"
+(defun-q dq0 () 1), printed       (NIL 1)
+(car dq) / (length dq)            (A / B) / 3
+(dq 2) (apply dq '(5)) (apply 'dq '(5)) (mapcar dq '(1 2))   3 6 6 (2 3)
+(eq (defun-q-list-ref 'dq) dq)    T
+(defun-q-list-ref 'dn), a DEFUN   nil   (also 'car, an unbound name)
+(defun-q-list-set 'dq2 '((x) (* x 2)))   DQ2; (type dq2) LIST; (dq2 3) 6
+(setq dl '((x) (* x 3))) (dl 4)   12    any such list is callable
+(setq dq5 '(nil 42)) (dq5)        42
+(setq dq6 '(5 6)) (dq6)           error "improper DEFUN argument list :  <\"5\">"
+(apply '((x) (* x 10)) '(2))      20
+((quote ((x) (* x 2))) 3)         6     a list operator is evaluated
+(((x) (* x 2)) 3)                 error "no function definition <X> ..."
+(setq dq (append dq '((* 100 a)))) (dq 2)   200   the value IS the function
+(dq 1 2) / (dq)                   error "too few / too many arguments at [DQ]"
+(type (defun-q dq8 () 1))         SYM
+#+end_example
+
+Implemented -- in every dialect, as Autodesk documents the list
+representation; the evaluated list operator under the BricsCAD dialect
+only:
+- DEFUN-Q and DEFUN-Q-LIST-SET set the symbol's value to the list;
+  DEFUN-Q-LIST-REF returns that value when it is a list function, else NIL.
+- LIST-FUNCTION-P (runtime): a proper list whose car is a list of symbols.
+  Function lookup, CALL-AUTOLISP-FUNCTION-IN-CONTEXT and
+  RESOLVE-AUTOLISP-FUNCTION-DESIGNATOR accept it (through EVAL-LAMBDA-FORM);
+  reached through a symbol, the closure carries the symbol's name, so an
+  arity error names it. CALLABLE-VALUE-P is unchanged (VL-BB-SET still
+  stores data lists).
+- Spec: Special Form Entry DEFUN-Q, Function Entries DEFUN-Q-LIST-REF and
+  DEFUN-Q-LIST-SET. Tests: type-of-function-tests.lisp
+  (defun-q-function-is-a-list, a-list-operator-is-evaluated-under-bricscad).
+
+* REMAINS (the ticket stays open, for AutoCAD)
+
+1. Measure the same 47 cases on AutoCAD (the DEFUN-Q part of the probe
+   autolisp-front-end/tests/scenarios/entities/defunq-alias-optkw-probe.lsp,
+   its header says how to run it): whether AutoCAD calls a setq'd
+   list, evaluates a list operator, and its error texts. Until then
+   AutoCAD gets the documented list representation and the BricsCAD
+   calling rules, without the evaluated list operator.
+2. Error texts: clautolisp words the arity error its own way ("AutoLISP
+   function DQ expects 1 arguments, got 2."), and a list that is not a
+   list function in operator position is "Undefined AutoLISP function
+   DQ6." where BricsCAD says "improper DEFUN argument list". Per dialect,
+   under the section 7 rules (deferred-dialect-warning-rules-section-7).

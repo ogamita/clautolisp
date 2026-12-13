@@ -521,16 +521,12 @@ really is the implementation this file names for it. NIL otherwise."
      "DEFUN-Q-LIST-SET"
      "DEFUN-Q-LIST-SET expects an AutoLISP symbol, got ~S."
      symbol))
-  (let* ((list-definition (require-function-definition-list definition "DEFUN-Q-LIST-SET"))
-         (lambda-list (first list-definition))
-         (body (rest list-definition))
-         (function (make-autolisp-usubr (autolisp-symbol-name symbol)
-                                        lambda-list
-                                        body
-                                        (default-evaluation-context))))
-    (set-autolisp-symbol-function symbol function)
-    (set-autolisp-function-list-definition symbol list-definition)
-    symbol))
+  ;; The list itself becomes SYMBOL's value, a list function, as DEFUN-Q
+  ;; makes (defun-q-function-is-a-list; BricsCAD V27 measured: (type dq2)
+  ;; => LIST, (dq2 3) => 6).
+  (set-autolisp-symbol-function
+   symbol (require-function-definition-list definition "DEFUN-Q-LIST-SET"))
+  symbol)
 
 (defun filename-extension-present-p (string)
   (let* ((normalized (normalize-path-string string))

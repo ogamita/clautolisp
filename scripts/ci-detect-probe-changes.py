@@ -128,6 +128,9 @@ UNCLAIMED = {
     # run by no job at all
     f"{ENTITIES}/gui-console-probe.lsp":
         "no CI job runs it (encoding-situations-cli-options notes it)",
+    f"{ENTITIES}/defunq-alias-optkw-probe.lsp":
+        "run by hand in a CAD started with a script (bricscad.exe /b); no CI"
+        " job (defun-q-function-is-a-list)",
     # "-probe" in the name, but not a CAD probe job's input
     "autolisp-front-end/tests/scenarios/language/comparison-operators-probe.lsp":
         "a language scenario (generate-comparison-scenarios.lisp), not a"

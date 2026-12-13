@@ -84,3 +84,59 @@ it is not a symbol (NIL included)."
                             (defun g () (type (function f)))
                             (list (g) (progn (setq *AUTOLISP-DIALECT* 'bricscad-v27) (g)))")))
                (mapcar #'clautolisp.autolisp-runtime:autolisp-symbol-name value)))))
+
+;;;; defun-q-function-is-a-list: a DEFUN-Q function is a LIST, and AutoLISP
+;;;; calls a list whose car is a lambda list. Measured on BricsCAD V27.1.07
+;;;; en_US and V27.1.05 fr_FR (MS-Windows, 2026-12-13; identical answers);
+;;;; Autodesk documents DEFUN-Q as defining "a function as a list".
+
+(test defun-q-function-is-a-list
+  (dolist (dialect '(:bricscad-v27 :bricscad-v25 :autocad-2022 :strict))
+    (flet ((dq-run (source) (%typefn-run dialect source))
+           (dq-name (source) (%typefn-name dialect source)))
+      (is (equal "LIST" (dq-name "(defun-q dq (a / b) (setq b 1) (+ a b)) (type dq)")) "~S type" dialect)
+      (is (equal "DQ" (dq-name "(defun-q dq (a) a)")) "~S returns the name" dialect)
+      (is (equal "((A / B) (SETQ B 1) (+ A B))"
+                 (clautolisp.autolisp-runtime:autolisp-string-value
+                  (dq-run "(defun-q dq (a / b) (setq b 1) (+ a b)) (vl-prin1-to-string dq)")))
+          "~S printed" dialect)
+      ;; NIL's case in a printed list is the dialect's (BricsCAD: upper)
+      (is (string-equal "(NIL 1)"
+                 (clautolisp.autolisp-runtime:autolisp-string-value
+                  (dq-run "(defun-q dq0 () 1) (vl-prin1-to-string dq0)")))
+          "~S no argument" dialect)
+      (is (eql 3 (dq-run "(defun-q dq (a / b) (setq b 1) (+ a b)) (length dq)")) "~S length" dialect)
+      (is (eql 3 (dq-run "(defun-q dq (a / b) (setq b 1) (+ a b)) (dq 2)")) "~S called" dialect)
+      (is (eql 6 (dq-run "(defun-q dq (a) (+ a 1)) (apply dq '(5))")) "~S apply value" dialect)
+      (is (eql 6 (dq-run "(defun-q dq (a) (+ a 1)) (apply 'dq '(5))")) "~S apply symbol" dialect)
+      (is (equal '(2 3) (dq-run "(defun-q dq (a) (+ a 1)) (mapcar dq '(1 2))")) "~S mapcar" dialect)
+      (is (equal "T" (dq-name "(defun-q dq (a) a) (eq (defun-q-list-ref 'dq) dq)")) "~S list-ref eq" dialect)
+      (is (null (dq-run "(defun dn (a) a) (defun-q-list-ref 'dn)")) "~S list-ref of a defun" dialect)
+      (is (null (dq-run "(defun-q-list-ref 'car)")) "~S list-ref of a builtin" dialect)
+      (is (equal "LIST" (dq-name "(defun-q-list-set 'dq2 '((x) (* x 2))) (type dq2)")) "~S list-set" dialect)
+      (is (eql 6 (dq-run "(defun-q-list-set 'dq2 '((x) (* x 2))) (dq2 3)")) "~S list-set call" dialect)
+      ;; the value is the function: appending to it changes what it runs
+      (is (eql 200 (dq-run "(defun-q dq (a) a) (setq dq (append dq '((* 100 a)))) (dq 2)"))
+          "~S append" dialect)
+      ;; any list whose car is a lambda list is called
+      (is (eql 12 (dq-run "(setq dl '((x) (* x 3))) (dl 4)")) "~S setq'd list" dialect)
+      (is (eql 42 (dq-run "(setq dq5 '(nil 42)) (dq5)")) "~S nil lambda list" dialect)
+      (is (eql 20 (dq-run "(apply '((x) (* x 10)) '(2))")) "~S apply a quoted list" dialect)
+      (is (eql 101 (dq-run "(defun mk () (list '(y) '(+ y 100))) (setq l2 (mk)) (l2 1)")) "~S built list" dialect)
+      ;; arity errors name the function
+      (is (search "DQ"
+                  (clautolisp.autolisp-runtime:autolisp-string-value
+                   (dq-run "(defun-q dq (a) a) (vl-catch-all-error-message (vl-catch-all-apply (function (lambda () (dq 1 2))) nil))")))
+          "~S arity names it" dialect))))
+
+(test a-list-operator-is-evaluated-under-bricscad
+  ;; BricsCAD V27: ((quote ((x) (* x 2))) 3) => 6; (((x) (* x 2)) 3)
+  ;; evaluates ((x) (* x 2)), a call of X. AutoCAD is not measured: an error.
+  (dolist (dialect '(:bricscad-v27 :bricscad-v25))
+    (is (eql 6 (%typefn-run dialect "((quote ((x) (* x 2))) 3)")) "~S quoted" dialect)
+    (is (eql 7 (%typefn-run dialect "(setq g '((x) (+ x 1))) ((eval 'g) 6)")) "~S evaluated" dialect)
+    (is (equal "T" (%typefn-name dialect "(vl-catch-all-error-p (vl-catch-all-apply (function (lambda () (((x) (* x 2)) 3))) nil))"))
+        "~S operator ((x) ...) is a call of X" dialect))
+  (dolist (dialect '(:autocad-2022 :strict))
+    (is (equal "T" (%typefn-name dialect "(vl-catch-all-error-p (vl-catch-all-apply (function (lambda () ((quote ((x) (* x 2))) 3))) nil))"))
+        "~S stays an error" dialect)))
