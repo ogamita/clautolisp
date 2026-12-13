@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.69 / alfe 2.4.69 /
-read-autolisp 2.4.69). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.70 / alfe 2.4.70 /
+read-autolisp 2.4.70). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -212,6 +212,10 @@ of signalling; =new_dialog= of an unknown handle or dialog is nil;
 action, in both =--backend direct= and =--backend subprocess=: an
 action still running at the deadline ends the run with exit status 75
 (the subprocess's child is killed).
+2.4.70: =entmake= / =entmakex= refuse data that puts an ancestor
+subclass's required groups after the entity's own subclass marker, as
+the products do: ATTDEF / ATTRIB everywhere, ARC under the BricsCAD
+dialects.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

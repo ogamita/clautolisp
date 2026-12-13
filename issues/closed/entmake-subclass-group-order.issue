@@ -1,0 +1,160 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: entmake-subclass-group-order -- the CADs reject ENTMAKE data whose groups do not follow their own subclass marker; clautolisp accepts it
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: entity-mutation-parity
+#+BRANCH: issues-clautolisp-bricscad
+#+DATE: 2026-10-27
+
+* Measured (probe entity-defaults, 2026-10-27)
+
+ENTMAKEX with every subclass marker FIRST, then all the groups:
+
+| data                                                        | AutoCAD 2022 | BricsCAD V25 | clautolisp |
+|-------------------------------------------------------------+--------------+--------------+------------|
+| ARC: AcDbCircle AcDbArc, then 10 40 50 51                    | created      | rejected     | created    |
+| ATTDEF: AcDbText AcDbAttributeDefinition, then 10 40 1 3 2 70 | rejected     | rejected     | created    |
+| ATTRIB (after an INSERT 66 1): the same                       | rejected     | rejected     | created    |
+
+The same groups each after its own marker are created everywhere (the
+"ordered" cases). So a group is read as belonging to the subclass whose
+marker precedes it, and one that subclass does not have fails the
+ENTMAKE -- BricsCAD everywhere, AutoCAD at least for the attributes.
+
+* To do
+
+1. Probe more: which families / misplacements each product rejects
+   (AutoCAD's ARC case says its rule is narrower than BricsCAD's).
+2. Per-subclass group sets in the entity-family registry, and ENTMAKE
+   rejecting (nil, as for a missing required group) per the dialect's
+   product.
+
+* Batched probe prepared 2026-10-29 (branch prep-pending-probes)
+
+probes/sources/probe-pending-divergences.lsp (suite "pending-divergences",
+group entmake-order) captures this on real hardware. Run it via
+probe:suite:{autocad,bricscad}:windows / :macos when the Windows runner is next
+online (one session covers all three data-blocked issues). clautolisp baseline
+validated 2026-10-29.
+
+* Measured -- 2026-11-16 (the batched probe ran)
+
+probe-pending-divergences.lsp, master 4a5a7db2, 2026-11-16: AutoCAD 2022
+(Windows, job 18076193833, probe-results/autocad/ms-windows/20261116T174956Z),
+BricsCAD Windows (job 18076193837, .../bricscad/ms-windows/20261116T175252Z)
+and BricsCAD macOS (job 18076193834, .../bricscad/macos/20261116T174931Z).
+
+| case                                              | AutoCAD           | BricsCAD Win | BricsCAD mac |
+|---------------------------------------------------+-------------------+--------------+--------------|
+| ARC ordered (10 40 / AcDbCircle, 50 51 / AcDbArc)  | created           | created      | created      |
+| ARC all-markers-first, then 10 40 50 51           | created           | rejected 36  | rejected 36  |
+| ARC groups before any marker                      | created           | created      | created      |
+| ARC 50 51 under AcDbCircle, empty AcDbArc last    | created           | created      | created      |
+| ATTDEF ordered                                    | created           | created      | created      |
+| ATTDEF all-markers-first, then 10 40 1 3 2 70     | rejected ERRNO 1048 | rejected 36 | rejected 36  |
+| LWPOLYLINE single subclass                        | created           | created      | created      |
+
+(ERRNO after the failed entmakex.) AutoCAD is lenient for ARC -- groups may
+follow the markers in any arrangement -- and strict for ATTDEF; BricsCAD
+rejects every all-markers-first ordering with ERRNO 36 and accepts groups
+before any marker. Next: model it per product -- reject all-markers-first
+under bricscad (ERRNO 36) and for ATTDEF under autocad (ERRNO 1048, to
+confirm against more families), keep accepting the orderings all three
+accept.
+
+* Measured -- 2026-12-13, BricsCAD V27 fr_FR (pfenny), three rounds
+
+ERRNO was reset to 0 before each call: BricsCAD leaves it unchanged on
+a refused ENTMAKEX (the 36 above was a value left by an earlier call).
+
+#+begin_example
+A1 arc ordered => created
+A2 arc markers first => rejected ERRNO=0
+A3 arc no markers => created
+A4 arc 50 51 early, AcDbArc last => created
+A5 arc 40 after AcDbArc => rejected ERRNO=0
+A6 arc 10 after AcDbArc => rejected ERRNO=0
+A7 arc 8 after AcDbArc => created
+A8 arc 8 after AcDbCircle => created
+A9 arc 62 at end, no markers => created
+A10 arc 210 after AcDbArc => created
+A11 arc only AcDbArc marker => created
+A12 arc AcDbArc before AcDbCircle => created
+A13 arc no AcDbEntity, ordered => created
+A14 arc groups then AcDbEntity only => created
+A15 arc unknown marker => created
+C1 circle 8 after AcDbCircle => created
+C2 circle 10 before AcDbEntity => created
+L1 line ordered => created
+L2 line 62 after AcDbLine => created
+T1 attdef ordered => created
+T2 attdef markers first => rejected ERRNO=0
+T3 attdef no markers => created
+T4 attdef 3 2 70 early => created
+T5 attdef 1 after AcDbAttributeDefinition => rejected ERRNO=0
+X1 text one marker => created
+X2 text two markers, 73 after second => created
+X3 text 40 after second marker => created
+ARC after AcDbArc: (39 . 1.0) => created
+ARC after AcDbArc: (210 0.0 0.0 1.0) => created
+ARC after AcDbArc: (8 . "0") => created
+ARC after AcDbArc: (62 . 1) => created
+ARC after AcDbArc: (6 . "Continuous") => created
+ARC after AcDbArc: (370 . 25) => created
+ARC after AcDbArc: (48 . 1.0) => created
+ARC after AcDbArc: (60 . 0) => created
+ATTDEF after AcDbAttributeDefinition: (7 . "Standard") => created
+ATTDEF after AcDbAttributeDefinition: (41 . 1.0) => created
+ATTDEF after AcDbAttributeDefinition: (50 . 0.0) => created
+ATTDEF after AcDbAttributeDefinition: (51 . 0.0) => created
+ATTDEF after AcDbAttributeDefinition: (71 . 0) => created
+ATTDEF after AcDbAttributeDefinition: (72 . 0) => created
+ATTDEF after AcDbAttributeDefinition: (11 1.0 1.0 0.0) => created
+ATTDEF after AcDbAttributeDefinition: (210 0.0 0.0 1.0) => created
+ATTDEF after AcDbAttributeDefinition: (39 . 0.0) => created
+ATTDEF after AcDbAttributeDefinition: (73 . 0) => created
+ATTDEF after AcDbAttributeDefinition: (74 . 0) => created
+ATTDEF after AcDbAttributeDefinition: (8 . "0") => created
+ATTDEF only AcDbAttributeDefinition marker, then 10 40 1 3 2 70 => created
+ATTDEF AcDbAttributeDefinition first, then AcDbText => created
+ARC AcDbArc, AcDbCircle, then 50 51 10 40 => created
+ARC Circle, Arc, Circle again, then groups => rejected ERRNO=0
+ATTRIB ordered => created
+ATTRIB markers first => rejected ERRNO=0
+ATTRIB 40 after AcDbAttribute => rejected ERRNO=0
+VERTEX ordered (AcDbVertex, AcDb2dVertex 10) => created
+VERTEX 10 between AcDbVertex and AcDb2dVertex => created
+ATTDEF 10 after AttDef => rejected ERRNO=0
+ATTDEF 40 after AttDef => rejected ERRNO=0
+ATTDEF no 40 at all => rejected ERRNO=0
+ATTDEF no 1 at all => rejected ERRNO=0
+ARC no 40 at all => rejected ERRNO=0
+ARC 50 before AcDbCircle marker => created
+ARC 10 before AcDbCircle marker, 40 after AcDbArc => rejected ERRNO=0
+ARC 10 40 before markers, Circle, Arc, 50 51 => created
+#+end_example
+
+The rule all three rounds fit: a group belongs to the subclass whose
+marker precedes it; when an ANCESTOR subclass's marker (AcDbCircle,
+AcDbText) is followed by the family's own marker (AcDbArc,
+AcDbAttributeDefinition, AcDbAttribute), a group the ancestor REQUIRES
+(circle 10 40; text 10 40 1) after that second marker fails the call --
+also when the ancestor's marker is repeated afterwards. Groups before any
+marker, optional ancestor groups (39 210 7 41 50 51 71-74 11), common ones
+(8 62 6 370 48 60), data without the ancestor's marker, and markers in
+the other order are accepted. Single-subclass families (LINE, CIRCLE,
+LWPOLYLINE, TEXT's repeated AcDbText, VERTEX) are not affected.
+
+* Resolution (2026-12-13, clautolisp 2.4.70, branch issues-clautolisp-bricscad)
+
+ENTMAKE / ENTMAKEX check +ENTMAKE-SUBCLASS-ORDER-RULES+ before the host:
+ARC under the BricsCAD dialects only (AutoCAD 2022 accepts every ARC
+arrangement), ATTDEF / ATTRIB under every dialect (both products refuse
+them). A refusal is nil with the dialect's usual ERRNO for refused data
+(BricsCAD: unchanged 0). Tests: entmake-order-tests.lisp (16 cases x
+4 dialects). Spec: Compatibility of ENTMAKE and ENTMAKEX.
+
+Assumption: AutoCAD's attribute rule was measured on the all-markers-first
+case only; clautolisp applies the BricsCAD-measured rule to it. To refine
+when an AutoCAD probe runs again.

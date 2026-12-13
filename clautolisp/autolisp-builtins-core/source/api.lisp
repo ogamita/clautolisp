@@ -6347,6 +6347,59 @@ BricsCAD 0 for all. A dialect without a product follows AutoCAD."
         (:missing-group 47)
         (t 36))))
 
+;;; entmake-subclass-group-order: the products read a group as belonging to
+;;; the subclass whose marker precedes it. When the marker of an ancestor
+;;; subclass (AcDbCircle, AcDbText) is followed by the marker of the family's
+;;; own subclass (AcDbArc, AcDbAttributeDefinition, AcDbAttribute), a group
+;;; the ancestor requires coming after that second marker makes the ENTMAKE
+;;; fail -- nil, ERRNO as for any refused data. Groups before any marker,
+;;; optional ancestor groups (39, 210, 7, 41, 50, 72, 11, ...), common ones
+;;; (8, 62, ...) and data without the ancestor's marker are accepted.
+;;; Measured on BricsCAD V27 fr_FR (2026-12-13, three probe rounds) and on
+;;; AutoCAD 2022 / BricsCAD V25 / V26 (probe-pending-divergences.lsp,
+;;; 2026-11-16): AutoCAD accepts every ARC arrangement and refuses the
+;;; attribute ones, BricsCAD refuses both. PRODUCTS NIL: every dialect.
+
+(defparameter +entmake-subclass-order-rules+
+  '(("ARC"    "AcDbCircle" "AcDbArc"                 (10 40)   (:bricscad))
+    ("ATTDEF" "AcDbText"   "AcDbAttributeDefinition" (10 40 1) nil)
+    ("ATTRIB" "AcDbText"   "AcDbAttribute"           (10 40 1) nil))
+  "(TYPE ANCESTOR-MARKER FAMILY-MARKER ANCESTOR-REQUIRED-CODES PRODUCTS).")
+
+(defun %entmake-subclass-order-refused-p (data)
+  "True when DATA (an ENTMAKE list) puts a group its ancestor subclass
+requires after the family's own subclass marker, which the products refuse."
+  (flet ((text (value)
+           (cond ((typep value 'autolisp-string) (autolisp-string-value value))
+                 ((stringp value) value))))
+    (let* ((type (loop for pair in data
+                       when (and (consp pair) (eql 0 (car pair)))
+                         return (text (cdr pair))))
+           (rule (and type (assoc type +entmake-subclass-order-rules+
+                                  :test #'string-equal))))
+      (when rule
+        (destructuring-bind (ancestor family-marker required products) (rest rule)
+          (when (or (null products)
+                    (member (ignore-errors
+                             (clautolisp.autolisp-reader:autolisp-dialect-product
+                              (clautolisp.autolisp-runtime:current-evaluation-dialect)))
+                            products))
+            (let ((ancestor-seen nil)
+                  (after-family-marker nil))
+              (dolist (pair data nil)
+                (when (consp pair)
+                  (let ((code (car pair)))
+                    (cond
+                      ((eql code 100)
+                       (let ((marker (text (cdr pair))))
+                         (cond ((and marker (string-equal marker ancestor))
+                                (setf ancestor-seen t))
+                               ((and marker ancestor-seen
+                                     (string-equal marker family-marker))
+                                (setf after-family-marker t)))))
+                      ((and after-family-marker (member code required))
+                       (return t)))))))))))))
+
 (defun builtin-entmake (data)
   ;; Documented to set ERRNO on failure. Code 36 = "Bad entity type".
   ;; AutoCAD / BricsCAD return the SUPPLIED entity-definition list on
@@ -6359,6 +6412,10 @@ BricsCAD 0 for all. A dialect without a product follows AutoCAD."
   ;; (the vendor block-creation contract); the host signals that case
   ;; by returning the name as a string.
   (require-proper-list data "ENTMAKE")
+  (when (%entmake-subclass-order-refused-p data)
+    (return-from builtin-entmake
+      (let ((clautolisp.autolisp-runtime:*entmake-failure-reason* nil))
+        (errno-and-return (%entmake-failure-errno) nil))))
   (let ((result (host-entmake (current-evaluation-host) data)))
     (cond
       ((typep result 'autolisp-string) (errno-and-return 0 result))
@@ -6370,6 +6427,10 @@ BricsCAD 0 for all. A dialect without a product follows AutoCAD."
   ;; entity's ENAME (not the DXF list): the ename feeds straight into
   ;; entget / entmod / entdel. See issues/closed/entmakex-returns-list.
   (require-proper-list data "ENTMAKEX")
+  (when (%entmake-subclass-order-refused-p data)
+    (return-from builtin-entmakex
+      (let ((clautolisp.autolisp-runtime:*entmake-failure-reason* nil))
+        (errno-and-return (%entmake-failure-errno) nil))))
   (let ((result (host-entmakex (current-evaluation-host) data)))
     (if result
         (errno-and-return 0 result)

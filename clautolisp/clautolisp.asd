@@ -778,6 +778,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "autolisp-builtins-core/tests/numeric-edge-catalogue-tests")
    (:file "autolisp-builtins-core/tests/list-edge-catalogue-tests")
    (:file "autolisp-builtins-core/tests/dcl-edge-catalogue-tests")
+   (:file "autolisp-builtins-core/tests/entmake-order-tests")
    (:file "autolisp-builtins-core/tests/diesel-tests")
    (:file "autolisp-builtins-core/tests/clal-extensions-tests")
    (:file "autolisp-builtins-core/tests/lisp-command-tests")

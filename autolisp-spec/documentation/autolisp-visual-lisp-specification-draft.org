@@ -66403,6 +66403,8 @@ Invalid definitions may fail or be erroneous depending on host behavior.
 *** Compatibility
 One of the most characteristic AutoLISP functions because it exposes CAD entities through list structure.
 
+
+A group belongs to the subclass whose marker precedes it. When the marker of an ancestor subclass is followed by the family's own marker, a group the ancestor requires placed after that second marker makes the call fail (nil): ARC's 10 / 40 after =(100 . "AcDbArc")= once =(100 . "AcDbCircle")= came first, and ATTDEF / ATTRIB's 10 / 40 / 1 after =(100 . "AcDbAttributeDefinition")= / =(100 . "AcDbAttribute")= once =(100 . "AcDbText")= came first. Groups before any marker, optional ancestor groups (39, 210, 7, 41, 72, ...), common ones (8, 62) and data without the ancestor's marker are accepted. AutoCAD 2022 accepts every ARC arrangement and refuses the attribute ones; BricsCAD refuses both, leaving ERRNO unchanged. Measured: AutoCAD 2022, BricsCAD V25 / V26 (2026-11-16), BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.70 (entmake-subclass-group-order); ARC under the BricsCAD dialects only.
 *** clautolisp
 
 On success ~entmake~ returns the *supplied* definition list verbatim —
@@ -68413,6 +68415,9 @@ markers returns ~nil~ under ~--dialect autocad-2026~, ~clautolisp~ and
 ~strict~ (the normative dialects); ~--dialect bricscad-v26~ and ~--lax~
 reproduce BricsCAD's leniency and accept it. ~strict~ and
 ~--dialect bricscad-v26~ emit the ~[entmake-subclass-marker]~ warning.
+
+*** Compatibility
+A group belongs to the subclass whose marker precedes it. When the marker of an ancestor subclass is followed by the family's own marker, a group the ancestor requires placed after that second marker makes the call fail (nil): ARC's 10 / 40 after =(100 . "AcDbArc")= once =(100 . "AcDbCircle")= came first, and ATTDEF / ATTRIB's 10 / 40 / 1 after =(100 . "AcDbAttributeDefinition")= / =(100 . "AcDbAttribute")= once =(100 . "AcDbText")= came first. Groups before any marker, optional ancestor groups (39, 210, 7, 41, 72, ...), common ones (8, 62) and data without the ancestor's marker are accepted. AutoCAD 2022 accepts every ARC arrangement and refuses the attribute ones; BricsCAD refuses both, leaving ERRNO unchanged. Measured: AutoCAD 2022, BricsCAD V25 / V26 (2026-11-16), BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.70 (entmake-subclass-group-order); ARC under the BricsCAD dialects only.
 
 *** Availability
 - AutoCAD 2026: documented.
