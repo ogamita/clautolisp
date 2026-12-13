@@ -935,7 +935,7 @@ opendcl-conformance. All =TODO=.
 
 * Additional build issue (2026-10-28)
 
-- TODO =windows-native-emacs-release-environment= — P3, native Windows Emacs: missing writable temp and inherited Latin-1 interrupt release documentation over SSH; see issue for reproduction and workaround.
+- DONE =windows-native-emacs-release-environment= — CLOSED 2026-12-13: scripts/run-emacs.sh gives a native Windows Emacs a writable Windows-form temp dir and UTF-8 (--script passed as -l); release-documentation + install-documentation pass on pfenny with native Emacs and no temp variables.
 
 * Additional Windows deployment issue (2026-10-28)
 

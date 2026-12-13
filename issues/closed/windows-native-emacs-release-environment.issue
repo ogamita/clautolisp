@@ -1,9 +1,9 @@
 #+TITLE: Native Windows Emacs release build needs writable temp and explicit UTF-8
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: bug
 #+DEPENDS: -
-#+BRANCH: -
+#+BRANCH: issues-clautolisp-bricscad
 #+DATE: 2026-10-28
 
 * Reproduction
@@ -67,5 +67,20 @@ Emacs: Windows-form, empty and missing temp variables, the --script rewrite,
 under LANG=C through the native path gives the same 4721 pages, byte for
 byte, as the plain run.
 
-Left (needs pfenny): the acceptance run of =make release install
-collect-artefacts= with the native mingw64 Emacs over ssh; then close.
+* Closed -- 2026-12-13 (checked on pfenny)
+
+A disposable shallow clone of the branch on pfenny, scripts/
+environnement-windows.sh sourced (EMACS = /mingw64/bin/emacs, Emacs 30.2
+native), TEMP / TMP / TMPDIR unset -- the reported setup:
+- the two reported failures: the dialect-warnings Texinfo export (its
+  make-temp-file now goes to c:/msys64/tmp, not the drive root) and
+  build-paged-spec (4719 pages, UTF-8, no coding prompt);
+- the pages are byte-identical (md5 of every file) to the Linux run, and to
+  the run with the POSIX /usr/bin/emacs on pfenny, which also exports the
+  Texinfo;
+- =make release-documentation= then =make install-documentation= into a
+  prefix inside the clone: both exit 0 (21 min; every PDF, info, HTML and
+  page set; 9567 files installed); no coding prompt, permission error or
+  drive-root temp file in the log.
+Not run: release-programs / release-libraries / collect-artefacts, which use
+no Emacs. Clone and prefix removed afterwards.
