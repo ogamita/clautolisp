@@ -1,0 +1,69 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: sysvar-corpus-generator-drift -- the generated inventory-coverage.lsp no longer matches its generator
+#+STATUS: DONE
+#+CLOSED: 2026-12-13
+#+PRIORITY: P3
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: issues-clautolisp-bricscad
+#+DATE: 2026-11-04
+
+* Symptom
+
+Found while fixing errno-setvar-accepted-by-vendors (2026-11-04).
+=autolisp-test/tests/sysvar/inventory-coverage.lsp= says it is GENERATED
+by =autolisp-test/tools/generate-sysvar-corpus.lisp=, but regenerating it
+
+#+begin_example
+sbcl --non-interactive --load autolisp-test/tools/generate-sysvar-corpus.lisp --eval '(generate)'
+#+end_example
+
+changes far more than the entry being edited: ~120 lines go, among them
+=sysvar-celtype-getvar-default=, =sysvar-cmaterial-getvar-default= and the
+=sysvar-cmdline*-getvar-default= tests (BricsCAD "RGB: 50 54 56 (Settings
+dialog) ..." defaults). Either the tracked file was edited by hand, or the
+generator (or the inventory's :default fields) changed without the file
+being regenerated.
+
+For errno-setvar the generator was updated and the one ERRNO entry
+patched by hand, to keep the change reviewable.
+
+* To do
+
+1. Find which side moved (git log of the generator, the inventory and the
+   generated file) and decide which tests are right.
+2. Regenerate, and add a check target (like check-dialect-warnings-annex)
+   so the drift cannot come back silently.
+
+* Resolution (2026-12-13, clautolisp 2.4.65, branch issues-clautolisp-bricscad)
+
+Which side moved: the generated file. inventory-coverage.lsp was generated
+once (35fe89fb, 2026-05-27); the inventory then changed three times without
+a regeneration (2247cbf5 2026-10-04, 0138315b 2026-10-05 -- 254 lines, the
+vendor-measured values --, d04b00d4 2026-10-16), and 58154260 (2026-11-04)
+patched only the ERRNO entry by hand. The generator was right.
+
+What regenerating changes: 24 =-getvar-default= tests go, nothing else --
+every one for an entry the inventory now marks with a =:divergence= (the
+documented default is not what the products return: CELTYPE / CMATERIAL
+"BYLAYER" vs the measured "ByLayer", DEFPLSTYLE, BricsCAD's colour
+variables documented as their Settings-dialog text, RULERTEXTCOLOR,
+HORIZONBKG_*). The generator emits no default test for a divergent entry,
+by design. The removed tests asserted the documented value, so they were
+wrong expectations: 18 of them failed under strict and all 24 under
+bricscad.
+
+Conformance corpus, clautolisp SBCL, before -> after:
+- strict and autocad: 3962 tests, 3726 pass, 193 fail -> 3938, 3720, 175
+- bricscad: 3962, 3000 pass, 919 fail -> 3938, 3000, 895
+No test newly fails. (The remaining failures are the corpus's wider
+conformance gap, unrelated to this drift.)
+
+So the drift cannot come back silently:
+- =make -C autolisp-test sysvar-corpus= regenerates the file;
+- =make -C autolisp-test check-sysvar-corpus= regenerates into
+  build/sysvar-corpus-check/ and fails with a diff when the tracked file is
+  stale (verified: it failed before the regeneration, passes after);
+- the check runs in the check:release CI job, next to
+  check-dialect-warnings-annex (an inventory .sexp edit is a code change
+  for the CI gating, so the job runs).

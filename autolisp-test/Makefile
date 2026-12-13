@@ -156,7 +156,8 @@ CLAUTOLISP_SOURCES := \
         test-clautolisp-sbcl-all test-clautolisp-ccl-all test-clautolisp-all \
         test-bricscad-macos test-bricscad-macos-strict test-bricscad-macos-bricscad \
         test-bricscad-windows test-bricscad-windows-strict test-bricscad-windows-bricscad \
-        test-autocad-windows test-autocad-windows-strict test-autocad-windows-autocad
+        test-autocad-windows test-autocad-windows-strict test-autocad-windows-autocad \
+        sysvar-corpus check-sysvar-corpus
 
 all: documentation
 
@@ -185,6 +186,35 @@ HARNESS_SELFTEST_SNIPPET := \
   (vl-catch-all-apply (quote setvar) (list "TRUSTEDPATHS" (strcat *autolisp-test-root* "..."))) \
   (load (strcat *autolisp-test-root* "harness/run.lsp")) \
   (load (strcat *autolisp-test-root* "harness/self-test.lsp"))
+
+# --- The generated sysvar corpus ------------------------------------
+# tests/sysvar/inventory-coverage.lsp is GENERATED from the spec's
+# system-variables inventory and TRACKED: an inventory edit must regenerate
+# it in the same commit (sysvar-corpus-generator-drift: three inventory
+# changes went unregenerated for months). The check regenerates into
+# $(BUILD_DIR)/sysvar-corpus-check/ (overwritten each time) and compares.
+SYSVAR_INVENTORY := ../autolisp-spec/documentation/system-variables-inventory.sexp
+SYSVAR_GENERATOR := tools/generate-sysvar-corpus.lisp
+SYSVAR_CORPUS    := tests/sysvar/inventory-coverage.lsp
+SYSVAR_CHECK_DIR := $(BUILD_DIR)/sysvar-corpus-check
+
+sysvar-corpus:  ## Regenerate tests/sysvar/inventory-coverage.lsp from the spec's sysvar inventory.
+	"$(SBCL)" --noinform --non-interactive --no-userinit --disable-debugger \
+	        --load $(SYSVAR_GENERATOR) \
+	        --eval '(generate :inventory "$(SYSVAR_INVENTORY)" :out-dir "tests/sysvar/")'
+
+check-sysvar-corpus:  ## Fail if the tracked sysvar corpus is stale w.r.t. the inventory or its generator.
+	@mkdir -p "$(SYSVAR_CHECK_DIR)"
+	@"$(SBCL)" --noinform --non-interactive --no-userinit --disable-debugger \
+	        --load $(SYSVAR_GENERATOR) \
+	        --eval '(generate :inventory "$(SYSVAR_INVENTORY)" :out-dir "$(SYSVAR_CHECK_DIR)/")' >/dev/null
+	@if diff -u "$(SYSVAR_CORPUS)" "$(SYSVAR_CHECK_DIR)/inventory-coverage.lsp"; then \
+	   echo "sysvar corpus is up to date"; \
+	 else \
+	   echo "ERROR: $(SYSVAR_CORPUS) is stale."; \
+	   echo "       Run: make -C autolisp-test sysvar-corpus"; \
+	   exit 1; \
+	 fi
 
 harness-self-test: $(CLAUTOLISP_SBCL)  ## Harness regression tests (detection + matrix; guards the recap-crash bug).
 	"$(CLAUTOLISP_SBCL)" -norc -x '$(HARNESS_SELFTEST_SNIPPET)'

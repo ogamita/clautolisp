@@ -1006,7 +1006,7 @@ Resolved notes) stay.
 | P2 | DONE | relational-operators-reject-strings | already fixed by comparison-operators-vendor-semantics (2.2.90); rechecked on 2.3.81. issues/closed/ |
 | P2 | DONE | windows-path | /c/... load under MSYS2: fixed in 2.2.4 (windows-msys-paths-in-autolisp-load); rechecked on PF5S26BT with 2.3.78. issues/closed/ |
 | P3 | DONE | optimization | DEBUG >= SPACE / SPEED levels, clal-compile-system and the lexical-locals fork all shipped with the compiler epic. issues/closed/ |
-| P3 | TODO | [[file:sysvar-corpus-generator-drift.issue][sysvar-corpus-generator-drift]] | inventory-coverage.lsp drifted from generate-sysvar-corpus.lisp (~120 lines of getvar-default tests); found fixing errno-setvar |
+| P3 | DONE | [[file:../closed/sysvar-corpus-generator-drift.issue][sysvar-corpus-generator-drift]] | FERME 2026-12-13 (2.4.65) : le fichier genere n avait pas suivi 3 mises a jour de l inventaire ; regenere (24 tests de defaut divergents retires, 0 nouvel echec) ; check-sysvar-corpus dans check:release |
 | P3 | NOTE | referentiel-qualite-autolisp.md | research note (French, 2026-10-08) on an AutoLISP quality / security rule set; reference material, not an actionable issue |
 * DONE Windows installed-prefix diagnostic wrapping (P3)
 [[file:../closed/verify-installed-prefix-powershell-wraps-stderr.issue]] — Windows CI17671893337 passes after preserving complete native stderr paths.

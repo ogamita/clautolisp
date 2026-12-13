@@ -1412,11 +1412,6 @@
   '(type (getvar "CELTYPE"))
   'str)
 
-(deftest "sysvar-celtype-getvar-default"
-  '((operator . "CELTYPE") (area . "sysvar") (profile . STRICT))
-  '(getvar "CELTYPE")
-  "BYLAYER")
-
 (deftest "sysvar-celweight-getvar-type"
   '((operator . "CELWEIGHT") (area . "sysvar") (profile . STRICT))
   '(type (getvar "CELWEIGHT"))
@@ -1742,11 +1737,6 @@
   '(type (getvar "CMATERIAL"))
   'str)
 
-(deftest "sysvar-cmaterial-getvar-default"
-  '((operator . "CMATERIAL") (area . "sysvar") (profile . STRICT))
-  '(getvar "CMATERIAL")
-  "BYLAYER")
-
 (deftest "sysvar-cmdactive-getvar-type"
   '((operator . "CMDACTIVE") (area . "sysvar") (profile . STRICT))
   '(type (getvar "CMDACTIVE"))
@@ -1792,30 +1782,15 @@
   '(type (getvar "CMDLINEEDITBGCOLOR"))
   'str)
 
-(deftest "sysvar-cmdlineeditbgcolor-getvar-default"
-  '((operator . "CMDLINEEDITBGCOLOR") (area . "sysvar") (profile . BRICSCAD))
-  '(getvar "CMDLINEEDITBGCOLOR")
-  "RGB: 50 54 56 (Settings dialog) #323638 (Command line)")
-
 (deftest "sysvar-cmdlineeditfgcolor-getvar-type"
   '((operator . "CMDLINEEDITFGCOLOR") (area . "sysvar") (profile . BRICSCAD))
   '(type (getvar "CMDLINEEDITFGCOLOR"))
   'str)
 
-(deftest "sysvar-cmdlineeditfgcolor-getvar-default"
-  '((operator . "CMDLINEEDITFGCOLOR") (area . "sysvar") (profile . BRICSCAD))
-  '(getvar "CMDLINEEDITFGCOLOR")
-  "White (Settings dialog) #FFFFFF (Command line)")
-
 (deftest "sysvar-cmdlinefadinglogbgcolor-getvar-type"
   '((operator . "CMDLINEFADINGLOGBGCOLOR") (area . "sysvar") (profile . BRICSCAD))
   '(type (getvar "CMDLINEFADINGLOGBGCOLOR"))
   'str)
-
-(deftest "sysvar-cmdlinefadinglogbgcolor-getvar-default"
-  '((operator . "CMDLINEFADINGLOGBGCOLOR") (area . "sysvar") (profile . BRICSCAD))
-  '(getvar "CMDLINEFADINGLOGBGCOLOR")
-  "RGB: 50 54 56 (Settings dialog) #323638 (Command line)")
 
 (deftest "sysvar-cmdlinefadinglogfadedelay-getvar-type"
   '((operator . "CMDLINEFADINGLOGFADEDELAY") (area . "sysvar") (profile . BRICSCAD))
@@ -1831,11 +1806,6 @@
   '((operator . "CMDLINEFADINGLOGFGCOLOR") (area . "sysvar") (profile . BRICSCAD))
   '(type (getvar "CMDLINEFADINGLOGFGCOLOR"))
   'str)
-
-(deftest "sysvar-cmdlinefadinglogfgcolor-getvar-default"
-  '((operator . "CMDLINEFADINGLOGFGCOLOR") (area . "sysvar") (profile . BRICSCAD))
-  '(getvar "CMDLINEFADINGLOGFGCOLOR")
-  "White")
 
 (deftest "sysvar-cmdlinefadinglogtransparency-getvar-type"
   '((operator . "CMDLINEFADINGLOGTRANSPARENCY") (area . "sysvar") (profile . BRICSCAD))
@@ -1902,40 +1872,20 @@
   '(type (getvar "CMDLINELISTBGCOLOR"))
   'str)
 
-(deftest "sysvar-cmdlinelistbgcolor-getvar-default"
-  '((operator . "CMDLINELISTBGCOLOR") (area . "sysvar") (profile . BRICSCAD))
-  '(getvar "CMDLINELISTBGCOLOR")
-  "RGB:130,130,130")
-
 (deftest "sysvar-cmdlinelistfgcolor-getvar-type"
   '((operator . "CMDLINELISTFGCOLOR") (area . "sysvar") (profile . BRICSCAD))
   '(type (getvar "CMDLINELISTFGCOLOR"))
   'str)
-
-(deftest "sysvar-cmdlinelistfgcolor-getvar-default"
-  '((operator . "CMDLINELISTFGCOLOR") (area . "sysvar") (profile . BRICSCAD))
-  '(getvar "CMDLINELISTFGCOLOR")
-  "White")
 
 (deftest "sysvar-cmdlineoptionbgcolor-getvar-type"
   '((operator . "CMDLINEOPTIONBGCOLOR") (area . "sysvar") (profile . BRICSCAD))
   '(type (getvar "CMDLINEOPTIONBGCOLOR"))
   'str)
 
-(deftest "sysvar-cmdlineoptionbgcolor-getvar-default"
-  '((operator . "CMDLINEOPTIONBGCOLOR") (area . "sysvar") (profile . BRICSCAD))
-  '(getvar "CMDLINEOPTIONBGCOLOR")
-  "RGB:121,132,142")
-
 (deftest "sysvar-cmdlineoptionshortcutcolor-getvar-type"
   '((operator . "CMDLINEOPTIONSHORTCUTCOLOR") (area . "sysvar") (profile . BRICSCAD))
   '(type (getvar "CMDLINEOPTIONSHORTCUTCOLOR"))
   'str)
-
-(deftest "sysvar-cmdlineoptionshortcutcolor-getvar-default"
-  '((operator . "CMDLINEOPTIONSHORTCUTCOLOR") (area . "sysvar") (profile . BRICSCAD))
-  '(getvar "CMDLINEOPTIONSHORTCUTCOLOR")
-  "RGB:255,187,0")
 
 (deftest "sysvar-cmdlineuseminiframe-getvar-type"
   '((operator . "CMDLINEUSEMINIFRAME") (area . "sysvar") (profile . BRICSCAD))
@@ -3171,11 +3121,6 @@
   '((operator . "DEFPLSTYLE") (area . "sysvar") (profile . STRICT))
   '(type (getvar "DEFPLSTYLE"))
   'str)
-
-(deftest "sysvar-defplstyle-getvar-default"
-  '((operator . "DEFPLSTYLE") (area . "sysvar") (profile . STRICT))
-  '(getvar "DEFPLSTYLE")
-  "ByLayer")
 
 (deftest "sysvar-deletetool-getvar-type"
   '((operator . "DELETETOOL") (area . "sysvar") (profile . BRICSCAD))
@@ -5857,30 +5802,15 @@
   '(type (getvar "GRADIENTCOLORBOTTOM"))
   'str)
 
-(deftest "sysvar-gradientcolorbottom-getvar-default"
-  '((operator . "GRADIENTCOLORBOTTOM") (area . "sysvar") (profile . BRICSCAD))
-  '(getvar "GRADIENTCOLORBOTTOM")
-  "RGB:210,210,210")
-
 (deftest "sysvar-gradientcolormiddle-getvar-type"
   '((operator . "GRADIENTCOLORMIDDLE") (area . "sysvar") (profile . BRICSCAD))
   '(type (getvar "GRADIENTCOLORMIDDLE"))
   'str)
 
-(deftest "sysvar-gradientcolormiddle-getvar-default"
-  '((operator . "GRADIENTCOLORMIDDLE") (area . "sysvar") (profile . BRICSCAD))
-  '(getvar "GRADIENTCOLORMIDDLE")
-  "RGB:250,250,250")
-
 (deftest "sysvar-gradientcolortop-getvar-type"
   '((operator . "GRADIENTCOLORTOP") (area . "sysvar") (profile . BRICSCAD))
   '(type (getvar "GRADIENTCOLORTOP"))
   'str)
-
-(deftest "sysvar-gradientcolortop-getvar-default"
-  '((operator . "GRADIENTCOLORTOP") (area . "sysvar") (profile . BRICSCAD))
-  '(getvar "GRADIENTCOLORTOP")
-  "White")
 
 (deftest "sysvar-gradientmode-getvar-type"
   '((operator . "GRADIENTMODE") (area . "sysvar") (profile . BRICSCAD))
@@ -6222,50 +6152,25 @@
   '(type (getvar "HORIZONBKG_GROUNDHORIZON"))
   'str)
 
-(deftest "sysvar-horizonbkg_groundhorizon-getvar-default"
-  '((operator . "HORIZONBKG_GROUNDHORIZON") (area . "sysvar") (profile . STRICT))
-  '(getvar "HORIZONBKG_GROUNDHORIZON")
-  "RGB:67,74,80")
-
 (deftest "sysvar-horizonbkg_groundorigin-getvar-type"
   '((operator . "HORIZONBKG_GROUNDORIGIN") (area . "sysvar") (profile . STRICT))
   '(type (getvar "HORIZONBKG_GROUNDORIGIN"))
   'str)
-
-(deftest "sysvar-horizonbkg_groundorigin-getvar-default"
-  '((operator . "HORIZONBKG_GROUNDORIGIN") (area . "sysvar") (profile . STRICT))
-  '(getvar "HORIZONBKG_GROUNDORIGIN")
-  "RGB:95,103,112")
 
 (deftest "sysvar-horizonbkg_skyhigh-getvar-type"
   '((operator . "HORIZONBKG_SKYHIGH") (area . "sysvar") (profile . STRICT))
   '(type (getvar "HORIZONBKG_SKYHIGH"))
   'str)
 
-(deftest "sysvar-horizonbkg_skyhigh-getvar-default"
-  '((operator . "HORIZONBKG_SKYHIGH") (area . "sysvar") (profile . STRICT))
-  '(getvar "HORIZONBKG_SKYHIGH")
-  "RGB:204,229,234")
-
 (deftest "sysvar-horizonbkg_skyhorizon-getvar-type"
   '((operator . "HORIZONBKG_SKYHORIZON") (area . "sysvar") (profile . STRICT))
   '(type (getvar "HORIZONBKG_SKYHORIZON"))
   'str)
 
-(deftest "sysvar-horizonbkg_skyhorizon-getvar-default"
-  '((operator . "HORIZONBKG_SKYHORIZON") (area . "sysvar") (profile . STRICT))
-  '(getvar "HORIZONBKG_SKYHORIZON")
-  "RGB:238,248,250")
-
 (deftest "sysvar-horizonbkg_skylow-getvar-type"
   '((operator . "HORIZONBKG_SKYLOW") (area . "sysvar") (profile . STRICT))
   '(type (getvar "HORIZONBKG_SKYLOW"))
   'str)
-
-(deftest "sysvar-horizonbkg_skylow-getvar-default"
-  '((operator . "HORIZONBKG_SKYLOW") (area . "sysvar") (profile . STRICT))
-  '(getvar "HORIZONBKG_SKYLOW")
-  "RGB:238,248,250")
 
 (deftest "sysvar-hotkeyassistant-getvar-type"
   '((operator . "HOTKEYASSISTANT") (area . "sysvar") (profile . BRICSCAD))
@@ -10552,11 +10457,6 @@
   '(type (getvar "REDHILITEFULL_EDGE_COLOR"))
   'str)
 
-(deftest "sysvar-redhilitefull_edge_color-getvar-default"
-  '((operator . "REDHILITEFULL_EDGE_COLOR") (area . "sysvar") (profile . BRICSCAD))
-  '(getvar "REDHILITEFULL_EDGE_COLOR")
-  "0, 122, 255 (Settings dialog) #007AFF (Command line)")
-
 (deftest "sysvar-redhilitefull_edge_showhidden-getvar-type"
   '((operator . "REDHILITEFULL_EDGE_SHOWHIDDEN") (area . "sysvar") (profile . BRICSCAD))
   '(type (getvar "REDHILITEFULL_EDGE_SHOWHIDDEN"))
@@ -10617,11 +10517,6 @@
   '(type (getvar "REDHILITEPARTIAL_SELECTEDEDGEGLOW_COLOR"))
   'str)
 
-(deftest "sysvar-redhilitepartial_selectededgeglow_color-getvar-default"
-  '((operator . "REDHILITEPARTIAL_SELECTEDEDGEGLOW_COLOR") (area . "sysvar") (profile . BRICSCAD))
-  '(getvar "REDHILITEPARTIAL_SELECTEDEDGEGLOW_COLOR")
-  "White (Settings dialog) #FFFFFF (Command line)")
-
 (deftest "sysvar-redhilitepartial_selectededgeglow_smoothing-getvar-type"
   '((operator . "REDHILITEPARTIAL_SELECTEDEDGEGLOW_SMOOTHING") (area . "sysvar") (profile . BRICSCAD))
   '(type (getvar "REDHILITEPARTIAL_SELECTEDEDGEGLOW_SMOOTHING"))
@@ -10656,11 +10551,6 @@
   '((operator . "REDHILITEPARTIAL_SELECTEDEDGE_COLOR") (area . "sysvar") (profile . BRICSCAD))
   '(type (getvar "REDHILITEPARTIAL_SELECTEDEDGE_COLOR"))
   'str)
-
-(deftest "sysvar-redhilitepartial_selectededge_color-getvar-default"
-  '((operator . "REDHILITEPARTIAL_SELECTEDEDGE_COLOR") (area . "sysvar") (profile . BRICSCAD))
-  '(getvar "REDHILITEPARTIAL_SELECTEDEDGE_COLOR")
-  "255, 128, 0 (Settings dialog) #FF8000 (Command line)")
 
 (deftest "sysvar-redhilitepartial_selectededge_showglow-getvar-type"
   '((operator . "REDHILITEPARTIAL_SELECTEDEDGE_SHOWGLOW") (area . "sysvar") (profile . BRICSCAD))
@@ -10756,11 +10646,6 @@
   '((operator . "REDHILITE_HIDDENEDGE_COLOR") (area . "sysvar") (profile . BRICSCAD))
   '(type (getvar "REDHILITE_HIDDENEDGE_COLOR"))
   'str)
-
-(deftest "sysvar-redhilite_hiddenedge_color-getvar-default"
-  '((operator . "REDHILITE_HIDDENEDGE_COLOR") (area . "sysvar") (profile . BRICSCAD))
-  '(getvar "REDHILITE_HIDDENEDGE_COLOR")
-  "White (Settings dialog) #FFFFFF (Command line)")
 
 (deftest "sysvar-redsdklinesmoothing-getvar-type"
   '((operator . "REDSDKLINESMOOTHING") (area . "sysvar") (profile . BRICSCAD))
@@ -11291,11 +11176,6 @@
   '((operator . "RULERTEXTCOLOR") (area . "sysvar") (profile . STRICT))
   '(type (getvar "RULERTEXTCOLOR"))
   'str)
-
-(deftest "sysvar-rulertextcolor-getvar-default"
-  '((operator . "RULERTEXTCOLOR") (area . "sysvar") (profile . STRICT))
-  '(getvar "RULERTEXTCOLOR")
-  "#c8c8c8")
 
 (deftest "sysvar-runaslevel-getvar-type"
   '((operator . "RUNASLEVEL") (area . "sysvar") (profile . BRICSCAD))
