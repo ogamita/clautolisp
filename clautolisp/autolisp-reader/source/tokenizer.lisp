@@ -167,23 +167,34 @@ into LF, and keeps a lone CR for SCAN-STRING-LITERAL to decide on."
 ;;; that overflows is inf.0 / -inf.0 on AutoCAD 2022 and BricsCAD V25 / V26 /
 ;;; V27 -- (exp 1000), (atof "1e999"), (read "1e999") -- not an error.
 
+;;; The infinities are held in variables, not written as constants in the
+;;; functions below: from a constant SBCL 2.2 derives the type
+;;; (DOUBLE-FLOAT +inf +inf), which its own type check then refuses the
+;;; infinity itself ("+inf is not of type (OR (DOUBLE-FLOAT -inf -inf)
+;;; (DOUBLE-FLOAT +inf +inf))"; the CI image's SBCL 2.2.9).
+(defvar *autolisp-positive-infinity*
+  #+sbcl sb-ext:double-float-positive-infinity
+  #+ccl ccl::double-float-positive-infinity
+  #+ecl ext:double-float-positive-infinity
+  #-(or sbcl ccl ecl) nil)
+
+(defvar *autolisp-negative-infinity*
+  #+sbcl sb-ext:double-float-negative-infinity
+  #+ccl ccl::double-float-negative-infinity
+  #+ecl ext:double-float-negative-infinity
+  #-(or sbcl ccl ecl) nil)
+
 (defun autolisp-infinity (&optional negativep)
   "The double-float infinity, negative when NEGATIVEP."
-  (if negativep
-      #+sbcl sb-ext:double-float-negative-infinity
-      #+ccl ccl::double-float-negative-infinity
-      #+ecl ext:double-float-negative-infinity
-      #-(or sbcl ccl ecl) (error "No double-float infinity on this implementation.")
-      #+sbcl sb-ext:double-float-positive-infinity
-      #+ccl ccl::double-float-positive-infinity
-      #+ecl ext:double-float-positive-infinity
-      #-(or sbcl ccl ecl) (error "No double-float infinity on this implementation.")))
+  (or (if negativep *autolisp-negative-infinity* *autolisp-positive-infinity*)
+      (error "No double-float infinity on this implementation.")))
 
 (defun autolisp-infinity-p (object)
   "True when OBJECT is a double-float infinity."
   (and (typep object 'double-float)
-       (or (= object (autolisp-infinity nil))
-           (= object (autolisp-infinity t)))))
+       *autolisp-positive-infinity*
+       (or (= object *autolisp-positive-infinity*)
+           (= object *autolisp-negative-infinity*))))
 
 (defun %overflowed-real-lexeme (lexeme)
   "The value of the real LEXEME the host could not represent: an infinity of

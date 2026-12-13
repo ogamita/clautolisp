@@ -99616,8 +99616,9 @@ also exists in Korean, Chinese, Russian, Czech, Hungarian and Polish,
 the Bricsys one in neither Korean nor Chinese; Autodesk publishes no
 Dutch or Turkish reference. AutoCAD's command list is its 2026
 reference's: a command new in 2027 is missing. The Japanese AutoCAD
-reference writes each keyword with its abbreviation (~通過点(T)~),
-which ~clal-international-option-keyword~ does not use, the entry being
+reference writes each keyword followed by its abbreviation in
+parentheses (OFFSET's Through: the Japanese word, then ~(T)~), which
+~clal-international-option-keyword~ does not use, the entry being
 :DOCUMENTED.
 
 *** Availability
