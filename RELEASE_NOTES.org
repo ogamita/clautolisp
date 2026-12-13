@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.72 / alfe 2.4.72 /
-read-autolisp 2.4.72). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.73 / alfe 2.4.73 /
+read-autolisp 2.4.73). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -225,6 +225,10 @@ one table per locale and product (en_US, and fr_FR for AutoCAD and
 BricsCAD). New =clal-command-alias=, =clal-command-aliases=,
 =clal-read-pgp= and =clal-load-pgp= (read or install a =.pgp= alias
 file, like REINIT).
+2.4.73: the alias tables follow the dialect version (the greatest
+measured version not above it), and cover AutoCAD 2022, 2026 and 2027
+(de_DE, en_US, es_ES, fr_FR, it_IT, ja_JP, ko_KR, zh_CN) and BricsCAD
+V25 and V27.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

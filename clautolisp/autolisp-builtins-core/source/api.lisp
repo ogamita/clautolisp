@@ -7274,7 +7274,9 @@ taking its later definition."
 
 (defun %pgp-file-text (path)
   "The text of the .pgp file PATH: UTF-16 after its BOM, otherwise UTF-8
-(BOM or not), a file that is not UTF-8 read as windows-1252."
+(BOM or not), a file that is not UTF-8 read in the platform's code page --
+MacRoman on macOS (AutoCAD for Mac's French acad.pgp), windows-1252
+elsewhere; the platform is the dialect's, else the system's."
   (let ((octets (with-open-file (in path :element-type '(unsigned-byte 8))
                   (let ((buffer (make-array (file-length in)
                                             :element-type '(unsigned-byte 8))))
@@ -7288,7 +7290,12 @@ taking its later definition."
          (babel:octets-to-string octets :start 2 :encoding :utf-16be :errorp nil))
         (t
          (clautolisp.autolisp-reader.internal::decode-autocad-source-octets
-          octets :unicode))))))
+          octets (list :utf-8-or (if (eq :macos (%pgp-platform)) :mac-roman :cp1252))))))))
+
+(defun %pgp-platform ()
+  (or (ignore-errors
+       (clautolisp.autolisp-reader:autolisp-dialect-platform (current-evaluation-dialect)))
+      (if (uiop:os-macosx-p) :macos :other)))
 
 (defun %resolve-pgp-file (filename operator)
   "The file FILENAME names, found as FINDFILE finds it (the support and

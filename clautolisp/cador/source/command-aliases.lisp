@@ -11,12 +11,14 @@
 ;;;; here at compile time (a test checks the two are identical).
 ;;;;
 ;;;; The session's table is the one of its locale (LC_ALL / LC_MESSAGES /
-;;;; LANG, "fr_FR", else the first table of the language "fr") and of the
-;;;; dialect's product (AutoCAD's for the non-vendor dialects); a locale
-;;;; with no table of that product takes the other product's, a locale
-;;;; with no table at all en_US's. CLAL-LOAD-PGP replaces it for the
-;;;; session with the aliases of a .pgp file; (CLAL-LOAD-PGP nil) puts the
-;;;; specified one back.
+;;;; LANG, "fr_FR", else the first table of the language "fr"), of the
+;;;; dialect's product (AutoCAD's for the non-vendor dialects) and of the
+;;;; dialect's version: the greatest version of the file not above it (the
+;;;; first one when they all are), the last one when the dialect has no
+;;;; version. A locale with no table of that product takes the other
+;;;; product's latest, a locale with no table at all en_US's.
+;;;; CLAL-LOAD-PGP replaces it for the session with the aliases of a .pgp
+;;;; file; (CLAL-LOAD-PGP nil) puts the specified one back.
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
   (defun %read-alias-tables (path)
@@ -27,7 +29,7 @@
 
 (defmacro %embed-alias-tables (file)
   "The alias tables of FILE (relative to this source file), read at compile
-time: ((LOCALE (PRODUCT (ALIAS . COMMAND) ...) ...) ...)."
+time: ((LOCALE (PRODUCT (VERSION (ALIAS . COMMAND) ...) ...) ...) ...)."
   (let* ((here (or *compile-file-truename* *load-truename*))
          (path (merge-pathnames file here)))
     ;; install-libraries-omits-runtime-data-files: refuse to compile an
@@ -42,7 +44,7 @@ time: ((LOCALE (PRODUCT (ALIAS . COMMAND) ...) ...) ...)."
   "The specified keyboard command aliases, per locale and product.")
 
 (defun %alias-locale-tables (locale)
-  "The (PRODUCT . ALIST) list of LOCALE (\"fr_FR\", or a language \"fr\"):
+  "The (PRODUCT (VERSION . ALIST) ...) list of LOCALE (\"fr_FR\", or a language \"fr\"):
 its own, else the first locale of its language, else en_US's."
   (flet ((exact (name) (cdr (assoc name *command-alias-tables* :test #'string-equal))))
     (or (and locale (exact locale))
@@ -55,22 +57,41 @@ its own, else the first locale of its language, else en_US's."
                               *command-alias-tables*))))
         (exact "en_US"))))
 
-(defun cador-command-alias-table (product locale)
+(defun %alias-version-table (versions version)
+  "Of VERSIONS, ((VERSION . ALIST) ...) ascending, the ALIST of the greatest
+VERSION not above VERSION; the first when all are above it; the last when
+VERSION is NIL."
+  (cdr (if version
+           (or (car (last (remove-if (lambda (entry) (> (car entry) version))
+                                     versions)))
+               (first versions))
+           (car (last versions)))))
+
+(defun cador-command-alias-table (product locale &optional version)
   "The specified (ALIAS . COMMAND) table of PRODUCT (:AUTOCAD / :BRICSCAD)
-under LOCALE (\"fr_FR\", or NIL): PRODUCT's table of the locale, else the
-locale's other product's (see above)."
-  (let ((tables (%alias-locale-tables locale)))
-    (or (cdr (assoc product tables))
-        (cdr (first tables)))))
+VERSION (2022, 27, or NIL: the latest) under LOCALE (\"fr_FR\", or NIL):
+PRODUCT's table of the locale for VERSION, else the latest table of the
+locale's other product (see above)."
+  (let* ((tables (%alias-locale-tables locale))
+         (own (assoc product tables)))
+    (if own
+        (%alias-version-table (cdr own) version)
+        (%alias-version-table (cdr (first tables)) nil))))
 
 (defun %session-alias-product ()
   (if (eq (%current-product) :bricscad) :bricscad :autocad))
+
+(defun %session-alias-version ()
+  (let ((dialect (ignore-errors (clautolisp.autolisp-runtime:current-evaluation-dialect))))
+    (and dialect
+         (ignore-errors (clautolisp.autolisp-reader:autolisp-dialect-version dialect)))))
 
 (defmethod host-command-aliases ((host cador))
   (let ((installed (cador-session-command-aliases host)))
     (if (eq installed :specified)
         (cador-command-alias-table (%session-alias-product)
-                                   (%locale-language-territory))
+                                   (%locale-language-territory)
+                                   (%session-alias-version))
         installed)))
 
 (defmethod (setf host-command-aliases) (aliases (host cador))

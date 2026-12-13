@@ -12491,8 +12491,8 @@ clautolisp Extension Function
 *** Description
 Return the command the keyboard alias ~alias~ stands for in the
 session: the session's alias table (Commands, Keyboard command aliases),
-the specified one of its locale and product unless ~clal-load-pgp~
-installed another.
+the specified one of its locale, product and version unless
+~clal-load-pgp~ installed another.
 
 *** Return Values
 A string, the command as named in the session's locale, or ~nil~ when
@@ -12502,7 +12502,7 @@ A string, the command as named in the session's locale, or ~nil~ when
 None.
 
 *** Affected By
-- The session's locale and dialect product; ~clal-load-pgp~.
+- The session's locale, dialect product and version; ~clal-load-pgp~.
 
 *** Exceptional Situations
 - ~:invalid-argument~ when ~alias~ is not a string.
@@ -12557,14 +12557,14 @@ A fresh list of ~("ALIAS" . "COMMAND")~ dotted pairs of strings.
 None.
 
 *** Affected By
-- The session's locale and dialect product; ~clal-load-pgp~.
+- The session's locale, dialect product and version; ~clal-load-pgp~.
 
 *** Exceptional Situations
 - A host backend that keeps no alias table (NullHost): ~nil~.
 
 *** Examples
 #+begin_example
-(length (clal-command-aliases))          ; en_US
+(length (clal-command-aliases))          ; en_US, bricscad-v27
 => 376
 (assoc "L" (clal-command-aliases))       ; fr_FR
 => ("L" . "LIGNE")
@@ -12601,7 +12601,9 @@ Read the command aliases the alias file defines, by the rules of
 Commands, Keyboard command aliases: the ~ALIAS,*COMMAND~ lines count,
 an alias defined twice takes its later definition. The file is read as
 UTF-16 after a UTF-16 BOM, otherwise as UTF-8 (with or without a BOM),
-and as windows-1252 when it is not UTF-8.
+and, when it is not UTF-8, in the platform's code page: MacRoman on
+macOS (AutoCAD for Mac's French ~acad.pgp~), windows-1252 elsewhere --
+the platform being the dialect's, else the system's.
 
 *** Return Values
 A list of ~("ALIAS" . "COMMAND")~ dotted pairs of upper-case strings, in
@@ -12657,8 +12659,8 @@ clautolisp Extension Function
 *** Description
 Make the aliases of the alias file the session's, as the products'
 REINIT reloads their alias file. Without ~filename~ (or with ~nil~),
-put back the specified table of the session's locale and product
-(Commands, Keyboard command aliases).
+put back the specified table of the session's locale, product and
+version (Commands, Keyboard command aliases).
 
 *** Return Values
 The number of aliases the session now has; ~nil~ when there is no such
@@ -12683,8 +12685,8 @@ with none.
 => 2
 (clal-command-alias "zz")
 => "PAN"
-(clal-load-pgp)                  ; back to the specified table (en_US)
-=> 376
+(clal-load-pgp)                  ; back to the specified table
+=> 376                           ; (en_US, bricscad-v27)
 (clal-load-pgp "no-such-file")
 => nil
 #+end_example
@@ -99305,21 +99307,30 @@ alias is normally not ~_~-prefixed, but nothing forbids it: AutoCAD
 2022's French ~acad.pgp~ defines ~_BMAKE~ (BMAKE being the former
 international name of BLOCK) for BLOC.
 
-The aliases are part of this specification. The table of each locale
-and product is the normative data file
+The aliases are part of this specification. The table of each locale,
+product and product version is the normative data file
 ~autolisp-spec/documentation/aliases.sexp~:
 
 #+begin_example
-((LOCALE (PRODUCT (ALIAS . COMMAND) ...) ...) ...)
+((LOCALE (PRODUCT (VERSION (ALIAS . COMMAND) ...) ...) ...) ...)
 
-(("en_US" (:BRICSCAD ("-LA" . "-LAYER") ... ("L" . "LINE") ...))
- ("fr_FR" (:AUTOCAD  ... ("CL" . "TRAITAXE") ... ("L" . "LIGNE") ...)
-          (:BRICSCAD ... ("CL" . "COULEUR")  ... ("L" . "LIGNE") ...)))
+(("en_US" (:AUTOCAD  (2026 ... ("CL" . "COMMANDLINE") ... ("L" . "LINE") ...)
+                     (2027 ...))
+          (:BRICSCAD (27 ... ("CL" . "CENTERLINE") ... ("L" . "LINE") ...)))
+ ("fr_FR" (:AUTOCAD  (2022 ... ("CL" . "TRAITAXE") ... ("L" . "LIGNE") ...)
+                     (2026 ... ("CL" . "COULEUR") ...)
+                     (2027 ...))
+          (:BRICSCAD (25 ... ("VU" . "VUES") ...)
+                     (27 ... ("VU" . "VUE") ...)))
+ ...)
 #+end_example
 
 - ~LOCALE~ is a locale string (~"fr_FR"~), ~PRODUCT~ ~:AUTOCAD~ or
-  ~:BRICSCAD~; ~ALIAS~ and ~COMMAND~ are upper-case strings without
-  blanks or commas.
+  ~:BRICSCAD~, ~VERSION~ the product's dialect version (AutoCAD: the
+  year, 2022; BricsCAD: the major version, 27), ascending; ~ALIAS~ and
+  ~COMMAND~ are upper-case strings without blanks or commas.
+- A version is listed only when its table differs from the previous
+  version's: a version that changed nothing needs no copy.
 - A table is read off the alias file the product ships for that locale
   (AutoCAD's ~acad.pgp~, BricsCAD's ~default.pgp~) by
   ~scripts/pgp-to-aliases-sexp.py~. Only the command aliases count: a
@@ -99335,26 +99346,40 @@ and product is the normative data file
   its language; failing that, en_US's. Within the locale, the table is
   the one of the dialect's product, AutoCAD's for the non-vendor
   dialects. A locale with no table for that product takes the other
-  product's.
+  product's latest.
+- Within the product, the table is the one of the greatest ~VERSION~ not
+  strictly greater than the dialect's version: ~bricscad-v26~ takes the
+  V25 table, ~autocad-2025~ the 2022 one. A dialect with no version
+  (strict, clautolisp, lax) takes the last one. A dialect older than
+  every listed version takes the first one.
 - ~clal-load-pgp~ replaces the session's table with the aliases of a
   ~.pgp~ file, as the products' REINIT reloads their alias file;
   ~clal-read-pgp~ reads one without installing it.
 
-The tables measured so far (2026-12-13):
+The tables measured so far (2026-12-13), each read off the files the
+installation ships (the CAD itself need not run):
 
-| Locale | Product  | Source                                  | Aliases |
-|--------+----------+-----------------------------------------+---------|
-| en_US  | BricsCAD | V27 en_US ~default.pgp~ (Windows)       |     376 |
-| fr_FR  | AutoCAD  | 2022 fr-FR ~acad.pgp~ (Windows)         |     398 |
-| fr_FR  | BricsCAD | V27 fr_FR ~default.pgp~ (Windows)       |     367 |
+| Locale                    | Product  | Versions   | Source                                   |
+|---------------------------+----------+------------+------------------------------------------|
+| fr_FR                     | AutoCAD  | 2022       | 2022 fr-FR ~acad.pgp~ (Windows)          |
+| de_DE, en_US, es_ES,      | AutoCAD  | 2026, 2027 | AutoCAD for Mac ~Support/@ll@/acad.pgp~  |
+| fr_FR, it_IT, ja_JP,      |          |            |                                          |
+| ko_KR, zh_CN              |          |            |                                          |
+| fr_FR                     | BricsCAD | 25, 27     | V25 / V27 fr_FR ~default.pgp~ (Windows)  |
+| en_US                     | BricsCAD | 27         | V27 en_US ~default.pgp~ (Windows)        |
 
-AutoCAD's en_US table is not measured yet, so it is BricsCAD's.
-The tables do vary with the version and the platform. BricsCAD V25 fr_FR
-had 332 aliases: V27 removed 22 of them, added 57, and pointed 24 at
-renamed commands (~VU~: VUES, then VUE). BricsCAD on macOS lacks the two
-Windows-only aliases ~CO~ (COLLAGSPEC) and ~VBA~ (V26 fr_FR, which
-still has V25's ~PARDEC~ and ~PAREDEC~). The table records the latest
-measured version on Windows.
+AutoCAD's Japanese, Korean and Chinese files are its English table
+(English command names). The tables do vary with the version: AutoCAD
+2027 adds aliases to 2026 in every language (fr_FR ~DETECTION~ for
+DETECTERBLOC), and BricsCAD V27 fr_FR removed 22 of V25's 332 aliases,
+added 57, and pointed 24 at renamed commands (~VU~: VUES, then VUE).
+They also vary with the platform, which the table does not distinguish:
+AutoCAD 2022 (Windows) and 2026 (macOS) fr_FR differ in more than
+their versions (~CL~: TRAITAXE on Windows, there being a centre-line
+command; COULEUR on the Mac), and BricsCAD on macOS lacks the two
+Windows-only aliases ~CO~ (COLLAGSPEC) and ~VBA~. AutoCAD for Mac's
+French ~acad.pgp~ is MacRoman, not UTF-8 (its accents are in comments
+only).
 
 *** Availability
 The ~Compatibility~ row records whether the command is present in

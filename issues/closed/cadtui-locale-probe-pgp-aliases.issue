@@ -70,3 +70,27 @@ that read .pgp files.
 
 Follow-up: issues/open/deferred-aliases-more-locales.issue (other
 locales, AutoCAD en_US, whether (command "L" ...) takes aliases).
+
+* Addendum (2026-12-13, clautolisp 2.4.73) -- versions, more locales
+
+pjb: read the .pgp of the two AutoCAD versions on thalassa (no licence
+needed to read files) and BricsCAD V25 fr_FR on PF5S26BT, and select the
+aliases by dialect version: the greatest version in aliases.sexp not
+strictly above the one asked, the last one when no version is given.
+
+- aliases.sexp is now ((LOCALE (PRODUCT (VERSION (ALIAS . COMMAND) ...)
+  ...) ...) ...); a version is listed only when its table differs from
+  the previous one (all measured versions differ).
+- New tables: AutoCAD 2026 and 2027 for Mac, Support/@ll@/acad.pgp in 8
+  languages (de_DE en_US es_ES fr_FR it_IT ja_JP ko_KR zh_CN; ja / ko /
+  zh_CN are the English table); BricsCAD V25 fr_FR (Windows).
+- cador: CADOR-COMMAND-ALIAS-TABLE takes the version; the session's is
+  the dialect version (bricscad-v26 -> V25's table, autocad-2022 en_US
+  -> the first, 2026; strict -> the last).
+- AutoCAD for Mac's French acad.pgp is MacRoman: the generator falls back
+  utf-8 -> cp1252 -> mac_roman; CLAL-READ-PGP falls back on the platform's
+  code page (MacRoman on macOS, the dialect's platform else the system's).
+- Measured: English acad.pgp defines CL twice (CENTERLINE, then
+  COMMANDLINE) -- under the later-wins rule CL is COMMANDLINE in AutoCAD
+  English; to confirm with item 4 of the follow-up.
+

@@ -1378,9 +1378,9 @@ needs the compiler, which the test image loads)."
                  (%pgp-pairs (clautolisp.autolisp-builtins-core::builtin-clal-read-pgp
                           (%pgp-string (namestring (make-pathname :type nil :defaults path))))))))))
 
-(test clal-read-pgp-decodes-utf-16-and-windows-1252
+(test clal-read-pgp-decodes-utf-16-and-the-platform-code-page
   (setup-cador-context)
-  ;; "É,*ÉTIRER" in UTF-16LE with its BOM, and in windows-1252 (#xC9)
+  ;; "É,*ÉTIRER" in UTF-16LE with its BOM, and in 8 bits (#xC9)
   (let ((text (format nil "~C,*~CTIRER~%" (code-char 201) (code-char 201))))
     (with-pgp-file (path (append '(#xFF #xFE)
                                  (loop for c across text
@@ -1390,11 +1390,15 @@ needs the compiler, which the test image loads)."
                              (format nil "~CTIRER" (code-char 201))))
                  (%pgp-pairs (clautolisp.autolisp-builtins-core::builtin-clal-read-pgp
                           (%pgp-string (namestring path)))))))
+    ;; the 8-bit file reads in the platform's code page: #xC9 is É in
+    ;; windows-1252, an ellipsis in MacRoman (on macOS)
     (with-pgp-file (path (map 'list #'char-code text))
-      (is (equal (list (cons (string (code-char 201))
-                             (format nil "~CTIRER" (code-char 201))))
-                 (%pgp-pairs (clautolisp.autolisp-builtins-core::builtin-clal-read-pgp
-                          (%pgp-string (namestring path)))))))))
+      (let ((c9 (if (eq :macos (clautolisp.autolisp-builtins-core::%pgp-platform))
+                    (code-char #x2026)
+                    (code-char 201))))
+        (is (equal (list (cons (string c9) (format nil "~CTIRER" c9)))
+                   (%pgp-pairs (clautolisp.autolisp-builtins-core::builtin-clal-read-pgp
+                                (%pgp-string (namestring path))))))))))
 
 (test clal-read-pgp-answers-nil-without-a-file
   (setup-cador-context)

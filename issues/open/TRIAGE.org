@@ -441,8 +441,9 @@ headless):
   cad-tagged probe jobs mirroring the alfe CAD probe pattern.
 - DONE =cadtui-locale-probe-pgp-aliases= — 2026-12-13, clautolisp 2.4.72 : décision
   pjb, les alias font partie du langage spécifié : aliases.sexp (spec, par locale et
-  par produit : en_US BricsCAD V27, fr_FR AutoCAD 2022 + BricsCAD V27), lu par
-  l'hôte ; CLAL-READ-PGP / CLAL-LOAD-PGP / CLAL-COMMAND-ALIAS(ES). Suite :
+  par produit et par version (2.4.73 : AutoCAD 2022/2026/2027 en 8 langues,
+  BricsCAD V25/V27), lu par l'hôte ; CLAL-READ-PGP / CLAL-LOAD-PGP /
+  CLAL-COMMAND-ALIAS(ES). Suite :
   deferred-aliases-more-locales. issues/closed/
 - PARTIAL =cadtui-locale-option-keywords= — P3/machine: harvest localised command
   option keywords + abbreviations (hardest; narrow to common commands first).
