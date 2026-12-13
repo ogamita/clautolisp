@@ -2239,6 +2239,7 @@ plan.
   :version     "1.0.0"                 ; string, shown by --list-plugins
   :description "one line"
   :applies-to  (:bricscad :autocad)    ; or :all (the default)
+  :requires-alfe ("2.4" "3")           ; optional: "MIN", or ("MIN" "BELOW")
   :priority    0                       ; lower runs first; ties: load order
   :options     (OPTION-SPEC ...))
 #+end_src
@@ -2249,6 +2250,14 @@ reload a plug-in; two /files/ of the same name are never both loaded.
 =:applies-to= lists the backends (=:clautolisp=, =:bricscad=, =:autocad=)
 whose runs the plug-in's hooks are called for; the plug-in is still
 loaded, and its options still parse, under any backend.
+
+=:requires-alfe= says which alfe versions the plug-in works with: ="MIN"=
+means that version or later, =("MIN" "BELOW")= also excludes =BELOW= and
+later. An alfe outside the range does not register the plug-in: it is
+skipped with a warning naming the range and the running version, and
+=--list-plugins= shows it =FAILED= with the same reason. A development
+build whose version is not a dotted number loads it anyway. Without
+=:requires-alfe= nothing is checked.
 
 *** Options a plug-in defines
 

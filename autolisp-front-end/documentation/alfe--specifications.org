@@ -1599,6 +1599,7 @@ package =ALFE.PLUGIN=.
   :version     "1.0.0"          ; string, shown by --list-plugins
   :description "one line"
   :applies-to  (:bricscad :autocad)   ; or :all (default)
+  :requires-alfe ("2.4" "3")    ; optional: "MIN" or ("MIN" "BELOW")
   :priority    0                ; lower runs first; ties: load order
   :options     (OPTION-SPEC ...))
 #+end_src
@@ -1607,8 +1608,11 @@ NAME is a string (a symbol or keyword is downcased). Registering a name
 already registered replaces the earlier registration (this is how tests
 reload a plug-in); two /files/ of the same name are never both loaded.
 Registration fails — and the plug-in is skipped — when NAME does not match
-the file it was loaded from, an option violates the rules below, or a hook
-name is not in the catalogue (a plug-in written for another alfe version
+the file it was loaded from, the running alfe's version is outside
+=:requires-alfe= (="MIN"=: MIN or later; =("MIN" "BELOW")=: and below BELOW;
+dotted numbers, a missing number counting as 0; checked only when alfe loads
+the plug-in and knows its own dotted version), an option violates the rules
+below, or a hook name is not in the catalogue (a plug-in written for another alfe version
 finds out at load time, not at run time).
 
 =:applies-to= lists the backends (=:clautolisp=, =:bricscad=, =:autocad=) whose

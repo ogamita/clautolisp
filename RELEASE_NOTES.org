@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.90 / alfe 2.4.90 /
-read-autolisp 2.4.90). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.91 / alfe 2.4.91 /
+read-autolisp 2.4.91). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -293,6 +293,10 @@ or the file =$CLAUTOLISP_CFG_FILE= names (user manual, /Environment variables/).
 =STYLE=, =VPORT=, =DIMSTYLE=, =UCS=, =VIEW=, =APPID= with its
 =AcDbSymbolTableRecord= marker) add it to the table, where =tblsearch=,
 =tblnext= and =tblobjname= find it; it used to become an ordinary entity.
+2.4.91: an alfe plug-in can say which alfe versions it works with,
+=:requires-alfe "MIN"= or =("MIN" "BELOW")= in =define-plugin=; outside
+that range alfe skips it with a warning and =--list-plugins= says why
+(alfe user manual, /Registering: define-plugin/).
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
