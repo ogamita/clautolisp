@@ -5253,15 +5253,36 @@ COMMAND-S special forms and the VL-CMDF builtin."
        "No host backend is attached; COMMAND requires a CAD host."))
     (funcall router host tokens)))
 
-(defun eval-command-form (arguments context)
+(defun %command-nil-argument-cancels-p (values context)
+  "True when a NIL among the evaluated COMMAND arguments VALUES cancels the
+command instead of being an error: under a BricsCAD dialect. Measured on
+BricsCAD V27.1.07 en_US (deferred-error-catalogue-command, case 395):
+(command-s \"_LINE\" '(0 0) '(5 5) nil) and (command \"_LINE\" '(0 0) nil)
+return nil and create nothing; AutoCAD 2022 signals an error."
+  (and (member nil values)
+       (eq :bricscad
+           (ignore-errors
+            (clautolisp.autolisp-reader:autolisp-dialect-product
+             (current-evaluation-dialect context))))))
+
+(defun eval-command-form (arguments context &optional synchronous-p)
   ;; (command "._LINE" pt1 pt2 "") — evaluate every argument, then
   ;; send the normalized token sequence to the host command engine.
   ;; Returns nil (the documented COMMAND return-value rule).
   ;; (command) with no arguments sends the empty sequence — the
   ;; vendor-documented "cancel the current command" call.
-  (dispatch-autolisp-command
-   (mapcar (lambda (argument) (autolisp-eval argument context)) arguments)
-   context)
+  ;; Under BricsCAD a NIL argument sends none of the tokens and cancels
+  ;; the pending command; COMMAND then leaves ERRNO -3, COMMAND-S leaves
+  ;; it unchanged (%command-nil-argument-cancels-p).
+  (let ((values (mapcar (lambda (argument) (autolisp-eval argument context))
+                        arguments)))
+    (cond
+      ((%command-nil-argument-cancels-p values context)
+       (dispatch-autolisp-command '() context)
+       (unless synchronous-p
+         (set-autolisp-errno -3 context)))
+      (t
+       (dispatch-autolisp-command values context))))
   nil)
 
 (defun eval-command-s-form (arguments context)
@@ -5271,7 +5292,7 @@ COMMAND-S special forms and the VL-CMDF builtin."
   ;; unchanged; it exists so vendor code calling it runs. Returns
   ;; nil on success per Autodesk's page; failures surface as
   ;; runtime errors (the *error* channel).
-  (eval-command-form arguments context))
+  (eval-command-form arguments context t))
 
 (defun eval-progn-form (arguments context)
   (autolisp-eval-progn arguments context))

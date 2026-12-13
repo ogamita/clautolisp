@@ -106,3 +106,49 @@
             "~S ~A: ~S" dialect (car case) value)))
     (dolist (source '("(vl-acad-defun 'a 1)" "(vl-acad-defun)" "(vl-acad-undefun 'a 1)"))
       (is (%edge-error-message dialect source) "~S ~A" dialect source))))
+
+;;;; deferred-error-catalogue-command, case 395: a NIL argument to COMMAND /
+;;;; COMMAND-S. BricsCAD V27.1.07 en_US (2026-12-13): nothing is drawn, the
+;;;; value is nil, COMMAND leaves ERRNO -3 and COMMAND-S leaves it alone;
+;;;; AutoCAD 2022 signals an error.
+
+(defun %command-nil-run (dialect-name source)
+  "SOURCE's value under DIALECT-NAME, on a fresh cador host; an AutoLISP
+error comes back as (:ERROR message)."
+  (reset-autolisp-symbol-table)
+  (let ((*error-output* (make-broadcast-stream)))
+    (let ((value
+            (run-autolisp-string
+             (format nil "(setq r (vl-catch-all-apply (function (lambda () ~A)) nil))
+                          (if (vl-catch-all-error-p r) (list 'error (vl-catch-all-error-message r)) r)"
+                     source)
+             :setup-fn (lambda (context)
+                         (install-core-into context)
+                         (setf (clautolisp.autolisp-runtime.internal::runtime-session-host
+                                (clautolisp.autolisp-runtime:evaluation-context-session context))
+                               (clautolisp.cador:make-cador)))
+             :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect-name))))
+      (if (and (consp value)
+               (typep (first value) 'clautolisp.autolisp-runtime:autolisp-symbol)
+               (string= "ERROR" (clautolisp.autolisp-runtime:autolisp-symbol-name (first value))))
+          (list :error (clautolisp.autolisp-runtime:autolisp-string-value (second value)))
+          value))))
+
+(test command-nil-argument-cancels-under-bricscad
+  (flet ((drawn (dialect form)
+           ;; (ERRNO . whether an entity was made), or (:error message)
+           (%command-nil-run
+            dialect
+            (format nil "(progn (setvar \"ERRNO\" 0) ~A (cons (getvar \"ERRNO\") (if (entlast) 1 0)))"
+                    form))))
+    (dolist (dialect '(:bricscad-v25 :bricscad-v27))
+      (is (equal '(-3 . 0) (drawn dialect "(command \"_LINE\" '(0 0) '(5 5) nil)")) "~S" dialect)
+      (is (equal '(0 . 0) (drawn dialect "(command-s \"_LINE\" '(0 0) '(5 5) nil)")) "~S" dialect)
+      (is (equal '(0 . 0) (drawn dialect "(command-s \"_LINE\" '(0 0) nil)")) "~S" dialect)
+      (is (equal '(0 . 1) (drawn dialect "(command-s \"_LINE\" '(0 0) '(5 5) \"\")")) "~S" dialect))
+    (dolist (dialect '(:strict :autocad-2022))
+      (let ((value (drawn dialect "(command \"_LINE\" '(0 0) '(5 5) nil)")))
+        (is (and (consp value) (eq :error (first value))
+                 (search "COMMAND argument must be" (second value)))
+            "~S: ~S" dialect value))
+      (is (equal '(0 . 1) (drawn dialect "(command \"_LINE\" '(0 0) '(5 5) \"\")")) "~S" dialect))))
