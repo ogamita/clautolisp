@@ -12472,6 +12472,232 @@ command log (e.g. the bare NullHost).
 
 #+LATEX: \newpage
 
+** Function Entry: CLAL-COMMAND-ALIAS
+*** Name
+~clal-command-alias~
+
+*** Class
+clautolisp Extension Function
+
+*** Syntax
+#+begin_example
+(clal-command-alias alias)
+#+end_example
+
+*** Arguments and Values
+- ~alias~ -- string, a keyboard alias; compared case-insensitively,
+  surrounding blanks ignored.
+
+*** Description
+Return the command the keyboard alias ~alias~ stands for in the
+session: the session's alias table (Commands, Keyboard command aliases),
+the specified one of its locale and product unless ~clal-load-pgp~
+installed another.
+
+*** Return Values
+A string, the command as named in the session's locale, or ~nil~ when
+~alias~ is not an alias.
+
+*** Side Effects
+None.
+
+*** Affected By
+- The session's locale and dialect product; ~clal-load-pgp~.
+
+*** Exceptional Situations
+- ~:invalid-argument~ when ~alias~ is not a string.
+- A host backend that keeps no alias table (NullHost) knows no alias:
+  ~nil~.
+
+*** Examples
+#+begin_example
+(clal-command-alias "L")       ; en_US
+=> "LINE"
+(clal-command-alias "l")       ; fr_FR
+=> "LIGNE"
+(clal-command-alias "CL")      ; fr_FR, AutoCAD dialect
+=> "TRAITAXE"
+(clal-command-alias "CL")      ; fr_FR, BricsCAD dialect
+=> "COULEUR"
+(clal-command-alias "LINE")
+=> nil
+#+end_example
+
+*** Availability
+- clautolisp: documented (this entry); implemented since
+  clautolisp 2.4.72.
+- AutoCAD: NOT present.
+- BricsCAD: NOT present.
+
+*** Source Notes
+- clautolisp-only extension; see Commands, Keyboard command aliases.
+
+** Function Entry: CLAL-COMMAND-ALIASES
+*** Name
+~clal-command-aliases~
+
+*** Class
+clautolisp Extension Function
+
+*** Syntax
+#+begin_example
+(clal-command-aliases)
+#+end_example
+
+*** Arguments and Values
+None.
+
+*** Description
+Return the session's keyboard alias table (see ~clal-command-alias~).
+
+*** Return Values
+A fresh list of ~("ALIAS" . "COMMAND")~ dotted pairs of strings.
+
+*** Side Effects
+None.
+
+*** Affected By
+- The session's locale and dialect product; ~clal-load-pgp~.
+
+*** Exceptional Situations
+- A host backend that keeps no alias table (NullHost): ~nil~.
+
+*** Examples
+#+begin_example
+(length (clal-command-aliases))          ; en_US
+=> 376
+(assoc "L" (clal-command-aliases))       ; fr_FR
+=> ("L" . "LIGNE")
+#+end_example
+
+*** Availability
+- clautolisp: documented (this entry); implemented since
+  clautolisp 2.4.72.
+- AutoCAD: NOT present.
+- BricsCAD: NOT present.
+
+*** Source Notes
+- clautolisp-only extension; see Commands, Keyboard command aliases.
+
+** Function Entry: CLAL-READ-PGP
+*** Name
+~clal-read-pgp~
+
+*** Class
+clautolisp Extension Function
+
+*** Syntax
+#+begin_example
+(clal-read-pgp filename)
+#+end_example
+
+*** Arguments and Values
+- ~filename~ -- string naming a ~.pgp~ alias file, found as ~findfile~
+  finds a file (the support and trusted paths for a bare name); ~.pgp~
+  is assumed when it has no extension.
+
+*** Description
+Read the command aliases the alias file defines, by the rules of
+Commands, Keyboard command aliases: the ~ALIAS,*COMMAND~ lines count,
+an alias defined twice takes its later definition. The file is read as
+UTF-16 after a UTF-16 BOM, otherwise as UTF-8 (with or without a BOM),
+and as windows-1252 when it is not UTF-8.
+
+*** Return Values
+A list of ~("ALIAS" . "COMMAND")~ dotted pairs of upper-case strings, in
+the order of their first definition; ~nil~ when there is no such file
+(or it defines no alias).
+
+*** Side Effects
+None: the session's aliases are unchanged (see ~clal-load-pgp~).
+
+*** Affected By
+- The support and trusted paths, for a bare name.
+
+*** Exceptional Situations
+- ~:invalid-argument~ when ~filename~ is not a string.
+
+*** Examples
+#+begin_example
+;; my.pgp:   L,  *LINE
+;;           DEL, DEL, 8, File to delete: ,
+;;           zz, *zoom
+;;           ZZ, *PAN
+(clal-read-pgp "my")
+=> (("L" . "LINE") ("ZZ" . "PAN"))
+(clal-read-pgp "no-such-file")
+=> nil
+#+end_example
+
+*** Availability
+- clautolisp: documented (this entry); implemented since
+  clautolisp 2.4.72.
+- AutoCAD: NOT present.
+- BricsCAD: NOT present.
+
+*** Source Notes
+- clautolisp-only extension; see Commands, Keyboard command aliases.
+
+** Function Entry: CLAL-LOAD-PGP
+*** Name
+~clal-load-pgp~
+
+*** Class
+clautolisp Extension Function
+
+*** Syntax
+#+begin_example
+(clal-load-pgp [filename])
+#+end_example
+
+*** Arguments and Values
+- ~filename~ -- string naming a ~.pgp~ alias file, as for
+  ~clal-read-pgp~; omitted or ~nil~: none.
+
+*** Description
+Make the aliases of the alias file the session's, as the products'
+REINIT reloads their alias file. Without ~filename~ (or with ~nil~),
+put back the specified table of the session's locale and product
+(Commands, Keyboard command aliases).
+
+*** Return Values
+The number of aliases the session now has; ~nil~ when there is no such
+file, the session's aliases unchanged.
+
+*** Side Effects
+Replaces the session's alias table (~clal-command-alias~,
+~clal-command-aliases~). A file that defines no alias leaves the session
+with none.
+
+*** Affected By
+- The support and trusted paths, for a bare name.
+
+*** Exceptional Situations
+- ~:invalid-argument~ when ~filename~ is neither a string nor ~nil~.
+- ~:host-not-supported~ when the host backend keeps no alias table
+  (NullHost).
+
+*** Examples
+#+begin_example
+(clal-load-pgp "my")             ; the file above
+=> 2
+(clal-command-alias "zz")
+=> "PAN"
+(clal-load-pgp)                  ; back to the specified table (en_US)
+=> 376
+(clal-load-pgp "no-such-file")
+=> nil
+#+end_example
+
+*** Availability
+- clautolisp: documented (this entry); implemented since
+  clautolisp 2.4.72.
+- AutoCAD: NOT present.
+- BricsCAD: NOT present.
+
+*** Source Notes
+- clautolisp-only extension; see Commands, Keyboard command aliases.
+
 ** Function Entry: CLAL-SYSVAR-LIST
 *** Name
 ~clal-sysvar-list~
@@ -99067,8 +99293,68 @@ Command names are case-insensitive. The canonical form in this
 specification is the uppercase international (English) name; the
 ~_~-prefixed spelling (e.g. ~_LINE~) forces the international name on a
 localised install, and a leading ~.~ forces the built-in (un-redefined)
-command. Localised names and keyboard aliases are recorded in the cadtui
-locale dictionaries, not in this chapter.
+command. Localised names are recorded in the cadtui locale
+dictionaries, not in this chapter; keyboard aliases follow.
+
+*** Keyboard command aliases
+A keyboard alias is a short name the user types for a command: ~L~ for
+LINE, ~LA~ for LAYER. Unlike a command name it is local: it stands for
+the command as named in the session's locale (~L~ is LINE under en_US
+and LIGNE under fr_FR), and its spelling is just what the file says. An
+alias is normally not ~_~-prefixed, but nothing forbids it: AutoCAD
+2022's French ~acad.pgp~ defines ~_BMAKE~ (BMAKE being the former
+international name of BLOCK) for BLOC.
+
+The aliases are part of this specification. The table of each locale
+and product is the normative data file
+~autolisp-spec/documentation/aliases.sexp~:
+
+#+begin_example
+((LOCALE (PRODUCT (ALIAS . COMMAND) ...) ...) ...)
+
+(("en_US" (:BRICSCAD ("-LA" . "-LAYER") ... ("L" . "LINE") ...))
+ ("fr_FR" (:AUTOCAD  ... ("CL" . "TRAITAXE") ... ("L" . "LIGNE") ...)
+          (:BRICSCAD ... ("CL" . "COULEUR")  ... ("L" . "LIGNE") ...)))
+#+end_example
+
+- ~LOCALE~ is a locale string (~"fr_FR"~), ~PRODUCT~ ~:AUTOCAD~ or
+  ~:BRICSCAD~; ~ALIAS~ and ~COMMAND~ are upper-case strings without
+  blanks or commas.
+- A table is read off the alias file the product ships for that locale
+  (AutoCAD's ~acad.pgp~, BricsCAD's ~default.pgp~) by
+  ~scripts/pgp-to-aliases-sexp.py~. Only the command aliases count: a
+  line ~ALIAS,*COMMAND~. The other lines (comments after ~;~, external
+  commands such as ~DEL,DEL,8,File to delete: ,~) define none.
+- An alias defined twice takes its *later* definition. Both products'
+  files tell the user to append their own aliases at the end, to
+  override the shipped ones. AutoCAD 2022's French ~acad.pgp~ defines
+  six aliases twice: ~CL~ is COULEUR, then TRAITAXE (centre line, the
+  ~CL~ of every English table).
+- The table of a session is the one of its locale (~LC_ALL~,
+  ~LC_MESSAGES~, ~LANG~). A locale with no table takes the first one of
+  its language; failing that, en_US's. Within the locale, the table is
+  the one of the dialect's product, AutoCAD's for the non-vendor
+  dialects. A locale with no table for that product takes the other
+  product's.
+- ~clal-load-pgp~ replaces the session's table with the aliases of a
+  ~.pgp~ file, as the products' REINIT reloads their alias file;
+  ~clal-read-pgp~ reads one without installing it.
+
+The tables measured so far (2026-12-13):
+
+| Locale | Product  | Source                                  | Aliases |
+|--------+----------+-----------------------------------------+---------|
+| en_US  | BricsCAD | V27 en_US ~default.pgp~ (Windows)       |     376 |
+| fr_FR  | AutoCAD  | 2022 fr-FR ~acad.pgp~ (Windows)         |     398 |
+| fr_FR  | BricsCAD | V27 fr_FR ~default.pgp~ (Windows)       |     367 |
+
+AutoCAD's en_US table is not measured yet, so it is BricsCAD's.
+The tables do vary with the version and the platform. BricsCAD V25 fr_FR
+had 332 aliases: V27 removed 22 of them, added 57, and pointed 24 at
+renamed commands (~VU~: VUES, then VUE). BricsCAD on macOS lacks the two
+Windows-only aliases ~CO~ (COLLAGSPEC) and ~VBA~ (V26 fr_FR, which
+still has V25's ~PARDEC~ and ~PAREDEC~). The table records the latest
+measured version on Windows.
 
 *** Availability
 The ~Compatibility~ row records whether the command is present in

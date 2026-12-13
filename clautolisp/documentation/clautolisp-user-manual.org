@@ -3606,6 +3606,28 @@ $ clautolisp -x "(progn (command \"._LINE\" (list 0.0 0.0 0.0) (list 10.0 10.0 0
 (("._LINE" "0.0,0.0,0.0" "10.0,10.0,0.0" ""))
 #+END_SRC
 
+*** ~CLAL-COMMAND-ALIAS~ / ~CLAL-LOAD-PGP~ -- keyboard command aliases
+The keyboard aliases (~L~ for LINE, ~LA~ for LAYER) are part of the
+specified language: one table per locale and product,
+~autolisp-spec/documentation/aliases.sexp~, read off the alias files
+AutoCAD and BricsCAD ship (~acad.pgp~, ~default.pgp~). The session uses
+the table of its locale (~LANG~) and of its dialect's product.
+
+#+BEGIN_SRC autolisp
+$ LANG=fr_FR.UTF-8 clautolisp --dialect bricscad-v27 -x "(clal-command-alias \"L\")"
+"LIGNE"
+
+$ clautolisp -x "(length (clal-command-aliases))"
+376
+#+END_SRC
+
+~(clal-read-pgp FILE)~ returns the ~("ALIAS" . "COMMAND")~ pairs a
+~.pgp~ file defines, without installing them. ~(clal-load-pgp FILE)~
+makes them the session's aliases and returns how many there are, like
+the products' REINIT; ~(clal-load-pgp)~ puts the specified table back.
+Both find a bare name on the support path as ~findfile~ does, assume
+~.pgp~, and return ~nil~ when there is no such file.
+
 *** ~CLAL-SYSVAR-LIST~ -- list every sysvar known to the host
 ~(clal-sysvar-list)~ returns a list of strings: the sysvar names
 the active host (mock or live) reports, sorted in case-sensitive

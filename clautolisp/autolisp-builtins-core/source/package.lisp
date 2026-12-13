@@ -176,6 +176,7 @@
                 #:host-dictobjname
                 #:host-regapp
                 #:host-getcname
+                #:host-command-aliases
                 #:host-getvar
                 #:host-setvar
                 #:host-snapshot-sysvars

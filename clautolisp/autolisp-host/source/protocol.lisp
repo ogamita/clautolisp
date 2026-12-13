@@ -199,6 +199,17 @@ when the file cannot be read."))
   (:documentation "GETCNAME: the other form of the command name NAME (a CL string) -- \"_LINE\" -> the local name, a local name -> \"_LINE\" -- as a CL string, or NIL when HOST does not know the command. The default knows none.")
   (:method (host name) (declare (ignore host name)) nil))
 
+;; Keyboard command aliases (spec: Commands, Keyboard command aliases)
+(defgeneric host-command-aliases (host)
+  (:documentation "The keyboard command aliases in force in HOST's session: a list of (ALIAS . COMMAND) CL strings, upper case, COMMAND named as in the session's locale. The default knows none.")
+  (:method (host) (declare (ignore host)) nil))
+
+(defgeneric (setf host-command-aliases) (aliases host)
+  (:documentation "Install ALIASES, a list of (ALIAS . COMMAND) CL strings (NIL: no alias), as HOST's session alias table; :SPECIFIED reinstates the specified table of the session's locale and product. Returns ALIASES. The default host keeps no table: OPERATION-NOT-SUPPORTED-BY-THIS-HOST.")
+  (:method (aliases host)
+    (declare (ignore aliases))
+    (signal-host-not-supported host "CLAL-LOAD-PGP")))
+
 ;; System variables
 (defgeneric host-getvar (host name)                   (:documentation "Return the value of the named system variable."))
 (defgeneric host-setvar (host name value)             (:documentation "Set the named system variable to VALUE; returns VALUE."))

@@ -255,6 +255,11 @@ divergence assumée par rapport à la spec.)
   run-getcname-probe.ps1 pourrait décoder l'UTF-16 AutoCAD avant d'écrire — non
   bloquant, le convertisseur l'absorbe.)
 - Phase 7 — alias clavier .pgp (issue cadtui-locale-probe-pgp-aliases) :
+  **REMPLACÉ en 2.4.72** : les alias font partie du langage spécifié,
+  autolisp-spec/documentation/aliases.sexp (par locale ET par produit,
+  scripts/pgp-to-aliases-sexp.py), tenus par l'hôte (HOST-COMMAND-ALIASES,
+  CLAL-COMMAND-ALIAS / CLAL-LOAD-PGP) ; data/locale/fr_FR/alias.sexp et
+  cadtui-pgp-to-sexp.py sont supprimés. Historique :
   **FAIT — HARVEST AUTORITATIF** (MR !240 machinerie, MR !241 données).
   data/locale/fr_FR/alias.sexp = 398 alias MESURÉS dans l'acad.pgp de l'AutoCAD
   FRANÇAIS du runner (acad 24.1s, .../fra/support/acad.pgp, LOCALE FR, job

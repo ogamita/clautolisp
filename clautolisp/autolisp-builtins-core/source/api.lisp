@@ -7231,6 +7231,127 @@ A non-string is a bad argument, as on both products."
          (other (host-getcname (current-evaluation-host) string)))
     (and other (make-autolisp-string other))))
 
+;;; --- Keyboard command aliases (spec: Commands, Keyboard command aliases) --
+;;;
+;;; The aliases of the session (L -> LINE ...) are the host's: the specified
+;;; table of its locale and product (autolisp-spec/documentation/aliases.sexp),
+;;; or the aliases of a .pgp file CLAL-LOAD-PGP installed. A .pgp line
+;;; ALIAS,*COMMAND defines an alias; the other lines (comments, external
+;;; commands DEL,DEL,8,prompt,) define none. An alias defined twice takes its
+;;; later definition: the products' files put the user's aliases at the end
+;;; so that they override the shipped ones.
+
+(defun %pgp-blank-p (char)
+  (member char '(#\Space #\Tab #\Return #\Page)))
+
+(defun parse-pgp-text (text)
+  "The command aliases the .pgp TEXT defines: (ALIAS . COMMAND) CL strings,
+upper case, in the order of their first definition, an alias defined twice
+taking its later definition."
+  (let ((table '()))
+    (with-input-from-string (in text)
+      (loop for raw = (read-line in nil nil)
+            while raw
+            do (let* ((line (string-trim '(#\Space #\Tab #\Return #\Page) raw))
+                      (comma (position #\, line)))
+                 (when (and comma (plusp comma) (char/= #\; (char line 0)))
+                   (let ((alias (string-right-trim '(#\Space #\Tab) (subseq line 0 comma)))
+                         (rest (string-left-trim '(#\Space #\Tab) (subseq line (1+ comma)))))
+                     (when (and (plusp (length rest))
+                                (char= #\* (char rest 0))
+                                (notany #'%pgp-blank-p alias))
+                       (let ((command (string-trim '(#\Space #\Tab) (subseq rest 1))))
+                         (when (and (plusp (length command))
+                                    (not (find #\, command))
+                                    (notany #'%pgp-blank-p command))
+                           (let* ((alias (string-upcase alias))
+                                  (command (string-upcase command))
+                                  (cell (assoc alias table :test #'string=)))
+                             (if cell
+                                 (setf (cdr cell) command)
+                                 (push (cons alias command) table)))))))))))
+    (nreverse table)))
+
+(defun %pgp-file-text (path)
+  "The text of the .pgp file PATH: UTF-16 after its BOM, otherwise UTF-8
+(BOM or not), a file that is not UTF-8 read as windows-1252."
+  (let ((octets (with-open-file (in path :element-type '(unsigned-byte 8))
+                  (let ((buffer (make-array (file-length in)
+                                            :element-type '(unsigned-byte 8))))
+                    (subseq buffer 0 (read-sequence buffer in))))))
+    (flet ((bom-p (a b) (and (>= (length octets) 2)
+                             (= a (aref octets 0)) (= b (aref octets 1)))))
+      (cond
+        ((bom-p #xFF #xFE)
+         (babel:octets-to-string octets :start 2 :encoding :utf-16le :errorp nil))
+        ((bom-p #xFE #xFF)
+         (babel:octets-to-string octets :start 2 :encoding :utf-16be :errorp nil))
+        (t
+         (clautolisp.autolisp-reader.internal::decode-autocad-source-octets
+          octets :unicode))))))
+
+(defun %resolve-pgp-file (filename operator)
+  "The file FILENAME names, found as FINDFILE finds it (the support and
+trusted paths), .pgp assumed when it has no extension; NIL when none."
+  (let ((value (autolisp-string-value (require-string filename operator))))
+    (and (string/= value "")
+         (resolve-existing-file
+          (if (filename-extension-present-p (normalize-path-string value))
+              value
+              (concatenate 'string value ".pgp"))
+          (append (%effective-support-dirs) (%secureload-trusted-dirs))))))
+
+(defun %read-pgp-aliases (filename operator)
+  "(values ALIASES FOUND-P): the aliases of the .pgp file FILENAME names."
+  (let ((path (%resolve-pgp-file filename operator)))
+    (if path
+        (handler-case (values (parse-pgp-text (%pgp-file-text path)) t)
+          (file-error () (values nil nil)))
+        (values nil nil))))
+
+(defun %autolisp-alias-list (aliases)
+  (mapcar (lambda (pair)
+            (cons (make-autolisp-string (car pair))
+                  (make-autolisp-string (cdr pair))))
+          aliases))
+
+(defun builtin-clal-read-pgp (filename)
+  "CLAL-READ-PGP: the command aliases the .pgp file FILENAME defines, a list
+of (\"ALIAS\" . \"COMMAND\"); nil when there is no such file. The session is
+not changed."
+  (multiple-value-bind (aliases found-p) (%read-pgp-aliases filename "CLAL-READ-PGP")
+    (and found-p (%autolisp-alias-list aliases))))
+
+(defun builtin-clal-load-pgp (&optional filename)
+  "CLAL-LOAD-PGP: make the aliases of the .pgp file FILENAME the session's,
+as the products' REINIT does with their alias file, and return their number;
+nil, the session unchanged, when there is no such file. Without FILENAME
+(or nil), the specified table of the session's locale and product is put
+back."
+  (let ((host (current-evaluation-host)))
+    (if (null filename)
+        (progn (setf (host-command-aliases host) :specified)
+               (length (host-command-aliases host)))
+        (multiple-value-bind (aliases found-p)
+            (%read-pgp-aliases filename "CLAL-LOAD-PGP")
+          (when found-p
+            (setf (host-command-aliases host) aliases)
+            (length aliases))))))
+
+(defun builtin-clal-command-alias (alias)
+  "CLAL-COMMAND-ALIAS: the command the keyboard alias ALIAS stands for in the
+session (\"L\" -> \"LINE\", \"LIGNE\" under fr_FR), nil when it is none."
+  (let* ((string (autolisp-string-value (require-string alias "CLAL-COMMAND-ALIAS")))
+         (command (cdr (assoc (string-trim '(#\Space #\Tab) string)
+                              (host-command-aliases (current-evaluation-host))
+                              :test #'string-equal))))
+    (and command (make-autolisp-string command))))
+
+(defun builtin-clal-command-aliases ()
+  "CLAL-COMMAND-ALIASES: the session's keyboard aliases, a list of
+(\"ALIAS\" . \"COMMAND\")."
+  (%autolisp-alias-list (host-command-aliases (current-evaluation-host))))
+
 (defun builtin-getvar (name)
   (let ((string (autolisp-string-value (require-string name "GETVAR"))))
     (when (%lispsys-name-p string)
@@ -13315,6 +13436,10 @@ current. Returns T."
    (make-core-builtin-subr "XDSIZE"       #'builtin-xdsize)
    (make-core-builtin-subr "XDROOM"       #'builtin-xdroom)
    (make-core-builtin-subr "GETCNAME"   #'builtin-getcname)
+   (make-core-builtin-subr "CLAL-READ-PGP"        #'builtin-clal-read-pgp)
+   (make-core-builtin-subr "CLAL-LOAD-PGP"        #'builtin-clal-load-pgp)
+   (make-core-builtin-subr "CLAL-COMMAND-ALIAS"   #'builtin-clal-command-alias)
+   (make-core-builtin-subr "CLAL-COMMAND-ALIASES" #'builtin-clal-command-aliases)
    (make-core-builtin-subr "GETVAR"     #'builtin-getvar)
    (make-core-builtin-subr "SETVAR"     #'builtin-setvar)
    ;; clautolisp exit-status channel: autolisp-set-status keeps the CAD

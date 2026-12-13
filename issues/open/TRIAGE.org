@@ -439,9 +439,11 @@ headless):
   P2/machine: harvest localised CAD command
   names via getcname (both directions) on localised AutoCAD/BricsCAD; soft
   cad-tagged probe jobs mirroring the alfe CAD probe pattern.
-- PARTIAL =cadtui-locale-probe-pgp-aliases= — MAJ 2026-09-29 : fr_FR fait (2.2.62,
-  alias.sexp) ; autres locales comme ci-dessus. P3/machine: harvest keyboard aliases
-  from acad.pgp/default.pgp (the third, distinct dictionary; never =_=-prefixed).
+- DONE =cadtui-locale-probe-pgp-aliases= — 2026-12-13, clautolisp 2.4.72 : décision
+  pjb, les alias font partie du langage spécifié : aliases.sexp (spec, par locale et
+  par produit : en_US BricsCAD V27, fr_FR AutoCAD 2022 + BricsCAD V27), lu par
+  l'hôte ; CLAL-READ-PGP / CLAL-LOAD-PGP / CLAL-COMMAND-ALIAS(ES). Suite :
+  deferred-aliases-more-locales. issues/closed/
 - PARTIAL =cadtui-locale-option-keywords= — P3/machine: harvest localised command
   option keywords + abbreviations (hardest; narrow to common commands first).
   MAJ 2026-10-06 : premières récoltes fr_FR (AutoCAD 2022, BricsCAD V25 Windows ;

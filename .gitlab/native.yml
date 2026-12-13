@@ -1255,7 +1255,7 @@ curve-geometry:probe:accoreconsole:windows:
 # dictionary (purely local aliases, never _-prefixed). The probe just LOCATES
 # and reads the install's alias file (acad.pgp / default.pgp); on the localised
 # runner it yields the French aliases (L -> LIGNE). Soft. Artifacts feed
-# scripts/cadtui-pgp-to-sexp.py -> alias.sexp.
+# scripts/pgp-to-aliases-sexp.py -> autolisp-spec/documentation/aliases.sexp.
 .pgp-artifacts:
   artifacts:
     name: "pgp-$CI_COMMIT_SHORT_SHA"

@@ -1,0 +1,29 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: Keyboard aliases -- more locales, AutoCAD en_US, aliases in (command ...)
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: cadtui-locale-probe-pgp-aliases
+#+BRANCH: -
+
+Deferred from cadtui-locale-probe-pgp-aliases (closed 2026-12-13, 2.4.72),
+which made the keyboard aliases part of the specified language:
+autolisp-spec/documentation/aliases.sexp, per locale and product.
+
+Still to do:
+1. AutoCAD en_US: no English AutoCAD on the runners; its table is
+   BricsCAD's meanwhile (cador falls back to the locale's other
+   product). Read acad.pgp off an English install and add it.
+2. Other locales (de_DE, es_ES, ...): need localised installs, as for
+   deferred-getcname-other-locales. Each is one more LOCALE:PRODUCT:PATH
+   source to scripts/pgp-to-aliases-sexp.py.
+3. Measure, on both products, whether (command "L" ...) / (command-s
+   ...) / vl-cmdf accept a keyboard alias as the command name; if they
+   do, cador's COMMAND should resolve it through HOST-COMMAND-ALIASES.
+4. Measure AutoCAD's rule for an alias defined twice in acad.pgp (the
+   spec infers "the later definition wins" from the file's own
+   comments; AutoCAD cannot be driven on PF5S26BT, licence manager).
+5. Per-version / per-platform tables, if a dialect needs them: BricsCAD
+   V25 fr_FR differs from V27 (22 removed, 57 added, 24 re-pointed),
+   macOS lacks CO and VBA. Today one table per locale and product, the
+   latest measured version on Windows.

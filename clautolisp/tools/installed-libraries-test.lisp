@@ -14,6 +14,7 @@
 ;;;;
 ;;;;   - GETCNAME: its tables are read at COMPILE time from
 ;;;;     cador/data/getcname/*.sexp; without them "_LINE" gave NIL;
+;;;;   - the keyboard aliases, read at compile time from cador/data/aliases.sexp;
 ;;;;   - cadtui's locale dictionaries, read at compile time from
 ;;;;     cadtui/data/locale/<locale>/*.sexp; without them fr_FR was unknown;
 ;;;;   - the NEW-drawing template drawing/template/empty-drawing.dxf.
@@ -62,6 +63,11 @@
   (ilt-check (equal stretch (funcall getcname "_STRETCH" :bricscad "fr_FR" 26))
              "getcname \"_STRETCH\" BricsCAD V26 fr_FR => ~S"
              (funcall getcname "_STRETCH" :bricscad "fr_FR" 26)))
+
+(let ((table (find-symbol "CADOR-COMMAND-ALIAS-TABLE" "CLAUTOLISP.CADOR")))
+  (ilt-check (equal "LIGNE" (cdr (assoc "L" (funcall table :autocad "fr_FR") :test #'string=)))
+             "keyboard alias \"L\" AutoCAD fr_FR => ~S"
+             (cdr (assoc "L" (funcall table :autocad "fr_FR") :test #'string=))))
 
 (ilt-check (funcall (find-symbol "%LOCALE-KNOWN-P" "CLAUTOLISP.CADTUI") "fr_FR")
            "cadtui knows the fr_FR locale")

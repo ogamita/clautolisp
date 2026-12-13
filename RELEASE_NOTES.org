@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.71 / alfe 2.4.71 /
-read-autolisp 2.4.71). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.72 / alfe 2.4.72 /
+read-autolisp 2.4.72). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -219,6 +219,12 @@ dialects.
 2.4.71: a real that overflows is the infinity =inf.0= / =-inf.0=, as on
 AutoCAD and BricsCAD -- =(exp 1000)=, =(atof "1e999")=, =(read "1e999")=,
 =(* 1e300 1e300)= -- instead of an error; =rtos= spells it =Infinity=.
+2.4.72: the keyboard command aliases (=L= for LINE, =LA= for LAYER) are
+part of the specified language: =aliases.sexp= in the specification,
+one table per locale and product (en_US, and fr_FR for AutoCAD and
+BricsCAD). New =clal-command-alias=, =clal-command-aliases=,
+=clal-read-pgp= and =clal-load-pgp= (read or install a =.pgp= alias
+file, like REINIT).
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
