@@ -67,8 +67,44 @@ Done:
   (alfe).
 
 Left (why still open):
-- run the suite on a real CAD: BricsCAD through alfe batch (pfenny and
-  thalassa were unreachable on 2026-12-13), AutoCAD through accoreconsole;
-  then commit the CI logs under probe-results/;
+- run the suite on a real CAD: done on BricsCAD (see below); AutoCAD
+  through accoreconsole still to do;
 - the error texts and *error* behaviour per dialect follow the section 7
   rules (deferred-dialect-warning-rules-section-7).
+
+* BricsCAD run (2026-12-13, clautolisp / alfe 2.4.85)
+
+pfenny, a disposable clone of this branch, alfe built there, the suite
+started from a one-shot interactive scheduled task:
+PROBE_SUITES=error-handler run-probes.sh bricscad (alfe chose BricsCAD V25
+fr_FR). Every line ran at BricsCAD's top level, *error* called each time,
+through "=== fin".
+
+The first run showed P9 "(exit)" reaching *error* as
+"bad argument type <"__AUTOLISP_QUIT_SIGNAL__"> ... at [itoa]": alfe's
+bootstrap redefines QUIT / EXIT for its session and the redefinition stayed
+for the script lines. Fixed (alfe 2.4.85): the bootstrap keeps the vendor
+definitions (*AUTOLISP_VENDOR_QUIT* / *AUTOLISP_VENDOR_EXIT*) and the
+script-lines block restores them first. Re-run: P9 "quit / exit abort".
+
+Against clautolisp --dialect bricscad-v25, the same suite:
+- same: P1B P2B (handler restored), P1 sees the saved handler as SUBR, P3
+  P4 locals, P5, P8, P9, P12 / P12B ("error").
+- messages: BricsCAD's own texts ("divide by zero at [/]", "bad argument
+  type <NIL> ; expected <STRING> at [strcat]", "no function definition
+  <X> ; expected FUNCTION at [eval]") versus clautolisp's -- the
+  error-catalogue rows (deferred-error-catalogue-*), not new.
+- P10: BricsCAD calls no *error* for vl-exit-with-error; clautolisp called it
+  with "". As AutoCAD 2022 does the same (error-processing-per-dialect P10),
+  clautolisp 2.4.85 skips *error* for it under the AutoCAD, BricsCAD and
+  strict dialects (test vl-exit-with-error-skips-error-under-vendor-dialects;
+  follow-up probes Q3 / Q4 / Q5 / Q6 on V27.1.07 en_US).
+- P6: an error inside *error* -- (strcat msg nil) -- does not abort the
+  handler on BricsCAD; follow-up probes on V27 show it is specific to some
+  calls: new issue bricscad-error-handler-soft-errors.
+
+The probe-results directory stayed on pfenny (a disposable clone, removed);
+the logs are quoted above.
+
+Left: AutoCAD through accoreconsole (no AutoCAD available); the
+cancel suite (P11 P13 P14) on BricsCAD; the section 7 rules.

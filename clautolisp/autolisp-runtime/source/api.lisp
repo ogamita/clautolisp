@@ -3141,11 +3141,34 @@ matches on :undefined-function is affected."
 ;;; debugger (vl-exit-with-error-leaks-host-condition). Here, the document
 ;;; namespace's toplevel, it is the value of the form. (VL-EXIT-WITH-ERROR
 ;;; raises its AutoLISP error itself when no boundary takes the exit.)
+(defun %vl-exit-ends-silently-p (condition context)
+  "True when CONDITION, VL-EXIT-WITH-ERROR / VL-EXIT-WITH-VALUE called
+outside a VLX, ends the top-level evaluation without calling *ERROR*: under
+the vendor dialects (AutoCAD, BricsCAD, and strict, their intersection).
+Measured on AutoCAD 2022 and BricsCAD V25 / V27 (probe-error-handler P10,
+error-processing-per-dialect) and again on BricsCAD V27.1.07 en_US
+(2026-12-13, Q3 / Q4: a local or the global *ERROR*): the handler is not
+called and the command stops there. Under VL-CATCH-ALL-APPLY it is still an
+error (message nil on AutoCAD, empty on BricsCAD). The clautolisp and lax
+dialects keep calling *ERROR*, which a program can then see."
+  (and (eq :vl-exit-outside-vlx (autolisp-runtime-error-code condition))
+       (let ((dialect (ignore-errors (current-evaluation-dialect context))))
+         (and dialect
+              (or (eq dialect (clautolisp.autolisp-reader:autolisp-dialect-strict))
+                  (member (ignore-errors
+                           (clautolisp.autolisp-reader:autolisp-dialect-product dialect))
+                          '(:autocad :bricscad)))))))
+
 (defun call-with-autolisp-error-handler (thunk &optional (context (current-evaluation-context)))
   (block handled
     (handler-bind
         ((autolisp-runtime-error
            (lambda (condition)
+             ;; Only when there IS an *error* (what was measured): with none,
+             ;; the error is reported as any other.
+             (when (and (%vl-exit-ends-silently-p condition context)
+                        (resolve-autolisp-error-handler context))
+               (return-from handled nil))
              (set-autolisp-errno (autolisp-runtime-error-errno condition) context)
              (let ((handler (resolve-autolisp-error-handler context)))
                (when handler

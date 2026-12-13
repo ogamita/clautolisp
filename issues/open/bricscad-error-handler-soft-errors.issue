@@ -1,0 +1,47 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: bricscad-error-handler-soft-errors -- inside *error*, BricsCAD lets (strcat x nil) return nil and (exit) return; clautolisp aborts the handler
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: deferred-error-handler-probe-suite
+#+BRANCH: -
+#+DATE: 2026-12-13
+
+* Measured
+
+BricsCAD V27.1.07 en_US (Windows), 2026-12-13, through alfe --script-line
+(each line a command at the CAD's top level, *error* local to it, the error
+that calls it a (/ 1 0)):
+
+| Probe | Handler body                                   | BricsCAD V27                                                   |
+| Q1    | (strcat msg nil), (car 1), (pas-definie-q1)    | strcat: nil, handler goes on; car 1: handler ends there        |
+| Q2    | (exit), then a log line                        | exit returns, the log line runs                                |
+| R1    | (car 1) first, then strcat                     | handler ends at car 1                                          |
+| R2    | (strcat msg nil) twice                         | nil both times, handler runs to its end                        |
+| R4    | an undefined function first                    | handler ends there                                             |
+| R5    | (exit), (car 1)                                | exit returns; handler ends at car 1                            |
+| R3    | (strcat "x" nil) in a command, NOT in *error*  | an error: "bad argument type <NIL> ; expected <STRING> at [strcat]" |
+
+No second *error* call in any case. BricsCAD V25 fr_FR, probe-error-handler
+P6 (2026-12-13): (strcat msg nil) inside *error*, then the next line runs --
+the same. P6B / P6C ((/ 1 0), (car 1) inside *error*) abort, as on AutoCAD.
+
+error-processing-per-dialect concluded that P6 was a probe artefact because
+(strcat msg nil) "is no error on BricsCAD (catalogue case 95: nil)"; R3 shows
+it IS an error in an ordinary command. So inside *error* BricsCAD treats some
+errors (STRCAT's argument type, EXIT) as non-fatal and others (CAR's argument
+type, an undefined function, division by zero) as fatal.
+
+clautolisp, every dialect: any error inside *error* aborts the handler.
+
+* To do
+
+- Find the rule: more functions inside *error* (argument-type errors of
+  other string functions, of arithmetic, (quit), (vl-exit-with-error));
+  same on BricsCAD V25 / V26 and AutoCAD (AutoCAD: P6 aborted).
+- Re-measure catalogue case 95 outside *error*.
+- Then model it under the BricsCAD dialects (eval of the handler body), with
+  a test per row.
+
+Probe sources: .vlf-scratch only (Q / R commands, see the table); to be
+added as a probes/sources/*.script-lines suite when the rule is pinned.

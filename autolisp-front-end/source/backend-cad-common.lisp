@@ -1217,6 +1217,12 @@ live pipe to its end would wait for the process."
 (AutoCAD's *error* after a refused COMMAND input) never lets it appear: the
 CAD is then shut down as usual at the end of the wait.")
 
+(defparameter +script-lines-restore-vendor-functions+
+  "(progn (if *AUTOLISP_VENDOR_QUIT* (setq quit *AUTOLISP_VENDOR_QUIT*)) (if *AUTOLISP_VENDOR_EXIT* (setq exit *AUTOLISP_VENDOR_EXIT*)) (princ))"
+  "The script line put before the --script-line lines: gives QUIT and EXIT
+back their vendor definitions, kept by autolisp-bootstrap.lsp before it
+redefines them for the session.")
+
 (defun script-lines-scr-text (workdir lines)
   "The command-script text running LINES at the CAD's top level, then
 writing WORKDIR/script-lines-done.txt; NIL without LINES. Writes
@@ -1229,6 +1235,10 @@ WORKDIR/script-lines-pending.txt, so the shutdown waits for that marker."
         (format out "~D~%" (length lines)))
       (ignore-errors (delete-file (merge-pathnames "script-lines-done.txt" workdir)))
       (with-output-to-string (out)
+        ;; The session's bootstrap redefines QUIT and EXIT (to end a
+        ;; request, not the CAD); the script lines run after the session,
+        ;; at the CAD's own top level, so they get the CAD's own back.
+        (write-line +script-lines-restore-vendor-functions+ out)
         (dolist (line lines)
           (write-line line out))
         (format out "(progn (setq alfe--script-lines-done (open ~S \"w\")) (if alfe--script-lines-done (close alfe--script-lines-done)) (princ))~%"

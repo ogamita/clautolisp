@@ -9696,7 +9696,11 @@ V26 (macOS), =probes/error-processing/probe-error-handler.lsp=
   function where the error happened (P1-P4, P8).
 - An error caught by ~vl-catch-all-apply~ never reaches ~*error*~ (P5).
 - An error raised INSIDE ~*error*~ aborts the handler: the rest of its body
-  does not run (P6B, P6C, 2026-12-11, every product).
+  does not run (P6B, P6C, 2026-12-11, every product). On BricsCAD V27 two
+  calls are exceptions there (2026-12-13): ~(strcat msg nil)~ returns nil
+  and ~(exit)~ returns, and the handler goes on, while the same ~strcat~ is
+  an error outside ~*error*~ (issue
+  =bricscad-error-handler-soft-errors=; not modelled).
 - ~(exit)~ calls ~*error*~ with "quit / exit abort" (AutoCAD localises it);
   ~vl-exit-with-error~ outside a VLX does not call it (P9, P10).
 
@@ -76849,12 +76853,17 @@ AutoLISP error WITHOUT a message, whatever ~msg~ is:
 ~vl-catch-all-apply~ returns a catch-all error object whose message is
 ~nil~ on AutoCAD and ~""~ on BricsCAD. clautolisp does the same, per
 dialect (the BricsCAD dialects ~""~, every other dialect AutoCAD's ~nil~),
-raising the error where ~vl-exit-with-error~ is called: ~*error*~ (a
-local one included) is called with an empty message, and without one the
-error is reported and ~--on-error~ applies. (Before 2.3.28 it escaped every
-handler to the host Lisp's debugger: issue
+raising the error where ~vl-exit-with-error~ is called. At the top level,
+under the AutoCAD, BricsCAD and strict dialects, ~*error*~ (global or local)
+is NOT called and the evaluation stops there, as on AutoCAD 2022 and BricsCAD
+V25 / V27 (probe-error-handler P10; again on BricsCAD V27.1.07, 2026-12-13,
+Q3 / Q4) -- since 2.4.85; under the clautolisp and lax dialects it is called
+with the empty message. With no ~*error*~ the error is reported and
+~--on-error~ applies (not measured on the CADs). (Before 2.3.28 it escaped
+every handler to the host Lisp's debugger: issue
 =vl-exit-with-error-leaks-host-condition=; from 2.3.28 to 2.3.37 the error
-carried ~msg~: issue =vl-exit-outside-vlx-caught-diverges=.)
+carried ~msg~: issue =vl-exit-outside-vlx-caught-diverges=; before 2.4.85
+~*error*~ was called in every dialect.)
 
 #+LATEX: \newpage
 

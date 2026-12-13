@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.84 / alfe 2.4.84 /
-read-autolisp 2.4.84). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.85 / alfe 2.4.85 /
+read-autolisp 2.4.85). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -274,6 +274,12 @@ actions at the engine's top level, as a line of a CAD command script, where
 an uncaught error calls =*error*=; on AutoCAD and BricsCAD (=--mode batch=)
 the lines go into the CAD's own script, after alfe's session. The probe
 harness runs its =*.script-lines= suites so (=probe-error-handler=).
+2.4.85: under the AutoCAD, BricsCAD and strict dialects
+=vl-exit-with-error= called outside a VLX ends the top-level evaluation
+without calling =*error*=, as measured on AutoCAD 2022 and BricsCAD V25 /
+V27 (under =vl-catch-all-apply= it is still an error; with no =*error*= it
+is reported as before). alfe's =--script-line= lines get the CAD's own
+=quit= and =exit= back: they no longer run alfe's session versions.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

@@ -153,6 +153,45 @@ error comes back as (:ERROR message)."
             "~S: ~S" dialect value))
       (is (equal '(0 . 1) (drawn dialect "(command \"_LINE\" '(0 0) '(5 5) \"\")")) "~S" dialect))))
 
+;;;; VL-EXIT-WITH-ERROR outside a VLX, at the top level. AutoCAD 2022 and
+;;;; BricsCAD V25 / V27 (probe-error-handler P10; again on V27.1.07 en_US,
+;;;; 2026-12-13, Q3 / Q4): *ERROR*, local or global, is not called and the
+;;;; evaluation stops there; under VL-CATCH-ALL-APPLY it is an error, with an
+;;;; empty message on BricsCAD (Q5).
+
+(test vl-exit-with-error-skips-error-under-vendor-dialects
+  (flet ((vx-run (dialect-name)
+           (reset-autolisp-symbol-table)
+           (let ((*error-output* (make-broadcast-stream))
+                 (*standard-output* (make-broadcast-stream)))
+             (run-autolisp-string
+              "(setq *error* (lambda (m) (setq vx-hit (list m))))
+               (setq vx-before 1)
+               (vl-exit-with-error \"message-vx\")
+               (setq vx-after 1)"
+              :setup-fn (lambda (context) (install-core-into context))
+              :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect-name)))
+           (mapcar (lambda (name)
+                     (let ((v (clautolisp.autolisp-runtime:autolisp-symbol-value
+                               (clautolisp.autolisp-runtime:intern-autolisp-symbol name))))
+                       (if (consp v)
+                           (mapcar (lambda (s)
+                                     (if (typep s 'clautolisp.autolisp-runtime:autolisp-string)
+                                         (clautolisp.autolisp-runtime:autolisp-string-value s)
+                                         s))
+                                   v)
+                           v)))
+                   '("VX-BEFORE" "VX-HIT" "VX-AFTER"))))
+    (dolist (dialect '(:strict :autocad-2022 :bricscad-v25 :bricscad-v27))
+      (is (equal '(1 nil nil) (vx-run dialect)) "~S" dialect))
+    (dolist (dialect '(:bricscad-v25 :bricscad-v27))
+      (is (equal '(:error "")
+                 (%command-nil-run dialect "(vl-exit-with-error \"message-vx\")"))
+          "~S" dialect))
+    ;; clautolisp's own dialects: an error that *ERROR* receives (no message)
+    (dolist (dialect '(:clautolisp :lax))
+      (is (equal '(1 ("") nil) (vx-run dialect)) "~S" dialect))))
+
 ;;;; RUN-AUTOLISP-SCRIPT-LINE (--script-line; deferred-error-handler-probe-suite):
 ;;;; a line runs at the TOP LEVEL, where an uncaught error calls *ERROR*.
 

@@ -6050,12 +6050,15 @@ lines there is neither."
                           workdir run-common :script-lines '("P1" "(princ \"x\")")))
                     (content (read-back scr))
                     (load (search "run-common.lsp\")" content))
+                    (restore (search "(setq quit *AUTOLISP_VENDOR_QUIT*)" content))
                     (p1 (search (format nil "~%P1~%") content))
                     (expr (search "(princ \"x\")" content))
                     (done (search "script-lines-done.txt" content))
                     (close (search "(vla-close" content)))
-               (is (and load p1 expr done close))
-               (is (< load p1 expr done close))
+               (is (and load restore p1 expr done close))
+               ;; QUIT / EXIT get their vendor definitions back before the
+               ;; first line: the bootstrap redefined them for the session.
+               (is (< load restore p1 expr done close))
                (is (probe-file (merge-pathnames "script-lines-pending.txt" workdir))))
              (delete-file (merge-pathnames "script-lines-pending.txt" workdir))
              (let ((content (read-back (alfe.backend.bricscad:emit-run-scr workdir run-common))))
@@ -6068,7 +6071,19 @@ lines there is neither."
                (is (< (search "run-common.lsp\")" content)
                       (search (format nil "~%P1~%") content)
                       (search "script-lines-done.txt" content)
-                      (search "._QUIT _N" content))))))
+                      (search "._QUIT _N" content))))
+           ;; The bootstrap keeps the vendor's QUIT and EXIT, once, before
+           ;; its own DEFUNs replace them.
+           (let* ((bootstrap (uiop:read-file-string
+                              (asdf:system-relative-pathname
+                               "autolisp-front-end" "source/runtime/autolisp-bootstrap.lsp")))
+                  (keep-quit (search "(if (not *AUTOLISP_VENDOR_QUIT*) (setq *AUTOLISP_VENDOR_QUIT* quit))" bootstrap))
+                  (keep-exit (search "(if (not *AUTOLISP_VENDOR_EXIT*) (setq *AUTOLISP_VENDOR_EXIT* exit))" bootstrap))
+                  (defun-quit (search "(defun quit ()" bootstrap))
+                  (defun-exit (search "(defun exit ()" bootstrap)))
+             (is (and keep-quit keep-exit defun-quit defun-exit))
+             (is (< keep-quit defun-quit))
+             (is (< keep-exit defun-exit)))))
       (uiop:delete-directory-tree workdir :validate t :if-does-not-exist :ignore))))
 
 (test cad-script-lines-need-batch

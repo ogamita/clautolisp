@@ -9671,23 +9671,26 @@ the message."
 ;;; document namespace it is now an AutoLISP error with the message, and
 ;;; vl-exit-with-value is the value of the toplevel form.
 
-(test vl-exit-with-error-at-toplevel-calls-error-handler
-  "Outside a VLX, vl-exit-with-error is an AutoLISP error WITHOUT a message
-(measured, vl-exit-outside-vlx-caught-diverges): *error* -- a local one
-too, called before the locals unwind -- receives the empty message."
+(test vl-exit-with-error-at-toplevel-skips-error-handler
+  "Outside a VLX, at the top level, vl-exit-with-error ends the evaluation
+WITHOUT calling *error*, global or local, under the default (strict)
+dialect, as on AutoCAD 2022 and BricsCAD V25 / V27 (probe-error-handler P10,
+Q3 / Q4). The clautolisp dialect still calls it with the empty message:
+vl-exit-with-error-skips-error-under-vendor-dialects."
   (reset-autolisp-symbol-table)
   (install-core-builtins)
   (%error-handler-run
-   "(setq seen nil)
+   "(setq seen nil after nil)
     (defun *error* (msg) (setq seen (strcat \"GLOBAL[\" msg \"]\")))")
-  (%error-handler-run "(vl-exit-with-error \"boom\")")
-  (is (equal "GLOBAL[]" (%error-handler-value "SEEN")))
+  (is (null (%error-handler-run "(vl-exit-with-error \"boom\") (setq after 1)")))
+  (is (null (%error-handler-value "SEEN")))
+  (is (null (%error-handler-value "AFTER")))
   (%error-handler-run
    "(defun f (n / *error*)
       (defun *error* (msg) (setq seen (strcat \"LOCAL[\" msg \"] n=\" (itoa n))))
       (vl-exit-with-error \"inner\"))")
   (%error-handler-run "(f 3)")
-  (is (equal "LOCAL[] n=3" (%error-handler-value "SEEN"))))
+  (is (null (%error-handler-value "SEEN"))))
 
 (test vl-exit-without-handler-is-an-autolisp-error
   "With no *error*, both vl-exit-* surface as the AutoLISP error
