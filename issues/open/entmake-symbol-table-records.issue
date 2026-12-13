@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: entmake-symbol-table-records — create LAYER/LTYPE/STYLE/BLOCK rows from AutoLISP
-#+STATUS: DEFERRED
+#+STATUS: PARTIAL
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: -
@@ -45,6 +45,23 @@ Fix sketch:
 
 Portable probe once implemented: entmake a LAYER, assert TBLSEARCH finds
 it, TBLNEXT enumerates it, and an entity created on that layer resolves.
+
+PARTIAL 2026-12-14 (clautolisp 2.4.90): ENTMAKE / ENTMAKEX of a LAYER,
+LTYPE, STYLE, VPORT, DIMSTYLE, UCS, VIEW or APPID record that carries the
+AcDbSymbolTableRecord marker add it to its table (cador entity-api:
+%entmake-table-record, routed before the entity path): TBLSEARCH, TBLNEXT,
+TBLOBJNAME and ENTGET find it, ENTMAKEX returns the record's ename,
+ENTLAST does not move; no name, or a name already in the table, is
+refused (nil; ERRNO 47 / 36 under the AutoCAD dialects, 0 under BricsCAD).
+Test: cador entity-api-tests entmake-adds-symbol-table-records.
+
+Still to do:
+- measure on BricsCAD (pfenny / thalassa; AutoCAD when available): a
+  duplicate name (nil? replaced?), a record WITHOUT the subclass markers
+  (refused, or accepted as a record?), the ERRNO each leaves, and whether
+  the record's view keeps the groups given or the product's defaults;
+- a bare BLOCK_RECORD row (no BLOCK ... ENDBLK run);
+- the portable probe above.
 
 Impact: SCHMS drives layer/linetype creation through the (command
 "._LAYER" ...) pipe, not entmake, so this is not on the SCHMS critical

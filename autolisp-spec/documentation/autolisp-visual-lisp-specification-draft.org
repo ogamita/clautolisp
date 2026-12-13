@@ -66983,6 +66983,20 @@ Per dialect (chapter 25):
 Supplying the markers explicitly is portable across all dialects and
 both vendors, and never warns.
 
+**** Symbol-table records
+
+Since 2.4.90, data whose type names a symbol table -- ~LAYER~, ~LTYPE~,
+~STYLE~, ~VPORT~, ~DIMSTYLE~, ~UCS~, ~VIEW~, ~APPID~ -- and that carries
+the ~(100 . "AcDbSymbolTableRecord")~ marker, as the references' examples
+do, adds a record to that table: ~tblsearch~, ~tblnext~ and ~tblobjname~
+find it, ~entmakex~ returns its ename (the one ~tblobjname~ gives), and
+~entlast~ does not move, since a record is not an entity. Data without a
+name (group 2), or naming a record the table already has, is refused
+(~nil~). Before 2.4.90 such data was stored as an ordinary entity. Not yet
+measured: the products' answer to a duplicate name and to a record
+without its markers (entmake-symbol-table-records.issue); a block is still
+defined by the ~BLOCK~ ... ~ENDBLK~ run, not by a ~BLOCK_RECORD~ record.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).

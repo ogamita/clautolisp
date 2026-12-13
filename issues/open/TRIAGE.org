@@ -699,7 +699,7 @@ the shared blocker.
 | selection-and-snapshot-parity      | DONE     | **CLOS 2026-10-03** : sonde selection PASS sur BricsCAD (14/08) et AutoCAD (26/09, 21 conformes) ; critères vérifiés. issues/closed/. — headless done (1.6.8–10); needs cad-access to verify — **RÉEXAMINER 2026-08-15** : le blocage `cad-access' est levé, le runner porte le tag `cad' et les sondes vendeur ont tourné sur AutoCAD ET BricsCAD réels le 14/08 (drawing-data 27 conforms sur autocad / 26 + 1 known-divergence sur bricscad ; selection 21/21 sur les deux ; exit 0 partout). Vérifier si la « verification » que cette ligne attend est justement celle-là — auquel cas elle est DONE — ou s'il reste des observations hors du corpus des sondes |
 | entnext-nongraphical-enumeration   | DONE     | FERME 2026-10-25 (clautolisp 2.3.59, MR !488) : ENTNEXT (2.3.52) et ENTLAST (2.3.59) ignorent les objets non graphiques, comme les deux CAO (sections 11 et 14 de entget-pointers) |
 | libredwg-empty-dwg-write-invalid   | BLOCKED  | libredwg-upstream bug (minimal repro filed) |
-| entmake-symbol-table-records       | DEFERRED | table-record creation from AutoLISP |
+| entmake-symbol-table-records       | PARTIAL | table-record creation from AutoLISP; 2.4.90 routes LAYER/LTYPE/STYLE/VPORT/DIMSTYLE/UCS/VIEW/APPID records to their table; left: BricsCAD measurements (duplicate, no marker), bare BLOCK_RECORD |
 | entity-family-annotation           | DEFERRED | schms-parity 1.6.6 |
 | entity-family-hatch-image-boundary | DEFERRED | schms-parity 1.6.6 |
 | entity-family-3d-solids            | DEFERRED | schms-parity 1.6.6 |

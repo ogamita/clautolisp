@@ -1582,6 +1582,55 @@ no definition is open."
            (setf (cador-open-block-definition host) nil)
            (clautolisp.autolisp-runtime:make-autolisp-string name)))))
 
+(defparameter *entmake-table-record-kinds*
+  ;; The symbol tables ENTMAKE / ENTMAKEX add a record to. BLOCK_RECORD is
+  ;; not one: a block is defined by the BLOCK ... ENDBLK run above.
+  '(("LAYER" . :layer) ("LTYPE" . :ltype) ("STYLE" . :style)
+    ("VPORT" . :vport) ("DIMSTYLE" . :dimstyle) ("UCS" . :ucs)
+    ("VIEW" . :view) ("APPID" . :appid)))
+
+(defun %entmake-table-record-kind (pure)
+  "The table kind PURE adds a record to -- its type names a symbol table
+and it carries the AcDbSymbolTableRecord subclass marker, as the
+references' table-record examples do -- or NIL (an ordinary entity)."
+  (let ((entry (assoc (%data-type-string pure) *entmake-table-record-kinds*
+                      :test #'equalp)))
+    (and entry
+         (find-if (lambda (pair)
+                    (and (consp pair) (group-code-equal-p (car pair) 100)
+                         (stringp (cdr pair))
+                         (string-equal "AcDbSymbolTableRecord" (cdr pair))))
+                  pure)
+         (cdr entry))))
+
+(defun %entmake-table-record (host pure kind)
+  "Add the KIND record PURE describes to its symbol table, so TBLSEARCH,
+TBLNEXT and TBLOBJNAME find it (entmake-symbol-table-records.issue).
+Returns the new record, or NIL -- setting the ENTMAKE failure reason --
+when it has no name (group 2) or the table already has a record of that
+name. A table record is not an entity: ENTLAST does not move. The record
+keeps the groups given, without the subclass markers, handle, owner and
+102 groups, which the record's views rebuild."
+  (let ((name (cdr (find-if (lambda (pair)
+                              (and (consp pair) (group-code-equal-p (car pair) 2)))
+                            pure))))
+    (cond
+      ((not (and (stringp name) (plusp (length name))))
+       (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :missing-group)
+       nil)
+      ((cador-find-table-record host kind name)
+       (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :invalid-value)
+       nil)
+      (t
+       (let ((data (cons (cons 0 (string-upcase (%data-type-string pure)))
+                         (remove-if (lambda (pair)
+                                      (or (not (consp pair))
+                                          (member (car pair) '(-1 0 5 100 102 330)
+                                                  :test #'group-code-equal-p)))
+                                    pure))))
+         (cador-add-table-record
+          host (make-symbol-table-record :kind kind :name name :data data)))))))
+
 (defmethod host-entmake ((host cador) data)
   ;; ENTMAKE returns the entget-style view (the (-1 . ename) head +
   ;; wrapped data) on success, nil on failure. The AutoLISP builtin
@@ -1595,6 +1644,9 @@ no definition is open."
        (%entmake-open-block host pure))
       ((and type (string-equal type "ENDBLK"))
        (%entmake-close-block host))
+      ((%entmake-table-record-kind pure)
+       (let ((record (%entmake-table-record host pure (%entmake-table-record-kind pure))))
+         (and record (table-record-al-view+extras host record))))
       (t
        (multiple-value-bind (entity ename) (%host-add-entity host data 'entmake)
          (declare (ignore ename))
@@ -1624,6 +1676,9 @@ no definition is open."
       ((and type (string-equal type "ENDBLK"))
        (let ((name (%entmake-close-block host)))
          (and name (%bricscad-dialect-for-entmakex-p) name)))
+      ((%entmake-table-record-kind pure)
+       (let ((record (%entmake-table-record host pure (%entmake-table-record-kind pure))))
+         (and record (table-record->ename host record))))
       (t
        (multiple-value-bind (entity ename) (%host-add-entity host data 'entmakex)
          (declare (ignore entity))

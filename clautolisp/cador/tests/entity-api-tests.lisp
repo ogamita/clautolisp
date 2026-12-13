@@ -514,3 +514,58 @@ synthesized owner and reactor groups back in; neither may be stored."
         (is (= 1 (count 330 stored))))
       (is (equal '(-1 0 5 102 330 102 330 100)
                  (mapcar #'car (subseq (host-entget mock x) 0 8)))))))
+
+(test entmake-adds-symbol-table-records
+  "ENTMAKE / ENTMAKEX of a symbol-table record (its type names a table and
+it carries the AcDbSymbolTableRecord marker) add a row TBLSEARCH, TBLNEXT
+and TBLOBJNAME find; ENTLAST does not move; a record without a name, or
+whose name the table already has, is refused
+(entmake-symbol-table-records.issue)."
+  (let* ((mock (make-cador))
+         (before (host-entlast mock))
+         (view (host-entmake mock (list (cons 0 "LAYER")
+                                        (cons 100 "AcDbSymbolTableRecord")
+                                        (cons 100 "AcDbLayerTableRecord")
+                                        (cons 2 "WALLS") (cons 70 0) (cons 62 1)
+                                        (cons 6 "Continuous")))))
+    (is (consp view))
+    (is (eq before (host-entlast mock)))
+    (let ((found (host-tblsearch mock "LAYER" "WALLS")))
+      (is (consp found))
+      (is (eql 1 (cdr (assoc 62 found))))
+      (is (null (assoc 100 found))))
+    (let ((ename (host-tblobjname mock "LAYER" "WALLS")))
+      (is (typep ename 'autolisp-ename))
+      (is (consp (host-entget mock ename))))
+    ;; the name is taken now
+    (is (null (host-entmake mock (list (cons 0 "LAYER")
+                                       (cons 100 "AcDbSymbolTableRecord")
+                                       (cons 100 "AcDbLayerTableRecord")
+                                       (cons 2 "WALLS") (cons 70 0)))))
+    ;; no name
+    (is (null (host-entmake mock (list (cons 0 "LAYER")
+                                       (cons 100 "AcDbSymbolTableRecord")
+                                       (cons 100 "AcDbLayerTableRecord")
+                                       (cons 70 0)))))
+    ;; TBLNEXT walks it
+    (let ((names '()))
+      (loop for record = (host-tblnext mock "LAYER" :rewind (null names))
+            while record
+            do (push (let ((n (cdr (assoc 2 record))))
+                       (if (stringp n) n (autolisp-string-value n)))
+                     names))
+      (is (member "WALLS" names :test #'string=)))
+    ;; ENTMAKEX returns the record's ename, the one TBLOBJNAME gives
+    (dolist (spec '(("LTYPE" "AcDbLinetypeTableRecord" ((3 . "Dashy") (72 . 65) (73 . 0) (40 . 0d0)))
+                    ("STYLE" "AcDbTextStyleTableRecord" ((40 . 0d0) (41 . 1d0) (3 . "txt")))
+                    ("APPID" "AcDbRegAppTableRecord" ())
+                    ("UCS" "AcDbUCSTableRecord" ((10 0d0 0d0 0d0) (11 1d0 0d0 0d0) (12 0d0 1d0 0d0)))))
+      (destructuring-bind (type marker groups) spec
+        (let ((ename (host-entmakex mock (append (list (cons 0 type)
+                                                       (cons 100 "AcDbSymbolTableRecord")
+                                                       (cons 100 marker)
+                                                       (cons 2 "MADE") (cons 70 0))
+                                                 groups))))
+          (is (typep ename 'autolisp-ename) "~A" type)
+          (is (eq ename (host-tblobjname mock type "MADE")) "~A" type))))
+    (is (eq before (host-entlast mock)))))
