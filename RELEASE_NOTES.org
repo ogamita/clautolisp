@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.65 / alfe 2.4.65 /
-read-autolisp 2.4.65). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.66 / alfe 2.4.66 /
+read-autolisp 2.4.66). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -195,6 +195,11 @@ BricsCAD dialects =(function f)= is f's function, resolved at once as
 BricsCAD does: a later =defun= of f does not change it, and an undefined
 name is "bad argument type <F> ; expected <FUNCTION> at [function]";
 =(function (lambda ...))= is a function. Other dialects keep the symbol.
+2.4.66: number and string edge cases now answer as AutoCAD and BricsCAD
+both do, under every dialect: =(max)=, =(min)=, =(-)=, =(/)= and =(*)= are
+0; =(/ x)= is x, not its reciprocal (=(/ 5)= was 0.2); =(ascii "")= is 0;
+=distance= is 2D when either point is 2D, and refuses a point that is not
+2 or 3 numbers; =rtos= above mode 5 and =angtos= above mode 4 are errors.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

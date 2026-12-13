@@ -65,13 +65,15 @@
          (lsh-fn (autolisp-symbol-function (find-autolisp-symbol "LSH"))))
     (is (= 0 (call-autolisp-function +-fn)))
     (is (= 6 (call-autolisp-function +-fn 1 2 3)))
-    (is (= 1 (call-autolisp-function *-fn)))
+    ;; (*) is 0 and (/ x) is x on AutoCAD and BricsCAD -- not CL's 1 and
+    ;; reciprocal (deferred-error-catalogue-strings-numbers, 2.4.66).
+    (is (= 0 (call-autolisp-function *-fn)))
     (is (= 24 (call-autolisp-function *-fn 2 3 4)))
     (is (= -7 (call-autolisp-function --fn 7)))
     (is (= 5 (call-autolisp-function --fn 10 2 3)))
-    (is (= 0.5d0 (call-autolisp-function /-fn 2)))
+    (is (eql 2 (call-autolisp-function /-fn 2)))
     (is (= 5 (call-autolisp-function /-fn 20 2 2)))
-    (is (typep (call-autolisp-function /-fn 2) 'double-float))
+    (is (typep (call-autolisp-function /-fn 2.0d0) 'double-float))
     (is (typep (call-autolisp-function /-fn 20 2 2) '(signed-byte 32)))
     (is (= 8 (call-autolisp-function 1+-fn 7)))
     (is (= 6 (call-autolisp-function 1--fn 7)))

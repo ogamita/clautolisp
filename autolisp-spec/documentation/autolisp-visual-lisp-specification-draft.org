@@ -4056,6 +4056,9 @@ Numeric difference.
 *** Side Effects
 None.
 
+*** Compatibility
+`(-)` with no argument returns `0` on both products. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -4087,6 +4090,9 @@ Numeric product.
 
 *** Side Effects
 None.
+
+*** Compatibility
+`(*)` with no argument returns `0`, not `1` (Autodesk documents it; BricsCAD V27 answers it). Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -4122,6 +4128,9 @@ None.
 
 *** Exceptional Situations
 Division by zero and invalid numeric arguments are erroneous.
+
+*** Compatibility
+`(/)` with no argument returns `0`, and `(/ x)` with one argument returns `x` itself -- `(/ 5)` is `5`, `(/ 0)` is `0`, `(/ 5.0)` is `5.0` -- not its reciprocal. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -4663,6 +4672,9 @@ None.
 - `(max -88 19 5 2)` returns `19`.
 - `(max 2.1 4 8)` returns `8.0`.
 
+*** Compatibility
+`(max)` with no argument returns `0` on both products. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible.
@@ -4703,6 +4715,9 @@ None.
 - `(min 73 2 48 5)` returns `2`.
 - `(min 73.0 2 48 5)` returns `2.0`.
 - `(min 2 4 6.7)` returns `2.0`.
+
+*** Compatibility
+`(min)` with no argument returns `0` on both products. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -5496,6 +5511,8 @@ None.
 *** Compatibility
 Autodesk explicitly documents behavior changes after AutoCAD 2021 due to Unicode support.
 
+
+`(ascii "")` returns `0` on both products (no error). Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 *** Notes
 This function is one of the clearest probes into the observable character model of a given host/version.
 
@@ -5782,6 +5799,8 @@ None.
 *** Compatibility
 This function is part of the language/host formatting boundary, not purely a generic printer primitive.
 
+
+A mode above 5 is an error -- `(rtos 1.0 6)`, `(rtos 1.0 9)`: "bad argument type <9> ; expected <INTEGER> at [rtos]" (AutoCAD 2022: "mode rtos: 9") -- while mode 0 and negative modes are accepted (BricsCAD V27: `(rtos 1.0 0)` and `(rtos 1.0 -1)` are "1"). Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 *** Notes
 - Autodesk documents the accepted `mode` values as the linear-unit formats corresponding to `LUNITS`:
   - `1` scientific
@@ -5905,6 +5924,9 @@ A string if successful; otherwise `nil`.
 - Autodesk documents that the result is additionally affected by `UNITMODE` and `DIMZIN`.
 - Autodesk documents that negative angles are reduced to an equivalent positive angle between `0` and `2*pi` before formatting.
 - Measured (probes/sources/probe-rtos.lsp, AutoCAD 2022 and BricsCAD V26, 2026-10-03): in surveyor's units, an angle a hair past north (`1.5707963268`) at precision 0 is `"N 0d W"` on AutoCAD (the unrounded side) but `"N 0d E"` on BricsCAD (a deviation that rounds to zero is called east). A French AutoCAD prints `O` (Ouest) for west.
+
+*** Compatibility
+A mode above 4 is an error -- `(angtos 1.0 5)`, `(angtos 1.0 9)`: "bad argument type <9> ; expected <INTEGER> at [angtos]" -- while negative modes are accepted (BricsCAD V27: `(angtos 1.0 -1)` is "57.3"). Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -65992,6 +66014,9 @@ None.
 
 *** Exceptional Situations
 Erroneous for invalid point arguments.
+
+*** Compatibility
+Each point must be a list of 2 or 3 numbers: a 1- or 4-coordinate list, `nil` or a dotted pair is "bad argument type <P> ; expected <LIST> at [distance]" (AutoCAD 2022: "point 2D/3D"). When either point is 2D the distance is 2D: `(distance '(0 0) '(1 1 1))` is `1.41421`, the other point's Z is ignored, not taken as 0. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).

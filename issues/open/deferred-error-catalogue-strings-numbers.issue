@@ -4,7 +4,7 @@
 #+PRIORITY: P2
 #+TYPE: divergence
 #+DEPENDS: deferred-dialect-warning-rules-section-7
-#+BRANCH: -
+#+BRANCH: issues-clautolisp-bricscad
 #+DATE: 2026-12-11
 
 Split out of =issues/closed/error-processing-per-dialect.issue= (section
@@ -48,3 +48,50 @@ numeric-edges-vendor-divergences (2.4.51).
    them in every dialect. 14, 17, 60 and 133 also leak the HOST Lisp's
    message (FLOATING-POINT-OVERFLOW, a type error).
 2. The others per dialect, under the section 7 rules.
+
+* Progress (2026-12-13, clautolisp 2.4.66, branch issues-clautolisp-bricscad) -- issue stays OPEN
+
+Item 1, lot A -- fixed under every dialect (strict, AutoCAD, BricsCAD):
+- (max), (min), (-), (/) are 0 (cases 30, 31, 46, 47); (*) is 0 too, not 1
+  (Autodesk documents it; BricsCAD V27 answers it).
+- (/ x) is x, not its reciprocal: (/ 5) = 5 (case 48, which this table
+  missed: clautolisp said 0.2), (/ 0) = 0 (case 49), (/ 5.0) = 5.0.
+- (ascii "") is 0 (case 99).
+- distance: 2D when either point is 2D (case 266); a point that is not a
+  list of 2 or 3 numbers -- 1D, 4D, nil, dotted -- is "bad argument type
+  <P> ; expected <LIST> at [distance]" (case 265).
+- rtos mode above 5, angtos mode above 4: "bad argument type <M> ;
+  expected <INTEGER> at [rtos|angtos]" (cases 62, 70).
+Tests: autolisp-builtins-core/tests/numeric-edge-catalogue-tests.lisp (6
+tests, 140 checks, under strict / autocad-2022 / bricscad-v25 / -v27).
+Spec: Compatibility of -, *, /, MAX, MIN, ASCII, DISTANCE, RTOS, ANGTOS.
+
+Edges measured on BricsCAD V27 fr_FR (MS-Windows, 2026-12-13,
+.vlf-scratch probe edge-probe.lsp):
+
+| expression                 | BricsCAD V27            | clautolisp 2.4.66 |
+|----------------------------+-------------------------+-------------------|
+| (+), (*)                   | 0, 0                    | 0, 0              |
+| (/ -3), (/ 0.0)            | -3, 0.0                 | same              |
+| (max "a"), (/ "a")         | "a", "a" (no type check)| error (kept: BricsCAD only) |
+| (rtos 1.0 0), (rtos 1.0 -1)| "1", "1"                | "1.0000", "1.0000" -- item 2, AutoCAD unmeasured |
+| (angtos 1.0 -1)            | "57.3"                  | "57" -- item 2    |
+| (rtos 1.0 6), (angtos 1.0 5)| error, error           | error, error      |
+| (exp 1000), (- (exp 1000)) | inf.0, -inf.0           | error (lot B)     |
+| (atof "1e999"), (atof "-1e999") | inf.0, -inf.0      | error (lot B)     |
+| (read "1e999")             | inf.0                   | error (lot B)     |
+| (read "inf.0")             | the symbol INF.0        |                   |
+| (* (exp 1000) 0), inf - inf | -nan(ind).0            | (lot B)           |
+| (/ 1 inf), (exp -1000)     | 0.0, 0.0                |                   |
+| (rtos inf 2 2)             | "Infinity"              | (lot B)           |
+| (vl-princ-to-string inf)   | "inf.0"                 | (lot B)           |
+| (= (exp 1000) (exp 999)), (> inf 1e308) | T, T       | (lot B)           |
+| (fix inf)                  | inf.0 (a REAL)          | (lot B)           |
+| (expt 0 -1), (expt 10.0 400), (* 1e300 1e300), (+ 1.7e308 1.7e308) | inf.0 | (lot B) |
+| (sqrt -1), (log 0)         | bad argument type <-1> ; expected <NUMBER> at [sqrt], <0> at [log] | |
+
+Left in item 1 -- lot B: IEEE infinities. Cases 17, 60, 133 (exp / atof /
+read overflowing to inf.0, a value on both products) and the host message
+of 14: clautolisp has no infinite float anywhere yet (arithmetic traps, the
+reader for 1e999, the printer's inf.0 / -inf.0 / -nan(ind).0, rtos
+"Infinity", FIX of an infinity), on SBCL, CCL and ECL.

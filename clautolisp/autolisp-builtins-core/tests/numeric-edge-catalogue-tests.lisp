@@ -1,0 +1,102 @@
+(in-package #:clautolisp.autolisp-builtins-core.tests)
+
+(in-suite autolisp-builtins-core-suite)
+
+;;;; deferred-error-catalogue-strings-numbers, item 1: the rows where AutoCAD
+;;;; 2022 and BricsCAD V25 / V26 agree (error-processing catalogue,
+;;;; 2026-11-03) and clautolisp differed -- fixed under every dialect.
+;;;; Edges measured again on BricsCAD V27 fr_FR (2026-12-13).
+
+(defparameter +numeric-edge-dialects+ '(:strict :autocad-2022 :bricscad-v25 :bricscad-v27))
+
+(defun %edge-run (dialect-name source)
+  "SOURCE's value under DIALECT-NAME; an AutoLISP error comes back as the
+list (:ERROR message)."
+  (reset-autolisp-symbol-table)
+  (let ((*error-output* (make-broadcast-stream)))
+    (let ((value (run-autolisp-string
+                  (format nil "(setq r (vl-catch-all-apply (function (lambda () ~A)) nil))
+                               (if (vl-catch-all-error-p r) (list 'error (vl-catch-all-error-message r)) r)"
+                          source)
+                  :setup-fn #'install-core-into
+                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect-name))))
+      (if (and (consp value)
+               (typep (first value) 'clautolisp.autolisp-runtime:autolisp-symbol)
+               (string= "ERROR" (clautolisp.autolisp-runtime:autolisp-symbol-name (first value))))
+          (list :error (clautolisp.autolisp-runtime:autolisp-string-value (second value)))
+          value))))
+
+(defun %edge-string (dialect-name source)
+  (let ((value (%edge-run dialect-name source)))
+    (if (typep value 'clautolisp.autolisp-runtime:autolisp-string)
+        (clautolisp.autolisp-runtime:autolisp-string-value value)
+        value)))
+
+(test arithmetic-with-no-argument-is-zero
+  ;; cases 30, 31, 46, 47; (*) is 0 too (Autodesk; BricsCAD V27).
+  (dolist (dialect +numeric-edge-dialects+)
+    (dolist (form '("(max)" "(min)" "(-)" "(/)" "(+)" "(*)"))
+      (is (eql 0 (%edge-run dialect form)) "~S ~A" dialect form))))
+
+(test unary-division-is-the-number-itself
+  ;; cases 48, 49: (/ 5) is 5 and (/ 0) is 0 -- not a reciprocal.
+  (dolist (dialect +numeric-edge-dialects+)
+    (is (eql 5 (%edge-run dialect "(/ 5)")) "~S (/ 5)" dialect)
+    (is (eql 0 (%edge-run dialect "(/ 0)")) "~S (/ 0)" dialect)
+    (is (eql -3 (%edge-run dialect "(/ -3)")) "~S (/ -3)" dialect)
+    (is (eql 5d0 (%edge-run dialect "(/ 5.0)")) "~S (/ 5.0)" dialect)
+    (is (eql 0d0 (%edge-run dialect "(/ 0.0)")) "~S (/ 0.0)" dialect)
+    (is (eql 2 (%edge-run dialect "(/ 7 3)")) "~S binary unchanged" dialect)
+    (is (eql :error (first (%edge-run dialect "(/ 1 0)"))) "~S division by zero still signals" dialect)
+    (is (eql -5 (%edge-run dialect "(- 5)")) "~S unary minus unchanged" dialect)
+    (is (eql 3 (%edge-run dialect "(max 3)")) "~S (max 3)" dialect)
+    (is (eql :error (first (%edge-run dialect "(max nil)"))) "~S (max nil) still signals" dialect)))
+
+(test ascii-of-the-empty-string-is-zero
+  ;; case 99
+  (dolist (dialect +numeric-edge-dialects+)
+    (is (eql 0 (%edge-run dialect "(ascii \"\")")) "~S" dialect)
+    (is (eql 65 (%edge-run dialect "(ascii \"A\")")) "~S" dialect)))
+
+(test distance-is-2d-when-either-point-is-2d
+  ;; case 266, and the V27 edges.
+  (dolist (dialect +numeric-edge-dialects+)
+    (is (< (abs (- (sqrt 2d0) (%edge-run dialect "(distance '(0 0) '(1 1 1))"))) 1d-12)
+        "~S 2D-3D" dialect)
+    (is (< (abs (- (sqrt 2d0) (%edge-run dialect "(distance '(0 0 0) '(1 1))"))) 1d-12)
+        "~S 3D-2D" dialect)
+    (is (< (abs (- (sqrt 3d0) (%edge-run dialect "(distance '(0 0 0) '(1 1 1))"))) 1d-12)
+        "~S 3D-3D" dialect)
+    (is (eql 5d0 (%edge-run dialect "(distance '(0 0) '(3.0 4.0))")) "~S 2D-2D" dialect)))
+
+(test distance-refuses-a-point-without-2-or-3-coordinates
+  ;; case 265, and the V27 edges: 1D, 4D, nil, a dotted pair.
+  (dolist (dialect +numeric-edge-dialects+)
+    (loop for (form expected) in
+          '(("(distance '(0 0) '(1))" "bad argument type <(1)> ; expected <LIST> at [distance]")
+            ("(distance '(1) '(0 0))" "bad argument type <(1)> ; expected <LIST> at [distance]")
+            ("(distance '(0 0) '(1 1 1 1))" "bad argument type <(1 1 1 1)> ; expected <LIST> at [distance]")
+            ("(distance '(0 0) nil)" "bad argument type <NIL> ; expected <LIST> at [distance]")
+            ("(distance '(0 0) '(1 . 1))" "bad argument type <(1 . 1)> ; expected <LIST> at [distance]"))
+          do (let ((result (%edge-run dialect form)))
+               (is (and (consp result) (eq :error (first result))
+                        (search expected (second result)))
+                   "~S ~A: ~S" dialect form result)))))
+
+(test rtos-and-angtos-refuse-a-mode-above-their-last
+  ;; cases 62, 70, and the V27 edges: rtos 6 / 9, angtos 5 / 9 signal.
+  (dolist (dialect +numeric-edge-dialects+)
+    (loop for (form expected) in
+          '(("(rtos 1.0 6)" "bad argument type <6> ; expected <INTEGER> at [rtos]")
+            ("(rtos 1.0 9)" "bad argument type <9> ; expected <INTEGER> at [rtos]")
+            ("(angtos 1.0 5)" "bad argument type <5> ; expected <INTEGER> at [angtos]")
+            ("(angtos 1.0 9)" "bad argument type <9> ; expected <INTEGER> at [angtos]"))
+          do (let ((result (%edge-run dialect form)))
+               (is (and (consp result) (eq :error (first result))
+                        (search expected (second result)))
+                   "~S ~A: ~S" dialect form result)))
+    ;; the documented modes, and 0 / negative ones, still answer
+    (is (stringp (%edge-string dialect "(rtos 1.0 5)")) "~S rtos 5" dialect)
+    (is (stringp (%edge-string dialect "(rtos 1.0 0)")) "~S rtos 0" dialect)
+    (is (stringp (%edge-string dialect "(angtos 1.0 4)")) "~S angtos 4" dialect)
+    (is (stringp (%edge-string dialect "(angtos 1.0 -1)")) "~S angtos -1" dialect)))

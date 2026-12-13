@@ -2346,10 +2346,21 @@ too -- no wrap of the integer intermediate."
 (defun builtin-* (&rest arguments)
   (dolist (argument arguments)
     (require-number argument "*"))
-  ;; BricsCAD: (* 4294967296 4294967296) = 0 -- * wraps where + goes real.
-  (arithmetic-result (apply #'* arguments) :wrap))
+  ;; (*) is 0, not 1: Autodesk documents it, BricsCAD V27 answers it
+  ;; (deferred-error-catalogue-strings-numbers, 2026-12-13).
+  (if (null arguments)
+      0
+      ;; BricsCAD: (* 4294967296 4294967296) = 0 -- * wraps where + goes real.
+      (arithmetic-result (apply #'* arguments) :wrap)))
 
-(defun builtin-- (first-number &rest more-numbers)
+;;; (-), (/), (max) and (min) with no argument are 0, and (/ x) is x -- not
+;;; its reciprocal -- on AutoCAD 2022 and BricsCAD V25 / V26 / V27
+;;; (error-processing catalogue cases 30, 31, 46-49, 2026-11-03; edges
+;;; again on V27 fr_FR 2026-12-13): deferred-error-catalogue-strings-numbers.
+
+(defun builtin-- (&optional (first-number nil first-number-p) &rest more-numbers)
+  (unless first-number-p
+    (return-from builtin-- 0))
   (require-number first-number "-")
   (dolist (argument more-numbers)
     (require-number argument "-"))
@@ -2367,11 +2378,13 @@ too -- no wrap of the integer intermediate."
           (- 0d0 first-number))
          (t (- first-number)))))
 
-(defun builtin-/ (first-number &rest more-numbers)
+(defun builtin-/ (&optional (first-number nil first-number-p) &rest more-numbers)
   ;; AutoLISP `/` follows the per-spec rule (autolisp-spec, chapter 3,
   ;; "Number Tower and Division"): every-argument-integer divisions
   ;; truncate toward zero (BricsCAD V26 probe: (/ 7 2) = 3); any real
   ;; argument promotes the entire chain to real division.
+  (unless first-number-p
+    (return-from builtin-/ 0))
   (require-number first-number "/")
   (dolist (argument more-numbers)
     (require-number argument "/"))
@@ -2380,10 +2393,9 @@ too -- no wrap of the integer intermediate."
     (handler-case
         (cond
           ((null more-numbers)
-           ;; Unary `/` is rare in AutoLISP corpora; preserve the
-           ;; legacy CL-style reciprocal but coerce through
-           ;; arithmetic-result so a real input yields a real result.
-           (arithmetic-result (/ 1 first-number)))
+           ;; Unary `/` is the number itself on both products, (/ 0)
+           ;; included -- not CL's reciprocal.
+           (arithmetic-result first-number))
           (all-integer
            (arithmetic-result
             (reduce (lambda (a b) (truncate a b))
@@ -2403,13 +2415,17 @@ too -- no wrap of the integer intermediate."
 (defun builtin-1- (object)
   (arithmetic-result (1- (require-number object "1-"))))
 
-(defun builtin-max (first-number &rest more-numbers)
+(defun builtin-max (&optional (first-number nil first-number-p) &rest more-numbers)
+  (unless first-number-p
+    (return-from builtin-max 0))
   (require-number first-number "MAX")
   (dolist (argument more-numbers)
     (require-number argument "MAX"))
   (arithmetic-result (apply #'max first-number more-numbers)))
 
-(defun builtin-min (first-number &rest more-numbers)
+(defun builtin-min (&optional (first-number nil first-number-p) &rest more-numbers)
+  (unless first-number-p
+    (return-from builtin-min 0))
   (require-number first-number "MIN")
   (dolist (argument more-numbers)
     (require-number argument "MIN"))
@@ -2764,12 +2780,11 @@ dividend becomes 2^63, which converts to INT64_MIN."
 
 (defun builtin-ascii (string)
   (let ((value (autolisp-string-value (require-string string "ASCII"))))
-    (when (zerop (length value))
-      (signal-builtin-argument-error
-       :invalid-empty-string
-       "ASCII"
-       "ASCII expects a non-empty string."))
-    (%character->code (char value 0) (%character-code-mode))))
+    ;; (ascii "") is 0 on AutoCAD 2022 and BricsCAD V25 / V26 / V27
+    ;; (catalogue case 99): deferred-error-catalogue-strings-numbers.
+    (if (zerop (length value))
+        0
+        (%character->code (char value 0) (%character-code-mode)))))
 
 ;;; --- Character codes under LISPSYS 0 (dialect-platform-version-axis) -------
 ;;;
@@ -5393,22 +5408,36 @@ two answers are not portable.~%"
              (every (lambda (x) (typep x 'autolisp-string)) list))
     (sort (copy-list list) #'string< :key #'autolisp-string-value)))
 
+(defun %require-distance-point (point)
+  "POINT's coordinates, as double-floats, when POINT is a proper list of 2
+or 3 numbers; otherwise BricsCAD's error \"bad argument type <P> ; expected
+<LIST> at [distance]\" (AutoCAD 2022: \"point 2D/3D\"): NIL, a 1- or
+4-coordinate list and a dotted pair are all refused (BricsCAD V27 fr_FR,
+2026-12-13)."
+  (unless (and (proper-list-p point)
+               (<= 2 (length point) 3)
+               (every #'numberp point))
+    (signal-builtin-argument-error
+     :invalid-point
+     "DISTANCE"
+     "bad argument type <~A> ; expected <LIST> at [distance]"
+     (if (null point) "NIL" (autolisp-string-value (builtin-vl-prin1-to-string point)))))
+  (mapcar (lambda (n) (coerce n 'double-float)) point))
+
 (defun builtin-distance (point-a point-b)
-  ;; (distance P1 P2) -> 2D / 3D Euclidean distance between two
-  ;; coordinate lists. Missing Z components default to 0.
-  (require-proper-list point-a "DISTANCE")
-  (require-proper-list point-b "DISTANCE")
-  (let* ((coords-a (mapcar (lambda (n) (require-number n "DISTANCE")) point-a))
-         (coords-b (mapcar (lambda (n) (require-number n "DISTANCE")) point-b))
-         (xa (coerce (or (nth 0 coords-a) 0) 'double-float))
-         (ya (coerce (or (nth 1 coords-a) 0) 'double-float))
-         (za (coerce (or (nth 2 coords-a) 0) 'double-float))
-         (xb (coerce (or (nth 0 coords-b) 0) 'double-float))
-         (yb (coerce (or (nth 1 coords-b) 0) 'double-float))
-         (zb (coerce (or (nth 2 coords-b) 0) 'double-float)))
-    (sqrt (+ (expt (- xb xa) 2)
-             (expt (- yb ya) 2)
-             (expt (- zb za) 2)))))
+  ;; (distance P1 P2) -> the distance between two 2D or 3D points. When
+  ;; EITHER is 2D the distance is 2D -- the other's Z is ignored, not taken
+  ;; as 0 -- on AutoCAD 2022 and BricsCAD V25 / V26 / V27 (catalogue case
+  ;; 266, (distance '(0 0) '(1 1 1)) = 1.41421):
+  ;; deferred-error-catalogue-strings-numbers.
+  (let* ((a (%require-distance-point point-a))
+         (b (%require-distance-point point-b))
+         (dx (- (first b) (first a)))
+         (dy (- (second b) (second a)))
+         (dz (if (and (third a) (third b))
+                 (- (third b) (third a))
+                 0d0)))
+    (sqrt (+ (* dx dx) (* dy dy) (* dz dz)))))
 
 (defun builtin-angle (point-a point-b)
   ;; (angle P1 P2) -> angle in radians from P1 to P2 in the XY plane.
@@ -5655,6 +5684,19 @@ Canonical AutoCAD example: (rtos 17.5 5 2) => \"17 1/2\"."
           ((zerop whole) (format s "~D/~D" numer denom))
           (t (format s "~D~A~D/~D" whole sep numer denom)))))))
 
+(defun %refuse-unit-mode-above (mode highest operator-name)
+  "Signal when the explicit MODE is above HIGHEST, the last documented mode
+of OPERATOR-NAME: (rtos 1.0 6) and (rtos 1.0 9), (angtos 1.0 5) and
+(angtos 1.0 9) are errors on AutoCAD 2022 and BricsCAD V25 / V26 / V27
+(catalogue cases 62, 70; edges on V27 fr_FR 2026-12-13), while mode 0 and
+negative modes are accepted (deferred-error-catalogue-strings-numbers)."
+  (when (and mode (> mode highest))
+    (signal-builtin-argument-error
+     :invalid-integer-argument
+     (string-upcase operator-name)
+     "bad argument type <~D> ; expected <INTEGER> at [~A]"
+     mode operator-name)))
+
 (defun builtin-rtos (number &optional mode precision)
   ;; (rtos NUMBER [MODE [PRECISION]]) -> string. We honour every
   ;; documented MODE: 1 (scientific), 2 (decimal), 3 (engineering),
@@ -5672,6 +5714,7 @@ Canonical AutoCAD example: (rtos 17.5 5 2) => \"17 1/2\"."
   ;; fractional modes. system-variables.issue 'Coupling'.
   (require-number number "RTOS")
   (when mode (require-int32 mode "RTOS"))
+  (%refuse-unit-mode-above mode 5 "rtos")
   (when precision (require-int32 precision "RTOS"))
   (let* ((m (or mode (%rtos-units-sysvar "LUNITS" 2)))
          (p (or precision (%rtos-units-sysvar "LUPREC" 4)))
@@ -5775,6 +5818,7 @@ both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
   ;; in RADIANS and fold 1-4 into decimal degrees.
   (require-number angle "ANGTOS")
   (when mode (require-int32 mode "ANGTOS"))
+  (%refuse-unit-mode-above mode 4 "angtos")
   (when precision (require-int32 precision "ANGTOS"))
   (let* ((m (or mode (%rtos-units-sysvar "AUNITS" 0)))
          (p (max 0 (or precision (%rtos-units-sysvar "AUPREC" 0))))
