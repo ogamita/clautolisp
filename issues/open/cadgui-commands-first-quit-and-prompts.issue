@@ -116,12 +116,25 @@ command-line behaviour, in the build order pjb chose.
    Shell gotchas hit + fixed: a 0-arg ecl_def_c_function does not dispatch (use >=1
    arg), and the registered C functions intern into eval_str's *package*, not
    CL-USER, so the hook references cadgui-request-exit BARE.
-4. *Save-on-quit semantics.* _Y saves every modified drawing first (prompt a name
-   for an untitled one); bare QUIT with modified drawings prompts
-   "Save changes? [Yes/No/Cancel]", Cancel aborts the quit; no modified drawing
-   exits at once. This WRITES FILES -- confirm the exact save/prompt UX with pjb
-   before building. Headless test: _Y on a modified, titled drawing writes the
-   file.
+4. *Save-on-quit semantics.* UX confirmed with pjb (2026-12-13): the get* functions
+   themselves choose the UI -- a MODAL Qt DIALOG without the "-" modifier, the
+   CONSOLE / command line WITH "-"; FILEDIA selects QFileDialog vs a command-line
+   path query for file prompts. Split in two:
+   - 4a (2.5.122): DONE. %cmd-quit save-on-quit LOGIC via the get* -- _N discards &
+     exits, _Y saves every modified drawing & exits, bare QUIT prompts per modified
+     drawing (host-getkword "Save changes to NAME? [Yes/No/Cancel]"): Yes saves, No
+     discards, Cancel ABORTS (no host-request-exit); a clean session exits at once.
+     Titled -> own file; untitled -> host-getstring path query. Reuses CLOSE's
+     modified-doc/save pattern. cador tests: nosave/Cancel/clean/_Y-writes-file.
+   - 4b (TODO): the GUI rendering -- consume slice-2b's PROJECTED flag to bind a
+     "console vs dialog" UI mode, and make the get* render as a modal Qt dialog
+     (QMessageBox Yes/No/Cancel for getkword; QInputDialog for getstring; QFileDialog
+     for file) when NOT projected and FILEDIA/CMDDIA on, else prompt at the command
+     line (the current path + slice 2a prompt line). Needs: input-bridge carries the
+     mode + prompt text + keyword options + file-query flag; FILEDIA/CMDDIA sysvars;
+     "-QUIT" forces console. This is a visual GUI subproject -- validate the dialogs
+     live on thalassa. No useful headless-only intermediate (the PROJECTED flag only
+     matters once dialogs exist), so 4b builds at least the QMessageBox path first.
 5. *BricsCAD-style command prompts (text now, options incrementally).* Give the
    draw action-forms command-specific English getpoint prompts matching the
    BricsCAD shape ("Specify next point or [Close/Undo]", radius "or [Diameter]",
