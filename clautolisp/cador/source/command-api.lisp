@@ -1047,7 +1047,8 @@ when it saved, NIL when no path was supplied (treated as not saved)."
   (let ((path (clautolisp.drawing:drawing-path drawing)))
     (cond
       (path (cador-save-drawing host drawing (namestring path)) t)
-      (t (let* ((answer (host-getstring host "Save drawing as: "))
+      (t (let* ((answer (let ((*cador-read-file* t))
+                          (host-getstring host "Save drawing as: ")))
                 (name (and answer (string-trim '(#\Space #\Tab #\Return)
                                                (clautolisp.autolisp-runtime:autolisp-string-value answer)))))
            (cond

@@ -32,6 +32,63 @@ stream containing LINES (one per get* read)."
   (let ((mock (make-cador)))
     (is (null (clautolisp.autolisp-host:host-getstring mock nil)))))
 
+;;; --- Slice 4b: GUI dialog projection of the get-family -------------------
+;;; %cador-park-dialog-kind decides, from the publication specials and FILEDIA /
+;;; CMDDIA, whether a parked read is to be rendered by the GUI as a modal dialog.
+
+(defun %dialog-kind (mock &key kind prompt keywords file projection)
+  "Evaluate CLAUTOLISP.CADOR::%CADOR-PARK-DIALOG-KIND for MOCK with the read's
+publication specials bound as given."
+  (let ((clautolisp.cador::*cador-read-input-kind* (or kind :input))
+        (clautolisp.cador::*cador-read-prompt*     prompt)
+        (clautolisp.cador::*cador-read-keywords*   keywords)
+        (clautolisp.cador::*cador-read-file*       file)
+        (clautolisp.cador::*cador-ui-projection*   projection))
+    (clautolisp.cador::%cador-park-dialog-kind mock)))
+
+(test park-dialog-keyword-read-is-a-dialog-when-cmddia-on
+  (let ((mock (make-cador)))
+    (host-setvar mock "CMDDIA" 1)
+    (is (eq :keyword
+            (%dialog-kind mock :kind :keyword
+                               :keywords '("Yes" "No" "Cancel"))))))
+
+(test park-dialog-keyword-read-is-console-when-cmddia-off
+  (let ((mock (make-cador)))
+    (host-setvar mock "CMDDIA" 0)
+    (is (null (%dialog-kind mock :kind :keyword
+                                 :keywords '("Yes" "No" "Cancel"))))))
+
+(test park-dialog-keyword-read-is-console-under-dash-projection
+  (let ((mock (make-cador)))
+    (host-setvar mock "CMDDIA" 1)
+    ;; "-QUIT" binds the projection to :console: never a dialog, whatever CMDDIA.
+    (is (null (%dialog-kind mock :kind :keyword
+                                 :keywords '("Yes" "No" "Cancel")
+                                 :projection :console)))))
+
+(test park-dialog-keyword-read-without-keywords-is-console
+  (let ((mock (make-cador)))
+    (host-setvar mock "CMDDIA" 1)
+    (is (null (%dialog-kind mock :kind :keyword)))))
+
+(test park-dialog-file-read-is-a-filedialog-when-filedia-on
+  (let ((mock (make-cador)))
+    (host-setvar mock "FILEDIA" 1)
+    (is (eq :file (%dialog-kind mock :kind :string :file t)))))
+
+(test park-dialog-file-read-is-console-when-filedia-off
+  (let ((mock (make-cador)))
+    (host-setvar mock "FILEDIA" 0)
+    (is (null (%dialog-kind mock :kind :string :file t)))))
+
+(test park-dialog-plain-point-read-is-never-a-dialog
+  (let ((mock (make-cador)))
+    (host-setvar mock "CMDDIA" 1)
+    (host-setvar mock "FILEDIA" 1)
+    (is (null (%dialog-kind mock :kind :point)))
+    (is (null (%dialog-kind mock :kind :string)))))
+
 (test host-getint-parses-integer
   (let ((mock (cador-with-input '("42"))))
     (is (eql 42 (clautolisp.autolisp-host:host-getint mock nil)))))

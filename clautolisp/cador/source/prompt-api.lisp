@@ -75,6 +75,57 @@ the precise expected input type of a parked request instead of a generic :input.
 It is advisory metadata only: the resumed read still returns a line that the
 get* method parses -- binding it never changes what is read.")
 
+(defvar *cador-read-prompt* nil
+  "The prompt text (a CL string) of the current get-family read, or NIL. Each
+get* method that can render as a GUI dialog BINDS it around its READ-PROMPT-LINE
+so the park descriptor can carry the prompt to the driver and a dialog can show
+it as its caption / message. Advisory only (slice 4b).")
+
+(defvar *cador-read-keywords* nil
+  "The INITGET keyword list (CL strings) in force for the current HOST-GETKWORD
+read, or NIL. Bound by HOST-GETKWORD around its READ-PROMPT-LINE so the park
+descriptor can carry the choices to the driver, which renders one button per
+keyword (QMessageBox). Advisory only (slice 4b).")
+
+(defvar *cador-read-file* nil
+  "Non-NIL when the current read asks for a file PATH (e.g. the untitled
+save-on-quit \"Save drawing as:\" prompt) rather than free text. A caller BINDS
+it T around a HOST-GETSTRING call it means as a filename query; the park
+descriptor then marks the request :FILE so the GUI renders a QFileDialog (gated
+by FILEDIA). Advisory only (slice 4b).")
+
+(defvar *cador-ui-projection* nil
+  "The user-interface projection requested for the current command, or NIL for
+the host default. :CONSOLE means \"keep every get-family interaction on the
+command line\" -- it is bound by the GUI when a command was invoked with the
+dash projection (\"-QUIT\"), so its confirmations are typed, not clicked. When
+:CONSOLE no get* read is ever marked for a dialog, whatever FILEDIA / CMDDIA say.
+Advisory only (slice 4b); see [[cadgui-shell-ecl-c-function-gotchas]].")
+
+(defun %cador-read-sysvar-int (host name default)
+  "The integer value of sysvar NAME on HOST, or DEFAULT when it is absent or not
+an integer. Used to read FILEDIA / CMDDIA when deciding whether a parked read is
+to be rendered as a GUI dialog."
+  (let ((cell (ignore-errors (cador-sysvar host name))))
+    (if (and cell (integerp (sysvar-cell-value cell)))
+        (sysvar-cell-value cell)
+        default)))
+
+(defun %cador-park-dialog-kind (host)
+  "Whether -- and as what -- the current parked get-family read is to be rendered
+as a modal GUI dialog, given the publication specials and HOST's FILEDIA / CMDDIA.
+Returns :FILE (a QFileDialog), :KEYWORD (a QMessageBox of the keyword choices), or
+NIL (keep it on the command line). A :CONSOLE projection forces NIL; so does a
+zeroed FILEDIA / CMDDIA. The driver reads this off the park descriptor; a headless
+or console host simply ignores it and serves the read as a line as before."
+  (cond
+    ((eq *cador-ui-projection* :console) nil)
+    (*cador-read-file*
+     (when (/= 0 (%cador-read-sysvar-int host "FILEDIA" 1)) :file))
+    ((and (eq *cador-read-input-kind* :keyword) *cador-read-keywords*)
+     (when (/= 0 (%cador-read-sysvar-int host "CMDDIA" 1)) :keyword))
+    (t nil)))
+
 (defun %cador-maybe-park-read (host reader)
   "Bridge a cador prompt read to the runtime scheduler when -- and only when --
 the caller runs on a parking-capable context thread (slice 3f). When the active
@@ -83,10 +134,18 @@ driver via SCHEDULER-PARK: the driver performs the blocking READER on its own
 thread and resumes us with the value (D1 §13.1 -- a host request does not block
 the runner). Otherwise (no scheduler, or the single-document REPL driver thread)
 just call READER synchronously, so single-document behaviour is unchanged. HOST
-is accepted for symmetry with the readers; the scheduler is reached through the
-per-thread active evaluation context, not a host back-pointer (one cador host is
-shared across all documents)."
-  (declare (ignore host))
+is used to read FILEDIA / CMDDIA for the dialog decision; the scheduler is reached
+through the per-thread active evaluation context, not a host back-pointer (one
+cador host is shared across all documents).
+
+The park META is a PLIST describing the read -- :KIND (the get-family kind, as
+before), :PROMPT, :KEYWORDS, :FILE and :DIALOG (:keyword / :file / nil, from
+%CADOR-PARK-DIALOG-KIND). It is built HERE, on the parking context thread where
+the publication specials are bound, and carried verbatim to the driver (specials
+bound on this thread are not visible on the driver thread, so the values must
+travel in the META -- see [[cadgui-shell-ecl-c-function-gotchas]]). A driver that
+does not inspect it (CLI / headless) is unaffected: it still serves the reader as
+a line."
   (let* ((ctx (clautolisp.autolisp-runtime:current-evaluation-context))
          (session (and ctx (clautolisp.autolisp-runtime:evaluation-context-session
                             ctx)))
@@ -96,8 +155,13 @@ shared across all documents)."
                   (clautolisp.autolisp-runtime:scheduler-current-context scheduler))))
     (if (and scheduler sc
              (clautolisp.autolisp-runtime:scheduler-on-context-thread-p scheduler))
-        (clautolisp.autolisp-runtime:scheduler-park scheduler sc reader
-                                                     *cador-read-input-kind*)
+        (clautolisp.autolisp-runtime:scheduler-park
+         scheduler sc reader
+         (list :kind *cador-read-input-kind*
+               :prompt *cador-read-prompt*
+               :keywords *cador-read-keywords*
+               :file (and *cador-read-file* t)
+               :dialog (%cador-park-dialog-kind host)))
         (funcall reader))))
 
 (defun %pending-input-line (host)
@@ -303,7 +367,8 @@ non-numeric."
   (multiple-value-bind (bits kwords) (cador-take-initget host)
     (declare (ignore bits kwords))
     (when prompt (host-prompt host prompt))
-    (let ((line (let ((*cador-read-input-kind* :string))
+    (let ((line (let ((*cador-read-input-kind* :string)
+                      (*cador-read-prompt* prompt))
                   (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)
@@ -429,7 +494,9 @@ reals; a missing component counts as 0."
   (multiple-value-bind (bits kwords) (cador-take-initget host)
     (declare (ignore bits))
     (when prompt (host-prompt host prompt))
-    (let ((line (let ((*cador-read-input-kind* :keyword))
+    (let ((line (let ((*cador-read-input-kind* :keyword)
+                      (*cador-read-prompt* prompt)
+                      (*cador-read-keywords* kwords))
                   (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)

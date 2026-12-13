@@ -161,6 +161,7 @@
    #:*cador-exit-hook*
    #:cador-exit-hook
    #:cador-exit-requested
+   #:*cador-ui-projection*
    ;; Class hierarchy
    #:cador
    #:make-cador

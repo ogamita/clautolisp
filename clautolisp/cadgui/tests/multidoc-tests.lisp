@@ -316,8 +316,14 @@
            (cadgui-doc-feed ws d "hello")
            (is (eq :input (cadgui-workspace-drive-step ws)))     ; answer delivered
            (is (eq :park (cadgui-workspace-drive-step ws)))      ; awaits getkword
-           (is (equal '((:document :d :type :keyword))
-                      (cadgui-workspace-pending-requests ws)))
+           ;; A getkword with keywords + CMDDIA on (default) is ALSO marked for a
+           ;; GUI dialog (slice 4b): the request carries :dialog :keyword plus the
+           ;; keyword list, so the live driver can render a QMessageBox. Its :type
+           ;; stays :keyword, so a plain driver (this one) answers it as before.
+           (let ((req (first (cadgui-workspace-pending-requests ws))))
+             (is (eq :keyword (getf req :type)))
+             (is (eq :keyword (getf req :dialog)))
+             (is (equal '("Yes" "No") (getf req :keywords))))
            (cadgui-doc-feed ws d "Yes")
            (is (eq :input (cadgui-workspace-drive-step ws)))
            (is (eq :park (cadgui-workspace-drive-step ws)))      ; awaits getpoint
@@ -331,6 +337,31 @@
                                   when (eq (first e) :request)
                                     collect (getf (rest e) :type))))
              (is (equal '(:string :keyword :point) req-types))))
+      (cadgui-workspace-shutdown ws))))
+
+(test cadgui-pending-request-marks-an-untitled-save-for-a-file-dialog
+  ;; A file-path getstring (the untitled save-on-quit "Save drawing as:" read,
+  ;; signalled by binding cador's *cador-read-file*) with FILEDIA on (default) is
+  ;; marked :dialog :file, so the live driver pops a QFileDialog. :type stays
+  ;; :string; a plain driver answers it with a path exactly as before (slice 4b).
+  (let* ((ws (cadgui-make-workspace))
+         (thunk (lambda (h)
+                  (let ((clautolisp.cador::*cador-read-file* t))
+                    (clautolisp.autolisp-host:host-getstring h "Save drawing as: "))))
+         (d (cadgui-open-document ws :f thunk)))
+    (unwind-protect
+         (progn
+           (cadgui-workspace-launch ws d)
+           (is (eq :park (cadgui-workspace-drive-step ws)))
+           (let ((req (first (cadgui-workspace-pending-requests ws))))
+             (is (eq :string (getf req :type)))
+             (is (eq :file (getf req :dialog)))
+             (is (getf req :file))
+             (is (search "Save drawing as:" (getf req :prompt))))
+           ;; answering with a path resumes the read unchanged
+           (cadgui-doc-feed ws d "/tmp/out.dxf")
+           (is (eq :input (cadgui-workspace-drive-step ws)))
+           (is (eq :done (cadgui-workspace-drive-step ws))))
       (cadgui-workspace-shutdown ws))))
 
 (test cadgui-entity-diff-recorded-only-at-park-or-done

@@ -169,19 +169,34 @@ for an AI / test driver (cadgui-action-layer slice C)."
 
 (defun cadgui-workspace-pending-requests (workspace)
   "The OPEN input requests: for each document currently parked awaiting input, a
-(:document KEY :type KIND) plist. What an AI / test driver reads to know which
+(:document KEY :type KIND ...) plist. What an AI / test driver reads to know which
 document to answer next AND what kind of value it expects. TYPE is the get-family
 KIND the parked read wants -- :point / :string / :keyword / :entity / :integer /
 :real / :distance / :angle -- threaded from cador's prompt-api seam via the park
-META; it is :input only when the read is not tied to a specific get*."
+META; it is :input only when the read is not tied to a specific get*.
+
+When cador marked the read for a GUI dialog (slice 4b), the plist ALSO carries
+:DIALOG (:keyword / :file), :PROMPT, :KEYWORDS and :FILE, so the live driver can
+render the right modal (QMessageBox / QFileDialog). The plain non-dialog case
+stays a bare (:document KEY :type KIND) -- unchanged for existing drivers."
   (let ((out '()))
     (maphash (lambda (sc awaiting)
                (when awaiting
                  (let ((doc (%cadgui-doc-by-context workspace sc)))
                    (when doc
-                     (push (list :document (cadgui-doc-key doc)
-                                 :type (if (keywordp awaiting) awaiting :input))
-                           out)))))
+                     (let* ((desc   (and (consp awaiting) awaiting))
+                            (kind   (cond (desc (or (getf desc :kind) :input))
+                                          ((keywordp awaiting) awaiting)
+                                          (t :input)))
+                            (dialog (and desc (getf desc :dialog))))
+                       (push (append
+                              (list :document (cadgui-doc-key doc) :type kind)
+                              (when dialog
+                                (list :dialog dialog
+                                      :prompt (getf desc :prompt)
+                                      :keywords (getf desc :keywords)
+                                      :file (getf desc :file))))
+                             out))))))
              (cadgui-workspace-awaiting workspace))
     (nreverse out)))
 
@@ -306,19 +321,27 @@ response, no blocking read on the driver thread."
                (%cadgui-record-event workspace (%cadgui-answer-event workspace sc line))
                (clautolisp.autolisp-runtime:scheduler-resume-context sc line))
              ;; no input yet -- the document is now awaiting (a REQUEST). The
-             ;; park's opaque META (fourth element) carries the get-family KIND
-             ;; from cador's *cador-read-input-kind* -- :point / :string /
-             ;; :keyword / :entity / :integer / :real / :distance / :angle, or
-             ;; :input when the read is not tied to a get*. Store it as the
-             ;; awaiting value (truthy, so the awaiting checks still hold) so
-             ;; both the :request event and pending-requests carry the precise
-             ;; expected input type instead of a generic :input.
-             (let ((kind (or (fourth ev) :input)))
-               (setf (gethash sc (cadgui-workspace-awaiting workspace)) kind)
+             ;; park's opaque META (fourth element) is cador's read descriptor
+             ;; PLIST -- :KIND (get-family kind: :point / :string / :keyword /
+             ;; :entity / :integer / :real / :distance / :angle, or :input when
+             ;; untied to a get*), :PROMPT, :KEYWORDS, :FILE and :DIALOG (:keyword
+             ;; / :file / nil). A bare keyword META (an older caller) means the
+             ;; KIND alone. Store the WHOLE descriptor as the awaiting value
+             ;; (truthy, so the awaiting checks still hold) so pending-requests can
+             ;; surface the dialog disposition + prompt + keywords the driver needs
+             ;; to render a modal (slice 4b); the :request event stays the plain
+             ;; typed request (its consumers key off :document / :type).
+             (let* ((meta (fourth ev))
+                    (kind (cond ((consp meta) (or (getf meta :kind) :input))
+                                (meta meta)
+                                (t :input))))
+               (setf (gethash sc (cadgui-workspace-awaiting workspace))
+                     (or meta kind))
                (let ((doc (%cadgui-doc-by-context workspace sc)))
                  (when doc
                    (%cadgui-record-event
-                    workspace (list :request :document (cadgui-doc-key doc) :type kind))))))
+                    workspace (list :request :document (cadgui-doc-key doc)
+                                    :type kind))))))
          :park))
       ((eq (first ev) :input)
        (let* ((doc (second ev)) (line (third ev))
@@ -446,7 +469,8 @@ Unlike cadgui-eval-command (which spins a FRESH session with no scheduler, so
 its getpoint would read synchronously), this reuses the CURRENT evaluation
 context -- the one the scheduler installed -- so the whole get-family parks
 cooperatively and the document interleaves with its siblings."
-  (multiple-value-bind (source kind name) (cadgui-translate-input-line string)
+  (multiple-value-bind (source kind name projected)
+      (cadgui-translate-input-line string)
     (case kind
       (:empty nil)
       (:unknown (cadgui-report-unknown-command string name) nil)
@@ -454,15 +478,22 @@ cooperatively and the document interleaves with its siblings."
        (cadgui-run-command-line
         string
         (lambda ()
-          (let* ((ctx (clautolisp.autolisp-runtime:current-evaluation-context))
-                 (dialect (clautolisp.autolisp-reader:autolisp-dialect-strict))
-                 (options (clautolisp.autolisp-runtime:derive-reader-options-for-dialect
-                           dialect :source-name "<cadgui>"))
-                 (forms (clautolisp.autolisp-runtime:read-runtime-from-string source :options options)))
-            (clautolisp.autolisp-builtins-core:install-core-builtins)
-            (clautolisp.autolisp-runtime:set-runtime-session-host
-             (clautolisp.autolisp-runtime:evaluation-context-session ctx) host)
-            (clautolisp.autolisp-runtime:autolisp-eval-progn forms ctx))))))))
+          ;; A dash-projected command (\"-QUIT\") keeps its get-family interaction
+          ;; on the command line: bind the cador UI projection to :console so no
+          ;; parked read is marked for a dialog (slice 4b). A bare command leaves
+          ;; the projection at the host default (dialogs honoured per FILEDIA /
+          ;; CMDDIA). Bound HERE, on the document's context thread, so every get*
+          ;; the command runs inherits it dynamically.
+          (let ((clautolisp.cador:*cador-ui-projection* (when projected :console)))
+            (let* ((ctx (clautolisp.autolisp-runtime:current-evaluation-context))
+                   (dialect (clautolisp.autolisp-reader:autolisp-dialect-strict))
+                   (options (clautolisp.autolisp-runtime:derive-reader-options-for-dialect
+                             dialect :source-name "<cadgui>"))
+                   (forms (clautolisp.autolisp-runtime:read-runtime-from-string source :options options)))
+              (clautolisp.autolisp-builtins-core:install-core-builtins)
+              (clautolisp.autolisp-runtime:set-runtime-session-host
+               (clautolisp.autolisp-runtime:evaluation-context-session ctx) host)
+              (clautolisp.autolisp-runtime:autolisp-eval-progn forms ctx)))))))))
 
 (defun cadgui-document-command-loop (host &optional after-command)
   "A document's interactive command loop (its thunk): read a command line from
@@ -617,7 +648,10 @@ when DOC is not awaiting."
      (let ((awaiting (gethash (cadgui-doc-context doc)
                               (cadgui-workspace-awaiting workspace))))
        (list :awaiting (and awaiting t)
-             :awaiting-type (and (keywordp awaiting) awaiting))))))
+             ;; AWAITING is cador's read descriptor plist (slice 4b) or, for an
+             ;; older bare-keyword park, the kind itself.
+             :awaiting-type (cond ((consp awaiting) (getf awaiting :kind))
+                                  ((keywordp awaiting) awaiting)))))))
 
 (defun cadgui-workspace-selection (workspace)
   "The handle id of the ACTIVE document's current pick (the entsel selection /

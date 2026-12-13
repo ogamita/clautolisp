@@ -72,6 +72,9 @@
 #include <QtWidgets/QLabel>
 #include <QtWidgets/QVBoxLayout>
 #include <QtWidgets/QPlainTextEdit>
+#include <QtWidgets/QMessageBox>
+#include <QtWidgets/QFileDialog>
+#include <QtWidgets/QPushButton>
 #include <QtWidgets/QMenuBar>
 #include <QtWidgets/QMenu>
 #include <QtWidgets/QToolBar>
@@ -1527,6 +1530,105 @@ extern "C" cl_object cadgui_request_exit(cl_object save) {
     return ECL_NIL;
 }
 
+// --- Modal get-family dialogs (slice 4b) ----------------------------------------
+// When a document parks at a get-family read that cador marked for a GUI dialog
+// (host-getkword with keywords + CMDDIA on; the untitled save-as getstring +
+// FILEDIA on; and NOT a dash-projected "-QUIT"), the driver loop calls
+// cadgui-request-dialog instead of the normal in-canvas await. It runs on the
+// DRIVER thread (a CL-owning thread) and must not itself open a widget there, so
+// it POSTS a QMessageBox / QFileDialog to the Qt main thread (the feedPoint
+// pattern: GUI built + answer fed, all on the Qt thread). The chosen answer is a
+// LINE fed back through this document's input channel exactly as a typed answer
+// would be: "Yes" / "No" / "Cancel" for a keyword, the path for a file, or "" on
+// cancel -- cador's host-getkword / host-getstring then parse it unchanged.
+//
+// g_docDialogPending gates re-posting: the driver re-polls pending-requests every
+// step while the document stays parked, so a dialog is posted only on the nil->set
+// transition and the flag is cleared by the Qt-thread handler once the answer is
+// fed (so the NEXT parked read -- e.g. the quit prompt for the next modified
+// document -- posts its own dialog). g_mdiHeadless suppresses real dialogs under
+// the offscreen self-tests, which pre-feed their answers instead.
+static std::atomic<bool> g_docDialogPending[16];
+static std::atomic<bool> g_mdiHeadless{false};
+// Counts how often the driver loop reached the get-family dialog branch (a
+// parked read cador marked :dialog). Incremented before the headless early-out,
+// so the offscreen self-test can assert the branch was taken even though it
+// opens no real modal.
+static std::atomic<int> g_dialogRequests{0};
+
+// Escape S for embedding inside a Lisp double-quoted string literal (\\ and ").
+static std::string lisp_escape(const std::string &s) {
+    std::string out;
+    out.reserve(s.size() + 8);
+    for (char c : s) {
+        if (c == '\\' || c == '"') out.push_back('\\');
+        out.push_back(c);
+    }
+    return out;
+}
+
+// Feed ANSWER as document IDX's next input line, from the Qt main thread.
+static void cadgui_feed_line(int idx, const std::string &answer) {
+    std::string form = "(clautolisp.cadgui:cadgui-doc-feed *mdi-ws* (aref *mdi-docs* "
+                       + std::to_string(idx) + ") \"" + lisp_escape(answer) + "\")";
+    eval_str(form.c_str());
+}
+
+// KIND is "KEYWORD" or "FILE"; PROMPT the read's prompt text; KWORDS a
+// "|"-separated keyword list (for KEYWORD). Driver thread -> posts to Qt thread.
+extern "C" cl_object cadgui_request_dialog(cl_object idx_obj, cl_object kind_obj,
+                                           cl_object prompt_obj, cl_object kw_obj) {
+    int idx = (int)ecl_to_fixnum(idx_obj);
+    if (idx < 0 || idx >= 16) return ECL_NIL;
+    g_dialogRequests++;
+    std::string kind   = lisp_string(kind_obj);
+    std::string prompt = lisp_string(prompt_obj);
+    std::string kwcsv  = lisp_string(kw_obj);
+    // Headless: never open a real modal (it would hang offscreen). The self-tests
+    // drive their answers through cadgui-doc-feed directly, so just leave the read
+    // parked -- do not post, do not clear the gate here.
+    if (g_mdiHeadless.load()) return ECL_NIL;
+    // The driver re-polls every step while the read stays parked; post the modal
+    // only on the nil->set transition. The Qt handler clears the gate once it has
+    // fed the answer, so the next parked read posts its own dialog.
+    if (g_docDialogPending[idx].exchange(true)) return ECL_NIL;
+    QMetaObject::invokeMethod(qApp, [idx, kind, prompt, kwcsv] {
+        std::string answer;
+        if (kind == "FILE") {
+            QString caption = prompt.empty() ? QStringLiteral("Save drawing as")
+                                             : QString::fromUtf8(prompt.c_str());
+            QString chosen = QFileDialog::getSaveFileName(
+                nullptr, caption, QString(),
+                QStringLiteral("Drawing (*.dwg *.dxf);;All files (*)"));
+            answer = chosen.toUtf8().constData();       // "" when cancelled
+        } else { // KEYWORD
+            QMessageBox box;
+            box.setWindowTitle(QStringLiteral("cadgui"));
+            box.setText(prompt.empty() ? QStringLiteral("Choose:")
+                                       : QString::fromUtf8(prompt.c_str()));
+            // One button per keyword, in order; remember which keyword each is.
+            std::vector<QPushButton *> buttons;
+            std::vector<std::string>   keys;
+            QString csv = QString::fromUtf8(kwcsv.c_str());
+            const QStringList parts = csv.split('|', Qt::SkipEmptyParts);
+            for (const QString &kw : parts) {
+                buttons.push_back(box.addButton(kw, QMessageBox::ActionRole));
+                keys.push_back(kw.toUtf8().constData());
+            }
+            if (buttons.empty())
+                box.addButton(QMessageBox::Ok);
+            box.exec();
+            QAbstractButton *clicked = box.clickedButton();
+            for (size_t i = 0; i < buttons.size(); i++)
+                if (buttons[i] == clicked) { answer = keys[i]; break; }
+            // A closed box with no match feeds "" (treated as no answer / discard).
+        }
+        cadgui_feed_line(idx, answer);
+        if (idx >= 0 && idx < 16) g_docDialogPending[idx].store(false);
+    }, Qt::QueuedConnection);
+    return ECL_NIL;
+}
+
 class MdiCanvas : public QWidget {
 public:
     int idx = 0;
@@ -2334,12 +2436,21 @@ static const char *MDI_LIVE_SETUP =
   "            (let ((d (aref *mdi-docs* i)))"
   "              (when d"
   "                (let* ((key (clautolisp.cadgui:cadgui-doc-key d))"
-  "                       (req (find key reqs :key (lambda (r) (getf r :document)))))"
-  "                  (cadgui-gui-await i (if req t nil)"
-  "                                    (if (and req (eq (getf req :type) :string)) t nil))))))))))))";
+  "                       (req (find key reqs :key (lambda (r) (getf r :document))))"
+  "                       (dialog (and req (getf req :dialog))))"
+  "                  (cond"
+  "                    (dialog"                          // render as a modal dialog (slice 4b)
+  "                     (cadgui-gui-await i nil nil)"     // no in-canvas crosshair while the modal is up
+  "                     (cadgui-request-dialog i (symbol-name dialog)"
+  "                                            (or (getf req :prompt) \"\")"
+  "                                            (format nil \"~{~A~^|~}\" (getf req :keywords))))"
+  "                    (t"
+  "                     (cadgui-gui-await i (if req t nil)"
+  "                                       (if (and req (eq (getf req :type) :string)) t nil))))))))))))))";
 
 static int run_mdi_live(const std::string &grabPrefix) {
     const bool headless = !grabPrefix.empty();
+    g_mdiHeadless.store(headless);
     if (headless) qputenv("QT_QPA_PLATFORM", QByteArrayLiteral("offscreen"));
     ecl_def_c_function(c_string_to_object("CADGUI-MDI-PUBLISH"),
                        (cl_objectfn_fixed)cadgui_mdi_publish, 1);
@@ -2351,6 +2462,8 @@ static int run_mdi_live(const std::string &grabPrefix) {
                        (cl_objectfn_fixed)cadgui_gui_await, 3);
     ecl_def_c_function(c_string_to_object("CADGUI-REQUEST-EXIT"),
                        (cl_objectfn_fixed)cadgui_request_exit, 1);
+    ecl_def_c_function(c_string_to_object("CADGUI-REQUEST-DIALOG"),
+                       (cl_objectfn_fixed)cadgui_request_dialog, 4);
 
     int argc0 = 0; QApplication app(argc0, nullptr);
     // Pre-size the slot vectors to the 16-document cap and never resize them, so
@@ -2577,6 +2690,55 @@ static int run_mdi_live(const std::string &grabPrefix) {
                       "cadgui-shell: --mdi quitcmd primsA=%zu exitRequests=%d "
                       "(want 2 and >=1, app survived QUIT command) => %s\n",
                       pa, req, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
+    // Headless QUIT-dialog self-test (CADGUI_MDI_QUITDIALOG): a BARE QUIT (no
+    // pre-supplied disposition) on a document with a modified drawing must prompt
+    // "Save changes to NAME? [Yes/No/Cancel]" via host-getkword -- which, with
+    // keywords + CMDDIA on (default) and no "-" projection, cador marks for a GUI
+    // dialog (slice 4b). We cannot open a real modal offscreen, so the driver
+    // loop's dialog branch is counted (g_dialogRequests) and then the answer is
+    // fed directly, exactly as the Qt QMessageBox handler would: draw a line in
+    // doc A (DBMOD>0), type (command "QUIT"), confirm the driver reached the
+    // dialog branch, feed "No" (discard), and confirm the quit then requested exit.
+    if (std::getenv("CADGUI_MDI_QUITDIALOG")) {
+        g_suppressRealQuit.store(true);
+        static int s = 0;
+        QTimer t;
+        auto line = [](int w) {
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        auto typ = [](int w, const char *text) {
+            g_mdiwins[w]->cmd->setText(text);
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            switch (s++) {
+              case 1:  line(0); break;
+              case 3:  g_mdiwins[0]->canvas->feedPoint(0, 0); break;
+              case 5:  g_mdiwins[0]->canvas->feedPoint(5, 5); break;
+              case 7:  typ(0, "(command \"QUIT\")"); break;        // bare -> prompts
+              case 12: {                                           // driver reached the dialog
+                  if (g_dialogRequests.load() >= 1)
+                      cadgui_feed_line(0, "No");                   // answer as the modal would
+                  break;
+              }
+              case 20: {
+                  int dlg = g_dialogRequests.load();
+                  int req = g_exitRequests.load();
+                  bool pass = (dlg >= 1) && (req >= 1);
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi quitdialog dialogRequests=%d exitRequests=%d "
+                      "(want both >=1, bare QUIT prompted then exited) => %s\n",
+                      dlg, req, pass ? "PASS" : "FAIL");
                   _exit(pass ? 0 : 1);
               }
               default: break;
