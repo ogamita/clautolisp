@@ -1920,6 +1920,17 @@ request-locals:probe:accoreconsole:windows:
     name: "vendor-probes-$CI_COMMIT_SHORT_SHA"
     when: always
     paths: [dist/vendor-probes/]
+    # Bound (vendor-probes-artifact-upload-bloat step 3): a kept workdir is
+    # flat plus logs/ and crash/, so anything nested deeper, and the drawings
+    # and lock files a CAD leaves beside them, are never what a reader needs.
+    # A pathological run then uploads its protocol and logs, not a tree.
+    exclude:
+      - dist/vendor-probes/*/*-workdir/*/*/**
+      - dist/vendor-probes/**/*.dwg
+      - dist/vendor-probes/**/*.bak
+      - dist/vendor-probes/**/*.dwl
+      - dist/vendor-probes/**/*.dwl2
+      - dist/vendor-probes/**/*.sv$
     expire_in: 30 days
 
 vendor:probes:bricscad:
