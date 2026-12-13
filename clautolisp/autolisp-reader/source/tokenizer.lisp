@@ -190,11 +190,40 @@ into LF, and keeps a lone CR for SCAN-STRING-LITERAL to decide on."
       (error "No double-float infinity on this implementation.")))
 
 (defun autolisp-infinity-p (object)
-  "True when OBJECT is a double-float infinity."
+  "True when OBJECT is a double-float infinity. EQL, not =: = traps on a NaN
+\(SBCL, CCL signal FLOATING-POINT-INVALID-OPERATION)."
   (and (typep object 'double-float)
        *autolisp-positive-infinity*
-       (or (= object *autolisp-positive-infinity*)
-           (= object *autolisp-negative-infinity*))))
+       (or (eql object *autolisp-positive-infinity*)
+           (eql object *autolisp-negative-infinity*))))
+
+;;; NaN (deferred-error-catalogue-strings-numbers). The products compute with
+;;; the IEEE quiet NaN: inf - inf, (* inf 0), (/ inf inf) are the NEGATIVE
+;;; quiet NaN (bits FFF8000000000000, printed -nan(ind).0 on Windows), ABS and
+;;; (atof "nan") the positive one (7FF8000000000000, nan.0) -- BricsCAD
+;;; V25.2.05 fr_FR and V27.1.07 en_US, 2026-12-13. Built from its bits: the
+;;; host Lisps trap on the operations that would produce it.
+(defun autolisp-nan (&optional positivep)
+  "The quiet double-float NaN: negative (the one the products' arithmetic
+produces) unless POSITIVEP."
+  (let ((high (if positivep #x7FF80000 #xFFF80000)))
+    #+sbcl (sb-kernel:make-double-float (if (logbitp 31 high) (- high (ash 1 32)) high) 0)
+    #+ccl (ccl::double-float-from-bits high 0)
+    #+ecl (si:bits-double-float (ash high 32))
+    #-(or sbcl ccl ecl) (error "No double-float NaN on this implementation.")))
+
+(defun autolisp-nan-p (object)
+  "True when OBJECT is a double-float NaN. Never traps."
+  (and (typep object 'double-float)
+       #+sbcl (sb-ext:float-nan-p object)
+       #+ccl (and (ccl::nan-or-infinity-p object)
+                  (not (autolisp-infinity-p object)))
+       #+ecl (ext:float-nan-p object)
+       #-(or sbcl ccl ecl) nil))
+
+(defun autolisp-nan-negative-p (object)
+  "True when the NaN OBJECT has its sign bit set."
+  (minusp (float-sign object)))
 
 (defun %overflowed-real-lexeme (lexeme)
   "The value of the real LEXEME the host could not represent: an infinity of

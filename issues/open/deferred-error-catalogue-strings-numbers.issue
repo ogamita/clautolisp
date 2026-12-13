@@ -120,3 +120,42 @@ Left in item 1: NaN. inf - inf, (* inf 0), and BricsCAD's (expt -8.0
 macOS (catalogue case 14): a platform-dependent spelling, and NaN
 semantics (=, equal, every operation) to decide -- still an error in
 clautolisp. Then item 2.
+
+* Progress (2026-12-13, clautolisp 2.4.82) -- NaN: done; issue stays OPEN for item 2
+
+Measured on BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (nan-probe,
+70 cases; n = inf - inf):
+- produced by inf - inf, (* inf 0), (* inf 0.0), (/ inf inf), (+ inf (- inf)),
+  and (expt -8.0 (/ 1.0 3)); printed -nan(ind).0 (REAL);
+- carried by + - * / with a number, (- n), SIN, ATAN, EXP, EXPT, FLOAT,
+  POLAR, DISTANCE; ABS gives nan.0 (positive);
+- SQRT, LOG: "bad argument type <-nan(ind).0> ; expected <NUMBER>";
+- = < > <= >= MINUSP ZEROP VL-INFP nil, /= T, NUMBERP T;
+- EQ, EQUAL (with or without fuzz) T on the same NaN, EQUAL nil between two
+  NaNs computed separately; MEMBER / VL-POSITION / ASSOC find it;
+- (max n 1) 1, (max 1 n) n, (min n 1) 1, (min 1 n) n; (rem n 2) 0.0;
+- (fix n) -9223372036854775808, (itoa (fix n)) its digits, (boole 1 (fix n) 1) 0;
+- (rtos n 2 2) "NaN", (rtos n 1 2) "-NaN", (angtos n 0 2) "0";
+- (atof "nan") nan.0, (atof "-nan(ind)") -nan(ind).0, (atof "inf") inf.0,
+  (distof "nan") nil; READ of nan.0 / -nan(ind).0 is a symbol; (if n ...)
+  takes the true branch.
+
+clautolisp, under every dialect (AutoCAD 2022 is unmeasured but for case 14):
+the reader package builds the NaN from its bits (AUTOLISP-NAN, -NAN-P,
+-NAN-NEGATIVE-P on SBCL, CCL, ECL -- the host Lisps trap on NaN arithmetic,
+so every builtin decides before calling them); the printer spells it by the
+dialect's platform (:nan-prints-msvc: Windows -nan(ind).0 / nan.0, macOS
+nan.0); the builtins follow the list above. Under BricsCAD, FIX gives INT64_MIN
+and (expt -8.0 (/ 1.0 3)) the NaN; elsewhere FIX returns the NaN and EXPT keeps
+AutoCAD's error. VL-NANP (which = made trap) and VL-INFP no longer compare.
+AUTOLISP-INFINITY-P compares with EQL (= traps on a NaN).
+Tests: nan-catalogue-tests.lisp (4 tests); ieee-infinities-are-values keeps
+the EXPT error for the non-BricsCAD dialects. Spec: Compatibility of the
+functions above.
+
+Not done: POLAR and DISTANCE with a NaN (they compute through the host's
+trig and may still trap); a NaN read by VLE binary readers (%ieee-value keeps
+refusing it, unmeasured).
+
+Left: item 2 (rows 63, 67, 104, 111, 95, 109; (rtos 1.0 0), (angtos 1.0 -1)),
+per dialect under the section 7 rules.

@@ -122,6 +122,19 @@ is on the products (inf.0 / -inf.0)."
   "True when OBJECT is a double-float infinity."
   (clautolisp.autolisp-reader.internal:autolisp-infinity-p object))
 
+(defun autolisp-nan (&optional positivep)
+  "The quiet double-float NaN, negative unless POSITIVEP: what inf - inf is on
+the products (-nan(ind).0 on Windows)."
+  (clautolisp.autolisp-reader.internal:autolisp-nan positivep))
+
+(defun autolisp-nan-p (object)
+  "True when OBJECT is a double-float NaN."
+  (clautolisp.autolisp-reader.internal:autolisp-nan-p object))
+
+(defun autolisp-nan-negative-p (object)
+  "True when the NaN OBJECT has its sign bit set."
+  (clautolisp.autolisp-reader.internal:autolisp-nan-negative-p object))
+
 (defun find-autolisp-dialect (name)
   (clautolisp.autolisp-reader.internal::find-autolisp-dialect name))
 

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.81 / alfe 2.4.81 /
-read-autolisp 2.4.81). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.82 / alfe 2.4.82 /
+read-autolisp 2.4.82). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -260,6 +260,11 @@ and =entmod= returns the list it was given.
 2.4.81: =vl-acad-defun= and =vl-acad-undefun= take the one function name
 Autodesk documents (they required a second argument) and return T, as
 BricsCAD V27 does.
+2.4.82: the IEEE NaN is a value, as on BricsCAD: inf - inf, =(* inf 0)= and
+=(/ inf inf)= give it, arithmetic and =sin= / =exp= / =expt= carry it, every
+comparison with it is false, it is =equal= only to itself, and it prints
+=-nan(ind).0= (Windows) or =nan.0= (macOS); =rtos= gives ="NaN"=, =atof= reads
+=nan= and =inf=.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

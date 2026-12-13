@@ -5046,6 +5046,8 @@ both hosts agree on the SBCL-canonical form (float-printer-omits-double-float
 2022 and BricsCAD print it."
   (when (clautolisp.autolisp-reader:autolisp-infinity-p value)
     (return-from autolisp-format-real (if (minusp value) "-inf.0" "inf.0")))
+  (when (clautolisp.autolisp-reader:autolisp-nan-p value)
+    (return-from autolisp-format-real (%format-nan value)))
   (let* ((d (coerce value 'double-float))
          (s (let ((*read-default-float-format* 'double-float))
               (princ-to-string d)))
@@ -5111,10 +5113,24 @@ removed; the exponent signed, with at least two digits."
                             (if (minusp x) "-" "+")
                             (abs x))))))))))
 
+(defun %format-nan (value)
+  "A NaN as the products print it: -nan(ind).0 (sign bit set) or nan.0 where
+the C runtime is Microsoft's (Windows), nan.0 elsewhere (macOS) --
+deferred-error-catalogue-strings-numbers, BricsCAD V25 / V27 Windows and V26
+macOS. Without a dialect, Windows' spelling."
+  (let ((dialect (ignore-errors (current-evaluation-dialect))))
+    (if (and (clautolisp.autolisp-reader:autolisp-nan-negative-p value)
+             (or (null dialect)
+                 (ignore-errors
+                  (clautolisp.autolisp-reader:dialect-feature-for dialect :nan-prints-msvc))))
+        "-nan(ind).0"
+        "nan.0")))
+
 (defun autolisp-format-real-as (value product)
   "The spelling PRODUCT's printer gives the real VALUE: :AUTOCAD, :BRICSCAD,
 or NIL for clautolisp's own (AUTOLISP-FORMAT-REAL)."
-  (when (clautolisp.autolisp-reader:autolisp-infinity-p value)
+  (when (or (clautolisp.autolisp-reader:autolisp-infinity-p value)
+            (clautolisp.autolisp-reader:autolisp-nan-p value))
     (return-from autolisp-format-real-as (autolisp-format-real value)))
   (case product
     (:autocad

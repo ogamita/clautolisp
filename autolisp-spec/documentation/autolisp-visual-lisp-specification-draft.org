@@ -2960,6 +2960,9 @@ None.
 - Structural equality on lists: `(equal '(a b c) '(a b c))` returns `T`.
 - Numeric tolerance: with `(setq a 1.123456)` and `(setq b 1.123457)`, `(equal a b)` returns `nil`, while `(equal a b 0.000001)` returns `T`.
 
+*** Compatibility
+A NaN is EQUAL to itself (the same object) and to no other NaN: (equal n n) is T, (equal (- i i) (* i 0)) nil, with or without a fuzz; MEMBER, ASSOC and VL-POSITION find it in a list. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -3068,6 +3071,8 @@ Side effects are those of evaluating the argument expressions.
 - `(= 'a) => T` ; `(=)` signals an error (too few arguments).
 
 *** Compatibility
+A NaN is not = to anything, itself included: (= n n) is nil. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 Unlike ~eq~, numbers and strings compare by value/content; unlike ~equal~, lists compare by identity. Never signals a type error. See "The Comparison Operators =, /=, <, <=, >, >=" and "Function Entry: EQ" / "Function Entry: EQUAL".
 
 *** Availability
@@ -3115,6 +3120,8 @@ Side effects are those of evaluating the arguments.
 - `(/= nil nil) => nil` ; `(/= 'a 'b) => T`
 
 *** Compatibility
+A NaN differs from everything, itself included: (/= n n) is T. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 The inequality counterpart of ~=~, over adjacent pairs (not Common Lisp's "all pairwise distinct"). See "The Comparison Operators =, /=, <, <=, >, >=".
 
 *** Availability
@@ -3161,6 +3168,8 @@ Side effects are those of evaluating the arguments.
 - `(< 'a) => T` — one argument is not checked; `(<)` signals an error (too few arguments).
 
 *** Compatibility
+Every ordering involving a NaN is false: (< n 1), (< 1 n), (<= n n) and (>= n n) are nil (and so for > and >=). Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 See "The Comparison Operators =, /=, <, <=, >, >=" for the shared rules.
 
 *** Availability
@@ -4050,6 +4059,8 @@ Erroneous for non-numeric arguments or host-specific numeric overflow conditions
 - `(+ 1 2 3) => 6`
 
 *** Compatibility
+(+ inf (- inf)) is the IEEE NaN (-nan(ind).0 on Windows); any NaN operand gives a NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 Core arithmetic primitive across dialects.
 
 
@@ -4087,6 +4098,8 @@ Numeric difference.
 None.
 
 *** Compatibility
+inf - inf is the IEEE NaN, printed -nan(ind).0 on Windows and nan.0 on macOS; any NaN operand gives a NaN, and (- nan) is that NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 `(-)` with no argument returns `0` on both products. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 
 
@@ -4124,6 +4137,8 @@ Numeric product.
 None.
 
 *** Compatibility
+(* inf 0) is the IEEE NaN (-nan(ind).0 on Windows); any NaN operand gives a NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 `(*)` with no argument returns `0`, not `1` (Autodesk documents it; BricsCAD V27 answers it). Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 
 
@@ -4164,6 +4179,8 @@ None.
 Division by zero and invalid numeric arguments are erroneous.
 
 *** Compatibility
+(/ inf inf) is the IEEE NaN (-nan(ind).0 on Windows); any NaN operand gives a NaN, (/ nan) the NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 `(/)` with no argument returns `0`, and `(/ x)` with one argument returns `x` itself -- `(/ 5)` is `5`, `(/ 0)` is `0`, `(/ 5.0)` is `5.0` -- not its reciprocal. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 
 
@@ -4211,6 +4228,9 @@ Non-negative number of the same general magnitude.
 *** Side Effects
 None.
 
+*** Compatibility
+(abs nan) is the positive NaN, printed nan.0. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -4241,6 +4261,8 @@ Truncates a real to an integer.
 Integer value.
 
 *** Compatibility
+(fix nan) is -9223372036854775808 on BricsCAD (64-bit integers); clautolisp returns the NaN itself under the other dialects, as FIX of an out-of-range real is a real there. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 The documentation on integers and reals makes `fix` especially relevant to the integer-range model.
 
 
@@ -4310,6 +4332,9 @@ Tests whether a number is zero.
 *** Side Effects
 None.
 
+*** Compatibility
+(zerop nan) is nil. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -4342,6 +4367,9 @@ Tests whether a number is negative.
 
 *** Side Effects
 None.
+
+*** Compatibility
+(minusp nan) is nil. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -4431,6 +4459,9 @@ None.
 - `(atan 2.0 -3.0)` returns `2.55359`.
 - `(atan 1.0 0.0)` returns `1.5708`.
 
+*** Compatibility
+(atan nan) is the NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible.
@@ -4470,6 +4501,9 @@ None.
 - `(cos 0.0)` returns `1.0`.
 - `(cos pi)` returns `-1.0`.
 
+*** Compatibility
+(cos nan) is the NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible.
@@ -4508,6 +4542,9 @@ None.
 *** Examples
 - `(sin 1.0)` returns `0.841471`.
 - `(sin 0.0)` returns `0.0`.
+
+*** Compatibility
+(sin nan) is the NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -4550,6 +4587,8 @@ None.
 - `(exp -0.4)` returns `0.67032`.
 
 *** Compatibility
+(exp nan) is the NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 A result beyond the double range is the IEEE infinity, printed =inf.0= / =-inf.0=, not an error: =(exp 1000)= is =inf.0=, =(exp -1000)= 0.0. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
 
 *** Availability
@@ -4593,6 +4632,8 @@ None.
 - `(expt 3.0 2.0)` returns `9.0`.
 
 *** Compatibility
+A NaN base or power gives the NaN; a negative base to a non-integer power -- (expt -8.0 (/ 1.0 3)) -- is the NaN on BricsCAD and an error on AutoCAD 2022 (catalogue case 14), and clautolisp follows the dialect's product. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 A result beyond the double range is the IEEE infinity, printed =inf.0= / =-inf.0=, not an error: =(expt 10.0 400)= is =inf.0=, =(expt -10.0 401)= =-inf.0=, and =(expt 0 -1)= =inf.0=. A negative base to a non-integer power is an error on AutoCAD 2022 (BricsCAD answers a NaN); clautolisp signals "EXPT result is undefined for -8.0^0.333333333333333.". Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
 
 *** Availability
@@ -4637,6 +4678,9 @@ None.
 - `(log 4.5)` returns `1.50408`.
 - `(log 1.22)` returns `0.198851`.
 
+*** Compatibility
+(log nan) is a bad-argument error, as (log -1) is. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible. The BricsCAD-only `log10` is documented separately in chapter 24.
@@ -4675,6 +4719,9 @@ None.
 *** Examples
 - `(sqrt 4)` returns `2.0`.
 - `(sqrt 2.0)` returns `1.41421`.
+
+*** Compatibility
+(sqrt nan) is a bad-argument error, as (sqrt -1) is. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -4717,6 +4764,8 @@ None.
 - `(max 2.1 4 8)` returns `8.0`.
 
 *** Compatibility
+With a NaN, a candidate replaces the running maximum unless that maximum is >= it -- false for a NaN: (max nan 1) is 1, (max 1 nan) the NaN. MIN likewise. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 `(max)` with no argument returns `0` on both products. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 
 *** Availability
@@ -4761,6 +4810,8 @@ None.
 - `(min 2 4 6.7)` returns `2.0`.
 
 *** Compatibility
+With a NaN, a candidate replaces the running minimum unless that minimum is <= it -- false for a NaN: (min nan 1) is 1, (min 1 nan) the NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 `(min)` with no argument returns `0` on both products. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 
 *** Availability
@@ -4842,6 +4893,9 @@ None.
 - `(rem 42 12)` returns `6`.
 - `(rem 12.0 16)` returns `12.0`.
 - `(rem 26 7 2)` returns `1` (`(26 mod 7) = 5`, then `(5 mod 2) = 1`).
+
+*** Compatibility
+(rem nan 2) is 0.0. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -5761,6 +5815,8 @@ Probe results from `results/bricscad/macos/20260426T122808Z/results.sexp`:
 The `0x1p4 → 16.0` result is the most significant finding: BricsCAD V26 *does* accept hex-float input. The conservative `clautolisp` lex model rejects it; conformant code that targets BricsCAD V26 may expand the lex model to include hex-floats. Locale sensitivity is *not* present on the macOS build; portable AutoLISP code should not rely on locale.
 
 *** Compatibility
+Like the C runtime's strtod, (atof "inf") is inf.0, (atof "nan") the positive NaN (nan.0) and (atof "-nan(ind)") the negative one (-nan(ind).0). Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 A result beyond the double range is the IEEE infinity, printed =inf.0= / =-inf.0=, not an error: =(atof "1e999")= is =inf.0=, =(atof "-1e999")= =-inf.0=. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
 
 *** Availability
@@ -5844,6 +5900,8 @@ None.
 - conversion mode and precision
 
 *** Compatibility
+(rtos nan 2 2) is "NaN"; in the scientific mode the sign shows, (rtos nan 1 2) is "-NaN" for the NaN inf - inf gives. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 This function is part of the language/host formatting boundary, not purely a generic printer primitive.
 
 
@@ -5975,6 +6033,8 @@ A string if successful; otherwise `nil`.
 - Measured (probes/sources/probe-rtos.lsp, AutoCAD 2022 and BricsCAD V26, 2026-10-03): in surveyor's units, an angle a hair past north (`1.5707963268`) at precision 0 is `"N 0d W"` on AutoCAD (the unrounded side) but `"N 0d E"` on BricsCAD (a deviation that rounds to zero is called east). A French AutoCAD prints `O` (Ouest) for west.
 
 *** Compatibility
+(angtos nan 0 2) is "0". Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
+
 A mode above 4 is an error -- `(angtos 1.0 5)`, `(angtos 1.0 9)`: "bad argument type <9> ; expected <INTEGER> at [angtos]" -- while negative modes are accepted (BricsCAD V27: `(angtos 1.0 -1)` is "57.3"). Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 
 *** Availability
@@ -83252,6 +83312,9 @@ This function verifies whether the specified number is an infinite value.
 *** Return Values
 T if the value is infinite,
 NIL otherwise
+
+*** Compatibility
+(vl-infp nan) is nil. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
 
 *** Availability
 - AutoCAD 2022: present (undocumented; AutoCAD 2026's reference does not

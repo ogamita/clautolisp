@@ -525,6 +525,11 @@ platform+version spelling (dialect-platform-version-axis.issue):
     ;; probe-print-nil-zero, 2026-12-10).
     (:unary-minus-negates-zero :bricscad t      nil nil)
     (:unary-minus-negates-zero :bricscad :macos nil t)
+    ;; A NaN prints as the platform's C runtime spells it: -nan(ind).0 /
+    ;; nan.0 (by its sign) on Windows -- BricsCAD V25.2.05 and V27.1.07,
+    ;; 2026-12-13 --, nan.0 on macOS (V26, error catalogue case 14).
+    (:nan-prints-msvc t        t      nil t)
+    (:nan-prints-msvc t        :macos nil nil)
     ;; vle-atoi32 beyond 32 bits: Windows (V25.2.05, V27.1.05, V27.1.07)
     ;; saturates to +/-2147483647, macOS (V26.2.07) wraps as the Bricsys
     ;; documentation says (probe-int64, 2026-12-10).

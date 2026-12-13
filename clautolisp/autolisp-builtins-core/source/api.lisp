@@ -1285,6 +1285,7 @@ when no debug session is active (the hook declines)."
   ;; structural over cons cells, content for strings, numeric across
   ;; int and real (so (equal 1 1.0) -> T), eq for everything else.
   (cond
+    ((or (%nan-p a) (%nan-p b)) (eq a b))
     ((eql a b) t)
     ((and (numberp a) (numberp b)) (= a b))
     ((and (typep a 'autolisp-string) (typep b 'autolisp-string))
@@ -1308,6 +1309,7 @@ when no debug session is active (the hook declines)."
   ;; (equal 1 2 1) and (equal 1.0 1.5 0.5) are nil), not at most it
   ;; (BricsCAD V25: T) -- probe language-parity, 2026-12-11.
   (cond
+    ((or (%nan-p a) (%nan-p b)) (eq a b))
     ((and (numberp a) (numberp b))
      (or (= a b)
          (if strict-bound-p
@@ -2356,15 +2358,41 @@ too -- no wrap of the integer intermediate."
   (handler-case (coerce rational 'double-float)
     (error () (clautolisp.autolisp-reader:autolisp-infinity (minusp rational)))))
 
+;;; NaN (deferred-error-catalogue-strings-numbers), as BricsCAD V25.2.05 fr_FR
+;;; and V27.1.07 en_US answer (identical, 2026-12-13; nan-probe):
+;;; - inf - inf, (* inf 0), (/ inf inf) are the NaN (-nan(ind).0);
+;;; - arithmetic, SIN, COS, ATAN, EXP, EXPT, FLOAT carry it; ABS makes it
+;;;   positive (nan.0); SQRT and LOG refuse it ("bad argument type");
+;;; - =, <, <=, >, >=, MINUSP, ZEROP, VL-INFP are nil, /= is T;
+;;; - EQUAL and EQ are identity: a NaN is equal to itself, not to another NaN;
+;;; - (fix nan) is -9223372036854775808, (rem nan 2) 0.0, (max nan 1) 1 but
+;;;   (max 1 nan) the NaN (a candidate replaces the running maximum unless
+;;;   the maximum is >= it), MIN likewise;
+;;; - (rtos nan 2 2) "NaN", (rtos nan 1 2) "-NaN", (angtos nan) "0";
+;;; - (atof "nan") is nan.0, (atof "-nan(ind)") -nan(ind).0.
+;;; The host Lisps trap on most NaN operations, so each builtin decides before
+;;; calling them.
+(defun %nan-p (object)
+  (clautolisp.autolisp-reader:autolisp-nan-p object))
+
+(defun %first-nan (objects)
+  (find-if #'%nan-p objects))
+
 (defun %overflow-to-infinity (thunk operator operands)
   "Call THUNK; a float overflow in it gives the infinity of the sign the exact
 result has (OPERATOR applied to the rational OPERANDS), as the products answer:
 (* 1e300 1e300) and (+ 1.7e308 1.7e308) are inf.0, (* -1e300 1e300) -inf.0
 (BricsCAD V27, 2026-12-13). Only finite operands can overflow."
+  (let ((nan (%first-nan operands)))
+    (when nan
+      (return-from %overflow-to-infinity nan)))
   (handler-case (funcall thunk)
     (floating-point-overflow ()
       (clautolisp.autolisp-reader:autolisp-infinity
-       (minusp (apply operator (mapcar #'rational operands)))))))
+       (minusp (apply operator (mapcar #'rational operands)))))
+    ;; inf - inf, inf * 0, inf / inf: the NaN.
+    (floating-point-invalid-operation ()
+      (clautolisp.autolisp-reader:autolisp-nan))))
 
 (defun builtin-+ (&rest arguments)
   (dolist (argument arguments)
@@ -2395,6 +2423,8 @@ result has (OPERATOR applied to the rational OPERANDS), as the products answer:
   (require-number first-number "-")
   (dolist (argument more-numbers)
     (require-number argument "-"))
+  (when (and (null more-numbers) (%nan-p first-number))
+    (return-from builtin-- first-number))
   (arithmetic-result
    (cond (more-numbers
           (%overflow-to-infinity (lambda () (apply #'- first-number more-numbers))
@@ -2428,7 +2458,7 @@ result has (OPERATOR applied to the rational OPERANDS), as the products answer:
           ((null more-numbers)
            ;; Unary `/` is the number itself on both products, (/ 0)
            ;; included -- not CL's reciprocal.
-           (arithmetic-result first-number))
+           (if (%nan-p first-number) first-number (arithmetic-result first-number)))
           (all-integer
            (arithmetic-result
             (reduce (lambda (a b) (truncate a b))
@@ -2456,7 +2486,19 @@ result has (OPERATOR applied to the rational OPERANDS), as the products answer:
   (require-number first-number "MAX")
   (dolist (argument more-numbers)
     (require-number argument "MAX"))
-  (arithmetic-result (apply #'max first-number more-numbers)))
+  (if (%first-nan (cons first-number more-numbers))
+      (%nan-extremum first-number more-numbers #'>=)
+      (arithmetic-result (apply #'max first-number more-numbers))))
+
+(defun %nan-extremum (first more keeps-p)
+  "MAX / MIN over numbers one of which is a NaN, as BricsCAD picks: a
+candidate replaces the running value unless (KEEPS-P running candidate) --
+false whenever either is a NaN. (max nan 1) is 1, (max 1 nan) the NaN."
+  (let ((running first))
+    (dolist (candidate more running)
+      (unless (and (not (%nan-p running)) (not (%nan-p candidate))
+                   (funcall keeps-p running candidate))
+        (setf running candidate)))))
 
 (defun builtin-min (&optional (first-number nil first-number-p) &rest more-numbers)
   (unless first-number-p
@@ -2464,7 +2506,9 @@ result has (OPERATOR applied to the rational OPERANDS), as the products answer:
   (require-number first-number "MIN")
   (dolist (argument more-numbers)
     (require-number argument "MIN"))
-  (arithmetic-result (apply #'min first-number more-numbers)))
+  (if (%first-nan (cons first-number more-numbers))
+      (%nan-extremum first-number more-numbers #'<=)
+      (arithmetic-result (apply #'min first-number more-numbers))))
 
 (defun require-int32 (object operator-name)
   "OBJECT, when it is an AutoLISP integer of the dialect's width: 32-bit,
@@ -2507,6 +2551,9 @@ dividend becomes 2^63, which converts to INT64_MIN."
   ;;;   natural results. Confirm against a live product before relying on them.
   (dolist (number numbers)
     (require-number number "REM"))
+  ;; (rem nan 2) is 0.0 on BricsCAD V25 / V27.
+  (when (and (cdr numbers) (%first-nan numbers))
+    (return-from builtin-rem 0.0d0))
   (handler-case
       (cond
         ((null numbers)        (arithmetic-result 0))
@@ -4536,7 +4583,26 @@ does not start with one. ATOF is strtod on both AutoCAD and BricsCAD:
 (defun builtin-atof (string)
   (let ((text (autolisp-string-value (require-string string "ATOF"))))
     (or (%atof-hex-float text)
+        (%atof-special-real text)
         (parse-autolisp-real text))))
+
+(defun %atof-special-real (text)
+  "The value of an inf / nan spelling at the start of TEXT, as the C runtime's
+strtod reads it: (atof \"inf\") is inf.0, (atof \"nan\") nan.0, (atof
+\"-nan(ind)\") -nan(ind).0 on BricsCAD V25 / V27; NIL for anything else."
+  (let* ((start (atoi-skip-whitespace text 0))
+         (sign-char (and (< start (length text)) (char text start)))
+         (negative (eql sign-char #\-))
+         (body-start (if (member sign-char '(#\- #\+)) (1+ start) start)))
+    (flet ((prefix-p (word)
+             (let ((end (+ body-start (length word))))
+               (and (<= end (length text))
+                    (string-equal word text :start2 body-start :end2 end)))))
+      (cond ((prefix-p "inf")
+             (clautolisp.autolisp-reader:autolisp-infinity negative))
+            ((prefix-p "nan")
+             (clautolisp.autolisp-reader:autolisp-nan (not negative)))
+            (t nil)))))
 ;; --- end atoi / atof -------------------------------------------------
 
 (defun escape-prin1-string (string)
@@ -4589,7 +4655,10 @@ character is escaped -- tab, newline, return and escape by name (\\t \\n \\r
 (defun %bricscad-real-spelling (value in-list-p)
   "BricsCAD's spelling of VALUE when it is not the product's ordinary one,
 else NIL (see above)."
-  (and in-list-p (< (abs value) 1d-13) "0.0"))
+  (and in-list-p
+       (not (clautolisp.autolisp-reader:autolisp-nan-p value))
+       (< (abs value) 1d-13)
+       "0.0"))
 
 (defun autolisp-value->string (object princp &optional in-list-p stream-p)
   "OBJECT as PRIN1 (PRINCP false) or PRINC writes it. IN-LIST-P: OBJECT is an
@@ -4808,6 +4877,8 @@ for a portable file newline, or --dialect clautolisp to silence.~%"
   ;; back to host-level identity (eql), which matches `eq` semantics
   ;; for symbols and other interned objects.
   (cond
+    ;; (= nan nan) is nil and (/= nan nan) T on BricsCAD V25 / V27.
+    ((or (%nan-p a) (%nan-p b)) nil)
     ((eql a b) t)
     ((and (numberp a) (numberp b)) (= a b))
     ((and (typep a 'autolisp-string) (typep b 'autolisp-string))
@@ -4964,6 +5035,9 @@ two answers are not portable.~%"
       operator-name))
     ((null (rest arguments))
      (autolisp-true))
+    ;; Every ordering with a NaN is false (BricsCAD V25 / V27).
+    ((and (every #'numberp arguments) (%first-nan arguments))
+     nil)
     ;; Two arguments -- the common case -- cannot diverge: no pair lies
     ;; beyond a false one, and only (>= x nil) needs the dialect.
     ((and (null (cddr arguments))
@@ -5025,12 +5099,20 @@ two answers are not portable.~%"
 (defun builtin-abs (object)
   ;; (abs most-negative): no integer to hold it -- a real under 64 bits,
   ;; the overflow error under 32.
+  (when (%nan-p object)
+    (return-from builtin-abs (clautolisp.autolisp-reader:autolisp-nan t)))
   (arithmetic-result (abs (require-number object "ABS"))))
 
 (defun builtin-fix (object)
   ;; (fix inf.0) is inf.0, a REAL (BricsCAD V27, 2026-12-13).
   (when (clautolisp.autolisp-reader:autolisp-infinity-p object)
     (return-from builtin-fix object))
+  ;; (fix nan) is -9223372036854775808 on BricsCAD V25 / V27 (x86-64's
+  ;; conversion of a NaN); the NaN itself elsewhere, as FIX of an out-of-range
+  ;; real is a real.
+  (when (%nan-p object)
+    (return-from builtin-fix
+      (if (= 64 (%integer-bits)) +int64-min+ object)))
   (let* ((number (require-number object "FIX"))
          (value (truncate number)))
     (cond
@@ -5050,15 +5132,17 @@ two answers are not portable.~%"
         value)))))
 
 (defun builtin-float (object)
-  (coerce (require-number object "FLOAT") 'double-float))
+  (if (%nan-p object)
+      object
+      (coerce (require-number object "FLOAT") 'double-float)))
 
 (defun builtin-zerop (object)
-  (if (zerop (require-number object "ZEROP"))
+  (if (and (not (%nan-p object)) (zerop (require-number object "ZEROP")))
       (autolisp-true)
       nil))
 
 (defun builtin-minusp (object)
-  (if (minusp (require-number object "MINUSP"))
+  (if (and (not (%nan-p object)) (minusp (require-number object "MINUSP")))
       (autolisp-true)
       nil))
 
@@ -5100,7 +5184,7 @@ two answers are not portable.~%"
 
 (defun builtin-sqrt (object)
   (let ((value (coerce (require-number object "SQRT") 'double-float)))
-    (when (minusp value)
+    (when (or (%nan-p value) (minusp value))
       (signal-builtin-argument-error
        :invalid-number-argument
        "SQRT"
@@ -5110,13 +5194,15 @@ two answers are not portable.~%"
 
 (defun builtin-exp (object)
   ;; (exp 1000) is inf.0 on both products (catalogue case 17).
+  (when (%nan-p object)
+    (return-from builtin-exp object))
   (handler-case (exp (coerce (require-number object "EXP") 'double-float))
     (floating-point-overflow ()
       (clautolisp.autolisp-reader:autolisp-infinity nil))))
 
 (defun builtin-log (object)
   (let ((value (coerce (require-number object "LOG") 'double-float)))
-    (when (not (plusp value))
+    (when (or (%nan-p value) (not (plusp value)))
       (signal-builtin-argument-error
        :invalid-number-argument
        "LOG"
@@ -5135,13 +5221,13 @@ two answers are not portable.~%"
     (log value 10.0d0)))
 
 (defun builtin-sin (object)
-  (sin (coerce (require-number object "SIN") 'double-float)))
+  (if (%nan-p object) object (sin (coerce (require-number object "SIN") 'double-float))))
 
 (defun builtin-cos (object)
-  (cos (coerce (require-number object "COS") 'double-float)))
+  (if (%nan-p object) object (cos (coerce (require-number object "COS") 'double-float))))
 
 (defun builtin-tan (object)
-  (tan (coerce (require-number object "TAN") 'double-float)))
+  (if (%nan-p object) object (tan (coerce (require-number object "TAN") 'double-float))))
 
 (defun builtin-sinh (object)
   (sinh (coerce (require-number object "SINH") 'double-float)))
@@ -5169,21 +5255,12 @@ two answers are not portable.~%"
 (defun builtin-vl-nanp (object)
   ;; (vl-nanp OBJ) -> T if OBJ is an IEEE NaN double, nil otherwise.
   ;; Portable test: NaN is the only IEEE value not equal to itself.
-  (cond
-    ((and (typep object 'double-float)
-          (handler-case (not (= object object)) (error () nil)))
-     (autolisp-true))
-    (t nil)))
+  (if (%nan-p object) (autolisp-true) nil))
 
 (defun builtin-vl-infp (object)
   ;; (vl-infp OBJ) -> T if OBJ is +/-infinity, nil otherwise.
   ;; Portable test: only an infinity satisfies x = 2*x with x /= 0.
-  (cond
-    ((and (typep object 'double-float)
-          (not (zerop object))
-          (handler-case (= object (* 2 object)) (error () nil)))
-     (autolisp-true))
-    (t nil)))
+  (if (clautolisp.autolisp-reader:autolisp-infinity-p object) (autolisp-true) nil))
 
 (defun builtin-asin (object)
   (let ((value (coerce (require-number object "ASIN") 'double-float)))
@@ -5209,6 +5286,9 @@ two answers are not portable.~%"
   ;; (atan y) -> arctangent in [-pi/2, pi/2].
   ;; (atan y x) -> arctangent of y/x using the signs of both
   ;; arguments to determine the quadrant. Real-valued double-float.
+  (let ((nan (%first-nan (list y x))))
+    (when nan
+      (return-from builtin-atan nan)))
   (let ((y-value (coerce (require-number y "ATAN") 'double-float)))
     (if x
         (atan y-value (coerce (require-number x "ATAN") 'double-float))
@@ -5220,9 +5300,17 @@ two answers are not portable.~%"
   ;; promotion contract.
   (require-number base "EXPT")
   (require-number power "EXPT")
+  (let ((nan (%first-nan (list base power))))
+    (when nan
+      (return-from builtin-expt nan)))
   ;; A negative base to a non-integer power: an AutoLISP error, as on
-  ;; AutoCAD 2022 (BricsCAD answers a NaN), not the host's complex result
-  ;; (catalogue case 14).
+  ;; AutoCAD 2022, not the host's complex result (catalogue case 14);
+  ;; BricsCAD V25 / V27 answer the NaN.
+  (when (and (minusp base)
+             (not (integerp power))
+             (not (and (floatp power) (= power (ffloor power))))
+             (%bricscad-product-p))
+    (return-from builtin-expt (clautolisp.autolisp-reader:autolisp-nan)))
   (when (and (minusp base)
              (not (integerp power))
              (not (and (floatp power) (= power (ffloor power)))))
@@ -5789,6 +5877,15 @@ negative modes are accepted (deferred-error-catalogue-strings-numbers)."
   (when (clautolisp.autolisp-reader:autolisp-infinity-p number)
     (return-from builtin-rtos
       (make-autolisp-string (if (minusp number) "-Infinity" "Infinity"))))
+  ;; (rtos nan 2 2) is "NaN", (rtos nan 1 2) "-NaN" (the scientific mode
+  ;; shows the sign bit) on BricsCAD V25 / V27.
+  (when (%nan-p number)
+    (return-from builtin-rtos
+      (make-autolisp-string
+       (if (and (eql (or mode (%rtos-units-sysvar "LUNITS" 2)) 1)
+                (clautolisp.autolisp-reader:autolisp-nan-negative-p number))
+           "-NaN"
+           "NaN"))))
   (let* ((m (or mode (%rtos-units-sysvar "LUNITS" 2)))
          (p (or precision (%rtos-units-sysvar "LUPREC" 4)))
          (dimzin (%rtos-units-sysvar "DIMZIN" 0))
@@ -5893,6 +5990,9 @@ both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
   (when mode (require-int32 mode "ANGTOS"))
   (%refuse-unit-mode-above mode 4 "angtos")
   (when precision (require-int32 precision "ANGTOS"))
+  ;; (angtos nan 0 2) is "0" on BricsCAD V25 / V27.
+  (when (%nan-p angle)
+    (return-from builtin-angtos (make-autolisp-string "0")))
   (let* ((m (or mode (%rtos-units-sysvar "AUNITS" 0)))
          (p (max 0 (or precision (%rtos-units-sysvar "AUPREC" 0))))
          (dimzin (%rtos-units-sysvar "DIMZIN" 0))

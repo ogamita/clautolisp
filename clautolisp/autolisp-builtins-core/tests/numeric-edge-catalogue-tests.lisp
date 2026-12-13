@@ -131,8 +131,10 @@ list (:ERROR message)."
       (is (equal "yes" (%edge-string dialect "(if (vl-infp (atof \"1e999\")) \"yes\" \"no\")")) "~S vl-infp" dialect)
       ;; the symbol INF.0 is not a number
       (is (equal "yes" (%edge-string dialect "(if (= (type (read \"inf.0\")) 'SYM) \"yes\" \"no\")")) "~S inf.0 symbol" dialect)
-      ;; a negative base to a non-integer power: an AutoLISP error (case 14)
-      (let ((result (%edge-run dialect "(expt -8.0 (/ 1.0 3))")))
-        (is (and (consp result) (eq :error (first result))
-                 (search "EXPT result is undefined for -8.0^" (second result)))
-            "~S expt: ~S" dialect result)))))
+      ;; a negative base to a non-integer power: an AutoLISP error (case 14),
+      ;; as on AutoCAD 2022; the NaN under BricsCAD (nan-catalogue-tests).
+      (unless (member dialect '(:bricscad-v25 :bricscad-v27))
+        (let ((result (%edge-run dialect "(expt -8.0 (/ 1.0 3))")))
+          (is (and (consp result) (eq :error (first result))
+                   (search "EXPT result is undefined for -8.0^" (second result)))
+              "~S expt: ~S" dialect result))))))
