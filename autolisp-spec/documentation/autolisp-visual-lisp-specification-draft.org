@@ -99549,6 +99549,16 @@ product and product version is the normative data file
   ~._L~, ~C~ and ~REC~ through ~command~, ~L~ and ~_L~ through
   ~command-s~ and ~vl-cmdf~; ~LIGNE~ draws under fr_FR and not under
   en_US. AutoCAD is to measure.
+- Under a locale whose command names are translated, a bare command name
+  is read as a LOCAL name: an international name without its ~_~ prefix
+  is unknown where the command's local name is another word.
+  ~(command "LINE" ...)~ draws nothing under fr_FR (BricsCAD V27.1.05:
+  "Impossible de reconnaître la commande"); ~"_LINE"~, ~"._LINE"~ and
+  ~"LIGNE"~ draw. A command named alike in both languages (~ZOOM~) is
+  accepted bare. Portable programs therefore write ~"_LINE"~, never
+  ~"LINE"~. clautolisp applies the rule to the commands of the locale's
+  ~getcname~ table, the locale being the session's (=LC_ALL=,
+  =LC_MESSAGES=, =LANG=).
 
 The tables measured so far (2026-12-13), each read off the files the
 installation ships (the CAD itself need not run):

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.78 / alfe 2.4.78 /
-read-autolisp 2.4.78). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.79 / alfe 2.4.79 /
+read-autolisp 2.4.79). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -248,6 +248,10 @@ and the selection modes it lists among them.
 (=L=, =_L=, =C=, =REC=) and a localised command name (=LIGNE= under
 fr_FR) as the command name, as BricsCAD V27 does: the alias is resolved
 through the session's alias table, a local name through =getcname=.
+2.4.79: under a locale whose command names are translated (fr_FR), a
+bare international name is unknown where the local name differs, as on
+BricsCAD: =(command "LINE" ...)= draws nothing and says so; write
+="_LINE"= (or the local ="LIGNE"=). =ZOOM=, named alike, stays accepted.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

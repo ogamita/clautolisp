@@ -1092,9 +1092,11 @@ fails, and an unknown command, are reported on the console with a `; cador:'
 notice (subject to CMDECHO, as the echo is) instead of vanishing: either is
 clautolisp declining what the program asked for (cador-4 slice 4)."
   (loop while tokens
-        do (let* ((name (%resolve-command-name host (%command-name (first tokens))))
-                  (handler (and name (gethash name *cador-commands*)))
-                  (lisp (and name (not handler) (%registered-lisp-command host name))))
+        do (let* ((refused (%bare-international-name host (first tokens)))
+                  (name (%resolve-command-name host (%command-name (first tokens))))
+                  (handler (and name (not refused) (gethash name *cador-commands*)))
+                  (lisp (and name (not refused) (not handler)
+                             (%registered-lisp-command host name))))
              ;; undo.lisp: a top-level command is one undo step.
              (when (and (or handler lisp) (zerop *cador-command-nesting*))
                (funcall 'cador-undo-record-command host name))
@@ -1113,10 +1115,43 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                    (lisp (setf tokens (let ((*cador-command-nesting*
                                               (1+ *cador-command-nesting*)))
                                         (%run-lisp-command host lisp (rest tokens)))))
+                   (refused
+                    (%command-notice host "unknown command ~A (its name here is ~A; ~
+                                           _~A forces the international name)"
+                                     name refused name)
+                    (return))
                    (t
                     (when name (%command-notice host "unknown command ~A" name))
                     (return)))))
   nil)
+
+(defun %bare-international-name (host token)
+  "The local name of the engine command TOKEN names in its international
+form WITHOUT the _ prefix, when the session's locale calls that command
+otherwise (\"LINE\" under fr_FR -> \"LIGNE\"); NIL when TOKEN is accepted.
+
+Measured on BricsCAD V27.1.05 fr_FR (2026-12-13,
+deferred-aliases-more-locales): (command \"LINE\" ...) draws nothing
+\(\"Impossible de reconnaître la commande\"), (command \"_LINE\" ...) and
+\(command \"LIGNE\" ...) draw the line; on V27.1.07 en_US, LINE draws and
+LIGNE does not. A bare name is read as a local name: an international one
+is refused where its local name is another word (pjb, 2026-12-13: programs
+use _LINE, not LINE, under fr_FR). Accepted: a _-prefixed token, a command
+named alike in both languages (ZOOM), a command the locale's GETCNAME table
+does not hold, a local name, a keyboard alias, a LISP command."
+  (let ((name (%command-name token)))
+    (and name
+         (not (find #\_ token :end (or (position-if-not (lambda (c) (find c "._")) token)
+                                       (length token))))
+         (gethash name *cador-commands*)
+         (not (%registered-lisp-command host name))
+         ;; NAME is not itself the local name of some command
+         (null (ignore-errors (host-getcname host name)))
+         (let ((local (ignore-errors
+                       (host-getcname host (concatenate 'string "_" name)))))
+           (and (stringp local)
+                (not (string-equal local name))
+                local)))))
 
 (defun %command-notice (host control &rest arguments)
   "Print `; cador: <message> -- the rest of the command sequence is ignored.'

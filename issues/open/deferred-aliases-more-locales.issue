@@ -39,13 +39,14 @@ Still to do:
    through the session's alias table, then a local command name through
    GETCNAME (%resolve-command-name), so COMMAND-S and VL-CMDF, which go
    through it, too. Spec: Commands, Keyboard command aliases.
-   REMAINS: (a) AutoCAD; (b) cador still runs the bare English name
-   (LINE) under fr_FR, which BricsCAD fr_FR refuses ("Impossible de
-   reconnaître la commande") -- a divergence to settle with the locale
-   rules of command names (cador's engine knows only the English
-   names; refusing them would break every program written with bare
-   English names run under a French locale, which BricsCAD itself
-   refuses -- so it would be faithful, and is left for pjb to decide).
+   2.4.79 (pjb's decision, 2026-12-13: "refuse bare English names under
+   fr_FR, like BricsCAD; we must use _LINE, not LINE in fr_FR"): a bare
+   international name whose local name is another word is unknown
+   (%bare-international-name): (command "LINE" ...) under fr_FR draws
+   nothing and says "unknown command LINE (its name here is LIGNE; _LINE
+   forces the international name)"; ZOOM, named alike, stays accepted.
+   The rule covers the commands of the locale's GETCNAME table.
+   REMAINS: (a) AutoCAD (same rule expected; to measure).
 4. Measure AutoCAD's rule for an alias defined twice in acad.pgp (the
    spec infers "the later definition wins" from the file's own
    comments; AutoCAD cannot be driven on PF5S26BT, licence manager).

@@ -849,6 +849,7 @@ aliases are ALIASES."
     (%ct-types mock)))
 
 (test command-accepts-a-keyboard-alias
+  (%ct-with-locale ("en_US.UTF-8")
   (let ((aliases '(("L" . "LINE") ("C" . "CIRCLE") ("-LA" . "-LAYER"))))
     (dolist (name '("L" "l" "_L" "._L" "_.L"))
       (is (equal '("LINE") (%ct-aliased aliases (list name "0,0" "10,0" "")))
@@ -857,7 +858,7 @@ aliases are ALIASES."
     ;; a name that is neither a command nor an alias stays unknown
     (is (null (%ct-aliased aliases '("ZZQ" "0,0" "10,0" ""))))
     ;; a command wins over an alias of the same name
-    (is (equal '("LINE") (%ct-aliased '(("LINE" . "CIRCLE")) '("LINE" "0,0" "10,0" ""))))))
+    (is (equal '("LINE") (%ct-aliased '(("LINE" . "CIRCLE")) '("LINE" "0,0" "10,0" "")))))))
 
 (test command-accepts-a-local-alias-and-a-local-command-name
   (%ct-with-locale ("fr_FR.UTF-8")
@@ -867,3 +868,20 @@ aliases are ALIASES."
     ;; the local command name itself
     (is (equal '("LINE") (%ct-aliased '() '("LIGNE" "0,0" "10,0" ""))))
     (is (equal '("CIRCLE") (%ct-aliased '() '("CERCLE" "5,5" "2"))))))
+
+(test command-refuses-a-bare-international-name-under-a-local-locale
+  ;; BricsCAD V27.1.05 fr_FR: (command "LINE" ...) draws nothing,
+  ;; "_LINE" and "LIGNE" draw; V27.1.07 en_US: "LINE" draws.
+  (%ct-with-locale ("fr_FR.UTF-8")
+    (is (null (%ct-aliased '() '("LINE" "0,0" "10,0" ""))))
+    (is (null (%ct-aliased '() '("line" "0,0" "10,0" ""))))
+    (is (null (%ct-aliased '() '("CIRCLE" "5,5" "2"))))
+    (is (equal '("LINE") (%ct-aliased '() '("_LINE" "0,0" "10,0" ""))))
+    (is (equal '("LINE") (%ct-aliased '() '("._LINE" "0,0" "10,0" ""))))
+    (is (equal '("CIRCLE") (%ct-aliased '() '("_CIRCLE" "5,5" "2"))))
+    ;; a command named alike in both languages stays accepted bare
+    (is (null (clautolisp.cador::%bare-international-name (make-cador) "ZOOM")))
+    (is (equal "LIGNE" (clautolisp.cador::%bare-international-name (make-cador) "LINE"))))
+  (%ct-with-locale ("en_US.UTF-8")
+    (is (equal '("LINE") (%ct-aliased '() '("LINE" "0,0" "10,0" ""))))
+    (is (equal '("CIRCLE") (%ct-aliased '() '("CIRCLE" "5,5" "2"))))))
