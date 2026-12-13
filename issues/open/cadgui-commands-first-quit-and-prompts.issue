@@ -126,15 +126,26 @@ command-line behaviour, in the build order pjb chose.
      discards, Cancel ABORTS (no host-request-exit); a clean session exits at once.
      Titled -> own file; untitled -> host-getstring path query. Reuses CLOSE's
      modified-doc/save pattern. cador tests: nosave/Cancel/clean/_Y-writes-file.
-   - 4b (TODO): the GUI rendering -- consume slice-2b's PROJECTED flag to bind a
-     "console vs dialog" UI mode, and make the get* render as a modal Qt dialog
-     (QMessageBox Yes/No/Cancel for getkword; QInputDialog for getstring; QFileDialog
-     for file) when NOT projected and FILEDIA/CMDDIA on, else prompt at the command
-     line (the current path + slice 2a prompt line). Needs: input-bridge carries the
-     mode + prompt text + keyword options + file-query flag; FILEDIA/CMDDIA sysvars;
-     "-QUIT" forces console. This is a visual GUI subproject -- validate the dialogs
-     live on thalassa. No useful headless-only intermediate (the PROJECTED flag only
-     matters once dialogs exist), so 4b builds at least the QMessageBox path first.
+   - 4b (2.5.123): DONE. The GUI rendering. cador's prompt-api now publishes a
+     read DESCRIPTOR into the scheduler park META -- kind, prompt, keyword list,
+     a file-query flag (bound T around the untitled "Save drawing as:" getstring)
+     and the computed DIALOG disposition (%cador-park-dialog-kind): :keyword when
+     a getkword has keywords and CMDDIA /= 0, :file when a file read and FILEDIA
+     /= 0, always NIL under a :console projection. The descriptor must travel in
+     the META because specials bound on the document thread are not visible on the
+     driver thread ([[cadgui-shell-ecl-c-function-gotchas]]). cadgui binds
+     *cador-ui-projection* = :console from slice-2b's PROJECTED flag in
+     cadgui-document-run-command ("-QUIT" -> console), stores the descriptor as
+     the awaiting value, and surfaces :dialog/:prompt/:keywords/:file in
+     cadgui-workspace-pending-requests (the plain non-dialog request is unchanged).
+     The live driver loop posts a QMessageBox (one button per keyword) or a
+     QFileDialog on the Qt main thread and feeds the answer back through the
+     document input channel, so host-getkword / host-getstring parse it unchanged;
+     a re-post gate (g_docDialogPending) makes re-polling idempotent; headless
+     opens no modal (self-tests pre-feed). Tests: cador dialog-disposition (8),
+     cadgui pending-request dialog marking (keyword + file), headless QUITDIALOG
+     self-test (bare QUIT prompts via the dialog branch then exits). Live visual
+     check of the modals on thalassa (macOS/arm64 Qt6) still to confirm by eye.
 5. *BricsCAD-style command prompts (text now, options incrementally).* Give the
    draw action-forms command-specific English getpoint prompts matching the
    BricsCAD shape ("Specify next point or [Close/Undo]", radius "or [Diameter]",
