@@ -1455,7 +1455,7 @@ None.
 
 *** Exceptional Situations
 - `arg` neither a symbol nor a lambda form: `:invalid-function-designator`.
-- An undefined function name only surfaces when the value is actually applied — `(function missing)` itself does not signal.
+- An undefined function name only surfaces when the value is actually applied — `(function missing)` itself does not signal. Except on BricsCAD, which resolves the name at once (see Compatibility): `(function missing)` is "bad argument type <MISSING> ; expected <FUNCTION> at [function]".
 
 *** Examples
 - `(setq v (function +)) (apply v '(1 2)) => 3`
@@ -1509,15 +1509,17 @@ Two subtle effects fall out of the compiler hint:
 2. For lambda forms, Autodesk recommends `function` over `quote` so the byte-compiler can optimise the body once, rather than rebuilding it on every call. Source: Lee Mac, *The Apostrophe and the Quote Function*.
 
 *** Compatibility
-Autodesk classifies `function` as a special form. Both vendors document the "identical to quote with compiler hint" semantics. clautolisp implements the same late-resolution semantic: the form returns its unevaluated argument.
+Autodesk classifies `function` as a special form. Both vendors document the "identical to quote with compiler hint" semantics, but BricsCAD does not implement it: measured on BricsCAD V25 and V27 fr_FR (MS-Windows, 2026-12-13), `(function f)` is f's function object itself — `(eq (function f) f)` is `T`, `(type (function f))` is `SUBR`, and a later `(defun f ...)` does not change what the value calls (early resolution) — `(function (lambda ...))` is the function the lambda makes (`SUBR`), and an undefined name signals at once. AutoCAD 2022 returns the symbol (`(type (function f))` is `SYM`).
+
+clautolisp implementation deviation — not part of the normative specification above: under the BricsCAD dialects, `function` resolves early as BricsCAD does (a name through the same lookup as a call, the `vla-*` accessor façade included); under every other dialect it returns its unevaluated argument (late resolution). The choice is made when the form runs, so `(setq *AUTOLISP-DIALECT* ...)` switches it, compiled bodies included. See ~issues/closed/type-of-defun-subr-or-usubr.issue~.
 
 *** Notes
 - The portable HOF rule lives at the language level: it does not depend on whether the producer is interpreted, byte-compiled (FAS/VLX), or hosted by clautolisp.
 - `function` is widely used with `mapcar`, `vl-some`, `vl-every`, `vl-remove-if`, `vl-member-if`, and other Visual LISP higher-order utilities. Whether the argument is a symbol or a lambda, the consumer resolves it via the same dispatch path used by `apply`.
 
 *** Availability
-- AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
+- AutoCAD 2026: documented (per Autodesk reference page). AutoCAD 2022: returns the symbol (probe-pending-divergences, 2026-11-16).
+- BricsCAD V25, V27: early resolution to the function object (measured 2026-12-13); V26: `(type (function f))` is `SUBR` (2026-11-16).
 - clautolisp: implemented (eval-function-form returns arg unevaluated; apply/mapcar/vl-* honour late resolution against the dynamic scope chain).
 - Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
 
@@ -2473,15 +2475,18 @@ An opaque callable object.
 - called in functional position; passed to `apply` / `mapcar`; `type`
 
 *** Compatibility
-Cross-vendor divergence for *user-defined* functions: BricsCAD V26 returns
-`SUBR` for a user lambda, whereas clautolisp returns `USUBR` (its printer
-shows `#<USUBR LAMBDA>`). See "Type Entry: USUBR". A program must not rely
-on a single designator for user functions across hosts.
+A *user-defined* function -- `defun`'d at run time, loaded from a `.lsp`, or
+an evaluated `lambda` -- is `SUBR` on AutoCAD 2022 and on BricsCAD V25, V26
+and V27 (probe-pending-divergences, 2026-11-16; BricsCAD V25 / V27 fr_FR
+again 2026-12-13). The load path does not decide it. clautolisp follows the
+products: `SUBR` under the AutoCAD and BricsCAD dialects, `USUBR` under
+strict, clautolisp and lax, which model no product. See "Type Entry: USUBR".
 
 *** Availability
+- AutoCAD 2022: `SUBR` for built-ins and user functions (probe).
 - AutoCAD 2026: `SUBR` for built-ins (per `type` reference).
-- BricsCAD V26: `SUBR` for built-ins and, per probe, user lambdas.
-- Status: documented; user-function designator is host-divergent.
+- BricsCAD V25, V26, V27: `SUBR` for built-ins and user functions (probe).
+- Status: documented (built-ins); user functions measured.
 
 *** Source Notes
 - [type (AutoLISP)](https://help.autodesk.com/cloudhelp/2026/PLK/AutoCAD-LT-AutoLISP-Reference/files/GUID-506C9CC8-B0BD-4A4C-B4C2-006750504509.htm)
@@ -2507,14 +2512,17 @@ An opaque callable object created by user code.
 - called in functional position; passed to `apply` / `mapcar`; `type`
 
 *** Compatibility
-Cross-vendor divergence: BricsCAD V26's probe returns `SUBR` (not `USUBR`)
-for a user lambda; clautolisp returns `USUBR`. See "Type Entry: SUBR".
+Neither product returns `USUBR` for a user function: AutoCAD 2022 and
+BricsCAD V25 / V26 / V27 return `SUBR`, whether the function was `defun`'d,
+loaded or made by `lambda`. clautolisp returns `USUBR` only under the
+dialects that model no product (strict, clautolisp, lax), and `SUBR` under
+the AutoCAD and BricsCAD ones. See "Type Entry: SUBR".
 
 *** Availability
-- AutoCAD 2026: designator for user functions to be confirmed by probe.
-- BricsCAD V26: user lambdas observed as `SUBR`, not `USUBR`.
-- clautolisp: `USUBR` for user functions.
-- Status: host-divergent (SUBR vs USUBR); probe evidence.
+- AutoCAD 2022: user functions are `SUBR`, not `USUBR` (probe, 2026-11-16).
+- BricsCAD V25, V26, V27: user functions are `SUBR`, not `USUBR` (probe).
+- clautolisp: `USUBR` under strict, clautolisp and lax only.
+- Status: documented by Autodesk; not observed on either product.
 
 *** Source Notes
 - [type (AutoLISP)](https://help.autodesk.com/cloudhelp/2026/PLK/AutoCAD-LT-AutoLISP-Reference/files/GUID-506C9CC8-B0BD-4A4C-B4C2-006750504509.htm)

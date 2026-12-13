@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.63 / alfe 2.4.63 /
-read-autolisp 2.4.63). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.64 / alfe 2.4.64 /
+read-autolisp 2.4.64). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -188,6 +188,13 @@ terminated it. Its script now closes the drawing without the QUIT and alfe
 closes its window, which ends it cleanly; any CAD alfe launched on
 MS-Windows that is still running 5 s after its session has its window
 closed before it is terminated. BricsCAD V25 is unchanged.
+2.4.64: under the AutoCAD and BricsCAD dialects, =(type f)= of a user
+function (DEFUN'd, loaded, or an evaluated =lambda=) is =SUBR=, as both
+products answer; strict, clautolisp and lax keep =USUBR=. Under the
+BricsCAD dialects =(function f)= is f's function, resolved at once as
+BricsCAD does: a later =defun= of f does not change it, and an undefined
+name is "bad argument type <F> ; expected <FUNCTION> at [function]";
+=(function (lambda ...))= is a function. Other dialects keep the symbol.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

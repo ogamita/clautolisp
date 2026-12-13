@@ -728,30 +728,18 @@ Never fails: an unhandled form becomes an interpreter call on itself."
                          (pop-dynamic-frame ,context-var))))))))
 
          ((string= name "FUNCTION")
-          ;; FUNCTION returns its argument UNEVALUATED -- it is QUOTE
-          ;; plus a hint to a compiler that is not this one -- so a
-          ;; well-formed (function X) is a CONSTANT, and constants are
-          ;; the one thing a compiler should never compute twice.
-          ;;
-          ;; Late resolution is preserved, and it is the whole reason
-          ;; this is safe: what the form yields is the DESIGNATOR, not
-          ;; the function it names. A symbol stays a symbol, resolved
-          ;; against the dynamic chain when APPLY finally runs, so the
-          ;; portable higher-order idiom (apply (function fn) args)
-          ;; still finds an FN defined further down the stack. Folding
-          ;; the LOOKUP here instead would break that, and it is not
-          ;; what this does.
-          ;;
-          ;; Anything malformed goes to EVAL-FUNCTION-FORM, which is the
-          ;; interpreter's own branch: this file does not get a second
-          ;; opinion about what a valid designator is, and the error text
-          ;; stays in one place.
-          (let ((designator (first arguments)))
-            (if (and (= (length arguments) 1)
-                     (or (typep designator 'autolisp-symbol)
-                         (lambda-form-p designator)))
-                `',designator
-                `(eval-function-form ',arguments ,context-var))))
+          ;; FUNCTION is the interpreter's EVAL-FUNCTION-FORM, called at
+          ;; run time. What it yields depends on the dialect ACTIVE THEN,
+          ;; which *AUTOLISP-DIALECT* can change after this is compiled:
+          ;; the designator itself (late resolution: a symbol is resolved
+          ;; against the dynamic chain when APPLY finally runs) under
+          ;; every dialect but BricsCAD's, where (function f) is f's
+          ;; function, resolved now, and (function (lambda ...)) the
+          ;; function the LAMBDA makes (type-of-defun-subr-or-usubr).
+          ;; So it is not folded into a constant here, and this file
+          ;; gets no second opinion about a valid designator or the
+          ;; error text.
+          `(eval-function-form ',arguments ,context-var))
 
          ((string= name "LAMBDA")
           ;; The closure is built by the interpreter's own

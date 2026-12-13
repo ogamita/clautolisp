@@ -5710,13 +5710,36 @@ decision as well (function-lambda-designator-recompiled-per-call)."
   ;; portable HOF idiom — `(apply (function fn) (list arg))` — work
   ;; when `fn` is a name defined further down the dynamic stack (e.g.
   ;; via an inner `defun` inside the calling scope's `/`-locals).
-  (declare (ignore context))
+  ;;
+  ;; BricsCAD resolves early instead (V25 and V27 fr_FR, measured
+  ;; 2026-12-13, type-of-defun-subr-or-usubr): (function f) IS f's
+  ;; function -- (eq (function f) f) is T, and a later DEFUN of f does not
+  ;; change what it calls -- (function (lambda ...)) is the function the
+  ;; LAMBDA makes, and a name with no function is "bad argument type <F> ;
+  ;; expected <FUNCTION> at [function]". AutoCAD 2022 returns the symbol
+  ;; (TYPE gives SYM), as above.
   (unless (= (length arguments) 1)
     (signal-autolisp-runtime-error
      :wrong-number-of-arguments
      "FUNCTION expects exactly one argument, got ~D."
      (length arguments)))
   (let ((designator (first arguments)))
+    (when (eq :bricscad (%current-dialect-product context))
+      (cond
+        ((typep designator 'autolisp-symbol)
+         (multiple-value-bind (binding boundp) (lookup-function designator context)
+           (return-from eval-function-form
+             (cond
+               (boundp binding)
+               ((and *resolve-unbound-function-hook*
+                     (funcall *resolve-unbound-function-hook* designator context)))
+               (t
+                (signal-autolisp-runtime-error
+                 :invalid-function-designator
+                 "bad argument type <~A> ; expected <FUNCTION> at [function]"
+                 (autolisp-symbol-name designator)))))))
+        ((lambda-form-p designator)
+         (return-from eval-function-form (autolisp-eval designator context)))))
     (cond
       ((typep designator 'autolisp-symbol) designator)
       ((lambda-form-p designator) designator)
@@ -5974,6 +5997,13 @@ forms have unevaluated operands it must not instrument (spec §5.3)."
         "Cannot evaluate AutoLISP form ~S."
         form)))))
 
+(defun %current-dialect-product (&optional (context (current-evaluation-context)))
+  "The product (:AUTOCAD, :BRICSCAD) the active dialect models, or NIL
+(strict, clautolisp, lax)."
+  (ignore-errors
+   (clautolisp.autolisp-reader:autolisp-dialect-product
+    (current-evaluation-dialect context))))
+
 (defun autolisp-type (object)
   (cond
     ((null object) nil)
@@ -5996,7 +6026,14 @@ forms have unevaluated operands it must not instrument (spec §5.3)."
     ((typep object 'autolisp-subr)
      (intern-autolisp-symbol "SUBR"))
     ((typep object 'autolisp-usubr)
-     (intern-autolisp-symbol "USUBR"))
+     ;; A user function -- DEFUN'd, LOADed or an evaluated LAMBDA -- is a
+     ;; SUBR on AutoCAD 2022 and BricsCAD V25/V26/V27 alike
+     ;; (type-of-defun-subr-or-usubr); USUBR is kept where no product is
+     ;; modelled (strict, clautolisp, lax).
+     (intern-autolisp-symbol
+      (if (member (%current-dialect-product) '(:autocad :bricscad))
+          "SUBR"
+          "USUBR")))
     ((typep object 'autolisp-safearray)
      (intern-autolisp-symbol "SAFEARRAY"))
     ((typep object 'autolisp-variant)

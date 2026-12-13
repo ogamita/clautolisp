@@ -774,6 +774,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "autolisp-builtins-core/tests/errno-coupling-tests")
    (:file "autolisp-builtins-core/tests/exit-status-tests")
    (:file "autolisp-builtins-core/tests/vendor-operator-tests")
+   (:file "autolisp-builtins-core/tests/type-of-function-tests")
    (:file "autolisp-builtins-core/tests/diesel-tests")
    (:file "autolisp-builtins-core/tests/clal-extensions-tests")
    (:file "autolisp-builtins-core/tests/lisp-command-tests")

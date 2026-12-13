@@ -1,0 +1,38 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: defun-q-function-is-a-list -- a DEFUN-Q function is a LIST on BricsCAD, a USUBR (SUBR) in clautolisp
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-13
+
+* Symptom
+
+Found measuring type-of-defun-subr-or-usubr (2026-12-13): BricsCAD V25
+fr_FR and V27 fr_FR on MS-Windows (PF5S26BT):
+
+#+begin_example
+(defun-q dq () 1)
+(type dq)        ; => LIST on BricsCAD V25 and V27
+#+end_example
+
+clautolisp makes a function object: USUBR under strict / clautolisp /
+lax, SUBR under the AutoCAD and BricsCAD dialects (since 2.4.64).
+
+Autodesk documents DEFUN-Q as defining "a function as a list" (for
+compatibility, with DEFUN-Q-LIST-REF / DEFUN-Q-LIST-SET to read and
+replace it); BricsCAD does so.
+
+* To do
+
+1. Measure what the symbol holds on BricsCAD: (vl-prin1-to-string dq),
+   (car dq), (dq) still callable, (defun-q-list-ref 'dq), and a
+   DEFUN-Q-LIST-SET'd function; AutoCAD when available.
+2. Decide the representation: a list value that the evaluator calls
+   (AutoCAD and BricsCAD call a list whose car is a lambda list), so TYPE,
+   CAR, PRINT and EQUAL see a list.
+3. Spec: "Special Form Entry: DEFUN-Q".
+
+The probe used: the type-of-fn rows of
+probes/sources/probe-pending-divergences.lsp plus a (type dq) case.
