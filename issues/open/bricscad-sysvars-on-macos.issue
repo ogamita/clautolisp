@@ -572,3 +572,107 @@ confondus.
 
 Ce ticket reste donc en DRAFT : la moitié des mesures est là, les
 décisions ne sont pas prises, et la moitié Windows arrive.
+
+
+-------------------------------------------------------------------------
+MESURÉ — BricsCAD V27 sur Windows (2026-12-13, clautolisp 2.4.80)
+-------------------------------------------------------------------------
+
+La moitié Windows, pour BricsCAD : V27.1.07 en_US et V27.1.05 fr_FR sur
+le portable Windows (PF5S26BT), sonde path-sysvars-probe.lsp (variante
+qui écrit un fichier), lancée en tâche interactive. AutoCAD reste non
+mesurable (licence). Les valeurs sont normalisées pour ne rien publier
+de propre à la machine : %APPDATA%, %LOCALAPPDATA%, %ProgramFiles%,
+%ProgramData%, %TEMP% (la variable TEMP de la session), {Documents} (le
+dossier Documents de l'utilisateur, ici redirigé vers OneDrive),
+{drawing dir} (le dossier du dessin), {locale} (en_US ou fr_FR) ;
+« {set by an earlier session} » marque une préférence posée par une
+session précédente (le registre la garde), pas un défaut.
+
+en_US : 37 VALUE, 6 EMPTY, 14 ABSENT ; fr_FR : 39 VALUE, 6 EMPTY, 12 ABSENT.
+
+| sysvar | statut | valeur (Windows, V27) |
+|---+---+---|
+| ACADPREFIX                  | VALUE  | %APPDATA%\Bricsys\BricsCAD\V27x64\{locale}\Support;%ProgramFiles%\Bricsys\BricsCAD V27 ... |
+| ACTIVITYINSIGHTSPATH        | ABSENT |  |
+| ACTPATH                     | ABSENT |  |
+| ACTRECPATH                  | ABSENT |  |
+| BASEFILE                    | VALUE  | en_US: Default-m.dwt; fr_FR: VALUE Default-mm.dwt |
+| BIMDEFAULTPROPERTIESPATH    | ABSENT/VALUE | en_US: -; fr_FR: VALUE bimproj_user.xml;bimproj_IFC.xml;bimproj_quantity.xml |
+| BLOCKSPATH                  | VALUE  | {Documents}\ |
+| BLOCKSRECENTFOLDER          | ABSENT |  |
+| BLOCKSYNCFOLDER             | ABSENT |  |
+| BMFORMTEMPLATEPATH          | EMPTY  |  |
+| BMTOOLPATH                  | VALUE  | %ProgramFiles%\Bricsys\BricsCAD V27 {locale}\UserDataCache\Support\{locale}\DesignLibra... |
+| CENTERLTYPEFILE             | VALUE  | iso.lin |
+| CLOUDDOWNLOADPATH           | VALUE  | {Documents}\Bricsys247\ |
+| CLOUDTEMPFOLDER             | VALUE  | %TEMP%\Bricsys_24_7\ |
+| COLORBOOKPATH               | VALUE  | %APPDATA%\Bricsys\BricsCAD\V27x64\{locale}\Support\ |
+| COMMUNICATORPATH            | ABSENT |  |
+| COMPONENTSPATH              | VALUE  | %ProgramData%\Bricsys\Components\ |
+| CPROFILE                    | VALUE  | <<Profil sans nom>> |
+| CVERSIONCONTROLPATH         | EMPTY  |  |
+| DETAILSPATH                 | VALUE  | %ProgramData%\Bricsys\Details\ |
+| DGNMAPPINGPATH              | ABSENT |  |
+| DRAWINGPATH                 | VALUE  | {Documents}\ |
+| DWGPREFIX                   | VALUE  | {drawing dir}\ |
+| FBXEXPORTTEXTURESPATH       | VALUE  | {set by an earlier session} |
+| HELPPREFIX                  | ABSENT |  |
+| IFCEXPORTMAPPINGPATH        | ABSENT |  |
+| IMAGECACHEFOLDER            | VALUE  | %TEMP%\ImageCache\ |
+| INETLOCATION                | VALUE  | https://bricscad.octave.com |
+| LOCALROOTPREFIX             | VALUE  | %LOCALAPPDATA%\Bricsys\BricsCAD\V27x64\{locale}\ |
+| LOGFILEPATH                 | VALUE  | en_US: %LOCALAPPDATA%\Bricsys\BricsCAD\V27x64\{locale}\; fr_FR: VALUE {set by an earlier session} |
+| MYDOCUMENTSPREFIX           | VALUE  | {Documents}\ |
+| PARAMETRICBLOCKS2DPATH      | EMPTY  |  |
+| PDFIMPORTIMAGEPATH          | VALUE  | PDF Images |
+| PLOTCFGPATH                 | VALUE  | %APPDATA%\Bricsys\BricsCAD\V27x64\{locale}\PlotConfig\ |
+| PLOTOUTPUTPATH              | VALUE  | {Documents}\ |
+| PLOTSTYLEPATH               | VALUE  | %APPDATA%\Bricsys\BricsCAD\V27x64\{locale}\PlotStyles\ |
+| POINTCLOUDCACHEFOLDER       | VALUE  | %APPDATA%\Bricsys\BricsCAD\V27x64\{locale}\PointCloudCache\ |
+| PRINTFILE                   | VALUE  | . |
+| RECENTPATH                  | VALUE  | {Documents}\ |
+| RENDERMATERIALSPATH         | VALUE  | %ProgramData%\Bricsys\RenderMaterials\UserMaterials\ |
+| ROAMABLEROOTPREFIX          | VALUE  | %APPDATA%\Bricsys\BricsCAD\V27x64\{locale}\ |
+| SAVEFILE                    | EMPTY  |  |
+| SAVEFILEPATH                | VALUE  | %TEMP%\ |
+| SECTIONSETTINGSSEARCHPATH   | ABSENT/VALUE | en_US: -; fr_FR: VALUE %APPDATA%\Bricsys\BricsCAD\V27x64\{locale}\Support\Bim\Sections\ |
+| SHEETSETTEMPLATEPATH        | VALUE  | %LOCALAPPDATA%\Bricsys\BricsCAD\V27x64\{locale}\Templates\ |
+| SRCHPATH                    | VALUE  | %APPDATA%\Bricsys\BricsCAD\V27x64\{locale}\Support;%ProgramFiles%\Bricsys\BricsCAD V27 ... |
+| STARTINFOLDER               | ABSENT |  |
+| TEMPLATEPATH                | VALUE  | %LOCALAPPDATA%\Bricsys\BricsCAD\V27x64\{locale}\Templates\ |
+| TEMPPREFIX                  | VALUE  | %TEMP%\BricsCAD\ |
+| TEXTUREMAPPATH              | VALUE  | %ProgramFiles%\Bricsys\BricsCAD V27 {locale}\Textures\1\ |
+| TOOLPALETTEPATH             | VALUE  | %APPDATA%\Bricsys\BricsCAD\V27x64\{locale}\Support\ToolPalettes\ |
+| VERSIONCONTROLCONFIGPATH    | EMPTY  |  |
+| VERSIONCONTROLDOWNLOADPATH  | EMPTY  |  |
+| WORKINGFOLDER               | ABSENT |  |
+| XCOMPAREBAKPATH             | ABSENT |  |
+| XLOADPATH                   | VALUE  | {Documents}\ |
+| _TOOLPALETTEPATH            | VALUE  | %APPDATA%\Bricsys\BricsCAD\V27x64\{locale}\Support\ToolPalettes\ |
+
+Ce que la comparaison macOS (V26) / Windows (V27) établit :
+
+- *La classe A est juste sous Windows.* BMTOOLPATH y vaut exactement la
+  valeur du catalogue (au numéro de version près : V27 au lieu de V26), et
+  POINTCLOUDCACHEFOLDER, CLOUDDOWNLOADPATH, CLOUDTEMPFOLDER,
+  IMAGECACHEFOLDER suivent la même disposition (%APPDATA%, {Documents},
+  %TEMP%). Le défaut n'est donc pas faux : il est propre à Windows. La
+  correction est un défaut PAR PLATEFORME (ou XDG pour clautolisp), pas le
+  remplacement d'une valeur fausse.
+- *LOCALROOTPREFIX et ROAMABLEROOTPREFIX diffèrent sous Windows*
+  (%LOCALAPPDATA% contre %APPDATA%) alors qu'ils sont identiques sous
+  macOS : la distinction local/itinérant est bien la convention Windows.
+- *Les dossiers de travail suivent TEMP* (TEMPPREFIX, SAVEFILEPATH,
+  CLOUDTEMPFOLDER, IMAGECACHEFOLDER) : %TEMP%\BricsCAD\ sous Windows,
+  $TMPDIR/BricsCAD/ sous macOS -- le patron TEMPPREFIX déjà appliqué par
+  clautolisp vaut pour les quatre.
+- *COMMUNICATORPATH est ABSENT sous Windows* (VALUE sous macOS) ;
+  BIMDEFAULTPROPERTIESPATH et SECTIONSETTINGSSEARCHPATH ne sont définis
+  que sur l'installation fr_FR (une différence d'édition ou de licence,
+  probablement, pas de langue).
+- *BASEFILE* : Default-m.dwt (en_US) / Default-mm.dwt (fr_FR).
+
+RESTE : les décisions de pjb (classe A : défaut par plateforme ou XDG ;
+classe B : quels sysvars peupler) ; AutoCAD (GUI et AcCoreConsole) quand
+une licence sera disponible.
