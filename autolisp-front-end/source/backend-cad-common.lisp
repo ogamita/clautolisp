@@ -36,6 +36,7 @@
            #:*gui-availability-override*
            ;; binary discovery
            #:env-binary
+           #:native-windows-path
            #:first-existing
            #:windows-program-files-roots
            #:windows-glob-existing-files
@@ -77,6 +78,9 @@
            ;; plug-in support: launcher script slots, launch options
            #:expand-plugin-slots
            #:launcher-lines
+           #:script-lines-scr-text
+           #:refuse-script-lines-outside-batch
+           #:*cad-script-lines-timeout*
            #:call-launcher
            ;; CAD program discovery + denotation (backend selection)
            #:cad-program
@@ -96,7 +100,14 @@
            #:cad-log-files
            #:cad-log-decode-encoding
            #:decode-cad-log-octets
-           #:collect-cad-log))
+           #:collect-cad-log
+           ;; a CAD crash's evidence (alfe-cad-crash-report-collection)
+           #:record-cad-launch
+           #:collect-cad-crash-evidence
+           ;; what a CAD leaves behind; the dedicated-runner preflight
+           #:end-cad-leftovers
+           #:close-cad-frame
+           #:dedicated-runner-preflight))
 
 (in-package #:alfe.backend.cad-common)
 
@@ -285,15 +296,47 @@ so it is visible there."
 
 ;;; --- binary discovery helpers ------------------------------------
 
-(defun env-binary (name)
-  "Return the env-var value as a string if it's set, exists on disk,
-and is executable. Returns NIL otherwise. Used by every backend's
-DETECT for its primary `$<BACKEND>_EXE` override."
+(defun native-windows-path (value)
+  "VALUE with an MSYS / Cygwin drive spelling made native: /c/x and
+/cygdrive/c/x become C:/x. A native SBCL or CCL on Windows cannot open
+the MSYS spelling, which is the one an MSYS2 shell gives
+(alfe-cad-exe-env-msys-path-ignored). Any other VALUE is returned as is."
+  (flet ((drive (letter rest)
+           (format nil "~:@(~C~):~A" letter (if (plusp (length rest)) rest "/"))))
+    (cond
+      ((and (>= (length value) 2)
+            (char= (char value 0) #\/)
+            (alpha-char-p (char value 1))
+            (or (= (length value) 2) (char= (char value 2) #\/)))
+       (drive (char value 1) (subseq value 2)))
+      ((and (> (length value) 10)
+            (string-equal "/cygdrive/" value :end2 10)
+            (alpha-char-p (char value 10))
+            (or (= (length value) 11) (char= (char value 11) #\/)))
+       (drive (char value 10) (subseq value 11)))
+      (t value))))
+
+(defun env-binary (name &key backend)
+  "The path the environment variable NAME names, when it is set and the
+file exists; on Windows an MSYS / Cygwin spelling (/c/..., /cygdrive/c/...)
+is made native first (NATIVE-WINDOWS-PATH). NIL when NAME is unset or
+empty. When it is set but names no file: NIL, unless BACKEND is given --
+the `$<BACKEND>_EXE' overrides -- in which case BACKEND-NOT-AVAILABLE
+(:no-binary) names the variable: running another program than the one
+asked for, silently, is worse than stopping
+(alfe-cad-exe-env-msys-path-ignored)."
   (let ((value (uiop:getenv name)))
-    (when (and value
-               (plusp (length value))
-               (probe-file value))
-      value)))
+    (when (and value (plusp (length value)))
+      (let ((path (if (windows-p) (native-windows-path value) value)))
+        (cond ((probe-file path) path)
+              (backend
+               (error 'backend-not-available
+                      :backend backend
+                      :code :no-binary
+                      :message (format nil "$~A is set to ~S, which names no file~@[ (read as ~S)~]."
+                                       name value (and (string/= path value) path))
+                      :details (list :variable name :value value :path path)))
+              (t nil))))))
 
 (defun first-existing (candidates)
   "Return the first candidate path that exists on disk, or NIL when
@@ -977,7 +1020,15 @@ is terminated -- the same for every CAD, batch and automation alike.")
 (defparameter *cad-kill-wait* 10
   "Seconds to wait for a terminated process to be gone.")
 
-(defun kill-engine-process (info &key (timeout 6) (grace 0))
+(defparameter *cad-close-frame-after* 5
+  "Seconds into its natural-exit grace after which a CAD alfe launched that is
+still running is asked to close its main window (WM_CLOSE), MS-Windows.
+BricsCAD V27 destroys its frame on a QUIT run from its startup script but its
+process never ends (alfe-bricscad-v27-quit-timeout); closing the window, as a
+user would, ends it with exit code 0. A CAD that exits by itself sooner is
+never asked.")
+
+(defun kill-engine-process (info &key (timeout 6) (grace 0) nudge (nudge-after 5))
   "Best-effort terminate the launched engine within TIMEOUT seconds, NEVER
 blocking indefinitely. GRACE optionally allows natural exit before termination.
 Returns how it ended: :EXITED (by itself, within GRACE, or already gone),
@@ -999,13 +1050,21 @@ warns about. Shared here so both use it."
     (return-from kill-engine-process nil))
   (let ((outcome :exited))
     ;; A STOPPED protocol precedes the final QUIT in the CAD script.
-    ;; Give that command a bounded opportunity to close naturally.
-    (let ((start (get-internal-real-time)))
-      (loop while (and (ignore-errors (uiop:process-alive-p info))
-                       (< (/ (float (- (get-internal-real-time) start))
-                             internal-time-units-per-second)
-                          grace))
-            do (sleep 0.2)))
+    ;; Give that command a bounded opportunity to close naturally. NUDGE,
+    ;; a function, is called once if the CAD is still running NUDGE-AFTER
+    ;; seconds into the grace (closing its window: *CAD-CLOSE-FRAME-AFTER*);
+    ;; the grace goes on, and a CAD that then exits has exited by itself.
+    (let ((start (get-internal-real-time))
+          (nudged nil))
+      (flet ((elapsed ()
+               (/ (float (- (get-internal-real-time) start))
+                  internal-time-units-per-second)))
+        (loop while (and (ignore-errors (uiop:process-alive-p info))
+                         (< (elapsed) grace))
+              do (when (and nudge (not nudged) (>= (elapsed) nudge-after))
+                   (setf nudged t)
+                   (ignore-errors (funcall nudge)))
+                 (sleep 0.2))))
     (ignore-errors
      (when (uiop:process-alive-p info)
        (when (plusp grace)
@@ -1140,6 +1199,81 @@ live pipe to its end would wait for the process."
 ;;; the working directory and environment a plug-in asks for through the
 ;;; hook :launch-options. With no active plug-in every function here is the
 ;;; identity on what it is given.
+
+;;; --- --script-line: lines run at the CAD's top level ----------------
+;;;
+;;; deferred-error-handler-probe-suite. Each request of alfe's session runs
+;;; under the runtime's VL-CATCH-ALL-APPLY, so *ERROR* is never reached
+;;; there. The command script's lines AFTER the runtime's LOAD -- which
+;;; returns only when the session has ended -- run at the CAD's top level,
+;;; as a user's script does. --script-line LINE puts LINE there; the last
+;;; line writes script-lines-done.txt, which SHUTDOWN-CAD-SESSION waits for
+;;; (script-lines-pending.txt says there is one to wait for) before the
+;;; CAD's natural-exit grace starts.
+
+(defparameter *cad-script-lines-timeout* 600
+  "Seconds alfe waits, once its session has ended, for the CAD to run the
+--script-line lines (script-lines-done.txt). A line that cancels the script
+(AutoCAD's *error* after a refused COMMAND input) never lets it appear: the
+CAD is then shut down as usual at the end of the wait.")
+
+(defparameter +script-lines-restore-vendor-functions+
+  "(progn (if *AUTOLISP_VENDOR_QUIT* (setq quit *AUTOLISP_VENDOR_QUIT*)) (if *AUTOLISP_VENDOR_EXIT* (setq exit *AUTOLISP_VENDOR_EXIT*)) (princ))"
+  "The script line put before the --script-line lines: gives QUIT and EXIT
+back their vendor definitions, kept by autolisp-bootstrap.lsp before it
+redefines them for the session.")
+
+(defun script-lines-scr-text (workdir lines)
+  "The command-script text running LINES at the CAD's top level, then
+writing WORKDIR/script-lines-done.txt; NIL without LINES. Writes
+WORKDIR/script-lines-pending.txt, so the shutdown waits for that marker."
+  (when lines
+    (let ((done (namestring (merge-pathnames "script-lines-done.txt" workdir))))
+      (with-open-file (out (merge-pathnames "script-lines-pending.txt" workdir)
+                           :direction :output :if-exists :supersede
+                           :if-does-not-exist :create)
+        (format out "~D~%" (length lines)))
+      (ignore-errors (delete-file (merge-pathnames "script-lines-done.txt" workdir)))
+      (with-output-to-string (out)
+        ;; The session's bootstrap redefines QUIT and EXIT (to end a
+        ;; request, not the CAD); the script lines run after the session,
+        ;; at the CAD's own top level, so they get the CAD's own back.
+        (write-line +script-lines-restore-vendor-functions+ out)
+        (dolist (line lines)
+          (write-line line out))
+        (format out "(progn (setq alfe--script-lines-done (open ~S \"w\")) (if alfe--script-lines-done (close alfe--script-lines-done)) (princ))~%"
+                (substitute #\/ #\\ done))))))
+
+(defun refuse-script-lines-outside-batch (backend cli-options variant)
+  "Signal a usage error when --script-line was given for a CAD VARIANT other
+than :BATCH: only a command script has a top level after alfe's session."
+  (when (and cli-options
+             (clautolisp.autolisp-cli:cli-options-script-lines cli-options)
+             (not (eq variant :batch)))
+    (error 'backend-bootstrap-error
+           :backend backend
+           :code :script-lines-need-batch
+           :message "--script-line runs its lines from the CAD's command script: it needs --mode batch.")))
+
+(defun %wait-for-script-lines (workdir info launched-pid)
+  "When WORKDIR/script-lines-pending.txt exists, wait up to
+*CAD-SCRIPT-LINES-TIMEOUT* for WORKDIR/script-lines-done.txt -- less if the
+CAD process INFO ends first. Returns :DONE, :ENDED, :TIMEOUT, or NIL when
+there was nothing to wait for."
+  (when (and workdir (probe-file (merge-pathnames "script-lines-pending.txt" workdir)))
+    (let ((done (merge-pathnames "script-lines-done.txt" workdir))
+          (deadline (+ (get-universal-time) *cad-script-lines-timeout*)))
+      (loop
+        (when (probe-file done)
+          (return :done))
+        (when (and info (not launched-pid)
+                   (not (ignore-errors (uiop:process-alive-p info))))
+          (return :ended))
+        (when (> (get-universal-time) deadline)
+          (log-warn "cad-common: the CAD did not finish its --script-line lines within ~D s"
+                    *cad-script-lines-timeout*)
+          (return :timeout))
+        (sleep 0.2)))))
 
 (defun launcher-lines (slot kind variant)
   "The lines the active plug-ins put in SLOT of a launcher script of KIND
@@ -2182,7 +2316,7 @@ that cannot be read is warned about and skipped."
     (format nil "~4,'0D-~2,'0D-~2,'0DT~2,'0D:~2,'0D:~2,'0DZ" y mo d h mi s)))
 
 (defparameter *owned-cad-process-script*
-  "param([ValidateSet('Capture','Finish','Windows')][string]$Operation,[string]$IdentityFile,[Int64]$WindowHandle=0,[int]$ProcessId=0,[string]$Invocation='',[string]$ReportFile='',[int]$GraceSeconds=20,[int]$KillSeconds=10)
+  "param([ValidateSet('Capture','Finish','Windows','Descendants')][string]$Operation,[string]$IdentityFile,[Int64]$WindowHandle=0,[int]$ProcessId=0,[string]$Invocation='',[string]$ReportFile='',[int]$GraceSeconds=20,[int]$KillSeconds=10,[string]$Evidence='window',[string]$ExpectStart='',[string]$NotBeforeTicks='0')
 $ErrorActionPreference='Stop'
 function Write-Atomic([string]$Path,[string[]]$Lines) {
  $tmp=$Path+'.tmp'
@@ -2253,6 +2387,50 @@ public static class BusyCadWindows {
  Set-Content -LiteralPath $ReportFile -Value $lines -Encoding UTF8
  exit 0
 }
+# The processes the CAD left behind (alfe-cad-crash-dialogs-and-dedicated-
+# runner-cleanup): its descendants -- created after their parent, in its
+# session, by the same account -- and the WerFault.exe -p <its pid> that WER
+# started for its crash. A crash reporter (senddmp.exe, bricscad_crash_reporter
+# .exe) or its dialog must not outlive the run. Ended through a handle whose
+# creation time is checked again; reported as pid:name:outcome.
+function End-OwnedDescendants([int]$root,[int64]$rootTicks,[string]$sid,[int]$session){
+ $out=@()
+ try{$all=@(Get-CimInstance Win32_Process -ErrorAction Stop)}catch{return @('query:'+$_.Exception.Message)}
+ $owned=@{}; $owned[$root]=$rootTicks
+ $found=New-Object System.Collections.ArrayList
+ $changed=$true
+ while($changed){
+  $changed=$false
+  foreach($q in $all){
+   $qid=[int]$q.ProcessId
+   if($owned.ContainsKey($qid) -or $null -eq $q.CreationDate){continue}
+   $created=$q.CreationDate.ToUniversalTime().Ticks
+   $parent=[int]$q.ParentProcessId
+   $child=$owned.ContainsKey($parent) -and $created -ge $owned[$parent]
+   $wer=($q.Name -match '(?i)^werfault\\.exe$') -and ([string]$q.CommandLine -match ('(?i)\\s-p\\s+'+$root+'(\\s|$)')) -and $created -ge $rootTicks
+   if(($child -or $wer) -and [int]$q.SessionId -eq $session){$owned[$qid]=$created; [void]$found.Add($q); $changed=$true}
+  }
+ }
+ foreach($q in $found){
+  $tag=('{0}:{1}' -f $q.ProcessId,$q.Name)
+  $qs=Get-OwnerSid ([int]$q.ProcessId)
+  if($sid -and $qs -and $qs -ne $sid){$out+=($tag+':foreign-owner'); continue}
+  $pp=$null; try{$pp=Get-Process -Id ([int]$q.ProcessId) -ErrorAction Stop}catch{}
+  if(!$pp){$out+=($tag+':gone'); continue}
+  try{$same=[Math]::Abs($pp.StartTime.ToUniversalTime().Ticks - $q.CreationDate.ToUniversalTime().Ticks) -lt 10000000}catch{$same=$false}
+  if(!$same){$out+=($tag+':pid-reused'); continue}
+  try{$pp.Kill(); if($pp.WaitForExit(5000)){$out+=($tag+':ended')}else{$out+=($tag+':survived')}}catch{$out+=($tag+':kill-failed')}
+ }
+ return $out
+}
+if($Operation -eq 'Descendants') {
+ $me=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+ $session=(Get-Process -Id $PID).SessionId
+ $list=@(End-OwnedDescendants $ProcessId ([int64]$NotBeforeTicks) $me $session)
+ $ended=@($list | Where-Object {$_ -match ':ended$'}).Count
+ Write-Atomic $ReportFile @(('pid='+$ProcessId),('found='+$list.Count),('ended='+$ended),('processes='+($list -join ' ')),'end=1')
+ exit 0
+}
 if($Operation -eq 'Capture') {
  [uint32]$cadId=$ProcessId
  if(!$cadId) {
@@ -2266,8 +2444,18 @@ public static class OwnedCadWindow {
   [void][OwnedCadWindow]::GetWindowThreadProcessId([IntPtr]$WindowHandle,[ref]$cadId)
  }
  if(!$cadId){throw 'Cannot identify the COM application window process.'}
+ # A receipt's process may have exited by itself (AutoCAD 2022 does when
+ # its CreateObject failed, 429): exit 3, nothing to capture or end.
+ if($ExpectStart -and !(Get-Process -Id $cadId -ErrorAction SilentlyContinue)){[Console]::Out.WriteLine('gone: pid {0} has already exited' -f $cadId); exit 3}
  $cad=Get-Process -Id $cadId -ErrorAction Stop
- $identity=[ordered]@{pid=[int]$cadId;startTicks=$cad.StartTime.ToUniversalTime().Ticks.ToString();name=$cad.ProcessName;session=[int]$cad.SessionId;sid=(Get-OwnerSid ([int]$cadId));invocation=$Invocation;capturedUtc=[DateTime]::UtcNow.ToString('o')}
+ # A receipt taken before the CAD could answer (CREATEDSTART=, WMI time):
+ # the PID must still name the process created then, to the second.
+ if($ExpectStart) {
+  $want=[Management.ManagementDateTimeConverter]::ToDateTime($ExpectStart).ToUniversalTime()
+  $have=$cad.StartTime.ToUniversalTime()
+  if([Math]::Abs(($have-$want).TotalSeconds) -ge 1){throw ('pid {0} started at {1:o}, the receipt says {2:o}' -f $cadId,$have,$want)}
+ }
+ $identity=[ordered]@{pid=[int]$cadId;startTicks=$cad.StartTime.ToUniversalTime().Ticks.ToString();name=$cad.ProcessName;session=[int]$cad.SessionId;sid=(Get-OwnerSid ([int]$cadId));invocation=$Invocation;evidence=$Evidence;capturedUtc=[DateTime]::UtcNow.ToString('o')}
  Write-Atomic $IdentityFile @(($identity | ConvertTo-Json))
  Write-Atomic ($IdentityFile + '.pid') @([string]$cadId)
  exit 0
@@ -2329,8 +2517,41 @@ exit 1
   "' Watchdog (alfe-cad-lifecycle-rules): the bridge outlives neither alfe nor
 ' the CAD. lifeAlfePid and lifeCadPid are set by the capture; left Empty (a
 ' test fixture), the watch is off.
-Dim lifeAlfePid, lifeCadPid, lifeTick
+Dim lifeAlfePid, lifeCadPid, lifeTick, lifeSolePid
 lifeTick = 0
+' The window handle of APP, read with bounded retries: a CAD still starting
+' rejects calls (RPC_E_CALL_REJECTED), and an unguarded read ended the bridge
+' with no identity captured. 0 when it never answered.
+Function OwnedWindowHandle(a)
+  Dim attempt, h
+  OwnedWindowHandle = 0
+  For attempt = 1 To 40
+    On Error Resume Next
+    Err.Clear
+    h = a.HWND
+    If Err.Number = 0 Then
+      On Error GoTo 0
+      OwnedWindowHandle = h
+      Exit Function
+    End If
+    Err.Clear
+    On Error GoTo 0
+    WScript.Sleep 250
+  Next
+End Function
+' Capture the created CAD by PID, when its window cannot be read. Only for
+' lifeSolePid: the ONE acad.exe /Automation that appeared across this run's
+' CreateObject (set by the AutoCAD bridge; several appearing is ambiguous and
+' leaves it 0). Returns the helper's exit code, or -1 when there is no such
+' PID (autocad-com-bootstrap-timeout-leaves-detached-engine).
+Function CaptureOwnedByPid(pid, evidence)
+  Dim sh, root
+  CaptureOwnedByPid = -1
+  If CLng(\"0\" & pid) <= 0 Then Exit Function
+  root = fso.GetParentFolderName(runFile)
+  Set sh = CreateObject(\"WScript.Shell\")
+  CaptureOwnedByPid = sh.Run(\"powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \" & Chr(34) & fso.BuildPath(root, \"owned-cad-process.ps1\") & Chr(34) & \" -Operation Capture -IdentityFile \" & Chr(34) & fso.BuildPath(root, \"owned-cad-process.json\") & Chr(34) & \" -Invocation \" & Chr(34) & root & Chr(34) & \" -ProcessId \" & CStr(pid) & \" -Evidence \" & evidence, 0, True)
+End Function
 Function ProcessAlive(pid)
   Dim procs
   ProcessAlive = True
@@ -2401,7 +2622,7 @@ On Error GoTo 0
 ")
 (defparameter *owned-com-capture-vbs*
   "' Keep this exact COM reference; never rediscover an arbitrary ROT instance.
-Dim lifeShell, lifeRoot, lifeHelper, lifeIdentity, lifeRequest, lifeResult, lifeCode, lifeDoc, lifeStream, lifeAttempt, lifeError, lifeDescription
+Dim lifeShell, lifeRoot, lifeHelper, lifeIdentity, lifeRequest, lifeResult, lifeCode, lifeDoc, lifeStream, lifeAttempt, lifeError, lifeDescription, lifeHandle
 Set lifeShell = CreateObject(\"WScript.Shell\")
 lifeRoot = fso.GetParentFolderName(runFile)
 lifeHelper = fso.BuildPath(lifeRoot, \"owned-cad-process.ps1\")
@@ -2409,14 +2630,26 @@ lifeIdentity = fso.BuildPath(lifeRoot, \"owned-cad-process.json\")
 lifeRequest = fso.BuildPath(lifeRoot, \"close-owned.request\")
 lifeResult = fso.BuildPath(lifeRoot, \"close-owned.result\")
 lifeAlfePid = CLng(\"0${ALFE_PID}\")
+' Captured as soon as the CAD answers, BEFORE the waits that can outlast the
+' READY timeout (AutoCAD's WaitQuiescent): a start that fails there must still
+' leave the identity alfe's failed-start path ends the CAD by
+' (autocad-com-bootstrap-timeout-leaves-detached-engine).
+lifeHandle = OwnedWindowHandle(app)
 If created Then
-  lifeCode = lifeShell.Run(\"powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \" & Chr(34) & lifeHelper & Chr(34) & \" -Operation Capture -IdentityFile \" & Chr(34) & lifeIdentity & Chr(34) & \" -Invocation \" & Chr(34) & lifeRoot & Chr(34) & \" -WindowHandle \" & CStr(app.HWND), 0, True)
-  If lifeCode <> 0 Then WScript.Quit 5
+  lifeCode = 1
+  If lifeHandle <> 0 Then lifeCode = lifeShell.Run(\"powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \" & Chr(34) & lifeHelper & Chr(34) & \" -Operation Capture -IdentityFile \" & Chr(34) & lifeIdentity & Chr(34) & \" -Invocation \" & Chr(34) & lifeRoot & Chr(34) & \" -WindowHandle \" & CStr(lifeHandle) & \" -Evidence window\", 0, True)
+  If lifeCode <> 0 Then lifeCode = CaptureOwnedByPid(lifeSolePid, \"sole-new-process\")
+  If lifeCode <> 0 Then
+    AppendLine errFile, \"ERROR COM bridge: the identity of the CAD this run created could not be captured (window handle \" & lifeHandle & \", sole new process \" & CLng(\"0\" & lifeSolePid) & \")\"
+    WScript.Quit 5
+  End If
   lifeCadPid = ReadPid(lifeIdentity & \".pid\")
 Else
   ' An attached CAD is watched, never ended: its identity goes elsewhere.
-  lifeCode = lifeShell.Run(\"powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \" & Chr(34) & lifeHelper & Chr(34) & \" -Operation Capture -IdentityFile \" & Chr(34) & fso.BuildPath(lifeRoot, \"attached-cad-process.json\") & Chr(34) & \" -Invocation \" & Chr(34) & lifeRoot & Chr(34) & \" -WindowHandle \" & CStr(app.HWND), 0, True)
-  If lifeCode = 0 Then lifeCadPid = ReadPid(fso.BuildPath(lifeRoot, \"attached-cad-process.json.pid\"))
+  If lifeHandle <> 0 Then
+    lifeCode = lifeShell.Run(\"powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \" & Chr(34) & lifeHelper & Chr(34) & \" -Operation Capture -IdentityFile \" & Chr(34) & fso.BuildPath(lifeRoot, \"attached-cad-process.json\") & Chr(34) & \" -Invocation \" & Chr(34) & lifeRoot & Chr(34) & \" -WindowHandle \" & CStr(lifeHandle), 0, True)
+    If lifeCode = 0 Then lifeCadPid = ReadPid(fso.BuildPath(lifeRoot, \"attached-cad-process.json.pid\"))
+  End If
 End If
 ' The load below enters the file protocol loop; retain APP while it runs.
 ")
@@ -2638,10 +2871,17 @@ End If
   (setf text (uiop:frob-substrings text '("${READY_BUDGET}") *cad-ready-budget-vbs*))
   (let* ((document-start (or (search "Dim docReady, docAttempt" text)
                              (error "Cannot locate COM drawing open boundary.")))
-         (text (concatenate 'string (subseq text 0 document-start)
-                            ;; identity first: a created CAD that never gets
-                            ;; ready can still be ended (rule 3)
-                            *owned-com-watch-vbs* *owned-com-capture-vbs* *owned-com-ready-vbs*
+         ;; Identity first, as soon as the application answers: before the
+         ;; plug-in's after-app lines and AutoCAD's WaitQuiescent, so a
+         ;; created CAD that never gets ready can still be ended (rule 3;
+         ;; autocad-com-bootstrap-timeout-leaves-detached-engine). A bridge
+         ;; without that slot (a test fixture) captures at the document.
+         (capture-start (let ((slot (search "${PLUGIN_AFTER_APP}" text)))
+                          (if (and slot (< slot document-start)) slot document-start)))
+         (text (concatenate 'string (subseq text 0 capture-start)
+                            *owned-com-watch-vbs* *owned-com-capture-vbs*
+                            (subseq text capture-start document-start)
+                            *owned-com-ready-vbs*
                             *owned-com-snapshot-vbs*
                             (subseq text document-start)))
          (marker "${PLUGIN_BEFORE_LOAD}")
@@ -2895,13 +3135,124 @@ while it is still that process. Returns :EXITED, :TERMINATED, :KILLED or
             ((progn (signal-it "-KILL") (wait-gone 2)) :killed)
             (t :survived)))))
 
-(defun end-created-com-cad (workdir &key (helper #'run-owned-cad-helper))
+(defparameter *com-creation-receipt-wait* 120
+  "Seconds a failed start waits for a COM bridge still inside CreateObject to
+come out of it, before the bridge is ended. CreateObject returns only once
+the CAD has registered -- past a short READY timeout, measured on AutoCAD
+2022 -- and until then nobody knows which process it is creating: ended in
+the call, the bridge leaves a CAD nobody can name
+(autocad-com-bootstrap-timeout-leaves-detached-engine).")
+
+(defun com-creation-settled-p (workdir)
+  "True once the bridge's com-flags.txt says what CreateObject gave: the
+receipt (CREATEDPID=, CREATEDPID.CANDIDATE=) or the flags (CREATED=)."
+  (let ((flags (and workdir (merge-pathnames "com-flags.txt" workdir))))
+    (and flags (probe-file flags)
+         (some (lambda (line)
+                 (or (uiop:string-prefix-p "CREATEDPID" line)
+                     (uiop:string-prefix-p "CREATED=" line)))
+               (ignore-errors (uiop:read-file-lines flags))))))
+
+(defun await-com-creation-receipt (workdir bridge-process-info
+                                   &key (timeout *com-creation-receipt-wait*))
+  "On a failed start, before the COM bridge is ended: while it is still inside
+CreateObject (COM-CREATION-SETTLED-P false, the bridge alive), wait up to
+TIMEOUT seconds for the call to return, so that the CAD it created has a
+receipt to be ended by. Returns T when settled, NIL otherwise."
+  (cond ((com-creation-settled-p workdir) t)
+        ((not (ignore-errors (uiop:process-alive-p bridge-process-info))) nil)
+        (t
+         (log-warn "the COM bridge is still inside CreateObject; waiting up to ~D s for the CAD it creates to be known"
+                   timeout)
+         (let ((begin (get-internal-real-time)))
+           (loop
+             (when (com-creation-settled-p workdir) (return t))
+             (when (or (not (ignore-errors (uiop:process-alive-p bridge-process-info)))
+                       (>= (%elapsed-seconds begin) timeout))
+               (return (com-creation-settled-p workdir)))
+             (sleep 0.5))))))
+
+(defun created-process-receipt (workdir)
+  "The CAD the COM bridge recorded right after CreateObject, before it could
+answer: (VALUES PID START) from WORKDIR's com-flags.txt -- START the process's
+WMI creation time -- when exactly one process appeared, NIL otherwise (none,
+several: CREATEDPID.CANDIDATE=, or no CREATEDSTART=)."
+  (let ((flags (and workdir (merge-pathnames "com-flags.txt" workdir)))
+        (pids '())
+        (start nil))
+    (when (and flags (probe-file flags))
+      (dolist (line (uiop:read-file-lines flags))
+        (let ((line (string-trim '(#\Return #\Space #\Tab) line)))
+          (cond ((uiop:string-prefix-p "CREATEDPID.CANDIDATE=" line)
+                 (return-from created-process-receipt nil))
+                ((uiop:string-prefix-p "CREATEDPID=" line)
+                 (pushnew (subseq line (length "CREATEDPID=")) pids :test #'string=))
+                ((uiop:string-prefix-p "CREATEDSTART=" line)
+                 (setf start (subseq line (length "CREATEDSTART=")))))))
+      (let ((pid (and (= 1 (length pids))
+                      (ignore-errors (parse-integer (first pids))))))
+        (when (and pid (plusp pid) start (plusp (length start)))
+          (values pid start))))))
+
+(defun capture-created-from-receipt (workdir &key (launcher #'uiop:launch-program))
+  "Write owned-cad-process.json from the bridge's receipt (CREATED-PROCESS-RECEIPT)
+when the bridge was ended before it captured the identity itself -- a start
+that timed out while the CAD was still starting
+(autocad-com-bootstrap-timeout-leaves-detached-engine: it survived the job).
+The helper refuses unless that PID still names the process created at the
+receipt's time. Returns T when the identity file exists afterwards."
+  (multiple-value-bind (pid start) (created-process-receipt workdir)
+    (when pid
+      (let ((info (funcall launcher
+                           (list "powershell" "-NoProfile" "-NonInteractive"
+                                 "-ExecutionPolicy" "Bypass"
+                                 "-File" (uiop:native-namestring
+                                          (merge-pathnames "owned-cad-process.ps1" workdir))
+                                 "-Operation" "Capture"
+                                 "-IdentityFile" (uiop:native-namestring
+                                                  (merge-pathnames "owned-cad-process.json" workdir))
+                                 "-Invocation" (uiop:native-namestring workdir)
+                                 "-ProcessId" (princ-to-string pid)
+                                 "-ExpectStart" start
+                                 "-Evidence" "sole-new-process-receipt")
+                           :output (merge-pathnames "owned-cad-capture.log" workdir)
+                           :if-output-exists :supersede
+                           :error-output :output))
+            (begin (get-internal-real-time)))
+        (loop while (and (ignore-errors (uiop:process-alive-p info))
+                         (< (%elapsed-seconds begin) 60))
+              do (sleep 0.2))
+        (let ((code (and (not (ignore-errors (uiop:process-alive-p info)))
+                         (ignore-errors (uiop:wait-process info)))))
+          (kill-engine-process info)
+          (when (eql code 3)
+            (log-warn "failed start: the CAD recorded by the COM bridge (pid ~D) has already exited" pid)
+            (return-from capture-created-from-receipt nil)))
+        (or (and (probe-file (merge-pathnames "owned-cad-process.json" workdir)) t)
+            (progn
+              (log-warn "failed start: the CAD recorded by the COM bridge (pid ~D) could not be captured: ~A"
+                        pid
+                        (let ((text (ignore-errors
+                                     (uiop:read-file-string
+                                      (merge-pathnames "owned-cad-capture.log" workdir)))))
+                          (if (and text (plusp (length (string-trim '(#\Space #\Tab #\Return #\Newline) text))))
+                              (string-trim '(#\Space #\Tab #\Return #\Newline) text)
+                              "the helper wrote nothing")))
+              nil))))))
+
+(defun end-created-com-cad (workdir &key (helper #'run-owned-cad-helper)
+                                         (capture #'capture-created-from-receipt))
   "On a failed start: terminate the CAD the COM bridge CREATED, when it had
 captured its identity (owned-cad-process.json, written only for a created
-CAD -- never for one the bridge attached to). The helper revalidates that
-identity and ends that process, with no grace: the start has failed, there is
-nothing to wait for (alfe-cad-lifecycle-rules, rule 3). Returns the helper's
-outcome, or NIL when no CAD was created or captured."
+CAD -- never for one the bridge attached to) -- or, when the bridge was ended
+first, from its receipt (CAPTURE-CREATED-FROM-RECEIPT). The helper revalidates
+that identity and ends that process, with no grace: the start has failed,
+there is nothing to wait for (alfe-cad-lifecycle-rules, rule 3). Returns the
+helper's outcome, or NIL when no CAD was created or captured."
+  (when (and workdir
+             (not (probe-file (merge-pathnames "owned-cad-process.json" workdir)))
+             (probe-file (merge-pathnames "owned-cad-process.ps1" workdir)))
+    (ignore-errors (funcall capture workdir)))
   (when (and workdir (probe-file (merge-pathnames "owned-cad-process.json" workdir)))
     (ignore-errors (funcall helper workdir :grace 0 :kill-timeout *cad-kill-wait*))
     (let* ((cleanup (read-key-value-file (merge-pathnames "owned-cad-cleanup.txt" workdir)))
@@ -2992,7 +3343,7 @@ shutdown: only a CAD that survives it signals. Returns how it ended."
                  :message "The CAD alfe started is still running after its kill (--cad-exit kill)."))
         outcome)))
 
-(defun shutdown-cad-session (backend protocol info &key workdir com-p launched-pid)
+(defun shutdown-cad-session (backend protocol info &key workdir com-p launched-pid frame-class)
   "The shutdown of a CAD session, the same for every CAD
 (alfe-cad-lifecycle-rules). COM-P: Windows automation, through the retained
 bridge (FINISH-OWNED-COM-SESSION: a created CAD is closed and quit, ended if
@@ -3001,7 +3352,10 @@ and is released); INFO is then the bridge. Otherwise INFO is the CAD alfe
 launched: it is asked to stop (SHUTDOWN, STOPPED within
 *CAD-STOP-ACK-TIMEOUT*), its script closes the drawing without saving and
 quits, and it has *CAD-NATURAL-EXIT-GRACE* seconds to exit -- or none when
-the stop was not acknowledged -- before it is terminated.
+the stop was not acknowledged -- before it is terminated. FRAME-CLASS, on
+MS-Windows, names its main window's class: still running
+*CAD-CLOSE-FRAME-AFTER* seconds into that grace, it is asked to close that
+window (CLOSE-CAD-FRAME), as a user would.
 
 Signals, after INFO is gone, the first problem: the stop not acknowledged,
 the owned close's failure, or a CAD that had to be terminated -- a bad
@@ -3032,6 +3386,10 @@ shutdown, which the CLI reports only when the script succeeded."
                               :message (format nil "The CAD did not acknowledge the shutdown within ~D s."
                                                *cad-stop-ack-timeout*)))))
              (error (condition) (setf stop-error condition))))
+      ;; --script-line: the script runs its lines once the session has
+      ;; ended; the natural-exit grace starts after them
+      (unless (or com-p stop-error alfe.backend:*forced-shutdown*)
+        (%wait-for-script-lines workdir info launched-pid))
       (setf outcome
             (kill-engine-process info
                                  ;; the bridge answers and exits; a CAD that
@@ -3041,7 +3399,16 @@ shutdown, which the CLI reports only when the script succeeded."
                                               (com-p *cad-stop-ack-timeout*)
                                               (stop-error 0)
                                               (t *cad-natural-exit-grace*))
-                                 :timeout *cad-kill-wait*))
+                                 :timeout *cad-kill-wait*
+                                 ;; a launched CAD whose QUIT left it running
+                                 ;; (BricsCAD V27): close its window
+                                 :nudge (when (and frame-class (not com-p) (windows-p))
+                                          (lambda ()
+                                            (let ((pid (ignore-errors (uiop:process-info-pid info))))
+                                              (when (close-cad-frame workdir pid frame-class)
+                                                (log-verbose "backend ~(~A~): the CAD (pid ~D) still runs ~D s after its session ended; its window was asked to close"
+                                                             backend pid *cad-close-frame-after*)))))
+                                 :nudge-after *cad-close-frame-after*))
       ;; forced while the close was under way: the created CAD goes too
       (when (and com-p alfe.backend:*forced-shutdown*)
         (end-created-com-cad workdir))
@@ -3109,3 +3476,461 @@ CAD's own exit code is logged, never signalled. Returns CLOSE's plist."
                  :message (%owned-failure-message failure (getf result :cleanup))
                  :details (list :workdir workdir :cleanup (getf result :cleanup)))))
       result)))
+
+
+;;; --- A CAD crash's evidence (alfe-cad-crash-report-collection) --------
+;;;
+;;; When a CAD this run owned ends badly, what Windows kept of its crash --
+;;; the Application-log crash events (WER 1000, and 1001 by its report id),
+;;; the CrashDumps <exe>.<pid>.dmp, the WER report folder -- is copied into
+;;; the workdir's crash/ directory before anything is cleaned up, and the
+;;; log says what crashed and where. Attribution is by the process's PID AND
+;;; creation time (event 1000's ProcessCreationTime): never by a name or a
+;;; nearby time alone. Nothing is moved, deleted or submitted. The run's exit
+;;; status is not changed: a failed run stays failed, with the evidence.
+
+(defparameter *crash-collection-wait* 10
+  "Seconds the collector waits for WER's crash event after the CAD is gone.")
+
+(defparameter *crash-collection-bound* 120
+  "Seconds the whole collection may take (copying large dumps included).")
+
+(defparameter *collect-cad-crash-script* "param([int]$ProcessId,[string]$StartTicks='',[string]$NotBeforeTicks='',[string]$OutDir,[int]$WaitSeconds=10,[Int64]$MaxBytes=1073741824)
+# Collect the crash evidence of ONE process, the CAD this alfe run owned:
+# the Application-log crash events whose ProcessId and ProcessCreationTime
+# are that process's (WER event 1000; 1001 by its report id), the
+# CrashDumps <exe>.<pid>.dmp written since it started, and the WER report
+# folder event 1001 names. Copies go to OutDir; nothing is moved, deleted
+# or submitted. Writes OutDir\\crash-manifest.txt (key=value). Exit 0: a
+# crash was attributed; 2: none; 1: the collection itself failed.
+$ErrorActionPreference='Stop'
+$m=[ordered]@{contract='1';pid=[string]$ProcessId;'start-ticks'=$StartTicks;'not-before-ticks'=$NotBeforeTicks;crashed='0';attribution='';'exception-code'='';'faulting-module'='';'app-name'='';'app-path'='';'report-id'='';'report-folder'='';'event-time-utc'='';items='0';'copied-bytes'='0';complete='1';problems=''}
+$problems=New-Object System.Collections.Generic.List[string]
+function Note([string]$t){$problems.Add($t)}
+function Save(){
+ $m.problems=($problems -join '; ')
+ if($problems.Count -gt 0){$m.complete='0'}
+ $lines=@(); foreach($k in $m.Keys){$lines+=('{0}={1}' -f $k,(([string]$m[$k]) -replace \"[`r`n]+\",' '))}
+ $lines+='end=1'
+ $tmp=Join-Path $OutDir 'crash-manifest.txt.tmp'
+ [IO.File]::WriteAllLines($tmp,[string[]]$lines,(New-Object Text.UTF8Encoding($false)))
+ Move-Item -LiteralPath $tmp -Destination (Join-Path $OutDir 'crash-manifest.txt') -Force
+}
+$n=0
+function CopyItem([string]$source,[string]$kind){
+ $script:n++
+ $name=('{0:D2}-{1}' -f $script:n,[IO.Path]::GetFileName($source))
+ $dest=Join-Path $OutDir $name
+ $status='copied'; $size=''; $hash=''
+ try{
+  $fi=Get-Item -LiteralPath $source
+  $size=[string]$fi.Length
+  if(([Int64]$m.'copied-bytes' + $fi.Length) -gt $MaxBytes){$status='skipped-size-limit'; Note(\"$source not copied: size limit\")}
+  else{
+   $done=$false
+   for($try=0;$try -lt 10 -and -not $done;$try++){
+    try{
+     $in=[IO.File]::Open($source,'Open','Read','ReadWrite,Delete')
+     try{$out=[IO.File]::Create($dest); try{$in.CopyTo($out)}finally{$out.Dispose()}}finally{$in.Dispose()}
+     $done=$true
+    }catch{Start-Sleep -Milliseconds 500}
+   }
+   if(-not $done){$status='locked'; Note(\"$source could not be read\")}
+   else{
+    $m.'copied-bytes'=[string]([Int64]$m.'copied-bytes' + (Get-Item -LiteralPath $dest).Length)
+    if((Get-Item -LiteralPath $dest).Length -ne $fi.Length){$status='partial'; Note(\"$source copied partially\")}
+    $hash=(Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash
+   }
+  }
+ }catch{$status='error'; Note(\"$source : \"+$_.Exception.Message)}
+ $m[('item-{0}' -f $script:n)]=('{0}|{1}|{2}|{3}|{4}|{5}' -f $kind,$status,$size,$hash,$name,$source)
+ $m.items=[string]$script:n
+}
+try{
+ New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+ if($StartTicks){$start=[DateTime]::new([Int64]$StartTicks,[DateTimeKind]::Utc)}
+ elseif($NotBeforeTicks){$start=[DateTime]::new([Int64]$NotBeforeTicks,[DateTimeKind]::Utc)}
+ else{throw 'neither -StartTicks nor -NotBeforeTicks'}
+ $fileTime=$start.ToFileTimeUtc()
+ # The crash event: WER writes it after the process died, give it a moment.
+ $deadline=[DateTime]::UtcNow.AddSeconds($WaitSeconds)
+ $crash=$null
+ do{
+  try{
+   $crash=Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000;StartTime=$start.ToLocalTime().AddSeconds(-5)} -ErrorAction Stop |
+     Where-Object {
+      $p=$_.Properties
+      $p.Count -gt 9 -and [int64]$p[8].Value -eq $ProcessId -and (
+       ($StartTicks -and [Math]::Abs([int64]$p[9].Value - $fileTime) -lt 10000000) -or
+       ((-not $StartTicks) -and [int64]$p[9].Value -ge $fileTime))
+     } | Select-Object -First 1
+  }catch{ if($_.Exception.Message -notmatch 'No events were found|Aucun'){Note('event log: '+$_.Exception.Message)} }
+  if(-not $crash){Start-Sleep -Milliseconds 500}
+ }while(-not $crash -and [DateTime]::UtcNow -lt $deadline)
+ $dumpRoot=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'CrashDumps'
+ $dumps=@()
+ if(Test-Path -LiteralPath $dumpRoot){
+  $dumps=@(Get-ChildItem -LiteralPath $dumpRoot -File | Where-Object {$_.Name -match ('\\.'+$ProcessId+'\\.dmp$') -and $_.LastWriteTimeUtc -ge $start})
+ }
+ if($crash){
+  $p=$crash.Properties
+  $m.crashed='1'
+  $m.attribution=$(if($StartTicks){'event-pid-and-creation-time'}else{'event-pid-created-after-launch'})
+  $m.'app-name'=[string]$p[0].Value; $m.'faulting-module'=[string]$p[3].Value
+  $m.'exception-code'=('0x'+([string]$p[6].Value).ToUpper()); $m.'app-path'=[string]$p[10].Value
+  $m.'report-id'=[string]$p[12].Value; $m.'event-time-utc'=$crash.TimeCreated.ToUniversalTime().ToString('o')
+  $text=@($crash.Message)
+  $report=$null
+  if($m.'report-id'){
+   try{
+    $report=Get-WinEvent -FilterHashtable @{LogName='Application';Id=1001;StartTime=$crash.TimeCreated.AddSeconds(-5)} -ErrorAction Stop |
+      Where-Object {$_.Properties.Count -gt 19 -and [string]$_.Properties[19].Value -eq $m.'report-id'} | Select-Object -First 1
+   }catch{}
+  }
+  if($report){
+   $text+=$report.Message
+   $folder=([string]$report.Properties[16].Value) -replace '^\\\\\\\\\\?\\\\',''
+   if($folder -and (Test-Path -LiteralPath $folder)){
+    $m.'report-folder'=$folder
+    Get-ChildItem -LiteralPath $folder -File | ForEach-Object {CopyItem $_.FullName 'wer-report'}
+   }elseif($folder){$m.'report-folder'=$folder; Note(\"WER report folder $folder not found\")}
+  }
+  [IO.File]::WriteAllText((Join-Path $OutDir 'crash-events.txt'),($text -join \"`r`n----`r`n\"),(New-Object Text.UTF8Encoding($false)))
+ }elseif($dumps.Count -gt 0){
+  $m.crashed='1'; $m.attribution='dump-name-pid-written-after-start'
+ }
+ foreach($d in $dumps){CopyItem $d.FullName 'crash-dump'}
+ # Autodesk's own crash reporter (CER) keeps AutoCAD's reports apart from
+ # WER, in numbered folders that do not name the process: listed, never
+ # claimed nor copied.
+ $cer=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Autodesk\\CER'
+ $m.'cer-candidates'='0'
+ if(Test-Path -LiteralPath $cer){
+  $c=@(Get-ChildItem -LiteralPath $cer -Directory | ForEach-Object {Get-ChildItem -LiteralPath $_.FullName -Directory} | Where-Object {$_.LastWriteTimeUtc -ge $start})
+  $m.'cer-candidates'=[string]$c.Count
+  for($i=0;$i -lt $c.Count;$i++){$m[('cer-candidate-{0}' -f ($i+1))]=$c[$i].FullName}
+ }
+ Save
+ if($m.crashed -eq '1'){exit 0}else{exit 2}
+}catch{
+ Note('collection failed: '+$_.Exception.Message)
+ try{Save}catch{}
+ exit 1
+}
+")
+
+(defun %dotnet-utc-ticks (universal-time)
+  "UNIVERSAL-TIME as .NET UTC ticks (100 ns since 0001-01-01)."
+  (+ 621355968000000000
+     (* 10000000 (- universal-time (encode-universal-time 0 0 0 1 1 1970 0)))))
+
+(defun record-cad-launch (workdir process-info)
+  "Note, in WORKDIR's cad-launch.txt, the PID of the CAD process alfe has just
+launched (batch mode: PROCESS-INFO is the CAD) and when, so that its crash can
+be attributed: the crash event names a process created after that moment."
+  (let ((pid (ignore-errors (uiop:process-info-pid process-info))))
+    (when (and workdir pid)
+      (ignore-errors
+       (write-key-value-file
+        (merge-pathnames "cad-launch.txt" workdir)
+        `(("pid" . ,(princ-to-string pid))
+          ("not-before-ticks" . ,(princ-to-string
+                                  (%dotnet-utc-ticks (- (get-universal-time) 5))))))))
+    pid))
+
+(defun %json-field (text name)
+  "The value of NAME in the flat JSON object TEXT, as a string, or NIL."
+  (let* ((key (format nil "\"~A\"" name))
+         (at (and text (search key text))))
+    (when at
+      (let* ((colon (position #\: text :start (+ at (length key))))
+             (start (and colon (position-if-not (lambda (c) (member c '(#\Space #\Tab #\" #\Newline #\Return)))
+                                                text :start (1+ colon))))
+             (end (and start (position-if (lambda (c) (member c '(#\, #\" #\} #\Newline #\Return)))
+                                          text :start start))))
+        (and start end (subseq text start end))))))
+
+(defun %crash-like-exit-code-p (hex)
+  "True for an exit code that is an NTSTATUS error or warning (0x8.......
+and up): an exception, a fail-fast, a heap corruption -- not AutoCAD's
+customary 0xBABE nor a plain status."
+  (let ((code (and hex (plusp (length hex))
+                   (ignore-errors (parse-integer (string-left-trim "0xX" hex) :radix 16)))))
+    (and code (>= code #x80000000))))
+
+(defun cad-crash-suspect (workdir &key abnormal-p)
+  "The CAD of this run whose crash evidence is worth collecting, as a plist
+(:PID :START-TICKS | :NOT-BEFORE-TICKS :REASON), or NIL: the COM-created CAD
+(its cleanup report, else its captured identity) when its exit code is a
+crash's, it had to be ended, or the run ended badly (ABNORMAL-P); the batch
+CAD alfe launched (cad-launch.txt) when the run ended badly."
+  (let* ((cleanup (read-key-value-file (merge-pathnames "owned-cad-cleanup.txt" workdir)))
+         (identity-file (merge-pathnames "owned-cad-process.json" workdir))
+         (identity (and (probe-file identity-file)
+                        (ignore-errors (uiop:read-file-string identity-file))))
+         (launch (read-key-value-file (merge-pathnames "cad-launch.txt" workdir))))
+    (flet ((int (text) (and text (ignore-errors (parse-integer text)))))
+      (cond
+        ((and cleanup (int (key-value cleanup "pid")) (key-value cleanup "start-ticks"))
+         (let ((reason (cond ((%crash-like-exit-code-p (key-value cleanup "exit-code-hex"))
+                              (format nil "exit code ~A" (key-value cleanup "exit-code-hex")))
+                             ((equal (key-value cleanup "forced") "1") "it had to be ended")
+                             (abnormal-p "the run ended badly"))))
+           (when reason
+             (list :pid (int (key-value cleanup "pid"))
+                   :start-ticks (key-value cleanup "start-ticks")
+                   :reason reason))))
+        ((and identity (int (%json-field identity "pid")) (%json-field identity "startTicks"))
+         (when abnormal-p
+           (list :pid (int (%json-field identity "pid"))
+                 :start-ticks (%json-field identity "startTicks")
+                 :reason "the run ended badly")))
+        ((and launch (int (key-value launch "pid")) (key-value launch "not-before-ticks"))
+         (when abnormal-p
+           (list :pid (int (key-value launch "pid"))
+                 :not-before-ticks (key-value launch "not-before-ticks")
+                 :reason "the run ended badly")))))))
+
+(defun %crash-manifest-items (manifest)
+  (loop for i from 1 to (or (ignore-errors (parse-integer (or (key-value manifest "items") "0"))) 0)
+        collect (key-value manifest (format nil "item-~D" i))))
+
+(defun collect-cad-crash-evidence (workdir &key abnormal-p
+                                              (launcher #'uiop:launch-program)
+                                              (wait *crash-collection-wait*))
+  "Collect, into WORKDIR's crash/, the crash evidence of this run's CAD
+(CAD-CRASH-SUSPECT), on MS-Windows, and log it. Returns true when a crash was
+attributed. Bounded by *CRASH-COLLECTION-BOUND*; never signals."
+  (let ((suspect (and workdir (windows-p)
+                      (ignore-errors (cad-crash-suspect workdir :abnormal-p abnormal-p)))))
+    (when suspect
+      (handler-case
+          (let* ((script (merge-pathnames "collect-cad-crash.ps1" workdir))
+                 (out (uiop:ensure-directory-pathname (merge-pathnames "crash/" workdir)))
+                 (pid (getf suspect :pid)))
+            (with-open-file (stream script :direction :output :if-exists :supersede
+                                           :external-format :utf-8)
+              (write-string *collect-cad-crash-script* stream))
+            (log-verbose "crash evidence: collecting for the CAD (pid ~D): ~A" pid (getf suspect :reason))
+            (let* ((info (funcall launcher
+                                  (append
+                                   (list "powershell" "-NoProfile" "-NonInteractive"
+                                         "-ExecutionPolicy" "Bypass"
+                                         "-File" (uiop:native-namestring script)
+                                         "-ProcessId" (princ-to-string pid)
+                                         "-OutDir" (uiop:native-namestring out)
+                                         "-WaitSeconds" (princ-to-string wait))
+                                   (if (getf suspect :start-ticks)
+                                       (list "-StartTicks" (getf suspect :start-ticks))
+                                       (list "-NotBeforeTicks" (getf suspect :not-before-ticks))))
+                                  :output nil :error-output nil))
+                   (begin (get-internal-real-time)))
+              (loop while (and (ignore-errors (uiop:process-alive-p info))
+                               (< (%elapsed-seconds begin) *crash-collection-bound*))
+                    do (sleep 0.2))
+              (when (ignore-errors (uiop:process-alive-p info))
+                (log-warn "crash evidence: the collection for the CAD (pid ~D) took more than ~D s; stopped"
+                          pid *crash-collection-bound*))
+              (kill-engine-process info))
+            (let ((manifest (read-key-value-file (merge-pathnames "crash-manifest.txt" out))))
+              (let ((cer (loop for i from 1
+                               for path = (key-value manifest (format nil "cer-candidate-~D" i))
+                               while path collect path)))
+                (when cer
+                  (log-warn "the Autodesk crash reporter (CER) holds ~D report~:P written since the CAD (pid ~D) started, not attributed to it: ~{~A~^, ~}"
+                            (length cer) pid cer)))
+              (cond
+                ((null manifest)
+                 (log-warn "crash evidence: the collector wrote no manifest for the CAD (pid ~D)" pid)
+                 nil)
+                ((equal (key-value manifest "crashed") "1")
+                 (log-warn "the CAD (pid ~D~@[, ~A~]) crashed~@[: exception ~A~]~@[ in ~A~]; its crash evidence (~D file~:P~@[, incomplete: ~A~]) is kept in ~A"
+                           pid (key-value manifest "app-name")
+                           (key-value manifest "exception-code")
+                           (key-value manifest "faulting-module")
+                           (length (%crash-manifest-items manifest))
+                           (and (equal (key-value manifest "complete") "0")
+                                (key-value manifest "problems"))
+                           (uiop:native-namestring out))
+                 t)
+                (t
+                 (log-verbose "crash evidence: none for the CAD (pid ~D)~@[ (~A)~]"
+                              pid (let ((p (key-value manifest "problems")))
+                                    (and p (plusp (length p)) p)))
+                 nil))))
+        (error (condition)
+          (log-warn "crash evidence: the collection failed: ~A" condition)
+          nil)))))
+
+
+;;; --- What a CAD leaves behind, and the dedicated-runner preflight ------
+;;; (deferred-alfe-cad-crash-dialogs-and-dedicated-runner-cleanup)
+
+(defun %run-helper-bounded (command bound)
+  "Run COMMAND (a list), waiting at most BOUND seconds; its exit code, or NIL."
+  (let ((info (uiop:launch-program command :output nil :error-output nil))
+        (begin (get-internal-real-time)))
+    (loop while (and (ignore-errors (uiop:process-alive-p info))
+                     (< (%elapsed-seconds begin) bound))
+          do (sleep 0.2))
+    (prog1 (launcher-exit-code info)
+      (kill-engine-process info))))
+
+(defparameter *close-cad-frame-script* "param([int]$ProcessId,[string]$Class)
+# Post WM_CLOSE to the top-level windows of class $Class owned by process
+# $ProcessId -- what closing the CAD's window does -- and nothing else.
+# Exit 0: asked at least one window; 2: none found; 1: error.
+$ErrorActionPreference='Stop'
+if(-not $env:TEMP){$env:TEMP=$PSScriptRoot;$env:TMP=$PSScriptRoot}
+try{
+Add-Type -TypeDefinition @'
+using System; using System.Text; using System.Runtime.InteropServices;
+public static class AlfeCloseFrame {
+  delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport(\"user32.dll\")] static extern bool EnumWindows(EnumProc f, IntPtr l);
+  [DllImport(\"user32.dll\")] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  [DllImport(\"user32.dll\")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+  [DllImport(\"user32.dll\")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  public static int Close(uint pid, string cls) {
+    int n = 0;
+    EnumWindows((h, l) => {
+      uint p; GetWindowThreadProcessId(h, out p);
+      if (p == pid) {
+        var c = new StringBuilder(256); GetClassName(h, c, 256);
+        if (c.ToString() == cls && PostMessage(h, 0x0010, IntPtr.Zero, IntPtr.Zero)) n++;
+      }
+      return true; }, IntPtr.Zero);
+    return n;
+  }
+}
+'@
+ $n=[AlfeCloseFrame]::Close([uint32]$ProcessId,$Class)
+ if($n -gt 0){exit 0}else{exit 2}
+}catch{[Console]::Error.WriteLine($_.Exception.Message);exit 1}
+")
+
+(defun close-cad-frame (workdir pid frame-class &key (runner #'%run-helper-bounded))
+  "Ask the CAD PID to close its main window -- the top-level windows of class
+FRAME-CLASS it owns -- with WM_CLOSE, as a user closing it would; nothing is
+terminated here. MS-Windows only. T when a window was asked to close."
+  (when (and (windows-p) workdir pid frame-class)
+    (handler-case
+        (let ((script (merge-pathnames "close-cad-frame.ps1" workdir)))
+          (with-open-file (out script :direction :output :if-exists :supersede)
+            (write-string *close-cad-frame-script* out))
+          (eql 0 (funcall runner
+                          (list "powershell" "-NoProfile" "-NonInteractive" "-ExecutionPolicy" "Bypass"
+                                "-File" (uiop:native-namestring script)
+                                "-ProcessId" (princ-to-string pid)
+                                "-Class" frame-class)
+                          30)))
+      (error (condition)
+        (log-warn "the CAD's window could not be asked to close: ~A" condition)
+        nil))))
+
+(defun end-cad-leftovers (workdir &key abnormal-p
+                                     (runner #'%run-helper-bounded))
+  "After a CAD of this run ended badly (CAD-CRASH-SUSPECT), and after its
+crash evidence was collected: end what it left behind -- its descendants,
+created after it in its session by this account (a crash reporter and its
+dialog), and the WerFault.exe WER started for it. MS-Windows only. Returns
+the number of processes ended."
+  (let ((suspect (and workdir (windows-p)
+                      (ignore-errors (cad-crash-suspect workdir :abnormal-p abnormal-p)))))
+    (when suspect
+      (handler-case
+          (let ((script (merge-pathnames "owned-cad-process.ps1" workdir))
+                (report (merge-pathnames "cad-leftovers.txt" workdir)))
+            (unless (probe-file script)
+              (with-open-file (out script :direction :output :if-exists :supersede)
+                (write-string *owned-cad-process-script* out)))
+            (funcall runner
+                     (list "powershell" "-NoProfile" "-NonInteractive" "-ExecutionPolicy" "Bypass"
+                           "-File" (uiop:native-namestring script)
+                           "-Operation" "Descendants"
+                           "-ProcessId" (princ-to-string (getf suspect :pid))
+                           "-NotBeforeTicks" (or (getf suspect :start-ticks)
+                                                 (getf suspect :not-before-ticks))
+                           "-ReportFile" (uiop:native-namestring report))
+                     60)
+            (let* ((pairs (read-key-value-file report))
+                   (ended (or (ignore-errors (parse-integer (or (key-value pairs "ended") "")))
+                              0))
+                   (processes (key-value pairs "processes")))
+              (cond ((null pairs)
+                     (log-warn "what the CAD (pid ~D) left behind could not be checked" (getf suspect :pid)))
+                    ((and processes (plusp (length processes)))
+                     (log-warn "the CAD (pid ~D) left ~D process~:*~[es~;~:;es~] behind: ~A"
+                               (getf suspect :pid) (or (ignore-errors (parse-integer (key-value pairs "found"))) 0) processes)))
+              ended))
+        (error (condition)
+          (log-warn "what the CAD left behind could not be ended: ~A" condition)
+          0)))))
+
+(defparameter *dedicated-runner-preflight-script* "param([string]$ReportFile,[int]$WaitSeconds=15)
+# Dedicated CAD runner preflight (opt-in: $ALFE_DEDICATED_CAD_RUNNER=1, for
+# CI accounts nothing else uses): before alfe launches a CAD, the CAD and
+# crash-reporter processes THIS account still runs -- a previous job's
+# residue -- are ended. Owner SID, never a user name; any other account's
+# process is left alone. Reported as pid:name:outcome.
+$ErrorActionPreference='Stop'
+$names='acad.exe','accoreconsole.exe','bricscad.exe','senddmp.exe','bricscad_crash_reporter.exe','werfault.exe'
+$me=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$out=@()
+try{
+ $all=@(Get-CimInstance Win32_Process | Where-Object {$names -contains $_.Name.ToLowerInvariant()})
+ $cads=@($all | Where-Object {$_.Name -notmatch '(?i)^werfault\\.exe$'} | ForEach-Object {[int]$_.ProcessId})
+ foreach($q in $all){
+  $tag=('{0}:{1}' -f $q.ProcessId,$q.Name)
+  # WerFault only when it reports for a CAD or reporter, or for a process gone.
+  if($q.Name -match '(?i)^werfault\\.exe$'){
+   if([string]$q.CommandLine -match '(?i)\\s-p\\s+(\\d+)'){$t=[int]$Matches[1]}else{continue}
+   if(-not ($cads -contains $t) -and (Get-Process -Id $t -ErrorAction SilentlyContinue)){continue}
+  }
+  $owner=$null
+  try{$o=Invoke-CimMethod -InputObject $q -MethodName GetOwnerSid; $owner=$o.Sid}catch{}
+  if($owner -ne $me){continue}
+  try{
+   $p=Get-Process -Id ([int]$q.ProcessId) -ErrorAction Stop
+   $p.Kill()
+   if($p.WaitForExit($WaitSeconds*1000)){$out+=($tag+':ended')}else{$out+=($tag+':survived')}
+  }catch{$out+=($tag+':kill-failed')}
+ }
+}catch{$out+=('query:'+$_.Exception.Message)}
+$ended=@($out | Where-Object {$_ -match ':ended$'}).Count
+$failed=@($out | Where-Object {$_ -notmatch ':ended$'}).Count
+[IO.File]::WriteAllLines($ReportFile,[string[]]@(('found='+$out.Count),('ended='+$ended),('failed='+$failed),('processes='+($out -join ' ')),'end=1'),(New-Object Text.UTF8Encoding($false)))
+if($failed -gt 0){exit 1}
+exit 0
+")
+
+(defun dedicated-runner-preflight (workdir &key (runner #'%run-helper-bounded))
+  "With $ALFE_DEDICATED_CAD_RUNNER=1, on MS-Windows: before a CAD is launched,
+end the CAD and crash-reporter processes this account still runs -- a
+previous job's residue on a CI account nothing else uses. Never for an
+attachment (the caller does not call it then). Returns T when it ran."
+  (when (and workdir (windows-p)
+             (equal (uiop:getenv "ALFE_DEDICATED_CAD_RUNNER") "1"))
+    (let ((script (merge-pathnames "dedicated-runner-preflight.ps1" workdir))
+          (report (merge-pathnames "dedicated-runner-preflight.txt" workdir)))
+      (handler-case
+          (progn
+            (with-open-file (out script :direction :output :if-exists :supersede)
+              (write-string *dedicated-runner-preflight-script* out))
+            (funcall runner
+                     (list "powershell" "-NoProfile" "-NonInteractive" "-ExecutionPolicy" "Bypass"
+                           "-File" (uiop:native-namestring script)
+                           "-ReportFile" (uiop:native-namestring report))
+                     90)
+            (let* ((pairs (read-key-value-file report))
+                   (processes (key-value pairs "processes")))
+              (cond ((null pairs)
+                     (log-warn "dedicated runner preflight: no report"))
+                    ((and processes (plusp (length processes)))
+                     (log-warn "dedicated runner preflight: ended this account's leftover CAD processes: ~A"
+                               processes))
+                    (t (log-verbose "dedicated runner preflight: no leftover CAD process")))
+              t))
+        (error (condition)
+          (log-warn "dedicated runner preflight failed: ~A" condition)
+          nil)))))

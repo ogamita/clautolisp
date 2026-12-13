@@ -1,0 +1,53 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: bricscad-print-negative-zero-in-list — BricsCAD prints -0.0 as 0.0 inside a list (and V25 everywhere)
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: bricscad-v27
+#+DATE: 2026-12-10
+
+* Context
+Found by probes/sources/probe-getucs.lsp (vle-extension-vendor-divergences,
+2026-12-10), through =vl-prin1-to-string=:
+
+| form                  | BricsCAD V25 | BricsCAD V26 | clautolisp (bricscad-v26) |
+|-----------------------+--------------+--------------+---------------------------|
+| (- 0.0)               | 0.0          | -0.0         | -0.0                      |
+| (* -1.0 0.0)          | (not run)    | -0.0         | -0.0                      |
+| (list (- 0.0) 1.0)    | (0.0 1.0)    | (0.0 1.0)    | (-0.0 1.0)                |
+
+=(= (- 0.0) 0.0)= is T and =(minusp (- 0.0))= nil on both. So vle-vector-getucs'
+basis, numerically right, prints =(-0.0 1.0 0.0)= in clautolisp where BricsCAD
+shows =(0.0 1.0 0.0)=.
+
+* Proposal
+Under the BricsCAD dialects, print a negative zero as =0.0= inside a list
+(V25, V26) and at top level on V25 (V26 keeps =-0.0=). Measure AutoCAD and
+princ / prin1 / print before deciding the AutoCAD dialects.
+
+* Acceptance criteria
+probe-getucs.lsp under --dialect bricscad-v25 / v26 prints as BricsCAD on
+the zero lines; a test per dialect.
+
+* Resolution (clautolisp 2.4.47 / alfe 2.4.47, 2026-12-10)
+Measured by probes/sources/probe-print-nil-zero.lsp on BricsCAD V26.2.07
+macOS, V25.2.05 Windows and V27.1.05 / 27.1.07 Windows:
+- inside a list or a dotted pair a real of magnitude below 1e-13 prints
+  0.0 -- =(list 5e-14)= is =(0.0)=, =(list 1e-13)= =(1e-13)= -- on every
+  platform; at top level a real keeps its own spelling, -0.0 included;
+- the V25 "0.0" for =(- 0.0)= was not the printer: BricsCAD on Windows
+  computes =(- x)= as 0 - x, so =(- 0.0)= is +0.0 there, while a literal
+  -0.0 and =(* -1.0 0.0)= print -0.0; macOS negates (feature
+  :unary-minus-negates-zero, macOS rows only);
+- RTOS: in decimal mode a value that ROUNDS to zero loses its sign --
+  =(rtos -0.0001 2 3)= "0.000", =(rtos -0.4 2 0)= "0" -- while
+  =(rtos -0.0005 2 3)= stays "-0.001"; scientific mode keeps a negative
+  zero's sign ("-0.00E+00").
+clautolisp models all three under the BricsCAD dialects. Remaining, not
+modelled: a fresh BricsCAD drawing (metric template) has DIMZIN 8 where
+clautolisp's cador starts from the imperial template (DIMZIN 0), so a bare
+=(rtos (- 0.0) 2 3)= is "0" there and "0.000" here; and BricsCAD reads the
+denormal literal 1e-309 one ulp off (prints "1e-309", clautolisp
+"9.99999999999997e-310"). Tests: =bricscad-prints-tiny-reals-in-a-list-as-zero=,
+=bricscad-rtos-drops-the-sign-of-a-value-rounding-to-zero=.

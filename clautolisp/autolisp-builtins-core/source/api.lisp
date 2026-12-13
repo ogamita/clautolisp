@@ -87,7 +87,7 @@
     "VLE-IS-CURVE" "VLE-LICENSELEVEL"
     "VLE-LISPINSTALL" "VLE-LISPVERSION" "VLE-NTH<X>"
     "VLE-SAFEARRAY->LIST" "VLE-SELECTIONSET->LIST"
-    "VLE-SUNID" "VLE-TABLE-LIST" "VLE-TABLE-LIST-ALL" "VLE-TBLSEARCH"
+    "VLE-SUNID" "VLE-FILENAME" "VLE-TABLE-LIST" "VLE-TABLE-LIST-ALL" "VLE-TBLSEARCH"
     ;; --- M4 VLISP-* IDE stubs ---
     "VLISP-COMPILE" "VLISP-EXPORT-SYMBOL" "VLISP-IMPORT-SYMBOL"
     "VLISP-IMPORT-EXSUBRS" "VLISP-OPTIMIZER"
@@ -150,16 +150,79 @@
          :details (list* :builtin builtin-name arguments)
          :call-stack (current-autolisp-call-stack)))
 
+(defun %function-lambda-list (function)
+  "FUNCTION's lambda list when the host can tell, else :UNKNOWN."
+  (handler-case
+      (progn
+        #+sbcl (sb-kernel:%fun-lambda-list function)
+        #+ccl (multiple-value-bind (arglist known) (ccl:arglist function)
+                (if known arglist :unknown))
+        #-(or sbcl ccl) :unknown)
+    (error () :unknown)))
+
+(defun builtin-arity (function)
+  "(values MIN MAX) arguments FUNCTION accepts, MAX NIL when unbounded;
+(values NIL NIL) when its lambda list is not known."
+  (let ((lambda-list (%function-lambda-list function)))
+    (if (or (eq lambda-list :unknown) (not (listp lambda-list)))
+        (values nil nil)
+        (let ((min 0) (max 0) (state :required))
+          (dolist (item lambda-list (values min max))
+            (case item
+              (&optional (setf state :optional))
+              ((&rest &body &key) (return (values min nil)))
+              (&aux (return (values min max)))
+              (t (when (member item lambda-list-keywords)
+                   (return (values nil nil)))
+                 (ecase state
+                   (:required (incf min) (incf max))
+                   (:optional (incf max))))))))))
+
+(defun signal-builtin-arity-error (builtin-name count min max)
+  ;; AutoCAD and BricsCAD say "too few arguments" / "too many arguments";
+  ;; the host's own "invalid number of arguments: 3" leaked through the
+  ;; generic wrapper before (encoding-utf-8-bom-name-and-cl-error-leaks).
+  (error (clautolisp.autolisp-runtime:autolisp-runtime-error-class-for-code
+          :wrong-number-of-arguments)
+         :code :wrong-number-of-arguments
+         :message (format nil "~A arguments: ~A expects ~A, got ~D"
+                          (if (< count min) "too few" "too many")
+                          builtin-name
+                          (cond ((null max) (format nil "at least ~D" min))
+                                ((= min max) (format nil "~D" min))
+                                (t (format nil "~D to ~D" min max)))
+                          count)
+         :details (list :builtin builtin-name count)
+         :call-stack (current-autolisp-call-stack)))
+
+(defun signal-builtin-source-error (builtin-name condition code)
+  "Re-signal the reader CONDITION (a source file LOAD cannot read) as an
+AutoLISP error naming the file, in the engine's words, not the host's."
+  (error (clautolisp.autolisp-runtime:autolisp-runtime-error-class-for-code code)
+         :code code
+         :message (format nil "~A: ~A" builtin-name condition)
+         :details (list :builtin builtin-name :condition condition)
+         :call-stack (current-autolisp-call-stack)))
+
 (defun wrap-builtin-function (builtin-name function)
-  (lambda (&rest arguments)
-    (handler-case
-        (apply function arguments)
-      (autolisp-runtime-error (condition)
-        (error condition))
-      (file-error (condition)
-        (make-builtin-runtime-error :builtin-file-error builtin-name condition))
-      (error (condition)
-        (make-builtin-runtime-error :builtin-error builtin-name condition)))))
+  (multiple-value-bind (min max) (builtin-arity function)
+    (lambda (&rest arguments)
+      (when min
+        (let ((count (length arguments)))
+          (when (or (< count min) (and max (> count max)))
+            (signal-builtin-arity-error builtin-name count min max))))
+      (handler-case
+          (apply function arguments)
+        (autolisp-runtime-error (condition)
+          (error condition))
+        (clautolisp.autolisp-reader:source-decoding-error (condition)
+          (signal-builtin-source-error builtin-name condition :source-decoding-error))
+        (clautolisp.autolisp-reader:protected-lisp-source (condition)
+          (signal-builtin-source-error builtin-name condition :protected-lisp-file))
+        (file-error (condition)
+          (make-builtin-runtime-error :builtin-file-error builtin-name condition))
+        (error (condition)
+          (make-builtin-runtime-error :builtin-error builtin-name condition))))))
 
 ;;; --- ERRNO helpers ------------------------------------------------
 ;;;
@@ -458,16 +521,12 @@ really is the implementation this file names for it. NIL otherwise."
      "DEFUN-Q-LIST-SET"
      "DEFUN-Q-LIST-SET expects an AutoLISP symbol, got ~S."
      symbol))
-  (let* ((list-definition (require-function-definition-list definition "DEFUN-Q-LIST-SET"))
-         (lambda-list (first list-definition))
-         (body (rest list-definition))
-         (function (make-autolisp-usubr (autolisp-symbol-name symbol)
-                                        lambda-list
-                                        body
-                                        (default-evaluation-context))))
-    (set-autolisp-symbol-function symbol function)
-    (set-autolisp-function-list-definition symbol list-definition)
-    symbol))
+  ;; The list itself becomes SYMBOL's value, a list function, as DEFUN-Q
+  ;; makes (defun-q-function-is-a-list; BricsCAD V27 measured: (type dq2)
+  ;; => LIST, (dq2 3) => 6).
+  (set-autolisp-symbol-function
+   symbol (require-function-definition-list definition "DEFUN-Q-LIST-SET"))
+  symbol)
 
 (defun filename-extension-present-p (string)
   (let* ((normalized (normalize-path-string string))
@@ -1197,13 +1256,19 @@ when no debug session is active (the hook declines)."
   (let ((function (resolve-autolisp-function-designator function-designator))
         (arguments (cond
                      ((null argument-list) '())
-                     ((listp argument-list) argument-list)
+                     ((proper-list-p argument-list) argument-list)
+                     ;; A dotted argument list -- (apply '+ '(1 . 2)) --
+                     ;; used to reach CL's APPLY and leak its VALUES-LIST
+                     ;; message (catalogue case 172): an AutoLISP error, as
+                     ;; on AutoCAD 2022, under every dialect for now
+                     ;; (deferred-error-catalogue-lists; BricsCAD's 1 waits
+                     ;; for the section 7 rules).
                      (t
                       (signal-builtin-argument-error
                        :invalid-list-argument
                        "APPLY"
-                       "APPLY expects a list of arguments, got ~S."
-                       argument-list)))))
+                       "APPLY expects a proper list of arguments, got ~A."
+                       (autolisp-string-value (builtin-vl-prin1-to-string argument-list)))))))
     (apply #'call-autolisp-function function arguments)))
 
 (defun builtin-eval (form)
@@ -1220,6 +1285,7 @@ when no debug session is active (the hook declines)."
   ;; structural over cons cells, content for strings, numeric across
   ;; int and real (so (equal 1 1.0) -> T), eq for everything else.
   (cond
+    ((or (%nan-p a) (%nan-p b)) (eq a b))
     ((eql a b) t)
     ((and (numberp a) (numberp b)) (= a b))
     ((and (typep a 'autolisp-string) (typep b 'autolisp-string))
@@ -1229,24 +1295,32 @@ when no debug session is active (the hook declines)."
           (autolisp-equal-p (cdr a) (cdr b))))
     (t nil)))
 
-(defun autolisp-equal-fuzz-p (a b tolerance)
+(defun autolisp-equal-fuzz-p (a b tolerance &optional strict-bound-p)
   ;; Like autolisp-equal-p, but every NUMERIC LEAF compares within
   ;; +-TOLERANCE -- recursively, so the fuzz reaches the coordinates of a
   ;; point, the leaves of a nested list, and both halves of a dotted pair.
   ;; Structure, length, strings and non-numeric atoms stay strict (a
   ;; number is never fuzz-equal to a non-number, and (5.0) is never equal
   ;; to (5.0 5.0)). Autodesk documents this fuzz for lists of reals,
-  ;; points included -- equal-list-fuzz.issue. TOLERANCE is a non-zero
-  ;; number here (builtin-equal maps nil / 0 fuzz to strict autolisp-equal-p
-  ;; before calling this).
+  ;; points included -- equal-list-fuzz.issue. TOLERANCE is a positive
+  ;; number here (builtin-equal maps a 0 fuzz to strict autolisp-equal-p
+  ;; and a negative one to its magnitude before calling this).
+  ;; STRICT-BOUND-P: |a-b| must be BELOW the tolerance (AutoCAD 2022:
+  ;; (equal 1 2 1) and (equal 1.0 1.5 0.5) are nil), not at most it
+  ;; (BricsCAD V25: T) -- probe language-parity, 2026-12-11.
   (cond
-    ((and (numberp a) (numberp b)) (<= (abs (- a b)) tolerance))
+    ((or (%nan-p a) (%nan-p b)) (eq a b))
+    ((and (numberp a) (numberp b))
+     (or (= a b)
+         (if strict-bound-p
+             (< (abs (- a b)) tolerance)
+             (<= (abs (- a b)) tolerance))))
     ((eql a b) t)
     ((and (typep a 'autolisp-string) (typep b 'autolisp-string))
      (string= (autolisp-string-value a) (autolisp-string-value b)))
     ((and (consp a) (consp b))
-     (and (autolisp-equal-fuzz-p (car a) (car b) tolerance)
-          (autolisp-equal-fuzz-p (cdr a) (cdr b) tolerance)))
+     (and (autolisp-equal-fuzz-p (car a) (car b) tolerance strict-bound-p)
+          (autolisp-equal-fuzz-p (cdr a) (cdr b) tolerance strict-bound-p)))
     (t nil)))
 
 (defun builtin-eq (a b)
@@ -1260,28 +1334,36 @@ when no debug session is active (the hook declines)."
      (autolisp-true))
     (t nil)))
 
-(defun builtin-equal (a b &optional fuzz)
+(defun builtin-equal (a b &optional (fuzz nil fuzz-p))
   ;; AutoLISP allows a third numeric `fuzz` argument that loosens
-  ;; numeric comparisons by ±fuzz. When fuzz is nil or 0 the call
-  ;; reduces to ordinary equal.
-  (let ((tolerance (if (or (null fuzz) (and (numberp fuzz) (zerop fuzz)))
-                       nil
-                       fuzz)))
+  ;; numeric comparisons by +-fuzz. Measured on AutoCAD 2022 and BricsCAD
+  ;; V25 (probe language-parity, 2026-12-11): a supplied fuzz must be a
+  ;; number -- nil, a string or a symbol is a bad-argument error on both --
+  ;; a negative fuzz works as its magnitude ((equal 1.0 1.05 -0.1) is T),
+  ;; and a 0 fuzz is ordinary equal. AutoCAD's bound is strict, BricsCAD's
+  ;; is not (autolisp-equal-fuzz-p).
+  (when (and fuzz-p (not (numberp fuzz)))
+    (signal-builtin-argument-error
+     :invalid-number-argument
+     "EQUAL"
+     "EQUAL fuzz must be a number, got ~S."
+     fuzz))
+  (let ((tolerance (if (or (not fuzz-p) (zerop fuzz)) nil (abs fuzz))))
     (cond
       ((null tolerance)
        (if (autolisp-equal-p a b) (autolisp-true) nil))
-      ((not (numberp tolerance))
-       (signal-builtin-argument-error
-        :invalid-number-argument
-        "EQUAL"
-        "EQUAL fuzz must be a number, got ~S."
-        fuzz))
       (t
        ;; Fuzz applies to numeric leaves at any depth, not just when both
        ;; top-level operands are numbers -- so (equal '(5.0) (list near) 1e-9)
        ;; is T like the scalar case (equal-list-fuzz.issue). A scalar pair is
        ;; just two numeric leaves, so this keeps the old scalar behaviour.
-       (if (autolisp-equal-fuzz-p a b tolerance) (autolisp-true) nil)))))
+       (if (autolisp-equal-fuzz-p
+            a b tolerance
+            (ignore-errors
+             (clautolisp.autolisp-reader:dialect-feature-for
+              (current-evaluation-dialect) :equal-fuzz-strict-bound)))
+           (autolisp-true)
+           nil)))))
 
 (defun builtin-vl-every (function-designator first-list &rest more-lists)
   (let* ((function (resolve-autolisp-function-designator function-designator))
@@ -1474,6 +1556,16 @@ when no debug session is active (the hook declines)."
       (progn
         (dolist (list (butlast lists))
           (require-proper-list list "APPEND"))
+        ;; The last argument is a list too: (append '(1) 2) is an error on
+        ;; AutoCAD 2022 and BricsCAD V25 / V26 (catalogue case 159), not
+        ;; CL's dotted (1 . 2) -- deferred-error-catalogue-lists.
+        (let ((last-list (car (last lists))))
+          (unless (listp last-list)
+            (signal-builtin-argument-error
+             :invalid-list-argument
+             "APPEND"
+             "APPEND expects a list, got ~A."
+             (autolisp-string-value (builtin-vl-prin1-to-string last-list)))))
         (apply #'append lists))))
 
 (defun builtin-assoc (key alist)
@@ -2194,10 +2286,59 @@ forms (autolisp-spec ch. 16, \"OPEN External-Format Argument\"):
       (autolisp-true)
       nil))
 
-(defun arithmetic-result (value)
+;;; Integer width (deferred-bricscad-64-bit-integers). AutoCAD's integers
+;;; are 32-bit; BricsCAD x64's are 64-bit, and what happens past 64 bits
+;;; depends on the operator. Measured on BricsCAD V25 (Windows) and V26
+;;; (macOS), identical on every case (probes/sources/probe-int64.lsp,
+;;; 2026-12-10); the V27 DevRef reads the same:
+;;;   + - 1+ 1- abs  overflow -> a real
+;;;   * /            wrap (two's complement, 64-bit)
+;;;   rem            through a double: (rem 9223372036854775807 10) = -8
+;;;   expt fix       still 32-bit: an integer only within int32, else a real
+;;;   atoi           saturates at +/-(2^63-1)
+;;;   lsh boole      32-bit: the low 32 bits, the result sign-extended
+;;;   logand logior ~ gcd min max itoa  64-bit
+
+(defparameter +int64-min+ (- (ash 1 63)))
+(defparameter +int64-max+ (1- (ash 1 63)))
+
+(defun %wrap-signed (value bits)
+  "VALUE reduced to a signed BITS-bit integer, two's complement."
+  (let ((low (ldb (byte bits 0) value)))
+    (if (logbitp (1- bits) low)
+        (- low (ash 1 bits))
+        low)))
+
+(defun %integer-bits ()
+  (current-integer-bits))
+
+(defun %int32-overflow-wraps-p ()
+  "True under a dialect whose 32-bit integer arithmetic WRAPS (AutoCAD):
+(+ 2147483640 100) is -2147483556, (* 65536 65536) is 0, (expt 2 31) is
+-2147483648 on AutoCAD 2022 (probe numeric-edges, 2026-10-24 / 2026-12-11).
+Elsewhere at 32 bits (strict, clautolisp) an overflow signals."
+  (and (/= 64 (%integer-bits))
+       (ignore-errors
+        (clautolisp.autolisp-reader:dialect-feature-for
+         (current-evaluation-dialect) :int32-overflow-wraps))))
+
+(defun arithmetic-result (value &optional (on-64-bit-overflow :real))
+  "VALUE as an AutoLISP number. An integer outside the dialect's width
+wraps to 32 bits under AutoCAD (%INT32-OVERFLOW-WRAPS-P) and signals
+:integer-overflow under the other 32-bit dialects; under 64 bits
+(BricsCAD) it becomes a real (ON-64-BIT-OVERFLOW :real, as + and 1+ do)
+or wraps (:wrap, as * does). A result with a real operand is a real,
+computed exactly first: (+ 2147483647 1 0.0) is 2147483648.0 on AutoCAD
+too -- no wrap of the integer intermediate."
   (cond
     ((typep value '(signed-byte 32))
      value)
+    ((and (integerp value) (= 64 (%integer-bits)))
+     (cond ((typep value '(signed-byte 64)) value)
+           ((eq on-64-bit-overflow :wrap) (%wrap-signed value 64))
+           (t (%double-or-infinity value))))
+    ((and (integerp value) (%int32-overflow-wraps-p))
+     (%wrap-signed value 32))
     ((integerp value)
      (signal-builtin-argument-error
       :integer-overflow
@@ -2205,36 +2346,108 @@ forms (autolisp-spec ch. 16, \"OPEN External-Format Argument\"):
       "Arithmetic result is outside the AutoLISP 32-bit integer range: ~S."
       value))
     ((rationalp value)
-     (coerce value 'double-float))
+     (%double-or-infinity value))
     ((floatp value)
      (coerce value 'double-float))
     (t
      value)))
 
+(defun %double-or-infinity (rational)
+  "RATIONAL as a double-float; the infinity of its sign beyond the double range
+(lot B of deferred-error-catalogue-strings-numbers)."
+  (handler-case (coerce rational 'double-float)
+    (error () (clautolisp.autolisp-reader:autolisp-infinity (minusp rational)))))
+
+;;; NaN (deferred-error-catalogue-strings-numbers), as BricsCAD V25.2.05 fr_FR
+;;; and V27.1.07 en_US answer (identical, 2026-12-13; nan-probe):
+;;; - inf - inf, (* inf 0), (/ inf inf) are the NaN (-nan(ind).0);
+;;; - arithmetic, SIN, COS, ATAN, EXP, EXPT, FLOAT carry it; ABS makes it
+;;;   positive (nan.0); SQRT and LOG refuse it ("bad argument type");
+;;; - =, <, <=, >, >=, MINUSP, ZEROP, VL-INFP are nil, /= is T;
+;;; - EQUAL and EQ are identity: a NaN is equal to itself, not to another NaN;
+;;; - (fix nan) is -9223372036854775808, (rem nan 2) 0.0, (max nan 1) 1 but
+;;;   (max 1 nan) the NaN (a candidate replaces the running maximum unless
+;;;   the maximum is >= it), MIN likewise;
+;;; - (rtos nan 2 2) "NaN", (rtos nan 1 2) "-NaN", (angtos nan) "0";
+;;; - (atof "nan") is nan.0, (atof "-nan(ind)") -nan(ind).0.
+;;; The host Lisps trap on most NaN operations, so each builtin decides before
+;;; calling them.
+(defun %nan-p (object)
+  (clautolisp.autolisp-reader:autolisp-nan-p object))
+
+(defun %first-nan (objects)
+  (find-if #'%nan-p objects))
+
+(defun %overflow-to-infinity (thunk operator operands)
+  "Call THUNK; a float overflow in it gives the infinity of the sign the exact
+result has (OPERATOR applied to the rational OPERANDS), as the products answer:
+(* 1e300 1e300) and (+ 1.7e308 1.7e308) are inf.0, (* -1e300 1e300) -inf.0
+(BricsCAD V27, 2026-12-13). Only finite operands can overflow."
+  (let ((nan (%first-nan operands)))
+    (when nan
+      (return-from %overflow-to-infinity nan)))
+  (handler-case (funcall thunk)
+    (floating-point-overflow ()
+      (clautolisp.autolisp-reader:autolisp-infinity
+       (minusp (apply operator (mapcar #'rational operands)))))
+    ;; inf - inf, inf * 0, inf / inf: the NaN.
+    (floating-point-invalid-operation ()
+      (clautolisp.autolisp-reader:autolisp-nan))))
+
 (defun builtin-+ (&rest arguments)
   (dolist (argument arguments)
     (require-number argument "+"))
-  (arithmetic-result (apply #'+ arguments)))
+  (arithmetic-result (%overflow-to-infinity (lambda () (apply #'+ arguments))
+                                            #'+ arguments)))
 
 (defun builtin-* (&rest arguments)
   (dolist (argument arguments)
     (require-number argument "*"))
-  (arithmetic-result (apply #'* arguments)))
+  ;; (*) is 0, not 1: Autodesk documents it, BricsCAD V27 answers it
+  ;; (deferred-error-catalogue-strings-numbers, 2026-12-13).
+  (if (null arguments)
+      0
+      ;; BricsCAD: (* 4294967296 4294967296) = 0 -- * wraps where + goes real.
+      (arithmetic-result (%overflow-to-infinity (lambda () (apply #'* arguments))
+                                                #'* arguments)
+                         :wrap)))
 
-(defun builtin-- (first-number &rest more-numbers)
+;;; (-), (/), (max) and (min) with no argument are 0, and (/ x) is x -- not
+;;; its reciprocal -- on AutoCAD 2022 and BricsCAD V25 / V26 / V27
+;;; (error-processing catalogue cases 30, 31, 46-49, 2026-11-03; edges
+;;; again on V27 fr_FR 2026-12-13): deferred-error-catalogue-strings-numbers.
+
+(defun builtin-- (&optional (first-number nil first-number-p) &rest more-numbers)
+  (unless first-number-p
+    (return-from builtin-- 0))
   (require-number first-number "-")
   (dolist (argument more-numbers)
     (require-number argument "-"))
+  (when (and (null more-numbers) (%nan-p first-number))
+    (return-from builtin-- first-number))
   (arithmetic-result
-   (if more-numbers
-       (apply #'- first-number more-numbers)
-       (- first-number))))
+   (cond (more-numbers
+          (%overflow-to-infinity (lambda () (apply #'- first-number more-numbers))
+                                 #'- (cons first-number more-numbers)))
+         ;; BricsCAD on Windows negates as 0 - x: (- 0.0) is +0.0 there
+         ;; and prints 0.0, while a literal -0.0 and (* -1.0 0.0) print
+         ;; -0.0; macOS negates, (- 0.0) is -0.0 (probe-print-nil-zero,
+         ;; V25 / V27 Windows, V26 macOS, 2026-12-10).
+         ((and (floatp first-number)
+               (zerop first-number)
+               (%bricscad-product-dialect-p)
+               (not (clautolisp.autolisp-reader:dialect-feature-for
+                     (current-evaluation-dialect) :unary-minus-negates-zero)))
+          (- 0d0 first-number))
+         (t (- first-number)))))
 
-(defun builtin-/ (first-number &rest more-numbers)
+(defun builtin-/ (&optional (first-number nil first-number-p) &rest more-numbers)
   ;; AutoLISP `/` follows the per-spec rule (autolisp-spec, chapter 3,
   ;; "Number Tower and Division"): every-argument-integer divisions
   ;; truncate toward zero (BricsCAD V26 probe: (/ 7 2) = 3); any real
   ;; argument promotes the entire chain to real division.
+  (unless first-number-p
+    (return-from builtin-/ 0))
   (require-number first-number "/")
   (dolist (argument more-numbers)
     (require-number argument "/"))
@@ -2243,16 +2456,18 @@ forms (autolisp-spec ch. 16, \"OPEN External-Format Argument\"):
     (handler-case
         (cond
           ((null more-numbers)
-           ;; Unary `/` is rare in AutoLISP corpora; preserve the
-           ;; legacy CL-style reciprocal but coerce through
-           ;; arithmetic-result so a real input yields a real result.
-           (arithmetic-result (/ 1 first-number)))
+           ;; Unary `/` is the number itself on both products, (/ 0)
+           ;; included -- not CL's reciprocal.
+           (if (%nan-p first-number) first-number (arithmetic-result first-number)))
           (all-integer
            (arithmetic-result
             (reduce (lambda (a b) (truncate a b))
-                    more-numbers :initial-value first-number)))
+                    more-numbers :initial-value first-number)
+            :wrap))
           (t
-           (arithmetic-result (apply #'/ first-number more-numbers))))
+           (arithmetic-result
+            (%overflow-to-infinity (lambda () (apply #'/ first-number more-numbers))
+                                   #'/ (cons first-number more-numbers)))))
       (division-by-zero ()
        (signal-builtin-host-error
         :division-by-zero
@@ -2265,27 +2480,61 @@ forms (autolisp-spec ch. 16, \"OPEN External-Format Argument\"):
 (defun builtin-1- (object)
   (arithmetic-result (1- (require-number object "1-"))))
 
-(defun builtin-max (first-number &rest more-numbers)
+(defun builtin-max (&optional (first-number nil first-number-p) &rest more-numbers)
+  (unless first-number-p
+    (return-from builtin-max 0))
   (require-number first-number "MAX")
   (dolist (argument more-numbers)
     (require-number argument "MAX"))
-  (arithmetic-result (apply #'max first-number more-numbers)))
+  (if (%first-nan (cons first-number more-numbers))
+      (%nan-extremum first-number more-numbers #'>=)
+      (arithmetic-result (apply #'max first-number more-numbers))))
 
-(defun builtin-min (first-number &rest more-numbers)
+(defun %nan-extremum (first more keeps-p)
+  "MAX / MIN over numbers one of which is a NaN, as BricsCAD picks: a
+candidate replaces the running value unless (KEEPS-P running candidate) --
+false whenever either is a NaN. (max nan 1) is 1, (max 1 nan) the NaN."
+  (let ((running first))
+    (dolist (candidate more running)
+      (unless (and (not (%nan-p running)) (not (%nan-p candidate))
+                   (funcall keeps-p running candidate))
+        (setf running candidate)))))
+
+(defun builtin-min (&optional (first-number nil first-number-p) &rest more-numbers)
+  (unless first-number-p
+    (return-from builtin-min 0))
   (require-number first-number "MIN")
   (dolist (argument more-numbers)
     (require-number argument "MIN"))
-  (arithmetic-result (apply #'min first-number more-numbers)))
+  (if (%first-nan (cons first-number more-numbers))
+      (%nan-extremum first-number more-numbers #'<=)
+      (arithmetic-result (apply #'min first-number more-numbers))))
 
 (defun require-int32 (object operator-name)
-  (unless (typep object '(signed-byte 32))
+  "OBJECT, when it is an AutoLISP integer of the dialect's width: 32-bit,
+or 64-bit under BricsCAD (deferred-bricscad-64-bit-integers). The name is
+historical; an operator that works on 32 bits whatever the width (LSH,
+BOOLE, the VLE-*32 helpers) reduces the value itself."
+  (unless (or (typep object '(signed-byte 32))
+              (and (typep object '(signed-byte 64)) (= 64 (%integer-bits))))
     (signal-builtin-argument-error
      :invalid-integer-argument
      operator-name
-     "~A expects a 32-bit AutoLISP integer, got ~S."
+     "~A expects a ~D-bit AutoLISP integer, got ~S."
      operator-name
+     (%integer-bits)
      object))
   object)
+
+(defun %int64-through-double (n)
+  "N as BricsCAD's REM sees it: converted to a double, then back to a
+64-bit integer the x86-64 way (out of range -> INT64_MIN). Exact below
+2^53; (rem 9223372036854775807 10) is -8 on V25 and V26 because the
+dividend becomes 2^63, which converts to INT64_MIN."
+  (let ((d (coerce n 'double-float)))
+    (if (or (>= d 9.223372036854775808d18) (< d -9.223372036854775808d18))
+        +int64-min+
+        (truncate d))))
 
 (defun builtin-rem (&rest numbers)
   ;; AutoLISP REM takes integer OR real operands and is variadic, reduced
@@ -2302,10 +2551,16 @@ forms (autolisp-spec ch. 16, \"OPEN External-Format Argument\"):
   ;;;   natural results. Confirm against a live product before relying on them.
   (dolist (number numbers)
     (require-number number "REM"))
+  ;; (rem nan 2) is 0.0 on BricsCAD V25 / V27.
+  (when (and (cdr numbers) (%first-nan numbers))
+    (return-from builtin-rem 0.0d0))
   (handler-case
       (cond
         ((null numbers)        (arithmetic-result 0))
         ((null (cdr numbers))  (arithmetic-result (car numbers)))
+        ((and (every #'integerp numbers) (= 64 (%integer-bits)))
+         (arithmetic-result
+          (reduce #'rem (mapcar #'%int64-through-double numbers))))
         (t                     (arithmetic-result (reduce #'rem numbers))))
     (division-by-zero ()
       (signal-builtin-host-error
@@ -2314,12 +2569,27 @@ forms (autolisp-spec ch. 16, \"OPEN External-Format Argument\"):
        "Division by zero in REM."))))
 
 (defun builtin-gcd (&rest arguments)
+  ;; Measured (probe numeric-edges, 2026-12-11): fewer than two arguments is
+  ;; an arity error on AutoCAD 2022 and BricsCAD V25; a negative operand is
+  ;; refused by both ("argument incorrect: -6" / "bad argument type <-6>");
+  ;; a zero operand by AutoCAD only -- (gcd 0 5) is 5 on BricsCAD.
+  (when (< (length arguments) 2)
+    (signal-builtin-argument-error
+     :wrong-number-of-arguments
+     "GCD"
+     "GCD expects at least two integers, got ~D argument~:P."
+     (length arguments)))
   (dolist (argument arguments)
-    (require-int32 argument "GCD"))
-  (arithmetic-result
-   (if arguments
-       (apply #'gcd arguments)
-       0)))
+    (require-int32 argument "GCD")
+    (when (or (minusp argument)
+              (and (zerop argument) (not (%bricscad-product-dialect-p))))
+      (signal-builtin-argument-error
+       :invalid-integer-argument
+       "GCD"
+       "GCD expects ~:[positive~;non-negative~] integers, got ~S."
+       (%bricscad-product-dialect-p)
+       argument)))
+  (arithmetic-result (apply #'gcd arguments)))
 
 (defun builtin-lcm (&rest arguments)
   (dolist (argument arguments)
@@ -2345,9 +2615,22 @@ forms (autolisp-spec ch. 16, \"OPEN External-Format Argument\"):
   (arithmetic-result (apply #'logior first-integer more-integers)))
 
 (defun builtin-lsh (integer count)
-  (arithmetic-result
-   (ash (require-int32 integer "LSH")
-        (require-int32 count "LSH"))))
+  (require-int32 integer "LSH")
+  (require-int32 count "LSH")
+  (if (or (= 64 (%integer-bits)) (%int32-overflow-wraps-p))
+      ;; AutoCAD 2022 too: (lsh 1 31) = -2147483648, (lsh 1 32) = 1
+      ;; (probe numeric-edges, 2026-12-11).
+      ;; BricsCAD (V25 / V26): a 32-bit shift whatever the width -- the low
+      ;; 32 bits, the count modulo 32, a logical right shift, the result
+      ;; sign-extended: (lsh 1 31) = -2147483648, (lsh 1 32) = 1,
+      ;; (lsh -1 -1) = 2147483647, (lsh 4294967296 -1) = 0.
+      (let ((bits (ldb (byte 32 0) integer))
+            (shift (mod (abs count) 32)))
+        (%wrap-signed (if (minusp count)
+                          (ash bits (- shift))
+                          (ash bits shift))
+                      32))
+      (arithmetic-result (ash integer count))))
 
 (defun builtin-strcat (&rest strings)
   (make-autolisp-string
@@ -2560,9 +2843,14 @@ forms (autolisp-spec ch. 16, \"OPEN External-Format Argument\"):
      codes))
   (make-autolisp-string
    (with-output-to-string (out)
-     (let ((mode (%character-code-mode)))
+     (let ((mode (%character-code-mode))
+           (mask-16-p (ignore-errors
+                       (clautolisp.autolisp-reader:dialect-feature-for
+                        (current-evaluation-dialect) :list-string-16-bit))))
        (dolist (code codes)
-         (let* ((int (require-int32 code "VL-LIST->STRING"))
+         (let* ((int (let ((int (require-int32 code "VL-LIST->STRING")))
+                       ;; BricsCAD Windows: an astral code keeps its low 16 bits.
+                       (if (and mask-16-p (> int #xFFFF)) (logand int #xFFFF) int)))
                 (character (and (<= 0 int) (%code->character int mode))))
            (unless character
              (signal-builtin-argument-error
@@ -2574,12 +2862,11 @@ forms (autolisp-spec ch. 16, \"OPEN External-Format Argument\"):
 
 (defun builtin-ascii (string)
   (let ((value (autolisp-string-value (require-string string "ASCII"))))
-    (when (zerop (length value))
-      (signal-builtin-argument-error
-       :invalid-empty-string
-       "ASCII"
-       "ASCII expects a non-empty string."))
-    (%character->code (char value 0) (%character-code-mode))))
+    ;; (ascii "") is 0 on AutoCAD 2022 and BricsCAD V25 / V26 / V27
+    ;; (catalogue case 99): deferred-error-catalogue-strings-numbers.
+    (if (zerop (length value))
+        0
+        (%character->code (char value 0) (%character-code-mode)))))
 
 ;;; --- Character codes under LISPSYS 0 (dialect-platform-version-axis) -------
 ;;;
@@ -2661,6 +2948,17 @@ Unicode beyond."
       character)))
 
 (defun builtin-chr (code)
+  ;; On Windows both products keep strings as UTF-16 code units and CHR
+  ;; keeps the low 16 bits of an astral code: (chr 128512) is U+F600 on
+  ;; AutoCAD 2022 and BricsCAD V25 / V27 Windows -- it prints as U+F600 and
+  ;; READ of the print is EQUAL to it -- but U+1F600 on BricsCAD V26 macOS
+  ;; (probe reader-printer, 2026-11-17 / 2026-12-10).
+  (when (and (integerp code)
+             (> code #xFFFF)
+             (ignore-errors
+              (clautolisp.autolisp-reader:dialect-feature-for
+               (current-evaluation-dialect) :chr-16-bit)))
+    (setf code (logand code #xFFFF)))
   (make-autolisp-string
    (string (int32->character code "CHR"))))
 
@@ -3117,6 +3415,11 @@ INPUT-REPLACEMENT (-Ereplacement-in, already resolved: a character,
     (emit-dotdot-path-portability-warning path-string "OPEN")
     (multiple-value-bind (mode-string ccs-encoding-string)
         (%split-bricscad-mode-suffix raw-mode-string)
+     ;; BricsCAD's binary modes "rb" / "wb" / "ab": one byte per character
+     ;; (ISO-8859-1), whatever encoding is asked for (probe-vle-more.lsp).
+     (let ((binary-p (%binary-open-mode-p mode-string)))
+      (when binary-p
+        (setf mode-string (subseq mode-string 0 1)))
       (when ccs-encoding-string
         (%dispatch-open-encoding-diagnostic :ccs-suffix ccs-encoding-string))
       (when encoding-string
@@ -3129,6 +3432,7 @@ INPUT-REPLACEMENT (-Ereplacement-in, already resolved: a character,
           (%check-open-encoding-supported effective-encoding-string "OPEN")))
       (multiple-value-setq (external-format read-policy)
         (cond
+          (binary-p (values :latin-1 nil))
           ;; Positional wins over CCS when both supplied — more
           ;; explicit form. Document for users via the
           ;; foreign-dialect diagnostic the ccs= already emitted.
@@ -3184,7 +3488,7 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
                                                                      external-format))
                   (errno-and-return 22 nil)))
           (error ()
-            (errno-and-return 22 nil))))))))
+            (errno-and-return 22 nil)))))))))
 
 (defun resolve-existing-file (filename support-paths)
   ;; AutoLISP's `findfile` and `findtrustedfile` accept both absolute
@@ -3386,8 +3690,10 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
 
 (defun %day-of-week-sunday-value (dialect-name)
   "The number DIALECT-NAME's engine uses for Sunday (see the note above)."
-  (case dialect-name
-    ((:bricscad-v25 :bricscad-v26) 7)
+  (case (and dialect-name
+             (ignore-errors
+              (clautolisp.autolisp-reader:autolisp-dialect-template-name dialect-name)))
+    ((:bricscad-v26) 7)
     (t 0)))
 
 (defun autolisp-day-of-week (common-lisp-day-of-week &optional dialect-name)
@@ -3577,10 +3883,13 @@ The matrix (issues/closed/read-string-does-not-skip-comments.issue,
 confirmed live against both vendors):
 
   bricscad          -- :nil,  warn -- for BOTH kinds (real BricsCAD
-                       V25 Windows / V26 macOS).
-  autocad           -- line:  :skip, silent (already matches
-                                clautolisp);
-                        block: :nil,  warn (real AutoCAD 2022, Windows).
+                       V25 Windows / V26 macOS); from V27 :skip, silent
+                       (27.1.05 and 27.1.07 skip the comment, measured).
+  autocad           -- :skip, silent, for BOTH kinds: AutoCAD 2022
+                       (Windows) skips a line comment, and (read
+                       \";| c |; 3\") is 3 there too (probe reader-printer,
+                       2026-11-17) -- the block-comment NIL first
+                       reported was never probe-measured.
   strict            -- :skip for both, but WARN for both -- strict
                        names no vendor, and both kinds are a real
                        hazard on at least one real engine.
@@ -3592,11 +3901,12 @@ confirmed live against both vendors):
          (product (and dialect
                        (clautolisp.autolisp-reader:autolisp-dialect-product dialect))))
     (cond
+      ((and (eq product :bricscad)
+            (clautolisp.autolisp-reader:dialect-feature-for
+             dialect :read-skips-leading-comment))
+       (values :skip nil name))
       ((eq product :bricscad) (values :nil t name))
-      ((eq product :autocad)
-       (if (eq comment-kind :block)
-           (values :nil t name)
-           (values :skip nil name)))
+      ((eq product :autocad) (values :skip nil name))
       ((eq name :strict) (values :skip t name))
       (t (values :skip nil name)))))
 
@@ -3673,6 +3983,12 @@ time it is called."
                     (require-open-file-stream file "READ-LINE")
                     *standard-input*)))
     (let ((line (read-line stream nil nil)))
+      ;; An "rb" descriptor reads the bytes as they are: BricsCAD's
+      ;; READ-LINE still ends the line at CR LF (probe-vle-more.lsp).
+      (when (and line file (%binary-file-descriptor-p file)
+                 (plusp (length line))
+                 (char= (char line (1- (length line))) #\Return))
+        (setf line (subseq line 0 (1- (length line)))))
       (if line
           (errno-and-return 0 (make-autolisp-string line))
           (errno-and-return 8 nil)))))
@@ -3688,6 +4004,219 @@ time it is called."
         (if character
             (%character->code character (%character-code-mode))
             nil))))
+
+;;; --- BricsCAD binary file I/O: VLE-READ-* / VLE-WRITE-* -------------------
+;;;
+;;; deferred-bricscad-predefined-operators-missing. BricsCAD (V25 and later)
+;;; reads and writes binary files through a family of VLE-READ-<type>[-BE] /
+;;; VLE-WRITE-<type>[-BE] functions on a descriptor OPEN gave; the types are
+;;; int8 uint8 int16 uint16 int32 uint32 int64 uint64 float double, little
+;;; endian unless -BE, plus VLE-READ-STRING / VLE-WRITE-STRING. Measured on
+;;; BricsCAD V27.1.07 Windows (probes/sources/probe-vle-more.lsp, 2026-12-10):
+;;;
+;;;   - a write returns its value argument, WRAPPED into the field without
+;;;     error ((vle-write-int8 f 300) writes #x2C and returns 300; a negative
+;;;     value to an unsigned writer writes its two's complement);
+;;;   - the integer writers refuse a real; the float writers take an integer;
+;;;   - (vle-write-string f s n): n <= 0 writes S and a NUL; 0 < n <= (strlen
+;;;     s) writes the first n characters and no NUL; n > (strlen s) is an
+;;;     error;
+;;;   - (vle-read-string f n): n <= 0 reads up to and past a NUL; n > 0 reads n
+;;;     bytes and the string stops at the first NUL among them;
+;;;   - at end of file the numeric readers answer NIL and VLE-READ-STRING "";
+;;;   - a descriptor is BIVALENT: binary reads work on an "r" descriptor, and
+;;;     READ-LINE on an "rb" one (CR LF ends the line).
+;;;
+;;; clautolisp opens "rb" / "wb" / "ab" as an ISO-8859-1 character stream, so
+;;; one character is one byte both ways and the text functions keep working on
+;;; a binary descriptor. On a TEXT descriptor the binary functions see the
+;;; decoded characters, which are the file's bytes only for ASCII content.
+
+(defun %binary-open-mode-p (mode-string)
+  "True when MODE-STRING (the OPEN mode, any ,ccs= suffix removed) is one of
+BricsCAD's binary modes \"rb\" \"wb\" \"ab\" (either case)."
+  (and (= (length mode-string) 2)
+       (member (char-downcase (char mode-string 0)) '(#\r #\w #\a))
+       (char-equal (char mode-string 1) #\b)))
+
+(defun %binary-file-descriptor-p (file)
+  (let ((mode (clautolisp.autolisp-runtime:autolisp-file-mode file)))
+    (and (stringp mode)
+         (%binary-open-mode-p (%split-bricscad-mode-suffix mode)))))
+
+(defun %binary-stream (file operator-name)
+  "The open host stream of FILE; a closed descriptor or a non-file is a bad
+argument, as on BricsCAD (`expected FILE')."
+  (require-open-file-stream file operator-name))
+
+(defun %read-octets (stream count)
+  "COUNT bytes from STREAM as a list of integers, or NIL when the file ends
+first."
+  (loop repeat count
+        for character = (read-char stream nil nil)
+        unless character do (return-from %read-octets nil)
+        collect (logand (char-code character) #xFF)))
+
+(defun %write-octets (stream octets)
+  (dolist (octet octets)
+    (write-char (code-char octet) stream)))
+
+(defun %octets->unsigned (octets big-endian-p)
+  (let ((value 0))
+    (dolist (octet (if big-endian-p octets (reverse octets)) value)
+      (setf value (logior (ash value 8) octet)))))
+
+(defun %unsigned->octets (value size big-endian-p)
+  (let ((octets (loop for i below size
+                      collect (ldb (byte 8 (* 8 i)) value))))
+    (if big-endian-p (nreverse octets) octets)))
+
+(defun %signed-of-width (value bits)
+  (let ((v (ldb (byte bits 0) value)))
+    (if (logbitp (1- bits) v) (- v (ash 1 bits)) v)))
+
+(defun %ieee-bits (x format)
+  "The IEEE 754 bit pattern of the real X as FORMAT (:single / :double)."
+  (multiple-value-bind (mantissa-bits bias)
+      (ecase format (:single (values 23 127)) (:double (values 52 1023)))
+    (let* ((x (if (eq format :single)
+                  (coerce x 'single-float)
+                  (coerce x 'double-float)))
+           (sign (if (minusp (float-sign x)) 1 0))
+           (exponent-bits (if (eq format :single) 8 11))
+           (sign-shift (+ mantissa-bits exponent-bits)))
+      (if (zerop x)
+          (ash sign sign-shift)
+          (multiple-value-bind (mantissa exponent) (integer-decode-float x)
+            (if (< mantissa (ash 1 mantissa-bits))
+                ;; subnormal: biased exponent 0
+                (logior (ash sign sign-shift) mantissa)
+                (logior (ash sign sign-shift)
+                        (ash (+ exponent mantissa-bits bias) mantissa-bits)
+                        (- mantissa (ash 1 mantissa-bits)))))))))
+
+(defun %ieee-value (bits format operator-name)
+  "The double-float an IEEE 754 FORMAT bit pattern stands for. An infinity
+or a NaN has no AutoLISP value: an error."
+  (multiple-value-bind (mantissa-bits exponent-bits bias)
+      (ecase format (:single (values 23 8 127)) (:double (values 52 11 1023)))
+    (let* ((fraction (ldb (byte mantissa-bits 0) bits))
+           (exponent (ldb (byte exponent-bits mantissa-bits) bits))
+           (negative (logbitp (+ mantissa-bits exponent-bits) bits))
+           (magnitude
+             (cond
+               ((= exponent (1- (ash 1 exponent-bits)))
+                (signal-builtin-argument-error
+                 :invalid-binary-real operator-name
+                 "~A read an IEEE infinity or NaN, which has no AutoLISP value."
+                 operator-name))
+               ((zerop exponent)
+                (scale-float (coerce fraction 'double-float)
+                             (- 1 bias mantissa-bits)))
+               (t (scale-float (coerce (+ fraction (ash 1 mantissa-bits)) 'double-float)
+                               (- exponent bias mantissa-bits))))))
+      (if negative (- magnitude) magnitude))))
+
+(defun %vle-read-binary (file type big-endian-p operator-name)
+  (let* ((stream (%binary-stream file operator-name))
+         (size (ecase type
+                 ((:int8 :uint8) 1) ((:int16 :uint16) 2)
+                 ((:int32 :uint32 :float) 4) ((:int64 :uint64 :double) 8)))
+         (octets (%read-octets stream size)))
+    (when octets
+      (let ((raw (%octets->unsigned octets big-endian-p)))
+        (ecase type
+          ((:uint8 :uint16 :uint32) raw)
+          ;; AutoLISP integers stop at 64 signed bits: an uint64 above
+          ;; INT64_MAX comes back wrapped (SPEC-UNCERTAIN: not measured).
+          (:uint64 (%signed-of-width raw 64))
+          (:int8 (%signed-of-width raw 8))
+          (:int16 (%signed-of-width raw 16))
+          (:int32 (%signed-of-width raw 32))
+          (:int64 (%signed-of-width raw 64))
+          (:float (%ieee-value raw :single operator-name))
+          (:double (%ieee-value raw :double operator-name)))))))
+
+(defun %vle-write-binary (file value type big-endian-p operator-name)
+  (let ((stream (%binary-stream file operator-name)))
+    (multiple-value-bind (bits size)
+        (ecase type
+          ((:int8 :uint8)   (values (require-int32 value operator-name) 1))
+          ((:int16 :uint16) (values (require-int32 value operator-name) 2))
+          ((:int32 :uint32) (values (require-int32 value operator-name) 4))
+          ((:int64 :uint64) (values (require-int32 value operator-name) 8))
+          (:float  (values (%ieee-bits (require-number value operator-name) :single) 4))
+          (:double (values (%ieee-bits (require-number value operator-name) :double) 8)))
+      (%write-octets stream (%unsigned->octets (ldb (byte (* 8 size) 0) bits)
+                                               size big-endian-p))
+      value)))
+
+(defmacro define-vle-binary-io (type)
+  (let ((le-read  (intern (format nil "BUILTIN-VLE-READ-~A" type)))
+        (be-read  (intern (format nil "BUILTIN-VLE-READ-~A-BE" type)))
+        (le-write (intern (format nil "BUILTIN-VLE-WRITE-~A" type)))
+        (be-write (intern (format nil "BUILTIN-VLE-WRITE-~A-BE" type)))
+        (key (intern (string type) :keyword)))
+    `(progn
+       (defun ,le-read (file)
+         (%vle-read-binary file ,key nil ,(format nil "VLE-READ-~A" type)))
+       (defun ,be-read (file)
+         (%vle-read-binary file ,key t ,(format nil "VLE-READ-~A-BE" type)))
+       (defun ,le-write (file value)
+         (%vle-write-binary file value ,key nil ,(format nil "VLE-WRITE-~A" type)))
+       (defun ,be-write (file value)
+         (%vle-write-binary file value ,key t ,(format nil "VLE-WRITE-~A-BE" type))))))
+
+(define-vle-binary-io "INT8")
+(define-vle-binary-io "UINT8")
+(define-vle-binary-io "INT16")
+(define-vle-binary-io "UINT16")
+(define-vle-binary-io "INT32")
+(define-vle-binary-io "UINT32")
+(define-vle-binary-io "INT64")
+(define-vle-binary-io "UINT64")
+(define-vle-binary-io "FLOAT")
+(define-vle-binary-io "DOUBLE")
+
+(defparameter *vle-binary-io-types*
+  '("INT8" "UINT8" "INT16" "UINT16" "INT32" "UINT32" "INT64" "UINT64"
+    "FLOAT" "DOUBLE"))
+
+(defun builtin-vle-read-string (file count)
+  "(vle-read-string file n): N <= 0 reads up to and past a NUL; N > 0 reads N
+bytes, the string stopping at the first NUL among them. At end of file, \"\"."
+  (let ((stream (%binary-stream file "VLE-READ-STRING"))
+        (n (require-int32 count "VLE-READ-STRING")))
+    (make-autolisp-string
+     (with-output-to-string (out)
+       (if (plusp n)
+           (let ((ended nil))
+             (loop repeat n
+                   for character = (read-char stream nil nil)
+                   while character
+                   do (cond (ended)
+                            ((char= character (code-char 0)) (setf ended t))
+                            (t (write-char character out)))))
+           (loop for character = (read-char stream nil nil)
+                 while (and character (char/= character (code-char 0)))
+                 do (write-char character out)))))))
+
+(defun builtin-vle-write-string (file string count)
+  "(vle-write-string file s n): N <= 0 writes S and a NUL; 0 < N <= (strlen
+S) writes S's first N characters; a longer N is an error. Returns S."
+  (let* ((stream (%binary-stream file "VLE-WRITE-STRING"))
+         (text (autolisp-string-value (require-string string "VLE-WRITE-STRING")))
+         (n (require-int32 count "VLE-WRITE-STRING")))
+    (when (> n (length text))
+      (signal-builtin-argument-error
+       :invalid-string-argument "VLE-WRITE-STRING"
+       "VLE-WRITE-STRING cannot write ~D characters of the ~D-character string ~S."
+       n (length text) text))
+    (let ((out (%encodable-output-text (if (plusp n) (subseq text 0 n) text)
+                                       stream "VLE-WRITE-STRING" file)))
+      (write-string out stream)
+      (unless (plusp n) (write-char (code-char 0) stream)))
+    string))
 
 ;;; --- the encoding replacement (encoding-replacement-character-option) ---
 ;;;
@@ -3971,14 +4500,32 @@ says -- or an AutoLISP error when the policy is to signal."
                              (/ (coerce frac-numerator 'double-float)
                                 (coerce frac-denom 'double-float))))
                         (signed-mantissa (* sign mantissa))
-                        (scaled (if (zerop exponent)
-                                    signed-mantissa
-                                    (* signed-mantissa
-                                       (expt 10.0d0 exponent)))))
+                        ;; (atof "1e999") is inf.0 on both products
+                        ;; (catalogue case 60).
+                        (scaled (cond ((zerop exponent) signed-mantissa)
+                                      ((zerop mantissa) signed-mantissa)
+                                      (t
+                                       (handler-case
+                                           (* signed-mantissa (expt 10.0d0 exponent))
+                                         (floating-point-overflow ()
+                                           (if (minusp exponent)
+                                               (* sign 0.0d0)
+                                               (clautolisp.autolisp-reader:autolisp-infinity
+                                                (minusp sign)))))))))
                    scaled))))))))))
 
 (defun builtin-atoi (string)
-  (parse-autolisp-integer (autolisp-string-value (require-string string "ATOI"))))
+  ;; The digits saturate at the dialect's width, as C strtol / strtoll do:
+  ;; BricsCAD (64-bit) measured (atoi "99999999999999999999") =
+  ;; 9223372036854775807 (V25 / V26, probe-int64).
+  ;;; SPEC-UNCERTAIN: AutoCAD's 32-bit saturation is inferred (strtol on a
+  ;;;   32-bit long), not measured; it used to return an integer no
+  ;;;   AutoLISP operation could print.
+  (let ((value (parse-autolisp-integer
+                (autolisp-string-value (require-string string "ATOI")))))
+    (if (= 64 (%integer-bits))
+        (max +int64-min+ (min +int64-max+ value))
+        (max (- (ash 1 31)) (min (1- (ash 1 31)) value)))))
 
 (defun %atof-hex-float (text)
   "The value of TEXT's leading C99 hexadecimal-floating constant, as C strtod
@@ -4036,7 +4583,26 @@ does not start with one. ATOF is strtod on both AutoCAD and BricsCAD:
 (defun builtin-atof (string)
   (let ((text (autolisp-string-value (require-string string "ATOF"))))
     (or (%atof-hex-float text)
+        (%atof-special-real text)
         (parse-autolisp-real text))))
+
+(defun %atof-special-real (text)
+  "The value of an inf / nan spelling at the start of TEXT, as the C runtime's
+strtod reads it: (atof \"inf\") is inf.0, (atof \"nan\") nan.0, (atof
+\"-nan(ind)\") -nan(ind).0 on BricsCAD V25 / V27; NIL for anything else."
+  (let* ((start (atoi-skip-whitespace text 0))
+         (sign-char (and (< start (length text)) (char text start)))
+         (negative (eql sign-char #\-))
+         (body-start (if (member sign-char '(#\- #\+)) (1+ start) start)))
+    (flet ((prefix-p (word)
+             (let ((end (+ body-start (length word))))
+               (and (<= end (length text))
+                    (string-equal word text :start2 body-start :end2 end)))))
+      (cond ((prefix-p "inf")
+             (clautolisp.autolisp-reader:autolisp-infinity negative))
+            ((prefix-p "nan")
+             (clautolisp.autolisp-reader:autolisp-nan (not negative)))
+            (t nil)))))
 ;; --- end atoi / atof -------------------------------------------------
 
 (defun escape-prin1-string (string)
@@ -4066,10 +4632,41 @@ character is escaped -- tab, newline, return and escape by name (\\t \\n \\r
                         (t (write-char character out))))))
       (write-char #\" out))))
 
-(defun autolisp-value->string (object princp)
+;;; How BricsCAD prints NIL and a tiny real (bricscad-print-nil-in-list-uppercase,
+;;; bricscad-print-negative-zero-in-list; probes/sources/probe-print-nil-zero.lsp,
+;;; BricsCAD V26 macOS, V25 and V27 (27.1.05 / 27.1.07) Windows, 2026-12-10):
+;;;   - NIL is "NIL" inside a list or a dotted pair, at any depth, through every
+;;;     printer, and "NIL" at top level when PRIN1 / PRINC / PRINT write it to a
+;;;     stream; VL-PRIN1-TO-STRING / VL-PRINC-TO-STRING of a top-level nil give
+;;;     "nil". AutoCAD writes "nil" everywhere: (nil T).
+;;;   - a real of magnitude below 1e-13 is "0.0" inside a list or a dotted pair
+;;;     -- (list (- 0.0)) is (0.0), (list 5e-14) is (0.0), (list 1e-13) is
+;;;     (1e-13) -- and keeps its own spelling at top level: -0.0 is -0.0.
+;;;     (- 0.0) is 0.0 on Windows only because its - yields +0.0 there
+;;;     (BUILTIN--, feature :unary-minus-negates-zero).
+;;; SPEC-UNCERTAIN: PRIN1 / PRINC / PRINT were measured into a file; the
+;;;   terminal is taken to print the same.
+
+(defun %bricscad-printer-p ()
+  (eq :bricscad (ignore-errors
+                 (clautolisp.autolisp-reader:autolisp-dialect-product
+                  (current-evaluation-dialect)))))
+
+(defun %bricscad-real-spelling (value in-list-p)
+  "BricsCAD's spelling of VALUE when it is not the product's ordinary one,
+else NIL (see above)."
+  (and in-list-p
+       (not (clautolisp.autolisp-reader:autolisp-nan-p value))
+       (< (abs value) 1d-13)
+       "0.0"))
+
+(defun autolisp-value->string (object princp &optional in-list-p stream-p)
+  "OBJECT as PRIN1 (PRINCP false) or PRINC writes it. IN-LIST-P: OBJECT is an
+element (or the dotted tail) of a list being printed; STREAM-P: PRIN1 / PRINC
+/ PRINT write it to a stream rather than VL-PRIN1-TO-STRING to a string."
   (cond
     ((null object)
-     "nil")
+     (if (and (or in-list-p stream-p) (%bricscad-printer-p)) "NIL" "nil"))
     ((integerp object)
      (format nil "~D" object))
     ((floatp object)
@@ -4078,7 +4675,8 @@ character is escaped -- tab, newline, return and escape by name (\\t \\n \\r
      ;; runtime's single host-independent formatter — princ alone diverges
      ;; between SBCL ("1.0e20") and CCL ("1.0E+20"). See AUTOLISP-FORMAT-REAL.
      ;; spelt as the dialect's product prints it (AUTOLISP-PRINT-REAL).
-     (clautolisp.autolisp-runtime:autolisp-print-real object))
+     (or (and (%bricscad-printer-p) (%bricscad-real-spelling object in-list-p))
+         (clautolisp.autolisp-runtime:autolisp-print-real object)))
     ((typep object 'autolisp-string)
      (if princp
          (autolisp-string-value object)
@@ -4115,13 +4713,13 @@ character is escaped -- tab, newline, return and escape by name (\\t \\n \\r
                      nil)
                     ((consp tail)
                      (write-char #\Space out)
-                     (write-string (autolisp-value->string (car tail) princp) out)
+                     (write-string (autolisp-value->string (car tail) princp t) out)
                      (emit-tail (cdr tail)))
                     (t
                      (write-string " . " out)
-                     (write-string (autolisp-value->string tail princp) out)))))
+                     (write-string (autolisp-value->string tail princp t) out)))))
          (write-char #\( out)
-         (write-string (autolisp-value->string (car object) princp) out)
+         (write-string (autolisp-value->string (car object) princp t) out)
          (emit-tail (cdr object))
          (write-char #\) out))))
     (t
@@ -4177,7 +4775,7 @@ to the command line; warn as the dialect asks (`[printer-nil-file]')."
 (defun builtin-prin1 (&optional (object nil object-p) (file nil file-p))
   (unless object-p (return-from builtin-prin1 (%no-argument-printer-value :prin1)))
   (%check-printer-file-argument file file-p "PRIN1")
-  (%write-autolisp-text (autolisp-value->string object nil) file "PRIN1")
+  (%write-autolisp-text (autolisp-value->string object nil nil t) file "PRIN1")
   object)
 
 (defun builtin-princ (&optional (object nil object-p) (file nil file-p))
@@ -4185,7 +4783,7 @@ to the command line; warn as the dialect asks (`[printer-nil-file]')."
   (%check-printer-file-argument file file-p "PRINC")
   ;; (princ nil) writes "nil" like any other value: the old WHEN only kept
   ;; the no-argument call silent, which now returns above.
-  (%write-autolisp-text (autolisp-value->string object t) file "PRINC")
+  (%write-autolisp-text (autolisp-value->string object t nil t) file "PRINC")
   object)
 
 (defun builtin-print (&optional (object nil object-p) (file nil file-p))
@@ -4200,7 +4798,7 @@ to the command line; warn as the dialect asks (`[printer-nil-file]')."
   ;; space afterwards".
   (let ((stream (output-stream-for-file file "PRINT")))
     (terpri stream)
-    (%write-output-text (autolisp-value->string object nil) stream "PRINT"
+    (%write-output-text (autolisp-value->string object nil nil t) stream "PRINT"
                         (and file (require-file file "PRINT")))
     (write-char #\Space stream))
   object)
@@ -4279,6 +4877,8 @@ for a portable file newline, or --dialect clautolisp to silence.~%"
   ;; back to host-level identity (eql), which matches `eq` semantics
   ;; for symbols and other interned objects.
   (cond
+    ;; (= nan nan) is nil and (/= nan nan) T on BricsCAD V25 / V27.
+    ((or (%nan-p a) (%nan-p b)) nil)
     ((eql a b) t)
     ((and (numberp a) (numberp b)) (= a b))
     ((and (typep a 'autolisp-string) (typep b 'autolisp-string))
@@ -4435,6 +5035,9 @@ two answers are not portable.~%"
       operator-name))
     ((null (rest arguments))
      (autolisp-true))
+    ;; Every ordering with a NaN is false (BricsCAD V25 / V27).
+    ((and (every #'numberp arguments) (%first-nan arguments))
+     nil)
     ;; Two arguments -- the common case -- cannot diverge: no pair lies
     ;; beyond a false one, and only (>= x nil) needs the dialect.
     ((and (null (cddr arguments))
@@ -4494,28 +5097,52 @@ two answers are not portable.~%"
   (relational-order-p arguments :>= ">="))
 
 (defun builtin-abs (object)
-  (abs (require-number object "ABS")))
+  ;; (abs most-negative): no integer to hold it -- a real under 64 bits,
+  ;; the overflow error under 32.
+  (when (%nan-p object)
+    (return-from builtin-abs (clautolisp.autolisp-reader:autolisp-nan t)))
+  (arithmetic-result (abs (require-number object "ABS"))))
 
 (defun builtin-fix (object)
-  (let ((value (truncate (require-number object "FIX"))))
-    (unless (typep value '(signed-byte 32))
-      (signal-builtin-argument-error
-       :integer-overflow
-       "FIX"
-       "FIX result is outside the AutoLISP 32-bit integer range: ~S."
-       value))
-    value))
+  ;; (fix inf.0) is inf.0, a REAL (BricsCAD V27, 2026-12-13).
+  (when (clautolisp.autolisp-reader:autolisp-infinity-p object)
+    (return-from builtin-fix object))
+  ;; (fix nan) is -9223372036854775808 on BricsCAD V25 / V27 (x86-64's
+  ;; conversion of a NaN); the NaN itself elsewhere, as FIX of an out-of-range
+  ;; real is a real.
+  (when (%nan-p object)
+    (return-from builtin-fix
+      (if (= 64 (%integer-bits)) +int64-min+ object)))
+  (let* ((number (require-number object "FIX"))
+         (value (truncate number)))
+    (cond
+      ((typep value '(signed-byte 32)) value)
+      ((or (= 64 (%integer-bits)) (%int32-overflow-wraps-p))
+       ;; AutoCAD 2022 too: (fix 3000000000.0) is 3.0e+09, a REAL (probe
+       ;; numeric-edges, 2026-12-11).
+       ;; BricsCAD V25 / V26: FIX stays 32-bit -- (fix 1e10) is
+       ;; 10000000000.0, the truncated REAL (probe-int64). An integer
+       ;; argument is already what FIX returns.
+       (if (integerp number) number (coerce value 'double-float)))
+      (t
+       (signal-builtin-argument-error
+        :integer-overflow
+        "FIX"
+        "FIX result is outside the AutoLISP 32-bit integer range: ~S."
+        value)))))
 
 (defun builtin-float (object)
-  (coerce (require-number object "FLOAT") 'double-float))
+  (if (%nan-p object)
+      object
+      (coerce (require-number object "FLOAT") 'double-float)))
 
 (defun builtin-zerop (object)
-  (if (zerop (require-number object "ZEROP"))
+  (if (and (not (%nan-p object)) (zerop (require-number object "ZEROP")))
       (autolisp-true)
       nil))
 
 (defun builtin-minusp (object)
-  (if (minusp (require-number object "MINUSP"))
+  (if (and (not (%nan-p object)) (minusp (require-number object "MINUSP")))
       (autolisp-true)
       nil))
 
@@ -4540,6 +5167,14 @@ two answers are not portable.~%"
            (t
             (format nil "~A" message-or-string)))))
     (declare (ignore details))
+    ;; BricsCAD V25 / V26 / V27 drop the message: VL-CATCH-ALL-ERROR-MESSAGE
+    ;; and *error* both see the bare word "error" (probe-error-handler P12 /
+    ;; P12B, error-processing-per-dialect).
+    (when (ignore-errors
+           (clautolisp.autolisp-reader:dialect-feature-for
+            (current-evaluation-dialect) :error-message-lost))
+      (clautolisp.autolisp-runtime:emit-error-message-lost-warning message)
+      (setf message "error"))
     (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
      :user-error
      "~A"
@@ -4549,7 +5184,7 @@ two answers are not portable.~%"
 
 (defun builtin-sqrt (object)
   (let ((value (coerce (require-number object "SQRT") 'double-float)))
-    (when (minusp value)
+    (when (or (%nan-p value) (minusp value))
       (signal-builtin-argument-error
        :invalid-number-argument
        "SQRT"
@@ -4558,11 +5193,16 @@ two answers are not portable.~%"
     (sqrt value)))
 
 (defun builtin-exp (object)
-  (exp (coerce (require-number object "EXP") 'double-float)))
+  ;; (exp 1000) is inf.0 on both products (catalogue case 17).
+  (when (%nan-p object)
+    (return-from builtin-exp object))
+  (handler-case (exp (coerce (require-number object "EXP") 'double-float))
+    (floating-point-overflow ()
+      (clautolisp.autolisp-reader:autolisp-infinity nil))))
 
 (defun builtin-log (object)
   (let ((value (coerce (require-number object "LOG") 'double-float)))
-    (when (not (plusp value))
+    (when (or (%nan-p value) (not (plusp value)))
       (signal-builtin-argument-error
        :invalid-number-argument
        "LOG"
@@ -4581,13 +5221,13 @@ two answers are not portable.~%"
     (log value 10.0d0)))
 
 (defun builtin-sin (object)
-  (sin (coerce (require-number object "SIN") 'double-float)))
+  (if (%nan-p object) object (sin (coerce (require-number object "SIN") 'double-float))))
 
 (defun builtin-cos (object)
-  (cos (coerce (require-number object "COS") 'double-float)))
+  (if (%nan-p object) object (cos (coerce (require-number object "COS") 'double-float))))
 
 (defun builtin-tan (object)
-  (tan (coerce (require-number object "TAN") 'double-float)))
+  (if (%nan-p object) object (tan (coerce (require-number object "TAN") 'double-float))))
 
 (defun builtin-sinh (object)
   (sinh (coerce (require-number object "SINH") 'double-float)))
@@ -4615,21 +5255,12 @@ two answers are not portable.~%"
 (defun builtin-vl-nanp (object)
   ;; (vl-nanp OBJ) -> T if OBJ is an IEEE NaN double, nil otherwise.
   ;; Portable test: NaN is the only IEEE value not equal to itself.
-  (cond
-    ((and (typep object 'double-float)
-          (handler-case (not (= object object)) (error () nil)))
-     (autolisp-true))
-    (t nil)))
+  (if (%nan-p object) (autolisp-true) nil))
 
 (defun builtin-vl-infp (object)
   ;; (vl-infp OBJ) -> T if OBJ is +/-infinity, nil otherwise.
   ;; Portable test: only an infinity satisfies x = 2*x with x /= 0.
-  (cond
-    ((and (typep object 'double-float)
-          (not (zerop object))
-          (handler-case (= object (* 2 object)) (error () nil)))
-     (autolisp-true))
-    (t nil)))
+  (if (clautolisp.autolisp-reader:autolisp-infinity-p object) (autolisp-true) nil))
 
 (defun builtin-asin (object)
   (let ((value (coerce (require-number object "ASIN") 'double-float)))
@@ -4655,6 +5286,9 @@ two answers are not portable.~%"
   ;; (atan y) -> arctangent in [-pi/2, pi/2].
   ;; (atan y x) -> arctangent of y/x using the signs of both
   ;; arguments to determine the quadrant. Real-valued double-float.
+  (let ((nan (%first-nan (list y x))))
+    (when nan
+      (return-from builtin-atan nan)))
   (let ((y-value (coerce (require-number y "ATAN") 'double-float)))
     (if x
         (atan y-value (coerce (require-number x "ATAN") 'double-float))
@@ -4666,7 +5300,35 @@ two answers are not portable.~%"
   ;; promotion contract.
   (require-number base "EXPT")
   (require-number power "EXPT")
+  (let ((nan (%first-nan (list base power))))
+    (when nan
+      (return-from builtin-expt nan)))
+  ;; A negative base to a non-integer power: an AutoLISP error, as on
+  ;; AutoCAD 2022, not the host's complex result (catalogue case 14);
+  ;; BricsCAD V25 / V27 answer the NaN.
+  (when (and (minusp base)
+             (not (integerp power))
+             (not (and (floatp power) (= power (ffloor power))))
+             (%bricscad-product-p))
+    (return-from builtin-expt (clautolisp.autolisp-reader:autolisp-nan)))
+  (when (and (minusp base)
+             (not (integerp power))
+             (not (and (floatp power) (= power (ffloor power)))))
+    (signal-builtin-argument-error
+     :invalid-number-argument
+     "EXPT"
+     "EXPT result is undefined for ~A^~A."
+     (autolisp-string-value (builtin-vl-prin1-to-string base))
+     (autolisp-string-value (builtin-vl-prin1-to-string power))))
   (let ((result (handler-case (expt base power)
+                  ;; Out of the double range: inf.0 of the result's sign --
+                  ;; (expt 10.0 400) inf.0, and (expt 0 -1) inf.0 too
+                  ;; (BricsCAD V27, 2026-12-13).
+                  (floating-point-overflow ()
+                    (clautolisp.autolisp-reader:autolisp-infinity
+                     (and (minusp base) (integerp power) (oddp power))))
+                  (division-by-zero ()
+                    (clautolisp.autolisp-reader:autolisp-infinity nil))
                   (arithmetic-error ()
                    (signal-builtin-argument-error
                     :invalid-number-argument
@@ -4676,9 +5338,16 @@ two answers are not portable.~%"
     (arithmetic-result
      (if (and (integerp base) (integerp power)
               (not (minusp power))
-              (integerp result))
+              (integerp result)
+              ;; BricsCAD (64-bit): EXPT still promotes past int32 --
+              ;; (expt 2 31) is 2147483648.0 on V25 and V26 (probe-int64),
+              ;; and by MAGNITUDE: (expt -2 31) is -2147483648.0 too, (expt
+              ;; -3 19) the integer -1162261467 (probe numeric-edges,
+              ;; 2026-12-11). AutoCAD wraps (arithmetic-result).
+              (or (<= (abs result) 2147483647)
+                  (/= 64 (%integer-bits))))
          result
-         (coerce result 'double-float)))))
+         (if (rationalp result) (%double-or-infinity result) (coerce result 'double-float))))))
 
 (defun builtin-mod (a b)
   ;; (mod a b) — modulo. Integers stay integer; mixed-type and real
@@ -4728,6 +5397,13 @@ two answers are not portable.~%"
   ;; hosts. CL's `round` is half-to-even; we emulate the AutoLISP
   ;; convention to match deployed behaviour.
   (require-number object "ROUND")
+  ;; BricsCAD's ROUND takes one argument: (round 2.567 2) is "too few / too
+  ;; many arguments at [ROUND]" on V25.2.05 and V27.1.07 (2026-12-10).
+  (when (and divisor (%bricscad-product-dialect-p))
+    (signal-builtin-argument-error
+     :wrong-number-of-arguments
+     "ROUND"
+     "ROUND takes one argument under BricsCAD."))
   (when divisor (require-number divisor "ROUND"))
   (let* ((value (if divisor
                     (progn
@@ -4773,6 +5449,10 @@ two answers are not portable.~%"
   (let ((selector (require-int32 op "BOOLE")))
     (dolist (argument arguments)
       (require-int32 argument "BOOLE"))
+    ;; BricsCAD (64-bit): BOOLE stays 32-bit -- (boole 6 4294967296 1) is 1
+    ;; on V25 and V26 (probe-int64): each operand's low 32 bits.
+    (when (= 64 (%integer-bits))
+      (setf arguments (mapcar (lambda (n) (%wrap-signed n 32)) arguments)))
     (case selector
       (1 (arithmetic-result (apply #'logand -1 arguments)))      ; AND
       (6 (arithmetic-result (apply #'logxor 0 arguments)))       ; XOR
@@ -4885,22 +5565,36 @@ two answers are not portable.~%"
              (every (lambda (x) (typep x 'autolisp-string)) list))
     (sort (copy-list list) #'string< :key #'autolisp-string-value)))
 
+(defun %require-distance-point (point)
+  "POINT's coordinates, as double-floats, when POINT is a proper list of 2
+or 3 numbers; otherwise BricsCAD's error \"bad argument type <P> ; expected
+<LIST> at [distance]\" (AutoCAD 2022: \"point 2D/3D\"): NIL, a 1- or
+4-coordinate list and a dotted pair are all refused (BricsCAD V27 fr_FR,
+2026-12-13)."
+  (unless (and (proper-list-p point)
+               (<= 2 (length point) 3)
+               (every #'numberp point))
+    (signal-builtin-argument-error
+     :invalid-point
+     "DISTANCE"
+     "bad argument type <~A> ; expected <LIST> at [distance]"
+     (if (null point) "NIL" (autolisp-string-value (builtin-vl-prin1-to-string point)))))
+  (mapcar (lambda (n) (coerce n 'double-float)) point))
+
 (defun builtin-distance (point-a point-b)
-  ;; (distance P1 P2) -> 2D / 3D Euclidean distance between two
-  ;; coordinate lists. Missing Z components default to 0.
-  (require-proper-list point-a "DISTANCE")
-  (require-proper-list point-b "DISTANCE")
-  (let* ((coords-a (mapcar (lambda (n) (require-number n "DISTANCE")) point-a))
-         (coords-b (mapcar (lambda (n) (require-number n "DISTANCE")) point-b))
-         (xa (coerce (or (nth 0 coords-a) 0) 'double-float))
-         (ya (coerce (or (nth 1 coords-a) 0) 'double-float))
-         (za (coerce (or (nth 2 coords-a) 0) 'double-float))
-         (xb (coerce (or (nth 0 coords-b) 0) 'double-float))
-         (yb (coerce (or (nth 1 coords-b) 0) 'double-float))
-         (zb (coerce (or (nth 2 coords-b) 0) 'double-float)))
-    (sqrt (+ (expt (- xb xa) 2)
-             (expt (- yb ya) 2)
-             (expt (- zb za) 2)))))
+  ;; (distance P1 P2) -> the distance between two 2D or 3D points. When
+  ;; EITHER is 2D the distance is 2D -- the other's Z is ignored, not taken
+  ;; as 0 -- on AutoCAD 2022 and BricsCAD V25 / V26 / V27 (catalogue case
+  ;; 266, (distance '(0 0) '(1 1 1)) = 1.41421):
+  ;; deferred-error-catalogue-strings-numbers.
+  (let* ((a (%require-distance-point point-a))
+         (b (%require-distance-point point-b))
+         (dx (- (first b) (first a)))
+         (dy (- (second b) (second a)))
+         (dz (if (and (third a) (third b))
+                 (- (third b) (third a))
+                 0d0)))
+    (sqrt (+ (* dx dx) (* dy dy) (* dz dz)))))
 
 (defun builtin-angle (point-a point-b)
   ;; (angle P1 P2) -> angle in radians from P1 to P2 in the XY plane.
@@ -4945,7 +5639,7 @@ non-negative. system-variables.issue, 'rtos/distance float-format'."
         (subseq s 0 (1- (length s)))
         s)))
 
-(defun %format-scientific-real (n p &optional half-even)
+(defun %format-scientific-real (n p &optional half-even keep-negative-zero)
   "Scientific (mode 1) formatting for RTOS in AutoCAD style: uppercase
 E, an always-signed exponent zero-padded to at least two digits, e.g.
 `(rtos 100.0 1 2)' => \"1.00E+02\". CL's bare `~E' would emit the
@@ -4976,8 +5670,13 @@ HALF-EVEN selects the BricsCAD rule."
       (when (>= ticks (expt 10 (1+ p)))
         (setf ticks (/ ticks 10) e (1+ e))))
     (let ((digits (format nil "~v,'0D" (1+ p) ticks)))
+      ;; KEEP-NEGATIVE-ZERO: BricsCAD keeps the sign of a negative zero,
+      ;; (rtos (- 0.0) 1 2) is \"-0.00E+00\" on V26 macOS (on Windows
+      ;; (- 0.0) is +0.0: \"0.00E+00\"); probe-print-nil-zero.lsp, 2026-12-10.
       (format nil "~:[~;-~]~A~:[~*~;.~A~]E~:[+~;-~]~2,'0D"
-              (and (minusp n) (plusp ticks))
+              (or (and (minusp n) (plusp ticks))
+                  (and keep-negative-zero (zerop n)
+                       (minusp (float-sign (float n 1d0)))))
               (subseq digits 0 1)
               (plusp p) (subseq digits 1)
               (minusp e) (abs e)))))
@@ -5142,6 +5841,19 @@ Canonical AutoCAD example: (rtos 17.5 5 2) => \"17 1/2\"."
           ((zerop whole) (format s "~D/~D" numer denom))
           (t (format s "~D~A~D/~D" whole sep numer denom)))))))
 
+(defun %refuse-unit-mode-above (mode highest operator-name)
+  "Signal when the explicit MODE is above HIGHEST, the last documented mode
+of OPERATOR-NAME: (rtos 1.0 6) and (rtos 1.0 9), (angtos 1.0 5) and
+(angtos 1.0 9) are errors on AutoCAD 2022 and BricsCAD V25 / V26 / V27
+(catalogue cases 62, 70; edges on V27 fr_FR 2026-12-13), while mode 0 and
+negative modes are accepted (deferred-error-catalogue-strings-numbers)."
+  (when (and mode (> mode highest))
+    (signal-builtin-argument-error
+     :invalid-integer-argument
+     (string-upcase operator-name)
+     "bad argument type <~D> ; expected <INTEGER> at [~A]"
+     mode operator-name)))
+
 (defun builtin-rtos (number &optional mode precision)
   ;; (rtos NUMBER [MODE [PRECISION]]) -> string. We honour every
   ;; documented MODE: 1 (scientific), 2 (decimal), 3 (engineering),
@@ -5159,7 +5871,21 @@ Canonical AutoCAD example: (rtos 17.5 5 2) => \"17 1/2\"."
   ;; fractional modes. system-variables.issue 'Coupling'.
   (require-number number "RTOS")
   (when mode (require-int32 mode "RTOS"))
+  (%refuse-unit-mode-above mode 5 "rtos")
   (when precision (require-int32 precision "RTOS"))
+  ;; (rtos inf.0 2 2) is "Infinity" (BricsCAD V27, 2026-12-13).
+  (when (clautolisp.autolisp-reader:autolisp-infinity-p number)
+    (return-from builtin-rtos
+      (make-autolisp-string (if (minusp number) "-Infinity" "Infinity"))))
+  ;; (rtos nan 2 2) is "NaN", (rtos nan 1 2) "-NaN" (the scientific mode
+  ;; shows the sign bit) on BricsCAD V25 / V27.
+  (when (%nan-p number)
+    (return-from builtin-rtos
+      (make-autolisp-string
+       (if (and (eql (or mode (%rtos-units-sysvar "LUNITS" 2)) 1)
+                (clautolisp.autolisp-reader:autolisp-nan-negative-p number))
+           "-NaN"
+           "NaN"))))
   (let* ((m (or mode (%rtos-units-sysvar "LUNITS" 2)))
          (p (or precision (%rtos-units-sysvar "LUPREC" 4)))
          (dimzin (%rtos-units-sysvar "DIMZIN" 0))
@@ -5167,11 +5893,21 @@ Canonical AutoCAD example: (rtos 17.5 5 2) => \"17 1/2\"."
          (n (coerce number 'double-float)))
     (make-autolisp-string
      (case m
-       (1 (%format-scientific-real n p (%bricscad-product-dialect-p)))
+       (1 (%format-scientific-real n p (%bricscad-product-dialect-p)
+                                   (%bricscad-product-dialect-p)))
        (3 (%format-engineering-real n p unitmode dimzin))
        (4 (%format-architectural-real n p unitmode dimzin))
        (5 (%format-fractional-real n p unitmode))
-       (otherwise (%apply-dimzin-decimal (%format-decimal-real n p) dimzin))))))
+       (otherwise
+        ;; BricsCAD drops the sign of a value that ROUNDS to zero:
+        ;; (rtos -0.0001 2 3) is \"0.000\", (rtos -0.4 2 0) \"0\", (rtos (- 0.0)
+        ;; 2 3) \"0.000\", while (rtos -0.0005 2 3) stays \"-0.001\" (V26,
+        ;; probe-print-nil-zero.lsp, 2026-12-10).
+        (let ((n (if (and (%bricscad-product-dialect-p)
+                          (zerop (%fixed-ticks n (max 0 p))))
+                     (abs n)
+                     n)))
+          (%apply-dimzin-decimal (%format-decimal-real n p) dimzin)))))))
 
 (defun %fixed-ticks (x places)
   "X rounded to PLACES decimals, halves away from zero, as an integer count
@@ -5252,7 +5988,11 @@ both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
   ;; in RADIANS and fold 1-4 into decimal degrees.
   (require-number angle "ANGTOS")
   (when mode (require-int32 mode "ANGTOS"))
+  (%refuse-unit-mode-above mode 4 "angtos")
   (when precision (require-int32 precision "ANGTOS"))
+  ;; (angtos nan 0 2) is "0" on BricsCAD V25 / V27.
+  (when (%nan-p angle)
+    (return-from builtin-angtos (make-autolisp-string "0")))
   (let* ((m (or mode (%rtos-units-sysvar "AUNITS" 0)))
          (p (max 0 (or precision (%rtos-units-sysvar "AUPREC" 0))))
          (dimzin (%rtos-units-sysvar "DIMZIN" 0))
@@ -5741,9 +6481,14 @@ most recent first."
                    data))
      (errno-and-return (if (%bricscad-product-p) 0 47) nil))
     (t
+     ;; ENTMOD returns the list it was given, not the entity's stored data:
+     ;; (entmod (list (cons -1 e) '(8 . "0"))) is that two-group list on
+     ;; BricsCAD V27.1.07 en_US / V27.1.05 fr_FR (2026-12-13), as on AutoCAD
+     ;; 2022 and BricsCAD V25 / V26 (error catalogue case 305) -- not the
+     ;; stored data with its (5 . handle) group added.
      (let ((result (host-entmod (current-evaluation-host) data)))
        (if result
-           (errno-and-return 0 result)
+           (errno-and-return 0 data)
            (errno-and-return 2 nil))))))
 
 (defun %bricscad-product-p ()
@@ -5764,6 +6509,76 @@ BricsCAD 0 for all. A dialect without a product follows AutoCAD."
         (:missing-group 47)
         (t 36))))
 
+;;; entmake-subclass-group-order: the products read a group as belonging to
+;;; the subclass whose marker precedes it. When the marker of an ancestor
+;;; subclass (AcDbCircle, AcDbText) is followed by the marker of the family's
+;;; own subclass (AcDbArc, AcDbAttributeDefinition, AcDbAttribute), a group
+;;; the ancestor requires coming after that second marker makes the ENTMAKE
+;;; fail -- nil, ERRNO as for any refused data. Groups before any marker,
+;;; optional ancestor groups (39, 210, 7, 41, 50, 72, 11, ...), common ones
+;;; (8, 62, ...) and data without the ancestor's marker are accepted.
+;;; Measured on BricsCAD V27 fr_FR (2026-12-13, three probe rounds) and on
+;;; AutoCAD 2022 / BricsCAD V25 / V26 (probe-pending-divergences.lsp,
+;;; 2026-11-16): AutoCAD accepts every ARC arrangement and refuses the
+;;; attribute ones, BricsCAD refuses both. PRODUCTS NIL: every dialect.
+
+(defparameter +entmake-subclass-order-rules+
+  '(("ARC"    "AcDbCircle" "AcDbArc"                 (10 40)   (:bricscad))
+    ("ATTDEF" "AcDbText"   "AcDbAttributeDefinition" (10 40 1) nil)
+    ("ATTRIB" "AcDbText"   "AcDbAttribute"           (10 40 1) nil))
+  "(TYPE ANCESTOR-MARKER FAMILY-MARKER ANCESTOR-REQUIRED-CODES PRODUCTS).")
+
+(defun %entmake-subclass-order-refused-p (data)
+  "True when DATA (an ENTMAKE list) puts a group its ancestor subclass
+requires after the family's own subclass marker, which the products refuse."
+  (flet ((text (value)
+           (cond ((typep value 'autolisp-string) (autolisp-string-value value))
+                 ((stringp value) value))))
+    (let* ((type (loop for pair in data
+                       when (and (consp pair) (eql 0 (car pair)))
+                         return (text (cdr pair))))
+           (rule (and type (assoc type +entmake-subclass-order-rules+
+                                  :test #'string-equal))))
+      (when rule
+        (destructuring-bind (ancestor family-marker required products) (rest rule)
+          (when (or (null products)
+                    (member (ignore-errors
+                             (clautolisp.autolisp-reader:autolisp-dialect-product
+                              (clautolisp.autolisp-runtime:current-evaluation-dialect)))
+                            products))
+            (let ((ancestor-seen nil)
+                  (after-family-marker nil))
+              (dolist (pair data nil)
+                (when (consp pair)
+                  (let ((code (car pair)))
+                    (cond
+                      ((eql code 100)
+                       (let ((marker (text (cdr pair))))
+                         (cond ((and marker (string-equal marker ancestor))
+                                (setf ancestor-seen t))
+                               ((and marker ancestor-seen
+                                     (string-equal marker family-marker))
+                                (setf after-family-marker t)))))
+                      ((and after-family-marker (member code required))
+                       (return t)))))))))))))
+
+(defun require-entity-groups (data operator-name)
+  ;; A group with no value -- (cons 10 nil), that is (10) -- is an error on
+  ;; AutoCAD 2022 ("groupe DXF incorrect: (10)") and BricsCAD V25 / V26 ("bad
+  ;; argument type <(10)> ; expected <LIST> at [invalid DXF/XED data]"), not
+  ;; an entity made without it (error catalogue case 295,
+  ;; deferred-error-catalogue-geometry-entities). (-3) is left alone: an
+  ;; extended-data marker, not a group with a missing value.
+  (dolist (pair data data)
+    (when (and (consp pair) (integerp (car pair)) (null (cdr pair))
+               (/= -3 (car pair)))
+      (signal-builtin-argument-error
+       :invalid-list-argument
+       operator-name
+       "~A: invalid DXF group ~A."
+       operator-name
+       (autolisp-string-value (builtin-vl-prin1-to-string pair))))))
+
 (defun builtin-entmake (data)
   ;; Documented to set ERRNO on failure. Code 36 = "Bad entity type".
   ;; AutoCAD / BricsCAD return the SUPPLIED entity-definition list on
@@ -5776,6 +6591,11 @@ BricsCAD 0 for all. A dialect without a product follows AutoCAD."
   ;; (the vendor block-creation contract); the host signals that case
   ;; by returning the name as a string.
   (require-proper-list data "ENTMAKE")
+  (require-entity-groups data "ENTMAKE")
+  (when (%entmake-subclass-order-refused-p data)
+    (return-from builtin-entmake
+      (let ((clautolisp.autolisp-runtime:*entmake-failure-reason* nil))
+        (errno-and-return (%entmake-failure-errno) nil))))
   (let ((result (host-entmake (current-evaluation-host) data)))
     (cond
       ((typep result 'autolisp-string) (errno-and-return 0 result))
@@ -5787,6 +6607,11 @@ BricsCAD 0 for all. A dialect without a product follows AutoCAD."
   ;; entity's ENAME (not the DXF list): the ename feeds straight into
   ;; entget / entmod / entdel. See issues/closed/entmakex-returns-list.
   (require-proper-list data "ENTMAKEX")
+  (require-entity-groups data "ENTMAKEX")
+  (when (%entmake-subclass-order-refused-p data)
+    (return-from builtin-entmakex
+      (let ((clautolisp.autolisp-runtime:*entmake-failure-reason* nil))
+        (errno-and-return (%entmake-failure-errno) nil))))
   (let ((result (host-entmakex (current-evaluation-host) data)))
     (if result
         (errno-and-return 0 result)
@@ -5809,12 +6634,16 @@ BricsCAD 0 for all. A dialect without a product follows AutoCAD."
   ;; not an error; do not touch ERRNO.
   (host-entlast (current-evaluation-host)))
 
-(defun builtin-entnext (&optional ename)
+(defun builtin-entnext (&optional (ename nil ename-p))
   ;; (entnext ENAME) past the last entity is nil on both products, and
   ;; leaves ERRNO 8 on AutoCAD, 0 on BricsCAD (sunset campaign B9). (entnext)
   ;; with no entity at all is not an error: ERRNO untouched.
-  (let ((result (host-entnext (current-evaluation-host)
-                              (and ename (require-ename ename "ENTNEXT")))))
+  ;; (entnext nil) -- an argument that is not an ename -- is a bad argument on
+  ;; AutoCAD 2022 and BricsCAD V25 / V26 (error catalogue case 288,
+  ;; deferred-error-catalogue-geometry-entities), not (entnext).
+  (when ename-p
+    (require-ename ename "ENTNEXT"))
+  (let ((result (host-entnext (current-evaluation-host) ename)))
     (if (and ename (null result))
         (errno-and-return (if (%bricscad-product-p) 0 8) nil)
         result)))
@@ -6001,6 +6830,23 @@ point."
 
 ;;; --- Phase 11: table walkers --------------------------------------
 
+;;; The symbol tables TBLSEARCH / TBLNEXT walk. Another name is an error on
+;;; AutoCAD 2022 ("argument(s) incorrects de la fonction de table", ERRNO 19)
+;;; and BricsCAD V25 / V26 ("invalid table name"), not nil (error catalogue
+;;; cases 322, 325, deferred-error-catalogue-geometry-entities).
+(defparameter +symbol-table-names+
+  '("LAYER" "LTYPE" "VIEW" "STYLE" "BLOCK" "UCS" "APPID" "DIMSTYLE" "VPORT"))
+
+(defun require-symbol-table-name (kind operator-name)
+  (let ((name (autolisp-string-value (require-string kind operator-name))))
+    (unless (member name +symbol-table-names+ :test #'string-equal)
+      (signal-builtin-argument-error
+       :invalid-table-kind
+       operator-name
+       "~A: invalid table name ~S."
+       operator-name name))
+    name))
+
 (defun builtin-tblsearch (kind name &optional next-after)
   ;; Documented to set ERRNO on bad table-name argument. Code 1 =
   ;; "Invalid symbol-table name" (used for the KIND argument); a
@@ -6008,7 +6854,7 @@ point."
   ;; an error and leaves ERRNO alone.
   (declare (ignore next-after))
   (let ((result (host-tblsearch (current-evaluation-host)
-                                (autolisp-string-value (require-string kind "TBLSEARCH"))
+                                (require-symbol-table-name kind "TBLSEARCH")
                                 (autolisp-string-value (require-string name "TBLSEARCH")))))
     (if result
         (errno-and-return 0 result)
@@ -6017,7 +6863,7 @@ point."
 (defun builtin-tblnext (kind &optional rewind)
   ;; (tblnext) returning nil at end-of-table is not an error.
   (host-tblnext (current-evaluation-host)
-                (autolisp-string-value (require-string kind "TBLNEXT"))
+                (require-symbol-table-name kind "TBLNEXT")
                 :rewind (autolisp-true-p rewind)))
 
 (defun builtin-tblobjname (kind name)
@@ -6386,7 +7232,9 @@ follows the current CL *package*); an object already an AutoLISP value is
 returned as-is; anything else is a CL error."
   (typecase value
     (null    nil)
-    (integer (if (typep value '(signed-byte 32))
+    (integer (if (or (typep value '(signed-byte 32))
+                     (and (typep value '(signed-byte 64))
+                          (= 64 (%integer-bits))))
                  value
                  (error "CLAL-COMMON-LISP: integer ~A is out of the AutoLISP range."
                         value)))
@@ -6533,6 +7381,196 @@ A non-string is a bad argument, as on both products."
          (other (host-getcname (current-evaluation-host) string)))
     (and other (make-autolisp-string other))))
 
+;;; --- Keyboard command aliases (spec: Commands, Keyboard command aliases) --
+;;;
+;;; The aliases of the session (L -> LINE ...) are the host's: the specified
+;;; table of its locale and product (autolisp-spec/documentation/aliases.sexp),
+;;; or the aliases of a .pgp file CLAL-LOAD-PGP installed. A .pgp line
+;;; ALIAS,*COMMAND defines an alias; the other lines (comments, external
+;;; commands DEL,DEL,8,prompt,) define none. An alias defined twice takes its
+;;; later definition: the products' files put the user's aliases at the end
+;;; so that they override the shipped ones.
+
+(defun %pgp-blank-p (char)
+  (member char '(#\Space #\Tab #\Return #\Page)))
+
+(defun parse-pgp-text (text)
+  "The command aliases the .pgp TEXT defines: (ALIAS . COMMAND) CL strings,
+upper case, in the order of their first definition, an alias defined twice
+taking its later definition."
+  (let ((table '()))
+    (with-input-from-string (in text)
+      (loop for raw = (read-line in nil nil)
+            while raw
+            do (let* ((line (string-trim '(#\Space #\Tab #\Return #\Page) raw))
+                      (comma (position #\, line)))
+                 (when (and comma (plusp comma) (char/= #\; (char line 0)))
+                   (let ((alias (string-right-trim '(#\Space #\Tab) (subseq line 0 comma)))
+                         (rest (string-left-trim '(#\Space #\Tab) (subseq line (1+ comma)))))
+                     (when (and (plusp (length rest))
+                                (char= #\* (char rest 0))
+                                (notany #'%pgp-blank-p alias))
+                       (let ((command (string-trim '(#\Space #\Tab) (subseq rest 1))))
+                         (when (and (plusp (length command))
+                                    (not (find #\, command))
+                                    (notany #'%pgp-blank-p command))
+                           (let* ((alias (string-upcase alias))
+                                  (command (string-upcase command))
+                                  (cell (assoc alias table :test #'string=)))
+                             (if cell
+                                 (setf (cdr cell) command)
+                                 (push (cons alias command) table)))))))))))
+    (nreverse table)))
+
+(defun %pgp-file-text (path)
+  "The text of the .pgp file PATH: UTF-16 after its BOM, otherwise UTF-8
+(BOM or not), a file that is not UTF-8 read in the platform's code page --
+MacRoman on macOS (AutoCAD for Mac's French acad.pgp), windows-1252
+elsewhere; the platform is the dialect's, else the system's."
+  (let ((octets (with-open-file (in path :element-type '(unsigned-byte 8))
+                  (let ((buffer (make-array (file-length in)
+                                            :element-type '(unsigned-byte 8))))
+                    (subseq buffer 0 (read-sequence buffer in))))))
+    (flet ((bom-p (a b) (and (>= (length octets) 2)
+                             (= a (aref octets 0)) (= b (aref octets 1)))))
+      (cond
+        ((bom-p #xFF #xFE)
+         (babel:octets-to-string octets :start 2 :encoding :utf-16le :errorp nil))
+        ((bom-p #xFE #xFF)
+         (babel:octets-to-string octets :start 2 :encoding :utf-16be :errorp nil))
+        (t
+         (clautolisp.autolisp-reader.internal::decode-autocad-source-octets
+          octets (list :utf-8-or (if (eq :macos (%pgp-platform)) :mac-roman :cp1252))))))))
+
+(defun %pgp-platform ()
+  (or (ignore-errors
+       (clautolisp.autolisp-reader:autolisp-dialect-platform (current-evaluation-dialect)))
+      (if (uiop:os-macosx-p) :macos :other)))
+
+(defun %resolve-pgp-file (filename operator)
+  "The file FILENAME names, found as FINDFILE finds it (the support and
+trusted paths), .pgp assumed when it has no extension; NIL when none."
+  (let ((value (autolisp-string-value (require-string filename operator))))
+    (and (string/= value "")
+         (resolve-existing-file
+          (if (filename-extension-present-p (normalize-path-string value))
+              value
+              (concatenate 'string value ".pgp"))
+          (append (%effective-support-dirs) (%secureload-trusted-dirs))))))
+
+(defun %read-pgp-aliases (filename operator)
+  "(values ALIASES FOUND-P): the aliases of the .pgp file FILENAME names."
+  (let ((path (%resolve-pgp-file filename operator)))
+    (if path
+        (handler-case (values (parse-pgp-text (%pgp-file-text path)) t)
+          (file-error () (values nil nil)))
+        (values nil nil))))
+
+(defun %autolisp-alias-list (aliases)
+  (mapcar (lambda (pair)
+            (cons (make-autolisp-string (car pair))
+                  (make-autolisp-string (cdr pair))))
+          aliases))
+
+(defun builtin-clal-read-pgp (filename)
+  "CLAL-READ-PGP: the command aliases the .pgp file FILENAME defines, a list
+of (\"ALIAS\" . \"COMMAND\"); nil when there is no such file. The session is
+not changed."
+  (multiple-value-bind (aliases found-p) (%read-pgp-aliases filename "CLAL-READ-PGP")
+    (and found-p (%autolisp-alias-list aliases))))
+
+(defun builtin-clal-load-pgp (&optional filename)
+  "CLAL-LOAD-PGP: make the aliases of the .pgp file FILENAME the session's,
+as the products' REINIT does with their alias file, and return their number;
+nil, the session unchanged, when there is no such file. Without FILENAME
+(or nil), the specified table of the session's locale and product is put
+back."
+  (let ((host (current-evaluation-host)))
+    (if (null filename)
+        (progn (setf (host-command-aliases host) :specified)
+               (length (host-command-aliases host)))
+        (multiple-value-bind (aliases found-p)
+            (%read-pgp-aliases filename "CLAL-LOAD-PGP")
+          (when found-p
+            (setf (host-command-aliases host) aliases)
+            (length aliases))))))
+
+(defun builtin-clal-command-alias (alias)
+  "CLAL-COMMAND-ALIAS: the command the keyboard alias ALIAS stands for in the
+session (\"L\" -> \"LINE\", \"LIGNE\" under fr_FR), nil when it is none."
+  (let* ((string (autolisp-string-value (require-string alias "CLAL-COMMAND-ALIAS")))
+         (command (cdr (assoc (string-trim '(#\Space #\Tab) string)
+                              (host-command-aliases (current-evaluation-host))
+                              :test #'string-equal))))
+    (and command (make-autolisp-string command))))
+
+(defun builtin-clal-command-aliases ()
+  "CLAL-COMMAND-ALIASES: the session's keyboard aliases, a list of
+(\"ALIAS\" . \"COMMAND\")."
+  (%autolisp-alias-list (host-command-aliases (current-evaluation-host))))
+
+;;; Command option keywords (spec: Commands, Command option keywords)
+
+(defun option-keyword-abbreviation (keyword)
+  "The abbreviation a prompt offers for its option KEYWORD: the capitals inside
+a trailing parenthesis when they are all capitals (\"étendu (ET)\" -> \"ET\"),
+else the capital letters of KEYWORD (\"aNnuler\" -> \"N\", \"ANgle\" -> \"AN\");
+KEYWORD itself when it has none."
+  (let* ((open (position #\( keyword :from-end t))
+         (close (and open (position #\) keyword :start open)))
+         (inside (and close (subseq keyword (1+ open) close))))
+    (if (and inside (plusp (length inside)) (notany #'lower-case-p inside))
+        inside
+        (let ((caps (remove-if-not #'upper-case-p
+                                   (if open (subseq keyword 0 open) keyword))))
+          (if (plusp (length caps)) caps keyword)))))
+
+(defun %session-option-keywords (command operator)
+  (host-option-keywords (current-evaluation-host)
+                        (autolisp-string-value (require-string command operator))))
+
+(defun %bare-keyword (keyword operator)
+  (string-trim '(#\Space #\Tab)
+               (autolisp-string-value (require-string keyword operator))))
+
+(defun builtin-clal-option-keywords (command)
+  "CLAL-OPTION-KEYWORDS: the option keywords of COMMAND (\"_OFFSET\") in the
+session, a list of (\"INTERNATIONAL\" . \"LOCAL\"); nil when the session has
+no translation for it."
+  (mapcar (lambda (entry)
+            (cons (make-autolisp-string (first entry))
+                  (make-autolisp-string (second entry))))
+          (%session-option-keywords command "CLAL-OPTION-KEYWORDS")))
+
+(defun builtin-clal-option-keyword (command keyword)
+  "CLAL-OPTION-KEYWORD: the session's local form of COMMAND's international
+option KEYWORD (a leading _ is ignored): (clal-option-keyword \"_OFFSET\"
+\"Through\") -> \"Par\" under AutoCAD fr_FR; nil when it has none."
+  (let* ((entries (%session-option-keywords command "CLAL-OPTION-KEYWORD"))
+         (name (string-left-trim "_" (%bare-keyword keyword "CLAL-OPTION-KEYWORD")))
+         (entry (find name entries :key #'first :test #'string-equal)))
+    (and entry (make-autolisp-string (second entry)))))
+
+(defun builtin-clal-international-option-keyword (command input)
+  "CLAL-INTERNATIONAL-OPTION-KEYWORD: the international option keyword of
+COMMAND that INPUT stands for in the session: _X names the international
+keyword X; otherwise INPUT is a whole local keyword or the abbreviation of a
+measured one (\"N\" -> \"Undo\" for AutoCAD fr_FR _CHAMFER). Nil when it is
+none."
+  (let* ((operator "CLAL-INTERNATIONAL-OPTION-KEYWORD")
+         (entries (%session-option-keywords command operator))
+         (text (%bare-keyword input operator))
+         (entry (if (and (plusp (length text)) (char= #\_ (char text 0)))
+                    (find (subseq text 1) entries :key #'first :test #'string-equal)
+                    (or (find text entries :key #'second :test #'string-equal)
+                        (find-if (lambda (entry)
+                                   (and (eq (third entry) :measured)
+                                        (string-equal
+                                         text
+                                         (option-keyword-abbreviation (second entry)))))
+                                 entries)))))
+    (and entry (make-autolisp-string (first entry)))))
+
 (defun builtin-getvar (name)
   (let ((string (autolisp-string-value (require-string name "GETVAR"))))
     (when (%lispsys-name-p string)
@@ -6629,6 +7667,7 @@ of an already-known UTF-* / ISO-* / etc. spelling."
            (string-equal "CP" raw :end2 2)
            (every #'digit-char-p (subseq raw 2)))
       (string-equal raw "ANSI")
+      (clautolisp.autolisp-runtime:resolve-encoding-spelling-alias raw)
       (string-equal raw "MBCS")
       (string-equal raw "US-ASCII")
       (string-equal raw "ASCII")
@@ -6659,6 +7698,10 @@ ANSI row, expanded'."
     ((and (>= (length raw) 3)
           (string-equal "CP-" raw :end2 3))
      raw)
+    ;; BricsCAD macOS reports "MAC_ROMAN": the spelling-alias table's
+    ;; canonical name ("MAC-ROMAN").
+    ((clautolisp.autolisp-runtime:resolve-encoding-spelling-alias raw)
+     (values (clautolisp.autolisp-runtime:resolve-encoding-spelling-alias raw)))
     ;; Vendor "ANSI_NNNN" → "CP-NNNN".
     ((and (>= (length raw) 5)
           (string-equal "ANSI_" raw :end2 5))
@@ -8649,6 +9692,54 @@ host does the case-insensitive match."
                    (apply #'builtin-vlax-invoke-method obj method args)))))
         (t nil)))))
 
+(defparameter *well-known-activex-methods*
+  '("ACTIVATE" "ADD" "ADD3DFACE" "ADD3DPOLY" "ADDARC" "ADDATTRIBUTE" "ADDBOX"
+    "ADDCIRCLE" "ADDCONE" "ADDCYLINDER" "ADDDIMALIGNED" "ADDDIMANGULAR"
+    "ADDDIMDIAMETRIC" "ADDDIMORDINATE" "ADDDIMRADIAL" "ADDDIMROTATED"
+    "ADDELLIPSE" "ADDHATCH" "ADDITEMS" "ADDLEADER" "ADDLIGHTWEIGHTPOLYLINE"
+    "ADDLINE" "ADDMLINE" "ADDMTEXT" "ADDOBJECT" "ADDPOINT" "ADDPOLYLINE"
+    "ADDRASTER" "ADDRAY" "ADDREGION" "ADDSOLID" "ADDSPHERE" "ADDSPLINE"
+    "ADDTABLE" "ADDTEXT" "ADDTOLERANCE" "ADDVERTEX" "ADDXLINE" "ADDXRECORD"
+    "APPENDINNERLOOP" "APPENDOUTERLOOP" "ARRAYPOLAR" "ARRAYRECTANGULAR"
+    "ATTACHEXTERNALREFERENCE" "AUDITINFO" "BIND" "BOOLEAN" "CLEAR" "CLOSE"
+    "CONVERTTOANONYMOUSBLOCK" "CONVERTTOSTATICBLOCK" "COPY" "COPYOBJECTS"
+    "DELETE" "DETACH" "ENDUNDOMARK" "ERASE" "EVAL" "EVALUATE" "EXPLODE"
+    "EXPORT" "GETATTRIBUTES" "GETBOUNDINGBOX" "GETBULGE"
+    "GETCONSTANTATTRIBUTES" "GETDYNAMICBLOCKPROPERTIES"
+    "GETEXTENSIONDICTIONARY" "GETFONT" "GETINTERFACEOBJECT" "GETNAME"
+    "GETOBJECT" "GETVARIABLE" "GETWIDTH" "GETXDATA" "GETXRECORDDATA"
+    "HANDLETOOBJECT" "HIGHLIGHT" "IMPORT" "INSERTBLOCK" "INTERSECTWITH"
+    "ITEM" "LISTARX" "LOADARX" "LOADDVB" "MIRROR" "MIRROR3D" "MOVE" "NEW"
+    "OBJECTIDTOOBJECT" "OFFSET" "OPEN" "POSTCOMMAND" "PURGEALL" "QUIT"
+    "REGEN" "RELOAD" "REMOVE" "REMOVEITEMS" "ROTATE" "ROTATE3D" "RUNMACRO"
+    "SAVE" "SAVEAS" "SCALEENTITY" "SELECT" "SELECTATPOINT"
+    "SELECTBYPOLYGON" "SELECTONSCREEN" "SENDCOMMAND" "SETBULGE" "SETFONT"
+    "SETRGB" "SETVARIABLE" "SETWIDTH" "SETXDATA" "SETXRECORDDATA"
+    "STARTUNDOMARK" "TRANSFORMBY" "UNLOAD" "UNLOADARX" "UPDATE" "WBLOCK"
+    "ZOOMALL" "ZOOMCENTER" "ZOOMEXTENTS" "ZOOMPICKWINDOW" "ZOOMPREVIOUS"
+    "ZOOMSCALED" "ZOOMWINDOW")
+  "The AutoCAD ActiveX method names (upper case) a VLA-<method> symbol can
+take its value from without being called: the type library defines far
+more, but these are the ones AutoLISP code passes around or tests with
+BOUNDP. A name outside the list still resolves when CALLED.")
+
+(defun resolve-vla-accessor-value (symbol context)
+  "Runtime hook (*RESOLVE-UNBOUND-VARIABLE-HOOK*): the SUBR that is the
+value of an unbound VLA-* SYMBOL after (vl-load-com), as on AutoCAD and
+BricsCAD where (type vla-get-activedocument) is SUBR
+\(vla-accessors-without-symbol-value, measured 2026-12-09). Properties
+\(VLA-GET-x / VLA-PUT-x) always resolve; a method only when it is a
+well-known ActiveX method, so that an unset user variable such as VLA-OBJ
+still reads as nil."
+  (when *com-loaded-p*
+    (let ((name (autolisp-symbol-name symbol)))
+      (when (or (%string-prefix-p "VLA-GET-" name)
+                (%string-prefix-p "VLA-PUT-" name)
+                (and (%string-prefix-p "VLA-" name)
+                     (member (subseq name 4) *well-known-activex-methods*
+                             :test #'string-equal)))
+        (resolve-vla-accessor symbol context)))))
+
 (defun builtin-vlax-property-available-p (vla name)
   (if (host-vlax-property-available-p
        (current-evaluation-host) vla
@@ -9426,10 +10517,24 @@ through cador-snapshot. Callbacks must be autolisp-symbols
 ;;; their own via dcl-runtime install-default-renderer.
 
 (defun builtin-load-dialog (path)
+  ;; (load_dialog "acad") loads acad.dcl: the extension is assumed when
+  ;; omitted -- documented, and measured on AutoCAD 2022 ((load_dialog
+  ;; "acad") -> 1) and BricsCAD V25 / V26 ((load_dialog "image") -> 1).
+  ;; It used to try the LOAD extensions (.vlx .fas .lsp) instead
+  ;; (load-dialog-default-dcl-extension). AutoCAD 2022 also refuses
+  ;; base.dcl, which only holds the definitions every DCL file includes:
+  ;; -1 for it, by name or by path, under the AutoCAD dialects.
   (let* ((value (autolisp-string-value (require-string path "LOAD_DIALOG")))
+         (value (if (filename-extension-present-p (normalize-path-string value))
+                    value
+                    (concatenate 'string value ".dcl")))
          (resolved (resolve-load-pathname value)))
     (cond
       ((null resolved) -1)
+      ((and (%autocad-dialect-p)
+            (string-equal "base" (pathname-name resolved))
+            (string-equal "dcl" (pathname-type resolved)))
+       -1)
       (t (or (dcl-runtime-load-dialog (namestring resolved)) -1)))))
 
 (defun builtin-unload-dialog (id)
@@ -9441,14 +10546,17 @@ through cador-snapshot. Callbacks must be autolisp-symbols
   ;; -> t on success, nil otherwise. The dialog created by this
   ;; call becomes the *active* dialog; subsequent set_tile /
   ;; action_tile / etc. target it implicitly.
+  ;; A handle no source is loaded under, or a dialog the source does not
+  ;; define, is nil (deferred-error-catalogue-system, cases 473 / 474;
+  ;; AutoCAD 2022, BricsCAD V25 / V26 / V27).
   (declare (ignore default-point))
-  (let* ((handle (require-int32 id "NEW_DIALOG"))
-         (dialog-id (dcl-runtime-new-dialog
-                     handle (autolisp-string-value
-                             (require-string name "NEW_DIALOG")))))
-    (when (and action (not (null action)))
-      (dcl-runtime-action-tile dialog-id "" action))
-    (autolisp-true)))
+  (let ((handle (require-int32 id "NEW_DIALOG"))
+        (dialog-name (autolisp-string-value (require-string name "NEW_DIALOG"))))
+    (when (dcl-runtime-source-loaded-p handle dialog-name)
+      (let ((dialog-id (dcl-runtime-new-dialog handle dialog-name)))
+        (when (and action (not (null action)))
+          (dcl-runtime-action-tile dialog-id "" action))
+        (autolisp-true)))))
 
 (defun builtin-start-dialog ()
   ;; (start_dialog) — no arguments. Drives the renderer's run-fn
@@ -9459,7 +10567,9 @@ through cador-snapshot. Callbacks must be autolisp-symbols
     (t (dcl-runtime-start-dialog (current-dialog-id)))))
 
 (defun builtin-done-dialog (&optional status)
-  ;; (done_dialog [STATUS]) — close the active dialog.
+  ;; (done_dialog [STATUS]) — close the active dialog. With none, the
+  ;; products answer the point (0 0) whatever STATUS is (case 477; AutoCAD
+  ;; 2022, BricsCAD V25 / V26 / V27).
   (let ((s (cond
              ((null status) 1)
              ((integerp status) status)
@@ -9467,64 +10577,98 @@ through cador-snapshot. Callbacks must be autolisp-symbols
         (id (current-dialog-id)))
     (cond
       (id (dcl-runtime-done-dialog id s))
-      (t s))))
+      (t (list 0 0)))))
+
+;;; With no active dialog, every tile function answers nil -- before it
+;;; looks at its arguments: (set_tile 1 "y") is nil too -- and so does one
+;;; naming a key the dialog has no tile for (deferred-error-catalogue-system,
+;;; cases 475-483; AutoCAD 2022, BricsCAD V25 / V26 / V27).
+
+(defun %dialog-tile-key (key operator)
+  "The id of the active dialog when it has a tile KEY (a string, checked), or
+NIL when no dialog is active or it has no such tile."
+  (let ((id (current-dialog-id)))
+    (when id
+      (let ((k (autolisp-string-value (require-string key operator))))
+        (and (dcl-runtime-tile-key-p id k) id)))))
 
 (defun builtin-action-tile (key callback)
-  ;; (action_tile KEY CALLBACK-STRING) -> t on success
-  (dcl-runtime-action-tile
-   (require-current-dialog-id "ACTION_TILE")
-   (autolisp-string-value (require-string key "ACTION_TILE"))
-   callback)
-  (autolisp-true))
+  ;; (action_tile KEY CALLBACK-STRING) -> t on success, nil with no dialog
+  (when (current-dialog-id)
+    (dcl-runtime-action-tile
+     (current-dialog-id)
+     (autolisp-string-value (require-string key "ACTION_TILE"))
+     callback)
+    (autolisp-true)))
 
 (defun builtin-set-tile (key value)
-  ;; (set_tile KEY VALUE) -> VALUE
-  (dcl-runtime-set-tile
-   (require-current-dialog-id "SET_TILE")
-   (autolisp-string-value (require-string key "SET_TILE"))
-   (cond
-     ((typep value 'autolisp-string) (autolisp-string-value value))
-     (t (princ-to-string value))))
-  value)
+  ;; (set_tile KEY VALUE) -> VALUE; nil with no dialog or no tile KEY
+  (let ((id (%dialog-tile-key key "SET_TILE")))
+    (when id
+      (dcl-runtime-set-tile
+       id
+       (autolisp-string-value key)
+       (cond
+         ((typep value 'autolisp-string) (autolisp-string-value value))
+         (t (princ-to-string value))))
+      value)))
 
 (defun builtin-get-tile (key)
-  ;; (get_tile KEY) -> string
-  (make-autolisp-string
-   (or (dcl-runtime-get-tile
-        (require-current-dialog-id "GET_TILE")
-        (autolisp-string-value (require-string key "GET_TILE")))
-       "")))
+  ;; (get_tile KEY) -> string; nil with no dialog or no tile KEY
+  (let ((id (%dialog-tile-key key "GET_TILE")))
+    (when id
+      (make-autolisp-string
+       (or (dcl-runtime-get-tile id (autolisp-string-value key)) "")))))
+
+(defun builtin-get-attr (key attribute)
+  ;; (get_attr KEY ATTRIBUTE) -> the DCL attribute's text as the source
+  ;; gives it, "" when there is no dialog, no tile KEY or no such attribute
+  ;; (case 484; BricsCAD V25 / V27 inside a dialog).
+  (let ((id (current-dialog-id)))
+    (make-autolisp-string
+     (or (and id
+              (dcl-runtime-tile-attribute-text
+               id
+               (autolisp-string-value (require-string key "GET_ATTR"))
+               (autolisp-string-value (require-string attribute "GET_ATTR"))))
+         ""))))
 
 (defun builtin-mode-tile (key mode)
   ;; (mode_tile KEY MODE) -> nil
-  (dcl-runtime-mode-tile
-   (require-current-dialog-id "MODE_TILE")
-   (autolisp-string-value (require-string key "MODE_TILE"))
-   (require-int32 mode "MODE_TILE"))
+  (when (current-dialog-id)
+    (dcl-runtime-mode-tile
+     (current-dialog-id)
+     (autolisp-string-value (require-string key "MODE_TILE"))
+     (require-int32 mode "MODE_TILE")))
   nil)
 
 (defun builtin-client-data-tile (key &optional value)
   ;; (client_data_tile KEY [VALUE])
-  (let ((id (require-current-dialog-id "CLIENT_DATA_TILE"))
-        (k (autolisp-string-value (require-string key "CLIENT_DATA_TILE"))))
-    (cond
-      (value (dcl-runtime-set-client-data id k value))
-      (t (dcl-runtime-client-data id k)))))
+  ;; nil with no dialog (BricsCAD V25 / V27)
+  (let ((id (current-dialog-id)))
+    (when id
+      (let ((k (autolisp-string-value (require-string key "CLIENT_DATA_TILE"))))
+        (cond
+          (value (dcl-runtime-set-client-data id k value))
+          (t (dcl-runtime-client-data id k)))))))
 
 (defun builtin-dimx-tile (key)
-  ;; (dimx_tile KEY) -> integer width. Headless: fixed value.
+  ;; (dimx_tile KEY) -> integer width. Headless: fixed value; 0 with no
+  ;; dialog (BricsCAD V25 / V27).
   (declare (ignore key))
-  100)
+  (if (current-dialog-id) 100 0))
 
 (defun builtin-dimy-tile (key)
   (declare (ignore key))
-  20)
+  (if (current-dialog-id) 20 0))
 
 (defun builtin-start-image (key)
   ;; (start_image KEY) — open an image-paint batch on KEY.
-  (let ((k (autolisp-string-value (require-string key "START_IMAGE"))))
-    (dcl-runtime-start-image k)
-    (autolisp-true)))
+  ;; nil with no dialog (BricsCAD V25 / V27)
+  (when (current-dialog-id)
+    (let ((k (autolisp-string-value (require-string key "START_IMAGE"))))
+      (dcl-runtime-start-image k)
+      (autolisp-true))))
 
 (defun builtin-end-image ()
   (dcl-runtime-end-image)
@@ -9561,21 +10705,25 @@ through cador-snapshot. Callbacks must be autolisp-symbols
   ;; (start_list KEY [OPERATION [INDEX]])
   ;; OPERATION: 1 = change one item at INDEX; 2 = append;
   ;; 3 = clear and replace (default).
-  (let ((k (autolisp-string-value (require-string key "START_LIST")))
+  ;; nil with no dialog or no tile KEY (case 479)
+  (let ((k (and (%dialog-tile-key key "START_LIST") (autolisp-string-value key)))
         (op (cond ((null operation) 3)
                   ((integerp operation) operation)
                   (t (require-int32 operation "START_LIST"))))
         (idx (cond ((null index) 0)
                    ((integerp index) index)
                    (t (require-int32 index "START_LIST")))))
-    (dcl-runtime-start-list k op idx)
-    (make-autolisp-string k)))
+    (when k
+      (dcl-runtime-start-list k op idx)
+      (make-autolisp-string k))))
 
 (defun builtin-add-list (text)
-  ;; (add_list STRING) -> STRING
+  ;; (add_list STRING) -> STRING; nil outside a start_list ... end_list
+  ;; batch (case 480)
   (let ((s (autolisp-string-value (require-string text "ADD_LIST"))))
-    (dcl-runtime-add-list s)
-    (make-autolisp-string s)))
+    (when (dcl-runtime-list-operation-p)
+      (dcl-runtime-add-list s)
+      (make-autolisp-string s))))
 
 (defun builtin-end-list ()
   (dcl-runtime-end-list)
@@ -10056,11 +11204,28 @@ the caller can fall back to a placeholder triple)."
   ;; spaces, chosen by the dialect's product. 41 is the width factor. This
   ;; used to be ((0 0 0) (0.6 x height x length, height 0)) for any string.
   (require-proper-list entity-list "TEXTBOX")
+  ;; (textbox nil) is an error on AutoCAD 2022 and BricsCAD V25 / V26 (error
+  ;; catalogue case 281), not an empty box.
+  (when (null entity-list)
+    (signal-builtin-argument-error
+     :invalid-list-argument
+     "TEXTBOX"
+     "TEXTBOX expects an entity definition list, got nil."))
   (flet ((group (code default)
            (let ((pair (assoc code entity-list)))
              (if (and pair (numberp (cdr pair)))
                  (coerce (cdr pair) 'double-float)
-                 default))))
+                 default)))
+         ;; With no 40 group the height is TEXTSIZE: on BricsCAD V27.1.07
+         ;; en_US / V27.1.05 fr_FR (2026-12-13) the box of "a" doubles when
+         ;; TEXTSIZE goes from 2.5 to 5.0, and with TEXTSIZE 2.5 it is AutoCAD
+         ;; 2022's and BricsCAD V26's value (error catalogue case 282). 1.0
+         ;; without a host that answers TEXTSIZE.
+         (default-height ()
+           (let ((size (ignore-errors (host-getvar (current-evaluation-host) "TEXTSIZE"))))
+             (if (and (realp size) (plusp size))
+                 (coerce size 'double-float)
+                 1.0d0))))
     (let* ((text-pair (assoc 1 entity-list))
            (text (if (and text-pair (typep (cdr text-pair) 'autolisp-string))
                      (autolisp-string-value (cdr text-pair))
@@ -10071,7 +11236,7 @@ the caller can fall back to a placeholder triple)."
                                          dialect)))))
       (multiple-value-bind (x0 y0 x1 y1)
           (clautolisp.autolisp-runtime:text-ink-box
-           text (group 40 1.0d0) :width-factor (group 41 1.0d0) :bricscad bricscad)
+           text (group 40 (default-height)) :width-factor (group 41 1.0d0) :bricscad bricscad)
         (list (list x0 y0 0.0d0)
               (list x1 y1 0.0d0))))))
 
@@ -10198,13 +11363,27 @@ later M3 (vector math) functions can pick it up from one place.")
 
 ;;; ---- Nth shortcuts (VLE-NTH0..NTH9, PUT-NTH, SUBST-NTH, REMOVE-NTH)
 
+(defun require-vle-list (lst operator-name)
+  "Signal BricsCAD's VLE argument error unless LST is a non-empty proper list.
+;;; Vendor: BricsCAD V26 and V25: (vle-nth0 nil) is \"bad argument type <NIL>
+;;;   ; expected <LIST> at [vle-nth0]\" (vle-extension-documented-examples,
+;;;   measured 2026-12-09); the vle-extension.lsp emulation also stops on NIL."
+  (unless (and (consp lst) (proper-list-p lst))
+    (signal-builtin-argument-error
+     :invalid-proper-list-argument
+     (string-upcase operator-name)
+     "bad argument type <~A> ; expected <LIST> at [~A]"
+     (if (null lst) "NIL" (autolisp-string-value (builtin-vl-prin1-to-string lst)))
+     operator-name))
+  lst)
+
 (defmacro define-vle-nth-shortcut (n)
   "Emit (defun builtin-vle-nthN (lst) (nth N lst)) so VLE-NTH0
 through VLE-NTH9 share a single source spec without 10 hand-
 written copies. Body matches the spec: 0-based index, returns
 the element at position N or NIL if shorter."
   `(defun ,(intern (format nil "BUILTIN-VLE-NTH~D" n)) (lst)
-     (require-proper-list lst ,(format nil "VLE-NTH~D" n))
+     (require-vle-list lst ,(format nil "vle-nth~D" n))
      (nth ,n lst)))
 
 (define-vle-nth-shortcut 0)
@@ -10293,31 +11472,35 @@ the element at position N or NIL if shorter."
   (butlast lst))
 
 (defun builtin-vle-list-split (lst item)
-  ;; (vle-list-split lst item) — split LST at ITEM and return both
-  ;; parts. We interpret the result as a 2-list (head tail), with
-  ;; ITEM dropped at the split point.
-  ;;
-  ;;; SPEC-UNCERTAIN: result shape (head tail) vs (head . tail);
-  ;;;   whether the splitter item lands in head, in tail, or is
-  ;;;   dropped; behaviour when ITEM not present. Probe queued in
-  ;;;   deferred-spec-research.issue.
+  ;; (vle-list-split lst item) — split LST at ITEM and return the
+  ;; 2-list (head tail), where TAIL starts with ITEM.
+  ;;; Vendor: BricsCAD V26 / V25 (vle-extension-documented-examples,
+  ;;;   2026-12-09; probe-results/bricscad/macos/20261024T201604Z):
+  ;;;   (vle-list-split '(1 2 3 4 5) 3) -> ((1 2) (3 4 5)),
+  ;;;   (vle-list-split '(a b c) 'a) -> (nil (A B C)); not present ->
+  ;;;   ((a b c) nil). The splitter heads the tail.
   (require-proper-list lst "VLE-LIST-SPLIT")
   (let ((tail (member-if (lambda (e) (autolisp-value= e item)) lst)))
     (cond
       ((null tail) (list lst nil))   ; not found
-      (t (list (ldiff lst tail) (rest tail))))))
+      (t (list (ldiff lst tail) tail)))))
 
 (defun builtin-vle-sublist (lst start-idx nritems)
   ;; (vle-sublist lst startidx nritems) — return NRITEMS items
   ;; from LST starting at STARTIDX (0-based). Clamps to list end.
+  ;;; Vendor: BricsCAD V26 / V25 and the vle-extension.lsp documentation
+  ;;;   (vle-extension-documented-examples, 2026-12-09): a negative STARTIDX
+  ;;;   counts as 0 ((vle-sublist '(1 2 3 4 5 6 7) -5 2) -> (1 2)); a
+  ;;;   negative NRITEMS takes every item after STARTIDX
+  ;;;   ((vle-sublist '(1 2 3 4 5 6 7) 2 -1) -> (3 4 5 6 7)).
   (require-proper-list lst "VLE-SUBLIST")
-  (let* ((s (require-int32 start-idx "VLE-SUBLIST"))
+  (let* ((s (max 0 (require-int32 start-idx "VLE-SUBLIST")))
          (n (require-int32 nritems   "VLE-SUBLIST"))
          (len (length lst)))
     (cond
-      ((or (minusp s) (>= s len) (not (plusp n))) nil)
-      (t (let ((end (min (+ s n) len)))
-           (subseq lst s end))))))
+      ((or (>= s len) (zerop n)) nil)
+      ((minusp n) (subseq lst s))
+      (t (subseq lst s (min (+ s n) len))))))
 
 ;;; ---- Set-style list ops (LIST-DIFF, LIST-INTERSECT, LIST-SUBTRACT, LIST-UNION)
 
@@ -10341,12 +11524,17 @@ deciding membership."
                      lst2)))
 
 (defun builtin-vle-list-intersect (lst1 lst2)
-  ;; (vle-list-intersect lst1 lst2) — items in both lists.
+  ;; (vle-list-intersect lst1 lst2) — items in both lists, each once,
+  ;; in LST1's order.
+  ;;; Vendor: BricsCAD V26 / V25: (vle-list-intersect '(1 1 2 3) '(1 3 3))
+  ;;;   -> (1 3) (vle-extension-documented-examples, 2026-12-09).
   (require-proper-list lst1 "VLE-LIST-INTERSECT")
   (require-proper-list lst2 "VLE-LIST-INTERSECT")
-  (remove-if-not (lambda (x)
-                   (some (lambda (y) (autolisp-list-equal x y)) lst2))
-                 lst1))
+  (let ((result '()))
+    (dolist (x lst1 (nreverse result))
+      (when (and (some (lambda (y) (autolisp-list-equal x y)) lst2)
+                 (notany (lambda (y) (autolisp-list-equal x y)) result))
+        (push x result)))))
 
 (defun builtin-vle-list-subtract (lst1 lst2)
   ;; (vle-list-subtract lst1 lst2) — set difference LST1 - LST2.
@@ -10405,9 +11593,12 @@ deciding membership."
 
 ;;; ---- Other list helpers (APPEND, MEMBER, SEARCH)
 
-(defun builtin-vle-append (&rest lists)
-  ;; (vle-append . lists) — same as APPEND.
-  (apply #'append lists))
+(defun builtin-vle-append (lst item)
+  ;; (vle-append lst item) — "replacement for (append lst (list item))".
+  ;;; Vendor: BricsCAD V26 / V25: (vle-append '(1 2 3) '(4 5 6)) ->
+  ;;;   (1 2 3 (4 5 6)) (vle-extension-documented-examples, 2026-12-09).
+  (require-proper-list lst "VLE-APPEND")
+  (append lst (list item)))
 
 (defun builtin-vle-member (item lst)
   ;; (vle-member item lst) — T when LST contains ITEM, else nil.
@@ -10440,7 +11631,7 @@ table -- which it was, on every predicate and every relational operator."
   (autolisp-true-symbol))
 
 (defun builtin-vle-integerp (x)
-  (if (typep x '(signed-byte 32)) (autolisp-true) nil))
+  (if (typep x '(signed-byte 64)) (autolisp-true) nil))
 
 (defun builtin-vle-realp (x)
   (if (typep x 'double-float) (autolisp-true) nil))
@@ -10502,24 +11693,45 @@ contract: AutoCAD's 32-bit integer wrap."
   (let ((n (require-number x "VLE-FLOOR")))
     (floor n)))
 
+(defun round-half-away-from-zero (n)
+  "The integer nearest N, ties away from zero (2.5 -> 3, -2.5 -> -3)."
+  (if (minusp n)
+      (- (floor (+ (- n) 1/2)))
+      (floor (+ n 1/2))))
+
 (defun builtin-vle-round (x)
+  ;;; Vendor: BricsCAD V26 / V25: (vle-round 2.5) -> 3, (vle-round -2.5) -> -3,
+  ;;;   ties away from zero, not CL's ties-to-even
+  ;;;   (vle-extension-documented-examples, 2026-12-09).
   (let ((n (require-number x "VLE-ROUND")))
-    (round n)))
+    (round-half-away-from-zero n)))
 
 (defun builtin-vle-roundto (x digits)
-  ;; (vle-roundto x digits) — round to DIGITS decimal places.
+  ;; (vle-roundto x digits) — round to DIGITS decimal places, ties away
+  ;; from zero as VLE-ROUND.
   (let* ((n (coerce (require-number x "VLE-ROUNDTO") 'double-float))
          (d (require-int32 digits "VLE-ROUNDTO"))
          (factor (expt 10.0d0 d)))
-    (/ (coerce (round (* n factor)) 'double-float) factor)))
+    (/ (coerce (round-half-away-from-zero (* n factor)) 'double-float) factor)))
 
 (defun builtin-vle-atoi32 (numstr)
   ;; (vle-atoi32 numstr) — parse string to 32-bit signed int.
   ;; Truncates 64-bit values to 32-bit (matching the BricsCAD
   ;; contract for x64 builds).
+  ;;; Vendor: BricsCAD on Windows (V25.2.05, V27.1.05, V27.1.07)
+  ;;;   SATURATES instead: (vle-atoi32 "2684354560") and (vle-atoi32
+  ;;;   "4294967295") are 2147483647, where V26 macOS and the Bricsys
+  ;;;   documentation wrap to -1610612736 (vle-extension-documented-examples,
+  ;;;   2026-12-09; probe-int64 on V27, 2026-12-10). Feature :vle-atoi32-wraps.
   (let* ((s (autolisp-string-value (require-string numstr "VLE-ATOI32")))
-         (parsed (or (ignore-errors (parse-integer s :junk-allowed t)) 0)))
-    (clamp-to-int32 parsed)))
+         (parsed (or (ignore-errors (parse-integer s :junk-allowed t)) 0))
+         (dialect (ignore-errors (current-evaluation-dialect))))
+    (if (and dialect
+             (eq :bricscad (ignore-errors
+                            (clautolisp.autolisp-reader:autolisp-dialect-product dialect)))
+             (not (clautolisp.autolisp-reader:dialect-feature-for dialect :vle-atoi32-wraps)))
+        (max (- (ash 1 31)) (min (1- (ash 1 31)) parsed))
+        (clamp-to-int32 parsed))))
 
 (defun builtin-vle-itoa32 (intval)
   ;; (vle-itoa32 intval) — render integer in 32-bit form.
@@ -10765,16 +11977,16 @@ when the input is zero-length under TOL."
 (defun builtin-vle-vector-getucs (normal)
   ;; AutoCAD's "Arbitrary Axis Algorithm" — given a Z-axis (NORMAL),
   ;; return the (X-axis Y-axis) basis pair that defines the
-  ;; entity's OCS / UCS.
-  ;;
-  ;;; SPEC-UNCERTAIN: orientation when normal == ±world-Z (the
-  ;;;   algorithm has a 1/64 threshold; we match Autodesk's
-  ;;;   documented formula but haven't probe-validated against a
-  ;;;   real CAD). Queued in deferred-spec-research.issue.
+  ;; entity's OCS / UCS. The 1/64 threshold, the orientation at
+  ;; +/- world-Z, near-Z, the world axes, a diagonal and a non-unit
+  ;; normal all give BricsCAD's basis (probe-getucs.lsp, V25 Windows and
+  ;; V26 macOS, 2026-12-10; vle-extension-vendor-divergences). The zero
+  ;; normal has no basis: BricsCAD answers two zero vectors.
   (multiple-value-bind (nx ny nz) (coerce-vec3 normal "VLE-VECTOR-GETUCS")
     (multiple-value-bind (unx uny unz) (vec3-normalize nx ny nz)
       (when (null unx)
-        (return-from builtin-vle-vector-getucs nil))
+        (return-from builtin-vle-vector-getucs
+          (list (list 0.0d0 0.0d0 0.0d0) (list 0.0d0 0.0d0 0.0d0))))
       (let* ((threshold (/ 1.0d0 64.0d0))
              ;; Reference up: world-Y if normal is near vertical,
              ;; otherwise world-Z.
@@ -10944,77 +12156,47 @@ when the input is zero-length under TOL."
 ;;; table is vendor-validated (entry queued in
 ;;; deferred-spec-research.issue § VLE-ACI2RGB).
 
-(defparameter *aci-base-palette*
-  ;; (INDEX R G B)
-  '((0   0   0   0)      ; ByBlock — black on paint
-    (1   255 0   0)      ; red
-    (2   255 255 0)      ; yellow
-    (3   0   255 0)      ; green
-    (4   0   255 255)    ; cyan
-    (5   0   0   255)    ; blue
-    (6   255 0   255)    ; magenta
-    (7   255 255 255)    ; white (or black on a white background)
-    (8   128 128 128)    ; dark grey
-    (9   192 192 192)    ; light grey
-    (250 51  51  51)     ; grey ramp
-    (251 91  91  91)
-    (252 132 132 132)
-    (253 173 173 173)
-    (254 214 214 214)
-    (255 255 255 255))
-  "Well-defined entries of the AutoCAD ACI palette. Indices 10-249
-are the algorithmic hue ring and are not yet covered — see
-deferred-spec-research.issue § VLE-ACI2RGB.")
-
-(defun aci-palette-lookup (index)
-  "Return the (R G B) triple for INDEX, or NIL when INDEX is in
-the un-tabulated 10-249 range."
-  (let ((row (assoc index *aci-base-palette*)))
-    (and row (rest row))))
-
 (defun builtin-vle-aci2rgb (color)
-  ;; (vle-aci2rgb color) -> (R G B) list, or NIL for indices we
-  ;; haven't tabulated yet (10-249).
-  ;;
-  ;;; SPEC-UNCERTAIN: ACI 10-249 range. We return NIL there until
-  ;;;   the full 256-entry palette is checked-in. Probe queued in
-  ;;;   deferred-spec-research.issue § VLE-ACI2RGB.
+  ;; (vle-aci2rgb color) -> (R G B) list, NIL out of 0..255.
+  ;;; Vendor: the 10-249 hue ring follows ACI-HUE-RING-RGB, checked against
+  ;;;   BricsCAD V26 samples and the vle-extension.lsp documentation
+  ;;;   ((vle-aci2rgb 128) -> (0 76 57)); vle-extension-vendor-divergences.
   (let* ((idx (require-int32 color "VLE-ACI2RGB"))
          (rgb (aci-palette-lookup idx)))
     (and rgb (list (nth 0 rgb) (nth 1 rgb) (nth 2 rgb)))))
 
-(defun builtin-vle-rgb2aci (rgb)
-  ;; (vle-rgb2aci rgb) — find the nearest ACI index for the given
-  ;; RGB. Spec is loose on the argument shape (single 24-bit
-  ;; integer vs 3 separate values); we accept the most common
-  ;; in-practice form: a 3-element list (R G B), each 0-255.
-  ;;
-  ;;; SPEC-UNCERTAIN: argument shape. Spec arguments list mentions
-  ;;;   both "an integer specifying the RGB value" and three
-  ;;;   separate red/green/blue ints. We accept the list form.
-  ;;;   Probe queued in deferred-spec-research.issue § VLE-RGB2ACI.
-  (require-proper-list rgb "VLE-RGB2ACI")
-  (unless (= 3 (length rgb))
-    (signal-builtin-argument-error
-     :invalid-rgb "VLE-RGB2ACI"
-     "VLE-RGB2ACI expects a 3-element (R G B) list, got ~D-element list."
-     (length rgb)))
-  (let* ((r (require-int32 (nth 0 rgb) "VLE-RGB2ACI"))
-         (g (require-int32 (nth 1 rgb) "VLE-RGB2ACI"))
-         (b (require-int32 (nth 2 rgb) "VLE-RGB2ACI"))
-         (best-idx nil)
-         (best-d2 nil))
-    (dolist (row *aci-base-palette*)
-      (let* ((idx (first row))
-             (rr  (second row))
-             (gg  (third row))
-             (bb  (fourth row))
-             (d2  (+ (expt (- r rr) 2)
-                     (expt (- g gg) 2)
-                     (expt (- b bb) 2))))
-        (when (or (null best-d2) (< d2 best-d2))
-          (setf best-d2 d2  best-idx idx))))
-    (or best-idx 7)))
+(defun builtin-vle-rgb2aci (rgb &optional (green nil green-p) (blue nil blue-p))
+  ;; (vle-rgb2aci rgb) / (vle-rgb2aci red green blue) — the nearest ACI
+  ;; index (1..255) for a colour.
+  ;;; Vendor: BricsCAD V26 accepts a packed integer (red in the low byte:
+  ;;;   (vle-rgb2aci 255) -> 1) and three integers ((vle-rgb2aci 255 0 0)
+  ;;;   -> 1, documented (vle-rgb2aci 0 76 57) -> 128), and rejects the
+  ;;;   (R G B) list (probe-vle.lsp, B2 2026-10-24). clautolisp keeps the
+  ;;;   list form as a lenient extension, since earlier clautolisp code
+  ;;;   uses it; vle-extension-vendor-divergences.
+  (multiple-value-bind (r g b)
+      (cond
+        ((or green-p blue-p)
+         (unless (and green-p blue-p)
+           (signal-builtin-argument-error
+            :wrong-number-of-arguments "VLE-RGB2ACI"
+            "too few arguments: VLE-RGB2ACI takes 1 or 3 arguments"))
+         (values (require-int32 rgb "VLE-RGB2ACI")
+                 (require-int32 green "VLE-RGB2ACI")
+                 (require-int32 blue "VLE-RGB2ACI")))
+        ((integerp rgb)
+         (values (ldb (byte 8 0) rgb) (ldb (byte 8 8) rgb) (ldb (byte 8 16) rgb)))
+        (t
+         (require-proper-list rgb "VLE-RGB2ACI")
+         (unless (= 3 (length rgb))
+           (signal-builtin-argument-error
+            :invalid-rgb "VLE-RGB2ACI"
+            "VLE-RGB2ACI expects a 3-element (R G B) list, got ~D-element list."
+            (length rgb)))
+         (values (require-int32 (nth 0 rgb) "VLE-RGB2ACI")
+                 (require-int32 (nth 1 rgb) "VLE-RGB2ACI")
+                 (require-int32 (nth 2 rgb) "VLE-RGB2ACI"))))
+    (aci-nearest-index r g b)))
 
 ;;; ---- Misc ----
 
@@ -11117,8 +12299,29 @@ into the argv list uiop:run-program wants."
 (defun builtin-vle-ename-valid (ename) (declare (ignore ename)) nil)
 ;;; STUB: VLE-END-TRANSACTION — needs transaction manager.
 (defun builtin-vle-end-transaction () nil)
-;;; STUB: VLE-ENTGET — needs entity DB.
-(defun builtin-vle-entget (ename) (declare (ignore ename)) nil)
+;;; VLE-ENTGET (code ename): the value of ENAME's first group CODE, i.e.
+;;; (cdr (assoc code (entget ename))) -- measured on BricsCAD V27.1.07
+;;; (probe-vle-entget.lsp, 2026-12-10; the V26 DevRef catalogue's
+;;; (vle-entget ename) is wrong). CODE is an integer, or a real taken as
+;;; one ((vle-entget 8.0 e) is the layer); ENAME an entity name (NIL or a
+;;; VLA-object is a bad argument). An absent code, or a deleted entity,
+;;; answers NIL. VLE-ENTGETOLD is the same function.
+(defun builtin-vle-entget (code ename)
+  (unless (realp code)
+    (signal-builtin-argument-error
+     :invalid-integer-argument "VLE-ENTGET"
+     "VLE-ENTGET expects an integer group code, got ~S." code))
+  (let ((data (host-entget (current-evaluation-host)
+                           (require-ename ename "VLE-ENTGET")
+                           nil)))
+    (let ((pair (assoc code data
+                       :test (lambda (wanted key) (and (realp key) (= wanted key))))))
+      (cond (pair (cdr pair))
+            ;; A ByLayer colour has no 62 group in ENTGET, but BricsCAD's
+            ;; vle-entget answers 256 (measured on a LINE). The other
+            ;; defaulted groups (6, 370, 48 ...) were not measured.
+            ((and data (= code 62)) 256)
+            (t nil)))))
 ;;; STUB: VLE-ENTGET-M — multi-entity entget; needs entity DB.
 (defun builtin-vle-entget-m (enames) (declare (ignore enames)) nil)
 ;;; STUB: VLE-ENTGET-MASSOC — entget + cadrassoc combo.
@@ -11129,8 +12332,6 @@ into the argv list uiop:run-program wants."
 (defun builtin-vle-entmod-m (datas) (declare (ignore datas)) nil)
 ;;; STUB: VLE-EXTENSIONS-ACTIVE — BricsCAD VLE-loaded flag. T (we register the names).
 (defun builtin-vle-extensions-active () (autolisp-true))
-;;; STUB: VLE-GETGEOMEXTENTS — needs entity DB.
-(defun builtin-vle-getgeomextents (ename) (declare (ignore ename)) nil)
 ;;; STUB: VLE-HIDEPROMPTMENU — interactive UI menu; no-op in headless.
 (defun builtin-vle-hidepromptmenu () nil)
 ;;; STUB: VLE-SHOWPROMPTMENU — interactive UI menu; no-op in headless.
@@ -11141,8 +12342,20 @@ into the argv list uiop:run-program wants."
 (defun builtin-vle-licenselevel () (make-autolisp-string "FULL"))
 ;;; STUB: VLE-LISPINSTALL — BricsCAD install path.
 (defun builtin-vle-lispinstall () (make-autolisp-string ""))
-;;; STUB: VLE-LISPVERSION — VLE library version string.
-(defun builtin-vle-lispversion () (make-autolisp-string "0.0"))
+;;; VLE-LISPVERSION — the LispEx version: "NN.0 (x64)" for BricsCAD VNN
+;;; (\"25.0 (x64)\" V25 Windows, \"26.0 (x64)\" V26 macOS, \"27.0 (x64)\"
+;;; V27 Windows -- probe-int64, 2026-12-10); "0.0" outside a BricsCAD
+;;; dialect with a version.
+(defun builtin-vle-lispversion ()
+  (let* ((dialect (ignore-errors (current-evaluation-dialect)))
+         (version (and dialect
+                       (eq :bricscad (ignore-errors
+                                      (clautolisp.autolisp-reader:autolisp-dialect-product dialect)))
+                       (ignore-errors
+                        (clautolisp.autolisp-reader:autolisp-dialect-version dialect)))))
+    (make-autolisp-string (if (integerp version)
+                              (format nil "~D.0 (x64)" version)
+                              "0.0"))))
 ;;; STUB: VLE-NTH<X> — spec entry is the template that VLE-NTH0..NTH9 instantiate; no callable function under that exact name. Registered as a no-op so boundp probes succeed.
 (defun builtin-vle-nth<x> (&rest _) (declare (ignore _)) nil)
 ;;; STUB: VLE-SAFEARRAY->LIST — needs SAFEARRAY (no COM in clautolisp).
@@ -11151,8 +12364,30 @@ into the argv list uiop:run-program wants."
 (defun builtin-vle-selectionset->list (ss) (declare (ignore ss)) nil)
 ;;; STUB: VLE-START-TRANSACTION — needs transaction manager.
 (defun builtin-vle-start-transaction () nil)
-;;; STUB: VLE-SUNID — Bricsys sun-ID generator; returns a placeholder integer.
-(defun builtin-vle-sunid () 0)
+(defun builtin-vle-sunid ()
+  ;; (vle-sunid) -> the ENAME of the drawing's sun, or NIL.
+  ;;; Vendor: documented range "ENAME or NIL"; BricsCAD V26 returns the
+  ;;;   sun's ENAME. clautolisp has no sun object, so NIL (it returned 0,
+  ;;;   which SunStudy.lsp passed to entget); vle-extension-documented-examples.
+  nil)
+
+(defun builtin-vle-filename (path)
+  ;; (vle-filename path) -> the file name part of PATH (with extension).
+  ;;; Vendor: BricsCAD V26 macOS: (vle-filename "/tmp/TestFile.log") ->
+  ;;;   "TestFile.log", and a Windows path is returned unchanged since only
+  ;;;   / separates there; documented (Windows) "C:\\Example\\TestFile.log"
+  ;;;   -> "TestFile.log". Absent from V25 (operator-versions.lisp).
+  ;;;   vle-extension-documented-examples, 2026-12-09.
+  (let* ((s (autolisp-string-value (require-string path "VLE-FILENAME")))
+         (windows (let ((dialect (ignore-errors (current-evaluation-dialect))))
+                    (if (and dialect
+                             (ignore-errors
+                              (clautolisp.autolisp-reader:autolisp-dialect-platform dialect)))
+                        (eq :windows (clautolisp.autolisp-reader:autolisp-dialect-platform dialect))
+                        (uiop:os-windows-p))))
+         (cut (position-if (lambda (c) (or (char= c #\/) (and windows (char= c #\\))))
+                           s :from-end t)))
+    (make-autolisp-string (if cut (subseq s (1+ cut)) s))))
 ;;; STUB: VLE-TABLE-LIST — needs CAD symbol-table store.
 (defun builtin-vle-table-list (name) (declare (ignore name)) nil)
 ;;; STUB: VLE-TABLE-LIST-ALL — needs CAD symbol-table store.
@@ -11818,8 +13053,22 @@ under it. A list of strings, nil when the key is absent or empty."
       (if (eq :host-not-supported (autolisp-runtime-error-code condition))
           nil
           (error condition)))))
-(defun builtin-vl-acad-defun   (sym ns) (declare (ignore sym ns)) (autolisp-true))
-(defun builtin-vl-acad-undefun (sym ns) (declare (ignore sym ns)) (autolisp-true))
+;;; VL-ACAD-DEFUN / VL-ACAD-UNDEFUN take ONE argument, the function's name
+;;; (Autodesk documents (vl-acad-defun 'symbol)). Measured on BricsCAD
+;;; V27.1.07 en_US (2026-12-13): a symbol -- defined or not --, a string and
+;;; nil give T, a number nil, and zero or two arguments are "too few / too
+;;; many arguments"; the function stays callable. AutoCAD 2022 answered 2095
+;;; for an undefined symbol (error catalogue case 228); clautolisp answers
+;;; BricsCAD's T under every dialect (deferred-error-catalogue-system). They
+;;; used to require a second argument, so any documented call was an error.
+(defun %vl-acad-defun-name-p (object)
+  (or (null object)
+      (typep object 'autolisp-symbol)
+      (typep object 'autolisp-string)))
+(defun builtin-vl-acad-defun (sym)
+  (if (%vl-acad-defun-name-p sym) (autolisp-true) nil))
+(defun builtin-vl-acad-undefun (sym)
+  (if (%vl-acad-defun-name-p sym) (autolisp-true) nil))
 (defun builtin-vl-get-resource (name)   (declare (ignore name)) nil)
 (defun builtin-vl-getgeomextents (ename) (declare (ignore ename)) nil)
 (defun builtin-vl-hidepromptmenu  () (autolisp-true))
@@ -12091,8 +13340,9 @@ stub. Used by CORE-BUILTINS to bulk-install the M6 inventory."
     ;; picking).
     "NENTSEL" "NENTSELP"
     "SSNAMEX"
-    ;; DCL dialogs / tiles (3)
-    "GET_ATTR" "INIT_DIALOG" "REDRAW_DIALOG"
+    ;; DCL dialogs / tiles (2)
+    ;; GET_ATTR is real (BUILTIN-GET-ATTR).
+    "INIT_DIALOG" "REDRAW_DIALOG"
     ;; Graphics primitives (GR*) (7)
     ;; GRREAD is no longer a nil stub — it has a real keyboard (code 2)
     ;; implementation (see builtin-grread / host-grread on cador).
@@ -12105,6 +13355,211 @@ stub. Used by CORE-BUILTINS to bulk-install the M6 inventory."
     "INITCOMMANDVERSION" "OSNAP")
   "Names registered as nil-returning M6 stubs. See *m6-stub-names*'s
 docstring above the def for the upgrade-path reference.")
+
+;;; --- BricsCAD predefined operators clautolisp lacked ------------------------
+;;;
+;;; deferred-bricscad-predefined-operators-missing: every one of these was
+;;; measured on BricsCAD V27.1.07 Windows (probes/sources/probe-vle-more.lsp,
+;;; 2026-12-10). Several are other names for an existing VLE-* function --
+;;; BricsCAD's own error messages name the function they delegate to
+;;; ("... at [vle-member]" for VLE-FIND) -- and are registered as such.
+
+(defun builtin-vle-set-cassoc (key alist value)
+  "(vle-set-cassoc key lst val): a COPY of LST where every pair whose car is
+KEY has VAL as its cdr; LST itself is unchanged, and a missing KEY returns
+the copy as it was."
+  (require-proper-list alist "VLE-SET-CASSOC")
+  (mapcar (lambda (pair)
+            (if (and (consp pair) (autolisp-value= (car pair) key))
+                (cons (car pair) value)
+                pair))
+          alist))
+
+;;; VL-SYSVAR-LIST / VL-SYSVAR-P / VL-SYSVAR-READ-ONLY-P (BricsCAD V26+).
+
+(defun %sysvar-designator-name (object operator-name)
+  "The upcased name a VL-SYSVAR-* argument designates: a string or a symbol;
+anything else is a bad argument (`expected <STRING>')."
+  (string-upcase
+   (cond ((typep object 'autolisp-symbol) (autolisp-symbol-name object))
+         (t (autolisp-string-value (require-string object operator-name))))))
+
+(defun %bricscad-sysvar-name< (a b)
+  "BricsCAD's VL-SYSVAR-LIST order: by character code, except that `_' sorts
+between the digits and the letters (\"3DOSMODE\" \"_LINFO\" \"ACADVER\",
+\"RASTERPREVIEW\" \"RE_INIT\" \"REALWORLDSCALE\")."
+  (flet ((key (s) (substitute #\: #\_ s)))
+    (string< (key a) (key b))))
+
+(defun builtin-vl-sysvar-list ()
+  "The names of every system variable, upcased, in BricsCAD's order."
+  (mapcar #'make-autolisp-string
+          (sort (copy-list (host-sysvar-names (current-evaluation-host)))
+                #'%bricscad-sysvar-name<)))
+
+(defun builtin-vl-sysvar-p (name)
+  (if (host-sysvar-access (current-evaluation-host)
+                          (%sysvar-designator-name name "VL-SYSVAR-P"))
+      (autolisp-true)
+      nil))
+
+(defun builtin-vl-sysvar-read-only-p (name)
+  "T for a read-only system variable; NIL for a writable one AND for an
+unknown name, as on BricsCAD."
+  (if (eq :read-only
+          (host-sysvar-access (current-evaluation-host)
+                              (%sysvar-designator-name name "VL-SYSVAR-READ-ONLY-P")))
+      (autolisp-true)
+      nil))
+
+;;; VLE-GETBOUNDINGBOX: the entity's ((minx miny minz) (maxx maxy maxz)) box,
+;;; the box GetBoundingBox gives. An entity name only (a VLA-object is a bad
+;;; argument); NIL answers the empty box ((1e80 1e80 1e80) (-1e80 -1e80
+;;; -1e80)), as on BricsCAD.
+
+(defun builtin-vle-getboundingbox (ename)
+  (if (null ename)
+      (list (list 1d80 1d80 1d80) (list -1d80 -1d80 -1d80))
+      (let* ((host (current-evaluation-host))
+             (vla (host-vlax-ename->vla-object
+                   host (require-ename ename "VLE-GETBOUNDINGBOX")))
+             (box (host-vlax-invoke-method host vla "GetBoundingBox" '())))
+        (and (consp box)
+             (mapcar (lambda (point)
+                       (mapcar (lambda (c) (coerce c 'double-float)) point))
+                     box)))))
+
+;;; VL-UCS-WORLD / VL-UCS-PREVIOUS / VL-UCS-VIEW / VL-UCS-ENTITY (BricsCAD
+;;; V27.1.07; not in 27.1.05). Each sets the current UCS -- UCSORG UCSXDIR
+;;; UCSYDIR WORLDUCS -- the way the UCS command's World / Previous / View /
+;;; Object options do:
+;;;
+;;;   - VL-UCS-WORLD, VL-UCS-VIEW and VL-UCS-ENTITY return T;
+;;;   - VL-UCS-PREVIOUS restores the UCS before the last change and returns
+;;;     NIL, whether or not there was one to restore;
+;;;   - (vl-ucs-entity nil) returns NIL and leaves the UCS alone; it takes an
+;;;     entity name or a VLA-object;
+;;;   - a LINE: origin its start point, X along it, Y = normal x X; a CIRCLE:
+;;;     origin its centre, X and Y its OCS axes.
+;;;
+;;; clautolisp's UCS command is a no-op, so only these functions feed the
+;;; previous-UCS stack. SPEC-UNCERTAIN (not measured): the other entity kinds
+;;; (origin the group-10 point, X and Y the OCS axes turned by group 50) and
+;;; VL-UCS-VIEW off the top view (X and Y the arbitrary axes of VIEWDIR, the
+;;; origin kept).
+
+(defvar *ucs-previous-stacks* (make-hash-table :test #'eq)
+  "Host -> the UCSs VL-UCS-PREVIOUS can return to, most recent first.")
+
+(defun %current-ucs (host)
+  (list (host-getvar host "UCSORG")
+        (host-getvar host "UCSXDIR")
+        (host-getvar host "UCSYDIR")))
+
+(defun %install-ucs (host origin xdir ydir)
+  (flet ((d (v) (mapcar (lambda (c) (coerce c 'double-float)) v)))
+    (let ((origin (d origin)) (xdir (d xdir)) (ydir (d ydir)))
+      (host-set-derived-sysvar host "UCSORG" origin)
+      (host-set-derived-sysvar host "UCSXDIR" xdir)
+      (host-set-derived-sysvar host "UCSYDIR" ydir)
+      (host-set-derived-sysvar host "UCSNAME" "")
+      (host-set-derived-sysvar
+       host "WORLDUCS"
+       (if (and (every #'zerop origin)
+                (equal xdir '(1d0 0d0 0d0))
+                (equal ydir '(0d0 1d0 0d0)))
+           1 0)))))
+
+(defun %change-ucs (origin xdir ydir)
+  "Remember the current UCS for VL-UCS-PREVIOUS, then make ORIGIN XDIR YDIR
+current. Returns T."
+  (let ((host (current-evaluation-host)))
+    (push (%current-ucs host) (gethash host *ucs-previous-stacks*))
+    (%install-ucs host origin xdir ydir)
+    (autolisp-true)))
+
+(defun builtin-vl-ucs-world ()
+  (%change-ucs '(0 0 0) '(1 0 0) '(0 1 0)))
+
+(defun builtin-vl-ucs-previous ()
+  (let* ((host (current-evaluation-host))
+         (previous (pop (gethash host *ucs-previous-stacks*))))
+    (when previous
+      (apply #'%install-ucs host previous))
+    nil))
+
+(defun %normal-axes (normal)
+  "The arbitrary-axis (X Y) pair of NORMAL, VLE-VECTOR-GETUCS's."
+  (builtin-vle-vector-getucs normal))
+
+(defun builtin-vl-ucs-view ()
+  (let* ((host (current-evaluation-host))
+         (axes (%normal-axes (or (host-getvar host "VIEWDIR") '(0d0 0d0 1d0)))))
+    (%change-ucs (host-getvar host "UCSORG") (first axes) (second axes))))
+
+(defun %group (data code)
+  (cdr (assoc code data :test #'eql)))
+
+(defun %ocs->wcs (point xdir ydir normal)
+  (destructuring-bind (px py &optional (pz 0d0)) point
+    (loop for x in xdir for y in ydir for z in normal
+          collect (+ (* px x) (* py y) (* pz z)))))
+
+(defun %unit (v)
+  (let ((length (sqrt (reduce #'+ (mapcar (lambda (c) (* c c)) v)))))
+    (and (> length 1d-12) (mapcar (lambda (c) (/ c length)) v))))
+
+(defun %cross (a b)
+  (destructuring-bind (ax ay az) a
+    (destructuring-bind (bx by bz) b
+      (list (- (* ay bz) (* az by))
+            (- (* az bx) (* ax bz))
+            (- (* ax by) (* ay bx))))))
+
+(defparameter *ocs-point-entity-kinds*
+  '("CIRCLE" "ARC" "TEXT" "ATTRIB" "ATTDEF" "INSERT" "SHAPE" "SOLID" "TRACE")
+  "The entity kinds whose group 10 is in OCS coordinates.")
+
+(defun builtin-vl-ucs-entity (object)
+  (when (null object)
+    (return-from builtin-vl-ucs-entity nil))
+  (let* ((host (current-evaluation-host))
+         (ename (if (typep object 'autolisp-vla-object)
+                    (host-vlax-vla-object->ename host object)
+                    (require-ename object "VL-UCS-ENTITY")))
+         (data (host-entget host ename nil))
+         (kind (let ((k (%group data 0)))
+                 (string-upcase (if (typep k 'autolisp-string) (autolisp-string-value k) (or k "")))))
+         (normal (or (%unit (mapcar (lambda (c) (coerce c 'double-float))
+                                    (or (%group data 210) '(0 0 1))))
+                     '(0d0 0d0 1d0)))
+         (start (%group data 10)))
+    (unless (consp start)
+      (return-from builtin-vl-ucs-entity nil))
+    (let* ((start (mapcar (lambda (c) (coerce c 'double-float))
+                          (if (= (length start) 2) (append start '(0)) start)))
+           (axes (%normal-axes normal)))
+      (cond
+        ((string= kind "LINE")
+         (let* ((end (mapcar (lambda (c) (coerce c 'double-float))
+                             (or (%group data 11) start)))
+                (xdir (%unit (mapcar #'- end start)))
+                (ydir (and xdir (%unit (%cross normal xdir)))))
+           (if ydir
+               (%change-ucs start xdir ydir)
+               (%change-ucs start (first axes) (second axes)))))
+        (t
+         (let* ((ocs-p (member kind *ocs-point-entity-kinds* :test #'string=))
+                (origin (if ocs-p (%ocs->wcs start (first axes) (second axes) normal) start))
+                (rotation (let ((r (%group data 50)))
+                            (if (and (realp r)
+                                     (member kind '("TEXT" "ATTRIB" "ATTDEF" "INSERT" "SHAPE")
+                                             :test #'string=))
+                                r 0)))
+                (c (cos rotation)) (s (sin rotation))
+                (xdir (mapcar (lambda (x y) (+ (* c x) (* s y))) (first axes) (second axes)))
+                (ydir (mapcar (lambda (x y) (- (* c y) (* s x))) (first axes) (second axes))))
+           (%change-ucs origin xdir ydir)))))))
 
 (defun core-builtins ()
   (append
@@ -12231,6 +13686,14 @@ docstring above the def for the upgrade-path reference.")
    (make-core-builtin-subr "XDSIZE"       #'builtin-xdsize)
    (make-core-builtin-subr "XDROOM"       #'builtin-xdroom)
    (make-core-builtin-subr "GETCNAME"   #'builtin-getcname)
+   (make-core-builtin-subr "CLAL-READ-PGP"        #'builtin-clal-read-pgp)
+   (make-core-builtin-subr "CLAL-LOAD-PGP"        #'builtin-clal-load-pgp)
+   (make-core-builtin-subr "CLAL-COMMAND-ALIAS"   #'builtin-clal-command-alias)
+   (make-core-builtin-subr "CLAL-COMMAND-ALIASES" #'builtin-clal-command-aliases)
+   (make-core-builtin-subr "CLAL-OPTION-KEYWORDS" #'builtin-clal-option-keywords)
+   (make-core-builtin-subr "CLAL-OPTION-KEYWORD"  #'builtin-clal-option-keyword)
+   (make-core-builtin-subr "CLAL-INTERNATIONAL-OPTION-KEYWORD"
+                           #'builtin-clal-international-option-keyword)
    (make-core-builtin-subr "GETVAR"     #'builtin-getvar)
    (make-core-builtin-subr "SETVAR"     #'builtin-setvar)
    ;; clautolisp exit-status channel: autolisp-set-status keeps the CAD
@@ -12434,6 +13897,7 @@ docstring above the def for the upgrade-path reference.")
    (make-core-builtin-subr "ACTION_TILE"        #'builtin-action-tile)
    (make-core-builtin-subr "SET_TILE"           #'builtin-set-tile)
    (make-core-builtin-subr "GET_TILE"           #'builtin-get-tile)
+   (make-core-builtin-subr "GET_ATTR"           #'builtin-get-attr)
    (make-core-builtin-subr "MODE_TILE"          #'builtin-mode-tile)
    (make-core-builtin-subr "CLIENT_DATA_TILE"   #'builtin-client-data-tile)
    (make-core-builtin-subr "DIMX_TILE"          #'builtin-dimx-tile)
@@ -12655,6 +14119,26 @@ docstring above the def for the upgrade-path reference.")
    (make-core-builtin-subr "VLE-APPEND"        #'builtin-vle-append)
    (make-core-builtin-subr "VLE-MEMBER"        #'builtin-vle-member)
    (make-core-builtin-subr "VLE-SEARCH"        #'builtin-vle-search)
+   ;; BricsCAD's other names for these (probe-vle-more.lsp, V27.1.07):
+   (make-core-builtin-subr "VLE-CASSOC"        #'builtin-vle-cdrassoc)
+   (make-core-builtin-subr "VLE-GET-CASSOC"    #'builtin-vle-cdrassoc)
+   (make-core-builtin-subr "VLE-GET-CDRASSOC"  #'builtin-vle-cdrassoc)
+   (make-core-builtin-subr "VLE-GET-CADRASSOC" #'builtin-vle-cadrassoc)
+   (make-core-builtin-subr "VLE-SET-CASSOC"    #'builtin-vle-set-cassoc)
+   (make-core-builtin-subr "VLE-FIND"          #'builtin-vle-member)
+   (make-core-builtin-subr "VLE-REMOVE-IDX"    #'builtin-vle-remove-nth)
+   (make-core-builtin-subr "VLE-REPLACE"       #'builtin-vle-subst-nth)
+   (make-core-builtin-subr "VLE-ENTGETOLD"     #'builtin-vle-entget)
+   (make-core-builtin-subr "VLE-GETBOUNDINGBOX" #'builtin-vle-getboundingbox)
+   (make-core-builtin-subr "VL-SYSVAR-LIST"    #'builtin-vl-sysvar-list)
+   (make-core-builtin-subr "VL-SYSVAR-P"       #'builtin-vl-sysvar-p)
+   (make-core-builtin-subr "VL-SYSVAR-READ-ONLY-P" #'builtin-vl-sysvar-read-only-p)
+   (make-core-builtin-subr "VL-UCS-WORLD"      #'builtin-vl-ucs-world)
+   (make-core-builtin-subr "VL-UCS-PREVIOUS"   #'builtin-vl-ucs-previous)
+   (make-core-builtin-subr "VL-UCS-VIEW"       #'builtin-vl-ucs-view)
+   (make-core-builtin-subr "VL-UCS-ENTITY"     #'builtin-vl-ucs-entity)
+   (make-core-builtin-subr "VLE-READ-STRING"   #'builtin-vle-read-string)
+   (make-core-builtin-subr "VLE-WRITE-STRING"  #'builtin-vle-write-string)
    (make-core-builtin-subr "VLE-INTEGERP"      #'builtin-vle-integerp)
    (make-core-builtin-subr "VLE-REALP"         #'builtin-vle-realp)
    (make-core-builtin-subr "VLE-NUMBERP"       #'builtin-vle-numberp)
@@ -12737,7 +14221,9 @@ docstring above the def for the upgrade-path reference.")
    (make-core-builtin-subr "VLE-ENTMOD"              #'builtin-vle-entmod)
    (make-core-builtin-subr "VLE-ENTMOD-M"            #'builtin-vle-entmod-m)
    (make-core-builtin-subr "VLE-EXTENSIONS-ACTIVE"   #'builtin-vle-extensions-active)
-   (make-core-builtin-subr "VLE-GETGEOMEXTENTS"      #'builtin-vle-getgeomextents)
+   ;; The same function as VLE-GETBOUNDINGBOX on BricsCAD V27.1.07: same
+   ;; boxes, and its errors name vle-getboundingbox (probe-vle-entget.lsp).
+   (make-core-builtin-subr "VLE-GETGEOMEXTENTS"      #'builtin-vle-getboundingbox)
    (make-core-builtin-subr "VLE-HIDEPROMPTMENU"      #'builtin-vle-hidepromptmenu)
    (make-core-builtin-subr "VLE-SHOWPROMPTMENU"      #'builtin-vle-showpromptmenu)
    (make-core-builtin-subr "VLE-IS-CURVE"            #'builtin-vle-is-curve)
@@ -12749,6 +14235,7 @@ docstring above the def for the upgrade-path reference.")
    (make-core-builtin-subr "VLE-SELECTIONSET->LIST"  #'builtin-vle-selectionset->list)
    (make-core-builtin-subr "VLE-START-TRANSACTION"   #'builtin-vle-start-transaction)
    (make-core-builtin-subr "VLE-SUNID"               #'builtin-vle-sunid)
+   (make-core-builtin-subr "VLE-FILENAME"            #'builtin-vle-filename)
    (make-core-builtin-subr "VLE-TABLE-LIST"          #'builtin-vle-table-list)
    (make-core-builtin-subr "VLE-TABLE-LIST-ALL"      #'builtin-vle-table-list-all)
    (make-core-builtin-subr "VLE-TBLSEARCH"           #'builtin-vle-tblsearch)
@@ -12857,6 +14344,15 @@ docstring above the def for the upgrade-path reference.")
    ;; rest of the M6 inventory is spliced in below via the APPEND
    ;; the defun opens with.
    (make-core-builtin-subr "ALERT" #'builtin-alert))
+   ;; VLE-READ-<type>[-BE] / VLE-WRITE-<type>[-BE] (DEFINE-VLE-BINARY-IO).
+   (loop for type in *vle-binary-io-types*
+         append (loop for (prefix suffix) in '(("READ" "") ("READ" "-BE")
+                                               ("WRITE" "") ("WRITE" "-BE"))
+                      for name = (format nil "VLE-~A-~A~A" prefix type suffix)
+                      collect (make-core-builtin-subr
+                               name (symbol-function
+                                     (find-symbol (format nil "BUILTIN-~A" name)
+                                                  '#:clautolisp.autolisp-builtins-core)))))
    (mapcar #'make-m6-stub-subr *m6-stub-names*)))
 
 (defun find-core-builtin (name)
@@ -12973,6 +14469,8 @@ variable convention below."
   (setf *com-loaded-p* nil)
   (setf clautolisp.autolisp-runtime:*resolve-unbound-function-hook*
         #'resolve-vla-accessor)
+  (setf clautolisp.autolisp-runtime:*resolve-unbound-variable-hook*
+        #'resolve-vla-accessor-value)
   ;; The VLAX-FOR special form (in the runtime) gets its collection
   ;; members through this hook, since the runtime cannot reach the host
   ;; COM protocol directly.

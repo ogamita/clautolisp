@@ -59,6 +59,7 @@
   (cad-probe--rp "(read \";| c |; 3\")")
   (cad-probe--rp "(read \"(1 ;| c |; 2)\")")
   (cad-probe--rp "(read (strcat \"(1 ; c\" (chr 10) \" 2)\"))")
+  (cad-probe--rp "(read (strcat \"; c\" (chr 10) \"3\"))")
   (cad-probe--rp "(read \"; only a comment\")")
 
   ;; --- real-literal reader ---------------------------------------------

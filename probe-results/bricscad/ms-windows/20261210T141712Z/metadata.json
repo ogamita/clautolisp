@@ -1,0 +1,10 @@
+{
+  "product": "bricscad",
+  "platform": "ms-windows",
+  "timestamp_utc": "20261210T141712Z",
+  "status": "completed",
+  "exit_code": 76,
+  "runner_template": "\"/opt/local/bin/alfe\" --no-init --bricscad --mode batch --timeout 180 -l __PROBE_FILE__",
+  "result_file": "probe-results/bricscad/ms-windows/20261210T141712Z/results.sexp",
+  "cad": "bricscad-v27-fr_FR 27.1.05 (alfe auto-detected; $BRICSCAD_EXE was ignored, see alfe-cad-exe-env-msys-path-ignored)"
+}

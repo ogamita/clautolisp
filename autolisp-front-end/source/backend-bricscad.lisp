@@ -85,6 +85,8 @@
                 #:check-com-attach-pid
                 #:expand-plugin-slots
                 #:launcher-lines
+                #:script-lines-scr-text
+                #:refuse-script-lines-outside-batch
                 #:call-launcher
                 #:discover-runtime-lsp
                 #:discover-bootstrap-lsp
@@ -212,7 +214,7 @@ installation is found."
                                    (os (host-os)))
   "Run the platform-aware binary search documented in the issue.
 Returns the absolute path of a usable bricscad executable, or NIL."
-  (or (env-binary "BRICSCAD_EXE")
+  (or (env-binary "BRICSCAD_EXE" :backend :bricscad)
       (cond
         ((eq os :macos)   (macos-bricscad-app-binary))
         ((eq os :linux)   (first-existing (linux-bricscad-candidates)))
@@ -379,16 +381,53 @@ unnamed \"<<Profil sans nom>>\") rather than trust the default."
 
 ;;; --- emitter: run.scr (batch mode) --------------------------------
 
+(defun runtime-trust-entry (runtime-load-path)
+  "The TRUSTEDPATHS entry approving the directory of RUNTIME-LOAD-PATH and
+its subdirectories: forward slashes, no trailing separator, then `/...',
+the form the COM bridge appends (*com-runtime-trust-vbs*)."
+  (let ((directory (uiop:native-namestring
+                    (uiop:pathname-directory-pathname
+                     (truename runtime-load-path)))))
+    (concatenate 'string
+                 (string-right-trim "/" (substitute #\/ #\\ directory))
+                 "/...")))
+
+(defun bricscad-major-version (executable)
+  "The major version of the BricsCAD EXECUTABLE, read from its install
+directory (=.../BricsCAD V27 fr_FR/bricscad.exe= -> 27), or NIL. A string
+is searched as is: NAMESTRING would parse it, and CCL reads the drive of
+=C:/...= as a logical host."
+  (let* ((path (typecase executable
+                 (string executable)
+                 (pathname (namestring executable))))
+         (at (and path (search "BricsCAD V" path :test #'char-equal))))
+    (when at
+      (parse-integer path :start (+ at (length "BricsCAD V")) :junk-allowed t))))
+
+(defun script-quit-leaves-bricscad-running-p (executable)
+  "True for the BricsCAD whose QUIT, run from its startup script (/b), closes
+its window but never ends its process: V27 on MS-Windows (alfe 2.4.62,
+alfe-bricscad-v27-quit-timeout; neither WM_QUIT nor time ends it then). Its
+run.scr leaves QUIT out, and alfe closes its window after the session
+(SHUTDOWN-CAD-SESSION :FRAME-CLASS), which ends it with exit code 0."
+  (let ((major (bricscad-major-version executable)))
+    (and (windows-p) major (>= major 27))))
+
 (defun emit-run-scr (workdir runtime-load-path
-                     &key (quit-on-finish-p t))
+                     &key (quit-on-finish-p t) (quit-line-p t) script-lines)
   "Write WORKDIR/run.scr — the SCR script BricsCAD runs in batch
 (-B) mode. The script loads run-common.lsp (which itself loads the
 autolisp-remote-io runtime) and, when QUIT-ON-FINISH-P is true,
 closes the active document without saving and quits without saving
 (._QUIT _N): alfe's shutdown never saves a drawing; a script that wants its
 drawing saved saves it itself (alfe-cad-lifecycle-rules, pjb 2026-11-09).
-SECURELOAD, set to 0 for the runtime's load, is put back once the session
-ends, while BricsCAD still runs.
+QUIT-LINE-P false leaves the QUIT itself out -- the drawing is still closed --
+for a BricsCAD that its script's QUIT would leave running
+(SCRIPT-QUIT-LEAVES-BRICSCAD-RUNNING-P): alfe closes its window instead.
+SECURELOAD is never touched (alfe-bricscad-bootstrap-secureload-zero): like
+the COM bridge, run.scr approves only the invocation's runtime directory by
+appending WORKDIR/... to TRUSTEDPATHS, and puts TRUSTEDPATHS back once the
+session ends, while BricsCAD still runs -- only when it changed it.
 
 Returns the path of the emitted file."
   (let* ((path (merge-pathnames "run.scr" workdir))
@@ -401,26 +440,35 @@ Returns the path of the emitted file."
                  ;; fired the script at all.
                  (format out "(setq alfe-scr-mark (open ~S \"w\"))~%" marker)
                  (format out "(if alfe-scr-mark (progn (write-line \"run.scr executing\" alfe-scr-mark) (close alfe-scr-mark)))~%")
-                 ;; Disable the LISP load-security prompt before the load:
-                 ;; the runtime lives in a temp workdir, which SECURELOAD>0
-                 ;; would otherwise block with a modal "load unsigned file?"
-                 ;; dialog. SECURELOAD is a system variable (not a LISP atom),
-                 ;; so probe it via getvar; vl-catch-all-apply keeps a host
-                 ;; that rejects the sysvar from aborting the script.
-                 (format out "(setq alfe--old-secureload (getvar \"SECURELOAD\"))~%")
-                 (format out "(if alfe--old-secureload (vl-catch-all-apply 'setvar '(\"SECURELOAD\" 0)))~%")
+                 ;; Trust the runtime directory before the load: the runtime
+                 ;; lives in a temp workdir, which SECURELOAD>0 would
+                 ;; otherwise block with a modal "load unsigned file?"
+                 ;; dialog. SECURELOAD itself stays as the user set it
+                 ;; (alfe-bricscad-bootstrap-secureload-zero); only this
+                 ;; directory (and below) is approved, through TRUSTEDPATHS,
+                 ;; as the COM bridge does. TRUSTEDPATHS may be read-only
+                 ;; (admin-configured BricsCAD V26): the SETVAR is caught, a
+                 ;; refusal leaves the load to SECURELOAD, and nothing is
+                 ;; restored then.
+                 (format out "(setq alfe--trust-entry ~S)~%"
+                         (runtime-trust-entry runtime-load-path))
+                 (format out "(setq alfe--old-trustedpaths (getvar \"TRUSTEDPATHS\"))~%")
+                 (format out "(setq alfe--trust-changed (if (and alfe--old-trustedpaths (not (vl-string-search (strcase alfe--trust-entry) (strcase alfe--old-trustedpaths)))) (not (vl-catch-all-error-p (vl-catch-all-apply 'setvar (list \"TRUSTEDPATHS\" (if (= alfe--old-trustedpaths \"\") alfe--trust-entry (strcat alfe--old-trustedpaths \";\" alfe--trust-entry))))))))~%")
                  ;; Plug-in lines (hook :launcher-lines): EPURE runs its
                  ;; control script here, before alfe's runtime is loaded.
                  (dolist (line (launcher-lines :before-load :scr :batch))
                    (write-line line out))
                  (format out "(load ~S)~%"
                          (namestring (truename runtime-load-path)))
-                 ;; The session has ended: put SECURELOAD back as it was.
-                 (format out "(if alfe--old-secureload (vl-catch-all-apply 'setvar (list \"SECURELOAD\" alfe--old-secureload)))~%")
+                 ;; The session has ended: put TRUSTEDPATHS back as it was.
+                 (format out "(if alfe--trust-changed (vl-catch-all-apply 'setvar (list \"TRUSTEDPATHS\" alfe--old-trustedpaths)))~%")
                  ;; The load only returns when the session ends, so these
                  ;; run after it, before the final _QUIT.
                  (dolist (line (launcher-lines :after-load :scr :batch))
                    (write-line line out))
+                 ;; --script-line: at the CAD's top level, the session over
+                 (let ((text (script-lines-scr-text workdir script-lines)))
+                   (when text (write-string text out)))
                  (when quit-on-finish-p
                    ;; The trailing space-then-newline on FILEDIA is
                    ;; intentional — BricsCAD's SCR parser treats the
@@ -428,7 +476,9 @@ Returns the path of the emitted file."
                    (format out "._FILEDIA 0~%")
                    ;; QUIT can open a GUI save dialog even with a Lisp answer.
                    ;; Close the owned batch document explicitly first.
-                   (format out "(vl-load-com)~%(vla-close (vla-get-ActiveDocument (vlax-get-acad-object)) :vlax-false)~%._QUIT _N~%"))))
+                   (format out "(vl-load-com)~%(vla-close (vla-get-ActiveDocument (vlax-get-acad-object)) :vlax-false)~%")
+                   (when quit-line-p
+                     (format out "._QUIT _N~%")))))
          (text (alfe.plugin:run-hook :launcher-script raw
                                      :kind :scr :variant :batch :path path)))
     (with-open-file (out path :direction :output
@@ -1974,14 +2024,25 @@ own."
           ;; BricsCAD --mode automation is COM too and needs it
           ;; (autocad-com-fails-in-disconnected-windows-session).
           (alfe.backend.cad-common:announce-gui-availability "backend BRICSCAD" variant)
+          (refuse-script-lines-outside-batch :bricscad cli-options variant)
           (case variant
             (:batch
              ;; Batch always launches the CAD, so it always quits it -- after
              ;; an interactive session too (alfe-cad-lifecycle-rules, rule 2):
              ;; a run.scr without _QUIT left BricsCAD to be terminated.
-             (let ((scr (emit-run-scr workdir run-common :quit-on-finish-p t)))
-               (log-debug "backend BRICSCAD: wrote run.scr (quit-on-finish-p ~A) -> ~A"
-                          t scr)))
+             (let* ((quit-line-p (not (script-quit-leaves-bricscad-running-p
+                                         (bricscad-backend-executable-path backend))))
+                    (scr (emit-run-scr workdir run-common :quit-on-finish-p t
+                                                          :quit-line-p quit-line-p
+                                                          :script-lines
+                                                          (and cli-options
+                                                               (clautolisp.autolisp-cli:cli-options-script-lines
+                                                                cli-options)))))
+               (unless quit-line-p
+                 (log-verbose "backend BRICSCAD: BricsCAD V~D on MS-Windows: its script's QUIT would leave it running; run.scr closes the drawing and alfe closes its window"
+                              (bricscad-major-version (bricscad-backend-executable-path backend))))
+               (log-debug "backend BRICSCAD: wrote run.scr (quit-on-finish-p ~A, quit line ~A) -> ~A"
+                          t quit-line-p scr)))
             (:automation
              (cond
                ((windows-p)
@@ -2064,6 +2125,9 @@ own."
                                                  cli-options))
                           :protocol-session protocol
                           :variant variant)))
+            ;; A dedicated CI account: a previous job's leftover CAD first.
+            (unless (%attach-requested-p cli-options)
+              (alfe.backend.cad-common:dedicated-runner-preflight workdir))
             (log-verbose "backend BRICSCAD: launching: ~{~A~^ ~}" argv)
             (let ((process-info
                     (when launcher
@@ -2073,7 +2137,24 @@ own."
               (when process-info
                 (log-debug "backend BRICSCAD: spawned, process-info-pid = ~A"
                            (ignore-errors (uiop:process-info-pid process-info))))
-              (setf (bricscad-session-process-info session) process-info))
+              (setf (bricscad-session-process-info session) process-info)
+              ;; Batch: that process IS the CAD; its crash is attributed by
+              ;; its PID, created after now (alfe-cad-crash-report-collection).
+              (when (and process-info (windows-p) (eq variant :batch))
+                (alfe.backend.cad-common:record-cad-launch workdir process-info))
+              ;; Should the run have to be abandoned (the watchdog), this
+              ;; ends what was just launched, as a failed start does.
+              (alfe.backend:watchdog-note-emergency
+               (lambda ()
+                 (when process-info
+                   (kill-engine-process process-info :grace 0
+                                                     :timeout alfe.backend.cad-common::*cad-kill-wait*))
+                 (when (and (windows-p) (eq variant :automation))
+                   (alfe.backend.cad-common::end-created-com-cad workdir))
+                 (when (%macos-automation-p session)
+                   (alfe.backend.cad-common::end-launched-pid
+                    (%macos-cad-process workdir "launched-cad-pid.txt")
+                    :grace 0)))))
             ;; From here on the engine is spawned. If we exit abnormally
             ;; (e.g. READY-timeout signals below), the error unwinds past the
             ;; caller's SESSION binding, so its SHUTDOWN never runs and the
@@ -2086,6 +2167,7 @@ own."
               (unwind-protect
                   (progn
                     (when wait-for-ready
+                      (alfe.backend:watchdog-phase :start ready-timeout)
                       (log-verbose "backend BRICSCAD: waiting for READY (timeout ~A s)"
                                    ready-timeout)
                       (multiple-value-bind (ok elapsed last)
@@ -2149,6 +2231,8 @@ own."
                     (setq started-ok t)
                     session)
                 (unless started-ok
+                  (alfe.backend:watchdog-phase
+                   :abort-start alfe.backend:*watchdog-teardown-bound*)
                   (let ((info (bricscad-session-process-info session)))
                     (when info
                       (ignore-errors
@@ -2249,7 +2333,10 @@ own."
                         (eq (bricscad-session-variant session) :automation))
             :launched-pid (when (%macos-automation-p session)
                             (%macos-cad-process (session-workdir session)
-                                                "launched-cad-pid.txt")))
+                                                "launched-cad-pid.txt"))
+            ;; V27 keeps running after its script's QUIT; its window closes
+            ;; it (alfe-bricscad-v27-quit-timeout)
+            :frame-class "BricscadMainWindow")
         ;; Stopped whatever the shutdown signals: a second SHUTDOWN must
         ;; find nothing to do.
         (session-state-set session :stopped))))
@@ -2257,6 +2344,12 @@ own."
 
 ;;; The CAD's own command-history log, which the bootstrap directs into the
 ;;; workdir's logs/ (--cad-log; ALFE.BACKEND.CAD-COMMON:COLLECT-CAD-LOG).
+(defmethod alfe.backend:collect-crash-evidence ((backend bricscad-backend) workdir &key abnormal-p)
+  ;; The evidence first, then what the CAD left behind (its crash reporter):
+  ;; ending WerFault while it writes would truncate the dump.
+  (prog1 (alfe.backend.cad-common:collect-cad-crash-evidence workdir :abnormal-p abnormal-p)
+    (alfe.backend.cad-common:end-cad-leftovers workdir :abnormal-p abnormal-p)))
+
 (defmethod alfe.backend:collect-engine-log ((backend bricscad-backend) workdir &key cli-options)
   (if workdir
       (alfe.backend.cad-common:collect-cad-log :bricscad workdir cli-options)

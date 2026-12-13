@@ -1,0 +1,58 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: Keyboard aliases -- more locales, AutoCAD en_US, aliases in (command ...)
+#+STATUS: PARTIAL
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: cadtui-locale-probe-pgp-aliases
+#+BRANCH: -
+
+Deferred from cadtui-locale-probe-pgp-aliases (closed 2026-12-13, 2.4.72),
+which made the keyboard aliases part of the specified language:
+autolisp-spec/documentation/aliases.sexp, per locale and product.
+
+Still to do:
+1. DONE 2.4.73: AutoCAD en_US (AutoCAD 2026 / 2027 for Mac, @en@).
+2. AutoCAD has 8 locales since 2.4.73 (de_DE en_US es_ES fr_FR it_IT
+   ja_JP ko_KR zh_CN, from AutoCAD for Mac); BricsCAD only fr_FR and
+   en_US: other BricsCAD locales need localised installs. Each is one
+   more LOCALE:PRODUCT:VERSION:PATH source to scripts/pgp-to-aliases-sexp.py.
+3. BricsCAD DONE 2.4.78, AutoCAD to measure. Measure, on both products,
+   whether (command "L" ...) / (command-s ...) / vl-cmdf accept a
+   keyboard alias as the command name; if they do, cador's COMMAND
+   should resolve it through HOST-COMMAND-ALIASES.
+   Measured 2026-12-13 on BricsCAD V27.1.07 en_US and V27.1.05 fr_FR
+   (defunq-alias-optkw-probe.lsp, entity created or not):
+   | name    | command | command-s | vl-cmdf | en_US       | fr_FR       |
+   |---------+---------+-----------+---------+-------------+-------------|
+   | L       | LINE    | LINE      | LINE    | same        | same        |
+   | _L, ._L | LINE    | LINE (_L) | LINE    | same        | same        |
+   | C, _C   | CIRCLE  |           |         | same        | same        |
+   | REC     | LWPOLY  |           |         | same        | same        |
+   | CE      | nothing |           |         | not an alias| not an alias|
+   | LINE    |         |           |         | LINE        | NOTHING     |
+   | LIGNE   |         |           |         | NOTHING     | LINE        |
+   GETCNAME of L, _L, LI, PL: nil on both (an alias is not a command
+   name). COMMAND is a special form on BricsCAD: (apply 'command ...)
+   is "bad argument type <#<SPECIAL-FORM ...>> ; expected <FUNCTION> at
+   [apply]".
+   Implemented in 2.4.78: cador's COMMAND resolves an unknown name
+   through the session's alias table, then a local command name through
+   GETCNAME (%resolve-command-name), so COMMAND-S and VL-CMDF, which go
+   through it, too. Spec: Commands, Keyboard command aliases.
+   2.4.79 (pjb's decision, 2026-12-13: "refuse bare English names under
+   fr_FR, like BricsCAD; we must use _LINE, not LINE in fr_FR"): a bare
+   international name whose local name is another word is unknown
+   (%bare-international-name): (command "LINE" ...) under fr_FR draws
+   nothing and says "unknown command LINE (its name here is LIGNE; _LINE
+   forces the international name)"; ZOOM, named alike, stays accepted.
+   The rule covers the commands of the locale's GETCNAME table.
+   REMAINS: (a) AutoCAD (same rule expected; to measure).
+4. Measure AutoCAD's rule for an alias defined twice in acad.pgp (the
+   spec infers "the later definition wins" from the file's own
+   comments; AutoCAD cannot be driven on PF5S26BT, licence manager).
+5. Per-version tables: DONE 2.4.73 (greatest version not above the
+   dialect's). Per-platform tables remain to decide: the table mixes
+   platforms (AutoCAD 2022 is Windows, 2026 / 2027 macOS; BricsCAD on
+   macOS lacks CO and VBA), while the dialects have a platform axis
+   (autocad-mac-2027). AutoCAD 2026 / 2027 for Windows would tell how
+   much the platforms differ.

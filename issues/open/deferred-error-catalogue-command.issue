@@ -1,0 +1,82 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-error-catalogue-command -- COMMAND / COMMAND-S refusing input, per dialect
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: divergence
+#+DEPENDS: deferred-dialect-warning-rules-section-7
+#+BRANCH: -
+#+DATE: 2026-12-11
+
+Split out of =issues/closed/error-processing-per-dialect.issue= (section
+1 (P11, P13, P14) and 2.3). Case numbers are those of
+=probes/error-processing/probe-error-catalogue.lsp=; full rows in
+=probes/error-processing/results/catalogue-divergences.org= and
+=clautolisp-vs-vendors.org=. Vendors: AutoCAD 2022 accoreconsole, BricsCAD
+V25 Windows and V26 macOS (2026-11-03). clautolisp column re-measured on
+2.4.52 (2026-12-11) where the case needs no drawing; "to measure" elsewhere.
+
+How each dialect answers, and when a dialect warning is due, follows the
+rules of section 7 of the parent ticket, which pjb is revising in
+=deferred-dialect-warning-rules-section-7.issue=: settle that first.
+
+* Measured
+
+| case | situation | AutoCAD-2022 | BricsCAD V25 = V26 | clautolisp 2.4.52 |
+|---+---+---+---+---|
+| P11 | =(command "_LINE" "pas-un-point" "")= in a command | *error* "Fonction annulee" (the ESC message); the SCRIPT is cancelled too | nil; CMDACTIVE 4; execution goes on | nil, both dialects |
+| P13, 392 | =(command-s "_LINE" "pas-un-point" "")= | ACCESS_VIOLATION (see deferred-vendor-crash-diagnostics) | nil | nil |
+| 389 | =(command-s "_NOSUCHCMD")= | error "Erreur inconnue de (command-s)." | nil | to measure |
+| 395 | =(command-s "_LINE" '(0 0) nil)= | same error | nil | to measure |
+
+* Why deferred
+
+clautolisp's COMMAND forwards the tokens to the host command engine
+(eval-command-form, autolisp-runtime api.lisp) and returns nil; it does
+not know whether a command refused a token. Modelling AutoCAD needs the
+host command layer (cador) to report a refused input, so that --dialect
+autocad can signal "Function cancelled" through *error*.
+
+* Progress (2026-12-13, clautolisp 2.4.83) -- stays OPEN
+
+Measured on BricsCAD V27.1.07 en_US (cmdref probe; each case in its own
+vl-catch-all-apply; ERRNO reset to 0 first; CMDACTIVE 4 is the script bit):
+
+| case | expression | value | CMDACTIVE | ERRNO | drawn |
+|---+---+---+---+---+---|
+| 389 | =(command-s "_NOSUCHCMD")= | nil | 4 | -2 | - |
+| 389b | =(command "_NOSUCHCMD")= | nil | 4 | -2 | - |
+| 395 | =(command-s "_LINE" '(0 0) nil)= | nil | 4 | 0 | - |
+| 395b | =(command "_LINE" '(0 0) nil)= | nil | 0 (script ended) | -3 | - |
+| 395c | =(command "_LINE" '(0 0) nil '(5 5) "")= | BricsCAD CRASHES (crash reporter) | | | |
+| 395d | =(command-s "_LINE" '(0 0) '(5 5) nil)= | nil | 4 | 0 | nothing |
+| 395e | =(command nil)= | nil | 0 | 0 | - |
+| 395f | =(command-s nil)= | nil | 0 | 0 | - |
+| 392 | =(command-s "_LINE" "pas-un-point" "")= | nil | 4 | 0 | - |
+| P11 | =(command "_LINE" "pas-un-point" "")= | nil | 4 | 0 | - |
+| 397 | =(command-s "_LAYER" "_S" "PCAT_NOPE_LAYER" "")= | nil | 4 | 0 | - |
+| 399 | =(command-s "_CIRCLE" '(0 0) -5)= | nil | 5 (pending) | 0 | - |
+| 399b | =(command "_CIRCLE" '(0 0) -5)= | nil | 5 | 0 | - |
+| - | =(command-s "_LINE" '(0 0) '(5 5) "")= | nil | 4 | 0 | LINE |
+| - | =(command "_LINE" '(0 0) T)= | nil | 5 | 0 | - |
+| - | =(command "_LINE" '(0 0) 'FOO)= | nil | 5 | 0 | - |
+
+395c killed BricsCAD in a run where it followed 389-395b, and again run
+alone in a fresh session (V27.1.07 en_US, 2026-12-13: only `version' ran
+before it; the crash reporter started, nothing after the case was written).
+See deferred-vendor-crash-diagnostics.
+
+clautolisp 2.4.52 signalled "COMMAND argument must be ..." for a nil
+argument under every dialect. Since 2.4.83, under the BricsCAD dialects
+(eval-command-form, %command-nil-argument-cancels-p) a nil argument sends
+none of the tokens, cancels the pending command, returns nil; COMMAND sets
+ERRNO -3, COMMAND-S leaves it. The other dialects keep the error (AutoCAD:
+"Erreur inconnue de (command-s)."). Test:
+command-nil-argument-cancels-under-bricscad. Spec: Compatibility of COMMAND
+and COMMAND-S.
+
+clautolisp, every dialect, on the other cases: nil, as BricsCAD (389, 392,
+397, 399, P11). Not modelled: ERRNO -2 for an unknown command; T / a symbol
+argument ignored with the command left pending (clautolisp signals).
+
+Left: AutoCAD's *error* "Function cancelled" for a refused input (P11),
+which needs cador to report a refusal; the section 7 rules.

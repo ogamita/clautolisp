@@ -30,7 +30,11 @@ B5 = {
 }
 # Measured where the inventory documents no range (B4, probe-setvar-edges.lsp,
 # 2026-10-28): both products refuse (setvar "CMDECHO" 2).
-MEASURED_RANGES = {'CMDECHO': (0, 1)}
+MEASURED_RANGES = {'CMDECHO': (0, 1),
+                   # Documented 0-4; BricsCAD V25 / V26 refuse 70000 (wrapped
+                   # to 4464) and accept 2147483648 (wrapped to 0)
+                   # (probe-useri.lsp, 2026-12-10).
+                   'AUNITS': (0, 4)}
 
 
 def inventory():

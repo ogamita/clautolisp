@@ -199,6 +199,22 @@ when the file cannot be read."))
   (:documentation "GETCNAME: the other form of the command name NAME (a CL string) -- \"_LINE\" -> the local name, a local name -> \"_LINE\" -- as a CL string, or NIL when HOST does not know the command. The default knows none.")
   (:method (host name) (declare (ignore host name)) nil))
 
+;; Keyboard command aliases (spec: Commands, Keyboard command aliases)
+(defgeneric host-command-aliases (host)
+  (:documentation "The keyboard command aliases in force in HOST's session: a list of (ALIAS . COMMAND) CL strings, upper case, COMMAND named as in the session's locale. The default knows none.")
+  (:method (host) (declare (ignore host)) nil))
+
+(defgeneric (setf host-command-aliases) (aliases host)
+  (:documentation "Install ALIASES, a list of (ALIAS . COMMAND) CL strings (NIL: no alias), as HOST's session alias table; :SPECIFIED reinstates the specified table of the session's locale and product. Returns ALIASES. The default host keeps no table: OPERATION-NOT-SUPPORTED-BY-THIS-HOST.")
+  (:method (aliases host)
+    (declare (ignore aliases))
+    (signal-host-not-supported host "CLAL-LOAD-PGP")))
+
+;; Command option keywords (spec: Commands, Command option keywords)
+(defgeneric host-option-keywords (host command)
+  (:documentation "The option keywords of COMMAND (a CL string, \"_OFFSET\" or \"offset\") in HOST's session: a list of (INTERNATIONAL LOCAL SOURCE), CL strings and SOURCE :MEASURED or :DOCUMENTED. NIL when HOST has no translation for COMMAND (the international keywords are then the local ones). The default knows none.")
+  (:method (host command) (declare (ignore host command)) nil))
+
 ;; System variables
 (defgeneric host-getvar (host name)                   (:documentation "Return the value of the named system variable."))
 (defgeneric host-setvar (host name value)             (:documentation "Set the named system variable to VALUE; returns VALUE."))
@@ -207,6 +223,7 @@ when the file cannot be read."))
 (defgeneric host-undefine-sysvar (host name) (:documentation "Remove the system-variable cell NAME from HOST at launch time, so a later host-getvar returns nil (unknown name) and host-setvar signals unknown-sysvar — exactly as a real CAD does for a variable it does not have. Used to apply the bricscad dialect's sysvar overlay, which drops the catalogue entries (the catalogue is AutoCAD-2026-derived) for the variables BricsCAD does not define. No-op when NAME is unknown. Returns T when a cell was removed, nil otherwise. Reached only by the clautolisp engine (cador); live CAD backends silently no-op."))
 (defgeneric host-snapshot-sysvars (host) (:documentation "Return an opaque, independent copy of HOST's whole system-variable table, or NIL when HOST has no such table. The snapshot must not share structure with the live table: restoring it later has to undo every intervening define / undefine / setvar. Used to give the sysvar table a dialect-independent BASE, so that a dialect switch can rebuild the dialect-dependent overlay from a clean state instead of trying to invert it (sysvar-table-ignores-runtime-dialect-change.issue). Reached only by the clautolisp engine (cador); other hosts return NIL and the caller then leaves the table alone."))
 (defgeneric host-restore-sysvars (host snapshot) (:documentation "Replace HOST's system-variable table with an independent copy of SNAPSHOT, which must have come from HOST-SNAPSHOT-SYSVARS. Returns T when the table was replaced, NIL when HOST has no table or SNAPSHOT is NIL. The copy matters: restoring the same snapshot twice must give the same result both times, so the caller can replay it at every dialect change."))
+(defgeneric host-sysvar-access (host name)            (:documentation "How HOST knows the system variable NAME (a string, any case): NIL when it has no such variable, :READ-ONLY when SETVAR refuses it, :READ-WRITE otherwise. Used by BricsCAD's VL-SYSVAR-P / VL-SYSVAR-READ-ONLY-P (V26+). Live backends signal not-supported."))
 (defgeneric host-sysvar-names (host)                  (:documentation "Return a list of upcased system-variable name strings known to HOST. Live backends ask the engine; cador returns the keys of its sysvar table. Used by the CLAL-SYSVAR-LIST / CLAL-SYSVAR-APROPOS clautolisp extensions."))
 
 ;; Registry (vl-registry-*: Windows registry / macOS defaults; the mock
@@ -340,6 +357,7 @@ when the file cannot be read."))
 (defmethod host-snapshot-sysvars ((host host))                (declare (ignore host)) nil)
 (defmethod host-restore-sysvars ((host host) snapshot)        (declare (ignore snapshot)) nil)
 (defmethod host-sysvar-names ((host host))                (signal-host-not-supported host 'sysvar-names))
+(defmethod host-sysvar-access ((host host) name)          (declare (ignore name)) (signal-host-not-supported host 'sysvar-access))
 (defmethod host-registry-read ((host host) key value-name) (declare (ignore key value-name)) (signal-host-not-supported host 'registry-read))
 (defmethod host-registry-write ((host host) key value-name value) (declare (ignore key value-name value)) (signal-host-not-supported host 'registry-write))
 (defmethod host-registry-delete ((host host) key value-name) (declare (ignore key value-name)) (signal-host-not-supported host 'registry-delete))

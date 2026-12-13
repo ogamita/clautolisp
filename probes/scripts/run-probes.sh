@@ -142,14 +142,14 @@ manifest="$sources_dir/manifest.txt"
 # happened the first time this suite met BricsCAD.
 suite_wanted() {
   local src="$1" flags="${2:-}" want name
-  name="${src%.lsp}"; name="${name#probe-}"
+  name="${src%.lsp}"; name="${name%.script-lines}"; name="${name#probe-}"
   if [[ -z "${PROBE_SUITES:-}" ]]; then
     # Default run: everything EXCEPT a quarantined suite. See below.
     [[ "$flags" == *quarantine* ]] && return 1
     return 0
   fi
   for want in ${PROBE_SUITES//,/ }; do
-    want="${want%.lsp}"; want="${want#probe-}"
+    want="${want%.lsp}"; want="${want%.script-lines}"; want="${want#probe-}"
     [[ "$name" == "$want" ]] && return 0
   done
   return 1
@@ -307,6 +307,34 @@ emit_step_marker() {
          "$(lisp_escape "$label")" "$expr"
 }
 
+# --- top-level script lines (deferred-error-handler-probe-suite) -----
+#
+# A manifest source named *.script-lines holds lines of the CAD's COMMAND
+# SCRIPT, run after the probe session at the CAD's top level -- where an
+# uncaught error calls *error*, which no suite loaded by the wrapper can
+# observe: the harness runs those under vl-catch-all-apply, and alfe's
+# session under its own. They go into the .scr on the accoreconsole route
+# and become alfe's / clautolisp's --script-line arguments otherwise.
+# @PROBES@ and @RUN_DIR@ are replaced by the CAD's spelling of the probes/
+# directory and of this run's directory.
+script_lines=()
+collect_script_lines() {
+  local src fn flags line
+  while read -r src fn flags; do
+    [[ -z "$src" || "$src" == \#* ]] && continue
+    [[ "$src" == *.script-lines ]] || continue
+    suite_wanted "$src" "$flags" || continue
+    while IFS= read -r line || [[ -n "$line" ]]; do
+      line="${line%$'\r'}"
+      [[ -z "${line//[[:space:]]/}" || "$line" == \#* ]] && continue
+      line="${line//@PROBES@/$(cad_path "$probes_dir")}"
+      line="${line//@RUN_DIR@/$(cad_path "$run_dir")}"
+      script_lines+=("$line")
+    done < "$sources_dir/$src"
+  done < "$manifest"
+}
+collect_script_lines
+
 # --- generate the probe wrapper (.lsp) -------------------------------
 {
   # Every path below is consumed by the CAD, not by this shell, so each
@@ -360,6 +388,9 @@ emit_step_marker() {
   while read -r src fn flags; do
     [[ -z "$src" || "$src" == \#* ]] && continue
     suite_wanted "$src" "$flags" || continue
+    # a *.script-lines suite is not loaded: its lines run at the top level
+    # after the session (collect_script_lines)
+    [[ "$src" == *.script-lines ]] && continue
     if split_wanted "$src"; then
       # One form per file, each announcing itself BEFORE AND AFTER: see
       # split_wanted.
@@ -401,6 +432,7 @@ emit_step_marker() {
   while read -r src fn flags; do
     [[ -z "$src" || "$src" == \#* ]] && continue
     suite_wanted "$src" "$flags" || continue
+    [[ "$src" == *.script-lines ]] && continue
     printf '(%s)\n' "$fn"
   done < "$manifest"
   printf '(cad-probe-end-run)\n'
@@ -430,6 +462,10 @@ emit_step_marker() {
   printf '(princ "\\ncad-probe: loading wrapper\\n")\n'
   printf '(load "%s")\n' "$(lisp_escape "$(cad_path "$wrapper_file")")"
   printf '(princ "\\ncad-probe: wrapper returned\\n")\n'
+  # The top-level script lines, after the wrapper (script_lines above).
+  for line in ${script_lines[@]+"${script_lines[@]}"}; do
+    printf '%s\n' "$line"
+  done
   # Without an explicit quit the engine sits on its prompt and the caller
   # has to time it out. `._QUIT': `.' bypasses any redefinition, `_' is
   # the language-independent form -- this machine runs a French AutoCAD.
@@ -600,6 +636,14 @@ else
   cmd="${cmd//__DRAWING_FILE__/}"
 fi
 
+# A runner that loads the wrapper itself (alfe, clautolisp: __PROBE_FILE__)
+# has no .scr: it is handed the script lines as --script-line arguments.
+if [[ ${#script_lines[@]} -gt 0 && "$runner_template" != *__SCRIPT_FILE__* ]]; then
+  for line in ${script_lines[@]+"${script_lines[@]}"}; do
+    cmd="$cmd --script-line $(printf '%q' "$line")"
+  done
+fi
+
 echo "run-probes: $product on $platform" >&2
 echo "  runner : $cmd" >&2
 echo "  output : $run_rel/results.sexp" >&2
@@ -670,11 +714,17 @@ if [[ -n "${PROBE_NO_COMMIT:-}" ]]; then
   echo "run-probes: PROBE_NO_COMMIT set — not committing." >&2
 elif git -C "$repo_root" rev-parse --git-dir >/dev/null 2>&1; then
   git -C "$repo_root" add "$run_rel/results.sexp" "$run_rel/metadata.json"
+  # the log of the top-level script lines (probe-error-handler)
+  log_rel=""
+  if [[ -f "$run_dir/probe-log.txt" ]]; then
+    log_rel="$run_rel/probe-log.txt"
+    git -C "$repo_root" add "$log_rel"
+  fi
   if git -C "$repo_root" diff --cached --quiet -- "$run_rel"; then
     echo "run-probes: nothing to commit." >&2
   else
     git -C "$repo_root" commit -q -m "probes: $product/$platform $timestamp" \
-        -- "$run_rel/results.sexp" "$run_rel/metadata.json"
+        -- "$run_rel/results.sexp" "$run_rel/metadata.json" ${log_rel:+"$log_rel"}
     echo "run-probes: committed $run_rel (not pushed)." >&2
   fi
 else

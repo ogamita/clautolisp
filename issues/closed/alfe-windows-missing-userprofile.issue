@@ -13,7 +13,7 @@ SNCFOutilsARX64.arx+0x10379, C0000409, fast-fail parameter 2.
 Off-host analysis establishes that the vendor routine checks the DWORD
 GetEnvironmentVariableW result only for a negative value, then appends
 ntuser.dat to an uninitialized stack buffer when the result is zero.
-See ../open/alfe-autocad-sncf-arx-startup-failure.issue for the vendor defect.
+See alfe-autocad-sncf-arx-startup-failure.issue for the vendor defect.
 
 * Required ALFE behavior
 On native Windows, supply a missing or empty inherited USERPROFILE when

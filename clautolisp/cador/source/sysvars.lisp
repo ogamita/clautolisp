@@ -39,16 +39,39 @@ tables so tblsearch / tblnext have a sensible baseline."
         (ensure-default-table-record host kind name))))
   host)
 
+(defparameter *default-record-groups*
+  ;; ((KIND NAME) . GROUPS): the groups after (0 . TYPE) (2 . NAME) that
+  ;; TBLSEARCH shows for the records of a new drawing.
+  ;; Measured 2026-12-09 (layer-zero-record-missing-groups): (tblsearch
+  ;; "LAYER" "0") is ((0 . "LAYER") (2 . "0") (70 . 0) (62 . 7) (6 .
+  ;; "Continuous")) on AutoCAD 2022, BricsCAD V25 and V26. The others are
+  ;; the classic DXF groups of those records (the values a new AutoCAD
+  ;; drawing carries), not yet measured through TBLSEARCH.
+  '(((:layer "0") (70 . 0) (62 . 7) (6 . "Continuous"))
+    ((:ltype "BYBLOCK") (70 . 0) (3 . "") (72 . 65) (73 . 0) (40 . 0.0d0))
+    ((:ltype "BYLAYER") (70 . 0) (3 . "") (72 . 65) (73 . 0) (40 . 0.0d0))
+    ((:ltype "Continuous") (70 . 0) (3 . "Solid line") (72 . 65) (73 . 0) (40 . 0.0d0))
+    ((:style "Standard") (70 . 0) (40 . 0.0d0) (41 . 1.0d0) (50 . 0.0d0) (71 . 0)
+     (42 . 0.2d0) (3 . "txt") (4 . ""))
+    ((:dimstyle "Standard") (70 . 0))
+    ((:vport "*Active") (70 . 0))
+    ((:appid "ACAD") (70 . 0)))
+  "The groups of the default symbol-table records, beyond their type and name.")
+
 (defun ensure-default-table-record (host kind name)
-  "Install the bare NAME record in HOST's KIND table unless one is there."
+  "Install the NAME record in HOST's KIND table unless one is there, with
+the groups a new drawing's record has (*DEFAULT-RECORD-GROUPS*)."
   (let ((per-kind (or (gethash kind (cador-tables host))
                       (setf (gethash kind (cador-tables host))
                             (make-hash-table :test #'equalp)))))
     (unless (or (null name) (string= name "") (gethash name per-kind))
       (let ((record (make-symbol-table-record
                      :kind kind :name name
-                     :data (list (cons 0 (substitute #\_ #\- (string-upcase (symbol-name kind))))
-                                 (cons 2 name)))))
+                     :data (list* (cons 0 (substitute #\_ #\- (string-upcase (symbol-name kind))))
+                                  (cons 2 name)
+                                  (copy-tree
+                                   (cdr (assoc (list kind name) *default-record-groups*
+                                               :test #'equal)))))))
         (clautolisp.drawing:ensure-record-handle (cador-active-drawing host) record)
         (setf (gethash name per-kind) record)))))
 

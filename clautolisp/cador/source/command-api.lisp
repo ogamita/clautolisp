@@ -892,6 +892,33 @@ the (command …) token stream does not carry (deferred, schms-call-inventory §
                        (cons 62 7) (cons 6 "Continuous")))))
   name)
 
+(defun %layer-color-number (token)
+  "The ACI number -LAYER's Color option TOKEN names (1-255, or a standard
+colour name: red yellow green cyan blue magenta white), or NIL."
+  (let ((n (ignore-errors (parse-integer token))))
+    (if (and n (<= 1 n 255))
+        n
+        (let ((i (position (string-left-trim "_" token)
+                           '("red" "yellow" "green" "cyan" "blue" "magenta" "white")
+                           :test #'string-equal)))
+          (and i (1+ i))))))
+
+(defun %apply-layer-state-option (host name option)
+  "Apply the -LAYER state OPTION (a lower-case keyword or its abbreviation:
+on off f freeze t thaw lo lock u unlock) to layer NAME, if it exists."
+  (when (cador-find-table-record host :layer name)
+    (let ((flags (or (%layer-record-group host name 70) 0))
+          (color (or (%layer-record-group host name 62) 7)))
+      (flet ((flag (bit on) (%set-layer-record-group
+                             host name 70 (if on (logior flags bit) (logandc2 flags bit)))))
+        (cond
+          ((member option '("lo" "lock") :test #'string=) (flag 4 t))
+          ((member option '("u" "unlock") :test #'string=) (flag 4 nil))
+          ((member option '("f" "freeze") :test #'string=) (flag 1 t))
+          ((member option '("t" "thaw") :test #'string=) (flag 1 nil))
+          ((string= option "off") (%set-layer-record-group host name 62 (- (abs color))))
+          ((string= option "on") (%set-layer-record-group host name 62 (abs color))))))))
+
 (defun %cmd-layer (host tokens)
   "LAYER / -LAYER: an option loop until RETURN. New/Make create layer records
 (Make also sets CLAYER, Set sets CLAYER creating the layer if needed); Color
@@ -920,18 +947,33 @@ are honoured (New/Off/... accept them)."
                (cador-set-sysvar host "CLAYER" n))))
           ((%command-option-p token "c" "color" "colour")
            (pop tokens)
-           (let ((color (and (%plain-string-token (first tokens)) (pop tokens)))
-                 (who (and (%plain-string-token (first tokens)) (pop tokens))))
-             (declare (ignore color))
-             (when who (mapc (lambda (n) (%ensure-layer host n)) (names who)))))
+           (let* ((color (and (%plain-string-token (first tokens)) (pop tokens)))
+                  (who (and (%plain-string-token (first tokens)) (pop tokens)))
+                  (aci (and color (%layer-color-number color))))
+             (when who
+               (dolist (n (names who))
+                 (%ensure-layer host n)
+                 (when aci
+                   ;; An OFF layer stays off: its colour keeps the minus sign.
+                   (let ((old (or (%layer-record-group host n 62) 7)))
+                     (%set-layer-record-group host n 62 (if (minusp old) (- aci) aci))))))))
           ((%command-option-p token "l" "ltype" "linetype")
            (pop tokens)
            (let ((lt (and (%plain-string-token (first tokens)) (pop tokens)))
                  (who (and (%plain-string-token (first tokens)) (pop tokens))))
              (declare (ignore lt))
              (when who (mapc (lambda (n) (%ensure-layer host n)) (names who)))))
+          ;; The state options change the named layers' group 70 / 62 as
+          ;; AutoCAD does: Freeze/Thaw bit 1, LOck/Unlock bit 4, OFF/ON the
+          ;; sign of the colour (layer-record-entmod-and-layer-lock;
+          ;; AutoCAD 2022 measured -LAYER _LOck setting bit 4).
           ((%command-option-p token "on" "off" "f" "freeze" "t" "thaw"
-                                    "lo" "lock" "u" "unlock" "p" "plot" "a" "?")
+                                    "lo" "lock" "u" "unlock")
+           (let ((option (string-downcase (string-left-trim "_." (pop tokens)))))
+             (when (%plain-string-token (first tokens))
+               (dolist (n (names (pop tokens)))
+                 (%apply-layer-state-option host n option)))))
+          ((%command-option-p token "p" "plot" "a" "?")
            (pop tokens)
            (when (%plain-string-token (first tokens)) (pop tokens)))
           (t (return)))))
@@ -1145,9 +1187,11 @@ fails, and an unknown command, are reported on the console with a `; cador:'
 notice (subject to CMDECHO, as the echo is) instead of vanishing: either is
 clautolisp declining what the program asked for (cador-4 slice 4)."
   (loop while tokens
-        do (let* ((name (%command-name (first tokens)))
-                  (handler (and name (gethash name *cador-commands*)))
-                  (lisp (and name (not handler) (%registered-lisp-command host name))))
+        do (let* ((refused (%bare-international-name host (first tokens)))
+                  (name (%resolve-command-name host (%command-name (first tokens))))
+                  (handler (and name (not refused) (gethash name *cador-commands*)))
+                  (lisp (and name (not refused) (not handler)
+                             (%registered-lisp-command host name))))
              ;; undo.lisp: a top-level command is one undo step.
              (when (and (or handler lisp) (zerop *cador-command-nesting*))
                (funcall 'cador-undo-record-command host name))
@@ -1166,10 +1210,43 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                    (lisp (setf tokens (let ((*cador-command-nesting*
                                               (1+ *cador-command-nesting*)))
                                         (%run-lisp-command host lisp (rest tokens)))))
+                   (refused
+                    (%command-notice host "unknown command ~A (its name here is ~A; ~
+                                           _~A forces the international name)"
+                                     name refused name)
+                    (return))
                    (t
                     (when name (%command-notice host "unknown command ~A" name))
                     (return)))))
   nil)
+
+(defun %bare-international-name (host token)
+  "The local name of the engine command TOKEN names in its international
+form WITHOUT the _ prefix, when the session's locale calls that command
+otherwise (\"LINE\" under fr_FR -> \"LIGNE\"); NIL when TOKEN is accepted.
+
+Measured on BricsCAD V27.1.05 fr_FR (2026-12-13,
+deferred-aliases-more-locales): (command \"LINE\" ...) draws nothing
+\(\"Impossible de reconnaître la commande\"), (command \"_LINE\" ...) and
+\(command \"LIGNE\" ...) draw the line; on V27.1.07 en_US, LINE draws and
+LIGNE does not. A bare name is read as a local name: an international one
+is refused where its local name is another word (pjb, 2026-12-13: programs
+use _LINE, not LINE, under fr_FR). Accepted: a _-prefixed token, a command
+named alike in both languages (ZOOM), a command the locale's GETCNAME table
+does not hold, a local name, a keyboard alias, a LISP command."
+  (let ((name (%command-name token)))
+    (and name
+         (not (find #\_ token :end (or (position-if-not (lambda (c) (find c "._")) token)
+                                       (length token))))
+         (gethash name *cador-commands*)
+         (not (%registered-lisp-command host name))
+         ;; NAME is not itself the local name of some command
+         (null (ignore-errors (host-getcname host name)))
+         (let ((local (ignore-errors
+                       (host-getcname host (concatenate 'string "_" name)))))
+           (and (stringp local)
+                (not (string-equal local name))
+                local)))))
 
 (defun %command-notice (host control &rest arguments)
   "Print `; cador: <message> -- the rest of the command sequence is ignored.'
@@ -1181,6 +1258,40 @@ on HOST's console when the command echo is on."
        (format nil "; cador: ~? -- the rest of the command sequence is ignored.~%"
                control arguments)
        :fresh-line t))))
+
+(defun %resolve-command-name (host name)
+  "NAME -- a command token's name, upcased, its . and _ prefixes stripped --
+as the engine knows it: NAME itself when the engine or a LISP command has it;
+else the command a keyboard alias of the session stands for
+\(HOST-COMMAND-ALIASES: \"L\" -> \"LINE\", \"LIGNE\" under fr_FR); a local
+command name, NAME or the alias's, goes to its international one through
+GETCNAME (\"LIGNE\" -> \"LINE\"). NAME unchanged when none of them is a
+command (the caller reports it unknown); NIL stays NIL.
+
+Measured on BricsCAD V27.1.07 en_US and V27.1.05 fr_FR (2026-12-13,
+deferred-aliases-more-locales): COMMAND, COMMAND-S and VL-CMDF accept a
+keyboard alias as the command name, bare or prefixed (\"L\", \"_L\", \"._L\",
+\"C\", \"REC\"), and the local name (\"LIGNE\" under fr_FR); an alias is not
+a GETCNAME name (GETCNAME of \"L\" is nil)."
+  (flet ((known-p (n)
+           (or (gethash n *cador-commands*) (%registered-lisp-command host n)))
+         (international (n)
+           (let ((other (ignore-errors (host-getcname host n))))
+             (and (stringp other)
+                  (> (length other) 1)
+                  (char= #\_ (char other 0))
+                  (string-upcase (subseq other 1))))))
+    (if (or (null name) (known-p name))
+        name
+        (let* ((aliased (cdr (assoc name (ignore-errors (host-command-aliases host))
+                                    :test #'string-equal)))
+               (target (and (stringp aliased)
+                            (string-upcase (string-left-trim "._" aliased))))
+               (local (or target name))
+               (international (international local)))
+          (cond ((and target (known-p target)) target)
+                ((and international (known-p international)) international)
+                (t name))))))
 
 (defun %registered-lisp-command (host name)
   "The function of the LISP command NAME registered with vlax-add-cmd (by

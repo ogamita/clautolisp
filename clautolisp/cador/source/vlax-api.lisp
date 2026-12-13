@@ -209,6 +209,35 @@ layout block (*Paper_Space is a fresh drawing's \"Layout1\")."
                                     :collection-p t
                                     :collection-kind :layers))))
 
+(defun %view-object (host name)
+  "The identity-stable AutoCAD.View COM object for named view NAME."
+  (%live-com-object
+   host (concatenate 'string "VIEW:" (string-upcase name))
+   (lambda ()
+     (let* ((object (make-cador-com-object :progid "AutoCAD.View"))
+            (props (cador-com-object-properties object)))
+       (setf (gethash "Name" props)       (%al-string name)
+             (gethash "ObjectName" props) (%al-string "AcDbViewTableRecord"))
+       object))))
+
+(defun %views-collection (host)
+  "The document's live Views collection object, over the VIEW table
+(com-document-views-layer-truecolor)."
+  (%live-com-object
+   host "VIEWS"
+   (lambda () (make-cador-com-object :progid "AutoCAD.Views"
+                                    :collection-p t
+                                    :collection-kind :views))))
+
+(defun %table-names-sorted (host kind)
+  "The record names of symbol table KIND, sorted case-insensitively."
+  (let ((names '()))
+    (maphash (lambda (name record)
+               (declare (ignore record))
+               (push name names))
+             (cador-table host kind))
+    (sort names #'string-lessp)))
+
 (defun %block-names (host)
   "Ordered names of the document's block definitions: *Model_Space and
 *Paper_Space first (as vendor Blocks collections have them), then every
@@ -247,13 +276,11 @@ the drawing for a live collection, the stored list for a static one."
                                :test #'string-equal)
                        (list "*Model_Space"))))
       ((eq kind :layers)
-       (let ((names '()))
-         (maphash (lambda (name record)
-                    (declare (ignore record))
-                    (push name names))
-                  (cador-table host :layer))
-         (mapcar (lambda (name) (com-object->vla (%layer-object host name)))
-                 (sort names #'string-lessp))))
+       (mapcar (lambda (name) (com-object->vla (%layer-object host name)))
+               (%table-names-sorted host :layer)))
+      ((eq kind :views)
+       (mapcar (lambda (name) (com-object->vla (%view-object host name)))
+               (%table-names-sorted host :view)))
       ((and (consp kind) (eq (car kind) :block-entities))
        (mapcar (lambda (handle)
                  (host-vlax-ename->vla-object host (handle->ename host handle)))
@@ -537,6 +564,108 @@ the new VLA-object."
     (host-vlax-ename->vla-object host (handle->ename host
                                                      (entity-handle-id new)))))
 
+;;; Exact boxes of the curved kinds, as BricsCAD's GetBoundingBox /
+;;; vle-getboundingbox / vle-getgeomextents give them (probe-vle-entget.lsp,
+;;; V27.1.07, 2026-12-10): an ARC reaches only the axis extremes its sweep
+;;; crosses, an ELLIPSE its own extremes, and an LWPOLYLINE's bulged segment
+;;; the extremes of its arc. SPEC-UNCERTAIN: an ARC or LWPOLYLINE off the
+;;; world-Z plane is boxed as if its OCS were the WCS.
+
+(defun %angle-in-ccw-sweep-p (angle start end)
+  "True when ANGLE lies on the counter-clockwise sweep from START to END."
+  (let ((two-pi (* 2 pi)))
+    (flet ((norm (a) (mod a two-pi)))
+      (<= (norm (- angle start)) (+ (norm (- end start)) 1d-12)))))
+
+(defun %arc-extreme-points (cx cy cz r start end)
+  "The end points of the counter-clockwise arc START..END (radians) of
+centre (CX CY CZ) and radius R, plus each axis extreme it passes."
+  (let ((points (list (list (+ cx (* r (cos start))) (+ cy (* r (sin start))) cz)
+                      (list (+ cx (* r (cos end))) (+ cy (* r (sin end))) cz))))
+    (dolist (k '(0 1 2 3) points)
+      (let ((a (* k (/ pi 2))))
+        (when (%angle-in-ccw-sweep-p a start end)
+          (push (list (+ cx (* r (cos a))) (+ cy (* r (sin a))) cz) points))))))
+
+(defun %real-or (value default)
+  (if (realp value) (coerce value 'double-float) default))
+
+(defun %arc-box-points (e)
+  (let ((centre (%entity-group-value e 10))
+        (r (%entity-group-value e 40)))
+    (when (and (consp centre) (realp r))
+      (%arc-extreme-points (%real-or (first centre) 0d0) (%real-or (second centre) 0d0)
+                           (%real-or (third centre) 0d0) (coerce r 'double-float)
+                           (%real-or (%entity-group-value e 50) 0d0)
+                           (%real-or (%entity-group-value e 51) (* 2 pi))))))
+
+(defun %ellipse-box-points (e)
+  "An ELLIPSE's extreme points: P(t) = C + M cos t + V sin t, V = ratio * (N x M),
+over the parameter range 41..42; on each axis the extremes are at
+t = atan(V_i, M_i) and t + pi, when the range holds them."
+  (let ((c (%entity-group-value e 10))
+        (m (%entity-group-value e 11))
+        (n (or (%entity-group-value e 210) '(0d0 0d0 1d0)))
+        (ratio (%real-or (%entity-group-value e 40) 1d0))
+        (t0 (%real-or (%entity-group-value e 41) 0d0))
+        (t1 (%real-or (%entity-group-value e 42) (* 2 pi))))
+    (when (and (consp c) (consp m))
+      (flet ((v3 (p) (list (%real-or (first p) 0d0) (%real-or (second p) 0d0)
+                           (%real-or (third p) 0d0))))
+        (let* ((c (v3 c)) (m (v3 m)) (n (v3 n))
+               (len (sqrt (reduce #'+ (mapcar (lambda (x) (* x x)) n))))
+               (n (if (plusp len) (mapcar (lambda (x) (/ x len)) n) '(0d0 0d0 1d0)))
+               (v (mapcar (lambda (x) (* ratio x))
+                          (list (- (* (second n) (third m)) (* (third n) (second m)))
+                                (- (* (third n) (first m)) (* (first n) (third m)))
+                                (- (* (first n) (second m)) (* (second n) (first m))))))
+               (full (>= (- t1 t0) (- (* 2 pi) 1d-12))))
+          (flet ((at (s) (mapcar (lambda (ci mi vi) (+ ci (* mi (cos s)) (* vi (sin s)))) c m v)))
+            (let ((points (list (at t0) (at t1))))
+              (loop for mi in m for vi in v
+                    for a = (atan vi mi)
+                    do (dolist (s (list a (+ a pi)))
+                         (when (or full (%angle-in-ccw-sweep-p s t0 t1))
+                           (push (at s) points))))
+              points)))))))
+
+(defun %lwpolyline-bulge-extreme-points (e)
+  "The axis extremes of every bulged segment of the LWPOLYLINE E (bulge 42
+after a vertex 10; closed when 70 has bit 1)."
+  (let ((vertices '()) (elevation (%real-or (%entity-group-value e 38) 0d0)))
+    (dolist (pair (entity-handle-data e))
+      (when (consp pair)
+        (cond ((and (group-code-equal-p (car pair) 10) (consp (cdr pair)))
+               (push (list (%real-or (second pair) 0d0) (%real-or (third pair) 0d0) 0d0)
+                     vertices))
+              ((and (group-code-equal-p (car pair) 42) vertices (realp (cdr pair)))
+               (setf (third (first vertices)) (coerce (cdr pair) 'double-float))))))
+    (setf vertices (nreverse vertices))
+    (let* ((closed (logbitp 0 (or (%entity-group-value e 70) 0)))
+           (segments (loop for (a b) on (if closed (append vertices (list (first vertices))) vertices)
+                           while b collect (list a b)))
+           (points '()))
+      (dolist (segment segments points)
+        (destructuring-bind ((x1 y1 bulge) (x2 y2 ignore)) segment
+          (declare (ignore ignore))
+          (unless (zerop bulge)
+            (let* ((dx (- x2 x1)) (dy (- y2 y1)) (l (sqrt (+ (* dx dx) (* dy dy)))))
+              (when (plusp l)
+                ;; RIGHT is the chord direction turned clockwise; a positive
+                ;; bulge (counter-clockwise arc) bulges to the right.
+                (let* ((rx (/ dy l)) (ry (/ (- dx) l))
+                       (s (* bulge l 0.5d0))
+                       (radius (/ (+ (* l l 0.25d0) (* s s)) (* 2 s)))
+                       (cx (- (+ (/ (+ x1 x2) 2) (* s rx)) (* radius rx)))
+                       (cy (- (+ (/ (+ y1 y2) 2) (* s ry)) (* radius ry)))
+                       (a1 (atan (- y1 cy) (- x1 cx)))
+                       (a2 (atan (- y2 cy) (- x2 cx))))
+                  (setf points
+                        (append (if (plusp bulge)
+                                    (%arc-extreme-points cx cy elevation (abs radius) a1 a2)
+                                    (%arc-extreme-points cx cy elevation (abs radius) a2 a1))
+                                points)))))))))))
+
 (defun %entity-bounding-box (host entity)
   "A conservative ((minx miny minz) (maxx maxy maxz)) box over ENTITY's
 own point groups, its subentities', and — for an INSERT — the
@@ -597,10 +726,36 @@ cador approximates from the stored groups (deferred-spec-research)."
                                      (+ ay (+ (* lx s) (* ly c)))
                                      az)
                                points)))))))
+             (circle-box (e)
+               ;; A CIRCLE is its centre +/- r * sqrt(1 - n_i^2) on each
+               ;; axis i of its unit normal n: ((3 3 0) (7 7 0)) for r 2 at
+               ;; (5 5 0), as BricsCAD's vle-getboundingbox gives it
+               ;; (probe-vle-more.lsp, V27.1.07). The centre is taken as
+               ;; WCS, exact for the usual world-Z normal (SPEC-UNCERTAIN
+               ;; for a tilted circle, whose 10 group is in OCS).
+               (let ((centre (%entity-group-value e 10))
+                     (r (%entity-group-value e 40))
+                     (n (or (%entity-group-value e 210) '(0.0d0 0.0d0 1.0d0))))
+                 (when (and (consp centre) (realp r))
+                   (let* ((len (sqrt (reduce #'+ (mapcar (lambda (c) (* c c)) n))))
+                          (extents (mapcar (lambda (c)
+                                             (let ((u (if (plusp len) (/ c len) 0)))
+                                               (* r (sqrt (max 0 (- 1 (* u u)))))))
+                                           n))
+                          (centre (list (first centre) (second centre)
+                                        (or (third centre) 0.0d0))))
+                     (push (mapcar #'- centre extents) points)
+                     (push (mapcar #'+ centre extents) points)))))
              (collect-entity (e)
-               (if (member (entity-handle-kind e) '(:text :attrib :attdef))
-                   (text-box e (entity-handle-kind e))
-                   (dolist (p (entity-points e)) (push p points)))
+               (case (entity-handle-kind e)
+                 ((:text :attrib :attdef) (text-box e (entity-handle-kind e)))
+                 (:circle (circle-box e))
+                 (:arc (dolist (p (%arc-box-points e)) (push p points)))
+                 (:ellipse (dolist (p (%ellipse-box-points e)) (push p points)))
+                 (:lwpolyline
+                  (dolist (p (entity-points e)) (push p points))
+                  (dolist (p (%lwpolyline-bulge-extreme-points e)) (push p points)))
+                 (t (dolist (p (entity-points e)) (push p points))))
                ;; MTEXT (TEXT / ATTRIB / ATTDEF have their measured box
                ;; above): extend the box by the text height in the
                ;; direction the VERTICAL JUSTIFICATION dictates -- a
@@ -1360,6 +1515,144 @@ Anything else is an invalid argument, as on the vendors."
            (eql value -1)))
       (t (invalid)))))
 
+;;; --- AcCmColor (Layer.TrueColor) ------------------------------------
+;;;
+;;; An AutoCAD.AcCmColor is a detached value object: vla-get-truecolor
+;;; builds a fresh one from the layer record, edits to it (vla-put-colorindex,
+;;; SetRGB) change only the object, and vla-put-truecolor writes it back.
+
+(defconstant +color-method-by-layer+ 192)
+(defconstant +color-method-by-block+ 193)
+(defconstant +color-method-by-rgb+   194)
+(defconstant +color-method-by-aci+   195)
+
+(defun %accmcolor-p (object)
+  (string-equal (cador-com-object-progid object) "AutoCAD.AcCmColor"))
+
+(defun %color-index-rgb (index)
+  "The (R G B) an ACI INDEX shows as; ByBlock (0) and ByLayer (256) as black."
+  (if (<= 1 index 255)
+      (clautolisp.autolisp-runtime:aci-palette-lookup index)
+      (list 0 0 0)))
+
+(defun %accmcolor-set (object method index r g b)
+  "Store the colour state in OBJECT's properties, EntityColor included
+(the method in the high byte, the index or packed RGB below, as a signed
+32-bit integer)."
+  (let* ((props (cador-com-object-properties object))
+         (low (if (= method +color-method-by-rgb+)
+                  (logior (ash r 16) (ash g 8) b)
+                  (logand index #xffffff)))
+         (entity (logior (ash method 24) low)))
+    (setf (gethash "ColorMethod" props) method
+          (gethash "ColorIndex" props)  index
+          (gethash "Red" props)         r
+          (gethash "Green" props)       g
+          (gethash "Blue" props)        b
+          (gethash "EntityColor" props) (if (logbitp 31 entity)
+                                            (- entity (ash 1 32))
+                                            entity))
+    object))
+
+(defun %accmcolor-set-index (object index)
+  (destructuring-bind (r g b) (%color-index-rgb index)
+    (%accmcolor-set object
+                    (case index
+                      (0 +color-method-by-block+)
+                      (256 +color-method-by-layer+)
+                      (t +color-method-by-aci+))
+                    index r g b)))
+
+(defun %accmcolor-set-rgb (object r g b)
+  (dolist (component (list r g b))
+    (unless (and (integerp component) (<= 0 component 255))
+      (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+       :invalid-com-property-value
+       "Automation Error E_INVALIDARG; SetRGB expects integers 0..255, got ~S."
+       (list r g b))))
+  (%accmcolor-set object +color-method-by-rgb+
+                  (clautolisp.autolisp-runtime:aci-nearest-index r g b)
+                  r g b))
+
+(defun %make-accmcolor (host)
+  "A new registered AutoCAD.AcCmColor, white (ACI 7) until set."
+  (let ((object (make-cador-com-object :progid "AutoCAD.AcCmColor")))
+    (setf (gethash "ColorName" (cador-com-object-properties object)) (%al-string "")
+          (gethash "BookName" (cador-com-object-properties object))  (%al-string "")
+          (gethash "SetRGB" (cador-com-object-methods object))
+          (lambda (host object args)
+            (declare (ignore host))
+            (destructuring-bind (&optional r g b) args
+              (%accmcolor-set-rgb object r g b))
+            nil))
+    (%accmcolor-set-index object 7)
+    (%register-cador-com-object host object)))
+
+(defun %accmcolor-after-put (object name value)
+  "Keep an AcCmColor consistent after vlax-put-property stored VALUE
+under NAME: a ColorIndex selects that ACI; a ColorMethod of ByLayer /
+ByBlock selects 256 / 0."
+  (when (%accmcolor-p object)
+    (cond
+      ((string-equal name "ColorIndex")
+       (unless (and (integerp value) (<= 0 value 256))
+         (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+          :invalid-com-property-value
+          "Automation Error E_INVALIDARG; ColorIndex expects 0..256, got ~S." value))
+       (%accmcolor-set-index object value))
+      ((string-equal name "ColorMethod")
+       (case value
+         (192 (%accmcolor-set-index object 256))
+         (193 (%accmcolor-set-index object 0))
+         (t nil))))))
+
+(defun %layer-true-color (host layer)
+  "A fresh AcCmColor for LAYER: its true colour (group 420) when it has
+one, else its ACI (group 62, the off sign dropped)."
+  (let ((color (%make-accmcolor host))
+        (true (%layer-record-group host layer 420))
+        (index (abs (or (%layer-record-group host layer 62) 7))))
+    (if (integerp true)
+        (%accmcolor-set color +color-method-by-rgb+ index
+                        (ldb (byte 8 16) true) (ldb (byte 8 8) true) (ldb (byte 8 0) true))
+        (%accmcolor-set-index color index))
+    (com-object->vla color)))
+
+(defun %remove-layer-record-group (host name code)
+  (let ((record (cador-find-table-record host :layer name)))
+    (when record
+      (setf (symbol-table-record-data record)
+            (remove code (symbol-table-record-data record) :key #'car)))))
+
+(defun %put-layer-true-color (host layer value)
+  "Layer.TrueColor put: an ACI colour goes to group 62, an RGB one to
+420 with its nearest ACI in 62; a layer that is off stays off."
+  (let* ((color (resolve-vla-object host value 'vlax-put-property))
+         (props (cador-com-object-properties color))
+         (off (minusp (or (%layer-record-group host layer 62) 7))))
+    (unless (%accmcolor-p color)
+      (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+       :invalid-com-property-value
+       "Layer.TrueColor expects an AcCmColor object, got ~A."
+       (cador-com-object-progid color)))
+    (flet ((set-index (index)
+             (%set-layer-record-group host layer 62 (if off (- index) index))))
+      (if (eql (gethash "ColorMethod" props) +color-method-by-rgb+)
+          (let ((r (gethash "Red" props))
+                (g (gethash "Green" props))
+                (b (gethash "Blue" props)))
+            (set-index (gethash "ColorIndex" props))
+            (%set-layer-record-group host layer 420 (logior (ash r 16) (ash g 8) b)))
+          (let ((index (gethash "ColorIndex" props)))
+            ;; A layer has no ByLayer / ByBlock colour.
+            (unless (and (integerp index) (<= 1 index 255))
+              (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+               :invalid-com-property-value
+               "Automation Error E_INVALIDARG; a layer colour must be 1..255, got ~S." index))
+            (set-index index)
+            (%remove-layer-record-group host layer 420))))
+    value))
+
 (defun %layer-com-property-get (host object name)
   "Read a mutable AutoCAD.Layer property (Color, Linetype) off the layer's
 :layer table record. Returns (values VALUE T) when handled."
@@ -1368,6 +1661,8 @@ Anything else is an invalid argument, as on the vendors."
         (cond
           ((string-equal name "Color")
            (values (or (%layer-record-group host layer 62) 7) t))
+          ((string-equal name "TrueColor")
+           (values (%layer-true-color host layer) t))
           ((string-equal name "Linetype")
            (values (%al-string (or (%layer-record-group host layer 6) "Continuous")) t))
           ;; On: a non-negative colour (a layer is turned off by negating 62).
@@ -1408,7 +1703,10 @@ T) when handled."
               :invalid-com-property-value
               "Layer.Color expects an integer color index, got ~S." value))
            (%set-layer-record-group host layer 62 value)
+           (%remove-layer-record-group host layer 420)
            (values value t))
+          ((string-equal name "TrueColor")
+           (values (%put-layer-true-color host layer value) t))
           ((string-equal name "Linetype")
            (let ((string (%com-string value)))
              (unless string
@@ -1561,7 +1859,8 @@ profile, CPROFILE. Returns (values VALUE T) when handled."
 (defun %object-com-property-known-p (host object name)
   (or (%entity-com-property-known-p host object name)
       (and (%layer-object-p object)
-           (member name '("Color" "Linetype" "LayerOn" "Freeze" "Lock" "Plottable")
+           (member name '("Color" "TrueColor" "Linetype" "LayerOn" "Freeze" "Lock"
+                          "Plottable")
                    :test #'string-equal)
            t)
       (and (%document-object-p object)
@@ -1828,7 +2127,9 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
                     (%com-boolean-in value string)
                     value)))
     (if (nth-value 1 (gethash string (cador-com-object-properties object)))
-        (setf (gethash string (cador-com-object-properties object)) value)
+        (progn
+          (setf (gethash string (cador-com-object-properties object)) value)
+          (%accmcolor-after-put object string value))
         ;; Entity-backed objects write their properties into the
         ;; entity's DXF groups.
         (multiple-value-bind (result handled-p)
@@ -1974,6 +2275,7 @@ built against that document's drawing."
                (setf (gethash "Blocks" props) (com-object->vla (%blocks-collection host))
                      (gethash "Layers" props) (com-object->vla (%layers-collection host))
                      (gethash "Linetypes" props) (com-object->vla (%linetypes-collection host))
+                     (gethash "Views" props) (com-object->vla (%views-collection host))
                      (gethash "ModelSpace" props) (com-object->vla (%block-object host "*Model_Space"))
                      (gethash "PaperSpace" props) (com-object->vla (%block-object host "*Paper_Space"))
                      (gethash "Layouts" props) (com-object->vla (%layouts-collection host))))))

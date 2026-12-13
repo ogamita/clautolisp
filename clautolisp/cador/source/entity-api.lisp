@@ -1743,6 +1743,34 @@ NORMALISED without that 280 when SUPPLIED (the pure create data) had one."
               normalised))
         normalised)))
 
+(defparameter *record-structural-group-codes*
+  '(-2 -1 0 2 5 100 102 330 360)
+  "Groups ENTMOD does not take from the data list of a table record: the
+record's identity, type, name, ownership and subclass markers.")
+
+(defun %entmod-table-record (host record pure)
+  "Apply the groups of PURE (ENTMOD's data, as pure values) to table RECORD:
+every group but the structural ones (*RECORD-STRUCTURAL-GROUP-CODES*) and
+the pointers (330-369, 390-399) replaces or adds the record's own. Returns
+RECORD."
+  (declare (ignore host))
+  (dolist (pair pure record)
+    (when (consp pair)
+      (let ((code (%group-code-integer (car pair))))
+        (when (and (integerp code)
+                   (not (member code *record-structural-group-codes*))
+                   (not (<= 330 code 369))
+                   (not (<= 390 code 399))
+                   (< code 1000))
+          (let* ((data (symbol-table-record-data record))
+                 (cell (find-if (lambda (p) (and (consp p)
+                                                 (eql code (%group-code-integer (car p)))))
+                                data)))
+            (if cell
+                (setf (cdr cell) (cdr pair))
+                (setf (symbol-table-record-data record)
+                      (append data (list (cons code (cdr pair))))))))))))
+
 (defmethod host-entmod ((host cador) data)
   (%vet-pointer-groups data 'entmod)
   (let* ((handle (extract-modified-handle data 'entmod host))
@@ -1764,6 +1792,14 @@ NORMALISED without that 280 when SUPPLIED (the pure create data) had one."
         ;; dictionary and left it unchanged (sunset campaign B9, 2026-11-16).
         (when (eq action :normative)
           (return-from host-entmod data))))       ; no-op
+    ;; A symbol-table record (an ename from TBLOBJNAME): its own groups
+    ;; change, as AutoCAD 2022 does -- (entmod (subst '(70 . 4) ...)) locks
+    ;; the layer (layer-record-entmod-and-layer-lock). It returned nil.
+    (let ((record (%find-table-record-by-id host handle)))
+      (when record
+        (return-from host-entmod
+          (and (%entmod-table-record host record pure)
+               (%table-record-entget-view host record (handle->ename host handle))))))
     (let ((entity (handler-case (clautolisp.drawing:modify-entity drawing handle pure)
                     (clautolisp.drawing:drawing-error () nil))))
       (when entity

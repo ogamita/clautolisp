@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.40 / alfe 2.4.40 /
-read-autolisp 2.4.19). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.87 / alfe 2.4.87 /
+read-autolisp 2.4.87). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -60,6 +60,232 @@ ASDF systems carry their data files, building and testing a checkout never
 uses an installed copy, and a moved checkout builds LibreDWG again.
 read-autolisp takes 2.4.19: its reader changed (the windows-1252 bytes,
 =-Ereplacement-in=).
+2.4.42 follows the AutoLISP libraries bundled with BricsCAD V26 and
+AutoCAD for Mac 2026/2027. Under an AutoCAD or BricsCAD dialect, PLATFORM,
+ACADVER, PROGRAM, PRODUCT, VENDORNAME and the code-page sysvars name that
+product. A BricsCAD dialect reads a source that is not UTF-8 in the product's
+code page (MacRoman on macOS, cp1252 elsewhere). =utf-8-bom= is an encoding
+name. Decoding errors, wrong argument counts and protected Lisp files are
+reported as AutoLISP errors that name the file, encoding and byte offset.
+=vla-get-*= / =vla-put-*= and the special forms have SUBR values.
+=load_dialog= assumes =.dcl=. The default table records (layer 0, the
+linetypes, STYLE Standard) carry their groups, =entmod= changes a table
+record, and =-LAYER= locks, freezes and turns layers off. The vle-*
+functions give the documented results, including =vle-filename=, the full
+=vle-aci2rgb= palette and the three-integer =vle-rgb2aci=. COM adds
+=Document.Views= and =Layer.TrueColor= (an AcCmColor). read-autolisp takes
+2.4.42: its reader changed (protected-Lisp detection, decoding errors).
+2.4.44: under a BricsCAD dialect integers are 64-bit, as on BricsCAD x64
+(V25 and V26 measured): =(* 10 268435456)= is 2684354560, and each operator
+leaves the 64-bit range as BricsCAD does (see below). Under every other
+dialect integers stay 32-bit. =atoi= saturates at the integer width instead
+of returning a number nothing could print. read-autolisp takes 2.4.44: its
+reader reads integer literals at the dialect's width.
+2.4.45: under a BricsCAD dialect, SETVAR of an integer the system variable
+cannot hold returns it and stores what fits, as BricsCAD V25 / V26 do
+(=(setvar "USERI1" 2147483648)= reads back 0), with a
+=[setvar-readback-differs]= warning. MAXHATCH and HPMAXCONTOURPOINTS accept
+their documented range. read-autolisp takes 2.4.45: its dialect table changed.
+2.4.46: =(vle-vector-getucs '(0 0 0))= is two zero vectors, as on BricsCAD;
+the basis of every other normal was measured to match BricsCAD V25 and V26.
+2.4.47: new dialect =bricscad-v27= (BricsCAD V27.1.05 / 27.1.07 Windows,
+measured with the whole probe suite); =bricscad= and =--bricscad= now mean
+V27. Under V27, =read= skips a leading =;= or =;| |;= comment, and =mod= /
+=round= are back (27.1.07). Every BricsCAD dialect prints NIL in capitals
+inside a list (=(NIL T)=) and through =prin1= / =princ= / =print= to a file,
+prints a real below 1e-13 as 0.0 inside a list, and =rtos= drops the sign
+of a value that rounds to zero. =round= takes a single argument. On
+Windows, =(- 0.0)= is +0.0, =vle-atoi32= saturates, and the
+32-bit-sysvar SETVAR wraps before its range check; macOS keeps
+V26's behaviour. =vle-lispversion= names the version ("27.0 (x64)").
+read-autolisp takes 2.4.47: its dialect table changed.
+2.4.48: the BricsCAD operators clautolisp lacked, as measured on BricsCAD
+V27.1.07: the binary file family =vle-read-<type>[-be]= /
+=vle-write-<type>[-be]= (int8 to uint64, float, double) with
+=vle-read-string= / =vle-write-string=, on files =open= now opens "rb",
+"wb" or "ab"; =vl-sysvar-list=, =vl-sysvar-p=, =vl-sysvar-read-only-p=
+(V26+); =vl-ucs-world=, =vl-ucs-previous=, =vl-ucs-view=,
+=vl-ucs-entity= (V27); =vle-getboundingbox=, =vle-set-cassoc=, and the
+other names =vle-cassoc=, =vle-get-cassoc=, =vle-get-cdrassoc=,
+=vle-get-cadrassoc=, =vle-find=, =vle-remove-idx=, =vle-replace=,
+=vle-entgetold=. A CIRCLE's bounding box is its true extent. alfe: a
+=$BRICSCAD_EXE= / =$AUTOCAD_EXE= naming no file is an error naming the
+variable, not a silent fall back to another installed CAD, and an MSYS
+path (=/c/Program Files/...=) is read as the Windows path it names.
+2.4.49: =vle-entget= takes =(code ename)= and answers that group's value, as
+BricsCAD V27 does (it was a one-argument stub returning nil);
+=vle-entgetold= is the same function. =vle-getgeomextents= is
+=vle-getboundingbox=, and the boxes of an ARC, an ELLIPSE and a bulged
+LWPOLYLINE are exact (=vla-getboundingbox= too). The probe suite no
+longer calls =startapp= on a missing program on Windows, where BricsCAD
+answers with a modal alert that hangs an unattended run.
+2.4.50: under the AutoCAD and BricsCAD dialects READ and LOAD read as the
+products do: =.5= is a read error and =+.5= is not a real; AutoCAD ends a
+symbol at its first dot (=a.b= is =A=) and skips a leading block comment;
+an escaped NUL ends the string (AutoCAD) or zero-fills the rest of it
+(BricsCAD); a bare =\u= escape is "uu" (AutoCAD) or "U" (BricsCAD). On
+Windows, =chr= of an astral code keeps its low 16 bits (and, on BricsCAD,
+=vl-list->string=). The strict, clautolisp and lax dialects keep the
+lenient reading. =equal='s fuzz: a negative fuzz works as its magnitude, a
+non-number fuzz (nil included) is an error, and under AutoCAD the bound is
+strict. =rem= is vendor-verified unchanged. New probe suite
+=language-parity=.
+2.4.51: under the AutoCAD dialects, 32-bit integer arithmetic wraps as
+AutoCAD does (=(* 65536 65536)= is 0, =(expt 2 32)= 0, =(lsh 1 32)= 1)
+instead of signalling, and =fix= out of range returns the real; the strict
+and clautolisp dialects still signal. The literal =-2147483648= reads as a
+real, as on AutoCAD. =gcd= wants at least two arguments and refuses a
+negative operand (and, under AutoCAD, a zero one); BricsCAD's =expt= is an
+integer only while its magnitude fits 31 bits.
+2.4.52: under the BricsCAD dialects, =(error "msg")= reports only "error"
+-- to =vl-catch-all-error-message= and to =*error*= -- as BricsCAD V25 /
+V26 / V27 do, with a once-per-run =[error-message-lost]= notice; the other
+dialects keep the message. An error raised inside =*error*= aborts the
+handler, as on both products (now measured and tested). alfe's
+=alfe-error= no longer relies on BricsCAD's =error=: there it raises the way
+it does on AutoCAD, with a message that quotes the text, instead of the bare
+"error".
+2.4.54: alfe's BricsCAD batch mode (=run.scr=) no longer sets =SECURELOAD=
+to 0: like the COM bridge, it adds only the run's own directory to
+=TRUSTEDPATHS= for the session, and puts =TRUSTEDPATHS= back before
+BricsCAD quits.
+2.4.55: with =--autocad= / =--bricscad=, alfe refuses an =-x= expression
+left open (a list, a string or a comment) at once, with exit status 65, as
+the clautolisp engine does, instead of a CAD that waited for the rest of it
+until the timeout (75). And a CAD whose runtime is still reading an open
+form now restores the session and acknowledges the shutdown (it ended in
+RESTORE-NOT-ACKNOWLEDGED or SHUTDOWN-TIMEOUT).
+2.4.58: an AutoCAD start that fails before READY no longer leaves the
+=acad.exe= the COM bridge created running (it survived the job, parented
+by the RPC service, and blocked the next builds). The bridge captures that
+CAD's identity as soon as it answers, and records the process that appeared
+across CreateObject -- even when CreateObject fails -- so alfe can end it
+after ending the bridge, waiting first, up to 120 s, for a bridge still
+inside CreateObject. Only a sole new process is ever claimed: a CAD that
+was already running, or several starting at once, are left alone.
+2.4.59: a CAD run can no longer hang alfe past its bounds: a watchdog
+bounds each phase (start, requests under an explicit =--timeout=, a failed
+start's cleanup, teardown). A phase stuck past its bound plus 120 s is
+abandoned with =alfe: watchdog: ...= naming it, the stuck code's backtrace,
+the CAD alfe launched ended, and exit status 75 -- instead of a CI job
+killed at its own limit with nothing logged.
+2.4.60: on MS-Windows, when the CAD alfe ran ends badly (an exception's
+exit code, ended by force, a failed start, a CAD that stopped answering),
+its crash evidence -- the crash events, its dumps, the WER report -- is
+copied into the workdir's =crash/= (attributed by PID and creation time,
+with a manifest), the log names the exception and faulting module, and the
+workdir is kept. The exit status is unchanged.
+2.4.61: on MS-Windows, after a crashed CAD's evidence is kept, alfe ends
+what it left behind -- its crash reporter (=senddmp.exe=,
+=bricscad_crash_reporter.exe=, =WerFault.exe=) and the processes it started
+-- and logs each one. With =ALFE_DEDICATED_CAD_RUNNER=1= (a dedicated CI
+account only), alfe first ends this account's leftover CAD processes and
+crash dialogs from an earlier job before launching a CAD.
+2.4.62: BricsCAD V27 on MS-Windows no longer ends every batch run with
+exit status 76 ("the CAD shutdown did not"): a QUIT run from its startup
+script closed its window but left its process running until alfe
+terminated it. Its script now closes the drawing without the QUIT and alfe
+closes its window, which ends it cleanly; any CAD alfe launched on
+MS-Windows that is still running 5 s after its session has its window
+closed before it is terminated. BricsCAD V25 is unchanged.
+2.4.64: under the AutoCAD and BricsCAD dialects, =(type f)= of a user
+function (DEFUN'd, loaded, or an evaluated =lambda=) is =SUBR=, as both
+products answer; strict, clautolisp and lax keep =USUBR=. Under the
+BricsCAD dialects =(function f)= is f's function, resolved at once as
+BricsCAD does: a later =defun= of f does not change it, and an undefined
+name is "bad argument type <F> ; expected <FUNCTION> at [function]";
+=(function (lambda ...))= is a function. Other dialects keep the symbol.
+2.4.66: number and string edge cases now answer as AutoCAD and BricsCAD
+both do, under every dialect: =(max)=, =(min)=, =(-)=, =(/)= and =(*)= are
+0; =(/ x)= is x, not its reciprocal (=(/ 5)= was 0.2); =(ascii "")= is 0;
+=distance= is 2D when either point is 2D, and refuses a point that is not
+2 or 3 numbers; =rtos= above mode 5 and =angtos= above mode 4 are errors.
+2.4.67: =(append '(1) 2)= is an error, as on AutoCAD and BricsCAD,
+instead of a dotted pair; =apply= with a dotted argument list and
+=foreach= over a dotted list report AutoLISP errors instead of the
+underlying Lisp's message.
+2.4.68: the DCL tile functions called with no active dialog answer nil
+as AutoCAD and BricsCAD do (=done_dialog= the point =(0 0)=) instead
+of signalling; =new_dialog= of an unknown handle or dialog is nil;
+=get_attr= returns the tile's DCL attribute.
+2.4.69: under =--clautolisp=, =--timeout SECS= bounds each batch
+action, in both =--backend direct= and =--backend subprocess=: an
+action still running at the deadline ends the run with exit status 75
+(the subprocess's child is killed).
+2.4.70: =entmake= / =entmakex= refuse data that puts an ancestor
+subclass's required groups after the entity's own subclass marker, as
+the products do: ATTDEF / ATTRIB everywhere, ARC under the BricsCAD
+dialects.
+2.4.71: a real that overflows is the infinity =inf.0= / =-inf.0=, as on
+AutoCAD and BricsCAD -- =(exp 1000)=, =(atof "1e999")=, =(read "1e999")=,
+=(* 1e300 1e300)= -- instead of an error; =rtos= spells it =Infinity=.
+2.4.72: the keyboard command aliases (=L= for LINE, =LA= for LAYER) are
+part of the specified language: =aliases.sexp= in the specification,
+one table per locale and product (en_US, and fr_FR for AutoCAD and
+BricsCAD). New =clal-command-alias=, =clal-command-aliases=,
+=clal-read-pgp= and =clal-load-pgp= (read or install a =.pgp= alias
+file, like REINIT).
+2.4.73: the alias tables follow the dialect version (the greatest
+measured version not above it), and cover AutoCAD 2022, 2026 and 2027
+(de_DE, en_US, es_ES, fr_FR, it_IT, ja_JP, ko_KR, zh_CN) and BricsCAD
+V25 and V27.
+2.4.74: command option keywords are part of the spec
+(=option-keywords.sexp=: per locale, product, command and version, read
+off the vendors' command references in every language they publish,
+the prompts measured on French installs winning). New
+=clal-option-keywords=, =clal-option-keyword= and
+=clal-international-option-keyword=.
+2.4.76: a =defun-q= function is a list, as BricsCAD measures and Autodesk
+documents: =(type f)= is =LIST=, =defun-q-list-ref= returns the value
+itself, and any list whose car is a lambda list is called as a function
+(in a call, =apply=, =mapcar=). Under the BricsCAD dialect a list operator
+other than a LAMBDA form is evaluated, then called.
+2.4.77: the option keywords measured on an English and a French BricsCAD
+V27 (the first prompts of 55 commands) win in =option-keywords.sexp=,
+which now holds 400 measured entries, BricsCAD's =selection options (?)=
+and the selection modes it lists among them.
+2.4.78: =command=, =command-s= and =vl-cmdf= accept a keyboard alias
+(=L=, =_L=, =C=, =REC=) and a localised command name (=LIGNE= under
+fr_FR) as the command name, as BricsCAD V27 does: the alias is resolved
+through the session's alias table, a local name through =getcname=.
+2.4.79: under a locale whose command names are translated (fr_FR), a
+bare international name is unknown where the local name differs, as on
+BricsCAD: =(command "LINE" ...)= draws nothing and says so; write
+="_LINE"= (or the local ="LIGNE"=). =ZOOM=, named alike, stays accepted.
+2.4.80: as both products do, =(entnext nil)=, =(textbox nil)=, an
+=entmake= / =entmakex= group with no value such as =(10)=, and a
+=tblsearch= / =tblnext= table name other than the nine symbol tables
+are errors. =textbox= without a 40 group uses TEXTSIZE as the height,
+and =entmod= returns the list it was given.
+2.4.81: =vl-acad-defun= and =vl-acad-undefun= take the one function name
+Autodesk documents (they required a second argument) and return T, as
+BricsCAD V27 does.
+2.4.82: the IEEE NaN is a value, as on BricsCAD: inf - inf, =(* inf 0)= and
+=(/ inf inf)= give it, arithmetic and =sin= / =exp= / =expt= carry it, every
+comparison with it is false, it is =equal= only to itself, and it prints
+=-nan(ind).0= (Windows) or =nan.0= (macOS); =rtos= gives ="NaN"=, =atof= reads
+=nan= and =inf=.
+2.4.83: under the BricsCAD dialects a =nil= argument to =command= or
+=command-s= cancels the command, as on BricsCAD V27: nothing is drawn, the
+value is nil, and =command= leaves ERRNO -3. The other dialects keep the
+error AutoCAD signals.
+2.4.84: =--script-line LINE= (alfe and clautolisp) runs LINE after the
+actions at the engine's top level, as a line of a CAD command script, where
+an uncaught error calls =*error*=; on AutoCAD and BricsCAD (=--mode batch=)
+the lines go into the CAD's own script, after alfe's session. The probe
+harness runs its =*.script-lines= suites so (=probe-error-handler=).
+2.4.85: under the AutoCAD, BricsCAD and strict dialects
+=vl-exit-with-error= called outside a VLX ends the top-level evaluation
+without calling =*error*=, as measured on AutoCAD 2022 and BricsCAD V25 /
+V27 (under =vl-catch-all-apply= it is still an error; with no =*error*= it
+is reported as before). alfe's =--script-line= lines get the CAD's own
+=quit= and =exit= back: they no longer run alfe's session versions.
+2.4.86: alfe on Windows no longer leaves its BricsCAD workdir behind (the
+warning "the workdir ... could not be removed"): a file the CAD's
+crash-reporter child still holds for a moment is waited for, up to 15 s.
+2.4.87: =vl-exit-with-error= outside a VLX ends the top-level evaluation
+without calling =*error*= in every dialect, =--clautolisp= and =--lax=
+included, since AutoCAD and BricsCAD agree.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
@@ -2010,6 +2236,23 @@ separate binary for tool integrators.
 
 ** Other AutoLISP semantics matches
 
+- SETVAR of an integer the system variable cannot hold: AutoCAD refuses it;
+  BricsCAD returns it and stores the low 16 bits (USERI1..5, OSMODE, AUNITS,
+  MAXSORT ...) or 32 bits (TREEMAX ...) -- =(setvar "USERI1" 2147483648)=
+  reads back 0 -- and the BricsCAD dialects do the same, each time with the
+  =[setvar-readback-differs]= warning. A 32-bit variable with a range wraps
+  before the check on V25, after it on V26; WARNINGMESSAGES is 64-bit on V26.
+  Measured by =probes/sources/probe-useri.lsp=.
+- Integer width follows the dialect: 64-bit under BricsCAD (x64, V25 and
+  V26 measured by =probes/sources/probe-int64.lsp=), 32-bit otherwise.
+  Under 64 bits, an integer literal up to 9223372036854775807 reads as an
+  INT; =+=, =-=, =1+=, =1-= and =abs= turn an overflow into a real; =*= and
+  integer =/= wrap; =rem= goes through a double, as BricsCAD does; =expt=
+  and =fix= return an integer only within the 32-bit range; =lsh= and
+  =boole= work on the low 32 bits; =logand=, =logior=, =~=, =gcd=, =itoa=,
+  =vle-int64to32= and =vle-itoa32= take the full 64 bits. =atoi= saturates
+  at the width (2147483647 under 32 bits). See the user manual
+  § /Where the dialect changes a returned value/.
 - ~command~ / ~command-s~ are real special forms routed through the
   Host Abstraction Layer: arguments evaluate, values normalize to
   command-line token strings (points as ~"X,Y[,Z]"~, ~""~ = RETURN,

@@ -282,6 +282,10 @@
    #:signal-autolisp-runtime-error-errno
    #:*entmake-failure-reason*
    #:*resolve-unbound-function-hook*
+   #:*resolve-unbound-variable-hook*
+   #:aci-palette-lookup
+   #:aci-hue-ring-rgb
+   #:aci-nearest-index
    #:*vlax-collection-items-hook*
    #:*com-point-wrap-hook*
    #:*com-point-unwrap-hook*
@@ -419,8 +423,10 @@
    #:*host-command-function*
    #:command-token-from-value
    #:dispatch-autolisp-command
+   #:run-autolisp-script-line
    #:current-evaluation-dialect
    #:current-evaluation-dialect-name
+   #:current-integer-bits
    ;; `..'-path portability warning (cad-path-dotdot-resolution): the
    ;; path builtins call the emitter, which is silent only in --lax.
    #:emit-dotdot-path-portability-warning
@@ -429,10 +435,13 @@
    ;; a clautolisp-only system variable used under a vendor dialect.
    #:emit-clautolisp-sysvar-warning
    #:emit-errno-setvar-warning
+   #:emit-setvar-readback-warning
    #:emit-printer-nil-file-warning
    #:printer-explicit-nil-file-action
    #:*printer-nil-file-warned*
    #:*errno-setvar-warned*
+   #:emit-error-message-lost-warning
+   #:*error-message-lost-warned*
    ;; encoding-replacement-character-option: the replacement policy and its
    ;; `[encoding-replacement]' notice.
    #:parse-encoding-replacement

@@ -1,0 +1,11 @@
+{
+  "product": "bricscad",
+  "platform": "ms-windows",
+  "timestamp_utc": "20261211T100500Z",
+  "status": "completed",
+  "exit_code": 0,
+  "runner_template": "pfenny: bricscad.exe /b run.scr (scheduled task), driver loading probe-core.lsp + probe-language-parity.lsp",
+  "result_file": "probe-results/bricscad/ms-windows/20261211T100500Z/results.sexp",
+  "cad": "bricscad-v25-fr_FR",
+  "suites": "language-parity"
+}

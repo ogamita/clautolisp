@@ -1,12 +1,21 @@
 (defpackage #:clautolisp.autolisp-reader
   (:use #:cl)
   (:export
+   #:autolisp-infinity
+   #:autolisp-infinity-p
+   #:autolisp-nan
+   #:autolisp-nan-p
+   #:autolisp-nan-negative-p
    #:make-reader-options
    #:reader-options
    #:reader-options-token-mode
    #:reader-options-retain-comments-p
    #:reader-options-recover-malformed-p
    #:reader-options-warn-on-integer-overflow-p
+   #:reader-options-integer-bits
+   #:autolisp-dialect-integer-bits
+   #:install-reader-integer-bits-resolver
+   #:install-reader-dialect-resolver
    #:reader-options-extended-string-escapes-p
    #:reader-options-canonical-case
    #:reader-options-lone-cr-in-string
@@ -27,6 +36,11 @@
    #:lone-cr-in-string-literal-column
    #:source-decoding-error
    #:source-decoding-error-pathname
+   #:source-decoding-error-encoding
+   #:source-decoding-error-offset
+   #:protected-lisp-source
+   #:protected-lisp-source-pathname
+   #:protected-lisp-source-kind
    #:input-bytes-replaced
    #:input-bytes-replaced-pathname
    #:input-bytes-replaced-count
@@ -118,6 +132,7 @@
    #:autolisp-dialect-strict
    #:autolisp-dialect-autocad-2026
    #:autolisp-dialect-bricscad-v26
+   #:autolisp-dialect-bricscad-v27
    #:autolisp-dialect-clautolisp
    #:autolisp-dialect-lax
    ;; Host-independent external formats (cp1252-codec-host-independent).
@@ -136,6 +151,11 @@
   (:use #:cl)
   (:import-from #:uiop #:with-safe-io-syntax)
   (:export
+   #:autolisp-infinity
+   #:autolisp-infinity-p
+   #:autolisp-nan
+   #:autolisp-nan-p
+   #:autolisp-nan-negative-p
    #:combine-spans
    #:clone-reader-options
    #:decode-and-normalize-stream
@@ -185,6 +205,7 @@
    #:*autolisp-dialect-strict*
    #:*autolisp-dialect-autocad-2026*
    #:*autolisp-dialect-bricscad-v26*
+   #:*autolisp-dialect-bricscad-v27*
    #:*autolisp-dialect-clautolisp*
    #:*autolisp-dialect-lax*
    ;; Host-independent external formats (cp1252-codec-host-independent).

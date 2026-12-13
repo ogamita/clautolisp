@@ -1,0 +1,103 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: vle-extension-vendor-divergences -- VLE-* edge semantics as BricsCAD does
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: divergence
+#+DEPENDS: windows-runner-sunset-probe-campaign
+#+BRANCH: fix-b1-b2-divergences
+#+DATE: 2026-10-29
+
+Measured by the sunset campaign's B2 probe (probes/sources/probe-vle.lsp) on
+real hardware 2026-10-24: AutoCAD 2022 + BricsCAD V26, committed under
+probe-results/{autocad/ms-windows/20261024T201442Z,bricscad/macos/20261024T201604Z}/.
+
+The VLE-* family is a BricsCAD extension: AutoCAD returns "no function
+definition" for every one of them, which CONFIRMS the Availability line
+(BricsCAD-only) on all nine probed symbols. The behaviour therefore comes from
+BricsCAD V26, and clautolisp -- as the implementation of a BricsCAD extension --
+should match it. Of the nine SPEC-UNCERTAIN markers probed, five already agree
+with BricsCAD; four diverge.
+
+* Already correct (markers can close to Vendor-cited)
+- vle-subst-nth out-of-range IDX -> list unchanged.
+- vle-list-split -> 2-list (head tail); not present -> ((a b c) nil).
+  CORRECTION 2026-12-09: the splitter is NOT dropped. The B2 results
+  (probe-results/bricscad/macos/20261024T201604Z) read
+  =((A B) (C D))= for split at C and =(NIL (A B C))= at A: the splitter
+  heads the tail. clautolisp drops it (=((1 2) (4 5))=, =(nil (B C))=), so
+  this is a divergence, now tracked by =vle-extension-documented-examples=.
+- vle-string-replace -> replace ALL; empty new-str deletes.
+- vle-string-split -> empty tokens between adjacent delimiters KEPT.
+
+* Diverging from BricsCAD
+
+** vle-member -- returns the tail, BricsCAD returns T/nil  [FIXED this branch]
+=(vle-member 'b '(a b c))= is =T= on BricsCAD, =(vle-member 'z ...)= is nil;
+clautolisp returned the tail =(b c)=. Adopt the boolean (the tail is still
+reachable via VLE-SEARCH, which is unchanged). Low risk: truthy either way in
+IF/WHILE; only code pulling the tail from vle-member specifically is affected,
+and vle-search covers that.
+
+** vle-vector-normalise -- zero input: nil vs zero vector  [FIXED this branch]
+=(vle-vector-normalise '(0 0 0))= is =(0.0 0.0 0.0)= on BricsCAD; clautolisp
+returned nil. Adopt the zero vector.
+
+** vle-rgb2aci -- argument shape  [FIXED 2.4.42]
+BricsCAD accepts a single packed INTEGER (=(vle-rgb2aci 255)= -> 1) and THREE
+ints (=(vle-rgb2aci 255 0 0)= -> 1), and REJECTS the (R G B) LIST form.
+clautolisp accepts ONLY the list. Needs: accept int (packed 24-bit) and the
+3-arg form; and a decision on whether to KEEP the list form as a clautolisp
+lenient extension or reject it like BricsCAD. Arity change + the existing test
+(m3c-vle-rgb2aci-nearest-known asserts the list form) make this the owner's call.
+
+** vle-aci2rgb -- the 10-249 algorithmic range  [FIXED 2.4.42]
+BricsCAD returns real RGB across 10-249 (sampled: 10 -> (255 0 0), 150 ->
+(0 127 255), 249 -> (76 38 47)); clautolisp returns nil there (only 0-9 / 250-255
+tabulated). Three samples are not the table -- this needs the full 256-entry ACI
+palette, either probed exhaustively (extend probe-vle.lsp to sweep 0..255 on
+BricsCAD) or sourced from the documented ACI scheme. Deferred until the table
+exists.
+
+* vle-vector-getucs -- not compared to clautolisp here
+The B2 probe captured BricsCAD's basis for +Z/-Z/near-Z normals; the AutoCAD-vs-
+BricsCAD diff did not include a clautolisp column for getucs, so whether
+clautolisp agrees is unverified. Re-run probe-vle.lsp's clautolisp baseline and
+compare before deciding.
+
+* Status
+
+TODO. vle-member and vle-vector-normalise are FIXED on branch
+fix-b1-b2-divergences (adopt the measured BricsCAD behaviour; markers flipped to
+Vendor cites; tests updated; version bumped). vle-rgb2aci (arity + list-form
+decision) and vle-aci2rgb (full palette) remain, plus the getucs baseline check.
+
+* Seen again by the vendor-library run (2026-12-09, clautolisp 2.5.117)
+Running the examples of Bricsys' =vle-extension.lsp= (BricsCAD V26 macOS)
+against clautolisp hits the two remaining items: =(vle-rgb2aci 0 76 57)=
+(documented → 128) is rejected for its arity, and =(vle-aci2rgb 128)=
+(documented → =(0 76 57)=) is nil. Both documented values are usable test
+cases once fixed. The other differences that run found are filed as
+=vle-extension-documented-examples=.
+
+* Update (clautolisp 2.4.42, 2026-12-09)
+- vle-rgb2aci takes three integers =(vle-rgb2aci 0 76 57)= -> 128, or one
+  packed integer (red in the low byte, =(vle-rgb2aci 255)= -> 1). The (R G B)
+  list form is kept as a clautolisp lenient extension. The search runs over
+  1..255 with the lowest index winning a tie.
+- vle-aci2rgb covers 10-249: the 24-hue x 10-shade ring (=(vle-aci2rgb 128)=
+  -> (0 76 57), 10 -> (255 0 0), 150 -> (0 127 255), 249 -> (76 38 47)).
+Remaining: the clautolisp baseline of vle-vector-getucs, still to compare.
+
+* Resolution (clautolisp 2.4.46 / alfe 2.4.46, 2026-12-10)
+The vle-vector-getucs baseline, the last open item: probes/sources/probe-getucs.lsp
+ran 14 normals on BricsCAD V25 (Windows) and V26 (macOS) -- +/- world-Z,
+near-Z on both sides of the 1/64 threshold, the four world X / Y axes, a
+diagonal, a non-unit normal, (3 4 0) and the zero vector. V25 and V26 agree.
+clautolisp gave BricsCAD's basis on every normal but one: the zero normal is
+=((0.0 0.0 0.0) (0.0 0.0 0.0))= on BricsCAD, nil on clautolisp. Fixed; the
+SPEC-UNCERTAIN marker on the orientation is gone. Test:
+=vle-vector-getucs-follows-bricscad=.
+
+The same run found two printer differences, not getucs ones, filed apart:
+=bricscad-print-negative-zero-in-list= (getucs' -0.0 components print 0.0
+inside a list on BricsCAD) and =bricscad-print-nil-in-list-uppercase=.

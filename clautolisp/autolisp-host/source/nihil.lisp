@@ -170,6 +170,10 @@ backend share this instance.")
 (defmethod host-sysvar-names ((host nihil))
   (signal-host-not-supported host 'sysvar-names))
 
+(defmethod host-sysvar-access ((host nihil) name)
+  (declare (ignore name))
+  (signal-host-not-supported host 'sysvar-access))
+
 ;; Command dispatch
 (defmethod host-command ((host nihil) arguments)
   (declare (ignore arguments))

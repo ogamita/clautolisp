@@ -87,6 +87,7 @@
    #:cli-options-dribble         ; C — --dribble / --dribble=FILE (t / string)
    #:cli-options-dribble-interactors ; C — --dribble-interactors=IS (:all / names)
    #:cli-options-positional      ; both — positional FILE arguments
+   #:cli-options-script-lines    ; both — --script-line LINE..., run after the actions
    #:cli-options-front-end-bindings ; C — --front-end-bindings FILE (alfe subprocess)
    #:cli-options-front-end-action-boundaries ; C — --front-end-action-boundaries DIR (alfe subprocess)
 

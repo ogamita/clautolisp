@@ -34,10 +34,16 @@ engines disagree on what it becomes."))
 
 (define-condition clautolisp.autolisp-reader:source-decoding-error (error)
   ((pathname :initarg :pathname
-             :reader clautolisp.autolisp-reader:source-decoding-error-pathname))
+             :reader clautolisp.autolisp-reader:source-decoding-error-pathname)
+   (encoding :initarg :encoding :initform nil
+             :reader clautolisp.autolisp-reader:source-decoding-error-encoding)
+   (offset :initarg :offset :initform nil
+           :reader clautolisp.autolisp-reader:source-decoding-error-offset))
   (:report (lambda (condition stream)
-             (format stream "~A: bytes that are not valid in the source encoding"
-                     (clautolisp.autolisp-reader:source-decoding-error-pathname condition))))
+             (format stream "~A: bytes that are not valid in ~:[the source encoding~;~:*~(~A~)~]~@[ (first at byte offset ~D)~]"
+                     (clautolisp.autolisp-reader:source-decoding-error-pathname condition)
+                     (clautolisp.autolisp-reader:source-decoding-error-encoding condition)
+                     (clautolisp.autolisp-reader:source-decoding-error-offset condition))))
   (:documentation
    "A source file whose bytes are not valid in its encoding, detected after the
 host decoded it leniently. CCL's file streams replace an invalid byte sequence
@@ -74,14 +80,91 @@ cannot decode, so that the runtime, which knows the dialect, can issue the
                      (= (aref octets (1+ i)) #xBF)
                      (= (aref octets (+ i 2)) #xBD))))
 
-(defun %check-lenient-decoding (path text)
+(defun %external-format-name (external-format)
+  "The name (a keyword) of EXTERNAL-FORMAT, or NIL for the host default."
+  (let ((base (if (consp external-format) (first external-format) external-format)))
+    (and base (symbolp base) base)))
+
+(defun %first-invalid-octet-offset (path external-format)
+  "The byte offset of the first byte of PATH that EXTERNAL-FORMAT cannot
+decode, when it can be computed (UTF-8, the host default here), else NIL."
+  (let ((name (%external-format-name external-format))
+        (octets (ignore-errors (%read-file-octets path))))
+    (when (and octets
+               (or (null name) (member (string name) '("UTF-8" "UTF8") :test #'string-equal)))
+      (let ((end (utf-8-valid-prefix-length octets)))
+        (and (< end (length octets)) end)))))
+
+(defun %signal-source-decoding-error (path external-format)
+  (error 'clautolisp.autolisp-reader:source-decoding-error
+         :pathname path
+         :encoding (or (%external-format-name external-format) :utf-8)
+         :offset (%first-invalid-octet-offset path external-format)))
+
+(defun %check-lenient-decoding (path text &optional external-format)
   "Signal SOURCE-DECODING-ERROR when the host decoded PATH into TEXT by
 replacing invalid bytes with U+FFFD -- a U+FFFD the file does not literally
 contain (CCL; see SOURCE-DECODING-ERROR). Returns TEXT."
   (when (and (find (code-char #xFFFD) text)
              (not (%octets-contain-utf-8-replacement-p (%read-file-octets path))))
-    (error 'clautolisp.autolisp-reader:source-decoding-error :pathname path))
+    (%signal-source-decoding-error path external-format))
   text)
+
+(defun %host-decoding-error-p (condition)
+  "True when CONDITION is a host or library character DECODING error (SBCL's
+SB-INT:STREAM-DECODING-ERROR, babel's CHARACTER-DECODING-ERROR, ...),
+recognised by class name as the CLI does."
+  (some (lambda (class)
+          (search "DECODING-ERROR" (symbol-name (class-name class))))
+        (ignore-errors
+         (let ((class (class-of condition)))
+           #+sbcl (sb-mop:class-precedence-list class)
+           #+ccl (ccl:class-precedence-list class)
+           #+ecl (clos:class-precedence-list class)
+           #-(or sbcl ccl ecl) (list class)))))
+
+(defun %strip-leading-bom-character (text)
+  "TEXT without a leading U+FEFF: a UTF-8 file's byte-order mark is not
+part of the source (BricsCAD's UTF-8-BOM files; encoding-utf-8-bom-name)."
+  (if (and (plusp (length text)) (char= (char text 0) (code-char #xFEFF)))
+      (subseq text 1)
+      text))
+
+;;; --- protected (encrypted) Lisp ---------------------------------------
+;;; AutoCAD's PROTECT.EXE and BricsCAD's BWF encryption write a text magic
+;;; line then encrypted bytes; neither engine-independent tool can read
+;;; them, and decoding them as source text only gave an encoding error
+;;; (protected-lisp-load-diagnostic).
+
+(define-condition clautolisp.autolisp-reader:protected-lisp-source (error)
+  ((pathname :initarg :pathname
+             :reader clautolisp.autolisp-reader:protected-lisp-source-pathname)
+   (kind :initarg :kind
+         :reader clautolisp.autolisp-reader:protected-lisp-source-kind))
+  (:report (lambda (condition stream)
+             (format stream "~A is a protected (encrypted) Lisp file (~A); clautolisp cannot load it"
+                     (clautolisp.autolisp-reader:protected-lisp-source-pathname condition)
+                     (clautolisp.autolisp-reader:protected-lisp-source-kind condition))))
+  (:documentation
+   "PATH starts with a known protected-Lisp header: its body is encrypted,
+not AutoLISP source."))
+
+(defparameter *protected-lisp-magics*
+  '("AutoCAD PROTECTED LISP" "BWF PROTECTED LISP")
+  "The headers that open a protected (encrypted) Lisp file.")
+
+(defun protected-lisp-file-kind (path)
+  "The protected-Lisp header PATH starts with, or NIL."
+  (let ((head (ignore-errors
+               (with-open-file (in path :element-type '(unsigned-byte 8))
+                 (let ((octets (make-array 32 :element-type '(unsigned-byte 8))))
+                   (subseq octets 0 (read-sequence octets in)))))))
+    (when head
+      (let ((text (map 'string #'code-char head)))
+        (find-if (lambda (magic)
+                   (and (<= (length magic) (length text))
+                        (string= magic text :end2 (length magic))))
+                 *protected-lisp-magics*)))))
 
 (defun decode-and-normalize-stream (stream)
   (normalize-line-endings
@@ -107,7 +190,21 @@ contain (CCL; see SOURCE-DECODING-ERROR). Returns TEXT."
 POLICY :ANSI (LISPSYS 0) -- windows-1252, a leading UTF-8 BOM SKIPPED and
 otherwise ignored (the UTF-8 bytes after it still read as windows-1252);
 POLICY :UNICODE (LISPSYS 1 / 2) -- UTF-8, BOM or not, and a file that is
-not valid UTF-8 read as windows-1252 instead (a fallback, not an error)."
+not valid UTF-8 read as windows-1252 instead (a fallback, not an error).
+POLICY (:UTF-8-OR ENCODING) -- the BricsCAD rule: UTF-8 when the file has a
+BOM or is well-formed UTF-8, else ENCODING, the product's SYSCODEPAGE
+(MacRoman on macOS, windows-1252 on Windows), which is how BricsCAD loads
+its own vle-extension.lsp (bricscad-macos-source-encoding-macroman)."
+  (when (consp policy)
+    (destructuring-bind (kind fallback) policy
+      (assert (eq kind :utf-8-or))
+      (let ((body (%strip-utf-8-bom octets)))
+        (return-from decode-autocad-source-octets
+          (if (or (not (eq body octets))
+                  (= (utf-8-valid-prefix-length body) (length body)))
+              (babel:octets-to-string body :encoding :utf-8 :errorp nil)
+              (or (decode-octets-with-replacement body fallback (code-char #xFFFD))
+                  (babel:octets-to-string body :encoding :cp1252 :errorp nil)))))))
   (let ((body (%strip-utf-8-bom octets)))
     (ecase policy
       (:ansi (babel:octets-to-string body :encoding :cp1252 :errorp nil))
@@ -213,6 +310,10 @@ and signals INPUT-BYTES-REPLACED when it did; it yields to SOURCE-POLICY,
 which never signals."
   (when (ignore-errors (uiop:directory-exists-p path))
     (error 'clautolisp.autolisp-reader:source-is-a-directory :pathname path))
+  (let ((kind (protected-lisp-file-kind path)))
+    (when kind
+      (error 'clautolisp.autolisp-reader:protected-lisp-source
+             :pathname path :kind kind)))
   ;; A UTF-16 source with its byte-order mark loads on AutoCAD 2022 and
   ;; BricsCAD alike, whatever the default encoding (sunset campaign B6,
   ;; probe-load-encoding.lsp, 2026-11-17: BricsCAD's ",ccs=UTF-16LE" file
@@ -247,14 +348,26 @@ which never signals."
   ;; same hole OPEN had, and it would have been odd to close one and not
   ;; the other. WITH-OPEN-FILE would do here too, but it expands into
   ;; CL:OPEN by definition, so the fallback has to be spliced in by hand.
-  (if external-format
-      (let ((stream (open-with-external-format path
-                                               :direction :input
-                                               :external-format external-format)))
-        (%check-lenient-decoding
-         path (unwind-protect (decode-and-normalize-stream stream)
-                (close stream))))
-      (%check-lenient-decoding
-       path (with-open-file (stream path
-                                    :direction :input)
-              (decode-and-normalize-stream stream)))))
+  ;; A host decoding error (SBCL signals one on the first invalid byte)
+  ;; becomes SOURCE-DECODING-ERROR, naming the file, the encoding and the
+  ;; offset rather than the host's stream object
+  ;; (encoding-utf-8-bom-name-and-cl-error-leaks).
+  (%strip-leading-bom-character
+   (handler-bind
+       ((error (lambda (condition)
+                 (when (and (%host-decoding-error-p condition)
+                            (not (typep condition
+                                        'clautolisp.autolisp-reader:source-decoding-error)))
+                   (%signal-source-decoding-error path external-format)))))
+     (if external-format
+         (let ((stream (open-with-external-format path
+                                                  :direction :input
+                                                  :external-format external-format)))
+           (%check-lenient-decoding
+            path (unwind-protect (decode-and-normalize-stream stream)
+                   (close stream))
+            external-format))
+         (%check-lenient-decoding
+          path (with-open-file (stream path
+                                       :direction :input)
+                 (decode-and-normalize-stream stream)))))))

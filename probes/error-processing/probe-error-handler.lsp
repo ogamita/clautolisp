@@ -195,5 +195,36 @@
   (plog "P14 resultat" (if (vl-catch-all-error-p r) (list 'ERROR (vl-catch-all-error-message r)) r))
   (princ))
 
+;; P6B / P6C (2026-12-11): P6 raised its second error with (strcat msg nil),
+;; which BricsCAD answers with NIL instead of an error (catalogue case 95),
+;; so P6 could not tell "ignored" from "never raised". These raise errors
+;; that every product signals.
+(defun c:P6B (/ *error*)
+  (defun *error* (msg)
+    (plog "  P6B handler appele, msg" msg)
+    (car 1)
+    (plog "  P6B handler apres (car 1)" 1)
+    (princ))
+  (plog "P6B debut" 1)
+  (/ 1 0))
+
+(defun c:P6C (/ *error*)
+  (defun *error* (msg)
+    (plog "  P6C handler appele, msg" msg)
+    (plog "  P6C (/ 1 0) dans le handler" (/ 1 0))
+    (plog "  P6C handler fin" 1)
+    (princ))
+  (plog "P6C debut" 1)
+  (car 1))
+
+;; P12B: the message of (error ...) seen by vl-catch-all-apply and by
+;; *error*, in the same command, with a string and with a symbol argument.
+(defun c:P12B (/ *error*)
+  (defun *error* (msg) (plog "  P12B handler msg de (error)" msg) (princ))
+  (plog "P12B catch-all (error \"msg-a\")" (msgof (function (lambda () (error "msg-a")))))
+  (plog "P12B catch-all (error 'sym-b)" (msgof (function (lambda () (error 'sym-b)))))
+  (plog "P12B catch-all (pas-definie-p12)" (msgof (function (lambda () (pas-definie-p12)))))
+  (error "msg-c"))
+
 (plog "=== charge" (list (getvar "VENDORNAME") (getvar "ACADVER") (getvar "LOCALE")))
 (princ)

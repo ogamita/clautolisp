@@ -14,6 +14,7 @@
   ;; Action queue + positional args
   (actions          nil :type list)   ; AC  ((:file . PATH)/(:expression . TEXT)/(:main . FN)/(:interactive . T)/(:quit . T))
   (positional       nil :type list)   ; AC  positional FILE args, in source order
+  (script-lines     nil :type list)   ; AC  --script-line LINE..., in order: run at the top level after the actions
   ;; Backend + mode (alfe)
   (backend          nil)              ; A   :clautolisp / :bricscad / :autocad
   (mode             :auto)            ; A   :auto / :automation / :batch
@@ -244,8 +245,8 @@ would name spellings it refuses (alfe-list-hosts-ignored)."
   "Validate a --dialect VALUE against the reader's dialect registry and
 return it as a keyword. Accepted: the enumerated names (strict /
 autocad-2022 / autocad-2026 / autocad / autocad-mac / bricscad-v25 /
-bricscad-v26 / bricscad / bricscad-mac / bricscad-linux / clautolisp /
-lax) AND derived platform+version spellings — a product optionally
+bricscad-v26 / bricscad-v27 / bricscad / bricscad-mac / bricscad-linux /
+clautolisp / lax) AND derived platform+version spellings — a product optionally
 suffixed with a platform (`-mac' / `-linux', windows being the default)
 and/or a version (autocad-2027, autocad-mac-2027, bricscad-mac-v26).
 An unversioned vendor name maps to the last known version; an

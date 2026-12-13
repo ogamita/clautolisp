@@ -5,7 +5,7 @@
 Bilan des travaux SCHME !318, !324 et !339 et des observations partagees avec
 le chat SCHMS/PF5. Decision de Pascal : arreter les recherches sur les crashs
 des composants tiers sans sources, conserver les preuves et implementer le
-contournement [[file:../open/alfe-owned-cad-termination-after-recorded-results.issue][ALFE apres resultats persistants et restauration acquittee]].
+contournement [[file:../closed/alfe-owned-cad-termination-after-recorded-results.issue][ALFE apres resultats persistants et restauration acquittee]].
 Pas de nouvelle capture ou comparaison demandee. Les dumps restent prives,
 hors Git et hors artefacts GitLab publics ; seuls leurs identifiants figurent ici.
 Une responsabilite de composant n'est pas etablie par un code de sortie seul.

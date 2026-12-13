@@ -7,15 +7,6 @@
 ;;;; International side: the vendor's English command reference (url per
 ;;;; command below), paired by position and meaning -- not a measured
 ;;;; English prompt. Missing => the international keyword (fallback).
-;;;; Left to measure on an English install (not settled by the docs):
-;;;;   bricscad _BREAK sélectionner les options (?)
-;;;;   bricscad _CHAMFER sélectionner les options (?)
-;;;;   bricscad _EXTEND sélectionner les options (?)
-;;;;   bricscad _FILLET sélectionner les options (?)
-;;;;   bricscad _MIRROR sélectionner les options (?)
-;;;;   bricscad _ROTATE sélectionner les options (?)
-;;;;   bricscad _SCALE sélectionner les options (?)
-;;;;   bricscad _TRIM sélectionner les options (?)
 (
  (:AUTOCAD
   ;; https://help.autodesk.com/cloudhelp/2022/ENU/AutoCAD-Core/files/GUID-B1DCF991-90A7-4DB0-96FC-BDA3FB76337C.htm
@@ -35,20 +26,28 @@
   ;; https://help.autodesk.com/cloudhelp/2022/ENU/AutoCAD-Core/files/GUID-66E7DB72-B2A7-4166-9970-9E19CC06F739.htm
   ("_ZOOM" ("All" . "Tout") ("Center" . "Centre") ("Dynamic" . "DYnamique") ("Extents" . "ETendu") ("Previous" . "Précédent") ("Scale" . "Echelle") ("Window" . "Fenêtre") ("Object" . "Objet")))
  (:BRICSCAD
+  ;; https://help.bricsys.com/en-us/document/command-reference/b/break-command?version=V25
+  ("_BREAK" ("selection options (?)" . "sélectionner les options (?)"))
   ;; https://help.bricsys.com/en-us/document/command-reference/c/chamfer-command?version=V25
-  ("_CHAMFER" ("chamfer Settings" . "PAramètres du chanfrein...") ("Polyline" . "POlyligne") ("Angle" . "ANgle") ("Distance" . "Distance") ("mEthod" . "méthodE") ("Trim" . "AJuster") ("Undo" . "annUler") ("Multiple" . "Multiple"))
+  ("_CHAMFER" ("chamfer Settings" . "PAramètres du chanfrein...") ("Polyline" . "POlyligne") ("Angle" . "ANgle") ("Distance" . "Distance") ("mEthod" . "méthodE") ("Trim" . "AJuster") ("Undo" . "annUler") ("Multiple" . "Multiple") ("selection options (?)" . "sélectionner les options (?)"))
   ;; https://help.bricsys.com/en-us/document/command-reference/e/extend-command?version=V25
-  ("_EXTEND" ("mOde" . "Mode"))
+  ("_EXTEND" ("mOde" . "Mode") ("selection options (?)" . "sélectionner les options (?)"))
   ;; https://help.bricsys.com/en-us/document/command-reference/f/fillet-command?version=V25
-  ("_FILLET" ("fillet Settings" . "PAramètres raccord...") ("Polyline" . "Polyligne") ("Radius" . "Rayon") ("Trim" . "Ajuster") ("Undo" . "annUler") ("Multiple" . "Multiple"))
+  ("_FILLET" ("fillet Settings" . "PAramètres raccord...") ("Polyline" . "Polyligne") ("Radius" . "Rayon") ("Trim" . "Ajuster") ("Undo" . "annUler") ("Multiple" . "Multiple") ("selection options (?)" . "sélectionner les options (?)"))
   ;; https://help.bricsys.com/en-us/document/command-reference/l/lengthen-command?version=V25
   ("_LENGTHEN" ("DYnamic" . "DYnamique") ("Increment" . "Incrément") ("Percent" . "Pourcentage") ("Total" . "Total"))
+  ;; https://help.bricsys.com/en-us/document/command-reference/m/mirror-command?version=V25
+  ("_MIRROR" ("selection options (?)" . "sélectionner les options (?)"))
   ;; https://help.bricsys.com/en-us/document/command-reference/o/offset-command?version=V25
   ("_OFFSET" ("Through point" . "Passer par le point") ("Erase" . "Effacer") ("Layer" . "Calque"))
   ;; https://help.bricsys.com/en-us/document/command-reference/r/rectang-command?version=V25
   ("_RECTANG" ("Chamfer" . "Chanfrein") ("Fillet" . "Raccord") ("Rotated" . "Pivoté") ("Square" . "CArré") ("Elevation" . "Elévation") ("Thickness" . "EPaisseur") ("Width of line" . "Largeur de ligne") ("Area" . "Aire") ("Dimensions" . "Dimensions"))
+  ;; https://help.bricsys.com/en-us/document/command-reference/r/rotate-command?version=V25
+  ("_ROTATE" ("selection options (?)" . "sélectionner les options (?)"))
+  ;; https://help.bricsys.com/en-us/document/command-reference/s/scale-command?version=V25
+  ("_SCALE" ("selection options (?)" . "sélectionner les options (?)"))
   ;; https://help.bricsys.com/en-us/document/command-reference/t/trim-command?version=V25
-  ("_TRIM" ("mOde" . "Mode"))
+  ("_TRIM" ("mOde" . "Mode") ("selection options (?)" . "sélectionner les options (?)"))
   ;; https://help.bricsys.com/en-us/document/command-reference/z/zoom-command?version=V25
   ("_ZOOM" ("In" . "zoom Avant") ("Out" . "zoom aRrière") ("All" . "TOUt") ("Center" . "Centre") ("Dynamic" . "DYnamique") ("Extents" . "étendu (ET)") ("Left" . "Gauche") ("Previous" . "Précédent") ("Right" . "Droite") ("Scale" . "Échelle (nx/nxp)") ("Window" . "Fenêtre") ("ENtity" . "ENtité")))
 )

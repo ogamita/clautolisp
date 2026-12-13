@@ -1,0 +1,110 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: vle-extension-documented-examples — VLE-* results differ from the examples in Bricsys vle-extension.lsp
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: fix-vle-extension-documented-examples
+#+DATE: 2026-12-09
+
+* Context
+Found by running the AutoLISP libraries bundled with BricsCAD V26 (26.2.7,
+macOS) and AutoCAD for Mac 2026 (25.1.119.325) / 2027 (26.0.60.171) through
+clautolisp 2.5.117 (load check of every file and every ALPM system, plus
+autolisp-test unit tests whose expectations come from the vendors'
+documentation). The harness lives outside this repository
+(=ogamita/autolisp=, local only: the vendor sources are under the vendors'
+EULA and are not published).
+
+BricsCAD ships =vle-extension.lsp=, a Lisp emulation of its native VLE-*
+functions with a documentation block and examples per function. Running
+those examples against clautolisp's native VLE-* (and comparing with the
+emulation itself) gives the differences below. Every one was then
+MEASURED on BricsCAD V26 (section below): BricsCAD agrees with its
+documentation each time, so these are case 2 divergences resolved in
+BricsCAD's favour (VLE-* is a BricsCAD extension; clautolisp implements it). Already measured and tracked elsewhere, not repeated here:
+=vle-rgb2aci= (three-integer form; clautolisp rejects =(vle-rgb2aci 0 76 57)=)
+and =vle-aci2rgb= 10–249 (=(vle-aci2rgb 128)= is nil, doc says =(0 76 57)=) —
+see =vle-extension-vendor-divergences=. =vle-list-split= was listed there as
+already correct; it is not (see the measurement).
+
+* Differences
+| function        | clautolisp                               | doc / emulation                                   |
+|-----------------+------------------------------------------+---------------------------------------------------|
+| vle-round, vle-roundto | ties to even: =(vle-round 2.5)= → 2 (CL =round=?) | emulation =(fix (+ x 0.5))=: ties away from zero |
+| vle-append      | =(vle-append '(1 2 3) '(4 5 6))= → (1 2 3 4 5 6) | → (1 2 3 (4 5 6)), "replacement for (append lst (list item))" |
+| vle-sublist     | nritems < 0 → nil; startidx < 0 → nil    | nritems < 0: all items after startidx; startidx < 0: 0 is used |
+| vle-filename    | undefined                                | documented: =(vle-filename "C:\\Example\\TestFile.log")= → "TestFile.log" |
+| vle-nth0 nil    | nil                                      | emulation prints "; error : not a list" and exits |
+| vle-list-intersect | keeps duplicates                      | emulation removes them (doc silent)               |
+| vle-sunid       | 0 (headless: no sun)                     | "ENAME or NIL"; BricsCAD's SunStudy.lsp passes the result to entget |
+
+=vle-sunid= returning a non-ENAME is a clautolisp bug whatever the probe
+says (the documented range is ENAME or nil).
+
+* Acceptance criteria
+- Each row of the measurement below gives BricsCAD's value under
+  =--dialect bricscad-*= (tests cite the measurement as Vendor).
+- vle-sunid returns nil when there is no sun object (BricsCAD returns the
+  sun's ENAME; a headless clautolisp has none).
+- vle-filename implemented, splitting on the separators of the dialect's
+  platform (BricsCAD macOS: =/= only).
+- The probe cases below are added to =probes/sources/probe-vle.lsp=.
+
+* Measured on BricsCAD V26 for macOS (2026-12-09)
+alfe --bricscad --mode batch, BricsCAD V26 26.2.7 on thalassa (macOS 26.5),
+same probe run under clautolisp 2.5.117 --dialect bricscad-v26.
+
+| expression                                 | BricsCAD V26 macOS           | clautolisp 2.5.117      |
+|--------------------------------------------+------------------------------+-------------------------|
+| (vle-list-split '(1 2 3 4 5) 3)            | ((1 2) (3 4 5))              | ((1 2) (4 5))           |
+| (vle-list-split '(a b c) 'a)               | (nil (A B C))                | (nil (B C))             |
+| (vle-round 2.5) / (vle-round -2.5)         | 3 / -3                       | 2 / -2                  |
+| (vle-roundto 2.345 2)                      | 2.35                         | 2.35                    |
+| (vle-append '(1 2 3) '(4 5 6))             | (1 2 3 (4 5 6))              | (1 2 3 4 5 6)           |
+| (vle-sublist '(1 2 3 4 5 6 7) 2 -1)        | (3 4 5 6 7)                  | nil                     |
+| (vle-sublist '(1 2 3 4 5 6 7) -5 2)        | (1 2)                        | nil                     |
+| (vle-nth0 nil)                             | error: bad argument type <NIL> ; expected <LIST> | nil |
+| (vle-list-intersect '(1 1 2 3) '(1 3 3))   | (1 3)                        | (1 1 3)                 |
+| (vle-filename "/tmp/TestFile.log")         | "TestFile.log"               | undefined function      |
+| (vle-filename "C:\\Example\\TestFile.log") | the string unchanged (macOS) | undefined function   |
+| (type vle-filename)                        | SUBR                         | nil                     |
+| (vle-sunid)                                | <Entity name: ...>           | 0                       |
+| (vle-aci2rgb 128)                          | (0 76 57)                    | nil                     |
+| (vle-rgb2aci 0 76 57)                      | 128                          | error: invalid number of arguments: 3 |
+
+The 22 documented-example tests (=vle-examples-tests.lsp= of the local
+harness) pass 22/22 on BricsCAD V26 and 16/22 on clautolisp.
+
+* Measured on BricsCAD V25 and AutoCAD 2022, Windows (2026-12-09)
+alfe on pfenny (Windows 11): BricsCAD V25 25.2.05 fr_FR (--mode batch,
+profile Default), AutoCAD 2022 24.1 fr-fr (--mode batch = AcCoreConsole);
+same probe under clautolisp 2.5.117 --dialect bricscad-v25 / autocad-2022.
+
+BricsCAD V25 agrees with V26 on every row of the table above, except:
+- vle-filename does not exist in V25 (added in V26): =(type vle-filename)=
+  is nil, the call is "no function definition". Version facet:
+  bricscad-v25 should not define it (or warn), bricscad-v26 should.
+- vle-atoi32 saturates in V25: =(vle-atoi32 "2684354560")= and
+  =(vle-atoi32 "4294967295")= are 2147483647, where V26 and the Bricsys
+  documentation give the wrapped -1610612736; clautolisp wraps in both
+  dialects (and gives -1 for "4294967295").
+- Integers are already 64-bit in V25: =(* 10 268435456)= is 2684354560 and
+  =(vle-int64to32 ...)= -1610612736. clautolisp keeps 32-bit integers under
+  bricscad-v25 too (the spec says V26 >= 64-bit; V25 is measured here).
+The documented-example suite gives 20/22 on BricsCAD V25 (vle-filename,
+vle-atoi32), 22/22 on V26, 16/22 on clautolisp.
+
+* Resolution (clautolisp 2.4.42 / alfe 2.4.42, 2026-12-09)
+
+All the documented examples of vle-extension.lsp now give BricsCAD's
+results (measured on V26 macOS): vle-round / vle-roundto round half away
+from zero, vle-append is =(lst item)=, vle-sublist takes negative start and
+count, vle-nth0..9 reject a non-list, vle-list-intersect deduplicates,
+vle-sunid returns nil without a sun, vle-list-split keeps the splitter in the
+tail, and vle-filename (BricsCAD 26) exists. vle-atoi32 saturates before
+BricsCAD 26 and wraps from 26. The documented rgb2aci / aci2rgb cases are
+fixed too (vle-extension-vendor-divergences). 64-bit integers for BricsCAD
+V25+ are deferred: deferred-bricscad-64-bit-integers. Tests:
+=vle-documented-examples-bricscad-v26=,
+=vle-atoi32-saturates-on-bricscad-v25-wraps-on-v26=; probe-vle.lsp extended.

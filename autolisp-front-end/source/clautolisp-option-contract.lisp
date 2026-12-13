@@ -40,7 +40,10 @@
 ;;;                 fragment (one fragment per distinct function, in table
 ;;;                 order, so the -E family is forwarded once);
 ;;;   :PLAN         an action of the plan, forwarded as its -l / -x / -i;
-;;;   :ENVIRONMENT  through the child's environment ($NO_COLOR).
+;;;   :ENVIRONMENT  through the child's environment ($NO_COLOR);
+;;;   :ACTION-BOUNDARIES  not handed to the child: alfe watches the child's
+;;;                 action boundaries (--front-end-action-boundaries) and acts
+;;;                 on the option itself (--timeout's deadline).
 ;;;
 ;;;   :DIVERGENT  KNOWN to behave differently in the two variants. None is
 ;;;               left; the disposition stays so a future exception has to be
@@ -100,6 +103,8 @@
      :forward :plan)
     ("--quit"               :engine "ends the plan; implicit in the child"
      :forward :plan)
+    ("--script-line"        :engine "both: RUN-AUTOLISP-SCRIPT-LINE after the other actions (direct: in-process; subprocess: --script-line)"
+     :forward :plan)
     ("--no-color"           :engine "direct: *COLOR-OUTPUT*; subprocess: $NO_COLOR"
      :forward :environment)
     ("--encoding"           :engine "every situation below"
@@ -152,13 +157,15 @@
      :forward (%debugger-cli-flags))
     ("--aldb-stdio"         :engine "direct: aldb RPC over alfe's stdin/stdout; subprocess: --aldb-stdio, the child on alfe's terminal"
      :forward (%debugger-cli-flags))
+    ;; each batch action is bounded, in both variants, exit 75
+    ("--timeout"            :engine "direct: a timer interrupts the evaluating thread at the deadline; subprocess: a deadline between the child's action boundaries, the child killed; both report the same line and exit 75 (EX_TEMPFAIL). Not for a run that talks to the user (-i, a debugger, a DCL dialog on the terminal). *AUTOLISP-TIMEOUT* via the shared bindings"
+     :forward :action-boundaries)
     ;; accepted, acted on by neither variant
     ("--mode"               :no-effect "CAD launch mode")
     ("--bootstrap-phase"    :no-effect "CAD bootstrap truncation")
     ("--cad-log"            :no-effect "no CAD log to collect: warned and ignored in both variants")
     ("--ready-timeout"      :no-effect "no CAD start to wait for: the engine is in-process or a child")
     ("--cad-exit"           :no-effect "no CAD to end: the engine is in-process or a child")
-    ("--timeout"            :no-effect "no per-action timeout in either variant; *AUTOLISP-TIMEOUT* via the shared bindings")
     ("--cadstdio-encoding"  :no-effect "no CAD subprocess pipes")
     ("--cadstdio-input-encoding"  :no-effect "no CAD subprocess pipes")
     ("--cadstdio-output-encoding" :no-effect "no CAD subprocess pipes")
@@ -182,7 +189,8 @@ or NIL when the contract does not classify it."
 
 (defun clautolisp-option-forward (long-name)
   "The :FORWARD of the option LONG-NAME in *CLAUTOLISP-OPTION-CONTRACT*: a
-list of argv-fragment functions, :PLAN, :ENVIRONMENT, or NIL."
+list of argv-fragment functions, :PLAN, :ENVIRONMENT, :ACTION-BOUNDARIES, or
+NIL."
   (getf (cdddr (assoc long-name *clautolisp-option-contract* :test #'string=))
         :forward))
 

@@ -1332,3 +1332,167 @@ needs the compiler, which the test image loads)."
                       (format nil "(clal-compile-system \"~A\" (list \"~A\"))"
                               (namestring out) (namestring a))
                       :setup-fn #'install-core-into)))))))
+
+;;; --- clal-read-pgp / clal-load-pgp / clal-command-alias(es) --------
+;;; (spec: Commands, Keyboard command aliases)
+
+(defun %pgp-write-octets (path octets)
+  (with-open-file (out path :direction :output :if-exists :supersede
+                            :element-type '(unsigned-byte 8))
+    (write-sequence (coerce octets '(vector (unsigned-byte 8))) out))
+  path)
+
+(defun %pgp-ascii-octets (string)
+  (map 'list #'char-code string))
+
+(defmacro with-pgp-file ((var octets) &body body)
+  `(uiop:with-temporary-file (:pathname ,var :type "pgp")
+     (%pgp-write-octets ,var ,octets)
+     ,@body))
+
+(defun %pgp-string (string) (clautolisp.autolisp-runtime:make-autolisp-string string))
+
+(defun %pgp-pairs (list)
+  (mapcar (lambda (pair)
+            (cons (clautolisp.autolisp-runtime:autolisp-string-value (car pair))
+                  (clautolisp.autolisp-runtime:autolisp-string-value (cdr pair))))
+          list))
+
+(defparameter *sample-pgp*
+  ;; CRLF, a UTF-8 BOM, comments, an external command, blanks and tabs,
+  ;; an alias defined twice (the later wins), malformed lines.
+  (append '(#xEF #xBB #xBF)
+          (%pgp-ascii-octets (format nil "; comment~C~%L,   *LINE~C~%DEL, DEL, 8, File: ,~C~%zz,~C*zoom~C~%; ZZ, *NO~C~%ZZ, *PAN~C~%BAD ALIAS, *X~C~%Q, *A B~C~%R, NOSTAR~C~%-LA,*-LAYER~C~%"
+                                 #\Return #\Return #\Return #\Tab #\Return #\Return
+                                 #\Return #\Return #\Return #\Return #\Return))))
+
+(test clal-read-pgp-reads-command-aliases-later-definition-wins
+  (setup-cador-context)
+  (with-pgp-file (path *sample-pgp*)
+    (let ((expected '(("L" . "LINE") ("ZZ" . "PAN") ("-LA" . "-LAYER"))))
+      (is (equal expected
+                 (%pgp-pairs (clautolisp.autolisp-builtins-core::builtin-clal-read-pgp
+                          (%pgp-string (namestring path))))))
+      ;; .pgp is assumed when the name has none
+      (is (equal expected
+                 (%pgp-pairs (clautolisp.autolisp-builtins-core::builtin-clal-read-pgp
+                          (%pgp-string (namestring (make-pathname :type nil :defaults path))))))))))
+
+(test clal-read-pgp-decodes-utf-16-and-the-platform-code-page
+  (setup-cador-context)
+  ;; "É,*ÉTIRER" in UTF-16LE with its BOM, and in 8 bits (#xC9)
+  (let ((text (format nil "~C,*~CTIRER~%" (code-char 201) (code-char 201))))
+    (with-pgp-file (path (append '(#xFF #xFE)
+                                 (loop for c across text
+                                       append (list (logand (char-code c) #xFF)
+                                                    (ash (char-code c) -8)))))
+      (is (equal (list (cons (string (code-char 201))
+                             (format nil "~CTIRER" (code-char 201))))
+                 (%pgp-pairs (clautolisp.autolisp-builtins-core::builtin-clal-read-pgp
+                          (%pgp-string (namestring path)))))))
+    ;; the 8-bit file reads in the platform's code page: #xC9 is É in
+    ;; windows-1252, an ellipsis in MacRoman (on macOS)
+    (with-pgp-file (path (map 'list #'char-code text))
+      (let ((c9 (if (eq :macos (clautolisp.autolisp-builtins-core::%pgp-platform))
+                    (code-char #x2026)
+                    (code-char 201))))
+        (is (equal (list (cons (string c9) (format nil "~CTIRER" c9)))
+                   (%pgp-pairs (clautolisp.autolisp-builtins-core::builtin-clal-read-pgp
+                                (%pgp-string (namestring path))))))))))
+
+(test clal-read-pgp-answers-nil-without-a-file
+  (setup-cador-context)
+  (is (null (clautolisp.autolisp-builtins-core::builtin-clal-read-pgp
+             (%pgp-string "/no/such/dir/none.pgp"))))
+  (is (null (clautolisp.autolisp-builtins-core::builtin-clal-read-pgp (%pgp-string ""))))
+  (is (eq t (handler-case
+                (progn (clautolisp.autolisp-builtins-core::builtin-clal-read-pgp 42) nil)
+              (clautolisp.autolisp-runtime:autolisp-runtime-error () t)))))
+
+(test clal-load-pgp-installs-and-restores-the-session-aliases
+  (setup-cador-context)
+  (let ((specified (length (clautolisp.autolisp-builtins-core::builtin-clal-command-aliases))))
+    (is (plusp specified))
+    (with-pgp-file (path *sample-pgp*)
+      (is (eql 3 (clautolisp.autolisp-builtins-core::builtin-clal-load-pgp
+                  (%pgp-string (namestring path))))))
+    (is (equal "PAN" (clautolisp.autolisp-runtime:autolisp-string-value
+                      (clautolisp.autolisp-builtins-core::builtin-clal-command-alias (%pgp-string " zz ")))))
+    (is (equal '(("L" . "LINE") ("ZZ" . "PAN") ("-LA" . "-LAYER"))
+               (%pgp-pairs (clautolisp.autolisp-builtins-core::builtin-clal-command-aliases))))
+    (is (null (clautolisp.autolisp-builtins-core::builtin-clal-command-alias (%pgp-string "Z"))))
+    ;; no such file: nil, the session unchanged
+    (is (null (clautolisp.autolisp-builtins-core::builtin-clal-load-pgp
+               (%pgp-string "/no/such/dir/none.pgp"))))
+    (is (eql 3 (length (clautolisp.autolisp-builtins-core::builtin-clal-command-aliases))))
+    ;; a file that defines no alias leaves none
+    (with-pgp-file (path (%pgp-ascii-octets (format nil "; nothing~%")))
+      (is (eql 0 (clautolisp.autolisp-builtins-core::builtin-clal-load-pgp
+                  (%pgp-string (namestring path))))))
+    (is (null (clautolisp.autolisp-builtins-core::builtin-clal-command-aliases)))
+    ;; no argument: the specified table again
+    (is (eql specified (clautolisp.autolisp-builtins-core::builtin-clal-load-pgp)))
+    (is (eql specified (clautolisp.autolisp-builtins-core::builtin-clal-load-pgp nil)))))
+
+(test clal-command-alias-rejects-a-non-string
+  (setup-cador-context)
+  (is (eq t (handler-case
+                (progn (clautolisp.autolisp-builtins-core::builtin-clal-command-alias 1) nil)
+              (clautolisp.autolisp-runtime:autolisp-runtime-error () t)))))
+
+;;; --- clal-option-keyword(s) / clal-international-option-keyword -----
+;;; (spec: Commands, Command option keywords). A stub host serves the
+;;; specified AutoCAD 2022 fr_FR table, whatever the test's locale.
+
+(defclass %optkw-fr-host () ())
+
+(defmethod clautolisp.autolisp-host:host-option-keywords ((host %optkw-fr-host) command)
+  (clautolisp.cador::cador-option-keyword-table :autocad "fr_FR" command 2022))
+
+(defun %optkw-setup ()
+  (clautolisp.autolisp-runtime:reset-default-evaluation-context)
+  (setf (clautolisp.autolisp-runtime.internal::runtime-session-host
+         (clautolisp.autolisp-runtime:evaluation-context-session
+          (clautolisp.autolisp-runtime:current-evaluation-context)))
+        (make-instance '%optkw-fr-host)))
+
+(defun %optkw-call (function &rest strings)
+  (let ((result (apply function (mapcar #'%pgp-string strings))))
+    (and result (clautolisp.autolisp-runtime:autolisp-string-value result))))
+
+(test clal-option-keyword-translates-both-ways
+  (%optkw-setup)
+  (let ((local 'clautolisp.autolisp-builtins-core::builtin-clal-option-keyword)
+        (intl 'clautolisp.autolisp-builtins-core::builtin-clal-international-option-keyword))
+    (is (equal "Par"     (%optkw-call local "_OFFSET" "Through")))
+    (is (equal "Par"     (%optkw-call local "offset" "_through")))
+    (is (equal "aNnuler" (%optkw-call local "_CHAMFER" "Undo")))
+    (is (null (%optkw-call local "_CHAMFER" "Bogus")))
+    (is (null (%optkw-call local "_NOSUCHCOMMAND" "Undo")))
+    ;; whole local keyword, the abbreviation of a measured one, _X
+    (is (equal "Undo"     (%optkw-call intl "_CHAMFER" "annuler")))
+    (is (equal "Undo"     (%optkw-call intl "_CHAMFER" "N")))
+    (is (equal "Angle"    (%optkw-call intl "_CHAMFER" "an")))
+    (is (equal "Distance" (%optkw-call intl "_CHAMFER" "Ecart")))
+    (is (equal "Undo"     (%optkw-call intl "_CHAMFER" "_undo")))
+    (is (null (%optkw-call intl "_CHAMFER" "_Bogus")))
+    (is (null (%optkw-call intl "_CHAMFER" "Zzz")))))
+
+(test clal-option-keywords-lists-the-pairs
+  (%optkw-setup)
+  (let ((pairs (%pgp-pairs (clautolisp.autolisp-builtins-core::builtin-clal-option-keywords
+                            (%pgp-string "_OFFSET")))))
+    (is (equal "Par" (cdr (assoc "Through" pairs :test #'string=)))))
+  (is (null (clautolisp.autolisp-builtins-core::builtin-clal-option-keywords
+             (%pgp-string "_NOSUCHCOMMAND"))))
+  (is (eq t (handler-case
+                (progn (clautolisp.autolisp-builtins-core::builtin-clal-option-keywords 1) nil)
+              (clautolisp.autolisp-runtime:autolisp-runtime-error () t)))))
+
+(test option-keyword-abbreviation-reads-the-capitals
+  (let ((abbrev 'clautolisp.autolisp-builtins-core::option-keyword-abbreviation))
+    (is (string= "N"  (funcall abbrev "aNnuler")))
+    (is (string= "AN" (funcall abbrev "ANgle")))
+    (is (string= "ET" (funcall abbrev "étendu (ET)")))
+    (is (string= "PA" (funcall abbrev "PAramètres raccord...")))
+    (is (string= "par" (funcall abbrev "par")))))

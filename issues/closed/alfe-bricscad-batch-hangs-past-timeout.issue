@@ -1,0 +1,70 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: alfe --bricscad --mode batch ran an hour past its --timeout 1200
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: fix-alfe
+#+DATE: 2026-11-19
+
+* Symptom
+
+probe:cad-session-state:windows on PF5S26BT (job 18151974874,
+2026-11-18, master e93b79d8 / alfe 2.4.30) started
+
+: alfe --no-init --debug --bricscad --mode batch --timeout 1200 --keep-workdir -l <probe>
+
+at 16:16:28 UTC. Nothing more was printed until the runner killed the job
+at its 3600 s limit: alfe never returned, 40 minutes after its own READY
+timeout should have ended the run. The same row took 10-18 s an hour
+before (job 18149419113) and the day after (job 18176797998).
+
+The probe then captured alfe's output with Out-String, shown only when
+alfe exits, so where alfe stood is unknown. Since !574 the probe streams
+alfe's output line by line: a recurrence will show the last step reached.
+
+* Context
+
+That afternoon the machine's SNCF/EPURE startup took ~600 s (V:\EPUREPLUS
+slow or unreachable, see alfe-com-open-before-quiescent), and the previous
+row of the previous job had ended AutoCAD by force at its READY timeout.
+Not established: whether alfe hung before READY (launch, wait) or after
+its timeout (termination of BricsCAD, cleanup, owned-process Finish).
+
+* Acceptance
+
+- Reproduce, or capture the streamed output of a recurrence.
+- Whatever BricsCAD does, alfe returns within --timeout plus its bounded
+  teardown, with a diagnostic, and the probe row is reported FAIL.
+
+* Resolution (2.4.59, branch fix-alfe)
+
+The waits of the BricsCAD batch path were each already bounded (READY,
+the request's --timeout, the stop acknowledgement, the kill), so the
+step that hung was one nobody bounded; no recurrence was captured. The
+fix is the guarantee the acceptance asks for, whatever the cause: a run
+watchdog (ALFE.BACKEND:START-RUN-WATCHDOG), enabled by the alfe
+executable only, bounds each phase of a CAD run as a whole --
+backend detection (600 s), preparation (600 s), start (its READY
+timeout), the requests (with an explicit --timeout: that timeout plus
+60 s per action), a failed start's cleanup and the teardown (300 s
+each). A phase that outlasts its bound by more than 120 s is abandoned:
+alfe prints =alfe: watchdog: the <phase> phase has run N s, past its
+bound ...=, the stuck thread's backtrace where it can be interrupted,
+ends the CAD it launched (the emergency each backend registers once it
+has spawned the engine) and exits 75, so the probe row is reported FAIL
+with a diagnostic instead of a job killed at its own limit.
+
+For the case of this issue (--timeout 1200, one action): the eval phase
+is bounded at 1260 s + 120 s, the start at its READY timeout + 120 s.
+
+Verified: =run-watchdog-abandons-a-phase-past-its-bound= (fires, ends
+the registered CAD, exits 75; never fires when re-armed, unbounded or
+stopped) and =run-plan-watchdog-is-for-the-executable-only=; the real
+exit path (SB-EXT:EXIT :ABORT from the watchdog thread, main thread
+blocked) checked on Linux and natively on Windows (pfenny): exit 75 in
+4-6 s, backtrace naming the blocked frame, emergency run.
+
+Not covered: a request with no explicit --timeout is kept alive while the
+CAD lives, by design (alfe-request-timeout-aborts-long-eval). Reopen with
+the watchdog's output if a run still overstays.

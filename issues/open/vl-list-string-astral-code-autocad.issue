@@ -1,0 +1,24 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: vl-list-string-astral-code-autocad -- AutoCAD refuses (vl-list->string '(128512)) at LISPSYS 0; clautolisp builds a string
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-11
+
+Found by the language-parity probe (2026-12-11, pfenny):
+
+  (vl-string->list (vl-list->string '(128512)))
+
+  AutoCAD 2022 (accoreconsole, LISPSYS 0) -> error "code caractere de la liste
+                                            incorrect: 128512"
+  BricsCAD V25 Windows                    -> (62976)   (low 16 bits; modelled
+                                            in 2.4.50, :list-string-16-bit)
+  clautolisp --dialect autocad-2022, LISPSYS 0 -> (0)  (the byte of the code)
+
+At LISPSYS 0 AutoCAD's CHR reduces a code to its byte ((chr 128512) -> 0,
+(chr 65535) -> 255, as clautolisp does), but VL-LIST->STRING validates the
+code instead. Not measured: where its limit is (255? 65535?) and what it does
+at LISPSYS 1. Probe (vl-list->string '(256)), '(65535), '(65536) at LISPSYS 0
+and 1, then model the refusal behind the AutoCAD dialect.

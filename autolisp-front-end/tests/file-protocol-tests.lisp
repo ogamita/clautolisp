@@ -821,6 +821,26 @@ caller uses to break its outer loop."
     (is (null text))
     (is (not (null eof)))))
 
+(test protocol-incomplete-cad-expression-is-refused
+  "CHECK-EXPRESSION-COMPLETE refuses a request text left open -- a string
+(what PowerShell 5.1 makes of -x '(= \"\" x)'), a list -- with the reader's
+error, which ends the run with EX_DATAERR (65) as the clautolisp engine does;
+a complete text, and one the CAD's reader alone may judge, pass
+(verify-epure-api-rows-test-unloaded-functions)."
+  (dolist (text '("(print (= \" (toutes_options nil)))" "(print (+ 1 2)"))
+    (let ((condition (handler-case
+                         (progn (alfe.cli::check-expression-complete text) nil)
+                       (error (c) c))))
+      (is (not (null condition)) "~S was not refused" text)
+      (when condition
+        (is (= clautolisp.sysexits:+ex-dataerr+
+               (alfe.error:exit-code-for-condition condition))
+            "~S: exit ~A" text (alfe.error:exit-code-for-condition condition)))))
+  (is (eq t (alfe.cli::check-expression-complete
+             "(print (= \"\" (toutes_options nil)))")))
+  (is (eq t (alfe.cli::check-expression-complete
+             "(print (and com_way com_tl_continu T))"))))
+
 ;;; --- control commands ----------------------------------------------
 
 (test protocol-send-control-validates-command
@@ -1487,6 +1507,7 @@ it unchanged."
 (defun drive-hosted-engine (binary forms &key assume-no-rest-p dialect
                                               (explicit-no-rest-p t)
                                               prepare-shutdown-p
+                                              (done-timeout 30)
                                               open-write-ccs
                                               open-write-arg
                                               forms-fn)
@@ -1502,6 +1523,8 @@ emitter's own default — the target — decides the shadow path.
 FORMS-FN, a function of the workdir called once the session exists and
 before the engine starts, returns the forms to send instead of FORMS —
 for a test that has to stage files of its own next to the session.
+DONE-TIMEOUT is how long each request's DONE line is waited for: a test
+that sends a form expected never to complete gives a short one.
 OPEN-WRITE-CCS is emitted as *ALFE-OPEN-WRITE-CCS*, OPEN-WRITE-ARG as
 *ALFE-OPEN-WRITE-ARG*. The subprocess uses a private registry store, so its
 LOGFILEMODE/LOGFILEPATH changes cannot reopen another concurrent test
@@ -1546,7 +1569,7 @@ process's log through the shared Windows registry."
                    do (alfe.protocol.file:send-stdin session form)
                       (multiple-value-bind (ok elapsed last)
                           (alfe.protocol.file:wait-for-status-prefix
-                           session (format nil "DONE ~D" i) :timeout 30)
+                           session (format nil "DONE ~D" i) :timeout done-timeout)
                         ;; A DONE line can be overwritten before the
                         ;; poll sees it -- a quit publishes DONE n QUIT
                         ;; and then STOPPED at once -- so on a miss
@@ -1845,7 +1868,8 @@ target; each line names the construct needing an alternative:~%~{  ~A~%~}"
 (test protocol-emitted-runtime-never-calls-error
   "The emitted CAD-side runtime -- run-common.lsp AND the bootstrap and
 protocol runtime it stages -- must contain no `(error ' call but ONE: the
-one in alfe-error, guarded by (= (type error) 'SUBR). That is
+one in alfe-error, guarded by (= (type error) 'SUBR) and a trial call
+that keeps its message (BricsCAD's drops it). That is
 the mechanical form of `no reachable dependency on an undefined ERROR
 function': AutoCAD has none, a call that is never made cannot mask a
 diagnostic, and the guarded call is never made where ERROR is not a
@@ -1860,7 +1884,10 @@ function (alfe-runtime-raise-says-division-by-zero)."
                               (alfe.protocol.file:protocol-session-runtime-lsp-staged
                                session)))
             (let* ((text (alfe.protocol.file:read-file-as-string file))
-                   (guarded "(if (= (type error) 'SUBR)
+                   (guarded "(if (and (= (type error) 'SUBR)
+           (= (vl-catch-all-error-message
+               (vl-catch-all-apply 'error (list \"alfe-error-keeps-message\")))
+              \"alfe-error-keeps-message\"))
     (error alfe--msg))")
                    (allowed (search guarded text))
                    (pos (loop for start = 0 then (1+ hit)
@@ -1880,7 +1907,10 @@ function (alfe-runtime-raise-says-division-by-zero)."
             (is (search "(defun autolisp-raise (alfe--msg)" boot))
             (is (search "(defun alfe-error (alfe--msg / *AUTOLISP-WARN-OUT-OF-DIALECT*)" boot))
             ;; ... and its one ERROR call is the guarded one.
-            (is (search "(if (= (type error) 'SUBR)
+            (is (search "(if (and (= (type error) 'SUBR)
+           (= (vl-catch-all-error-message
+               (vl-catch-all-apply 'error (list \"alfe-error-keeps-message\")))
+              \"alfe-error-keeps-message\"))
     (error alfe--msg))" boot))))
       (delete-workdir workdir))))
 
@@ -3441,7 +3471,10 @@ fallback. Skipped when clautolisp-sbcl is not on disk."
                      ;; The fallback quotes the message inside the host's
                      ;; bad-argument text, so its own quotes come back
                      ;; escaped: look for its words there.
-                     (is (if unbind-error-p
+                     ;; BricsCAD's ERROR drops its message, so the BricsCAD
+                     ;; path takes the fallback too (error-processing-per-
+                     ;; dialect).
+                     (is (if (or unbind-error-p (string= dialect "bricscad"))
                              (and (search "LOAD failed: " out)
                                   (search "/no/such/file-xyz" out))
                              (search "LOAD failed: \"/no/such/file-xyz\"" out))
@@ -3460,13 +3493,17 @@ fallback. Skipped when clautolisp-sbcl is not on disk."
                      ;; runs under its strict default.
                      (is (not (search "[vendor-operator]" engine-diagnostics))
                          "~A: the runtime's raise must not warn: ~S"
+                         label engine-diagnostics)
+                     (is (not (search "[error-message-lost]" engine-diagnostics))
+                         "~A: the runtime's raise must not warn: ~S"
                          label engine-diagnostics)))))))
 
 (test protocol-alfe-error-signals-its-message-on-every-host
-  "alfe-error is alfe's portable raise: where ERROR is a function (BricsCAD,
-clautolisp) the message a handler gets is MSG verbatim, and where it is not
-(AutoCAD, simulated by unbinding ERROR) it is quoted inside the host's
-bad-argument error. alfe defines no ERROR of its own: unbound before, it is
+  "alfe-error is alfe's portable raise: where ERROR is a function that keeps
+its message (clautolisp outside --dialect bricscad) the message a handler
+gets is MSG verbatim; where ERROR drops it (BricsCAD, and clautolisp
+--dialect bricscad) or is absent (AutoCAD, simulated by unbinding ERROR), it
+is quoted inside the host's bad-argument error. alfe defines no ERROR of its own: unbound before, it is
 still unbound after. And it warns nothing on the engine, whose dialect is
 the strict default. Skipped when clautolisp-sbcl is not on disk."
   (let ((binary (clautolisp-engine-binary)))
@@ -3489,18 +3526,24 @@ the strict default. Skipped when clautolisp-sbcl is not on disk."
                    (let ((out (without-returns stdout))
                          (label (format nil "~A~:[~;, ERROR unbound~]"
                                         dialect unbind-error-p)))
-                     (if unbind-error-p
+                     (when unbind-error-p
+                       (is (search "type=nil" out)
+                           "~A: alfe must not define ERROR: ~S" label out))
+                     (if (or unbind-error-p (string= dialect "bricscad"))
                          (progn
                            (is (and (search "<" out) (search "How do you do" out))
                                "~A: the message must be quoted: ~S" label out)
-                           (is (search "type=nil" out)
-                               "~A: alfe must not define ERROR: ~S" label out))
+                           (is (not (search "<error>" out))
+                               "~A: not the bare word error: ~S" label out))
                          (progn
                            (is (search "<How do you do>" out)
                                "~A: the catch must get MSG verbatim: ~S" label out)
                            (is (search "[How do you do]" out)
                                "~A: *error* must get MSG verbatim: ~S" label out)))
                      (is (not (search "[vendor-operator]" engine-diagnostics))
+                         "~A: alfe-error must not warn: ~S"
+                         label engine-diagnostics)
+                     (is (not (search "[error-message-lost]" engine-diagnostics))
                          "~A: alfe-error must not warn: ~S"
                          label engine-diagnostics)))))))
 

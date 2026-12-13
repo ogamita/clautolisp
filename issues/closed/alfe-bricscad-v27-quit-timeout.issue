@@ -1,0 +1,105 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: alfe-bricscad-v27-quit-timeout -- BricsCAD V27 does not exit within 20 s of alfe's QUIT (exit 76)
+#+STATUS: DONE
+#+CLOSED: 2026-12-12
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: fix-alfe
+#+DATE: 2026-12-12
+
+* Observed (2026-12-12, PF5S26BT, alfe 2.4.61, BricsCAD V27 fr_FR 27.1.05)
+
+Three runs in a row of
+
+: BRICSCAD_EXE="C:/Program Files/Bricsys/BricsCAD V27 fr_FR/bricscad.exe"
+: AUTOLISP_BRICSCAD_PROFILE="<<Profil sans nom>>"
+: alfe --no-init --verbose --bricscad --timeout 300 -l probe.lsp
+
+(launched as =bricscad.exe /Automation <workdir>/empty.dwg /p "<<Profil sans
+nom>>" /b <workdir>/run.scr=, effective mode BATCH): READY after 8-12 s,
+the probe runs and prints (CPROFILE "<<Profil sans nom>>", ACADVER "27.0
+BricsCAD", no EPURE), then
+
+: alfe[warn]: CAD still alive after 20 s of natural shutdown; terminating it
+: alfe: the script succeeded (exit status 0); the CAD shutdown did not.
+: ... [CAD-TERMINATED]
+
+exit status 76, every time. The crash collector found no crash
+(crashed=0) and the leftovers step found nothing (found=0).
+
+A window watcher (EnumWindows over the alfe-launched bricscad.exe and its
+bricscad_crash_reporter.exe, every 0.5 s) saw *no visible window at all*
+during the run: the main frame is hidden in this mode, so whatever V27 does
+at QUIT -- a prompt (the product reports "BricsCAD Pro (Evaluation)" on
+this machine, the license manager being unreachable), or merely a slower
+exit than V25 -- cannot be seen.
+
+V25 fr_FR on the same machine exits within the grace (earlier native runs:
+cleanup "already-gone", forced=0).
+
+Note: another, interactive V27 instance (started by the user from the
+desktop) was running during these runs.
+
+* To do
+1. Find out whether V27 exits by itself given more time (run with a longer
+   natural-shutdown grace), or is held by a hidden prompt (run once with the
+   main frame visible, or capture the hidden windows' text).
+2. If it is only slower: make the grace per version / configurable. If a
+   prompt: answer it in run.scr / the bootstrap (e.g. the exit-time licence
+   or save prompt), never by killing.
+3. Qualify with no other BricsCAD instance running.
+
+* Investigation (2026-12-12, PF5S26BT, no alfe involved)
+
+BricsCAD launched as alfe does (=/Automation <dwg> /p "<<Profil sans nom>>"
+/b test.scr=), with marker files between the script's lines, 60 s each:
+
+| ending of the /b script                         | V27 fr_FR             | V25 fr_FR          |
+|-------------------------------------------------+-----------------------+--------------------|
+| alfe's: vla-close, then =._QUIT _N=             | alive (script stops)  | exits by itself    |
+| =._QUIT _N= alone                               | alive                 | exits in 14.5 s    |
+| =._CLOSE _N=, =._QUIT _N=                       | alive (QUIT returned) |                    |
+| =._QUIT= / =._QUIT _Y=                          | alive                 |                    |
+| =(vla-quit (vlax-get-acad-object))=             | alive (call returned) |                    |
+| the same without =/Automation=                  | alive                 |                    |
+| V27 en_US, =._QUIT _N=                          | alive                 |                    |
+| no other BricsCAD running                       | alive                 |                    |
+
+After the script's QUIT, V27 has destroyed its main frame, uses no CPU, and
+keeps all its threads waiting (main thread included); it holds two HTTPS
+connections in CLOSE_WAIT (licensing/telemetry, RLM DLLs loaded) and a
+=cadtaskrunner.exe= child. Ending that child does not end it; neither does
+=WM_QUIT= posted to its main thread; 180 s of grace does not either. No
+dialog, hidden or visible, appears (every top-level window of the process
+watched every 0.3 s).
+
+But closing V27's window -- =WM_CLOSE= to its =BricscadMainWindow=, as a user
+does -- ends it in 1-3 s with exit code 0: started normally (3.0 s), hidden
+under =/Automation= with a script that did not quit (2.1 s), and after the
+script closed the drawing with vla-close (1.0 s). V25 likewise (1.0-1.5 s).
+
+So: a QUIT run from V27's startup script is the trigger (vendor behaviour);
+the window close is the clean way out.
+
+* Resolution (alfe 2.4.62, branch fix-alfe)
+
+- =run.scr= for BricsCAD V27 and later on MS-Windows
+  (SCRIPT-QUIT-LEAVES-BRICSCAD-RUNNING-P, from the install directory's
+  version) still closes the drawing without saving but leaves =._QUIT _N=
+  out; the verbose log says so.
+- SHUTDOWN-CAD-SESSION takes =:frame-class=; for a launched (not COM) CAD on
+  MS-Windows still running =*CAD-CLOSE-FRAME-AFTER*= (5 s) into its
+  natural-exit grace, KILL-ENGINE-PROCESS nudges once: CLOSE-CAD-FRAME posts
+  WM_CLOSE to that process's windows of that class (close-cad-frame.ps1),
+  nothing else; the grace goes on, and a CAD that then exits has exited by
+  itself. The BricsCAD backend passes "BricscadMainWindow". V25 quits by
+  itself first and is never nudged.
+- Tests: bricscad-v27-run-scr-leaves-the-quit-to-alfe (10),
+  kill-engine-process-nudges-a-cad-that-outlives-its-quit (8, real child),
+  close-cad-frame-closes-only-the-named-window (7 on Linux; 12 natively on
+  PF5S26BT, where a WinForms fixture's window is left alone under another
+  class and closed under its own, the fixture then exiting by itself).
+- Native: =alfe --bricscad= on V27 fr_FR, clean profile, default 20 s grace:
+  exit 0 in 13 s, three runs out of three (was 76 every time); V25 fr_FR
+  exit 0, unchanged.

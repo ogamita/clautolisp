@@ -16,17 +16,21 @@
   (format t "  -l, --load FILE        Load and evaluate FILE. Equivalent to the positional form.~%")
   (format t "  -x, --eval EXPRESSION  Evaluate EXPRESSION instead of reading a file.~%")
   (format t "  -i, --interactive      Enter the REPL after the action (same evaluation context).~%")
+  (format t "  --script-line LINE     After the actions, run LINE at the top level as a CAD~%")
+  (format t "                         command script line: (EXPR), a C:NAME command, or a~%")
+  (format t "                         host command line. An error calls *error*. Repeatable.~%")
   (format t "Dialect:~%")
   (format t "  --dialect NAME         One of: strict (default), autocad[-mac][-YEAR], autocad-2022,~%")
   (format t "                         autocad-2026, bricscad[-mac|-linux][-vNN], bricscad-v25,~%")
-  (format t "                         bricscad-v26, clautolisp, lax. An unversioned vendor name maps~%")
-  (format t "                         to the last known version; an unqualified platform means windows.~%")
+  (format t "                         bricscad-v26, bricscad-v27, clautolisp, lax. An unversioned vendor~%")
+  (format t "                         name maps to the last known version; an unqualified platform~%")
+  (format t "                         means windows.~%")
   (format t "  --list-dialects        Print every --dialect name (strict first, lax last) and exit.~%")
   (format t "  --lax                  Shorthand for --dialect lax: every extension available, no~%")
   (format t "                         out-of-dialect diagnostic.~%")
   (format t "  --strict               Shorthand for --dialect strict (portable AutoCAD ∩ BricsCAD).~%")
   (format t "  --autocad              Shorthand for --dialect autocad-2026.~%")
-  (format t "  --bricscad             Shorthand for --dialect bricscad-v26.~%")
+  (format t "  --bricscad             Shorthand for --dialect bricscad-v27.~%")
   (format t "  --clautolisp           Shorthand for --dialect clautolisp. Enables clautolisp~%")
   (format t "                         extensions (e.g. variadic functions). Out-of-dialect~%")
   (format t "                         operators stay callable but emit a diagnostic at use.~%")
@@ -1262,6 +1266,7 @@ text (filename or an excerpt of the expression)."
               (ecase kind
                 (:file "loaded")
                 (:expression "evaluated")
+                (:script-line "ran the script line")
                 (:startup "ran the startup chain"))
               (or label "")
               elapsed))))
@@ -1309,6 +1314,9 @@ is handled separately by the REPL wrapper in RUN-WITH-INPUT."
             (call-with-autolisp-error-handler
              (lambda () (autolisp-eval-progn forms context))
              context)))))
+      (:script-line
+       ;; A command-script line at the top level (--script-line).
+       (run-autolisp-script-line payload context))
       (:startup
        (clautolisp.autolisp-builtins-core:run-session-startup-chain context))
       (:interactive
@@ -2478,7 +2486,11 @@ See issues/closed/clautolisp-boot-cwd-pwd-pathname-defaults.issue."
                            (keyword->host
                             (clautolisp.autolisp-cli:cli-options-host options))
                            (clautolisp.autolisp-cli:cli-options-dwg options)))
-               (actions   (clautolisp.autolisp-cli:cli-options-actions options))
+               ;; --script-line lines come after the actions, as a CAD runs
+               ;; them from its script once the session has ended.
+               (actions   (append (clautolisp.autolisp-cli:cli-options-actions options)
+                                  (mapcar (lambda (line) (cons :script-line line))
+                                          (clautolisp.autolisp-cli:cli-options-script-lines options))))
                (mock-input (clautolisp.autolisp-cli:cli-options-mock-input options))
                (gui       (clautolisp.autolisp-cli:cli-options-gui options))
                (dcl-mode  (clautolisp.autolisp-cli:cli-options-dcl options))

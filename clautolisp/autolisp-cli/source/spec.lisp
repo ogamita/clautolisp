@@ -510,7 +510,7 @@ specs without mutating the shared template."
     :environment :dialect
     :handler (lambda (opts value name)
                (declare (ignore value name))
-               (setf (cli-options-dialect opts) :bricscad-v26
+               (setf (cli-options-dialect opts) :bricscad-v27
                      (cli-options-backend opts) :bricscad)))
    (make-option-spec
     :longs '("--clautolisp") :shorts nil :takes-arg-p nil
@@ -571,6 +571,17 @@ specs without mutating the shared template."
                (setf (cli-options-actions opts)
                      (append (cli-options-actions opts)
                              (list (cons :expression value))))))
+   ;; --script-line LINE: a line of a CAD command script, run at the TOP
+   ;; LEVEL after the actions (RUN-AUTOLISP-SCRIPT-LINE), where an uncaught
+   ;; error calls *ERROR*. Not an action of the queue: a CAD runs these lines
+   ;; from its script once alfe's session has ended, so their place is the
+   ;; same for every backend (deferred-error-handler-probe-suite).
+   (make-option-spec
+    :longs '("--script-line") :takes-arg-p t
+    :handler (lambda (opts value name)
+               (declare (ignore name))
+               (setf (cli-options-script-lines opts)
+                     (append (cli-options-script-lines opts) (list value)))))
    (make-option-spec
     :longs '("--interactive") :shorts '("-i") :takes-arg-p nil
     :handler (lambda (opts value name)

@@ -1,0 +1,83 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-bricscad-predefined-operators-missing — VL/VLE operators BricsCAD V25-V27 define and clautolisp lacks
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: bricscad-v27-issues
+#+DATE: 2026-12-10
+
+* Context
+=(atoms-family 1)= with =(type (eval sym))= was dumped on BricsCAD V25.2.05
+Windows, V26.2.07 macOS, V27.1.05 Windows (fr_FR) and V27.1.07 Windows
+(en_US) (.vlf-scratch probe-v27-extra.lsp, bricscad-v27 branch,
+2026-12-10), and compared with clautolisp under =--dialect bricscad-v27=.
+Leaving out the ActiveX wrappers (vla-* / vlax-* / vlr-*), the vertical
+loaders (vl-load-bim ...), BricsCAD's own Lisp support code (acet-*, ai_*,
+bcet$*, al-*) and its LispEx substrate (ol-*, hash tables, symbol
+plumbing), clautolisp defines every public SUBR but these:
+
+| first seen        | operators                                                        |
+|-------------------+------------------------------------------------------------------|
+| V25 (and before)  | vle-cassoc vle-get-cassoc vle-set-cassoc vle-get-cadrassoc       |
+|                   | vle-get-cdrassoc vle-entgetold vle-find vle-getboundingbox       |
+|                   | vle-remove-idx vle-replace                                       |
+|                   | vle-read-{int,uint}{8,16,32,64}[-be] vle-read-{float,double}[-be] |
+|                   | vle-read-string, and the matching vle-write-*                    |
+| V26               | vl-sysvar-list vl-sysvar-p vl-sysvar-read-only-p                 |
+| V27.1.07 only     | vl-ucs-entity vl-ucs-previous vl-ucs-view vl-ucs-world           |
+
+Also measured, already modelled on the bricscad-v27 branch: MOD and ROUND
+are absent from V26.2.07 and V27.1.05 but back in V27.1.07 (one-argument
+ROUND); ASH, HASH and REMHASH left after V25 (internal).
+
+* Proposal
+Implement them from the Bricsys DevRef (vle-*: the LISP extension pages;
+vl-sysvar-*: V26 release notes), each with a version gate in
+operator-versions.lisp (vl-sysvar-* since 26, vl-ucs-* since 27) and an
+entry in the spec's symbol inventory; probe the vl-ucs-* family first --
+it is not documented yet.
+
+* Acceptance criteria
+Each operator exists under the BricsCAD dialects with its gate, a test per
+operator, and probe cases in probes/sources/probe-vle.lsp.
+
+* Resolution
+Done in clautolisp 2.4.48 (bricscad-v27-issues, 2026-12-10). The
+undocumented operators were measured first, on BricsCAD V27.1.07 Windows
+(probes/sources/probe-vle-more.lsp); clautolisp under --dialect
+bricscad-v27 now gives the same results on that probe, with the
+exceptions listed at the end.
+
+- Other names, measured by BricsCAD's own error messages (which name the
+  function delegated to) and results: vle-cassoc, vle-get-cassoc,
+  vle-get-cdrassoc = vle-cdrassoc; vle-get-cadrassoc = vle-cadrassoc;
+  vle-find = vle-member (T / NIL); vle-remove-idx = vle-remove-nth (idx
+  lst); vle-replace = vle-subst-nth (lst idx item); vle-entgetold =
+  vle-entget.
+- vle-set-cassoc (key lst val): a copy with every matching pair set; LST
+  is unchanged.
+- vle-getboundingbox: an entity name only; NIL gives ((1e+80 ...) (-1e+80
+  ...)). cador's GetBoundingBox now gives a CIRCLE its true extent (it
+  gave the centre point).
+- vl-sysvar-list / vl-sysvar-p / vl-sysvar-read-only-p (gated since 26):
+  a string or a symbol, any case; an unknown name is NIL for both
+  predicates; the list is upper case with `_' sorted between the digits
+  and the letters. New host generic HOST-SYSVAR-ACCESS.
+- vl-ucs-world / -view / -entity return T, vl-ucs-previous NIL (gated
+  since 27): they set UCSORG / UCSXDIR / UCSYDIR / WORLDUCS; LINE and
+  CIRCLE (also tilted) give BricsCAD's UCS.
+- Binary I/O: open takes "rb" / "wb" / "ab" (ISO-8859-1, one byte per
+  character, so descriptors stay bivalent as on BricsCAD); the 40
+  vle-read-<type>[-be] / vle-write-<type>[-be] functions and
+  vle-read-string / vle-write-string. Round trip, wrapping writes, the
+  string count rules and end of file (NIL, "") are as measured.
+- 59 spec Function Entries added (operator-availability regenerated).
+  Tests: vendor-operator-tests.lisp (*-as-measured).
+
+Not modelled, filed as deferred-vle-entget-and-getgeomextents-stubs:
+BricsCAD's vle-entget / vle-entgetold take two arguments (an integer
+first) where clautolisp's stub takes one, and vle-getgeomextents is
+still a NIL stub. The UCS command stays a no-op in cador, so only the
+vl-ucs-* functions feed vl-ucs-previous; vl-ucs-view off the top view
+and the entity kinds other than LINE / CIRCLE are SPEC-UNCERTAIN.

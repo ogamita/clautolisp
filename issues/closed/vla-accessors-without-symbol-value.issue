@@ -1,0 +1,69 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: vla-accessors-without-symbol-value — vla-*/vlax-* accessors have no symbol value after (vl-load-com)
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: fix-vla-accessors-without-symbol-value
+#+DATE: 2026-12-09
+
+* Context
+Found by running the AutoLISP libraries bundled with BricsCAD V26 (26.2.7,
+macOS) and AutoCAD for Mac 2026 (25.1.119.325) / 2027 (26.0.60.171) through
+clautolisp 2.5.117 (load check of every file and every ALPM system, plus
+autolisp-test unit tests whose expectations come from the vendors'
+documentation). The harness lives outside this repository
+(=ogamita/autolisp=, local only: the vendor sources are under the vendors'
+EULA and are not published).
+
+* Problem
+After =(vl-load-com)=, clautolisp resolves =vla-get-activedocument= and the
+other ActiveX accessors when called, but
+=(vl-symbol-value 'vla-get-activedocument)= is nil and =(type ...)= is not
+=SUBR=. On AutoCAD, after =vl-load-com=, =(type vla-get-vbe)= is =SUBR=.
+Code that tests =(boundp 'vla-...)=, passes an accessor to =mapcar= /
+=apply= as a value, or checks availability this way takes the wrong branch.
+The load check flagged about 25 such names in the BricsCAD VLE / BIM files
+and the AutoCAD support files.
+
+Side question: the special forms (=if=, =setq=, =foreach=, ...)
+have no symbol value either; what =(type if)= gives on AutoCAD and BricsCAD
+is to be probed.
+
+* Proposal
+Bind the generated accessor family as SUBR values when =vl-load-com= runs
+(or from start, per dialect, as the vendors do), driven by the same table
+that resolves them at call time.
+
+* Acceptance criteria
+=(type vla-get-activedocument)= is =SUBR= after =(vl-load-com)= under
+=--dialect autocad=; probe the special-form question and record it.
+
+* Measured on BricsCAD V26 for macOS (2026-12-09)
+alfe --bricscad --mode batch, BricsCAD V26 26.2.7 on thalassa (macOS 26.5),
+same probe run under clautolisp 2.5.117 --dialect bricscad-v26.
+
+| expression                                          | BricsCAD V26 macOS | clautolisp 2.5.117 |
+|-----------------------------------------------------+--------------------+--------------------|
+| (progn (vl-load-com) (type vla-get-activedocument)) | SUBR               | nil                |
+| (type if)                                           | SUBR               | nil                |
+
+So the special forms are SUBR-valued too on BricsCAD; AutoCAD still to be
+measured.
+
+* Measured on BricsCAD V25 and AutoCAD 2022, Windows (2026-12-09)
+alfe on pfenny (Windows 11): BricsCAD V25 25.2.05 fr_FR (--mode batch,
+profile Default), AutoCAD 2022 24.1 fr-fr (--mode batch = AcCoreConsole);
+same probe under clautolisp 2.5.117 --dialect bricscad-v25 / autocad-2022.
+
+(type vla-get-activedocument) and (type if) are SUBR on BricsCAD V25 and on
+AutoCAD 2022 as well: all three measured products agree.
+
+* Resolution (clautolisp 2.4.42 / alfe 2.4.42, 2026-12-09)
+
+An unbound symbol now gets a chance to resolve before it reads as nil
+(=*resolve-unbound-variable-hook*=): with COM loaded, every VLA-GET-* /
+VLA-PUT-* accessor and the well-known ActiveX methods resolve to a SUBR, as on
+AutoCAD. Special forms (SETQ, IF, ...) also evaluate to a SUBR value, which
+signals an invalid-function error if applied; LET is excluded under AutoCAD,
+where it is not a special form. Test: =vla-accessors-and-special-forms-have-subr-values=.

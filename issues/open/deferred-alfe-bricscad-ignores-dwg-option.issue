@@ -1,0 +1,121 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-alfe-bricscad-ignores-dwg-option -- alfe BricsCAD batch ignores the --dwg drawing option
+#+STATUS: DEFERRED
+#+PRIORITY: P1
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-10-21
+
+* Observed
+
+Windows, BricsCAD V25 fr_FR, alfe 2.3.15 (SBCL executable). Discovered while
+automating SCHMS+ export from =export/test/Exemple Export.dwg= in the sibling
+SCHMS checkout.
+
+=--dwg= was supplied with an existing private copy of the fixture, but the
+session ran on =Dessin1=. The requested drawing was absent from the launch
+arguments. Adding =--epure= does not make the requested drawing take effect.
+
+This is consequential for CAD tests: the transport can report success while
+the test operates on a blank drawing instead of the requested fixture.
+
+* Reproduction
+
+Use an existing nonempty =fixture.dwg= and clear drawing/template environment
+overrides before running (example for Git Bash on Windows):
+
+#+begin_src sh
+env -u AUTOLISP_DWG -u AUTOLISP_BRICSCAD_TEMPLATE \
+  alfe -norc --bricscad --mode batch --dwg fixture.dwg \
+  -x '(print (getvar "DWGNAME"))' \
+  -x '(print (getvar "DWGPREFIX"))' --quit
+#+end_src
+
+Expected: =fixture.dwg= and the directory of the supplied file. Observed in
+the SCHMS run: =Dessin1=, with no requested fixture in the process command
+line. Repeat with =--epure= on a configured workstation; EPURE can add its
+own startup effects, so isolate the basic backend test first.
+
+The SCHMS diagnostic run passed these relevant options:
+
+#+begin_example
+alfe -norc --bricscad --epure --mode batch --timeout 600
+     --workdir <private-run>/alfe --keep-workdir
+     --dwg <private-run>/Exemple Export.dwg
+     -Esource WINDOWS-1252 -l <private-run>/run.lsp --quit -q
+#+end_example
+
+* Source evidence
+
+- =autolisp-front-end/source/cli.lisp= forwards =cli-options-dwg= to
+  =start-engine= as =:dwg=.
+- =autolisp-front-end/source/backend-bricscad.lisp= accepts =dwg= in
+  =start-engine= but declares it ignored. Its template discovery path does
+  not forward it as the =requested= argument.
+- =discover-bricscad-template= documents an explicit requested drawing as
+  the highest-precedence input, but the CLI value never reaches that path.
+
+* Workaround verified
+
+Setting =AUTOLISP_BRICSCAD_TEMPLATE= to the private fixture made the file
+appear in the BricsCAD process command line and opened the actual drawing.
+The SCHMS launcher also set =AUTOLISP_DWG=; this is a workaround, not a fix
+for the CLI option. EPURE's separate interactive migration on opening an old
+fixture then became visible; that is a different bootstrap issue.
+
+* Acceptance
+
+- Forward the requested drawing through BricsCAD template resolution before
+  considering a cached/default/vendor template.
+- An explicit =--dwg= must win over environment template/drawing defaults.
+- Add a backend regression checking the actual launch arguments, including
+  a pathname containing spaces and a pre-populated backend template cache.
+- An explicitly missing drawing must fail rather than silently fall back
+  to a blank/vendor drawing.
+- Verify on BricsCAD that =DWGNAME= and =DWGPREFIX= identify the requested
+  file, both with and without the EPURE plugin where available.
+- Do not change AutoCAD or clautolisp drawing selection incidentally.
+
+* Progress -- 2026-11-16 (alfe 2.4.18)
+
+- [X] The drawing reaches BricsCAD: start-engine sets the backend's template
+  path from --dwg / --template's copy (5de3a74e, 2026-10-26), ahead of the
+  cached/default/vendor template.
+- [X] An explicitly missing --dwg fails the run with EX_NOINPUT (66) under the
+  BricsCAD backend instead of falling back silently (%session-dwg; test
+  a-missing-dwg-fails-under-the-bricscad-backend, which also checks a path
+  with spaces passes through and AutoCAD is unchanged).
+- [X] A backend regression on the actual launch argv with a pre-populated
+  template cache (precedence of --dwg over AUTOLISP_BRICSCAD_TEMPLATE):
+  bricscad-print-command-dwg-wins-over-a-cached-template (2.4.57, fix-alfe)
+  -- the argv --print-command prints names the --dwg drawing (spaces in its
+  directory and name), not the backend's cached template. It fails when
+  --dwg is kept from the launch (both start-engine's assignment and
+  build-launch-argv's :dwg disabled: 2 of its 4 checks fail).
+- [X] Native check on BricsCAD V25 fr_FR, Windows (pfenny, alfe 2.4.17,
+  2026-11-16): =alfe --no-init --bricscad --dwg "probe drawing.dwg"= run from
+  "~/alfe dwg check" printed DWGNAME "probe drawing.dwg" and DWGPREFIX
+  "C:\msys64\home\PPBN02261\alfe dwg check\" -- the requested file, spaces
+  in the name and the directory, exit 0. Without the EPURE plug-in.
+- [ ] The same with the EPURE plug-in. pfenny has no EPURE; the check is now
+  a gated row of verify:epure:windows on PF5S26BT (2.4.57,
+  scripts/verify-epure-windows.ps1, "--bricscad --epure --dwg (requested
+  drawing)": a copy of empty.dwg as "<TEMP>/alfe dwg check/probe
+  drawing.dwg", DWGNAME and DWGPREFIX printed from a file). To close when
+  that row is green.
+- Seen on the way: without --no-init the account's ~/.autolisp failed under
+  BricsCAD (line 183, "no function definition <ROOT>") -- the account's file,
+  not alfe; and one run warned its workdir could not be removed because
+  BricsCAD still held engine-console-stderr.txt (a cleanup race to watch).
+  Fixed in alfe 2.4.86 (2026-12-13): it happened on every BricsCAD batch run
+  on PF5S26BT (4 of 4, V25 and V27; some 60 workdirs had piled up in
+  /tmp). REMOVE-WORKDIR now retries the deletion (15 x 1 s); the re-run left
+  no workdir and no warning. Test workdir-removal-retries-a-file-still-in-use.
+
+* Deferred (2026-12-12, fix-alfe, alfe 2.4.63)
+
+Deferred by pjb: what is left needs PF5S26BT with access to the licence
+manager and the EPURE plug-in, which it does not have now (only BricsCAD V27
+fr_FR without EPURE runs there). The work done so far is merged with fix-alfe
+(MR !603). Resume, and close, when the EPURE row (=--bricscad --epure --dwg=) of verify:epure:windows on PF5S26BT is green.

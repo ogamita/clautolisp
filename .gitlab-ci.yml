@@ -126,6 +126,7 @@ stages:
   - "**/*.lisp"
   - "**/*.asd"
   - "**/*.lsp"
+  - "**/*.script-lines"
   - "**/*.el"
   - "**/*.sexp"
   - "**/*.c"
@@ -852,6 +853,11 @@ documentation:
     # Fail here rather than ship a manual that disagrees with what the
     # program prints.
     - make -C clautolisp check-dialect-warnings-annex
+    # The sysvar conformance corpus is generated from the spec's sysvar
+    # inventory and TRACKED, the same way: an inventory edit that is not
+    # regenerated leaves tests asserting values the inventory no longer
+    # documents (sysvar-corpus-generator-drift).
+    - make -C autolisp-test check-sysvar-corpus
     # The vendor-only operator table is generated from the spec's
     # Availability sections: a spec edit that changes who owns an operator
     # must regenerate it (deferred-clautolisp-out-of-dialect-warnings).
@@ -1494,6 +1500,7 @@ native:pipeline:
         - "**/*.lisp"
         - "**/*.asd"
         - "**/*.lsp"
+        - "**/*.script-lines"
         - "**/*.el"
         - "**/*.sexp"
         # native code and its build

@@ -1,6 +1,10 @@
 (defpackage #:clautolisp.autolisp-builtins-core
   (:use #:cl)
   (:import-from #:clautolisp.autolisp-runtime
+                #:aci-palette-lookup
+                #:aci-hue-ring-rgb
+                #:aci-nearest-index
+                #:current-integer-bits
                 #:autolisp-catch-all-error
                 #:autolisp-catch-all-error-message
                 #:blackboard-ref
@@ -135,6 +139,10 @@
                 #:dcl-runtime-end-image
                 #:current-dialog-id
                 #:require-current-dialog-id
+                #:dcl-runtime-tile-key-p
+                #:dcl-runtime-tile-attribute-text
+                #:dcl-runtime-list-operation-p
+                #:dcl-runtime-source-loaded-p
                 #:install-default-renderer
                 #:make-terminal-renderer)
   (:import-from #:clautolisp.autolisp-host
@@ -168,11 +176,15 @@
                 #:host-dictobjname
                 #:host-regapp
                 #:host-getcname
+                #:host-command-aliases
+                #:host-option-keywords
                 #:host-getvar
                 #:host-setvar
                 #:host-snapshot-sysvars
                 #:host-restore-sysvars
                 #:host-sysvar-names
+                #:host-sysvar-access
+                #:host-set-derived-sysvar
                 #:host-command-log
                 #:host-registry-read #:host-registry-write
                 #:host-registry-delete #:host-registry-descendents
@@ -225,4 +237,5 @@
    #:apply-dialect-trust-sysvar-defaults
    #:install-sysvar-dialect-controller
    #:forget-sysvar-dialect-controller
-   #:ensure-sysvar-table-matches-dialect))
+   #:ensure-sysvar-table-matches-dialect
+   #:*sysvar-dialect-identity*))

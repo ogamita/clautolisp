@@ -1,0 +1,43 @@
+#+TITLE: AutoCAD creation record includes unrelated Automation instances
+#+STATUS: DONE
+#+PRIORITY: P1
+#+TYPE: bug
+#+DEPENDS: exact instance identity from COM activation
+#+BRANCH: fix-alfe
+
+* Finding
+RecordCreatedProcesses in backend-autocad.lisp queries every acad.exe with
+/Automation in its command line and appends every matching PID and creation
+time. It does not establish that each instance was created by this run.
+
+* Risk
+The orphan sweeper trusts those records as ownership evidence. In addition,
+the quit bridge attaches by ProgID; with several instances of one release,
+the COM object it retrieves is not proven to be the instance this run created.
+Do not use these records alone to terminate an instance during qualification.
+
+* Required correction
+Record an exact activation identity, pass it to shutdown, verify it before
+closing any documents, and regression-test concurrent existing instances.
+
+* Resolution (2.4.58, branch fix-alfe)
+
+- RecordCreatedProcesses claims a process only when exactly one
+  =acad.exe /Automation= appeared across CreateObject (=PID== in the
+  registry, =CREATEDPID== / =CREATEDSTART== in com-flags.txt); several
+  appearing at once -- another run's CreateObject -- are recorded as
+  =CANDIDATE== / =CREATEDPID.CANDIDATE== and none is claimed.
+- The exact activation identity is the CAD behind the COM object this run
+  got: its window's process, captured as soon as it answers (PID, start
+  ticks, session, SID, invocation, evidence), with the sole new process as
+  fallback only.
+- Shutdown no longer re-attaches by ProgID: the retained startup bridge
+  closes through the COM object it holds, and the helper revalidates the
+  captured identity before ending anything. An attached CAD is released,
+  never closed.
+
+Concurrent existing instances are regression-tested by
+=com-bootstrap-failure-ends-only-the-sole-created-cad= (a pre-existing
+=acad.exe /Automation= untouched; two created at once: CANDIDATE= only,
+nothing ended), green natively on Windows, and requalified on AutoCAD 2022
+(see [[file:autocad-com-bootstrap-timeout-leaves-detached-engine.issue][autocad-com-bootstrap-timeout-leaves-detached-engine]]).

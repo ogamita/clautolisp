@@ -280,6 +280,33 @@ EXEMPTIONS = {
         "a parameter of alfe's emitted owned-cad-process.ps1, not an alfe option",
     "-KillSeconds":
         "a parameter of alfe's emitted owned-cad-process.ps1, not an alfe option",
+    # Its Capture from the COM bridge's receipt (CAPTURE-CREATED-FROM-RECEIPT,
+    # a failed start ended before the bridge captured the CAD it created).
+    "-ProcessId":
+        "a parameter of alfe's emitted owned-cad-process.ps1, not an alfe option",
+    "-ExpectStart":
+        "a parameter of alfe's emitted owned-cad-process.ps1, not an alfe option",
+    "-Evidence":
+        "a parameter of alfe's emitted owned-cad-process.ps1, not an alfe option",
+    "-Invocation":
+        "a parameter of alfe's emitted owned-cad-process.ps1, not an alfe option",
+    # Parameters of alfe's emitted collect-cad-crash.ps1, which
+    # COLLECT-CAD-CRASH-EVIDENCE runs on the CAD it owned: the helper's own
+    # calling convention, its output documented in the user manual (When the
+    # CAD crashes), not options of alfe. (-ProcessId is the one above.)
+    "-StartTicks":
+        "a parameter of alfe's emitted collect-cad-crash.ps1, not an alfe option",
+    "-NotBeforeTicks":
+        "a parameter of alfe's emitted collect-cad-crash.ps1, not an alfe option",
+    "-OutDir":
+        "a parameter of alfe's emitted collect-cad-crash.ps1, not an alfe option",
+    "-WaitSeconds":
+        "a parameter of alfe's emitted collect-cad-crash.ps1, not an alfe option",
+    # Parameter of alfe's emitted close-cad-frame.ps1, which CLOSE-CAD-FRAME
+    # runs to close the window of a CAD it launched (the window class); the
+    # behaviour is documented in the user manual (alfe's shutdown rules).
+    "-Class":
+        "a parameter of alfe's emitted close-cad-frame.ps1, not an alfe option",
 }
 
 

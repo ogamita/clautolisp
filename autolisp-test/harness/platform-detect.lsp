@@ -51,9 +51,16 @@ final unknown fallback."
     ;; symbol when it is present. The detection is opt-in so other
     ;; implementations are not affected.
     ((boundp '*clautolisp-version*) 'clautolisp)
+    ;; clautolisp binds *AUTOLISP-BACKEND* to CLAUTOLISP (alfe driving a
+    ;; real CAD binds it to that CAD). This must come before PRODUCT:
+    ;; under --dialect autocad-* / bricscad-* clautolisp reports the
+    ;; vendor's PRODUCT (host-identity-sysvars-under-cad-dialects).
+    ((and (boundp '*AUTOLISP-BACKEND*)
+          (eq (eval '*AUTOLISP-BACKEND*) 'CLAUTOLISP))
+     'clautolisp)
     ;; Otherwise detect by the PRODUCT system variable: clautolisp
-    ;; reports "clautolisp", BricsCAD "BricsCAD", AutoCAD a string
-    ;; starting with "AutoCAD".
+    ;; reports "clautolisp" (strict / clautolisp / lax dialects),
+    ;; BricsCAD "BricsCAD", AutoCAD a string starting with "AutoCAD".
     (T (setq product (autolisp-test--safe-getvar "PRODUCT"))
        (cond ((null product) 'unknown)
              ((not (eq (type product) 'str)) 'unknown)
@@ -65,6 +72,10 @@ final unknown fallback."
 (defun autolisp-test--detect-version (/ s)
   (cond
     ((boundp '*clautolisp-version*) (eval '*clautolisp-version*))
+    ((and (boundp '*AUTOLISP-BACKEND*)
+          (eq (eval '*AUTOLISP-BACKEND*) 'CLAUTOLISP)
+          (boundp '*AUTOLISP-VERSION*))
+     (eval '*AUTOLISP-VERSION*))
     (T (setq s (autolisp-test--safe-getvar "ACADVER"))
        (if s s "unknown"))))
 

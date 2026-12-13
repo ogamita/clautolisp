@@ -79,4 +79,55 @@
   (cad-probe--num "(atof \"3,5\")")
   (cad-probe--num "(atof \" 3.5\")")
   (cad-probe--num "(atof \"017\")")
+
+  ;; Overflow RULE (numeric-edges-vendor-divergences, 2026-12-11). AutoCAD
+  ;; 2022 wraps (+ 2147483640 100) but makes (- -2147483648 1) a REAL: is it
+  ;; subtraction that promotes, or crossing the NEGATIVE bound, or the
+  ;; INT_MIN operand? Each operator on each side of the range, several
+  ;; operands, real contagion after an overflow, and the integer-valued
+  ;; non-arithmetic functions. Each case: (VALUE TYPE).
+  (cad-probe-note "numeric-edges" "overflow-rule"
+    "(VALUE TYPE): which operator / which bound wraps, promotes or signals")
+  (cad-probe--num "(list (- -2000000000 2000000000) (type (- -2000000000 2000000000)))")
+  (cad-probe--num "(list (- 2000000000 -2000000000) (type (- 2000000000 -2000000000)))")
+  (cad-probe--num "(list (+ -2000000000 -2000000000) (type (+ -2000000000 -2000000000)))")
+  (cad-probe--num "(list (+ -2147483648 -1) (type (+ -2147483648 -1)))")
+  (cad-probe--num "(list (- -2147483647 2) (type (- -2147483647 2)))")
+  (cad-probe--num "(list (- -2147483648 2) (type (- -2147483648 2)))")
+  (cad-probe--num "(list (- 2147483647 -1) (type (- 2147483647 -1)))")
+  (cad-probe--num "(list (1- -2147483648) (type (1- -2147483648)))")
+  (cad-probe--num "(list (- -2147483648) (type (- -2147483648)))")
+  (cad-probe--num "(list (- 0 -2147483648) (type (- 0 -2147483648)))")
+  (cad-probe--num "(list (abs -2147483648) (type (abs -2147483648)))")
+  (cad-probe--num "(list (* -2147483648 -1) (type (* -2147483648 -1)))")
+  (cad-probe--num "(list (* -100000 100000) (type (* -100000 100000)))")
+  (cad-probe--num "(list (* 65536 65536) (type (* 65536 65536)))")
+  (cad-probe--num "(list (+ 2000000000 2000000000 2000000000) (type (+ 2000000000 2000000000 2000000000)))")
+  (cad-probe--num "(list (+ 2147483647 1 -1) (type (+ 2147483647 1 -1)))")
+  (cad-probe--num "(list (+ 2147483647 1 0.0) (type (+ 2147483647 1 0.0)))")
+  (cad-probe--num "(list (+ 0.0 2147483647 1) (type (+ 0.0 2147483647 1)))")
+  (cad-probe--num "(list (* 2000000000 2 1.0) (type (* 2000000000 2 1.0)))")
+  (cad-probe--num "(list (- 2147483647 -2147483648) (type (- 2147483647 -2147483648)))")
+  (cad-probe--num "(list (expt 2 31) (type (expt 2 31)))")
+  (cad-probe--num "(list (expt 2 32) (type (expt 2 32)))")
+  (cad-probe--num "(list (expt -2 31) (type (expt -2 31)))")
+  (cad-probe--num "(list (lsh 1 31) (type (lsh 1 31)))")
+  (cad-probe--num "(list (lsh 1 32) (type (lsh 1 32)))")
+  (cad-probe--num "(list (fix 3000000000.0) (type (fix 3000000000.0)))")
+  (cad-probe--num "(list (fix -3000000000.0) (type (fix -3000000000.0)))")
+  (cad-probe--num "(list (gcd -2147483648 6) (type (gcd -2147483648 6)))")
+  (cad-probe--num "(list (rem -2147483648 -1) (type (rem -2147483648 -1)))")
+  ;; GCD of a negative operand; EXPT at the int32 edges.
+  (cad-probe--num "(list (gcd -6 4) (type (gcd -6 4)))")
+  (cad-probe--num "(list (gcd 6 -4) (type (gcd 6 -4)))")
+  (cad-probe--num "(list (gcd -2147483647 6) (type (gcd -2147483647 6)))")
+  (cad-probe--num "(list (gcd 0 5) (type (gcd 0 5)))")
+  (cad-probe--num "(list (gcd 12) (type (gcd 12)))")
+  (cad-probe--num "(list (expt -2 30) (type (expt -2 30)))")
+  (cad-probe--num "(list (expt 2 30) (type (expt 2 30)))")
+  (cad-probe--num "(list (expt -2 3) (type (expt -2 3)))")
+  (cad-probe--num "(list (expt -3 19) (type (expt -3 19)))")
+  (cad-probe--num "(list (expt -3 20) (type (expt -3 20)))")
+  ;; LAST: INT_MIN / -1 traps in 32-bit hardware division on some engines.
+  (cad-probe--num "(list (/ -2147483648 -1) (type (/ -2147483648 -1)))")
   (princ))

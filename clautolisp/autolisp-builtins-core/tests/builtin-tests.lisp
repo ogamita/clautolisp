@@ -65,13 +65,15 @@
          (lsh-fn (autolisp-symbol-function (find-autolisp-symbol "LSH"))))
     (is (= 0 (call-autolisp-function +-fn)))
     (is (= 6 (call-autolisp-function +-fn 1 2 3)))
-    (is (= 1 (call-autolisp-function *-fn)))
+    ;; (*) is 0 and (/ x) is x on AutoCAD and BricsCAD -- not CL's 1 and
+    ;; reciprocal (deferred-error-catalogue-strings-numbers, 2.4.66).
+    (is (= 0 (call-autolisp-function *-fn)))
     (is (= 24 (call-autolisp-function *-fn 2 3 4)))
     (is (= -7 (call-autolisp-function --fn 7)))
     (is (= 5 (call-autolisp-function --fn 10 2 3)))
-    (is (= 0.5d0 (call-autolisp-function /-fn 2)))
+    (is (eql 2 (call-autolisp-function /-fn 2)))
     (is (= 5 (call-autolisp-function /-fn 20 2 2)))
-    (is (typep (call-autolisp-function /-fn 2) 'double-float))
+    (is (typep (call-autolisp-function /-fn 2.0d0) 'double-float))
     (is (typep (call-autolisp-function /-fn 20 2 2) '(signed-byte 32)))
     (is (= 8 (call-autolisp-function 1+-fn 7)))
     (is (= 6 (call-autolisp-function 1--fn 7)))
@@ -93,7 +95,9 @@
     (is (= 5 (call-autolisp-function rem-fn 5)))                     ; one operand -> itself
     (is (= 4 (call-autolisp-function gcd-fn 20 12)))
     (is (= 6 (call-autolisp-function gcd-fn 54 24 18)))
-    (is (= 0 (call-autolisp-function gcd-fn)))
+    ;; Fewer than two arguments is an arity error on both products.
+    (is (eq t (handler-case (progn (call-autolisp-function gcd-fn) nil)
+                (autolisp-runtime-error () t))))
     (is (= 12 (call-autolisp-function lcm-fn 3 4)))
     (is (= 0 (call-autolisp-function lcm-fn 0 5)))
     (is (= 1 (call-autolisp-function lcm-fn)))
@@ -459,7 +463,10 @@
          (reverse-fn (autolisp-symbol-function (find-autolisp-symbol "REVERSE"))))
     (is (null (call-autolisp-function append-fn)))
     (is (equal '(1 2 3 4) (call-autolisp-function append-fn '(1 2) '(3 4))))
-    (is (equal '(1 2 . 3) (call-autolisp-function append-fn '(1 2) 3)))
+    ;; Both products refuse a last argument that is not a list
+    ;; (deferred-error-catalogue-lists, case 159).
+    (is (eq t (handler-case (progn (call-autolisp-function append-fn '(1 2) 3) nil)
+                (autolisp-runtime-error () t))))
     (is (= 3 (call-autolisp-function length-fn '(1 2 3))))
     (is (eql 30 (call-autolisp-function nth-fn 2 '(10 20 30 40))))
     (is (null (call-autolisp-function nth-fn 9 '(10 20 30 40))))
@@ -830,19 +837,22 @@ under --dialect clautolisp / --lax."
                             block-comment)
               (is (null result))
               (is (search "[read-leading-comment]" warning)))
-            ;; --dialect autocad: a leading LINE comment is skipped
-            ;; silently (matches clautolisp already); a leading BLOCK
-            ;; comment returns NIL, and warns.
-            (multiple-value-bind (result warning)
-                (read-under (clautolisp.autolisp-reader:autolisp-dialect-autocad-2026)
-                            line-comment)
-              (is (bar-p result))
-              (is (string= "" warning)))
-            (multiple-value-bind (result warning)
-                (read-under (clautolisp.autolisp-reader:autolisp-dialect-autocad-2026)
-                            block-comment)
-              (is (null result))
-              (is (search "[read-leading-comment]" warning)))
+            ;; --dialect bricscad-v27: V27 skips the comment, silently.
+            (dolist (text (list line-comment block-comment))
+              (multiple-value-bind (result warning)
+                  (read-under (clautolisp.autolisp-reader:autolisp-dialect-bricscad-v27)
+                              text)
+                (is (bar-p result))
+                (is (not (search "[read-leading-comment]" warning)))))
+            ;; --dialect autocad: both kinds are skipped silently --
+            ;; AutoCAD 2022 reads (read ";| c |; 3") as 3 (probe
+            ;; reader-printer, 2026-11-17).
+            (dolist (text (list line-comment block-comment))
+              (multiple-value-bind (result warning)
+                  (read-under (clautolisp.autolisp-reader:autolisp-dialect-autocad-2026)
+                              text)
+                (is (bar-p result))
+                (is (string= "" warning))))
             ;; --strict: keeps the lenient skip-and-return behaviour,
             ;; but warns for both kinds -- strict names no vendor and
             ;; both kinds are a hazard on at least one real engine.
@@ -864,6 +874,121 @@ under --dialect clautolisp / --lax."
                 (multiple-value-bind (result warning) (read-under dialect text)
                   (is (bar-p result))
                   (is (string= "" warning))))))))
+    (clautolisp.autolisp-runtime:reset-default-evaluation-context)))
+
+(test builtin-equal-fuzz-vendor-matrix
+  "equal-list-fuzz (probe language-parity, AutoCAD 2022 and BricsCAD V25,
+2026-12-11): the fuzz reaches list leaves, points and dotted pairs; a
+negative fuzz works as its magnitude; a supplied non-number fuzz (nil
+included) is an error; the bound is strict on AutoCAD, inclusive elsewhere."
+  (progn
+       (let ((eval-fn (lambda (name text) (%ee text name))))
+         (flet ((e (name text) (funcall eval-fn name text))
+                (err-p (name text)
+                  (handler-case (progn (funcall eval-fn name text) nil)
+                    (autolisp-runtime-error () t))))
+           (dolist (d '(:autocad-2022 :bricscad-v25 :clautolisp))
+             (is (e d "(equal '(1.0 2.0 3.0) '(1.05 1.95 3.0) 0.1)"))
+             (is (null (e d "(equal '(1.0 2.0 3.0) '(1.05 1.85 3.0) 0.1)")))
+             (is (e d "(equal '(1.0 . 2.0) '(1.05 . 2.05) 0.1)"))
+             (is (null (e d "(equal '(1.0 2.0) '(1.0 2.0 3.0) 0.1)")))
+             (is (e d "(equal 1.0 1.05 -0.1)"))
+             (is (e d "(equal 1 1 -1)"))
+             (is (e d "(equal 1.0 1.0 0)"))
+             (is (err-p d "(equal 1.0 1.05 nil)"))
+             (is (err-p d "(equal 1.0 1.0 \"0.1\")"))
+             (is (err-p d "(equal 1.0 1.05 'a)")))
+           ;; The bound.
+           (is (null (e :autocad-2022 "(equal 1 2 1)")))
+           (is (null (e :autocad-2022 "(equal 1.0 1.5 0.5)")))
+           (is (e :bricscad-v25 "(equal 1 2 1)"))
+           (is (e :bricscad-v25 "(equal 1.0 1.5 0.5)"))
+           (is (e :clautolisp "(equal 1 2 1)"))
+           ;; VL-LIST->STRING keeps 16 bits of an astral code on BricsCAD Windows.
+           (is (equal '(#xF600) (e :bricscad-v25 "(vl-string->list (vl-list->string '(128512)))")))
+           (is (equal '(128512) (e :bricscad-mac-v26 "(vl-string->list (vl-list->string '(128512)))")))
+           (is (equal '(128512) (e :clautolisp "(vl-string->list (vl-list->string '(128512)))")))))))
+
+(test builtin-chr-astral-16-bit-on-windows
+  "reader-printer-vendor-divergences: (chr 128512) is U+F600 on AutoCAD
+2022 and BricsCAD V25 / V27 Windows (UTF-16 code units, low 16 bits),
+U+1F600 on BricsCAD V26 macOS and under clautolisp."
+  (reset-autolisp-symbol-table)
+  (install-core-builtins)
+  (unwind-protect
+       (let ((chr-fn (autolisp-symbol-function (find-autolisp-symbol "CHR"))))
+         (flet ((chr-under (name code)
+                  (let* ((session (make-runtime-session
+                                   :dialect (clautolisp.autolisp-reader:find-autolisp-dialect name)))
+                         (context (make-evaluation-context :session session)))
+                    (set-default-evaluation-context context)
+                    (char-code (char (autolisp-string-value
+                                      (call-autolisp-function chr-fn code))
+                                     0)))))
+           (is (= #xF600 (chr-under :autocad-2022 128512)))
+           (is (= #xF600 (chr-under :bricscad-v27 128512)))
+           (is (= #xF600 (chr-under :bricscad-v25 128512)))
+           (is (= 128512 (chr-under :bricscad-mac-v26 128512)))
+           (is (= 128512 (chr-under :clautolisp 128512)))
+           (is (= 65 (chr-under :bricscad-v27 65)))))
+    (clautolisp.autolisp-runtime:reset-default-evaluation-context)))
+
+(test builtin-read-vendor-lexical-matrix
+  "reader-printer-vendor-divergences: READ follows the active dialect's
+product (probe reader-printer, AutoCAD 2022 2026-11-17, BricsCAD V25 /
+V26 / V27 2026-12-10) -- a real needs a digit before its dot (.5 is an
+error, +.5 / -.5 are not reals), AutoCAD ends a symbol at its first dot,
+a NUL escape truncates (AutoCAD) or zero-fills (BricsCAD) the string, and
+a bare \\u escape is \"uu\" (AutoCAD) or \"U\" (BricsCAD). The
+vendor-neutral clautolisp dialect keeps the lenient reading."
+  (reset-autolisp-symbol-table)
+  (install-core-builtins)
+  (unwind-protect
+       (let ((read-fn (autolisp-symbol-function (find-autolisp-symbol "READ"))))
+         (labels ((read-under (dialect text)
+                    (let* ((session (make-runtime-session :dialect dialect))
+                           (context (make-evaluation-context :session session)))
+                      (set-default-evaluation-context context)
+                      (call-autolisp-function read-fn (make-autolisp-string text))))
+                  (read-error-p (dialect text)
+                    (handler-case (progn (read-under dialect text) nil)
+                      (autolisp-runtime-error () t)))
+                  (sym (value)
+                    (and (typep value 'autolisp-symbol) (autolisp-symbol-name value)))
+                  (codes (value)
+                    (map 'list #'char-code (autolisp-string-value value))))
+           (let ((acad (clautolisp.autolisp-reader:autolisp-dialect-autocad-2026))
+                 (brx (clautolisp.autolisp-reader:autolisp-dialect-bricscad-v27))
+                 (clal (clautolisp.autolisp-reader:autolisp-dialect-clautolisp)))
+             ;; .5 / +.5 / -.5
+             (is (read-error-p acad ".5"))
+             (is (read-error-p brx ".5"))
+             (is (eql 0.5d0 (read-under clal ".5")))
+             (is (equal "+" (sym (read-under acad "+.5"))))
+             (is (equal "-" (sym (read-under acad "-.5"))))
+             (is (equal "+.5" (sym (read-under brx "+.5"))))
+             (is (eql -0.5d0 (read-under clal "-.5")))
+             ;; A digit before the dot is still a real everywhere.
+             (dolist (d (list acad brx clal))
+               (is (eql 42d0 (read-under d "42.")))
+               (is (eql 0.5d0 (read-under d "0.5"))))
+             ;; Dotted symbol tokens.
+             (is (equal "A" (sym (read-under acad "a.b"))))
+             (is (equal "1" (sym (read-under acad "1.5.2"))))
+             (is (equal '("A") (mapcar #'sym (read-under acad "(a.b)"))))
+             (is (equal "A.B" (sym (read-under brx "a.b"))))
+             (is (equal "1.5.2" (sym (read-under brx "1.5.2"))))
+             (is (equal "A.B" (sym (read-under clal "a.b"))))
+             ;; NUL escape.
+             (let ((text (format nil "\"A~C0B\"" #\\)))
+               (is (equal '(65) (codes (read-under acad text))))
+               (is (equal '(65 0 0) (codes (read-under brx text))))
+               (is (equal '(65 0 66) (codes (read-under clal text)))))
+             ;; Bare \u escape.
+             (let ((text (format nil "\"A~Cu0041B\"" #\\)))
+               (is (equal '(65 117 117 48 48 52 49 66) (codes (read-under acad text))))
+               (is (equal '(65 85 48 48 52 49 66) (codes (read-under brx text))))
+               (is (equal '(65 117 48 48 52 49 66) (codes (read-under clal text))))))))
     (clautolisp.autolisp-runtime:reset-default-evaluation-context)))
 
 (test builtin-load-binds-autolisp-load-pathname
@@ -3103,6 +3228,148 @@ the host's prompt-output / command log after the run."
       ;; Should not signal — strict default encoding is iso-8859-1.
       (call-autolisp-function load-fn (make-autolisp-string (namestring p))))))
 
+(defun %load-octets-message (octets &optional (setup "") (encoding "\"utf-8\""))
+  "Write OCTETS to a temporary .lsp, LOAD it (with ENCODING as LOAD's third
+argument unless NIL) after SETUP, and return (values ERROR-MESSAGE-OR-NIL
+FOO): FOO is the value of the symbol FOO the file may set."
+  (reset-autolisp-symbol-table)
+  (uiop:with-temporary-file (:pathname p :stream s :type "lsp"
+                             :keep nil :direction :output
+                             :element-type '(unsigned-byte 8))
+    (write-sequence octets s)
+    :close-stream
+    (let ((result (run-autolisp-string
+                   (format nil "~A (setq foo nil)
+                     (setq r (vl-catch-all-apply 'load (list ~S~@[ nil ~A~])))
+                     (list (if (vl-catch-all-error-p r) (vl-catch-all-error-message r)) foo)"
+                           setup (namestring p) encoding)
+                   :setup-fn #'install-core-into)))
+      (values (and (first result) (autolisp-string-value (first result)))
+              (second result)))))
+
+(defun %ascii-octets (string)
+  (map '(vector (unsigned-byte 8)) #'char-code string))
+
+(test load-protected-lisp-says-so
+  "A protected (encrypted) Lisp file gives a clear diagnostic, not an
+encoding error (protected-lisp-load-diagnostic)."
+  (dolist (magic '("AutoCAD PROTECTED LISP file" "BWF PROTECTED LISP"))
+    (let ((message (%load-octets-message
+                    (concatenate '(vector (unsigned-byte 8))
+                                 (%ascii-octets magic)
+                                 #(13 10 26 233 0 255 128 7)))))
+      (is (and message (search "protected (encrypted) Lisp file" message))
+          "~A: ~S" magic message)
+      (is (and message (search "PROTECTED LISP" message)) "~A: ~S" magic message))))
+
+(test load-decoding-error-is-an-autolisp-error-naming-file-encoding-offset
+  "A source that is not valid in its encoding reports the file, the
+encoding and the byte offset, not the host's stream object
+(encoding-utf-8-bom-name-and-cl-error-leaks)."
+  (let ((message (%load-octets-message
+                  (concatenate '(vector (unsigned-byte 8))
+                               (%ascii-octets "(setq foo \"<")
+                               #(233)
+                               (%ascii-octets (format nil ">\")~%"))))))
+    (is (and message (search "not valid in utf-8" message)) "~S" message)
+    (is (and message (search "byte offset 12" message)) "~S" message)
+    (is (and message (not (search "#<" message))) "~S" message)
+    (is (and message (not (search "signaled an error" message))) "~S" message)))
+
+(test autolisp-file-encoding-utf-8-bom-is-utf-8
+  "*AUTOLISP-FILE-ENCODING* \"utf-8-bom\" reads UTF-8 and skips the mark."
+  (multiple-value-bind (message foo)
+      (%load-octets-message
+       (concatenate '(vector (unsigned-byte 8))
+                    #(#xEF #xBB #xBF)
+                    (%ascii-octets "(setq foo \"<")
+                    #(#xC3 #xA9)
+                    (%ascii-octets (format nil ">\")~%")))
+       "(setq *AUTOLISP-FILE-ENCODING* \"utf-8-bom\")"
+       nil)
+    (is (null message) "~S" message)
+    (is (typep foo 'autolisp-string))
+    (is (and (typep foo 'autolisp-string)
+             (string= (format nil "<~C>" (code-char #xE9))
+                      (autolisp-string-value foo))))))
+
+(defun %e-acute-source (octet)
+  "(setq foo \"<X>\") with X the single OCTET, and a newline."
+  (concatenate '(vector (unsigned-byte 8))
+               (%ascii-octets "(setq foo \"<")
+               (vector octet)
+               (%ascii-octets (format nil ">\")~%"))))
+
+(defun %foo-is-e-acute (foo)
+  (and (typep foo 'autolisp-string)
+       (string= (format nil "<~C>" (code-char #xE9)) (autolisp-string-value foo))))
+
+(test bricscad-source-falls-back-on-the-product-codepage
+  "Under a BricsCAD dialect a source that is not UTF-8 reads in the
+product's SYSCODEPAGE: MacRoman on macOS (#x8E is e-acute), windows-1252
+on Windows (#xE9); a UTF-8 source still reads as UTF-8
+(bricscad-macos-source-encoding-macroman)."
+  (multiple-value-bind (message foo)
+      (%load-octets-message (%e-acute-source #x8E)
+                            "(setq *AUTOLISP-DIALECT* 'bricscad-mac)" nil)
+    (is (null message) "~S" message)
+    (is (%foo-is-e-acute foo) "bricscad-mac MacRoman: ~S" foo))
+  (multiple-value-bind (message foo)
+      (%load-octets-message (%e-acute-source #xE9)
+                            "(setq *AUTOLISP-DIALECT* 'bricscad-v25)" nil)
+    (is (null message) "~S" message)
+    (is (%foo-is-e-acute foo) "bricscad-v25 cp1252: ~S" foo))
+  (multiple-value-bind (message foo)
+      (%load-octets-message (concatenate '(vector (unsigned-byte 8))
+                                         (%ascii-octets "(setq foo \"<")
+                                         #(#xC3 #xA9)
+                                         (%ascii-octets (format nil ">\")~%")))
+                            "(setq *AUTOLISP-DIALECT* 'bricscad-mac)" nil)
+    (is (null message) "~S" message)
+    (is (%foo-is-e-acute foo) "bricscad-mac UTF-8: ~S" foo)))
+
+(test load-dialog-assumes-the-dcl-extension
+  "(load_dialog \"fixture\") loads fixture.dcl (load-dialog-default-dcl-extension);
+base.dcl is refused under the AutoCAD dialects, as AutoCAD 2022 does."
+  (let ((dir (uiop:ensure-directory-pathname
+              (merge-pathnames (format nil "clautolispdcl~36R/" (random (expt 36 8)))
+                               (uiop:temporary-directory)))))
+    (ensure-directories-exist dir)
+    (unwind-protect
+         (progn
+           (dolist (name '("fixture.dcl" "base.dcl"))
+             (with-open-file (out (merge-pathnames name dir) :direction :output
+                                                             :if-exists :supersede)
+               (write-line "fixture : dialog { label = \"Fixture\"; ok_only; }" out)))
+           (flet ((load-dialog (dialect file)
+                    (reset-autolisp-symbol-table)
+                    (run-autolisp-string
+                     (format nil "(setq *AUTOLISP-DIALECT* '~A) (load_dialog ~S)"
+                             dialect (namestring (merge-pathnames file dir)))
+                     :setup-fn #'install-core-into)))
+             (is (plusp (load-dialog "autocad-2022" "fixture")))
+             (is (plusp (load-dialog "bricscad-v26" "fixture")))
+             (is (eql -1 (load-dialog "clautolisp" "missing")))
+             (is (eql -1 (load-dialog "autocad-2022" "base")))
+             (is (eql -1 (load-dialog "autocad-2022" "base.dcl")))
+             (is (plusp (load-dialog "clautolisp" "base")))))
+      (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore))))
+
+(test builtin-arity-errors-speak-autolisp
+  "A builtin called with the wrong number of arguments says too few / too
+many arguments, not the host's \"invalid number of arguments\"."
+  (reset-autolisp-symbol-table)
+  (let ((many (run-autolisp-string
+               "(vl-catch-all-error-message (vl-catch-all-apply 'vle-nth0 '((1) 2)))"
+               :setup-fn #'install-core-into))
+        (few (run-autolisp-string
+              "(vl-catch-all-error-message (vl-catch-all-apply 'vle-sublist '((1) 2)))"
+              :setup-fn #'install-core-into)))
+    (is (string= "too many arguments: VLE-NTH0 expects 1, got 2"
+                 (autolisp-string-value many)))
+    (is (string= "too few arguments: VLE-SUBLIST expects 3, got 2"
+                 (autolisp-string-value few)))))
+
 (test phase-encoding-autocad-default-is-utf-8
   ;; Under autocad-2026, the default source encoding is :utf-8 — a
   ;; UTF-8 file with non-ASCII bytes loads, and an iso-8859-1-only
@@ -3304,6 +3571,23 @@ the host's prompt-output / command log after the run."
   ;; The façade is gated: vla-* names are undefined until (vl-load-com).
   (is (eq :undefined-function
           (%vla-code "(vla-get-activedocument (vlax-get-acad-object))"))))
+
+(test vla-accessors-and-special-forms-have-subr-values
+  "(type vla-get-activedocument) after vl-load-com and (type if) are SUBR on
+AutoCAD 2022, BricsCAD V25 and V26 (vla-accessors-without-symbol-value);
+an unset user variable named vla-xxx still reads as nil; SETQ and IF still
+work as special forms."
+  (flet ((names (source)
+           (mapcar (lambda (x) (and x (autolisp-symbol-name x))) (%vla source))))
+    (is (equal '("SUBR" "SUBR" "SUBR" "SUBR" "SUBR" nil nil)
+               (names "(vl-load-com)
+                       (list (type vla-get-activedocument) (type vla-put-color)
+                             (type vla-startundomark) (type if) (type setq)
+                             (type vla-obj) vla-doc)")))
+    (is (equal '(nil "SUBR")
+               (names "(list (type vla-get-activedocument) (type foreach))"))))
+  (is (eql 3 (%vla "(vl-load-com) (setq vla-obj 1) (if (= vla-obj 1) (setq x 3) 4)")))
+  (is (eq :invalid-function-object (%vla-code "(apply if '(t 1 2))"))))
 
 (test vla-get-activedocument-resolves-end-to-end
   (let ((doc (%vla "(vl-load-com)(vla-get-activedocument (vlax-get-acad-object))")))
@@ -4711,14 +4995,15 @@ their respective spec descriptions."
                                   :setup-fn #'install-core-into))))
 
 (test m3a-vle-list-split-returns-head-tail
-  "(vle-list-split lst item) returns (head tail) with the
-splitter dropped at the split point."
+  "(vle-list-split lst item) returns (head tail), the splitter heading
+the tail (BricsCAD V26 / V25, vle-extension-documented-examples)."
   (reset-autolisp-symbol-table)
   (let ((split (run-autolisp-string "(vle-list-split '(a b 0 c d) 0)"
                                     :setup-fn #'install-core-into)))
     (is (equal (list (list (intern-autolisp-symbol "A")
                            (intern-autolisp-symbol "B"))
-                     (list (intern-autolisp-symbol "C")
+                     (list 0
+                           (intern-autolisp-symbol "C")
                            (intern-autolisp-symbol "D")))
                split))))
 
@@ -4820,6 +5105,160 @@ doesn't carry the COM types these predicate over."
                   "(vle-vlaobjectp 5)"))
     (is (null (run-autolisp-string form :setup-fn #'install-core-into))
         "~A should be nil under the stub impl" form)))
+
+(test vle-documented-examples-bricscad-v26
+  "The vle-extension.lsp documented examples, with the values BricsCAD V26
+gives (vle-extension-documented-examples, measured 2026-12-09)."
+  (reset-autolisp-symbol-table)
+  (flet ((ev (form) (run-autolisp-string form :setup-fn #'install-core-into)))
+    (is (equal '((1 2) (3 4 5)) (ev "(vle-list-split '(1 2 3 4 5) 3)")))
+    (is (eql 3 (ev "(vle-round 2.5)")))
+    (is (eql -3 (ev "(vle-round -2.5)")))
+    (is (eql 2 (ev "(vle-round 2.4)")))
+    (is (< (abs (- (ev "(vle-roundto 2.345 2)") 2.35d0)) 1d-9))
+    (is (equal '(1 2 3 (4 5 6)) (ev "(vle-append '(1 2 3) '(4 5 6))")))
+    (is (equal '(3 4 5 6 7) (ev "(vle-sublist '(1 2 3 4 5 6 7) 2 -1)")))
+    (is (equal '(1 2) (ev "(vle-sublist '(1 2 3 4 5 6 7) -5 2)")))
+    (is (equal '(1 3) (ev "(vle-list-intersect '(1 1 2 3) '(1 3 3))")))
+    (is (null (ev "(vle-sunid)")))
+    (is (string= "TestFile.log"
+                 (autolisp-string-value (ev "(vle-filename \"/tmp/TestFile.log\")"))))
+    (let ((message (ev "(vl-catch-all-error-message (vl-catch-all-apply 'vle-nth0 '(nil)))")))
+      (is (typep message 'autolisp-string))
+      (is (string= "bad argument type <NIL> ; expected <LIST> at [vle-nth0]"
+                   (autolisp-string-value message))))))
+
+(test vle-atoi32-saturates-on-windows-wraps-on-macos
+  "BricsCAD Windows (V25, V27) saturates vle-atoi32, V26 macOS wraps it
+(measured 2026-12-09 / 2026-12-10)."
+  (dolist (case '(("bricscad-v25" 2147483647) ("bricscad-v26" 2147483647)
+                  ("bricscad-v27" 2147483647) ("bricscad-mac-v26" -1610612736)))
+    (reset-autolisp-symbol-table)
+    (is (eql (second case)
+             (run-autolisp-string (format nil "(setq *AUTOLISP-DIALECT* '~A) (vle-atoi32 \"2684354560\")"
+                                          (first case))
+                                  :setup-fn #'install-core-into)))))
+
+(test vle-lispversion-names-the-bricscad-version
+  (is (string= "27.0 (x64)" (autolisp-string-value (%axis "bricscad-v27" nil "(vle-lispversion)"))))
+  (is (string= "25.0 (x64)" (autolisp-string-value (%axis "bricscad-v25" nil "(vle-lispversion)")))))
+
+(defun %int-width (dialect source)
+  "SOURCE evaluated under DIALECT (deferred-bricscad-64-bit-integers)."
+  (reset-autolisp-symbol-table)
+  ;; :DIALECT, not only the SETQ: the reader widens literals from the
+  ;; dialect the source is read under, as --dialect does.
+  (run-autolisp-string (format nil "(setq *AUTOLISP-DIALECT* '~A) ~A" dialect source)
+                       :setup-fn #'install-core-into
+                       :dialect (clautolisp.autolisp-reader:find-autolisp-dialect
+                                 (intern (symbol-name dialect) :keyword))))
+
+(defun %int-width-errs-p (dialect expression)
+  "True when EXPRESSION (an AutoLISP call, quoted-applied) errors under DIALECT."
+  (not (null (%int-width dialect (format nil "(vl-catch-all-error-p (vl-catch-all-apply (function (lambda () ~A)) nil))"
+                                         expression)))))
+
+(test bricscad-integers-are-64-bit
+  "The issue's acceptance case: BricsCAD x64 integers are 64-bit, measured
+on V25 (Windows) and V26 (macOS) by probes/sources/probe-int64.lsp."
+  (dolist (dialect '(bricscad-v25 bricscad-v26))
+    (is (eql 2684354560 (%int-width dialect "(* 10 268435456)")))
+    (is (eql 2147483648 (%int-width dialect "(+ 2147483647 1)")))
+    (is (eql 4294967296 (%int-width dialect "(* 65536 65536)")))
+    (is (eql 4611686018427387903
+             (%int-width dialect "(/ (+ 4611686018427387903 4611686018427387904) 2)"))
+        "integer / on int64 under ~A" dialect)))
+
+(test autocad-integers-still-overflow
+  "AutoCAD keeps its 32-bit integers and WRAPS past them (AutoCAD 2022,
+probe numeric-edges 2026-10-24 / 2026-12-11); strict still signals."
+  (is (%int-width-errs-p 'strict "(* 10 268435456)"))
+  (is (%int-width-errs-p 'strict "(+ 2147483647 1)"))
+  (dolist (dialect '(autocad-2026 autocad-2022))
+    (is (eql -1610612736 (%int-width dialect "(* 10 268435456)")))
+    (is (eql -2147483648 (%int-width dialect "(+ 2147483647 1)")))
+    (is (eql -2147483556 (%int-width dialect "(+ 2147483640 100)")))
+    (is (eql 294967296 (%int-width dialect "(- -2000000000 2000000000)")))
+    (is (eql 0 (%int-width dialect "(* 65536 65536)")))
+    (is (eql 1705032704 (%int-width dialect "(+ 2000000000 2000000000 2000000000)")))
+    ;; A real operand: exact, then real -- no wrap of the intermediate.
+    (is (eql 2147483648.0d0 (%int-width dialect "(+ 2147483647 1 0.0)")))
+    (is (eql -2147483648 (%int-width dialect "(expt 2 31)")))
+    (is (eql 0 (%int-width dialect "(expt 2 32)")))
+    (is (eql -808182895 (%int-width dialect "(expt -3 20)")))
+    (is (eql -2147483648 (%int-width dialect "(lsh 1 31)")))
+    (is (eql 1 (%int-width dialect "(lsh 1 32)")))
+    (is (eql 3.0d9 (%int-width dialect "(fix 3000000000.0)")))
+    ;; The literal -2147483648 is a REAL: its magnitude is read, then negated.
+    (is (eql -2147483648.0d0 (%int-width dialect "-2147483648")))
+    (is (eql -2147483649.0d0 (%int-width dialect "(- -2147483648 1)")))))
+
+(test gcd-arguments-as-the-products
+  "GCD (probe numeric-edges, 2026-12-11): at least two arguments; a negative
+operand is refused by both products, a zero one by AutoCAD only."
+  (dolist (dialect '(autocad-2022 bricscad-v25 strict))
+    (is (eql 2 (%int-width dialect "(gcd 6 4)")))
+    (is (%int-width-errs-p dialect "(gcd 12)"))
+    (is (%int-width-errs-p dialect "(gcd)"))
+    (is (%int-width-errs-p dialect "(gcd -6 4)"))
+    (is (%int-width-errs-p dialect "(gcd 6 -4)")))
+  (is (%int-width-errs-p 'autocad-2022 "(gcd 0 5)"))
+  (is (eql 5 (%int-width 'bricscad-v25 "(gcd 0 5)")))
+  ;; BricsCAD EXPT: an integer only while |result| <= 2^31-1.
+  (is (eql -2147483648.0d0 (%int-width 'bricscad-v25 "(expt -2 31)")))
+  (is (eql -1162261467 (%int-width 'bricscad-v25 "(expt -3 19)")))
+  (is (eql 3486784401.0d0 (%int-width 'bricscad-v25 "(expt -3 20)"))))
+
+(test bricscad-64-bit-overflow-per-operator
+  "Past 64 bits, + and 1+ become reals while * wraps (V25 = V26)."
+  (dolist (dialect '(bricscad-v25 bricscad-v26))
+    (let ((max "(+ 4611686018427387903 4611686018427387904)"))
+      (is (eql 9223372036854775807 (%int-width dialect max)))
+      (is (typep (%int-width dialect (format nil "(+ ~A 1)" max)) 'double-float))
+      (is (typep (%int-width dialect (format nil "(1+ ~A)" max)) 'double-float)))
+    (is (eql 0 (%int-width dialect "(* 4294967296 4294967296)")))
+    (is (eql -9223372036709301616 (%int-width dialect "(* 3037000500 3037000500)")))
+    (is (eql 9223372030926249001 (%int-width dialect "(* 3037000499 3037000499)")))))
+
+(test bricscad-operators-that-stay-32-bit
+  "EXPT and FIX still promote past int32; LSH and BOOLE are 32-bit."
+  (dolist (dialect '(bricscad-v25 bricscad-v26))
+    (is (eql 2147483648.0d0 (%int-width dialect "(expt 2 31)")))
+    (is (eql 1073741824 (%int-width dialect "(expt 2 30)")))
+    (is (eql 1.0d10 (%int-width dialect "(fix 1e10)")))
+    (is (eql 4294967296 (%int-width dialect "(fix (* 65536 65536))")))
+    (is (eql -2147483648 (%int-width dialect "(lsh 1 31)")))
+    (is (eql 1 (%int-width dialect "(lsh 1 32)")))
+    (is (eql 1073741824 (%int-width dialect "(lsh 1 62)")))
+    (is (eql 2147483647 (%int-width dialect "(lsh -1 -1)")))
+    (is (eql 0 (%int-width dialect "(lsh (* 65536 65536) -1)")))
+    (is (eql 1 (%int-width dialect "(boole 6 (* 65536 65536) 1)")))))
+
+(test bricscad-64-bit-integer-operators
+  "The operators measured to work on the full 64 bits."
+  (dolist (dialect '(bricscad-v25 bricscad-v26))
+    (is (eql 4294967296 (%int-width dialect "(logand (1- (* 2 65536 65536)) (* 65536 65536))")))
+    (is (eql 4294967297 (%int-width dialect "(logior (* 65536 65536) 1)")))
+    (is (eql -4294967297 (%int-width dialect "(~ (* 65536 65536))")))
+    (is (eql 2147483648 (%int-width dialect "(gcd (* 65536 65536) (* 3 32768 65536))")))
+    (is (eql -8 (%int-width dialect "(rem (+ 4611686018427387903 4611686018427387904) 10)"))
+        "REM goes through a double: the dividend becomes 2^63, i.e. INT64_MIN")
+    (is (eql 9223372036854775807 (%int-width dialect "(atoi \"99999999999999999999\")")))
+    (is (eql -4294967296 (%int-width dialect "(atoi \"-4294967296\")")))
+    (is (string= "2684354560"
+                 (autolisp-string-value (%int-width dialect "(itoa (* 10 268435456))"))))
+    (is (eql 1 (%int-width dialect "(vle-int64to32 (1+ (* 65536 65536)))")))
+    (is (eql -1610612736 (%int-width dialect "(vle-int64to32 (* 10 268435456))")))
+    (is (string= "-1610612736"
+                 (autolisp-string-value (%int-width dialect "(vle-itoa32 (* 10 268435456))"))))
+    (is (string= "INT" (string-upcase
+                        (autolisp-symbol-name (%int-width dialect "(type (* 10 268435456))")))))))
+
+(test atoi-saturates-at-the-dialect-width
+  "ATOI used to return an integer no AutoLISP operation could print."
+  (is (eql 2147483647 (%int-width 'autocad-2026 "(atoi \"2147483648\")")))
+  (is (eql -2147483648 (%int-width 'autocad-2026 "(atoi \"-99999999999\")")))
+  (is (eql 2147483648 (%int-width 'bricscad-v26 "(atoi \"2147483648\")"))))
 
 (test m3a-vle-rounding
   "CEILING / FLOOR / ROUND / ROUNDTO match their spec descriptions."
@@ -4998,6 +5437,33 @@ unit-length and mutually orthogonal."
     (is (close-vec3-p (first  basis) '(1d0 0d0 0d0)))
     (is (close-vec3-p (second basis) '(0d0 1d0 0d0)))))
 
+(test vle-vector-getucs-follows-bricscad
+  "The basis BricsCAD V25 (Windows) and V26 (macOS) give for each normal
+(probe-getucs.lsp, 2026-12-10; vle-extension-vendor-divergences)."
+  (dolist (case '(("(0 0 1)"     (1 0 0) (0 1 0))
+                  ("(0 0 -1)"    (-1 0 0) (0 1 0))
+                  ("(0.01 0 1)"  (0.999950003749688d0 0 -0.00999950003749688d0) (0 1 0))
+                  ("(0 0.01 1)"  (1 0 0) (0 0.999950003749688d0 -0.00999950003749688d0))
+                  ("(0.01 0 -1)" (-0.999950003749688d0 0 -0.00999950003749688d0) (0 1 0))
+                  ("(0.015 0 1)" (0.999887518980816d0 0 -0.0149983127847122d0) (0 1 0))
+                  ("(1 0 0)"     (0 1 0) (0 0 1))
+                  ("(-1 0 0)"    (0 -1 0) (0 0 1))
+                  ("(0 1 0)"     (-1 0 0) (0 0 1))
+                  ("(0 -1 0)"    (1 0 0) (0 0 1))
+                  ("(1 1 1)"     (-0.707106781186548d0 0.707106781186548d0 0)
+                                 (-0.408248290463863d0 -0.408248290463863d0 0.816496580927726d0))
+                  ("(0 0 5)"     (1 0 0) (0 1 0))
+                  ("(3 4 0)"     (-0.8d0 0.6d0 0) (0 0 1))
+                  ("(0 0 0)"     (0 0 0) (0 0 0))))
+    (destructuring-bind (normal x-axis y-axis) case
+      (reset-autolisp-symbol-table)
+      (let ((basis (run-autolisp-string (format nil "(vle-vector-getucs '~A)" normal)
+                                        :setup-fn #'install-core-into)))
+        (is (and (consp basis)
+                 (close-vec3-p (first basis) (mapcar (lambda (c) (coerce c 'double-float)) x-axis))
+                 (close-vec3-p (second basis) (mapcar (lambda (c) (coerce c 'double-float)) y-axis)))
+            "getucs ~A: ~S" normal basis)))))
+
 (test m3b-vle-vector-to2d-to3d
   "TO2D drops Z; TO3D pads Z=0 on a 2-list input."
   (reset-autolisp-symbol-table)
@@ -5091,13 +5557,20 @@ session's encoding; the per-handle reset is the stub."
     (is (plusp (length (autolisp-string-value result))))))
 
 (test m3c-vle-aci2rgb-known-indices
-  "ACI 1 -> red, 7 -> white, 100 -> nil (in the un-tabulated 10-249 range)."
+  "ACI 1 -> red, 7 -> white, and the 10-249 hue ring as BricsCAD V26
+measures it (10, 150, 249: probe-vle B2) and documents it (128)."
   (reset-autolisp-symbol-table)
   (is (equal '(255 0 0)
              (run-autolisp-string "(vle-aci2rgb 1)" :setup-fn #'install-core-into)))
   (is (equal '(255 255 255)
              (run-autolisp-string "(vle-aci2rgb 7)" :setup-fn #'install-core-into)))
-  (is (null (run-autolisp-string "(vle-aci2rgb 100)"
+  (loop for (aci rgb) in '((10 (255 0 0)) (150 (0 127 255)) (249 (76 38 47))
+                           (128 (0 76 57)) (100 (0 255 63)) (11 (255 127 127))
+                           (13 (204 102 102)) (17 (127 63 63)))
+        do (is (equal rgb (run-autolisp-string (format nil "(vle-aci2rgb ~D)" aci)
+                                               :setup-fn #'install-core-into))
+               "ACI ~D" aci))
+  (is (null (run-autolisp-string "(vle-aci2rgb 256)"
                                  :setup-fn #'install-core-into))))
 
 (test m3c-vle-rgb2aci-nearest-known
@@ -5107,6 +5580,13 @@ palette entry."
   (is (eql 1 (run-autolisp-string "(vle-rgb2aci '(255 0 0))"
                                   :setup-fn #'install-core-into)))
   (is (eql 5 (run-autolisp-string "(vle-rgb2aci '(0 0 255))"
+                                  :setup-fn #'install-core-into)))
+  ;; BricsCAD V26 forms: three integers, packed integer (red low byte).
+  (is (eql 128 (run-autolisp-string "(vle-rgb2aci 0 76 57)"
+                                    :setup-fn #'install-core-into)))
+  (is (eql 1 (run-autolisp-string "(vle-rgb2aci 255 0 0)"
+                                  :setup-fn #'install-core-into)))
+  (is (eql 1 (run-autolisp-string "(vle-rgb2aci 255)"
                                   :setup-fn #'install-core-into))))
 
 (test m3c-vle-ping-alive-always-true
@@ -5153,8 +5633,7 @@ palette entry."
   "Entity DB / dictionary / table family stubs return nil so user
 code that wraps them in IF / WHEN keeps the falsy branch."
   (reset-autolisp-symbol-table)
-  (dolist (form '("(vle-entget 'foo)"
-                  "(vle-entmod nil)"
+  (dolist (form '("(vle-entmod nil)"
                   "(vle-dictionary-list)"
                   "(vle-tblsearch \"LAYER\" \"X\")"
                   "(vle-table-list \"LAYER\")"
@@ -5398,12 +5877,12 @@ family in one shot."
           "~A returned ~S, expected ~A" form r expected))))
 
 (test coverage-vle-append-int64to32-startapp
-  "Three M3 gap-fills: VLE-APPEND is the AutoLISP APPEND;
+  "Three M3 gap-fills: VLE-APPEND is (append lst (list item));
 VLE-INT64TO32 wraps to 32-bit signed; VLE-STARTAPP returns nil
 when given a non-existent command (we don't actually spawn /bin/true
 to keep the test deterministic across hosts)."
   (reset-autolisp-symbol-table)
-  (is (equal '(1 2 3 4)
+  (is (equal '(1 2 (3 4))
              (run-autolisp-string "(vle-append '(1 2) '(3 4))"
                                   :setup-fn #'install-core-into)))
   (is (eql 42
@@ -6140,8 +6619,8 @@ representative call (complete-unit-tests.issue coverage backfill)."
 integer; the stub returns T — value-promotion is tracked in
 deferred-stubbed-functions.issue, so this pins current behaviour."
   (reset-autolisp-symbol-table)
-  (dolist (form '("(vl-acad-defun 'foo 1)"
-                  "(vl-acad-undefun 'foo 1)"
+  (dolist (form '("(vl-acad-defun 'foo)"
+                  "(vl-acad-undefun 'foo)"
                   "(vl-hidepromptmenu)"
                   "(vl-showpromptmenu)"))
     (is (string= "T" (autolisp-symbol-name
@@ -6193,7 +6672,6 @@ representative call (complete-unit-tests.issue coverage backfill)."
                   "(vle-entget-m nil)"
                   "(vle-entget-massoc nil 0)"
                   "(vle-entmod-m nil)"
-                  "(vle-getgeomextents nil)"
                   "(vle-hidepromptmenu)"
                   "(vle-showpromptmenu)"
                   "(vle-nth<x>)"
@@ -6202,11 +6680,12 @@ representative call (complete-unit-tests.issue coverage backfill)."
     (is (null (run-autolisp-string form :setup-fn #'install-core-into))
         "~A should return nil under the stub impl" form)))
 
-(test vle-sunid-returns-zero
-  "vle-sunid is the one VLE-* stub with a non-nil documented return: the
-stub yields integer 0 (complete-unit-tests.issue)."
+(test vle-sunid-returns-nil-without-a-sun
+  "vle-sunid's documented range is ENAME or NIL; clautolisp has no sun
+object, so NIL (vle-extension-documented-examples: the former 0 was passed
+to entget by BricsCAD's SunStudy.lsp)."
   (reset-autolisp-symbol-table)
-  (is (eql 0 (run-autolisp-string "(vle-sunid)" :setup-fn #'install-core-into))))
+  (is (null (run-autolisp-string "(vle-sunid)" :setup-fn #'install-core-into))))
 
 ;;;; ----- complete-unit-tests: VLAX-* coverage backfill -----
 ;;;; (complete-unit-tests.issue) The untested VLAX-* operators. The pure
@@ -6328,11 +6807,11 @@ representative call (complete-unit-tests.issue)."
         "~A should return nil under the stub impl" form)))
 
 (test misc-value-returning-builtins
-  "DIMY_TILE returns the fixed tile height 20; EXPAND is the identity (NOT a
+  "DIMY_TILE returns 0 with no active dialog (the products do), 20 in one; EXPAND is the identity (NOT a
 nil stub); LISP$VERSION returns the 'clautolisp <ver>' string
 (complete-unit-tests.issue)."
   (reset-autolisp-symbol-table)
-  (is (eql 20 (run-autolisp-string "(dimy_tile \"K\")" :setup-fn #'install-core-into)))
+  (is (eql 0 (run-autolisp-string "(dimy_tile \"K\")" :setup-fn #'install-core-into)))
   (is (eql 5 (run-autolisp-string "(expand 5)" :setup-fn #'install-core-into)))
   (is (search "clautolisp"
               (%reg-str (run-autolisp-string "(lisp$version)" :setup-fn #'install-core-into)))))
@@ -9139,6 +9618,51 @@ the toplevel does; return its value."
   (is (null (%error-handler-value "SEEN")))
   (is (eq (find-autolisp-symbol "T") (%error-handler-value "R"))))
 
+(test error-inside-error-handler-aborts-the-handler
+  "error-processing-per-dialect, P6B / P6C: an error raised inside *error*
+aborts the handler -- the rest of its body does not run -- on AutoCAD 2022
+and on BricsCAD V25 / V27 alike (2026-12-11). The first P6 suggested that
+BricsCAD ignored it, but its second error was (strcat msg nil), which
+BricsCAD answers with nil."
+  (reset-autolisp-symbol-table)
+  (install-core-builtins)
+  (%error-handler-run
+   "(setq seen nil)
+    (defun c:p6b (/ *error*)
+      (defun *error* (msg)
+        (setq seen (list msg))
+        (car 1)
+        (setq seen (cons \"fin\" seen)))
+      (/ 1 0))")
+  (is (eq t (handler-case (progn (%error-handler-run "(c:p6b)") nil)
+              (autolisp-runtime-error () t)))
+      "the second error must leave the toplevel")
+  (let ((seen (%error-handler-value "SEEN")))
+    (is (= 1 (length seen)) "the handler must stop at (car 1): ~S" seen)))
+
+(test error-message-per-dialect
+  "error-processing-per-dialect, P12 / P12B: BricsCAD V25 / V26 / V27 hand
+the bare word \"error\" to VL-CATCH-ALL-ERROR-MESSAGE and to *error* for
+(error \"msg\"), and warn [error-message-lost] once; the other dialects keep
+the message."
+  (let ((form "(vl-catch-all-error-message (vl-catch-all-apply (function error) (list \"msg-a\")))"))
+    (let* ((clautolisp.autolisp-runtime:*error-message-lost-warned* nil)
+           (out (make-string-output-stream))
+           (value (let ((*error-output* out))
+                    (list (%ee form :bricscad-v25) (%ee form :bricscad-mac-v26))))
+           (text (get-output-stream-string out)))
+      (is (equal '("error" "error")
+                 (mapcar #'autolisp-string-value value)))
+      (is (search "[error-message-lost]" text))
+      (is (= 1 (loop :with tag := "[error-message-lost]"
+                     :for start := (search tag text) :then (search tag text :start2 (1+ start))
+                     :while start :count t))
+          "warned once per run: ~S" text))
+    (let ((*error-output* (make-broadcast-stream)))
+      (dolist (d '(:autocad-2022 :clautolisp :strict))
+        (is (equal "msg-a" (autolisp-string-value (%ee form d)))
+            "~S keeps the message" d)))))
+
 ;;; --- vl-exit-with-error / -value outside a VLX ----------------------
 ;;;
 ;;; vl-exit-with-error-leaks-host-condition. With no separate-namespace
@@ -9147,23 +9671,25 @@ the toplevel does; return its value."
 ;;; document namespace it is now an AutoLISP error with the message, and
 ;;; vl-exit-with-value is the value of the toplevel form.
 
-(test vl-exit-with-error-at-toplevel-calls-error-handler
-  "Outside a VLX, vl-exit-with-error is an AutoLISP error WITHOUT a message
-(measured, vl-exit-outside-vlx-caught-diverges): *error* -- a local one
-too, called before the locals unwind -- receives the empty message."
+(test vl-exit-with-error-at-toplevel-skips-error-handler
+  "Outside a VLX, at the top level, vl-exit-with-error ends the evaluation
+WITHOUT calling *error*, global or local, in every dialect, as on AutoCAD
+2022 and BricsCAD V25 / V27 (probe-error-handler P10, Q3 / Q4):
+vl-exit-with-error-skips-error-in-every-dialect."
   (reset-autolisp-symbol-table)
   (install-core-builtins)
   (%error-handler-run
-   "(setq seen nil)
+   "(setq seen nil after nil)
     (defun *error* (msg) (setq seen (strcat \"GLOBAL[\" msg \"]\")))")
-  (%error-handler-run "(vl-exit-with-error \"boom\")")
-  (is (equal "GLOBAL[]" (%error-handler-value "SEEN")))
+  (is (null (%error-handler-run "(vl-exit-with-error \"boom\") (setq after 1)")))
+  (is (null (%error-handler-value "SEEN")))
+  (is (null (%error-handler-value "AFTER")))
   (%error-handler-run
    "(defun f (n / *error*)
       (defun *error* (msg) (setq seen (strcat \"LOCAL[\" msg \"] n=\" (itoa n))))
       (vl-exit-with-error \"inner\"))")
   (%error-handler-run "(f 3)")
-  (is (equal "LOCAL[] n=3" (%error-handler-value "SEEN"))))
+  (is (null (%error-handler-value "SEEN"))))
 
 (test vl-exit-without-handler-is-an-autolisp-error
   "With no *error*, both vl-exit-* surface as the AutoLISP error
@@ -9388,3 +9914,69 @@ error; its message is nil under the default dialect, as on AutoCAD 2022
                               (substitute #\/ #\\ (namestring path)))
                       dialect))
           "a UTF-16LE source under ~S" dialect))))
+
+;;; --- BricsCAD printing: NIL inside a list, tiny reals inside a list,
+;;; negative zero, and RTOS of a value that rounds to zero. Measured on
+;;; BricsCAD V26 macOS by probes/sources/probe-print-nil-zero.lsp
+;;; (2026-12-10); V25's top-level 0.0 for (- 0.0) from probe-getucs.
+
+(test bricscad-prints-nil-uppercase-inside-a-list
+  (dolist (dialect '("bricscad-v25" "bricscad-v26" "bricscad-v27"))
+    (is (string= "(NIL T)" (autolisp-string-value
+                            (%axis dialect nil "(vl-prin1-to-string (list nil t))"))))
+    (is (string= "(NIL . 1)" (autolisp-string-value
+                              (%axis dialect nil "(vl-prin1-to-string (cons nil 1))"))))
+    (is (string= "nil" (autolisp-string-value
+                        (%axis dialect nil "(vl-prin1-to-string nil)")))))
+  (is (string= "(nil T)" (autolisp-string-value
+                          (%axis "autocad-2022" nil "(vl-prin1-to-string (list nil t))")))))
+
+(test bricscad-prints-tiny-reals-in-a-list-as-zero
+  (flet ((p (dialect form) (autolisp-string-value
+                            (%axis dialect nil (format nil "(vl-prin1-to-string ~A)" form)))))
+    (dolist (dialect '("bricscad-v25" "bricscad-v26" "bricscad-v27"))
+      (is (string= "(0.0)" (p dialect "(list (- 0.0))")))
+      (is (string= "(0.0)" (p dialect "(list 5e-14)")))
+      (is (string= "(1 . 0.0)" (p dialect "(cons 1 -5e-14)")))
+      (is (string= "(1e-13)" (p dialect "(list 1e-13)")))
+      (is (string= "5e-14" (p dialect "5e-14"))))
+    ;; Top-level negative zero keeps its sign; but (- 0.0) is +0.0 on
+    ;; Windows (V25, V27), -0.0 on macOS (V26).
+    (is (string= "0.0" (p "bricscad-v25" "(- 0.0)")))
+    (is (string= "0.0" (p "bricscad-v27" "(- 0.0)")))
+    (is (string= "-0.0" (p "bricscad-v27" "(* -1.0 0.0)")))
+    (is (string= "-0.0" (p "bricscad-v27" "-0.0")))
+    (is (string= "-0.0" (p "bricscad-mac-v26" "(- 0.0)")))
+    (is (string= "(5.0e-14)" (p "autocad-2022" "(list 5e-14)")))))
+
+(test bricscad-rtos-drops-the-sign-of-a-value-rounding-to-zero
+  (flet ((r (dialect form) (autolisp-string-value
+                            (%axis dialect nil (format nil "(progn (setvar \"DIMZIN\" 0) ~A)" form)))))
+    (is (string= "0.000" (r "bricscad-v26" "(rtos -0.0001 2 3)")))
+    (is (string= "0.000" (r "bricscad-v26" "(rtos (- 0.0) 2 3)")))
+    (is (string= "0" (r "bricscad-v26" "(rtos -0.4 2 0)")))
+    (is (string= "-0.001" (r "bricscad-v26" "(rtos -0.0005 2 3)")))
+    (is (string= "-1" (r "bricscad-v26" "(rtos -0.5 2 0)")))
+    (is (string= "-0.00E+00" (r "bricscad-mac-v26" "(rtos (- 0.0) 1 2)")))
+    (is (string= "0.00E+00" (r "bricscad-v27" "(rtos (- 0.0) 1 2)")))
+    (is (string= "-0.00E+00" (r "bricscad-v27" "(rtos -0.0 1 2)")))
+    (is (string= "-1.000E-20" (r "bricscad-v26" "(rtos -1e-20 1 3)")))
+    (is (string= "-0.000" (r "autocad-2022" "(rtos -0.0001 2 3)")))))
+
+(test bricscad-prin1-of-nil-to-a-file-is-uppercase
+  (flet ((written (dialect)
+           (autolisp-string-value
+            (%axis dialect nil
+                   "(progn (setq tmp (vl-filename-mktemp \"pn\" nil \".txt\") f (open tmp \"w\"))
+                           (prin1 nil f) (princ \" \" f) (princ (list nil) f) (close f)
+                           (setq f (open tmp \"r\") line (read-line f)) (close f)
+                           (vl-file-delete tmp) line)"))))
+    (is (string= "NIL (NIL)" (written "bricscad-v26")))
+    (is (string= "nil (nil)" (written "autocad-2022")))))
+
+(test bricscad-round-takes-one-argument
+  ;; V25.2.05 and V27.1.07: (round 2.567 2) is a wrong-number-of-arguments error.
+  (is (eql 3 (%axis "bricscad-v27" nil "(round 2.5)")))
+  (is (string= "ERROR" (autolisp-string-value
+                        (%axis "bricscad-v27" nil
+                               "(if (vl-catch-all-error-p (vl-catch-all-apply 'round '(2.567 2))) \"ERROR\" \"OK\")")))))

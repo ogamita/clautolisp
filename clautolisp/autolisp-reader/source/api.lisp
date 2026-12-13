@@ -113,6 +113,28 @@
 (defun autolisp-dialect-default-file-encoding (dialect)
   (clautolisp.autolisp-reader.internal::autolisp-dialect-default-file-encoding dialect))
 
+(defun autolisp-infinity (&optional negativep)
+  "The double-float infinity, negative when NEGATIVEP: what an overflowing real
+is on the products (inf.0 / -inf.0)."
+  (clautolisp.autolisp-reader.internal:autolisp-infinity negativep))
+
+(defun autolisp-infinity-p (object)
+  "True when OBJECT is a double-float infinity."
+  (clautolisp.autolisp-reader.internal:autolisp-infinity-p object))
+
+(defun autolisp-nan (&optional positivep)
+  "The quiet double-float NaN, negative unless POSITIVEP: what inf - inf is on
+the products (-nan(ind).0 on Windows)."
+  (clautolisp.autolisp-reader.internal:autolisp-nan positivep))
+
+(defun autolisp-nan-p (object)
+  "True when OBJECT is a double-float NaN."
+  (clautolisp.autolisp-reader.internal:autolisp-nan-p object))
+
+(defun autolisp-nan-negative-p (object)
+  "True when the NaN OBJECT has its sign bit set."
+  (clautolisp.autolisp-reader.internal:autolisp-nan-negative-p object))
+
 (defun find-autolisp-dialect (name)
   (clautolisp.autolisp-reader.internal::find-autolisp-dialect name))
 
@@ -148,6 +170,24 @@ PRODUCT/PLATFORM/VERSION; returns (values VALUE FOUNDP)."
   (clautolisp.autolisp-reader.internal::dialect-feature
    feature product platform version))
 
+(defun autolisp-dialect-integer-bits (dialect)
+  (clautolisp.autolisp-reader.internal::autolisp-dialect-integer-bits dialect))
+
+(defun reader-options-integer-bits (options)
+  (clautolisp.autolisp-reader.internal::reader-options-integer-bits options))
+
+(defun install-reader-integer-bits-resolver (function)
+  "Make FUNCTION (no argument -> 32 or 64) the integer width of every read
+whose options leave INTEGER-BITS unset. NIL restores the 32-bit default."
+  (setf clautolisp.autolisp-reader.internal::*integer-bits-resolver* function))
+
+(defun install-reader-dialect-resolver (function)
+  "Make FUNCTION (no argument -> the active AUTOLISP-DIALECT, or NIL) the
+dialect whose product's string-literal reading every read follows (the
+NUL and bare-\\u escape rows of the feature matrix). NIL restores
+clautolisp's own reading."
+  (setf clautolisp.autolisp-reader.internal::*dialect-resolver* function))
+
 (defun dialect-feature-for (dialect feature)
   "DIALECT-FEATURE keyed off a DIALECT descriptor's facets."
   (clautolisp.autolisp-reader.internal::dialect-feature-for dialect feature))
@@ -164,6 +204,9 @@ PRODUCT/PLATFORM/VERSION; returns (values VALUE FOUNDP)."
 
 (defun autolisp-dialect-bricscad-v26 ()
   (symbol-value 'clautolisp.autolisp-reader.internal::*autolisp-dialect-bricscad-v26*))
+
+(defun autolisp-dialect-bricscad-v27 ()
+  (symbol-value 'clautolisp.autolisp-reader.internal::*autolisp-dialect-bricscad-v27*))
 
 (defun autolisp-dialect-clautolisp ()
   (symbol-value 'clautolisp.autolisp-reader.internal::*autolisp-dialect-clautolisp*))

@@ -101,6 +101,8 @@
                 #:host-dictobjname
                 #:host-regapp
                 #:host-getcname
+                #:host-command-aliases
+                #:host-option-keywords
                 #:host-getvar
                 #:host-setvar
                 #:host-set-derived-sysvar
@@ -109,6 +111,7 @@
                 #:host-snapshot-sysvars
                 #:host-restore-sysvars
                 #:host-sysvar-names
+                #:host-sysvar-access
                 #:host-registry-read #:host-registry-write
                 #:host-registry-delete #:host-registry-descendents
                 #:host-command

@@ -1,0 +1,53 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: bricscad-setvar-integer-readback — BricsCAD's SETVAR accepts an integer the variable cannot hold, and reads back another
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: divergence
+#+DEPENDS: deferred-bricscad-64-bit-integers
+#+BRANCH: fix-bricscad-useri-readback
+#+DATE: 2026-12-10
+
+* Context
+Found while measuring 64-bit integers on BricsCAD
+(deferred-bricscad-64-bit-integers): =(setvar "USERI1" 2147483648)= returns
+2147483648 and =(getvar "USERI1")= then gives 0. pjb (2026-12-10): the
+BricsCAD dialects should do the same, with a warning when values giving such
+read-backs are used.
+
+* Measurements (probes/sources/probe-useri.lsp, 2026-12-10)
+BricsCAD V25 25.2 fr_FR (Windows, pfenny) and V26 (macOS, thalassa); SETVAR
+always returns the value given.
+
+- 16-bit variables (USERI1..5, OSMODE, AUNITS, MAXSORT): the low 16 bits,
+  signed, then the range: 2147483648 -> 0, 4294967297 -> 1, 70000 -> 4464,
+  -4294967303 -> -7. (setvar "AUNITS" 70000) is refused (4464 > 4), 2147483648
+  accepted (0). A real is converted to a 32-bit integer first, an
+  out-of-range one becoming -2147483648: 1e10 -> 0, 40000.7 -> -25536.
+- 32-bit variables: TREEMAX 2147483648 -> -2147483648, 4294967297 -> 1, 1e10
+  refused. With a range (HPOBJWARNING 1..1e8, MAXHATCH, HPMAXCONTOURPOINTS,
+  CMPDIFFLIMIT): V25 wraps before the check (4294967297 -> 1), V26 checks the
+  value given (4294967297 refused). MAXHATCH and HPMAXCONTOURPOINTS keep
+  70000 (clautolisp wrapped them to 16 bits: the catalogue types them
+  :SHORT).
+- WARNINGMESSAGES: 32-bit on V25 (2147483648 -> -2147483648, 1e10 ->
+  -2147483648), 64-bit on V26 (both kept).
+- HPMAXLINES ignores every SETVAR on both (reads back 100000): not modelled.
+- The error message differs between V25 ("<SETVAR> value not valid for
+  system variable 'X' : <v>") and V26 (" <v>"): not modelled.
+
+* Resolution (clautolisp 2.4.45 / alfe 2.4.45, 2026-12-10)
+VALIDATE-SETVAR-VALUE (cador/source/sysvar-api.lisp) gives every integer
+variable a width -- the range when there is one, else :SHORT, else the
+measured *SYSVAR-16-BIT-INTEGERS* (MAXSORT), else 32; WARNINGMESSAGES 64 from
+V26 -- and under the BricsCAD dialects stores what fits as measured above
+(feature rows :sysvar-long-wraps-before-range and :warningmessages-64-bit for
+the V25 / V26 split). AUNITS gets its documented 0..4 range
+(scripts/generate-sysvar-validation-data.py). Each stored value that differs
+from the value given draws [setvar-readback-differs] (honouring the
+portability-warning mode). AutoCAD dialects refuse as before; MAXHATCH and
+HPMAXCONTOURPOINTS now accept their documented range there too. The probe run
+under clautolisp gives BricsCAD's results on every line except HPMAXLINES and
+the error wording. Tests: bricscad-setvar-16-bit-readback,
+bricscad-setvar-32-bit-readback, bricscad-setvar-readback-warns.
+SPEC-UNCERTAIN: an unranged :INTEGER variable is taken as 32-bit; AUNITS and
+MAXSORT, typed :INTEGER, measured 16-bit, so others may be too.

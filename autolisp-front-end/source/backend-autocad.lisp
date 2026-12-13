@@ -61,6 +61,8 @@
                 #:vbs-escape
                 #:expand-plugin-slots
                 #:launcher-lines
+                #:script-lines-scr-text
+                #:refuse-script-lines-outside-batch
                 #:cad-com-mode
                 #:check-com-attach-pid
                 #:call-launcher
@@ -180,7 +182,7 @@ AutoCAD (alfe-cad-console-encoding.issue / DWG-TrueView discovery)."
 
 (defun discover-autocad-binary (&key
                                   (os (host-os)))
-  (or (env-binary "AUTOCAD_EXE")
+  (or (env-binary "AUTOCAD_EXE" :backend :autocad)
       (when (eq os :windows)
         (first-existing (windows-acad-candidates)))))
 
@@ -340,7 +342,7 @@ install without a licence, or hit by Autodesk's Qt bootstrap bug
 and the conformance corpus skips its AutoCAD scenarios instead of failing
 them."
   (setf *accoreconsole-unavailable-reason* nil)
-  (or (env-binary "AUTOCAD_ACCORECONSOLE")
+  (or (env-binary "AUTOCAD_ACCORECONSOLE" :backend :autocad)
       (case os
         (:windows (first-existing (windows-accoreconsole-candidates)))
         (:macos
@@ -849,8 +851,18 @@ Function AcadPidList()
   AcadPidList = s
 End Function
 
+' EXACTLY ONE appeared: it is this run's, and lifeSolePid holds it for the
+' capture's fallback. SEVERAL appeared -- another run's CreateObject at the
+' same moment -- and none is claimed: they are recorded as CANDIDATE=, not
+' PID= / CREATEDPID=, which a sweeper would take for ownership
+' (autocad-created-process-recording-scope). The exact identity is the one
+' the capture takes from this COM object's own window.
 Sub RecordCreatedProcesses(path, before)
-  Dim wmi, processes, proc
+  Dim wmi, processes, proc, pidList, dateList, count, i, pids, dates
+  lifeSolePid = 0
+  count = 0
+  pidList = \"\"
+  dateList = \"\"
   On Error Resume Next
   Set wmi = GetObject(\"winmgmts:\\\\.\\root\\cimv2\")
   If Err.Number <> 0 Then
@@ -863,13 +875,30 @@ Sub RecordCreatedProcesses(path, before)
   For Each proc In processes
     If InStr(1, proc.CommandLine & \"\", \"/Automation\", 1) > 0 _
        And InStr(before, \",\" & proc.ProcessId & \",\") = 0 Then
-      If path <> \"\" Then AppendLine path, \"PID=\" & proc.ProcessId & \" CREATED=\" & proc.CreationDate
-      If flagsFile <> \"\" Then AppendLine flagsFile, \"CREATEDPID=\" & proc.ProcessId
-      VBSDebug \"recorded created acad.exe pid \" & proc.ProcessId
+      count = count + 1
+      pidList = pidList & proc.ProcessId & \",\"
+      dateList = dateList & proc.CreationDate & \",\"
     End If
   Next
   Err.Clear
   On Error GoTo 0
+  pids = Split(pidList, \",\")
+  dates = Split(dateList, \",\")
+  If count = 1 Then
+    lifeSolePid = CLng(pids(0))
+    If path <> \"\" Then AppendLine path, \"PID=\" & pids(0) & \" CREATED=\" & dates(0)
+    If flagsFile <> \"\" Then AppendLine flagsFile, \"CREATEDPID=\" & pids(0)
+    ' Its creation time too: alfe, if this bridge is ended before it can
+    ' capture the identity, captures it from this receipt, checked against it.
+    If flagsFile <> \"\" Then AppendLine flagsFile, \"CREATEDSTART=\" & dates(0)
+    VBSDebug \"recorded created acad.exe pid \" & pids(0)
+  ElseIf count > 1 Then
+    For i = 0 To count - 1
+      If path <> \"\" Then AppendLine path, \"CANDIDATE=\" & pids(i) & \" CREATED=\" & dates(i)
+      If flagsFile <> \"\" Then AppendLine flagsFile, \"CREATEDPID.CANDIDATE=\" & pids(i)
+    Next
+    VBSDebug \"ambiguous: \" & count & \" acad.exe /Automation appeared across CreateObject; none claimed\"
+  End If
 End Sub
 
 Sub RecordComError(stage, num, desc)
@@ -1147,6 +1176,10 @@ If app Is Nothing Then
     If app Is Nothing Then
       AppendLine errFile, \"ERROR COM bridge: could not launch \" & progId & \": \" & errDescription
       RecordComError launchStage, errNumber, errDescription
+      ' A failed call can still have started the server (429 measured on
+      ' AutoCAD 2022, DCOM had launched acad.exe): the one that appeared
+      ' across it is recorded, for alfe's failed-start path to end.
+      RecordCreatedProcesses createdFile, pidsBefore
       EmitFlags False, False
       WScript.Quit 4
     End If
@@ -1158,6 +1191,10 @@ If app Is Nothing Then
     If errNumber <> 0 Then
       AppendLine errFile, \"ERROR COM bridge: could not launch \" & progId & \": \" & errDescription
       RecordComError \"createobject\", errNumber, errDescription
+      ' A failed call can still have started the server (429 measured on
+      ' AutoCAD 2022, DCOM had launched acad.exe): the one that appeared
+      ' across it is recorded, for alfe's failed-start path to end.
+      RecordCreatedProcesses createdFile, pidsBefore
       EmitFlags False, False
       WScript.Quit 4
     End If
@@ -1186,6 +1223,11 @@ If Not TouchApp(app, 10) Then
       \"dialog is waiting for input on the machine's desktop.\"
   End If
   RecordComError \"touch\", 0, lastTouchError
+  ' Its window cannot be asked for: the one new acad.exe, if there was
+  ' exactly one, is captured so that alfe's failed-start path ends it.
+  If created Then
+    If CaptureOwnedByPid(lifeSolePid, \"sole-new-process\") = 0 Then VBSDebug \"created acad.exe captured by pid \" & lifeSolePid
+  End If
   EmitFlags attached, created
   WScript.Quit 4
 End If
@@ -1317,7 +1359,7 @@ EMIT-BRIDGE-VBS.")
 
 ;;; --- emitter: batch SCR (accoreconsole) ---------------------------
 
-(defun emit-batch-scr (path runtime-load-path)
+(defun emit-batch-scr (path runtime-load-path &key script-lines)
   "Write the accoreconsole SCR. Loads run-common.lsp, whose load returns only
 when the session ends; then quits WITHOUT saving (._QUIT _N). alfe's shutdown
 never saves a drawing: a script that wants its drawing saved saves it itself
@@ -1336,6 +1378,10 @@ otherwise -- QUIT has already ended the script."
                          (namestring (truename runtime-load-path)))
                  (dolist (line (launcher-lines :after-load :scr :batch))
                    (write-line line out))
+                 ;; --script-line: at the CAD's top level, the session over
+                 (let ((text (script-lines-scr-text
+                              (uiop:pathname-directory-pathname path) script-lines)))
+                   (when text (write-string text out)))
                  (format out "._QUIT _N~%"))
                :kind :scr :variant :batch :path path)))
     (with-open-file (out path :direction :output
@@ -1715,6 +1761,7 @@ started is what ATTACHED/CREATED say.")
         ;; why an automation run dies where batch survives
         ;; (autocad-com-fails-in-disconnected-windows-session).
         (alfe.backend.cad-common:announce-gui-availability "backend AUTOCAD" variant)
+        (refuse-script-lines-outside-batch :autocad cli-options variant)
         (case variant
           (:automation
            (let ((vbs (merge-pathnames "bridge-autocad.vbs" workdir)))
@@ -1751,7 +1798,10 @@ started is what ATTACHED/CREATED say.")
              (log-debug "backend AUTOCAD: wrote bridge-autocad.vbs -> ~A" vbs)))
           (:batch
            (let ((scr (merge-pathnames "run.scr" workdir)))
-             (emit-batch-scr scr run-common)
+             (emit-batch-scr scr run-common
+                             :script-lines (and cli-options
+                                                (clautolisp.autolisp-cli:cli-options-script-lines
+                                                 cli-options)))
              (log-debug "backend AUTOCAD: wrote run.scr -> ~A" scr))))
         (let* ((argv (alfe.plugin:run-hook
                       :launch-argv
@@ -1795,6 +1845,12 @@ started is what ATTACHED/CREATED say.")
                                (eq launcher #'uiop:launch-program))
                     (setf (autocad-session-trusted session)
                           (ignore-errors (trust-workdir-for-run workdir)))))
+               ;; A dedicated CI account: a previous job's leftover CAD first
+               ;; -- never when asked to attach to a running AutoCAD.
+               (_ (unless (or (and cli-options
+                                   (eq :attach (alfe.cli:cli-options-backend-variant cli-options)))
+                              (equal (cad-com-mode cli-options "AUTOCAD_COM_MODE") "attach"))
+                    (alfe.backend.cad-common:dedicated-runner-preflight workdir)))
                (_ (log-verbose "backend AUTOCAD: launching: ~{~A~^ ~}" argv))
                (process-info
                  (when launcher
@@ -1808,6 +1864,20 @@ started is what ATTACHED/CREATED say.")
             (log-debug "backend AUTOCAD: spawned, process-info-pid = ~A"
                        (ignore-errors (uiop:process-info-pid process-info))))
           (setf (autocad-session-process-info session) process-info)
+          ;; Batch (accoreconsole): that process IS the CAD; its crash is
+          ;; attributed by its PID (alfe-cad-crash-report-collection).
+          (when (and process-info (windows-p)
+                     (not (eq (autocad-session-variant session) :automation)))
+            (alfe.backend.cad-common:record-cad-launch workdir process-info))
+          ;; Should the run have to be abandoned (the watchdog), this ends
+          ;; what was just launched, as a failed start does.
+          (alfe.backend:watchdog-note-emergency
+           (lambda ()
+             (when process-info
+               (kill-engine-process process-info :grace 0
+                                                 :timeout alfe.backend.cad-common::*cad-kill-wait*))
+             (when (eq (autocad-session-variant session) :automation)
+               (alfe.backend.cad-common::end-created-com-cad workdir))))
           ;; Reap the engine when the start does NOT complete. Without this,
           ;; a READY timeout signalled below left the spawned AutoCAD alive:
           ;; alfe reported the timeout and returned, but the CI job kept
@@ -1825,6 +1895,17 @@ started is what ATTACHED/CREATED say.")
                   (setq started-ok t)
                   session)
               (unless started-ok
+                ;; Its own bound: the receipt wait, the kill, the capture.
+                (alfe.backend:watchdog-phase
+                 :abort-start alfe.backend:*watchdog-teardown-bound*)
+                ;; A bridge still inside CreateObject is not ended there: the
+                ;; CAD it is creating would be nobody's
+                ;; (autocad-com-bootstrap-timeout-leaves-detached-engine).
+                (when (and process-info
+                           (eq (autocad-session-variant session) :automation))
+                  (ignore-errors
+                   (alfe.backend.cad-common::await-com-creation-receipt
+                    (session-workdir session) process-info)))
                 (when process-info
                   (ignore-errors
                    (log-warn "backend AUTOCAD: start aborted; terminating spawned engine (pid ~A)"
@@ -1854,6 +1935,7 @@ unwind-protect that reaps the engine when it does not get there."
   (declare (ignorable session))
   (block nil
           (when wait-for-ready
+            (alfe.backend:watchdog-phase :start ready-timeout)
             (log-verbose "backend AUTOCAD: waiting for READY (timeout ~A s)"
                          ready-timeout)
             (multiple-value-bind (state elapsed last details)
@@ -1978,6 +2060,12 @@ unwind-protect that reaps the engine when it does not get there."
 
 ;;; The CAD's own command-history log, which the bootstrap directs into the
 ;;; workdir's logs/ (--cad-log; ALFE.BACKEND.CAD-COMMON:COLLECT-CAD-LOG).
+(defmethod alfe.backend:collect-crash-evidence ((backend autocad-backend) workdir &key abnormal-p)
+  ;; The evidence first, then what the CAD left behind (its crash reporter):
+  ;; ending WerFault while it writes would truncate the dump.
+  (prog1 (alfe.backend.cad-common:collect-cad-crash-evidence workdir :abnormal-p abnormal-p)
+    (alfe.backend.cad-common:end-cad-leftovers workdir :abnormal-p abnormal-p)))
+
 (defmethod alfe.backend:collect-engine-log ((backend autocad-backend) workdir &key cli-options)
   (if workdir
       (alfe.backend.cad-common:collect-cad-log :autocad workdir cli-options)

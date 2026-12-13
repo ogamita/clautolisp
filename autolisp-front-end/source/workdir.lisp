@@ -120,6 +120,29 @@ this in sync with MAKE-FRESH-WORKDIR's naming above."
          (every (lambda (c) (or (digit-char-p c) (char<= #\a c #\z)))
                 (fourth parts)))))
 
+(defparameter *workdir-removal-attempts* 15
+  "How many times REMOVE-WORKDIR tries to delete a tree before giving up.
+On Windows a file of the workdir can stay open for a moment after the CAD
+exits: BricsCAD's crash-reporter child inherits the redirected
+engine-console-stderr.txt and outlives it briefly, and every BricsCAD batch
+run on PF5S26BT left its workdir behind (2026-12-13).")
+
+(defparameter *workdir-removal-delay* 1
+  "Seconds REMOVE-WORKDIR waits between two attempts.")
+
+(defun %delete-tree-patiently (directory &optional (deleter #'uiop:delete-directory-tree))
+  "DELETER (UIOP:DELETE-DIRECTORY-TREE) of DIRECTORY, retried while it fails,
+up to *WORKDIR-REMOVAL-ATTEMPTS* times *WORKDIR-REMOVAL-DELAY* apart; the
+last failure is signalled."
+  (loop for attempt from 1
+        do (handler-case
+               (return
+                 (funcall deleter directory :validate t :if-does-not-exist :ignore))
+             (error (condition)
+               (if (< attempt *workdir-removal-attempts*)
+                   (sleep *workdir-removal-delay*)
+                   (error condition))))))
+
 (defun remove-workdir (workdir &key keep-p)
   "Remove WORKDIR's scratch unless KEEP-P or $AUTOLISP_KEEP_WORKDIR forbids
 it. A workdir ALFE created (MAKE-FRESH-WORKDIR, see
@@ -132,8 +155,7 @@ nothing exists."
   (cond
     ((alfe-generated-workdir-name-p workdir)
      (when (uiop:directory-exists-p workdir)
-       (uiop:delete-directory-tree
-        workdir :validate t :if-does-not-exist :ignore)))
+       (%delete-tree-patiently workdir)))
     (t
      ;; Caller-supplied directory: leave it and its contents alone; remove
      ;; only alfe's own protocol scratch inside it.
@@ -141,6 +163,5 @@ nothing exists."
                       (merge-pathnames "protocol/"
                                        (uiop:ensure-directory-pathname workdir)))))
        (when (uiop:directory-exists-p protocol)
-         (uiop:delete-directory-tree
-          protocol :validate t :if-does-not-exist :ignore)))))
+         (%delete-tree-patiently protocol)))))
   workdir)

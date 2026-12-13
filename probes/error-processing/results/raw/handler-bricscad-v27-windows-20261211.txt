@@ -1,0 +1,15 @@
+=== debut chargement = 1
+=== handler global pose = 1
+=== avant P7 = 1
+=== avant P8 = 1
+=== charge = ("Bricsys" "27.0 BricsCAD" "fr_FR")
+P6B debut = 1
+  P6B handler appele, msg = "divide by zero at [/]"
+P6C debut = 1
+  P6C handler appele, msg = "bad argument type <1> ; expected <CONS> at [car]"
+P12 debut = 1
+  P12 handler msg de (error) = "error"
+P12B catch-all (error "msg-a") = (ERROR "error")
+P12B catch-all (error 'sym-b) = (ERROR "error")
+P12B catch-all (pas-definie-p12) = (ERROR "no function definition <PAS-DEFINIE-P12> ; expected FUNCTION at [eval]")
+  P12B handler msg de (error) = "error"

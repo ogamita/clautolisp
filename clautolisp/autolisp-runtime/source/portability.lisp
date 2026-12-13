@@ -164,7 +164,7 @@ annex generator and for any `--list-dialect-warnings' style report."
 
 `&REST' is a real, undocumented BricsCAD extension (V25 and V26) --
 confirmed by harvest, EXTPROBE REST-BINDS=(2 3 4) -- and clautolisp
-provides it. Silent under --dialect bricscad-v25 / bricscad-v26,
+provides it. Silent under every BricsCAD dialect (bricscad-v25 ... v27),
 clautolisp and lax; --strict and the AutoCAD dialects warn.
 
 A bare `&' is NOT a rest separator: it is an ordinary symbol, and in a
@@ -202,7 +202,7 @@ established, construct by construct:
   value written and does not assign at all (SETF-THEN-FOO=nil).
   clautolisp declines to imitate it.
 
-Silent under --dialect bricscad-v25 / bricscad-v26 (native),
+Silent under every BricsCAD dialect (native),
 --dialect clautolisp (implemented as a blessed extension) and --lax.
 Warns under --strict and the AutoCAD dialects."
  :rationale
@@ -412,6 +412,69 @@ notice only says that no vendor guarantees it."
    ("clautolisp: the measurement" . "probes/error-processing/probe-error-catalogue.lsp")
    ("Autodesk: ERRNO (System Variable)" . "https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-08E19480-F87B-46E9-9C37-64693F95F680")
    ("Bricsys: ERRNO system variable" . "https://help.bricsys.com/en-us/document/system-variable-reference/e/errno-system-variable")))
+
+(register-dialect-warning
+ :tag "error-message-lost"
+ :title "ERROR's message, lost on BricsCAD"
+ :kind :portability
+ :message "(error ~S) reports only \"error\" on BricsCAD: VL-CATCH-ALL-ERROR-MESSAGE and *error* never see the message; AutoCAD has no ERROR function"
+ :arguments "the message given to ERROR"
+ :example ": [error-message-lost] in C:RUN: (error \"no layer\") reports only \"error\" on BricsCAD: VL-CATCH-ALL-ERROR-MESSAGE and *error* never see the message; AutoCAD has no ERROR function"
+ :dialects
+ "BricsCAD has an undocumented ERROR function, but the message it is
+given does not survive: (error \"msg\") reaches VL-CATCH-ALL-ERROR-MESSAGE
+and the *error* handler as the bare word \"error\", on BricsCAD V25 and
+V27 (Windows) and V26 (macOS), inside a command run from a script
+(probe-error-handler.lsp, P12 and P12B). AutoCAD 2022 has no ERROR: the
+call is \"no function definition: ERROR\".
+
+Under --dialect bricscad clautolisp signals with the message \"error\",
+as BricsCAD does, and says so once per run. Everywhere else the message
+is kept (ERROR there is already flagged by [vendor-operator] under
+--dialect autocad and --strict); --clautolisp and --lax are silent."
+ :rationale
+ "A program that reports its failures with ERROR shows the user nothing
+on BricsCAD and stops with an undefined-function error on AutoCAD. The
+portable spelling is a user function that prints the message and calls
+(exit), or VL-EXIT-WITH-ERROR inside a separate-namespace VLX."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/error-processing-per-dialect.issue")
+   ("clautolisp: the measurement" . "probes/error-processing/probe-error-handler.lsp")
+   ("clautolisp: emitted by" . "clautolisp/autolisp-builtins-core/source/api.lisp, the ERROR builtin")))
+
+(register-dialect-warning
+ :tag "setvar-readback-differs"
+ :title "SETVAR value the system variable cannot hold"
+ :kind :portability
+ :message "(setvar \"~A\" ~A) is accepted by BricsCAD but reads back ~A: ~A holds ~D-bit integers; AutoCAD refuses the value"
+ :arguments "the variable, the value given, the value stored, the variable again, its width in bits"
+ :example ": [setvar-readback-differs] in SAVE-COUNTER: (setvar \"USERI1\" 2147483648) is accepted by BricsCAD but reads back 0: USERI1 holds 16-bit integers; AutoCAD refuses the value"
+ :dialects
+ "BricsCAD's SETVAR returns the value given, but stores only what the
+variable can hold: a 16-bit variable (USERI1..5, OSMODE, AUNITS, MAXSORT
+...) keeps the low 16 bits, signed -- (setvar \"USERI1\" 2147483648) reads
+back 0, 70000 reads back 4464 -- and a 32-bit one (TREEMAX ...) the low 32
+bits. A real is first converted to a 32-bit integer, an out-of-range one
+becoming -2147483648: (setvar \"USERI1\" 1e10) reads back 0. The range
+check comes after the wrap for a 16-bit variable, so (setvar \"AUNITS\"
+2147483648) is accepted (0) where 70000 (4464) is refused. For a 32-bit
+variable with a range, Windows wraps before the check and macOS checks the
+value given: (setvar \"HPOBJWARNING\" 4294967297) is 1 on V25 and V27
+Windows, an error on V26 macOS. WARNINGMESSAGES is 64-bit on macOS, 32-bit
+on Windows. Measured identically on V25 / V27 (Windows) and V26 (macOS)
+otherwise (probe-useri.lsp, 2026-12-10).
+AutoCAD refuses a value outside 16 bits for a 16-bit variable. The notice
+fires under the BricsCAD dialects, each time a stored value differs from
+the one given."
+ :rationale
+ "A program that stores a counter, a handle-derived number or a bit mask in
+a USERIn variable reads back a different number with no error: the bug
+surfaces far from the SETVAR. BricsCAD's 64-bit integers make the values
+that trigger it easy to produce."
+ :references
+ '(("clautolisp: the measurement" . "probes/sources/probe-useri.lsp")
+   ("clautolisp: the ticket" . "issues/closed/bricscad-setvar-integer-readback.issue")
+   ("clautolisp: emitted by" . "clautolisp/cador/source/sysvar-api.lisp, VALIDATE-SETVAR-VALUE")))
 
 (register-dialect-warning
  :tag "encoding-replacement"
@@ -883,17 +946,18 @@ OTHER -- confirmed live against real installs, not inferred:
 - BricsCAD (V25 Windows, V26 macOS) returns NIL for BOTH forms: the
   instant the first non-blank content it meets is any comment, before
   any real object, it behaves as if EOF were reached immediately.
-- AutoCAD 2022 (Windows) returns NIL only for the BLOCK form; a
-  leading LINE comment is skipped and the following object returned --
-  the same as clautolisp's own reader.
+  BricsCAD V27 (27.1.05 and 27.1.07, Windows) skips the comment, of
+  either kind, and returns the following object, like clautolisp.
+- AutoCAD 2022 (Windows) skips a leading comment of either kind and
+  returns the following object -- the same as clautolisp's own reader
+  (a block comment before 3 reads as 3, probe reader-printer 2026-11-17;
+  the block-comment NIL first reported was not reproduced).
 - clautolisp's own reader is uniform and lenient: it always skips a
   leading comment, of either kind, and returns the following object.
 
-So `--dialect bricscad' reproduces BricsCAD's NIL for both kinds (and
-warns for both); `--dialect autocad' reproduces AutoCAD's NIL for a
-leading BLOCK comment only (and warns only for that kind -- a leading
-LINE comment stays silent, since clautolisp already matches AutoCAD
-there); `--strict' KEEPS clautolisp's lenient skip-and-return behaviour
+So `--dialect bricscad-v25' / `bricscad-v26' reproduce BricsCAD's NIL
+for both kinds (and warn for both), `bricscad-v27' skips silently; `--dialect autocad' skips both kinds
+silently, as AutoCAD 2022 does (2.4.50); `--strict' KEEPS clautolisp's lenient skip-and-return behaviour
 for both kinds but WARNS for both, because strict names no vendor and
 at least one real engine disagrees either way; `--dialect clautolisp'
 and `--lax' stay silent for both -- the same deliberate convenience
@@ -1200,9 +1264,21 @@ rather than look up -- a static linter, a documentation generator, or a
   (maphash (lambda (label entry) (declare (ignore label)) (funcall function entry))
            *portability-constructs*))
 
+(defun %dialect-name-in-p (dialect-name names)
+  "T iff DIALECT-NAME, or the template it shares behaviour with, is in
+NAMES: every BricsCAD spelling (bricscad-v27, bricscad-mac, ...) folds
+onto :bricscad-v26, every AutoCAD one onto :autocad-2026."
+  (and dialect-name
+       (or (member dialect-name names)
+           (member (ignore-errors
+                    (clautolisp.autolisp-reader:autolisp-dialect-template-name
+                     dialect-name))
+                   names))
+       t))
+
 (defun portability-construct-supported-p (entry dialect-name)
   "T iff DIALECT-NAME's target host provides ENTRY's construct natively."
-  (and entry (member dialect-name (portability-construct-native-in entry)) t))
+  (and entry (%dialect-name-in-p dialect-name (portability-construct-native-in entry))))
 
 (defun portability-construct-silent-p (entry dialect-name)
   "T iff no diagnostic should be emitted for ENTRY under DIALECT-NAME --
@@ -1211,7 +1287,7 @@ accepts extensions quietly. NIL when ENTRY is NIL: an unknown construct
 is not the catalogue's business and never warns."
   (and entry
        (or (portability-construct-supported-p entry dialect-name)
-           (and (member dialect-name (portability-construct-silent-in entry)) t))))
+           (%dialect-name-in-p dialect-name (portability-construct-silent-in entry)))))
 
 ;;; ------------------------------------------------------------------
 ;;; The catalogue

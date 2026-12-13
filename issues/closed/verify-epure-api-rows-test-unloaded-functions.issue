@@ -1,0 +1,79 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: verify:epure:windows's EPURE API rows call functions EPURE does not load, and pass on failure
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: fix-verify-epure-api-rows
+#+DATE: 2026-11-19
+
+* Symptom
+
+scripts/verify-epure-windows.ps1 runs, per CAD, two forms through
+alfe --epure, once with -x and once from a file:
+
+: (print (= "" (toutes_options nil)))
+: (print (equal (quote ((enabled) (message))) (f_DateHeure_UTC 0)))
+
+On PF5S26BT all four rows fail, the same on 2026-11-17 (job 18100605445,
+EPURE on V:) and 2026-11-19 (job 18182663143, EPURE on the local copy):
+
+- from the file: exit 1, "no function definition: TOUTES_OPTIONS";
+- with -x: exit 75 after "CAD did not acknowledge session restoration
+  before shutdown. [RESTORE-NOT-ACKNOWLEDGED]" (AutoCAD), exit 69 (BricsCAD,
+  2026-11-17).
+
+Yet the job succeeds: its gate counts only a row that exits 0 without its
+marker.
+
+* Three things
+
+1. The forms test functions EPURE does not load at start-up: toutes_options
+   is in COM/gestsauv/Sauvprm.lsp (see the notes in
+   scripts/verify-epure-api.ps1, which tests com_way / com_tl_continu
+   instead and passes). Replace them, or drop the rows.
+2. The gate lets a nonzero exit through: a timeout (75) or an error (1) on
+   an EPURE row must fail the job.
+3. The same undefined-function error gives exit 1 from a file but exit 75
+   with RESTORE-NOT-ACKNOWLEDGED from -x: alfe's -x error path does not
+   reach the restoration handshake. To reproduce off Windows with a
+   plugin-less --autocad / --bricscad -x on an undefined function, if the
+   file-protocol backend shows it too.
+
+* Resolution (2.4.55, branch fix-alfe)
+
+Item 3 first, since it was an alfe defect, not a test one. The job log
+(18182663143) shows the -x row was not an error path at all: "the script's
+exit status 75 is reported" -- the request timed out. Windows PowerShell 5.1
+hands a native program the "" of -x '(print (= "" ...))' as ONE ", so the CAD
+received a form whose string never closed. The runtime's
+autolisp-protocol-remote-read kept reading lines to complete it; when alfe
+then sent PREPARE-SHUTDOWN, autolisp-protocol-remote-read-line returned the
+stop line __AUTOLISP_PROTOCOL_STOP__, which remote-read appended to the open
+form -- and again on every call, for ever, without yielding. The loop never
+reached the restoration: RESTORE-NOT-ACKNOWLEDGED (AutoCAD), SHUTDOWN-TIMEOUT
+(BricsCAD). The file row read a complete form, failed with exit 1 and shut
+down normally.
+
+- Runtime (autolisp-remote-io.lsp): a stop line while a form is open
+  abandons the form; the server loop then restores the session and
+  publishes RESTORED. Test protocol-prepared-close-abandons-an-open-form
+  (hosted runtime): it fails on the previous runtime with exactly
+  RESTORE-NOT-ACKNOWLEDGED, and passes now.
+- alfe (cli.lisp, check-expression-complete): with a CAD backend, an -x
+  expression left open is refused before the CAD is started, with the
+  reader's UNEXPECTED-EOF and EX_DATAERR (65) -- what the clautolisp engine
+  already did. Test protocol-incomplete-cad-expression-is-refused. User
+  manual (Action output semantics) and release notes say so.
+
+Item 1: scripts/verify-epure-windows.ps1 now asks
+(print (and com_way com_tl_continu T)) -- both are in COM/lisp/SNCF_Com.lsp,
+loaded at start-up, as verify-epure-api.ps1 tests them; read, not called;
+no double quote for PowerShell to mangle.
+
+Item 2: the gate counts an EPURE API row that does not exit 0 with its T
+as a failure, on any CAD whose control run (no --epure) exited 0 -- a
+missing CAD stays a non-failure, and no particular exit code is exempted
+(BricsCAD's 69 of 2026-11-17 was a real failure).
+
+The native confirmation is the fix-alfe MR pipeline's verify:epure:windows.

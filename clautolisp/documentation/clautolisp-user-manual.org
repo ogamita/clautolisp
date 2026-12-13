@@ -881,10 +881,11 @@ permissive parsing, and the runtime knobs documented in
 
 - ~--dialect NAME~       :: Select the named dialect. NAME is one of
                             ~strict~, ~autocad-2026~, ~bricscad-v26~,
-                            ~clautolisp~, ~lax~.
+                            ~bricscad-v27~, ~clautolisp~, ~lax~ (and
+                            the spellings ~--list-dialects~ prints).
 - ~--strict~             :: Equivalent to ~--dialect strict~.
 - ~--autocad~            :: Equivalent to ~--dialect autocad-2026~.
-- ~--bricscad~           :: Equivalent to ~--dialect bricscad-v26~.
+- ~--bricscad~           :: Equivalent to ~--dialect bricscad-v27~.
 - ~--clautolisp~         :: Equivalent to ~--dialect clautolisp~.
 - ~--lax~                :: Equivalent to ~--dialect lax~. Silences
                             every encoding-dispatch diagnostic
@@ -953,6 +954,17 @@ operator under its ~*** clautolisp~ note.
   ~Save~ / ~Restore~ / ~Delete~ -- and ~(setvar "CVPORT" n)~ makes viewport
   n current. ~Join~ is not implemented. ~(setview nil)~ is an error, except
   under the BricsCAD dialects (~nil~).
+- *Who is running.* Under the ~autocad-*~ and ~bricscad*~ dialects, ~PLATFORM~,
+  ~ACADVER~, ~PROGRAM~, ~PRODUCT~, ~VENDORNAME~, ~SYSCODEPAGE~ and
+  ~DWGCODEPAGE~ report the selected product's values, as measured on it:
+  ~bricscad-mac~ answers ~"Mac OS X Version 26.5 (x86_64)"~, ~"26.0 BricsCAD"~,
+  ~"BRICSCAD"~, ~"BricsCAD"~, ~"MAC_ROMAN"~ / ~"ANSI_1252"~; ~autocad-2022~
+  answers ~"Microsoft Windows NT Version 10.0 (x64)"~, ~"24.1s (LMS Tech)"~,
+  ~"acad"~, ~"AutoCAD"~, ~"ANSI_1252"~. Vendor programs that check them (AutoCAD's
+  ~3d.lsp~, ~mvsetup.lsp~ ...) then run. ~strict~, ~clautolisp~ and ~lax~ keep
+  clautolisp's identity (~"clautolisp"~, its version). To know that you run on
+  clautolisp whatever the dialect, test ~*AUTOLISP-BACKEND*~ (~CLAUTOLISP~) or
+  ~*AUTOLISP-VERSION*~, not ~PRODUCT~.
 - *~getcname~.* ~(getcname "_LINE")~ gives the command's local name and
   ~(getcname "LIGNE")~ its ~"_LINE"~, from tables measured on each product
   (French so far), in the session's language (~LANG~); under English a
@@ -965,6 +977,27 @@ operator under its ~*** clautolisp~ note.
   show the new value at once, as BricsCAD does; the others the old one
   until the drawing is saved, as AutoCAD does. Group 72 is 1000 under
   AutoCAD, 100 under BricsCAD.
+- *Integer width.* Under the ~bricscad*~ dialects integers are 64-bit, as on
+  BricsCAD x64 (V25 on Windows and V26 on macOS measured identically by
+  ~probes/sources/probe-int64.lsp~; the Bricsys reference says the same up
+  to V27): ~(* 10 268435456)~ is ~2684354560~ and a literal up to
+  ~9223372036854775807~ reads as an ~INT~ (beyond it, or ~-9223372036854775808~,
+  as a ~REAL~). Each operator leaves the 64-bit range as BricsCAD does:
+  ~+~ ~-~ ~1+~ ~1-~ ~abs~ return a real; ~*~ and integer ~/~ wrap
+  (~(* 4294967296 4294967296)~ is ~0~); ~rem~ converts its operands through a
+  double (~(rem 9223372036854775807 10)~ is ~-8~). ~expt~ and ~fix~ still
+  return an integer only within the 32-bit range (~(expt 2 31)~ is
+  ~2147483648.0~, ~(fix 1e10)~ is ~10000000000.0~); ~lsh~ and ~boole~ work on
+  the low 32 bits (~(lsh 1 32)~ is ~1~); ~logand~, ~logior~, =~=, ~gcd~,
+  ~min~ / ~max~, ~itoa~, ~vle-int64to32~ and ~vle-itoa32~ take all 64 bits.
+  Every other dialect keeps AutoCAD's 32-bit integers, and an integer result
+  outside them is an error. ~atoi~ saturates at the width:
+  ~(atoi "99999999999999999999")~ is ~9223372036854775807~ under BricsCAD,
+  ~2147483647~ otherwise. A system variable keeps its own width: under the
+  ~bricscad*~ dialects ~(setvar "USERI1" 2147483648)~ returns ~2147483648~
+  and ~(getvar "USERI1")~ then gives ~0~ (the low 16 bits), as on BricsCAD,
+  with a ~[setvar-readback-differs]~ warning; the other dialects refuse the
+  value, as AutoCAD does.
 - *How a real prints.* ~prin1~ / ~princ~ / ~print~ / ~vl-prin1-to-string~ /
   ~vl-princ-to-string~ spell a real as the dialect's product does, as
   measured: the ~autocad-*~ dialects with six significant digits (~0.333333~,
@@ -1062,6 +1095,23 @@ operator under its ~*** clautolisp~ note.
 - ~-x EXPRESSION~        :: Evaluate EXPRESSION instead of reading a
                             file. Implies expression mode. Must be
                             followed by exactly one argument.
+- ~--script-line LINE~   :: After the other actions, run LINE at the
+                            TOP LEVEL, as a CAD runs a line of its
+                            command script: an expression =(...)= is
+                            evaluated, the name of a =C:NAME= command
+                            calls it (a leading =_= or =.= ignored; no
+                            further token on the line), anything else
+                            is a command line for the host (its
+                            space-separated tokens, as =COMMAND= sends
+                            them). An uncaught error calls =*error*=
+                            -- the command's local one, if any -- and
+                            =(exit)= / =(quit)= call it too, with
+                            =quit / exit abort=, instead of ending the
+                            program; an error =*error*= does not
+                            consume is reported as =; error: MESSAGE=
+                            and the next line runs. Repeatable, run in
+                            order. =alfe --script-line= runs the same
+                            lines on a CAD.
 
 ** REPL behaviour
 - ~--quiet~              :: Suppress the REPL banner; only the prompt
@@ -2178,6 +2228,23 @@ whole when it is opened.
 A substitution prints the ~[encoding-replacement-in]~ warning, once per
 builtin and file, under every dialect but ~--lax~: no CAD reads the bytes this
 way (the dialect-warnings annex, ~[encoding-replacement-in]~).
+
+*** Under the BricsCAD dialects, the product's code page is the fallback
+BricsCAD reads a source file as UTF-8 when it starts with a byte-order mark
+or is valid UTF-8, and otherwise in the product's ~SYSCODEPAGE~:
+MacRoman on macOS (~--dialect bricscad-mac~), windows-1252 on Windows
+(~bricscad~, ~bricscad-v25~, ~bricscad-v26~). That is how BricsCAD loads its
+own ~vle-extension.lsp~, which is MacRoman on macOS and windows-1252 on
+Windows; clautolisp does the same for ~load~ without an encoding argument.
+~(load "x" nil "utf-8")~ still means exactly UTF-8, and a
+~*AUTOLISP-FILE-ENCODING*~ that is not UTF-8 is used as given. The name
+~"utf-8-bom"~ is accepted there too, as UTF-8 (the mark is skipped).
+
+A file that cannot be read in its encoding is an AutoLISP error naming the
+file, the encoding and the offset of the first bad byte. A protected
+(encrypted) Lisp file -- one starting with ~AutoCAD PROTECTED LISP~ or
+~BWF PROTECTED LISP~ -- is refused with a message saying so: clautolisp
+cannot decrypt it.
 
 *** Under the AutoCAD dialects, LISPSYS decides
 As on AutoCAD 2021 and later, the default encoding of the source files
@@ -3555,6 +3622,62 @@ rigs, next to the drawing the executed commands changed. Raises
 $ clautolisp -x "(progn (command \"._LINE\" (list 0.0 0.0 0.0) (list 10.0 10.0 0.0) \"\") (print (clal-command-log)))"
 (("._LINE" "0.0,0.0,0.0" "10.0,10.0,0.0" ""))
 #+END_SRC
+
+*** ~CLAL-COMMAND-ALIAS~ / ~CLAL-COMMAND-ALIASES~ / ~CLAL-LOAD-PGP~ -- keyboard command aliases
+The keyboard aliases (~L~ for LINE, ~LA~ for LAYER) are part of the
+specified language: one table per locale, product and version,
+~autolisp-spec/documentation/aliases.sexp~, read off the alias files
+AutoCAD and BricsCAD ship (~acad.pgp~, ~default.pgp~). The session uses
+the table of its locale (~LANG~), of its dialect's product, and of the
+greatest version not above the dialect's (the latest when the dialect
+has none).
+
+#+BEGIN_SRC autolisp
+$ LANG=fr_FR.UTF-8 clautolisp --dialect bricscad-v27 -x "(prin1 (clal-command-alias \"L\"))"
+"LIGNE"
+
+$ LANG=fr_FR.UTF-8 clautolisp --dialect autocad-2022 -x "(prin1 (clal-command-alias \"CL\"))"
+"TRAITAXE"
+
+$ LANG=fr_FR.UTF-8 clautolisp --dialect autocad-2026 -x "(prin1 (clal-command-alias \"CL\"))"
+"COULEUR"
+#+END_SRC
+
+~(clal-command-aliases)~ returns the session's whole table, a list of
+~("ALIAS" . "COMMAND")~ pairs.
+
+~(clal-read-pgp FILE)~ returns the ~("ALIAS" . "COMMAND")~ pairs a
+~.pgp~ file defines, without installing them. ~(clal-load-pgp FILE)~
+makes them the session's aliases and returns how many there are, like
+the products' REINIT; ~(clal-load-pgp)~ puts the specified table back.
+Both find a bare name on the support path as ~findfile~ does, assume
+~.pgp~, and return ~nil~ when there is no such file.
+
+*** ~CLAL-OPTION-KEYWORDS~ / ~CLAL-OPTION-KEYWORD~ / ~CLAL-INTERNATIONAL-OPTION-KEYWORD~ -- command option keywords
+The words a command's prompt offers (OFFSET's ~Through~, ~Erase~,
+~Layer~) have a local form per locale: ~Par~, ~Effacer~, ~Calque~ in
+French AutoCAD. Those forms are part of the specified language: one
+table per locale, product, command and version,
+~autolisp-spec/documentation/option-keywords.sexp~, read off the
+vendors' command references in every language they publish, and off
+the prompts measured on French installs, which win. The session uses
+its locale, its dialect's product and version, as for the aliases.
+
+#+BEGIN_SRC autolisp
+$ LANG=fr_FR.UTF-8 clautolisp --dialect autocad-2022 -x "(prin1 (clal-option-keyword \"_OFFSET\" \"Through\"))"
+"Par"
+
+$ LANG=fr_FR.UTF-8 clautolisp --dialect autocad-2022 -x "(prin1 (clal-international-option-keyword \"_CHAMFER\" \"N\"))"
+"Undo"
+#+END_SRC
+
+~(clal-option-keywords COMMAND)~ returns the ~("INTERNATIONAL" .
+"LOCAL")~ pairs of COMMAND. Each function returns ~nil~ when the session
+has no translation (en_US, for one): a keyword is then its own local
+form. ~clal-international-option-keyword~ accepts a whole local keyword,
+~_~ followed by an international one, or the abbreviation of a measured
+keyword; the references do not show abbreviations, so a documented
+keyword must be typed whole.
 
 *** ~CLAL-SYSVAR-LIST~ -- list every sysvar known to the host
 ~(clal-sysvar-list)~ returns a list of strings: the sysvar names

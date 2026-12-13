@@ -1,0 +1,111 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: type-of-defun-subr-or-usubr -- (type f) of a DEFUN'd function was SUBR on AutoCAD and BricsCAD in the type-symbols probe, USUBR in clautolisp
+#+STATUS: DONE
+#+CLOSED: 2026-12-13
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: issues-clautolisp-bricscad
+#+DATE: 2026-10-23
+
+* Symptom
+
+Found reconciling type-symbols-print-lowercase-on-autocad (probe suite
+type-symbols, probes/sources/probe-type-symbols.lsp; AutoCAD 2022 run
+20261023T074943Z, BricsCAD V25 20261023T075150Z, V26 20261023T031215Z):
+the TYPE of a function defined with DEFUN in the probe file was SUBR on
+every vendor, where clautolisp answers USUBR.
+
+USUBR is documented for a user-defined function loaded from source;
+SUBR for a built-in or a COMPILED (.fas / .vlx, or vlisp-compiled)
+function. The probe runner may load the probe sources compiled, or the
+vendor may compile DEFUNs on LOAD -- not known.
+
+* To do
+
+Probe: (defun f () 1) typed at the command line, in a plain .lsp loaded
+with LOAD, and via alfe -l / -x; record (type f) and (type (function
+f)), plus (type car). Then decide whether clautolisp's USUBR needs a
+per-situation answer (compiled-function / load path) -- see
+clautolisp's own compiled bodies, which are not SUBRs today.
+
+* Batched probe prepared 2026-10-29 (branch prep-pending-probes)
+
+probes/sources/probe-pending-divergences.lsp (suite "pending-divergences",
+group type-of-fn) captures this on real hardware. Run it via
+probe:suite:{autocad,bricscad}:windows / :macos when the Windows runner is next
+online (one session covers all three data-blocked issues). clautolisp baseline
+validated 2026-10-29.
+
+* Measured -- 2026-11-16 (the batched probe ran)
+
+probe-pending-divergences.lsp, master 4a5a7db2, 2026-11-16: AutoCAD 2022
+(Windows, job 18076193833, probe-results/autocad/ms-windows/20261116T174956Z),
+BricsCAD Windows (job 18076193837, .../bricscad/ms-windows/20261116T175252Z)
+and BricsCAD macOS (job 18076193834, .../bricscad/macos/20261116T174931Z).
+
+| case                                      | AutoCAD | BricsCAD Win | BricsCAD mac |
+|-------------------------------------------+---------+--------------+--------------|
+| (type f), f from (eval (read "(defun ...)")) | SUBR    | SUBR         | SUBR         |
+| (type g), g from a LOAD'd .lsp            | SUBR    | SUBR         | SUBR         |
+| (type (lambda () 1))                      | SUBR    | SUBR         | SUBR         |
+| (type car) -- builtin baseline            | SUBR    | SUBR         | SUBR         |
+| (type (function f))                       | SYM     | SUBR         | SUBR         |
+
+The open question is answered: the load path does NOT decide it -- a user
+function, interpreted or loaded, named or anonymous, is SUBR on all three;
+clautolisp's USUBR matches none. (function f) differs: AutoCAD returns the
+symbol (SYM), BricsCAD the function. Next: TYPE of a user function returns
+SUBR under the autocad / bricscad dialects (USUBR's place, if any, under
+clautolisp / strict is pjb's call); (function f) per product.
+
+* Measured again, and (function f) characterised -- 2026-12-13
+
+BricsCAD V25 fr_FR (25.2.05) and V27 fr_FR (27.1.05) on MS-Windows
+(PF5S26BT, LISPSYS 0, clean profile, one probe .lsp loaded from a /b
+script), identical on both:
+
+| case                                               | BricsCAD V25 / V27                  |
+|----------------------------------------------------+-------------------------------------|
+| (type f), f DEFUN'd                                | SUBR                                |
+| (type (function f))                                | SUBR                                |
+| (eq (function f) f), (equal (function f) f)       | T, T                                |
+| (function undefined)                               | error: bad argument type <UNDEFINED> ; expected <FUNCTION> at [function] |
+| (type (function (lambda () 1)))                    | SUBR                                |
+| (type (lambda () 1)), a SETQ'd lambda              | SUBR, SUBR                          |
+| (type '(lambda () 1))                              | LIST                                |
+| (type car), (type (function car))                  | SUBR, SUBR                          |
+| h = (function a), a redefined, (apply h nil)       | the OLD a (early resolution)        |
+| h = 'a, a redefined, (apply h nil)                 | the new a                           |
+| (type dq), dq from DEFUN-Q                         | LIST  (see defun-q-function-is-a-list) |
+
+So on BricsCAD FUNCTION is not QUOTE: it resolves a name to its function
+when it runs, and makes the function of a LAMBDA.
+
+* Resolution (clautolisp 2.4.64, branch issues-clautolisp-bricscad)
+
+- TYPE of a user function (DEFUN'd, LOADed, an evaluated LAMBDA) is SUBR
+  under the AutoCAD and BricsCAD dialects; USUBR stays under strict,
+  clautolisp and lax, which model no product (pjb's call left open: they
+  keep today's answer). autolisp-runtime AUTOLISP-TYPE.
+- FUNCTION under the BricsCAD dialects resolves early: a name to its
+  function (the same lookup as a call, the vla-* accessor facade
+  included), an undefined name signals BricsCAD's "bad argument type <F> ;
+  expected <FUNCTION> at [function]", a lambda form to its function.
+  Under every other dialect it returns the designator, as before (AutoCAD
+  2022 returns the symbol). EVAL-FUNCTION-FORM decides when the form runs;
+  the compiler no longer folds (function X) into a constant, so a body
+  compiled under one dialect follows *AUTOLISP-DIALECT* switched later.
+- Tests (autolisp-builtins-core/tests/type-of-function-tests.lisp, 56
+  checks): SUBR under bricscad-v25/v27/mac and autocad-2022/autocad, USUBR
+  under strict/clautolisp/lax; early resolution, eq, the undefined-name
+  message and the lambda under bricscad-v25/v27; the late designator under
+  autocad-2022/strict/clautolisp; the dialect switched at run time.
+- Native check: the same probe run in clautolisp --dialect bricscad-v25
+  gives BricsCAD's answers on every row but DEFUN-Q (separate issue) and
+  the printed form of a function object (an address on BricsCAD).
+- Spec: "Special Form Entry: FUNCTION" (Exceptional Situations,
+  Compatibility, Availability) and "Type Entry: SUBR" / "USUBR".
+- Left out: AutoCAD's (function f) is a symbol, unchanged; whether AutoCAD
+  resolves (function f) late when applied was not measured (no AutoCAD
+  available).
