@@ -2502,6 +2502,28 @@ static int run_mdi_live(const std::string &grabPrefix) {
     eval_str("(setf (clautolisp.cador:cador-exit-hook "
              "(clautolisp.cadgui:cadgui-doc-host (aref *mdi-docs* 0))) "
              "(lambda (h s) (declare (ignore h)) (cadgui-request-exit s)))");
+    // Visual demo (CADGUI_MDI_DEMO_QUITDIALOG): live windows on a REAL display,
+    // auto-driven so the actual save-on-quit QMessageBox pops (for a screenshot /
+    // by-eye check). Draws a line in doc A from typed coords (DBMOD>0), then types
+    // a bare QUIT: cador marks the "Save changes?" getkword for a dialog (slice 4b)
+    // and the driver posts the real modal, whose box.exec() holds it on screen.
+    // Not an assertion path; only meaningful non-headless.
+    if (!headless && std::getenv("CADGUI_MDI_DEMO_QUITDIALOG")) {
+        static QTimer *dt = new QTimer();
+        static int s = 0;
+        QObject::connect(dt, &QTimer::timeout, &app, [] {
+            auto typ = [](int w, const char *t) {
+                g_mdiwins[w]->cmd->setText(t);
+                emit g_mdiwins[w]->cmd->returnPressed();
+            };
+            switch (s++) {
+              case 2: typ(0, "(command \"LINE\" \"0,0\" \"6,4\" \"\")"); break;
+              case 6: typ(0, "(command \"QUIT\")"); break;   // -> real save-changes modal
+              default: break;
+            }
+        });
+        dt->start(200);
+    }
     if (!headless) return app.exec();            // live: real windows on a display
 
     // Headless open/close self-test (CADGUI_MDI_OPENCLOSE): open a THIRD document
