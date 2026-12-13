@@ -45,3 +45,27 @@ A durable fix should keep the documented script invocation intact.
 - Write all generated text/Org/HTML/reference files explicitly as UTF-8.
 - No interactive encoding prompts in batch, including non-Latin-1 input.
 - Preserve script arguments and check the full release/install/collection.
+
+* Fix 2026-12-13 -- branch issues-clautolisp-bricscad (pending pfenny check)
+
+=scripts/run-emacs.sh= now asks the selected Emacs for its =system-type=
+(override: RUN_EMACS_FLAVOUR=native|posix).
+- POSIX Emacs under MSYS2: unchanged (Windows-form temp variables made POSIX).
+- native Windows Emacs: TMPDIR/TEMP/TMP all set, in Windows form (cygpath -m),
+  to the first WRITABLE one of TMPDIR, TEMP, TMP, /tmp, ~/tmp (created if
+  needed) -- never the drive root. The UTF-8 language environment is set by
+  an =--eval= placed right after =--batch=, and =--script FILE= is passed on
+  as =-l FILE=, so the eval is not reordered into the script's
+  =command-line-args-left=: the script sees exactly the arguments after FILE,
+  as with =--script= (checked against a real Emacs).
+The three page generators (build-paged-{spec,html,info}.el) also write UTF-8
+explicitly, whatever Emacs and locale run them.
+
+Checked here: scripts/tests/run-emacs-msys2-test.sh (fake POSIX and native
+Emacs: Windows-form, empty and missing temp variables, the --script rewrite,
+--batch exactly once, the UTF-8 form present); =make -C autolisp-spec pages=
+under LANG=C through the native path gives the same 4721 pages, byte for
+byte, as the plain run.
+
+Left (needs pfenny): the acceptance run of =make release install
+collect-artefacts= with the native mingw64 Emacs over ssh; then close.
