@@ -1034,18 +1034,59 @@ calling thread."
     (when hook (funcall hook host save)))
   nil)
 
+(defun %quit-modified-documents (host)
+  "The open documents (KEY . DRAWING) whose drawing has unsaved changes (DBMOD > 0)."
+  (remove-if-not (lambda (kd) (plusp (clautolisp.drawing:drawing-dbmod (cdr kd))))
+                 (cador-documents host)))
+
+(defun %quit-save-drawing (host drawing)
+  "Save DRAWING for a save-on-quit. A titled drawing goes to its own file; an
+UNTITLED one asks for a path (host-getstring -- the console / command-line file
+query; the GUI renders this as a dialog when FILEDIA is on, slice 4b). Returns T
+when it saved, NIL when no path was supplied (treated as not saved)."
+  (let ((path (clautolisp.drawing:drawing-path drawing)))
+    (cond
+      (path (cador-save-drawing host drawing (namestring path)) t)
+      (t (let* ((answer (host-getstring host "Save drawing as: "))
+                (name (and answer (string-trim '(#\Space #\Tab #\Return)
+                                               (clautolisp.autolisp-runtime:autolisp-string-value answer)))))
+           (cond
+             ((and name (plusp (length name)))
+              (cador-save-drawing host drawing name) t)
+             (t nil)))))))
+
 (defun %cmd-quit (host tokens)
-  "QUIT / EXIT: request that the host terminate. Consumes an optional leading
-disposition token -- _N / N / No -> :NOSAVE (exit without saving), _Y / Y / Yes ->
-:SAVE, RETURN (\"\") or anything else -> :PROMPT (let the host ask). The actual
-save-on-quit file writing belongs to the host (slice 4); here we only fire the
-request via HOST-REQUEST-EXIT."
-  (let* ((tok  (first tokens))
+  "QUIT / EXIT: request that the host terminate, first dealing with unsaved
+drawings. Consumes an optional leading disposition token:
+  _N / N / No   -> discard every modified drawing, exit;
+  _Y / Y / Yes  -> save every modified drawing, exit;
+  RETURN / none -> for each modified drawing prompt (host-getkword)
+                   \"Save changes to NAME? [Yes/No/Cancel]\": Yes saves, No
+                   discards, Cancel ABORTS the quit (host-request-exit is not
+                   called). A session with no modified drawing exits at once.
+The actual termination is HOST-REQUEST-EXIT (posted to the host's own thread)."
+  (let* ((tok    (first tokens))
          (nosave (%command-option-p tok "n" "no"))
-         (save   (%command-option-p tok "y" "yes"))
-         (disp   (cond (nosave :nosave) (save :save) (t :prompt))))
+         (save   (%command-option-p tok "y" "yes")))
     (when (or nosave save (equal tok "")) (pop tokens))
-    (host-request-exit host disp))
+    (cond
+      (nosave (host-request-exit host :nosave))
+      (save
+       (dolist (kd (%quit-modified-documents host)) (%quit-save-drawing host (cdr kd)))
+       (host-request-exit host :save))
+      (t
+       (let ((cancelled nil))
+         (dolist (kd (%quit-modified-documents host))
+           (host-initget host 0 '("Yes" "No" "Cancel"))
+           (let* ((kw  (host-getkword
+                        host (format nil "Save changes to ~A? [Yes/No/Cancel] "
+                                     (clautolisp.drawing:drawing-name (cdr kd)))))
+                  (ans (and kw (clautolisp.autolisp-runtime:autolisp-string-value kw))))
+             (cond
+               ((and ans (string-equal ans "Cancel")) (setf cancelled t) (return))
+               ((and ans (string-equal ans "Yes"))    (%quit-save-drawing host (cdr kd)))
+               (t nil))))                              ; No / no answer -> discard it
+         (unless cancelled (host-request-exit host :prompt))))))
   nil)
 
 (define-cador-command '("QUIT" "EXIT") '%cmd-quit)

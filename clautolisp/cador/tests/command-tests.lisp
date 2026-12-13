@@ -93,6 +93,49 @@
     (is (eq :save (cdr (first slot))))
     (is (null special))))                          ; special NOT also fired (slot wins)
 
+(test command-quit-nosave-discards-modified-and-exits
+  ;; _N requests exit without saving: the modified drawing is left dirty.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,1" ""))
+    (is (plusp (clautolisp.drawing:drawing-dbmod (cador-active-drawing mock))))
+    (clautolisp.cador::%cmd-quit mock '("_N"))
+    (is (eq :nosave (cador-exit-requested mock)))
+    ;; still dirty -> nothing was written.
+    (is (plusp (clautolisp.drawing:drawing-dbmod (cador-active-drawing mock))))))
+
+(test command-quit-cancel-aborts-the-quit
+  ;; Bare QUIT prompts per modified drawing; Cancel aborts -> no exit request.
+  (let ((mock (cador-with-input '("Cancel"))))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,1" ""))
+    (clautolisp.cador::%cmd-quit mock '())
+    (is (null (cador-exit-requested mock)))         ; aborted: exit never requested
+    (is (plusp (clautolisp.drawing:drawing-dbmod (cador-active-drawing mock))))))
+
+(test command-quit-no-modified-drawing-exits-at-once
+  ;; A clean session exits with no prompt consumed.
+  (let ((mock (cador-with-input '("Yes"))))         ; answer present but must NOT be read
+    (clautolisp.cador::%cmd-quit mock '())
+    (is (eq :prompt (cador-exit-requested mock)))
+    ;; the prompt answer is untouched: a following getstring still reads "Yes".
+    (let ((v (clautolisp.autolisp-host:host-getstring mock nil)))
+      (is (and v (string= "Yes" (clautolisp.autolisp-runtime:autolisp-string-value v)))))))
+
+(test command-quit-yes-saves-modified-titled-drawing
+  ;; _Y saves every modified drawing; a titled one writes to its own file and the
+  ;; DBMOD dirty flag clears.
+  (let* ((mock (make-cador))
+         (path "/home/claude/.claude/jobs/cfffa92a/tmp/quit-save-test.dxf")
+         (drawing (cador-active-drawing mock)))
+    (ignore-errors (delete-file path))
+    (setf (clautolisp.drawing:drawing-path drawing) (pathname path))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,1" ""))
+    (is (plusp (clautolisp.drawing:drawing-dbmod drawing)))
+    (clautolisp.cador::%cmd-quit mock '("_Y"))
+    (is (eq :save (cador-exit-requested mock)))
+    (is (probe-file path))                          ; it wrote the file
+    (is (zerop (clautolisp.drawing:drawing-dbmod drawing)))  ; and cleared DBMOD
+    (ignore-errors (delete-file path))))
+
 (test command-text-justified-draws-a-text-entity
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command
