@@ -126,6 +126,7 @@ stages:
   - "**/*.lisp"
   - "**/*.asd"
   - "**/*.lsp"
+  - "**/*.script-lines"
   - "**/*.el"
   - "**/*.sexp"
   - "**/*.c"
@@ -1477,6 +1478,7 @@ native:pipeline:
         - "**/*.lisp"
         - "**/*.asd"
         - "**/*.lsp"
+        - "**/*.script-lines"
         - "**/*.el"
         - "**/*.sexp"
         # native code and its build
