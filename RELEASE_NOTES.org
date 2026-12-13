@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.68 / alfe 2.4.68 /
-read-autolisp 2.4.68). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.69 / alfe 2.4.69 /
+read-autolisp 2.4.69). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -208,6 +208,10 @@ underlying Lisp's message.
 as AutoCAD and BricsCAD do (=done_dialog= the point =(0 0)=) instead
 of signalling; =new_dialog= of an unknown handle or dialog is nil;
 =get_attr= returns the tile's DCL attribute.
+2.4.69: under =--clautolisp=, =--timeout SECS= bounds each batch
+action, in both =--backend direct= and =--backend subprocess=: an
+action still running at the deadline ends the run with exit status 75
+(the subprocess's child is killed).
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

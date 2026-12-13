@@ -399,6 +399,7 @@ Bootstrap and runtime:
                          --timeout a request that is RUNNING may take as long
                          as it needs while the CAD lives, an explicit one is a
                          hard cap. A larger --timeout also lengthens the start.
+                         Under --clautolisp: each batch action's bound.
   --ready-timeout SECS   How long a CAD may take to start (READY). Defaults:
                          60 s in batch mode, 300 s in automation, 420 s under
                          --epure; never less than --timeout.

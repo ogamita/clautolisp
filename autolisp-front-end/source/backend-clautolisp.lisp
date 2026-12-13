@@ -42,6 +42,7 @@
                 #:session
                 #:session-backend
                 #:session-workdir
+                #:session-request-timeout
                 #:session-dialect
                 #:session-state
                 #:session-state-set
@@ -700,6 +701,9 @@ SHUTDOWN."
                            :context context
                            :host host-instance
                            :cli-options cli-options
+                           :request-timeout (and cli-options
+                                                 (clautolisp.autolisp-cli:cli-options-timeout
+                                                  cli-options))
                            :startup-error startup-error
                            :output-file (when workdir
                                           (open-output-file workdir "output.txt"))
@@ -757,6 +761,10 @@ SHUTDOWN."
                               :debugger-session-p
                               (and cli-options
                                    (clautolisp.autolisp-cli:debugger-session-requested-p
+                                    cli-options))
+                              :request-timeout
+                              (and cli-options
+                                   (clautolisp.autolisp-cli:cli-options-timeout
                                     cli-options))))))
 
 ;;; --- START-ENGINE: subprocess variant ------------------------------
@@ -805,7 +813,8 @@ engine: NIL when none was asked for, `--dribble' for the engine's default file,
                                 dribble dribble-interactors dwg dcl
                                 front-end-bindings
                                 encoding-replacement-arguments
-                                debugger-arguments debugger-session-p)
+                                debugger-arguments debugger-session-p
+                                request-timeout)
   ;; The Phase 1 subprocess variant defers the actual fork to
   ;; EVAL-PLAN so we can map every action to a clautolisp-sbcl CLI
   ;; flag and run the engine *once* with the right argv (rather than
@@ -848,7 +857,8 @@ engine: NIL when none was asked for, `--dribble' for the engine's default file,
                     :front-end-bindings front-end-bindings
                     :encoding-replacement-arguments encoding-replacement-arguments
                     :debugger-arguments debugger-arguments
-                    :debugger-session-p debugger-session-p)))
+                    :debugger-session-p debugger-session-p
+                    :request-timeout request-timeout)))
       (session-state-set session :ready)
       session)))
 
@@ -989,6 +999,85 @@ runs RUN-ACTIONS plain, with no debugger, as before."
                        break)
                       (funcall run-actions debug-session break)))))))))))
 
+;;; --- the per-action bound, both variants (--timeout) -----------------
+;;;
+;;; deferred-clautolisp-request-timeout: --timeout / $AUTOLISP_WAIT_SECS bound
+;;; each batch action of a clautolisp run as they bound a CAD request. The
+;;; direct variant interrupts its own evaluating thread at the deadline; the
+;;; subprocess variant watches the child's action boundaries and kills it.
+;;; Both then report the same line and end with EX_TEMPFAIL (75). A run that
+;;; talks to the user -- a REPL, a debugger, a DCL dialog on the terminal --
+;;; is not bounded: its actions wait for a person.
+
+(defun %action-timeout-message (seconds)
+  (format nil "alfe: an action ran past --timeout ~D s; the run is abandoned, exit status ~D."
+          seconds clautolisp.sysexits:+ex-tempfail+))
+
+(defun %report-action-timeout (seconds &rest streams)
+  (dolist (stream streams)
+    (format stream "~&~A~%" (%action-timeout-message seconds))
+    (finish-output stream)))
+
+(defun %deadline-after (seconds)
+  (+ (get-internal-real-time)
+     (round (* seconds internal-time-units-per-second))))
+
+(defun %call-with-action-deadline (seconds thunk on-timeout)
+  "Call THUNK and return its values; SECONDS non-NIL: when THUNK has not
+returned SECONDS later, unwind it -- a timer thread interrupts this one -- and
+return the values of ON-TIMEOUT instead. A deadline that passes as THUNK
+returns is ignored: the interruption only unwinds while THUNK runs."
+  (if (null seconds)
+      (funcall thunk)
+      (let* ((thread (bt:current-thread))
+             (tag (list :action-deadline))
+             (lock (bt:make-lock "alfe action deadline"))
+             (done nil)
+             (armed t)
+             (deadline (%deadline-after seconds)))
+        (bt:make-thread
+         (lambda ()
+           (loop
+             (when (bt:with-lock-held (lock) done)
+               (return))
+             (when (>= (get-internal-real-time) deadline)
+               (bt:with-lock-held (lock)
+                 (unless done
+                   (setf done :fired)
+                   (bt:interrupt-thread thread
+                                        (lambda ()
+                                          ;; runs in THREAD: unwinds only
+                                          ;; while THUNK is still running
+                                          (when armed (throw tag tag))))))
+               (return))
+             (sleep 0.05)))
+         :name "alfe action deadline")
+        (let ((result (catch tag
+                        (unwind-protect (multiple-value-list (funcall thunk))
+                          (setf armed nil)
+                          (bt:with-lock-held (lock)
+                            (unless done (setf done t)))))))
+          (if (eq result tag)
+              (funcall on-timeout)
+              (values-list result))))))
+
+(defun %direct-action-timeout (session)
+  "The per-action bound of the direct SESSION: its --timeout, unless the run
+talks to the user through a debugger."
+  (let ((options (clautolisp-direct-session-cli-options session)))
+    (and (session-request-timeout session)
+         (not (and options
+                   (clautolisp.autolisp-cli:debugger-session-requested-p options)))
+         (session-request-timeout session))))
+
+(defun %subprocess-action-timeout (session plan)
+  "The per-action bound of the subprocess SESSION running PLAN: its --timeout,
+unless the child is given alfe's terminal (a REPL, a debugger, a DCL dialog
+drawn on the terminal)."
+  (and (session-request-timeout session)
+       (not (%subprocess-needs-terminal-p session plan))
+       (session-request-timeout session)))
+
 ;;; --- per-action hooks, both variants --------------------------------
 ;;;
 ;;; alfe's :pre-action / :post-action plug-in hooks run at the action
@@ -1063,6 +1152,10 @@ the engine's output, as in the subprocess variant."
          ;; The action in progress, for the :post-action of one that does not
          ;; return (an error, (exit N)): (ACTION . INDEX).
          (current nil)
+         ;; --timeout: each batch action's bound (deferred-clautolisp-
+         ;; request-timeout); TIMED-OUT once one ran past it.
+         (action-timeout (%direct-action-timeout session))
+         (timed-out nil)
          (captured-stdout-stream
            (or (clautolisp-direct-session-captured-stdout-stream session)
                (make-string-output-stream)))
@@ -1124,7 +1217,11 @@ the engine's output, as in the subprocess variant."
                                 ;; previous one requested (NEW / OPEN ...) takes effect here.
                                 (when (member kind '(:load :eval :main))
                                   (clautolisp.autolisp-runtime:apply-pending-document-switch context))
-                                (let ((value (flet ((run ()
+                                (let ((value (%call-with-action-deadline
+                                              (and (member kind '(:load :eval :main))
+                                                   action-timeout)
+                                              (lambda ()
+                                             (flet ((run ()
                                                       (case kind
                                                         (:load        (direct-load session action))
                                                         (:eval        (direct-eval session action))
@@ -1148,7 +1245,20 @@ the engine's output, as in the subprocess variant."
                                                               (setf value (run))))
                                                        (setf action-error-seen t))
                                                      value)
-                                                   (run)))))
+                                                   (run))))
+                                              (lambda ()
+                                                ;; Abandoned at the deadline: the
+                                                ;; run ends here, the action's
+                                                ;; :post-action reports it.
+                                                (setf timed-out t
+                                                      status :aborted
+                                                      final-value nil
+                                                      exit-code clautolisp.sysexits:+ex-tempfail+)
+                                                (%report-action-timeout action-timeout
+                                                                        *error-output*)
+                                                nil))))
+                                  (when timed-out
+                                    (return))
                                   (when (member kind '(:load :eval :main))
                                     (setf final-value value))
                                   (setf current nil)
@@ -1456,14 +1566,20 @@ non-locally (a plug-in hook failed at an action boundary) is terminated."
         (ignore-errors (uiop:wait-process process)))
       (setf (clautolisp-subprocess-session-process-info session) nil))))
 
-(defun %wait-at-action-boundaries (process directory on-boundary)
+(defun %wait-at-action-boundaries (process directory on-boundary &optional timeout)
   "Wait for the child PROCESS, run with --front-end-action-boundaries
 DIRECTORY, to exit; return its status. Each boundary marker it publishes, in
 order -- action 1 :pre, action 1 :post, action 2 :pre, ... -- is read and
 handed to ON-BOUNDARY (its plist), then acknowledged, which lets the child go
-on (CLAUTOLISP.AUTOLISP-CLI:REPORT-ACTION-BOUNDARY is the other side)."
+on (CLAUTOLISP.AUTOLISP-CLI:REPORT-ACTION-BOUNDARY is the other side).
+
+TIMEOUT (--timeout), when given, bounds the child's way from one boundary to
+the next -- an action, or what comes before the first and after the last: a
+child still on its way at the deadline is killed and reaped, and the status
+is :TIMED-OUT."
   (let ((index 1)
-        (phase :pre))
+        (phase :pre)
+        (deadline (and timeout (%deadline-after timeout))))
     (loop
       (let ((marker (clautolisp.autolisp-cli:action-boundary-pathname
                      directory index phase)))
@@ -1472,6 +1588,8 @@ on (CLAUTOLISP.AUTOLISP-CLI:REPORT-ACTION-BOUNDARY is the other side)."
                         (clautolisp.autolisp-cli:read-action-boundary marker))
                (clautolisp.autolisp-cli:acknowledge-action-boundary
                 directory index phase)
+               (when timeout
+                 (setf deadline (%deadline-after timeout)))
                (if (eq phase :pre)
                    (setf phase :post)
                    (setf phase :pre
@@ -1480,6 +1598,10 @@ on (CLAUTOLISP.AUTOLISP-CLI:REPORT-ACTION-BOUNDARY is the other side)."
               ;; exited left none unanswered.
               ((not (uiop:process-alive-p process))
                (return (uiop:wait-process process)))
+              ((and deadline (>= (get-internal-real-time) deadline))
+               (ignore-errors (uiop:terminate-process process :urgent t))
+               (ignore-errors (uiop:wait-process process))
+               (return :timed-out))
               (t
                (sleep clautolisp.autolisp-cli:*action-boundary-poll-interval*)))))))
 
@@ -1501,7 +1623,8 @@ such file)."
     (if (< start (length text)) (subseq text start) "")))
 
 (defun %run-engine-child (session argv &key terminal external-format
-                                            action-boundaries on-boundary)
+                                            action-boundaries on-boundary
+                                            timeout)
   "Run the engine ARGV to completion, the way uiop:run-program would, but
 through LAUNCH-PROGRAM, so alfe knows the child while it runs (Control-C, see
 %WAIT-FOR-ENGINE-CHILD). The child reads alfe's standard input -- the
@@ -1515,7 +1638,8 @@ alfe's: at each action boundary and when it exits.
 ACTION-BOUNDARIES is the directory ARGV passes as --front-end-action-
 boundaries, or NIL. ON-BOUNDARY is then called at each boundary, before the
 child goes on, with the marker's plist and what the child wrote to its output
-and error output since the previous boundary.
+and error output since the previous boundary. TIMEOUT bounds the child between
+two boundaries (%WAIT-AT-ACTION-BOUNDARIES): EXIT-CODE is then :TIMED-OUT.
 
 Returns (VALUES STDOUT STDERR EXIT-CODE STDOUT-TAIL STDERR-TAIL): STDOUT /
 STDERR the whole text (NIL under TERMINAL), the tails what came after the last
@@ -1563,7 +1687,8 @@ boundary."
                                process action-boundaries
                                (lambda (marker)
                                  (multiple-value-bind (out err) (take-new-output)
-                                   (funcall on-boundary marker out err)))))
+                                   (funcall on-boundary marker out err)))
+                               timeout))
                             #'uiop:wait-process))))
              (multiple-value-bind (out-tail err-tail) (take-new-output)
                (values (unless (or terminal out-inherit)
@@ -1608,7 +1733,11 @@ hooks are called when the child has run every action it was given, as the
 in-process engine reaches the :QUIT after the last one."
   (session-state-set session :running)
   (let* ((hooks-p (or before-action after-action))
-         (boundaries (and hooks-p (%make-action-boundaries-directory session)))
+         ;; --timeout needs the boundaries too: they delimit the actions it
+         ;; bounds (deferred-clautolisp-request-timeout).
+         (action-timeout (%subprocess-action-timeout session plan))
+         (boundaries (and (or hooks-p action-timeout)
+                          (%make-action-boundaries-directory session)))
          (argv (build-subprocess-argv session plan
                                       :front-end-bindings-file
                                       front-end-bindings-file
@@ -1669,11 +1798,18 @@ in-process engine reaches the :QUIT after the last one."
                       :terminal (%subprocess-needs-terminal-p session plan)
                       :external-format (%subprocess-capture-external-format session)
                       :action-boundaries boundaries
-                      :on-boundary #'on-boundary)
+                      :on-boundary #'on-boundary
+                      :timeout action-timeout)
                    (log-verbose "backend CLAUTOLISP (subprocess): exit ~A" exit-code)
                    ;; Already echoed live by %RUN-ENGINE-CHILD.
                    (write-string (or stdout "") captured-stdout)
                    (write-string (or stderr "") captured-stderr)
+                   ;; Killed at the deadline: reported as the direct variant
+                   ;; reports it, EX_TEMPFAIL.
+                   (when (eq exit-code :timed-out)
+                     (%report-action-timeout action-timeout
+                                             *error-output* captured-stderr)
+                     (setf exit-code clautolisp.sysexits:+ex-tempfail+))
                    ;; The child's status is the engine's: (exit N), a file error's
                    ;; EX_NOINPUT -- passed on, as the direct variant does.
                    (setf exit-status exit-code)

@@ -786,7 +786,7 @@ nothing. BUILD-SUBPROCESS-ARGV is derived from these entries."
     (destructuring-bind (name disposition how &key forward) entry
       (declare (ignore how))
       (if (member disposition '(:engine :program))
-          (is (or (member forward '(:plan :environment))
+          (is (or (member forward '(:plan :environment :action-boundaries))
                   (and (consp forward)
                        (every (lambda (fn) (and (symbolp fn) (fboundp fn))) forward)))
               "~A (~S) has no usable :forward: ~S" name disposition forward)
@@ -864,6 +864,23 @@ actions, when alfe calls per-action hooks."
                              (alfe.backend:action-main "c")
                              (alfe.backend:action-quit))
                        :action-boundaries #P"/tmp/b/"))))))
+
+(test clautolisp-action-deadline-unwinds-a-late-action-only
+  "%CALL-WITH-ACTION-DEADLINE returns THUNK's values when it is in time, or
+with no bound, and ON-TIMEOUT's when THUNK runs past the deadline
+(deferred-clautolisp-request-timeout)."
+  (let ((call 'alfe.backend.clautolisp::%call-with-action-deadline))
+    (is (equal '(1 2) (multiple-value-list
+                       (funcall call 5 (lambda () (values 1 2)) (lambda () :late)))))
+    (is (equal '(1 2) (multiple-value-list
+                       (funcall call nil (lambda () (values 1 2)) (lambda () :late)))))
+    (let ((begin (get-internal-real-time)))
+      (is (eq :late (funcall call 0.3 (lambda () (loop (sleep 0.01))) (lambda () :late))))
+      (is (< (/ (- (get-internal-real-time) begin) internal-time-units-per-second) 5)))
+    ;; after an in-time return, the timer interrupts nothing
+    (funcall call 0.2 (lambda () 1) (lambda () :late))
+    (sleep 0.5)
+    (is (eq :still-here :still-here))))
 
 (defun %parity-fixture (name content &key (external-format :utf-8))
   "Write CONTENT to a fresh temporary file named after NAME; return its
@@ -985,6 +1002,11 @@ names the native library candidates, which may legitimately differ."
       ("nothing after quit runs"
        ("-x" "(princ 1)" "--quit" "-x" "(princ 2)")
        :expect-exit 0)
+      ;; --timeout bounds each batch action: the endless second one is
+      ;; abandoned, exit 75, the first one's output kept
+      ;; (deferred-clautolisp-request-timeout)
+      ("timeout" ("--timeout" "1" "-x" "(princ \"before\")" "-x" "(while t)")
+       :expect-exit 75 :expect-stdout "before")
       ("missing load file" ("-l" "/nonexistent/parity-missing.lsp")
        :expect-exit ,clautolisp.sysexits:+ex-noinput+)
       ("load file the reader refuses" ("-l" ,unbalanced)

@@ -1,10 +1,10 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-clautolisp-request-timeout -- --timeout does not bound a clautolisp run
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: enhancement
 #+DEPENDS: alfe-cad-lifecycle-rules
-#+BRANCH: -
+#+BRANCH: issues-clautolisp-bricscad
 #+DATE: 2026-11-09
 
 * Problem
@@ -32,3 +32,28 @@ Then the contract entry becomes =:engine=, and the parity table gets a row.
 - =alfe --clautolisp --timeout 1 -x '(while t)'= exits 75 within a few seconds,
   in both variants, leaving no child process.
 - Without =--timeout= nothing changes.
+
+* Resolution (2026-12-13, alfe 2.4.69, branch issues-clautolisp-bricscad)
+Done as planned above, in both variants:
+- direct: %CALL-WITH-ACTION-DEADLINE runs each -l / -x / --main under a
+  timer thread that interrupts the evaluating thread at the deadline
+  (a throw, armed only while the action runs);
+- subprocess: --timeout turns the action boundaries on (as the hooks do);
+  %WAIT-AT-ACTION-BOUNDARIES bounds the child from one boundary to the
+  next and kills + reaps it at the deadline;
+- both print "alfe: an action ran past --timeout N s; the run is
+  abandoned, exit status 75." and exit 75 (EX_TEMPFAIL); the :post-action
+  of the abandoned action gets the same result in both.
+- Not applied to a run that talks to the user: -i, a debugger session,
+  a DCL dialog on the terminal (the subprocess's terminal criterion; the
+  direct variant refuses -i and routes gui / ncurses DCL to the program).
+- Contract: --timeout is :ENGINE with the new forward kind
+  :ACTION-BOUNDARIES (alfe acts on it at the child's boundaries; nothing
+  is added to the child's argv).
+
+Verified: `alfe --clautolisp --backend direct|subprocess --timeout 1 -x
+'(princ "before")' -x '(while t)'` exits 75 after ~1 s, "before" printed,
+no clautolisp child left; with --timeout 5 a short run is unchanged (exit
+0). Tests: parity row "timeout" (both variants: exit 75, same stdout and
+stderr), clautolisp-action-deadline-unwinds-a-late-action-only. Manual:
+Timeouts, "Under --clautolisp"; --help of --timeout.

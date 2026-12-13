@@ -1055,8 +1055,10 @@ sauve jamais, ne quitte/tue que le CAD lance par alfe, statut du script
 prioritaire, demarrage protege, Ctrl-C par le protocole, delais coherents.
 MR-A a MR-E faits.
 
-* TODO deferred-clautolisp-request-timeout (P2)
-[[file:deferred-clautolisp-request-timeout.issue][--timeout ne borne pas un run clautolisp]] : ni direct ni subprocess ne
+* DONE deferred-clautolisp-request-timeout (P2)
+FERME 2026-12-13 (alfe 2.4.69), issues/closed/ : --timeout borne chaque action
+batch dans les deux variantes, statut 75. Etait :
+[[file:../closed/deferred-clautolisp-request-timeout.issue][--timeout ne borne pas un run clautolisp]] : ni direct ni subprocess ne
 l'appliquent (attente illimitee du fils) ; reporte de alfe-cad-lifecycle-rules
 MR-C car le contrat de parite des deux variantes exige la meme borne par action.
 

@@ -739,6 +739,19 @@ launched, and exits with 75. A CI job therefore always gets alfe's exit status
 and its diagnostic before its own time limit, rather than a job killed with
 nothing logged. Report that output: it says where alfe stood.
 
+*Under =--clautolisp=* (alfe 2.4.69) there is no CAD to wait for, and
+=--timeout SECS= (or =$AUTOLISP_WAIT_SECS=) bounds each batch action --
+each =-l=, =-x=, =--main= -- by itself, under both =--backend direct= and
+=--backend subprocess=. An action still running at the deadline is
+abandoned, with the rest of the run; alfe prints
+
+: alfe: an action ran past --timeout 1 s; the run is abandoned, exit status 75.
+
+and exits with 75. The subprocess variant kills its clautolisp child, and
+leaves none behind. A run that talks to you -- =-i=, a debugger, a DCL
+dialog on the terminal -- is not bounded. Without =--timeout=, an action
+takes as long as it needs.
+
 ** A start that fails
 
 If the CAD does not start -- no =READY= in time, a bootstrap =FAILED=, the
