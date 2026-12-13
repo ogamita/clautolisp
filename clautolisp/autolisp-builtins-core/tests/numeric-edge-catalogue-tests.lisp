@@ -100,3 +100,39 @@ list (:ERROR message)."
     (is (stringp (%edge-string dialect "(rtos 1.0 0)")) "~S rtos 0" dialect)
     (is (stringp (%edge-string dialect "(angtos 1.0 4)")) "~S angtos 4" dialect)
     (is (stringp (%edge-string dialect "(angtos 1.0 -1)")) "~S angtos -1" dialect)))
+
+;;;; Lot B: IEEE infinities. A real that overflows is inf.0 / -inf.0 on AutoCAD
+;;;; 2022 and BricsCAD V25 / V26 / V27 (catalogue cases 17, 60, 133; the rest
+;;;; measured on BricsCAD V27 fr_FR, 2026-12-13), not an error.
+
+(test ieee-infinities-are-values
+  (dolist (dialect +numeric-edge-dialects+)
+    (flet ((printed (source)
+             (%edge-string dialect (format nil "(vl-prin1-to-string ~A)" source))))
+      (dolist (case '(("(exp 1000)" "inf.0") ("(- (exp 1000))" "-inf.0")
+                      ("(atof \"1e999\")" "inf.0") ("(atof \"-1e999\")" "-inf.0")
+                      ("(read \"1e999\")" "inf.0") ("(read \"-1e999\")" "-inf.0")
+                      ("(read \"1e-999\")" "0.0")
+                      ("(* 1e300 1e300)" "inf.0") ("(* -1e300 1e300)" "-inf.0")
+                      ("(+ 1.7e308 1.7e308)" "inf.0") ("(- -1.7e308 1.7e308)" "-inf.0")
+                      ("(/ 1e300 1e-300)" "inf.0")
+                      ("(expt 10.0 400)" "inf.0") ("(expt -10.0 401)" "-inf.0")
+                      ("(expt 0 -1)" "inf.0")
+                      ("(fix (exp 1000))" "inf.0")
+                      ("(* 2 (exp 1000))" "inf.0")
+                      ("(/ 1 (exp 1000))" "0.0") ("(exp -1000)" "0.0")
+                      ("(rtos (exp 1000) 2 2)" "\"Infinity\"")
+                      ("(rtos (- (exp 1000)) 2 2)" "\"-Infinity\"")
+                      ("(list (exp 1000))" "(inf.0)")))
+        (destructuring-bind (source expected) case
+          (is (equal expected (printed source)) "~S ~A: ~S" dialect source (printed source))))
+      (is (equal "yes" (%edge-string dialect "(if (= (exp 1000) (exp 999)) \"yes\" \"no\")")) "~S =" dialect)
+      (is (equal "yes" (%edge-string dialect "(if (> (exp 1000) 1e308) \"yes\" \"no\")")) "~S >" dialect)
+      (is (equal "yes" (%edge-string dialect "(if (vl-infp (atof \"1e999\")) \"yes\" \"no\")")) "~S vl-infp" dialect)
+      ;; the symbol INF.0 is not a number
+      (is (equal "yes" (%edge-string dialect "(if (= (type (read \"inf.0\")) 'SYM) \"yes\" \"no\")")) "~S inf.0 symbol" dialect)
+      ;; a negative base to a non-integer power: an AutoLISP error (case 14)
+      (let ((result (%edge-run dialect "(expt -8.0 (/ 1.0 3))")))
+        (is (and (consp result) (eq :error (first result))
+                 (search "EXPT result is undefined for -8.0^" (second result)))
+            "~S expt: ~S" dialect result)))))

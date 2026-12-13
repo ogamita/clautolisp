@@ -2338,7 +2338,7 @@ too -- no wrap of the integer intermediate."
     ((and (integerp value) (= 64 (%integer-bits)))
      (cond ((typep value '(signed-byte 64)) value)
            ((eq on-64-bit-overflow :wrap) (%wrap-signed value 64))
-           (t (coerce value 'double-float))))
+           (t (%double-or-infinity value))))
     ((and (integerp value) (%int32-overflow-wraps-p))
      (%wrap-signed value 32))
     ((integerp value)
@@ -2348,16 +2348,33 @@ too -- no wrap of the integer intermediate."
       "Arithmetic result is outside the AutoLISP 32-bit integer range: ~S."
       value))
     ((rationalp value)
-     (coerce value 'double-float))
+     (%double-or-infinity value))
     ((floatp value)
      (coerce value 'double-float))
     (t
      value)))
 
+(defun %double-or-infinity (rational)
+  "RATIONAL as a double-float; the infinity of its sign beyond the double range
+(lot B of deferred-error-catalogue-strings-numbers)."
+  (handler-case (coerce rational 'double-float)
+    (error () (clautolisp.autolisp-reader:autolisp-infinity (minusp rational)))))
+
+(defun %overflow-to-infinity (thunk operator operands)
+  "Call THUNK; a float overflow in it gives the infinity of the sign the exact
+result has (OPERATOR applied to the rational OPERANDS), as the products answer:
+(* 1e300 1e300) and (+ 1.7e308 1.7e308) are inf.0, (* -1e300 1e300) -inf.0
+(BricsCAD V27, 2026-12-13). Only finite operands can overflow."
+  (handler-case (funcall thunk)
+    (floating-point-overflow ()
+      (clautolisp.autolisp-reader:autolisp-infinity
+       (minusp (apply operator (mapcar #'rational operands)))))))
+
 (defun builtin-+ (&rest arguments)
   (dolist (argument arguments)
     (require-number argument "+"))
-  (arithmetic-result (apply #'+ arguments)))
+  (arithmetic-result (%overflow-to-infinity (lambda () (apply #'+ arguments))
+                                            #'+ arguments)))
 
 (defun builtin-* (&rest arguments)
   (dolist (argument arguments)
@@ -2367,7 +2384,9 @@ too -- no wrap of the integer intermediate."
   (if (null arguments)
       0
       ;; BricsCAD: (* 4294967296 4294967296) = 0 -- * wraps where + goes real.
-      (arithmetic-result (apply #'* arguments) :wrap)))
+      (arithmetic-result (%overflow-to-infinity (lambda () (apply #'* arguments))
+                                                #'* arguments)
+                         :wrap)))
 
 ;;; (-), (/), (max) and (min) with no argument are 0, and (/ x) is x -- not
 ;;; its reciprocal -- on AutoCAD 2022 and BricsCAD V25 / V26 / V27
@@ -2381,7 +2400,9 @@ too -- no wrap of the integer intermediate."
   (dolist (argument more-numbers)
     (require-number argument "-"))
   (arithmetic-result
-   (cond (more-numbers (apply #'- first-number more-numbers))
+   (cond (more-numbers
+          (%overflow-to-infinity (lambda () (apply #'- first-number more-numbers))
+                                 #'- (cons first-number more-numbers)))
          ;; BricsCAD on Windows negates as 0 - x: (- 0.0) is +0.0 there
          ;; and prints 0.0, while a literal -0.0 and (* -1.0 0.0) print
          ;; -0.0; macOS negates, (- 0.0) is -0.0 (probe-print-nil-zero,
@@ -2418,7 +2439,9 @@ too -- no wrap of the integer intermediate."
                     more-numbers :initial-value first-number)
             :wrap))
           (t
-           (arithmetic-result (apply #'/ first-number more-numbers))))
+           (arithmetic-result
+            (%overflow-to-infinity (lambda () (apply #'/ first-number more-numbers))
+                                   #'/ (cons first-number more-numbers)))))
       (division-by-zero ()
        (signal-builtin-host-error
         :division-by-zero
@@ -4434,10 +4457,18 @@ says -- or an AutoLISP error when the policy is to signal."
                              (/ (coerce frac-numerator 'double-float)
                                 (coerce frac-denom 'double-float))))
                         (signed-mantissa (* sign mantissa))
-                        (scaled (if (zerop exponent)
-                                    signed-mantissa
-                                    (* signed-mantissa
-                                       (expt 10.0d0 exponent)))))
+                        ;; (atof "1e999") is inf.0 on both products
+                        ;; (catalogue case 60).
+                        (scaled (cond ((zerop exponent) signed-mantissa)
+                                      ((zerop mantissa) signed-mantissa)
+                                      (t
+                                       (handler-case
+                                           (* signed-mantissa (expt 10.0d0 exponent))
+                                         (floating-point-overflow ()
+                                           (if (minusp exponent)
+                                               (* sign 0.0d0)
+                                               (clautolisp.autolisp-reader:autolisp-infinity
+                                                (minusp sign)))))))))
                    scaled))))))))))
 
 (defun builtin-atoi (string)
@@ -5001,6 +5032,9 @@ two answers are not portable.~%"
   (arithmetic-result (abs (require-number object "ABS"))))
 
 (defun builtin-fix (object)
+  ;; (fix inf.0) is inf.0, a REAL (BricsCAD V27, 2026-12-13).
+  (when (clautolisp.autolisp-reader:autolisp-infinity-p object)
+    (return-from builtin-fix object))
   (let* ((number (require-number object "FIX"))
          (value (truncate number)))
     (cond
@@ -5079,7 +5113,10 @@ two answers are not portable.~%"
     (sqrt value)))
 
 (defun builtin-exp (object)
-  (exp (coerce (require-number object "EXP") 'double-float)))
+  ;; (exp 1000) is inf.0 on both products (catalogue case 17).
+  (handler-case (exp (coerce (require-number object "EXP") 'double-float))
+    (floating-point-overflow ()
+      (clautolisp.autolisp-reader:autolisp-infinity nil))))
 
 (defun builtin-log (object)
   (let ((value (coerce (require-number object "LOG") 'double-float)))
@@ -5187,7 +5224,27 @@ two answers are not portable.~%"
   ;; promotion contract.
   (require-number base "EXPT")
   (require-number power "EXPT")
+  ;; A negative base to a non-integer power: an AutoLISP error, as on
+  ;; AutoCAD 2022 (BricsCAD answers a NaN), not the host's complex result
+  ;; (catalogue case 14).
+  (when (and (minusp base)
+             (not (integerp power))
+             (not (and (floatp power) (= power (ffloor power)))))
+    (signal-builtin-argument-error
+     :invalid-number-argument
+     "EXPT"
+     "EXPT result is undefined for ~A^~A."
+     (autolisp-string-value (builtin-vl-prin1-to-string base))
+     (autolisp-string-value (builtin-vl-prin1-to-string power))))
   (let ((result (handler-case (expt base power)
+                  ;; Out of the double range: inf.0 of the result's sign --
+                  ;; (expt 10.0 400) inf.0, and (expt 0 -1) inf.0 too
+                  ;; (BricsCAD V27, 2026-12-13).
+                  (floating-point-overflow ()
+                    (clautolisp.autolisp-reader:autolisp-infinity
+                     (and (minusp base) (integerp power) (oddp power))))
+                  (division-by-zero ()
+                    (clautolisp.autolisp-reader:autolisp-infinity nil))
                   (arithmetic-error ()
                    (signal-builtin-argument-error
                     :invalid-number-argument
@@ -5206,7 +5263,7 @@ two answers are not portable.~%"
               (or (<= (abs result) 2147483647)
                   (/= 64 (%integer-bits))))
          result
-         (coerce result 'double-float)))))
+         (if (rationalp result) (%double-or-infinity result) (coerce result 'double-float))))))
 
 (defun builtin-mod (a b)
   ;; (mod a b) — modulo. Integers stay integer; mixed-type and real
@@ -5732,6 +5789,10 @@ negative modes are accepted (deferred-error-catalogue-strings-numbers)."
   (when mode (require-int32 mode "RTOS"))
   (%refuse-unit-mode-above mode 5 "rtos")
   (when precision (require-int32 precision "RTOS"))
+  ;; (rtos inf.0 2 2) is "Infinity" (BricsCAD V27, 2026-12-13).
+  (when (clautolisp.autolisp-reader:autolisp-infinity-p number)
+    (return-from builtin-rtos
+      (make-autolisp-string (if (minusp number) "-Infinity" "Infinity"))))
   (let* ((m (or mode (%rtos-units-sysvar "LUNITS" 2)))
          (p (or precision (%rtos-units-sysvar "LUPREC" 4)))
          (dimzin (%rtos-units-sysvar "DIMZIN" 0))

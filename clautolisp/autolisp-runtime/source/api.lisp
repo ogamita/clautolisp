@@ -5010,7 +5010,10 @@ prints `1.0e20' while CCL prints `1.0E+20', and for 1e-8 SBCL `1.0e-8' vs
 CCL `1.0E-8'. Binding *READ-DEFAULT-FLOAT-FORMAT* only elides the type
 marker; it does not unify the exponent case/sign/padding. We post-process so
 both hosts agree on the SBCL-canonical form (float-printer-omits-double-float
--marker; ccl-suite-failures.issue)."
+-marker; ccl-suite-failures.issue). An infinity is inf.0 / -inf.0, as AutoCAD
+2022 and BricsCAD print it."
+  (when (clautolisp.autolisp-reader:autolisp-infinity-p value)
+    (return-from autolisp-format-real (if (minusp value) "-inf.0" "inf.0")))
   (let* ((d (coerce value 'double-float))
          (s (let ((*read-default-float-format* 'double-float))
               (princ-to-string d)))
@@ -5079,6 +5082,8 @@ removed; the exponent signed, with at least two digits."
 (defun autolisp-format-real-as (value product)
   "The spelling PRODUCT's printer gives the real VALUE: :AUTOCAD, :BRICSCAD,
 or NIL for clautolisp's own (AUTOLISP-FORMAT-REAL)."
+  (when (clautolisp.autolisp-reader:autolisp-infinity-p value)
+    (return-from autolisp-format-real-as (autolisp-format-real value)))
   (case product
     (:autocad
      (let* ((s (%c-g-format value 6))

@@ -95,3 +95,28 @@ read overflowing to inf.0, a value on both products) and the host message
 of 14: clautolisp has no infinite float anywhere yet (arithmetic traps, the
 reader for 1e999, the printer's inf.0 / -inf.0 / -nan(ind).0, rtos
 "Infinity", FIX of an infinity), on SBCL, CCL and ECL.
+
+* Progress (2026-12-13, clautolisp 2.4.71) -- lot B, infinities: done; issue stays OPEN
+
+Under every dialect (the products agree on infinities):
+- an overflowing real is inf.0 / -inf.0: EXP, EXPT ((expt 0 -1) too), +,
+  -, *, / (the sign of the exact result), ATOF and READ of 1e999 (cases
+  17, 60, 133); an exponent below the range reads 0.0;
+- the printer spells them inf.0 / -inf.0 (both products, in a list too),
+  RTOS "Infinity" / "-Infinity", FIX returns the infinity;
+- comparisons, VL-INFP, (* 2 inf), (/ 1 inf) work on them;
+- case 14, (expt -8.0 (/ 1.0 3)): an AutoLISP error ("EXPT result is
+  undefined for -8.0^0.333333333333333.") instead of the host's complex
+  number type error -- AutoCAD's answer; BricsCAD's NaN is below.
+Portable: AUTOLISP-INFINITY / AUTOLISP-INFINITY-P (reader package) use
+SBCL's, CCL's and ECL's own constants; the host's floating-point-overflow
+is caught where it arises, no trap is masked.
+Tests: ieee-infinities-are-values (numeric-edge-catalogue-tests.lisp, 108
+checks over strict / autocad-2022 / bricscad-v25 / -v27). Spec:
+Compatibility of EXP, EXPT, ATOF, READ, FIX, RTOS, +, -, *, /.
+
+Left in item 1: NaN. inf - inf, (* inf 0), and BricsCAD's (expt -8.0
+1/3) give a NaN on BricsCAD, printed -nan(ind).0 on Windows and nan.0 on
+macOS (catalogue case 14): a platform-dependent spelling, and NaN
+semantics (=, equal, every operation) to decide -- still an error in
+clautolisp. Then item 2.

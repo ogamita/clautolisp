@@ -113,6 +113,15 @@
 (defun autolisp-dialect-default-file-encoding (dialect)
   (clautolisp.autolisp-reader.internal::autolisp-dialect-default-file-encoding dialect))
 
+(defun autolisp-infinity (&optional negativep)
+  "The double-float infinity, negative when NEGATIVEP: what an overflowing real
+is on the products (inf.0 / -inf.0)."
+  (clautolisp.autolisp-reader.internal:autolisp-infinity negativep))
+
+(defun autolisp-infinity-p (object)
+  "True when OBJECT is a double-float infinity."
+  (clautolisp.autolisp-reader.internal:autolisp-infinity-p object))
+
 (defun find-autolisp-dialect (name)
   (clautolisp.autolisp-reader.internal::find-autolisp-dialect name))
 

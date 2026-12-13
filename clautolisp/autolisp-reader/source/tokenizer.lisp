@@ -163,10 +163,48 @@ into LF, and keeps a lone CR for SCAN-STRING-LITERAL to decide on."
        (exponent-part-valid-p lexeme exp-pos))
       (t nil))))
 
+;;; IEEE infinities (deferred-error-catalogue-strings-numbers, lot B): a real
+;;; that overflows is inf.0 / -inf.0 on AutoCAD 2022 and BricsCAD V25 / V26 /
+;;; V27 -- (exp 1000), (atof "1e999"), (read "1e999") -- not an error.
+
+(defun autolisp-infinity (&optional negativep)
+  "The double-float infinity, negative when NEGATIVEP."
+  (if negativep
+      #+sbcl sb-ext:double-float-negative-infinity
+      #+ccl ccl::double-float-negative-infinity
+      #+ecl ext:double-float-negative-infinity
+      #-(or sbcl ccl ecl) (error "No double-float infinity on this implementation.")
+      #+sbcl sb-ext:double-float-positive-infinity
+      #+ccl ccl::double-float-positive-infinity
+      #+ecl ext:double-float-positive-infinity
+      #-(or sbcl ccl ecl) (error "No double-float infinity on this implementation.")))
+
+(defun autolisp-infinity-p (object)
+  "True when OBJECT is a double-float infinity."
+  (and (typep object 'double-float)
+       (or (= object (autolisp-infinity nil))
+           (= object (autolisp-infinity t)))))
+
+(defun %overflowed-real-lexeme (lexeme)
+  "The value of the real LEXEME the host could not represent: an infinity of
+the mantissa's sign when its exponent is positive, 0.0 when it is negative."
+  (let* ((negativep (and (plusp (length lexeme)) (char= #\- (char lexeme 0))))
+         (marker (position-if (lambda (c) (find c "eEdD")) lexeme))
+         (exponent-negative-p (and marker
+                                   (< (1+ marker) (length lexeme))
+                                   (char= #\- (char lexeme (1+ marker))))))
+    (if exponent-negative-p
+        (if negativep -0.0d0 0.0d0)
+        (autolisp-infinity negativep))))
+
 (defun parse-real-lexeme (lexeme)
-  (with-safe-io-syntax ()
-    (let ((value (read-from-string lexeme)))
-      (coerce value 'double-float))))
+  (handler-case
+      (with-safe-io-syntax ()
+        (let ((value (read-from-string lexeme)))
+          (coerce value 'double-float)))
+    ;; SBCL: a reader-impossible-number error, CCL: impossible-number, ECL:
+    ;; floating-point-overflow -- the real is out of the double range.
+    (error () (%overflowed-real-lexeme lexeme))))
 
 (defun make-span (options start-line start-column end-line end-column)
   (make-source-span

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.70 / alfe 2.4.70 /
-read-autolisp 2.4.70). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.71 / alfe 2.4.71 /
+read-autolisp 2.4.71). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -216,6 +216,9 @@ action still running at the deadline ends the run with exit status 75
 subclass's required groups after the entity's own subclass marker, as
 the products do: ATTDEF / ATTRIB everywhere, ARC under the BricsCAD
 dialects.
+2.4.71: a real that overflows is the infinity =inf.0= / =-inf.0=, as on
+AutoCAD and BricsCAD -- =(exp 1000)=, =(atof "1e999")=, =(read "1e999")=,
+=(* 1e300 1e300)= -- instead of an error; =rtos= spells it =Infinity=.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
