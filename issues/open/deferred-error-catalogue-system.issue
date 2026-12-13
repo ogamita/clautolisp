@@ -27,7 +27,7 @@ rules of section 7 of the parent ticket, which pjb is revising in
 | 335 | =(getvar nil)= | error | nil | error, both dialects |
 | 213, 214 | =(boundp 1)= and another non-symbol | see catalogue | | error |
 | 227 | =(function undefined-fn)= | the symbol | error | the symbol, both dialects |
-| 228 | =(vl-acad-defun 'undefined-fn)= | 2095 | T | error: clautolisp wants 2 arguments |
+| 228 | =(vl-acad-defun 'undefined-fn)= | 2095 | T | T since 2.4.81 (one argument) |
 | 260 | vl-bt return value | nil | a value | to measure |
 | 415, 416, 427, 442 | vlax-property-available-p etc. without COM (accoreconsole) | error | nil | not meaningful: accoreconsole has no COM |
 | 486, 488, 490, 491 | vl-registry-read bad root, startapp nil, vl-bb-ref nil, vl-doc-ref nil | error | nil | to measure |
@@ -62,3 +62,21 @@ new_dialog, never started, closed by term_dialog; V25 and V27 identical):
 
 Left: the other rows above (217, 335, 213/214, 227, 228, 260, 486-504),
 per dialect under the section 7 rules.
+
+* Progress (2026-12-13, clautolisp 2.4.81)
+
+Case 228 done: vl-acad-defun / vl-acad-undefun take ONE argument, as
+documented; clautolisp required two, so every documented call was an
+error. Measured on BricsCAD V27.1.07 en_US: a symbol (defined or not), a
+string and nil -> T, a number -> nil, zero or two arguments -> "too few /
+too many arguments"; the function stays callable. clautolisp answers T
+under every dialect (AutoCAD 2022's 2095 is the per-dialect question).
+Test vl-acad-defun-takes-one-name; vl-stub-family-returns-true now calls
+them with one argument. Spec: Compatibility of both.
+
+The clautolisp column of the other rows is in the catalogue
+(probes/error-processing/results/catalogue-divergences.org): 217, 335,
+488, 490, 491 error where BricsCAD answers nil and AutoCAD errors; 486,
+498, 504 nil where BricsCAD answers nil / "x" / ""; 260 nil (AutoCAD) where
+BricsCAD returns the call stack; 227 the symbol (AutoCAD) where BricsCAD
+errors. All per dialect: they wait for the section 7 rules.

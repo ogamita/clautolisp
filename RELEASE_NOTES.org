@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.80 / alfe 2.4.80 /
-read-autolisp 2.4.80). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.81 / alfe 2.4.81 /
+read-autolisp 2.4.81). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -257,6 +257,9 @@ BricsCAD: =(command "LINE" ...)= draws nothing and says so; write
 =tblsearch= / =tblnext= table name other than the nine symbol tables
 are errors. =textbox= without a 40 group uses TEXTSIZE as the height,
 and =entmod= returns the list it was given.
+2.4.81: =vl-acad-defun= and =vl-acad-undefun= take the one function name
+Autodesk documents (they required a second argument) and return T, as
+BricsCAD V27 does.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

@@ -6619,8 +6619,8 @@ representative call (complete-unit-tests.issue coverage backfill)."
 integer; the stub returns T — value-promotion is tracked in
 deferred-stubbed-functions.issue, so this pins current behaviour."
   (reset-autolisp-symbol-table)
-  (dolist (form '("(vl-acad-defun 'foo 1)"
-                  "(vl-acad-undefun 'foo 1)"
+  (dolist (form '("(vl-acad-defun 'foo)"
+                  "(vl-acad-undefun 'foo)"
                   "(vl-hidepromptmenu)"
                   "(vl-showpromptmenu)"))
     (is (string= "T" (autolisp-symbol-name

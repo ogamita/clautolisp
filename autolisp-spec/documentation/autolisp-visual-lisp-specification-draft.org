@@ -71368,6 +71368,9 @@ Exposes the designated function to external ObjectARX callers.
 - Autodesk documents this as useful for non-`c:` functions that should be callable from external ObjectARX applications.
 - This is part of the host integration boundary rather than portable core language semantics.
 
+*** Compatibility
+One argument, as documented: zero or two arguments are "too few / too many arguments". A symbol -- naming a defined function or not --, a string and nil give T on BricsCAD V27.1.07 en_US, a number nil, and the function stays callable (measured 2026-12-13). AutoCAD 2022 answered 2095 for `(vl-acad-defun 'undefined-function)` (error-processing catalogue case 228, 2026-11-03): the documented integer. clautolisp answers BricsCAD's T under every dialect (deferred-error-catalogue-system); since 2.4.81 it takes the one argument (it required two).
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - AutoCAD 2022: verified present as a SUBR by runtime probe 2026-08-09.
@@ -71408,6 +71411,9 @@ Removes external visibility of the designated function.
 
 *** Notes
 - Autodesk documents use on `c:` functions and functions previously exposed with `vl-acad-defun`.
+
+*** Compatibility
+One argument, as documented: zero or two arguments are "too few / too many arguments". A symbol -- naming a defined function or not --, a string and nil give T on BricsCAD V27.1.07 en_US, a number nil, and the function stays callable (measured 2026-12-13). AutoCAD 2022 answered 2095 for `(vl-acad-defun 'undefined-function)` (error-processing catalogue case 228, 2026-11-03): the documented integer. clautolisp answers BricsCAD's T under every dialect (deferred-error-catalogue-system); since 2.4.81 it takes the one argument (it required two).
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).

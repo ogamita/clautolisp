@@ -12944,8 +12944,22 @@ under it. A list of strings, nil when the key is absent or empty."
       (if (eq :host-not-supported (autolisp-runtime-error-code condition))
           nil
           (error condition)))))
-(defun builtin-vl-acad-defun   (sym ns) (declare (ignore sym ns)) (autolisp-true))
-(defun builtin-vl-acad-undefun (sym ns) (declare (ignore sym ns)) (autolisp-true))
+;;; VL-ACAD-DEFUN / VL-ACAD-UNDEFUN take ONE argument, the function's name
+;;; (Autodesk documents (vl-acad-defun 'symbol)). Measured on BricsCAD
+;;; V27.1.07 en_US (2026-12-13): a symbol -- defined or not --, a string and
+;;; nil give T, a number nil, and zero or two arguments are "too few / too
+;;; many arguments"; the function stays callable. AutoCAD 2022 answered 2095
+;;; for an undefined symbol (error catalogue case 228); clautolisp answers
+;;; BricsCAD's T under every dialect (deferred-error-catalogue-system). They
+;;; used to require a second argument, so any documented call was an error.
+(defun %vl-acad-defun-name-p (object)
+  (or (null object)
+      (typep object 'autolisp-symbol)
+      (typep object 'autolisp-string)))
+(defun builtin-vl-acad-defun (sym)
+  (if (%vl-acad-defun-name-p sym) (autolisp-true) nil))
+(defun builtin-vl-acad-undefun (sym)
+  (if (%vl-acad-defun-name-p sym) (autolisp-true) nil))
 (defun builtin-vl-get-resource (name)   (declare (ignore name)) nil)
 (defun builtin-vl-getgeomextents (ename) (declare (ignore ename)) nil)
 (defun builtin-vl-hidepromptmenu  () (autolisp-true))
