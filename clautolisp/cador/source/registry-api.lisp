@@ -183,3 +183,95 @@ the store."
                    (pushnew segment subkeys :test #'string-equal))))
              registry)
             (sort subkeys #'string-lessp)))))))
+
+
+;;; --- GETCFG / SETCFG (deferred-stubbed-functions.issue) -------------------
+;;;
+;;; The products keep this data in the AppData section of their .cfg file
+;;; (AutoCAD's acad20xx.cfg), so it outlives the session. cador keeps it in
+;;; one per-user sexp file on every platform:
+;;;   CLAUTOLISP_CFG_FILE, when set;
+;;;   else, when CLAUTOLISP_REGISTRY_FILE sandboxes the registry, the file
+;;;   <registry-name>-cfg.sexp beside it, so a test run that sandboxes the
+;;;   registry never writes a real configuration either;
+;;;   else $XDG_CONFIG_HOME/clautolisp/cfg.sexp.
+
+(defvar *cador-cfg-path* nil
+  "Override for the GETCFG / SETCFG store file (tests point it at a temp
+file); NIL means the path %CFG-STORE-PATH derives.")
+
+(defvar *cador-cfg* nil
+  "The loaded configuration data: an EQUAL hash PATH -> value string; NIL
+until first use.")
+
+(defvar *cador-cfg-loaded-from* nil
+  "The path *CADOR-CFG* was loaded from -- reloaded when the effective path
+changes.")
+
+(defun %cfg-store-path ()
+  (or *cador-cfg-path*
+      (let ((override (%nonempty-getenv "CLAUTOLISP_CFG_FILE")))
+        (and override (pathname override)))
+      (let ((registry (%registry-file-override)))
+        (and registry
+             (let ((registry (pathname registry)))
+               (make-pathname :name (concatenate 'string
+                                                 (or (pathname-name registry) "registry")
+                                                 "-cfg")
+                              :type "sexp"
+                              :defaults registry))))
+      (merge-pathnames "clautolisp/cfg.sexp"
+                       (uiop:ensure-directory-pathname
+                        (or (%nonempty-getenv "XDG_CONFIG_HOME")
+                            (merge-pathnames ".config/" (user-homedir-pathname)))))))
+
+(defun %cfg-load (path)
+  "A fresh EQUAL hash of the data stored in PATH: an alist ((PATH . VALUE)
+...) of strings, read with *READ-EVAL* nil. Empty when PATH does not exist
+or does not read."
+  (let ((table (make-hash-table :test #'equal)))
+    (when (probe-file path)
+      (with-open-file (in path :direction :input :external-format :utf-8)
+        (let* ((*read-eval* nil)
+               (data (ignore-errors (read in nil nil))))
+          (when (listp data)
+            (dolist (entry data)
+              (when (and (consp entry) (stringp (car entry)) (stringp (cdr entry)))
+                (setf (gethash (car entry) table) (cdr entry))))))))
+    table))
+
+(defun %cfg ()
+  "The configuration data, loaded from the store file on first use (or after
+the effective path changed)."
+  (let ((path (%cfg-store-path)))
+    (unless (and *cador-cfg* (equal path *cador-cfg-loaded-from*))
+      (setf *cador-cfg* (%cfg-load path)
+            *cador-cfg-loaded-from* path))
+    *cador-cfg*))
+
+(defun %cfg-save (table path)
+  "Write TABLE to PATH, PRIN1, sorted for stable diffs."
+  (let ((entries '()))
+    (maphash (lambda (key value) (push (cons key value) entries)) table)
+    (ensure-directories-exist path)
+    (with-open-file (out path :direction :output :if-exists :supersede
+                              :if-does-not-exist :create :external-format :utf-8)
+      (with-standard-io-syntax
+        (let ((*print-readably* nil) (*print-pretty* t))
+          (prin1 (sort entries #'string< :key #'car) out)))
+      (terpri out))
+    path))
+
+(defmethod host-cfg-read ((host cador) path)
+  (values (gethash path (%cfg))))
+
+(defmethod host-cfg-write ((host cador) path value)
+  ;; Re-read the file first, so a value another session stored since this
+  ;; one loaded it is kept.
+  (let* ((store (%cfg-store-path))
+         (table (%cfg-load store)))
+    (setf (gethash path table) value)
+    (%cfg-save table store)
+    (setf *cador-cfg* table
+          *cador-cfg-loaded-from* store)
+    value))

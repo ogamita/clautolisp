@@ -12770,13 +12770,6 @@ ProbeLayout -- BricsCAD V25 / V26 in TAB order, the new one last."
 
 ;;; ---- Session-state M5 (record-only registry / cfg) ----
 
-(defparameter *acad-cfg* (make-hash-table :test 'equal)
-  "In-memory session-table backing GETCFG / SETCFG. Keyed by the
-full ACAD-style path string; values are autolisp-strings.
-Survives only for the running process — see
-deferred-stubbed-functions.issue § GETCFG/SETCFG for the file-
-backed persistent upgrade path.")
-
 (defun %registry-value->autolisp (stored &optional
                                            (product (ignore-errors
                                                      (clautolisp.autolisp-reader:autolisp-dialect-product
@@ -12846,22 +12839,25 @@ under it. A list of strings, nil when the key is absent or empty."
     (mapcar #'make-autolisp-string names)))
 
 (defun builtin-getcfg (path)
-  ;; (getcfg path) — read a value from the AppData section.
-  ;; Returns the autolisp-string value or NIL.
-  (let* ((k (autolisp-string-value (require-string path "GETCFG"))))
-    (or (gethash k *acad-cfg*) nil)))
+  "(getcfg path) -- the string SETCFG stored at PATH, or nil. The host
+keeps the values (HOST-CFG-READ): cador in a per-user file, so they
+survive the session as they do in the product's .cfg file."
+  (let* ((k (autolisp-string-value (require-string path "GETCFG")))
+         (stored (host-cfg-read (current-evaluation-host) k)))
+    (and stored (make-autolisp-string stored))))
 
 (defun builtin-setcfg (path value)
   ;; (setcfg path value) — write a value into AppData. Returns
   ;; the new value on success. AutoCAD only writes under its AppData section:
   ;; (setcfg "NoSuchSection/x" "v") is nil there, while BricsCAD stores it
   ;; (sunset campaign B8, probe-host-fns.lsp, 2026-11-16).
+  ;; The host keeps the value (HOST-CFG-WRITE): cador in a per-user file.
   (let* ((k (autolisp-string-value (require-string path "SETCFG")))
          (v (require-string value "SETCFG")))
     (if (and (not (%bricscad-product-p))
              (not (and (>= (length k) 8) (string-equal "AppData/" k :end2 8))))
         nil
-        (progn (setf (gethash k *acad-cfg*) v)
+        (progn (host-cfg-write (current-evaluation-host) k (autolisp-string-value v))
                v))))
 
 ;;; --- ARXLOAD / ARXUNLOAD, VL-VBALOAD / VL-VBARUN --------------------------

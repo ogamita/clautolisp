@@ -233,6 +233,12 @@ when the file cannot be read."))
 (defgeneric host-registry-delete (host key value-name) (:documentation "With VALUE-NAME, delete that value under KEY; with NIL, delete the whole KEY and its values. Returns true when something was deleted."))
 (defgeneric host-registry-descendents (host key value-names-p) (:documentation "With VALUE-NAMES-P, the value names stored under KEY; otherwise KEY's immediate sub-key names. A list of strings, or NIL."))
 
+;; Configuration data (GETCFG / SETCFG: the AppData section of the
+;; product's .cfg file). The default methods keep the values for the
+;; running process; cador keeps them in a per-user file.
+(defgeneric host-cfg-read (host path) (:documentation "Return the string SETCFG stored at the configuration PATH (\"AppData/app/.../name\"), or NIL when nothing is stored there."))
+(defgeneric host-cfg-write (host path value) (:documentation "Store the string VALUE at the configuration PATH, replacing any earlier value. Returns VALUE."))
+
 (defgeneric host-layout-names (host)
   (:documentation "The drawing's PAPER-SPACE layout names in tab order (never \"Model\"), or NIL."))
 (defmethod host-layout-names (host)
@@ -361,6 +367,12 @@ when the file cannot be read."))
 (defmethod host-registry-write ((host host) key value-name value) (declare (ignore key value-name value)) (signal-host-not-supported host 'registry-write))
 (defmethod host-registry-delete ((host host) key value-name) (declare (ignore key value-name)) (signal-host-not-supported host 'registry-delete))
 (defmethod host-registry-descendents ((host host) key value-names-p) (declare (ignore key value-names-p)) (signal-host-not-supported host 'registry-descendents))
+(defvar *session-cfg* (make-hash-table :test 'equal)
+  "The configuration data of a host that does not store it itself: PATH
+string -> value string, for the running process only (HOST-CFG-READ /
+HOST-CFG-WRITE's default methods).")
+(defmethod host-cfg-read ((host host) path) (values (gethash path *session-cfg*)))
+(defmethod host-cfg-write ((host host) path value) (setf (gethash path *session-cfg*) value))
 (defmethod host-command ((host host) arguments)           (declare (ignore arguments)) (signal-host-not-supported host 'command))
 (defmethod host-command-log ((host host))                 (signal-host-not-supported host 'command-log))
 (defmethod host-prompt    ((host host) string)            (declare (ignore string)) (signal-host-not-supported host 'prompt))

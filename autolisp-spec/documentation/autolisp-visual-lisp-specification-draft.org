@@ -11230,6 +11230,16 @@ None.
 - [getcfg (AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-D8D46A8C-82DF-4193-A1B7-3DC3CAC70650.htm)
 - Status: documented (Phase 3 body fill).
 
+*** clautolisp
+/clautolisp implementation deviation -- not part of the normative
+specification above./
+
+The values =setcfg= stores (and =getcfg= reads) outlive the session, as they do in the product's
+=.cfg= file: clautolisp keeps them in one per-user file on every platform,
+=$XDG_CONFIG_HOME/clautolisp/cfg.sexp= (=~/.config/clautolisp/cfg.sexp=), or
+the file named by =$CLAUTOLISP_CFG_FILE=. =getcfg= reads that file. Until
+2.4.89 they lasted only as long as the process.
+
 #+LATEX: \newpage
 
 ** Function Entry: SETCFG
@@ -11268,6 +11278,16 @@ Writes to the AutoCAD configuration file.
 *** Source Notes
 - [setcfg (AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-8BABF3B0-C8E1-49C9-A367-9823211C1F6B.htm)
 - Status: documented (Phase 3 body fill).
+
+*** clautolisp
+/clautolisp implementation deviation -- not part of the normative
+specification above./
+
+The values =setcfg= stores outlive the session, as they do in the product's
+=.cfg= file: clautolisp keeps them in one per-user file on every platform,
+=$XDG_CONFIG_HOME/clautolisp/cfg.sexp= (=~/.config/clautolisp/cfg.sexp=), or
+the file named by =$CLAUTOLISP_CFG_FILE=. =getcfg= reads that file. Until
+2.4.89 they lasted only as long as the process.
 
 #+LATEX: \newpage
 

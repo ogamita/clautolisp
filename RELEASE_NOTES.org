@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.87 / alfe 2.4.87 /
-read-autolisp 2.4.87). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.89 / alfe 2.4.89 /
+read-autolisp 2.4.89). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -286,6 +286,9 @@ crash-reporter child still holds for a moment is waited for, up to 15 s.
 2.4.87: =vl-exit-with-error= outside a VLX ends the top-level evaluation
 without calling =*error*= in every dialect, =--clautolisp= and =--lax=
 included, since AutoCAD and BricsCAD agree.
+2.4.89: =getcfg= and =setcfg= values outlive the session, as in the
+product's =.cfg= file: they are kept in =$XDG_CONFIG_HOME/clautolisp/cfg.sexp=,
+or the file =$CLAUTOLISP_CFG_FILE= names (user manual, /Environment variables/).
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

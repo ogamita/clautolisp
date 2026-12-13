@@ -188,6 +188,7 @@
                 #:host-command-log
                 #:host-registry-read #:host-registry-write
                 #:host-registry-delete #:host-registry-descendents
+                #:host-cfg-read #:host-cfg-write
                 #:host-prompt
                 #:host-initget
                 #:host-getstring

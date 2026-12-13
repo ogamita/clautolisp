@@ -6495,9 +6495,10 @@ descendents, delete, and persistence across a fresh store load."
         (is (s= "1" (run-al "(vl-registry-read \"HKCU\\\\Soft\\\\App\\\\Sub1\" \"x\")")))))))
 
 (test m5-getcfg-setcfg-roundtrip
-  "SETCFG / GETCFG round-trip through the session table."
+  "SETCFG / GETCFG round-trip through the session table of a host that
+does not store configuration data itself (nihil)."
   (reset-autolisp-symbol-table)
-  (clrhash clautolisp.autolisp-builtins-core::*acad-cfg*)
+  (clrhash clautolisp.autolisp-host:*session-cfg*)
   (let ((written (run-autolisp-string
                   "(setcfg \"AppData/test\" \"hello\")"
                   :setup-fn #'install-core-into)))
@@ -6509,7 +6510,58 @@ descendents, delete, and persistence across a fresh store load."
     (is (string= "hello" (autolisp-string-value read-back))))
   (is (null (run-autolisp-string "(getcfg \"AppData/missing\")"
                                  :setup-fn #'install-core-into)))
-  (clrhash clautolisp.autolisp-builtins-core::*acad-cfg*))
+  (clrhash clautolisp.autolisp-host:*session-cfg*))
+
+(test getcfg-setcfg-persist-in-cador-cfg-file
+  "Under cador, SETCFG writes the per-user configuration file and GETCFG
+reads it back after the in-memory copy is dropped, as a new session would
+(deferred-stubbed-functions.issue). A value another session wrote to the
+file meanwhile is kept by the next SETCFG; a file that does not read gives
+no value rather than an error."
+  (reset-autolisp-symbol-table)
+  (uiop:with-temporary-file (:pathname path :type "sexp")
+    (let ((clautolisp.cador::*cador-cfg-path* path)
+          (clautolisp.cador::*cador-cfg* nil))
+      (flet ((cfg-run (form) (run-autolisp-string
+                              form :setup-fn #'%install-cador-and-core))
+             (cfg-s= (expect v) (and (typep v 'autolisp-string)
+                                     (string= expect (autolisp-string-value v)))))
+        (is (cfg-s= "8" (cfg-run "(setcfg \"AppData/ArchStuff/WallThk\" \"8\")")))
+        (is (cfg-s= "8" (cfg-run "(getcfg \"AppData/ArchStuff/WallThk\")")))
+        ;; a new session: nothing in memory, the file is read again
+        (setf clautolisp.cador::*cador-cfg* nil)
+        (is (cfg-s= "8" (cfg-run "(getcfg \"AppData/ArchStuff/WallThk\")")))
+        (is (null (cfg-run "(getcfg \"AppData/ArchStuff/Missing\")")))
+        ;; another session adds a value to the file; this one's next SETCFG keeps it
+        (with-open-file (out path :direction :output :if-exists :supersede
+                                  :external-format :utf-8)
+          (prin1 '(("AppData/ArchStuff/WallThk" . "8")
+                   ("AppData/Other/Key" . "elsewhere"))
+                 out))
+        (cfg-run "(setcfg \"AppData/ArchStuff/Depth\" \"3\")")
+        (setf clautolisp.cador::*cador-cfg* nil)
+        (is (cfg-s= "elsewhere" (cfg-run "(getcfg \"AppData/Other/Key\")")))
+        (is (cfg-s= "3" (cfg-run "(getcfg \"AppData/ArchStuff/Depth\")")))
+        ;; not a value of the AppData section under AutoCAD: nothing written
+        (is (null (cfg-run "(setcfg \"NoSuchSection/x\" \"v\")")))
+        ;; an unreadable file: no value, no error
+        (with-open-file (out path :direction :output :if-exists :supersede)
+          (write-string "((\"AppData/ArchStuff/WallThk\" . " out))
+        (setf clautolisp.cador::*cador-cfg* nil)
+        (is (null (cfg-run "(getcfg \"AppData/ArchStuff/WallThk\")")))))))
+
+(test cador-cfg-file-follows-the-registry-sandbox
+  "With no CLAUTOLISP_CFG_FILE, a run whose registry is sandboxed by
+CLAUTOLISP_REGISTRY_FILE keeps its configuration data beside that file, so
+a test run never writes the user's real configuration."
+  (let ((clautolisp.cador::*cador-cfg-path* nil))
+    (when (and (null (uiop:getenv "CLAUTOLISP_CFG_FILE"))
+               (clautolisp.cador::%registry-file-override))
+      (let ((registry (pathname (clautolisp.cador::%registry-file-override)))
+            (cfg (clautolisp.cador::%cfg-store-path)))
+        (is (equal (pathname-directory registry) (pathname-directory cfg)))
+        (is (string= (concatenate 'string (pathname-name registry) "-cfg")
+                     (pathname-name cfg)))))))
 
 (test m5-all-stubs-registered
   "Every M5 stub binds a callable SUBR on its AutoLISP symbol."

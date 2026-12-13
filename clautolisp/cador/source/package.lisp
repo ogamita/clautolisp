@@ -114,6 +114,7 @@
                 #:host-sysvar-access
                 #:host-registry-read #:host-registry-write
                 #:host-registry-delete #:host-registry-descendents
+                #:host-cfg-read #:host-cfg-write
                 #:host-command
                 #:host-command-log
                 #:host-prompt

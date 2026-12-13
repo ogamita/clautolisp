@@ -2729,6 +2729,11 @@ export of one would change what a run *does*.
   ~LISPSYS~ and ~TEMPPREFIX~ then read and write that file. The test suites
   set it, so they never touch a real registry; use it the same way to try
   a ~LISPSYS~ setting without changing your machine's.
+- ~$CLAUTOLISP_CFG_FILE~ :: the file where ~setcfg~ stores its values and
+  ~getcfg~ reads them, in place of ~$XDG_CONFIG_HOME/clautolisp/cfg.sexp~.
+  When it is not set but ~$CLAUTOLISP_REGISTRY_FILE~ is, the values go to
+  a ~-cfg.sexp~ file beside the registry file, so a run that sandboxes the
+  registry does not change your configuration either.
 - ~$CLAUTOLISPDEFAULTDRAWINGFORMAT~ :: initial value of the system
   variable of the same name — the file format a drawing is *written* in
   when neither the destination extension nor the drawing itself selects

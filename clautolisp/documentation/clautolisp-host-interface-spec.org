@@ -382,6 +382,22 @@ macOS defaults; =cador= emulates them with a *per-user persistent store* at
 is the concrete home of the *Registry* scope tier for =cador= (D2 §I.6). =nihil=
 signals not-supported.
 
+** 5.2 Configuration data (=getcfg= / =setcfg=)
+
+| Generic          | AutoLISP | Arguments       | Returns                |
+|------------------+----------+-----------------+------------------------|
+| =host-cfg-read=  | =getcfg= | host path       | the string, or =nil=   |
+| =host-cfg-write= | =setcfg= | host path value | value                  |
+
+PATH is the whole ="AppData/app/.../name"= string; =setcfg= has already
+refused, under the AutoCAD dialects, a path outside =AppData=. The default
+methods (=nihil= included) keep the values in =*session-cfg*=, for the running
+process. =cador= keeps them in a per-user file, as the products keep them in
+their =.cfg= file: =$CLAUTOLISP_CFG_FILE=; else, when =$CLAUTOLISP_REGISTRY_FILE=
+sandboxes the registry, =<registry-name>-cfg.sexp= beside it; else
+=$XDG_CONFIG_HOME/clautolisp/cfg.sexp=. [S: =cador/source/registry-api.lisp=,
+GETCFG / SETCFG section]
+
 * 6. Group 4 — Interaction and the console device
   :PROPERTIES:
   :CUSTOM_ID: g-interaction
