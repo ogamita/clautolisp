@@ -4734,21 +4734,23 @@ package, and doc styling)."
     (is (string= (autolisp-string-value ver)
                  (autolisp-string-value lv)))))
 
-(test m2-mem-returns-three-integers
-  "(mem) returns a list of three integers (the documented triple).
-On CCL we parse (room) output and expect non-zero used+free heap
-counts; on SBCL we only require the slot shape (the SBCL impl
-returns dynamic-space-size as USED + zero placeholders)."
+(test m2-mem-reports-and-returns-nil
+  "(mem) writes a memory report and returns nil, as Autodesk documents and
+BricsCAD V25 / V27 do (sr-probe.lsp section B, 2026-12-14). The snapshot it
+reports has a positive used and free heap on SBCL and CCL."
   (reset-autolisp-symbol-table)
-  (let ((result (run-autolisp-string "(mem)" :setup-fn #'install-core-into)))
-    (is (consp result))
-    (is (= 3 (length result)))
-    (is (every #'integerp result))
-    #+ccl
-    (let ((used (first result))
-          (free (second result)))
-      (is (plusp used) "(mem) USED slot under CCL should reflect real heap use, got ~D" used)
-      (is (plusp free) "(mem) FREE slot under CCL should reflect real heap free, got ~D" free))))
+  (let* ((result nil)
+         (output (with-output-to-string (*standard-output*)
+                   (setf result (run-autolisp-string "(mem)"
+                                                     :setup-fn #'install-core-into)))))
+    (is (null result))
+    (is (search "; clautolisp heap: " output) "~S" output)
+    (is (search "bytes used" output) "~S" output))
+  (destructuring-bind (used free reserved)
+      (clautolisp.autolisp-builtins-core::mem-statistics)
+    (is (every #'integerp (list used free reserved)))
+    #+(or sbcl ccl)
+    (progn (is (plusp used)) (is (plusp free)))))
 
 (test m2-alloc-returns-argument
   "(alloc N) returns N (Autodesk: doesn't apply)."

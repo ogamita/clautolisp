@@ -132,18 +132,6 @@ markers — keep it sorted by function name):
     string) or group 40 (height). Currently we default to ""
     and 1.0 — but Autodesk may raise an error instead. Probe.
 
-== MEM (M2) ==
-
-  * Triple layout: Autodesk's docs say "approximate values" but
-    don't lock the slot order or units. We assume
-    (used free reserved) in bytes — but BricsCAD V26 might use
-    (used reserved free) or units of kilobytes. Probe needed.
-
-  * Static / stack accounting. CCL's room output includes Stacks
-    and Static rows; we only consume the Lisp Heap row. Should
-    they fold into one of the three slots? Currently neither
-    appears in our triple.
-
 == Entity COM properties and the block walk (vla-entity-property-bridge) ==
 
 Carried over when vla-entity-property-bridge was closed (2026-09-26).
@@ -238,6 +226,12 @@ function; keep the same wording style (one paragraph per
 uncertainty).
 
 == Resolved ==
+
+  * MEM: resolved 2026-12-14. Autodesk documents that (mem) returns nil,
+    the statistics going to the command line, and BricsCAD V25.2 / V27.1
+    Windows return nil (sr-probe.lsp section B). The triple's slot order
+    and units were questions about a value no CAD returns: clautolisp
+    2.4.94 prints a one-line heap report and returns nil.
 
   * >= / <= on nil and a symbol, a list or T (comparison-operators-vendor-
     semantics): resolved 2026-12-14 by sr-probe.lsp section A on BricsCAD

@@ -11111,37 +11111,35 @@ the caller can fall back to a placeholder triple)."
              (list used free (or reserved-bytes 0))))))
     (error () nil)))
 
-(defun builtin-mem ()
-  ;; (mem) -> list of three integers: (used free reserved).
-  ;; Autodesk's contract is "approximate values describing the
-  ;; running image's allocation state". We surface the dynamic
-  ;; heap snapshot:
-  ;;
-  ;;   - SBCL: dynamic-space-size as USED (size, not actual usage;
-  ;;     SBCL has no portable cheap "currently consed bytes"
-  ;;     accessor). FREE and RESERVED stay 0.
-  ;;
-  ;;   - CCL: parse (room) output for the Lisp Heap row's USED /
-  ;;     FREE byte counts and the `reserved for heap expansion'
-  ;;     MB value. Falls back to the 0-triple on parse failure.
-  ;;
-  ;; Stub-quality but always returns a valid triple of integers.
-  ;;
-  ;;; SPEC-UNCERTAIN: slot order (used/free/reserved vs another
-  ;;;   permutation), units (bytes vs kilobytes), and whether
-  ;;;   the Stacks / Static rows should fold into one of the
-  ;;;   three slots. Probes queued in deferred-spec-research.issue
-  ;;;   § MEM.
+(defun mem-statistics ()
+  "The heap snapshot (MEM) reports, as (USED FREE RESERVED) in bytes:
+  - SBCL: the dynamic space's bytes in use and the rest of its size;
+  - CCL: the (room) Lisp Heap row's used / free bytes and the MB reserved
+    for heap expansion;
+  (0 0 0) when the implementation gives nothing."
   (let ((triple
           #+ccl  (ccl-room-mem-triple)
-          #+sbcl (let ((used (or (ignore-errors (sb-ext:dynamic-space-size))
-                                 0)))
-                   (list used 0 0))
+          #+sbcl (let* ((size (or (ignore-errors (sb-ext:dynamic-space-size)) 0))
+                        (used (or (ignore-errors (sb-kernel:dynamic-usage)) 0)))
+                   (list used (max 0 (- size used)) 0))
           #-(or sbcl ccl) nil))
-    (cond
-      ((and triple (= 3 (length triple)) (every #'integerp triple))
-       triple)
-      (t (list 0 0 0)))))
+    (if (and triple (= 3 (length triple)) (every #'integerp triple))
+        triple
+        (list 0 0 0))))
+
+(defun builtin-mem ()
+  ;; (mem) writes a memory report and returns nil -- Autodesk's reference
+  ;; ("Always returns nil. The statistics are written to the command
+  ;; line") and BricsCAD V25.2 / V27.1 Windows (sr-probe.lsp section B,
+  ;; 2026-12-14: (mem) => nil). The report's content is the
+  ;; implementation's: clautolisp's heap, in AutoCAD's "; " comment style.
+  ;; It used to return a (used free reserved) triple, which no CAD does.
+  (destructuring-bind (used free reserved) (mem-statistics)
+    (%write-output-text
+     (format nil "~&; clautolisp heap: ~:D bytes used, ~:D free~@[, ~:D reserved~]~%"
+             used free (and (plusp reserved) reserved))
+     *standard-output* "MEM" nil))
+  nil)
 
 (defun builtin-alloc (size)
   ;; (alloc N) -> N. Autodesk's contract: "doesn't apply to

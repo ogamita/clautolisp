@@ -11865,12 +11865,15 @@ Writes a multi-line memory report to the AutoCAD command line.
 
 *** Availability
 - AutoCAD 2026: documented.
-- BricsCAD V26: presumed compatible (the report content is implementation-defined).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- BricsCAD V25 / V27: measured -- ~(mem)~ returns ~nil~ (V25.2 fr_FR, V27.1 en_US / fr_FR, Windows; sr-probe.lsp section B, 2026-12-14). The report's content is implementation-defined.
+- Status: AutoCAD documented; BricsCAD measured.
 
 *** Source Notes
 - [mem (AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-F4AEB953-2117-4BF2-8056-EA1384AC3FFF.htm)
 - Status: documented (Phase 3 body fill).
+
+*** clautolisp
+~(mem)~ writes one line about the Lisp heap of the image it runs in -- =; clautolisp heap: N bytes used, M free= -- and returns ~nil~ in every dialect (since 2.4.94; before, it returned a =(used free reserved)= list, which no CAD does).
 
 #+LATEX: \newpage
 
