@@ -290,6 +290,8 @@
    #:*com-objects-wrap-hook*
    #:without-builtin-layer-hooks
    #:set-autolisp-errno
+   #:set-autolisp-errno-for-error
+   #:split-line-ending-suffix
    #:autolisp-exit-status
    #:set-autolisp-exit-status
    #:namespace-binding-cell

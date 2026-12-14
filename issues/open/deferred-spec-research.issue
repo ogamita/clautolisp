@@ -278,14 +278,16 @@ ENCODING-REPLACEMENT-TEXT):
   still the low byte?
 - MEASURED 2026-12-14 (sr-probe.lsp section D, V25.2 / V27.1 Windows): the
   best-fit / escape split is the VERSION's -- V25 best-fits, V27 escapes,
-  both writing windows-1252 (CR LF, see deferred-windows-text-files-crlf).
+  both writing windows-1252 (CR LF: done in 2.4.99, closed
+  deferred-windows-text-files-crlf).
   Implemented in clautolisp 2.4.98 (feature row from V27, the default write
   and read, best-fit character codes). Still: V26 on Windows, V25 on macOS,
   BricsCAD on Linux.
-- ERRNO after a caught type error: on V27 the ten type errors of section A
-  (vl-catch-all-apply) left ERRNO 0 at section F; clautolisp sets 4. Probe
-  directly (setvar ERRNO 0, a caught (>= 'a nil), getvar ERRNO) before
-  changing the mapping.
+- RESOLVED 2026-12-14 (errno-eol-probe.lsp section G, V25.2 / V27.1
+  Windows): ERRNO stays 0 after every caught error and after an OPEN /
+  FINDFILE miss, and a success never clears it. clautolisp 2.4.99 does the
+  same under the BricsCAD dialects. Still: AutoCAD's ERRNO after a caught
+  error (clautolisp keeps 4 for a type error, 1 for (exit) / (error)).
 - Windows best fit on characters outside Latin-with-diacritic: measured
   2026-12-14, Greek alpha -> a, Cyrillic zhe, the fi ligature and CJK ->
   "?" (V25). clautolisp strips a Latin diacritic, maps alpha, and otherwise

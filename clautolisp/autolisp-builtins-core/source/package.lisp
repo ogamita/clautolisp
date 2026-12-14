@@ -30,6 +30,7 @@
                 #:autolisp-current-directory
                 #:autolisp-load-file
                 #:set-autolisp-errno
+                #:set-autolisp-errno-for-error
                 #:autolisp-exit-status
                 #:set-autolisp-exit-status
                 #:autolisp-support-paths

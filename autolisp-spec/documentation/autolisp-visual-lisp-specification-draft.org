@@ -7432,6 +7432,46 @@ The third argument to ~open~ accepts a small documented vocabulary. Implementati
 
 Hosts derived from the BricsCAD codebase additionally accept the C-style ~ccs=NAME~ syntax embedded in the second (mode) argument, e.g. ~(open path "r,ccs=UTF-8")~. The clautolisp ~bricscad-v26~ dialect honours this through the existing ~open-ccs-mode-p~ knob; the ~strict~ and ~autocad-2026~ dialects do not.
 
+*** Line endings
+BricsCAD V25.2 fr_FR and V27.1 en_US on Windows (errno-eol-probe.lsp
+sections I and J, 2026-12-14; identical results, with ~"r"~ as with
+~"r,ccs=UTF-8"~) read and write a text file through the C runtime's text
+mode:
+
+| file bytes            | ~read-char~ codes   | ~read-line~ lines    |
+|-----------------------+---------------------+----------------------|
+| a CR LF b CR LF       | 97 10 98 10         | "a" "b"              |
+| a LF b LF             | 97 10 98 10         | "a" "b"              |
+| a CR b CR             | 97 13 98 13         | "a"                  |
+| a CR CR LF b          | 97 13 10 98         | "a" "b"              |
+| a LF b CR LF c CR d   | 97 10 98 10 99 13 100 | "a" "b" "c"        |
+
+CR LF and a lone LF end a line; a lone CR is an ordinary character for
+~read-char~, but ~read-line~ ends the line it returns at its first CR. On
+output, ~write-line~, ~princ~ / ~print~ of a newline and ~write-char 10~ write
+CR LF, ~write-char 13~ a lone CR (also on ~"a"~, and after the BOM of
+~"w,ccs=UTF-8"~). AutoCAD is unmeasured.
+
+**** clautolisp
+/clautolisp implementation deviation -- not part of the normative
+specification above./ The line-ending convention goes with the encoding: a
+suffix on the encoding name forces it, wherever an encoding is named (the
+third argument, ~,ccs=~, ~*AUTOLISP-FILE-ENCODING*~, ~-E~):
+
+- ~-unix~ / ~-lf~: a line ends at LF; a CR is an ordinary character;
+- ~-dos~ / ~-crlf~: a line ends at CR LF only; a lone CR or LF is an
+  ordinary character;
+- ~-mac~ / ~-cr~: a line ends at CR only; a LF is an ordinary character.
+
+~read-char~ gives 10 for a line end and its own code for any other CR or LF;
+~read-line~ splits at line ends only; a newline is written as the line end.
+Without a suffix, a vendor dialect does what its product does on its
+platform -- the text mode above for AutoCAD and BricsCAD on Windows (the
+first-CR cut of ~read-line~ for BricsCAD only), LF for ~bricscad-mac~ /
+~bricscad-linux~ -- and ~clautolisp~, ~strict~ and ~lax~ follow the running
+system: CR LF on Windows, LF elsewhere. The binary modes translate nothing.
+Since 2.4.99.
+
 *** Per-Dialect Defaults
 clautolisp resolves the absent third argument of ~open~ — and the absent ~:external-format~ keyword on ~load~ — using the active dialect descriptor:
 
@@ -8932,7 +8972,7 @@ to its code page; BricsCAD V26 keeps the character and escapes it on output.
 BricsCAD V25.2 fr_FR and V27.1 en_US / fr_FR, on one Windows machine
 (sr-probe.lsp section D, 2026-12-14), wrote =(write-line "<c>" f)= for nine
 characters: both write windows-1252 (=€= as 128, CR LF line ends); for a
-character it lacks V25 best-fits (=ā= and =α= as =a=, =ж=, =ﬁ=, =中= as
+character it lacks V25 best-fits (=ā= and =α= as =a=, =ж=, =ﬁ=, U+4E2D as
 =?=) and V27 escapes (=\U+0436=, =\U+0101=, ...). The split is the
 version's, not the platform's. In both, the string keeps the character, and
 =vl-string->list= gives the code of its best fit (=ā=, =α=: 97) or its
@@ -9676,6 +9716,18 @@ list (~entget~, ~entmake~, ~entmod~, ~entsel~, ~findfile~, ~load~,
 the `entdel` / `entupd` / `entlast` / `entnext` family -- do not
 touch `ERRNO` because Autodesk's documentation does not specify a
 behaviour for them.
+
+BricsCAD sets `ERRNO` far less. On V25.2 fr_FR and V27.1 en_US Windows
+(errno-eol-probe.lsp, 2026-12-14; `ERRNO` set to 0, or 7, before each case):
+it stays 0 after every error ~vl-catch-all-apply~ caught -- argument types,
+~(/ 1 0)~, an undefined function, ~(exit)~, ~(error "x")~, a refused
+~setvar~ -- and after ~open~ and ~findfile~ of a missing file; a 7 survives
+successful ~car~, ~entmake~, ~entget~, ~open~, ~findfile~, ~tblsearch~,
+~ssget~, ~setvar~ and ~write-line~. clautolisp's BricsCAD dialects do the
+same: a caught or handled error leaves `ERRNO`, ~open~ / ~findfile~ /
+~findtrustedfile~ (the last unmeasured) leave it on a miss, and a success
+never clears it. The ~entmake~ codes measured on BricsCAD stay (1 for a
+table record without a name). Since 2.4.99.
 
 ** Source Notes for the ERRNO table
 - [Error Codes Reference (AutoLISP)](https://help.autodesk.com/cloudhelp/2015/ENU/AutoCAD-AutoLISP/files/GUID-97327347-2A13-4CBC-BDBF-979C7F1CABD5.htm)

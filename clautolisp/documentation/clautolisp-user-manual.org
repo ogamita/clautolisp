@@ -2122,6 +2122,38 @@ no probing:
                              encoding cannot decode/ below. Surfaced as
                              ~*AUTOLISP-ENCODING-REPLACEMENT-IN*~.
 
+*** Line endings
+
+The line ending of a text file goes with its encoding. An encoding name may
+end with a suffix that forces one -- ~"UTF-8-dos"~, ~"cp1252-unix"~ -- as the
+third argument of ~open~, in ~,ccs=~, in ~*AUTOLISP-FILE-ENCODING*~ or in
+~-E~:
+
+| suffix           | a line ends at | read as an ordinary character | ~\n~ written as |
+|------------------+----------------+-------------------------------+-----------------|
+| ~-unix~, ~-lf~   | LF             | CR (13)                       | LF              |
+| ~-dos~, ~-crlf~  | CR LF          | a lone CR (13), a lone LF (10) | CR LF           |
+| ~-mac~, ~-cr~    | CR             | LF (10)                       | CR              |
+
+~read-line~ splits at line ends only; ~read-char~ gives 10 for a line end,
+whatever its bytes, and its own code for any other CR or LF; ~write-char 13~
+writes a CR. The binary modes (~"rb"~, ~"wb"~, ~"ab"~) translate nothing.
+
+With no suffix the dialect decides, doing what its CAD does on its platform:
+
+- ~--dialect autocad~ and the Windows BricsCAD dialects read and write
+  through the C runtime's text mode, as those CADs do: CR LF and a lone LF
+  both end a line, a lone CR is an ordinary character, and a newline is
+  written CR LF. BricsCAD's ~read-line~ also cuts its line at the first CR:
+  a file holding ~a~ CR ~b~ CR reads as the one line ~"a"~ (BricsCAD V25.2 and
+  V27.1, measured 2026-12-14; AutoCAD unmeasured).
+- ~bricscad-mac~ / ~bricscad-linux~: LF.
+- ~--dialect clautolisp~, ~--strict~ and ~--lax~ follow the system they run
+  on: CR LF on Windows (~-dos~), LF on Linux and macOS (~-unix~).
+
+So under ~--dialect bricscad~ on Linux, ~(write-line "x" f)~ writes ~x~ CR LF,
+as BricsCAD on Windows would; ~(open f "w" "UTF-8-unix")~ writes LF there.
+
 *** Characters the encoding cannot hold
 A file written in windows-1252 -- the vendors' default write -- cannot hold
 ~(chr 300)~ (Ĭ) or U+4E2D (a CJK ideograph). No CAD signals; each writes something else in its

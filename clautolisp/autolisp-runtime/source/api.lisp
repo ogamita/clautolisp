@@ -572,11 +572,38 @@ case-insensitively and independently of dashes / underscores / spaces."
               return (values canonical keyword)
             finally (return (values nil nil))))))
 
+(defparameter +line-ending-suffixes+
+  '(("-unix" . :lf) ("-lf" . :lf)
+    ("-dos" . :crlf) ("-crlf" . :crlf)
+    ("-mac" . :cr) ("-cr" . :cr))
+  "The suffixes that force a line-ending convention onto an encoding name
+\(\"UTF-8-dos\"), and the :NEWLINE convention each names
+\(deferred-windows-text-files-crlf).")
+
+(defun split-line-ending-suffix (name)
+  "(values BASE NEWLINE) when the encoding name NAME ends with a line-ending
+suffix (-unix -lf -dos -crlf -mac -cr, any case): NAME without it, and the
+convention (:LF :CRLF :CR). Otherwise (values NAME NIL)."
+  (loop for (suffix . newline) in +line-ending-suffixes+
+        for start = (- (length name) (length suffix))
+        when (and (plusp start) (string-equal suffix name :start2 start))
+          do (return-from split-line-ending-suffix
+               (values (subseq name 0 start) newline)))
+  (values name nil))
+
 (defun parse-locale-encoding-string (s)
   "Map an encoding suffix (\"UTF-8\", \"utf8\", \"ISO-8859-1\",
 \"latin1\", \"cp1252\", …) to a Lisp external-format keyword, or
 return NIL when nothing recognisable comes through. Used by
-LOCALE-DEFAULT-SOURCE-ENCODING."
+LOCALE-DEFAULT-SOURCE-ENCODING.
+
+A line-ending suffix (\"UTF-8-dos\", SPLIT-LINE-ENDING-SUFFIX) makes it the
+compound designator (BASE :NEWLINE CONVENTION)."
+  (multiple-value-bind (base newline) (if (stringp s) (split-line-ending-suffix s) s)
+    (when newline
+      (let ((format (parse-locale-encoding-string base)))
+        (return-from parse-locale-encoding-string
+          (and format (list format :newline newline))))))
   (cond
     ((null s) nil)
     ((zerop (length s)) nil)
@@ -930,6 +957,18 @@ switched to, or NIL."
   (setf (clautolisp.autolisp-runtime.internal::runtime-session-errno
          (evaluation-context-session context))
         value))
+
+(defun set-autolisp-errno-for-error (value &optional (context (current-evaluation-context)))
+  "Set ERRNO to VALUE for an AutoLISP error that is being caught or handled,
+unless the dialect's product is BricsCAD, which leaves ERRNO as it was: on
+V25.2 and V27.1 Windows ERRNO stayed 0 after every error VL-CATCH-ALL-APPLY
+caught -- argument types, (/ 1 0), (exit), (error \"x\"), an undefined
+function (errno-eol-probe.lsp section G, 2026-12-14)."
+  (unless (eq :bricscad
+              (ignore-errors
+               (clautolisp.autolisp-reader:autolisp-dialect-product
+                (current-evaluation-dialect context))))
+    (set-autolisp-errno value context)))
 
 (defun autolisp-exit-status (&optional (context (current-evaluation-context)))
   "Read the pending clautolisp exit status (the value last stored by
@@ -3164,7 +3203,7 @@ AutoCAD, empty on BricsCAD)."
              (when (and (%vl-exit-ends-silently-p condition context)
                         (resolve-autolisp-error-handler context))
                (return-from handled nil))
-             (set-autolisp-errno (autolisp-runtime-error-errno condition) context)
+             (set-autolisp-errno-for-error (autolisp-runtime-error-errno condition) context)
              (let ((handler (resolve-autolisp-error-handler context)))
                (when handler
                  (return-from handled

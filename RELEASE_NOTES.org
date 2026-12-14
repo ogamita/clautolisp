@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.98 / alfe 2.4.98 /
-read-autolisp 2.4.98). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.99 / alfe 2.4.99 /
+read-autolisp 2.4.99). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -321,6 +321,14 @@ encoding asked for writes windows-1252, as BricsCAD does; a character it
 lacks is best-fitted under =bricscad-v25= / =-v26= and escaped as
 =\U+XXXX= under =bricscad= / =bricscad-v27=; =vl-string->list= and =ascii=
 give a best-fit code (=(vl-string->list (chr 257))= is =(97)=).
+2.4.99: text files take their line ending from the encoding: a =-dos= /
+=-crlf=, =-unix= / =-lf= or =-mac= / =-cr= suffix (=(open f "w" "UTF-8-dos")=)
+forces CR LF, LF or CR, reading as writing; with none, the AutoCAD and
+Windows BricsCAD dialects read and write as those CADs do (CR LF written, CR
+LF and LF read as line ends), and clautolisp follows the system (CR LF on
+Windows, LF elsewhere). Under the BricsCAD dialects a caught error, and an
+=open= / =findfile= of a missing file, leave =ERRNO= alone, as in BricsCAD;
+=vl-catch-all-apply= catches a call to an undefined function.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

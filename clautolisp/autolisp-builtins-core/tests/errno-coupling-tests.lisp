@@ -243,3 +243,37 @@ Returns the context."
                (is (equal (truename file) (truename resolved))))))
       (ignore-errors (delete-file file))
       (ignore-errors (uiop:delete-empty-directory dir)))))
+
+;;; --- BricsCAD: caught errors and file misses leave ERRNO alone ------
+
+(defun %errno-after-under-dialect (dialect form)
+  "ERRNO read right after FORM (AutoLISP text), in the same top-level form,
+under DIALECT, ERRNO set to 0 first."
+  (reset-autolisp-symbol-table)
+  (%al (format nil "(progn (setq *AUTOLISP-DIALECT* '~A) (setvar \"ERRNO\" 0) ~A (getvar \"ERRNO\"))"
+               dialect form)))
+
+(test bricscad-caught-errors-and-file-misses-leave-errno
+  "BricsCAD V25.2 / V27.1 Windows left ERRNO 0 after every error
+VL-CATCH-ALL-APPLY caught and after OPEN / FINDFILE of a missing file
+(errno-eol-probe.lsp section G, 2026-12-14); the clautolisp dialect keeps
+its codes."
+  (let ((*error-output* (make-broadcast-stream)))
+    (dolist (form '("(vl-catch-all-apply '+ (list 1 \"a\"))"
+                    "(vl-catch-all-apply '/ (list 1 0))"
+                    "(vl-catch-all-apply 'exit nil)"
+                    "(vl-catch-all-apply 'error (list \"x\"))"
+                    "(open \"/no/such/dir/errno-probe.txt\" \"r\")"
+                    "(findfile \"/no/such/dir/errno-probe.lsp\")"))
+      (is (eql 0 (%errno-after-under-dialect "bricscad-v27" form)) "bricscad ~A" form))
+    (is (eql 4 (%errno-after-under-dialect "clautolisp" "(vl-catch-all-apply '+ (list 1 \"a\"))")))
+    (is (eql 22 (%errno-after-under-dialect "clautolisp"
+                                            "(open \"/no/such/dir/errno-probe.txt\" \"r\")")))))
+
+(test vl-catch-all-apply-catches-an-undefined-function
+  "(vl-catch-all-apply 'undefined-function nil) returns a catch-all error
+object (BricsCAD V25.2 / V27.1, errno-eol-probe.lsp G6, 2026-12-14); the
+function used to be resolved outside the catch, so the error escaped."
+  (reset-autolisp-symbol-table)
+  (let ((*error-output* (make-broadcast-stream)))
+    (is (%al "(vl-catch-all-error-p (vl-catch-all-apply 'errno-probe-no-such-function nil))"))))

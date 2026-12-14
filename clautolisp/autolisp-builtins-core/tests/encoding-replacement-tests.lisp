@@ -445,13 +445,14 @@ encoding asked for, under DIALECT."
   "BricsCAD V25.2 / V27.1 on Windows write the ANSI code page by default --
 the euro sign as 128 -- and what it cannot hold best-fitted (V25: alpha -> a,
 the rest ?) or escaped (V27: \\U+0436). sr-probe.lsp section D, 2026-12-14.
-clautolisp's own dialect keeps UTF-8."
+clautolisp's own dialect keeps UTF-8. The line ends in CR LF, as on Windows
+\(deferred-windows-text-files-crlf)."
   (let ((euro-zhe (coerce (list #\< (code-char 8364) (code-char 1078) #\>) 'string))
         (alpha (coerce (list #\< (code-char 945) #\>) 'string)))
-    (is (equal '(60 128 92 85 43 48 52 51 54 62 10)
+    (is (equal '(60 128 92 85 43 48 52 51 54 62 13 10)
                (%er-default-write-octets "bricscad-v27" euro-zhe)))
-    (is (equal '(60 128 63 62 10) (%er-default-write-octets "bricscad-v25" euro-zhe)))
-    (is (equal '(60 97 62 10) (%er-default-write-octets "bricscad-v25" alpha)))
+    (is (equal '(60 128 63 62 13 10) (%er-default-write-octets "bricscad-v25" euro-zhe)))
+    (is (equal '(60 97 62 13 10) (%er-default-write-octets "bricscad-v25" alpha)))
     (is (equal '(60 226 130 172 208 182 62 10)
                (%er-default-write-octets "clautolisp" euro-zhe)))))
 

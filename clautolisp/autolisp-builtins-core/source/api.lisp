@@ -271,14 +271,22 @@ AutoLISP error naming the file, in the engine's words, not the host's."
 success sites to record the documented AutoLISP error code without
 disrupting the value-returning shape of the call site.
 
-A success (CODE 0) under a BricsCAD dialect leaves ERRNO as it was:
+A CODE of NIL leaves ERRNO as it was. A success (CODE 0) under a
+BricsCAD dialect leaves it too:
 BricsCAD does not clear it. On V25.2 an ERRNO of 20 survived successful
 ENTMAKE, ENTMAKEX, TBLSEARCH, OPEN and WRITE-LINE calls, and on V27.1 the 1
 of a refused ENTMAKE survived the WRITE-LINE after it (sr-probe.lsp section
 F, 2026-12-14). AutoCAD's success reset is unmeasured and kept."
-  (unless (and (eql code 0) (%bricscad-product-p))
+  (unless (or (null code)
+              (and (eql code 0) (%bricscad-product-p)))
     (set-autolisp-errno code))
   value)
+
+(defun %file-miss-errno ()
+  "The ERRNO OPEN and FINDFILE leave when the file is not there: 22, or NIL
+(ERRNO untouched, see ERRNO-AND-RETURN) under BricsCAD, which left it 0 on
+V25.2 and V27.1 Windows (errno-eol-probe.lsp G10 / G11, 2026-12-14)."
+  (unless (%bricscad-product-p) 22))
 
 ;;; --- open-coding: which builtins the compiler may inline ------------
 ;;;
@@ -996,21 +1004,33 @@ explicitly.~%"))
     (when (%vl-catch-all-apply-documented-arity-required-p)
       (emit-vl-catch-all-apply-arity-warning)))
   (require-proper-list arg-list "VL-CATCH-ALL-APPLY")
-  (let* ((function (resolve-autolisp-function-designator function-designator))
+  (let* ((function
+           ;; An undefined function is an error the catch catches: BricsCAD
+           ;; V25.2 / V27.1 returned a catch-all error object for
+           ;; (vl-catch-all-apply 'undefined-function nil)
+           ;; (errno-eol-probe.lsp G6, 2026-12-14); it used to escape, the
+           ;; designator being resolved before the handler was in place.
+           (handler-case (resolve-autolisp-function-designator function-designator)
+             (autolisp-runtime-error (condition) condition)))
          ;; Record this catch on the per-thread catch stack so the
          ;; debugger's snapshot can show it (spec §10.2). The binding pops
          ;; automatically when the apply returns or unwinds. ARG-LIST is
          ;; already the CL list of runtime arguments.
          (clautolisp.autolisp-runtime:*autolisp-catch-stack*
            (cons (clautolisp.autolisp-runtime:make-catch-frame
-                  :function function :arguments arg-list)
+                  :function (if (typep function 'condition)
+                                function-designator
+                                function)
+                  :arguments arg-list)
                  clautolisp.autolisp-runtime:*autolisp-catch-stack*)))
   (handler-case
       ;; A successful call leaves ERRNO as the called function left it: on
       ;; AutoCAD the 36 / 47 / 8 a failed ENTMAKE / ENTNEXT sets survive the
       ;; VL-CATCH-ALL-APPLY around it (sunset campaign B9, 2026-11-16). This
       ;; used to reset it to 0.
-      (apply #'call-autolisp-function function arg-list)
+      (if (typep function 'condition)
+          (error function)
+          (apply #'call-autolisp-function function arg-list))
     (autolisp-termination (condition)
       ;; (exit) and (quit) are catchable by VL-CATCH-ALL-APPLY on
       ;; AutoCAD and BricsCAD: the vendor implementations signal a
@@ -1026,7 +1046,7 @@ explicitly.~%"))
       ;; clautolisp/tools/clautolisp/source/main.lisp (and the
       ;; equivalent in alfe), which exits the process cleanly —
       ;; matching the vendor "exits when not trapped" surface.
-      (set-autolisp-errno 1)
+      (set-autolisp-errno-for-error 1)
       (make-autolisp-catch-all-error
        ;; Vendor canonical message ("quit / exit abort") is the same
        ;; regardless of whether the source called (exit) or (quit) —
@@ -1043,7 +1063,7 @@ explicitly.~%"))
       ;; matching VLX boundary or back out of vl-catch-all-apply.
       (case (clautolisp.autolisp-runtime:autolisp-namespace-exit-kind condition)
         (:error
-         (set-autolisp-errno 1)
+         (set-autolisp-errno-for-error 1)
          (make-autolisp-catch-all-error
           (let ((value (clautolisp.autolisp-runtime:autolisp-namespace-exit-value condition)))
             (cond ((typep value 'clautolisp.autolisp-runtime:autolisp-string)
@@ -1060,7 +1080,7 @@ explicitly.~%"))
       ;; Break-on-caught (spec §10.2): off unless the debugger armed the hook.
       (when clautolisp.autolisp-runtime:*autolisp-caught-error-hook*
         (funcall clautolisp.autolisp-runtime:*autolisp-caught-error-hook* condition))
-      (set-autolisp-errno
+      (set-autolisp-errno-for-error
        (autolisp-runtime-error-errno condition))
       (make-autolisp-catch-all-error
        ;; vl-exit-* outside a VLX: no message -- nil on AutoCAD, "" on
@@ -1074,7 +1094,7 @@ explicitly.~%"))
            (princ-to-string condition))
        condition))
     (error (condition)
-      (set-autolisp-errno 1)
+      (set-autolisp-errno-for-error 1)
       (make-autolisp-catch-all-error
        (princ-to-string condition)
        condition)))))
@@ -2151,7 +2171,13 @@ walks the support search below."
 (defun normalize-encoding-name (name)
   "Map an AutoLISP / Autodesk / BricsCAD encoding name (case-folded
 ASCII, with optional dashes / underscores) to a SBCL- and CCL-
-compatible :external-format keyword."
+compatible :external-format keyword. A line-ending suffix (\"UTF-8-dos\")
+makes it (KEYWORD :NEWLINE CONVENTION): deferred-windows-text-files-crlf."
+  (multiple-value-bind (base newline)
+      (clautolisp.autolisp-runtime:split-line-ending-suffix name)
+    (when newline
+      (return-from normalize-encoding-name
+        (list (normalize-encoding-name base) :newline newline))))
   (let* ((canonical (clautolisp.autolisp-runtime:squeeze-encoding-name name))
          ;; Names the two hosts spell differently (Mac Roman: SBCL has
          ;; MAC-ROMAN and MACINTOSH but not MACROMAN, CCL has all
@@ -2980,6 +3006,22 @@ Unicode code when it has no best fit (ж stays 1078)."
   (make-autolisp-string
    (string (int32->character code "CHR"))))
 
+(defun default-line-ending (&optional (dialect (ignore-errors (current-evaluation-dialect))))
+  "The line-ending convention of a text file opened under DIALECT with none
+asked for (deferred-windows-text-files-crlf): what the dialect's product does
+on its platform -- the C runtime's text mode (:MSVCRT) for AutoCAD and
+BricsCAD on Windows, measured on BricsCAD V25.2 / V27.1 (errno-eol-probe.lsp
+sections I and J, 2026-12-14) -- and otherwise the platform's own: :CRLF on
+Windows, :LF elsewhere."
+  (let ((product (and dialect
+                      (ignore-errors
+                       (clautolisp.autolisp-reader:autolisp-dialect-product dialect))))
+        (windows-p (if dialect (%dialect-windows-p dialect) (uiop:os-windows-p))))
+    (cond
+      ((and windows-p (member product '(:autocad :bricscad))) :msvcrt)
+      (windows-p :crlf)
+      (t :lf))))
+
 (defun open-default-external-format (&optional direction)
   "Resolve the default file encoding for `open` when no explicit
 per-open encoding argument (or BricsCAD ,ccs= suffix) is supplied.
@@ -3475,6 +3517,16 @@ INPUT-REPLACEMENT (-Ereplacement-in, already resolved: a character,
                   :output)))))
       (multiple-value-bind (direction if-exists if-does-not-exist)
           (open-direction-and-options mode-string)
+       ;; The line-ending convention: the one the encoding names
+       ;; (\"UTF-8-dos\"), else the dialect's on its platform; none for a
+       ;; binary mode. Applied over the stream %OPEN-FILE-STREAM opens without
+       ;; it (deferred-windows-text-files-crlf).
+       (let ((line-ending (and (not binary-p)
+                               (or (clautolisp.autolisp-reader.internal:external-format-newline
+                                    external-format)
+                                   (default-line-ending)))))
+        (setf external-format (clautolisp.autolisp-reader.internal:external-format-without-newline
+                               external-format))
         ;; ENC-HOST-DEPENDENT — writing under ANSI / MBCS yields
         ;; host-dependent output. Read paths are silent.
         (let ((effective-encoding-string
@@ -3512,11 +3564,13 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
                                              encoding-string mode-string
                                              ccs-encoding-string input-replacement)))
               (if stream
-                  (errno-and-return 0 (make-autolisp-file stream path-string raw-mode-string
-                                                                     external-format))
-                  (errno-and-return 22 nil)))
+                  (errno-and-return 0 (make-autolisp-file
+                                       (clautolisp.autolisp-reader.internal:wrap-line-ending-stream
+                                        stream direction line-ending)
+                                       path-string raw-mode-string external-format))
+                  (errno-and-return (%file-miss-errno) nil)))
           (error ()
-            (errno-and-return 22 nil)))))))))
+            (errno-and-return (%file-miss-errno) nil))))))))))
 
 (defun resolve-existing-file (filename support-paths)
   ;; AutoLISP's `findfile` and `findtrustedfile` accept both absolute
@@ -3563,7 +3617,7 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
         ;; MAP-OUT the physical (build-frame) path back to the user/run
         ;; frame before returning it (spec §4.3).  Identity on Unix.
         (errno-and-return 0 (make-autolisp-string (%map-out-safe located)))
-        (errno-and-return 22 nil))))
+        (errno-and-return (%file-miss-errno) nil))))
 
 (defun builtin-findtrustedfile (filename)
   ;; FINDTRUSTEDFILE returns a file only when it is in a TRUSTED location
@@ -3573,7 +3627,7 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
          (located (resolve-existing-file value (%secureload-trusted-dirs))))
     (if located
         (errno-and-return 0 (make-autolisp-string (%map-out-safe located)))
-        (errno-and-return 22 nil))))
+        (errno-and-return (%file-miss-errno) nil))))
 
 (defun builtin-vl-directory-files (&optional directory pattern directories)
   (let* ((directory-value (if directory
@@ -4017,6 +4071,13 @@ time it is called."
                  (plusp (length line))
                  (char= (char line (1- (length line))) #\Return))
         (setf line (subseq line 0 (1- (length line)))))
+      ;; BricsCAD on Windows ends the line it returns at its first CR.
+      (let ((cr (and line file (position #\Return line))))
+        (when (and cr
+                   (ignore-errors
+                    (clautolisp.autolisp-reader:dialect-feature-for
+                     (current-evaluation-dialect) :read-line-ends-at-cr)))
+          (setf line (subseq line 0 cr))))
       (if line
           (errno-and-return 0 (make-autolisp-string line))
           (errno-and-return 8 nil)))))
@@ -4301,6 +4362,9 @@ contributes none -- there is nothing for us to check."
       (string-stream nil)
       (clautolisp.autolisp-reader.internal::single-octet-output-stream
        (list (clautolisp.autolisp-reader.internal::single-octet-stream-encoding stream)))
+      (clautolisp.autolisp-reader.internal:line-ending-stream
+       (%stream-external-formats
+        (clautolisp.autolisp-reader.internal:line-ending-stream-inner stream) (1+ depth)))
       (file-stream
        (let ((format (%host-stream-external-format stream)))
          (and format (list format))))

@@ -625,7 +625,12 @@ platform+version spelling (dialect-platform-version-axis.issue):
     ;; best-fits there: sr-probe.lsp section D, 2026-12-14): the split is
     ;; the version's, not the platform's. V26 on Windows is unmeasured.
     (:encoding-replacement :bricscad :windows 27  :escape)
-    (:encoding-replacement :bricscad t        nil :escape))
+    (:encoding-replacement :bricscad t        nil :escape)
+    ;; READ-LINE ends the line it returns at its first CR: \"a<CR>b<CR>\" is
+    ;; read as \"a\", \"a<CR><CR><LF>b\" as \"a\" then \"b\" -- BricsCAD V25.2 /
+    ;; V27.1 Windows (errno-eol-probe.lsp section I, 2026-12-14). Unmeasured
+    ;; on macOS and on AutoCAD.
+    (:read-line-ends-at-cr :bricscad :windows nil t))
   "SEED feature/version matrix — see the block comment above for the row
 shape and the incremental-population contract. Query via
 DIALECT-FEATURE.")

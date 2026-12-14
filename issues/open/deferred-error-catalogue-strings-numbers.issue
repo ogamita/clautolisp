@@ -159,3 +159,26 @@ refusing it, unmeasured).
 
 Left: item 2 (rows 63, 67, 104, 111, 95, 109; (rtos 1.0 0), (angtos 1.0 -1)),
 per dialect under the section 7 rules.
+
+* Measured 2026-12-14 (errno-eol-probe.lsp section G, BricsCAD V25.2 fr_FR and V27.1 en_US Windows, identical)
+
+Under vl-catch-all-apply. BricsCAD's messages, in English under both
+locales; clautolisp 2.4.99 --dialect bricscad-v27 gives its own text for all
+but the comparison operators (done in 2.4.93):
+
+| form                 | BricsCAD message / value                                            | clautolisp                          |
+|----------------------+---------------------------------------------------------------------+-------------------------------------|
+| (car 1)              | bad argument type <1> ; expected <CONS> at [car]                    | CAR expects a list, got 1.          |
+| (/ 1 0)              | divide by zero at [/]                                               | Division by zero in /.              |
+| (+ 1 "a")            | bad argument type <"a"> ; expected <NUMBER> at [+]                  | + expects a number, got "a".        |
+| (strcat 1)           | no error: the value prints 1                                        | error STRCAT expects an AutoLISP string |
+| (substr "abc" 0)     | bad argument type <0> ; expected <INTEGER> at [substr]              | SUBSTR expects a positive ... index |
+| (itoa "x")           | bad argument type <"x"> ; expected <INTEGER> at [itoa]              | ITOA expects a 64-bit ... integer   |
+| (entget nil)         | bad argument type <NIL> ; expected ENTITYNAME at [entget]           | ENTGET expects an ENAME, got NIL.   |
+| (ssname nil 0)       | bad argument type <NIL> ; expected SELECTIONSET at [ssname]         | SSNAME expects a PICKSET, got NIL.  |
+| (setvar "SRNOSUCHVAR" 1) | <SETVAR> system variable not available :  <"SRNOSUCHVAR">       | cador has no system variable named ... |
+| undefined function   | bad argument type <#<<FUNCTION> ...>> ; expected <FUNCTION> at [apply] | Undefined AutoLISP function ...  |
+
+(strcat 1) joins case 95 ((strcat nil) -> nil): STRCAT does not reject a
+non-string under BricsCAD; what (strcat 1) returns exactly (1 or "1") is to
+probe with type. ERRNO stayed 0 in every case: done in 2.4.99.
