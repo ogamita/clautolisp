@@ -1,0 +1,90 @@
+#+TITLE: Dimensioning depth -- the heavy tail beyond the cadgui-3 slice 3h increment
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: cadgui-3-2d-parity
+#+BRANCH: (unscheduled)
+
+* Context
+
+cadgui-3-2d-parity slice 3h shipped a bounded dimensioning increment
+(clautolisp 2.5.135): extension-line definition points (DXF groups 13/14)
+are now recorded on every linear/aligned DIMENSION, and DIMCONTINUE /
+DIMBASELINE were implemented for the common linear/aligned case, built on
+those defpoints.
+
+The existing dimensioning engine (DIMLINEAR / DIMALIGNED / DIMRADIUS /
+DIMDIAMETER / DIMCENTER / DIMANGULAR / DIMORDINATE / LEADER / QLEADER /
+MLEADER) produces a correct DIMENSION entity referencing an anonymous *D
+block that holds the drawn representation, rendered by scene-view; ~87 DIM*
+system variables exist; measurement text honours DIMDEC (fixed decimals).
+
+This issue collects the dimensioning work deliberately NOT done in 3h,
+sorted lightest -> heaviest, so a later focused pass can pick it up.
+
+* Deferred work
+
+** Lighter
+
+1. *DIMCONTINUE / DIMBASELINE: the Select option and Undo.* 3h continues
+   from the MOST RECENT linear/aligned dimension only. AutoCAD/BricsCAD also
+   let the user Select a different base dimension, and Undo the last
+   segment. Add a "Select" token (pick a DIMENSION, read its 13/14) and an
+   "Undo" token (erase the last segment, restore the chain cursor).
+
+2. *Angular and ordinate DIMCONTINUE / DIMBASELINE.* 3h handles linear and
+   aligned only. Angular continuation chains along the arc; ordinate
+   baselines share a datum. Both need the base dimension to record the
+   equivalent definition points (angular: the two ray directions + vertex;
+   ordinate: the datum + feature point), which the current angular/ordinate
+   builders do not yet store.
+
+3. *Unit-aware measurement text.* %dim-format (command-dimension.lisp) emits
+   fixed-decimal text and ignores DIMLUNIT / LUNITS / DIMAUNIT / DIMADEC /
+   DIMZIN / DIMPOST. Route linear text through rtos with mode = DIMLUNIT
+   (falling back to LUNITS) and precision = DIMDEC, angular text through
+   angtos with mode = DIMAUNIT and precision = DIMADEC, then apply the
+   DIMPOST prefix/suffix (<> substitution) and DIMZIN zero suppression.
+   Self-contained and improves every dimension command.
+
+** Heavier
+
+4. *A real DIMSTYLE command and per-style overrides.* DIMSTYLE is currently
+   a name-only table shell; geometry reads the DIM* sysvars directly, so a
+   named style carries no values. Implement DIMSTYLE (Save / Restore /
+   Variables / ? ), a per-style value record, and the 70 override bit on the
+   DIMENSION entity. The Dimension Style Manager GUI is a separate, larger
+   piece.
+
+5. *Dimension entity defpoint completeness.* Beyond 13/14 (now stored),
+   linear/rotated dimensions also carry 15/16 (not applicable to linear) and
+   the rotated-dimension rotation (group 50) + oblique (group 52); radial/
+   diametric/angular/ordinate each have their own defpoint groups
+   (10/15 for radial, 13/14/15/16 for angular, 13/14 for ordinate). Store
+   them for full DXF/DWG round-trip fidelity.
+
+6. *Remaining DIM* commands: DIMARC, DIMJOGGED, DIMJOGLINE, DIM (the modern
+   combined command), QDIM, DIMEDIT, DIMTEDIT, DIMSPACE, DIMBREAK,
+   DIMINSPECT. Each is a distinct command; several (DIMEDIT/DIMTEDIT) mutate
+   an existing dimension's block and so interact with associativity below.
+
+** Heaviest (not bounded)
+
+7. *Associativity and DIMREGEN.* Dimensions are currently STATIC blocks: the
+   *D block is built once from the pick points and never updates when the
+   measured geometry moves. True associative dimensions track their defining
+   objects (the AcDbDimAssoc object / osnap references), recompute on
+   geometry change, and respond to DIMREGEN / DIMASSOC. This is the single
+   largest piece of the dimensioning subsystem and is a multi-week effort of
+   its own; it is explicitly out of scope for the 3h increment and any near
+   bounded increment.
+
+8. *ACAD_TABLE and FIELD.* Name-listed only. Table entities and field text
+   are greenfield subsystems, related to dimensioning only in that field
+   text can show a measured value.
+
+* Resolution path
+
+Take item 3 (unit-aware text) or item 1 (Select/Undo) as the next bounded
+increment -- each is self-contained. Items 4-6 are medium. Items 7-8 are
+large and should each become their own issue when scheduled.

@@ -299,6 +299,18 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Chained dimensions: DIMCONTINUE and DIMBASELINE* (2.5.135). The two most
+  common missing dimensioning commands now work for linear and aligned
+  dimensions. ~DIMCONTINUE~ continues a chain from the second extension line
+  of the most recent dimension (each new point adds a collinear segment);
+  ~DIMBASELINE~ stacks dimensions from a shared first extension line, each
+  offset ~DIMDLI~ x ~DIMSCALE~ beyond the last. Every linear/aligned dimension
+  now records its extension-line definition points (DXF groups 13/14). The
+  heavier dimensioning work (associativity, the Select/Undo options,
+  angular/ordinate chaining, unit-aware text, a full DIMSTYLE) remains planned.
+  Slice 3h of cadgui-3-2d-parity. See the AutoLISP specification, DIMCONTINUE /
+  DIMBASELINE Command Entries.
+
 - *Canvas display fidelity: colour, lineweight, linetype* (2.5.134). The
   cadgui canvas now paints each object's true colour (24-bit RGB), ACI colour
   through the authoritative AutoCAD palette, and BYLAYER colour resolved

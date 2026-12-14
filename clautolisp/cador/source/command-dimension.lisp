@@ -113,26 +113,32 @@ coordinates, and return its name."
 ;;; --- the DIMENSION entity ---------------------------------------------------
 
 (defun %make-dimension-entity (host block-name defpoint textpos type subclass
-                               measurement user-text)
+                               measurement user-text &optional ext1 ext2)
   "Create the DIMENSION entity referencing BLOCK-NAME. DEFPOINT is group 10, the
 dimension-line definition point; TEXTPOS group 11, the text midpoint; TYPE the
 group-70 base type (0 linear/rotated, 1 aligned, 3 diameter, 4 radius) -- the +32
 block-reference bit is added here. SUBCLASS is the AcDb*Dimension subclass marker
-string. MEASUREMENT goes to group 42, USER-TEXT (or \"\") to group 1."
+string. MEASUREMENT goes to group 42, USER-TEXT (or \"\") to group 1. EXT1/EXT2,
+when supplied (linear and aligned dimensions), are the two extension-line
+definition points, stored as DXF groups 13 and 14 -- the vendor contract, and
+what DIMCONTINUE / DIMBASELINE read to extend a chain."
   (%command-entity
    host
-   (list (cons 0 "DIMENSION") (cons 100 "AcDbEntity")
-         (cons 8 (%current-layer-name host))
-         (cons 2 block-name)
-         (cons 10 (list (first defpoint) (second defpoint) 0.0d0))
-         (cons 11 (list (first textpos) (second textpos) 0.0d0))
-         (cons 70 (logior type 32))
-         (cons 1 (or user-text ""))
-         (cons 3 (let ((s (%sysvar-value host "DIMSTYLE" "Standard")))
-                   (if (stringp s) s "Standard")))
-         (cons 42 (coerce measurement 'double-float))
-         (cons 100 "AcDbDimension")
-         (cons 100 subclass))))
+   (append
+    (list (cons 0 "DIMENSION") (cons 100 "AcDbEntity")
+          (cons 8 (%current-layer-name host))
+          (cons 2 block-name)
+          (cons 10 (list (first defpoint) (second defpoint) 0.0d0))
+          (cons 11 (list (first textpos) (second textpos) 0.0d0))
+          (cons 70 (logior type 32))
+          (cons 1 (or user-text ""))
+          (cons 3 (let ((s (%sysvar-value host "DIMSTYLE" "Standard")))
+                    (if (stringp s) s "Standard")))
+          (cons 42 (coerce measurement 'double-float))
+          (cons 100 "AcDbDimension")
+          (cons 100 subclass))
+    (when ext1 (list (cons 13 (list (first ext1) (second ext1) 0.0d0))))
+    (when ext2 (list (cons 14 (list (first ext2) (second ext2) 0.0d0)))))))
 
 ;;; --- linear / aligned dimension geometry ------------------------------------
 
@@ -213,7 +219,7 @@ dim). An aligned dimension's line is parallel to P1-P2 through P3."
               (%make-dimension-entity host block mid tpos (if aligned-p 1 0)
                                       (if aligned-p "AcDbAlignedDimension"
                                           "AcDbRotatedDimension")
-                                      measurement ""))))))))
+                                      measurement "" a1 a2))))))))
 
 (defun %cmd-dimlinear (host tokens)
   "DIMLINEAR: first extension-line origin, second extension-line origin, then the
@@ -502,6 +508,90 @@ vendor QLEADER (no settings dialog)."
         (%build-leader host verts text))))
   tokens)
 
+;;; --- DIMCONTINUE / DIMBASELINE: chain from a previous linear/aligned dim ------
+
+(defun %dimension-defpoint (entity code)
+  "The (X Y) of DIMENSION ENTITY's group-CODE definition point, or NIL."
+  (let ((p (%entity-group-value entity code)))
+    (and (consp p) (%xy p))))
+
+(defun %last-linear-dimension (host)
+  "The most recently created linear/aligned DIMENSION -- the one that carries both
+extension-line definition points (groups 13 and 14) -- or NIL. The base that
+DIMCONTINUE and DIMBASELINE extend when the user does not pick one. Radial /
+angular / ordinate dimensions carry no 13/14 and are skipped."
+  (dolist (handle (cador-creation-order host))
+    (let ((e (gethash handle (cador-entities host))))
+      (when (and e (not (entity-handle-deleted-p e))
+                 (eq (entity-handle-kind e) :dimension)
+                 (%dimension-defpoint e 13) (%dimension-defpoint e 14))
+        (return e)))))
+
+(defun %dim-chain-params (host base new2 baseline-p)
+  "For the linear/aligned BASE dimension, the (values O1 O2 P3 ALIGNED-P) that
+build the next chained dimension to extension origin NEW2 (2D). O1 is the shared
+origin: BASE's second extension origin (14) for a continue, its first (13) for a
+baseline. P3 places the new dimension line collinear with BASE's (continue) or
+offset DIMDLI*DIMSCALE beyond it (baseline). The base orientation is recovered
+from where the dimension-line point (10) sits relative to the origins so the new
+dimension keeps it, rather than re-running the interactive heuristic."
+  (let* ((e13 (%dimension-defpoint base 13))
+         (e14 (%dimension-defpoint base 14))
+         (p10 (%dimension-defpoint base 10))
+         (aligned (= 1 (logand (or (%entity-group-value base 70) 0) 7)))
+         (o1 (if baseline-p e13 e14))
+         (o2 new2)
+         (step (if baseline-p (* (%dim-var host "DIMDLI" 0.38d0) (%dim-scale host)) 0.0d0)))
+    (if aligned
+        (let* ((d (%vunit (%v- e14 e13)))                    ; dimension-line direction
+               (nrm (list (- (second d)) (first d)))
+               (side (let ((s (+ (* (- (first p10) (first e13)) (first nrm))
+                                 (* (- (second p10) (second e13)) (second nrm)))))
+                       (if (minusp s) -1.0d0 1.0d0)))
+               (p3 (%v+ p10 (%v* (* side step) nrm))))
+          (values o1 o2 p3 t))
+        ;; linear: horizontal or vertical, recovered from p10 vs the origins' midpoint
+        (let* ((mx (/ (+ (first e13) (first e14)) 2.0d0))
+               (my (/ (+ (second e13) (second e14)) 2.0d0))
+               (dx (- (first p10) mx)) (dy (- (second p10) my))
+               (nmx (/ (+ (first o1) (first o2)) 2.0d0))
+               (nmy (/ (+ (second o1) (second o2)) 2.0d0)))
+          (if (>= (abs dy) (abs dx))                          ; horizontal dimension line
+              (values o1 o2 (list nmx (+ (second p10) (* (if (minusp dy) -1.0d0 1.0d0) step))) nil)
+              (values o1 o2 (list (+ (first p10) (* (if (minusp dx) -1.0d0 1.0d0) step)) nmy) nil))))))
+
+(defun %dim-chain (host tokens baseline-p cmd)
+  "Shared driver for DIMCONTINUE (BASELINE-P nil) and DIMBASELINE (BASELINE-P t):
+extend the most recent linear/aligned dimension through each supplied point, the
+chain advancing to each new dimension. CMD is the command name for the return."
+  (declare (ignore cmd))
+  (let ((base (%last-linear-dimension host)))
+    (when base
+      (loop
+        (let ((pt (%command-token-point (first tokens))))
+          (unless pt (return))
+          (pop tokens)
+          (multiple-value-bind (o1 o2 p3 aligned)
+              (%dim-chain-params host base (%xy pt) baseline-p)
+            (%build-linear-dimension host o1 o2 p3 aligned))
+          (setf base (%last-linear-dimension host))))         ; advance to the new dimension
+      (when (and tokens (string= (first tokens) "")) (pop tokens))))
+  tokens)
+
+(defun %cmd-dimcontinue (host tokens)
+  "DIMCONTINUE: continue a linear chain from the second extension line of the most
+recent linear/aligned dimension. Each supplied point adds a dimension whose first
+extension origin is the previous dimension's second origin; the dimension line
+stays collinear. No base dimension -> a no-op."
+  (%dim-chain host tokens nil "DIMCONTINUE"))
+
+(defun %cmd-dimbaseline (host tokens)
+  "DIMBASELINE: stack dimensions from the first extension line of the most recent
+linear/aligned dimension. Each supplied point adds a dimension sharing that first
+origin, its dimension line offset DIMDLI*DIMSCALE beyond the previous one. No base
+dimension -> a no-op."
+  (%dim-chain host tokens t "DIMBASELINE"))
+
 (define-cador-command "DIMLINEAR"   '%cmd-dimlinear)
 (define-cador-command "DIMALIGNED"  '%cmd-dimaligned)
 (define-cador-command "DIMRADIUS"   '%cmd-dimradius)
@@ -509,5 +599,7 @@ vendor QLEADER (no settings dialog)."
 (define-cador-command "DIMCENTER"   '%cmd-dimcenter)
 (define-cador-command "DIMANGULAR"  '%cmd-dimangular)
 (define-cador-command "DIMORDINATE" '%cmd-dimordinate)
+(define-cador-command "DIMCONTINUE" '%cmd-dimcontinue)
+(define-cador-command "DIMBASELINE" '%cmd-dimbaseline)
 (define-cador-command "LEADER"      '%cmd-leader)
 (define-cador-command "QLEADER"     '%cmd-qleader)

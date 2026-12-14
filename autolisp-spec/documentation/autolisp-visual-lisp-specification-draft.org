@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.12
+#+VERSION: 0.14.13
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -125180,14 +125180,15 @@ dimension
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented for linear and aligned dimensions (the common case). Stacks dimensions from the first extension line of the most recently created linear/aligned dimension; each supplied point adds a dimension sharing that first origin, its dimension line offset DIMDLI*DIMSCALE beyond the previous one. Angular and ordinate baselines, the Select option, and Undo are deferred.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+Implemented for linear and aligned dimensions: DIMBASELINE reads a sequence of next extension-line origins and, for each, builds a dimension sharing the first extension line (group 13) of the most recent linear/aligned dimension, with the dimension line offset DIMDLI*DIMSCALE beyond the previous one so successive baselines stack. With no prior linear/aligned dimension the command is a no-op. The baseline spacing comes from the DIMDLI system variable (the Dimension Style Manager is not modelled). The Select option, angular/ordinate baselines, and the Undo keyword are deferred (deferred-cadgui-dimensioning-depth.issue). The chain is built from stored extension-line definition points (DXF groups 13 and 14), which clautolisp now records on every linear/aligned DIMENSION.
+Support tier: partial.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-19EA3161-D4A0-4280-9707-0A003C5B8A90.htm
@@ -125339,14 +125340,15 @@ dimension
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented for linear and aligned dimensions (the common case). Continues from the most recently created linear/aligned dimension; each supplied point adds a dimension whose first extension origin is the previous dimension's second origin, the dimension line staying collinear. Angular and ordinate continuation, the Select option, and Undo are deferred.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+Implemented for linear and aligned dimensions: DIMCONTINUE reads a sequence of next extension-line origins and, for each, builds a dimension continuing the chain from the second extension line (group 14) of the most recent linear/aligned dimension, keeping the dimension line collinear. With no prior linear/aligned dimension the command is a no-op. The Select option (choosing a base dimension other than the last), angular/ordinate continuation, and the Undo keyword are deferred (deferred-cadgui-dimensioning-depth.issue). The chain is built from stored extension-line definition points (DXF groups 13 and 14), which clautolisp now records on every linear/aligned DIMENSION.
+Support tier: partial.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-27CF5248-EECB-4F5E-9A25-39ED399EA1EC.htm

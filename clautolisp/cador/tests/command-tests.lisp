@@ -588,6 +588,40 @@
       (is (= 33 (%ct-group data 70)))                                     ; 1 aligned | 32 block ref
       (is (< (abs (- 5.0d0 (%ct-group data 42))) 1d-9)))))                ; |(3,4)-(0,0)| = 5
 
+(test command-dimcontinue-chains-from-the-previous-second-origin
+  ;; DIMLINEAR (0,0)-(10,0) with the line at (5,2), then DIMCONTINUE to (20,0):
+  ;; a second DIMENSION whose first extension origin (13) is the previous second
+  ;; origin (10,0) and second origin (14) is (20,0), measuring the span 10, with
+  ;; its dimension line collinear (y = 2).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,2"))
+    (clautolisp.autolisp-host:host-command mock '("._dimcontinue" "20,0" ""))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "DIMENSION" (autolisp-string-value (%ct-group data 0))))
+      (is (< (abs (- 10.0d0 (first (%ct-group data 13)))) 1d-9))        ; 13 = previous 14
+      (is (< (abs (- 20.0d0 (first (%ct-group data 14)))) 1d-9))
+      (is (< (abs (- 10.0d0 (%ct-group data 42))) 1d-9))                ; span 10
+      (is (< (abs (- 2.0d0 (second (%ct-group data 10)))) 1d-9)))))     ; collinear, y = 2
+
+(test command-dimbaseline-shares-the-first-origin-and-offsets-the-line
+  ;; DIMLINEAR (0,0)-(10,0) line at (5,2), then DIMBASELINE to (20,0): a DIMENSION
+  ;; sharing the first origin (0,0), second origin (20,0), measuring 20, with its
+  ;; dimension line stacked beyond the previous one (y > 2).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,2"))
+    (clautolisp.autolisp-host:host-command mock '("._dimbaseline" "20,0" ""))
+    (let ((data (%ct-last-data mock)))
+      (is (< (abs (- 0.0d0 (first (%ct-group data 13)))) 1d-9))         ; shared first origin
+      (is (< (abs (- 20.0d0 (first (%ct-group data 14)))) 1d-9))
+      (is (< (abs (- 20.0d0 (%ct-group data 42))) 1d-9))                ; span 20
+      (is (> (second (%ct-group data 10)) 2.0d0)))))                    ; line offset beyond y=2
+
+(test command-dimcontinue-without-a-base-dimension-is-a-no-op
+  ;; DIMCONTINUE with no prior dimension creates nothing (and does not error).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimcontinue" "20,0" ""))
+    (is (null (%ct-types mock)))))
+
 (test command-dimradius-creates-a-radial-dimension
   ;; A circle centre (0,0) r 5; DIMRADIUS picks it (a point on it) and the text at
   ;; (10,0): a DIMENSION of group-70 type 4 (radius) | 32, measuring the radius 5.
