@@ -71,7 +71,7 @@ shell) and is independent of the rest of phase 2, so it lands first.
   variable-arity draw commands (PLINE/SOLID/...) extend the same helpers and
   follow as the engine parity is completed.
 - *3c -- Grips* (hot-grip edit): the grip set, hover, and the edit verbs.
-  IN PROGRESS (2.5.130). The grip ENGINE already existed (command-grip.lisp:
+  DONE (2.5.130). The grip ENGINE already existed (command-grip.lisp:
   entity-grip-points / %grip-nearest / %apply-grip / CLAL-GRIPEDIT). This slice
   adds the interactive cadgui UX in the MDI canvas: noun-first (pick-first)
   selection on an idle click (new CLAL-PICK command), grip hover highlight
@@ -86,6 +86,24 @@ shell) and is independent of the rest of phase 2, so it lands first.
   and extending hot-grips to the single-document shell (MDI is the shipping
   front-end).
 - *3d -- Object snaps + object-snap tracking + polar/ortho.*
+  IN PROGRESS (2.5.131). Running object snaps while a command is picking a
+  point. ENGINE: cador-entity-snap-points / %snap-type-for-grip
+  (command-grip.lisp) re-label the grip geometry as snap TYPEs (endpoint /
+  midpoint / centre / node / quadrant / insertion); cador-scene-snap-points
+  (scene-view.lisp) enumerates every model-space entity and filters by the live
+  OSMODE bit mask (with the 16384 disable bit). cadgui-doc-snap-points
+  (multidoc.lisp) is the MDI wrapper; the shell publishes the candidates into
+  DocView::snaps and, during a getpoint, snaps the picked point to the nearest
+  within the APERTURE, drawing a type-named green marker. Tests:
+  command-snap-points-of-a-line, command-snap-points-of-a-circle,
+  command-scene-snap-points-honours-osmode; headless CADGUI_MDI_OSNAP.
+  Remaining for a later pass (deferred tail): intersection / perpendicular /
+  tangent / nearest snaps and apparent-intersection / extension (not derivable
+  from the grip model); arc endpoint and midpoint snaps (the arc grip set has
+  only centre + radius); object-snap tracking; the ortho and polar cursor
+  constraints (need LASTPOINT / ORTHOMODE / polar-angle wiring); a configurable
+  aperture from the APERTURE sysvar; and the single-document shell (MDI is the
+  shipping front-end).
 - *3e -- Dynamic input* (the in-canvas prompt/field near the cursor).
 - *3f -- Selection* : all modes (window/crossing/fence/wpolygon/previous/
   last/all), grip select, quick-select.

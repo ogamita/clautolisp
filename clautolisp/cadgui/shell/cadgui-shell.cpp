@@ -544,6 +544,33 @@ static void paintGrips(QPainter &g, const View &view, const std::vector<Grip> &g
     g.setBrush(Qt::NoBrush);
 }
 
+// Paint the active object-snap marker (slice 3d): a green glyph at the snapped
+// point whose shape names the snap type -- triangle (midpoint), circle (centre),
+// diamond (quadrant), crossed square (node), square (endpoint / insertion /
+// default). Device-space, a constant screen size, like the vendors' markers.
+static void paintSnapMarker(QPainter &g, QPointF d, const std::string &type) {
+    const double h = 5.0;
+    g.setPen(QPen(QColor(60, 230, 130), 1.8));     // AutoCAD-ish green snap marker
+    g.setBrush(Qt::NoBrush);
+    if (type == "MIDPOINT") {
+        QPointF p[3] = { QPointF(d.x(), d.y() - h), QPointF(d.x() + h, d.y() + h),
+                         QPointF(d.x() - h, d.y() + h) };
+        g.drawConvexPolygon(p, 3);
+    } else if (type == "CENTER") {
+        g.drawEllipse(d, h, h);
+    } else if (type == "QUADRANT") {
+        QPointF p[4] = { QPointF(d.x(), d.y() - h - 1), QPointF(d.x() + h + 1, d.y()),
+                         QPointF(d.x(), d.y() + h + 1), QPointF(d.x() - h - 1, d.y()) };
+        g.drawConvexPolygon(p, 4);
+    } else if (type == "NODE") {
+        g.drawRect(QRectF(d.x() - h, d.y() - h, 2 * h, 2 * h));
+        g.drawLine(QPointF(d.x() - h, d.y() - h), QPointF(d.x() + h, d.y() + h));
+        g.drawLine(QPointF(d.x() - h, d.y() + h), QPointF(d.x() + h, d.y() - h));
+    } else {                                        // ENDPOINT / INSERTION: square
+        g.drawRect(QRectF(d.x() - h, d.y() - h, 2 * h, 2 * h));
+    }
+}
+
 // ---- the canvas: paints the SNAPSHOT (read cross-thread, under the lock) ----
 class Canvas : public QWidget {
 public:
@@ -1386,6 +1413,7 @@ struct DocView {
     std::vector<Prim> prims;
     std::vector<Prim> selected;              // the document's entsel highlight (B3)
     std::vector<Grip> grips;                 // the selection's grips, drawn as handles (B3)
+    std::vector<Grip> snaps;                 // object-snap candidates (TYPE X Y) (slice 3d)
     QWidget *canvas = nullptr;               // the MdiCanvas (a QWidget) to repaint
     int idx = 0;
 };
@@ -1465,13 +1493,19 @@ static cl_object cadgui_mdi_publish(cl_object idx_obj) {
     std::snprintf(form, sizeof form,
                   "(clautolisp.cadgui:cadgui-doc-grip-points (aref *mdi-docs* %d))", idx);
     std::vector<Grip> grips = pull_grips(form);
+    // Object-snap candidates for the whole document (slice 3d): the canvas snaps
+    // the cursor to the nearest while a point is being picked.
+    std::snprintf(form, sizeof form,
+                  "(clautolisp.cadgui:cadgui-doc-snap-points (aref *mdi-docs* %d))", idx);
+    std::vector<Grip> snaps = pull_grips(form);
     gui_log("doc " + std::to_string(idx) + " publish: " + std::to_string(prims.size()) + " prims");
     if (idx >= 0 && idx < 16) {
         g_docInCommand[idx].store(false);         // command finished -> drop crosshair
         g_docPublishes[idx]++;
     }
     { std::lock_guard<std::mutex> g(dv->mutex); dv->prims = std::move(prims);
-      dv->selected = std::move(selected); dv->grips = std::move(grips); }
+      dv->selected = std::move(selected); dv->grips = std::move(grips);
+      dv->snaps = std::move(snaps); }
     if (dv->canvas)
         QMetaObject::invokeMethod(dv->canvas, [dv] { if (dv->canvas) dv->canvas->update(); },
                                   Qt::QueuedConnection);
@@ -1789,6 +1823,25 @@ public:
                       gx, gy, dx, dy);
         feedCommandLine(form);
     }
+    // --- object snaps (slice 3d) ---------------------------------------------
+    // If a published snap candidate lies within the aperture of world point W,
+    // set OUT / TYPE to the nearest one and return true. The aperture is 10
+    // device px (AutoCAD's APERTURE default) converted to world via the scale.
+    bool snapWorld(QPointF w, QPointF &out, std::string &type) const {
+        std::vector<Grip> snaps;
+        if (idx >= 0 && idx < (int)g_mdidocs.size() && g_mdidocs[idx]) {
+            std::lock_guard<std::mutex> lk(g_mdidocs[idx]->mutex);
+            snaps = g_mdidocs[idx]->snaps;
+        }
+        if (snaps.empty()) return false;
+        double apWorld = 10.0 / (view.scale > 1e-9 ? view.scale : 1.0);
+        double best = apWorld; bool found = false;
+        for (const Grip &s : snaps) {
+            double d = std::hypot(s.x - w.x(), s.y - w.y());
+            if (d <= best) { best = d; out = QPointF(s.x, s.y); type = s.role; found = true; }
+        }
+        return found;
+    }
 protected:
     void mousePressEvent(QMouseEvent *e) override {
         if (e->button() == Qt::LeftButton) {
@@ -1833,8 +1886,13 @@ protected:
                 gui_log(std::string(buf) + " -- selection gesture begin");
                 return;
             }
-            gui_log(buf);
-            feedPoint(w.x(), w.y());             // a click answers a getpoint
+            // A click answers a getpoint -- snapped to a nearby object-snap
+            // candidate when one is within the aperture (slice 3d).
+            { QPointF sp; std::string st;
+              if (snapWorld(w, sp, st)) {
+                  gui_log(std::string(buf) + " -- osnap " + st);
+                  feedPoint(sp.x(), sp.y());
+              } else { gui_log(buf); feedPoint(w.x(), w.y()); } }
         } else if (e->button() == Qt::MiddleButton) { panning = true; panFrom = e->position(); }
     }
     void mouseMoveEvent(QMouseEvent *e) override {
@@ -1843,6 +1901,15 @@ protected:
         // While grabbing, cursorDev alone drives the rubber-band (painted below).
         if (!gripDragging && !selPressed && !panning && !doc_wants_point(idx))
             hotGrip = gripAtDev(docGrips(), cursorDev);
+        // Object-snap preview while picking a point (slice 3d): mark the nearest
+        // snap candidate under the cursor.
+        hasSnap = false;
+        if (doc_wants_point(idx) && !doc_wants_select(idx) && !gripDragging) {
+            QPointF sp; std::string st;
+            if (snapWorld(view.toWorld(cursorDev.x(), cursorDev.y()), sp, st)) {
+                hasSnap = true; snapX = sp.x(); snapY = sp.y(); snapType = st;
+            }
+        }
         if (selPressed) {                        // track the rubber-band box
             selCurDev = e->position();
             if ((selCurDev - selPressDev).manhattanLength() > 3) selDragging = true;
@@ -1964,6 +2031,8 @@ protected:
             // the pending-element ghost, following the cursor (B1)
             paintPreview(g, view, loadDocPreview(idx),
                          view.toWorld(cursorDev.x(), cursorDev.y()));
+            // the object-snap marker at the snapped point (slice 3d)
+            if (hasSnap) paintSnapMarker(g, view.toDev(snapX, snapY), snapType);
         }
         // The rubber-band selection box (same convention as the single-document
         // canvas): solid green = window (L->R), dashed blue = crossing (R->L).
@@ -2005,6 +2074,12 @@ private:
     int hotGrip = -1;
     bool gripDragging = false;
     double grabGx = 0.0, grabGy = 0.0;
+    // Object-snap state (slice 3d): HASSNAP is true when the cursor is within the
+    // aperture of a snap candidate while a point is being picked; SNAPX/SNAPY is
+    // that candidate's world position and SNAPTYPE its snap type (the marker glyph).
+    bool hasSnap = false;
+    double snapX = 0.0, snapY = 0.0;
+    std::string snapType;
 };
 
 class DocWindow : public QWidget {
@@ -3154,6 +3229,60 @@ static int run_mdi_live(const std::string &grabPrefix) {
                       "cadgui-shell: --mdi grip: endpoint moved to (10,5)=%d => %s\n",
                       (int)moved, moved ? "PASS" : "FAIL");
                   _exit(moved ? 0 : 1);
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
+    // Headless object-snap self-test (CADGUI_MDI_OSNAP, slice 3d): draw a
+    // reference line (0,0)-(10,0), then start a second LINE and pick its first
+    // point NEAR the (10,0) endpoint but off it (world 9.7,0.2). With OSMODE's
+    // endpoint bit on (the factory default), the pick must snap exactly to
+    // (10,0); the second point is (10,10). Asserts the second line ends at
+    // (10,10) and that NO vertex sits at the unsnapped click (9.7,0.2) -- i.e.
+    // the start was snapped to the endpoint, not taken raw.
+    if (std::getenv("CADGUI_MDI_OSNAP")) {
+        static int s = 0;
+        QTimer t;
+        auto line = [](int w) {
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint) \"\")");
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        auto pressAt = [](int w, QPointF d) {              // a press that answers a getpoint
+            QWidget *c = g_mdiwins[w]->canvas;
+            QMouseEvent pr(QEvent::MouseButtonPress, d, c->mapToGlobal(d.toPoint()),
+                           Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(c, &pr);
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            MdiCanvas *cv = g_mdiwins[0]->canvas;
+            switch (s++) {
+              case 1:  line(0); break;
+              case 3:  cv->feedPoint(0, 0); break;
+              case 5:  cv->feedPoint(10, 0); break;        // reference line (0,0)-(10,0)
+              case 8:  line(0); break;                     // 2nd LINE
+              case 10: cv->ensureViewInit();               // stable world<->device mapping
+                       pressAt(0, cv->view.toDev(9.7, 0.2)); break;   // near (10,0) -> snaps
+              case 12: cv->feedPoint(10, 10); break;       // 2nd point (exact)
+              case 14: { QKeyEvent k(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
+                         QApplication::sendEvent(cv, &k); break; }    // end the chain
+              case 20: {
+                  std::vector<Prim> prims;
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); prims = g_mdidocs[0]->prims; }
+                  bool hasEnd = false, unsnapped = false;
+                  for (const Prim &pr : prims)
+                      for (size_t i = 0; i + 1 < pr.pts.size(); i += 2) {
+                          if (std::abs(pr.pts[i]-10.0)<0.3 && std::abs(pr.pts[i+1]-10.0)<0.3) hasEnd = true;
+                          if (std::abs(pr.pts[i]-9.7)<0.15 && std::abs(pr.pts[i+1]-0.2)<0.15) unsnapped = true;
+                      }
+                  bool pass = (hasEnd && !unsnapped);
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi osnap end(10,10)=%d unsnapped(9.7,0.2)=%d => %s\n",
+                      (int)hasEnd, (int)unsnapped, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);
               }
               default: break;
             }

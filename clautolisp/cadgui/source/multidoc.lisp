@@ -558,6 +558,13 @@ cadgui-grip-points (cadgui-interactive-ux-pass1 B3)."
          (entity (clautolisp.cador:cador-last-pick host)))
     (when entity (clautolisp.cador:entity-grip-points entity))))
 
+(defun cadgui-doc-snap-points (doc)
+  "DOC's object-snap candidate points as (TYPE X Y) for every model-space entity,
+filtered by the current OSMODE, for the window to snap the cursor to while a
+point is being picked (cadgui-3 slice 3d). The MDI peer of cadgui-snap-points."
+  (clautolisp.cador:cador-scene-snap-points (cadgui-doc-host doc)
+                                            (cadgui-doc-drawing doc)))
+
 (defun cadgui-doc-preview (doc)
   "DOC's pending-element draw preview (its *CADGUI-PREVIEW*), read in DOC's OWN
 namespace, as (KIND (X0 Y0) ...) or NIL. The MDI peer of cadgui-preview: the

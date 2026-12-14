@@ -283,6 +283,29 @@ counts there stay entity-based while the display list carries the strokes."
             (push it prims)))))
     (nreverse prims)))
 
+(defun cador-scene-snap-points (host &optional (drawing (cador-active-drawing host)))
+  "The object-snap candidate points of DRAWING's model-space graphical entities,
+a list of (TYPE X Y) (TYPE one of :ENDPOINT :MIDPOINT :CENTER :NODE :QUADRANT
+:INSERTION), filtered by the current OSMODE. The cadgui canvas snaps the picked
+point to the nearest of these within the aperture (cadgui-3 slice 3d). Empty
+when OSMODE has no snap bits set or disables snapping (bit 16384). Same
+model-space iteration and filtering as CADOR-SCENE-DISPLAY-LIST; the geometry is
+the grip model's, re-labelled with snap types (CADOR-ENTITY-SNAP-POINTS)."
+  (when drawing
+    (let ((osmode (or (ignore-errors
+                        (clautolisp.autolisp-host:host-getvar host "OSMODE"))
+                      0))
+          (snaps '()))
+      (when (and (integerp osmode) (plusp osmode) (not (logtest 16384 osmode)))
+        (dolist (handle (reverse (clautolisp.drawing:drawing-creation-order drawing)))
+          (let ((entity (clautolisp.drawing:find-entity drawing handle)))
+            (when (and entity
+                       (not (entity-handle-deleted-p entity))
+                       (main-space-entity-p entity)
+                       (clautolisp.drawing:graphical-entity-p entity))
+              (dolist (s (cador-entity-snap-points entity osmode)) (push s snaps))))))
+      (nreverse snaps))))
+
 (defun cador-scene-entity-kinds (host &optional (drawing (cador-active-drawing host)))
   "The ENTITY-HANDLE-KIND (:LINE :LWPOLYLINE :CIRCLE :ARC :POINT ...) of each
 model-space graphical entity of DRAWING, in the same order and with the same

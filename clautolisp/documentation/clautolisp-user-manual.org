@@ -2090,6 +2090,19 @@ point hitting nothing clears it), and
 to ~DEST~ (falling back to the current selection when ~GRIP-PT~ is not on any
 object's outline). These are clautolisp extensions with no vendor counterpart.
 
+*Object snaps.* While a command is asking for a point, the cursor snaps to
+nearby geometry (running object snaps), governed by the ~OSMODE~ system
+variable. A green marker names the active snap and its shape tells the type --
+a square for an endpoint, a triangle for a midpoint, a circle for a centre, a
+diamond for a quadrant, a crossed square for a node (an insertion point also
+shows a square); clicking then picks that exact point rather than the raw
+cursor position. ~OSMODE~ uses AutoCAD's bit encoding (1 endpoint, 2 midpoint,
+4 centre, 8 node, 16 quadrant, 64 insertion; the 16384 bit disables snapping),
+so ~(setvar "OSMODE" 5)~ turns on endpoint + centre, for example. The snap
+aperture is a fixed screen distance. Not yet wired (a planned parity step):
+intersection / perpendicular / tangent / nearest snaps, object-snap tracking,
+and the ortho / polar cursor constraints.
+
 ** Interactive user input (~get*~ functions)
 AutoCAD and BricsCAD gather the answers to the interactive input
 functions — ~getstring~, ~getint~, ~getreal~, ~getpoint~, ~getcorner~,

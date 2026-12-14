@@ -1168,6 +1168,54 @@
         (is (< (abs (- 2.0d0 (first c))) 1d-6))      ; centre (0,0) -> (2,3)
         (is (< (abs (- 3.0d0 (second c))) 1d-6))))))
 
+;;; cadgui-3 slice 3d: object-snap candidates. The grip geometry re-labelled with
+;;; snap TYPEs and filtered by the OSMODE bit mask; the cadgui canvas snaps a
+;;; picked point to the nearest within the aperture.
+
+(test command-snap-points-of-a-line
+  ;; A line's snaps: two endpoints (bit 1) and a midpoint (bit 2); the mask gates
+  ;; which appear.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (let ((e (clautolisp.cador::cador-find-entity-by-handle
+              mock (clautolisp.autolisp-runtime:autolisp-ename-value (host-entlast mock)))))
+      (let ((snaps (clautolisp.cador:cador-entity-snap-points e 3)))   ; endpoint+midpoint
+        (is (= 3 (length snaps)))
+        (is (member '(:endpoint 0.0d0 0.0d0) snaps :test #'equal))
+        (is (member '(:endpoint 10.0d0 0.0d0) snaps :test #'equal))
+        (is (member '(:midpoint 5.0d0 0.0d0) snaps :test #'equal)))
+      (let ((snaps (clautolisp.cador:cador-entity-snap-points e 1)))   ; endpoint only
+        (is (= 2 (length snaps)))
+        (is (every (lambda (s) (eq (first s) :endpoint)) snaps))))))
+
+(test command-snap-points-of-a-circle
+  ;; A circle's snaps: its centre (bit 4) and four quadrants (bit 16).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (let* ((e (clautolisp.cador::cador-find-entity-by-handle
+               mock (clautolisp.autolisp-runtime:autolisp-ename-value (host-entlast mock))))
+           (snaps (clautolisp.cador:cador-entity-snap-points e 20)))    ; centre+quadrant
+      (is (= 1 (count :center snaps :key #'first)))
+      (is (= 4 (count :quadrant snaps :key #'first)))
+      (is (member '(:center 0.0d0 0.0d0) snaps :test #'equal)))))
+
+(test command-scene-snap-points-honours-osmode
+  ;; cador-scene-snap-points enumerates every entity, filtered by the live OSMODE:
+  ;; endpoint only -> the line's two ends; +centre -> the circle's centre too;
+  ;; the disable bit (16384) -> nothing.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "20,0" "5"))
+    (clautolisp.autolisp-host:host-setvar mock "OSMODE" 1)
+    (let ((snaps (clautolisp.cador:cador-scene-snap-points mock)))
+      (is (= 2 (length snaps)))
+      (is (every (lambda (s) (eq (first s) :endpoint)) snaps)))
+    (clautolisp.autolisp-host:host-setvar mock "OSMODE" 5)              ; endpoint+centre
+    (is (member '(:center 20.0d0 0.0d0)
+                (clautolisp.cador:cador-scene-snap-points mock) :test #'equal))
+    (clautolisp.autolisp-host:host-setvar mock "OSMODE" 16384)          ; snaps off
+    (is (null (clautolisp.cador:cador-scene-snap-points mock)))))
+
 ;;; Keyboard aliases and local command names as COMMAND's command name
 ;;; (deferred-aliases-more-locales item 3). Measured on BricsCAD V27.1.07
 ;;; en_US and V27.1.05 fr_FR (2026-12-13): (command "L" ...), "_L", "._L",

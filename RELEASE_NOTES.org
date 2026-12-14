@@ -299,6 +299,17 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Object snaps in the cadgui canvas* (2.5.131). While a command is
+  asking for a point, the cursor now snaps to nearby geometry -- endpoints,
+  midpoints, centres, quadrants, nodes and insertion points -- governed by
+  the ~OSMODE~ system variable (AutoCAD's bit encoding; 16384 disables).
+  A green marker whose shape names the snap type (square endpoint, triangle
+  midpoint, circle centre, diamond quadrant, crossed-square node) shows the
+  active snap, and clicking picks that exact point. Intersection /
+  perpendicular / tangent / nearest snaps, object-snap tracking, and
+  ortho / polar are a planned next step. Slice 3d of cadgui-3-2d-parity.
+  See the user manual, /The cadgui GUI host/.
+
 - *Interactive grips in the cadgui canvas* (2.5.130). With no command
   running you can now select an object by clicking it (noun-first /
   pick-first: its grips appear; an empty click clears the selection), hover

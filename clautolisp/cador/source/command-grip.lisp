@@ -170,6 +170,46 @@ ENTSEL pick to the destination (see the file header)."
 
 (define-cador-command "CLAL-GRIPEDIT" '%cmd-gripedit)
 
+;;;; Object-snap candidates (cadgui-3 slice 3d). The cadgui canvas snaps the
+;;;; cursor to these while a point is being picked. The geometry is the same the
+;;;; grip model computes (entity-grip-points), re-labelled with the object-snap
+;;;; TYPE each grip role denotes and filtered by the OSMODE bit mask.
+
+(defparameter *osnap-type-bits*
+  '((:endpoint . 1) (:midpoint . 2) (:center . 4) (:node . 8)
+    (:quadrant . 16) (:insertion . 64))
+  "Object-snap TYPE keyword -> its OSMODE bit (AutoCAD's OSMODE encoding:
+endpoint 1, midpoint 2, centre 4, node 8, quadrant 16, insertion 64). The
+intersection/perpendicular/tangent/nearest/extension snaps are not computed
+from the grip model and are deferred.")
+
+(defun %snap-type-for-grip (role kind)
+  "The object-snap TYPE a grip ROLE denotes, given the entity KIND. A :VERTEX is
+an endpoint (a POINT entity's is a node); a :MOVE grip is a line's midpoint, a
+circle/arc centre, or a text/insert insertion; a :RADIUS grip is a quadrant; an
+:EDGE grip is a polyline segment midpoint."
+  (case role
+    (:vertex (if (eq kind :point) :node :endpoint))
+    (:edge   :midpoint)
+    (:radius :quadrant)
+    (:move   (case kind
+               (:line :midpoint)
+               ((:circle :arc) :center)
+               ((:text :mtext :attrib :attdef :insert) :insertion)
+               (t :insertion)))
+    (t :endpoint)))
+
+(defun cador-entity-snap-points (entity osmode)
+  "The object-snap points of ENTITY as (TYPE X Y), each kept only when its TYPE's
+OSMODE bit is set in OSMODE. Reuses the grip-point geometry (entity-grip-points),
+re-labelling each grip with the snap TYPE it denotes (see %snap-type-for-grip)."
+  (let ((kind (entity-handle-kind entity)))
+    (loop for (role x y) in (entity-grip-points entity)
+          for type = (%snap-type-for-grip role kind)
+          for bit = (cdr (assoc type *osnap-type-bits*))
+          when (and bit (logtest bit osmode))
+            collect (list type x y))))
+
 (defun %cmd-pick (host tokens)
   "CLAL-PICK <point>: make the entity at <point> the current pick
 \(cador-last-pick) -- the cadgui canvas's noun-first (pick-first) selection, so

@@ -277,6 +277,8 @@
    #:*command-log-channel-active*
    ;; Scene view -- the drawable display list of the model (cadgui, scene-view.lisp)
    #:cador-scene-display-list
+   #:cador-scene-snap-points
+   #:cador-entity-snap-points
    #:cador-scene-entity-kinds
    #:cador-scene-entity-z-values
    #:cador-scene-entity-hatch-patterns
