@@ -207,16 +207,19 @@ mechanism. The question is the vendor NAME.
   header). Measured 2026-10-08 (intersectwith-probe.lsp, jobs 17029587293
   / 294 / 295; issues/closed/cador-intersectwith-missing.issue): point
   sets, tangency, overlaps, vertex crossings, Z, polyline extension, the
-  empty result and each vendor's point ORDER for the probed pairs. Still
-  extrapolated, to add to the probe:
+  empty result and each vendor's point ORDER for the probed pairs.
 
-  * a RAY under acExtendThisEntity (cador: the infinite line);
-  * line x circle when the line starts beyond the centre (cador: the
-    farther point first);
-  * clockwise ARC entities (extrusion -Z), 3D polylines, rays / xlines in
-    the order rules;
-  * ellipse x circle / ellipse beyond the one measured pair (BricsCAD:
-    ascending X then descending Y).
+  BricsCAD MEASURED 2026-12-14 (sr-probe.lsp section E, V25.2 fr_FR and
+  V27.1 en_US / fr_FR, Windows): a RAY extended, a line starting inside or
+  beyond the circle, an XLINE, clockwise ARC entities (-Z), ellipse x
+  circle (two more pairs) and a 3D polyline. All but one followed the rules
+  already in intersect.lisp; the exception, now implemented (clautolisp
+  2.4.95): a LINE or RAY entity x a CIRCLE entity is ordered by DESCENDING
+  parameter along the line, not "farther from the start first" (they
+  differ when the line starts inside or beyond the circle).
+
+  Still extrapolated: the same cases on AutoCAD (the probe ran on BricsCAD
+  only); AutoCAD keeps "farther from the start first".
 
 == Future entries ==
 

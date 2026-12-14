@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.94 / alfe 2.4.94 /
-read-autolisp 2.4.94). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.95 / alfe 2.4.95 /
+read-autolisp 2.4.95). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -306,6 +306,9 @@ comparison reads as BricsCAD's =bad argument type <X> ; expected <NUMBER>=.
 2.4.94: =(mem)= writes a one-line heap report and returns =nil=, as
 AutoCAD documents and BricsCAD does; it used to return a list of three
 integers.
+2.4.95: =IntersectWith= of a =LINE= or =RAY= with a =CIRCLE= under a BricsCAD
+dialect lists the point farther along the line's direction first, as
+BricsCAD V25 / V27 do when the line starts inside or beyond the circle.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

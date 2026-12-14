@@ -1826,8 +1826,11 @@ provides that surface through the host backend:
     lines and concentric circles give no point.
   - Their *order* is the vendor's, which the reference does not specify
     and AutoCAD and BricsCAD do not share; clautolisp follows BricsCAD
-    under a BricsCAD dialect and AutoCAD otherwise. On both, a line
-    against a circle gives the point farther from the line's start first;
+    under a BricsCAD dialect and AutoCAD otherwise. A line against a
+    circle gives the point farther from the line's start first -- on
+    BricsCAD (V25 / V27), for a ~LINE~ or ~RAY~ against a ~CIRCLE~, the
+    point farther along the line's direction, which differs when the line
+    starts inside or beyond the circle;
     a line against an arc, the points by decreasing offset from the arc's
     start; two circles or arcs, the point left of the line joining the
     centres first. AutoCAD computes ~acExtendOtherEntity~ /

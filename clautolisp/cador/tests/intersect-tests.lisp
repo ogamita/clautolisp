@@ -321,3 +321,39 @@
         (multiple-value-bind (a b) (both c5 y5 0)
           (is (%iw-near-p '(0d0 5d0 0d0) a))
           (is (%iw-near-p '(0d0 5d0 0d0) b)))))))
+
+(test intersectwith-bricscad-line-circle-entity-order
+  "BricsCAD orders a LINE or RAY entity x a CIRCLE entity by DESCENDING
+parameter along the line, wherever the line starts (V25.2 / V27.1 Windows,
+sr-probe.lsp section E, 2026-12-14); AutoCAD keeps the farther point from the
+start first. An XLINE is not concerned."
+  (clautolisp.autolisp-runtime:without-builtin-layer-hooks
+    (let* ((mock (make-cador))
+           (c5 (%iw-entity mock (list (cons 0 "CIRCLE") (list 10 0d0 0d0 0d0) (cons 40 5d0))))
+           (ray-away (%iw-entity mock (list (cons 0 "RAY") (cons 100 "AcDbEntity")
+                                            (cons 100 "AcDbRay")
+                                            (list 10 10d0 0d0 0d0) (list 11 1d0 0d0 0d0))))
+           (ray-through (%iw-entity mock (list (cons 0 "RAY") (cons 100 "AcDbEntity")
+                                               (cons 100 "AcDbRay")
+                                               (list 10 -10d0 0d0 0d0) (list 11 1d0 0d0 0d0))))
+           (inside (%iw-entity mock (list (cons 0 "LINE") (list 10 2d0 0d0 0d0)
+                                          (list 11 3d0 0d0 0d0))))
+           (inside-back (%iw-entity mock (list (cons 0 "LINE") (list 10 3d0 0d0 0d0)
+                                               (list 11 -1d0 0d0 0d0))))
+           (xline (%iw-entity mock (list (cons 0 "XLINE") (cons 100 "AcDbEntity")
+                                         (cons 100 "AcDbXline")
+                                         (list 10 0d0 3d0 0d0) (list 11 1d0 0d0 0d0))))
+           (plus '(5d0 0d0 0d0 -5d0 0d0 0d0))
+           (minus '(-5d0 0d0 0d0 5d0 0d0 0d0)))
+      (flet ((on (vendor base other option)
+               (clautolisp.cador::entity-intersect-with mock base other option
+                                                        :vendor vendor)))
+        (is (%iw-near-p plus (on :bricscad ray-away c5 1)))
+        (is (%iw-near-p plus (on :bricscad c5 ray-away 2)))
+        (is (%iw-near-p plus (on :bricscad ray-through c5 0)))
+        (is (%iw-near-p plus (on :bricscad inside c5 1)))
+        (is (%iw-near-p minus (on :bricscad inside-back c5 1)))
+        (is (%iw-near-p '(-4d0 3d0 0d0 4d0 3d0 0d0) (on :bricscad xline c5 0)))
+        ;; AutoCAD unchanged: the farther point from the start first
+        (is (%iw-near-p minus (on :autocad inside c5 1)))
+        (is (%iw-near-p minus (on :autocad ray-away c5 1)))))))
