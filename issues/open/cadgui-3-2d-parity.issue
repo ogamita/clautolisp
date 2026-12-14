@@ -218,6 +218,25 @@ shell) and is independent of the rest of phase 2, so it lands first.
   deferred-cadgui-blocks-dynamic-xref.issue. Spec INSERT Command Entry gained a
   clautolisp attribute-instantiation note (spec 0.14.14).
 - *3j -- Parametric constraints + solver.* (depth pole)
+  ASSESSED, DEFERRED WITHOUT A CODE INCREMENT (2026-12-14, at 2.5.136). A full
+  tree survey found this slice entirely greenfield: no constraint entity in the
+  drawing model, no DXF persistence for AcDbAssoc2dConstraintGroup / variables,
+  no parameter store or expression evaluator, no geometric constraint solver
+  (DOF analysis / Newton iteration), and no associative recompute engine (the
+  vlr-* reactors are user-callback event hooks, not a dependency graph). The
+  constraint commands (GEOMCONSTRAINT / DIMCONSTRAINT / the GC*/DC* family /
+  AUTOCONSTRAIN / DELCONSTRAINT / PARAMETERS) exist only as aliases + spec "not
+  yet implemented" stubs, and already log-and-noop via the generic
+  unknown-command path (no constraint-specific code). Unlike 3h and 3i there is
+  no near-done infrastructure to extend and no bounded, user-USEFUL first step:
+  even the most self-contained piece (a user-parameter expression evaluator)
+  drives no geometry without the whole solver + recompute stack, so shipping it
+  alone would be a stub, not a feature. The subsystem is decomposed for a future
+  scheduled effort in deferred-cadgui-parametric-constraints.issue (parameter
+  store -> constraint entity + DXF -> the GCS -> the associative recompute engine
+  -> the command + cadgui surface). The recompute engine (item 4) is shared with
+  associative dimensions (3h tail) and dynamic blocks (3i tail) and should be
+  built once for all three. No source changed, so no version bump.
 - *3k -- Layouts + plotting* (paper space, viewports, PDF plot).
 - *3l -- Palettes / app shell* : layers, properties, ribbon/menus (as
   Action-Layer surfaces), command aliases (PGP).

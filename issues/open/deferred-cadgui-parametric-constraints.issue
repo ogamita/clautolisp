@@ -1,0 +1,106 @@
+#+TITLE: Parametric constraints + geometric constraint solver (the 3j subsystem)
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: cadgui-3-2d-parity
+#+BRANCH: (unscheduled)
+
+* Why this is DEFERRED without a code increment
+
+cadgui-3-2d-parity slice 3j is parametric constraints + the constraint
+solver. Unlike 3h (dimensioning) and 3i (blocks), which had near-complete
+infrastructure to extend and so yielded bounded increments, 3j is ENTIRELY
+GREENFIELD: a full tree survey (2026-12-14, clautolisp 2.5.136) found no
+foundation to build on, and no bounded, genuinely-useful, user-observable
+first step that extends existing code. This issue records that assessment and
+decomposes the subsystem so a future scheduled effort is actionable.
+
+** What exists today (nominal only)
+
+- Sysvar catalogue rows (name/type/default, no behaviour): CCONSTRAINTFORM,
+  CONSTRAINTBARDISPLAY, CONSTRAINTBARMODE, CONSTRAINTINFER,
+  CONSTRAINTNAMEFORMAT, CONSTRAINTSOLVEMODE, DIMCONSTRAINTICON,
+  DRAGMODECONSTRAINTS, DYNCONSTRAINTMODE, PARAMETERCOPYMODE
+  (clautolisp/cador/source/sysvar-catalogue.lisp).
+- Command-name aliases only (no command behind them), in
+  clautolisp/cador/data/aliases.sexp: CBAR->CONSTRAINTBAR,
+  CSETTINGS->CONSTRAINTSETTINGS, DCON->DIMCONSTRAINT, DELCON->DELCONSTRAINT,
+  GCON->GEOMCONSTRAINT, PAR->PARAMETERS.
+- Spec Command Entries for the whole GC*/DC*/GEOMCONSTRAINT/DIMCONSTRAINT/
+  AUTOCONSTRAIN/DELCONSTRAINT/CONSTRAINTBAR/PARAMETERS family, every one
+  marked "Not yet implemented; the command name is recorded on the command
+  log without side effects." That behaviour is ALREADY TRUE for free via the
+  generic unknown-command path (command-api.lisp:56, 1331-1368) -- no
+  constraint-specific code.
+
+** What is missing (every foundation)
+
+- No constraint entity in the drawing model (clautolisp/drawing/source/*.lisp
+  has zero AcDbAssoc / constraint hits).
+- No DXF/DWG persistence for AcDbAssoc2dConstraintGroup / AcDbAssocVariable /
+  the constraint-node objects.
+- No parameter namespace / Parameters-Manager store, and no arithmetic
+  expression evaluator for parameter formulas (d1 = d2*2).
+- No geometric constraint solver (GCS): no DOF analysis, no Newton/
+  least-squares iteration wired to geometry, nothing.
+- No associative recompute engine. The vlr-* reactors
+  (autolisp-builtins-core) are user-callback event hooks, NOT a
+  dependency-graph that recomputes geometry when an object changes; this is
+  the same gap that keeps dimensions static (see
+  deferred-cadgui-dimensioning-depth.issue, associativity item).
+- The only reusable numeric asset is %solve-linear (a dense Gaussian
+  eliminator for SPLINE fitting, command-draw.lisp:310) -- unconnected to any
+  constraint/DOF concept.
+
+Any first step therefore requires standing up at least one brand-new
+subsystem from nothing; there is no bounded extension of existing machinery.
+
+* Decomposition (the order a future effort would take)
+
+This is a large, multi-stage subsystem. Sketch, lightest foundation first:
+
+1. *Parameter store + expression evaluator (user parameters).* A per-drawing
+   named-parameter table with arithmetic expressions over numbers and other
+   parameters, dependency ordering, and cycle detection; the -PARAMETERS
+   command (command-line create/list/edit/delete) and the PARAMETERS
+   list surface. NOTE: on its own this drives no geometry, so it is only
+   worth doing as the first course of the solver work below, not as a
+   standalone "feature" (a parameter that affects nothing is a stub).
+
+2. *Constraint entity model + DXF persistence.* An AcDbAssoc2dConstraintGroup
+   object owning constraint nodes and geometry references, with entity-family
+   scaffolding in clautolisp.drawing and DXF read/write. This is the data
+   layer every constraint command writes to.
+
+3. *The geometric constraint solver (GCS).* The hard core: represent each
+   geometry's degrees of freedom, each constraint as equations, and solve the
+   (generally nonlinear) system -- Newton-Raphson with a Jacobian, with DOF
+   analysis to detect under/over/well-constrained states and a relaxation
+   strategy. Vendors license a proprietary solver (e.g. D-Cubed 2D DCM); a
+   from-scratch GCS is a research-grade effort of its own. A pragmatic subset
+   (only the axis-aligned/explicit constraints -- Horizontal, Vertical, Fix,
+   Coincident, Parallel, Perpendicular, Equal -- solved by substitution
+   rather than a general nonlinear solver) is the smallest honest first
+   target, but still needs items 2 and the recompute engine.
+
+4. *Associative recompute engine.* An AcDbAssocNetwork / dependency graph that
+   re-solves the constraint group when a referenced object or parameter
+   changes and writes the solved geometry back. This is shared infrastructure
+   with associative dimensions (deferred-cadgui-dimensioning-depth.issue).
+
+5. *The command surface.* GEOMCONSTRAINT + the GC* family, DIMCONSTRAINT + the
+   DC* family (dynamic and annotational), AUTOCONSTRAIN, DELCONSTRAINT,
+   CONSTRAINTBAR / CONSTRAINTSETTINGS display, and the parametric sysvars made
+   live. Each writes item 2 and triggers items 3-4.
+
+6. *cadgui surface.* Constraint bars, the dynamic-constraint grips, the
+   Parameters Manager palette (TUI list in the headless build).
+
+* Scheduling note
+
+Items 3 and 4 are the genuine depth; item 4 is shared with dimension
+associativity and dynamic blocks (deferred-cadgui-blocks-dynamic-xref.issue,
+dynamic-blocks item), so a future effort should build the associative
+recompute engine once and let all three (constraints, associative dimensions,
+dynamic blocks) ride on it. When scheduled, each of items 1-6 should become
+its own issue; this issue is the umbrella assessment.
