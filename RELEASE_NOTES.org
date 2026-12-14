@@ -299,6 +299,17 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *cadgui draw-command options: LINE Undo/Angle/Length and CIRCLE 2P/3P/Diameter*
+  (2.5.127). The cadgui ~LINE~ chain now wires Undo (remove the last segment and
+  step back), Angle (angle then length, polar placement) and Length (continue in
+  the previous direction), alongside Close. ~CIRCLE~ offers 2P (two diameter
+  ends), 3P (circumcircle through three points) and Diameter. The numeric input
+  family (~getdist~ / ~getreal~ / ~getint~ / ~getangle~) now honours ~initget~
+  option keywords and returns the keyword string, as AutoCAD/BricsCAD do, so a
+  radius read can offer ~[Diameter]~. Ttr/Ttt (tangent geometry) remain deferred.
+  See the user manual, /The cadgui GUI host/, and
+  ~issues/closed/deferred-cadgui-line-chain-options.issue~.
+
 - *cadgui GUI host: a commands-first command line, QUIT/EXIT with save-on-quit,
   and BricsCAD-style draw prompts* (2.5.126). The cadgui command line reads a
   bare word as a /command/ (~LINE~, ~CIRCLE~, ~QUIT~), as in AutoCAD/BricsCAD,

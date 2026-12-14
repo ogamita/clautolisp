@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: cadgui draw-command options: LINE Undo/Angle/Length and CIRCLE 2P/3P/Ttr geometry
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: feature
 #+DEPENDS: cadgui-commands-first-quit-and-prompts
@@ -49,11 +49,14 @@ returned keyword string, and extend the prompt to "Specify next point or
 
 * Acceptance criteria
 
-- [ ] LINE offers Undo (and the prompt shows it) and stepping back works end to
+- [X] LINE offers Undo (and the prompt shows it) and stepping back works end to
       end; Angle/Length polar entry works or is itself re-deferred with a note.
-- [ ] CIRCLE offers the geometry options it can actually construct; any not yet
-      constructible stay unmentioned in the prompt (not faked).
-- [ ] Headless --mdi self-tests for each newly wired option; cador/cadgui suites
+      Undo, Angle and Length all wired and tested.
+- [X] CIRCLE offers the geometry options it can actually construct; any not yet
+      constructible stay unmentioned in the prompt (not faked). 2P/3P/Diameter
+      wired; Ttr/Ttt re-deferred ([[deferred-cadgui-circle-tangent-geometry]])
+      and absent from the prompt.
+- [X] Headless --mdi self-tests for each newly wired option; cador/cadgui suites
       stay green; RELEASE_NOTES + user manual updated for the options that ship.
 
 * References
@@ -63,3 +66,30 @@ returned keyword string, and extend the prompt to "Specify next point or
 - getpoint initget-keyword support: =host-getpoint= (=cador/source/prompt-api.lisp=,
   clautolisp 2.5.126).
 - [[cadgui-commands-first-quit-and-prompts]] (slice 5, the parent).
+
+* Resolved
+
+DONE, clautolisp 2.5.127 (branch qt6-gui).
+
+- *LINE* (=+cadgui-draw-lines-command+=): a point stack (cadgui-ls-pts) drives the
+  chain; Undo (entdel entlast + pop), Angle (getangle then getdist, polar) and
+  Length (polar along the previous segment's direction) wired alongside Close.
+- *CIRCLE* (=+cadgui-draw-circle-command+=): 2P (midpoint + half distance), 3P
+  (circumcircle via the perpendicular-bisector intersection; collinear -> den = 0,
+  draw nothing) and Diameter (halve the distance). Each ends in the engine's
+  centre+radius =(command \"CIRCLE\" ...)= -- no engine change. Ttr/Ttt re-deferred
+  as [[deferred-cadgui-circle-tangent-geometry]] (they need entsel + a tangency
+  solver), and the centre prompt lists only [2P/3P].
+- *Numeric get* keyword support*: getint/getreal/getdist/getangle now honour
+  initget option keywords and return the keyword string (new helper
+  %cador-matched-initget-keyword in =cador/source/prompt-api.lisp=), matching
+  AutoCAD/BricsCAD, so CIRCLE can offer [Diameter] on a getdist radius read.
+  (AutoLISP gotcha fixed on the way: =and= / =or= return T/nil, not the last
+  value -- the 3P reads use nested =if= to thread the points.)
+
+Tests (all green): cador 115563 checks (getdist/getreal/getint/getangle keyword
+tests); cadgui 745 checks (line-chain-undo/length/angle, circle-2p/3p/diameter,
+each asserting geometry via entget); headless --mdi self-tests LINEOPTS (LINE Undo
+over the live command line) and CIRCLEOPTS (CIRCLE 3P over the live command line),
+plus the existing 9, all PASS. User manual /The cadgui GUI host/ and
+RELEASE_NOTES updated.

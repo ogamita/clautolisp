@@ -377,26 +377,30 @@ non-numeric."
 (defmethod host-getint ((host cador) prompt &key controls)
   (declare (ignore controls))
   (multiple-value-bind (bits kwords) (cador-take-initget host)
-    (declare (ignore bits kwords))
+    (declare (ignore bits))
     (when prompt (host-prompt host prompt))
     (let ((line (let ((*cador-read-input-kind* :integer)
-                      (*cador-read-prompt* prompt))
+                      (*cador-read-prompt* prompt)
+                      (*cador-read-keywords* kwords))
                   (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)
-        (t (parse-integer-token line))))))
+        (t (or (%cador-matched-initget-keyword line kwords)
+               (parse-integer-token line)))))))
 
 (defmethod host-getreal ((host cador) prompt &key controls)
   (declare (ignore controls))
   (multiple-value-bind (bits kwords) (cador-take-initget host)
-    (declare (ignore bits kwords))
+    (declare (ignore bits))
     (when prompt (host-prompt host prompt))
     (let ((line (let ((*cador-read-input-kind* :real)
-                      (*cador-read-prompt* prompt))
+                      (*cador-read-prompt* prompt)
+                      (*cador-read-keywords* kwords))
                   (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)
-        (t (parse-real line))))))
+        (t (or (%cador-matched-initget-keyword line kwords)
+               (parse-real line)))))))
 
 (defmethod host-getpoint ((host cador) prompt &key base controls)
   (declare (ignore base controls))
@@ -439,13 +443,15 @@ non-numeric."
   ;; number-parsed to its X -- cadgui CIRCLE radius was wrong.
   (declare (ignore controls))
   (multiple-value-bind (bits kwords) (cador-take-initget host)
-    (declare (ignore bits kwords))
+    (declare (ignore bits))
     (when prompt (host-prompt host prompt))
     (let ((line (let ((*cador-read-input-kind* :distance)
-                      (*cador-read-prompt* prompt))
+                      (*cador-read-prompt* prompt)
+                      (*cador-read-keywords* kwords))
                   (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)
+        ((%cador-matched-initget-keyword line kwords))
         (t
          (let ((point (%distance-input-point line)))
            (cond
@@ -497,14 +503,16 @@ reals; a missing component counts as 0."
   ;; (deg / rd) or a D-M-S expression is honored -- see PARSE-ANGLE.
   (declare (ignore base controls))
   (multiple-value-bind (bits kwords) (cador-take-initget host)
-    (declare (ignore bits kwords))
+    (declare (ignore bits))
     (when prompt (host-prompt host prompt))
     (let ((line (let ((*cador-read-input-kind* :angle)
-                      (*cador-read-prompt* prompt))
+                      (*cador-read-prompt* prompt)
+                      (*cador-read-keywords* kwords))
                   (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)
-        (t (parse-angle line))))))
+        (t (or (%cador-matched-initget-keyword line kwords)
+               (parse-angle line)))))))
 
 (defmethod host-getorient ((host cador) prompt &key base controls)
   (host-getangle host prompt :base base :controls controls))
@@ -542,6 +550,19 @@ whole keyword, or its abbreviation -- at least its leading capitals
          (<= (length input) (length keyword))
          (>= (length input) (max 1 capitals))
          (string-equal input keyword :end2 (length input)))))
+
+(defun %cador-matched-initget-keyword (line kwords)
+  "When INITGET set KWORDS and LINE names one (whole word or vendor
+abbreviation, optional \"_\" prefix), return that keyword as an AutoLISP
+string, else NIL. Lets the numeric get* family (getint / getreal /
+getdist / getangle) return an option keyword the way getpoint and
+getkword do, so a caller can offer e.g. \"[Diameter]\" on a radius read
+and branch on the result -- as AutoCAD/BricsCAD getdist etc. do."
+  (and kwords
+       (let ((trimmed (string-trim '(#\Space #\Tab #\Return) line)))
+         (loop for keyword in kwords
+               when (%keyword-input-matches-p trimmed keyword)
+                 return (clautolisp.autolisp-runtime:make-autolisp-string keyword)))))
 
 ;;; --- ENTSEL ------------------------------------------------------------
 

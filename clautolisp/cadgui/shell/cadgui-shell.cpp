@@ -2858,6 +2858,80 @@ static int run_mdi_live(const std::string &grabPrefix) {
         return app.exec();
     }
 
+    // Headless LINE-options self-test (CADGUI_MDI_LINEOPTS): the LINE chain's Undo
+    // option, driven through the LIVE command line (deferred-cadgui-line-chain-options).
+    // Type LINE, place three points (two segments), feed the "Undo" keyword at the
+    // command line (host-getpoint honours the initget option), then Enter to end;
+    // the last segment must be gone, leaving ONE primitive. Proves the option keyword
+    // feeds through the real command line, not only the test workspace.
+    if (std::getenv("CADGUI_MDI_LINEOPTS")) {
+        static int s = 0;
+        QTimer t;
+        auto typ = [](int w, const char *text) {
+            g_mdiwins[w]->cmd->setText(text);
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            switch (s++) {
+              case 1:  typ(0, "LINE"); break;
+              case 3:  g_mdiwins[0]->canvas->feedPoint(0, 0); break;
+              case 5:  g_mdiwins[0]->canvas->feedPoint(10, 0); break;  // segment 1
+              case 7:  g_mdiwins[0]->canvas->feedPoint(10, 10); break; // segment 2
+              case 9:  cadgui_feed_line(0, "Undo"); break;            // remove segment 2
+              case 11: cadgui_feed_line(0, ""); break;                // end the chain
+              case 24: {
+                  size_t pa;
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); pa = g_mdidocs[0]->prims.size(); }
+                  bool pass = (pa == 1);
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi lineopts primsA=%zu "
+                      "(want 1, LINE Undo removed the last segment) => %s\n",
+                      pa, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
+    // Headless CIRCLE-options self-test (CADGUI_MDI_CIRCLEOPTS): the CIRCLE 3P
+    // geometry, driven through the live command line. Type CIRCLE, feed the "3P"
+    // keyword at the centre prompt, then three points on the circle; exactly ONE
+    // circle (its circumcircle) must be drawn. Proves the geometry-option keyword
+    // feeds through the real command line (deferred-cadgui-line-chain-options).
+    if (std::getenv("CADGUI_MDI_CIRCLEOPTS")) {
+        static int s = 0;
+        QTimer t;
+        auto typ = [](int w, const char *text) {
+            g_mdiwins[w]->cmd->setText(text);
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            switch (s++) {
+              case 1:  typ(0, "CIRCLE"); break;
+              case 3:  cadgui_feed_line(0, "3P"); break;              // choose 3P
+              case 5:  g_mdiwins[0]->canvas->feedPoint(0, 0); break;
+              case 7:  g_mdiwins[0]->canvas->feedPoint(10, 0); break;
+              case 9:  g_mdiwins[0]->canvas->feedPoint(0, 10); break;
+              case 24: {
+                  size_t pa;
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); pa = g_mdidocs[0]->prims.size(); }
+                  bool pass = (pa == 1);
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi circleopts primsA=%zu "
+                      "(want 1, CIRCLE 3P drew the circumcircle) => %s\n",
+                      pa, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
     // Headless box-selection self-test (CADGUI_MDI_BOXSEL): draw two short lines in
     // doc A, run ERASE (which opens the interactive object-selection loop), then
     // inject a REAL rubber-band drag over the whole view -- press left, move,

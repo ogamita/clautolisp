@@ -148,6 +148,41 @@ publication specials bound as given."
   (let ((mock (cador-with-input '("12.5"))))
     (is (= 12.5d0 (clautolisp.autolisp-host:host-getdist mock nil)))))
 
+;;; The numeric get* family honours INITGET keywords too (AutoCAD/BricsCAD
+;;; getdist/getreal/getint/getangle accept option keywords), so CIRCLE can offer
+;;; [Diameter] on a radius read. A matching answer -> the keyword string; a
+;;; number still parses; a non-matching, non-numeric answer -> nil.
+
+(test host-getdist-returns-an-initget-keyword
+  (let ((mock (cador-with-input '("Diameter"))))
+    (clautolisp.autolisp-host:host-initget mock 0 '("Diameter"))
+    (let ((v (clautolisp.autolisp-host:host-getdist mock nil)))
+      (is (typep v 'clautolisp.autolisp-runtime:autolisp-string))
+      (is (string= "Diameter" (clautolisp.autolisp-runtime:autolisp-string-value v))))))
+
+(test host-getdist-with-keywords-still-parses-a-magnitude
+  (let ((mock (cador-with-input '("10"))))
+    (clautolisp.autolisp-host:host-initget mock 0 '("Diameter"))
+    (is (= 10.0d0 (clautolisp.autolisp-host:host-getdist mock nil)))))
+
+(test host-getreal-returns-an-initget-keyword
+  (let ((mock (cador-with-input '("Diameter"))))
+    (clautolisp.autolisp-host:host-initget mock 0 '("Diameter"))
+    (let ((v (clautolisp.autolisp-host:host-getreal mock nil)))
+      (is (string= "Diameter" (clautolisp.autolisp-runtime:autolisp-string-value v))))))
+
+(test host-getint-returns-an-initget-keyword
+  (let ((mock (cador-with-input '("Undo"))))
+    (clautolisp.autolisp-host:host-initget mock 0 '("Undo"))
+    (let ((v (clautolisp.autolisp-host:host-getint mock nil)))
+      (is (string= "Undo" (clautolisp.autolisp-runtime:autolisp-string-value v))))))
+
+(test host-getangle-returns-an-initget-keyword
+  (let ((mock (cador-with-input '("Reference"))))
+    (clautolisp.autolisp-host:host-initget mock 0 '("Reference"))
+    (let ((v (clautolisp.autolisp-host:host-getangle mock nil)))
+      (is (string= "Reference" (clautolisp.autolisp-runtime:autolisp-string-value v))))))
+
 (test host-getdist-with-base-point-returns-distance
   ;; A pick / coordinate answer with a BASE: distance(base, point), not
   ;; the point's X (the cadgui CIRCLE-radius live bug).

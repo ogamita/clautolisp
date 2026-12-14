@@ -203,26 +203,168 @@ explicit dash command wins and runs as itself (PROJECTED nil)."
 the second read it publishes a SEGMENT preview anchored at the first point, so the shell
 rubber-bands a ghost line from it to the cursor (cadgui-interactive-ux-pass1 B1).")
 (defparameter +cadgui-draw-circle-command+
-  "(progn (setq *cadgui-preview* nil) (setq cadgui-ci-c (getpoint \"Specify center point: \")) (if cadgui-ci-c (progn (setq *cadgui-preview* (list \"CIRCLE\" cadgui-ci-c)) (setq cadgui-ci-r (getdist cadgui-ci-c \"Specify radius: \")) (setq *cadgui-preview* nil) (if cadgui-ci-r (command \"CIRCLE\" cadgui-ci-c cadgui-ci-r)))))"
-  "The :draw-circle action's AutoLISP: CIRCLE reading its centre (getpoint) then the
-radius with (getdist CENTRE) -- getdist based at the centre resolves on a single pick
-(distance centre->picked rim point), so the radius is click-drivable, not a bare
-(getdist) that would stall waiting for a second point. While the radius is read it
-publishes a CIRCLE preview anchored at the centre, so the shell draws a ghost circle that
-grows with the cursor (B1). A typed radius still works.")
+  "(progn
+     (setq *cadgui-preview* nil)
+     (initget \"2P 3P\")
+     (setq cadgui-ci-c (getpoint \"Specify center point or [2P/3P]: \"))
+     (cond
+       ((null cadgui-ci-c) nil)
+       ((= cadgui-ci-c \"2P\")
+        (setq cadgui-ci-p1 (getpoint \"Specify first end of circle diameter: \"))
+        (if cadgui-ci-p1
+            (progn
+              (setq *cadgui-preview* (list \"SEGMENT\" cadgui-ci-p1))
+              (setq cadgui-ci-p2 (getpoint cadgui-ci-p1 \"Specify second end of circle diameter: \"))
+              (setq *cadgui-preview* nil)
+              (if cadgui-ci-p2
+                  (command \"CIRCLE\"
+                           (list (/ (+ (car cadgui-ci-p1) (car cadgui-ci-p2)) 2.0)
+                                 (/ (+ (cadr cadgui-ci-p1) (cadr cadgui-ci-p2)) 2.0)
+                                 0.0)
+                           (/ (distance cadgui-ci-p1 cadgui-ci-p2) 2.0))))))
+       ((= cadgui-ci-c \"3P\")
+        (setq cadgui-ci-p1 (getpoint \"Specify first point on circle: \"))
+        (setq cadgui-ci-p2 nil cadgui-ci-p3 nil)
+        (if cadgui-ci-p1
+            (setq cadgui-ci-p2 (getpoint \"Specify second point on circle: \")))
+        (if cadgui-ci-p2
+            (setq cadgui-ci-p3 (getpoint \"Specify third point on circle: \")))
+        (if cadgui-ci-p3
+            (progn
+              (setq cadgui-ci-ax (car cadgui-ci-p1) cadgui-ci-ay (cadr cadgui-ci-p1))
+              (setq cadgui-ci-bx (car cadgui-ci-p2) cadgui-ci-by (cadr cadgui-ci-p2))
+              (setq cadgui-ci-dx (car cadgui-ci-p3) cadgui-ci-dy (cadr cadgui-ci-p3))
+              (setq cadgui-ci-den
+                    (* 2.0 (+ (* cadgui-ci-ax (- cadgui-ci-by cadgui-ci-dy))
+                              (* cadgui-ci-bx (- cadgui-ci-dy cadgui-ci-ay))
+                              (* cadgui-ci-dx (- cadgui-ci-ay cadgui-ci-by)))))
+              (if (/= cadgui-ci-den 0.0)
+                  (progn
+                    (setq cadgui-ci-a2 (+ (* cadgui-ci-ax cadgui-ci-ax) (* cadgui-ci-ay cadgui-ci-ay)))
+                    (setq cadgui-ci-b2 (+ (* cadgui-ci-bx cadgui-ci-bx) (* cadgui-ci-by cadgui-ci-by)))
+                    (setq cadgui-ci-d2 (+ (* cadgui-ci-dx cadgui-ci-dx) (* cadgui-ci-dy cadgui-ci-dy)))
+                    (setq cadgui-ci-ux
+                          (/ (+ (* cadgui-ci-a2 (- cadgui-ci-by cadgui-ci-dy))
+                                (* cadgui-ci-b2 (- cadgui-ci-dy cadgui-ci-ay))
+                                (* cadgui-ci-d2 (- cadgui-ci-ay cadgui-ci-by)))
+                             cadgui-ci-den))
+                    (setq cadgui-ci-uy
+                          (/ (+ (* cadgui-ci-a2 (- cadgui-ci-dx cadgui-ci-bx))
+                                (* cadgui-ci-b2 (- cadgui-ci-ax cadgui-ci-dx))
+                                (* cadgui-ci-d2 (- cadgui-ci-bx cadgui-ci-ax)))
+                             cadgui-ci-den))
+                    (setq cadgui-ci-ctr (list cadgui-ci-ux cadgui-ci-uy 0.0))
+                    (command \"CIRCLE\" cadgui-ci-ctr (distance cadgui-ci-ctr cadgui-ci-p1)))))))
+       (t
+        (setq *cadgui-preview* (list \"CIRCLE\" cadgui-ci-c))
+        (initget \"Diameter\")
+        (setq cadgui-ci-r (getdist cadgui-ci-c \"Specify radius or [Diameter]: \"))
+        (setq *cadgui-preview* nil)
+        (cond
+          ((null cadgui-ci-r) nil)
+          ((= cadgui-ci-r \"Diameter\")
+           (setq cadgui-ci-d (getdist cadgui-ci-c \"Specify diameter: \"))
+           (if cadgui-ci-d (command \"CIRCLE\" cadgui-ci-c (/ cadgui-ci-d 2.0))))
+          (t (command \"CIRCLE\" cadgui-ci-c cadgui-ci-r))))))"
+  "The :draw-circle action's AutoLISP: CIRCLE with the BricsCAD geometry options. The
+first read offers [2P/3P] (initget), so getpoint returns a centre point, nil, or a
+keyword string:
+
+ - a centre point : then read the radius with (getdist CENTRE ...), which offers
+                    [Diameter] -- getdist based at the centre resolves on a single pick
+                    (distance centre->rim), so the radius is click-drivable and a typed
+                    radius still works; Diameter reads a distance and halves it. While
+                    the radius is read a CIRCLE preview grows from the centre (B1);
+ - \"2P\"           : two points on the diameter -> centre at their midpoint, radius half
+                    their distance;
+ - \"3P\"           : three points on the circle -> the circumcircle (centre from the
+                    perpendicular-bisector intersection; collinear points, den = 0, draw
+                    nothing).
+
+Each path ends in (command \"CIRCLE\" CENTRE RADIUS), the engine's centre+radius form, so
+no new engine command is needed. Ttr (tangent-tangent-radius) and Ttt need entity
+selection and tangency solving and are deferred (deferred-cadgui-line-chain-options).")
 (defparameter +cadgui-draw-lines-command+
-  "(progn (setq *cadgui-preview* nil) (setq cadgui-ls-start (getpoint \"Specify first point: \")) (if cadgui-ls-start (progn (setq cadgui-p0 cadgui-ls-start) (setq cadgui-ls-n 0) (setq *cadgui-preview* (list \"SEGMENT\" cadgui-p0)) (setq cadgui-ls-go t) (while cadgui-ls-go (if (> cadgui-ls-n 0) (initget \"Close\")) (setq cadgui-p1 (getpoint (if (> cadgui-ls-n 0) \"Specify next point or [Close]: \" \"Specify next point: \"))) (cond ((null cadgui-p1) (setq cadgui-ls-go nil)) ((listp cadgui-p1) (command \"LINE\" cadgui-p0 cadgui-p1) (setq cadgui-p0 cadgui-p1) (setq cadgui-ls-n (+ cadgui-ls-n 1)) (setq *cadgui-preview* (list \"SEGMENT\" cadgui-p0))) (t (if (> cadgui-ls-n 0) (command \"LINE\" cadgui-p0 cadgui-ls-start)) (setq cadgui-ls-go nil)))))) (setq *cadgui-preview* nil))"
+  "(progn
+     (setq *cadgui-preview* nil)
+     (setq cadgui-ls-first (getpoint \"Specify first point: \"))
+     (if cadgui-ls-first
+         (progn
+           (setq cadgui-ls-pts (list cadgui-ls-first))
+           (setq *cadgui-preview* (list \"SEGMENT\" cadgui-ls-first))
+           (setq cadgui-ls-go t)
+           (while cadgui-ls-go
+             (setq cadgui-ls-cur (car cadgui-ls-pts))
+             (setq cadgui-ls-n (length cadgui-ls-pts))
+             (if (>= cadgui-ls-n 2)
+                 (initget \"Close Undo Angle Length\")
+                 (initget \"Angle\"))
+             (setq cadgui-ls-in
+                   (getpoint cadgui-ls-cur
+                             (if (>= cadgui-ls-n 2)
+                                 \"Specify next point or [Close/Undo/Angle/Length]: \"
+                                 \"Specify next point or [Angle]: \")))
+             (cond
+               ((null cadgui-ls-in)
+                (setq cadgui-ls-go nil))
+               ((listp cadgui-ls-in)
+                (command \"LINE\" cadgui-ls-cur cadgui-ls-in)
+                (setq cadgui-ls-pts (cons cadgui-ls-in cadgui-ls-pts))
+                (setq *cadgui-preview* (list \"SEGMENT\" cadgui-ls-in)))
+               ((= cadgui-ls-in \"Close\")
+                (if (>= cadgui-ls-n 2)
+                    (command \"LINE\" cadgui-ls-cur cadgui-ls-first))
+                (setq cadgui-ls-go nil))
+               ((= cadgui-ls-in \"Undo\")
+                (if (>= cadgui-ls-n 2)
+                    (progn
+                      (entdel (entlast))
+                      (setq cadgui-ls-pts (cdr cadgui-ls-pts))
+                      (setq *cadgui-preview* (list \"SEGMENT\" (car cadgui-ls-pts))))))
+               ((= cadgui-ls-in \"Angle\")
+                (setq cadgui-ls-ang (getangle cadgui-ls-cur \"Specify angle: \"))
+                (if cadgui-ls-ang
+                    (progn
+                      (setq cadgui-ls-len (getdist cadgui-ls-cur \"Specify length: \"))
+                      (if cadgui-ls-len
+                          (progn
+                            (setq cadgui-ls-new (polar cadgui-ls-cur cadgui-ls-ang cadgui-ls-len))
+                            (command \"LINE\" cadgui-ls-cur cadgui-ls-new)
+                            (setq cadgui-ls-pts (cons cadgui-ls-new cadgui-ls-pts))
+                            (setq *cadgui-preview* (list \"SEGMENT\" cadgui-ls-new)))))))
+               ((= cadgui-ls-in \"Length\")
+                (if (>= cadgui-ls-n 2)
+                    (progn
+                      (setq cadgui-ls-dir (angle (cadr cadgui-ls-pts) cadgui-ls-cur))
+                      (setq cadgui-ls-len (getdist cadgui-ls-cur \"Specify length: \"))
+                      (if cadgui-ls-len
+                          (progn
+                            (setq cadgui-ls-new (polar cadgui-ls-cur cadgui-ls-dir cadgui-ls-len))
+                            (command \"LINE\" cadgui-ls-cur cadgui-ls-new)
+                            (setq cadgui-ls-pts (cons cadgui-ls-new cadgui-ls-pts))
+                            (setq *cadgui-preview* (list \"SEGMENT\" cadgui-ls-new)))))))
+               (t nil)))))
+     (setq *cadgui-preview* nil))"
   "The :draw-lines action's AutoLISP: the BricsCAD _LINE -- a VARIABLE-point line
-chain. It reads a first point (remembered as the START, for Close), then LOOPS: each
-turn it offers the Close option once at least one segment exists (initget \"Close\" +
-the prompt \"Specify next point or [Close]:\"), reads getpoint, and branches on the
-result. A POINT (a list) draws a LINE from the previous point to it and continues; an
-empty input / end of input (nil -- Enter or Escape) ends the chain WITHOUT ending the
-command loop; the \"Close\" keyword draws a final LINE back to the START point and ends.
-Close appears only after the first segment (>= 2 points placed), matching BricsCAD.
-Between picks it publishes a SEGMENT preview anchored at the last committed point, so the
-shell rubber-bands a ghost segment to the cursor (cadgui-interactive-ux-pass1 B1). Undo /
-Angle / Length options are a follow-up parity slice (deferred-cadgui-line-chain-options).")
+chain with options. It reads a first point (remembered as cadgui-ls-first, for Close),
+pushes it on the point stack cadgui-ls-pts (newest first), then LOOPS. Each turn it
+offers Angle always, and Close/Undo/Length once at least one segment exists (>= 2 points,
+matching BricsCAD), via initget + the prompt \"Specify next point or [...]\". getpoint
+then returns either a POINT, nil (Enter/Escape -> end the chain, not the command loop),
+or one of the keyword strings (host-getpoint honours initget keywords since 2.5.126):
+
+ - a POINT       : draw a LINE from the current point to it, push it, continue;
+ - \"Close\"       : draw a final LINE back to cadgui-ls-first and end;
+ - \"Undo\"        : delete the last segment (entdel entlast) and pop the stack,
+                   stepping the chain back one point;
+ - \"Angle\"       : read an angle then a length and place the next point by polar
+                   (direction fixed by the angle);
+ - \"Length\"      : read a length and place the next point by polar along the SAME
+                   direction as the previous segment (angle prev -> current).
+
+Between picks it publishes a SEGMENT preview anchored at the current point, so the shell
+rubber-bands a ghost segment to the cursor (cadgui-interactive-ux-pass1 B1). CIRCLE-style
+Ttr/Ttt and other geometry are not part of LINE; LINE's option set is complete here.")
 (defparameter +cadgui-draw-arc-command+
   "(command \"ARC\" (getpoint \"Specify start point of arc: \") (getpoint \"Specify second point on arc: \") (getpoint \"Specify end point of arc: \"))"
   "The :draw-arc action's AutoLISP: ARC in its three-point form -- a start point, a

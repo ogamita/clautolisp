@@ -1,0 +1,47 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui CIRCLE tangent geometry: Ttr (tangent-tangent-radius) and Ttt
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: deferred-cadgui-line-chain-options
+#+TARGET: release 3.0
+#+BRANCH: qt6-gui
+#+DATE: 2026-12-14
+#+PARENT: cadgui-release-3.0-epic
+
+* Context
+
+Re-deferred from [[deferred-cadgui-line-chain-options]] (clautolisp 2.5.127),
+which wired every cadgui draw-command option that needs only point/number input
+-- LINE Undo/Angle/Length and CIRCLE 2P/3P/Diameter -- computing centre+radius in
+the action form and calling the engine's centre+radius CIRCLE. CIRCLE Ttr and Ttt
+are left here because they are a different KIND of construction: they select
+existing objects and solve a tangency constraint, which the point-reading action
+form cannot express.
+
+* Scope
+
+- *Ttr* (tangent-tangent-radius): select two objects, read a radius, construct the
+  circle of that radius tangent to both. Needs object selection (entsel) plus the
+  tangent-circle solver (there can be up to four solutions; pick by the selection
+  points, as the vendors do).
+- *Ttt* (tangent-tangent-tangent): three tangent objects, no radius; the inscribed
+  circle. Same selection + solver machinery.
+
+Both offer their keyword at the CIRCLE centre prompt
+("Specify center point or [2P/3P/Ttr/Ttt]:") only once wired; until then the
+prompt stays [2P/3P] so nothing is faked (the acceptance rule).
+
+* Acceptance criteria
+
+- [ ] CIRCLE offers Ttr and Ttt; each selects the objects, solves the tangency,
+      and draws the correct circle (solution chosen by the pick points).
+- [ ] The centre prompt lists only the options actually wired.
+- [ ] Headless --mdi + cadgui-suite tests for each; suites green; RELEASE_NOTES +
+      user manual updated.
+
+* References
+
+- Draw form: =+cadgui-draw-circle-command+= (=cadgui/source/actions.lisp=).
+- Object selection: =host-entsel= (=cador/source/prompt-api.lisp=).
+- [[deferred-cadgui-line-chain-options]] (the parent, which wired the rest).

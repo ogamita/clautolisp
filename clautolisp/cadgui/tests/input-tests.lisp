@@ -244,6 +244,112 @@
     (is (= 3 (cadgui-entity-count)))                 ; 2 drawn + 1 closing segment
     (is (equal '(:line :line :line) (cadgui-entity-kinds)))))
 
+(test cadgui-line-chain-undo-removes-the-last-segment
+  ;; LINE Undo: start + two more points (two segments), then Undo removes the
+  ;; last segment, leaving one; Enter ends. [[deferred-cadgui-line-chain-options]]
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((inputs (list (cadgui-point-line 0 0)
+                         (cadgui-point-line 10 0)       ; segment 1
+                         (cadgui-point-line 10 10)      ; segment 2
+                         "Undo"                          ; remove segment 2
+                         ""))                            ; end
+           (*cadgui-input-hook* (lambda () (pop inputs))))
+      (cadgui-invoke-action :eval-command "LINE"))
+    (is (= 1 (cadgui-entity-count)))                 ; segment 2 undone
+    (is (equal '(:line) (cadgui-entity-kinds)))))
+
+(test cadgui-line-chain-length-extends-along-the-last-direction
+  ;; LINE Length: one segment east (0,0)->(10,0), then Length 5 continues in the
+  ;; same direction to (15,0). Two segments; the new endpoint is (15,0).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((inputs (list (cadgui-point-line 0 0)
+                         (cadgui-point-line 10 0)       ; segment 1, direction 0 rad
+                         "Length" "5"                    ; segment 2 of length 5
+                         ""))
+           (*cadgui-input-hook* (lambda () (pop inputs))))
+      (cadgui-invoke-action :eval-command "LINE"))
+    (is (= 2 (cadgui-entity-count)))
+    (is (equal '(:line :line) (cadgui-entity-kinds)))
+    (let* ((host (cadgui-session-host *cadgui-session*))
+           (e (clautolisp.autolisp-host:host-entlast host))
+           (data (clautolisp.autolisp-host:host-entget host e))
+           (p2 (cdr (assoc 11 data))))                  ; LINE end point
+      (is (< (abs (- 15.0d0 (first p2))) 1.0d-6))
+      (is (< (abs (- 0.0d0 (second p2))) 1.0d-6)))))
+
+(test cadgui-line-chain-angle-places-a-polar-point
+  ;; LINE Angle: at the first point choose Angle 0 (east), Length 5 -> (5,0).
+  ;; getangle reads decimal degrees (0 -> 0 rad). One segment.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((inputs (list (cadgui-point-line 0 0)
+                         "Angle" "0" "5"                 ; angle 0 deg, length 5
+                         ""))
+           (*cadgui-input-hook* (lambda () (pop inputs))))
+      (cadgui-invoke-action :eval-command "LINE"))
+    (is (= 1 (cadgui-entity-count)))
+    (is (equal '(:line) (cadgui-entity-kinds)))
+    (let* ((host (cadgui-session-host *cadgui-session*))
+           (e (clautolisp.autolisp-host:host-entlast host))
+           (data (clautolisp.autolisp-host:host-entget host e))
+           (p2 (cdr (assoc 11 data))))
+      (is (< (abs (- 5.0d0 (first p2))) 1.0d-6))
+      (is (< (abs (- 0.0d0 (second p2))) 1.0d-6)))))
+
+(test cadgui-circle-2p-builds-from-the-diameter-endpoints
+  ;; CIRCLE 2P: two ends of the diameter (0,0)-(10,0) -> centre (5,0), radius 5.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((inputs (list "2P" (cadgui-point-line 0 0) (cadgui-point-line 10 0)))
+           (*cadgui-input-hook* (lambda () (pop inputs))))
+      (cadgui-invoke-action :eval-command "CIRCLE"))
+    (is (= 1 (cadgui-entity-count)))
+    (is (equal '(:circle) (cadgui-entity-kinds)))
+    (let* ((host (cadgui-session-host *cadgui-session*))
+           (e (clautolisp.autolisp-host:host-entnext host nil))
+           (data (clautolisp.autolisp-host:host-entget host e))
+           (centre (cdr (assoc 10 data)))
+           (radius (cdr (assoc 40 data))))
+      (is (< (abs (- 5.0d0 (first centre))) 1.0d-6))
+      (is (< (abs (- 0.0d0 (second centre))) 1.0d-6))
+      (is (< (abs (- 5.0d0 radius)) 1.0d-6)))))
+
+(test cadgui-circle-3p-builds-the-circumcircle
+  ;; CIRCLE 3P: (0,0),(10,0),(0,10) -> circumcentre (5,5), radius sqrt(50).
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((inputs (list "3P" (cadgui-point-line 0 0)
+                         (cadgui-point-line 10 0) (cadgui-point-line 0 10)))
+           (*cadgui-input-hook* (lambda () (pop inputs))))
+      (cadgui-invoke-action :eval-command "CIRCLE"))
+    (is (= 1 (cadgui-entity-count)))
+    (is (equal '(:circle) (cadgui-entity-kinds)))
+    (let* ((host (cadgui-session-host *cadgui-session*))
+           (e (clautolisp.autolisp-host:host-entnext host nil))
+           (data (clautolisp.autolisp-host:host-entget host e))
+           (centre (cdr (assoc 10 data)))
+           (radius (cdr (assoc 40 data))))
+      (is (< (abs (- 5.0d0 (first centre))) 1.0d-6))
+      (is (< (abs (- 5.0d0 (second centre))) 1.0d-6))
+      (is (< (abs (- (sqrt 50.0d0) radius)) 1.0d-6)))))
+
+(test cadgui-circle-diameter-halves-the-given-distance
+  ;; CIRCLE centre + Diameter 10 -> radius 5.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((inputs (list (cadgui-point-line 0 0) "Diameter" "10"))
+           (*cadgui-input-hook* (lambda () (pop inputs))))
+      (cadgui-invoke-action :eval-command "CIRCLE"))
+    (is (= 1 (cadgui-entity-count)))
+    (is (equal '(:circle) (cadgui-entity-kinds)))
+    (let* ((host (cadgui-session-host *cadgui-session*))
+           (e (clautolisp.autolisp-host:host-entnext host nil))
+           (data (clautolisp.autolisp-host:host-entget host e))
+           (radius (cdr (assoc 40 data))))
+      (is (< (abs (- 5.0d0 radius)) 1.0d-6)))))
+
 (test cadgui-command-name-table-entries-resolve-to-registered-actions
   ;; Every command-name alias must point at a registered action that carries an
   ;; interactive gui-command form, else the bare command would silently no-op.

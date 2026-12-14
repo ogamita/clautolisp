@@ -1992,14 +1992,31 @@ BricsCAD/AutoCAD shape, in English: ~LINE~ asks “Specify first point:” then
 “Specify next point:”, ~CIRCLE~ asks “Specify center point:” then
 “Specify radius:”, ~RECTANG~ asks for the two corners, and so on. The prompt
 appears on the document's own command line while the read is open; a canvas
-click answers it just as a typed coordinate does.
+click answers it just as a typed coordinate does. An option is typed by its name
+or its abbreviation (the capitalised letters), with or without a leading ~_~.
 
-The ~LINE~ chain offers its *Close* option once at least two points have been
-placed: the prompt becomes “Specify next point or [Close]:”, and typing ~Close~
-(or just ~C~) draws a final segment back to the first point and ends the chain.
-Pressing Enter on an empty line ends the chain without closing it. Further
-~LINE~ options (Undo, Angle, Length) and the ~CIRCLE~ 2P / 3P / Ttr geometry
-are not wired yet; typing them is not faked — they are a planned parity step.
+The ~LINE~ chain prompt is “Specify next point or [Close/Undo/Angle/Length]:”
+(Close/Undo appear once at least two points exist):
+
+- *Close* draws a final segment back to the first point and ends the chain;
+- *Undo* removes the last segment and steps back one point;
+- *Angle* reads an angle then a length and places the next point in that
+  direction;
+- *Length* reads a length and continues in the same direction as the previous
+  segment.
+
+Pressing Enter on an empty line ends the chain without closing it.
+
+The ~CIRCLE~ centre prompt is “Specify center point or [2P/3P]:” and the radius
+prompt is “Specify radius or [Diameter]:”:
+
+- *2P* takes two points on the diameter (centre at their midpoint);
+- *3P* takes three points on the circle (its circumcircle);
+- *Diameter* reads a diameter instead of a radius.
+
+~CIRCLE~ Ttr (tangent-tangent-radius) and Ttt geometry need object selection and
+tangency solving and are not wired yet; typing them is not faked — they are a
+planned parity step (deferred to a follow-up).
 
 *The "-" command-line projection.* As with DCL dialogs above, prefixing a
 command with ~-~ forces its *command-line* form instead of a modal GUI dialog
