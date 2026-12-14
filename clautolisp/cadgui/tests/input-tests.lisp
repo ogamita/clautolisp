@@ -65,8 +65,8 @@
       (is (= 1 (length (cadgui-selection))))         ; one entity selected
       (let ((geom (cadgui-selection-geometry)))
         (is (= 1 (length geom)))
-        (destructuring-bind (type handle layer aci closed points) (first geom)
-          (declare (ignore handle layer aci closed))
+        (destructuring-bind (type handle layer aci closed points &rest style) (first geom)
+          (declare (ignore handle layer aci closed style))
           (is (eq :polyline type))
           (is (equal '(0d0 0d0 10d0 0d0) points))))))) ; the line's outline, to highlight
 

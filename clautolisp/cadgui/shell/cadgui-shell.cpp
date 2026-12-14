@@ -154,6 +154,10 @@ struct Prim {
     std::string handle, layer;
     long aci = 256; bool closed = false;
     std::vector<double> pts;
+    // slice 3g resolved paint style (appended to the display primitive):
+    int r = -1, g = -1, b = -1;        // resolved RGB 0..255, or -1 => use aci_to_rgb
+    double lineweight = -1;            // 1/100 mm, or -1 => default pen width
+    std::vector<double> dashes;        // world-unit dash/gap lengths, empty => solid
 };
 // pull_* call into Lisp -- they run ONLY on the runner thread (or on the main
 // thread BEFORE the runner starts, when there is no concurrency).
@@ -169,6 +173,21 @@ static std::vector<Prim> pull_prims(const char *form) {
         out.closed = (ecl_car(rest) != ECL_NIL); rest = ecl_cdr(rest);
         for (cl_object q = ecl_car(rest); q != ECL_NIL; q = ecl_cdr(q))
             out.pts.push_back(ecl_to_double(ecl_car(q)));
+        rest = ecl_cdr(rest);                           // past the coordinate list
+        if (rest != ECL_NIL) {                          // RGB: (r g b) or NIL
+            cl_object rgb = ecl_car(rest); rest = ecl_cdr(rest);
+            if (rgb != ECL_NIL) {
+                out.r = (int) ecl_to_fixnum(ecl_car(rgb));
+                out.g = (int) ecl_to_fixnum(ecl_car(ecl_cdr(rgb)));
+                out.b = (int) ecl_to_fixnum(ecl_car(ecl_cdr(ecl_cdr(rgb))));
+            }
+        }
+        if (rest != ECL_NIL) {                          // lineweight (1/100 mm) or -1
+            out.lineweight = ecl_to_double(ecl_car(rest)); rest = ecl_cdr(rest);
+        }
+        if (rest != ECL_NIL)                            // dashes: world-unit lengths or NIL
+            for (cl_object d = ecl_car(rest); d != ECL_NIL; d = ecl_cdr(d))
+                out.dashes.push_back(ecl_to_double(ecl_car(d)));
         prims.push_back(out);
     }
     return prims;
@@ -195,6 +214,32 @@ static QColor aci_to_rgb(long aci) {
         case 5: return QColor(120, 160, 255); case 6: return QColor(230, 120, 230);
         case 7: return QColor(235, 235, 235); default: return QColor(200, 210, 220);
     }
+}
+// slice 3g: the QPen for a scene primitive -- resolved truecolor/ACI colour,
+// lineweight (1/100 mm) at a FIXED screen scale (zoom-independent, as the
+// vendors render model-space lineweights), and a linetype dash pattern whose
+// world-unit lengths are converted to device pixels via PIXELS-PER-WORLD. When
+// the dashes shrink below a few pixels (zoomed far out) the line is drawn solid
+// rather than as an unreadable shimmer.
+static QPen pen_for_prim(const Prim &pr, double pixelsPerWorld) {
+    static const double PX_PER_MM = 4.0;
+    QColor col = (pr.r >= 0) ? QColor(pr.r, pr.g, pr.b) : aci_to_rgb(pr.aci);
+    double w = (pr.lineweight > 0.0) ? (pr.lineweight / 100.0 * PX_PER_MM) : 1.8;
+    if (w < 0.5) w = 0.5;
+    QPen pen(col); pen.setWidthF(w);
+    if (!pr.dashes.empty()) {
+        double devTotal = 0.0;
+        for (double d : pr.dashes) devTotal += d * pixelsPerWorld;
+        if (devTotal >= 3.0) {                       // legible at this zoom
+            double unit = (w > 0.0 ? w : 1.0);
+            QVector<qreal> pat;
+            for (double d : pr.dashes)
+                pat.push_back(std::max(0.1, d * pixelsPerWorld / unit));
+            if (pat.size() % 2) pat.push_back(pat.last());   // Qt needs an even count
+            pen.setDashPattern(pat);
+        }
+    }
+    return pen;
 }
 
 // ---- grips (cadgui-interactive-ux-pass1 B3) -------------------------------
@@ -719,7 +764,7 @@ protected:
         g.drawLine(view.toDev(-1e5,0), view.toDev(1e5,0));
         g.drawLine(view.toDev(0,-1e5), view.toDev(0,1e5));
         for (const Prim &pr : s.prims) {
-            QPen pen(aci_to_rgb(pr.aci)); pen.setWidthF(1.8); g.setPen(pen);
+            g.setPen(pen_for_prim(pr, view.scale));
             QVector<QPointF> poly;
             for (size_t i = 0; i + 1 < pr.pts.size(); i += 2)
                 poly.push_back(view.toDev(pr.pts[i], pr.pts[i+1]));
@@ -1334,7 +1379,7 @@ static bool render_prims_png(const std::vector<Prim> &prims, const std::string &
     g.drawLine(view.toDev(-1e5, 0), view.toDev(1e5, 0));
     g.drawLine(view.toDev(0, -1e5), view.toDev(0, 1e5));
     for (const Prim &pr : prims) {
-        QPen pen(aci_to_rgb(pr.aci)); pen.setWidthF(1.8); g.setPen(pen);
+        g.setPen(pen_for_prim(pr, view.scale));
         QVector<QPointF> poly;
         for (size_t i = 0; i + 1 < pr.pts.size(); i += 2)
             poly.push_back(view.toDev(pr.pts[i], pr.pts[i+1]));
@@ -2033,7 +2078,7 @@ protected:
         g.drawLine(view.toDev(-1e5,0), view.toDev(1e5,0));
         g.drawLine(view.toDev(0,-1e5), view.toDev(0,1e5));
         for (const Prim &pr : prims) {
-            QPen pen(aci_to_rgb(pr.aci)); pen.setWidthF(1.8); g.setPen(pen);
+            g.setPen(pen_for_prim(pr, view.scale));
             QVector<QPointF> poly;
             for (size_t i=0;i+1<pr.pts.size();i+=2) poly.push_back(view.toDev(pr.pts[i],pr.pts[i+1]));
             if (pr.closed && !poly.isEmpty()) poly.push_back(poly.first());

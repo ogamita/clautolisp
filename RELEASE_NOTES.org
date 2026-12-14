@@ -299,6 +299,15 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Canvas display fidelity: colour, lineweight, linetype* (2.5.134). The
+  cadgui canvas now paints each object's true colour (24-bit RGB), ACI colour
+  through the authoritative AutoCAD palette, and BYLAYER colour resolved
+  against the layer; lineweights (when ~LWDISPLAY~ is on, at a fixed screen
+  scale); and linetype dash patterns (the standard acad.lin set, scaled by the
+  per-object scale and ~LTSCALE~). TEXT glyphs and hatch fills remain a planned
+  step (boundary/placeholder for now). Slice 3g of cadgui-3-2d-parity. See the
+  user manual, /The cadgui GUI host/.
+
 - *More selection methods* (2.5.133). The ~ssget~ engine now implements
   ~"_L"~ (Last -- the newest entity) and ~"_P"~ (Previous -- the set the
   last selection built, not consumed on read), both honouring a filter, so

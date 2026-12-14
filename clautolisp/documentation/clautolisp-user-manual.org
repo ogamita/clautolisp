@@ -2132,6 +2132,20 @@ engine's ~(ssget "_P")~ already works; the canvas still uses ~P~ for a single
 pick), the Add / Remove / Undo selection sub-modes, QSELECT (quick-select by
 property), and grip-based selection.
 
+*Display fidelity.* The canvas renders each object in its real colour: an
+explicit ACI index through the authoritative AutoCAD colour palette, a true
+colour (24-bit RGB) directly, and a BYLAYER object in its layer's colour.
+Lineweights are drawn when ~LWDISPLAY~ is on (as in AutoCAD, model-space
+lineweight display is off by default), at a fixed screen scale independent of
+zoom. Linetypes draw with their dash pattern -- the standard acad.lin patterns
+(DASHED, HIDDEN, CENTER, DOT, DASHDOT, PHANTOM, BORDER, DIVIDE and their
+~2~/~X2~ variants), scaled by the per-object linetype scale and the global
+~LTSCALE~; a pattern that would be finer than a few pixels at the current zoom
+is drawn solid rather than as an unreadable shimmer. Not yet rendered (a
+planned fidelity step): TEXT and MTEXT draw as a bounding-box placeholder
+rather than glyphs, and a hatch draws as its boundary outline rather than its
+fill pattern -- see the cadgui text-and-hatch rendering backlog.
+
 ** Interactive user input (~get*~ functions)
 AutoCAD and BricsCAD gather the answers to the interactive input
 functions — ~getstring~, ~getint~, ~getreal~, ~getpoint~, ~getcorner~,

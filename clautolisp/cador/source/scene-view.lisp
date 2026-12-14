@@ -14,6 +14,122 @@
   "A list of (X Y) pairs -> a flat (X0 Y0 X1 Y1 ...) of double-floats."
   (loop for (x y) in points collect (%scene-df x) collect (%scene-df y)))
 
+;;;; ---- slice 3g: resolved visual style (colour / lineweight / linetype) ----
+;;;;
+;;;; Each display primitive carries, appended after its coordinate list, three
+;;;; resolved fields the GUI paints directly, so the shell needs no model
+;;;; knowledge: RGB a (R G B) 0..255, LWEIGHT the effective lineweight in 1/100
+;;;; mm (or -1 for the default width), DASHES a world-unit dash/gap length list
+;;;; (or NIL for a solid line). BYLAYER colour / lineweight / linetype resolve
+;;;; against the entity's layer record; LWEIGHT honours LWDISPLAY and DASHES
+;;;; honour the per-entity (48) and global (LTSCALE) linetype scales, exactly as
+;;;; the vendors render them.
+
+(defun %scene-layer-of (entity)
+  (let ((layer (%entity-group-value entity 8)))
+    (if (stringp layer) layer "0")))
+
+(defun %scene-truecolor-rgb (value)
+  "Decode a DXF 420 true-colour integer VALUE to (R G B), or NIL when VALUE is
+not an integer true colour."
+  (when (integerp value)
+    (list (ldb (byte 8 16) value) (ldb (byte 8 8) value) (ldb (byte 8 0) value))))
+
+(defun %scene-aci-rgb (aci)
+  "The (R G B) for an ACI index 1..255 from the authoritative palette, or NIL
+for 0/256/out-of-range (the caller resolves BYLAYER/BYBLOCK)."
+  (when (and (integerp aci) (<= 1 aci 255))
+    (clautolisp.autolisp-runtime:aci-palette-lookup aci)))
+
+(defun %scene-resolve-rgb (host entity)
+  "ENTITY's display colour as (R G B): entity true colour (420) first, else
+entity ACI (62); ACI 256 (BYLAYER) resolves against the entity's layer record
+(its 420 then 62); anything still unresolved falls back to white so the entity
+stays visible on the dark canvas."
+  (or (%scene-truecolor-rgb (%entity-group-value entity 420))
+      (%scene-aci-rgb (%entity-group-value entity 62))
+      (let ((aci (%entity-group-value entity 62)))
+        (when (or (null aci) (eql aci 256))        ; BYLAYER
+          (let ((layer (%scene-layer-of entity)))
+            (or (%scene-truecolor-rgb (%layer-record-group host layer 420))
+                (%scene-aci-rgb (%layer-record-group host layer 62))))))
+      (list 255 255 255)))
+
+(defun %scene-resolve-lineweight (host entity)
+  "ENTITY's effective lineweight in 1/100 mm for display, or -1 for the default
+width. Always -1 unless LWDISPLAY is on. A BYLAYER (-1) lineweight resolves
+against the layer record."
+  (if (let ((lwd (%sysvar-value host "LWDISPLAY" 0))) (and (realp lwd) (/= lwd 0)))
+      (let ((lw (%entity-group-value entity 370)))
+        (cond ((and (integerp lw) (> lw 0)) lw)
+              ((eql lw -1)                         ; BYLAYER
+               (let ((llw (%layer-record-group host (%scene-layer-of entity) 370)))
+                 (if (and (integerp llw) (> llw 0)) llw -1)))
+              (t -1)))
+      -1))
+
+;;; Standard AutoCAD acad.lin dash patterns: name -> signed segment lengths in
+;;; drawing units (positive = dash, negative = gap, 0 = dot). Resolved to
+;;; absolute positive lengths and scaled at display time.
+(defparameter *scene-linetype-patterns*
+  '(("DASHED"     0.5 -0.25)                  ("DASHED2"    0.25 -0.125)   ("DASHEDX2"   1.0 -0.5)
+    ("HIDDEN"     0.25 -0.125)                ("HIDDEN2"    0.125 -0.0625) ("HIDDENX2"   0.5 -0.25)
+    ("CENTER"     1.25 -0.25 0.25 -0.25)      ("CENTER2"    0.75 -0.125 0.125 -0.125)
+    ("CENTERX2"   2.5 -0.5 0.5 -0.5)
+    ("DOT"        0.0 -0.25)                  ("DOT2"       0.0 -0.125)    ("DOTX2"      0.0 -0.5)
+    ("DASHDOT"    0.5 -0.25 0.0 -0.25)        ("DASHDOT2"   0.25 -0.125 0.0 -0.125)
+    ("DASHDOTX2"  1.0 -0.5 0.0 -0.5)
+    ("PHANTOM"    1.25 -0.25 0.25 -0.25 0.25 -0.25)
+    ("PHANTOM2"   0.625 -0.125 0.125 -0.125 0.125 -0.125)
+    ("PHANTOMX2"  2.5 -0.5 0.5 -0.5 0.5 -0.5)
+    ("BORDER"     0.5 -0.25 0.5 -0.25 0.0 -0.25)
+    ("BORDER2"    0.25 -0.125 0.25 -0.125 0.0 -0.125)
+    ("BORDERX2"   1.0 -0.5 1.0 -0.5 0.0 -0.5)
+    ("DIVIDE"     0.5 -0.25 0.0 -0.25 0.0 -0.25)
+    ("DIVIDE2"    0.25 -0.125 0.0 -0.125 0.0 -0.125)
+    ("DIVIDEX2"   1.0 -0.5 0.0 -0.5 0.0 -0.5))
+  "Mapping of upcased linetype name to its acad.lin segment pattern.")
+
+(defun %scene-linetype-dashes (name scale)
+  "A list of positive dash/gap lengths (world units) for linetype NAME scaled by
+SCALE, or NIL for a continuous or unknown linetype (drawn solid). A zero-length
+dot becomes a tiny positive length so the renderer still marks it."
+  (let* ((key (and (stringp name) (string-upcase (string-trim " " name))))
+         (pattern (and key (cdr (assoc key *scene-linetype-patterns* :test #'string=)))))
+    (when (and pattern (> scale 0))
+      (loop for v in pattern
+            collect (max 1d-3 (* (abs (coerce v 'double-float)) scale))))))
+
+(defun %scene-resolve-dashes (host entity)
+  "ENTITY's linetype dash/gap pattern in world units, or NIL for a solid line.
+A BYLAYER linetype (6 = \"BYLAYER\" or absent) resolves against the layer
+record; BYBLOCK draws solid. Scaled by the per-entity (48) and global (LTSCALE)
+linetype scales."
+  (let* ((raw (%entity-group-value entity 6))
+         (name (cond ((and (stringp raw)
+                           (not (string-equal raw "BYLAYER"))
+                           (not (string-equal raw "BYBLOCK")))
+                      raw)
+                     ((or (null raw) (and (stringp raw) (string-equal raw "BYLAYER")))
+                      (%layer-record-group host (%scene-layer-of entity) 6))
+                     (t nil)))
+         (ascale (let ((s (%entity-group-value entity 48)))
+                   (if (and (realp s) (> s 0)) (coerce s 'double-float) 1.0d0)))
+         (gscale (let ((s (%sysvar-value host "LTSCALE" 1.0d0)))
+                   (if (and (realp s) (> s 0)) (coerce s 'double-float) 1.0d0))))
+    (%scene-linetype-dashes name (* ascale gscale))))
+
+(defun %scene-entity-style (host entity)
+  "The appended display-style fields (RGB LWEIGHT DASHES) for ENTITY."
+  (list (%scene-resolve-rgb host entity)
+        (%scene-resolve-lineweight host entity)
+        (%scene-resolve-dashes host entity)))
+
+(defun %scene-make-polyline (handle layer aci closed flat style)
+  "Assemble a display primitive, STYLE (RGB LWEIGHT DASHES) appended after the
+coordinate list."
+  (list* :polyline handle layer aci closed flat style))
+
 (defun %scene-entity-points (host entity)
   "(values FLAT-POINTS CLOSED-P) tracing ENTITY as a world-space polyline, or
 (values NIL NIL) when it has no drawable geometry. CIRCLE is sampled to a
@@ -40,18 +156,17 @@ closed polyline; LINE/ARC/LWPOLYLINE/POINT use the exact outline; anything else
                  (values nil nil))))))))
 
 (defun %scene-entity-display-item (host handle entity)
-  "The (:POLYLINE HANDLE LAYER ACI CLOSED POINTS) display item for ENTITY under
-HANDLE (a string), or NIL when ENTITY has no drawable geometry."
+  "The (:POLYLINE HANDLE LAYER ACI CLOSED POINTS RGB LWEIGHT DASHES) display item
+for ENTITY under HANDLE (a string), or NIL when ENTITY has no drawable geometry."
   (multiple-value-bind (points closed) (%scene-entity-points host entity)
     (when points
-      (list :polyline
-            handle
-            (let ((layer (%entity-group-value entity 8)))
-              (if (stringp layer) layer "0"))
-            (let ((aci (%entity-group-value entity 62)))
-              (if (integerp aci) aci 256))
-            closed
-            points))))
+      (%scene-make-polyline
+       handle
+       (%scene-layer-of entity)
+       (let ((aci (%entity-group-value entity 62))) (if (integerp aci) aci 256))
+       closed
+       points
+       (%scene-entity-style host entity)))))
 
 (defun %scene-transform-flat (flat fn)
   "Map the point-transform FN over each (X Y) pair of the flat coordinate list
@@ -90,14 +205,14 @@ real geometry, not a bounding-box placeholder."
                            '()))
                      (multiple-value-bind (pts closed) (%scene-entity-points host member)
                        (when pts
-                         (list (list :polyline
-                                     owner-handle
-                                     (let ((layer (%entity-group-value member 8)))
-                                       (if (stringp layer) layer "0"))
-                                     (let ((aci (%entity-group-value member 62)))
-                                       (if (integerp aci) aci 256))
-                                     closed
-                                     (%scene-transform-flat pts transform))))))))
+                         (list (%scene-make-polyline
+                                owner-handle
+                                (%scene-layer-of member)
+                                (let ((aci (%entity-group-value member 62)))
+                                  (if (integerp aci) aci 256))
+                                closed
+                                (%scene-transform-flat pts transform)
+                                (%scene-entity-style host member))))))))
 
 (defun %scene-insert-items (host owner-handle entity)
   "Expand INSERT ENTITY into display items for its block members at the insert's
@@ -129,8 +244,9 @@ tagged with the same handle -- the 'one entity, N strokes' decoupling dimensions
 use -- so a LEADER draws as its real geometry, not a bounding-box placeholder."
   (let ((verts (%leader-vertices entity)))
     (when (>= (length verts) 2)
-      (let* ((layer (let ((l (%entity-group-value entity 8))) (if (stringp l) l "0")))
+      (let* ((layer (%scene-layer-of entity))
              (aci (let ((a (%entity-group-value entity 62))) (if (integerp a) a 256)))
+             (style (%scene-entity-style host entity))
              (flat (loop for (x y) in verts collect x collect y))
              (v0 (first verts)) (v1 (second verts))
              (dx (- (first v0) (first v1))) (dy (- (second v0) (second v1)))
@@ -142,11 +258,12 @@ use -- so a LEADER draws as its real geometry, not a bounding-box placeholder."
              (bx (- (first v0) (* asz ux))) (by (- (second v0) (* asz uy)))
              (half (/ asz 6.0d0))
              (px (- uy)) (py ux))
-        (list (list :polyline handle layer aci nil flat)
-              (list :polyline handle layer aci t
+        (list (%scene-make-polyline handle layer aci nil flat style)
+              (%scene-make-polyline handle layer aci t
                     (list (%scene-df (first v0)) (%scene-df (second v0))
                           (%scene-df (+ bx (* half px))) (%scene-df (+ by (* half py)))
-                          (%scene-df (- bx (* half px))) (%scene-df (- by (* half py))))))))))
+                          (%scene-df (- bx (* half px))) (%scene-df (- by (* half py))))
+                    style))))))
 
 (defun %scene-arrowhead-flat (host tip dir)
   "A flat (TIPX TIPY C1X C1Y C2X C2Y) closed-triangle arrowhead at 2D TIP pointing
@@ -203,8 +320,9 @@ MTEXT content. NIL when the leader has no vertices or landing."
   (multiple-value-bind (vertices landing content-base text-pos text-string text-height)
       (%mleader-geometry entity)
     (when (and vertices landing)
-      (let* ((layer (let ((l (%entity-group-value entity 8))) (if (stringp l) l "0")))
+      (let* ((layer (%scene-layer-of entity))
              (aci (let ((a (%entity-group-value entity 62))) (if (integerp a) a 256)))
+             (style (%scene-entity-style host entity))
              (path (append vertices (list landing)
                            (when content-base (list content-base))))
              (flat (loop for (x y) in path collect x collect y))
@@ -212,9 +330,9 @@ MTEXT content. NIL when the leader has no vertices or landing."
              (dx (- (first v0) (first v1))) (dy (- (second v0) (second v1)))
              (len (max 1d-9 (sqrt (+ (* dx dx) (* dy dy)))))
              (dir (list (/ dx len) (/ dy len)))
-             (items (list (list :polyline handle layer aci nil flat)
-                          (list :polyline handle layer aci t
-                                (%scene-arrowhead-flat host v0 dir)))))
+             (items (list (%scene-make-polyline handle layer aci nil flat style)
+                          (%scene-make-polyline handle layer aci t
+                                (%scene-arrowhead-flat host v0 dir) style))))
         ;; placeholder box for the MTEXT content, if any
         (when (and text-pos text-string (plusp (length text-string)))
           (let* ((h (max 1d-6 text-height))
@@ -222,11 +340,12 @@ MTEXT content. NIL when the leader has no vertices or landing."
                  (x0 (first text-pos)) (y0 (second text-pos)))
             (setf items
                   (append items
-                          (list (list :polyline handle layer aci t
+                          (list (%scene-make-polyline handle layer aci t
                                       (list (%scene-df x0) (%scene-df y0)
                                             (%scene-df (+ x0 w)) (%scene-df y0)
                                             (%scene-df (+ x0 w)) (%scene-df (+ y0 h))
-                                            (%scene-df x0) (%scene-df (+ y0 h)))))))))
+                                            (%scene-df x0) (%scene-df (+ y0 h)))
+                                      style))))))
         items))))
 
 (defun %scene-entity-items (host handle entity)
@@ -256,11 +375,18 @@ nothing is drawable."
 
 (defun cador-scene-display-list (host &optional (drawing (cador-active-drawing host)))
   "The display list of DRAWING's (model) space graphical entities: a list of
-  (:POLYLINE HANDLE LAYER ACI CLOSED (X0 Y0 X1 Y1 ...))
+  (:POLYLINE HANDLE LAYER ACI CLOSED (X0 Y0 X1 Y1 ...) RGB LWEIGHT DASHES)
 in world coordinates, in creation order (back to front). HANDLE is the entity's
 creation-order handle as a string (for pick correlation/highlight), LAYER its
 layer name, ACI its colour index (256 = BYLAYER, 0 = BYBLOCK), CLOSED whether
-the polyline closes, and the last element the flat double-float coordinates.
+the polyline closes, and the sixth element the flat double-float coordinates.
+The trailing three fields are the resolved paint style: RGB a (R G B) 0..255
+(true colour, else the ACI palette, BYLAYER resolved against the layer record);
+LWEIGHT the effective lineweight in 1/100 mm, or -1 for the default width (and
+always -1 while LWDISPLAY is off); DASHES a world-unit dash/gap length list, or
+NIL for a solid line (linetype 6 resolved through the acad.lin pattern table and
+scaled by the entity 48 and global LTSCALE). Appending these after the
+coordinate list keeps the historical SIXTH = coordinates contract.
 The render peer of HOST-SSGET \"X\"; the whole surface the cadgui canvas needs.
 DRAWING defaults to the active one; pass a specific open document's drawing to
 render it without making it current (a multi-document GUI renders each window's

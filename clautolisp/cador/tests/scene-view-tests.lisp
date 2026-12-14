@@ -19,7 +19,8 @@
                              (cons 11 '(1.0d0 1.0d0 0.0d0))))
     (let ((prims (%scene-list mock)))
       (is (= 1 (length prims)))
-      (destructuring-bind (type handle layer aci closed points) (first prims)
+      (destructuring-bind (type handle layer aci closed points &rest style) (first prims)
+        (declare (ignore style))
         (is (eq :polyline type))
         (is (stringp handle))
         (is (string= "L1" layer))
@@ -34,8 +35,8 @@
     (host-entmake mock (list (cons 0 "LINE") (cons 8 "WALL") (cons 62 3)
                              (cons 10 '(0.0d0 0.0d0 0.0d0))
                              (cons 11 '(2.0d0 0.0d0 0.0d0))))
-    (destructuring-bind (type handle layer aci closed points) (first (%scene-list mock))
-      (declare (ignore type handle layer closed points))
+    (destructuring-bind (type handle layer aci closed points &rest style) (first (%scene-list mock))
+      (declare (ignore type handle layer closed points style))
       (is (= 3 aci)))))
 
 (test scene-line-without-colour-reports-bylayer-256
@@ -45,12 +46,63 @@
                              (cons 11 '(1.0d0 0.0d0 0.0d0))))
     (is (= 256 (fourth (first (%scene-list mock)))))))
 
+;;; slice 3g -- resolved paint style appended to each primitive:
+;;; (:polyline ... POINTS RGB LWEIGHT DASHES); seventh=RGB eighth=LWEIGHT ninth=DASHES
+
+(test scene-style-aci-colour-resolves-to-palette-rgb
+  (let ((mock (make-cador)))
+    (host-entmake mock (list (cons 0 "LINE") (cons 8 "0") (cons 62 1)
+                             (cons 10 '(0.0d0 0.0d0 0.0d0)) (cons 11 '(1.0d0 0.0d0 0.0d0))))
+    (is (equal '(255 0 0) (seventh (first (%scene-list mock)))))))    ; ACI 1 -> red
+
+(test scene-style-truecolor-overrides-aci
+  (let ((mock (make-cador)))
+    ;; 420 packed RGB #x123456 = (18 52 86) overrides the ACI 1 the entity also carries
+    (host-entmake mock (list (cons 0 "LINE") (cons 8 "0") (cons 62 1) (cons 420 #x123456)
+                             (cons 10 '(0.0d0 0.0d0 0.0d0)) (cons 11 '(1.0d0 0.0d0 0.0d0))))
+    (is (equal '(18 52 86) (seventh (first (%scene-list mock)))))))
+
+(test scene-style-bylayer-colour-resolves-against-layer-zero
+  (let ((mock (make-cador)))
+    ;; no explicit colour -> BYLAYER; layer 0 is ACI 7 (white)
+    (host-entmake mock (list (cons 0 "LINE") (cons 8 "0")
+                             (cons 10 '(0.0d0 0.0d0 0.0d0)) (cons 11 '(1.0d0 0.0d0 0.0d0))))
+    (let ((prim (first (%scene-list mock))))
+      (is (= 256 (fourth prim)))                        ; ACI reported BYLAYER
+      (is (equal '(255 255 255) (seventh prim))))))     ; resolved to layer 0's white
+
+(test scene-style-continuous-line-has-no-dashes
+  (let ((mock (make-cador)))
+    (host-entmake mock (list (cons 0 "LINE") (cons 8 "0")
+                             (cons 10 '(0.0d0 0.0d0 0.0d0)) (cons 11 '(1.0d0 0.0d0 0.0d0))))
+    (is (null (ninth (first (%scene-list mock)))))))     ; BYLAYER -> layer 0 Continuous -> solid
+
+(test scene-linetype-dash-table-scales-the-pattern
+  ;; the pure resolver: DASHED -> |.5| |.25| scaled; unknown / continuous / nil -> NIL
+  (is (equal '(0.5d0 0.25d0) (clautolisp.cador::%scene-linetype-dashes "DASHED" 1.0d0)))
+  (is (equal '(1.0d0 0.5d0)  (clautolisp.cador::%scene-linetype-dashes "DASHED" 2.0d0)))
+  (is (= 4 (length (clautolisp.cador::%scene-linetype-dashes "CENTER" 1.0d0))))
+  (is (null (clautolisp.cador::%scene-linetype-dashes "CONTINUOUS" 1.0d0)))
+  (is (null (clautolisp.cador::%scene-linetype-dashes "NOSUCHLT" 1.0d0)))
+  (is (null (clautolisp.cador::%scene-linetype-dashes nil 1.0d0))))
+
+(test scene-style-lineweight-honours-lwdisplay
+  (let ((mock (make-cador)))
+    (host-entmake mock (list (cons 0 "LINE") (cons 8 "0") (cons 370 50)
+                             (cons 10 '(0.0d0 0.0d0 0.0d0)) (cons 11 '(1.0d0 0.0d0 0.0d0))))
+    ;; LWDISPLAY off: default width -1
+    (clautolisp.autolisp-host:host-setvar mock "LWDISPLAY" 0)
+    (is (eql -1 (eighth (first (%scene-list mock)))))
+    ;; LWDISPLAY on: the entity lineweight (50 = 0.5 mm) is carried through
+    (clautolisp.autolisp-host:host-setvar mock "LWDISPLAY" 1)
+    (is (eql 50 (eighth (first (%scene-list mock)))))))
+
 (test scene-circle-becomes-a-closed-sampled-polyline
   (let ((mock (make-cador)))
     (host-entmake mock (list (cons 0 "CIRCLE") (cons 8 "0")
                              (cons 10 '(0.0d0 0.0d0 0.0d0)) (cons 40 1.0d0)))
-    (destructuring-bind (type handle layer aci closed points) (first (%scene-list mock))
-      (declare (ignore type handle layer aci))
+    (destructuring-bind (type handle layer aci closed points &rest style) (first (%scene-list mock))
+      (declare (ignore type handle layer aci style))
       (is (eq t closed))
       (is (> (length points) 16))      ; many sampled points
       (is (evenp (length points)))
@@ -92,8 +144,8 @@
     (is (equal '(:insert) (clautolisp.cador:cador-scene-entity-kinds mock))) ; one INSERT entity
     (let ((prims (%scene-list mock)))
       (is (= 1 (length prims)))                                     ; one member stroke, not a box
-      (destructuring-bind (type handle layer aci closed points) (first prims)
-        (declare (ignore handle layer aci))
+      (destructuring-bind (type handle layer aci closed points &rest style) (first prims)
+        (declare (ignore handle layer aci style))
         (is (eq :polyline type))
         (is (null closed))
         (is (equal '(5.0d0 5.0d0 15.0d0 5.0d0) points))))))         ; member line at the placement

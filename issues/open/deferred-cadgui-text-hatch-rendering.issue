@@ -1,0 +1,65 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui canvas: TEXT/MTEXT glyph rendering and HATCH fill patterns
+#+STATUS: OPEN
+#+PRIORITY: P3
+#+TYPE: FEATURE
+#+DEPENDS: cadgui-3-2d-parity
+#+BRANCH:
+
+* Summary
+
+Deferred tail of slice 3g of [[cadgui-3-2d-parity]] (clautolisp 2.5.134).
+Slice 3g delivered the line-rendering fidelity half -- true colour, the
+authoritative ACI palette, BYLAYER colour, lineweights (LWDISPLAY-gated) and
+linetype dash patterns, all resolved in cador-scene-display-list and painted by
+the shell's pen_for_prim. The two remaining fidelity items are heavier: both
+need a NEW display-primitive kind and a NEW shell paint arm, not just a field
+appended to the existing (:POLYLINE ...) primitive.
+
+* Deferred items
+
+** TEXT / MTEXT glyph rendering
+
+Today TEXT and MTEXT draw as their bounding-box rectangle placeholder
+(%scene-entity-points in scene-view.lisp, the (TEXT/MTEXT/INSERT/...) fallback);
+the peer channel cador-scene-entity-kinds already tells the GUI the entity is
+text, and the model knows the string (DXF 1), height (40), rotation (50),
+oblique/width and the style (7). What is missing is turning that into drawn
+glyphs:
+
+- A :text display primitive carrying string + anchored baseline + height +
+  rotation + oblique + h/v justification, emitted by scene-view.
+- Shell: a paint arm that renders it. The pragmatic first step is a TTF
+  (QFont / QPainter::drawText on a transformed painter) rendering -- faithful
+  for TrueType text styles and good enough that text is legible and placed
+  correctly. SHX (stroke-font) fidelity is the heavier follow-on: parse the
+  .shx glyph strokes and emit them as polylines (which would then flow through
+  the existing polyline paint path and inherit colour/lineweight for free).
+- MTEXT adds paragraph layout (wrap width 41/42, inline formatting codes); a
+  first step can render the plain text run and defer the formatting codes.
+
+** HATCH fill patterns
+
+Today a HATCH draws as its boundary polyline only (cador-scene-entity-hatch-
+patterns reports the pattern name -- ANSI31, SOLID, ... -- but there is no fill
+primitive). To fill:
+
+- SOLID hatch: a :fill primitive (the boundary loops + a fill colour) that the
+  shell paints with a QBrush / QPainterPath (even-odd for islands).
+- Pattern hatch: either (a) generate the pattern line segments in cador from the
+  acad.pat definition clipped to the boundary (they then flow through the
+  polyline path), or (b) a Qt brush approximation. (a) is more faithful and
+  reuses the existing paint path; (b) is quicker but coarse.
+- Islands / multiple boundary loops and the hatch style (normal/outer/ignore)
+  must be honoured for correctness.
+
+* Notes
+
+- Keep the shell model-agnostic, as slice 3g did: resolve as much as possible
+  in cador (glyph strokes, pattern segments, fill colour) so the shell only
+  paints geometry + brush, not CAD semantics.
+- A stroke-based approach (SHX glyphs, generated hatch pattern lines) has the
+  advantage that the strokes reuse the (:POLYLINE ...) primitive and inherit the
+  3g colour/lineweight/linetype plumbing with no new shell code.
+- Add cador scene-view tests for any new primitive kind, and a headless
+  CADGUI_MDI_* self-test where a pixel/township assertion is feasible.

@@ -150,6 +150,28 @@ shell) and is independent of the rest of phase 2, so it lands first.
   grip-based selection -- filed as deferred-cadgui-selection-submodes.issue.
 - *3g -- Fidelity I* : text (SHX + TTF glyphs), hatch fill, linetypes +
   lineweights, TrueColor.
+  IN PROGRESS (2.5.134). The LINE-rendering half is done. Before this slice the
+  display primitive carried only an ACI index and the shell drew everything at a
+  fixed 1.8px solid pen through a muted 7-colour switch. Now
+  cador-scene-display-list appends three resolved style fields to every
+  primitive -- (:POLYLINE ... POINTS RGB LWEIGHT DASHES) -- computed in Lisp so
+  the shell stays model-agnostic: RGB from true colour (420), else the
+  authoritative ACI palette (aci-palette.lisp), with BYLAYER resolved against the
+  layer record; LWEIGHT the effective lineweight in 1/100 mm gated on LWDISPLAY
+  (off by default, as the vendors render model space); DASHES the linetype (6)
+  pattern from a new acad.lin table (DASHED/HIDDEN/CENTER/DOT/DASHDOT/PHANTOM/
+  BORDER/DIVIDE and 2/X2 variants), BYLAYER-resolved and scaled by the per-entity
+  (48) and global LTSCALE. Appending AFTER the coordinate list keeps the
+  historical SIXTH=coordinates contract (test destructures gained &rest style).
+  The shell's pen_for_prim consumes all three (true/ACI colour, lineweight at a
+  fixed zoom-independent screen scale, Qt dash pattern in device px, drawn solid
+  when sub-pixel). Tests: cador scene-view style tests (palette RGB, truecolor
+  override, BYLAYER resolution, the dash table, LWDISPLAY gating); all 15 --mdi
+  self-tests + 745 cadgui + 115611 cador green. Deferred tail
+  (deferred-cadgui-text-hatch-rendering.issue): TEXT/MTEXT glyph rendering
+  (SHX + TTF) and HATCH fill patterns -- both need new display-primitive kinds
+  and new shell paint arms (today a bbox placeholder / boundary outline). The
+  model already knows the text string and hatch pattern name.
 - *3h -- Dimensioning* : the associative dimensioning engine, tables, fields,
   multileaders. (depth pole)
 - *3i -- Dynamic blocks + the block editor; xrefs.*
