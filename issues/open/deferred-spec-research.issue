@@ -259,9 +259,13 @@ uncertainty).
 * ACAD_STRLSORT: exact collation and memory failure
 MAXSORT independence is resolved on AutoCAD 2022 and BricsCAD V25 Windows
 (2026-10-16); it is not a size or memory budget for this function.
-Still probe the ordering of punctuation, case, accented and non-Latin
-strings under each LISPSYS/encoding combination, and establish whether
-vendor memory failures return nil or signal. No deliberate native OOM
+BricsCAD's ordering MEASURED 2026-12-14 (sr-probe.lsp section C, V25.2
+fr_FR and V27.1 en_US / fr_FR Windows, locale-independent): a three-level
+collation, implemented under the BricsCAD dialects in clautolisp 2.4.96.
+Still probe AutoCAD's ordering of punctuation, case, accented and
+non-Latin strings under each LISPSYS/encoding combination, the rest of
+BricsCAD's punctuation order, and whether vendor memory failures return
+nil or signal. No deliberate native OOM
 experiment is needed for the MAXSORT regression.
 
 * Encoding replacement: what each CAD writes for an unencodable character

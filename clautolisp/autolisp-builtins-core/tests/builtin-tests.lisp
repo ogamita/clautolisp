@@ -10070,3 +10070,37 @@ error; its message is nil under the default dialect, as on AutoCAD 2022
   (is (string= "ERROR" (autolisp-string-value
                         (%axis "bricscad-v27" nil
                                "(if (vl-catch-all-error-p (vl-catch-all-apply 'round '(2.567 2))) \"ERROR\" \"OK\")")))))
+
+(test acad-strlsort-bricscad-collation
+  "Under a BricsCAD dialect ACAD_STRLSORT sorts as BricsCAD V25.2 / V27.1
+Windows do (sr-probe.lsp section C, 2026-12-14, en_US and fr_FR alike):
+punctuation, digits, then letters by base letter, lower case first, an
+accented letter after its base. Other dialects keep the code-point order."
+  (reset-autolisp-symbol-table)
+  (clautolisp.autolisp-runtime:reset-default-evaluation-context)
+  (install-core-builtins)
+  (let* ((session (clautolisp.autolisp-runtime:evaluation-context-session
+                   (clautolisp.autolisp-runtime:current-evaluation-context)))
+         (codes '((98) (66) (97) (65) (95 120) (45 120) (120) (32 120) (49) (49 48)
+                  (50) (101) (102) (69) (233) (201) (228) (196) (223) (115 115)
+                  (122) (90) (1078) (1072) (8364) (126) (33) (46) (97 97) (97 66)
+                  (65 98)))
+         (expected '((45 120) (32 120) (33) (46) (95 120) (126) (8364) (49) (49 48)
+                     (50) (97) (65) (228) (196) (97 97) (97 66) (65 98) (98) (66)
+                     (101) (69) (233) (201) (102) (223) (115 115) (120) (122) (90)
+                     (1072) (1078))))
+    (flet ((sorted-codes (dialect-name strings-codes)
+             (clautolisp.autolisp-runtime:set-runtime-session-dialect
+              session (clautolisp.autolisp-reader:find-autolisp-dialect dialect-name))
+             (mapcar (lambda (s) (map 'list #'char-code (autolisp-string-value s)))
+                     (clautolisp.autolisp-builtins-core::builtin-acad-strlsort
+                      (mapcar (lambda (c) (make-autolisp-string (map 'string #'code-char c)))
+                              strings-codes)))))
+      (is (equal expected (sorted-codes "bricscad-v27" codes)))
+      (is (equal expected (sorted-codes "bricscad-v25" codes)))
+      (is (equal '((98) (98) (66)) (sorted-codes "bricscad" '((98) (66) (98)))))
+      ;; AutoCAD and clautolisp: the code-point order
+      (is (equal '((66) (98) (98)) (sorted-codes "autocad" '((98) (66) (98)))))
+      (is (equal '((66) (98) (98)) (sorted-codes "clautolisp" '((98) (66) (98))))))
+    (clautolisp.autolisp-runtime:set-runtime-session-dialect
+     session (clautolisp.autolisp-reader:find-autolisp-dialect "strict"))))

@@ -5575,10 +5575,81 @@ sr-probe.lsp section A, 2026-12-14)."
   ;; MAXSORT controls GUI name lists, not this function. AutoCAD 2022
   ;; and BricsCAD V25 both sort 204 strings with MAXSORT=0 (2026-10-16,
   ;; probe-acad-strlsort-maxsort.lsp). Do not impose a synthetic ceiling.
+  ;;
+  ;; Under a BricsCAD dialect the order is BricsCAD's collation (see
+  ;; %BRICSCAD-COLLATION-KEY), measured on V25.2 fr_FR and V27.1 en_US /
+  ;; fr_FR (sr-probe.lsp section C, 2026-12-14). AutoCAD's stays unmeasured.
   (when (and (proper-list-p list)
              list
              (every (lambda (x) (typep x 'autolisp-string)) list))
-    (sort (copy-list list) #'string< :key #'autolisp-string-value)))
+    (if (%bricscad-product-p)
+        (mapcar #'cdr
+                (stable-sort (mapcar (lambda (s)
+                                       (cons (%bricscad-collation-key
+                                              (autolisp-string-value s))
+                                             s))
+                                     list)
+                             #'%bricscad-collation-key< :key #'car))
+        (sort (copy-list list) #'string< :key #'autolisp-string-value))))
+
+(defparameter +bricscad-collation-symbols+
+  (concatenate 'string "'-" " !\"#$%&()*,./:;?@[\\]^_`{|}~" "+<=>")
+  "The order BricsCAD's collation gives the ASCII punctuation, before every
+digit and letter. Measured: - space ! . _ ~ in that order, then the euro
+sign (sr-probe.lsp section C, 2026-12-14).")
+
+;;; SPEC-UNCERTAIN: only - space ! . _ ~ and the euro sign were measured among
+;;; the symbols; the rest of +BRICSCAD-COLLATION-SYMBOLS+ is Windows' string
+;;; sort as remembered, and other non-alphanumeric characters follow it by
+;;; code. Two different accents on one letter are ordered by code.
+(defun %bricscad-collation-key (string)
+  "STRING's sort key under BricsCAD's collation, a list (PRIMARY SECONDARY
+TERTIARY LENGTH STRING) compared level by level: PRIMARY the characters'
+weights -- punctuation (+BRICSCAD-COLLATION-SYMBOLS+ order) before digits
+before letters, a letter weighing as its unaccented lower-case base, the
+sharp s as ss; SECONDARY unaccented before accented; TERTIARY lower before
+upper case; then the shorter string, then the code points. So a A ä Ä aa
+aB Ab b B ... ß ss ... z Z а ж (BricsCAD V25 / V27 Windows)."
+  (let ((primary '()) (secondary '()) (tertiary '()))
+    (flet ((emit (p s tc)
+             (push p primary) (push s secondary) (push tc tertiary)))
+      (loop for c across string
+            for lower = (char-downcase c)
+            do (cond
+                 ((char= lower (code-char 223)) ; sharp s: ss
+                  (let ((s-weight (+ 3000000 (char-code #\s))))
+                    (emit s-weight 0 0)
+                    (emit s-weight 0 0)))
+                 ((alpha-char-p c)
+                  (let* ((base (or (clautolisp.autolisp-reader.internal::%best-fit-base-letter c) c))
+                         (base-lower (char-downcase base)))
+                    (emit (+ 3000000 (char-code base-lower))
+                          (if (char= base-lower lower) 0 (char-code lower))
+                          (if (upper-case-p c) 1 0))))
+                 ((digit-char-p c)
+                  (emit (+ 2000000 (digit-char-p c)) 0 0))
+                 (t
+                  (let ((position (position c +bricscad-collation-symbols+)))
+                    (emit (+ 1000000 (or position (+ 1000 (char-code c)))) 0 0))))))
+    (list (nreverse primary) (nreverse secondary) (nreverse tertiary)
+          (length string) string)))
+
+(defun %bricscad-collation-key< (a b)
+  "True when the key A sorts before the key B (%BRICSCAD-COLLATION-KEY)."
+  (flet ((list< (x y)
+           ;; lexicographic, a proper prefix first; :equal when the same
+           (loop
+             (cond ((and (null x) (null y)) (return :equal))
+                   ((null x) (return t))
+                   ((null y) (return nil))
+                   ((< (car x) (car y)) (return t))
+                   ((> (car x) (car y)) (return nil)))
+             (pop x) (pop y))))
+    (loop for level from 0 below 3
+          for verdict = (list< (nth level a) (nth level b))
+          unless (eq verdict :equal) do (return verdict)
+          finally (return (cond ((/= (fourth a) (fourth b)) (< (fourth a) (fourth b)))
+                                (t (and (string< (fifth a) (fifth b)) t)))))))
 
 (defun %require-distance-point (point)
   "POINT's coordinates, as double-floats, when POINT is a proper list of 2
