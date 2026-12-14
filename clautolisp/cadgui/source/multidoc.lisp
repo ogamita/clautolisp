@@ -565,6 +565,14 @@ point is being picked (cadgui-3 slice 3d). The MDI peer of cadgui-snap-points."
   (clautolisp.cador:cador-scene-snap-points (cadgui-doc-host doc)
                                             (cadgui-doc-drawing doc)))
 
+(defun cadgui-doc-dynmode (doc)
+  "DOC's DYNMODE sysvar value -- the dynamic-input bit mask (bit 1 pointer input,
+bit 2 dimensional input; 0 disables dynamic input) -- for the canvas's in-canvas
+prompt box (cadgui-3 slice 3e). 0 when the sysvar is unavailable."
+  (or (ignore-errors
+        (clautolisp.autolisp-host:host-getvar (cadgui-doc-host doc) "DYNMODE"))
+      0))
+
 (defun cadgui-doc-preview (doc)
   "DOC's pending-element draw preview (its *CADGUI-PREVIEW*), read in DOC's OWN
 namespace, as (KIND (X0 Y0) ...) or NIL. The MDI peer of cadgui-preview: the

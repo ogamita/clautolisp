@@ -299,6 +299,16 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Dynamic input in the cadgui canvas* (2.5.132). While a command is
+  asking for a point, a prompt box now floats next to the cursor and echoes
+  what you type on the command line, so your attention stays at the drawing.
+  Governed by the ~DYNMODE~ system variable (bit 1 pointer input, on by the
+  factory default; ~(setvar "DYNMODE" 0)~ turns it off and the prompt returns
+  to the top-left). Command-specific prompt text, dimensional input
+  (distance/angle fields) and in-box coordinate editing are planned next
+  steps. Slice 3e of cadgui-3-2d-parity. See the user manual, /The cadgui GUI
+  host/.
+
 - *Object snaps in the cadgui canvas* (2.5.131). While a command is
   asking for a point, the cursor now snaps to nearby geometry -- endpoints,
   midpoints, centres, quadrants, nodes and insertion points -- governed by

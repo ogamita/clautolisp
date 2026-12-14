@@ -105,6 +105,23 @@ shell) and is independent of the rest of phase 2, so it lands first.
   aperture from the APERTURE sysvar; and the single-document shell (MDI is the
   shipping front-end).
 - *3e -- Dynamic input* (the in-canvas prompt/field near the cursor).
+  IN PROGRESS (2.5.132). A prompt box floats at the cursor while a command
+  awaits a point, echoing the command line as it is typed -- AutoCAD's dynamic
+  input. The prompt text available to the box (g_docPrompt, from
+  cadgui-gui-await) plus the typed text (commandEdit) are drawn in a rounded
+  panel offset from the cursor; a command-line textChanged repaint keeps it
+  live. Gated by DYNMODE: bit 1 (pointer input) shows the box (default DYNMODE
+  3), DYNMODE 0 falls back to the top-left prompt. DYNMODE is published per-doc
+  via cadgui-doc-dynmode (multidoc.lisp), read on the driver thread so
+  paintEvent needs no Lisp. Test: headless CADGUI_MDI_DYNINPUT (asserts DYNMODE
+  is published per-doc and the await fires). KNOWN GAP: the command-SPECIFIC
+  prompt text does not yet reach the canvas -- the getpoint park META arrives at
+  the MDI driver as generic :input without :prompt, so the box shows the generic
+  "specify point:" fallback; tracked by deferred-mdi-park-prompt-text.issue.
+  Deferred tail: that prompt-text threading, dimensional input (the live
+  distance/angle fields of DYNMODE bit 2), editing a coordinate directly in the
+  box, the DYNPICOORDS / DYNPIFORMAT formatting controls, and the
+  single-document shell.
 - *3f -- Selection* : all modes (window/crossing/fence/wpolygon/previous/
   last/all), grip select, quick-select.
 - *3g -- Fidelity I* : text (SHX + TTF glyphs), hatch fill, linetypes +

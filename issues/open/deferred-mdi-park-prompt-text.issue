@@ -1,0 +1,82 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: MDI park META does not carry get* prompt text to the driver
+#+STATUS: OPEN
+#+PRIORITY: P3
+#+TYPE: BUG
+#+DEPENDS:
+#+BRANCH:
+
+* Summary
+
+In the cadgui MDI live path, when an interactive read parks (e.g. a
+~getpoint~ with a prompt string), the prompt text and the get-family kind do
+not reach the driver: ~cadgui-workspace-pending-requests~ reports the request
+as generic ~:type INPUT~ with no ~:prompt~, so ~cadgui-gui-await~ receives an
+empty prompt and the canvas falls back to the generic "specify point:" /
+"select objects:" text.
+
+Surfaced while building dynamic input (slice 3e of
+[[cadgui-3-2d-parity]]): the in-canvas prompt box renders, but shows the
+generic prompt rather than the command's own.
+
+* Evidence (clautolisp 2.5.132)
+
+A headless run of ~(getpoint "Specify first point: ")~ submitted on the MDI
+command line:
+
+  - the form evaluates and returns the fed point (so the read DID park and was
+    answered), and
+  - the document's await registers (~cadgui-gui-await~ fires with ~on=1~ for
+    that doc), but
+  - every ~requests=~ line the driver logs shows ~(DOCUMENT X TYPE INPUT)~ --
+    never ~TYPE POINT~ and never a ~:prompt~ -- and the debug print in
+    ~cadgui-gui-await~ shows ~prompt=""~ for the awaiting document.
+
+So the await is seen, but the META that reaches
+~cadgui-workspace-awaiting~ / ~pending-requests~ lacks ~:kind :point~ and
+~:prompt~.
+
+* Where it should work (code path)
+
+- ~host-getpoint~ (cador prompt-api.lisp) binds ~*cador-read-input-kind*
+  :point~ and ~*cador-read-prompt* PROMPT~ around ~read-prompt-line~.
+- ~read-prompt-line~ -> ~%cador-maybe-park-read~ (prompt-api.lisp:129) builds
+  the park META ~(list :kind *cador-read-input-kind* :prompt *cador-read-prompt*
+  ...)~ and calls ~scheduler-park scheduler sc reader META~.
+- ~scheduler-park~ (autolisp-runtime scheduler.lisp:448) pushes
+  ~(list :park sc request meta)~ to the driver mailbox.
+- The cadgui ~:park~ handler (multidoc.lisp:338) reads ~(fourth ev)~ as the META
+  and stores it as the awaiting value; ~pending-requests~ (multidoc.lisp:185)
+  surfaces ~:prompt~ / ~:kind~ from it.
+
+Each step looks correct in isolation, yet the META arrives degraded to generic
+:input. The actual cause is not yet pinned -- candidates to probe:
+
+1. the typed-form path: a form submitted on the command line is read as the
+   command line (kind :input), then evaluated; does the nested ~getpoint~ park
+   on the same context thread with the publication specials still bound, or does
+   the command loop read its answer as pending COMMAND input
+   (~read-prompt-line~ branch at prompt-api.lisp:188, which bypasses the park
+   entirely)?
+2. a competing top-level command read re-parking (kind :input, no prompt) and
+   overwriting the getpoint's awaiting entry before the driver polls;
+3. the getpoint being answered through the queued-input fast-path
+   (multidoc.lisp:321-326), which discards the META.
+
+* Probe plan
+
+- Log the META in the Lisp ~:park~ handler (multidoc.lisp:338) and in
+  ~%cador-maybe-park-read~ just before ~scheduler-park~, to see whether the
+  prompt is present when built and when stored.
+- Check ~%prompt-input-status~ for the MDI getpoint stream: is it
+  ~:would-block~ (parks) or ~:ready~ (reads synchronously, no META)?
+- Confirm against a real command (LINE/CIRCLE) as well as a bare typed
+  ~getpoint~, in case the typed-form path is the only one affected.
+
+* Impact
+
+User-visible only in the cadgui dynamic-input box (slice 3e) and the per-doc
+prompt line, which show the generic prompt instead of the command's specific
+one. No functional loss: points/commands work; only the prompt label is
+generic. Fixing this lights up the command-specific prompt text in the dynamic
+input box with no further shell work (the box already renders g_docPrompt).

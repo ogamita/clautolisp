@@ -85,6 +85,7 @@
 #include <QtGui/QShortcut>
 #include <QtGui/QKeySequence>
 #include <QtGui/QPainter>
+#include <QtGui/QFontMetrics>
 #include <QtGui/QPixmap>
 #include <QtGui/QColor>
 #include <QtGui/QMouseEvent>
@@ -569,6 +570,27 @@ static void paintSnapMarker(QPainter &g, QPointF d, const std::string &type) {
     } else {                                        // ENDPOINT / INSERTION: square
         g.drawRect(QRectF(d.x() - h, d.y() - h, 2 * h, 2 * h));
     }
+}
+
+// Paint the dynamic-input box (slice 3e): the command's real prompt and the text
+// being typed, in a small panel floating just off the cursor, with a caret --
+// AutoCAD's dynamic input. Device space. TYPED mirrors the command line's current
+// contents so what the user types shows at the cursor as well as on the command
+// line.
+static void paintDynInput(QPainter &g, QPointF cursor, const QString &prompt, const QString &typed) {
+    QString shown = prompt;
+    if (!typed.isEmpty()) shown += "  " + typed + "|";       // caret after the typed text
+    QFontMetrics fm(g.font());
+    qreal w = fm.horizontalAdvance(shown) + 14;
+    qreal h = fm.height() + 8;
+    QPointF o = cursor + QPointF(16, 16);
+    QRectF box(o.x(), o.y(), w, h);
+    g.setPen(QPen(QColor(255, 210, 90), 1.0));
+    g.setBrush(QColor(30, 34, 40, 220));
+    g.drawRoundedRect(box, 4, 4);
+    g.setPen(QColor(235, 235, 215));
+    g.drawText(box.adjusted(7, 0, -4, 0), Qt::AlignVCenter | Qt::AlignLeft, shown);
+    g.setBrush(Qt::NoBrush);
 }
 
 // ---- the canvas: paints the SNAPSHOT (read cross-thread, under the lock) ----
@@ -1435,6 +1457,17 @@ static std::atomic<int> g_docPublishes[16];
 // (:string): the canvas feeds a GESTURE (click pick / window-crossing box) rather
 // than a point. Set from the driver thread alongside g_docAwait (cadgui-gui-await).
 static std::atomic<bool> g_docSelecting[16];
+// Document i's current interactive prompt text, the command's real prompt
+// threaded from cador's get* via cadgui-gui-await -- shown in the in-canvas
+// "dynamic input" box near the cursor (slice 3e). Written from the driver
+// thread under g_docPromptMutex, read by paintEvent on the Qt thread.
+static std::string g_docPrompt[16];
+static std::mutex g_docPromptMutex;
+// Document i's DYNMODE sysvar value (the dynamic-input bit mask), published by
+// the driver so paintEvent need not evaluate Lisp: bit 1 = pointer input (the
+// floating prompt box), bit 2 = dimensional input. 0 disables dynamic input and
+// the canvas falls back to the top-left prompt. Default DYNMODE is 3.
+static std::atomic<int> g_docDynmode[16];
 
 // True when document IDX is asking for a POINT: parked for input (g_docAwait)
 // WHILE a submitted command runs (g_docInCommand). Both a getpoint and the
@@ -1548,6 +1581,18 @@ static cl_object cadgui_gui_await(cl_object idx_obj, cl_object on_obj, cl_object
                                      : (g_docSelecting[idx].load() ? QStringLiteral("select objects:")
                                                                    : QStringLiteral("specify point:")))
                                  : QString());
+    // Publish the prompt text and the DYNMODE mask for the in-canvas dynamic-input
+    // box (slice 3e). This runs on the driver thread (a CL-owning thread, as the
+    // pull_doc_preview above shows), so reading the sysvar via eval is safe here --
+    // paintEvent then needs no Lisp to draw the box.
+    { std::lock_guard<std::mutex> lk(g_docPromptMutex); g_docPrompt[idx] = on ? promptText : std::string(); }
+    if (on) {
+        char dform[96];
+        std::snprintf(dform, sizeof dform,
+                      "(clautolisp.cadgui:cadgui-doc-dynmode (aref *mdi-docs* %d))", idx);
+        cl_object dyn = eval_str(dform);
+        g_docDynmode[idx].store(ECL_FIXNUMP(dyn) ? (int)ecl_to_fixnum(dyn) : 3);
+    }
     return ECL_NIL;
 }
 
@@ -2026,8 +2071,21 @@ protected:
             g.setPen(QPen(QColor(255, 210, 90), 1.0, Qt::DashLine));
             g.drawLine(QPointF(0, cursorDev.y()), QPointF(width(), cursorDev.y()));
             g.drawLine(QPointF(cursorDev.x(), 0), QPointF(cursorDev.x(), height()));
-            g.setPen(QColor(255, 210, 90));
-            g.drawText(8, 18, doc_wants_select(idx) ? "select objects:" : "specify point:");
+            // The prompt: dynamic input (slice 3e) draws it with the text being
+            // typed in a box floating at the cursor when DYNMODE's pointer-input
+            // bit is on (the default); DYNMODE 0 falls back to the top-left prompt.
+            std::string promptText;
+            { std::lock_guard<std::mutex> lk(g_docPromptMutex); promptText = g_docPrompt[idx]; }
+            if (promptText.empty())
+                promptText = doc_wants_select(idx) ? "select objects:" : "specify point:";
+            QString prompt = QString::fromUtf8(promptText.c_str());
+            QString typed = commandEdit ? commandEdit->text() : QString();
+            if (g_docDynmode[idx].load() & 1) {
+                paintDynInput(g, cursorDev, prompt, typed);
+            } else {
+                g.setPen(QColor(255, 210, 90));
+                g.drawText(8, 18, typed.isEmpty() ? prompt : prompt + "  " + typed);
+            }
             // the pending-element ghost, following the cursor (B1)
             paintPreview(g, view, loadDocPreview(idx),
                          view.toWorld(cursorDev.x(), cursorDev.y()));
@@ -2115,6 +2173,11 @@ public:
             postDocEvalCommand(s);
         });
         canvas->commandEdit = cmd;                   // route canvas typing to the command line
+        // Keep the in-canvas dynamic-input box (slice 3e) in step with what is
+        // typed: a repaint on every command-line edit so the floating prompt
+        // echoes keystrokes at the cursor as they land.
+        MdiCanvas *cv = canvas;
+        QObject::connect(cmd, &QLineEdit::textChanged, canvas, [cv] { cv->update(); });
         cmd->setFocus();                             // the command line holds the keyboard by default
         // Cmd/Ctrl+N: open a new document window; Cmd/Ctrl+W: close this one.
         // QKeySequence::New/Close are the standard sequences (Cmd+N / Cmd+W on
@@ -3282,6 +3345,45 @@ static int run_mdi_live(const std::string &grabPrefix) {
                   std::fprintf(stderr,
                       "cadgui-shell: --mdi osnap end(10,10)=%d unsnapped(9.7,0.2)=%d => %s\n",
                       (int)hasEnd, (int)unsnapped, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
+    // Headless dynamic-input self-test (CADGUI_MDI_DYNINPUT, slice 3e): set DYNMODE
+    // to a distinctive value, then start a getpoint; while the document is parked
+    // awaiting the point, assert the shell published that DYNMODE value per-doc
+    // (g_docDynmode, via cadgui-doc-dynmode) -- the gate that decides whether the
+    // in-canvas prompt box is drawn (bit 1) or the top-level fallback is used. The
+    // box and the typed-text echo are visual; this checks the plumbing that drives
+    // them. (The command-specific prompt TEXT does not yet flow through the MDI
+    // park path -- see deferred-mdi-park-prompt-text.issue -- so the box shows the
+    // generic prompt until that lands.)
+    if (std::getenv("CADGUI_MDI_DYNINPUT")) {
+        static int s = 0; static int capturedDyn = -1; static bool sawAwait = false;
+        QTimer t;
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            MdiCanvas *cv = g_mdiwins[0]->canvas;
+            if (s >= 3 && s <= 11) {                     // poll while the getpoint is parked
+                if (g_docAwait[0].load()) { sawAwait = true; capturedDyn = g_docDynmode[0].load(); }
+            }
+            switch (s++) {
+              case 1:
+                g_mdiwins[0]->cmd->setText("(progn (setvar \"DYNMODE\" 1) (getpoint))");
+                emit g_mdiwins[0]->cmd->returnPressed();
+                break;
+              case 12:
+                cv->feedPoint(1, 1);                     // answer the getpoint
+                break;
+              case 16: {
+                  bool pass = sawAwait && capturedDyn == 1;   // DYNMODE 1 published per-doc
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi dyninput await=%d dynmode=%d => %s\n",
+                      (int)sawAwait, capturedDyn, pass ? "PASS" : "FAIL");
                   _exit(pass ? 0 : 1);
               }
               default: break;

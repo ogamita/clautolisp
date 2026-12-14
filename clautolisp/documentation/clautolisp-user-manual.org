@@ -2103,6 +2103,19 @@ aperture is a fixed screen distance. Not yet wired (a planned parity step):
 intersection / perpendicular / tangent / nearest snaps, object-snap tracking,
 and the ortho / polar cursor constraints.
 
+*Dynamic input.* While a command is asking for a point, a prompt box floats
+next to the cursor and echoes whatever you type on the command line, so your
+attention stays at the drawing rather than at the bottom of the window. This is
+governed by the ~DYNMODE~ system variable: its bit 1 (pointer input) turns the
+floating box on -- the default (~DYNMODE~ 3) has it on -- and ~(setvar "DYNMODE"
+0)~ turns dynamic input off, so the prompt shows only at the top-left of the
+canvas. The command line stays the source of truth: the box mirrors it. Not yet
+wired (planned parity steps): the box currently shows a generic prompt (the
+command-specific prompt text does not yet reach the canvas); dimensional input
+(the live distance / angle fields of ~DYNMODE~ bit 2); editing a coordinate
+directly in the box; and the per-field ~DYNPICOORDS~ / ~DYNPIFORMAT~ formatting
+controls.
+
 ** Interactive user input (~get*~ functions)
 AutoCAD and BricsCAD gather the answers to the interactive input
 functions — ~getstring~, ~getint~, ~getreal~, ~getpoint~, ~getcorner~,

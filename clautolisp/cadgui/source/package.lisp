@@ -124,6 +124,7 @@
    #:cadgui-doc-selection-geometry
    #:cadgui-doc-grip-points
    #:cadgui-doc-snap-points
+   #:cadgui-doc-dynmode
    #:cadgui-doc-preview
    #:cadgui-workspace-all-finished-p
    #:cadgui-close-document
