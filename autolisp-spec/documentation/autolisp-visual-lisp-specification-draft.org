@@ -3032,8 +3032,9 @@ Three probe observations differ between the vendors; this specification adopts *
 | ~(>= 'a nil)~    | ~T~          | type error         |
 | ~(> nil 1 "a")~  | ~nil~        | type error         |
 | ~(>= nil 1 "a")~ | ~nil~        | type error         |
+| ~(<= nil 'a)~    | ~T~ (by rule) | type error        |
 
-BricsCAD raises the type error of *every* incompatible pair in the chain, even past a false one, and rejects a non-number, non-string argument to the left of ~nil~ under ~>=~ (but not under ~>~). This is a *resolved divergence* (chapter 25, case 2): see the ~*** clautolisp~ notes under ~>~ and ~>=~.
+BricsCAD raises the type error of *every* incompatible pair in the chain, even past a false one, and rejects a non-number, non-string argument to the left of ~nil~ under ~>=~, and to its right under ~<=~ -- where ~nil~ being the smallest value would answer ~T~ -- but not under ~>~ / ~<~ nor in the false direction: ~(> 'a nil)~ and ~(< nil 'a)~ are ~T~, ~(<= 'a nil)~ and ~(>= nil 'a)~ ~nil~. Its message names the pair's left argument: =bad argument type <NIL> ; expected <NUMBER> at [<=]=. Measured on BricsCAD V25.2 fr_FR and V27.1 en_US / fr_FR (Windows, sr-probe.lsp section A, 2026-12-14); a symbol, a list and ~T~ are all rejected. The ~(<= nil 'a)~ row is AutoCAD's by the ~nil~-is-smallest rule, not probed there. This is a *resolved divergence* (chapter 25, case 2): see the ~*** clautolisp~ notes under ~>~ and ~>=~.
 
 See also "Normative Rules: Equality Predicates" (chapter 3), which states these operators alongside ~eq~/~equal~.
 
@@ -3222,7 +3223,7 @@ See "The Comparison Operators =, /=, <, <=, >, >=" for the shared rules.
 
 *** Availability
 - AutoCAD 2022: measured (comparison-operators probe, 2026-09-25).
-- BricsCAD V25 / V26: measured, identical to AutoCAD.
+- BricsCAD V25 / V26: measured, identical to AutoCAD, except ~(<= nil X)~ with ~X~ a symbol, a list or ~T~: a type error on BricsCAD V25 / V27 (2026-12-14), see the ~*** clautolisp~ notes under ~>=~.
 - Status: verified on both vendors.
 
 *** Source Notes
@@ -3278,7 +3279,7 @@ See "The Comparison Operators =, /=, <, <=, >, >=" for the shared rules and the 
 *** clautolisp
 clautolisp implementation deviation — not part of the normative specification above. Divergence case 2 (resolved: AutoCAD adopted). The vendors differ on:
 - ~(> nil 1 "a")~: AutoCAD ~nil~ (normative), BricsCAD type error.
-Under ~--autocad~, ~--clautolisp~ and ~--lax~ clautolisp gives AutoCAD's answer silently. Under ~--dialect bricscad~ it signals the type error, as BricsCAD does, and emits a ~[comparison-divergence]~ portability warning; under ~--strict~ it gives AutoCAD's answer and also warns. A comparison of two arguments never diverges except ~(>= x nil)~ with ~x~ neither a number nor a string. Implemented in ~clautolisp/autolisp-builtins-core/source/api.lisp~ (RELATIONAL-ORDER-P); see ~issues/closed/comparison-operators-vendor-semantics.issue~.
+Under ~--autocad~, ~--clautolisp~ and ~--lax~ clautolisp gives AutoCAD's answer silently. Under ~--dialect bricscad~ it signals the type error, as BricsCAD does, and emits a ~[comparison-divergence]~ portability warning; under ~--strict~ it gives AutoCAD's answer and also warns. A comparison of two arguments never diverges except ~(>= x nil)~ and ~(<= nil x)~ with ~x~ neither nil, a number nor a string. Under a BricsCAD dialect the error reads as BricsCAD's, =bad argument type <X> ; expected <NUMBER> at [>=]=, X the refused pair's left argument. Implemented in ~clautolisp/autolisp-builtins-core/source/api.lisp~ (RELATIONAL-ORDER-P); see ~issues/closed/comparison-operators-vendor-semantics.issue~.
 
 #+LATEX: \newpage
 
@@ -3330,7 +3331,8 @@ See "The Comparison Operators =, /=, <, <=, >, >=" for the shared rules and the 
 clautolisp implementation deviation — not part of the normative specification above. Divergence case 2 (resolved: AutoCAD adopted). The vendors differ on:
 - ~(>= 'a nil)~: AutoCAD ~T~ (normative), BricsCAD type error.
 - ~(>= nil 1 "a")~: AutoCAD ~nil~ (normative), BricsCAD type error.
-Under ~--autocad~, ~--clautolisp~ and ~--lax~ clautolisp gives AutoCAD's answer silently. Under ~--dialect bricscad~ it signals the type error, as BricsCAD does, and emits a ~[comparison-divergence]~ portability warning; under ~--strict~ it gives AutoCAD's answer and also warns. A comparison of two arguments never diverges except ~(>= x nil)~ with ~x~ neither a number nor a string. Implemented in ~clautolisp/autolisp-builtins-core/source/api.lisp~ (RELATIONAL-ORDER-P); see ~issues/closed/comparison-operators-vendor-semantics.issue~.
+- ~(<= nil 'a)~ (the mirror, also with a list or ~T~): AutoCAD ~T~ (normative), BricsCAD V25 / V27 type error.
+Under ~--autocad~, ~--clautolisp~ and ~--lax~ clautolisp gives AutoCAD's answer silently. Under ~--dialect bricscad~ it signals the type error, as BricsCAD does, and emits a ~[comparison-divergence]~ portability warning; under ~--strict~ it gives AutoCAD's answer and also warns. A comparison of two arguments never diverges except ~(>= x nil)~ and ~(<= nil x)~ with ~x~ neither nil, a number nor a string. Under a BricsCAD dialect the error reads as BricsCAD's, =bad argument type <X> ; expected <NUMBER> at [>=]=, X the refused pair's left argument. Implemented in ~clautolisp/autolisp-builtins-core/source/api.lisp~ (RELATIONAL-ORDER-P); see ~issues/closed/comparison-operators-vendor-semantics.issue~.
 
 #+LATEX: \newpage
 

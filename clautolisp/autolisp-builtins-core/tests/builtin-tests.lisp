@@ -8691,9 +8691,14 @@ objects. The same list object twice for list-same, so identity can hold."
          (gt (autolisp-symbol-function (find-autolisp-symbol ">")))
          (ge (autolisp-symbol-function (find-autolisp-symbol ">=")))
          (lt (autolisp-symbol-function (find-autolisp-symbol "<")))
+         (le (autolisp-symbol-function (find-autolisp-symbol "<=")))
          (rows (list (list ge (intern-autolisp-symbol "A") nil)
                      (list gt nil 1 (make-autolisp-string "a"))
-                     (list ge nil 1 (make-autolisp-string "a")))))
+                     (list ge nil 1 (make-autolisp-string "a"))
+                     ;; the mirror BricsCAD rejects too, and its false
+                     ;; direction it answers (V25 / V27, 2026-12-14)
+                     (list le nil (intern-autolisp-symbol "A"))
+                     (list le (intern-autolisp-symbol "A") nil))))
     (flet ((outcomes-under (dialect-name)
              (clautolisp.autolisp-runtime:set-runtime-session-dialect
               session (clautolisp.autolisp-reader:find-autolisp-dialect dialect-name))
@@ -8718,12 +8723,43 @@ objects. The same list object twice for list-same, so identity can hold."
                        (let ((*error-output* warn))
                          (call-autolisp-function lt 1 2))
                        (get-output-stream-string warn)))))
-        (is (equal '((:error t) (:error t) (:error t)) bricscad))
-        (is (equal '((:t t) (:nil t) (:nil t)) strict))
-        (is (equal '((:t nil) (:nil nil) (:nil nil)) autocad))
-        (is (equal '((:t nil) (:nil nil) (:nil nil)) clautolisp))
-        (is (equal '((:t nil) (:nil nil) (:nil nil)) lax))
+        (is (equal '((:error t) (:error t) (:error t) (:error t) (:nil nil)) bricscad))
+        (is (equal '((:t t) (:nil t) (:nil t) (:t t) (:nil nil)) strict))
+        (is (equal '((:t nil) (:nil nil) (:nil nil) (:t nil) (:nil nil)) autocad))
+        (is (equal '((:t nil) (:nil nil) (:nil nil) (:t nil) (:nil nil)) clautolisp))
+        (is (equal '((:t nil) (:nil nil) (:nil nil) (:t nil) (:nil nil)) lax))
         (is (string= "" plain))))
+    (clautolisp.autolisp-runtime:set-runtime-session-dialect
+     session (clautolisp.autolisp-reader:find-autolisp-dialect "strict"))))
+
+(test comparison-operators-bricscad-error-text
+  ;; BricsCAD's text names the refused pair's LEFT argument (V25 / V27,
+  ;; sr-probe.lsp section A, 2026-12-14); other dialects keep clautolisp's.
+  (reset-autolisp-symbol-table)
+  (clautolisp.autolisp-runtime:reset-default-evaluation-context)
+  (install-core-builtins)
+  (let ((session (clautolisp.autolisp-runtime:evaluation-context-session
+                  (clautolisp.autolisp-runtime:current-evaluation-context))))
+    (flet ((message-under (dialect-name operator &rest arguments)
+             (clautolisp.autolisp-runtime:set-runtime-session-dialect
+              session (clautolisp.autolisp-reader:find-autolisp-dialect dialect-name))
+             (handler-case
+                 (let ((*error-output* (make-broadcast-stream)))
+                   (apply #'call-autolisp-function
+                          (autolisp-symbol-function (find-autolisp-symbol operator))
+                          arguments)
+                   nil)
+               (autolisp-runtime-error (condition)
+                 (princ-to-string condition)))))
+      (let ((a (intern-autolisp-symbol "A")))
+        (is (search "bad argument type <NIL> ; expected <NUMBER> at [<=]"
+                    (or (message-under "bricscad-v27" "<=" nil a) "")))
+        (is (search "bad argument type <A> ; expected <NUMBER> at [>=]"
+                    (or (message-under "bricscad-v25" ">=" a nil) "")))
+        (is (search "bad argument type <(1)> ; expected <NUMBER> at [>=]"
+                    (or (message-under "bricscad" ">=" (list 1) (list 1)) "")))
+        (is (search "incompatible comparison arguments"
+                    (or (message-under "autocad" ">=" a a) "")))))
     (clautolisp.autolisp-runtime:set-runtime-session-dialect
      session (clautolisp.autolisp-reader:find-autolisp-dialect "strict"))))
 

@@ -4977,16 +4977,19 @@ not both numbers or both strings)."
       (t :incompatible))))
 
 (defun %bricscad-rejects-pair-p (left right operator-kind)
-  "True for the pair BricsCAD rejects although AutoCAD accepts it:
-(>= X nil) with X neither nil, a number nor a string."
-  ;;; SPEC-UNCERTAIN: probed only with a symbol on the left, (>= 'a nil);
-  ;;; a list or T in that position is assumed to behave the same. See
-  ;;; issues/open/deferred-spec-research.issue, "< <= > >=".
-  (and (eq operator-kind :>=)
-       (null right)
-       left
-       (not (numberp left))
-       (not (typep left 'autolisp-string))))
+  "True for the pairs BricsCAD rejects although AutoCAD accepts them -- where
+nil being the smallest value would make the answer TRUE through equality:
+(>= X nil) and its mirror (<= nil X), X neither nil, a number nor a string.
+The strict (> X nil) / (< nil X) and the false (<= X nil) / (>= nil X) are
+answered (T, T, nil, nil)."
+  ;;; Vendor: BricsCAD V25.2 fr_FR, V27.1 en_US and fr_FR (sr-probe.lsp
+  ;;; section A, 2026-12-14): a symbol, a list and T are all rejected.
+  (flet ((other-p (x)
+           (and x (not (numberp x)) (not (typep x 'autolisp-string)))))
+    (case operator-kind
+      (:>= (and (null right) (other-p left)))
+      (:<= (and (null left) (other-p right)))
+      (t nil))))
 
 (defun %resolved-comparison-policy (dialect)
   "Classify DIALECT for the comparison-operator divergence. Returns
@@ -5006,7 +5009,8 @@ clautolisp / lax / unknown -> normative, silent."
 AutoCAD and BricsCAD."
   (format *error-output*
           "~&[comparison-divergence] (~A ...) here gives AutoCAD's answer ~
-(it stops at the first false pair, and accepts (>= x nil) for any x) but ~
+(it stops at the first false pair, and accepts (>= x nil) and (<= nil x) for ~
+any x) but ~
 BricsCAD signals a type error. clautolisp ~A under --dialect ~(~A~); the ~
 two answers are not portable.~%"
           operator-name
@@ -5015,13 +5019,24 @@ two answers are not portable.~%"
               "default")))
 
 (defun signal-comparison-type-error (operator-name left right)
-  (signal-builtin-argument-error
-   :invalid-comparison-argument
-   operator-name
-   "~A: incompatible comparison arguments ~S ~S (expected two numbers or two strings)."
-   operator-name
-   left
-   right))
+  "The type error of a comparison refusing the pair LEFT RIGHT. Under a
+BricsCAD dialect, BricsCAD's text, naming the pair's LEFT argument -- \"bad
+argument type <NIL> ; expected <NUMBER> at [<=]\" for (<= nil 'a) (V25 / V27,
+sr-probe.lsp section A, 2026-12-14)."
+  (if (%bricscad-product-p)
+      (signal-builtin-argument-error
+       :invalid-comparison-argument
+       operator-name
+       "bad argument type <~A> ; expected <NUMBER> at [~A]"
+       (if (null left) "NIL" (autolisp-string-value (builtin-vl-prin1-to-string left)))
+       operator-name)
+      (signal-builtin-argument-error
+       :invalid-comparison-argument
+       operator-name
+       "~A: incompatible comparison arguments ~S ~S (expected two numbers or two strings)."
+       operator-name
+       left
+       right)))
 
 (defun relational-order-p (arguments operator-kind operator-name)
   "The value of (OPERATOR-NAME . ARGUMENTS) for < <= > >= (OPERATOR-KIND
