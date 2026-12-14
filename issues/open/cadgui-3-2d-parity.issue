@@ -195,6 +195,28 @@ shell) and is independent of the rest of phase 2, so it lands first.
   heaviest). Spec DIMCONTINUE/DIMBASELINE Command Entries updated from "not yet
   implemented" to the implemented subset (spec 0.14.13).
 - *3i -- Dynamic blocks + the block editor; xrefs.*
+  IN PROGRESS (2.5.136). The block baseline was already solid: BLOCK / -BLOCK and
+  INSERT / -INSERT, the block-record table, nested blocks, anonymous *U/*D naming,
+  and scene-view INSERT expansion, with the full ATTRIB machinery built on the
+  vlax InsertBlock path. The three headline subsystems (dynamic blocks, the block
+  editor, xrefs) are each greenfield -- no model structures exist and vlax
+  hardcodes IsDynamicBlock/IsXRef to nil -- so, as with 3h's associativity, they
+  are deferred. This slice closed the one documented gap in INSERT: the command
+  now MODELS attributes instead of only swallowing their values. A defined block
+  with non-constant attribute definitions, inserted with ATTREQ on, gets group
+  66 = 1 and one ATTRIB subentity per attdef (value from the command stream; an
+  empty RETURN / following command / point / EOF takes the attdef default;
+  constant attributes skipped), closed by a SEQEND -- reusing %block-attdefs and
+  %attrib-from-attdef, the same path InsertBlock uses. Incidentally fixes a latent
+  bug: the INSERT command opened a complex run (every INSERT does) but never
+  closed it for an attribute-free block; now it closes it as InsertBlock does.
+  Tests: four cador command-tests (supplied values; attdef defaults when omitted
+  + following command still runs; no-open-complex-run regression; the existing
+  undefined-block swallow test still green). cador suite green. The heavy tail
+  (dynamic blocks, block editor, xrefs, and the smaller spec'd-but-stubbed
+  commands MINSERT/BASE/WBLOCK/RENAME/PURGE/ATTDEF/REFEDIT) is scoped in
+  deferred-cadgui-blocks-dynamic-xref.issue. Spec INSERT Command Entry gained a
+  clautolisp attribute-instantiation note (spec 0.14.14).
 - *3j -- Parametric constraints + solver.* (depth pole)
 - *3k -- Layouts + plotting* (paper space, viewports, PDF plot).
 - *3l -- Palettes / app shell* : layers, properties, ribbon/menus (as

@@ -1,0 +1,87 @@
+#+TITLE: Block depth -- dynamic blocks, the block editor, xrefs, and the remaining block commands
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: cadgui-3-2d-parity
+#+BRANCH: (unscheduled)
+
+* Context
+
+cadgui-3-2d-parity slice 3i shipped a bounded block increment (clautolisp
+2.5.136): the INSERT command now models attributes -- a defined block with
+non-constant attribute definitions, inserted with ATTREQ on, produces one
+ATTRIB subentity per attdef (value from the command stream, default on
+RETURN) closed by a SEQEND, with group 66 = 1. This closed the one
+documented gap in an otherwise-complete INSERT and reused the ATTRIB
+machinery already built on the vlax InsertBlock path
+(%block-attdefs / %attrib-from-attdef in cador/source/vlax-api.lisp).
+
+The slice's three HEADLINE subsystems -- dynamic blocks, the block editor,
+and external references -- are each greenfield: the codebase has no model
+structures for them, and vlax currently hardcodes IsDynamicBlock and IsXRef
+to nil for every block record (cador/source/vlax-api.lisp:126-127). They are
+multi-week subsystems and were explicitly out of scope for the bounded
+increment. This issue collects them, plus the smaller spec'd-but-stubbed
+block commands, sorted lightest -> heaviest.
+
+* Deferred work
+
+** Lighter: spec'd-but-stubbed block commands (reuse existing infra)
+
+1. *BASE* -- sets the INSBASE sysvar (already catalogued) from one point
+   token. One handler, no new model. Spec: Command Entry exists, "Not yet
+   implemented", deferred tier.
+
+2. *MINSERT* -- INSERT plus a rectangular array (rows/cols group 70/71,
+   spacing 44/45). INSERT already expands in scene-view; the array-iteration
+   logic exists in command-array.lisp. Needs the extra INSERT record groups
+   and array expansion in scene-view's %scene-insert-items.
+
+3. *ATTDEF* command -- ATTDEF is already a first-class entity (entget
+   template + defaults in entity-api.lisp; vlax AddAttribute). Only the
+   interactive command handler (tag / prompt / default / mode / placement)
+   is missing.
+
+4. *RENAME / PURGE* -- operate on the existing symbol-table-record
+   collections; no geometry. PURGE drops unreferenced records; RENAME
+   relabels one. Bounded but touch several table kinds (block, layer,
+   linetype, style, dimstyle...).
+
+5. *WBLOCK* -- write a block / selection / whole drawing out to a file. The
+   drawing package already has full DXF write (dxf-write-blocks,
+   dxf-ensure-write-handles) and block-entities; the DWG form needs the
+   libredwg R2018-write fork. Medium.
+
+** Heaviest (greenfield -- each its own subsystem)
+
+6. *Dynamic blocks.* Block parameters (point/linear/polar/rotation/flip/
+   visibility/lookup/alignment), block actions (move/stretch/scale/array/
+   rotate/flip/lookup), visibility states, lookup tables, the
+   AcDbBlockRepresentation / anonymous *U instantiation driven by parameter
+   values, and grips that edit parameter values. vlax IsDynamicBlock and
+   EffectiveName must become real. No partial hook exists beyond the
+   B* sysvar names (BACTIONBARMODE, BPARAMETERCOLOR, ...). This is the
+   largest single piece and overlaps the parametric-constraint solver
+   (cadgui-3 slice 3j).
+
+7. *Block editor.* BEDIT / -BEDIT / BCLOSE / BSAVE and REFEDIT / REFCLOSE
+   (in-place reference editing), plus an in-canvas block-editing mode in
+   cadgui. Needs an editing context that redefines a block's contents and
+   propagates to every reference. Interacts with dynamic blocks (the editor
+   is where parameters/actions are authored).
+
+8. *External references (xrefs).* XREF / -XREF / XATTACH / XBIND / -XBIND /
+   XCLIP / XOPEN. An xref is a BLOCK record with the 70 xref bit (4) and a
+   group-1 external path; cador must open another drawing file and splice
+   its model space as that block, honour overlay vs attach, and support
+   reload / unload / detach and clipping. No code opens an external drawing
+   as a block today (the group-1 path is only synthesized by the entget
+   block-record view). Depends on the drawing-open path and a resolution /
+   notification model.
+
+* Resolution path
+
+Take BASE (item 1) or MINSERT (item 2) as the next bounded increment -- each
+is small and reuses existing infra. Items 3-5 are medium. Items 6-8 are each
+large and should each become their own issue when scheduled; dynamic blocks
+(6) and the block editor (7) are best done together.

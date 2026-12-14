@@ -299,6 +299,16 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Block insert attributes* (2.5.136). The ~INSERT~ command now models block
+  attributes instead of only skipping their values. When the inserted block has
+  non-constant attribute definitions and ~ATTREQ~ is on, the reference gains one
+  ~ATTRIB~ per attribute (its value read from the command stream, an empty
+  RETURN or a following command accepting the attribute's default) and the
+  reference reports its attributes to ~(vla-get-HasAttributes)~ / entity walks.
+  Dynamic blocks, the block editor, and external references remain planned
+  subsystems. Slice 3i of cadgui-3-2d-parity. See the AutoLISP specification,
+  INSERT Command Entry.
+
 - *Chained dimensions: DIMCONTINUE and DIMBASELINE* (2.5.135). The two most
   common missing dimensioning commands now work for linear and aligned
   dimensions. ~DIMCONTINUE~ continues a chain from the second extension line

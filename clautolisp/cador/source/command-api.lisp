@@ -926,13 +926,40 @@ across the line, erasing the originals when the source is deleted."
 
 ;;; INSERT — a block reference.
 
+(defun %insert-next-attribute-value (token attdef)
+  "The value for one INSERT attribute, as (values VALUE CONSUME-P). When TOKEN is
+a plain, non-command, non-point attribute value it is the VALUE and CONSUME-P is
+true (step past it); an empty RETURN token accepts the attdef default and is
+consumed; a command, a point, or end of stream leaves the token in place
+(CONSUME-P false) so the driven sequence keeps flowing. The default is the
+attribute definition's own value (ATTDEF group 1)."
+  (let ((default (or (%entity-group-value attdef 1) "")))
+    (cond ((null token) (values default nil))
+          ((equal token "") (values default t))
+          ((%explicit-command-token-p token) (values default nil))
+          ((%command-token-point token) (values default nil))
+          ((%plain-string-token token) (values token t))
+          (t (values default nil)))))
+
+(defun %insert-attrib-with-value (attrib-data value)
+  "ATTRIB-DATA (from %attrib-from-attdef, whose group 1 holds the attribute
+definition's default) with its group 1 replaced by VALUE."
+  (mapcar (lambda (pair)
+            (if (and (consp pair) (eql (car pair) 1)) (cons 1 value) pair))
+          attrib-data))
+
 (defun %cmd-insert (host tokens)
   "INSERT / -INSERT: block name, insertion point, then optional X/Y/Z scale and
 rotation numbers (RETURN-defaults skipped) -> an INSERT entity (group
-2/10/41/42/43/50, 66=0). Any attribute-value tokens (present when ATTREQ is on)
-are consumed so the driven sequence keeps flowing, but are not modelled as
-ATTRIB subentities in this slice — that needs the block's attdef tags, which
-the (command …) token stream does not carry (deferred, schms-call-inventory §9)."
+2/10/41/42/43/50). When the named block carries non-constant attribute
+definitions and ATTREQ is on, one ATTRIB subentity is created per attribute
+definition (in definition order) and the INSERT's group 66 is set to 1: each
+attribute value is read from the next token (an empty RETURN, a following
+command, a point, or end of stream accepts the attdef default), the ATTRIB is
+transformed to the block placement by %attrib-from-attdef, and a closing SEQEND
+ends the run. A block with no attribute definitions gets group 66 = 0 and its
+(always-opened) complex run is closed at once, as InsertBlock does; any stray
+attribute-value tokens are still swallowed so a driven sequence keeps flowing."
   (let ((name (%plain-string-token (first tokens))))
     (unless (and name (%command-name (first tokens))
                  (not (%command-option-p name "?")))
@@ -953,7 +980,11 @@ the (command …) token stream does not carry (deferred, schms-call-inventory §
                (yscale (next-number xscale))
                (rotation (next-number 0.0d0))
                (attreq (let ((c (ignore-errors (cador-sysvar host "ATTREQ"))))
-                         (or (null c) (not (eql (sysvar-cell-value c) 0))))))
+                         (or (null c) (not (eql (sysvar-cell-value c) 0)))))
+               ;; the block's non-constant attribute definitions, instantiated
+               ;; only when ATTREQ is on and the block is actually defined
+               (attdefs (and attreq (%block-attdefs host name)))
+               (rot-radians (* (coerce rotation 'double-float) (/ pi 180.0d0))))
           (%command-entity
            host
            (list (cons 0 "INSERT")
@@ -963,18 +994,40 @@ the (command …) token stream does not carry (deferred, schms-call-inventory §
                  (cons 41 (coerce xscale 'double-float))
                  (cons 42 (coerce yscale 'double-float))
                  (cons 43 1.0d0)
-                 (cons 50 (* (coerce rotation 'double-float) (/ pi 180.0d0)))
-                 (cons 66 0)))
-          ;; consume trailing attribute values (up to RETURN / the next command)
-          (when attreq
-            (loop
-              (let ((token (first tokens)))
-                (cond ((null tokens) (return))
-                      ((equal token "") (pop tokens) (return))
-                      ((%explicit-command-token-p token) (return))
-                      ((%command-token-point token) (return))
-                      ((%plain-string-token token) (pop tokens))
-                      (t (return))))))))))
+                 (cons 50 rot-radians)
+                 (cons 66 (if attdefs 1 0))))
+          (if attdefs
+              ;; one ATTRIB per non-constant attdef, value from the next token
+              ;; (RETURN / command / point / EOF -> the attdef default), then a
+              ;; SEQEND to close the complex run the INSERT opened.
+              (let ((ip (copy-list point))
+                    (xs (coerce xscale 'double-float))
+                    (ys (coerce yscale 'double-float)))
+                (dolist (attdef attdefs)
+                  (multiple-value-bind (value consume-p)
+                      (%insert-next-attribute-value (first tokens) attdef)
+                    (when consume-p (pop tokens))
+                    (%command-entity
+                     host
+                     (%insert-attrib-with-value
+                      (%attrib-from-attdef attdef ip xs ys 1.0d0 rot-radians)
+                      value))))
+                (%command-entity host (list (cons 0 "SEQEND")
+                                            (cons 8 (%current-layer-name host)))))
+              ;; no attributes: close the run the INSERT always opens (as
+              ;; InsertBlock does for an attribute-free block), then swallow any
+              ;; stray attribute-value tokens up to RETURN / the next command.
+              (progn
+                (setf (cador-open-complex-handle host) nil)
+                (when attreq
+                  (loop
+                    (let ((token (first tokens)))
+                      (cond ((null tokens) (return))
+                            ((equal token "") (pop tokens) (return))
+                            ((%explicit-command-token-p token) (return))
+                            ((%command-token-point token) (return))
+                            ((%plain-string-token token) (pop tokens))
+                            (t (return))))))))))))
   tokens)
 
 ;;; LAYER / LINETYPE — symbol-table maintenance.

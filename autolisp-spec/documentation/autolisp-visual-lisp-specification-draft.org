@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.13
+#+VERSION: 0.14.14
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -135450,8 +135450,22 @@ block
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Implemented in the cador host (executed against the drawing model).
-Support tier: deferred -- in scope eventually, not scheduled now.
+Implemented in the cador host (executed against the drawing model): block name,
+insertion point, X/Y/Z scale and rotation produce an AcDbBlockReference INSERT.
+
+clautolisp implementation deviation -- not part of the normative specification
+above. Attribute instantiation is modelled: when the named block carries
+non-constant attribute definitions and ATTREQ is on, the INSERT sets group 66 =
+1 and gains one ATTRIB subentity per attribute definition (in definition order),
+closed by a SEQEND, matching the InsertBlock / vendor contract. Each attribute
+value is read from the next token in the (command "_INSERT" ...) stream; an empty
+RETURN, a following command, a point, or end of stream accepts that attribute's
+default (ATTDEF group 1); constant attributes (70 bit 1) are not instantiated. A
+block with no attribute definitions sets group 66 = 0. Not yet modelled: the
+attribute-entry dialog (ATTDIA), inserting an external drawing file by name (only
+block definitions already in the drawing resolve), and the Multiple / Array /
+Flip / SMART keyword options.
+Support tier: partial.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-B840AB4A-91E2-4FEC-900A-33E40D1E1925.htm

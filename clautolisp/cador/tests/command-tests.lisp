@@ -558,12 +558,74 @@
       (is (= 0 (%ct-group data 66))))))                        ; no attributes
 
 (test command-insert-consumes-attribute-values-and-keeps-flowing
-  ;; Attribute values are swallowed (not modelled — schms §9), and a command
-  ;; that follows them still runs.
+  ;; A block with no attribute definitions (BLK is undefined here) swallows
+  ;; trailing attribute-value tokens, and a command that follows them still
+  ;; runs. Modelling happens only for a defined block carrying attdefs -- see
+  ;; command-insert-instantiates-block-attributes-with-supplied-values.
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command
      mock '("._insert" "BLK" "0,0" "1" "1" "0" "V1" "V2" "" "._circle" "9,9" "1"))
     (is (equal '("INSERT" "CIRCLE") (%ct-types mock)))))
+
+(defun %ct-make-attributed-block (mock name tag default)
+  "Entmake a block definition NAME holding one non-constant ATTDEF (tag TAG,
+default value DEFAULT at the origin). Returns nothing useful."
+  (host-entmake mock (list (cons 0 "BLOCK") (cons 2 name) (cons 70 2)
+                           (list 10 0.0d0 0.0d0 0.0d0)))
+  (host-entmake mock (list (cons 0 "ATTDEF") (cons 8 "0")
+                           (list 10 0.0d0 0.0d0 0.0d0) (cons 40 2.5d0)
+                           (cons 1 default) (cons 2 tag) (cons 3 "Value?")
+                           (cons 70 0)))
+  (host-entmake mock (list (cons 0 "ENDBLK"))))
+
+(test command-insert-instantiates-block-attributes-with-supplied-values
+  ;; A defined block with one non-constant ATTDEF, inserted with a value token:
+  ;; the reference carries group 66 = 1 and owns one ATTRIB (the supplied value,
+  ;; translated to the insertion point) closed by a SEQEND -- all three in model
+  ;; space (ENTNEXT walks header -> attrib -> seqend).
+  (let ((mock (make-cador)))
+    (%ct-make-attributed-block mock "TB" "NUM" "000")
+    (clautolisp.autolisp-host:host-command
+     mock '("._insert" "TB" "5,5" "1" "1" "0" "042"))
+    (is (equal '("INSERT" "ATTRIB" "SEQEND") (%ct-types mock)))
+    (let* ((ins (host-entnext mock nil))
+           (att (host-entnext mock ins))
+           (idata (host-entget mock ins))
+           (adata (host-entget mock att)))
+      (is (= 1 (%ct-group idata 66)))                                   ; attributes follow
+      (is (string= "NUM" (autolisp-string-value (%ct-group adata 2))))  ; tag
+      (is (string= "042" (autolisp-string-value (%ct-group adata 1))))  ; the supplied value
+      (let ((p (%ct-group adata 10)))                                   ; at the insertion point
+        (is (< (abs (- 5.0d0 (first p))) 1d-9))
+        (is (< (abs (- 5.0d0 (second p))) 1d-9))))))
+
+(test command-insert-uses-attribute-defaults-when-values-omitted
+  ;; When no value token is supplied (a following command ends the attribute
+  ;; prompts), each ATTRIB takes the attdef default, and the following command
+  ;; still runs.
+  (let ((mock (make-cador)))
+    (%ct-make-attributed-block mock "TB2" "REV" "A")
+    (clautolisp.autolisp-host:host-command
+     mock '("._insert" "TB2" "0,0" "1" "1" "0" "._circle" "9,9" "1"))
+    (is (equal '("INSERT" "ATTRIB" "SEQEND" "CIRCLE") (%ct-types mock)))
+    (let* ((ins (host-entnext mock nil))
+           (att (host-entnext mock ins)))
+      (is (string= "A" (autolisp-string-value
+                        (%ct-group (host-entget mock att) 1)))))))      ; default value
+
+(test command-insert-without-attributes-leaves-no-open-complex-run
+  ;; Regression: an INSERT opens a complex run unconditionally; a block with no
+  ;; attributes must close it (as InsertBlock does) so a later entity is not
+  ;; wrongly linked as a subentity.
+  (let ((mock (make-cador)))
+    (host-entmake mock (list (cons 0 "BLOCK") (cons 2 "PLAIN") (cons 70 0)
+                             (list 10 0.0d0 0.0d0 0.0d0)))
+    (host-entmake mock (list (cons 0 "LINE") (cons 8 "0")
+                             (list 10 0.0d0 0.0d0 0.0d0)
+                             (list 11 1.0d0 0.0d0 0.0d0)))
+    (host-entmake mock (list (cons 0 "ENDBLK")))
+    (clautolisp.autolisp-host:host-command mock '("._insert" "PLAIN" "0,0"))
+    (is (null (clautolisp.cador::cador-open-complex-handle mock)))))
 
 (test command-dimlinear-creates-an-associative-dimension
   ;; DIMLINEAR (0,0)-(10,0), dimension line at (5,3): a DIMENSION entity that
