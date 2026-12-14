@@ -599,3 +599,84 @@ and Continuous, and a record without a name is refused for that reason."
     (is (null (host-entmake mock (list (cons 0 "LAYER") (cons 70 0)))))
     (is (eq :table-record-no-name
             clautolisp.autolisp-runtime:*entmake-failure-reason*))))
+
+(defun %tr-codes (view)
+  "The group codes of a TBLSEARCH / ENTGET VIEW, after its 2 group."
+  (mapcar #'car (rest (member 2 view :key #'car))))
+
+(defun %tr-value (view code)
+  (let ((v (cdr (assoc code view))))
+    (if (typep v 'autolisp-string) (autolisp-string-value v) v)))
+
+(test entmake-table-records-get-the-measured-defaults
+  "A record ENTMAKE makes of its name alone holds its kind's defaults, in
+the products' order, a given group in its place (BricsCAD V25.2 fr_FR ==
+V27.1 en_US, tr-probe, 2026-12-14; entmake-symbol-table-records.issue)."
+  (let ((mock (make-cador)))
+    (dolist (spec '(("LAYER" (70 62 6))
+                    ("LTYPE" (70 3 72 73 40))
+                    ("STYLE" (70 40 41 50 71 42 3 4))
+                    ("UCS" (70 10 11 12 79 146))
+                    ("VIEW" (70 40 10 41 11 12 42 43 44 50 71 72))))
+      (destructuring-bind (type codes) spec
+        (is (consp (host-entmake mock (list (cons 0 type) (cons 2 "TRDEF")))) "~A" type)
+        (is (equal codes (%tr-codes (host-tblsearch mock type "TRDEF"))) "~A" type)))
+    ;; given groups take their default's place
+    (host-entmake mock (list (cons 0 "STYLE") (cons 2 "TRFONT") (cons 70 0)
+                             (cons 3 "arial.ttf")))
+    (let ((found (host-tblsearch mock "STYLE" "TRFONT")))
+      (is (equal '(70 40 41 50 71 42 3 4) (%tr-codes found)))
+      (is (equal "arial.ttf" (%tr-value found 3)))
+      (is (eql 0.2d0 (%tr-value found 40))))
+    ;; values
+    (let ((found (host-tblsearch mock "LTYPE" "TRDEF")))
+      (is (eql 65 (%tr-value found 72)))
+      (is (equal "" (%tr-value found 3))))
+    (let ((found (host-tblsearch mock "UCS" "TRDEF")))
+      (is (equal '(1d0 0d0 0d0) (%tr-value found 11)))
+      ;; TBLSEARCH shows the elevation as an integer, ENTGET as a real
+      (is (eql 0 (%tr-value found 146)))
+      (is (eql 0d0 (%tr-value (host-entget mock (host-tblobjname mock "UCS" "TRDEF")) 146))))
+    ;; a VIEW's ENTGET: 10 in 3D, 281 and 73 beyond TBLSEARCH's groups
+    (let ((view (host-entget mock (host-tblobjname mock "VIEW" "TRDEF"))))
+      (is (equal '(0d0 0d0 0d0) (%tr-value view 10)))
+      (is (equal '(70 40 10 41 11 12 42 43 44 50 71 281 72 73) (%tr-codes view))))
+    ;; an LTYPE's TBLSEARCH omits its 74 groups, its ENTGET shows them
+    (host-entmake mock (list (cons 0 "LTYPE") (cons 2 "TRDASH") (cons 70 0)
+                             (cons 3 "dash") (cons 72 65) (cons 73 2) (cons 40 0.75d0)
+                             (cons 49 0.5d0) (cons 74 0) (cons 49 -0.25d0) (cons 74 0)))
+    (is (equal '(70 3 72 73 40 49 49) (%tr-codes (host-tblsearch mock "LTYPE" "TRDASH"))))
+    (is (equal '(70 3 72 73 40 49 74 49 74)
+               (%tr-codes (host-entget mock (host-tblobjname mock "LTYPE" "TRDASH")))))
+    ;; DIMSTYLE: TBLSEARCH shows (5 . "") and (340), ENTGET its own order
+    (host-entmake mock (list (cons 0 "DIMSTYLE") (cons 2 "TRDIM")))
+    (let ((found (host-tblsearch mock "DIMSTYLE" "TRDIM")))
+      (is (equal "" (%tr-value found 5)))
+      (is (member '(340) found :test #'equal))
+      (is (eql 25.4d0 (%tr-value found 143)))
+      (is (eql 3 (%tr-value found 287))))
+    (let ((view (host-entget mock (host-tblobjname mock "DIMSTYLE" "TRDIM"))))
+      (is (null (assoc 287 view)))
+      (is (eql 2 (count 271 view :key #'car)))
+      (is (eql 46 (%tr-value view 278))))
+    ;; a VPORT takes the *Active view, then its own groups
+    (host-entmake mock (list (cons 0 "VPORT") (cons 2 "TRVP")))
+    (let ((codes (%tr-codes (host-tblsearch mock "VPORT" "TRVP"))))
+      (is (equal '(70 10 11 12 13 14 15 16 17 40 41 42 43 44 50 51 71 72 73 74 75 76 77 78
+                   65 110 111 112 79 146)
+                 codes)))))
+
+(test entmake-refuses-appid-without-flags-and-block-record-rows
+  "An APPID without its 70 and a bare BLOCK_RECORD row are refused, the
+latter with ERRNO 510 under BricsCAD when it has a 70 (V25 / V27, tr-probe,
+2026-12-14); a block is defined by BLOCK ... ENDBLK."
+  (let* ((mock (make-cador))
+         (before (host-entlast mock)))
+    (is (null (host-entmake mock (list (cons 0 "APPID") (cons 2 "TRNOFLAGS")))))
+    (is (null (host-tblsearch mock "APPID" "TRNOFLAGS")))
+    (is (null (host-entmake mock (list (cons 0 "BLOCK_RECORD") (cons 2 "TRBR") (cons 70 0)))))
+    (is (eq :block-record-row clautolisp.autolisp-runtime:*entmake-failure-reason*))
+    (is (null (host-entmakex mock (list (cons 0 "BLOCK_RECORD") (cons 2 "TRBR")))))
+    (is (eq :missing-group clautolisp.autolisp-runtime:*entmake-failure-reason*))
+    (is (null (host-tblsearch mock "BLOCK" "TRBR")))
+    (is (eq before (host-entlast mock)))))

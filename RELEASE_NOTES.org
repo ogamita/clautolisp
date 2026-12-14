@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.100 / alfe 2.4.100 /
-read-autolisp 2.4.100). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.101 / alfe 2.4.101 /
+read-autolisp 2.4.101). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -335,6 +335,12 @@ inside =*error*= returns nil and the handler goes on, as in BricsCAD
 undefined function still end the handler), and =(exit)= / =(quit)= return
 nil there; =strcat= of a single argument returns it as it is
 (=(strcat 1)= is 1). Error messages print reals as =1.5=, no longer =1.5d0=.
+2.4.101: a symbol-table record made by =entmake= holds its kind's
+defaults as BricsCAD fills them (an =LTYPE= its 72 65, a =STYLE= its
+0.2 / 2.5 heights, a =VIEW=, =UCS=, =VPORT= or =DIMSTYLE= its whole set),
+and =tblsearch= / =entget= show them as BricsCAD does; an =APPID= without
+its 70 and a bare =BLOCK_RECORD= row are refused (=ERRNO= 510 under
+BricsCAD).
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

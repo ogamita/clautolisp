@@ -71,11 +71,40 @@ ENTMAKE, TBLSEARCH, OPEN and WRITE-LINE on V25); clautolisp 2.4.97 keeps it
 under the BricsCAD dialects. Test: entmake-table-record-without-markers-
 and-defaults.
 
+MEASURED 2026-12-14 on BricsCAD V25.2 fr_FR and V27.1 en_US, Windows
+(.vlf-scratch tr-probe: ENTMAKE of each kind from its name alone, with
+(70 . 0), and a few richer ones; ERRNO, TBLSEARCH and ENTGET of each),
+V25 == V27 but for the enames; implemented in clautolisp 2.4.101:
+- each kind's defaults, in the products' order, a given group in place of
+  its default, the data's others after (cador entity-api
+  *entmake-table-record-defaults*): LAYER 70 62 6; LTYPE 70 3 "" 72 65
+  73 0 40 0.0; STYLE 70 40 0.2 41 1.0 50 71 42 2.5 3 "" 4 ""; UCS 70 10
+  11 12 (world axes) 79 146; VIEW 70 40 1.0 10 41 1.0 11 (0 0 1) 12 42 50.0
+  43 44 50 71 72; VPORT 70, the current view's 10 .. 78 (12 = VIEWCTR,
+  40 = VIEWSIZE, 41 = screen aspect), 65 1 110 111 112 79 146; DIMSTYLE
+  the imperial set (41 0.18, 143 25.4, 287 3, ...);
+- the views: TBLSEARCH omits an LTYPE's 74 groups (ENTGET shows them),
+  shows a UCS's 146 as the integer 0 (ENTGET 0.0), and a DIMSTYLE's
+  (5 . "") and (340); ENTGET shows a VIEW's 10 in 3D plus 281 0 / 73 0,
+  a DIMSTYLE in another order with 105 <handle>, 49 50 69 90 290 79 148
+  179 276 277 278 279 289 371 372, a second 271 after 177, no 287;
+  a VPORT's points in 3D plus 281 348 60 61 292 282 141 142 63;
+- ((0 . "APPID") (2 . NAME)) without its 70: refused, ERRNO untouched;
+- a bare BLOCK_RECORD row: refused, ERRNO 510 with a 70, untouched
+  without; nothing in the BLOCK table;
+- ENTMAKE returns the data given (no defaults), as before.
+clautolisp's tr-probe output now equals V27's but for the enames, the
+current view's values (VIEWCTR, VIEWSIZE, GRIDMODE, the aspect), the
+error message texts (deferred-error-catalogue-strings-numbers) and the two
+ENTGET items still to do below.
+Tests: entmake-table-records-get-the-measured-defaults,
+entmake-refuses-appid-without-flags-and-block-record-rows.
+
 Still to do:
 - AutoCAD: the same measurements (no AutoCAD available on pfenny);
-- the defaults of the other kinds (LTYPE, STYLE, ...) when groups are
-  omitted -- only LAYER's measured;
-- a bare BLOCK_RECORD row (no BLOCK ... ENDBLK run).
+- ENTGET of a DIMSTYLE: its (105 . handle) after the 0 group;
+- ENTGET of a VPORT record: 3D points 10 .. 15 and 281 348 60 61 292 282
+  141 142 63 (the *Active record too: to check against BricsCAD's *Active).
 
 Impact: SCHMS drives layer/linetype creation through the (command
 "._LAYER" ...) pipe, not entmake, so this is not on the SCHMS critical

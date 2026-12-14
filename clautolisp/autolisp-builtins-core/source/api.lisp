@@ -6737,10 +6737,14 @@ B9, probe-entity-access.lsp): AutoCAD 30 for data without a type, 36 for an
 unknown type, 47 for a missing required group (a LINE without its points);
 BricsCAD 0 for all, except a symbol-table record without a name: 1 (V25 /
 V27, sr-probe.lsp section F, 2026-12-14; AutoCAD unmeasured there, taken as
-a missing group). A dialect without a product follows AutoCAD."
+a missing group), and a bare BLOCK_RECORD row with its 70: 510 (V25 / V27,
+tr-probe, 2026-12-14). A dialect without a product follows AutoCAD."
   (let ((reason clautolisp.autolisp-runtime:*entmake-failure-reason*))
     (if (%bricscad-product-p)
-        (if (eq reason :table-record-no-name) 1 0)
+        (case reason
+          (:table-record-no-name 1)
+          (:block-record-row 510)
+          (t 0))
         (case reason
           (:no-type 30)
           ((:missing-group :table-record-no-name) 47)

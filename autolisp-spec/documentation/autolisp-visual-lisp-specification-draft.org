@@ -67482,11 +67482,36 @@ and ~APPID~ (also grown by ~regapp~). The string values in a returned
 table record are AutoLISP strings (so ~strcat~, ~=~ and ~type~ accept
 them directly, as on a real CAD). ~tblnext~ order is deterministic
 (name-sorted) but not contractually the vendor's order; assert
-membership, not iteration order. AutoLISP cannot *create* symbol-table
-records with ~entmake~ in clautolisp yet (a table record created that
-way is stored as an ordinary object, not a table row) — use ~regapp~
-for APPID; other tables are pre-seeded. This create-gap is tracked as a
-deferred item.
+membership, not iteration order.
+
+~entmake~ / ~entmakex~ of a ~LAYER~, ~LTYPE~, ~STYLE~, ~VPORT~,
+~DIMSTYLE~, ~UCS~, ~VIEW~ or ~APPID~ record (its group 0 names the table;
+the subclass markers are optional) add a row to that table; ~entlast~
+does not move. Since 2.4.101 the new record holds its kind's defaults, as
+BricsCAD V25 / V27 measure them (Windows, en_US and fr_FR alike), in the
+products' order, a group the data gives taking its default's place:
+- ~LAYER~: 70 0, 62 7, 6 "Continuous";
+- ~LTYPE~: 70 0, 3 "", 72 65, 73 0, 40 0.0;
+- ~STYLE~: 70 0, 40 0.2, 41 1.0, 50 0.0, 71 0, 42 2.5, 3 "", 4 "";
+- ~UCS~: 70 0, 10 (0 0 0), 11 (1 0 0), 12 (0 1 0), 79 0, 146 0.0;
+- ~VIEW~: 70 0, 40 1.0, 10 (0 0), 41 1.0, 11 (0 0 1), 12 (0 0 0), 42 50.0,
+  43 0.0, 44 0.0, 50 0.0, 71 0, 72 0;
+- ~VPORT~: 70 0, the ~*Active~ viewport's groups 10 to 78, then 65 1,
+  110 / 111 / 112 (the world axes), 79 0, 146 0.0;
+- ~DIMSTYLE~: the imperial dimension variables (41 0.18, 143 25.4, 171 2,
+  271 4, ...);
+- ~APPID~: 70 0, which it must be given: ~((0 . "APPID") (2 . NAME))~ is
+  refused.
+The views differ as on BricsCAD: ~tblsearch~ omits an ~LTYPE~'s 74
+groups, shows a ~UCS~'s integral 146 as an integer and a ~DIMSTYLE~'s
+~(5 . "")~ and ~(340)~; ~entget~ shows a ~VIEW~'s 10 in 3D, its 281 and
+73, and a ~DIMSTYLE~ in its own order with its 49 50 69 90 290 79 148 179
+276 to 279 289 371 372 and a second 271. A bare ~BLOCK_RECORD~ row is
+refused (a block is defined by ~BLOCK~ ... ~ENDBLK~); under the BricsCAD
+dialects ~ERRNO~ is then 510 when the row has a 70. AutoCAD is not
+measured. Not modelled: a ~DIMSTYLE~'s 105 handle in ~entget~, and a
+~VPORT~'s 3D points and 281 / 348 / 60 / 61 / 292 / 282 / 141 / 142 / 63
+in ~entget~.
 
 #+LATEX: \newpage
 
