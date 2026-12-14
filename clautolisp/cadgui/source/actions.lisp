@@ -196,9 +196,12 @@ explicit dash command wins and runs as itself (PROJECTED nil)."
 ;; the single session, on the runner thread's input hook; in the MDI workspace, on
 ;; the document's scheduler context). NB cador's (command ...) is token-based --
 ;; (command "LINE") with no tokens draws nothing -- so the getpoints are what make
-;; the menu interactive.
+;; the menu interactive. The trailing "" is the RETURN that ends LINE after the one
+;; segment: since cadgui-3 a LINE whose tokens run out without a terminator STAYS
+;; ACTIVE and parks for more canvas points, so this discrete two-point form must end
+;; itself explicitly (cadgui-3-2d-parity deliverable 1).
 (defparameter +cadgui-draw-line-command+
-  "(progn (setq *cadgui-preview* nil) (setq cadgui-ln-p0 (getpoint \"Specify first point: \")) (if cadgui-ln-p0 (progn (setq *cadgui-preview* (list \"SEGMENT\" cadgui-ln-p0)) (setq cadgui-ln-p1 (getpoint \"Specify next point: \")) (setq *cadgui-preview* nil) (if cadgui-ln-p1 (command \"LINE\" cadgui-ln-p0 cadgui-ln-p1)))))"
+  "(progn (setq *cadgui-preview* nil) (setq cadgui-ln-p0 (getpoint \"Specify first point: \")) (if cadgui-ln-p0 (progn (setq *cadgui-preview* (list \"SEGMENT\" cadgui-ln-p0)) (setq cadgui-ln-p1 (getpoint \"Specify next point: \")) (setq *cadgui-preview* nil) (if cadgui-ln-p1 (command \"LINE\" cadgui-ln-p0 cadgui-ln-p1 \"\")))))"
   "The :draw-line action's AutoLISP: LINE reading its two endpoints via getpoint. Before
 the second read it publishes a SEGMENT preview anchored at the first point, so the shell
 rubber-bands a ghost line from it to the cursor (cadgui-interactive-ux-pass1 B1).")
@@ -308,12 +311,12 @@ selection and tangency solving and are deferred (deferred-cadgui-line-chain-opti
                ((null cadgui-ls-in)
                 (setq cadgui-ls-go nil))
                ((listp cadgui-ls-in)
-                (command \"LINE\" cadgui-ls-cur cadgui-ls-in)
+                (command \"LINE\" cadgui-ls-cur cadgui-ls-in \"\")
                 (setq cadgui-ls-pts (cons cadgui-ls-in cadgui-ls-pts))
                 (setq *cadgui-preview* (list \"SEGMENT\" cadgui-ls-in)))
                ((= cadgui-ls-in \"Close\")
                 (if (>= cadgui-ls-n 2)
-                    (command \"LINE\" cadgui-ls-cur cadgui-ls-first))
+                    (command \"LINE\" cadgui-ls-cur cadgui-ls-first \"\"))
                 (setq cadgui-ls-go nil))
                ((= cadgui-ls-in \"Undo\")
                 (if (>= cadgui-ls-n 2)
@@ -329,7 +332,7 @@ selection and tangency solving and are deferred (deferred-cadgui-line-chain-opti
                       (if cadgui-ls-len
                           (progn
                             (setq cadgui-ls-new (polar cadgui-ls-cur cadgui-ls-ang cadgui-ls-len))
-                            (command \"LINE\" cadgui-ls-cur cadgui-ls-new)
+                            (command \"LINE\" cadgui-ls-cur cadgui-ls-new \"\")
                             (setq cadgui-ls-pts (cons cadgui-ls-new cadgui-ls-pts))
                             (setq *cadgui-preview* (list \"SEGMENT\" cadgui-ls-new)))))))
                ((= cadgui-ls-in \"Length\")
@@ -340,7 +343,7 @@ selection and tangency solving and are deferred (deferred-cadgui-line-chain-opti
                       (if cadgui-ls-len
                           (progn
                             (setq cadgui-ls-new (polar cadgui-ls-cur cadgui-ls-dir cadgui-ls-len))
-                            (command \"LINE\" cadgui-ls-cur cadgui-ls-new)
+                            (command \"LINE\" cadgui-ls-cur cadgui-ls-new \"\")
                             (setq cadgui-ls-pts (cons cadgui-ls-new cadgui-ls-pts))
                             (setq *cadgui-preview* (list \"SEGMENT\" cadgui-ls-new)))))))
                (t nil)))))
@@ -810,11 +813,14 @@ hatch; _P then the three values restyle it.")
              (color integer "ACI colour (optional)"))
    :fn (lambda (x1 y1 x2 y2 &key (layer "0") color)
          (cadgui-add-line x1 y1 x2 y2 :layer layer :color color))
-   ;; feedable: exact (non-interactive) geometry as (command "LINE" "x1,y1" "x2,y2"),
-   ;; so an MDI document can draw it through the workspace route too.
+   ;; feedable: exact (non-interactive) geometry as
+   ;; (command "LINE" "x1,y1" "x2,y2" ""), so an MDI document can draw it
+   ;; through the workspace route too. The trailing "" ends LINE after the
+   ;; one segment; without it a cadgui-3 LINE stays active and parks for
+   ;; more canvas points (cadgui-3-2d-parity deliverable 1).
    :gui-command (lambda (x1 y1 x2 y2 &key (layer "0") color)
                   (declare (ignore layer color))
-                  (format nil "(command \"LINE\" \"~A,~A\" \"~A,~A\")" x1 y1 x2 y2)))
+                  (format nil "(command \"LINE\" \"~A,~A\" \"~A,~A\" \"\")" x1 y1 x2 y2)))
   (cadgui-register-action
    :add-circle :category :draw
    :doc "Add a CIRCLE centred (CX CY) with radius R. Returns its ename."

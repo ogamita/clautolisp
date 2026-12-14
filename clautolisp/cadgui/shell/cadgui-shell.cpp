@@ -1330,8 +1330,8 @@ static int run_mdi_demo(const std::string &prefix) {
     // FIRST (out of order). The driver's per-document queue absorbs input that
     // arrives before a document parks, and :eof ends each document's loop.
     static const char *feeds[] = {
-        "(clautolisp.cadgui:cadgui-doc-feed *mdi-ws* *mdi-db* \"(command \\\"LINE\\\" (getpoint) (getpoint))\")",
-        "(clautolisp.cadgui:cadgui-doc-feed *mdi-ws* *mdi-da* \"(command \\\"LINE\\\" (getpoint) (getpoint))\")",
+        "(clautolisp.cadgui:cadgui-doc-feed *mdi-ws* *mdi-db* \"(command \\\"LINE\\\" (getpoint) (getpoint) \\\"\\\")\")",
+        "(clautolisp.cadgui:cadgui-doc-feed *mdi-ws* *mdi-da* \"(command \\\"LINE\\\" (getpoint) (getpoint) \\\"\\\")\")",
         "(clautolisp.cadgui:cadgui-doc-feed-point *mdi-ws* *mdi-db* 0.0 0.0)",
         "(clautolisp.cadgui:cadgui-doc-feed-point *mdi-ws* *mdi-db* 9.0 9.0)",
         "(clautolisp.cadgui:cadgui-doc-feed-point *mdi-ws* *mdi-da* 0.0 0.0)",
@@ -2545,7 +2545,7 @@ static int run_mdi_live(const std::string &grabPrefix) {
         QObject::connect(&t, &QTimer::timeout, &app, [&] {
             switch (s++) {
               case 2: cadgui_mdi_new_document(); break;         // open doc 2 (window + Lisp doc :C)
-              case 6: g_mdiwins[2]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+              case 6: g_mdiwins[2]->cmd->setText("(command \"LINE\" (getpoint) (getpoint) \"\")");
                       emit g_mdiwins[2]->cmd->returnPressed(); break;
               case 8:  g_mdiwins[2]->canvas->feedPoint(0, 0); break;
               case 10: g_mdiwins[2]->canvas->feedPoint(4, 4); break;
@@ -2594,7 +2594,7 @@ static int run_mdi_live(const std::string &grabPrefix) {
         static int s = 0;
         QTimer t;
         auto line = [](int w) {
-            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint) \"\")");
             emit g_mdiwins[w]->cmd->returnPressed();
         };
         auto click = [](int w, double dx, double dy) {   // a real left-click at device (dx,dy)
@@ -2649,7 +2649,7 @@ static int run_mdi_live(const std::string &grabPrefix) {
         static int s = 0;
         QTimer t;
         auto line = [](int w) {
-            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint) \"\")");
             emit g_mdiwins[w]->cmd->returnPressed();
         };
         auto typ = [](int w, const char *text) {
@@ -2693,7 +2693,7 @@ static int run_mdi_live(const std::string &grabPrefix) {
         static int s = 0;
         QTimer t;
         auto line = [](int w) {
-            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint) \"\")");
             emit g_mdiwins[w]->cmd->returnPressed();
         };
         auto typ = [](int w, const char *text) {
@@ -2741,7 +2741,7 @@ static int run_mdi_live(const std::string &grabPrefix) {
         static int s = 0;
         QTimer t;
         auto line = [](int w) {
-            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint) \"\")");
             emit g_mdiwins[w]->cmd->returnPressed();
         };
         auto typ = [](int w, const char *text) {
@@ -2825,7 +2825,7 @@ static int run_mdi_live(const std::string &grabPrefix) {
         ::unlink(savePath.c_str());
         QTimer t;
         auto line = [](int w) {
-            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint) \"\")");
             emit g_mdiwins[w]->cmd->returnPressed();
         };
         auto typ = [](int w, const char *text) {
@@ -2943,7 +2943,7 @@ static int run_mdi_live(const std::string &grabPrefix) {
         static int s = 0;
         QTimer t;
         auto line = [](int w) {
-            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint) \"\")");
             emit g_mdiwins[w]->cmd->returnPressed();
         };
         auto drag = [](int w, double x0, double y0, double x1, double y1) {
@@ -3008,7 +3008,7 @@ static int run_mdi_live(const std::string &grabPrefix) {
         static int s = 0;
         QTimer t;
         auto line = [](int w) {
-            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint) \"\")");
             emit g_mdiwins[w]->cmd->returnPressed();
         };
         auto shiftclick = [](int w, double dx, double dy) {   // a Shift+left-click: lasso vertex
@@ -3064,9 +3064,9 @@ static int run_mdi_live(const std::string &grabPrefix) {
     QTimer driver;
     QObject::connect(&driver, &QTimer::timeout, &app, [&] {
         switch (step++) {
-          case 1: g_mdiwins[0]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+          case 1: g_mdiwins[0]->cmd->setText("(command \"LINE\" (getpoint) (getpoint) \"\")");
                   emit g_mdiwins[0]->cmd->returnPressed(); break;
-          case 2: g_mdiwins[1]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+          case 2: g_mdiwins[1]->cmd->setText("(command \"LINE\" (getpoint) (getpoint) \"\")");
                   emit g_mdiwins[1]->cmd->returnPressed(); break;
           case 3: g_mdiwins[0]->canvas->feedPoint(0, 0);  break;
           case 4: g_mdiwins[1]->canvas->feedPoint(0, 0);  break;

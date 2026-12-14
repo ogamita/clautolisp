@@ -45,12 +45,14 @@ so a host that never sets CMDECHO keeps echoing. system-variables.issue
         (not (eql (sysvar-cell-value cell) 0)))))
 
 (defmethod host-command ((host cador) arguments)
-  ;; NB (slice 3f): host-command never reads cador-prompt-stream -- every %cmd-*
-  ;; consumes only its token arguments and degrades to record-only on missing
-  ;; data, so no "prompting host-command" park point exists yet. D1 §13.5 lists
-  ;; it as a FUTURE park point; when a command is made to prompt for missing
-  ;; input it must route through read-prompt-line / %cador-maybe-park-read, so
-  ;; the parking seam is already in place and no work is owed here now.
+  ;; D1 §13.5 park point, now live for LINE (cadgui-3 deliverable 1):
+  ;; %cmd-line reads its remaining points through read-prompt-line /
+  ;; %cador-maybe-park-read when its argument tokens run out without a
+  ;; terminator, so (command "_LINE" p1 p2) stays active and prompts for
+  ;; the next point exactly as the vendors do. The other %cmd-* still
+  ;; consume only their token arguments and degrade to record-only on
+  ;; missing data; they route through the same seam when they grow the
+  ;; same prompting behaviour.
   (push arguments (cador-command-log host))
   ;; The command log is always recorded (so CLAL-COMMAND-LOG and tests
   ;; can see what was "typed"); only the human-readable echo obeys
@@ -153,35 +155,69 @@ tolerating the \"_\" non-localized prefix."
   (%host-add-entity host data 'command))
 
 (defun %cmd-line (host tokens)
-  "LINE: points until RETURN (or Close). Consecutive points become
-LINE entities; Close appends the closing segment."
-  (let ((points '()) (closed nil))
-    (loop
-      (let ((token (first tokens)))
-        (cond
-          ((null tokens) (return))
-          ((equal token "") (pop tokens) (return))
-          ((%command-token-point token)
-           (push (%command-token-point token) points)
-           (pop tokens))
-          ((%command-option-p token "c" "close")
-           (setf closed t)
-           (pop tokens)
-           (return))
-          (t (return)))))
-    (let ((points (nreverse points))
-          (layer (%current-layer-name host)))
-      (loop for (a b) on points
-            while b
-            do (%command-entity host
+  "LINE: a connected run of segments. Each point drawn so far anchors the
+next segment, which is committed as soon as its endpoint arrives (so the
+chain grows on the canvas as it is entered, like AutoCAD/BricsCAD LINE).
+The run ends on RETURN (an empty \"\" token, or a nil argument which
+command-token-from-value has already turned into \"\"), on Close, or at
+end of input.
+
+PARITY (cadgui-3 deliverable 1): when the argument TOKENS run out WITHOUT
+a terminator, LINE stays active and keeps reading points from the prompt
+stream -- so (command \"_LINE\" p1 p2) leaves it asking for the next
+point, while (command \"_LINE\" p1 p2 nil) / (... \"\") draw exactly that
+one segment and stop. The continuation read goes through READ-PROMPT-LINE,
+the park seam: an interactive host (the cadgui canvas) parks for the next
+click; a scripted/batch stream reads its next line; no stream, or end of
+stream, returns :eof and ends the run -- so a non-interactive caller that
+passes no terminator still just draws the points it gave."
+  (let ((layer (%current-layer-name host))
+        (first-point nil)
+        (prev nil)
+        (count 0)
+        (closed nil)
+        (terminated nil))
+    (labels ((emit (a b)
+               (%command-entity host
                                 (list (cons 0 "LINE") (cons 8 layer)
                                       (cons 10 (copy-list a))
                                       (cons 11 (copy-list b)))))
-      (when (and closed (<= 3 (length points)))
-        (%command-entity host
-                         (list (cons 0 "LINE") (cons 8 layer)
-                               (cons 10 (copy-list (first (last points))))
-                               (cons 11 (copy-list (first points)))))))
+             (add-point (point)
+               (when prev (emit prev point))
+               (unless first-point (setf first-point point))
+               (setf prev point)
+               (incf count)))
+      ;; Phase 1 -- the argument tokens.
+      (loop
+        (let ((token (first tokens)))
+          (cond
+            ((null tokens) (return))
+            ((equal token "") (pop tokens) (setf terminated t) (return))
+            ((%command-token-point token)
+             (add-point (%command-token-point token))
+             (pop tokens))
+            ((%command-option-p token "c" "close")
+             (setf closed t terminated t) (pop tokens) (return))
+            (t (return)))))
+      ;; Phase 2 -- stay active and read more points through the park seam,
+      ;; but only when the argument list neither terminated the run nor left
+      ;; an unconsumed token for the caller to interpret.
+      (when (and (not terminated) (null tokens))
+        (loop
+          (let ((line (read-prompt-line host)))
+            (if (eq line :eof)
+                (return)
+                (let ((trimmed (string-trim '(#\Space #\Tab #\Return) line)))
+                  (cond
+                    ((string= trimmed "") (return))              ; RETURN ends
+                    ((%command-option-p trimmed "c" "close")
+                     (setf closed t) (return))
+                    (t (let ((point (parse-coordinate-list trimmed)))
+                         (if point
+                             (add-point point)
+                             (return)))))))))) ; non-point ends the run
+      (when (and closed (<= 3 count) first-point prev)
+        (emit prev first-point)))
     tokens))
 
 (defun %cmd-circle (host tokens)

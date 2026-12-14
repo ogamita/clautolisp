@@ -2007,6 +2007,17 @@ The ~LINE~ chain prompt is “Specify next point or [Close/Undo/Angle/Length]:�
 
 Pressing Enter on an empty line ends the chain without closing it.
 
+A command typed with coordinates on the line — ~LINE 0,0 10,10~ — runs those
+points and then /keeps prompting/ for the next one, exactly as AutoCAD and
+BricsCAD do: supplying points does not end the command, Enter (an empty line)
+does. The same holds for a scripted ~(command "_LINE" p1 p2 ...)~: it draws
+the segments given and stays active for more points unless the argument list
+ends with a RETURN, written either ~""~ or ~nil~ (the two are equivalent —
+~(command "_LINE" p1 p2 "")~ and ~(command "_LINE" p1 p2 nil)~ both draw the
+one segment and stop). This is the ~command~ operator's behaviour and is
+documented in full in the AutoLISP Spec; it is noted here because it governs
+what the cadgui command line does when you feed a draw command points.
+
 The ~CIRCLE~ centre prompt is “Specify center point or [2P/3P]:” and the radius
 prompt is “Specify radius or [Diameter]:”:
 

@@ -5226,8 +5226,16 @@ AutoLISP 2D/3D points)."
 (defun command-token-from-value (value)
   "Normalize the evaluated COMMAND argument VALUE to its command-line
 token string. Signals :invalid-command-argument for values that have
-no command-input reading (nil, symbols, nested lists, functions, …)."
+no command-input reading (symbols, nested lists, functions, …).
+
+NIL normalizes to the empty-string token \"\" — a RETURN / Enter at the
+command line. Re-measured on BricsCAD V25.2.05 and AutoCAD 2022 (en_US,
+pjb, 2026-12-14): (command \"_LINE\" p1 p2 nil) and (command \"_LINE\" p1
+p2 \"\") behave identically -- both draw the segment and return nil, with
+no error signalled and nothing cancelled. A trailing nil is therefore a
+plain Enter, uniform across dialects, not a cancel and not an error."
   (cond
+    ((null value) "")
     ((typep value 'autolisp-string)
      (autolisp-string-value value))
     ((or (typep value '(signed-byte 64))
@@ -5271,36 +5279,27 @@ COMMAND-S special forms and the VL-CMDF builtin."
        "No host backend is attached; COMMAND requires a CAD host."))
     (funcall router host tokens)))
 
-(defun %command-nil-argument-cancels-p (values context)
-  "True when a NIL among the evaluated COMMAND arguments VALUES cancels the
-command instead of being an error: under a BricsCAD dialect. Measured on
-BricsCAD V27.1.07 en_US (deferred-error-catalogue-command, case 395):
-(command-s \"_LINE\" '(0 0) '(5 5) nil) and (command \"_LINE\" '(0 0) nil)
-return nil and create nothing; AutoCAD 2022 signals an error."
-  (and (member nil values)
-       (eq :bricscad
-           (ignore-errors
-            (clautolisp.autolisp-reader:autolisp-dialect-product
-             (current-evaluation-dialect context))))))
-
 (defun eval-command-form (arguments context &optional synchronous-p)
   ;; (command "._LINE" pt1 pt2 "") — evaluate every argument, then
   ;; send the normalized token sequence to the host command engine.
   ;; Returns nil (the documented COMMAND return-value rule).
   ;; (command) with no arguments sends the empty sequence — the
   ;; vendor-documented "cancel the current command" call.
-  ;; Under BricsCAD a NIL argument sends none of the tokens and cancels
-  ;; the pending command; COMMAND then leaves ERRNO -3, COMMAND-S leaves
-  ;; it unchanged (%command-nil-argument-cancels-p).
+  ;;
+  ;; A NIL *argument* (not the no-argument call) is a plain RETURN /
+  ;; Enter: command-token-from-value maps nil to the "" token, so
+  ;; (command "_LINE" p1 p2 nil) and (command "_LINE" p1 p2 "") are the
+  ;; same -- both draw the segment and return nil, no error, no cancel,
+  ;; uniform across dialects. Re-measured on BricsCAD V25.2.05 and
+  ;; AutoCAD 2022 en_US (pjb, 2026-12-14); this supersedes the earlier
+  ;; BricsCAD-cancels / AutoCAD-errors recording
+  ;; (deferred-error-catalogue-command case 395, V27.1.07). If V27
+  ;; genuinely differs it is a version divergence to re-probe, not a
+  ;; product one.
+  (declare (ignore synchronous-p))
   (let ((values (mapcar (lambda (argument) (autolisp-eval argument context))
                         arguments)))
-    (cond
-      ((%command-nil-argument-cancels-p values context)
-       (dispatch-autolisp-command '() context)
-       (unless synchronous-p
-         (set-autolisp-errno -3 context)))
-      (t
-       (dispatch-autolisp-command values context))))
+    (dispatch-autolisp-command values context))
   nil)
 
 (defun eval-command-s-form (arguments context)

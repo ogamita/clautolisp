@@ -107,10 +107,15 @@
     (dolist (source '("(vl-acad-defun 'a 1)" "(vl-acad-defun)" "(vl-acad-undefun 'a 1)"))
       (is (%edge-error-message dialect source) "~S ~A" dialect source))))
 
-;;;; deferred-error-catalogue-command, case 395: a NIL argument to COMMAND /
-;;;; COMMAND-S. BricsCAD V27.1.07 en_US (2026-12-13): nothing is drawn, the
-;;;; value is nil, COMMAND leaves ERRNO -3 and COMMAND-S leaves it alone;
-;;;; AutoCAD 2022 signals an error.
+;;;; A NIL argument to COMMAND / COMMAND-S. Re-measured on BricsCAD
+;;;; V25.2.05 and AutoCAD 2022 en_US (pjb, 2026-12-14): a trailing nil is
+;;;; a plain RETURN, identical to "" -- (command "_LINE" p1 p2 nil) and
+;;;; (command "_LINE" p1 p2 "") both draw the segment and return nil, with
+;;;; no error and no cancel, uniform across dialects. This supersedes the
+;;;; earlier recording (case 395, BricsCAD V27.1.07 2026-12-13: nothing
+;;;; drawn, COMMAND leaves ERRNO -3, AutoCAD signals an error). If V27
+;;;; genuinely differs it is a version divergence to re-probe, not a
+;;;; product one.
 
 (defun %command-nil-run (dialect-name source)
   "SOURCE's value under DIALECT-NAME, on a fresh cador host; an AutoLISP
@@ -134,24 +139,28 @@ error comes back as (:ERROR message)."
           (list :error (clautolisp.autolisp-runtime:autolisp-string-value (second value)))
           value))))
 
-(test command-nil-argument-cancels-under-bricscad
+(test command-nil-argument-is-a-plain-return
+  ;; Re-measured on BricsCAD V25.2.05 and AutoCAD 2022 en_US (pjb,
+  ;; 2026-12-14): a trailing nil behaves exactly like "" -- both draw the
+  ;; LINE segment and return nil, with no error and no cancel, uniform
+  ;; across dialects. This supersedes the earlier BricsCAD-cancels (ERRNO
+  ;; -3) / AutoCAD-errors recording (case 395, V27.1.07). nil is a plain
+  ;; Enter: command-token-from-value maps it to the "" token.
   (flet ((drawn (dialect form)
            ;; (ERRNO . whether an entity was made), or (:error message)
            (%command-nil-run
             dialect
             (format nil "(progn (setvar \"ERRNO\" 0) ~A (cons (getvar \"ERRNO\") (if (entlast) 1 0)))"
                     form))))
-    (dolist (dialect '(:bricscad-v25 :bricscad-v27))
-      (is (equal '(-3 . 0) (drawn dialect "(command \"_LINE\" '(0 0) '(5 5) nil)")) "~S" dialect)
-      (is (equal '(0 . 0) (drawn dialect "(command-s \"_LINE\" '(0 0) '(5 5) nil)")) "~S" dialect)
-      (is (equal '(0 . 0) (drawn dialect "(command-s \"_LINE\" '(0 0) nil)")) "~S" dialect)
-      (is (equal '(0 . 1) (drawn dialect "(command-s \"_LINE\" '(0 0) '(5 5) \"\")")) "~S" dialect))
-    (dolist (dialect '(:strict :autocad-2022))
-      (let ((value (drawn dialect "(command \"_LINE\" '(0 0) '(5 5) nil)")))
-        (is (and (consp value) (eq :error (first value))
-                 (search "COMMAND argument must be" (second value)))
-            "~S: ~S" dialect value))
-      (is (equal '(0 . 1) (drawn dialect "(command \"_LINE\" '(0 0) '(5 5) \"\")")) "~S" dialect))))
+    (dolist (dialect '(:bricscad-v25 :bricscad-v27 :strict :autocad-2022))
+      ;; Two points then a terminator draws one segment, ERRNO untouched,
+      ;; whether the terminator spells nil or "".
+      (is (equal '(0 . 1) (drawn dialect "(command \"_LINE\" '(0 0) '(5 5) nil)")) "~S" dialect)
+      (is (equal '(0 . 1) (drawn dialect "(command \"_LINE\" '(0 0) '(5 5) \"\")")) "~S" dialect)
+      (is (equal '(0 . 1) (drawn dialect "(command-s \"_LINE\" '(0 0) '(5 5) nil)")) "~S" dialect)
+      ;; One point then a terminator cannot make a segment: nothing drawn,
+      ;; no error either -- the nil is just the Enter that ends LINE.
+      (is (equal '(0 . 0) (drawn dialect "(command-s \"_LINE\" '(0 0) nil)")) "~S" dialect))))
 
 ;;;; VL-EXIT-WITH-ERROR outside a VLX, at the top level. AutoCAD 2022 and
 ;;;; BricsCAD V25 / V27 (probe-error-handler P10; again on V27.1.07 en_US,

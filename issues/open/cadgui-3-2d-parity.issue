@@ -43,6 +43,44 @@ this issue scopes the deliverables, dependencies and acceptance themes.
 - *DWG 2D round-trip*: open + save real-world 2D drawings faithfully (libredwg
   read + the R2018-write fork).
 
+* Slices (decomposition)
+
+The breadth phase, sliced so each is implement + headless/offscreen test +
+doc, smallest/most-independent first and the depth poles last. Click-to-draw
+command-loop parity (3a) is an ENGINE piece (cador LINE command, not the
+shell) and is independent of the rest of phase 2, so it lands first.
+
+- *3a -- LINE command-loop parity.* DONE (clautolisp 2.5.128). =(command
+  "_LINE" p1 p2)= stays active and reads more points through the host prompt
+  seam (cadgui canvas parks; a script reads on); a trailing RETURN (=""= or
+  =nil=, equivalent and uniform across dialects) ends the run; end-of-input
+  ends a terminator-less run gracefully. %cmd-line draws incrementally.
+  Supersedes the probe-erroneous nil-cancel recording (see
+  deferred-error-catalogue-command). Tests: command-line-no-terminator-*,
+  command-nil-argument-is-a-plain-return; headless LINEOPTS.
+- *3b -- the other click-to-draw built-ins* (CIRCLE/ARC/PLINE/RECTANG/...
+  multi-point and option loops) on the same park seam.
+- *3c -- Grips* (hot-grip edit): the grip set, hover, and the edit verbs.
+- *3d -- Object snaps + object-snap tracking + polar/ortho.*
+- *3e -- Dynamic input* (the in-canvas prompt/field near the cursor).
+- *3f -- Selection* : all modes (window/crossing/fence/wpolygon/previous/
+  last/all), grip select, quick-select.
+- *3g -- Fidelity I* : text (SHX + TTF glyphs), hatch fill, linetypes +
+  lineweights, TrueColor.
+- *3h -- Dimensioning* : the associative dimensioning engine, tables, fields,
+  multileaders. (depth pole)
+- *3i -- Dynamic blocks + the block editor; xrefs.*
+- *3j -- Parametric constraints + solver.* (depth pole)
+- *3k -- Layouts + plotting* (paper space, viewports, PDF plot).
+- *3l -- Palettes / app shell* : layers, properties, ribbon/menus (as
+  Action-Layer surfaces), command aliases (PGP).
+- *3m -- DWG 2D round-trip* : open + save real 2D drawings faithfully
+  (libredwg read + the R2018-write fork). (depth pole; sets the calendar)
+
+Status stays DEFERRED for the epic as a whole (the bulk waits on phase 2 +
+the action layer); 3a shipped early because it is engine-level and
+self-contained.
+
 * Dependencies / sequencing
 
 After [[cadgui-2-qt6-gui-host]] (the canvas + input + regen) and on

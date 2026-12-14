@@ -184,7 +184,7 @@
            (cadgui-workspace-launch ws da) (cadgui-workspace-drive-step ws)
            (cadgui-doc-feed ws da "(quit)")                 ; must NOT kill the loop
            (cadgui-workspace-drive-step ws) (cadgui-workspace-drive-step ws)
-           (cadgui-doc-feed ws da "(command \"LINE\" (getpoint) (getpoint))")
+           (cadgui-doc-feed ws da "(command \"LINE\" (getpoint) (getpoint) \"\")")
            (cadgui-workspace-drive-step ws) (cadgui-workspace-drive-step ws)
            (cadgui-doc-feed-point ws da 0 0)
            (cadgui-workspace-drive-step ws) (cadgui-workspace-drive-step ws)
@@ -209,7 +209,7 @@
            (cadgui-workspace-launch ws da) (cadgui-workspace-drive-step ws)
            (cadgui-workspace-launch ws db) (cadgui-workspace-drive-step ws)
            ;; draw a line in da through a typed command, interleaved with db idle
-           (cadgui-doc-feed ws da "(command \"LINE\" (getpoint) (getpoint))")
+           (cadgui-doc-feed ws da "(command \"LINE\" (getpoint) (getpoint) \"\")")
            (cadgui-workspace-drive-step ws) (cadgui-workspace-drive-step ws)
            (cadgui-doc-feed-point ws da 0 0)
            (cadgui-workspace-drive-step ws) (cadgui-workspace-drive-step ws)
@@ -482,7 +482,7 @@
            (cadgui-workspace-launch ws da)
            (is (eq :park (cadgui-workspace-drive-step ws)))    ; reading a command
            ;; the user types a LINE command
-           (cadgui-doc-feed ws da "(command \"LINE\" (getpoint) (getpoint))")
+           (cadgui-doc-feed ws da "(command \"LINE\" (getpoint) (getpoint) \"\")")
            (is (eq :input (cadgui-workspace-drive-step ws)))   ; run it -> getpoint #1
            (is (eq :park (cadgui-workspace-drive-step ws)))
            (cadgui-doc-feed-point ws da 0 0)
@@ -550,8 +550,8 @@
              (cadgui-workspace-launch ws da) (step!)   ; a reads command
              (cadgui-workspace-launch ws db) (step!)   ; b reads command
              ;; both type their command (interleaved) -> both park at getpoint #1
-             (cadgui-doc-feed ws da "(command \"LINE\" (getpoint) (getpoint))") (step!) (step!)
-             (cadgui-doc-feed ws db "(command \"LINE\" (getpoint) (getpoint))") (step!) (step!)
+             (cadgui-doc-feed ws da "(command \"LINE\" (getpoint) (getpoint) \"\")") (step!) (step!)
+             (cadgui-doc-feed ws db "(command \"LINE\" (getpoint) (getpoint) \"\")") (step!) (step!)
              ;; first corner each
              (cadgui-doc-feed-point ws da 0 0) (step!) (step!)
              (cadgui-doc-feed-point ws db 0 0) (step!) (step!)
@@ -611,8 +611,8 @@
            (cadgui-workspace-launch ws da)
            (is (eq :park (cadgui-workspace-drive-step ws)))
            (let ((text (cadgui-workspace-invoke-action
-                        ws da :eval-command "(command \"LINE\" (getpoint) (getpoint))")))
-             (is (string= "(command \"LINE\" (getpoint) (getpoint))" text)))
+                        ws da :eval-command "(command \"LINE\" (getpoint) (getpoint) \"\")")))
+             (is (string= "(command \"LINE\" (getpoint) (getpoint) \"\")" text)))
            (is (eq :input (cadgui-workspace-drive-step ws)))
            (is (eq :park (cadgui-workspace-drive-step ws)))
            (cadgui-doc-feed-point ws da 1 1)

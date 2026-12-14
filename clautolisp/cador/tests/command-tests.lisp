@@ -61,6 +61,43 @@
      mock '("._line" "0,0" "1,0" "1,1" "_c"))
     (is (equal '("LINE" "LINE" "LINE" "LINE") (%ct-types mock)))))
 
+;;; cadgui-3 deliverable 1: LINE is a connected run. When the argument
+;;; tokens run out without a terminator the command stays active and reads
+;;; its remaining points through the prompt stream (the park seam); a
+;;; trailing "" / nil ends it after exactly the points given.
+
+(test command-line-no-terminator-reads-more-points-from-the-prompt
+  ;; (command "_LINE" p1) with no terminator keeps asking: the next points
+  ;; come from the prompt stream, RETURN ends the run.
+  (let ((mock (cador-with-input '("5,5" "10,0" ""))))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0"))
+    ;; (0,0)->(5,5)->(10,0): two segments.
+    (is (equal '("LINE" "LINE") (%ct-types mock)))))
+
+(test command-line-terminator-does-not-read-the-prompt
+  ;; A trailing "" ends the run after the given points; the queued line is
+  ;; left for the next reader, not eaten as a third point.
+  (let ((mock (cador-with-input '("99,99"))))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,1" ""))
+    (is (equal '("LINE") (%ct-types mock)))
+    ;; The untouched queued line still reads back.
+    (is (string= "99,99" (clautolisp.cador::read-prompt-line mock)))))
+
+(test command-line-no-terminator-ends-at-end-of-input
+  ;; No prompt stream (or end of it): the run ends gracefully on :eof, so a
+  ;; non-interactive caller that passes no terminator still draws its
+  ;; points -- backward compatible with the pre-parity engine.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "5,5"))
+    (is (equal '("LINE") (%ct-types mock)))))
+
+(test command-line-continuation-honours-close
+  ;; Close typed during the continuation read shuts the loop.
+  (let ((mock (cador-with-input '("1,0" "1,1" "_c"))))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0"))
+    ;; three points + Close = three segments.
+    (is (equal '("LINE" "LINE" "LINE") (%ct-types mock)))))
+
 (test command-quit-requests-host-exit-without-terminating
   ;; QUIT / EXIT fire HOST-REQUEST-EXIT (recorded on the host) and parse the
   ;; leading disposition token; they never terminate the calling thread.

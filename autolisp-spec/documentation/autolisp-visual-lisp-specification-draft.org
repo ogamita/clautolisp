@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.9
+#+VERSION: 0.14.10
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -1576,7 +1576,24 @@ Host-dependent command-execution result; exact return-value conventions are not 
 Command failure, invalid input, and command-loop state errors are host-dependent.
 
 *** Compatibility
-A =nil= among the arguments: AutoCAD 2022 signals an error ("Erreur inconnue de (command-s)." for COMMAND-S); BricsCAD sends none of the tokens, cancels the pending command and returns nil -- =(command-s "_LINE" '(0 0) '(5 5) nil)= draws nothing -- and COMMAND leaves ERRNO -3, COMMAND-S leaves it unchanged. clautolisp follows the dialect's product (the error without one). A =T= or other symbol argument is ignored by BricsCAD, which keeps the command pending. Measured: BricsCAD V27.1.07 en_US (2026-12-13, deferred-error-catalogue-command, case 395); AutoCAD 2022 accoreconsole (2026-11-03). clautolisp: since 2.4.83.
+A trailing =nil= argument is a plain RETURN, identical to =""=: both
+=(command "_LINE" p1 p2 nil)= and =(command "_LINE" p1 p2 "")= draw the
+segment and return nil, with no error and no cancel. Measured the SAME on
+BricsCAD V25.2.05, BricsCAD V27.1.05 fr_FR and AutoCAD 2022 (pjb,
+2026-12-14): no product divergence and no version divergence, so clautolisp
+implements it uniformly across dialects. (An earlier recording -- BricsCAD
+V27.1.07 "case 395", 2026-12-13 -- had a =nil= cancel the command under
+BricsCAD and error under AutoCAD; it was a probe error, retracted, and the
+2.4.83 dialect-specific handling built on it is gone.) A =T= or other
+non-nil symbol argument is still ignored by BricsCAD, which keeps the
+command pending.
+
+A command whose input runs out /without/ a RETURN stays active and prompts
+for the rest, exactly as at the command line: =(command "_LINE" p1 p2)=
+draws the first segment and leaves LINE asking for the next point (the
+clautolisp engine reads it through the host prompt channel), while the
+trailing =nil= / =""= forms above draw just the one segment and stop. See
+the `clautolisp` note.
 
 - central AutoLISP host interaction facility
 - related to `command-s`
@@ -1601,8 +1618,12 @@ active backend's command channel in one call. Normalization rules:
 - a 2D/3D point (a list of two or three numbers) prints as the
   comma-separated coordinates ~"X,Y"~ / ~"X,Y,Z"~;
 - an entity name passes as its handle text;
-- any other value (including ~nil~) raises
-  ~:invalid-command-argument~.
+- ~nil~ normalizes to ~""~ (the RETURN token): a trailing ~nil~ is a
+  plain Enter, so ~(command "_LINE" p1 p2 nil)~ and
+  ~(command "_LINE" p1 p2 "")~ behave identically -- both draw the one
+  segment and stop;
+- any other value (a non-nil symbol, a nested list, a function, ...)
+  raises ~:invalid-command-argument~.
 
 Because all arguments are evaluated before the sequence is sent,
 clautolisp's ~command~ shares ~vl-cmdf~'s evaluate-first behavior:
@@ -1617,6 +1638,21 @@ returns ~nil~; ~(command)~ with no arguments records an empty
 sequence (the vendor "cancel" call). The bare NullHost signals
 ~:host-not-supported~. A live CAD backend routes the same token
 sequence through its SendCommand / script analog.
+
+The drawing-command engine (cador, under the cadtui and cadgui hosts)
+follows the vendors' command-loop rule: a command keeps reading its
+input until a RETURN ends it, so a ~(command ...)~ call whose arguments
+run out /without/ a terminator leaves the command *active*, prompting
+for the rest from the host's prompt channel. ~LINE~ is the worked case
+(cadgui-3-2d-parity deliverable 1): ~(command "_LINE" p1 p2)~ draws the
+first segment and keeps asking for the next point — on the cadgui canvas
+it parks for the next click; in a script it reads the next line — while
+~(command "_LINE" p1 p2 nil)~ / ~(... "")~ draw just that segment and
+stop. When no prompt input is available (end of a script, or no input
+channel at all) the run ends gracefully on end-of-input, so a
+non-interactive caller that passes no terminator still draws exactly the
+points it gave. This matches BricsCAD and AutoCAD, with no dialect
+difference.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -10454,7 +10490,13 @@ Returns `nil` when the command finishes successfully on the supplied arguments.
 Invokes command processing and may modify the drawing, command stack, and UI state.
 
 *** Compatibility
-A =nil= among the arguments: AutoCAD 2022 signals an error ("Erreur inconnue de (command-s)." for COMMAND-S); BricsCAD sends none of the tokens, cancels the pending command and returns nil -- =(command-s "_LINE" '(0 0) '(5 5) nil)= draws nothing -- and COMMAND leaves ERRNO -3, COMMAND-S leaves it unchanged. clautolisp follows the dialect's product (the error without one). A =T= or other symbol argument is ignored by BricsCAD, which keeps the command pending. Measured: BricsCAD V27.1.07 en_US (2026-12-13, deferred-error-catalogue-command, case 395); AutoCAD 2022 accoreconsole (2026-11-03). clautolisp: since 2.4.83.
+A trailing =nil= argument is a plain RETURN, identical to =""= --
+=(command-s "_LINE" '(0 0) '(5 5) nil)= and =(... "")= both draw the
+segment and return nil, no error and no cancel, the SAME on BricsCAD
+V25.2.05, BricsCAD V27.1.05 fr_FR and AutoCAD 2022 (pjb, 2026-12-14): no
+product and no version divergence, so clautolisp is uniform across
+dialects. (The earlier V27.1.07 "case 395" recording of a BricsCAD cancel
+/ AutoCAD error was a probe error, retracted.) See the =command= entry.
 
 Closely related to `command`, but documented separately by Autodesk. Precise sequencing differences should be treated as host-significant.
 

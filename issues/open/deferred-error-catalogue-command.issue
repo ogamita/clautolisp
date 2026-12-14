@@ -67,12 +67,25 @@ See deferred-vendor-crash-diagnostics.
 
 clautolisp 2.4.52 signalled "COMMAND argument must be ..." for a nil
 argument under every dialect. Since 2.4.83, under the BricsCAD dialects
-(eval-command-form, %command-nil-argument-cancels-p) a nil argument sends
-none of the tokens, cancels the pending command, returns nil; COMMAND sets
-ERRNO -3, COMMAND-S leaves it. The other dialects keep the error (AutoCAD:
-"Erreur inconnue de (command-s)."). Test:
-command-nil-argument-cancels-under-bricscad. Spec: Compatibility of COMMAND
-and COMMAND-S.
+(eval-command-form, %command-nil-argument-cancels-p) a nil argument sent
+none of the tokens, cancelled the pending command, returned nil; COMMAND
+set ERRNO -3, COMMAND-S left it. The other dialects kept the error.
+
+RETRACTED as a PROBE ERROR (pjb re-measurement, 2026-12-14): a trailing
+nil is a plain RETURN, identical to "" -- both =(command "_LINE" p1 p2
+nil)= and =(command "_LINE" p1 p2 "")= draw the segment and return nil,
+with no error and no cancel. Confirmed the SAME on BricsCAD V25.2.05,
+BricsCAD V27.1.05 fr_FR, and AutoCAD 2022: no dialect divergence, no
+version divergence. The earlier case-395 recordings above (395b one-
+point+nil -> ERRNO -3; 395d two-points+nil -> nothing drawn; the AutoCAD
+"error") did not reflect the products -- the probe was wrong.
+
+clautolisp now implements the uniform RETURN semantics: command-token-
+from-value maps nil -> "" token, and the %command-nil-argument-cancels-p
+special case is gone. Test renamed to command-nil-argument-is-a-plain-
+return. (The 395c CRASH on =(command "_LINE" '(0 0) nil '(5 5) "")= is a
+separate robustness concern -- interleaved nil then more points -- tracked
+under deferred-vendor-crash-diagnostics, not a nil-as-Enter question.)
 
 clautolisp, every dialect, on the other cases: nil, as BricsCAD (389, 392,
 397, 399, P11). Not modelled: ERRNO -2 for an unknown command; T / a symbol

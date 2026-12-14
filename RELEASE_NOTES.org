@@ -299,6 +299,18 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *LINE command-loop parity: the command stays active until RETURN; a nil
+  argument is a plain Enter* (2.5.128). =(command "_LINE" p1 p2)= now draws the
+  first segment and keeps asking for the next point, like AutoCAD/BricsCAD -- on
+  the cadgui canvas it parks for the next click, in a script it reads the next
+  line -- while =(command "_LINE" p1 p2 nil)= and =(... "")= draw just that
+  segment and stop (nil and "" are the same RETURN; the earlier dialect-specific
+  nil-cancel was a probe error, retracted after re-measuring BricsCAD V25.2.05,
+  V27.1.05 and AutoCAD 2022). End of input ends a terminator-less run
+  gracefully, so non-interactive callers are unaffected. First slice of
+  cadgui-3-2d-parity. See the AutoLISP Spec =command= entry and the user manual,
+  /The cadgui GUI host/.
+
 - *cadgui draw-command options: LINE Undo/Angle/Length and CIRCLE 2P/3P/Diameter*
   (2.5.127). The cadgui ~LINE~ chain now wires Undo (remove the last segment and
   step back), Angle (angle then length, polar placement) and Length (continue in
