@@ -1029,41 +1029,62 @@ runs RUN-ACTIONS plain, with no debugger, as before."
   (+ (get-internal-real-time)
      (round (* seconds internal-time-units-per-second))))
 
+(defvar *action-deadline-interrupt* 'bt:interrupt-thread
+  "The function the deadline timer calls, with the evaluating thread and a
+function, to interrupt it (a test replaces it to lose an interruption).")
+
+(defparameter *action-deadline-reinterrupt-interval* 0.5
+  "Seconds between two interruptions of an action that has not unwound yet.")
+
 (defun %call-with-action-deadline (seconds thunk on-timeout)
   "Call THUNK and return its values; SECONDS non-NIL: when THUNK has not
 returned SECONDS later, unwind it -- a timer thread interrupts this one -- and
 return the values of ON-TIMEOUT instead. A deadline that passes as THUNK
-returns is ignored: the interruption only unwinds while THUNK runs."
+returns is ignored: the interruption only unwinds while THUNK runs.
+
+An interruption can be lost or deferred (CCL drops one its kernel fails to
+deliver, and defers one that lands where interrupts are off): the timer sends
+it again every *ACTION-DEADLINE-REINTERRUPT-INTERVAL* seconds until THUNK has
+unwound. The interrupting function disarms itself before it throws, so
+however many arrive, THUNK is unwound once, and none throws once this
+function has returned."
   (if (null seconds)
       (funcall thunk)
       (let* ((thread (bt:current-thread))
              (tag (list :action-deadline))
              (lock (bt:make-lock "alfe action deadline"))
-             (done nil)
+             (finished nil)
              (armed t)
-             (deadline (%deadline-after seconds)))
-        (bt:make-thread
-         (lambda ()
-           (loop
-             (when (bt:with-lock-held (lock) done)
-               (return))
-             (when (>= (get-internal-real-time) deadline)
-               (bt:with-lock-held (lock)
-                 (unless done
-                   (setf done :fired)
-                   (bt:interrupt-thread thread
-                                        (lambda ()
-                                          ;; runs in THREAD: unwinds only
-                                          ;; while THUNK is still running
-                                          (when armed (throw tag tag))))))
-               (return))
-             (sleep 0.05)))
-         :name "alfe action deadline")
+             (deadline (%deadline-after seconds))
+             (unwind (lambda ()
+                       ;; runs in THREAD: unwinds only while THUNK is still
+                       ;; running, and only once
+                       (when armed
+                         (setf armed nil)
+                         (throw tag tag)))))
+        (flet ((finishedp () (bt:with-lock-held (lock) finished)))
+          (bt:make-thread
+           (lambda ()
+             (loop
+               (when (finishedp) (return))
+               (when (>= (get-internal-real-time) deadline) (return))
+               (sleep 0.05))
+             ;; Never interrupt while holding LOCK: the unwinding thread
+             ;; takes it.
+             (loop
+               (when (finishedp) (return))
+               (ignore-errors (funcall *action-deadline-interrupt* thread unwind))
+               (sleep *action-deadline-reinterrupt-interval*)))
+           :name "alfe action deadline"
+           :initial-bindings
+           `((*action-deadline-interrupt* . ',*action-deadline-interrupt*)
+             (*action-deadline-reinterrupt-interval*
+              . ',*action-deadline-reinterrupt-interval*))))
         (let ((result (catch tag
                         (unwind-protect (multiple-value-list (funcall thunk))
                           (setf armed nil)
                           (bt:with-lock-held (lock)
-                            (unless done (setf done t)))))))
+                            (setf finished t))))))
           (if (eq result tag)
               (funcall on-timeout)
               (values-list result))))))

@@ -882,6 +882,31 @@ with no bound, and ON-TIMEOUT's when THUNK runs past the deadline
     (sleep 0.5)
     (is (eq :still-here :still-here))))
 
+(test clautolisp-action-deadline-survives-a-lost-interruption
+  "The deadline timer interrupts the evaluating thread again until the late
+action has unwound: losing the first interruption (as CCL can, under load)
+only delays the timeout, and the action is unwound once."
+  (let* ((sent 0)
+         (unwound 0)
+         (alfe.backend.clautolisp::*action-deadline-reinterrupt-interval* 0.1)
+         (alfe.backend.clautolisp::*action-deadline-interrupt*
+           (lambda (thread function)
+             (when (> (incf sent) 1)     ; the first one is lost
+               (bt:interrupt-thread thread function))))
+         (begin (get-internal-real-time)))
+    (is (eq :late (alfe.backend.clautolisp::%call-with-action-deadline
+                   0.2
+                   (lambda ()
+                     (unwind-protect (loop (sleep 0.01))
+                       (incf unwound)))
+                   (lambda () :late))))
+    (is (< (/ (- (get-internal-real-time) begin) internal-time-units-per-second) 5))
+    (is (<= 2 sent))
+    (is (= 1 unwound))
+    ;; later interruptions, if any still arrive, unwind nothing
+    (sleep 0.4)
+    (is (= 1 unwound))))
+
 (defun %parity-fixture (name content &key (external-format :utf-8))
   "Write CONTENT to a fresh temporary file named after NAME; return its
 namestring."
