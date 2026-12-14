@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.101 / alfe 2.4.101 /
-read-autolisp 2.4.101). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.102 / alfe 2.4.102 /
+read-autolisp 2.4.102). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -341,6 +341,10 @@ defaults as BricsCAD fills them (an =LTYPE= its 72 65, a =STYLE= its
 and =tblsearch= / =entget= show them as BricsCAD does; an =APPID= without
 its 70 and a bare =BLOCK_RECORD= row are refused (=ERRNO= 510 under
 BricsCAD).
+2.4.102: under the BricsCAD dialects, =command= / =command-s= of an
+unknown command set =ERRNO= to -2, and a =T= or other symbol argument
+ends the command's input there instead of being an error, as BricsCAD
+does.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

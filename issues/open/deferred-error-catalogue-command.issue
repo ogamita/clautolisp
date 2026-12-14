@@ -75,8 +75,14 @@ command-nil-argument-cancels-under-bricscad. Spec: Compatibility of COMMAND
 and COMMAND-S.
 
 clautolisp, every dialect, on the other cases: nil, as BricsCAD (389, 392,
-397, 399, P11). Not modelled: ERRNO -2 for an unknown command; T / a symbol
-argument ignored with the command left pending (clautolisp signals).
+397, 399, P11). Since 2.4.102, under the BricsCAD dialects: an unknown
+command name sets ERRNO -2 (cador %unknown-command-errno, COMMAND and
+COMMAND-S, cases 389 / 389b); a T or symbol argument ends the token
+sequence there, the tokens before it sent, nil returned, ERRNO untouched,
+nothing drawn (runtime %command-symbol-argument-position); the other
+dialects keep the argument error. cador does not keep a command pending
+across COMMAND calls (CMDACTIVE 5 after such a call on BricsCAD). Test:
+command-symbol-argument-and-unknown-command-under-bricscad.
 
 Left: AutoCAD's *error* "Function cancelled" for a refused input (P11),
 which needs cador to report a refusal; the section 7 rules.
