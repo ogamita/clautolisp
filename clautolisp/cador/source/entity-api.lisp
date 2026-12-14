@@ -1590,18 +1590,18 @@ no definition is open."
     ("VIEW" . :view) ("APPID" . :appid)))
 
 (defun %entmake-table-record-kind (pure)
-  "The table kind PURE adds a record to -- its type names a symbol table
-and it carries the AcDbSymbolTableRecord subclass marker, as the
-references' table-record examples do -- or NIL (an ordinary entity)."
-  (let ((entry (assoc (%data-type-string pure) *entmake-table-record-kinds*
-                      :test #'equalp)))
-    (and entry
-         (find-if (lambda (pair)
-                    (and (consp pair) (group-code-equal-p (car pair) 100)
-                         (stringp (cdr pair))
-                         (string-equal "AcDbSymbolTableRecord" (cdr pair))))
-                  pure)
-         (cdr entry))))
+  "The table kind PURE adds a record to -- its type names a symbol table --
+or NIL (an ordinary entity). The subclass markers of the references'
+examples are not needed: BricsCAD V25 / V27 add ((0 . \"LAYER\") (2 . NAME)
+...) to the layer table without them (sr-probe.lsp section F, 2026-12-14)."
+  (cdr (assoc (%data-type-string pure) *entmake-table-record-kinds*
+              :test #'equalp)))
+
+(defparameter *entmake-table-record-defaults*
+  '((:layer (62 . 7) (6 . "Continuous")))
+  "The groups a new KIND record gets when the data omits them: a LAYER made
+of its name alone is white and Continuous (BricsCAD V25 / V27, TBLSEARCH
+after ENTMAKE, sr-probe.lsp section F, 2026-12-14).")
 
 (defun %entmake-table-record (host pure kind)
   "Add the KIND record PURE describes to its symbol table, so TBLSEARCH,
@@ -1616,7 +1616,7 @@ keeps the groups given, without the subclass markers, handle, owner and
                             pure))))
     (cond
       ((not (and (stringp name) (plusp (length name))))
-       (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :missing-group)
+       (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :table-record-no-name)
        nil)
       ((cador-find-table-record host kind name)
        (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :invalid-value)
@@ -1628,6 +1628,9 @@ keeps the groups given, without the subclass markers, handle, owner and
                                           (member (car pair) '(-1 0 5 100 102 330)
                                                   :test #'group-code-equal-p)))
                                     pure))))
+         (dolist (default (cdr (assoc kind *entmake-table-record-defaults*)))
+           (unless (assoc (car default) data :test #'group-code-equal-p)
+             (setf data (append data (list (cons (car default) (cdr default)))))))
          (cador-add-table-record
           host (make-symbol-table-record :kind kind :name name :data data)))))))
 

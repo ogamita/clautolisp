@@ -31068,6 +31068,14 @@ BricsCAD V26 (macOS): =(getvar "ERRNO")= then gives 0 until the next
 failing builtin sets it again (error-processing catalogue,
 probes/error-processing/, 2026-11-03).
 
+BricsCAD does not clear ERRNO on success: on V25.2 fr_FR (Windows) an
+ERRNO of 20 survived successful ~entmake~, ~entmakex~, ~tblsearch~, ~open~
+and ~write-line~ calls, and on V27.1 the 1 a refused ~entmake~ left
+survived the ~write-line~ after it (sr-probe.lsp section F, 2026-12-14).
+clautolisp keeps ERRNO on success under the BricsCAD dialects since 2.4.97;
+under the others a successful ~entmake~, ~open~, ~write-line~ ... still
+sets it to 0 (AutoCAD unmeasured).
+
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-08E19480-F87B-46E9-9C37-64693F95F680
 - BricsCAD: https://help.bricsys.com/en-us/document/system-variable-reference/e/errno-system-variable
@@ -66991,16 +66999,20 @@ both vendors, and never warns.
 **** Symbol-table records
 
 Since 2.4.90, data whose type names a symbol table -- ~LAYER~, ~LTYPE~,
-~STYLE~, ~VPORT~, ~DIMSTYLE~, ~UCS~, ~VIEW~, ~APPID~ -- and that carries
-the ~(100 . "AcDbSymbolTableRecord")~ marker, as the references' examples
-do, adds a record to that table: ~tblsearch~, ~tblnext~ and ~tblobjname~
+~STYLE~, ~VPORT~, ~DIMSTYLE~, ~UCS~, ~VIEW~, ~APPID~ -- adds a record to
+that table, with or without the ~(100 . "AcDbSymbolTableRecord")~ marker
+of the references' examples (since 2.4.97 without; BricsCAD V25 / V27
+accept a LAYER without it): ~tblsearch~, ~tblnext~ and ~tblobjname~
 find it, ~entmakex~ returns its ename (the one ~tblobjname~ gives), and
 ~entlast~ does not move, since a record is not an entity. Data without a
 name (group 2), or naming a record the table already has, is refused
-(~nil~). Before 2.4.90 such data was stored as an ordinary entity. Not yet
-measured: the products' answer to a duplicate name and to a record
-without its markers (entmake-symbol-table-records.issue); a block is still
-defined by the ~BLOCK~ ... ~ENDBLK~ run, not by a ~BLOCK_RECORD~ record.
+(~nil~): a duplicate leaves the record and ERRNO as they were, a missing
+name sets ERRNO to 1 under the BricsCAD dialects (47 under the others). A
+~LAYER~ made of its name alone gets color 7 and linetype ~Continuous~. Those
+answers are BricsCAD V25.2 / V27.1's (Windows, sr-probe.lsp section F,
+2026-12-14; AutoCAD unmeasured, entmake-symbol-table-records.issue). Before
+2.4.90 such data was stored as an ordinary entity. A block is still defined
+by the ~BLOCK~ ... ~ENDBLK~ run, not by a ~BLOCK_RECORD~ record.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).

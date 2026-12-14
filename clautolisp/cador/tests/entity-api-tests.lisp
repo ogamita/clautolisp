@@ -569,3 +569,33 @@ whose name the table already has, is refused
           (is (typep ename 'autolisp-ename) "~A" type)
           (is (eq ename (host-tblobjname mock type "MADE")) "~A" type))))
     (is (eq before (host-entlast mock)))))
+
+(test entmake-table-record-without-markers-and-defaults
+  "As on BricsCAD V25 / V27 (sr-probe.lsp section F, 2026-12-14): a LAYER
+record needs no subclass marker, a LAYER made of its name alone is white
+and Continuous, and a record without a name is refused for that reason."
+  (let* ((mock (make-cador))
+         (before (host-entlast mock)))
+    (is (consp (host-entmake mock (list (cons 0 "LAYER") (cons 2 "NOMARK")
+                                        (cons 70 0) (cons 62 2)
+                                        (cons 6 "Continuous")))))
+    (is (eq before (host-entlast mock)))
+    (let ((found (host-tblsearch mock "LAYER" "NOMARK")))
+      (is (eql 2 (cdr (assoc 62 found)))))
+    (is (consp (host-entmake mock (list (cons 0 "LAYER")
+                                        (cons 100 "AcDbSymbolTableRecord")
+                                        (cons 100 "AcDbLayerTableRecord")
+                                        (cons 2 "MINIMAL") (cons 70 0)))))
+    (let ((found (host-tblsearch mock "LAYER" "MINIMAL")))
+      (is (eql 7 (cdr (assoc 62 found))))
+      (let ((linetype (cdr (assoc 6 found))))
+        (is (equal "Continuous" (if (stringp linetype)
+                                    linetype
+                                    (autolisp-string-value linetype)))
+            "linetype ~S" linetype)))
+    ;; an APPID gets no layer defaults
+    (is (consp (host-entmake mock (list (cons 0 "APPID") (cons 2 "SRAPP") (cons 70 0)))))
+    (is (null (assoc 62 (host-tblsearch mock "APPID" "SRAPP"))))
+    (is (null (host-entmake mock (list (cons 0 "LAYER") (cons 70 0)))))
+    (is (eq :table-record-no-name
+            clautolisp.autolisp-runtime:*entmake-failure-reason*))))

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.96 / alfe 2.4.96 /
-read-autolisp 2.4.96). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.97 / alfe 2.4.97 /
+read-autolisp 2.4.97). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -312,6 +312,10 @@ BricsCAD V25 / V27 do when the line starts inside or beyond the circle.
 2.4.96: =acad_strlsort= under a BricsCAD dialect sorts as BricsCAD does,
 by collation -- punctuation, digits, then letters, lower case first, an
 accented letter after its base: =("b" "B" "a")= gives =("a" "b" "B")=.
+2.4.97: =entmake= of a symbol-table record needs no =AcDbSymbolTableRecord=
+marker, and a =LAYER= made of its name alone is white and =Continuous=;
+under a BricsCAD dialect a nameless record sets =ERRNO= to 1, and a
+successful call no longer clears =ERRNO=, as in BricsCAD.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

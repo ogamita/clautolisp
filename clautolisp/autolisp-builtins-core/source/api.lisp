@@ -269,8 +269,15 @@ AutoLISP error naming the file, in the engine's words, not the host's."
 (defun errno-and-return (code value)
   "Set ERRNO to CODE and return VALUE. Used at builtin failure /
 success sites to record the documented AutoLISP error code without
-disrupting the value-returning shape of the call site."
-  (set-autolisp-errno code)
+disrupting the value-returning shape of the call site.
+
+A success (CODE 0) under a BricsCAD dialect leaves ERRNO as it was:
+BricsCAD does not clear it. On V25.2 an ERRNO of 20 survived successful
+ENTMAKE, ENTMAKEX, TBLSEARCH, OPEN and WRITE-LINE calls, and on V27.1 the 1
+of a refused ENTMAKE survived the WRITE-LINE after it (sr-probe.lsp section
+F, 2026-12-14). AutoCAD's success reset is unmeasured and kept."
+  (unless (and (eql code 0) (%bricscad-product-p))
+    (set-autolisp-errno code))
   value)
 
 ;;; --- open-coding: which builtins the compiler may inline ------------
@@ -6587,13 +6594,16 @@ most recent first."
   "The ERRNO a refused ENTMAKE / ENTMAKEX leaves, as measured (sunset campaign
 B9, probe-entity-access.lsp): AutoCAD 30 for data without a type, 36 for an
 unknown type, 47 for a missing required group (a LINE without its points);
-BricsCAD 0 for all. A dialect without a product follows AutoCAD."
-  (if (%bricscad-product-p)
-      0
-      (case clautolisp.autolisp-runtime:*entmake-failure-reason*
-        (:no-type 30)
-        (:missing-group 47)
-        (t 36))))
+BricsCAD 0 for all, except a symbol-table record without a name: 1 (V25 /
+V27, sr-probe.lsp section F, 2026-12-14; AutoCAD unmeasured there, taken as
+a missing group). A dialect without a product follows AutoCAD."
+  (let ((reason clautolisp.autolisp-runtime:*entmake-failure-reason*))
+    (if (%bricscad-product-p)
+        (if (eq reason :table-record-no-name) 1 0)
+        (case reason
+          (:no-type 30)
+          ((:missing-group :table-record-no-name) 47)
+          (t 36)))))
 
 ;;; entmake-subclass-group-order: the products read a group as belonging to
 ;;; the subclass whose marker precedes it. When the marker of an ancestor

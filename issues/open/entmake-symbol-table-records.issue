@@ -55,13 +55,27 @@ ENTLAST does not move; no name, or a name already in the table, is
 refused (nil; ERRNO 47 / 36 under the AutoCAD dialects, 0 under BricsCAD).
 Test: cador entity-api-tests entmake-adds-symbol-table-records.
 
+MEASURED 2026-12-14 on BricsCAD V25.2 fr_FR and V27.1 en_US / fr_FR
+Windows (sr-probe.lsp section F), implemented in clautolisp 2.4.97:
+- a duplicate name: nil, the record unchanged, ERRNO untouched;
+- a record WITHOUT the subclass markers, ((0 . "LAYER") (2 . NAME) ...):
+  accepted as a record, ENTLAST does not move -- the markers are not needed;
+- no name: nil, ERRNO 1 (clautolisp: 1 under BricsCAD; AutoCAD unmeasured,
+  kept at 47 as a missing group);
+- the record's view keeps the groups given, without the 100 markers, and a
+  LAYER made of its name alone gets (62 . 7) and (6 . "Continuous");
+- ENTMAKEX of an LTYPE returns an ename EQ to TBLOBJNAME's; APPID works.
+clautolisp's section F output now equals BricsCAD V27's. A finding on the
+way: BricsCAD never clears ERRNO on success (an ERRNO of 20 survived
+ENTMAKE, TBLSEARCH, OPEN and WRITE-LINE on V25); clautolisp 2.4.97 keeps it
+under the BricsCAD dialects. Test: entmake-table-record-without-markers-
+and-defaults.
+
 Still to do:
-- measure on BricsCAD (pfenny / thalassa; AutoCAD when available): a
-  duplicate name (nil? replaced?), a record WITHOUT the subclass markers
-  (refused, or accepted as a record?), the ERRNO each leaves, and whether
-  the record's view keeps the groups given or the product's defaults;
-- a bare BLOCK_RECORD row (no BLOCK ... ENDBLK run);
-- the portable probe above.
+- AutoCAD: the same measurements (no AutoCAD available on pfenny);
+- the defaults of the other kinds (LTYPE, STYLE, ...) when groups are
+  omitted -- only LAYER's measured;
+- a bare BLOCK_RECORD row (no BLOCK ... ENDBLK run).
 
 Impact: SCHMS drives layer/linetype creation through the (command
 "._LAYER" ...) pipe, not entmake, so this is not on the SCHMS critical
