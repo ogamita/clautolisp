@@ -299,6 +299,14 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *CIRCLE and ARC command-loop parity* (2.5.129). The fixed-arity draw
+  commands now stay active for their own missing input, like LINE:
+  =(command "_CIRCLE")= and =(command "_CIRCLE" c)= prompt for the centre and
+  radius (the radius may be a number or a point on the circle), and
+  =(command "_ARC" p1)= prompts for its other two points -- on the cadgui
+  canvas a click, in a script the next line, and end of input ends the command.
+  Second slice of cadgui-3-2d-parity. See the AutoLISP Spec =command= entry.
+
 - *LINE command-loop parity: the command stays active until RETURN; a nil
   argument is a plain Enter* (2.5.128). =(command "_LINE" p1 p2)= now draws the
   first segment and keeps asking for the next point, like AutoCAD/BricsCAD -- on

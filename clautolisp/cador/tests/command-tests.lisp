@@ -98,6 +98,42 @@
     ;; three points + Close = three segments.
     (is (equal '("LINE" "LINE" "LINE") (%ct-types mock)))))
 
+;;; cadgui-3 slice 3b: the other draw commands share LINE's park-seam
+;;; prompting. CIRCLE (centre, radius) and ARC (three points) are fixed-arity,
+;;; so they prompt a fixed count; end of input ends the command.
+
+(test command-circle-prompts-for-centre-and-radius
+  ;; (command "_CIRCLE") with no args prompts for both.
+  (let ((mock (cador-with-input '("5,5" "3"))))
+    (clautolisp.autolisp-host:host-command mock '("._circle"))
+    (is (equal '("CIRCLE") (%ct-types mock)))))
+
+(test command-circle-prompts-for-the-radius-only
+  ;; The centre is given; the radius is prompted.
+  (let ((mock (cador-with-input '("3"))))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "5,5"))
+    (is (equal '("CIRCLE") (%ct-types mock)))))
+
+(test command-circle-radius-may-be-a-picked-point
+  ;; A point answered to the radius prompt sets the radius to its distance
+  ;; from the centre (here (5,5)->(8,5) = 3), so a CIRCLE is drawn.
+  (let ((mock (cador-with-input '("8,5"))))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "5,5"))
+    (is (equal '("CIRCLE") (%ct-types mock)))))
+
+(test command-circle-no-input-draws-nothing
+  ;; No prompt stream: end of input ends the command, nothing is drawn --
+  ;; non-interactive back-compat (as for LINE).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle"))
+    (is (null (%ct-types mock)))))
+
+(test command-arc-prompts-for-its-three-points
+  ;; (command "_ARC" p1) stays active and prompts for the other two points.
+  (let ((mock (cador-with-input '("1,1" "2,0"))))
+    (clautolisp.autolisp-host:host-command mock '("._arc" "0,0"))
+    (is (equal '("ARC") (%ct-types mock)))))
+
 (test command-quit-requests-host-exit-without-terminating
   ;; QUIT / EXIT fire HOST-REQUEST-EXIT (recorded on the host) and parse the
   ;; leading disposition token; they never terminate the calling thread.

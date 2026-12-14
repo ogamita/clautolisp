@@ -58,8 +58,18 @@ shell) and is independent of the rest of phase 2, so it lands first.
   Supersedes the probe-erroneous nil-cancel recording (see
   deferred-error-catalogue-command). Tests: command-line-no-terminator-*,
   command-nil-argument-is-a-plain-return; headless LINEOPTS.
-- *3b -- the other click-to-draw built-ins* (CIRCLE/ARC/PLINE/RECTANG/...
-  multi-point and option loops) on the same park seam.
+- *3b -- the other click-to-draw built-ins.* IN PROGRESS. The cadgui GUI
+  click-to-draw already exists for every draw primitive (the +cadgui-draw-*-
+  command+ action forms: LINE/CIRCLE/ARC/RECTANG/POLYGON/ELLIPSE/PLINE/SPLINE
+  /... read their points via getpoint). This slice brings the ENGINE
+  command-loop parity (3a's park seam) to the fixed-arity primitives so a
+  scripted/command-line =(command "_CIRCLE" ...)= / =(command "_ARC" ...)= with
+  missing input stays active and prompts: CIRCLE (centre+radius, radius as a
+  number or a point on the circle) and ARC (three points) done in 2.5.129 via
+  %cmd-prompt-point / %cmd-prompt-radius / %cmd-collect-points-upto. Tests:
+  command-circle-*, command-arc-prompts-for-its-three-points. The remaining
+  variable-arity draw commands (PLINE/SOLID/...) extend the same helpers and
+  follow as the engine parity is completed.
 - *3c -- Grips* (hot-grip edit): the grip set, hover, and the edit verbs.
 - *3d -- Object snaps + object-snap tracking + polar/ortho.*
 - *3e -- Dynamic input* (the in-canvas prompt/field near the cursor).

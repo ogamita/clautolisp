@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.10
+#+VERSION: 0.14.11
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -1653,6 +1653,15 @@ channel at all) the run ends gracefully on end-of-input, so a
 non-interactive caller that passes no terminator still draws exactly the
 points it gave. This matches BricsCAD and AutoCAD, with no dialect
 difference.
+
+The fixed-arity draw commands prompt the same way for their own missing
+input (cadgui-3-2d-parity slice 3b): ~CIRCLE~ prompts for the centre then
+the radius, so ~(command "_CIRCLE")~ and ~(command "_CIRCLE" c)~ stay
+active and ask for the rest (the radius may be typed as a number or picked
+as a point on the circle, its distance from the centre); the three-point
+~ARC~ prompts for whichever of its start / mid / end points were not
+supplied. Unlike LINE these read a fixed count rather than until RETURN,
+and the same end-of-input rule applies.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).

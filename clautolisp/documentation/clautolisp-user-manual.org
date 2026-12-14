@@ -2018,6 +2018,14 @@ one segment and stop). This is the ~command~ operator's behaviour and is
 documented in full in the AutoLISP Spec; it is noted here because it governs
 what the cadgui command line does when you feed a draw command points.
 
+The fixed-arity draw commands stay active the same way for their own missing
+input: ~CIRCLE~ prompts for the centre and then the radius (the radius may be
+typed as a number or picked as a point on the circle), and the three-point
+~ARC~ prompts for whichever of its points you did not supply, so
+~(command "_CIRCLE")~, ~(command "_CIRCLE" c)~ and ~(command "_ARC" p1)~ all
+keep asking for the rest. Unlike ~LINE~ they read a fixed count rather than
+until Enter.
+
 The ~CIRCLE~ centre prompt is “Specify center point or [2P/3P]:” and the radius
 prompt is “Specify radius or [Diameter]:”:
 

@@ -220,14 +220,71 @@ passes no terminator still just draws the points it gave."
         (emit prev first-point)))
     tokens))
 
+;;; cadgui-3 slice 3b -- engine command-loop parity for the draw commands
+;;; beyond LINE. The same park seam %cmd-line uses: when a draw command's
+;;; argument tokens do not supply all its input, it stays active and prompts
+;;; for the rest through READ-PROMPT-LINE -- the cadgui canvas parks for a
+;;; click, a script reads its next line, and end of input ends the command
+;;; (so a non-interactive caller that gives exactly the tokens it means still
+;;; works). LINE is variable-arity (read until RETURN); CIRCLE and ARC are
+;;; fixed-arity (read exactly their points), so they prompt a fixed count.
+
+(defun %cmd-prompt-point (host)
+  "Read one point from HOST's prompt stream through the park seam. NIL on
+RETURN, a non-point, or end of input -- the signal that point input stops."
+  (let ((line (read-prompt-line host)))
+    (unless (eq line :eof)
+      (let ((trimmed (string-trim '(#\Space #\Tab #\Return) line)))
+        (unless (string= trimmed "")
+          (parse-coordinate-list trimmed))))))
+
+(defun %cmd-prompt-radius (host center)
+  "Read a circle/arc radius from the park seam: a number is the radius, a
+point is a point on the circle (radius = its distance from CENTER). NIL on
+RETURN, no input, or end of input."
+  (let ((line (read-prompt-line host)))
+    (unless (eq line :eof)
+      (let ((trimmed (string-trim '(#\Space #\Tab #\Return) line)))
+        (unless (string= trimmed "")
+          (or (%command-token-number trimmed)
+              (let ((p (parse-coordinate-list trimmed)))
+                (and p (%vlen (list (- (first p) (first center))
+                                    (- (second p) (second center))))))))))))
+
+(defun %cmd-collect-points-upto (host tokens n)
+  "Collect up to N points: first the leading point TOKENS, then -- if fewer
+than N and HOST has input -- prompt for the rest through the park seam.
+Returns (values POINTS REMAINING-TOKENS)."
+  (let ((points '()))
+    (loop while (and (< (length points) n) (%command-token-point (first tokens)))
+          do (push (%command-token-point (first tokens)) points) (pop tokens))
+    (when host
+      (loop while (< (length points) n)
+            for p = (%cmd-prompt-point host)
+            while p do (push p points)))
+    (values (nreverse points) tokens)))
+
 (defun %cmd-circle (host tokens)
-  "CIRCLE: center point, then radius."
+  "CIRCLE: centre point, then radius. Missing input is prompted for through
+the park seam, so (command \"_CIRCLE\") and (command \"_CIRCLE\" c) stay
+active and ask for the rest like AutoCAD/BricsCAD; end of input ends the
+command. The radius may be a number or a point on the circle (its distance
+from the centre)."
   (let ((center (%command-token-point (first tokens))))
+    (if center
+        (pop tokens)
+        (setf center (%cmd-prompt-point host)))
     (when center
-      (pop tokens)
-      (let ((radius (%command-token-number (first tokens))))
-        (when radius
-          (pop tokens)
+      (let* ((rtok (first tokens))
+             (radius (cond ((%command-token-number rtok) (pop tokens)
+                            (%command-token-number rtok))
+                           ((%command-token-point rtok)
+                            (let ((p (%command-token-point rtok)))
+                              (pop tokens)
+                              (%vlen (list (- (first p) (first center))
+                                           (- (second p) (second center))))))
+                           (t (%cmd-prompt-radius host center)))))
+        (when (and radius (plusp radius))
           (%command-entity host
                            (list (cons 0 "CIRCLE")
                                  (cons 8 (%current-layer-name host))
@@ -700,7 +757,10 @@ forms (End, chord Length, Direction, Radius) degrade to record-only."
            (%arc-from-center host center start (cdddr tokens))
            (cddr tokens))))
     (t
-     (multiple-value-bind (points tokens) (%collect-points tokens)
+     ;; Three-point ARC: start, a point on the arc, end. Missing points are
+     ;; prompted for through the park seam (cadgui-3 slice 3b), so
+     ;; (command "_ARC" p1) stays active and asks for the other two.
+     (multiple-value-bind (points tokens) (%cmd-collect-points-upto host tokens 3)
        (when (= (length points) 3)
          (destructuring-bind (p1 p2 p3) points
            (multiple-value-bind (center radius) (%circumscribe p1 p2 p3)
