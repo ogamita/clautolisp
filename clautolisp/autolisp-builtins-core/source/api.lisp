@@ -136,17 +136,24 @@
                         :condition condition)
          :call-stack (current-autolisp-call-stack)))
 
+(defun %format-error-message (control-string arguments)
+  "CONTROL-STRING applied to ARGUMENTS, reals printed as AutoLISP writes them:
+1.5, not the host's 1.5d0 (AutoLISP reals are double floats, which ~S
+otherwise marks with a d0 under the default *READ-DEFAULT-FLOAT-FORMAT*)."
+  (let ((*read-default-float-format* 'double-float))
+    (apply #'format nil control-string arguments)))
+
 (defun signal-builtin-argument-error (code builtin-name control-string &rest arguments)
   (error (clautolisp.autolisp-runtime:autolisp-runtime-error-class-for-code code)
          :code code
-         :message (apply #'format nil control-string arguments)
+         :message (%format-error-message control-string arguments)
          :details (list* :builtin builtin-name arguments)
          :call-stack (current-autolisp-call-stack)))
 
 (defun signal-builtin-host-error (code builtin-name control-string &rest arguments)
   (error (clautolisp.autolisp-runtime:autolisp-runtime-error-class-for-code code)
          :code code
-         :message (apply #'format nil control-string arguments)
+         :message (%format-error-message control-string arguments)
          :details (list* :builtin builtin-name arguments)
          :call-stack (current-autolisp-call-stack)))
 
@@ -204,6 +211,35 @@ AutoLISP error naming the file, in the engine's words, not the host's."
          :details (list :builtin builtin-name :condition condition)
          :call-stack (current-autolisp-call-stack)))
 
+;;; Soft errors inside *ERROR* (bricscad-error-handler-soft-errors). While the
+;;; *ERROR* handler of a top-level error runs -- and in what it calls, even
+;;; under VL-CATCH-ALL-APPLY -- BricsCAD lets a builtin that rejects its
+;;; arguments return nil, and the handler goes on: argument types of STRCAT,
+;;; STRLEN, STRCASE, SUBSTR, ATOI, ITOA, ASCII, VL-STRING-TRIM, NTH, LENGTH,
+;;; LAST, ASSOC, MEMBER, ABS, SIN, FIX, + - * / <, ENTGET, OPEN, RTOS, an
+;;; unknown SETVAR name. Still fatal there: CAR / CADR (the C..R family),
+;;; division by zero, SQRT of a negative number, an undefined function,
+;;; (error ...). V25.2 fr_FR and V27.1 en_US Windows, identical (soft-lines /
+;;; soft-lines2 probes, 2026-12-14). Argument-count errors are unmeasured and
+;;; stay fatal.
+
+(defun %c-r-builtin-name-p (name)
+  "True for CAR, CDR and the C[AD]+R compositions."
+  (and (<= 3 (length name) 6)
+       (char-equal (char name 0) #\C)
+       (char-equal (char name (1- (length name))) #\R)
+       (every (lambda (c) (member c '(#\A #\D #\a #\d)))
+              (subseq name 1 (1- (length name))))))
+
+(defun %soft-error-in-error-handler-p (builtin-name condition arguments)
+  (and clautolisp.autolisp-runtime:*autolisp-in-error-handler*
+       (%bricscad-product-p)
+       (not (%c-r-builtin-name-p builtin-name))
+       (not (member (autolisp-runtime-error-code condition)
+                    '(:division-by-zero :user-error)))
+       (not (and (member builtin-name '("SQRT" "LOG") :test #'string-equal)
+                 (realp (first arguments))))))
+
 (defun wrap-builtin-function (builtin-name function)
   (multiple-value-bind (min max) (builtin-arity function)
     (lambda (&rest arguments)
@@ -214,7 +250,9 @@ AutoLISP error naming the file, in the engine's words, not the host's."
       (handler-case
           (apply function arguments)
         (autolisp-runtime-error (condition)
-          (error condition))
+          (if (%soft-error-in-error-handler-p builtin-name condition arguments)
+              nil
+              (error condition)))
         (clautolisp.autolisp-reader:source-decoding-error (condition)
           (signal-builtin-source-error builtin-name condition :source-decoding-error))
         (clautolisp.autolisp-reader:protected-lisp-source (condition)
@@ -1230,9 +1268,19 @@ when no debug session is active (the hook declines)."
     (error 'autolisp-termination :kind kind :status effective)))
 
 (defun builtin-exit (&optional (status nil status-supplied-p))
+  ;; Inside *ERROR*, BricsCAD's (exit) returns nil and the handler goes on
+  ;; (bricscad-error-handler-soft-errors, probes Q2 / R5 / T11 / V19).
+  (when (and clautolisp.autolisp-runtime:*autolisp-in-error-handler*
+             (%bricscad-product-p))
+    (return-from builtin-exit nil))
   (%terminate-with-status :exit "EXIT" "(exit status)" status-supplied-p status))
 
 (defun builtin-quit (&optional (status nil status-supplied-p))
+  ;; Inside *ERROR*, BricsCAD's (quit) returns nil and the handler goes on
+  ;; (bricscad-error-handler-soft-errors, probes Q2 / R5 / T11 / V19).
+  (when (and clautolisp.autolisp-runtime:*autolisp-in-error-handler*
+             (%bricscad-product-p))
+    (return-from builtin-quit nil))
   (%terminate-with-status :quit "QUIT" "(quit status)" status-supplied-p status))
 
 ;;; VL-EXIT-WITH-ERROR / VL-EXIT-WITH-VALUE are documented only for the
@@ -2666,6 +2714,14 @@ dividend becomes 2^63, which converts to INT64_MIN."
       (arithmetic-result (ash integer count))))
 
 (defun builtin-strcat (&rest strings)
+  ;; BricsCAD returns a single argument as it is, whatever its type:
+  ;; (strcat nil) nil, (strcat 1) 1, (strcat '(1)) (1); with two or more a
+  ;; non-string is an error. V25.2 / V27.1 Windows, soft-probe.lsp section S
+  ;; (2026-12-14) -- catalogue case 95.
+  (when (and strings (null (rest strings))
+             (not (typep (first strings) 'autolisp-string))
+             (%bricscad-product-p))
+    (return-from builtin-strcat (first strings)))
   (make-autolisp-string
    (apply #'concatenate 'string
           (mapcar (lambda (string)

@@ -3193,6 +3193,11 @@ AutoCAD, empty on BricsCAD)."
   (declare (ignore context))
   (eq :vl-exit-outside-vlx (autolisp-runtime-error-code condition)))
 
+(defvar *autolisp-in-error-handler* nil
+  "True while the *ERROR* handler of a top-level error runs (and what it calls).
+Under the BricsCAD dialects the builtins make some of their errors soft there:
+bricscad-error-handler-soft-errors.")
+
 (defun call-with-autolisp-error-handler (thunk &optional (context (current-evaluation-context)))
   (block handled
     (handler-bind
@@ -3207,11 +3212,12 @@ AutoCAD, empty on BricsCAD)."
              (let ((handler (resolve-autolisp-error-handler context)))
                (when handler
                  (return-from handled
-                   (call-autolisp-function-in-context
-                    handler
-                    context
-                    (make-autolisp-string
-                     (autolisp-runtime-error-message condition))))))))
+                   (let ((*autolisp-in-error-handler* t))
+                     (call-autolisp-function-in-context
+                      handler
+                      context
+                      (make-autolisp-string
+                       (autolisp-runtime-error-message condition)))))))))
          (autolisp-namespace-exit
            (lambda (condition)
              (when (eq :value (autolisp-namespace-exit-kind condition))
@@ -5402,8 +5408,9 @@ on a CAD's command line they end the command, not the application."
              (let ((handler (resolve-autolisp-error-handler context)))
                (return-from handled
                  (if handler
-                     (call-autolisp-function-in-context
-                      handler context (make-autolisp-string "quit / exit abort"))
+                     (let ((*autolisp-in-error-handler* t))
+                       (call-autolisp-function-in-context
+                        handler context (make-autolisp-string "quit / exit abort")))
                      (progn
                        (format *standard-output* "~&; error: quit / exit abort~%")
                        nil)))))))

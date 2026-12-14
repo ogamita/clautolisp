@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.99 / alfe 2.4.99 /
-read-autolisp 2.4.99). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.100 / alfe 2.4.100 /
+read-autolisp 2.4.100). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -329,6 +329,12 @@ LF and LF read as line ends), and clautolisp follows the system (CR LF on
 Windows, LF elsewhere). Under the BricsCAD dialects a caught error, and an
 =open= / =findfile= of a missing file, leave =ERRNO= alone, as in BricsCAD;
 =vl-catch-all-apply= catches a call to an undefined function.
+2.4.100: under the BricsCAD dialects, a builtin that rejects its arguments
+inside =*error*= returns nil and the handler goes on, as in BricsCAD
+(=car=, division by zero, =sqrt= of a negative number, =error= and an
+undefined function still end the handler), and =(exit)= / =(quit)= return
+nil there; =strcat= of a single argument returns it as it is
+(=(strcat 1)= is 1). Error messages print reals as =1.5=, no longer =1.5d0=.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

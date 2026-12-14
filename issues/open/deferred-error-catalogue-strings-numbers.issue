@@ -179,6 +179,8 @@ but the comparison operators (done in 2.4.93):
 | (setvar "SRNOSUCHVAR" 1) | <SETVAR> system variable not available :  <"SRNOSUCHVAR">       | cador has no system variable named ... |
 | undefined function   | bad argument type <#<<FUNCTION> ...>> ; expected <FUNCTION> at [apply] | Undefined AutoLISP function ...  |
 
-(strcat 1) joins case 95 ((strcat nil) -> nil): STRCAT does not reject a
-non-string under BricsCAD; what (strcat 1) returns exactly (1 or "1") is to
-probe with type. ERRNO stayed 0 in every case: done in 2.4.99.
+(strcat 1) joins case 95 ((strcat nil) -> nil): measured the same day, STRCAT
+of ONE argument returns it as it is under BricsCAD ((strcat 1) is the integer
+1); with two or more a non-string is an error. Done for the BricsCAD dialects
+in 2.4.100 (bricscad-error-handler-soft-errors); case 95 is otherwise still
+item 2. ERRNO stayed 0 in every case: done in 2.4.99.

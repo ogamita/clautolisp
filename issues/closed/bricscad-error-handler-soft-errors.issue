@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: bricscad-error-handler-soft-errors -- inside *error*, BricsCAD lets (strcat x nil) return nil and (exit) return; clautolisp aborts the handler
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: divergence
 #+DEPENDS: deferred-error-handler-probe-suite
@@ -45,3 +45,46 @@ clautolisp, every dialect: any error inside *error* aborts the handler.
 
 Probe sources: .vlf-scratch only (Q / R commands, see the table); to be
 added as a probes/sources/*.script-lines suite when the rule is pinned.
+
+* Measured 2026-12-14 (BricsCAD V25.2 fr_FR and V27.1 en_US Windows, identical)
+
+Script lines at the CAD's top level, each an *error* handler called by a
+(/ 1 0) and evaluating one form, logging before and after it
+(.vlf-scratch soft-lines.scr / soft-lines2.scr):
+
+- SOFT (the call returns nil, the handler goes on): the argument errors of
+  STRCAT ("x" nil), STRLEN, STRCASE, SUBSTR, ATOI, ITOA, ASCII,
+  VL-STRING-TRIM, NTH, LENGTH, LAST, ASSOC, MEMBER, ABS, SIN, FIX, + - * /
+  (/ 1 nil), <, ENTGET, OPEN, RTOS, an unknown SETVAR name; also in a defun
+  the handler calls (it goes on too), and under VL-CATCH-ALL-APPLY, which
+  then sees no error ((vl-catch-all-error-p ...) nil). (exit) and (quit)
+  return nil.
+- FATAL (the handler ends there): (car 1), (cadr 1), (/ 1 0), (sqrt -1), an
+  undefined function, (error "x"), (strcat "x" (car 1)). (cdr 1) left no
+  trace (the line after a fatal CAR was not run): taken as CAR.
+- Outside a handler, at the top level, (strcat "x" nil) and (strlen nil) are
+  ordinary errors and the script goes on.
+
+Case 95 re-measured under VL-CATCH-ALL-APPLY (soft-probe.lsp section S):
+STRCAT of ONE argument returns it as it is, whatever its type ((strcat nil)
+nil, (strcat 1) 1, (strcat 1.5) 1.5, (strcat 'a) A, (strcat '(1)) (1));
+with two or more arguments a non-string is an error. That, not a soft error,
+is why (strcat msg nil) looked like "no error" in the catalogue.
+
+* Done in clautolisp 2.4.100
+
+- *AUTOLISP-IN-ERROR-HANDLER* (runtime) is bound while *ERROR* runs.
+- WRAP-BUILTIN-FUNCTION: under the BricsCAD dialects, there, a builtin's
+  error makes it return nil, except the C..R family, :division-by-zero, SQRT
+  / LOG of a real and :user-error (ERROR). An argument-count error stays
+  fatal (unmeasured). EXIT and QUIT return nil there.
+- STRCAT of one argument returns it under the BricsCAD dialects.
+- Error messages print reals as 1.5, not the host's 1.5d0.
+- Probe suite: command P6S in probes/error-processing/probe-error-handler.lsp
+  (script line P6S), the soft forms in sequence; P6B / P6C stay the fatal
+  ones.
+- Tests: soft-error-tests.lisp (5 tests). Spec: *ERROR* and STRCAT
+  Compatibility.
+
+Left: AutoCAD inside *error* beyond P6 / P6B / P6C (P6S on the next AutoCAD
+run); BricsCAD V26 macOS.

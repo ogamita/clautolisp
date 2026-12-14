@@ -5444,6 +5444,13 @@ Erroneous if any argument is not acceptable as a string under host semantics.
 *** Compatibility
 String behavior is subject to the pre-Unicode / post-Unicode split discussed earlier in this chapter.
 
+BricsCAD V25.2 / V27.1 Windows (soft-probe.lsp, 2026-12-14) return a single
+argument as it is, whatever its type: =(strcat nil)= nil, =(strcat 1)= 1,
+=(strcat 1.5)= 1.5, =(strcat 'a)= A, =(strcat '(1))= (1). With two or more
+arguments a non-string is "bad argument type <X> ; expected <STRING> at
+[strcat]". clautolisp does the same under the BricsCAD dialects, since 2.4.100;
+AutoCAD signals ("stringp nil", catalogue case 95).
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -9774,6 +9781,26 @@ V26 (macOS), =probes/error-processing/probe-error-handler.lsp=
 
 *** Compatibility
 Central across AutoCAD-compatible behavior; also documented by BricsCAD.
+
+An error inside the handler: on AutoCAD 2022 it ends the handler (probe P6).
+On BricsCAD V25.2 fr_FR and V27.1 en_US Windows (soft-lines / soft-lines2
+probes, 2026-12-14, identical) most builtin errors are /soft/ there: the
+builtin returns nil and the handler goes on -- the argument errors of STRCAT,
+STRLEN, STRCASE, SUBSTR, ATOI, ITOA, ASCII, VL-STRING-TRIM, NTH, LENGTH,
+LAST, ASSOC, MEMBER, ABS, SIN, FIX, + - * / <, ENTGET, OPEN, RTOS, an
+unknown SETVAR name, also in a function the handler calls and under
+VL-CATCH-ALL-APPLY (which then sees no error); (exit) and (quit) return nil.
+Still fatal there: CAR, CADR, division by zero, SQRT of a negative number,
+an undefined function, ERROR. Outside a handler the same calls are ordinary
+errors. No second call of the handler in any case.
+
+**** clautolisp
+/clautolisp implementation deviation -- not part of the normative
+specification above./ Under the BricsCAD dialects, while *ERROR* runs, a
+builtin's error makes it return nil, except the C..R family, division by
+zero, SQRT / LOG of a real, and ERROR; EXIT and QUIT return nil. An
+argument-count error stays fatal (unmeasured). Every other dialect keeps
+every error fatal. Since 2.4.100.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
