@@ -1138,6 +1138,36 @@
       (is (equal '(:vertex :vertex :move) (mapcar #'first grips)))
       (is (member '(:move 5.0d0 0.0d0) grips :test #'equal)))))
 
+;;; cadgui-3 slice 3c: noun-first selection (CLAL-PICK) + the CLAL-GRIPEDIT
+;;; last-pick fallback that makes a centre MOVE grip editable (the cadgui
+;;; hot-grip gesture feeds the grabbed grip's own coordinates).
+
+(test command-pick-selects-the-entity-at-a-point
+  ;; CLAL-PICK makes the entity at a point the current pick (cador-last-pick),
+  ;; the cadgui noun-first selection; a point hitting nothing clears it.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._clal-pick" "5,0"))
+    (is (not (null (clautolisp.cador:cador-last-pick mock))))    ; the line is picked
+    (clautolisp.autolisp-host:host-command mock '("._clal-pick" "99,99"))
+    (is (null (clautolisp.cador:cador-last-pick mock)))))        ; empty space clears it
+
+(test command-gripedit-centre-grip-uses-the-current-pick
+  ;; A circle's centre is a :MOVE grip that does NOT lie on the outline, so a
+  ;; coordinate pick at the centre finds no entity -- the last-pick fallback uses
+  ;; the already-selected circle (set by CLAL-PICK on the outline) so the centre
+  ;; grip still stretches, moving the whole circle. This is the path the cadgui
+  ;; hot-grip gesture drives for centre grips.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (clautolisp.autolisp-host:host-command mock '("._clal-pick" "5,0"))        ; pick on the outline
+    (clautolisp.autolisp-host:host-command mock '("._clal-gripedit" "0,0" "2,3"))  ; centre grip
+    (let ((data (%ct-last-data mock)))
+      (is (string= "CIRCLE" (autolisp-string-value (%ct-group data 0))))
+      (let ((c (%ct-group data 10)))
+        (is (< (abs (- 2.0d0 (first c))) 1d-6))      ; centre (0,0) -> (2,3)
+        (is (< (abs (- 3.0d0 (second c))) 1d-6))))))
+
 ;;; Keyboard aliases and local command names as COMMAND's command name
 ;;; (deferred-aliases-more-locales item 3). Measured on BricsCAD V27.1.07
 ;;; en_US and V27.1.05 fr_FR (2026-12-13): (command "L" ...), "_L", "._L",

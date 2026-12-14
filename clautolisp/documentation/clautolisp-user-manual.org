@@ -2063,6 +2063,33 @@ exits it accounts for every *modified* drawing:
 
 A session with nothing modified exits immediately.
 
+*Selecting and editing with grips.* With no command running, the cadgui
+canvas supports noun-first (pick-first) selection and hot-grip editing, as
+AutoCAD and BricsCAD do:
+
+- *Click an object* to select it: its grips appear as small blue handles --
+  a square at each line/polyline vertex and at a move point (a midpoint, a
+  circle or text insertion), a diamond at each circle/arc quadrant (a radius
+  grip), a triangle at each polyline edge midpoint. Clicking empty space
+  clears the selection.
+- *Hover* over a grip and it turns warm orange (the "hot" grip under the
+  cursor).
+- *Drag a grip* -- press on it, move, release -- to stretch the object: a
+  vertex grip relocates that point, a move grip translates the whole object,
+  a radius grip resets a circle/arc radius, a polyline edge grip shifts that
+  segment. A dashed line rubber-bands from the grabbed grip to the cursor
+  while you drag; press /Escape/ to abandon the drag (the grip snaps back).
+
+A centre move grip (a circle's centre, a text insertion) does not lie on the
+object's outline, so it is still editable because the object is already the
+current selection -- the drag uses it directly. Under the hood the gesture
+runs two clautolisp commands, so the same edits are scriptable:
+~(command "CLAL-PICK" PT)~ makes the object at ~PT~ the current selection (a
+point hitting nothing clears it), and
+~(command "CLAL-GRIPEDIT" GRIP-PT DEST)~ stretches the grip nearest ~GRIP-PT~
+to ~DEST~ (falling back to the current selection when ~GRIP-PT~ is not on any
+object's outline). These are clautolisp extensions with no vendor counterpart.
+
 ** Interactive user input (~get*~ functions)
 AutoCAD and BricsCAD gather the answers to the interactive input
 functions — ~getstring~, ~getint~, ~getreal~, ~getpoint~, ~getcorner~,

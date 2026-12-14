@@ -151,7 +151,14 @@ ENTSEL pick to the destination (see the file header)."
       (if (%entsel-token-p (first tokens))
           (%entsel-entity host (first tokens))
           (let ((p (%command-token-point (first tokens))))
-            (values (and p (%pick-entity host p)) p)))
+            ;; A coordinate pick: the entity under P, or -- when P hits nothing
+            ;; on an entity's outline -- the current pick (cador-last-pick). The
+            ;; fallback is what makes the cadgui hot-grip gesture work for a grip
+            ;; that does not lie on the outline (a circle or text MOVE grip at the
+            ;; centre): the shell feeds the grabbed grip's own coordinates and the
+            ;; already-selected entity is used. %grip-nearest then picks the grip
+            ;; at P on that entity.
+            (values (and p (or (%pick-entity host p) (cador-last-pick host))) p)))
     (when (and entity pick)
       (pop tokens)
       (let ((dest (%command-token-point (first tokens))))
@@ -162,3 +169,17 @@ ENTSEL pick to the destination (see the file header)."
   tokens)
 
 (define-cador-command "CLAL-GRIPEDIT" '%cmd-gripedit)
+
+(defun %cmd-pick (host tokens)
+  "CLAL-PICK <point>: make the entity at <point> the current pick
+\(cador-last-pick) -- the cadgui canvas's noun-first (pick-first) selection, so
+a click in the idle drawing selects the entity under it and its grips show. A
+point that hits no entity clears the pick (an empty-space click deselects, as
+the vendors do). Returns the unconsumed tokens."
+  (let ((point (%command-token-point (first tokens))))
+    (when point
+      (pop tokens)
+      (setf (cador-last-pick host) (%pick-entity host point))))
+  tokens)
+
+(define-cador-command "CLAL-PICK" '%cmd-pick)

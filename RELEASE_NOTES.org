@@ -299,6 +299,17 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Interactive grips in the cadgui canvas* (2.5.130). With no command
+  running you can now select an object by clicking it (noun-first /
+  pick-first: its grips appear; an empty click clears the selection), hover
+  a grip (it turns hot), and drag a grip to stretch the object -- a vertex,
+  move, radius, or polyline-edge grip, with a rubber-band to the cursor and
+  /Escape/ to abandon. A centre move grip (circle centre, text insertion)
+  edits too, via the current selection. Scriptable through the new
+  ~CLAL-PICK~ and ~CLAL-GRIPEDIT~ (now with a current-selection fallback)
+  commands. Slice 3c of cadgui-3-2d-parity. See the user manual,
+  /The cadgui GUI host/.
+
 - *CIRCLE and ARC command-loop parity* (2.5.129). The fixed-arity draw
   commands now stay active for their own missing input, like LINE:
   =(command "_CIRCLE")= and =(command "_CIRCLE" c)= prompt for the centre and

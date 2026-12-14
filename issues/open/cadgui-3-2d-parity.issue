@@ -71,6 +71,20 @@ shell) and is independent of the rest of phase 2, so it lands first.
   variable-arity draw commands (PLINE/SOLID/...) extend the same helpers and
   follow as the engine parity is completed.
 - *3c -- Grips* (hot-grip edit): the grip set, hover, and the edit verbs.
+  IN PROGRESS (2.5.130). The grip ENGINE already existed (command-grip.lisp:
+  entity-grip-points / %grip-nearest / %apply-grip / CLAL-GRIPEDIT). This slice
+  adds the interactive cadgui UX in the MDI canvas: noun-first (pick-first)
+  selection on an idle click (new CLAL-PICK command), grip hover highlight
+  (hot grip warms), and a press-grab / drag / release-to-stretch gesture with a
+  rubber-band to the cursor and Escape to abandon. CLAL-GRIPEDIT gained a
+  current-selection fallback so a centre MOVE grip (not on the outline) edits
+  too. Both the pick and the edit route through the command-line submit path so
+  they run on the document thread and auto-publish. Tests:
+  command-pick-selects-the-entity-at-a-point,
+  command-gripedit-centre-grip-uses-the-current-pick; headless CADGUI_MDI_GRIP.
+  Remaining for a later pass: multi-entity grip selection, grip menus/options,
+  and extending hot-grips to the single-document shell (MDI is the shipping
+  front-end).
 - *3d -- Object snaps + object-snap tracking + polar/ortho.*
 - *3e -- Dynamic input* (the in-canvas prompt/field near the cursor).
 - *3f -- Selection* : all modes (window/crossing/fence/wpolygon/previous/

@@ -517,13 +517,17 @@ static void paintPreview(QPainter &g, const View &view, const PreviewSpec &pv,
 // a square for VERTEX / MOVE, a diamond for RADIUS -- in the unselected-grip
 // colour. Device-space markers (a constant screen size, like the vendors), so they
 // do not scale with zoom.
-static void paintGrips(QPainter &g, const View &view, const std::vector<Grip> &grips) {
+static void paintGrips(QPainter &g, const View &view, const std::vector<Grip> &grips,
+                       int hot = -1) {
     if (grips.empty()) return;
     const double h = 3.5;                      // half marker size, px
-    QColor fill(90, 150, 255);                 // AutoCAD-ish unselected grip blue
-    g.setPen(QPen(QColor(225, 235, 255), 1.0));
-    g.setBrush(fill);
-    for (const Grip &gp : grips) {
+    const QColor cold(90, 150, 255);           // AutoCAD-ish unselected grip blue
+    const QColor warm(255, 120, 70);           // the hovered/grabbed (hot) grip -- warm orange
+    for (int i = 0; i < (int)grips.size(); ++i) {
+        const Grip &gp = grips[i];
+        bool isHot = (i == hot);
+        g.setPen(QPen(isHot ? QColor(255, 235, 215) : QColor(225, 235, 255), isHot ? 1.5 : 1.0));
+        g.setBrush(isHot ? warm : cold);
         QPointF d = view.toDev(gp.x, gp.y);
         if (gp.role == "RADIUS") {             // diamond
             QPointF pts[4] = { QPointF(d.x(), d.y() - h - 1), QPointF(d.x() + h + 1, d.y()),
@@ -1739,6 +1743,52 @@ public:
             update();
         }
     }
+    // --- interactive grips (cadgui-3 slice 3c) -------------------------------
+    // This document's current grips (the pick's handles), read under the lock --
+    // the same list paintEvent draws.
+    std::vector<Grip> docGrips() const {
+        std::vector<Grip> g;
+        if (idx >= 0 && idx < (int)g_mdidocs.size() && g_mdidocs[idx]) {
+            std::lock_guard<std::mutex> lk(g_mdidocs[idx]->mutex);
+            g = g_mdidocs[idx]->grips;
+        }
+        return g;
+    }
+    // Index of the grip within the pick aperture of device point D, or -1.
+    int gripAtDev(const std::vector<Grip> &grips, QPointF d) const {
+        const double r = 6.0;                        // aperture, device px
+        for (int i = 0; i < (int)grips.size(); ++i) {
+            QPointF gd = view.toDev(grips[i].x, grips[i].y);
+            if (std::hypot(gd.x() - d.x(), gd.y() - d.y()) <= r) return i;
+        }
+        return -1;
+    }
+    // Submit a command line to THIS document -- the same path as typing it and
+    // pressing Enter (DocWindow's returnPressed -> postDocEvalCommand), so it runs
+    // on the document thread and the after-command publish refreshes the view.
+    void feedCommandLine(const char *form) {
+        if (!commandEdit) return;
+        commandEdit->setText(QString::fromUtf8(form));
+        emit commandEdit->returnPressed();
+    }
+    // Noun-first selection: pick the entity at (WX,WY) so its grips show (or clear
+    // the pick when the click hits nothing). CLAL-PICK runs on the document thread.
+    void pickFirstAt(double wx, double wy) {
+        char form[160];
+        std::snprintf(form, sizeof form,
+                      "(command \"CLAL-PICK\" \"%.10g,%.10g\")", wx, wy);
+        feedCommandLine(form);
+    }
+    // Apply the grabbed grip (its world position GX,GY) to destination DX,DY.
+    // CLAL-GRIPEDIT finds the grip nearest GX,GY on the current pick and stretches
+    // it (the last-pick fallback makes a centre MOVE grip work too).
+    void applyGripEdit(double gx, double gy, double dx, double dy) {
+        char form[256];
+        std::snprintf(form, sizeof form,
+                      "(command \"CLAL-GRIPEDIT\" \"%.10g,%.10g\" \"%.10g,%.10g\")",
+                      gx, gy, dx, dy);
+        feedCommandLine(form);
+    }
 protected:
     void mousePressEvent(QMouseEvent *e) override {
         if (e->button() == Qt::LeftButton) {
@@ -1754,7 +1804,18 @@ protected:
             // unconditional feed would be read as a command line (the
             // printed coordinates ran as a form).  Ignore it there.
             if (!doc_wants_point(idx)) {
-                gui_log(std::string(buf) + " -- ignored (no point requested)");
+                // Idle (no command running): hot-grip grab, else noun-first pick.
+                std::vector<Grip> grips = docGrips();
+                int hit = gripAtDev(grips, e->position());
+                if (hit >= 0) {                  // grab the grip under the cursor
+                    gripDragging = true; hotGrip = hit;
+                    grabGx = grips[hit].x; grabGy = grips[hit].y;
+                    gui_log(std::string(buf) + " -- grip grab");
+                    update();
+                    return;
+                }
+                gui_log(std::string(buf) + " -- pick-first select");
+                pickFirstAt(w.x(), w.y());       // select the entity here (or clear)
                 return;
             }
             if (doc_wants_select(idx)) {         // object-selection: begin a gesture
@@ -1778,6 +1839,10 @@ protected:
     }
     void mouseMoveEvent(QMouseEvent *e) override {
         cursorDev = e->position();
+        // Idle hover: highlight the grip under the cursor (nothing else active).
+        // While grabbing, cursorDev alone drives the rubber-band (painted below).
+        if (!gripDragging && !selPressed && !panning && !doc_wants_point(idx))
+            hotGrip = gripAtDev(docGrips(), cursorDev);
         if (selPressed) {                        // track the rubber-band box
             selCurDev = e->position();
             if ((selCurDev - selPressDev).manhattanLength() > 3) selDragging = true;
@@ -1788,6 +1853,13 @@ protected:
     }
     void mouseReleaseEvent(QMouseEvent *e) override {
         if (e->button() == Qt::MiddleButton) panning = false;
+        else if (e->button() == Qt::LeftButton && gripDragging) {
+            // Drop the grabbed grip at the release point -> stretch it there.
+            gripDragging = false;
+            QPointF d = view.toWorld(e->position().x(), e->position().y());
+            applyGripEdit(grabGx, grabGy, d.x(), d.y());
+            hotGrip = -1; update();
+        }
         else if (e->button() == Qt::LeftButton && selPressed) {
             selPressed = false;
             selCurDev = e->position();            // the release point is the box's final corner
@@ -1800,6 +1872,12 @@ protected:
         view.zoomAt(e->position(), (e->angleDelta().y() > 0) ? 1.15 : 1.0/1.15); update();
     }
     void keyPressEvent(QKeyEvent *e) override {
+        // Escape abandons an in-progress grip drag (the grip snaps back), with no
+        // command running to cancel -- handled before the awaiting-read path.
+        if (e->key() == Qt::Key_Escape && gripDragging) {
+            gripDragging = false; hotGrip = -1; update();
+            return;
+        }
         // Enter/Escape while this document is awaiting input ends the current read
         // with an empty line: the variable-point LINE chain terminates, and the
         // object-selection loop (:string) closes its selection.
@@ -1863,7 +1941,14 @@ protected:
                 else if (poly.size()==1) g.drawPoint(poly.first());
             }
         }
-        paintGrips(g, view, grips);                  // the selection's grips (B3)
+        // The selection's grips (B3), with the hovered/grabbed one hot (slice 3c).
+        paintGrips(g, view, grips, (hotGrip < (int)grips.size()) ? hotGrip : -1);
+        if (gripDragging) {                          // live grip-drag rubber-band
+            g.setPen(QPen(QColor(255, 210, 90), 1.0, Qt::DashLine));
+            g.drawLine(view.toDev(grabGx, grabGy), cursorDev);
+            g.setPen(QColor(255, 210, 90));
+            g.drawEllipse(cursorDev, 3.0, 3.0);
+        }
         if (idx >= 0 && idx < 16 && g_docAwait[idx].load() && g_docInCommand[idx].load()) {
             // Crosshair ONLY while a command is mid-run and awaiting input (a
             // getpoint), NOT at the top-level command prompt -- both park on the
@@ -1913,6 +1998,13 @@ private:
     // Polygon/fence lasso state: vertices accumulated (world), fence vs polygon.
     bool lassoActive = false, lassoFence = false;
     QVector<QPointF> selPolyWorld;
+    // Interactive-grip state (slice 3c): HOTGRIP is the grip under the cursor in
+    // idle (hover highlight), -1 for none; GRIPDRAGGING is true while a grabbed
+    // grip is being dragged; GRABG{X,Y} is that grip's world position (the pick
+    // CLAL-GRIPEDIT is fed on release).
+    int hotGrip = -1;
+    bool gripDragging = false;
+    double grabGx = 0.0, grabGy = 0.0;
 };
 
 class DocWindow : public QWidget {
@@ -2584,12 +2676,14 @@ static int run_mdi_live(const std::string &grabPrefix) {
     // arrives (no reliance on input queueing).
     //
     // It also sends REAL mouse presses through MdiCanvas::mousePressEvent (not
-    // feedPoint): one on doc A while it is idle at its command prompt, which
-    // must be IGNORED (cadgui-mdi-click-at-prompt-runs-as-command -- it used to
-    // be read as a command line and evaluated), and the two points of doc B's
-    // second LINE, which must be ACCEPTED. Asserts 2 prims in each window and
-    // exactly one publish per real command (2 per document): a stray click run
-    // as a command shows up as an extra publish.
+    // feedPoint): one on doc A while it is idle at its command prompt, and the
+    // two points of doc B's second LINE, which must be ACCEPTED as points. The
+    // idle click is now a NOUN-FIRST (pick-first) selection (slice 3c): it runs a
+    // controlled CLAL-PICK -- NOT the printed coordinates evaluated as a form, the
+    // original cadgui-mdi-click-at-prompt-runs-as-command bug. On empty doc A it
+    // selects nothing (draws nothing: primsA stays 2) but is itself a command, so
+    // it adds exactly ONE publish -> publishesA = 3 (pick + two LINEs), while
+    // doc B's in-command clicks add no command -> publishesB = 2.
     if (std::getenv("CADGUI_MDI_REPEAT")) {
         static int s = 0;
         QTimer t;
@@ -2624,7 +2718,7 @@ static int run_mdi_live(const std::string &grabPrefix) {
                   { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); pa = g_mdidocs[0]->prims.size(); }
                   { std::lock_guard<std::mutex> g(g_mdidocs[1]->mutex); pb = g_mdidocs[1]->prims.size(); }
                   int na = g_docPublishes[0].load(), nb = g_docPublishes[1].load();
-                  bool pass = (pa == 2 && pb == 2 && na == 2 && nb == 2);
+                  bool pass = (pa == 2 && pb == 2 && na == 3 && nb == 2);
                   std::fprintf(stderr,
                       "cadgui-shell: --mdi repeat primsA=%zu primsB=%zu publishesA=%d publishesB=%d => %s\n",
                       pa, pb, na, nb, pass ? "PASS" : "FAIL");
@@ -2989,6 +3083,77 @@ static int run_mdi_live(const std::string &grabPrefix) {
                       "cadgui-shell: --mdi boxsel primsA=%zu (want 0) => %s\n",
                       pa, pass ? "PASS" : "FAIL");
                   _exit(pass ? 0 : 1);
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
+    // Headless interactive-grip self-test (CADGUI_MDI_GRIP, slice 3c): draw a line
+    // (0,0)-(10,0), click it (idle pick-first -> CLAL-PICK selects it, its grips
+    // appear), then GRAB the (10,0) vertex grip and drag it to (10,5) -- a real
+    // press-on-grip / move / release gesture through MdiCanvas. The drop feeds
+    // CLAL-GRIPEDIT, which stretches that vertex, so the line's end point moves to
+    // (10,5). Exercises the C++ hot-grip path (gripAtDev grab -> applyGripEdit) and
+    // the CLAL-PICK / CLAL-GRIPEDIT engine commands end to end.
+    if (std::getenv("CADGUI_MDI_GRIP")) {
+        static int s = 0;
+        QTimer t;
+        auto line = [](int w) {
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint) \"\")");
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        auto clickAt = [](int w, QPointF d) {              // a plain idle click (pick-first)
+            QWidget *c = g_mdiwins[w]->canvas;
+            QMouseEvent pr(QEvent::MouseButtonPress, d, c->mapToGlobal(d.toPoint()),
+                           Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(c, &pr);
+            QMouseEvent rl(QEvent::MouseButtonRelease, d, c->mapToGlobal(d.toPoint()),
+                           Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(c, &rl);
+        };
+        auto gripDrag = [](int w, QPointF from, QPointF to) { // press-on-grip, move, release
+            QWidget *c = g_mdiwins[w]->canvas;
+            QPointF mid((from.x()+to.x())/2, (from.y()+to.y())/2);
+            QMouseEvent pr(QEvent::MouseButtonPress, from, c->mapToGlobal(from.toPoint()),
+                           Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(c, &pr);
+            QMouseEvent mv(QEvent::MouseMove, mid, c->mapToGlobal(mid.toPoint()),
+                           Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(c, &mv);
+            QMouseEvent rl(QEvent::MouseButtonRelease, to, c->mapToGlobal(to.toPoint()),
+                           Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(c, &rl);
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            MdiCanvas *cv = g_mdiwins[0]->canvas;
+            switch (s++) {
+              case 1:  line(0); break;
+              case 3:  cv->feedPoint(0, 0); break;
+              case 5:  cv->feedPoint(10, 0); break;        // line (0,0)-(10,0); doc returns idle
+              case 8:  cv->ensureViewInit();               // stable world<->device mapping
+                       clickAt(0, cv->view.toDev(5, 0)); break;   // pick-first: select the line
+              case 14: {                                   // grab the (10,0) vertex grip, drag to (10,5)
+                  size_t ng;
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); ng = g_mdidocs[0]->grips.size(); }
+                  if (ng == 0) { std::fprintf(stderr,
+                      "cadgui-shell: --mdi grip: no grips after pick-first => FAIL\n"); _exit(1); }
+                  gripDrag(0, cv->view.toDev(10, 0), cv->view.toDev(10, 5)); break;
+              }
+              case 20: {                                   // the end point must now be near (10,5)
+                  std::vector<Prim> prims;
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); prims = g_mdidocs[0]->prims; }
+                  bool moved = false;
+                  for (const Prim &pr : prims)
+                      for (size_t i = 0; i + 1 < pr.pts.size(); i += 2)
+                          if (std::abs(pr.pts[i] - 10.0) < 0.5 && std::abs(pr.pts[i+1] - 5.0) < 0.5)
+                              moved = true;
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi grip: endpoint moved to (10,5)=%d => %s\n",
+                      (int)moved, moved ? "PASS" : "FAIL");
+                  _exit(moved ? 0 : 1);
               }
               default: break;
             }
