@@ -3164,6 +3164,49 @@ static int run_mdi_live(const std::string &grabPrefix) {
         return app.exec();
     }
 
+    // Headless typed-keyword selection self-test (CADGUI_MDI_SELALL, slice 3f):
+    // draw two lines in doc A, run ERASE (opening the object-selection loop), then
+    // feed the typed keyword "ALL" + Enter. ALL maps to ssget "_X" and selects
+    // every entity, so both lines are erased. Exercises the +cadgui-select-body+
+    // ALL branch end to end.
+    if (std::getenv("CADGUI_MDI_SELALL")) {
+        static int s = 0;
+        QTimer t;
+        auto line = [](int w) {
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint) \"\")");
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            MdiCanvas *cv = g_mdiwins[0]->canvas;
+            switch (s++) {
+              case 1:  line(0); break;
+              case 3:  cv->feedPoint(0, 0); break;
+              case 5:  cv->feedPoint(1, 0); break;             // line 1: (0,0)-(1,0)
+              case 7:  line(0); break;
+              case 9:  cv->feedPoint(0, 2); break;
+              case 11: cv->feedPoint(1, 2); break;             // line 2: (0,2)-(1,2)
+              case 13:
+                  g_docInCommand[0].store(true);               // as postDocAction(":erase") does
+                  eval_str("(clautolisp.cadgui:cadgui-workspace-invoke-action "
+                           "*mdi-ws* (aref *mdi-docs* 0) :erase)"); break;   // parks on select
+              case 16: cv->feedLine("ALL"); break;             // typed keyword: select all
+              case 18: cv->feedLine(""); break;                // close the selection
+              case 24: {
+                  size_t pa;
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); pa = g_mdidocs[0]->prims.size(); }
+                  bool pass = (pa == 0);                       // ALL erased both lines
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi selall primsA=%zu (want 0) => %s\n",
+                      pa, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
     // Headless box-selection self-test (CADGUI_MDI_BOXSEL): draw two short lines in
     // doc A, run ERASE (which opens the interactive object-selection loop), then
     // inject a REAL rubber-band drag over the whole view -- press left, move,

@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.11
+#+VERSION: 0.14.12
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67138,14 +67138,26 @@ The selection-method sublanguage should later be given its own dedicated specifi
 - Status: documented in role and partially in detail; exhaustive selection-mode semantics still to be expanded.
 
 *** clautolisp
-clautolisp is a headless (model-only) engine. It implements the
-*non-interactive whole-database scan* fully, and treats every
-interactive/graphical selection method as out of scope:
+clautolisp is a headless (model-only) engine, but it implements every
+selection method whose inputs can be *supplied programmatically* — only
+the live pointer pick needs a cursor it does not have:
 
-- Supported: ~(ssget "X" [filter])~ and ~(ssget "_X" [filter])~ — the
-  scan over the active in-memory drawing. Only *graphical* entities are
+- Whole-database scan: ~(ssget "X" [filter])~ and ~(ssget "_X" [filter])~
+  over the active in-memory drawing. Only *graphical* entities are
   returned; dictionaries, xrecords and other non-graphical objects are
   never selected (matching the vendor).
+- Geometric methods, over coordinates passed in the call (no pointer
+  needed, so a headless engine runs them): ~_W~/~_C~ window / crossing
+  over the two rectangle corners; ~_F~ fence, ~_WP~ window-polygon and
+  ~_CP~ crossing-polygon over a supplied point list. Window takes entities
+  wholly inside; crossing takes inside-or-crossing; the polygon variants
+  likewise over the closed polygon; fence takes entities the open polyline
+  crosses.
+- ~_L~ (Last) — the newest graphical model-space entity still present —
+  and ~_P~ (Previous) — the set the last selection built; Previous is not
+  consumed on read. Both honour a filter.
+- The implied (pickfirst) set ~_I~, the read side of ~sssetfirst~, consumed
+  on read; gated by ~PICKFIRST~.
 - Full filter grammar: attribute tests on any group code; string values
   match by the WCMATCH wildcard grammar and comma-alternation (so a
   comma-joined layer list in group 8 matches any listed layer); the
@@ -67155,12 +67167,14 @@ interactive/graphical selection method as out of scope:
   (~<AND>/<OR>/<NOT>/<XOR>~) operators. Top-level tests combine with
   AND. A malformed operator tail degrades to a partial match rather
   than signalling.
-- Out of scope (fail *cleanly*, never crash): the interactive/graphical
-  methods — no method ((ssget) point pick), ~_C _I _W _CP _WP _F L P A~
-  and the grip/highlight paths (~ssgetfirst~/~sssetfirst~). A call that
-  needs one signals a catchable AutoLISP error (:host-not-supported /
-  :unsupported-ssget-mode), so guarded code (~vl-catch-all-apply~,
-  ~*error*~) recovers exactly as on a headless engine.
+- Out of scope (fail *cleanly*, never crash): the bare interactive pick
+  ~(ssget)~ with no method and no supplied geometry — a cursor the headless
+  engine has no way to provide — signals a catchable
+  :host-unavailable-headless; an unknown method string signals
+  :unsupported-ssget-mode. Guarded code (~vl-catch-all-apply~, ~*error*~)
+  recovers exactly as on a headless engine. (The cadgui GUI host does drive
+  the interactive methods, feeding the coordinates / the pick to these same
+  programmatic paths.)
 - Enumeration order across engines is *not* contractual — assert
   semantic set membership and data, never raw order.
 

@@ -124,6 +124,30 @@ shell) and is independent of the rest of phase 2, so it lands first.
   single-document shell.
 - *3f -- Selection* : all modes (window/crossing/fence/wpolygon/previous/
   last/all), grip select, quick-select.
+  IN PROGRESS (2.5.133). The window/crossing/fence/wpolygon/cpolygon modes
+  and the implied (pickfirst) set were already in the cador ssget engine
+  (selection-api.lisp) and driven from the canvas via +cadgui-select-body+
+  (click = pick, drag box = window/crossing, lasso = fence/polygon). This
+  slice adds the two missing standard modes to the engine: ssget "_L" (Last
+  -- the newest graphical main-space entity still present) and ssget "_P"
+  (Previous -- the set the last selection built, re-filtered to the entities
+  still present, NOT consumed and NOT re-stored on read). A new
+  doc-session-previous-pickset slot (model.lisp) is populated by a shared
+  %ss-finish finisher through which every result-producing branch now routes
+  (register + record-as-previous + pickset->ap). In the canvas, typed
+  keywords ALL (-> ssget "_X") and L (-> ssget "_L") are recognised in the
+  select body, matched case-insensitively via strcase so they do not collide
+  with the W/C/P/F/WP/CP gesture tokens the shell feeds. The stale
+  "only X is supported; every interactive method is out of scope" clautolisp
+  deviation note in the ssget spec entry is corrected to describe the modes
+  cador actually implements. Tests: cador ssget-last / ssget-previous unit
+  tests; headless CADGUI_MDI_SELALL (type ALL at an ERASE selection, assert
+  both entities erased). The spec #+VERSION moves to 0.14.12. Deferred tail:
+  the typed Previous keyword in the canvas (the shell already uses "P" for a
+  single pick, so exposing ssget "_P" at the prompt needs that token
+  de-collided -- the engine ssget "_P" itself is live); the Add / Remove /
+  Undo selection sub-modes; QSELECT (quick-select by property); and
+  grip-based selection -- filed as deferred-cadgui-selection-submodes.issue.
 - *3g -- Fidelity I* : text (SHX + TTF glyphs), hatch fill, linetypes +
   lineweights, TrueColor.
 - *3h -- Dimensioning* : the associative dimensioning engine, tables, fields,

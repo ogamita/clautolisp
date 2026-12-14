@@ -299,6 +299,16 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *More selection methods* (2.5.133). The ~ssget~ engine now implements
+  ~"_L"~ (Last -- the newest entity) and ~"_P"~ (Previous -- the set the
+  last selection built, not consumed on read), both honouring a filter, so
+  AutoLISP code and the editing commands can use them. In the cadgui canvas
+  you can type ~ALL~ (select everything) or ~L~ (select the last object) at
+  an object-selection prompt. Typed ~Previous~, the Add/Remove/Undo
+  sub-modes, QSELECT and grip-selection remain planned steps. Slice 3f of
+  cadgui-3-2d-parity. See the user manual, /The cadgui GUI host/, and the
+  AutoLISP Spec =ssget= entry.
+
 - *Dynamic input in the cadgui canvas* (2.5.132). While a command is
   asking for a point, a prompt box now floats next to the cursor and echoes
   what you type on the command line, so your attention stays at the drawing.

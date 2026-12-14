@@ -272,11 +272,37 @@ exactly two."
     (is (eq t signalled))))
 
 (test ssget-with-unsupported-mode-signals
+  ;; "ZZ" is not a mode cador implements (it was "L" before Last/Previous landed).
   (let ((mock (make-cador)))
-    (handler-case (host-ssget mock nil :mode (clautolisp.autolisp-runtime:make-autolisp-string "L"))
+    (handler-case (host-ssget mock nil :mode (clautolisp.autolisp-runtime:make-autolisp-string "ZZ"))
       (autolisp-runtime-error (condition)
         (is (eq :unsupported-ssget-mode
                 (autolisp-runtime-error-code condition)))))))
+
+;;; ssget "_L" (Last) and "_P" (Previous) -- ssget-previous-and-last (slice 3f)
+
+(test ssget-last-selects-the-newest-entity
+  (let ((mock (make-cador)))
+    (seed-three-lines mock)
+    (let ((set (host-ssget mock nil :mode (al-mode "_L"))))
+      (is (eql 1 (host-sslength mock set)))
+      (is (host-ssmemb mock set (host-entlast mock))))))
+
+(test ssget-previous-returns-the-last-selection-set
+  ;; seed-three-lines makes two LINEs and one CIRCLE (three entities).
+  (let ((mock (make-cador)))
+    (seed-three-lines mock)
+    ;; nothing selected yet -> Previous is nil
+    (is (null (host-ssget mock nil :mode (al-mode "_P"))))
+    ;; select all three; that becomes the previous set
+    (host-ssget mock nil :mode (al-mode "X"))
+    (is (eql 3 (host-sslength mock (host-ssget mock nil :mode (al-mode "_P")))))
+    ;; reading Previous does not consume it -- a second read returns it again
+    (is (eql 3 (host-sslength mock (host-ssget mock nil :mode (al-mode "_P")))))
+    ;; a filter narrows the returned set (two of the three are LINEs) without
+    ;; changing the stored previous
+    (is (eql 2 (host-sslength mock (host-ssget mock '((0 . "LINE")) :mode (al-mode "_P")))))
+    (is (eql 3 (host-sslength mock (host-ssget mock nil :mode (al-mode "_P")))))))
 
 ;;; ssget filter grammar: -4 relational / logical, -3 xdata ---------
 

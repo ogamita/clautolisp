@@ -530,7 +530,15 @@ available by typing the command directly).")
 ;;   "F"/"WP"/"CP" then N points, Enter -> ssget fence / window-polygon /
 ;;                                     crossing-polygon over a polyline the user
 ;;                                     clicks out (a lasso; Enter ends the vertices)
-;; Each gesture's members are unioned into SS. The leading discriminator is read
+;;   "ALL" (typed)  -> ssget "_X": every graphical model-space entity
+;;   "L"   (typed)  -> ssget "_L": the last (newest) entity
+;; Each gesture's members are unioned into SS. ALL and L are typed KEYWORDS (the
+;; shell never sends them as gesture tokens), matched case-insensitively via
+;; strcase, so they do not collide with the W/C/P/F/WP/CP gesture discriminators.
+;; (Typed "Previous" is deferred: the shell already uses "P" for a single pick,
+;; so exposing ssget "_P" in this loop needs that token de-collided -- see slice
+;; 3f's deferred tail. The engine ssget "_P"/"_L" modes themselves are live.)
+;; The leading discriminator is read
 ;; with getstring (cador binds *CADOR-READ-INPUT-KIND* :STRING, which the shell
 ;; reads to know it must feed a gesture, not a plain point). The polygon/fence
 ;; gesture then reads points with getpoint until one comes back nil (the shell
@@ -540,7 +548,7 @@ available by typing the command directly).")
 ;; driveability self-drive (which feeds nothing) terminates record-only.
 ;; This is the ONE source of truth for both shells and the headless tests.
 (defparameter +cadgui-select-body+
-  "(progn (setq ss (ssadd)) (setq k (getstring)) (while (and k (> (strlen k) 0)) (cond ((= k \"P\") (setq e (entsel)) (if e (setq ss (ssadd (car e) ss)))) ((or (= k \"F\") (= k \"WP\") (= k \"CP\")) (setq pl nil) (setq p (getpoint)) (while p (setq pl (cons p pl)) (setq p (getpoint))) (setq g (ssget (strcat \"_\" k) (reverse pl))) (if g (progn (setq i 0) (while (< i (sslength g)) (setq ss (ssadd (ssname g i) ss)) (setq i (1+ i)))))) (t (setq g (ssget (strcat \"_\" k) (getpoint) (getpoint))) (if g (progn (setq i 0) (while (< i (sslength g)) (setq ss (ssadd (ssname g i) ss)) (setq i (1+ i))))))) (setq k (getstring))))"
+  "(progn (setq ss (ssadd)) (setq k (getstring)) (while (and k (> (strlen k) 0)) (cond ((= k \"P\") (setq e (entsel)) (if e (setq ss (ssadd (car e) ss)))) ((= (strcase k) \"ALL\") (setq g (ssget \"_X\")) (if g (progn (setq i 0) (while (< i (sslength g)) (setq ss (ssadd (ssname g i) ss)) (setq i (1+ i)))))) ((= (strcase k) \"L\") (setq g (ssget \"_L\")) (if g (progn (setq i 0) (while (< i (sslength g)) (setq ss (ssadd (ssname g i) ss)) (setq i (1+ i)))))) ((or (= k \"F\") (= k \"WP\") (= k \"CP\")) (setq pl nil) (setq p (getpoint)) (while p (setq pl (cons p pl)) (setq p (getpoint))) (setq g (ssget (strcat \"_\" k) (reverse pl))) (if g (progn (setq i 0) (while (< i (sslength g)) (setq ss (ssadd (ssname g i) ss)) (setq i (1+ i)))))) (t (setq g (ssget (strcat \"_\" k) (getpoint) (getpoint))) (if g (progn (setq i 0) (while (< i (sslength g)) (setq ss (ssadd (ssname g i) ss)) (setq i (1+ i))))))) (setq k (getstring))))"
   "AutoLISP that builds the object-selection set SS interactively from canvas
 gestures (clicks, window/crossing boxes and fence/polygon lassos), END-OF-INPUT
 safe. See the comment above; SS is left holding the selection for the enclosing

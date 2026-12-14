@@ -1,0 +1,65 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui selection: typed Previous, Add/Remove/Undo sub-modes, QSELECT, grip-select
+#+STATUS: OPEN
+#+PRIORITY: P3
+#+TYPE: FEATURE
+#+DEPENDS: cadgui-3-2d-parity
+#+BRANCH:
+
+* Summary
+
+Deferred tail of slice 3f of [[cadgui-3-2d-parity]] (clautolisp 2.5.133).
+Slice 3f completed the cador ssget engine's standard geometric and
+set-valued modes -- window/crossing (~_W~/~_C~), fence (~_F~),
+window/crossing-polygon (~_WP~/~_CP~), implied pickfirst (~_I~), whole-drawing
+scan (~_X~), and the two added that slice: Last (~_L~) and Previous (~_P~) --
+and wired the typed keywords ~ALL~ and ~L~ into the cadgui object-selection
+loop (+cadgui-select-body+). The following selection surface is still
+missing from the canvas.
+
+* Deferred items (lightest -> heaviest)
+
+** Typed Previous keyword in the cadgui select loop
+
+The engine ~(ssget "_P")~ is live and AutoLISP code can call it. It is not
+yet exposed as a typed keyword at the canvas object-selection prompt because
+the shell already uses the token "P" to mean a single pick (entsel) -- see
+~feedSelectGesture~ in cadgui-shell.cpp, which feeds "P" + a point for a
+plain click. Exposing a typed "P"/"Previous" needs that token de-collided:
+e.g. rename the shell's single-pick token (it is shell-internal, never shown
+to the user) to something that cannot be typed, then add a
+~(= (strcase k) "P")~ / ~"PREVIOUS"~ branch mapping to ~(ssget "_P")~ in
++cadgui-select-body+ (actions.lisp), the same shape as the ALL / L branches
+added in 3f. Lightest of the four.
+
+** Add / Remove / Undo selection sub-modes
+
+AutoCAD's object-selection loop lets the user switch between adding to and
+removing from the working set (keywords Add / Remove) and undo the last
+selection step (Undo). +cadgui-select-body+ currently only ever unions. This
+needs a mode flag in the select body (add vs remove), ssdel for the remove
+path, and a stack of the per-gesture deltas for Undo.
+
+** QSELECT (quick-select by property)
+
+A dialog/command that builds a selection set by property filter (entity
+type, layer, colour, ...). The ssget filter grammar already expresses the
+predicate; QSELECT is the UI over it (a DCL dialog in the GUI, a prompt
+sequence headless) feeding ~(ssget "_X" filter)~.
+
+** Grip-based selection
+
+Picking an entity by clicking one of its grips (as opposed to its body),
+and the reverse -- a selected entity showing its grips for the grip-edit
+path (slice 3c). The grip engine exists (command-grip.lisp); this is the
+selection-side wiring so a grip click also adds the owning entity to the
+working set.
+
+* Notes
+
+- The engine side (cador selection-api.lisp) is complete for every standard
+  ssget mode; everything above is canvas / UI wiring plus the Add/Remove/Undo
+  working-set bookkeeping.
+- Add regression tests in the same places 3f did: cador unit tests for any
+  new engine behaviour, and headless ~CADGUI_MDI_*~ self-tests for the canvas
+  keywords/gestures.

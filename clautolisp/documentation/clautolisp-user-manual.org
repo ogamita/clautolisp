@@ -2116,6 +2116,22 @@ command-specific prompt text does not yet reach the canvas); dimensional input
 directly in the box; and the per-field ~DYNPICOORDS~ / ~DYNPIFORMAT~ formatting
 controls.
 
+*Selecting objects.* When an editing command (MOVE, ERASE, COPY, ...) asks you
+to select objects, you can click an object, drag a box (left-to-right = window,
+taking objects wholly inside; right-to-left = crossing, taking objects inside or
+crossed), or draw a lasso (hold Ctrl for a fence, Shift for a polygon). You can
+also type a selection keyword at the prompt: ~ALL~ selects every object in the
+drawing, and ~L~ selects the last (newest) object. These mirror the ~ssget~
+selection methods, which AutoLISP code can use directly too --
+~(ssget "_W" p1 p2)~ / ~(ssget "_C" p1 p2)~ (window / crossing over a rectangle),
+~(ssget "_F" ptlist)~ (fence), ~(ssget "_WP" ptlist)~ / ~(ssget "_CP" ptlist)~
+(window- / crossing-polygon), ~(ssget "_L")~ (last), ~(ssget "_P")~ (the previous
+selection set) and ~(ssget "_X" [filter])~ (the whole-drawing scan). Not yet
+wired in the canvas (planned parity steps): the typed ~Previous~ keyword (the
+engine's ~(ssget "_P")~ already works; the canvas still uses ~P~ for a single
+pick), the Add / Remove / Undo selection sub-modes, QSELECT (quick-select by
+property), and grip-based selection.
+
 ** Interactive user input (~get*~ functions)
 AutoCAD and BricsCAD gather the answers to the interactive input
 functions — ~getstring~, ~getint~, ~getreal~, ~getpoint~, ~getcorner~,

@@ -535,6 +535,16 @@ segments."
                          fsegs)))
                segs))))
 
+(defun %ss-finish (host set)
+  "Register SET as a live pickset, REMEMBER it as the previous selection set (the
+source of ssget \"_P\"), and return its AutoLISP pickset handle. SET is assumed
+non-empty; the shared finisher of every ssget mode that produces a set (window /
+crossing / fence / polygon / all / last / command-level), so \"Previous\" tracks
+whatever was last selected (ssget-previous-and-last)."
+  (cador-register-pickset host set)
+  (setf (cador-previous-pickset host) set)
+  (pickset->ap set))
+
 (defun %ss-select-by (host filter predicate)
   "The pickset AP of the graphical main-space entities satisfying (PREDICATE HOST
 ENTITY), in creation order, or NIL when none does. The polygon/fence peer of
@@ -549,9 +559,7 @@ ENTITY), in creation order, or NIL when none does. The polygon/fence peer of
                    (funcall predicate host entity))
           (push entity matches))))
     (and matches
-         (let ((set (make-pickset :members (nreverse matches))))
-           (cador-register-pickset host set)
-           (pickset->ap set)))))
+         (%ss-finish host (make-pickset :members (nreverse matches))))))
 
 (defun %ss-select-in-rect (host filter rect predicate)
   "The pickset AP of the graphical main-space entities satisfying PREDICATE
@@ -566,9 +574,7 @@ over RECT and FILTER, in creation order, or NIL when none does."
                    (funcall predicate host entity rect))
           (push entity matches))))
     (and matches
-         (let ((set (make-pickset :members (nreverse matches))))
-           (cador-register-pickset host set)
-           (pickset->ap set)))))
+         (%ss-finish host (make-pickset :members (nreverse matches))))))
 
 ;;; --- Method definitions ------------------------------------------
 
@@ -593,9 +599,7 @@ over RECT and FILTER, in creation order, or NIL when none does."
                                                        (entity-matches-filter-p e filter)))
                                        entities)))
            (and members
-                (let ((set (make-pickset :members members)))
-                  (cador-register-pickset host set)
-                  (pickset->ap set))))))
+                (%ss-finish host (make-pickset :members members))))))
       ((null mode-string)
        (signal-unavailable-in-headless host 'ssget))
       ((or (string-equal mode-string "X")
@@ -615,10 +619,7 @@ over RECT and FILTER, in creation order, or NIL when none does."
                         (or (null filter)
                             (entity-matches-filter-p entity filter)))
                (push entity matches))))
-         (let ((set (make-pickset :members (nreverse matches))))
-           (and (pickset-members set)
-                (progn (cador-register-pickset host set)
-                       (pickset->ap set))))))
+         (and matches (%ss-finish host (make-pickset :members (nreverse matches))))))
       ((or (string-equal mode-string "I")
            (string-equal mode-string "_I"))
        ;; Implied (pickfirst) selection — the read side of sssetfirst's
@@ -677,11 +678,46 @@ over RECT and FILTER, in creation order, or NIL when none does."
             ((string-equal bare "F")  (lambda (h e) (%ss-entity-meets-fence-p h e poly)))
             ((string-equal bare "WP") (lambda (h e) (%ss-entity-inside-polygon-p h e poly)))
             (t                        (lambda (h e) (%ss-entity-meets-polygon-p h e poly)))))))
+      ((or (string-equal mode-string "L")
+           (string-equal mode-string "_L"))
+       ;; Last: the most recently created graphical main-space entity that is
+       ;; still present (and matches FILTER), as a one-member set -- the vendors'
+       ;; "Last" (the newest visible object). cador-creation-order is
+       ;; NEWEST-first, so the FIRST live match is the newest (mirrors
+       ;; host-entlast, which likewise skips attrib/vertex/seqend subentities).
+       (let ((last (dolist (handle (cador-creation-order host))
+                     (let ((entity (gethash handle (cador-entities host))))
+                       (when (and entity (not (entity-handle-deleted-p entity))
+                                  (main-space-entity-p entity)
+                                  (clautolisp.drawing:graphical-entity-p entity)
+                                  (not (member (entity-handle-kind entity)
+                                               '(:attrib :vertex :seqend)))
+                                  (or (null filter)
+                                      (entity-matches-filter-p entity filter)))
+                         (return entity))))))
+         (and last (%ss-finish host (make-pickset :members (list last))))))
+      ((or (string-equal mode-string "P")
+           (string-equal mode-string "_P"))
+       ;; Previous: the set the last selection built (cador-previous-pickset),
+       ;; re-filtered to the entities still present (and matching FILTER). NOT
+       ;; consumed, and NOT re-stored as previous (reading it does not change it).
+       (let ((prev (cador-previous-pickset host)))
+         (when prev
+           (let ((members '()))
+             (dolist (entity (pickset-members prev))
+               (when (and entity (not (entity-handle-deleted-p entity))
+                          (clautolisp.drawing:graphical-entity-p entity)
+                          (or (null filter) (entity-matches-filter-p entity filter)))
+                 (push entity members)))
+             (and members
+                  (let ((set (make-pickset :members (nreverse members))))
+                    (cador-register-pickset host set)
+                    (pickset->ap set)))))))
       (t
        (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
         :unsupported-ssget-mode
-        "cador does not yet support ssget mode ~S; accepted modes are ~S, ~S, ~S, ~S, ~S, ~S, ~S and ~S."
-        mode-string "X" "_X" "_I" "_W" "_C" "_F" "_WP" "_CP")))))
+        "cador does not yet support ssget mode ~S; accepted modes are ~S, ~S, ~S, ~S, ~S, ~S, ~S, ~S, ~S and ~S."
+        mode-string "X" "_X" "_I" "_W" "_C" "_F" "_WP" "_CP" "_L" "_P")))))
 
 (defmethod host-ssadd ((host cador) ap ename)
   ;; (ssadd)        — create a new empty pickset (handled via the
