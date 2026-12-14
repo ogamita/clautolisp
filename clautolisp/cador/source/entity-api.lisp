@@ -911,9 +911,16 @@ products)."
                host
                ;; no XData: tblsearch / tblnext follow ENTGET without an
                ;; application list (dxf-import-xdata-not-folded-into-minus-3-cell)
-               (%tblsearch-view-groups
-                (symbol-table-record-kind record)
-                (remove-if #'xdata-cell-p (symbol-table-record-data record))))))
+               (if (and (eq (symbol-table-record-kind record) :vport)
+                        (eq (%current-product) :bricscad))
+                   ;; BricsCAD shows a VPORT's whole set, the *Active's too
+                   (list* (cons 0 "VPORT")
+                          (cons 2 (symbol-table-record-name record))
+                          (%vport-bricscad-groups
+                           (rest (%record-laid-out host record)) nil))
+                   (%tblsearch-view-groups
+                    (symbol-table-record-kind record)
+                    (remove-if #'xdata-cell-p (symbol-table-record-data record)))))))
     (if (eq (symbol-table-record-kind record) :block-record)
         (append view (list (cons -2 (handle->ename host (%block-walk-start host record)))))
         view)))
@@ -941,6 +948,44 @@ after its 274, which ENTGET does not show."
            when (and (consp p) (eql 274 (%group-code-integer (car p))))
              collect (list 340)))
     (t data)))
+
+(defparameter +vport-standard-tail+
+  '((65 . 1) (110 0d0 0d0 0d0) (111 1d0 0d0 0d0) (112 0d0 1d0 0d0) (79 . 0)
+    (146 . 0d0))
+  "The groups after 78 every BricsCAD VPORT record shows (its UCS).")
+
+(defparameter +vport-entget-extras+
+  '((60 . 3) (61 . 5) (292 . 0) (282 . 1) (141 . 0d0) (142 . 0d0) (63 . 256))
+  "The groups a BricsCAD VPORT's ENTGET shows after its 146 (its 348 visual
+style and *Active's 361 are not modelled).")
+
+(defun %vport-bricscad-groups (laid-out entget-p)
+  "LAID-OUT, a VPORT record's groups after its 2 in layout order, as BricsCAD
+V25 / V27 show them (tr2-probe, 2026-12-14): the 65 110 111 112 79 146 after
+78 (given, else their defaults); for ENTGET-P also 10 .. 15 in 3D, a 281 0
+after 78 and +VPORT-ENTGET-EXTRAS+ last."
+  (let* ((at78 (position 78 laid-out :key #'%view-code))
+         (head (if at78 (subseq laid-out 0 (1+ at78)) laid-out))
+         (rest (if at78 (subseq laid-out (1+ at78)) '()))
+         (tail (loop for default in +vport-standard-tail+
+                     for p = (find (car default) rest :key #'%view-code)
+                     do (when p (setf rest (remove p rest :test #'eq :count 1)))
+                     collect (or p default)))
+         (groups (append head
+                         (when (and entget-p (not (find 281 rest :key #'%view-code)))
+                           (list (cons 281 0)))
+                         tail rest)))
+    (if entget-p
+        (append (mapcar (lambda (p)
+                          (let ((code (%view-code p)))
+                            (if (and code (<= 10 code 15) (listp (cdr p))
+                                     (= 2 (length (cdr p))))
+                                (list* (car p) (append (cdr p) (list 0d0)))
+                                p)))
+                        groups)
+                (remove-if (lambda (d) (find (car d) groups :key #'%view-code))
+                           +vport-entget-extras+))
+        groups)))
 
 (defun %block-walk-start (host record)
   "The handle a block's -2 names: its first entity, else -- an empty block --
@@ -1009,7 +1054,7 @@ its ENDBLK."
     ;; BricsCAD V25 / V27 (tr-probe, 2026-12-14): ENTGET's order, its 49 50
     ;; 69 90 290 79 148 179 276 .. 279 289 371 372 beyond TBLSEARCH's
     ;; groups, a second 271 after 177; TBLSEARCH's 287 not shown
-    (:dimstyle (2) (70 . 0) (3) (4) (6) (7) (40) (41) (42) (43) (44) (45) (46)
+    (:dimstyle (2) (70 . 0) (3) (4) (5 . :blank-unless-autocad) (6) (7) (40) (41) (42) (43) (44) (45) (46)
                (47) (48) (49 . 1d0) (50 . 0.785398163397448d0) (69 . 0) (90 . 0)
                (290 . 0) (71) (72) (73) (74) (75) (76) (77) (78) (79 . 0) (140)
                (141) (142) (143) (144) (145) (146) (147) (148 . 0d0) (170) (171)
@@ -1068,6 +1113,9 @@ subclass markers, 102 groups and -2 walk entry."
                    (and h (cons code h))))
     (:material (let ((h (%named-object-handle host "ACAD_MATERIAL" "Global")))
                  (and h (cons code h))))
+    ;; a DIMSTYLE's (5 . "") on BricsCAD, whose handle is its 105
+    (:blank-unless-autocad (and (not (eq (%current-product) :autocad))
+                                (cons code "")))
     (:erased (and (%layer-348-dialect-p)
                   (cons code (%erased-placeholder-handle host))))
     (t (cons code default))))
@@ -1099,6 +1147,34 @@ change of the drawing."
                       (clautolisp.drawing:drawing-dbmod drawing) dbmod)
                 (clautolisp.drawing:entity-handle-id entity))))))
 
+(defun %record-laid-out (host record)
+  "RECORD's groups from its 2 on, in its kind's layout (*RECORD-LAYOUTS*):
+the stored group, else the layout's default, then the other stored groups."
+  (let* ((kind (symbol-table-record-kind record))
+         (data (remove-if #'xdata-cell-p (symbol-table-record-data record)))
+         (layout (or (cdr (assoc kind *record-layouts*)) '((2) (70 . 0))))
+         ;; a block record made by entmake / a command holds the BLOCK header
+         ;; (0 . "BLOCK"): its 70 / 10 / 1 are the BLOCK entity's, not the
+         ;; BLOCK_RECORD's, which then shows its defaults only
+         (body (if (and (eq kind :block-record)
+                        (equalp "BLOCK" (%data-type-string data)))
+                   (remove-if-not (lambda (p) (eql 2 (%view-code p))) (%record-body data))
+                   (let ((hidden (cdr (assoc kind *record-entget-hidden-codes*))))
+                     (remove-if (lambda (p) (member (%view-code p) hidden))
+                                (%record-body data)))))
+         (used '()))
+    (append
+     (loop for (code . default) in layout
+           for pair = (or (let ((p (find-if (lambda (p)
+                                              (and (eql code (%view-code p))
+                                                   (not (member p used :test #'eq))))
+                                            body)))
+                            (when p (push p used))
+                            p)
+                          (and default (%record-default host code default)))
+           when pair collect pair)
+     (remove-if (lambda (p) (member p used :test #'eq)) body))))
+
 (defun %table-record-entget-view (host record ename &optional applist)
   "The entget view of a table RECORD (a BLOCK record shows its BLOCK_RECORD).
 Its XData (a (-3 ...) cell, as read from a DXF / DWG file) is shown, as for
@@ -1111,29 +1187,13 @@ an entity, only for the applications APPLIST requests (ENTITY->AL-VIEW)."
          (names (%applist-names applist))
          (kept (and xdata-cell names
                     (%filter-xdata-groups (cdr xdata-cell) names)))
-         (layout (or (cdr (assoc kind *record-layouts*)) '((2) (70 . 0))))
-         ;; a block record made by entmake / a command holds the BLOCK header
-         ;; (0 . "BLOCK"): its 70 / 10 / 1 are the BLOCK entity's, not the
-         ;; BLOCK_RECORD's, which then shows its defaults only
-         (body (if (and (eq kind :block-record)
-                        (equalp "BLOCK" (%data-type-string data)))
-                   (remove-if-not (lambda (p) (eql 2 (%view-code p))) (%record-body data))
-                   (let ((hidden (cdr (assoc kind *record-entget-hidden-codes*))))
-                     (remove-if (lambda (p) (member (%view-code p) hidden))
-                                (%record-body data)))))
-         (used '())
+         (laid-out (%record-laid-out host record))
+         ;; BricsCAD's VPORT: the whole set, points in 3D (tr2-probe)
          (laid-out
-           (append
-            (loop for (code . default) in layout
-                  for pair = (or (let ((p (find-if (lambda (p)
-                                                     (and (eql code (%view-code p))
-                                                          (not (member p used :test #'eq))))
-                                                   body)))
-                                   (when p (push p used))
-                                   p)
-                                 (and default (%record-default host code default)))
-                  when pair collect pair)
-            (remove-if (lambda (p) (member p used :test #'eq)) body)))
+           (if (and (eq kind :vport) (eq (%current-product) :bricscad)
+                    laid-out (eql 2 (%view-code (first laid-out))))
+               (list* (first laid-out) (%vport-bricscad-groups (rest laid-out) t))
+               laid-out))
          ;; a VIEW's ENTGET shows its 10 in 3D (TBLSEARCH in 2D)
          (laid-out
            (if (eq kind :view)
@@ -1153,7 +1213,12 @@ an entity, only for the applications APPLIST requests (ENTITY->AL-VIEW)."
           (pure-data->al-view
            host
            (append (let ((zero (cons 0 (if entry (third entry) (%data-type-string data))))
-                         (five (cons 5 (symbol-table-record-id record)))
+                         ;; a DIMSTYLE's handle is its 105 (BricsCAD V25 /
+                         ;; V27, tr2-probe; AutoCAD unmeasured: 5 kept)
+                         (five (cons (if (and (eq kind :dimstyle)
+                                              (not (eq (%current-product) :autocad)))
+                                         105 5)
+                                     (symbol-table-record-id record)))
                          ;; the owner it was read with (a DXF's TABLE
                          ;; handle), else its TABLE object
                          (owner (let ((stored (%data-group-value data 330)))
@@ -1664,10 +1729,14 @@ examples are not needed: BricsCAD V25 / V27 add ((0 . \"LAYER\") (2 . NAME)
     (:view (70 . 0) (40 . 1d0) (10 0d0 0d0) (41 . 1d0) (11 0d0 0d0 1d0)
            (12 0d0 0d0 0d0) (42 . 50d0) (43 . 0d0) (44 . 0d0) (50 . 0d0) (71 . 0)
            (72 . 0))
-    ;; :ACTIVE-VIEW: the *Active viewport's groups 10 .. 78 (its layout,
-    ;; *RECORD-LAYOUTS*, with 41 after 40)
-    (:vport (70 . 0) :active-view (65 . 1) (110 0d0 0d0 0d0) (111 1d0 0d0 0d0)
-            (112 0d0 1d0 0d0) (79 . 0) (146 . 0d0))
+    ;; not the *Active view: fixed values (tr2-probe, the *Active at 344,148
+    ;; / 297); :VPORT-ASPECT, the 41 that makes 40 x 41 = 17.7567...
+    (:vport (70 . 0) (10 0d0 0d0) (11 1d0 1d0) (12 10.4299065420561d0 4.5d0)
+            (13 0d0 0d0) (14 0.5d0 0.5d0) (15 0.5d0 0.5d0) (16 0d0 0d0 1d0)
+            (17 0d0 0d0 0d0) (40 . 9d0) (41 . :vport-aspect) (42 . 50d0) (43 . 0d0)
+            (44 . 0d0) (50 . 0d0) (51 . 0d0) (71 . 0) (72 . 100) (73 . 1) (74 . 3)
+            (75 . 0) (76 . 0) (77 . 0) (78 . 0) (65 . 1) (110 0d0 0d0 0d0)
+            (111 1d0 0d0 0d0) (112 0d0 1d0 0d0) (79 . 0) (146 . 0d0))
     (:dimstyle (70 . 0) (3 . "") (4 . "") (6 . "") (7 . "")
                (40 . 1d0) (41 . 0.18d0) (42 . 0.0625d0) (43 . 0.38d0)
                (44 . 0.18d0) (45 . 0d0) (46 . 0d0) (47 . 0d0) (48 . 0d0)
@@ -1687,45 +1756,32 @@ of its name alone (BricsCAD V25.2 fr_FR == V27.1 en_US, Windows, tr-probe,
 follow. DIMSTYLE's TBLSEARCH also shows (5 . \"\") and (340), which are
 not stored (a 5 group is the record's handle): %TBLSEARCH-VIEW-GROUPS.")
 
+(defparameter +vport-view-width+ 17.75675675565297d0
+  "The width (40 x 41) of a VPORT record ENTMAKE makes: 9.0 x 1.97297...,
+5.0 x 3.55135... (BricsCAD V25 / V27, tr2-probe, 2026-12-14).")
+
 (defun %entmake-table-record-data (host kind data)
   "DATA ((0 . TYPE) (2 . NAME) GIVEN...) with the KIND record's defaults
 (*ENTMAKE-TABLE-RECORD-DEFAULTS*) in their order, a given group in place
 of its default, then the given groups that have no default."
+  (declare (ignore host))
   (let ((head (subseq data 0 2))
         (given (copy-list (nthcdr 2 data)))
         (out '()))
-    (flet ((take (pair)
-             (let ((p (find-if (lambda (g) (and (consp g)
-                                                 (group-code-equal-p (car g) (car pair))))
-                               given)))
-               (cond (p (setf given (remove p given :test #'eq :count 1))
-                        (push p out))
-                     (t (push (copy-tree pair) out))))))
-      (dolist (default (cdr (assoc kind *entmake-table-record-defaults*)))
-        (if (eq default :active-view)
-            (dolist (pair (%vport-active-view-groups host))
-              (take pair))
-            (take default))))
+    (dolist (default (cdr (assoc kind *entmake-table-record-defaults*)))
+      (let ((p (find-if (lambda (g) (and (consp g)
+                                          (group-code-equal-p (car g) (car default))))
+                        given)))
+        (cond (p (setf given (remove p given :test #'eq :count 1))
+                 (push p out))
+              ((eq (cdr default) :vport-aspect)
+               (let ((height (cdr (find 40 out :key (lambda (g) (and (consp g) (car g)))))))
+                 (push (cons 41 (if (and (realp height) (plusp height))
+                                    (/ +vport-view-width+ height)
+                                    1d0))
+                       out)))
+              (t (push (copy-tree default) out)))))
     (append head (nreverse out) given)))
-
-(defun %vport-active-view-groups (host)
-  "The groups 10 .. 78 of the *Active viewport as a new VPORT record takes
-them: its layout's values, and its 41 (the aspect ratio) after 40."
-  (let ((active (ignore-errors (cador-find-table-record host :vport "*Active"))))
-    (loop for (code . default) in (cdr (assoc :vport *record-layouts*))
-          for stored = (and active (%data-group-value
-                                    (symbol-table-record-data active) code))
-          for pair = (cond ((member code '(2 70 41)) nil)
-                           (stored (find-if (lambda (p) (and (consp p) (eql code (car p))))
-                                            (symbol-table-record-data active)))
-                           (default (%record-default host code default)))
-          when pair collect pair
-          when (eql code 40)
-            collect (or (and active
-                             (find-if (lambda (p) (and (consp p) (eql 41 (car p))))
-                                      (symbol-table-record-data active)))
-                        (cons 41 1d0)))))
-
 (defun %entmake-table-record (host pure kind)
   "Add the KIND record PURE describes to its symbol table, so TBLSEARCH,
 TBLNEXT and TBLOBJNAME find it (entmake-symbol-table-records.issue).

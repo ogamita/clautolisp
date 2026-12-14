@@ -100,11 +100,35 @@ ENTGET items still to do below.
 Tests: entmake-table-records-get-the-measured-defaults,
 entmake-refuses-appid-without-flags-and-block-record-rows.
 
+MEASURED 2026-12-14 on BricsCAD V27.1 en_US and V25.2 fr_FR (tr2-probe:
+unstripped views; tr3-probe: the DIMSTYLE list's codes), implemented in
+clautolisp 2.4.103:
+- a new VPORT does not take the *Active view (*Active at 344.19,148.5 /
+  297 in the metric template): 12 (10.4299065420561 4.5), 40 9.0, 14 / 15
+  (0.5 0.5), 76 0, and 41 = 17.7567567556530 / 40 (9.0 -> 1.97297...,
+  5.0 -> 3.55135...);
+- a VPORT's ENTGET, *Active included: 10 .. 15 in 3D, 281 0 after 78, then
+  65 110 111 112 79 146, 348 (VISUALSTYLE "2dWireframe"), 60 3, 61 5,
+  292 0, 282 1, 141 0.0, 142 0.0, 63 256 (*Active: 250, then a 361); its
+  TBLSEARCH the whole set in 2D, *Active's too (clautolisp showed only 70);
+- a DIMSTYLE's ENTGET: -1 0 105 330 100 100 2 70 3 4 5 6 7 40 ...: the
+  handle is (105 . h) (HANDENT of it gives the record), and (5 . "") after
+  4; (assoc 5 (entget e)) is (5 . ""), the list has 77 groups. But
+  (cdr (assoc 5 (entget e))) written as such inside a function returned the
+  handle "95" on V25 and V27 -- an error in that form names [vle-entget]:
+  BricsCAD's compiler turns the idiom into a direct group lookup. Not
+  modelled (clautolisp answers "" as the list does);
+- the metric template has no "Standard" DIMSTYLE (ISO-25 is current).
+clautolisp's tr2-probe output now equals V27's but for the enames, the
+session's view, the VPORT 348 and the *Active's 361 / 63 250. The AutoCAD
+dialects keep a DIMSTYLE's 5 (unmeasured). Test:
+bricscad-vport-and-dimstyle-record-views.
+
 Still to do:
 - AutoCAD: the same measurements (no AutoCAD available on pfenny);
-- ENTGET of a DIMSTYLE: its (105 . handle) after the 0 group;
-- ENTGET of a VPORT record: 3D points 10 .. 15 and 281 348 60 61 292 282
-  141 142 63 (the *Active record too: to check against BricsCAD's *Active).
+- a VPORT's 348 (cador has no VISUALSTYLE objects) and the *Active's 361;
+- the (cdr (assoc 5 (entget e))) compiler idiom, if a program depends on
+  it.
 
 Impact: SCHMS drives layer/linetype creation through the (command
 "._LAYER" ...) pipe, not entmake, so this is not on the SCHMS critical

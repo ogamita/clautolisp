@@ -666,6 +666,49 @@ V27.1 en_US, tr-probe, 2026-12-14; entmake-symbol-table-records.issue)."
                    65 110 111 112 79 146)
                  codes)))))
 
+(test bricscad-vport-and-dimstyle-record-views
+  "BricsCAD V25 / V27 (tr2-probe / tr3-probe, 2026-12-14): a new VPORT gets
+fixed values (not the *Active view), 40 x 41 = 17.7567...; a VPORT's ENTGET
+shows 10 .. 15 in 3D, 281 after 78 and 60 61 292 282 141 142 63 last, its
+TBLSEARCH the whole set in 2D (the *Active's too); a DIMSTYLE's ENTGET shows
+its handle as 105 and a (5 . \"\") after its 4."
+  (let ((mock (make-cador))
+        (session (clautolisp.autolisp-runtime:evaluation-context-session
+                  (clautolisp.autolisp-runtime:current-evaluation-context))))
+    (unwind-protect
+         (progn
+           (clautolisp.autolisp-runtime:set-runtime-session-dialect
+            session (clautolisp.autolisp-reader:find-autolisp-dialect :bricscad-v27))
+           (host-entmake mock (list (cons 0 "VPORT") (cons 2 "TRVP3")))
+           (host-entmake mock (list (cons 0 "VPORT") (cons 2 "TRVP4") (cons 70 0)
+                                    (list 12 1d0 2d0) (cons 40 5d0)))
+           (let ((found (host-tblsearch mock "VPORT" "TRVP3")))
+             (is (equal '(10.4299065420561d0 4.5d0) (%tr-value found 12)))
+             (is (eql 9d0 (%tr-value found 40)))
+             (is (< (abs (- 1.97297297285033d0 (%tr-value found 41))) 1d-12))
+             (is (equal '(0.5d0 0.5d0) (%tr-value found 14)))
+             (is (eql 0 (%tr-value found 76))))
+           (let ((found (host-tblsearch mock "VPORT" "TRVP4")))
+             (is (equal '(1d0 2d0) (%tr-value found 12)))
+             (is (< (abs (- 3.55135135113059d0 (%tr-value found 41))) 1d-12)))
+           (let ((view (host-entget mock (host-tblobjname mock "VPORT" "TRVP3"))))
+             (is (equal '(10.4299065420561d0 4.5d0 0d0) (%tr-value view 12)))
+             (is (equal '(70 10 11 12 13 14 15 16 17 40 41 42 43 44 50 51 71 72 73 74 75
+                          76 77 78 281 65 110 111 112 79 146 60 61 292 282 141 142 63)
+                        (%tr-codes view))))
+           ;; the *Active: TBLSEARCH shows its whole set
+           (let ((codes (%tr-codes (host-tblsearch mock "VPORT" "*Active"))))
+             (is (equal '(70 10 11 12 13 14 15 16 17 40) (subseq codes 0 10)) "~S" codes)
+             (is (equal '(65 110 111 112 79 146) (last codes 6)) "~S" codes))
+           (host-entmake mock (list (cons 0 "DIMSTYLE") (cons 2 "TRDIM3") (cons 70 0)))
+           (let ((view (host-entget mock (host-tblobjname mock "DIMSTYLE" "TRDIM3"))))
+             (is (equal '(-1 0 105 330 100 100 2 70 3 4 5 6 7 40)
+                        (mapcar #'car (subseq view 0 14))))
+             (is (equal "" (%tr-value view 5)))
+             (is (= 77 (length view)))))
+      (clautolisp.autolisp-runtime:set-runtime-session-dialect
+       session (clautolisp.autolisp-reader:autolisp-dialect-strict)))))
+
 (test entmake-refuses-appid-without-flags-and-block-record-rows
   "An APPID without its 70 and a bare BLOCK_RECORD row are refused, the
 latter with ERRNO 510 under BricsCAD when it has a 70 (V25 / V27, tr-probe,

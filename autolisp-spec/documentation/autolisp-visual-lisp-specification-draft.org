@@ -67496,8 +67496,11 @@ products' order, a group the data gives taking its default's place:
 - ~UCS~: 70 0, 10 (0 0 0), 11 (1 0 0), 12 (0 1 0), 79 0, 146 0.0;
 - ~VIEW~: 70 0, 40 1.0, 10 (0 0), 41 1.0, 11 (0 0 1), 12 (0 0 0), 42 50.0,
   43 0.0, 44 0.0, 50 0.0, 71 0, 72 0;
-- ~VPORT~: 70 0, the ~*Active~ viewport's groups 10 to 78, then 65 1,
-  110 / 111 / 112 (the world axes), 79 0, 146 0.0;
+- ~VPORT~: fixed values, not the ~*Active~ view (since 2.4.103): 70 0,
+  10 (0 0), 11 (1 1), 12 (10.4299065420561 4.5), 13 (0 0), 14 / 15
+  (0.5 0.5), 16 (0 0 1), 17 (0 0 0), 40 9.0, 41 such that 40 x 41 is
+  17.7567567556530 (1.97297... for 40 9.0), 42 50.0, 72 100, 73 1, 74 3,
+  the others 0, then 65 1, 110 / 111 / 112 (the world axes), 79 0, 146 0.0;
 - ~DIMSTYLE~: the imperial dimension variables (41 0.18, 143 25.4, 171 2,
   271 4, ...);
 - ~APPID~: 70 0, which it must be given: ~((0 . "APPID") (2 . NAME))~ is
@@ -67506,12 +67509,16 @@ The views differ as on BricsCAD: ~tblsearch~ omits an ~LTYPE~'s 74
 groups, shows a ~UCS~'s integral 146 as an integer and a ~DIMSTYLE~'s
 ~(5 . "")~ and ~(340)~; ~entget~ shows a ~VIEW~'s 10 in 3D, its 281 and
 73, and a ~DIMSTYLE~ in its own order with its 49 50 69 90 290 79 148 179
-276 to 279 289 371 372 and a second 271. A bare ~BLOCK_RECORD~ row is
+276 to 279 289 371 372 and a second 271, its handle as ~(105 . handle)~
+and a ~(5 . "")~ after its 4 (since 2.4.103; under the AutoCAD dialects,
+unmeasured, the handle stays 5). Under the BricsCAD dialects a ~VPORT~'s
+~tblsearch~ shows its whole set, the ~*Active~'s too, and its ~entget~
+the points 10 to 15 in 3D, a 281 0 after 78 and 60 3, 61 5, 292 0, 282 1,
+141 0.0, 142 0.0, 63 256 after its 146 (since 2.4.103). A bare ~BLOCK_RECORD~ row is
 refused (a block is defined by ~BLOCK~ ... ~ENDBLK~); under the BricsCAD
 dialects ~ERRNO~ is then 510 when the row has a 70. AutoCAD is not
-measured. Not modelled: a ~DIMSTYLE~'s 105 handle in ~entget~, and a
-~VPORT~'s 3D points and 281 / 348 / 60 / 61 / 292 / 282 / 141 / 142 / 63
-in ~entget~.
+measured. Not modelled: a ~VPORT~'s 348 (its visual style, 2dWireframe)
+and the ~*Active~'s 361 and 63 250 in ~entget~.
 
 #+LATEX: \newpage
 
