@@ -521,6 +521,12 @@ that runs from a sub-expression out to the file system:
 Browsing never changes what executes; ~print~, ~setq~ and friends always
 act in the current frame.
 
+To *evaluate* the selected form, ~eval~ (=e=) prints its value after
+=NAV>= — at a stop in the stopped frame, as ~print~ evaluates; browsing
+without a stop, at the toplevel — and =e FORM= evaluates FORM instead. An
+error is reported (=NAV> eval error: …=) and the navigator stays. The
+sedit editor's =e= does the same for its selection.
+
 To *edit* the selected form, ~edit~ (also spelled ~sedit~) opens the sedit
 structural editor on it, at a =SEDIT>= prompt, returning to the navigator
 on quit; the other §1.3 editing words (~insert~, ~replace~, ~wrap~, …) open

@@ -1680,10 +1680,30 @@ result string (spec §7: a Lisp form at the editor prompt evaluates like the REP
         (error (e) (out ui "NAV> could not install the edit: ~A~%" e)))
       (out ui "NAV> left the editor (nothing installed)~%")))
 
+(defun nav-eval-selection (ui session hit loc arg)
+  "`e' / `eval' in NAV (navi-sedit-eval-command.issue): evaluate the selected
+form -- or FORM, for `e FORM' -- and print its value after NAV>, as sedit's
+`e' does for its selection. At a stop it is evaluated in the stopped frame,
+as `p' evaluates; browsing without a stop, at the toplevel. An error is
+reported, not raised: the navigator stays."
+  (let ((form (if (and arg (plusp (length (string-trim " " arg))))
+                  arg
+                  (nav-selected (nav-loc-navigator loc)))))
+    (handler-case
+        (out ui "NAV> ~A~%"
+             (preview (if (and session hit)
+                          (cmd-eval session form)
+                          (autolisp-eval (if (stringp form)
+                                             (first (read-current-source
+                                                     form :source-name "<navigator>"))
+                                             form)
+                                         (current-evaluation-context)))))
+      (error (e) (out ui "NAV> eval error: ~A~%" e)))))
+
 (defun nav-help (ui)
   "`?'/`h' in NAV: the navigator motion keys plus the stacked debugger dictionary
 (bug-aldo-nav-command-dictionary — help is the union of the active dictionaries)."
-  (out ui "NAV> motion: d down  u up  > < siblings  << >> ends  ±N skip  b break (selection)  q leave~%")
+  (out ui "NAV> motion: d down  u up  > < siblings  << >> ends  ±N skip  b break (selection)  e eval (selection)  q leave~%")
   (out ui "NAV> edit (or insert/add/replace/wrap/…): open the sedit structural editor~%")
   (out ui "NAV> all debugger commands are also available directly (aldo/debug CMD forces the debugger's):~%")
   (print-help ui))
