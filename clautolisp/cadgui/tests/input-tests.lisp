@@ -228,6 +228,22 @@
     (is (= 1 (cadgui-entity-count)))                 ; one segment drawn
     (is (equal '(:line) (cadgui-entity-kinds)))))
 
+(test cadgui-line-chain-close-draws-the-closing-segment
+  ;; Slice 5: the LINE chain's Close option. First point, then two more points
+  ;; (two segments), then the "Close" keyword -> a THIRD segment back to the
+  ;; start point, and the chain ends. Close is wired through cador's getpoint
+  ;; honouring the form's (initget "Close"); it appears only after >= 2 points.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let* ((inputs (list (cadgui-point-line 0 0)         ; start
+                         (cadgui-point-line 10 0)        ; segment 1
+                         (cadgui-point-line 10 10)       ; segment 2
+                         "Close"))                        ; segment 3 (closing) + end
+           (*cadgui-input-hook* (lambda () (pop inputs))))
+      (cadgui-invoke-action :eval-command "LINE"))
+    (is (= 3 (cadgui-entity-count)))                 ; 2 drawn + 1 closing segment
+    (is (equal '(:line :line :line) (cadgui-entity-kinds)))))
+
 (test cadgui-command-name-table-entries-resolve-to-registered-actions
   ;; Every command-name alias must point at a registered action that carries an
   ;; interactive gui-command form, else the bare command would silently no-op.

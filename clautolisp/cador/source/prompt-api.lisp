@@ -379,7 +379,8 @@ non-numeric."
   (multiple-value-bind (bits kwords) (cador-take-initget host)
     (declare (ignore bits kwords))
     (when prompt (host-prompt host prompt))
-    (let ((line (let ((*cador-read-input-kind* :integer))
+    (let ((line (let ((*cador-read-input-kind* :integer)
+                      (*cador-read-prompt* prompt))
                   (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)
@@ -390,7 +391,8 @@ non-numeric."
   (multiple-value-bind (bits kwords) (cador-take-initget host)
     (declare (ignore bits kwords))
     (when prompt (host-prompt host prompt))
-    (let ((line (let ((*cador-read-input-kind* :real))
+    (let ((line (let ((*cador-read-input-kind* :real)
+                      (*cador-read-prompt* prompt))
                   (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)
@@ -399,13 +401,28 @@ non-numeric."
 (defmethod host-getpoint ((host cador) prompt &key base controls)
   (declare (ignore base controls))
   (multiple-value-bind (bits kwords) (cador-take-initget host)
-    (declare (ignore bits kwords))
+    (declare (ignore bits))
     (when prompt (host-prompt host prompt))
-    (let ((line (let ((*cador-read-input-kind* :point))
+    (let ((line (let ((*cador-read-input-kind* :point)
+                      (*cador-read-prompt* prompt)
+                      (*cador-read-keywords* kwords))
                   (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)
-        (t (parse-coordinate-list line))))))
+        (t
+         ;; INITGET keywords (e.g. LINE's Close / Undo): a matching answer comes
+         ;; back as its keyword STRING -- exactly like getkword -- so a caller can
+         ;; offer in-prompt options "[Close/Undo]" and branch on the result;
+         ;; anything else is parsed as a point. Only consulted when initget set
+         ;; keywords, so a plain getpoint is unchanged. (getpoint-keywords)
+         (let ((kw (and kwords
+                        (let ((trimmed (string-trim '(#\Space #\Tab #\Return) line)))
+                          (loop for keyword in kwords
+                                when (%keyword-input-matches-p trimmed keyword)
+                                  return keyword)))))
+           (if kw
+               (clautolisp.autolisp-runtime:make-autolisp-string kw)
+               (parse-coordinate-list line))))))))
 
 (defmethod host-getcorner ((host cador) prompt &key base controls)
   (declare (ignore base))
@@ -424,7 +441,8 @@ non-numeric."
   (multiple-value-bind (bits kwords) (cador-take-initget host)
     (declare (ignore bits kwords))
     (when prompt (host-prompt host prompt))
-    (let ((line (let ((*cador-read-input-kind* :distance))
+    (let ((line (let ((*cador-read-input-kind* :distance)
+                      (*cador-read-prompt* prompt))
                   (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)
@@ -434,7 +452,8 @@ non-numeric."
              ((null point) (%parse-distance-input host line))
              (base (%distance-between base point))
              (t
-              (let ((line2 (let ((*cador-read-input-kind* :distance))
+              (let ((line2 (let ((*cador-read-input-kind* :distance)
+                                 (*cador-read-prompt* prompt))
                              (read-prompt-line host))))
                 (cond
                   ((eq line2 :eof) nil)
@@ -480,7 +499,8 @@ reals; a missing component counts as 0."
   (multiple-value-bind (bits kwords) (cador-take-initget host)
     (declare (ignore bits kwords))
     (when prompt (host-prompt host prompt))
-    (let ((line (let ((*cador-read-input-kind* :angle))
+    (let ((line (let ((*cador-read-input-kind* :angle)
+                      (*cador-read-prompt* prompt))
                   (read-prompt-line host))))
       (cond
         ((eq line :eof) nil)

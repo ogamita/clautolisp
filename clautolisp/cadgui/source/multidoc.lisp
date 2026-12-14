@@ -175,10 +175,14 @@ KIND the parked read wants -- :point / :string / :keyword / :entity / :integer /
 :real / :distance / :angle -- threaded from cador's prompt-api seam via the park
 META; it is :input only when the read is not tied to a specific get*.
 
-When cador marked the read for a GUI dialog (slice 4b), the plist ALSO carries
-:DIALOG (:keyword / :file), :PROMPT, :KEYWORDS and :FILE, so the live driver can
-render the right modal (QMessageBox / QFileDialog). The plain non-dialog case
-stays a bare (:document KEY :type KIND) -- unchanged for existing drivers."
+The plist carries :PROMPT (the read's command-specific prompt text, slice 5)
+and :KEYWORDS (its INITGET options, e.g. LINE's Close/Undo) whenever cador
+supplied them, so the live driver can show the BricsCAD-shaped prompt at the
+command line and a driver can offer the options. When cador marked the read for
+a GUI dialog (slice 4b) it ALSO carries :DIALOG (:keyword / :file) and :FILE, so
+the driver renders the right modal (QMessageBox / QFileDialog). A read with none
+of these stays a bare (:document KEY :type KIND) -- unchanged for existing
+drivers and their exact-match assertions."
   (let ((out '()))
     (maphash (lambda (sc awaiting)
                (when awaiting
@@ -188,14 +192,14 @@ stays a bare (:document KEY :type KIND) -- unchanged for existing drivers."
                             (kind   (cond (desc (or (getf desc :kind) :input))
                                           ((keywordp awaiting) awaiting)
                                           (t :input)))
+                            (prompt (and desc (getf desc :prompt)))
+                            (kwords (and desc (getf desc :keywords)))
                             (dialog (and desc (getf desc :dialog))))
                        (push (append
                               (list :document (cadgui-doc-key doc) :type kind)
-                              (when dialog
-                                (list :dialog dialog
-                                      :prompt (getf desc :prompt)
-                                      :keywords (getf desc :keywords)
-                                      :file (getf desc :file))))
+                              (when prompt (list :prompt prompt))
+                              (when kwords (list :keywords kwords))
+                              (when dialog (list :dialog dialog :file (getf desc :file))))
                              out))))))
              (cadgui-workspace-awaiting workspace))
     (nreverse out)))

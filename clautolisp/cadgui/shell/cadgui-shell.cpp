@@ -1479,7 +1479,8 @@ static cl_object cadgui_mdi_publish(cl_object idx_obj) {
 // document's canvas to repaint so the crosshair + "specify point:" prompt
 // appear or disappear. GUI-thread-safe -- touches only an atomic and posts a
 // queued repaint; it never evaluates Lisp from the Qt thread.
-static cl_object cadgui_gui_await(cl_object idx_obj, cl_object on_obj, cl_object sel_obj) {
+static cl_object cadgui_gui_await(cl_object idx_obj, cl_object on_obj, cl_object sel_obj,
+                                  cl_object prompt_obj) {
     int idx = (int)ecl_to_fixnum(idx_obj);
     if (idx < 0 || idx >= 16) return ECL_NIL;
     bool on  = (on_obj != ECL_NIL);
@@ -1499,11 +1500,15 @@ static cl_object cadgui_gui_await(cl_object idx_obj, cl_object on_obj, cl_object
         QMetaObject::invokeMethod(c, [c] { if (c) c->update(); }, Qt::QueuedConnection);
     }
     // Mirror the pick prompt onto THIS document's own command-prompt line so the
-    // prompt is visible at the document (not only as in-canvas text). The prompt
-    // text is still generic here; a later slice carries the command-specific
-    // BricsCAD-style text. Cleared when the read ends.
-    doc_set_prompt_line(idx, on ? (g_docSelecting[idx].load() ? QStringLiteral("select objects:")
-                                                              : QStringLiteral("specify point:"))
+    // prompt is visible at the document (not only as in-canvas text). PROMPT is the
+    // read's command-specific BricsCAD-style text, threaded from cador's get* via
+    // the park META / pending-requests (slice 5); when a read supplies none, fall
+    // back to the generic "select objects:" / "specify point:". Cleared at read end.
+    std::string promptText = lisp_string(prompt_obj);
+    doc_set_prompt_line(idx, on ? (!promptText.empty()
+                                     ? QString::fromUtf8(promptText.c_str())
+                                     : (g_docSelecting[idx].load() ? QStringLiteral("select objects:")
+                                                                   : QStringLiteral("specify point:")))
                                  : QString());
     return ECL_NIL;
 }
@@ -2440,13 +2445,14 @@ static const char *MDI_LIVE_SETUP =
   "                       (dialog (and req (getf req :dialog))))"
   "                  (cond"
   "                    (dialog"                          // render as a modal dialog (slice 4b)
-  "                     (cadgui-gui-await i nil nil)"     // no in-canvas crosshair while the modal is up
+  "                     (cadgui-gui-await i nil nil \"\")"  // no in-canvas crosshair while the modal is up
   "                     (cadgui-request-dialog i (symbol-name dialog)"
   "                                            (or (getf req :prompt) \"\")"
   "                                            (format nil \"~{~A~^|~}\" (getf req :keywords))))"
   "                    (t"
   "                     (cadgui-gui-await i (if req t nil)"
-  "                                       (if (and req (eq (getf req :type) :string)) t nil))))))))))))))";
+  "                                       (if (and req (eq (getf req :type) :string)) t nil)"
+  "                                       (or (getf req :prompt) \"\"))))))))))))))";
 
 static int run_mdi_live(const std::string &grabPrefix) {
     const bool headless = !grabPrefix.empty();
@@ -2459,7 +2465,7 @@ static int run_mdi_live(const std::string &grabPrefix) {
     ecl_def_c_function(c_string_to_object("CADGUI-CONSOLE-APPEND"),
                        (cl_objectfn_fixed)cadgui_console_append, 1);
     ecl_def_c_function(c_string_to_object("CADGUI-GUI-AWAIT"),
-                       (cl_objectfn_fixed)cadgui_gui_await, 3);
+                       (cl_objectfn_fixed)cadgui_gui_await, 4);
     ecl_def_c_function(c_string_to_object("CADGUI-REQUEST-EXIT"),
                        (cl_objectfn_fixed)cadgui_request_exit, 1);
     ecl_def_c_function(c_string_to_object("CADGUI-REQUEST-DIALOG"),
@@ -2761,6 +2767,88 @@ static int run_mdi_live(const std::string &grabPrefix) {
                       "cadgui-shell: --mdi quitdialog dialogRequests=%d exitRequests=%d "
                       "(want both >=1, bare QUIT prompted then exited) => %s\n",
                       dlg, req, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
+    // Headless dash-projected command self-test (CADGUI_MDI_DASHLINE): typing a
+    // bare "-LINE" at a document command line (slice 5 / criterion "-CMD") runs the
+    // interactive LINE chain in CONSOLE projection -- it reads its points at the
+    // command line and still accepts canvas clicks. Draw a segment via two fed
+    // points + Enter, then assert ONE primitive was created and the app survived.
+    if (std::getenv("CADGUI_MDI_DASHLINE")) {
+        static int s = 0;
+        QTimer t;
+        auto typ = [](int w, const char *text) {
+            g_mdiwins[w]->cmd->setText(text);
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            switch (s++) {
+              case 1:  typ(0, "-LINE"); break;                     // dash-projected bare command
+              case 3:  g_mdiwins[0]->canvas->feedPoint(0, 0); break;  // start (canvas click)
+              case 5:  g_mdiwins[0]->canvas->feedPoint(5, 5); break;  // segment 1
+              case 7:  cadgui_feed_line(0, ""); break;             // Enter -> end the chain
+              case 20: {
+                  size_t pa;
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); pa = g_mdidocs[0]->prims.size(); }
+                  bool pass = (pa == 1);
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi dashline primsA=%zu "
+                      "(want 1, -LINE drew via command line + canvas clicks) => %s\n",
+                      pa, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
+    // Headless QUIT-with-save self-test (CADGUI_MDI_QUITSAVE): (command "_QUIT" "_Y")
+    // on a session with a modified UNTITLED drawing SAVES it before exiting -- _Y
+    // saves every modified drawing, and an untitled one prompts "Save drawing as:"
+    // (a file read; headless feeds the path as the QFileDialog would). Draw a line
+    // in doc A (DBMOD>0), type (command "_QUIT" "_Y"), feed a temp .dxf path at the
+    // save prompt, then assert the FILE WAS WRITTEN and exit was requested.
+    if (std::getenv("CADGUI_MDI_QUITSAVE")) {
+        g_suppressRealQuit.store(true);
+        static int s = 0;
+        static std::string savePath =
+            std::string("/tmp/cadgui-quitsave-") + std::to_string(::getpid()) + ".dxf";
+        ::unlink(savePath.c_str());
+        QTimer t;
+        auto line = [](int w) {
+            g_mdiwins[w]->cmd->setText("(command \"LINE\" (getpoint) (getpoint))");
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        auto typ = [](int w, const char *text) {
+            g_mdiwins[w]->cmd->setText(text);
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            switch (s++) {
+              case 1:  line(0); break;
+              case 3:  g_mdiwins[0]->canvas->feedPoint(0, 0); break;
+              case 5:  g_mdiwins[0]->canvas->feedPoint(5, 5); break;
+              case 7:  typ(0, "(command \"_QUIT\" \"_Y\")"); break;  // save-all then exit
+              case 12:                                               // untitled -> "Save drawing as:"
+                  cadgui_feed_line(0, savePath.c_str()); break;      // feed the path (as the dialog would)
+              case 24: {
+                  bool wrote = (::access(savePath.c_str(), F_OK) == 0);
+                  int req = g_exitRequests.load();
+                  bool pass = wrote && (req >= 1);
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi quitsave wrote=%d exitRequests=%d "
+                      "(want file written and >=1, _QUIT _Y saved then exited) => %s\n",
+                      wrote ? 1 : 0, req, pass ? "PASS" : "FAIL");
+                  ::unlink(savePath.c_str());
                   _exit(pass ? 0 : 1);
               }
               default: break;

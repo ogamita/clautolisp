@@ -114,6 +114,36 @@ publication specials bound as given."
     (let ((p (clautolisp.autolisp-host:host-getpoint mock nil)))
       (is (equalp '(1.0d0 2.0d0 3.0d0) p)))))
 
+;;; Slice 5: getpoint honours INITGET keywords (LINE's Close/Undo etc.) -- a
+;;; matching answer comes back as its keyword string, a point parses as before.
+
+(test host-getpoint-returns-an-initget-keyword
+  (let ((mock (cador-with-input '("Close"))))
+    (clautolisp.autolisp-host:host-initget mock 0 '("Close" "Undo"))
+    (let ((v (clautolisp.autolisp-host:host-getpoint mock nil)))
+      (is (typep v 'clautolisp.autolisp-runtime:autolisp-string))
+      (is (string= "Close" (clautolisp.autolisp-runtime:autolisp-string-value v))))))
+
+(test host-getpoint-accepts-a-keyword-abbreviation
+  (let ((mock (cador-with-input '("C"))))
+    (clautolisp.autolisp-host:host-initget mock 0 '("Close" "Undo"))
+    (let ((v (clautolisp.autolisp-host:host-getpoint mock nil)))
+      (is (string= "Close" (clautolisp.autolisp-runtime:autolisp-string-value v))))))
+
+(test host-getpoint-with-keywords-still-parses-a-point
+  (let ((mock (cador-with-input '("3,4"))))
+    (clautolisp.autolisp-host:host-initget mock 0 '("Close" "Undo"))
+    (let ((p (clautolisp.autolisp-host:host-getpoint mock nil)))
+      (is (listp p))
+      (is (= 3.0d0 (first p)))
+      (is (= 4.0d0 (second p))))))
+
+(test host-getpoint-empty-input-ends-even-with-keywords
+  ;; Enter (empty line) is not a keyword match -> nil, so a LINE chain ends.
+  (let ((mock (cador-with-input '(""))))
+    (clautolisp.autolisp-host:host-initget mock 0 '("Close"))
+    (is (null (clautolisp.autolisp-host:host-getpoint mock nil)))))
+
 (test host-getdist-parses-real
   (let ((mock (cador-with-input '("12.5"))))
     (is (= 12.5d0 (clautolisp.autolisp-host:host-getdist mock nil)))))

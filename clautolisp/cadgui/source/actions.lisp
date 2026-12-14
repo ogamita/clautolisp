@@ -198,12 +198,12 @@ explicit dash command wins and runs as itself (PROJECTED nil)."
 ;; (command "LINE") with no tokens draws nothing -- so the getpoints are what make
 ;; the menu interactive.
 (defparameter +cadgui-draw-line-command+
-  "(progn (setq *cadgui-preview* nil) (setq cadgui-ln-p0 (getpoint)) (if cadgui-ln-p0 (progn (setq *cadgui-preview* (list \"SEGMENT\" cadgui-ln-p0)) (setq cadgui-ln-p1 (getpoint)) (setq *cadgui-preview* nil) (if cadgui-ln-p1 (command \"LINE\" cadgui-ln-p0 cadgui-ln-p1)))))"
+  "(progn (setq *cadgui-preview* nil) (setq cadgui-ln-p0 (getpoint \"Specify first point: \")) (if cadgui-ln-p0 (progn (setq *cadgui-preview* (list \"SEGMENT\" cadgui-ln-p0)) (setq cadgui-ln-p1 (getpoint \"Specify next point: \")) (setq *cadgui-preview* nil) (if cadgui-ln-p1 (command \"LINE\" cadgui-ln-p0 cadgui-ln-p1)))))"
   "The :draw-line action's AutoLISP: LINE reading its two endpoints via getpoint. Before
 the second read it publishes a SEGMENT preview anchored at the first point, so the shell
 rubber-bands a ghost line from it to the cursor (cadgui-interactive-ux-pass1 B1).")
 (defparameter +cadgui-draw-circle-command+
-  "(progn (setq *cadgui-preview* nil) (setq cadgui-ci-c (getpoint)) (if cadgui-ci-c (progn (setq *cadgui-preview* (list \"CIRCLE\" cadgui-ci-c)) (setq cadgui-ci-r (getdist cadgui-ci-c)) (setq *cadgui-preview* nil) (if cadgui-ci-r (command \"CIRCLE\" cadgui-ci-c cadgui-ci-r)))))"
+  "(progn (setq *cadgui-preview* nil) (setq cadgui-ci-c (getpoint \"Specify center point: \")) (if cadgui-ci-c (progn (setq *cadgui-preview* (list \"CIRCLE\" cadgui-ci-c)) (setq cadgui-ci-r (getdist cadgui-ci-c \"Specify radius: \")) (setq *cadgui-preview* nil) (if cadgui-ci-r (command \"CIRCLE\" cadgui-ci-c cadgui-ci-r)))))"
   "The :draw-circle action's AutoLISP: CIRCLE reading its centre (getpoint) then the
 radius with (getdist CENTRE) -- getdist based at the centre resolves on a single pick
 (distance centre->picked rim point), so the radius is click-drivable, not a bare
@@ -211,28 +211,31 @@ radius with (getdist CENTRE) -- getdist based at the centre resolves on a single
 publishes a CIRCLE preview anchored at the centre, so the shell draws a ghost circle that
 grows with the cursor (B1). A typed radius still works.")
 (defparameter +cadgui-draw-lines-command+
-  "(progn (setq *cadgui-preview* nil) (if (setq cadgui-p0 (getpoint)) (progn (setq *cadgui-preview* (list \"SEGMENT\" cadgui-p0)) (while (setq cadgui-p1 (getpoint)) (command \"LINE\" cadgui-p0 cadgui-p1) (setq cadgui-p0 cadgui-p1) (setq *cadgui-preview* (list \"SEGMENT\" cadgui-p0))))) (setq *cadgui-preview* nil))"
+  "(progn (setq *cadgui-preview* nil) (setq cadgui-ls-start (getpoint \"Specify first point: \")) (if cadgui-ls-start (progn (setq cadgui-p0 cadgui-ls-start) (setq cadgui-ls-n 0) (setq *cadgui-preview* (list \"SEGMENT\" cadgui-p0)) (setq cadgui-ls-go t) (while cadgui-ls-go (if (> cadgui-ls-n 0) (initget \"Close\")) (setq cadgui-p1 (getpoint (if (> cadgui-ls-n 0) \"Specify next point or [Close]: \" \"Specify next point: \"))) (cond ((null cadgui-p1) (setq cadgui-ls-go nil)) ((listp cadgui-p1) (command \"LINE\" cadgui-p0 cadgui-p1) (setq cadgui-p0 cadgui-p1) (setq cadgui-ls-n (+ cadgui-ls-n 1)) (setq *cadgui-preview* (list \"SEGMENT\" cadgui-p0))) (t (if (> cadgui-ls-n 0) (command \"LINE\" cadgui-p0 cadgui-ls-start)) (setq cadgui-ls-go nil)))))) (setq *cadgui-preview* nil))"
   "The :draw-lines action's AutoLISP: the BricsCAD _LINE -- a VARIABLE-point line
-chain. It reads a first point, then LOOPS getpoint, drawing a LINE segment from the
-previous point to each new one, until getpoint returns nil. getpoint returns nil on
-an empty input line (Enter) or end of input (Escape) -- parse-coordinate-list of \"\"
-is nil -- so the loop ends WITHOUT ending the command loop. Unlike +cadgui-draw-line-command+
-(exactly two points), the point count is unbounded. Between picks it publishes a SEGMENT
-preview anchored at the last committed point, so the shell rubber-bands a ghost segment
-to the cursor (cadgui-interactive-ux-pass1 B1).")
+chain. It reads a first point (remembered as the START, for Close), then LOOPS: each
+turn it offers the Close option once at least one segment exists (initget \"Close\" +
+the prompt \"Specify next point or [Close]:\"), reads getpoint, and branches on the
+result. A POINT (a list) draws a LINE from the previous point to it and continues; an
+empty input / end of input (nil -- Enter or Escape) ends the chain WITHOUT ending the
+command loop; the \"Close\" keyword draws a final LINE back to the START point and ends.
+Close appears only after the first segment (>= 2 points placed), matching BricsCAD.
+Between picks it publishes a SEGMENT preview anchored at the last committed point, so the
+shell rubber-bands a ghost segment to the cursor (cadgui-interactive-ux-pass1 B1). Undo /
+Angle / Length options are a follow-up parity slice (deferred-cadgui-line-chain-options).")
 (defparameter +cadgui-draw-arc-command+
-  "(command \"ARC\" (getpoint) (getpoint) (getpoint))"
+  "(command \"ARC\" (getpoint \"Specify start point of arc: \") (getpoint \"Specify second point on arc: \") (getpoint \"Specify end point of arc: \"))"
   "The :draw-arc action's AutoLISP: ARC in its three-point form -- a start point, a
 point ON the arc, and an end point (all getpoint), producing an ARC through the three.
 Reuses cador's %cmd-arc (the Center and other keyword forms are available by typing the
 command directly).")
 (defparameter +cadgui-draw-rectangle-command+
-  "(command \"RECTANG\" (getpoint) (getpoint))"
+  "(command \"RECTANG\" (getpoint \"Specify first corner point: \") (getpoint \"Specify other corner point: \"))"
   "The :draw-rectangle action's AutoLISP: RECTANG reading two opposite corners
 (getpoint); it draws a CLOSED 4-vertex LWPOLYLINE rectangle whose sides are parallel to
 the axes. Reuses cador's %cmd-rectang.")
 (defparameter +cadgui-draw-polygon-command+
-  "(progn (setq cadgui-pg-n (getreal)) (setq cadgui-pg-c (getpoint)) (if (and cadgui-pg-n cadgui-pg-c) (command \"POLYGON\" cadgui-pg-n cadgui-pg-c \"_I\" (getdist cadgui-pg-c))))"
+  "(progn (setq cadgui-pg-n (getreal \"Enter number of sides: \")) (setq cadgui-pg-c (getpoint \"Specify center of polygon: \")) (if (and cadgui-pg-n cadgui-pg-c) (command \"POLYGON\" cadgui-pg-n cadgui-pg-c \"_I\" (getdist cadgui-pg-c \"Specify radius of circle: \"))))"
   "The :draw-polygon action's AutoLISP: POLYGON reading the number of sides (getreal, a
 whole number >= 3), a centre point (getpoint), then _Inscribed and the circumradius. The
 radius is read with (getdist CENTRE) -- getdist WITH the centre as its base resolves on a
@@ -242,7 +245,7 @@ still works. It draws a CLOSED regular polygon (an LWPOLYLINE) with its vertices
 circle of that radius about the centre. Reuses cador's %cmd-polygon (the Edge and
 Circumscribed forms are available by typing the command directly).")
 (defparameter +cadgui-draw-ellipse-command+
-  "(progn (setq *cadgui-preview* nil) (setq cadgui-el-p1 (getpoint)) (if cadgui-el-p1 (progn (setq *cadgui-preview* (list \"SEGMENT\" cadgui-el-p1)) (setq cadgui-el-p2 (getpoint)) (if cadgui-el-p2 (progn (setq *cadgui-preview* (list \"ELLIPSE\" cadgui-el-p1 cadgui-el-p2)) (setq cadgui-el-p3 (getpoint)) (setq *cadgui-preview* nil) (if cadgui-el-p3 (command \"ELLIPSE\" cadgui-el-p1 cadgui-el-p2 (distance (list (/ (+ (car cadgui-el-p1) (car cadgui-el-p2)) 2.0) (/ (+ (cadr cadgui-el-p1) (cadr cadgui-el-p2)) 2.0) 0.0) cadgui-el-p3))))))) (setq *cadgui-preview* nil))"
+  "(progn (setq *cadgui-preview* nil) (setq cadgui-el-p1 (getpoint \"Specify first endpoint of axis: \")) (if cadgui-el-p1 (progn (setq *cadgui-preview* (list \"SEGMENT\" cadgui-el-p1)) (setq cadgui-el-p2 (getpoint \"Specify other endpoint of axis: \")) (if cadgui-el-p2 (progn (setq *cadgui-preview* (list \"ELLIPSE\" cadgui-el-p1 cadgui-el-p2)) (setq cadgui-el-p3 (getpoint \"Specify endpoint of other axis: \")) (setq *cadgui-preview* nil) (if cadgui-el-p3 (command \"ELLIPSE\" cadgui-el-p1 cadgui-el-p2 (distance (list (/ (+ (car cadgui-el-p1) (car cadgui-el-p2)) 2.0) (/ (+ (cadr cadgui-el-p1) (cadr cadgui-el-p2)) 2.0) 0.0) cadgui-el-p3))))))) (setq *cadgui-preview* nil))"
   "The :draw-ellipse action's AutoLISP: ELLIPSE reading THREE picks (getpoint x3) -- the
 two endpoints of one axis, then a third point whose distance from that axis's midpoint
 sets the half-length of the OTHER axis. The other-axis half-length is computed in lisp
@@ -254,13 +257,13 @@ the second, then an ELLIPSE on the fixed axis while reading the third, so the sh
 a ghost ellipse growing with the cursor (cadgui-interactive-ux-pass1 B1). Reuses cador's
 %cmd-ellipse (the Center form is available by typing the command directly).")
 (defparameter +cadgui-draw-text-command+
-  "(command \"TEXT\" (getpoint) (getreal) (getreal) (getstring))"
+  "(command \"TEXT\" (getpoint \"Specify start point of text: \") (getreal \"Specify height: \") (getreal \"Specify rotation angle of text: \") (getstring \"Enter text: \"))"
   "The :draw-text action's AutoLISP: TEXT reading its insertion point (getpoint), text
 height (getreal), rotation in degrees (getreal) and the string (getstring); it draws a
 single-line TEXT entity. Reuses cador's %cmd-text (the Justify and Style options are
 available by typing the command directly).")
 (defparameter +cadgui-draw-mtext-command+
-  "(command \"MTEXT\" (getpoint) (getpoint) (getstring) \"\")"
+  "(command \"MTEXT\" (getpoint \"Specify first corner: \") (getpoint \"Specify opposite corner: \") (getstring \"Enter text: \") \"\")"
   "The :draw-mtext action's AutoLISP: MTEXT reading the two opposite corners of its text
 box (getpoint, getpoint -- the width is the corners' X span) then one line of text
 (getstring), the trailing \"\" ending text entry; it draws a multiline MTEXT entity.

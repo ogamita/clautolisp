@@ -364,6 +364,37 @@
            (is (eq :done (cadgui-workspace-drive-step ws))))
       (cadgui-workspace-shutdown ws))))
 
+(test cadgui-pending-request-carries-the-command-prompt
+  ;; Slice 5: a parked read's command-specific prompt (and any INITGET keywords)
+  ;; is threaded to pending-requests, so the live shell mirrors the BricsCAD-shape
+  ;; text onto the document command line (via cadgui-gui-await's prompt arg). A
+  ;; read with no prompt and no keywords stays a bare (:document KEY :type KIND),
+  ;; keeping plain drivers unchanged.
+  (let* ((ws (cadgui-make-workspace))
+         (thunk (lambda (h)
+                  (clautolisp.autolisp-host:host-getpoint h nil)            ; bare
+                  (clautolisp.autolisp-host:host-initget h 0 '("Close"))
+                  (clautolisp.autolisp-host:host-getpoint
+                   h "Specify next point or [Close]: ")))                   ; prompted
+         (d (cadgui-open-document ws :p thunk)))
+    (unwind-protect
+         (progn
+           (cadgui-workspace-launch ws d)
+           (is (eq :park (cadgui-workspace-drive-step ws)))      ; bare getpoint
+           (is (equal '((:document :p :type :point))
+                      (cadgui-workspace-pending-requests ws)))   ; no prompt/keywords
+           (cadgui-doc-feed-point ws d 0 0)
+           (is (eq :input (cadgui-workspace-drive-step ws)))
+           (is (eq :park (cadgui-workspace-drive-step ws)))      ; prompted getpoint
+           (let ((req (first (cadgui-workspace-pending-requests ws))))
+             (is (eq :point (getf req :type)))
+             (is (string= "Specify next point or [Close]: " (getf req :prompt)))
+             (is (equal '("Close") (getf req :keywords))))
+           (cadgui-doc-feed ws d "Close")                        ; answer the keyword
+           (is (eq :input (cadgui-workspace-drive-step ws)))
+           (is (eq :done (cadgui-workspace-drive-step ws))))
+      (cadgui-workspace-shutdown ws))))
+
 (test cadgui-entity-diff-recorded-only-at-park-or-done
   ;; The entity-count diff (%cadgui-note-entity-changes) must run ONLY on :park
   ;; and :done steps, never on :input: on an :input step a context resumed by an
