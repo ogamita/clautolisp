@@ -691,15 +691,26 @@ keeps the host's own behaviour rather than a guess of ours."
   (every (lambda (character) (character-encodable-p character external-format))
          string))
 
+(defparameter +best-fit-extra+
+  '((#x03B1 . #\a))
+  "Best fits measured beyond the Latin-diacritic rule: Greek small alpha ->
+a, in strings and on write (BricsCAD V25.2 / V27.1 Windows, sr-probe.lsp
+section D, 2026-12-14).")
+
 ;;; SPEC-UNCERTAIN: Windows' best-fit table (BricsCAD V25) is approximated by
-;;; stripping a Latin diacritic; other characters become "?" -- see
-;;; issues/open/deferred-spec-research.issue, "Encoding replacement".
+;;; stripping a Latin diacritic, plus +BEST-FIT-EXTRA+; other characters
+;;; become "?" -- see issues/open/deferred-spec-research.issue, "Encoding
+;;; replacement".
 (defun %best-fit-base-letter (character)
   "The unaccented letter CHARACTER is built on, from its Unicode name
-\(\"LATIN CAPITAL LETTER I WITH BREVE\" -> #\\I), or NIL. A portable stand-in
-for the best-fit table of Windows' WideCharToMultiByte: both SBCL and CCL name
-characters after Unicode, with underscores or spaces."
-  (let ((name (ignore-errors (char-name character))))
+\(\"LATIN CAPITAL LETTER I WITH BREVE\" -> #\\I), or from +BEST-FIT-EXTRA+,
+or NIL. A portable stand-in for the best-fit table of Windows'
+WideCharToMultiByte: both SBCL and CCL name characters after Unicode, with
+underscores or spaces."
+  (let ((name (ignore-errors (char-name character)))
+        (extra (cdr (assoc (char-code character) +best-fit-extra+))))
+    (when extra
+      (return-from %best-fit-base-letter extra))
     (when name
       (let* ((words (uiop:split-string (substitute #\Space #\_ (string-upcase name))
                                        :separator " "))

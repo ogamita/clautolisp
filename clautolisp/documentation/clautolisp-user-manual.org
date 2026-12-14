@@ -2131,6 +2131,7 @@ place (measured 2026-11-03, catalogue cases 535-545):
 |------------------------+----------------------------+-------------------------|
 | AutoCAD 2022           | ~,~ (the low byte, 44)     | ~a-b~                   |
 | BricsCAD V25 Windows   | ~I~ (best fit)             | ~a?b~                   |
+| BricsCAD V27 Windows   | ~\U+012C~                  | ~a\U+4E2Db~             |
 | BricsCAD V26 macOS     | ~\U+012C~                  | ~a\U+4E2Db~             |
 
 clautolisp decides with a /replacement policy/, the value R of
@@ -2148,11 +2149,20 @@ Without the option, the clautolisp system variable
 ~CLAUTOLISPENCODINGREPLACEMENTOUT~ decides -- its initial value is the
 environment variable of the same name, ~""~ (the default) leaving it to the
 dialect -- and then the dialect: each vendor dialect does what its CAD does
-(~--dialect autocad~ keeps the low byte, ~--dialect bricscad~ best-fits on
-Windows and escapes on macOS and Linux -- ~bricscad-mac~, ~bricscad-linux~),
+(~--dialect autocad~ keeps the low byte, ~--dialect bricscad-v25~ /
+~bricscad-v26~ best-fit on Windows, ~--dialect bricscad~ / ~bricscad-v27~
+and macOS and Linux -- ~bricscad-mac~, ~bricscad-linux~ -- escape),
 and ~--dialect clautolisp~ writes the escape, as BricsCAD V26 does: nothing is
 lost and it reads back unambiguously. ~--strict~ and ~--lax~ do as
 ~--dialect clautolisp~.
+
+Under the AutoCAD dialects, and the BricsCAD ones on Windows (V25 / V27
+measured, 2026-12-14), ~(open f "w")~ with no encoding asked for writes
+windows-1252, as those CADs do; the BricsCAD dialects still follow
+~*AUTOLISP-FILE-ENCODING*~ / ~-e~ when given. There, too, a character
+windows-1252 lacks gets, from ~vl-string->list~, ~ascii~ and ~read-char~,
+the code of its best fit when it has one (~(vl-string->list (chr 257))~ is
+~(97)~), and its Unicode code otherwise.
 
 A substitution prints the ~[encoding-replacement]~ warning the first time a
 calling function makes a builtin substitute, under every dialect but ~--lax~

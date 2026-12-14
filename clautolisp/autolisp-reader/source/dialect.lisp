@@ -618,11 +618,13 @@ platform+version spelling (dialect-platform-version-axis.issue):
     ;; 2026-11-03). No vendor signals. AutoCAD 2022 keeps the LOW BYTE of the
     ;; code point (U+012C -> ","); BricsCAD V25 Windows best-fits to the code
     ;; page with "?" for the rest (WideCharToMultiByte: U+012C -> "I");
-    ;; BricsCAD V26 macOS writes the escape \U+012C. The BricsCAD split is
-    ;; taken to be the PLATFORM's (Windows' conversion API), not the version's:
-    ;; only V25-Windows and V26-macOS were measured, and Linux is unmeasured.
+    ;; BricsCAD V26 macOS writes the escape \U+012C. Linux is unmeasured.
     (:encoding-replacement :autocad  t        nil :low-byte)
     (:encoding-replacement :bricscad :windows nil :best-fit)
+    ;; ... but V27.1 on the same Windows machine writes the escape (V25.2
+    ;; best-fits there: sr-probe.lsp section D, 2026-12-14): the split is
+    ;; the version's, not the platform's. V26 on Windows is unmeasured.
+    (:encoding-replacement :bricscad :windows 27  :escape)
     (:encoding-replacement :bricscad t        nil :escape))
   "SEED feature/version matrix — see the block comment above for the row
 shape and the incremental-population contract. Query via

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.97 / alfe 2.4.97 /
-read-autolisp 2.4.97). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.98 / alfe 2.4.98 /
+read-autolisp 2.4.98). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -316,6 +316,11 @@ accented letter after its base: =("b" "B" "a")= gives =("a" "b" "B")=.
 marker, and a =LAYER= made of its name alone is white and =Continuous=;
 under a BricsCAD dialect a nameless record sets =ERRNO= to 1, and a
 successful call no longer clears =ERRNO=, as in BricsCAD.
+2.4.98: under the BricsCAD dialects on Windows, =(open f "w")= with no
+encoding asked for writes windows-1252, as BricsCAD does; a character it
+lacks is best-fitted under =bricscad-v25= / =-v26= and escaped as
+=\U+XXXX= under =bricscad= / =bricscad-v27=; =vl-string->list= and =ascii=
+give a best-fit code (=(vl-string->list (chr 257))= is =(97)=).
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

@@ -1,0 +1,34 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-windows-text-files-crlf — WRITE-LINE ends lines with CR LF under the Windows dialects
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: builtins
+#+DEPENDS: -
+#+BRANCH: -
+
+* Measured
+
+BricsCAD V25.2 fr_FR and V27.1 en_US / fr_FR on Windows (sr-probe.lsp
+section D, 2026-12-14): =(write-line "<x>" f)= on a file opened ="w"=
+writes =< x > CR LF=. The CR is invisible to the probe's own read-back:
+=read-char= gives ... 62 10, the CR dropped as in a text-mode read.
+
+clautolisp writes LF alone in every dialect, the host's convention, and
+its =read-line= already strips a trailing CR.
+
+* What is deferred
+
+Whether the Windows dialects (AutoCAD, BricsCAD -- not bricscad-mac)
+should write CR LF from =write-line= / =princ= of a newline to a file, and
+=read-char= drop the CR of a CR LF, as the products' text mode does.
+
+Before deciding:
+- measure AutoCAD 2022 (pfenny has none at present): does it write CR LF?
+  and =write-char 10=?
+- measure =read-char= of a file holding a lone CR, and CR CR LF;
+- weigh the cost: files clautolisp writes on Linux for a Linux tool would
+  gain CRs under =--dialect autocad= / =bricscad=, which users of those
+  dialects on Linux may not want (an option, as for the encodings?).
+
+Split out of the 2026-12-14 sr-probe campaign (deferred-spec-research,
+"Encoding replacement").

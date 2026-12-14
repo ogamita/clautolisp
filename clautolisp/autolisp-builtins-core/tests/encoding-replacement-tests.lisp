@@ -95,7 +95,10 @@ the evaluation, and what went to *ERROR-OUTPUT*."
     (is (eq :low-byte (default :autocad-2022)))
     (is (eq :low-byte (default :autocad)))
     (is (eq :best-fit (default :bricscad-v25)))
-    (is (eq :best-fit (default :bricscad)))
+    ;; V27 on Windows escapes where V25 best-fits (sr-probe.lsp section D,
+    ;; 2026-12-14); bare bricscad is the latest, V27
+    (is (eq :escape (default :bricscad-v27)))
+    (is (eq :escape (default :bricscad)))
     (is (eq :escape (default :bricscad-mac)))))
 
 (test encoding-replacement-parse
@@ -418,3 +421,50 @@ an AutoLISP error) and what went to *ERROR-OUTPUT*."
              (%eri-run (%eri-source *eri-bad-utf-8*) *eri-load*
                        :dialect "autocad-2026"
                        :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-IN* \"?\")"))))
+
+;;; --- BricsCAD on Windows: the default write, and best fit in codes ----
+
+(defun %er-default-write-octets (dialect text)
+  "The octets (write-line TEXT f) leaves in a file opened \"w\" with no
+encoding asked for, under DIALECT."
+  (let ((path (namestring (merge-pathnames (format nil "clautolisp-erd-~D.txt" (random 1000000))
+                                           (uiop:temporary-directory)))))
+    (unwind-protect
+         (let ((clautolisp.autolisp-runtime:*enc-diagnostic-stream* (make-broadcast-stream))
+               (clautolisp.autolisp-runtime:*encoding-replacement-warnings-seen*
+                 (make-hash-table :test 'equal))
+               (*error-output* (make-broadcast-stream)))
+           (reset-autolisp-symbol-table)
+           (%al (format nil "(progn (setq *AUTOLISP-DIALECT* '~A)
+                                    (setq f (open ~S \"w\")) (write-line ~S f) (close f))"
+                        dialect path text))
+           (%er-octets path))
+      (ignore-errors (delete-file path)))))
+
+(test bricscad-windows-default-write-is-ansi-with-the-version-s-replacement
+  "BricsCAD V25.2 / V27.1 on Windows write the ANSI code page by default --
+the euro sign as 128 -- and what it cannot hold best-fitted (V25: alpha -> a,
+the rest ?) or escaped (V27: \\U+0436). sr-probe.lsp section D, 2026-12-14.
+clautolisp's own dialect keeps UTF-8."
+  (let ((euro-zhe (coerce (list #\< (code-char 8364) (code-char 1078) #\>) 'string))
+        (alpha (coerce (list #\< (code-char 945) #\>) 'string)))
+    (is (equal '(60 128 92 85 43 48 52 51 54 62 10)
+               (%er-default-write-octets "bricscad-v27" euro-zhe)))
+    (is (equal '(60 128 63 62 10) (%er-default-write-octets "bricscad-v25" euro-zhe)))
+    (is (equal '(60 97 62 10) (%er-default-write-octets "bricscad-v25" alpha)))
+    (is (equal '(60 226 130 172 208 182 62 10)
+               (%er-default-write-octets "clautolisp" euro-zhe)))))
+
+(test bricscad-windows-character-codes-best-fit
+  "In the :CP1252 code mode (BricsCAD on Windows at LISPSYS 0) a character
+windows-1252 lacks gets the code of its best fit when it has one (ā and α
+give 97) and keeps its Unicode code otherwise (ж 1078): V25.2 / V27.1,
+sr-probe.lsp section D, 2026-12-14. Unicode mode is untouched."
+  (flet ((code (c mode)
+           (clautolisp.autolisp-builtins-core::%character->code (code-char c) mode)))
+    (is (eql 97 (code 257 :cp1252)))
+    (is (eql 97 (code 945 :cp1252)))
+    (is (eql 73 (code 300 :cp1252)))
+    (is (eql 1078 (code 1078 :cp1252)))
+    (is (eql 128 (code 8364 :cp1252)))
+    (is (eql 257 (code 257 nil)))))

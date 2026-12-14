@@ -2924,14 +2924,25 @@ Unicode beyond."
         (:cp1252 (if (< code 256) (byte-character code) (code-char code)))
         (t (code-char code))))))
 
+;;; SPEC-UNCERTAIN: Windows' best-fit table is approximated by
+;;; %BEST-FIT-BASE-LETTER (the Latin diacritic rule and the measured extras);
+;;; the rest of its Greek, fullwidth and symbol rows is unmeasured
+;;; (deferred-spec-research, "Encoding replacement").
 (defun %character->code (character mode)
-  "The code of CHARACTER under MODE."
+  "The code of CHARACTER under MODE. Under :CP1252 (BricsCAD on Windows) a
+character windows-1252 lacks is first best-fitted -- ā and α give 97, as
+on V25.2 / V27.1 (sr-probe.lsp section D, 2026-12-14) -- and keeps its
+Unicode code when it has no best fit (ж stays 1078)."
   (let ((code (char-code character)))
     (if (member mode '(:byte :cp1252))
         (multiple-value-bind (decode encode)
             (clautolisp.autolisp-reader.internal:single-octet-tables :cp1252)
           (declare (ignore decode))
           (or (and encode (gethash code encode))
+              (and (eq mode :cp1252)
+                   (let ((base (clautolisp.autolisp-reader.internal::%best-fit-base-letter
+                                character)))
+                     (and base encode (gethash (char-code base) encode))))
               (if (eq mode :byte) (logand code 255) code)))
         code)))
 
@@ -2992,7 +3003,8 @@ Before this consulted only tiers 2-3, so OPEN-for-write ignored
 *AUTOLISP-FILE-ENCODING* / -e and always wrote ANSI bytes while the
 read path honoured them — see open-write-ignores-file-encoding.issue.
 
-Under the AutoCAD dialects (autocad-open-encoding-lispsys-divergence,
+Under the AutoCAD dialects, and BricsCAD's on Windows (V25.2 / V27.1, sr-probe.lsp
+section D, 2026-12-14) (autocad-open-encoding-lispsys-divergence,
 measured on AutoCAD 2022, E1 job 16980926802; Autodesk's OPEN page: with no
 encoding argument \"the file is assumed to contain ... MBCS\"):
 
@@ -3007,30 +3019,39 @@ encoding argument \"the file is assumed to contain ... MBCS\"):
 
 Returns (values EXTERNAL-FORMAT READ-POLICY)."
   (let* ((dialect (ignore-errors (current-evaluation-dialect)))
-         (autocad-p (and dialect
-                         (eq :autocad (ignore-errors
-                                       (clautolisp.autolisp-reader:autolisp-dialect-product
-                                        dialect)))))
+         (product (and dialect
+                       (ignore-errors
+                        (clautolisp.autolisp-reader:autolisp-dialect-product dialect))))
+         (autocad-p (eq product :autocad))
+         ;; BricsCAD on Windows writes and reads the ANSI code page too:
+         ;; V25.2 / V27.1 wrote € as byte 128 and read it back so
+         ;; (sr-probe.lsp section D, 2026-12-14; V25 already 2026-11-03).
+         ;; Unlike AutoCAD's, its default write still yields to a file
+         ;; encoding the user asked for (*AUTOLISP-FILE-ENCODING*, -e).
+         (bricscad-windows-p (and (eq product :bricscad)
+                                  (ignore-errors (%dialect-windows-p dialect))))
+         (ansi-p (or autocad-p bricscad-windows-p))
+         (asked (ignore-errors (clautolisp.autolisp-runtime:lookup-autolisp-file-encoding)))
          (situation (clautolisp.autolisp-runtime:lookup-autolisp-encoding-variable
                      (if (eq direction :input)
                          "*AUTOLISP-FILE-READ-ENCODING*"
                          "*AUTOLISP-FILE-WRITE-ENCODING*"))))
     (cond
       (situation situation)
-      ((and autocad-p
+      ((and (or autocad-p (and bricscad-windows-p (not asked)))
             (not (eq direction :input))
             (not (clautolisp.autolisp-runtime:lookup-autolisp-encoding-variable
                   "*AUTOLISP-CAD-LOAD-ENCODING*")))
        :cp1252)
       (t
        (let ((external-format
-               (or (ignore-errors (clautolisp.autolisp-runtime:lookup-autolisp-file-encoding))
+               (or asked
                    (and dialect
                         (clautolisp.autolisp-reader:autolisp-dialect-default-file-encoding
                          dialect))
                    :iso-8859-1)))
          (values external-format
-                 (and autocad-p
+                 (and ansi-p
                       (eq direction :input)
                       (eq :unicode (clautolisp.autolisp-runtime::%autocad-source-policy
                                     external-format))

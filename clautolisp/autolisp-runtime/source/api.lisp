@@ -3687,8 +3687,9 @@ case), NIL for an empty TEXT, :INVALID for anything else."
       (string policy)
       (car (rassoc policy *encoding-replacement-policy-names*))))
 
-;;; SPEC-UNCERTAIN: the BricsCAD best-fit / escape split is assumed to be the
-;;; platform's (V25-Windows and V26-macOS measured only, Linux not at all),
+;;; SPEC-UNCERTAIN: the BricsCAD best-fit / escape split is the version's on
+;;; Windows (V25.2 best-fits, V27.1 escapes, 2026-12-14; V26 Windows and
+;;; Linux unmeasured),
 ;;; and AutoCAD's low byte was measured at an unrecorded LISPSYS --
 ;;; issues/open/deferred-spec-research.issue, "Encoding replacement".
 (defun dialect-encoding-replacement-default (dialect)

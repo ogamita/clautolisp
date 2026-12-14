@@ -8929,6 +8929,15 @@ AutoCAD already keeps the low byte in CHR (=(ascii (chr 300))= is 44), so
 its file only follows; BricsCAD V25 applies the Windows best-fit conversion
 to its code page; BricsCAD V26 keeps the character and escapes it on output.
 
+BricsCAD V25.2 fr_FR and V27.1 en_US / fr_FR, on one Windows machine
+(sr-probe.lsp section D, 2026-12-14), wrote =(write-line "<c>" f)= for nine
+characters: both write windows-1252 (=€= as 128, CR LF line ends); for a
+character it lacks V25 best-fits (=ā= and =α= as =a=, =ж=, =ﬁ=, =中= as
+=?=) and V27 escapes (=\U+0436=, =\U+0101=, ...). The split is the
+version's, not the platform's. In both, the string keeps the character, and
+=vl-string->list= gives the code of its best fit (=ā=, =α=: 97) or its
+Unicode code when it has none (=ж=: 1078).
+
 *** clautolisp
 /clautolisp implementation deviation -- not part of the normative
 specification above./ The specification adopts none of the three
@@ -8948,7 +8957,8 @@ section 7):
 | dialect                             | policy     | warning                  |
 |-------------------------------------+------------+--------------------------|
 | =--dialect autocad[-*]=             | =low-byte= | =[encoding-replacement]= |
-| =--dialect bricscad[-v*]= (Windows) | =best-fit= | =[encoding-replacement]= |
+| =--dialect bricscad-v25= / =-v26= (Windows) | =best-fit= | =[encoding-replacement]= |
+| =--dialect bricscad= / =-v27= (Windows) | =escape= | =[encoding-replacement]= |
 | =--dialect bricscad-mac= / =-linux= | =escape=   | =[encoding-replacement]= |
 | =--dialect clautolisp=, =--strict=  | =escape=   | =[encoding-replacement]= |
 | =--lax=                             | =escape=   | silent                   |
@@ -8959,10 +8969,14 @@ the policy. With =error=, the write signals an ordinary AutoLISP error
 (=*error*=, =vl-catch-all-apply=) before anything is written. An explicit
 OPEN external format carrying its own =:replacement= keeps its precedence.
 
-SPEC-UNCERTAIN: the BricsCAD split is taken to be the platform's (Windows'
-conversion API), not the version's -- only V25-Windows and V26-macOS were
-measured, and Linux not at all; clautolisp's best fit strips the diacritic
-from a Latin letter, which approximates but is not Windows' best-fit table;
+Since 2.4.98 the BricsCAD dialects on Windows write windows-1252 by default
+(unless =*AUTOLISP-FILE-ENCODING*= / =-e= asks otherwise) and read it as
+AutoCAD's do (UTF-8 when well-formed, else windows-1252); their character
+codes best-fit as above. Line ends stay LF (deferred-windows-text-files-crlf).
+
+SPEC-UNCERTAIN: V26 on Windows (taken as V25), and Linux, are unmeasured;
+clautolisp's best fit strips the diacritic from a Latin letter and maps =α=,
+which approximates but is not Windows' best-fit table;
 AutoCAD's low byte was measured at an unrecorded LISPSYS, and only in
 accoreconsole.
 
