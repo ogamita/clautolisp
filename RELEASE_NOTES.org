@@ -299,6 +299,22 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *cadgui GUI host: a commands-first command line, QUIT/EXIT with save-on-quit,
+  and BricsCAD-style draw prompts* (2.5.126). The cadgui command line reads a
+  bare word as a /command/ (~LINE~, ~CIRCLE~, ~QUIT~), as in AutoCAD/BricsCAD,
+  not as a symbol; an unknown command is shown back on the document, and only a
+  ~(~ line (or a leading ~!~) evaluates as AutoLISP. ~QUIT~ / ~EXIT~ end the
+  session from the GUI main thread (never a drawing thread), saving each
+  modified drawing: bare ~QUIT~ asks per drawing /Save changes to NAME?
+  [Yes/No/Cancel]/ (Cancel aborts), ~_Y~ saves all, ~_N~ discards all. Draw
+  commands prompt in the BricsCAD shape (/Specify first point:/, /Specify
+  radius:/, ...), and the ~LINE~ chain wires its Close option (/Specify next
+  point or [Close]/, after >= 2 points). A ~-~ prefix (~-QUIT~) forces the
+  command-line form instead of a modal dialog, as ~CMDDIA~ / ~FILEDIA~ set the
+  session default -- the DCL ~-~ convention extended to commands. See the user
+  manual, /The cadgui GUI host: a commands-first command line/, and
+  ~issues/closed/cadgui-commands-first-quit-and-prompts.issue~.
+
 - *Bytes a read cannot decode: ~-Ereplacement-in~; ~-Ereplacement~ is now
   ~-Ereplacement-out~* (2.4.38; read-autolisp 2.4.19). ~-Ereplacement-in R~ /
   ~--encoding-replacement-in R~, the global ~*AUTOLISP-ENCODING-REPLACEMENT-IN*~

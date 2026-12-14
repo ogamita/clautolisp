@@ -1969,6 +1969,64 @@ printf 'name=Claude\nshout=1\naccept\n' | clautolisp -norc -q --dcl tui -l greet
    => Hello, CLAUDE!
 #+end_example
 
+** The cadgui GUI host: a commands-first command line
+The cadgui GUI host (the Qt window shipped by the release-3.0 effort) drives
+each open drawing from a *command line* that works like AutoCAD's and
+BricsCAD's, not like the AutoLISP REPL. This section documents what a user
+sees there; the AutoLISP operators themselves are in the AutoLISP Spec.
+
+*Commands come first.* What you type at the cadgui command line is read as a
+*command* when it names one — ~LINE~, ~CIRCLE~, ~QUIT~ — exactly as in
+AutoCAD/BricsCAD, where a bare word is never a symbol to evaluate. A command
+word runs the command (its interactive form, reading its points and distances
+from the canvas or the command line); an unknown command word is *shown back
+on the document* rather than silently evaluated. Only a line that is clearly
+AutoLISP — one that starts with ~(~ — is evaluated as an expression, and a
+leading ~!~ forces AutoLISP evaluation of whatever follows. A bare data token
+(a number) is evaluated, not treated as a command. The non-localised ~_~
+prefix (~_LINE~) and AutoCAD's leading-dot forms are accepted and strip to the
+same command.
+
+*Draw-command prompts.* The interactive draw commands prompt in the
+BricsCAD/AutoCAD shape, in English: ~LINE~ asks “Specify first point:” then
+“Specify next point:”, ~CIRCLE~ asks “Specify center point:” then
+“Specify radius:”, ~RECTANG~ asks for the two corners, and so on. The prompt
+appears on the document's own command line while the read is open; a canvas
+click answers it just as a typed coordinate does.
+
+The ~LINE~ chain offers its *Close* option once at least two points have been
+placed: the prompt becomes “Specify next point or [Close]:”, and typing ~Close~
+(or just ~C~) draws a final segment back to the first point and ends the chain.
+Pressing Enter on an empty line ends the chain without closing it. Further
+~LINE~ options (Undo, Angle, Length) and the ~CIRCLE~ 2P / 3P / Ttr geometry
+are not wired yet; typing them is not faked — they are a planned parity step.
+
+*The "-" command-line projection.* As with DCL dialogs above, prefixing a
+command with ~-~ forces its *command-line* form instead of a modal GUI dialog
+for that one invocation — the same convention AutoCAD spells ~-command~.
+Under cadgui this governs the commands whose steps would otherwise pop a
+dialog: ~-QUIT~ runs the quit prompts at the command line rather than in a
+message box. The system variables ~CMDDIA~ and ~FILEDIA~ set the session
+default (non-zero = dialogs on): with ~CMDDIA~ on, a keyword prompt such as the
+save-on-quit question is a modal dialog; with ~FILEDIA~ on, a file prompt is a
+file chooser; a ~-~ prefix overrides both to the command line for that command.
+
+*QUIT and EXIT, and saving on the way out.* ~QUIT~ (or ~EXIT~) ends the whole
+cadgui session. It never exits from a drawing's own thread — the request is
+routed to the GUI's main thread — so it cannot crash the window. Before it
+exits it accounts for every *modified* drawing:
+
+- ~QUIT~ with no argument *asks*, once per modified drawing:
+  “Save changes to NAME? [Yes/No/Cancel]”. *Yes* saves that drawing, *No*
+  discards its changes, and *Cancel* aborts the quit entirely (nothing is
+  saved beyond what Yes already wrote, and the session stays open). A drawing
+  that has a filename is written to it; an untitled one first asks
+  “Save drawing as:” for a path.
+- ~QUIT~ ~Yes~ (or ~_Y~) saves *every* modified drawing, then exits.
+- ~QUIT~ ~No~ (or ~_N~) discards every change and exits at once.
+
+A session with nothing modified exits immediately.
+
 ** Interactive user input (~get*~ functions)
 AutoCAD and BricsCAD gather the answers to the interactive input
 functions — ~getstring~, ~getint~, ~getreal~, ~getpoint~, ~getcorner~,

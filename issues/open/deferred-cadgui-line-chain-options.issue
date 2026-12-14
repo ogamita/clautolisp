@@ -1,0 +1,65 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui draw-command options: LINE Undo/Angle/Length and CIRCLE 2P/3P/Ttr geometry
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: cadgui-commands-first-quit-and-prompts
+#+TARGET: release 3.0
+#+BRANCH: qt6-gui
+#+DATE: 2026-12-14
+#+PARENT: cadgui-release-3.0-epic
+
+* Context
+
+Deferred from slice 5 of [[cadgui-commands-first-quit-and-prompts]] (clautolisp
+2.5.126), which gave the cadgui draw commands BricsCAD-style English prompts and
+wired the one option the engine already supports -- the LINE chain's *Close*.
+The remaining BricsCAD/AutoCAD draw-command options were explicitly left as a
+follow-up parity step so slice 5 could ship the prompts without waiting on new
+geometry. This ticket collects them.
+
+The prompt text already mentions only the wired options (Close), per the
+acceptance rule "unsupported options are filed, not faked" -- so this is additive:
+each option here also extends the prompt string when it is wired.
+
+* Scope
+
+** LINE chain options (=+cadgui-draw-lines-command+= in =cadgui/source/actions.lisp=)
+- *Undo* -- remove the last segment and step back one point in the chain, so the
+  prompt returns to the previous "Specify next point" state. Needs the chain form
+  to keep the point history (today it keeps only the start and the previous
+  point) and to erase the last drawn LINE entity.
+- *Angle* / *Length* -- polar entry of the next point: Angle fixes the direction,
+  Length the distance, from the current point. Needs the getpoint read to accept
+  these sub-prompts (a keyword that then reads a value), not just a point.
+
+Wire each by adding it to the chain's =initget= list and branching on the
+returned keyword string, and extend the prompt to "Specify next point or
+[Close/Undo]" (etc.) only once the option is live.
+
+** CIRCLE geometry options (=+cadgui-draw-circle-command+=)
+- *2P* (two points on the diameter), *3P* (three points on the circle), *Ttr*
+  (tangent-tangent-radius), *Ttt* (tangent-tangent-tangent). Each is a distinct
+  construction; CIRCLE's centre read would offer them via initget
+  ("Specify center point or [2P/3P/Ttr]:") and dispatch to the matching geometry.
+  The engine's =%cmd-circle= must grow the corresponding forms first (today it
+  takes centre + radius); check what it already accepts before wiring the prompt.
+- *Diameter* on the radius read -- "Specify radius or [Diameter]:" -- once getdist
+  (or the circle form) accepts the diameter keyword.
+
+* Acceptance criteria
+
+- [ ] LINE offers Undo (and the prompt shows it) and stepping back works end to
+      end; Angle/Length polar entry works or is itself re-deferred with a note.
+- [ ] CIRCLE offers the geometry options it can actually construct; any not yet
+      constructible stay unmentioned in the prompt (not faked).
+- [ ] Headless --mdi self-tests for each newly wired option; cador/cadgui suites
+      stay green; RELEASE_NOTES + user manual updated for the options that ship.
+
+* References
+
+- Draw forms: the =+cadgui-draw-*-command+= defparameters (=cadgui/source/actions.lisp=).
+- Engine commands: =%cmd-line= / =%cmd-circle= (=cador/source/command-api.lisp=).
+- getpoint initget-keyword support: =host-getpoint= (=cador/source/prompt-api.lisp=,
+  clautolisp 2.5.126).
+- [[cadgui-commands-first-quit-and-prompts]] (slice 5, the parent).

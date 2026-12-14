@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: cadgui command line: commands-first dispatch, the "-" prompt projection, a QUIT/EXIT command, and BricsCAD-style command prompts
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: feature
 #+DEPENDS: cadgui-2-qt6-gui-host cadgui-interactive-ux-pass1 cadgui-action-layer
@@ -153,21 +153,27 @@ command-line behaviour, in the build order pjb chose.
    appears after >= 2 points). Wire options already supported by the engine (LINE
    Close exists in %cmd-line); file the rest (LINE Undo/Angle/Length, CIRCLE
    2P/3P/TTR/TTT geometry) as follow-up parity slices. Localization deferred.
+   DONE (2.5.126). Draw forms get BricsCAD-shaped English prompts; the LINE
+   chain wires Close. host-getpoint honours INITGET keywords (a match returns
+   the keyword string). LINE Undo/Angle/Length and CIRCLE 2P/3P/Ttr geometry
+   filed as [[deferred-cadgui-line-chain-options]].
 6. *Docs.* clautolisp user-manual entry + a RELEASE_NOTES line (user-visible).
    QUIT is a CAD command, not an AutoLISP operator -> no autolisp-spec entry.
+   DONE (2.5.126). User-manual section /The cadgui GUI host: a commands-first
+   command line/ + a RELEASE_NOTES clautolisp entry.
 
 * Acceptance criteria
 
-- [ ] A bare command runs; an unknown command is SHOWN on the document; a paren/
+- [X] A bare command runs; an unknown command is SHOWN on the document; a paren/
       bang/data line still evaluates as AutoLISP.
-- [ ] "-CMD" prompts and reads at the command line for every GUI-argument step,
+- [X] "-CMD" prompts and reads at the command line for every GUI-argument step,
       with a canvas click still accepted; DCL dialogs unchanged.
-- [ ] QUIT/EXIT exits the app via a host request routed to the Qt main thread,
+- [X] QUIT/EXIT exits the app via a host request routed to the Qt main thread,
       never from a document thread; _N exits without saving; _Y saves modified
       drawings first; bare QUIT prompts and Cancel aborts.
-- [ ] Draw commands show command-specific prompts (English) matching the BricsCAD
+- [X] Draw commands show command-specific prompts (English) matching the BricsCAD
       shape; wired options work; unsupported options are filed, not faked.
-- [ ] User manual + RELEASE_NOTES updated; headless --mdi tests for "-LINE",
+- [X] User manual + RELEASE_NOTES updated; headless --mdi tests for "-LINE",
       "_QUIT _N", and "_QUIT _Y" (file written).
 
 * References
@@ -181,3 +187,30 @@ command-line behaviour, in the build order pjb chose.
 - [[cadgui-interactive-ux-pass1]] (A1 dispatch, B2 per-command semantics),
   [[cadgui-no-exit-off-main-thread]] (the 2.5.117 (quit) crash lesson),
   [[cadtui-locale-option-keywords]], [[cadgui-action-layer]].
+
+* Resolved
+
+DONE, clautolisp 2.5.126 (branch qt6-gui). All six slices shipped:
+
+1-2. Commands-first dispatch + command-line routing (bare word -> command, "("
+   / "!" -> AutoLISP, unknown shown on the document).
+2b. The "-" console projection for commands (cadgui binds
+   *cador-ui-projection* = :console from the PROJECTED flag).
+3. QUIT/EXIT as a host-exit request routed to the Qt main thread (never a
+   document thread); the 2.5.117 crash class stays fixed.
+4a. %cmd-quit save-on-quit logic via the get* (bare prompts per modified
+   drawing; _Y saves all; _N discards; Cancel aborts; titled -> own file,
+   untitled -> "Save drawing as:").
+4b. The GUI rendering: cador's prompt-api publishes a read descriptor into the
+   park META (kind/prompt/keywords/file/dialog); the live driver posts a
+   QMessageBox / QFileDialog and feeds the answer back.
+5. BricsCAD-style English draw prompts; the LINE chain wires Close;
+   host-getpoint honours INITGET keywords. Remaining LINE/CIRCLE options filed
+   as [[deferred-cadgui-line-chain-options]].
+6. Docs: user-manual section /The cadgui GUI host: a commands-first command
+   line/ + a RELEASE_NOTES clautolisp entry.
+
+Tests (all green): cador 115557 checks, cadgui 722 checks; headless --mdi
+self-tests OPENCLOSE/REPEAT/QUIT/QUITCMD(_QUIT _N)/QUITDIALOG/DASHLINE(-LINE)/
+QUITSAVE(_QUIT _Y, file written)/BOXSEL/LASSO all PASS. The slice-4b modal
+rendering was confirmed by eye on poseidon under Xvfb (thalassa has no Qt6).
