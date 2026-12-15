@@ -296,3 +296,17 @@ detached.txt then carries. The VBScript wait loop handles both verbs."
     (is (search "app.WindowState = 3" vbs))
     (is (search "lifeCmdDoc.SendCommand \"ALFE-RESUME \"" vbs)))
   (is (search "bridge-command.request" alfe.backend.cad-common::*owned-com-capture-vbs*)))
+
+(test bricscad-com-bridge-starts-the-selected-version
+  "The BricsCAD COM bridge creates the selected version's own ProgID: the
+unversioned one starts whichever version registered last (CurVer 25.0 on a
+host with V25 and V27), whatever --cad chose."
+  (let ((progid 'alfe.backend.bricscad::bricscad-com-progid))
+    (is (string= "BricscadApp.AcadApplication.27.0"
+                 (funcall progid "C:/Program Files/Bricsys/BricsCAD V27 en_US/bricscad.exe")))
+    (is (string= "BricscadApp.AcadApplication.25.0"
+                 (funcall progid "C:/Program Files/Bricsys/BricsCAD V25 fr_FR/bricscad.exe")))
+    (is (string= "BricscadApp.AcadApplication" (funcall progid nil))))
+  (let ((template alfe.backend.bricscad::*bridge-bricscad-vbs-template*))
+    (is (search "Set app = CreateObject(\"${PROGID}\")" template))
+    (is (search "GetObject(, \"BricscadApp.AcadApplication\")" template))))

@@ -3144,7 +3144,7 @@ ${PLUGIN_BEFORE_CLOSE}
     lifeVerb = \"\"
     On Error Resume Next
     Set lifeStream = fso.OpenTextFile(lifeCmdRequest, 1)
-    If Not lifeStream.AtEndOfStream Then lifeVerb = UCase(Trim(lifeStream.ReadAll))
+    If Not lifeStream.AtEndOfStream Then lifeVerb = UCase(Trim(Replace(Replace(lifeStream.ReadAll, vbCr, \"\"), vbLf, \"\")))
     lifeStream.Close
     fso.DeleteFile lifeCmdRequest
     Err.Clear
@@ -3202,7 +3202,7 @@ ${PLUGIN_BEFORE_CLOSE}
     On Error Resume Next
     Set lifeStream = fso.OpenTextFile(statusFile, 1)
     If Err.Number = 0 Then
-      If Not lifeStream.AtEndOfStream Then lifeCode = Trim(lifeStream.ReadAll)
+      If Not lifeStream.AtEndOfStream Then lifeCode = Trim(Replace(Replace(lifeStream.ReadAll, vbCr, \"\"), vbLf, \"\"))
       lifeStream.Close
     End If
     Err.Clear

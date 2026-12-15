@@ -26,11 +26,30 @@ paths, BricsCAD's and AutoCAD's) with a stand-in GUI driver:
   dies);
 - usage errors: batch mode, =-i=, a non-CAD backend, the client options.
 
+MEASURED on pfenny (Windows, COM automation), alfe 2.6.3 / 2.6.4:
+- BricsCAD V25.2 fr_FR, both endings, exit 0: DETACHED, detached.txt with
+  CAD_PID and CAD_HWND, the window maximised (SHOW), two ALFE-SERVE round
+  trips launched by SendCommand from the driver's own process (0.5-0.8 s
+  each; --post / --result), an empty ALFE-SERVE, then ALFE-RESUME by the
+  driver (SendCommand returns in 0.3-0.6 s: it does NOT block until the
+  resumed session ends) or, the driver gone without it, by the bridge's
+  RESUME; the --at-resume form, RESTORED, owned=created quit-error=0.
+- CMDACTIVE is 0 inside a request ALFE-SERVE evaluates (a lisp command).
+- Found and fixed: the backends bound the two specials through symbols of
+  their own packages (no effect); the bridge died reading an empty
+  status.txt and compared lines read with their CR LF (SHOW never matched;
+  the attached-CAD STOPPED test never could -- pre-existing); the BricsCAD
+  bridge created the unversioned ProgID, i.e. whatever version registered
+  last (CurVer 25.0), whatever --cad chose: it now creates
+  BricscadApp.AcadApplication.<major>.0 (en_US and fr_FR of one version
+  share it).
+- BricsCAD V27.1 en_US could not be measured: it starts on a modal "Crash
+  Report" dialog (an earlier crash), never quiescent; alfe ended its start
+  as designed (69, the created CAD ended).
+- AutoCAD 2022: not measured yet (the run was cut by the ssh tunnel).
+
 LEFT (Windows lanes, the COM bridge):
-- =Visible= / =WindowState= maximised and =cad-hwnd.txt= while detached;
-- =*DETACHED-RESUME-FUNCTION*=: =SendCommand "ALFE-RESUME "= through the
-  bridge (cancelling an active command first) -- the bridge's wait loop
-  takes only =close-owned.request= today;
+- AutoCAD 2022 and BricsCAD V27 measurements (above);
 - section 7: the commands in every document (AutoCAD per-document
   namespace), the session state on the blackboard;
 - the undo mark ALFE-SERVE leaves like any command;
