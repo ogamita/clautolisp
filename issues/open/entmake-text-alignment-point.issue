@@ -1,0 +1,39 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: entmake-text-alignment-point -- BricsCAD recomputes a justified TEXT's 10 from its 11
+#+STATUS: OPEN
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: -
+
+entmake-text-alignment-point -- BricsCAD recomputes a justified TEXT's 10 from its 11
+=====================================================================================
+
+Found by tt-probe.lsp (deferred-spec-research, TEXTBOX), 2026-12-15.
+
+* Measured
+
+BricsCAD V25.2 fr_FR and V27.1.07 en_US Windows (identical):
+
+  (entmake '((0 . "TEXT") (10 0.0 0.0 0.0) (11 5.0 5.0 0.0) (40 . 1.0)
+             (1 . "ABC") (72 . 1)))
+  (list (cdr (assoc 10 (entget (entlast)))) (cdr (assoc 11 (entget (entlast)))))
+  => ((3.56480218281037 5.0 0.0) (5.0 5.0 0.0))
+
+The given 10 is ignored: the first alignment point is placed so that the
+text, centered (72 1), is centered on 11 -- 5 - 3.5648 = 1.4352, half the
+advance width of "ABC" at height 1 in the template's Standard style
+(arial.ttf there).
+
+clautolisp 2.4.105 keeps (0.0 0.0 0.0).
+
+* To do
+
+  1. On entmake / entmod of a TEXT (and ATTDEF / ATTRIB) whose 72 / 73 is
+     not 0 / 0 (and not Aligned / Fit, which use both points), compute 10
+     from 11, the text's advance width (text-metrics.lisp) and the
+     justification.
+  2. Probe the other justifications (72 2 right, 4 middle, 73 1..3) and
+     AutoCAD (which documents that 10 is recomputed by the regeneration).
+  3. The metrics are txt's in clautolisp, arial.ttf's in the probed
+     template: compare with a style whose font is txt.shx.

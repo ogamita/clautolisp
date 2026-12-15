@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.104 / alfe 2.4.104 /
-read-autolisp 2.4.104). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.105 / alfe 2.4.105 /
+read-autolisp 2.4.105). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -353,6 +353,12 @@ its display groups, and a =DIMSTYLE='s =entget= shows its handle as
 2.4.104: the form navigator (=NAV>=) has =e= / =eval=: it evaluates the
 selected form (or =e FORM=) and prints its value — in the stopped frame
 at a stop, at the toplevel otherwise — as sedit's =e= does.
+2.4.105: =trans= converts between the WCS (0), the current UCS (1, as the
+=vl-ucs-*= functions set it), the view (2) and an entity's or an extrusion
+vector's coordinate system, the displacement flag dropping the origins, and
+answers nil for a code naming no space -- it used to return the point
+unchanged; =textbox= widens the box by the oblique angle (51), as BricsCAD
+does.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

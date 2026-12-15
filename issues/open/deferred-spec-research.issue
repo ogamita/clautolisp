@@ -85,52 +85,48 @@ markers — keep it sorted by function name):
 
 == TRANS (M2) ==
 
-  * Behaviour when the source space (FROM) is not equal to the
-    target space (TO) in a *loaded* drawing. Our headless engine
-    has no UCS, no viewport DCS, no PSDCS — every space
-    collapses to WCS, so identity is the only correct answer
-    here. But Autodesk's TRANS on a fresh empty drawing where
-    UCS == WCS — does it still apply some normalization (e.g.
-    z-fill, rounding) we'd need to mirror? Probe needed.
+ANSWERED 2026-12-15 by tt-probe.lsp on BricsCAD V25.2 fr_FR and V27.1.07
+en_US Windows (identical results); clautolisp 2.4.105 follows them:
 
-  * What happens with a 3D point when TO is DCS or PSDCS (which
-    are 2D coordinate spaces)? Does TRANS drop Z, project, or
-    return a 3-tuple with z=0? Currently we return (x y z) with
-    z preserved.
+  * A loaded drawing: TRANS really transforms. Under a UCS moved to
+    (10 0 0) and turned 90 degrees about Z, (trans '(11 2 3) 0 1) is
+    (2.0 -1.0 3.0) and (trans '(1 2 3) 1 0) is (8.0 1.0 3.0). No other
+    normalization: integers become reals, a 2D point gets Z 0.
 
-  * The DISPLACEMENT-P fourth argument: when true, the point is
-    a free vector (rotation only, no translation). Our identity
-    transform handles points and vectors the same way (no-op),
-    so the flag has no observable effect. Once we have a real
-    UCS/DCS matrix, DISPLACEMENT-P must skip the translation
-    component. Locking in the flag's documented contract via a
-    probe is what's needed here.
+  * DCS / PSDCS: a 3D point keeps its Z; the plan-view DCS is the WCS
+    whatever the UCS, the PSDCS from model space the identity.
 
-  * FROM / TO as entity-name lists (ECS, Entity Coordinate
-    System). We accept the argument shape but ignore the entity
-    identity. What does AutoCAD return for
-    (trans pt 0 (entlast)) on a 2D entity's ECS?
+  * DISPLACEMENT-P drops the origins: (trans '(1 2 3) 0 1 T) is
+    (2.0 -1.0 3.0) under that UCS.
+
+  * ECS: an entity name or an extrusion vector is the arbitrary-axis
+    ECS -- (trans '(1 2 3) 0 '(1 0 0)) is (2.0 3.0 1.0), and a CIRCLE whose
+    210 is (1 0 0) gives (2.0 3.0 1.0) to it and (3.0 1.0 2.0) from it.
+    An integer naming no space (4) answers NIL; a string is a bad argument.
+
+  STILL OPEN: the DCS off the plan view (VIEWDIR / TARGET / VIEWTWIST in
+  WCS or UCS? the twist's sign), the PSDCS from a paper-space viewport, a
+  zero extrusion vector, a real designator (1.0), and AutoCAD. The UCS
+  command itself is deferred-ucs-command.
 
 == TEXTBOX (M2) ==
 
-  * Width calculation. We approximate width as
-    `0.6 × height × character-count` — a monospace-font ratio.
-    Real AutoCAD looks the width up per-character in the active
-    text style's SHX or TTF font. The 0.6 ratio is a placeholder
-    until we ship a font-metrics back-end. What ratio does
-    Autodesk use as a fallback when no font is loaded? Is it
-    fixed-per-style, or computed?
+ANSWERED (width and metrics: 2026-10-03, below; the rest 2026-12-15 by
+tt-probe.lsp on BricsCAD V25.2 / V27.1.07):
 
-  * Lower-left corner. We return ((0 0 0) (w h 0)) — lower-left
-    at the origin. Real TEXTBOX returns the box in the entity's
-    OCS centered/aligned per the text's justification (40/41/72/
-    73 DXF group codes). We currently ignore justification.
-    Probe: what does Autodesk return for a centered-text
-    entity?
+  * Width: the measured per-glyph table (see "Text metrics" below).
 
-  * Behaviour when the entity-list lacks DXF group 1 (text
-    string) or group 40 (height). Currently we default to ""
-    and 1.0 — but Autodesk may raise an error instead. Probe.
+  * Justification: 72 / 73, rotation 50 and the insertion point 10 leave
+    the box alone -- it is always the box at the origin, as Autodesk
+    documents. The oblique angle 51 does count: the right edge moves by
+    tan(51) x the top (clautolisp 2.4.105).
+
+  * No 1 group: a zero box; no 40 group: TEXTSIZE (error catalogue case
+    282); (textbox nil) is an error.
+
+  STILL OPEN: a negative oblique angle, AutoCAD's oblique rule, other
+  styles / fonts (BricsCAD's metric template's Standard style is
+  arial.ttf, clautolisp measures txt's metrics).
 
 == Entity COM properties and the block walk (vla-entity-property-bridge) ==
 

@@ -11390,41 +11390,124 @@ the caller can fall back to a placeholder triple)."
 
 ;;; ---- Geometry / math ----
 
+;;; TRANS: the coordinate systems as frames -- (ORIGIN X-AXIS Y-AXIS Z-AXIS),
+;;; each a WCS list of doubles -- measured on BricsCAD V25.2 fr_FR and
+;;; V27.1.07 en_US Windows (tt-probe.lsp, 2026-12-15; both identical):
+;;;
+;;;   - 0 is the WCS; 1 the current UCS (UCSORG UCSXDIR UCSYDIR): under a UCS
+;;;     moved to (10 0 0) and turned 90 degrees about Z, (trans '(11 2 3) 0 1)
+;;;     is (2.0 -1.0 3.0) and (trans '(1 2 3) 1 0) is (8.0 1.0 3.0);
+;;;   - 2 the DCS: the WCS in the plan view of a fresh drawing, whatever the
+;;;     UCS ((trans '(1 2 3) 1 2) is (8.0 1.0 3.0) there); 3 the PSDCS, the
+;;;     identity from model space;
+;;;   - an entity name or a 3D extrusion vector: that ECS, by the arbitrary
+;;;     axis algorithm -- (trans '(1 2 3) 0 '(1 0 0)) is (2.0 3.0 1.0), and a
+;;;     CIRCLE whose 210 is (1 0 0) gives (3.0 1.0 2.0) from its ECS to 0;
+;;;   - DISPLACEMENT-P true: a vector, the origins dropped ((trans '(1 2 3)
+;;;     0 1 T) is (2.0 -1.0 3.0) under that UCS);
+;;;   - another integer (4) answers NIL; a non-integer code (a string) is a
+;;;     bad argument; a 2D point gets Z 0, integer coordinates become reals.
+;;;
+;;; SPEC-UNCERTAIN (not measured): the DCS off the plan view -- taken here as
+;;; origin TARGET, Z along VIEWDIR (both read as WCS) and X / Y the arbitrary
+;;; axes of VIEWDIR turned by -VIEWTWIST; the PSDCS from a paper-space
+;;; viewport; a zero extrusion vector (taken as the WCS); a real code (1.0,
+;;; taken as 1); AutoCAD (Autodesk documents the same spaces).
+
+(defun %trans-doubles (v)
+  (let ((v (mapcar (lambda (c) (coerce c 'double-float)) v)))
+    (if (= 2 (length v)) (append v (list 0d0)) v)))
+
+(defun %trans-host-vector (host name default)
+  (let ((value (and host (ignore-errors (host-getvar host name)))))
+    (if (and (consp value) (<= 2 (length value) 3) (every #'realp value))
+        (%trans-doubles value)
+        default)))
+
+(defparameter +trans-world-frame+
+  '((0d0 0d0 0d0) (1d0 0d0 0d0) (0d0 1d0 0d0) (0d0 0d0 1d0)))
+
+(defun %trans-normal-frame (normal)
+  "The ECS frame whose Z axis is NORMAL (the arbitrary axis algorithm); the
+WCS for a zero NORMAL."
+  (let ((z (%unit (%trans-doubles normal))))
+    (if (null z)
+        +trans-world-frame+
+        (destructuring-bind (x y) (builtin-vle-vector-getucs z)
+          (list '(0d0 0d0 0d0) x y z)))))
+
+(defun %trans-ucs-frame (host)
+  (let* ((x (%trans-host-vector host "UCSXDIR" '(1d0 0d0 0d0)))
+         (y (%trans-host-vector host "UCSYDIR" '(0d0 1d0 0d0))))
+    (list (%trans-host-vector host "UCSORG" '(0d0 0d0 0d0))
+          x y (%cross x y))))
+
+(defun %trans-dcs-frame (host)
+  (let* ((normal (%trans-host-vector host "VIEWDIR" '(0d0 0d0 1d0)))
+         (frame (%trans-normal-frame normal))
+         (twist (- (let ((value (and host (ignore-errors (host-getvar host "VIEWTWIST")))))
+                     (if (realp value) (coerce value 'double-float) 0d0))))
+         (c (cos twist))
+         (s (sin twist)))
+    (destructuring-bind (origin x y z) frame
+      (declare (ignore origin))
+      (if (zerop twist)
+          (list (%trans-host-vector host "TARGET" '(0d0 0d0 0d0)) x y z)
+          (let ((tx (mapcar (lambda (a b) (+ (* c a) (* s b))) x y))
+                (ty (mapcar (lambda (a b) (- (* c b) (* s a))) x y)))
+            (list (%trans-host-vector host "TARGET" '(0d0 0d0 0d0)) tx ty z))))))
+
+(defun %trans-frame (designator host operator-name role)
+  "The frame of the TRANS space DESIGNATOR, or :UNKNOWN for an integer code
+that names no space."
+  (cond
+    ((and (realp designator) (or (integerp designator)
+                                 (= designator (ftruncate designator))))
+     (case (truncate designator)
+       ((0 3) +trans-world-frame+)
+       (1 (%trans-ucs-frame host))
+       (2 (%trans-dcs-frame host))
+       (t :unknown)))
+    ((typep designator 'autolisp-ename)
+     (let ((data (and host (ignore-errors (host-entget host designator nil)))))
+       (%trans-normal-frame (let ((normal (%group data 210)))
+                              (if (and (consp normal) (every #'realp normal))
+                                  normal
+                                  '(0 0 1))))))
+    ((and (consp designator) (= 3 (length designator)) (every #'realp designator))
+     (%trans-normal-frame designator))
+    (t
+     (signal-builtin-argument-error
+      (if (eq role :from) :invalid-trans-source :invalid-trans-target)
+      operator-name
+      "TRANS ~A must be an integer (0=WCS, 1=UCS, 2=DCS, 3=PSDCS), an entity name or an extrusion vector, got ~S."
+      (if (eq role :from) "FROM" "TO")
+      designator))))
+
 (defun builtin-trans (point from to &optional displacement-p)
-  ;; (trans POINT FROM TO [DISPLACEMENT-P])
-  ;; Coordinate-system transform. With no host, every coordinate
-  ;; space (WCS = 0, UCS = 1, DCS = 2, PSDCS = 3, entity Z-axis
-  ;; ECS = (ENAME)) collapses to a single identity space — there's
-  ;; no document loaded to define a UCS or a viewport DCS. We
-  ;; therefore return the input point unchanged after validating
-  ;; the FROM / TO arguments. This matches what Autodesk does on
-  ;; a fresh empty drawing where UCS == WCS.
-  ;;
-  ;;; SPEC-UNCERTAIN: identity in a loaded drawing; 3D point to 2D
-  ;;;   space (DCS/PSDCS) handling; DISPLACEMENT-P contract under
-  ;;;   real UCS; FROM/TO as entity-name lists (ECS). Probes
-  ;;;   queued in deferred-spec-research.issue § TRANS.
-  (declare (ignore displacement-p))
+  ;; (trans POINT FROM TO [DISPLACEMENT-P]): POINT from the FROM space to the
+  ;; TO space -- see the measured contract above.
   (require-proper-list point "TRANS")
-  ;; FROM and TO may be integers (0/1/2/3) or entity-name lists.
-  (unless (or (numberp from) (consp from)) ; permissive
-    (signal-builtin-argument-error
-     :invalid-trans-source "TRANS"
-     "TRANS FROM must be an integer (0=WCS, 1=UCS, 2=DCS, 3=PSDCS) or an entity-name list, got ~S."
-     from))
-  (unless (or (numberp to) (consp to))
-    (signal-builtin-argument-error
-     :invalid-trans-target "TRANS"
-     "TRANS TO must be an integer or an entity-name list, got ~S."
-     to))
-  ;; Coerce coordinates to double-float so the returned list is
-  ;; numerically clean even if the input had integer slots.
-  (let* ((x (coerce (require-number (nth 0 point) "TRANS") 'double-float))
-         (y (coerce (require-number (nth 1 point) "TRANS") 'double-float))
-         (z (if (>= (length point) 3)
-                (coerce (require-number (nth 2 point) "TRANS") 'double-float)
-                0.0d0)))
-    (list x y z)))
+  (let* ((host (ignore-errors (current-evaluation-host)))
+         (from-frame (%trans-frame from host "TRANS" :from))
+         (to-frame (%trans-frame to host "TRANS" :to))
+         (p (list (coerce (require-number (nth 0 point) "TRANS") 'double-float)
+                  (coerce (require-number (nth 1 point) "TRANS") 'double-float)
+                  (if (>= (length point) 3)
+                      (coerce (require-number (nth 2 point) "TRANS") 'double-float)
+                      0d0))))
+    (if (or (eq from-frame :unknown) (eq to-frame :unknown))
+        nil
+        (destructuring-bind (fo fx fy fz) from-frame
+          (destructuring-bind (to* tx ty tz) to-frame
+            (let* ((world (loop for o in fo for x in fx for y in fy for z in fz
+                                collect (+ (if displacement-p 0d0 o)
+                                           (* (first p) x) (* (second p) y) (* (third p) z))))
+                   (relative (if displacement-p
+                                 world
+                                 (mapcar #'- world to*))))
+              (flet ((dot (axis) (reduce #'+ (mapcar #'* relative axis))))
+                (list (dot tx) (dot ty) (dot tz)))))))))
 
 (defun builtin-textbox (entity-list)
   ;; (textbox '((1 . "TEXT") (40 . 2.5))) -> ((x0 y0 0) (x1 y1 0)): the ink box
@@ -11467,6 +11550,18 @@ the caller can fall back to a placeholder triple)."
       (multiple-value-bind (x0 y0 x1 y1)
           (clautolisp.autolisp-runtime:text-ink-box
            text (group 40 (default-height)) :width-factor (group 41 1.0d0) :bricscad bricscad)
+        ;; 51, the oblique angle, leans the glyphs: the box's right edge moves
+        ;; by tan(51) x its top -- (textbox '((1 . "ABC") (40 . 1.0) (51 .
+        ;; 0.5))) reaches 3.37280833 instead of 2.81718963, its left edge
+        ;; kept, on BricsCAD V25.2 / V27.1 (tt-probe.lsp, 2026-12-15).
+        ;; Justification (72 / 73), rotation (50) and the insertion point
+        ;; (10 / 11) leave the box alone there.
+        ;;; SPEC-UNCERTAIN: a negative oblique angle (taken as moving the
+        ;;;   left edge) and AutoCAD.
+        (let ((slant (* (tan (group 51 0d0)) (max y1 0d0))))
+          (if (plusp slant)
+              (incf x1 slant)
+              (incf x0 slant)))
         (list (list x0 y0 0.0d0)
               (list x1 y1 0.0d0))))))
 

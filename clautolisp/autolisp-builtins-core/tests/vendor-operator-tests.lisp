@@ -211,6 +211,26 @@ as a CL string."
                  (ucs "(progn (vl-ucs-entity (entmakex '((0 . \"CIRCLE\") (10 5.0 5.0 0.0) (40 . 2.0)))) (vl-ucs-previous))")))
     (is (string= "(T (0.0 0.0 0.0) (1.0 0.0 0.0) (0.0 1.0 0.0) 1)" (ucs "(vl-ucs-view)")))))
 
+(test trans-spaces-as-measured
+  ;; tt-probe.lsp, BricsCAD V25.2 fr_FR / V27.1.07 en_US (2026-12-15).
+  (is (string= "(1.0 2.0 3.0)" (%v27-print "(trans '(1 2 3) 0 1)")))
+  (is (string= "(1.0 2.0 0.0)" (%v27-print "(trans '(1.0 2.0) 0 2)")))
+  (is (string= "nil" (%v27-print "(trans '(1.0 2.0 3.0) 0 4)")))
+  (is (string= "(1.0 2.0 3.0)" (%v27-print "(trans '(1.0 2.0 3.0) 0 '(0.0 0.0 1.0))")))
+  (is (string= "(2.0 3.0 1.0)" (%v27-print "(trans '(1.0 2.0 3.0) 0 '(1.0 0.0 0.0))")))
+  (is (string= "(2.0 3.0 1.0)" (%v27-print "(trans '(1.0 2.0 3.0) 0 '(1.0 0.0 0.0) T)")))
+  (is (string= "((2.0 3.0 1.0) (3.0 1.0 2.0))"
+               (%v27-print "(progn (entmake '((0 . \"CIRCLE\") (10 1.0 2.0 3.0) (40 . 1.0) (210 1.0 0.0 0.0))) (list (trans '(1.0 2.0 3.0) 0 (entlast)) (trans '(1.0 2.0 3.0) (entlast) 0)))")))
+  (is (string= "T" (%v27-print "(vl-catch-all-error-p (vl-catch-all-apply 'trans '((1.0 2.0 3.0) \"x\" 1)))")))
+  ;; The UCS moved to (10 0 0) and turned 90 degrees about Z.
+  (is (string= "((10.0 0.0 0.0) (0.0 1.0 0.0) (-1.0 0.0 0.0) (2.0 -1.0 3.0) (8.0 1.0 3.0) (2.0 -1.0 3.0) (11.0 2.0 3.0) (8.0 1.0 3.0))"
+               (%v27-print "(progn (vl-ucs-entity (entmakex '((0 . \"LINE\") (10 10.0 0.0 0.0) (11 10.0 1.0 0.0)))) (list (getvar \"UCSORG\") (getvar \"UCSXDIR\") (getvar \"UCSYDIR\") (trans '(11.0 2.0 3.0) 0 1) (trans '(1.0 2.0 3.0) 1 0) (trans '(1.0 2.0 3.0) 0 1 T) (trans '(11.0 2.0 3.0) 0 2) (trans '(1.0 2.0 3.0) 1 2)))"))))
+
+(test textbox-oblique-angle-as-measured
+  ;; 51 = 0.5 rad moves the right edge by tan(0.5) x the top (tt-probe.lsp).
+  (is (string= "T" (%v27-print "(progn (setq a (textbox '((1 . \"ABC\") (40 . 1.0)))) (setq b (textbox '((1 . \"ABC\") (40 . 1.0) (51 . 0.5)))) (and (equal (car a) (car b) 1e-12) (equal (caadr b) (+ (caadr a) (* (/ (sin 0.5) (cos 0.5)) (cadadr a))) 1e-12) (equal (cadadr a) (cadadr b) 1e-12)))")))
+  (is (string= "T" (%v27-print "(equal (textbox '((1 . \"ABC\") (40 . 1.0))) (textbox '((1 . \"ABC\") (40 . 1.0) (72 . 1) (73 . 3) (50 . 0.785398163397448) (10 5.0 5.0 0.0))))"))))
+
 (test vle-binary-io-round-trip-as-measured
   (let ((path (namestring (uiop:tmpize-pathname
                            (merge-pathnames "clal-vle-binary.bin" (uiop:temporary-directory))))))
