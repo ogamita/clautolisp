@@ -1,0 +1,90 @@
+#+TITLE: Layouts + plotting depth -- the layout model, floating viewports, and the plot pipeline
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: cadgui-3-2d-parity
+#+BRANCH: (unscheduled)
+
+* Context
+
+cadgui-3-2d-parity slice 3k (layouts + plotting) shipped a small bounded
+increment (clautolisp 2.5.137): the VPORTS (no-dash) command now resolves to
+the same complete model-space tiled-viewport handler as -VPORTS (2/3/4,
+Horizontal/Vertical, Single, Save/Restore/Delete), flipping the spec's VPORTS
+"not yet implemented" and satisfying the VPORT/VIEWPORTS aliases.
+
+The rest of 3k is either a nominal facade (layouts) or greenfield (floating
+viewports, rendering, plotting). This issue scopes it, lightest -> heaviest.
+
+* Current state (survey 2026-12-15, at 2.5.136)
+
+- Model-space tiled viewports: FULLY implemented (viewports.lisp), with heavy
+  tests (autolisp-builtins-core/tests/multidocument-tests.lisp). Now reachable
+  through both VPORTS and -VPORTS.
+- Layouts: a NOMINAL two-layout facade. %layout-name / %space-layout-name
+  (vlax-api.lisp:155, entity-api.lisp:1200) hardcode *Model_Space -> "Model" and
+  every paper-space block -> "Layout1"; %layout-block-name-p (vlax-api.lisp:95)
+  recognises only the exact strings "*Model_Space" / "*Paper_Space". There is NO
+  stored layout-name table, no tab order beyond 0/1, and the ACAD_LAYOUT
+  dictionary is static default-object data (default-objects.lisp), not a live
+  model. (layoutlist), the Document.Layouts COM collection, and the 410/340 DXF
+  emission all read this facade. A fresh drawing has exactly Model + Layout1.
+- TILEMODE is read-only-wired (viewports.lisp:50); CTAB is catalogued but drives
+  nothing; no active-space concept beyond TILEMODE.
+- Plotting: entirely greenfield at the command/engine level (no PLOT / -PLOT /
+  PAGESETUP / EXPORTPDF / PUBLISH / PREVIEW). The only output path is the C++
+  render_prims_png in the cadgui shell (cadgui-shell.cpp), model-space raster
+  only, not user-facing and not callable from cador. No QPdfWriter / QPrinter.
+
+* Deferred work
+
+** Medium: a real layout model
+
+1. *Replace the layout facade with a live layout table.* A per-drawing table of
+   (layout-name, tab-order, paper-space block record), consulted by
+   %layout-name / %space-layout-name / %layout-block-name-p / host-layout-names
+   / the Layouts COM collection / the 410+340 DXF emission, falling back to the
+   current defaults for Model + Layout1 so existing behaviour and tests are
+   preserved. %layout-block-name-p must recognise *Paper_Space<n>.
+
+2. *The LAYOUT / -LAYOUT command* on top of item 1: ? (list), New, Delete,
+   Rename, Copy, Set (make current -> CTAB), Template/SAveas. New allocates a
+   fresh *Paper_Space<n> block record + an ACAD_LAYOUT dictionary object (the
+   target shape is the existing default-objects.lisp Layout2 tree). Delete
+   removes both (and refuses Model). Spec Command Entries exist, "Not yet
+   implemented".
+
+3. *Active-space semantics: MSPACE / PSPACE / MODEL.* Only meaningful once the
+   current layout actually re-targets entity creation and rendering (so a draw
+   after PSPACE lands in the current layout's paper-space block). Setting
+   TILEMODE/CTAB alone WITHOUT re-targeting would mislead (a script expecting
+   paper-space entities would get model-space ones) -- so this must wait for the
+   re-targeting work, not ship as a bare sysvar toggle.
+
+** Heaviest: floating viewports, rendering, plotting
+
+4. *Floating viewports (AcDbViewport entity) + MVIEW.* A paper-space viewport
+   entity (group 69 viewport number, 340 -> the model view) is greenfield --
+   "VIEWPORT" exists only as an entity-family name. MVIEW creates them; the
+   TILEMODE-0 paper case in viewports.lisp:66 is currently a hard-coded sheet +
+   one fixed floating viewport, not a real model.
+
+5. *Layout / viewport rendering.* scene-view and the cadgui canvas render
+   model space only; showing a layout (the paper sheet + each floating viewport
+   clipping a model-space view at its scale) is new rendering work.
+
+6. *The plot pipeline.* PLOT / -PLOT / PAGESETUP (per-layout AcDbPlotSettings as
+   a live model, not static data) / EXPORTPDF / PUBLISH / PREVIEW, and a real
+   vector output backend (PDF via QPdfWriter, SVG) rather than the model-space
+   PNG grab. The shell-side raster path (render_prims_png) could become a
+   user-facing EXPORT/PNG, but it is shell code (not cador-callable) and
+   model-space only, so even that is a shell feature, not a cador increment.
+
+* Resolution path
+
+Item 1 (the real layout table) unlocks item 2 (the LAYOUT command) and is the
+natural next bounded increment. Items 3-6 are large; item 5 (layout rendering)
+overlaps the cadgui renderer work, and item 4 (floating viewports) is a
+prerequisite for both 5 and the paper-space form of VPORTS/MVIEW. The plot
+pipeline (6) is a subsystem of its own and should become its own issue when
+scheduled.

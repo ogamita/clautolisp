@@ -219,7 +219,13 @@ absent: the default -- Vertical for 2, Right for 3)."
                (let ((name (pop tokens))) (when (stringp name) (%vports-delete host name))))))))
   tokens)
 
+;; VPORTS (no dash) is the dialog form in the vendors; clautolisp, being
+;; headless / TUI, maps it onto the same command-line grammar as -VPORTS (the
+;; convention used elsewhere, e.g. the get* family and DCL --dcl tui). The
+;; paper-space floating-viewport form of VPORTS is deferred with MVIEW (see
+;; deferred-cadgui-layouts-plotting.issue).
 (define-cador-command "-VPORTS" '%cmd-vports)
+(define-cador-command "VPORTS"  '%cmd-vports)
 
 ;;; --- The VPORT *Active record and the viewport sysvars ---------------
 ;;;

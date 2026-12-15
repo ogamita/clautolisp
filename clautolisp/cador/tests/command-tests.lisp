@@ -627,6 +627,24 @@ default value DEFAULT at the origin). Returns nothing useful."
     (clautolisp.autolisp-host:host-command mock '("._insert" "PLAIN" "0,0"))
     (is (null (clautolisp.cador::cador-open-complex-handle mock)))))
 
+(test command-vports-no-dash-shares-the-tiled-config-handler
+  ;; VPORTS (the vendors' dialog spelling) resolves to the same complete tiled
+  ;; viewport-configuration handler as -VPORTS in the headless/TUI build.
+  (let ((vports (gethash "VPORTS" clautolisp.cador::*cador-commands*))
+        (-vports (gethash "-VPORTS" clautolisp.cador::*cador-commands*)))
+    (is (not (null vports)))
+    (is (eq vports -vports))))
+
+(test command-vports-no-dash-splits-like-dash-vports
+  ;; and it drives the same behaviour: a 2-way vertical split through either
+  ;; spelling yields the same (more-than-one) viewport configuration.
+  (let ((a (make-cador)) (b (make-cador)))
+    (clautolisp.autolisp-host:host-command a '("._-vports" "2" "_V"))
+    (clautolisp.autolisp-host:host-command b '("._vports" "2" "_V"))
+    (is (> (length (clautolisp.autolisp-host:host-viewports b)) 1))
+    (is (equal (clautolisp.autolisp-host:host-viewports a)
+               (clautolisp.autolisp-host:host-viewports b)))))
+
 (test command-dimlinear-creates-an-associative-dimension
   ;; DIMLINEAR (0,0)-(10,0), dimension line at (5,3): a DIMENSION entity that
   ;; references an anonymous *D block, group-70 type 0 (linear) | 32 (block

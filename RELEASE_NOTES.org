@@ -299,6 +299,15 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *VPORTS command (model-space viewport configurations)* (2.5.137). The
+  ~VPORTS~ command (and its ~VPORT~ / ~VIEWPORTS~ aliases) now work, resolving to
+  the same model-space tiled-viewport configuration as ~-VPORTS~ (2 / 3 / 4 with
+  a Horizontal or Vertical split, Single, and Save / Restore / Delete of named
+  configurations); clautolisp being headless, the dialog spelling maps onto the
+  command-line grammar. Paper-space floating viewports (MVIEW), the full layout
+  model, and plotting remain planned. Slice 3k of cadgui-3-2d-parity. See the
+  AutoLISP specification, VPORTS Command Entry.
+
 - *Block insert attributes* (2.5.136). The ~INSERT~ command now models block
   attributes instead of only skipping their values. When the inserted block has
   non-constant attribute definitions and ~ATTREQ~ is on, the reference gains one

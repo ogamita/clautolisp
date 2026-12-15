@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.14
+#+VERSION: 0.14.15
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -161664,14 +161664,23 @@ view
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented for model-space viewport configurations (the -VPORTS command-line grammar): 2 / 3 / 4 with Horizontal / Vertical orientation, Single, and Save / Restore / Delete of named configurations. The paper-space (layout) floating-viewport form is deferred with MVIEW.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification
+above. VPORTS and -VPORTS resolve to the same handler: clautolisp is headless /
+TUI, so the dialog spelling VPORTS maps onto the command-line grammar of
+-VPORTS (the convention used elsewhere, e.g. the get* family and DCL --dcl
+tui). The model-space tiled configuration (2 / 3 / 4 with a Horizontal or
+Vertical split, Single, and Save / Restore / Delete of named configurations) is
+implemented and drives CVPORT and (vports). The paper-space / layout
+floating-viewport form -- creating AcDbViewport entities in a layout -- is
+deferred together with MVIEW and the layout rendering work
+(deferred-cadgui-layouts-plotting.issue). Join is not modelled.
+Support tier: partial.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-BF45C5E3-ACA3-436A-B8E9-A17001A6F1D8.htm

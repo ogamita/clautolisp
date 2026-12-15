@@ -238,6 +238,21 @@ shell) and is independent of the rest of phase 2, so it lands first.
   associative dimensions (3h tail) and dynamic blocks (3i tail) and should be
   built once for all three. No source changed, so no version bump.
 - *3k -- Layouts + plotting* (paper space, viewports, PDF plot).
+  IN PROGRESS (2.5.137). Survey found this slice mostly facade-or-greenfield:
+  model-space tiled viewports are fully implemented (-VPORTS), but layouts are a
+  nominal two-layout facade (hardcoded names, no stored layout table), and
+  floating viewports (AcDbViewport/MVIEW), layout rendering, and all plotting
+  (PLOT/EXPORTPDF/PAGESETUP; no QPdfWriter) are greenfield. The one bounded
+  extension of existing tested machinery: VPORTS (no-dash) now resolves to the
+  same handler as -VPORTS, so the dialog spelling drives the model-space tiled
+  configuration (2/3/4, H/V, Single, Save/Restore/Delete) in the headless/TUI
+  build, and the VPORT/VIEWPORTS aliases work. Tests: two cador command-tests
+  (same-handler registration; VPORTS splits identically to -VPORTS). The heavy
+  tail -- a real layout table + the LAYOUT command, MSPACE/PSPACE active-space
+  re-targeting, floating viewports + MVIEW, layout/viewport rendering, and the
+  plot pipeline (PLOT/EXPORTPDF/PAGESETUP + a PDF/vector backend) -- is scoped in
+  deferred-cadgui-layouts-plotting.issue. Spec VPORTS Command Entry flipped from
+  "not yet implemented" to the model-space subset (spec 0.14.15).
 - *3l -- Palettes / app shell* : layers, properties, ribbon/menus (as
   Action-Layer surfaces), command aliases (PGP).
 - *3m -- DWG 2D round-trip* : open + save real 2D drawings faithfully
