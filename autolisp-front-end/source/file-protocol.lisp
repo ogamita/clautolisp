@@ -127,6 +127,11 @@
 (defparameter +status-stopping+        "STOPPING")
 (defparameter +status-stopped+         "STOPPED")
 (defparameter +status-failed-prefix+   "FAILED")
+;; alfe-detached-mode: the runtime left its loop for a GUI driver
+;; ("DETACHED N", N the last request processed), and came back for good
+;; (RESUMED, then "READY N").
+(defparameter +status-detached-prefix+ "DETACHED")
+(defparameter +status-resumed+         "RESUMED")
 
 (defparameter +protocol-files+
   '((:status         . "status.txt")
@@ -910,7 +915,7 @@ reassembles identically on both sides."
 
 ;;; --- control sender ------------------------------------------------
 
-(defparameter +control-commands+ '("PING" "PREPARE-SHUTDOWN" "SHUTDOWN" "INTERRUPT")
+(defparameter +control-commands+ '("PING" "PREPARE-SHUTDOWN" "SHUTDOWN" "INTERRUPT" "DETACH")
   "The full set of out-of-band commands the spec defines for
 control.txt. Listed here so SEND-CONTROL can refuse anything
 unrecognised before it reaches the wire.")
@@ -955,6 +960,7 @@ BACKEND-PROTOCOL-ERROR."
                 (:prepare-shutdown "PREPARE-SHUTDOWN")
                 (:shutdown  "SHUTDOWN")
                 (:interrupt "INTERRUPT")
+                (:detach    "DETACH")
                 (otherwise
                  (error 'backend-protocol-error
                         :backend :file-protocol
@@ -1385,6 +1391,10 @@ Returns the path of the emitted file."
             ;; code calls the alfe-owned autolisp-princ-to & co. instead -- so
             ;; the restore below only re-assigns their own values there.
             (format out "~%(setq *ALFE-NATIVE-OUTPUT* (list princ print prin1))~%")
+            ;; alfe-detached-mode: the CAD's own output primitives, put back
+            ;; while the session is detached (alfe-io-detach) and replaced by
+            ;; the protocol's again on ALFE-SERVE / ALFE-RESUME.
+            (format out "(setq *ALFE-IO-NATIVES* (list (cons 'princ princ) (cons 'print print) (cons 'prin1 prin1) (cons 'prompt prompt) (cons 'terpri terpri)))~%")
             ;; --- Plug-in text, before anything is bootstrapped ---
             ;; Hook :run-common-prelude — AutoLISP source a plug-in wants the
             ;; engine to run first (alfe.plugin; nothing when none is active).
@@ -1451,22 +1461,34 @@ Returns the path of the emitted file."
                (format out "~%~
 ;;; --- alfe: bridge bootstrap I/O channels onto the file-IPC ---~%~
 (defun autolisp-emit-user-line (alfe--text)~%~
-  (autolisp-write-line *AUTOLISP_PROTOCOL_STDOUTFILE* alfe--text)~%~
+  (if *ALFE-IO-DETACHED*~%~
+    (alfe-native-princ (strcat alfe--text \"\\n\"))~%~
+    (autolisp-write-line *AUTOLISP_PROTOCOL_STDOUTFILE* alfe--text))~%~
   alfe--text)~%~
 (defun autolisp-emit-user-out (alfe--obj)~%~
-  (autolisp-write-line *AUTOLISP_PROTOCOL_STDOUTFILE*~%~
-                       (autolisp-stdout-text alfe--obj))~%~
+  (if *ALFE-IO-DETACHED*~%~
+    (alfe-native-princ (strcat (autolisp-stdout-text alfe--obj) \"\\n\"))~%~
+    (autolisp-write-line *AUTOLISP_PROTOCOL_STDOUTFILE*~%~
+                         (autolisp-stdout-text alfe--obj)))~%~
   alfe--obj)~%~
 ;; alfe-princ-prin1-spurious-newlines: princ/prin1 must NOT terminate a~%~
 ;; line -- only terpri / print's framing / an explicit \\n breaks it. This~%~
 ;; RAW emitter appends TEXT to the byte-drained protocol stdout with no~%~
 ;; trailing newline (autolisp-write-string-to-file is char-wise, no \\n).~%~
 (defun autolisp-emit-user-str (alfe--text / alfe--f)~%~
-  (setq alfe--f (open *AUTOLISP_PROTOCOL_STDOUTFILE* \"a\"))~%~
-  (if alfe--f (progn (autolisp-write-string-to-file alfe--text alfe--f) (close alfe--f)))~%~
+  (if *ALFE-IO-DETACHED*~%~
+    (alfe-native-princ alfe--text)~%~
+    (progn~%~
+      (setq alfe--f (open *AUTOLISP_PROTOCOL_STDOUTFILE* \"a\"))~%~
+      (if alfe--f (progn (autolisp-write-string-to-file alfe--text alfe--f) (close alfe--f)))))~%~
   alfe--text)~%~
+;; While detached (alfe-detached-mode) the funnels above write to the CAD's~%~
+;; console, so code defined before detaching (an -l file's functions, whose~%~
+;; output calls the normaliser rewrote) behaves natively.~%~
 (defun autolisp-log-err (alfe--text)~%~
-  (autolisp-write-line *AUTOLISP_PROTOCOL_STDERRFILE* alfe--text))~%~
+  (if *ALFE-IO-DETACHED*~%~
+    (alfe-native-princ (strcat \"\\n\" alfe--text))~%~
+    (autolisp-write-line *AUTOLISP_PROTOCOL_STDERRFILE* alfe--text)))~%~
 (setq *AUTOLISP_CAPTURE_STDOUT* T)~%~
 ;;; --- alfe: publish current verbosity flags after every eval ---~%~
 ;; alfe-publish-runtime-flags rewrites protocol/runtime-flags.txt in~%~
@@ -1806,7 +1828,7 @@ Returns the path of the emitted file."
       print (cadr *ALFE-NATIVE-OUTPUT*)~%  ~
       prin1 (caddr *ALFE-NATIVE-OUTPUT*))~%~
 (princ)~%~
-(if *AUTOLISP_QUIT_AFTER_SESSION* (autolisp-host-quit))~%"))
+(if (and *AUTOLISP_QUIT_AFTER_SESSION* (not *ALFE-DETACHED*)) (autolisp-host-quit))~%"))
               (t
                (format out
                        "~%(alfe-debug-log \"WARNING: runtime LSP was not staged; no server loop will run\")~%"))))))
