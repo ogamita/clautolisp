@@ -299,6 +299,14 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *DXFOUT command (always writes DXF)* (2.5.139). A new ~DXFOUT~ command
+  writes the current drawing to a DXF file -- ASCII, or binary DXF for the
+  Binary answer -- regardless of the default drawing format (so it writes DXF
+  even when the default is DWG, which aliasing ~DXFOUT~ to ~SAVEAS~ did not
+  guarantee). The output name defaults to ~<drawing>.dxf~. DXFIN (import that
+  merges into the current drawing) remains planned. Slice 3m of
+  cadgui-3-2d-parity. See the AutoLISP specification, DXFOUT Command Entry.
+
 - *LAYER Ltype honoured; REINIT reloads the aliases* (2.5.138). The ~LAYER~ /
   ~-LAYER~ Ltype option now stores the linetype name on the layer record
   (previously the value was accepted but silently dropped), so a layer set via

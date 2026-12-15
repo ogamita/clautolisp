@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.16
+#+VERSION: 0.14.17
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -129061,14 +129061,24 @@ file
 *** Availability
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented -- writes the current drawing as DXF (ASCII, or binary for the Binary answer), always DXF whatever the default drawing format is.
 
 *** Compatibility
 BricsCAD V25 only. AutoCAD: not present.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
+clautolisp implementation deviation -- not part of the normative specification
+above. DXFOUT writes the current drawing to a DXF file through the cador host.
+It is DXF unconditionally -- ASCII, or binary DXF for the Binary answer --
+regardless of the default drawing format (SAVEFORMAT /
+CLAUTOLISPDEFAULTDRAWINGFORMAT), which is the point of having it as its own
+command rather than an alias to SAVEAS. The file name defaults to
+<drawing>.dxf (and a given name with no extension gets .dxf), so a .dwg is
+never overwritten. A single accuracy / Entities / Version answer is accepted
+and consumed: the writer's precision is fixed and the whole drawing is written
+(partial-entity export is not modelled). DXFIN (DXF import, which merges into
+the current drawing) is not yet implemented.
+Support tier: partial.
 
 *** Source Notes
 - BricsCAD: https://help.bricsys.com/document/_commandreference--CMD_dxfout/V25/EN_US

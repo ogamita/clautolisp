@@ -1,0 +1,85 @@
+#+TITLE: DWG/DXF 2D round-trip fidelity -- the BLOCKS gap, DXFIN, and the R2018 write fork
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: cadgui-3-2d-parity
+#+BRANCH: (unscheduled)
+
+* Context
+
+cadgui-3-2d-parity slice 3m (DWG 2D round-trip) is the epic's depth pole.
+Survey found that save/open already work: SAVEAS / OPEN / QSAVE / NEW round
+DWG and DXF through the libredwg C shim (DWG<->DXF on disk) and the Lisp DXF
+codec; DXF is effectively exact for the 2D database (the drawing suite is
+326/326 green) and is the faithful interchange format. The shipped increment
+(clautolisp 2.5.139) adds a first-class DXFOUT command that always writes DXF
+(the alias-to-SAVEAS form wrote the default format, which can be DWG).
+
+The remainder -- the genuine fidelity frontier -- is scoped here, lightest ->
+heaviest. Entry points are from the 3m survey; verify line numbers before
+editing.
+
+* Deferred work
+
+** Light (doc / cleanup)
+
+1. *Delete the stale "fixed version" STUB notes.* Version output was
+   implemented (TRIAGE drawing-codec-version-output, 2.2.120: DXF emits the
+   requested $ACADVER R9..R2018, DWG follows via the temp DXF). Three comments
+   still claim writers emit a fixed version and now mislead:
+   clautolisp/drawing/source/persistence.lisp:36-37,
+   clautolisp/cador/source/sysvars.lisp (~130), issues/open/dwg-dxf-note.md:36.
+   Correct them to the real behaviour (DXF honours the version; DWG follows via
+   the temp DXF and is lossy on rich drawings).
+
+** Medium-bounded (the recommended next increment)
+
+2. *Fix the in-memory BLOCKS-section gap so a hand-built drawing round-trips
+   entities through DWG.* A drawing built in memory (make-drawing + entities,
+   no DXF template) loses ALL its entities through DWG write because the DXF
+   block writer does not emit the *Model_Space BLOCK header (the AcDbEntity /
+   AcDbBlockBegin markers) libredwg needs. Diagnosed in
+   clautolisp/drawing-dwg/tests/dwg-tests.lisp:178-180; the fix is in the DXF
+   block-writing region of clautolisp/drawing/source/dxf.lisp (~709-800). This
+   is the single most on-point bounded increment for "faithful round-trip" --
+   one writer, with the drawing + dwg suites to guard it. Add a
+   fidelity-measuring round-trip test (entity-count / per-type deltas over the
+   vendored libredwg corpus) in the same change, turning the current "228 ->
+   183 on example_2000" comment into a tracked metric.
+
+3. *DXFIN -- DXF import.* The vendors' DXFIN merges a DXF file INTO the current
+   drawing (not "open as a new document", which is what the existing OPEN alias
+   does, and why DXFIN was not shipped as a thin alias in 3m). A faithful DXFIN
+   needs entity-merge with table reconciliation (layers / blocks / linetypes /
+   text styles of the imported file mapped onto the current drawing's tables) --
+   more than copying entities. Bounded once the merge-with-reconciliation
+   helper exists; that helper is the real work.
+
+4. *WBLOCK in DXF form.* The DXF write machinery (dxf-write-blocks, block
+   entities, handle-ensuring) already exists (see
+   deferred-cadgui-blocks-dynamic-xref.issue). Writing a selection / block as a
+   standalone DXF is bounded; the DWG form waits on the encoder below.
+
+** Heaviest (the depth pole -- blocked)
+
+5. *Faithful R2004+/R2018 DWG *write*.* BLOCKED on the libredwg R2018-write
+   fork. The pinned stable libredwg 0.14 encoder is only robust at ~R2000 and
+   is lossy on rich drawings (example_2000.dwg: 228 entities in, 183 out), and
+   the DWG->DXF->DWG interchange path is inherently lossy (proprietary / custom
+   objects, proxies, ACIS SAB, caches, thumbnails dropped by DXF --
+   issues/open/dwg-dxf-note.md:15). This is not a bounded increment; it tracks
+   the upstream fork named in deferred-cadgui-blocks-dynamic-xref.issue.
+
+6. *Binding libredwg's Dwg_Data object model directly in CFFI* to bypass the
+   DXF-interchange loss -- a large subsystem the shim deliberately avoids
+   (clautolisp/drawing-dwg/source/clal_dwg.c:4-10). Would raise the DWG
+   fidelity ceiling above DXF's.
+
+* Resolution path
+
+Items 1-2 are the next bounded steps and item 2 is the recommended one (it is
+the actual "round-trip faithfully" fix and is diagnosed). Items 3-4 extend
+existing machinery once their one hard helper (merge/reconcile, or the DWG
+encoder) exists. Items 5-6 are the depth pole: gated on the upstream R2018
+encoder fork, and should become their own issue when that fork is ready to
+vendor.

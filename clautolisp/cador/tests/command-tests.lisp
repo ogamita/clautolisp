@@ -828,6 +828,39 @@ default value DEFAULT at the origin). Returns nothing useful."
     (clautolisp.autolisp-host:host-command mock '("._reinit"))
     (is (eq :specified (clautolisp.cador::cador-session-command-aliases mock)))))
 
+(test command-dxfout-destination-forces-a-dxf-name
+  ;; The output name defaults to <drawing>.dxf, and a given name with no type
+  ;; gets .dxf -- so the default path never lands on a .dwg; an explicit name
+  ;; with a type is honoured.
+  (let ((d (clautolisp.cador::cador-active-drawing (make-cador))))
+    (is (string= "dxf" (pathname-type
+                        (pathname (clautolisp.cador::%dxf-destination "plan" d)))))
+    (is (string= "dxf" (pathname-type
+                        (pathname (clautolisp.cador::%dxf-destination nil d)))))
+    (is (string= "dxf" (pathname-type
+                        (pathname (clautolisp.cador::%dxf-destination "plan.dxf" d)))))))
+
+(test command-dxfout-writes-dxf-whatever-the-default-format
+  ;; DXFOUT writes DXF even when the default drawing format is DWG (the gap
+  ;; that aliasing DXFOUT to SAVEAS left: SAVEAS with no format answer uses the
+  ;; default format).
+  (uiop:with-temporary-file (:pathname path :type "dxf")
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,1" ""))
+      (clautolisp.cador::cador-set-sysvar mock "CLAUTOLISPDEFAULTDRAWINGFORMAT" "DWG")
+      (clautolisp.autolisp-host:host-command mock (list "._dxfout" (namestring path)))
+      (is (probe-file path))
+      (let ((text (with-open-file (in path :external-format :latin-1)
+                    (let ((buf (make-string (file-length in))))
+                      (read-sequence buf in)
+                      buf))))
+        ;; ASCII DXF: the section markers are present (ENTITIES can sit past a
+        ;; large HEADER section, so the whole file is read) and it does not
+        ;; begin with the DWG "AC10xx" magic.
+        (is (search "SECTION" text))
+        (is (search "ENTITIES" text))
+        (is (not (eql 0 (search "AC10" text))))))))
+
 (test command-linetype-load-registers-an-ltype
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command

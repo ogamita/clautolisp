@@ -146,6 +146,36 @@ semantics, option A), at once otherwise."
                           :format (second format-row) :version (third format-row))))
   tokens)
 
+;;; DXFOUT: save the current drawing as DXF -- always DXF, whatever the
+;;; default drawing format (SAVEFORMAT / CLAUTOLISPDEFAULTDRAWINGFORMAT) is.
+;;; Aliasing DXFOUT to SAVEAS fell short here: SAVEAS with no format answer
+;;; writes the default format, which can be DWG. The vendors prompt for a file
+;;; name, then decimal places of accuracy / Entities / Binary / Version;
+;;; clautolisp takes the file name (defaulting to <drawing>.dxf, so a .dwg is
+;;; never overwritten), writes ASCII DXF -- binary DXF for the Binary answer --
+;;; and consumes a single accuracy / Entities / Version answer (the writer's
+;;; precision is fixed and the whole drawing is written; partial-entity export
+;;; is not modelled).
+(defun %dxf-destination (answer drawing)
+  "The DXF file name DXFOUT writes: ANSWER when it is a file answer (its type
+forced to dxf when it has none), else <drawing>.dxf."
+  (flet ((as-dxf (p) (namestring (make-pathname :type "dxf" :defaults (pathname p)))))
+    (if (and answer (plusp (length answer)))
+        (if (pathname-type (pathname answer)) answer (as-dxf answer))
+        (as-dxf (%drawing-current-path drawing)))))
+
+(defun %cmd-dxfout (host tokens)
+  (let* ((drawing (cador-active-drawing host))
+         (answer (and (%file-answer-p (first tokens)) (pop tokens)))
+         (path (%dxf-destination answer drawing))
+         (format :dxf-ascii)
+         (opt (first tokens)))
+    (when (and (stringp opt) (not (%command-name-p opt)))
+      (when (%command-option-p opt "b" "binary") (setf format :dxf-binary))
+      (pop tokens))
+    (cador-save-drawing host drawing path :format format))
+  tokens)
+
 (defun %yes-answer-p (token)
   (and (stringp token)
        (member (string-left-trim "_" token) '("Y" "YES" "O" "OUI") :test #'string-equal)))
@@ -180,4 +210,7 @@ modified. Returns the remaining TOKENS."
 (define-cador-command "CLOSEALL" '%cmd-closeall)
 (define-cador-command "NEW" '%cmd-new)
 (define-cador-command "OPEN" '%cmd-open)
+;; DXFOUT writes DXF unconditionally (a first-class command wins over the PGP
+;; DXFOUT/DX alias to SAVEAS, which used the default drawing format).
+(define-cador-command "DXFOUT" '%cmd-dxfout)
 (define-cador-command '("MENULOAD" "CUILOAD") '%cmd-menuload)

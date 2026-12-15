@@ -271,6 +271,22 @@ shell) and is independent of the rest of phase 2, so it lands first.
   scoped in deferred-cadgui-app-shell-palettes.issue.
 - *3m -- DWG 2D round-trip* : open + save real 2D drawings faithfully
   (libredwg read + the R2018-write fork). (depth pole; sets the calendar)
+  IN PROGRESS (2.5.139). Survey found save/open already working: SAVEAS / OPEN
+  / QSAVE / NEW round DWG and DXF through the libredwg C shim + the Lisp DXF
+  codec; DXF is effectively exact for the 2D database (drawing suite 326/326)
+  and is the faithful interchange. The bounded increment: a first-class DXFOUT
+  command that writes DXF unconditionally (ASCII, or binary for the Binary
+  answer), regardless of the default drawing format -- the gap aliasing DXFOUT
+  to SAVEAS left (SAVEAS with no format answer writes the default, which can be
+  DWG). The output name defaults to <drawing>.dxf so a .dwg is never
+  overwritten. Tests: two cador command-tests (the destination forces a .dxf
+  name; DXFOUT writes DXF even with the default format set to DWG). Spec DXFOUT
+  Command Entry flipped to implemented (spec 0.14.17). The fidelity frontier --
+  the in-memory BLOCKS-section gap (hand-built drawings lose entities through
+  DWG write; diagnosed, the recommended next bounded step), DXFIN (import that
+  merges into the current drawing), WBLOCK-DXF, the stale version STUB notes,
+  and the R2018-write fork (the real depth pole, blocked upstream) -- is scoped
+  in deferred-dwg-roundtrip-fidelity.issue.
 
 Status stays DEFERRED for the epic as a whole (the bulk waits on phase 2 +
 the action layer); 3a shipped early because it is engine-level and
