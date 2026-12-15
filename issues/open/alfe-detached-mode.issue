@@ -1,0 +1,208 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: alfe-detached-mode — launch the CAD, leave the server loop, wait unconnected until the CAD calls back
+#+STATUS: NEXT
+#+PRIORITY: P1
+#+TYPE: feature
+#+DEPENDS: -
+#+BRANCH: feature-alfe-detached-mode
+#+DATE: 2026-12-15
+
+* Why
+
+GUI validation tests of a CAD application (EPURE and the applications built
+on it) need the CAD's user interface: a test driver opens a drawing, clicks
+ribbon buttons and menus, fills dialogs (DCL, Win32, .NET), drags grips,
+saves, and the saved drawings are compared with expected ones. The driver is
+an external program: an AutoHotkey-v2-compatible interpreter, a UI
+Automation helper, or a person at the keyboard.
+
+alfe already does everything such a test needs *around* the GUI part:
+launching the CAD with a profile and the EPURE plug-in, the start-up guard,
+opening documents, loading code (=-l=, =-x=), saving, and the ordered close
+contract of an owned instance. But under COM "the run-time is loaded into
+the GUI session and its server loop keeps the CAD's UI thread busy for as
+long as alfe drives it" (spec, section /EPURE/, "Why the mode matters"): the
+GUI is blocked, so no driver can act while alfe is connected.
+
+The remote protocol itself does not need the loop to run all the time: it
+is files (=protocol/stdin.txt=, =stdout.txt=, =status.txt=, =control.txt=)
+plus AutoLISP code loaded in the CAD. If that code stays loaded after the
+loop is left, the CAD can re-enter the loop *on demand*, from a command that
+the GUI driver launches when the CAD is idle, and leave it again.
+
+* What: the =--detached= option
+
+Decided: the option is named =--detached=. Every other name below
+(commands, options, statuses, file names) is a proposal, to be fixed by the
+implementer according to the naming rules of the spec (/Reserved binding
+names/, =alfe--= prefix, =*ALFE…*= globals).
+
+#+begin_example
+alfe --epure --autocad --mode automation --detached \
+     [--then "driver.exe scenario.ahk"] [--detached-timeout 3600] \
+     -l probe.lsp -x "(probe-setup)" ... drawing.dwg
+#+end_example
+
+** 1. Launch, as today
+
+Automation (COM) mode only. In =batch= mode =run.scr= quits when the loop
+returns (spec, /Remote REPL protocol/, /Execution model/), so =--detached=
+there is a usage error (exit 64), like =--epure= with accoreconsole. The
+clautolisp backend may accept it for testing (see /Tests/).
+
+Profile, =--epure=, start-up guard, documents, =-l= / =-x= actions: all run
+as today, inside the loop, *before* detaching. Their output goes to the
+usual channels.
+
+** 2. Detach
+
+After the last start-up action, the runtime leaves its server loop
+*without* shutting the CAD down and *without* unloading itself:
+
+- it restores what the loop changed in the session for the protocol (the
+  same restoration as =PREPARE-SHUTDOWN=: log, search path, shadowed I/O
+  functions). This is a per-CAD requirement, not a given:
+  - on BricsCAD the I/O functions are shadowed by redefinition: the
+    natives must be back in place while detached;
+  - on AutoCAD the calls of evaluated code are rewritten onto the
+    =autolisp-princ-to= family; code loaded *while detached* (by the
+    application, a reactor, a script) is not rewritten and must behave
+    natively. Check that nothing evaluated before detaching keeps writing
+    to protocol files afterwards (functions defined by =-l= code);
+- it publishes a new textual status, proposed =DETACHED=, in =status.txt=
+  (to add to /Status vocabulary/);
+- it makes the main window visible and maximised (COM =Visible=,
+  =WindowState=), so that the driver sees the same layout as a user;
+- alfe writes a hand-over file in the workdir (proposed =detached.txt=,
+  one =key=value= per line: CAD PID, main window handle, workdir, protocol
+  directory, open documents with their paths) and passes the same values
+  to the =--then= child in its environment (proposed =ALFE_CAD_PID=,
+  =ALFE_CAD_HWND=, =ALFE_WORKDIR=);
+- with =--then COMMAND=, alfe starts COMMAND (a shell command line, with
+  the workdir as current directory). Without it, a driver started
+  separately uses the hand-over file.
+
+alfe itself stays alive and *keeps its COM bridge* (the one that created the
+instance): it will need it to close the instance (an attached instance is
+never quit, only released — spec, /The COM bridge's contract/).
+
+** 3. Re-entering the loop: two commands defined in the CAD
+
+The runtime defines two commands, available in *every* document
+(namespaces are per document on AutoCAD, see /Documents/ below):
+
+- proposed =ALFE-SERVE=: enters the server loop, evaluates the requests
+  waiting in =stdin.txt=, writes their results, publishes =DETACHED= again
+  and leaves the loop. The CAD is free again when the command ends;
+- proposed =ALFE-RESUME=: enters the server loop *for good* and tells alfe
+  that the detached phase is over (proposed status =RESUMED=).
+
+A driver posts its requests, then launches =ALFE-SERVE= (through COM
+=SendCommand= from its own process, through the keyboard, or from a ribbon
+button), then reads the results. Since a command runs only when the CAD is
+idle and no modal dialog is open, the exchange is naturally synchronised
+with the GUI. Requirements:
+
+- =ALFE-SERVE= launched while another command is active (transparent call,
+  script, macro) must refuse or wait, never interrupt that command;
+- it must not leave anything on the undo stack or in the command history
+  that the application could notice (=CMDECHO=, =NOMUTT= restored);
+- a request that fails (error, =*error*=) leaves the CAD detached and idle,
+  never stuck in the loop;
+- the loop must not stay entered with nothing to do: if no request is
+  waiting, =ALFE-SERVE= returns at once.
+
+** 4. Posting requests from outside
+
+The driver needs to post a request without being alfe. Two levels, both
+documented in the spec:
+
+- the file protocol itself: atomic write of =stdin.txt= (temp + rename),
+  request numbering, how a result is recognised in =stdout.txt=, status
+  transitions (=DETACHED= → =RUNNING N= → =DONE N OK|FAIL= → =DETACHED=);
+- a client mode of alfe that does it (proposed
+  =alfe --session WORKDIR --post -x FORM= returning at once, and
+  =alfe --session WORKDIR --result N [--wait SECS]=), so that a driver
+  does =RunWait= on alfe instead of reimplementing the protocol.
+
+** 5. Waiting, monitoring, timeouts
+
+While detached, alfe:
+
+- monitors the CAD process and the =--then= child;
+- does not treat the absence of heartbeat as a hang: nothing runs in the
+  CAD between two =ALFE-SERVE=. The heartbeat and READY timeouts apply
+  again inside each =ALFE-SERVE= and after =ALFE-RESUME=;
+- applies =--detached-timeout SECS= to the whole detached phase.
+
+End of the detached phase:
+
+| Event                                   | alfe                                                                                                   |
+|-----------------------------------------+--------------------------------------------------------------------------------------------------------|
+| =ALFE-RESUME= (status =RESUMED=)          | continues normally: end actions, then the usual close contract                                         |
+| driver (=--then=) exits without RESUME   | sends =ALFE-RESUME= itself through its retained bridge (=SendCommand=, after cancelling an active command); if it does not come back within a bounded time, applies the close contract / =--cad-exit= |
+| =--detached-timeout= expires            | same as above; exit status says timeout                                                                |
+| the CAD process dies                    | stops the driver, failure status distinct from a test failure                                          |
+
+** 6. After resuming
+
+alfe runs the end actions given on the command line (proposed: actions
+after a =--resume= marker, or a dedicated =--at-resume -x FORM= option;
+typical use: save every document to DXF, collect files), then applies its
+usual close contract (=PREPARE-SHUTDOWN=, =RESTORED=, close owned documents
+without saving, =Quit= of the owned instance, =--cad-exit=). The exit
+status combines the driver's exit code (with =--then=) and alfe's own.
+
+** 7. Documents
+
+Applications create and open documents while the driver runs (scripts doing
+=._NEW= / =._SAVEAS= / =._close=, read-only reopenings). So:
+
+- =ALFE-SERVE= / =ALFE-RESUME= and the runtime must be present in every
+  document, including those created or opened after detaching (AutoCAD:
+  per-document namespace, =vl-load-all= or a document-created reactor;
+  BricsCAD: to check);
+- the session state the commands need (workdir, protocol paths, request
+  counter) must not live in one document's namespace: blackboard
+  (=vl-bb-set= / =vl-bb-ref=) or a file;
+- requests are evaluated in the document where =ALFE-SERVE= runs; a
+  request that needs another document uses the =Documents= collection.
+
+* Related
+
+- =autocad-com-fails-in-disconnected-windows-session.issue=: automation needs
+  a live interactive desktop. A detached run is long and fully GUI: the
+  runner's session must be connected for its whole duration.
+- =deferred-alfe-cad-crash-dialogs-and-dedicated-runner-cleanup.issue=:
+  unexpected dialogs while detached are the driver's business (its own
+  dialog watchdog), but a CAD crash dialog must still end the run.
+
+* Tests
+
+- Unit / hosted (clautolisp backend, =cador= or =nihil= host): runtime
+  leaves the loop and re-enters it on =ALFE-SERVE=; status transitions;
+  request posted from outside; =ALFE-RESUME= then close; driver exiting
+  without RESUME; detached timeout.
+- Windows, AutoCAD and BricsCAD, with and without =--epure=:
+  - while detached, a command sent by =SendCommand= from *another process*
+    runs, and a modal dialog opened by it can be driven (UI free);
+  - =ALFE-SERVE= round trip (request posted, result read), twice in a row;
+  - =ALFE-SERVE= while a command waits for a point: refused or deferred,
+    the command is not cancelled;
+  - native =princ= / =read= behave natively while detached (BricsCAD
+    shadows restored; AutoCAD: a function defined by =-l= code and called
+    while detached writes to the command line, not to the protocol);
+  - a document created by =._NEW= while detached has both commands;
+  - =ALFE-RESUME=, end action saving to DXF, close contract, owned process
+    gone, no instance left;
+  - driver exits without RESUME; timeout; CAD killed while detached.
+
+* Done when
+
+- spec (=alfe--specifications.org=): new section /Detached mode/, status
+  vocabulary, protocol client mode, per-CAD restoration;
+- user manual: option, commands, hand-over file, example;
+- tests above green on the Windows lanes for both CADs;
+- version: DEVELOP bumped with each source change (project rule), and the
+  minor version bumped for the release that ships the mode;
+- =RELEASE_NOTES.org= entry.
