@@ -259,3 +259,40 @@ the timeout and the run is aborted (EX_TEMPFAIL)."
                            (alfe.backend:action-quit)))))
        (is (eq :aborted (alfe.backend:eval-result-status result)))
        (is (eq :timeout alfe.backend.cad-common::*detached-outcome*))))))
+
+;;; --- the COM bridge's command channel ---------------------------------------
+
+(test detached-com-bridge-command-channel
+  "SHOW / RESUME go to the bridge through bridge-command.request and come back
+in bridge-command.result; SHOW's window handle lands in cad-hwnd.txt, which
+detached.txt then carries. The VBScript wait loop handles both verbs."
+  (let ((workdir (make-test-workdir "bridge-command")))
+    (unwind-protect
+         (let* ((request (merge-pathnames "bridge-command.request" workdir))
+                (result (merge-pathnames "bridge-command.result" workdir))
+                (bridge (bt:make-thread
+                         (lambda ()
+                           (loop repeat 200
+                                 until (probe-file request)
+                                 do (sleep 0.05))
+                           (let ((verb (alfe.protocol.file:read-file-as-string request)))
+                             (delete-file request)
+                             (alfe.protocol.file:write-atomic-file
+                              result (format nil "verb=~A~%error=0~%hwnd=4242~%end=1~%" verb))))))
+                (session (alfe.protocol.file:init-session workdir)))
+           (let ((answer (alfe.backend.cad-common:com-detached-show session)))
+             (bt:join-thread bridge)
+             (is (equal "SHOW" (cdr (assoc "verb" answer :test #'string=))))
+             (is (string= (format nil "4242~%")
+                          (alfe.protocol.file:read-file-as-string
+                           (merge-pathnames "cad-hwnd.txt" workdir))))
+             (is (search "CAD_HWND=4242"
+                         (alfe.protocol.file:read-file-as-string
+                          (alfe.backend.cad-common::write-detached-handover session))))
+             (is (not (probe-file result)))))
+      (delete-workdir workdir)))
+  (let ((vbs alfe.backend.cad-common::*owned-com-wait-vbs*))
+    (is (search "If lifeVerb = \"SHOW\" Then" vbs))
+    (is (search "app.WindowState = 3" vbs))
+    (is (search "lifeCmdDoc.SendCommand \"ALFE-RESUME \"" vbs)))
+  (is (search "bridge-command.request" alfe.backend.cad-common::*owned-com-capture-vbs*)))

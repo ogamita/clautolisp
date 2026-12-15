@@ -2263,6 +2263,11 @@ own."
 (defmethod eval-plan ((session bricscad-session) plan)
   (session-state-set session :running)
   (let* ((explicit-timeout (session-request-timeout session))
+         ;; --detached (alfe-detached-mode): the COM bridge shows the window
+         ;; and runs ALFE-RESUME when the driver did not.
+         (com-p (and (windows-p) (eq (bricscad-session-variant session) :automation)))
+         (*detached-show-function* (and com-p #'com-detached-show))
+         (*detached-resume-function* (and com-p #'com-detached-resume))
          (result (drive-protocol-actions
                   (bricscad-session-protocol-session session)
                   plan

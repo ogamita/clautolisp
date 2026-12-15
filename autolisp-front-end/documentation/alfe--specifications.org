@@ -2266,12 +2266,24 @@ alfe --session WORKDIR --result N --wait 30       ; prints N's output
 =--post= refuses (75) a session that is not detached or whose =stdin.txt=
 is still waiting for =ALFE-SERVE=.
 
-** Not done yet (Windows lanes)
+** The COM bridge while detached
 
-- making the CAD's main window visible and maximised and writing
-  =cad-hwnd.txt=, and =*DETACHED-RESUME-FUNCTION*= (=SendCommand
-  "ALFE-RESUME "= through the bridge, after cancelling an active command):
-  the bridge's wait loop takes only =close-owned.request= today;
+Under COM automation on MS-Windows the bridge's wait loop takes, besides
+=close-owned.request=, one verb at a time in =WORKDIR/bridge-command.request=
+and answers in =bridge-command.result= (=verb=, =error=, =hwnd=, =end=1=):
+
+- =SHOW= (sent once detached, before =detached.txt= is written): =Visible=
+  and =WindowState= 3 (maximised); alfe writes the answer's window handle to
+  =cad-hwnd.txt=;
+- =RESUME= (the backend's =*DETACHED-RESUME-FUNCTION*=): answered first --
+  =SendCommand= may only return once the resumed session has ended -- then
+  two escapes and =SendCommand "ALFE-RESUME "= in the run's document, else
+  in the active one.
+
+** Not done yet
+
+- measured on the Windows lanes: =SHOW= and =RESUME= on AutoCAD and
+  BricsCAD;
 - the commands in documents created or opened while detached (AutoCAD's
   per-document namespace) and the session state on the blackboard;
 - =ALFE-SERVE= adds an undo mark like any command;

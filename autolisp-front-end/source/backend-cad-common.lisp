@@ -58,6 +58,9 @@
            ;; protocol-driven eval-plan
            #:drive-protocol-actions
            #:*detached-resume-function*
+           #:*detached-show-function*
+           #:com-detached-show
+           #:com-detached-resume
            #:run-session-client
            ;; launcher liveness during the READY wait
            #:launcher-exit-code
@@ -1421,6 +1424,53 @@ the child launch only; explicit launch environment overrides take precedence."
   "NIL, or a function of the protocol session that makes the CAD run
 ALFE-RESUME (a COM backend's SendCommand). Bound by the backend's EVAL-PLAN.")
 
+;;; The COM bridge's command channel (*owned-com-wait-vbs*): one verb in
+;;; WORKDIR/bridge-command.request, the answer in bridge-command.result.
+
+(defun com-bridge-command (workdir verb &key (timeout 20))
+  "Ask the run's COM bridge for VERB (\"SHOW\" or \"RESUME\"); return its
+answer as (KEY . VALUE) pairs, or NIL when it did not answer within TIMEOUT."
+  (let ((request (merge-pathnames "bridge-command.request" workdir))
+        (result (merge-pathnames "bridge-command.result" workdir)))
+    (when (probe-file result) (ignore-errors (delete-file result)))
+    (alfe.protocol.file:write-atomic-file request verb)
+    (loop repeat (* 10 timeout)
+          when (probe-file result)
+            do (let ((pairs (loop for line in (uiop:split-string
+                                               (alfe.protocol.file:read-file-as-string result)
+                                               :separator '(#\Newline #\Return))
+                                  for eq = (position #\= line)
+                                  when eq collect (cons (subseq line 0 eq)
+                                                        (subseq line (1+ eq))))))
+                 (ignore-errors (delete-file result))
+                 (return pairs))
+          do (sleep 0.1))))
+
+(defun com-detached-show (protocol-session)
+  "SHOW through the bridge, and WORKDIR/cad-hwnd.txt from its answer."
+  (let* ((workdir (alfe.protocol.file:protocol-session-workdir protocol-session))
+         (answer (com-bridge-command workdir "SHOW"))
+         (hwnd (cdr (assoc "hwnd" answer :test #'string=))))
+    (if (null answer)
+        (alfe.logging:log-warn "detached: the COM bridge did not answer SHOW")
+        (unless (equal "0" (cdr (assoc "error" answer :test #'string=)))
+          (alfe.logging:log-warn "detached: the CAD's window could not be maximised (error ~A)"
+                                 (cdr (assoc "error" answer :test #'string=)))))
+    (when (and hwnd (string/= hwnd "0"))
+      (alfe.protocol.file:write-atomic-file (merge-pathnames "cad-hwnd.txt" workdir)
+                                            (format nil "~A~%" hwnd)))
+    answer))
+
+(defun com-detached-resume (protocol-session)
+  "RESUME through the bridge: the CAD runs ALFE-RESUME."
+  (com-bridge-command (alfe.protocol.file:protocol-session-workdir protocol-session)
+                      "RESUME"))
+
+(defvar *detached-show-function* nil
+  "NIL, or a function of the protocol session that shows the CAD's main window
+(visible, maximised) once detached and records its handle (cad-hwnd.txt).
+Bound by the backend's EVAL-PLAN.")
+
 (defvar *detached-driver-exit-code* nil
   "The --then driver's exit code, once it has exited; NIL otherwise. The run's
 exit status combines it with alfe's own (see ALFE.CLI::RUN-PLAN).")
@@ -1535,6 +1585,8 @@ the CAD's READY N once resumed (NIL otherwise)."
     (error 'backend-protocol-error
            :backend :file-protocol :phase :detach :code :detach-not-acknowledged
            :message "The CAD did not acknowledge DETACH."))
+  (when *detached-show-function*
+    (funcall *detached-show-function* protocol-session))
   (let* ((handover (write-detached-handover protocol-session))
          (then (getf payload :then))
          (timeout (getf payload :timeout))
@@ -2961,6 +3013,12 @@ lifeHelper = fso.BuildPath(lifeRoot, \"owned-cad-process.ps1\")
 lifeIdentity = fso.BuildPath(lifeRoot, \"owned-cad-process.json\")
 lifeRequest = fso.BuildPath(lifeRoot, \"close-owned.request\")
 lifeResult = fso.BuildPath(lifeRoot, \"close-owned.result\")
+' alfe --detached (alfe-detached-mode): one verb per bridge-command.request,
+' answered in bridge-command.result -- SHOW (the main window visible and
+' maximised, its handle) and RESUME (the CAD runs ALFE-RESUME).
+Dim lifeCmdRequest, lifeCmdResult, lifeVerb, lifeCmdError, lifeCmdDoc
+lifeCmdRequest = fso.BuildPath(lifeRoot, \"bridge-command.request\")
+lifeCmdResult = fso.BuildPath(lifeRoot, \"bridge-command.result\")
 lifeAlfePid = CLng(\"0${ALFE_PID}\")
 ' Captured as soon as the CAD answers, BEFORE the waits that can outlast the
 ' READY timeout (AutoCAD's WaitQuiescent): a start that fails there must still
@@ -3047,6 +3105,56 @@ ${PLUGIN_BEFORE_CLOSE}
     lifeStream.Close
     fso.MoveFile lifeResult & \".tmp\", lifeResult
     WScript.Quit 0
+  End If
+  If fso.FileExists(lifeCmdRequest) Then
+    Set lifeStream = fso.OpenTextFile(lifeCmdRequest, 1)
+    lifeVerb = UCase(Trim(lifeStream.ReadAll))
+    lifeStream.Close
+    fso.DeleteFile lifeCmdRequest
+    lifeCmdError = 0
+    If lifeVerb = \"SHOW\" Then
+      On Error Resume Next
+      Err.Clear
+      app.Visible = True
+      app.WindowState = 3
+      lifeCmdError = Err.Number
+      Err.Clear
+      If lifeHandle = 0 Then lifeHandle = OwnedWindowHandle(app)
+      On Error GoTo 0
+    ElseIf lifeVerb <> \"RESUME\" Then
+      lifeCmdError = -1
+    End If
+    ' Answered BEFORE RESUME's SendCommand, which may only return once the
+    ' resumed session has ended: alfe waits for RESUMED, not for this file.
+    Set lifeStream = fso.CreateTextFile(lifeCmdResult & \".tmp\", True)
+    lifeStream.WriteLine \"verb=\" & lifeVerb
+    lifeStream.WriteLine \"error=\" & CStr(lifeCmdError)
+    lifeStream.WriteLine \"hwnd=\" & CStr(lifeHandle)
+    lifeStream.WriteLine \"end=1\"
+    lifeStream.Close
+    fso.MoveFile lifeCmdResult & \".tmp\", lifeCmdResult
+    If lifeVerb = \"RESUME\" Then
+      ' Two escapes end an active command; then ALFE-RESUME in the document
+      ' the run loaded into, else in the active one.
+      On Error Resume Next
+      Err.Clear
+      Set lifeCmdDoc = doc
+      lifeCmdDoc.SendCommand Chr(27) & Chr(27)
+      Err.Clear
+      lifeCmdDoc.SendCommand \"ALFE-RESUME \"
+      If Err.Number <> 0 Then
+        AppendLine errFile, \"BRIDGE: RESUME in the run's document failed (\" & Err.Number & \" \" & Err.Description & \"); trying the active one\"
+        Err.Clear
+        Set lifeCmdDoc = app.ActiveDocument
+        lifeCmdDoc.SendCommand Chr(27) & Chr(27)
+        Err.Clear
+        lifeCmdDoc.SendCommand \"ALFE-RESUME \"
+      End If
+      If Err.Number <> 0 Then AppendLine errFile, \"ERROR COM bridge: RESUME failed (\" & Err.Number & \" \" & Err.Description & \")\"
+      Err.Clear
+      Set lifeCmdDoc = Nothing
+      On Error GoTo 0
+    End If
   End If
   If fso.FileExists(statusFile) Then
     Set lifeStream = fso.OpenTextFile(statusFile, 1)
