@@ -805,6 +805,29 @@ default value DEFAULT at the origin). Returns nothing useful."
     (is (not (null (cador-find-table-record mock :layer "B"))))
     (is (not (null (cador-find-table-record mock :layer "C"))))))
 
+(test command-layer-ltype-sets-the-linetype
+  ;; LAYER Ltype now stores the linetype name on the layer record (group 6),
+  ;; instead of only ensuring the layer exists. A comma-list is honoured.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command
+     mock '("._layer" "_ltype" "DASHED" "WALLS,DOORS" ""))
+    (is (string= "DASHED" (clautolisp.cador::%layer-record-group mock "WALLS" 6)))
+    (is (string= "DASHED" (clautolisp.cador::%layer-record-group mock "DOORS" 6)))
+    ;; A layer that got no Ltype keeps the default Continuous.
+    (clautolisp.autolisp-host:host-command mock '("._layer" "_n" "PLAIN" ""))
+    (is (string= "Continuous" (clautolisp.cador::%layer-record-group mock "PLAIN" 6)))))
+
+(test command-reinit-reloads-the-specified-aliases
+  ;; REINIT resets the session command-alias table to the specified (embedded)
+  ;; one, discarding a table a prior load installed -- the vendors' PGP reload.
+  (let ((mock (make-cador)))
+    (setf (clautolisp.autolisp-host:host-command-aliases mock)
+          '(("ZZ" . "CIRCLE")))
+    (is (equal '(("ZZ" . "CIRCLE"))
+               (clautolisp.cador::cador-session-command-aliases mock)))
+    (clautolisp.autolisp-host:host-command mock '("._reinit"))
+    (is (eq :specified (clautolisp.cador::cador-session-command-aliases mock)))))
+
 (test command-linetype-load-registers-an-ltype
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command

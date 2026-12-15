@@ -1110,8 +1110,12 @@ are honoured (New/Off/... accept them)."
            (pop tokens)
            (let ((lt (and (%plain-string-token (first tokens)) (pop tokens)))
                  (who (and (%plain-string-token (first tokens)) (pop tokens))))
-             (declare (ignore lt))
-             (when who (mapc (lambda (n) (%ensure-layer host n)) (names who)))))
+             (when who
+               (dolist (n (names who))
+                 (%ensure-layer host n)
+                 ;; The linetype name is stored on the layer record (group 6),
+                 ;; as CHPROP's Ltype property does on an entity.
+                 (when lt (%set-layer-record-group host n 6 lt))))))
           ;; The state options change the named layers' group 70 / 62 as
           ;; AutoCAD does: Freeze/Thaw bit 1, LOck/Unlock bit 4, OFF/ON the
           ;; sign of the colour (layer-record-entmod-and-layer-lock;
@@ -1127,6 +1131,17 @@ are honoured (New/Off/... accept them)."
            (when (%plain-string-token (first tokens)) (pop tokens)))
           (t (return)))))
     tokens))
+
+(defun %cmd-reinit (host tokens)
+  "REINIT: re-initialise. The vendors' REINIT reloads the program-parameters
+(PGP / command-alias) file after it has been edited; clautolisp has no
+digitizer or I/O port to re-initialise, so the one effect it models is that
+reload -- it resets the session command-alias table to the specified
+(embedded, locale- and dialect-selected) one, discarding any aliases a prior
+CLAL-LOAD-PGP installed. Takes no command input (a dialog in the vendors); any
+tokens present are left for the next command."
+  (setf (host-command-aliases host) :specified)
+  tokens)
 
 (defun %cmd-linetype (host tokens)
   "LINETYPE / -LINETYPE: Load creates an :ltype record (its definition file is
@@ -1302,6 +1317,8 @@ The actual termination is HOST-REQUEST-EXIT (posted to the host's own thread)."
 (define-cador-command '("INSERT" "-INSERT")     '%cmd-insert)
 (define-cador-command '("LAYER" "-LAYER")       '%cmd-layer)
 (define-cador-command '("LINETYPE" "-LINETYPE") '%cmd-linetype)
+;; REINIT reloads the command-alias (PGP) table (its only clautolisp effect).
+(define-cador-command "REINIT" '%cmd-reinit)
 ;; Recognised, but model-only no-ops (viewport / coordinate context /
 ;; external process / deferred edit): consume the input line and keep
 ;; flowing.

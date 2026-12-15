@@ -299,6 +299,15 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *LAYER Ltype honoured; REINIT reloads the aliases* (2.5.138). The ~LAYER~ /
+  ~-LAYER~ Ltype option now stores the linetype name on the layer record
+  (previously the value was accepted but silently dropped), so a layer set via
+  ~(command "LAYER" "L" "DASHED" name "")~ reads back its linetype. A new
+  ~REINIT~ command reloads the command-alias (PGP) table -- it resets the
+  session aliases to the embedded, locale/dialect-selected set, the clautolisp
+  analog of the vendors' PGP reload. Slice 3l of cadgui-3-2d-parity. See the
+  AutoLISP specification, -LAYER and REINIT Command Entries.
+
 - *VPORTS command (model-space viewport configurations)* (2.5.137). The
   ~VPORTS~ command (and its ~VPORT~ / ~VIEWPORTS~ aliases) now work, resolving to
   the same model-space tiled-viewport configuration as ~-VPORTS~ (2 / 3 / 4 with

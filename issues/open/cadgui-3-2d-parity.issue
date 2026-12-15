@@ -255,6 +255,20 @@ shell) and is independent of the rest of phase 2, so it lands first.
   "not yet implemented" to the model-space subset (spec 0.14.15).
 - *3l -- Palettes / app shell* : layers, properties, ribbon/menus (as
   Action-Layer surfaces), command aliases (PGP).
+  IN PROGRESS (2.5.138). Survey found most app-shell machinery already present
+  (LAYER/-LAYER, CHPROP/CHANGE/MATCHPROP, the embedded PGP alias tables +
+  CLAL-LOAD-PGP, the cadgui Action-Layer registry + static Qt menu, the
+  MENULOAD engine hook). Two bounded increments extended it: LAYER/-LAYER Ltype
+  now stores the linetype on the layer record (group 6) instead of dropping it
+  (a real bug), and a new REINIT command reloads the command-alias (PGP) table
+  by resetting the session aliases to the embedded, locale/dialect-selected set.
+  Tests: two cador command-tests (LAYER Ltype writes group 6 and leaves other
+  layers Continuous; REINIT resets the session alias table to :specified). Spec
+  -LAYER + REINIT Command Entries updated (spec 0.14.16). The heavy tail -- the
+  remaining LAYER options + RENAME, the GET/SETPROPERTYVALUE property bag,
+  MENULOAD-driven menu population, a runtime alias-define API, and a dockable
+  palette framework (Properties / Layer / Tool palettes, LAYERSTATE) -- is
+  scoped in deferred-cadgui-app-shell-palettes.issue.
 - *3m -- DWG 2D round-trip* : open + save real 2D drawings faithfully
   (libredwg read + the R2018-write fork). (depth pole; sets the calendar)
 

@@ -1,0 +1,79 @@
+#+TITLE: App-shell depth -- palettes, property bag, menu population, layer-state
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: cadgui-3-2d-parity
+#+BRANCH: (unscheduled)
+
+* Context
+
+cadgui-3-2d-parity slice 3l (palettes / app shell: layers, properties, menus
+as Action-Layer surfaces, command aliases / PGP) shipped a bounded increment
+(clautolisp 2.5.138): the LAYER / -LAYER Ltype option now stores the linetype
+on the layer record (it was silently dropped), and a REINIT command reloads
+the command-alias (PGP) table. The app-shell infrastructure that already
+exists (the cador LAYER / CHPROP / CHANGE / MATCHPROP commands, the embedded
+PGP alias tables + CLAL-LOAD-PGP, the cadgui Action-Layer registry + static Qt
+menu/toolbar, the MENULOAD engine hook) was surveyed; this issue scopes the
+remainder, lightest -> heaviest.
+
+* Deferred work
+
+** Light (bounded, cador / builtins side)
+
+1. *Remaining LAYER / -LAYER options.* Rename, Lweight (group 370),
+   TRansparency (440), MATerial, Plot (290), Pstyle, stAte, Description (group
+   on the layer dictionary), rEconcile, Xref, and the ? listing are accepted
+   but their tokens only consumed. Lweight / TRansparency / Plot are one-line
+   record writes like the Ltype fix; ? needs a testable listing surface.
+
+2. *A RENAME / -RENAME command.* Symbol-table records support rename-by-rewrite
+   and the alias targets + spec page exist; a thin command over the table
+   machinery. (Also noted in deferred-cadgui-blocks-dynamic-xref.issue for
+   block rename.)
+
+3. *Back SETPROPERTYVALUE / GETPROPERTYVALUE / DUMPALLPROPERTIES.* Today nil
+   stubs (autolisp-builtins-core api.lisp ~13006). CHPROP already maps property
+   name <-> group code (command-modify.lisp). Doing this cleanly needs new host
+   generics (host-get-property-value / host-set-property-value) implemented in
+   cador over that mapping, called by the builtins -- a layered design, modest
+   but cross-module (the builtins layer is below cador and cannot call cador's
+   mapping directly).
+
+** Medium (cadgui side, model-testable)
+
+4. *MENULOAD / CUILOAD -> cadgui menu population.* The engine parses the
+   simplified (:menu-bar ...) / (:band ...) forms and fires the :menu-loaded UI
+   hook (command-file.lisp), but nothing in cadgui consumes it; the Qt menu is
+   hand-built. Install a *cador-command-ui-hook* consumer that builds menu
+   entries from those forms and routes each to cadgui-invoke-action.
+
+5. *Generate the static Qt menu from the action registry.* cadgui-list-actions
+   + the driveability gui-binding table already hold what the hand-written
+   QMenuBar duplicates (cadgui-shell.cpp ~862); derive the menu from the
+   registry instead of maintaining two lists.
+
+6. *A runtime single-alias define API.* Today a user can load a whole .pgp
+   (CLAL-LOAD-PGP) or raw-setf the alias alist, but there is no builtin to add
+   one alias. A CLAL-DEFINE-COMMAND-ALIAS (or -ALIASEDIT) over
+   host-command-aliases would complete the PGP story.
+
+** Heaviest (greenfield -- a dockable-panel framework)
+
+7. *A dockable-panel (QDockWidget) framework in the Qt shell.* There is none
+   today. It is the prerequisite for every real palette:
+   - PROPERTIES / PROPERTIESCLOSE / QUICKPROPERTIES as a live property panel
+     (today PROPERTIES is a recognised no-op).
+   - A Layer Properties Manager panel.
+   - TOOLPALETTES / tool palettes and ADCENTER (DesignCenter) content browser.
+
+8. *LAYERSTATE / LAYERP* -- layer-state snapshots and a layer-setting undo
+   stack. No layer-state objects or layer-change history exist today.
+
+* Resolution path
+
+Items 1-3 are the natural next bounded increments (one record write or one
+command each; item 3 adds a small host-protocol pair). Items 4-6 extend the
+cadgui Action-Layer and are model-testable without Qt. Items 7-8 are a real UI
+subsystem and should become their own issue when the cadgui palette framework
+is scheduled.

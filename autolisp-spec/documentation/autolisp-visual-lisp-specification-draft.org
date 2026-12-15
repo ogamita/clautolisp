@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.15
+#+VERSION: 0.14.16
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -102320,14 +102320,26 @@ layer
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Implemented in the cador host (executed against the drawing model).
+- clautolisp: Implemented in the cador host (executed against the drawing model), for the subset below.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Implemented in the cador host (executed against the drawing model).
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification
+above. The cador host executes LAYER / -LAYER against the drawing model for
+this subset of options, writing the layer symbol-table record so tblsearch
+"LAYER" and the ActiveX layer object read the same values:
+- New / Make / Set -- create layer records; Make and Set also set CLAYER.
+- Color -- ACI number or a standard colour name, applied to the named
+  layer(s) (an OFF layer keeps its negative colour sign).
+- Ltype / Linetype -- the linetype name is stored on the record (group 6).
+- On / Off / Freeze / Thaw / LOck / Unlock -- the record's state flags
+  (group 70 bit 1 freeze, bit 4 lock) and colour sign (OFF).
+Comma-separated name lists are honoured. The remaining options (?, Rename,
+Lweight, TRansparency, MATerial, Plot, Pstyle, stAte, Description, rEconcile,
+Xref) are accepted and their tokens consumed, but not yet modelled.
+Support tier: partial.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-2C75A883-10CA-4B6C-96AC-BCD7A7794614.htm
@@ -149178,14 +149190,21 @@ system
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented for the program-parameters (PGP / command-alias) reload. The digitizer and I/O-port re-initialisation has no clautolisp counterpart.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification
+above. clautolisp has no digitizer or I/O port to re-initialise, so the one
+effect REINIT models is the vendors' PGP reload: it resets the session
+command-alias table to the specified (embedded, locale- and dialect-selected)
+one, discarding any aliases a prior CLAL-LOAD-PGP had installed for the
+session. clautolisp's aliases come from that embedded table rather than an
+on-disk acad.pgp, so "reload" means re-selecting it. REINIT takes no command
+input (a dialog in the vendors) and signals no AutoLISP error.
+Support tier: partial.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-F68C58E5-9C43-447B-85F0-3918CC346DA0.htm
