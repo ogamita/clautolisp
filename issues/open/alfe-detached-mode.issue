@@ -45,11 +45,22 @@ MEASURED on pfenny (Windows, COM automation), alfe 2.6.3 / 2.6.4:
   share it).
 - BricsCAD V27.1 en_US could not be measured: it starts on a modal "Crash
   Report" dialog (an earlier crash), never quiescent; alfe ended its start
-  as designed (69, the created CAD ended).
-- AutoCAD 2022: not measured yet (the run was cut by the ssh tunnel).
+  as designed (69, the created CAD ended). COM's BricscadApp...27.0 starts
+  that en_US install, so V27 fr_FR was measured ATTACHED instead:
+- BricsCAD V27.1 fr_FR, attached (--backend attach --attach-pid), driver
+  gone without ALFE-RESUME, resumed by the bridge: exit 0, same round trips;
+  owned=attached, closed-documents=1 (only the run's drawing), released.
+  Found and fixed (2.6.5, pre-existing): attached to a BricsCAD on its
+  start page (no document), the bridge waited for a quiescence that never
+  comes (IsQuiescent stays false with no document) and failed the start;
+  no document now counts as ready, the job drawing being opened next.
+- AutoCAD 2022, launched: exit 0, same round trips, the window maximised;
+  SendCommand "ALFE-SERVE " returns in 1.1 s, "ALFE-RESUME " in 3.0 s;
+  CMDACTIVE 0 in a served request; owned=created quit-error=0.
 
-LEFT (Windows lanes, the COM bridge):
-- AutoCAD 2022 and BricsCAD V27 measurements (above);
+LEFT:
+- a modal dialog opened by a served command and driven while detached, and
+  ALFE-SERVE refused while another command waits for input (not measured);
 - section 7: the commands in every document (AutoCAD per-document
   namespace), the session state on the blackboard;
 - the undo mark ALFE-SERVE leaves like any command;

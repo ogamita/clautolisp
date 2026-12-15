@@ -3322,6 +3322,23 @@ Function OwnedComIsReady(a, secs)
       VBSDebug \"COM application quiescent after \" & Round(Timer - started, 1) & \" s\"
       Exit Function
     End If
+    ' No document at all (BricsCAD V27 on its start page, attached to):
+    ' never quiescent there, measured -- the job drawing opened next is what
+    ' gives it one. A refused read is not taken for zero.
+    If problem = 0 Then
+      On Error Resume Next
+      Err.Clear
+      If a.Documents.Count = 0 Then
+        If Err.Number = 0 Then
+          On Error GoTo 0
+          OwnedComIsReady = True
+          VBSDebug \"COM application has no document after \" & Round(Timer - started, 1) & \" s: ready to open one\"
+          Exit Function
+        End If
+      End If
+      Err.Clear
+      On Error GoTo 0
+    End If
     If Now >= deadline Then Exit Do
     ' Busy for a minute: look now, while the CAD is surely still there.
     If Not listed And Timer - started > 60 Then

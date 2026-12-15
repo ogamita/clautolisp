@@ -2280,10 +2280,20 @@ and answers in =bridge-command.result= (=verb=, =error=, =hwnd=, =end=1=):
   two escapes and =SendCommand "ALFE-RESUME "= in the run's document, else
   in the active one.
 
+** Measured
+
+On MS-Windows (2026-12-15), exit 0 in every case: BricsCAD V25.2 fr_FR
+launched (the driver's =ALFE-RESUME=, and the bridge's =RESUME= once the
+driver had gone), BricsCAD V27.1 fr_FR attached (the bridge's =RESUME=),
+AutoCAD 2022 launched (the driver's =ALFE-RESUME=). =SendCommand= of
+=ALFE-SERVE= / =ALFE-RESUME= from the driver's own process returns at once
+(BricsCAD 0.3-0.8 s; AutoCAD 1.1 s / 3.0 s): it does not wait for the
+resumed session. =CMDACTIVE= is 0 inside a request =ALFE-SERVE= evaluates.
+
 ** Not done yet
 
-- measured on the Windows lanes: =SHOW= and =RESUME= on AutoCAD and
-  BricsCAD;
+- a modal dialog opened by a served command and driven while detached;
+  =ALFE-SERVE= launched while another command waits for input;
 - the commands in documents created or opened while detached (AutoCAD's
   per-document namespace) and the session state on the blackboard;
 - =ALFE-SERVE= adds an undo mark like any command;
