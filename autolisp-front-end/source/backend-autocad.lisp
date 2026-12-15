@@ -2002,8 +2002,10 @@ unwind-protect that reaps the engine when it does not get there."
          ;; --detached (alfe-detached-mode): the COM bridge shows the window
          ;; and runs ALFE-RESUME when the driver did not.
          (com-p (and (windows-p) (eq (autocad-session-variant session) :automation)))
-         (*detached-show-function* (and com-p #'com-detached-show))
-         (*detached-resume-function* (and com-p #'com-detached-resume))
+         (alfe.backend.cad-common:*detached-show-function*
+           (and com-p #'alfe.backend.cad-common:com-detached-show))
+         (alfe.backend.cad-common:*detached-resume-function*
+           (and com-p #'alfe.backend.cad-common:com-detached-resume))
          (result (drive-protocol-actions
                   (autocad-session-protocol-session session) plan
                   ;; -l sources re-encoded for AutoCAD's LISPSYS (cp1252).

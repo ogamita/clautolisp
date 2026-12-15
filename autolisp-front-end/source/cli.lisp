@@ -2325,6 +2325,11 @@ evidence) or with --keep-workdir."
       (handler-case (shutdown session :reason :cli-exit)
         (error (condition) (setf shutdown-error condition)))
       (%safe-hook :post-shutdown session :workdir workdir))
+    ;; --detached: a driver still inside SendCommand "ALFE-RESUME " returns
+    ;; once the session has ended -- waited for, or stopped, only now.
+    (when (cli-options-detached-p options)
+      (ignore-errors
+       (uiop:symbol-call :alfe.backend.cad-common :finish-detached-driver)))
     (when (and shutdown-error (not completed))
       (format *error-output* "~&alfe: warning: the CAD shutdown after that failure: ~A~%"
               shutdown-error))

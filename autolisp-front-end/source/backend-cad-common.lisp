@@ -59,6 +59,7 @@
            #:drive-protocol-actions
            #:*detached-resume-function*
            #:*detached-show-function*
+           #:finish-detached-driver
            #:com-detached-show
            #:com-detached-resume
            #:run-session-client
@@ -1475,6 +1476,32 @@ Bound by the backend's EVAL-PLAN.")
   "The --then driver's exit code, once it has exited; NIL otherwise. The run's
 exit status combines it with alfe's own (see ALFE.CLI::RUN-PLAN).")
 
+(defvar *detached-driver-process* nil
+  "The --then driver still running when the session resumed: it may be inside
+SendCommand \"ALFE-RESUME \", which only returns once the resumed session ends.
+FINISH-DETACHED-DRIVER waits for it after the close contract.")
+
+(defparameter *detached-driver-finish-seconds* 30
+  "Seconds alfe waits, after the close contract, for a driver still running.")
+
+(defun finish-detached-driver ()
+  "After the close contract: wait for a --then driver still running, then stop
+it; record its exit code when it exited by itself. Never signals."
+  (let ((driver *detached-driver-process*))
+    (setf *detached-driver-process* nil)
+    (when driver
+      (ignore-errors
+       (loop repeat (* 10 *detached-driver-finish-seconds*)
+             while (uiop:process-alive-p driver)
+             do (sleep 0.1))
+       (if (uiop:process-alive-p driver)
+           (progn
+             (alfe.logging:log-warn "detached: the driver is still running after the close; stopping it")
+             (uiop:terminate-process driver :urgent t)
+             (uiop:wait-process driver))
+           (setf *detached-driver-exit-code* (uiop:wait-process driver)))))
+    nil))
+
 (defvar *detached-outcome* nil
   "How the last detached phase ended: :RESUMED, :DRIVER-EXITED (resumed by
 alfe), :TIMEOUT, :CAD-DIED or :NOT-RESUMED.")
@@ -1639,8 +1666,13 @@ the CAD's READY N once resumed (NIL otherwise)."
                (setf *detached-outcome* outcome)
                (return-from run-detached-phase (values outcome nil)))))
       (when (and driver (uiop:process-alive-p driver))
-        (ignore-errors (uiop:terminate-process driver))
-        (ignore-errors (uiop:wait-process driver))))
+        (if (eq outcome :resumed)
+            ;; Possibly inside SendCommand "ALFE-RESUME ": finished after the
+            ;; close contract (FINISH-DETACHED-DRIVER).
+            (setf *detached-driver-process* driver)
+            (progn
+              (ignore-errors (uiop:terminate-process driver :urgent t))
+              (ignore-errors (uiop:wait-process driver))))))
     (setf *detached-outcome* outcome)
     (if (eq outcome :cad-died)
         (values outcome nil)
@@ -3044,8 +3076,10 @@ End If
 ' The load below enters the file protocol loop; retain APP while it runs.
 ")
 (defparameter *owned-com-wait-vbs*
-  "Do
+  "VBSDebug \"wait loop: retaining the CAD\"
+Do
   If fso.FileExists(lifeRequest) Then
+    VBSDebug \"wait loop: close requested\"
     lifeCode = 0
 ${PLUGIN_BEFORE_CLOSE}
     If created Then
@@ -3107,10 +3141,15 @@ ${PLUGIN_BEFORE_CLOSE}
     WScript.Quit 0
   End If
   If fso.FileExists(lifeCmdRequest) Then
+    lifeVerb = \"\"
+    On Error Resume Next
     Set lifeStream = fso.OpenTextFile(lifeCmdRequest, 1)
-    lifeVerb = UCase(Trim(lifeStream.ReadAll))
+    If Not lifeStream.AtEndOfStream Then lifeVerb = UCase(Trim(lifeStream.ReadAll))
     lifeStream.Close
     fso.DeleteFile lifeCmdRequest
+    Err.Clear
+    On Error GoTo 0
+    VBSDebug \"wait loop: command \" & lifeVerb
     lifeCmdError = 0
     If lifeVerb = \"SHOW\" Then
       On Error Resume Next
@@ -3157,9 +3196,17 @@ ${PLUGIN_BEFORE_CLOSE}
     End If
   End If
   If fso.FileExists(statusFile) Then
+    ' The runtime truncates, then writes status.txt: an empty file, or one
+    ' being replaced, must not end the bridge with \"Input past end of file\".
+    lifeCode = \"\"
+    On Error Resume Next
     Set lifeStream = fso.OpenTextFile(statusFile, 1)
-    lifeCode = Trim(lifeStream.ReadAll)
-    lifeStream.Close
+    If Err.Number = 0 Then
+      If Not lifeStream.AtEndOfStream Then lifeCode = Trim(lifeStream.ReadAll)
+      lifeStream.Close
+    End If
+    Err.Clear
+    On Error GoTo 0
     If lifeCode = \"STOPPED\" And Not created Then
       lifeClosed = CloseRunDocuments()
       On Error Resume Next
