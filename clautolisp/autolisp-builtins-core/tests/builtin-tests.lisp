@@ -4734,21 +4734,23 @@ package, and doc styling)."
     (is (string= (autolisp-string-value ver)
                  (autolisp-string-value lv)))))
 
-(test m2-mem-returns-three-integers
-  "(mem) returns a list of three integers (the documented triple).
-On CCL we parse (room) output and expect non-zero used+free heap
-counts; on SBCL we only require the slot shape (the SBCL impl
-returns dynamic-space-size as USED + zero placeholders)."
+(test m2-mem-reports-and-returns-nil
+  "(mem) writes a memory report and returns nil, as Autodesk documents and
+BricsCAD V25 / V27 do (sr-probe.lsp section B, 2026-12-14). The snapshot it
+reports has a positive used and free heap on SBCL and CCL."
   (reset-autolisp-symbol-table)
-  (let ((result (run-autolisp-string "(mem)" :setup-fn #'install-core-into)))
-    (is (consp result))
-    (is (= 3 (length result)))
-    (is (every #'integerp result))
-    #+ccl
-    (let ((used (first result))
-          (free (second result)))
-      (is (plusp used) "(mem) USED slot under CCL should reflect real heap use, got ~D" used)
-      (is (plusp free) "(mem) FREE slot under CCL should reflect real heap free, got ~D" free))))
+  (let* ((result nil)
+         (output (with-output-to-string (*standard-output*)
+                   (setf result (run-autolisp-string "(mem)"
+                                                     :setup-fn #'install-core-into)))))
+    (is (null result))
+    (is (search "; clautolisp heap: " output) "~S" output)
+    (is (search "bytes used" output) "~S" output))
+  (destructuring-bind (used free reserved)
+      (clautolisp.autolisp-builtins-core::mem-statistics)
+    (is (every #'integerp (list used free reserved)))
+    #+(or sbcl ccl)
+    (progn (is (plusp used)) (is (plusp free)))))
 
 (test m2-alloc-returns-argument
   "(alloc N) returns N (Autodesk: doesn't apply)."
@@ -6495,9 +6497,10 @@ descendents, delete, and persistence across a fresh store load."
         (is (s= "1" (run-al "(vl-registry-read \"HKCU\\\\Soft\\\\App\\\\Sub1\" \"x\")")))))))
 
 (test m5-getcfg-setcfg-roundtrip
-  "SETCFG / GETCFG round-trip through the session table."
+  "SETCFG / GETCFG round-trip through the session table of a host that
+does not store configuration data itself (nihil)."
   (reset-autolisp-symbol-table)
-  (clrhash clautolisp.autolisp-builtins-core::*acad-cfg*)
+  (clrhash clautolisp.autolisp-host:*session-cfg*)
   (let ((written (run-autolisp-string
                   "(setcfg \"AppData/test\" \"hello\")"
                   :setup-fn #'install-core-into)))
@@ -6509,7 +6512,58 @@ descendents, delete, and persistence across a fresh store load."
     (is (string= "hello" (autolisp-string-value read-back))))
   (is (null (run-autolisp-string "(getcfg \"AppData/missing\")"
                                  :setup-fn #'install-core-into)))
-  (clrhash clautolisp.autolisp-builtins-core::*acad-cfg*))
+  (clrhash clautolisp.autolisp-host:*session-cfg*))
+
+(test getcfg-setcfg-persist-in-cador-cfg-file
+  "Under cador, SETCFG writes the per-user configuration file and GETCFG
+reads it back after the in-memory copy is dropped, as a new session would
+(deferred-stubbed-functions.issue). A value another session wrote to the
+file meanwhile is kept by the next SETCFG; a file that does not read gives
+no value rather than an error."
+  (reset-autolisp-symbol-table)
+  (uiop:with-temporary-file (:pathname path :type "sexp")
+    (let ((clautolisp.cador::*cador-cfg-path* path)
+          (clautolisp.cador::*cador-cfg* nil))
+      (flet ((cfg-run (form) (run-autolisp-string
+                              form :setup-fn #'%install-cador-and-core))
+             (cfg-s= (expect v) (and (typep v 'autolisp-string)
+                                     (string= expect (autolisp-string-value v)))))
+        (is (cfg-s= "8" (cfg-run "(setcfg \"AppData/ArchStuff/WallThk\" \"8\")")))
+        (is (cfg-s= "8" (cfg-run "(getcfg \"AppData/ArchStuff/WallThk\")")))
+        ;; a new session: nothing in memory, the file is read again
+        (setf clautolisp.cador::*cador-cfg* nil)
+        (is (cfg-s= "8" (cfg-run "(getcfg \"AppData/ArchStuff/WallThk\")")))
+        (is (null (cfg-run "(getcfg \"AppData/ArchStuff/Missing\")")))
+        ;; another session adds a value to the file; this one's next SETCFG keeps it
+        (with-open-file (out path :direction :output :if-exists :supersede
+                                  :external-format :utf-8)
+          (prin1 '(("AppData/ArchStuff/WallThk" . "8")
+                   ("AppData/Other/Key" . "elsewhere"))
+                 out))
+        (cfg-run "(setcfg \"AppData/ArchStuff/Depth\" \"3\")")
+        (setf clautolisp.cador::*cador-cfg* nil)
+        (is (cfg-s= "elsewhere" (cfg-run "(getcfg \"AppData/Other/Key\")")))
+        (is (cfg-s= "3" (cfg-run "(getcfg \"AppData/ArchStuff/Depth\")")))
+        ;; not a value of the AppData section under AutoCAD: nothing written
+        (is (null (cfg-run "(setcfg \"NoSuchSection/x\" \"v\")")))
+        ;; an unreadable file: no value, no error
+        (with-open-file (out path :direction :output :if-exists :supersede)
+          (write-string "((\"AppData/ArchStuff/WallThk\" . " out))
+        (setf clautolisp.cador::*cador-cfg* nil)
+        (is (null (cfg-run "(getcfg \"AppData/ArchStuff/WallThk\")")))))))
+
+(test cador-cfg-file-follows-the-registry-sandbox
+  "With no CLAUTOLISP_CFG_FILE, a run whose registry is sandboxed by
+CLAUTOLISP_REGISTRY_FILE keeps its configuration data beside that file, so
+a test run never writes the user's real configuration."
+  (let ((clautolisp.cador::*cador-cfg-path* nil))
+    (when (and (null (uiop:getenv "CLAUTOLISP_CFG_FILE"))
+               (clautolisp.cador::%registry-file-override))
+      (let ((registry (pathname (clautolisp.cador::%registry-file-override)))
+            (cfg (clautolisp.cador::%cfg-store-path)))
+        (is (equal (pathname-directory registry) (pathname-directory cfg)))
+        (is (string= (concatenate 'string (pathname-name registry) "-cfg")
+                     (pathname-name cfg)))))))
 
 (test m5-all-stubs-registered
   "Every M5 stub binds a callable SUBR on its AutoLISP symbol."
@@ -8639,9 +8693,14 @@ objects. The same list object twice for list-same, so identity can hold."
          (gt (autolisp-symbol-function (find-autolisp-symbol ">")))
          (ge (autolisp-symbol-function (find-autolisp-symbol ">=")))
          (lt (autolisp-symbol-function (find-autolisp-symbol "<")))
+         (le (autolisp-symbol-function (find-autolisp-symbol "<=")))
          (rows (list (list ge (intern-autolisp-symbol "A") nil)
                      (list gt nil 1 (make-autolisp-string "a"))
-                     (list ge nil 1 (make-autolisp-string "a")))))
+                     (list ge nil 1 (make-autolisp-string "a"))
+                     ;; the mirror BricsCAD rejects too, and its false
+                     ;; direction it answers (V25 / V27, 2026-12-14)
+                     (list le nil (intern-autolisp-symbol "A"))
+                     (list le (intern-autolisp-symbol "A") nil))))
     (flet ((outcomes-under (dialect-name)
              (clautolisp.autolisp-runtime:set-runtime-session-dialect
               session (clautolisp.autolisp-reader:find-autolisp-dialect dialect-name))
@@ -8666,12 +8725,43 @@ objects. The same list object twice for list-same, so identity can hold."
                        (let ((*error-output* warn))
                          (call-autolisp-function lt 1 2))
                        (get-output-stream-string warn)))))
-        (is (equal '((:error t) (:error t) (:error t)) bricscad))
-        (is (equal '((:t t) (:nil t) (:nil t)) strict))
-        (is (equal '((:t nil) (:nil nil) (:nil nil)) autocad))
-        (is (equal '((:t nil) (:nil nil) (:nil nil)) clautolisp))
-        (is (equal '((:t nil) (:nil nil) (:nil nil)) lax))
+        (is (equal '((:error t) (:error t) (:error t) (:error t) (:nil nil)) bricscad))
+        (is (equal '((:t t) (:nil t) (:nil t) (:t t) (:nil nil)) strict))
+        (is (equal '((:t nil) (:nil nil) (:nil nil) (:t nil) (:nil nil)) autocad))
+        (is (equal '((:t nil) (:nil nil) (:nil nil) (:t nil) (:nil nil)) clautolisp))
+        (is (equal '((:t nil) (:nil nil) (:nil nil) (:t nil) (:nil nil)) lax))
         (is (string= "" plain))))
+    (clautolisp.autolisp-runtime:set-runtime-session-dialect
+     session (clautolisp.autolisp-reader:find-autolisp-dialect "strict"))))
+
+(test comparison-operators-bricscad-error-text
+  ;; BricsCAD's text names the refused pair's LEFT argument (V25 / V27,
+  ;; sr-probe.lsp section A, 2026-12-14); other dialects keep clautolisp's.
+  (reset-autolisp-symbol-table)
+  (clautolisp.autolisp-runtime:reset-default-evaluation-context)
+  (install-core-builtins)
+  (let ((session (clautolisp.autolisp-runtime:evaluation-context-session
+                  (clautolisp.autolisp-runtime:current-evaluation-context))))
+    (flet ((message-under (dialect-name operator &rest arguments)
+             (clautolisp.autolisp-runtime:set-runtime-session-dialect
+              session (clautolisp.autolisp-reader:find-autolisp-dialect dialect-name))
+             (handler-case
+                 (let ((*error-output* (make-broadcast-stream)))
+                   (apply #'call-autolisp-function
+                          (autolisp-symbol-function (find-autolisp-symbol operator))
+                          arguments)
+                   nil)
+               (autolisp-runtime-error (condition)
+                 (princ-to-string condition)))))
+      (let ((a (intern-autolisp-symbol "A")))
+        (is (search "bad argument type <NIL> ; expected <NUMBER> at [<=]"
+                    (or (message-under "bricscad-v27" "<=" nil a) "")))
+        (is (search "bad argument type <A> ; expected <NUMBER> at [>=]"
+                    (or (message-under "bricscad-v25" ">=" a nil) "")))
+        (is (search "bad argument type <(1)> ; expected <NUMBER> at [>=]"
+                    (or (message-under "bricscad" ">=" (list 1) (list 1)) "")))
+        (is (search "incompatible comparison arguments"
+                    (or (message-under "autocad" ">=" a a) "")))))
     (clautolisp.autolisp-runtime:set-runtime-session-dialect
      session (clautolisp.autolisp-reader:find-autolisp-dialect "strict"))))
 
@@ -9980,3 +10070,37 @@ error; its message is nil under the default dialect, as on AutoCAD 2022
   (is (string= "ERROR" (autolisp-string-value
                         (%axis "bricscad-v27" nil
                                "(if (vl-catch-all-error-p (vl-catch-all-apply 'round '(2.567 2))) \"ERROR\" \"OK\")")))))
+
+(test acad-strlsort-bricscad-collation
+  "Under a BricsCAD dialect ACAD_STRLSORT sorts as BricsCAD V25.2 / V27.1
+Windows do (sr-probe.lsp section C, 2026-12-14, en_US and fr_FR alike):
+punctuation, digits, then letters by base letter, lower case first, an
+accented letter after its base. Other dialects keep the code-point order."
+  (reset-autolisp-symbol-table)
+  (clautolisp.autolisp-runtime:reset-default-evaluation-context)
+  (install-core-builtins)
+  (let* ((session (clautolisp.autolisp-runtime:evaluation-context-session
+                   (clautolisp.autolisp-runtime:current-evaluation-context)))
+         (codes '((98) (66) (97) (65) (95 120) (45 120) (120) (32 120) (49) (49 48)
+                  (50) (101) (102) (69) (233) (201) (228) (196) (223) (115 115)
+                  (122) (90) (1078) (1072) (8364) (126) (33) (46) (97 97) (97 66)
+                  (65 98)))
+         (expected '((45 120) (32 120) (33) (46) (95 120) (126) (8364) (49) (49 48)
+                     (50) (97) (65) (228) (196) (97 97) (97 66) (65 98) (98) (66)
+                     (101) (69) (233) (201) (102) (223) (115 115) (120) (122) (90)
+                     (1072) (1078))))
+    (flet ((sorted-codes (dialect-name strings-codes)
+             (clautolisp.autolisp-runtime:set-runtime-session-dialect
+              session (clautolisp.autolisp-reader:find-autolisp-dialect dialect-name))
+             (mapcar (lambda (s) (map 'list #'char-code (autolisp-string-value s)))
+                     (clautolisp.autolisp-builtins-core::builtin-acad-strlsort
+                      (mapcar (lambda (c) (make-autolisp-string (map 'string #'code-char c)))
+                              strings-codes)))))
+      (is (equal expected (sorted-codes "bricscad-v27" codes)))
+      (is (equal expected (sorted-codes "bricscad-v25" codes)))
+      (is (equal '((98) (98) (66)) (sorted-codes "bricscad" '((98) (66) (98)))))
+      ;; AutoCAD and clautolisp: the code-point order
+      (is (equal '((66) (98) (98)) (sorted-codes "autocad" '((98) (66) (98)))))
+      (is (equal '((66) (98) (98)) (sorted-codes "clautolisp" '((98) (66) (98))))))
+    (clautolisp.autolisp-runtime:set-runtime-session-dialect
+     session (clautolisp.autolisp-reader:find-autolisp-dialect "strict"))))

@@ -263,8 +263,7 @@ from full persistence.
     host persists to $XDG_CONFIG_HOME/clautolisp/registry.sexp
     (load on first use, save on write/delete); descendents now
     returns sub-keys vs value names per the spec.
-  * GETCFG / SETCFG — currently backed by `*acad-cfg*`. Upgrade:
-    serialise to/from `~/.config/clautolisp/cfg.ini`.
+  * GETCFG / SETCFG — done in clautolisp 2.4.89, see Resolved.
 
 The session-only design is intentional for M5: it lets us ship
 the API working (round-trip succeeds within a run) without
@@ -279,4 +278,12 @@ When opening a new STUB marker in future M3/M4/M5 work, add an
 
 == Resolved ==
 
-(none yet)
+  * GETCFG / SETCFG (clautolisp 2.4.89, 2026-12-14): the values go
+    through the host (host-cfg-read / host-cfg-write). cador keeps them
+    in a per-user sexp file, $XDG_CONFIG_HOME/clautolisp/cfg.sexp, or
+    $CLAUTOLISP_CFG_FILE, or beside a sandboxed registry file
+    ($CLAUTOLISP_REGISTRY_FILE), so they outlive the session as in the
+    product's .cfg file; a SETCFG re-reads the file first, keeping what
+    another session stored. Other hosts keep the session table.
+    Tests: getcfg-setcfg-persist-in-cador-cfg-file,
+    cador-cfg-file-follows-the-registry-sandbox.

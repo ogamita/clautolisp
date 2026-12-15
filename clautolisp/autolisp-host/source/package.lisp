@@ -81,6 +81,7 @@
    #:note-host-document-closed
    #:host-registry-read #:host-registry-write
    #:host-registry-delete #:host-registry-descendents
+   #:host-cfg-read #:host-cfg-write #:*session-cfg*
    ;; --- Command dispatch -----------------------------------------
    #:host-command
    #:host-command-log

@@ -213,6 +213,11 @@
    #:external-format-available-p
    #:external-format-base
    #:external-format-newline
+   #:external-format-without-newline
+   #:wrap-line-ending-stream
+   #:line-ending-stream
+   #:line-ending-stream-inner
+   #:line-ending-stream-newline
    #:host-external-format-supported-p
    #:single-octet-tables
    #:unencodable-character-error

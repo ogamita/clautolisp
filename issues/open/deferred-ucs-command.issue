@@ -1,0 +1,44 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-ucs-command -- the UCS command and UCS-relative command input
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: -
+#+BRANCH: -
+
+deferred-ucs-command -- the UCS command and UCS-relative command input
+======================================================================
+
+Deferred from deferred-spec-research (TRANS), 2026-12-15, clautolisp 2.4.105.
+
+* Measured
+
+tt-probe.lsp, BricsCAD V25.2 fr_FR and V27.1.07 en_US Windows (identical):
+
+  (command "_.UCS" "_O" '(10.0 0.0 0.0))
+  (command "_.UCS" "_Z" 90)
+  => UCSORG (10.0 0.0 0.0), UCSXDIR (0.0 1.0 0.0), UCSYDIR (-1.0 0.0 0.0)
+  (command "_.UCS" "_W") restores the WCS.
+
+clautolisp's UCS command is a recognised no-op (%cmd-recognised-noop in
+cador/source/command-api.lisp): the UCS sysvars only change through
+VL-UCS-WORLD / -PREVIOUS / -VIEW / -ENTITY. Since 2.4.105 TRANS reads them.
+
+* Why it is deferred, not done with TRANS
+
+A point given to a command is in the CURRENT UCS on the vendors. cador's
+commands (LINE, CIRCLE, MOVE, INSERT, ...) read every point as WCS. Making
+UCS change the sysvars without converting the command input would break
+programs that do (command "_.UCS" ...) and then (command "_.LINE" (trans p
+0 1) ...): today both sides are the identity, so the line lands right.
+
+* To do
+
+  1. UCS options W / O / Z / X / Y / P / E (at least the measured O, Z, W),
+     feeding the VL-UCS-PREVIOUS stack.
+  2. Convert every command point / displacement / angle input from the UCS
+     to the WCS (one place: the token -> point reader, with the host).
+  3. The entities' own OCS for 2D entities created by command in a UCS
+     whose Z is not the WCS Z (210).
+  4. Probe: UCS with a named UCS, UCSFOLLOW, the view's TARGET / VIEWDIR
+     expressed in the UCS (getvar after a UCS change).

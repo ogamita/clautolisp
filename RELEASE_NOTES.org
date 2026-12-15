@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.4.87 / alfe 2.4.87 /
-read-autolisp 2.4.87). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.4.106 / alfe 2.4.106 /
+read-autolisp 2.4.106). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -286,6 +286,79 @@ crash-reporter child still holds for a moment is waited for, up to 15 s.
 2.4.87: =vl-exit-with-error= outside a VLX ends the top-level evaluation
 without calling =*error*= in every dialect, =--clautolisp= and =--lax=
 included, since AutoCAD and BricsCAD agree.
+2.4.89: =getcfg= and =setcfg= values outlive the session, as in the
+product's =.cfg= file: they are kept in =$XDG_CONFIG_HOME/clautolisp/cfg.sexp=,
+or the file =$CLAUTOLISP_CFG_FILE= names (user manual, /Environment variables/).
+2.4.90: =entmake= / =entmakex= of a symbol-table record (=LAYER=, =LTYPE=,
+=STYLE=, =VPORT=, =DIMSTYLE=, =UCS=, =VIEW=, =APPID= with its
+=AcDbSymbolTableRecord= marker) add it to the table, where =tblsearch=,
+=tblnext= and =tblobjname= find it; it used to become an ordinary entity.
+2.4.91: an alfe plug-in can say which alfe versions it works with,
+=:requires-alfe "MIN"= or =("MIN" "BELOW")= in =define-plugin=; outside
+that range alfe skips it with a warning and =--list-plugins= says why
+(alfe user manual, /Registering: define-plugin/).
+2.4.92: =alfe --timeout= under CCL no longer hangs now and then on an
+endless action: the deadline interrupts the action again until it
+unwinds, where a single interruption could be lost under load.
+2.4.93: under the BricsCAD dialects =(<= nil X)= with =X= a symbol, a
+list or =T= is a type error, as =(>= X nil)= already was, and a refused
+comparison reads as BricsCAD's =bad argument type <X> ; expected <NUMBER>=.
+2.4.94: =(mem)= writes a one-line heap report and returns =nil=, as
+AutoCAD documents and BricsCAD does; it used to return a list of three
+integers.
+2.4.95: =IntersectWith= of a =LINE= or =RAY= with a =CIRCLE= under a BricsCAD
+dialect lists the point farther along the line's direction first, as
+BricsCAD V25 / V27 do when the line starts inside or beyond the circle.
+2.4.96: =acad_strlsort= under a BricsCAD dialect sorts as BricsCAD does,
+by collation -- punctuation, digits, then letters, lower case first, an
+accented letter after its base: =("b" "B" "a")= gives =("a" "b" "B")=.
+2.4.97: =entmake= of a symbol-table record needs no =AcDbSymbolTableRecord=
+marker, and a =LAYER= made of its name alone is white and =Continuous=;
+under a BricsCAD dialect a nameless record sets =ERRNO= to 1, and a
+successful call no longer clears =ERRNO=, as in BricsCAD.
+2.4.98: under the BricsCAD dialects on Windows, =(open f "w")= with no
+encoding asked for writes windows-1252, as BricsCAD does; a character it
+lacks is best-fitted under =bricscad-v25= / =-v26= and escaped as
+=\U+XXXX= under =bricscad= / =bricscad-v27=; =vl-string->list= and =ascii=
+give a best-fit code (=(vl-string->list (chr 257))= is =(97)=).
+2.4.99: text files take their line ending from the encoding: a =-dos= /
+=-crlf=, =-unix= / =-lf= or =-mac= / =-cr= suffix (=(open f "w" "UTF-8-dos")=)
+forces CR LF, LF or CR, reading as writing; with none, the AutoCAD and
+Windows BricsCAD dialects read and write as those CADs do (CR LF written, CR
+LF and LF read as line ends), and clautolisp follows the system (CR LF on
+Windows, LF elsewhere). Under the BricsCAD dialects a caught error, and an
+=open= / =findfile= of a missing file, leave =ERRNO= alone, as in BricsCAD;
+=vl-catch-all-apply= catches a call to an undefined function.
+2.4.100: under the BricsCAD dialects, a builtin that rejects its arguments
+inside =*error*= returns nil and the handler goes on, as in BricsCAD
+(=car=, division by zero, =sqrt= of a negative number, =error= and an
+undefined function still end the handler), and =(exit)= / =(quit)= return
+nil there; =strcat= of a single argument returns it as it is
+(=(strcat 1)= is 1). Error messages print reals as =1.5=, no longer =1.5d0=.
+2.4.101: a symbol-table record made by =entmake= holds its kind's
+defaults as BricsCAD fills them (an =LTYPE= its 72 65, a =STYLE= its
+0.2 / 2.5 heights, a =VIEW=, =UCS=, =VPORT= or =DIMSTYLE= its whole set),
+and =tblsearch= / =entget= show them as BricsCAD does; an =APPID= without
+its 70 and a bare =BLOCK_RECORD= row are refused (=ERRNO= 510 under
+BricsCAD).
+2.4.102: under the BricsCAD dialects, =command= / =command-s= of an
+unknown command set =ERRNO= to -2, and a =T= or other symbol argument
+ends the command's input there instead of being an error, as BricsCAD
+does.
+2.4.103: a =VPORT= record made by =entmake= gets BricsCAD's fixed view
+(no longer the current one); under the BricsCAD dialects a =VPORT='s
+=tblsearch= shows its whole set and its =entget= its points in 3D and
+its display groups, and a =DIMSTYLE='s =entget= shows its handle as
+=(105 . handle)=, as BricsCAD does.
+2.4.104: the form navigator (=NAV>=) has =e= / =eval=: it evaluates the
+selected form (or =e FORM=) and prints its value — in the stopped frame
+at a stop, at the toplevel otherwise — as sedit's =e= does.
+2.4.105: =trans= converts between the WCS (0), the current UCS (1, as the
+=vl-ucs-*= functions set it), the view (2) and an entity's or an extrusion
+vector's coordinate system, the displacement flag dropping the origins, and
+answers nil for a code naming no space -- it used to return the point
+unchanged; =textbox= widens the box by the oblique angle (51), as BricsCAD
+does.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

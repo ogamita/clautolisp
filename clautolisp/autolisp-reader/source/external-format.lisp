@@ -562,6 +562,160 @@ bytes of the stream's :REPLACEMENT when the encoding cannot hold it."
   (finish-output (single-octet-stream-octets stream))
   nil)
 
+;;; --- line endings -----------------------------------------------------
+;;;
+;;; deferred-windows-text-files-crlf. The line-ending convention of a text
+;;; file is the :NEWLINE option of its external format, and is applied HERE,
+;;; on top of a stream that translates nothing -- the host's own newline
+;;; machinery is not used, because none of SBCL, CCL and ECL can say "a lone
+;;; LF is an ordinary character" (CL's #\Newline IS code 10), and that is the
+;;; whole point of -dos. The conventions (pjb, 2026-12-14):
+;;;
+;;;   :LF     (-unix, -lf)  lines end at LF; a CR is an ordinary character.
+;;;   :CRLF   (-dos, -crlf) lines end at CR LF only; a lone CR or LF is an
+;;;                         ordinary character.
+;;;   :CR     (-mac, -cr)   lines end at CR only; a LF is an ordinary
+;;;                         character.
+;;;   :MSVCRT               the Microsoft C runtime's text mode, which the
+;;;                         Windows CAD products read through: CR LF and a lone
+;;;                         LF both end a line, a lone CR is an ordinary
+;;;                         character. Measured on BricsCAD V25.2 / V27.1
+;;;                         Windows (errno-eol-probe.lsp section I, 2026-12-14).
+;;;
+;;; READ-CHAR answers #\Newline (10) for a line end, whatever its bytes, and
+;;; the character's own code for an ordinary CR or LF; READ-LINE splits at
+;;; line ends only. On output a #\Newline is the convention's line end (CR LF
+;;; for :CRLF and :MSVCRT), every other character -- a CR included -- itself.
+
+(defparameter +line-ending-conventions+ '(:lf :crlf :cr :msvcrt))
+
+(defun external-format-without-newline (external-format)
+  "EXTERNAL-FORMAT without its :NEWLINE option: the base keyword alone when
+nothing else is left."
+  (if (and (consp external-format) (external-format-newline external-format))
+      (let ((options (%remove-from-plist (rest external-format) :newline)))
+        (if options
+            (cons (first external-format) options)
+            (first external-format)))
+      external-format))
+
+(defclass line-ending-stream ()
+  ((inner :initarg :inner :reader line-ending-stream-inner
+          :documentation "The character stream underneath, which translates
+no line ending.")
+   (newline :initarg :newline :reader line-ending-stream-newline)))
+
+(defclass line-ending-input-stream
+    (line-ending-stream trivial-gray-streams:fundamental-character-input-stream)
+  ((pushback :initform nil :accessor line-ending-stream-pushback
+             :documentation "A unit given back by UNREAD-CHAR: (CHARACTER . LINE-END-P).")
+   (last-unit :initform nil :accessor line-ending-stream-last-unit)))
+
+(defclass line-ending-output-stream
+    (line-ending-stream trivial-gray-streams:fundamental-character-output-stream)
+  ((column :initform 0 :accessor line-ending-stream-column)))
+
+(defun wrap-line-ending-stream (stream direction newline)
+  "STREAM -- a character stream translating no line ending -- read or written
+with the NEWLINE convention. :LF, or a DIRECTION other than :INPUT / :OUTPUT,
+needs no wrapper: STREAM itself."
+  (cond
+    ((or (null newline) (eq newline :lf)) stream)
+    ((not (member newline +line-ending-conventions+))
+     (error "Unknown line-ending convention ~S." newline))
+    ((eq direction :input)
+     (make-instance 'line-ending-input-stream :inner stream :newline newline))
+    ((eq direction :output)
+     (make-instance 'line-ending-output-stream :inner stream :newline newline))
+    (t stream)))
+
+(defmethod stream-element-type ((stream line-ending-stream))
+  'character)
+
+(defmethod close ((stream line-ending-stream) &key abort)
+  (close (line-ending-stream-inner stream) :abort abort))
+
+(defmethod open-stream-p ((stream line-ending-stream))
+  (open-stream-p (line-ending-stream-inner stream)))
+
+(defun %read-line-ending-unit (stream)
+  "The next unit of STREAM: (values CHARACTER LINE-END-P), or NIL at end of
+file. A line end is answered as #\\Newline."
+  (let ((pushed (line-ending-stream-pushback stream)))
+    (when pushed
+      (setf (line-ending-stream-pushback stream) nil)
+      (setf (line-ending-stream-last-unit stream) pushed)
+      (return-from %read-line-ending-unit (values (car pushed) (cdr pushed)))))
+  (let* ((inner (line-ending-stream-inner stream))
+         (character (read-char inner nil nil)))
+    (when character
+      (flet ((cr-lf-p ()
+               (and (char= character #\Return)
+                    (eql (peek-char nil inner nil nil) #\Newline)
+                    (read-char inner nil nil))))
+        (multiple-value-bind (result line-end-p)
+            (ecase (line-ending-stream-newline stream)
+              (:crlf (if (cr-lf-p) (values #\Newline t) (values character nil)))
+              (:cr (if (char= character #\Return) (values #\Newline t) (values character nil)))
+              (:msvcrt (cond ((cr-lf-p) (values #\Newline t))
+                             ((char= character #\Newline) (values #\Newline t))
+                             (t (values character nil)))))
+          (setf (line-ending-stream-last-unit stream) (cons result line-end-p))
+          (values result line-end-p))))))
+
+(defmethod trivial-gray-streams:stream-read-char ((stream line-ending-input-stream))
+  (or (%read-line-ending-unit stream) :eof))
+
+(defmethod trivial-gray-streams:stream-unread-char ((stream line-ending-input-stream) character)
+  (declare (ignore character))
+  (setf (line-ending-stream-pushback stream) (line-ending-stream-last-unit stream))
+  nil)
+
+(defmethod trivial-gray-streams:stream-read-line ((stream line-ending-input-stream))
+  (let ((line (make-string-output-stream)))
+    (loop
+      (multiple-value-bind (character line-end-p) (%read-line-ending-unit stream)
+        (cond
+          ((null character) (return (values (get-output-stream-string line) t)))
+          (line-end-p (return (values (get-output-stream-string line) nil)))
+          (t (write-char character line)))))))
+
+(defmethod trivial-gray-streams:stream-listen ((stream line-ending-input-stream))
+  (or (and (line-ending-stream-pushback stream) t)
+      (listen (line-ending-stream-inner stream))))
+
+(defmethod trivial-gray-streams:stream-clear-input ((stream line-ending-input-stream))
+  (setf (line-ending-stream-pushback stream) nil)
+  (clear-input (line-ending-stream-inner stream))
+  nil)
+
+(defmethod trivial-gray-streams:stream-write-char ((stream line-ending-output-stream) character)
+  (let ((inner (line-ending-stream-inner stream)))
+    (cond
+      ((char= character #\Newline)
+       (ecase (line-ending-stream-newline stream)
+         ((:crlf :msvcrt) (write-char #\Return inner) (write-char #\Newline inner))
+         (:cr (write-char #\Return inner)))
+       (setf (line-ending-stream-column stream) 0))
+      (t
+       (write-char character inner)
+       (incf (line-ending-stream-column stream)))))
+  character)
+
+(defmethod trivial-gray-streams:stream-line-column ((stream line-ending-output-stream))
+  (line-ending-stream-column stream))
+
+(defmethod trivial-gray-streams:stream-start-line-p ((stream line-ending-output-stream))
+  (zerop (line-ending-stream-column stream)))
+
+(defmethod trivial-gray-streams:stream-force-output ((stream line-ending-output-stream))
+  (force-output (line-ending-stream-inner stream))
+  nil)
+
+(defmethod trivial-gray-streams:stream-finish-output ((stream line-ending-output-stream))
+  (finish-output (line-ending-stream-inner stream))
+  nil)
+
 ;;; --- OPEN ------------------------------------------------------------
 
 (defun %remove-from-plist (plist &rest keys)
@@ -586,7 +740,17 @@ INPUT-REPLACEMENT (a character or :LOW-BYTE; NIL, the default, to keep the
 host's decoding) reads an :INPUT file whole through
 DECODE-OCTETS-WITH-REPLACEMENT instead (-Ereplacement-in), unless
 EXTERNAL-FORMAT carries a :REPLACEMENT of its own, which keeps its
-precedence."
+precedence.
+
+A :NEWLINE option of EXTERNAL-FORMAT is applied by WRAP-LINE-ENDING-STREAM
+over a stream opened without it."
+  (let ((newline (external-format-newline external-format)))
+    (when (and newline (member direction '(:input :output)))
+      (let ((inner (apply #'open-with-external-format path
+                          :external-format (external-format-without-newline external-format)
+                          open-args)))
+        (return-from open-with-external-format
+          (and inner (wrap-line-ending-stream inner direction newline))))))
   (setf open-args (%remove-from-plist open-args :input-replacement))
   (when (and input-replacement
              (eq direction :input)
@@ -691,15 +855,26 @@ keeps the host's own behaviour rather than a guess of ours."
   (every (lambda (character) (character-encodable-p character external-format))
          string))
 
+(defparameter +best-fit-extra+
+  '((#x03B1 . #\a))
+  "Best fits measured beyond the Latin-diacritic rule: Greek small alpha ->
+a, in strings and on write (BricsCAD V25.2 / V27.1 Windows, sr-probe.lsp
+section D, 2026-12-14).")
+
 ;;; SPEC-UNCERTAIN: Windows' best-fit table (BricsCAD V25) is approximated by
-;;; stripping a Latin diacritic; other characters become "?" -- see
-;;; issues/open/deferred-spec-research.issue, "Encoding replacement".
+;;; stripping a Latin diacritic, plus +BEST-FIT-EXTRA+; other characters
+;;; become "?" -- see issues/open/deferred-spec-research.issue, "Encoding
+;;; replacement".
 (defun %best-fit-base-letter (character)
   "The unaccented letter CHARACTER is built on, from its Unicode name
-\(\"LATIN CAPITAL LETTER I WITH BREVE\" -> #\\I), or NIL. A portable stand-in
-for the best-fit table of Windows' WideCharToMultiByte: both SBCL and CCL name
-characters after Unicode, with underscores or spaces."
-  (let ((name (ignore-errors (char-name character))))
+\(\"LATIN CAPITAL LETTER I WITH BREVE\" -> #\\I), or from +BEST-FIT-EXTRA+,
+or NIL. A portable stand-in for the best-fit table of Windows'
+WideCharToMultiByte: both SBCL and CCL name characters after Unicode, with
+underscores or spaces."
+  (let ((name (ignore-errors (char-name character)))
+        (extra (cdr (assoc (char-code character) +best-fit-extra+))))
+    (when extra
+      (return-from %best-fit-base-letter extra))
     (when name
       (let* ((words (uiop:split-string (substitute #\Space #\_ (string-upcase name))
                                        :separator " "))

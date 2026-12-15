@@ -153,6 +153,29 @@ error comes back as (:ERROR message)."
             "~S: ~S" dialect value))
       (is (equal '(0 . 1) (drawn dialect "(command \"_LINE\" '(0 0) '(5 5) \"\")")) "~S" dialect))))
 
+;;;; deferred-error-catalogue-command: a T or symbol argument, and an unknown
+;;;; command. BricsCAD V27.1.07 en_US (2026-12-13): (command "_LINE" '(0 0) T)
+;;;; and '(0 0) 'FOO return nil, draw nothing, ERRNO 0; (command "_NOSUCHCMD")
+;;;; and (command-s "_NOSUCHCMD") return nil, ERRNO -2.
+
+(test command-symbol-argument-and-unknown-command-under-bricscad
+  (flet ((drawn (dialect form)
+           (%command-nil-run
+            dialect
+            (format nil "(progn (setvar \"ERRNO\" 0) ~A (cons (getvar \"ERRNO\") (if (entlast) 1 0)))"
+                    form))))
+    (dolist (dialect '(:bricscad-v25 :bricscad-v27))
+      (is (equal '(0 . 0) (drawn dialect "(command \"_LINE\" '(0 0) T)")) "~S" dialect)
+      (is (equal '(0 . 0) (drawn dialect "(command \"_LINE\" '(0 0) 'FOO)")) "~S" dialect)
+      (is (equal '(-2 . 0) (drawn dialect "(command \"_NOSUCHCMD\")")) "~S" dialect)
+      (is (equal '(-2 . 0) (drawn dialect "(command-s \"_NOSUCHCMD\")")) "~S" dialect))
+    (dolist (dialect '(:strict :autocad-2022))
+      (let ((value (drawn dialect "(command \"_LINE\" '(0 0) T)")))
+        (is (and (consp value) (eq :error (first value))
+                 (search "COMMAND argument must be" (second value)))
+            "~S: ~S" dialect value))
+      (is (equal '(0 . 0) (drawn dialect "(command \"_NOSUCHCMD\")")) "~S" dialect))))
+
 ;;;; VL-EXIT-WITH-ERROR outside a VLX, at the top level. AutoCAD 2022 and
 ;;;; BricsCAD V25 / V27 (probe-error-handler P10; again on V27.1.07 en_US,
 ;;;; 2026-12-13, Q3 / Q4): *ERROR*, local or global, is not called and the

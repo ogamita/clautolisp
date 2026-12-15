@@ -1,0 +1,33 @@
+# -*- mode:org;coding:utf-8 -*-
+#+TITLE: navi-sedit-eval-command — eval-the-selection command in navi and sedit
+#+STATUS: DONE
+#+TYPE: enhancement
+#+DEPENDS: -
+#+PRIORITY: P3
+#+BRANCH: -
+
+DRAFT: still needs work — specify the command (key binding, what
+"selection" means in navi vs sedit, where the result is printed,
+error handling).
+
+I would want an eval-the-selection command in navi and sedit.
+
+
+* Done (clautolisp 2.4.104, 2026-12-14)
+
+sedit already had it: =e= / =eval= at the =SEDIT>= prompt evaluates the
+selection and prints the result (clautolisp 1.4.20, sedit Phase 5). NAVI
+lacked it; it now has the same command, by analogy with sedit's =e= and the
+debugger's =p=:
+- key =e=, word =eval= (=e= was free: NAVI's editing commands are words
+  only, and the debugger has no =e=);
+- the selection is NAVI's selected form (the 【…】 bracket); =e FORM=
+  evaluates FORM instead, as the inspector's =e FORM=;
+- at a stop it is evaluated in the stopped frame (CMD-EVAL, as =p=);
+  browsing without a stop, at the toplevel;
+- the value prints after =NAV>=; an error prints =NAV> eval error: ...= and
+  the navigator stays; the selection does not move, no redisplay.
+Code: autolisp-debug-ui-dumb commands.lisp (=define-navi-command (e eval)=),
+dumb-ui.lisp NAV-EVAL-SELECTION; NAV help lists it. Test:
+dumb-ui-nav-e-evaluates-the-selection. User manual: the navigator section.
+Not done: a key in the ncurses / TUI navigators (their own key maps).

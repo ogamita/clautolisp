@@ -572,11 +572,38 @@ case-insensitively and independently of dashes / underscores / spaces."
               return (values canonical keyword)
             finally (return (values nil nil))))))
 
+(defparameter +line-ending-suffixes+
+  '(("-unix" . :lf) ("-lf" . :lf)
+    ("-dos" . :crlf) ("-crlf" . :crlf)
+    ("-mac" . :cr) ("-cr" . :cr))
+  "The suffixes that force a line-ending convention onto an encoding name
+\(\"UTF-8-dos\"), and the :NEWLINE convention each names
+\(deferred-windows-text-files-crlf).")
+
+(defun split-line-ending-suffix (name)
+  "(values BASE NEWLINE) when the encoding name NAME ends with a line-ending
+suffix (-unix -lf -dos -crlf -mac -cr, any case): NAME without it, and the
+convention (:LF :CRLF :CR). Otherwise (values NAME NIL)."
+  (loop for (suffix . newline) in +line-ending-suffixes+
+        for start = (- (length name) (length suffix))
+        when (and (plusp start) (string-equal suffix name :start2 start))
+          do (return-from split-line-ending-suffix
+               (values (subseq name 0 start) newline)))
+  (values name nil))
+
 (defun parse-locale-encoding-string (s)
   "Map an encoding suffix (\"UTF-8\", \"utf8\", \"ISO-8859-1\",
 \"latin1\", \"cp1252\", …) to a Lisp external-format keyword, or
 return NIL when nothing recognisable comes through. Used by
-LOCALE-DEFAULT-SOURCE-ENCODING."
+LOCALE-DEFAULT-SOURCE-ENCODING.
+
+A line-ending suffix (\"UTF-8-dos\", SPLIT-LINE-ENDING-SUFFIX) makes it the
+compound designator (BASE :NEWLINE CONVENTION)."
+  (multiple-value-bind (base newline) (if (stringp s) (split-line-ending-suffix s) s)
+    (when newline
+      (let ((format (parse-locale-encoding-string base)))
+        (return-from parse-locale-encoding-string
+          (and format (list format :newline newline))))))
   (cond
     ((null s) nil)
     ((zerop (length s)) nil)
@@ -930,6 +957,18 @@ switched to, or NIL."
   (setf (clautolisp.autolisp-runtime.internal::runtime-session-errno
          (evaluation-context-session context))
         value))
+
+(defun set-autolisp-errno-for-error (value &optional (context (current-evaluation-context)))
+  "Set ERRNO to VALUE for an AutoLISP error that is being caught or handled,
+unless the dialect's product is BricsCAD, which leaves ERRNO as it was: on
+V25.2 and V27.1 Windows ERRNO stayed 0 after every error VL-CATCH-ALL-APPLY
+caught -- argument types, (/ 1 0), (exit), (error \"x\"), an undefined
+function (errno-eol-probe.lsp section G, 2026-12-14)."
+  (unless (eq :bricscad
+              (ignore-errors
+               (clautolisp.autolisp-reader:autolisp-dialect-product
+                (current-evaluation-dialect context))))
+    (set-autolisp-errno value context)))
 
 (defun autolisp-exit-status (&optional (context (current-evaluation-context)))
   "Read the pending clautolisp exit status (the value last stored by
@@ -3154,6 +3193,11 @@ AutoCAD, empty on BricsCAD)."
   (declare (ignore context))
   (eq :vl-exit-outside-vlx (autolisp-runtime-error-code condition)))
 
+(defvar *autolisp-in-error-handler* nil
+  "True while the *ERROR* handler of a top-level error runs (and what it calls).
+Under the BricsCAD dialects the builtins make some of their errors soft there:
+bricscad-error-handler-soft-errors.")
+
 (defun call-with-autolisp-error-handler (thunk &optional (context (current-evaluation-context)))
   (block handled
     (handler-bind
@@ -3164,15 +3208,16 @@ AutoCAD, empty on BricsCAD)."
              (when (and (%vl-exit-ends-silently-p condition context)
                         (resolve-autolisp-error-handler context))
                (return-from handled nil))
-             (set-autolisp-errno (autolisp-runtime-error-errno condition) context)
+             (set-autolisp-errno-for-error (autolisp-runtime-error-errno condition) context)
              (let ((handler (resolve-autolisp-error-handler context)))
                (when handler
                  (return-from handled
-                   (call-autolisp-function-in-context
-                    handler
-                    context
-                    (make-autolisp-string
-                     (autolisp-runtime-error-message condition))))))))
+                   (let ((*autolisp-in-error-handler* t))
+                     (call-autolisp-function-in-context
+                      handler
+                      context
+                      (make-autolisp-string
+                       (autolisp-runtime-error-message condition)))))))))
          (autolisp-namespace-exit
            (lambda (condition)
              (when (eq :value (autolisp-namespace-exit-kind condition))
@@ -3687,8 +3732,9 @@ case), NIL for an empty TEXT, :INVALID for anything else."
       (string policy)
       (car (rassoc policy *encoding-replacement-policy-names*))))
 
-;;; SPEC-UNCERTAIN: the BricsCAD best-fit / escape split is assumed to be the
-;;; platform's (V25-Windows and V26-macOS measured only, Linux not at all),
+;;; SPEC-UNCERTAIN: the BricsCAD best-fit / escape split is the version's on
+;;; Windows (V25.2 best-fits, V27.1 escapes, 2026-12-14; V26 Windows and
+;;; Linux unmeasured),
 ;;; and AutoCAD's low byte was measured at an unrecorded LISPSYS --
 ;;; issues/open/deferred-spec-research.issue, "Encoding replacement".
 (defun dialect-encoding-replacement-default (dialect)
@@ -5283,6 +5329,19 @@ return nil and create nothing; AutoCAD 2022 signals an error."
             (clautolisp.autolisp-reader:autolisp-dialect-product
              (current-evaluation-dialect context))))))
 
+(defun %command-symbol-argument-position (values context)
+  "Under a BricsCAD dialect, the position of the first symbol (T or another,
+not NIL) among the evaluated COMMAND arguments VALUES, else NIL. Measured on
+BricsCAD V27.1.07 en_US (deferred-error-catalogue-command):
+(command \"_LINE\" '(0 0) T) and (command \"_LINE\" '(0 0) 'FOO) return nil,
+leave the command pending (CMDACTIVE 5) and ERRNO 0, and draw nothing; the
+other dialects signal :invalid-command-argument."
+  (and (eq :bricscad
+           (ignore-errors
+            (clautolisp.autolisp-reader:autolisp-dialect-product
+             (current-evaluation-dialect context))))
+       (position-if (lambda (value) (typep value 'autolisp-symbol)) values)))
+
 (defun eval-command-form (arguments context &optional synchronous-p)
   ;; (command "._LINE" pt1 pt2 "") — evaluate every argument, then
   ;; send the normalized token sequence to the host command engine.
@@ -5291,14 +5350,20 @@ return nil and create nothing; AutoCAD 2022 signals an error."
   ;; vendor-documented "cancel the current command" call.
   ;; Under BricsCAD a NIL argument sends none of the tokens and cancels
   ;; the pending command; COMMAND then leaves ERRNO -3, COMMAND-S leaves
-  ;; it unchanged (%command-nil-argument-cancels-p).
-  (let ((values (mapcar (lambda (argument) (autolisp-eval argument context))
-                        arguments)))
+  ;; it unchanged (%command-nil-argument-cancels-p). A symbol argument
+  ;; (T, 'FOO) ends the sequence there, the tokens before it sent
+  ;; (%command-symbol-argument-position).
+  (let* ((values (mapcar (lambda (argument) (autolisp-eval argument context))
+                         arguments))
+         (symbol-position (%command-symbol-argument-position values context)))
     (cond
-      ((%command-nil-argument-cancels-p values context)
+      ((%command-nil-argument-cancels-p
+        (if symbol-position (subseq values 0 symbol-position) values) context)
        (dispatch-autolisp-command '() context)
        (unless synchronous-p
          (set-autolisp-errno -3 context)))
+      (symbol-position
+       (dispatch-autolisp-command (subseq values 0 symbol-position) context))
       (t
        (dispatch-autolisp-command values context))))
   nil)
@@ -5362,8 +5427,9 @@ on a CAD's command line they end the command, not the application."
              (let ((handler (resolve-autolisp-error-handler context)))
                (return-from handled
                  (if handler
-                     (call-autolisp-function-in-context
-                      handler context (make-autolisp-string "quit / exit abort"))
+                     (let ((*autolisp-in-error-handler* t))
+                       (call-autolisp-function-in-context
+                        handler context (make-autolisp-string "quit / exit abort")))
                      (progn
                        (format *standard-output* "~&; error: quit / exit abort~%")
                        nil)))))))

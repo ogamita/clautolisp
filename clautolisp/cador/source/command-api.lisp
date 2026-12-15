@@ -1119,11 +1119,22 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                     (%command-notice host "unknown command ~A (its name here is ~A; ~
                                            _~A forces the international name)"
                                      name refused name)
+                    (%unknown-command-errno)
                     (return))
                    (t
-                    (when name (%command-notice host "unknown command ~A" name))
+                    (when name
+                      (%command-notice host "unknown command ~A" name)
+                      (%unknown-command-errno))
                     (return)))))
   nil)
+
+(defun %unknown-command-errno ()
+  "Under a BricsCAD dialect, ERRNO -2 for an unknown command name: COMMAND
+and COMMAND-S of \"_NOSUCHCMD\" leave it on BricsCAD V27.1.07 en_US
+(deferred-error-catalogue-command, cases 389 / 389b). AutoCAD unmeasured
+there (COMMAND-S signals)."
+  (when (eq :bricscad (%current-product))
+    (ignore-errors (clautolisp.autolisp-runtime:set-autolisp-errno -2))))
 
 (defun %bare-international-name (host token)
   "The local name of the engine command TOKEN names in its international

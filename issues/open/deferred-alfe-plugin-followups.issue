@@ -57,6 +57,12 @@ Left:
 
 * 4. API stability
 
+DONE (alfe 2.4.91, 2026-12-14): =define-plugin= takes =:requires-alfe=, ="MIN"=
+or =("MIN" "BELOW")=; LOAD-PLUGINS checks it against the running alfe, and a
+plug-in outside the range is not registered: skipped with a warning, shown
+FAILED by =--list-plugins= with the reason. Tests: plugin-requires-alfe-*.
+What follows is the original note.
+
 A compiled plug-in is tied to one alfe version by its file name; a source
 plug-in is not, and the hook signatures are alfe's to change. A
 =:requires-alfe= version range in =define-plugin= would let a source plug-in

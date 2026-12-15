@@ -554,6 +554,27 @@
       (is (eql 7 result))
       (is (contains output "99")))))                ; the form was evaluated
 
+(test dumb-ui-nav-e-evaluates-the-selection
+  ;; navi-sedit-eval-command: `e' evaluates the SELECTED form in the stopped
+  ;; frame and prints NAV> value; `e FORM' evaluates FORM; an error is
+  ;; reported and the navigator stays (the later `c' still resumes)
+  (let* ((context (fresh-context))
+         (metas (load-and-instrument context +frob-source+ "FROB" "ID"))
+         (frob (fid-of (first metas)))
+         (ti (clautolisp.debug:make-thread-debug-info :debug-flag t)))
+    (clautolisp.debug:add-breakpoint ti frob 0 :when :before)
+    (multiple-value-bind (result output)
+        ;; the selection starts on (SETQ Z (ID X)); d > > selects (ID X)
+        (run-ui (format nil "nav~%d~%>~%>~%e~%e (quote 5)~%e (srt-no-such-fn 1)~%c~%")
+                :context context :thread-info ti
+                :thunk (lambda () (clautolisp.autolisp-runtime:autolisp-eval
+                                   (list (rt-sym "FROB") 7) context)))
+      (is (eql 7 result))
+      (is (contains output "【(ID X)】"))
+      (is (contains output (format nil "NAV> 7~%")))    ; (ID X) with X = 7
+      (is (contains output (format nil "NAV> 5~%")))
+      (is (contains output "NAV> eval error:")))))
+
 (test dumb-ui-nav-pretty-prints-a-sourceless-form
   ;; a navigated form with no source file (in-memory source) is laid out by the
   ;; AutoLISP indentation rules with the selection marked — not one flat line

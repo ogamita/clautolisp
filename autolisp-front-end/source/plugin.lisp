@@ -45,6 +45,8 @@
            #:plugin-version
            #:plugin-description
            #:plugin-applies-to
+           #:plugin-requires-alfe
+           #:requires-alfe-satisfied-p
            #:plugin-priority
            #:plugin-options
            #:plugin-source
@@ -122,6 +124,7 @@ was registered from code, as the tests do) and FORM is :SOURCE or :COMPILED."
   (version     "0")
   (description "")
   (applies-to  :all)
+  (requires-alfe nil)                         ; NIL, "MIN" or ("MIN" "BELOW")
   (priority    0 :type integer)
   (options     nil :type list)
   (hooks       nil :type list)                ; alist (HOOK . FUNCTION)
@@ -133,6 +136,11 @@ was registered from code, as the tests do) and FORM is :SOURCE or :COMPILED."
   "The registered plug-ins, in registration order.")
 
 (defvar *registration-counter* 0)
+
+(defvar *alfe-version* nil
+  "The version of the alfe loading the plug-ins (LOAD-PLUGINS binds it), which
+a plug-in's :REQUIRES-ALFE is checked against; NIL checks nothing, as when a
+test registers a plug-in from code.")
 
 (defvar *loading* nil
   "While a plug-in file is being loaded, the plug-in NAME it was found
@@ -232,15 +240,75 @@ only ~A and ~A-… are allowed" long bare bare)))
                                    "option ~A is already defined by plug-in ~A"
                                    long (plugin-name other)))))))))
 
+(defun %version-numbers (version)
+  "The numbers of the dotted VERSION string, \"2.4.90\" -> (2 4 90); NIL when
+VERSION is not such a string."
+  (and (stringp version)
+       (plusp (length version))
+       (let ((parts (uiop:split-string version :separator ".")))
+         (and (every (lambda (part)
+                       (and (plusp (length part)) (every #'digit-char-p part)))
+                     parts)
+              (mapcar #'parse-integer parts)))))
+
+(defun %version< (a b)
+  "True when the version numbers A precede B; a missing number counts as 0."
+  (loop for i from 0 below (max (length a) (length b))
+        for x = (or (nth i a) 0)
+        for y = (or (nth i b) 0)
+        when (< x y) return t
+        when (> x y) return nil
+        finally (return nil)))
+
+(defun %requires-alfe-bounds (requirement)
+  "The (MIN BELOW) version strings of a :REQUIRES-ALFE value -- \"MIN\" or
+(\"MIN\" \"BELOW\"), BELOW excluded -- or NIL when it is malformed."
+  (let ((bounds (if (stringp requirement) (list requirement nil) requirement)))
+    (and (consp bounds)
+         (<= 1 (length bounds) 2)
+         (%version-numbers (first bounds))
+         (or (null (second bounds)) (%version-numbers (second bounds)))
+         (list (first bounds) (second bounds)))))
+
+(defun requires-alfe-satisfied-p (requirement version)
+  "True when the alfe VERSION (a string) is within REQUIREMENT, a :REQUIRES-ALFE
+value: at least MIN, and below BELOW when given. NIL REQUIREMENT, or a VERSION
+that is not a dotted number (a development build), is always satisfied."
+  (let ((have (%version-numbers version))
+        (bounds (%requires-alfe-bounds requirement)))
+    (or (null requirement)
+        (null have)
+        (and bounds
+             (not (%version< have (%version-numbers (first bounds))))
+             (or (null (second bounds))
+                 (%version< have (%version-numbers (second bounds))))))))
+
+(defun %describe-requires-alfe (requirement)
+  (destructuring-bind (min below) (%requires-alfe-bounds requirement)
+    (if below
+        (format nil "alfe ~A or later, below ~A" min below)
+        (format nil "alfe ~A or later" min))))
+
 (defun register-plugin (name &key (version "0") (description "")
-                               (applies-to :all) (priority 0) options)
+                               (applies-to :all) requires-alfe (priority 0)
+                               options)
   "Register a plug-in and return it. OPTIONS is a list of (KIND LONG . PLIST)
 option specs (see the spec chapter). Registering a NAME already registered
 replaces the earlier registration; a plug-in being loaded from a file must
-register under the name of the directory it was found in."
+register under the name of the directory it was found in. REQUIRES-ALFE,
+\"MIN\" or (\"MIN\" \"BELOW\"), is the range of alfe versions the plug-in
+works with: outside it -- *ALFE-VERSION* -- registration fails, so the
+plug-in is skipped and --list-plugins says why."
   (let ((name (%normalise-name name)))
     (unless (%valid-name-p name)
       (error "plug-in name ~S must match [a-z][a-z0-9-]*" name))
+    (when requires-alfe
+      (unless (%requires-alfe-bounds requires-alfe)
+        (%registration-error name ":requires-alfe must be \"MIN\" or (\"MIN\" \"BELOW\"), ~
+dotted version numbers, not ~S" requires-alfe))
+      (unless (requires-alfe-satisfied-p requires-alfe *alfe-version*)
+        (%registration-error name "requires ~A; this is alfe ~A"
+                             (%describe-requires-alfe requires-alfe) *alfe-version*)))
     (when (and *loading* (string/= *loading* name))
       (%registration-error name "registered from the file of plug-in ~A" *loading*))
     (unless (or (eq applies-to :all)
@@ -251,7 +319,8 @@ register under the name of the directory it was found in."
 :clautolisp / :bricscad / :autocad, not ~S" applies-to))
     (let ((plugin (%make-plugin
                    :name name :version version :description description
-                   :applies-to applies-to :priority priority
+                   :applies-to applies-to :requires-alfe requires-alfe
+                   :priority priority
                    :options (mapcar (lambda (spec) (%make-option name spec))
                                     options)
                    :source (first *loading-source*)
@@ -267,7 +336,7 @@ register under the name of the directory it was found in."
 
 (defmacro define-plugin (name &rest keys &key options &allow-other-keys)
   "Register the plug-in NAME. KEYS: :VERSION :DESCRIPTION :APPLIES-TO
-:PRIORITY (evaluated) and :OPTIONS, a literal list of option specs
+:REQUIRES-ALFE :PRIORITY (evaluated) and :OPTIONS, a literal list of option specs
 (KIND \"--long\" . PLIST) whose plist values ARE evaluated — quote list
 literals, as in :CHOICES '(\"a\" \"b\")."
   (let ((others (loop for (key value) on keys by #'cddr
@@ -804,6 +873,7 @@ wins. A plug-in that fails to load is reported on standard error and
 skipped. Returns the list of LOAD-REPORTs (also kept for --list-plugins)."
   (let ((roots (plugin-search-path :directories directories
                                    :include-defaults include-defaults))
+        (*alfe-version* version)
         (seen '())
         (reports '()))
     (setf *search-path* roots)

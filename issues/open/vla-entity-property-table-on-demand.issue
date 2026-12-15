@@ -81,3 +81,14 @@ SupportPath, Preferences, Files, Layouts, Active, ActiveProfile, Profiles,
 Documents). Nothing to add. Note: the scan sees vla-get-* / vla-put-* /
 vlax-get[-property] / vlax-put[-property] with a literal name only, not
 vlax-invoke methods nor names built at run time. Stays open, demand-driven.
+
+* Demand scan (2026-12-14)
+
+Re-run at clautolisp 2.4.91 (.vlf-scratch scan; the mapped set is now every
+capitalised name quoted in clautolisp/cador/source, instead of a hand list):
+1957 .lsp / .mnl files under /home/claude/src and the clautolisp tree, 47
+distinct property names called with a literal name. Two are unknown to cador,
+neither an entity property: PCATBOGUS, the deliberately unknown name of the
+error catalogue, and TemplateDwgPath (Preferences.Files), read only by
+probe-entget-pointers.lsp to measure the vendors -- not a consumer. Nothing to
+add. Stays open, demand-driven.

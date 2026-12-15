@@ -521,6 +521,12 @@ that runs from a sub-expression out to the file system:
 Browsing never changes what executes; ~print~, ~setq~ and friends always
 act in the current frame.
 
+To *evaluate* the selected form, ~eval~ (=e=) prints its value after
+=NAV>= — at a stop in the stopped frame, as ~print~ evaluates; browsing
+without a stop, at the toplevel — and =e FORM= evaluates FORM instead. An
+error is reported (=NAV> eval error: …=) and the navigator stays. The
+sedit editor's =e= does the same for its selection.
+
 To *edit* the selected form, ~edit~ (also spelled ~sedit~) opens the sedit
 structural editor on it, at a =SEDIT>= prompt, returning to the navigator
 on quit; the other §1.3 editing words (~insert~, ~replace~, ~wrap~, …) open
@@ -1826,8 +1832,11 @@ provides that surface through the host backend:
     lines and concentric circles give no point.
   - Their *order* is the vendor's, which the reference does not specify
     and AutoCAD and BricsCAD do not share; clautolisp follows BricsCAD
-    under a BricsCAD dialect and AutoCAD otherwise. On both, a line
-    against a circle gives the point farther from the line's start first;
+    under a BricsCAD dialect and AutoCAD otherwise. A line against a
+    circle gives the point farther from the line's start first -- on
+    BricsCAD (V25 / V27), for a ~LINE~ or ~RAY~ against a ~CIRCLE~, the
+    point farther along the line's direction, which differs when the line
+    starts inside or beyond the circle;
     a line against an arc, the points by decreasing offset from the arc's
     start; two circles or arcs, the point left of the line joining the
     centres first. AutoCAD computes ~acExtendOtherEntity~ /
@@ -2119,6 +2128,38 @@ no probing:
                              encoding cannot decode/ below. Surfaced as
                              ~*AUTOLISP-ENCODING-REPLACEMENT-IN*~.
 
+*** Line endings
+
+The line ending of a text file goes with its encoding. An encoding name may
+end with a suffix that forces one -- ~"UTF-8-dos"~, ~"cp1252-unix"~ -- as the
+third argument of ~open~, in ~,ccs=~, in ~*AUTOLISP-FILE-ENCODING*~ or in
+~-E~:
+
+| suffix           | a line ends at | read as an ordinary character | ~\n~ written as |
+|------------------+----------------+-------------------------------+-----------------|
+| ~-unix~, ~-lf~   | LF             | CR (13)                       | LF              |
+| ~-dos~, ~-crlf~  | CR LF          | a lone CR (13), a lone LF (10) | CR LF           |
+| ~-mac~, ~-cr~    | CR             | LF (10)                       | CR              |
+
+~read-line~ splits at line ends only; ~read-char~ gives 10 for a line end,
+whatever its bytes, and its own code for any other CR or LF; ~write-char 13~
+writes a CR. The binary modes (~"rb"~, ~"wb"~, ~"ab"~) translate nothing.
+
+With no suffix the dialect decides, doing what its CAD does on its platform:
+
+- ~--dialect autocad~ and the Windows BricsCAD dialects read and write
+  through the C runtime's text mode, as those CADs do: CR LF and a lone LF
+  both end a line, a lone CR is an ordinary character, and a newline is
+  written CR LF. BricsCAD's ~read-line~ also cuts its line at the first CR:
+  a file holding ~a~ CR ~b~ CR reads as the one line ~"a"~ (BricsCAD V25.2 and
+  V27.1, measured 2026-12-14; AutoCAD unmeasured).
+- ~bricscad-mac~ / ~bricscad-linux~: LF.
+- ~--dialect clautolisp~, ~--strict~ and ~--lax~ follow the system they run
+  on: CR LF on Windows (~-dos~), LF on Linux and macOS (~-unix~).
+
+So under ~--dialect bricscad~ on Linux, ~(write-line "x" f)~ writes ~x~ CR LF,
+as BricsCAD on Windows would; ~(open f "w" "UTF-8-unix")~ writes LF there.
+
 *** Characters the encoding cannot hold
 A file written in windows-1252 -- the vendors' default write -- cannot hold
 ~(chr 300)~ (Ĭ) or U+4E2D (a CJK ideograph). No CAD signals; each writes something else in its
@@ -2128,6 +2169,7 @@ place (measured 2026-11-03, catalogue cases 535-545):
 |------------------------+----------------------------+-------------------------|
 | AutoCAD 2022           | ~,~ (the low byte, 44)     | ~a-b~                   |
 | BricsCAD V25 Windows   | ~I~ (best fit)             | ~a?b~                   |
+| BricsCAD V27 Windows   | ~\U+012C~                  | ~a\U+4E2Db~             |
 | BricsCAD V26 macOS     | ~\U+012C~                  | ~a\U+4E2Db~             |
 
 clautolisp decides with a /replacement policy/, the value R of
@@ -2145,11 +2187,20 @@ Without the option, the clautolisp system variable
 ~CLAUTOLISPENCODINGREPLACEMENTOUT~ decides -- its initial value is the
 environment variable of the same name, ~""~ (the default) leaving it to the
 dialect -- and then the dialect: each vendor dialect does what its CAD does
-(~--dialect autocad~ keeps the low byte, ~--dialect bricscad~ best-fits on
-Windows and escapes on macOS and Linux -- ~bricscad-mac~, ~bricscad-linux~),
+(~--dialect autocad~ keeps the low byte, ~--dialect bricscad-v25~ /
+~bricscad-v26~ best-fit on Windows, ~--dialect bricscad~ / ~bricscad-v27~
+and macOS and Linux -- ~bricscad-mac~, ~bricscad-linux~ -- escape),
 and ~--dialect clautolisp~ writes the escape, as BricsCAD V26 does: nothing is
 lost and it reads back unambiguously. ~--strict~ and ~--lax~ do as
 ~--dialect clautolisp~.
+
+Under the AutoCAD dialects, and the BricsCAD ones on Windows (V25 / V27
+measured, 2026-12-14), ~(open f "w")~ with no encoding asked for writes
+windows-1252, as those CADs do; the BricsCAD dialects still follow
+~*AUTOLISP-FILE-ENCODING*~ / ~-e~ when given. There, too, a character
+windows-1252 lacks gets, from ~vl-string->list~, ~ascii~ and ~read-char~,
+the code of its best fit when it has one (~(vl-string->list (chr 257))~ is
+~(97)~), and its Unicode code otherwise.
 
 A substitution prints the ~[encoding-replacement]~ warning the first time a
 calling function makes a builtin substitute, under every dialect but ~--lax~
@@ -2729,6 +2780,11 @@ export of one would change what a run *does*.
   ~LISPSYS~ and ~TEMPPREFIX~ then read and write that file. The test suites
   set it, so they never touch a real registry; use it the same way to try
   a ~LISPSYS~ setting without changing your machine's.
+- ~$CLAUTOLISP_CFG_FILE~ :: the file where ~setcfg~ stores its values and
+  ~getcfg~ reads them, in place of ~$XDG_CONFIG_HOME/clautolisp/cfg.sexp~.
+  When it is not set but ~$CLAUTOLISP_REGISTRY_FILE~ is, the values go to
+  a ~-cfg.sexp~ file beside the registry file, so a run that sandboxes the
+  registry does not change your configuration either.
 - ~$CLAUTOLISPDEFAULTDRAWINGFORMAT~ :: initial value of the system
   variable of the same name — the file format a drawing is *written* in
   when neither the destination extension nor the drawing itself selects

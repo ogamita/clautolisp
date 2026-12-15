@@ -61,9 +61,17 @@
 ;;;;   - ellipse x circle/ellipse: AutoCAD along the ellipse's parameter;
 ;;;;     BricsCAD by ascending X, then descending Y (one measured pair).
 ;;;;
-;;;; SPEC-UNCERTAIN: cases the probe did not exercise (a line starting beyond
-;;;; the circle's centre, clockwise ARC entities with extrusion -Z, rays /
-;;;; xlines, 3D polylines) follow the same rules by extension.
+;;;;   - BricsCAD, a LINE or RAY entity x a CIRCLE entity: DESCENDING
+;;;;     parameter along the line (sr-probe.lsp section E on V25.2 / V27.1
+;;;;     Windows, 2026-12-14). It agrees with "farther first" for a line
+;;;;     starting outside the circle, not for one starting inside or beyond
+;;;;     it. Measured there too, and as the rules above already give:
+;;;;     an XLINE (y=3, from x=0) x circle, clockwise ARC entities, ellipse x
+;;;;     circle, and 3D polylines.
+;;;;
+;;;; SPEC-UNCERTAIN: AutoCAD on the cases section E measured on BricsCAD
+;;;; only (a line starting inside the circle, rays, xlines, clockwise arcs)
+;;;; follows its rules above by extension.
 
 (defparameter *intersect-tolerance* 1d-9
   "Distance (drawing units) under which two points, or a point and a curve,
@@ -104,6 +112,8 @@ are taken to coincide in IntersectWith.")
   extend-end     ; an arc extended forwards from its end
   (rank 0)       ; the span's index along its object
   circle-entity  ; a CIRCLE entity (not an arc): its own line ordering rule
+  linear-entity  ; a LINE or RAY entity (not an XLINE, not a polyline span):
+                 ; BricsCAD's own order against a CIRCLE entity
   span-p)        ; a polyline span
 
 (defun %iw-full-p (curve)
@@ -264,12 +274,16 @@ extended backwards and the last forwards when EXTEND and the polyline is open."
   (flet ((g (code) (%entity-group-value entity code)))
     (case (entity-handle-kind entity)
       (:line
-       (list (%iw-line-curve (%iw-point (g 10)) (%iw-point (g 11))
-                             (if extend nil 0d0) (if extend nil 1d0))))
+       (let ((c (%iw-line-curve (%iw-point (g 10)) (%iw-point (g 11))
+                                (if extend nil 0d0) (if extend nil 1d0))))
+         (setf (iw-curve-linear-entity c) t)
+         (list c)))
       (:ray
-       (let ((o (%iw-point (g 10))))
-         (list (%iw-line-curve o (%iw+ o (%iw-point (g 11)))
-                               (if extend nil 0d0) nil))))
+       (let* ((o (%iw-point (g 10)))
+              (c (%iw-line-curve o (%iw+ o (%iw-point (g 11)))
+                                 (if extend nil 0d0) nil)))
+         (setf (iw-curve-linear-entity c) t)
+         (list c)))
       (:xline
        (let ((o (%iw-point (g 10))))
          (list (%iw-line-curve o (%iw+ o (%iw-point (g 11))) nil nil))))
@@ -514,11 +528,22 @@ itself counts as a whole turn."
                       +iw-2pi+)))
     (if (or (< offset 1d-9) (> offset (- +iw-2pi+ 1d-9))) +iw-2pi+ offset)))
 
-(defun %iw-line-conic-order (line conic points)
-  (if (and (eq (iw-curve-shape conic) :circle)
-           (not (iw-curve-circle-entity conic)))
-      (stable-sort (copy-list points) #'> :key (lambda (p) (%iw-arc-offset conic p)))
-      (%iw-farther-first line points)))
+(defun %iw-line-conic-order (line conic points vendor)
+  "LINE x CONIC's POINTS in VENDOR's order: along the arc for an arc; for a
+LINE or RAY entity x a CIRCLE entity on BricsCAD, the point farther along
+the line's direction first -- whether the line starts outside the circle,
+inside it, or beyond it (V25 / V27, sr-probe.lsp section E, 2026-12-14:
+ray (10,0)->+x and line (2,0)-(3,0) extended give (5 0) before (-5 0)); the
+point farther from the line's start first otherwise."
+  (cond
+    ((and (eq (iw-curve-shape conic) :circle)
+          (not (iw-curve-circle-entity conic)))
+     (stable-sort (copy-list points) #'> :key (lambda (p) (%iw-arc-offset conic p))))
+    ((and (eq vendor :bricscad)
+          (iw-curve-linear-entity line)
+          (iw-curve-circle-entity conic))
+     (stable-sort (copy-list points) #'> :key (lambda (p) (%iw-line-param line p))))
+    (t (%iw-farther-first line points))))
 
 (defun %iw-x-then-y-down (points)
   (stable-sort (copy-list points)
@@ -534,9 +559,9 @@ order VENDOR's solver yields them."
     (cond
       ((and (eq sa :line) (eq sb :line)) (%iw-line-line first second))
       ((and (eq sa :line) (eq sb :circle))
-       (%iw-line-conic-order first second (%iw-line-circle first second)))
+       (%iw-line-conic-order first second (%iw-line-circle first second) vendor))
       ((and (eq sa :circle) (eq sb :line))
-       (%iw-line-conic-order second first (%iw-line-circle second first)))
+       (%iw-line-conic-order second first (%iw-line-circle second first) vendor))
       ((and (eq sa :circle) (eq sb :circle)) (%iw-circle-circle first second))
       ((and (eq sa :line) (eq sb :ellipse))
        (%iw-farther-first first (%iw-line-ellipse first second)))

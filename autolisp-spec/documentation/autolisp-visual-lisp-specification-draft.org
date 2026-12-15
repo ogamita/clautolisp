@@ -1576,7 +1576,7 @@ Host-dependent command-execution result; exact return-value conventions are not 
 Command failure, invalid input, and command-loop state errors are host-dependent.
 
 *** Compatibility
-A =nil= among the arguments: AutoCAD 2022 signals an error ("Erreur inconnue de (command-s)." for COMMAND-S); BricsCAD sends none of the tokens, cancels the pending command and returns nil -- =(command-s "_LINE" '(0 0) '(5 5) nil)= draws nothing -- and COMMAND leaves ERRNO -3, COMMAND-S leaves it unchanged. clautolisp follows the dialect's product (the error without one). A =T= or other symbol argument is ignored by BricsCAD, which keeps the command pending. Measured: BricsCAD V27.1.07 en_US (2026-12-13, deferred-error-catalogue-command, case 395); AutoCAD 2022 accoreconsole (2026-11-03). clautolisp: since 2.4.83.
+A =nil= among the arguments: AutoCAD 2022 signals an error ("Erreur inconnue de (command-s)." for COMMAND-S); BricsCAD sends none of the tokens, cancels the pending command and returns nil -- =(command-s "_LINE" '(0 0) '(5 5) nil)= draws nothing -- and COMMAND leaves ERRNO -3, COMMAND-S leaves it unchanged. clautolisp follows the dialect's product (the error without one). A =T= or other symbol argument is ignored by BricsCAD, which keeps the command pending: =(command "_LINE" '(0 0) T)= returns nil, draws nothing and leaves ERRNO 0; clautolisp, under the BricsCAD dialects, sends the tokens before the symbol (since 2.4.102; the other dialects signal the argument error). An unknown command name, =(command "_NOSUCHCMD")= or =(command-s "_NOSUCHCMD")=, returns nil on BricsCAD with ERRNO -2; clautolisp sets ERRNO -2 under the BricsCAD dialects (since 2.4.102). Measured: BricsCAD V27.1.07 en_US (2026-12-13, deferred-error-catalogue-command, cases 389 / 395); AutoCAD 2022 accoreconsole (2026-11-03). clautolisp: since 2.4.83.
 
 - central AutoLISP host interaction facility
 - related to `command-s`
@@ -3032,8 +3032,9 @@ Three probe observations differ between the vendors; this specification adopts *
 | ~(>= 'a nil)~    | ~T~          | type error         |
 | ~(> nil 1 "a")~  | ~nil~        | type error         |
 | ~(>= nil 1 "a")~ | ~nil~        | type error         |
+| ~(<= nil 'a)~    | ~T~ (by rule) | type error        |
 
-BricsCAD raises the type error of *every* incompatible pair in the chain, even past a false one, and rejects a non-number, non-string argument to the left of ~nil~ under ~>=~ (but not under ~>~). This is a *resolved divergence* (chapter 25, case 2): see the ~*** clautolisp~ notes under ~>~ and ~>=~.
+BricsCAD raises the type error of *every* incompatible pair in the chain, even past a false one, and rejects a non-number, non-string argument to the left of ~nil~ under ~>=~, and to its right under ~<=~ -- where ~nil~ being the smallest value would answer ~T~ -- but not under ~>~ / ~<~ nor in the false direction: ~(> 'a nil)~ and ~(< nil 'a)~ are ~T~, ~(<= 'a nil)~ and ~(>= nil 'a)~ ~nil~. Its message names the pair's left argument: =bad argument type <NIL> ; expected <NUMBER> at [<=]=. Measured on BricsCAD V25.2 fr_FR and V27.1 en_US / fr_FR (Windows, sr-probe.lsp section A, 2026-12-14); a symbol, a list and ~T~ are all rejected. The ~(<= nil 'a)~ row is AutoCAD's by the ~nil~-is-smallest rule, not probed there. This is a *resolved divergence* (chapter 25, case 2): see the ~*** clautolisp~ notes under ~>~ and ~>=~.
 
 See also "Normative Rules: Equality Predicates" (chapter 3), which states these operators alongside ~eq~/~equal~.
 
@@ -3222,7 +3223,7 @@ See "The Comparison Operators =, /=, <, <=, >, >=" for the shared rules.
 
 *** Availability
 - AutoCAD 2022: measured (comparison-operators probe, 2026-09-25).
-- BricsCAD V25 / V26: measured, identical to AutoCAD.
+- BricsCAD V25 / V26: measured, identical to AutoCAD, except ~(<= nil X)~ with ~X~ a symbol, a list or ~T~: a type error on BricsCAD V25 / V27 (2026-12-14), see the ~*** clautolisp~ notes under ~>=~.
 - Status: verified on both vendors.
 
 *** Source Notes
@@ -3278,7 +3279,7 @@ See "The Comparison Operators =, /=, <, <=, >, >=" for the shared rules and the 
 *** clautolisp
 clautolisp implementation deviation — not part of the normative specification above. Divergence case 2 (resolved: AutoCAD adopted). The vendors differ on:
 - ~(> nil 1 "a")~: AutoCAD ~nil~ (normative), BricsCAD type error.
-Under ~--autocad~, ~--clautolisp~ and ~--lax~ clautolisp gives AutoCAD's answer silently. Under ~--dialect bricscad~ it signals the type error, as BricsCAD does, and emits a ~[comparison-divergence]~ portability warning; under ~--strict~ it gives AutoCAD's answer and also warns. A comparison of two arguments never diverges except ~(>= x nil)~ with ~x~ neither a number nor a string. Implemented in ~clautolisp/autolisp-builtins-core/source/api.lisp~ (RELATIONAL-ORDER-P); see ~issues/closed/comparison-operators-vendor-semantics.issue~.
+Under ~--autocad~, ~--clautolisp~ and ~--lax~ clautolisp gives AutoCAD's answer silently. Under ~--dialect bricscad~ it signals the type error, as BricsCAD does, and emits a ~[comparison-divergence]~ portability warning; under ~--strict~ it gives AutoCAD's answer and also warns. A comparison of two arguments never diverges except ~(>= x nil)~ and ~(<= nil x)~ with ~x~ neither nil, a number nor a string. Under a BricsCAD dialect the error reads as BricsCAD's, =bad argument type <X> ; expected <NUMBER> at [>=]=, X the refused pair's left argument. Implemented in ~clautolisp/autolisp-builtins-core/source/api.lisp~ (RELATIONAL-ORDER-P); see ~issues/closed/comparison-operators-vendor-semantics.issue~.
 
 #+LATEX: \newpage
 
@@ -3330,7 +3331,8 @@ See "The Comparison Operators =, /=, <, <=, >, >=" for the shared rules and the 
 clautolisp implementation deviation — not part of the normative specification above. Divergence case 2 (resolved: AutoCAD adopted). The vendors differ on:
 - ~(>= 'a nil)~: AutoCAD ~T~ (normative), BricsCAD type error.
 - ~(>= nil 1 "a")~: AutoCAD ~nil~ (normative), BricsCAD type error.
-Under ~--autocad~, ~--clautolisp~ and ~--lax~ clautolisp gives AutoCAD's answer silently. Under ~--dialect bricscad~ it signals the type error, as BricsCAD does, and emits a ~[comparison-divergence]~ portability warning; under ~--strict~ it gives AutoCAD's answer and also warns. A comparison of two arguments never diverges except ~(>= x nil)~ with ~x~ neither a number nor a string. Implemented in ~clautolisp/autolisp-builtins-core/source/api.lisp~ (RELATIONAL-ORDER-P); see ~issues/closed/comparison-operators-vendor-semantics.issue~.
+- ~(<= nil 'a)~ (the mirror, also with a list or ~T~): AutoCAD ~T~ (normative), BricsCAD V25 / V27 type error.
+Under ~--autocad~, ~--clautolisp~ and ~--lax~ clautolisp gives AutoCAD's answer silently. Under ~--dialect bricscad~ it signals the type error, as BricsCAD does, and emits a ~[comparison-divergence]~ portability warning; under ~--strict~ it gives AutoCAD's answer and also warns. A comparison of two arguments never diverges except ~(>= x nil)~ and ~(<= nil x)~ with ~x~ neither nil, a number nor a string. Under a BricsCAD dialect the error reads as BricsCAD's, =bad argument type <X> ; expected <NUMBER> at [>=]=, X the refused pair's left argument. Implemented in ~clautolisp/autolisp-builtins-core/source/api.lisp~ (RELATIONAL-ORDER-P); see ~issues/closed/comparison-operators-vendor-semantics.issue~.
 
 #+LATEX: \newpage
 
@@ -5442,6 +5444,13 @@ Erroneous if any argument is not acceptable as a string under host semantics.
 *** Compatibility
 String behavior is subject to the pre-Unicode / post-Unicode split discussed earlier in this chapter.
 
+BricsCAD V25.2 / V27.1 Windows (soft-probe.lsp, 2026-12-14) return a single
+argument as it is, whatever its type: =(strcat nil)= nil, =(strcat 1)= 1,
+=(strcat 1.5)= 1.5, =(strcat 'a)= A, =(strcat '(1))= (1). With two or more
+arguments a non-string is "bad argument type <X> ; expected <STRING> at
+[strcat]". clautolisp does the same under the BricsCAD dialects, since 2.4.100;
+AutoCAD signals ("stringp nil", catalogue case 95).
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -7430,6 +7439,46 @@ The third argument to ~open~ accepts a small documented vocabulary. Implementati
 
 Hosts derived from the BricsCAD codebase additionally accept the C-style ~ccs=NAME~ syntax embedded in the second (mode) argument, e.g. ~(open path "r,ccs=UTF-8")~. The clautolisp ~bricscad-v26~ dialect honours this through the existing ~open-ccs-mode-p~ knob; the ~strict~ and ~autocad-2026~ dialects do not.
 
+*** Line endings
+BricsCAD V25.2 fr_FR and V27.1 en_US on Windows (errno-eol-probe.lsp
+sections I and J, 2026-12-14; identical results, with ~"r"~ as with
+~"r,ccs=UTF-8"~) read and write a text file through the C runtime's text
+mode:
+
+| file bytes            | ~read-char~ codes   | ~read-line~ lines    |
+|-----------------------+---------------------+----------------------|
+| a CR LF b CR LF       | 97 10 98 10         | "a" "b"              |
+| a LF b LF             | 97 10 98 10         | "a" "b"              |
+| a CR b CR             | 97 13 98 13         | "a"                  |
+| a CR CR LF b          | 97 13 10 98         | "a" "b"              |
+| a LF b CR LF c CR d   | 97 10 98 10 99 13 100 | "a" "b" "c"        |
+
+CR LF and a lone LF end a line; a lone CR is an ordinary character for
+~read-char~, but ~read-line~ ends the line it returns at its first CR. On
+output, ~write-line~, ~princ~ / ~print~ of a newline and ~write-char 10~ write
+CR LF, ~write-char 13~ a lone CR (also on ~"a"~, and after the BOM of
+~"w,ccs=UTF-8"~). AutoCAD is unmeasured.
+
+**** clautolisp
+/clautolisp implementation deviation -- not part of the normative
+specification above./ The line-ending convention goes with the encoding: a
+suffix on the encoding name forces it, wherever an encoding is named (the
+third argument, ~,ccs=~, ~*AUTOLISP-FILE-ENCODING*~, ~-E~):
+
+- ~-unix~ / ~-lf~: a line ends at LF; a CR is an ordinary character;
+- ~-dos~ / ~-crlf~: a line ends at CR LF only; a lone CR or LF is an
+  ordinary character;
+- ~-mac~ / ~-cr~: a line ends at CR only; a LF is an ordinary character.
+
+~read-char~ gives 10 for a line end and its own code for any other CR or LF;
+~read-line~ splits at line ends only; a newline is written as the line end.
+Without a suffix, a vendor dialect does what its product does on its
+platform -- the text mode above for AutoCAD and BricsCAD on Windows (the
+first-CR cut of ~read-line~ for BricsCAD only), LF for ~bricscad-mac~ /
+~bricscad-linux~ -- and ~clautolisp~, ~strict~ and ~lax~ follow the running
+system: CR LF on Windows, LF elsewhere. The binary modes translate nothing.
+Since 2.4.99.
+
 *** Per-Dialect Defaults
 clautolisp resolves the absent third argument of ~open~ — and the absent ~:external-format~ keyword on ~load~ — using the active dialect descriptor:
 
@@ -8927,6 +8976,15 @@ AutoCAD already keeps the low byte in CHR (=(ascii (chr 300))= is 44), so
 its file only follows; BricsCAD V25 applies the Windows best-fit conversion
 to its code page; BricsCAD V26 keeps the character and escapes it on output.
 
+BricsCAD V25.2 fr_FR and V27.1 en_US / fr_FR, on one Windows machine
+(sr-probe.lsp section D, 2026-12-14), wrote =(write-line "<c>" f)= for nine
+characters: both write windows-1252 (=€= as 128, CR LF line ends); for a
+character it lacks V25 best-fits (=ā= and =α= as =a=, =ж=, =ﬁ=, U+4E2D as
+=?=) and V27 escapes (=\U+0436=, =\U+0101=, ...). The split is the
+version's, not the platform's. In both, the string keeps the character, and
+=vl-string->list= gives the code of its best fit (=ā=, =α=: 97) or its
+Unicode code when it has none (=ж=: 1078).
+
 *** clautolisp
 /clautolisp implementation deviation -- not part of the normative
 specification above./ The specification adopts none of the three
@@ -8946,7 +9004,8 @@ section 7):
 | dialect                             | policy     | warning                  |
 |-------------------------------------+------------+--------------------------|
 | =--dialect autocad[-*]=             | =low-byte= | =[encoding-replacement]= |
-| =--dialect bricscad[-v*]= (Windows) | =best-fit= | =[encoding-replacement]= |
+| =--dialect bricscad-v25= / =-v26= (Windows) | =best-fit= | =[encoding-replacement]= |
+| =--dialect bricscad= / =-v27= (Windows) | =escape= | =[encoding-replacement]= |
 | =--dialect bricscad-mac= / =-linux= | =escape=   | =[encoding-replacement]= |
 | =--dialect clautolisp=, =--strict=  | =escape=   | =[encoding-replacement]= |
 | =--lax=                             | =escape=   | silent                   |
@@ -8957,10 +9016,14 @@ the policy. With =error=, the write signals an ordinary AutoLISP error
 (=*error*=, =vl-catch-all-apply=) before anything is written. An explicit
 OPEN external format carrying its own =:replacement= keeps its precedence.
 
-SPEC-UNCERTAIN: the BricsCAD split is taken to be the platform's (Windows'
-conversion API), not the version's -- only V25-Windows and V26-macOS were
-measured, and Linux not at all; clautolisp's best fit strips the diacritic
-from a Latin letter, which approximates but is not Windows' best-fit table;
+Since 2.4.98 the BricsCAD dialects on Windows write windows-1252 by default
+(unless =*AUTOLISP-FILE-ENCODING*= / =-e= asks otherwise) and read it as
+AutoCAD's do (UTF-8 when well-formed, else windows-1252); their character
+codes best-fit as above. Line ends stay LF (deferred-windows-text-files-crlf).
+
+SPEC-UNCERTAIN: V26 on Windows (taken as V25), and Linux, are unmeasured;
+clautolisp's best fit strips the diacritic from a Latin letter and maps =α=,
+which approximates but is not Windows' best-fit table;
 AutoCAD's low byte was measured at an unrecorded LISPSYS, and only in
 accoreconsole.
 
@@ -9661,6 +9724,18 @@ the `entdel` / `entupd` / `entlast` / `entnext` family -- do not
 touch `ERRNO` because Autodesk's documentation does not specify a
 behaviour for them.
 
+BricsCAD sets `ERRNO` far less. On V25.2 fr_FR and V27.1 en_US Windows
+(errno-eol-probe.lsp, 2026-12-14; `ERRNO` set to 0, or 7, before each case):
+it stays 0 after every error ~vl-catch-all-apply~ caught -- argument types,
+~(/ 1 0)~, an undefined function, ~(exit)~, ~(error "x")~, a refused
+~setvar~ -- and after ~open~ and ~findfile~ of a missing file; a 7 survives
+successful ~car~, ~entmake~, ~entget~, ~open~, ~findfile~, ~tblsearch~,
+~ssget~, ~setvar~ and ~write-line~. clautolisp's BricsCAD dialects do the
+same: a caught or handled error leaves `ERRNO`, ~open~ / ~findfile~ /
+~findtrustedfile~ (the last unmeasured) leave it on a miss, and a success
+never clears it. The ~entmake~ codes measured on BricsCAD stay (1 for a
+table record without a name). Since 2.4.99.
+
 ** Source Notes for the ERRNO table
 - [Error Codes Reference (AutoLISP)](https://help.autodesk.com/cloudhelp/2015/ENU/AutoCAD-AutoLISP/files/GUID-97327347-2A13-4CBC-BDBF-979C7F1CABD5.htm)
 - [ERRNO (System Variable)](https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-08E19480-F87B-46E9-9C37-64693F95F680)
@@ -9706,6 +9781,26 @@ V26 (macOS), =probes/error-processing/probe-error-handler.lsp=
 
 *** Compatibility
 Central across AutoCAD-compatible behavior; also documented by BricsCAD.
+
+An error inside the handler: on AutoCAD 2022 it ends the handler (probe P6).
+On BricsCAD V25.2 fr_FR and V27.1 en_US Windows (soft-lines / soft-lines2
+probes, 2026-12-14, identical) most builtin errors are /soft/ there: the
+builtin returns nil and the handler goes on -- the argument errors of STRCAT,
+STRLEN, STRCASE, SUBSTR, ATOI, ITOA, ASCII, VL-STRING-TRIM, NTH, LENGTH,
+LAST, ASSOC, MEMBER, ABS, SIN, FIX, + - * / <, ENTGET, OPEN, RTOS, an
+unknown SETVAR name, also in a function the handler calls and under
+VL-CATCH-ALL-APPLY (which then sees no error); (exit) and (quit) return nil.
+Still fatal there: CAR, CADR, division by zero, SQRT of a negative number,
+an undefined function, ERROR. Outside a handler the same calls are ordinary
+errors. No second call of the handler in any case.
+
+**** clautolisp
+/clautolisp implementation deviation -- not part of the normative
+specification above./ Under the BricsCAD dialects, while *ERROR* runs, a
+builtin's error makes it return nil, except the C..R family, division by
+zero, SQRT / LOG of a real, and ERROR; EXIT and QUIT return nil. An
+argument-count error stays fatal (unmeasured). Every other dialect keeps
+every error fatal. Since 2.4.100.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -10454,7 +10549,7 @@ Returns `nil` when the command finishes successfully on the supplied arguments.
 Invokes command processing and may modify the drawing, command stack, and UI state.
 
 *** Compatibility
-A =nil= among the arguments: AutoCAD 2022 signals an error ("Erreur inconnue de (command-s)." for COMMAND-S); BricsCAD sends none of the tokens, cancels the pending command and returns nil -- =(command-s "_LINE" '(0 0) '(5 5) nil)= draws nothing -- and COMMAND leaves ERRNO -3, COMMAND-S leaves it unchanged. clautolisp follows the dialect's product (the error without one). A =T= or other symbol argument is ignored by BricsCAD, which keeps the command pending. Measured: BricsCAD V27.1.07 en_US (2026-12-13, deferred-error-catalogue-command, case 395); AutoCAD 2022 accoreconsole (2026-11-03). clautolisp: since 2.4.83.
+A =nil= among the arguments: AutoCAD 2022 signals an error ("Erreur inconnue de (command-s)." for COMMAND-S); BricsCAD sends none of the tokens, cancels the pending command and returns nil -- =(command-s "_LINE" '(0 0) '(5 5) nil)= draws nothing -- and COMMAND leaves ERRNO -3, COMMAND-S leaves it unchanged. clautolisp follows the dialect's product (the error without one). A =T= or other symbol argument is ignored by BricsCAD, which keeps the command pending: =(command "_LINE" '(0 0) T)= returns nil, draws nothing and leaves ERRNO 0; clautolisp, under the BricsCAD dialects, sends the tokens before the symbol (since 2.4.102; the other dialects signal the argument error). An unknown command name, =(command "_NOSUCHCMD")= or =(command-s "_NOSUCHCMD")=, returns nil on BricsCAD with ERRNO -2; clautolisp sets ERRNO -2 under the BricsCAD dialects (since 2.4.102). Measured: BricsCAD V27.1.07 en_US (2026-12-13, deferred-error-catalogue-command, cases 389 / 395); AutoCAD 2022 accoreconsole (2026-11-03). clautolisp: since 2.4.83.
 
 Closely related to `command`, but documented separately by Autodesk. Precise sequencing differences should be treated as host-significant.
 
@@ -11095,10 +11190,20 @@ None.
 - `(trans text-insert-point text-ename 1)` converts a text-entity insertion point from its OCS to the current UCS.
 - `(trans '(1 2 3) 1 circle-ename)` converts a UCS displacement to a circle's OCS.
 
+*** Compatibility
+Measured on BricsCAD V25.2 fr_FR and V27.1.07 en_US Windows (tt-probe, 2026-12-15; both identical), on a fresh drawing in its plan view:
+- Under a UCS moved to (10 0 0) and turned 90 degrees about Z, `(trans '(11.0 2.0 3.0) 0 1)` is `(2.0 -1.0 3.0)`, `(trans '(1.0 2.0 3.0) 1 0)` is `(8.0 1.0 3.0)`, and with `disp` true the origin is dropped: `(trans '(1.0 2.0 3.0) 0 1 T)` is `(2.0 -1.0 3.0)`.
+- The DCS (2) of the plan view is the WCS whatever the UCS: `(trans '(1.0 2.0 3.0) 1 2)` is `(8.0 1.0 3.0)` there. The PSDCS (3) from model space is the identity.
+- An extrusion vector or an entity name designates the ECS of the arbitrary axis algorithm: `(trans '(1.0 2.0 3.0) 0 '(1.0 0.0 0.0))` is `(2.0 3.0 1.0)` (the same with `disp`), and for a CIRCLE whose 210 is (1 0 0), `(trans '(1.0 2.0 3.0) 0 circle)` is `(2.0 3.0 1.0)` and `(trans '(1.0 2.0 3.0) circle 0)` is `(3.0 1.0 2.0)`. `'(0.0 0.0 1.0)` is the WCS.
+- An integer that names no space (4) answers `nil`; a non-integer designator (a string) is a bad argument, `nil` as the point too. A 2D point gets Z 0, integer coordinates become reals.
+
+*** clautolisp
+Since 2.4.105 clautolisp transforms through frames: 1 is UCSORG / UCSXDIR / UCSYDIR, 2 the view's TARGET and VIEWDIR (read as WCS, X and Y the arbitrary axes of VIEWDIR turned by -VIEWTWIST -- not measured off the plan view), 3 the identity, an entity name its 210, an extrusion vector its own arbitrary-axis ECS (a zero vector the WCS). Before, every space was the identity. The UCS changes with the VL-UCS-* functions; clautolisp's UCS command is still a no-op (deferred-ucs-command).
+
 *** Availability
 - AutoCAD 2026: documented.
-- BricsCAD V26: presumed compatible.
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- BricsCAD V25 / V27: measured (see Compatibility).
+- Status: AutoCAD documented; BricsCAD measured.
 
 *** Source Notes
 - [trans (AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-1A316343-0B68-4DBE-8F49-B4D601CB8FCC.htm)
@@ -11230,6 +11335,16 @@ None.
 - [getcfg (AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-D8D46A8C-82DF-4193-A1B7-3DC3CAC70650.htm)
 - Status: documented (Phase 3 body fill).
 
+*** clautolisp
+/clautolisp implementation deviation -- not part of the normative
+specification above./
+
+The values =setcfg= stores (and =getcfg= reads) outlive the session, as they do in the product's
+=.cfg= file: clautolisp keeps them in one per-user file on every platform,
+=$XDG_CONFIG_HOME/clautolisp/cfg.sexp= (=~/.config/clautolisp/cfg.sexp=), or
+the file named by =$CLAUTOLISP_CFG_FILE=. =getcfg= reads that file. Until
+2.4.89 they lasted only as long as the process.
+
 #+LATEX: \newpage
 
 ** Function Entry: SETCFG
@@ -11268,6 +11383,16 @@ Writes to the AutoCAD configuration file.
 *** Source Notes
 - [setcfg (AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-8BABF3B0-C8E1-49C9-A367-9823211C1F6B.htm)
 - Status: documented (Phase 3 body fill).
+
+*** clautolisp
+/clautolisp implementation deviation -- not part of the normative
+specification above./
+
+The values =setcfg= stores outlive the session, as they do in the product's
+=.cfg= file: clautolisp keeps them in one per-user file on every platform,
+=$XDG_CONFIG_HOME/clautolisp/cfg.sexp= (=~/.config/clautolisp/cfg.sexp=), or
+the file named by =$CLAUTOLISP_CFG_FILE=. =getcfg= reads that file. Until
+2.4.89 they lasted only as long as the process.
 
 #+LATEX: \newpage
 
@@ -11843,12 +11968,15 @@ Writes a multi-line memory report to the AutoCAD command line.
 
 *** Availability
 - AutoCAD 2026: documented.
-- BricsCAD V26: presumed compatible (the report content is implementation-defined).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- BricsCAD V25 / V27: measured -- ~(mem)~ returns ~nil~ (V25.2 fr_FR, V27.1 en_US / fr_FR, Windows; sr-probe.lsp section B, 2026-12-14). The report's content is implementation-defined.
+- Status: AutoCAD documented; BricsCAD measured.
 
 *** Source Notes
 - [mem (AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-F4AEB953-2117-4BF2-8056-EA1384AC3FFF.htm)
 - Status: documented (Phase 3 body fill).
+
+*** clautolisp
+~(mem)~ writes one line about the Lisp heap of the image it runs in -- =; clautolisp heap: N bytes used, M free= -- and returns ~nil~ in every dialect (since 2.4.94; before, it returned a =(used free reserved)= list, which no CAD does).
 
 #+LATEX: \newpage
 
@@ -31042,6 +31170,14 @@ is ACCEPTED by AutoCAD 2022 (accoreconsole), BricsCAD V25 (Windows) and
 BricsCAD V26 (macOS): =(getvar "ERRNO")= then gives 0 until the next
 failing builtin sets it again (error-processing catalogue,
 probes/error-processing/, 2026-11-03).
+
+BricsCAD does not clear ERRNO on success: on V25.2 fr_FR (Windows) an
+ERRNO of 20 survived successful ~entmake~, ~entmakex~, ~tblsearch~, ~open~
+and ~write-line~ calls, and on V27.1 the 1 a refused ~entmake~ left
+survived the ~write-line~ after it (sr-probe.lsp section F, 2026-12-14).
+clautolisp keeps ERRNO on success under the BricsCAD dialects since 2.4.97;
+under the others a successful ~entmake~, ~open~, ~write-line~ ... still
+sets it to 0 (AutoCAD unmeasured).
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-08E19480-F87B-46E9-9C37-64693F95F680
@@ -66963,6 +67099,24 @@ Per dialect (chapter 25):
 Supplying the markers explicitly is portable across all dialects and
 both vendors, and never warns.
 
+**** Symbol-table records
+
+Since 2.4.90, data whose type names a symbol table -- ~LAYER~, ~LTYPE~,
+~STYLE~, ~VPORT~, ~DIMSTYLE~, ~UCS~, ~VIEW~, ~APPID~ -- adds a record to
+that table, with or without the ~(100 . "AcDbSymbolTableRecord")~ marker
+of the references' examples (since 2.4.97 without; BricsCAD V25 / V27
+accept a LAYER without it): ~tblsearch~, ~tblnext~ and ~tblobjname~
+find it, ~entmakex~ returns its ename (the one ~tblobjname~ gives), and
+~entlast~ does not move, since a record is not an entity. Data without a
+name (group 2), or naming a record the table already has, is refused
+(~nil~): a duplicate leaves the record and ERRNO as they were, a missing
+name sets ERRNO to 1 under the BricsCAD dialects (47 under the others). A
+~LAYER~ made of its name alone gets color 7 and linetype ~Continuous~. Those
+answers are BricsCAD V25.2 / V27.1's (Windows, sr-probe.lsp section F,
+2026-12-14; AutoCAD unmeasured, entmake-symbol-table-records.issue). Before
+2.4.90 such data was stored as an ordinary entity. A block is still defined
+by the ~BLOCK~ ... ~ENDBLK~ run, not by a ~BLOCK_RECORD~ record.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -67338,11 +67492,43 @@ and ~APPID~ (also grown by ~regapp~). The string values in a returned
 table record are AutoLISP strings (so ~strcat~, ~=~ and ~type~ accept
 them directly, as on a real CAD). ~tblnext~ order is deterministic
 (name-sorted) but not contractually the vendor's order; assert
-membership, not iteration order. AutoLISP cannot *create* symbol-table
-records with ~entmake~ in clautolisp yet (a table record created that
-way is stored as an ordinary object, not a table row) — use ~regapp~
-for APPID; other tables are pre-seeded. This create-gap is tracked as a
-deferred item.
+membership, not iteration order.
+
+~entmake~ / ~entmakex~ of a ~LAYER~, ~LTYPE~, ~STYLE~, ~VPORT~,
+~DIMSTYLE~, ~UCS~, ~VIEW~ or ~APPID~ record (its group 0 names the table;
+the subclass markers are optional) add a row to that table; ~entlast~
+does not move. Since 2.4.101 the new record holds its kind's defaults, as
+BricsCAD V25 / V27 measure them (Windows, en_US and fr_FR alike), in the
+products' order, a group the data gives taking its default's place:
+- ~LAYER~: 70 0, 62 7, 6 "Continuous";
+- ~LTYPE~: 70 0, 3 "", 72 65, 73 0, 40 0.0;
+- ~STYLE~: 70 0, 40 0.2, 41 1.0, 50 0.0, 71 0, 42 2.5, 3 "", 4 "";
+- ~UCS~: 70 0, 10 (0 0 0), 11 (1 0 0), 12 (0 1 0), 79 0, 146 0.0;
+- ~VIEW~: 70 0, 40 1.0, 10 (0 0), 41 1.0, 11 (0 0 1), 12 (0 0 0), 42 50.0,
+  43 0.0, 44 0.0, 50 0.0, 71 0, 72 0;
+- ~VPORT~: fixed values, not the ~*Active~ view (since 2.4.103): 70 0,
+  10 (0 0), 11 (1 1), 12 (10.4299065420561 4.5), 13 (0 0), 14 / 15
+  (0.5 0.5), 16 (0 0 1), 17 (0 0 0), 40 9.0, 41 such that 40 x 41 is
+  17.7567567556530 (1.97297... for 40 9.0), 42 50.0, 72 100, 73 1, 74 3,
+  the others 0, then 65 1, 110 / 111 / 112 (the world axes), 79 0, 146 0.0;
+- ~DIMSTYLE~: the imperial dimension variables (41 0.18, 143 25.4, 171 2,
+  271 4, ...);
+- ~APPID~: 70 0, which it must be given: ~((0 . "APPID") (2 . NAME))~ is
+  refused.
+The views differ as on BricsCAD: ~tblsearch~ omits an ~LTYPE~'s 74
+groups, shows a ~UCS~'s integral 146 as an integer and a ~DIMSTYLE~'s
+~(5 . "")~ and ~(340)~; ~entget~ shows a ~VIEW~'s 10 in 3D, its 281 and
+73, and a ~DIMSTYLE~ in its own order with its 49 50 69 90 290 79 148 179
+276 to 279 289 371 372 and a second 271, its handle as ~(105 . handle)~
+and a ~(5 . "")~ after its 4 (since 2.4.103; under the AutoCAD dialects,
+unmeasured, the handle stays 5). Under the BricsCAD dialects a ~VPORT~'s
+~tblsearch~ shows its whole set, the ~*Active~'s too, and its ~entget~
+the points 10 to 15 in 3D, a 281 0 after 78 and 60 3, 61 5, 292 0, 282 1,
+141 0.0, 142 0.0, 63 256 after its 146 (since 2.4.103). A bare ~BLOCK_RECORD~ row is
+refused (a block is defined by ~BLOCK~ ... ~ENDBLK~); under the BricsCAD
+dialects ~ERRNO~ is then 510 when the row has a 70. AutoCAD is not
+measured. Not modelled: a ~VPORT~'s 348 (its visual style, 2dWireframe)
+and the ~*Active~'s 361 and 63 250 in ~entget~.
 
 #+LATEX: \newpage
 
@@ -68650,6 +68836,8 @@ With no 40 group the height is the TEXTSIZE system variable: with TEXTSIZE 2.5, 
 
 `(textbox nil)` is an error on both products (AutoCAD 2022 "liste entget non définie", BricsCAD "bad argument type <NIL> ; expected <LIST> at [textbox]"), not an empty box: clautolisp signals it under every dialect. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.80 (deferred-error-catalogue-geometry-entities).
 
+The oblique angle (51) leans the box: its right edge moves by tan(51) times its top, its left edge stays -- `(textbox '((1 . "ABC") (40 . 1.0) (51 . 0.5)))` reaches x 3.37280833 instead of 2.81718963. Justification (72, 73), rotation (50) and the insertion point (10) leave the box unchanged. Measured: BricsCAD V25.2 fr_FR and V27.1.07 en_US (tt-probe, 2026-12-15). clautolisp: since 2.4.105 (a negative angle, not measured, moves the left edge).
+
 Depends on host text and font metrics behavior.
 
 *** Availability
@@ -68669,7 +68857,7 @@ Depends on host text and font metrics behavior.
 - BricsCAD's =GetBoundingBox= of a TEXT at the origin equals =textbox= of it.
 
 *** clautolisp
-clautolisp measures with the vendors' own numbers: =*standard-glyph-metrics*= (autolisp-runtime, generated by =make -C clautolisp text-metrics= from the probe runs) gives each printable ASCII glyph's left bearing, ink right edge, advance and ink bottom/top; characters outside ASCII use the metrics of =n=. Height (group 40) and width factor (group 41) scale the box. The vertical and space rules follow AutoCAD, or BricsCAD under a BricsCAD dialect. The TEXT/ATTRIB/ATTDEF =GetBoundingBox= is the same ink box placed at the alignment point and rotated.
+clautolisp measures with the vendors' own numbers: =*standard-glyph-metrics*= (autolisp-runtime, generated by =make -C clautolisp text-metrics= from the probe runs) gives each printable ASCII glyph's left bearing, ink right edge, advance and ink bottom/top; characters outside ASCII use the metrics of =n=. Height (group 40) and width factor (group 41) scale the box; the oblique angle (group 51) widens it. The vertical and space rules follow AutoCAD, or BricsCAD under a BricsCAD dialect. The TEXT/ATTRIB/ATTDEF =GetBoundingBox= is the same ink box placed at the alignment point and rotated.
 
 ** Dictionary Coverage Index: User Input, Geometric, and Dictionary Functions
 Important standardized families in this area include:
@@ -77445,8 +77633,8 @@ Not documented in the current category page.
 
 *** Availability
 - AutoCAD: documented on Windows, Mac OS and Web; measured on AutoCAD 2022.
-- BricsCAD: documented in V22; measured on BricsCAD V25 Windows.
-- Status: common to AutoCAD and BricsCAD.
+- BricsCAD: documented in V22; measured on BricsCAD V25 Windows. Its order measured on V25.2 fr_FR and V27.1 en_US / fr_FR Windows (sr-probe.lsp section C, 2026-12-14), the same under both locales: a collation, not a code order -- punctuation (~-~, space, ~!~, ~.~, ~_~, ~~~, then ~€~), digits, then letters by their unaccented base, lower case before upper case and an accented letter after its base: ~a A ä Ä aa aB Ab b B e E é É f ß ss x z Z а ж~; ~("b" "B" "b")~ gives ~("b" "b" "B")~.
+- Status: common to AutoCAD and BricsCAD; AutoCAD's order unmeasured.
 
 *** clautolisp
 clautolisp implements `acad_strlsort` as a pure, host-independent
@@ -77456,6 +77644,7 @@ the vendor function.
 
 - Returns a *new* list holding the input strings in ascending order;
   the input list is left unmodified and duplicate strings are kept.
+- Under a BricsCAD dialect, the order is BricsCAD's collation above (since 2.4.96); the order of the punctuation characters not measured and of two accents on one letter is clautolisp's guess. Under every other dialect:
 - Ordering is case-sensitive and *ordinal on character codes*: among
   ASCII, digits < upper-case < lower-case, and code points above 127
   (accented / non-ASCII letters) sort after the whole ASCII range.
@@ -77470,7 +77659,7 @@ the vendor function.
 - Invalid input returns nil rather than raising: a non-list argument,
   an improper (dotted) list, `nil` / the empty list, or any non-string
   element all yield nil.
-- Exact non-ASCII collation and memory-exhaustion parity remain unprobed;
+- AutoCAD's collation and memory-exhaustion parity remain unprobed;
   see `issues/open/deferred-spec-research.issue`. The MAXSORT independence
   is verified by `probes/sources/probe-acad-strlsort-maxsort.lsp`.
 
