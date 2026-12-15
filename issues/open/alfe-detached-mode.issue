@@ -58,7 +58,20 @@ MEASURED on pfenny (Windows, COM automation), alfe 2.6.3 / 2.6.4:
   SendCommand "ALFE-SERVE " returns in 1.1 s, "ALFE-RESUME " in 3.0 s;
   CMDACTIVE 0 in a served request; owned=created quit-error=0.
 
+Section 7 (2.6.6): the session's state is protocol/status.txt (DETACHED N),
+shared by every document and process -- the blackboard holds only a
+once-per-session flag; at the first detach the runtime writes
+protocol/alfe-every-document.lsp and vl-load-all's it: in a document
+without the runtime it loads run-common.lsp as a SECONDARY load (no loop,
+no plug-in prelude / epilogue, alfe-adopt-detached). Tested with a second
+clautolisp engine sharing only the workdir (another document's namespace):
+it serves a request numbered on, with its own variables, and the first one
+then resumes from that number.
+
 LEFT:
+- section 7 measured on AutoCAD 2022 and BricsCAD (a document created by
+  Documents.Add while detached, ALFE-SERVE and ALFE-RESUME there): the run
+  was cut by the ssh tunnel;
 - a modal dialog opened by a served command and driven while detached, and
   ALFE-SERVE refused while another command waits for input (not measured);
 - section 7: the commands in every document (AutoCAD per-document

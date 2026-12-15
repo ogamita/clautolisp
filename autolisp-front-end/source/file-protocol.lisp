@@ -1397,12 +1397,19 @@ Returns the path of the emitted file."
             ;; while the session is detached (alfe-io-detach) and replaced by
             ;; the protocol's again on ALFE-SERVE / ALFE-RESUME.
             (format out "(setq *ALFE-IO-NATIVES* (list (cons 'princ princ) (cons 'print print) (cons 'prin1 prin1) (cons 'prompt prompt) (cons 'terpri terpri)))~%")
+            ;; alfe-detached-mode, section 7: this file is loaded again, as a
+            ;; SECONDARY load (*ALFE-SECONDARY-LOAD*), into every other
+            ;; document once the session has detached (vl-load-all): the
+            ;; runtime's functions there, no server loop, the session adopted
+            ;; as detached.
+            (format out "(setq *ALFE-RUN-COMMON-FILE* ~S)~%" (namestring path))
             ;; --- Plug-in text, before anything is bootstrapped ---
             ;; Hook :run-common-prelude — AutoLISP source a plug-in wants the
             ;; engine to run first (alfe.plugin; nothing when none is active).
+            ;; Not on a secondary load (see *ALFE-RUN-COMMON-FILE*).
             (dolist (text (alfe.plugin:run-hook :run-common-prelude nil
                                                 :variant variant))
-              (format out "~%~A~%" text))
+              (format out "~%(if (not *ALFE-SECONDARY-LOAD*) (progn~%~A~%))~%" text))
             ;; --- Source the CAD-side bootstrap helpers FIRST ---
             ;; autolisp-bootstrap.lsp defines the ~67 autolisp-* helper
             ;; functions (autolisp-eval-request-form, autolisp-log-err,
@@ -1811,7 +1818,10 @@ Returns the path of the emitted file."
                ;; server loop takes over the session.
                (dolist (text (alfe.plugin:run-hook :run-common-epilogue nil
                                                    :variant variant))
-                 (format out "~%~A~%" text))
+                 (format out "~%(if (not *ALFE-SECONDARY-LOAD*) (progn~%~A~%))~%" text))
+               ;; A secondary load (another document, the session detached)
+               ;; adopts the detached session instead of running the loop.
+               (format out "~%(if *ALFE-SECONDARY-LOAD*~%  (alfe-adopt-detached)~%  (progn~%")
                (format out
                        "~%(alfe-debug-log \"entering autolisp-protocol-server-loop\")~%~
 (setq *AUTOLISP-PROTOCOL-LOOP-RESULT*~%  ~
@@ -1830,7 +1840,8 @@ Returns the path of the emitted file."
       print (cadr *ALFE-NATIVE-OUTPUT*)~%  ~
       prin1 (caddr *ALFE-NATIVE-OUTPUT*))~%~
 (princ)~%~
-(if (and *AUTOLISP_QUIT_AFTER_SESSION* (not *ALFE-DETACHED*)) (autolisp-host-quit))~%"))
+(if (and *AUTOLISP_QUIT_AFTER_SESSION* (not *ALFE-DETACHED*)) (autolisp-host-quit))~%")
+               (format out "))~%"))
               (t
                (format out
                        "~%(alfe-debug-log \"WARNING: runtime LSP was not staged; no server loop will run\")~%"))))))

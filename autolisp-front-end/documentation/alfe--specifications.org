@@ -2235,6 +2235,29 @@ Both are refused (a message on the command line, nothing else) when the
 session is not detached, or while a command or a dialog is active
 (=CMDACTIVE= bits 1, 2, 8). =CMDECHO= and =NOMUTT= are restored afterwards.
 
+** Every document
+
+On AutoCAD each document has its own AutoLISP namespace, and a driver
+creates and opens documents while the session is detached. So:
+
+- the session's state is =protocol/status.txt=, which every document (and
+  every process) shares: the session is detached when it reads =DETACHED
+  N=, N the last request; =ALFE-SERVE= / =ALFE-RESUME= check it and number
+  on from it, whichever document served last;
+- the first time the session detaches, the runtime writes
+  =protocol/alfe-every-document.lsp= and loads it with =vl-load-all=, into
+  every open document and every one opened afterwards (once per session, a
+  blackboard flag). In a document that has no runtime yet it loads
+  =run-common.lsp= again as a /secondary load/ (=*ALFE-SECONDARY-LOAD*=,
+  its path in =*ALFE-RUN-COMMON-FILE*=): the runtime's functions and the
+  two commands are defined there, no server loop runs, the plug-ins'
+  prelude and epilogue texts are not run again, and the document adopts
+  the detached session (=alfe-adopt-detached=: the session restored, the
+  CAD's own I/O back, N from the status);
+- a request is evaluated in the document where =ALFE-SERVE= runs, with that
+  document's variables; =ALFE-RESUME= may be launched from any document,
+  the resumed loop then running there.
+
 ** Waiting
 
 While detached alfe applies no heartbeat and no request timeout (nothing

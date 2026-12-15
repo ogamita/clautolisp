@@ -336,6 +336,63 @@ context this side always has."
 (if (not (boundp '*ALFE-LOOP-MODE*)) (setq *ALFE-LOOP-MODE* nil))
 (if (not (boundp '*ALFE-REQUEST-ID*)) (setq *ALFE-REQUEST-ID* 0))
 (if (not (boundp '*ALFE-IO-SHADOWS*)) (setq *ALFE-IO-SHADOWS* nil))
+(if (not (boundp '*ALFE-SECONDARY-LOAD*)) (setq *ALFE-SECONDARY-LOAD* nil))
+
+;; The session's state lives in protocol/status.txt, which every document
+;; (each has its own namespace on AutoCAD) and every process shares: the
+;; session is detached when it reads "DETACHED N", N the last request.
+(defun alfe-protocol-status ()
+  (car (autolisp-protocol-slurp-lines *AUTOLISP_PROTOCOL_STATUSFILE*)))
+
+(defun alfe-session-detached-p (/ alfe--status)
+  (setq alfe--status (alfe-protocol-status))
+  (and alfe--status (wcmatch alfe--status "DETACHED *")))
+
+(defun alfe-status-request-id (/ alfe--status alfe--space)
+  (setq alfe--status (alfe-protocol-status))
+  (setq alfe--space (if alfe--status (vl-string-search " " alfe--status)))
+  (if alfe--space
+    (atoi (substr alfe--status (+ alfe--space 2)))
+    0))
+
+;; Section 7: once detached, ALFE-SERVE / ALFE-RESUME must exist in every
+;; document, also those created or opened later. protocol/alfe-every-
+;; document.lsp loads run-common.lsp as a SECONDARY load into a document
+;; that has no runtime yet; vl-load-all loads it into every open document
+;; and every one opened afterwards. Done once per session (blackboard).
+(defun alfe-load-into-every-document (/ alfe--path alfe--f)
+  (if (and (boundp '*ALFE-RUN-COMMON-FILE*) *ALFE-RUN-COMMON-FILE*
+           (not (vl-bb-ref '*ALFE-EVERY-DOCUMENT*)))
+    (progn
+      (setq alfe--path (strcat (vl-filename-directory *AUTOLISP_PROTOCOL_STATUSFILE*)
+                               "/alfe-every-document.lsp"))
+      (setq alfe--f (open alfe--path "w"))
+      (if alfe--f
+        (progn
+          (write-line ";; alfe --detached: the runtime in every document (secondary load)." alfe--f)
+          (write-line "(if (not alfe-protocol-reenter)" alfe--f)
+          (write-line "  (progn" alfe--f)
+          (write-line "    (setq *ALFE-SECONDARY-LOAD* T)" alfe--f)
+          (write-line (strcat "    (vl-catch-all-apply 'load (list \""
+                              (autolisp-escape-string *ALFE-RUN-COMMON-FILE*)
+                              "\"))")
+                      alfe--f)
+          (write-line "    (setq *ALFE-SECONDARY-LOAD* nil)))" alfe--f)
+          (close alfe--f)
+          (vl-bb-set '*ALFE-EVERY-DOCUMENT* alfe--path)
+          (if (vl-catch-all-error-p (vl-catch-all-apply 'vl-load-all (list alfe--path)))
+            (autolisp-protocol-write-stderr
+              "WARNING alfe: vl-load-all failed; ALFE-SERVE exists only in the run's document"))))))
+  T)
+
+;; A secondary load: the runtime is defined in this document, the session is
+;; detached already -- the CAD's own I/O back, no loop.
+(defun alfe-adopt-detached ()
+  (autolisp-restore-session)
+  (alfe-io-detach)
+  (setq *ALFE-DETACHED* T)
+  (setq *ALFE-REQUEST-ID* (alfe-status-request-id))
+  T)
 
 ;; TEXT through the CAD's own princ (captured by run-common before any
 ;; shadowing), whatever princ is bound to now.
@@ -417,7 +474,8 @@ context this side always has."
 (defun alfe-publish-detached ()
   (alfe-io-detach)
   (setq *ALFE-DETACHED* T)
-  (autolisp-protocol-set-status (strcat "DETACHED " (itoa *ALFE-REQUEST-ID*))))
+  (autolisp-protocol-set-status (strcat "DETACHED " (itoa *ALFE-REQUEST-ID*)))
+  (vl-catch-all-apply 'alfe-load-into-every-document nil))
 
 ;; ALFE-SERVE / ALFE-RESUME: re-enter the loop in MODE (SERVE or RESUME).
 ;; Refused when the session is not detached, or while another command or a
@@ -425,7 +483,7 @@ context this side always has."
 ;; the CAD is idle. CMDECHO and NOMUTT are restored afterwards.
 (defun alfe-protocol-reenter (alfe--mode / alfe--cmdecho alfe--nomutt alfe--result)
   (cond
-    ((not *ALFE-DETACHED*)
+    ((not (alfe-session-detached-p))
       (alfe-native-princ "\nalfe: the protocol session is not detached.")
       nil)
     ((/= 0 (logand (cond ((getvar "CMDACTIVE")) (0)) 11))
@@ -434,6 +492,8 @@ context this side always has."
     (T
       (setq alfe--cmdecho (getvar "CMDECHO"))
       (setq alfe--nomutt (getvar "NOMUTT"))
+      ;; Another document may have served since: the shared status says N.
+      (setq *ALFE-REQUEST-ID* (alfe-status-request-id))
       (setq *ALFE-DETACHED* nil)
       (alfe-io-attach)
       (setq *ALFE-LOOP-MODE* alfe--mode)
