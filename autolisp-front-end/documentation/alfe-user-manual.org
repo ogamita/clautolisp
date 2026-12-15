@@ -990,6 +990,40 @@ are never touched. The log lists what was ended, and the workdir keeps it in
 *Do not set it on a workstation or a shared account*: it would end the CAD you
 are working in.
 
+** Detached mode: leaving the CAD to a GUI driver
+
+GUI tests need the CAD's own user interface -- ribbon buttons, dialogs,
+grips -- driven by an external program, while alfe's server loop keeps a
+COM-driven CAD busy. =--detached= lets alfe do the launch, the documents and
+the start-up actions, then leave the loop without closing the CAD:
+
+#+begin_example
+alfe --bricscad --mode automation --detached \
+     --then "driver.exe scenario.ahk" --detached-timeout 3600 \
+     -l probe.lsp -x "(probe-setup)" \
+     --at-resume "(save-all-as-dxf)" drawing.dwg
+#+end_example
+
+Once detached, the CAD's =princ=, =prompt=, =quit= ... are its own again,
+and alfe writes =WORKDIR/detached.txt= (workdir, protocol directory, CAD
+process id) and starts the =--then= command in the workdir, with the same
+values in =ALFE_WORKDIR=, =ALFE_CAD_PID= ... Two commands are then defined
+in the CAD:
+
+- =ALFE-SERVE= evaluates the requests waiting in =protocol/stdin.txt= and
+  frees the CAD again: a driver posts with =alfe --session WORKDIR --post -x
+  FORM= (it prints the request number N), launches =ALFE-SERVE= (keyboard,
+  =SendCommand=, a ribbon button), and reads the result with =alfe --session
+  WORKDIR --result N --wait 30=;
+- =ALFE-RESUME= gives the session back to alfe, which evaluates the
+  =--at-resume= forms and closes as usual.
+
+When the driver exits without =ALFE-RESUME=, alfe resumes the session
+itself (on the Windows lanes, through its COM bridge -- not yet), and
+=--detached-timeout= bounds the whole phase. The run's exit status is the
+driver's when alfe's own is 0; a CAD that dies while detached is 69. The
+specification's /Detached mode/ section has the protocol details.
+
 ** How the run's exit status is decided
 
 The script's status comes first (alfe 2.3.122):

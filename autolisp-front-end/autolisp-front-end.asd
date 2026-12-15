@@ -214,6 +214,7 @@
    (:file "tests/dribble-tests")
    (:file "tests/file-protocol-tests")
    (:file "tests/backend-cad-tests")
+   (:file "tests/detached-tests")
    (:file "tests/console-flood-tests")
    (:file "tests/trustedpaths-tests")
    (:file "tests/empty-drawing-tests")

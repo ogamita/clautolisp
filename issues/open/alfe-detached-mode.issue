@@ -1,11 +1,40 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: alfe-detached-mode — launch the CAD, leave the server loop, wait unconnected until the CAD calls back
-#+STATUS: NEXT
+#+STATUS: WIP
 #+PRIORITY: P1
 #+TYPE: feature
 #+DEPENDS: -
 #+BRANCH: feature-alfe-detached-mode
 #+DATE: 2026-12-15
+
+* Progress
+
+2026-12-15, alfe 2.6.x on branch feature-alfe-detached-mode. Names fixed
+(spec, /Detached mode/): control =DETACH=, statuses =DETACHED N= and
+=RESUMED=, commands =ALFE-SERVE= / =ALFE-RESUME=, options =--then=,
+=--detached-timeout=, =--at-resume FORM= (repeatable), client
+=--session WORKDIR --post -x FORM= / =--result N [--wait SECS]=, hand-over
+=WORKDIR/detached.txt= and =ALFE_*= variables, =protocol/results.txt=.
+
+DONE, tested on a clautolisp engine hosting the real runtime (both shadow
+paths, BricsCAD's and AutoCAD's) with a stand-in GUI driver:
+- sections 1, 2 (except the window and the HWND), 3, 4, 5, 6 of the What
+  below: detach with the CAD's own I/O back (=-l= code included), ALFE-SERVE
+  round trips numbered on, ALFE-SERVE with nothing waiting, ALFE-RESUME then
+  the end actions and the close contract, a driver exiting without RESUME,
+  the detached timeout, the exit statuses (driver's code, 69 when the CAD
+  dies);
+- usage errors: batch mode, =-i=, a non-CAD backend, the client options.
+
+LEFT (Windows lanes, the COM bridge):
+- =Visible= / =WindowState= maximised and =cad-hwnd.txt= while detached;
+- =*DETACHED-RESUME-FUNCTION*=: =SendCommand "ALFE-RESUME "= through the
+  bridge (cancelling an active command first) -- the bridge's wait loop
+  takes only =close-owned.request= today;
+- section 7: the commands in every document (AutoCAD per-document
+  namespace), the session state on the blackboard;
+- the undo mark ALFE-SERVE leaves like any command;
+- the Windows tests of the Tests section (AutoCAD and BricsCAD).
 
 * Why
 

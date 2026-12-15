@@ -378,6 +378,31 @@ context this side always has."
       (setq *ALFE-IO-DETACHED* nil)))
   T)
 
+;; The size of the file at PATH in bytes, 0 when it does not exist. (Not
+;; (and PATH (vl-file-size PATH)): AutoLISP's AND answers T, not the value.)
+(defun alfe-file-size (alfe--path)
+  (if alfe--path
+    (cond ((vl-file-size alfe--path)) (0))
+    0))
+
+;; protocol/results.txt: one line per request an ALFE-SERVE evaluated,
+;; "N OK|FAIL|QUIT OUT-START OUT-END ERR-START ERR-END" (byte offsets in
+;; stdout.txt / stderr.txt), read by `alfe --session DIR --result N'.
+(defun alfe-record-serve-result (alfe--id alfe--o1 alfe--e1 / alfe--status alfe--word)
+  (setq alfe--status (car (autolisp-protocol-slurp-lines *AUTOLISP_PROTOCOL_STATUSFILE*)))
+  (setq alfe--word
+        (cond ((null alfe--status) "FAIL")
+              ((wcmatch alfe--status "* OK") "OK")
+              ((wcmatch alfe--status "* QUIT") "QUIT")
+              (T "FAIL")))
+  (autolisp-protocol-write-line
+    (strcat (vl-filename-directory *AUTOLISP_PROTOCOL_STATUSFILE*) "/results.txt")
+    (strcat (itoa alfe--id) " " alfe--word
+            " " (itoa alfe--o1)
+            " " (itoa (alfe-file-size *AUTOLISP_PROTOCOL_STDOUTFILE*))
+            " " (itoa alfe--e1)
+            " " (itoa (alfe-file-size *AUTOLISP_PROTOCOL_STDERRFILE*)))))
+
 ;; In an ALFE-SERVE re-entry, the loop ends as soon as nothing is waiting.
 (defun alfe-serve-check-idle ()
   (autolisp-protocol-handle-control)
@@ -437,7 +462,7 @@ context this side always has."
   (alfe-protocol-reenter 'RESUME)
   (princ))
 
-(defun autolisp-protocol-server-loop (/ alfe--keep alfe--form alfe--req-id alfe--result alfe--rc)
+(defun autolisp-protocol-server-loop (/ alfe--keep alfe--form alfe--req-id alfe--result alfe--rc alfe--o1 alfe--e1)
   (setq *AUTOLISP_PROTOCOL_INPUT_QUEUE* nil)
   (setq *AUTOLISP_PROTOCOL_STOP* nil)
   (setq *AUTOLISP_PROTOCOL_PREPARED_CLOSE* nil)
@@ -483,6 +508,8 @@ context this side always has."
         (progn
           (setq alfe--req-id (+ alfe--req-id 1))
           (setq *ALFE-REQUEST-ID* alfe--req-id)
+          (setq alfe--o1 (alfe-file-size *AUTOLISP_PROTOCOL_STDOUTFILE*))
+          (setq alfe--e1 (alfe-file-size *AUTOLISP_PROTOCOL_STDERRFILE*))
           (autolisp-protocol-set-status (strcat "RUNNING " (itoa alfe--req-id)))
           (setq alfe--result (vl-catch-all-apply
                          'autolisp-eval-request-source
@@ -528,7 +555,9 @@ context this side always has."
               (setq alfe--rc (autolisp-protocol-result-code alfe--result))
               (autolisp-set-status alfe--rc)
               (autolisp-protocol-set-status
-                (strcat "DONE " (itoa alfe--req-id) " OK"))))))))
+                (strcat "DONE " (itoa alfe--req-id) " OK"))))
+          (if (eq *ALFE-LOOP-MODE* 'SERVE)
+            (alfe-record-serve-result alfe--req-id alfe--o1 alfe--e1))))))
   (autolisp-restore-session)
   (if (and *ALFE-DETACH-REQUESTED* (not *AUTOLISP_PROTOCOL_PREPARED_CLOSE*))
     (alfe-publish-detached)

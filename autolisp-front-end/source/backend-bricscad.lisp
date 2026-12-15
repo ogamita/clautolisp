@@ -2275,6 +2275,10 @@ own."
                   :defer-shutdown-p (and (windows-p)
                                          (eq (bricscad-session-variant session)
                                              :automation))
+                  ;; --detached (alfe-detached-mode): in batch mode run.scr
+                  ;; quits as soon as the loop returns.
+                  :detach-refusal (unless (eq (bricscad-session-variant session) :automation)
+                                    "--detached needs the automation mode: in batch mode the CAD's script quits as soon as the protocol loop is left.")
                   :process-info (bricscad-session-process-info session)
                   ;; macOS AppleScript: the launcher has exited; watch the CAD
                   :alive-fn (when (%macos-automation-p session)

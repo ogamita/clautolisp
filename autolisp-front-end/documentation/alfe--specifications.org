@@ -529,6 +529,8 @@ The textual statuses written to =*AUTOLISP-PROTOCOL-STATUSFILE*=
 | =WAITING-INPUT=        | The runtime is waiting for an input line.          |
 | =FAILED <phase>=       | Fatal error during the named phase.                |
 | =FAILED READ=          | Fatal error during a protocol read.                |
+| =DETACHED N=           | The loop was left for a GUI driver ([[#detached-mode][Detached mode]]); N the last request. |
+| =RESUMED=              | =ALFE-RESUME= re-entered the loop for good; =READY N= follows. |
 
 * Engine selection and backend × system matrix
 
@@ -2052,6 +2054,9 @@ Reserved for the out-of-band channel. Commands:
   publishes =STOPPING= then exits, then =STOPPED=;
 - =PREPARE-SHUTDOWN=: restores the session (log, search path) and ends the
   loop, which publishes =RESTORED= (or =FAILED session restoration=);
+- =DETACH=: =--detached= ([[#detached-mode][Detached mode]]): restores the
+  session and the CAD's own I/O functions, ends the loop, publishes
+  =DETACHED N=;
 - =INTERRUPT=: alfe's Control-C, forwarded (alfe-cad-lifecycle-rules, rule
   4): restores the session, publishes =INTERRUPTED= and ends the loop, as
   =SHUTDOWN= does. Like every control command it is read between two
@@ -2160,6 +2165,118 @@ must work without a specific "business request" protocol.
   functions;
 - cleanest way to distinguish =stdout=, =stderr=, and the /REPL
   result/ from the shell UX side.
+
+* Detached mode
+:PROPERTIES:
+:CUSTOM_ID: detached-mode
+:END:
+
+=--detached= (alfe-detached-mode) frees the CAD's GUI for an external driver
+-- an AutoHotkey-compatible interpreter, a UI Automation helper, a person --
+after alfe has done everything around it: launching the CAD (profile,
+=--epure=, start-up guard), opening documents, the =-l= / =-x= / =--main=
+start-up actions. Under COM the server loop keeps the CAD's UI thread busy
+for as long as alfe drives it; detached, the loop is left and re-entered on
+demand by commands the driver launches when the CAD is idle.
+
+** Options
+
+| Option                     | Meaning                                                                                       |
+|----------------------------+-----------------------------------------------------------------------------------------------|
+| =--detached=               | Detach after the start-up actions. COM automation only: =--mode batch=, =-i= and a non-CAD backend are usage errors (64); a BricsCAD =--mode auto= that resolves to batch fails at the detach (69). |
+| =--then COMMAND=           | A shell command line alfe starts once detached, in the workdir, with alfe's standard streams. |
+| =--detached-timeout SECS=  | Bound of the whole detached phase.                                                            |
+| =--at-resume FORM=         | Evaluated once resumed, before the close contract (repeatable).                               |
+| =--session WORKDIR --post= | Client: post the =-x= forms; prints their request numbers.                                    |
+| =--session WORKDIR --result N [--wait SECS]= | Client: request N's output; exit 0 (OK / QUIT), 1 (FAIL), 75 (not done). |
+
+The plan is: start-up actions, =:detach=, the =--at-resume= forms, then the
+usual end (=:quit=, before an explicit =--quit=).
+
+** Detaching
+
+alfe sends =DETACH= on =control.txt= (a new control command). The runtime
+ends its loop, restores the session as =PREPARE-SHUTDOWN= does (log, search
+path) and puts the CAD's own functions back: =princ=, =print=, =prin1=,
+=prompt=, =terpri= (captured in =*ALFE-IO-NATIVES*= before any shadowing)
+and the vendor's =quit= / =exit= (=*AUTOLISP_VENDOR_QUIT*= / =-EXIT*=). alfe's
+own output funnels (=autolisp-emit-user-line= / =-out= / =-str=,
+=autolisp-log-err=) write to the CAD's console while =*ALFE-IO-DETACHED*= is
+set, so a function an =-l= file defined -- whose output calls the AutoCAD
+normaliser rewrote onto =autolisp-princ-to= & co. -- writes to the command
+line, not to the protocol. It then publishes =DETACHED N=, N the last
+request processed. run-common does not quit the host after a loop that
+detached.
+
+alfe then writes =WORKDIR/detached.txt=, one =KEY=VALUE= per line:
+=WORKDIR=, =PROTOCOL_DIR=, =STATUS_FILE=, =ALFE_PID=, =CAD_PID= (from the
+owned / attached process capture), =CAD_HWND= (from =cad-hwnd.txt=, written
+by the COM bridge; empty until it does), and starts the =--then= driver with
+the same values as =ALFE_WORKDIR=, =ALFE_PROTOCOL_DIR=, =ALFE_STATUS_FILE=,
+=ALFE_PID=, =ALFE_CAD_PID=, =ALFE_CAD_HWND=. alfe keeps its COM bridge: it
+needs it to close the instance.
+
+** Re-entering: =ALFE-SERVE= and =ALFE-RESUME=
+
+The runtime defines two commands:
+
+- =ALFE-SERVE= re-installs the protocol's I/O, evaluates the requests
+  waiting in =stdin.txt=, numbered on from N (=RUNNING N+1=, =DONE N+1
+  OK|FAIL|QUIT=), and detaches again (=DETACHED N'=). With nothing waiting
+  it returns at once. Each request it evaluates is recorded in
+  =protocol/results.txt=: =N OK|FAIL|QUIT OUT-START OUT-END ERR-START
+  ERR-END=, byte offsets of its output in =stdout.txt= / =stderr.txt= (a
+  re-entry never clears them). A request that fails leaves the session
+  detached and idle.
+- =ALFE-RESUME= re-enters for good: =RESUMED=, then =READY N=; alfe goes on
+  with the plan, its request counter taken from that =READY N=.
+
+Both are refused (a message on the command line, nothing else) when the
+session is not detached, or while a command or a dialog is active
+(=CMDACTIVE= bits 1, 2, 8). =CMDECHO= and =NOMUTT= are restored afterwards.
+
+** Waiting
+
+While detached alfe applies no heartbeat and no request timeout (nothing
+runs in the CAD between two =ALFE-SERVE=); the run watchdog's phase is
+=detached=, bounded by =--detached-timeout= plus 60 s. The phase ends on:
+
+| Event                                  | alfe                                                                                     |
+|----------------------------------------+------------------------------------------------------------------------------------------|
+| =RESUMED= / =READY N=                  | goes on: =--at-resume= forms, then the close contract                                    |
+| the driver exits                       | waits 10 s for =RESUMED= (a driver's last act is often ALFE-RESUME), then asks the CAD to run =ALFE-RESUME= (the backend's =*DETACHED-RESUME-FUNCTION*=) and waits 60 s; not resumed: the plan fails, the close contract runs |
+| =--detached-timeout= expires           | the same; the run is aborted (75)                                                        |
+| the CAD dies                           | the driver is stopped; exit 69, not a test failure                                       |
+
+A session left detached needs no =PREPARE-SHUTDOWN=: it restored itself
+when it detached. The run's exit status is alfe's own, or the driver's
+non-zero exit code when alfe's is 0.
+
+** The driver's client
+
+A driver posts without being alfe, either through the files -- write
+=stdin.txt= atomically (temp + rename) while the status is =DETACHED N=,
+launch =ALFE-SERVE=, read =results.txt= -- or through alfe:
+
+#+begin_example
+alfe --session WORKDIR --post -x "(my-check)"     ; prints N
+alfe --session WORKDIR --result N --wait 30       ; prints N's output
+#+end_example
+
+=--post= refuses (75) a session that is not detached or whose =stdin.txt=
+is still waiting for =ALFE-SERVE=.
+
+** Not done yet (Windows lanes)
+
+- making the CAD's main window visible and maximised and writing
+  =cad-hwnd.txt=, and =*DETACHED-RESUME-FUNCTION*= (=SendCommand
+  "ALFE-RESUME "= through the bridge, after cancelling an active command):
+  the bridge's wait loop takes only =close-owned.request= today;
+- the commands in documents created or opened while detached (AutoCAD's
+  per-document namespace) and the session state on the blackboard;
+- =ALFE-SERVE= adds an undo mark like any command;
+- measured on AutoCAD and BricsCAD: =CMDACTIVE= while a lisp command runs,
+  a modal dialog driven while detached, the native =princ= of =-l= code.
 
 * Exit status
 

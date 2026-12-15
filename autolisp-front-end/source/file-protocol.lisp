@@ -83,6 +83,8 @@
            ;; status polling
            #:+status-booting+
            #:+status-ready-prefix+
+           #:+status-detached-prefix+
+           #:+status-resumed+
            #:+status-running-prefix+
            #:+status-done-prefix+
            #:+status-stopping+
@@ -1882,6 +1884,11 @@ exactly as-checked-in."
   "Require restoration acknowledgement before closing a live CAD transport."
   (when (string= (or (read-current-status session) "") "STOPPED")
     ;; The runtime's legacy stop path also restores before publishing STOPPED.
+    (return-from prepare-cad-shutdown t))
+  (when (uiop:string-prefix-p +status-detached-prefix+
+                              (or (read-current-status session) ""))
+    ;; A session left detached (alfe-detached-mode) restored itself when it
+    ;; detached; no loop is there to acknowledge PREPARE-SHUTDOWN.
     (return-from prepare-cad-shutdown t))
   (send-control session :prepare-shutdown)
   (unless (wait-for-status session "RESTORED" :timeout timeout)

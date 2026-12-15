@@ -69,6 +69,18 @@
                                       ;     (READY), apart from --timeout
   (cad-exit         :quit)            ; A   --cad-exit {quit,kill}: how a CAD alfe
                                       ;     started ends after the run
+  ;; alfe --detached (alfe-detached-mode): free the CAD's GUI for a driver
+  (detached-p       nil)              ; A   --detached
+  (detached-then    nil)              ; A   --then COMMAND: the driver alfe starts
+  (detached-timeout nil)              ; A   --detached-timeout SECS
+  (at-resume        nil)              ; A   --at-resume FORM (repeatable): end
+                                      ;     actions, run once resumed
+  ;; alfe --session WORKDIR --post / --result N: a driver's client of a
+  ;; detached session's protocol
+  (session-dir      nil)              ; A   --session WORKDIR
+  (post-p           nil)              ; A   --post (the -x forms are posted)
+  (result-request   nil)              ; A   --result N
+  (result-wait      nil)              ; A   --wait SECS (with --result)
   (verbosity        :info)            ; AC  :debug / :verbose / :info / :warn
   (help-p           nil)              ; AC
   (version-p        nil)              ; AC

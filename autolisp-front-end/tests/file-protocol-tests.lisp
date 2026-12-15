@@ -3891,6 +3891,16 @@ idle would. The trigger is deleted once the command returned.")
                                 (alfe.protocol.file:read-current-status session)))
                    (is (search "42" (alfe.protocol.file:read-file-as-string
                                      stdout-path)))
+                   ;; Served cleanly, and recorded for `alfe --result 2'.
+                   (is (not (search "ERROR" (alfe.protocol.file:read-file-as-string
+                                             (alfe.protocol.file:protocol-session-stderr-path
+                                              session))))
+                       "the served request left an error")
+                   (let ((results (merge-pathnames "protocol/results.txt" workdir)))
+                     (is (probe-file results))
+                     (when (probe-file results)
+                       (is (uiop:string-prefix-p
+                            "2 OK " (alfe.protocol.file:read-file-as-string results)))))
                    ;; ALFE-SERVE with nothing waiting returns at once.
                    (is (%detached-trigger workdir "SERVE"))
                    (is (string= "DETACHED 2"

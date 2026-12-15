@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.0 / alfe 2.6.0 /
-read-autolisp 2.6.0). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.1 / alfe 2.6.1 /
+read-autolisp 2.6.1). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -359,6 +359,16 @@ vector's coordinate system, the displacement flag dropping the origins, and
 answers nil for a code naming no space -- it used to return the point
 unchanged; =textbox= widens the box by the oblique angle (51), as BricsCAD
 does.
+2.6.0 / 2.6.1: alfe =--detached= (COM automation): after the start-up
+actions alfe leaves the CAD's protocol loop without closing it, with the
+CAD's own =princ= / =prompt= / =quit= ... back, so that a GUI test driver can
+use its interface. alfe writes =WORKDIR/detached.txt= and starts the
+=--then= command; in the CAD, =ALFE-SERVE= evaluates the requests a driver
+posted (=alfe --session WORKDIR --post -x FORM=, read back with =--result
+N=) and frees the CAD again, =ALFE-RESUME= gives the session back to alfe,
+which runs the =--at-resume= forms and closes as usual; =--detached-timeout=
+bounds the phase. Not yet on the Windows lanes: the maximised window and
+alfe resuming through its COM bridge when the driver exits.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
