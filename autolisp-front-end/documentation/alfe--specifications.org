@@ -2199,8 +2199,8 @@ alfe sends =DETACH= on =control.txt= (a new control command). The runtime
 ends its loop, restores the session as =PREPARE-SHUTDOWN= does (log, search
 path) and puts the CAD's own functions back: =princ=, =print=, =prin1=,
 =prompt=, =terpri= (captured in =*ALFE-IO-NATIVES*= before any shadowing)
-and the vendor's =quit= / =exit= (=*AUTOLISP_VENDOR_QUIT*= / =-EXIT*=). alfe's
-own output funnels (=autolisp-emit-user-line= / =-out= / =-str=,
+and the vendor's =quit= / =exit= (=*AUTOLISP_VENDOR_QUIT*= and =*AUTOLISP_VENDOR_EXIT*=). alfe's
+own output funnels (=autolisp-emit-user-line=, =autolisp-emit-user-out=, =autolisp-emit-user-str=,
 =autolisp-log-err=) write to the CAD's console while =*ALFE-IO-DETACHED*= is
 set, so a function an =-l= file defined -- whose output calls the AutoCAD
 normaliser rewrote onto =autolisp-princ-to= & co. -- writes to the command
