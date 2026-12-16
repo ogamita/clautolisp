@@ -1,11 +1,18 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: alfe-detached-mode — launch the CAD, leave the server loop, wait unconnected until the CAD calls back
-#+STATUS: WIP
+#+STATUS: DONE
 #+PRIORITY: P1
 #+TYPE: feature
 #+DEPENDS: -
 #+BRANCH: feature-alfe-detached-mode
 #+DATE: 2026-12-15
+
+* Closed
+
+2026-12-16, alfe 2.6.8 (MR !608, release-2.6.8): every item of the What and
+the Tests below is implemented and measured on MS-Windows -- AutoCAD 2022,
+BricsCAD V25.2 fr_FR, V27.1.07 en_US and V27.1.05 fr_FR. macOS (no COM
+bridge: no SHOW, no RESUME by alfe) is deferred-alfe-detached-macos.issue.
 
 * Progress
 
