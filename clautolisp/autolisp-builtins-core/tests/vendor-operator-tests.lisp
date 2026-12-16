@@ -311,3 +311,38 @@ as a CL string."
     (is (string= "((-4.0 -2.0 0.0) (4.0 2.0 0.0))"
                  (box "((0 . \"ELLIPSE\") (100 . \"AcDbEntity\") (8 . \"0\") (100 . \"AcDbEllipse\") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (210 0.0 0.0 1.0) (40 . 0.5) (41 . 0.0) (42 . 6.28318530717959))"))))
   (is (string= "((1e+80 1e+80 1e+80) (-1e+80 -1e+80 -1e+80))" (%v27-print "(vle-getgeomextents nil)"))))
+
+(test text-first-point-follows-the-alignment-point-as-measured
+  ;; entmake-text-alignment-point: tj-probe / tj2-probe, AutoCAD 2022 and
+  ;; BricsCAD V25.2 / V27.1 (identical), 2026-12-16. "T" when the 10 / 11 the
+  ;; entity stores equal the products' within 1e-6.
+  (flet ((check (data expected-10 expected-11)
+           (%v27-print
+            (format nil "(progn (entmake '~A) (setq d (entget (entlast))) (and (equal (cdr (assoc 10 d)) '~A 1e-6) (equal (cdr (assoc 11 d)) '~A 1e-6)))"
+                    data expected-10 expected-11))))
+    (macrolet ((is-t (form) `(is (string= "T" ,form) "~A" ',form)))
+      (let ((base "(0 . \"TEXT\") (10 1.0 2.0 0.0) (11 5.0 5.0 0.0) (40 . 1.0) (1 . \"ABC\")"))
+        (flet ((text (extra) (format nil "(~A ~A)" base extra)))
+          (is-t (check (text "") "(1.0 2.0 0.0)" "(0.0 0.0 0.0)"))
+          (is-t (check (text "(72 . 1)") "(3.56480218281037 5.0 0.0)" "(5.0 5.0 0.0)"))
+          (is-t (check (text "(72 . 2)") "(2.12755798090041 5.0 0.0)" "(5.0 5.0 0.0)"))
+          (is-t (check (text "(73 . 1)") "(5.0 5.29604365620737 0.0)" "(5.0 5.0 0.0)"))
+          (is-t (check (text "(72 . 1) (73 . 2)") "(3.56480218281037 4.5 0.0)" "(5.0 5.0 0.0)"))
+          (is-t (check (text "(72 . 2) (73 . 3)") "(2.12755798090041 4.0 0.0)" "(5.0 5.0 0.0)"))
+          (is-t (check (text "(72 . 4) (73 . 3)") "(3.56480218281037 4.5 0.0)" "(5.0 5.0 0.0)"))
+          (is-t (check (text "(72 . 3)") "(1.0 2.0 0.0)" "(5.0 5.0 0.0)"))
+          (is-t (check (text "(72 . 5)") "(1.0 2.0 0.0)" "(5.0 5.0 0.0)"))
+          (is-t (check (text "(72 . 1) (50 . 1.5707963267949)") "(5.0 3.56480218281037 0.0)" "(5.0 5.0 0.0)"))
+          (is-t (check (text "(72 . 1) (41 . 2.0)") "(2.12960436562074 5.0 0.0)" "(5.0 5.0 0.0)"))
+          (is-t (check (text "(72 . 1) (51 . 0.5)") "(3.56480218281037 5.0 0.0)" "(5.0 5.0 0.0)"))
+          (is-t (check "((0 . \"TEXT\") (10 2.0 3.0 0.0) (40 . 1.0) (1 . \"ABC\") (72 . 1))"
+                       "(-1.43519781718963 0.0 0.0)" "(0.0 0.0 0.0)"))
+          (is-t (check "((0 . \"TEXT\") (10 1.0 2.0 0.0) (11 5.0 5.0 0.0) (40 . 1.0) (1 . \"\") (72 . 1))"
+                       "(5.0 5.0 0.0)" "(5.0 5.0 0.0)"))
+          ;; an ATTDEF aligns its tag, vertically by 74
+          (is-t (check "((0 . \"ATTDEF\") (10 1.0 2.0 0.0) (11 5.0 5.0 0.0) (40 . 1.0) (1 . \"ABC\") (3 . \"Prompt\") (2 . \"TAG\") (70 . 0) (72 . 1) (74 . 2))"
+                       "(3.56412005457026 4.5 0.0)" "(5.0 5.0 0.0)"))))
+      ;; ENTMOD follows the new string and the new 11, and ignores a new 10
+      (is-t (%v27-print "(progn (entmake '((0 . \"TEXT\") (10 0.0 0.0 0.0) (11 5.0 5.0 0.0) (40 . 1.0) (1 . \"ABC\") (72 . 1))) (setq e (entlast) d (entget e)) (entmod (subst '(1 . \"WWWW\") (assoc 1 d) d)) (setq a (cdr (assoc 10 (entget e))) d (entget e)) (entmod (subst '(11 20.0 20.0 0.0) (assoc 11 d) d)) (setq d (entget e)) (entmod (subst '(10 0.0 0.0 0.0) (assoc 10 d) d)) (and (equal a '(2.36289222373806 5.0 0.0) 1e-6) (equal (cdr (assoc 10 (entget e))) '(17.3628922237381 20.0 0.0) 1e-6)))"))
+      ;; the TEXT command, centered on 5,5
+      (is-t (%v27-print "(progn (command \"_.TEXT\" \"_J\" \"_C\" \"5,5\" \"1\" \"0\" \"ABC\") (equal (cdr (assoc 10 (entget (entlast)))) '(3.56480218281037 5.0 0.0) 1e-6))")))))

@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: entmake-text-alignment-point -- BricsCAD recomputes a justified TEXT's 10 from its 11
-#+STATUS: OPEN
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: divergence
 #+DEPENDS: -
@@ -27,7 +27,24 @@ advance width of "ABC" at height 1 in the template's Standard style
 
 clautolisp 2.4.105 keeps (0.0 0.0 0.0).
 
-* To do
+* Done
+
+2026-12-16, clautolisp 2.6.10 (tj-probe / tj2-probe on BricsCAD V25.2 fr_FR,
+V27.1.05 fr_FR and AutoCAD 2022 accoreconsole -- identical): ENTMAKE,
+ENTMOD and the TEXT command recompute 10 from 11 for every justification
+(the rule is in the spec, ENTMAKE Compatibility, and in entity-api.lisp,
+%normalise-text-alignment): L = min(0, ink left), R = max(advance, ink
+right); x: center / middle -(L+R)/2, right -R; y: bottom +0.29604 h (the
+font's descent, not the string's), middle -h/2, top -h; turned by 50, 51
+ignored; left / baseline stores 11 as (0 0 0); Aligned / Fit keep both; an
+ATTDEF aligns its tag and uses 74. The glyph metrics clautolisp already had
+give the products' numbers (within 1e-8). Test
+text-first-point-follows-the-alignment-point-as-measured.
+
+Left (SPEC-UNCERTAIN): an ATTRIB (taken as aligning its value), styles and
+fonts other than the templates' Standard (arial.ttf).
+
+* To do (original)
 
   1. On entmake / entmod of a TEXT (and ATTDEF / ATTRIB) whose 72 / 73 is
      not 0 / 0 (and not Aligned / Fit, which use both points), compute 10

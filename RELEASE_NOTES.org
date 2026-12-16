@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.9 / alfe 2.6.9 /
-read-autolisp 2.6.9). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.10 / alfe 2.6.10 /
+read-autolisp 2.6.10). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -377,6 +377,12 @@ detached (its handle in =detached.txt=), and when the driver exits without
 2.6.4: under COM automation on MS-Windows, alfe starts the BricsCAD =--cad=
 selects (=BricscadApp.AcadApplication.27.0= for V27); it used to start
 whichever version had registered last with COM.
+2.6.10: =entmake=, =entmod= and the TEXT command place a justified TEXT,
+ATTDEF or ATTRIB by its alignment point (group 11), as AutoCAD and BricsCAD
+do: its first point (group 10) is recomputed from 11, the string, the height,
+the width factor and the rotation -- a given 10 is ignored --; a
+left / baseline text stores 11 as (0 0 0), and Aligned / Fit keep both
+points. An ATTDEF aligns its tag. They used to keep the 10 given.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

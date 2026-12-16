@@ -734,6 +734,114 @@ such entity exists or it has been deleted."
        ;; object is entget-able on the vendors (%NON-ENTITY-VIEW).
        (%non-entity-view host handle ename applist)))))
 
+;;; --- where a justified TEXT's first point goes ---------------------------
+;;;
+;;; entmake-text-alignment-point: AutoCAD 2022 (accoreconsole) and BricsCAD
+;;; V25.2 / V27.1 (tj-probe / tj2-probe, 2026-12-16) agree to the last digit.
+;;; A TEXT, ATTDEF or ATTRIB is placed by its alignment point 11; ENTMAKE,
+;;; ENTMOD and the TEXT command recompute its first point 10 from it -- a
+;;; given 10 is ignored --:
+;;;   - left / baseline (72 0, 73 0): 10 kept, 11 stored as (0 0 0);
+;;;   - Aligned (72 3) and Fit (72 5): 10 and 11 kept as given;
+;;;   - otherwise 10 = 11 + the offset below, turned by the rotation 50 (the
+;;;     oblique angle 51 changes nothing). With L = min(0, ink left) and
+;;;     R = max(advance, ink right) -- the extent of the line --:
+;;;       x: center (72 1) and middle (72 4) -(L + R)/2, right (72 2) -R;
+;;;       y: bottom (73 1) +0.29604365620737 x height -- the Standard font's
+;;;          descent, the same for "ABC" and "Ag" --, middle (73 2, and 72 4
+;;;          whatever 73) -height/2, top (73 3) -height.
+;;;     The width factor 41 scales x, the height 40 both. No 11: (0 0 0).
+;;; An ATTDEF aligns its TAG (group 2), which is what it shows, and takes
+;;; its vertical justification from 74; an ATTRIB its value (group 1), 74
+;;; too (SPEC-UNCERTAIN: the ATTRIB was not measured). The extents are the
+;;; measured glyph metrics (TEXT-INK-BOX), which match the products' Standard
+;;; style (arial.ttf in the probed templates); other styles / fonts are not
+;;; known (SPEC-UNCERTAIN).
+
+(defparameter +text-standard-descent+ 0.29604365620737d0
+  "The Standard style font's descent below the baseline, per unit of text
+height: where a bottom-justified (73 1) TEXT's baseline sits above its
+alignment point. Measured, AutoCAD 2022 and BricsCAD V25 / V27.")
+
+(defun %pure-group (pure code)
+  "The value of group CODE in PURE: the LAST one when it is given twice, as
+the products take it ((40 . 1.0) then (40 . 2.0) aligns at height 2.0)."
+  (cdr (find-if (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) code)))
+                pure :from-end t)))
+
+(defun %pure-set-group (pure code value)
+  "PURE with group CODE's value set to VALUE, in place of the first CODE pair,
+else appended."
+  (if (find-if (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) code))) pure)
+      (let ((done nil))
+        (mapcar (lambda (pair)
+                  (if (and (not done) (consp pair) (group-code-equal-p (car pair) code))
+                      (progn (setf done t) (cons (car pair) value))
+                      pair))
+                pure))
+      (append pure (list (cons code value)))))
+
+(defun %text-first-point (kind-string hj vj string height width-factor rotation p11)
+  "The first point 10 of a justified text whose alignment point is P11 (see
+the section comment)."
+  (multiple-value-bind (x0 y0 x1 y1 advance)
+      (clautolisp.autolisp-runtime:text-ink-box
+       string height :width-factor width-factor :bricscad (eq (%current-product) :bricscad))
+    (declare (ignore y0 y1 kind-string))
+    (let* ((left (min 0d0 x0))
+           (right (max advance x1))
+           (dx (case hj ((1 4) (- (/ (+ left right) 2))) (2 (- right)) (t 0d0)))
+           (dy (if (eql hj 4)
+                   (- (/ height 2))
+                   (case vj
+                     (1 (* +text-standard-descent+ height))
+                     (2 (- (/ height 2)))
+                     (3 (- height))
+                     (t 0d0))))
+           (c (cos rotation)) (s (sin rotation)))
+      (list (+ (first p11) (- (* dx c) (* dy s)))
+            (+ (second p11) (+ (* dx s) (* dy c)))
+            (third p11)))))
+
+(defun %normalise-text-alignment (pure)
+  "PURE, a TEXT / ATTDEF / ATTRIB group list, with its 10 and 11 as the
+products store them (see the section comment); any other data unchanged."
+  (let ((type (%data-type-string pure)))
+    (if (not (member type '("TEXT" "ATTDEF" "ATTRIB") :test #'equalp))
+        pure
+        (flet ((num (code default)
+                 (let ((v (%pure-group pure code)))
+                   (if (realp v) (coerce v 'double-float) default)))
+               (int (code)
+                 (let ((v (%pure-group pure code))) (if (integerp v) v 0)))
+               (point (v)
+                 (if (and (consp v) (<= 2 (length v)) (every #'realp v))
+                     (list (coerce (first v) 'double-float)
+                           (coerce (second v) 'double-float)
+                           (coerce (or (third v) 0) 'double-float))
+                     (list 0d0 0d0 0d0)))
+               (text (code)
+                 (let ((v (%pure-group pure code)))
+                   (cond ((stringp v) v)
+                         ((typep v 'clautolisp.autolisp-runtime:autolisp-string)
+                          (clautolisp.autolisp-runtime:autolisp-string-value v))
+                         (t "")))))
+          (let ((hj (int 72))
+                (vj (int (if (equalp type "TEXT") 73 74))))
+            (cond
+              ((and (zerop hj) (zerop vj))
+               (if (%pure-group pure 11)
+                   (%pure-set-group pure 11 (list 0d0 0d0 0d0))
+                   pure))
+              ((member hj '(3 5)) pure)
+              (t
+               (let ((p11 (point (%pure-group pure 11))))
+                 (%pure-set-group
+                  (%pure-set-group pure 11 p11)
+                  10 (%text-first-point
+                      type hj vj (text (if (equalp type "ATTDEF") 2 1))
+                      (num 40 1d0) (num 41 1d0) (num 50 0d0) p11))))))))))
+
 (defun %normalise-entmade-arc-angles (pure operator-name)
   "AutoCAD stores an entmade ARC's 50/51 normalised into [0, 2pi) (measured
 by curve-geometry:probe:autocad:windows, 2026-10-08: (50 . -pi/4)
@@ -1516,8 +1624,9 @@ and bricscad additionally warn."
   (when (member operator-name '(entmake entmakex))
     (%vet-pointer-groups data operator-name))
   (setf clautolisp.autolisp-runtime:*entmake-failure-reason* nil)
-  (let* ((pure (%normalise-entmade-arc-angles
-                (al-data->pure data operator-name host) operator-name))
+  (let* ((pure (%normalise-text-alignment
+                (%normalise-entmade-arc-angles
+                 (al-data->pure data operator-name host) operator-name)))
          (drawing (cador-active-drawing host))
          (missing-markers (clautolisp.drawing:entity-dxf-missing-markers pure)))
     ;; An INSERT referencing an undefined block is rejected by both vendors
@@ -2038,6 +2147,8 @@ RECORD."
          (drawing (cador-active-drawing host)))
     (when (eq pure :reject)
       (return-from host-entmod nil))
+    ;; A justified TEXT's 10 follows its 11 and its string, as on ENTMAKE.
+    (setf pure (%normalise-text-alignment pure))
     ;; D3: entmod on a non-graphical object diverges — AutoCAD (normative)
     ;; no-ops, BricsCAD (deviant) applies. Apply the resolved policy first.
     (when (%entmod-target-nongraphical-p host handle)

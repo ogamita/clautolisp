@@ -703,7 +703,7 @@ the shared blocker.
 | libredwg-empty-dwg-write-invalid   | BLOCKED  | libredwg-upstream bug (minimal repro filed) |
 | entmake-symbol-table-records       | PARTIAL | table-record creation from AutoLISP; 2.4.90 routes LAYER/LTYPE/STYLE/VPORT/DIMSTYLE/UCS/VIEW/APPID records to their table; 2.4.97 BricsCAD-measured (no marker, ERRNO, LAYER defaults); 2.4.101 every kind's defaults and views, APPID needs 70, bare BLOCK_RECORD refused (ERRNO 510); 2.4.103 VPORT fixed defaults and BricsCAD views, DIMSTYLE 105; left: AutoCAD, VPORT 348 / *Active 361 |
 | deferred-ucs-command               | DEFERRED | NEW 2026-12-15: the UCS command is a no-op; BricsCAD's _O/_Z/_W change UCSORG/UCSXDIR/UCSYDIR. Needs command point input converted from the UCS first. [[file:deferred-ucs-command.issue][deferred-ucs-command]] |
-| entmake-text-alignment-point       | OPEN     | NEW 2026-12-15: BricsCAD recomputes a justified TEXT's 10 from 11 on entmake; clautolisp keeps the given 10. [[file:entmake-text-alignment-point.issue][entmake-text-alignment-point]] |
+| entmake-text-alignment-point       | DONE     | FERME 2026-12-16 (2.6.10) : ENTMAKE / ENTMOD / commande TEXT recalculent 10 depuis 11 pour toute justification, comme AutoCAD 2022 et BricsCAD V25 / V27 (identiques) ; ATTDEF aligne son etiquette (74). [[file:../closed/entmake-text-alignment-point.issue][entmake-text-alignment-point]] |
 | entity-family-annotation           | DEFERRED | schms-parity 1.6.6 |
 | entity-family-hatch-image-boundary | DEFERRED | schms-parity 1.6.6 |
 | entity-family-3d-solids            | DEFERRED | schms-parity 1.6.6 |
