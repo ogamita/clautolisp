@@ -77,9 +77,23 @@ RESTORED, owned=created quit-error=0. BricsCAD: exit 0. AutoCAD: the run
 then stayed ~10 h in its teardown -- pfenny slept overnight -- until alfe's
 watchdog ended it (75); nothing of the mode itself.
 
-LEFT:
-- a modal dialog opened by a served command and driven while detached, and
-  ALFE-SERVE refused while another command waits for input (not measured);
+MEASURED the last three cases (AutoCAD 2022 and BricsCAD V25.2 fr_FR,
+2026-12-16; see the spec, Detached mode, Measured):
+- undo: one U after LINE + ALFE-SERVE undoes the LINE -- ALFE-SERVE leaves
+  no undo group U meets first; CMDECHO / NOMUTT unchanged;
+- a modal dialog (alert) in a served request: RUNNING N while open, closed
+  by a WM_CLOSE to the CAD's #32770 window, then DONE N OK, detached again;
+- ALFE-SERVE while LINE waits for a point: BricsCAD takes the text as LINE's
+  input (ALFE-SERVE not run, LINE not cancelled, the request waits; ESC ESC
+  then ALFE-SERVE serve it); AutoCAD blocks every COM client while a command
+  waits for input -- a driver sends such commands from a separate process;
+  alfe's RESUME (ESC ESC, ALFE-RESUME) ended the waiting LINE and resumed.
+- Found and fixed (2.6.7): on MS-Windows SBCL starts the --then string
+  through cmd.exe; stopping only that left a driver blocked in a COM call
+  running as an orphan. The whole process tree is now ended (taskkill /T).
+
+LEFT: nothing of the issue's What and Tests, except BricsCAD V27 en_US on
+that host (its start is held by a Crash Report dialog).
 - section 7: the commands in every document (AutoCAD per-document
   namespace), the session state on the blackboard;
 - the undo mark ALFE-SERVE leaves like any command;

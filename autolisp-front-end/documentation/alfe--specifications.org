@@ -2320,10 +2320,31 @@ AutoCAD 2022 launched (the driver's =ALFE-RESUME=). =SendCommand= of
 (BricsCAD 0.3-0.8 s; AutoCAD 1.1 s / 3.0 s): it does not wait for the
 resumed session. =CMDACTIVE= is 0 inside a request =ALFE-SERVE= evaluates.
 
+Also measured (AutoCAD 2022, BricsCAD V25.2 fr_FR, 2026-12-16):
+
+- Undo: after a LINE, an =ALFE-SERVE= of a request that does not touch the
+  drawing, then one =U=: =U= undoes the LINE on both, so =ALFE-SERVE= leaves
+  no undo group an application's =U= would meet first; =CMDECHO= and
+  =NOMUTT= are unchanged.
+- A modal dialog opened by a served request (=alert=): the status stays
+  =RUNNING N= while it is open; the driver finds it (a =#32770= window of
+  the CAD's process: "BricsCAD", "Message AutoCAD") and closes it -- a
+  =WM_CLOSE= posted, no keyboard --; the request then ends =DONE N OK= and
+  the session detaches again. The =SendCommand= that launched =ALFE-SERVE=
+  returns only once that command has ended.
+- =ALFE-SERVE= while another command waits for input (=LINE= waiting for a
+  point): on BricsCAD the text goes to =LINE= as its input -- =ALFE-SERVE=
+  does not run, =LINE= is not cancelled, the request waits --; two escapes,
+  then =ALFE-SERVE=, serve it. On AutoCAD a COM client is blocked while a
+  command waits for input: the =SendCommand= that started it does not
+  return, and so does any later call (=GetVariable= included) from any
+  client. A driver therefore sends a command that may wait for input from a
+  process of its own, and keeps its own process for the files and
+  =alfe --session=. alfe's own =RESUME= (two escapes, then =ALFE-RESUME=)
+  ended such a waiting =LINE= and resumed the session.
+
 ** Not done yet
 
-- a modal dialog opened by a served command and driven while detached;
-  =ALFE-SERVE= launched while another command waits for input;
 - the commands in documents created or opened while detached (AutoCAD's
   per-document namespace) and the session state on the blackboard;
 - =ALFE-SERVE= adds an undo mark like any command;

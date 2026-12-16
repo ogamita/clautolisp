@@ -1484,6 +1484,21 @@ FINISH-DETACHED-DRIVER waits for it after the close contract.")
 (defparameter *detached-driver-finish-seconds* 30
   "Seconds alfe waits, after the close contract, for a driver still running.")
 
+(defun stop-detached-driver (driver)
+  "End the --then DRIVER and everything it started. On MS-Windows SBCL starts a
+string command through cmd.exe, so the process alfe holds is cmd.exe: ending
+only it left the driver (a PowerShell blocked in a COM call, measured) running
+as an orphan -- the whole tree goes (taskkill /T /F). Never signals."
+  (ignore-errors
+   (if (windows-p)
+       (let ((pid (uiop:process-info-pid driver)))
+         (when pid
+           (uiop:run-program (format nil "taskkill /T /F /PID ~D" pid)
+                             :ignore-error-status t :output nil :error-output nil)))
+       (uiop:terminate-process driver :urgent t)))
+  (ignore-errors (uiop:wait-process driver))
+  nil)
+
 (defun finish-detached-driver ()
   "After the close contract: wait for a --then driver still running, then stop
 it; record its exit code when it exited by itself. Never signals."
@@ -1497,8 +1512,7 @@ it; record its exit code when it exited by itself. Never signals."
        (if (uiop:process-alive-p driver)
            (progn
              (alfe.logging:log-warn "detached: the driver is still running after the close; stopping it")
-             (uiop:terminate-process driver :urgent t)
-             (uiop:wait-process driver))
+             (stop-detached-driver driver))
            (setf *detached-driver-exit-code* (uiop:wait-process driver)))))
     nil))
 
@@ -1670,9 +1684,7 @@ the CAD's READY N once resumed (NIL otherwise)."
             ;; Possibly inside SendCommand "ALFE-RESUME ": finished after the
             ;; close contract (FINISH-DETACHED-DRIVER).
             (setf *detached-driver-process* driver)
-            (progn
-              (ignore-errors (uiop:terminate-process driver :urgent t))
-              (ignore-errors (uiop:wait-process driver))))))
+            (stop-detached-driver driver))))
     (setf *detached-outcome* outcome)
     (if (eq outcome :cad-died)
         (values outcome nil)
