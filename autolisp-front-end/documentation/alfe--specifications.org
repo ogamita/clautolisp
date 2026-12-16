@@ -882,6 +882,15 @@ COM mode is selected by =--backend launch= / =--backend attach= (and
 | =auto=    | Try to attach an instance; launch a new one otherwise.               |
 | =off=     | Disable COM; switch to =batch= mode.                                 |
 
+A BricsCAD to attach to should have been started with a drawing (or a
+template) on its command line, =bricscad.exe "C:\...\drawing.dwg"=:
+started bare, V27 stops on its start page (fr_FR: a =[Start]= tab, no
+document) or on its template / drawing selection window (V27.1.07 en_US,
+pjb 2026-12-16). With no document open the bridge counts the CAD as ready
+and opens the job drawing (alfe 2.6.5); a selection window, modal, holds
+it until somebody answers it. alfe's own launches always give one: batch
+passes the template with =/b=, COM's =CreateObject= starts with a drawing.
+
 LAUNCH IS THE DEFAULT (alfe-cad-launch-new-by-default, pjb 2026-10-23):
 a batch run, CI above all, must not work inside a CAD somebody else has
 open, nor beside another instance; attaching is asked for explicitly. An

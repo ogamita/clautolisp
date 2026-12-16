@@ -1,0 +1,47 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-alfe-detached-macos -- alfe --detached with BricsCAD on macOS (no COM bridge)
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: alfe-detached-mode
+#+BRANCH: -
+
+deferred-alfe-detached-macos -- alfe --detached with BricsCAD on macOS
+=====================================================================
+
+Deferred from alfe-detached-mode (alfe 2.6.x), 2026-12-16, at pjb's request.
+
+* State
+
+=--detached= is implemented and measured on MS-Windows (AutoCAD 2022,
+BricsCAD V25.2 and V27.1, launched and attached) -- see the alfe
+specification, /Detached mode/. Its CAD side (DETACH, ALFE-SERVE,
+ALFE-RESUME, the every-document loader, protocol/status.txt as the shared
+state) is plain AutoLISP and file protocol: it does not depend on the OS.
+
+On macOS BricsCAD is driven by AppleScript (=--mode automation=, the
+launcher exits once the CAD is started); there is no COM bridge that stays
+alive with the CAD. So, on macOS:
+
+- *SHOW*: nothing makes the window visible / maximised, and =cad-hwnd.txt=
+  (=CAD_HWND= in =detached.txt=) stays empty -- *DETACHED-SHOW-FUNCTION* is
+  NIL there;
+- *RESUME by alfe*: when the =--then= driver exits without =ALFE-RESUME=,
+  or =--detached-timeout= expires, *DETACHED-RESUME-FUNCTION* is NIL: the
+  session is left detached (=:not-resumed= / =:timeout=), the =--at-resume=
+  forms do not run, the plan fails, and the close contract runs on a
+  session that restored itself when it detached.
+
+Nothing of it has been run on thalassa (BricsCAD V26, macOS).
+
+* To do
+
+1. Measure =--detached= on thalassa (BricsCAD V26): DETACH, a driver
+   launching ALFE-SERVE / ALFE-RESUME (osascript, or keystrokes from a
+   driver), the every-document loader, the close.
+2. SHOW on macOS: activate and zoom the BricsCAD window (AppleScript
+   =activate= / System Events), and a window identifier for the driver.
+3. RESUME by alfe on macOS: run ALFE-RESUME in the CAD without COM --
+   AppleScript (=do script= / System Events keystrokes "ALFE-RESUME" +
+   return, after escapes), from alfe's process.
+4. Tests: the Windows lanes' scenarios on the macOS lane.

@@ -99,9 +99,9 @@ point V27 blocks every COM client, like AutoCAD and unlike V25; alfe's
 RESUME ended it and closed cleanly, and the stuck driver's whole process
 tree was stopped (2.6.7).
 
-LEFT: nothing of the issue's What and Tests on MS-Windows. Not measured:
-macOS (BricsCAD automation through AppleScript has no COM bridge: no SHOW,
-no RESUME by alfe).
+LEFT: nothing of the issue's What and Tests on MS-Windows. macOS (BricsCAD
+automation through AppleScript has no COM bridge: no SHOW, no RESUME by
+alfe) is deferred-alfe-detached-macos.issue.
 - section 7: the commands in every document (AutoCAD per-document
   namespace), the session state on the blackboard;
 - the undo mark ALFE-SERVE leaves like any command;
