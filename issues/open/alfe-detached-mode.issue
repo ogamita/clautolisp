@@ -68,10 +68,16 @@ clautolisp engine sharing only the workdir (another document's namespace):
 it serves a request numbered on, with its own variables, and the first one
 then resumes from that number.
 
+MEASURED section 7 on AutoCAD 2022 and BricsCAD V25.2 fr_FR (launched):
+both give each document its own namespace; a document created by
+Documents.Add while detached has ALFE-SERVE / ALFE-RESUME; a request served
+there returns (doc2 Dessin2.dwg nil) -- its own variables -- numbered on;
+ALFE-RESUME from it resumes there ((end Dessin2.dwg) from --at-resume);
+RESTORED, owned=created quit-error=0. BricsCAD: exit 0. AutoCAD: the run
+then stayed ~10 h in its teardown -- pfenny slept overnight -- until alfe's
+watchdog ended it (75); nothing of the mode itself.
+
 LEFT:
-- section 7 measured on AutoCAD 2022 and BricsCAD (a document created by
-  Documents.Add while detached, ALFE-SERVE and ALFE-RESUME there): the run
-  was cut by the ssh tunnel;
 - a modal dialog opened by a served command and driven while detached, and
   ALFE-SERVE refused while another command waits for input (not measured);
 - section 7: the commands in every document (AutoCAD per-document

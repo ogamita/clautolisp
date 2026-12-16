@@ -2258,6 +2258,13 @@ creates and opens documents while the session is detached. So:
   document's variables; =ALFE-RESUME= may be launched from any document,
   the resumed loop then running there.
 
+Measured (AutoCAD 2022 and BricsCAD V25.2 fr_FR, MS-Windows, 2026-12-15/16):
+both give each document its own namespace. A document the driver created
+with =Documents.Add= while detached has both commands; a request served
+there sees its own variables (=(boundp 'x)= is nil for the first document's
+=x=) and is numbered on; =ALFE-RESUME= launched there resumes the session in
+it (the =--at-resume= form runs in that drawing); then the usual close.
+
 ** Waiting
 
 While detached alfe applies no heartbeat and no request timeout (nothing
