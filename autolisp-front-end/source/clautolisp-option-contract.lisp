@@ -58,6 +58,17 @@
     ("--list-situations"    :front-end "printed by alfe")
     ("--list-hosts"         :front-end "printed by alfe")
     ("--list-cad-programs"  :front-end "printed by alfe")
+    ;; alfe-detached-mode: frees a CAD's GUI; refused by alfe (usage error)
+    ;; under --clautolisp, before either variant starts
+    ("--detached"           :front-end "a usage error: no CAD GUI to free")
+    ("--then"               :front-end "only with --detached")
+    ("--detached-timeout"   :front-end "only with --detached")
+    ("--at-resume"          :front-end "only with --detached")
+    ;; a driver's client of a detached session's files: no engine at all
+    ("--session"            :front-end "client of a detached session, no engine")
+    ("--post"               :front-end "client of a detached session, no engine")
+    ("--result"             :front-end "client of a detached session, no engine")
+    ("--wait"               :front-end "client of a detached session, no engine")
     ("--probe-gui"          :front-end "printed by alfe: the desktop's availability for CAD automation")
     ("--list-plugins"       :front-end "printed by alfe")
     ("--compile-plugin"     :front-end "alfe compiles the plug-in")

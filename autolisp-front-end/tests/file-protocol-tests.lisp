@@ -3804,3 +3804,221 @@ guarded by DBMOD."
             (is (search "(getvar \"DBMOD\")" boot))
             (is (search "(command \"_.QUIT\" \"_N\")" boot))))
       (delete-workdir workdir))))
+
+;;; --- alfe-detached-mode: DETACH, ALFE-SERVE, ALFE-RESUME, hosted ----------
+
+(defparameter *detached-test-driver-lsp*
+  "(defun drv-loop (/ f line go)
+  (setq go T)
+  (while go
+    (setq f (open drv-trigger \"r\"))
+    (if f
+      (progn
+        (setq line (read-line f))
+        (close f)
+        (cond
+          ((= line \"SERVE\") (c:alfe-serve))
+          ((= line \"RESUME\") (c:alfe-resume) (setq go nil))
+          ((= line \"PRINC\") (tf))
+          ((= line \"EXIT\") (setq go nil)))
+        (vl-file-delete drv-trigger))
+      (autolisp-protocol-yield))))
+(drv-loop)
+"
+  "A stand-in for the GUI driver: once the session is detached it waits for
+WORKDIR/trigger.txt and runs the command it names, as a driver launching
+ALFE-SERVE / ALFE-RESUME (or the application's own code) when the CAD is
+idle would. The trigger is deleted once the command returned.")
+
+(defun %detached-trigger (workdir word &key (timeout 30))
+  "Ask the stand-in driver to run WORD and wait until it has."
+  (let ((path (merge-pathnames "trigger.txt" workdir)))
+    (alfe.protocol.file:write-atomic-file path word)
+    (loop repeat (* 20 timeout)
+          while (probe-file path)
+          do (sleep 0.05))
+    (not (probe-file path))))
+
+(defun %run-detached-hosted-scenario (assume-no-rest-p)
+  (let ((binary (clautolisp-engine-binary)))
+    (if (not binary)
+        (is (null (clautolisp-engine-binary))
+            "clautolisp-sbcl not present; hosted detached test skipped.")
+        (let ((workdir (make-test-workdir "hosted-detached"))
+              (engine nil))
+          (unwind-protect
+               (multiple-value-bind (session path)
+                   (emit-run-common-with-real-runtime
+                    workdir :assume-no-rest-p assume-no-rest-p)
+                 (let ((driver (merge-pathnames "driver.lsp" workdir))
+                       (console (merge-pathnames "engine-console.txt" workdir))
+                       (stdout-path (alfe.protocol.file:protocol-session-stdout-path
+                                     session)))
+                   (alfe.protocol.file:write-atomic-file
+                    driver *detached-test-driver-lsp*)
+                   (set-environment-variable "TRUSTEDPATHS"
+                                             (trustedpaths-spec workdir))
+                   (setf engine (uiop:launch-program
+                                 (list binary "-norc" "-q"
+                                       "-l" (namestring path)
+                                       "-x" (format nil "(setq drv-trigger ~S)"
+                                                    (namestring
+                                                     (merge-pathnames "trigger.txt"
+                                                                      workdir)))
+                                       "-l" (namestring driver))
+                                 :output (namestring console)
+                                 :if-output-exists :supersede
+                                 :error-output nil))
+                   (is (alfe.protocol.file:wait-for-status-prefix
+                        session "READY" :timeout 60))
+                   ;; A start-up action defines a function that prints.
+                   (alfe.protocol.file:send-stdin
+                    session "(defun tf () (princ \"native-zz\") (terpri) (princ))")
+                   (is (alfe.protocol.file:wait-for-status-prefix
+                        session "DONE 1" :timeout 30))
+                   ;; DETACH: the loop ends, DETACHED 1.
+                   (alfe.protocol.file:send-control session :detach)
+                   (is (alfe.protocol.file:wait-for-status
+                        session "DETACHED 1" :timeout 30))
+                   ;; Called while detached, that function writes to the
+                   ;; CAD's console, not to the protocol.
+                   (is (%detached-trigger workdir "PRINC"))
+                   ;; ALFE-SERVE evaluates what waits in stdin.txt, numbered
+                   ;; on from 1, and detaches again.
+                   (alfe.protocol.file:send-stdin session "(princ (+ 40 2))")
+                   (is (%detached-trigger workdir "SERVE"))
+                   (is (string= "DETACHED 2"
+                                (alfe.protocol.file:read-current-status session)))
+                   (is (search "42" (alfe.protocol.file:read-file-as-string
+                                     stdout-path)))
+                   ;; Served cleanly, and recorded for `alfe --result 2'.
+                   (is (not (search "ERROR" (alfe.protocol.file:read-file-as-string
+                                             (alfe.protocol.file:protocol-session-stderr-path
+                                              session))))
+                       "the served request left an error")
+                   (let ((results (merge-pathnames "protocol/results.txt" workdir)))
+                     (is (probe-file results))
+                     (when (probe-file results)
+                       (is (uiop:string-prefix-p
+                            "2 OK " (alfe.protocol.file:read-file-as-string results)))))
+                   ;; ALFE-SERVE with nothing waiting returns at once.
+                   (is (%detached-trigger workdir "SERVE"))
+                   (is (string= "DETACHED 2"
+                                (alfe.protocol.file:read-current-status session)))
+                   ;; ALFE-RESUME: READY 2, then alfe drives it as before.
+                   (alfe.protocol.file:write-atomic-file
+                    (merge-pathnames "trigger.txt" workdir) "RESUME")
+                   (is (alfe.protocol.file:wait-for-status
+                        session "READY 2" :timeout 30))
+                   (alfe.protocol.file:send-stdin session "(princ (* 6 7 10))")
+                   (multiple-value-bind (ok elapsed last)
+                       (alfe.protocol.file:wait-for-status-prefix
+                        session "DONE 3" :timeout 30)
+                     (declare (ignore elapsed))
+                     (is (not (null ok)))
+                     (is (search "OK" last)))
+                   (is (alfe.protocol.file::prepare-cad-shutdown session :timeout 30))
+                   (let ((wire (alfe.protocol.file:read-file-as-string stdout-path)))
+                     (is (search "420" wire))
+                     (is (not (search "native-zz" wire))
+                         "a function called while detached wrote to the protocol: ~S"
+                         wire))
+                   (ignore-errors (uiop:wait-process engine))
+                   (setf engine nil)
+                   (is (search "native-zz"
+                               (alfe.protocol.file:read-file-as-string console)))))
+            (when engine
+              (ignore-errors (uiop:terminate-process engine :urgent t))
+              (ignore-errors (uiop:wait-process engine)))
+            (delete-workdir workdir))))))
+
+(test protocol-detach-serve-resume-hosted
+  "alfe-detached-mode, with a real AutoLISP engine (BricsCAD's shadow path):
+DETACH ends the loop on DETACHED N with the CAD's own output back;
+ALFE-SERVE evaluates the waiting requests and detaches again; with nothing
+waiting it returns at once; ALFE-RESUME re-enters for good (READY N) and the
+usual close contract ends it."
+  (%run-detached-hosted-scenario nil))
+
+(test protocol-detach-serve-resume-hosted-no-rest
+  "As protocol-detach-serve-resume-hosted, on AutoCAD's shadow path (no
+&rest): the normaliser rewrote the output calls of the function defined
+before detaching, and they still reach the CAD's console while detached."
+  (%run-detached-hosted-scenario t))
+
+(test protocol-detached-session-reaches-every-document
+  "alfe-detached-mode, section 7, with real AutoLISP engines: once the session
+detached, protocol/alfe-every-document.lsp loads run-common.lsp as a secondary
+load into a document without the runtime (here a second engine, sharing only
+the workdir, as two documents share only the files); there ALFE-SERVE serves a
+request numbered on from the shared status, and the first document's
+ALFE-RESUME then goes on from that number."
+  (let ((binary (clautolisp-engine-binary)))
+    (if (not binary)
+        (is (null (clautolisp-engine-binary))
+            "clautolisp-sbcl not present; hosted every-document test skipped.")
+        (let ((workdir (make-test-workdir "hosted-every-document"))
+              (engine1 nil)
+              (engine2 nil))
+          (unwind-protect
+               (multiple-value-bind (session path)
+                   (emit-run-common-with-real-runtime workdir)
+                 (let ((driver (merge-pathnames "driver.lsp" workdir))
+                       (stub (merge-pathnames "protocol/alfe-every-document.lsp" workdir))
+                       (console2 (merge-pathnames "engine2-console.txt" workdir))
+                       (trigger2 (merge-pathnames "trigger2.txt" workdir)))
+                   (alfe.protocol.file:write-atomic-file driver *detached-test-driver-lsp*)
+                   (set-environment-variable "TRUSTEDPATHS" (trustedpaths-spec workdir))
+                   (setf engine1 (uiop:launch-program
+                                  (list binary "-norc" "-q"
+                                        "-l" (namestring path)
+                                        "-x" (format nil "(setq drv-trigger ~S)"
+                                                     (namestring (merge-pathnames "trigger.txt" workdir)))
+                                        "-l" (namestring driver))
+                                  :output nil :error-output nil))
+                   (is (alfe.protocol.file:wait-for-status-prefix session "READY" :timeout 60))
+                   (alfe.protocol.file:send-stdin session "(setq x 10)")
+                   (is (alfe.protocol.file:wait-for-status-prefix session "DONE 1" :timeout 30))
+                   (alfe.protocol.file:send-control session :detach)
+                   (is (alfe.protocol.file:wait-for-status session "DETACHED 1" :timeout 30))
+                   ;; The every-document loader, written once detached.
+                   (loop repeat 50 until (probe-file stub) do (sleep 0.1))
+                   (is (probe-file stub))
+                   (when (probe-file stub)
+                     (is (search "(setq *ALFE-SECONDARY-LOAD* T)"
+                                 (alfe.protocol.file:read-file-as-string stub))))
+                   ;; "Another document": only the loader, then the driver.
+                   (setf engine2 (uiop:launch-program
+                                  (list binary "-norc" "-q"
+                                        "-l" (namestring stub)
+                                        "-x" (format nil "(setq drv-trigger ~S)"
+                                                     (namestring trigger2))
+                                        "-l" (namestring driver))
+                                  :output (namestring console2)
+                                  :if-output-exists :supersede
+                                  :error-output nil))
+                   (sleep 3)
+                   (alfe.protocol.file:send-stdin session "(princ (list \"doc2\" (boundp 'x)))")
+                   (alfe.protocol.file:write-atomic-file trigger2 "SERVE")
+                   (is (alfe.protocol.file:wait-for-status session "DETACHED 2" :timeout 60))
+                   (let ((wire (alfe.protocol.file:read-file-as-string
+                                (alfe.protocol.file:protocol-session-stdout-path session))))
+                     ;; Evaluated in the second document: X is the first one's.
+                     (is (search "(doc2 nil)" wire) "stdout: ~S" wire))
+                   (is (search "2 OK " (alfe.protocol.file:read-file-as-string
+                                        (merge-pathnames "protocol/results.txt" workdir))))
+                   (alfe.protocol.file:write-atomic-file trigger2 "EXIT")
+                   ;; The first document resumes, numbering on from 2.
+                   (alfe.protocol.file:write-atomic-file
+                    (merge-pathnames "trigger.txt" workdir) "RESUME")
+                   (is (alfe.protocol.file:wait-for-status session "READY 2" :timeout 30))
+                   (alfe.protocol.file:send-stdin session "(princ (* 6 7 x))")
+                   (is (alfe.protocol.file:wait-for-status-prefix session "DONE 3" :timeout 30))
+                   (is (alfe.protocol.file::prepare-cad-shutdown session :timeout 30))
+                   (is (search "420" (alfe.protocol.file:read-file-as-string
+                                      (alfe.protocol.file:protocol-session-stdout-path session))))))
+            (dolist (engine (list engine1 engine2))
+              (when engine
+                (ignore-errors (uiop:terminate-process engine :urgent t))
+                (ignore-errors (uiop:wait-process engine))))
+            (delete-workdir workdir))))))

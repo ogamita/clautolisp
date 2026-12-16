@@ -1999,6 +1999,13 @@ unwind-protect that reaps the engine when it does not get there."
 (defmethod eval-plan ((session autocad-session) plan)
   (session-state-set session :running)
   (let* ((explicit-timeout (session-request-timeout session))
+         ;; --detached (alfe-detached-mode): the COM bridge shows the window
+         ;; and runs ALFE-RESUME when the driver did not.
+         (com-p (and (windows-p) (eq (autocad-session-variant session) :automation)))
+         (alfe.backend.cad-common:*detached-show-function*
+           (and com-p #'alfe.backend.cad-common:com-detached-show))
+         (alfe.backend.cad-common:*detached-resume-function*
+           (and com-p #'alfe.backend.cad-common:com-detached-resume))
          (result (drive-protocol-actions
                   (autocad-session-protocol-session session) plan
                   ;; -l sources re-encoded for AutoCAD's LISPSYS (cp1252).
@@ -2012,6 +2019,10 @@ unwind-protect that reaps the engine when it does not get there."
                   :defer-shutdown-p (and (windows-p)
                                          (eq (autocad-session-variant session)
                                              :automation))
+                  ;; --detached (alfe-detached-mode): in batch mode run.scr
+                  ;; quits as soon as the loop returns.
+                  :detach-refusal (unless (eq (autocad-session-variant session) :automation)
+                                    "--detached needs the automation mode: in batch mode the CAD's script quits as soon as the protocol loop is left.")
                   :process-info (autocad-session-process-info session))))
     (session-state-set session
                        (ecase (alfe.backend:eval-result-status result)

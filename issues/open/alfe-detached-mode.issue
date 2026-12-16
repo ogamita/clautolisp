@@ -1,11 +1,111 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: alfe-detached-mode — launch the CAD, leave the server loop, wait unconnected until the CAD calls back
-#+STATUS: NEXT
+#+STATUS: WIP
 #+PRIORITY: P1
 #+TYPE: feature
 #+DEPENDS: -
 #+BRANCH: feature-alfe-detached-mode
 #+DATE: 2026-12-15
+
+* Progress
+
+2026-12-15, alfe 2.6.x on branch feature-alfe-detached-mode. Names fixed
+(spec, /Detached mode/): control =DETACH=, statuses =DETACHED N= and
+=RESUMED=, commands =ALFE-SERVE= / =ALFE-RESUME=, options =--then=,
+=--detached-timeout=, =--at-resume FORM= (repeatable), client
+=--session WORKDIR --post -x FORM= / =--result N [--wait SECS]=, hand-over
+=WORKDIR/detached.txt= and =ALFE_*= variables, =protocol/results.txt=.
+
+DONE, tested on a clautolisp engine hosting the real runtime (both shadow
+paths, BricsCAD's and AutoCAD's) with a stand-in GUI driver:
+- sections 1, 2 (except the window and the HWND), 3, 4, 5, 6 of the What
+  below: detach with the CAD's own I/O back (=-l= code included), ALFE-SERVE
+  round trips numbered on, ALFE-SERVE with nothing waiting, ALFE-RESUME then
+  the end actions and the close contract, a driver exiting without RESUME,
+  the detached timeout, the exit statuses (driver's code, 69 when the CAD
+  dies);
+- usage errors: batch mode, =-i=, a non-CAD backend, the client options.
+
+MEASURED on pfenny (Windows, COM automation), alfe 2.6.3 / 2.6.4:
+- BricsCAD V25.2 fr_FR, both endings, exit 0: DETACHED, detached.txt with
+  CAD_PID and CAD_HWND, the window maximised (SHOW), two ALFE-SERVE round
+  trips launched by SendCommand from the driver's own process (0.5-0.8 s
+  each; --post / --result), an empty ALFE-SERVE, then ALFE-RESUME by the
+  driver (SendCommand returns in 0.3-0.6 s: it does NOT block until the
+  resumed session ends) or, the driver gone without it, by the bridge's
+  RESUME; the --at-resume form, RESTORED, owned=created quit-error=0.
+- CMDACTIVE is 0 inside a request ALFE-SERVE evaluates (a lisp command).
+- Found and fixed: the backends bound the two specials through symbols of
+  their own packages (no effect); the bridge died reading an empty
+  status.txt and compared lines read with their CR LF (SHOW never matched;
+  the attached-CAD STOPPED test never could -- pre-existing); the BricsCAD
+  bridge created the unversioned ProgID, i.e. whatever version registered
+  last (CurVer 25.0), whatever --cad chose: it now creates
+  BricscadApp.AcadApplication.<major>.0 (en_US and fr_FR of one version
+  share it).
+- BricsCAD V27.1 en_US could not be measured: it starts on a modal "Crash
+  Report" dialog (an earlier crash), never quiescent; alfe ended its start
+  as designed (69, the created CAD ended). COM's BricscadApp...27.0 starts
+  that en_US install, so V27 fr_FR was measured ATTACHED instead:
+- BricsCAD V27.1 fr_FR, attached (--backend attach --attach-pid), driver
+  gone without ALFE-RESUME, resumed by the bridge: exit 0, same round trips;
+  owned=attached, closed-documents=1 (only the run's drawing), released.
+  Found and fixed (2.6.5, pre-existing): attached to a BricsCAD on its
+  start page (no document), the bridge waited for a quiescence that never
+  comes (IsQuiescent stays false with no document) and failed the start;
+  no document now counts as ready, the job drawing being opened next.
+- AutoCAD 2022, launched: exit 0, same round trips, the window maximised;
+  SendCommand "ALFE-SERVE " returns in 1.1 s, "ALFE-RESUME " in 3.0 s;
+  CMDACTIVE 0 in a served request; owned=created quit-error=0.
+
+Section 7 (2.6.6): the session's state is protocol/status.txt (DETACHED N),
+shared by every document and process -- the blackboard holds only a
+once-per-session flag; at the first detach the runtime writes
+protocol/alfe-every-document.lsp and vl-load-all's it: in a document
+without the runtime it loads run-common.lsp as a SECONDARY load (no loop,
+no plug-in prelude / epilogue, alfe-adopt-detached). Tested with a second
+clautolisp engine sharing only the workdir (another document's namespace):
+it serves a request numbered on, with its own variables, and the first one
+then resumes from that number.
+
+MEASURED section 7 on AutoCAD 2022 and BricsCAD V25.2 fr_FR (launched):
+both give each document its own namespace; a document created by
+Documents.Add while detached has ALFE-SERVE / ALFE-RESUME; a request served
+there returns (doc2 Dessin2.dwg nil) -- its own variables -- numbered on;
+ALFE-RESUME from it resumes there ((end Dessin2.dwg) from --at-resume);
+RESTORED, owned=created quit-error=0. BricsCAD: exit 0. AutoCAD: the run
+then stayed ~10 h in its teardown -- pfenny slept overnight -- until alfe's
+watchdog ended it (75); nothing of the mode itself.
+
+MEASURED the last three cases (AutoCAD 2022 and BricsCAD V25.2 fr_FR,
+2026-12-16; see the spec, Detached mode, Measured):
+- undo: one U after LINE + ALFE-SERVE undoes the LINE -- ALFE-SERVE leaves
+  no undo group U meets first; CMDECHO / NOMUTT unchanged;
+- a modal dialog (alert) in a served request: RUNNING N while open, closed
+  by a WM_CLOSE to the CAD's #32770 window, then DONE N OK, detached again;
+- ALFE-SERVE while LINE waits for a point: BricsCAD takes the text as LINE's
+  input (ALFE-SERVE not run, LINE not cancelled, the request waits; ESC ESC
+  then ALFE-SERVE serve it); AutoCAD blocks every COM client while a command
+  waits for input -- a driver sends such commands from a separate process;
+  alfe's RESUME (ESC ESC, ALFE-RESUME) ended the waiting LINE and resumed.
+- Found and fixed (2.6.7): on MS-Windows SBCL starts the --then string
+  through cmd.exe; stopping only that left a driver blocked in a COM call
+  running as an orphan. The whole process tree is now ended (taskkill /T).
+
+MEASURED BricsCAD V27 (2026-12-16): V27.1.07 en_US launched (no Crash
+Report any more) and V27.1.05 fr_FR attached -- undo and the modal dialog
+as on V25, a new document's own namespace (exit 0); while LINE waits for a
+point V27 blocks every COM client, like AutoCAD and unlike V25; alfe's
+RESUME ended it and closed cleanly, and the stuck driver's whole process
+tree was stopped (2.6.7).
+
+LEFT: nothing of the issue's What and Tests on MS-Windows. macOS (BricsCAD
+automation through AppleScript has no COM bridge: no SHOW, no RESUME by
+alfe) is deferred-alfe-detached-macos.issue.
+- section 7: the commands in every document (AutoCAD per-document
+  namespace), the session state on the blackboard;
+- the undo mark ALFE-SERVE leaves like any command;
+- the Windows tests of the Tests section (AutoCAD and BricsCAD).
 
 * Why
 

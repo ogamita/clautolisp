@@ -57,6 +57,12 @@
            #:*bootstrap-lsp-fallback-paths*
            ;; protocol-driven eval-plan
            #:drive-protocol-actions
+           #:*detached-resume-function*
+           #:*detached-show-function*
+           #:finish-detached-driver
+           #:com-detached-show
+           #:com-detached-resume
+           #:run-session-client
            ;; launcher liveness during the READY wait
            #:launcher-exit-code
            #:launcher-alive-or-clean-p
@@ -1401,6 +1407,413 @@ the child launch only; explicit launch environment overrides take precedence."
           (%call-with-environment environment #'launch)
           (launch)))))
 
+;;; --- detached mode (alfe-detached-mode) --------------------------------
+;;;
+;;; The :DETACH action of a --detached plan: the runtime leaves its server
+;;; loop (DETACH -> "DETACHED N") with the CAD's own I/O back, alfe writes
+;;; WORKDIR/detached.txt and starts the --then driver, then waits -- without
+;;; heartbeat or request timeouts, nothing runs in the CAD between two
+;;; ALFE-SERVE -- for one of:
+;;;   RESUMED / READY N   the CAD's ALFE-RESUME: the plan goes on;
+;;;   the driver exits    alfe asks the CAD to resume (*DETACHED-RESUME-
+;;;                       FUNCTION*, the backend's way to run ALFE-RESUME),
+;;;                       then the plan goes on, or the run ends;
+;;;   --detached-timeout  the same, the run's status a timeout;
+;;;   the CAD dies        the driver is stopped, the run fails.
+
+(defvar *detached-resume-function* nil
+  "NIL, or a function of the protocol session that makes the CAD run
+ALFE-RESUME (a COM backend's SendCommand). Bound by the backend's EVAL-PLAN.")
+
+;;; The COM bridge's command channel (*owned-com-wait-vbs*): one verb in
+;;; WORKDIR/bridge-command.request, the answer in bridge-command.result.
+
+(defun com-bridge-command (workdir verb &key (timeout 20))
+  "Ask the run's COM bridge for VERB (\"SHOW\" or \"RESUME\"); return its
+answer as (KEY . VALUE) pairs, or NIL when it did not answer within TIMEOUT."
+  (let ((request (merge-pathnames "bridge-command.request" workdir))
+        (result (merge-pathnames "bridge-command.result" workdir)))
+    (when (probe-file result) (ignore-errors (delete-file result)))
+    (alfe.protocol.file:write-atomic-file request verb)
+    (loop repeat (* 10 timeout)
+          when (probe-file result)
+            do (let ((pairs (loop for line in (uiop:split-string
+                                               (alfe.protocol.file:read-file-as-string result)
+                                               :separator '(#\Newline #\Return))
+                                  for eq = (position #\= line)
+                                  when eq collect (cons (subseq line 0 eq)
+                                                        (subseq line (1+ eq))))))
+                 (ignore-errors (delete-file result))
+                 (return pairs))
+          do (sleep 0.1))))
+
+(defun com-detached-show (protocol-session)
+  "SHOW through the bridge, and WORKDIR/cad-hwnd.txt from its answer."
+  (let* ((workdir (alfe.protocol.file:protocol-session-workdir protocol-session))
+         (answer (com-bridge-command workdir "SHOW"))
+         (hwnd (cdr (assoc "hwnd" answer :test #'string=))))
+    (if (null answer)
+        (alfe.logging:log-warn "detached: the COM bridge did not answer SHOW")
+        (unless (equal "0" (cdr (assoc "error" answer :test #'string=)))
+          (alfe.logging:log-warn "detached: the CAD's window could not be maximised (error ~A)"
+                                 (cdr (assoc "error" answer :test #'string=)))))
+    (when (and hwnd (string/= hwnd "0"))
+      (alfe.protocol.file:write-atomic-file (merge-pathnames "cad-hwnd.txt" workdir)
+                                            (format nil "~A~%" hwnd)))
+    answer))
+
+(defun com-detached-resume (protocol-session)
+  "RESUME through the bridge: the CAD runs ALFE-RESUME."
+  (com-bridge-command (alfe.protocol.file:protocol-session-workdir protocol-session)
+                      "RESUME"))
+
+(defvar *detached-show-function* nil
+  "NIL, or a function of the protocol session that shows the CAD's main window
+(visible, maximised) once detached and records its handle (cad-hwnd.txt).
+Bound by the backend's EVAL-PLAN.")
+
+(defvar *detached-driver-exit-code* nil
+  "The --then driver's exit code, once it has exited; NIL otherwise. The run's
+exit status combines it with alfe's own (see ALFE.CLI::RUN-PLAN).")
+
+(defvar *detached-driver-process* nil
+  "The --then driver still running when the session resumed: it may be inside
+SendCommand \"ALFE-RESUME \", which only returns once the resumed session ends.
+FINISH-DETACHED-DRIVER waits for it after the close contract.")
+
+(defparameter *detached-driver-finish-seconds* 30
+  "Seconds alfe waits, after the close contract, for a driver still running.")
+
+(defun stop-detached-driver (driver)
+  "End the --then DRIVER and everything it started. On MS-Windows SBCL starts a
+string command through cmd.exe, so the process alfe holds is cmd.exe: ending
+only it left the driver (a PowerShell blocked in a COM call, measured) running
+as an orphan -- the whole tree goes (taskkill /T /F). Never signals."
+  (ignore-errors
+   (if (windows-p)
+       (let ((pid (uiop:process-info-pid driver)))
+         (when pid
+           (uiop:run-program (format nil "taskkill /T /F /PID ~D" pid)
+                             :ignore-error-status t :output nil :error-output nil)))
+       (uiop:terminate-process driver :urgent t)))
+  (ignore-errors (uiop:wait-process driver))
+  nil)
+
+(defun finish-detached-driver ()
+  "After the close contract: wait for a --then driver still running, then stop
+it; record its exit code when it exited by itself. Never signals."
+  (let ((driver *detached-driver-process*))
+    (setf *detached-driver-process* nil)
+    (when driver
+      (ignore-errors
+       (loop repeat (* 10 *detached-driver-finish-seconds*)
+             while (uiop:process-alive-p driver)
+             do (sleep 0.1))
+       (if (uiop:process-alive-p driver)
+           (progn
+             (alfe.logging:log-warn "detached: the driver is still running after the close; stopping it")
+             (stop-detached-driver driver))
+           (setf *detached-driver-exit-code* (uiop:wait-process driver)))))
+    nil))
+
+(defvar *detached-outcome* nil
+  "How the last detached phase ended: :RESUMED, :DRIVER-EXITED (resumed by
+alfe), :TIMEOUT, :CAD-DIED or :NOT-RESUMED.")
+
+(defparameter *detached-resume-grace* 60
+  "Seconds alfe waits for RESUMED after asking the CAD to resume.")
+
+(defparameter *detached-poll-seconds* 0.25)
+
+(defparameter *detached-driver-exit-grace* 10
+  "Seconds alfe still waits for RESUMED once the --then driver has exited,
+before resuming the session itself: the driver may have launched ALFE-RESUME
+just before exiting.")
+
+(defun detached-handover-pairs (protocol-session)
+  "The (KEY . VALUE) pairs of WORKDIR/detached.txt, also given to the --then
+driver as ALFE_<KEY> environment variables. A value alfe does not know is
+NIL (written empty)."
+  (let* ((workdir (alfe.protocol.file:protocol-session-workdir protocol-session))
+         (status (alfe.protocol.file:protocol-session-status-path protocol-session))
+         (pid-file (find-if #'probe-file
+                            (list (merge-pathnames "owned-cad-process.json.pid" workdir)
+                                  (merge-pathnames "attached-cad-process.json.pid" workdir)
+                                  (merge-pathnames "launched-cad-pid.txt" workdir)
+                                  (merge-pathnames "attached-cad-pid.txt" workdir))))
+         (hwnd-file (merge-pathnames "cad-hwnd.txt" workdir)))
+    (flet ((first-line (path)
+             (and path (probe-file path)
+                  (let ((text (string-trim '(#\Space #\Tab #\Return #\Newline)
+                                           (alfe.protocol.file:read-file-as-string path))))
+                    (and (plusp (length text))
+                         (subseq text 0 (or (position #\Newline text) (length text))))))))
+      (list (cons "WORKDIR" (namestring workdir))
+            (cons "PROTOCOL_DIR" (namestring (uiop:pathname-directory-pathname status)))
+            (cons "STATUS_FILE" (namestring status))
+            (cons "ALFE_PID" (princ-to-string (alfe-process-id)))
+            (cons "CAD_PID" (first-line pid-file))
+            (cons "CAD_HWND" (first-line hwnd-file))))))
+
+(defun alfe-process-id ()
+  (alfe.workdir::current-pid))
+
+(defun write-detached-handover (protocol-session)
+  "Write WORKDIR/detached.txt, one KEY=VALUE per line. Returns its path."
+  (let ((path (merge-pathnames
+               "detached.txt"
+               (alfe.protocol.file:protocol-session-workdir protocol-session))))
+    (alfe.protocol.file:write-atomic-file
+     path
+     (format nil "~:{~A=~A~%~}"
+             (mapcar (lambda (pair) (list (car pair) (or (cdr pair) "")))
+                     (detached-handover-pairs protocol-session))))
+    path))
+
+(defun start-detached-driver (command protocol-session)
+  "Start the --then COMMAND (a shell command line) in the workdir, its
+environment carrying the hand-over values as ALFE_<KEY>; its standard
+streams are alfe's. Returns the process-info."
+  (let ((workdir (alfe.protocol.file:protocol-session-workdir protocol-session)))
+    (%call-with-environment
+     (mapcar (lambda (pair)
+               (cons (if (string= (car pair) "ALFE_PID")
+                         "ALFE_PID"
+                         (concatenate 'string "ALFE_" (car pair)))
+                     (cdr pair)))
+             (detached-handover-pairs protocol-session))
+     (lambda ()
+       (uiop:launch-program command
+                            :directory workdir
+                            :input :interactive
+                            :output :interactive
+                            :error-output :interactive)))))
+
+(defun %detached-resumed-status-p (status)
+  (and status
+       (or (string= status alfe.protocol.file:+status-resumed+)
+           (uiop:string-prefix-p alfe.protocol.file:+status-ready-prefix+ status))))
+
+(defun %await-detached-resume (protocol-session seconds alive-p)
+  "Wait up to SECONDS for RESUMED / READY N. T when it came."
+  (let ((deadline (+ (get-internal-real-time)
+                     (* seconds internal-time-units-per-second))))
+    (loop
+      (when (%detached-resumed-status-p
+             (alfe.protocol.file:read-current-status protocol-session))
+        (return t))
+      (when (or (> (get-internal-real-time) deadline)
+                (and alive-p (not (funcall alive-p))))
+        (return nil))
+      (sleep *detached-poll-seconds*))))
+
+(defun run-detached-phase (protocol-session payload &key alive-p detach-refusal
+                                                       (ack-timeout *cad-stop-ack-timeout*))
+  "Detach the CAD's session, start the driver, wait for the end of the
+detached phase (see the section comment). Returns (VALUES OUTCOME
+REQUEST-COUNTER): OUTCOME as *DETACHED-OUTCOME*, REQUEST-COUNTER the N of
+the CAD's READY N once resumed (NIL otherwise)."
+  (when detach-refusal
+    (error 'backend-bootstrap-error
+           :backend :cad :phase :detach :code :detached-unsupported
+           :message detach-refusal))
+  (setf *detached-driver-exit-code* nil
+        *detached-outcome* nil)
+  (alfe.protocol.file:send-control protocol-session :detach)
+  (unless (alfe.protocol.file:wait-for-status-prefix
+           protocol-session alfe.protocol.file:+status-detached-prefix+
+           :timeout ack-timeout :alive-p alive-p)
+    (error 'backend-protocol-error
+           :backend :file-protocol :phase :detach :code :detach-not-acknowledged
+           :message "The CAD did not acknowledge DETACH."))
+  (when *detached-show-function*
+    (funcall *detached-show-function* protocol-session))
+  (let* ((handover (write-detached-handover protocol-session))
+         (then (getf payload :then))
+         (timeout (getf payload :timeout))
+         (driver (and then (start-detached-driver then protocol-session)))
+         (deadline (and timeout (+ (get-internal-real-time)
+                                   (* timeout internal-time-units-per-second))))
+         (outcome nil))
+    (alfe.logging:log-info "detached: the CAD is free for the GUI driver; hand-over in ~A"
+                           (namestring handover))
+    (alfe.backend:watchdog-phase :detached
+                                 (and timeout (+ timeout *detached-resume-grace*)))
+    (unwind-protect
+         (progn
+           (loop
+             (let ((status (alfe.protocol.file:read-current-status protocol-session)))
+               (cond
+                 ((%detached-resumed-status-p status)
+                  (setf outcome :resumed)
+                  (return))
+                 ((and alive-p (not (funcall alive-p)))
+                  (setf outcome :cad-died)
+                  (return))
+                 ((and driver (not (uiop:process-alive-p driver)))
+                  (setf *detached-driver-exit-code* (uiop:wait-process driver)
+                        driver nil
+                        ;; A driver's last act is often to launch
+                        ;; ALFE-RESUME and exit: give the CAD a moment.
+                        outcome (if (%await-detached-resume
+                                     protocol-session *detached-driver-exit-grace*
+                                     alive-p)
+                                    :resumed
+                                    :driver-exited))
+                  (return))
+                 ((and deadline (> (get-internal-real-time) deadline))
+                  (setf outcome :timeout)
+                  (return))))
+             (sleep *detached-poll-seconds*))
+           ;; Driver gone or time out: alfe resumes the session itself.
+           (when (member outcome '(:driver-exited :timeout))
+             (alfe.logging:log-info "detached: ~A; resuming the session"
+                                    (if (eq outcome :timeout)
+                                        "--detached-timeout expired"
+                                        "the driver exited without ALFE-RESUME"))
+             (unless (and *detached-resume-function*
+                          (progn (funcall *detached-resume-function* protocol-session)
+                                 (%await-detached-resume protocol-session
+                                                         *detached-resume-grace*
+                                                         alive-p)))
+               (setf outcome (if (eq outcome :timeout) :timeout :not-resumed))
+               (setf *detached-outcome* outcome)
+               (return-from run-detached-phase (values outcome nil)))))
+      (when (and driver (uiop:process-alive-p driver))
+        (if (eq outcome :resumed)
+            ;; Possibly inside SendCommand "ALFE-RESUME ": finished after the
+            ;; close contract (FINISH-DETACHED-DRIVER).
+            (setf *detached-driver-process* driver)
+            (stop-detached-driver driver))))
+    (setf *detached-outcome* outcome)
+    (if (eq outcome :cad-died)
+        (values outcome nil)
+        ;; RESUMED is followed by READY N at once: the counter goes on from N.
+        (progn
+          (alfe.protocol.file:wait-for-status-prefix
+           protocol-session alfe.protocol.file:+status-ready-prefix+
+           :timeout ack-timeout :alive-p alive-p)
+          (alfe.backend:watchdog-phase :eval nil)
+          (values outcome
+                  (parse-trailing-positive-integer
+                   (alfe.protocol.file:read-current-status protocol-session)))))))
+
+;;; --- the driver's client of a detached session ----------------------------
+;;;
+;;; alfe --session WORKDIR --post -x FORM   posts FORM into protocol/stdin.txt
+;;;                                         and prints its request number N;
+;;; alfe --session WORKDIR --result N [--wait SECS]
+;;;                                         prints request N's output once the
+;;;                                         CAD's ALFE-SERVE evaluated it.
+;;; No CAD and no backend: only the session's protocol files.
+
+(defun %session-protocol-file (session-dir name)
+  (merge-pathnames (concatenate 'string "protocol/" name)
+                   (uiop:ensure-directory-pathname session-dir)))
+
+(defun %session-status (session-dir)
+  (let ((path (%session-protocol-file session-dir "status.txt")))
+    (and (probe-file path)
+         (let ((lines (remove "" (uiop:split-string
+                                  (alfe.protocol.file:read-file-as-string path)
+                                  :separator '(#\Newline #\Return))
+                              :test #'string=)))
+           (car (last lines))))))
+
+(defun %status-request-number (status)
+  "N in \"DETACHED N\", \"READY N\", \"RUNNING N\", \"DONE N ...\"; NIL otherwise."
+  (let ((words (remove "" (uiop:split-string (or status "")) :test #'string=)))
+    (and (second words)
+         (parse-integer (second words) :junk-allowed t))))
+
+(defun %read-octet-range (path start end)
+  (with-open-file (in path :element-type '(unsigned-byte 8) :if-does-not-exist nil)
+    (if (null in)
+        (make-array 0 :element-type '(unsigned-byte 8))
+        (let* ((end (min end (file-length in)))
+               (start (min start end))
+               (octets (make-array (- end start) :element-type '(unsigned-byte 8))))
+          (file-position in start)
+          (read-sequence octets in)
+          octets))))
+
+(defun %serve-result-line (session-dir request)
+  "The (WORD OUT-START OUT-END ERR-START ERR-END) protocol/results.txt
+records for REQUEST, or NIL."
+  (let ((path (%session-protocol-file session-dir "results.txt")))
+    (when (probe-file path)
+      (dolist (line (uiop:split-string (alfe.protocol.file:read-file-as-string path)
+                                       :separator '(#\Newline #\Return)))
+        (let ((words (remove "" (uiop:split-string line) :test #'string=)))
+          (when (and (= 6 (length words))
+                     (eql request (parse-integer (first words) :junk-allowed t)))
+            (return (cons (second words)
+                          (mapcar (lambda (w) (or (parse-integer w :junk-allowed t) 0))
+                                  (cddr words))))))))))
+
+(defun %session-post (session-dir forms)
+  (let ((status (%session-status session-dir))
+        (stdin (%session-protocol-file session-dir "stdin.txt")))
+    (cond
+      ((null forms)
+       (error 'clautolisp.autolisp-cli:cli-usage-error :option "--post"
+              :message "--post needs the forms to post, as -x FORM."))
+      ((null status)
+       (format *error-output* "~&alfe: no protocol session in ~A~%" session-dir)
+       clautolisp.sysexits:+ex-noinput+)
+      ((not (uiop:string-prefix-p alfe.protocol.file:+status-detached-prefix+ status))
+       (format *error-output* "~&alfe: the session is not detached (status ~A)~%" status)
+       clautolisp.sysexits:+ex-tempfail+)
+      ((probe-file stdin)
+       (format *error-output* "~&alfe: a request is already waiting for ALFE-SERVE~%")
+       clautolisp.sysexits:+ex-tempfail+)
+      (t
+       (alfe.protocol.file:write-atomic-file
+        stdin (format nil "~{~A~%~}" forms))
+       (let ((next (1+ (or (%status-request-number status) 0))))
+         (loop for n from next repeat (length forms)
+               do (format t "~D~%" n)))
+       (finish-output)
+       clautolisp.sysexits:+ex-ok+))))
+
+(defun %session-result (session-dir request wait)
+  (let ((deadline (+ (get-internal-real-time)
+                     (* (or wait 0) internal-time-units-per-second))))
+    (loop
+      (let ((record (%serve-result-line session-dir request)))
+        (when record
+          (destructuring-bind (word out-start out-end err-start err-end) record
+            (flet ((emit (name start end stream)
+                     (write-string
+                      (babel:octets-to-string
+                       (%read-octet-range (%session-protocol-file session-dir name)
+                                          start end)
+                       :encoding :utf-8 :errorp nil)
+                      stream)
+                     (finish-output stream)))
+              (emit "stdout.txt" out-start out-end *standard-output*)
+              (emit "stderr.txt" err-start err-end *error-output*))
+            (return (if (string= word "FAIL")
+                        clautolisp.sysexits:+exit-autolisp-error+
+                        clautolisp.sysexits:+ex-ok+))))
+        (when (> (get-internal-real-time) deadline)
+          (format *error-output* "~&alfe: request ~D is not done~@[ after ~D s~]~%"
+                  request wait)
+          (return clautolisp.sysexits:+ex-tempfail+))
+        (sleep 0.2)))))
+
+(defun run-session-client (options)
+  "alfe --session WORKDIR --post / --result N: the exit status."
+  (let ((session-dir (clautolisp.autolisp-cli:cli-options-session-dir options)))
+    (if (clautolisp.autolisp-cli:cli-options-post-p options)
+        (%session-post session-dir
+                       (loop for action in (clautolisp.autolisp-cli:cli-options-actions options)
+                             when (eq (alfe.backend:action-kind action) :eval)
+                               collect (alfe.backend:action-payload action)))
+        (%session-result session-dir
+                         (clautolisp.autolisp-cli:cli-options-result-request options)
+                         (clautolisp.autolisp-cli:cli-options-result-wait options)))))
+
 (defun drive-protocol-actions (protocol-session plan
                                &key
                                  (request-timeout 30)
@@ -1409,6 +1822,7 @@ the child launch only; explicit launch environment overrides take precedence."
                                  (alive-fn nil)
                                  (shutdown-timeout *cad-stop-ack-timeout*)
                                  (defer-shutdown-p nil)
+                                 (detach-refusal nil)
                                  (input-stream  *standard-input*)
                                  (output-stream *standard-output*)
                                  (error-stream  *error-output*)
@@ -1724,6 +2138,20 @@ shows the error on stderr and the prompt comes back."
                    (car *interactive-quit-tokens*))
            (finish-output output-stream)
            (interactive-loop))
+          (:detach
+           ;; --detached (alfe-detached-mode). The --at-resume actions that
+           ;; follow run once resumed; a session not resumed ends the plan.
+           (multiple-value-bind (outcome counter)
+               (run-detached-phase protocol-session
+                                   (alfe.backend:action-payload action)
+                                   :alive-p alive-p
+                                   :detach-refusal detach-refusal)
+             (case outcome
+               ((:resumed :driver-exited)
+                (when counter (setf request-counter counter))
+                (drain-live))
+               (:timeout (setf status :aborted))
+               (t (setf status :failed)))))
           (:quit
            (unless defer-shutdown-p
            (alfe.protocol.file:send-control protocol-session :shutdown)
@@ -2629,6 +3057,12 @@ lifeHelper = fso.BuildPath(lifeRoot, \"owned-cad-process.ps1\")
 lifeIdentity = fso.BuildPath(lifeRoot, \"owned-cad-process.json\")
 lifeRequest = fso.BuildPath(lifeRoot, \"close-owned.request\")
 lifeResult = fso.BuildPath(lifeRoot, \"close-owned.result\")
+' alfe --detached (alfe-detached-mode): one verb per bridge-command.request,
+' answered in bridge-command.result -- SHOW (the main window visible and
+' maximised, its handle) and RESUME (the CAD runs ALFE-RESUME).
+Dim lifeCmdRequest, lifeCmdResult, lifeVerb, lifeCmdError, lifeCmdDoc
+lifeCmdRequest = fso.BuildPath(lifeRoot, \"bridge-command.request\")
+lifeCmdResult = fso.BuildPath(lifeRoot, \"bridge-command.result\")
 lifeAlfePid = CLng(\"0${ALFE_PID}\")
 ' Captured as soon as the CAD answers, BEFORE the waits that can outlast the
 ' READY timeout (AutoCAD's WaitQuiescent): a start that fails there must still
@@ -2654,8 +3088,10 @@ End If
 ' The load below enters the file protocol loop; retain APP while it runs.
 ")
 (defparameter *owned-com-wait-vbs*
-  "Do
+  "VBSDebug \"wait loop: retaining the CAD\"
+Do
   If fso.FileExists(lifeRequest) Then
+    VBSDebug \"wait loop: close requested\"
     lifeCode = 0
 ${PLUGIN_BEFORE_CLOSE}
     If created Then
@@ -2716,10 +3152,73 @@ ${PLUGIN_BEFORE_CLOSE}
     fso.MoveFile lifeResult & \".tmp\", lifeResult
     WScript.Quit 0
   End If
-  If fso.FileExists(statusFile) Then
-    Set lifeStream = fso.OpenTextFile(statusFile, 1)
-    lifeCode = Trim(lifeStream.ReadAll)
+  If fso.FileExists(lifeCmdRequest) Then
+    lifeVerb = \"\"
+    On Error Resume Next
+    Set lifeStream = fso.OpenTextFile(lifeCmdRequest, 1)
+    If Not lifeStream.AtEndOfStream Then lifeVerb = UCase(Trim(Replace(Replace(lifeStream.ReadAll, vbCr, \"\"), vbLf, \"\")))
     lifeStream.Close
+    fso.DeleteFile lifeCmdRequest
+    Err.Clear
+    On Error GoTo 0
+    VBSDebug \"wait loop: command \" & lifeVerb
+    lifeCmdError = 0
+    If lifeVerb = \"SHOW\" Then
+      On Error Resume Next
+      Err.Clear
+      app.Visible = True
+      app.WindowState = 3
+      lifeCmdError = Err.Number
+      Err.Clear
+      If lifeHandle = 0 Then lifeHandle = OwnedWindowHandle(app)
+      On Error GoTo 0
+    ElseIf lifeVerb <> \"RESUME\" Then
+      lifeCmdError = -1
+    End If
+    ' Answered BEFORE RESUME's SendCommand, which may only return once the
+    ' resumed session has ended: alfe waits for RESUMED, not for this file.
+    Set lifeStream = fso.CreateTextFile(lifeCmdResult & \".tmp\", True)
+    lifeStream.WriteLine \"verb=\" & lifeVerb
+    lifeStream.WriteLine \"error=\" & CStr(lifeCmdError)
+    lifeStream.WriteLine \"hwnd=\" & CStr(lifeHandle)
+    lifeStream.WriteLine \"end=1\"
+    lifeStream.Close
+    fso.MoveFile lifeCmdResult & \".tmp\", lifeCmdResult
+    If lifeVerb = \"RESUME\" Then
+      ' Two escapes end an active command; then ALFE-RESUME in the document
+      ' the run loaded into, else in the active one.
+      On Error Resume Next
+      Err.Clear
+      Set lifeCmdDoc = doc
+      lifeCmdDoc.SendCommand Chr(27) & Chr(27)
+      Err.Clear
+      lifeCmdDoc.SendCommand \"ALFE-RESUME \"
+      If Err.Number <> 0 Then
+        AppendLine errFile, \"BRIDGE: RESUME in the run's document failed (\" & Err.Number & \" \" & Err.Description & \"); trying the active one\"
+        Err.Clear
+        Set lifeCmdDoc = app.ActiveDocument
+        lifeCmdDoc.SendCommand Chr(27) & Chr(27)
+        Err.Clear
+        lifeCmdDoc.SendCommand \"ALFE-RESUME \"
+      End If
+      If Err.Number <> 0 Then AppendLine errFile, \"ERROR COM bridge: RESUME failed (\" & Err.Number & \" \" & Err.Description & \")\"
+      Err.Clear
+      Set lifeCmdDoc = Nothing
+      On Error GoTo 0
+    End If
+  End If
+  If fso.FileExists(statusFile) Then
+    ' The runtime truncates, then writes status.txt: an empty file, or one
+    ' being replaced, must not end the bridge with \"Input past end of file\".
+    lifeCode = \"\"
+    On Error Resume Next
+    Set lifeStream = fso.OpenTextFile(statusFile, 1)
+    If Err.Number = 0 Then
+      If Not lifeStream.AtEndOfStream Then lifeCode = Trim(Replace(Replace(lifeStream.ReadAll, vbCr, \"\"), vbLf, \"\"))
+      lifeStream.Close
+    End If
+    Err.Clear
+    On Error GoTo 0
     If lifeCode = \"STOPPED\" And Not created Then
       lifeClosed = CloseRunDocuments()
       On Error Resume Next
@@ -2834,6 +3333,23 @@ Function OwnedComIsReady(a, secs)
       OwnedComIsReady = True
       VBSDebug \"COM application quiescent after \" & Round(Timer - started, 1) & \" s\"
       Exit Function
+    End If
+    ' No document at all (BricsCAD V27 on its start page, attached to):
+    ' never quiescent there, measured -- the job drawing opened next is what
+    ' gives it one. A refused read is not taken for zero.
+    If problem = 0 Then
+      On Error Resume Next
+      Err.Clear
+      If a.Documents.Count = 0 Then
+        If Err.Number = 0 Then
+          On Error GoTo 0
+          OwnedComIsReady = True
+          VBSDebug \"COM application has no document after \" & Round(Timer - started, 1) & \" s: ready to open one\"
+          Exit Function
+        End If
+      End If
+      Err.Clear
+      On Error GoTo 0
     End If
     If Now >= deadline Then Exit Do
     ' Busy for a minute: look now, while the CAD is surely still there.

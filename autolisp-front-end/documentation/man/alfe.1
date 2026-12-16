@@ -319,6 +319,32 @@ asked to stop and quits by itself. \fIkill\fR: once the results are recorded it
 is killed at once, without quitting, for a CAD whose own exit crashes; the
 drawing is not saved. A CAD alfe attached to is only released.
 .TP
+.B \-\-detached
+COM automation only. After the start-up actions, leave the CAD's protocol loop
+without closing the CAD, its own I/O functions back, so that a GUI driver can
+use it. alfe writes \fIWORKDIR\fR/detached.txt. In the CAD, ALFE-SERVE
+evaluates the requests waiting in protocol/stdin.txt and frees the CAD again;
+ALFE-RESUME gives the session back to alfe.
+.TP
+.BR \-\-then " " \fICOMMAND\fR
+With \-\-detached: start the shell command line \fICOMMAND\fR in the workdir
+once detached, with ALFE_WORKDIR, ALFE_CAD_PID ... in its environment.
+.TP
+.BR \-\-detached-timeout " " \fISECS\fR
+With \-\-detached: bound the detached phase.
+.TP
+.BR \-\-at-resume " " \fIFORM\fR
+With \-\-detached: evaluate \fIFORM\fR once resumed, before closing
+(repeatable).
+.TP
+.BR \-\-session " " \fIWORKDIR\fR " " \-\-post " " \-x " " \fIFORM\fR
+Post \fIFORM\fR to the detached session in \fIWORKDIR\fR and print its
+request number.
+.TP
+.BR \-\-session " " \fIWORKDIR\fR " " \-\-result " " \fIN\fR " [" \-\-wait " " \fISECS\fR "]"
+Print request \fIN\fR's output once ALFE-SERVE evaluated it; exit 0 when it
+succeeded, 1 when it failed, 75 when it is not done.
+.TP
 .BR \-\-no-init ", " \-norc
 Skip user init files. Honoured equivalently via
 .BR $AUTOLISP_NO_INIT " / " $ALFE_NO_INIT .
