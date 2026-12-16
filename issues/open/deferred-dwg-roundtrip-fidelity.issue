@@ -32,20 +32,43 @@ editing.
    Correct them to the real behaviour (DXF honours the version; DWG follows via
    the temp DXF and is lossy on rich drawings).
 
-** Medium-bounded (the recommended next increment)
+** Larger than first scoped: the in-memory round-trip needs the full skeleton
 
-2. *Fix the in-memory BLOCKS-section gap so a hand-built drawing round-trips
-   entities through DWG.* A drawing built in memory (make-drawing + entities,
-   no DXF template) loses ALL its entities through DWG write because the DXF
-   block writer does not emit the *Model_Space BLOCK header (the AcDbEntity /
-   AcDbBlockBegin markers) libredwg needs. Diagnosed in
-   clautolisp/drawing-dwg/tests/dwg-tests.lisp:178-180; the fix is in the DXF
-   block-writing region of clautolisp/drawing/source/dxf.lisp (~709-800). This
-   is the single most on-point bounded increment for "faithful round-trip" --
-   one writer, with the drawing + dwg suites to guard it. Add a
-   fidelity-measuring round-trip test (entity-count / per-type deltas over the
-   vendored libredwg corpus) in the same change, turning the current "228 ->
-   183 on example_2000" comment into a tracked metric.
+2. *A hand-built drawing round-tripping entities through DWG is NOT a
+   one-writer fix* -- investigated 2026-12-16 and found bigger than the
+   dwg-tests.lisp:178-180 comment implied. The comment pins the gap on the
+   *Model_Space BLOCK header (its handle / owner 330 / AcDbEntity /
+   AcDbBlockBegin markers). Two forward experiments, each measured by writing
+   the bare hand-built drawing (make-drawing + the standard table RECORDS + one
+   LINE) to DWG via libredwg and reading the entity count back:
+   - (a) Synthesizing a properly-formed *Model_Space / *Paper_Space BLOCK
+     header for every block record that lacks one (the dxf.lisp
+     DXF-ENSURE-WRITE-HANDLES region): the emitted DXF then has the full BLOCK
+     header AND the LINE owned by the model-space record -- and the entity is
+     STILL dropped (count 0).
+   - (b) Additionally enriching the block RECORDS with the template's marker
+     set (330 owner, 100 AcDbSymbolTableRecord, 100 AcDbBlockTableRecord, 70,
+     280, 281): STILL dropped (count 0).
+   So neither the BLOCK header nor the block-record subclass markers is
+   sufficient. What DOES round-trip is a drawing from the DXF template
+   (dwg-a-drawing-from-the-template-keeps-its-entities, green): the template
+   carries, on top of the above, the LAYOUT objects wired to the block records
+   through group 340, the ACAD_LAYOUT entry in the named-object dictionary, and
+   a full symbol-table structure (table-head handles, every standard record).
+   The evidence says libredwg's DXF importer (dxf_read_file) needs that whole
+   skeleton to populate model space; a bare skeleton cannot round-trip.
+
+   So the real task is "seed a hand-built drawing with the template skeleton"
+   (LAYOUT objects + ACAD_LAYOUT dict + proper tables), which overlaps the
+   layout-model work in deferred-cadgui-layouts-plotting.issue, rather than a
+   patch to the BLOCKS writer. The supported path for a DWG-faithful drawing
+   today is make-drawing-from-template (round-trips its entities); a session's
+   new drawing that must survive DWG should be built from it. The BLOCK-header
+   synthesis of experiment (a) is a correct well-formedness improvement on its
+   own but delivers no round-trip benefit alone, so it was not kept. When this
+   is taken up, add a fidelity-measuring round-trip test (entity-count /
+   per-type deltas over the vendored libredwg corpus) to turn the current
+   "228 -> 183 on example_2000" comment into a tracked metric.
 
 3. *DXFIN -- DXF import.* The vendors' DXFIN merges a DXF file INTO the current
    drawing (not "open as a new document", which is what the existing OPEN alias
