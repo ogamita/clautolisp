@@ -2333,9 +2333,10 @@ Also measured (AutoCAD 2022, BricsCAD V25.2 fr_FR, 2026-12-16):
   the session detaches again. The =SendCommand= that launched =ALFE-SERVE=
   returns only once that command has ended.
 - =ALFE-SERVE= while another command waits for input (=LINE= waiting for a
-  point): on BricsCAD the text goes to =LINE= as its input -- =ALFE-SERVE=
-  does not run, =LINE= is not cancelled, the request waits --; two escapes,
-  then =ALFE-SERVE=, serve it. On AutoCAD a COM client is blocked while a
+  point): on BricsCAD V25 the text goes to =LINE= as its input --
+  =ALFE-SERVE= does not run, =LINE= is not cancelled, the request waits --;
+  two escapes, then =ALFE-SERVE=, serve it. On BricsCAD V27 (en_US launched,
+  fr_FR attached), as on AutoCAD, a COM client is blocked while a
   command waits for input: the =SendCommand= that started it does not
   return, and so does any later call (=GetVariable= included) from any
   client. A driver therefore sends a command that may wait for input from a
@@ -2343,13 +2344,13 @@ Also measured (AutoCAD 2022, BricsCAD V25.2 fr_FR, 2026-12-16):
   =alfe --session=. alfe's own =RESUME= (two escapes, then =ALFE-RESUME=)
   ended such a waiting =LINE= and resumed the session.
 
-** Not done yet
+** Measured on BricsCAD V27 (2026-12-16)
 
-- the commands in documents created or opened while detached (AutoCAD's
-  per-document namespace) and the session state on the blackboard;
-- =ALFE-SERVE= adds an undo mark like any command;
-- measured on AutoCAD and BricsCAD: =CMDACTIVE= while a lisp command runs,
-  a modal dialog driven while detached, the native =princ= of =-l= code.
+V27.1.07 en_US launched and V27.1.05 fr_FR attached: the same as on V25 --
+undo, the modal dialog, the every-document loader (a request served in a
+new document sees its own namespace) --, except that while a command waits
+for input every COM client is blocked, as on AutoCAD; alfe's =RESUME= ended
+the waiting command and resumed the session.
 
 * Exit status
 

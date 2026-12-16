@@ -92,8 +92,16 @@ MEASURED the last three cases (AutoCAD 2022 and BricsCAD V25.2 fr_FR,
   through cmd.exe; stopping only that left a driver blocked in a COM call
   running as an orphan. The whole process tree is now ended (taskkill /T).
 
-LEFT: nothing of the issue's What and Tests, except BricsCAD V27 en_US on
-that host (its start is held by a Crash Report dialog).
+MEASURED BricsCAD V27 (2026-12-16): V27.1.07 en_US launched (no Crash
+Report any more) and V27.1.05 fr_FR attached -- undo and the modal dialog
+as on V25, a new document's own namespace (exit 0); while LINE waits for a
+point V27 blocks every COM client, like AutoCAD and unlike V25; alfe's
+RESUME ended it and closed cleanly, and the stuck driver's whole process
+tree was stopped (2.6.7).
+
+LEFT: nothing of the issue's What and Tests on MS-Windows. Not measured:
+macOS (BricsCAD automation through AppleScript has no COM bridge: no SHOW,
+no RESUME by alfe).
 - section 7: the commands in every document (AutoCAD per-document
   namespace), the session state on the blackboard;
 - the undo mark ALFE-SERVE leaves like any command;
