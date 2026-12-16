@@ -359,6 +359,10 @@ vector's coordinate system, the displacement flag dropping the origins, and
 answers nil for a code naming no space -- it used to return the point
 unchanged; =textbox= widens the box by the oblique angle (51), as BricsCAD
 does.
+The 2.6 series (release-2.6.8) brings alfe's detached mode, which leaves
+the CAD's user interface to a GUI test driver between the start-up actions
+and the end of the run, measured on AutoCAD 2022 and BricsCAD V25 / V27 on
+MS-Windows; read-autolisp takes 2.6.8 with the programs.
 2.6.0 / 2.6.1: alfe =--detached= (COM automation): after the start-up
 actions alfe leaves the CAD's protocol loop without closing it, with the
 CAD's own =princ= / =prompt= / =quit= ... back, so that a GUI test driver can
