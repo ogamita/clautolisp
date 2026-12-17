@@ -378,3 +378,12 @@ fresh cador -- ERR when it signals --, LISPSYS put back to 1 after."
   (is (string= "(65408)" (%v27-print "(vl-string->list (chr -128))")))
   (is (string= "(65280)" (%v27-print "(vl-string->list (chr -256))")))
   (is (string= "\"\"" (%v27-print "(chr 0)"))))
+
+(test autocad-shows-its-predefined-symbols-in-their-own-case
+  ;; autocad-symbol-case-preserved: AutoCAD 2022 accoreconsole, 2026-12-17 --
+  ;; 3240 predefined symbols show the case they were defined with; reading
+  ;; stays case-insensitive. BricsCAD V25.2 upper-cases them all.
+  (is (string= "(\"vla-get-Name\" \"vlax-vbEmpty\" \"acTopLeft\" \":VLR-modified\" \"CAR\" \"variant\" \"MYSYM\" T)"
+               (%acad0-print "(progn (vl-load-com) (list (vl-symbol-name 'vla-get-name) (vl-symbol-name (read \"VLAX-VBEMPTY\")) (vl-prin1-to-string 'actopleft) (vl-symbol-name ':vlr-modified) (vl-symbol-name 'car) (vl-symbol-name 'variant) (vl-symbol-name 'mysym) (eq (read \"vla-get-name\") 'VLA-GET-NAME)))")))
+  (is (string= "(\"VLA-GET-NAME\" \"VLAX-VBEMPTY\" \"ACTOPLEFT\")"
+               (%v27-print "(list (vl-symbol-name 'vla-get-name) (vl-symbol-name 'vlax-vbempty) (vl-prin1-to-string 'actopleft))"))))

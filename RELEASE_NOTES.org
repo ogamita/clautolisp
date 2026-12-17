@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.11 / alfe 2.6.11 /
-read-autolisp 2.6.11). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.12 / alfe 2.6.12 /
+read-autolisp 2.6.12). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -388,6 +388,11 @@ dialects at LISPSYS 0 =vl-list->string= refuses a code past 255 (=chr=
 keeps its byte) and =chr= takes a negative code's byte; under the BricsCAD
 Windows dialects =chr= and =vl-list->string= keep a negative code's low 16
 bits, and the fullwidth ASCII forms best-fit to ASCII.
+2.6.12: under the AutoCAD dialects the symbols AutoCAD predefines show the
+case it defined them with, as AutoCAD does: =(vl-symbol-name 'vla-get-name)=
+is ="vla-get-Name"=, and =vlax-vbEmpty=, =acTopLeft=, =:VLR-modified= print
+so (3240 names, measured); reading stays case-insensitive. Under the
+BricsCAD dialects they stay upper case, as there.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

@@ -157,6 +157,7 @@ MAN_FILES := $(wildcard documentation/man/*.1) \
              $(wildcard tools/*/documentation/man/*.1)
 
 .PHONY: text-metrics
+.PHONY: autocad-symbol-names
 .PHONY: all test test-checkout-registry test-installed-libraries test-sbcl test-ccl test-ecl test-compiler-equivalence \
         test-debug-compiled test-shipped-compiler test-shipped-compiler-ccl \
         test-shipped-interrupt test-shipped-interrupt-ccl \
@@ -524,6 +525,9 @@ check-operator-availability: spec-symbols  ## Fail if the vendor-only operator t
 
 TEXT_METRICS_BRICSCAD ?= ../probe-results/bricscad/macos/20261003T130100Z/results.sexp
 TEXT_METRICS_AUTOCAD  ?= ../probe-results/autocad/ms-windows/20261003T130228Z/results.sexp
+autocad-symbol-names:  ## Regenerate the names AutoCAD shows for its predefined symbols (vla-get-Name, acTopLeft ...) from tools/data.
+	python3 tools/generate-autocad-symbol-names.py tools/data/autocad-2022-shown-symbol-names.txt autolisp-runtime/source/autocad-symbol-names.lisp
+
 text-metrics:  ## Regenerate the Standard-font glyph metrics (TEXTBOX, TEXT bounding box) from the vendors' text-metrics probe runs.
 	python3 tools/generate-text-metrics.py "$(TEXT_METRICS_BRICSCAD)" "$(TEXT_METRICS_AUTOCAD)" autolisp-runtime/source/text-metrics.lisp
 
