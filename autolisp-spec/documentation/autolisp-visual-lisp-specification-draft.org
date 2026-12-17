@@ -3814,6 +3814,8 @@ Erroneous if the argument is not a symbol acceptable to the active host semantic
 *** Compatibility
 Belongs to the Visual LISP reflection/introspection layer.
 
+AutoCAD shows most of its predefined symbols in the case they were defined with, however they are read: after =(vl-load-com)=, =(vl-symbol-name 'vla-get-name)= is ="vla-get-Name"=, =(vl-symbol-name (read "VLAX-VBEMPTY"))= ="vlax-vbEmpty"=, and =acTopLeft=, =:VLR-modified=, =vlax-3d-point=, =defun-q-list-set= print so -- 3240 of its 3682 atoms; the core functions (=CAR=), =VLAX-TRUE= and the program's own symbols are upper case, and every spelling reads as the same symbol. ATOMS-FAMILY lists them all in upper case. BricsCAD V25.2 shows every one of them in upper case. Measured: AutoCAD 2022 accoreconsole and BricsCAD V25.2 Windows, 2026-12-17 (autocad-symbol-case-preserved). clautolisp: since 2.6.12 under the AutoCAD dialects, from the measured list (autolisp-runtime/source/autocad-symbol-names.lisp, generated from clautolisp/tools/data); =variant= and =safearray= were already lower case under every dialect but the BricsCAD ones.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
