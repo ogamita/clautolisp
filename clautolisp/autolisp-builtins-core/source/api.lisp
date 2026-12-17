@@ -2938,9 +2938,18 @@ dividend becomes 2^63, which converts to INT64_MIN."
                         (current-evaluation-dialect) :list-string-16-bit))))
        (dolist (code codes)
          (let* ((int (let ((int (require-int32 code "VL-LIST->STRING")))
-                       ;; BricsCAD Windows: an astral code keeps its low 16 bits.
-                       (if (and mask-16-p (> int #xFFFF)) (logand int #xFFFF) int)))
-                (character (and (<= 0 int) (%code->character int mode))))
+                       ;; BricsCAD Windows: an astral or negative code keeps its
+                       ;; low 16 bits ((vl-list->string '(-1)) is U+FFFF, V25.2,
+                       ;; ls-probe 2026-12-17).
+                       (if (and mask-16-p (or (> int #xFFFF) (minusp int)))
+                           (logand int #xFFFF)
+                           int)))
+                ;; AutoCAD's MBCS engine (LISPSYS 0) refuses a code past a
+                ;; byte -- "code caractere de la liste incorrect: 256", 2022
+                ;; accoreconsole, ls-probe 2026-12-17 -- where CHR reduces it.
+                (character (and (<= 0 int)
+                                (or (not (eq mode :byte)) (<= int 255))
+                                (%code->character int mode))))
            (unless character
              (signal-builtin-argument-error
               :invalid-character-code
@@ -3053,6 +3062,23 @@ Unicode code when it has no best fit (ж stays 1078)."
   ;; AutoCAD 2022 and BricsCAD V25 / V27 Windows -- it prints as U+F600 and
   ;; READ of the print is EQUAL to it -- but U+1F600 on BricsCAD V26 macOS
   ;; (probe reader-printer, 2026-11-17 / 2026-12-10).
+  ;;
+  ;; ls-probe (AutoCAD 2022 accoreconsole at LISPSYS 0, BricsCAD V25.2
+  ;; Windows, 2026-12-17; vl-list-string-astral-code-autocad):
+  ;; - (chr 0) is "" on both -- (chr 256) and (chr -256), whose code
+  ;;   reduces to 0 on AutoCAD, are a one-character string;
+  ;; - a negative code: AutoCAD's MBCS engine (LISPSYS 0) keeps its byte,
+  ;;   (chr -1) is code 255; BricsCAD Windows its low 16 bits, U+FFFF.
+  ;;   Elsewhere (AutoCAD at LISPSYS 1, macOS) not measured: an error.
+  (when (eql code 0)
+    (return-from builtin-chr (make-autolisp-string "")))
+  (when (and (integerp code) (minusp code))
+    (cond ((eq (%character-code-mode) :byte)
+           (setf code (logand code 255)))
+          ((ignore-errors
+            (clautolisp.autolisp-reader:dialect-feature-for
+             (current-evaluation-dialect) :chr-16-bit))
+           (setf code (logand code #xFFFF)))))
   (when (and (integerp code)
              (> code #xFFFF)
              (ignore-errors

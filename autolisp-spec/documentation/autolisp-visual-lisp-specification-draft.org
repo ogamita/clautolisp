@@ -5682,6 +5682,10 @@ probe-triage2, 2026-10-04 (strings built with ~chr~, never source literals):
 - BricsCAD V26, macOS, LISPSYS 0 (job 16923993439): Unicode code points, 8364 throughout.
 - ~(strlen (chr 8364))~ is 1 on all three. Under LISPSYS 1 / 2 (AutoCAD 2021+, documented) codes are Unicode code points.
 
+ls-probe, 2026-12-17 (AutoCAD 2022 accoreconsole at LISPSYS 0, BricsCAD V25.2 Windows; vl-list-string-astral-code-autocad):
+- ~(chr 0)~ is ~""~ on both -- but ~(chr 256)~, whose code AutoCAD reduces to 0, is a one-character string.
+- A negative code: AutoCAD at LISPSYS 0 keeps its byte, ~(chr -1)~ is code 255 and ~(chr -256)~ code 0; BricsCAD Windows its low 16 bits, ~(chr -1)~ is U+FFFF (and ~(chr -255)~, U+FF01 FULLWIDTH EXCLAMATION MARK, reads 33 through its best fit). clautolisp: since 2.6.11; elsewhere (AutoCAD at LISPSYS 1, macOS) not measured, an error.
+
 *** clautolisp
 Characters are Unicode inside clautolisp; the dialect decides the CODE a character has and the character a code names -- for ~chr~, ~ascii~, ~vl-string->list~, ~vl-list->string~, ~vl-string-elt~, ~vl-string-position~, ~read-char~ and ~write-char~ alike. Under an AutoCAD Windows dialect before 2021, or at LISPSYS 0, a code is reduced to a byte read as windows-1252; under a BricsCAD Windows dialect at LISPSYS 0, windows-1252 for the characters it has and Unicode beyond; otherwise Unicode code points.
 
@@ -7241,6 +7245,7 @@ Character-code interpretation is version-sensitive in Unicode-capable environmen
 - Autodesk documents that in Unicode-capable behavior the accepted integer range is `1` to `65536`.
 - Autodesk documents that `(vl-list->string nil)` returns the empty string.
 - Autodesk documents an AutoCAD 2021 behavior change controlled by `LISPSYS`; earlier behavior accepted only legacy character-code ranges and produced different results for non-ASCII text.
+- Measured (ls-probe, 2026-12-17): AutoCAD 2022 at LISPSYS 0 accepts the codes 0 to 255 and refuses any other -- 256, 65535, 128512, a negative code, a real -- with "code caractere de la liste incorrect: 256", where ~chr~ reduces the code to its byte. BricsCAD V25.2 Windows keeps the low 16 bits of a code past 65535 and of a negative one (~(vl-list->string '(-1))~ is U+FFFF). clautolisp: since 2.6.11 (AutoCAD at LISPSYS 1 not measured: Unicode code points).
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
