@@ -1025,15 +1025,27 @@ separate binary for tool integrators.
   the terminal rendered as a lone ="=. Line endings are now normalised
   where the REPL, debugger and navigators read a line.
 
+- *clautolisp 2.5.141: a new drawing is structured by default, so a DWG
+  saved from a fresh session keeps its entities.* New and startup documents
+  under the ~cador~, ~cadtui~ and ~cadgui~ hosts are now created from the
+  bundled standard template: they start with no entities but carry a real
+  drawing's structure (header, symbol tables, ~*Model_Space~ /
+  ~*Paper_Space~ block definitions). Only ~--host nihil~ starts with a
+  genuinely empty document. The previous default — a bare empty document —
+  silently lost every entity on a DWG save; this reverses it. Set
+  ~CLAUTOLISPNEWDRAWINGTEMPLATE~ to use your own template instead. See the
+  user manual § /The ActiveX / COM object model/.
+
 - *A new drawing can be created from a template, so a DWG saved from a
   fresh session keeps its entities.* The ~CLAUTOLISPNEWDRAWINGTEMPLATE~
   system variable (and the environment variable of the same name, which
   governs the startup document) names a ~.dxf~ / ~.dwg~ / ~.dwt~ file; a
-  relative name resolves against BricsCAD's ~TEMPLATEPATH~. Empty — the
-  default — keeps a new document empty, exactly as before. libredwg needs
-  an owner record and a formed BLOCKS section, which a template carries
-  and a drawing assembled from nothing does not. See the user manual
-  § /The ActiveX / COM object model/ and § /Environment variables/.
+  relative name resolves against BricsCAD's ~TEMPLATEPATH~. When unset,
+  the bundled standard template is used (since 2.5.141; it kept a new
+  document empty before that). libredwg needs an owner record and a formed
+  BLOCKS section, which a template carries and a drawing assembled from
+  nothing does not. See the user manual § /The ActiveX / COM object model/
+  and § /Environment variables/.
 
 - *An installed release loads its OWN DWG codec.* The program's own
   ~lib/clautolisp/<os>/<arch>/~ now comes before a checkout's build tree

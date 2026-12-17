@@ -133,7 +133,9 @@ variant (ALFE.CLI:RESOLVE-BACKEND arranges that). Honoured for the
 --clautolisp backend only; under --autocad / --bricscad the real CAD is the
 host and --host is ignored."
   (case host-keyword
-    ((nil :cador) (make-cador))
+    ;; cador opens the seeded startup document (the standard skeleton a DWG
+    ;; round trip needs); only nihil starts empty.
+    ((nil :cador) (make-cador :seed-drawing-p t))
     (:nihil       *nihil*)
     (:cadtui
      (error 'backend-bootstrap-error

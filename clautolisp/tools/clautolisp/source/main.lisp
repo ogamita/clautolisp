@@ -185,7 +185,7 @@
     ((or (string-equal name "cador")
          (string-equal name "mock")      ; "mock" is the deprecated alias of cador
          (string-equal name "cadtui"))   ; cadtui runs on the cador core (UI layer atop)
-     (make-cador))
+     (make-cador :seed-drawing-p t))     ; the seeded startup document; only nihil starts empty
     (t
      (error "Unknown host backend ~S. Expected one of: cador, cadtui, nihil (mock=alias of cador, null/none=aliases of nihil)." name))))
 
@@ -219,7 +219,9 @@ CAD core — they are UI-tree presentation layers over it (textual and graphical
 respectively, installed separately at startup, see MAYBE-INSTALL-CADTUI-HOST),
 so they map to the cador backend here too."
   (case host-keyword
-    ((nil :cador :mock :cadtui :cadgui)  (make-cador))
+    ;; cador/cadtui/cadgui open the SEEDED startup document (the standard
+    ;; skeleton a DWG round trip needs); only nihil starts empty.
+    ((nil :cador :mock :cadtui :cadgui)  (make-cador :seed-drawing-p t))
     ((:nihil :null)      *nihil*)))
 
 (defvar *active-host-label* nil

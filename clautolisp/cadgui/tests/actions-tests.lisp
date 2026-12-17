@@ -1022,6 +1022,11 @@ order -- the ghost the shell would show before each pick."
   ;; added at radius 0, so two lines remain: (0,0)-(5,0) and (5,0)-(5,-5).
   (let ((*cadgui-session* nil))
     (cadgui-start)
+    ;; This test is about ZERO-radius fillet, so pin FILLETRAD 0 rather than
+    ;; rely on the ambient default: a template-seeded drawing inherits the
+    ;; template's FILLETRAD (the bundled empty-drawing.dxf carries 10.0), where
+    ;; a non-zero radius would add an arc and leave three entities.
+    (cadgui-set-sysvar "FILLETRAD" 0.0)
     (cadgui-add-line 0 0 10 0)
     (cadgui-add-line 5 -5 5 5)
     (let* ((clicks (list (cadgui-point-line 2 0)      ; pick L1 (keeps the 0,0 side)

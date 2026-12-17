@@ -110,17 +110,23 @@ document creation reports it."
 
 (defun %startup-drawing (&optional (template (ignore-errors
                                               (%environment-template-pathname))))
-  "The drawing a fresh cador starts with: from TEMPLATE -- by default whatever
-$CLAUTOLISPNEWDRAWINGTEMPLATE names, when that is readable -- else the empty
-shell clautolisp has always started with. TEMPLATE is an argument so the choice
-can be tested without setting an environment variable."
+  "The SEEDED startup document a product cador/cadtui/cadgui host opens with --
+built when MAKE-CADOR is called with :SEED-DRAWING-P T (as the product does; see
+MAKE-CADOR). From TEMPLATE -- by default whatever $CLAUTOLISPNEWDRAWINGTEMPLATE
+names, when that is readable -- else the bundled standard template. Either way
+MAKE-DRAWING-FROM-TEMPLATE is used, so the startup document starts empty of
+entities yet carries a real drawing's structure, which a DWG round trip needs
+(dwg-round-trip-loses-entities); the bare MAKE-DRAWING shell clautolisp
+historically started with lost every entity on a DWG save. Only the nihil host
+starts with an empty document now. TEMPLATE is an argument so the choice can be
+tested without setting an environment variable."
   (if template
       (clautolisp.drawing:make-drawing-from-template :name "Drawing1.dwg"
                                                      :template template)
-      (make-drawing :name "Drawing1.dwg")))
+      (clautolisp.drawing:make-drawing-from-template :name "Drawing1.dwg")))
 
 (defclass cador (host)
-  ((active-drawing           :initform (%startup-drawing)
+  ((active-drawing           :initform (clautolisp.drawing:make-drawing :name "Drawing1.dwg")
                              :accessor cador-active-drawing
                              :documentation "The drawing the host's
 AutoLISP entity / table / sysvar surface currently operates on. A

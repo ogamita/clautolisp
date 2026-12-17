@@ -382,8 +382,10 @@ HOST."
     (and text (plusp (length text)) text)))
 
 (defun cador-new-drawing-template (host)
-  "The template a NEW document is created from, as a pathname, or NIL for an
-empty document (the default).
+  "The USER's template choice for a NEW document, as a pathname, or NIL when none
+is set. NIL no longer means a bare empty shell: CADOR-MAKE-NEW-DRAWING then
+seeds the bundled standard template instead (clautolisp 2.5.141), so the default
+new document is still empty of entities yet DWG-faithful.
 
 Under a BricsCAD dialect BricsCAD's own BASEFILE names the drawing when it is
 set; otherwise -- and under every other dialect -- CLAUTOLISPNEWDRAWINGTEMPLATE
@@ -424,13 +426,20 @@ asked for. A silent empty document would be the worst of the three."
 
 (defun cador-make-new-drawing (host &key (name "Drawing.dwg"))
   "A drawing for a NEW document of HOST: from CLAUTOLISPNEWDRAWINGTEMPLATE when
-that names a readable drawing, else empty. This is the one place the choice is
-made, so both creation sites agree."
+that names a readable drawing, else from the bundled standard template. Either
+way MAKE-DRAWING-FROM-TEMPLATE is used, so the new document starts empty (no
+entities) yet carries a real drawing's structure -- the standard symbol tables
+and the model / paper space block definitions a DWG round trip needs
+(dwg-round-trip-loses-entities). The bare MAKE-DRAWING shell, which clautolisp
+historically started with, silently lost every entity on a DWG save; it remains
+only MAKE-DRAWING-FROM-TEMPLATE's own last-resort fallback when no template at
+all can be read. This is the one place the choice is made, so both creation
+sites agree."
   (let ((template (ignore-errors (cador-new-drawing-template host))))
     (if template
         (clautolisp.drawing:make-drawing-from-template :name name
                                                        :template template)
-        (make-drawing :name name))))
+        (clautolisp.drawing:make-drawing-from-template :name name))))
 
 (defun cador-default-drawing-format (host)
   "Return (values CONTAINER VERSION) — the clautolisp.drawing codec keyword and
@@ -498,13 +507,22 @@ with HOST-DERIVED-P defaulting to NIL for the :SEED list."
              (default     (third spec))
              (read-only-p (fourth spec))
              (host-derived-p (and (cdr (cdddr spec)) (fifth spec))))
-        (setf (gethash name table)
-              (make-sysvar-cell :name name
-                                :kind kind
-                                :value default
-                                :read-only-p read-only-p
-                                :host-derived-p host-derived-p
-                                :scope (sysvar-scope-tier name)))))
+        ;; FILL A GAP, never overwrite. A drawing created from the DXF
+        ;; template already carries the ~251 header variables the file names,
+        ;; WITH their real structural values (HANDSEED, DWGCODEPAGE, the
+        ;; GUIDs, the extents); clobbering those with a catalogue stand-in is
+        ;; what would corrupt a DWG write. The catalogue's job here is to add
+        ;; the vars the template does NOT carry (USERS1..5 and the rest of the
+        ;; 1836), so the host offers the whole surface. For a bare drawing the
+        ;; header is empty, so this fills it wholesale, exactly as before.
+        (unless (gethash name table)
+          (setf (gethash name table)
+                (make-sysvar-cell :name name
+                                  :kind kind
+                                  :value default
+                                  :read-only-p read-only-p
+                                  :host-derived-p host-derived-p
+                                  :scope (sysvar-scope-tier name))))))
     ;; The catalogue can only stand in (a zero of the right type) for the
     ;; drawing-dependent cells; a fresh drawing holds its template's
     ;; values, which the vendor documentation states for both templates

@@ -71,12 +71,13 @@ event by diffing at a safe point (just after a park/done, when no context runs).
   (entity-counts (make-hash-table :test 'eq)))
 
 (defun cadgui-make-workspace ()
-  "A fresh empty workspace: ONE shared cador host, a session carrying the
-cooperative scheduler, and the activation hook that switches the host's current
-document in lock-step with the scheduler."
+  "A fresh workspace: ONE shared cador host whose first document is the SEEDED
+startup document (the standard skeleton a DWG round trip needs; only nihil
+starts empty), a session carrying the cooperative scheduler, and the activation
+hook that switches the host's current document in lock-step with the scheduler."
   (let ((session (clautolisp.autolisp-runtime:make-runtime-session))
         (sched (clautolisp.autolisp-runtime:make-document-scheduler))
-        (host (clautolisp.cador:make-cador)))
+        (host (clautolisp.cador:make-cador :seed-drawing-p t)))
     (setf (clautolisp.autolisp-runtime:session-scheduler session) sched)
     (clautolisp.autolisp-runtime:set-runtime-session-host session host)   ; the one HAL host
     (let ((ws (%make-cadgui-workspace :host host :session session :scheduler sched)))

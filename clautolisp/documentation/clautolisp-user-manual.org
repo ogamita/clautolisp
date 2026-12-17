@@ -1606,32 +1606,38 @@ provides that surface through the host backend:
   ~--dialect clautolisp~ and ~--lax~, a ~[clautolisp-sysvar]~ notice says
   so, once per variable per run: on the vendor's product the variable does
   not exist, and the program would get another drawing or format there.
-- *A new drawing can be created from a TEMPLATE.* By default a new
-  document is EMPTY, as it always has been. Set the
-  ~CLAUTOLISPNEWDRAWINGTEMPLATE~ system variable to a ~.dxf~ / ~.dwg~ /
-  ~.dwt~ file and a document opened afterwards is created from that
-  drawing's *structure* — its header, symbol table records and
-  ~*Model_Space~ / ~*Paper_Space~ block definitions — with its own name.
-  A relative name is resolved against BricsCAD's ~TEMPLATEPATH~ (the
-  Templates folder) when that is set. Under a ~--bricscad~ dialect
-  BricsCAD's own ~BASEFILE~ takes precedence when it is set.
-
-  This matters for *DWG*: libredwg needs an entity's owner record and a
-  properly formed BLOCKS section, so a drawing assembled from nothing
-  loses its entities through a DWG round trip, while one created from a
-  template keeps them. clautolisp ships such a template (installed as
-  ~share/common-lisp/…/clautolisp/drawing/template/empty-drawing.dxf~);
-  pointing the variable at it is enough:
+- *A new drawing carries a real drawing's structure by default.* Since
+  clautolisp 2.5.141 a new or startup document under the ~cador~, ~cadtui~
+  and ~cadgui~ hosts is created from a *template*: it starts with no
+  entities, but it carries a real drawing's *structure* — the header,
+  symbol table records and ~*Model_Space~ / ~*Paper_Space~ block
+  definitions. Only the ~nihil~ host (~--host nihil~) starts with a
+  genuinely empty document. By default the template is the one clautolisp
+  ships (installed as
+  ~share/common-lisp/…/clautolisp/drawing/template/empty-drawing.dxf~); set
+  the ~CLAUTOLISPNEWDRAWINGTEMPLATE~ system variable to a ~.dxf~ / ~.dwg~ /
+  ~.dwt~ file to use your own instead. A relative name is resolved against
+  BricsCAD's ~TEMPLATEPATH~ (the Templates folder) when that is set. Under
+  a ~--bricscad~ dialect BricsCAD's own ~BASEFILE~ takes precedence when it
+  is set.
 
   #+begin_example
-  (setvar "CLAUTOLISPNEWDRAWINGTEMPLATE" "…/drawing/template/empty-drawing.dxf")
+  (setvar "CLAUTOLISPNEWDRAWINGTEMPLATE" "…/my-office-template.dwt")
   #+end_example
+
+  This matters for *DWG*: libredwg needs an entity's owner record and a
+  properly formed BLOCKS section, so a drawing assembled from nothing loses
+  its entities through a DWG round trip, while one created from a template
+  keeps them — which is why the structured document is now the default
+  rather than an opt-in. The previous default (a bare empty document)
+  silently lost every entity on a DWG save.
 
   The *startup* document is created before any AutoLISP runs, so for that
   one the *environment variable* of the same name is the knob (see
-  /Environment variables/). A value that cannot be read is reported on
-  ~*error-output*~ and the document is created empty — a typo in a
-  variable does not end the session, and does not pass unnoticed either.
+  /Environment variables/); when it is unset the bundled template is used.
+  A value that cannot be read is reported on ~*error-output*~ and the
+  bundled template is used instead — a typo in a variable does not end the
+  session, and does not pass unnoticed either.
 - *~command~ runs LISP commands.* A ~C:~ function registered with
   ~vlax-add-cmd~ is a command ~command~ can run -- an unregistered one is
   not, as on the vendors. The rest of the ~command~ arguments are its
@@ -2881,14 +2887,16 @@ export of one would change what a run *does*.
   the CAD emulation dialects included.
 - ~$CLAUTOLISPNEWDRAWINGTEMPLATE~ :: initial value of the system
   variable of the same name — the drawing a *new* document is created
-  from (its header, symbol tables and block definitions), or empty (the
-  default) for the empty document clautolisp has always started with. A
-  relative name is resolved against ~$TEMPLATEPATH~, BricsCAD's Templates
-  folder. This variable, not the sysvar, is what governs the *startup*
-  document, which exists before any AutoLISP can run; the sysvar governs
-  documents opened later in the session. A drawing created from a template
-  keeps its entities through a DWG round trip — see /The ActiveX / COM
-  object model/ above for why.
+  from (its header, symbol tables and block definitions). When it is unset
+  (the default) the bundled standard template is used, so a new document is
+  still structured, not bare; set this to your own ~.dxf~ / ~.dwg~ / ~.dwt~
+  to override it. A relative name is resolved against ~$TEMPLATEPATH~,
+  BricsCAD's Templates folder. This variable, not the sysvar, is what
+  governs the *startup* document, which exists before any AutoLISP can run;
+  the sysvar governs documents opened later in the session. A drawing
+  created from a template keeps its entities through a DWG round trip — see
+  /The ActiveX / COM object model/ above for why. Only the ~nihil~ host
+  starts with a genuinely empty document.
 - ~$CLAUTOLISPENCODINGREPLACEMENTOUT~ :: initial value of the system variable
   of the same name: what a write puts in place of a character its encoding
   cannot hold -- one character, ~error~, ~low-byte~, ~best-fit~ or ~escape~

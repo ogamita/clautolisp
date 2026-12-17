@@ -10,14 +10,37 @@
 (defun make-cador (&key (name "cador")
                               (populate-tables-p t)
                               (populate-sysvars-p t)
+                              seed-drawing-p
                               prompt-stream)
   "Build a fresh cador. By default the standard AutoCAD symbol
 tables and the conservative sysvar subset are populated; pass
 :populate-tables-p nil or :populate-sysvars-p nil for a bare
-host (e.g. for empty-fixture tests). PROMPT-STREAM, if supplied,
-is the input source the headless interactive prompts will read
-from."
+host (e.g. for empty-fixture tests).
+
+SEED-DRAWING-P controls the active document. It defaults to NIL --
+a bare empty drawing -- which keeps unit-test fixtures minimal and
+predictable (and fast: no template is parsed). The PRODUCT hosts
+cador / cadtui / cadgui pass :seed-drawing-p T, so a real session
+opens the SEEDED startup document (%STARTUP-DRAWING: the standard
+symbol tables and model / paper space block definitions a DWG round
+trip needs). Only the nihil host starts empty. A test that needs the
+seeded structure passes :seed-drawing-p T explicitly.
+
+PROMPT-STREAM, if supplied, is the input source the headless
+interactive prompts will read from."
   (let ((host (make-instance 'cador :name name)))
+    ;; Seed BEFORE populating: cador's sysvars and symbol tables live in the
+    ;; ACTIVE drawing (cador-sysvars / cador-tables delegate to its header /
+    ;; tables). So the seeded drawing must be the active one when the defaults
+    ;; are installed, or populate-default-* would fill the discarded bare
+    ;; drawing and the seeded template -- whose header carries only the ~251
+    ;; vars a real DXF names, not cador's full catalogue -- would be missing
+    ;; USERS1 and the rest. populate-default-{tables,sysvars} FILL GAPS over
+    ;; whatever the template already carries (never clobbering its structural
+    ;; values, e.g. HANDSEED), so the union is: template structure + the full
+    ;; sysvar / table catalogue.
+    (when seed-drawing-p
+      (setf (cador-active-drawing host) (%startup-drawing)))
     (when populate-tables-p (populate-default-tables host))
     (when populate-sysvars-p (populate-default-sysvars host))
     (when prompt-stream

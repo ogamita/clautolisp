@@ -13,11 +13,13 @@ increment."
   "The active cadgui session, or NIL before the shell starts one.")
 
 (defun cadgui-start ()
-  "Create a fresh cadgui session on a new, empty cador document and make it
-active, with the cador prompt-stream bound to the GUI input bridge (slice D) so
-getpoint/entsel/ssget drive from the canvas. The embedded-ECL Qt6 shell calls
-this once at startup. Returns the session."
-  (let ((host (clautolisp.cador:make-cador)))
+  "Create a fresh cadgui session on a new cador document and make it active,
+with the cador prompt-stream bound to the GUI input bridge (slice D) so
+getpoint/entsel/ssget drive from the canvas. The document is the SEEDED startup
+document (the standard skeleton a DWG round trip needs; only nihil starts
+empty). The embedded-ECL Qt6 shell calls this once at startup. Returns the
+session."
+  (let ((host (clautolisp.cador:make-cador :seed-drawing-p t)))
     (cadgui-install-input host)
     (setf *cadgui-session* (make-cadgui-session :host host))))
 

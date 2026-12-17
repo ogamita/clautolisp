@@ -783,11 +783,22 @@ or NIL when absent."
 block definition's contents. ssget's whole-database scan, entlast and
 the top-level entnext walk only main-space entities, as the vendors do;
 block contents are reached through their block (tblobjname + entnext,
-or the ActiveX block collection)."
-  (let ((owner (entity-handle-block entity)))
-    (or (null owner)
-        (string-equal owner "*Model_Space")
-        (string-equal owner "*Paper_Space"))))
+or the ActiveX block collection).
+
+An object READ FROM THE OBJECTS SECTION (a DICTIONARY, LAYOUT,
+VISUALSTYLE, SUN, ...) is NOT in any space, so it is never a main-space
+entity, even though it carries no block owner. A drawing seeded from a
+real template brings a hundred such objects (they must be kept, to be
+written back on a DWG round trip), and before this guard they leaked
+into entlast / ssget \"X\" / the pick walks -- the vendor never returns a
+dictionary from ssget. The render path already excludes them via
+GRAPHICAL-ENTITY-P (which also tests OBJECT-P); this makes the SPACE
+predicate agree, so the non-render walks exclude them too."
+  (and (not (clautolisp.drawing:entity-handle-object-p entity))
+       (let ((owner (entity-handle-block entity)))
+         (or (null owner)
+             (string-equal owner "*Model_Space")
+             (string-equal owner "*Paper_Space")))))
 
 (defun %block-entity-handles (host name)
   "Hex handles of the live entities owned by block NAME, oldest first.

@@ -137,27 +137,36 @@
 ;;; --- the template a NEW document is created from -------------------
 ;;;
 ;;; pjb, 2026-09-26: "il doit y avoir une sysvar pour specifier un template
-;;; non?" -- and that is the right shape. dwg-round-trip-loses-entities was
-;;; BLOCKED on a model decision: wiring cador to the bundled template makes a
-;;; DWG saved from a fresh session keep its entities, but it also makes a NEW
-;;; DOCUMENT NON-EMPTY, which 22 cador tests assert. A sysvar dissolves the
-;;; dilemma: empty stays the default, and a session that wants the structure
-;;; asks for it.
+;;; non?" -- and CLAUTOLISPNEWDRAWINGTEMPLATE is that sysvar. It was first wired
+;;; so that an EMPTY value kept the old bare shell, because seeding a NEW
+;;; document makes it non-empty, which many cador mechanics tests assumed.
+;;;
+;;; pjb, 2026-12-17: that default is reversed. The bare shell silently lost
+;;; every entity on a DWG save (dwg-round-trip-loses-entities), so the PRODUCT
+;;; hosts cador / cadtui / cadgui now open the SEEDED startup document -- from
+;;; CLAUTOLISPNEWDRAWINGTEMPLATE when set, else the bundled standard template.
+;;; Only the nihil host starts with an empty document. The mechanics tests keep
+;;; a bare, predictable fixture by building their host with MAKE-CADOR's default
+;;; (:seed-drawing-p NIL); the tests below pin the product's seeded behaviour.
 
-(test new-document-is-empty-when-no-template-is-set
-  "The DEFAULT is unchanged: CLAUTOLISPNEWDRAWINGTEMPLATE is empty, so a new
-document is the empty shell every other cador test assumes. This test exists to
-make that assumption explicit rather than incidental -- if the default ever
-changes, this fails first and names why 22 other tests are about to."
+(test new-document-seeds-the-standard-template-by-default
+  "The DEFAULT is now the SEEDED standard template (pjb, 2026-12-17): even with
+CLAUTOLISPNEWDRAWINGTEMPLATE empty -- so no USER template is set -- a NEW
+document carries a real drawing's structure (the model / paper space block
+definitions a DWG round trip needs), while still starting with no entities. The
+bare shell this replaced lost every entity on a DWG save."
   (let ((host (make-cador)))
     (let ((cell (cador-sysvar host "CLAUTOLISPNEWDRAWINGTEMPLATE")))
       (is (typep cell 'sysvar-cell))
       (is (string= "" (sysvar-cell-value cell))))
+    ;; no USER template: cador-new-drawing-template reports NIL, yet
+    ;; cador-make-new-drawing seeds the bundled standard template.
     (is (null (clautolisp.cador:cador-new-drawing-template host)))
     (let ((drawing (clautolisp.cador:cador-make-new-drawing host)))
-      (is (zerop (clautolisp.drawing:drawing-entity-count drawing)))
-      ;; the empty shell carries no block definitions; the template does
-      (is (zerop (hash-table-count (clautolisp.drawing:drawing-blocks drawing)))))))
+      (is (zerop (clautolisp.drawing:drawing-entity-count drawing))
+          "a new document still starts with no entities")
+      (is (plusp (hash-table-count (clautolisp.drawing:drawing-blocks drawing)))
+          "but now carries the standard template's block definitions"))))
 
 (test new-document-uses-the-template-the-sysvar-names
   "With the sysvar pointing at the bundled template, a new document carries a
@@ -221,13 +230,40 @@ $CLAUTOLISPNEWDRAWINGTEMPLATE exists beside the sysvar rather than instead of
 it. Measured through %STARTUP-DRAWING's template argument, so no environment
 variable has to be set in-process."
   (let ((template (clautolisp.drawing:drawing-template-path)))
-    ;; unset: the empty shell clautolisp has always started with
+    ;; unset: now the bundled standard template (pjb, 2026-12-17), not the old
+    ;; bare shell -- the startup document starts empty of entities but seeded.
     (let ((drawing (clautolisp.cador::%startup-drawing nil)))
       (is (zerop (clautolisp.drawing:drawing-entity-count drawing)))
-      (is (zerop (hash-table-count (clautolisp.drawing:drawing-blocks drawing)))))
+      (when (and template (probe-file template))
+        (is (plusp (hash-table-count (clautolisp.drawing:drawing-blocks drawing)))
+            "the unset default now seeds the bundled standard template")))
     (if (not (and template (probe-file template)))
         (is (null template) "no bundled template to start from")
         (let ((drawing (clautolisp.cador::%startup-drawing template)))
           (is (equal "Drawing1.dwg" (clautolisp.drawing:drawing-name drawing)))
           (is (plusp (hash-table-count (clautolisp.drawing:drawing-blocks drawing)))
               "with the template, the startup document carries its structure")))))
+
+(test make-cador-seeds-the-active-document-only-when-asked
+  "MAKE-CADOR's :SEED-DRAWING-P contract. The default is a BARE active document
+-- no block definitions -- which keeps unit-test fixtures minimal and fast (no
+template parse). The product hosts cador / cadtui / cadgui pass :seed-drawing-p
+T, so a real session opens the seeded startup document: still no entities, but
+carrying the standard block definitions a DWG round trip needs. Only nihil,
+which has no drawing at all, starts empty."
+  (let ((bare (make-cador)))
+    (is (zerop (clautolisp.drawing:drawing-entity-count
+                (clautolisp.cador:cador-active-drawing bare)))
+        "a bare host's document has no entities")
+    (is (zerop (hash-table-count (clautolisp.drawing:drawing-blocks
+                                  (clautolisp.cador:cador-active-drawing bare))))
+        "and no block definitions -- the minimal fixture"))
+  (let ((template (clautolisp.drawing:drawing-template-path)))
+    (when (and template (probe-file template))
+      (let ((seeded (make-cador :seed-drawing-p t)))
+        (is (zerop (clautolisp.drawing:drawing-entity-count
+                    (clautolisp.cador:cador-active-drawing seeded)))
+            "the seeded startup document still starts with no entities")
+        (is (plusp (hash-table-count (clautolisp.drawing:drawing-blocks
+                                      (clautolisp.cador:cador-active-drawing seeded))))
+            "but carries the standard template's block definitions")))))
