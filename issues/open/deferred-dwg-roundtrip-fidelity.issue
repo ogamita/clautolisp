@@ -70,6 +70,28 @@ editing.
    per-type deltas over the vendored libredwg corpus) to turn the current
    "228 -> 183 on example_2000" comment into a tracked metric.
 
+   *Resolved (user-facing) in clautolisp 2.5.141.* The supported path is now
+   the DEFAULT, not opt-in: cador / cadtui / cadgui open a document seeded from
+   make-drawing-from-template (CLAUTOLISPNEWDRAWINGTEMPLATE when set, else the
+   bundled standard template), so a new drawing a user draws in and saves
+   survives a DWG round trip with its entities. Only --host nihil starts empty.
+   make-cador gained :seed-drawing-p (default NIL for bare test fixtures; the
+   product sites pass T). Seeding exposed two latent bugs in the cador host,
+   both fixed in the same change: (i) populate-default-sysvars overwrote the
+   template's structural header values -- now it fills gaps, so HANDSEED / the
+   GUIDs / codepage survive while the full sysvar catalogue (USERS1..5 etc.,
+   which a real DXF header does not name) is still installed; (ii)
+   main-space-entity-p classified the template's OBJECTS-section objects
+   (dictionaries, layouts, visualstyles -- block owner NIL) as model-space
+   entities, leaking them into entlast / ssget "X" / the pick walks -- now it
+   excludes OBJECTS-section objects, agreeing with the render path's
+   graphical-entity-p filter.
+
+   STILL OPEN here: the deeper question -- making a BARE hand-built drawing
+   (no template skeleton) round-trip through DWG -- is a libredwg dxf_read_file
+   limitation, not pursued; the fidelity-measuring corpus test above is still
+   to write.
+
 3. *DXFIN -- DXF import.* The vendors' DXFIN merges a DXF file INTO the current
    drawing (not "open as a new document", which is what the existing OPEN alias
    does, and why DXFIN was not shipped as a thin alias in 3m). A faithful DXFIN
