@@ -346,3 +346,44 @@ as a CL string."
       (is-t (%v27-print "(progn (entmake '((0 . \"TEXT\") (10 0.0 0.0 0.0) (11 5.0 5.0 0.0) (40 . 1.0) (1 . \"ABC\") (72 . 1))) (setq e (entlast) d (entget e)) (entmod (subst '(1 . \"WWWW\") (assoc 1 d) d)) (setq a (cdr (assoc 10 (entget e))) d (entget e)) (entmod (subst '(11 20.0 20.0 0.0) (assoc 11 d) d)) (setq d (entget e)) (entmod (subst '(10 0.0 0.0 0.0) (assoc 10 d) d)) (and (equal a '(2.36289222373806 5.0 0.0) 1e-6) (equal (cdr (assoc 10 (entget e))) '(17.3628922237381 20.0 0.0) 1e-6)))"))
       ;; the TEXT command, centered on 5,5
       (is-t (%v27-print "(progn (command \"_.TEXT\" \"_J\" \"_C\" \"5,5\" \"1\" \"0\" \"ABC\") (equal (cdr (assoc 10 (entget (entlast)))) '(3.56480218281037 5.0 0.0) 1e-6))")))))
+
+(defun %acad0-print (expression)
+  "(vl-prin1-to-string EXPRESSION's value) under autocad-2022 at LISPSYS 0 on a
+fresh cador -- ERR when it signals --, LISPSYS put back to 1 after."
+  (reset-autolisp-symbol-table)
+  (let ((*error-output* (make-string-output-stream)))
+    (autolisp-string-value
+     (run-autolisp-string
+      (format nil "(progn (setvar \"LISPSYS\" 0) (setq r (vl-catch-all-apply (function (lambda () ~A)))) (setvar \"LISPSYS\" 1) (vl-prin1-to-string (if (vl-catch-all-error-p r) 'ERR r)))"
+              expression)
+      :setup-fn #'%install-cador-and-core
+      :dialect (clautolisp.autolisp-reader:find-autolisp-dialect :autocad-2022)))))
+
+(test chr-and-vl-list-string-codes-as-measured
+  ;; vl-list-string-astral-code-autocad: ls-probe, AutoCAD 2022 accoreconsole
+  ;; at LISPSYS 0 and BricsCAD V25.2 Windows, 2026-12-17.
+  ;; AutoCAD, LISPSYS 0: VL-LIST->STRING refuses a code past a byte, CHR
+  ;; keeps the byte, a negative one too; (chr 0) is "".
+  (is (string= "(255)" (%acad0-print "(vl-string->list (vl-list->string '(255)))")))
+  (is (string= "ERR" (%acad0-print "(vl-list->string '(256))")))
+  (is (string= "ERR" (%acad0-print "(vl-list->string '(65 128512 66))")))
+  (is (string= "ERR" (%acad0-print "(vl-list->string '(-1))")))
+  (is (string= "(0)" (%acad0-print "(vl-string->list (chr 256))")))
+  (is (string= "(255)" (%acad0-print "(vl-string->list (chr -1))")))
+  (is (string= "(128)" (%acad0-print "(vl-string->list (chr -128))")))
+  (is (string= "(0)" (%acad0-print "(vl-string->list (chr -256))")))
+  (is (string= "\"\"" (%acad0-print "(chr 0)")))
+  ;; BricsCAD Windows: 16 bits, negative codes too; (chr 0) is "".
+  (is (string= "(65535)" (%v27-print "(vl-string->list (vl-list->string '(-1)))")))
+  (is (string= "(65408)" (%v27-print "(vl-string->list (chr -128))")))
+  (is (string= "(65280)" (%v27-print "(vl-string->list (chr -256))")))
+  (is (string= "\"\"" (%v27-print "(chr 0)"))))
+
+(test autocad-shows-its-predefined-symbols-in-their-own-case
+  ;; autocad-symbol-case-preserved: AutoCAD 2022 accoreconsole, 2026-12-17 --
+  ;; 3240 predefined symbols show the case they were defined with; reading
+  ;; stays case-insensitive. BricsCAD V25.2 upper-cases them all.
+  (is (string= "(\"vla-get-Name\" \"vlax-vbEmpty\" \"acTopLeft\" \":VLR-modified\" \"CAR\" \"variant\" \"MYSYM\" T)"
+               (%acad0-print "(progn (vl-load-com) (list (vl-symbol-name 'vla-get-name) (vl-symbol-name (read \"VLAX-VBEMPTY\")) (vl-prin1-to-string 'actopleft) (vl-symbol-name ':vlr-modified) (vl-symbol-name 'car) (vl-symbol-name 'variant) (vl-symbol-name 'mysym) (eq (read \"vla-get-name\") 'VLA-GET-NAME)))")))
+  (is (string= "(\"VLA-GET-NAME\" \"VLAX-VBEMPTY\" \"ACTOPLEFT\")"
+               (%v27-print "(list (vl-symbol-name 'vla-get-name) (vl-symbol-name 'vlax-vbempty) (vl-prin1-to-string 'actopleft))"))))

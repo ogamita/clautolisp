@@ -1,11 +1,28 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: autocad-symbol-case-preserved -- AutoCAD keeps the case its own code interned a symbol with (vlax-vbEmpty, variant, safearray)
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: divergence
 #+DEPENDS: type-symbols-print-lowercase-on-autocad
 #+BRANCH: -
 #+DATE: 2026-10-23
+
+* Closed
+
+2026-12-17, clautolisp 2.6.12. Probed directly on AutoCAD 2022 accoreconsole
+and BricsCAD V25.2 (sc-probe, sc2-probe, then every atom with
+tools/data/probe-shown-symbol-names.lsp): AutoCAD shows 3240 of its 3682
+predefined atoms (after vl-load-com) in their defined case -- every vla-*,
+vlax-*, vlr-*, :VLR-*, ac* constant, defun-q-list-set ... -- however they
+are read, while ATOMS-FAMILY lists them in upper case (why the 2026-11-16
+batched probe saw none). BricsCAD upper-cases all of them. clautolisp now
+shows them so under the AutoCAD dialects, from the measured list
+(autocad-symbol-names.lisp, generated: make -C clautolisp
+autocad-symbol-names). Test autocad-shows-its-predefined-symbols-in-their-
+own-case.
+
+Left: ATOMS-FAMILY lists VARIANT and SAFEARRAY on both products (clautolisp
+does not), and (vl-load-com)'s value prints as an empty string on AutoCAD.
 
 * Symptom
 

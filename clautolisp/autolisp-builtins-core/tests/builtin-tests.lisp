@@ -9191,8 +9191,14 @@ itself fails loudly."
     ;; The other direction: the character a code names.
     (is (string= (string (code-char #x20AC))
                  (autolisp-string-value (%axis "autocad-2022" 0 "(chr 128)"))))
+    ;; VL-LIST->STRING does not reduce: AutoCAD 2022 at LISPSYS 0 refuses
+    ;; 8364, "code caractere de la liste incorrect: 8364" (ls-probe,
+    ;; 2026-12-17; vl-list-string-astral-code-autocad). This test expected
+    ;; the byte (code 172), as CHR gives it -- never measured.
+    (is (eq :refused (handler-case (%axis "autocad-2022" 0 "(vl-list->string '(8364))")
+                       (error () :refused))))
     (is (string= (string (code-char #xAC))
-                 (autolisp-string-value (%axis "autocad-2022" 0 "(vl-list->string '(8364))"))))
+                 (autolisp-string-value (%axis "autocad-2022" 0 "(chr 8364)"))))
     (is (eql 1 (%axis "bricscad-v26" 0 "(vl-string-position 8364 (strcat \"a\" (chr 128)))")))))
 
 (test open-encoding-argument-is-taken-under-every-dialect

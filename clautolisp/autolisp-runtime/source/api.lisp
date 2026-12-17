@@ -3057,6 +3057,17 @@ so ordinary non-debug runs keep defining plain, allocation-free bodies."
 ;;; returns and the printer writes -- is lower case, under every dialect but
 ;;; the BricsCAD ones.
 
+;;;
+;;; Beyond them, AutoCAD shows most of its predefined symbols in the case they
+;;; were defined with -- vla-get-Name, vlax-3d-point, vlax-vbEmpty, acTopLeft,
+;;; :VLR-modified, defun-q-list-set: 3240 of its 3682 atoms after
+;;; (vl-load-com) -- however they are read ((read "vlax-vbempty") and (read
+;;; "VLAX-VBEMPTY") are EQ and print "vlax-vbEmpty"), while ATOMS-FAMILY lists
+;;; them in upper case, which is why the 2026-11-16 batched probe, through
+;;; ATOMS-FAMILY, saw none. AutoCAD 2022 accoreconsole, 2026-12-17
+;;; (autocad-symbol-case-preserved; the table, *AUTOCAD-SHOWN-SYMBOL-NAMES*,
+;;; is generated: autocad-symbol-names.lisp). BricsCAD V25.2 upper-cases all
+;;; of them. The table applies under the AutoCAD dialects only.
 (defparameter *autocad-lower-case-symbol-names*
   '(("VARIANT" . "variant") ("SAFEARRAY" . "safearray"))
   "Canonical name -> the name AutoCAD shows for it (measured, see above).")
@@ -3067,14 +3078,13 @@ under the current dialect: its canonical name, except the few symbols
 AutoCAD names in lower case (*AUTOCAD-LOWER-CASE-SYMBOL-NAMES*) under
 every dialect whose product is not BricsCAD."
   (let* ((name (autolisp-symbol-name symbol))
-         (lower (cdr (assoc name *autocad-lower-case-symbol-names* :test #'string=))))
-    (if (and lower
-             (not (eq :bricscad
-                      (ignore-errors
-                       (clautolisp.autolisp-reader:autolisp-dialect-product
-                        (current-evaluation-dialect))))))
-        lower
-        name)))
+         (lower (cdr (assoc name *autocad-lower-case-symbol-names* :test #'string=)))
+         (product (ignore-errors
+                   (clautolisp.autolisp-reader:autolisp-dialect-product
+                    (current-evaluation-dialect)))))
+    (cond ((and lower (not (eq product :bricscad))) lower)
+          ((and (eq product :autocad) (gethash name *autocad-shown-symbol-names*)))
+          (t name))))
 
 (defun autolisp-vl-symbol-name (object)
   (unless (typep object 'autolisp-symbol)

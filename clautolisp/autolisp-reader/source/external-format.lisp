@@ -875,6 +875,12 @@ underscores or spaces."
         (extra (cdr (assoc (char-code character) +best-fit-extra+))))
     (when extra
       (return-from %best-fit-base-letter extra))
+    ;; The fullwidth ASCII forms U+FF01..U+FF5E best-fit to the ASCII they
+    ;; widen: U+FF01 FULLWIDTH EXCLAMATION MARK reads 33 on BricsCAD V25.2
+    ;; Windows (ls-probe, 2026-12-17; the rest of the block, by the same
+    ;; offset, SPEC-UNCERTAIN).
+    (when (<= #xFF01 (char-code character) #xFF5E)
+      (return-from %best-fit-base-letter (code-char (- (char-code character) #xFEE0))))
     (when name
       (let* ((words (uiop:split-string (substitute #\Space #\_ (string-upcase name))
                                        :separator " "))
