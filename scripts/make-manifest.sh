@@ -93,6 +93,14 @@ else
     source_note="no provenance available at build time"
 fi
 
+# Never record credentials embedded in a remote URL. A CI checkout's origin is
+# https://gitlab-ci-token:<token>@gitlab.com/... (and a manifest-sources.txt
+# written by an earlier leaky build would carry it forward), and that token
+# must not reach a published manifest. Strip the userinfo (user[:password]@)
+# from any scheme://... URL; scp-style git@host:path carries no secret and is
+# left untouched (its 'git' is a user name, not a password).
+origin=$(printf '%s' "$origin" | sed -E 's#^([A-Za-z][A-Za-z0-9+.-]*://)[^/]*@#\1#')
+
 os=$(uname | tr 'A-Z' 'a-z' | sed -e 's/^mingw.*/windows/' -e 's/^msys.*/windows/' -e 's/^cygwin.*/windows/')
 arch=$(uname -m | tr 'A-Z' 'a-z' | sed -e 's/^x86_64$/x86-64/' -e 's/^amd64$/x86-64/' -e 's/^aarch64$/arm64/')
 
