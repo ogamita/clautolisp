@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: vl-list-string-astral-code-autocad -- AutoCAD refuses (vl-list->string '(128512)) at LISPSYS 0; clautolisp builds a string
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: divergence
 #+DEPENDS: -
@@ -16,6 +16,20 @@ Found by the language-parity probe (2026-12-11, pfenny):
   BricsCAD V25 Windows                    -> (62976)   (low 16 bits; modelled
                                             in 2.4.50, :list-string-16-bit)
   clautolisp --dialect autocad-2022, LISPSYS 0 -> (0)  (the byte of the code)
+
+* Done
+
+2026-12-17, clautolisp 2.6.11 (ls-probe on AutoCAD 2022 accoreconsole at
+LISPSYS 0 and BricsCAD V25.2 Windows):
+- AutoCAD, LISPSYS 0: VL-LIST->STRING accepts 0..255 and refuses any other
+  code ("code caractere de la liste incorrect: N"), negative ones included;
+  CHR keeps the byte of any code, a negative one too ((chr -1) is 255);
+- BricsCAD Windows: CHR and VL-LIST->STRING keep the low 16 bits of a
+  negative code as of an astral one ((chr -1) is U+FFFF); U+FF01 reads 33
+  (best fit of the fullwidth forms, now modelled);
+- (chr 0) is "" on both.
+Test chr-and-vl-list-string-codes-as-measured. Not measured: AutoCAD at
+LISPSYS 1 (changing it would rewrite the host's registry).
 
 At LISPSYS 0 AutoCAD's CHR reduces a code to its byte ((chr 128512) -> 0,
 (chr 65535) -> 255, as clautolisp does), but VL-LIST->STRING validates the
