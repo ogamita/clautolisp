@@ -411,7 +411,11 @@ check-windows-runtime-dlls:  ## Test recursive Windows runtime DLL staging and m
 check-windows-make-environment:  ## Test that the Makefiles supply LOCALAPPDATA/APPDATA on a Windows shell that lacks them (ssh).
 	bash scripts/tests/test-windows-environment-mk.sh
 
-check-release: check-windows-runtime-dlls check-windows-make-environment check-embedded-engine-version check-release-artefact-set check-release-collect-needs check-ci-dotenv-rules check-release-lane-integrity check-nightly-sweep-isolation check-cad-sweep-gating check-stale-pipeline-sweep check-libredwg-release  ## Every release-packaging check.
+.PHONY: check-manifest-no-credentials
+check-manifest-no-credentials:  ## Test that make-manifest.sh never records a credential embedded in the origin URL (CI token leak).
+	bash scripts/tests/test-manifest-no-credentials.sh
+
+check-release: check-windows-runtime-dlls check-windows-make-environment check-manifest-no-credentials check-embedded-engine-version check-release-artefact-set check-release-collect-needs check-ci-dotenv-rules check-release-lane-integrity check-nightly-sweep-isolation check-cad-sweep-gating check-stale-pipeline-sweep check-libredwg-release  ## Every release-packaging check.
 
 # avec-bash.ps1 drives the Windows release lane and cannot run on this host
 # (no PowerShell, pjb 2026-08-16: do not install it). A container gives the
