@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.12 / alfe 2.6.12 /
-read-autolisp 2.6.12). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.13 / alfe 2.6.13 /
+read-autolisp 2.6.13). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -3494,6 +3494,12 @@ unpacked tarball, with no git checkout to interrogate, still reports the
 commit it descends from. ~RELEASE_NOTES.org~ (this file, also installed
 under =share/doc/clautolisp/=) tells you what a release *contains*; the
 manifest tells you *which build you have*.
+
+clautolisp 2.6.13: the =origin:= line never records a credential. A CI
+checkout's origin is =https://gitlab-ci-token:<token>@gitlab.com/...=;
+the manifest now strips the embedded user/password from any =scheme://=
+URL, so a published manifest shows =https://gitlab.com/ogamita/clautolisp.git=,
+not the token. Guarded by ~make check-manifest-no-credentials~.
 
 ** Libraries (=make install-libraries=)
 
