@@ -43,6 +43,7 @@
                 #:make-autolisp-file
                 #:make-autolisp-usubr
                 #:resolve-autolisp-function-designator
+                #:check-function-argument-value
                 #:autolisp-string-value
                 #:autolisp-symbol
                 #:autolisp-symbol-name

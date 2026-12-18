@@ -1048,7 +1048,8 @@ explicitly.~%"))
            ;; (vl-catch-all-apply 'undefined-function nil)
            ;; (errno-eol-probe.lsp G6, 2026-12-14); it used to escape, the
            ;; designator being resolved before the handler was in place.
-           (handler-case (resolve-autolisp-function-designator function-designator)
+           (handler-case (resolve-autolisp-function-designator
+                   (check-function-argument-value function-designator "VL-CATCH-ALL-APPLY"))
              (autolisp-runtime-error (condition) condition)))
          ;; Record this catch on the per-thread catch stack so the
          ;; debugger's snapshot can show it (spec §10.2). The binding pops
@@ -1308,7 +1309,8 @@ when no debug session is active (the hook declines)."
   (%vl-exit-outside-vlx))
 
 (defun builtin-mapcar (function-designator first-list &rest more-lists)
-  (let* ((function (resolve-autolisp-function-designator function-designator))
+  (let* ((function (resolve-autolisp-function-designator
+                   (check-function-argument-value function-designator "MAPCAR")))
          (lists (mapcar (lambda (object)
                           (require-proper-list object "MAPCAR"))
                         (cons first-list more-lists)))
@@ -1328,7 +1330,8 @@ when no debug session is active (the hook declines)."
   ;; symbol naming a function, or a (lambda ...) / (quote (lambda ...))
   ;; / (function ...) form. nil is permitted in place of an empty
   ;; arg-list.
-  (let ((function (resolve-autolisp-function-designator function-designator))
+  (let ((function (resolve-autolisp-function-designator
+                   (check-function-argument-value function-designator "APPLY")))
         (arguments (cond
                      ((null argument-list) '())
                      ((proper-list-p argument-list) argument-list)
@@ -1441,7 +1444,8 @@ when no debug session is active (the hook declines)."
            nil)))))
 
 (defun builtin-vl-every (function-designator first-list &rest more-lists)
-  (let* ((function (resolve-autolisp-function-designator function-designator))
+  (let* ((function (resolve-autolisp-function-designator
+                   (check-function-argument-value function-designator "VL-EVERY")))
          (lists (mapcar (lambda (object)
                           (require-proper-list object "VL-EVERY"))
                         (cons first-list more-lists))))
@@ -1455,7 +1459,8 @@ when no debug session is active (the hook declines)."
           finally (return (autolisp-true)))))
 
 (defun builtin-vl-some (function-designator first-list &rest more-lists)
-  (let* ((function (resolve-autolisp-function-designator function-designator))
+  (let* ((function (resolve-autolisp-function-designator
+                   (check-function-argument-value function-designator "VL-SOME")))
          (lists (mapcar (lambda (object)
                           (require-proper-list object "VL-SOME"))
                         (cons first-list more-lists))))
@@ -1469,7 +1474,8 @@ when no debug session is active (the hook declines)."
           finally (return nil))))
 
 (defun builtin-vl-member-if (function-designator object)
-  (let ((function (resolve-autolisp-function-designator function-designator)))
+  (let ((function (resolve-autolisp-function-designator
+                   (check-function-argument-value function-designator "VL-MEMBER-IF"))))
     (require-proper-list object "VL-MEMBER-IF")
     (do ((tail object (cdr tail)))
         ((null tail) nil)
@@ -1477,7 +1483,8 @@ when no debug session is active (the hook declines)."
         (return tail)))))
 
 (defun builtin-vl-member-if-not (function-designator object)
-  (let ((function (resolve-autolisp-function-designator function-designator)))
+  (let ((function (resolve-autolisp-function-designator
+                   (check-function-argument-value function-designator "VL-MEMBER-IF-NOT"))))
     (require-proper-list object "VL-MEMBER-IF-NOT")
     (do ((tail object (cdr tail)))
         ((null tail) nil)
@@ -1485,14 +1492,16 @@ when no debug session is active (the hook declines)."
         (return tail)))))
 
 (defun builtin-vl-remove-if (function-designator object)
-  (let ((function (resolve-autolisp-function-designator function-designator)))
+  (let ((function (resolve-autolisp-function-designator
+                   (check-function-argument-value function-designator "VL-REMOVE-IF"))))
     (require-proper-list object "VL-REMOVE-IF")
     (loop for element in object
           unless (autolisp-true-p (call-autolisp-function function element))
             collect element)))
 
 (defun builtin-vl-remove-if-not (function-designator object)
-  (let ((function (resolve-autolisp-function-designator function-designator)))
+  (let ((function (resolve-autolisp-function-designator
+                   (check-function-argument-value function-designator "VL-REMOVE-IF-NOT"))))
     (require-proper-list object "VL-REMOVE-IF-NOT")
     (loop for element in object
           when (autolisp-true-p (call-autolisp-function function element))
@@ -5703,7 +5712,8 @@ sr-probe.lsp section A, 2026-12-14)."
   ;; (vl-sort LIST PREDICATE) — sort LIST stably under PREDICATE
   ;; (a < b iff (PREDICATE a b)). Returns a fresh list.
   (require-proper-list list "VL-SORT")
-  (let ((function (resolve-autolisp-function-designator comparator)))
+  (let ((function (resolve-autolisp-function-designator
+                   (check-function-argument-value comparator "VL-SORT"))))
     (sort (copy-list list)
           (lambda (a b)
             (autolisp-true-p (call-autolisp-function function a b))))))
@@ -5712,7 +5722,8 @@ sr-probe.lsp section A, 2026-12-14)."
   ;; (vl-sort-i LIST PREDICATE) — return the list of original indices
   ;; sorted under PREDICATE.
   (require-proper-list list "VL-SORT-I")
-  (let* ((function (resolve-autolisp-function-designator comparator))
+  (let* ((function (resolve-autolisp-function-designator
+                   (check-function-argument-value comparator "VL-SORT-I")))
          (indexed (loop for x in list for i from 0 collect (cons i x))))
     (mapcar #'car
             (sort indexed
@@ -13088,6 +13099,25 @@ VL-LOAD-ALL files, then S::STARTUP when defined."
   (run-document-startup-chain context))
 
 (setf clautolisp.autolisp-runtime:*document-namespace-created-hook* 'run-document-startup-chain)
+
+;;; The runtime's function-value checks (deferred-autocad-function-lambda-
+;;; variable-call) print values and ask which AutoCAD engine is modelled;
+;;; both answers live here, beside the printer and LISPSYS.
+(defun %autocad-legacy-engine-p ()
+  "True when the active dialect is AutoCAD's and runs its legacy engine:
+before 2021, or LISPSYS 0 (the engine the function-value rule was measured
+on)."
+  (let* ((dialect (ignore-errors (current-evaluation-dialect)))
+         (product (and dialect (ignore-errors (clautolisp.autolisp-reader:autolisp-dialect-product dialect))))
+         (version (and dialect (ignore-errors (clautolisp.autolisp-reader:autolisp-dialect-version dialect)))))
+    (and (eq product :autocad)
+         (or (and (integerp version) (< version 2021))
+             (eql 0 (%lispsys-value))))))
+
+(setf clautolisp.autolisp-runtime:*autolisp-value-printer*
+      (lambda (value) (autolisp-value->string value nil))
+      clautolisp.autolisp-runtime:*autocad-legacy-engine-reader*
+      '%autocad-legacy-engine-p)
 
 (defun builtin-vl-enable-user-cancel (flag)
   ;; (vl-enable-user-cancel T|nil) — toggle whether Ctrl-C
