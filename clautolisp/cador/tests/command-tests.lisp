@@ -930,6 +930,34 @@ default value DEFAULT at the origin). Returns nothing useful."
         (is (= 2 geom))
         (is (not (null (clautolisp.drawing:find-table-record out :layer "GEOM"))))))))
 
+(test command-qselect-filters-and-sets-the-pickfirst-selection
+  ;; QSELECT builds a selection set by type / property and makes it the implied
+  ;; (pickfirst) set -- (ssgetfirst) then returns it. (The vendors' QSELECT is a
+  ;; dialog; clautolisp's headless prompt form is QSELECT <type> [<prop> <val>].)
+  (let* ((mock (make-cador))
+         (dwg (clautolisp.cador::cador-active-drawing mock)))
+    (clautolisp.drawing:add-entity
+     dwg '((0 . "LINE") (8 . "WALLS") (62 . 1) (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)))
+    (clautolisp.drawing:add-entity
+     dwg '((0 . "LINE") (8 . "DOORS") (62 . 2) (10 0.0 0.0 0.0) (11 2.0 0.0 0.0)))
+    (clautolisp.drawing:add-entity
+     dwg '((0 . "CIRCLE") (8 . "WALLS") (62 . 1) (10 5.0 5.0 0.0) (40 . 1.0)))
+    (flet ((picked (host)
+             (let ((first (clautolisp.cador::host-ssgetfirst host)))
+               (if first (clautolisp.cador::host-sslength host (second first)) 0))))
+      ;; by type: the two LINEs.
+      (clautolisp.autolisp-host:host-command mock '("._qselect" "LINE"))
+      (is (= 2 (picked mock)))
+      ;; any type on layer WALLS: the WALLS line + the WALLS circle.
+      (clautolisp.autolisp-host:host-command mock '("._qselect" "*" "Layer" "WALLS"))
+      (is (= 2 (picked mock)))
+      ;; type + colour: only the red (62 = 1) LINE.
+      (clautolisp.autolisp-host:host-command mock '("._qselect" "LINE" "Color" "1"))
+      (is (= 1 (picked mock)))
+      ;; no match clears the implied set.
+      (clautolisp.autolisp-host:host-command mock '("._qselect" "CIRCLE" "Layer" "DOORS"))
+      (is (= 0 (picked mock))))))
+
 (test command-linetype-load-registers-an-ltype
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command

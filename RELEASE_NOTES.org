@@ -299,6 +299,16 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *QSELECT command (select by property, headless form)* (2.5.149). A new
+  ~QSELECT~ command builds a selection set by filter and makes it the implied
+  (pickfirst) selection, so ~(ssgetfirst)~ returns it and the next command acts
+  on it. The vendors' QSELECT is a GUI dialog; clautolisp's headless form is
+  ~QSELECT <type> [<property> <value>]~, where ~<type>~ is an entity type (or
+  ~*~) and ~<property>~ is Layer / Color / LType. Runs the ssget ~_X~ filter
+  grammar over the whole drawing. The GUI dialog, its full property bag and the
+  include/exclude options are deferred (deferred-cadgui-selection-submodes).
+  Slice 3f of cadgui-3-2d-parity. See the AutoLISP specification, QSELECT
+  Command Entry.
 - *WBLOCK command (write a block or the drawing to a standalone DXF)*
   (2.5.148). A new ~WBLOCK~ / ~-WBLOCK~ command writes a block or the entire
   current drawing out to a separate DXF file: ~-WBLOCK <file> <block>~ writes

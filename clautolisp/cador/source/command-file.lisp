@@ -215,6 +215,56 @@ forced to dxf when it has none), else <drawing>.dxf."
           (ignore-errors (clautolisp.drawing:write-drawing out path :format :dxf-ascii))))))
   tokens)
 
+;;; QSELECT: build a selection set by property filter and make it the implied
+;;; (pickfirst) set, so (ssgetfirst) returns it and the next command operates on
+;;; it. The vendors' QSELECT is a dialog with NO command-line form; clautolisp
+;;; is headless, so it takes a small positional prompt sequence (a deviation):
+;;;   QSELECT <type> [<property> <value>]
+;;; <type> is an entity type (LINE, CIRCLE, ...) or "*" for any; <property> is
+;;; Layer / Color / LType (else no property filter, and no value is consumed);
+;;; <value> is matched (Color as an integer). The filter runs the shared ssget
+;;; "_X" grammar over the whole drawing.
+(defparameter *qselect-properties*
+  '(("LAYER" . 8) ("COLOR" . 62) ("COLOUR" . 62) ("LTYPE" . 6) ("LINETYPE" . 6))
+  "QSELECT property keyword -> DXF group code (headless prompt form).")
+
+(defun %qselect-property-code (token)
+  "The DXF group code a QSELECT property keyword names, or NIL for none."
+  (and (stringp token)
+       (cdr (assoc (string-left-trim "_" (string-upcase token)) *qselect-properties*
+                   :test #'string=))))
+
+(defun %qselect-filter (type code value)
+  "An ssget filter list from a QSELECT object TYPE (\"*\" = any) and an optional
+property (CODE . VALUE); group 62 (colour) coerces VALUE to an integer."
+  (append (unless (or (null type) (string= type "*"))
+            (list (cons 0 type)))
+          (when (and code value)
+            (list (cons code (if (eql code 62)
+                                 (or (ignore-errors (parse-integer value)) value)
+                                 value))))))
+
+(defun %qselect-answer-p (token)
+  "A positional QSELECT argument: any non-empty string. Unlike a file answer it
+is NOT refused for naming a command -- an object type (LINE, CIRCLE) or a
+property value legitimately coincides with a command name."
+  (and (stringp token) (plusp (length token))))
+
+(defun %cmd-qselect (host tokens)
+  (let ((type (and (%qselect-answer-p (first tokens)) (pop tokens))))
+    (when type
+      (let ((code (%qselect-property-code (first tokens))))
+        (when code (pop tokens))                      ; consume a known property keyword
+        (let* ((value (and code (%qselect-answer-p (first tokens)) (pop tokens)))
+               (ap (%ss-select-by host (%qselect-filter type code value) (constantly t))))
+          (host-sssetfirst host ap)
+          (when (%cador-cmdecho-on-p host)
+            (cador-console-write
+             host (cador-prompt-output host)
+             (format nil "~D object~:P selected.~%" (if ap (host-sslength host ap) 0))
+             :fresh-line t))))))
+  tokens)
+
 (defun %yes-answer-p (token)
   (and (stringp token)
        (member (string-left-trim "_" token) '("Y" "YES" "O" "OUI") :test #'string-equal)))
@@ -257,4 +307,7 @@ modified. Returns the remaining TOKENS."
 (define-cador-command "DXFIN" '%cmd-dxfin)
 ;; WBLOCK writes a block or the whole drawing to a standalone DXF; see %cmd-wblock.
 (define-cador-command '("WBLOCK" "-WBLOCK") '%cmd-wblock)
+;; QSELECT builds a selection set by property filter and makes it the implied
+;; (pickfirst) set; see %cmd-qselect.
+(define-cador-command "QSELECT" '%cmd-qselect)
 (define-cador-command '("MENULOAD" "CUILOAD") '%cmd-menuload)

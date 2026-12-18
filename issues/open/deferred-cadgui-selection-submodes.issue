@@ -47,6 +47,17 @@ type, layer, colour, ...). The ssget filter grammar already expresses the
 predicate; QSELECT is the UI over it (a DCL dialog in the GUI, a prompt
 sequence headless) feeding ~(ssget "_X" filter)~.
 
+*DONE (headless prompt form) in clautolisp 2.5.149.* The ~QSELECT~ cador
+command (=%cmd-qselect=, clautolisp/cador/source/command-file.lisp) takes
+~QSELECT <type> [<property> <value>]~ (<property> = Layer / Color / LType),
+builds the filter, runs it through =%ss-select-by= (the shared ssget "_X"
+grammar) and makes the result the implied (pickfirst) selection via
+=host-sssetfirst=, printing "N objects selected." under CMDECHO. Test:
+command-qselect-filters-and-sets-the-pickfirst-selection (cador command-tests).
+Documented in the AutoLISP spec QSELECT Command Entry and RELEASE_NOTES. Still
+deferred: the GUI Quick Select dialog (DCL), its full property bag, and the
+include / exclude / append-to-current options.
+
 ** Grip-based selection
 
 Picking an entity by clicking one of its grips (as opposed to its body),
