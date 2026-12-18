@@ -91,10 +91,19 @@ editing.
    excludes OBJECTS-section objects, agreeing with the render path's
    graphical-entity-p filter.
 
+   *Fidelity test added in clautolisp 2.5.144.*
+   dwg-round-trip-fidelity-is-stable (drawing-dwg/tests/dwg-tests.lisp) reads
+   each vendored corpus DWG, writes it back through our codec and reads it
+   again, asserting golden entity counts: 228 read for all six, round-tripping
+   to 183 (R2000/R2004) or 165 (R2007+). It is a characterisation metric, not a
+   zero-loss gate -- it catches a regression (more loss) or an improvement
+   (less loss) for deliberate review, turning the informal "228 -> 183 on
+   example_2000" comment into a tracked number.
+
    STILL OPEN here: the deeper question -- making a BARE hand-built drawing
    (no template skeleton) round-trip through DWG -- is a libredwg dxf_read_file
-   limitation, not pursued; the fidelity-measuring corpus test above is still
-   to write.
+   limitation, not pursued. The remaining actionable item in this issue is #3
+   (DXFIN).
 
 3. *DXFIN -- DXF import.* The vendors' DXFIN merges a DXF file INTO the current
    drawing (not "open as a new document", which is what the existing OPEN alias

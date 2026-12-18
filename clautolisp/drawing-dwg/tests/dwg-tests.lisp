@@ -45,6 +45,52 @@
         (is (eq :dwg (clautolisp.drawing:drawing-format restored)))
         (is (plusp (clautolisp.drawing:drawing-entity-count restored)))))))
 
+;;; --- Round-trip fidelity over the corpus (a tracked metric) ------
+;;;
+;;; Reading a vendor DWG, writing it back through our codec
+;;; (drawing -> DXF -> libredwg -> DWG) and reading it again loses
+;;; entities: libredwg's DXF importer drops entities our DXF does not
+;;; fully describe (dwg-round-trip-loses-entities). This test does NOT
+;;; assert zero loss -- it CHARACTERISES the current loss as a golden
+;;; metric, so a regression (more loss) or an improvement (less loss)
+;;; is caught and reviewed rather than passing silently. It turns the
+;;; informal "228 -> 183" note that used to live in a comment into a
+;;; tracked number. The counts are deterministic: libredwg is pinned
+;;; to a release (third-party/libredwg.release) and the writer is ours,
+;;; so the only way a count moves is a real change on one side -- which
+;;; is exactly when the table below should be updated, deliberately.
+;;; The round-trip count depends on the target version WRITE-DRAWING
+;;; falls back to (the drawing's own, i.e. the version it was read as):
+;;; R2000/R2004 keep 183, R2007+ keep 165.
+
+(defparameter *dwg-roundtrip-fidelity*
+  ;; (file               read-count  roundtrip-count)
+  '(("example_2000.dwg"  228         183)
+    ("example_2004.dwg"  228         183)
+    ("example_2007.dwg"  228         165)
+    ("example_2010.dwg"  228         165)
+    ("example_2013.dwg"  228         165)
+    ("example_2018.dwg"  228         165))
+  "Golden entity counts for the corpus round trip: as READ from the
+vendored DWG, and after a write-back + read through our codec. See the
+comment above; update deliberately when libredwg or the writer changes.")
+
+(test dwg-round-trip-fidelity-is-stable
+  (dolist (row *dwg-roundtrip-fidelity*)
+    (destructuring-bind (file read-count roundtrip-count) row
+      (let* ((in (clautolisp.drawing:read-drawing (sample-dwg file)))
+             (got-in (clautolisp.drawing:drawing-entity-count in)))
+        (is (= read-count got-in)
+            "~A should read ~D entities, got ~D" file read-count got-in)
+        (uiop:with-temporary-file (:pathname p :type "dwg")
+          (clautolisp.drawing:write-drawing in p :format :dwg)
+          (let ((got-back (clautolisp.drawing:drawing-entity-count
+                           (clautolisp.drawing:read-drawing p))))
+            (is (= roundtrip-count got-back)
+                "~A should round-trip to ~D entities, got ~D -- fidelity ~
+changed; update *dwg-roundtrip-fidelity* deliberately" file
+                roundtrip-count got-back)))))))
+
 ;;; --- finding the native libraries of an installed release -----------
 ;;;
 ;;; clautolisp-distributed-native-libraries-not-loaded: a complete
