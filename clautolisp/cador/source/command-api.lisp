@@ -1081,6 +1081,20 @@ tokens it did not consume.")
                         "TRANSPARENCY")
                       '%cmd-recognised-noop)
 
+(defun %signal-command-event (reaction name)
+  "Notify the command reactors (and editor reactors) of the current
+document: REACTION with the argument list (\"NAME\"). Measured on AutoCAD
+2022 (accoreconsole and GUI) and BricsCAD V25.2, 2026-12-18: a (command
+\"_LINE\" ...) fires :vlr-commandWillStart then :vlr-commandEnded, each
+with (\"LINE\"); cador signalled no command event before."
+  (let ((document (ignore-errors
+                   (clautolisp.autolisp-runtime:evaluation-context-current-document
+                    (clautolisp.autolisp-runtime:current-evaluation-context)))))
+    (when document
+      (clautolisp.autolisp-runtime:signal-document-event
+       document :command reaction
+       (list (clautolisp.autolisp-runtime:make-autolisp-string name))))))
+
 (defun %execute-command-tokens (host tokens)
   "Interpret TOKENS — one HOST-COMMAND call's normalized sequence —
 executing the drawing commands the engine knows, and the LISP commands
@@ -1101,6 +1115,7 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
              (when (and (or handler lisp) (zerop *cador-command-nesting*))
                (funcall 'cador-undo-record-command host name))
              (cond (handler
+                    (%signal-command-event :vlr-commandwillstart name)
                     (multiple-value-bind (rest ok)
                         (handler-case (values (let ((*cador-command-nesting*
                                                       (1+ *cador-command-nesting*)))
@@ -1109,12 +1124,15 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                           (error (condition)
                             (%command-notice host "~A failed: ~A" name condition)
                             (values nil nil)))
+                      (%signal-command-event (if ok :vlr-commandended :vlr-commandfailed) name)
                       (unless ok (return))
                       (setf tokens rest)))
                    ;; A LISP command: its own errors are the program's to see.
-                   (lisp (setf tokens (let ((*cador-command-nesting*
+                   (lisp (%signal-command-event :vlr-commandwillstart name)
+                         (setf tokens (let ((*cador-command-nesting*
                                               (1+ *cador-command-nesting*)))
-                                        (%run-lisp-command host lisp (rest tokens)))))
+                                        (%run-lisp-command host lisp (rest tokens))))
+                         (%signal-command-event :vlr-commandended name))
                    (refused
                     (%command-notice host "unknown command ~A (its name here is ~A; ~
                                            _~A forces the international name)"

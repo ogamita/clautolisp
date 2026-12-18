@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.18 / alfe 2.6.18 /
-read-autolisp 2.6.18). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.19 / alfe 2.6.19 /
+read-autolisp 2.6.19). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -416,6 +416,18 @@ dialects at LISPSYS 0 a DEFUN-Q function given as a value to =apply= or
 =mapcar= -- =(apply dq (quote (5)))= -- is AutoCAD's "bad argument type";
 its name, =(apply (quote dq) ...)=, works everywhere; =--dialect strict=
 warns =[list-function-argument]=.
+2.6.19: reactors work as in AutoCAD and BricsCAD (measured in their GUIs):
+a callback given as a symbol, =(:vlr-commandWillStart . cb)=, now fires --
+it never did -- and is called =(reactor args)=; =(command ...)= fires the
+command events, an editor reactor gets them too, and
+=vlr-current-reaction-name= names the reaction. A reactor prints
+=#<VLR-Command-Reactor>= (printing one crashed), its data may be any
+object, =vlr-type= / =vlr-types= give =:VLR-Command-Reactor= ... (19, in
+each product's order), =vlax-map-collection= returns the collection. The
+Express Tools =acet-str-find=, =-replace=, =-format=, =-equal=, =-wcmatch=,
+=-collate=, =-to-list=, =acet-list-remove-duplicates=, =acet-file-cwd=,
+=acet-sys-procid= and =-lasterr= are real (they returned nil); their regular
+expressions are not yet.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

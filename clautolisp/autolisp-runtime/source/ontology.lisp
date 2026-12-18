@@ -202,6 +202,22 @@ Restores the prior trace slot on unwind."
 
 ;;; --- Public emission API ---------------------------------------
 
+(defparameter *editor-reactor-event-kinds*
+  '(:command :lisp :dwg :dxf :insert :wblock :xref :deepclone :sysvar :undo
+    :miscellaneous)
+  "The event kinds an EDITOR reactor also receives, as AutoCAD's
+AcEditorReactor does: (vlr-editor-reactor d '((:vlr-commandWillStart . f)))
+fires on a command -- measured on GUI AutoCAD 2022 and BricsCAD V25.2,
+2026-12-18, for the command events; the rest of the family follows the
+documented editor reactor.")
+
+(defun reactor-receives-kind-p (reactor kind)
+  "True when REACTOR takes events of KIND: its own kind, or an editor
+reactor and an editor-family KIND."
+  (let ((own (reactor-kind reactor)))
+    (or (eq own kind)
+        (and (eq own :editor) (member kind *editor-reactor-event-kinds*)))))
+
 (defun signal-document-event (document kind reaction-name args)
   "Notify reactors subscribed to KIND on DOCUMENT that
 REACTION-NAME just fired with ARGS. The dispatch loop consults
@@ -224,7 +240,13 @@ nothing happens for reactors that do not subscribe to that name."
     (when document
       (dispatch-reactors (all-document-reactors document)
                          kind reaction-name args
-                         :document document))
+                         :document document)
+      ;; editor reactors are application-wide: offer them the event too
+      (when (and session (member kind *editor-reactor-event-kinds*))
+        (dispatch-reactors (remove-if-not (lambda (r) (eq :editor (reactor-kind r)))
+                                          (all-application-reactors session))
+                           kind reaction-name args
+                           :document document)))
     nil))
 
 (defun signal-application-event (session kind reaction-name args)
@@ -261,7 +283,7 @@ in tests)."
        *reactor-recursion-cap*))
     (dolist (reactor reactors)
       (when (and (reactor-active-p reactor)
-                 (eq (reactor-kind reactor) kind)
+                 (reactor-receives-kind-p reactor kind)
                  (gethash reaction-name (reactor-callbacks reactor))
                  (reactor-passes-notification-filter-p reactor document session))
         (invoke-reactor-callback reactor reaction-name args)))))
@@ -274,7 +296,18 @@ in tests)."
          (eq document (reactor-document reactor))))
     (otherwise t)))
 
+(defvar *current-reaction-name* nil
+  "The reaction being dispatched (a keyword, :VLR-COMMANDWILLSTART), for
+VLR-CURRENT-REACTION-NAME; NIL outside a callback.")
+
 (defun invoke-reactor-callback (reactor reaction-name args)
+  "Call REACTOR's callback for REACTION-NAME. As AutoCAD 2022 does (measured
+2026-12-18): a callback is called with (REACTOR ARGS) -- a command callback
+gets (#<VLR-Command-Reactor> (\"LINE\")) -- and one that does not take that
+is dropped silently, as its error is. An OBJECT reactor's callback takes
+(OWNER REACTOR ARGS) on the products; the owner is not resolved here yet
+(deferred-object-reactor-owner), so object reactors keep (REACTOR NAME ARGS).
+VLR-CURRENT-REACTION-NAME answers REACTION-NAME meanwhile."
   (let* ((callback (gethash reaction-name (reactor-callbacks reactor)))
          (target (cond
                    ((typep callback 'autolisp-symbol)
@@ -287,7 +320,10 @@ in tests)."
     (cond
       (target
        (handler-case
-           (call-autolisp-function target reactor reaction-name args)
+           (let ((*current-reaction-name* reaction-name))
+             (if (eq :object (reactor-kind reactor))
+                 (call-autolisp-function target reactor reaction-name args)
+                 (call-autolisp-function target reactor args)))
          (autolisp-runtime-error (condition)
            ;; Don't tear down the host on a single bad callback;
            ;; record and continue.

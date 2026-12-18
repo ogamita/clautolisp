@@ -722,3 +722,44 @@ same generator with a one-token entry per name.
 B1-B9 captured earlier; B12 captured above; B13 already answered; B10
 (Express Tools) and the ActiveX half of B11 need a GUI acad.exe session --
 no longer tied to the CI runner's sunset, since pfenny has AutoCAD 2022.
+
+* B10 / B11 in a GUI CAD -- CAPTURED and MODELLED 2026-12-18 (clautolisp 2.6.19)
+
+A GUI AutoCAD 2022 (acad.exe, fr) on pfenny -- started through a one-shot
+interactive scheduled task, on an empty drawing made by accoreconsole first,
+inside the shared CAD slot, SECURELOAD checked 0 -- and GUI BricsCAD V25.2,
+the same probe: =probes/sunset/probe-gui-b10-b11.lsp=, results in
+=probes/sunset/results/gui-b10-b11-*.txt=; reactor details from
+=probe-reactor-callbacks.lsp= / =probe-reactor-types.lsp=.
+
+B10 -- Express Tools are loaded in the GUI (ACET-STR-FIND is an EXRXSUBR),
+on BricsCAD too. Both: ACET-STR-FIND 1-based, nil when absent, third
+argument ignore-case; ACET-STR-REPLACE every occurrence; ACET-STR-FORMAT
+%1..%9; ACET-STR-EQUAL / -WCMATCH ignore case; ACET-STR-TO-LIST keeps empty
+fields; ACET-LIST-REMOVE-DUPLICATES keeps the first; ACET-SYS-LASTERR 0.
+They differ: ACET-STR-COLLATE's sign ("a" "b": AutoCAD -1, BricsCAD 1) and
+ACET-STR-FIND with its regex flag (AutoCAD finds, BricsCAD nil). Now real in
+clautolisp (they were nil stubs); regex matching is not
+(deferred-acet-regex).
+
+B11 -- both: VLAX-FOR returns its last body value and restores its
+variable, global or local; VLAX-MAP-COLLECTION returns the COLLECTION (was
+nil); (vlr-types) is 19 type symbols, :VLR-Linker-Reactor ..., in each
+product's own order (clautolisp had 20 bare names); VLR-TYPE is
+:VLR-Command-Reactor (was COMMAND); a reactor's data may be any object (a
+string was refused); a reactor prints #<VLR-Command-Reactor> and its TYPE
+is VLR-Command-Reactor (printing one crashed clautolisp); a callback is
+called (REACTOR ARGS), a command one with ("LINE"), and
+VLR-CURRENT-REACTION-NAME is the reaction inside it (was always nil); an
+EDITOR reactor takes the command events too. BricsCAD refuses an empty
+callback list. An object reactor fired on a VLA-PUT-COLOR on BricsCAD, not
+on AutoCAD (deferred-object-reactor-owner).
+
+Found on the way: NO reactor given its callbacks as AutoLISP symbols ever
+fired in clautolisp -- the symbol :vlr-commandWillStart is named
+":VLR-COMMANDWILLSTART" and the colon stayed in the dispatch key -- and
+callbacks were called with three arguments, so a two-parameter callback
+failed silently; cador signalled no command event at all. All fixed.
+
+Status: B1-B13 now all captured; only the regex flag and the object
+reactor's owner remain, as deferred issues.

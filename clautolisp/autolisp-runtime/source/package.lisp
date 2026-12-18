@@ -534,6 +534,7 @@
    #:reactor-scope
    #:reactor-callbacks
    #:reactor-owners
+   #:*current-reaction-name*
    #:reactor-data
    #:reactor-active-p
    #:reactor-persistent-p

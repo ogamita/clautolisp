@@ -59,9 +59,12 @@
          (fired-events '())
          (callback (clautolisp.autolisp-runtime:make-autolisp-subr
                     "ON-MOD"
-                    (lambda (reactor reaction-name args)
+                    ;; (REACTOR ARGS), as AutoLISP calls a callback; the
+                    ;; reaction is VLR-CURRENT-REACTION-NAME's
+                    (lambda (reactor args)
                       (declare (ignore reactor args))
-                      (push reaction-name fired-events)))))
+                      (push clautolisp.autolisp-runtime:*current-reaction-name*
+                            fired-events)))))
     (clautolisp.autolisp-runtime:set-runtime-session-host session mock)
     (let ((reactor (clautolisp.autolisp-runtime:make-reactor :kind :acdb)))
       (setf (gethash :vlr-objectappended
