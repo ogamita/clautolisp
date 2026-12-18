@@ -92,7 +92,7 @@ only:
    DQ6." where BricsCAD says "improper DEFUN argument list". Per dialect,
    under the section 7 rules (deferred-dialect-warning-rules-section-7).
 
-* AutoCAD measured -- 2026-12-18 (clautolisp 2.6.17)
+* AutoCAD measured -- 2026-12-18 (clautolisp 2.6.18)
 
 The DEFUN-Q part of the probe, LOADed on AutoCAD 2022 accoreconsole
 (LISPSYS 0) on pfenny: =probes/sunset/results/defun-q-autocad-2022-lispsys0.txt=.

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.17 / alfe 2.6.17 /
-read-autolisp 2.6.17). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.18 / alfe 2.6.18 /
+read-autolisp 2.6.18). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -405,7 +405,12 @@ are errors. =--dialect strict= runs all of it and warns where it is used
 -- =[function-list-called]=, =[function-object-argument]=,
 =[function-object-operator]= -- naming the form the value came from.
 =(eval (list f 2))= with =f= a function object now runs elsewhere.
-2.6.17: a list operator is evaluated under every dialect, as AutoCAD and
+2.6.16: =getcname= knows each product's whole command set as measured
+on French installs -- 1313 AutoCAD 2022 and 1122 BricsCAD V25 names, up
+from 126 and 137 -- and, as AutoCAD does, answers for a system variable
+under the AutoCAD dialects: =(getcname "_FILEDIA")= is ="FILEDIA"=,
+=(getcname "FILEDIA")= ="_FILEDIA"=; BricsCAD answers nil.
+2.6.18: a list operator is evaluated under every dialect, as AutoCAD and
 BricsCAD both do: =((quote ((x) (* x 2))) 3)= is 6. Under the AutoCAD
 dialects at LISPSYS 0 a DEFUN-Q function given as a value to =apply= or
 =mapcar= -- =(apply dq (quote (5)))= -- is AutoCAD's "bad argument type";
