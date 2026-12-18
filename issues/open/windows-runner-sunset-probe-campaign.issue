@@ -645,3 +645,80 @@ AutoCAD 2022 Windows (job 18089957879, probe-results/autocad/ms-windows/
 | =(cad-probe--le-roundtrip "ccs-utf8" '("w,ccs=UTF-8"))= | ((29 (65 233 66)) 0) | ((33 (65 233 66)) 0) | ((29 (65 233 66)) 0) |
 | =(cad-probe--le-roundtrip "ccs-utf16" '("w,ccs=UTF-16LE"))= | ((29 (65 233 66)) 0) | ((60 (65 233 66)) 0) | ((29 (65 233 66)) 0) |
 
+
+* B10 / B11 / B13 -- settled 2026-12-18 on pfenny (AutoCAD 2022 fr accoreconsole)
+
+The Windows CI runner is not the only AutoCAD any more: pfenny's AutoCAD
+2022 (fr) accoreconsole is driven directly over ssh, inside the shared CAD
+slot. Probe kept as =probes/sunset/probe-b10-b11-headless.lsp=.
+
+- *B13 divide-by-zero: already answered* by the error catalogue
+  (=probes/error-processing/results/raw/catalogue-autocad-2022-accoreconsole.txt=,
+  cases 0-6): =(/ 1 0)=, =(/ 1 0.0)=, =(/ 0.0 0.0)=, =(rem 1 0)=,
+  =(rem 1.0 0.0)= are all a catchable =(ERROR "division par zéro")=, ERRNO 0,
+  on AutoCAD; BricsCAD's rows are catchable =divide by zero at [/]= /
+  =[rem]= too. No quarantined suite needed; nothing perishable left.
+- *B10 Express Tools: do NOT bind headless.* No acet-* function is defined
+  in accoreconsole; =(arxload "acetutil.arx" ...)= is refused (no .crx
+  ships in Express\), and =(load "acetutil.fas")= loads but leaves
+  =acet-str-equal= / =acet-str-find= / =acet-str-replace= / =acet-file-cwd= /
+  =acet-sys-procid= undefined (they live in the ARX). The gate expression
+  =(acet-load-expresstools)= is itself 2025+ (absent on 2022, as measured
+  2026-10-04). So ch.23 needs a GUI acad.exe session; not reachable headless.
+- *B11 ActiveX / reactors: ActiveX NO, command reactors YES.*
+  =(vlax-get-acad-object)= is nil after =(vl-load-com)=, so every
+  collection / =vlax-for= / =vlax-map-collection= / object-reactor case is
+  =type d'argument incorrect: VLA-OBJECT nil= -- GUI only. But a
+  =vlr-command-reactor= is created and FIRES headless: a =(command "_LINE"
+  ...)= calls =:vlr-commandWillStart= then =:vlr-commandEnded= with
+  =("LINE")=; =(length (vlr-types))= = 19; the command-reactor reaction
+  names are =(:VLR-unknownCommand :VLR-commandWillStart :VLR-commandEnded
+  :VLR-commandCancelled :VLR-commandFailed)=; an entmake fires none.
+
+* B12 command prompts -- CAPTURED 2026-12-18 (path 2: an interleaved script)
+
+Path 2 works, headless: in a SCRIPT each line is fed to the current prompt,
+so a transparent Lisp line after every token reads LASTPROMPT while the
+command is still waiting (CMDACTIVE 5 = command + script, CMDNAMES the
+command). LASTPROMPT then holds "<prompt> <the echoed capture line>"; the
+capture strips the echo. =scripts/gen-command-prompts-scr.py= writes one
+script per command (a table of token sequences, global =_= names and
+keywords) and each runs in its own accoreconsole, appending every record at
+once, so a wedged command loses only itself.
+
+Captured on pfenny's AutoCAD 2022 (fr) accoreconsole: 60 commands, every
+cador-implemented drawing/editing command that accoreconsole knows plus
+the B12 divergence set (=probe-results/autocad/ms-windows/20261218T120000Z/=).
+Folded into the spec: =autolisp-spec/documentation/command-prompts-measured.sexp=
+(by =scripts/command-prompts-to-sexp.py=) is read by
+=autolisp-spec/scripts/gen-command-entries.lisp=, which now emits a
+"Tested Behaviour (command prompts, ...)" subsection per command after its
+Argument Sequence -- the prompt shown after each token.
+
+Learned on the way:
+- On a localised seat a dash command must be fed as =_-LAYER=: =-LAYER= is
+  the English LOCAL name and is "Commande inconnue" in French.
+- Unknown in accoreconsole: MATCHPROP, XPLODE (Express), SETBYLAYER.
+  =_TRACE= is AutoCAD 2022's cloud Trace feature (asks for an Autodesk
+  sign-in), not the legacy wide-line TRACE; =_-TRACE= is unknown.
+- Headless, LAYER / LINETYPE / INSERT behave as -LAYER / -LINETYPE /
+  -INSERT (no dialog / palette), ARRAY as the classic -ARRAY (R/P).
+- TRIM / EXTEND are in Quick mode (TRIMEXTENDMODE 0): "Sélectionnez les
+  objets ou [mOde] <tout sélectionner>:", then an option line
+  " [arêtes Sécantes/TRajet/Capture/mOde/Projet/Arête/Effacer]:".
+- FILLET ends after a Radius, CHAMFER after its Distances (classic);
+  COPY ended after one copy under the script (the second point read
+  "Commande:"), so a trailing "" would repeat COPY -- worth a check
+  against cador's COPY token handling.
+- A text-entry prompt (TEXT after the rotation, MTEXT lines) takes a typed
+  =(...)= literally, so those prompts are not capturable this way.
+
+Remaining for B12: the BricsCAD half is NOT perishable (macOS, any time);
+the command-presence sweeps (706 "AutoCAD: not present" names) can reuse the
+same generator with a one-token entry per name.
+
+* Status 2026-12-18
+
+B1-B9 captured earlier; B12 captured above; B13 already answered; B10
+(Express Tools) and the ActiveX half of B11 need a GUI acad.exe session --
+no longer tied to the CI runner's sunset, since pfenny has AutoCAD 2022.
