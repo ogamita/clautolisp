@@ -3359,6 +3359,35 @@ That note is *not* dialect-gated, because the error fires under every
 dialect and a ~--dialect bricscad~ user is the likeliest to be
 surprised — on the real engine, ~setf~ does exist.
 
+*Function values: call function objects, pass designators.* AutoCAD and
+BricsCAD do not accept the same function values in the same places
+(measured in loaded code on AutoCAD 2022 at LISPSYS 0 and BricsCAD V25).
+What works on both:
+
+- *Call* a function object directly: the value of a bare ~(lambda ...)~,
+  of a ~defun~'d function, of a built-in.
+  #+begin_src lisp
+  (setq f (lambda (x) (* x 10)))   (f 2)
+  #+end_src
+- *Pass* a designator to ~apply~, ~mapcar~, ~vl-catch-all-apply~,
+  ~vl-every~, ~vl-some~, ~vl-member-if~ (~-not~), ~vl-remove-if~ (~-not~),
+  ~vl-sort~ and ~vl-sort-i~: a quoted name, ~'(lambda ...)~ or
+  ~(function (lambda ...))~.
+  #+begin_src lisp
+  (mapcar (function (lambda (x) (* x 10))) l)   (apply '+ l)
+  #+end_src
+
+AutoCAD refuses the other combinations -- ~(mapcar (lambda (x) ...) l)~,
+~(apply + l)~, and a ~(function (lambda ...))~ or ~'(lambda ...)~ value
+called directly are "bad function" there; BricsCAD refuses a
+~'(lambda ...)~ value called directly. The AutoCAD and BricsCAD dialects
+reproduce their product's errors (the AutoCAD ones at LISPSYS 0 or before
+2021); ~--dialect strict~, and the AutoCAD dialects at LISPSYS 1, run them
+and warn where the value is used -- ~[function-list-called]~,
+~[function-object-argument]~, ~[function-object-operator]~ -- naming the
+form the value was made by, which may be far from the use;
+~--dialect clautolisp~ and ~--lax~ accept them silently.
+
 The decisions behind all of this live in one table,
 ~clautolisp/autolisp-runtime/source/portability.lisp~, which records
 for each construct the dialects whose host provides it, the dialects

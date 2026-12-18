@@ -12,6 +12,12 @@
 ;;;;        documentation/commands-inventory.sexp \
 ;;;;        documentation/autolisp-visual-lisp-specification-draft.org \
 ;;;;        [../clautolisp/cador/source/]   ; where cador's commands are read
+;;;;
+;;;; When documentation/command-prompts-measured.sexp sits beside the
+;;;; inventory, each command it names gets a "*** Tested Behaviour" subsection
+;;;; after its Argument Sequence: the prompts a product actually showed, token
+;;;; by token (scripts/gen-command-prompts-scr.py captures them,
+;;;; scripts/command-prompts-to-sexp.py writes the file).
 
 (defpackage #:gen-command-entries (:use #:cl))
 (in-package #:gen-command-entries)
@@ -62,6 +68,45 @@ DEFINE-CADOR-COMMAND forms of the .lisp files in SOURCE-DIR."
   (with-open-file (in path :external-format :utf-8)
     (let ((*read-eval* nil))
       (read in))))
+
+(defvar *measured* (make-hash-table :test #'equal)
+  "Command name -> list of measured-prompt plists (:product :date :runs :note).")
+
+(defun read-measured (inv-path)
+  "Load command-prompts-measured.sexp from the inventory's directory, if any."
+  (let ((path (merge-pathnames "command-prompts-measured.sexp" inv-path)))
+    (when (probe-file path)
+      (dolist (pl (read-inventory path))
+        (setf (gethash (getf pl :name) *measured*)
+              (append (gethash (getf pl :name) *measured*) (list pl)))))
+    (hash-table-count *measured*)))
+
+(defun org-cell (text)
+  "TEXT made safe inside an org table cell."
+  (with-output-to-string (s)
+    (loop for c across text
+          do (if (char= c #\|) (write-string "\\vert{}" s) (write-char c s)))))
+
+(defun emit-measured (name out)
+  "The *** Tested Behaviour subsection of NAME, from *MEASURED*, if any."
+  (let ((pls (gethash name *measured*)))
+    (when pls
+      (format out "*** Tested Behaviour (command prompts, ~A, ~A)~%"
+              (getf (first pls) :product) (getf (first pls) :date))
+      (format out "Each row: what was fed at the command line, then the prompt the
+product showed next (\"Commande:\" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.~%~%")
+      (dolist (pl pls)
+        (when (getf pl :note)
+          (format out "~A~%~%" (getf pl :note)))
+        (dolist (run (getf pl :runs))
+          (format out "| fed | prompt shown next |~%|-+-|~%")
+          (dolist (row run)
+            (format out "| =~A= | ~A |~%"
+                    (org-cell (first row)) (org-cell (second row))))
+          (terpri out))))))
 
 (defun join (strings sep)
   (with-output-to-string (s)
@@ -127,6 +172,7 @@ range -- or 'not documented' where the vendor has no such command."
     (format out "*** Synopsis~%~A~%~%" (getf pl :synopsis))
     (format out "*** Options~%~A~%~%" (list-or-none (getf pl :options) " / "))
     (format out "*** Argument Sequence~%~A~%~%" (or (getf pl :arguments) "None."))
+    (emit-measured name out)
     (format out "*** Description~%~A~%~%" (getf pl :description))
     (format out "*** Category~%~A~%~%" (category-name (getf pl :category)))
     (format out "*** Availability~%~{~A~%~}- clautolisp: ~A~%~%"
@@ -184,6 +230,8 @@ Glossary') heading that follows '* 28 Commands'."
               executed noops)
       (when (zerop executed)
         (error "No DEFINE-CADOR-COMMAND found under ~A" cador-dir)))
+    (format *error-output* "gen-command-entries: measured prompts for ~D commands~%"
+            (read-measured inv-path))
     (let* ((inventory (read-inventory inv-path))
            (entries-text (with-output-to-string (s)
                            (dolist (pl inventory) (emit-entry pl s))))

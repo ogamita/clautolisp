@@ -217,6 +217,20 @@ portability warning is captured so it stays out of the test log."
     (is (null (%interpreted "(foreach e '(1 2 3))")))
     (is (null (%compiled "(foreach e '(1 2 3))")))))
 
+
+(test compiled-calls-check-function-values-like-the-interpreter
+  "A lambda LIST called directly is checked at the call site in compiled
+code as in the interpreter (RESOLVE-CALL-OPERATOR-FUNCTION;
+deferred-autocad-function-lambda-variable-call): BricsCAD refuses a quoted
+lambda called directly, strict runs it and warns."
+  (let ((*error-output* (make-string-output-stream)))
+    (let ((src "(progn (setq *AUTOLISP-DIALECT* 'bricscad-v26) (setq f '(lambda (x) (* x 10))) (f 2))"))
+      (is (eq :invalid-call-operator (%signals-code src)))
+      (is (eq :invalid-call-operator (%signals-code src :compiled t))))
+    (let ((src "(progn (setq f '(lambda (x) (* x 10))) (f 2))"))
+      (is (eql 20 (%interpreted src)))
+      (is (eql 20 (%compiled src))))
+    (is (search "[function-list-called]" (get-output-stream-string *error-output*)))))
 (test unhandled-forms-fall-back-instead-of-failing
   "A form the transpiler knows nothing about still compiles, and still
 gives the interpreter's answer. That is what makes the compiler safe to

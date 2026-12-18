@@ -927,6 +927,73 @@ BricsCAD-targeted code get BricsCAD's answer."
  '(("clautolisp: emitted by" . "clautolisp/autolisp-runtime/source/api.lisp, EMIT-FOREACH-EMPTY-BODY-DIVERGENCE-WARNING")
    ("clautolisp: the ticket" . "issues/closed/foreach-empty-body-return-diverges.issue")))
 
+(defparameter +function-values-dialects+
+  "Measured 2026-12-18 in loaded code on AutoCAD 2022 accoreconsole
+(LISPSYS 0) and BricsCAD V25.2 Windows. AutoCAD keeps FUNCTION OBJECTS
+(SUBR / USUBR: a bare (lambda ...), a DEFUN'd or built-in function's value)
+apart from DESIGNATORS (a symbol, a '(lambda ...) list, and the list
+(function (lambda ...)) returns there). Only a direct call (f x) accepts a
+function object; only the function argument of APPLY, MAPCAR,
+VL-CATCH-ALL-APPLY, VL-EVERY, VL-SOME, VL-MEMBER-IF(-NOT),
+VL-REMOVE-IF(-NOT), VL-SORT and VL-SORT-I accepts a designator -- even
+(mapcar (lambda (x) ...) l) and (apply + l) are \"bad function\" there.
+EVAL of a list whose operator is a function object works. BricsCAD accepts
+all of it except a '(lambda ...) list called directly (\"improper DEFUN
+argument list\") and EVAL of a function-object operator (\"no function
+definition\"); its (function (lambda ...)) is a function object.
+
+clautolisp follows each product under its dialects (the AutoCAD errors
+under the legacy engine: before 2021, or LISPSYS 0 -- the 2021+ engine is
+unmeasured, so the autocad dialects accept and warn there); --strict
+accepts and warns, at the use, for what is outside the intersection;
+--clautolisp and --lax accept everything silently (pjb, 2026-12-18).")
+
+(defparameter +function-values-rationale+
+  "The portable intersection is simple to follow: CALL function objects
+(a bare lambda, a DEFUN'd or built-in function), PASS designators
+('name, '(lambda ...), (function (lambda ...))) to the built-ins that take
+a function. Which kind a value is gets decided where it is MADE, but only
+matters where it is USED, often far away -- so the warning fires at the use
+and names the form the value came from.")
+
+(defparameter +function-values-references+
+  '(("clautolisp: emitted by" . "clautolisp/autolisp-runtime/source/api.lisp, CHECK-DIRECT-CALL-VALUE / CHECK-FUNCTION-ARGUMENT-VALUE / CHECK-FUNCTION-OBJECT-OPERATOR")
+    ("clautolisp: the probe that measured both engines" . "probes/sunset/probe-function-values.lsp")
+    ("clautolisp: issue" . "issues/closed/deferred-autocad-function-lambda-variable-call.issue")))
+
+(register-dialect-warning
+ :tag "function-list-called"
+ :title "A lambda list called directly"
+ :kind :vendor-divergence
+ :message "~A is called directly, but its value is the list made by ~A: AutoCAD refuses that (\"bad function\"), and so does BricsCAD for a quoted lambda. Call a function object -- a bare (lambda ...) or a DEFUN'd function."
+ :arguments "the name called; the form the value came from"
+ :example ": [function-list-called] in C:DEMO: F is called directly, but its value is the list made by '(LAMBDA (X) (* X 10)): AutoCAD refuses that (\"bad function\"), and so does BricsCAD for a quoted lambda. Call a function object -- a bare (lambda ...) or a DEFUN'd function."
+ :dialects +function-values-dialects+
+ :rationale +function-values-rationale+
+ :references +function-values-references+)
+
+(register-dialect-warning
+ :tag "function-object-argument"
+ :title "A function object given to APPLY, MAPCAR and the like"
+ :kind :vendor-divergence
+ :message "~A is given ~A, a function object: AutoCAD refuses one there (\"bad function\"); BricsCAD accepts it. Pass a designator -- 'name, '(lambda ...) or (function (lambda ...))."
+ :arguments "the built-in; the form the function object came from"
+ :example ": [function-object-argument] in C:DEMO: MAPCAR is given (LAMBDA (X) (* X 10)), a function object: AutoCAD refuses one there (\"bad function\"); BricsCAD accepts it. Pass a designator -- 'name, '(lambda ...) or (function (lambda ...))."
+ :dialects +function-values-dialects+
+ :rationale +function-values-rationale+
+ :references +function-values-references+)
+
+(register-dialect-warning
+ :tag "function-object-operator"
+ :title "EVAL of a form whose operator is a function object"
+ :kind :vendor-divergence
+ :message "a form is evaluated whose operator is ~A, a function object: AutoCAD calls it, BricsCAD refuses it (\"no function definition\"). Put a symbol in the operator position."
+ :arguments "the form the function object came from"
+ :example ": [function-object-operator] in C:DEMO: a form is evaluated whose operator is (LAMBDA (X) (* X 10)), a function object: AutoCAD calls it, BricsCAD refuses it (\"no function definition\"). Put a symbol in the operator position."
+ :dialects +function-values-dialects+
+ :rationale +function-values-rationale+
+ :references +function-values-references+)
+
 (register-dialect-warning
  :tag "read-leading-comment"
  :title "READ on a string starting with a comment"

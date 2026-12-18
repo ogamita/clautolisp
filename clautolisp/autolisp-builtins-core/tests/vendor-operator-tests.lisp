@@ -387,3 +387,76 @@ fresh cador -- ERR when it signals --, LISPSYS put back to 1 after."
                (%acad0-print "(progn (vl-load-com) (list (vl-symbol-name 'vla-get-name) (vl-symbol-name (read \"VLAX-VBEMPTY\")) (vl-prin1-to-string 'actopleft) (vl-symbol-name ':vlr-modified) (vl-symbol-name 'car) (vl-symbol-name 'variant) (vl-symbol-name 'mysym) (eq (read \"vla-get-name\") 'VLA-GET-NAME)))")))
   (is (string= "(\"VLA-GET-NAME\" \"VLAX-VBEMPTY\" \"ACTOPLEFT\")"
                (%v27-print "(list (vl-symbol-name 'vla-get-name) (vl-symbol-name 'vlax-vbempty) (vl-prin1-to-string 'actopleft))"))))
+
+;;;; deferred-autocad-function-lambda-variable-call: function objects
+;;;; (SUBR / USUBR) against designators (symbol, lambda list), measured in
+;;;; loaded code on AutoCAD 2022 accoreconsole (LISPSYS 0) and BricsCAD V25.2
+;;;; Windows, 2026-12-18 (probes/sunset/probe-function-values.lsp).
+
+(defun %dialect-print (dialect source)
+  "(values (vl-prin1-to-string SOURCE's value, ERR when it signals) STDERR)
+under DIALECT on a fresh cador."
+  (reset-autolisp-symbol-table)
+  (let* ((*error-output* (make-string-output-stream))
+         (value (autolisp-string-value
+                 (run-autolisp-string
+                  (format nil "(progn (setq r (vl-catch-all-apply (function (lambda () ~A)))) (vl-prin1-to-string (if (vl-catch-all-error-p r) 'ERR r)))"
+                          source)
+                  :setup-fn #'%install-cador-and-core
+                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect)))))
+    (values value (get-output-stream-string *error-output*))))
+
+(defun %count-substring (needle haystack)
+  (loop with start = 0
+        for hit = (search needle haystack :start2 start)
+        while hit count t do (setf start (1+ hit))))
+
+(test autocad-function-values-as-measured
+  ;; Only a direct call takes a function object; only APPLY, MAPCAR and the
+  ;; like take a designator.
+  (dolist (case '(("(progn (setq f (lambda (x) (* x 10))) (f 2))" "20")
+                  ("(progn (defun g (x) (* x 10)) (setq f g) (f 2))" "20")
+                  ("(mapcar (function (lambda (x) (* x 10))) '(1 2))" "(10 20)")
+                  ("(mapcar '(lambda (x) (* x 10)) '(1 2))" "(10 20)")
+                  ("(apply '+ '(1 2))" "3")
+                  ("(eval (list + 1 2))" "3")
+                  ("(progn (setq f (function (lambda (x) (* x 10)))) (f 2))" "ERR")
+                  ("(progn (setq f '(lambda (x) (* x 10))) (f 2))" "ERR")
+                  ("(mapcar (lambda (x) (* x 10)) '(1 2))" "ERR")
+                  ("(apply + '(1 2))" "ERR")
+                  ("(mapcar car '((1) (2)))" "ERR")
+                  ("(vl-sort '(3 1 2) (lambda (a b) (< a b)))" "ERR")
+                  ("(vl-member-if (lambda (x) (= x 2)) '(1 2))" "ERR")
+                  ("(progn (setq f (lambda (x) (= x 2))) (vl-remove-if f '(1 2)))" "ERR")))
+    (is (string= (second case) (%acad0-print (first case))) "~A" (first case))))
+
+(test bricscad-function-values-as-measured
+  ;; BricsCAD refuses only a quoted lambda called directly and EVAL of a
+  ;; function-object operator.
+  (dolist (case '(("(progn (setq f (function (lambda (x) (* x 10)))) (f 2))" "20")
+                  ("(mapcar (lambda (x) (* x 10)) '(1 2))" "(10 20)")
+                  ("(apply + '(1 2))" "3")
+                  ("(vl-sort '(3 1 2) (lambda (a b) (< a b)))" "(1 2 3)")
+                  ("(eval (list '+ 1 2))" "3")
+                  ("(progn (setq f '(lambda (x) (* x 10))) (f 2))" "ERR")
+                  ("('(lambda (x) (* x 10)) 2)" "ERR")
+                  ("(eval (list + 1 2))" "ERR")))
+    (is (string= (second case) (%dialect-print :bricscad-v25 (first case)))
+        "~A" (first case))))
+
+(test strict-warns-on-non-portable-function-values-at-the-use
+  ;; strict and lax run all of it; strict warns once per occurrence, naming
+  ;; the form the value came from; lax and clautolisp stay silent.
+  (let ((program "(progn (setq lo (function (lambda () 'lo))) (setq hi (lambda () 'hi)) (list (lo) (lo) (apply hi nil) (mapcar 1+ '(1)) (eval (list hi))))"))
+    (multiple-value-bind (value stderr) (%dialect-print :strict program)
+      (is (string= "(LO LO HI (2) HI)" value))
+      (is (= 1 (%count-substring "[function-list-called]" stderr)) "~A" stderr)
+      (is (search "(function (LAMBDA nil (QUOTE LO)))" stderr) "~A" stderr)
+      (is (search "[function-object-argument]" stderr) "~A" stderr)
+      (is (search "APPLY is given (LAMBDA nil (QUOTE HI))" stderr) "~A" stderr)
+      (is (search "MAPCAR is given #<SUBR 1+>" stderr) "~A" stderr)
+      (is (search "[function-object-operator]" stderr) "~A" stderr))
+    (dolist (dialect '(:lax :clautolisp))
+      (multiple-value-bind (value stderr) (%dialect-print dialect program)
+        (is (string= "(LO LO HI (2) HI)" value) "~A" dialect)
+        (is (not (search "[function-" stderr)) "~A: ~A" dialect stderr)))))

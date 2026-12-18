@@ -3164,6 +3164,14 @@ matches on :undefined-function is affected."
       "Expected an AutoLISP function designator, got ~S."
       designator))))
 
+(defun resolve-call-operator-function (symbol
+                                       &optional (context (current-evaluation-context)))
+  "The function the call (SYMBOL ...) calls: its binding, checked as a
+direct call (CHECK-DIRECT-CALL-VALUE). The transpiler's call sites use it;
+the interpreter does the same in AUTOLISP-EVAL."
+  (check-direct-call-value (resolve-autolisp-function-designator symbol context)
+                           (autolisp-symbol-name symbol) context))
+
 (defun resolve-autolisp-error-handler (context)
   (let ((symbol (intern-autolisp-symbol "*ERROR*")))
     (handler-case
@@ -5920,6 +5928,206 @@ see the SITE slot of AUTOLISP-USUBR."
       (or (gethash arguments table)
           (setf (gethash arguments table) (make-usubr-site))))))
 
+;;; ------------------------------------------------------------------
+;;; Function values and where they may be used
+;;; (deferred-autocad-function-lambda-variable-call)
+;;; ------------------------------------------------------------------
+;;;
+;;; Measured 2026-12-18 in LOADED code (probes/sunset/probe-function-values.lsp)
+;;; on AutoCAD 2022 accoreconsole (LISPSYS 0) and BricsCAD V25.2 Windows.
+;;;
+;;; AutoCAD keeps two kinds of function value apart:
+;;;   - a FUNCTION OBJECT (SUBR / USUBR): a bare (lambda ...), the value of a
+;;;     DEFUN'd name, of a built-in (1+, car, +). Only a DIRECT CALL accepts
+;;;     one -- (f x), f a variable. APPLY, MAPCAR, VL-CATCH-ALL-APPLY,
+;;;     VL-EVERY, VL-SOME, VL-MEMBER-IF(-NOT), VL-REMOVE-IF(-NOT), VL-SORT,
+;;;     VL-SORT-I refuse it, even written inline -- (mapcar (lambda ...) l)
+;;;     and (apply + l) are "bad function: #<SUBR ...>".
+;;;   - a DESIGNATOR: a symbol, a quoted '(lambda ...) list, and the list
+;;;     (function (lambda ...)) returns (it prints (quote #<SUBR ...>)). Only
+;;;     those function arguments accept one; called directly it is "bad
+;;;     function".
+;;;   EVAL of a list whose operator is a function object works.
+;;; BricsCAD accepts all of it but a '(lambda ...) list called directly
+;;; ("improper DEFUN argument list") and EVAL of a list whose operator is a
+;;; function object ("no function definition <...> ; expected FUNCTION at
+;;; [eval]"). (function (lambda ...)) is a function object there.
+;;;
+;;; What both accept: CALL function objects (bare lambda, DEFUN'd and
+;;; built-in values); PASS designators ('name, '(lambda ...),
+;;; (function (lambda ...))) to the function arguments of the built-ins.
+;;;
+;;; pjb, 2026-12-18: each product dialect does what its product does; strict
+;;; warns, at the USE, for what is outside that intersection, naming the
+;;; form the value came from; lax and clautolisp accept everything silently.
+;;; The AutoCAD rule was measured on the legacy engine (LISPSYS 0) only; under
+;;; the 2021+ engine (LISPSYS 1) the autocad dialects accept and warn, as
+;;; strict does.
+
+(defvar *autolisp-value-printer* nil
+  "A function of one AutoLISP value returning its PRIN1 text, or NIL. Set by
+the built-ins (which own the printer); the runtime falls back on ~A.")
+
+(defvar *autocad-legacy-engine-reader* nil
+  "A function of no argument, true when the active AutoCAD dialect runs the
+legacy (pre-2021, or LISPSYS 0) engine, or NIL. Set by the built-ins, which
+read LISPSYS.")
+
+(defvar *function-form-values* (make-weak-key-eq-hash-table)
+  "The lambda lists (FUNCTION (LAMBDA ...)) returned, as keys, so a value
+can be reported as made by FUNCTION rather than by QUOTE. NIL where weak
+tables are unavailable.")
+
+(defun note-function-form-value (value)
+  "Record VALUE, returned by a FUNCTION form, as such. Returns VALUE."
+  (when (and *function-form-values* (consp value))
+    (setf (gethash value *function-form-values*) t))
+  value)
+
+(defun %autolisp-value-text (value)
+  (or (and *autolisp-value-printer*
+           (ignore-errors (funcall *autolisp-value-printer* value)))
+      (format nil "~A" value)))
+
+(defun function-object-p (value)
+  "True iff VALUE is a function object: a SUBR or a USUBR."
+  (or (typep value 'autolisp-subr) (typep value 'autolisp-usubr)))
+
+(defun function-value-source (value)
+  "The text naming the form VALUE came from, for a diagnostic: (lambda ...)
+for a bare LAMBDA's closure, (function (lambda ...)) or '(lambda ...) for a
+lambda list, the value itself otherwise (a DEFUN'd or built-in function)."
+  (cond
+    ((and (typep value 'autolisp-usubr)
+          (equal "LAMBDA" (autolisp-usubr-name value)))
+     (%autolisp-value-text
+      (list* (intern-autolisp-symbol "LAMBDA")
+             (autolisp-usubr-lambda-list value)
+             (autolisp-usubr-body value))))
+    ((and (consp value) *function-form-values*
+          (gethash value *function-form-values*))
+     (format nil "(function ~A)" (%autolisp-value-text value)))
+    ((lambda-form-p value)
+     (format nil "'~A" (%autolisp-value-text value)))
+    (t (%autolisp-value-text value))))
+
+(defun %function-value-occurrence (value)
+  "The source identity a warning about VALUE is deduplicated on, and located
+by: a lambda list itself, a closure's lambda list (or first body form)."
+  (cond
+    ((typep value 'autolisp-usubr)
+     (let ((lambda-list (autolisp-usubr-lambda-list value))
+           (body (autolisp-usubr-body value)))
+       (cond ((consp lambda-list) lambda-list)
+             ((consp (first body)) (first body))
+             (t value))))
+    (t value)))
+
+(defun function-value-policy (&optional (context (current-evaluation-context)))
+  "How the active dialect treats a function value used where one product
+refuses it: :AUTOCAD (signal AutoCAD's error), :BRICSCAD (signal
+BricsCAD's), :WARN (accept, warn), or NIL (accept silently)."
+  (let* ((dialect (ignore-errors (current-evaluation-dialect context)))
+         (product (and dialect
+                       (ignore-errors
+                        (clautolisp.autolisp-reader:autolisp-dialect-product dialect))))
+         (name (ignore-errors (current-evaluation-dialect-name context))))
+    (cond
+      ((eq product :bricscad) :bricscad)
+      ((eq product :autocad)
+       (if (and *autocad-legacy-engine-reader*
+                (ignore-errors (funcall *autocad-legacy-engine-reader*)))
+           :autocad
+           :warn))
+      ((and name
+            (eq :strict (ignore-errors
+                         (clautolisp.autolisp-reader:autolisp-dialect-template-name name))))
+       :warn)
+      (t nil))))
+
+(defun %function-value-warning (tag value &rest arguments)
+  "Emit TAG once per source occurrence of VALUE, or signal it when the
+dialect escalates portability warnings to errors."
+  (let* ((occurrence (%function-value-occurrence value))
+         (message (apply #'%portability-diagnostic tag
+                         (%portability-warning-location
+                          (and (consp occurrence) occurrence))
+                         arguments))
+         (dialect (ignore-errors (current-evaluation-dialect)))
+         (mode (or (and dialect
+                        (ignore-errors
+                         (clautolisp.autolisp-reader:autolisp-dialect-portability-warning-mode
+                          dialect)))
+                   :warn)))
+    (when (eq mode :error)
+      (signal-autolisp-runtime-error :non-portable-construct "~A" message))
+    (unless (%portability-warning-occurrence-seen-p
+             (%function-value-warning-key tag occurrence))
+      (format *error-output* "~&~A~%" message))))
+
+(defvar *function-value-warning-keys* (make-weak-key-eq-hash-table)
+  "Source occurrence -> alist (TAG . KEY): one dedup key per tag, so one
+value used two non-portable ways warns for each.")
+
+(defun %function-value-warning-key (tag occurrence)
+  "The object the once-per-occurrence dedup is keyed on for TAG and
+OCCURRENCE: OCCURRENCE's own key for TAG, made on first sight."
+  (let ((table *function-value-warning-keys*))
+    (if (null table)
+        occurrence
+        (let ((entry (assoc tag (gethash occurrence table) :test #'string=)))
+          (if entry
+              (cdr entry)
+              (let ((key (list tag)))
+                (push (cons tag key) (gethash occurrence table))
+                key))))))
+
+(defun check-direct-call-value (value name &optional (context (current-evaluation-context)))
+  "VALUE, the value of NAME, is about to be called directly -- (NAME ...).
+A lambda LIST (quoted, or from FUNCTION outside BricsCAD) is refused by
+AutoCAD, and by BricsCAD when quoted. Returns VALUE."
+  (when (lambda-form-p value)
+    (case (function-value-policy context)
+      (:autocad
+       (signal-autolisp-runtime-error
+        :invalid-call-operator "bad function: ~A" (%autolisp-value-text value)))
+      (:bricscad
+       (signal-autolisp-runtime-error
+        :invalid-call-operator "improper DEFUN argument list :  <\\\"LAMBDA\\\">"))
+      (:warn
+       (%function-value-warning "function-list-called" value
+                                (or name "the operator")
+                                (function-value-source value)))))
+  value)
+
+(defun check-function-argument-value (value operator-name
+                                      &optional (context (current-evaluation-context)))
+  "VALUE is the function argument of the built-in OPERATOR-NAME (APPLY,
+MAPCAR, ...). A function object there is refused by AutoCAD. Returns VALUE."
+  (when (function-object-p value)
+    (case (function-value-policy context)
+      (:autocad
+       (signal-autolisp-runtime-error
+        :invalid-function-designator "bad function: ~A" (%autolisp-value-text value)))
+      (:warn
+       (%function-value-warning "function-object-argument" value
+                                operator-name (function-value-source value)))))
+  value)
+
+(defun check-function-object-operator (value &optional (context (current-evaluation-context)))
+  "VALUE, a function object, is the operator of a form being evaluated --
+(eval (list f 2)). AutoCAD calls it; BricsCAD refuses. Returns VALUE."
+  (case (function-value-policy context)
+    (:bricscad
+     (signal-autolisp-runtime-error
+      :invalid-call-operator
+      "no function definition <~A> ; expected FUNCTION at [eval]"
+      (%autolisp-value-text value)))
+    (:warn
+     (%function-value-warning "function-object-operator" value
+                              (function-value-source value))))
+  value)
+
 (defun eval-lambda-form (arguments context &optional site)
   "Build the closure a LAMBDA form denotes.
 
@@ -6012,7 +6220,7 @@ decision as well (function-lambda-designator-recompiled-per-call)."
          (return-from eval-function-form (autolisp-eval designator context)))))
     (cond
       ((typep designator 'autolisp-symbol) designator)
-      ((lambda-form-p designator) designator)
+      ((lambda-form-p designator) (note-function-form-value designator))
       (t
        (signal-autolisp-runtime-error
         :invalid-function-designator
@@ -6219,7 +6427,9 @@ callable."
       (autolisp-eval operator context)
       (let ((value (autolisp-eval operator context)))
         (if (or (callable-value-p value) (list-function-p value))
-            value
+            ;; ('(lambda (x) ...) 3): BricsCAD evaluates the operator, then
+            ;; refuses the lambda list like any lambda list called directly.
+            (check-direct-call-value value nil context)
             (signal-autolisp-runtime-error
              :invalid-call-operator
              "AutoLISP call operator must be a function name or lambda form, got ~S."
@@ -6277,19 +6487,28 @@ callable."
            (t
             (unless (or (lambda-form-p operator)
                         (typep operator 'autolisp-symbol)
+                        (function-object-p operator)
                         (%evaluated-call-operator-p operator context))
               (signal-autolisp-runtime-error
                :invalid-call-operator
                "AutoLISP call operator must be a function name or lambda form, got ~S."
                operator))
             (let ((function
-                    (if (consp operator)
-                        (%call-operator-function operator context)
-                        (multiple-value-bind (binding boundp origin) (lookup-function operator context)
-                          (declare (ignore origin))
-                          (if boundp
+                    (cond
+                      ((consp operator)
+                       (%call-operator-function operator context))
+                      ;; (eval (list f 2)), f a function object: AutoCAD
+                      ;; calls it, BricsCAD refuses (function values).
+                      ((function-object-p operator)
+                       (check-function-object-operator operator context))
+                      (t
+                       (multiple-value-bind (binding boundp origin) (lookup-function operator context)
+                         (declare (ignore origin))
+                         (if boundp
+                             (check-direct-call-value
                               (%named-list-function binding operator context)
-                              (resolve-unbound-function-or-signal operator context))))))
+                              (autolisp-symbol-name operator) context)
+                             (resolve-unbound-function-or-signal operator context)))))))
               (apply #'call-autolisp-function-in-context
                      function
                      context

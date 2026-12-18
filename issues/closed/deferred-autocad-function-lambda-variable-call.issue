@@ -1,0 +1,124 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-autocad-function-lambda-variable-call -- AutoCAD: a (function (lambda ...)) value called through a variable
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: deferred-dialect-warning-rules-section-7
+#+BRANCH: -
+#+DATE: 2026-12-11
+
+Split out of =issues/closed/error-processing-per-dialect.issue= (section
+1 (P1F) and 2.8). Case numbers are those of
+=probes/error-processing/probe-error-catalogue.lsp=; full rows in
+=probes/error-processing/results/catalogue-divergences.org= and
+=clautolisp-vs-vendors.org=. Vendors: AutoCAD 2022 accoreconsole, BricsCAD
+V25 Windows and V26 macOS (2026-11-03). clautolisp column re-measured on
+2.4.52 (2026-12-11) where the case needs no drawing; "to measure" elsewhere.
+
+How each dialect answers, and when a dialect warning is due, follows the
+rules of section 7 of the parent ticket, which pjb is revising in
+=deferred-dialect-warning-rules-section-7.issue=: settle that first.
+
+* Measured
+
+- P1F, loaded code: (p2-transaction (function (lambda () ...))) where the
+  callee does (f): AutoCAD 2022 "fonction incorrecte: (quote #<SUBR @...
+  -lambda->)"; BricsCAD works.
+- Catalogue 241, 250: a LAMBDA value created by EVAL of a READ form,
+  called through a variable or MAPCAR: AutoCAD "fonction incorrecte:
+  #<SUBR -lambda->"; BricsCAD works.
+- A plain (lambda ...) in a loaded file worked on AutoCAD (P1, P2).
+
+* Characterised -- 2026-12-18 (fl-probe, loaded code)
+
+AutoCAD 2022 accoreconsole (LISPSYS 0) and BricsCAD V25.2 Windows, the probe
+LOADed as a file (now probes/sunset/probe-function-values.lsp). A value made
+six ways, called through a variable (f 2), passed to a function that calls it,
+by APPLY and by MAPCAR:
+
+| form                                   | AutoCAD value (TYPE)         | (f 2) / passed | APPLY / MAPCAR |
+|----------------------------------------+------------------------------+----------------+----------------|
+| (function (lambda ...))                | LIST (quote #<SUBR -lambda->) | ERROR          | works          |
+| (eval (read "(function (lambda ...))"))| LIST (quote #<SUBR ...>)     | ERROR          | works          |
+| a DEFUN returning (function (lambda ...))| LIST (quote #<SUBR ...>)   | ERROR          | works          |
+| '(lambda ...)                          | LIST (LAMBDA ...)            | ERROR          | works          |
+| (lambda ...) bare                      | SUBR #<SUBR -lambda->        | works          | ERROR          |
+| (eval (read "(lambda ...)"))           | SUBR                         | works          | ERROR          |
+| written inline: (mapcar (function (lambda ...)) l), ((lambda ...) 2) | | works | works |
+
+The AutoCAD error is "fonction incorrecte: <the value>". So in loaded code
+AutoCAD has two kinds of function value and each takes one calling form:
+FUNCTION / QUOTE give a list, which only APPLY and MAPCAR accept; a bare LAMBDA
+gives a compiled SUBR, which only a direct call accepts.
+
+BricsCAD V25.2 accepts every case but one: '(lambda ...) called through a
+variable or passed and called -- "improper DEFUN argument list : <"LAMBDA">".
+Its FUNCTION / bare LAMBDA values print #<<FUNCTION> #x38 @...>.
+
+clautolisp (every dialect) accepts all of them; it prints the FUNCTION and
+QUOTE values as (LAMBDA (X) ...) and the bare one as #<USUBR LAMBDA>.
+
+* Decided -- pjb, 2026-12-18
+
+"We can use this precise probing to implement precisely the behavior in
+each dialect. The important parts are 1- determine the intersection of
+expressions that work the same on all dialects, and promote its use, and
+2- produce dialect warnings for the other expressions. --lax and
+--clautolisp keep their behavior. --strict warns for non-intersection
+expressions." The warning is issued where the value is USED (a direct call
+or APPLY / MAPCAR ...), and names the form the value came from: (lambda
+...), (function (lambda ...)), '(lambda ...), or the function itself.
+
+* Measured further -- 2026-12-18 (probes/sunset/probe-function-values.lsp)
+
+Results in =probes/sunset/results/=. The rule is about the KIND of value,
+not about how it is written:
+
+- AutoCAD 2022 (LISPSYS 0) keeps FUNCTION OBJECTS (SUBR / USUBR: a bare
+  (lambda ...), a DEFUN'd function's value, a built-in's -- 1+, car, +)
+  apart from DESIGNATORS (a symbol, '(lambda ...), and the (quote #<SUBR>)
+  list FUNCTION returns). Only a direct call (f x) takes a function object;
+  only the function argument of APPLY, MAPCAR, VL-CATCH-ALL-APPLY, VL-EVERY,
+  VL-SOME, VL-MEMBER-IF(-NOT), VL-REMOVE-IF(-NOT), VL-SORT, VL-SORT-I takes a
+  designator. Even (mapcar (lambda (x) ...) l), (apply + l) and
+  (mapcar car l) are "fonction incorrecte" there. EVAL of a form whose
+  operator is a function object works.
+- BricsCAD V25.2 refuses only '(lambda ...) called directly ("improper
+  DEFUN argument list :  <\"LAMBDA\">", also ('(lambda ...) 2)) and EVAL of
+  a function-object operator ("no function definition <...> ; expected
+  FUNCTION at [eval]").
+- The intersection: CALL function objects, PASS designators.
+
+* Implemented -- clautolisp 2.6.14
+
+=autolisp-runtime/source/api.lisp=: FUNCTION-VALUE-POLICY decides per
+dialect -- :autocad (AutoCAD's legacy engine: an autocad dialect before
+2021 or at LISPSYS 0; signal "bad function: ..."), :bricscad (signal
+BricsCAD's two errors), :warn (strict; and the autocad dialects at LISPSYS
+1, whose 2021+ engine is unmeasured), NIL (clautolisp, lax: accept).
+Three checks, at the use:
+- CHECK-DIRECT-CALL-VALUE -- a lambda list called directly (interpreter,
+  and compiled code through RESOLVE-CALL-OPERATOR-FUNCTION);
+  [function-list-called];
+- CHECK-FUNCTION-ARGUMENT-VALUE -- a function object given to the eleven
+  built-ins above; [function-object-argument];
+- CHECK-FUNCTION-OBJECT-OPERATOR -- EVAL of a form whose operator is a
+  function object (now accepted, it was always an error); 
+  [function-object-operator].
+FUNCTION-VALUE-SOURCE names the source: a closure prints as its
+(LAMBDA ...) form, a FUNCTION-made list as (function (LAMBDA ...)) (FUNCTION
+marks its lists in a weak table), a quoted one as '(LAMBDA ...). Warnings
+are once per source occurrence and per tag. Tests:
+autocad-function-values-as-measured, bricscad-function-values-as-measured,
+strict-warns-on-non-portable-function-values-at-the-use,
+compiled-calls-check-function-values-like-the-interpreter.
+
+Not modelled: AutoCAD prints (function (lambda ...)) as (quote #<SUBR ...>)
+where clautolisp prints the lambda list; VLAX-MAP-COLLECTION is not
+measurable headless (no ActiveX in accoreconsole).
+
+* To do (original)
+
+Characterise it with a loaded-code probe (which forms fail: FUNCTION vs
+QUOTE vs bare LAMBDA, called as (f), via APPLY, via MAPCAR) before
+modelling anything. The parent ticket says: do not model it without that.

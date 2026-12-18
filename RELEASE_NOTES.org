@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.15 / alfe 2.6.15 /
-read-autolisp 2.6.15). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.16 / alfe 2.6.16 /
+read-autolisp 2.6.16). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -393,7 +393,19 @@ case it defined them with, as AutoCAD does: =(vl-symbol-name 'vla-get-name)=
 is ="vla-get-Name"=, and =vlax-vbEmpty=, =acTopLeft=, =:VLR-modified= print
 so (3240 names, measured); reading stays case-insensitive. Under the
 BricsCAD dialects they stay upper case, as there.
-2.6.15: =getcname= knows each product's whole command set as measured
+2.6.14: function values follow each product (measured in loaded code).
+Under the AutoCAD dialects at LISPSYS 0 a function object -- a bare
+=(lambda ...)=, a DEFUN'd or built-in function such as =+= or =car= -- can
+only be called, =(f x)=; =apply=, =mapcar=, =vl-sort=, =vl-member-if= and
+the other built-ins taking a function want ='name=, ='(lambda ...)= or
+=(function (lambda ...))=, which in turn cannot be called directly: the
+others are "bad function". Under the BricsCAD dialects a ='(lambda ...)=
+called directly, and =eval= of a form whose operator is a function object,
+are errors. =--dialect strict= runs all of it and warns where it is used
+-- =[function-list-called]=, =[function-object-argument]=,
+=[function-object-operator]= -- naming the form the value came from.
+=(eval (list f 2))= with =f= a function object now runs elsewhere.
+2.6.16: =getcname= knows each product's whole command set as measured
 on French installs -- 1313 AutoCAD 2022 and 1122 BricsCAD V25 names, up
 from 126 and 137 -- and, as AutoCAD does, answers for a system variable
 under the AutoCAD dialects: =(getcname "_FILEDIA")= is ="FILEDIA"=,

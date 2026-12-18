@@ -431,7 +431,7 @@ block, so a nested open-coded call binds and returns from its own."
          (block-name '%open-coded)
          (variables (subseq '(%open-coded-arg-1 %open-coded-arg-2 %open-coded-arg-3)
                             0 (length arguments))))
-    `(let ((,function-var (resolve-autolisp-function-designator
+    `(let ((,function-var (resolve-call-operator-function
                            ',(first form) ,context-var))
            ,@(mapcar (lambda (variable argument)
                        (list variable (transpile-form argument context-var)))
@@ -975,14 +975,14 @@ Never fails: an unhandled form becomes an interpreter call on itself."
                             collect (intern (format nil "%LEXICAL-ARG-~D" i)
                                             :clautolisp.autolisp-compiler))))
                 `(let ((%lexical-function
-                         (resolve-autolisp-function-designator ',(first form) ,context-var))
+                         (resolve-call-operator-function ',(first form) ,context-var))
                        ,@(mapcar (lambda (variable argument)
                                    (list variable (transpile-form argument context-var)))
                                  argument-vars arguments))
                    ,(%lexical-guarded-call (first form) '%lexical-function
                                            context-var argument-vars)))
               `(call-autolisp-function-in-context
-                (resolve-autolisp-function-designator ',(first form) ,context-var)
+                (resolve-call-operator-function ',(first form) ,context-var)
                 ,context-var
                 ,@(mapcar (lambda (argument) (transpile-form argument context-var))
                           arguments)))))))))
