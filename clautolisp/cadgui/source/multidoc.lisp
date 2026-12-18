@@ -80,29 +80,40 @@ hook that switches the host's current document in lock-step with the scheduler."
         (host (clautolisp.cador:make-cador :seed-drawing-p t)))
     (setf (clautolisp.autolisp-runtime:session-scheduler session) sched)
     (clautolisp.autolisp-runtime:set-runtime-session-host session host)   ; the one HAL host
-    (let ((ws (%make-cadgui-workspace :host host :session session :scheduler sched)))
+    (let ((ws (%make-cadgui-workspace :host host :session session :scheduler sched))
+          ;; The hook installed before this workspace -- nihil's load-time
+          ;; default, or an earlier workspace's hook. *document-activation-hook*
+          ;; is ONE shared global seam; chain to it so a document this workspace
+          ;; does not own still gets its proper activation (see below).
+          (previous-hook clautolisp.autolisp-runtime:*document-activation-hook*))
       ;; Documents share ONE cador host with N drawings. On every scheduler
       ;; activation (set-runtime-session-current-document fires this hook), make
       ;; that document's drawing current AND point the host's prompt-stream at
       ;; that document's input channel -- so typed (command)/entmake and
       ;; getpoint/entsel act on the right document despite the shared host.
       (setf clautolisp.autolisp-runtime:*document-activation-hook*
-            (lambda (s doc) (%cadgui-activate-document ws s doc)))
+            (lambda (s doc) (%cadgui-activate-document ws s doc previous-hook)))
       ws)))
 
-(defun %cadgui-activate-document (workspace session namespace)
+(defun %cadgui-activate-document (workspace session namespace previous-hook)
   "Document-activation hook: on the workspace's shared host, make current the
 cador document NAMESPACE names, and point the host's prompt-stream at that
-document's input channel. A no-op for a namespace this workspace does not own (so
-a stale global hook from another workspace never misactivates)."
-  (declare (ignore session))
+document's input channel. For a namespace this workspace does NOT own, defer to
+PREVIOUS-HOOK -- the hook installed before this workspace -- rather than
+no-op: *document-activation-hook* is a single shared global, so a plain no-op
+would swallow the default activation of a non-cadgui session (or another
+workspace) whose switch reaches this stale global hook. Chaining both keeps a
+stale hook from misactivating this workspace's host AND preserves every other
+owner's activation (regression: a cador multidocument session that runs after a
+cadgui workspace in the same image, builtins-core-suite-pre-existing-failures)."
   (let* ((cador-key (clautolisp.autolisp-runtime:document-namespace-host-document-key namespace))
          (doc (and cador-key (find cador-key (cadgui-workspace-docs workspace)
                                    :key #'cadgui-doc-cador-key :test #'equal))))
-    (when doc
-      (let ((host (cadgui-workspace-host workspace)))
-        (clautolisp.autolisp-host:host-activate-document host (cadgui-doc-cador-key doc))
-        (setf (clautolisp.cador:cador-prompt-stream host) (cadgui-doc-stream doc))))))
+    (if doc
+        (let ((host (cadgui-workspace-host workspace)))
+          (clautolisp.autolisp-host:host-activate-document host (cadgui-doc-cador-key doc))
+          (setf (clautolisp.cador:cador-prompt-stream host) (cadgui-doc-stream doc)))
+        (when previous-hook (funcall previous-hook session namespace)))))
 
 (defun cadgui-doc-supply (doc line)
   "Supply the next input LINE (a string, e.g. a point \"x,y\") to DOC's channel --

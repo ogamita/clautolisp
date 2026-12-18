@@ -16,6 +16,25 @@
     (is (= 2 (length (cadgui-workspace-docs ws))))
     (cadgui-workspace-shutdown ws)))
 
+(test cadgui-workspace-activation-hook-chains-to-the-previous-owner
+  ;; cadgui-make-workspace installs the single shared *document-activation-hook*.
+  ;; A document the workspace does NOT own must defer to the hook installed
+  ;; before it, not be silently dropped -- otherwise a non-cadgui session that
+  ;; shares the image (a cador multidocument session running after a cadgui
+  ;; workspace, as in the umbrella suite) loses its activation entirely
+  ;; (builtins-core-suite-pre-existing-failures, the cross-suite pollution).
+  ;; Rebind the hook here so the workspace's SETF stays local to this test.
+  (let* ((fired '())
+         (clautolisp.autolisp-runtime:*document-activation-hook*
+           (lambda (s d) (declare (ignore s)) (push d fired))))
+    (cadgui-make-workspace)   ; captures our sentinel as its previous hook
+    (let ((foreign (clautolisp.autolisp-runtime:make-document-namespace
+                    :name "Foreign.dwg")))
+      ;; Fire the now-installed cadgui hook with a namespace the workspace does
+      ;; not own: it must fall through to the sentinel (the previous hook).
+      (funcall clautolisp.autolisp-runtime:*document-activation-hook* nil foreign)
+      (is (equal (list foreign) fired)))))
+
 (test cadgui-two-documents-interleave-getpoint-via-the-scheduler
   ;; A and B each read two points. They run on their own context threads and
   ;; park through the real cador bridge; the driver serves each park from THAT
