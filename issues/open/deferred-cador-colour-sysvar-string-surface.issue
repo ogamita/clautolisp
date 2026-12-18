@@ -1,0 +1,111 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-cador-colour-sysvar-string-surface — colour / char sysvars seeded as :INTEGER keep an integer getvar surface instead of the catalogue :STRING
+#+STATUS: DEFERRED
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS:
+#+BRANCH: fix-cador-colour-sysvar-string-surface
+
+* Symptom
+
+On a SEEDED product host (=make-cador :seed-drawing-p t=, i.e. every
+cador / cadtui / cadgui / alfe-hosted engine), a handful of system
+variables carry a cell =:kind= that disagrees with the generated
+catalogue (=sysvar-catalogue.lisp=, itself generated from
+=autolisp-spec/documentation/system-variables-inventory.sexp=):
+
+#+begin_example
+NAME            catalogue :kind   seeded cell :kind / value
+3DDWFPREC       :INTEGER          :REAL     2.0
+CECOLOR         :STRING           :INTEGER  256
+CMLJUST         :SHORT            :INTEGER  0
+DIMDSEP         :STRING           :INTEGER  "."
+INTERFERECOLOR  :STRING           :INTEGER  1
+SPLINETYPE      :SHORT            :INTEGER  6
+SURFTAB2        :SHORT            :INTEGER  6
+USERI1..USERI5  :SHORT            :INTEGER  0
+#+end_example
+
+The numeric mismatches (:SHORT / :REAL vs :INTEGER) are harmless -- any
+number coerces either way. The damaging ones are the three whose
+catalogue type is *:STRING* but whose seeded cell is *:INTEGER*:
+=CECOLOR=, =INTERFERECOLOR= (colour names, e.g. "BYLAYER") and =DIMDSEP=
+(a one-character string). For these the getvar surface returns an
+integer instead of the documented string, and =(setvar "INTERFERECOLOR"
+"BYLAYER")= -- valid on AutoCAD and BricsCAD -- fails
+=:invalid-sysvar-value=.
+
+* Cause
+
+=populate-default-sysvars= fills GAPS only: it never overwrites a cell
+the seeded startup-drawing template header already carries. The template
+=clautolisp/drawing/template/empty-drawing.dxf= stores these header
+variables through DXF group code 70 (a 16-bit integer) -- e.g.
+
+#+begin_example
+  9
+$INTERFERECOLOR
+ 70
+     1
+#+end_example
+
+so the drawing layer builds an :INTEGER cell, and the catalogue's
+:STRING kind (the getvar/setvar *surface* type the vendors document)
+never gets a chance to apply. Per the Autodesk 2026 reference and the
+inventory, INTERFERECOLOR / CECOLOR are Type: String (a colour held as a
+name or number string); the DXF integer is the on-disk storage, not the
+getvar surface.
+
+* Impact already mitigated (clautolisp 2.5.151)
+
+Under =--dialect bricscad= the launch-time overlay
+=apply-bricscad-dialect-sysvars= sets the measured BricsCAD factory
+default INTERFERECOLOR = "BYLAYER". Into the mistyped :INTEGER cell that
+raised =:invalid-sysvar-value=, which was *uncaught*, aborting the whole
+overlay and the host init with it -- so a =--dialect bricscad= hosted
+engine never reached its protocol server loop and every alfe
+=protocol-*= hosted-engine request hung at "never reached READY"
+(file-protocol-tests). 2.5.151 made the overlay per-row resilient: a row
+that cannot coerce into its cell's current kind is skipped, like an
+unknown name, so the engine always starts. Regression test:
+=bricscad-overlay-survives-an-uncoercible-colour-default-on-a-seeded-host=
+(cador =sysvar-catalogue-tests.lisp=).
+
+That mitigation lets the engine run but does NOT give colour sysvars
+their correct surface: =(getvar "INTERFERECOLOR")= still returns the
+integer, the BricsCAD "BYLAYER" default is skipped rather than applied,
+and user =(setvar "CECOLOR" "BYLAYER")= still fails. This issue tracks
+the real fix.
+
+* Fix (deferred)
+
+The getvar/setvar *surface* kind must come from the catalogue (the
+vendor-documented type), not from the DXF header group code. Options,
+lightest to heaviest:
+
+1. Reconcile kinds after seeding: for a catalogue sysvar whose seeded
+   cell kind differs, adopt the catalogue kind -- but the colour cells
+   hold an integer ACI (256 = BYLAYER) that must map to its name string,
+   not be rejected, so this needs the mapping below anyway. The purely
+   numeric mismatches (USERI*, SPLINETYPE, SURFTAB2, CMLJUST, 3DDWFPREC)
+   can be reconciled trivially and probably should be, to stop the
+   surface lying about their type.
+2. A proper colour-sysvar surface: a cell kind (e.g. :COLOUR) that
+   stores the ACI integer but presents the AutoCAD/BricsCAD colour-name
+   string on getvar and parses a name/number string on setvar (ACI
+   1..255, 0 = BYBLOCK, 256 = BYLAYER, truecolor "RGB:r,g,b"). Covers
+   CECOLOR, INTERFERECOLOR and any other colour sysvar. DIMDSEP is a
+   separate one-char :STRING that the template simply mistypes.
+3. Fix the template so group 70 is not used where the surface type is a
+   string -- but the DXF integer storage is itself vendor-faithful, so
+   the surface/storage split (option 2) is the right model.
+
+* Evidence
+
+- Debug trace of the hang (=--dialect bricscad= engine):
+  =server-loop CAUGHT error: Sysvar INTERFERECOLOR expects an integer,
+  got "BYLAYER".= then status stuck at 99 (never READY).
+- =make-cador :seed-drawing-p nil= gives INTERFERECOLOR :STRING "1"
+  (catalogue); =:seed-drawing-p t= gives :INTEGER 1 (template header).
+- 12-row mismatch table above, measured from the loaded
+  =*full-sysvar-catalogue*= against a seeded host.

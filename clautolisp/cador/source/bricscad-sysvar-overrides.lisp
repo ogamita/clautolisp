@@ -374,28 +374,47 @@ bricscad-dialect only, never touching autocad/clautolisp:
 
 cador only; no-ops on hosts without a sysvar table. Returns HOST."
   (when host
-    (dolist (name *bricscad-absent-sysvars*)
-      (clautolisp.autolisp-host:host-undefine-sysvar host name))
-    (let ((version (%current-dialect-version)))
-      (when (and (integerp version) (<= version 25))
-        (dolist (name *bricscad-v25-absent-sysvars*)
-          (clautolisp.autolisp-host:host-undefine-sysvar host name))))
-    (dolist (row *bricscad-factory-defaults*)
-      ;; HOST-SET-DERIVED-SYSVAR coerces to the cell's kind, bypasses the
-      ;; read-only flag (these are host-populated defaults), and silently
-      ;; no-ops when the name is absent/unknown — so an unknown or
-      ;; just-dropped name is skipped without error.
-      (clautolisp.autolisp-host:host-set-derived-sysvar
-       host (car row) (cdr row)))
-    (dolist (row (rest (assoc (%current-dialect-platform) *bricscad-platform-factory-defaults*)))
-      (clautolisp.autolisp-host:host-set-derived-sysvar host (car row) (cdr row)))
-    (let ((version (%current-dialect-version)))
-      (loop for (since . rows) in *bricscad-version-factory-defaults*
-            when (and (integerp version) (>= version since))
-              do (dolist (row rows)
-                   (clautolisp.autolisp-host:host-set-derived-sysvar
-                    host (car row) (cdr row)))))
-    (dolist (name *bricscad-writable-sysvars*)
-      (let ((cell (ignore-errors (cador-sysvar host name))))
-        (when cell (setf (sysvar-cell-read-only-p cell) nil)))))
+    (flet ((apply-factory-default (name value)
+             ;; HOST-SET-DERIVED-SYSVAR coerces VALUE to the cell's kind,
+             ;; bypasses the read-only flag (these are host-populated
+             ;; defaults), and silently no-ops when the name is
+             ;; absent/unknown -- so an unknown or just-dropped name is
+             ;; skipped. A value that does not fit the cell's current kind
+             ;; is the SAME best-effort case and must likewise be skipped,
+             ;; NOT raised: this overlay runs during host start-up, and an
+             ;; uncaught INVALID-SYSVAR-VALUE here aborts the whole overlay
+             ;; and the host init with it, so the engine never reaches its
+             ;; protocol server loop -- every `--dialect bricscad'
+             ;; hosted-engine request then hangs at "never reached READY".
+             ;; This bites the string-colour sysvars INTERFERECOLOR and
+             ;; CECOLOR and the char sysvar DIMDSEP: the AutoCAD-2026
+             ;; catalogue types them :STRING, but the seeded template header
+             ;; carries them through DXF group 70 as integers, so the live
+             ;; cell is :INTEGER and BricsCAD's "BYLAYER" default will not
+             ;; coerce. Applying the BricsCAD factory value for those waits
+             ;; on the colour-sysvar string surface
+             ;; (deferred-cador-colour-sysvar-string-surface.issue); the
+             ;; engine must start regardless.
+             (handler-case
+                 (clautolisp.autolisp-host:host-set-derived-sysvar
+                  host name value)
+               (clautolisp.autolisp-runtime:autolisp-runtime-error () nil))))
+      (dolist (name *bricscad-absent-sysvars*)
+        (clautolisp.autolisp-host:host-undefine-sysvar host name))
+      (let ((version (%current-dialect-version)))
+        (when (and (integerp version) (<= version 25))
+          (dolist (name *bricscad-v25-absent-sysvars*)
+            (clautolisp.autolisp-host:host-undefine-sysvar host name))))
+      (dolist (row *bricscad-factory-defaults*)
+        (apply-factory-default (car row) (cdr row)))
+      (dolist (row (rest (assoc (%current-dialect-platform) *bricscad-platform-factory-defaults*)))
+        (apply-factory-default (car row) (cdr row)))
+      (let ((version (%current-dialect-version)))
+        (loop for (since . rows) in *bricscad-version-factory-defaults*
+              when (and (integerp version) (>= version since))
+                do (dolist (row rows)
+                     (apply-factory-default (car row) (cdr row)))))
+      (dolist (name *bricscad-writable-sysvars*)
+        (let ((cell (ignore-errors (cador-sysvar host name))))
+          (when cell (setf (sysvar-cell-read-only-p cell) nil))))))
   host)

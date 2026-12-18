@@ -206,6 +206,32 @@
     (is (eql 200 (host-getvar mock "MAXSORT")))
     (is (eql 1000 (host-getvar plain "MAXSORT")))))
 
+(test bricscad-overlay-survives-an-uncoercible-colour-default-on-a-seeded-host
+  ;; Regression: the --dialect bricscad hosted engine hung at "never
+  ;; reached READY" (the alfe protocol-* tests). On a SEEDED product host
+  ;; (:seed-drawing-p t, as cador / cadtui / cadgui open), the startup
+  ;; template header carries INTERFERECOLOR through DXF group 70 as an
+  ;; :INTEGER cell, while the catalogue types it :STRING. The shipped
+  ;; BricsCAD factory default INTERFERECOLOR = "BYLAYER" cannot coerce
+  ;; into that integer cell; the overlay must SKIP that one row, not
+  ;; raise -- an uncaught INVALID-SYSVAR-VALUE aborted the whole host
+  ;; init, so the engine never reached its protocol server loop. (A bare
+  ;; make-cador, as the other overlay tests use, never caught this: its
+  ;; INTERFERECOLOR cell comes from the catalogue as :STRING and accepts
+  ;; "BYLAYER" fine; only the seeded header is mistyped.) The deeper
+  ;; colour-sysvar string surface is deferred
+  ;; (deferred-cador-colour-sysvar-string-surface.issue).
+  (let ((seeded (make-cador :seed-drawing-p t)))
+    ;; Precondition: the seeded cell is the mistyped :integer one.
+    (is (eq :integer (sysvar-cell-kind (cador-sysvar seeded "INTERFERECOLOR"))))
+    ;; The overlay must complete and return the host; no error escapes.
+    (is (eq seeded (clautolisp.cador:apply-bricscad-dialect-sysvars seeded)))
+    ;; The uncoercible colour row was skipped, not applied.
+    (is (eql 1 (sysvar-cell-value (cador-sysvar seeded "INTERFERECOLOR"))))
+    ;; The overlay still applied its other (coercible) defaults on the
+    ;; seeded host: PICKBOX is BricsCAD's 4, not AutoCAD's 3.
+    (is (eql 4 (host-getvar seeded "PICKBOX")))))
+
 ;;; --- ERRNO bridge -------------------------------------------------
 ;;;
 ;;; (getvar "ERRNO") must reflect the live runtime errno, not the

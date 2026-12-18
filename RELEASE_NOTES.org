@@ -3720,3 +3720,14 @@ Give parallel Windows unit jobs separate temporary directories through a
 shared initializer and clean only their own files. CAD orphan/trust journals
 retain their durable location. This prevents cross-job fixture overwrites,
 locked-file cleanup errors and missing SECURELOAD fixtures.
+
+* clautolisp 2.5.151: =--dialect bricscad= no longer fails at startup
+The BricsCAD factory-default sysvar overlay set INTERFERECOLOR to the colour
+name "BYLAYER" into a cell the seeded startup drawing had mistyped as an
+integer (DXF group 70); the uncaught type error aborted host initialisation,
+so a =clautolisp --dialect bricscad= session -- and alfe's BricsCAD hosted
+engine, which hung at "never reached READY" -- never started. The overlay now
+skips a factory default that cannot coerce into its cell's kind, exactly as it
+already skips a default for an unknown name. The colour sysvars' string getvar
+surface remains deferred
+(=issues/open/deferred-cador-colour-sysvar-string-surface.issue=).

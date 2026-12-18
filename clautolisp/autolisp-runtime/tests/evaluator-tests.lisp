@@ -808,11 +808,12 @@ engine is already synchronous) and returns nil."
     (is (equal '(("._REGEN")) calls))))
 
 (test command-rejects-values-without-command-input-reading
-  "nil and non-point lists have no command-line spelling —
-:invalid-command-argument."
+  "A non-point nested list has no command-line spelling —
+:invalid-command-argument. (A NIL argument is NOT rejected: since the
+2026-12-14 re-measurement it is the \"\" RETURN token — see
+COMMAND-TRAILING-NIL-ARGUMENT-IS-THE-RETURN-TOKEN below.)"
   (reset-autolisp-symbol-table)
-  (dolist (source '("(command \"._LINE\" nil)"
-                    "(command '(\"a\" \"b\"))"))
+  (dolist (source '("(command '(\"a\" \"b\"))"))
     (let ((signalled-code nil))
       (handler-case
           (call-with-command-recorder
@@ -822,6 +823,22 @@ engine is already synchronous) and returns nil."
       (is (eq :invalid-command-argument signalled-code)
           "~A should signal :invalid-command-argument, got ~S"
           source signalled-code))))
+
+(test command-trailing-nil-argument-is-the-return-token
+  "A NIL COMMAND argument normalizes to the empty-string RETURN token,
+not an error. Re-measured on BricsCAD V25.2.05 and AutoCAD 2022 en_US
+(pjb, 2026-12-14): (command \"._LINE\" p1 p2 nil) behaves exactly like
+(command \"._LINE\" p1 p2 \"\") — a plain Enter — uniform across dialects
+(see COMMAND-TOKEN-FROM-VALUE)."
+  (reset-autolisp-symbol-table)
+  (multiple-value-bind (result calls)
+      (call-with-command-recorder
+       (lambda ()
+         (run-autolisp-string
+          "(command \"._LINE\" '(0.0 0.0 0.0) '(10.0 10.0 0.0) nil)")))
+    (is (null result))
+    (is (equal '(("._LINE" "0.0,0.0,0.0" "10.0,10.0,0.0" ""))
+               calls))))
 
 (test command-without-host-signals-host-not-supported
   "With no HAL backend attached (and no routing hook installed),
