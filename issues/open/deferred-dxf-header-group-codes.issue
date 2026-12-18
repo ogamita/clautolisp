@@ -1,0 +1,105 @@
+#+TITLE: DXF header variables are written with generic group codes, not the DXF-reference typed codes
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS:
+#+BRANCH: (unscheduled)
+
+* Context
+
+Found 2026-12-18 while normalising the bundled empty-drawing template
+(clautolisp 2.5.145). Comparing our template's HEADER section against a
+real AutoCAD-produced DXF (the vendored libredwg corpus, example_2018.dxf)
+showed 49 header variables whose DXF group code differs from the one the
+DXF reference assigns the variable.
+
+The cause is the writer, not the template: DXF-HEADER-VALUE-CODE
+(clautolisp/drawing/source/dxf.lisp) chooses the group code from the
+sysvar's KIND alone --
+
+  :string  -> 1
+  :integer -> 70 or 90 (by magnitude)
+  :short   -> 70 or 90
+  :real    -> 40
+  :point   -> 10
+
+-- so every string variable is written as group 1, every small integer as
+70, every real as 40. AutoCAD instead uses the variable-specific typed code
+the DXF reference documents. The template was itself written by this writer,
+which is why it carries the same generic codes.
+
+* Evidence (ours vs AutoCAD example_2018.dxf)
+
+| Variable        | ours | AutoCAD | meaning of the AutoCAD code |
+|-----------------+------+---------+-----------------------------|
+| $CLAYER         |    1 |       8 | layer name                  |
+| $CELTYPE        |    1 |       6 | linetype name               |
+| $TEXTSTYLE      |    1 |       7 | text-style name             |
+| $DIMTXSTY       |    1 |       7 | text-style name             |
+| $CMLSTYLE       |    1 |       2 | generic name                |
+| $DIMSTYLE       |    1 |       2 | generic name                |
+| $DWGCODEPAGE    |    1 |       3 | codepage name               |
+| $CECOLOR        |   70 |      62 | colour number               |
+| $INTERFERECOLOR |   70 |      62 | colour number               |
+| $CELWEIGHT      |   70 |     370 | lineweight                  |
+| $CMATERIAL      |    1 |     347 | material handle (hard ptr)  |
+| $ANGBASE        |   40 |      50 | angle                       |
+| $CAMERADISPLAY  |   70 |     290 | boolean                     |
+| $LWDISPLAY      |   70 |     290 | boolean                     |
+| $DGNFRAME       |   70 |     280 | int8                        |
+| ... (49 total; the rest are 70->280 int8 and 70->290 boolean) | | | |
+
+The full list is reproducible with:
+
+  python3 -I <compare-header-group-codes> \
+    clautolisp/drawing/template/empty-drawing.dxf \
+    clautolisp/third-party/libredwg/test/test-data/example_2018.dxf
+
+* Severity is UNKNOWN pending a real-CAD check
+
+The mismatched codes are TYPE-COMPATIBLE: int-for-int (70 vs 62/280/290),
+string-for-string (1 vs 2/6/7/8), real-for-real (40 vs 50). A reader that
+keys on the variable NAME and coerces the following value -- which AutoCAD
+historically does, and which libredwg clearly does (it reads our DXF and our
+DWG round-trips) -- gets the right value regardless. So this is very likely
+TOLERATED in practice, not a breakage. But it is non-conformant to the DXF
+spec, and whether a strict validator rejects or flags it is not known here.
+
+** Validation plan (pjb's suggestion, 2026-12-18)
+
+Open a drawing produced from the template in a real CAD and run the document
+validator:
+
+- AutoCAD: open the file; a malformed header surfaces as a load warning / in
+  AUDIT.
+- BricsCAD: the =AUDIT= command (and the GUI "Audit" / drawing-health check)
+  reports header-variable problems. BricsCAD runs on macOS (thalassa) and
+  Windows, so this is testable without the AutoCAD-only Windows runner.
+
+Record whether either flags the generic codes. If neither does, this stays a
+cosmetic-conformance P3; if either does, it rises.
+
+* Fix sketch
+
+Replace DXF-HEADER-VALUE-CODE's KIND-only choice with a per-variable table
+mapping each header-variable name to its DXF-reference group code (the DXF
+reference "Header Variables" section lists one code per variable), falling
+back to the current KIND-based default for any variable not in the table.
+Then regenerate the bundled template through the fixed writer so the file on
+disk is conformant too (the template is an OUTPUT of this writer). Add a
+test that writes a drawing and asserts the typed code for a sample of
+variables (one of each shape: a colour 62, a name 2/6/7/8, a boolean 290, an
+int8 280, an angle 50, a handle 347).
+
+This is the DXF companion of the §Dialect Divergence discipline: the write
+side should match the vendor's on-disk encoding, not an internally-consistent
+approximation.
+
+* Not in scope here
+
+The 2.5.145 template commit fixed only the four WRONG VALUES it found
+(CECOLOR 0->256 BYLAYER, CMLSTYLE "S"->"Standard", INTERFERECOLOR 0->1,
+DGNFRAME 2->0), keeping the writer's generic group codes so the template
+stays consistent with the current reader+writer. The group-code rework above
+is deliberately separated because it is a writer change across ~250
+variables and wants the real-CAD validation.
