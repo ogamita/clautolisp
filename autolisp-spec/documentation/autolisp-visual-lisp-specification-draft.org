@@ -100199,6 +100199,24 @@ Rectangular / Polar
 *** Argument Sequence
 Select objects; array type (Rectangular/Polar); for Rectangular: rows, columns, distance between rows, distance between columns; for Polar: center point, base, number of items, angle to fill, angle between items, rotate arrayed objects.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_-ARRAY= | Sélectionner des objets: |
+| =_L= | Sélectionner des objets: |
+| =<Enter>= | Entrez le type de réseau [Rectangulaire/Polaire] <R>: |
+| =_R= | Entrez le nombre de rangées (---) <1>: |
+| =2= | Entrez le nombre de colonnes (\vert{}\vert{}\vert{}) <1> |
+| =2= | Entrez la distance entre les rangées ou spécifiez la cellule d'unités (---): |
+| =5= | Spécifiez la distance entre les colonnes (\vert{}\vert{}\vert{}): |
+| =5= | Commande: |
+
 *** Description
 Generates nonassociative 2D or 3D arrays of entities using command-line input rather than a dialog box, supporting rectangular (rows and columns) and polar (around a center point) patterns.
 
@@ -100592,6 +100610,21 @@ Groups entities into a block definition from selected objects, at the command li
 
 *** Argument Sequence
 Block name (or ? to list existing blocks); insertion base point; Annotative option; select entities to group; paper space viewport orientation option.
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_-BLOCK= | Entrez le nom du bloc ou [?]: |
+| =probeblk= | Spécifier le point de base de l'insertion ou [Annotatif/mOde]: |
+| =0,0= | Sélectionner des objets: |
+| =_L= | Sélectionner des objets: |
+| =<Enter>= | Commande: |
 
 *** Description
 Combines multiple selected entities into a single named block object, with options for insertion base point, annotative scaling, and viewport orientation control in paper space.
@@ -102282,6 +102315,22 @@ Inserts a block or drawing into the current drawing via the command line.
 *** Argument Sequence
 block-name insertion-point x-scale-factor y-scale-factor rotation-angle [attribute-values when ATTDIA=0]
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_-INSERT= | Entrez le nom du bloc ou [?]: |
+| =probeblk= | Spécifiez le point d'insertion ou [Pointdebase/Echelle/X/Y/Z/rOtation/Décomposer/Répéter]: |
+| =0,0= | Entrez le facteur d'échelle en  X, spécifiez le coin opposé ou [Coin/XYZ] <1>: |
+| =1= | Entrez le facteur d'échelle en Y <utiliser le facteur d'échelle en  X>: |
+| =1= | Spécifiez l'angle de rotation <0>: |
+| =0= | Commande: |
+
 *** Description
 Inserts a named block or an external DWG/DXF drawing through command-line prompts; the user specifies the block name (prefix * to explode, ~ for a file dialog, ? to list blocks), insertion point, X/Y/Z scale factors, and rotation angle, and is prompted for attribute values when ATTDIA is 0. BricsCAD adds Multiple/Array placement, SMART insert for connecting standard parts, and Flip/Direction options.
 
@@ -102479,6 +102528,20 @@ Manages layers and layer properties from the Command line.
 *** Argument Sequence
 An option keyword, followed by that option's own values (e.g. a layer name, a color, a linetype, a lineweight, or a state sub-option), repeated as needed, then an empty string to exit the command.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_-LAYER= | Entrez une option [?/Etablir/CHoisir/Nouv/Renommer/ACtif/INactif/COuleur/TLigne/EPaisseurl/TRANsparence/MAtériau/Tracé/Geler/Libérer/Verrouiller/Déverrouiller/étAt/deScription/RApprocher/Xréf]: |
+| =_M= | Entrez le nom du nouveau calque (il devient le calque courant) <0>: |
+| =probelay= | Entrez une option [?/Etablir/CHoisir/Nouv/Renommer/ACtif/INactif/COuleur/TLigne/EPaisseurl/TRANsparence/MAtériau/Tracé/Geler/Libérer/Verrouiller/Déverrouiller/étAt/deScription/RApprocher/Xréf]: |
+| =<Enter>= | Commande: |
+
 *** Description
 The command-line version of LAYER: creates layers and layer states and changes their properties (on/off, freeze/thaw, lock/unlock, color, linetype, lineweight, transparency, material, plot, description). The current layer cannot be turned off and frozen.
 
@@ -102635,6 +102698,20 @@ Loads, sets, and creates linetypes from the Command line.
 
 *** Argument Sequence
 An option keyword (?, Create, Load, or Set) followed by that option's own values (for Create: new linetype name, descriptive text, and pattern definition; for Load: linetype name and .lin file; for Set: the linetype name to make current), then an empty string to end.
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_-LINETYPE= | Entrez une option [?/CRéer/CHarger/Actuel]: |
+| =_S= | Spécifiez le nom du type de ligne ou [?] <DuCalque>: |
+| =BYLAYER= | Entrez une option [?/CRéer/CHarger/Actuel]: |
+| =<Enter>= | Commande: |
 
 *** Description
 The command-line version of LINETYPE: lists, creates, loads, and sets current linetypes. A created linetype takes a description (max 47 chars) and a pattern of comma-separated numbers where positive values are dash lengths, negative values are space lengths, and zero is a dot. Setting bylayer/byblock controls inheritance.
@@ -104765,6 +104842,18 @@ Save / Restore / Delete / Join / SIngle / ? / 2 / 3 / 4 / Toggle / MOde / ON / O
 
 *** Argument Sequence
 a numeric viewport count or an option keyword; then arrangement/placement keywords or a saved configuration name, or selection of an object for a nonrectangular layout viewport
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_-VPORTS= | Entrez une option [ENregistrer/Restaurer/Supprimer/Joindre/UNique/?/2/3/4/BAsculer/MOde] <3>: |
+| =_SI= | Commande: |
 
 *** Description
 Creates one or more viewports in model space, or layout (paper space) viewports, from the command line. In model space it saves, restores, deletes, joins, and subdivides viewport configurations; in a layout it turns viewports on/off and creates rectangular, object-based, or polygonal viewports.
@@ -107081,6 +107170,18 @@ None.
 *** Argument Sequence
 Select object (the object to base the new one on); then the remaining prompts vary by the selected object's type (geometric values such as start point, center, radius, size, location, etc.).
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_ADDSELECTED= | Choix des objets: |
+| =<Enter>= | Choix des objets: |
+
 *** Description
 Creates a new object with the same type and general properties (such as color and layer) as a selected object, but with different geometry. Special properties like style, scale, and pattern are preserved depending on the object type. In BricsCAD, selecting an existing entity automatically activates the corresponding creation command with matching properties applied.
 
@@ -108427,6 +108528,22 @@ None.
 
 *** Argument Sequence
 Select objects; specify first source point; first destination point; second source point; second destination point; when two point pairs are given, answer whether to scale the objects based on the alignment points (Yes/No); optionally specify third source point and third destination point for 3D alignment.
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_ALIGN= | Sélectionner des objets: |
+| =_L= | Sélectionner des objets: |
+| =<Enter>= | Spécifiez le premier point source: |
+| =0,0= | Spécifiez le premier point d'arrivée: |
+| =1,0= | Spécifiez le deuxième point source: |
+| =<Enter>= | Commande: |
 
 *** Description
 Moves, rotates, and (optionally) scales selected objects to align them with points on another object. You specify one to three pairs of source and destination points to produce effects ranging from simple translation to full 3D rotation. In AutoCAD LT this command is available only from the command line.
@@ -110455,6 +110572,28 @@ Center / End / Angle / Direction / Radius / Length
 *** Argument Sequence
 Supplies a start point (or the keyword "C" for Center), then a second point on the arc or a keyword, then an end point; construction can be refined with keywords for included Angle, chord Length, Direction of tangent, and Radius. Arcs are drawn counterclockwise by default.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_ARC= | Spécifiez le point de départ de l'arc ou [Centre]: |
+| =0,0= | Spécifiez le second point de l'arc ou [Centre/pt Final]: |
+| =5,5= | Spécifiez l'extrémité de l'arc: |
+| =10,0= | Commande: |
+
+| fed | prompt shown next |
+|-+-|
+| =_ARC= | Spécifiez le point de départ de l'arc ou [Centre]: |
+| =_C= | Spécifiez le centre de l'arc: |
+| =0,0= | Spécifiez le point de départ de l'arc: |
+| =5,0= | Spécifiez l'extrémité de l'arc (maintenez la touche Ctrl enfoncée pour changer de direction) ou [Angle/Longueur de corde]: |
+| =0,5= | Commande: |
+
 *** Description
 Creates an arc from various combinations of start point, second point, center, end point, included angle, tangent direction, radius, and chord length. Arcs are drawn counterclockwise by default; holding Ctrl while dragging reverses the direction.
 
@@ -110652,6 +110791,21 @@ Rectangular / PAth / POlar
 
 *** Argument Sequence
 Select objects, then choose the array type [Rectangular/PAth/POlar]; the remaining prompts depend on the chosen array type (see ARRAYRECT, ARRAYPATH, ARRAYPOLAR).
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_ARRAY= | Sélectionner des objets: |
+| =_L= | Sélectionner des objets: |
+| =<Enter>= | Entrez le type de réseau [Rectangulaire/Polaire] <R>: |
+| =_R= | Entrez le nombre de rangées (---) <1>: |
+| =<Enter>= | Entrez le nombre de colonnes (\vert{}\vert{}\vert{}) <1> |
 
 *** Description
 Creates copies of objects distributed in regularly spaced rectangular, path, or polar patterns. Works with both 2D and 3D entities; the default array type is controlled by the ARRAYTYPE system variable and the DELOBJ system variable determines whether source objects are kept.
@@ -110891,6 +111045,18 @@ ASsociative / Method / Base point / Tangent direction / Items / Rows / Levels / 
 *** Argument Sequence
 Select objects, then select the path curve (line, polyline, spline, arc, circle, or ellipse); then set options [Associative/Method/Base point/Tangent direction/Items/Rows/Levels/Align items/Z direction] and eXit.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_ARRAYPATH= | Sélectionnez des objets: |
+| =<Enter>= | Commande: |
+
 *** Description
 Associatively distributes entity copies evenly along a path into multiple rows and levels. The command offers associative array capabilities for linked editing and multiple distribution methods (Divide, Measure).
 
@@ -110931,6 +111097,21 @@ ASsociative / Base point / Items / Angle between / Fill angle / ROWs / Levels / 
 *** Argument Sequence
 Select objects, then specify the center point (or Base point / axis of rotation); then set options [Associative/Items/Angle between/Fill angle/Rows/Levels/Rotate items] and eXit.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_ARRAYPOLAR= | Sélectionnez des objets: |
+| =_L= | Sélectionnez des objets: |
+| =<Enter>= | Spécifiez le point central du réseau ou [point de Base/Axe de rotation]: |
+| =0,0= | Entrez le nombre d'éléments ou [Angle entre/Expression] <3>: |
+| =<Enter>= | Spécifiez l'angle à remplir (+=trigo, -=horaire) ou [EXpression] <360>: |
+
 *** Description
 Associatively distributes entity copies evenly in a circular pattern about a center point or axis of rotation, using multiple rows and levels. It is equivalent to the Polar option in ARRAY, with the DELOBJ system variable controlling whether source objects are retained.
 
@@ -110970,6 +111151,20 @@ ASsociative / Base point / COUnt / Spacing / Unit cell / COLumns / Rows / Levels
 
 *** Argument Sequence
 Select objects, then set options [Associative/Base point/Count or Spacing/Columns/Rows/Levels] and eXit; columns and rows can be defined by distance or total.
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_ARRAYRECT= | Sélectionnez des objets: |
+| =_L= | Sélectionnez des objets: |
+| =<Enter>= | Spécifiez le coin opposé pour le nombre d'éléments ou [point de Base/Angle/Nombre] <Nombre>: |
+| =<Enter>= | Entrez le nombre de rangées ou [Expression] <4>: |
 
 *** Description
 Associatively distributes copies of entities into any number of rows, columns, and levels in 2D or 3D space. It is functionally equivalent to the Rectangular option in ARRAY, with the DELOBJ system variable controlling whether source objects are retained, and array parameters can be set with parametric expressions.
@@ -117821,6 +118016,18 @@ First point
 *** Argument Sequence
 Select the object; specify the first break point (or use the First point option to reselect it); specify the second break point (enter @ to break at a single point).
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_BREAK= | Sélectionnez un objet: |
+| =(entlast)= | Spécifiez le premier point de coupure: |
+
 *** Description
 Creates a gap between two specified points on an object, splitting it into two objects; points outside the object are projected onto it. Breaking a circle converts it to an arc (removing the counter-clockwise segment), a ray becomes a ray and a line, and an infinite line becomes two rays.
 
@@ -118889,6 +119096,21 @@ Polyline / Distance / Angle / Trim / Method / Multiple / Undo / Edge / Loop / Ex
 *** Argument Sequence
 Select the first line/object (or type an option keyword such as Polyline, Distance, Angle, Trim, Method, Multiple), then select the second line/object; for 3D solids select an edge or Loop and specify the chamfer surface and distances.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_CHAMFER= | Sélectionnez la première ligne ou [aNnuler/Polyligne/Ecart/ANgle/AJuster/Méthode/mUltiple]: |
+| =_D= | Spécifiez le 1er écart du chanfrein <0.0000>: |
+| =1= | Spécifiez le 2e écart du chanfrein <1.0000>: |
+| =1= | Commande: |
+| =<Enter>= | Sélectionnez la première ligne ou [aNnuler/Polyligne/Ecart/ANgle/AJuster/Méthode/mUltiple]: |
+
 *** Description
 Bevels or chamfers the edges of two 2D objects or the adjacent faces of a 3D solid, defined by two distances or a distance and an angle. It works between lines and polylines but not between two polylines.
 
@@ -118967,6 +119189,23 @@ Properties / Color / Elev / Layer / Ltype / Ltscale / Lweight / Thickness / Tran
 
 *** Argument Sequence
 Select objects, then specify a change point/new values (varies by object type: lines, circles, text, attribute definitions, blocks), or type Properties and choose a property (Color, Elev, Layer, Ltype, Ltscale, Lweight, Thickness, Transparency, Material, Annotative) with its new value.
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_CHANGE= | Sélectionner des objets: |
+| =_L= | Sélectionner des objets: |
+| =<Enter>= | Spécifiez le point de modification ou [Propriétés]: |
+| =_P= | Entrez la propriété à modifier [COuleur/Elév/CAlque/Tligne/EChltl/EPaisseurl/Hauteur/TRansparence/Matériau/Annotatif]: |
+| =_C= | Nouvelle couleur [coUleursvraies/CArnet de couleurs] <DUCALQUE>: |
+| =2= | Entrez la propriété à modifier [COuleur/Elév/CAlque/Tligne/EChltl/EPaisseurl/Hauteur/TRansparence/Matériau/Annotatif]: |
+| =<Enter>= | Commande: |
 
 *** Description
 Changes the properties of existing objects via the command line by relocating endpoints, adjusting dimensions such as radius or elevation, and altering visual properties. It has been largely superseded by the Properties panel.
@@ -119087,6 +119326,22 @@ Color / Truecolor / COlorbook / LAyer / LineType / linetype Scale / Line Weight 
 *** Argument Sequence
 Select one or more objects, then type a property keyword (Color, LAyer, LType/LineType, LtScale, LWeight, Thickness, TRansparency, Material, Annotative, Plotstyle) and supply its new value.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_CHPROP= | Sélectionner des objets: |
+| =_L= | Sélectionner des objets: |
+| =<Enter>= | Entrez la propriété à modifier [COuleur/CAlque/Tligne/EChltl/EPaisseurl/Hauteur/TRansparence/Matériau/Annotatif]: |
+| =_C= | Nouvelle couleur [coUleursvraies/CArnet de couleurs] <DUCALQUE>: |
+| =1= | Entrez la propriété à modifier [COuleur/CAlque/Tligne/EChltl/EPaisseurl/Hauteur/TRansparence/Matériau/Annotatif]: |
+| =<Enter>= | Commande: |
+
 *** Description
 Changes the properties of one or more selected entities, with fewer options than the CHANGE command; when selected objects have different values for a property, "varies" is shown. It has been largely superseded by the Properties panel.
 
@@ -119206,6 +119461,34 @@ Creates a circle.
 
 *** Argument Sequence
 Supplies a center point followed by a radius, or the keyword "D" (Diameter) then a diameter value; alternatively the first response is a keyword: "2P" then two endpoints of a diameter, "3P" then three points on the circumference, or "Ttr" (tan-tan-radius) then two tangent objects and a radius. BricsCAD additionally offers Tan-Tan-Tan and arc-to-circle conversion.
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_CIRCLE= | Spécifiez le centre du cercle ou [3P/2P/Ttr (tangente tangente rayon)]: |
+| =5,5= | Spécifiez le rayon du cercle ou [Diamètre]: |
+| =2= | Commande: |
+
+| fed | prompt shown next |
+|-+-|
+| =_CIRCLE= | Spécifiez le centre du cercle ou [3P/2P/Ttr (tangente tangente rayon)]: |
+| =_3P= | Spécifiez un premier point sur le cercle: |
+| =0,0= | Spécifiez le second point sur le cercle: |
+| =1,0= | Spécifiez un troisième point sur le cercle: |
+| =0,1= | Commande: |
+
+| fed | prompt shown next |
+|-+-|
+| =_CIRCLE= | Spécifiez le centre du cercle ou [3P/2P/Ttr (tangente tangente rayon)]: |
+| =_2P= | Spécifiez la première extrémité du diamètre du cercle: |
+| =0,0= | Spécifiez la deuxième extrémité du diamètre du cercle: |
+| =2,0= | Commande: |
 
 *** Description
 Creates a circle using several methods: center point with radius or diameter, two points defining a diameter, three points on the circumference, or tangency-based construction (tangent-tangent-radius, and in BricsCAD tangent-tangent-tangent).
@@ -120933,6 +121216,20 @@ Heavy / Light / 3dPoly
 *** Argument Sequence
 A conversion option (Heavy, Light, or 3dPoly) and a selection of the polylines to convert.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_CONVERTPOLY= | Entrez une option de conversion de polyligne [Epais/Fin] <Fin>: |
+| =_H= | Sélectionner des objets: |
+| =(entlast)= | Sélectionner des objets: |
+| =<Enter>= | Commande: |
+
 *** Description
 Converts 2D (and, in BricsCAD, 3D) polylines between the legacy heavyweight definition and the optimized lightweight definition, reducing file size and improving performance. Heavy converts lightweight polylines to legacy 2D polylines and Light converts legacy 2D polylines to lightweight; it does not convert curve-fit, splined polylines, or polylines with extended object data on vertices.
 
@@ -121171,6 +121468,22 @@ Displacement / Mode / Array / Multiple / Undo / Repeat / Exit
 
 *** Argument Sequence
 Selection set of entities, then a base point followed by second point(s) of displacement (or a Displacement vector). Keyword options may be supplied: "Displacement", "mOde" (Single/Multiple), "Array" (number of items, then second point or Fit), "Undo", "Exit". An empty string ends the command.
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_COPY= | Sélectionner des objets: |
+| =_L= | Sélectionner des objets: |
+| =<Enter>= | Spécifiez le point de base ou [Déplacement/Multiple] <Déplacement>: |
+| =0,0= | Spécifiez le second point ou [Réseau] <utiliser le premier point comme déplacement>: |
+| =1,1= | Commande: |
+| =<Enter>= | Sélectionner des objets: |
 
 *** Description
 Duplicates selected objects, placing copies by a base point and displacement vector, a directional/linear array, or repeated multiple copies. The COPYMODE system variable governs whether multiple copies are made automatically.
@@ -126529,6 +126842,19 @@ Block / Yes / No
 *** Argument Sequence
 Select the object to divide, then enter the number of segments; or choose Block to insert a named block and specify whether to align it to the object.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_DIVIDE= | Choix de l'objet à diviser: |
+| =(entlast)= | Entrez le nombre de segments ou [Bloc]: |
+| =3= | Commande: |
+
 *** Description
 Creates evenly spaced point objects, or block insertions, along the length or perimeter of a line, polyline, arc, circle, ellipse, or spline. The number of segments (2 to 32767) determines placement, and blocks can optionally be aligned to the object's curvature or kept at the UCS orientation.
 
@@ -128142,6 +128468,21 @@ Creates a closed polyline in the shape of a donut (a filled circle or a wide rin
 *** Argument Sequence
 Supplies the inside diameter, the outside diameter, then one or more center points, terminated by an empty string; e.g. (command "_DONUT" inside-dia outside-dia center-pt ""). An inside diameter of 0 makes a filled circle.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_DONUT= | Spécifiez le diamètre interne de l'anneau <0.5000>: |
+| =1= | Spécifiez le diamètre externe de l'anneau <1.0000>: |
+| =2= | Spécifiez le centre de l'anneau ou <Quitter>: |
+| =0,0= | Spécifiez le centre de l'anneau ou <Quitter>: |
+| =<Enter>= | Commande: |
+
 *** Description
 A donut is made of two arc polylines joined end-to-end into a ring whose width is set by the inside and outside diameters; if the inside diameter is 0 the donut is a filled circle. The command keeps placing uniform donuts at each specified center point until you press Enter. BricsCAD adds 2-Point, 3-Point, and Tangent-Tangent-Radius construction methods.
 
@@ -129522,6 +129863,28 @@ Arc / Center / Rotation / Isocircle / Parameter / Included angle
 *** Argument Sequence
 Specify an axis endpoint (or Arc/Center), the other axis endpoint, then the distance to the other axis or a rotation; for arcs add start and end angle/parameter.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_ELLIPSE= | Spécifiez l'extrémité de l'axe de l'ellipse ou [Arc/Centre]: |
+| =0,0= | Spécifiez la deuxième extrémité de l'axe: |
+| =10,0= | Spécifiez la distance avec l'autre axe ou [rOtation]: |
+| =3= | Commande: |
+
+| fed | prompt shown next |
+|-+-|
+| =_ELLIPSE= | Spécifiez l'extrémité de l'axe de l'ellipse ou [Arc/Centre]: |
+| =_C= | Spécifiez le centre de l'ellipse: |
+| =0,0= | Spécifiez l'extrémité de l'axe: |
+| =10,0= | Spécifiez la distance avec l'autre axe ou [rOtation]: |
+| =3= | Commande: |
+
 *** Description
 Creates an ellipse or elliptical arc from axis endpoints and dimensions; the first two points set the location and length of the first axis and the third point defines the half-length of the second axis. The Center, Rotation, and Arc options provide alternate construction methods.
 
@@ -130189,6 +130552,19 @@ None.
 *** Argument Sequence
 Select the objects to explode, then press Enter.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_EXPLODE= | Sélectionnez un objet: |
+| =_L= | Commande: |
+| =<Enter>= | Sélectionnez un objet: |
+
 *** Description
 Separates compound entities such as blocks, polylines and regions into their individual component parts so they can be edited separately; properties like color, linetype and lineweight may change and results depend on the object type. Entities on frozen or locked layers, xref-dependent blocks and MINSERT blocks are not affected.
 
@@ -130779,6 +131155,18 @@ Boundary edges / Fence / Crossing / Edge / Project / Mode / eRase / Undo
 
 *** Argument Sequence
 In Standard mode select boundary edges then Enter, then pick the objects to extend near the end to lengthen; in Quick mode pick objects directly; Enter to end (Shift-select to trim instead).
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_EXTEND= | Sélectionnez les objets ou [mOde] <tout sélectionner>: |
+| =<Enter>= |  [arêtes de Limite/TRajet/Capture/mOde/Projet/Arête]: |
 
 *** Description
 Lengthens open objects so they reach boundary edges defined by other objects. It offers Quick mode (all objects act as boundaries) and Standard mode (boundaries are selected first), controlled by the TRIMEXTENDMODE/mode option, and can trim instead of extend via Shift-select.
@@ -131490,6 +131878,20 @@ Polyline / Radius / Trim / Undo / Multiple / Settings / Chain / Loop / Expressio
 
 *** Argument Sequence
 Supplies the first object (or an option keyword), then the second object; a zero radius trims/extends to a corner, and Shift on the second pick forces radius 0.
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_FILLET= | Sélectionnez le premier objet ou [aNnuler/Polyligne/Rayon/Ajuster/mUltiple]: |
+| =_R= | Spécifiez le rayon du raccord <0.0000>: |
+| =0.5= | Commande: |
+| =<Enter>= | Sélectionnez le premier objet ou [aNnuler/Polyligne/Rayon/Ajuster/mUltiple]: |
 
 *** Description
 Joins two intersecting objects (lines, arcs, polyline vertices, rays, or xlines) with a tangent arc of a suitable radius, extending or trimming them at the intersection. On 3D solids it rounds adjacent faces, and the Polyline option fillets every vertex of a 2D polyline.
@@ -135601,6 +136003,22 @@ Name / Scale / Rotate / Base point / Multiple / Flip / Array / SMART insert / Ed
 *** Argument Sequence
 Supplies the block name (or external drawing file), then the insertion point, then X/Y/Z scale factors, then the rotation angle; e.g. (command "_INSERT" name pt xscale yscale rotation). BricsCAD adds keyword options (Scale, Rotate, Base point, Multiple, Flip, Array, SMART insert, etc.). In AutoCAD the bare INSERT command displays the Blocks palette; -INSERT gives the classic command-line prompt sequence.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_INSERT= | Entrez le nom du bloc ou [?]: |
+| =probeblk= | Spécifiez le point d'insertion ou [Pointdebase/Echelle/X/Y/Z/rOtation/Décomposer/Répéter]: |
+| =0,0= | Entrez le facteur d'échelle en  X, spécifiez le coin opposé ou [Coin/XYZ] <1>: |
+| =1= | Entrez le facteur d'échelle en Y <utiliser le facteur d'échelle en  X>: |
+| =1= | Spécifiez l'angle de rotation <0>: |
+| =0= | Commande: |
+
 *** Description
 Inserts an instance of a block definition (from the current drawing or an external file) into the drawing. BricsCAD opens the Insert Block dialog box and supports insertion modes and advanced settings. In AutoCAD 2026, INSERT displays the Blocks palette (gallery of current/recent/library blocks); -INSERT provides the command-line prompts and CLASSICINSERT opens the classic dialog. Inserting a drawing file also imports its block definitions.
 
@@ -136114,6 +136532,18 @@ Source object / Multiple objects to join at once / Close
 *** Argument Sequence
 the source object and/or the objects to join, terminated by an empty return
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_JOIN= | Sélectionnez l'objet source: |
+| =<Enter>= | Commande: |
+
 *** Description
 Joins lines, 2D and 3D polylines, arcs, elliptical arcs, splines, and helices at their common endpoints; the resulting entity type depends on the input entity types and their coplanarity, and construction lines, rays, and closed objects cannot be joined.
 
@@ -136467,6 +136897,18 @@ None.
 
 *** Argument Sequence
 No command-line arguments; opens the Layer Properties Manager / Layers panel dialog. The -LAYER variant is the command-line-driven form.
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_LAYER= | Entrez une option [?/Etablir/CHoisir/Nouv/Renommer/ACtif/INactif/COuleur/TLigne/EPaisseurl/TRANsparence/MAtériau/Tracé/Geler/Libérer/Verrouiller/Déverrouiller/étAt/deScription/RApprocher/Xréf]: |
+| =<Enter>= | Commande: |
 
 *** Description
 The LAYER command opens the Layer Properties Manager (Layers panel in BricsCAD), where you control object visibility and assign layer properties such as color and linetype. Objects on a layer normally assume that layer's properties, but any layer property can be overridden per object. The panel reappears at its previous size and location.
@@ -137617,6 +138059,20 @@ DElta / Increment / Percent / Total / DYnamic / Angle / edit Mode
 *** Argument Sequence
 An option keyword (DElta/Increment/Percent/Total/DYnamic), then the corresponding value or angle, then the object(s) to change; empty to end.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_LENGTHEN= | Sélectionnez un objet à mesurer ou [DIfférence/Pourcentage/TOtal/DYnamique] <TOtal>: |
+| =_DE= | Entrez la différence de longueur ou [Angle] <0.0000>: |
+| =1= | Sélectionnez un objet à modifier ou [annUler]: |
+| =<Enter>= | Commande: |
+
 *** Description
 Modifies the length of open objects such as lines, polyline segments and arcs, and the included angle of arcs, measured from the endpoint nearest the selection point. It provides an alternative to TRIM or EXTEND.
 
@@ -137933,6 +138389,20 @@ Close / Undo / Follow / Length / Angle
 *** Argument Sequence
 Supplies a start point, then successive end points as coordinate points; the keyword "C" (Close) joins the last segment back to the first, "U" (Undo) removes the most recent segment, and an empty string / ENTER ("") ends the command. In BricsCAD the first prompt also accepts Follow, plus Angle and Length keywords to place a segment by direction and distance.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_LINE= | Spécifiez le premier point: |
+| =0,0= | Spécifiez le point suivant ou [annUler]: |
+| =10,0= | Spécifiez le point suivant ou [annUler]: |
+| =<Enter>= | Commande: |
+
 *** Description
 Creates a series of individual, contiguous line segments; each segment is a separate line object that can be edited independently. Points may be entered by coordinates, object snaps, or grid snap, and drawing can continue from the endpoint of a previous line, arc, or polyline.
 
@@ -137972,6 +138442,18 @@ None.
 
 *** Argument Sequence
 None.
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_LINETYPE= | Entrez une option [?/CRéer/CHarger/Actuel]: |
+| =<Enter>= | Commande: |
 
 *** Description
 Opens a manager for loading and setting linetypes, which display as patterns of dashes, dots, text, and symbols or as continuous lines. AutoCAD opens the Linetype Manager (with a -LINETYPE command-line variant); BricsCAD opens the Drawing Explorer with Linetypes selected.
@@ -139038,6 +139520,15 @@ Settings
 *** Argument Sequence
 Select the source object, then select destination object(s); the Settings option chooses which properties to copy; empty to end.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+Unknown in accoreconsole: _MATCHPROP answers Commande inconnue "MATCHPROP" (a GUI-only command headless).
+
 *** Description
 Copies properties such as color, layer, linetype, linetype scale, lineweight, transparency and plot style from a source object to one or more destination objects. A Settings/Property Settings dialog controls which properties are copied.
 
@@ -139392,6 +139883,19 @@ Block
 
 *** Argument Sequence
 Select the object to measure, then the segment length; or the Block option to place a named block (with alignment Yes/No).
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_MEASURE= | Choix de l'objet à mesurer: |
+| =(entlast)= | Spécifiez la longueur du segment ou [Bloc]: |
+| =2= | Commande: |
 
 *** Description
 Places points or blocks at equally spaced specified distances along the length or perimeter of a selected object. Points and blocks lie on the object with orientation set by the UCS XY plane.
@@ -140254,6 +140758,22 @@ None.
 *** Argument Sequence
 Select object(s), then the first and second points of the mirror line, then Yes or No to delete the source objects.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_MIRROR= | Sélectionner des objets: |
+| =_L= | Sélectionner des objets: |
+| =<Enter>= | Spécifiez le premier point de la ligne de symétrie: |
+| =0,0= | Spécifiez le second point de la ligne de symétrie: |
+| =0,1= | Effacer les objets source ? [Oui/Non] <Non>: |
+| =_N= | Commande: |
+
 *** Description
 Reflects selected objects across a mirror line defined by two points in the 2D plane, keeping or deleting the originals. The MIRRTEXT system variable controls whether text is also mirrored.
 
@@ -140692,6 +141212,20 @@ Justification / Scale / STyle / Close / Undo
 *** Argument Sequence
 Optional Justification/Scale/STyle options, then a start point and successive points; the Close or Undo keyword; empty to end.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_MLINE= | Spécifiez un point de départ ou [Justification/Echelle/Style]: |
+| =0,0= | Spécifiez le point suivant: |
+| =5,0= | Spécifiez le point suivant ou [annUler]: |
+| =<Enter>= | Commande: |
+
 *** Description
 Creates a multiline object composed of parallel line elements defined by a series of vertices, using the current multiline style. Justification, scale, and style can be set before or during drawing.
 
@@ -140889,6 +141423,21 @@ Displacement
 
 *** Argument Sequence
 Selects objects (ending the selection with an empty string), then supplies a base point and a second point that define the displacement vector; e.g. (command "_MOVE" ss "" base-pt second-pt). A displacement vector may be given instead of two points.
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_MOVE= | Sélectionner des objets: |
+| =_L= | Sélectionner des objets: |
+| =<Enter>= | Spécifiez le point de base ou [Déplacement] <Déplacement>: |
+| =0,0= | Spécifiez le second point ou <utiliser le premier point comme déplacement>: |
+| =1,1= | Commande: |
 
 *** Description
 The MOVE command relocates selected objects by a base point and a second point that together define the distance and direction of movement; a direct displacement value can be entered instead. BricsCAD documents the same base-point/displacement-vector behavior.
@@ -141283,6 +141832,21 @@ Height / Justify / Line spacing / Rotation / Style / Width / Columns / Direction
 
 *** Argument Sequence
 First corner and opposite corner of the text box (or options such as Height/Justify/Style/Width), then the text content.
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_MTEXT= | Spécifiez le premier coin: |
+| =0,0= | Spécifiez le coin opposé ou [Hauteur/Justifier/Espacement lignes/Rotation/Style/Largeur/Colonnes]: |
+| =<Enter>= | Commande: |
+
+After the opposite corner the next prompts are the text lines (an empty line ends), which take a typed (...) literally, so they are not captured by this method.
 
 *** Description
 Creates one or more paragraphs of text as a single multiline text object placed within a bounding box, with a built-in editor for formatting, columns, and boundaries. AutoCAD also provides a -MTEXT variant that bypasses the in-place editor.
@@ -142150,6 +142714,19 @@ Through / Erase / Layer / Multiple / Undo / Exit / Both Sides
 
 *** Argument Sequence
 First an offset distance (or the "Through" keyword to offset through a picked point), then repeatedly: select an entity to offset and a point indicating the side. Keyword options include "Erase", "Layer" (Current or Source), "Multiple", "Undo", and "Exit". An empty string ends the command.
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_OFFSET= | Spécifiez la distance de décalage ou [Par/Effacer/Calque] <Par>: |
+| =1= | Sélectionnez l'objet à décaler ou [Quitter/annUler] <Quitter>: |
+| =<Enter>= | Commande: |
 
 *** Description
 Creates parallel copies of lines, polylines, splines, circles and edges at a specified distance or through a designated point; the radius of curved entities is adjusted accordingly. The command repeats automatically until the user exits.
@@ -144511,6 +145088,21 @@ Multiple / Close / Open / Join / Width / Edit vertex / Fit / Spline / Decurve / 
 *** Argument Sequence
 Select a polyline (or Multiple objects); if the object is not a polyline, confirm conversion, then choose editing options such as Close, Join, Width, Edit vertex, Fit, Spline, or Decurve.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_PEDIT= | Sélectionnez la polyligne ou [Multiple]: |
+| =_L= | Entrez une option [Clore/Joindre/LArgeur/Modif-sommet/Ajuster/sPline/Redresser/TYpeligne gén/Inverser/annUler]: |
+| =_W= | Spécifiez la nouvelle largeur pour tous les segments: |
+| =0.1= | Entrez une option [Clore/Joindre/LArgeur/Modif-sommet/Ajuster/sPline/Redresser/TYpeligne gén/Inverser/annUler]: |
+| =<Enter>= | Commande: |
+
 *** Description
 Modifies polylines, 3D polylines, and 3D meshes, and converts other 2D objects such as lines and arcs into polylines. Available options vary with the entity being edited.
 
@@ -144865,6 +145457,24 @@ Arc / Close / Halfwidth / Length / Undo / Width
 *** Argument Sequence
 Supplies a start point, then successive vertex points; keywords switch modes and set attributes: "A" (Arc) enters arc-segment mode (with Angle, CEnter, CLose, Direction, Radius, Second pt sub-keywords) and "L" returns to Line mode, "W" (Width) and "H" (Halfwidth) set segment width, "U" (Undo) removes the last segment, and "C" (Close) closes the polyline. ENTER ends the command.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_PLINE= | Spécifiez le point de départ: |
+| =0,0= | Spécifiez le point suivant ou [Arc/Demi-larg/LOngueur/annUler/LArgeur]: |
+| =10,0= | Spécifiez le point suivant ou [Arc/Clore/Demi-larg/LOngueur/annUler/LArgeur]: |
+| =_A= | [Angle/CEntre/CLore/DIrection/DEmi-larg/LIgne/Rayon/Second-pt/annUler/LArgeur]: |
+| =10,10= | [Angle/CEntre/CLore/DIrection/DEmi-larg/LIgne/Rayon/Second-pt/annUler/LArgeur]: |
+| =_L= | Spécifiez le point suivant ou [Arc/Clore/Demi-larg/LOngueur/annUler/LArgeur]: |
+| =0,10= | Spécifiez le point suivant ou [Arc/Clore/Demi-larg/LOngueur/annUler/LArgeur]: |
+| =<Enter>= | Commande: |
+
 *** Description
 Creates a single 2D polyline object made of connected straight and/or arc segments. Segments can have uniform or tapering width, arc mode can be toggled mid-command, and the Close option joins the last vertex to the first. The PLINETYPE system variable controls the type of 2D polyline created.
 
@@ -145181,6 +145791,18 @@ Multiple / Settings
 
 *** Argument Sequence
 Specify the location of the point; the current elevation is used when Z is omitted. Appearance is governed by PDMODE and PDSIZE.
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_POINT= | Spécifiez un point: |
+| =1,1= | Commande: |
 
 *** Description
 Creates one or more point objects that act as nodes for snapping other objects, positioned in 2D or 3D space. Point display style and size are controlled by the PDMODE and PDSIZE system variables.
@@ -146588,6 +147210,21 @@ Edge / Inscribed / Circumscribed
 
 *** Argument Sequence
 Enter the number of sides (3-1024), then specify the center and choose Inscribed or Circumscribed with a radius, or use Edge to define the polygon by the endpoints of one edge.
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_POLYGON= | Entrez le nombre de côtés <4>: |
+| =6= | Spécifiez le centre du polygone ou [Côté]: |
+| =0,0= | Entrez une option [Inscrit dans un cercle/Circonscrit autour d'un cercle] <I>: |
+| =_I= | Spécifiez le rayon du cercle: |
+| =5= | Commande: |
 
 *** Description
 Creates a closed polyline with equal sides. The polygon can be defined by center and radius (inscribed in or circumscribed about a circle) or by the endpoints of one edge.
@@ -148446,6 +149083,20 @@ Horizontal / Vertical / Angle / Bisect / Parallel
 *** Argument Sequence
 Specify the start point and a through point to define the ray's direction; continue placing rays and press Enter to end. BricsCAD adds Horizontal, Vertical, Angle, Bisect, and Parallel construction options.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_RAY= | Spécifiez le point de départ: |
+| =0,0= | Entrez une valeur pour "Par le point": |
+| =1,1= | Entrez une valeur pour "Par le point": |
+| =<Enter>= | Commande: |
+
 *** Description
 Creates a ray (a semi-infinite line) extending from a start point through a second point to infinity in one direction. Multiple rays can be created in sequence, and BricsCAD offers extra construction methods.
 
@@ -148643,6 +149294,19 @@ Chamfer / Elevation / Fillet / Thickness / Width / Area / Dimensions / Rotation
 
 *** Argument Sequence
 Optionally supplies a keyword (Chamfer/Fillet/Elevation/Thickness/Width/Area/Dimensions/Rotation) to set properties, then the first corner point and the opposite corner point; e.g. (command "_RECTANG" p1 p2).
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_RECTANG= | Spécifiez le premier coin ou [Chanfrein/Elévation/Raccord/Hauteur/Largeur]: |
+| =0,0= | Spécifiez un autre coin ou [Aire/Cotes/rOtation]: |
+| =5,5= | Commande: |
 
 *** Description
 Creates a closed four-sided rectangular polyline defined by two diagonal corner points, or by area plus a length/width, with optional chamfered or filleted corners, rotation, elevation, thickness, and line width. BricsCAD lists five construction methods for the rectangle.
@@ -150347,6 +151011,21 @@ Copy / Reference
 *** Argument Sequence
 Selection set of entities, then a base point, then a rotation angle. Instead of an angle, the keyword "Copy" makes a rotated duplicate, or "Reference" specifies a reference angle followed by the new absolute angle. Positive angles rotate counterclockwise, negative clockwise.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_ROTATE= | Sélectionner des objets: |
+| =_L= | Sélectionner des objets: |
+| =<Enter>= | Spécifiez le point de base: |
+| =0,0= | Spécifiez l'angle de rotation ou [Copier/Référence] <0>: |
+| =45= | Commande: |
+
 *** Description
 Rotates selected entities about a specified base point to an absolute angle; the rotation axis passes through the base point parallel to the Z axis of the current UCS. Positive values rotate counterclockwise, negative values clockwise, measured from the positive x-axis at 0 degrees.
 
@@ -151448,6 +152127,21 @@ Copy / Reference
 *** Argument Sequence
 Selection set of entities, then a base point, then a scale factor. Instead of a factor, the keyword "Copy" scales a duplicate, or "Reference" specifies a reference length followed by the new length. A factor above 1 enlarges, between 0 and 1 shrinks, and a negative value scales in the opposite direction.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_SCALE= | Sélectionner des objets: |
+| =_L= | Sélectionner des objets: |
+| =<Enter>= | Spécifiez le point de base: |
+| =0,0= | Spécifiez le facteur d'échelle ou [Copier/Référence]: |
+| =2= | Commande: |
+
 *** Description
 Resizes 2D and 3D entities uniformly about a base point by a scale factor or a reference length, keeping proportions the same. Values above 1 enlarge, values between 0 and 1 reduce, and negative values scale in the opposite direction.
 
@@ -152354,6 +153048,15 @@ Settings / Color / Linetype / Lineweight / Material / Plotstyle / Transparency
 *** Argument Sequence
 Supplies the objects to reset (or 'all' for all non-frozen entities), then answers the Change ByBlock to ByLayer? and Include blocks? prompts; a Settings option selects which properties are reset.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+Unknown in accoreconsole: _SETBYLAYER answers Commande inconnue.
+
 *** Description
 Resets overridden object properties (color, linetype, lineweight, material, plot style, and transparency) back to their default ByLayer value. The SETBYLAYERMODE system variable controls which properties are affected, and blocks on unlocked layers can optionally be included.
 
@@ -152668,6 +153371,17 @@ Inserts a shape from a loaded SHX shape file into the drawing.
 
 *** Argument Sequence
 Supplies the shape name, then the insertion point, the scale, and the rotation angle.
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_SHAPE= | Entrez le nom de la forme ou [?]: |
 
 *** Description
 Places shapes from an SHX shape file (previously loaded with the LOAD command) into the drawing at a specified insertion point, scale, and rotation. The '?' option lists the names of loaded shapes and their source files.
@@ -155136,6 +155850,22 @@ Rectangle / Square / Triangle
 *** Argument Sequence
 Supplies successive corner points: first, second, third, then a fourth point (or empty string to make a triangle), ending with an empty string; e.g. (command "_SOLID" p1 p2 p3 p4 ""). Fill shows only when FILLMODE is on and the view is orthogonal to the solid.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_SOLID= | Spécifiez un premier point: |
+| =0,0= | Spécifiez le second point: |
+| =1,0= | Spécifiez un troisième point: |
+| =0,1= | Spécifiez un quatrième point ou <Quitter>: |
+| =1,1= | Spécifiez un troisième point: |
+| =<Enter>= | Commande: |
+
 *** Description
 The SOLID command creates 3- and 4-sided solid-filled 2D polygons (not 3D solids); pressing Enter at the fourth point makes a filled triangle and giving the fourth point makes a quadrilateral, and successive point pairs chain further faces into one object. Filled display requires FILLMODE on and an orthogonal view. BricsCAD additionally offers predefined Rectangle, Square, and Triangle shape options.
 
@@ -155414,6 +156144,21 @@ Method (Fit/CV) / Object / Knots / start Tangency / end Tangency / toLerance / D
 *** Argument Sequence
 first point; next points; Enter to finish (or options such as Method, Close, tangencies)
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_SPLINE= | Spécifiez le premier point ou [OBjet]: |
+| =0,0= | Spécifiez le point suivant: |
+| =5,5= | Spécifiez le point suivant ou [Clore/Tolérance] <tangente de départ>: |
+| =10,0= | Spécifiez le point suivant ou [Clore/Tolérance] <tangente de départ>: |
+| =<Enter>= | Spécifiez la tangente de départ: |
+
 *** Description
 Creates a smooth nonuniform rational B-spline that passes through or near a set of fit points, or is defined by control vertices, or converts an eligible object to a spline. Splines can be open or closed.
 
@@ -155453,6 +156198,19 @@ Close / Open / Join / Fit Data / Edit vertex / convert to Polyline / Reverse / U
 
 *** Argument Sequence
 select spline; option (Close/Join/Fit Data/Edit vertex/Convert to Polyline/Reverse/Undo/eXit)
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_SPLINEDIT= | Sélectionnez une spline: |
+| =_L= | Entrez une option [Lissée/Clore/Joindre/Déplacer sommet/Affiner/Inverser/convertir en Polyligne/annUler/Quitter] <Quitter>: |
+| =<Enter>= | Commande: |
 
 *** Description
 Edits spline fit data, control vertices, weights, tolerance, and tangents; joins a spline with adjoining objects; reverses direction; and converts a spline to a polyline. Spline-fit polylines are converted automatically.
@@ -155848,6 +156606,21 @@ CPolygon / Crossing
 
 *** Argument Sequence
 selection set (crossing window or polygon); base point; second point (displacement)
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_STRETCH= | Sélectionner des objets: |
+| =_C= | Spécifiez le premier coin: |
+| =-1,-1= | Spécifiez le coin opposé: |
+| =30,30= | Sélectionner des objets: |
+| =<Enter>= | Commande: |
 
 *** Description
 Moves the endpoints and vertices that lie within a crossing selection while leaving the rest of each object unchanged; objects fully enclosed or individually selected are moved. Certain objects such as circles, ellipses, and blocks are moved rather than stretched.
@@ -157386,6 +158159,29 @@ Justify / Style / Align / Fit / Center / Middle / Right / TL / TC / TR / ML / MC
 *** Argument Sequence
 Supplies a text insertion (start) point, a text height, a rotation angle, then the text string; alternatively the first response is "J" (Justify) followed by a justification keyword (Align, Fit, Center, Middle, Right, or the nine TL/TC/TR/ML/MC/MR/BL/BC/BR positions) or "S" (Style) followed by a text style name. Each line entered creates an independent text object.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_TEXT= | Spécifiez le point de départ du texte ou [Justifier/Style]: |
+| =0,0= | Spécifiez la hauteur <2.5000>: |
+| =2.5= | Spécifiez l'angle de rotation du texte <0>: |
+
+| fed | prompt shown next |
+|-+-|
+| =_TEXT= | Spécifiez le point de départ du texte ou [Justifier/Style]: |
+| =_J= | Entrez une option [Gauche/Centre/Droite/Aligner/Milieu/Fixé/HG/HC/HD/MG/MC/MD/BG/BC/BD]: |
+| =_MC= | Spécifiez le milieu du texte: |
+| =0,0= | Spécifiez la hauteur <2.5000>: |
+| =2.5= | Spécifiez l'angle de rotation du texte <0>: |
+
+After the rotation angle the next prompt is the text line itself, which takes a typed (...) literally, so it is not captured by this method.
+
 *** Description
 Creates single-line text; each line entered is an independent object that can be moved, formatted, or edited separately. Height and rotation are prompted (height is skipped for fixed-height styles), and justification and text style can be set via keywords. In BricsCAD, text can evaluate LISP expressions when TEXTEVAL is 1, and for annotative styles the height value is paper-space height.
 
@@ -158612,6 +159408,23 @@ New / Open / Delete / Rename / Close
 *** Argument Sequence
 BricsCAD: trace width; successive vertex points (each trace segment is drawn one vertex behind)
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_TRACE= | Commande: |
+
+| fed | prompt shown next |
+|-+-|
+| =_TRACE= | Commande: |
+
+In AutoCAD 2022 _TRACE is the Trace (cloud markup) feature, not the legacy wide-line TRACE: it answers "Connectez-vous à votre compte Autodesk pour utiliser la commande Tracé." and ends; _-TRACE is unknown. The legacy TRACE prompts are not reachable from the command line there.
+
 *** Description
 In BricsCAD, TRACE draws solid traces resembling wide lines with automatically mitered vertices, affected by FILLMODE. In AutoCAD 2026, TRACE instead opens and manages collaboration Traces, markup overlays for feedback that do not alter drawing content. The two products' TRACE commands are unrelated.
 
@@ -158966,6 +159779,18 @@ Mode (Quick/Standard) / cuTting edges / Fence / Crossing / Project / Edge / eRas
 *** Argument Sequence
 cutting edges selection (Standard mode) or automatic (Quick mode); objects to trim (Shift-select to extend)
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_TRIM= | Sélectionnez les objets ou [mOde] <tout sélectionner>: |
+| =<Enter>= |  [arêtes Sécantes/TRajet/Capture/mOde/Projet/Arête/Effacer]: |
+
 *** Description
 Shortens objects so they end at cutting edges defined by other objects. Quick mode uses all objects as potential cutting edges; Standard mode requires selecting cutting edges first. Shift-select extends instead of trims.
 
@@ -159252,13 +160077,13 @@ edit
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -159481,6 +160306,18 @@ Auto / Control / BEgin / End / Mark / Back / Number
 *** Argument Sequence
 number of operations to undo, or an option (Mark/Back/BEgin/End/Control/Auto)
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_UNDO= | Entrez le nombre d'opérations à annuler ou [Auto/Contrôle/Début/Fin/Marque/Retour] <1>: |
+| =_M= | Commande: |
+
 *** Description
 Reverses one or more previous operations, reporting the commands undone, and provides Mark/Back and Begin/End grouping and Control options that govern how undo information is recorded. Certain commands cannot be undone.
 
@@ -159490,13 +160327,13 @@ edit
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
@@ -162480,6 +163317,21 @@ Frames / Polyline / Undo / Close
 *** Argument Sequence
 Specify the first point and subsequent points of the polygonal boundary (Close/Undo to adjust), or use Polyline to select a closed polyline (then choose whether to erase it); Frames toggles frame display.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_WIPEOUT= | Spécifiez le premier point ou [Cadres/Polyligne] <Polyligne>: |
+| =0,0= | Spécifiez le point suivant: |
+| =1,0= | Spécifiez le point suivant ou [Annuler]: |
+| =1,1= | Spécifiez le point suivant ou [Fermer/Annuler]: |
+| =<Enter>= | Commande: |
+
 *** Description
 Creates a polygonal area that masks underlying objects with the current background color, with a frame that can be shown, hidden during plotting, or turned off.
 
@@ -163271,6 +164123,20 @@ Point / Hor / Ver / Ang / Bisect / Offset
 *** Argument Sequence
 Specify a point then a through point; or choose an option first (Hor, Ver, Ang, Bisect, or Offset). The command repeats until you press Enter.
 
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+| fed | prompt shown next |
+|-+-|
+| =_XLINE= | Spécifiez un point ou [Hor/Ver/Ang/Bissect/Décalage]: |
+| =0,0= | Entrez une valeur pour "Par le point": |
+| =1,1= | Entrez une valeur pour "Par le point": |
+| =<Enter>= | Commande: |
+
 *** Description
 Creates infinitely long construction/reference lines that extend in both directions, used for trimming boundaries and alignment.
 
@@ -163390,6 +164256,15 @@ Individually / All / Color / Layer / LType / LWeight / ltScale / Inherit from pa
 
 *** Argument Sequence
 Select objects to explode, choose Individually or Globally/All, then set the resulting objects' properties (Color, Layer, LType, LWeight, ltScale, or Inherit from parent block).
+
+*** Tested Behaviour (command prompts, AutoCAD 2022 (fr), accoreconsole, 2026-12-18)
+Each row: what was fed at the command line, then the prompt the
+product showed next ("Commande:" -- the command had ended). Fed
+through a script, global (underscored) names and keywords; the prompts
+are those of a localised (French) seat. Probe
+=scripts/gen-command-prompts-scr.py=.
+
+Unknown in accoreconsole: _XPLODE answers Commande inconnue (an Express Tools command; Express Tools do not load headless).
 
 *** Description
 Explodes compound objects while controlling the color, layer, linetype, lineweight, and linetype scale of the resulting objects. Does not work on xrefs, frozen-layer objects, or simple primitives.
