@@ -1,5 +1,10 @@
 (defpackage #:clautolisp.cadgui.tests
   (:use #:cl)
+  ;; A couple of tests use a local function named STEP (the single-step of a
+  ;; driven command loop). CL:STEP is the debugger stepper, unused here, so
+  ;; shadow it and keep the natural name rather than spell it STEP! -- SBCL
+  ;; otherwise rejects binding it as a COMMON-LISP package-lock violation.
+  (:shadow #:step)
   (:import-from #:fiveam
                 #:def-suite #:in-suite #:test #:is #:signals #:run #:explain! #:results-status)
   (:import-from #:clautolisp.cadgui

@@ -1,0 +1,105 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: builtins-core-suite-pre-existing-failures — umbrella `make test-sbcl` aborts in AUTOLISP-BUILTINS-CORE-SUITE (three distinct pre-existing causes)
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS:
+#+BRANCH: fix-builtins-core-suite-pre-existing-failures
+
+* Summary
+
+On branch =qt6-gui=, =make -C clautolisp test-sbcl= (the umbrella
+=clautolisp/tests=) ABORTS in =AUTOLISP-BUILTINS-CORE-SUITE= with
+=autolisp-builtins-core tests failed.= (18 failed checks across ~11 tests).
+The failures are PRE-EXISTING: identical before and after clautolisp 2.5.151,
+which touched only the bricscad sysvar overlay and three unrelated tests. They
+were not noticed because =qt6-gui= pushes do not trigger a CI pipeline
+(=detect:runners= / native children run only on master, tags and MR events, so
+the last qt6-gui pipeline is the canceled MR 588 one from 2026-12-07); the red
+=make test-sbcl= is uncaught.
+
+Investigated 2026-12-18 while fixing the alfe bricscad hang (2.5.151). Three
+DISTINCT causes, separable because the failure set differs between the umbrella
+and a standalone =TEST_SYSTEM=clautolisp/autolisp-builtins-core= run:
+
+| test group                 | umbrella | standalone | cause                         |
+|----------------------------+----------+------------+-------------------------------|
+| ~10 multidocument tests    | FAIL     | pass       | cross-suite global pollution  |
+| COM-DOCUMENTS-ADD...        | FAIL     | FAIL       | genuine bug (new doc not empty)|
+| 8 CLAL-COMPILE / artefact  | pass     | FAIL       | compiler not loaded in isolation|
+
+* Cause 1 -- multidocument tests fail ONLY in the umbrella (cross-suite pollution)
+
+=CADTUI-TREE-FOLLOWS-AND-DRIVES-THE-HOST-DOCUMENTS=,
+=DWGNAME-DWGTITLED-DBMOD-FOLLOW-THE-CURRENT-DRAWING=,
+=CLOSE-MOVES-TO-THE-NEXT-DRAWING-AND-FORGETS-ITS-NAMESPACE=,
+=BRICSCAD-SWITCHES-THE-DRAWING-AT-ONCE-THE-NAMESPACE-AT-THE-NEXT-READ=,
+=NEW-SWITCHES-DOCUMENT-AT-THE-NEXT-TOP-LEVEL-READ=,
+=ENTITIES-MADE-AFTER-NEW-GO-TO-THE-NEW-DRAWING=,
+=ACADDOC-AND-ON-DOC-LOAD-RUN-FOR-EVERY-DRAWING=,
+=SELECTION-SETS-PICKFIRST-AND-LDATA-ARE-PER-DOCUMENT=,
+=AN-ENAME-FROM-ANOTHER-DRAWING-SIGNALS=,
+=COM-ACTIVATE-AND-OPEN-SWITCH-AT-THE-NEXT-READ=.
+
+These PASS when =autolisp-builtins-core/tests= runs on its own and FAIL when
+run after the other subsystems in the umbrella. Representative symptom:
+=(ACTIVE-KEY)= evaluates to ="Drawing1.dwg"= where the test expects
+="Drawing2.dwg"= -- a document switch / new-document that does not take effect.
+=%md-context= (multidocument-tests.lisp) does
+=reset-default-evaluation-context= + a fresh bare =(make-cador)= per test, so
+the leaked state is a GLOBAL not cleared by those -- likely a document
+registry / active-document / name counter in the runtime session or the host
+model that an earlier suite leaves populated. Find the polluting suite by
+bisecting the umbrella component order, then reset that global in =%md-context=
+(or at =reset-default-evaluation-context=).
+
+* Cause 2 -- COM-DOCUMENTS-ADD-IS-A-SEPARATE-INACTIVE-DRAWING (genuine bug)
+
+Fails in BOTH the umbrella and standalone. After =(vla-add docs)= the new
+document's ModelSpace is not empty:
+
+: (vla-get-count (vla-get-modelspace nd)) => 77   ; expected 0
+: ... after adding one line                => 78  ; expected 1
+
+The test expects =Documents.Add= to make a fresh EMPTY drawing (0 modelspace
+entities), as AutoCAD/BricsCAD do from a template. The new document instead
+carries 77 entities -- the count the seeded startup template (=%startup-drawing=
+/ =empty-drawing.dxf=) holds in its model space. So either =vla-add= builds the
+new document from the full template without clearing its entities, or the
+template =empty-drawing.dxf= is not actually empty of entities (its header
+comment / =%startup-drawing= doc says "empty of entities yet carries a real
+drawing's structure"). Confirm which with
+=(vla-get-count (vla-get-modelspace nd))= against a freshly-templated drawing.
+
+* Cause 3 -- CLAL-COMPILE / artefact tests fail ONLY standalone (test-dependency gap)
+
+=CLAL-COMPILE-FILE-WRITES-AN-ARTEFACT-THAT-LOADS-AND-RUNS=,
+=A-LOADED-ARTEFACT-BRINGS-ITS-COMPILED-BODIES-WITH-IT=,
+=AN-ARTEFACT-KEEPS-THE-SOURCE-BODY-SO-IT-STAYS-DEBUGGABLE=,
+=AN-ARTEFACT-CARRIES-NON-DEFUN-TOP-LEVEL-FORMS-TOO=,
+=AN-ARTEFACT-KEEPS-THE-SOURCE-DOCUMENTATION=,
+=AN-ARTEFACT-KEEPS-THE-SOURCE-POSITIONS-FOR-THE-DEBUGGER=,
+=CLAL-COMPILE-BUILTINS-FROM-AUTOLISP=,
+=CLAL-COMPILE-SYSTEM-BUILDS-ONE-ARTEFACT-FROM-SEVERAL-SOURCES=.
+
+Each errors =CLAL-COMPILE-FILE needs the clautolisp compiler, which this build
+does not include.= They call =builtin-clal-compile-file= with no guard;
+=*compile-files-to-artefact-hook*= is NIL until =clautolisp/autolisp-compiler=
+is loaded (compile-file.lisp:315). =clautolisp/autolisp-builtins-core/tests=
+does NOT depend on =clautolisp/autolisp-compiler=, so running that system alone
+leaves the hook NIL and the tests error; in the umbrella the compiler is loaded
+(another component pulls it in) and they pass. NOT a product bug. Fix either
+way: (a) add =clautolisp/autolisp-compiler= to the
+=autolisp-builtins-core/tests= =:depends-on=, so the sub-suite is self-contained
+and these run standalone; or (b) guard the tests to skip when
+=*compile-files-to-artefact-hook*= is NIL, as the sibling UI-hook tests in
+clal-extensions-tests.lisp already do for an absent hook. (a) is better -- it
+keeps the coverage instead of silently dropping it.
+
+* Not caused by, but adjacent to, 2.5.151
+
+2.5.151 made the bricscad factory-default overlay resilient so a
+=--dialect bricscad= hosted engine starts (the 5 alfe =protocol-*= hangs). It
+did not touch these: the multidocument tests use a bare =(make-cador)= (no
+=:seed-drawing-p t=), so their INTERFERECOLOR cell is the catalogue :STRING and
+never hit the overlay crash.

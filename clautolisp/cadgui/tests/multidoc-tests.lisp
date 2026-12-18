@@ -416,7 +416,7 @@
          (db (cadgui-open-document ws :b line-thunk)))
     (labels ((created-count ()
                (count :entity-created (cadgui-workspace-events ws) :key #'first))
-             (step! ()
+             (step ()
                ;; one drive-step; if it was an :input step the diff must NOT have
                ;; appended an :entity-created event (the gated-out case)
                (let* ((before (created-count))
@@ -430,12 +430,12 @@
                         events)))
       (unwind-protect
            (progn
-             (cadgui-workspace-launch ws da) (step!)          ; A parks at getpoint #1
-             (cadgui-workspace-launch ws db) (step!)          ; B parks at getpoint #1
-             (cadgui-doc-feed-point ws da 0 0) (step!) (step!) ; resume A -> park #2
-             (cadgui-doc-feed-point ws db 0 0) (step!) (step!) ; resume B -> park #2
-             (cadgui-doc-feed-point ws da 5 5) (step!) (step!) ; resume A -> draw, done
-             (cadgui-doc-feed-point ws db 9 9) (step!) (step!) ; resume B -> draw, done
+             (cadgui-workspace-launch ws da) (step)          ; A parks at getpoint #1
+             (cadgui-workspace-launch ws db) (step)          ; B parks at getpoint #1
+             (cadgui-doc-feed-point ws da 0 0) (step) (step) ; resume A -> park #2
+             (cadgui-doc-feed-point ws db 0 0) (step) (step) ; resume B -> park #2
+             (cadgui-doc-feed-point ws da 5 5) (step) (step) ; resume A -> draw, done
+             (cadgui-doc-feed-point ws db 9 9) (step) (step) ; resume B -> draw, done
              (let* ((events  (cadgui-workspace-events ws))
                     (ca      (ev-find :entity-created :a events))
                     (cb      (ev-find :entity-created :b events))
@@ -544,23 +544,23 @@
   (let* ((ws (cadgui-make-workspace))
          (da (cadgui-open-document ws :a #'cadgui-document-command-loop))
          (db (cadgui-open-document ws :b #'cadgui-document-command-loop)))
-    (flet ((step! () (cadgui-workspace-drive-step ws)))
+    (flet ((step () (cadgui-workspace-drive-step ws)))
       (unwind-protect
            (progn
-             (cadgui-workspace-launch ws da) (step!)   ; a reads command
-             (cadgui-workspace-launch ws db) (step!)   ; b reads command
+             (cadgui-workspace-launch ws da) (step)   ; a reads command
+             (cadgui-workspace-launch ws db) (step)   ; b reads command
              ;; both type their command (interleaved) -> both park at getpoint #1
-             (cadgui-doc-feed ws da "(command \"LINE\" (getpoint) (getpoint) \"\")") (step!) (step!)
-             (cadgui-doc-feed ws db "(command \"LINE\" (getpoint) (getpoint) \"\")") (step!) (step!)
+             (cadgui-doc-feed ws da "(command \"LINE\" (getpoint) (getpoint) \"\")") (step) (step)
+             (cadgui-doc-feed ws db "(command \"LINE\" (getpoint) (getpoint) \"\")") (step) (step)
              ;; first corner each
-             (cadgui-doc-feed-point ws da 0 0) (step!) (step!)
-             (cadgui-doc-feed-point ws db 0 0) (step!) (step!)
+             (cadgui-doc-feed-point ws da 0 0) (step) (step)
+             (cadgui-doc-feed-point ws db 0 0) (step) (step)
              ;; second corner each -> each LINE draws, loop reads next command
-             (cadgui-doc-feed-point ws da 5 5) (step!) (step!)
-             (cadgui-doc-feed-point ws db 9 9) (step!) (step!)
+             (cadgui-doc-feed-point ws da 5 5) (step) (step)
+             (cadgui-doc-feed-point ws db 9 9) (step) (step)
              ;; end both
-             (cadgui-doc-feed ws da :eof) (step!) (step!)
-             (cadgui-doc-feed ws db :eof) (step!) (step!)
+             (cadgui-doc-feed ws da :eof) (step) (step)
+             (cadgui-doc-feed ws db :eof) (step) (step)
              (let ((sa (cadgui-doc-display-list da))
                    (sb (cadgui-doc-display-list db)))
                (is (= 1 (length sa)))       ; NOT 2 (A) / 0 (B)
