@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-autocad-function-lambda-variable-call -- AutoCAD: a (function (lambda ...)) value called through a variable
-#+STATUS: TODO
+#+STATUS: BLOCKED
 #+PRIORITY: P3
 #+TYPE: divergence
 #+DEPENDS: deferred-dialect-warning-rules-section-7
@@ -29,7 +29,43 @@ rules of section 7 of the parent ticket, which pjb is revising in
   #<SUBR -lambda->"; BricsCAD works.
 - A plain (lambda ...) in a loaded file worked on AutoCAD (P1, P2).
 
-* To do
+* Characterised -- 2026-12-18 (fl-probe, loaded code)
+
+AutoCAD 2022 accoreconsole (LISPSYS 0) and BricsCAD V25.2 Windows, the probe
+LOADed as a file (clautolisp/tools/data/probe-lambda-values.lsp). A value made
+six ways, called through a variable (f 2), passed to a function that calls it,
+by APPLY and by MAPCAR:
+
+| form                                   | AutoCAD value (TYPE)         | (f 2) / passed | APPLY / MAPCAR |
+|----------------------------------------+------------------------------+----------------+----------------|
+| (function (lambda ...))                | LIST (quote #<SUBR -lambda->) | ERROR          | works          |
+| (eval (read "(function (lambda ...))"))| LIST (quote #<SUBR ...>)     | ERROR          | works          |
+| a DEFUN returning (function (lambda ...))| LIST (quote #<SUBR ...>)   | ERROR          | works          |
+| '(lambda ...)                          | LIST (LAMBDA ...)            | ERROR          | works          |
+| (lambda ...) bare                      | SUBR #<SUBR -lambda->        | works          | ERROR          |
+| (eval (read "(lambda ...)"))           | SUBR                         | works          | ERROR          |
+| written inline: (mapcar (function (lambda ...)) l), ((lambda ...) 2) | | works | works |
+
+The AutoCAD error is "fonction incorrecte: <the value>". So in loaded code
+AutoCAD has two kinds of function value and each takes one calling form:
+FUNCTION / QUOTE give a list, which only APPLY and MAPCAR accept; a bare LAMBDA
+gives a compiled SUBR, which only a direct call accepts.
+
+BricsCAD V25.2 accepts every case but one: '(lambda ...) called through a
+variable or passed and called -- "improper DEFUN argument list : <"LAMBDA">".
+Its FUNCTION / bare LAMBDA values print #<<FUNCTION> #x38 @...>.
+
+clautolisp (every dialect) accepts all of them; it prints the FUNCTION and
+QUOTE values as (LAMBDA (X) ...) and the bare one as #<USUBR LAMBDA>.
+
+* Blocked on pjb (section 7)
+
+Modelling it is the choice the parent ticket leaves to the section-7 rules
+(deferred-dialect-warning-rules-section-7): signal the products' error under
+their dialects, or run and warn ([vendor-...] notice), or both by a policy.
+The characterisation above is what that choice needs; nothing is modelled.
+
+* To do (original)
 
 Characterise it with a loaded-code probe (which forms fail: FUNCTION vs
 QUOTE vs bare LAMBDA, called as (f), via APPLY, via MAPCAR) before
