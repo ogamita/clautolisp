@@ -1114,6 +1114,40 @@ and names the form the value came from.
 - clautolisp: the probe that measured both engines: probes/sunset/probe-function-values.lsp
 - clautolisp: issue: issues/closed/deferred-autocad-function-lambda-variable-call.issue
 
+** =[list-function-argument]= --- A DEFUN-Q list function given as a value to APPLY, MAPCAR and the like
+
+*** Message
+
+: [list-function-argument] in C:DEMO: APPLY is given the list function ((A / B) (SETQ B 1) (+ A B)) as a value: AutoCAD refuses that ("bad argument type: numberp: nil"); BricsCAD calls it. Pass its name -- (apply 'dq ...) -- which both call.
+
+The part after the location is built from the template
+=~A is given the list function ~A as a value: AutoCAD refuses that ("bad argument type: numberp: nil"); BricsCAD calls it. Pass its name -- (apply 'dq ...) -- which both call.=, whose arguments are: the built-in; the list function.
+
+*** How the dialects diverge
+
+Measured 2026-12-18 on AutoCAD 2022 accoreconsole (LISPSYS 0) with the
+DEFUN-Q part of autolisp-front-end/tests/scenarios/entities/
+defunq-alias-optkw-probe.lsp, and 2026-12-13 on BricsCAD V27. A list
+function -- a DEFUN-Q function's value, or any list whose car is a lambda
+list, '((x) (* x 2)) -- is called by both products when called directly,
+(dq 2), and when named, (apply 'dq ...), (mapcar 'dq ...). Given AS A VALUE
+to APPLY or MAPCAR, (apply dq '(5)), (apply '((x) ...) l), AutoCAD signals
+"bad argument type: numberp: nil"; BricsCAD calls it.
+
+clautolisp signals AutoCAD's error under the AutoCAD dialects at LISPSYS 0
+(or before 2021); --strict, and the AutoCAD dialects at LISPSYS 1, call it
+and warn; the BricsCAD dialects, --clautolisp and --lax call it silently.
+
+*** Why it matters
+
+A DEFUN-Q function is a list, so passing it around as a value looks
+natural, and BricsCAD lets it work. Its NAME works everywhere.
+
+*** References
+
+- clautolisp: emitted by: clautolisp/autolisp-runtime/source/api.lisp, CHECK-FUNCTION-ARGUMENT-VALUE
+- clautolisp: issue: issues/closed/defun-q-function-is-a-list.issue
+
 ** =[read-leading-comment]= --- READ on a string starting with a comment
 
 *** Message
