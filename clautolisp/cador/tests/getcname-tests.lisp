@@ -20,7 +20,13 @@
     ("GETCNAMEPROBE" nil nil) ("_GETCNAMEPROBE" nil nil)
     ("_3DORBIT" "ORBITE3D" nil) ("3DORBIT" nil nil)
     ;; each product's own command set
-    ("_RECTANG" nil "RECTANG") ("_BLEND" "FUSIONNER" nil)))
+    ("_RECTANG" nil "RECTANG") ("_BLEND" "FUSIONNER" nil)
+    ;; the full sweep (probes/sunset/probe-getcname-sweep.lsp, 2026-12-18:
+    ;; AutoCAD 2022 accoreconsole, BricsCAD V25.2 Windows)
+    ("_DXFIN" "CHARGDXF" "CHARGDXF") ("CHARGDXF" "_DXFIN" "_DXFIN")
+    ("_XBIND" "XLIER" nil) ("_MTEXT" nil "TEXTMULT") ("_PROPERTIES" nil "PROPRIETES")
+    ;; AutoCAD answers for a system variable, both ways; BricsCAD does not
+    ("_FILEDIA" "FILEDIA" nil) ("FILEDIA" "_FILEDIA" nil) ("_LISPSYS" "LISPSYS" nil)))
 
 (test getcname-follows-each-product-under-fr-fr
   (loop for (input autocad bricscad) in *getcname-measured*
