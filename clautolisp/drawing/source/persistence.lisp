@@ -33,8 +33,9 @@ or a drawing that already knows its format still wins.")
 the drawing's own VERSION is given — a DXF $ACADVER keyword (e.g. :ac1032 for
 DWG 2018, :ac1027 for 2013), or NIL for the codec's newest. The companion of
 *DEFAULT-DRAWING-FORMAT*: clautolisp binds it from SAVEFORMAT /
-CLAUTOLISPDEFAULTDRAWINGFORMAT (see cador). NOTE: the current DXF/DWG writers
-record this version but still emit a fixed one — see the STUB in the codecs.")
+CLAUTOLISPDEFAULTDRAWINGFORMAT (see cador). The DXF writer emits the requested
+$ACADVER (R9..R2018); the DWG writer follows it through the temp DXF
+(issues/closed/drawing-codec-version-output.issue, 2.2.120).")
 
 (defun register-drawing-codec (format &key reader writer)
   "Register READER and/or WRITER for FORMAT (a keyword). Either may be

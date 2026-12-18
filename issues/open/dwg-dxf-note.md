@@ -33,4 +33,4 @@ Two caveats:
 
 - `drawing-header-variables` / `drawing-variable` = the drawing-scoped (header) sysvars the DXF codec emits, including `$ACADVER` from `drawing-version`.
 - A cell like `SAVEFORMAT` with `:scope :preference` is a setting the engine reads, never serialized into the drawing file. `CLAUTOLISPDEFAULTDRAWINGFORMAT` is the same category (a write-format preference), not a header variable.
-- Per-version codec output is still a stub: the DXF/DWG writers record the requested version ($ACADVER / drawing-version) but emit a fixed one — tracked by `issues/open/drawing-codec-version-output.issue`.
+- Per-version codec output is implemented: the DXF writer emits the requested version ($ACADVER / drawing-version, R9..R2018) and the DWG writer follows it through the temp DXF — done in 2.2.120 (`issues/closed/drawing-codec-version-output.issue`).

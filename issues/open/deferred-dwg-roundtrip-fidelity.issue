@@ -32,6 +32,10 @@ editing.
    Correct them to the real behaviour (DXF honours the version; DWG follows via
    the temp DXF and is lossy on rich drawings).
 
+   *DONE in clautolisp 2.5.143.* All three comments corrected to the real
+   behaviour; the dwg-dxf-note.md cite was also fixed (it pointed at
+   issues/open/ for an issue that is closed).
+
 ** Larger than first scoped: the in-memory round-trip needs the full skeleton
 
 2. *A hand-built drawing round-tripping entities through DWG is NOT a

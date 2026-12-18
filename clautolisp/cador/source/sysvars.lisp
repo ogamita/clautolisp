@@ -125,10 +125,11 @@ the groups a new drawing's record has (*DEFAULT-RECORD-GROUPS*)."
 ;;;   same name. Shared by cador and cadtui.
 ;;;
 ;;; A recognised destination extension or a drawing that already knows its own
-;;; format still wins over both. The VERSION axis is currently RECORDED (in the
-;;; drawing and the DXF $ACADVER header) but the DXF/DWG writers still emit a
-;;; fixed version — see the STUB in drawing/dxf.lisp / drawing-dwg/codec.lisp
-;;; and issues/closed/drawing-codec-version-output.issue.
+;;; format still wins over both. The VERSION axis is honoured: the DXF writer
+;;; emits the requested $ACADVER (R9..R2018, via *dxf-output-version* /
+;;; %dxf-acadver-string in drawing/dxf.lisp), and the DWG writer follows it
+;;; through the temp DXF (lossy on rich drawings, as DWG<->DXF conversion is).
+;;; See issues/closed/drawing-codec-version-output.issue (done in 2.2.120).
 
 (defparameter +default-drawing-format-sysvar+ "CLAUTOLISPDEFAULTDRAWINGFORMAT"
   "Name of the clautolisp default-drawing-format system / environment
