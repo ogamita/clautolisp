@@ -1,0 +1,18 @@
+;;;; probe-reactor-types.lsp -- VLR-TYPES, VLR-TYPE and VLR-DATA of each kind of
+;;;; reactor; AutoCAD 2022 accoreconsole and BricsCAD V25.2, 2026-12-18.
+(vl-load-com)
+(setq f (open okw-result-file "w"))
+(defun vo (name text / r) (setq r (vl-catch-all-apply '(lambda () (eval (read text))))) (prin1 (list name (if (vl-catch-all-error-p r) (list 'ERROR (vl-catch-all-error-message r)) r)) f) (write-line "" f))
+(vo "vlr-types" "(vlr-types)")
+(vo "command-type" "(vlr-type (setq r1 (vlr-command-reactor \"d\" nil)))")
+(vo "command-data" "(vlr-data r1)")
+(vo "editor-type" "(vlr-type (setq r2 (vlr-editor-reactor 42 nil)))")
+(vo "editor-data" "(vlr-data r2)")
+(vo "docmanager-type" "(vlr-type (setq r3 (vlr-docmanager-reactor nil nil)))")
+(vo "object-type" "(vlr-type (setq r4 (vlr-object-reactor nil '(a b) nil)))")
+(vo "object-data" "(vlr-data r4)")
+(vo "mouse-type" "(vlr-type (setq r5 (vlr-mouse-reactor nil nil)))")
+(vo "remove-all" "(progn (vlr-remove r1) (vlr-remove r2) (vlr-remove r3) (vlr-remove r4) (vlr-remove r5) 'ok)")
+(write-line "(DONE T)" f)
+(close f)
+(princ)

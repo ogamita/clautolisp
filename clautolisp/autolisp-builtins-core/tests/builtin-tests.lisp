@@ -6092,14 +6092,20 @@ previously-untested constructors + vlr-type / vlr-types."
                            (vlr-lisp-reactor nil nil)
                            (vlr-miscellaneous-reactor nil nil))))"
                 :setup-fn #'%install-reactor-test-env)))
-    (is (equal '("ACDB" "DEEPCLONE" "DOCUMENT" "DWG" "DXF" "INSERT" "MOUSE"
-                 "SYSVAR" "TOOLBAR" "UNDO" "WBLOCK" "WINDOW" "XREF"
-                 "DOCMANAGER" "LINKER" "LISP" "MISCELLANEOUS")
+    ;; VLR-TYPE is the type symbol, :VLR-Command-Reactor ... (AutoCAD 2022,
+    ;; BricsCAD V25.2, 2026-12-18); it was the bare kind
+    (is (equal '(":VLR-ACDB-REACTOR" ":VLR-DEEPCLONE-REACTOR" ":VLR-DOCUMENT-REACTOR"
+                 ":VLR-DWG-REACTOR" ":VLR-DXF-REACTOR" ":VLR-INSERT-REACTOR"
+                 ":VLR-MOUSE-REACTOR" ":VLR-SYSVAR-REACTOR" ":VLR-TOOLBAR-REACTOR"
+                 ":VLR-UNDO-REACTOR" ":VLR-WBLOCK-REACTOR" ":VLR-WINDOW-REACTOR"
+                 ":VLR-XREF-REACTOR" ":VLR-DOCMANAGER-REACTOR" ":VLR-LINKER-REACTOR"
+                 ":VLR-LISP-REACTOR" ":VLR-MISCELLANEOUS-REACTOR")
                (mapcar #'autolisp-symbol-name types))))
   (let ((all (run-autolisp-string "(vlr-types)"
                                   :setup-fn #'%install-reactor-test-env)))
-    (is (= 20 (length all))
-        "vlr-types should list all 20 registered reactor kinds; got ~S"
+    ;; the products list 19 types (no document reactor type)
+    (is (= 19 (length all))
+        "vlr-types should list the products' 19 reactor types; got ~S"
         (length all))))
 
 (test coverage-vlr-reactor-accessor-and-mutation-surface
@@ -8222,7 +8228,8 @@ the low half."
   ;; documented no-op convention from the M3/M4/M5 sections).
   (reset-autolisp-symbol-table)
   (install-core-builtins)
-  (dolist (probe '(("ACET-STR-FORMAT" "%d" 42)
+  ;; (ACET-STR-FORMAT is real since 2.6.19 -- measured in GUI AutoCAD)
+  (dolist (probe '(("ACET-LIST-SPLIT" "x" 42)
                    ("DOS_STRTRIM" "  hi  ")
                    ("OSNAP" "1.0,2.0" "_END")
                    ("GRARC")))

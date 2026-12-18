@@ -4876,6 +4876,10 @@ element (or the dotted tail) of a list being printed; STREAM-P: PRIN1 / PRINC
      (format nil "<Entity name: ~A>" (autolisp-ename-value object)))
     ((typep object 'autolisp-vla-object)
      (format nil "#<VLA-OBJECT ~A>" (autolisp-vla-object-value object)))
+    ;; #<VLR-Command-Reactor> (AutoCAD 2022, PRIN1 and PRINC, 2026-12-18);
+    ;; printing the struct recursed without end
+    ((typep object 'reactor)
+     (format nil "#<~A>" (reactor-type-name (reactor-kind object))))
     ((typep object 'autolisp-safearray)
      (let ((data (autolisp-safearray-value object)))
        (if (typep data 'safearray-data)
@@ -9788,11 +9792,12 @@ BricsCAD); always returns nil."
 
 (defun builtin-vlax-map-collection (collection function-designator)
   "Apply FUNCTION-DESIGNATOR to each member of an ActiveX COLLECTION
-(spec 71711); side-effecting traversal, returns nil."
+(spec 71711); side-effecting traversal. Returns the COLLECTION, as AutoCAD
+2022 and BricsCAD V25.2 do (measured 2026-12-18; it returned nil)."
   (let ((fn (resolve-autolisp-function-designator function-designator)))
     (dolist (item (host-vlax-collection-items (current-evaluation-host) collection))
       (call-autolisp-function fn item))
-    nil))
+    collection))
 
 ;;; --- Curve geometry (Group E: vlax-curve-*) ----------------------
 ;;;
@@ -10463,14 +10468,21 @@ prefixed with `:vlr-`; we normalise to keywords."
       (let ((name (normalise-reaction-name (car pair) operator-name)))
         (setf (gethash name table) (cdr pair))))))
 
+(defun %reaction-keyword (name)
+  "NAME, a reaction or type name, as the keyword the dispatch uses: the
+AutoLISP symbol :vlr-commandWillStart is named \":VLR-COMMANDWILLSTART\", and
+its leading colon is not part of the keyword -- with it, no callback given
+as an AutoLISP symbol ever matched an event (2026-12-18)."
+  (intern (string-upcase (string-left-trim ":" name)) "KEYWORD"))
+
 (defun normalise-reaction-name (object operator-name)
   (cond
     ((keywordp object) object)
     ((typep object 'autolisp-symbol)
-     (intern (string-upcase (autolisp-symbol-name object)) "KEYWORD"))
+     (%reaction-keyword (autolisp-symbol-name object)))
     ((typep object 'autolisp-string)
-     (intern (string-upcase (autolisp-string-value object)) "KEYWORD"))
-    ((stringp object) (intern (string-upcase object) "KEYWORD"))
+     (%reaction-keyword (autolisp-string-value object)))
+    ((stringp object) (%reaction-keyword object))
     (t
      (signal-builtin-argument-error
       :invalid-reaction-name
@@ -10479,15 +10491,12 @@ prefixed with `:vlr-`; we normalise to keywords."
       operator-name object))))
 
 (defun coerce-data-list (data operator-name)
-  (cond
-    ((null data) nil)
-    ((listp data) data)
-    (t
-     (signal-builtin-argument-error
-      :invalid-reactor-data
-      operator-name
-      "~A: data argument must be nil or a list, got ~S."
-      operator-name data))))
+  "A reactor's DATA, as given: any object. AutoCAD 2022 and BricsCAD V25.2
+keep a string or a number as well as a list -- (vlr-data (vlr-command-reactor
+\"d\" ...)) is \"d\" (measured 2026-12-18, GUI and accoreconsole); a
+non-list used to be refused here."
+  (declare (ignore operator-name))
+  data)
 
 (defun coerce-owners-list (owners operator-name)
   (cond
@@ -10509,6 +10518,32 @@ prefixed with `:vlr-`; we normalise to keywords."
      operator-name object))
   object)
 
+(defun %reactor-type-symbol-name (kind)
+  "The name of KIND's type symbol, as VLR-TYPE and VLR-TYPES give it:
+\":VLR-COMMAND-REACTOR\" (printed :VLR-Command-Reactor under the AutoCAD
+dialects, which show AutoCAD's own case)."
+  (format nil ":VLR-~A-REACTOR" (string-upcase (symbol-name kind))))
+
+(defun %reactor-kind-from-name (keyword)
+  "KEYWORD, a reactor kind or a type name -- :COMMAND, or :|:VLR-COMMAND-REACTOR|
+from the symbol :VLR-Command-Reactor -- as the kind."
+  (let* ((name (symbol-name keyword))
+         (name (string-left-trim ":" name))
+         (name (if (and (> (length name) 4) (string= "VLR-" name :end2 4)) (subseq name 4) name))
+         (end (search "-REACTOR" name :from-end t)))
+    (intern (if (and end (= end (- (length name) 8))) (subseq name 0 end) name) "KEYWORD")))
+
+(defparameter *vlr-types-order*
+  ;; (vlr-types) as each product lists it, measured 2026-12-18 (AutoCAD 2022
+  ;; accoreconsole, BricsCAD V25.2): the same 19 types, in two orders; no
+  ;; document reactor type on either.
+  '((:autocad :linker :editor :acdb :docmanager :command :lisp :dxf :dwg :insert
+     :wblock :sysvar :deepclone :xref :undo :window :toolbar :mouse
+     :miscellaneous :object)
+    (:bricscad :editor :command :mouse :lisp :dwg :dxf :miscellaneous :deepclone
+     :sysvar :window :toolbar :insert :wblock :undo :docmanager :linker :xref
+     :object :acdb)))
+
 (defun build-reactor (kind &key owners data callbacks)
   (let* ((scope (reactor-type-scope kind))
          (callback-table
@@ -10523,6 +10558,14 @@ prefixed with `:vlr-`; we normalise to keywords."
 
 (defun install-new-reactor (kind owners data callbacks operator-name)
   (declare (ignore operator-name))
+  ;; BricsCAD V25.2 refuses an empty callback list, AutoCAD 2022 takes it:
+  ;; "bad argument type <NIL> ; expected <LIST> at [VLR-Command-Reactor]".
+  (when (and (null callbacks)
+             (eq :bricscad (clautolisp.autolisp-runtime::%current-dialect-product)))
+    (signal-builtin-argument-error
+     :invalid-reactor-callbacks (reactor-type-name kind)
+     "bad argument type <NIL> ; expected <LIST> at [VLR-~A-Reactor]"
+     (string-capitalize (symbol-name kind))))
   (let* ((reactor (build-reactor kind
                                   :owners owners
                                   :data data
@@ -10659,15 +10702,19 @@ the data list."
                    (reactor-notification (ensure-reactor reactor "VLR-NOTIFICATION"))))))
 
 (defun builtin-vlr-current-reaction-name ()
-  ;; In Phase 14b we don't expose the dispatch-stack to the
-  ;; callback; this returns nil headlessly. Real AutoCAD would
-  ;; return the symbol-name of the reaction currently being
-  ;; dispatched.
-  nil)
+  "The reaction being dispatched, :VLR-commandWillStart ..., inside a reactor
+callback; nil outside one (AutoCAD 2022, measured 2026-12-18)."
+  (let ((name clautolisp.autolisp-runtime:*current-reaction-name*))
+    (and name (intern-autolisp-symbol (concatenate 'string ":" (symbol-name name))))))
 
 (defun builtin-vlr-reactions (reactor)
   (let ((acc '()))
-    (maphash (lambda (name fn) (push (cons name fn) acc))
+    ;; ((:VLR-commandWillStart . CB)): the reaction as an AutoLISP symbol
+    (maphash (lambda (name fn)
+               (push (cons (intern-autolisp-symbol
+                            (concatenate 'string ":" (symbol-name name)))
+                           fn)
+                     acc))
              (reactor-callbacks (ensure-reactor reactor "VLR-REACTIONS")))
     acc))
 
@@ -10688,18 +10735,24 @@ the data list."
       nil))
 
 (defun builtin-vlr-type (reactor)
+  "The reactor's type symbol: :VLR-Command-Reactor ... (measured on both
+products, 2026-12-18; it was the bare kind, COMMAND)."
   (intern-autolisp-symbol
-   (string-upcase (symbol-name
-                   (reactor-kind (ensure-reactor reactor "VLR-TYPE"))))))
+   (%reactor-type-symbol-name (reactor-kind (ensure-reactor reactor "VLR-TYPE")))))
 
 (defun builtin-vlr-types ()
-  (mapcar (lambda (kw)
-            (intern-autolisp-symbol (string-upcase (symbol-name kw))))
-          (reactor-type-keywords)))
+  "The 19 reactor type symbols, in the order of the dialect's product
+(*VLR-TYPES-ORDER*; AutoCAD's for the non-vendor dialects)."
+  (let ((order (cdr (assoc (if (eq :bricscad (clautolisp.autolisp-runtime::%current-dialect-product))
+                               :bricscad :autocad)
+                           *vlr-types-order*))))
+    (mapcar (lambda (kind) (intern-autolisp-symbol (%reactor-type-symbol-name kind)))
+            order)))
 
 (defun builtin-vlr-reactors (&optional kind-filter)
   (let* ((session (current-session-or-error "VLR-REACTORS"))
-         (kw (and kind-filter (normalise-reaction-name kind-filter "VLR-REACTORS")))
+         (kw (and kind-filter
+                  (%reactor-kind-from-name (normalise-reaction-name kind-filter "VLR-REACTORS"))))
          (all (all-session-reactors session)))
     (when kw
       (setf all (remove-if-not (lambda (r) (eq (reactor-kind r) kw)) all)))
@@ -13551,6 +13604,137 @@ issues/open/deferred-stubbed-functions.issue § ALERT."
     (terpri)
     nil))
 
+
+;;; --- Express Tools string / list / system utilities (B10) -----------
+;;;
+;;; Measured 2026-12-18 in GUI AutoCAD 2022 (fr, Express Tools loaded:
+;;; ACET-STR-FIND is an EXRXSUBR) and GUI BricsCAD V25.2, which has them too
+;;; (probes/sunset/probe-gui-b10-b11.lsp, results/gui-b10-b11-*.txt). Both
+;;; agree but where noted. Matching is literal: the REGEX flag of
+;;; ACET-STR-FIND / ACET-STR-REPLACE needs a regular-expression engine
+;;; clautolisp does not have (deferred-acet-regex), so with it these return
+;;; nil -- BricsCAD's answer for ACET-STR-FIND, not AutoCAD's.
+
+(defun %acet-search (pattern text ignore-case start)
+  (search pattern text :start2 start :test (if ignore-case #'char-equal #'char=)))
+
+(defun builtin-acet-str-find (pattern text &optional ignore-case regex)
+  "(acet-str-find PATTERN STRING [IGNORE-CASE] [REGEX]): the 1-based position
+of PATTERN in STRING, or nil -- (acet-str-find \"b\" \"abcb\") is 2."
+  (let ((p (autolisp-string-value (require-string pattern "ACET-STR-FIND")))
+        (s (autolisp-string-value (require-string text "ACET-STR-FIND"))))
+    (unless regex
+      (let ((at (%acet-search p s ignore-case 0)))
+        (and at (1+ at))))))
+
+(defun builtin-acet-str-replace (old new text &optional ignore-case regex)
+  "(acet-str-replace OLD NEW STRING [IGNORE-CASE] [REGEX]): STRING with
+every OLD replaced by NEW -- (acet-str-replace \"a\" \"x\" \"banana\") is
+\"bxnxnx\"."
+  (let ((o (autolisp-string-value (require-string old "ACET-STR-REPLACE")))
+        (n (autolisp-string-value (require-string new "ACET-STR-REPLACE")))
+        (s (autolisp-string-value (require-string text "ACET-STR-REPLACE"))))
+    (cond
+      (regex nil)
+      ((zerop (length o)) (make-autolisp-string s))
+      (t
+       (make-autolisp-string
+        (with-output-to-string (out)
+          (loop with start = 0
+                for at = (%acet-search o s ignore-case start)
+                while at
+                do (write-string s out :start start :end at)
+                   (write-string n out)
+                   (setf start (+ at (length o)))
+                finally (write-string s out :start start))))))))
+
+(defun builtin-acet-str-format (control &rest arguments)
+  "(acet-str-format CONTROL ARG ...): CONTROL with %1 .. %9 replaced by the
+arguments -- (acet-str-format \"%1 and %2\" \"one\" \"two\") is \"one and two\"."
+  (let ((c (autolisp-string-value (require-string control "ACET-STR-FORMAT"))))
+    (make-autolisp-string
+     (with-output-to-string (out)
+       (loop with i = 0
+             while (< i (length c))
+             do (let ((ch (char c i)))
+                  (if (and (char= ch #\%) (< (1+ i) (length c))
+                           (digit-char-p (char c (1+ i)))
+                           (plusp (digit-char-p (char c (1+ i)))))
+                      (let ((arg (nth (1- (digit-char-p (char c (1+ i)))) arguments)))
+                        (when arg
+                          (write-string (if (typep arg 'autolisp-string)
+                                            (autolisp-string-value arg)
+                                            (autolisp-value->string arg t))
+                                        out))
+                        (incf i 2))
+                      (progn (write-char ch out) (incf i)))))))))
+
+(defun builtin-acet-str-equal (a b)
+  "(acet-str-equal A B): T when the strings are equal ignoring case."
+  (if (string-equal (autolisp-string-value (require-string a "ACET-STR-EQUAL"))
+                    (autolisp-string-value (require-string b "ACET-STR-EQUAL")))
+      (autolisp-true)
+      nil))
+
+(defun builtin-acet-str-wcmatch (text pattern)
+  "(acet-str-wcmatch STRING PATTERN): WCMATCH ignoring case --
+(acet-str-wcmatch \"ABC\" \"a*\") is T."
+  (if (wcmatch-pattern-p
+       (string-upcase (autolisp-string-value (require-string text "ACET-STR-WCMATCH")))
+       (string-upcase (autolisp-string-value (require-string pattern "ACET-STR-WCMATCH"))))
+      (autolisp-true)
+      nil))
+
+(defun builtin-acet-str-collate (a b)
+  "(acet-str-collate A B): the strings' order, 0 when equal. The products
+disagree on the sign: AutoCAD 2022 gives -1 for (\"a\" \"b\"), BricsCAD
+V25.2 gives 1 (measured 2026-12-18); each dialect follows its product, the
+others AutoCAD."
+  (let* ((x (autolisp-string-value (require-string a "ACET-STR-COLLATE")))
+         (y (autolisp-string-value (require-string b "ACET-STR-COLLATE")))
+         (order (cond ((string< x y) -1) ((string> x y) 1) (t 0))))
+    (if (eq :bricscad (clautolisp.autolisp-runtime::%current-dialect-product))
+        (- order)
+        order)))
+
+(defun builtin-acet-file-cwd ()
+  "(acet-file-cwd): the current directory, without a trailing separator."
+  (make-autolisp-string
+   (string-right-trim "/\\" (uiop:native-namestring (uiop:getcwd)))))
+
+(defun builtin-acet-sys-procid ()
+  "(acet-sys-procid): the process id, an integer."
+  (builtin-getpid))
+
+(defun builtin-acet-sys-lasterr ()
+  "(acet-sys-lasterr): the last system error code; 0 (measured 0 on both)."
+  0)
+
+(defun builtin-acet-str-to-list (delimiter text)
+  "(acet-str-to-list DELIMITER STRING): the fields of STRING, empty ones
+kept -- (acet-str-to-list \",\" \"a,b,,c\") is (\"a\" \"b\" \"\" \"c\")."
+  (let ((d (autolisp-string-value (require-string delimiter "ACET-STR-TO-LIST")))
+        (s (autolisp-string-value (require-string text "ACET-STR-TO-LIST"))))
+    (if (zerop (length d))
+        (list (make-autolisp-string s))
+        (loop with start = 0
+              for at = (search d s :start2 start)
+              collect (make-autolisp-string (subseq s start (or at (length s))))
+              while at
+              do (setf start (+ at (length d)))))))
+
+(defun builtin-acet-list-remove-duplicates (list &optional fuzz)
+  "(acet-list-remove-duplicates LIST FUZZ): LIST without its later
+duplicates, compared with EQUAL (and FUZZ, when a number)."
+  (let ((result '()))
+    (dolist (item (require-proper-list list "ACET-LIST-REMOVE-DUPLICATES") (nreverse result))
+      (unless (member item result
+                      :test (lambda (a b)
+                              (autolisp-true-p
+                               (if (numberp fuzz)
+                                   (builtin-equal a b fuzz)
+                                   (builtin-equal a b)))))
+        (push item result)))))
 (defun %builtin-m6-stub (&rest arguments)
   "Generic nil-returning stub the M6 inventory installs under every
 documented-but-unimplemented operator. The function ignores its
@@ -13575,162 +13759,162 @@ stub. Used by CORE-BUILTINS to bulk-install the M6 inventory."
   ;; ALERT is intentionally NOT in this list — it has a real impl
   ;; above. Each line below is one family from the inventory.
   '(;; ACET::* internal (8)
-    "ACET::ACOS" "ACET::ARC-POINT-LIST" "ACET::EXPANDFN" "ACET::FILETYPE"
-    "ACET::NAMEONLY" "ACET::NORMALIZE-FILENAME" "ACET::PATHONLY"
-    "ACET::PL-POINT-LIST"
+ "ACET::ACOS" "ACET::ARC-POINT-LIST" "ACET::EXPANDFN" "ACET::FILETYPE"
+ "ACET::NAMEONLY" "ACET::NORMALIZE-FILENAME" "ACET::PATHONLY"
+ "ACET::PL-POINT-LIST"
     ;; ACET-* (258)
-    "ACET-ACAD-REFRESH" "ACET-ALERT" "ACET-ANGLE-EQUAL" "ACET-ANGLE-FORMAT"
-    "ACET-ANNOTATION-SS" "ACET-APPID-DELETE" "ACET-ARXLOAD-OR-BUST"
-    "ACET-ATT-SUBSCRIPT-DUPLICATES" "ACET-AUTOLOAD" "ACET-AUTOLOAD2"
-    "ACET-AUTOLOADARX" "ACET-BLINK-AND-SHOW-OBJECT" "ACET-BLK-MATCH"
-    "ACET-BLKTBL-MATCH" "ACET-BLOCK-MAKE-ANON" "ACET-BLOCK-PURGE"
-    "ACET-BS-STRIP" "ACET-CALC-BITLIST" "ACET-CALC-ROUND" "ACET-CALC-TAN"
-    "ACET-CLEAR-TEMP-GRAPHICS" "ACET-CMD-EXIT" "ACET-COPYM"
-    "ACET-COPYTOLAYER" "ACET-CURRENTVIEWPORT-ENAME" "ACET-DCL-LIST-MAKE"
-    "ACET-DICT-ENAME" "ACET-DICT-NAME-LIST" "ACET-DTOR" "ACET-DXF"
-    "ACET-ELIST-ADD-DEFAULTS" "ACET-ENT-CURVEPOINTS" "ACET-ENT-GEOMEXTENTS"
-    "ACET-ERROR-INIT" "ACET-ERROR-RESTORE" "ACET-EXPLODE" "ACET-FILE-ATTR"
-    "ACET-FILE-BACKUP" "ACET-FILE-BACKUP-DELETE" "ACET-FILE-CHDIR"
-    "ACET-FILE-COPY" "ACET-FILE-CWD" "ACET-FILE-DIR" "ACET-FILE-FIND"
-    "ACET-FILE-FIND-FONT" "ACET-FILE-FIND-IMAGE" "ACET-FILE-FIND-ON-PATH"
-    "ACET-FILE-MKDIR" "ACET-FILE-MOVE" "ACET-FILE-OPEN"
-    "ACET-FILE-READDIALOG" "ACET-FILE-REMOVE" "ACET-FILE-RMDIR"
-    "ACET-FILE-WRITEDIALOG" "ACET-FILENAME-ASSOCIATED-APP"
-    "ACET-FILENAME-DIRECTORY" "ACET-FILENAME-EXT-REMOVE"
-    "ACET-FILENAME-EXTENSION" "ACET-FILENAME-PATH-REMOVE"
-    "ACET-FILENAME-SUPPORTPATH-REMOVE" "ACET-FILENAME-VALID"
-    "ACET-FSCREEN-TOGGLE" "ACET-GENERAL-PROPS-GET"
-    "ACET-GENERAL-PROPS-GET-PAIRS" "ACET-GENERAL-PROPS-SET"
-    "ACET-GENERAL-PROPS-SET-PAIRS" "ACET-GEOM-ANGLE-TRANS"
-    "ACET-GEOM-ARBITRARY-X" "ACET-GEOM-ARC-3P-D-ANGLE"
-    "ACET-GEOM-ARC-BULGE" "ACET-GEOM-ARC-CENTER" "ACET-GEOM-ARC-D-ANGLE"
-    "ACET-GEOM-CALC-ARC-ERROR" "ACET-GEOM-CROSS-PRODUCT"
-    "ACET-GEOM-DELTA-VECTOR" "ACET-GEOM-IMAGE-BOUNDS"
-    "ACET-GEOM-INTERSECTWITH" "ACET-GEOM-IS-ARC" "ACET-GEOM-LIST-EXTENTS"
-    "ACET-GEOM-M-TRANS" "ACET-GEOM-MID-POINT" "ACET-GEOM-MIDPOINT"
-    "ACET-GEOM-OBJECT-END-POINTS" "ACET-GEOM-OBJECT-FUZ"
-    "ACET-GEOM-OBJECT-NORMAL-VECTOR" "ACET-GEOM-OBJECT-POINT-LIST"
-    "ACET-GEOM-OBJECT-Z-AXIS" "ACET-GEOM-PIXEL-UNIT"
-    "ACET-GEOM-PLINE-ARC-INFO" "ACET-GEOM-POINT-INSIDE"
-    "ACET-GEOM-POINT-ROTATE" "ACET-GEOM-POINT-SCALE"
-    "ACET-GEOM-RECT-POINTS" "ACET-GEOM-SELF-INTERSECT"
-    "ACET-GEOM-SS-EXTENTS" "ACET-GEOM-TEXTBOX" "ACET-GEOM-UNIT-VECTOR"
-    "ACET-GEOM-VECTOR-ADD" "ACET-GEOM-VECTOR-D-ANGLE"
-    "ACET-GEOM-VECTOR-PARALLEL" "ACET-GEOM-VECTOR-SCALE"
-    "ACET-GEOM-VECTOR-SIDE" "ACET-GEOM-VERTEX-LIST"
-    "ACET-GEOM-VIEW-POINTS" "ACET-GEOM-Z-AXIS"
-    "ACET-GEOM-ZOOM-FOR-SELECT" "ACET-GET-ATT" "ACET-GET-WINFONT-PATH"
-    "ACET-GETVAR" "ACET-GROUP-MAKE-ANON" "ACET-GROUPS-SEL"
-    "ACET-GROUPS-UNSEL" "ACET-HELP" "ACET-HELP-TRAP" "ACET-INI-GET"
-    "ACET-INI-SET" "ACET-INIT-FAS-LIB" "ACET-INSERT-ATTRIB-GET"
-    "ACET-INSERT-ATTRIB-MOD" "ACET-INSERT-ATTRIB-SET"
-    "ACET-LAYER-LOCKED" "ACET-LAYER-OFF" "ACET-LAYER-UNLOCK-ALL"
-    "ACET-LAYERP-MARK" "ACET-LAYERP-MODE" "ACET-LAYTRANS"
-    "ACET-LIST-ASSOC-APPEND" "ACET-LIST-ASSOC-PUT"
-    "ACET-LIST-ASSOC-REMOVE" "ACET-LIST-GROUP-BY-ASSOC"
-    "ACET-LIST-IS-DOTTED-PAIR" "ACET-LIST-ISORT" "ACET-LIST-M-ASSOC"
-    "ACET-LIST-PUT-NTH" "ACET-LIST-REMOVE-ADJACENT-DUPS"
-    "ACET-LIST-REMOVE-DUPLICATE-POINTS" "ACET-LIST-REMOVE-DUPLICATES"
-    "ACET-LIST-REMOVE-NTH" "ACET-LIST-SPLIT" "ACET-LIST-TO-SS"
-    "ACET-LOAD-EXPRESSTOOLS" "ACET-LWPLINE-MAKE" "ACET-MOD-ATT"
-    "ACET-MS-TO-PS" "ACET-PLINE-IS-2D" "ACET-PLINE-SEGMENT-LIST"
-    "ACET-PLINE-SEGMENT-LIST-APPLY" "ACET-PLINES-EXPLODE"
-    "ACET-PLINES-REBUILD" "ACET-POINT-FLAT" "ACET-PREF-SUPPORTPATH-LIST"
-    "ACET-PS-TO-MS" "ACET-REG-DEL" "ACET-REG-GET"
-    "ACET-REG-MACHINE-PRODKEY" "ACET-REG-PRODKEY" "ACET-REG-PUT"
-    "ACET-REG-USER-PRODKEY" "ACET-ROTATE-TEXT" "ACET-RTOD"
-    "ACET-SAFE-COMMAND" "ACET-SET-CMDECHO" "ACET-SETVAR"
-    "ACET-SHX-LOADED" "ACET-SHX-RELOAD" "ACET-SPINNER"
-    "ACET-SS-ANNOTATION-FILTER" "ACET-SS-CLEAR-PREV"
-    "ACET-SS-DRAG-MOVE" "ACET-SS-DRAG-ROTATE" "ACET-SS-DRAG-SCALE"
-    "ACET-SS-ENTDEL" "ACET-SS-FILTER" "ACET-SS-FILTER-CURRENT-UCS"
-    "ACET-SS-FLT-CSPACE" "ACET-SS-INTERSECTION" "ACET-SS-MOD"
-    "ACET-SS-NEW" "ACET-SS-REDRAW" "ACET-SS-REMOVE"
-    "ACET-SS-REMOVE-DUPS" "ACET-SS-SCALE-TO-FIT" "ACET-SS-SORT"
-    "ACET-SS-SSGET-FILTER" "ACET-SS-TO-LIST" "ACET-SS-UNION"
-    "ACET-SS-VISIBLE" "ACET-SS-ZOOM-EXTENTS" "ACET-STR-COLLATE"
-    "ACET-STR-EQUAL" "ACET-STR-ESC-WILDCARDS" "ACET-STR-FIND"
-    "ACET-STR-FORMAT" "ACET-STR-LR-TRIM" "ACET-STR-M-FIND"
-    "ACET-STR-REPLACE" "ACET-STR-SPACE-TRIM" "ACET-STR-TO-LIST"
-    "ACET-STR-WCMATCH" "ACET-SYS-BEEP" "ACET-SYS-COMMAND"
-    "ACET-SYS-CONTROL-DOWN" "ACET-SYS-FOREGROUND" "ACET-SYS-KEYSTATE"
-    "ACET-SYS-LASTERR" "ACET-SYS-LMOUSE-DOWN" "ACET-SYS-MMOUSE-DOWN"
-    "ACET-SYS-PROCID" "ACET-SYS-RMOUSE-DOWN" "ACET-SYS-SHIFT-DOWN"
-    "ACET-SYS-SLEEP" "ACET-SYS-SPAWN" "ACET-SYS-TERM"
-    "ACET-SYS-WAIT" "ACET-SYSVAR-RESTORE" "ACET-SYSVAR-SET"
-    "ACET-TABLE-NAME-LIST" "ACET-TABLE-PURGE" "ACET-TBL-MATCH"
-    "ACET-TEMP-SEGMENT" "ACET-TEXT2MTEXT" "ACET-TJUST"
-    "ACET-TJUST-KEYWORD" "ACET-UCS-CMD" "ACET-UCS-GET"
-    "ACET-UCS-SET" "ACET-UCS-SET-Z" "ACET-UCS-TO-OBJECT"
-    "ACET-UI-ENTSEL" "ACET-UI-FENCE-SELECT" "ACET-UI-GET-LONG-NAME"
-    "ACET-UI-GETCORNER" "ACET-UI-GETFILE" "ACET-UI-M-GET-NAMES"
-    "ACET-UI-MESSAGE" "ACET-UI-PICKDIR" "ACET-UI-POLYGON-SELECT"
-    "ACET-UI-PROGRESS" "ACET-UI-PROGRESS-DONE"
-    "ACET-UI-PROGRESS-INIT" "ACET-UI-PROGRESS-SAFE"
-    "ACET-UI-SINGLE-SELECT" "ACET-UI-STATUS" "ACET-UI-TABLE-NAME-GET"
-    "ACET-UI-TABLE-NAME-GET-CMD" "ACET-UI-TABLE-NAME-GET-DLG"
-    "ACET-UI-TXTED" "ACET-UNDO-BEGIN" "ACET-UNDO-END" "ACET-UTIL-VER"
-    "ACET-VAR-GETVAR" "ACET-VAR-SETVAR"
-    "ACET-VIEWPORT-FROZEN-LAYER-LIST" "ACET-VIEWPORT-LOCK-SET"
-    "ACET-VIEWPORT-NEXT-PICKABLE" "ACET-WMFIN" "ACET-XDATA-GET"
-    "ACET-XDATA-SET"
+ "ACET-ACAD-REFRESH" "ACET-ALERT" "ACET-ANGLE-EQUAL" "ACET-ANGLE-FORMAT"
+ "ACET-ANNOTATION-SS" "ACET-APPID-DELETE" "ACET-ARXLOAD-OR-BUST"
+ "ACET-ATT-SUBSCRIPT-DUPLICATES" "ACET-AUTOLOAD" "ACET-AUTOLOAD2"
+ "ACET-AUTOLOADARX" "ACET-BLINK-AND-SHOW-OBJECT" "ACET-BLK-MATCH"
+ "ACET-BLKTBL-MATCH" "ACET-BLOCK-MAKE-ANON" "ACET-BLOCK-PURGE"
+ "ACET-BS-STRIP" "ACET-CALC-BITLIST" "ACET-CALC-ROUND" "ACET-CALC-TAN"
+ "ACET-CLEAR-TEMP-GRAPHICS" "ACET-CMD-EXIT" "ACET-COPYM"
+ "ACET-COPYTOLAYER" "ACET-CURRENTVIEWPORT-ENAME" "ACET-DCL-LIST-MAKE"
+ "ACET-DICT-ENAME" "ACET-DICT-NAME-LIST" "ACET-DTOR" "ACET-DXF"
+ "ACET-ELIST-ADD-DEFAULTS" "ACET-ENT-CURVEPOINTS" "ACET-ENT-GEOMEXTENTS"
+ "ACET-ERROR-INIT" "ACET-ERROR-RESTORE" "ACET-EXPLODE" "ACET-FILE-ATTR"
+ "ACET-FILE-BACKUP" "ACET-FILE-BACKUP-DELETE" "ACET-FILE-CHDIR"
+ "ACET-FILE-COPY" "ACET-FILE-DIR" "ACET-FILE-FIND"
+ "ACET-FILE-FIND-FONT" "ACET-FILE-FIND-IMAGE" "ACET-FILE-FIND-ON-PATH"
+ "ACET-FILE-MKDIR" "ACET-FILE-MOVE" "ACET-FILE-OPEN"
+ "ACET-FILE-READDIALOG" "ACET-FILE-REMOVE" "ACET-FILE-RMDIR"
+ "ACET-FILE-WRITEDIALOG" "ACET-FILENAME-ASSOCIATED-APP"
+ "ACET-FILENAME-DIRECTORY" "ACET-FILENAME-EXT-REMOVE"
+ "ACET-FILENAME-EXTENSION" "ACET-FILENAME-PATH-REMOVE"
+ "ACET-FILENAME-SUPPORTPATH-REMOVE" "ACET-FILENAME-VALID"
+ "ACET-FSCREEN-TOGGLE" "ACET-GENERAL-PROPS-GET"
+ "ACET-GENERAL-PROPS-GET-PAIRS" "ACET-GENERAL-PROPS-SET"
+ "ACET-GENERAL-PROPS-SET-PAIRS" "ACET-GEOM-ANGLE-TRANS"
+ "ACET-GEOM-ARBITRARY-X" "ACET-GEOM-ARC-3P-D-ANGLE"
+ "ACET-GEOM-ARC-BULGE" "ACET-GEOM-ARC-CENTER" "ACET-GEOM-ARC-D-ANGLE"
+ "ACET-GEOM-CALC-ARC-ERROR" "ACET-GEOM-CROSS-PRODUCT"
+ "ACET-GEOM-DELTA-VECTOR" "ACET-GEOM-IMAGE-BOUNDS"
+ "ACET-GEOM-INTERSECTWITH" "ACET-GEOM-IS-ARC" "ACET-GEOM-LIST-EXTENTS"
+ "ACET-GEOM-M-TRANS" "ACET-GEOM-MID-POINT" "ACET-GEOM-MIDPOINT"
+ "ACET-GEOM-OBJECT-END-POINTS" "ACET-GEOM-OBJECT-FUZ"
+ "ACET-GEOM-OBJECT-NORMAL-VECTOR" "ACET-GEOM-OBJECT-POINT-LIST"
+ "ACET-GEOM-OBJECT-Z-AXIS" "ACET-GEOM-PIXEL-UNIT"
+ "ACET-GEOM-PLINE-ARC-INFO" "ACET-GEOM-POINT-INSIDE"
+ "ACET-GEOM-POINT-ROTATE" "ACET-GEOM-POINT-SCALE"
+ "ACET-GEOM-RECT-POINTS" "ACET-GEOM-SELF-INTERSECT"
+ "ACET-GEOM-SS-EXTENTS" "ACET-GEOM-TEXTBOX" "ACET-GEOM-UNIT-VECTOR"
+ "ACET-GEOM-VECTOR-ADD" "ACET-GEOM-VECTOR-D-ANGLE"
+ "ACET-GEOM-VECTOR-PARALLEL" "ACET-GEOM-VECTOR-SCALE"
+ "ACET-GEOM-VECTOR-SIDE" "ACET-GEOM-VERTEX-LIST"
+ "ACET-GEOM-VIEW-POINTS" "ACET-GEOM-Z-AXIS"
+ "ACET-GEOM-ZOOM-FOR-SELECT" "ACET-GET-ATT" "ACET-GET-WINFONT-PATH"
+ "ACET-GETVAR" "ACET-GROUP-MAKE-ANON" "ACET-GROUPS-SEL"
+ "ACET-GROUPS-UNSEL" "ACET-HELP" "ACET-HELP-TRAP" "ACET-INI-GET"
+ "ACET-INI-SET" "ACET-INIT-FAS-LIB" "ACET-INSERT-ATTRIB-GET"
+ "ACET-INSERT-ATTRIB-MOD" "ACET-INSERT-ATTRIB-SET"
+ "ACET-LAYER-LOCKED" "ACET-LAYER-OFF" "ACET-LAYER-UNLOCK-ALL"
+ "ACET-LAYERP-MARK" "ACET-LAYERP-MODE" "ACET-LAYTRANS"
+ "ACET-LIST-ASSOC-APPEND" "ACET-LIST-ASSOC-PUT"
+ "ACET-LIST-ASSOC-REMOVE" "ACET-LIST-GROUP-BY-ASSOC"
+ "ACET-LIST-IS-DOTTED-PAIR" "ACET-LIST-ISORT" "ACET-LIST-M-ASSOC"
+ "ACET-LIST-PUT-NTH" "ACET-LIST-REMOVE-ADJACENT-DUPS"
+ "ACET-LIST-REMOVE-DUPLICATE-POINTS" 
+ "ACET-LIST-REMOVE-NTH" "ACET-LIST-SPLIT" "ACET-LIST-TO-SS"
+ "ACET-LOAD-EXPRESSTOOLS" "ACET-LWPLINE-MAKE" "ACET-MOD-ATT"
+ "ACET-MS-TO-PS" "ACET-PLINE-IS-2D" "ACET-PLINE-SEGMENT-LIST"
+ "ACET-PLINE-SEGMENT-LIST-APPLY" "ACET-PLINES-EXPLODE"
+ "ACET-PLINES-REBUILD" "ACET-POINT-FLAT" "ACET-PREF-SUPPORTPATH-LIST"
+ "ACET-PS-TO-MS" "ACET-REG-DEL" "ACET-REG-GET"
+ "ACET-REG-MACHINE-PRODKEY" "ACET-REG-PRODKEY" "ACET-REG-PUT"
+ "ACET-REG-USER-PRODKEY" "ACET-ROTATE-TEXT" "ACET-RTOD"
+ "ACET-SAFE-COMMAND" "ACET-SET-CMDECHO" "ACET-SETVAR"
+ "ACET-SHX-LOADED" "ACET-SHX-RELOAD" "ACET-SPINNER"
+ "ACET-SS-ANNOTATION-FILTER" "ACET-SS-CLEAR-PREV"
+ "ACET-SS-DRAG-MOVE" "ACET-SS-DRAG-ROTATE" "ACET-SS-DRAG-SCALE"
+ "ACET-SS-ENTDEL" "ACET-SS-FILTER" "ACET-SS-FILTER-CURRENT-UCS"
+ "ACET-SS-FLT-CSPACE" "ACET-SS-INTERSECTION" "ACET-SS-MOD"
+ "ACET-SS-NEW" "ACET-SS-REDRAW" "ACET-SS-REMOVE"
+ "ACET-SS-REMOVE-DUPS" "ACET-SS-SCALE-TO-FIT" "ACET-SS-SORT"
+ "ACET-SS-SSGET-FILTER" "ACET-SS-TO-LIST" "ACET-SS-UNION"
+ "ACET-SS-VISIBLE" "ACET-SS-ZOOM-EXTENTS" 
+ "ACET-STR-ESC-WILDCARDS" 
+ "ACET-STR-LR-TRIM" "ACET-STR-M-FIND"
+ "ACET-STR-SPACE-TRIM" 
+ "ACET-SYS-BEEP" "ACET-SYS-COMMAND"
+ "ACET-SYS-CONTROL-DOWN" "ACET-SYS-FOREGROUND" "ACET-SYS-KEYSTATE"
+ "ACET-SYS-LMOUSE-DOWN" "ACET-SYS-MMOUSE-DOWN"
+ "ACET-SYS-RMOUSE-DOWN" "ACET-SYS-SHIFT-DOWN"
+ "ACET-SYS-SLEEP" "ACET-SYS-SPAWN" "ACET-SYS-TERM"
+ "ACET-SYS-WAIT" "ACET-SYSVAR-RESTORE" "ACET-SYSVAR-SET"
+ "ACET-TABLE-NAME-LIST" "ACET-TABLE-PURGE" "ACET-TBL-MATCH"
+ "ACET-TEMP-SEGMENT" "ACET-TEXT2MTEXT" "ACET-TJUST"
+ "ACET-TJUST-KEYWORD" "ACET-UCS-CMD" "ACET-UCS-GET"
+ "ACET-UCS-SET" "ACET-UCS-SET-Z" "ACET-UCS-TO-OBJECT"
+ "ACET-UI-ENTSEL" "ACET-UI-FENCE-SELECT" "ACET-UI-GET-LONG-NAME"
+ "ACET-UI-GETCORNER" "ACET-UI-GETFILE" "ACET-UI-M-GET-NAMES"
+ "ACET-UI-MESSAGE" "ACET-UI-PICKDIR" "ACET-UI-POLYGON-SELECT"
+ "ACET-UI-PROGRESS" "ACET-UI-PROGRESS-DONE"
+ "ACET-UI-PROGRESS-INIT" "ACET-UI-PROGRESS-SAFE"
+ "ACET-UI-SINGLE-SELECT" "ACET-UI-STATUS" "ACET-UI-TABLE-NAME-GET"
+ "ACET-UI-TABLE-NAME-GET-CMD" "ACET-UI-TABLE-NAME-GET-DLG"
+ "ACET-UI-TXTED" "ACET-UNDO-BEGIN" "ACET-UNDO-END" "ACET-UTIL-VER"
+ "ACET-VAR-GETVAR" "ACET-VAR-SETVAR"
+ "ACET-VIEWPORT-FROZEN-LAYER-LIST" "ACET-VIEWPORT-LOCK-SET"
+ "ACET-VIEWPORT-NEXT-PICKABLE" "ACET-WMFIN" "ACET-XDATA-GET"
+ "ACET-XDATA-SET"
     ;; VLAX-* — all now real: vlax-for is a runtime special form,
     ;; vlax-map-collection a builtin; nothing left to stub here.
     ;; VLA-* (2)
-    "VLA-COLLECTION->LIST" "VLA-POSTCOMMAND"
+ "VLA-COLLECTION->LIST" "VLA-POSTCOMMAND"
     ;; VLR-* (4)
-    "VLR-BEEP-REACTION" "VLR-DOCUMENT" "VLR-REACTION-NAME"
-    "VLR-REACTION-NAMES"
+ "VLR-BEEP-REACTION" "VLR-DOCUMENT" "VLR-REACTION-NAME"
+ "VLR-REACTION-NAMES"
     ;; DOS_* (22)
-    "DOS_ACITORGB" "DOS_COMMAND" "DOS_COPY" "DOS_DELTREE" "DOS_DIR"
-    "DOS_DIRP" "DOS_DIRTREE" "DOS_ENCRYPT" "DOS_ENCRYPT_V25"
-    "DOS_FILEEX" "DOS_GETDIR" "DOS_GETFILEM" "DOS_GUIDGEN"
-    "DOS_HLSTORGB" "DOS_MKDIR" "DOS_POPUPMENU" "DOS_RGBTOACI"
-    "DOS_RGBTOHLS" "DOS_STRTOKENS" "DOS_STRTRIM" "DOS_STRTRIMLEFT"
-    "DOS_STRTRIMRIGHT"
+ "DOS_ACITORGB" "DOS_COMMAND" "DOS_COPY" "DOS_DELTREE" "DOS_DIR"
+ "DOS_DIRP" "DOS_DIRTREE" "DOS_ENCRYPT" "DOS_ENCRYPT_V25"
+ "DOS_FILEEX" "DOS_GETDIR" "DOS_GETFILEM" "DOS_GUIDGEN"
+ "DOS_HLSTORGB" "DOS_MKDIR" "DOS_POPUPMENU" "DOS_RGBTOACI"
+ "DOS_RGBTOHLS" "DOS_STRTOKENS" "DOS_STRTRIM" "DOS_STRTRIMLEFT"
+ "DOS_STRTRIMRIGHT"
     ;; LAYERSTATE-* / VL-LAYERSTATES-* (24)
-    "LAYERSTATE-ADDLAYERS" "LAYERSTATE-COMPARE" "LAYERSTATE-DELETE"
-    "LAYERSTATE-EXPORT" "LAYERSTATE-GETLASTRESTORED"
-    "LAYERSTATE-GETLAYERS" "LAYERSTATE-GETNAMES" "LAYERSTATE-HAS"
-    "LAYERSTATE-IMPORT" "LAYERSTATE-IMPORTFROMDB"
-    "LAYERSTATE-REMOVELAYERS" "LAYERSTATE-RENAME"
-    "LAYERSTATE-RESTORE" "LAYERSTATE-SAVE"
-    "VL-LAYERSTATES-DELETE" "VL-LAYERSTATES-GETDESCRIPTION"
-    "VL-LAYERSTATES-GETPROPERTYMASK" "VL-LAYERSTATES-HAS"
-    "VL-LAYERSTATES-LIST" "VL-LAYERSTATES-RENAME"
-    "VL-LAYERSTATES-RESTORE" "VL-LAYERSTATES-SAVE"
-    "VL-LAYERSTATES-SETDESCRIPTION" "VL-LAYERSTATES-SETPROPERTYMASK"
+ "LAYERSTATE-ADDLAYERS" "LAYERSTATE-COMPARE" "LAYERSTATE-DELETE"
+ "LAYERSTATE-EXPORT" "LAYERSTATE-GETLASTRESTORED"
+ "LAYERSTATE-GETLAYERS" "LAYERSTATE-GETNAMES" "LAYERSTATE-HAS"
+ "LAYERSTATE-IMPORT" "LAYERSTATE-IMPORTFROMDB"
+ "LAYERSTATE-REMOVELAYERS" "LAYERSTATE-RENAME"
+ "LAYERSTATE-RESTORE" "LAYERSTATE-SAVE"
+ "VL-LAYERSTATES-DELETE" "VL-LAYERSTATES-GETDESCRIPTION"
+ "VL-LAYERSTATES-GETPROPERTYMASK" "VL-LAYERSTATES-HAS"
+ "VL-LAYERSTATES-LIST" "VL-LAYERSTATES-RENAME"
+ "VL-LAYERSTATES-RESTORE" "VL-LAYERSTATES-SAVE"
+ "VL-LAYERSTATES-SETDESCRIPTION" "VL-LAYERSTATES-SETPROPERTYMASK"
     ;; ARX* (5)
     ;; ARXLOAD / ARXUNLOAD are real (they fail, as the products do for a
     ;; missing module: BUILTIN-ARXLOAD).
-    "ARX" "AUTOARXLOAD" "VL-ARX-IMPORT"
+ "ARX" "AUTOARXLOAD" "VL-ARX-IMPORT"
     ;; ACAD* (6) — ACAD_STRLSORT is a real builtin (pure string-list
     ;; sort, see BUILTIN-ACAD-STRLSORT), so it is NOT in this list.
-    "ACAD-POP-DBMOD" "ACAD-PUSH-DBMOD" "ACAD_COLORDLG"
-    "ACAD_HELPDLG" "ACAD_TRUECOLORCLI"
-    "ACAD_TRUECOLORDLG"
+ "ACAD-POP-DBMOD" "ACAD-PUSH-DBMOD" "ACAD_COLORDLG"
+ "ACAD_HELPDLG" "ACAD_TRUECOLORCLI"
+ "ACAD_TRUECOLORDLG"
     ;; Entity / selection-set / table / dictionary database.
     ;; DICTADD/DICTNEXT/DICTOBJNAME/DICTREMOVE/DICTRENAME/DICTSEARCH/
     ;; NAMEDOBJDICT/REGAPP are now real (drawing-data-structures parity);
     ;; XDROOM/XDSIZE are real too (provisional byte table, see
     ;; BUILTIN-XDSIZE); the ones left here stay nil stubs (interactive
     ;; picking).
-    "NENTSEL" "NENTSELP"
-    "SSNAMEX"
+ "NENTSEL" "NENTSELP"
+ "SSNAMEX"
     ;; DCL dialogs / tiles (2)
     ;; GET_ATTR is real (BUILTIN-GET-ATTR).
-    "INIT_DIALOG" "REDRAW_DIALOG"
+ "INIT_DIALOG" "REDRAW_DIALOG"
     ;; Graphics primitives (GR*) (7)
     ;; GRREAD is no longer a nil stub — it has a real keyboard (code 2)
     ;; implementation (see builtin-grread / host-grread on cador).
-    "GRARC" "GRCLEAR" "GRDRAW" "GRFILL" "GRTEXT" "GRVECS"
+ "GRARC" "GRCLEAR" "GRDRAW" "GRFILL" "GRTEXT" "GRVECS"
     ;; Interactive prompts (GET*/INITGET) (5) — ALERT is the real
     ;; impl above and is NOT in this list. GETPROPERTYVALUE landed in
     ;; M2-M5 per the issue text and is excluded here.
     ;; GETCNAME is real (BUILTIN-GETCNAME, the host's measured tables).
-    "GETFILED" "GET_DISKSERIALID"
-    "INITCOMMANDVERSION" "OSNAP")
-  "Names registered as nil-returning M6 stubs. See *m6-stub-names*'s
+ "GETFILED" "GET_DISKSERIALID"
+ "INITCOMMANDVERSION" "OSNAP")
+ "Names registered as nil-returning M6 stubs. See *m6-stub-names*'s
 docstring above the def for the upgrade-path reference.")
 
 ;;; --- BricsCAD predefined operators clautolisp lacked ------------------------
@@ -14720,6 +14904,18 @@ current. Returns T."
    ;; and the upgrade-path reference. ALERT is the real impl; the
    ;; rest of the M6 inventory is spliced in below via the APPEND
    ;; the defun opens with.
+   ;; Express Tools utilities measured in GUI AutoCAD / BricsCAD (B10)
+   (make-core-builtin-subr "ACET-STR-FIND" #'builtin-acet-str-find)
+   (make-core-builtin-subr "ACET-STR-REPLACE" #'builtin-acet-str-replace)
+   (make-core-builtin-subr "ACET-STR-FORMAT" #'builtin-acet-str-format)
+   (make-core-builtin-subr "ACET-STR-EQUAL" #'builtin-acet-str-equal)
+   (make-core-builtin-subr "ACET-STR-WCMATCH" #'builtin-acet-str-wcmatch)
+   (make-core-builtin-subr "ACET-STR-COLLATE" #'builtin-acet-str-collate)
+   (make-core-builtin-subr "ACET-FILE-CWD" #'builtin-acet-file-cwd)
+   (make-core-builtin-subr "ACET-SYS-PROCID" #'builtin-acet-sys-procid)
+   (make-core-builtin-subr "ACET-SYS-LASTERR" #'builtin-acet-sys-lasterr)
+   (make-core-builtin-subr "ACET-STR-TO-LIST" #'builtin-acet-str-to-list)
+   (make-core-builtin-subr "ACET-LIST-REMOVE-DUPLICATES" #'builtin-acet-list-remove-duplicates)
    (make-core-builtin-subr "ALERT" #'builtin-alert))
    ;; VLE-READ-<type>[-BE] / VLE-WRITE-<type>[-BE] (DEFINE-VLE-BINARY-IO).
    (loop for type in *vle-binary-io-types*

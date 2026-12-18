@@ -92,9 +92,11 @@
          (fired-with nil)
          (callback-fn (clautolisp.autolisp-runtime:make-autolisp-subr
                        "ON-MOD"
-                       (lambda (reactor reaction-name args)
+                       ;; (REACTOR ARGS), as AutoLISP calls a callback
+                       (lambda (reactor args)
                          (declare (ignore reactor))
-                         (setf fired-with (list reaction-name args)))))
+                         (setf fired-with
+                               (list clautolisp.autolisp-runtime:*current-reaction-name* args)))))
          (reactor (clautolisp.autolisp-runtime:make-reactor :kind :acdb))
          (callbacks (clautolisp.autolisp-runtime:reactor-callbacks reactor)))
     (setf (gethash :vlr-objectmodified callbacks) callback-fn)
@@ -112,7 +114,7 @@
                     session))
          (fired nil)
          (callback (clautolisp.autolisp-runtime:make-autolisp-subr
-                    "ON" (lambda (r n a) (declare (ignore r n a)) (setf fired t))))
+                    "ON" (lambda (r a) (declare (ignore r a)) (setf fired t))))
          (reactor (clautolisp.autolisp-runtime:make-reactor :kind :sysvar)))
     (setf (gethash :vlr-sysvarchanged
                    (clautolisp.autolisp-runtime:reactor-callbacks reactor))
@@ -131,7 +133,7 @@
                     session))
          (fired nil)
          (callback (clautolisp.autolisp-runtime:make-autolisp-subr
-                    "ON" (lambda (r n a) (declare (ignore r n a)) (setf fired t))))
+                    "ON" (lambda (r a) (declare (ignore r a)) (setf fired t))))
          (reactor (clautolisp.autolisp-runtime:make-reactor :kind :acdb)))
     (setf (gethash :vlr-objectmodified
                    (clautolisp.autolisp-runtime:reactor-callbacks reactor))

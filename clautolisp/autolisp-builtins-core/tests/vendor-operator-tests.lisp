@@ -486,3 +486,39 @@ under DIALECT on a fresh cador."
       (%dialect-print :bricscad-v25 "(progn (defun-q dq (a) (* a 2)) (apply dq '(5)))")
     (is (string= "10" value))
     (is (not (search "[list-function" stderr)) "~A" stderr)))
+
+;;;; windows-runner-sunset-probe-campaign B10 / B11, measured 2026-12-18 in
+;;;; GUI AutoCAD 2022 and GUI BricsCAD V25.2 (probes/sunset/
+;;;; probe-gui-b10-b11.lsp) and AutoCAD 2022 accoreconsole (reactors).
+
+(test express-tools-string-utilities-as-measured
+  (dolist (case '(("(list (acet-str-find \"b\" \"abcb\") (acet-str-find \"z\" \"abc\") (acet-str-find \"a\" \"abc\"))" "(2 nil 1)")
+                  ("(acet-str-find \"B\" \"abc\" T)" "2")
+                  ("(acet-str-replace \"a\" \"x\" \"banana\")" "\"bxnxnx\"")
+                  ("(acet-str-format \"%1 and %2\" \"one\" \"two\")" "\"one and two\"")
+                  ("(list (acet-str-equal \"a\" \"A\") (acet-str-equal \"a\" \"b\"))" "(T nil)")
+                  ("(list (acet-str-wcmatch \"ABC\" \"a*\") (acet-str-wcmatch \"abc\" \"x*\"))" "(T nil)")
+                  ("(acet-str-to-list \",\" \"a,b,,c\")" "(\"a\" \"b\" \"\" \"c\")")
+                  ("(acet-list-remove-duplicates '(1 2 1 3 2) nil)" "(1 2 3)")
+                  ("(acet-sys-lasterr)" "0")
+                  ("(type (acet-sys-procid))" "INT")))
+    (is (string= (second case) (%dialect-print :autocad-2022 (first case))) "~A" (first case)))
+  ;; the products disagree on ACET-STR-COLLATE's sign
+  (is (string= "(-1 1 0)" (%dialect-print :autocad-2022 "(list (acet-str-collate \"a\" \"b\") (acet-str-collate \"b\" \"a\") (acet-str-collate \"a\" \"a\"))")))
+  (is (string= "(1 -1 0)" (%dialect-print :bricscad-v25 "(list (acet-str-collate \"a\" \"b\") (acet-str-collate \"b\" \"a\") (acet-str-collate \"a\" \"a\"))"))))
+
+(test reactors-as-measured
+  ;; a callback is called (REACTOR ARGS); the reaction name is current inside
+  (is (string= "((:VLR-commandWillStart (\"LINE\") VLR-Command-Reactor) (:VLR-commandEnded (\"LINE\") VLR-Command-Reactor))"
+               (%dialect-print :autocad-2022 "(progn (defun cb2 (r a) (setq got (cons (list (vlr-current-reaction-name) a (type r)) got))) (setq got nil) (setq r (vlr-command-reactor \"dd\" '((:vlr-commandWillStart . cb2) (:vlr-commandEnded . cb2)))) (command \"_LINE\" '(0 0) '(2 2) \"\") (vlr-remove r) (reverse got))")))
+  ;; an editor reactor takes the command events too
+  (is (string= "(:VLR-commandWillStart :VLR-commandEnded)"
+               (%dialect-print :autocad-2022 "(progn (defun cb (r a) (setq got (cons (vlr-current-reaction-name) got))) (setq got nil) (setq e (vlr-editor-reactor \"g\" '((:vlr-commandWillStart . cb) (:vlr-commandEnded . cb)))) (command \"_LINE\" '(0 0) '(2 2) \"\") (vlr-remove e) (reverse got))")))
+  ;; data is any object; printing, TYPE, VLR-TYPE, VLR-REACTIONS
+  (is (string= "(\"d\" 42 \"#<VLR-Command-Reactor>\" :VLR-Command-Reactor ((:VLR-commandWillStart . CB)))"
+               (%dialect-print :autocad-2022 "(progn (defun cb (r a) nil) (setq r (vlr-command-reactor \"d\" '((:vlr-commandWillStart . cb)))) (setq e (vlr-editor-reactor 42 nil)) (list (vlr-data r) (vlr-data e) (vl-prin1-to-string r) (vlr-type r) (vlr-reactions r)))")))
+  (is (string= "(19 :VLR-Linker-Reactor)" (%dialect-print :autocad-2022 "(list (length (vlr-types)) (car (vlr-types)))")))
+  (is (string= "(19 :VLR-EDITOR-REACTOR)" (%dialect-print :bricscad-v25 "(list (length (vlr-types)) (car (vlr-types)))")))
+  ;; BricsCAD refuses an empty callback list, AutoCAD takes it
+  (is (string= "ERR" (%dialect-print :bricscad-v25 "(vlr-command-reactor nil nil)")))
+  (is (string= "VLR-Command-Reactor" (%dialect-print :autocad-2022 "(type (vlr-command-reactor nil nil))"))))

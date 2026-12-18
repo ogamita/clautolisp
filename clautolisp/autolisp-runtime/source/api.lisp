@@ -6587,6 +6587,12 @@ callable."
      ;; an opaque handle onto a CL object reports its own type designator,
      ;; e.g. (type (clal-make-window …)) -> WINDOW
      (intern-autolisp-symbol (autolisp-lisp-object-type-name object)))
+    ;; a reactor: its type name, VLR-Command-Reactor (AutoCAD 2022, measured
+    ;; 2026-12-18). The struct is defined later (ontology.lisp).
+    ((let ((class (find-class 'reactor nil)))
+       (and class (typep object class)))
+     (intern-autolisp-symbol
+      (string-upcase (reactor-type-name (reactor-kind object)))))
     (t
      (signal-autolisp-runtime-error
       :unknown-runtime-type
