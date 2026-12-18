@@ -74,6 +74,31 @@ both await a world point, which cador turns into the point (getpoint) or the
 entity picked there via =%pick-entity= (entsel). =*cadgui-pending-input*= is
 =:point= while a read blocks, for the shell's crosshair/pick mode.
 
+* Object selection (the shared select loop — slice 3f)
+
+Every editing action (MOVE, ERASE, COPY, ...) opens ONE interactive
+object-selection loop (=+cadgui-select-body+=, actions.lisp) that builds the
+selection set SS from canvas gestures and typed keywords until an empty line
+(Enter/Escape) ends it:
+
+- Gestures (fed by the shell): a plain click picks the entity under it (token
+  ="."= then the point); a left->right drag window-selects (="W"=), a
+  right->left drag crossing-selects (="C"=), each then two corners; a Shift- or
+  Ctrl-drag lassos a window-polygon / crossing-polygon (="WP"= / ="CP"=) or a
+  fence (="F"=), then the clicked vertices and an empty line.
+- Typed keywords (case-insensitive): ="ALL"= selects every graphical entity;
+  ="L"= the last (newest); ="P"= / ="PREVIOUS"= the previous selection set
+  (=ssget "_P"=).
+- Working-set sub-modes: ="A"= / ="ADD"= (the default) makes subsequent gestures
+  ADD to SS; ="R"= / ="REMOVE"= makes them take entities back OUT of SS (via
+  =ssdel=); ="U"= / ="UNDO"= reverses the last gesture's net change. Undo is
+  faithful -- a helper tracks exactly the entities each gesture added or removed,
+  so it restores the prior SS.
+
+The single-pick token is ="."= (NOT ="P"=, which is the typed Previous keyword).
+The loop is the ONE source of truth for both shells and the headless tests
+(=actions-tests.lisp= drives it through =*cadgui-input-hook*=).
+
 * The canvas (slice C — cadgui-shell.cpp)
 
 The Qt6 app pulls the display list + extents and paints polylines in ACI colours

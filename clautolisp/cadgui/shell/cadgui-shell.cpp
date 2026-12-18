@@ -337,7 +337,7 @@ static PreviewSpec loadDocPreview(int i)              { std::lock_guard<std::mut
 // ---- the cross-thread channels --------------------------------------------
 struct Cmd { bool quit = false; std::string text; };
 static BlockingQueue<QPointF> g_pointQueue;      // click -> runner's getpoint
-static BlockingQueue<std::string> g_lineQueue;   // selection gesture discriminator ("P"/"W"/"C"/"") -> runner's getstring
+static BlockingQueue<std::string> g_lineQueue;   // selection gesture discriminator ("."/"W"/"C"/"") -> runner's getstring
 static BlockingQueue<Cmd>     g_cmdQueue;        // command line -> runner
 static std::atomic<bool>      g_awaiting{false}; // runner is blocked in a get-family read
 static std::atomic<bool>      g_selecting{false};// the pending read is the object-selection discriminator (:string): the
@@ -463,7 +463,7 @@ static cl_object cadgui_shell_await_input() {    // *cadgui-input-hook* -> "x,y"
            g_pointRequests.load());
     g_awaiting = true;  requestRepaint();        // show the crosshair / selection mode
     if (sel) {                                   // object-selection discriminator read
-        std::string line = g_lineQueue.take();   // BLOCKS: "P"/"W"/"C" or "" (end selection)
+        std::string line = g_lineQueue.take();   // BLOCKS: "."/"W"/"C" or "" (end selection)
         g_awaiting = false; g_selecting = false; requestRepaint();
         CTRACE("runner: selection gesture '%s'", line.c_str());
         return ecl_make_simple_base_string(line.c_str(), (cl_index)line.size());
@@ -664,9 +664,10 @@ public:
     }
 protected:
     // Feed the finished selection gesture: a plain click (no drag) picks the one
-    // entity under it ("P" + the point); a drag-box window/crossing-selects
+    // entity under it ("." + the point); a drag-box window/crossing-selects
     // (direction chooses: left->right = window "W", right->left = crossing "C"),
     // feeding the mode token then the two world corners. See +cadgui-select-body+.
+    // The single-pick token is "." (NOT "P", which is the typed Previous keyword).
     void feedSelectGesture() {
         QPointF a = view.toWorld(selPressDev.x(), selPressDev.y());
         if (selDragging) {
@@ -676,7 +677,7 @@ protected:
             g_pointQueue.put(a);                 // corner 1  (ssget's first getpoint)
             g_pointQueue.put(b);                 // corner 2  (ssget's second getpoint)
         } else {
-            g_lineQueue.put(std::string("P"));   // pick: entsel reads the point next
+            g_lineQueue.put(std::string("."));   // pick: entsel reads the point next
             g_pointQueue.put(a);
         }
     }
@@ -1803,7 +1804,7 @@ public:
             "(clautolisp.cadgui:cadgui-doc-feed *mdi-ws* (aref *mdi-docs* %d) \"\")", idx);
         eval_str(form);
     }
-    // Feed a verbatim selection token ("P"/"W"/"C") to this document. Safe to call
+    // Feed a verbatim selection token ("."/"W"/"C") to this document. Safe to call
     // in sequence with feedPoint: the driver mailbox queues the lines, so a
     // multi-line gesture (mode + two corners) is delivered in order to the loop's
     // getstring + getpoint reads.
@@ -1814,8 +1815,9 @@ public:
         eval_str(form);
     }
     // Feed the finished selection gesture (see +cadgui-select-body+): a plain click
-    // picks the one entity under it ("P" + point); a drag-box window/crossing-selects
+    // picks the one entity under it ("." + point); a drag-box window/crossing-selects
     // (left->right = window "W", right->left = crossing "C") feeding mode + 2 corners.
+    // The single-pick token is "." (NOT "P", which is the typed Previous keyword).
     void feedSelectGesture() {
         QPointF a = view.toWorld(selPressDev.x(), selPressDev.y());
         if (selDragging) {
@@ -1830,7 +1832,7 @@ public:
         } else {
             gui_log(std::string("doc ") + std::to_string(idx) + " gesture pick ("
                     + std::to_string(a.x()) + "," + std::to_string(a.y()) + ")");
-            feedLine("P");
+            feedLine(".");
             feedPoint(a.x(), a.y());
         }
     }

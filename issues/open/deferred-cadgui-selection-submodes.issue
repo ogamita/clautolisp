@@ -32,6 +32,12 @@ to the user) to something that cannot be typed, then add a
 +cadgui-select-body+ (actions.lisp), the same shape as the ALL / L branches
 added in 3f. Lightest of the four.
 
+*DONE in clautolisp 2.5.150.* The shell single-pick token was renamed "P" ->
+"." (both ~feedSelectGesture~ sites in cadgui-shell.cpp, single-doc and MDI),
+freeing "P"; +cadgui-select-body+ now has a ~(member (strcase k) '("P"
+"PREVIOUS"))~ branch mapping to ~(ssget "_P")~. Test:
+cadgui-previous-keyword-reselects-the-last-selection-set (actions-tests).
+
 ** Add / Remove / Undo selection sub-modes
 
 AutoCAD's object-selection loop lets the user switch between adding to and
@@ -39,6 +45,15 @@ removing from the working set (keywords Add / Remove) and undo the last
 selection step (Undo). +cadgui-select-body+ currently only ever unions. This
 needs a mode flag in the select body (add vs remove), ssdel for the remove
 path, and a stack of the per-gesture deltas for Undo.
+
+*DONE in clautolisp 2.5.150.* +cadgui-select-body+ gained an ~addmode~ flag
+(~A~ / ~ADD~ default, ~R~ / ~REMOVE~), a helper ~cadgui-ss-apply~ that adds or
+removes a candidate set honouring the mode and returns the exact delta, and a
+~hist~ stack of per-gesture deltas that ~U~ / ~UNDO~ reverses faithfully (add
+back the removed, or ssdel the added). Tests:
+cadgui-remove-submode-drops-entities-from-the-selection,
+cadgui-undo-submode-reverses-the-last-gesture,
+cadgui-add-keyword-resumes-adding-after-remove (actions-tests).
 
 ** QSELECT (quick-select by property)
 

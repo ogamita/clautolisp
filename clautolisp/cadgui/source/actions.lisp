@@ -524,20 +524,26 @@ available by typing the command directly).")
 ;; The interactive OBJECT-SELECTION loop shared by every editing command (design
 ;; point 1 "window / crossing selection"). It builds the selection set SS by
 ;; reading selection GESTURES from the canvas until an empty line (Enter/Escape):
-;;   "P" then a point  -> entsel picks the entity under that point (a click)
+;;   "." then a point  -> entsel picks the entity under that point (a click)
 ;;   "W"/"C" then two corner points -> ssget window / crossing over the rectangle
 ;;                                     (a rubber-band box; direction chooses W vs C)
 ;;   "F"/"WP"/"CP" then N points, Enter -> ssget fence / window-polygon /
 ;;                                     crossing-polygon over a polyline the user
 ;;                                     clicks out (a lasso; Enter ends the vertices)
-;;   "ALL" (typed)  -> ssget "_X": every graphical model-space entity
-;;   "L"   (typed)  -> ssget "_L": the last (newest) entity
-;; Each gesture's members are unioned into SS. ALL and L are typed KEYWORDS (the
-;; shell never sends them as gesture tokens), matched case-insensitively via
-;; strcase, so they do not collide with the W/C/P/F/WP/CP gesture discriminators.
-;; (Typed "Previous" is deferred: the shell already uses "P" for a single pick,
-;; so exposing ssget "_P" in this loop needs that token de-collided -- see slice
-;; 3f's deferred tail. The engine ssget "_P"/"_L" modes themselves are live.)
+;;   "ALL"      (typed) -> ssget "_X": every graphical model-space entity
+;;   "L"        (typed) -> ssget "_L": the last (newest) entity
+;;   "P"/"PREVIOUS" (typed) -> ssget "_P": the previous selection set
+;; Each gesture's / keyword's members are applied to SS honouring the current
+;; add-vs-remove MODE. Three more typed KEYWORDS drive the working set (all
+;; case-insensitive via strcase, none a gesture discriminator):
+;;   "A"/"ADD"      -> subsequent gestures ADD to SS (the default)
+;;   "R"/"REMOVE"   -> subsequent gestures REMOVE from SS (via ssdel)
+;;   "U"/"UNDO"     -> reverse the last gesture's net change to SS
+;; UNDO works off HIST, a stack of per-gesture deltas (ADDMODE . enames-actually-
+;; changed): the helper cadgui-ss-apply adds only entities not already in SS and
+;; removes only entities present, and returns exactly that delta, so UNDO restores
+;; the prior SS faithfully. The single-pick gesture token is "." (NOT "P", which
+;; is now the typed Previous keyword): the shell feeds "." then the pick point.
 ;; The leading discriminator is read
 ;; with getstring (cador binds *CADOR-READ-INPUT-KIND* :STRING, which the shell
 ;; reads to know it must feed a gesture, not a plain point). The polygon/fence
@@ -548,7 +554,7 @@ available by typing the command directly).")
 ;; driveability self-drive (which feeds nothing) terminates record-only.
 ;; This is the ONE source of truth for both shells and the headless tests.
 (defparameter +cadgui-select-body+
-  "(progn (setq ss (ssadd)) (setq k (getstring)) (while (and k (> (strlen k) 0)) (cond ((= k \"P\") (setq e (entsel)) (if e (setq ss (ssadd (car e) ss)))) ((= (strcase k) \"ALL\") (setq g (ssget \"_X\")) (if g (progn (setq i 0) (while (< i (sslength g)) (setq ss (ssadd (ssname g i) ss)) (setq i (1+ i)))))) ((= (strcase k) \"L\") (setq g (ssget \"_L\")) (if g (progn (setq i 0) (while (< i (sslength g)) (setq ss (ssadd (ssname g i) ss)) (setq i (1+ i)))))) ((or (= k \"F\") (= k \"WP\") (= k \"CP\")) (setq pl nil) (setq p (getpoint)) (while p (setq pl (cons p pl)) (setq p (getpoint))) (setq g (ssget (strcat \"_\" k) (reverse pl))) (if g (progn (setq i 0) (while (< i (sslength g)) (setq ss (ssadd (ssname g i) ss)) (setq i (1+ i)))))) (t (setq g (ssget (strcat \"_\" k) (getpoint) (getpoint))) (if g (progn (setq i 0) (while (< i (sslength g)) (setq ss (ssadd (ssname g i) ss)) (setq i (1+ i))))))) (setq k (getstring))))"
+  "(progn (defun cadgui-ss-apply (g ss addmode / i en delta) (setq i 0) (setq delta nil) (while (< i (sslength g)) (setq en (ssname g i)) (if addmode (if (not (ssmemb en ss)) (progn (ssadd en ss) (setq delta (cons en delta)))) (if (ssmemb en ss) (progn (ssdel en ss) (setq delta (cons en delta))))) (setq i (1+ i))) delta) (setq ss (ssadd)) (setq addmode t) (setq hist nil) (setq k (getstring)) (while (and k (> (strlen k) 0)) (cond ((= k \".\") (setq e (entsel)) (if e (progn (setq d (cadgui-ss-apply (ssadd (car e)) ss addmode)) (if d (setq hist (cons (cons addmode d) hist)))))) ((member (strcase k) '(\"A\" \"ADD\")) (setq addmode t)) ((member (strcase k) '(\"R\" \"REMOVE\")) (setq addmode nil)) ((member (strcase k) '(\"U\" \"UNDO\")) (if hist (progn (setq h (car hist)) (setq hist (cdr hist)) (setq d (cdr h)) (if (car h) (foreach en d (ssdel en ss)) (foreach en d (ssadd en ss)))))) ((member (strcase k) '(\"P\" \"PREVIOUS\")) (setq g (ssget \"_P\")) (if g (progn (setq d (cadgui-ss-apply g ss addmode)) (if d (setq hist (cons (cons addmode d) hist)))))) ((= (strcase k) \"ALL\") (setq g (ssget \"_X\")) (if g (progn (setq d (cadgui-ss-apply g ss addmode)) (if d (setq hist (cons (cons addmode d) hist)))))) ((= (strcase k) \"L\") (setq g (ssget \"_L\")) (if g (progn (setq d (cadgui-ss-apply g ss addmode)) (if d (setq hist (cons (cons addmode d) hist)))))) ((or (= k \"F\") (= k \"WP\") (= k \"CP\")) (setq pl nil) (setq p (getpoint)) (while p (setq pl (cons p pl)) (setq p (getpoint))) (setq g (ssget (strcat \"_\" k) (reverse pl))) (if g (progn (setq d (cadgui-ss-apply g ss addmode)) (if d (setq hist (cons (cons addmode d) hist)))))) (t (setq g (ssget (strcat \"_\" k) (getpoint) (getpoint))) (if g (progn (setq d (cadgui-ss-apply g ss addmode)) (if d (setq hist (cons (cons addmode d) hist))))))) (setq k (getstring))))"
   "AutoLISP that builds the object-selection set SS interactively from canvas
 gestures (clicks, window/crossing boxes and fence/polygon lassos), END-OF-INPUT
 safe. See the comment above; SS is left holding the selection for the enclosing

@@ -146,20 +146,22 @@
     (is (string= "cadgui" (cadgui-get-sysvar "USERS1")))))
 
 ;; The editing actions now open the INTERACTIVE object-selection loop: each
-;; gesture is a discriminator line then its payload -- "P" + a point picks one
+;; gesture is a discriminator line then its payload -- "." + a point picks one
 ;; entity (a click); "W"/"C" + two corner points window/crossing-select many (a
 ;; rubber-band box); an empty line ends the selection. These single-pick tests
-;; feed the "P" discriminator, the pick point, then "" to close the selection,
+;; feed the "." discriminator, the pick point, then "" to close the selection,
 ;; followed by the command's own trailing reads (base/destination, angle, ...).
+;; (The pick token is "."; "P"/"PREVIOUS" is now the typed Previous keyword. The
+;; Add/Remove/Undo sub-modes and Previous are exercised below.)
 
 (test cadgui-move-action-translates-the-selected-entity
-  ;; MOVE: pick one entity ("P" + point), end selection (""), then a base point
+  ;; MOVE: pick one entity ("." + point), end selection (""), then a base point
   ;; and a destination translate it -- all through the one action layer, driven by
   ;; scripted canvas gestures (the slice-D input bridge).
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (cadgui-add-line 0 0 10 0)                       ; a line along y = 0
-    (let* ((clicks (list "P" (cadgui-point-line 5 0) ""  ; pick the line, end selection
+    (let* ((clicks (list "." (cadgui-point-line 5 0) ""  ; pick the line, end selection
                          (cadgui-point-line 0 0)     ; base point
                          (cadgui-point-line 20 20))) ; destination -> move by (20,20)
            (*cadgui-input-hook* (lambda () (pop clicks))))
@@ -169,12 +171,12 @@
                (sixth (first (cadgui-display-list)))))))
 
 (test cadgui-erase-action-deletes-the-selected-entity
-  ;; ERASE: pick one entity ("P" + point), end selection (""); it is deleted.
+  ;; ERASE: pick one entity ("." + point), end selection (""); it is deleted.
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (cadgui-add-line 0 0 10 0)
     (is (= 1 (length (cadgui-display-list))))
-    (let* ((clicks (list "P" (cadgui-point-line 5 0) ""))  ; pick, end selection
+    (let* ((clicks (list "." (cadgui-point-line 5 0) ""))  ; pick, end selection
            (*cadgui-input-hook* (lambda () (pop clicks))))
       (cadgui-invoke-action :erase))
     (is (zerop (length (cadgui-display-list))))))     ; gone
@@ -185,7 +187,7 @@
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (cadgui-add-line 0 0 10 0)                         ; original along y = 0
-    (let* ((clicks (list "P" (cadgui-point-line 5 0) ""  ; pick, end selection
+    (let* ((clicks (list "." (cadgui-point-line 5 0) ""  ; pick, end selection
                          (cadgui-point-line 0 0)       ; base point
                          (cadgui-point-line 20 20)))   ; destination -> copy by (20,20)
            (*cadgui-input-hook* (lambda () (pop clicks))))
@@ -204,7 +206,7 @@
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (cadgui-add-line 0 0 10 0)
-    (let* ((clicks (list "P" (cadgui-point-line 5 0) ""  ; pick, end selection
+    (let* ((clicks (list "." (cadgui-point-line 5 0) ""  ; pick, end selection
                          (cadgui-point-line 0 0)     ; base point
                          "90"))                      ; angle: 90 degrees
            (*cadgui-input-hook* (lambda () (pop clicks))))
@@ -222,7 +224,7 @@
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (cadgui-add-line 0 0 10 0)
-    (let* ((clicks (list "P" (cadgui-point-line 5 0) ""  ; pick, end selection
+    (let* ((clicks (list "." (cadgui-point-line 5 0) ""  ; pick, end selection
                          (cadgui-point-line 0 0)     ; base point
                          "2"))                       ; scale factor
            (*cadgui-input-hook* (lambda () (pop clicks))))
@@ -238,7 +240,7 @@
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (cadgui-add-line 1 0 1 5)                          ; a line at x = 1
-    (let* ((clicks (list "P" (cadgui-point-line 1 2) ""  ; pick, end selection
+    (let* ((clicks (list "." (cadgui-point-line 1 2) ""  ; pick, end selection
                          (cadgui-point-line 0 0)       ; mirror-line point 1
                          (cadgui-point-line 0 1)))     ; mirror-line point 2 (Y axis)
            (*cadgui-input-hook* (lambda () (pop clicks))))
@@ -368,6 +370,79 @@
            (*cadgui-input-hook* (lambda () (pop clicks))))
       (cadgui-invoke-action :erase))
     (is (= 1 (length (cadgui-display-list))))))          ; untouched
+
+;; --- Previous keyword and the Add / Remove / Undo working-set sub-modes --------
+;; The select loop keeps an add-vs-remove MODE (default add) and an undo stack.
+;; Typed keywords: "P"/"PREVIOUS" reselects the previous set (ssget "_P");
+;; "A"/"ADD" and "R"/"REMOVE" switch the mode; "U"/"UNDO" reverses the last
+;; gesture's net change. The single-pick token is "." (not "P").
+
+(test cadgui-previous-keyword-reselects-the-last-selection-set
+  ;; "P"/"PREVIOUS" selects the previous selection set (ssget "_P"). First a MOVE
+  ;; whose window selects two lines by a zero displacement (they survive and become
+  ;; "previous"); then an ERASE whose selection is the typed PREVIOUS keyword
+  ;; deletes exactly those two, leaving the third line that was outside the window.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 1 0)        ; inside the window
+    (cadgui-add-line 0 2 1 2)        ; inside the window
+    (cadgui-add-line 20 20 21 20)    ; outside
+    (let* ((clicks (list "W" (cadgui-point-line -0.5 -0.5) (cadgui-point-line 3 3) ""
+                         (cadgui-point-line 0 0) (cadgui-point-line 0 0)))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :move))
+    (is (= 3 (length (cadgui-display-list))))   ; all survive (moved by zero)
+    (let* ((clicks (list "PREVIOUS" ""))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :erase))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 1 (length pts)))
+      (is (member '(20d0 20d0 21d0 20d0) pts :test #'equal)))))  ; only the outsider left
+
+(test cadgui-remove-submode-drops-entities-from-the-selection
+  ;; ALL selects everything; "R" switches to REMOVE and a pick takes the middle line
+  ;; back OUT of the set; ERASE then deletes the rest, so the removed line survives.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 1 0)      ; A
+    (cadgui-add-line 0 5 1 5)      ; B -- removed from the set, survives ERASE
+    (cadgui-add-line 0 9 1 9)      ; C
+    (let* ((clicks (list "ALL" "R" "." (cadgui-point-line 0.5 5) ""))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :erase))
+    (let ((pts (mapcar #'sixth (cadgui-display-list))))
+      (is (= 1 (length pts)))
+      (is (member '(0d0 5d0 1d0 5d0) pts :test #'equal)))))  ; B survived
+
+(test cadgui-undo-submode-reverses-the-last-gesture
+  ;; ALL selects three lines; REMOVE + a pick drops one; UNDO puts it back; ERASE
+  ;; then clears all three -- an empty scene proves UNDO restored the removed entity.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 1 0)
+    (cadgui-add-line 0 5 1 5)
+    (cadgui-add-line 0 9 1 9)
+    (let* ((clicks (list "ALL" "R" "." (cadgui-point-line 0.5 5) "U" ""))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :erase))
+    (is (zerop (length (cadgui-display-list))))))   ; UNDO restored the removed line
+
+(test cadgui-add-keyword-resumes-adding-after-remove
+  ;; Mode toggles both ways: pick two lines in (default add), "R" + pick line1 out,
+  ;; "A" + pick line1 back in; ERASE clears both, so the ADD keyword re-enabled
+  ;; adding after the REMOVE.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (cadgui-add-line 0 0 1 0)      ; line1
+    (cadgui-add-line 0 5 1 5)      ; line2
+    (let* ((clicks (list "." (cadgui-point-line 0.5 0)       ; add line1
+                         "." (cadgui-point-line 0.5 5)       ; add line2
+                         "R" "." (cadgui-point-line 0.5 0)   ; remove line1
+                         "A" "." (cadgui-point-line 0.5 0)   ; add line1 back
+                         ""))
+           (*cadgui-input-hook* (lambda () (pop clicks))))
+      (cadgui-invoke-action :erase))
+    (is (zerop (length (cadgui-display-list))))))   ; both erased
 
 ;; --- OFFSET and EXPLODE: two more first-class Modify commands ------------------
 
@@ -736,7 +811,7 @@ order -- the ghost the shell would show before each pick."
       (cadgui-invoke-action :draw-rectangle))
     (is (= 1 (cadgui-invoke-action :entity-count)))      ; the closed boundary
     (is (equal '(:lwpolyline) (cadgui-entity-kinds)))
-    (let* ((clicks (list "P" (cadgui-point-line 5 0) "")) ; pick the rectangle, end selection
+    (let* ((clicks (list "." (cadgui-point-line 5 0) "")) ; pick the rectangle, end selection
            (*cadgui-input-hook* (lambda () (pop clicks))))
       (cadgui-invoke-action :hatch))
     (is (= 2 (cadgui-invoke-action :entity-count)))      ; rectangle + its hatch
@@ -769,7 +844,7 @@ order -- the ghost the shell would show before each pick."
     (let* ((clicks (list (cadgui-point-line 0 0) (cadgui-point-line 10 10)))
            (*cadgui-input-hook* (lambda () (pop clicks))))
       (cadgui-invoke-action :draw-rectangle))                ; the closed boundary
-    (let* ((clicks (list "P" (cadgui-point-line 5 0) ""))    ; pick it and hatch
+    (let* ((clicks (list "." (cadgui-point-line 5 0) ""))    ; pick it and hatch
            (*cadgui-input-hook* (lambda () (pop clicks))))
       (cadgui-invoke-action :hatch))
     (is (= 2 (cadgui-invoke-action :entity-count)))          ; rectangle + hatch
@@ -993,7 +1068,7 @@ order -- the ghost the shell would show before each pick."
     (cadgui-start)
     (cadgui-invoke-action :eval-command "(command \"PLINE\" \"0,0\" \"5,0\" \"5,5\" \"\")")
     (is (= 1 (cadgui-invoke-action :entity-count)))
-    (let* ((clicks (list "P" (cadgui-point-line 2 0) ""))  ; pick the polyline, end selection
+    (let* ((clicks (list "." (cadgui-point-line 2 0) ""))  ; pick the polyline, end selection
            (*cadgui-input-hook* (lambda () (pop clicks))))
       (cadgui-invoke-action :explode))
     (is (= 2 (cadgui-invoke-action :entity-count)))))        ; two line segments
@@ -1150,7 +1225,7 @@ order -- the ghost the shell would show before each pick."
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (cadgui-add-line 0 0 2 0)
-    (let* ((clicks (list "P" (cadgui-point-line 1 0) ""  ; pick the line, end selection
+    (let* ((clicks (list "." (cadgui-point-line 1 0) ""  ; pick the line, end selection
                          "2" "3"                          ; rows, columns
                          "5" "10"))                       ; row spacing, column spacing
            (*cadgui-input-hook* (lambda () (pop clicks))))
@@ -1171,7 +1246,7 @@ order -- the ghost the shell would show before each pick."
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (cadgui-add-line 0 0 2 0)
-    (let* ((clicks (list "P" (cadgui-point-line 1 0) ""  ; pick the line, end selection
+    (let* ((clicks (list "." (cadgui-point-line 1 0) ""  ; pick the line, end selection
                          (cadgui-point-line 0 0)          ; centre of the array
                          "4"                               ; item count (incl. original)
                          "360"))                           ; fill angle (whole circle)
@@ -1190,7 +1265,7 @@ order -- the ghost the shell would show before each pick."
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (cadgui-add-line 0 0 2 0)
-    (let* ((clicks (list "P" (cadgui-point-line 1 0) ""  ; pick the line, end selection
+    (let* ((clicks (list "." (cadgui-point-line 1 0) ""  ; pick the line, end selection
                          "2" "2" "2"                      ; rows, columns, levels
                          "5" "10" "7"))                   ; row, column, level spacing
            (*cadgui-input-hook* (lambda () (pop clicks))))
@@ -1210,7 +1285,7 @@ order -- the ghost the shell would show before each pick."
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (cadgui-add-line 0 0 2 0)
-    (let* ((clicks (list "P" (cadgui-point-line 1 0) ""  ; pick the line, end selection
+    (let* ((clicks (list "." (cadgui-point-line 1 0) ""  ; pick the line, end selection
                          (cadgui-point-line 0 0)          ; first source
                          (cadgui-point-line 0 0)          ; first destination
                          (cadgui-point-line 2 0)          ; second source
@@ -1251,7 +1326,7 @@ order -- the ghost the shell would show before each pick."
     (cadgui-start)
     (cadgui-invoke-action :eval-command "(command \"PLINE\" \"0,0\" \"5,0\" \"5,5\" \"\")")
     (is (= 1 (cadgui-invoke-action :entity-count)))
-    (let* ((clicks (list "P" (cadgui-point-line 2 0) ""))  ; pick the polyline, end selection
+    (let* ((clicks (list "." (cadgui-point-line 2 0) ""))  ; pick the polyline, end selection
            (*cadgui-input-hook* (lambda () (pop clicks))))
       (cadgui-invoke-action :xplode))
     (is (= 2 (cadgui-invoke-action :entity-count)))))        ; two line segments
@@ -1263,7 +1338,7 @@ order -- the ghost the shell would show before each pick."
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (cadgui-add-line 0 0 2 0)
-    (let* ((clicks (list "P" (cadgui-point-line 1 0) ""  ; pick the line, end selection
+    (let* ((clicks (list "." (cadgui-point-line 1 0) ""  ; pick the line, end selection
                          (cadgui-point-line 0 0)          ; a point on the Z axis
                          "90"))                            ; rotation angle (degrees)
            (*cadgui-input-hook* (lambda () (pop clicks))))
@@ -1287,7 +1362,7 @@ order -- the ghost the shell would show before each pick."
     (flet ((item () (find '(0d0 0d0 2d0 0d0) (cadgui-display-list)
                           :key #'sixth :test #'equal)))
       (is (= 256 (fourth (item))))                         ; starts ByLayer
-      (let* ((clicks (list "P" (cadgui-point-line 1 0) ""  ; pick the line, end selection
+      (let* ((clicks (list "." (cadgui-point-line 1 0) ""  ; pick the line, end selection
                            "1"))                            ; colour answer: ACI 1 (red)
              (*cadgui-input-hook* (lambda () (pop clicks))))
         (cadgui-invoke-action :chprop))
@@ -1300,7 +1375,7 @@ order -- the ghost the shell would show before each pick."
   (let ((*cadgui-session* nil))
     (cadgui-start)
     (cadgui-add-line 0 0 2 0)
-    (let* ((clicks (list "P" (cadgui-point-line 1 0) ""  ; pick the line, end selection
+    (let* ((clicks (list "." (cadgui-point-line 1 0) ""  ; pick the line, end selection
                          (cadgui-point-line 3 3)))        ; the change point
            (*cadgui-input-hook* (lambda () (pop clicks))))
       (cadgui-invoke-action :change))
@@ -1317,7 +1392,7 @@ order -- the ghost the shell would show before each pick."
     (cadgui-start)
     (cadgui-invoke-action :eval-command "(command \"LINE\" \"0,0,1\" \"2,0,3\" \"\")")
     (is (equal '((1.0d0 3.0d0)) (cadgui-entity-z-values)))  ; starts off the Z=0 plane
-    (let* ((clicks (list "P" (cadgui-point-line 1 0) ""))   ; pick the line, end selection
+    (let* ((clicks (list "." (cadgui-point-line 1 0) ""))   ; pick the line, end selection
            (*cadgui-input-hook* (lambda () (pop clicks))))
       (cadgui-invoke-action :flatten))
     (is (equal '((0.0d0 0.0d0)) (cadgui-entity-z-values)))  ; every point now on Z = 0
@@ -1335,7 +1410,7 @@ order -- the ghost the shell would show before each pick."
     (cadgui-add-line 0 0 10 0)                             ; the path
     (cadgui-add-line 0 5 1 5)                              ; the source object
     (is (= 2 (length (cadgui-display-list))))
-    (let* ((clicks (list "P" (cadgui-point-line 0.5 5) "" ; pick the source, end selection
+    (let* ((clicks (list "." (cadgui-point-line 0.5 5) "" ; pick the source, end selection
                          (cadgui-point-line 5 0)          ; entsel the path object
                          "3"))                             ; item count (Divide)
            (*cadgui-input-hook* (lambda () (pop clicks))))
@@ -1455,7 +1530,7 @@ order -- the ghost the shell would show before each pick."
     (cadgui-start)
     (cadgui-invoke-action :eval-command "(command \"PLINE\" \"0,0\" \"5,0\" \"\")")
     (is (equal '(:lwpolyline) (cadgui-entity-kinds)))     ; a lightweight polyline
-    (let* ((clicks (list "P" (cadgui-point-line 2 0) ""))  ; pick the polyline
+    (let* ((clicks (list "." (cadgui-point-line 2 0) ""))  ; pick the polyline
            (*cadgui-input-hook* (lambda () (pop clicks))))
       (cadgui-invoke-action :convertpoly))
     (let ((kinds (cadgui-entity-kinds)))

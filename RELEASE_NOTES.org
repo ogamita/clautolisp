@@ -299,6 +299,14 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *cadgui selection sub-modes: Previous, Add / Remove, Undo* (2.5.150). The
+  interactive object-selection loop every GUI editing command opens (MOVE,
+  ERASE, COPY, ...) gains the typed Previous keyword (~P~ / ~PREVIOUS~ ->
+  ~ssget "_P"~) and three working-set sub-modes: ~A~ / ~ADD~ (the default) and
+  ~R~ / ~REMOVE~ switch whether a gesture adds to or removes from the set, and
+  ~U~ / ~UNDO~ reverses the last gesture's net change. The single-pick token is
+  now ~.~ (was ~P~), freeing ~P~ for Previous. See the cadgui spec, Object
+  selection; slice 3f of cadgui-3-2d-parity / deferred-cadgui-selection-submodes.
 - *QSELECT command (select by property, headless form)* (2.5.149). A new
   ~QSELECT~ command builds a selection set by filter and makes it the implied
   (pickfirst) selection, so ~(ssgetfirst)~ returns it and the next command acts
