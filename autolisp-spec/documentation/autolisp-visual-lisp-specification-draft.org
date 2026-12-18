@@ -1493,6 +1493,41 @@ Prefer:
   (apply op (list object)))
 #+end_example
 
+*** Tested Behaviour (probe function-values, 2026-12-18)
+Probe =probes/sunset/probe-function-values.lsp=, LOADed on AutoCAD 2022
+accoreconsole (LISPSYS 0) and BricsCAD V25.2 (Windows); results in
+=probes/sunset/results/=. /function object/: a SUBR or USUBR -- a bare
+=(lambda ...)=, a =defun='d or built-in function's value. /designator/: a
+symbol or a lambda list. =f= is a variable holding the value.
+
+| value of =f=                              | AutoCAD =TYPE= | =(f 2)=       | =(apply f '(2))=, =(mapcar f l)= | =(eval (list f 2))= |
+|-------------------------------------------+----------------+---------------+----------------------------------+---------------------|
+| =(lambda (x) ...)=                        | SUBR           | both          | BricsCAD only                    | AutoCAD only        |
+| a =defun='d function, =1+=, =car=         | SUBR / USUBR   | both          | BricsCAD only                    | AutoCAD only        |
+| =(function (lambda (x) ...))=             | LIST           | BricsCAD only | both                             | AutoCAD only        |
+| ='(lambda (x) ...)=                       | LIST           | neither       | both                             | both                |
+| ='name= (=name= =defun='d)                | SYM            | neither       | both                             | both                |
+
+The same holds written inline -- =(mapcar (lambda (x) ...) l)= and
+=(apply + l)= fail on AutoCAD -- and for every built-in that takes a
+function: =vl-catch-all-apply=, =vl-every=, =vl-some=, =vl-member-if=
+(=-not=), =vl-remove-if= (=-not=), =vl-sort=, =vl-sort-i=. AutoCAD's
+=(function (lambda ...))= value prints =(quote #<SUBR ... -lambda->)=;
+BricsCAD's is a function object (see Compatibility). The errors: AutoCAD
+"fonction incorrecte: <value>" ("bad function"); BricsCAD "improper DEFUN
+argument list" for a lambda list called, "no function definition <...> ;
+expected FUNCTION at [eval]" for a function-object operator.
+
+So the portable rule is: /call/ function objects, /pass/ designators.
+
+clautolisp implementation deviation -- not part of the normative
+specification: each product dialect reproduces its product (the AutoCAD
+errors at LISPSYS 0 or before 2021; the 2021+ engine is unmeasured);
+=--dialect strict= runs every case and warns at the use
+(=[function-list-called]=, =[function-object-argument]=,
+=[function-object-operator]=), naming the form the value came from. See
+=issues/closed/deferred-autocad-function-lambda-variable-call.issue=.
+
 *** Compiled-Code Caveats
 Two subtle effects fall out of the compiler hint:
 

@@ -87,6 +87,8 @@
    #:runtime-session-pending-document-key
    #:apply-pending-document-switch
    #:*document-namespace-created-hook*
+   #:*autolisp-value-printer*
+   #:*autocad-legacy-engine-reader*
    #:runtime-session-pending-loads
    #:add-runtime-session-pending-load
    #:make-document-scheduler
@@ -399,6 +401,12 @@
    #:close-autolisp-file
    #:call-autolisp-function
    #:resolve-autolisp-function-designator
+   #:resolve-call-operator-function
+   #:check-function-argument-value
+   #:check-direct-call-value
+   #:function-object-p
+   #:function-value-source
+   #:function-value-policy
    #:*autolisp-trace-p*
    #:*autolisp-trace-depth*
    #:*autolisp-trace-stream*

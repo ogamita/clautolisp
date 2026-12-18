@@ -48,6 +48,7 @@
                 #:known-special-operator-p
                 #:lookup-variable
                 #:resolve-autolisp-function-designator
+                #:resolve-call-operator-function
                 #:autolisp-open-code-tag
                 #:self-evaluating-runtime-value-p
                 #:set-variable
