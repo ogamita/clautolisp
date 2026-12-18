@@ -1,0 +1,54 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-command-availability-from-getcname-sweep -- the spec's command availability, corrected by the products' GETCNAME
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: spec
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-18
+
+* Evidence
+
+=probes/sunset/probe-getcname-sweep.lsp= asked (getcname "_NAME") for every
+command and system variable of the autolisp-spec inventories, on AutoCAD
+2022 accoreconsole and BricsCAD V25.2 Windows (fr_FR), 2026-12-18; reports in
+=probes/sunset/results/getcname-sweep-*.txt=. A product that answers knows
+the name. Headless AutoCAD knows fewer commands than its GUI, so an AutoCAD
+nil is NOT evidence of absence; a hit is. AutoCAD also answers for a system
+variable, so a hit on a name that is a system variable too proves nothing
+about a command. BricsCAD's Express Tools commands load on demand (its nil
+for BURST, TXTEXP's family ... is not evidence either).
+
+=autolisp-spec/documentation/commands-inventory.sexp= (harvested from the
+vendor documentation) says otherwise for:
+
+- marked BricsCAD-only, known to AutoCAD 2022 as a command:
+  -3DOSNAP (-3DACCROBJ) -BHATCH (-FHACH) -OSNAP (-ACCROBJ) -STYLE (-STYLE)
+  -TEXT (-TEXTE) AIDIMFLIPARROW (AIDIMFLIPARROW) AIDIMPREC (AIDIMPREC)
+  AIDIMSTYLE (AIDIMSTYLE) AIMLEADEREDITADD (AIMLEADEREDITADD)
+  AIMLEADEREDITREMOVE (AIMLEADEREDITREMOVE) BHATCH (FHACH) CENTER (CENTRE)
+  CLEANSCREENON (NETECRANACTIF) CVSHOW (AFFICHERSC) DIM1 (COT1)
+  DIMOVERRIDE (COTREDEF) DTEXT (TXTDYN) DXFIN (CHARGDXF) DXFOUT (SAUVEDXF)
+  EXPLORER (EXPLORER) FILEOPEN (OUVREFICH) FILES (FICHIERS) IMPRINT
+  (GRAVER) PSETUPIN (IMPMISENPAGE) RTPAN (PANDYN) RTZOOM (ZOOMDYN)
+  RULESURF (SURFREGL) SHADE (OMBRAGE)
+- marked BricsCAD-only, AutoCAD hit on a name that is also a system
+  variable (not evidence):
+  BLIPMODE DATE DWGCODEPAGE GEOMAPMODE IMAGEFRAME
+- marked AutoCAD-only, known to BricsCAD V25.2:
+  -ATTACH (-ATTACHER) APERTURE (OUVERTUR) ATTACH (ATTACHER) CLIP (DELIM)
+  CONVERTOLDLIGHTS (CONVERTOLDLIGHTS) CONVERTOLDMATERIALS
+  (CONVERTOLDMATERIALS) DIMJOGGED (COTERACCOURCIE) DIMJOGLINE
+  (COTELINRACCOURCIE) EXPORTTOAUTOCAD (EXPORTVERSAUTOCAD) GCCOLLINEAR
+  (GCCOLINEAIRE) VIEWPLOTDETAILS (AFFRAPPORTRACE)
+
+Several are legacy or alias names the current documentation no longer lists
+(DTEXT, BHATCH, RTZOOM, DIM1, FILEOPEN); the products still accept them.
+
+* To do
+
+The inventory is generated (scripts/merge-command-parts.lisp) from the
+documentation harvest: add the measured availability as a separate input
+(as command-prompts-measured.sexp is for the prompts, MR !616) rather than
+hand-editing it, and let gen-command-entries.lisp state "AutoCAD 2022:
+present (measured)" / "BricsCAD V25: present (measured)" in Availability.

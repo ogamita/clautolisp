@@ -22,6 +22,15 @@
 ;;;;   - each product knows its own command set (a French AutoCAD answers nil
 ;;;;     for _RECTANG, _MTEXT, _PROPERTIES ..., BricsCAD for _BLEND, _XBIND).
 ;;;;
+;;;; The full sweep (probes/sunset/probe-getcname-sweep.lsp, 2026-12-18: every
+;;;; command and system variable of the autolisp-spec inventories, on AutoCAD
+;;;; 2022 accoreconsole and BricsCAD V25.2 Windows, fr_FR) gave 1306 / 1122
+;;;; names, merged into the table. It also showed that AutoCAD answers for a
+;;;; SYSTEM VARIABLE, as for a command named the same in both languages:
+;;;; "_FILEDIA" -> "FILEDIA", "FILEDIA" -> "_FILEDIA"; BricsCAD answers nil.
+;;;; Headless AutoCAD knows fewer commands than its GUI: the 2026-10-26 GUI
+;;;; answers stay in the table beside the sweep's.
+;;;;
 ;;;; The tables (data/getcname/<locale>.sexp, scripts/getcname-to-cador.py)
 ;;;; hold what each product answered, the commands named the same in both
 ;;;; languages included. Under a locale with no table (English) a command

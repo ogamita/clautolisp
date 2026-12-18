@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.13 / alfe 2.6.13 /
-read-autolisp 2.6.13). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.15 / alfe 2.6.15 /
+read-autolisp 2.6.15). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -393,6 +393,11 @@ case it defined them with, as AutoCAD does: =(vl-symbol-name 'vla-get-name)=
 is ="vla-get-Name"=, and =vlax-vbEmpty=, =acTopLeft=, =:VLR-modified= print
 so (3240 names, measured); reading stays case-insensitive. Under the
 BricsCAD dialects they stay upper case, as there.
+2.6.15: =getcname= knows each product's whole command set as measured
+on French installs -- 1313 AutoCAD 2022 and 1122 BricsCAD V25 names, up
+from 126 and 137 -- and, as AutoCAD does, answers for a system variable
+under the AutoCAD dialects: =(getcname "_FILEDIA")= is ="FILEDIA"=,
+=(getcname "FILEDIA")= ="_FILEDIA"=; BricsCAD answers nil.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
