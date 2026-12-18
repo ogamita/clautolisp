@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: builtins-core-suite-pre-existing-failures — umbrella `make test-sbcl` aborts in AUTOLISP-BUILTINS-CORE-SUITE (three distinct pre-existing causes)
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: bug
 #+DEPENDS:
@@ -24,13 +24,14 @@ and a standalone =TEST_SYSTEM=clautolisp/autolisp-builtins-core= run:
 
 | test group                 | umbrella | standalone | cause                         | state |
 |----------------------------+----------+------------+-------------------------------+-------|
-| ~10 multidocument tests    | FAIL     | pass       | cross-suite global pollution  | OPEN  |
+| ~10 multidocument tests    | FAIL     | pass       | cross-suite global pollution  | FIXED 2.5.154 |
 | COM-DOCUMENTS-ADD...        | FAIL     | FAIL       | genuine bug (new doc not empty)| FIXED 2.5.153 |
 | 8 CLAL-COMPILE / artefact  | pass     | FAIL       | compiler not loaded in isolation| FIXED 2.5.153 |
 
-Progress (clautolisp 2.5.153): causes 2 and 3 are fixed; cause 1 (the
-umbrella-only multidocument pollution) remains and keeps this issue open.
-Standalone =TEST_SYSTEM=clautolisp/autolisp-builtins-core= is now 5438/5438.
+RESOLVED (clautolisp 2.5.153 + 2.5.154): all three causes fixed; the umbrella
+make test-sbcl no longer aborts in AUTOLISP-BUILTINS-CORE-SUITE. Standalone
+=TEST_SYSTEM=clautolisp/autolisp-builtins-core= is 5438/5438 and the full
+umbrella is green.
 
 * Cause 1 -- multidocument tests fail ONLY in the umbrella (cross-suite pollution)
 
@@ -56,6 +57,22 @@ registry / active-document / name counter in the runtime session or the host
 model that an earlier suite leaves populated. Find the polluting suite by
 bisecting the umbrella component order, then reset that global in =%md-context=
 (or at =reset-default-evaluation-context=).
+
+RESOLVED (clautolisp 2.5.154). Bisecting the umbrella order (reader, runtime,
+host, drawing, cador, cadtui, cadgui, dcl, then builtins-core) showed the
+polluter is the CADGUI suite. =cadgui-make-workspace= (cadgui/source/multidoc.lisp)
+installs the single shared =*document-activation-hook*= and never restores or
+chains it; its =%cadgui-activate-document= was a plain NO-OP for a namespace
+the workspace does not own. So after a cadgui test, a cador multidocument
+session's document switch reached the stale cadgui hook and was silently
+dropped instead of running nihil's default =activate-host-document-for-namespace=
+-- the host never activated the new document, so =(active-key)= stayed
+"Drawing1.dwg". Fix: the hook now CHAINS -- a namespace the workspace does not
+own is passed to the hook installed before this workspace (the default, or an
+earlier workspace), so every owner still gets its activation. This both keeps a
+stale hook from misactivating this workspace's host (the original intent) and
+preserves foreign activations. Regression test
+=cadgui-workspace-activation-hook-chains-to-the-previous-owner=.
 
 * Cause 2 -- COM-DOCUMENTS-ADD-IS-A-SEPARATE-INACTIVE-DRAWING (genuine bug)
 
