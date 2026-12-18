@@ -460,3 +460,29 @@ under DIALECT on a fresh cador."
       (multiple-value-bind (value stderr) (%dialect-print dialect program)
         (is (string= "(LO LO HI (2) HI)" value) "~A" dialect)
         (is (not (search "[function-" stderr)) "~A: ~A" dialect stderr)))))
+
+(test autocad-defun-q-list-functions-as-measured
+  ;; defun-q-function-is-a-list: the DEFUN-Q part of
+  ;; defunq-alias-optkw-probe.lsp on AutoCAD 2022 accoreconsole (LISPSYS 0),
+  ;; 2026-12-18. A list function is called directly and through its name;
+  ;; given as a VALUE to APPLY / MAPCAR it is "bad argument type".
+  (let ((dq "(defun-q dq (a / b) (setq b 1) (+ a b))"))
+    (dolist (case `((,(format nil "(progn ~A (dq 2))" dq) "3")
+                    (,(format nil "(progn ~A (apply 'dq '(5)))" dq) "6")
+                    (,(format nil "(progn ~A (mapcar 'dq '(1 2)))" dq) "(2 3)")
+                    (,(format nil "(progn ~A (apply dq '(5)))" dq) "ERR")
+                    (,(format nil "(progn ~A (mapcar dq '(1 2)))" dq) "ERR")
+                    ("(apply '((x) (* x 10)) '(2))" "ERR")
+                    ("(progn (setq dl '((x) (* x 3))) (dl 4))" "12")
+                    ("((quote ((x) (* x 2))) 3)" "6")))
+      (is (string= (second case) (%acad0-print (first case))) "~A" (first case)))))
+
+(test list-function-as-a-value-warns-under-strict
+  (multiple-value-bind (value stderr)
+      (%dialect-print :strict "(progn (defun-q dq (a) (* a 2)) (apply dq '(5)))")
+    (is (string= "10" value))
+    (is (search "[list-function-argument]" stderr) "~A" stderr))
+  (multiple-value-bind (value stderr)
+      (%dialect-print :bricscad-v25 "(progn (defun-q dq (a) (* a 2)) (apply dq '(5)))")
+    (is (string= "10" value))
+    (is (not (search "[list-function" stderr)) "~A" stderr)))

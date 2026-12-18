@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: defun-q-function-is-a-list -- a DEFUN-Q function is a LIST on BricsCAD, a USUBR (SUBR) in clautolisp
-#+STATUS: PARTIAL
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: divergence
 #+DEPENDS: -
@@ -91,3 +91,35 @@ only:
    list function in operator position is "Undefined AutoLISP function
    DQ6." where BricsCAD says "improper DEFUN argument list". Per dialect,
    under the section 7 rules (deferred-dialect-warning-rules-section-7).
+
+* AutoCAD measured -- 2026-12-18 (clautolisp 2.6.17)
+
+The DEFUN-Q part of the probe, LOADed on AutoCAD 2022 accoreconsole
+(LISPSYS 0) on pfenny: =probes/sunset/results/defun-q-autocad-2022-lispsys0.txt=.
+AutoCAD agrees with BricsCAD on 43 of the 47 cases -- the list
+representation, (type dq) LIST, DEFUN-Q-LIST-REF / -SET, a setq'd list is
+callable, (dq 2) after an APPEND is 200, '(nil 42) is called, (dq6) of
+'(5 6) is an error -- and differs on:
+
+| case                              | AutoCAD 2022                          | BricsCAD V27 |
+|-----------------------------------+---------------------------------------+--------------|
+| (apply dq '(5)), (mapcar dq ...)  | "type d'argument incorrect: numberp: nil" | 6, (2 3) |
+| (apply '((x) (* x 10)) '(2))      | same error                            | 20           |
+
+-- a list function given AS A VALUE to APPLY / MAPCAR; through its name,
+(apply 'dq ...), both call it. And AutoCAD EVALUATES a list operator as
+BricsCAD does: ((quote ((x) (* x 2))) 3) is 6 on both.
+
+Implemented: a list operator is evaluated in every dialect (both products
+do; it was BricsCAD-only); CHECK-FUNCTION-ARGUMENT-VALUE signals AutoCAD's
+error for a list function given as a value under the AutoCAD legacy engine,
+and --strict (and AutoCAD at LISPSYS 1) warns [list-function-argument].
+The local re-run of the probe under autocad-2022 at LISPSYS 0 now matches
+all 47 cases. Tests: autocad-defun-q-list-functions-as-measured,
+list-function-as-a-value-warns-under-strict, a-list-operator-is-evaluated.
+
+REMAINS item 2 -- each product's error WORDING (arity: "nombre d'arguments
+insuffisants" / "too few arguments at [DQ]"; (dq6): "fonction incorrecte:
+(5 6)" / "improper DEFUN argument list") -- is the error-text question of
+deferred-dialect-warning-rules-section-7, which covers it for every error;
+recorded there, not kept open here.

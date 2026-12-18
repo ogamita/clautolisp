@@ -6103,15 +6103,28 @@ AutoCAD, and by BricsCAD when quoted. Returns VALUE."
 (defun check-function-argument-value (value operator-name
                                       &optional (context (current-evaluation-context)))
   "VALUE is the function argument of the built-in OPERATOR-NAME (APPLY,
-MAPCAR, ...). A function object there is refused by AutoCAD. Returns VALUE."
-  (when (function-object-p value)
-    (case (function-value-policy context)
-      (:autocad
-       (signal-autolisp-runtime-error
-        :invalid-function-designator "bad function: ~A" (%autolisp-value-text value)))
-      (:warn
-       (%function-value-warning "function-object-argument" value
-                                operator-name (function-value-source value)))))
+MAPCAR, ...). A function object there is refused by AutoCAD, and so is a
+LIST FUNCTION given as a value -- (apply dq '(5)), dq a DEFUN-Q function,
+or (apply '((x) ...) l): \"bad argument type: numberp: nil\" on AutoCAD
+2022 (LISPSYS 0, 2026-12-18), where BricsCAD calls it; through its name,
+(apply 'dq ...), both call it. Returns VALUE."
+  (cond
+    ((function-object-p value)
+     (case (function-value-policy context)
+       (:autocad
+        (signal-autolisp-runtime-error
+         :invalid-function-designator "bad function: ~A" (%autolisp-value-text value)))
+       (:warn
+        (%function-value-warning "function-object-argument" value
+                                 operator-name (function-value-source value)))))
+    ((and (consp value) (not (lambda-form-p value)) (list-function-p value))
+     (case (function-value-policy context)
+       (:autocad
+        (signal-autolisp-runtime-error
+         :invalid-function-designator "bad argument type: numberp: nil"))
+       (:warn
+        (%function-value-warning "list-function-argument" value
+                                 operator-name (%autolisp-value-text value))))))
   value)
 
 (defun check-function-object-operator (value &optional (context (current-evaluation-context)))
@@ -6411,13 +6424,15 @@ arguments at [DQ]\"); anything else is BINDING itself."
 
 (defun %evaluated-call-operator-p (operator context)
   "True when OPERATOR, a list that is not a LAMBDA form, is EVALUATED to get
-the function to call: under the BricsCAD dialect. BricsCAD V27 (en_US,
-fr_FR) measured 2026-12-13: ((quote ((x) (* x 2))) 3) => 6, and (((x) (*
-x 2)) 3) evaluates ((x) (* x 2)) -- \"no function definition <X>\".
-AutoCAD is not measured: there it stays an error."
+the function to call -- in every dialect, as both products do. BricsCAD V27
+(en_US, fr_FR) measured 2026-12-13 and AutoCAD 2022 (LISPSYS 0) 2026-12-18:
+((quote ((x) (* x 2))) 3) => 6; (((x) (* x 2)) 3) evaluates ((x) (* x 2)),
+a call of X, an error on both. What the operator evaluates to is then
+checked as a direct call (CHECK-DIRECT-CALL-VALUE): a lambda list there is
+\"bad function\" on AutoCAD, \"improper DEFUN argument list\" on BricsCAD."
+  (declare (ignore context))
   (and (consp operator)
-       (not (lambda-form-p operator))
-       (eq :bricscad (%current-dialect-product context))))
+       (not (lambda-form-p operator))))
 
 (defun %call-operator-function (operator context)
   "The function a list OPERATOR denotes: a LAMBDA form's closure, or the

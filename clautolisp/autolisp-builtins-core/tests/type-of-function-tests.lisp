@@ -129,14 +129,14 @@ it is not a symbol (NIL included)."
                    (dq-run "(defun-q dq (a) a) (vl-catch-all-error-message (vl-catch-all-apply (function (lambda () (dq 1 2))) nil))")))
           "~S arity names it" dialect))))
 
-(test a-list-operator-is-evaluated-under-bricscad
-  ;; BricsCAD V27: ((quote ((x) (* x 2))) 3) => 6; (((x) (* x 2)) 3)
-  ;; evaluates ((x) (* x 2)), a call of X. AutoCAD is not measured: an error.
-  (dolist (dialect '(:bricscad-v27 :bricscad-v25))
+(test a-list-operator-is-evaluated
+  ;; BricsCAD V27 and AutoCAD 2022 (2026-12-18): ((quote ((x) (* x 2))) 3)
+  ;; => 6; (((x) (* x 2)) 3) evaluates ((x) (* x 2)), a call of X. Both
+  ;; products agree: every dialect evaluates a list operator.
+  (dolist (dialect '(:bricscad-v27 :bricscad-v25 :autocad-2022 :strict :clautolisp :lax))
     (is (eql 6 (%typefn-run dialect "((quote ((x) (* x 2))) 3)")) "~S quoted" dialect)
     (is (eql 7 (%typefn-run dialect "(setq g '((x) (+ x 1))) ((eval 'g) 6)")) "~S evaluated" dialect)
     (is (equal "T" (%typefn-name dialect "(vl-catch-all-error-p (vl-catch-all-apply (function (lambda () (((x) (* x 2)) 3))) nil))"))
         "~S operator ((x) ...) is a call of X" dialect))
-  (dolist (dialect '(:autocad-2022 :strict))
-    (is (equal "T" (%typefn-name dialect "(vl-catch-all-error-p (vl-catch-all-apply (function (lambda () ((quote ((x) (* x 2))) 3))) nil))"))
-        "~S stays an error" dialect)))
+  ;; a lambda LIST reached so is still a lambda list called directly
+  (is (equal "T" (%typefn-name :bricscad-v25 "(vl-catch-all-error-p (vl-catch-all-apply (function (lambda () ('(lambda (x) x) 3))) nil))"))))
