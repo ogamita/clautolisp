@@ -46,7 +46,18 @@ Still to do:
    nothing and says "unknown command LINE (its name here is LIGNE; _LINE
    forces the international name)"; ZOOM, named alike, stays accepted.
    The rule covers the commands of the locale's GETCNAME table.
-   REMAINS: (a) AutoCAD (same rule expected; to measure).
+   (a) AutoCAD: MEASURED 2026-12-18, same rule -- AutoCAD 2022 fr
+   accoreconsole (probes/sunset/results/aliases-autocad-2022-accoreconsole.txt,
+   unknown-command-autocad-2022-accoreconsole.txt): (command "LINE" ...)
+   draws nothing (nil, as for any unknown command), (command "LIGNE" ...)
+   and (command "_LINE" ...) draw; GETCNAME as on BricsCAD. COMMAND-S of an
+   unknown or bare English name is the ERROR "Erreur inconnue de
+   (command-s)." there (nil on BricsCAD V25.2) -- already error-catalogue
+   cases 389 / 395, deferred-error-catalogue-command (section 7).
+   The ALIASES themselves are not measurable headless: accoreconsole loads
+   no acad.pgp -- "L" typed in a script is "Commande inconnue" too -- so
+   (command "L" ...) drawing nothing there says nothing of AutoCAD's GUI.
+   Measuring AutoCAD's aliases (and item 4) needs acad.exe.
 4. Measure AutoCAD's rule for an alias defined twice in acad.pgp (the
    spec infers "the later definition wins" from the file's own
    comments; AutoCAD cannot be driven on PF5S26BT, licence manager).
