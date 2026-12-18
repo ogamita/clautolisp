@@ -895,6 +895,41 @@ default value DEFAULT at the origin). Returns nothing useful."
          dwg)
         (is (= 2 on-imported))))))
 
+(test command-wblock-writes-a-block-to-a-standalone-dxf
+  ;; WBLOCK <file> <block>: the block's geometry is written as a new DXF
+  ;; drawing (block exploded into model space), and the current drawing's
+  ;; identity is untouched (WBLOCK writes a copy, not the live drawing).
+  (uiop:with-temporary-file (:pathname path :type "dxf")
+    (let* ((mock (make-cador))
+           (dwg (clautolisp.cador::cador-active-drawing mock)))
+      (clautolisp.drawing:add-table-record
+       dwg (clautolisp.drawing:make-symbol-table-record
+            :kind :block-record :name "WIDGET"
+            :data '((0 . "BLOCK_RECORD") (2 . "WIDGET") (70 . 0))))
+      (clautolisp.drawing:add-block
+       dwg "WIDGET" '((0 . "BLOCK") (2 . "WIDGET") (70 . 0) (10 0.0 0.0 0.0)))
+      (clautolisp.drawing:add-table-record
+       dwg (clautolisp.drawing:make-symbol-table-record
+            :kind :layer :name "GEOM"
+            :data '((0 . "LAYER") (100 . "AcDbSymbolTableRecord")
+                    (100 . "AcDbLayerTableRecord") (2 . "GEOM") (70 . 0) (62 . 2))))
+      (clautolisp.drawing:add-entity
+       dwg '((0 . "LINE") (8 . "GEOM") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)) :block "WIDGET")
+      (clautolisp.drawing:add-entity
+       dwg '((0 . "CIRCLE") (8 . "GEOM") (10 2.0 2.0 0.0) (40 . 1.0)) :block "WIDGET")
+      (let ((path-before (clautolisp.drawing:drawing-path dwg)))
+        (clautolisp.autolisp-host:host-command mock (list "._wblock" (namestring path) "WIDGET"))
+        (is (equal path-before (clautolisp.drawing:drawing-path dwg))))
+      (is (probe-file path))
+      (let ((out (clautolisp.drawing:read-drawing path)) (geom 0))
+        (clautolisp.drawing:map-entities
+         (lambda (e)
+           (when (equal "GEOM" (cdr (assoc 8 (clautolisp.drawing:entity-dxf e))))
+             (incf geom)))
+         out)
+        (is (= 2 geom))
+        (is (not (null (clautolisp.drawing:find-table-record out :layer "GEOM"))))))))
+
 (test command-linetype-load-registers-an-ltype
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command

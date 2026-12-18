@@ -192,6 +192,29 @@ forced to dxf when it has none), else <drawing>.dxf."
           (clautolisp.drawing:merge-drawing-into (cador-active-drawing host) source)))))
   tokens)
 
+;;; WBLOCK / -WBLOCK: write a block definition or the entire drawing to a
+;;; standalone DXF file. The vendors write DWG; clautolisp writes DXF (the DWG
+;;; form waits on a faithful R2018 encoder -- deferred-dwg-roundtrip-fidelity).
+;;; Command-line answers (the dialog is GUI-only): a file name, then a block
+;;; source -- a block NAME writes that block's geometry as a new drawing (the
+;;; block exploded into model space); "*" or RETURN writes the ENTIRE current
+;;; drawing. Selecting objects (the vendors' "define new block from objects")
+;;; is not modelled. The output name is forced to .dxf, and the current drawing
+;;; is written as a COPY so WBLOCK never changes the current document's path.
+(defun %cmd-wblock (host tokens)
+  (let ((file (and (%file-answer-p (first tokens)) (pop tokens))))
+    (when file
+      (let* ((drawing (cador-active-drawing host))
+             (source (and (stringp (first tokens)) (not (%command-name-p (first tokens)))
+                          (pop tokens)))
+             (path (%dxf-destination file drawing))
+             (out (if (or (null source) (zerop (length source)) (string= source "*"))
+                      (clautolisp.drawing:copy-drawing drawing)
+                      (ignore-errors (clautolisp.drawing:block-to-drawing drawing source)))))
+        (when out
+          (ignore-errors (clautolisp.drawing:write-drawing out path :format :dxf-ascii))))))
+  tokens)
+
 (defun %yes-answer-p (token)
   (and (stringp token)
        (member (string-left-trim "_" token) '("Y" "YES" "O" "OUI") :test #'string-equal)))
@@ -232,4 +255,6 @@ modified. Returns the remaining TOKENS."
 ;; DXFIN merges a DXF file into the current drawing (OPEN would open it as a
 ;; new document); see %cmd-dxfin.
 (define-cador-command "DXFIN" '%cmd-dxfin)
+;; WBLOCK writes a block or the whole drawing to a standalone DXF; see %cmd-wblock.
+(define-cador-command '("WBLOCK" "-WBLOCK") '%cmd-wblock)
 (define-cador-command '("MENULOAD" "CUILOAD") '%cmd-menuload)

@@ -187,6 +187,7 @@ from the cador package before the Phase-17a extraction.")
    #:ensure-record-handle
    #:remove-table-record
    #:merge-drawing-into
+   #:block-to-drawing
    ;; Entity-family registry + ENTMAKE/ENTMAKEX validation.
    #:entity-family
    #:entity-family-p

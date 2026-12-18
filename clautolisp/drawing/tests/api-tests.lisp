@@ -282,6 +282,40 @@
       ;; the model-space INSERT was copied (block LINE + INSERT = 2 added).
       (is (= (+ before 2) (drawing-entity-count target))))))
 
+;;; --- block extraction (WBLOCK) -----------------------------------
+
+(test block-to-drawing-extracts-a-block-as-a-standalone-drawing
+  ;; WBLOCK's "Block" source: the block's entities become the MODEL SPACE of a
+  ;; new drawing (the block itself is not carried -- it is exploded into model
+  ;; space), and the symbol tables the entities reference come across.
+  (let ((source (read-drawing (drawing-template-path))))
+    (add-table-record source (make-symbol-table-record
+                              :kind :block-record :name "WIDGET"
+                              :data '((0 . "BLOCK_RECORD") (2 . "WIDGET") (70 . 0))))
+    (add-block source "WIDGET" '((0 . "BLOCK") (2 . "WIDGET") (70 . 0) (10 0.0 0.0 0.0)))
+    (add-table-record source (make-symbol-table-record
+                              :kind :layer :name "GEOM"
+                              :data '((0 . "LAYER") (100 . "AcDbSymbolTableRecord")
+                                      (100 . "AcDbLayerTableRecord") (2 . "GEOM")
+                                      (70 . 0) (62 . 2))))
+    (add-entity source '((0 . "LINE") (8 . "GEOM") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0))
+                :block "WIDGET")
+    (add-entity source '((0 . "CIRCLE") (8 . "GEOM") (10 2.0 2.0 0.0) (40 . 1.0))
+                :block "WIDGET")
+    (let ((out (block-to-drawing source "WIDGET")))
+      (let ((geom 0))
+        (map-entities (lambda (e)
+                        (when (equal "GEOM" (cdr (assoc 8 (entity-dxf e))))
+                          (incf geom)))
+                      out)
+        (is (= 2 geom)))
+      ;; the referenced layer came across; the block itself did not.
+      (is (find-table-record out :layer "GEOM"))
+      (is (null (find-block out "WIDGET")))
+      ;; and they are model-space entities now, not owned by WIDGET.
+      (is (= 0 (length (block-entities out "WIDGET")))))
+    (signals drawing-error (block-to-drawing source "NOSUCH"))))
+
 ;;; --- condition slots ---------------------------------------------
 
 (test drawing-error-carries-context

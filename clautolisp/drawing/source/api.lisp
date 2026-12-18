@@ -628,6 +628,30 @@ entities added to TARGET."
        source)
       added)))
 
+(defun block-to-drawing (source block-name)
+  "A new drawing (from the template) whose MODEL SPACE is the entities of
+SOURCE's block BLOCK-NAME -- the block is exploded into model space, as the
+vendors' WBLOCK \"Block\" source does -- with SOURCE's symbol-table records
+copied in so the entities' layer / linetype / style references resolve. The
+block definition itself is not carried. Signals DRAWING-ERROR when SOURCE has
+no block named BLOCK-NAME. This is the drawing the WBLOCK command writes to a
+standalone file."
+  (check-type source drawing)
+  (unless (find-block source block-name)
+    (error 'drawing-error
+           :format-control "no block named ~S to write"
+           :format-arguments (list block-name)))
+  (let ((out (make-drawing-from-template :name block-name)))
+    (maphash (lambda (kind tbl)
+               (maphash (lambda (name record)
+                          (declare (ignore name))
+                          (%merge-record out kind record))
+                        tbl))
+             (drawing-tables source))
+    (dolist (entity (block-entities source block-name) out)
+      (unless (entity-handle-object-p entity)
+        (add-entity out (%strip-codes (entity-handle-data entity) '(330)) :block nil)))))
+
 ;;; --- Header-variable mutation -----------------------------------
 
 (defun set-drawing-variable (drawing name value &key force)

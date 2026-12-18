@@ -137,6 +137,21 @@ editing.
    deferred-cadgui-blocks-dynamic-xref.issue). Writing a selection / block as a
    standalone DXF is bounded; the DWG form waits on the encoder below.
 
+   *DONE (DXF form) in clautolisp 2.5.148.* New helper
+   =clautolisp.drawing:block-to-drawing= (clautolisp/drawing/source/api.lisp)
+   builds a standalone drawing whose MODEL SPACE is a block's entities
+   (exploded), with the source's symbol tables carried across so the entities'
+   references resolve (reusing =%merge-record=). The =WBLOCK= / =-WBLOCK= cador
+   command (=%cmd-wblock=, clautolisp/cador/source/command-file.lisp) takes a
+   file name and a block source on the command line: a block NAME writes that
+   block, "*" or RETURN writes the ENTIRE current drawing (written as a COPY, so
+   the current document is untouched); the output is forced to .dxf. Selecting
+   objects (the vendors' "define new block from objects") is not modelled, and
+   the DWG form still waits on the encoder (items 5-6). Tests:
+   block-to-drawing-extracts-a-block-as-a-standalone-drawing (drawing api-tests)
+   and command-wblock-writes-a-block-to-a-standalone-dxf (cador command-tests).
+   Documented in the AutoLISP spec WBLOCK Command Entry and RELEASE_NOTES.
+
 ** Heaviest (the depth pole -- blocked)
 
 5. *Faithful R2004+/R2018 DWG *write*.* BLOCKED on the libredwg R2018-write

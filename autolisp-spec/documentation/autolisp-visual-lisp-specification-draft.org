@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.18
+#+VERSION: 0.14.19
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.18*.
+The current document version is *0.14.19*.
 
 Any modification of this document must increment its version number.
 
@@ -161997,14 +161997,25 @@ block
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented (DXF form) -- -WBLOCK takes a file name and a block source on the command line and writes a standalone DXF file; the DWG form waits on a faithful R2018 encoder.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification
+above. WBLOCK writes to a standalone DXF file (the vendors write DWG; the DWG
+form waits on a faithful R2018 encoder -- see the deferred-dwg-roundtrip-
+fidelity issue). clautolisp is headless / TUI: instead of the Write Block
+dialog, -WBLOCK takes the file name and a block source on the command line (as
+DXFOUT does). The block source is a block NAME -- that block's geometry is
+written as a new drawing, exploded into model space, with the symbol-table
+records its entities reference carried across -- or "*" (or RETURN) for the
+ENTIRE current drawing. Selecting objects (the vendors' "define new block from
+objects") is not modelled. The output name is forced to .dxf, and the current
+drawing is written as a COPY, so WBLOCK never changes the current document's
+path. See also DXFOUT (whole-drawing DXF export) and DXFIN (DXF import / merge).
+Support tier: partial.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-297ED4C5-DADC-4C3B-B4FA-94C56A04721B.htm
