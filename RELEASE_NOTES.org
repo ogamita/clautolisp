@@ -299,12 +299,21 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *DXFIN command (merge a DXF into the current drawing)* (2.5.147). A new
+  ~DXFIN~ command reads a DXF file and MERGES it into the current drawing --
+  unlike ~OPEN~, which opens it as a separate document. Symbol tables (layers,
+  linetypes, text styles, block records), block definitions and model-space
+  entities are reconciled by name: a record of the current drawing wins on a
+  name clash, new names are brought in with fresh handles, and an ~INSERT~
+  resolves against the block carried across. Paper-space / layout entities,
+  OBJECTS-section objects and handle-based cross-references are not reconciled
+  (deferred). Slice 3m of cadgui-3-2d-parity. See the AutoLISP specification,
+  DXFIN Command Entry.
 - *DXFOUT command (always writes DXF)* (2.5.139). A new ~DXFOUT~ command
   writes the current drawing to a DXF file -- ASCII, or binary DXF for the
   Binary answer -- regardless of the default drawing format (so it writes DXF
   even when the default is DWG, which aliasing ~DXFOUT~ to ~SAVEAS~ did not
-  guarantee). The output name defaults to ~<drawing>.dxf~. DXFIN (import that
-  merges into the current drawing) remains planned. Slice 3m of
+  guarantee). The output name defaults to ~<drawing>.dxf~. Slice 3m of
   cadgui-3-2d-parity. See the AutoLISP specification, DXFOUT Command Entry.
 
 - *LAYER Ltype honoured; REINIT reloads the aliases* (2.5.138). The ~LAYER~ /

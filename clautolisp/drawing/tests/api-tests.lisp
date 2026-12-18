@@ -215,6 +215,73 @@
         (is (string= "0" (drawing-variable d "CLAYER")))
         (is (eql 3 (drawing-variable d "OSMODE")))))))
 
+;;; --- drawing merge (DXFIN) ---------------------------------------
+
+(test merge-drawing-into-reconciles-tables-and-copies-entities
+  ;; DXFIN-style merge: new named records are brought in, same-named records
+  ;; of the target win, model-space entities are copied with fresh handles,
+  ;; and no merged entity keeps a stale owner (330) from the source.
+  (let ((source (make-drawing))
+        (target (make-drawing)))
+    (add-table-record target (make-symbol-table-record
+                              :kind :layer :name "0"
+                              :data '((2 . "0") (70 . 0) (62 . 7))))
+    (add-entity target '((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)))
+    ;; source: a colliding "0" (target must win) and a new layer "IMPORTED".
+    (add-table-record source (make-symbol-table-record
+                              :kind :layer :name "0"
+                              :data '((2 . "0") (70 . 0) (62 . 5))))
+    (add-table-record source (make-symbol-table-record
+                              :kind :layer :name "IMPORTED"
+                              :data '((2 . "IMPORTED") (70 . 0) (62 . 1))))
+    (add-entity source '((0 . "CIRCLE") (8 . "IMPORTED") (10 5.0 5.0 0.0) (40 . 2.0)))
+    (add-entity source '((0 . "LINE") (8 . "IMPORTED") (10 0.0 0.0 0.0) (11 9.0 9.0 0.0)))
+    (let ((added (merge-drawing-into target source)))
+      (is (= 2 added))
+      (is (find-table-record target :layer "IMPORTED"))
+      (is (eql 1 (cdr (assoc 62 (table-record-dxf
+                                 (find-table-record target :layer "IMPORTED"))))))
+      ;; existing record wins: target's "0" keeps colour 7, not the source's 5.
+      (is (eql 7 (cdr (assoc 62 (table-record-dxf
+                                 (find-table-record target :layer "0"))))))
+      (is (= 3 (drawing-entity-count target)))
+      (let ((handles '()) (imported 0) (stale-owner nil))
+        (map-entities (lambda (e)
+                        (push (entity-handle-string e) handles)
+                        (when (equal "IMPORTED" (cdr (assoc 8 (entity-dxf e))))
+                          (incf imported))
+                        (when (assoc 330 (entity-dxf e))
+                          (setf stale-owner t)))
+                      target)
+        (is (= 2 imported))
+        (is (null stale-owner))
+        ;; fresh, collision-free handles.
+        (is (= (length handles)
+               (length (remove-duplicates handles :test #'equal))))))))
+
+(test merge-drawing-into-brings-a-new-block-and-resolves-inserts
+  ;; A new block definition is brought in with its owned entities, and an
+  ;; INSERT of it (model space) is copied -- the INSERT resolves by name
+  ;; because the block came across first. (Realistic DXF serialisation of a
+  ;; merge is exercised end to end by the cador DXFIN command test, whose
+  ;; source records come through the reader.)
+  (let ((target (read-drawing (drawing-template-path)))
+        (source (make-drawing)))
+    (add-table-record source (make-symbol-table-record
+                              :kind :block-record :name "WIDGET"
+                              :data '((0 . "BLOCK_RECORD") (2 . "WIDGET") (70 . 0))))
+    (add-block source "WIDGET" '((0 . "BLOCK") (2 . "WIDGET") (70 . 0) (10 0.0 0.0 0.0)))
+    (add-entity source '((0 . "LINE") (8 . "0") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0))
+                :block "WIDGET")
+    (add-entity source '((0 . "INSERT") (2 . "WIDGET") (8 . "0") (10 3.0 3.0 0.0)))
+    (let ((before (drawing-entity-count target)))
+      (merge-drawing-into target source)
+      (is (find-block target "WIDGET"))
+      (is (find-table-record target :block-record "WIDGET"))
+      (is (= 1 (length (block-entities target "WIDGET"))))
+      ;; the model-space INSERT was copied (block LINE + INSERT = 2 added).
+      (is (= (+ before 2) (drawing-entity-count target))))))
+
 ;;; --- condition slots ---------------------------------------------
 
 (test drawing-error-carries-context

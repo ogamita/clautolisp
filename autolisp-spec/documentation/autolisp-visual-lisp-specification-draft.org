@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.17
+#+VERSION: 0.14.18
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.9*.
+The current document version is *0.14.18*.
 
 Any modification of this document must increment its version number.
 
@@ -129021,14 +129021,30 @@ file
 *** Availability
 - AutoCAD: not documented.
 - BricsCAD V25: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented -- takes a DXF file name on the command line and MERGES the file into the current drawing (reconciling symbol tables, block definitions and entities by name); unlike OPEN, it does not open the file as a separate document.
 
 *** Compatibility
 BricsCAD V25 only. AutoCAD: not present.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
+clautolisp implementation deviation -- not part of the normative specification
+above. DXFIN reads a DXF file through the cador host and MERGES it into the
+current drawing (the vendors' DXFIN merges, rather than opening a new document
+the way OPEN does). clautolisp is headless / TUI: instead of the "Load DXF
+file" dialog, it takes the file name on the command line (FILEDIA 0 style, as
+DXFOUT does); the file is read as DXF whatever its extension (ASCII or binary
+is auto-detected), and an unreadable or non-DXF file merges nothing and raises
+no error. The merge reconciles the named symbol tables (layers, linetypes,
+text styles, block records, ...) and block definitions by NAME -- a record of
+the current drawing wins on a name clash, as the vendors do -- then copies the
+file's model-space entities (and the entities of each newly added block
+definition) in with fresh handles, preserving block membership by owner name;
+an INSERT resolves against the block brought across by name. Not reconciled
+(deferred -- see the deferred-dwg-roundtrip-fidelity issue): paper-space /
+layout entities, OBJECTS-section objects, and purely handle-based
+cross-references (dictionaries, reactors); a merged table record's table-head
+owner (group 330) is dropped rather than re-pointed to the current drawing.
+Support tier: partial.
 
 *** Source Notes
 - BricsCAD: https://help.bricsys.com/document/_commandreference--CMD_dxfin/V25/EN_US
@@ -129076,8 +129092,8 @@ command rather than an alias to SAVEAS. The file name defaults to
 <drawing>.dxf (and a given name with no extension gets .dxf), so a .dwg is
 never overwritten. A single accuracy / Entities / Version answer is accepted
 and consumed: the writer's precision is fixed and the whole drawing is written
-(partial-entity export is not modelled). DXFIN (DXF import, which merges into
-the current drawing) is not yet implemented.
+(partial-entity export is not modelled). DXFIN (DXF import) merges a DXF file
+into the current drawing; see its own Command Entry above.
 Support tier: partial.
 
 *** Source Notes

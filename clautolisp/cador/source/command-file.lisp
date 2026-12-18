@@ -176,6 +176,22 @@ forced to dxf when it has none), else <drawing>.dxf."
     (cador-save-drawing host drawing path :format format))
   tokens)
 
+;;; DXFIN: read a DXF file and MERGE its contents INTO the current drawing --
+;;; unlike OPEN, which opens the file as a separate new document. Table
+;;; records, block definitions and entities are reconciled by name (a record
+;;; of the current drawing wins on a name clash); see
+;;; clautolisp.drawing:merge-drawing-into. The file is read as DXF whatever its
+;;; extension (ASCII or binary is auto-detected); an unreadable or non-DXF file
+;;; merges nothing.
+(defun %cmd-dxfin (host tokens)
+  (let ((answer (and (%file-answer-p (first tokens)) (pop tokens))))
+    (when answer
+      (let ((source (ignore-errors
+                     (clautolisp.drawing:read-drawing answer :format :dxf-ascii))))
+        (when source
+          (clautolisp.drawing:merge-drawing-into (cador-active-drawing host) source)))))
+  tokens)
+
 (defun %yes-answer-p (token)
   (and (stringp token)
        (member (string-left-trim "_" token) '("Y" "YES" "O" "OUI") :test #'string-equal)))
@@ -213,4 +229,7 @@ modified. Returns the remaining TOKENS."
 ;; DXFOUT writes DXF unconditionally (a first-class command wins over the PGP
 ;; DXFOUT/DX alias to SAVEAS, which used the default drawing format).
 (define-cador-command "DXFOUT" '%cmd-dxfout)
+;; DXFIN merges a DXF file into the current drawing (OPEN would open it as a
+;; new document); see %cmd-dxfin.
+(define-cador-command "DXFIN" '%cmd-dxfin)
 (define-cador-command '("MENULOAD" "CUILOAD") '%cmd-menuload)

@@ -113,6 +113,25 @@ editing.
    more than copying entities. Bounded once the merge-with-reconciliation
    helper exists; that helper is the real work.
 
+   *DONE in clautolisp 2.5.147.* The merge-with-reconciliation helper is
+   =clautolisp.drawing:merge-drawing-into= (clautolisp/drawing/source/api.lisp):
+   it reconciles every symbol table and the block definitions by NAME (a record
+   of the current drawing wins on a clash; a new name is brought in with a fresh
+   handle, stripping the source handle 5 and owner 330 so nothing collides),
+   then copies model-space entities -- and the entities of each newly added
+   block definition -- with fresh handles, re-owning them to the current
+   drawing (stripping the stale 330 so the writer regenerates the owner from
+   the block membership). The =DXFIN= cador command (=%cmd-dxfin=,
+   clautolisp/cador/source/command-file.lisp) takes a file name on the command
+   line, reads the DXF, and merges it into the active drawing. Tests:
+   merge-drawing-into-{reconciles-tables-and-copies-entities,brings-a-new-block-
+   and-resolves-inserts} (drawing api-tests) and
+   command-dxfin-merges-a-dxf-file-into-the-current-drawing (cador
+   command-tests). Documented in the AutoLISP spec DXFIN Command Entry and
+   RELEASE_NOTES. Still deferred (handle-based cross-references): paper-space /
+   layout entities, OBJECTS-section objects, dictionaries / reactors, and
+   re-pointing a merged table record's table-head owner (330).
+
 4. *WBLOCK in DXF form.* The DXF write machinery (dxf-write-blocks, block
    entities, handle-ensuring) already exists (see
    deferred-cadgui-blocks-dynamic-xref.issue). Writing a selection / block as a

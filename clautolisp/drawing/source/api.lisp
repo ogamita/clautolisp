@@ -562,6 +562,72 @@ The record gets its handle (ENSURE-RECORD-HANDLE)."
   (let ((tbl (gethash kind (drawing-tables drawing))))
     (and tbl (remhash name tbl))))
 
+;;; --- Drawing merge (DXFIN) --------------------------------------
+
+(defun %merge-record (target kind record)
+  "Add a fresh copy of symbol-table RECORD (of KIND) to TARGET unless TARGET
+already has a record of that kind and name -- an existing record of the target
+wins, as the vendors' DXFIN does. The source handle (5) and owner (330) are
+stripped so TARGET allocates its own and no handle collides. Returns T if a
+record was added."
+  (let ((name (symbol-table-record-name record)))
+    (unless (find-table-record target kind name)
+      (add-table-record target
+                        (make-symbol-table-record
+                         :kind kind :name name
+                         :data (%strip-codes (table-record-dxf record) '(5 330))))
+      t)))
+
+(defun %merge-entity (target entity)
+  "Add a fresh copy of graphical ENTITY to TARGET, preserving its block
+membership by owner name and allocating a fresh handle. The stale owner (330)
+is stripped so TARGET regenerates it from the block owner on write. Returns the
+new ENTITY-HANDLE."
+  (add-entity target
+              (%strip-codes (entity-handle-data entity) '(330))
+              :block (entity-handle-block entity)))
+
+(defun merge-drawing-into (target source)
+  "Merge SOURCE into TARGET the way the vendors' DXFIN merges a file into the
+current drawing. Reconcile the named symbol tables and block definitions by
+NAME: a TARGET record of a given kind and name wins, and a name TARGET lacks is
+added with a fresh handle. Then copy SOURCE's model-space entities -- and the
+entities owned by each newly added block definition -- into TARGET with fresh
+handles, preserving block membership by owner name. Paper-space / layout
+entities, OBJECTS-section objects, and purely handle-based cross-references
+(dictionaries, reactors) are NOT reconciled. Returns the number of graphical
+entities added to TARGET."
+  (check-type target drawing)
+  (check-type source drawing)
+  ;; 1. Reconcile every symbol table; same-named records of the target win.
+  (maphash (lambda (kind tbl)
+             (maphash (lambda (name record)
+                        (declare (ignore name))
+                        (%merge-record target kind record))
+                      tbl))
+           (drawing-tables source))
+  ;; 2. Reconcile block definitions by name; a newly added block brings its
+  ;; owned entities along in step 3.
+  (let ((new-blocks '()))
+    (map-blocks (lambda (name header)
+                  (unless (find-block target name)
+                    (add-block target name (%strip-codes header '(5 330)))
+                    (push name new-blocks)))
+                source)
+    ;; 3. Copy model-space entities plus the entities of each new block.
+    (let ((added 0))
+      (map-entities
+       (lambda (entity)
+         (let ((owner (entity-handle-block entity)))
+           (when (and (not (entity-handle-object-p entity))
+                      (or (null owner)
+                          (string-equal owner "*Model_Space")
+                          (member owner new-blocks :test #'string-equal)))
+             (%merge-entity target entity)
+             (incf added))))
+       source)
+      added)))
+
 ;;; --- Header-variable mutation -----------------------------------
 
 (defun set-drawing-variable (drawing name value &key force)

@@ -861,6 +861,40 @@ default value DEFAULT at the origin). Returns nothing useful."
         (is (search "ENTITIES" text))
         (is (not (eql 0 (search "AC10" text))))))))
 
+(test command-dxfin-merges-a-dxf-file-into-the-current-drawing
+  ;; DXFIN reads a DXF file and MERGES it into the current drawing (unlike
+  ;; OPEN, which opens it as a separate document): a new layer is brought in
+  ;; and the file's model-space entities appear in the current drawing.
+  (uiop:with-temporary-file (:pathname path :type "dxf")
+    ;; A source drawing with a new layer "IMPORTED" and two entities on it,
+    ;; written out as DXF. The layer record carries the markers a real one has
+    ;; (0/LAYER and the AcDb subclasses) so it round-trips through the codec.
+    (let* ((src (make-cador))
+           (sdwg (clautolisp.cador::cador-active-drawing src)))
+      (clautolisp.drawing:add-table-record
+       sdwg (clautolisp.drawing:make-symbol-table-record
+             :kind :layer :name "IMPORTED"
+             :data '((0 . "LAYER") (100 . "AcDbSymbolTableRecord")
+                     (100 . "AcDbLayerTableRecord") (2 . "IMPORTED")
+                     (70 . 0) (62 . 3) (6 . "Continuous"))))
+      (clautolisp.drawing:add-entity
+       sdwg '((0 . "CIRCLE") (8 . "IMPORTED") (10 1.0 1.0 0.0) (40 . 2.0)))
+      (clautolisp.drawing:add-entity
+       sdwg '((0 . "LINE") (8 . "IMPORTED") (10 0.0 0.0 0.0) (11 5.0 5.0 0.0)))
+      (clautolisp.autolisp-host:host-command src (list "._dxfout" (namestring path))))
+    ;; A fresh drawing; DXFIN the file; the layer and entities merge in.
+    (let* ((mock (make-cador))
+           (dwg (clautolisp.cador::cador-active-drawing mock)))
+      (clautolisp.autolisp-host:host-command mock (list "._dxfin" (namestring path)))
+      (is (not (null (cador-find-table-record mock :layer "IMPORTED"))))
+      (let ((on-imported 0))
+        (clautolisp.drawing:map-entities
+         (lambda (e)
+           (when (equal "IMPORTED" (cdr (assoc 8 (clautolisp.drawing:entity-dxf e))))
+             (incf on-imported)))
+         dwg)
+        (is (= 2 on-imported))))))
+
 (test command-linetype-load-registers-an-ltype
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command
