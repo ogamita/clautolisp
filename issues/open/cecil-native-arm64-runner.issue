@@ -146,3 +146,28 @@ still needs real 32-bit hardware (a Pi), or a threaded armhf SBCL.
 This is reasoning from the CPU generation, not a probe: confirm it on the
 machine (=cat /proc/cpuinfo=; try a =linux/arm/v7= container) before acting
 on it either way.
+
+* NaN catalogue tests made arch-aware (clautolisp 2.5.146, 2026-12-18)
+
+The native arm64 lane (=test:clautolisp:linux-arm64:native=, allow_failure)
+failed =nan-arises-from-infinities-and-prints-as-on-windows= (and its two
+siblings) in autolisp-builtins-core. Cause: the SIGN of a NaN from an invalid
+op is the HARDWARE's -- x86-64 yields the negative "real indefinite" NaN
+(-nan(ind)), arm64 a positive "default" NaN (nan). The runtime is correct on
+both: %format-nan renders the NaN it holds in the dialect's spelling. It was
+the TEST that hard-coded the Windows-x86 strings and ran them on every host.
+
+Fixed by deriving each expected string from (this host's NaN sign) x (the
+dialect's :nan-prints-msvc feature), mirroring %format-nan: nan-catalogue-tests
+now computes the host default NaN sign once (%host-nan-negative-p) and picks
+-nan(ind).0 vs nan.0 accordingly. On amd64 the expecteds are unchanged (still
+green); on arm64 they correctly expect the positive-NaN spelling. pfenny and
+winservadm (the real Windows engines) are both amd64, so their vendor output is
+the -nan(ind) form -- unchanged. No runtime change: the implementations are
+correct as they stand.
+
+The OTHER failure seen the same day (job 19109521778) was unrelated: a
+transient =SB-BSD-SOCKETS:HOST-NOT-FOUND-ERROR= (getaddrinfo beta.quicklisp.org)
+during the first-time Quicklisp bootstrap -- a DNS/network blip. The arm64 lane
+bootstraps Quicklisp from the network every run; pre-baking it into the arm64
+image (as the x86 CI image does) would remove that dependency. Not done here.
