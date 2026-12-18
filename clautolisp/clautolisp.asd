@@ -828,6 +828,13 @@ identity / TEMPPREFIX stamping, option value parsers)."
                ;; across-suites).
                "clautolisp/cador/tests"
                "clautolisp/cadtui"
+               ;; The CLAL-COMPILE / artefact tests in clal-extensions-tests
+               ;; need the compiler hook (*compile-files-to-artefact-hook*),
+               ;; which only autolisp-compiler installs. Without this the
+               ;; sub-suite run alone leaves the hook NIL and those tests
+               ;; error "needs the clautolisp compiler, which this build does
+               ;; not include"; the umbrella already loads it.
+               "clautolisp/autolisp-compiler"
                "fiveam")
   :serial t
   :components

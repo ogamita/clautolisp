@@ -3731,3 +3731,12 @@ skips a factory default that cannot coerce into its cell's kind, exactly as it
 already skips a default for an unknown name. The colour sysvars' string getvar
 surface remains deferred
 (=issues/open/deferred-cador-colour-sysvar-string-surface.issue=).
+
+* clautolisp 2.5.153: ModelSpace.Count no longer counts non-graphical objects
+A drawing seeded from a real template carries dozens of OBJECTS-section objects
+(dictionaries, layouts, visual styles, scales) that have no block owner. The
+COM space collections (=vla-get-modelspace=, its =Count= and =vlax-for= walk)
+counted them as model-space entities, so a freshly created document --
+=(vla-add documents)= -- and any template-built drawing reported phantom
+entities (77 instead of 0). The space-member walk now excludes OBJECTS-section
+objects, matching the render and =ssget= walks that already did.

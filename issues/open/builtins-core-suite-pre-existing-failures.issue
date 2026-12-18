@@ -22,11 +22,15 @@ Investigated 2026-12-18 while fixing the alfe bricscad hang (2.5.151). Three
 DISTINCT causes, separable because the failure set differs between the umbrella
 and a standalone =TEST_SYSTEM=clautolisp/autolisp-builtins-core= run:
 
-| test group                 | umbrella | standalone | cause                         |
-|----------------------------+----------+------------+-------------------------------|
-| ~10 multidocument tests    | FAIL     | pass       | cross-suite global pollution  |
-| COM-DOCUMENTS-ADD...        | FAIL     | FAIL       | genuine bug (new doc not empty)|
-| 8 CLAL-COMPILE / artefact  | pass     | FAIL       | compiler not loaded in isolation|
+| test group                 | umbrella | standalone | cause                         | state |
+|----------------------------+----------+------------+-------------------------------+-------|
+| ~10 multidocument tests    | FAIL     | pass       | cross-suite global pollution  | OPEN  |
+| COM-DOCUMENTS-ADD...        | FAIL     | FAIL       | genuine bug (new doc not empty)| FIXED 2.5.153 |
+| 8 CLAL-COMPILE / artefact  | pass     | FAIL       | compiler not loaded in isolation| FIXED 2.5.153 |
+
+Progress (clautolisp 2.5.153): causes 2 and 3 are fixed; cause 1 (the
+umbrella-only multidocument pollution) remains and keeps this issue open.
+Standalone =TEST_SYSTEM=clautolisp/autolisp-builtins-core= is now 5438/5438.
 
 * Cause 1 -- multidocument tests fail ONLY in the umbrella (cross-suite pollution)
 
@@ -71,6 +75,16 @@ comment / =%startup-drawing= doc says "empty of entities yet carries a real
 drawing's structure"). Confirm which with
 =(vla-get-count (vla-get-modelspace nd))= against a freshly-templated drawing.
 
+RESOLVED (clautolisp 2.5.153). It was neither: the template IS empty of
+graphical entities, but it carries ~77 OBJECTS-section objects (dictionaries,
+layouts, visual styles, scales) that have no block owner. =%block-entity-handles=
+(cador/source/entity-api.lisp) -- the member walk behind the COM space
+collections' =Count= / =vlax-for= -- treated "no block owner" as model space
+and so counted them, while the render and =ssget= walks already excluded them
+via the OBJECT-P flag. Added the same =(not (entity-handle-object-p entity))=
+guard to =%block-entity-handles=. Verified: the repro's new document reports
+modelspace Count 0 (was 77); COM-DOCUMENTS-ADD passes; standalone 5438/5438.
+
 * Cause 3 -- CLAL-COMPILE / artefact tests fail ONLY standalone (test-dependency gap)
 
 =CLAL-COMPILE-FILE-WRITES-AN-ARTEFACT-THAT-LOADS-AND-RUNS=,
@@ -95,6 +109,10 @@ and these run standalone; or (b) guard the tests to skip when
 =*compile-files-to-artefact-hook*= is NIL, as the sibling UI-hook tests in
 clal-extensions-tests.lisp already do for an absent hook. (a) is better -- it
 keeps the coverage instead of silently dropping it.
+
+RESOLVED (clautolisp 2.5.153) with option (a): =clautolisp/autolisp-compiler=
+added to the =autolisp-builtins-core/tests= =:depends-on= in clautolisp.asd.
+The 8 tests now pass standalone (5438/5438).
 
 * Not caused by, but adjacent to, 2.5.151
 

@@ -805,11 +805,20 @@ predicate agree, so the non-render walks exclude them too."
 Model-space entities are those with a NIL owner (plus any explicitly
 owned by *Model_Space); other blocks own by name. Subentities (ATTRIB /
 VERTEX / SEQEND runs) are not members — vendor space and block
-collections enumerate only their top-level entities."
+collections enumerate only their top-level entities.
+
+An object read from the OBJECTS section (DICTIONARY, LAYOUT, VISUALSTYLE,
+SCALE, SUN, ...) carries no block owner yet is in no space, so it is
+never a member here either -- exactly as the space predicate above and
+the render / ssget walks exclude it. A drawing seeded from a real
+template brings dozens of them; without this guard a template-built
+document's ModelSpace.Count reported them as entities (COM-DOCUMENTS-ADD:
+a new Documents.Add drawing reported 77 instead of 0)."
   (let ((model-p (string-equal name "*Model_Space")))
     (loop for handle in (reverse (cador-creation-order host))
           for entity = (cador-find-entity-by-handle host handle)
           when (and entity
+                    (not (clautolisp.drawing:entity-handle-object-p entity))
                     (not (member (entity-handle-kind entity)
                                  '(:attrib :vertex :seqend)))
                     (let ((owner (entity-handle-block entity)))
