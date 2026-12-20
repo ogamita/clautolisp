@@ -81,6 +81,7 @@
 #include <QtWidgets/QDialog>
 #include <QtWidgets/QFormLayout>
 #include <QtWidgets/QDialogButtonBox>
+#include <QtWidgets/QScrollBar>
 #include <QtGui/QAction>
 #include <QtGui/QShortcut>
 #include <QtGui/QKeySequence>
@@ -412,12 +413,37 @@ static void post_eval_command(const std::string &autolisp) {
 // exists, queues an append onto the Qt main thread. cadgui-gui-log exposes it to
 // the Lisp side (the driver loop and per-document hooks log through it).
 static QPlainTextEdit *g_console = nullptr;
+
+// Append TEXT to the trace console FOLLOWING THE TAIL only while the view is at
+// the bottom (MINOR 2 of cadgui-entsel-pickbox-and-selection-polish). The old
+// code either appended (which could jump) or moveCursor(End) (which always
+// jumped via ensureCursorVisible), so once the user scrolled up to read, it
+// either fought them or never came back. Now: record whether the scrollbar is
+// at the bottom BEFORE inserting; insert through a DETACHED cursor so the
+// visible viewport does not move on its own; then stick to the bottom only if
+// we were there (so following resumes the moment the user scrolls back down)
+// and otherwise hold the previous position. Must run on the Qt main thread.
+// AS-PARAGRAPH mirrors appendPlainText (a new block per call, as gui_log wants);
+// otherwise TEXT is inserted verbatim with its own newlines (console_append).
+static void console_follow_append(const QString &text, bool as_paragraph) {
+    if (!g_console) return;
+    QScrollBar *sb = g_console->verticalScrollBar();
+    const bool at_bottom = !sb || sb->value() >= sb->maximum() - 2;
+    const int  prev      = sb ? sb->value() : 0;
+    QTextCursor c(g_console->document());
+    c.movePosition(QTextCursor::End);
+    if (as_paragraph && !g_console->document()->isEmpty())
+        c.insertBlock();
+    c.insertText(text);
+    if (sb) sb->setValue(at_bottom ? sb->maximum() : prev);
+}
+
 static void gui_log(const std::string &msg) {
     std::fprintf(stderr, "[cadgui] %s\n", msg.c_str()); std::fflush(stderr);
     if (g_console) {
         QString line = QString::fromStdString(msg);
         QMetaObject::invokeMethod(g_console, [line] {
-            if (g_console) g_console->appendPlainText(line);
+            console_follow_append(line, true);
         }, Qt::QueuedConnection);
     }
 }
@@ -431,8 +457,7 @@ static void console_append(const std::string &text) {
     if (g_console) {
         QString t = QString::fromStdString(text);
         QMetaObject::invokeMethod(g_console, [t] {
-            if (g_console) { g_console->moveCursor(QTextCursor::End);
-                             g_console->insertPlainText(t); }
+            console_follow_append(t, false);
         }, Qt::QueuedConnection);
     }
 }
@@ -1795,6 +1820,23 @@ public:
             idx, wx, wy);
         eval_str(form);
     }
+    // Publish this document's pick tolerance (drawing units) from the CURRENT
+    // view scale, so a human click within PICKBOX device pixels of an object's
+    // outline selects it (cadgui-entsel-pickbox-and-selection-polish). Called at
+    // the top of every left-click: the scale is read here on the Qt thread and
+    // the value is set keyed by document, so the pick -- which runs later on the
+    // document's own context thread -- uses the right view's tolerance. Without
+    // it the engine's exact 1e-3-unit headless tolerance makes a human click
+    // (always a few hundredths of a unit off) miss.
+    void syncPickTolerance() {
+        const double pickboxDevicePixels = 10.0;   // half-box, cf. the osnap APERTURE
+        double tol = pickboxDevicePixels / (view.scale > 1e-9 ? view.scale : 1.0);
+        char form[200];
+        std::snprintf(form, sizeof form,
+            "(clautolisp.cadgui:cadgui-doc-set-pick-tolerance *mdi-ws* (aref *mdi-docs* %d) %.10g)",
+            idx, tol);
+        eval_str(form);
+    }
     // Enter/Escape: feed an EMPTY line to this document, ending the current getpoint
     // (getpoint nil) so a variable-point command (the LINE chain) terminates. Unlike
     // :eof this does NOT end the document's command loop.
@@ -1938,6 +1980,7 @@ protected:
     void mousePressEvent(QMouseEvent *e) override {
         if (e->button() == Qt::LeftButton) {
             ensureViewInit();
+            syncPickTolerance();                 // pickbox-sized tolerance for this view scale
             double dx = e->position().x(), dy = e->position().y();
             QPointF w = view.toWorld(dx, dy);
             char buf[160];

@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: cadgui entsel is nearly unpickable in the GUI -- needs a pixel pickbox; + two selection-polish minors
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: bug
 #+DEPENDS: cadgui-2-qt6-gui-host cadgui-interactive-ux-pass1
@@ -101,3 +101,59 @@ shell (Qt) change in cadgui-shell.cpp's trace console widget.
 - Grips: cadgui-grip-points / cadgui-doc-grip-points (cador-last-pick).
 - [[cadgui-interactive-ux-pass1]] B3c (hover / pick-first / noun-verb) -- settle
   this with that slice; [[cadgui-action-layer]].
+
+* Resolution (clautolisp 2.5.156)
+
+All three parts implemented; the engine mechanism and both engine-side minors
+are headless-tested, the shell wiring is in cadgui-shell.cpp.
+
+BUG (pickbox). The pick tolerance is now a per-document value, not the single
+exact *PICK-TOLERANCE*:
+
+- A =pick-tolerance= slot on =doc-session= (NIL default), its accessor
+  =cador-pick-tolerance=, and a keyed setter =set-cador-pick-tolerance= (cador
+  model.lisp). Keyed so the shell can set it from a thread on which the target
+  document is not the active one (the pick runs later on that document's own
+  context thread).
+- =%pick-entity= (command-geometry.lisp) uses =(or (cador-pick-tolerance host)
+  *pick-tolerance*)= -- a shell-set pickbox tolerance for a human click, the
+  exact 1e-3 for a driven/headless pick (unchanged).
+- cadgui API =cadgui-doc-set-pick-tolerance= (multidoc.lisp) sets it for a
+  document by key.
+- The shell publishes PICKBOX-pixels / view.scale for the clicked document at
+  the top of every left-click (=MdiCanvas::syncPickTolerance=, called from
+  =mousePressEvent=), so every pick path -- pick-first, the select gesture, and
+  a getpoint/entsel answer -- uses the current view's tolerance.
+
+MINOR 1 (stale grips). A missed interactive =host-entsel= (a click that hit
+nothing, as opposed to a RETURN) now clears =cador-last-pick= (prompt-api.lisp),
+so the previous pick's grips no longer stay drawn. The driven pick-first path
+(CLAL-PICK) already cleared on an empty pick.
+
+MINOR 2 (trace console). =console_follow_append= (cadgui-shell.cpp) records
+whether the scrollbar is at the bottom BEFORE inserting (through a detached
+cursor so the viewport does not jump on its own), then sticks to the bottom only
+if it was there -- so tail-following resumes the moment the user scrolls back
+down. Both console append paths (=gui_log=, =console_append=) route through it.
+
+Tests (cador suite green, 115672 checks): =command-pick-tolerance-widens-the-gui-pickbox=
+(a point 0.05 units off a line's outline misses at the exact tolerance, hits
+once a 0.1-unit tolerance is set, a far point still misses, and clearing the
+tolerance restores the miss) and =command-missed-entsel-clears-the-pick-first-selection=
+(entsel on the outline selects; a following empty-space entsel returns nil and
+clears the selection). cadgui suite green (756 checks).
+
+Live-only acceptance -- deferred to the next GUI pass, which this headless Linux
+session cannot run (tracked by [[cadgui-gui-nonregression-harness]] rows N/O):
+
+- [X] A driven/headless pick keeps the exact 1e-3 behaviour; cador + cadgui
+      suites stay green; a new test covers the GUI (wider) tolerance path.
+- [ ] A human click within a PICKBOX-sized pixel box selects in the live shell
+      (entsel, ssget, Grip Stretch), on Linux/macOS/Windows.
+- [ ] A missed pick leaves no stale grips in the live shell (engine side tested).
+- [ ] The trace console resumes tail-following when scrolled back to the bottom.
+
+No RELEASE_NOTES entry: cadgui is not yet a shipped program (release-3.0 epic),
+and the engine change is a no-op for the shipped single-document clautolisp /
+alfe path (pick tolerance defaults NIL -> the exact headless behaviour; a driven
+pick is unchanged).

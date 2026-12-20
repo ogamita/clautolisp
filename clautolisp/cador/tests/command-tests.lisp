@@ -1419,6 +1419,45 @@ default value DEFAULT at the origin). Returns nothing useful."
     (clautolisp.autolisp-host:host-command mock '("._clal-pick" "99,99"))
     (is (null (clautolisp.cador:cador-last-pick mock)))))        ; empty space clears it
 
+(test command-pick-tolerance-widens-the-gui-pickbox
+  ;; A human GUI click lands a few hundredths of a unit off an object's outline.
+  ;; With the exact headless tolerance (CADOR-PICK-TOLERANCE nil -> *PICK-TOLERANCE*
+  ;; 1e-3) such a pick misses; once the shell sets a pickbox-scaled tolerance
+  ;; (PICKBOX pixels / pixels-per-unit) the same point hits, while a driven /
+  ;; headless pick keeps the exact behaviour
+  ;; (cadgui-entsel-pickbox-and-selection-polish).
+  (let ((mock (make-cador))
+        (key  nil))
+    (setf key (clautolisp.cador::cador-active-document-key mock))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    ;; 0.05 units off the outline -> a miss at the exact 1e-3 tolerance
+    (clautolisp.autolisp-host:host-command mock '("._clal-pick" "5,0.05"))
+    (is (null (clautolisp.cador:cador-last-pick mock)))
+    ;; a shell sets a wider tolerance for its view scale -> the same point hits
+    (clautolisp.cador:set-cador-pick-tolerance mock key 0.1d0)
+    (clautolisp.autolisp-host:host-command mock '("._clal-pick" "5,0.05"))
+    (is (not (null (clautolisp.cador:cador-last-pick mock))))
+    ;; and a point genuinely far away still misses under the wider tolerance
+    (clautolisp.autolisp-host:host-command mock '("._clal-pick" "5,9"))
+    (is (null (clautolisp.cador:cador-last-pick mock)))
+    ;; back to the exact headless tolerance -> the off-outline point misses again
+    (clautolisp.cador:set-cador-pick-tolerance mock key nil)
+    (clautolisp.autolisp-host:host-command mock '("._clal-pick" "5,0.05"))
+    (is (null (clautolisp.cador:cador-last-pick mock)))))
+
+(test command-missed-entsel-clears-the-pick-first-selection
+  ;; MINOR 1: a missed interactive pick used to leave the previous pick's grips
+  ;; drawn (cador-last-pick kept). An empty-space click now clears it, as the
+  ;; vendors do on a click with nothing to select.
+  (let ((mock (cador-with-input '("5,0" "99,99"))))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    ;; first entsel picks the line on its outline
+    (is (not (null (clautolisp.autolisp-host:host-entsel mock nil))))
+    (is (not (null (clautolisp.cador:cador-last-pick mock))))
+    ;; second entsel clicks empty space -> nil, and clears the stale selection
+    (is (null (clautolisp.autolisp-host:host-entsel mock nil)))
+    (is (null (clautolisp.cador:cador-last-pick mock)))))
+
 (test command-gripedit-centre-grip-uses-the-current-pick
   ;; A circle's centre is a :MOVE grip that does NOT lie on the outline, so a
   ;; coordinate pick at the centre finds no entity -- the last-pick fallback uses

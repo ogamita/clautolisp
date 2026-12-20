@@ -242,6 +242,18 @@ Non-blocking."
   "Feed a world point (X,Y) for DOC through the multiplexing driver."
   (cadgui-doc-feed workspace doc (cadgui-point-line x y)))
 
+(defun cadgui-doc-set-pick-tolerance (workspace doc world-tolerance)
+  "Set DOC's pick tolerance (drawing units) to WORLD-TOLERANCE -- the shell
+computes PICKBOX pixels / pixels-per-unit for DOC's current view scale and calls
+this before feeding a pick, so a human click within a pixel pickbox of an object
+selects it (cadgui-entsel-pickbox-and-selection-polish). NIL restores the exact
+headless tolerance. Keyed by DOC's cador document key via SET-CADOR-PICK-TOLERANCE,
+so it is safe to call from the shell's driver thread even when DOC is not the
+engine's active document; DOC's own context thread performs the pick later."
+  (clautolisp.cador:set-cador-pick-tolerance
+   (cadgui-workspace-host workspace) (cadgui-doc-cador-key doc) world-tolerance)
+  doc)
+
 ;;; --- the MDI workspace dispatch: the action layer, per document -------------
 ;;;
 ;;; The single-session CADGUI-INVOKE-ACTION (actions.lisp) runs an action's fn

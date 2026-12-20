@@ -238,6 +238,8 @@
    #:cador-display-log
    #:cador-pickfirst
    #:cador-last-pick
+   #:cador-pick-tolerance
+   #:set-cador-pick-tolerance
    ;; Pre-population helpers
    #:populate-default-tables
    #:populate-default-sysvars

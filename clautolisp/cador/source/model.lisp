@@ -259,6 +259,12 @@ that is not part of a drawing."))
   ;; The entity most recently picked by an interactive HOST-ENTSEL -- the GUI
   ;; selection highlight reads it. NIL when nothing is picked.
   (last-pick nil)
+  ;; The pick tolerance (drawing units) a GUI click may lie from an object's
+  ;; outline -- the shell sets it to PICKBOX-pixels * world-units-per-pixel for
+  ;; this document's current view scale. NIL means "no shell": fall back to the
+  ;; exact *PICK-TOLERANCE*, so a driven/headless pick is unchanged. Per
+  ;; document because the view scale (zoom) is per window.
+  (pick-tolerance nil)
   (tblnext-iterators (make-hash-table :test #'eq))
   (dictnext-iterators (make-hash-table :test #'equal))
   (pending-initget nil)
@@ -309,6 +315,16 @@ that is not part of a drawing."))
 (%define-document-session-accessor cador-pickfirst doc-session-pickfirst)
 (%define-document-session-accessor cador-previous-pickset doc-session-previous-pickset)
 (%define-document-session-accessor cador-last-pick doc-session-last-pick)
+(%define-document-session-accessor cador-pick-tolerance doc-session-pick-tolerance)
+
+(defun set-cador-pick-tolerance (host key tolerance)
+  "Set the pick tolerance (drawing units, or NIL for the exact headless value)
+of document KEY. Keyed -- unlike (setf CADOR-PICK-TOLERANCE), which targets the
+ACTIVE document -- so it is safe to call from a thread on which KEY is not the
+active document: the cadgui shell runs on its driver thread and sets the
+tolerance from the view scale for the document it is about to feed a pick to,
+whose own context thread performs the pick later."
+  (setf (doc-session-pick-tolerance (cador-document-session host key)) tolerance))
 (%define-document-session-accessor cador-tblnext-iterators doc-session-tblnext-iterators)
 (%define-document-session-accessor cador-dictnext-iterators doc-session-dictnext-iterators)
 (%define-document-session-accessor cador-pending-initget doc-session-pending-initget)

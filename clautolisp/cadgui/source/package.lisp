@@ -113,6 +113,7 @@
    #:cadgui-workspace-run
    #:cadgui-doc-feed
    #:cadgui-doc-feed-point
+   #:cadgui-doc-set-pick-tolerance
    #:cadgui-workspace-invoke-action
    #:cadgui-workspace-submit-dialog
    #:cadgui-workspace-launch

@@ -186,9 +186,14 @@ pick the topmost of objects under the pick point."
             collect entity)))
 
 (defun %pick-entity (host point)
-  "The newest entity whose outline passes within *PICK-TOLERANCE* of POINT."
-  (find-if (lambda (e) (<= (%entity-point-distance host e point) *pick-tolerance*))
-           (%selectable-entities host)))
+  "The newest entity whose outline passes within the pick tolerance of POINT.
+The tolerance is the document's CADOR-PICK-TOLERANCE when a shell has set one
+(PICKBOX pixels scaled to drawing units for the current view), else the exact
+*PICK-TOLERANCE* -- so a human GUI click within a pixel pickbox hits, while a
+driven/headless pick (no shell) keeps the exact on-the-object behaviour."
+  (let ((tolerance (or (cador-pick-tolerance host) *pick-tolerance*)))
+    (find-if (lambda (e) (<= (%entity-point-distance host e point) tolerance))
+             (%selectable-entities host))))
 
 (defun %window-selection (host p1 p2 crossing)
   (remove-if-not (lambda (e)

@@ -599,4 +599,10 @@ typed point. Returns (ENAME POINT) or NIL; RETURN gives NIL."
                        (read-prompt-line host)))
                (point (and (stringp line) (parse-coordinate-list line)))
                (entity (and point (%pick-entity host (%xy point)))))
-          (and entity (result entity point))))))
+          (cond (entity (result entity point))
+                ;; A click that hit nothing clears the pick-first selection and
+                ;; its grips -- an empty-space click deselects, as the vendors
+                ;; do (MINOR 1: a missed pick used to leave the previous pick's
+                ;; grips drawn). A RETURN (no point) leaves the selection alone.
+                (point (setf (cador-last-pick host) nil) nil)
+                (t nil))))))
