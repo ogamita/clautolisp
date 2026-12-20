@@ -1,0 +1,36 @@
+# cadgui headless self-test golden results -- cadgui-gui-nonregression-harness.
+#
+# The authoritative list of the cadgui shell's HEADLESS (offscreen) self-tests
+# and their expected outcome. run-cadgui-selftests.py runs each one and compares
+# the actual outcome to the EXPECTED column: a FAIL, or a test that is in this
+# file but did not run (or vice versa), is a regression -- a diff, not a
+# judgement call.
+#
+# Each test is driven as: CADGUI_MDI_<NAME>=1 QT_QPA_PLATFORM=offscreen
+# cadgui-shell --mdi <grab-prefix>  (equivalently: cadgui-shell --selftest <name>
+# on a binary built since clautolisp 2.5.158). The shell prints a line ending in
+# "=> PASS" or "=> FAIL" and exits 0 / non-zero; the runner uses both.
+#
+# These cover the engine / draw / open-close / selection / option / quit PATHS.
+# The on-screen APPEARANCE rows (crosshair + ghost preview G, grip glyphs N/O)
+# and the full interactive crash-1 timing (X) cannot be verified offscreen; they
+# live in cadgui-live-checklist.md for a screen-capable agent or a human.
+#
+# Format (whitespace-separated, '#' comments):  <name>  <expected>  <matrix-row>  <description>
+#
+# name         expected  row  description
+boxsel         PASS      L    window/crossing box selection selects the enclosed set, nothing spurious
+lasso          PASS      M    WP/CP lasso gesture selects the enclosed set
+selall         PASS      -    SELECT all / select-all path builds the expected pickset
+openclose      PASS      I/J  Ctrl+N opens a third document, Ctrl+W closes it; A/B untouched
+repeat         PASS      X    a second LINE in doc B does not crash (crash-1 engine regression)
+grip           PASS      N/O  a grip edit moves the picked endpoint to the dragged point
+osnap          PASS      -    a click near an object-snap candidate snaps to it
+dyninput       PASS      -    the dynamic-input box receives the command's request per document
+lineopts       PASS      -    LINE Undo/Close options take effect
+circleopts     PASS      -    CIRCLE 2P/3P/Diameter options build the right circle
+dashline       PASS      -    a dash-projected (_-command) line draws
+quit           PASS      -    typing (quit) on a document thread does not kill the app
+quitcmd        PASS      -    the QUIT/EXIT command requests a clean exit
+quitdialog     PASS      -    a bare QUIT with unsaved changes raises the save dialog
+quitsave       PASS      -    QUIT _Yes writes the drawing before exiting

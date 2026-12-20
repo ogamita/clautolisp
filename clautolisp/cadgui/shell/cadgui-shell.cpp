@@ -3681,6 +3681,18 @@ int main(int argc, char **argv) {
             mode = a; file = argv[++i];
         } else if (a == "--mdi") {               // live multi-window; PREFIX => headless grab
             mode = a; if (i + 1 < argc) file = argv[++i];
+        } else if (a == "--selftest" && i + 1 < argc) {
+            // Named single-process self-test entry: --selftest NAME is the clean
+            // alias for the env-gated mode CADGUI_MDI_<NAME>, run on the headless
+            // --mdi path (a non-empty grab prefix => offscreen). The
+            // run-cadgui-selftests runner script drives one per subprocess and
+            // aggregates (cadgui-gui-nonregression-harness). The env vars stay as
+            // aliases. Uppercase the name without <cctype> for portability.
+            std::string name = argv[++i], var = "CADGUI_MDI_";
+            for (char c : name) var += (c >= 'a' && c <= 'z') ? (char)(c - 32) : c;
+            qputenv(var.c_str(), QByteArrayLiteral("1"));
+            mode = "--mdi";
+            if (file.empty()) file = "selftest";   // non-empty prefix => headless
         }
     }
     const bool offscreen = (mode == "--render" || mode == "--demo" || mode == "--mdidemo");

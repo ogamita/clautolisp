@@ -1,0 +1,53 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui headless self-test suite: per-OS CI integration
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: deferred-cadgui-gui-nonregression-harness
+#+TARGET: release 3.0
+#+BRANCH: qt6-gui
+#+DATE: 2026-12-20
+#+PARENT: cadgui-release-3.0-epic
+
+* Context
+
+[[deferred-cadgui-gui-nonregression-harness]] delivered the portable headless
+self-test harness (clautolisp 2.5.158): the runner
+=clautolisp/cadgui/shell/run-cadgui-selftests.py=, the golden file
+=cadgui-selftests.golden= (15 tests), the =--selftest NAME= shell alias, and the
+live checklist. The runner was validated end to end on Linux against the
+prebuilt shell (all 15 PASS; regression/unknown/missing-shell exit codes 1/2/3).
+
+Its acceptance criterion 4 -- *a per-OS CI job that builds the shell and runs the
+headless suite, gating on the aggregate exit and uploading grab PNGs* -- was
+explicitly "may land after the script" and is this follow-up.
+
+* Scope
+
+- A CI job that builds the cadgui shell (ECL + Qt 6) and runs
+  =python3 run-cadgui-selftests.py --all= under =QT_QPA_PLATFORM=offscreen=,
+  gating on its exit code, uploading the grab PNGs as artifacts.
+- The cadgui GUI build is NOT in the current CI image: it needs the ECL + Qt6
+  toolchain (the shell's =build.sh= / =build-cadgui-lib.sh=; Windows via the
+  MSYS2/MinGW Qt 6.12 on pfenny). Either extend the CI image (docker/Dockerfile
+  + the pre-warm anchor list) or add a dedicated lane on a runner that has Qt.
+- Per OS: Linux (poseidon, offscreen; Xvfb later for the live rows), macOS
+  (thalassa), Windows (the MSYS2/MinGW runner). Follow the CI rules in AGENTS.md:
+  GitLab is authoritative, mirror only the common Linux lane to GitHub, keep the
+  ASCII commit-message and the Windows-PowerShell constraints.
+
+* Acceptance criteria
+
+- [ ] A Linux CI lane builds the shell and runs the headless suite offscreen,
+      gating on the aggregate exit, PNGs uploaded as artifacts.
+- [ ] macOS and Windows lanes do the same on their native runners.
+- [ ] A real-display (Xvfb) experiment captures the live rows (G/N/O) as
+      screenshots, or they stay on the manual checklist with that noted.
+
+* References
+
+- Harness: =clautolisp/cadgui/shell/run-cadgui-selftests.py=,
+  =cadgui-selftests.golden=, =cadgui-live-checklist.md=.
+- CI patterns: AGENTS.md "CI" sections; the cadgui build scripts under
+  =clautolisp/cadgui/shell/=; [[bocl-ci-cross-env]].
+- [[deferred-cadgui-gui-nonregression-harness]] (the parent that built the suite).

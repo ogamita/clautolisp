@@ -1,0 +1,93 @@
+# cadgui live (on-screen) non-regression checklist
+
+Part of **cadgui-gui-nonregression-harness**. The headless self-tests
+(`run-cadgui-selftests.py`, golden in `cadgui-selftests.golden`) cover every
+engine / draw / open-close / selection / option / quit **path** offscreen. What
+they cannot check is **on-screen appearance** and **real interactive timing** --
+a true cursor, compositor and repaint. Those are the rows below.
+
+This list is **portable**: it is written for Linux, macOS and Windows, not for
+one machine. Run it with a screen-capable agent (Claude Desktop computer-use /
+Claude-in-Chrome is not applicable -- this is a native app) or a human. It
+replaces the thalassa/macOS-only prose of the earlier `clautolisp/test/cadgui-mdi-debug.md`.
+
+## Build and launch (per platform)
+
+Build the shell, then launch the live multi-window app (no grab prefix => a real
+display):
+
+- **Linux**: `cd clautolisp/cadgui/shell && CADGUI_USE_LIB=1 bash build.sh`,
+  then `./cadgui-shell --mdi` on an X11/Wayland session. (A real display is
+  required; `QT_QPA_PLATFORM=offscreen` is for the headless suite only. Xvfb
+  gives a true cursor/compositor if no physical display is available and is the
+  intended path for a future screenshot-capturing CI.)
+- **macOS**: build the same way; `./cadgui-shell --mdi` from Terminal on a
+  logged-in desktop session.
+- **Windows** (MSYS2/MinGW, Qt 6.12 on `pfenny`): build per `run-windows.sh`,
+  then `cadgui-shell.exe --mdi` from a desktop session. Take the CAD slot lock
+  first (`C:\msys64\tmp\creneau-cao.txt`) if sharing the machine.
+
+Two document windows (doc A, doc B) and a trace console open. Watch the trace
+console AND the canvas.
+
+## Rows (G, N, O, X -- the live-only matrix rows)
+
+For each: perform the action, record PASS/FAIL and a screenshot. "Expected" is
+the same on all three platforms; note any platform difference in font/AA only.
+
+### G -- getpoint crosshair + ghost preview
+1. In doc A's command line type: `(command "LINE" (getpoint) (getpoint))` and Enter.
+2. Move the cursor over doc A's canvas **without clicking**.
+   - **Expected**: a dashed **crosshair** tracks the cursor and the prompt reads
+     the command's own text (e.g. "Specify first point:" / after the first click
+     "Specify next point:") -- not the generic fallback.
+3. Click once, then move again.
+   - **Expected**: a **ghost rubber-band** segment (B1 engine-park preview) grows
+     from the first point to the cursor.
+4. Click a second point.
+   - **Expected**: the segment commits to a solid line; crosshair and ghost
+     vanish when the command completes.
+
+### N -- selection grips (B3a)
+1. With a line and a circle drawn, click a line in empty command state (pick-first).
+   - **Expected**: small **square** grips at the line's endpoints and midpoint;
+     a **diamond**/square at the circle's centre and quadrant radius grips. The
+     grips are crisp and correctly placed on the geometry.
+2. Click empty space.
+   - **Expected**: the grips clear (no stale grips -- see the pickbox/selection
+     polish work, cadgui-entsel-pickbox-and-selection-polish MINOR 1).
+
+### O -- polyline midpoint grips + drag (B3b)
+1. Draw an open polyline of 3+ segments; select it.
+   - **Expected**: **square** grips at each vertex and a **triangle** grip at
+     each segment midpoint (plus the wrap edge's midpoint if the polyline is
+     closed).
+2. Drag a vertex grip.
+   - **Expected**: the two incident segments follow the dragged vertex live; on
+     release the polyline is updated. No flicker or stray geometry.
+
+### X -- crash-1 interactive regression (plain drawing)
+The headless `repeat` self-test proves the engine PATH; this confirms the real
+**interactive click timing** that first exposed the crash.
+1. Draw a line in doc A (two clicks).
+2. Draw a line in doc B (two clicks).
+3. Draw **a second line in doc B** (two more clicks).
+   - **Expected**: all lines draw; the app does **not** die with "invalid or
+     protected memory" or an endless "Jumping to the outermost toplevel prompt".
+   - Background: the original crash was macOS-specific (ECL document-thread C
+     stack: 512 KB pthread vs 8 MB RLIMIT_STACK), fixed in clautolisp 2.5.18.
+     Re-run this row on macOS after any change to the document-thread launch or
+     the ECL version.
+
+## Trace-console follow (MINOR 2)
+While a long command streams lines to the trace console, scroll up by hand, then
+scroll back to the bottom.
+- **Expected**: the console follows the tail while the view is at the bottom,
+  stops following when you scroll up, and **resumes** following when you scroll
+  back down (cadgui-entsel-pickbox-and-selection-polish MINOR 2).
+
+## Reporting
+Record, per platform: a PASS/FAIL per row, a screenshot of G/N/O, and the OS +
+Qt version. A FAIL on any row, or a visible difference from the Expected text
+(beyond font/anti-aliasing), is a regression to file as an issue linked to
+cadgui-gui-nonregression-harness.

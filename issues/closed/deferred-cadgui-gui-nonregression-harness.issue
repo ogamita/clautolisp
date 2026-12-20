@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: cadgui GUI non-regression harness — one cross-platform script to validate the live app on Linux/macOS/Windows, CI-integrable
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: feature
 #+DEPENDS: cadgui-2-qt6-gui-host cadgui-interactive-ux-pass1
@@ -102,14 +102,55 @@ Notes already established:
 
 * Acceptance criteria
 
-- [ ] A single documented entry point runs every headless self-test and reports
+- [X] A single documented entry point runs every headless self-test and reports
       machine-readable PASS/FAIL with a nonzero aggregate exit on any failure.
-- [ ] One runner script produces the same result on Linux, macOS and Windows
+- [X] One runner script produces the same result on Linux, macOS and Windows
       builds (offscreen), with recorded golden expected results checked in.
-- [ ] The live-only rows (G, N, O; full crash-1 X) are captured in a portable
+- [X] The live-only rows (G, N, O; full crash-1 X) are captured in a portable
       scripted checklist that is not thalassa/macOS-specific.
 - [ ] A per-OS CI job builds + runs the headless suite and gates on its exit
       code, with grab PNGs uploaded as artifacts. (May land after the script.)
+      -> deferred to [[deferred-cadgui-selftest-ci]].
+
+* Resolution (clautolisp 2.5.158)
+
+Delivered the portable headless harness; the CI lane is the one deferred tail.
+
+- =clautolisp/cadgui/shell/run-cadgui-selftests.py= -- the single documented
+  entry point. Portable Python 3 (no shell-isms, os-agnostic paths). Drives each
+  self-test as one subprocess through the universal env-var + =--mdi <prefix>=
+  path (works on every build), sets =QT_QPA_PLATFORM=offscreen=, decides
+  PASS/FAIL from BOTH the shell's "=> PASS/FAIL" line AND its exit code, compares
+  to the golden EXPECTED, prints one machine-readable
+  =SELFTEST <name> PASS|FAIL (...)= line per test and a =SELFTEST-SUMMARY=, and
+  returns a nonzero aggregate exit on any regression. =--all= / =NAME ...= /
+  =--list= / =--shell= / =--golden= / =--timeout= / =--use-selftest-flag= /
+  =--out= / =-v=.
+- =clautolisp/cadgui/shell/cadgui-selftests.golden= -- the recorded golden: the
+  15 headless self-tests (boxsel lasso selall openclose repeat grip osnap
+  dyninput lineopts circleopts dashline quit quitcmd quitdialog quitsave), each
+  with its EXPECTED outcome and matrix row. A FAIL, a missing test, or an unknown
+  name is a diff.
+- =cadgui-shell.cpp= -- a small, portable =--selftest NAME= alias (qputenv of
+  =CADGUI_MDI_<NAME>= on the headless =--mdi= path) so the single-process named
+  entry is clean on a rebuilt binary; the env vars stay as aliases.
+- =clautolisp/cadgui/shell/cadgui-live-checklist.md= -- the live-only rows
+  (G crosshair+ghost, N/O grips, X interactive crash-1, trace-console follow),
+  generalised off the thalassa/macOS-only =clautolisp/test/cadgui-mdi-debug.md=
+  to Linux/macOS/Windows with per-platform build+launch.
+
+Validated on Linux against the prebuilt shell: all 15 self-tests PASS through
+the runner; the gate's error paths verified -- a forced FAIL gives aggregate
+exit 1 and SELFTEST-SUMMARY "1 regression(s)", an unknown name exits 2, a
+missing shell exits 3. macOS/Windows: the runner is OS-agnostic and the golden
+is checked in; running it there is part of [[deferred-cadgui-selftest-ci]].
+
+Deferred to [[deferred-cadgui-selftest-ci]]: the per-OS CI job (the cadgui GUI
+build needs the ECL+Qt6 toolchain, not in the current CI image) and the Xvfb
+screenshot experiment for the live rows.
+
+No RELEASE_NOTES / user-manual entry: cadgui is not a shipped program yet
+(release-3.0 epic); this is developer test tooling.
 
 * References
 
