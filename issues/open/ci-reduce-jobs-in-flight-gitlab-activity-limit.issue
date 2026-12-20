@@ -1,0 +1,99 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: ci-reduce-jobs-in-flight-gitlab-activity-limit -- cut jobs-in-flight so gitlab.com stops rejecting pipelines
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: ci-infra
+
+* Symptom
+
+gitlab.com "sometimes" rejects clautolisp pipelines. The rejected pipelines
+show up as =status=failed= with *zero jobs* and =yaml_errors=null=, created and
+"failed" in the same instant (e.g. pipelines 3212209264 on master,
+3217988532/3212220996/3212206302 on MRs, 2026-12-17/18). GraphQL
+=project.pipeline.failureReason= on these is:
+
+  "The pipeline job activity limit was exceeded."   (jobs.count = 0)
+
+Normal test failures (e.g. =test:alfe:spec-coverage= on MR 608) are unrelated
+and are not what this issue is about.
+
+* Root cause (NOT runner tagging)
+
+Runner tagging was audited and is already correct: =.gitlab-ci.yml= sets
+=default: tags: [linux, amd64, docker]= (every job lands on the poseidon group
+runner), per-job overrides cover arm64/arm32/windows/macos, and instance
+(shared) runners are disabled for the project. So jobs do NOT fall back to
+shared runners and this is NOT a CI-minutes/quota problem.
+
+The real cap is the gitlab.com *Free* tier limit on the number of jobs in
+ACTIVE pipelines per namespace: *500*. (Per-pipeline cap is also 500; Premium
+20000/1500, Ultimate 60000/2000.) clautolisp pipelines are large; when several
+are active at once (multiple MRs + master + scheduled) the ogamita namespace's
+active-job total crosses 500 and gitlab.com refuses to CREATE the next
+pipeline -- hence 0 jobs. "Sometimes" == whenever enough pipelines stack up.
+Note the limit is namespace-wide, so other ogamita projects' active jobs count
+too; trimming clautolisp's footprint helps the whole group.
+
+* Alternatives considered
+
+1. GitLab Open Source Program -- clautolisp is public; the program grants
+   Ultimate for free to eligible FOSS projects, raising active-jobs 500 ->
+   60000. Zero infra. Kept as a parallel/epsilon-cost track (eligibility +
+   application), not blocking this issue.
+2. *Reduce jobs-in-flight* (THIS ISSUE, chosen for now) -- make superseded
+   pipelines auto-cancel and keep routine pipelines small, so the namespace
+   rarely approaches 500 active jobs. Pure .gitlab-ci.yml + one project
+   setting; no new infrastructure.
+3. Self-host GitLab CE in Docker at gitlab.ogamita.com -- self-managed has no
+   such namespace cap. Heavier (a container + one vhost via the existing
+   HAProxy/Apache; reboot-safe on poseidon, 109 GiB RAM free). Kept as the
+   fallback if (1) and (2) prove insufficient. Rationale + port plan recorded
+   in ~/admin/admin.org and the memory note "poseidon security updates"/CI.
+
+Decision (2026-12-20): do option 2 now; keep 1 and 3 as noted fallbacks.
+
+* Tasks (option 2)
+
+- [ ] Global interruptibility: set =interruptible: true= in the top-level
+      =default:= (today only ~4 scattered uses + the native child's own
+      default). This lets GitLab cancel an older pipeline's still-running jobs
+      when a newer commit arrives on the same ref.
+- [ ] Protect jobs that must NOT be cancelled mid-run: set
+      =interruptible: false= on deploy/release/collect jobs
+      (=collect:release=, =deploy:documentation=, =pages=, =release:*=) so a
+      new push cannot abort an in-progress publish/release.
+- [ ] Declarative auto-cancel in =.gitlab-ci.yml= (preferred over the UI
+      toggle):
+        workflow:
+          auto_cancel:
+            on_new_commit: interruptible
+      Consider also =on_job_failure: all= (fail-fast: cancel the rest of a
+      pipeline once a job fails) to shed active jobs sooner. Evaluate against
+      the desire to see all failures at once before enabling.
+- [ ] Belt-and-braces: also enable project Settings -> CI/CD -> General
+      pipelines -> "Auto-cancel redundant pipelines" (covers refs/paths the
+      YAML key may not).
+- [ ] Shrink routine pipelines: audit that heavy/rare jobs (benchmarks,
+      releases, cross-arch qemu, CAD probes) are gated by =rules:= to
+      schedule/release only and do not expand on every MR push. Most already
+      are (see .on-release-* and .rules-*). Close the gaps.
+- [ ] Confirm no duplicate pipelines per push (branch pipeline + MR pipeline
+      for the same SHA). The =workflow:rules= already filter; verify MRs do
+      not also spawn branch pipelines that double the active-job count.
+
+* Verification
+
+- [ ] Push 2-3 MRs in quick succession, then push a new commit to one: its
+      previous pipeline's interruptible jobs should auto-cancel.
+- [ ] Over a busy window, confirm no new pipelines with
+      failureReason "The pipeline job activity limit was exceeded." Query:
+        curl -fsS https://gitlab.com/api/graphql -H 'Content-Type: application/json' \
+          -d '{"query":"{project(fullPath:\"ogamita/clautolisp\"){pipelines(status:FAILED first:20){nodes{iid failureReason jobs{count}}}}}"}'
+      (a rejected pipeline is the 0-job / that-failureReason row).
+
+* References
+
+- gitlab.com tier limits (active jobs 500 on Free): https://docs.gitlab.com/user/gitlab_com
+- GitLab application limits: https://docs.gitlab.com/administration/instance_limits
+- interruptible / workflow:auto_cancel: https://docs.gitlab.com/ci/yaml/#interruptible
+- job_activity_limit_exceeded for OSS: https://gitlab.com/gitlab-org/gitlab/-/issues/240895
