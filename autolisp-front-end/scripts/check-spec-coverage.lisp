@@ -33,6 +33,8 @@
   ;; backend-cad-common depends on babel (codepage transcode). ASDF does
   ;; not auto-install transitive quicklisp deps, so quickload it here.
   (funcall (find-symbol "QUICKLOAD" :ql) "babel" :silent t)
+  ;; the builtins' regular expressions (deferred-acet-regex)
+  (funcall (find-symbol "QUICKLOAD" :ql) "cl-ppcre" :silent t)
   (funcall (find-symbol "QUICKLOAD" :ql) "cffi" :silent t)
   ;; backend-clautolisp depends on the clautolisp program (its debugger run
   ;; machinery), which brings usocket (the aldb TCP listener).

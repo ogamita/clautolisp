@@ -31,6 +31,10 @@
 (require :asdf)
 (let ((ql (merge-pathnames #P"quicklisp/setup.lisp" (user-homedir-pathname))))
   (when (probe-file ql) (load ql)))
+;; cl-ppcre (the builtins' patterns, deferred-acet-regex): quickloaded, so
+;; a Quicklisp without it fetches it
+(when (find-package "QL")
+  (funcall (find-symbol "QUICKLOAD" "QL") "cl-ppcre" :silent t))
 
 ;;; The system has to be LOADED before the sources can be read: a form
 ;;; like `internal::dynamic-frame-bindings' is unreadable until the
