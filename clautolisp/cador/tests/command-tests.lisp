@@ -1458,6 +1458,80 @@ default value DEFAULT at the origin). Returns nothing useful."
     (is (null (clautolisp.autolisp-host:host-entsel mock nil)))
     (is (null (clautolisp.cador:cador-last-pick mock)))))
 
+;;; CIRCLE Ttr / Ttt tangency (deferred-cadgui-circle-tangent-geometry): the pure
+;;; solver, then the engine commands that select + solve + draw.
+
+(test circle-ttr-two-lines-picks-the-quadrant
+  ;; A circle of radius 2 tangent to the x-axis and the y-axis sits at one of
+  ;; (+/-2, +/-2); the pick points (one on each line) choose the quadrant.
+  (let ((t1 (list :line 0d0 0d0 10d0 0d0 5d0 0d0))     ; x-axis, picked at (5,0)
+        (t2 (list :line 0d0 0d0 0d0 10d0 0d0 5d0)))    ; y-axis, picked at (0,5)
+    (let ((c (clautolisp.cador::circle-ttr t1 t2 2d0)))
+      (is (not (null c)))
+      (is (< (abs (- 2d0 (first c))) 1d-6))            ; first quadrant
+      (is (< (abs (- 2d0 (second c))) 1d-6)))
+    ;; pick the fourth quadrant on the y-axis -> (2,-2)
+    (let ((c (clautolisp.cador::circle-ttr
+              t1 (list :line 0d0 0d0 0d0 10d0 0d0 -5d0) 2d0)))
+      (is (< (abs (- 2d0 (first c))) 1d-6))
+      (is (< (abs (- -2d0 (second c))) 1d-6)))))
+
+(test circle-ttr-line-and-circle-is-tangent-to-both
+  ;; The solved centre lies at the radius from the line and at R+/-radius from
+  ;; the circle's centre -- i.e. the circle is genuinely tangent to both.
+  (let* ((t1 (list :line -10d0 0d0 10d0 0d0 0d0 1d0))  ; x-axis, pick above it
+         (t2 (list :circle 0d0 4d0 1d0 0d0 3d0))        ; circle, pick toward the axis
+         (c (clautolisp.cador::circle-ttr t1 t2 2d0)))
+    (is (not (null c)))
+    (is (< (abs (- 2d0 (abs (second c)))) 1d-6))        ; |y| = radius -> tangent to the axis
+    (let ((d (sqrt (+ (* (first c) (first c))
+                      (* (- (second c) 4d0) (- (second c) 4d0))))))
+      (is (or (< (abs (- d 3d0)) 1d-6)                  ; external (R+radius)
+              (< (abs (- d 1d0)) 1d-6))))))             ; internal (|R-radius|)
+
+(test circle-ttt-three-lines-is-the-incircle
+  ;; Three lines of the right triangle (0,0)-(6,0)-(0,6): picks inside each side
+  ;; select the incircle, centre (r,r), r = 6 - 3*sqrt 2.
+  (let* ((r  (- 6d0 (* 3d0 (sqrt 2d0))))
+         (t1 (list :line 0d0 0d0 6d0 0d0 3d0 0d0))      ; x-axis
+         (t2 (list :line 0d0 0d0 0d0 6d0 0d0 3d0))      ; y-axis
+         (t3 (list :line 6d0 0d0 0d0 6d0 3d0 3d0))      ; hypotenuse x+y=6
+         (sol (clautolisp.cador::circle-ttt-lines t1 t2 t3)))
+    (is (not (null sol)))
+    (is (< (abs (- r (cdr sol))) 1d-6))                 ; inradius
+    (is (< (abs (- r (first (car sol)))) 1d-6))
+    (is (< (abs (- r (second (car sol)))) 1d-6))))
+
+(test command-circle-ttr-draws-the-tangent-circle
+  ;; The CLAL-CIRCLE-TTR engine command: select two lines (by a point on each),
+  ;; read a radius, draw the tangent circle -- the path the cadgui CIRCLE Ttr
+  ;; keyword drives.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "0,10" ""))
+    (clautolisp.autolisp-host:host-command mock '("._clal-circle-ttr" "5,0" "0,5" "2"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "CIRCLE" (autolisp-string-value (%ct-group data 0))))
+      (let ((c (%ct-group data 10)))
+        (is (< (abs (- 2.0d0 (first c))) 1d-6))
+        (is (< (abs (- 2.0d0 (second c))) 1d-6)))
+      (is (< (abs (- 2.0d0 (%ct-group data 40))) 1d-6)))))
+
+(test command-circle-ttt-draws-the-inscribed-circle
+  ;; CLAL-CIRCLE-TTT: three lines, no radius, the inscribed circle.
+  (let ((mock (make-cador))
+        (r (- 6d0 (* 3d0 (sqrt 2d0)))))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "6,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "0,6" ""))
+    (clautolisp.autolisp-host:host-command mock '("._line" "6,0" "0,6" ""))
+    (clautolisp.autolisp-host:host-command mock '("._clal-circle-ttt" "3,0" "0,3" "3,3"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "CIRCLE" (autolisp-string-value (%ct-group data 0))))
+      (is (< (abs (- r (%ct-group data 40))) 1d-6))
+      (let ((c (%ct-group data 10)))
+        (is (< (abs (- r (first c))) 1d-6))
+        (is (< (abs (- r (second c))) 1d-6))))))
+
 (test command-gripedit-centre-grip-uses-the-current-pick
   ;; A circle's centre is a :MOVE grip that does NOT lie on the outline, so a
   ;; coordinate pick at the centre finds no entity -- the last-pick fallback uses

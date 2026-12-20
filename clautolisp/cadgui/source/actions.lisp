@@ -208,10 +208,12 @@ rubber-bands a ghost line from it to the cursor (cadgui-interactive-ux-pass1 B1)
 (defparameter +cadgui-draw-circle-command+
   "(progn
      (setq *cadgui-preview* nil)
-     (initget \"2P 3P\")
-     (setq cadgui-ci-c (getpoint \"Specify center point or [2P/3P]: \"))
+     (initget \"2P 3P Ttr Ttt\")
+     (setq cadgui-ci-c (getpoint \"Specify center point or [2P/3P/Ttr/Ttt]: \"))
      (cond
        ((null cadgui-ci-c) nil)
+       ((= cadgui-ci-c \"Ttr\") (command \"CLAL-CIRCLE-TTR\"))
+       ((= cadgui-ci-c \"Ttt\") (command \"CLAL-CIRCLE-TTT\"))
        ((= cadgui-ci-c \"2P\")
         (setq cadgui-ci-p1 (getpoint \"Specify first end of circle diameter: \"))
         (if cadgui-ci-p1
@@ -284,9 +286,14 @@ keyword string:
                     perpendicular-bisector intersection; collinear points, den = 0, draw
                     nothing).
 
-Each path ends in (command \"CIRCLE\" CENTRE RADIUS), the engine's centre+radius form, so
-no new engine command is needed. Ttr (tangent-tangent-radius) and Ttt need entity
-selection and tangency solving and are deferred (deferred-cadgui-line-chain-options).")
+The 2P/3P/Diameter/centre paths end in (command \"CIRCLE\" CENTRE RADIUS), the engine's
+centre+radius form. Ttr (tangent-tangent-radius) and Ttt (tangent-tangent-tangent) are a
+different KIND of construction -- they SELECT objects and solve a tangency constraint,
+which this point-reading form cannot express -- so they dispatch to the engine commands
+CLAL-CIRCLE-TTR / CLAL-CIRCLE-TTT (command-tangent.lisp), which do the selection, solve
+(the solution nearest the pick points), and draw. This increment solves Ttr for
+lines/circles and Ttt for three lines; curved-object Ttt is deferred
+(deferred-cadgui-circle-tangent-curved).")
 (defparameter +cadgui-draw-lines-command+
   "(progn
      (setq *cadgui-preview* nil)

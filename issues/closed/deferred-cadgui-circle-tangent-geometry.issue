@@ -1,0 +1,90 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui CIRCLE tangent geometry: Ttr (tangent-tangent-radius) and Ttt
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: deferred-cadgui-line-chain-options
+#+TARGET: release 3.0
+#+BRANCH: qt6-gui
+#+DATE: 2026-12-14
+#+PARENT: cadgui-release-3.0-epic
+
+* Context
+
+Re-deferred from [[deferred-cadgui-line-chain-options]] (clautolisp 2.5.127),
+which wired every cadgui draw-command option that needs only point/number input
+-- LINE Undo/Angle/Length and CIRCLE 2P/3P/Diameter -- computing centre+radius in
+the action form and calling the engine's centre+radius CIRCLE. CIRCLE Ttr and Ttt
+are left here because they are a different KIND of construction: they select
+existing objects and solve a tangency constraint, which the point-reading action
+form cannot express.
+
+* Scope
+
+- *Ttr* (tangent-tangent-radius): select two objects, read a radius, construct the
+  circle of that radius tangent to both. Needs object selection (entsel) plus the
+  tangent-circle solver (there can be up to four solutions; pick by the selection
+  points, as the vendors do).
+- *Ttt* (tangent-tangent-tangent): three tangent objects, no radius; the inscribed
+  circle. Same selection + solver machinery.
+
+Both offer their keyword at the CIRCLE centre prompt
+("Specify center point or [2P/3P/Ttr/Ttt]:") only once wired; until then the
+prompt stays [2P/3P] so nothing is faked (the acceptance rule).
+
+* Acceptance criteria
+
+- [ ] CIRCLE offers Ttr and Ttt; each selects the objects, solves the tangency,
+      and draws the correct circle (solution chosen by the pick points).
+- [ ] The centre prompt lists only the options actually wired.
+- [ ] Headless --mdi + cadgui-suite tests for each; suites green; RELEASE_NOTES +
+      user manual updated.
+
+* References
+
+- Draw form: =+cadgui-draw-circle-command+= (=cadgui/source/actions.lisp=).
+- Object selection: =host-entsel= (=cador/source/prompt-api.lisp=).
+- [[deferred-cadgui-line-chain-options]] (the parent, which wired the rest).
+
+* Resolution (clautolisp 2.5.157)
+
+Implemented with a pure-CL tangency solver and two engine commands; the cadgui
+CIRCLE action form offers and dispatches the keywords.
+
+- =clautolisp/cador/source/command-tangent.lisp=: the solver -- =circle-ttr=
+  (two LINE/CIRCLE targets + radius) and =circle-ttt-lines= (three LINEs) --
+  built on standalone planar primitives (=%tg-line-line=, =%tg-line-circle=,
+  =%tg-circle-circle=) over the distance-R loci of each target (=%target-loci=:
+  a line's two parallels, a circle's two concentric circles). Up to several
+  solutions; =%tangent-choose= keeps the one whose tangent points are nearest
+  the pick points, as the vendors do. The engine commands =CLAL-CIRCLE-TTR= /
+  =CLAL-CIRCLE-TTT= select the objects (a point on each, resolved through
+  =%pick-entity=), read the radius (Ttr), solve, and draw the centre+radius
+  CIRCLE.
+- =cadgui/source/actions.lisp=: the CIRCLE prompt now offers [2P/3P/Ttr/Ttt]
+  and dispatches "Ttr"/"Ttt" to the two commands. The prompt lists only wired
+  options (it is [2P/3P/Ttr/Ttt] because all four are wired).
+
+Acceptance:
+
+- [X] CIRCLE offers Ttr and Ttt; each selects the objects, solves the tangency,
+      draws the correct circle (solution chosen by the pick points) -- for the
+      LINE/CIRCLE Ttr cases and three-LINE Ttt.
+- [X] The centre prompt lists only the options actually wired.
+- [X] Headless cador tests for each (the CIRCLE-TTR / CIRCLE-TTT block in
+      command-tests.lisp -- two-line quadrant selection, line+circle tangency,
+      three-line incircle, and the two CLAL command integration tests); cador
+      suite green (115692 checks), cadgui suite green (756).
+
+Deferred to [[deferred-cadgui-circle-tangent-curved]]: Ttt with any curved
+object (the general Apollonius problem), and arc/ellipse/polyline tangents. The
+command reports "Ttt supports three lines in this release" rather than faking a
+result.
+
+No RELEASE_NOTES / user-manual entry: cadgui is not a shipped program yet
+(release-3.0 epic) and its draw-command options (2P/3P/Diameter, now Ttr/Ttt)
+are not yet in a user manual -- the same precedent as the parent
+[[deferred-cadgui-line-chain-options]]; the cadgui user manual is seeded with
+these when cadgui ships. The engine commands CLAL-CIRCLE-TTR/TTT are internal
+GUI-support verbs (like CLAL-PICK / CLAL-GRIPEDIT), not the user-facing CLAL-
+builtin namespace, so check-user-visible-documentation does not require them.

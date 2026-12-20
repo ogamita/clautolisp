@@ -1,0 +1,54 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui CIRCLE tangent: curved-object cases (Ttt with circles/arcs, arc tangents)
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: deferred-cadgui-circle-tangent-geometry
+#+TARGET: release 3.0
+#+BRANCH: qt6-gui
+#+DATE: 2026-12-20
+#+PARENT: cadgui-release-3.0-epic
+
+* Context
+
+[[deferred-cadgui-circle-tangent-geometry]] wired CIRCLE Ttr and Ttt (clautolisp
+2.5.157) with a pure-CL tangency solver (=command-tangent.lisp=) and the engine
+commands =CLAL-CIRCLE-TTR= / =CLAL-CIRCLE-TTT=, chosen so the solution nearest
+the pick points wins. That increment solves the common, closed-form cases:
+
+- Ttr: two targets each a LINE or a CIRCLE (parallel-offset / concentric loci
+  intersected -- =%target-loci= + =%tg-line-line= / =%tg-line-circle= /
+  =%tg-circle-circle=).
+- Ttt: three LINEs (the tritangent circles of the triangle they form).
+
+* Scope (what is left)
+
+- *Ttt with any curved object* (a circle or an arc among the three tangents):
+  the general Apollonius problem (PPC, PCC, CCC, and the line/circle mixes). The
+  current =circle-ttt-lines= returns NIL and the command prints "Ttt supports
+  three lines in this release."
+- *Arc / ellipse / polyline tangents* for both Ttr and Ttt: an arc is tangent
+  along its underlying circle, but the tangent point must lie on the arc's SWEEP
+  (and a polyline on the selected span); =%tangent-target= returns NIL for these
+  kinds today, so the command draws nothing.
+- *Pick-side refinement*: the solver picks by nearest tangent point to the pick
+  points, which matches the vendors for the common cases; verify against
+  AutoCAD/BricsCAD for the ambiguous near-symmetric configurations and refine if
+  they differ (record per the dialect-divergence taxonomy if so).
+
+* Acceptance criteria
+
+- [ ] Ttr accepts arcs (tangent point constrained to the sweep); a pick that has
+      no on-sweep tangent is reported, not faked.
+- [ ] Ttt solves the mixed line/circle Apollonius cases, solution by pick points.
+- [ ] Headless cador tests for each new case; suites green.
+
+* References
+
+- Solver + commands: =clautolisp/cador/source/command-tangent.lisp=.
+- Tests: =clautolisp/cador/tests/command-tests.lisp= (the CIRCLE-TTR / CIRCLE-TTT
+  block).
+- Intersection primitives already in the tree: =clautolisp/cador/source/intersect.lisp=
+  (=%iw-line-circle=, =%iw-circle-circle=, the ellipse conic code).
+- [[deferred-cadgui-circle-tangent-geometry]] (the parent that wired the
+  line/circle cases).
