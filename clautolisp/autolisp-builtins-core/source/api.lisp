@@ -13610,10 +13610,10 @@ issues/open/deferred-stubbed-functions.issue § ALERT."
 ;;; Measured 2026-12-18 in GUI AutoCAD 2022 (fr, Express Tools loaded:
 ;;; ACET-STR-FIND is an EXRXSUBR) and GUI BricsCAD V25.2, which has them too
 ;;; (probes/sunset/probe-gui-b10-b11.lsp, results/gui-b10-b11-*.txt). Both
-;;; agree but where noted. Matching is literal: the REGEX flag of
-;;; ACET-STR-FIND / ACET-STR-REPLACE needs a regular-expression engine
-;;; clautolisp does not have (deferred-acet-regex), so with it these return
-;;; nil -- BricsCAD's answer for ACET-STR-FIND, not AutoCAD's.
+;;; agree but where noted. With the REGEX flag, ACET-STR-FIND and
+;;; ACET-STR-REPLACE take a pattern in the syntax of the dialect's product --
+;;; AutoCAD's small regular expressions, BricsCAD's wildcards; the other
+;;; dialects AutoCAD's (acet-regex.lisp).
 
 (defun %acet-search (pattern text ignore-case start)
   (search pattern text :start2 start :test (if ignore-case #'char-equal #'char=)))
@@ -13623,9 +13623,21 @@ issues/open/deferred-stubbed-functions.issue § ALERT."
 of PATTERN in STRING, or nil -- (acet-str-find \"b\" \"abcb\") is 2."
   (let ((p (autolisp-string-value (require-string pattern "ACET-STR-FIND")))
         (s (autolisp-string-value (require-string text "ACET-STR-FIND"))))
-    (unless regex
-      (let ((at (%acet-search p s ignore-case 0)))
-        (and at (1+ at))))))
+    (cond
+      ((not regex)
+       (let ((at (%acet-search p s ignore-case 0)))
+         (and at (1+ at))))
+      (t (let ((at (acet-regex-find p s ignore-case (%acet-product))))
+           ;; an invalid pattern: -1 on AutoCAD
+           (cond ((eq at :invalid) -1)
+                 (at (1+ at))))))))
+
+(defun %acet-product ()
+  "The product whose pattern syntax the dialect follows: BricsCAD's, else
+AutoCAD's."
+  (if (eq :bricscad (clautolisp.autolisp-runtime::%current-dialect-product))
+      :bricscad
+      :autocad))
 
 (defun builtin-acet-str-replace (old new text &optional ignore-case regex)
   "(acet-str-replace OLD NEW STRING [IGNORE-CASE] [REGEX]): STRING with
@@ -13635,7 +13647,8 @@ every OLD replaced by NEW -- (acet-str-replace \"a\" \"x\" \"banana\") is
         (n (autolisp-string-value (require-string new "ACET-STR-REPLACE")))
         (s (autolisp-string-value (require-string text "ACET-STR-REPLACE"))))
     (cond
-      (regex nil)
+      (regex
+       (make-autolisp-string (acet-regex-replace o n s ignore-case (%acet-product))))
       ((zerop (length o)) (make-autolisp-string s))
       (t
        (make-autolisp-string
