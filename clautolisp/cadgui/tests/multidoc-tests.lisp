@@ -216,6 +216,32 @@
              (is (= 1 (getf da-st :entities)))))            ; and drew the later line
       (cadgui-workspace-shutdown ws))))
 
+(test cadgui-typed-getpoint-prompt-reaches-requests-as-a-cl-string
+  ;; A get* typed as a FORM on the MDI command line -- (getpoint "...") -- must
+  ;; surface its command-specific prompt to the driver AS A CL STRING. The
+  ;; builtin binds *cador-read-prompt* to an AUTOLISP-STRING (not a CL string),
+  ;; and the live shell hands :prompt straight to the CADGUI-GUI-AWAIT /
+  ;; CADGUI-REQUEST-DIALOG C functions, whose ecl_to_string turns an
+  ;; AUTOLISP-STRING struct into the empty string -- so the in-canvas
+  ;; dynamic-input box showed the generic "specify point:" instead of the
+  ;; command's own prompt (deferred-mdi-park-prompt-text). The META build now
+  ;; coerces it, so pending-requests carries a plain CL string.
+  (let* ((ws (cadgui-make-workspace))
+         (da (cadgui-open-document ws :a #'cadgui-document-command-loop)))
+    (unwind-protect
+         (progn
+           (cadgui-workspace-launch ws da) (cadgui-workspace-drive-step ws)
+           (cadgui-doc-feed ws da "(getpoint \"Specify first point: \")")
+           (cadgui-workspace-drive-step ws)   ; resume -> evaluate the form
+           (cadgui-workspace-drive-step ws)   ; the nested getpoint parks
+           (let* ((reqs (cadgui-workspace-pending-requests ws))
+                  (req  (find :a reqs :key (lambda (r) (getf r :document))))
+                  (prompt (getf req :prompt)))
+             (is (eq :point (getf req :type)))
+             (is (stringp prompt))            ; a CL string, not an AUTOLISP-STRING
+             (is (string= "Specify first point: " prompt))))
+      (cadgui-workspace-shutdown ws))))
+
 (test cadgui-workspace-state-is-structured-introspection
   ;; Action-layer get-state: the live workspace as plain data an AI / test driver
   ;; reads -- the active document, each open document's state, and the invocable

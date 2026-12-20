@@ -158,11 +158,24 @@ a line."
         (clautolisp.autolisp-runtime:scheduler-park
          scheduler sc reader
          (list :kind *cador-read-input-kind*
-               :prompt *cador-read-prompt*
+               :prompt (%cador-prompt-as-cl-string *cador-read-prompt*)
                :keywords *cador-read-keywords*
                :file (and *cador-read-file* t)
                :dialog (%cador-park-dialog-kind host)))
         (funcall reader))))
+
+(defun %cador-prompt-as-cl-string (prompt)
+  "PROMPT as a plain CL string for the driver META. A get* called from AutoLISP
+(a form typed on the MDI command line) binds *cador-read-prompt* to an
+AUTOLISP-STRING; a direct host caller binds a CL string; an unprompted read
+leaves NIL. The driver hands :prompt straight to the shell's CADGUI-GUI-AWAIT /
+CADGUI-REQUEST-DIALOG C functions, which convert it with ecl_to_string and need
+a real CL string -- an AUTOLISP-STRING struct converts to empty, which is why
+the dynamic-input box showed the generic prompt for a typed get*
+(deferred-mdi-park-prompt-text). NIL stays NIL."
+  (cond ((null prompt) nil)
+        ((stringp prompt) prompt)
+        (t (clautolisp.autolisp-runtime:autolisp-string-value prompt))))
 
 (defun %pending-input-line (host)
   "Pop the next pending COMMAND token (cador-pending-input) as the line a

@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: MDI park META does not carry get* prompt text to the driver
-#+STATUS: OPEN
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: BUG
 #+DEPENDS:
@@ -80,3 +80,39 @@ prompt line, which show the generic prompt instead of the command's specific
 one. No functional loss: points/commands work; only the prompt label is
 generic. Fixing this lights up the command-specific prompt text in the dynamic
 input box with no further shell work (the box already renders g_docPrompt).
+
+* Resolution (clautolisp 2.5.155)
+
+The cause, pinned by a headless probe: the :kind and :prompt DO reach
+~cadgui-workspace-pending-requests~ for a typed get* -- but the :prompt arrives
+as an AUTOLISP-STRING object, not a CL string. A get* called as a FORM on the
+MDI command line (~(getpoint "...")~) runs through the builtin, which binds
+~*cador-read-prompt*~ to the AutoLISP-string VALUE; a direct host caller
+(~host-getpoint~ with a CL string) binds a CL string. The park META carried the
+AUTOLISP-STRING verbatim.
+
+The :prompt is handed STRAIGHT to the shell's ~cadgui-gui-await~ /
+~cadgui-request-dialog~ C functions (cadgui-shell.cpp), which convert it with
+~ecl_to_string~ -- and an AUTOLISP-STRING struct is not a CL string, so
+~ecl_to_string~ yields the empty string: the dynamic-input box showed the
+generic prompt. (The :keywords list did NOT have this problem because the shell
+formats it Lisp-side with ~~A~, and princ of an AUTOLISP-STRING prints its
+content.)
+
+Fix: ~%cador-maybe-park-read~ (cador prompt-api.lisp) now coerces the prompt to
+a plain CL string when building the driver META, via the new
+~%cador-prompt-as-cl-string~ (NIL -> NIL, CL string -> itself, AUTOLISP-STRING
+-> its value). ~*cador-read-prompt*~ is read only there (the single consumer),
+so the coercion is complete and localized; the direct path already passed CL
+strings, so it is a no-op there.
+
+Regression test:
+~cadgui-typed-getpoint-prompt-reaches-requests-as-a-cl-string~
+(cadgui/tests/multidoc-tests.lisp) drives a typed ~(getpoint "...")~ on the MDI
+command line and asserts pending-requests surfaces :type :point and a :prompt
+that is a CL string with the command's text. The cadgui suite is green
+(756 checks, 0 fail).
+
+No RELEASE_NOTES entry: cadgui is not yet a shipped program (release-3.0 epic),
+and the coercion has no effect on the shipped single-document clautolisp / alfe
+path (no scheduler -> the reader runs synchronously, no META is built).
