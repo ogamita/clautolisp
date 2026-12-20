@@ -89,6 +89,10 @@ IRRELEVANT = [
     # Recorded probe OUTPUT from past vendor runs, kept as evidence. Reading it
     # is how a divergence is reviewed; changing it cannot alter a lane.
     "autolisp-spec/results/**",
+    # cadgui self-test expected-output data. The self-test harness that reads it
+    # is not a native lane (it is manual, pending deferred-cadgui-selftest-ci),
+    # so a golden-only change cannot alter a Windows or macOS lane.
+    "clautolisp/cadgui/shell/*.golden",
     # Placeholders that keep an otherwise-empty directory in git, and the
     # planning documents beside the issues.
     "**/.keep",

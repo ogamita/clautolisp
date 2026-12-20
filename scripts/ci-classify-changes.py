@@ -62,6 +62,12 @@ META = [
     # precedence, conservatively re-running tests, exactly as today.)
     "autolisp-spec/results/**",
     "probe-results/**",
+    # cadgui self-test expected-output data.  The harness that consumes it
+    # (clautolisp/cadgui/shell/run-cadgui-selftests.py) has no CI lane yet --
+    # deferred-cadgui-selftest-ci -- so a golden-only change runs nothing; it
+    # becomes CODE when that lane lands.  (The driveability lane runs a
+    # different script and does not read the golden.)
+    "clautolisp/cadgui/shell/*.golden",
 ]
 
 # DOC: prose + the documentation toolchain's inputs.  SCOPED by location
