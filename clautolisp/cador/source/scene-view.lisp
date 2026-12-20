@@ -217,17 +217,42 @@ real geometry, not a bounding-box placeholder."
 (defun %scene-insert-items (host owner-handle entity)
   "Expand INSERT ENTITY into display items for its block members at the insert's
 placement (10 insertion point, 41/42/43 scale, 50 rotation), each tagged with
-OWNER-HANDLE. NIL when the insert names no block (then the caller keeps the
-bounding-box placeholder)."
+OWNER-HANDLE. A MINSERT (group 70 columns / 71 rows above 1, with 44 column
+spacing and 45 row spacing) repeats the block at each grid cell, the grid laid
+out in the block's own rotated frame. NIL when the insert names no block (then
+the caller keeps the bounding-box placeholder)."
   (let ((name (%entity-group-value entity 2)))
     (when name
-      (let ((ip (or (%entity-group-value entity 10) '(0.0d0 0.0d0 0.0d0)))
-            (xs (coerce (or (%entity-group-value entity 41) 1.0d0) 'double-float))
-            (ys (coerce (or (%entity-group-value entity 42) 1.0d0) 'double-float))
-            (zs (coerce (or (%entity-group-value entity 43) 1.0d0) 'double-float))
-            (rot (coerce (or (%entity-group-value entity 50) 0.0d0) 'double-float)))
-        (%scene-block-items host owner-handle name
-                            (lambda (p) (%transform-block-point p ip xs ys zs rot)))))))
+      (let* ((ip (or (%entity-group-value entity 10) '(0.0d0 0.0d0 0.0d0)))
+             (xs (coerce (or (%entity-group-value entity 41) 1.0d0) 'double-float))
+             (ys (coerce (or (%entity-group-value entity 42) 1.0d0) 'double-float))
+             (zs (coerce (or (%entity-group-value entity 43) 1.0d0) 'double-float))
+             (rot (coerce (or (%entity-group-value entity 50) 0.0d0) 'double-float))
+             (cols (max 1 (round (or (%entity-group-value entity 70) 1))))
+             (rows (max 1 (round (or (%entity-group-value entity 71) 1))))
+             (col-sp (coerce (or (%entity-group-value entity 44) 0.0d0) 'double-float))
+             (row-sp (coerce (or (%entity-group-value entity 45) 0.0d0) 'double-float)))
+        (if (and (= cols 1) (= rows 1))
+            (%scene-block-items host owner-handle name
+                                (lambda (p) (%transform-block-point p ip xs ys zs rot)))
+            ;; MINSERT: one copy per grid cell, each cell's insertion point
+            ;; offset by (col*col-spacing, row*row-spacing) rotated into the
+            ;; block's frame.
+            (let ((ix (%scene-df (first ip)))
+                  (iy (%scene-df (second ip)))
+                  (iz (%scene-df (or (third ip) 0.0d0)))
+                  (cos-r (cos rot)) (sin-r (sin rot)))
+              (loop for r from 0 below rows
+                    append (loop for c from 0 below cols
+                                 for ox = (* c col-sp) for oy = (* r row-sp)
+                                 for cell-ip = (list (+ ix (- (* ox cos-r) (* oy sin-r)))
+                                                     (+ iy (+ (* ox sin-r) (* oy cos-r)))
+                                                     iz)
+                                 append (let ((here cell-ip))
+                                          (%scene-block-items
+                                           host owner-handle name
+                                           (lambda (p)
+                                             (%transform-block-point p here xs ys zs rot))))))))))))
 
 (defun %leader-vertices (entity)
   "The group-10 vertices of a LEADER ENTITY as a list of (X Y) double-float pairs."

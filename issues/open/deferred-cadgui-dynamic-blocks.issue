@@ -1,0 +1,49 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: Dynamic blocks -- parameters, actions, visibility/lookup states, anonymous *U instantiation
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: cadgui-3-2d-parity
+#+BRANCH: (unscheduled)
+#+DATE: 2026-12-20
+#+PARENT: deferred-cadgui-blocks-dynamic-xref
+
+* Context
+
+Spun out of [[deferred-cadgui-blocks-dynamic-xref]] (item 6) -- the omnibus block
+issue, whose bounded increment (BASE + MINSERT, clautolisp 2.5.159) is done. The
+heavy block subsystems were always meant to each become their own issue when
+scheduled; this is dynamic blocks.
+
+Greenfield: the codebase has no model structures for dynamic blocks, and vlax
+hardcodes =IsDynamicBlock= to nil for every block record
+(=cador/source/vlax-api.lisp=:126-127). Only the B* sysvar NAMES exist
+(BACTIONBARMODE, BPARAMETERCOLOR, ...); no behaviour hangs off them.
+
+* Scope
+
+- Block *parameters*: point, linear, polar, rotation, flip, visibility, lookup,
+  alignment.
+- Block *actions*: move, stretch, scale, array, rotate, flip, lookup.
+- Visibility states and lookup tables.
+- The =AcDbBlockRepresentation= / anonymous =*U= instantiation driven by
+  parameter values, and grips that edit parameter values.
+- vlax =IsDynamicBlock= and =EffectiveName= become real.
+
+This is the largest single block piece and overlaps the parametric-constraint
+solver (cadgui-3 slice 3j). Best scheduled together with
+[[deferred-cadgui-block-editor]] (the editor is where parameters/actions are
+authored).
+
+* Acceptance criteria
+
+- [ ] A dynamic block definition with at least one parameter+action round-trips
+      through the model and renders its driven geometry.
+- [ ] vlax IsDynamicBlock / EffectiveName report the truth for such a block.
+- [ ] Headless cador/scene tests; suites green.
+
+* References
+
+- vlax block records: =clautolisp/cador/source/vlax-api.lisp=.
+- [[deferred-cadgui-blocks-dynamic-xref]] (the omnibus parent),
+  [[deferred-cadgui-block-editor]], [[cadgui-release-3.0-epic]].

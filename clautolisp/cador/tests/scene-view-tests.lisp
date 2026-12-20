@@ -150,6 +150,33 @@
         (is (null closed))
         (is (equal '(5.0d0 5.0d0 15.0d0 5.0d0) points))))))         ; member line at the placement
 
+(test scene-minsert-expands-into-a-grid
+  ;; A block B1 holding one LINE (0,0)-(1,0), MINSERTed at (0,0) as a 2-row by
+  ;; 3-column array (row spacing 10, column spacing 20, no rotation): the display
+  ;; list expands to rows*cols = 6 member strokes, one per grid cell, each the
+  ;; member line translated by (col*20, row*10). The KIND peer still reports one
+  ;; :insert entity.
+  (let ((mock (make-cador)))
+    (host-entmake mock (list (cons 0 "BLOCK") (cons 2 "B1") (cons 70 0)
+                             (cons 10 '(0.0d0 0.0d0 0.0d0))))
+    (host-entmake mock (list (cons 0 "LINE") (cons 8 "0")
+                             (cons 10 '(0.0d0 0.0d0 0.0d0)) (cons 11 '(1.0d0 0.0d0 0.0d0))))
+    (host-entmake mock (list (cons 0 "ENDBLK")))
+    (clautolisp.autolisp-host:host-command
+     mock '("._minsert" "B1" "0,0" "1" "1" "0" "2" "3" "10" "20"))
+    (is (equal '(:insert) (clautolisp.cador:cador-scene-entity-kinds mock))) ; one INSERT entity
+    (let* ((prims (%scene-list mock))
+           (starts (loop for p in prims
+                         for pts = (sixth p)
+                         collect (list (first pts) (second pts)))))
+      (is (= 6 (length prims)))                                   ; rows*cols member strokes
+      (dolist (want '((0.0d0 0.0d0) (20.0d0 0.0d0) (40.0d0 0.0d0)
+                      (0.0d0 10.0d0) (20.0d0 10.0d0) (40.0d0 10.0d0)))
+        (is (find want starts
+                  :test (lambda (a b)
+                          (and (< (abs (- (first a) (first b))) 1d-6)
+                               (< (abs (- (second a) (second b))) 1d-6)))))))))
+
 (test scene-dimlinear-renders-as-expanded-dimension-geometry
   ;; DIMLINEAR between (0,0) and (10,0) with the dimension line at (5,3): one
   ;; :dimension entity whose anonymous *D block expands to the drawn geometry --

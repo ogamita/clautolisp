@@ -1,0 +1,40 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: Block editor -- BEDIT / BCLOSE / BSAVE and REFEDIT / REFCLOSE in-place editing
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: cadgui-3-2d-parity
+#+BRANCH: (unscheduled)
+#+DATE: 2026-12-20
+#+PARENT: deferred-cadgui-blocks-dynamic-xref
+
+* Context
+
+Spun out of [[deferred-cadgui-blocks-dynamic-xref]] (item 7) -- the omnibus block
+issue, whose bounded increment (BASE + MINSERT, clautolisp 2.5.159) is done. The
+heavy block subsystems each become their own issue when scheduled; this is the
+block editor.
+
+* Scope
+
+- =BEDIT= / =-BEDIT= / =BCLOSE= / =BSAVE= -- open a block definition for editing,
+  close and save it.
+- =REFEDIT= / =REFCLOSE= -- in-place reference editing.
+- An in-canvas block-editing mode in cadgui.
+
+Needs an editing context that redefines a block's contents and propagates the
+change to every reference. Interacts with [[deferred-cadgui-dynamic-blocks]] --
+the editor is where parameters and actions are authored -- so best scheduled
+together with it.
+
+* Acceptance criteria
+
+- [ ] BEDIT opens a block's contents in an editing context; BSAVE/BCLOSE commit
+      and every reference reflects the change.
+- [ ] REFEDIT/REFCLOSE edit a reference in place.
+- [ ] Headless cador tests for the redefine-and-propagate path; suites green.
+
+* References
+
+- [[deferred-cadgui-blocks-dynamic-xref]] (the omnibus parent),
+  [[deferred-cadgui-dynamic-blocks]], [[cadgui-release-3.0-epic]].

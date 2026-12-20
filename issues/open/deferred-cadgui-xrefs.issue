@@ -1,0 +1,45 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: External references (xrefs) -- XREF / XATTACH / XBIND / XCLIP / XOPEN
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: cadgui-3-2d-parity
+#+BRANCH: (unscheduled)
+#+DATE: 2026-12-20
+#+PARENT: deferred-cadgui-blocks-dynamic-xref
+
+* Context
+
+Spun out of [[deferred-cadgui-blocks-dynamic-xref]] (item 8) -- the omnibus block
+issue, whose bounded increment (BASE + MINSERT, clautolisp 2.5.159) is done. The
+heavy block subsystems each become their own issue when scheduled; this is
+external references.
+
+Greenfield: vlax hardcodes =IsXRef= to nil for every block record
+(=cador/source/vlax-api.lisp=:126-127), and no code opens an external drawing as
+a block today (the group-1 external path is only synthesized by the entget
+block-record view).
+
+* Scope
+
+- =XREF= / =-XREF= / =XATTACH= / =XBIND= / =-XBIND= / =XCLIP= / =XOPEN=.
+- An xref is a BLOCK record with the 70 xref bit (4) and a group-1 external path;
+  cador must open another drawing file and splice its model space as that block,
+  honour overlay vs attach, and support reload / unload / detach and clipping.
+- Depends on the drawing-open path and a resolution / notification model.
+- vlax =IsXRef= becomes real.
+
+* Acceptance criteria
+
+- [ ] XATTACH opens an external drawing and splices its model space as an xref
+      block; the reference renders.
+- [ ] Overlay vs attach, reload/unload/detach, and XCLIP behave per the vendors.
+- [ ] vlax IsXRef reports the truth. Headless cador tests; suites green.
+
+* References
+
+- vlax block records / the synthesized group-1 path:
+  =clautolisp/cador/source/vlax-api.lisp=.
+- The drawing-open path: the =drawing= package and =(command "_.OPEN" ...)=.
+- [[deferred-cadgui-blocks-dynamic-xref]] (the omnibus parent),
+  [[cadgui-release-3.0-epic]].

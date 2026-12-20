@@ -85,3 +85,44 @@ Take BASE (item 1) or MINSERT (item 2) as the next bounded increment -- each
 is small and reuses existing infra. Items 3-5 are medium. Items 6-8 are each
 large and should each become their own issue when scheduled; dynamic blocks
 (6) and the block editor (7) are best done together.
+
+* Progress
+
+** clautolisp 2.5.159 -- BASE + MINSERT (items 1-2) DONE
+
+The bounded increment shipped. BASE and MINSERT are reachable from the shipped
+clautolisp as =(command "BASE" ...)= / =(command "MINSERT" ...)= (both already in
+the =command-names.sexp= catalogue; RELEASE_NOTES entry added).
+
+- *BASE* (=%cmd-base=, =cador/source/command-api.lisp=): reads one point and
+  stores it in the =INSBASE= sysvar as a 3D point (RETURN / a following command /
+  end of input keeps the current value). Registered =("BASE" "-BASE")=.
+- *MINSERT* (=%cmd-minsert=, same file): reads the INSERT head (name, point,
+  scale, rotation) then rows / columns / row spacing / column spacing, and emits
+  one INSERT record carrying the grid (DXF 70 columns, 71 rows, 44 column
+  spacing, 45 row spacing, 66 = 0). =%scene-insert-items= (=scene-view.lisp=) now
+  expands a MINSERT into one copy per grid cell, laid out in the block's own
+  rotated frame. Registered =("MINSERT" "-MINSERT")=.
+- Tests: =command-base-sets-the-insertion-base-point=,
+  =command-minsert-creates-an-arrayed-block-reference= (command-tests.lisp),
+  =scene-minsert-expands-into-a-grid= (scene-view-tests.lisp). cador suite green
+  (115710 checks), cadgui suite green (756).
+
+** Heavy subsystems (items 6-8) spun out to their own issues
+
+Per the resolution path above (each large subsystem becomes its own issue when
+scheduled):
+
+- Item 6, *dynamic blocks* -> [[deferred-cadgui-dynamic-blocks]].
+- Item 7, *block editor* -> [[deferred-cadgui-block-editor]].
+- Item 8, *external references (xrefs)* -> [[deferred-cadgui-xrefs]].
+
+** Remaining in THIS issue: the medium spec'd-but-stubbed block commands (items 3-5)
+
+- Item 3, *ATTDEF command* -- the interactive handler over the existing ATTDEF
+  entity (entget template + vlax AddAttribute already present).
+- Item 4, *RENAME / PURGE* -- operate on the symbol-table-record collections.
+- Item 5, *WBLOCK* -- write a block / selection / drawing out to a file (DXF
+  write already exists; the DWG form needs the libredwg R2018-write fork).
+
+This issue stays open for items 3-5.

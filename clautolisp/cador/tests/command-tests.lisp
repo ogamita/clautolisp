@@ -613,6 +613,32 @@ default value DEFAULT at the origin). Returns nothing useful."
       (is (string= "A" (autolisp-string-value
                         (%ct-group (host-entget mock att) 1)))))))      ; default value
 
+(test command-base-sets-the-insertion-base-point
+  ;; BASE reads one point and stores it in the INSBASE sysvar as a 3D point.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._base" "3,4"))
+    (let ((b (host-getvar mock "INSBASE")))
+      (is (< (abs (- 3.0d0 (first b))) 1d-9))
+      (is (< (abs (- 4.0d0 (second b))) 1d-9))
+      (is (< (abs (- 0.0d0 (third b))) 1d-9)))))
+
+(test command-minsert-creates-an-arrayed-block-reference
+  ;; MINSERT reads the INSERT head (name, point, scale, rotation) then the array
+  ;; (rows, columns, row spacing, column spacing) and emits one INSERT entity
+  ;; carrying the grid: group 70 = columns, 71 = rows, 44 = column spacing,
+  ;; 45 = row spacing, 66 = 0 (an array cannot carry attributes).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command
+     mock '("._minsert" "AB" "0,0" "1" "1" "0" "2" "3" "10" "20"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "INSERT" (autolisp-string-value (%ct-group data 0))))
+      (is (string= "AB" (autolisp-string-value (%ct-group data 2))))
+      (is (= 3 (%ct-group data 70)))                            ; columns
+      (is (= 2 (%ct-group data 71)))                            ; rows
+      (is (< (abs (- 20.0d0 (%ct-group data 44))) 1d-9))        ; column spacing
+      (is (< (abs (- 10.0d0 (%ct-group data 45))) 1d-9))        ; row spacing
+      (is (= 0 (%ct-group data 66))))))                         ; no attributes
+
 (test command-insert-without-attributes-leaves-no-open-complex-run
   ;; Regression: an INSERT opens a complex run unconditionally; a block with no
   ;; attributes must close it (as InsertBlock does) so a later entity is not

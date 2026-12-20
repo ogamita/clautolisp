@@ -1030,6 +1030,79 @@ attribute-value tokens are still swallowed so a driven sequence keeps flowing."
                             (t (return))))))))))))
   tokens)
 
+;;; BASE — the drawing insertion base point (the INSBASE sysvar).
+
+(defun %cmd-base (host tokens)
+  "BASE: set the drawing's insertion base point -- the INSBASE sysvar, the point
+by which this drawing is grabbed when it is itself INSERTed into another -- from
+one point. The default is the current INSBASE; an empty RETURN, a following
+command, or end of input keeps it. Mirrors AutoCAD/BricsCAD BASE (prompt
+\"Enter base point <current>:\"). Stores a 3D point so group-10 readers see
+(X Y Z)."
+  (let ((point (%command-token-point (first tokens))))
+    (cond (point (pop tokens))
+          ((and tokens (equal (first tokens) "")) (pop tokens) (setf point nil))
+          ((null tokens) (setf point (%cmd-prompt-point host))))
+    (when point
+      (cador-set-sysvar host "INSBASE"
+                        (list (%num (first point)) (%num (second point))
+                              (%num (or (third point) 0.0d0)))))
+    tokens))
+
+;;; MINSERT — INSERT plus a rectangular array. One INSERT record carrying the
+;;; grid (DXF 70 column count, 71 row count, 44 column spacing, 45 row spacing);
+;;; scene-view repeats the block at each cell. A MINSERT array cannot carry
+;;; attributes, so group 66 is 0.
+
+(defun %cmd-minsert (host tokens)
+  "MINSERT: a block reference arrayed in a grid. Reads the INSERT head (block
+name, insertion point, optional X/Y scale and rotation, RETURN-defaults skipped)
+then the array (rows, columns, row spacing, column spacing -- each defaulting to
+1 / 1 / 0 / 0 on an empty RETURN or end of input). Emits one INSERT entity with
+group 70 = columns, 71 = rows, 44 = column spacing, 45 = row spacing; scene-view
+repeats the block at each grid cell in the block's own rotated frame. No
+attribute modelling (group 66 = 0): a MINSERT array cannot carry attributes."
+  (let ((name (%plain-string-token (first tokens))))
+    (unless (and name (%command-name (first tokens))
+                 (not (%command-option-p name "?")))
+      (return-from %cmd-minsert tokens))
+    (pop tokens)
+    (let ((point (%command-token-point (first tokens))))
+      (unless point (return-from %cmd-minsert tokens))
+      (pop tokens)
+      (flet ((next-number (default)
+               (cond ((and (stringp (first tokens)) (equal (first tokens) ""))
+                      (pop tokens) default)
+                     ((%command-token-number (first tokens))
+                      (%command-token-number (pop tokens)))
+                     (t default))))
+        (let* ((xscale (next-number 1.0d0))
+               (yscale (next-number xscale))
+               (rotation (next-number 0.0d0))
+               (rows (max 1 (round (next-number 1.0d0))))
+               (cols (max 1 (round (next-number 1.0d0))))
+               (row-sp (next-number 0.0d0))
+               (col-sp (next-number 0.0d0))
+               (rot-radians (* (coerce rotation 'double-float) (/ pi 180.0d0))))
+          (%command-entity
+           host
+           (list (cons 0 "INSERT")
+                 (cons 100 "AcDbEntity") (cons 100 "AcDbBlockReference")
+                 (cons 8 (%current-layer-name host))
+                 (cons 2 name) (cons 10 (copy-list point))
+                 (cons 41 (coerce xscale 'double-float))
+                 (cons 42 (coerce yscale 'double-float))
+                 (cons 43 1.0d0)
+                 (cons 50 rot-radians)
+                 (cons 70 cols) (cons 71 rows)
+                 (cons 44 (coerce col-sp 'double-float))
+                 (cons 45 (coerce row-sp 'double-float))
+                 (cons 66 0)))
+          ;; close the complex run %command-entity opens for an INSERT (as the
+          ;; attribute-free INSERT branch does); a MINSERT owns no subentities.
+          (setf (cador-open-complex-handle host) nil)))))
+  tokens)
+
 ;;; LAYER / LINETYPE — symbol-table maintenance.
 
 (defun %ensure-layer (host name)
@@ -1315,6 +1388,8 @@ The actual termination is HOST-REQUEST-EXIT (posted to the host's own thread)."
 (define-cador-command "WIPEOUT" '%cmd-wipeout)
 (define-cador-command "MIRROR"  '%cmd-mirror)
 (define-cador-command '("INSERT" "-INSERT")     '%cmd-insert)
+(define-cador-command '("BASE" "-BASE")         '%cmd-base)
+(define-cador-command '("MINSERT" "-MINSERT")   '%cmd-minsert)
 (define-cador-command '("LAYER" "-LAYER")       '%cmd-layer)
 (define-cador-command '("LINETYPE" "-LINETYPE") '%cmd-linetype)
 ;; REINIT reloads the command-alias (PGP) table (its only clautolisp effect).
