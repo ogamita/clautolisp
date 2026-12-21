@@ -799,6 +799,29 @@ default value DEFAULT at the origin). Returns nothing useful."
     (clautolisp.autolisp-host:host-command mock '("._dimcontinue" "20,0" ""))
     (is (null (%ct-types mock)))))
 
+(test command-dimcontinue-undo-erases-the-last-segment
+  ;; DIMLINEAR, then DIMCONTINUE to 20,0 and 30,0, then Undo: the 30,0 segment is
+  ;; erased and the chain cursor steps back, leaving the original + the 20,0
+  ;; segment live (two DIMENSIONs), the last one ending at the 20,0 origin.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,2"))
+    (clautolisp.autolisp-host:host-command mock '("._dimcontinue" "20,0" "30,0" "_u" ""))
+    (is (= 2 (count "DIMENSION" (%ct-types mock) :test #'string=)))
+    (let ((data (%ct-last-data mock)))
+      (is (< (abs (- 20.0d0 (first (%ct-group data 14)))) 1d-9)))))
+
+(test command-dimbaseline-select-chooses-a-different-base
+  ;; Two separate linear dims -- A at x~0, B at x~100 (the most recent). DIMBASELINE
+  ;; Select dim A (picked at its dimension-line point 5,2) then a point: the new
+  ;; baseline shares A's first origin (0,0), not the most-recent dim B's (100,0).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,2"))
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "100,0" "110,0" "105,2"))
+    (clautolisp.autolisp-host:host-command mock '("._dimbaseline" "_s" "5,2" "20,0" ""))
+    (let ((data (%ct-last-data mock)))
+      (is (< (abs (- 0.0d0 (first (%ct-group data 13)))) 1d-9))        ; A's first origin, not 100
+      (is (< (abs (- 20.0d0 (first (%ct-group data 14)))) 1d-9)))))
+
 (test command-dimradius-creates-a-radial-dimension
   ;; A circle centre (0,0) r 5; DIMRADIUS picks it (a point on it) and the text at
   ;; (10,0): a DIMENSION of group-70 type 4 (radius) | 32, measuring the radius 5.

@@ -608,20 +608,55 @@ dimension keeps it, rather than re-running the interactive heuristic."
 
 (defun %dim-chain (host tokens baseline-p cmd)
   "Shared driver for DIMCONTINUE (BASELINE-P nil) and DIMBASELINE (BASELINE-P t):
-extend the most recent linear/aligned dimension through each supplied point, the
-chain advancing to each new dimension. CMD is the command name for the return."
+extend a linear/aligned base dimension through each supplied point, the chain
+advancing to each new dimension. The base starts as the most recent
+linear/aligned dimension; the vendors' two in-command options are honoured:
+
+  - Select (S) <point>: make the linear/aligned DIMENSION under the point (one
+    carrying extension-origin groups 13 and 14) the new base, so the chain
+    continues from a dimension other than the last -- and can START a chain when
+    there was no previous dimension;
+  - Undo (U): erase the segment this chain last added and step the cursor back
+    to the base it extended.
+
+An empty token ends the run. CMD is the command name (unused). No base and no
+Select -> a no-op."
   (declare (ignore cmd))
-  (let ((base (%last-linear-dimension host)))
-    (when base
-      (loop
-        (let ((pt (%command-token-point (first tokens))))
-          (unless pt (return))
-          (pop tokens)
-          (multiple-value-bind (o1 o2 p3 aligned)
-              (%dim-chain-params host base (%xy pt) baseline-p)
-            (%build-linear-dimension host o1 o2 p3 aligned))
-          (setf base (%last-linear-dimension host))))         ; advance to the new dimension
-      (when (and tokens (string= (first tokens) "")) (pop tokens))))
+  (let ((base (%last-linear-dimension host))
+        (created '()))                 ; stack of (NEW-DIMENSION . PRIOR-BASE), newest first
+    (loop
+      (let ((tok (first tokens)))
+        (cond
+          ((null tokens) (return))
+          ((string= tok "") (pop tokens) (return))
+          ((%command-option-p tok "s" "select")
+           (pop tokens)
+           (let ((pt (%command-token-point (first tokens))))
+             (when pt
+               (pop tokens)
+               (let ((picked (%pick-entity host (%xy pt))))
+                 (when (and picked
+                            (eq (entity-handle-kind picked) :dimension)
+                            (%dimension-defpoint picked 13)
+                            (%dimension-defpoint picked 14))
+                   (setf base picked))))))
+          ((%command-option-p tok "u" "undo")
+           (pop tokens)
+           (when created
+             (let ((top (pop created)))
+               (%erase-entity-and-run host (car top))
+               (setf base (cdr top)))))
+          ((%command-token-point tok)
+           (let ((pt (%command-token-point tok)))
+             (pop tokens)
+             (when base
+               (multiple-value-bind (o1 o2 p3 aligned)
+                   (%dim-chain-params host base (%xy pt) baseline-p)
+                 (%build-linear-dimension host o1 o2 p3 aligned))
+               (let ((new (%last-linear-dimension host)))
+                 (push (cons new base) created)
+                 (setf base new)))))                          ; advance to the new dimension
+          (t (return))))))
   tokens)
 
 (defun %cmd-dimcontinue (host tokens)

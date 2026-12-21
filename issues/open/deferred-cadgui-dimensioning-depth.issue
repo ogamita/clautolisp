@@ -120,6 +120,24 @@ both cador and builtins-core depend on) and have both =%dim-linear-text= and
 the rtos/angtos builtins call them. That refactor is the natural next increment
 for item 3.
 
+** clautolisp 2.5.165 -- item 1, DIMCONTINUE/DIMBASELINE Select + Undo DONE
+
+=%dim-chain= (=command-dimension.lisp=), the shared DIMCONTINUE/DIMBASELINE
+driver, now runs a token loop honouring the vendors' two in-command options:
+
+- *Select* (=S=) + point: =%pick-entity= the linear/aligned DIMENSION under the
+  point (one carrying extension-origin groups 13/14) and make it the new base,
+  so the chain continues from a dimension other than the last -- and can START a
+  chain when there was no previous dimension (the old driver no-op'd without a
+  base).
+- *Undo* (=U=): =%erase-entity-and-run= the segment the chain last added and step
+  the cursor back to the base it extended (a =(NEW . PRIOR)= stack tracks this).
+
+Tests: =command-dimcontinue-undo-erases-the-last-segment=,
+=command-dimbaseline-select-chooses-a-different-base= (command-tests.lisp,
+115754 checks green). RELEASE_NOTES entry (shipped, =(command "DIMCONTINUE" /
+"DIMBASELINE" ...)=).
+
 ** Heavy pieces (items 7-8) spun out to their own issues
 
 - Item 7, *associative dimensions / DIMREGEN* ->
@@ -128,7 +146,7 @@ for item 3.
 
 ** Remaining in THIS issue
 
-Item 1 (DIMCONTINUE/DIMBASELINE Select + Undo), item 2 (angular/ordinate
-continue+baseline), the item-3 tail above, and items 4-6 (DIMSTYLE command +
-per-style overrides; dimension defpoint completeness; the remaining DIM*
-commands DIMARC/DIMJOGGED/DIM/QDIM/DIMEDIT/DIMTEDIT/DIMSPACE/DIMBREAK/...).
+Item 2 (angular/ordinate continue+baseline), the item-3 tail above, and items
+4-6 (DIMSTYLE command + per-style overrides; dimension defpoint completeness;
+the remaining DIM* commands
+DIMARC/DIMJOGGED/DIM/QDIM/DIMEDIT/DIMTEDIT/DIMSPACE/DIMBREAK/...).

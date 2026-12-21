@@ -3790,3 +3790,11 @@ references -- the inverse of RENAME's reference pass. TYPE is Layer / LType
 =TEXTSTYLE= / =DIMSTYLE= variable). A referenced record -- a layer an entity is
 on, a linetype an entity or a layer uses -- is kept. Reachable as =(command
 "PURGE" ...)=. Block and the rarer tables are deferred.
+
+* clautolisp 2.5.165: DIMCONTINUE / DIMBASELINE Select and Undo options
+The dimension-chain commands now honour the vendors' two in-command options.
+=Select= (=S=) followed by a point makes the linear/aligned dimension under that
+point the new base, so a chain can continue from a dimension other than the most
+recent -- and can even start when there is no previous dimension. =Undo= (=U=)
+erases the segment the chain last added and steps the cursor back to the
+dimension it extended. An empty response still ends the run.
