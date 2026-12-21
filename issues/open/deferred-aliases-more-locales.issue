@@ -16,7 +16,7 @@ Still to do:
    ja_JP ko_KR zh_CN, from AutoCAD for Mac); BricsCAD only fr_FR and
    en_US: other BricsCAD locales need localised installs. Each is one
    more LOCALE:PRODUCT:VERSION:PATH source to scripts/pgp-to-aliases-sexp.py.
-3. BricsCAD DONE 2.4.78, AutoCAD to measure. Measure, on both products,
+3. BricsCAD DONE 2.4.78, AutoCAD DONE 2.6.29 (no alias in COMMAND). Measure, on both products,
    whether (command "L" ...) / (command-s ...) / vl-cmdf accept a
    keyboard alias as the command name; if they do, cador's COMMAND
    should resolve it through HOST-COMMAND-ALIASES.
@@ -58,9 +58,31 @@ Still to do:
    no acad.pgp -- "L" typed in a script is "Commande inconnue" too -- so
    (command "L" ...) drawing nothing there says nothing of AutoCAD's GUI.
    Measuring AutoCAD's aliases (and item 4) needs acad.exe.
+   (b) AutoCAD aliases: MEASURED 2026-12-21 on the AutoCAD 2022 fr-FR GUI
+   (acad.exe, on pfenny, its acad.pgp loaded: 409 aliases, REC ->
+   RECTANG): AutoCAD's COMMAND takes NO alias.
+   | name                       | command | vl-cmdf | command-s             |
+   |----------------------------+---------+---------+-----------------------|
+   | L _L ._L C _C REC LI CE    | nothing | nothing | "Erreur inconnue de   |
+   |                            |         |         |  (command-s)."        |
+   | LIGNE _LINE RECTANG        | draws   | draws   |                       |
+   | _RECTANG RECTANGLE         | draws   | draws   |                       |
+   | LINE (bare, fr)            | nothing | nothing |                       |
+   GETCNAME of L, LI, C, PL: nil. Implemented in 2.6.29:
+   %resolve-command-name skips the alias table under the AutoCAD
+   dialects (BricsCAD unchanged); the cadtui typed command line expands
+   the alias itself (cad-command-line-source calls CLAL-COMMAND-ALIAS),
+   since there an alias is typed input under both products.
 4. Measure AutoCAD's rule for an alias defined twice in acad.pgp (the
    spec infers "the later definition wins" from the file's own
    comments; AutoCAD cannot be driven on PF5S26BT, licence manager).
+   AutoCAD 2022 fr acad.pgp defines 7 aliases twice: CL (COULEUR /
+   TRAITAXE), CM (COTDIA / MARQUECENTRE), MO (MODEOMBRE / MODIFTEXTE),
+   ALI (ALIGN / CONNECTBD), SAUVEDWF (DWFOUT / TRACEUR), FPOLY (CONTOUR /
+   CPOLY), DDAMODES (PARAMDESS twice). Since COMMAND takes no alias, the
+   rule is only measurable as typed input: a vla-sendcommand probe in the
+   GUI (2026-12-21) never completed, so still to measure (by keyboard, or
+   with a script file fed to the GUI's SCRIPT command).
 5. Per-version tables: DONE 2.4.73 (greatest version not above the
    dialect's). Per-platform tables remain to decide: the table mixes
    platforms (AutoCAD 2022 is Windows, 2026 / 2027 macOS; BricsCAD on

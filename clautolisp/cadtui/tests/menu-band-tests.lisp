@@ -134,5 +134,6 @@
   (is (not (cad-command-line-p "!ls")))
   (is (not (cad-command-line-p "   ")))
   (is (string= "CIRCLE" (cad-command-line-name "  _.circle 1,1 2")))
-  (is (string= "(progn (command \"LINE\" \"0,0\" \"4,0\" \"\") (princ))"
+  ;; the typed name goes through the keyboard aliases first
+  (is (string= "(progn (command (cond ((and clal-command-alias (clal-command-alias \"LINE\")) (clal-command-alias \"LINE\")) (\"LINE\")) \"0,0\" \"4,0\" \"\") (princ))"
                (cad-command-line-source "LINE  0,0 4,0 "))))

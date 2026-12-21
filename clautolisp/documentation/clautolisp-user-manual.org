@@ -3738,6 +3738,12 @@ the products' REINIT; ~(clal-load-pgp)~ puts the specified table back.
 Both find a bare name on the support path as ~findfile~ does, assume
 ~.pgp~, and return ~nil~ when there is no such file.
 
+~command~, ~command-s~ and ~vl-cmdf~ take an alias as the command name
+under the BricsCAD dialects, as BricsCAD does, and not under the
+AutoCAD ones: AutoCAD expands aliases only at its typed command line.
+The cadtui command line, being typed input, expands them under every
+dialect.
+
 *** ~CLAL-OPTION-KEYWORDS~ / ~CLAL-OPTION-KEYWORD~ / ~CLAL-INTERNATIONAL-OPTION-KEYWORD~ -- command option keywords
 The words a command's prompt offers (OFFSET's ~Through~, ~Erase~,
 ~Layer~) have a local form per locale: ~Par~, ~Effacer~, ~Calque~ in

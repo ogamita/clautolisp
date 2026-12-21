@@ -769,3 +769,17 @@ Ce que cette mesure établit, à côté de BricsCAD V27 Windows :
   dans la valeur brute.
 - *MYDOCUMENTSPREFIX* : le dossier Documents, sans \ final (BricsCAD : avec).
 
+
+*** AutoCAD 2022 fr, GUI (acad.exe), mesuré le 2026-12-21
+
+La même sonde, chargée dans la GUI (acad.exe, profil sans nom, sur pfenny),
+donne *le même tableau que AcCoreConsole* -- 21 VALUE, 3 EMPTY, 33 ABSENT --
+à une sysvar près :
+
+| BLOCKSYNCFOLDER | GUI : VALUE %APPDATA%\Autodesk\AutoCAD 2022\R24.1\fra\ | console : EMPTY |
+
+Les sysvars absentes de la console (SRCHPATH, TEMPLATEPATH, PLOTCFGPATH,
+PLOTSTYLEPATH, COLORBOOKPATH, TOOLPALETTEPATH, RECENTPATH, BASEFILE...) le
+sont donc aussi de la GUI : ce ne sont pas des sysvars d'AutoCAD 2022 (ce
+sont des propriétés de profil, AcadPreferences.Files, ou des sysvars
+BricsCAD), et non un manque du moteur sans interface.
