@@ -154,3 +154,35 @@ DIALECT, with the ERRNO it left: (STATUS ERRNO)."
             (is (equal (list :rejected errno) got) "autocad-2022 ~A: ~S" name got)
             ;; ENTMAKEX returns the record's ename, ERRNO 0
             (is (equal '(:created 0) got) "autocad-2022 ~A: ~S" name got))))))
+
+;;;; autocad-errno-cleared-by-successful-calls: what a successful call, or an
+;;;; error VL-CATCH-ALL-APPLY catches, does to an ERRNO of 47 (a refused
+;;;; ENTMAKE), on AutoCAD 2022 (errkeep / errkeep2 / errkeep3 probes,
+;;;; 2026-12-21).
+(defun %errno-after (dialect form)
+  (reset-autolisp-symbol-table)
+  (let ((*error-output* (make-broadcast-stream)))
+    (run-autolisp-string
+     (format nil "(setvar \"ERRNO\" 0) (entmake '((0 . \"LINE\") (10 0.0 0.0 0.0))) (vl-catch-all-apply (function (lambda () ~A)) nil) (getvar \"ERRNO\")"
+             form)
+     :setup-fn #'%install-cador-and-core
+     :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect))))
+
+(defparameter +autocad-errno-after-cases+
+  '(("(tblobjname \"LAYER\" \"0\")" 47)
+    ("(entget (tblobjname \"LAYER\" \"0\"))" 47)
+    ("(handent (cdr (assoc 5 (entget (tblobjname \"LAYER\" \"0\")))))" 47)
+    ("(tblsearch \"LAYER\" \"0\")" 0)
+    ("(tblsearch \"LAYER\" \"NOSUCHLAYERQQ\")" 0)
+    ("(tblnext \"LAYER\" T)" 0)
+    ("(regapp \"ERRNOAPPQQ\")" 0)
+    ("(car 1)" 47)
+    ("(/ 1 0)" 47)
+    ("(exit)" 47)
+    ("(error \"x\")" 47)
+    ("(errno-no-such-function 1)" 47)))
+
+(test caught-errors-and-successes-leave-errno-as-autocad-does
+  (dolist (case +autocad-errno-after-cases+)
+    (destructuring-bind (form errno) case
+      (is (eql errno (%errno-after :autocad-2022 form)) "autocad-2022 ~A" form))))

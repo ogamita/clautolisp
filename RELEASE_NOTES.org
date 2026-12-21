@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.25 / alfe 2.6.25 /
-read-autolisp 2.6.25). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.26 / alfe 2.6.26 /
+read-autolisp 2.6.26). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -465,6 +465,14 @@ the groups that are not its defaults and its text style's 340). BricsCAD,
 which accepts records without the markers, is unchanged. On Windows, the
 file-compatibility scenarios compare a written file's text without its
 CR LF line ends.
+2.6.26: =ERRNO= after a success or a caught error, as AutoCAD 2022 measured:
+under the AutoCAD and BricsCAD dialects a successful =open=, =findfile=,
+=read-line=, =write-line=, =entget=, =entdel=, =entupd=, =handent= or
+=tblobjname= keeps =ERRNO= (a program can still read the reason of an
+earlier failure after writing a log line), and an error caught by
+=vl-catch-all-apply= sets none. =tblsearch= resets it under AutoCAD, found
+or not; =tblnext= and =regapp= reset it. The clautolisp dialect is
+unchanged.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
