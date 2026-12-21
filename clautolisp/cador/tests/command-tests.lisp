@@ -911,6 +911,38 @@ default value DEFAULT at the origin). Returns nothing useful."
       (is (string= "1'-5 1/2\"" (txt 4 2 17.5d0)))      ; architectural
       (is (string= "17 1/2"     (txt 5 2 17.5d0))))))    ; fractional
 
+(test dim-angular-value-text-honours-dimaunit-modes
+  ;; %dim-angular-value-text formats a swept angle (in radians) per DIMAUNIT,
+  ;; reusing the same runtime ANGTOS formatters the ANGTOS builtin uses, so an
+  ;; angular dimension reads like (angtos angle DIMAUNIT DIMADEC): decimal
+  ;; degrees (0, with a %%d glyph), deg/min/sec (1), gradians (2, g), radians
+  ;; (3, r). pi/4 is 45 degrees exactly (dividing pi by 4 is exact in float), so
+  ;; = 50 grads and ~0.79 rad. At DIMADEC 2 the dms mode rounds to whole minutes.
+  (let ((mock (make-cador))
+        (quarter (/ pi 4)))
+    (flet ((txt (aunit adec ang)
+             (setf (sysvar-cell-value (cador-sysvar mock "DIMAUNIT")) aunit)
+             (setf (sysvar-cell-value (cador-sysvar mock "DIMADEC")) adec)
+             (setf (sysvar-cell-value (cador-sysvar mock "DIMZIN")) 0)
+             (clautolisp.cador::%dim-angular-value-text mock ang)))
+      (is (string= "45.00%%d" (txt 0 2 quarter)))   ; decimal degrees
+      (is (string= "45d0'"    (txt 1 2 quarter)))   ; deg/min/sec, minute precision
+      (is (string= "50.00g"   (txt 2 2 quarter)))   ; gradians
+      (is (string= "0.79r"    (txt 3 2 quarter)))   ; radians
+      ;; DIMADEC -1 follows DIMDEC; at DIMDEC 0 the decimals drop.
+      (setf (sysvar-cell-value (cador-sysvar mock "DIMDEC")) 0)
+      (is (string= "45%%d" (txt 0 -1 quarter))))))
+
+(test dim-angular-text-applies-dimapost
+  ;; %dim-angular-text wraps the DIMAUNIT value with DIMAPOST (the angular
+  ;; DIMPOST): "<> deg" substitutes the 45-degree decimal value at DIMADEC 0.
+  (let ((mock (make-cador)))
+    (setf (sysvar-cell-value (cador-sysvar mock "DIMAUNIT")) 0)
+    (setf (sysvar-cell-value (cador-sysvar mock "DIMADEC")) 0)
+    (setf (sysvar-cell-value (cador-sysvar mock "DIMAPOST")) "<> deg")
+    (is (string= "45%%d deg"
+                 (clautolisp.cador::%dim-angular-text mock (/ pi 4))))))
+
 (test command-dimlinear-text-honours-dimpost-and-dimzin
   ;; A DIMLINEAR measuring 10 with DIMZIN 8 (drop trailing zeros) and DIMPOST
   ;; "<> mm": the MTEXT member of the dimension's *D block reads "10 mm", not the

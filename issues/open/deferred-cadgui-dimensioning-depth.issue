@@ -130,14 +130,28 @@ like =(rtos measurement DIMLUNIT DIMDEC)=. Test
 =dim-linear-value-text-honours-dimlunit-modes= (115759 checks green).
 RELEASE_NOTES entry.
 
-*Item 3 tail still open:* the angular DIMAUNIT / DIMADEC modes and DIMAPOST
-(these need the =builtin-angtos= angle formatters -- degrees / deg-min-sec /
-grads / radians / surveyor -- some of which are product-language dependent and
-were NOT part of the number-format extraction; extracting the pure ones is the
-next step), DIMPOST/DIMZIN on the radial / diametric text (they carry their own
-R / diameter prefixes), and feet-inches DIMZIN (the %FEET-AND-INCHES code is in
-place via the architectural/engineering formatters; what remains is applying the
-DIMZIN feet/inch code consistently to the dimension builder's own assembly).
+*Item 3 tail -- angular DIMAUNIT modes DONE (clautolisp 2.5.168).* The pure DMS
+angle formatters =%angtos-dms-ticks= / =%angtos-dms-text= moved from
+=builtin-angtos= (builtins-core =api.lisp=) into =autolisp-runtime=
+(=number-format.lisp=), joining the 11 linear formatters extracted in 2.5.166;
+they depend only on primitives already in runtime. =%dim-angular-value-text=
+(=command-dimension.lisp=) now dispatches on DIMAUNIT -- 0 decimal degrees (=%%d=
+glyph), 1 deg/min/sec, 2 grads (g), 3 radians (r) -- at the DIMADEC precision
+(=-1= follows DIMDEC) with DIMZIN on the decimal modes, and =%dim-angular-text=
+wraps it with DIMAPOST; the DIMANGULAR builder uses it. So an angular dimension
+reads like =(angtos angle DIMAUNIT DIMADEC)=. Tests
+=dim-angular-value-text-honours-dimaunit-modes= and
+=dim-angular-text-applies-dimapost= (115765 checks green). RELEASE_NOTES entry.
+
+*Item 3 tail still open:* surveyor units (DIMAUNIT 4) in the angular text -- the
+bearing form (=%angtos-surveyor= / =%angtos-west-letter=) is product-language
+and dialect dependent (=%edtime-language=, =%bricscad-product-dialect-p=) and
+lives in builtins-core, out of cador's reach; it falls back to decimal degrees
+until that plumbing is shared. DIMPOST/DIMZIN on the radial / diametric text
+(they carry their own R / diameter prefixes). And feet-inches DIMZIN (the
+%FEET-AND-INCHES code is in place via the architectural/engineering formatters;
+what remains is applying the DIMZIN feet/inch code consistently to the dimension
+builder's own assembly).
 
 ** clautolisp 2.5.165 -- item 1, DIMCONTINUE/DIMBASELINE Select + Undo DONE
 

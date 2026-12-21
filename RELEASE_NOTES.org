@@ -3808,3 +3808,13 @@ precision and =DIMZIN= applied where the mode honours it -- the same formatters
 Decimal (mode 2, the default) is unchanged. The angular =DIMAUNIT= modes and
 =DIMPOST=/=DIMZIN= on radial / diametric text remain deferred (see
 =deferred-cadgui-dimensioning-depth=).
+
+* clautolisp 2.5.168: angular dimension text honours DIMAUNIT / DIMADEC / DIMAPOST
+=DIMANGULAR= measurement text now follows =DIMAUNIT=: 0 decimal degrees (with
+the =%%d= degree glyph), 1 degrees/minutes/seconds (=45d0'0"=), 2 gradians
+(=50.00g=) and 3 radians (=0.79r=), at the =DIMADEC= precision (=-1= follows
+=DIMDEC=) with =DIMZIN= applied to the decimal modes and =DIMAPOST= wrapping the
+result -- the same formatters =angtos= uses, so an angular dimension reads like
+=(angtos angle DIMAUNIT DIMADEC)=. Surveyor units (mode 4) fall back to decimal
+degrees for now (the bearing form needs locale/dialect plumbing); see
+=deferred-cadgui-dimensioning-depth=.

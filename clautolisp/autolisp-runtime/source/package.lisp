@@ -40,6 +40,8 @@
    #:%format-fractional-real
    #:%fixed-ticks
    #:%ticks-text
+   #:%angtos-dms-ticks
+   #:%angtos-dms-text
    #:autolisp-string
    #:make-autolisp-string
    #:autolisp-string-value

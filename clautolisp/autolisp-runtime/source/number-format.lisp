@@ -220,3 +220,27 @@ of 10^-PLACES units -- exact, so neither host's ~F rounding decides."
       (multiple-value-bind (int frac) (floor (abs ticks) (expt 10 places))
         (format nil "~:[~;-~]~D.~v,'0D" (minusp ticks) int places frac))))
 
+(defun %angtos-dms-ticks (degrees p)
+  "DEGREES (non-negative) rounded at ANGTOS mode-1 precision P: (values
+TICKS UNIT-PER-DEGREE SECOND-DECIMALS), the rounding unit being the degree
+(P 0), the minute (P 1-2), the second (P 3-4) or a 10^-(P-4) second (P 5+).
+Pure -- the DMS core shared by the ANGTOS builtin and the cador angular
+dimension-text builder."
+  (cond ((<= p 0) (values (%round-half-away (rational degrees)) 1 0))
+        ((<= p 2) (values (%round-half-away (* (rational degrees) 60)) 60 0))
+        ((<= p 4) (values (%round-half-away (* (rational degrees) 3600)) 3600 0))
+        (t (let ((k (- p 4)))
+             (values (%round-half-away (* (rational degrees) 3600 (expt 10 k)))
+                     (* 3600 (expt 10 k)) k)))))
+
+(defun %angtos-dms-text (ticks unit k)
+  "Degrees/minutes/seconds text of TICKS units (see %ANGTOS-DMS-TICKS).
+Zero minutes and seconds are kept -- 45d0'0\" -- as measured; the seconds
+carry K decimals (45d0'0.00\" at precision 6)."
+  (multiple-value-bind (d rest) (floor ticks unit)
+    (case unit
+      (1 (format nil "~Dd" d))
+      (60 (format nil "~Dd~D'" d rest))
+      (t (multiple-value-bind (m s-ticks) (floor rest (/ unit 60))
+           (format nil "~Dd~D'~A\"" d m (%ticks-text s-ticks k)))))))
+

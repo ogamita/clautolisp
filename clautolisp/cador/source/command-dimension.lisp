@@ -118,6 +118,60 @@ builder), and DIMPOST/DIMZIN on radial / diametric text is still deferred --
 see deferred-cadgui-dimensioning-depth."
   (%dim-apply-dimpost (%dim-linear-value-text host measurement) (%dim-post host)))
 
+(defun %dim-aunit (host)
+  "The DIMAUNIT angular-unit mode: 0 decimal degrees (default), 1 degrees/
+minutes/seconds, 2 gradians, 3 radians, 4 surveyor. Any other value is treated
+as decimal degrees."
+  (let ((v (%sysvar-value host "DIMAUNIT" 0))) (if (integerp v) v 0)))
+
+(defun %dim-adec (host)
+  "The angular precision: DIMADEC when it is non-negative, else DIMDEC -- the
+vendor convention that DIMADEC -1 means 'follow DIMDEC'."
+  (let ((v (%sysvar-value host "DIMADEC" -1)))
+    (if (and (integerp v) (>= v 0)) v (%dim-decimals host))))
+
+(defun %dim-apost (host)
+  "DIMAPOST (the angular prefix/suffix mirroring DIMPOST) as a CL string
+(\"\" when unset), tolerating an autolisp-string value."
+  (let ((v (%sysvar-value host "DIMAPOST" "")))
+    (or (and (stringp v) v)
+        (and v (ignore-errors (clautolisp.autolisp-runtime:autolisp-string-value v)))
+        "")))
+
+(defun %dim-angular-value-text (host radians)
+  "Angular measurement text for the swept angle RADIANS, honouring DIMAUNIT /
+DIMADEC / DIMZIN via the shared runtime ANGTOS formatters -- so a dimension and
+(angtos angle DIMAUNIT DIMADEC) read alike. Modes: 0 decimal degrees (a %%d
+degree-glyph suffix, as the vendor angular dimension shows), 1 deg/min/sec (the
+d ' \" form -- DIMZIN does not touch its zero minutes/seconds, matching ANGTOS),
+2 gradians (g suffix), 3 radians (r suffix). DIMZIN's decimal bits apply to the
+decimal modes (0, 2, 3). Mode 4 (surveyor) falls back to decimal degrees here:
+the bearing form needs the locale/dialect plumbing (the West letter, BricsCAD's
+zero-rounding rule) that lives in builtins-core, out of cador's reach -- see
+deferred-cadgui-dimensioning-depth."
+  (let* ((p (%dim-adec host))
+         (zin (%dim-zin host))
+         (deg (* (rational radians) (/ 180 (rational pi)))))
+    (flet ((decimal (x suffix)
+             (concatenate 'string
+                          (clautolisp.autolisp-runtime:%apply-dimzin-decimal
+                           (clautolisp.autolisp-runtime:%ticks-text
+                            (clautolisp.autolisp-runtime:%fixed-ticks x p) p)
+                           zin)
+                          suffix)))
+      (case (%dim-aunit host)
+        (1 (multiple-value-call #'clautolisp.autolisp-runtime:%angtos-dms-text
+             (clautolisp.autolisp-runtime:%angtos-dms-ticks deg p)))
+        (2 (decimal (* deg 10/9) "g"))
+        (3 (decimal (rational radians) "r"))
+        (t (decimal deg "%%d"))))))
+
+(defun %dim-angular-text (host radians)
+  "The display text for an angular MEASUREMENT (swept angle RADIANS): the
+DIMAUNIT-mode value (%dim-angular-value-text) with the DIMAPOST prefix/suffix
+applied. The angular companion of %dim-linear-text."
+  (%dim-apply-dimpost (%dim-angular-value-text host radians) (%dim-apost host)))
+
 ;;; --- geometry primitives, as DXF alists owned by the dimension block --------
 
 (defun %dim-line-member (a b layer)
@@ -460,7 +514,7 @@ the angle text (in degrees) at the arc midpoint. Returns the DIMENSION ename."
               members)
         ;; angle text, DIMGAP beyond the arc at its midpoint
         (let* ((tpos (%v+ v (%v* (+ rad gap) (list (cos amid) (sin amid)))))
-               (text (format nil "~A%%d" (%dim-format host deg))))
+               (text (%dim-angular-text host sweep)))
           (push (%dim-text-member host tpos text layer) members)
           (let ((block (%make-dimension-block host (nreverse members))))
             (%make-dimension-entity host block v tpos 5

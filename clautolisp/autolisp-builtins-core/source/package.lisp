@@ -15,6 +15,8 @@
                 #:%format-fractional-real
                 #:%fixed-ticks
                 #:%ticks-text
+                #:%angtos-dms-ticks
+                #:%angtos-dms-text
                 #:aci-palette-lookup
                 #:aci-hue-ring-rgb
                 #:aci-nearest-index

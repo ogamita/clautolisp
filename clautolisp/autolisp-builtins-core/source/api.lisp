@@ -5715,27 +5715,9 @@ negative modes are accepted (deferred-error-catalogue-strings-numbers)."
 printed W. The language is EDTIME's, the locale (*EDTIME-LANGUAGE*)."
   (if (eq (%edtime-language) :fr) "O" "W"))
 
-(defun %angtos-dms-ticks (degrees p)
-  "DEGREES (non-negative) rounded at ANGTOS mode-1 precision P: (values
-TICKS UNIT-PER-DEGREE SECOND-DECIMALS), the rounding unit being the degree
-(P 0), the minute (P 1-2), the second (P 3-4) or a 10^-(P-4) second (P 5+)."
-  (cond ((<= p 0) (values (%round-half-away (rational degrees)) 1 0))
-        ((<= p 2) (values (%round-half-away (* (rational degrees) 60)) 60 0))
-        ((<= p 4) (values (%round-half-away (* (rational degrees) 3600)) 3600 0))
-        (t (let ((k (- p 4)))
-             (values (%round-half-away (* (rational degrees) 3600 (expt 10 k)))
-                     (* 3600 (expt 10 k)) k)))))
-
-(defun %angtos-dms-text (ticks unit k)
-  "Degrees/minutes/seconds text of TICKS units (see %ANGTOS-DMS-TICKS).
-Zero minutes and seconds are kept -- 45d0'0\" -- as measured; the seconds
-carry K decimals (45d0'0.00\" at precision 6)."
-  (multiple-value-bind (d rest) (floor ticks unit)
-    (case unit
-      (1 (format nil "~Dd" d))
-      (60 (format nil "~Dd~D'" d rest))
-      (t (multiple-value-bind (m s-ticks) (floor rest (/ unit 60))
-           (format nil "~Dd~D'~A\"" d m (%ticks-text s-ticks k)))))))
+;;; %angtos-dms-ticks and %angtos-dms-text are the pure DMS core; they moved
+;;; to autolisp-runtime (number-format.lisp) so the cador angular dimension-
+;;; text builder can share them, and are imported above unqualified.
 
 (defun %angtos-surveyor (radians p unitmode)
   "ANGTOS mode 4: a bearing, N/S then the angle off that axis then E/W.
