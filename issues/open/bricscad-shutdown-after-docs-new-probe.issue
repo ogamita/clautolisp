@@ -40,10 +40,47 @@ So it is the END of the session that fails: after docs-new has made a
 SECOND document current (Dessin2.dwg), BricsCAD does not acknowledge
 alfe's shutdown -- and on macOS crashes.
 
+* The crash log (read 2026-12-21)
+
+thalassa ~/bricscad-crash-20261221-1415.txt is job 19177132029's BricsCAD
+(parent alfe-sbcl, coalition com.informatimago.gitlab-runner; BricsCAD V26
+26.2.7, x86-64 under Rosetta; launched 13:14:40Z, died 13:15:03.93Z):
+
+: Exception Type:    EXC_BAD_ACCESS (SIGSEGV)
+: Exception Subtype: KERN_INVALID_ADDRESS at 0x0000000000000010
+: Thread 0 Crashed::  Dispatch queue: com.apple.main-thread
+: 0   <translation info unavailable>
+: 2   liblispex.dylib   olinternalapply + 6258
+: -------- RECURSION LEVEL 18
+: ...   olinternalapply + 6882 / 2339 / 5062 ...
+
+So it is NOT the shutdown: BricsCAD's Lisp engine (LispEx) dereferences a
+null object (field at offset 0x10) while still APPLYING Lisp, 18 levels
+deep, on the main thread -- 0.3 s before the job log's last flush
+(13:15:04.25Z) and 15 s before alfe's SHUTDOWN-TIMEOUT (13:15:19.68Z),
+which only reports the dead process. The last records written are the two
+docs-new ones; what follows them in run-probes.lsp is
+(cad-probe-end-run), whose "run-end" record never reached results.sexp.
+So the crash is in the routine that is still running after
+(command "_.NEW" "") made Dessin2.dwg current -- its next calls, in a
+Lisp namespace whose document has changed under it.
+
+~/bricscad-crash-20261215-1625.txt has the same signature
+(olinternalapply + 6258, recursion level 16; parent alfe-sbcl): the same
+crash, on 2026-12-15. ~/bricscad-crash-20261213-*.txt are another one
+(_optimizer_process / ac_prepare_defun: the 395c / defun crashes of
+deferred-vendor-crash-diagnostics).
+
+The 2026-11-16 macOS runs, on the same LispEx 26.0, wrote their run-end
+record after docs-new. Since then the manifest gained one suite,
+language-parity (2.4.50, 2026-12-10), run before the documents suite: a
+candidate for state that the post-NEW calls trip over.
+
 * To do
 
-1. Read the crash log on thalassa (~/bricscad-crash*.txt): where BricsCAD
-   dies (the shutdown request? closing Dessin2? the namespace switch?).
+0. Bisect on thalassa (needs pjb's go: BricsCAD windows open on his
+   console): the documents suite alone; then with language-parity first.
+1. (done 2026-12-21, above) Read the crash log.
 2. Reproduce outside CI: the docs-new suite alone, then alfe's shutdown,
    on BricsCAD macOS and Windows.
 3. Fix on the alfe side so a probe run that leaves another document current

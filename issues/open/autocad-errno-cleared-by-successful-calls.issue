@@ -1,0 +1,53 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: autocad-errno-cleared-by-successful-calls -- which successful calls reset ERRNO under the AutoCAD dialects
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-21
+
+* Measured
+
+AutoCAD 2022 fr, accoreconsole on pfenny, 2026-12-21 (scratch probe
+errkeep-probe.lsp): ERRNO left at 47 by a refused ENTMAKE (a LINE without
+its 11), then one successful call, then GETVAR "ERRNO". clautolisp 2.6.24
+--dialect autocad-2022 --host cador beside it.
+
+| call                                  | AutoCAD 2022 | clautolisp |
+|---------------------------------------+--------------+------------|
+| write-line to a file                  | 47 (kept)    | 0          |
+| princ to a file, strcat, getvar       | 47           | 47         |
+| setvar, command "_.REGEN"             | 47           | 47         |
+| tblsearch, a record found             | 0            | 0          |
+| tblsearch, no such record             | 0            | 47         |
+| tblobjname                            | 47           | 0          |
+| tblnext                               | 0            | 47         |
+| entget                                | 47           | 0          |
+| entlast                               | 10           | 47         |
+| entnext                               | 8            | 47         |
+| findfile, found                       | 47           | 22         |
+| open + close                          | 47           | 0          |
+| regapp                                | 0            | 47         |
+| entmake / entmod of good data, ssget  | 0            | 0          |
+| an error caught by vl-catch-all-apply | 47           | 4          |
+
+entlast and entnext ran on a drawing with no entity yet (the probe made
+none before them): 10 / 8 may be their "no entity" answers, not a clearing;
+to re-measure on a drawing with entities.
+
+* Why it matters
+
+A program reads ERRNO after the call that failed; clautolisp resetting it
+in between (a WRITE-LINE of a log line, a TBLOBJNAME) loses the reason,
+and keeping it where AutoCAD resets it (TBLNEXT, REGAPP) reports a stale
+one. Found while comparing the AutoCAD symbol-table-record probes
+(entmake-symbol-table-records.issue): each answer line is written before
+ERRNO is read, and clautolisp's WRITE-LINE cleared it.
+
+* To do
+
+1. Re-measure entlast / entnext on a drawing with entities, and the same
+   calls on BricsCAD (which never clears ERRNO on success, sr-probe 2.4.97).
+2. Model the AutoCAD column under the AutoCAD dialects.
+3. A test per row.

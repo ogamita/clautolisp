@@ -125,3 +125,32 @@ DIALECT, with the ERRNO it left: (STATUS ERRNO)."
                       :test #'string=)
         (is (eq :created (first (%entmake-order :bricscad-v27 data)))
             "bricscad-v27 ~A" name)))))
+
+;;;; AutoCAD 2022 (accoreconsole fr, trm-probe / trm2-probe, 2026-12-21): a
+;;;; symbol-table record needs both subclass markers, then its 2 and 70;
+;;;; BricsCAD makes every one of these but the BLOCK_RECORD row (tr-probe).
+(defparameter +autocad-table-record-errno-cases+
+  '(("layer without markers" "((0 . \"LAYER\") (2 . \"TMXA\") (70 . 0))" 1206)
+    ("layer with the generic marker only"
+     "((0 . \"LAYER\") (100 . \"AcDbSymbolTableRecord\") (2 . \"TMXB\") (70 . 0))" 1206)
+    ("layer without its 70"
+     "((0 . \"LAYER\") (100 . \"AcDbSymbolTableRecord\") (100 . \"AcDbLayerTableRecord\") (2 . \"TMXC\"))" 1052)
+    ("layer named before its markers"
+     "((0 . \"LAYER\") (2 . \"TMXD\") (70 . 0) (100 . \"AcDbSymbolTableRecord\") (100 . \"AcDbLayerTableRecord\"))" 1052)
+    ("layer of an unknown linetype"
+     "((0 . \"LAYER\") (100 . \"AcDbSymbolTableRecord\") (100 . \"AcDbLayerTableRecord\") (2 . \"TMXE\") (70 . 0) (6 . \"NOSUCHLTYPE\"))" 1173)
+    ("the layer 0 again"
+     "((0 . \"LAYER\") (100 . \"AcDbSymbolTableRecord\") (100 . \"AcDbLayerTableRecord\") (2 . \"0\") (70 . 0))" 1095)
+    ("a block record row"
+     "((0 . \"BLOCK_RECORD\") (100 . \"AcDbSymbolTableRecord\") (100 . \"AcDbBlockTableRecord\") (2 . \"TMXF\") (70 . 0))" 1047)
+    ("a marked layer"
+     "((0 . \"LAYER\") (100 . \"AcDbSymbolTableRecord\") (100 . \"AcDbLayerTableRecord\") (2 . \"TMXG\") (70 . 0) (62 . 3) (6 . \"Continuous\"))" nil)))
+
+(test entmake-autocad-table-record-errno-as-measured
+  (dolist (case +autocad-table-record-errno-cases+)
+    (destructuring-bind (name data errno) case
+      (let ((got (%entmake-order :autocad-2022 data)))
+        (if errno
+            (is (equal (list :rejected errno) got) "autocad-2022 ~A: ~S" name got)
+            ;; ENTMAKEX returns the record's ename, ERRNO 0
+            (is (equal '(:created 0) got) "autocad-2022 ~A: ~S" name got))))))

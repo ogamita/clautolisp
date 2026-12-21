@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.24 / alfe 2.6.24 /
-read-autolisp 2.6.24). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.25 / alfe 2.6.25 /
+read-autolisp 2.6.25). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -453,6 +453,18 @@ BricsCAD the unversioned one too.
 for 7, 41, 50, 51 or 210 after =AcDbAttributeDefinition= or 3, 2, 70
 before it, 1206 for =AcDbAttributeDefinition= without a preceding
 =AcDbText=. BricsCAD keeps creating these, =ERRNO= 0.
+2.6.25: under the AutoCAD dialects, =entmake= / =entmakex= of a symbol-table
+record (LAYER, LTYPE, STYLE, VPORT, DIMSTYLE, UCS, VIEW, APPID) does as
+AutoCAD 2022, measured: the record needs both subclass markers
+(=AcDbSymbolTableRecord= and its kind's), then its 2 and its 70, else nil
+with =ERRNO= 1206 or 1052; a name already used is 1095 (a VPORT may
+repeat one), a LAYER of an unknown linetype 1173, a BLOCK_RECORD row 1047.
+The records get AutoCAD's defaults (a STYLE's height 0.0, a VPORT or
+VIEW at the current view centre) and views (a DIMSTYLE's =entget= shows
+the groups that are not its defaults and its text style's 340). BricsCAD,
+which accepts records without the markers, is unchanged. On Windows, the
+file-compatibility scenarios compare a written file's text without its
+CR LF line ends.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

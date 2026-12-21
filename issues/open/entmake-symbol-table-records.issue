@@ -124,8 +124,43 @@ session's view, the VPORT 348 and the *Active's 361 / 63 250. The AutoCAD
 dialects keep a DIMSTYLE's 5 (unmeasured). Test:
 bricscad-vport-and-dimstyle-record-views.
 
+MEASURED 2026-12-21 on AutoCAD 2022 fr (accoreconsole on pfenny; scratch
+probes tr / tr2 / trm / trm2, 309 + 27 answers), implemented in clautolisp
+2.6.25 under the AutoCAD dialects (cador entity-api
+%autocad-table-record-refusal, %autocad-table-record-defaults,
+%autocad-dimstyle-entget-groups); BricsCAD's behaviour above is unchanged:
+- AutoCAD makes a record only with BOTH subclass markers,
+  AcDbSymbolTableRecord and the kind's (AcDbLayerTableRecord, ...): without
+  them -- the BricsCAD-accepted ((0 . "LAYER") (2 . NAME) ...) -- or with
+  either alone, nil and ERRNO 1206, for every kind and for ENTMAKEX too;
+- its 2 AND its 70 must follow the markers: a name alone, no name, or the
+  name before the markers -- 1052;
+- a name already in the table: 1095, except a VPORT, which AutoCAD makes
+  again (two TM2VP records, TBLSEARCH finding the first; clautolisp keeps
+  the first and adds none: one record per name);
+- a LAYER whose 6 names no linetype: 1173;
+- a BLOCK_RECORD row: always 1047 (1052 without a name after the markers);
+- ENTLAST does not move; ENTMAKEX returns the record's ename, EQ to
+  TBLOBJNAME's; a success leaves ERRNO 0;
+- the defaults differ from BricsCAD's: a STYLE's 40 0.0 (BricsCAD 0.2); a
+  VPORT's 12 the current view centre, 14 (1 1), 15 (0 0), 41 0.0, 74 1; a
+  VIEW's 40 9.0, 10 the view centre, 41 15.8893 whatever its 40 (9 x the
+  *Active's 1.76548);
+- the views: a VPORT's ENTGET, *Active included, in 3D with 281 after 78,
+  the 65 .. 146 tail, then 348 60 3 61 5 292 1 282 1 141 142 63 250
+  421 3355443; a VIEW's TBLSEARCH adds 110 111 112 79 146 after its 72
+  (ENTGET does not); a UCS's 146 stays the real 0.0; a DIMSTYLE's handle is
+  its 105 on AutoCAD too (-1 0 105 330 100 100), its TBLSEARCH 340 names its
+  text style (DIMTXSTY, Standard), and its ENTGET shows only its 2 70, the
+  groups that differ from the defaults by ascending code, then that 340
+  (Standard: 2 70 340; ISO-25: 2 70 41 42 43 44 73 74 77 78 140 ...).
+Tests: cador autocad-table-record-defaults-and-views; builtins-core
+entmake-autocad-table-record-errno-as-measured.
+Found on the way: which successful calls clear ERRNO differs from AutoCAD
+(write-line, tblobjname, entget, findfile, open clear it in clautolisp;
+tblnext, regapp do not): autocad-errno-cleared-by-successful-calls.issue.
+
 Still to do:
-- AutoCAD: the same measurements (no AutoCAD available on pfenny);
 - a VPORT's 348 (cador has no VISUALSTYLE objects) and the *Active's 361;
 - the (cdr (assoc 5 (entget e))) compiler idiom, if a program depends on
   it.

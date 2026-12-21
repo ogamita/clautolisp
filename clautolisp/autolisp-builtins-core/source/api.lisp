@@ -6789,7 +6789,9 @@ tr-probe, 2026-12-14). A dialect without a product follows AutoCAD."
         (case reason
           (:no-type 30)
           ((:missing-group :table-record-no-name) 47)
-          (t 36)))))
+          ;; a measured ERRNO given as the reason itself (cador's AutoCAD
+          ;; symbol-table records, entmake-symbol-table-records.issue)
+          (t (if (integerp reason) reason 36))))))
 
 ;;; entmake-subclass-group-order: the products read a group as belonging to
 ;;; the subclass whose marker precedes it. When the marker of an ancestor

@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: windows-runner-sunset-probe-campaign — write & run the probes that only AutoCAD can answer, before the Windows runner is lost
-#+STATUS: NEXT
+#+STATUS: DONE
 #+PRIORITY: P1
 #+TYPE: campaign
 
@@ -763,3 +763,15 @@ failed silently; cador signalled no command event at all. All fixed.
 
 Status: B1-B13 now all captured; only the regex flag and the object
 reactor's owner remain, as deferred issues.
+
+* Closed 2026-12-21
+
+All thirteen batches are captured and modelled (B1-B9 by 2026-11-17, B12
+2026-12-18, B10 / B11 / B13 2026-12-18, clautolisp 2.6.19). The two pieces
+left as deferred issues are done: the acet regex flag
+(deferred-acet-regex, 2.6.22) and the object reactor's owner
+(deferred-object-reactor-owner, 2.6.21). B12's BricsCAD half was measured
+in 2.4.77 (option keywords, V27 en_US / fr_FR). The deadline's premise is
+gone: pfenny carries AutoCAD 2022 (accoreconsole and GUI), so AutoCAD
+ground truth no longer depends on the CI runner. New AutoCAD questions are
+filed as their own issues (e.g. autocad-errno-cleared-by-successful-calls).
