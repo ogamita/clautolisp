@@ -980,15 +980,26 @@ default value DEFAULT at the origin). Returns nothing useful."
         (is (pt~ (%ct-group d 15) 0.0d0 0.0d0))        ; shared vertex
         (is (< (abs (- 45.0d0 (%ct-group d 42))) 1d-3))))))  ; angle text = 45 deg
 
-(test command-dimbaseline-skips-an-angular-base-dimension
-  ;; Angular DIMBASELINE is not yet characterised (probe-dimdefpoints: AutoCAD gave
-  ;; no reading, BricsCAD was ambiguous), so DIMBASELINE on an angular base is a
-  ;; deliberate no-op rather than a guess.
-  (let ((mock (make-cador)))
-    (clautolisp.autolisp-host:host-command mock '("._dimangular" "0,0" "5,0" "0,5" "3,3"))
-    (let ((before (%ct-types mock)))
+(test command-dimbaseline-chains-angular-dimensions
+  ;; Angular DIMBASELINE: from the same base (vertex (0,0), rays (5,0) and (0,5)),
+  ;; DIMBASELINE with a new ray endpoint (-5,5) adds an angular dimension sharing
+  ;; the vertex (15) and taking the base's FIRST ray (5,0) as its first (group 13)
+  ;; -- unlike continue, which takes the SECOND -- the new point (-5,5) as its
+  ;; second (group 14), measuring 135 deg. The dimension arc steps out by DIMDLI.
+  ;; Verified identical on AutoCAD 2022 and BricsCAD V26 (probe-dimdefpoints):
+  ;; baseline NEW 13 = base 13 (first ray), continue NEW 13 = base 14 (second ray).
+  (flet ((pt~ (g x y)
+           (and (consp g)
+                (< (abs (- (first g) x)) 1d-6) (< (abs (- (second g) y)) 1d-6))))
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._dimangular" "0,0" "5,0" "0,5" "3,3"))
       (clautolisp.autolisp-host:host-command mock '("._dimbaseline" "-5,5" ""))
-      (is (equal before (%ct-types mock))))))      ; no new dimension added
+      (let ((d (%ct-last-data mock)))
+        (is (= 5 (logand (%ct-group d 70) 7)))        ; 3-point angular
+        (is (pt~ (%ct-group d 13) 5.0d0 0.0d0))        ; base's FIRST ray (not the second)
+        (is (pt~ (%ct-group d 14) -5.0d0 5.0d0))       ; the new ray
+        (is (pt~ (%ct-group d 15) 0.0d0 0.0d0))        ; shared vertex
+        (is (< (abs (- 135.0d0 (%ct-group d 42))) 1d-3))))))  ; angle 0 deg -> 135 deg
 
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate

@@ -142,27 +142,36 @@
   ;; Author a 3-point angular base (vertex 0,0 rays to 5,0 and 0,5 arc 3,3), then
   ;; continue with a new ray endpoint; read the NEW dimension's groups to learn
   ;; which ray is shared and the arc radius. Also the baseline form.
+  ;; DIMCONTINUE / DIMBASELINE loop: after the point run, an empty response ends
+  ;; point entry and the command then asks "Select continued dimension:" -- a
+  ;; SECOND empty response exits. Both trailing "" are required, or the command
+  ;; loop stays open and swallows whatever the next probe case issues (which is
+  ;; exactly what corrupted the first baseline reading). The explicit leading ""
+  ;; cancels any command left half-open by a previous case before authoring.
   (cad-probe-capture "dimdefpoints" "angular DIMCONTINUE new ray (-5,5) -> new segment groups"
-    (function (lambda (/ before new row e nxt)
+    (function (lambda (/ before new row)
+      (command)
       (command "_.DIMANGULAR" "" "0,0" "5,0" "0,5" "3,3")
       (setq before (entlast))
       (vl-catch-all-apply (function (lambda ()
-        (command "_.DIMCONTINUE" "-5,5" ""))) '())
+        (command "_.DIMCONTINUE" "-5,5" "" ""))) '())
       (setq new (entlast))
       (if (and new (not (eq new before)))
         (setq row (defpt--row new))
         (setq row "(no-continue)"))
       row)))
-  (cad-probe-capture "dimdefpoints" "angular DIMBASELINE new ray (-5,5) -> new segment groups"
-    (function (lambda (/ before new row)
+  (cad-probe-capture "dimdefpoints" "angular DIMBASELINE new ray (-5,5) -> base-then-new segment groups"
+    (function (lambda (/ before baserow new row)
+      (command)
       (command "_.DIMANGULAR" "" "0,0" "5,0" "0,5" "3,3")
       (setq before (entlast))
+      (setq baserow (defpt--row before))             ; the base, for the shared-ray comparison
       (vl-catch-all-apply (function (lambda ()
-        (command "_.DIMBASELINE" "-5,5" ""))) '())
+        (command "_.DIMBASELINE" "-5,5" "" ""))) '())
       (setq new (entlast))
       (if (and new (not (eq new before)))
-        (setq row (defpt--row new))
-        (setq row "(no-baseline)"))
+        (setq row (strcat "BASE " baserow " || NEW " (defpt--row new)))
+        (setq row (strcat "BASE " baserow " || (no-baseline)")))
       row)))
 
   (vl-catch-all-apply (function (lambda () (setvar "DIMZIN" dzin)))  '())

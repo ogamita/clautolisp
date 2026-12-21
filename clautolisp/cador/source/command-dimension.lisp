@@ -874,8 +874,8 @@ group-70 base type 5, so the chain extends the angular one only."
   "True iff ENTITY is a 3-point angular DIMENSION -- group-70 base type 5 AND the
 AcDb3PointAngularDimension subclass, NOT the AcDbArcDimension that shares type 5 --
 carrying its ray endpoints (13/14) and vertex (15). DIMCONTINUE extends it with a
-new ray; DIMBASELINE on an angular base is not yet characterised (probe-dimdefpoints:
-AutoCAD gave no reading, BricsCAD was ambiguous) and is a no-op."
+new ray sharing the second ray; DIMBASELINE with a new ray sharing the first, the
+arc stepped out by DIMDLI (both verified on AutoCAD 2022 and BricsCAD V26)."
   (and entity
        (eq (entity-handle-kind entity) :dimension)
        (= 5 (logand (or (%entity-group-value entity 70) 0) 7))
@@ -920,11 +920,12 @@ dispatching on BASE's group-70 type, and return the new DIMENSION ename (or NIL)
     (X or Y, recovered from BASE's feature->leader offset, which also keeps the
     new leader parallel and the axis the same). Ordinate continue and baseline
     both measure from the shared datum, so BASELINE-P does not change them.
-  - 3-point angular (continue only): a new angular dimension sharing BASE's vertex
-    (15) and taking BASE's SECOND ray (14) as its first and NEW-PT as its second,
-    on an arc of BASE's radius (verified on AutoCAD 2022 and BricsCAD V26,
-    probe-dimdefpoints). An angular BASELINE is not yet characterised, so for an
-    angular base BASELINE-P t is a no-op (NIL)."
+  - 3-point angular: a new angular dimension sharing BASE's vertex (15), with
+    NEW-PT as its second ray. For a CONTINUE the shared first ray is BASE's SECOND
+    ray (14) and the dimension arc keeps BASE's radius; for a BASELINE it is BASE's
+    FIRST ray (13) and the arc steps out by DIMDLI*DIMSCALE (verified identical on
+    AutoCAD 2022 and BricsCAD V26, probe-dimdefpoints: continue NEW 13 = base 14 at
+    the same radius, baseline NEW 13 = base 13 at radius + DIMDLI)."
   (cond
     ((%dimension-linear-base-p base)
      (multiple-value-bind (o1 o2 p3 aligned)
@@ -936,14 +937,17 @@ dispatching on BASE's group-70 type, and return the new DIMENSION ename (or NIL)
             (offset (%v- leader feature)))        ; keep leader direction -> same axis
        (%build-ordinate-dimension host new-pt (%v+ new-pt offset))))
     ((%dimension-angular-base-p base)
-     (unless baseline-p                           ; angular baseline is not yet characterised
-       (let* ((v (%dimension-defpoint base 15))               ; shared vertex
-              (ray1 (%dimension-defpoint base 14))            ; base's second ray endpoint
-              (r (max 1d-9 (%vlen (%v- (%dimension-defpoint base 10) v))))  ; base arc radius
-              (bis (let ((s (%v+ (%vunit (%v- ray1 v)) (%vunit (%v- new-pt v)))))
-                     (if (< (%vlen s) 1d-9) (%vunit (%v- new-pt v)) (%vunit s))))
-              (loc (%v+ v (%v* r bis))))          ; a point on the new arc, radius kept
-         (%build-angular-dimension host v ray1 new-pt loc))))))
+     (let* ((v (%dimension-defpoint base 15))                 ; shared vertex
+            ;; continue shares the base's SECOND ray (14); baseline its FIRST (13)
+            (shared-ray (%dimension-defpoint base (if baseline-p 13 14)))
+            (base-r (max 1d-9 (%vlen (%v- (%dimension-defpoint base 10) v))))  ; base arc radius
+            ;; baseline steps the arc out by DIMDLI*DIMSCALE; continue keeps it
+            (step (if baseline-p (* (%dim-var host "DIMDLI" 0.38d0) (%dim-scale host)) 0.0d0))
+            (r (+ base-r step))
+            (bis (let ((s (%v+ (%vunit (%v- shared-ray v)) (%vunit (%v- new-pt v)))))
+                   (if (< (%vlen s) 1d-9) (%vunit (%v- new-pt v)) (%vunit s))))
+            (loc (%v+ v (%v* r bis))))            ; a point on the new arc at radius R
+       (%build-angular-dimension host v shared-ray new-pt loc)))))
 
 (defun %dim-chain-params (host base new2 baseline-p)
   "For the linear/aligned BASE dimension, the (values O1 O2 P3 ALIGNED-P) that
@@ -1042,9 +1046,9 @@ the base's second ray as its first. No base dimension -> a no-op."
 dimension. For a linear/aligned base each supplied point adds a dimension sharing
 the base's first extension origin, its dimension line offset DIMDLI*DIMSCALE beyond
 the previous one. For an ordinate base each point adds an ordinate dimension from
-the shared datum (ordinate continue and baseline measure from the same datum). An
-angular base is a no-op (angular baseline is not yet characterised). No base
-dimension -> a no-op."
+the shared datum (ordinate continue and baseline measure from the same datum). For
+an angular base each point is a new ray sharing the base's FIRST ray, the dimension
+arc stepped out by DIMDLI*DIMSCALE. No base dimension -> a no-op."
   (%dim-chain host tokens t "DIMBASELINE"))
 
 ;;; --- DIMSTYLE command: Save / Restore a named dimension style ----------------

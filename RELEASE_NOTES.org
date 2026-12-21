@@ -3922,3 +3922,11 @@ group-70 type 5) by its subclass, so an =DIMARC= is never mistaken for an angula
 base. =DIMBASELINE= on an angular base is a deliberate no-op for now: the reference
 CADs did not give a clear reading of angular baseline, so it is left uncharacterised
 rather than guessed (see =deferred-cadgui-dimensioning-depth=).
+
+* clautolisp 2.5.178: DIMBASELINE extends angular dimensions
+=DIMBASELINE= now stacks from a 3-point angular dimension too, completing angular
+chaining. Each point is a new ray sharing the base's FIRST ray (where =DIMCONTINUE=
+shares the second), with the dimension arc stepped outward by =DIMDLI * DIMSCALE= so
+the stacked arcs do not overlap. A re-run of the vendor probe -- with the command
+loop terminated correctly this time -- gave an identical reading on AutoCAD 2022 and
+BricsCAD V26, so the earlier no-op is replaced by the measured behaviour.

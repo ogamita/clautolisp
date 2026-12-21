@@ -48,12 +48,16 @@ sorted lightest -> heaviest, so a later focused pass can pick it up.
    its AcDb3PointAngularDimension subclass marker (%dimension-angular-base-p /
    %dimension-has-subclass-p), so the chain never mistakes an arc-length dimension
    for an angular base. Tests command-dimcontinue-chains-angular-dimensions and
-   command-dimbaseline-skips-an-angular-base-dimension.
-   ANGULAR BASELINE still open: the probe pass could not characterise it (AutoCAD
-   gave no reading, BricsCAD was ambiguous between "continue geometry at a stepped
-   radius" and "share the first ray"), so DIMBASELINE on an angular base is a
-   deliberate no-op rather than a guess -- the one piece of this item left, gated
-   on a clean AutoCAD angular-baseline probe.
+   command-dimbaseline-chains-angular-dimensions.
+   ANGULAR BASELINE DONE (clautolisp 2.5.178): a cleaner probe (the DIMCONTINUE /
+   DIMBASELINE loop needs a SECOND empty response to leave its "Select continued
+   dimension" prompt; the missing one had swallowed the first baseline reading)
+   settled it, identically on AutoCAD 2022 and BricsCAD V26 (Case 0). DIMBASELINE
+   shares the base's FIRST ray (group 13) -- unlike continue, which shares the
+   SECOND -- with the new point as the second ray and the dimension arc stepped out
+   by DIMDLI*DIMSCALE (measured 4.243 -> 7.99, a +DIMDLI step). %dim-chain-build-
+   segment's angular branch now dispatches on BASELINE-P. Test
+   command-dimbaseline-chains-angular-dimensions. Item 2 is now COMPLETE.
 
 3. *Unit-aware measurement text.* %dim-format (command-dimension.lisp) emits
    fixed-decimal text and ignores DIMLUNIT / LUNITS / DIMAUNIT / DIMADEC /
@@ -255,13 +259,13 @@ selection -> need the cadgui pick loop).
 
 ** Remaining in THIS issue
 
-Item 2's ORDINATE continue/baseline is DONE (2.5.175) and its ANGULAR CONTINUE is
-DONE (2.5.177, measured on AutoCAD 2022 + BricsCAD V26); only ANGULAR BASELINE is
-left -- a deliberate no-op until a clean AutoCAD angular-baseline probe settles it.
-The item-3 tail above (angular DIMAUNIT surveyor mode, gated on the builtins-core
-locale/dialect plumbing) remains. Item 5's POINT defpoints are DONE (2.5.174) and
-its angle groups (50/52) and arc/jogged layouts are DONE too (2.5.176, measured on
-both references) -- [[deferred-dimension-defpoint-angles-and-arc]] CLOSED.
+Item 2 is COMPLETE: ORDINATE continue/baseline (2.5.175), ANGULAR CONTINUE (2.5.177)
+and ANGULAR BASELINE (2.5.178), all measured on AutoCAD 2022 + BricsCAD V26. The
+ONLY thing left in THIS issue is the item-3 tail (angular DIMAUNIT surveyor mode,
+DIMAUNIT 4, gated on the builtins-core locale/dialect plumbing). Item 5's POINT
+defpoints are DONE (2.5.174) and its angle groups (50/52) and arc/jogged layouts
+are DONE too (2.5.176, measured on both references) --
+[[deferred-dimension-defpoint-angles-and-arc]] CLOSED.
 Item 6's creation pair (DIMARC / DIMJOGGED) is DONE (2.5.172); its eight
 mutation/interactive commands are spun out to
 [[deferred-dim-star-mutation-commands]]. Item 3's decimal / non-decimal DIMLUNIT,
