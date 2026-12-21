@@ -70,7 +70,11 @@ type-library ProgIDs. Idempotent."
                               nil)
                      "ListArx" (lambda (host object args)
                                  (declare (ignore host object args))
-                                 '())))
+                                 '())
+                     ;; ObjectDBX side documents (objectdbx.lisp)
+                     "GetInterfaceObject" (lambda (host object args)
+                                            (funcall 'cador-get-interface-object
+                                                     host object args))))
   ;; AutoCAD.Document — drawing document.
   (register-com-progid
    "AutoCAD.Document"

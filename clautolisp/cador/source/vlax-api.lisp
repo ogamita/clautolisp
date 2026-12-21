@@ -2206,7 +2206,9 @@ or :APPLICATION. A closed document's object signals :document-closed."
   (if (or (null key) (eq key :application)
           (equal key (cador-active-document-key host)))
       (funcall thunk)
-      (let ((cell (assoc key (cador-documents host) :test #'equal))
+      (let ((cell (or (assoc key (cador-documents host) :test #'equal)
+                      ;; an ObjectDBX side document (objectdbx.lisp)
+                      (assoc key (cador-side-documents host) :test #'equal)))
             (drawing (cador-active-drawing host))
             (active-key (cador-active-document-key host)))
         (unless cell

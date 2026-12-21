@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: drawing-database-api — a first-class CL drawing value, and the four surfaces over it
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: epic
 #+DEPENDS: -
@@ -162,3 +162,39 @@ Progress (2026-10-06, triage refresh)
     semantics measured on AutoCAD 2022 and BricsCAD V25/V26 (2.2.201, !421).
   - 17g -- the ObjectDBX / COM veneer (side documents invisible to
     entget / ssget): what remains.
+
+Phase 17g -- ObjectDBX side documents: DONE (2026-12-21, clautolisp 2.6.23)
+---------------------------------------------------------------------------
+
+Measured first in GUI AutoCAD 2022 (fr) and GUI BricsCAD V25.2 (fr_FR)
+(probes/sunset/probe-objectdbx.lsp, results/objectdbx-*.txt):
+
+  - ProgIDs: AutoCAD takes only ObjectDBX.AxDbDocument.24 (its release);
+    BricsCAD also the bare ObjectDBX.AxDbDocument and .25. Another ProgID is
+    an Automation error.
+  - A new AxDbDocument: Name "", empty ModelSpace, the layer "0". AddLine,
+    Layers.Add, Layer, ObjectName, Handle work in it; SaveAs writes it and
+    sets Name to the path given; FullName is "not available"; Open reads a
+    drawing (Name the path); a missing file is an Automation error.
+  - It is NOT a document: Documents.Count and ActiveDocument do not change,
+    (ssget "_X") of the active drawing does not see its entities.
+  - CORRECTION of this issue's premise: side documents are NOT invisible to
+    ENTGET. VLAX-VLA-OBJECT->ENAME of one of their entities gives an ename
+    ENTGET reads, on both products (only SSGET does not see them).
+
+Implemented (cador/source/objectdbx.lisp): Application.GetInterfaceObject
+makes a SIDE DOCUMENT -- a cador document in every respect (its drawing and
+document session, so its COM objects switch to it through
+CALL-WITH-CADOR-DOCUMENT), held in CADOR-SIDE-DOCUMENTS rather than
+CADOR-DOCUMENTS, which keeps it out of Documents, the document list and
+activation. Open / SaveAs / Name / the collections; VLAX-VLA-OBJECT->ENAME
+names a side entity in its drawing and ENTGET reads it; releasing the object
+drops the side drawing. The local run of the probe matches both products
+(through DXF). Test: objectdbx-side-documents-as-measured.
+
+Not reproduced: after VLAX-RELEASE-OBJECT, BricsCAD answers nil to a property
+of the released object where AutoCAD (and clautolisp) signal; and a side
+drawing saved as DWG goes through the libredwg writer, whose release does not
+round-trip it faithfully (libredwg-empty-dwg-write-invalid) -- DXF does.
+
+With 17g, every phase of this epic (17a-17h) is done.

@@ -208,6 +208,14 @@ open drawings; ACTIVE-DRAWING stays the pointer to the current one and every
 delegation shim reads it, so single-document behaviour is unchanged. Seeded by
 INITIALIZE-INSTANCE :after with the initial ACTIVE-DRAWING as the first (and
 current) document. Managed through HOST-OPEN/CLOSE/ACTIVATE-DOCUMENT.")
+   (side-documents           :initform '()
+                             :accessor cador-side-documents
+                             :documentation "ObjectDBX side documents
+(objectdbx.lisp): an alist (KEY . DRAWING) of the drawings AxDbDocument
+objects hold. Kept apart from DOCUMENTS so they are never in Documents, the
+document list or activation; CALL-WITH-CADOR-DOCUMENT finds them here.")
+   (side-document-counter    :initform 0
+                             :accessor cador-side-document-counter)
    (active-document-key      :initform nil
                              :accessor cador-active-document-key
                              :documentation "The KEY (in DOCUMENTS) of the
