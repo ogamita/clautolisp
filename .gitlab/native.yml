@@ -22,7 +22,15 @@
 # runner. Each probe job (vendor:probes:*, probe:suite:*, probe:load-refusal:*,
 # encoding:experiment:*, *:probe:*, harvest:sysvars:*) carries its own rules:
 #   runner online AND its family in PROBES_CHANGED -> on_success
-#   otherwise                                       -> manual (play by hand)
+#   its family in PROBES_CHANGED, or CLAL_PROBES=all, or a tag -> manual
+#   otherwise                                       -> NOT CREATED
+# The last line is ci-reduce-jobs-in-flight-gitlab-activity-limit: the probe
+# jobs used to be created `manual' on EVERY pipeline -- 73 of the child's 107
+# jobs -- and a manual job nobody plays keeps its pipeline ACTIVE, counting
+# against gitlab.com's 500 jobs-in-active-pipelines cap, until four MR pushes
+# in flight made gitlab.com refuse the next pipeline (0 jobs, "The pipeline
+# job activity limit was exceeded"). To play any probe by hand, run the
+# pipeline with the variable CLAL_PROBES=all (forwarded by native:pipeline).
 # The families and their files are in scripts/ci-detect-probe-changes.py,
 # which detect:runners runs; `make check-probe-families' fails when a probe
 # file is in no family or a family is tested by no rule here. Consequence:
@@ -922,7 +930,8 @@ encoding:experiment:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,encoding,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,encoding,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -939,7 +948,8 @@ encoding:experiment:bricscad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,encoding,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,encoding,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -956,7 +966,8 @@ encoding:experiment:autocad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,encoding,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,encoding,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -983,7 +994,8 @@ encoding:experiment:lispsys-bom:autocad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,lispsys-bom,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,lispsys-bom,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1021,7 +1033,8 @@ path-sysvars:probe:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,path-sysvars,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,path-sysvars,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1038,7 +1051,8 @@ path-sysvars:probe:bricscad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,path-sysvars,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,path-sysvars,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1055,7 +1069,8 @@ path-sysvars:probe:autocad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,path-sysvars,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,path-sysvars,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1072,7 +1087,8 @@ path-sysvars:probe:accoreconsole:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,path-sysvars,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,path-sysvars,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1104,7 +1120,8 @@ getcname:probe:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,getcname,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,getcname,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1121,7 +1138,8 @@ getcname:probe:bricscad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,getcname,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,getcname,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1138,7 +1156,8 @@ getcname:probe:autocad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,getcname,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,getcname,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1155,7 +1174,8 @@ getcname:probe:accoreconsole:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,getcname,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,getcname,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1189,7 +1209,8 @@ curve-geometry:probe:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,curve-geometry,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,curve-geometry,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1206,7 +1227,8 @@ curve-geometry:probe:bricscad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,curve-geometry,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,curve-geometry,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1223,7 +1245,8 @@ curve-geometry:probe:autocad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,curve-geometry,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,curve-geometry,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1240,7 +1263,8 @@ curve-geometry:probe:accoreconsole:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,curve-geometry,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,curve-geometry,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1271,7 +1295,8 @@ pgp:probe:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,pgp,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,pgp,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1288,7 +1313,8 @@ pgp:probe:bricscad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,pgp,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,pgp,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1305,7 +1331,8 @@ pgp:probe:autocad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,pgp,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,pgp,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1337,7 +1364,8 @@ optkw:probe:accoreconsole:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,optkw,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,optkw,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1354,7 +1382,8 @@ optkw:probe:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,optkw,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,optkw,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1371,7 +1400,8 @@ optkw:probe:bricscad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,optkw,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,optkw,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1404,7 +1434,8 @@ console-flood:probe:accoreconsole:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,console-flood,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,console-flood,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1429,7 +1460,8 @@ pathname:probe:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,pathname,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,pathname,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1446,7 +1478,8 @@ pathname:probe:bricscad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,pathname,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,pathname,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1463,7 +1496,8 @@ pathname:probe:autocad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,pathname,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,pathname,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1524,7 +1558,8 @@ intersectwith:probe:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,intersectwith,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,intersectwith,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1541,7 +1576,8 @@ intersectwith:probe:bricscad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,intersectwith,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,intersectwith,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1558,7 +1594,8 @@ intersectwith:probe:autocad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,intersectwith,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,intersectwith,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1575,7 +1612,8 @@ intersectwith:probe:accoreconsole:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,intersectwith,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,intersectwith,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1611,7 +1649,8 @@ real-transport:probe:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,real-transport,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,real-transport,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1628,7 +1667,8 @@ real-transport:probe:bricscad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,real-transport,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,real-transport,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1645,7 +1685,8 @@ real-transport:probe:autocad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,real-transport,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,real-transport,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1662,7 +1703,8 @@ real-transport:probe:accoreconsole:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,real-transport,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,real-transport,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1700,7 +1742,8 @@ dxf-angles:probe:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,dxf-angles,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,dxf-angles,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1717,7 +1760,8 @@ dxf-angles:probe:bricscad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,dxf-angles,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,dxf-angles,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1734,7 +1778,8 @@ dxf-angles:probe:autocad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,dxf-angles,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,dxf-angles,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1751,7 +1796,8 @@ dxf-angles:probe:accoreconsole:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,dxf-angles,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,dxf-angles,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1784,7 +1830,8 @@ cad-instances:probe:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,cad-instances,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,cad-instances,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1800,7 +1847,8 @@ cad-instances:probe:bricscad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,cad-instances,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,cad-instances,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1817,7 +1865,8 @@ cad-instances:probe:autocad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,cad-instances,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,cad-instances,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1851,7 +1900,8 @@ request-locals:probe:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,request-locals,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,request-locals,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1868,7 +1918,8 @@ request-locals:probe:bricscad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,request-locals,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,request-locals,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1885,7 +1936,8 @@ request-locals:probe:autocad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,request-locals,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,request-locals,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1902,7 +1954,8 @@ request-locals:probe:accoreconsole:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,request-locals,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,request-locals,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1941,7 +1994,8 @@ vendor:probes:bricscad:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,vendor,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,vendor,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1959,7 +2013,8 @@ vendor:probes:autocad:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,vendor,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,vendor,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -1989,7 +2044,8 @@ probe:suite:autocad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,suite,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,suite,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2037,7 +2093,8 @@ probe:suite:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,suite,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,suite,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2085,7 +2142,8 @@ probe:load-refusal:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,load-refusal,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,load-refusal,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   allow_failure: true
@@ -2114,7 +2172,8 @@ probe:load-refusal:bricscad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,load-refusal,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,load-refusal,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   allow_failure: true
@@ -2143,7 +2202,8 @@ probe:suite:bricscad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,suite,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,suite,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2188,7 +2248,8 @@ probe:lispsys1:autocad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,lispsys1,/'
       when: manual
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,lispsys1,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2213,7 +2274,8 @@ probe:entget-pointers:autocad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,entget-pointers,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,entget-pointers,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2237,7 +2299,8 @@ probe:entget-pointers:bricscad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,entget-pointers,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,entget-pointers,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2262,7 +2325,8 @@ probe:entget-pointers:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,entget-pointers,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,entget-pointers,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2291,7 +2355,8 @@ probe:template-defaults:autocad-imperial:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,entget-pointers,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,entget-pointers,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2318,7 +2383,8 @@ probe:template-defaults:autocad-metric:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,entget-pointers,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,entget-pointers,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2345,7 +2411,8 @@ probe:template-defaults:bricscad-imperial:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,entget-pointers,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,entget-pointers,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2374,7 +2441,8 @@ probe:template-defaults:bricscad-metric:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,entget-pointers,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,entget-pointers,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2402,7 +2470,8 @@ probe:template-defaults:bricscad-imperial:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,entget-pointers,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,entget-pointers,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2431,7 +2500,8 @@ probe:template-defaults:bricscad-metric:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,entget-pointers,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,entget-pointers,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2457,7 +2527,8 @@ vendor:probes:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,vendor,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,vendor,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2506,7 +2577,8 @@ harvest:sysvars:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,sysvars,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,sysvars,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2537,7 +2609,8 @@ harvest:sysvars:bricscad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,sysvars,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,sysvars,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2660,7 +2733,8 @@ block-comment:probe:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,block-comment,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,block-comment,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2677,7 +2751,8 @@ block-comment:probe:bricscad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,block-comment,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,block-comment,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2694,7 +2769,8 @@ block-comment:probe:autocad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,block-comment,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,block-comment,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2711,7 +2787,8 @@ block-comment:probe:accoreconsole:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,block-comment,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,block-comment,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2744,7 +2821,8 @@ control-flow:probe:bricscad:macos:
     - if: '$MACOS_RUNNER == "online" && $PROBES_CHANGED =~ /,control-flow,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,control-flow,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2761,7 +2839,8 @@ control-flow:probe:bricscad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,control-flow,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,control-flow,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2778,7 +2857,8 @@ control-flow:probe:autocad:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,control-flow,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,control-flow,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
@@ -2795,7 +2875,8 @@ control-flow:probe:accoreconsole:windows:
     - if: '$WINDOWS_RUNNER == "online" && $PROBES_CHANGED =~ /,control-flow,/'
       when: on_success
       allow_failure: true
-    - when: manual
+    - if: '$PROBES_CHANGED =~ /,control-flow,/ || $CLAL_PROBES == "all" || $CI_COMMIT_TAG'
+      when: manual
       allow_failure: true
   stage: test
   variables:
