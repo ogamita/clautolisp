@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: bricscad-shutdown-after-docs-new-probe -- probe:suite:bricscad:{macos,windows} end in SHUTDOWN-TIMEOUT (macOS: a BricsCAD crash) after the docs-new suite
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: bug
 #+DEPENDS: -
@@ -122,3 +122,11 @@ close once probe:suite:bricscad:macos and :windows pass on this MR.
    still shuts down cleanly (e.g. the suite closing the document it opened,
    or the shutdown going back to the first document first) -- without
    killing a CAD alfe did not start.
+
+* Closed 2026-12-21
+
+MR !629's pipeline 3228773839: probe:suite:bricscad:macos (job
+19184912347) and probe:suite:bricscad:windows (job 19184912348) pass --
+the first green BricsCAD probe runs since 2026-12-20 -- and
+probe:suite:autocad:windows too. The BricsCAD crash itself (a LOAD read
+error corrupting LispEx) stays in deferred-vendor-crash-diagnostics.
