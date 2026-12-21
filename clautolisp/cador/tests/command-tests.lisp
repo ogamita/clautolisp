@@ -639,6 +639,25 @@ default value DEFAULT at the origin). Returns nothing useful."
       (is (< (abs (- 10.0d0 (%ct-group data 45))) 1d-9))        ; row spacing
       (is (= 0 (%ct-group data 66))))))                         ; no attributes
 
+(test command-attdef-defines-an-attribute
+  ;; ATTDEF TAG PROMPT DEFAULT POINT HEIGHT ROTATION emits one ATTDEF entity:
+  ;; tag on group 2 (upcased), prompt on 3, default value on 1, flags 0 on 70,
+  ;; placed like TEXT (10 point, 40 height, 50 rotation in radians).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command
+     mock '("._attdef" "qty" "Enter quantity" "1" "2,3" "0.5" "0"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "ATTDEF" (autolisp-string-value (%ct-group data 0))))
+      (is (string= "QTY" (autolisp-string-value (%ct-group data 2))))      ; upcased tag
+      (is (string= "Enter quantity" (autolisp-string-value (%ct-group data 3))))
+      (is (string= "1" (autolisp-string-value (%ct-group data 1))))        ; default value
+      (is (= 0 (%ct-group data 70)))                                       ; plain visible
+      (let ((p (%ct-group data 10)))
+        (is (< (abs (- 2.0d0 (first p))) 1d-9))
+        (is (< (abs (- 3.0d0 (second p))) 1d-9)))
+      (is (< (abs (- 0.5d0 (%ct-group data 40))) 1d-9))                    ; height
+      (is (< (abs (- 0.0d0 (%ct-group data 50))) 1d-9)))))                 ; rotation
+
 (test command-insert-without-attributes-leaves-no-open-complex-run
   ;; Regression: an INSERT opens a complex run unconditionally; a block with no
   ;; attributes must close it (as InsertBlock does) so a later entity is not

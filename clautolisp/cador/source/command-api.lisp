@@ -356,6 +356,48 @@ SPEC-UNCERTAIN: AUNITS/ANGDIR-sensitive angular input is not modelled
                        (list (cons 11 (copy-list point)))))))))))
   tokens)
 
+(defun %cmd-attdef (host tokens)
+  "ATTDEF TAG PROMPT DEFAULT POINT HEIGHT ROTATION: define one attribute
+as an ATTDEF entity. TAG is the attribute's name (upcased, as the
+vendors store it); PROMPT is the string shown when a block carrying the
+attribute is inserted; DEFAULT is its default value (\"\" for none).
+POINT HEIGHT ROTATION place the label exactly as TEXT does -- ROTATION
+is command input in decimal degrees (AUNITS 0) and stored in radians.
+The attribute flags (group 70) default to 0 (a visible, variable
+attribute). The vendors' -ATTDEF opens with a Mode toggle loop
+\(Invisible / Constant / Verify / Preset / ...); that is deferred, so the
+bounded positional form here defines a plain visible attribute."
+  (let ((tag (first tokens)))
+    (unless (and (stringp tag) (plusp (length tag)) (not (%command-name-p tag)))
+      (return-from %cmd-attdef tokens))
+    (pop tokens)
+    (let ((prompt (and (stringp (first tokens)) (pop tokens))))
+      (unless prompt (return-from %cmd-attdef tokens))
+      (let ((default (and (stringp (first tokens)) (pop tokens))))
+        (unless default (return-from %cmd-attdef tokens))
+        (let ((point (%command-token-point (first tokens))))
+          (unless point (return-from %cmd-attdef tokens))
+          (pop tokens)
+          (let ((height (%command-token-number (first tokens))))
+            (unless height (return-from %cmd-attdef tokens))
+            (pop tokens)
+            (let ((rotation (%command-token-number (first tokens))))
+              (unless rotation (return-from %cmd-attdef tokens))
+              (pop tokens)
+              (%command-entity
+               host
+               (list (cons 0 "ATTDEF")
+                     (cons 8 (%current-layer-name host))
+                     (cons 10 (copy-list point))
+                     (cons 40 height)
+                     (cons 1 default)
+                     (cons 2 (string-upcase tag))
+                     (cons 3 prompt)
+                     (cons 70 0)
+                     (cons 50 (* rotation (/ pi 180.0d0)))
+                     (cons 7 (%current-text-style-name host))))))))))
+  tokens)
+
 (defun %cmd-donut (host tokens)
   "DONUT: inside diameter, outside diameter, then center points until
 RETURN. Each donut is the vendors' closed two-arc LWPOLYLINE with
@@ -1390,6 +1432,7 @@ The actual termination is HOST-REQUEST-EXIT (posted to the host's own thread)."
 (define-cador-command '("INSERT" "-INSERT")     '%cmd-insert)
 (define-cador-command '("BASE" "-BASE")         '%cmd-base)
 (define-cador-command '("MINSERT" "-MINSERT")   '%cmd-minsert)
+(define-cador-command '("ATTDEF" "-ATTDEF")     '%cmd-attdef)
 (define-cador-command '("LAYER" "-LAYER")       '%cmd-layer)
 (define-cador-command '("LINETYPE" "-LINETYPE") '%cmd-linetype)
 ;; REINIT reloads the command-alias (PGP) table (its only clautolisp effect).

@@ -3760,3 +3760,12 @@ leading zero), on top of the =DIMDEC= decimal places already honoured. The
 architectural / fractional / engineering / scientific =DIMLUNIT= modes and the
 angular =DIMAUNIT= modes are not yet applied (see the issue
 =deferred-cadgui-dimensioning-depth=).
+
+* clautolisp 2.5.162: ATTDEF attribute-definition command
+=ATTDEF= defines a single block attribute (an =ATTDEF= entity) from a bounded
+positional prompt sequence: =ATTDEF TAG PROMPT DEFAULT POINT HEIGHT ROTATION=.
+TAG is upcased as the vendors store it, PROMPT is shown when a block carrying
+the attribute is inserted, DEFAULT is its default value, and POINT HEIGHT
+ROTATION place the label exactly as =TEXT= does. Reachable as =(command "ATTDEF"
+...)=. The vendors' leading Mode toggle loop (Invisible / Constant / Verify /
+Preset) is deferred; the command defines a plain visible attribute.

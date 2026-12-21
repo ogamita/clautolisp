@@ -117,12 +117,31 @@ scheduled):
 - Item 7, *block editor* -> [[deferred-cadgui-block-editor]].
 - Item 8, *external references (xrefs)* -> [[deferred-cadgui-xrefs]].
 
-** Remaining in THIS issue: the medium spec'd-but-stubbed block commands (items 3-5)
+** clautolisp 2.5.162 -- ATTDEF (item 3) DONE; WBLOCK (item 5) already present
 
-- Item 3, *ATTDEF command* -- the interactive handler over the existing ATTDEF
-  entity (entget template + vlax AddAttribute already present).
+- *ATTDEF* (=%cmd-attdef=, =cador/source/command-api.lisp=, registered ("ATTDEF"
+  "-ATTDEF")): defines one attribute as an ATTDEF entity from the bounded
+  positional form =ATTDEF TAG PROMPT DEFAULT POINT HEIGHT ROTATION= -- tag
+  upcased on group 2, prompt on 3, default value on 1, flags 0 on 70, placed
+  like TEXT (10/40/50). The vendors' leading Mode toggle loop
+  (Invisible/Constant/Verify/Preset) is deferred: a plain visible attribute.
+  Test =command-attdef-defines-an-attribute= (command-tests.lisp, 115738 checks
+  green). RELEASE_NOTES entry (shipped, user-visible via =(command "ATTDEF"...)=).
+- *WBLOCK* (item 5) was found ALREADY IMPLEMENTED: =%cmd-wblock=
+  (=cador/source/command-file.lisp=, registered ("WBLOCK" "-WBLOCK")) writes a
+  named block / the whole drawing (source "*" or empty) out to a DXF file via
+  =block-to-drawing= / =copy-drawing= + =write-drawing :dxf-ascii=. Item 5's DWG
+  form still needs the libredwg R2018-write fork; the DXF form is done.
+
+** Remaining in THIS issue: item 4 (RENAME / PURGE)
+
 - Item 4, *RENAME / PURGE* -- operate on the symbol-table-record collections.
-- Item 5, *WBLOCK* -- write a block / selection / drawing out to a file (DXF
-  write already exists; the DWG form needs the libredwg R2018-write fork).
+  Both need a per-kind REFERENCE pass that ATTDEF/BASE/MINSERT did not: entities
+  store layer/style/block/linetype/dimstyle names as strings (groups 8/7/2/6/3),
+  so RENAME must re-key the record AND rewrite every referencing group on every
+  entity (and dependent records), and PURGE must find records referenced by no
+  entity (respecting the undeletable defaults: layer "0", "Continuous",
+  "Standard"). This reference graph is the shared tail of both and is the next
+  bounded increment.
 
-This issue stays open for items 3-5.
+This issue stays open for item 4 (RENAME / PURGE).
