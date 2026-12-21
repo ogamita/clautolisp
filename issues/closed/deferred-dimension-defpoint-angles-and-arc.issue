@@ -1,9 +1,9 @@
 #+TITLE: Dimension definition points: rotated-dimension angles and the Arc / RadialDimensionLarge layout
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: feature
 #+DEPENDS: deferred-cadgui-dimensioning-depth
-#+BRANCH: (unscheduled)
+#+BRANCH: qt6-gui
 
 * Context
 
@@ -68,3 +68,38 @@ under the CAD slot lock) that authors one of each dimension type, runs DXFOUT,
 and reads back the raw group codes settles all three at once. Then store the
 measured groups, replace each SPEC-UNCERTAIN marker with a ;; Vendor: cite, add
 assertions to command-dimensions-carry-their-dxf-definition-points, and close.
+
+* Resolution (clautolisp 2.5.176, qt6-gui)
+
+DONE. The vendor-probe pass was run, on BOTH references, under the pfenny CAD
+slot lock: AutoCAD 2022 via accoreconsole on pfenny and BricsCAD V26 via alfe on
+thalassa. The probe is the committed suite probes/sources/probe-dimdefpoints.lsp
+(manifest line dimdefpoints); its evidence is committed at
+probe-results/autocad/ms-windows/20261221T215002Z/ and
+probe-results/bricscad/macos/20261221T215232Z/. The two vendors AGREE on every
+definition point below (Case 0, common -- a flag-bit difference in group 70 and a
+group-10 arc-angle convention are the only divergences, both noted in source).
+
+Measured and now stored (each SPEC-UNCERTAIN marker replaced by a ;; Vendor: cite
+in clautolisp/cador/source/command-dimension.lisp; assertions added to
+command-dimensions-carry-their-dxf-definition-points):
+
+1. *Rotated-dimension angle groups 50 / 52.* entget returns them in RADIANS (not
+   the DXF file's degrees). A horizontal DIMLINEAR has 50 = 0, a vertical one
+   50 = 1.5708 = pi/2; 52 = 0 with no oblique. An ALIGNED dimension carries no
+   rotation group at all. Stored on type-0 (AcDbRotatedDimension) only, as
+   (mod (atan uy ux) pi) from the dimension-line direction. (Group 10 is left at
+   the dimension-line midpoint rather than the vendors' second-extension point:
+   %dim-chain-params recovers a chain base's orientation from group 10 vs the
+   extension-origin midpoint, so the midpoint spelling is kept -- a
+   representational difference, not a geometry/measurement one.)
+
+2. *AcDbArcDimension (DIMARC).* 13 the arc start point, 14 the arc end point, 15
+   the arc centre, 10 a point on the dimension arc at radius |LOC-centre|. Group
+   16 (an OCS arc-symbol point) is the one place the vendors differ (AutoCAD the
+   arc start, BricsCAD the origin), so it is omitted.
+
+3. *AcDbRadialDimensionLarge (DIMJOGGED).* 10 kept as the circle/arc centre, plus
+   13 the centre override and 15 the chord point on the curve toward the
+   dimension line. Group 14 (a leader/jog point) is where the vendors differ, so
+   it is omitted.

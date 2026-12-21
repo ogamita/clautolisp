@@ -275,16 +275,21 @@ the group-70 base type (0 linear/rotated, 1 aligned, 2 angular-2-line, 3 diamete
 added here. SUBCLASS is the AcDb*Dimension subclass marker string. MEASUREMENT
 goes to group 42, USER-TEXT (or \"\") to group 1.
 
-EXTRA is a list of (CODE . 2D-POINT) additional WCS definition points, appended as
-(CODE x y 0.0): the per-subtype definition points the DXF form carries besides 10
+EXTRA is a list of (CODE . VALUE) additional definition groups. A VALUE that is a
+2D point is appended as a WCS definition point (CODE x y 0.0); a VALUE that is a
+real number is appended as a scalar group (CODE . double) -- the rotated-dimension
+angle groups 50 (rotation) and 52 (oblique), whose entget units are RADIANS
+(measured on AutoCAD 2022 and BricsCAD V26, probe-dimdefpoints: a horizontal
+DIMLINEAR gives 50=0, a vertical one 50=1.5708=pi/2; 52=0 with no oblique). The
+point groups are the per-subtype definition points the DXF form carries besides 10
 and 11 -- 13/14 the extension-line / ray origins (linear, aligned, angular,
-ordinate), 15 the point on the curve (radius / diameter) or the angle vertex
-(3-point angular). 13/14 on a linear/aligned dimension are what DIMCONTINUE /
-DIMBASELINE read to extend a chain (the chain base is selected by group-70 type,
-not merely by carrying 13/14, so angular / ordinate dimensions that also carry
-13/14 are not mistaken for a linear base). The rotated-dimension angle groups
-(50 rotation / 52 oblique) and the AcDbArcDimension / AcDbRadialDimensionLarge
-definition points are deferred -- see deferred-dimension-defpoint-angles-and-arc."
+ordinate) or the arc endpoints (AcDbArcDimension), 15 the point on the curve
+(radius / diameter), the angle vertex (3-point angular), the arc centre
+(AcDbArcDimension) or the chord point (AcDbRadialDimensionLarge jogged), 13 also
+the centre override of a jogged dimension. 13/14 on a linear/aligned dimension are
+what DIMCONTINUE / DIMBASELINE read to extend a chain (the chain base is selected
+by group-70 type, not merely by carrying 13/14, so angular / ordinate dimensions
+that also carry 13/14 are not mistaken for a linear base)."
   (%command-entity
    host
    (append
@@ -300,9 +305,13 @@ definition points are deferred -- see deferred-dimension-defpoint-angles-and-arc
           (cons 42 (coerce measurement 'double-float))
           (cons 100 "AcDbDimension")
           (cons 100 subclass))
-    (loop for (code . pt) in extra
-          when pt
-            collect (cons code (list (first pt) (second pt) 0.0d0))))))
+    (loop for (code . val) in extra
+          when val
+            collect (if (realp val)
+                        ;; a scalar group (e.g. 50 rotation / 52 oblique, radians)
+                        (cons code (coerce val 'double-float))
+                        ;; a 2D definition point
+                        (cons code (list (first val) (second val) 0.0d0)))))))
 
 ;;; --- linear / aligned dimension geometry ------------------------------------
 
@@ -380,16 +389,26 @@ dim). An aligned dimension's line is parallel to P1-P2 through P3."
                  (text (%dim-linear-text host measurement)))
             (push (%dim-text-member host tpos text layer) members)
             (let ((block (%make-dimension-block host (nreverse members))))
-              ;;; SPEC-UNCERTAIN: a rotated/linear dimension also carries the
-              ;;; rotation group 50 and optional oblique group 52; their exact
-              ;;; entget units (degrees vs radians) and whether 50 is written as 0
-              ;;; for a horizontal vs pi/2 for a vertical DIMLINEAR need a vendor
-              ;;; probe -- deferred-dimension-defpoint-angles-and-arc.
+              ;; Vendor: a rotated dimension (AcDbRotatedDimension, not the aligned
+              ;; AcDbAlignedDimension) also carries group 50 the dimension-line
+              ;; rotation and group 52 the oblique angle, both in RADIANS in the
+              ;; entget form -- horizontal DIMLINEAR 50=0, vertical 50=pi/2, 52=0
+              ;; with no oblique (measured identically on AutoCAD 2022 and BricsCAD
+              ;; V26, probe-dimdefpoints). An aligned dimension carries no rotation.
+              ;; (Group 10 stays the dimension-line midpoint: both vendors instead
+              ;; put it at the second extension point, but %dim-chain-params recovers
+              ;; a chain base's orientation from group 10 vs the extension-origin
+              ;; midpoint, so the midpoint spelling is kept -- a representational
+              ;; difference, not a geometry or measurement one.)
               (%make-dimension-entity host block mid tpos (if aligned-p 1 0)
                                       (if aligned-p "AcDbAlignedDimension"
                                           "AcDbRotatedDimension")
                                       measurement ""
-                                      (list (cons 13 a1) (cons 14 a2))))))))))
+                                      (if aligned-p
+                                          (list (cons 13 a1) (cons 14 a2))
+                                          (list (cons 13 a1) (cons 14 a2)
+                                                (cons 50 (mod (atan uy ux) pi))
+                                                (cons 52 0.0d0)))))))))))
 
 (defun %cmd-dimlinear (host tokens)
   "DIMLINEAR: first extension-line origin, second extension-line origin, then the
@@ -561,13 +580,19 @@ the DIMENSION ename, or NIL when ENTITY is not an arc."
           (push (%dim-arrowhead-member host q0 (list (- (sin a0)) (cos a0)) layer) members)
           (push (%dim-arrowhead-member host q1 (list (sin a1) (- (cos a1))) layer) members)
           (push (%dim-text-member host tpos (%dim-linear-text host arclen) layer) members)
-          ;;; SPEC-UNCERTAIN: AcDbArcDimension's own definition-point groups (the
-          ;;; arc endpoints, centre and arc-symbol point) are not in the public DXF
-          ;;; DIMENSION tables; only group 10 (centre here) is stored until a vendor
-          ;;; probe pins the layout -- deferred-dimension-defpoint-angles-and-arc.
+          ;; Vendor: AcDbArcDimension carries group 13 the arc start point, 14 the
+          ;; arc end point, 15 the arc centre, and group 10 a point on the dimension
+          ;; arc (at the dimension-arc radius) -- measured on AutoCAD 2022 and
+          ;; BricsCAD V26 (probe-dimdefpoints: 13=(10,0) 14=(0,10) 15=(0,0) for a
+          ;; quarter arc r10 at the origin; both put 10 on the dimension arc at
+          ;; radius |LOC-centre|). The two vendors disagree only on group 16 (an
+          ;; OCS arc-symbol point) -- AutoCAD the arc start, BricsCAD the origin --
+          ;; so it is omitted rather than pick a side.
           (let ((block (%make-dimension-block host (nreverse members))))
-            (%make-dimension-entity host block center tpos 5
-                                    "AcDbArcDimension" arclen "")))))))
+            (%make-dimension-entity host block (%v+ center (%v* dr umid)) tpos 5
+                                    "AcDbArcDimension" arclen ""
+                                    (list (cons 13 p0) (cons 14 p1)
+                                          (cons 15 center)))))))))
 
 (defun %cmd-dimarc (host tokens)
   "DIMARC: pick an ARC, then the arc-length dimension location -> an arc-length
@@ -607,13 +632,18 @@ or NIL when ENTITY is not a circle / arc."
         (push (%dim-line-member dimline arcpt layer) members)
         (push (%dim-arrowhead-member host arcpt u layer) members)
         (push (%dim-text-member host tpos (%dim-radial-text host radius "R") layer) members)
-        ;;; SPEC-UNCERTAIN: AcDbRadialDimensionLarge adds its own groups (the centre
-        ;;; override, the jog point, the chord point); they are not in the public DXF
-        ;;; DIMENSION tables, so only group 10 (centre) is stored until a vendor probe
-        ;;; pins the layout -- deferred-dimension-defpoint-angles-and-arc.
+        ;; Vendor: AcDbRadialDimensionLarge keeps group 10 the circle/arc centre,
+        ;; adds group 13 the centre override (the foreshortened origin) and group 15
+        ;; the chord point on the curve toward the dimension line -- measured on
+        ;; AutoCAD 2022 and BricsCAD V26 (probe-dimdefpoints: 10=(0,0) 13=(5,5)
+        ;; 15=(5,0) for a circle r5 at the origin, centre override (5,5), dimension
+        ;; line (15,0)). The vendors disagree on group 14 (a leader/jog point), so
+        ;; it is omitted rather than pick a side.
         (let ((block (%make-dimension-block host (nreverse members))))
           (%make-dimension-entity host block center tpos 4
-                                  "AcDbRadialDimensionLarge" radius ""))))))
+                                  "AcDbRadialDimensionLarge" radius ""
+                                  (list (cons 13 center-override)
+                                        (cons 15 arcpt))))))))
 
 (defun %cmd-dimjogged (host tokens)
   "DIMJOGGED: pick a CIRCLE / ARC, then the centre location override, the

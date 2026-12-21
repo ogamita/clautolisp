@@ -3900,3 +3900,14 @@ parallel to the base's. Ordinate continue and baseline both measure from the
 shared datum, as on the vendors. The chain base is now chosen by dimension type,
 so a linear chain still behaves exactly as before. Angular continue / baseline is
 still to come (see =deferred-cadgui-dimensioning-depth=).
+
+* clautolisp 2.5.176: dimension definition points - rotation angles, arc and jogged
+The remaining per-type definition points are now stored faithfully, measured on
+both reference CADs (AutoCAD 2022 and BricsCAD V26, which agree). A rotated linear
+dimension carries its rotation (DXF group 50) and oblique angle (group 52) -- in
+=entget= they read in RADIANS, so a horizontal =DIMLINEAR= reports 50 = 0 and a
+vertical one 50 = pi/2 (an aligned dimension carries no rotation). A =DIMARC=
+arc-length dimension records its arc start, arc end and centre (groups 13 / 14 /
+15); a =DIMJOGGED= dimension records its centre override and chord point (groups
+13 / 15). This completes the dimension-defpoint work begun in 2.5.174. See the
+AutoLISP specification dimension entries and =probes/sources/probe-dimdefpoints.lsp=.

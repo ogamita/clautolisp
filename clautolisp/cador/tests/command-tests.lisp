@@ -919,7 +919,43 @@ default value DEFAULT at the origin). Returns nothing useful."
       (let ((d (%ct-last-data mock)))
         (is (pt~ (%ct-group d 10) 0.0d0 0.0d0))
         (is (pt~ (%ct-group d 13) 4.0d0 7.0d0))
-        (is (pt~ (%ct-group d 14) 4.0d0 12.0d0))))))
+        (is (pt~ (%ct-group d 14) 4.0d0 12.0d0))))
+    ;; rotated-dimension angle groups 50 / 52 (RADIANS, probe-dimdefpoints):
+    ;; a horizontal DIMLINEAR has rotation 50 = 0, oblique 52 = 0 ...
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+      (let ((d (%ct-last-data mock)))
+        (is (< (abs (- (%ct-group d 50) 0.0d0)) 1d-9))
+        (is (< (abs (- (%ct-group d 52) 0.0d0)) 1d-9))))
+    ;; ... a vertical DIMLINEAR has rotation 50 = pi/2 ...
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "0,10" "3,5"))
+      (let ((d (%ct-last-data mock)))
+        (is (< (abs (- (%ct-group d 50) (/ pi 2.0d0))) 1d-9))))
+    ;; ... and an ALIGNED dimension carries no rotation group at all.
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._dimaligned" "0,0" "10,5" "3,8"))
+      (let ((d (%ct-last-data mock)))
+        (is (null (%ct-group d 50)))))
+    ;; arc dimension (quarter arc r10 at the origin): 13 arc start (10,0), 14 arc
+    ;; end (0,10), 15 the centre (0,0) -- probe-dimdefpoints.
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command
+       mock '("._arc" "10,0" "7.0710678,7.0710678" "0,10"))
+      (clautolisp.autolisp-host:host-command mock '("._dimarc" "10,0" "20,20"))
+      (let ((d (%ct-last-data mock)))
+        (is (pt~ (%ct-group d 13) 10.0d0 0.0d0))
+        (is (pt~ (%ct-group d 14) 0.0d0 10.0d0))
+        (is (pt~ (%ct-group d 15) 0.0d0 0.0d0))))
+    ;; jogged dimension (circle r5 at origin, centre override (5,5), dimension line
+    ;; (15,0)): 13 the centre override (5,5), 15 the chord point on the circle --
+    ;; (0,0)+5*unit(15,0) = (5,0) -- probe-dimdefpoints.
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+      (clautolisp.autolisp-host:host-command mock '("._dimjogged" "5,0" "5,5" "15,0" "10,2"))
+      (let ((d (%ct-last-data mock)))
+        (is (pt~ (%ct-group d 13) 5.0d0 5.0d0))
+        (is (pt~ (%ct-group d 15) 5.0d0 0.0d0))))))
 
 (test command-dimcontinue-skips-a-non-linear-base-dimension
   ;; Now that angular / ordinate dimensions also carry groups 13 / 14, the chain
