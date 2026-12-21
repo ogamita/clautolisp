@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.21 / alfe 2.6.21 /
-read-autolisp 2.6.21). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.22 / alfe 2.6.22 /
+read-autolisp 2.6.22). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -434,6 +434,12 @@ the VLA-object that changed; it fires only for the reactor's owners, and at
 once for a =vla-put-...=, an =entmod= or an editing command; reactors fire
 in their creation order. Under the BricsCAD dialects a callback taking fewer
 arguments gets the first ones.
+2.6.22: =acet-str-find= and =acet-str-replace= take a pattern with their
+regex flag, in the syntax of the dialect's product, as measured in both
+GUIs: AutoCAD's small regular expressions (=.= =*= =+= =[...]= =^= =$=,
+=\t=, an invalid pattern finding -1) and BricsCAD's wildcards (=#= =@= =?=,
+=*= as one character or none, =[~...]=, alternatives with =,=). They are
+parsed by clautolisp and run by cl-ppcre, now a dependency.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

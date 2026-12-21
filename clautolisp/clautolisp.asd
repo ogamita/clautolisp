@@ -328,11 +328,16 @@ application for headless interactive/scriptable testing (generalises cador)."
                ;; clal-sedit recalls a file-loaded function's source by its
                ;; recorded position (POSITION-OF); sedit-bugs-and-design.issue.
                "clautolisp/autolisp-source-map"
+               ;; the regular expressions of ACET-STR-FIND / -REPLACE
+               ;; (acet-regex.lisp parses the products' syntax and hands
+               ;; cl-ppcre a parse tree; deferred-acet-regex)
+               "cl-ppcre"
                "uiop")
   :serial t
   :components
   ((:file "autolisp-builtins-core/source/package")
    (:file "autolisp-builtins-core/source/secureload")
+   (:file "autolisp-builtins-core/source/acet-regex")
    ;; the measured ActiveX constant table (generated from probe-activex-
    ;; constants runs; cador-activex-enumeration-constants-unbound).
    (:file "autolisp-builtins-core/source/activex-constants-table")

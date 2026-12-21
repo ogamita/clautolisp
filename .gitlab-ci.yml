@@ -421,12 +421,12 @@ build:clautolisp-ci-image:
 .pre-warm-quicklisp-sbcl: &pre-warm-quicklisp-sbcl
   - sbcl --noinform --no-userinit --non-interactive
          --load /root/quicklisp/setup.lisp
-         --eval '(ql:quickload (list "fiveam" "bordeaux-threads" "trivial-gray-streams" "babel" "alexandria" "cffi" "usocket") :silent t)'
+         --eval '(ql:quickload (list "fiveam" "bordeaux-threads" "trivial-gray-streams" "babel" "cl-ppcre" "alexandria" "cffi" "usocket") :silent t)'
 
 .pre-warm-quicklisp-ccl: &pre-warm-quicklisp-ccl
   - ccl --no-init -b
         -e '(load "/root/quicklisp/setup.lisp")'
-        -e '(ql:quickload (list "fiveam" "bordeaux-threads" "trivial-gray-streams" "babel" "alexandria" "cffi" "usocket") :silent t)'
+        -e '(ql:quickload (list "fiveam" "bordeaux-threads" "trivial-gray-streams" "babel" "cl-ppcre" "alexandria" "cffi" "usocket") :silent t)'
         -e '(ccl:quit)'
 
 # --- ASDF fasl cache (ci-cache-tool-builds.issue) ---------------------------

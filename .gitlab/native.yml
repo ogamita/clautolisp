@@ -370,7 +370,7 @@ default:
   - apt-get update && apt-get install -y --no-install-recommends sbcl cmake m4
   - curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors --connect-timeout 30 -4 -o /tmp/ql.lisp https://beta.quicklisp.org/quicklisp.lisp
   - sbcl --non-interactive --load /tmp/ql.lisp --eval '(quicklisp-quickstart:install)'
-  - sbcl --noinform --no-userinit --non-interactive --load ~/quicklisp/setup.lisp --eval '(ql:quickload (list "fiveam" "bordeaux-threads" "trivial-gray-streams" "babel" "alexandria" "usocket" "cffi") :silent t)'
+  - sbcl --noinform --no-userinit --non-interactive --load ~/quicklisp/setup.lisp --eval '(ql:quickload (list "fiveam" "bordeaux-threads" "trivial-gray-streams" "babel" "cl-ppcre" "alexandria" "usocket" "cffi") :silent t)'
 
 # The clautolisp unit suite on arm64 (SBCL only -- Clozure CL has no arm64
 # build). Native on cecil/thalassa; emulated fallback under qemu on poseidon.

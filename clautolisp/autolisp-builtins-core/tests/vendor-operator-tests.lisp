@@ -553,3 +553,58 @@ under DIALECT on a fresh cador."
                (%dialect-print :autocad-2022 +object-reactor-program+)))
   (is (string= "(NIL ((CB3 :VLR-MODIFIED E1 VLR-OBJECT-REACTOR NIL) (CB2 VLA-OBJECT VLR-OBJECT-REACTOR)) ((CB3 :VLR-MODIFIED E1 VLR-OBJECT-REACTOR NIL) (CB2 VLA-OBJECT VLR-OBJECT-REACTOR)) ((CB3 :VLR-MODIFIED E2 VLR-OBJECT-REACTOR NIL)))"
                (%dialect-print :bricscad-v25 +object-reactor-program+))))
+
+;;;; deferred-acet-regex: ACET-STR-FIND / -REPLACE with the REGEX flag, in
+;;;; each product's syntax (acet-regex.lisp), as measured in GUI AutoCAD 2022
+;;;; and GUI BricsCAD V25.2 (probes/sunset/probe-acet-regex-*.lsp: 267 answers,
+;;;; all reproduced but AutoCAD's [^...] replacement overrun).
+
+(test acet-regex-follows-each-product
+  (flet ((check (dialect cases)
+           (dolist (case cases)
+             (is (string= (second case) (%dialect-print dialect (first case)))
+                 "~A: ~A" dialect (first case)))))
+    ;; AutoCAD: a small regular-expression engine
+    (check :autocad-2022
+           '(("(acet-str-find \"a.c\" \"xxabcx\" nil T)" "3")
+             ("(acet-str-find \"a.b\" \"a\nb\" nil T)" "1")
+             ("(acet-str-find \"a*a\" \"baaa\" nil T)" "2")
+             ("(acet-str-find \"a+ab\" \"xaaab\" nil T)" "2")
+             ("(acet-str-find \"[^a-c]\" \"abcd\" nil T)" "4")
+             ("(acet-str-find \"\\\\d+\" \"ab12\" nil T)" "nil")
+             ("(acet-str-find \"a?c\" \"xa?cx\" nil T)" "2")
+             ("(acet-str-find \"(ab)\" \"x(ab)\" nil T)" "2")
+             ("(acet-str-find \"^ab$\" \"ab\" nil T)" "1")
+             ("(acet-str-find \"a^b\" \"xa^b\" nil T)" "nil")
+             ("(acet-str-find \"a\\\\.c\" \"abc a.c\" nil T)" "5")
+             ("(acet-str-find \"*a\" \"b*a\" nil T)" "-1")
+             ("(acet-str-find \"[ab\" \"x[ab\" nil T)" "-1")
+             ("(acet-str-find \"[A-C]\" \"xb\" T T)" "nil")
+             ("(acet-str-find \"A.C\" \"xabc\" T T)" "2")
+             ("(acet-str-replace \"an+\" \"X\" \"bannana\" nil T)" "\"bXXa\"")
+             ("(acet-str-replace \"a.*\" \"X\" \"xabab\" nil T)" "\"xX\"")
+             ("(acet-str-replace \"^a\" \"x\" \"aaa\" nil T)" "\"xaa\"")
+             ("(acet-str-replace \"b\" \"[$&]\" \"abc\" nil T)" "\"a[$&]c\"")
+             ("(acet-str-replace \"b\" \"\\\\1\" \"abc\" nil T)" "\"ac\"")
+             ("(acet-str-replace \"+\" \"X\" \"a+b\" nil T)" "\"a+b\"")
+             ;; an empty match is not replaced (AutoCAD hangs there)
+             ("(acet-str-replace \"x*\" \"-\" \"ab\" nil T)" "\"ab\"")))
+    ;; BricsCAD: wildcards
+    (check :bricscad-v25
+           '(("(acet-str-find \"a.c\" \"xxabcx\" nil T)" "nil")
+             ("(acet-str-find \"a.c\" \"xa-cx\" nil T)" "2")
+             ("(acet-str-find \"#\" \"ab3\" nil T)" "3")
+             ("(acet-str-find \"?\" \"ab\" nil T)" "1")
+             ("(acet-str-find \"*a\" \"b*a\" nil T)" "2")
+             ("(acet-str-find \"x,b\" \"ab\" nil T)" "2")
+             ("(acet-str-find \"~a\" \"aab\" nil T)" "3")
+             ("(acet-str-find \"[^a-c]\" \"abcd\" nil T)" "1")
+             ("(acet-str-find \"^ab\" \"abab\" nil T)" "nil")
+             ("(acet-str-find \"[A-C]\" \"xb\" T T)" "2")
+             ("(acet-str-find \"\" \"abc\" nil T)" "nil")
+             ("(acet-str-replace \"ab*\" \"X\" \"abab\" nil T)" "\"Xb\"")
+             ("(acet-str-replace \"a.*\" \"X\" \"xabab\" nil T)" "\"xXb\"")
+             ("(acet-str-replace \"[~0-9]\" \"X\" \"a1b\" nil T)" "\"X1X\"")
+             ("(acet-str-replace \"#\" \"X\" \"a1b2\" nil T)" "\"aXbX\"")
+             ("(acet-str-replace \"^a\" \"x\" \"aaa\" nil T)" "\"xaa\"")
+             ("(acet-str-replace \"[0-9]+\" \"#\" \"a1b22\" nil T)" "\"a1b22\"")))))
