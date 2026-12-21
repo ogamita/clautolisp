@@ -1057,6 +1057,39 @@ default value DEFAULT at the origin). Returns nothing useful."
     (is (equal before (clautolisp.cador::%sysvar-value mock "DIMSTYLE" nil)))
     (is (null (clautolisp.cador::cador-find-table-record mock :dimstyle "NOPE")))))
 
+(test command-dimstyle-save-and-restore-handle-reference-vars
+  ;; The handle-reference DIM* vars (DIMTXSTY 340 text style, DIMLTYPE 345
+  ;; linetype, ...) name OTHER symbol-table records. Save resolves the name to
+  ;; that record's HANDLE and stores it under the DXF pointer code (so entget
+  ;; shows an ename, the vendor contract); Restore resolves the handle back to a
+  ;; name. Round-trips through a style switch: Standard/Continuous -> saved ->
+  ;; Title/BYLAYER -> restored -> Standard/Continuous.
+  (let ((mock (make-cador)))
+    ;; a second text style to switch away to (Continuous + BYLAYER linetypes are
+    ;; seeded already)
+    (clautolisp.cador::cador-add-table-record
+     mock (clautolisp.cador::make-symbol-table-record
+           :kind :style :name "Title"
+           :data (list (cons 0 "STYLE") (cons 2 "Title"))))
+    (setf (sysvar-cell-value (cador-sysvar mock "DIMTXSTY")) "Standard")
+    (setf (sysvar-cell-value (cador-sysvar mock "DIMLTYPE")) "Continuous")
+    (clautolisp.autolisp-host:host-command mock '("._dimstyle" "save" "HR"))
+    ;; the saved record carries the referenced records' HANDLES, not the names
+    (let* ((rec (clautolisp.cador::cador-find-table-record mock :dimstyle "HR"))
+           (data (clautolisp.cador::symbol-table-record-data rec))
+           (style (clautolisp.cador::cador-find-table-record mock :style "Standard"))
+           (ltype (clautolisp.cador::cador-find-table-record mock :ltype "Continuous")))
+      (is (string= (clautolisp.cador::symbol-table-record-id style)
+                   (cdr (assoc 340 data))))   ; DIMTXSTY -> Standard's handle
+      (is (string= (clautolisp.cador::symbol-table-record-id ltype)
+                   (cdr (assoc 345 data)))))  ; DIMLTYPE -> Continuous's handle
+    ;; switch the vars away, then Restore brings the names back
+    (setf (sysvar-cell-value (cador-sysvar mock "DIMTXSTY")) "Title")
+    (setf (sysvar-cell-value (cador-sysvar mock "DIMLTYPE")) "BYLAYER")
+    (clautolisp.autolisp-host:host-command mock '("._dimstyle" "restore" "HR"))
+    (is (string= "Standard" (sysvar-cell-value (cador-sysvar mock "DIMTXSTY"))))
+    (is (string= "Continuous" (sysvar-cell-value (cador-sysvar mock "DIMLTYPE"))))))
+
 (test command-dimlinear-text-honours-dimpost-and-dimzin
   ;; A DIMLINEAR measuring 10 with DIMZIN 8 (drop trailing zeros) and DIMPOST
   ;; "<> mm": the MTEXT member of the dimension's *D block reads "10 mm", not the

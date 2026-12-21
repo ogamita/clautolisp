@@ -95,15 +95,28 @@ with a structural code nor puts a name string under a handle code. Tests
 under 140 / 176 / 3 and round-trip) and =command-dimstyle-restore-missing-style-is-a-noop=;
 cador 115779 checks green. RELEASE_NOTES entry.
 
+*Handle-reference variables DONE (clautolisp 2.5.173).* The eight name-valued
+=DIM*= vars that reference other records -- =DIMTXSTY= (text style, 340),
+=DIMLDRBLK= / =DIMBLK= / =DIMBLK1= / =DIMBLK2= (arrow blocks, 341-344),
+=DIMLTYPE= / =DIMLTEX1= / =DIMLTEX2= (linetypes, 345-347) -- now round-trip
+through Save / Restore. They live in a separate table =*dimstyle-handle-ref-vars*=
+=(VAR CODE KIND)=: Save resolves the current name to the referenced record's
+handle (=%dimstyle-ref-handle=, via =cador-find-table-record= +
+=ensure-record-handle=) and stores the HANDLE under the pointer code 340-347, so
+=(entget)= shows an ename (=dxf-pointer-group-code-p=: 330-369); Restore reverse-
+maps the handle back to the record name (=%cador-record-name-by-handle=, scanning
+=cador-tables=) and sets the sysvar. Test
+=command-dimstyle-save-and-restore-handle-reference-vars= (Standard/Continuous ->
+saved -> Title/BYLAYER -> restored -> Standard/Continuous, and asserts the stored
+340/345 pairs are the referenced records' handles). cador 115797 checks green.
+RELEASE_NOTES entry. (=DIMTFILLCLR= is an integer colour, not a handle reference,
+so it stays out of both tables.)
+
 ** Still open (parked on dependencies)
 
 - =?= / =STatus= / =Variables= listings: cador commands have no text-output
   channel yet (no command writes prose), so a headless listing has nowhere to
   go. Needs that channel first.
-- The handle-reference vars (DIMTXSTY / DIMLDRBLK / DIMLTYPE / DIMLTEX1 /
-  DIMLTEX2 / DIMBLK*): these name other table records; storing them faithfully
-  needs the record to carry real cross-reference handles (340-347), which the
-  block / textstyle / linetype records do not yet expose here.
 - Per-style overrides (item 3): a dimension entity recording the style it was
   drawn with plus the vars that differed at draw time -- follows now that Save /
   Restore exist.

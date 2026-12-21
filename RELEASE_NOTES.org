@@ -3834,9 +3834,10 @@ into a named dimension-style record, and =(command "DIMSTYLE" "Restore" NAME)=
 loads them back and makes that style current. The 67 scalar =DIM*= variables are
 stored under their real DXF group codes (=DIMSCALE= 40, =DIMTXT= 140, =DIMPOST=
 3, ...), so the record reads back faithfully through =(entget)= / =(tblsearch
-"DIMSTYLE" NAME)=. The code map is derived from the authoritative DXF form; the
-handle-reference variables (text style, arrow blocks, dimension linetypes) and
-the =?= / =STatus= listings are a follow-up (see =deferred-dimstyle-command=).
+"DIMSTYLE" NAME)=. The code map is derived from the authoritative DXF form. The
+handle-reference variables (text style, arrow blocks, dimension linetypes) follow
+at 2.5.173; the =?= / =STatus= listings are a further follow-up (see
+=deferred-dimstyle-command=).
 RENAME / PURGE already manage saved styles (the =:dimstyle= table is one of
 their kinds).
 
@@ -3861,3 +3862,14 @@ location) -- a radius DIMENSION with =R= text, exactly as DIMRADIUS. The other
 eight item-6 DIM* commands (DIMEDIT / DIMTEDIT / DIMSPACE / DIMBREAK /
 DIMINSPECT / DIMJOGLINE / DIM / QDIM) mutate existing dimensions or are
 hover-interactive and are tracked in =deferred-dim-star-mutation-commands=.
+
+* clautolisp 2.5.173: DIMSTYLE Save/Restore carries the handle-reference variables
+=DIMSTYLE Save= / =Restore= now also round-trips the eight handle-reference
+=DIM*= variables -- the text style (=DIMTXSTY=), the arrowhead blocks (=DIMLDRBLK=
+/ =DIMBLK= / =DIMBLK1= / =DIMBLK2=) and the dimension / extension-line linetypes
+(=DIMLTYPE= / =DIMLTEX1= / =DIMLTEX2=). Each names another symbol-table record;
+Save resolves the name to that record's handle and stores it under the DXF
+pointer codes 340-347, so =(entget)= of the dimension-style record shows them as
+enames (the vendor contract), and Restore resolves the handle back to the name.
+A saved style now remembers its text style, arrowheads and linetypes. This was
+the follow-up left open at 2.5.170.

@@ -913,11 +913,53 @@ purpose, so a stored pair never collides with a structural code nor puts a name
 string where entget expects a handle: the record's own structural codes (2
 name, 5 handle, 70 flags, 330 owner), the DIMBLK / DIMBLK1 / DIMBLK2 block-name
 strings (codes 5 / 6 / 7) and the handle-reference vars (DIMTXSTY 340, DIMLDRBLK
-341, DIMBLK* 342-344, DIMLTYPE 345, DIMLTEX1/2 346/347, DIMTFILLCLR 70). Storing
-each var under its real DXF code keeps (entget <dimstyle-ename>) and
-(tblsearch \"DIMSTYLE\" name) faithful; the handle-reference vars are a follow-up
-once the dimstyle record carries real cross-references -- see
-deferred-dimstyle-command.")
+341, DIMBLK* 342-344, DIMLTYPE 345, DIMLTEX1/2 346/347). Storing each var under
+its real DXF code keeps (entget <dimstyle-ename>) and (tblsearch \"DIMSTYLE\"
+name) faithful. The handle-reference vars are handled separately as resolved
+handles -- see *dimstyle-handle-ref-vars*.")
+
+(defparameter *dimstyle-handle-ref-vars*
+  '(("DIMTXSTY"  340 :style)   ; text style of the dimension text
+    ("DIMLDRBLK" 341 :block)   ; leader arrowhead block
+    ("DIMBLK"    342 :block)   ; both arrowheads
+    ("DIMBLK1"   343 :block)   ; first arrowhead
+    ("DIMBLK2"   344 :block)   ; second arrowhead
+    ("DIMLTYPE"  345 :ltype)   ; dimension-line linetype
+    ("DIMLTEX1"  346 :ltype)   ; first extension-line linetype
+    ("DIMLTEX2"  347 :ltype))  ; second extension-line linetype
+  "The DIMSTYLE handle-reference variables: (VAR DXF-CODE RECORD-KIND). Each
+sysvar holds a NAME string naming another symbol-table record -- a text style, an
+arrow block, or a linetype. In a DIMSTYLE table record the DXF codes 340-347
+carry that record's HANDLE, not the name (dxf-pointer-group-code-p: 330-369), so
+%table-record-entget-view shows them as enames, the vendor contract. Kept apart
+from *dimstyle-var-codes* because Save resolves the name to a handle and Restore
+resolves the handle back to a name; a raw name string under a pointer code would
+be the entget corruption *dimstyle-var-codes* warns of.")
+
+(defun %dimstyle-ref-handle (host kind name)
+  "The hex handle of the KIND record named NAME, or NIL when NAME is empty or no
+such record exists -- resolving a DIMSTYLE handle-reference variable (a name) to
+the handle a DIMSTYLE record stores under codes 340-347."
+  (when (and (stringp name) (plusp (length name)))
+    (let ((record (cador-find-table-record host kind name)))
+      (when record
+        (clautolisp.drawing:ensure-record-handle (cador-active-drawing host) record)
+        (symbol-table-record-id record)))))
+
+(defun %cador-record-name-by-handle (host handle)
+  "The NAME of the cador symbol-table record (any kind) whose handle is HANDLE,
+or NIL -- the reverse of %dimstyle-ref-handle. cador keeps its records in its own
+per-kind tables (cador-tables), not the drawing's, so this searches those."
+  (when (stringp handle)
+    (block found
+      (maphash (lambda (kind table)
+                 (declare (ignore kind))
+                 (maphash (lambda (nm record)
+                            (when (equalp (symbol-table-record-id record) handle)
+                              (return-from found nm)))
+                          table))
+               (cador-tables host))
+      nil)))
 
 (defun %set-current-dimstyle (host name)
   "Set the current dimension style (the DIMSTYLE sysvar) to NAME. DIMSTYLE is
@@ -928,12 +970,21 @@ guard. A no-op when DIMSTYLE is not registered."
     (when cell (setf (sysvar-cell-value cell) name))))
 
 (defun %dimstyle-save (host name)
-  "Write every readable DIM* sysvar in *dimstyle-var-codes* into the :dimstyle
-table record NAME (creating or replacing it), each under its DXF group code,
-and set the DIMSTYLE sysvar to NAME. Returns NAME."
-  (let ((data (loop for (var . code) in *dimstyle-var-codes*
-                    for cell = (cador-sysvar host var)
-                    when cell collect (cons code (sysvar-cell-value cell)))))
+  "Write the current DIM* sysvars into the :dimstyle table record NAME (creating
+or replacing it) and set the DIMSTYLE sysvar to NAME. The scalar vars go under
+their DXF group codes (*dimstyle-var-codes*); each handle-reference var
+(*dimstyle-handle-ref-vars*) whose current name resolves to a record is stored
+as that record's HANDLE under codes 340-347, so the saved style remembers its
+text style / arrowheads / linetypes and entget shows them as enames. Returns NAME."
+  (let ((data (append
+               (loop for (var . code) in *dimstyle-var-codes*
+                     for cell = (cador-sysvar host var)
+                     when cell collect (cons code (sysvar-cell-value cell)))
+               (loop for (var code kind) in *dimstyle-handle-ref-vars*
+                     for cell = (cador-sysvar host var)
+                     for handle = (and cell (%dimstyle-ref-handle
+                                             host kind (sysvar-cell-value cell)))
+                     when handle collect (cons code handle)))))
     (cador-add-table-record
      host (make-symbol-table-record :kind :dimstyle :name name :data data))
     (%set-current-dimstyle host name)
@@ -941,16 +992,26 @@ and set the DIMSTYLE sysvar to NAME. Returns NAME."
 
 (defun %dimstyle-restore (host name)
   "If a :dimstyle record NAME exists, copy its stored values back into the
-matching DIM* sysvars (reverse DXF-code lookup through *dimstyle-var-codes*;
-non-DIM / structural pairs are skipped) and set the DIMSTYLE sysvar to NAME.
-A missing record is a no-op returning NIL."
+matching DIM* sysvars and set the DIMSTYLE sysvar to NAME. A scalar pair is
+reverse-mapped through *dimstyle-var-codes* and set as-is; a handle-reference
+pair (codes 340-347, *dimstyle-handle-ref-vars*) has its handle reverse-mapped to
+the record NAME (so a saved text style / arrowhead / linetype comes back by
+name). Structural / unknown pairs are skipped. A missing record is a no-op
+returning NIL."
   (let ((record (cador-find-table-record host :dimstyle name)))
     (when record
       (loop for pair in (symbol-table-record-data record)
             when (consp pair)
-              do (let ((var (car (rassoc (car pair) *dimstyle-var-codes*))))
-                   (when var
-                     (ignore-errors (cador-set-sysvar host var (cdr pair))))))
+              do (let* ((code (car pair))
+                        (scalar-var (car (rassoc code *dimstyle-var-codes*)))
+                        (ref (find code *dimstyle-handle-ref-vars* :key #'second)))
+                   (cond
+                     (scalar-var
+                      (ignore-errors (cador-set-sysvar host scalar-var (cdr pair))))
+                     (ref
+                      (let ((nm (%cador-record-name-by-handle host (cdr pair))))
+                        (when nm
+                          (ignore-errors (cador-set-sysvar host (first ref) nm))))))))
       (%set-current-dimstyle host name)
       name)))
 
