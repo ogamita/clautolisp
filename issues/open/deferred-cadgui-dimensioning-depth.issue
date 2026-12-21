@@ -109,6 +109,18 @@ decimal DIMZIN on top of DIMDEC (=command-dimension.lisp=):
   cador suite green (115721 checks). RELEASE_NOTES entry added (user-visible in
   the shipped clautolisp; DIMPOST/DIMZIN are already spec sysvars).
 
+*Extraction prerequisite DONE (clautolisp 2.5.166).* The pure
+mode/precision/DIMZIN formatters now live in
+=autolisp-runtime/source/number-format.lisp= (=%format-decimal-real=,
+=%format-scientific-real=, =%format-engineering-real=,
+=%format-architectural-real=, =%format-fractional-real=, =%apply-dimzin-decimal=,
+=%round-half-away=, =%inches->whole-fraction=, =%feet-and-inches=,
+=%fixed-ticks=, =%ticks-text=), exported from the runtime package and imported
+back into autolisp-builtins-core (RTOS / ANGTOS / DIESEL unchanged, builtins-core
+suite green). cador can now call them for the linear item-3 tail below without
+duplicating. (Full angular DIMAUNIT still needs the angtos angle formatters,
+some of which are product-language dependent and were NOT moved.)
+
 *Item 3 tail still open:* the non-decimal DIMLUNIT modes (1 scientific,
 3 engineering, 4 architectural, 5 fractional), the angular DIMAUNIT / DIMADEC
 modes and DIMAPOST, DIMPOST/DIMZIN on the radial / diametric text (they carry

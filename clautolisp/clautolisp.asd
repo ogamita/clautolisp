@@ -125,6 +125,7 @@
    (:file "autolisp-runtime/source/aci-palette")
    (:file "autolisp-runtime/source/portability")
    (:file "autolisp-runtime/source/text-metrics")
+   (:file "autolisp-runtime/source/number-format")
    (:file "autolisp-runtime/source/operator-availability")
    (:file "autolisp-runtime/source/operator-versions")
    (:file "autolisp-runtime/source/api")

@@ -27,6 +27,19 @@
                 #:integer-object-span
                 #:real-object-span)
   (:export
+   ;; Pure number-formatting primitives (number-format.lisp), shared by the
+   ;; RTOS / ANGTOS builtins and the cador dimension-text builder.
+   #:%round-half-away
+   #:%apply-dimzin-decimal
+   #:%inches->whole-fraction
+   #:%feet-and-inches
+   #:%format-decimal-real
+   #:%format-scientific-real
+   #:%format-engineering-real
+   #:%format-architectural-real
+   #:%format-fractional-real
+   #:%fixed-ticks
+   #:%ticks-text
    #:autolisp-string
    #:make-autolisp-string
    #:autolisp-string-value

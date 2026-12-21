@@ -1,6 +1,20 @@
 (defpackage #:clautolisp.autolisp-builtins-core
   (:use #:cl)
   (:import-from #:clautolisp.autolisp-runtime
+                ;; Pure number formatters now living in autolisp-runtime
+                ;; (number-format.lisp); RTOS / ANGTOS and DIESEL call them
+                ;; unqualified, so the symbols must resolve to the runtime ones.
+                #:%round-half-away
+                #:%apply-dimzin-decimal
+                #:%inches->whole-fraction
+                #:%feet-and-inches
+                #:%format-decimal-real
+                #:%format-scientific-real
+                #:%format-engineering-real
+                #:%format-architectural-real
+                #:%format-fractional-real
+                #:%fixed-ticks
+                #:%ticks-text
                 #:aci-palette-lookup
                 #:aci-hue-ring-rgb
                 #:aci-nearest-index
