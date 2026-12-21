@@ -324,10 +324,13 @@ TBLOBJNAME (errkeep-probe / errkeep2-probe, 2026-12-21): those pass %KEPT-SUCCES
   value)
 
 (defun %file-miss-errno ()
-  "The ERRNO OPEN and FINDFILE leave when the file is not there: 22, or NIL
-(ERRNO untouched, see ERRNO-AND-RETURN) under BricsCAD, which left it 0 on
-V25.2 and V27.1 Windows (errno-eol-probe.lsp G10 / G11, 2026-12-14)."
-  (unless (%bricscad-product-p) 22))
+  "The ERRNO OPEN and FINDFILE leave when the file is not there: 22 (the
+documented \"file not found\") under clautolisp / strict / lax, NIL (ERRNO
+untouched, see ERRNO-AND-RETURN) under a vendor dialect: BricsCAD left it 0
+on V25.2 and V27.1 Windows (errno-eol-probe.lsp G10 / G11, 2026-12-14), and
+AutoCAD 2022 and BricsCAD V27 kept a 47 through the miss (ee5-probe,
+2026-12-21)."
+  (unless (%vendor-product) 22))
 
 ;;; --- open-coding: which builtins the compiler may inline ------------
 ;;;
@@ -3105,16 +3108,12 @@ Unicode code when it has no best fit (ж stays 1078)."
 asked for (deferred-windows-text-files-crlf): what the dialect's product does
 on its platform -- the C runtime's text mode (:MSVCRT) for AutoCAD and
 BricsCAD on Windows, measured on BricsCAD V25.2 / V27.1 (errno-eol-probe.lsp
-sections I and J, 2026-12-14) -- and otherwise the platform's own: :CRLF on
-Windows, :LF elsewhere."
-  (let ((product (and dialect
-                      (ignore-errors
-                       (clautolisp.autolisp-reader:autolisp-dialect-product dialect))))
-        (windows-p (if dialect (%dialect-windows-p dialect) (uiop:os-windows-p))))
-    (cond
-      ((and windows-p (member product '(:autocad :bricscad))) :msvcrt)
-      (windows-p :crlf)
-      (t :lf))))
+sections I and J, 2026-12-14) -- and otherwise the platform's own: on Windows
+that text mode too (CR LF written; CR LF or a lone LF read as a line end, so
+a file with LF line ends, or one appended to with CR LF ones, reads as lines:
+deferred-windows-file-compat-read-after-write), :LF elsewhere."
+  (let ((windows-p (if dialect (%dialect-windows-p dialect) (uiop:os-windows-p))))
+    (if windows-p :msvcrt :lf)))
 
 (defun open-default-external-format (&optional direction)
   "Resolve the default file encoding for `open` when no explicit
@@ -6999,23 +6998,30 @@ Data without markers is accepted."
     (errno-and-return (%kept-success-errno) result)))
 
 (defun builtin-entlast ()
-  ;; (entlast) returning nil because the drawing has no entities is
-  ;; not an error; do not touch ERRNO.
-  (host-entlast (current-evaluation-host)))
+  ;; (entlast) of a drawing without entities is nil; AutoCAD 2022 sets ERRNO
+  ;; 10 then, from 0 or from 47 (ee4 / ee5 probes, 2026-12-21); BricsCAD V25
+  ;; / V27 and clautolisp leave it.
+  (let ((result (host-entlast (current-evaluation-host))))
+    (if (and (null result) (eq (%vendor-product) :autocad))
+        (errno-and-return 10 nil)
+        result)))
 
 (defun builtin-entnext (&optional (ename nil ename-p))
   ;; (entnext ENAME) past the last entity is nil on both products, and
   ;; leaves ERRNO 8 on AutoCAD, 0 on BricsCAD (sunset campaign B9). (entnext)
-  ;; with no entity at all is not an error: ERRNO untouched.
+  ;; of a drawing without entities: 8 too on AutoCAD 2022 (ee4 / ee5 probes,
+  ;; 2026-12-21); BricsCAD and clautolisp leave ERRNO.
   ;; (entnext nil) -- an argument that is not an ename -- is a bad argument on
   ;; AutoCAD 2022 and BricsCAD V25 / V26 (error catalogue case 288,
   ;; deferred-error-catalogue-geometry-entities), not (entnext).
   (when ename-p
     (require-ename ename "ENTNEXT"))
   (let ((result (host-entnext (current-evaluation-host) ename)))
-    (if (and ename (null result))
-        (errno-and-return (if (%bricscad-product-p) 0 8) nil)
-        result)))
+    (cond ((and ename (null result))
+           (errno-and-return (if (%bricscad-product-p) 0 8) nil))
+          ((and (null result) (eq (%vendor-product) :autocad))
+           (errno-and-return 8 nil))
+          (t result))))
 
 (defun builtin-handent (handle-string)
   ;; Documented failure code 13 = "Invalid handle".
@@ -7291,11 +7297,14 @@ point."
   ;; name grammar before touching the APPID table.
   (let* ((app (require-string name "REGAPP"))
          (app-string (autolisp-string-value app)))
-    ;; AutoCAD 2022 resets ERRNO on a REGAPP (errkeep-probe, 2026-12-21)
-    (errno-and-return 0
-                      (if (autolisp-true-p (builtin-snvalid app))
-                          (host-regapp (current-evaluation-host) app-string)
-                          nil))))
+    ;; AutoCAD 2022 resets ERRNO on a REGAPP that registers the name
+    ;; (errkeep-probe), and sets 83 on one whose name is registered already
+    ;; (ee4 / ee5 probes, 2026-12-21)
+    (if (autolisp-true-p (builtin-snvalid app))
+        (let ((result (host-regapp (current-evaluation-host) app-string)))
+          (errno-and-return (if (or result (not (eq (%vendor-product) :autocad))) 0 83)
+                            result))
+        (errno-and-return 0 nil))))
 
 ;;; --- XDSIZE / XDROOM: extended-data size accounting ---------------
 ;;;

@@ -180,7 +180,14 @@ DIALECT, with the ERRNO it left: (STATUS ERRNO)."
     ("(/ 1 0)" 47)
     ("(exit)" 47)
     ("(error \"x\")" 47)
-    ("(errno-no-such-function 1)" 47)))
+    ("(errno-no-such-function 1)" 47)
+    ;; ee4 / ee5 probes, 2026-12-21: an empty drawing's ENTLAST 10 and ENTNEXT
+    ;; 8, a file miss keeps ERRNO, a REGAPP of a registered name 83
+    ("(entlast)" 10)
+    ("(entnext)" 8)
+    ("(findfile \"errno-no-such-file-qq.lsp\")" 47)
+    ("(open \"/errno-no-such-dir-qq/x.txt\" \"r\")" 47)
+    ("(progn (regapp \"ERRNODUPQQ\") (regapp \"ERRNODUPQQ\"))" 83)))
 
 (test caught-errors-and-successes-leave-errno-as-autocad-does
   (dolist (case +autocad-errno-after-cases+)

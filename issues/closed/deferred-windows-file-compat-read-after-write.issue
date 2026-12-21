@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-windows-file-compat-read-after-write -- on Windows, READ-CHAR / READ-LINE of a file the same scenario just wrote returns nil
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: bug
 #+DEPENDS: -
@@ -40,10 +40,21 @@ CLOSE method passes to the inner stream, so the leak, if any, is
 elsewhere (the scenario runner's binding of the stream? CLOSE-AUTOLISP-FILE
 on the wrapper?).
 
-* To do
+* Found (2026-12-21, SBCL 2.6.3 on pfenny, a checkout of its own)
 
-1. On a Windows SBCL with a clautolisp checkout of its own (not the CI
-   runner's build directory, which a running job owns): the scenario's
-   steps by hand, checking OPEN's result and the inner stream's
-   OPEN-STREAM-P after CLOSE.
-2. Fix, and see test:clautolisp:windows pass the file-compat suite.
+The hypothesis was wrong: no handle stays open. open-write-char-read-char
+passes alone and in the suite. The 6 failures were 3 scenarios, run twice
+(once by the scenario sweep, once by
+declarative-multi-step-stream-and-printer-scenarios):
+open-append-read-lines, open-append-read-lines-utf8 and
+open-current-directory-append. Their setup writes "alpha" with an LF line
+end, the scenario appends "beta" with CR LF, and on Windows the first
+READ-LINE answered "alpha<LF>beta" as one line: the clautolisp dialect's
+default line ending there was :CRLF, which ends a line at CR LF only.
+
+* Done (clautolisp 2.6.28)
+
+DEFAULT-LINE-ENDING is the C runtime's text mode, :MSVCRT, on Windows for
+every dialect, as it already was for AutoCAD and BricsCAD: CR LF written,
+CR LF or a lone LF read as a line end. On pfenny the file-compat suite then
+passes, 130 checks, 0 failures (6 before).

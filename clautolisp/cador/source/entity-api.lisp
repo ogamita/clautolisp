@@ -1045,8 +1045,10 @@ products)."
                ;; no XData: tblsearch / tblnext follow ENTGET without an
                ;; application list (dxf-import-xdata-not-folded-into-minus-3-cell)
                (if (and (eq (symbol-table-record-kind record) :vport)
-                        (eq (%current-product) :bricscad))
-                   ;; BricsCAD shows a VPORT's whole set, the *Active's too
+                        (member (%current-product) '(:bricscad :autocad)))
+                   ;; both show a VPORT's whole set, the *Active's too
+                   ;; (BricsCAD tr2-probe 2026-12-14, AutoCAD 2022 tr2-probe
+                   ;; 2026-12-21)
                    (list* (cons 0 "VPORT")
                           (cons 2 (symbol-table-record-name record))
                           (%vport-bricscad-groups
@@ -1140,8 +1142,8 @@ after its 274, which ENTGET does not show."
 
 (defparameter +vport-entget-extras+
   '((60 . 3) (61 . 5) (292 . 0) (282 . 1) (141 . 0d0) (142 . 0d0) (63 . 256))
-  "The groups a BricsCAD VPORT's ENTGET shows after its 146 and its 348 (see
-%VPORT-ENTGET-EXTRAS; *Active's 361 is not modelled).")
+  "The groups a BricsCAD VPORT's ENTGET shows after its 146 and its 348, before
+the *Active's 361 (see %VPORT-ENTGET-EXTRAS).")
 
 (defparameter +vport-autocad-entget-extras+
   '((60 . 3) (61 . 5) (292 . 1) (282 . 1) (141 . 0d0) (142 . 0d0) (63 . 250)
@@ -1149,16 +1151,48 @@ after its 274, which ENTGET does not show."
   "The groups an AutoCAD 2022 VPORT's ENTGET shows after its 146, the *Active
 and an ENTMAKE one alike, after its 348 (tr2-probe, trm-probe, 2026-12-21).")
 
-(defun %vport-entget-extras (host)
+(defparameter +bricscad-active-vport-sun-data+
+  '((100 . "AcDbSun") (90 . 1) (290 . 0) (63 . 7) (421 . 16777215) (40 . 1d0)
+    (291 . 1) (91 . 2455826) (92 . 54000000) (292 . 0) (70 . 2) (71 . 256)
+    (280 . 1))
+  "The SUN object a BricsCAD V25 / V27 *Active VPORT's 361 names, owned by
+that VPORT (ee4-probe, 2026-12-21; not in the named object dictionary).")
+
+(defun %active-vport-sun-handle (host record)
+  "The handle of the SUN object of the *Active VPORT RECORD, made on first
+need, as BricsCAD shows one (+BRICSCAD-ACTIVE-VPORT-SUN-DATA+). Making it is
+no change of the drawing."
+  (let ((table (%cador-extension-dictionaries host)))
+    (or (gethash :active-vport-sun table)
+        (setf (gethash :active-vport-sun table)
+              (let* ((drawing (cador-active-drawing host))
+                     (dbmod (clautolisp.drawing:drawing-dbmod drawing))
+                     (entity (let ((clautolisp.drawing:*drawing-modification-hook* nil))
+                               (clautolisp.drawing:add-entity
+                                drawing
+                                (list* (cons 0 "SUN")
+                                       (cons 330 (symbol-table-record-id record))
+                                       +bricscad-active-vport-sun-data+)
+                                :object-p t))))
+                (setf (clautolisp.drawing:drawing-dbmod drawing) dbmod)
+                (clautolisp.drawing:entity-handle-id entity))))))
+
+(defun %vport-entget-extras (host &optional record)
   "The groups a VPORT's ENTGET shows after its 146 under the current product:
 first its 348, the VISUALSTYLE \"2dWireframe\" of ACAD_VISUALSTYLE (AutoCAD
 2022 tr2-probe 2026-12-21, BricsCAD V25 / V27 tr2-probe 2026-12-14), when
 the drawing has it, then +VPORT-AUTOCAD-ENTGET-EXTRAS+ or
-+VPORT-ENTGET-EXTRAS+. The *Active's 361 is not modelled."
-  (let ((style (%named-object-handle host "ACAD_VISUALSTYLE" "2dWireframe"))
-        (extras (if (eq (%current-product) :autocad)
-                    +vport-autocad-entget-extras+
-                    +vport-entget-extras+)))
++VPORT-ENTGET-EXTRAS+; under BricsCAD the *Active RECORD's last, a 361
+naming its SUN (ee4-probe, 2026-12-21; AutoCAD 2022's *Active has none)."
+  (let* ((style (%named-object-handle host "ACAD_VISUALSTYLE" "2dWireframe"))
+         (product (%current-product))
+         (extras (if (eq product :autocad)
+                     +vport-autocad-entget-extras+
+                     +vport-entget-extras+))
+         (extras (if (and record (eq product :bricscad)
+                          (string-equal "*Active" (symbol-table-record-name record)))
+                     (append extras (list (cons 361 (%active-vport-sun-handle host record))))
+                     extras)))
     (if style (cons (cons 348 style) extras) extras)))
 
 (defun %vport-bricscad-groups (laid-out entget-p &optional (extras +vport-entget-extras+))
@@ -1242,7 +1276,8 @@ its ENDBLK."
             (12 . (:sysvar "VIEWCTR")) (13 . (:sysvar "SNAPBASE"))
             (14 . (:sysvar "SNAPUNIT")) (15 . (:sysvar "GRIDUNIT"))
             (16 . (:sysvar "VIEWDIR")) (17 . (:sysvar "TARGET"))
-            (40 . (:sysvar "VIEWSIZE")) (41) (42 . (:sysvar "LENSLENGTH"))
+            (40 . (:sysvar "VIEWSIZE")) (41 . :active-aspect)
+            (42 . (:sysvar "LENSLENGTH"))
             (43 . (:sysvar "FRONTZ")) (44 . (:sysvar "BACKZ"))
             (50 . (:sysvar "SNAPANG")) (51 . (:sysvar "VIEWTWIST"))
             (71 . (:sysvar "VIEWMODE")) (72 . :circle-zoom) (73 . 1)
@@ -1311,6 +1346,12 @@ subclass markers, 102 groups and -2 walk entry."
     ;; the "circle zoom percent" of a new drawing's *Active: 1000 on
     ;; AutoCAD 2022, 100 on BricsCAD V25 / V26 (dxf-angles DXF)
     (:circle-zoom (cons code (if (eq :bricscad (funcall '%viewport-product)) 100 1000)))
+    ;; the *Active's aspect ratio, its drawing window's: 1.76547842 in
+    ;; AutoCAD 2022's accoreconsole (SCREENSIZE 942 x 534), 1.97297297 in
+    ;; BricsCAD V27 (asp-probe, 2026-12-21) -- a headless cador has no window
+    (:active-aspect (cons code (if (eq :bricscad (funcall '%viewport-product))
+                                   1.97297297285033d0
+                                   1.76547842d0)))
     (:plot-style (let ((h (%named-object-handle host "ACAD_PLOTSTYLENAME" "Normal")))
                    (and h (cons code h))))
     (:material (let ((h (%named-object-handle host "ACAD_MATERIAL" "Global")))
@@ -1396,7 +1437,7 @@ an entity, only for the applications APPLIST requests (ENTITY->AL-VIEW)."
                     laid-out (eql 2 (%view-code (first laid-out))))
                (list* (first laid-out)
                       (%vport-bricscad-groups (rest laid-out) t
-                                              (%vport-entget-extras host)))
+                                              (%vport-entget-extras host record)))
                laid-out))
          ;; AutoCAD's DIMSTYLE: its 2 70, the groups that are not the
          ;; defaults, by code, and its text style's 340 (trm2-probe)
