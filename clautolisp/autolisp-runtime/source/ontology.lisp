@@ -26,6 +26,9 @@
 
 ;;; --- Reactor data model -----------------------------------------
 
+(defvar *reactor-sequence* 0
+  "The creation counter REACTOR-SEQUENCE numbers reactors with.")
+
 (defstruct reactor
   "AutoLISP-visible reactor. KIND is the reactor-type keyword
 (:object, :acdb, :command, :sysvar, ...). SCOPE is :document or
@@ -36,6 +39,9 @@ symbol so they round-trip across snapshot/restore). OWNERS is
 the user-supplied list of objects (entity ENAMEs, dictionary
 keys, etc.) — only object-/entity-style reactors filter on it."
   (id           (gensym "VLR-") :type t)
+  ;; creation order: the products call reactors in it (2026-12-20); the
+  ;; registries are hash tables, whose MAPHASH order is the Lisp's own
+  (sequence     (incf *reactor-sequence*) :type integer)
   (kind         :object :type keyword)
   (scope        :document :type keyword)
   (callbacks    (make-hash-table :test #'eq))
@@ -298,8 +304,9 @@ and BricsCAD V25.2, 2026-12-18: an object reactor fires for its owners only
        :reactor-recursion-limit
        "Reactor dispatch exceeded the configured recursion cap (~D)."
        *reactor-recursion-cap*))
-    ;; in creation order, as both products call them (the registries push)
-    (dolist (reactor (reverse reactors))
+    ;; in creation order, as both products call them -- sorted, as the
+    ;; registries' MAPHASH order differs between Lisps (CCL reversed it)
+    (dolist (reactor (sort (copy-list reactors) #'< :key #'reactor-sequence))
       (when (and (reactor-active-p reactor)
                  (reactor-receives-kind-p reactor kind)
                  (gethash reaction-name (reactor-callbacks reactor))
