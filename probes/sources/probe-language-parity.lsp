@@ -113,7 +113,14 @@
 
   (cad-probe-note "language-parity" "load-lexical"
     "(LOAD-RESULT TYPE V-or-codes) of LOAD of a file assigning CAD-PROBE-LP-V")
-  (cad-probe--lp "(cad-probe--lp-load \"dot5\" \"(setq cad-probe-lp-v .5)\")")
+  ;; NOT on BricsCAD: a LOAD whose reader fails (".5" is a syntax error
+  ;; there) corrupts BricsCAD V26 macOS's LispEx -- the next LOADs return
+  ;; nil without running, and a later Documents.Add or the calls after
+  ;; (command "_.NEW") segfault in olinternalapply, ending the probe run
+  ;; (bisected on thalassa 2026-12-21: bricscad-shutdown-after-docs-new-probe).
+  ;; Its BricsCAD answer is known: syntax-error <".5"> at [read].
+  (if (/= cad-probe-product "bricscad")
+    (cad-probe--lp "(cad-probe--lp-load \"dot5\" \"(setq cad-probe-lp-v .5)\")"))
   (cad-probe--lp "(cad-probe--lp-load \"plusdot5\" \"(setq cad-probe-lp-v +.5)\")")
   (cad-probe--lp "(cad-probe--lp-load \"minusdot5\" \"(setq cad-probe-lp-v -.5)\")")
   (cad-probe--lp "(cad-probe--lp-load \"num42dot\" \"(setq cad-probe-lp-v 42.)\")")
