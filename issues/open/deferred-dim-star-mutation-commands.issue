@@ -1,0 +1,70 @@
+#+TITLE: Remaining DIM* commands -- mutation and interactive (DIMEDIT / DIMTEDIT / DIMSPACE / DIMBREAK / DIMINSPECT / DIMJOGLINE / DIM / QDIM)
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: deferred-cadgui-dimension-associativity
+#+BRANCH: (unscheduled)
+
+* Context
+
+Spun out of [[deferred-cadgui-dimensioning-depth]] item 6. Item 6 named ten
+remaining DIM* commands. The two bounded CREATION commands -- DIMARC
+(arc-length) and DIMJOGGED (jogged radius) -- are DONE (clautolisp 2.5.172);
+they fit the existing dimension-builder pattern (a fresh DIMENSION entity + its
+anonymous block). This issue collects the eight that do NOT: each either mutates
+an existing dimension's geometry/text or is a multi-selection / highly
+interactive command, so each is coupled to dimension associativity (the
+AcDbDimAssoc link back to the defining geometry, [[deferred-cadgui-dimension-associativity]])
+and to a richer interaction model than cador's one-shot (command ...) token feed.
+
+* The eight
+
+- *DIMEDIT* -- Home / New / Rotate / Oblique on an existing dimension. Mutates
+  the dimension's text placement / rotation / oblique angle; rewrites its
+  anonymous block.
+- *DIMTEDIT* -- move / rotate / justify (Left/Right/Center/Home/Angle) the text
+  of an existing dimension. Mutates the block.
+- *DIMSPACE* -- equalise (or zero = align) the spacing between selected parallel
+  linear / angular dimensions. Multi-selection; moves dimension lines.
+- *DIMBREAK* -- break a dimension's dimension / extension lines where another
+  object crosses (Auto / Manual / Remove). Geometry intersection + block edit.
+- *DIMINSPECT* -- add / remove an inspection frame + label (shape round /
+  angular / none, label text, inspection rate) around an existing dimension.
+- *DIMJOGLINE* -- add / remove a jog symbol on a LINEAR dimension line (the
+  zig-zag that marks a broken-scale length). Mutates a linear dimension.
+- *DIM* -- the modern combined command (AutoCAD 2016+): one command that infers
+  the dimension type from what the cursor is over (linear / aligned / angular /
+  radius / diameter / arc / ordinate / baseline / continue) and offers layer /
+  undo / reselect options inline. A dispatcher over the creation commands, but
+  its value is the live hover-driven type inference, which needs the GUI pick
+  loop cador does not have headless.
+- *QDIM* -- quick dimension: from a selection set of geometry, generate a whole
+  series at once (Continuous / Staggered / Baseline / Ordinate / Radius /
+  Diameter / datumPoint / Edit). Multi-selection + series layout.
+
+* Why parked
+
+1. *Associativity.* DIMEDIT / DIMTEDIT / DIMSPACE / DIMBREAK / DIMJOGLINE /
+   DIMINSPECT all take an EXISTING dimension and change it. Doing that well means
+   finding the dimension, editing its anonymous block in place, and keeping the
+   measurement / definition points consistent -- which is the associativity
+   machinery tracked in [[deferred-cadgui-dimension-associativity]]. Until a
+   dimension can be re-generated from its defining data, an edit is a one-off
+   block rewrite that the next regen would undo.
+2. *Interaction model.* DIM and QDIM are driven by live cursor hover / a
+   selection set with per-type sub-options; cador runs commands as a one-shot
+   token feed (no hover, no live preview). They need the richer picking loop the
+   cadgui GUI will provide, not the headless token reader.
+
+* When to pick up
+
+After [[deferred-cadgui-dimension-associativity]] gives an editable, regenerable
+dimension, the six mutation commands become tractable one at a time (DIMTEDIT
+and DIMJOGLINE are the lightest -- a single text move / a single jog symbol).
+DIM and QDIM wait on the cadgui interactive pick loop; QDIM's non-interactive
+"generate a Continuous series from a selection set" half could land earlier as a
+batch command.
+
+Each will want its own vendor probe for the exact composed text / option
+keywords (the discipline used for DIMPOST and DIMARC), captured while AutoCAD
+2022 and BricsCAD are still reachable.

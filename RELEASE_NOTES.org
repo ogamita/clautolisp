@@ -3848,3 +3848,16 @@ appended (=DIMPOST "mm"= gives =R12.5mm=), while a =DIMPOST= that contains =<>=
 suppresses the automatic prefix and the measurement replaces =<>= (=DIMPOST
 "[<>]"= gives =[12.5]=, not =R[12.5]=). Empty =DIMPOST= is the prefixed number as
 before. This settles the ordering left open at 2.5.169.
+
+* clautolisp 2.5.172: DIMARC and DIMJOGGED dimension commands
+Two more dimension commands: =DIMARC= dimensions the length of an arc (pick the
+arc, then the dimension-line location) -- an arc-length DIMENSION whose text is
+the length composed like a linear dimension (DIMLUNIT / DIMDEC / DIMZIN /
+DIMPOST), the arc-length symbol being a separate glyph the vendor does not embed
+in the text (measured on AutoCAD 2022, =probes/sources/probe-dimarc.lsp=).
+=DIMJOGGED= dimensions a large radius with a foreshortened jogged leader (pick
+the circle / arc, centre location override, dimension-line location, jog
+location) -- a radius DIMENSION with =R= text, exactly as DIMRADIUS. The other
+eight item-6 DIM* commands (DIMEDIT / DIMTEDIT / DIMSPACE / DIMBREAK /
+DIMINSPECT / DIMJOGLINE / DIM / QDIM) mutate existing dimensions or are
+hover-interactive and are tracked in =deferred-dim-star-mutation-commands=.

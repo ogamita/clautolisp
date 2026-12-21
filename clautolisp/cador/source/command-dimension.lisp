@@ -495,6 +495,113 @@ DIMENSION, as the vendors' simple center mark is not."
           (%command-entity host (%dim-line-member (list cx (- cy d)) (list cx (+ cy d)) layer))))))
   tokens)
 
+;;; --- DIMARC: arc-length dimension -------------------------------------------
+
+(defun %entity-arc-angles (entity)
+  "(values A0 A1) start/end angles (radians) of an ARC ENTITY, or NIL for a
+non-arc (a full CIRCLE has no endpoints to dimension an arc length between)."
+  (when (eq (entity-handle-kind entity) :arc)
+    (let ((a0 (%entity-group-value entity 50)) (a1 (%entity-group-value entity 51)))
+      (when (and (realp a0) (realp a1)) (values (%num a0) (%num a1))))))
+
+(defun %build-arc-dimension (host entity loc)
+  "Build a DIMARC (arc-length) DIMENSION on the ARC ENTITY, the dimension arc
+through 2D point LOC. The measurement is the arc LENGTH (radius * sweep); the
+dimension arc is drawn at LOC's distance from the centre, with arrowheads tangent
+at its ends, extension lines from the arc's own endpoints out to it, and the text
+at the dimension-arc midpoint. The text is composed like a LINEAR dimension --
+DIMLUNIT / DIMDEC / DIMZIN then DIMPOST, via %dim-linear-text -- because the
+DIMARCSYM arc-length symbol is a separate glyph the vendor does NOT embed in the
+dimension text (measured on AutoCAD 2022, probe-dimarc: DIMARCSYM 0/1/2 all gave
+the bare number, DIMPOST \"mm\" -> \"15.7mm\", \"[<>]\" -> \"[15.7]\"). Returns
+the DIMENSION ename, or NIL when ENTITY is not an arc."
+  (multiple-value-bind (center radius) (%dim-circle-center-radius entity)
+    (multiple-value-bind (a0 a1) (%entity-arc-angles entity)
+      (when (and center a0)
+        (let* ((layer (%current-layer-name host))
+               (sweep (mod (- a1 a0) (* 2 pi)))
+               (arclen (* radius sweep))
+               (dr (max 1d-9 (%vlen (%v- loc center))))   ; dimension-arc radius
+               (gap (%dim-text-gap host))
+               (amid (+ a0 (/ sweep 2.0d0)))
+               (umid (list (cos amid) (sin amid)))
+               (p0 (%v+ center (%v* radius (list (cos a0) (sin a0)))))
+               (p1 (%v+ center (%v* radius (list (cos a1) (sin a1)))))
+               (q0 (%v+ center (%v* dr (list (cos a0) (sin a0)))))
+               (q1 (%v+ center (%v* dr (list (cos a1) (sin a1)))))
+               (tpos (%v+ center (%v* (+ dr gap) umid)))
+               (members '()))
+          (push (%dim-line-member p0 q0 layer) members)             ; extension lines
+          (push (%dim-line-member p1 q1 layer) members)
+          (push (%dim-arc-member center dr a0 a1 layer) members)     ; the dimension arc
+          (push (%dim-arrowhead-member host q0 (list (- (sin a0)) (cos a0)) layer) members)
+          (push (%dim-arrowhead-member host q1 (list (sin a1) (- (cos a1))) layer) members)
+          (push (%dim-text-member host tpos (%dim-linear-text host arclen) layer) members)
+          (let ((block (%make-dimension-block host (nreverse members))))
+            (%make-dimension-entity host block center tpos 5
+                                    "AcDbArcDimension" arclen "")))))))
+
+(defun %cmd-dimarc (host tokens)
+  "DIMARC: pick an ARC, then the arc-length dimension location -> an arc-length
+DIMENSION measuring the selected arc's length."
+  (multiple-value-bind (entity pick rest) (%take-pick host tokens)
+    (declare (ignore pick))
+    (unless entity (return-from %cmd-dimarc tokens))
+    (setf tokens rest)
+    (let ((loc (%command-token-point (first tokens))))
+      (unless loc (return-from %cmd-dimarc tokens))
+      (pop tokens)
+      (%build-arc-dimension host entity (%xy loc))))
+  tokens)
+
+;;; --- DIMJOGGED: jogged (foreshortened) radius dimension ---------------------
+
+(defun %build-jogged-dimension (host entity center-override dimline jog)
+  "Build a DIMJOGGED (jogged / foreshortened radius) DIMENSION on the CIRCLE/ARC
+ENTITY. The leader runs from CENTER-OVERRIDE (the foreshortened origin, 2D)
+through the jog at JOG to the dimension-line location DIMLINE, with the arrowhead
+on the arc toward DIMLINE. Measures the true RADIUS; the text is the radius value
+with the R prefix (DIMLUNIT / DIMDEC / DIMZIN / DIMPOST via %dim-radial-text) --
+identical to a plain DIMRADIUS, the vendor contract. Returns the DIMENSION ename,
+or NIL when ENTITY is not a circle / arc."
+  (multiple-value-bind (center radius) (%dim-circle-center-radius entity)
+    (when center
+      (let* ((layer (%current-layer-name host))
+             (u (let ((d (%v- dimline center)))
+                  (if (< (%vlen d) 1d-9) (list 1.0d0 0.0d0) (%vunit d))))
+             (arcpt (%v+ center (%v* radius u)))        ; the dimensioned arc point
+             (gap (%dim-text-gap host))
+             (nrm (list (- (second u)) (first u)))
+             (tpos (%v+ dimline (%v* gap nrm)))
+             (members '()))
+        (push (%dim-line-member center-override jog layer) members)  ; leader, with a jog
+        (push (%dim-line-member jog dimline layer) members)
+        (push (%dim-line-member dimline arcpt layer) members)
+        (push (%dim-arrowhead-member host arcpt u layer) members)
+        (push (%dim-text-member host tpos (%dim-radial-text host radius "R") layer) members)
+        (let ((block (%make-dimension-block host (nreverse members))))
+          (%make-dimension-entity host block center tpos 4
+                                  "AcDbRadialDimensionLarge" radius ""))))))
+
+(defun %cmd-dimjogged (host tokens)
+  "DIMJOGGED: pick a CIRCLE / ARC, then the centre location override, the
+dimension-line location, and the jog location -> a jogged radius DIMENSION."
+  (multiple-value-bind (entity pick rest) (%take-pick host tokens)
+    (declare (ignore pick))
+    (unless entity (return-from %cmd-dimjogged tokens))
+    (setf tokens rest)
+    (let ((co (%command-token-point (first tokens))))
+      (unless co (return-from %cmd-dimjogged tokens))
+      (pop tokens)
+      (let ((dl (%command-token-point (first tokens))))
+        (unless dl (return-from %cmd-dimjogged tokens))
+        (pop tokens)
+        (let ((jg (%command-token-point (first tokens))))
+          (unless jg (return-from %cmd-dimjogged tokens))
+          (pop tokens)
+          (%build-jogged-dimension host entity (%xy co) (%xy dl) (%xy jg))))))
+  tokens)
+
 ;;; --- angular dimension: DIMANGULAR (3-point) --------------------------------
 
 (defun %build-angular-dimension (host v p1 p2 loc)
@@ -871,6 +978,8 @@ deferred-dimstyle-command)."
 (define-cador-command "DIMALIGNED"  '%cmd-dimaligned)
 (define-cador-command "DIMRADIUS"   '%cmd-dimradius)
 (define-cador-command "DIMDIAMETER" '%cmd-dimdiameter)
+(define-cador-command "DIMARC"      '%cmd-dimarc)
+(define-cador-command "DIMJOGGED"   '%cmd-dimjogged)
 (define-cador-command "DIMCENTER"   '%cmd-dimcenter)
 (define-cador-command "DIMANGULAR"  '%cmd-dimangular)
 (define-cador-command "DIMORDINATE" '%cmd-dimordinate)

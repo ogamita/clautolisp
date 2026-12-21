@@ -843,6 +843,36 @@ default value DEFAULT at the origin). Returns nothing useful."
       (is (= 35 (%ct-group data 70)))                                     ; 3 diameter | 32
       (is (< (abs (- 10.0d0 (%ct-group data 42))) 1d-9)))))               ; diameter = 10
 
+(test command-dimarc-measures-the-arc-length
+  ;; A quarter arc (centre 0,0, r 10, 0..90 deg) has length 10 * pi/2 = 15.708.
+  ;; DIMARC picks it (a point on it at 10,0) with the dimension location at
+  ;; (20,20): an arc-length DIMENSION (group-70 type 5 | 32), measuring the arc
+  ;; length. (The DIMARCSYM symbol is a separate glyph, not in the text --
+  ;; probe-dimarc -- so the measurement text is composed like a linear one.)
+  (let ((mock (make-cador)))
+    (setf (sysvar-cell-value (cador-sysvar mock "DIMLUNIT")) 2)
+    (setf (sysvar-cell-value (cador-sysvar mock "DIMDEC")) 1)
+    (setf (sysvar-cell-value (cador-sysvar mock "DIMZIN")) 0)
+    (clautolisp.autolisp-host:host-command
+     mock '("._arc" "10,0" "7.0710678,7.0710678" "0,10"))
+    (clautolisp.autolisp-host:host-command mock '("._dimarc" "10,0" "20,20"))
+    (is (equal '("ARC" "DIMENSION") (%ct-types mock)))                 ; block members excluded
+    (let ((data (%ct-last-data mock)))
+      (is (= 37 (%ct-group data 70)))                                  ; 5 arc | 32
+      (is (< (abs (- (* 10.0d0 (/ pi 2.0d0)) (%ct-group data 42))) 1d-3)))))  ; arc length
+
+(test command-dimjogged-measures-the-radius-with-a-jog
+  ;; DIMJOGGED on a circle r 5: pick it (5,0), centre location override (2,2),
+  ;; dimension line (10,0), jog (7,1): a radius DIMENSION (group-70 type 4 | 32)
+  ;; measuring R = 5, text identical to a plain DIMRADIUS.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (clautolisp.autolisp-host:host-command mock '("._dimjogged" "5,0" "2,2" "10,0" "7,1"))
+    (is (equal '("CIRCLE" "DIMENSION") (%ct-types mock)))
+    (let ((data (%ct-last-data mock)))
+      (is (= 36 (%ct-group data 70)))                                  ; 4 radius | 32
+      (is (< (abs (- 5.0d0 (%ct-group data 42))) 1d-9)))))             ; R = 5
+
 (test command-dimcenter-draws-a-center-cross
   ;; DIMCENTER on a circle draws two model-space LINEs through the centre (a cross);
   ;; it is not an associative DIMENSION.

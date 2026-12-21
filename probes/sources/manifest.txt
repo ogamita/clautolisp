@@ -72,6 +72,8 @@ probe-arx-vba.lsp             cad-probe-run-arx-vba-probes
 # vendor-composed radial text from the dimension's anonymous block -- settles
 # where DIMPOST sits relative to the automatic R / diameter prefix.
 probe-dimpost-radial.lsp      cad-probe-run-dimpost-radial-probes
+# DIMARC arc-length dimension: the DIMARCSYM arc-length symbol glyph + placement.
+probe-dimarc.lsp              cad-probe-run-dimarc-probes
 # Drives real commands (LINE/CIRCLE/...) to capture LASTPROMPT; keep near the
 # end, before the documents suite.
 probe-command-prompts.lsp     cad-probe-run-command-prompts-probes

@@ -196,6 +196,26 @@ Tests: =command-dimcontinue-undo-erases-the-last-segment=,
   [[deferred-cadgui-dimension-associativity]].
 - Item 8, *ACAD_TABLE and FIELD* -> [[deferred-acad-table-and-field]].
 
+** Item 6 (remaining DIM* commands) -- creation pair DONE, rest spun out
+
+*DIMARC + DIMJOGGED DONE (clautolisp 2.5.172).* The two bounded CREATION
+commands fit the dimension-builder pattern: =%build-arc-dimension= /
+=%cmd-dimarc= (arc-length DIMENSION, group-70 type 5, subclass AcDbArcDimension,
+measurement = radius * sweep; text composed like a linear dimension, since the
+DIMARCSYM arc symbol is a separate glyph the vendor does not embed in the text --
+measured on AutoCAD 2022, probe-dimarc, probe-results/autocad/ms-windows/
+20261221T205503Z) and =%build-jogged-dimension= / =%cmd-dimjogged= (jogged radius
+DIMENSION, type 4, subclass AcDbRadialDimensionLarge; R text as DIMRADIUS). Tests
+=command-dimarc-measures-the-arc-length= and
+=command-dimjogged-measures-the-radius-with-a-jog= (115793 checks green).
+RELEASE_NOTES entry. (The DIMARCSYM symbol glyph itself is a visual detail left
+unrendered -- it is not part of the measured text.)
+
+*The other eight spun out -> [[deferred-dim-star-mutation-commands]]:* DIMEDIT,
+DIMTEDIT, DIMSPACE, DIMBREAK, DIMINSPECT, DIMJOGLINE (all MUTATE an existing
+dimension -> coupled to associativity) and DIM, QDIM (hover-interactive / multi-
+selection -> need the cadgui pick loop).
+
 ** Item 4 (DIMSTYLE command) spun out
 
 - Item 4, *a real DIMSTYLE command + per-style overrides* ->
@@ -208,8 +228,10 @@ Tests: =command-dimcontinue-undo-erases-the-last-segment=,
 
 ** Remaining in THIS issue
 
-Item 2 (angular/ordinate continue+baseline), the item-3 tail above (non-decimal
-DIMLUNIT / angular DIMAUNIT text, gated on the rtos/angtos formatter extraction
-into autolisp-runtime), item 5 (dimension defpoint completeness), and item 6
-(the remaining DIM* commands
-DIMARC/DIMJOGGED/DIM/QDIM/DIMEDIT/DIMTEDIT/DIMSPACE/DIMBREAK/...).
+Item 2 (angular/ordinate continue+baseline), the item-3 tail above (angular
+DIMAUNIT surveyor mode, gated on the builtins-core locale/dialect plumbing), and
+item 5 (dimension defpoint completeness). Item 6's creation pair (DIMARC /
+DIMJOGGED) is DONE (2.5.172); its eight mutation/interactive commands are spun
+out to [[deferred-dim-star-mutation-commands]]. Item 3's decimal / non-decimal
+DIMLUNIT, angular DIMAUNIT (decimal modes) and radial DIMPOST are all DONE
+(2.5.160 / 2.5.167 / 2.5.168 / 2.5.169 / 2.5.171).
