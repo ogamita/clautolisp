@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: general ncurses user interface
-#+STATUS: TODO
+#+STATUS: PARTIAL
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: -
@@ -356,3 +356,35 @@ I guess you implemented it ad-hoc, but when we integrate with aldo,
 we just need to configure the right interactor as "source" window
 interactor, ie. the navi or the sedit interactor (with commands to
 swap interactors, like in the tty).
+
+* Status audit (2026-12-21, clautolisp 2.6.30)
+
+The core of this design is implemented: frames and windows in
+autolisp-debug-ui-tui/source/frames.lisp and windows.lisp, bridged to
+AutoLISP by autolisp-debug-ui-ncurses/source/ncurses-ui.lisp through
+*ui-object-hook* (installed only once the ncurses UI is loaded), as the
+builtins CLAL-FRAME-LIST, CLAL-SELECTED-FRAME, CLAL-MAKE-FRAME,
+CLAL-DELETE-FRAME, CLAL-SELECT-FRAME, CLAL-FRAME-NAME, CLAL-MAKE-WINDOW,
+CLAL-WINDOW-NAME, CLAL-WINDOW-LIST, CLAL-SELECTED-WINDOW,
+CLAL-SELECT-WINDOW, CLAL-DELETE-WINDOW, CLAL-CALL-WITH-TEMP-WINDOW
+(autolisp-builtins-core api.lisp). Per-window interactor stacks (no
+threads) and the source window's navi / sedit interactor are done
+(closed: ncurses-windows, windows-and-interactor-templates,
+window-scrolling, ncurses-key-bindings, sedit-and-aldo-nav-implementation).
+
+Remaining gaps, each a closable unit:
+1. (clal-inspect object): no public builtin; the inspector exists only
+   as the debugger's =inspect= command (INSPECTOR is a stub in api.lisp).
+2. clal- wrappers missing for set-frame-name, frame-width / -height and
+   their setters, frame-minibuffer, frame-device, set-window-name,
+   terminal-device-supports-vdt-p; window-list lacks its minibufp argument.
+3. (clal-make-frame '((device . vdt))) from the plain tty REPL: the vdt
+   frame needs a (screen . TUI-SCREEN) that AutoLISP cannot obtain, so it
+   does not switch to curses; terminal-device-supports-vdt-p is only
+   (and screen t), no terminal probe.
+4. delete-window (windows.lisp) does not remove the window from the
+   layout tree (remove-window-from-frame does); select-frame of a smaller
+   frame lacks the centred border; no SIGWINCH handling beyond :resize.
+5. Stack window: frame lines lack the arguments; keys v d D a c 0-9 I
+   M-n M-p < > missing; no frame limit with "more frames" / total count.
+6. clal-sedit does not use (selected-window).

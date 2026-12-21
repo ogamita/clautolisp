@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.29 / alfe 2.6.29 /
-read-autolisp 2.6.29). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.30 / alfe 2.6.30 /
+read-autolisp 2.6.30). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -490,6 +490,11 @@ take no keyboard alias as the command name, as AutoCAD 2022 measured:
 name does. The BricsCAD dialects still accept aliases, as BricsCAD does.
 The cadtui command line, being typed input, expands aliases under every
 dialect.
+2.6.30: the option-keyword table (=clal-option-keyword=) also covers the
+AutoCAD years 2021, 2023, 2024 and 2025, from their command references
+in every language Autodesk publishes. An AutoCAD dialect takes the
+nearest year not above its own, so a keyword the 2022 reference lacks
+now comes from 2021's rather than 2026's.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

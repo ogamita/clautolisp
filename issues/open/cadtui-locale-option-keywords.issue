@@ -537,5 +537,17 @@ REMAINS (the ticket stays open)
    available again. Its "?"-less selection prompts and deeper prompts too.
 2. Deeper prompts (the options after the first point) on BricsCAD, and
    other BricsCAD locales (needs those installs).
-3. The AutoCAD years 2025..2021 (harvest still running): re-run the
-   extractor with them in --versions, copy to clautolisp/cador/data/.
+3. DONE 2.6.30 (2026-12-21): the harvest of the AutoCAD years 2021..2025
+   had completed (7014..7140 pages per year); the table is regenerated with
+     python3 -I scripts/docscan-extract.py build/docscan \
+       autolisp-spec/documentation/option-keywords.sexp \
+       --versions=2021,2022,2023,2024,2025,2026,2027,25,26,27
+   (re-running the old --versions reproduces the committed table byte for
+   byte). 2021 is now each AutoCAD command's first row (4073 rows), 2022
+   (1410), 2023 (1424), 2024 (16) and 2025 (76) are listed where the
+   keywords change. At the dialect versions (2022, 2026, 2027; BricsCAD
+   25..27) every entry resolves as before except four :DOCUMENTED ones at
+   2022 that the 2022 reference lacks (zh_TW / ja_JP / zh_CN
+   _-COPYTOLAYER "?", pt_BR _-TOOLBAR "Show"): they used to fall back to
+   the first row (2026's) and now take the nearest older one (2021's),
+   per the table's rule.
