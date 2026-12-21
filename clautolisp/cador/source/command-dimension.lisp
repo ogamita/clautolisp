@@ -173,17 +173,29 @@ applied. The angular companion of %dim-linear-text."
   (%dim-apply-dimpost (%dim-angular-value-text host radians) (%dim-apost host)))
 
 (defun %dim-radial-text (host measurement prefix)
-  "The display text for a radial / diametric MEASUREMENT: PREFIX (\"R\" for a
-radius, the %%c diameter glyph for a diameter) before the DIMLUNIT-mode value
-(with DIMDEC and DIMZIN, via %dim-linear-value-text) -- so a radius reads in the
-drawing's linear units and honours zero suppression, like a linear dimension.
-DIMPOST is deliberately NOT applied here:"
-  ;;; SPEC-UNCERTAIN: where the automatic R / diameter prefix sits relative to a
-  ;;; DIMPOST that carries its own prefix (DIMPOST "[<>]" -> "R[12.5]" or
-  ;;; "[R12.5]"?) is not settled without a vendor probe; DIMLUNIT + DIMZIN on the
-  ;;; number are certain, the prefix/DIMPOST ordering is not. See
-  ;;; deferred-cadgui-dimensioning-depth / deferred-spec-research.
-  (concatenate 'string prefix (%dim-linear-value-text host measurement)))
+  "The display text for a radial / diametric MEASUREMENT: the DIMLUNIT-mode
+value (DIMDEC / DIMZIN, via %dim-linear-value-text) with the automatic PREFIX
+(\"R\" for a radius, the %%c diameter glyph for a diameter) and DIMPOST applied
+as AutoCAD composes them. DIMPOST interacts with the automatic prefix in two
+distinct ways:
+  - DIMPOST with no \"<>\" (a plain suffix): the automatic prefix is KEPT and
+    DIMPOST is appended -- R 12.5 under DIMPOST \"mm\" reads \"R12.5mm\".
+  - DIMPOST containing \"<>\": the automatic prefix is SUPPRESSED and the
+    measurement replaces \"<>\" -- DIMPOST \"[<>]\" reads \"[12.5]\" (not
+    \"R[12.5]\"); the \"<>\" form takes full control of the text.
+So the prefix is applied inside the suffix-wrap, but dropped when DIMPOST
+substitutes. (%%c and the number are unchanged across either path.)"
+  ;; Vendor: AutoCAD 2022, probe-dimpost-radial
+  ;; (probe-results/autocad/ms-windows/20261221T204312Z): DIMRADIUS / DIMDIAMETER
+  ;; of a radius-12.5 circle at DIMLUNIT 2 / DIMDEC 1 under DIMPOST "" -> "R12,5",
+  ;; "mm" -> "R12,5mm", "<>" -> "12,5", "[<>]" -> "[12,5]", "pre<>post" ->
+  ;; "pre12,5post" (and the diameter glyph behaves the same). BricsCAD
+  ;; confirmation folds in from the probe:suite capture.
+  (let ((value (%dim-linear-value-text host measurement))
+        (dp (%dim-post host)))
+    (if (and dp (search "<>" dp))
+        (%dim-apply-dimpost value dp)
+        (%dim-apply-dimpost (concatenate 'string prefix value) dp))))
 
 ;;; --- geometry primitives, as DXF alists owned by the dimension block --------
 

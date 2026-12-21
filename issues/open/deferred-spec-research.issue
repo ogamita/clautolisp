@@ -294,15 +294,33 @@ LISPSYS 1 and 2: if one of them accepts NIL, gate the error on the dialect's
 version. Also probe write-line / write-char with a NIL file on AutoCAD (BricsCAD
 V26 accepts both; AutoCAD unmeasured -- pfenny went offline mid-probe).
 
-* Radial / diameter dimension text: DIMPOST vs the automatic R / diameter prefix
-(opened 2.5.169, marker in cador %dim-radial-text) A radius dimension text
-carries an automatic =R= prefix, a diameter the diameter glyph (=%%c=).
-clautolisp now formats the number through DIMLUNIT / DIMDEC / DIMZIN (certain,
-like a linear dimension) but does NOT apply DIMPOST to radial / diametric text,
-because the prefix / DIMPOST ordering is unknown. With DIMPOST "[<>]" on a
-radius of 12.5, does AutoCAD / BricsCAD produce "R[12.5]" (R outside, DIMPOST
-wrapping only the number) or "[R12.5]" (DIMPOST wrapping the whole prefixed
-text)? And with a plain suffix DIMPOST "mm": "R12.5mm" (expected) -- confirm.
-Probe DIMRADIUS / DIMDIAMETER with DIMPOST set to a "<>"-substitution form, a
-prefix-and-suffix form, and a plain suffix, on both vendors; then wire DIMPOST
-into %dim-radial-text per the result.
+* RESOLVED (2.5.171): Radial / diameter dimension text -- DIMPOST vs the automatic R / diameter prefix
+(opened 2.5.169; measured and wired 2.5.171) A radius dimension text carries an
+automatic =R= prefix, a diameter the diameter glyph (=%%c=). The open question
+was how DIMPOST interacts with that automatic prefix.
+
+MEASURED on AutoCAD 2022 (probe-dimpost-radial.lsp, DIMRADIUS / DIMDIAMETER of a
+radius-12.5 circle at DIMLUNIT 2 / DIMDEC 1, results.sexp under
+probe-results/autocad/ms-windows/20261221T204312Z):
+
+  | DIMPOST     | radius text   | diameter text |
+  |-------------+---------------+---------------|
+  | ""          | R12,5         | <d>25,0       |
+  | "mm"        | R12,5mm       | <d>25,0mm     |
+  | "<>"        | 12,5          | (= as [<>])   |
+  | "[<>]"      | [12,5]        | [25,0]        |
+  | "pre<>post" | pre12,5post   | --            |
+
+(=<d>= is the diameter glyph; the comma is the French-AutoCAD DIMDSEP, not part
+of the rule.) THE RULE: a DIMPOST with no =<>= (a plain suffix) KEEPS the
+automatic prefix and is appended (R + number + suffix); a DIMPOST that CONTAINS
+=<>= SUPPRESSES the automatic prefix entirely and the measurement replaces =<>=.
+So the prefix lives inside the suffix-wrap but is dropped on substitution.
+
+Wired into cador =%dim-radial-text= (command-dimension.lisp) with the SPEC-
+UNCERTAIN marker replaced by a Vendor cite; test
+=dim-radial-text-honours-dimpost-prefix-rule=. AutoCAD is the behavioural
+template (AGENTS); BricsCAD confirmation folds in from the committed probe's
+=probe:suite:bricscad= capture -- if BricsCAD keeps the prefix under =<>=, that
+is a case-2/3 divergence to record then, not a change to the AutoCAD-normative
+default.

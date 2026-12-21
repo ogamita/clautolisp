@@ -155,10 +155,18 @@ until that plumbing is shared.
 DIMRADIUS / DIMDIAMETER text follows DIMLUNIT with DIMDEC and DIMZIN -- a radius
 reads in the drawing's linear units and drops trailing zeros, like a linear
 dimension. Test =dim-radial-text-honours-dimlunit-and-dimzin= (115770 checks
-green). RELEASE_NOTES entry. *Still open on radial/diametric:* DIMPOST -- where
-the automatic R / diameter prefix sits relative to a DIMPOST carrying its own
-prefix is unsettled without a vendor probe (SPEC-UNCERTAIN marker in
-=%dim-radial-text=), so DIMPOST is not applied to radial/diametric text yet.
+green). RELEASE_NOTES entry.
+
+*Item 3 tail -- radial / diametric DIMPOST DONE (clautolisp 2.5.171).* The
+prefix/DIMPOST ordering was measured on AutoCAD 2022 (probe-dimpost-radial.lsp,
+probe-results/autocad/ms-windows/20261221T204312Z): a plain-suffix DIMPOST KEEPS
+the automatic R / %%c prefix and is appended (=R12.5mm=); a DIMPOST containing
+=<>= SUPPRESSES the prefix and the measurement replaces =<>= (=[<>]= -> =[12.5]=,
+not =R[12.5]=). =%dim-radial-text= now applies that rule, the SPEC-UNCERTAIN
+marker is replaced by a Vendor cite, test
+=dim-radial-text-honours-dimpost-prefix-rule= (115787 checks green).
+RELEASE_NOTES entry; deferred-spec-research section marked RESOLVED. BricsCAD
+confirmation folds in from the committed probe's probe:suite capture.
 
 And feet-inches DIMZIN (the %FEET-AND-INCHES code is in place via the
 architectural/engineering formatters; what remains is applying the DIMZIN

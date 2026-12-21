@@ -3825,8 +3825,8 @@ prefix but now format the number through the DIMLUNIT-mode formatter with
 =DIMDEC= and =DIMZIN= -- so a radius reads in the drawing's linear units and
 drops trailing zeros, like a linear dimension (=R5= under =DIMZIN= 8,
 =R1'-5 1/2"= under architectural =DIMLUNIT=). At the default =DIMZIN= 0 the text
-is unchanged. Whether =DIMPOST= wraps inside or outside the =R= / diameter
-prefix is left for a vendor probe (see =deferred-cadgui-dimensioning-depth=).
+is unchanged. How =DIMPOST= wraps the =R= / diameter prefix was then measured
+and wired in (see clautolisp 2.5.171).
 
 * clautolisp 2.5.170: DIMSTYLE command -- Save and Restore a named dimension style
 =(command "DIMSTYLE" "Save" NAME)= writes the current =DIM*= system variables
@@ -3839,3 +3839,12 @@ handle-reference variables (text style, arrow blocks, dimension linetypes) and
 the =?= / =STatus= listings are a follow-up (see =deferred-dimstyle-command=).
 RENAME / PURGE already manage saved styles (the =:dimstyle= table is one of
 their kinds).
+
+* clautolisp 2.5.171: radial / diameter dimension text applies DIMPOST
+Radius and diameter dimension text now applies =DIMPOST= the way AutoCAD
+composes it, measured on AutoCAD 2022 (=probes/sources/probe-dimpost-radial.lsp=):
+a plain-suffix =DIMPOST= keeps the automatic =R= / diameter prefix and is
+appended (=DIMPOST "mm"= gives =R12.5mm=), while a =DIMPOST= that contains =<>=
+suppresses the automatic prefix and the measurement replaces =<>= (=DIMPOST
+"[<>]"= gives =[12.5]=, not =R[12.5]=). Empty =DIMPOST= is the prefixed number as
+before. This settles the ordering left open at 2.5.169.

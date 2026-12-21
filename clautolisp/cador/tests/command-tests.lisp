@@ -965,6 +965,36 @@ default value DEFAULT at the origin). Returns nothing useful."
       (setf (sysvar-cell-value (cador-sysvar mock "DIMZIN")) 0)
       (is (string= "R1'-5 1/2\"" (rad "R" 17.5d0))))))
 
+(test dim-radial-text-honours-dimpost-prefix-rule
+  ;; DIMPOST interacts with the automatic R / %%c prefix as AutoCAD 2022 composes
+  ;; it (probe-dimpost-radial): a plain-suffix DIMPOST KEEPS the prefix and is
+  ;; appended ("R12.5mm"); a DIMPOST that contains "<>" SUPPRESSES the prefix and
+  ;; the measurement replaces "<>" ("[12.5]", not "R[12.5]"). Empty DIMPOST is
+  ;; just the prefixed number.
+  (let ((mock (make-cador)))
+    (flet ((rad (prefix meas) (clautolisp.cador::%dim-radial-text mock meas prefix)))
+      (setf (sysvar-cell-value (cador-sysvar mock "DIMLUNIT")) 2)
+      (setf (sysvar-cell-value (cador-sysvar mock "DIMDEC")) 1)
+      (setf (sysvar-cell-value (cador-sysvar mock "DIMZIN")) 0)
+      ;; empty DIMPOST: prefix + number
+      (setf (sysvar-cell-value (cador-sysvar mock "DIMPOST")) "")
+      (is (string= "R12.5"   (rad "R" 12.5d0)))
+      (is (string= "%%c25.0" (rad "%%c" 25.0d0)))
+      ;; plain suffix: prefix KEPT, DIMPOST appended
+      (setf (sysvar-cell-value (cador-sysvar mock "DIMPOST")) "mm")
+      (is (string= "R12.5mm"   (rad "R" 12.5d0)))
+      (is (string= "%%c25.0mm" (rad "%%c" 25.0d0)))
+      ;; bare substitution: prefix SUPPRESSED
+      (setf (sysvar-cell-value (cador-sysvar mock "DIMPOST")) "<>")
+      (is (string= "12.5" (rad "R" 12.5d0)))
+      ;; bracketed substitution: prefix SUPPRESSED, brackets around number only
+      (setf (sysvar-cell-value (cador-sysvar mock "DIMPOST")) "[<>]")
+      (is (string= "[12.5]" (rad "R" 12.5d0)))
+      (is (string= "[25.0]" (rad "%%c" 25.0d0)))
+      ;; prefix+suffix substitution: prefix SUPPRESSED
+      (setf (sysvar-cell-value (cador-sysvar mock "DIMPOST")) "pre<>post")
+      (is (string= "pre12.5post" (rad "R" 12.5d0))))))
+
 (test command-dimstyle-save-and-restore-round-trips-dim-vars
   ;; DIMSTYLE Save writes the current DIM* sysvars into a named :dimstyle record,
   ;; each under its DXF group code; changing a var then Restore brings it back and
