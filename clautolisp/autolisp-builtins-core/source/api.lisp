@@ -6844,6 +6844,64 @@ requires after the family's own subclass marker, which the products refuse."
                       ((and after-family-marker (member code required))
                        (return t)))))))))))))
 
+(defun %entmake-data-type (data)
+  (loop for pair in data
+        when (and (consp pair) (eql 0 (car pair)))
+          return (let ((v (cdr pair)))
+                   (cond ((typep v 'autolisp-string) (autolisp-string-value v))
+                         ((stringp v) v)))))
+
+(defun %autocad-attribute-order-errno (data)
+  "Under AutoCAD (and the dialects without a product): the ERRNO with which
+AutoCAD 2022 refuses this ATTDEF / ATTRIB ordering, or NIL when it accepts
+it. Measured 2026-12-21 (accoreconsole, the three rounds of the
+entmake-subclass-group-order probe; BricsCAD's own rule is the generic one
+above). With the AcDbText marker followed by the family's own marker
+\(AcDbAttributeDefinition / AcDbAttribute):
+  - a group AcDbText requires (10 40 1) after the family marker: 1048;
+  - ATTDEF: 7 41 50 51 210 after the family marker: 1051 (71 72 11 39
+    73 74 are accepted there);
+  - ATTDEF: 3 2 70 between the two markers: 1051.
+ATTDEF with its family marker and no AcDbText marker, or before it: 1206.
+Data without markers is accepted."
+  (let ((type (%entmake-data-type data)))
+    (when (and type (member type '("ATTDEF" "ATTRIB") :test #'string-equal)
+               (not (%bricscad-product-p)))
+      (let* ((attdef (string-equal type "ATTDEF"))
+             (family (if attdef "AcDbAttributeDefinition" "AcDbAttribute"))
+             (pairs (remove-if-not #'consp data))
+             (marker-position
+               (lambda (name)
+                 (position-if (lambda (pair)
+                                (and (eql 100 (car pair))
+                                     (let ((v (cdr pair)))
+                                       (string-equal name (if (typep v 'autolisp-string)
+                                                              (autolisp-string-value v)
+                                                              (princ-to-string v))))))
+                              pairs)))
+             (text-at (funcall marker-position "AcDbText"))
+             (family-at (funcall marker-position family)))
+        (cond
+          ((and attdef family-at (or (null text-at) (< family-at text-at))) 1206)
+          ((and text-at family-at)
+           (loop for pair in pairs
+                 for i from 0
+                 for code = (car pair)
+                 when (and (> i family-at) (member code '(10 40 1)))
+                   return 1048
+                 when (and attdef (> i family-at) (member code '(7 41 50 51 210)))
+                   return 1051
+                 when (and attdef (> i text-at) (< i family-at) (member code '(3 2 70)))
+                   return 1051)))))))
+
+(defun %attribute-refusal-errno (data)
+  "AutoCAD refuses an ATTDEF / ATTRIB it cannot make -- a missing 40 or 1 too
+-- with ERRNO 1048 (2026-12-21), not the 47 of other families; NIL elsewhere."
+  (let ((type (%entmake-data-type data)))
+    (and type (member type '("ATTDEF" "ATTRIB") :test #'string-equal)
+         (not (%bricscad-product-p))
+         1048)))
+
 (defun require-entity-groups (data operator-name)
   ;; A group with no value -- (cons 10 nil), that is (10) -- is an error on
   ;; AutoCAD 2022 ("groupe DXF incorrect: (10)") and BricsCAD V25 / V26 ("bad
@@ -6874,6 +6932,8 @@ requires after the family's own subclass marker, which the products refuse."
   ;; by returning the name as a string.
   (require-proper-list data "ENTMAKE")
   (require-entity-groups data "ENTMAKE")
+  (let ((errno (%autocad-attribute-order-errno data)))
+    (when errno (return-from builtin-entmake (errno-and-return errno nil))))
   (when (%entmake-subclass-order-refused-p data)
     (return-from builtin-entmake
       (let ((clautolisp.autolisp-runtime:*entmake-failure-reason* nil))
@@ -6882,7 +6942,7 @@ requires after the family's own subclass marker, which the products refuse."
     (cond
       ((typep result 'autolisp-string) (errno-and-return 0 result))
       (result (errno-and-return 0 data))
-      (t (errno-and-return (%entmake-failure-errno) nil)))))
+      (t (errno-and-return (or (%attribute-refusal-errno data) (%entmake-failure-errno)) nil)))))
 
 (defun builtin-entmakex (data)
   ;; Same ERRNO contract as ENTMAKE, but the return value is the new
@@ -6890,6 +6950,8 @@ requires after the family's own subclass marker, which the products refuse."
   ;; entget / entmod / entdel. See issues/closed/entmakex-returns-list.
   (require-proper-list data "ENTMAKEX")
   (require-entity-groups data "ENTMAKEX")
+  (let ((errno (%autocad-attribute-order-errno data)))
+    (when errno (return-from builtin-entmakex (errno-and-return errno nil))))
   (when (%entmake-subclass-order-refused-p data)
     (return-from builtin-entmakex
       (let ((clautolisp.autolisp-runtime:*entmake-failure-reason* nil))
@@ -6897,7 +6959,7 @@ requires after the family's own subclass marker, which the products refuse."
   (let ((result (host-entmakex (current-evaluation-host) data)))
     (if result
         (errno-and-return 0 result)
-        (errno-and-return (%entmake-failure-errno) nil))))
+        (errno-and-return (or (%attribute-refusal-errno data) (%entmake-failure-errno)) nil))))
 
 (defun builtin-entdel (ename)
   ;; Not in the canonical ERRNO :coupled list; reset on success only.

@@ -1,0 +1,52 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: bricscad-shutdown-after-docs-new-probe -- probe:suite:bricscad:{macos,windows} end in SHUTDOWN-TIMEOUT (macOS: a BricsCAD crash) after the docs-new suite
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-21
+
+* Symptom
+
+probe:suite:bricscad:macos (thalassa) and probe:suite:bricscad:windows
+(PF5S26B) both fail -- allow_failure, so nothing is blocked -- with
+
+: alfe: warning: the CAD shutdown failed: alfe BRICSCAD backend error
+:   (phase SHUTDOWN): The CAD did not acknowledge the shutdown within 15 s.
+:   [SHUTDOWN-TIMEOUT]
+: make: *** [Makefile:257: probe-bricscad] Error 75
+
+e.g. child pipeline 3227760002 (MR !626): macOS job 19177132029, Windows
+job 19177132030. Every run of the macOS job since 2026-12-20 23:04 failed
+so (19164590708 ... 19177132029; it runs when the probes/ suite family
+changes). pjb reports a BricsCAD CRASH on thalassa for 3227760002: crash
+log ~/bricscad-crash*.txt on thalassa (not yet read: the thalassa tunnel
+was down).
+
+* What the results show
+
+The probes themselves complete. The run's results.sexp (artifact,
+probe-results/bricscad/macos/20261221T131435Z) holds 3674 records, ending
+with the last suite of the manifest's normal part, docs-new:
+
+: (SUITE . "docs-new") (CASE . "(command \"_.NEW\" \"\") then, in the same
+:   routine: DWGNAME / marker / CMDACTIVE") ... ("Dessin1.dwg" "Dessin2.dwg" ...)
+: (SUITE . "docs-new") (CASE . "after the NEW step: still running, DWGNAME")
+:   ("RUNNING" "Dessin2.dwg")
+
+-- the same last suite as the 2026-11-16 macOS runs (3547 / 3490 records).
+So it is the END of the session that fails: after docs-new has made a
+SECOND document current (Dessin2.dwg), BricsCAD does not acknowledge
+alfe's shutdown -- and on macOS crashes.
+
+* To do
+
+1. Read the crash log on thalassa (~/bricscad-crash*.txt): where BricsCAD
+   dies (the shutdown request? closing Dessin2? the namespace switch?).
+2. Reproduce outside CI: the docs-new suite alone, then alfe's shutdown,
+   on BricsCAD macOS and Windows.
+3. Fix on the alfe side so a probe run that leaves another document current
+   still shuts down cleanly (e.g. the suite closing the document it opened,
+   or the shutdown going back to the first document first) -- without
+   killing a CAD alfe did not start.

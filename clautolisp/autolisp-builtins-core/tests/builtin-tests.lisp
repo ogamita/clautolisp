@@ -1948,6 +1948,16 @@ loaded file errors out. See issues/closed/autolisp-load-pathname.issue."
                              :builtin))))))
     (ignore-errors (uiop:delete-directory-tree directory :validate t))))
 
+(defun %lf-normalised (string)
+  "STRING with each CR LF as LF: a file written in a text mode ends its
+lines as the running system does (CR LF on Windows)."
+  (with-output-to-string (out)
+    (loop for i from 0 below (length string)
+          for c = (char string i)
+          unless (and (char= c #\Return) (< (1+ i) (length string))
+                      (char= (char string (1+ i)) #\Newline))
+            do (write-char c out))))
+
 (test builtin-terpri-dialect-gated-file-extension
   ;; AutoCAD 2026 and BricsCAD V26 both document `terpri` as ZERO-ARITY
   ;; and command-line-only. clautolisp extends `terpri` with an OPTIONAL
@@ -2003,14 +2013,14 @@ loaded file errors out. See issues/closed/autolisp-load-pathname.issue."
         (is (string= (string #\Newline) captured)))
       (multiple-value-bind (ret contents warn) (terpri-to-file)
         (is (null ret))                                     ; not an error
-        (is (string= (format nil "A~%") contents))          ; newline written
+        (is (string= (format nil "A~%") (%lf-normalised contents))) ; newline written
         (is (search "terpri-file-extension" warn)))         ; warning emitted
       ;; --- :clautolisp — accepts the file handle SILENTLY -------------
       (clautolisp.autolisp-runtime:set-runtime-session-dialect
        session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp))
       (multiple-value-bind (ret contents warn) (terpri-to-file)
         (is (null ret))
-        (is (string= (format nil "A~%") contents))
+        (is (string= (format nil "A~%") (%lf-normalised contents)))
         (is (string= "" warn)))                             ; no warning
       ;; restore the default dialect so later tests are unaffected
       (clautolisp.autolisp-runtime:set-runtime-session-dialect
@@ -2045,7 +2055,10 @@ loaded file errors out. See issues/closed/autolisp-load-pathname.issue."
               do (vector-push-extend byte bytes))
         (setf contents
               (map 'string #'code-char (coerce bytes 'simple-vector)))))
-    (is (string= (concatenate 'string (string #\Newline) "\"hello\" ") contents))
+    ;; the line ending is the running system's (CR LF on Windows):
+    ;; deferred-windows-text-files-crlf; this test is about the framing
+    (is (string= (concatenate 'string (string #\Newline) "\"hello\" ")
+                 (%lf-normalised contents)))
     (ignore-errors (uiop:delete-directory-tree directory :validate t))))
 
 (test builtin-printers-explicit-nil-file-per-dialect
