@@ -1053,12 +1053,46 @@ products)."
                            (rest (%record-laid-out host record)) nil))
                    (%tblsearch-view-groups
                     (symbol-table-record-kind record)
-                    (remove-if #'xdata-cell-p (symbol-table-record-data record)))))))
+                    (remove-if #'xdata-cell-p (symbol-table-record-data record))
+                    host)))))
     (if (eq (symbol-table-record-kind record) :block-record)
         (append view (list (cons -2 (handle->ename host (%block-walk-start host record)))))
         view)))
 
-(defun %tblsearch-view-groups (kind data)
+(defun %standard-text-style-handle (host)
+  "The handle of the text style a DIMSTYLE's 340 names on AutoCAD: DIMTXSTY's,
+Standard (trm2-probe, 2026-12-21), or NIL."
+  (let ((record (or (ignore-errors
+                     (cador-find-table-record
+                      host :style (let ((cell (ignore-errors (cador-sysvar host "DIMTXSTY"))))
+                                    (or (and cell (stringp (sysvar-cell-value cell))
+                                             (sysvar-cell-value cell))
+                                        "Standard"))))
+                    (ignore-errors (cador-find-table-record host :style "Standard")))))
+    (and record (symbol-table-record-id record))))
+
+(defun %autocad-dimstyle-entget-groups (host laid-out)
+  "LAID-OUT, a DIMSTYLE record's groups from its 2 on, as AutoCAD 2022's ENTGET
+shows them (trm2-probe, 2026-12-21): its 2 and 70, then only the groups that
+differ from a new record's defaults, by ascending code, then the 340 of its
+text style -- ((2 . \"Standard\") (70 . 0) (340 . <Standard>))."
+  (let* ((defaults (append (cdr (assoc :dimstyle (symbol-value '*entmake-table-record-defaults*)))
+                           (remove-if-not #'cdr (cdr (assoc :dimstyle (symbol-value '*record-layouts*))))))
+         (head (list (first laid-out)
+                     (or (find 70 laid-out :key #'%view-code) (cons 70 0))))
+         (own (remove-if (lambda (p)
+                           (let ((code (%view-code p)))
+                             (or (member code '(2 70 5 105 340))
+                                 (let ((d (find code defaults :key #'car)))
+                                   (and d (equalp (cdr d) (cdr p)))))))
+                         laid-out))
+         (style (%standard-text-style-handle host)))
+    (append head
+            (stable-sort (remove-duplicates own :key #'%view-code :from-end t)
+                         #'< :key #'%view-code)
+            (and style (list (cons 340 style))))))
+
+(defun %tblsearch-view-groups (kind data &optional host)
   "The groups TBLSEARCH / TBLNEXT show of a KIND record holding DATA
 (BricsCAD V25 / V27, tr-probe, 2026-12-14): an LTYPE without its 74 groups
 (ENTGET shows them); a UCS's integral 146 as an integer; a DIMSTYLE with (5 . \"\") after its 4 and (340)
@@ -1066,20 +1100,37 @@ after its 274, which ENTGET does not show."
   (case kind
     (:ltype (remove-if (lambda (p) (and (consp p) (eql 74 (%group-code-integer (car p)))))
                        data))
-    ;; a UCS's 146 (its elevation) as an integer
-    (:ucs (mapcar (lambda (p)
+    ;; a UCS's 146 (its elevation) as an integer -- BricsCAD; AutoCAD keeps
+    ;; the real (trm-probe, 2026-12-21)
+    (:ucs (if (eq (%current-product) :autocad)
+              data
+              (mapcar (lambda (p)
                     (if (and (consp p) (eql 146 (%group-code-integer (car p)))
                              (realp (cdr p)) (= (cdr p) (round (cdr p))))
                         (cons (car p) (round (cdr p)))
                         p))
-                  data))
+                  data)))
+    ;; AutoCAD's VIEW also shows the view's UCS, 110 111 112 79 146, after
+    ;; its 72 (trm-probe, trm2-probe, 2026-12-21)
+    (:view (if (eq (%current-product) :autocad)
+               (let ((at72 (position 72 data :key #'%view-code)))
+                 (if at72
+                     (append (subseq data 0 (1+ at72))
+                             (remove-if (lambda (d) (find (car d) data :key #'%view-code))
+                                        (remove 65 (symbol-value '+vport-standard-tail+) :key #'car))
+                             (subseq data (1+ at72)))
+                     data))
+               data))
     (:dimstyle
-     (loop for p in data
-           collect p
-           when (and (consp p) (eql 4 (%group-code-integer (car p))))
-             collect (cons 5 "")
-           when (and (consp p) (eql 274 (%group-code-integer (car p))))
-             collect (list 340)))
+     (let ((style (and host (eq (%current-product) :autocad)
+                       (%standard-text-style-handle host))))
+       (loop for p in data
+             collect p
+             when (and (consp p) (eql 4 (%group-code-integer (car p))))
+               collect (cons 5 "")
+             when (and (consp p) (eql 274 (%group-code-integer (car p))))
+               ;; AutoCAD names its text style (trm2-probe), BricsCAD nothing
+               collect (if style (cons 340 style) (list 340)))))
     (t data)))
 
 (defparameter +vport-standard-tail+
@@ -1092,7 +1143,14 @@ after its 274, which ENTGET does not show."
   "The groups a BricsCAD VPORT's ENTGET shows after its 146 (its 348 visual
 style and *Active's 361 are not modelled).")
 
-(defun %vport-bricscad-groups (laid-out entget-p)
+(defparameter +vport-autocad-entget-extras+
+  '((60 . 3) (61 . 5) (292 . 1) (282 . 1) (141 . 0d0) (142 . 0d0) (63 . 250)
+    (421 . 3355443))
+  "The groups an AutoCAD 2022 VPORT's ENTGET shows after its 146, the *Active
+and an ENTMAKE one alike (tr2-probe, trm-probe, 2026-12-21; its 348 visual
+style is not modelled).")
+
+(defun %vport-bricscad-groups (laid-out entget-p &optional (extras +vport-entget-extras+))
   "LAID-OUT, a VPORT record's groups after its 2 in layout order, as BricsCAD
 V25 / V27 show them (tr2-probe, 2026-12-14): the 65 110 111 112 79 146 after
 78 (given, else their defaults); for ENTGET-P also 10 .. 15 in 3D, a 281 0
@@ -1117,7 +1175,7 @@ after 78 and +VPORT-ENTGET-EXTRAS+ last."
                                 p)))
                         groups)
                 (remove-if (lambda (d) (find (car d) groups :key #'%view-code))
-                           +vport-entget-extras+))
+                           extras))
         groups)))
 
 (defun %block-walk-start (host record)
@@ -1323,9 +1381,20 @@ an entity, only for the applications APPLIST requests (ENTITY->AL-VIEW)."
          (laid-out (%record-laid-out host record))
          ;; BricsCAD's VPORT: the whole set, points in 3D (tr2-probe)
          (laid-out
-           (if (and (eq kind :vport) (eq (%current-product) :bricscad)
+           (if (and (eq kind :vport) (member (%current-product) '(:bricscad :autocad))
                     laid-out (eql 2 (%view-code (first laid-out))))
-               (list* (first laid-out) (%vport-bricscad-groups (rest laid-out) t))
+               (list* (first laid-out)
+                      (%vport-bricscad-groups (rest laid-out) t
+                                              (if (eq (%current-product) :autocad)
+                                                  +vport-autocad-entget-extras+
+                                                  +vport-entget-extras+)))
+               laid-out))
+         ;; AutoCAD's DIMSTYLE: its 2 70, the groups that are not the
+         ;; defaults, by code, and its text style's 340 (trm2-probe)
+         (laid-out
+           (if (and (eq kind :dimstyle) (eq (%current-product) :autocad)
+                    laid-out (eql 2 (%view-code (first laid-out))))
+               (%autocad-dimstyle-entget-groups host laid-out)
                laid-out))
          ;; a VIEW's ENTGET shows its 10 in 3D (TBLSEARCH in 2D)
          (laid-out
@@ -1347,10 +1416,8 @@ an entity, only for the applications APPLIST requests (ENTITY->AL-VIEW)."
            host
            (append (let ((zero (cons 0 (if entry (third entry) (%data-type-string data))))
                          ;; a DIMSTYLE's handle is its 105 (BricsCAD V25 /
-                         ;; V27, tr2-probe; AutoCAD unmeasured: 5 kept)
-                         (five (cons (if (and (eq kind :dimstyle)
-                                              (not (eq (%current-product) :autocad)))
-                                         105 5)
+                         ;; V27, AutoCAD 2022: tr2-probe)
+                         (five (cons (if (eq kind :dimstyle) 105 5)
                                      (symbol-table-record-id record)))
                          ;; the owner it was read with (a DXF's TABLE
                          ;; handle), else its TABLE object
@@ -1364,7 +1431,9 @@ an entity, only for the applications APPLIST requests (ENTITY->AL-VIEW)."
                      ;; dictionary (AutoCAD's layer 0: -1 0 5 102 360 102 330)
                      (let ((xdict (%extension-dictionary-group
                                    host (symbol-table-record-id record))))
-                       (if (or xdict (eq (%current-product) :bricscad))
+                       ;; a DIMSTYLE's 105 handle comes first on both
+                       ;; (AutoCAD -1 0 105 330 100 100, tr2-probe)
+                       (if (or xdict (eq (%current-product) :bricscad) (eq kind :dimstyle))
                            (list* zero five (append xdict owner))
                            (list* zero (append owner (list five))))))
                    (list (cons 100 "AcDbSymbolTableRecord"))
@@ -1890,6 +1959,89 @@ of its name alone (BricsCAD V25.2 fr_FR == V27.1 en_US, Windows, tr-probe,
 follow. DIMSTYLE's TBLSEARCH also shows (5 . \"\") and (340), which are
 not stored (a 5 group is the record's handle): %TBLSEARCH-VIEW-GROUPS.")
 
+(defparameter +autocad-table-record-markers+
+  '(("LAYER" . "AcDbLayerTableRecord") ("LTYPE" . "AcDbLinetypeTableRecord")
+    ("STYLE" . "AcDbTextStyleTableRecord") ("VPORT" . "AcDbViewportTableRecord")
+    ("DIMSTYLE" . "AcDbDimStyleTableRecord") ("UCS" . "AcDbUCSTableRecord")
+    ("VIEW" . "AcDbViewTableRecord") ("APPID" . "AcDbRegAppTableRecord")
+    ("BLOCK_RECORD" . "AcDbBlockTableRecord"))
+  "TYPE -> the subclass marker AutoCAD requires of a record ENTMAKE makes.")
+
+(defun %autocad-table-record-refusal (host pure)
+  "Under the AutoCAD dialects: the ERRNO with which AutoCAD 2022 refuses the
+symbol-table record PURE describes, or NIL when it makes it (or PURE is no
+record, or the dialect not AutoCAD's). Measured 2026-12-21 (accoreconsole fr,
+trm-probe / trm2-probe / tr-probe), where BricsCAD takes far more:
+  - both subclass markers, AcDbSymbolTableRecord and the kind's, are
+    required: 1206 without either;
+  - its 2 and its 70 must follow them: 1052 otherwise (a name alone, a name
+    before the markers, no name);
+  - a name already in the table: 1095 -- but a VPORT may repeat one;
+  - a LAYER whose 6 names no linetype: 1173;
+  - a BLOCK_RECORD row is never made: 1047 (1052 without a name after the
+    markers)."
+  (let* ((type (%data-type-string pure))
+         (marker (and type (cdr (assoc type +autocad-table-record-markers+ :test #'equalp)))))
+    (when (and marker (eq (%current-product) :autocad))
+      (flet ((marker-at (name)
+               (position-if (lambda (p) (and (consp p) (eql 100 (%group-code-integer (car p)))
+                                             (equalp name (cdr p))))
+                            pure))
+             (after (code start)
+               (find-if (lambda (p) (and (consp p) (eql code (%group-code-integer (car p)))))
+                        pure :start (1+ start))))
+        (let ((generic (marker-at "AcDbSymbolTableRecord"))
+              (own (marker-at marker)))
+          (if (not (and generic own))
+              1206
+              (let* ((start (max generic own))
+                     (name-pair (after 2 start))
+                     (name (and name-pair (stringp (cdr name-pair)) (plusp (length (cdr name-pair)))
+                                (cdr name-pair)))
+                     (kind (cdr (assoc type *entmake-table-record-kinds* :test #'equalp))))
+                (cond
+                  ((equalp type "BLOCK_RECORD") (if name 1047 1052))
+                  ((not (and name (after 70 start))) 1052)
+                  ((and (not (eq kind :vport)) (cador-find-table-record host kind name)) 1095)
+                  ((and (eq kind :layer)
+                        (let ((ltype (cdr (find-if (lambda (p) (and (consp p) (eql 6 (%group-code-integer (car p)))))
+                                                   pure))))
+                          (and (stringp ltype)
+                               (not (cador-find-table-record host :ltype ltype)))))
+                   1173)))))))))
+
+(defun %autocad-refuses-table-record-p (host pure)
+  "True -- the ENTMAKE refused, its ERRNO set as its reason -- when AutoCAD
+would refuse the record PURE describes (%AUTOCAD-TABLE-RECORD-REFUSAL)."
+  (let ((errno (%autocad-table-record-refusal host pure)))
+    (when errno
+      (setf clautolisp.autolisp-runtime:*entmake-failure-reason* errno)
+      t)))
+
+(defparameter +autocad-view-width+ 15.8893d0
+  "The 41 (width) of a VIEW record AutoCAD 2022 ENTMAKE makes, whatever its
+40: 9.0 x the *Active's 1.76548 aspect (trm-probe, trm2-probe, 2026-12-21).")
+
+(defun %autocad-table-record-defaults (host kind)
+  "KIND's defaults for a record AutoCAD 2022's ENTMAKE makes, where they are
+not BricsCAD's (trm-probe, 2026-12-21): a STYLE's 40 0.0; a VPORT's 12 the
+current VIEWCTR, 14 (1 1), 15 (0 0), 41 0.0, 74 1; a VIEW's 40 9.0, 10 the
+current VIEWCTR, 41 +AUTOCAD-VIEW-WIDTH+."
+  (let ((defaults (cdr (assoc kind *entmake-table-record-defaults*)))
+        (center (let ((pair (ignore-errors (vport-sysvar-pair host 12 "VIEWCTR"))))
+                  (if (and (consp pair) (consp (cdr pair)))
+                      (list (coerce (first (cdr pair)) 'double-float)
+                            (coerce (second (cdr pair)) 'double-float))
+                      (list 0d0 0d0)))))
+    (flet ((with (pairs)
+             (mapcar (lambda (d) (or (assoc (car d) pairs) d)) defaults)))
+      (case kind
+        (:style (with '((40 . 0d0))))
+        (:vport (with (list (cons 12 center) (list 14 1d0 1d0) (list 15 0d0 0d0)
+                            (cons 41 0d0) (cons 74 1))))
+        (:view (with (list (cons 40 9d0) (cons 10 center) (cons 41 +autocad-view-width+))))
+        (t defaults)))))
+
 (defparameter +vport-view-width+ 17.75675675565297d0
   "The width (40 x 41) of a VPORT record ENTMAKE makes: 9.0 x 1.97297...,
 5.0 x 3.55135... (BricsCAD V25 / V27, tr2-probe, 2026-12-14).")
@@ -1898,11 +2050,12 @@ not stored (a 5 group is the record's handle): %TBLSEARCH-VIEW-GROUPS.")
   "DATA ((0 . TYPE) (2 . NAME) GIVEN...) with the KIND record's defaults
 (*ENTMAKE-TABLE-RECORD-DEFAULTS*) in their order, a given group in place
 of its default, then the given groups that have no default."
-  (declare (ignore host))
   (let ((head (subseq data 0 2))
         (given (copy-list (nthcdr 2 data)))
         (out '()))
-    (dolist (default (cdr (assoc kind *entmake-table-record-defaults*)))
+    (dolist (default (if (eq (%current-product) :autocad)
+                         (%autocad-table-record-defaults host kind)
+                         (cdr (assoc kind *entmake-table-record-defaults*))))
       (let ((p (find-if (lambda (g) (and (consp g)
                                           (group-code-equal-p (car g) (car default))))
                         given)))
@@ -1931,6 +2084,10 @@ keeps the groups given, without the subclass markers, handle, owner and
       ((not (and (stringp name) (plusp (length name))))
        (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :table-record-no-name)
        nil)
+      ;; AutoCAD keeps a VPORT of a name already there; one record per name
+      ;; here: the first stays, as AutoCAD's TBLSEARCH finds it (trm2-probe)
+      ((and (eq kind :vport) (eq (%current-product) :autocad)
+            (cador-find-table-record host kind name)))
       ((cador-find-table-record host kind name)
        (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :invalid-value)
        nil)
@@ -1981,6 +2138,7 @@ when it has a 70, untouched otherwise (tr-probe, 2026-12-14)."
        (%entmake-open-block host pure))
       ((and type (string-equal type "ENDBLK"))
        (%entmake-close-block host))
+      ((%autocad-refuses-table-record-p host pure) nil)
       ((%entmake-block-record-row-p host pure) nil)
       ((%entmake-table-record-kind pure)
        (let ((record (%entmake-table-record host pure (%entmake-table-record-kind pure))))
@@ -2014,6 +2172,7 @@ when it has a 70, untouched otherwise (tr-probe, 2026-12-14)."
       ((and type (string-equal type "ENDBLK"))
        (let ((name (%entmake-close-block host)))
          (and name (%bricscad-dialect-for-entmakex-p) name)))
+      ((%autocad-refuses-table-record-p host pure) nil)
       ((%entmake-block-record-row-p host pure) nil)
       ((%entmake-table-record-kind pure)
        (let ((record (%entmake-table-record host pure (%entmake-table-record-kind pure))))

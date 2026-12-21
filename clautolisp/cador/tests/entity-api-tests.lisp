@@ -709,6 +709,67 @@ its handle as 105 and a (5 . \"\") after its 4."
       (clautolisp.autolisp-runtime:set-runtime-session-dialect
        session (clautolisp.autolisp-reader:autolisp-dialect-strict)))))
 
+(test autocad-table-record-defaults-and-views
+  "AutoCAD 2022 (accoreconsole fr, trm-probe / trm2-probe, 2026-12-21): a new
+STYLE's 40 is 0.0; a new VPORT's 14 (1 1), 15 (0 0), 41 0.0, 74 1, its ENTGET
+in 3D ending 60 61 292 282 141 142 63 421; a VIEW's 40 9.0 and 41 15.8893,
+its TBLSEARCH with 110 111 112 79 146 after 72; a UCS's 146 a real; a
+DIMSTYLE's ENTGET its 2 70, the groups not its defaults by code, its text
+style's 340; a VPORT may repeat a name, the first staying."
+  (let ((mock (make-cador))
+        (session (clautolisp.autolisp-runtime:evaluation-context-session
+                  (clautolisp.autolisp-runtime:current-evaluation-context))))
+    (flet ((marked (type marker &rest groups)
+             (list* (cons 0 type) (cons 100 "AcDbSymbolTableRecord") (cons 100 marker) groups)))
+      (unwind-protect
+           (progn
+             (clautolisp.autolisp-runtime:set-runtime-session-dialect
+              session (clautolisp.autolisp-reader:find-autolisp-dialect :autocad-2022))
+             (is (host-entmake mock (marked "STYLE" "AcDbTextStyleTableRecord"
+                                            (cons 2 "TMSTY") (cons 70 0))))
+             (is (eql 0d0 (%tr-value (host-tblsearch mock "STYLE" "TMSTY") 40)))
+             (is (host-entmake mock (marked "VPORT" "AcDbViewportTableRecord"
+                                            (cons 2 "TMVP") (cons 70 0) (list 12 1d0 0d0))))
+             ;; a second of the name is made; the first stays
+             (is (host-entmake mock (marked "VPORT" "AcDbViewportTableRecord"
+                                            (cons 2 "TMVP") (cons 70 0) (list 12 2d0 0d0))))
+             (let ((found (host-tblsearch mock "VPORT" "TMVP")))
+               (is (equal '(1d0 0d0) (%tr-value found 12)))
+               (is (equal '(1d0 1d0) (%tr-value found 14)))
+               (is (equal '(0d0 0d0) (%tr-value found 15)))
+               (is (eql 0d0 (%tr-value found 41)))
+               (is (eql 1 (%tr-value found 74))))
+             (let ((view (host-entget mock (host-tblobjname mock "VPORT" "TMVP"))))
+               (is (equal '(1d0 0d0 0d0) (%tr-value view 12)))
+               (is (equal '(78 281 65 110 111 112 79 146 60 61 292 282 141 142 63 421)
+                          (last (%tr-codes view) 16))
+                   "~S" (%tr-codes view))
+               (is (eql 1 (%tr-value view 292)))
+               (is (eql 250 (%tr-value view 63))))
+             (is (host-entmake mock (marked "VIEW" "AcDbViewTableRecord"
+                                            (cons 2 "TMVIEW") (cons 70 0))))
+             (let ((found (host-tblsearch mock "VIEW" "TMVIEW")))
+               (is (eql 9d0 (%tr-value found 40)))
+               (is (eql 15.8893d0 (%tr-value found 41)))
+               (is (equal '(72 110 111 112 79 146) (last (%tr-codes found) 6))
+                   "~S" (%tr-codes found)))
+             (is (host-entmake mock (marked "UCS" "AcDbUCSTableRecord"
+                                            (cons 2 "TMUCS") (cons 70 0))))
+             (is (eql 0d0 (%tr-value (host-tblsearch mock "UCS" "TMUCS") 146)))
+             (is (host-entmake mock (marked "DIMSTYLE" "AcDbDimStyleTableRecord"
+                                            (cons 2 "TMDIM") (cons 70 0) (cons 41 0.5d0)
+                                            (cons 140 0.25d0) (cons 3 "pre") (cons 77 1)
+                                            (cons 271 2))))
+             (let ((view (host-entget mock (host-tblobjname mock "DIMSTYLE" "TMDIM")))
+                   (style (host-tblobjname mock "STYLE" "Standard")))
+               (is (equal '(-1 0 105 330 100 100 2 70 3 41 77 140 271 340)
+                          (mapcar #'car view))
+                   "~S" (mapcar #'car view))
+               (is (equal style (%tr-value view 340)))
+               (is (equal style (%tr-value (host-tblsearch mock "DIMSTYLE" "TMDIM") 340)))))
+        (clautolisp.autolisp-runtime:set-runtime-session-dialect
+         session (clautolisp.autolisp-reader:autolisp-dialect-strict))))))
+
 (test entmake-refuses-appid-without-flags-and-block-record-rows
   "An APPID without its 70 and a bare BLOCK_RECORD row are refused, the
 latter with ERRNO 510 under BricsCAD when it has a 70 (V25 / V27, tr-probe,
