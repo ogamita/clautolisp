@@ -453,7 +453,9 @@ clautolisp's own dialect keeps UTF-8. The line ends in CR LF, as on Windows
                (%er-default-write-octets "bricscad-v27" euro-zhe)))
     (is (equal '(60 128 63 62 13 10) (%er-default-write-octets "bricscad-v25" euro-zhe)))
     (is (equal '(60 97 62 13 10) (%er-default-write-octets "bricscad-v25" alpha)))
-    (is (equal '(60 226 130 172 208 182 62 10)
+    ;; clautolisp's dialect ends a line as the running system does
+    ;; (deferred-windows-text-files-crlf): CR LF on a Windows host
+    (is (equal (append '(60 226 130 172 208 182 62) (if (uiop:os-windows-p) '(13 10) '(10)))
                (%er-default-write-octets "clautolisp" euro-zhe)))))
 
 (test bricscad-windows-character-codes-best-fit

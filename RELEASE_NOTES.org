@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.23 / alfe 2.6.23 /
-read-autolisp 2.6.23). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.24 / alfe 2.6.24 /
+read-autolisp 2.6.24). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -447,6 +447,12 @@ drawing, walk its =ModelSpace=, =Layers= and =Blocks=, and =SaveAs= it.
 =entget= reads its entities through =vlax-vla-object->ename=; =ssget= of the
 active drawing does not see them. AutoCAD takes only its release's ProgID,
 BricsCAD the unversioned one too.
+2.6.24: under the AutoCAD dialects, =entmake= / =entmakex= of an =ATTDEF= or
+=ATTRIB= refuses the group orders AutoCAD 2022 refuses, with its =ERRNO=:
+1048 for 10, 40 or 1 after the family's subclass marker or missing, 1051
+for 7, 41, 50, 51 or 210 after =AcDbAttributeDefinition= or 3, 2, 70
+before it, 1206 for =AcDbAttributeDefinition= without a preceding
+=AcDbText=. BricsCAD keeps creating these, =ERRNO= 0.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

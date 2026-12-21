@@ -63,13 +63,13 @@ DIALECT, with the ERRNO it left: (STATUS ERRNO)."
      :rejected :rejected)
     ("attdef 1 after AcDbAttributeDefinition"
      "((0 . \"ATTDEF\") (100 . \"AcDbEntity\") (100 . \"AcDbText\") (10 1.0 1.0 0.0) (40 . 0.2) (100 . \"AcDbAttributeDefinition\") (1 . \"V\") (3 . \"prompt\") (2 . \"TAG\") (70 . 0))"
-     nil :rejected)
+     :rejected :rejected)
     ("attdef optional 7 41 72 after AcDbAttributeDefinition"
      "((0 . \"ATTDEF\") (100 . \"AcDbEntity\") (100 . \"AcDbText\") (10 1.0 1.0 0.0) (40 . 0.2) (1 . \"V\") (100 . \"AcDbAttributeDefinition\") (3 . \"prompt\") (2 . \"TAG\") (70 . 0) (7 . \"Standard\") (41 . 1.0) (72 . 0))"
-     nil :created)
+     :rejected :created)
     ("attdef 3 2 70 early"
      "((0 . \"ATTDEF\") (100 . \"AcDbEntity\") (100 . \"AcDbText\") (10 1.0 1.0 0.0) (40 . 0.2) (1 . \"V\") (3 . \"prompt\") (2 . \"TAG\") (70 . 0) (100 . \"AcDbAttributeDefinition\"))"
-     nil :created)
+     :rejected :created)
     ("line 62 after AcDbLine"
      "((0 . \"LINE\") (100 . \"AcDbEntity\") (100 . \"AcDbLine\") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0) (62 . 1))"
      :created :created)))
@@ -87,3 +87,41 @@ DIALECT, with the ERRNO it left: (STATUS ERRNO)."
         (dolist (dialect '(:autocad-2022 :strict))
           (let ((got (%entmake-order dialect data)))
             (is (eq autocad (first got)) "~S ~A: ~S" dialect name got)))))))
+
+;;;; AutoCAD 2022 (accoreconsole, 2026-12-21): the ERRNO of each refused
+;;;; ATTDEF / ATTRIB ordering; BricsCAD V27 creates all but the first two.
+(defparameter +autocad-attribute-order-errno-cases+
+  '(("attdef 10 after AcDbAttributeDefinition"
+     "((0 . \"ATTDEF\") (100 . \"AcDbEntity\") (100 . \"AcDbText\") (40 . 0.2) (1 . \"V\") (100 . \"AcDbAttributeDefinition\") (10 1.0 1.0 0.0) (3 . \"p\") (2 . \"TAG\") (70 . 0))"
+     1048)
+    ("attrib 40 after AcDbAttribute"
+     "((0 . \"ATTRIB\") (100 . \"AcDbEntity\") (100 . \"AcDbText\") (10 1.0 1.0 0.0) (1 . \"V\") (100 . \"AcDbAttribute\") (40 . 0.2) (2 . \"TAG\") (70 . 0))"
+     1048)
+    ("attdef no 40"
+     "((0 . \"ATTDEF\") (10 1.0 1.0 0.0) (1 . \"V\") (3 . \"p\") (2 . \"TAG\") (70 . 0))"
+     1048)
+    ("attdef 50 after AcDbAttributeDefinition"
+     "((0 . \"ATTDEF\") (100 . \"AcDbEntity\") (100 . \"AcDbText\") (10 1.0 1.0 0.0) (40 . 0.2) (1 . \"V\") (100 . \"AcDbAttributeDefinition\") (3 . \"p\") (2 . \"TAG\") (70 . 0) (50 . 0.5))"
+     1051)
+    ("attdef 73 after AcDbAttributeDefinition"
+     "((0 . \"ATTDEF\") (100 . \"AcDbEntity\") (100 . \"AcDbText\") (10 1.0 1.0 0.0) (40 . 0.2) (1 . \"V\") (100 . \"AcDbAttributeDefinition\") (3 . \"p\") (2 . \"TAG\") (70 . 0) (73 . 0))"
+     nil)
+    ("attdef only the AcDbAttributeDefinition marker"
+     "((0 . \"ATTDEF\") (100 . \"AcDbEntity\") (100 . \"AcDbAttributeDefinition\") (10 1.0 1.0 0.0) (40 . 0.2) (1 . \"V\") (3 . \"p\") (2 . \"TAG\") (70 . 0))"
+     1206)
+    ("attdef no markers"
+     "((0 . \"ATTDEF\") (10 1.0 1.0 0.0) (40 . 0.2) (1 . \"V\") (3 . \"p\") (2 . \"TAG\") (70 . 0))"
+     nil)))
+
+(test entmake-autocad-attribute-order-errno-as-measured
+  (dolist (case +autocad-attribute-order-errno-cases+)
+    (destructuring-bind (name data errno) case
+      (let ((got (%entmake-order :autocad-2022 data)))
+        (if errno
+            (is (equal (list :rejected errno) got) "autocad-2022 ~A: ~S" name got)
+            (is (eq :created (first got)) "autocad-2022 ~A: ~S" name got)))
+      (unless (member name '("attdef 10 after AcDbAttributeDefinition"
+                             "attrib 40 after AcDbAttribute" "attdef no 40")
+                      :test #'string=)
+        (is (eq :created (first (%entmake-order :bricscad-v27 data)))
+            "bricscad-v27 ~A" name)))))
