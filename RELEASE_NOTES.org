@@ -3940,3 +3940,12 @@ now a shared, vendor-measured core (=%angtos-surveyor-core= in autolisp-runtime)
 so the operator and the dimension text stay in lock-step. With this the angular
 unit modes -- decimal degrees, deg/min/sec, gradians, radians, surveyor -- are all
 honoured in angular dimension text.
+
+* clautolisp 2.5.180: DIMTEDIT repositions dimension text
+The =DIMTEDIT= command now works: select a dimension, then move or justify its
+measurement text with a new location point or Left / Right / Center / Home / Angle.
+Left / Right / Center / Home recompute the text position along the dimension line
+(linear / aligned / rotated dimensions); a picked point places the text anywhere
+(any dimension type) and marks it user-placed; Home returns it to the centred
+default; Angle rotates the text. This is the first of the DIM* text/geometry
+mutation commands.

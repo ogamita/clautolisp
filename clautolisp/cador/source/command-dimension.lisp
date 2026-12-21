@@ -1207,6 +1207,140 @@ deferred-dimstyle-command)."
          (when (and name (plusp (length name))) (%dimstyle-restore host name))))))
   tokens)
 
+;;; === DIM* text mutation commands ===========================================
+;;;
+;;; These edit an EXISTING dimension in place: select it (%take-pick), mutate the
+;;; DIMENSION entity's defining groups, and move the matching block member so the
+;;; drawn text follows. cador has no dimension associativity / regen yet
+;;; (deferred-cadgui-dimension-associativity), so a block rewrite is stable --
+;;; nothing re-generates the dimension from its defining geometry and undoes the
+;;; edit; when associativity lands these hook into the regen path instead. Spun
+;;; out of deferred-cadgui-dimensioning-depth item 6 -- see
+;;; deferred-dim-star-mutation-commands.
+
+(defun %dimension-mtext-member (host entity)
+  "The MTEXT member of DIMENSION ENTITY's anonymous *D block -- the measurement
+text, the one member DIMTEDIT / DIMEDIT move -- or NIL. The block is named by the
+entity's group 2; its text member is the sole MTEXT (see %dim-text-member)."
+  (let ((block (%entity-group-value entity 2)))
+    (when (stringp block)
+      (dolist (m (clautolisp.drawing:block-entities (cador-active-drawing host) block))
+        (let ((g0 (%entity-group-value m 0)))
+          (when (and (stringp g0) (string-equal g0 "MTEXT"))
+            (return m)))))))
+
+(defun %move-dimension-text (host entity newpos &key (manual t) (angle nil angle-p))
+  "Move DIMENSION ENTITY's measurement text so its midpoint (group 11) is the 2D
+point NEWPOS, translating the MTEXT block member by the same delta so the drawn
+text follows. MANUAL sets the group-70 'text at a user-defined location' flag
+(bit 128, set by Left / Right / Center / a picked point); NIL (Home) clears it.
+ANGLE, when supplied, is the text rotation in RADIANS -- group 53 on the dimension,
+group 50 on the MTEXT member; 0 restores the default orientation."
+  ;;; SPEC-UNCERTAIN: the exact entget deltas of a vendor DIMTEDIT -- whether
+  ;;; group-70 bit 128 is the flag AutoCAD/BricsCAD set for user-placed text, and
+  ;;; whether the text rotation lands on group 53 (degrees or radians) -- are not
+  ;;; yet probe-confirmed. probe-dimtedit.lsp captures them; see
+  ;;; deferred-dim-star-mutation-commands.
+  (let* ((old (or (%dimension-defpoint entity 11) newpos))
+         (delta (%v- newpos old))
+         (member (%dimension-mtext-member host entity)))
+    (%entity-set-group entity 11 (list (first newpos) (second newpos) 0.0d0))
+    (let ((g70 (or (%entity-group-value entity 70) 0)))
+      (%entity-set-group entity 70 (if manual (logior g70 128) (logandc2 g70 128))))
+    (when angle-p
+      (%entity-set-group entity 53 (coerce angle 'double-float)))
+    (when member
+      (let ((mp (%xy (%entity-group-value member 10))))
+        (when mp
+          (let ((np (%v+ mp delta)))
+            (%entity-set-group member 10 (list (first np) (second np) 0.0d0)))))
+      (when angle-p
+        (%entity-set-group member 50 (coerce angle 'double-float))))
+    entity))
+
+(defun %linear-dim-line-geometry (entity)
+  "For a linear / aligned / rotated DIMENSION ENTITY, (values DL1 DL2 MID U NRM):
+the dimension-line endpoints, its midpoint, the unit direction along it and the
+unit normal; NIL for any other dimension type. DL1 / DL2 are the extension origins
+(13 / 14) projected onto the dimension line, which passes through group 10 (cador
+stores the midpoint there) along the dimension-line direction -- unit(14-13) for an
+aligned dimension, (cos g50, sin g50) for a rotated one (group 50 radians)."
+  (when (%dimension-linear-base-p entity)
+    (let* ((a1 (%dimension-defpoint entity 13))
+           (a2 (%dimension-defpoint entity 14))
+           (mid (%dimension-defpoint entity 10))
+           (aligned (= 1 (logand (or (%entity-group-value entity 70) 0) 7)))
+           (g50 (let ((v (%entity-group-value entity 50))) (if (realp v) v 0.0d0)))
+           (u (if aligned
+                  (let ((d (%v- a2 a1)))
+                    (if (< (%vlen d) 1d-9) (list 1.0d0 0.0d0) (%vunit d)))
+                  (list (cos g50) (sin g50))))
+           (nrm (list (- (second u)) (first u))))
+      (flet ((proj (p)
+               (%v+ mid (%v* (+ (* (- (first p) (first mid)) (first u))
+                                (* (- (second p) (second mid)) (second u)))
+                             u))))
+        (values (proj a1) (proj a2) mid u nrm)))))
+
+(defun %dim-text-side-normal (entity nrm mid)
+  "NRM oriented toward the side the text currently sits on (so a reposition keeps
+the text on its side of the dimension line), defaulting to NRM."
+  (let ((cur (%dimension-defpoint entity 11)))
+    (if (and cur (minusp (+ (* (- (first cur) (first mid)) (first nrm))
+                            (* (- (second cur) (second mid)) (second nrm)))))
+        (%v* -1.0d0 nrm)
+        nrm)))
+
+(defun %cmd-dimtedit (host tokens)
+  "DIMTEDIT: select a dimension, then reposition / justify its measurement text --
+a new location point, or Left / Right / Center / Home / Angle. Left / Right place
+the text at the left / right end of the dimension line, Center at its midpoint,
+Home back to the default position (clearing the user-placed flag); these recompute
+along the dimension line and so apply to linear / aligned / rotated dimensions. A
+picked point places the text anywhere (any dimension type). Angle <degrees> rotates
+the text. The text keeps the side of the dimension line it is on."
+  (multiple-value-bind (entity pick rest) (%take-pick host tokens)
+    (declare (ignore pick))
+    (unless (and entity (eq (entity-handle-kind entity) :dimension))
+      (return-from %cmd-dimtedit tokens))
+    (setf tokens rest)
+    (let ((tok (first tokens)))
+      (unless tok (return-from %cmd-dimtedit tokens))
+      (setf tokens (rest tokens))
+      (let ((gap (%dim-text-gap host)))
+        (cond
+          ((%command-option-p tok "a" "angle")
+           (let ((a (%command-token-number (first tokens))))
+             (when a
+               (setf tokens (rest tokens))
+               (%move-dimension-text
+                host entity (or (%dimension-defpoint entity 11) (list 0.0d0 0.0d0))
+                :manual (logtest (or (%entity-group-value entity 70) 0) 128)
+                :angle (* a (/ pi 180))))))
+          ((%command-option-p tok "l" "left")
+           (multiple-value-bind (dl1 dl2 mid u nrm) (%linear-dim-line-geometry entity)
+             (declare (ignore dl2 u))
+             (when dl1
+               (%move-dimension-text
+                host entity (%v+ dl1 (%v* gap (%dim-text-side-normal entity nrm mid)))))))
+          ((%command-option-p tok "r" "right")
+           (multiple-value-bind (dl1 dl2 mid u nrm) (%linear-dim-line-geometry entity)
+             (declare (ignore dl1 u))
+             (when dl2
+               (%move-dimension-text
+                host entity (%v+ dl2 (%v* gap (%dim-text-side-normal entity nrm mid)))))))
+          ((or (%command-option-p tok "c" "center") (%command-option-p tok "h" "home"))
+           (multiple-value-bind (dl1 dl2 mid u nrm) (%linear-dim-line-geometry entity)
+             (declare (ignore dl1 dl2 u))
+             (when mid
+               (%move-dimension-text
+                host entity (%v+ mid (%v* gap (%dim-text-side-normal entity nrm mid)))
+                :manual (not (%command-option-p tok "h" "home"))))))
+          (t
+           (let ((p (%command-token-point tok)))
+             (when p (%move-dimension-text host entity (%xy p)))))))))
+  tokens)
+
 (define-cador-command "DIMLINEAR"   '%cmd-dimlinear)
 (define-cador-command "DIMALIGNED"  '%cmd-dimaligned)
 (define-cador-command "DIMRADIUS"   '%cmd-dimradius)
@@ -1218,6 +1352,7 @@ deferred-dimstyle-command)."
 (define-cador-command "DIMORDINATE" '%cmd-dimordinate)
 (define-cador-command "DIMCONTINUE" '%cmd-dimcontinue)
 (define-cador-command "DIMBASELINE" '%cmd-dimbaseline)
+(define-cador-command "DIMTEDIT"    '%cmd-dimtedit)
 (define-cador-command '("DIMSTYLE" "-DIMSTYLE") '%cmd-dimstyle)
 (define-cador-command "LEADER"      '%cmd-leader)
 (define-cador-command "QLEADER"     '%cmd-qleader)

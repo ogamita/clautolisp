@@ -1,9 +1,9 @@
 #+TITLE: Remaining DIM* commands -- mutation and interactive (DIMEDIT / DIMTEDIT / DIMSPACE / DIMBREAK / DIMINSPECT / DIMJOGLINE / DIM / QDIM)
-#+STATUS: TODO
+#+STATUS: NEXT
 #+PRIORITY: P2
 #+TYPE: feature
 #+DEPENDS: deferred-cadgui-dimension-associativity
-#+BRANCH: (unscheduled)
+#+BRANCH: qt6-gui
 
 * Context
 
@@ -68,3 +68,43 @@ batch command.
 Each will want its own vendor probe for the exact composed text / option
 keywords (the discipline used for DIMPOST and DIMARC), captured while AutoCAD
 2022 and BricsCAD are still reachable.
+
+* Progress
+
+** The associativity dependency is not a hard blocker right now (2.5.180)
+
+cador has NO dimension associativity / regen today: nothing re-generates a
+dimension from its defining geometry, so a mutation done as a block rewrite is
+STABLE -- the next-regen-would-undo-it concern in "Why parked" does not bite yet.
+So the six mutation commands are tractable one at a time as block rewrites, built
+on the infrastructure that already exists: =%take-pick= selects the dimension,
+=%entity-set-group= mutates the DIMENSION entity's defining groups, and
+=block-entities= + direct =entity-handle-data= mutation moves the matching member
+of its anonymous *D block. When associativity lands
+([[deferred-cadgui-dimension-associativity]]), these hook into the regen path
+instead; the command surface and tests stay.
+
+The headless-vs-interactive split stands for DIM and QDIM: their value is the live
+hover / pick loop cador does not have. Only QDIM's non-interactive "Continuous
+series from a selection set" half can land here.
+
+** DONE
+
+- *DIMTEDIT* -- clautolisp 2.5.180. Select a dimension; reposition / justify its
+  measurement text: a picked point (any type; marks the text user-placed, group-70
+  bit 128), or Left / Right / Center / Home / Angle (linear / aligned / rotated --
+  recomputed along the dimension line; Home clears the flag and re-centres; Angle
+  rotates, group 53). Helpers =%move-dimension-text=, =%dimension-mtext-member=,
+  =%linear-dim-line-geometry=, =%dim-text-side-normal= in command-dimension.lisp
+  are the shared base DIMEDIT will reuse. Test
+  =command-dimtedit-repositions-dimension-text=. The exact vendor entget deltas
+  (group-70 bit 128, the text-rotation group / unit) are SPEC-UNCERTAIN pending
+  =probes/sources/probe-dimtedit.lsp= (manifest-wired), to run on AutoCAD 2022 +
+  BricsCAD when a CAD slot is free; once measured, replace the SPEC-UNCERTAIN marker
+  in =%move-dimension-text= with the vendor cite.
+
+** Remaining
+
+DIMEDIT (next -- same select+mutate base), then DIMJOGLINE / DIMSPACE / DIMBREAK /
+DIMINSPECT one at a time (each its own probe), then the QDIM batch subset; DIM and
+QDIM interactive halves stay deferred to the cadgui pick loop.
