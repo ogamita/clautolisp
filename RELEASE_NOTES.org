@@ -3750,3 +3750,13 @@ columns, row spacing and column spacing and stores them on one INSERT record
 (DXF groups 70 columns, 71 rows, 44 column spacing, 45 row spacing); the array is
 laid out in the block's own rotated frame and renders one copy per grid cell.
 Both are reachable as =(command "BASE" ...)= / =(command "MINSERT" ...)=.
+
+* clautolisp 2.5.160: dimension text honours DIMPOST and DIMZIN
+Linear, aligned and ordinate dimension measurement text now applies the
+=DIMPOST= prefix/suffix (a =<>= in DIMPOST marks where the measurement goes, so
+=<> mm= yields =10 mm= and =[<>]= yields =[10]=; a plain DIMPOST is a suffix) and
+=DIMZIN= decimal zero suppression (bit 8 drops trailing zeros, bit 4 drops a
+leading zero), on top of the =DIMDEC= decimal places already honoured. The
+architectural / fractional / engineering / scientific =DIMLUNIT= modes and the
+angular =DIMAUNIT= modes are not yet applied (see the issue
+=deferred-cadgui-dimensioning-depth=).

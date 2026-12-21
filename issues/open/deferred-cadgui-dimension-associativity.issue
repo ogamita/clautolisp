@@ -1,0 +1,38 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: Associative dimensions -- live recompute, AcDbDimAssoc, DIMREGEN / DIMASSOC
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: cadgui-3-2d-parity
+#+BRANCH: (unscheduled)
+#+DATE: 2026-12-20
+#+PARENT: deferred-cadgui-dimensioning-depth
+
+* Context
+
+Spun out of [[deferred-cadgui-dimensioning-depth]] (item 7) -- the omnibus
+dimensioning issue. The heavy dimensioning pieces each become their own issue
+when scheduled; this is associativity, the single largest piece and a multi-week
+effort of its own.
+
+Dimensions are currently STATIC blocks: the anonymous =*D= block is built once
+from the pick points and never updates when the measured geometry moves.
+
+* Scope
+
+- Track the defining objects (the =AcDbDimAssoc= object / osnap references).
+- Recompute the dimension (rebuild its =*D= block and the group-42 measurement)
+  when the measured geometry changes.
+- =DIMREGEN= and the =DIMASSOC= system variable.
+
+* Acceptance criteria
+
+- [ ] A dimension whose defining geometry moves recomputes its measurement and
+      redrawn block (honouring DIMASSOC).
+- [ ] DIMREGEN rebuilds associative dimensions. Headless cador tests; green.
+
+* References
+
+- The dimension pipeline: =clautolisp/cador/source/command-dimension.lisp=.
+- [[deferred-cadgui-dimensioning-depth]] (the omnibus parent),
+  [[cadgui-release-3.0-epic]].

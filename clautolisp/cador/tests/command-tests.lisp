@@ -780,6 +780,44 @@ default value DEFAULT at the origin). Returns nothing useful."
       (is (= 102 (%ct-group data 70)))                                       ; 6 ordinate | 64 X | 32
       (is (< (abs (- 3.0d0 (%ct-group data 42))) 1d-9)))))                   ; X = 3
 
+(test dim-apply-dimzin-suppresses-decimal-zeros
+  ;; DIMZIN bit 8 drops trailing zeros (and a then-bare point); bit 4 drops a
+  ;; single leading zero before the point; both compose; a value with no decimal
+  ;; point is left alone; DIMZIN 0 changes nothing.
+  (is (string= "12.5"  (clautolisp.cador::%dim-apply-dimzin "12.5000" 8)))
+  (is (string= "30"    (clautolisp.cador::%dim-apply-dimzin "30.0000" 8)))
+  (is (string= "12.5000" (clautolisp.cador::%dim-apply-dimzin "12.5000" 0)))
+  (is (string= ".5"    (clautolisp.cador::%dim-apply-dimzin "0.5000" (logior 4 8))))
+  (is (string= "-.25"  (clautolisp.cador::%dim-apply-dimzin "-0.2500" (logior 4 8))))
+  (is (string= "100"   (clautolisp.cador::%dim-apply-dimzin "100" 8))))
+
+(test dim-apply-dimpost-wraps-the-measurement
+  ;; An empty DIMPOST leaves the text; "<>" substitutes the measurement; a plain
+  ;; DIMPOST is a suffix.
+  (is (string= "12.5"     (clautolisp.cador::%dim-apply-dimpost "12.5" "")))
+  (is (string= "12.5mm"   (clautolisp.cador::%dim-apply-dimpost "12.5" "mm")))
+  (is (string= "12.5 mm"  (clautolisp.cador::%dim-apply-dimpost "12.5" "<> mm")))
+  (is (string= "[12.5]"   (clautolisp.cador::%dim-apply-dimpost "12.5" "[<>]"))))
+
+(test command-dimlinear-text-honours-dimpost-and-dimzin
+  ;; A DIMLINEAR measuring 10 with DIMZIN 8 (drop trailing zeros) and DIMPOST
+  ;; "<> mm": the MTEXT member of the dimension's *D block reads "10 mm", not the
+  ;; raw "10.0000".
+  (let ((mock (make-cador)))
+    (setf (sysvar-cell-value (cador-sysvar mock "DIMPOST")) "<> mm")
+    (setf (sysvar-cell-value (cador-sysvar mock "DIMZIN")) 8)
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+    (let* ((data (%ct-last-data mock))
+           (blkname (autolisp-string-value (%ct-group data 2)))
+           (rec (host-tblobjname mock "BLOCK" blkname))
+           (text nil))
+      (loop for e = (host-entnext mock rec) then (host-entnext mock e)
+            while e
+            do (let ((ed (host-entget mock e)))
+                 (when (string= "MTEXT" (autolisp-string-value (%ct-group ed 0)))
+                   (setf text (autolisp-string-value (%ct-group ed 1))))))
+      (is (string= "10 mm" text)))))
+
 (test command-leader-draws-a-leader-with-an-annotation
   ;; LEADER through (0,0)-(5,2), then "Note": an MTEXT annotation at the last
   ;; vertex plus a LEADER entity carrying the two vertices (group 76 = 2) and the

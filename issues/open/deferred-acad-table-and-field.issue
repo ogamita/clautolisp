@@ -1,0 +1,33 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: ACAD_TABLE entities and FIELD text
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: cadgui-3-2d-parity
+#+BRANCH: (unscheduled)
+#+DATE: 2026-12-20
+#+PARENT: deferred-cadgui-dimensioning-depth
+
+* Context
+
+Spun out of [[deferred-cadgui-dimensioning-depth]] (item 8). Name-listed only
+today -- table entities and field text are greenfield subsystems, related to
+dimensioning only in that a field can show a measured value.
+
+* Scope
+
+- =ACAD_TABLE= entities: the TABLE / -TABLE command, the table entity and its
+  cell grid, rendering, and TABLESTYLE.
+- =FIELD= text: field codes in MTEXT/TEXT that evaluate to a live value
+  (object property, formula, date, sheet-set datum), and FIELDEVAL / the field
+  update model.
+
+* Acceptance criteria
+
+- [ ] A TABLE entity round-trips through the model and renders its grid + text.
+- [ ] A FIELD in text evaluates and updates per FIELDEVAL. Headless tests; green.
+
+* References
+
+- [[deferred-cadgui-dimensioning-depth]] (the omnibus parent that listed these),
+  [[cadgui-release-3.0-epic]].

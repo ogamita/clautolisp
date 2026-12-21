@@ -46,6 +46,52 @@
   "The measurement text: MEASUREMENT to DIMDEC places (fixed)."
   (format nil "~,VF" (%dim-decimals host) (coerce measurement 'double-float)))
 
+(defun %dim-zin (host)
+  "The DIMZIN zero-suppression flags as an integer (0 when unset)."
+  (let ((v (%sysvar-value host "DIMZIN" 0))) (if (integerp v) v 0)))
+
+(defun %dim-post (host)
+  "DIMPOST as a CL string (\"\" when unset), tolerating an autolisp-string value."
+  (let ((v (%sysvar-value host "DIMPOST" "")))
+    (or (and (stringp v) v)
+        (and v (ignore-errors (clautolisp.autolisp-runtime:autolisp-string-value v)))
+        "")))
+
+(defun %dim-apply-dimzin (text dimzin)
+  "Apply DIMZIN zero suppression to decimal measurement TEXT. Bit 8 drops trailing
+zeros (and a then-bare decimal point); bit 4 drops a single leading zero before the
+decimal point. The feet-inches bits (1, 2) do not apply to decimal text, and text
+with no decimal point is left alone by the trailing-zero rule."
+  (let ((s text))
+    (when (and (logtest dimzin 8) (find #\. s))
+      (setf s (string-right-trim "0" s))
+      (setf s (string-right-trim "." s)))
+    (when (logtest dimzin 4)
+      (cond ((and (>= (length s) 2) (char= (char s 0) #\0) (char= (char s 1) #\.))
+             (setf s (subseq s 1)))
+            ((and (>= (length s) 3) (char= (char s 0) #\-)
+                  (char= (char s 1) #\0) (char= (char s 2) #\.))
+             (setf s (concatenate 'string "-" (subseq s 2))))))
+    s))
+
+(defun %dim-apply-dimpost (text dimpost)
+  "Wrap measurement TEXT with DIMPOST: an empty DIMPOST leaves TEXT; a DIMPOST
+containing \"<>\" substitutes TEXT for the \"<>\" (so \"[<>]\" -> \"[12.5]\");
+otherwise DIMPOST is appended as a suffix (\"mm\" -> \"12.5mm\")."
+  (let ((pos (and dimpost (search "<>" dimpost))))
+    (cond ((or (null dimpost) (string= dimpost "")) text)
+          (pos (concatenate 'string (subseq dimpost 0 pos) text (subseq dimpost (+ pos 2))))
+          (t (concatenate 'string text dimpost)))))
+
+(defun %dim-linear-text (host measurement)
+  "The display text for a linear-unit MEASUREMENT: the DIMDEC fixed-decimal value
+with DIMZIN zero suppression and the DIMPOST prefix/suffix applied. Used by the
+linear / aligned and ordinate dimension builders. The architectural / fractional
+/ engineering / scientific DIMLUNIT modes and the angular DIMAUNIT modes are not
+yet applied here -- see deferred-cadgui-dimensioning-depth."
+  (%dim-apply-dimpost (%dim-apply-dimzin (%dim-format host measurement) (%dim-zin host))
+                      (%dim-post host)))
+
 ;;; --- geometry primitives, as DXF alists owned by the dimension block --------
 
 (defun %dim-line-member (a b layer)
@@ -213,7 +259,7 @@ dim). An aligned dimension's line is parallel to P1-P2 through P3."
                             (/ (+ (second dl1) (second dl2)) 2.0d0)))
                  (nx (- uy)) (ny ux)                ; normal to the dimension line
                  (tpos (list (+ (first mid) (* gap nx)) (+ (second mid) (* gap ny))))
-                 (text (%dim-format host measurement)))
+                 (text (%dim-linear-text host measurement)))
             (push (%dim-text-member host tpos text layer) members)
             (let ((block (%make-dimension-block host (nreverse members))))
               (%make-dimension-entity host block mid tpos (if aligned-p 1 0)
@@ -431,7 +477,7 @@ Returns the DIMENSION ename."
       (let ((members (list (%dim-line-member feature leader layer)
                            (%dim-text-member host
                                              (list (+ (first leader) gap) (second leader))
-                                             (%dim-format host measurement) layer))))
+                                             (%dim-linear-text host measurement) layer))))
         (let ((block (%make-dimension-block host members)))
           (%make-dimension-entity host block feature leader type
                                   "AcDbOrdinateDimension" measurement ""))))))

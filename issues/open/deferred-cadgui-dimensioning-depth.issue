@@ -88,3 +88,47 @@ sorted lightest -> heaviest, so a later focused pass can pick it up.
 Take item 3 (unit-aware text) or item 1 (Select/Undo) as the next bounded
 increment -- each is self-contained. Items 4-6 are medium. Items 7-8 are
 large and should each become their own issue when scheduled.
+
+* Progress
+
+** clautolisp 2.5.160 -- item 3, the DIMPOST + DIMZIN part (DECIMAL) DONE
+
+Linear, aligned and ordinate dimension measurement text now applies DIMPOST and
+decimal DIMZIN on top of DIMDEC (=command-dimension.lisp=):
+
+- =%dim-apply-dimzin= -- decimal zero suppression: bit 8 drops trailing zeros
+  (and a then-bare point), bit 4 drops a single leading zero; the feet-inches
+  bits (1, 2) do not apply to decimal text.
+- =%dim-apply-dimpost= -- DIMPOST prefix/suffix with =<>= substitution
+  (=<> mm= -> =10 mm=, =[<>]= -> =[10]=; a plain DIMPOST is a suffix).
+- =%dim-linear-text= composes DIMDEC -> DIMZIN -> DIMPOST and is used at the
+  linear/aligned builder and the ordinate builder.
+- Tests: =dim-apply-dimzin-suppresses-decimal-zeros=,
+  =dim-apply-dimpost-wraps-the-measurement=,
+  =command-dimlinear-text-honours-dimpost-and-dimzin= (command-tests.lisp).
+  cador suite green (115721 checks). RELEASE_NOTES entry added (user-visible in
+  the shipped clautolisp; DIMPOST/DIMZIN are already spec sysvars).
+
+*Item 3 tail still open:* the non-decimal DIMLUNIT modes (1 scientific,
+3 engineering, 4 architectural, 5 fractional), the angular DIMAUNIT / DIMADEC
+modes and DIMAPOST, DIMPOST/DIMZIN on the radial / diametric text (they carry
+their own R / diameter prefixes), and feet-inches DIMZIN. The clean way to do
+these WITHOUT duplicating the =builtin-rtos= / =builtin-angtos= formatters
+(which live in =autolisp-builtins-core=, a layer cador cannot depend on) is to
+*extract the pure mode/precision/zin formatters into =autolisp-runtime=* (which
+both cador and builtins-core depend on) and have both =%dim-linear-text= and
+the rtos/angtos builtins call them. That refactor is the natural next increment
+for item 3.
+
+** Heavy pieces (items 7-8) spun out to their own issues
+
+- Item 7, *associative dimensions / DIMREGEN* ->
+  [[deferred-cadgui-dimension-associativity]].
+- Item 8, *ACAD_TABLE and FIELD* -> [[deferred-acad-table-and-field]].
+
+** Remaining in THIS issue
+
+Item 1 (DIMCONTINUE/DIMBASELINE Select + Undo), item 2 (angular/ordinate
+continue+baseline), the item-3 tail above, and items 4-6 (DIMSTYLE command +
+per-style overrides; dimension defpoint completeness; the remaining DIM*
+commands DIMARC/DIMJOGGED/DIM/QDIM/DIMEDIT/DIMTEDIT/DIMSPACE/DIMBREAK/...).
