@@ -893,6 +893,24 @@ default value DEFAULT at the origin). Returns nothing useful."
   (is (string= "12.5 mm"  (clautolisp.cador::%dim-apply-dimpost "12.5" "<> mm")))
   (is (string= "[12.5]"   (clautolisp.cador::%dim-apply-dimpost "12.5" "[<>]"))))
 
+(test dim-linear-value-text-honours-dimlunit-modes
+  ;; %dim-linear-value-text formats the measurement per DIMLUNIT, reusing the same
+  ;; runtime formatters RTOS uses: decimal (2) with DIMDEC/DIMZIN, and scientific
+  ;; (1) / engineering (3) / architectural (4) / fractional (5). 17.5 inches is the
+  ;; vendors' canonical example for the feet-and-inches and fractional modes, so a
+  ;; dimension reads like (rtos 17.5 DIMLUNIT DIMDEC).
+  (let ((mock (make-cador)))
+    (flet ((txt (lunit dec meas)
+             (setf (sysvar-cell-value (cador-sysvar mock "DIMLUNIT")) lunit)
+             (setf (sysvar-cell-value (cador-sysvar mock "DIMDEC")) dec)
+             (setf (sysvar-cell-value (cador-sysvar mock "DIMZIN")) 0)
+             (clautolisp.cador::%dim-linear-value-text mock meas)))
+      (is (string= "12.50"      (txt 2 2 12.5d0)))      ; decimal, 2 places
+      (is (string= "1.00E+02"   (txt 1 2 100.0d0)))     ; scientific
+      (is (string= "1'-5.50\""  (txt 3 2 17.5d0)))      ; engineering
+      (is (string= "1'-5 1/2\"" (txt 4 2 17.5d0)))      ; architectural
+      (is (string= "17 1/2"     (txt 5 2 17.5d0))))))    ; fractional
+
 (test command-dimlinear-text-honours-dimpost-and-dimzin
   ;; A DIMLINEAR measuring 10 with DIMZIN 8 (drop trailing zeros) and DIMPOST
   ;; "<> mm": the MTEXT member of the dimension's *D block reads "10 mm", not the

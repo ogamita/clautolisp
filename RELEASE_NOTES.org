@@ -3798,3 +3798,13 @@ point the new base, so a chain can continue from a dimension other than the most
 recent -- and can even start when there is no previous dimension. =Undo= (=U=)
 erases the segment the chain last added and steps the cursor back to the
 dimension it extended. An empty response still ends the run.
+
+* clautolisp 2.5.167: dimension text honours the non-decimal DIMLUNIT modes
+Linear, aligned and ordinate dimension measurement text now follows =DIMLUNIT=
+beyond decimal: 1 scientific (=1.00E+02=), 3 engineering (=1'-5.50"=), 4
+architectural (=1'-5 1/2"=) and 5 fractional (=17 1/2=), with =DIMDEC= as the
+precision and =DIMZIN= applied where the mode honours it -- the same formatters
+=rtos= uses, so a dimension reads like =(rtos measurement DIMLUNIT DIMDEC)=.
+Decimal (mode 2, the default) is unchanged. The angular =DIMAUNIT= modes and
+=DIMPOST=/=DIMZIN= on radial / diametric text remain deferred (see
+=deferred-cadgui-dimensioning-depth=).

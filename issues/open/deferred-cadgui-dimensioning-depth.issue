@@ -121,16 +121,23 @@ suite green). cador can now call them for the linear item-3 tail below without
 duplicating. (Full angular DIMAUNIT still needs the angtos angle formatters,
 some of which are product-language dependent and were NOT moved.)
 
-*Item 3 tail still open:* the non-decimal DIMLUNIT modes (1 scientific,
-3 engineering, 4 architectural, 5 fractional), the angular DIMAUNIT / DIMADEC
-modes and DIMAPOST, DIMPOST/DIMZIN on the radial / diametric text (they carry
-their own R / diameter prefixes), and feet-inches DIMZIN. The clean way to do
-these WITHOUT duplicating the =builtin-rtos= / =builtin-angtos= formatters
-(which live in =autolisp-builtins-core=, a layer cador cannot depend on) is to
-*extract the pure mode/precision/zin formatters into =autolisp-runtime=* (which
-both cador and builtins-core depend on) and have both =%dim-linear-text= and
-the rtos/angtos builtins call them. That refactor is the natural next increment
-for item 3.
+*Item 3 tail -- linear DIMLUNIT modes DONE (clautolisp 2.5.167).*
+=%dim-linear-value-text= (=command-dimension.lisp=) now dispatches on DIMLUNIT
+and calls the runtime formatters: 1 scientific, 3 engineering, 4 architectural,
+5 fractional (2 decimal unchanged), with DIMDEC as the precision and DIMZIN
+where the mode honours it -- so a linear / aligned / ordinate dimension reads
+like =(rtos measurement DIMLUNIT DIMDEC)=. Test
+=dim-linear-value-text-honours-dimlunit-modes= (115759 checks green).
+RELEASE_NOTES entry.
+
+*Item 3 tail still open:* the angular DIMAUNIT / DIMADEC modes and DIMAPOST
+(these need the =builtin-angtos= angle formatters -- degrees / deg-min-sec /
+grads / radians / surveyor -- some of which are product-language dependent and
+were NOT part of the number-format extraction; extracting the pure ones is the
+next step), DIMPOST/DIMZIN on the radial / diametric text (they carry their own
+R / diameter prefixes), and feet-inches DIMZIN (the %FEET-AND-INCHES code is in
+place via the architectural/engineering formatters; what remains is applying the
+DIMZIN feet/inch code consistently to the dimension builder's own assembly).
 
 ** clautolisp 2.5.165 -- item 1, DIMCONTINUE/DIMBASELINE Select + Undo DONE
 

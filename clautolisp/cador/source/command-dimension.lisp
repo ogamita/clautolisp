@@ -83,14 +83,40 @@ otherwise DIMPOST is appended as a suffix (\"mm\" -> \"12.5mm\")."
           (pos (concatenate 'string (subseq dimpost 0 pos) text (subseq dimpost (+ pos 2))))
           (t (concatenate 'string text dimpost)))))
 
+(defun %dim-lunit (host)
+  "The DIMLUNIT linear-unit mode: 1 scientific, 2 decimal (default), 3
+engineering, 4 architectural, 5 fractional. 6 (Windows desktop) and any other
+value are treated as decimal."
+  (let ((v (%sysvar-value host "DIMLUNIT" 2))) (if (integerp v) v 2)))
+
+(defun %dim-linear-value-text (host measurement)
+  "The measurement text per DIMLUNIT, before DIMPOST. Decimal (2) keeps the
+DIMDEC fixed-decimal value with DIMZIN suppression (the long-standing path).
+Scientific (1), engineering (3), architectural (4) and fractional (5) use the
+shared runtime formatters (number-format.lisp) with DIMDEC as the precision and
+DIMZIN applied where those modes honour it -- the same formatters RTOS uses, so
+a dimension and (rtos measurement DIMLUNIT DIMDEC) read alike. Engineering and
+architectural read MEASUREMENT as inches (1 unit = 1 inch), as RTOS does. The
+whole/fraction separator is a space (UNITMODE 0, the dimension-text convention)."
+  (let ((m (coerce measurement 'double-float))
+        (p (%dim-decimals host))
+        (zin (%dim-zin host)))
+    (case (%dim-lunit host)
+      (1 (clautolisp.autolisp-runtime:%format-scientific-real m p))
+      (3 (clautolisp.autolisp-runtime:%format-engineering-real m p 0 zin))
+      (4 (clautolisp.autolisp-runtime:%format-architectural-real m p 0 zin))
+      (5 (clautolisp.autolisp-runtime:%format-fractional-real m p 0))
+      (t (%dim-apply-dimzin (%dim-format host measurement) zin)))))
+
 (defun %dim-linear-text (host measurement)
-  "The display text for a linear-unit MEASUREMENT: the DIMDEC fixed-decimal value
-with DIMZIN zero suppression and the DIMPOST prefix/suffix applied. Used by the
-linear / aligned and ordinate dimension builders. The architectural / fractional
-/ engineering / scientific DIMLUNIT modes and the angular DIMAUNIT modes are not
-yet applied here -- see deferred-cadgui-dimensioning-depth."
-  (%dim-apply-dimpost (%dim-apply-dimzin (%dim-format host measurement) (%dim-zin host))
-                      (%dim-post host)))
+  "The display text for a linear-unit MEASUREMENT: the DIMLUNIT-mode value
+(%dim-linear-value-text -- decimal with DIMDEC/DIMZIN, or the scientific /
+engineering / architectural / fractional formatter) with the DIMPOST
+prefix/suffix applied. Used by the linear / aligned and ordinate dimension
+builders. The angular DIMAUNIT modes are formatted separately (the angular
+builder), and DIMPOST/DIMZIN on radial / diametric text is still deferred --
+see deferred-cadgui-dimensioning-depth."
+  (%dim-apply-dimpost (%dim-linear-value-text host measurement) (%dim-post host)))
 
 ;;; --- geometry primitives, as DXF alists owned by the dimension block --------
 
