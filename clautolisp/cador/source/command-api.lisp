@@ -1212,7 +1212,15 @@ Measured on BricsCAD V27.1.07 en_US and V27.1.05 fr_FR (2026-12-13,
 deferred-aliases-more-locales): COMMAND, COMMAND-S and VL-CMDF accept a
 keyboard alias as the command name, bare or prefixed (\"L\", \"_L\", \"._L\",
 \"C\", \"REC\"), and the local name (\"LIGNE\" under fr_FR); an alias is not
-a GETCNAME name (GETCNAME of \"L\" is nil)."
+a GETCNAME name (GETCNAME of \"L\" is nil).
+
+AutoCAD 2022 fr in the GUI, its acad.pgp loaded (409 aliases, REC ->
+RECTANG among them), refuses them (al-gui / al3 probes, 2026-12-21): COMMAND
+and VL-CMDF of \"L\", \"_L\", \"._L\", \"C\", \"REC\" draw nothing, COMMAND-S
+is the error \"Erreur inconnue de (command-s).\"; \"RECTANG\", \"_RECTANG\",
+\"LIGNE\", \"_LINE\" draw. So under the AutoCAD dialects the alias step is
+skipped: an alias is typed input only (the cadtui command line resolves it
+itself, CAD-COMMAND-LINE-SOURCE)."
   (flet ((known-p (n)
            (or (gethash n *cador-commands*) (%registered-lisp-command host n)))
          (international (n)
@@ -1223,8 +1231,9 @@ a GETCNAME name (GETCNAME of \"L\" is nil)."
                   (string-upcase (subseq other 1))))))
     (if (or (null name) (known-p name))
         name
-        (let* ((aliased (cdr (assoc name (ignore-errors (host-command-aliases host))
-                                    :test #'string-equal)))
+        (let* ((aliased (and (not (eq (%current-product) :autocad))
+                             (cdr (assoc name (ignore-errors (host-command-aliases host))
+                                         :test #'string-equal))))
                (target (and (stringp aliased)
                             (string-upcase (string-left-trim "._" aliased))))
                (local (or target name))

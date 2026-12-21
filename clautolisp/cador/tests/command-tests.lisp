@@ -885,3 +885,27 @@ aliases are ALIASES."
   (%ct-with-locale ("en_US.UTF-8")
     (is (equal '("LINE") (%ct-aliased '() '("LINE" "0,0" "10,0" ""))))
     (is (equal '("CIRCLE") (%ct-aliased '() '("CIRCLE" "5,5" "2"))))))
+
+(test command-takes-no-keyboard-alias-under-autocad
+  ;; GUI AutoCAD 2022 fr, its acad.pgp loaded (al-gui / al3 probes,
+  ;; 2026-12-21): COMMAND of "L", "_L", "C", "REC" draws nothing, of the local
+  ;; and international names it draws. BricsCAD V27 resolves the aliases.
+  (%ct-with-locale ("en_US.UTF-8")
+    (let ((session (clautolisp.autolisp-runtime:evaluation-context-session
+                    (clautolisp.autolisp-runtime:current-evaluation-context)))
+          (aliases '(("L" . "LINE") ("C" . "CIRCLE"))))
+      (unwind-protect
+           (progn
+             (clautolisp.autolisp-runtime:set-runtime-session-dialect
+              session (clautolisp.autolisp-reader:find-autolisp-dialect :autocad-2022))
+             (dolist (name '("L" "_L" "._L"))
+               (is (null (%ct-aliased aliases (list name "0,0" "10,0" ""))) "autocad ~S" name))
+             (is (null (%ct-aliased aliases '("C" "5,5" "2"))))
+             (is (equal '("LINE") (%ct-aliased aliases '("_LINE" "0,0" "10,0" ""))))
+             (is (equal '("LINE") (%ct-aliased aliases '("LINE" "0,0" "10,0" ""))))
+             (clautolisp.autolisp-runtime:set-runtime-session-dialect
+              session (clautolisp.autolisp-reader:find-autolisp-dialect :bricscad-v27))
+             (is (equal '("LINE") (%ct-aliased aliases '("L" "0,0" "10,0" ""))))
+             (is (equal '("CIRCLE") (%ct-aliased aliases '("C" "5,5" "2")))))
+        (clautolisp.autolisp-runtime:set-runtime-session-dialect
+         session (clautolisp.autolisp-reader:autolisp-dialect-strict))))))

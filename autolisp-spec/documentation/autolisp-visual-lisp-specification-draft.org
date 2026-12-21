@@ -99852,9 +99852,13 @@ product and product version is the normative data file
   commands such as ~DEL,DEL,8,File to delete: ,~) define none.
 - An alias defined twice takes its *later* definition. Both products'
   files tell the user to append their own aliases at the end, to
-  override the shipped ones. AutoCAD 2022's French ~acad.pgp~ defines
-  six aliases twice: ~CL~ is COULEUR, then TRAITAXE (centre line, the
-  ~CL~ of every English table).
+  override the shipped ones. AutoCAD 2022's French ~acad.pgp~ (409
+  aliases) defines seven aliases twice: ~CL~ is COULEUR, then TRAITAXE
+  (centre line, the ~CL~ of every English table); ~CM~ COTDIA then
+  MARQUECENTRE; ~MO~ MODEOMBRE then MODIFTEXTE; ~ALI~ ALIGN then
+  CONNECTBD; ~SAUVEDWF~ DWFOUT then TRACEUR; ~FPOLY~ CONTOUR then CPOLY;
+  ~DDAMODES~ PARAMDESS both times. Which definition AutoCAD itself
+  applies when the alias is typed is to measure.
 - The table of a session is the one of its locale (~LC_ALL~,
   ~LC_MESSAGES~, ~LANG~). A locale with no table takes the first one of
   its language; failing that, en_US's. Within the locale, the table is
@@ -99869,8 +99873,8 @@ product and product version is the normative data file
 - ~clal-load-pgp~ replaces the session's table with the aliases of a
   ~.pgp~ file, as the products' REINIT reloads their alias file;
   ~clal-read-pgp~ reads one without installing it.
-- ~command~, ~command-s~ and ~vl-cmdf~ accept an alias as the command
-  name, as typed at the command line: ~(command "L" '(0 0) '(10 0) "")~
+- Under BricsCAD, ~command~, ~command-s~ and ~vl-cmdf~ accept an alias
+  as the command name, as typed at the command line: ~(command "L" '(0 0) '(10 0) "")~
   draws a LINE. The ~_~ and ~.~ prefixes may precede it (~"_L"~,
   ~"._L"~): the alias then stands for the command its table names, and a
   local command name (LIGNE under fr_FR) for its international one. A
@@ -99879,7 +99883,16 @@ product and product version is the normative data file
   BricsCAD V27.1.07 en_US and V27.1.05 fr_FR (2026-12-13): ~L~, ~_L~,
   ~._L~, ~C~ and ~REC~ through ~command~, ~L~ and ~_L~ through
   ~command-s~ and ~vl-cmdf~; ~LIGNE~ draws under fr_FR and not under
-  en_US. AutoCAD is to measure.
+  en_US.
+- Under AutoCAD they do not: an alias is typed input only, expanded by
+  the command line, and a program names the command itself. Measured on
+  the AutoCAD 2022 fr-FR GUI with its ~acad.pgp~ loaded (2026-12-21):
+  ~command~ and ~vl-cmdf~ of ~L~, ~_L~, ~._L~, ~C~, ~_C~, ~REC~, ~LI~ or
+  ~CE~ draw nothing, ~command-s~ of them fails with "Erreur inconnue de
+  (command-s)."; ~LIGNE~, ~_LINE~, ~RECTANG~, ~_RECTANG~ and
+  ~RECTANGLE~ draw (bare ~LINE~ does not, by the local-name rule
+  below). clautolisp follows the dialect's product; an editor's typed
+  command line (cadtui) expands the alias before it calls ~command~.
 - Under a locale whose command names are translated, a bare command name
   is read as a LOCAL name: an international name without its ~_~ prefix
   is unknown where the command's local name is another word.

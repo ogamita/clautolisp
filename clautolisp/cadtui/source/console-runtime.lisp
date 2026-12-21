@@ -148,7 +148,10 @@ knows; the CLI sets it from the CAD core. NIL means every name is known.")
 (defun cad-command-line-source (line)
   "The AutoLISP source that runs the CAD command LINE: its words as the
 inputs of one (command ...), a final \"\" for the RETURN that ends the
-line, and (princ) so nothing is echoed -- as at the vendors' prompt."
+line, and (princ) so nothing is echoed -- as at the vendors' prompt. A typed
+command name is first looked up as a keyboard alias (CLAL-COMMAND-ALIAS):
+typed input is where the products apply their alias file, and AutoCAD's
+COMMAND does not (deferred-aliases-more-locales, 2026-12-21)."
   (let ((words (loop with text = (string-trim '(#\Space #\Tab) line)
                      with start = 0
                      for pos = (position-if (lambda (c) (member c '(#\Space #\Tab)))
@@ -157,7 +160,13 @@ line, and (princ) so nothing is echoed -- as at the vendors' prompt."
                      when (plusp (length word)) collect word
                      while pos do (setf start (1+ pos)))))
     (format nil "(progn (command~{ ~A~} \"\") (princ))"
-            (mapcar #'%autolisp-string-literal words))))
+            (let ((literals (mapcar #'%autolisp-string-literal words)))
+              (if literals
+                  ;; a host without the builtins has no CLAL-COMMAND-ALIAS
+                  (cons (format nil "(cond ((and clal-command-alias (clal-command-alias ~A)) (clal-command-alias ~A)) (~A))"
+                                (first literals) (first literals) (first literals))
+                        (rest literals))
+                  literals)))))
 
 (defun %console-record (console text)
   "Append TEXT to CONSOLE's output buffer (a list of lines, in order)."

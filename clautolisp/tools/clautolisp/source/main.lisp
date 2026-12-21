@@ -253,8 +253,19 @@ every other host. Returns the tree or NIL."
             ;; Spec 5.6 rule 3 answers "Unknown command" for a name the
             ;; CAD core does not run or recognise.
             clautolisp.cadtui:*cad-command-known-p*
+            ;; A keyboard alias of a known command is known too: the
+            ;; command line resolves it (cad-command-line-source).
             (lambda (name)
-              (member name (clautolisp.cador:cador-command-names) :test #'string=))
+              (let ((names (clautolisp.cador:cador-command-names))
+                    (host (%session-host)))
+                (or (member name names :test #'string=)
+                    (let ((target (and host
+                                       (cdr (assoc name (ignore-errors
+                                                         (clautolisp.autolisp-host:host-command-aliases host))
+                                                   :test #'string-equal)))))
+                      (and (stringp target)
+                           (member (string-upcase (string-left-trim "._" target)) names
+                                   :test #'string=))))))
             ;; =activate / =close on a drawing node drive the host documents
             ;; (multi-document slice 7).
             clautolisp.cadtui:*cadtui-activate-document-function*
