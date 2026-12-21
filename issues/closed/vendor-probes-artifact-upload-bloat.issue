@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: vendor-probes-artifact-upload-bloat -- vendor:probes:* uploads 39701 files and hangs the CAD runner retrying
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: ci-infra
 #+DEPENDS: -
@@ -63,3 +63,16 @@ reports are all still uploaded. CI configuration only, no version bump.
 
 Left: see the next vendor:probes:* run upload its artifact (file count in the
 "found N matching artifact files" line, a few hundred at most); then close.
+
+* Verified -- 2026-12-21, closed
+
+A master pipeline run with CLAL_PROBES=all (3227563023, child 3227567813);
+the two Windows vendor probes played on PF5S26B under the shared CAD slot:
+- vendor:probes:bricscad (job 19175741042): "dist/vendor-probes/: found 129
+  matching artifact files and directories", uploaded (201 Created) in 4 s;
+  entity-lifecycle 97 conforms / 4 known / 0 unexpected, drawing-data and
+  selection PASS;
+- vendor:probes:autocad (job 19175741043): 149 files, uploaded in 2 s;
+  101 + 27 + 21 conforms, 0 unexpected.
+The start-of-run clean and the artifact exclude bound hold: a few hundred
+files, not 39701, and no retry loop.

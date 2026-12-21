@@ -259,7 +259,9 @@
    (:static-file "cador/data/option-keywords.sexp")
    (:file "cador/source/option-keywords")
    (:file "cador/source/com-progids")
-   (:file "cador/source/vlax-api"))
+   (:file "cador/source/vlax-api")
+   ;; ObjectDBX side documents (drawing-database-api 17g)
+   (:file "cador/source/objectdbx"))
   :in-order-to ((asdf:test-op
                  (asdf:test-op "clautolisp/cador/tests")))
   :perform (asdf:test-op (op system)

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.22 / alfe 2.6.22 /
-read-autolisp 2.6.22). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.23 / alfe 2.6.23 /
+read-autolisp 2.6.23). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -440,6 +440,13 @@ GUIs: AutoCAD's small regular expressions (=.= =*= =+= =[...]= =^= =$=,
 =\t=, an invalid pattern finding -1) and BricsCAD's wildcards (=#= =@= =?=,
 =*= as one character or none, =[~...]=, alternatives with =,=). They are
 parsed by clautolisp and run by cl-ppcre, now a dependency.
+2.6.23: ObjectDBX side documents, as measured in GUI AutoCAD 2022 and
+BricsCAD V25.2: =(vla-getinterfaceobject acad "ObjectDBX.AxDbDocument.24")=
+gives a document that is not one of =Documents=, to build or =Open= a
+drawing, walk its =ModelSpace=, =Layers= and =Blocks=, and =SaveAs= it.
+=entget= reads its entities through =vlax-vla-object->ename=; =ssget= of the
+active drawing does not see them. AutoCAD takes only its release's ProgID,
+BricsCAD the unversioned one too.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

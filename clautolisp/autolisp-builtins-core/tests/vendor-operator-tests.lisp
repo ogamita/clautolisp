@@ -608,3 +608,41 @@ under DIALECT on a fresh cador."
              ("(acet-str-replace \"#\" \"X\" \"a1b2\" nil T)" "\"aXbX\"")
              ("(acet-str-replace \"^a\" \"x\" \"aaa\" nil T)" "\"xaa\"")
              ("(acet-str-replace \"[0-9]+\" \"#\" \"a1b22\" nil T)" "\"a1b22\"")))))
+
+;;;; drawing-database-api 17g: ObjectDBX side documents, measured in GUI
+;;;; AutoCAD 2022 and GUI BricsCAD V25.2 (probes/sunset/probe-objectdbx.lsp).
+
+(defun %objectdbx-program (directory)
+  (format nil "(progn (vl-load-com) (setq acad (vlax-get-acad-object))
+     (setq d1 (vla-getinterfaceobject acad \"ObjectDBX.AxDbDocument.24\"))
+     (setq new (list (vla-get-name d1) (vla-get-count (vla-get-modelspace d1)) (vla-get-count (vla-get-layers d1))))
+     (setq l (vla-addline (vla-get-modelspace d1) (vlax-3d-point '(0 0 0)) (vlax-3d-point '(10 0 0))))
+     (vla-add (vla-get-layers d1) \"DBXLAYER\") (vla-put-layer l \"DBXLAYER\")
+     (setq eg (cdr (assoc 0 (entget (vlax-vla-object->ename l)))))
+     (setq ss (ssget \"_X\" '((8 . \"DBXLAYER\"))))
+     (vla-saveas d1 \"~Aside.dxf\") (vlax-release-object d1)
+     (setq d2 (vla-getinterfaceobject acad \"ObjectDBX.AxDbDocument.24\"))
+     (vla-open d2 \"~Aside.dxf\")
+     (setq ms nil) (vlax-for e (vla-get-modelspace d2) (setq ms (cons (list (vla-get-objectname e) (vla-get-layer e)) ms) last e))
+     (setq la nil) (vlax-for e (vla-get-layers d2) (setq la (cons (vla-get-name e) la)))
+     (list new eg ss (reverse ms) (reverse la) (cdr (assoc 0 (entget (vlax-vla-object->ename last))))
+           (vla-get-count (vla-get-documents acad))
+           (vl-catch-all-error-p (vl-catch-all-apply 'vla-open (list d2 \"~Anosuch.dxf\")))
+           (vl-catch-all-error-p (vl-catch-all-apply 'vla-get-fullname (list d2)))))"
+          directory directory directory))
+
+(test objectdbx-side-documents-as-measured
+  (let ((dir (format nil "~Aclal-dbx-test-~D/" (namestring (uiop:temporary-directory))
+                    (random 100000000 (make-random-state t)))))
+    (ensure-directories-exist dir)
+    (unwind-protect
+         (dolist (dialect '(:autocad-2022 :bricscad-v25))
+           (is (string-equal
+                "((\"\" 0 1) \"LINE\" nil ((\"AcDbLine\" \"DBXLAYER\")) (\"0\" \"DBXLAYER\") \"LINE\" 1 T T)"
+                (substitute #\Space #\Newline
+                            (%dialect-print dialect (%objectdbx-program dir))))
+               "~A" dialect))
+      (uiop:delete-directory-tree (pathname dir) :validate t :if-does-not-exist :ignore)))
+  ;; the ProgIDs: AutoCAD only its own release's, BricsCAD the bare name too
+  (is (string= "ERR" (%dialect-print :autocad-2022 "(progn (vl-load-com) (vla-getinterfaceobject (vlax-get-acad-object) \"ObjectDBX.AxDbDocument\"))")))
+  (is (string= "VLA-OBJECT" (%dialect-print :bricscad-v25 "(progn (vl-load-com) (type (vla-getinterfaceobject (vlax-get-acad-object) \"ObjectDBX.AxDbDocument\")))"))))
