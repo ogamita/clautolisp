@@ -1,0 +1,34 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: AutoCAD dialects -- markers of LEADER / TOLERANCE / HATCH, XRECORD with AcDbEntity, VENDORNAME
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: divergence-cat
+#+DEPENDS: -
+#+BRANCH: -
+
+Measured 2026-12-22 on AutoCAD 2022 (accoreconsole; VENDORNAME in the GUI
+too) against clautolisp 2.6.30 --dialect autocad-2022 --host cador. The
+BricsCAD V25 / V27 answers match --dialect bricscad-v27.
+
+| form                                          | AutoCAD 2022 | clautolisp |
+|-----------------------------------------------+--------------+------------|
+| entmakex LEADER without both 100 markers      | nil          | ename      |
+| entmakex TOLERANCE without both 100 markers   | nil          | ename      |
+| entmakex HATCH without both 100 markers       | nil          | ename      |
+| entmakex XRECORD with AcDbEntity + AcDbXrecord | nil         | ename      |
+| (getvar "VENDORNAME")                         | nil          | "Autodesk" |
+
+To do:
+1. drawing/source/entity-families.lisp has no family for LEADER
+   (AcDbLeader), TOLERANCE (AcDbFcf) and HATCH (AcDbHatch): register them
+   with :since-r13-p t (or keep their markers in a separate table, if a
+   family's required codes are not wanted).
+2. Under the AutoCAD dialects, refuse XRECORD data carrying
+   (100 . "AcDbEntity").
+3. VENDORNAME is not an AutoCAD system variable: nil under the AutoCAD
+   dialects. PROGRAM is "acad" there, as clautolisp says. Check first what
+   uses VENDORNAME to recognise the emulated product.
+4. Spec, ENTMOD, "Non-graphical objects": it says ENTMOD of an XRECORD
+   returns nil under the AutoCAD dialects. AutoCAD returns the list and
+   changes nothing, and so does clautolisp under autocad-2022: correct the
+   text, after checking what the clautolisp and strict dialects return.

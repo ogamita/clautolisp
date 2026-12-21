@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: vendor-probe-autocad-bricscad-divergences — real AutoCAD-vs-BricsCAD differences surfaced by the vendor probes
-#+STATUS: DEFERRED
+#+STATUS: DONE
 #+PRIORITY: P1
 #+TYPE: divergence-cat
 #+DEPENDS: -
@@ -333,3 +333,23 @@ Note 2026-10-06 (triage refresh): all three divergences are resolved in
 clautolisp; what remains -- the cadaptor forks (an external repository) and the
 selection re-verify, blocked on regenerating a clean empty.dwg on the Windows
 runner -- is not clautolisp work. DEFERRED until one of those moves.
+
+* CLOSED 2026-12-22
+
+Both residual items are settled:
+- selection re-verify: done 2026-08-14 (21/21 on both vendors, above);
+- cadaptor: portable wrappers for D1 and D3 written in the cadaptor
+  repository, with their tests and documentation, and run on AutoCAD 2022,
+  BricsCAD V25.2 fr and V27.1 en and clautolisp. Committing them there is
+  pjb's.
+
+Measured on the way (AutoCAD 2022 accoreconsole, BricsCAD V25 / V27):
+- D1: AutoCAD wants BOTH (100 . "AcDbEntity") and the type's marker, in any
+  order relative to the other groups, for ELLIPSE, LWPOLYLINE, RAY, XLINE,
+  MTEXT, SPLINE and also LEADER, TOLERANCE, HATCH; an XRECORD wants
+  (100 . "AcDbXrecord") and is refused with (100 . "AcDbEntity").
+- D3: AutoCAD's ENTMOD of an XRECORD RETURNS ITS LIST, as on success, and
+  changes nothing (not nil, as first noted above). DICTADD on a used key is
+  nil on both vendors; ENTMAKEX, DICTREMOVE, DICTADD, ENTDEL of the old
+  record replaces the entry on both.
+What clautolisp still does otherwise: entmake-markers-leader-hatch-vendorname.
