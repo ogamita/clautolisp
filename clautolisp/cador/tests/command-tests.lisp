@@ -1047,6 +1047,47 @@ default value DEFAULT at the origin). Returns nothing useful."
                           mock (clautolisp.autolisp-runtime:autolisp-ename-value ename)))))
             (is (not (null m)))))))))
 
+(test command-dimedit-edits-dimensions
+  ;; DIMEDIT on a horizontal DIMLINEAR (measurement 10): New overrides the text --
+  ;; both the group-1 value and the drawn MTEXT member; <> substitutes the measured
+  ;; value and "" restores it (recomputed from group 42, not read from the already
+  ;; overwritten member). Rotate sets the text rotation (group 53, radians); Oblique
+  ;; records the obliquing angle (group 52, radians -- the entget value; the
+  ;; extension-line slant geometry is deferred, see the issue). New / Rotate read
+  ;; their argument before the selection, Oblique after it.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+    (let* ((ename (clautolisp.autolisp-host:host-entlast mock))
+           (entity (clautolisp.cador::cador-find-entity-by-handle
+                    mock (clautolisp.autolisp-runtime:autolisp-ename-value ename)))
+           (meas0 (clautolisp.cador::%entity-group-value
+                   (clautolisp.cador::%dimension-mtext-member mock entity) 1)))
+      (flet ((d () (clautolisp.autolisp-host:host-entget mock ename))
+             (memstr () (clautolisp.cador::%entity-group-value
+                         (clautolisp.cador::%dimension-mtext-member mock entity) 1)))
+        ;; New <text>: override both the group-1 value and the drawn text
+        (clautolisp.autolisp-host:host-command
+         mock (list "._dimedit" "_New" "FOO" ename ""))
+        (is (string= "FOO" (autolisp-string-value (%ct-group (d) 1))))
+        (is (string= "FOO" (memstr)))
+        ;; New with <>: substitutes the measured value
+        (clautolisp.autolisp-host:host-command
+         mock (list "._dimedit" "_New" "A<>B" ename ""))
+        (is (string= (concatenate 'string "A" meas0 "B") (memstr)))
+        ;; New "": restores the measurement, recomputed (not the overwritten member)
+        (clautolisp.autolisp-host:host-command
+         mock (list "._dimedit" "_New" "" ename ""))
+        (is (string= meas0 (memstr)))
+        (is (string= "" (autolisp-string-value (%ct-group (d) 1))))
+        ;; Rotate 30: text rotation on group 53 (radians)
+        (clautolisp.autolisp-host:host-command
+         mock (list "._dimedit" "_Rotate" "30" ename ""))
+        (is (< (abs (- (%ct-group (d) 53) (/ pi 6))) 1d-9))
+        ;; Oblique 15: obliquing angle on group 52 (radians); selection THEN angle
+        (clautolisp.autolisp-host:host-command
+         mock (list "._dimedit" "_Oblique" ename "" "15"))
+        (is (< (abs (- (%ct-group (d) 52) (/ pi 12))) 1d-9))))))
+
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate
   ;; dimension adds ordinate dimensions on the SAME datum axis. Base: an X-datum

@@ -1341,6 +1341,134 @@ the text. The text keeps the side of the dimension line it is on."
              (when p (%move-dimension-text host entity (%xy p)))))))))
   tokens)
 
+(defun %substitute-substring (needle replacement string)
+  "STRING with every occurrence of the non-empty NEEDLE replaced by REPLACEMENT."
+  (if (or (null needle) (zerop (length needle)))
+      string
+      (with-output-to-string (o)
+        (loop with n = (length needle) with i = 0
+              for p = (search needle string :start2 i)
+              do (cond (p (write-string string o :start i :end p)
+                          (write-string replacement o)
+                          (setf i (+ p n)))
+                       (t (write-string string o :start i)
+                          (return)))))))
+
+(defun %dim-measurement-text (host entity)
+  "The measurement text DIMENSION ENTITY currently shows -- its MTEXT block member's
+string -- or \"\" when none. The fallback source of the measured value for a type
+%dimension-measurement-text does not recompute."
+  (let ((m (%dimension-mtext-member host entity)))
+    (or (and m (let ((s (%entity-group-value m 1))) (and (stringp s) s))) "")))
+
+(defun %dimension-measurement-text (host entity)
+  "Recompute DIMENSION ENTITY's measurement text from its stored measurement (group
+42) and type (group 70) -- the text to show for <> and to restore when a DIMEDIT New
+override is cleared, independent of any override currently on the MTEXT member.
+Linear / aligned / radius / diameter are recomputed; other types fall back to the
+member's current string."
+  (let* ((g42 (let ((v (%entity-group-value entity 42))) (if (realp v) v 0.0d0)))
+         (type (logand (or (%entity-group-value entity 70) 0) 7)))
+    (case type
+      ((0 1) (%dim-linear-text host g42))      ; linear / aligned
+      (4 (%dim-radial-text host g42 "R"))      ; radius
+      (3 (%dim-radial-text host g42 "%%c"))    ; diameter
+      (t (%dim-measurement-text host entity))))) ; angular / ordinate / arc: the member
+
+(defun %set-dimension-user-text (host entity text)
+  "DIMEDIT New: override DIMENSION ENTITY's measurement text with TEXT, where <>
+stands for the measured value and \"\" restores the measurement. Sets group 1 (the
+override) on the dimension and the MTEXT member's string (group 1)."
+  (let* ((meas (%dimension-measurement-text host entity))
+         (shown (if (or (null text) (string= text ""))
+                    meas
+                    (%substitute-substring "<>" meas text)))
+         (member (%dimension-mtext-member host entity)))
+    (%entity-set-group entity 1 (or text ""))
+    (when member (%entity-set-group member 1 shown))
+    entity))
+
+(defun %dimedit-home (host entity)
+  "DIMEDIT Home: return ENTITY's text to its default centred position (clearing the
+user-placed flag). Linear / aligned / rotated dimensions; others are left as-is."
+  (multiple-value-bind (dl1 dl2 mid u nrm) (%linear-dim-line-geometry entity)
+    (declare (ignore dl1 dl2 u))
+    (when mid
+      (%move-dimension-text
+       host entity
+       (%v+ mid (%v* (%dim-text-gap host) (%dim-text-side-normal entity nrm mid)))
+       :manual nil))))
+
+(defun %dimedit-rotate (host entity radians)
+  "DIMEDIT Rotate: set ENTITY's text rotation to RADIANS (0 restores horizontal),
+keeping the text position."
+  (%move-dimension-text
+   host entity (or (%dimension-defpoint entity 11) (list 0.0d0 0.0d0))
+   :manual (logtest (or (%entity-group-value entity 70) 0) 128)
+   :angle radians))
+
+(defun %take-dimensions (host tokens)
+  "Collect a selection of DIMENSION entities from the front of TOKENS (repeated
+picks), stopping at the first token that is not a dimension pick (an empty token is
+consumed as the end of the selection). (values LIST-OF-DIMENSIONS REMAINING)."
+  (let ((dims '()))
+    (loop
+      (when (null tokens) (return))
+      (when (and (stringp (first tokens)) (string= (first tokens) ""))
+        (setf tokens (rest tokens))              ; the terminating empty response
+        (return))
+      (multiple-value-bind (e pick rest) (%take-pick host tokens)
+        (declare (ignore pick))
+        (if (and e (eq (entity-handle-kind e) :dimension))
+            (progn (push e dims) (setf tokens rest))
+            (return))))
+    (values (nreverse dims) tokens)))
+
+(defun %cmd-dimedit (host tokens)
+  "DIMEDIT: edit existing dimensions. Home resets the text to its default position;
+New <text> overrides the measurement text (<> = the measured value, \"\" restores
+it); Rotate <angle-degrees> rotates the text; Oblique <angle-degrees> slants the
+extension lines by an obliquing angle. New / Rotate read their argument before the
+selection, Oblique after it (the vendor order); the selection is one or more
+dimension picks ended by an empty token.
+
+Home / New / Rotate reuse DIMTEDIT's text-mutation base. Oblique records the angle
+on group 52 (the entget value user code reads); the extension-line slant geometry
+in the anonymous block is deferred to the geometry batch with DIMJOGLINE / DIMBREAK
+(a vendor probe pins the exact slant) -- see deferred-dim-star-mutation-commands."
+  (let ((opt (first tokens)))
+    (unless opt (return-from %cmd-dimedit tokens))
+    (setf tokens (rest tokens))
+    (cond
+      ((%command-option-p opt "h" "home")
+       (multiple-value-bind (dims rest) (%take-dimensions host tokens)
+         (setf tokens rest)
+         (dolist (e dims) (%dimedit-home host e))))
+      ((%command-option-p opt "n" "new")
+       (let ((text (if (stringp (first tokens)) (pop tokens) "")))
+         (multiple-value-bind (dims rest) (%take-dimensions host tokens)
+           (setf tokens rest)
+           (dolist (e dims) (%set-dimension-user-text host e text)))))
+      ((%command-option-p opt "r" "rotate")
+       (let ((a (%command-token-number (first tokens))))
+         (when a (pop tokens))
+         (multiple-value-bind (dims rest) (%take-dimensions host tokens)
+           (setf tokens rest)
+           (when a (dolist (e dims) (%dimedit-rotate host e (* a (/ pi 180))))))))
+      ((%command-option-p opt "o" "oblique")
+       (multiple-value-bind (dims rest) (%take-dimensions host tokens)
+         (setf tokens rest)
+         ;;; SPEC-UNCERTAIN: Oblique records the obliquing angle on group 52 (the
+         ;;; entget value), but the extension-line slant in the drawn block is not
+         ;;; yet applied, and the exact vendor slant geometry is unprobed. Grouped
+         ;;; with DIMJOGLINE / DIMBREAK in deferred-dim-star-mutation-commands.
+         (let ((a (%command-token-number (first tokens))))
+           (when a (pop tokens))
+           (dolist (e dims)
+             (%entity-set-group e 52 (coerce (if a (* a (/ pi 180)) 0.0d0)
+                                             'double-float))))))))
+  tokens)
+
 (define-cador-command "DIMLINEAR"   '%cmd-dimlinear)
 (define-cador-command "DIMALIGNED"  '%cmd-dimaligned)
 (define-cador-command "DIMRADIUS"   '%cmd-dimradius)
@@ -1353,6 +1481,7 @@ the text. The text keeps the side of the dimension line it is on."
 (define-cador-command "DIMCONTINUE" '%cmd-dimcontinue)
 (define-cador-command "DIMBASELINE" '%cmd-dimbaseline)
 (define-cador-command "DIMTEDIT"    '%cmd-dimtedit)
+(define-cador-command "DIMEDIT"     '%cmd-dimedit)
 (define-cador-command '("DIMSTYLE" "-DIMSTYLE") '%cmd-dimstyle)
 (define-cador-command "LEADER"      '%cmd-leader)
 (define-cador-command "QLEADER"     '%cmd-qleader)

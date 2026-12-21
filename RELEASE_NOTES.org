@@ -3949,3 +3949,12 @@ Left / Right / Center / Home recompute the text position along the dimension lin
 (any dimension type) and marks it user-placed; Home returns it to the centred
 default; Angle rotates the text. This is the first of the DIM* text/geometry
 mutation commands.
+
+* clautolisp 2.5.181: DIMEDIT edits dimension text
+The =DIMEDIT= command now works: select one or more dimensions, then Home (reset the
+text to its default position), New (override the measurement text -- =<>= stands for
+the measured value, an empty string restores it), Rotate (rotate the text), or
+Oblique (set the obliquing angle). Home / New / Rotate reuse DIMTEDIT's text base.
+Oblique records the angle on the dimension (group 52, the value =(cdr (assoc 52 ...))=
+reports); applying the angle to the drawn extension-line geometry is deferred to the
+later geometry-mutation commands (DIMJOGLINE / DIMBREAK).

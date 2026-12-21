@@ -103,8 +103,24 @@ series from a selection set" half can land here.
   BricsCAD when a CAD slot is free; once measured, replace the SPEC-UNCERTAIN marker
   in =%move-dimension-text= with the vendor cite.
 
+- *DIMEDIT* -- clautolisp 2.5.181. Select one or more dimensions; Home (reset the
+  text to the default position, via =%dimedit-home=), New (override the measurement
+  text, group 1 + the MTEXT member; =<>= = the measured value recomputed from group
+  42 by =%dimension-measurement-text=, "" restores it; via =%set-dimension-user-text=
+  / =%substitute-substring=), Rotate (text rotation, group 53, via =%dimedit-rotate=),
+  Oblique (the obliquing angle on group 52). Multi-selection via =%take-dimensions=.
+  Test =command-dimedit-edits-dimensions=. Probe
+  =probes/sources/probe-dimedit.lsp= (manifest-wired).
+  *Oblique is DATA-only for now*: it records the angle on group 52 (what entget /
+  user code reads), but does NOT yet slant the drawn extension-line members in the
+  anonymous block -- that geometry (and its exact vendor form) is deferred to the
+  geometry batch below, marked SPEC-UNCERTAIN at the Oblique branch of =%cmd-dimedit=.
+
 ** Remaining
 
-DIMEDIT (next -- same select+mutate base), then DIMJOGLINE / DIMSPACE / DIMBREAK /
-DIMINSPECT one at a time (each its own probe), then the QDIM batch subset; DIM and
-QDIM interactive halves stay deferred to the cadgui pick loop.
+The geometry-mutation batch, one at a time (each its own vendor probe): the DIMEDIT
+*Oblique extension-line slant* (promote it from data-only), then *DIMJOGLINE* (jog on
+a linear dimension line), *DIMSPACE* (equalise spacing of selected parallel dims),
+*DIMBREAK* (break lines at crossings), *DIMINSPECT* (inspection frame + label). Then
+the *QDIM* non-interactive "Continuous series from a selection set" batch half. DIM
+and QDIM interactive halves stay deferred to the cadgui pick loop.

@@ -80,6 +80,9 @@ probe-dimdefpoints.lsp        cad-probe-run-dimdefpoints-probes
 # DIMTEDIT's effect on a dimension's entget (group 11 text midpoint, group-70
 # user-placed-text flag bit 128, which group / unit holds the Angle text rotation).
 probe-dimtedit.lsp            cad-probe-run-dimtedit-probes
+# DIMEDIT's effect on a dimension's entget (New -> group 1 override; Rotate -> text
+# rotation group / unit; Oblique -> group 52 obliquing angle value / unit).
+probe-dimedit.lsp             cad-probe-run-dimedit-probes
 # Drives real commands (LINE/CIRCLE/...) to capture LASTPROMPT; keep near the
 # end, before the documents suite.
 probe-command-prompts.lsp     cad-probe-run-command-prompts-probes
