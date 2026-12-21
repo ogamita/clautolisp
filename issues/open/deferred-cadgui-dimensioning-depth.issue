@@ -144,9 +144,20 @@ Tests: =command-dimcontinue-undo-erases-the-last-segment=,
   [[deferred-cadgui-dimension-associativity]].
 - Item 8, *ACAD_TABLE and FIELD* -> [[deferred-acad-table-and-field]].
 
+** Item 4 (DIMSTYLE command) spun out
+
+- Item 4, *a real DIMSTYLE command + per-style overrides* ->
+  [[deferred-dimstyle-command]]. It is not a quick increment: a dimension style
+  is the ~80 DIM* variables, and the clean place to store them (the =:dimstyle=
+  record's data under proper DXF group codes) needs a DIM-var -> group-code
+  table, because =%table-record-entget-view= appends every data pair to the
+  entget view through =pure-data->al-view= (integer codes only) -- so values
+  cannot be stashed under string keys. The new issue records the design.
+
 ** Remaining in THIS issue
 
-Item 2 (angular/ordinate continue+baseline), the item-3 tail above, and items
-4-6 (DIMSTYLE command + per-style overrides; dimension defpoint completeness;
-the remaining DIM* commands
+Item 2 (angular/ordinate continue+baseline), the item-3 tail above (non-decimal
+DIMLUNIT / angular DIMAUNIT text, gated on the rtos/angtos formatter extraction
+into autolisp-runtime), item 5 (dimension defpoint completeness), and item 6
+(the remaining DIM* commands
 DIMARC/DIMJOGGED/DIM/QDIM/DIMEDIT/DIMTEDIT/DIMSPACE/DIMBREAK/...).

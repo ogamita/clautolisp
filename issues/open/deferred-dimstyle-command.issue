@@ -1,0 +1,73 @@
+#+TITLE: A real DIMSTYLE command -- Save / Restore / overrides
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: deferred-cadgui-dimensioning-depth
+#+BRANCH: (unscheduled)
+
+* Context
+
+Spun out of [[deferred-cadgui-dimensioning-depth]] item 4. DIMSTYLE is today
+only the =DIMSTYLE= system variable (a string naming the current style) plus a
+bare =:dimstyle= symbol-table record that carries no settings. There is no
+DIMSTYLE *command*: the user cannot Save the current dimension variables into a
+named style, Restore one, or see a style's values.
+
+AutoCAD / BricsCAD DIMSTYLE (and the =-DIMSTYLE= command-line form) offer:
+Save, Restore, STatus, Variables, Apply, =?= (list), and ANNOTATIVE. The two
+that matter first are *Save* (write the current DIM* variable values into a
+named style) and *Restore* (load a named style's values back into the DIM*
+variables and set the DIMSTYLE sysvar).
+
+* The storage-design decision (why this is not a one-liner)
+
+A dimension style's value set is the ~80 DIM* system variables (every =DIM*=
+sysvar except =DIMSTYLE= itself). Save has to put those values somewhere keyed
+by style name; Restore reads them back.
+
+Storing them in the =:dimstyle= symbol-table record's =data= alist is the
+obvious place, BUT =%table-record-entget-view= (=entity-api.lisp=) lays out the
+record's data by DXF group code and *appends every remaining pair* to the
+entget view, then formats it through =pure-data->al-view= -- which expects
+integer DXF codes. So the values cannot be stashed under string keys (the var
+names) or synthetic codes without corrupting =(entget <dimstyle-ename>)= and
+=tblsearch= output. Two clean options:
+
+1. *Proper DXF group codes (the real form).* A real DXF DIMSTYLE record stores
+   each DIM* var under its documented DXF group code (DIMSCALE 40 / 140,
+   DIMASZ 41, DIMTXT 140?, DIMCLRD 176, ...). Build the DIM-var <-> group-code
+   table once (it is the inverse of what a DXF reader already needs), and Save /
+   Restore become a straight pair over that table; the record then also reads /
+   writes faithfully to DXF. This is the right long-term form; the cost is the
+   ~80-entry table (sourced from the DXF group-code reference, cross-checked
+   against the sysvar catalogue).
+2. *Separate per-style storage.* Keep a drawing-level hash (style name -> alist
+   of var -> value) outside the table record, so the DXF record stays clean.
+   Lighter, but it diverges from how AutoCAD actually stores a dimstyle and does
+   not round-trip through DXF.
+
+Prefer (1). It is more work but it is the form that also fixes dimstyle DXF
+fidelity, and it avoids a second source of truth.
+
+* Plan
+
+1. Build the DIM-var -> DXF-group-code table (option 1). Put it where the DXF
+   reader / writer can share it.
+2. =%cmd-dimstyle= (=command-dimension.lisp=), registered ("DIMSTYLE"
+   "-DIMSTYLE"):
+   - =Save NAME=: write each DIM* sysvar's current value into the =:dimstyle=
+     record NAME (create or update) under its group code; set DIMSTYLE = NAME.
+   - =Restore NAME=: if the record exists, copy its stored values back into the
+     DIM* sysvars and set DIMSTYLE = NAME.
+   - =?= / STatus: list style names / the current values (headless text).
+3. Per-style overrides (the "+ overrides" half of item 4) can follow once Save /
+   Restore exist: a dimension entity records the style it was drawn with plus
+   the vars that differed at draw time.
+4. Tests: Save the current vars into "MY", change a var, Restore "MY" and assert
+   the var came back and DIMSTYLE = "MY"; a round-trip through entget shows the
+   values under their DXF codes. RELEASE_NOTES entry (shipped, =(command
+   "DIMSTYLE" ...)=).
+
+Note: RENAME / PURGE already handle the =:dimstyle= table generically (a
+dimstyle is one of their four kinds), so a saved style renames and purges with
+no extra work.
