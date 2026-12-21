@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.26 / alfe 2.6.26 /
-read-autolisp 2.6.26). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.27 / alfe 2.6.27 /
+read-autolisp 2.6.27). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -473,6 +473,9 @@ earlier failure after writing a log line), and an error caught by
 =vl-catch-all-apply= sets none. =tblsearch= resets it under AutoCAD, found
 or not; =tblnext= and =regapp= reset it. The clautolisp dialect is
 unchanged.
+2.6.27: a VPORT record's =entget= shows its 348, the VISUALSTYLE
+"2dWireframe" of the =ACAD_VISUALSTYLE= dictionary, after its 146, as
+AutoCAD 2022 and BricsCAD do.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

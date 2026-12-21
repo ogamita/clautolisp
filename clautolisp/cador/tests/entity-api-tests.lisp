@@ -669,7 +669,8 @@ V27.1 en_US, tr-probe, 2026-12-14; entmake-symbol-table-records.issue)."
 (test bricscad-vport-and-dimstyle-record-views
   "BricsCAD V25 / V27 (tr2-probe / tr3-probe, 2026-12-14): a new VPORT gets
 fixed values (not the *Active view), 40 x 41 = 17.7567...; a VPORT's ENTGET
-shows 10 .. 15 in 3D, 281 after 78 and 60 61 292 282 141 142 63 last, its
+shows 10 .. 15 in 3D, 281 after 78, 348 (the VISUALSTYLE 2dWireframe) and
+60 61 292 282 141 142 63 last, its
 TBLSEARCH the whole set in 2D (the *Active's too); a DIMSTYLE's ENTGET shows
 its handle as 105 and a (5 . \"\") after its 4."
   (let ((mock (make-cador))
@@ -694,8 +695,12 @@ its handle as 105 and a (5 . \"\") after its 4."
            (let ((view (host-entget mock (host-tblobjname mock "VPORT" "TRVP3"))))
              (is (equal '(10.4299065420561d0 4.5d0 0d0) (%tr-value view 12)))
              (is (equal '(70 10 11 12 13 14 15 16 17 40 41 42 43 44 50 51 71 72 73 74 75
-                          76 77 78 281 65 110 111 112 79 146 60 61 292 282 141 142 63)
-                        (%tr-codes view))))
+                          76 77 78 281 65 110 111 112 79 146 348 60 61 292 282 141 142 63)
+                        (%tr-codes view)))
+             ;; its 348: the VISUALSTYLE 2dWireframe (tr2-probe, both products)
+             (let ((style (host-entget mock (%tr-value view 348))))
+               (is (equal "VISUALSTYLE" (%tr-value style 0)))
+               (is (equal "2dWireframe" (%tr-value style 2)))))
            ;; the *Active: TBLSEARCH shows its whole set
            (let ((codes (%tr-codes (host-tblsearch mock "VPORT" "*Active"))))
              (is (equal '(70 10 11 12 13 14 15 16 17 40) (subseq codes 0 10)) "~S" codes)
@@ -712,7 +717,7 @@ its handle as 105 and a (5 . \"\") after its 4."
 (test autocad-table-record-defaults-and-views
   "AutoCAD 2022 (accoreconsole fr, trm-probe / trm2-probe, 2026-12-21): a new
 STYLE's 40 is 0.0; a new VPORT's 14 (1 1), 15 (0 0), 41 0.0, 74 1, its ENTGET
-in 3D ending 60 61 292 282 141 142 63 421; a VIEW's 40 9.0 and 41 15.8893,
+in 3D ending 348 60 61 292 282 141 142 63 421; a VIEW's 40 9.0 and 41 15.8893,
 its TBLSEARCH with 110 111 112 79 146 after 72; a UCS's 146 a real; a
 DIMSTYLE's ENTGET its 2 70, the groups not its defaults by code, its text
 style's 340; a VPORT may repeat a name, the first staying."
@@ -741,8 +746,8 @@ style's 340; a VPORT may repeat a name, the first staying."
                (is (eql 1 (%tr-value found 74))))
              (let ((view (host-entget mock (host-tblobjname mock "VPORT" "TMVP"))))
                (is (equal '(1d0 0d0 0d0) (%tr-value view 12)))
-               (is (equal '(78 281 65 110 111 112 79 146 60 61 292 282 141 142 63 421)
-                          (last (%tr-codes view) 16))
+               (is (equal '(78 281 65 110 111 112 79 146 348 60 61 292 282 141 142 63 421)
+                          (last (%tr-codes view) 17))
                    "~S" (%tr-codes view))
                (is (eql 1 (%tr-value view 292)))
                (is (eql 250 (%tr-value view 63))))
