@@ -943,6 +943,28 @@ default value DEFAULT at the origin). Returns nothing useful."
     (is (string= "45%%d deg"
                  (clautolisp.cador::%dim-angular-text mock (/ pi 4))))))
 
+(test dim-radial-text-honours-dimlunit-and-dimzin
+  ;; %dim-radial-text keeps the R / %%c (diameter) prefix but routes the number
+  ;; through %dim-linear-value-text, so a radius reads in the drawing's linear
+  ;; units and honours DIMZIN zero suppression -- like a linear dimension. At the
+  ;; default DIMZIN 0 the text is unchanged (R5.0000); DIMZIN 8 drops the trailing
+  ;; zeros (R5), and architectural DIMLUNIT reaches the radial text too.
+  (let ((mock (make-cador)))
+    (flet ((rad (prefix meas) (clautolisp.cador::%dim-radial-text mock meas prefix)))
+      (setf (sysvar-cell-value (cador-sysvar mock "DIMLUNIT")) 2)
+      (setf (sysvar-cell-value (cador-sysvar mock "DIMDEC")) 4)
+      (setf (sysvar-cell-value (cador-sysvar mock "DIMZIN")) 0)
+      (is (string= "R5.0000"  (rad "R" 5.0d0)))         ; default: unchanged
+      (is (string= "%%c10.0000" (rad "%%c" 10.0d0)))
+      (setf (sysvar-cell-value (cador-sysvar mock "DIMZIN")) 8)
+      (is (string= "R5"       (rad "R" 5.0d0)))          ; DIMZIN 8 drops zeros
+      (is (string= "%%c10"    (rad "%%c" 10.0d0)))
+      ;; architectural DIMLUNIT reaches radial text (17.5 inches = 1'-5 1/2")
+      (setf (sysvar-cell-value (cador-sysvar mock "DIMLUNIT")) 4)
+      (setf (sysvar-cell-value (cador-sysvar mock "DIMDEC")) 2)
+      (setf (sysvar-cell-value (cador-sysvar mock "DIMZIN")) 0)
+      (is (string= "R1'-5 1/2\"" (rad "R" 17.5d0))))))
+
 (test command-dimlinear-text-honours-dimpost-and-dimzin
   ;; A DIMLINEAR measuring 10 with DIMZIN 8 (drop trailing zeros) and DIMPOST
   ;; "<> mm": the MTEXT member of the dimension's *D block reads "10 mm", not the

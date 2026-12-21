@@ -3818,3 +3818,12 @@ result -- the same formatters =angtos= uses, so an angular dimension reads like
 =(angtos angle DIMAUNIT DIMADEC)=. Surveyor units (mode 4) fall back to decimal
 degrees for now (the bearing form needs locale/dialect plumbing); see
 =deferred-cadgui-dimensioning-depth=.
+
+* clautolisp 2.5.169: radial / diameter dimension text honours DIMLUNIT and DIMZIN
+=DIMRADIUS= and =DIMDIAMETER= text keep their automatic =R= / diameter (=%%c=)
+prefix but now format the number through the DIMLUNIT-mode formatter with
+=DIMDEC= and =DIMZIN= -- so a radius reads in the drawing's linear units and
+drops trailing zeros, like a linear dimension (=R5= under =DIMZIN= 8,
+=R1'-5 1/2"= under architectural =DIMLUNIT=). At the default =DIMZIN= 0 the text
+is unchanged. Whether =DIMPOST= wraps inside or outside the =R= / diameter
+prefix is left for a vendor probe (see =deferred-cadgui-dimensioning-depth=).

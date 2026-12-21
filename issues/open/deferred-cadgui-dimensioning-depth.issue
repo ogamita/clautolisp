@@ -147,11 +147,22 @@ reads like =(angtos angle DIMAUNIT DIMADEC)=. Tests
 bearing form (=%angtos-surveyor= / =%angtos-west-letter=) is product-language
 and dialect dependent (=%edtime-language=, =%bricscad-product-dialect-p=) and
 lives in builtins-core, out of cador's reach; it falls back to decimal degrees
-until that plumbing is shared. DIMPOST/DIMZIN on the radial / diametric text
-(they carry their own R / diameter prefixes). And feet-inches DIMZIN (the
-%FEET-AND-INCHES code is in place via the architectural/engineering formatters;
-what remains is applying the DIMZIN feet/inch code consistently to the dimension
-builder's own assembly).
+until that plumbing is shared.
+
+*Item 3 tail -- radial / diametric DIMLUNIT + DIMZIN DONE (clautolisp 2.5.169).*
+=%dim-radial-text= (=command-dimension.lisp=) keeps the automatic R / %%c
+(diameter) prefix but routes the number through =%dim-linear-value-text=, so
+DIMRADIUS / DIMDIAMETER text follows DIMLUNIT with DIMDEC and DIMZIN -- a radius
+reads in the drawing's linear units and drops trailing zeros, like a linear
+dimension. Test =dim-radial-text-honours-dimlunit-and-dimzin= (115770 checks
+green). RELEASE_NOTES entry. *Still open on radial/diametric:* DIMPOST -- where
+the automatic R / diameter prefix sits relative to a DIMPOST carrying its own
+prefix is unsettled without a vendor probe (SPEC-UNCERTAIN marker in
+=%dim-radial-text=), so DIMPOST is not applied to radial/diametric text yet.
+
+And feet-inches DIMZIN (the %FEET-AND-INCHES code is in place via the
+architectural/engineering formatters; what remains is applying the DIMZIN
+feet/inch code consistently to the dimension builder's own assembly).
 
 ** clautolisp 2.5.165 -- item 1, DIMCONTINUE/DIMBASELINE Select + Undo DONE
 

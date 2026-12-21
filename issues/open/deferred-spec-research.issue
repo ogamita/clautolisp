@@ -293,3 +293,16 @@ and both references document NIL. clautolisp reproduces the error under every
 LISPSYS 1 and 2: if one of them accepts NIL, gate the error on the dialect's
 version. Also probe write-line / write-char with a NIL file on AutoCAD (BricsCAD
 V26 accepts both; AutoCAD unmeasured -- pfenny went offline mid-probe).
+
+* Radial / diameter dimension text: DIMPOST vs the automatic R / diameter prefix
+(opened 2.5.169, marker in cador %dim-radial-text) A radius dimension text
+carries an automatic =R= prefix, a diameter the diameter glyph (=%%c=).
+clautolisp now formats the number through DIMLUNIT / DIMDEC / DIMZIN (certain,
+like a linear dimension) but does NOT apply DIMPOST to radial / diametric text,
+because the prefix / DIMPOST ordering is unknown. With DIMPOST "[<>]" on a
+radius of 12.5, does AutoCAD / BricsCAD produce "R[12.5]" (R outside, DIMPOST
+wrapping only the number) or "[R12.5]" (DIMPOST wrapping the whole prefixed
+text)? And with a plain suffix DIMPOST "mm": "R12.5mm" (expected) -- confirm.
+Probe DIMRADIUS / DIMDIAMETER with DIMPOST set to a "<>"-substitution form, a
+prefix-and-suffix form, and a plain suffix, on both vendors; then wire DIMPOST
+into %dim-radial-text per the result.

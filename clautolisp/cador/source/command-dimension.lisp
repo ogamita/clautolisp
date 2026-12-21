@@ -172,6 +172,19 @@ DIMAUNIT-mode value (%dim-angular-value-text) with the DIMAPOST prefix/suffix
 applied. The angular companion of %dim-linear-text."
   (%dim-apply-dimpost (%dim-angular-value-text host radians) (%dim-apost host)))
 
+(defun %dim-radial-text (host measurement prefix)
+  "The display text for a radial / diametric MEASUREMENT: PREFIX (\"R\" for a
+radius, the %%c diameter glyph for a diameter) before the DIMLUNIT-mode value
+(with DIMDEC and DIMZIN, via %dim-linear-value-text) -- so a radius reads in the
+drawing's linear units and honours zero suppression, like a linear dimension.
+DIMPOST is deliberately NOT applied here:"
+  ;;; SPEC-UNCERTAIN: where the automatic R / diameter prefix sits relative to a
+  ;;; DIMPOST that carries its own prefix (DIMPOST "[<>]" -> "R[12.5]" or
+  ;;; "[R12.5]"?) is not settled without a vendor probe; DIMLUNIT + DIMZIN on the
+  ;;; number are certain, the prefix/DIMPOST ordering is not. See
+  ;;; deferred-cadgui-dimensioning-depth / deferred-spec-research.
+  (concatenate 'string prefix (%dim-linear-value-text host measurement)))
+
 ;;; --- geometry primitives, as DXF alists owned by the dimension block --------
 
 (defun %dim-line-member (a b layer)
@@ -408,7 +421,7 @@ ename, or NIL when ENTITY is not a circle/arc."
               (push (%dim-arrowhead-member host p2 (%v* -1.0d0 u) layer) members)
               (push (%dim-line-member p1 leader layer) members)        ; short leader to text
               (push (%dim-text-member host tpos
-                                      (format nil "%%c~A" (%dim-format host (* 2.0d0 radius)))
+                                      (%dim-radial-text host (* 2.0d0 radius) "%%c")
                                       layer)
                     members)
               (let ((block (%make-dimension-block host (nreverse members))))
@@ -418,7 +431,7 @@ ename, or NIL when ENTITY is not a circle/arc."
               (push (%dim-line-member p1 leader layer) members)        ; the radial leader
               (push (%dim-arrowhead-member host p1 (%vunit (%v- p1 leader)) layer) members)
               (push (%dim-text-member host tpos
-                                      (format nil "R~A" (%dim-format host radius))
+                                      (%dim-radial-text host radius "R")
                                       layer)
                     members)
               (let ((block (%make-dimension-block host (nreverse members))))
