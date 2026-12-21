@@ -3873,3 +3873,20 @@ pointer codes 340-347, so =(entget)= of the dimension-style record shows them as
 enames (the vendor contract), and Restore resolves the handle back to the name.
 A saved style now remembers its text style, arrowheads and linetypes. This was
 the follow-up left open at 2.5.170.
+
+* clautolisp 2.5.174: dimensions carry their DXF definition points
+Every dimension type now records its definition points in the form the Autodesk
+DXF DIMENSION reference specifies, so =(entget)= of a dimension (and a future
+DXF/DWG export) reads back faithfully: a radius dimension carries its centre
+(group 10) and the point on the arc (15); a diameter its two diameter ends
+(10 / 15); a 3-point angular dimension the dimension-arc location (10), the two
+ray endpoints (13 / 14) and the vertex (15); an ordinate dimension the UCS origin
+(10), the feature location (13) and the leader endpoint (14); linear and aligned
+dimensions their two extension-line origins (13 / 14), as before. Three builders
+that previously stored the wrong point in group 10 (angular the vertex, ordinate
+the feature, diameter the centre) were corrected. The =DIMCONTINUE= / =DIMBASELINE=
+chain base is now selected by dimension type, so the angular and ordinate
+dimensions that now also carry 13 / 14 are never mistaken for a linear chain base.
+The rotated-dimension rotation / oblique angle groups (50 / 52) and the DIMARC /
+DIMJOGGED subclass-specific points still need a vendor probe and are tracked in
+=deferred-dimension-defpoint-angles-and-arc=.

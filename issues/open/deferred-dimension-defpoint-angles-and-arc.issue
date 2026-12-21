@@ -1,0 +1,70 @@
+#+TITLE: Dimension definition points: rotated-dimension angles and the Arc / RadialDimensionLarge layout
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: deferred-cadgui-dimensioning-depth
+#+BRANCH: (unscheduled)
+
+* Context
+
+Essaime de deferred-cadgui-dimensioning-depth item 5 (dimension entity defpoint
+completeness). The POINT definition groups were done in clautolisp 2.5.174 for
+the dimension types the public Autodesk DXF DIMENSION reference documents:
+
+- linear / aligned (AcDbRotatedDimension / AcDbAlignedDimension): 13 / 14 the two
+  extension-line origins (already carried; migrated onto the generalised
+  %make-dimension-entity EXTRA mechanism);
+- radius (AcDbRadialDimension): 10 the centre, 15 the point on the arc;
+- diameter (AcDbDiametricDimension): 10 the point opposite the first, 15 the
+  first point on the circle;
+- 3-point angular (AcDb3PointAngularDimension): 10 the dimension-arc location,
+  13 / 14 the ray endpoints, 15 the angle vertex;
+- ordinate (AcDbOrdinateDimension): 10 the UCS origin, 13 the feature location,
+  14 the leader endpoint.
+
+Test command-dimensions-carry-their-dxf-definition-points pins all of these;
+command-dimcontinue-skips-a-non-linear-base-dimension guards the change that the
+chain base is now chosen by group-70 type, not by the mere presence of 13 / 14
+(angular / ordinate now carry 13 / 14 too) -- %dimension-linear-base-p.
+
+* Deferred (each needs a vendor probe before it can be done faithfully)
+
+These were left behind because guessing the value would be exactly the silent
+divergence the project forbids; they carry ;;; SPEC-UNCERTAIN: markers in
+clautolisp/cador/source/command-dimension.lisp.
+
+1. *Rotated-dimension angle groups 50 and 52.* The Autodesk DXF reference says an
+   AcDbRotatedDimension carries group 50 ("Angle of rotated, horizontal, or
+   vertical dimensions") and an optional group 52 (oblique; 50 + 52 is the
+   extension-line angle). Two things need measuring on a vendor before we store
+   them, because getting either wrong corrupts the value:
+   - *Units in entget.* Does (cdr (assoc 50 (entget dim))) come back in DEGREES
+     (the DXF file encoding) or RADIANS (the usual AutoLISP APP encoding for
+     angle groups)? Probe: author a rotated DIMLINEAR, entget it, read 50.
+   - *Value for horizontal vs vertical DIMLINEAR.* Is group 50 written 0 for a
+     horizontal dimension and pi/2 (or 90) for a vertical one, or is it 0 for
+     both with the direction inferred from the geometry? Probe: author a
+     horizontal and a vertical DIMLINEAR, compare their group 50.
+   Once measured: store 50 (= the dimension-line angle from the builder's ux/uy)
+   and 52 (= 0 unless an oblique option is given) in the correct unit, on type-0
+   (rotated) dimensions only -- aligned (type 1) has no 50/52.
+
+2. *AcDbArcDimension definition points (DIMARC).* The arc-length dimension's own
+   groups -- the two arc endpoints, the centre, and the arc-symbol point -- are
+   NOT in the public DXF DIMENSION tables (AcDbArcDimension is an R2007+
+   subclass). Only group 10 (the centre, here) is stored. Probe: author a DIMARC
+   on a vendor, DXFOUT, read which groups (13 / 14 / 15 / 16 / 40 / ...) carry
+   which point.
+
+3. *AcDbRadialDimensionLarge definition points (DIMJOGGED).* Likewise the jogged
+   radius dimension adds its own groups -- the centre override, the jog point,
+   the chord point -- absent from the public DXF tables. Only group 10 (the
+   centre) is stored. Probe: author a DIMJOGGED, DXFOUT, read the layout.
+
+* Resolution path
+
+A single vendor-probe pass (AutoCAD 2022 on pfenny and/or BricsCAD on thalassa,
+under the CAD slot lock) that authors one of each dimension type, runs DXFOUT,
+and reads back the raw group codes settles all three at once. Then store the
+measured groups, replace each SPEC-UNCERTAIN marker with a ;; Vendor: cite, add
+assertions to command-dimensions-carry-their-dxf-definition-points, and close.

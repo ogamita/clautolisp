@@ -264,15 +264,27 @@ coordinates, and return its name."
 ;;; --- the DIMENSION entity ---------------------------------------------------
 
 (defun %make-dimension-entity (host block-name defpoint textpos type subclass
-                               measurement user-text &optional ext1 ext2)
-  "Create the DIMENSION entity referencing BLOCK-NAME. DEFPOINT is group 10, the
-dimension-line definition point; TEXTPOS group 11, the text midpoint; TYPE the
-group-70 base type (0 linear/rotated, 1 aligned, 3 diameter, 4 radius) -- the +32
-block-reference bit is added here. SUBCLASS is the AcDb*Dimension subclass marker
-string. MEASUREMENT goes to group 42, USER-TEXT (or \"\") to group 1. EXT1/EXT2,
-when supplied (linear and aligned dimensions), are the two extension-line
-definition points, stored as DXF groups 13 and 14 -- the vendor contract, and
-what DIMCONTINUE / DIMBASELINE read to extend a chain."
+                               measurement user-text &optional (extra '()))
+  "Create the DIMENSION entity referencing BLOCK-NAME. DEFPOINT is group 10 (its
+meaning is per-subtype: the dimension-line location for linear / aligned, the
+centre for a radius, the point opposite the first for a diameter, the dimension-
+arc location for a 3-point angular, the UCS origin for an ordinate -- the
+Autodesk DXF DIMENSION contract). TEXTPOS is group 11, the text midpoint. TYPE is
+the group-70 base type (0 linear/rotated, 1 aligned, 2 angular-2-line, 3 diameter,
+4 radius, 5 angular-3-point/arc, 6 ordinate) -- the +32 block-reference bit is
+added here. SUBCLASS is the AcDb*Dimension subclass marker string. MEASUREMENT
+goes to group 42, USER-TEXT (or \"\") to group 1.
+
+EXTRA is a list of (CODE . 2D-POINT) additional WCS definition points, appended as
+(CODE x y 0.0): the per-subtype definition points the DXF form carries besides 10
+and 11 -- 13/14 the extension-line / ray origins (linear, aligned, angular,
+ordinate), 15 the point on the curve (radius / diameter) or the angle vertex
+(3-point angular). 13/14 on a linear/aligned dimension are what DIMCONTINUE /
+DIMBASELINE read to extend a chain (the chain base is selected by group-70 type,
+not merely by carrying 13/14, so angular / ordinate dimensions that also carry
+13/14 are not mistaken for a linear base). The rotated-dimension angle groups
+(50 rotation / 52 oblique) and the AcDbArcDimension / AcDbRadialDimensionLarge
+definition points are deferred -- see deferred-dimension-defpoint-angles-and-arc."
   (%command-entity
    host
    (append
@@ -288,8 +300,9 @@ what DIMCONTINUE / DIMBASELINE read to extend a chain."
           (cons 42 (coerce measurement 'double-float))
           (cons 100 "AcDbDimension")
           (cons 100 subclass))
-    (when ext1 (list (cons 13 (list (first ext1) (second ext1) 0.0d0))))
-    (when ext2 (list (cons 14 (list (first ext2) (second ext2) 0.0d0)))))))
+    (loop for (code . pt) in extra
+          when pt
+            collect (cons code (list (first pt) (second pt) 0.0d0))))))
 
 ;;; --- linear / aligned dimension geometry ------------------------------------
 
@@ -367,10 +380,16 @@ dim). An aligned dimension's line is parallel to P1-P2 through P3."
                  (text (%dim-linear-text host measurement)))
             (push (%dim-text-member host tpos text layer) members)
             (let ((block (%make-dimension-block host (nreverse members))))
+              ;;; SPEC-UNCERTAIN: a rotated/linear dimension also carries the
+              ;;; rotation group 50 and optional oblique group 52; their exact
+              ;;; entget units (degrees vs radians) and whether 50 is written as 0
+              ;;; for a horizontal vs pi/2 for a vertical DIMLINEAR need a vendor
+              ;;; probe -- deferred-dimension-defpoint-angles-and-arc.
               (%make-dimension-entity host block mid tpos (if aligned-p 1 0)
                                       (if aligned-p "AcDbAlignedDimension"
                                           "AcDbRotatedDimension")
-                                      measurement "" a1 a2))))))))
+                                      measurement ""
+                                      (list (cons 13 a1) (cons 14 a2))))))))))
 
 (defun %cmd-dimlinear (host tokens)
   "DIMLINEAR: first extension-line origin, second extension-line origin, then the
@@ -437,8 +456,11 @@ ename, or NIL when ENTITY is not a circle/arc."
                                       layer)
                     members)
               (let ((block (%make-dimension-block host (nreverse members))))
-                (%make-dimension-entity host block center tpos 3
-                                        "AcDbDiametricDimension" (* 2.0d0 radius) "")))
+                ;; DXF diametric: group 10 is the point opposite the first (p2),
+                ;; group 15 the first point on the circle (p1).
+                (%make-dimension-entity host block p2 tpos 3
+                                        "AcDbDiametricDimension" (* 2.0d0 radius) ""
+                                        (list (cons 15 p1)))))
             (progn
               (push (%dim-line-member p1 leader layer) members)        ; the radial leader
               (push (%dim-arrowhead-member host p1 (%vunit (%v- p1 leader)) layer) members)
@@ -447,8 +469,10 @@ ename, or NIL when ENTITY is not a circle/arc."
                                       layer)
                     members)
               (let ((block (%make-dimension-block host (nreverse members))))
+                ;; DXF radial: group 10 is the centre, group 15 the point on the arc.
                 (%make-dimension-entity host block center tpos 4
-                                        "AcDbRadialDimension" radius ""))))))))
+                                        "AcDbRadialDimension" radius ""
+                                        (list (cons 15 p1))))))))))
 
 (defun %cmd-dimradius (host tokens)
   "DIMRADIUS: pick a CIRCLE / ARC, then the text location -> a radius DIMENSION."
@@ -537,6 +561,10 @@ the DIMENSION ename, or NIL when ENTITY is not an arc."
           (push (%dim-arrowhead-member host q0 (list (- (sin a0)) (cos a0)) layer) members)
           (push (%dim-arrowhead-member host q1 (list (sin a1) (- (cos a1))) layer) members)
           (push (%dim-text-member host tpos (%dim-linear-text host arclen) layer) members)
+          ;;; SPEC-UNCERTAIN: AcDbArcDimension's own definition-point groups (the
+          ;;; arc endpoints, centre and arc-symbol point) are not in the public DXF
+          ;;; DIMENSION tables; only group 10 (centre here) is stored until a vendor
+          ;;; probe pins the layout -- deferred-dimension-defpoint-angles-and-arc.
           (let ((block (%make-dimension-block host (nreverse members))))
             (%make-dimension-entity host block center tpos 5
                                     "AcDbArcDimension" arclen "")))))))
@@ -579,6 +607,10 @@ or NIL when ENTITY is not a circle / arc."
         (push (%dim-line-member dimline arcpt layer) members)
         (push (%dim-arrowhead-member host arcpt u layer) members)
         (push (%dim-text-member host tpos (%dim-radial-text host radius "R") layer) members)
+        ;;; SPEC-UNCERTAIN: AcDbRadialDimensionLarge adds its own groups (the centre
+        ;;; override, the jog point, the chord point); they are not in the public DXF
+        ;;; DIMENSION tables, so only group 10 (centre) is stored until a vendor probe
+        ;;; pins the layout -- deferred-dimension-defpoint-angles-and-arc.
         (let ((block (%make-dimension-block host (nreverse members))))
           (%make-dimension-entity host block center tpos 4
                                   "AcDbRadialDimensionLarge" radius ""))))))
@@ -649,8 +681,11 @@ the angle text (in degrees) at the arc midpoint. Returns the DIMENSION ename."
                (text (%dim-angular-text host sweep)))
           (push (%dim-text-member host tpos text layer) members)
           (let ((block (%make-dimension-block host (nreverse members))))
-            (%make-dimension-entity host block v tpos 5
-                                    "AcDb3PointAngularDimension" deg "")))))))
+            ;; DXF 3-point angular: group 10 the dimension-arc location (LOC), 13/14
+            ;; the ray endpoints, 15 the angle vertex.
+            (%make-dimension-entity host block loc tpos 5
+                                    "AcDb3PointAngularDimension" deg ""
+                                    (list (cons 13 p1) (cons 14 p2) (cons 15 v)))))))))
 
 (defun %cmd-dimangular (host tokens)
   "DIMANGULAR (3-point): vertex, first ray endpoint, second ray endpoint, then the
@@ -691,8 +726,12 @@ Returns the DIMENSION ename."
                                              (list (+ (first leader) gap) (second leader))
                                              (%dim-linear-text host measurement) layer))))
         (let ((block (%make-dimension-block host members)))
-          (%make-dimension-entity host block feature leader type
-                                  "AcDbOrdinateDimension" measurement ""))))))
+          ;; DXF ordinate: group 10 is the current UCS origin (the world origin
+          ;; here -- cador has no separate UCS), group 13 the feature location,
+          ;; group 14 the leader endpoint.
+          (%make-dimension-entity host block (list 0.0d0 0.0d0) leader type
+                                  "AcDbOrdinateDimension" measurement ""
+                                  (list (cons 13 feature) (cons 14 leader))))))))
 
 (defun %cmd-dimordinate (host tokens)
   "DIMORDINATE: feature point, then leader endpoint -> an ordinate DIMENSION of the
@@ -773,16 +812,25 @@ vendor QLEADER (no settings dialog)."
   (let ((p (%entity-group-value entity code)))
     (and (consp p) (%xy p))))
 
+(defun %dimension-linear-base-p (entity)
+  "True iff ENTITY is a linear or aligned DIMENSION (group-70 base type 0 or 1)
+carrying both extension-line definition points (13 and 14) -- a base DIMCONTINUE /
+DIMBASELINE can extend. The group-70 TYPE is the discriminator, not merely the
+presence of 13/14: angular (type 5) and ordinate (type 6) dimensions now also
+carry 13/14, and must not be mistaken for a linear base."
+  (and entity
+       (eq (entity-handle-kind entity) :dimension)
+       (member (logand (or (%entity-group-value entity 70) 0) 7) '(0 1))
+       (%dimension-defpoint entity 13) (%dimension-defpoint entity 14)))
+
 (defun %last-linear-dimension (host)
-  "The most recently created linear/aligned DIMENSION -- the one that carries both
-extension-line definition points (groups 13 and 14) -- or NIL. The base that
-DIMCONTINUE and DIMBASELINE extend when the user does not pick one. Radial /
-angular / ordinate dimensions carry no 13/14 and are skipped."
+  "The most recently created linear/aligned DIMENSION (see
+%DIMENSION-LINEAR-BASE-P), or NIL. The base that DIMCONTINUE and DIMBASELINE
+extend when the user does not pick one."
   (dolist (handle (cador-creation-order host))
     (let ((e (gethash handle (cador-entities host))))
       (when (and e (not (entity-handle-deleted-p e))
-                 (eq (entity-handle-kind e) :dimension)
-                 (%dimension-defpoint e 13) (%dimension-defpoint e 14))
+                 (%dimension-linear-base-p e))
         (return e)))))
 
 (defun %dim-chain-params (host base new2 baseline-p)
@@ -847,10 +895,7 @@ Select -> a no-op."
              (when pt
                (pop tokens)
                (let ((picked (%pick-entity host (%xy pt))))
-                 (when (and picked
-                            (eq (entity-handle-kind picked) :dimension)
-                            (%dimension-defpoint picked 13)
-                            (%dimension-defpoint picked 14))
+                 (when (%dimension-linear-base-p picked)
                    (setf base picked))))))
           ((%command-option-p tok "u" "undo")
            (pop tokens)

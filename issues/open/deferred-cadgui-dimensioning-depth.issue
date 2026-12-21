@@ -56,12 +56,23 @@ sorted lightest -> heaviest, so a later focused pass can pick it up.
    DIMENSION entity. The Dimension Style Manager GUI is a separate, larger
    piece.
 
-5. *Dimension entity defpoint completeness.* Beyond 13/14 (now stored),
-   linear/rotated dimensions also carry 15/16 (not applicable to linear) and
-   the rotated-dimension rotation (group 50) + oblique (group 52); radial/
-   diametric/angular/ordinate each have their own defpoint groups
-   (10/15 for radial, 13/14/15/16 for angular, 13/14 for ordinate). Store
-   them for full DXF/DWG round-trip fidelity.
+5. *Dimension entity defpoint completeness.* POINT groups DONE (clautolisp
+   2.5.174), per the public Autodesk DXF DIMENSION reference: linear/aligned
+   13/14 (extension origins); radius 10 centre + 15 arc point; diameter 10
+   opposite point + 15 first point; 3-point angular 10 arc location + 13/14 rays
+   + 15 vertex; ordinate 10 UCS origin + 13 feature + 14 leader. The builders
+   that put the WRONG point in group 10 (angular stored the vertex, ordinate the
+   feature, diameter the centre) were corrected to the DXF form. %make-dimension-
+   entity gained a generalised EXTRA defpoint list; the DIMCONTINUE/DIMBASELINE
+   chain base is now chosen by group-70 TYPE (%dimension-linear-base-p), not by
+   carrying 13/14, so angular/ordinate (which now also carry 13/14) are not
+   mistaken for a linear base. Tests
+   command-dimensions-carry-their-dxf-definition-points and
+   command-dimcontinue-skips-a-non-linear-base-dimension.
+   The ANGLE groups (50 rotation / 52 oblique) and the AcDbArcDimension /
+   AcDbRadialDimensionLarge layouts need a vendor probe (entget units, the
+   horizontal-vs-vertical group-50 value, the undocumented arc/jogged groups) and
+   are spun out to [[deferred-dimension-defpoint-angles-and-arc]].
 
 6. *Remaining DIM* commands: DIMARC, DIMJOGGED, DIMJOGLINE, DIM (the modern
    combined command), QDIM, DIMEDIT, DIMTEDIT, DIMSPACE, DIMBREAK,
@@ -228,10 +239,14 @@ selection -> need the cadgui pick loop).
 
 ** Remaining in THIS issue
 
-Item 2 (angular/ordinate continue+baseline), the item-3 tail above (angular
-DIMAUNIT surveyor mode, gated on the builtins-core locale/dialect plumbing), and
-item 5 (dimension defpoint completeness). Item 6's creation pair (DIMARC /
-DIMJOGGED) is DONE (2.5.172); its eight mutation/interactive commands are spun
-out to [[deferred-dim-star-mutation-commands]]. Item 3's decimal / non-decimal
-DIMLUNIT, angular DIMAUNIT (decimal modes) and radial DIMPOST are all DONE
-(2.5.160 / 2.5.167 / 2.5.168 / 2.5.169 / 2.5.171).
+Item 2 (angular/ordinate continue+baseline -- now unblocked, since item 5 gave
+angular/ordinate their 13/14 defpoints) and the item-3 tail above (angular
+DIMAUNIT surveyor mode, gated on the builtins-core locale/dialect plumbing).
+Item 5's POINT defpoints are DONE (2.5.174); its angle groups (50/52) and the
+arc/jogged layouts are spun out to [[deferred-dimension-defpoint-angles-and-arc]].
+Item 6's creation pair (DIMARC / DIMJOGGED) is DONE (2.5.172); its eight
+mutation/interactive commands are spun out to
+[[deferred-dim-star-mutation-commands]]. Item 3's decimal / non-decimal DIMLUNIT,
+angular DIMAUNIT (decimal modes) and radial DIMPOST are all DONE
+(2.5.160 / 2.5.167 / 2.5.168 / 2.5.169 / 2.5.171). Item 4 (DIMSTYLE command) is
+DONE and spun to [[deferred-dimstyle-command]].

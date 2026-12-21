@@ -873,6 +873,65 @@ default value DEFAULT at the origin). Returns nothing useful."
       (is (= 36 (%ct-group data 70)))                                  ; 4 radius | 32
       (is (< (abs (- 5.0d0 (%ct-group data 42))) 1d-9)))))             ; R = 5
 
+(test command-dimensions-carry-their-dxf-definition-points
+  ;; item 5 (deferred-cadgui-dimensioning-depth): every dimension type stores its
+  ;; DXF definition points, per the Autodesk DXF DIMENSION reference --
+  ;;   linear / aligned : 13 / 14 the two extension-line origins;
+  ;;   radius           : 10 the centre, 15 the point on the arc;
+  ;;   diameter         : 10 the point opposite the first, 15 the first point;
+  ;;   3-point angular  : 10 the dimension-arc location, 13 / 14 the rays, 15 the vertex;
+  ;;   ordinate         : 10 the UCS origin, 13 the feature, 14 the leader endpoint.
+  (flet ((pt~ (g x y)
+           (and (consp g)
+                (< (abs (- (first g) x)) 1d-6) (< (abs (- (second g) y)) 1d-6))))
+    ;; linear: extension origins (0,0) and (10,0)
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+      (let ((d (%ct-last-data mock)))
+        (is (string= "DIMENSION" (autolisp-string-value (%ct-group d 0))))
+        (is (pt~ (%ct-group d 13) 0.0d0 0.0d0))
+        (is (pt~ (%ct-group d 14) 10.0d0 0.0d0))))
+    ;; radius: 10 centre (0,0), 15 arc point (5,0)
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+      (clautolisp.autolisp-host:host-command mock '("._dimradius" "5,0" "10,0"))
+      (let ((d (%ct-last-data mock)))
+        (is (pt~ (%ct-group d 10) 0.0d0 0.0d0))
+        (is (pt~ (%ct-group d 15) 5.0d0 0.0d0))))
+    ;; diameter: 10 opposite point (-5,0), 15 first point (5,0)
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+      (clautolisp.autolisp-host:host-command mock '("._dimdiameter" "5,0" "10,0"))
+      (let ((d (%ct-last-data mock)))
+        (is (pt~ (%ct-group d 10) -5.0d0 0.0d0))
+        (is (pt~ (%ct-group d 15) 5.0d0 0.0d0))))
+    ;; 3-point angular: 10 arc location (3,3), 13 ray1 (5,0), 14 ray2 (0,5), 15 vertex (0,0)
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._dimangular" "0,0" "5,0" "0,5" "3,3"))
+      (let ((d (%ct-last-data mock)))
+        (is (pt~ (%ct-group d 10) 3.0d0 3.0d0))
+        (is (pt~ (%ct-group d 13) 5.0d0 0.0d0))
+        (is (pt~ (%ct-group d 14) 0.0d0 5.0d0))
+        (is (pt~ (%ct-group d 15) 0.0d0 0.0d0))))
+    ;; ordinate: 10 origin (0,0), 13 feature (4,7), 14 leader endpoint (4,12)
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._dimordinate" "4,7" "4,12"))
+      (let ((d (%ct-last-data mock)))
+        (is (pt~ (%ct-group d 10) 0.0d0 0.0d0))
+        (is (pt~ (%ct-group d 13) 4.0d0 7.0d0))
+        (is (pt~ (%ct-group d 14) 4.0d0 12.0d0))))))
+
+(test command-dimcontinue-skips-a-non-linear-base-dimension
+  ;; Now that angular / ordinate dimensions also carry groups 13 / 14, the chain
+  ;; base must be chosen by group-70 type, not by the mere presence of 13 / 14:
+  ;; a lone angular dimension is NOT a linear base, so DIMCONTINUE with no prior
+  ;; linear dimension makes nothing.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimangular" "0,0" "5,0" "0,5" "3,3"))
+    (let ((before (%ct-types mock)))
+      (clautolisp.autolisp-host:host-command mock '("._dimcontinue" "12,0" ""))
+      (is (equal before (%ct-types mock))))))      ; no new dimension added
+
 (test command-dimcenter-draws-a-center-cross
   ;; DIMCENTER on a circle draws two model-space LINEs through the centre (a cross);
   ;; it is not an associative DIMENSION.
