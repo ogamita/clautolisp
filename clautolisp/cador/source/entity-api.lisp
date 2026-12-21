@@ -934,7 +934,32 @@ group when absent (the entmod convention)."
         (setf (entity-handle-data entity)
               (append (entity-handle-data entity)
                       (list (cons code value)))))
+    (%note-entity-modified entity)
     value))
+
+(defvar *pending-modified-entities* :immediate
+  "While a command runs, the entities it changed (each signalled once when
+it ends); :IMMEDIATE outside a command, where a change is signalled at
+once.")
+
+(defun %signal-entity-modified (entity)
+  "Notify the reactors that ENTITY changed: :vlr-objectModified (database)
+and :vlr-modified (object reactors owning it). Measured on GUI AutoCAD 2022
+and BricsCAD V25.2, 2026-12-18: a VLA-PUT-COLOR, an ENTMOD and a CHPROP
+each fire the owner's object reactor once, at once (in the same Lisp call)."
+  (let* ((host (ignore-errors (clautolisp.autolisp-runtime:current-evaluation-host)))
+         (document (ignore-errors (current-document)))
+         (ename (and host (ignore-errors (handle->ename host (entity-handle-id entity))))))
+    (when (and document ename)
+      (clautolisp.autolisp-runtime:signal-document-event
+       document :acdb :vlr-objectmodified (list ename))
+      (clautolisp.autolisp-runtime:signal-document-event
+       document :object :vlr-modified (list ename)))))
+
+(defun %note-entity-modified (entity)
+  (if (listp *pending-modified-entities*)
+      (pushnew entity *pending-modified-entities*)
+      (%signal-entity-modified entity)))
 
 (defun %entity-subentity-handles (host entity)
   "Handles of the live subentities owned (group 330) by ENTITY, oldest

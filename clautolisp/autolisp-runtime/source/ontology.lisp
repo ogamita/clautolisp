@@ -274,6 +274,23 @@ in tests)."
                   clautolisp.autolisp-runtime.internal::*active-evaluation-context*))
              (and active (evaluation-context-session active))))))
 
+(defvar *object-reactor-owner-resolver* nil
+  "A function of (OWNERS ARGS) returning the owner, among an object reactor's
+OWNERS, that the event's ARGS (the entity's ename first) is about -- or NIL
+when none is. Set by the built-ins, which know the host's VLA objects;
+without it object reactors fire for every object, as before.")
+
+(defun %object-event-owner (reactor kind args)
+  "For an object event: (values OWNER APPLIES-P) -- the owner of REACTOR the
+event is about, and whether REACTOR is to fire. Measured on GUI AutoCAD 2022
+and BricsCAD V25.2, 2026-12-18: an object reactor fires for its owners only
+(a VLA-PUT-COLOR on another LINE fires nothing, until VLR-OWNER-ADD)."
+  (if (and (eq kind :object) (eq :object (reactor-kind reactor))
+           *object-reactor-owner-resolver*)
+      (let ((owner (funcall *object-reactor-owner-resolver* (reactor-owners reactor) args)))
+        (values owner (and owner t)))
+      (values nil t)))
+
 (defun dispatch-reactors (reactors kind reaction-name args &key document session)
   (let ((*reactor-recursion-depth* (1+ *reactor-recursion-depth*)))
     (when (> *reactor-recursion-depth* *reactor-recursion-cap*)
@@ -281,12 +298,15 @@ in tests)."
        :reactor-recursion-limit
        "Reactor dispatch exceeded the configured recursion cap (~D)."
        *reactor-recursion-cap*))
-    (dolist (reactor reactors)
+    ;; in creation order, as both products call them (the registries push)
+    (dolist (reactor (reverse reactors))
       (when (and (reactor-active-p reactor)
                  (reactor-receives-kind-p reactor kind)
                  (gethash reaction-name (reactor-callbacks reactor))
                  (reactor-passes-notification-filter-p reactor document session))
-        (invoke-reactor-callback reactor reaction-name args)))))
+        (multiple-value-bind (owner applies) (%object-event-owner reactor kind args)
+          (when applies
+            (invoke-reactor-callback reactor reaction-name args owner)))))))
 
 (defun reactor-passes-notification-filter-p (reactor document session)
   (declare (ignore session))
@@ -300,14 +320,24 @@ in tests)."
   "The reaction being dispatched (a keyword, :VLR-COMMANDWILLSTART), for
 VLR-CURRENT-REACTION-NAME; NIL outside a callback.")
 
-(defun invoke-reactor-callback (reactor reaction-name args)
+(defun %callback-required-count (function)
+  "How many arguments FUNCTION, a USUBR, requires (its parameters before /);
+NIL for anything else."
+  (when (typep function 'autolisp-usubr)
+    (loop for p in (autolisp-usubr-lambda-list function)
+          until (and (typep p 'autolisp-symbol) (string= "/" (autolisp-symbol-name p)))
+          count t)))
+
+(defun invoke-reactor-callback (reactor reaction-name args &optional owner)
   "Call REACTOR's callback for REACTION-NAME. As AutoCAD 2022 does (measured
 2026-12-18): a callback is called with (REACTOR ARGS) -- a command callback
 gets (#<VLR-Command-Reactor> (\"LINE\")) -- and one that does not take that
-is dropped silently, as its error is. An OBJECT reactor's callback takes
-(OWNER REACTOR ARGS) on the products; the owner is not resolved here yet
-(deferred-object-reactor-owner), so object reactors keep (REACTOR NAME ARGS).
-VLR-CURRENT-REACTION-NAME answers REACTION-NAME meanwhile."
+is dropped silently, as its error is. An OBJECT reactor's callback is called
+(OWNER REACTOR PARAMETERS): OWNER the VLA-object that changed, PARAMETERS
+nil for :vlr-modified (both products). BricsCAD V25.2 passes a callback
+taking fewer arguments the first ones -- (owner reactor) to a two-parameter
+callback -- where AutoCAD drops it. VLR-CURRENT-REACTION-NAME answers
+REACTION-NAME meanwhile."
   (let* ((callback (gethash reaction-name (reactor-callbacks reactor)))
          (target (cond
                    ((typep callback 'autolisp-symbol)
@@ -322,7 +352,13 @@ VLR-CURRENT-REACTION-NAME answers REACTION-NAME meanwhile."
        (handler-case
            (let ((*current-reaction-name* reaction-name))
              (if (eq :object (reactor-kind reactor))
-                 (call-autolisp-function target reactor reaction-name args)
+                 (let* ((all (list owner reactor (rest args)))
+                        (count (%callback-required-count target)))
+                   (apply #'call-autolisp-function target
+                          (if (and count (< count 3)
+                                   (eq :bricscad (%current-dialect-product)))
+                              (subseq all 0 count)
+                              all)))
                  (call-autolisp-function target reactor args)))
          (autolisp-runtime-error (condition)
            ;; Don't tear down the host on a single bad callback;

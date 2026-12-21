@@ -13172,6 +13172,28 @@ on)."
       clautolisp.autolisp-runtime:*autocad-legacy-engine-reader*
       '%autocad-legacy-engine-p)
 
+;;; An object reactor fires for its owners only, the callback getting the
+;;; owner (deferred-object-reactor-owner): which owner an event's ENAME is.
+(defun %ename-equal (a b)
+  (and (typep a 'autolisp-ename) (typep b 'autolisp-ename)
+       (equal (autolisp-ename-value a) (autolisp-ename-value b))))
+
+(defun %object-reactor-owner (owners args)
+  "The owner, among OWNERS (VLA-objects or enames), that ARGS' ename is."
+  (let ((ename (first args)))
+    (and (typep ename 'autolisp-ename)
+         (find-if (lambda (owner)
+                    (cond
+                      ((typep owner 'autolisp-ename) (%ename-equal owner ename))
+                      ((typep owner 'autolisp-vla-object)
+                       (%ename-equal (ignore-errors
+                                      (host-vlax-vla-object->ename
+                                       (current-evaluation-host) owner))
+                                     ename))))
+                  owners))))
+
+(setf clautolisp.autolisp-runtime:*object-reactor-owner-resolver* '%object-reactor-owner)
+
 (defun builtin-vl-enable-user-cancel (flag)
   ;; (vl-enable-user-cancel T|nil) — toggle whether Ctrl-C
   ;; interrupts user code. SBCL/CCL already deliver SIGINT to
