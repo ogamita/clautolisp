@@ -3890,3 +3890,13 @@ dimensions that now also carry 13 / 14 are never mistaken for a linear chain bas
 The rotated-dimension rotation / oblique angle groups (50 / 52) and the DIMARC /
 DIMJOGGED subclass-specific points still need a vendor probe and are tracked in
 =deferred-dimension-defpoint-angles-and-arc=.
+
+* clautolisp 2.5.175: DIMCONTINUE / DIMBASELINE extend ordinate dimensions
+=DIMCONTINUE= and =DIMBASELINE= now continue an ordinate dimension, not only a
+linear / aligned one. When the most recent dimension (or the one picked with the
+Select option) is an ordinate dimension, each point supplied adds another ordinate
+dimension measuring that point on the base's datum axis (X or Y), the leader kept
+parallel to the base's. Ordinate continue and baseline both measure from the
+shared datum, as on the vendors. The chain base is now chosen by dimension type,
+so a linear chain still behaves exactly as before. Angular continue / baseline is
+still to come (see =deferred-cadgui-dimensioning-depth=).

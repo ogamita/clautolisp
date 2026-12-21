@@ -32,12 +32,19 @@ sorted lightest -> heaviest, so a later focused pass can pick it up.
    segment. Add a "Select" token (pick a DIMENSION, read its 13/14) and an
    "Undo" token (erase the last segment, restore the chain cursor).
 
-2. *Angular and ordinate DIMCONTINUE / DIMBASELINE.* 3h handles linear and
-   aligned only. Angular continuation chains along the arc; ordinate
-   baselines share a datum. Both need the base dimension to record the
-   equivalent definition points (angular: the two ray directions + vertex;
-   ordinate: the datum + feature point), which the current angular/ordinate
-   builders do not yet store.
+2. *Angular and ordinate DIMCONTINUE / DIMBASELINE.* ORDINATE DONE (clautolisp
+   2.5.175): DIMCONTINUE / DIMBASELINE now extend an ordinate base too -- each
+   supplied point adds an ordinate dimension on the base's datum axis (recovered
+   from its feature->leader offset, groups 13/14 added in 2.5.174), the leader
+   kept parallel. The chain base is found by %last-chainable-dimension and the
+   per-segment build dispatches on type (%dim-chain-build-segment). Test
+   command-dimcontinue-chains-ordinate-dimensions.
+   ANGULAR still open: an angular continuation chains along the arc (the new
+   segment shares the base's last ray and arc radius; a baseline shares the first
+   ray at a stepped radius). Deferred because group-70 TYPE 5 is shared by
+   AcDb3PointAngularDimension and AcDbArcDimension (so the base must be told apart
+   by its subclass marker, not its type) and the exact shared-ray / arc-radius
+   geometry wants a vendor reference -- it is the one piece of this item left.
 
 3. *Unit-aware measurement text.* %dim-format (command-dimension.lisp) emits
    fixed-decimal text and ignores DIMLUNIT / LUNITS / DIMAUNIT / DIMADEC /
@@ -239,10 +246,11 @@ selection -> need the cadgui pick loop).
 
 ** Remaining in THIS issue
 
-Item 2 (angular/ordinate continue+baseline -- now unblocked, since item 5 gave
-angular/ordinate their 13/14 defpoints) and the item-3 tail above (angular
-DIMAUNIT surveyor mode, gated on the builtins-core locale/dialect plumbing).
-Item 5's POINT defpoints are DONE (2.5.174); its angle groups (50/52) and the
+Item 2's ORDINATE continue/baseline is DONE (2.5.175); its ANGULAR continue/
+baseline is the one piece left (type-5 angular-vs-arc disambiguation + shared-ray
+/ arc-radius geometry, wants a vendor reference). The item-3 tail above (angular
+DIMAUNIT surveyor mode, gated on the builtins-core locale/dialect plumbing)
+remains. Item 5's POINT defpoints are DONE (2.5.174); its angle groups (50/52) and the
 arc/jogged layouts are spun out to [[deferred-dimension-defpoint-angles-and-arc]].
 Item 6's creation pair (DIMARC / DIMJOGGED) is DONE (2.5.172); its eight
 mutation/interactive commands are spun out to

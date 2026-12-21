@@ -823,6 +823,20 @@ carry 13/14, and must not be mistaken for a linear base."
        (member (logand (or (%entity-group-value entity 70) 0) 7) '(0 1))
        (%dimension-defpoint entity 13) (%dimension-defpoint entity 14)))
 
+(defun %dimension-ordinate-base-p (entity)
+  "True iff ENTITY is an ordinate DIMENSION (group-70 base type 6) carrying its
+feature (13) and leader (14) definition points -- a base DIMCONTINUE / DIMBASELINE
+can extend by measuring further feature points from the same datum and axis."
+  (and entity
+       (eq (entity-handle-kind entity) :dimension)
+       (= 6 (logand (or (%entity-group-value entity 70) 0) 7))
+       (%dimension-defpoint entity 13) (%dimension-defpoint entity 14)))
+
+(defun %dimension-chainable-base-p (entity)
+  "True iff ENTITY is a dimension DIMCONTINUE / DIMBASELINE can extend: a
+linear/aligned base or an ordinate base."
+  (or (%dimension-linear-base-p entity) (%dimension-ordinate-base-p entity)))
+
 (defun %last-linear-dimension (host)
   "The most recently created linear/aligned DIMENSION (see
 %DIMENSION-LINEAR-BASE-P), or NIL. The base that DIMCONTINUE and DIMBASELINE
@@ -832,6 +846,38 @@ extend when the user does not pick one."
       (when (and e (not (entity-handle-deleted-p e))
                  (%dimension-linear-base-p e))
         (return e)))))
+
+(defun %last-chainable-dimension (host)
+  "The most recently created DIMENSION that DIMCONTINUE / DIMBASELINE can extend --
+linear/aligned or ordinate (see %DIMENSION-CHAINABLE-BASE-P) -- or NIL."
+  (dolist (handle (cador-creation-order host))
+    (let ((e (gethash handle (cador-entities host))))
+      (when (and e (not (entity-handle-deleted-p e))
+                 (%dimension-chainable-base-p e))
+        (return e)))))
+
+(defun %dim-chain-build-segment (host base new-pt baseline-p)
+  "Build the next chained dimension extending BASE through the 2D point NEW-PT,
+dispatching on BASE's group-70 type, and return the new DIMENSION ename (or NIL).
+
+  - linear / aligned: a linear/aligned segment -- for a continue NEW-PT is the
+    next extension origin beyond BASE's second; for a baseline it stacks from
+    BASE's first origin, the dimension line stepped DIMDLI*DIMSCALE away
+    (%DIM-CHAIN-PARAMS).
+  - ordinate: another ordinate dimension measuring NEW-PT on BASE's datum axis
+    (X or Y, recovered from BASE's feature->leader offset, which also keeps the
+    new leader parallel and the axis the same). Ordinate continue and baseline
+    both measure from the shared datum, so BASELINE-P does not change them."
+  (cond
+    ((%dimension-linear-base-p base)
+     (multiple-value-bind (o1 o2 p3 aligned)
+         (%dim-chain-params host base new-pt baseline-p)
+       (%build-linear-dimension host o1 o2 p3 aligned)))
+    ((%dimension-ordinate-base-p base)
+     (let* ((feature (%dimension-defpoint base 13))
+            (leader (%dimension-defpoint base 14))
+            (offset (%v- leader feature)))        ; keep leader direction -> same axis
+       (%build-ordinate-dimension host new-pt (%v+ new-pt offset))))))
 
 (defun %dim-chain-params (host base new2 baseline-p)
   "For the linear/aligned BASE dimension, the (values O1 O2 P3 ALIGNED-P) that
@@ -882,7 +928,7 @@ linear/aligned dimension; the vendors' two in-command options are honoured:
 An empty token ends the run. CMD is the command name (unused). No base and no
 Select -> a no-op."
   (declare (ignore cmd))
-  (let ((base (%last-linear-dimension host))
+  (let ((base (%last-chainable-dimension host))
         (created '()))                 ; stack of (NEW-DIMENSION . PRIOR-BASE), newest first
     (loop
       (let ((tok (first tokens)))
@@ -895,7 +941,7 @@ Select -> a no-op."
              (when pt
                (pop tokens)
                (let ((picked (%pick-entity host (%xy pt))))
-                 (when (%dimension-linear-base-p picked)
+                 (when (%dimension-chainable-base-p picked)
                    (setf base picked))))))
           ((%command-option-p tok "u" "undo")
            (pop tokens)
@@ -907,27 +953,28 @@ Select -> a no-op."
            (let ((pt (%command-token-point tok)))
              (pop tokens)
              (when base
-               (multiple-value-bind (o1 o2 p3 aligned)
-                   (%dim-chain-params host base (%xy pt) baseline-p)
-                 (%build-linear-dimension host o1 o2 p3 aligned))
-               (let ((new (%last-linear-dimension host)))
-                 (push (cons new base) created)
-                 (setf base new)))))                          ; advance to the new dimension
+               (let ((new (%dim-chain-build-segment host base (%xy pt) baseline-p)))
+                 (when new
+                   (push (cons new base) created)
+                   (setf base new))))))                       ; advance to the new dimension
           (t (return))))))
   tokens)
 
 (defun %cmd-dimcontinue (host tokens)
-  "DIMCONTINUE: continue a linear chain from the second extension line of the most
-recent linear/aligned dimension. Each supplied point adds a dimension whose first
-extension origin is the previous dimension's second origin; the dimension line
-stays collinear. No base dimension -> a no-op."
+  "DIMCONTINUE: continue a chain from the most recent linear/aligned or ordinate
+dimension. For a linear/aligned base each supplied point adds a dimension whose
+first extension origin is the previous dimension's second origin, the dimension
+line staying collinear. For an ordinate base each point adds an ordinate dimension
+measuring that point on the base's datum axis. No base dimension -> a no-op."
   (%dim-chain host tokens nil "DIMCONTINUE"))
 
 (defun %cmd-dimbaseline (host tokens)
-  "DIMBASELINE: stack dimensions from the first extension line of the most recent
-linear/aligned dimension. Each supplied point adds a dimension sharing that first
-origin, its dimension line offset DIMDLI*DIMSCALE beyond the previous one. No base
-dimension -> a no-op."
+  "DIMBASELINE: stack dimensions from the most recent linear/aligned or ordinate
+dimension. For a linear/aligned base each supplied point adds a dimension sharing
+the base's first extension origin, its dimension line offset DIMDLI*DIMSCALE beyond
+the previous one. For an ordinate base each point adds an ordinate dimension from
+the shared datum (ordinate continue and baseline measure from the same datum). No
+base dimension -> a no-op."
   (%dim-chain host tokens t "DIMBASELINE"))
 
 ;;; --- DIMSTYLE command: Save / Restore a named dimension style ----------------

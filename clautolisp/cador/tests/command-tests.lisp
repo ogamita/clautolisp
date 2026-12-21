@@ -932,6 +932,28 @@ default value DEFAULT at the origin). Returns nothing useful."
       (clautolisp.autolisp-host:host-command mock '("._dimcontinue" "12,0" ""))
       (is (equal before (%ct-types mock))))))      ; no new dimension added
 
+(test command-dimcontinue-chains-ordinate-dimensions
+  ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate
+  ;; dimension adds ordinate dimensions on the SAME datum axis. Base: an X-datum
+  ;; ordinate at feature (4,7) with a vertical leader to (4,12) (measures x = 4);
+  ;; continue through (8,7) and (12,7) -> two more X-datum ordinate dimensions
+  ;; measuring x = 8 and x = 12.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimordinate" "4,7" "4,12"))
+    (clautolisp.autolisp-host:host-command mock '("._dimcontinue" "8,7" "12,7" ""))
+    (let ((dims '()) (e (host-entnext mock nil)))
+      (loop while e
+            do (let ((d (host-entget mock e)))
+                 (when (string= "DIMENSION" (autolisp-string-value (cdr (assoc 0 d))))
+                   (push d dims)))
+               (setq e (host-entnext mock e)))
+      (setf dims (nreverse dims))
+      (is (= 3 (length dims)))                           ; base + 2 continued segments
+      (dolist (d dims)
+        (is (= 102 (cdr (assoc 70 d)))))                 ; 6 ordinate | 64 X-datum | 32 block
+      (is (equal '(4.0d0 8.0d0 12.0d0)                   ; measured x, creation order
+                 (mapcar (lambda (d) (cdr (assoc 42 d))) dims))))))
+
 (test command-dimcenter-draws-a-center-cross
   ;; DIMCENTER on a circle draws two model-space LINEs through the centre (a cross);
   ;; it is not an associative DIMENSION.
