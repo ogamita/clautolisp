@@ -1,0 +1,49 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-windows-file-compat-read-after-write -- on Windows, READ-CHAR / READ-LINE of a file the same scenario just wrote returns nil
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-21
+
+* Observed
+
+test:clautolisp:windows, AUTOLISP-FILE-COMPAT-SUITE: 21 failures before
+clautolisp 2.6.25 (the decoded-text checks, CR LF: fixed by
+%HOST-TEXT), 6 after (job 19184079143, MR !628). The 6 left are scenarios
+that WRITE a file and then OPEN it "r" and read it back, e.g.
+scenarios/streams/open-write-char-read-char.sexp:
+
+: step-5-first   READ-CHAR  expected 65   -- differs
+: step-6-second  READ-CHAR  expected 90   -- differs
+: step-7-eof     READ-CHAR  expected nil  -- matches
+: result         second = 90              -- differs
+: artifact-exists / text "AZ"             -- match
+
+So the file is written right ("AZ"), but every READ-CHAR answers nil, as
+if the "r" OPEN had failed. Scenarios reading a file the SETUP wrote
+(open-read-char-sequence) pass.
+
+* Not reproduced on Linux
+
+The same steps with the Windows line-ending layer forced ("utf-8-dos" for
+OPEN's encoding) give (65 90 nil) and "AZ" on Linux.
+
+* Hypothesis
+
+Windows refuses to open a file that still has a live handle (Linux does
+not care): the write stream -- the line-ending wrapper over the fd stream
+(WRAP-LINE-ENDING-STREAM, :CRLF by default on Windows) -- is not really
+closed by the scenario's CLOSE step, or is closed after the "r" OPEN. Its
+CLOSE method passes to the inner stream, so the leak, if any, is
+elsewhere (the scenario runner's binding of the stream? CLOSE-AUTOLISP-FILE
+on the wrapper?).
+
+* To do
+
+1. On a Windows SBCL with a clautolisp checkout of its own (not the CI
+   runner's build directory, which a running job owns): the scenario's
+   steps by hand, checking OPEN's result and the inner stream's
+   OPEN-STREAM-P after CLOSE.
+2. Fix, and see test:clautolisp:windows pass the file-compat suite.
