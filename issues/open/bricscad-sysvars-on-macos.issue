@@ -674,5 +674,98 @@ Ce que la comparaison macOS (V26) / Windows (V27) établit :
 - *BASEFILE* : Default-m.dwt (en_US) / Default-mm.dwt (fr_FR).
 
 RESTE : les décisions de pjb (classe A : défaut par plateforme ou XDG ;
-classe B : quels sysvars peupler) ; AutoCAD (GUI et AcCoreConsole) quand
-une licence sera disponible.
+classe B : quels sysvars peupler) ; AutoCAD en GUI (AcCoreConsole : mesuré
+ci-dessous).
+
+-------------------------------------------------------------------------
+MESURÉ — AutoCAD 2022 fr, AcCoreConsole sur Windows (2026-12-21, clautolisp 2.6.28)
+-------------------------------------------------------------------------
+
+AcCoreConsole 2022 (R24.1, fra) sur pfenny, la même sonde (variante qui
+écrit un fichier), lancée sur un dessin neuf dans un dossier de travail
+propre à la sonde, TEMP pointant sur ce dossier. Normalisation : celle du
+tableau BricsCAD, plus {run dir} (le dossier de travail de la sonde, que
+AcCoreConsole prend pour dossier du dessin, de départ et du journal) et
+%USERPROFILE% ; le dossier Temp du compte apparaît sous son nom court 8.3
+dans la valeur brute.
+
+20 VALUE, 4 EMPTY, 33 ABSENT.
+
+| sysvar | statut | valeur (AutoCAD 2022, AcCoreConsole) |
+|---+---+---|
+| ACADPREFIX                  | VALUE  | %APPDATA%\Autodesk\AutoCAD 2022\R24.1\fra\support;%ProgramFiles%\Autodesk\AutoCAD 2022\support;%ProgramFile... |
+| ACTIVITYINSIGHTSPATH        | ABSENT |  |
+| ACTPATH                     | EMPTY  |  |
+| ACTRECPATH                  | VALUE  | %APPDATA%\Autodesk\AutoCAD 2022\R24.1\fra\support\Actions |
+| BASEFILE                    | ABSENT |  |
+| BIMDEFAULTPROPERTIESPATH    | ABSENT |  |
+| BLOCKSPATH                  | ABSENT |  |
+| BLOCKSRECENTFOLDER          | EMPTY  |  |
+| BLOCKSYNCFOLDER             | EMPTY  |  |
+| BMFORMTEMPLATEPATH          | ABSENT |  |
+| BMTOOLPATH                  | ABSENT |  |
+| CENTERLTYPEFILE             | VALUE  | acadiso.lin |
+| CLOUDDOWNLOADPATH           | ABSENT |  |
+| CLOUDTEMPFOLDER             | ABSENT |  |
+| COLORBOOKPATH               | ABSENT |  |
+| COMMUNICATORPATH            | ABSENT |  |
+| COMPONENTSPATH              | ABSENT |  |
+| CPROFILE                    | VALUE  | <<Profil sans nom>> |
+| CVERSIONCONTROLPATH         | ABSENT |  |
+| DETAILSPATH                 | ABSENT |  |
+| DGNMAPPINGPATH              | VALUE  | %APPDATA%\Autodesk\AutoCAD 2022\R24.1\fra\support |
+| DRAWINGPATH                 | ABSENT |  |
+| DWGPREFIX                   | VALUE  | {run dir}\ |
+| FBXEXPORTTEXTURESPATH       | ABSENT |  |
+| HELPPREFIX                  | VALUE  | %ProgramFiles%\Autodesk\AutoCAD 2022\Help\index.html |
+| IFCEXPORTMAPPINGPATH        | ABSENT |  |
+| IMAGECACHEFOLDER            | ABSENT |  |
+| INETLOCATION                | VALUE  | http:\\www.autodesk.com |
+| LOCALROOTPREFIX             | VALUE  | %APPDATA%\Autodesk\AutoCAD 2022\R24.1\fra\ |
+| LOGFILEPATH                 | VALUE  | {run dir}\ |
+| MYDOCUMENTSPREFIX           | VALUE  | {Documents} |
+| PARAMETRICBLOCKS2DPATH      | ABSENT |  |
+| PDFIMPORTIMAGEPATH          | VALUE  | PDF Images |
+| PLOTCFGPATH                 | ABSENT |  |
+| PLOTOUTPUTPATH              | ABSENT |  |
+| PLOTSTYLEPATH               | ABSENT |  |
+| POINTCLOUDCACHEFOLDER       | ABSENT |  |
+| PRINTFILE                   | ABSENT |  |
+| RECENTPATH                  | ABSENT |  |
+| RENDERMATERIALSPATH         | ABSENT |  |
+| ROAMABLEROOTPREFIX          | VALUE  | %APPDATA%\Autodesk\AutoCAD 2022\R24.1\fra\ |
+| SAVEFILE                    | EMPTY  |  |
+| SAVEFILEPATH                | VALUE  | %LOCALAPPDATA%\Temp\ |
+| SECTIONSETTINGSSEARCHPATH   | ABSENT |  |
+| SHEETSETTEMPLATEPATH        | ABSENT |  |
+| SRCHPATH                    | ABSENT |  |
+| STARTINFOLDER               | VALUE  | {run dir}\ |
+| TEMPLATEPATH                | ABSENT |  |
+| TEMPPREFIX                  | VALUE  | %LOCALAPPDATA%\Temp\ |
+| TEXTUREMAPPATH              | ABSENT |  |
+| TOOLPALETTEPATH             | ABSENT |  |
+| VERSIONCONTROLCONFIGPATH    | ABSENT |  |
+| VERSIONCONTROLDOWNLOADPATH  | ABSENT |  |
+| WORKINGFOLDER               | VALUE  | {run dir} |
+| XCOMPAREBAKPATH             | VALUE  | %APPDATA%\Autodesk\AutoCAD 2022\R24.1\fra\XCompareBackup |
+| XLOADPATH                   | VALUE  | %LOCALAPPDATA%\Temp\ |
+| _TOOLPALETTEPATH            | VALUE  | %APPDATA%\Autodesk\AutoCAD 2022\R24.1\fra\support\ToolPalette |
+
+Ce que cette mesure établit, à côté de BricsCAD V27 Windows :
+
+- *AcCoreConsole n'a que 24 de ces 57 sysvars* (VALUE ou EMPTY) : SRCHPATH,
+  TEMPLATEPATH, PLOTCFGPATH, PLOTSTYLEPATH, COLORBOOKPATH, TOOLPALETTEPATH,
+  RECENTPATH, BASEFILE sont ABSENTS (getvar nil) -- dans le moteur sans
+  interface, pas forcément dans la GUI, qui reste à mesurer.
+- *LOCALROOTPREFIX et ROAMABLEROOTPREFIX sont identiques* (%APPDATA%, sous
+  le profil sans nom), où BricsCAD Windows les distingue (%LOCALAPPDATA% /
+  %APPDATA%).
+- *Les dossiers temporaires ne suivent pas TEMP* : TEMPPREFIX, SAVEFILEPATH
+  et XLOADPATH valent le Temp du compte (%LOCALAPPDATA%\Temp\) alors que
+  TEMP pointait sur le dossier de la sonde ; DWGPREFIX, STARTINFOLDER,
+  WORKINGFOLDER et LOGFILEPATH valent ce dossier (le dossier courant du
+  lancement).
+- *DGNMAPPINGPATH* est écrit avec des / et des \ mêlés (C:/Users/...\AppData...)
+  dans la valeur brute.
+- *MYDOCUMENTSPREFIX* : le dossier Documents, sans \ final (BricsCAD : avec).
+

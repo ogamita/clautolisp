@@ -165,8 +165,20 @@ Done in clautolisp 2.6.27: a VPORT's ENTGET shows its 348, the VISUALSTYLE
 (%vport-entget-extras; tests bricscad-vport-and-dimstyle-record-views,
 autocad-table-record-defaults-and-views).
 
+Done in clautolisp 2.6.28 (ee4-probe / asp-probe, 2026-12-21, pfenny):
+- BricsCAD V25 / V27's *Active VPORT ENTGET ends with a 361 naming a SUN
+  object it owns (-1 0 5 330 100 90 290 63 421 40 291 91 92 292 70 71 280,
+  not in the named object dictionary); AutoCAD 2022's has none. cador makes
+  that SUN on first need (%active-vport-sun-handle);
+- the *Active's 41 is its window's aspect ratio: 1.76547842 in AutoCAD's
+  accoreconsole (SCREENSIZE 942 x 534), 1.97297297 in BricsCAD V27; cador,
+  without a window, shows those (:active-aspect) -- it showed none;
+- AutoCAD's TBLSEARCH of the *Active shows its whole set, as BricsCAD's
+  (tr2-probe) -- cador showed only 0 2 70 under AutoCAD.
+Tests: bricscad-vport-and-dimstyle-record-views,
+autocad-table-record-defaults-and-views.
+
 Still to do:
-- the *Active's 361 (cador has no SUN object for it to name);
 - the (cdr (assoc 5 (entget e))) compiler idiom, if a program depends on
   it.
 

@@ -670,7 +670,7 @@ V27.1 en_US, tr-probe, 2026-12-14; entmake-symbol-table-records.issue)."
   "BricsCAD V25 / V27 (tr2-probe / tr3-probe, 2026-12-14): a new VPORT gets
 fixed values (not the *Active view), 40 x 41 = 17.7567...; a VPORT's ENTGET
 shows 10 .. 15 in 3D, 281 after 78, 348 (the VISUALSTYLE 2dWireframe) and
-60 61 292 282 141 142 63 last, its
+60 61 292 282 141 142 63 last -- the *Active's then a 361, its SUN --, its
 TBLSEARCH the whole set in 2D (the *Active's too); a DIMSTYLE's ENTGET shows
 its handle as 105 and a (5 . \"\") after its 4."
   (let ((mock (make-cador))
@@ -705,6 +705,23 @@ its handle as 105 and a (5 . \"\") after its 4."
            (let ((codes (%tr-codes (host-tblsearch mock "VPORT" "*Active"))))
              (is (equal '(70 10 11 12 13 14 15 16 17 40) (subseq codes 0 10)) "~S" codes)
              (is (equal '(65 110 111 112 79 146) (last codes 6)) "~S" codes))
+           ;; the *Active's 41 (asp-probe) and its ENTGET's last 361, a SUN
+           ;; it owns (ee4-probe, 2026-12-21)
+           (let* ((active (host-tblobjname mock "VPORT" "*Active"))
+                  (view (host-entget mock active))
+                  (sun (host-entget mock (%tr-value view 361))))
+             (is (< (abs (- 1.97297297d0 (%tr-value (host-tblsearch mock "VPORT" "*Active") 41))) 1d-8))
+             (is (equal '(146 348 60 61 292 282 141 142 63 361) (last (%tr-codes view) 10))
+                 "~S" (%tr-codes view))
+             (is (equal "SUN" (%tr-value sun 0)))
+             (is (equal active (%tr-value sun 330)))
+             (is (equal '(-1 0 5 330 100 90 290 63 421 40 291 91 92 292 70 71 280)
+                        (mapcar #'car sun))
+                 "~S" (mapcar #'car sun))
+             (is (eql 2455826 (%tr-value sun 91)))
+             (is (equal (%tr-value view 361)
+                        (%tr-value (host-entget mock active) 361))
+                 "one SUN, made once"))
            (host-entmake mock (list (cons 0 "DIMSTYLE") (cons 2 "TRDIM3") (cons 70 0)))
            (let ((view (host-entget mock (host-tblobjname mock "DIMSTYLE" "TRDIM3"))))
              (is (equal '(-1 0 105 330 100 100 2 70 3 4 5 6 7 40)
@@ -751,6 +768,14 @@ style's 340; a VPORT may repeat a name, the first staying."
                    "~S" (%tr-codes view))
                (is (eql 1 (%tr-value view 292)))
                (is (eql 250 (%tr-value view 63))))
+             ;; the *Active: TBLSEARCH its whole set, 41 1.76547842 (tr2-probe,
+             ;; asp-probe); ENTGET without a 361 (ee4-probe, 2026-12-21)
+             (let ((found (host-tblsearch mock "VPORT" "*Active"))
+                   (view (host-entget mock (host-tblobjname mock "VPORT" "*Active"))))
+               (is (equal '(70 10 11 12 13 14 15 16 17 40 41 42) (subseq (%tr-codes found) 0 12))
+                   "~S" (%tr-codes found))
+               (is (eql 1.76547842d0 (%tr-value found 41)))
+               (is (equal '(63 421) (last (%tr-codes view) 2)) "~S" (%tr-codes view)))
              (is (host-entmake mock (marked "VIEW" "AcDbViewTableRecord"
                                             (cons 2 "TMVIEW") (cons 70 0))))
              (let ((found (host-tblsearch mock "VIEW" "TMVIEW")))
