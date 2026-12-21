@@ -244,3 +244,62 @@ carry K decimals (45d0'0.00\" at precision 6)."
       (t (multiple-value-bind (m s-ticks) (floor rest (/ unit 60))
            (format nil "~Dd~D'~A\"" d m (%ticks-text s-ticks k)))))))
 
+;;; --- ANGTOS mode 4 (surveyor bearing) core -------------------------------
+;;;
+;;; The pure surveyor-bearing formatter, hoisted here from
+;;; autolisp-builtins-core (like the %angtos-dms-* core above) so the cador
+;;; angular dimension-text builder can share it: cador depends on
+;;; autolisp-runtime but not on autolisp-builtins-core, where the west-letter
+;;; (EDTIME locale) and BricsCAD-dialect helpers live. The two product-specific
+;;; inputs -- the West letter and whether the BricsCAD zero-east rounding rule
+;;; applies -- are passed in, so the core itself stays pure. The ANGTOS builtin
+;;; passes its locale-aware (%angtos-west-letter) and (%bricscad-product-dialect-p);
+;;; cador passes (%locale-west-letter) and (%current-dialect-bricscad-p) below.
+
+(defun %current-dialect-bricscad-p ()
+  "True under a dialect of the BricsCAD product (any bricscad-... spelling),
+read from the current evaluation dialect. The runtime companion of
+autolisp-builtins-core's %bricscad-product-dialect-p, for callers (cador) that
+cannot reach builtins-core."
+  (let ((dialect (ignore-errors (current-evaluation-dialect))))
+    (and dialect
+         (eq :bricscad (clautolisp.autolisp-reader:autolisp-dialect-product dialect)))))
+
+(defun %locale-west-letter ()
+  "W, or O for a French locale (Ouest) -- the surveyor West cardinal, from the
+POSIX locale (LC_ALL / LC_TIME / LANG). The env-default half of
+autolisp-builtins-core's %angtos-west-letter, which additionally honours an
+explicit *EDTIME-LANGUAGE* override; both map a French product language to O
+(measured, probe-results/autocad/ms-windows/20261003T091920Z)."
+  (let ((locale (or (uiop:getenv "LC_ALL") (uiop:getenv "LC_TIME")
+                    (uiop:getenv "LANG") "")))
+    (if (and (>= (length locale) 2) (string-equal "fr" locale :end2 2)) "O" "W")))
+
+(defun %angtos-surveyor-core (radians p unitmode west-letter bricscad-p)
+  "ANGTOS mode 4: a bearing, N/S then the angle off that axis then E/W.
+A direction that is EXACTLY a cardinal at precision P > 0 is its letter alone --
+E, N, W -- but at precision 0 the full form stays (N 90d E for 0): both measured,
+on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces. WEST-LETTER is the W
+cardinal (or the locale's O) and BRICSCAD-P selects the BricsCAD zero-east
+rounding rule -- both supplied by the caller so this core stays pure. Verified on
+AutoCAD 2022 and BricsCAD V25/V26/V27 (probe-rtos.lsp angtos, 2026-10-03)."
+  (let* ((deg (* (rational radians) (/ 180 (rational pi))))
+         (north (<= 0 deg 180))
+         (off (abs (- (if north 90 270) deg)))
+         (east (if north (< deg 90) (> deg 270)))
+         (ns (if north "N" "S"))
+         (ew (if east "E" west-letter)))
+    (multiple-value-bind (ticks unit k) (%angtos-dms-ticks off p)
+      ;; A hair past north, 1.5707963268 at precision 0: AutoCAD keeps the
+      ;; unrounded side, "N 0d W"; BricsCAD names a deviation that ROUNDS to
+      ;; zero east, "N 0d E" (probe-rtos.lsp angtos, 2026-10-03).
+      (when (and (zerop ticks) bricscad-p)
+        (setf ew "E"))
+      (cond
+        ((and (plusp p) (zerop ticks)) ns)
+        ((and (plusp p) (= ticks (* 90 unit))) ew)
+        (t (let ((text (%angtos-dms-text ticks unit k)))
+             (if (and unitmode (plusp unitmode))
+                 (format nil "~A~A~A" ns text ew)
+                 (format nil "~A ~A ~A" ns text ew))))))))
+

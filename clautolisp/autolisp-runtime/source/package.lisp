@@ -42,6 +42,9 @@
    #:%ticks-text
    #:%angtos-dms-ticks
    #:%angtos-dms-text
+   #:%angtos-surveyor-core
+   #:%current-dialect-bricscad-p
+   #:%locale-west-letter
    #:autolisp-string
    #:make-autolisp-string
    #:autolisp-string-value

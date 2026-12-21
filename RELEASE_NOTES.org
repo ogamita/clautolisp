@@ -3930,3 +3930,13 @@ shares the second), with the dimension arc stepped outward by =DIMDLI * DIMSCALE
 the stacked arcs do not overlap. A re-run of the vendor probe -- with the command
 loop terminated correctly this time -- gave an identical reading on AutoCAD 2022 and
 BricsCAD V26, so the earlier no-op is replaced by the measured behaviour.
+
+* clautolisp 2.5.179: angular dimensions honour DIMAUNIT 4 (surveyor bearings)
+An angular dimension with =DIMAUNIT= 4 now shows a surveyor bearing (for example
+=N 45d E=), the same text =(angtos angle 4 DIMADEC)= produces, where before it fell
+back to decimal degrees. The surveyor-bearing formatter already existed for the
+=ANGTOS= operator but lived where the dimension builder could not reach it; it is
+now a shared, vendor-measured core (=%angtos-surveyor-core= in autolisp-runtime),
+so the operator and the dimension text stay in lock-step. With this the angular
+unit modes -- decimal degrees, deg/min/sec, gradians, radians, surveyor -- are all
+honoured in angular dimension text.

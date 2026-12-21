@@ -1109,6 +1109,13 @@ default value DEFAULT at the origin). Returns nothing useful."
       (is (string= "45d0'"    (txt 1 2 quarter)))   ; deg/min/sec, minute precision
       (is (string= "50.00g"   (txt 2 2 quarter)))   ; gradians
       (is (string= "0.79r"    (txt 3 2 quarter)))   ; radians
+      ;; surveyor (4): a bearing, shared with the ANGTOS builtin's mode 4 via the
+      ;; runtime %angtos-surveyor-core -- de-gated so cador reaches it. 45 deg is an
+      ;; east-quadrant direction "N 45d E" (east quadrant chosen so the West letter,
+      ;; which is locale-dependent, never enters this assertion).
+      (setf (sysvar-cell-value (cador-sysvar mock "UNITMODE")) 0)
+      (is (string= "N 45d0' E" (txt 4 2 quarter)))  ; surveyor, minute precision
+      (is (string= "N 45d E"   (txt 4 0 quarter)))  ; surveyor, degree precision
       ;; DIMADEC -1 follows DIMDEC; at DIMDEC 0 the decimals drop.
       (setf (sysvar-cell-value (cador-sysvar mock "DIMDEC")) 0)
       (is (string= "45%%d" (txt 0 -1 quarter))))))

@@ -1,9 +1,9 @@
 #+TITLE: Dimensioning depth -- the heavy tail beyond the cadgui-3 slice 3h increment
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: feature
 #+DEPENDS: cadgui-3-2d-parity
-#+BRANCH: (unscheduled)
+#+BRANCH: qt6-gui
 
 * Context
 
@@ -259,16 +259,31 @@ selection -> need the cadgui pick loop).
 
 ** Remaining in THIS issue
 
-Item 2 is COMPLETE: ORDINATE continue/baseline (2.5.175), ANGULAR CONTINUE (2.5.177)
-and ANGULAR BASELINE (2.5.178), all measured on AutoCAD 2022 + BricsCAD V26. The
-ONLY thing left in THIS issue is the item-3 tail (angular DIMAUNIT surveyor mode,
-DIMAUNIT 4, gated on the builtins-core locale/dialect plumbing). Item 5's POINT
-defpoints are DONE (2.5.174) and its angle groups (50/52) and arc/jogged layouts
-are DONE too (2.5.176, measured on both references) --
-[[deferred-dimension-defpoint-angles-and-arc]] CLOSED.
-Item 6's creation pair (DIMARC / DIMJOGGED) is DONE (2.5.172); its eight
-mutation/interactive commands are spun out to
-[[deferred-dim-star-mutation-commands]]. Item 3's decimal / non-decimal DIMLUNIT,
-angular DIMAUNIT (decimal modes) and radial DIMPOST are all DONE
-(2.5.160 / 2.5.167 / 2.5.168 / 2.5.169 / 2.5.171). Item 4 (DIMSTYLE command) is
-DONE and spun to [[deferred-dimstyle-command]].
+NOTHING -- this issue's own work is complete; the open descendants are all in
+their own named child issues (below). Item 1 DONE (2.5.165). Item 2 COMPLETE:
+ORDINATE continue/baseline (2.5.175), ANGULAR CONTINUE (2.5.177) and ANGULAR
+BASELINE (2.5.178), all measured on AutoCAD 2022 + BricsCAD V26. Item 3 COMPLETE:
+decimal / non-decimal DIMLUNIT, angular DIMAUNIT decimal modes and radial DIMPOST
+(2.5.160 / 2.5.167 / 2.5.168 / 2.5.169 / 2.5.171), and the angular DIMAUNIT 4
+SURVEYOR tail now DONE (2.5.179) -- the %angtos-surveyor bearing formatter was
+hoisted from autolisp-builtins-core to autolisp-runtime as the pure
+%angtos-surveyor-core (west letter and BricsCAD zero-east rule passed in), so the
+cador angular dimension-text builder, which depends on runtime but not
+builtins-core, can share it; the ANGTOS builtin is now a thin wrapper over the same
+core. Item 4 DONE, spun to [[deferred-dimstyle-command]]. Item 5 DONE (2.5.174) and
+its angle groups (50/52) + arc/jogged layouts DONE (2.5.176) --
+[[deferred-dimension-defpoint-angles-and-arc]] CLOSED. Item 6's creation pair
+(DIMARC / DIMJOGGED) DONE (2.5.172); its eight mutation/interactive commands spun
+to [[deferred-dim-star-mutation-commands]]. Item 7 spun to
+[[deferred-cadgui-dimension-associativity]]. Item 8 spun to
+[[deferred-acad-table-and-field]].
+
+* Resolution (clautolisp 2.5.179, qt6-gui)
+
+DONE. Every numbered item of this omnibus is implemented or spun out to a named
+child issue, and the last in-issue piece (angular DIMAUNIT 4 surveyor text) shipped
+in 2.5.179. The open successors are tracked independently:
+[[deferred-dimstyle-command]] (DIMSTYLE ?/STatus listings + per-entity overrides),
+[[deferred-dim-star-mutation-commands]] (the eight DIM* mutation/interactive
+commands), [[deferred-cadgui-dimension-associativity]] (item 7),
+[[deferred-acad-table-and-field]] (item 8). Nothing further belongs to this ticket.

@@ -144,11 +144,12 @@ DIMADEC / DIMZIN via the shared runtime ANGTOS formatters -- so a dimension and
 (angtos angle DIMAUNIT DIMADEC) read alike. Modes: 0 decimal degrees (a %%d
 degree-glyph suffix, as the vendor angular dimension shows), 1 deg/min/sec (the
 d ' \" form -- DIMZIN does not touch its zero minutes/seconds, matching ANGTOS),
-2 gradians (g suffix), 3 radians (r suffix). DIMZIN's decimal bits apply to the
-decimal modes (0, 2, 3). Mode 4 (surveyor) falls back to decimal degrees here:
-the bearing form needs the locale/dialect plumbing (the West letter, BricsCAD's
-zero-rounding rule) that lives in builtins-core, out of cador's reach -- see
-deferred-cadgui-dimensioning-depth."
+2 gradians (g suffix), 3 radians (r suffix), 4 surveyor (an N/S..E/W bearing).
+DIMZIN's decimal bits apply to the decimal modes (0, 2, 3). Mode 4 shares the
+runtime surveyor core (%angtos-surveyor-core) so a dimension and (angtos angle 4
+DIMADEC) read alike; the West letter follows the locale (%locale-west-letter)
+and the BricsCAD zero-east rounding rule the current dialect
+(%current-dialect-bricscad-p). The arc UNITMODE comes from the sysvar."
   (let* ((p (%dim-adec host))
          (zin (%dim-zin host))
          (deg (* (rational radians) (/ 180 (rational pi)))))
@@ -164,6 +165,11 @@ deferred-cadgui-dimensioning-depth."
              (clautolisp.autolisp-runtime:%angtos-dms-ticks deg p)))
         (2 (decimal (* deg 10/9) "g"))
         (3 (decimal (rational radians) "r"))
+        (4 (clautolisp.autolisp-runtime:%angtos-surveyor-core
+            radians p
+            (let ((u (%sysvar-value host "UNITMODE" 0))) (if (integerp u) u 0))
+            (clautolisp.autolisp-runtime:%locale-west-letter)
+            (clautolisp.autolisp-runtime:%current-dialect-bricscad-p)))
         (t (decimal deg "%%d"))))))
 
 (defun %dim-angular-text (host radians)

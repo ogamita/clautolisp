@@ -5720,29 +5720,14 @@ printed W. The language is EDTIME's, the locale (*EDTIME-LANGUAGE*)."
 ;;; text builder can share them, and are imported above unqualified.
 
 (defun %angtos-surveyor (radians p unitmode)
-  "ANGTOS mode 4: a bearing, N/S then the angle off that axis then E/W.
-A direction that is EXACTLY a cardinal at precision P > 0 is its letter
-alone -- E, N, W -- but at precision 0 the full form stays (N 90d E for 0):
-both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
-  (let* ((deg (* (rational radians) (/ 180 (rational pi))))
-         (north (<= 0 deg 180))
-         (off (abs (- (if north 90 270) deg)))
-         (east (if north (< deg 90) (> deg 270)))
-         (ns (if north "N" "S"))
-         (ew (if east "E" (%angtos-west-letter))))
-    (multiple-value-bind (ticks unit k) (%angtos-dms-ticks off p)
-      ;; A hair past north, 1.5707963268 at precision 0: AutoCAD keeps the
-      ;; unrounded side, "N 0d W"; BricsCAD names a deviation that ROUNDS
-      ;; to zero east, "N 0d E" (probe-rtos.lsp angtos, 2026-10-03).
-      (when (and (zerop ticks) (%bricscad-product-dialect-p))
-        (setf ew "E"))
-      (cond
-        ((and (plusp p) (zerop ticks)) ns)
-        ((and (plusp p) (= ticks (* 90 unit))) ew)
-        (t (let ((text (%angtos-dms-text ticks unit k)))
-             (if (and unitmode (plusp unitmode))
-                 (format nil "~A~A~A" ns text ew)
-                 (format nil "~A ~A ~A" ns text ew))))))))
+  "ANGTOS mode 4: a bearing, N/S then the angle off that axis then E/W. Thin
+wrapper over the pure %angtos-surveyor-core (now in autolisp-runtime, so the
+cador angular dimension-text builder can share it), supplying the two
+product-specific inputs: the West letter (%angtos-west-letter, honouring the
+EDTIME locale -- O for French) and whether the BricsCAD zero-east rounding rule
+applies (%bricscad-product-dialect-p)."
+  (%angtos-surveyor-core radians p unitmode
+                         (%angtos-west-letter) (%bricscad-product-dialect-p)))
 
 (defun builtin-angtos (angle &optional mode precision)
   ;; (angtos ANGLE [MODE [PRECISION]]) -> string. MODE and PRECISION default

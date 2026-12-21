@@ -17,6 +17,7 @@
                 #:%ticks-text
                 #:%angtos-dms-ticks
                 #:%angtos-dms-text
+                #:%angtos-surveyor-core
                 #:aci-palette-lookup
                 #:aci-hue-ring-rgb
                 #:aci-nearest-index
