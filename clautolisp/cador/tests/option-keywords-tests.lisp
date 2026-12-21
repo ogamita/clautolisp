@@ -63,8 +63,10 @@
   (is (null (%optkw-entry "_OFFSET" "Multiple" :bricscad "fr_FR" 25))))
 
 (test option-keyword-table-follows-the-dialect-version
-  ;; below every version: the first; none asked: the last
-  (is (equal "aNnuler" (%optkw "_CHAMFER" "Undo" :autocad "fr_FR" 2018)))
+  ;; below every version: the first (2021's reference, documented);
+  ;; 2022: the measured prompt; none asked: the last
+  (is (equal "Annuler" (%optkw "_CHAMFER" "Undo" :autocad "fr_FR" 2018)))
+  (is (equal "aNnuler" (%optkw "_CHAMFER" "Undo" :autocad "fr_FR" 2022)))
   (is (equal "aNnuler" (%optkw "_CHAMFER" "Undo" :autocad "fr_FR")))
   ;; a measurement holds at later versions while the reference does not
   ;; change the option

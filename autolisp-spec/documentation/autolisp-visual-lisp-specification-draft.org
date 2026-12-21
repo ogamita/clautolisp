@@ -99994,11 +99994,12 @@ data file ~autolisp-spec/documentation/option-keywords.sexp~:
 - ~clal-option-keywords~, ~clal-option-keyword~ and
   ~clal-international-option-keyword~ query the session's table.
 
-The table as generated on 2026-12-13:
+The table as generated on 2026-12-13 (the AutoCAD years 2021, 2023,
+2024 and 2025 added on 2026-12-21):
 
 | Product  | Locales                                       | Versions         | Commands per locale | Pairs   |
 |----------+-----------------------------------------------+------------------+---------------------+---------|
-| AutoCAD  | cs_CZ de_DE es_ES fr_FR hu_HU it_IT ja_JP     | 2022, 2026, 2027 | about 320           | ~33,000 |
+| AutoCAD  | cs_CZ de_DE es_ES fr_FR hu_HU it_IT ja_JP     | 2021 to 2027     | about 320           | ~33,000 |
 |          | ko_KR pl_PL pt_BR ru_RU zh_CN zh_TW           |                  |                     |         |
 | BricsCAD | de_DE es_ES fr_FR it_IT ja_JP pl_PL pt_BR     | 25, 26, 27       | about 690           | ~44,000 |
 
