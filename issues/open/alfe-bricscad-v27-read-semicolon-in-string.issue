@@ -1,0 +1,131 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: alfe-bricscad-v27-read-semicolon-in-string — BricsCAD V27's READ takes a ";" inside a string for a comment, so alfe cannot load valid sources
+#+STATUS: TODO
+#+PRIORITY: P1
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: fix-alfe-bricscad-v27-read-semicolon-in-string
+#+DATE: 2026-12-21
+
+* Context
+
+alfe does not load a =-l= file with the CAD's own LOAD: the runtime's source
+loader (=autolisp-source-load-run-body-impl= in
+=autolisp-front-end/source/runtime/autolisp-bootstrap.lsp=) cuts the file into
+top-level forms and calls the CAD's native =READ= on the text of each one.
+
+Found with alfe 2.6.9 on MS-Windows while running the tests of another
+project. The =autolisp-test= framework of outils-autolisp no longer loads on
+BricsCAD V27 fr_FR, so none of its suites starts there:
+
+#+begin_example
+ERROR protocol request 1: while loading ...\test-framework.lsp (form starting
+at line 428) at line 459, column 1 in defun t:xml-escape: malformed list on
+input at [read]
+#+end_example
+
+The same file loads with BricsCAD's native =LOAD=, and with alfe on BricsCAD
+V25, AutoCAD 2022 and clautolisp.
+
+* Problem
+
+The form is valid. BricsCAD V27's =READ= on a string mistakes a =;= inside a
+string literal for the start of a comment, once an escape sequence has
+occurred earlier in the text. It drops the rest of the line, closing
+parentheses included, hence "malformed list". Which escape triggers it depends
+on the build.
+
+Minimal file, loaded with =alfe --no-init --cad bricscad-v27-fr_FR --mode
+batch -l FILE --quit=:
+
+#+begin_src lisp
+(defun ka (c) (cond ((= c "\"") "&quot;") (t c)))
+#+end_src
+
+Measured by calling the native =READ= directly, on strings built with =chr=
+(text given to READ in the first column):
+
+| Text                    | V25 25.2.05 fr_FR | V27 27.1.05 fr_FR | V27 27.1.07 en_US | AutoCAD 2022 |
+|-------------------------+-------------------+-------------------+-------------------+--------------|
+| =(list "a;b")=          | ok                | ok                | ok                | -            |
+| =(list "\"")=           | ok                | ok                | ok                | -            |
+| =(list "\"" "a;b")=     | ok                | *error*           | ok                | ok           |
+| =(list "a\"b" "a;b")=   | ok                | *error*           | ok                | -            |
+| =(list "\";")=          | ok                | *error*           | ok                | -            |
+| =(list "\"" "\"" "a;b")= | ok               | ok                | ok                | -            |
+| =(list "a;b" "\"")=     | ok                | ok                | ok                | -            |
+| =(list "\\" "a;b")=     | ok                | ok                | *error*           | ok           |
+| =(list "\n" "a;b")=     | ok                | ok                | ok                | -            |
+| =(list "\"" "a\073b")=  | ok                | ok                | ok                | -            |
+
+("-": not measured.) The two failing texts and four others were read 24 times
+each in one session, with the same answer every time: it does not depend on
+previous calls.
+
+Reading of these results (inference, BricsCAD's source is not available): the
+code that looks for comments does not follow string escapes properly.
+- 27.1.05 behaves as if it counted =\"= as a string delimiter: an odd number
+  of them inverts "inside / outside a string", an even number restores it.
+- 27.1.07 handles =\"=, but fails after =\\= right before the closing quote,
+  as if that quote were then taken for an escaped one.
+
+So upgrading to 27.1.07 only moves the bug. Both V27 installs have different
+builds AND different languages; the build is the likely cause, not proven.
+
+* Related: READ and comments
+
+=issues/closed/read-string-does-not-skip-comments.issue= records an older
+BricsCAD bug: =(read "; foo\nbar")= returns nil instead of BAR, because READ
+does not skip the comment. alfe already works around it with
+=autolisp-source-trim-leading-junk=. Measured again here:
+
+| Text             | V25 25.2.05 | V27 27.1.05 | V27 27.1.07 | AutoCAD 2022 |
+|------------------+-------------+-------------+-------------+--------------|
+| =; foo\nbar=     | nil         | BAR         | BAR         | BAR          |
+| =(a ; foo\n bar)= | (A BAR)    | (A BAR)     | (A BAR)     | (A BAR)      |
+
+BricsCAD V27 has thus fixed that one. The new bug appears in the same
+versions, which suggests that it came with the new comment skipping; this is
+not confirmed.
+
+To check separately: clautolisp's =read-leading-comment= policy
+(=%read-leading-comment-policy= in
+=clautolisp/autolisp-builtins-core/source/api.lisp=) returns nil for the
+BricsCAD dialects. It should probably return BAR for =bricscad-v27=, with the
+matching note in the spec's READ entry. File it as its own divergence issue if
+it is not done here.
+
+* Proposal
+
+Do not let the native =READ= see a =;= that is inside a string. Before the
+=READ= call of =autolisp-source-load-run-body-impl=, rewrite each =;= found
+inside a string literal as the octal escape =\073=, which reads back as the
+same character (last line of the first table). The loader already has a scanner
+that tracks strings and escapes correctly,
+=autolisp-source-strip-block-comments=; it could also drop line comments, so
+that =READ= gets no comment at all.
+
+- Rewrite only the text given to =READ=. The original text must still go to
+  =autolisp-eval-request-source=, for alfe-cad-transport-rounds-reals.
+- Beware of the early exit of =autolisp-source-strip-block-comments= when the
+  text has no =;|=. Keep one for texts without any =;=, for speed.
+- Check the other =READ= calls on user text: =autolisp-run-eval-file= (=-x=
+  forms) and the protocol server's own reads.
+- The rewriting is harmless on every engine, so it needs no version test.
+
+Until then: use =--cad bricscad-v25-fr_FR=, or avoid =;= after an escaped quote
+or backslash in the same form.
+
+The bug should also be reported to Bricsys, with the first table.
+
+* Acceptance criteria
+
+- A regression test, first seen failing, loads through =alfe -l= a file with
+  the forms of the first table and compares the values read. It passes on
+  BricsCAD V27 (27.1.05 and 27.1.07), V25, AutoCAD 2022 and clautolisp.
+- The same forms given with =-x= work too.
+- A unit test of the rewriting covers =\"=, =\\=, =;= inside and outside a
+  string, line comments and block comments.
+- =make test CAD=bricscad= in outils-autolisp's =test-alpha= gets past loading
+  =autolisp-test/test-framework.lsp= on BricsCAD V27 fr_FR.
+- The reader divergence of BricsCAD V27 is noted in the spec's READ entry.
