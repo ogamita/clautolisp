@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: bricscad-shutdown-after-docs-new-probe -- probe:suite:bricscad:{macos,windows} end in SHUTDOWN-TIMEOUT (macOS: a BricsCAD crash) after the docs-new suite
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: bug
 #+DEPENDS: -
@@ -76,10 +76,45 @@ record after docs-new. Since then the manifest gained one suite,
 language-parity (2.4.50, 2026-12-10), run before the documents suite: a
 candidate for state that the post-NEW calls trip over.
 
+* Bisected on thalassa (2026-12-21, pjb's go; BricsCAD V26 26.2.7 macOS)
+
+A driver loading probe-core.lsp and the suites directly, one BricsCAD per
+run, each stopped by its own pid afterwards (results kept in the job's
+scratch; crash logs ~/bricscad-crash-20261221-1511 / -1515 / -1520):
+
+| run | suites                                           | outcome                       |
+|-----+--------------------------------------------------+-------------------------------|
+| A   | documents alone                                  | completed, run-end written    |
+| B   | language-parity, then documents                  | SIGSEGV at Documents.Add      |
+| C   | language-parity astral-chr part, then documents  | completed                     |
+| E   | language-parity rem / equal part, then documents | completed                     |
+| D   | language-parity load-lexical part, then docs     | SIGSEGV                       |
+| F1  | load-lexical nul / u0041 / bcomment              | completed                     |
+| F2  | load-lexical's seven number / dot cases          | SIGSEGV                       |
+| G2  | '1.5.2, 'a.b, '(a.b)                             | completed                     |
+| G1  | .5, +.5, -.5, 42.                                | SIGSEGV                       |
+| H1  | .5 alone                                         | SIGSEGV                       |
+| H2-4| +.5 / -.5 / 42. alone                            | completed                     |
+
+The trigger is ONE case: (cad-probe--lp-load "dot5" "(setq cad-probe-lp-v
+.5)"), a LOAD of a file whose reader fails -- BricsCAD answers
+syntax-error <".5"> at [read], caught by VL-CATCH-ALL-APPLY. The session
+goes on, but LispEx is left corrupted: a later COM document call
+(Documents.Add in B / D / H1; in CI, where Add returned an Automation
+error, the calls after (command "_.NEW")) segfaults in olinternalapply.
+Not a shutdown problem, not docs-new's: alfe's SHUTDOWN-TIMEOUT only
+reports the process that died. It appeared with language-parity
+(2.4.50, 2026-12-10), the first probe to LOAD an unreadable file on
+BricsCAD.
+
+Fix (this MR): the dot5 case is skipped on BricsCAD, like the zero-divisor
+REM cases; its BricsCAD answer is already recorded. The vendor crash itself
+goes to deferred-vendor-crash-diagnostics (case LOAD-READ-ERROR). To
+close once probe:suite:bricscad:macos and :windows pass on this MR.
+
 * To do
 
-0. Bisect on thalassa (needs pjb's go: BricsCAD windows open on his
-   console): the documents suite alone; then with language-parity first.
+0. (done 2026-12-21, above) Bisect on thalassa.
 1. (done 2026-12-21, above) Read the crash log.
 2. Reproduce outside CI: the docs-new suite alone, then alfe's shutdown,
    on BricsCAD macOS and Windows.
@@ -87,3 +122,11 @@ candidate for state that the post-NEW calls trip over.
    still shuts down cleanly (e.g. the suite closing the document it opened,
    or the shutdown going back to the first document first) -- without
    killing a CAD alfe did not start.
+
+* Closed 2026-12-21
+
+MR !629's pipeline 3228773839: probe:suite:bricscad:macos (job
+19184912347) and probe:suite:bricscad:windows (job 19184912348) pass --
+the first green BricsCAD probe runs since 2026-12-20 -- and
+probe:suite:autocad:windows too. The BricsCAD crash itself (a LOAD read
+error corrupting LispEx) stays in deferred-vendor-crash-diagnostics.

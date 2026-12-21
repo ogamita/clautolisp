@@ -46,3 +46,15 @@ refused).
 To confirm alone in a fresh session. clautolisp 2.4.83 under the BricsCAD
 dialects cancels the command there (a nil argument cancels it,
 deferred-error-catalogue-command) instead of signalling [vendor-crash].
+
+* New case (2026-12-21): a LOAD whose reader fails
+
+| #              | expression                                              | AutoCAD-2022 | BricsCAD-V26 macOS |
+|----------------+---------------------------------------------------------+--------------+--------------------|
+| LOAD-READ-ERROR | (vl-catch-all-apply 'load (list f)), F holding (setq v .5) | to measure | syntax-error <".5"> at [read], caught; then a later Documents.Add (or the calls after (command "_.NEW")) SIGSEGV in LispEx olinternalapply |
+
+Bisected on thalassa (bricscad-shutdown-after-docs-new-probe.issue): the
+LOAD alone does not crash; it corrupts the session, and a COM document call
+afterwards does. Under the BricsCAD dialects clautolisp could warn
+[vendor-crash] on a LOAD that ends in a read error. To measure on BricsCAD
+Windows and AutoCAD.
