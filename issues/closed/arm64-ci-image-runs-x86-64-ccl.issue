@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: arm64-ci-image-runs-x86-64-ccl — build:clautolisp-ci-image:arm64:native always fails: the Dockerfile installs and runs the x86-64 CCL
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: bug
 #+DEPENDS: -
@@ -90,3 +90,11 @@ Checked locally (docker buildx, qemu for arm64):
   guard), not the contents.
 
 Left: =build:clautolisp-ci-image:arm64:native= green on thalassa, then close.
+
+* Validated -- 2026-12-21, closed
+
+=build:clautolisp-ci-image:arm64:native= is green on thalassa on master:
+jobs 19165576767 (pipeline 3225882064) and 19166089099 (child pipeline
+3225964369), 2026-12-21, after a run of failures with no success in 500
+jobs; =build:clautolisp-ci-image= (amd64) green in the same pipelines
+(19165518431, 19166063896). No lane runs on the arm64 image (point 3).

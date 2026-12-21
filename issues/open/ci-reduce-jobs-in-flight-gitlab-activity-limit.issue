@@ -135,3 +135,15 @@ four MR pushes in flight crossed 500.
   -ci-classify-changes all OK; GitLab's CI lint API: both files valid.
 
 Left (why the issue stays open): the two Verification items, after merge.
+
+* Measured after the merge -- 2026-12-21
+
+- master's first pipeline with the change (3225960149 + child 3225964369):
+  18 + 34 = *52 jobs*, where an MR push made ~143 before. The child's 16
+  remaining manual jobs are the Windows / macOS verify:* and test jobs
+  (offline-runner fallback), not probes.
+- No pipeline refused since 2026-12-18 (GraphQL failureReason "The pipeline
+  job activity limit was exceeded": last 4549, 2026-12-18T12:08Z).
+- Auto-cancel on a new commit: not yet observed -- the pushes since the merge
+  each came after the previous pipeline had finished. Left: two pushes to
+  one MR while its first pipeline runs.
