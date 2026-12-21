@@ -160,8 +160,13 @@ Found on the way: which successful calls clear ERRNO differs from AutoCAD
 (write-line, tblobjname, entget, findfile, open clear it in clautolisp;
 tblnext, regapp do not): autocad-errno-cleared-by-successful-calls.issue.
 
+Done in clautolisp 2.6.27: a VPORT's ENTGET shows its 348, the VISUALSTYLE
+"2dWireframe" of ACAD_VISUALSTYLE, after its 146 under both products
+(%vport-entget-extras; tests bricscad-vport-and-dimstyle-record-views,
+autocad-table-record-defaults-and-views).
+
 Still to do:
-- a VPORT's 348 (cador has no VISUALSTYLE objects) and the *Active's 361;
+- the *Active's 361 (cador has no SUN object for it to name);
 - the (cdr (assoc 5 (entget e))) compiler idiom, if a program depends on
   it.
 

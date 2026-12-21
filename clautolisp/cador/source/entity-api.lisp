@@ -1140,15 +1140,26 @@ after its 274, which ENTGET does not show."
 
 (defparameter +vport-entget-extras+
   '((60 . 3) (61 . 5) (292 . 0) (282 . 1) (141 . 0d0) (142 . 0d0) (63 . 256))
-  "The groups a BricsCAD VPORT's ENTGET shows after its 146 (its 348 visual
-style and *Active's 361 are not modelled).")
+  "The groups a BricsCAD VPORT's ENTGET shows after its 146 and its 348 (see
+%VPORT-ENTGET-EXTRAS; *Active's 361 is not modelled).")
 
 (defparameter +vport-autocad-entget-extras+
   '((60 . 3) (61 . 5) (292 . 1) (282 . 1) (141 . 0d0) (142 . 0d0) (63 . 250)
     (421 . 3355443))
   "The groups an AutoCAD 2022 VPORT's ENTGET shows after its 146, the *Active
-and an ENTMAKE one alike (tr2-probe, trm-probe, 2026-12-21; its 348 visual
-style is not modelled).")
+and an ENTMAKE one alike, after its 348 (tr2-probe, trm-probe, 2026-12-21).")
+
+(defun %vport-entget-extras (host)
+  "The groups a VPORT's ENTGET shows after its 146 under the current product:
+first its 348, the VISUALSTYLE \"2dWireframe\" of ACAD_VISUALSTYLE (AutoCAD
+2022 tr2-probe 2026-12-21, BricsCAD V25 / V27 tr2-probe 2026-12-14), when
+the drawing has it, then +VPORT-AUTOCAD-ENTGET-EXTRAS+ or
++VPORT-ENTGET-EXTRAS+. The *Active's 361 is not modelled."
+  (let ((style (%named-object-handle host "ACAD_VISUALSTYLE" "2dWireframe"))
+        (extras (if (eq (%current-product) :autocad)
+                    +vport-autocad-entget-extras+
+                    +vport-entget-extras+)))
+    (if style (cons (cons 348 style) extras) extras)))
 
 (defun %vport-bricscad-groups (laid-out entget-p &optional (extras +vport-entget-extras+))
   "LAID-OUT, a VPORT record's groups after its 2 in layout order, as BricsCAD
@@ -1385,9 +1396,7 @@ an entity, only for the applications APPLIST requests (ENTITY->AL-VIEW)."
                     laid-out (eql 2 (%view-code (first laid-out))))
                (list* (first laid-out)
                       (%vport-bricscad-groups (rest laid-out) t
-                                              (if (eq (%current-product) :autocad)
-                                                  +vport-autocad-entget-extras+
-                                                  +vport-entget-extras+)))
+                                              (%vport-entget-extras host)))
                laid-out))
          ;; AutoCAD's DIMSTYLE: its 2 70, the groups that are not the
          ;; defaults, by code, and its text style's 340 (trm2-probe)
