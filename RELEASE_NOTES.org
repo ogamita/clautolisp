@@ -3769,3 +3769,14 @@ the attribute is inserted, DEFAULT is its default value, and POINT HEIGHT
 ROTATION place the label exactly as =TEXT= does. Reachable as =(command "ATTDEF"
 ...)=. The vendors' leading Mode toggle loop (Invisible / Constant / Verify /
 Preset) is deferred; the command defines a plain visible attribute.
+
+* clautolisp 2.5.163: RENAME symbol-table command
+=RENAME= renames a symbol-table record and updates every reference to it:
+=RENAME TYPE OLD NEW=, where TYPE is Layer / LType (Linetype) / Style
+(Textstyle) / Dimstyle. On success the per-kind table is re-keyed, the record's
+own name rewritten, and the old name rewritten wherever it was referenced -- the
+naming group on every entity (8 layer, 6 linetype, 7 text style, 3 dimstyle), a
+layer's default-linetype reference, and the current-record system variable
+(=CLAYER= / =CELTYPE= / =TEXTSTYLE= / =DIMSTYLE=). OLD must exist and NEW must be
+free (names compare case-insensitively). Reachable as =(command "RENAME" ...)=.
+Block and the rarer tables (UCS, View, Viewport) are deferred.

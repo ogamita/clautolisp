@@ -133,15 +133,29 @@ scheduled):
   =block-to-drawing= / =copy-drawing= + =write-drawing :dxf-ascii=. Item 5's DWG
   form still needs the libredwg R2018-write fork; the DXF form is done.
 
-** Remaining in THIS issue: item 4 (RENAME / PURGE)
+** clautolisp 2.5.163 -- RENAME (item 4, first half) DONE
 
-- Item 4, *RENAME / PURGE* -- operate on the symbol-table-record collections.
-  Both need a per-kind REFERENCE pass that ATTDEF/BASE/MINSERT did not: entities
-  store layer/style/block/linetype/dimstyle names as strings (groups 8/7/2/6/3),
-  so RENAME must re-key the record AND rewrite every referencing group on every
-  entity (and dependent records), and PURGE must find records referenced by no
-  entity (respecting the undeletable defaults: layer "0", "Continuous",
-  "Standard"). This reference graph is the shared tail of both and is the next
-  bounded increment.
+- *RENAME* (=%cmd-rename= + =*rename-kinds*= + =%rename-update-references=,
+  =cador/source/command-api.lisp=; =cador-rename-table-record= /
+  =cador-remove-table-record=, =sysvars.lisp=): =RENAME TYPE OLD NEW= for TYPE in
+  Layer / LType (Linetype) / Style (Textstyle) / Dimstyle. Re-keys the per-kind
+  table, rewrites the record's own name, and rewrites OLD wherever referenced --
+  the naming group on every entity (8/6/7/3), a layer record's default-linetype
+  (group 6), and the current-record sysvar (CLAYER / CELTYPE / TEXTSTYLE /
+  DIMSTYLE). Tests =command-rename-layer-updates-record-entity-and-clayer=,
+  =command-rename-linetype-updates-entity-and-layer-references= (115747 checks
+  green). RELEASE_NOTES entry (shipped, =(command "RENAME" ...)=).
 
-This issue stays open for item 4 (RENAME / PURGE).
+** Remaining in THIS issue: PURGE (item 4, second half)
+
+- *PURGE* =PURGE TYPE= -- remove every KIND record that no entity references,
+  except the undeletable defaults (layer "0"; linetype "Continuous" / "ByLayer"
+  / "ByBlock"; style / dimstyle "Standard") and the current record. It reuses the
+  =*rename-kinds*= reference map: gather the names referenced by the kind's group
+  across all entities (plus a layer record's group-6 linetype), then drop the
+  unreferenced, unprotected records. This is the inverse of RENAME's reference
+  pass and is the next bounded increment.
+- Block RENAME/PURGE and the rarer tables (UCS, View, Viewport) remain deferred
+  (they need block-record / ownership handling, not a single naming group).
+
+This issue stays open for PURGE (item 4, second half).

@@ -398,6 +398,64 @@ bounded positional form here defines a plain visible attribute."
                      (cons 7 (%current-text-style-name host))))))))))
   tokens)
 
+(defparameter *rename-kinds*
+  ;; RENAME / PURGE keyword -> (TABLE-KIND ENTITY-REF-GROUP CURRENT-SYSVAR).
+  ;; Block and the rarer tables (UCS, View, Viewport) are deferred -- they need
+  ;; block-record / ownership handling, not a single naming group.
+  '(("LAYER"     :layer    8 "CLAYER")
+    ("LTYPE"     :ltype    6 "CELTYPE")
+    ("LINETYPE"  :ltype    6 "CELTYPE")
+    ("STYLE"     :style    7 "TEXTSTYLE")
+    ("TEXTSTYLE" :style    7 "TEXTSTYLE")
+    ("DIMSTYLE"  :dimstyle 3 "DIMSTYLE"))
+  "Symbol-table kinds RENAME and PURGE handle, each with the entity group that
+names such a record and the sysvar holding the current one of that kind.")
+
+(defun %rename-update-references (host group sysvar old new)
+  "Rewrite every reference to a renamed record from OLD to NEW: GROUP on every
+entity; for a linetype (group 6) a layer record's own group-6 linetype; and the
+current-record SYSVAR when it named OLD. Names compare case-insensitively."
+  (maphash (lambda (handle entity)
+             (declare (ignore handle))
+             (let ((v (%entity-group-value entity group)))
+               (when (and (stringp v) (string-equal v old))
+                 (%entity-set-group entity group new))))
+           (cador-entities host))
+  (when (= group 6)
+    (maphash (lambda (name record)
+               (declare (ignore name))
+               (let ((pair (find-if (lambda (p) (and (consp p) (eql (car p) 6)))
+                                    (symbol-table-record-data record))))
+                 (when (and pair (stringp (cdr pair)) (string-equal (cdr pair) old))
+                   (setf (cdr pair) new))))
+             (cador-table host :layer)))
+  (when sysvar
+    (let ((cur (%sysvar-value host sysvar nil)))
+      (when (and (stringp cur) (string-equal cur old))
+        (cador-set-sysvar host sysvar new)))))
+
+(defun %cmd-rename (host tokens)
+  "RENAME TYPE OLD NEW: rename a symbol-table record and update every reference
+to it. TYPE is Layer / LType (Linetype) / Style (Textstyle) / Dimstyle; Block
+and the rarer tables (UCS, View, Viewport) are deferred. OLD must exist and NEW
+must be free (names compare case-insensitively). On success the per-kind table
+is re-keyed, the record's own name rewritten, and the naming group rewritten on
+every entity that referenced OLD (8 layer, 6 linetype, 7 text style, 3
+dimstyle), a layer's linetype reference, and the current-record sysvar (CLAYER /
+CELTYPE / TEXTSTYLE / DIMSTYLE)."
+  (let* ((type (and (stringp (first tokens))
+                    (string-upcase (string-left-trim "_" (first tokens)))))
+         (spec (and type (assoc type *rename-kinds* :test #'string=))))
+    (unless spec (return-from %cmd-rename tokens))
+    (pop tokens)
+    (let ((old (and (stringp (first tokens)) (pop tokens))))
+      (unless old (return-from %cmd-rename tokens))
+      (let ((new (and (stringp (first tokens)) (pop tokens))))
+        (unless new (return-from %cmd-rename tokens))
+        (when (cador-rename-table-record host (second spec) old new)
+          (%rename-update-references host (third spec) (fourth spec) old new)))))
+  tokens)
+
 (defun %cmd-donut (host tokens)
   "DONUT: inside diameter, outside diameter, then center points until
 RETURN. Each donut is the vendors' closed two-arc LWPOLYLINE with
@@ -1433,6 +1491,7 @@ The actual termination is HOST-REQUEST-EXIT (posted to the host's own thread)."
 (define-cador-command '("BASE" "-BASE")         '%cmd-base)
 (define-cador-command '("MINSERT" "-MINSERT")   '%cmd-minsert)
 (define-cador-command '("ATTDEF" "-ATTDEF")     '%cmd-attdef)
+(define-cador-command '("RENAME" "-RENAME")     '%cmd-rename)
 (define-cador-command '("LAYER" "-LAYER")       '%cmd-layer)
 (define-cador-command '("LINETYPE" "-LINETYPE") '%cmd-linetype)
 ;; REINIT reloads the command-alias (PGP) table (its only clautolisp effect).

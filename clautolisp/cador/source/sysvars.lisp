@@ -581,6 +581,32 @@ it on first reference."
     (setf (gethash (symbol-table-record-name record) per-kind) record)
     record))
 
+(defun cador-rename-table-record (host kind old new)
+  "Rename the KIND symbol-table record named OLD to NEW: re-key the per-kind
+table and rewrite the record's own group-2 name. Returns the record on
+success, or NIL when OLD is absent or NEW is already taken (names are matched
+case-insensitively, as symbol-table keys are EQUALP). This re-keys the TABLE
+only; the RENAME command updates the drawing's references to the name."
+  (let ((table (cador-table host kind)))
+    (let ((record (gethash old table)))
+      (when (and record (not (gethash new table)))
+        (remhash old table)
+        (setf (symbol-table-record-name record) new)
+        (let ((pair (find-if (lambda (p) (and (consp p) (eql (car p) 2)))
+                             (symbol-table-record-data record))))
+          (when pair (setf (cdr pair) new)))
+        (setf (gethash new table) record)
+        record))))
+
+(defun cador-remove-table-record (host kind name)
+  "Remove the KIND symbol-table record named NAME. Returns T when one was
+removed, NIL when absent. Re-keys nothing else; the PURGE command decides
+which records are safe to remove."
+  (let ((table (cador-table host kind)))
+    (when (gethash name table)
+      (remhash name table)
+      t)))
+
 (defun cador-sysvar (host name)
   (gethash name (cador-sysvars host)))
 

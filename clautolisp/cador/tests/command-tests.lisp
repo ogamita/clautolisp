@@ -658,6 +658,42 @@ default value DEFAULT at the origin). Returns nothing useful."
       (is (< (abs (- 0.5d0 (%ct-group data 40))) 1d-9))                    ; height
       (is (< (abs (- 0.0d0 (%ct-group data 50))) 1d-9)))))                 ; rotation
 
+(test command-rename-layer-updates-record-entity-and-clayer
+  ;; RENAME LAYER re-keys the layer table, rewrites group 8 on every entity that
+  ;; was on the old layer, and follows the rename into the CLAYER sysvar.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._-layer" "_m" "FOO" ""))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,1" ""))
+    (is (string= "FOO" (clautolisp.cador::%sysvar-value mock "CLAYER" nil))) ; precondition
+    (clautolisp.autolisp-host:host-command mock '("._rename" "layer" "FOO" "BAR"))
+    (is (not (null (clautolisp.cador::cador-find-table-record mock :layer "BAR"))))
+    (is (null (clautolisp.cador::cador-find-table-record mock :layer "FOO")))
+    (is (string= "BAR" (autolisp-string-value (%ct-group (%ct-last-data mock) 8))))
+    (is (string= "BAR" (clautolisp.cador::%sysvar-value mock "CLAYER" nil)))))
+
+(test command-rename-linetype-updates-entity-and-layer-references
+  ;; RENAME LTYPE rewrites group 6 on every entity that used the linetype and on
+  ;; any layer record whose own default linetype (group 6) named it.
+  (let ((mock (make-cador)))
+    (clautolisp.cador::cador-add-table-record
+     mock (clautolisp.drawing:make-symbol-table-record
+           :kind :ltype :name "DASHED" :data (list (cons 2 "DASHED"))))
+    (clautolisp.cador::cador-add-table-record
+     mock (clautolisp.drawing:make-symbol-table-record
+           :kind :layer :name "L1" :data (list (cons 2 "L1") (cons 6 "DASHED"))))
+    (host-entmake mock (list (cons 0 "LINE") (cons 8 "0") (cons 6 "DASHED")
+                             (list 10 0.0d0 0.0d0 0.0d0)
+                             (list 11 1.0d0 0.0d0 0.0d0)))
+    (clautolisp.autolisp-host:host-command mock '("._rename" "ltype" "DASHED" "DOTTED"))
+    (is (not (null (clautolisp.cador::cador-find-table-record mock :ltype "DOTTED"))))
+    (is (null (clautolisp.cador::cador-find-table-record mock :ltype "DASHED")))
+    ;; the line's linetype followed the rename
+    (is (string= "DOTTED" (autolisp-string-value (%ct-group (%ct-last-data mock) 6))))
+    ;; and so did the layer record's default linetype (group 6)
+    (let* ((layer (clautolisp.cador::cador-find-table-record mock :layer "L1"))
+           (pair (assoc 6 (clautolisp.drawing:symbol-table-record-data layer))))
+      (is (string= "DOTTED" (cdr pair))))))
+
 (test command-insert-without-attributes-leaves-no-open-complex-run
   ;; Regression: an INSERT opens a complex run unconditionally; a block with no
   ;; attributes must close it (as InsertBlock does) so a later entity is not
