@@ -89,6 +89,22 @@
           (let ((d (+ (expt (- (second g) px) 2) (expt (- (third g) py) 2))))
             (when (or (null bestd) (< d bestd)) (setf best g bestd d))))))))
 
+(defun grip-at-point (entity px py tolerance)
+  "The (ROLE X Y) grip of ENTITY whose handle is within TOLERANCE world units of
+the point (PX PY), the nearest such, or NIL when no grip is within TOLERANCE.
+The grip hit-test for a pick-box press: unlike %grip-nearest, which always
+returns the closest grip however far, this gates on the box so a press that
+misses every grip starts a normal pick rather than a grip drag
+(cadgui-interactive-ux-pass1 B3d)."
+  (let ((grips (entity-grip-points entity))
+        (px (%num px)) (py (%num py))
+        (tol2 (let ((t* (%num tolerance))) (* t* t*)))
+        (best nil) (bestd nil))
+    (dolist (g grips best)
+      (let ((d (+ (expt (- (second g) px) 2) (expt (- (third g) py) 2))))
+        (when (and (<= d tol2) (or (null bestd) (< d bestd)))
+          (setf best g bestd d))))))
+
 (defun %apply-grip (entity grip dest)
   "Move GRIP (ROLE X Y) of ENTITY to DEST (a point), by GRIP's role."
   (let ((role (first grip)) (gx (second grip)) (gy (third grip))

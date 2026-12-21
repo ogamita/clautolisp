@@ -126,6 +126,31 @@
            (is (null (cadgui-doc-grip-points da))))
       (cadgui-workspace-shutdown ws))))
 
+(test cadgui-doc-pick-first-and-grip-hit-test
+  ;; The B3c/B3d engine seams through the MDI doc wrappers: cadgui-doc-pick-at-point
+  ;; selects the entity under an idle click (so cadgui-doc-grip-points then returns
+  ;; its grips), and cadgui-doc-grip-at-point hit-tests a grip within a tolerance
+  ;; box (cadgui-interactive-ux-pass1 B3c/B3d).
+  (let* ((ws (cadgui-make-workspace))
+         (da (cadgui-open-document ws :a #'cadgui-document-command-loop)))
+    (unwind-protect
+         (let ((host (cadgui-doc-host da)))
+           (clautolisp.autolisp-host:host-command host '("._line" "0,0" "10,0" ""))
+           ;; nothing picked yet -> no grips, a press hits no grip
+           (is (null (cadgui-doc-grip-points da)))
+           (is (null (clautolisp.cadgui:cadgui-doc-grip-at-point da 10 0 0.5)))
+           ;; an idle click on the line selects it -> its grips appear
+           (is (not (null (clautolisp.cadgui:cadgui-doc-pick-at-point da 5 0))))
+           (is (= 3 (length (cadgui-doc-grip-points da))))
+           ;; a press near the (10,0) endpoint grabs that vertex grip
+           (is (equal :vertex (first (clautolisp.cadgui:cadgui-doc-grip-at-point da 10 0 0.5))))
+           ;; a press far from every grip grabs none
+           (is (null (clautolisp.cadgui:cadgui-doc-grip-at-point da 5 5 0.5)))
+           ;; an idle click off the line clears the selection
+           (is (null (clautolisp.cadgui:cadgui-doc-pick-at-point da 5 5)))
+           (is (null (cadgui-doc-grip-points da))))
+      (cadgui-workspace-shutdown ws))))
+
 (test cadgui-sample-c-command-getpoints-then-entsels-end-to-end
   ;; cadgui-2-qt6-gui-host acceptance box 4: a SAMPLE user-defined C: command that
   ;; calls getpoint THEN entsel runs end to end, each input satisfied by a scripted

@@ -272,12 +272,39 @@ pass and the Group-A usability fixes.
   than aborting. Lisp regression (loop survives (quit), draws the next command) +
   a CADGUI_MDI_QUIT headless self-test. The separate "no QUIT command / swallowed
   unknown-command / commands-first command line" work is the next feature slice.
-- NEXT: B3c -- hover highlight (mouse over an entity highlights it) + pick-first /
-  noun-verb selection (an idle click on a hovered entity selects it and shows its
-  grips, with no command running). B3d -- LIVE grip drag: press on a grip (grip
-  hit-test), drag, release feeds CLAL-GRIPEDIT the grip point + destination. Both
-  are shell interaction behaviours (hit-testing, a new idle-selection path, drag
-  state) with UX choices (hover tolerance, modeless pick semantics) and need
-  LIVE-DISPLAY verification in the --mdi shell. B3c now also carries the pickbox
-  fix ([[cadgui-entsel-pickbox-and-selection-polish]]), a prerequisite for a
-  hittable pick-first click.
+- DONE (2026-12-20, 2.5.161): B3c/B3d ENGINE SEAMS -- the headless-testable Lisp
+  half of hover/pick-first and grip-drag, so the remaining work is purely the C++
+  shell wiring + live validation. Added, each exported and unit-tested:
+  - =grip-at-point= (cador =command-grip.lisp=): a TOLERANCE-gated grip hit-test
+    -- the (ROLE X Y) grip of an entity within a pick-box of a point, or NIL
+    (unlike =%grip-nearest=, which always returns the closest grip). This is the
+    test a mouse PRESS uses to decide it grabbed a grip (B3d) rather than starting
+    a normal click.
+  - =cador-pick-first-entity= (cador =command-geometry.lisp=): pick-first
+    (noun-verb) selection -- the entity under a point (within the document's pick
+    tolerance) becomes the current pick and is returned; a miss clears it (B3c).
+  - =cadgui-doc-grip-at-point= / =cadgui-doc-pick-at-point= (cadgui
+    =multidoc.lisp=): the MDI doc-level wrappers the shell calls, over the doc's
+    current pick / host.
+  - Tests: =grip-at-point-gates-on-the-tolerance=,
+    =cador-pick-first-entity-selects-and-clears= (cador, 115729 checks green);
+    =cadgui-doc-pick-first-and-grip-hit-test= (cadgui). No RELEASE_NOTES: these
+    are internal GUI-support seams, not user-visible until the shell wires them.
+- NEXT (C++ shell + LIVE --mdi validation, not headless): wire the seams in
+  =cadgui-shell.cpp=:
+  - *B3c* -- on an IDLE left click (no command awaiting), call
+    =cadgui-doc-pick-at-point= with the click's world coords; on a hit, repaint so
+    the selection highlight + =cadgui-doc-grip-points= handles show; on a miss,
+    clear. HOVER highlight: on mouse-move with no command, hit-test (reuse the pick
+    path at the pickbox tolerance) and overdraw the hovered entity.
+  - *B3d* -- on mouse PRESS, call =cadgui-doc-grip-at-point= at the pickbox
+    tolerance (pixels / view scale, as =syncPickTolerance= already computes for
+    picks); if it returns a grip, enter a drag state showing the grip following
+    the cursor, and on RELEASE run =(command "CLAL-GRIPEDIT" <grip-world-point>
+    <drop-point>)= (the grabbed grip's own coords as the pick, so =%grip-nearest=
+    inside GRIPEDIT re-finds it) -- else fall through to the normal click.
+  - UX choices to confirm live: hover tolerance, modeless pick semantics, the grip
+    drag visual. Needs the --mdi shell on a real display (see
+    =cadgui-live-checklist.md= rows N/O and add a hover/pick-first/grip-drag row).
+  - Carries the pickbox prerequisite ([[cadgui-entsel-pickbox-and-selection-polish]],
+    done 2.5.156) so a pick-first click is hittable.

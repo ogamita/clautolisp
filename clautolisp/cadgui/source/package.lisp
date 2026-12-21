@@ -124,6 +124,8 @@
    #:cadgui-doc-extents
    #:cadgui-doc-selection-geometry
    #:cadgui-doc-grip-points
+   #:cadgui-doc-grip-at-point
+   #:cadgui-doc-pick-at-point
    #:cadgui-doc-snap-points
    #:cadgui-doc-dynmode
    #:cadgui-doc-preview

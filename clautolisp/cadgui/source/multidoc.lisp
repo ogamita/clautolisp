@@ -582,6 +582,28 @@ cadgui-grip-points (cadgui-interactive-ux-pass1 B3)."
          (entity (clautolisp.cador:cador-last-pick host)))
     (when entity (clautolisp.cador:entity-grip-points entity))))
 
+(defun cadgui-doc-grip-at-point (doc wx wy tolerance)
+  "The (ROLE X Y) grip of DOC's current pick within TOLERANCE world units of the
+point (WX WY), or NIL. The shell calls this on a mouse press to decide whether
+the press grabbed a grip -- start a grip drag that feeds CLAL-GRIPEDIT the grip
+point and the drop point on release -- or is an ordinary click
+(cadgui-interactive-ux-pass1 B3d)."
+  (let* ((host (cadgui-doc-host doc))
+         (entity (clautolisp.cador:cador-last-pick host)))
+    (when entity
+      (clautolisp.cador:grip-at-point entity wx wy tolerance))))
+
+(defun cadgui-doc-pick-at-point (doc wx wy)
+  "Pick-first (noun-verb) selection for DOC: the entity under the point (WX WY),
+within the document's pick tolerance (set by cadgui-doc-set-pick-tolerance),
+becomes the current pick -- so cadgui-doc-grip-points then returns its grips --
+and is returned; NIL when nothing is hit (which clears the pick). The shell calls
+this on an idle click so a click selects a hovered entity and shows its grips with
+no command running (cadgui-interactive-ux-pass1 B3c)."
+  (clautolisp.cador:cador-pick-first-entity
+   (cadgui-doc-host doc)
+   (list (coerce wx 'double-float) (coerce wy 'double-float))))
+
 (defun cadgui-doc-snap-points (doc)
   "DOC's object-snap candidate points as (TYPE X Y) for every model-space entity,
 filtered by the current OSMODE, for the window to snap the cursor to while a

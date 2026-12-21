@@ -195,6 +195,17 @@ driven/headless pick (no shell) keeps the exact on-the-object behaviour."
     (find-if (lambda (e) (<= (%entity-point-distance host e point) tolerance))
              (%selectable-entities host))))
 
+(defun cador-pick-first-entity (host point)
+  "Pick-first (noun-verb) selection: the entity under POINT (within the document's
+pick tolerance, as %pick-entity resolves it) becomes the current pick -- so the
+grip readers (entity-grip-points via cadgui-doc-grip-points) then return its
+grips -- and is returned; NIL when nothing is hit, which also clears the current
+pick. The engine seam for an idle click selecting a hovered entity with no
+command running (cadgui-interactive-ux-pass1 B3c)."
+  (let ((entity (and (consp point) (%pick-entity host point))))
+    (setf (cador-last-pick host) entity)
+    entity))
+
 (defun %window-selection (host p1 p2 crossing)
   (remove-if-not (lambda (e)
                    (let ((outline (%entity-outline host e)))

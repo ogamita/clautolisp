@@ -1469,6 +1469,34 @@ default value DEFAULT at the origin). Returns nothing useful."
       (is (equal '(:vertex :vertex :move) (mapcar #'first grips)))
       (is (member '(:move 5.0d0 0.0d0) grips :test #'equal)))))
 
+(test grip-at-point-gates-on-the-tolerance
+  ;; grip-at-point returns a grip only when one is within the TOLERANCE box; unlike
+  ;; %grip-nearest it does not return a far grip. The seam a mouse press uses to
+  ;; decide whether it grabbed a grip (cadgui-interactive-ux-pass1 B3d).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (let ((e (clautolisp.cador::cador-find-entity-by-handle
+              mock (clautolisp.autolisp-runtime:autolisp-ename-value
+                    (host-entlast mock)))))
+      (let ((g (clautolisp.cador:grip-at-point e 10.2d0 0.1d0 0.5d0)))   ; near (10,0)
+        (is (equal :vertex (first g)))
+        (is (< (abs (- 10.0d0 (second g))) 1d-9)))
+      (is (equal :move (first (clautolisp.cador:grip-at-point e 5.0d0 0.0d0 0.5d0)))) ; midpoint
+      (is (null (clautolisp.cador:grip-at-point e 5.0d0 5.0d0 0.5d0))))))  ; far from all
+
+(test cador-pick-first-entity-selects-and-clears
+  ;; cador-pick-first-entity makes the entity under the point the current pick and
+  ;; returns it; a point hitting nothing returns nil and clears the pick. The seam
+  ;; an idle pick-first click uses (cadgui-interactive-ux-pass1 B3c).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (let ((hit (clautolisp.cador:cador-pick-first-entity mock '(5.0d0 0.0d0))))  ; on the line
+      (is (not (null hit)))
+      (is (eq hit (clautolisp.cador:cador-last-pick mock))))
+    (let ((miss (clautolisp.cador:cador-pick-first-entity mock '(5.0d0 5.0d0))))  ; off it
+      (is (null miss))
+      (is (null (clautolisp.cador:cador-last-pick mock))))))
+
 ;;; cadgui-3 slice 3c: noun-first selection (CLAL-PICK) + the CLAL-GRIPEDIT
 ;;; last-pick fallback that makes a centre MOVE grip editable (the cadgui
 ;;; hot-grip gesture feeds the grabbed grip's own coordinates).

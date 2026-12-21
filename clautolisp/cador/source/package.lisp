@@ -200,6 +200,8 @@
    #:entity-handle-data
    #:entity-handle-deleted-p
    #:entity-grip-points
+   #:grip-at-point
+   #:cador-pick-first-entity
    #:pickset
    #:make-pickset
    #:pickset-id
