@@ -957,15 +957,37 @@ default value DEFAULT at the origin). Returns nothing useful."
         (is (pt~ (%ct-group d 13) 5.0d0 5.0d0))
         (is (pt~ (%ct-group d 15) 5.0d0 0.0d0))))))
 
-(test command-dimcontinue-skips-a-non-linear-base-dimension
-  ;; Now that angular / ordinate dimensions also carry groups 13 / 14, the chain
-  ;; base must be chosen by group-70 type, not by the mere presence of 13 / 14:
-  ;; a lone angular dimension is NOT a linear base, so DIMCONTINUE with no prior
-  ;; linear dimension makes nothing.
+(test command-dimcontinue-chains-angular-dimensions
+  ;; Angular DIMCONTINUE: the base is a 3-point angular dimension (vertex (0,0),
+  ;; rays to (5,0) and (0,5) = 90 deg). Continuing with a new ray endpoint (-5,5)
+  ;; adds another angular dimension sharing the vertex (group 15) and taking the
+  ;; base's second ray (0,5) as its first (group 13), the new point (-5,5) as its
+  ;; second (group 14) -- measuring 45 deg. Verified on AutoCAD 2022 and BricsCAD
+  ;; V26 (probe-dimdefpoints). The segment is angular (group-70 type 5), not linear
+  ;; (type 0): the chain dispatches on the base's group-70 type AND subclass, so an
+  ;; angular dimension, which also carries 13 / 14, is never built as a linear one.
+  (flet ((pt~ (g x y)
+           (and (consp g)
+                (< (abs (- (first g) x)) 1d-6) (< (abs (- (second g) y)) 1d-6))))
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._dimangular" "0,0" "5,0" "0,5" "3,3"))
+      (clautolisp.autolisp-host:host-command mock '("._dimcontinue" "-5,5" ""))
+      (let ((d (%ct-last-data mock)))
+        (is (string= "DIMENSION" (autolisp-string-value (%ct-group d 0))))
+        (is (= 5 (logand (%ct-group d 70) 7)))        ; 3-point angular, not linear
+        (is (pt~ (%ct-group d 13) 0.0d0 5.0d0))        ; base's second ray
+        (is (pt~ (%ct-group d 14) -5.0d0 5.0d0))       ; the new ray
+        (is (pt~ (%ct-group d 15) 0.0d0 0.0d0))        ; shared vertex
+        (is (< (abs (- 45.0d0 (%ct-group d 42))) 1d-3))))))  ; angle text = 45 deg
+
+(test command-dimbaseline-skips-an-angular-base-dimension
+  ;; Angular DIMBASELINE is not yet characterised (probe-dimdefpoints: AutoCAD gave
+  ;; no reading, BricsCAD was ambiguous), so DIMBASELINE on an angular base is a
+  ;; deliberate no-op rather than a guess.
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command mock '("._dimangular" "0,0" "5,0" "0,5" "3,3"))
     (let ((before (%ct-types mock)))
-      (clautolisp.autolisp-host:host-command mock '("._dimcontinue" "12,0" ""))
+      (clautolisp.autolisp-host:host-command mock '("._dimbaseline" "-5,5" ""))
       (is (equal before (%ct-types mock))))))      ; no new dimension added
 
 (test command-dimcontinue-chains-ordinate-dimensions

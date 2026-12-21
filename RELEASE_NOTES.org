@@ -3911,3 +3911,14 @@ arc-length dimension records its arc start, arc end and centre (groups 13 / 14 /
 15); a =DIMJOGGED= dimension records its centre override and chord point (groups
 13 / 15). This completes the dimension-defpoint work begun in 2.5.174. See the
 AutoLISP specification dimension entries and =probes/sources/probe-dimdefpoints.lsp=.
+
+* clautolisp 2.5.177: DIMCONTINUE extends angular dimensions
+=DIMCONTINUE= now continues a chain from a 3-point angular dimension, not only a
+linear / aligned or ordinate one. Each point supplied is a new ray: the new angular
+dimension shares the base's vertex and takes the base's second ray as its first, on
+an arc of the base's radius -- as measured on AutoCAD 2022 and BricsCAD V26 (which
+agree). The chain tells an angular base apart from an arc-length dimension (both DXF
+group-70 type 5) by its subclass, so an =DIMARC= is never mistaken for an angular
+base. =DIMBASELINE= on an angular base is a deliberate no-op for now: the reference
+CADs did not give a clear reading of angular baseline, so it is left uncharacterised
+rather than guessed (see =deferred-cadgui-dimensioning-depth=).
