@@ -71,3 +71,39 @@ fidelity, and it avoids a second source of truth.
 Note: RENAME / PURGE already handle the =:dimstyle= table generically (a
 dimstyle is one of their four kinds), so a saved style renames and purges with
 no extra work.
+
+* Progress
+
+** Save / Restore DONE (clautolisp 2.5.170) -- option 1, authoritative codes
+
+=%cmd-dimstyle= (=command-dimension.lisp=), registered ("DIMSTYLE" "-DIMSTYLE"):
+=Save NAME= writes each current DIM* sysvar into the =:dimstyle= record NAME
+(create or replace) under its DXF group code and sets DIMSTYLE = NAME; =Restore
+NAME= copies a saved record's values back into the DIM* sysvars and sets DIMSTYLE
+= NAME (missing record = no-op). DIMSTYLE is read-only to SETVAR, so the command
+writes its cell directly (=%set-current-dimstyle=).
+
+The DIM-var -> DXF-code map =*dimstyle-var-codes*= (67 scalar vars) was derived
+MECHANICALLY from LibreDWG's =src/dwg.spec= =DWG_TABLE (DIMSTYLE)= section (every
+var maps to exactly one non-zero code; no conflicts), not hand-typed -- avoiding
+the silent wrong-code corruption this issue warned about. Structural codes (2 /
+5 / 70 / 330), the DIMBLK* block-name strings (5 / 6 / 7) and the handle-
+reference vars (DIMTXSTY 340, DIMLDRBLK 341, DIMBLK* 342-344, DIMLTYPE 345,
+DIMLTEX1/2 346/347, DIMTFILLCLR 70) are EXCLUDED, so a stored pair never collides
+with a structural code nor puts a name string under a handle code. Tests
+=command-dimstyle-save-and-restore-round-trips-dim-vars= (asserts the values land
+under 140 / 176 / 3 and round-trip) and =command-dimstyle-restore-missing-style-is-a-noop=;
+cador 115779 checks green. RELEASE_NOTES entry.
+
+** Still open (parked on dependencies)
+
+- =?= / =STatus= / =Variables= listings: cador commands have no text-output
+  channel yet (no command writes prose), so a headless listing has nowhere to
+  go. Needs that channel first.
+- The handle-reference vars (DIMTXSTY / DIMLDRBLK / DIMLTYPE / DIMLTEX1 /
+  DIMLTEX2 / DIMBLK*): these name other table records; storing them faithfully
+  needs the record to carry real cross-reference handles (340-347), which the
+  block / textstyle / linetype records do not yet expose here.
+- Per-style overrides (item 3): a dimension entity recording the style it was
+  drawn with plus the vars that differed at draw time -- follows now that Save /
+  Restore exist.

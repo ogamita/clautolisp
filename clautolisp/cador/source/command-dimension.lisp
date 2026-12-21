@@ -766,6 +766,95 @@ origin, its dimension line offset DIMDLI*DIMSCALE beyond the previous one. No ba
 dimension -> a no-op."
   (%dim-chain host tokens t "DIMBASELINE"))
 
+;;; --- DIMSTYLE command: Save / Restore a named dimension style ----------------
+
+(defparameter *dimstyle-var-codes*
+  '(("DIMPOST" . 3)   ("DIMAPOST" . 4)   ("DIMSCALE" . 40)  ("DIMASZ" . 41)
+    ("DIMEXO" . 42)   ("DIMDLI" . 43)    ("DIMEXE" . 44)    ("DIMRND" . 45)
+    ("DIMDLE" . 46)   ("DIMTP" . 47)     ("DIMTM" . 48)     ("DIMFXL" . 49)
+    ("DIMJOGANG" . 50) ("DIMTFILL" . 69) ("DIMTOL" . 71)    ("DIMLIM" . 72)
+    ("DIMTIH" . 73)   ("DIMTOH" . 74)    ("DIMSE1" . 75)    ("DIMSE2" . 76)
+    ("DIMTAD" . 77)   ("DIMZIN" . 78)    ("DIMAZIN" . 79)   ("DIMARCSYM" . 90)
+    ("DIMTXT" . 140)  ("DIMCEN" . 141)   ("DIMTSZ" . 142)   ("DIMALTF" . 143)
+    ("DIMLFAC" . 144) ("DIMTVP" . 145)   ("DIMTFAC" . 146)  ("DIMGAP" . 147)
+    ("DIMALTRND" . 148) ("DIMALT" . 170) ("DIMALTD" . 171)  ("DIMTOFL" . 172)
+    ("DIMSAH" . 173)  ("DIMTIX" . 174)   ("DIMSOXD" . 175)  ("DIMCLRD" . 176)
+    ("DIMCLRE" . 177) ("DIMCLRT" . 178)  ("DIMADEC" . 179)  ("DIMUNIT" . 270)
+    ("DIMDEC" . 271)  ("DIMTDEC" . 272)  ("DIMALTU" . 273)  ("DIMALTTD" . 274)
+    ("DIMAUNIT" . 275) ("DIMFRAC" . 276) ("DIMLUNIT" . 277) ("DIMDSEP" . 278)
+    ("DIMTMOVE" . 279) ("DIMJUST" . 280) ("DIMSD1" . 281)   ("DIMSD2" . 282)
+    ("DIMTOLJ" . 283) ("DIMTZIN" . 284)  ("DIMALTZ" . 285)  ("DIMALTTZ" . 286)
+    ("DIMFIT" . 287)  ("DIMUPT" . 288)   ("DIMATFIT" . 289) ("DIMFXLON" . 290)
+    ("DIMTXTDIRECTION" . 294) ("DIMLWD" . 371) ("DIMLWE" . 372))
+  "The DIM* system variable -> DXF group-code map for a DIMSTYLE table record,
+derived mechanically from LibreDWG's src/dwg.spec DWG_TABLE (DIMSTYLE) section
+(the authoritative DXF form; every var maps to exactly one non-zero code).
+Only the SCALAR vars (doubles, integers, strings) are listed. Excluded on
+purpose, so a stored pair never collides with a structural code nor puts a name
+string where entget expects a handle: the record's own structural codes (2
+name, 5 handle, 70 flags, 330 owner), the DIMBLK / DIMBLK1 / DIMBLK2 block-name
+strings (codes 5 / 6 / 7) and the handle-reference vars (DIMTXSTY 340, DIMLDRBLK
+341, DIMBLK* 342-344, DIMLTYPE 345, DIMLTEX1/2 346/347, DIMTFILLCLR 70). Storing
+each var under its real DXF code keeps (entget <dimstyle-ename>) and
+(tblsearch \"DIMSTYLE\" name) faithful; the handle-reference vars are a follow-up
+once the dimstyle record carries real cross-references -- see
+deferred-dimstyle-command.")
+
+(defun %set-current-dimstyle (host name)
+  "Set the current dimension style (the DIMSTYLE sysvar) to NAME. DIMSTYLE is
+read-only to the user (SETVAR refuses it); the DIMSTYLE command is the legitimate
+way to change it, so this writes the cell directly, bypassing the read-only
+guard. A no-op when DIMSTYLE is not registered."
+  (let ((cell (cador-sysvar host "DIMSTYLE")))
+    (when cell (setf (sysvar-cell-value cell) name))))
+
+(defun %dimstyle-save (host name)
+  "Write every readable DIM* sysvar in *dimstyle-var-codes* into the :dimstyle
+table record NAME (creating or replacing it), each under its DXF group code,
+and set the DIMSTYLE sysvar to NAME. Returns NAME."
+  (let ((data (loop for (var . code) in *dimstyle-var-codes*
+                    for cell = (cador-sysvar host var)
+                    when cell collect (cons code (sysvar-cell-value cell)))))
+    (cador-add-table-record
+     host (make-symbol-table-record :kind :dimstyle :name name :data data))
+    (%set-current-dimstyle host name)
+    name))
+
+(defun %dimstyle-restore (host name)
+  "If a :dimstyle record NAME exists, copy its stored values back into the
+matching DIM* sysvars (reverse DXF-code lookup through *dimstyle-var-codes*;
+non-DIM / structural pairs are skipped) and set the DIMSTYLE sysvar to NAME.
+A missing record is a no-op returning NIL."
+  (let ((record (cador-find-table-record host :dimstyle name)))
+    (when record
+      (loop for pair in (symbol-table-record-data record)
+            when (consp pair)
+              do (let ((var (car (rassoc (car pair) *dimstyle-var-codes*))))
+                   (when var
+                     (ignore-errors (cador-set-sysvar host var (cdr pair))))))
+      (%set-current-dimstyle host name)
+      name)))
+
+(defun %cmd-dimstyle (host tokens)
+  "DIMSTYLE Save NAME / Restore NAME. Save writes the current DIM* system
+variables into the :dimstyle table record NAME (creating or replacing it), each
+under its DXF group code, and sets the DIMSTYLE sysvar to NAME. Restore copies a
+saved record's values back into the DIM* sysvars and sets DIMSTYLE to NAME. An
+unknown option, or a Save/Restore with no name, is a no-op. STatus / Variables /
+? (listing) await a command text-output channel and are deferred (see
+deferred-dimstyle-command)."
+  (let ((opt (first tokens)))
+    (cond
+      ((%command-option-p opt "s" "save")
+       (pop tokens)
+       (let ((name (and (stringp (first tokens)) (pop tokens))))
+         (when (and name (plusp (length name))) (%dimstyle-save host name))))
+      ((%command-option-p opt "r" "restore")
+       (pop tokens)
+       (let ((name (and (stringp (first tokens)) (pop tokens))))
+         (when (and name (plusp (length name))) (%dimstyle-restore host name))))))
+  tokens)
+
 (define-cador-command "DIMLINEAR"   '%cmd-dimlinear)
 (define-cador-command "DIMALIGNED"  '%cmd-dimaligned)
 (define-cador-command "DIMRADIUS"   '%cmd-dimradius)
@@ -775,5 +864,6 @@ dimension -> a no-op."
 (define-cador-command "DIMORDINATE" '%cmd-dimordinate)
 (define-cador-command "DIMCONTINUE" '%cmd-dimcontinue)
 (define-cador-command "DIMBASELINE" '%cmd-dimbaseline)
+(define-cador-command '("DIMSTYLE" "-DIMSTYLE") '%cmd-dimstyle)
 (define-cador-command "LEADER"      '%cmd-leader)
 (define-cador-command "QLEADER"     '%cmd-qleader)

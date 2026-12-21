@@ -3827,3 +3827,15 @@ drops trailing zeros, like a linear dimension (=R5= under =DIMZIN= 8,
 =R1'-5 1/2"= under architectural =DIMLUNIT=). At the default =DIMZIN= 0 the text
 is unchanged. Whether =DIMPOST= wraps inside or outside the =R= / diameter
 prefix is left for a vendor probe (see =deferred-cadgui-dimensioning-depth=).
+
+* clautolisp 2.5.170: DIMSTYLE command -- Save and Restore a named dimension style
+=(command "DIMSTYLE" "Save" NAME)= writes the current =DIM*= system variables
+into a named dimension-style record, and =(command "DIMSTYLE" "Restore" NAME)=
+loads them back and makes that style current. The 67 scalar =DIM*= variables are
+stored under their real DXF group codes (=DIMSCALE= 40, =DIMTXT= 140, =DIMPOST=
+3, ...), so the record reads back faithfully through =(entget)= / =(tblsearch
+"DIMSTYLE" NAME)=. The code map is derived from the authoritative DXF form; the
+handle-reference variables (text style, arrow blocks, dimension linetypes) and
+the =?= / =STatus= listings are a follow-up (see =deferred-dimstyle-command=).
+RENAME / PURGE already manage saved styles (the =:dimstyle= table is one of
+their kinds).

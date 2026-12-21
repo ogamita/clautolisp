@@ -965,6 +965,38 @@ default value DEFAULT at the origin). Returns nothing useful."
       (setf (sysvar-cell-value (cador-sysvar mock "DIMZIN")) 0)
       (is (string= "R1'-5 1/2\"" (rad "R" 17.5d0))))))
 
+(test command-dimstyle-save-and-restore-round-trips-dim-vars
+  ;; DIMSTYLE Save writes the current DIM* sysvars into a named :dimstyle record,
+  ;; each under its DXF group code; changing a var then Restore brings it back and
+  ;; sets DIMSTYLE to the style name. Storing under the real codes (DIMTXT 140,
+  ;; DIMCLRD 176, DIMPOST 3) keeps the record faithful to the DXF form.
+  (let ((mock (make-cador)))
+    (setf (sysvar-cell-value (cador-sysvar mock "DIMTXT")) 0.25d0)
+    (setf (sysvar-cell-value (cador-sysvar mock "DIMCLRD")) 3)
+    (setf (sysvar-cell-value (cador-sysvar mock "DIMPOST")) "mm")
+    (clautolisp.autolisp-host:host-command mock '("._dimstyle" "save" "MY"))
+    (is (string= "MY" (clautolisp.cador::%sysvar-value mock "DIMSTYLE" nil)))
+    (let* ((rec (clautolisp.cador::cador-find-table-record mock :dimstyle "MY"))
+           (data (clautolisp.cador::symbol-table-record-data rec)))
+      (is (eql 0.25d0 (cdr (assoc 140 data))))      ; DIMTXT
+      (is (eql 3 (cdr (assoc 176 data))))           ; DIMCLRD
+      (is (string= "mm" (cdr (assoc 3 data)))))     ; DIMPOST
+    ;; change the vars, then Restore brings the saved values back
+    (setf (sysvar-cell-value (cador-sysvar mock "DIMTXT")) 9.9d0)
+    (setf (sysvar-cell-value (cador-sysvar mock "DIMPOST")) "XX")
+    (clautolisp.autolisp-host:host-command mock '("._dimstyle" "restore" "MY"))
+    (is (eql 0.25d0 (sysvar-cell-value (cador-sysvar mock "DIMTXT"))))
+    (is (string= "mm" (sysvar-cell-value (cador-sysvar mock "DIMPOST"))))
+    (is (string= "MY" (clautolisp.cador::%sysvar-value mock "DIMSTYLE" nil)))))
+
+(test command-dimstyle-restore-missing-style-is-a-noop
+  ;; Restoring a style that was never saved leaves DIMSTYLE unchanged.
+  (let* ((mock (make-cador))
+         (before (clautolisp.cador::%sysvar-value mock "DIMSTYLE" nil)))
+    (clautolisp.autolisp-host:host-command mock '("._dimstyle" "restore" "NOPE"))
+    (is (equal before (clautolisp.cador::%sysvar-value mock "DIMSTYLE" nil)))
+    (is (null (clautolisp.cador::cador-find-table-record mock :dimstyle "NOPE")))))
+
 (test command-dimlinear-text-honours-dimpost-and-dimzin
   ;; A DIMLINEAR measuring 10 with DIMZIN 8 (drop trailing zeros) and DIMPOST
   ;; "<> mm": the MTEXT member of the dimension's *D block reads "10 mm", not the
