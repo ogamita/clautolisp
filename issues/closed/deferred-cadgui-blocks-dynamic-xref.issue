@@ -1,5 +1,5 @@
 #+TITLE: Block depth -- dynamic blocks, the block editor, xrefs, and the remaining block commands
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: feature
 #+DEPENDS: cadgui-3-2d-parity
@@ -146,16 +146,38 @@ scheduled):
   =command-rename-linetype-updates-entity-and-layer-references= (115747 checks
   green). RELEASE_NOTES entry (shipped, =(command "RENAME" ...)=).
 
-** Remaining in THIS issue: PURGE (item 4, second half)
+** clautolisp 2.5.164 -- PURGE (item 4, second half) DONE
 
-- *PURGE* =PURGE TYPE= -- remove every KIND record that no entity references,
-  except the undeletable defaults (layer "0"; linetype "Continuous" / "ByLayer"
-  / "ByBlock"; style / dimstyle "Standard") and the current record. It reuses the
-  =*rename-kinds*= reference map: gather the names referenced by the kind's group
-  across all entities (plus a layer record's group-6 linetype), then drop the
-  unreferenced, unprotected records. This is the inverse of RENAME's reference
-  pass and is the next bounded increment.
-- Block RENAME/PURGE and the rarer tables (UCS, View, Viewport) remain deferred
-  (they need block-record / ownership handling, not a single naming group).
+- *PURGE* (=%cmd-purge= + =*purge-protected*= + =%purge-referenced-names=,
+  =cador/source/command-api.lisp=): =PURGE TYPE= removes every KIND record that
+  no entity references -- the inverse of RENAME's reference pass, sharing the
+  =*rename-kinds*= map. Keeps the undeletable defaults (layer "0"; linetype
+  "Continuous" / "ByLayer" / "ByBlock"; style / dimstyle "Standard") and the
+  current record (CLAYER / CELTYPE / TEXTSTYLE / DIMSTYLE). A layer an entity is
+  on, and a linetype an entity or a layer record uses, count as referenced.
+  Test =command-purge-drops-unreferenced-keeps-used-and-protected= (115750
+  checks green). RELEASE_NOTES entry (shipped, =(command "PURGE" ...)=).
 
-This issue stays open for PURGE (item 4, second half).
+* Resolution -- DONE (clautolisp 2.5.164)
+
+All of this issue's in-scope items (1-5, after the greenfield items 6-8 were
+spun out) shipped:
+
+- items 1-2, BASE + MINSERT (2.5.159);
+- item 3, ATTDEF command (2.5.162);
+- item 4, RENAME + PURGE symbol-table commands (2.5.163 / 2.5.164);
+- item 5, WBLOCK -- found already implemented (=%cmd-wblock=, DXF form); its DWG
+  form needs the libredwg R2018-write fork, tracked with the other DWG-write
+  work, not here.
+
+The greenfield subsystems were spun out to their own issues earlier:
+[[deferred-cadgui-dynamic-blocks]] (item 6), [[deferred-cadgui-block-editor]]
+(item 7), [[deferred-cadgui-xrefs]] (item 8).
+
+RENAME and PURGE deliberately cover only the single-naming-group kinds (Layer /
+LType / Style / Dimstyle). Block RENAME/PURGE and the rarer tables (UCS, View,
+Viewport) -- which need block-record / ownership handling rather than one
+naming group -- are genuinely new deferred work, spun out to
+[[deferred-rename-purge-block-and-rare-tables]].
+
+#+STATUS: DONE

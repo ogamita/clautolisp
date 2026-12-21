@@ -694,6 +694,22 @@ default value DEFAULT at the origin). Returns nothing useful."
            (pair (assoc 6 (clautolisp.drawing:symbol-table-record-data layer))))
       (is (string= "DOTTED" (cdr pair))))))
 
+(test command-purge-drops-unreferenced-keeps-used-and-protected
+  ;; PURGE LAYER removes layer records no entity is on, but keeps a referenced
+  ;; layer and the undeletable default "0".
+  (let ((mock (make-cador)))
+    (dolist (name '("0" "USED" "UNUSED"))
+      (clautolisp.cador::cador-add-table-record
+       mock (clautolisp.drawing:make-symbol-table-record
+             :kind :layer :name name :data (list (cons 2 name)))))
+    (host-entmake mock (list (cons 0 "LINE") (cons 8 "USED")
+                             (list 10 0.0d0 0.0d0 0.0d0)
+                             (list 11 1.0d0 0.0d0 0.0d0)))
+    (clautolisp.autolisp-host:host-command mock '("._purge" "layer"))
+    (is (null (clautolisp.cador::cador-find-table-record mock :layer "UNUSED")))      ; dropped
+    (is (not (null (clautolisp.cador::cador-find-table-record mock :layer "USED"))))  ; referenced
+    (is (not (null (clautolisp.cador::cador-find-table-record mock :layer "0"))))))   ; protected default
+
 (test command-insert-without-attributes-leaves-no-open-complex-run
   ;; Regression: an INSERT opens a complex run unconditionally; a block with no
   ;; attributes must close it (as InsertBlock does) so a later entity is not

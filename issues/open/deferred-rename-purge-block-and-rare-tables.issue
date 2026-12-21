@@ -1,0 +1,66 @@
+#+TITLE: RENAME / PURGE for blocks and the rarer symbol tables
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: deferred-cadgui-blocks-dynamic-xref
+#+BRANCH: (unscheduled)
+
+* Context
+
+Spun out of [[deferred-cadgui-blocks-dynamic-xref]] (closed at clautolisp
+2.5.164). RENAME and PURGE now cover the symbol-table kinds that an entity
+references through a single naming group:
+
+| TYPE               | kind       | entity group | current sysvar |
+|--------------------+------------+--------------+----------------|
+| Layer              | =:layer=    | 8            | CLAYER         |
+| LType / Linetype   | =:ltype=    | 6            | CELTYPE        |
+| Style / Textstyle  | =:style=    | 7            | TEXTSTYLE      |
+| Dimstyle           | =:dimstyle= | 3            | DIMSTYLE       |
+
+(=*rename-kinds*= / =*purge-protected*= in =cador/source/command-api.lisp=;
+=cador-rename-table-record= / =cador-remove-table-record= in =sysvars.lisp=.)
+
+Two groups of kinds were deliberately left out because they are NOT a single
+naming group over the entity table:
+
+* Block RENAME / PURGE
+
+A block is not referenced by one group on flat entities only:
+
+- an INSERT names its block on group 2 (so far like the others), but
+- the block's *definition* is a record in the =:block= table AND the geometry
+  inside it is a run of entities owned by the block (group 330 / the complex
+  run), and
+- a renamed block must keep INSERTs, the block record, and the owned run in
+  step; a purged block must be unreferenced by any INSERT *and* have its owned
+  entities removed (or refuse the purge).
+
+This needs the block-record / ownership handling the omnibus flagged, and should
+be built alongside the block-editor work ([[deferred-cadgui-block-editor]]),
+which already has to redefine a block and propagate to every reference.
+
+* The rarer tables: UCS / View / Viewport
+
+AutoCAD RENAME and PURGE also list Ucs, View and Viewport (and Material,
+Tablestyle, ...). These have table records (=:ucs= / =:view= / =:vport=) but no
+entity reference through a drawing group -- a UCS or a saved View is referenced
+from header state / viewport records, not from entity data. RENAME/PURGE for
+them is a table-and-header pass, a different shape from the entity-group pass,
+so they were left out of the first cut.
+
+* Plan (lightest first)
+
+1. *UCS / View RENAME* -- table re-key plus the header/vport references (UCSNAME,
+   the saved-view table). No entity walk.
+2. *UCS / View PURGE* -- drop unreferenced saved UCS / views.
+3. *Block RENAME* -- re-key the =:block= record, rewrite INSERT group 2, and the
+   owned run's owner references; update the current block context if any.
+4. *Block PURGE* -- remove a block record referenced by no INSERT (and not the
+   model/paper space blocks), dropping its owned geometry.
+5. Add =:block= / =:ucs= / =:view= rows to =*rename-kinds*= where the
+   single-group model fits, and a separate path where it does not.
+
+Tests: extend =command-tests.lisp= with a block rename (INSERT follows) and a
+block purge (unreferenced block dropped, referenced block kept), plus a UCS/View
+rename. RELEASE_NOTES entries (shipped, =(command "RENAME"/"PURGE" ...)=).

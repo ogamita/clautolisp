@@ -456,6 +456,65 @@ CELTYPE / TEXTSTYLE / DIMSTYLE)."
           (%rename-update-references host (third spec) (fourth spec) old new)))))
   tokens)
 
+(defparameter *purge-protected*
+  '((:layer    "0")
+    (:ltype    "Continuous" "ByLayer" "ByBlock")
+    (:style    "Standard")
+    (:dimstyle "Standard"))
+  "Per-kind symbol-table records PURGE must never remove, even when
+unreferenced -- the undeletable defaults the vendors keep.")
+
+(defun %purge-referenced-names (host group)
+  "An EQUALP hash set of the record names referenced by GROUP across every
+entity; for a linetype (group 6) a layer record's own default linetype counts
+as a reference too."
+  (let ((seen (make-hash-table :test #'equalp)))
+    (maphash (lambda (handle entity)
+               (declare (ignore handle))
+               (let ((v (%entity-group-value entity group)))
+                 (when (stringp v) (setf (gethash v seen) t))))
+             (cador-entities host))
+    (when (= group 6)
+      (maphash (lambda (name record)
+                 (declare (ignore name))
+                 (let ((pair (find-if (lambda (p) (and (consp p) (eql (car p) 6)))
+                                      (symbol-table-record-data record))))
+                   (when (and pair (stringp (cdr pair)))
+                     (setf (gethash (cdr pair) seen) t))))
+               (cador-table host :layer)))
+    seen))
+
+(defun %cmd-purge (host tokens)
+  "PURGE TYPE: remove every KIND symbol-table record that no entity references,
+except the undeletable defaults (layer \"0\"; linetype \"Continuous\" /
+\"ByLayer\" / \"ByBlock\"; style / dimstyle \"Standard\") and the current record
+of that kind (the CLAYER / CELTYPE / TEXTSTYLE / DIMSTYLE sysvar). TYPE is Layer
+/ LType (Linetype) / Style (Textstyle) / Dimstyle; Block and the rarer tables
+are deferred. The reference pass is the inverse of RENAME's and shares its
+kind map."
+  (let* ((type (and (stringp (first tokens))
+                    (string-upcase (string-left-trim "_" (first tokens)))))
+         (spec (and type (assoc type *rename-kinds* :test #'string=))))
+    (unless spec (return-from %cmd-purge tokens))
+    (pop tokens)
+    (let* ((kind (second spec))
+           (group (third spec))
+           (sysvar (fourth spec))
+           (referenced (%purge-referenced-names host group))
+           (protected (rest (assoc kind *purge-protected*)))
+           (current (and sysvar (%sysvar-value host sysvar nil)))
+           (table (cador-table host kind))
+           (victims '()))
+      (maphash (lambda (name record)
+                 (declare (ignore record))
+                 (unless (or (gethash name referenced)
+                             (member name protected :test #'string-equal)
+                             (and (stringp current) (string-equal name current)))
+                   (push name victims)))
+               table)
+      (dolist (name victims) (cador-remove-table-record host kind name))))
+  tokens)
+
 (defun %cmd-donut (host tokens)
   "DONUT: inside diameter, outside diameter, then center points until
 RETURN. Each donut is the vendors' closed two-arc LWPOLYLINE with
@@ -1492,6 +1551,7 @@ The actual termination is HOST-REQUEST-EXIT (posted to the host's own thread)."
 (define-cador-command '("MINSERT" "-MINSERT")   '%cmd-minsert)
 (define-cador-command '("ATTDEF" "-ATTDEF")     '%cmd-attdef)
 (define-cador-command '("RENAME" "-RENAME")     '%cmd-rename)
+(define-cador-command '("PURGE" "-PURGE")       '%cmd-purge)
 (define-cador-command '("LAYER" "-LAYER")       '%cmd-layer)
 (define-cador-command '("LINETYPE" "-LINETYPE") '%cmd-linetype)
 ;; REINIT reloads the command-alias (PGP) table (its only clautolisp effect).

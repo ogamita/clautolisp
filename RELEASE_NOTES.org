@@ -3780,3 +3780,13 @@ layer's default-linetype reference, and the current-record system variable
 (=CLAYER= / =CELTYPE= / =TEXTSTYLE= / =DIMSTYLE=). OLD must exist and NEW must be
 free (names compare case-insensitively). Reachable as =(command "RENAME" ...)=.
 Block and the rarer tables (UCS, View, Viewport) are deferred.
+
+* clautolisp 2.5.164: PURGE symbol-table command
+=PURGE TYPE= removes every symbol-table record of TYPE that no entity
+references -- the inverse of RENAME's reference pass. TYPE is Layer / LType
+(Linetype) / Style (Textstyle) / Dimstyle. The undeletable defaults are kept
+(layer =0=; linetype =Continuous= / =ByLayer= / =ByBlock=; style and dimstyle
+=Standard=), as is the current record of the kind (the =CLAYER= / =CELTYPE= /
+=TEXTSTYLE= / =DIMSTYLE= variable). A referenced record -- a layer an entity is
+on, a linetype an entity or a layer uses -- is kept. Reachable as =(command
+"PURGE" ...)=. Block and the rarer tables are deferred.
