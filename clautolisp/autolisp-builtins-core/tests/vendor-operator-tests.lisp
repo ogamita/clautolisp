@@ -523,6 +523,37 @@ under DIALECT on a fresh cador."
   (is (string= "ERR" (%dialect-print :bricscad-v25 "(vlr-command-reactor nil nil)")))
   (is (string= "VLR-Command-Reactor" (%dialect-print :autocad-2022 "(type (vlr-command-reactor nil nil))"))))
 
+;;;; deferred-object-reactor-owner: object reactors, measured in GUI AutoCAD
+;;;; 2022 and GUI BricsCAD V25.2 (probes/sunset/probe-object-reactor-*.lsp).
+
+(defparameter +object-reactor-program+
+  "(progn (vl-load-com)
+     (entmake '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 1.0 1.0 0.0))) (setq e1 (vlax-ename->vla-object (entlast)))
+     (entmake '((0 . \"LINE\") (10 5.0 0.0 0.0) (11 6.0 1.0 0.0))) (setq e2 (vlax-ename->vla-object (entlast)))
+     (defun cb3 (owner reactor args) (setq log (cons (list 'cb3 (vlr-current-reaction-name) (cond ((equal owner e1) 'e1) ((equal owner e2) 'e2)) (type reactor) args) log)))
+     (defun cb2 (a b) (setq log (cons (list 'cb2 (type a) (type b)) log)))
+     (setq log nil)
+     (setq r3 (vlr-object-reactor (list e1) \"d3\" '((:vlr-modified . cb3))))
+     (setq r2 (vlr-object-reactor (list e1) \"d2\" '((:vlr-modified . cb2))))
+     (vla-put-color e2 2)
+     (setq other log log nil)
+     (vla-put-color e1 1)
+     (setq put log log nil)
+     (command \"_CHPROP\" (vlax-vla-object->ename e1) \"\" \"_C\" \"4\" \"\")
+     (setq chprop log log nil)
+     (vlr-owner-add r3 e2) (vla-put-color e2 5)
+     (setq added log)
+     (vlr-remove r3) (vlr-remove r2)
+     (list other (reverse put) (reverse chprop) (reverse added)))")
+
+(test object-reactors-as-measured
+  ;; (OWNER REACTOR ARGS), for the reactor's owners only, at once; AutoCAD
+  ;; drops a two-parameter callback, BricsCAD passes it the first two
+  (is (string= "(nil ((CB3 :VLR-modified E1 VLR-Object-Reactor nil)) ((CB3 :VLR-modified E1 VLR-Object-Reactor nil)) ((CB3 :VLR-modified E2 VLR-Object-Reactor nil)))"
+               (%dialect-print :autocad-2022 +object-reactor-program+)))
+  (is (string= "(NIL ((CB3 :VLR-MODIFIED E1 VLR-OBJECT-REACTOR NIL) (CB2 VLA-OBJECT VLR-OBJECT-REACTOR)) ((CB3 :VLR-MODIFIED E1 VLR-OBJECT-REACTOR NIL) (CB2 VLA-OBJECT VLR-OBJECT-REACTOR)) ((CB3 :VLR-MODIFIED E2 VLR-OBJECT-REACTOR NIL)))"
+               (%dialect-print :bricscad-v25 +object-reactor-program+))))
+
 ;;;; deferred-acet-regex: ACET-STR-FIND / -REPLACE with the REGEX flag, in
 ;;;; each product's syntax (acet-regex.lisp), as measured in GUI AutoCAD 2022
 ;;;; and GUI BricsCAD V25.2 (probes/sunset/probe-acet-regex-*.lsp: 267 answers,

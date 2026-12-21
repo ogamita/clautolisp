@@ -1116,14 +1116,20 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                (funcall 'cador-undo-record-command host name))
              (cond (handler
                     (%signal-command-event :vlr-commandwillstart name)
-                    (multiple-value-bind (rest ok)
-                        (handler-case (values (let ((*cador-command-nesting*
-                                                      (1+ *cador-command-nesting*)))
-                                                (funcall handler host (rest tokens)))
-                                              t)
-                          (error (condition)
-                            (%command-notice host "~A failed: ~A" name condition)
-                            (values nil nil)))
+                    (multiple-value-bind (rest ok modified)
+                        (let ((*pending-modified-entities* '()))
+                          (multiple-value-bind (rest ok)
+                              (handler-case (values (let ((*cador-command-nesting*
+                                                            (1+ *cador-command-nesting*)))
+                                                      (funcall handler host (rest tokens)))
+                                                    t)
+                                (error (condition)
+                                  (%command-notice host "~A failed: ~A" name condition)
+                                  (values nil nil)))
+                            (values rest ok *pending-modified-entities*)))
+                      ;; each entity the command changed, once, before it ends
+                      (dolist (entity (reverse modified))
+                        (%signal-entity-modified entity))
                       (%signal-command-event (if ok :vlr-commandended :vlr-commandfailed) name)
                       (unless ok (return))
                       (setf tokens rest)))

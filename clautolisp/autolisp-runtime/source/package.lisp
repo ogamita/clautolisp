@@ -535,6 +535,7 @@
    #:reactor-callbacks
    #:reactor-owners
    #:*current-reaction-name*
+   #:*object-reactor-owner-resolver*
    #:reactor-data
    #:reactor-active-p
    #:reactor-persistent-p

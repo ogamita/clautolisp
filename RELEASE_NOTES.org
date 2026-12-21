@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.20 / alfe 2.6.20 /
-read-autolisp 2.6.20). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.22 / alfe 2.6.22 /
+read-autolisp 2.6.22). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -428,7 +428,13 @@ Express Tools =acet-str-find=, =-replace=, =-format=, =-equal=, =-wcmatch=,
 =-collate=, =-to-list=, =acet-list-remove-duplicates=, =acet-file-cwd=,
 =acet-sys-procid= and =-lasterr= are real (they returned nil); their regular
 expressions are not yet.
-2.6.20: =acet-str-find= and =acet-str-replace= take a pattern with their
+2.6.21: object reactors work as in AutoCAD and BricsCAD (measured in both
+GUIs): the callback is called =(owner reactor parameters)=, the owner being
+the VLA-object that changed; it fires only for the reactor's owners, and at
+once for a =vla-put-...=, an =entmod= or an editing command; reactors fire
+in their creation order. Under the BricsCAD dialects a callback taking fewer
+arguments gets the first ones.
+2.6.22: =acet-str-find= and =acet-str-replace= take a pattern with their
 regex flag, in the syntax of the dialect's product, as measured in both
 GUIs: AutoCAD's small regular expressions (=.= =*= =+= =[...]= =^= =$=,
 =\t=, an invalid pattern finding -1) and BricsCAD's wildcards (=#= =@= =?=,

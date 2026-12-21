@@ -27,7 +27,7 @@ ARX suggests). Until then the regex flag returns nil.
 "We may bring in cl-ppcre, but we must implement the same regexp syntax and
 convert to cl-ppcre sexps."
 
-* Measured -- three rounds, 2026-12-18 / -20 (clautolisp 2.6.20)
+* Measured -- three rounds, 2026-12-18 / -20 (clautolisp 2.6.22)
 
 =probes/sunset/probe-acet-regex-{1,2,3}.lsp=, GUI AutoCAD 2022 (fr) and GUI
 BricsCAD V25.2 (fr_FR); results in =probes/sunset/results/acet-regex-*.txt=.
