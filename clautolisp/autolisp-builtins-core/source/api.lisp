@@ -314,7 +314,10 @@ BricsCAD dialect leaves it too:
 BricsCAD does not clear it. On V25.2 an ERRNO of 20 survived successful
 ENTMAKE, ENTMAKEX, TBLSEARCH, OPEN and WRITE-LINE calls, and on V27.1 the 1
 of a refused ENTMAKE survived the WRITE-LINE after it (sr-probe.lsp section
-F, 2026-12-14). AutoCAD's success reset is unmeasured and kept."
+F, 2026-12-14). AutoCAD 2022 resets it only in some builtins -- TBLSEARCH,
+TBLNEXT, REGAPP, ENTMAKE, ENTMOD, SSGET -- and keeps it through a successful
+OPEN, FINDFILE, READ-LINE, WRITE-LINE, ENTGET, ENTDEL, ENTUPD, HANDENT and
+TBLOBJNAME (errkeep-probe / errkeep2-probe, 2026-12-21): those pass %KEPT-SUCCESS-ERRNO (NIL under a vendor dialect, 0 otherwise)."
   (unless (or (null code)
               (and (eql code 0) (%bricscad-product-p)))
     (set-autolisp-errno code))
@@ -1085,7 +1088,7 @@ explicitly.~%"))
       ;; clautolisp/tools/clautolisp/source/main.lisp (and the
       ;; equivalent in alfe), which exits the process cleanly —
       ;; matching the vendor "exits when not trapped" surface.
-      (set-autolisp-errno-for-error 1)
+      (%set-errno-for-caught-error 1)
       (make-autolisp-catch-all-error
        ;; Vendor canonical message ("quit / exit abort") is the same
        ;; regardless of whether the source called (exit) or (quit) —
@@ -1102,7 +1105,7 @@ explicitly.~%"))
       ;; matching VLX boundary or back out of vl-catch-all-apply.
       (case (clautolisp.autolisp-runtime:autolisp-namespace-exit-kind condition)
         (:error
-         (set-autolisp-errno-for-error 1)
+         (%set-errno-for-caught-error 1)
          (make-autolisp-catch-all-error
           (let ((value (clautolisp.autolisp-runtime:autolisp-namespace-exit-value condition)))
             (cond ((typep value 'clautolisp.autolisp-runtime:autolisp-string)
@@ -1119,7 +1122,7 @@ explicitly.~%"))
       ;; Break-on-caught (spec §10.2): off unless the debugger armed the hook.
       (when clautolisp.autolisp-runtime:*autolisp-caught-error-hook*
         (funcall clautolisp.autolisp-runtime:*autolisp-caught-error-hook* condition))
-      (set-autolisp-errno-for-error
+      (%set-errno-for-caught-error
        (autolisp-runtime-error-errno condition))
       (make-autolisp-catch-all-error
        ;; vl-exit-* outside a VLX: no message -- nil on AutoCAD, "" on
@@ -1133,7 +1136,7 @@ explicitly.~%"))
            (princ-to-string condition))
        condition))
     (error (condition)
-      (set-autolisp-errno-for-error 1)
+      (%set-errno-for-caught-error 1)
       (make-autolisp-catch-all-error
        (princ-to-string condition)
        condition)))))
@@ -3655,7 +3658,7 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
                                              encoding-string mode-string
                                              ccs-encoding-string input-replacement)))
               (if stream
-                  (errno-and-return 0 (make-autolisp-file
+                  (errno-and-return (%kept-success-errno) (make-autolisp-file
                                        (clautolisp.autolisp-reader.internal:wrap-line-ending-stream
                                         stream direction line-ending)
                                        path-string raw-mode-string external-format))
@@ -3707,7 +3710,7 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
     (if located
         ;; MAP-OUT the physical (build-frame) path back to the user/run
         ;; frame before returning it (spec §4.3).  Identity on Unix.
-        (errno-and-return 0 (make-autolisp-string (%map-out-safe located)))
+        (errno-and-return (%kept-success-errno) (make-autolisp-string (%map-out-safe located)))
         (errno-and-return (%file-miss-errno) nil))))
 
 (defun builtin-findtrustedfile (filename)
@@ -3717,7 +3720,7 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
   (let* ((value (autolisp-string-value (require-string filename "FINDTRUSTEDFILE")))
          (located (resolve-existing-file value (%secureload-trusted-dirs))))
     (if located
-        (errno-and-return 0 (make-autolisp-string (%map-out-safe located)))
+        (errno-and-return (%kept-success-errno) (make-autolisp-string (%map-out-safe located)))
         (errno-and-return (%file-miss-errno) nil))))
 
 (defun builtin-vl-directory-files (&optional directory pattern directories)
@@ -4170,7 +4173,7 @@ time it is called."
                      (current-evaluation-dialect) :read-line-ends-at-cr)))
           (setf line (subseq line 0 cr))))
       (if line
-          (errno-and-return 0 (make-autolisp-string line))
+          (errno-and-return (%kept-success-errno) (make-autolisp-string line))
           (errno-and-return 8 nil)))))
 
 (defun builtin-read-char (&optional file)
@@ -4568,11 +4571,11 @@ says -- or an AutoLISP error when the policy is to signal."
     (if file
         (let ((stream (require-open-file-stream file "WRITE-LINE")))
           (write-line (%encodable-output-text value stream "WRITE-LINE" file) stream)
-          (errno-and-return 0 string))
+          (errno-and-return (%kept-success-errno) string))
         (progn
           (write-line (%encodable-output-text value *standard-output* "WRITE-LINE")
                       *standard-output*)
-          (errno-and-return 0 string)))))
+          (errno-and-return (%kept-success-errno) string)))))
 
 (defun builtin-write-char (char-code &optional file)
   (let ((character (int32->character char-code "WRITE-CHAR")))
@@ -6736,7 +6739,7 @@ most recent first."
                              (require-ename ename "ENTGET")
                              applist)))
     (if result
-        (errno-and-return 0 result)
+        (errno-and-return (%kept-success-errno) result)
         (errno-and-return 2 nil))))
 
 (defun builtin-entmod (data)
@@ -6771,6 +6774,26 @@ most recent first."
   (eq :bricscad (ignore-errors
                  (clautolisp.autolisp-reader:autolisp-dialect-product
                   (clautolisp.autolisp-runtime:current-evaluation-dialect)))))
+
+(defun %vendor-product ()
+  "The current dialect's vendor product (:autocad / :bricscad), or NIL for
+clautolisp / strict / lax."
+  (ignore-errors
+   (clautolisp.autolisp-reader:autolisp-dialect-product
+    (clautolisp.autolisp-runtime:current-evaluation-dialect))))
+
+(defun %kept-success-errno ()
+  "The code ERRNO-AND-RETURN gets for a success that AutoCAD 2022 and
+BricsCAD do not reset ERRNO for: NIL (leave it) under a vendor dialect, 0
+under clautolisp / strict / lax, which reset it on every success."
+  (if (%vendor-product) nil 0))
+
+(defun %set-errno-for-caught-error (code)
+  "Set ERRNO to CODE for an error VL-CATCH-ALL-APPLY caught -- except under a
+vendor dialect: neither AutoCAD 2022 (errkeep3-probe, 2026-12-21) nor
+BricsCAD (errno-eol-probe G, 2026-12-14) sets ERRNO for a caught error."
+  (unless (%vendor-product)
+    (set-autolisp-errno-for-error code)))
 
 (defun %entmake-failure-errno ()
   "The ERRNO a refused ENTMAKE / ENTMAKEX leaves, as measured (sunset campaign
@@ -6967,13 +6990,13 @@ Data without markers is accepted."
   ;; Not in the canonical ERRNO :coupled list; reset on success only.
   (let ((result (host-entdel (current-evaluation-host)
                               (require-ename ename "ENTDEL"))))
-    (errno-and-return 0 result)))
+    (errno-and-return (%kept-success-errno) result)))
 
 (defun builtin-entupd (ename)
   ;; Not in the canonical ERRNO :coupled list; reset on success only.
   (let ((result (host-entupd (current-evaluation-host)
                               (require-ename ename "ENTUPD"))))
-    (errno-and-return 0 result)))
+    (errno-and-return (%kept-success-errno) result)))
 
 (defun builtin-entlast ()
   ;; (entlast) returning nil because the drawing has no entities is
@@ -7000,7 +7023,7 @@ Data without markers is accepted."
                               (autolisp-string-value
                                (require-string handle-string "HANDENT")))))
     (if result
-        (errno-and-return 0 result)
+        (errno-and-return (%kept-success-errno) result)
         (errno-and-return 13 nil))))
 
 (defun require-pickset (object operator-name)
@@ -7193,15 +7216,18 @@ point."
   (let ((result (host-tblsearch (current-evaluation-host)
                                 (require-symbol-table-name kind "TBLSEARCH")
                                 (autolisp-string-value (require-string name "TBLSEARCH")))))
-    (if result
-        (errno-and-return 0 result)
-        result)))
+    ;; A miss is not an error and leaves ERRNO -- except on AutoCAD 2022,
+    ;; where a TBLSEARCH resets it, found or not (errkeep-probe, 2026-12-21).
+    (errno-and-return (if (or result (eq (%vendor-product) :autocad)) 0 nil)
+                      result)))
 
 (defun builtin-tblnext (kind &optional rewind)
-  ;; (tblnext) returning nil at end-of-table is not an error.
-  (host-tblnext (current-evaluation-host)
-                (require-symbol-table-name kind "TBLNEXT")
-                :rewind (autolisp-true-p rewind)))
+  ;; (tblnext) returning nil at end-of-table is not an error; it resets
+  ;; ERRNO on AutoCAD 2022 (errkeep-probe, 2026-12-21).
+  (errno-and-return 0
+                    (host-tblnext (current-evaluation-host)
+                                  (require-symbol-table-name kind "TBLNEXT")
+                                  :rewind (autolisp-true-p rewind))))
 
 (defun builtin-tblobjname (kind name)
   ;; Documented failure code 1 (Invalid symbol-table name) covers
@@ -7210,7 +7236,7 @@ point."
                                  (autolisp-string-value (require-string kind "TBLOBJNAME"))
                                  (autolisp-string-value (require-string name "TBLOBJNAME")))))
     (if result
-        (errno-and-return 0 result)
+        (errno-and-return (%kept-success-errno) result)
         result)))
 
 ;;; --- Named-object dictionaries + REGAPP ---------------------------
@@ -7265,9 +7291,11 @@ point."
   ;; name grammar before touching the APPID table.
   (let* ((app (require-string name "REGAPP"))
          (app-string (autolisp-string-value app)))
-    (if (autolisp-true-p (builtin-snvalid app))
-        (host-regapp (current-evaluation-host) app-string)
-        nil)))
+    ;; AutoCAD 2022 resets ERRNO on a REGAPP (errkeep-probe, 2026-12-21)
+    (errno-and-return 0
+                      (if (autolisp-true-p (builtin-snvalid app))
+                          (host-regapp (current-evaluation-host) app-string)
+                          nil))))
 
 ;;; --- XDSIZE / XDROOM: extended-data size accounting ---------------
 ;;;

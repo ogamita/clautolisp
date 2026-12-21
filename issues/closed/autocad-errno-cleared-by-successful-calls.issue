@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: autocad-errno-cleared-by-successful-calls -- which successful calls reset ERRNO under the AutoCAD dialects
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: divergence
 #+DEPENDS: -
@@ -45,9 +45,31 @@ one. Found while comparing the AutoCAD symbol-table-record probes
 (entmake-symbol-table-records.issue): each answer line is written before
 ERRNO is read, and clautolisp's WRITE-LINE cleared it.
 
-* To do
+* Re-measured (errkeep2-probe, errkeep3-probe, 2026-12-21)
 
-1. Re-measure entlast / entnext on a drawing with entities, and the same
-   calls on BricsCAD (which never clears ERRNO on success, sr-probe 2.4.97).
-2. Model the AutoCAD column under the AutoCAD dialects.
-3. A test per row.
+- On a drawing with entities, ENTLAST and ENTNEXT keep ERRNO (47), as do
+  a successful READ-LINE, VL-FILE-SIZE, ENTDEL, ENTUPD and HANDENT. The 10
+  and 8 above are their answers on an empty drawing.
+- No error caught by VL-CATCH-ALL-APPLY sets ERRNO on AutoCAD 2022: argument
+  types, (car 1), (/ 1 0), (exit), (error "x"), an undefined function --
+  all leave 47, as BricsCAD leaves its value (errno-eol-probe G).
+
+* Done (clautolisp 2.6.26)
+
+Under a vendor dialect (AutoCAD or BricsCAD) the successful OPEN, FINDFILE,
+FINDTRUSTEDFILE, READ-LINE, WRITE-LINE, ENTGET, ENTDEL, ENTUPD, HANDENT and
+TBLOBJNAME leave ERRNO (=%kept-success-errno=), and an error caught by
+VL-CATCH-ALL-APPLY sets none (=%set-errno-for-caught-error=). Under the
+AutoCAD dialects TBLSEARCH resets it found or not; TBLNEXT and REGAPP reset
+it under every dialect. The clautolisp / strict / lax dialects keep their
+codes: a success resets ERRNO, a caught error sets its code.
+
+Test: =caught-errors-and-successes-leave-errno-as-autocad-does=
+(autolisp-builtins-core, entmake-order-tests.lisp). Comparing clautolisp
+--dialect autocad-2022 with errkeep2/errkeep3 now matches line for line,
+except FINDFILE / READ-LINE / VL-FILE-SIZE after a FINDFILE of acad.pgp,
+which the CLI's cador host does not have (22: a miss, rightly).
+
+Left, in [[file:../open/deferred-autocad-entlast-entnext-empty-drawing-errno.issue][deferred-autocad-entlast-entnext-empty-drawing-errno]]:
+ENTLAST's 10 and ENTNEXT's 8 on an empty drawing (measured once), and these
+calls on BricsCAD.
