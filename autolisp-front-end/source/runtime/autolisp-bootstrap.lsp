@@ -403,28 +403,35 @@
   (and (= (substr alfe--text alfe--idx 1) "|")
        (= (substr alfe--text (+ alfe--idx 1) 1) ";")))
 
-;; TEXT without its block comments, each replaced by one space, for the
-;; loader's own READ: what the CAD's READ makes of a block comment inside
-;; a form is not something the loader needs to depend on. TEXT is
-;; returned as is when it holds no ;| at all.
-(defun autolisp-source-strip-block-comments (alfe--text / alfe--idx alfe--len alfe--ch alfe--in-string alfe--escape alfe--in-line alfe--acc alfe--seg)
-  (if (not (vl-string-search ";|" alfe--text))
+;; TEXT as it is given to the CAD's READ: the same forms, with no
+;; semicolon left in it. A block comment becomes one space, a line comment
+;; goes up to its newline, and a ; inside a string becomes the octal escape
+;; \073, which reads back as the same character. BricsCAD V27's READ takes a
+;; ; inside a string for a comment once a \" (27.1.05) or a \\ (27.1.07) has
+;; occurred before it, and then drops the rest of the line
+;; (alfe-bricscad-v27-read-semicolon-in-string). An escaped semicolon, \; ,
+;; reads as ; everywhere: its backslash already there takes the 073. TEXT is
+;; returned as is when it holds no ; at all.
+(defun autolisp-source-text-for-read (alfe--text / alfe--idx alfe--len alfe--ch alfe--in-string alfe--escape alfe--acc alfe--seg)
+  (if (not (vl-string-search ";" alfe--text))
     alfe--text
     (progn
       (setq alfe--idx 1)
       (setq alfe--len (strlen alfe--text))
       (setq alfe--in-string nil)
       (setq alfe--escape nil)
-      (setq alfe--in-line nil)
       (setq alfe--acc '())
       (setq alfe--seg 1)
       (while (<= alfe--idx alfe--len)
         (setq alfe--ch (substr alfe--text alfe--idx 1))
         (cond
-          (alfe--in-line
-           (if (= alfe--ch "\n") (setq alfe--in-line nil)))
           (alfe--in-string
            (cond
+             ((= alfe--ch ";")
+              (setq alfe--acc (cons (if alfe--escape "073" "\\073")
+                                    (cons (substr alfe--text alfe--seg (- alfe--idx alfe--seg)) alfe--acc)))
+              (setq alfe--seg (+ alfe--idx 1))
+              (setq alfe--escape nil))
              (alfe--escape (setq alfe--escape nil))
              ((= alfe--ch "\\") (setq alfe--escape T))
              ((= alfe--ch "\"") (setq alfe--in-string nil))))
@@ -437,12 +444,23 @@
              (setq alfe--idx (+ alfe--idx 1)))
            ;; idx is on the | of |; (or past the end): skip that |, the
            ;; loop step skips the ;.
-           (setq alfe--seg (+ alfe--idx 2)))
-          ((= alfe--ch ";") (setq alfe--in-line T)))
+           (setq alfe--idx (+ alfe--idx 1))
+           (setq alfe--seg (+ alfe--idx 1)))
+          ((= alfe--ch ";")
+           (setq alfe--acc (cons (substr alfe--text alfe--seg (- alfe--idx alfe--seg)) alfe--acc))
+           (while (and (<= alfe--idx alfe--len)
+                       (/= (substr alfe--text alfe--idx 1) "\n"))
+             (setq alfe--idx (+ alfe--idx 1)))
+           ;; idx is on the newline (or past the end), which is kept.
+           (setq alfe--seg alfe--idx)))
         (setq alfe--idx (+ alfe--idx 1)))
       (if (<= alfe--seg alfe--len)
         (setq alfe--acc (cons (substr alfe--text alfe--seg) alfe--acc)))
       (apply 'strcat (reverse alfe--acc)))))
+
+;; READ for text a user wrote: every READ of such text goes through here.
+(defun autolisp-read-source-text (alfe--text)
+  (read (autolisp-source-text-for-read alfe--text)))
 
 (defun autolisp-source-scan-text (alfe--text / alfe--idx alfe--len alfe--depth alfe--in-string alfe--escape alfe--in-comment alfe--ch alfe--line alfe--col alfe--open-stack alfe--started alfe--top alfe--block-line alfe--block-col)
   (setq *AUTOLISP_SOURCE_SCAN_STATE* 'empty)
@@ -1012,9 +1030,8 @@
            (setq alfe--form-text (substr alfe--form-text (+ alfe--piece-end 1)))
            (setq alfe--defun-name (autolisp-source-leading-defun-name alfe--piece))
            (setq alfe--form-read
-                 (vl-catch-all-apply 'read
-                                     (list (autolisp-source-strip-block-comments
-                                             (autolisp-source-trim-leading-junk alfe--piece)))))
+                 (vl-catch-all-apply 'autolisp-read-source-text
+                                     (list (autolisp-source-trim-leading-junk alfe--piece))))
            (if (vl-catch-all-error-p alfe--form-read)
              (progn
                (close alfe--f)
@@ -1716,7 +1733,7 @@
   (cond
     ((/= (type alfe--source) 'STR) nil)
     ((eq alfe--normalized alfe--form)
-     (setq alfe--back (vl-catch-all-apply 'read (list alfe--source)))
+     (setq alfe--back (vl-catch-all-apply 'autolisp-read-source-text (list alfe--source)))
      (if (and (not (vl-catch-all-error-p alfe--back)) (equal alfe--back alfe--form))
        alfe--source
        nil))
@@ -1725,7 +1742,7 @@
      (if (vl-catch-all-error-p alfe--text)
        (setq alfe--text nil))
      (if alfe--text
-       (setq alfe--back (vl-catch-all-apply 'read (list alfe--text))))
+       (setq alfe--back (vl-catch-all-apply 'autolisp-read-source-text (list alfe--text))))
      (if (and alfe--text (not (vl-catch-all-error-p alfe--back)) (equal alfe--back alfe--normalized))
        alfe--text
        nil))))
@@ -1748,7 +1765,7 @@
       (if (vl-catch-all-error-p alfe--text)
         (setq alfe--text nil))
       (if alfe--text
-        (setq alfe--back (vl-catch-all-apply 'read (list alfe--text))))
+        (setq alfe--back (vl-catch-all-apply 'autolisp-read-source-text (list alfe--text))))
       (if (and alfe--text (not (vl-catch-all-error-p alfe--back)) (equal alfe--back alfe--rewritten))
         alfe--text
         (autolisp-form-source-text alfe--rewritten)))
@@ -2006,7 +2023,7 @@
       (setq *AUTOLISP_ERROR_MSG* nil)
       (setq alfe--olderr *error*)
       (setq *error* autolisp-trap-error)
-      (setq alfe--form-read (read alfe--form-text))
+      (setq alfe--form-read (autolisp-read-source-text alfe--form-text))
       (setq *error* alfe--olderr)
       (if *AUTOLISP_QUIT_REQUESTED*
         (autolisp-raise *AUTOLISP_QUIT_SIGNAL*)
@@ -2389,7 +2406,7 @@
           (autolisp-set-status-text (strcat "READY " alfe--req-id))
           T)
         (progn
-          (setq alfe--form-read (vl-catch-all-apply 'read (list alfe--form-text)))
+          (setq alfe--form-read (vl-catch-all-apply 'autolisp-read-source-text (list alfe--form-text)))
           (vl-file-delete *AUTOLISP_INPFILE*)
           (if (vl-catch-all-error-p alfe--form-read)
             (progn

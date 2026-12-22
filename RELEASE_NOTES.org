@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.30 / alfe 2.6.30 /
-read-autolisp 2.6.30). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.31 / alfe 2.6.31 /
+read-autolisp 2.6.31). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -495,6 +495,11 @@ AutoCAD years 2021, 2023, 2024 and 2025, from their command references
 in every language Autodesk publishes. An AutoCAD dialect takes the
 nearest year not above its own, so a keyword the 2022 reference lacks
 now comes from 2021's rather than 2026's.
+2.6.31: alfe loads files and evaluates =-x= expressions again on BricsCAD
+V27 when a string holds a semicolon after an escaped quote or backslash
+(="\"" "a;b"=): that BricsCAD's =read= took the semicolon for a comment and
+failed with "malformed list on input". An =-x= expression ending in a
+comment, =(foo) ; note=, no longer waits for ever on a CAD.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
