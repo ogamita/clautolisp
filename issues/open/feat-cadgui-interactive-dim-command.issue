@@ -114,7 +114,7 @@ Still deferred to the live cadgui pick loop (slice 5): *Staggered* (nesting trun
 headless on both vendors -- SPEC-UNCERTAIN until a GUI-vendor pass pins it) and *Edit*
 (the interactive add / remove of series points, confirmed interactive on both vendors).
 
-** Slice 4 -- DIM placement overrides + housekeeping options. PARTIAL.
+** Slice 4 -- DIM placement overrides + housekeeping options. DONE (Update parked).
 
 DONE (clautolisp 2.5.196) -- the per-dimension placement overrides BricsCAD offers at
 its [Angle/Text] prompt, read in any order before the placement point and applied to
@@ -155,12 +155,16 @@ group 50 still derived from geometry), so DIMLINEAR / DIMALIGNED are unchanged.
 Tests: command-dim-line-{horizontal,vertical}-keyword-forces-a-*-dimension,
 command-dim-line-rotated-keyword-measures-the-projection.
 
-TODO: arc *Jogged* (a multi-point flow -- route to %build-jogged-dimension; the only
-headless-doable override left). The *Update* option is NOT headless-doable here: it
-reapplies the current dimension style, which needs dimension regen -- cador has none
-(DIMSTYLE is Save/Restore only, no Apply), so Update depends on the deferred
-associativity/regen epic (deferred-cadgui-dimension-associativity) and is parked there.
-The text-Position / Move options overlap DIMTEDIT.
+DONE (clautolisp 2.5.200) -- arc *Jogged*: after the Jogged keyword the placement point
+P3 becomes the centre override, then two further points (the dimension-line location
+and the jog) route to %build-jogged-dimension (DIMJOGGED geometry). Covers circles too.
+Test: command-dim-arc-jogged-keyword-makes-a-jogged-radius.
+
+This completes the headless-doable DIM option set. The *Update* option is NOT
+headless-doable here: it reapplies the current dimension style, which needs dimension
+regen -- cador has none (DIMSTYLE is Save/Restore only, no Apply), so Update is parked
+on the deferred associativity/regen epic (deferred-cadgui-dimension-associativity). The
+text-Position / Move options overlap DIMTEDIT.
 
 ** Slice 5 -- live hover / preview (C++ shell + live --mdi pass). HANDOFF.
 
@@ -218,3 +222,9 @@ in probes/sources/ and recorded per the Dialect Divergence rules.
   the Update option is NOT headless-doable: it needs dimension regen, which cador lacks
   (DIMSTYLE has no Apply), so it is parked on deferred-cadgui-dimension-associativity.
   The only headless-doable override left on this issue is arc Jogged.
+- UPDATE (2026-12-22, 2.5.200): slice 4 -- arc Jogged landed (routes to
+  %build-jogged-dimension). This COMPLETES the headless-doable DIM option set. Slice 4
+  is done bar the Update option (parked on the regen epic). The issue now has only live
+  GUI work left: slice 5 (QDIM Staggered / Edit + hover / preview / on-screen pick),
+  which needs the screen-capable --mdi handoff on thalassa. STATUS stays NEXT only for
+  that handoff; nothing headless remains to do here.

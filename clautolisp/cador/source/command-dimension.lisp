@@ -2290,9 +2290,11 @@ the command behaves identically headless and interactive.
 ;;; DIMEDIT New / Rotate machinery. A picked line also takes a forced-orientation
 ;;; keyword before the placement: Horizontal, Vertical, or Rotated <degrees> -- the
 ;;; dimension line is forced to that angle and the measurement is the projection onto
-;;; it (0 and 90 are the Horizontal / Vertical special cases). Not yet modelled: arc
-;;; Jogged (a multi-point flow) and the Update housekeeping option (which needs the
-;;; deferred dimension regen -- deferred-cadgui-dimension-associativity). Layer, Undo,
+;;; it (0 and 90 are the Horizontal / Vertical special cases). A picked arc / circle
+;;; takes a Jogged keyword before the placement: then P3 is the centre override and two
+;;; further points (the dimension-line location and the jog) make a jogged radius
+;;; dimension (DIMJOGGED). Not yet modelled: the Update housekeeping option, which needs
+;;; the deferred dimension regen -- deferred-cadgui-dimension-associativity. Layer, Undo,
 ;;; aliGn and Distribute ARE modelled: Layer <name> sets the DIMLAYER sysvar (a \".\" or
 ;;; empty name resets to the
 ;;; current layer) which every dimension builder now reads; Undo erases the last
@@ -2383,6 +2385,9 @@ the command behaves identically headless and interactive.
                       ((and (eq kind :arc)
                             (%command-option-p tok "l" "length" "arclength"))
                        (pop tokens) (setf type-override :arclength))
+                      ((and (member kind '(:circle :arc))
+                            (%command-option-p tok "j" "jog" "jogged"))
+                       (pop tokens) (setf type-override :jogged))
                       ((and (eq kind :line) (%command-option-p tok "al" "aligned"))
                        (pop tokens) (setf type-override :aligned))
                       ((and (eq kind :line)
@@ -2404,9 +2409,18 @@ the command behaves identically headless and interactive.
                       (return)
                       (progn
                         (setf tokens rest2)
-                        (let ((dim (%dim-build-for-kind host entity kind type-override
-                                                        p3 rotation)))
-                          (unless dim (return))     ; unsupported object -> end
+                        (let ((dim (if (eq type-override :jogged)
+                                       ;; Jogged (DIMJOGGED): P3 is the centre override;
+                                       ;; then the dimension-line location and the jog.
+                                       (multiple-value-bind (dl ra) (%dim-read-point tokens)
+                                         (when dl
+                                           (multiple-value-bind (jg rb) (%dim-read-point ra)
+                                             (when jg
+                                               (setf tokens rb)
+                                               (%build-jogged-dimension host entity p3 dl jg)))))
+                                       (%dim-build-for-kind host entity kind type-override
+                                                            p3 rotation))))
+                          (unless dim (return))     ; unsupported object / no points -> end
                           (push dim created)
                           (when text  (%set-dimension-user-text host dim text))
                           (when angle (%dimedit-rotate host dim

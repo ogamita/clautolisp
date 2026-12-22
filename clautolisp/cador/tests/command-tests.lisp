@@ -1667,6 +1667,25 @@ default value DEFAULT at the origin). Returns nothing useful."
              1d-6))
       (is (< (abs (- (/ pi 6.0d0) (%ct-group data 50))) 1d-6)))))
 
+(test command-dim-arc-jogged-keyword-makes-a-jogged-radius
+  ;; DIM on an arc with the Jogged keyword makes a jogged (foreshortened) radius
+  ;; dimension (DIMJOGGED): pick, _Jogged, then the centre override, the dimension-line
+  ;; location, and the jog. Quarter arc r10 at the origin; co (6,6), dl (14,0), jog
+  ;; (10,3) -> a radius DIMENSION (type bits 4) measuring 10, group 13 the centre
+  ;; override, group 15 the arc point.
+  (flet ((pt~ (g x y) (and (consp g)
+                           (< (abs (- (first g) x)) 1d-6) (< (abs (- (second g) y)) 1d-6))))
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command
+       mock '("._arc" "10,0" "7.0710678,7.0710678" "0,10"))
+      (clautolisp.autolisp-host:host-command
+       mock '("._dim" "10,0" "_Jogged" "6,6" "14,0" "10,3" ""))
+      (let ((data (%ct-last-data mock)))
+        (is (= 4 (logand (%ct-group data 70) 7)))
+        (is (< (abs (- 10.0d0 (%ct-group data 42))) 1d-6))
+        (is (pt~ (%ct-group data 13) 6.0d0 6.0d0))
+        (is (pt~ (%ct-group data 15) 10.0d0 0.0d0))))))
+
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate
   ;; dimension adds ordinate dimensions on the SAME datum axis. Base: an X-datum

@@ -4029,6 +4029,12 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.200: DIM arc Jogged override
+DIM on an arc or circle gains the Jogged keyword: after it, the placement point is the
+centre override and two further points (the dimension-line location and the jog) make
+a jogged (foreshortened) radius dimension, the DIMJOGGED geometry. This completes the
+headless DIM option set; the Update option remains deferred (it needs dimension regen).
+
 * clautolisp 2.5.199: DIM line Horizontal / Vertical / Rotated overrides
 DIM on a line gains the forced-orientation keywords it accepts before the placement
 point: Horizontal and Vertical force a horizontal or vertical linear dimension
