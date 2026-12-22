@@ -20,6 +20,7 @@ class QKeyEvent;
 class QLineEdit;
 class QMouseEvent;
 class QTabWidget;
+class QTimer;
 class QValidator;
 
 namespace clautolisp {
@@ -116,7 +117,9 @@ public:
     void draw(long long cid, const SexpList& drawings);
     void addPage(FormPane* page);
     // Say what has changed in the geometry since the last time.
-    void reportGeometry();
+    void reportGeometry(bool byUser = true);
+    // The program gives the form another size.
+    void resizeNow(QSize size);
 
     QWidget* widgetNamed(const QString& name) const;
     const QVector<FormPane*>& pages() const { return pages_; }
@@ -132,14 +135,23 @@ private:
     OpenDclPictures pictures_;
     FormReporter& reporter_;
     std::vector<std::unique_ptr<Control>> controls_;
+    std::vector<Control*> order_;       // the first is in front of the others
+    QWidget* start_;                    // before the first one for the Tab key
     std::vector<Control*> splitters_;   // those of controls_ that are one
     QVector<FormPane*> pages_;
     QTabWidget* tabs_ = nullptr;
+    QTimer* timer_ = nullptr;           // of dcl-Form-StartTimer
     bool quiet_ = true;                 // changes come from the program
     bool reportPending_ = false;
     QEvent* passing_ = nullptr;         // see listViewEvent
 
     Control* find(long long cid) const;
+    void orderTabs();
+    void startTimer(int milliseconds);
+    // The functions of any form, and of any control.
+    Sexp callForm(const QString& name, const SexpList& arguments);
+    Sexp callControl(Control& control, const QString& name,
+                     const SexpList& arguments);
     Control* controlOf(QObject* widget) const;
     void makeWidget(Control& control);
     void apply(Control& control, const QString& name);
@@ -225,6 +237,11 @@ public:
     void applyProperty(const QString& name);
     // Show the window, at AT or in the middle of the screen the first time.
     void present(const QPoint* at);
+    void moveTo(QPoint at);
+    void resizeTo(int width, int height);
+    void center();
+    // Return whether it was enabled.
+    bool enable(bool enabled);
 
     void accept() override { askToClose(1); }
     void reject() override { askToClose(2); }
@@ -240,6 +257,8 @@ private:
     FormReporter& reporter_;
     bool asking_ = false;
     bool presented_ = false;
+    bool placed_ = false;               // the program has moved it
+    QPointer<QWidget> focused_;         // before it was disabled
 
     void applySize();
     bool isDialog() const;              // Enter and Esc close it

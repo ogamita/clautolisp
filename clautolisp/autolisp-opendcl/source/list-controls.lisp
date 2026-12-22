@@ -266,12 +266,16 @@ arguments to send."
          (ask-renderer control ,name arguments)))))
 
 (defun ask-renderer (control function arguments)
-  "What the renderer returns for FUNCTION, as an AutoLISP value."
+  "What the renderer returns for FUNCTION, as an AutoLISP value. The CID of a form
+is 0."
   (to-autolisp
    (with-renderer-errors
      (send-changes)
      (wire-request *channel* :call (form-number (control-form control))
-                   (control-id control) function arguments))))
+                   (if (eq control (form-itself (control-form control)))
+                      0
+                      (control-id control))
+                  function arguments))))
 
 (macrolet
     ((define-adding (name)

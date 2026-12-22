@@ -380,7 +380,11 @@ Sexp FormPane::call(long long cid, const QString& function,
         }
         return Sexp::makeList(std::move(names));
     }
+    if (cid == 0) return callForm(function, arguments);
     Control* control = find(cid);
+    if (control && function.startsWith("Control-")) {
+        return callControl(*control, function, arguments);
+    }
     if (control && control->spec.type == "PICTURE-BOX") {
         return callPictureBox(*control, function.section('-', 1).toLower(),
                               arguments);

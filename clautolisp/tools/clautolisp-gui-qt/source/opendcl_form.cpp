@@ -187,10 +187,11 @@ FormPane::FormPane(long long fid, const OpenDclFormSpec& spec,
                    QWidget* parent)
     : QWidget(parent), fid_(fid), spec_(spec), pictures_(pictures),
       reporter_(reporter) {
+    start_ = new QWidget(this);
+    start_->hide();
     const OpenDclObject& form = spec_.itself;
     resize(qMax(1, static_cast<int>(form.integer("Width", 200))),
            qMax(1, static_cast<int>(form.integer("Height", 100))));
-    QWidget* previous = nullptr;
     for (const OpenDclObject& object : spec_.controls) {
         auto control = std::make_unique<Control>();
         control->spec = object;
@@ -209,15 +210,13 @@ FormPane::FormPane(long long fid, const OpenDclFormSpec& spec,
         if (control->spec.type == "SPLITTER") {
             splitters_.push_back(control.get());
         }
+        order_.push_back(control.get());
         controls_.push_back(std::move(control));
         // The first controls of a form are in front of the others, and the Tab
         // key goes through them in their order.
         widget->lower();
-        if (widget->focusPolicy() & Qt::TabFocus) {
-            if (previous) QWidget::setTabOrder(previous, widget);
-            previous = widget;
-        }
     }
+    orderTabs();
     place();
     quiet_ = false;
 }
@@ -677,7 +676,7 @@ void FormPane::resizeEvent(QResizeEvent* event) {
     }
 }
 
-void FormPane::reportGeometry() {
+void FormPane::reportGeometry(bool byUser) {
     auto report = [this](OpenDclObject& object, long long cid,
                          const QString& name, int value) {
         if (object.has(name) && object.integer(name) != value) {
@@ -709,7 +708,8 @@ void FormPane::reportGeometry() {
                    Sexp::makeInt(splitter->x.size),
                    Sexp::makeInt(splitter->y.size)});
     }
-    if (wide || high) {
+    // OpenDCL does not say it to the program that does it.
+    if (byUser && (wide || high)) {
         QString name = spec_.itself.eventName("Size");
         if (!name.isEmpty()) {
             reporter_.event(fid_, 0, name, {Sexp::makeInt(width()),
@@ -958,7 +958,9 @@ void FormWindow::applyProperty(const QString& name) {
 void FormWindow::present(const QPoint* at) {
     if (!presented_) {
         presented_ = true;
-        if (at) {
+        if (placed_) {
+            // the program has said where
+        } else if (at) {
             move(*at);
         } else if (QScreen* where = screen()) {
             move(where->availableGeometry().center() -
@@ -1014,7 +1016,7 @@ void FormWindow::keyPressEvent(QKeyEvent* event) {
 void FormWindow::closeEvent(QCloseEvent* event) {
     // The window goes when it is decided, not now.
     event->ignore();
-    askToClose(2);
+    if (isEnabled()) askToClose(2);
 }
 
 void FormWindow::askToClose(int status) {
