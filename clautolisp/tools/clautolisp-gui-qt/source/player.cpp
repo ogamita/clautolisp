@@ -1,9 +1,11 @@
 #include "player.hpp"
 #include "opendcl_lists.hpp"
 #include "opendcl_pictures.hpp"
+#include "opendcl_table.hpp"
 
 #include <QAbstractButton>
 #include <QApplication>
+#include <QHeaderView>
 #include <QKeyEvent>
 #include <QLineEdit>
 #include <QMouseEvent>
@@ -121,7 +123,8 @@ void Player::step() {
 bool Player::perform(const SexpList& action) {
     static const std::set<std::string> known = {
         "CLICK", "TYPE", "KEY", "TAB", "RESIZE", "CLOSE", "GRAB", "SELECT",
-        "DROP", "DOUBLE-CLICK", "RIGHT-CLICK", "DRAG", "PIXELS"};
+        "DROP", "DOUBLE-CLICK", "RIGHT-CLICK", "DRAG", "PIXELS",
+        "CELL", "HEADER"};
     const std::string& what = action[0].asKeyword();
     if (what == "QUIT") {
         QApplication::exit(0);
@@ -239,7 +242,43 @@ bool Player::perform(const SexpList& action) {
         tabs->setCurrentIndex(static_cast<int>(action[3].asInt()));
         return true;
     }
+    auto* list = dynamic_cast<ListView*>(widget);
+    if (what == "HEADER") {
+        QHeaderView* header = list ? list->table->header() : nullptr;
+        int column = static_cast<int>(action[3].asInt());
+        if (!header || column >= header->count()) return false;
+        if (action.size() > 4) {        // draw it wider or narrower
+            header->resizeSection(column, static_cast<int>(action[4].asInt()));
+            return true;
+        }
+        clickAt(header->viewport(),
+                QPointF(header->sectionViewportPosition(column) +
+                            header->sectionSize(column) / 2,
+                        header->height() / 2));
+        return true;
+    }
+    if (what == "CELL") {
+        if (!list || action.size() < 5) return false;
+        QModelIndex cell =
+            list->model->index(static_cast<int>(action[3].asInt()),
+                               static_cast<int>(action[4].asInt()));
+        if (!cell.isValid()) return false;
+        std::string how = action.size() > 5 ? action[5].asKeyword() : "";
+        QAbstractItemView* view = list->view();
+        view->scrollTo(cell);
+        view->setFocus();
+        clickAt(view->viewport(), view->visualRect(cell).center(),
+                how == "CONTROL" ? Qt::ControlModifier : Qt::NoModifier,
+                how == "DOUBLE" ? QEvent::MouseButtonDblClick
+                                : QEvent::MouseButtonPress,
+                how == "RIGHT" ? Qt::RightButton : Qt::LeftButton);
+        return true;
+    }
     // TYPE
+    if (list) {                         // in the edit box of a label
+        widget = list->delegate()->editor();
+        if (!widget) return false;
+    }
     widget->setFocus();
     if (auto* line = qobject_cast<QLineEdit*>(widget)) line->selectAll();
     else if (QLineEdit* line = editOf(widget)) {

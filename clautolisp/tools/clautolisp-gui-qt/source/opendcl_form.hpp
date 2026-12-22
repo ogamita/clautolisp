@@ -16,6 +16,7 @@
 #include <memory>
 #include <vector>
 
+class QKeyEvent;
 class QLineEdit;
 class QMouseEvent;
 class QTabWidget;
@@ -70,11 +71,16 @@ struct Axis {
 // program puts there, can be longer.
 void limitText(QLineEdit* line, const OpenDclObject& spec, const QString& text);
 
+// What the handlers of the mouse get: the buttons that are down and the keys
+// Shift and Control, as Windows has them; and the number of BUTTON, 0 for another.
+Sexp flagsOf(Qt::MouseButtons buttons, Qt::KeyboardModifiers modifiers);
+int buttonNumber(Qt::MouseButton button);
+
 struct Control {
     OpenDclObject spec;
     QWidget* widget = nullptr;
     Axis x, y{true};
-    bool pressed = false;               // the mouse, on a picture box
+    bool pressed = false;               // the mouse, on a picture box or a list view
 };
 
 class FormPane : public QWidget {
@@ -123,6 +129,7 @@ private:
     QTabWidget* tabs_ = nullptr;
     bool quiet_ = true;                 // changes come from the program
     bool reportPending_ = false;
+    QEvent* passing_ = nullptr;         // see listViewEvent
 
     Control* find(long long cid) const;
     Control* controlOf(QObject* widget) const;
@@ -140,6 +147,12 @@ private:
     // its edit box.
     void selected(Control& control, const QList<int>& indices);
     void typed(Control& control, const QString& text);
+    void makeListView(Control& control);
+    void rowMarked(Control& control, int row);
+    void applyListView(Control& control, const QString& key);
+    bool listViewEvent(Control& control, QObject* object, QEvent* event);
+    Sexp callListView(Control& control, const QString& name,
+                      const SexpList& arguments);
     void makePictureControl(Control& control);
     void applyPicture(Control& control, const QString& key);
     QSize automaticSize(const Control& control) const;
@@ -160,6 +173,8 @@ private:
     // The same, and return whether the program has a handler for it.
     bool handled(Control& control, const QString& event,
                  SexpList arguments = {});
+    // Say KeyDown or KeyUp, and return the same.
+    bool keyHandled(Control& control, const QKeyEvent& what);
     void optionClicked(Control& control);
 };
 

@@ -2033,14 +2033,15 @@ changed.
 - Shown: modal and modeless dialogs, palettes and control bars (as windows of
   their own), tab pages. Not yet: options tabs and file dialogs.
 - Controls: labels, text buttons, text boxes, check boxes, option buttons, frames,
-  tab strips, combo boxes (with images too), list boxes, graphic buttons, picture
-  boxes, splitters and rectangles. *The others are drawn as a grey box with the name
+  tab strips, combo boxes (with images too), list boxes, list views, graphic buttons,
+  picture boxes, splitters and rectangles. *The others are drawn as a grey box with the name
   of their type*, and do nothing. Windows metafiles are not shown.
 - Events: ~Clicked~, ~EditChanged~, ~MaxText~, ~ReturnPressed~, ~SetFocus~,
   ~KillFocus~, ~Changed~ (tab strip), ~SelChanged~, ~DropDown~ (combo box),
   ~DblClicked~ and ~RightClick~ (list box), ~SplitterMoved~, ~MouseMove~ (not list
   boxes nor text boxes of several lines); for picture boxes ~Paint~, ~KeyDown~,
-  ~KeyUp~ and those of the mouse; ~Initialize~,
+  ~KeyUp~ and those of the mouse; for list views ~KeyDown~, ~KeyUp~,
+  ~MouseDown~, ~MouseUp~, ~ColumnClick~, ~BeginLabelEdit~, ~EndLabelEdit~ and ~RightDblClick~; ~Initialize~,
   ~CancelClose~, ~Ok~, ~Cancel~, ~Close~, ~Size~, ~Move~ and ~Help~ (F1) of the
   forms. ~EventInvoke~ is ignored.
 
@@ -2059,6 +2060,8 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
 - Combo boxes and list boxes :: all the functions ~dcl-ComboBox-...~ and
   ~dcl-ListBox-...~ of OpenDCL. The form must be active, as in a CAD.
 - Combo boxes with images :: all the functions ~dcl-ImageComboBox-...~.
+- List views :: all the functions ~dcl-ListView-...~. The rows and columns go when the
+  form is closed.
 - Picture boxes :: all the functions ~dcl-PictureBox-...~.
 
 What is drawn in a picture box disappears when the box is painted again, unless
@@ -2085,7 +2088,11 @@ the kinds of ~dcl-PictureBox-DrawEdge~ are 1 raised and 2 sunken (outer edge), 3
 the same (inner edge), 5 raised, 6 sunken, 7 etched and 8 bump; the patterns of
 ~DrawHatchRect~ go from 0 to 5; text is drawn on white unless a colour is given;
 ~MouseWheel~ gives the place on the screen; a picture box whose ~MouseDown~ or
-~MouseUp~ has a handler sends no ~Clicked~. One difference: ~PaintPicture~ with a
+~MouseUp~ has a handler sends no ~Clicked~; the columns of ~dcl-ListView-AddColumns~
+are centred unless a justification is given; an item of ~dcl-ListView-AddString~ gets
+the first image, and a delimiter at the very beginning does not count;
+~SortTextItems~ and ~SortNumericItems~ of a list view leave the data of ~SetItemData~
+where they are; ~SetCurSel~ adds to what is selected when several items can be. One difference: ~PaintPicture~ with a
 mask draws a bitmap as documented, where OpenDCL draws nothing.
 
 The old spelling with underscores, ~dcl_Form_Show~, works too. A form or a
