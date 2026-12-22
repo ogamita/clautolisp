@@ -124,6 +124,16 @@
   (is (equal '("AcDbXrecord")
              (entity-family-expected-markers (find-entity-family "XRECORD")))))
 
+(test entity-dxf-missing-markers-of-types-without-a-family
+  (is (null (find-entity-family "HATCH")))
+  (is (equal '("AcDbEntity" "AcDbHatch")
+             (entity-dxf-missing-markers '((0 . "HATCH") (70 . 1)))))
+  (is (equal '("AcDbFcf")
+             (entity-dxf-missing-markers '((0 . "TOLERANCE") (100 . "AcDbEntity")))))
+  (is (null (entity-dxf-missing-markers
+             '((0 . "LEADER") (100 . "AcDbEntity") (100 . "AcDbLeader")))))
+  (is (null (entity-dxf-missing-markers '((0 . "MLINE"))))))
+
 (test entity-dxf-missing-markers-reports-absent-r13-markers
   ;; A marker-less ELLIPSE is missing both the base and per-class marker.
   (is (equal '("AcDbEntity" "AcDbEllipse")

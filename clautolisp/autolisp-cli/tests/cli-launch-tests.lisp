@@ -38,7 +38,17 @@ decision 2026-12-09); strict / clautolisp / lax keep clautolisp's."
              (clautolisp.autolisp-cli::apply-dialect-sysvar-defaults context dialect)
              (mapcar (lambda (name) (mock-getvar context name))
                      '("PLATFORM" "ACADVER" "PROGRAM" "PRODUCT"
-                       "SYSCODEPAGE" "DWGCODEPAGE")))))
+                       "SYSCODEPAGE" "DWGCODEPAGE"))))
+         (vendorname-after (dialect)
+           (let ((context (setup-mock-evaluation-context)))
+             (clautolisp.autolisp-cli::apply-dialect-sysvar-defaults context dialect)
+             (clautolisp.cador::cador-sysvar
+              (clautolisp.autolisp-runtime:current-evaluation-host context)
+              "VENDORNAME"))))
+    ;; AutoCAD has no VENDORNAME (measured 2026-12-22).
+    (is (null (vendorname-after :autocad-2022)))
+    (is (null (vendorname-after :autocad-mac-2027)))
+    (is (not (null (vendorname-after :bricscad-v27))))
     (is (equal '("Mac OS X Version 26.5 (x86_64)" "27.0 BricsCAD" "BRICSCAD" "BricsCAD"
                  "MAC_ROMAN" "ANSI_1252")
                (identity-after :bricscad-mac)))

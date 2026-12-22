@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: AutoCAD dialects -- markers of LEADER / TOLERANCE / HATCH, XRECORD with AcDbEntity, VENDORNAME
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: divergence-cat
 #+DEPENDS: -
@@ -32,3 +32,18 @@ To do:
    returns nil under the AutoCAD dialects. AutoCAD returns the list and
    changes nothing, and so does clautolisp under autocad-2022: correct the
    text, after checking what the clautolisp and strict dialects return.
+
+* DONE 2026-12-22 (2.6.32)
+
+1. A table of markers (*marker-only-types*) for LEADER, TOLERANCE, HATCH, and
+   not a family: a family also reorders the ENTGET view and adds an owner
+   330, which is not measured for them. Which other groups the products
+   demand is not measured either.
+2. %host-add-entity refuses an XRECORD marked AcDbEntity under the AutoCAD
+   dialects.
+3. DIALECT-HOST-IDENTITY gives VENDORNAME no value under the AutoCAD
+   dialects: the cell is removed. Nothing in clautolisp or alfe used it to
+   recognise the emulated product.
+4. Spec, ENTMOD: under autocad, strict and clautolisp alike, ENTMOD of an
+   XRECORD returns its list and changes nothing; text corrected.
+Not measured: AutoCAD's ERRNO for these refusals.

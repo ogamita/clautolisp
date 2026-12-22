@@ -63651,7 +63651,9 @@ session; saved in not saved
 Vendor name (obsolete): Shows the vendor name. BricsCAD only Read-only
 
 *** Compatibility
-BricsCAD only. AutoCAD: not present; BricsCAD V20+.
+BricsCAD only. AutoCAD: not present; BricsCAD V20+. On AutoCAD 2022
+~(getvar "VENDORNAME")~ is ~nil~ (measured 2026-12-22); there ~PROGRAM~ is
+~"acad"~ and ~PRODUCT~ ~"AutoCAD"~.
 
 *** Source Notes
 - BricsCAD: https://help.bricsys.com/en-us/document/system-variable-reference/v/vendorname-system-variable
@@ -67064,8 +67066,12 @@ Per dialect (chapter 25, resolved divergence):
 
 - ~--dialect autocad-2026~, ~--dialect clautolisp~, and
   ~--dialect strict~ — the normative behaviour: ~entmod~ on a
-  non-graphical object is a *no-op* (returns ~nil~, contents unchanged).
-  ~strict~ additionally emits the ~[entmod-nongraphical]~ warning; the
+  non-graphical object is a *no-op*: it returns its list, as on
+  success, and the contents are unchanged. Measured on AutoCAD 2022
+  (2026-12-22): the returned value does not tell the change was ignored.
+  To replace an XRECORD portably, create the new one with ~entmakex~, then
+  ~dictremove~ the old one, ~dictadd~ the new one and ~entdel~ the old
+  one; ~dictadd~ on a key in use is ~nil~ on both vendors. ~strict~ additionally emits the ~[entmod-nongraphical]~ warning; the
   others are silent.
 - ~--dialect bricscad-v26~ — reproduces BricsCAD's application of the
   change and emits the ~[entmod-nongraphical]~ warning (the non-condoned
@@ -67136,7 +67142,8 @@ the header unless one is supplied; the SEQEND closes the run.
 **** R13+ subclass markers (resolved divergence — chapter 25 case 2)
 
 For the entities AutoCAD introduced at R13 or later — ELLIPSE,
-LWPOLYLINE, RAY, XLINE, MTEXT, SPLINE (and their kin) — the AutoCAD
+LWPOLYLINE, RAY, XLINE, MTEXT, SPLINE, LEADER, TOLERANCE, HATCH (and
+their kin) — the AutoCAD
 AutoLISP reference *explicitly requires* the DXF subclass markers
 ~(100 . "AcDbEntity")~ and ~(100 . "AcDb<Type>")~ (e.g.
 ~(100 . "AcDbEllipse")~) in the ~entmake~ data ("For entity types
@@ -67165,6 +67172,12 @@ Per dialect (chapter 25):
 
 Supplying the markers explicitly is portable across all dialects and
 both vendors, and never warns.
+
+AutoCAD 2022 needs both markers, and takes the other groups in any order
+after them. An XRECORD needs ~(100 . "AcDbXrecord")~ alone: with
+~(100 . "AcDbEntity")~ too, AutoCAD returns ~nil~ and BricsCAD V25 / V27
+create it (measured 2026-12-22; clautolisp since 2.6.32, under the
+AutoCAD and BricsCAD dialects respectively).
 
 **** Symbol-table records
 
