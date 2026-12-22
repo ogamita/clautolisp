@@ -64,6 +64,7 @@ environment no display is needed. ~make test-gui-qt~ in ~clautolisp/~ replays
 - ~wire.cpp~, ~dialog_window.cpp~ :: DCL.
 - ~opendcl_project.cpp~, ~opendcl_form.cpp~, ~opendcl_server.cpp~ :: OpenDCL: the
   project, the widgets, the messages.
+- ~opendcl_lists.cpp~ :: the combo boxes and list boxes of OpenDCL.
 - ~player.cpp~ :: ~--act~ and ~--replay~.
 
 * Status

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.43 / alfe 2.6.43 /
-read-autolisp 2.6.43). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.44 / alfe 2.6.44 /
+read-autolisp 2.6.44). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -549,6 +549,10 @@ too, where it printed =nan.0=.
 buttons, text boxes, check boxes, option buttons, frames and tab strips; the other
 controls are drawn as a box for now (user manual, "OpenDCL projects"). Modeless
 forms live while the REPL waits.
+2.6.44: OpenDCL combo boxes and list boxes: they are shown by the Qt program, and
+their functions (=dcl-ComboBox-AddString=, =dcl-ListBox-GetSelectedItems=...) and
+events are there. The combo boxes of colours, layers, fonts and other things of the
+CAD are not filled yet (user manual, "OpenDCL projects").
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

@@ -22,11 +22,11 @@ each property has a getter and a setter, `dcl-Control-GetText`,
 guess; see opendcl-runtime-core.issue for the source. `dcl-Project-Import`, which
 takes a project in base 64 (what a `.odcl.lsp` file holds), is to be done here too.
 
-State (2026-12-22, clautolisp 2.6.43)
+State (2026-12-22, clautolisp 2.6.44)
 -------------------------------------
 
 Shown by `clautolisp-gui-qt`: label, text button, text box, check box, option
-button, frame, tab strip. The others are a box with the name of their type.
+button, frame, tab strip, combo box, list box. The others are a box with the name of their type.
 
 What remains
 ------------
@@ -35,10 +35,8 @@ The controls, by how often the 189 upstream sample projects use them:
 
 | control          | uses | functions (class)   |
 |------------------+------+---------------------|
-| combo box        |  707 | ComboBox            |
 | splitter         |  168 | -                   |
 | graphic button   |  126 | -                   |
-| list box         |   98 | ListBox             |
 | list view        |   84 | ListView            |
 | picture box      |   77 | PictureBox          |
 | grid             |   70 | Grid                |
@@ -46,14 +44,26 @@ The controls, by how often the 189 upstream sample projects use them:
 | rectangle        |   49 | -                   |
 | hatch, tree, option list, block view, hyperlink, calendar, slider, scroll bar, progress bar, spin button, angle slider, slide view, html, dwg preview, dwg list, block list, animation | 7 to 35 each | mostly their own |
 
+Combo boxes and list boxes are done (2.6.44, `source/list-controls.lisp` and
+`opendcl_lists.cpp`), but for the combo boxes that show things of the CAD, about
+half of the 770 in the samples: ComboBoxStyle 3 arrows (21), 4 colours (70), 5
+lineweights (63), 6 and 7 plot styles (14), 8 and 9 fonts (70), 10 and 11 plotters
+and papers (14), 12 folders (98), 13 layers (7), 14 linetypes (63). They appear with
+the List the project has, mostly empty. To do: fill List and ItemData when the form
+is opened (constants, tables of the drawing; the fonts from the renderer), draw the
+colours and lineweights, and `dcl-ComboBox-AddColor`, `-FindColor`,
+`-FindLineWeight`, `-AddPath`, `-GetDir`. Small differences left: an item that a
+right click selects also sends SelChanged; shift and click begin at the item with
+the focus, whatever SetAnchorIndex says; NoIntegralHeight is ignored; typed text
+stays in the edit box when items are added (OpenDCL may lose it: not measured).
+
 For each control:
 
   - its widget in `opendcl_form.cpp` (`makeWidget`, `apply`), its events, and its
     type in `controlTypes`;
-  - its `dcl-Class-Function` functions in `autolisp-opendcl/source/runtime.lisp`,
-    through the request :call, which nothing uses yet; what they change in the
-    properties (the items of a list) must be known to clautolisp after the form is
-    closed;
+  - its `dcl-Class-Function` functions, in a file of `autolisp-opendcl/source`:
+    clautolisp holds what they change (as `list-controls.lisp` does for the items),
+    and asks the renderer with :call only for what it cannot know;
   - a script in `tools/clautolisp-gui-qt/tests`, and a scenario in
     `opendcl-conformance.issue`.
 
