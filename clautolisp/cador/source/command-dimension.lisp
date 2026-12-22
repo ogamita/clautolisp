@@ -2031,10 +2031,10 @@ line through POS. Vendor-confirmed on AutoCAD 2022 (probe-qdim)."
 (defun %qdim-baseline (host horiz stations pos)
   "Baseline: from the first station, a linear dimension to each later station, the
 dimension lines stacked DIMDLI*DIMSCALE apart starting at POS and marching away from
-the geometry. The dimension count (N-1) and measurements (distance from the first
-station) are the standard QDIM Baseline contract; the exact stacking offset and side
-are SPEC-UNCERTAIN until probed (probe-qdim _Baseline case staged -- CAD hosts were
-unreachable at implementation time)."
+the geometry. Vendor: AutoCAD 2022 (probe-qdim, probe-results/autocad/ms-windows/
+20261222T085431Z) -- over stations 0/10/25 QDIM Baseline makes two dimensions sharing
+the first extension origin (13=0,0) measuring 10 and 25, the dimension lines at y=5
+then y=8.75 (step 3.75 = DIMDLI*DIMSCALE), exactly this geometry."
   (when stations
     (let* ((s0 (first stations))
            (step (* (%dim-var host "DIMDLI" 3.75d0) (%dim-scale host)))
@@ -2054,9 +2054,10 @@ unreachable at implementation time)."
 (defun %qdim-ordinate (host horiz stations pos)
   "Ordinate: an ordinate dimension at each station, the leader reaching POS's level, so
 a horizontal-axis set reads each station's X (vertical leaders) and a vertical-axis set
-each station's Y. One dimension per station reading its coordinate is the standard QDIM
-Ordinate contract; the exact leader length/side is SPEC-UNCERTAIN until probed
-(probe-qdim _Ordinate case staged)."
+each station's Y. Vendor: AutoCAD 2022 (probe-qdim, 20261222T085431Z) -- over stations
+0/10/25 QDIM Ordinate makes three ordinate dimensions (type &7=6, X-datum) measuring
+0/10/25, each with feature 13=(station) and leader 14=(station.x, POS.y), exactly this
+geometry."
   (dolist (s stations)
     (let ((leader (if horiz
                       (list (first s) (second pos))     ; vertical leader   -> X-datum
@@ -2065,10 +2066,10 @@ Ordinate contract; the exact leader length/side is SPEC-UNCERTAIN until probed
 
 (defun %qdim-radial (host ents leader diameter-p)
   "Radius (DIAMETER-P nil) or diameter (DIAMETER-P t): one radial dimension per circle/
-arc in ENTS, the text toward LEADER (non-circular entities are skipped). One radial
-dimension per round object is the standard QDIM Radius/Diameter contract; the shared
-leader point and exact per-dimension placement are SPEC-UNCERTAIN until probed
-(probe-qdim _Radius / _Diameter cases staged)."
+arc in ENTS, the text toward LEADER (non-circular entities are skipped). Vendor: AutoCAD
+2022 (probe-qdim, 20261222T085431Z) -- over two circles (r 5 and r 3) QDIM Radius makes
+two radius dimensions measuring 5 and 3, and QDIM Diameter two diameter dimensions
+measuring 10 and 6: one radial dimension per round object."
   (dolist (e ents)
     (ignore-errors (%build-radial-dimension host e leader diameter-p))))
 
@@ -2085,15 +2086,15 @@ position point. cador implements the non-interactive series modes:
   Diameter    a diameter dimension for each circle/arc in the selection.
 
 cador extracts the geometry's endpoints as stations, picks the axis from their dominant
-extent (X -> horizontal, Y -> vertical), and sorts/de-duplicates them. Only Continuous
-is vendor-confirmed so far; Baseline / Ordinate / Radius / Diameter reuse the vendor-
-confirmed DIMLINEAR / DIMORDINATE / DIMRADIUS / DIMDIAMETER builders over the QDIM
-station orchestration, whose arrangement details are SPEC-UNCERTAIN until the staged
-probe-qdim cases can run (the CAD hosts were unreachable at implementation time). The
-Staggered mode (ambiguous nesting), the datumPoint / Edit / seTtings options, and the
-interactive pick loop are deferred to the cadgui layer; those tokens consume a position
-and build nothing. Only axis-aligned runs are exercised -- a diagonal run would need
-aligned dimensions (SPEC-UNCERTAIN)."
+extent (X -> horizontal, Y -> vertical), and sorts/de-duplicates them. All five modes
+are vendor-confirmed on AutoCAD 2022 (probe-qdim, probe-results/autocad/ms-windows/
+20261222T085431Z): stations 0/10/25 give Continuous 10+15, Baseline 10+25 (stacked
+DIMDLI apart), Ordinate 0/10/25, and two circles r5/r3 give Radius 5+3, Diameter 10+6.
+The Staggered mode is deferred: the same probe made only a single dimension for it (its
+nesting is not the simple station chain), so it needs a dedicated characterisation. The
+datumPoint / Edit / seTtings options and the interactive pick loop are deferred to the
+cadgui layer; those tokens consume a position and build nothing. Only axis-aligned runs
+are exercised -- a diagonal run would need aligned dimensions (SPEC-UNCERTAIN)."
   (let ((ents '()))
     ;; selection set: picks until an empty / absent token
     (loop

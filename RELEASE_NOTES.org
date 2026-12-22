@@ -4023,8 +4023,8 @@ Edit / seTtings) and the interactive pick loop are deferred to the cadgui layer.
 =QDIM= now covers four more series modes over a selection set: Baseline (a linear
 dimension from the first station to each later one), Ordinate (an ordinate dimension at
 each station reading its coordinate), Radius and Diameter (a radial dimension for each
-circle/arc). These reuse the vendor-confirmed DIMLINEAR / DIMORDINATE / DIMRADIUS /
-DIMDIAMETER builders; the station-orchestration arrangement details are confirmed by
-staged probes (probe-qdim) as the CAD hosts become reachable. Staggered (ambiguous
-nesting), the datumPoint / Edit / seTtings options and the interactive pick loop remain
-deferred to the cadgui layer.
+circle/arc). All four are vendor-confirmed on AutoCAD 2022 (probe-qdim): over stations
+0/10/25 Baseline gives 10+25 (dimension lines stacked DIMDLI apart), Ordinate 0/10/25,
+and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nesting the
+probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
+and the interactive pick loop remain deferred to the cadgui layer.

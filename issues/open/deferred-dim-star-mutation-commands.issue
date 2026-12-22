@@ -211,19 +211,26 @@ series from a selection set" half can land here.
   =command-qdim-radius-dimensions-each-circle=,
   =command-qdim-diameter-dimensions-each-circle=.
 
-  *Vendor confirmation pending.* Unlike Continuous, these four were implemented from the
-  documented behaviour while BOTH CAD hosts (pfenny / AutoCAD and thalassa / BricsCAD)
-  were unreachable -- the tunnelled SSH ports timed out at implementation time. The
-  dimension GEOMETRY each produces is already confirmed (the DIMLINEAR / DIMORDINATE /
-  DIMRADIUS / DIMDIAMETER builders were probed when those commands shipped); only the
-  QDIM ORCHESTRATION (station selection, count, arrangement) is from docs. The
-  structural contract (count + measurements) is the standard, unambiguous QDIM behaviour
-  and is asserted by the tests; the exact dimension-line stacking (Baseline), leader
-  length/side (Ordinate) and per-dimension placement (Radius/Diameter) are
-  SPEC-UNCERTAIN. The probe-qdim _Baseline / _Staggered / _Ordinate / _Radius /
-  _Diameter cases are staged and manifest-wired -- RUN THEM when a CAD host is reachable
-  to confirm or correct the orchestration, then replace this pending note with the probe
-  evidence.
+  *Vendor-confirmed on AutoCAD 2022* (probe-qdim, 2026-12-22,
+  probe-results/autocad/ms-windows/20261222T085431Z). The staged probe cases were run as
+  soon as pfenny's slot freed; every one matched the implementation exactly, including
+  the details that had been marked SPEC-UNCERTAIN:
+  - Baseline: two dimensions sharing the first extension origin 13=(0,0), measuring 10
+    and 25, the dimension lines at y=5 then y=8.75 -- step 3.75 = DIMDLI*DIMSCALE (the
+    stacking guess was right).
+  - Ordinate: three ordinate dimensions (type &7=6, X-datum) measuring 0/10/25, each
+    feature 13=(station), leader 14=(station.x, POS.y) -- the leader placement was right.
+  - Radius: two radius dimensions measuring 5 and 3; Diameter: two diameter dimensions
+    measuring 10 and 6 -- one radial dimension per circle.
+  The only differences are the already-accepted representational ones (group 10 at the
+  far extension point vs cador's midpoint; the standard 32/128 group-70 flag bits). The
+  SPEC-UNCERTAIN markers in the source were replaced with Vendor: cites.
+
+  *Staggered stays deferred.* The same probe ran QDIM _Staggered over stations 0/10/25
+  and AutoCAD produced only ONE dimension (0->10, measuring 10), not a station chain --
+  so Staggered's nesting is not the simple consecutive/baseline pattern and needs its
+  own characterisation (how it behaves for 2, 3, 4+ stations). Left for a dedicated
+  probe + implementation rather than guessed.
 
 ** Vendor probe results (AutoCAD 2022, 2026-12-22)
 
@@ -346,16 +353,16 @@ modes Continuous / Baseline / Ordinate / Radius / Diameter). What is left all de
 the cadgui pick loop, GUI-vendor access that accoreconsole does not provide, or a CAD
 host being reachable again:
 
-- *Confirm the QDIM Baseline / Ordinate / Radius / Diameter orchestration* on a vendor:
-  these four (2.5.189) were implemented from documented behaviour while both CAD hosts
-  were unreachable. The probe-qdim _Baseline / _Staggered / _Ordinate / _Radius /
-  _Diameter cases are staged; run them when a CAD returns and fold the evidence in
-  (correcting the SPEC-UNCERTAIN stacking / leader / placement details if they differ).
+- *QDIM Staggered* -- the AutoCAD 2022 probe (20261222T085431Z) made only ONE dimension
+  for Staggered over three stations, so its nesting is not the simple station chain and
+  was NOT implemented (a mode keyword of Staggered currently consumes a position and
+  builds nothing). It needs its own characterisation probe (2 / 3 / 4+ stations) before
+  implementation. The probe-qdim _Staggered case is staged for that.
 
 - The *DIM* general interactive dimensioning command and QDIM's *interactive* bits --
-  the Staggered mode (ambiguous nesting), the datumPoint / Edit / seTtings options, and
-  the on-screen selection pick loop -- are driven by on-screen picking and mode dialogs,
-  so they belong to the cadgui pick loop (see the cadgui epic).
+  the datumPoint / Edit / seTtings options and the on-screen selection pick loop -- are
+  driven by on-screen picking and mode dialogs, so they belong to the cadgui pick loop
+  (see the cadgui epic).
 - SPEC-UNCERTAIN geometry refinements that need a display context to characterise: the
   exact DIMJOGLINE zigzag, the DIMBREAK Auto / object gap size, and the DIMINSPECT
   frame geometry / storage (tracked in deferred-stubbed-functions). Resolve each on a
