@@ -83,9 +83,21 @@
    ;; Conditions (spec §6 unmappable path)
    #:unmappable-path
    #:unmappable-path-path
-   #:unmappable-path-environment))
+   #:unmappable-path-environment
+   ;; Files that other programs create and delete
+   #:present-file))
 
+;; Here because this file is loaded first.
 (in-package #:clautolisp.pathname-mapping)
+
+(defun present-file (path)
+  "PROBE-FILE, for a file that another program may be deleting: NIL when it goes
+away meanwhile. PROBE-FILE of SBCL signals then that NIL is not a pathname
+(probe-file-of-a-vanishing-file.issue)."
+  (handler-bind ((type-error (lambda (condition)
+                               (when (and path (null (type-error-datum condition)))
+                                 (return-from present-file nil)))))
+    (probe-file path)))
 
 ;;; ------------------------------------------------------------------
 ;;; Data model (spec §4.1)

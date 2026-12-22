@@ -1,5 +1,6 @@
 (defpackage #:clautolisp.autolisp-builtins-core
   (:use #:cl)
+  (:import-from #:clautolisp.pathname-mapping #:present-file)
   (:import-from #:clautolisp.autolisp-runtime
                 #:aci-palette-lookup
                 #:aci-hue-ring-rgb

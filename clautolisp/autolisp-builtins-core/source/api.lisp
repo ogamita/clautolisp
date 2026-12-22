@@ -627,11 +627,11 @@ really is the implementation this file names for it. NIL otherwise."
       ((directory-prefix-p normalized)
        (dolist (candidate (load-candidate-paths normalized) nil)
          (let ((resolved (resolve-open-pathname candidate "LOAD")))
-           (when (probe-file resolved)
+           (when (present-file resolved)
              (return resolved)))))
       (t
        (dolist (candidate (load-candidate-paths normalized) nil)
-         (let ((direct (probe-file (resolve-open-pathname candidate "LOAD"))))
+         (let ((direct (present-file (resolve-open-pathname candidate "LOAD"))))
            (when direct
              (return direct)))
          (let ((located (search-path-list-for-file candidate
@@ -2099,11 +2099,11 @@ walks the support search below."
       (dolist (directory directories nil)
         (let* ((base (pathname directory))
                (candidate (merge-pathnames normalized base))
-               (located (probe-file candidate)))
+               (located (present-file candidate)))
           (when (and (null located) (%case-insensitive-paths-enabled-p))
             (let ((folded (%fold-pathname-case candidate who :must-exist)))
               (unless (equal folded candidate)
-                (setf located (probe-file folded)))))
+                (setf located (present-file folded)))))
           (when located
             (return (namestring located))))))))
 
@@ -3465,7 +3465,7 @@ an append to an existing file (probe-open-encoding, jobs 16968316289 and
        (%bricscad-windows-dialect-p)
        (case (char-downcase (char mode-string 0))
          (#\w t)
-         (#\a (let ((existing (probe-file path)))
+         (#\a (let ((existing (present-file path)))
                 (or (null existing)
                     (ignore-errors
                      (with-open-file (in existing :element-type '(unsigned-byte 8))
@@ -3698,11 +3698,11 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
                         (pathname normalized)
                         (merge-pathnames normalized
                                          (pathname (autolisp-current-directory)))))
-              (located (probe-file path)))
+              (located (present-file path)))
          (when (and (null located) (%case-insensitive-paths-enabled-p))
            (let ((folded (%fold-pathname-case path "FINDFILE" :must-exist)))
              (unless (equal folded path)
-               (setf located (probe-file folded)))))
+               (setf located (present-file folded)))))
          (and located (namestring located))))
       (t
        (search-path-list-for-file filename support-paths "FINDFILE")))))
@@ -3828,7 +3828,7 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
          (new-path (resolve-open-pathname new-value "VL-FILE-RENAME"
                                           :as-written)))
     (handler-case
-        (if (probe-file new-path)
+        (if (present-file new-path)
             nil
             (progn
               (rename-file old-path new-path)
@@ -3847,7 +3847,7 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
       ((null resolved) nil)
       ((uiop:directory-exists-p resolved)
        0)
-      ((not (probe-file resolved))
+      ((not (present-file resolved))
        nil)
       (t
        (handler-case
@@ -3955,11 +3955,11 @@ return ends in 0 -- and which is what pjb licensed for the shape fix.
                                                   :as-written)))
     (cond
       ((or (uiop:directory-exists-p source-path)
-           (not (probe-file source-path)))
+           (not (present-file source-path)))
        nil)
       ((uiop:directory-exists-p destination-path)
        nil)
-      ((and (null append) (probe-file destination-path))
+      ((and (null append) (present-file destination-path))
        nil)
       (t
        (handler-case
@@ -3992,7 +3992,7 @@ return ends in 0 -- and which is what pjb licensed for the shape fix.
     for suffix = (format nil "~36R-~36R" (get-universal-time) attempt)
     for leaf = (format nil "~A~A~A" pattern suffix extension)
     for candidate = (merge-pathnames leaf directory)
-    unless (probe-file candidate)
+    unless (present-file candidate)
       do (return candidate)))
 
 (defun default-mktemp-directory ()
@@ -8420,7 +8420,7 @@ default when the variable is unbound."
 (defun load-aldo-configuration-from (path)
   "Read the configuration from PATH (an AutoLISP sexp) and set
 *CLAL-ALDO-CONFIGURATION*; return the new value, or nil if PATH is missing."
-  (when (and path (probe-file path))
+  (when (and path (present-file path))
     (let ((value (first (clautolisp.autolisp-runtime:read-runtime-from-string
                          (uiop:read-file-string path)
                          :source-name (namestring path)))))
@@ -8956,7 +8956,7 @@ FILE/DIRECTORY); OBJECT's admissible shapes are per the issue's table."
              (open-file-for (fname path)
                "Open PATH selecting function FNAME; error if the file or the
 function is missing."
-               (unless (probe-file path)
+               (unless (present-file path)
                  (signal-builtin-argument-error
                   :bad-argument "CLAL-SEDIT" "no such file ~S." path))
                (let ((session (%clal-sedit-open-file path :name fname)))
@@ -13460,7 +13460,7 @@ Returns T."
 (defun %find-on-support-path (name)
   "NAME found in a support-path directory (the order findfile searches), or NIL."
   (loop for directory in (clautolisp.autolisp-runtime:autolisp-support-paths)
-        for path = (probe-file (merge-pathnames name (uiop:ensure-directory-pathname directory)))
+        for path = (present-file (merge-pathnames name (uiop:ensure-directory-pathname directory)))
         when path return (namestring path)))
 
 (defun %load-into-namespace (context namespace path)

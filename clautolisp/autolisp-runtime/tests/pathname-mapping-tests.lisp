@@ -398,3 +398,36 @@ mount file to read."
       (is (string= s (clautolisp.pathname-mapping:map-in-namestring
                       s :run p :build p))
           "POSIX identity map-in changed ~S" s))))
+
+(test present-file-of-a-file-being-deleted
+  "While another thread creates and deletes the file, it is there or not, without
+an error. SBCL's PROBE-FILE signals one thousands of times in this time."
+  (let* ((path (merge-pathnames (format nil "vanishing-~36R.txt"
+                                        (random (expt 36 10) (make-random-state t)))
+                                (uiop:temporary-directory)))
+         (stop nil)
+         (writer (bordeaux-threads:make-thread
+                  (lambda ()
+                    (loop until stop
+                          do (with-open-file (out path :direction :output
+                                                       :if-exists :supersede)
+                               (write-char #\x out))
+                             (ignore-errors (delete-file path)))))))
+    (unwind-protect
+         (is (eq :no-error
+                 (handler-case
+                     (loop with end = (+ (get-internal-real-time)
+                                         (floor internal-time-units-per-second 2))
+                           while (< (get-internal-real-time) end)
+                           do (clautolisp.pathname-mapping:present-file path)
+                           finally (return :no-error))
+                   ;; Windows can also refuse a look at such a file
+                   (file-error () :no-error)
+                   (error (condition) (princ-to-string condition)))))
+      (setf stop t)
+      (bordeaux-threads:join-thread writer)
+      (ignore-errors (delete-file path)))
+    (is (null (clautolisp.pathname-mapping:present-file path)))
+    (is (not (null (clautolisp.pathname-mapping:present-file
+                    (uiop:temporary-directory)))))
+    (fiveam:signals error (clautolisp.pathname-mapping:present-file nil))))

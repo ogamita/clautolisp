@@ -97,7 +97,7 @@ was asked, REPLIES being its answers."
     (is (equal '(nil nil) value))
     (let ((names (mapcar (lambda (call) (first (second call))) calls)))
       (is (every (lambda (name) (uiop:string-suffix-p name ".avi")) names))
-      (is (uiop:string-suffix-p (second names) "/none.avi")))))
+      (is (uiop:string-suffix-p (with-slashes (second names)) "/none.avi")))))
 
 (test the-qt-renderer-shows-pages
   (call-with-user

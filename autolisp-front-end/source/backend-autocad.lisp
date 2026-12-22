@@ -280,7 +280,7 @@ directory is removed. LAUNCHER is UIOP:LAUNCH-PROGRAM's stand-in for tests."
              (let ((timed-out (ignore-errors (uiop:process-alive-p info)))
                    (code (alfe.backend.cad-common:launcher-exit-code info)))
                (kill-engine-process info)
-               (cond ((and (probe-file marker)
+               (cond ((and (clautolisp.pathname-mapping:present-file marker)
                            (search "ALFE-PROBE-OK"
                                    (ignore-errors (uiop:read-file-string marker))))
                       (values t nil))

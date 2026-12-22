@@ -1159,3 +1159,5 @@ Trouves en chargeant et testant (autolisp-test) les .lsp livres par les deux pro
 [[file:../closed/com-document-views-layer-truecolor.issue][com-document-views-layer-truecolor]] : FERME 2026-12-09 (2.4.42) : Document.Views (collection vivante sur la table VIEW) et Layer.TrueColor (AcCmColor) ajoutes. NOUVEAU 2026-12-09 : modele COM : Document.Views et Layer.TrueColor absents.
 ** DONE protected-lisp-load-diagnostic (P3)
 [[file:../closed/protected-lisp-load-diagnostic.issue][protected-lisp-load-diagnostic]] : FERME 2026-12-09 (2.4.42) : load d un Lisp protege dit "protected Lisp file" au lieu d une erreur d encodage. NOUVEAU 2026-12-09 : Lisp protege (BWF / AutoCAD PROTECTED LISP) : erreur d encodage au lieu d un diagnostic clair.
+** DONE probe-file-of-a-vanishing-file (P2)
+[[file:../closed/probe-file-of-a-vanishing-file.issue][probe-file-of-a-vanishing-file]] : FERME 2026-12-22 (2.6.60) : probe-file de SBCL signale une erreur de type quand le fichier est supprime pendant l appel ; present-file rend NIL (findfile, load, vl-file-*, attentes d alfe). Sous Windows, les marqueurs de --front-end-action-boundaries sont relus tant qu un autre programme les tient.
