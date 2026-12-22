@@ -2033,9 +2033,7 @@ changed.
 - Shown: modal and modeless dialogs, palettes and control bars (as windows of
   their own), tab pages. Not yet: options tabs and file dialogs.
 - Controls: labels, text buttons, text boxes, check boxes, option buttons, frames,
-  tab strips, combo boxes and list boxes. The combo boxes that show things of the
-  CAD (~ComboBoxStyle~ 3 and above: colours, layers, linetypes, fonts, folders...)
-  are there, but nothing fills them yet. *The others are drawn as a grey box with the name of their type*,
+  tab strips, combo boxes and list boxes. *The others are drawn as a grey box with the name of their type*,
   and do nothing.
 - Events: ~Clicked~, ~EditChanged~, ~MaxText~, ~ReturnPressed~, ~SetFocus~,
   ~KillFocus~, ~Changed~ (tab strip), ~SelChanged~, ~DropDown~ (combo box),
@@ -2056,9 +2054,15 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
   ~dcl-Control-GetControlType~, and a ~dcl-Control-Get...~ and a
   ~dcl-Control-Set...~ for each property, as ~dcl-Control-GetCaption~.
 - Combo boxes and list boxes :: all the functions ~dcl-ComboBox-...~ and
-  ~dcl-ListBox-...~ of OpenDCL, but ~dcl-ComboBox-AddColor~, ~-FindColor~,
-  ~-FindLineWeight~, ~-AddPath~ and ~-GetDir~. The form must be active, as in a
-  CAD.
+  ~dcl-ListBox-...~ of OpenDCL. The form must be active, as in a CAD.
+
+The combo boxes that show things of the CAD (~ComboBoxStyle~ 3 and above) are filled
+when their form is opened: arrow heads, colours, lineweights, the layers and
+linetypes of the drawing, the fonts of the machine, and folders: those that lead to
+the one selected, then those in it, where OpenDCL shows a tree. The names are in
+English. Those of plot styles, plotters and paper sizes are empty, and there is no
+"Select Color..." item. ~dcl-ComboBox-Clear~ looks up the layers, linetypes and fonts
+again.
 
 Where OpenDCL does not do what its documentation says, clautolisp does what OpenDCL
 does: ~FindStringExact~ ignores the case; ~dcl-ComboBox-GetEditSel~ returns the end

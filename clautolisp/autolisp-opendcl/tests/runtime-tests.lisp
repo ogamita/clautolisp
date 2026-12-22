@@ -58,6 +58,7 @@ palette Tools, with a check box."
   (property (property-number name) 6 (wide handler)))
 
 (defvar *renderer-output*)
+(defvar *drawing-p* nil "Whether the programs of a test have a drawing.")
 
 (defun evaluate (text)
   "The value of the AutoLISP program TEXT, with Lisp strings and T."
@@ -108,6 +109,11 @@ when it is :NONE."
       (clautolisp.autolisp-runtime:without-builtin-layer-hooks
         (clautolisp.autolisp-builtins-core:install-core-builtins)
         (install-opendcl-functions)
+        (when *drawing-p*
+          (clautolisp.autolisp-runtime:set-runtime-session-host
+           (clautolisp.autolisp-runtime:evaluation-context-session
+            (clautolisp.autolisp-runtime:default-evaluation-context))
+           (clautolisp.cador:make-cador)))
         (clautolisp.autolisp-runtime:set-autolisp-symbol-value
          (clautolisp.autolisp-runtime:intern-autolisp-symbol "PROJECT")
          (clautolisp.autolisp-runtime:make-autolisp-string

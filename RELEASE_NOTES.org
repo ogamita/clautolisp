@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.44 / alfe 2.6.44 /
-read-autolisp 2.6.44). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.45 / alfe 2.6.45 /
+read-autolisp 2.6.45). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -553,6 +553,9 @@ forms live while the REPL waits.
 their functions (=dcl-ComboBox-AddString=, =dcl-ListBox-GetSelectedItems=...) and
 events are there. The combo boxes of colours, layers, fonts and other things of the
 CAD are not filled yet (user manual, "OpenDCL projects").
+2.6.45: OpenDCL combo boxes of colours, lineweights, arrow heads, layers, linetypes,
+fonts and folders are filled; =dcl-ComboBox-AddColor=, =-FindColor=,
+=-FindLineWeight=, =-AddPath= and =-GetDir=.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

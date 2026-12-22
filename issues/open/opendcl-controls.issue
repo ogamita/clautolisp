@@ -22,7 +22,7 @@ each property has a getter and a setter, `dcl-Control-GetText`,
 guess; see opendcl-runtime-core.issue for the source. `dcl-Project-Import`, which
 takes a project in base 64 (what a `.odcl.lsp` file holds), is to be done here too.
 
-State (2026-12-22, clautolisp 2.6.44)
+State (2026-12-22, clautolisp 2.6.45)
 -------------------------------------
 
 Shown by `clautolisp-gui-qt`: label, text button, text box, check box, option
@@ -45,14 +45,13 @@ The controls, by how often the 189 upstream sample projects use them:
 | hatch, tree, option list, block view, hyperlink, calendar, slider, scroll bar, progress bar, spin button, angle slider, slide view, html, dwg preview, dwg list, block list, animation | 7 to 35 each | mostly their own |
 
 Combo boxes and list boxes are done (2.6.44, `source/list-controls.lisp` and
-`opendcl_lists.cpp`), but for the combo boxes that show things of the CAD, about
-half of the 770 in the samples: ComboBoxStyle 3 arrows (21), 4 colours (70), 5
-lineweights (63), 6 and 7 plot styles (14), 8 and 9 fonts (70), 10 and 11 plotters
-and papers (14), 12 folders (98), 13 layers (7), 14 linetypes (63). They appear with
-the List the project has, mostly empty. To do: fill List and ItemData when the form
-is opened (constants, tables of the drawing; the fonts from the renderer), draw the
-colours and lineweights, and `dcl-ComboBox-AddColor`, `-FindColor`,
-`-FindLineWeight`, `-AddPath`, `-GetDir`. Small differences left: an item that a
+`opendcl_lists.cpp`), those that show things of the CAD too (2.6.45,
+`source/cad-combos.lisp`): colours, lineweights, arrow heads, layers, linetypes,
+fonts, folders. Left: the last items of the colours ("Select Color...") and arrow
+heads ("User Arrow..."), which open a dialog (opendcl-host-pickers); the colour and
+state of each layer; SHX fonts; folders as a tree; plot styles, plotters and papers.
+The names of the arrow heads and the order of the colours, lineweights and arrow heads
+are those of AutoCAD's own dialogs, not measured with OpenDCL. Small differences left: an item that a
 right click selects also sends SelChanged; shift and click begin at the item with
 the focus, whatever SetAnchorIndex says; NoIntegralHeight is ignored; typed text
 stays in the edit box when items are added (OpenDCL may lose it: not measured).

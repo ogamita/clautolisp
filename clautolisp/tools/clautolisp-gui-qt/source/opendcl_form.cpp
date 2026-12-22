@@ -290,7 +290,7 @@ void FormPane::makeWidget(Control& control) {
         return;
     }
     control.widget->installEventFilter(this);
-    for (const char* name : {"List", "Caption", "Text", "Value", "TabCaptionList",
+    for (const char* name : {"List", "ItemData", "Caption", "Text", "Value", "TabCaptionList",
                              "Font", "ForeColor", "Justification", "ReadOnly",
                              "DropdownHeight", "SelectionStyle", "MultiColumn",
                              "TextLimit", "FilterStyle", "BorderStyle",
