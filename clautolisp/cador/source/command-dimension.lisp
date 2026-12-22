@@ -2156,9 +2156,12 @@ a point, else (values NIL TOKENS) leaving TOKENS untouched."
 reads an object pick or a point and INFERS the dimension type, looping until an
 empty token (Enter / Escape) ends it:
   - a LINE   -> a linear dimension (horizontal / vertical chosen by the placement
-    point, as DIMLINEAR), its two endpoints the extension-line origins;
-  - a CIRCLE -> a diameter dimension (the DIM default for a circle);
-  - an ARC   -> a radius dimension (the DIM default for an arc);
+    point, as DIMLINEAR), its two endpoints the extension-line origins; an Aligned
+    keyword before the placement makes it an aligned dimension instead;
+  - a CIRCLE -> a diameter dimension by default; a Radius keyword before the
+    placement makes it a radius dimension;
+  - an ARC   -> a radius dimension by default; Diameter or arc Length before the
+    placement make it a diameter or an arc-length dimension;
   - a bare point in empty space -> the first extension-line origin of a linear
     dimension, the second origin then the dimension-line location following.
 After each one the loop prompts again, so one DIM invocation dimensions many
@@ -2171,10 +2174,22 @@ clautolisp deviation (not part of the normative specification): AutoCAD and
 BricsCAD drive DIM by live on-screen hover and preview -- you see the pending
 dimension follow the cursor and the object highlight before you click. cador reads
 exactly those picks from the command stream (the cadgui pick loop feeds them), so
-the command behaves identically headless and interactive. Not yet modelled: the
-per-object sub-keywords offered after an arc / circle (Radius / Diameter / Jogged /
-arc Length) and the aLign / Distribute / Layer / Undo housekeeping options -- a
-non line / arc / circle object, or an unrecognised token, ends the command."
+the command behaves identically headless and interactive.
+
+;;; SPEC-UNCERTAIN: the DIM per-object sub-keyword FLOW cannot be confirmed headless
+;;; and diverges between vendors (probe-dim + probe-qdim, 2026-12-22,
+;;; probe-results/autocad/ms-windows/20261222T103418Z +
+;;; probe-results/bricscad/macos/20261222T103610Z): AutoCAD's DIM does not drive from
+;;; scripted accoreconsole tokens at all (LASTPROMPT stays \"Cot:\", 0 dims), and
+;;; BricsCAD's DIM infers the type and offers only [Angle/Text] at the placement
+;;; prompt -- it has no per-object Radius/Diameter/Aligned keywords. So this is a
+;;; case-3 (symmetric) divergence in the FLOW; cador adopts a documented superset,
+;;; routing each override to the GEOMETRY of the standalone DIMRADIUS / DIMDIAMETER /
+;;; DIMARC / DIMALIGNED builder, which IS vendor-confirmed. Not yet modelled: line
+;;; Horizontal / Vertical / Rotated<angle> (need a forced-orientation builder), arc
+;;; Jogged (a multi-point flow), the Angle/Text text overrides BricsCAD offers, and
+;;; the aLign / Distribute / Layer / Undo housekeeping options. A non line/arc/circle
+;;; object, or an unrecognised token, ends the command."
   (loop
     (let ((token (first tokens)))
       (when (null token) (return))              ; Enter / Escape / exhausted
@@ -2194,24 +2209,42 @@ non line / arc / circle object, or an unrecognised token, ends the command."
               (setf tokens rest)
               (case (entity-handle-kind entity)
                 (:line
+                 ;; default linear; Aligned overrides to an aligned dimension
                  (multiple-value-bind (a b) (%line-ends entity)
+                   (let ((aligned (%command-option-p (first tokens) "al" "aligned")))
+                     (when aligned (pop tokens))
+                     (multiple-value-bind (p3 rest2) (%dim-read-point tokens)
+                       (if p3
+                           (progn (setf tokens rest2)
+                                  (%build-linear-dimension host a b p3 aligned))
+                           (return))))))
+                (:circle
+                 ;; default Diameter; Radius overrides
+                 (let ((radius (%command-option-p (first tokens) "r" "radius")))
+                   (when (%command-option-p (first tokens) "r" "radius" "d" "diameter")
+                     (pop tokens))
                    (multiple-value-bind (p3 rest2) (%dim-read-point tokens)
                      (if p3
                          (progn (setf tokens rest2)
-                                (%build-linear-dimension host a b p3 nil))
+                                (%build-radial-dimension host entity p3 (not radius)))
                          (return)))))
-                (:circle
-                 (multiple-value-bind (p3 rest2) (%dim-read-point tokens)
-                   (if p3
-                       (progn (setf tokens rest2)
-                              (%build-radial-dimension host entity p3 t))
-                       (return))))
                 (:arc
-                 (multiple-value-bind (p3 rest2) (%dim-read-point tokens)
-                   (if p3
-                       (progn (setf tokens rest2)
-                              (%build-radial-dimension host entity p3 nil))
-                       (return))))
+                 ;; default Radius; Diameter / arc Length override (the geometry of each
+                 ;; is the standalone DIMRADIUS / DIMDIAMETER / DIMARC builder)
+                 (let ((mode (cond ((%command-option-p (first tokens) "d" "diameter") :diameter)
+                                   ((%command-option-p (first tokens) "l" "length" "arclength") :arclength)
+                                   (t :radius))))
+                   (when (%command-option-p (first tokens) "r" "radius" "d" "diameter"
+                                            "l" "length" "arclength")
+                     (pop tokens))
+                   (multiple-value-bind (p3 rest2) (%dim-read-point tokens)
+                     (if (null p3)
+                         (return)
+                         (progn (setf tokens rest2)
+                                (case mode
+                                  (:diameter  (%build-radial-dimension host entity p3 t))
+                                  (:arclength (%build-arc-dimension host entity p3))
+                                  (t          (%build-radial-dimension host entity p3 nil))))))))
                 (otherwise (return))))           ; unsupported object -> end
              (pick
               ;; a bare point (no object there) -> first extension-line origin

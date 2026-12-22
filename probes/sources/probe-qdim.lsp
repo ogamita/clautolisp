@@ -160,6 +160,18 @@
   (cad-probe-capture "qdim" "QDIM Continuous 4 stations (0,10,25,40) reference"
     (function (lambda () (qd--author-chain '(0 10 25 40) '("0,5")))))
 
+  ;; the INTERACTIVE modes (for feat-cadgui-interactive-dim-command slice 3): capture
+  ;; what each produces and LASTPROMPT, to learn how far the command line drives them.
+  ;; datumPoint sets the ordinate datum, then an Ordinate series references it.
+  (cad-probe-capture "qdim" "QDIM _datumPoint (0,0) then _Ordinate (0,5)"
+    (function (lambda () (qd--author (list 'L1 'L2 "" "_datumPoint" "0,0" "_Ordinate" "0,5")))))
+  ;; Edit adds / removes dimension points; capture the prompt it asks.
+  (cad-probe-capture "qdim" "QDIM _Edit then position (0,5)"
+    (function (lambda () (qd--author (list 'L1 'L2 "" "_Edit" "0,5")))))
+  ;; seTtings is the associativity setting (a dialog on the vendors); capture the prompt.
+  (cad-probe-capture "qdim" "QDIM _seTtings"
+    (function (lambda () (qd--author (list 'L1 'L2 "" "_seTtings")))))
+
   (vl-catch-all-apply (function (lambda () (setvar "DIMZIN" dzin))) '())
   (princ))
 

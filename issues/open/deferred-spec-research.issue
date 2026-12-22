@@ -324,3 +324,28 @@ template (AGENTS); BricsCAD confirmation folds in from the committed probe's
 =probe:suite:bricscad= capture -- if BricsCAD keeps the prefix under =<>=, that
 is a case-2/3 divergence to record then, not a change to the AutoCAD-normative
 default.
+
+* DIM per-object sub-keyword flow (cador %cmd-dim)
+
+SPEC-UNCERTAIN (clautolisp 2.5.194, feat-cadgui-interactive-dim-command slice 2).
+The DIM command's per-object sub-keyword FLOW could not be characterised headless
+and diverges between the vendors (probe-dim + probe-qdim, 2026-12-22;
+probe-results/autocad/ms-windows/20261222T103418Z,
+probe-results/bricscad/macos/20261222T103610Z):
+
+- AutoCAD's DIM does not drive from scripted accoreconsole tokens at all -- every
+  case left LASTPROMPT at "Cot:" with 0 dimensions, i.e. the command is purely
+  hover / selection driven.
+- BricsCAD's DIM infers the type from the picked object and offers only
+  [Angle/Text] at the placement prompt; it has no per-object Radius / Diameter /
+  Aligned keywords.
+
+cador adopts a documented superset (circle Radius; arc Diameter / arc Length; line
+Aligned), routing each to the GEOMETRY of the standalone DIMRADIUS / DIMDIAMETER /
+DIMARC / DIMALIGNED builder, which is vendor-confirmed. The open probe question --
+to resolve on a GUI-vendor pass (a screen-capable agent driving the live DIM
+command, NOT accoreconsole): what sub-keywords does AutoCAD's DIM actually offer
+after each object kind, in what order relative to the placement, and how does the
+Rotated-angle prompt read? Until then the flow stays a case-3 divergence and the
+line Horizontal / Vertical / Rotated, arc Jogged, and Angle / Text overrides are
+deferred.

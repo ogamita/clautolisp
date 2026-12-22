@@ -1457,6 +1457,54 @@ default value DEFAULT at the origin). Returns nothing useful."
       (is (equal '(5.0d0 5.0d0 10.0d0)
                  (sort (mapcar (lambda (e) (clautolisp.cador::%entity-group-value e 42)) dims) #'<))))))
 
+;;; --- DIM slice 2: per-object type-override sub-keywords ---------------------
+
+(test command-dim-circle-radius-keyword-overrides-the-default
+  ;; DIM on a circle defaults to Diameter; a Radius keyword before the placement
+  ;; overrides to a radius dimension. Circle (0,0) r5, pick (5,0), _Radius, place
+  ;; (10,0) -> a radius DIMENSION (type bits 4) measuring R = 5.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (clautolisp.autolisp-host:host-command mock '("._dim" "5,0" "_Radius" "10,0" ""))
+    (let ((data (%ct-last-data mock)))
+      (is (= 4 (logand (%ct-group data 70) 7)))
+      (is (< (abs (- 5.0d0 (%ct-group data 42))) 1d-6)))))
+
+(test command-dim-arc-diameter-keyword-overrides-the-default
+  ;; DIM on an arc defaults to Radius; a Diameter keyword overrides. Quarter arc r10,
+  ;; pick (10,0), _Diameter, place (20,20) -> a diameter DIMENSION (type bits 3)
+  ;; measuring 2R = 20.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command
+     mock '("._arc" "10,0" "7.0710678,7.0710678" "0,10"))
+    (clautolisp.autolisp-host:host-command mock '("._dim" "10,0" "_Diameter" "20,20" ""))
+    (let ((data (%ct-last-data mock)))
+      (is (= 3 (logand (%ct-group data 70) 7)))
+      (is (< (abs (- 20.0d0 (%ct-group data 42))) 1d-3)))))
+
+(test command-dim-arc-length-keyword-makes-an-arc-length-dimension
+  ;; DIM on an arc with the arc Length keyword makes an arc-length dimension. Quarter
+  ;; arc r10 (length 10*pi/2 = 15.708), pick (10,0), _Length, place (20,20) -> an
+  ;; arc-length DIMENSION (type bits 5).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command
+     mock '("._arc" "10,0" "7.0710678,7.0710678" "0,10"))
+    (clautolisp.autolisp-host:host-command mock '("._dim" "10,0" "_Length" "20,20" ""))
+    (let ((data (%ct-last-data mock)))
+      (is (= 5 (logand (%ct-group data 70) 7)))
+      (is (< (abs (- (* 10.0d0 (/ pi 2.0d0)) (%ct-group data 42))) 1d-3)))))
+
+(test command-dim-line-aligned-keyword-makes-an-aligned-dimension
+  ;; DIM on a line with the Aligned keyword makes an aligned dimension instead of the
+  ;; default horizontal / vertical linear. A sloped line (0,0)-(6,8) (length 10), pick
+  ;; (3,4), _Aligned, place (7,1) -> an aligned DIMENSION (type bits 1) measuring 10.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "6,8" ""))
+    (clautolisp.autolisp-host:host-command mock '("._dim" "3,4" "_Aligned" "7,1" ""))
+    (let ((data (%ct-last-data mock)))
+      (is (= 1 (logand (%ct-group data 70) 7)))
+      (is (< (abs (- 10.0d0 (%ct-group data 42))) 1d-6)))))
+
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate
   ;; dimension adds ordinate dimensions on the SAME datum axis. Base: an X-datum

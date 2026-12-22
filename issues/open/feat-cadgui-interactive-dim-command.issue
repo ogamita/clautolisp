@@ -51,25 +51,58 @@ Tests (cador =command-tests.lisp=): =command-dim-infers-a-linear-dimension-from-
 =command-dim-from-two-points-makes-a-linear=, =command-dim-loops-over-several-objects=,
 =command-dim-continue-keyword-delegates-to-dimcontinue=. RELEASE_NOTES 2.5.193.
 
-** Slice 2 -- DIM per-object sub-keywords. TODO.
+** Slice 2 -- DIM per-object type-override sub-keywords. DONE (clautolisp 2.5.194).
 
-After picking an arc or circle AutoCAD offers Radius / Diameter / Jogged / arc
-Length; after a line, Horizontal / Vertical / Rotated / Aligned. Model these as a
-keyword read between the object pick and the placement, dispatching to the matching
-builder (%build-radial-dimension diameter-p, %build-arc-dimension,
-%build-linear-dimension aligned-p, the DIMJOGGED builder). Needs a per-object-kind
-vendor probe for the exact default + offered set and the Rotated angle prompt.
+A keyword read between the object pick and the placement overrides the inferred
+type, routing to the vendor-confirmed standalone builder:
+  - CIRCLE: Radius (default Diameter) -> %build-radial-dimension;
+  - ARC: Diameter / arc Length (default Radius) -> %build-radial-dimension /
+    %build-arc-dimension;
+  - LINE: Aligned (default horizontal / vertical linear) -> %build-linear-dimension
+    aligned-p.
+Tests: command-dim-circle-radius-keyword-overrides-the-default,
+command-dim-arc-diameter-keyword-overrides-the-default,
+command-dim-arc-length-keyword-makes-an-arc-length-dimension,
+command-dim-line-aligned-keyword-makes-an-aligned-dimension. RELEASE_NOTES 2.5.194.
+
+PROBE FINDING (probe-dim + probe-qdim, 2026-12-22,
+probe-results/autocad/ms-windows/20261222T103418Z +
+probe-results/bricscad/macos/20261222T103610Z): the per-object sub-keyword FLOW
+cannot be pinned headless and DIVERGES between vendors -- AutoCAD's DIM does not
+drive from scripted accoreconsole tokens at all (LASTPROMPT stays "Cot:", 0 dims),
+and BricsCAD's DIM infers the type and offers only [Angle/Text] at the placement
+prompt (no per-object type keywords). A case-3 (symmetric) divergence in the flow;
+cador adopts a documented superset, and the GEOMETRY of each override is the
+confirmed standalone command's. SPEC-UNCERTAIN marker on %cmd-dim. Still deferred
+(need a forced-orientation / multi-point builder or the Angle/Text machinery): line
+Horizontal / Vertical / Rotated<angle>, arc Jogged, the Angle/Text text overrides.
 
 ** Slice 3 -- QDIM interactive modes. TODO.
 
-QDIM Staggered, datumPoint, Edit and seTtings were proven interactive-only on both
-vendors (probe-qdim, [[deferred-dim-star-mutation-commands]]): accoreconsole and the
-BricsCAD command line cannot characterise them. With the pick loop now the target,
-implement Staggered (the nested alternating-offset series) and datumPoint (choose
-the ordinate datum) as engine commands reading the pick sequence, Edit (add/remove
-series points) and seTtings last. Each wants a GUI-vendor probe for the exact
-nesting / datum behaviour before the geometry is pinned; until then mark
-SPEC-UNCERTAIN.
+PROBED 2026-12-22 (probe-qdim interactive-mode cases on both vendors; AutoCAD
+20261222T103418Z, BricsCAD 20261222T103610Z). Findings:
+- *datumPoint -- DRIVABLE.* On AutoCAD, QDIM _datumPoint (0,0) then _Ordinate made 3
+  ordinate dims (0 / 10 / 25) measured from the datum; the datum shifts the measured
+  value. Implementable as an engine mode: set the ordinate origin, then an Ordinate
+  series references it. (BricsCAD truncated to 1 dim headless, as its chaining modes
+  do -- the datumPoint SEMANTICS match AutoCAD's.)
+- *Edit -- interactive point add/remove, both vendors.* LASTPROMPT "Specify dimension
+  point to remove or [Add/Exit]" (AutoCAD) / "Choisissez le(s) point(s) ... a
+  supprimer ou [Ajouter]" (BricsCAD). A genuine pick loop adding / removing series
+  points -- belongs to the live cadgui pick loop, not a batch command.
+- *seTtings -- the associative-dimension priority.* AutoCAD "Associative dimension
+  priority [Endpoint/Intersection]"; BricsCAD spells the option PArametres. A snap-
+  priority setting, a small toggle.
+- *Staggered -- re-confirmed interactive-only* (nlines 3 -> 2 nested dims, 4 == 3,
+  5 == 4): the nesting truncates headless, so it needs the live pick loop.
+- BricsCAD's QDIM option set, for reference: Continue / Superposee (Staggered) /
+  Ligne de base (Baseline) / Ordonnee / Rayon / Diametre / Point (datumPoint) /
+  Editer (Edit) / PArametres (seTtings) / CLassique / NIveau de detail.
+
+Remaining engine work: datumPoint (ordinate datum, drivable); seTtings (a priority
+toggle). Staggered and Edit are genuinely interactive and wait on the live cadgui
+pick loop (slice 5). Mark the headless Staggered geometry SPEC-UNCERTAIN until a
+GUI-vendor pass pins the nesting.
 
 ** Slice 4 -- DIM housekeeping options. TODO.
 
@@ -100,3 +133,10 @@ in probes/sources/ and recorded per the Dialect Divergence rules.
   (DIM object-inference core) DONE at clautolisp 2.5.193 -- the keystone the
   deferred dimensioning work was blocked on. Slices 2-4 are headless-doable
   engine continuations; slice 5 is the live-display handoff.
+- UPDATE (2026-12-22, 2.5.194): slice 2 (DIM per-object type-override sub-keywords)
+  DONE. The QDIM interactive modes were probed on BOTH vendors (slice 3 findings
+  above): datumPoint and seTtings are headless-doable engine work; Staggered and
+  Edit are genuinely interactive (the live pick loop, slice 5). DIM's sub-keyword
+  flow was found to diverge between vendors and be unconfirmable headless -- recorded
+  as a case-3 divergence with the geometry inherited from the confirmed standalone
+  builders.
