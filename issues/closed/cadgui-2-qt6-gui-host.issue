@@ -476,3 +476,9 @@ mouse, pan/zoom, coarse regen, offscreen-capable.
   polyline/trailing-nil parity gap ([[cadgui-3-2d-parity]]). Then
   [[cadgui-3-2d-parity]]. VISUAL SIGN-OFF of the above still wants eyes on a real
   display (clautolisp/test/cadgui-mdi-debug.md).
+
+* Resolved
+
+Completed (see =#+STATUS: DONE= and the =#+DATE= above); filed from =issues/open/= to
+=issues/closed/= in the 2026-12-22 triage cleanup -- the work had shipped but the
+issue was never moved. No code change in this move.

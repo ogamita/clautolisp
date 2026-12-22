@@ -993,3 +993,9 @@ the alfe protocol as seeds.
 - [X] The driveability guard is green and fails on a back-door. (slice D; CI lane
       lands with the cadgui module's CI integration -- runner is ready.)
 - [X] A recorded session replays to the identical final state. (slice E)
+
+* Resolved
+
+Completed (see =#+STATUS: DONE= and the =#+DATE= above); filed from =issues/open/= to
+=issues/closed/= in the 2026-12-22 triage cleanup -- the work had shipped but the
+issue was never moved. No code change in this move.

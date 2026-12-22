@@ -80,3 +80,9 @@ Verified end to end:
 Not retested here: linking + launching the frozen Qt6 =--mdi= shell on macOS
 (needs the Qt6 toolchain on thalassa); the lib + header, the inputs to that link,
 now generate correctly, and the link path is identical to the green Linux one.
+
+* Resolved
+
+Completed (see =#+STATUS: DONE= and the =#+DATE= above); filed from =issues/open/= to
+=issues/closed/= in the 2026-12-22 triage cleanup -- the work had shipped but the
+issue was never moved. No code change in this move.

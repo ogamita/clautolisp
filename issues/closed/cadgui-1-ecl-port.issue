@@ -51,3 +51,9 @@ explicit exit status). ECL detected via =HAVE_ECL=, kept out of
 - A CI =test:clautolisp:ecl= job: the CI image (Debian bookworm) only has apt's
   ECL 21.2.1; it must source-build the pinned 24.5.10 (as it source-builds CCL)
   before the job is trustworthy. Phase-2 toolchain task.
+
+* Resolved
+
+Completed (see =#+STATUS: DONE= and the =#+DATE= above); filed from =issues/open/= to
+=issues/closed/= in the 2026-12-22 triage cleanup -- the work had shipped but the
+issue was never moved. No code change in this move.
