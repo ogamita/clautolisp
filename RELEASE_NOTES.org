@@ -4029,6 +4029,16 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.204: block editor -- BEDIT / BCLOSE / BSAVE and REFEDIT / REFCLOSE
+cador gains a headless block editor. =BEDIT= / =-BEDIT <name>= opens a block for editing
+(creating an empty block when the name is new) and redirects drawing commands into it;
+=BCLOSE= commits (=Save=, the default) or reverts (=Discard=, to the block's members at
+BEDIT time); =BSAVE= marks a save point. =REFEDIT= picks a block reference and edits its
+block in place, =REFCLOSE= closes it. Because a reference renders the block's current
+members, a redefinition propagates to every INSERT automatically. First landing: the GUI
+in-canvas editor, in-place editing of existing members, the REFEDIT working set and
+parameter authoring remain (deferred-cadgui-block-editor).
+
 * clautolisp 2.5.203: external references -- XATTACH / XREF attach, overlay, detach
 cador gains external references (xrefs). =XATTACH path [point [scales [rotation]]]= reads
 an external drawing and splices its model space as an xref block (BLOCK group-70 bit 4 +

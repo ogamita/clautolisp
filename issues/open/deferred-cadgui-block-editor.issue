@@ -29,10 +29,49 @@ together with it.
 
 * Acceptance criteria
 
-- [ ] BEDIT opens a block's contents in an editing context; BSAVE/BCLOSE commit
-      and every reference reflects the change.
-- [ ] REFEDIT/REFCLOSE edit a reference in place.
-- [ ] Headless cador tests for the redefine-and-propagate path; suites green.
+- [X] BEDIT opens a block's contents in an editing context; BSAVE/BCLOSE commit
+      and every reference reflects the change. -- DONE (clautolisp 2.5.204,
+      headless): BEDIT / -BEDIT open a block (creating an empty one when new),
+      command draws append to it (open-block-definition owner redirection), BCLOSE
+      Save commits and BCLOSE Discard reverts to the snapshot; BSAVE marks a save
+      point. Because an INSERT renders the block's CURRENT members by name,
+      references reflect the redefinition with no explicit propagation.
+- [X] REFEDIT/REFCLOSE edit a reference in place. -- DONE (clautolisp 2.5.204):
+      REFEDIT picks an INSERT and edits its block (BEDIT on the reference's block
+      name); REFCLOSE is its BCLOSE.
+- [X] Headless cador tests for the redefine-and-propagate path; suites green. --
+      DONE: four cador tests (draw-into-the-block, redefinition-propagates-to-
+      references, Discard-reverts, REFEDIT-edits-the-picked-reference's-block).
+
+* Progress -- redefine-and-propagate core (clautolisp 2.5.204, 2026-12-22)
+
+New file =clautolisp/cador/source/command-block-editor.lisp= + a =block-edit-session=
+doc-session slot (=model.lisp=):
+
+- The core observation: in cador an INSERT resolves and renders its block's members
+  by NAME at draw time (exactly as a dimension renders its =*D= block), so redefining
+  the members propagates to every reference for free -- the work is the redefinition.
+- =BEDIT= / =-BEDIT <name>= (=%begin-block-edit=): snapshot the block's members (for
+  Discard), create an empty block when NAME is new, and set =open-block-definition=
+  so command draws (=%command-entity= -> =%host-add-entity=, owner = the open block)
+  append to the block instead of model space -- the same seam the entmake BLOCK run
+  uses.
+- =BCLOSE [Save|Discard]= (=%end-block-edit=): Save (default) keeps the drawn members;
+  Discard erases them and restores the snapshot. =BSAVE= (=%save-block-edit=) refreshes
+  the snapshot to the current members (a save point) without leaving the editor.
+- =REFEDIT= (=%cmd-refedit=): =%take-pick= an INSERT, edit its block; =REFCLOSE= =
+  BCLOSE.
+
+* Remaining (keeps this issue open)
+
+- The GUI in-canvas block-editing mode (the cadgui block-editor space and its chrome)
+  -- this is the headless core; the live editor is a cadgui-layer deliverable.
+- Editing EXISTING members in place during a session (move / stretch / rotate a member):
+  the headless session appends and can erase, but moving a member needs the pick loop.
+- REFEDIT's working-set model (add-to / remove-from working set, the faded context) and
+  nested REFEDIT; attribute-definition authoring inside BEDIT.
+- Parameter / action authoring (the editor is where dynamic-block parameters are drawn)
+  -- see [[deferred-cadgui-dynamic-blocks]].
 
 * References
 

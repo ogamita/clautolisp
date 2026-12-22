@@ -3044,3 +3044,71 @@ xref tests to attach."
                            (and (stringp n) (string-equal n name)))))
                   (clautolisp.cador::%selectable-entities mock))))))))
 
+
+;;; --- block editor: BEDIT / BCLOSE / BSAVE / REFEDIT / REFCLOSE --------------
+
+(test command-bedit-draws-into-the-block-not-model-space
+  ;; BEDIT on a new name creates the block and redirects draws into it; BCLOSE
+  ;; (Save default) commits. The geometry lands in the block, not model space.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "MYBLK"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,1" ""))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "2,2" "1"))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (let ((kinds (mapcar #'clautolisp.drawing:entity-handle-kind
+                         (clautolisp.cador::%block-member-entities mock "MYBLK"))))
+      (is (= 2 (length kinds)))
+      (is (not (null (member :line kinds))))
+      (is (not (null (member :circle kinds)))))
+    ;; nothing leaked into model space
+    (is (null (clautolisp.cador::%selectable-entities mock)))))
+
+(test command-bedit-redefinition-propagates-to-references
+  ;; A reference renders the block's CURRENT members, so adding geometry in BEDIT
+  ;; propagates to every INSERT of the block automatically.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "B2"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (clautolisp.autolisp-host:host-command mock '("._insert" "B2" "5,5" "1" "1" "0"))
+    (is (= 1 (length (clautolisp.cador::%block-member-entities mock "B2"))))
+    ;; redefine: add a circle
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "B2"))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "1"))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (is (= 2 (length (clautolisp.cador::%block-member-entities mock "B2"))))
+    ;; the INSERT still references B2 (and now draws two members)
+    (is (not (null (find-if
+                    (lambda (e)
+                      (and (eq (clautolisp.drawing:entity-handle-kind e) :insert)
+                           (let ((n (clautolisp.cador::%entity-group-value e 2)))
+                             (and (stringp n) (string-equal n "B2")))))
+                    (clautolisp.cador::%selectable-entities mock)))))))
+
+(test command-bclose-discard-reverts-to-the-snapshot
+  ;; BCLOSE Discard drops the members drawn during the session and restores the
+  ;; block to what it held at BEDIT.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "B3"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (is (= 1 (length (clautolisp.cador::%block-member-entities mock "B3"))))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "B3"))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "1"))
+    (clautolisp.autolisp-host:host-command mock '("._bclose" "_Discard"))
+    (let ((members (clautolisp.cador::%block-member-entities mock "B3")))
+      (is (= 1 (length members)))
+      (is (eq :line (clautolisp.drawing:entity-handle-kind (first members)))))))
+
+(test command-refedit-edits-the-picked-references-block
+  ;; REFEDIT picks an INSERT and edits its block in place; REFCLOSE commits.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "B4"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (clautolisp.autolisp-host:host-command mock '("._insert" "B4" "0,0" "1" "1" "0"))
+    (let ((ins (host-entlast mock)))
+      (clautolisp.autolisp-host:host-command mock (list "._refedit" ins))
+      (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "1"))
+      (clautolisp.autolisp-host:host-command mock '("._refclose"))
+      (is (= 2 (length (clautolisp.cador::%block-member-entities mock "B4")))))))

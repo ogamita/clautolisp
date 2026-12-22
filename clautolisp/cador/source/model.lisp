@@ -273,6 +273,10 @@ that is not part of a drawing."))
   (ldata-store (make-hash-table :test #'equal))
   (open-complex-handle nil)
   (open-block-definition nil)
+  ;; command-block-editor.lisp: the BEDIT / REFEDIT edit session, or NIL.
+  ;; (NAME SNAPSHOT) -- NAME is the block being edited, SNAPSHOT the data
+  ;; lists of its members at BEDIT time (for BCLOSE Discard).
+  (block-edit-session nil)
   (ename-cache (make-hash-table :test #'equal))
   (ename-cache-drawing nil)
   ;; D1 §10: how many times the document's lock is held (a checked no-op).
@@ -333,6 +337,7 @@ whose own context thread performs the pick later."
 (%define-document-session-accessor cador-ldata-store doc-session-ldata-store)
 (%define-document-session-accessor cador-open-complex-handle doc-session-open-complex-handle)
 (%define-document-session-accessor cador-open-block-definition doc-session-open-block-definition)
+(%define-document-session-accessor cador-block-edit-session doc-session-block-edit-session)
 (%define-document-session-accessor %cador-block-entity-handle-cell doc-session-block-entity-handles)
 (%define-document-session-accessor %cador-extension-dictionary-cell doc-session-extension-dictionaries)
 (%define-document-session-accessor cador-ename-cache doc-session-ename-cache)
