@@ -4029,6 +4029,16 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.201: dimension regeneration -- DIMREGEN, DIM Update
+cador can now regenerate a dimension: it recomputes the measurement and rebuilds the
+drawn block from the dimension's stored defining geometry (the extension origins, the
+dimension-line point and the rotation) using the current dimension style. The new
+=DIMREGEN= command regenerates every dimension, honouring DIMASSOC (with DIMASSOC 0 it
+does nothing); DIM's Update option reapplies the current style to the picked dimensions
+the same way. Linear, aligned and rotated dimensions regenerate today; the radial,
+angular, ordinate and jogged types, and tracking the defining objects so an object move
+updates the dimension by itself, remain (deferred-cadgui-dimension-associativity).
+
 * clautolisp 2.5.200: DIM arc Jogged override
 DIM on an arc or circle gains the Jogged keyword: after it, the placement point is the
 centre override and two further points (the dimension-line location and the jog) make

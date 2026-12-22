@@ -27,18 +27,54 @@ from the pick points and never updates when the measured geometry moves.
 
 * Acceptance criteria
 
-- [ ] A dimension whose defining geometry moves recomputes its measurement and
-      redrawn block (honouring DIMASSOC).
-- [ ] DIMREGEN rebuilds associative dimensions. Headless cador tests; green.
+- [X] A dimension whose defining geometry moves recomputes its measurement and
+      redrawn block (honouring DIMASSOC). -- DONE for the linear family (clautolisp
+      2.5.201): move an extension origin (group 13 / 14) and DIMREGEN recomputes group
+      42 and rebuilds the block; DIMASSOC 0 skips. Radial / angular / ordinate / jogged
+      regen remains (see Remaining).
+- [X] DIMREGEN rebuilds associative dimensions. Headless cador tests; green. -- DONE
+      (clautolisp 2.5.201).
+
+* Progress -- regen foundation landed (clautolisp 2.5.201, 2026-12-22)
+
+The regeneration engine is in place. A dimension's defining geometry (the group-13 /
+14 extension origins, the group-10 dimension-line point, the group-50 rotation) is
+stored apart from its drawn =*D= block, and regeneration recomputes the measurement
+(group 42) and rebuilds the block from that stored geometry with the CURRENT dimension
+style -- the same in-place block rewrite DIMEDIT Oblique uses.
+
+- =%linear-dimension-geometry= extracted from =%build-linear-dimension= so creation and
+  regeneration share one geometry computation.
+- =%regen-linear-dimension= / =%regen-dimension= rebuild a dimension in place; a user
+  text override (group 1) is re-applied and manually placed text (group-70 bit 128)
+  keeps its position.
+- =DIMREGEN= command regenerates every dimension, gated by DIMASSOC (0 = do nothing).
+- DIM's *Update* option (below) is implemented on top of regen.
+- Tests (=cador/tests/command-tests.lisp=): dimregen-recomputes-after-a-defining-point-
+  moves, dimregen-does-nothing-with-dimassoc-zero, dim-update-regenerates-the-selected-
+  dimension, dimregen-reapplies-the-current-text-height-to-the-block.
+
+* Remaining (what keeps this issue open)
+
+1. *Defining-object tracking (true associativity).* Today regen recomputes from the
+   dimension's OWN stored defpoints; nothing links those defpoints to the source
+   entities, and recompute is explicit (DIMREGEN / Update), not automatic on object
+   move. Model =AcDbDimAssoc= (defining object handles + which defpoint each supplies +
+   the osnap reference), and recompute on geometry change so moving the measured object
+   updates the dimension by itself.
+2. *Regen for the remaining types.* Linear / aligned / rotated regenerate; radial,
+   diameter, angular, ordinate, arc-length and jogged do not yet -- their dimension-line
+   placement is not fully recoverable from the entget apart from the style gap, so each
+   needs its builder split the way the linear family was (a geometry half callable from
+   both create and regen).
 
 * Dependents
 
-- The DIM command's *Update* option (reapply the current dimension style to selected
-  dimensions) needs regen and is parked here (noted 2026-12-22, clautolisp 2.5.199,
-  from [[feat-cadgui-interactive-dim-command]]). DIMSTYLE today is Save/Restore only,
-  with no Apply, and dimension geometry is baked into the anonymous block at creation;
-  once regen lands, Update selects dimensions and re-generates them from the current
-  DIM* vars.
+- The DIM command's *Update* option -- DONE for the linear family (clautolisp 2.5.201):
+  =(DIM ... Update <picks>)= regenerates the picked dimensions with the current style,
+  independent of DIMASSOC. It extends to the other types as their regen lands
+  (Remaining 2). The original parking note (2026-12-22, clautolisp 2.5.199, from
+  [[feat-cadgui-interactive-dim-command]]) is thereby discharged for linear dimensions.
 
 * References
 

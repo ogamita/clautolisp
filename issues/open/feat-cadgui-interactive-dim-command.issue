@@ -114,7 +114,7 @@ Still deferred to the live cadgui pick loop (slice 5): *Staggered* (nesting trun
 headless on both vendors -- SPEC-UNCERTAIN until a GUI-vendor pass pins it) and *Edit*
 (the interactive add / remove of series points, confirmed interactive on both vendors).
 
-** Slice 4 -- DIM placement overrides + housekeeping options. DONE (Update parked).
+** Slice 4 -- DIM placement overrides + housekeeping options. DONE.
 
 DONE (clautolisp 2.5.196) -- the per-dimension placement overrides BricsCAD offers at
 its [Angle/Text] prompt, read in any order before the placement point and applied to
@@ -160,11 +160,16 @@ P3 becomes the centre override, then two further points (the dimension-line loca
 and the jog) route to %build-jogged-dimension (DIMJOGGED geometry). Covers circles too.
 Test: command-dim-arc-jogged-keyword-makes-a-jogged-radius.
 
-This completes the headless-doable DIM option set. The *Update* option is NOT
-headless-doable here: it reapplies the current dimension style, which needs dimension
-regen -- cador has none (DIMSTYLE is Save/Restore only, no Apply), so Update is parked
-on the deferred associativity/regen epic (deferred-cadgui-dimension-associativity). The
-text-Position / Move options overlap DIMTEDIT.
+DONE (clautolisp 2.5.201) -- the *Update* option: =(DIM ... Update <picks>)= regenerates
+the picked dimensions with the current dimension style. This was previously parked for
+want of dimension regen; the regen engine landed in 2.5.201
+(deferred-cadgui-dimension-associativity) and Update is built on it. It regenerates the
+linear / aligned / rotated family today and extends to the other dimension types as
+their regen lands (that remainder stays on the associativity issue). The DIMREGEN
+command ships alongside it. Test: command-dim-update-regenerates-the-selected-dimension.
+
+This completes the headless-doable DIM option set, Update included. The text-Position /
+Move options overlap DIMTEDIT.
 
 ** Slice 5 -- live hover / preview (C++ shell + live --mdi pass). HANDOFF.
 
@@ -228,3 +233,9 @@ in probes/sources/ and recorded per the Dialect Divergence rules.
   GUI work left: slice 5 (QDIM Staggered / Edit + hover / preview / on-screen pick),
   which needs the screen-capable --mdi handoff on thalassa. STATUS stays NEXT only for
   that handoff; nothing headless remains to do here.
+- UPDATE (2026-12-22, 2.5.201): the Update option is no longer parked. The dimension
+  regen engine landed (deferred-cadgui-dimension-associativity) and DIM Update is built
+  on it -- it regenerates the picked dimensions (linear / aligned / rotated) with the
+  current style, and the DIMREGEN command ships too. The headless DIM option set is now
+  complete including Update. Only the live GUI work (slice 5, thalassa --mdi handoff)
+  remains; STATUS stays NEXT for that handoff alone.

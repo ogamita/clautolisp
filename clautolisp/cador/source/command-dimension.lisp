@@ -379,6 +379,56 @@ midpoint DIMGAP above it (group 11). Shared by %build-linear-dimension and
         (push (%dim-text-member host tpos text layer) members)
         (values (nreverse members) mid tpos)))))
 
+(defun %linear-dimension-geometry (p1 p2 p3 aligned-p rotation)
+  "The geometry half of a linear / aligned / rotated dimension between extension-line
+origins P1 and P2 with the dimension line through P3 (all 2D):
+(values A1 A2 DL1 DL2 MEASUREMENT) -- the two extension origins, the two dimension-line
+endpoints, and the measured distance. ALIGNED-P makes the line parallel to P1-P2;
+otherwise ROTATION (radians) forces the line angle (0 horizontal, pi/2 vertical, NIL =
+the automatic horizontal/vertical choice by placement). Shared by %build-linear-
+dimension (creation) and %regen-linear-dimension (regeneration)."
+  (cond
+    (aligned-p
+     ;; parallel to P1-P2, offset to pass through P3
+     (let* ((dx (- (first p2) (first p1))) (dy (- (second p2) (second p1)))
+            (len (max 1d-9 (sqrt (+ (* dx dx) (* dy dy)))))
+            (ux (/ dx len)) (uy (/ dy len))     ; unit along P1-P2
+            (nx (- uy)) (ny ux)                 ; unit normal
+            ;; signed offset of P3 from the P1-P2 line, along the normal
+            (off (+ (* (- (first p3) (first p1)) nx)
+                    (* (- (second p3) (second p1)) ny))))
+       (values p1 p2
+               (list (+ (first p1) (* off nx)) (+ (second p1) (* off ny)))
+               (list (+ (first p2) (* off nx)) (+ (second p2) (* off ny)))
+               len)))
+    (rotation
+     ;; rotated: dimension line at angle ROTATION through P3; the measurement is the
+     ;; projection of P1->P2 onto that direction (horizontal = 0, vertical = pi/2 are
+     ;; special cases). Each extension origin drops onto the line.
+     (let ((ux (cos rotation)) (uy (sin rotation)))
+       (flet ((foot (p)
+                (let ((s (+ (* (- (first p) (first p3)) ux)
+                            (* (- (second p) (second p3)) uy))))
+                  (list (+ (first p3) (* s ux)) (+ (second p3) (* s uy))))))
+         (values p1 p2 (foot p1) (foot p2)
+                 (abs (+ (* (- (first p2) (first p1)) ux)
+                         (* (- (second p2) (second p1)) uy)))))))
+    (t
+     ;; linear: horizontal or vertical, chosen by the placement point
+     (let ((mx (/ (+ (first p1) (first p2)) 2.0d0))
+           (my (/ (+ (second p1) (second p2)) 2.0d0)))
+       (if (>= (abs (- (second p3) my)) (abs (- (first p3) mx)))
+           ;; horizontal: dimension line at y = P3.y, measures the X extent
+           (let ((dly (second p3)))
+             (values p1 p2
+                     (list (first p1) dly) (list (first p2) dly)
+                     (abs (- (first p2) (first p1)))))
+           ;; vertical: dimension line at x = P3.x, measures the Y extent
+           (let ((dlx (first p3)))
+             (values p1 p2
+                     (list dlx (second p1)) (list dlx (second p2))
+                     (abs (- (second p2) (second p1))))))))))
+
 (defun %build-linear-dimension (host p1 p2 p3 aligned-p &optional rotation)
   "Build a linear (ALIGNED-P nil) or aligned (ALIGNED-P t) dimension between
 extension-line origins P1 and P2 with the dimension line through P3 (all 2D).
@@ -391,49 +441,7 @@ line to that angle through P3 and measures the projection of P1->P2 onto it -- t
 DIMLINEAR Rotated case; horizontal is ROTATION 0 and vertical pi/2, both special
 cases of it. NIL keeps the automatic horizontal/vertical choice by placement."
   (multiple-value-bind (a1 a2 dl1 dl2 measurement)
-      ;; (a1 a2) extension-line origins; (dl1 dl2) the dimension-line endpoints
-      ;; at the two extension lines; MEASUREMENT the dimensioned distance.
-      (cond
-        (aligned-p
-          ;; parallel to P1-P2, offset to pass through P3
-          (let* ((dx (- (first p2) (first p1))) (dy (- (second p2) (second p1)))
-                 (len (max 1d-9 (sqrt (+ (* dx dx) (* dy dy)))))
-                 (ux (/ dx len)) (uy (/ dy len))     ; unit along P1-P2
-                 (nx (- uy)) (ny ux)                 ; unit normal
-                 ;; signed offset of P3 from the P1-P2 line, along the normal
-                 (off (+ (* (- (first p3) (first p1)) nx)
-                         (* (- (second p3) (second p1)) ny))))
-            (values p1 p2
-                    (list (+ (first p1) (* off nx)) (+ (second p1) (* off ny)))
-                    (list (+ (first p2) (* off nx)) (+ (second p2) (* off ny)))
-                    len)))
-        (rotation
-          ;; rotated: dimension line at angle ROTATION through P3; the measurement is
-          ;; the projection of P1->P2 onto that direction (horizontal = 0, vertical =
-          ;; pi/2 are special cases). Each extension origin drops onto the line.
-          (let ((ux (cos rotation)) (uy (sin rotation)))
-            (flet ((foot (p)
-                     (let ((s (+ (* (- (first p) (first p3)) ux)
-                                 (* (- (second p) (second p3)) uy))))
-                       (list (+ (first p3) (* s ux)) (+ (second p3) (* s uy))))))
-              (values p1 p2 (foot p1) (foot p2)
-                      (abs (+ (* (- (first p2) (first p1)) ux)
-                              (* (- (second p2) (second p1)) uy)))))))
-        (t
-          ;; linear: horizontal or vertical, chosen by the placement point
-          (let ((mx (/ (+ (first p1) (first p2)) 2.0d0))
-                (my (/ (+ (second p1) (second p2)) 2.0d0)))
-            (if (>= (abs (- (second p3) my)) (abs (- (first p3) mx)))
-                ;; horizontal: dimension line at y = P3.y, measures the X extent
-                (let ((dly (second p3)))
-                  (values p1 p2
-                          (list (first p1) dly) (list (first p2) dly)
-                          (abs (- (first p2) (first p1)))))
-                ;; vertical: dimension line at x = P3.x, measures the Y extent
-                (let ((dlx (first p3)))
-                  (values p1 p2
-                          (list dlx (second p1)) (list dlx (second p2))
-                          (abs (- (second p2) (second p1)))))))))
+      (%linear-dimension-geometry p1 p2 p3 aligned-p rotation)
     (multiple-value-bind (members mid tpos)
         (%linear-dimension-members host a1 a2 dl1 dl2 (%dim-linear-text host measurement))
       (let ((block (%make-dimension-block host members))
@@ -2225,6 +2233,86 @@ exercised -- a diagonal run would need aligned dimensions (SPEC-UNCERTAIN)."
               (t nil)))))))
   tokens)
 
+;;; --- dimension regeneration: DIMREGEN / DIMASSOC / DIM Update ---------------
+;;;
+;;; A dimension stores its defining geometry (the group-13/14 extension origins, the
+;;; group-10 dimension-line point, the group-50 rotation) separately from its drawn
+;;; *D block. Regeneration recomputes the measurement (group 42) and rebuilds the
+;;; block from that stored geometry using the CURRENT dimension style -- the same
+;;; in-place block rewrite DIMEDIT Oblique uses (erase the old members, add fresh ones
+;;; to the same block). This is what DIM Update and DIMREGEN need, and the foundation
+;;; the associative-dimension work (deferred-cadgui-dimension-associativity) builds on:
+;;; once a dimension tracks its defining OBJECTS, a geometry change updates 13/14 and a
+;;; regen recomputes. Today the linear / aligned / rotated family regenerates (its
+;;; geometry is fully recoverable from the entget); the radial / angular / ordinate /
+;;; arc / jogged types are not yet regenerable (their dimension-line placement is not
+;;; fully stored apart from the style gap) and are left unchanged.
+
+(defun %all-dimensions (host)
+  "All top-level DIMENSION entities in the active space (block members excluded)."
+  (remove-if-not (lambda (e) (eq (entity-handle-kind e) :dimension))
+                 (%selectable-entities host)))
+
+(defun %regen-linear-dimension (host entity)
+  "Regenerate a linear / aligned / rotated DIMENSION ENTITY in place: recompute its
+measurement and rebuild its *D block from the stored extension origins (13 / 14), the
+dimension-line point (group 10) and the rotation (group 50), using the CURRENT
+dimension style. A user text override (group 1) is re-applied; manually placed text
+(group-70 bit 128) keeps its position. Returns ENTITY, or NIL when a defining point is
+missing."
+  (let* ((g70 (or (%entity-group-value entity 70) 0))
+         (type (logand g70 7))
+         (a1 (%dimension-defpoint entity 13))
+         (a2 (%dimension-defpoint entity 14))
+         (p3 (let ((p (%entity-group-value entity 10))) (and (consp p) (%xy p))))
+         (block (%entity-group-value entity 2))
+         (override (let ((s (%entity-group-value entity 1)))
+                     (and (stringp s) (plusp (length s)) s))))
+    (when (and (member type '(0 1)) a1 a2 p3 (stringp block))
+      (let ((aligned-p (= type 1))
+            (rotation (and (= type 0)
+                           (let ((r (%entity-group-value entity 50)))
+                             (and (realp r) (%num r))))))
+        (multiple-value-bind (b1 b2 dl1 dl2 measurement)
+            (%linear-dimension-geometry a1 a2 p3 aligned-p rotation)
+          (declare (ignore b1 b2))
+          (let ((shown (let ((meas (%dim-linear-text host measurement)))
+                         (if override (%substitute-substring "<>" meas override) meas))))
+            (multiple-value-bind (members mid tpos)
+                (%linear-dimension-members host a1 a2 dl1 dl2 shown)
+              (dolist (m (clautolisp.drawing:block-entities
+                          (cador-active-drawing host) block))
+                (%erase-entity-and-run host m))
+              (dolist (data members) (%host-add-entity host data 'command block))
+              (%entity-set-group entity 42 (coerce measurement 'double-float))
+              (%entity-set-group entity 10 (list (first mid) (second mid) 0.0d0))
+              (unless (logtest g70 128)
+                (%entity-set-group entity 11 (list (first tpos) (second tpos) 0.0d0)))
+              entity)))))))
+
+(defun %regen-dimension (host entity)
+  "Regenerate DIMENSION ENTITY from its stored defining geometry with the current
+dimension style, in place. Linear / aligned / rotated dimensions are regenerated; other
+types are not yet regenerable and are left unchanged. Returns ENTITY when regenerated,
+else NIL."
+  (when (eq (entity-handle-kind entity) :dimension)
+    (let ((type (logand (or (%entity-group-value entity 70) 0) 7)))
+      (when (member type '(0 1))
+        (%regen-linear-dimension host entity)))))
+
+(defun %cmd-dimregen (host tokens)
+  "DIMREGEN: regenerate every dimension -- rebuild its block and recompute its
+measurement from its stored defining geometry, using the current dimension style.
+Honours DIMASSOC: with DIMASSOC 0 (dimensions non-associative / exploded) it does
+nothing. Only the regenerable types (linear / aligned / rotated today) change. Takes no
+arguments."
+  (let ((assoc (let ((v (%sysvar-value host "DIMASSOC" 2))) (if (realp v) v 2))))
+    (when (> assoc 0)
+      (dolist (e (%all-dimensions host)) (%regen-dimension host e))))
+  tokens)
+
+(define-cador-command "DIMREGEN" '%cmd-dimregen)
+
 ;;; --- DIM: the general interactive dimensioning command ----------------------
 
 (defun %dim-read-point (tokens)
@@ -2323,6 +2411,14 @@ the command behaves identically headless and interactive.
          ;; Undo: erase the last dimension this DIM invocation created.
          (pop tokens)
          (when created (%erase-entity-and-run host (pop created))))
+        ((%command-option-p token "update")
+         ;; Update: reapply the current dimension style to the selected dimensions by
+         ;; regenerating them (DIMASSOC-independent -- an explicit restyle). Only the
+         ;; regenerable types change today.
+         (pop tokens)
+         (multiple-value-bind (dims rest) (%take-dimensions host tokens)
+           (setf tokens rest)
+           (dolist (e dims) (%regen-dimension host e))))
         ((%command-option-p token "g" "align")
          ;; aliGn: select a base dimension and the dimensions to align, then put them
          ;; all onto the base's dimension line (DIMSPACE with spacing 0).

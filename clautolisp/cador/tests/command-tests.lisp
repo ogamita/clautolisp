@@ -1686,6 +1686,61 @@ default value DEFAULT at the origin). Returns nothing useful."
         (is (pt~ (%ct-group data 13) 6.0d0 6.0d0))
         (is (pt~ (%ct-group data 15) 10.0d0 0.0d0))))))
 
+(test command-dimregen-recomputes-after-a-defining-point-moves
+  ;; Associativity foundation (deferred-cadgui-dimension-associativity): a dimension
+  ;; stores its defining geometry (extension origins 13 / 14) apart from its drawn
+  ;; block. DIMLINEAR 0,0 -> 10,0 (line at 5,3) measures 10; move the second extension
+  ;; origin (group 14) to 20,0 and DIMREGEN recomputes the measurement (group 42) to 20
+  ;; and recentres the dimension-line midpoint (group 10) to 10,3.
+  (flet ((pt~ (g x y) (and (consp g)
+                           (< (abs (- (first g) x)) 1d-6) (< (abs (- (second g) y)) 1d-6))))
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+      (let ((dim (first (clautolisp.cador::%all-dimensions mock))))
+        (is (< (abs (- 10.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))
+        (clautolisp.cador::%entity-set-group dim 14 (list 20.0d0 0.0d0 0.0d0))
+        (clautolisp.cador::%cmd-dimregen mock nil)
+        (is (< (abs (- 20.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9))
+        (is (pt~ (clautolisp.cador::%entity-group-value dim 10) 10.0d0 3.0d0))))))
+
+(test command-dimregen-does-nothing-with-dimassoc-zero
+  ;; DIMREGEN honours DIMASSOC: with DIMASSOC 0 (dimensions non-associative) it leaves
+  ;; the stored measurement alone even after a defining point moves.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+    (clautolisp.cador::cador-set-sysvar mock "DIMASSOC" 0)
+    (let ((dim (first (clautolisp.cador::%all-dimensions mock))))
+      (clautolisp.cador::%entity-set-group dim 14 (list 20.0d0 0.0d0 0.0d0))
+      (clautolisp.cador::%cmd-dimregen mock nil)
+      (is (< (abs (- 10.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9)))))
+
+(test command-dim-update-regenerates-the-selected-dimension
+  ;; DIM Update reapplies the current style by regenerating the selected dimensions,
+  ;; independent of DIMASSOC (an explicit restyle). With DIMASSOC 0 -- so DIMREGEN would
+  ;; skip -- moving an extension origin and running DIM Update on the dimension still
+  ;; recomputes its measurement.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+    (clautolisp.cador::cador-set-sysvar mock "DIMASSOC" 0)
+    (let ((dim (first (clautolisp.cador::%all-dimensions mock)))
+          (ename (host-entlast mock)))
+      (clautolisp.cador::%entity-set-group dim 14 (list 16.0d0 0.0d0 0.0d0))
+      (clautolisp.autolisp-host:host-command mock (list "._dim" "_Update" ename ""))
+      (is (< (abs (- 16.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9)))))
+
+(test command-dimregen-reapplies-the-current-text-height-to-the-block
+  ;; A style change plus DIMREGEN rebuilds the block with the new style: raise DIMTXT
+  ;; and the regenerated measurement text member carries the new height (group 40).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+    (clautolisp.cador::cador-set-sysvar mock "DIMTXT" 1.0d0)
+    (let ((dim (first (clautolisp.cador::%all-dimensions mock))))
+      (clautolisp.cador::%cmd-dimregen mock nil)
+      (let ((mtext (clautolisp.cador::%dimension-mtext-member mock dim)))
+        (is (not (null mtext)))
+        (when mtext
+          (is (< (abs (- 1.0d0 (clautolisp.cador::%entity-group-value mtext 40))) 1d-6)))))))
+
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate
   ;; dimension adds ordinate dimensions on the SAME datum axis. Base: an X-datum
