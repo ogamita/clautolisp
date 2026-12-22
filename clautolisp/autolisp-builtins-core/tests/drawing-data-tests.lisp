@@ -79,6 +79,28 @@ dots go to *standard-output*, so rebinding *error-output* is clean."
     (is (eql 1 (nth-value 0 (%d1-run *d1-markerless-ellipse* d)))
         "marker-less ELLIPSE should be accepted under ~S" d)))
 
+(test dd-d1-leader-tolerance-hatch-need-both-markers
+  "AutoCAD 2022 refuses them without (100 . AcDbEntity) or their own
+marker; BricsCAD V25 / V27 take them (measured 2026-12-22)."
+  (loop for (type marker) in '(("LEADER" "AcDbLeader") ("TOLERANCE" "AcDbFcf")
+                               ("HATCH" "AcDbHatch"))
+        do (flet ((created (markers dialect)
+                    (nth-value 0 (%d1-run
+                                  (format nil "(if (entmakex '((0 . ~S)~{ (100 . ~S)~} (10 0.0 0.0 0.0))) 1 0)"
+                                          type markers)
+                                  dialect))))
+             (is (eql 0 (created '() :autocad-2022)) "~A bare" type)
+             (is (eql 0 (created (list marker) :autocad-2022)) "~A type only" type)
+             (is (eql 0 (created '("AcDbEntity") :autocad-2022)) "~A entity only" type)
+             (is (eql 1 (created (list "AcDbEntity" marker) :autocad-2022)) "~A both" type)
+             (is (eql 1 (created '() :bricscad-v27)) "~A bare, BricsCAD" type))))
+
+(test dd-d1-xrecord-with-an-acdbentity-marker
+  "AutoCAD 2022 refuses an XRECORD marked AcDbEntity, BricsCAD takes it."
+  (let ((source "(if (entmakex '((0 . \"XRECORD\") (100 . \"AcDbEntity\") (100 . \"AcDbXrecord\") (1 . \"a\"))) 1 0)"))
+    (is (eql 0 (nth-value 0 (%d1-run source :autocad-2022))))
+    (is (eql 1 (nth-value 0 (%d1-run source :bricscad-v27))))))
+
 (test dd-d1-warns-under-bricscad-and-strict-only
   (dolist (d '(:bricscad-v26 :strict))
     (multiple-value-bind (r w) (%d1-run *d1-markerless-ellipse* d)

@@ -725,7 +725,7 @@ against BricsCAD looks correct, and fails on AutoCAD by returning nil
 from ENTMAKE with no other sign. Adding the markers works on both."
  :references
  '(("clautolisp: emitted by" . "clautolisp/cador/source/entity-api.lisp, EMIT-ENTMAKE-MARKER-DIVERGENCE-WARNING")
-   ("clautolisp: divergence register" . "issues/open/vendor-probe-autocad-bricscad-divergences.issue")))
+   ("clautolisp: divergence register" . "issues/closed/vendor-probe-autocad-bricscad-divergences.issue")))
 
 (register-dialect-warning
  :tag "real-format"
@@ -898,7 +898,7 @@ AutoCAD does. The note turns it into something you can see, and names
 the two APIs that do work."
  :references
  '(("clautolisp: emitted by" . "clautolisp/cador/source/entity-api.lisp, EMIT-ENTMOD-OBJECT-DIVERGENCE-WARNING")
-   ("clautolisp: the D3 divergence" . "issues/open/vendor-probe-autocad-bricscad-divergences.issue")))
+   ("clautolisp: the D3 divergence" . "issues/closed/vendor-probe-autocad-bricscad-divergences.issue")))
 
 (register-dialect-warning
  :tag "foreach-empty-body"

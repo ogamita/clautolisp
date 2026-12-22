@@ -966,7 +966,8 @@ operator under its ~*** clautolisp~ note.
   ~bricscad-mac~ answers ~"Mac OS X Version 26.5 (x86_64)"~, ~"26.0 BricsCAD"~,
   ~"BRICSCAD"~, ~"BricsCAD"~, ~"MAC_ROMAN"~ / ~"ANSI_1252"~; ~autocad-2022~
   answers ~"Microsoft Windows NT Version 10.0 (x64)"~, ~"24.1s (LMS Tech)"~,
-  ~"acad"~, ~"AutoCAD"~, ~"ANSI_1252"~. Vendor programs that check them (AutoCAD's
+  ~"acad"~, ~"AutoCAD"~, ~"ANSI_1252"~, and has no ~VENDORNAME~ (~nil~), as
+  AutoCAD. Vendor programs that check them (AutoCAD's
   ~3d.lsp~, ~mvsetup.lsp~ ...) then run. ~strict~, ~clautolisp~ and ~lax~ keep
   clautolisp's identity (~"clautolisp"~, its version). To know that you run on
   clautolisp whatever the dialect, test ~*AUTOLISP-BACKEND*~ (~CLAUTOLISP~) or

@@ -869,7 +869,7 @@ from ENTMAKE with no other sign. Adding the markers works on both.
 *** References
 
 - clautolisp: emitted by: clautolisp/cador/source/entity-api.lisp, EMIT-ENTMAKE-MARKER-DIVERGENCE-WARNING
-- clautolisp: divergence register: issues/open/vendor-probe-autocad-bricscad-divergences.issue
+- clautolisp: divergence register: issues/closed/vendor-probe-autocad-bricscad-divergences.issue
 
 ** =[real-format]= --- a real AutoCAD and BricsCAD print differently
 
@@ -940,7 +940,7 @@ the two APIs that do work.
 *** References
 
 - clautolisp: emitted by: clautolisp/cador/source/entity-api.lisp, EMIT-ENTMOD-OBJECT-DIVERGENCE-WARNING
-- clautolisp: the D3 divergence: issues/open/vendor-probe-autocad-bricscad-divergences.issue
+- clautolisp: the D3 divergence: issues/closed/vendor-probe-autocad-bricscad-divergences.issue
 
 ** =[foreach-empty-body]= --- FOREACH with no body — return value
 

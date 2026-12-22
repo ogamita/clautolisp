@@ -418,7 +418,8 @@ See issues/closed/clautolisp-mock-host-getvar.issue."
 (defun dialect-host-identity (dialect-keyword)
   "The vendor identity sysvars (an alist NAME -> VALUE) DIALECT-KEYWORD's
 product reports, or NIL for a dialect without a product (strict,
-clautolisp, lax), which keeps the clautolisp identity."
+clautolisp, lax), which keeps the clautolisp identity. A NIL VALUE is a
+sysvar the product does not have."
   (let* ((dialect (ignore-errors
                    (clautolisp.autolisp-reader:find-autolisp-dialect dialect-keyword)))
          (product (and dialect (clautolisp.autolisp-reader:autolisp-dialect-product dialect)))
@@ -442,7 +443,9 @@ clautolisp, lax), which keeps the clautolisp identity."
                                    (format nil "~As (LMS Tech)" release)))
                (cons "PROGRAM" "acad")
                (cons "PRODUCT" "AutoCAD")
-               (cons "VENDORNAME" "Autodesk")
+               ;; AutoCAD has no such variable: (getvar "VENDORNAME") is
+               ;; nil on AutoCAD 2022, GUI and AcCoreConsole (2026-12-22).
+               (cons "VENDORNAME" nil)
                (cons "SYSCODEPAGE" (if (eq platform :macos) "MAC_ROMAN" "ANSI_1252"))
                (cons "DWGCODEPAGE" "ANSI_1252"))))
       (t nil))))
@@ -452,7 +455,9 @@ clautolisp, lax), which keeps the clautolisp identity."
 when it has one."
   (when host
     (loop for (name . value) in (dialect-host-identity dialect-keyword)
-          do (clautolisp.autolisp-host:host-set-derived-sysvar host name value))))
+          do (if value
+                 (clautolisp.autolisp-host:host-set-derived-sysvar host name value)
+                 (clautolisp.autolisp-host:host-undefine-sysvar host name)))))
 
 (defun install-transmit-variables (context bindings)
   "Intern each binding's name as an AutoLISP symbol and set it to

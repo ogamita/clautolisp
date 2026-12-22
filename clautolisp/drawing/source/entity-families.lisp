@@ -512,7 +512,8 @@ dialects only -- the strict ones reject it upstream) is inserted with the
 ;;; Real AutoCAD REQUIRES the (100 . "AcDbEntity") + per-class
 ;;; (100 . "AcDb<Type>") subclass markers to be present in the ENTMAKE /
 ;;; ENTMAKEX data for the entities it introduced at R13+ (ELLIPSE,
-;;; LWPOLYLINE, RAY, XLINE, MTEXT, SPLINE, ...); marker-less data is
+;;; LWPOLYLINE, RAY, XLINE, MTEXT, SPLINE, LEADER, TOLERANCE, HATCH,
+;;; ...); marker-less data is
 ;;; rejected (entmakex -> nil). BricsCAD is lenient — it synthesises the
 ;;; markers — and clautolisp historically followed BricsCAD (see
 ;;; VALIDATE-ENTITY-DXF, which appends the markers as defaults). These
@@ -540,6 +541,15 @@ SUBCLASSES."
                (stringp (cdr pair)) (string-equal (cdr pair) marker))
       (return t))))
 
+(defparameter *marker-only-types*
+  '(("LEADER" "AcDbEntity" "AcDbLeader")
+    ("TOLERANCE" "AcDbEntity" "AcDbFcf")
+    ("HATCH" "AcDbEntity" "AcDbHatch"))
+  "Types without an entity family (their required groups and ENTGET layout
+are not modelled) whose markers AutoCAD demands all the same: AutoCAD 2022
+refuses them unless both are there, BricsCAD V25 / V27 accept them bare
+(measured 2026-12-22).")
+
 (defun entity-dxf-missing-markers (data)
   "For AutoCAD's R13+ subclass-marker contract: the list of expected
 (100 . \"AcDb...\") subclass-marker strings ABSENT from the supplied
@@ -550,6 +560,10 @@ reject / warn / accept decision is the caller's (the host adapter,
 per the active dialect)."
   (let* ((type (%group-0-type data))
          (family (and type (find-entity-family type))))
-    (when (and family (entity-family-since-r13-p family))
-      (remove-if (lambda (m) (%marker-present-p data m))
-                 (entity-family-expected-markers family)))))
+    (remove-if (lambda (m) (%marker-present-p data m))
+               (cond ((null type) '())
+                     ((null family)
+                      (rest (assoc type *marker-only-types* :test #'string-equal)))
+                     ((entity-family-since-r13-p family)
+                      (entity-family-expected-markers family))
+                     (t '())))))

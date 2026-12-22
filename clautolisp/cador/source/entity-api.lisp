@@ -1785,6 +1785,15 @@ and bricscad additionally warn."
           (emit-entmakex-invalid-insert-warning (%pure-group-string pure 2)))
         (when (eq action :reject)
           (return-from %host-add-entity (values nil nil)))))
+    ;; AutoCAD 2022 refuses an XRECORD whose data has an AcDbEntity marker;
+    ;; BricsCAD V25 / V27 take it (measured 2026-12-22).
+    (when (and (eq (%current-product) :autocad)
+               (equalp (%data-type-string pure) "XRECORD")
+               (find-if (lambda (pair)
+                          (and (consp pair) (eql (car pair) 100)
+                               (equalp (cdr pair) "AcDbEntity")))
+                        pure))
+      (return-from %host-add-entity (values nil nil)))
     (when missing-markers
       (multiple-value-bind (action warn-p)
           (%resolved-divergence-policy
