@@ -747,3 +747,34 @@ AutoCAD 2022 Windows (job 18089957879, probe-results/autocad/ms-windows/
 | =(cad-probe--le-roundtrip "ccs-utf8" '("w,ccs=UTF-8"))= | ((29 (65 233 66)) 0) | ((33 (65 233 66)) 0) | ((29 (65 233 66)) 0) |
 | =(cad-probe--le-roundtrip "ccs-utf16" '("w,ccs=UTF-16LE"))= | ((29 (65 233 66)) 0) | ((60 (65 233 66)) 0) | ((29 (65 233 66)) 0) |
 
+* B10 (Express Tools) captured -- 2026-12-22 (pfenny AutoCAD 2022)
+
+The GATING question is answered: Express Tools do NOT bind under a headless
+accoreconsole (every acet-* -> "no function definition"); they bind only in a
+GUI acad seat, where acetutil.arx autoloads on first reference (findfile locates
+it in the install's Express/ dir). So ch.23 needs a GUI AutoCAD seat, as the
+batch anticipated.
+
+Suite probe-express-tools.lsp (new, + manifest line) run both ways:
+- probe-results/autocad/ms-windows/<ts-accoreconsole>/ -- gating: ET absent.
+- probe-results/autocad/ms-windows/<ts-gui>/ -- the real acet-* behaviours.
+
+Measured on AutoCAD 2022 (GUI), folded into autolisp-spec ch.23 as a
+*** Tested Behaviour subsection on each of 11 entries (spec 0.14.31):
+- acet-str-equal (s1 s2 [case-sens]): T/nil; default FOLDS case, 3rd-arg T = sensitive.
+- acet-str-find (pattern subject): 1-based index, nil (not 0/-1) when absent.
+- acet-str-replace (pattern replacement SUBJECT): replaces ALL; "a"/"X"/"banana" -> "bXnXnX".
+- acet-str-collate (s1 s2): strcmp sign -1 / 1 / 0.
+- acet-str-wcmatch (subject pattern): T/nil.
+- acet-file-cwd: backslash path, no trailing separator.
+- acet-file-dir: list of entries; acet-file-mkdir: creates dir, returns T.
+- acet-sys-lasterr: int (0 none); acet-sys-procid: int pid.
+- NOT ET functions (confirmed "no function definition"): acet-str-lcase,
+  acet-str-ucase, acet-str-sub, acet-sys-pid.
+- acet-str-format SPEC-UNCERTAIN: this probe form returned the directive
+  UNCHANGED (%d -> "%d") and %5d signalled "bad ADS request"; the invocation
+  that drives printf substitution is unresolved -- re-probe. Marked in the spec.
+
+STILL TODO for B10: the remaining acet-* families (acet-ent-*, acet-geom-*,
+acet-ss-*, acet-table-*) and the acet-str-format re-probe; the GUI-only
+acet-ui-* / acad_colordlg stay deferred (interactive UI).

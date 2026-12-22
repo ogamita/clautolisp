@@ -1,0 +1,10 @@
+{
+  "product": "autocad",
+  "platform": "ms-windows",
+  "timestamp_utc": "20261222T221656Z",
+  "status": "completed",
+  "exit_code": 0,
+  "runner_template": "acad.exe /nologo empty.dwg /b run-gui.scr  (GUI, ET autoloaded via acetutil.arx)",
+  "result_file": "probe-results/autocad/ms-windows/20261222T221656Z/results.sexp",
+  "note": "B10 Express Tools on a GUI AutoCAD 2022 seat (acetutil.arx autoloaded). Real acet-* return shapes: str-find 1-based/nil; str-equal case-insensitive default, 3rd-arg T = sensitive; str-replace (pattern repl subject) replaces ALL; str-collate -1/1/0; str-wcmatch T/nil; file-cwd backslash no-sep; file-mkdir T; sys-procid int, sys-lasterr 0. acet-str-lcase/ucase/sub and acet-sys-pid are NOT ET functions."
+}

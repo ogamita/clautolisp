@@ -1,0 +1,10 @@
+{
+  "product": "autocad",
+  "platform": "ms-windows",
+  "timestamp_utc": "20261222T221655Z",
+  "status": "completed",
+  "exit_code": 0,
+  "runner_template": ""C:/Program Files/Autodesk/AutoCAD 2022/accoreconsole.exe" /i empty.dwg /s run.scr",
+  "result_file": "probe-results/autocad/ms-windows/20261222T221655Z/results.sexp",
+  "note": "B10 Express Tools GATING (headless). accoreconsole does NOT autoload Express Tools: every acet-* -> "no function definition". Establishes the chapter needs a GUI AutoCAD seat."
+}

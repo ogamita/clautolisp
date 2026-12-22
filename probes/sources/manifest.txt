@@ -68,6 +68,7 @@ probe-load-encoding.lsp       cad-probe-run-load-encoding-probes
 # ARXUNLOAD of a loaded module is tried (ONFAILURE only, reloaded at once):
 # after every suite that needs the session's modules, before the end.
 probe-arx-vba.lsp             cad-probe-run-arx-vba-probes
+probe-express-tools.lsp       cad-probe-run-express-tools-probes
 # Creates a circle and dimensions it (DIMRADIUS/DIMDIAMETER) to read the
 # vendor-composed radial text from the dimension's anonymous block -- settles
 # where DIMPOST sits relative to the automatic R / diameter prefix.

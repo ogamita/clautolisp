@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.30
+#+VERSION: 0.14.31
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.30*.
+The current document version is *0.14.31*.
 
 Any modification of this document must increment its version number.
 
@@ -77879,6 +77879,17 @@ Vendor-defined.
 *** Examples
 Not documented in the current category page.
 
+*** Tested Behaviour (probe express-tools, AutoCAD 2022 GUI, 2026-12-22)
+Probe =probes/sources/probe-express-tools.lsp=, run 2026-12-22 on AutoCAD 2022
+(Windows) in a GUI seat. Express Tools autoload =acetutil.arx= on first
+reference there; a headless accoreconsole does NOT bind them (every acet-*
+signals "no function definition"), so the chapter needs a GUI AutoCAD seat.
+BricsCAD has no acet-* (AutoCAD-only).
+
+Returns the current directory as a backslash path with NO trailing separator:
+=(acet-file-cwd)= => ="C:\\...\\dir"= (observed =C:\msys64\tmp\...=).
+
+
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
 - BricsCAD V26: not documented.
@@ -77914,6 +77925,17 @@ Vendor-defined.
 *** Examples
 Not documented in the current category page.
 
+*** Tested Behaviour (probe express-tools, AutoCAD 2022 GUI, 2026-12-22)
+Probe =probes/sources/probe-express-tools.lsp=, run 2026-12-22 on AutoCAD 2022
+(Windows) in a GUI seat. Express Tools autoload =acetutil.arx= on first
+reference there; a headless accoreconsole does NOT bind them (every acet-*
+signals "no function definition"), so the chapter needs a GUI AutoCAD seat.
+BricsCAD has no acet-* (AutoCAD-only).
+
+Returns a LIST of entries; =(acet-file-dir "C:/some/dir")= returned a
+one-element list naming the directory as a backslash path.
+
+
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
 - BricsCAD V26: not documented.
@@ -77948,6 +77970,16 @@ Vendor-defined.
 
 *** Examples
 Not documented in the current category page.
+
+*** Tested Behaviour (probe express-tools, AutoCAD 2022 GUI, 2026-12-22)
+Probe =probes/sources/probe-express-tools.lsp=, run 2026-12-22 on AutoCAD 2022
+(Windows) in a GUI seat. Express Tools autoload =acetutil.arx= on first
+reference there; a headless accoreconsole does NOT bind them (every acet-*
+signals "no function definition"), so the chapter needs a GUI AutoCAD seat.
+BricsCAD has no acet-* (AutoCAD-only).
+
+Creates the directory and returns T: =(acet-file-mkdir "C:/.../sub")= => T.
+
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
@@ -78754,6 +78786,17 @@ Vendor-defined.
 *** Examples
 Not documented in the current category page.
 
+*** Tested Behaviour (probe express-tools, AutoCAD 2022 GUI, 2026-12-22)
+Probe =probes/sources/probe-express-tools.lsp=, run 2026-12-22 on AutoCAD 2022
+(Windows) in a GUI seat. Express Tools autoload =acetutil.arx= on first
+reference there; a headless accoreconsole does NOT bind them (every acet-*
+signals "no function definition"), so the chapter needs a GUI AutoCAD seat.
+BricsCAD has no acet-* (AutoCAD-only).
+
+strcmp-style sign: =(acet-str-collate "a" "b")= => -1, =(acet-str-collate "b"
+"a")= => 1, equal => 0.
+
+
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
 - BricsCAD V26: not documented.
@@ -78788,6 +78831,18 @@ Vendor-defined.
 
 *** Examples
 Not documented in the current category page.
+
+*** Tested Behaviour (probe express-tools, AutoCAD 2022 GUI, 2026-12-22)
+Probe =probes/sources/probe-express-tools.lsp=, run 2026-12-22 on AutoCAD 2022
+(Windows) in a GUI seat. Express Tools autoload =acetutil.arx= on first
+reference there; a headless accoreconsole does NOT bind them (every acet-*
+signals "no function definition"), so the chapter needs a GUI AutoCAD seat.
+BricsCAD has no acet-* (AutoCAD-only).
+
+Returns T / nil. The default comparison FOLDS case -- =(acet-str-equal "a" "A")=
+=> T; a non-nil third argument makes it case-sensitive -- =(acet-str-equal "a"
+"A" T)= => nil.
+
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
@@ -78824,6 +78879,18 @@ Vendor-defined.
 *** Examples
 Not documented in the current category page.
 
+*** Tested Behaviour (probe express-tools, AutoCAD 2022 GUI, 2026-12-22)
+Probe =probes/sources/probe-express-tools.lsp=, run 2026-12-22 on AutoCAD 2022
+(Windows) in a GUI seat. Express Tools autoload =acetutil.arx= on first
+reference there; a headless accoreconsole does NOT bind them (every acet-*
+signals "no function definition"), so the chapter needs a GUI AutoCAD seat.
+BricsCAD has no acet-* (AutoCAD-only).
+
+Returns the 1-based index of the first match, or nil when absent (NOT 0 / -1):
+=(acet-str-find "a" "abc")= => 1, =(acet-str-find "z" "abc")= => nil,
+=(acet-str-find "bc" "abcbc")= => 2.
+
+
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
 - BricsCAD V26: not documented.
@@ -78858,6 +78925,20 @@ Vendor-defined.
 
 *** Examples
 Not documented in the current category page.
+
+*** Tested Behaviour (probe express-tools, AutoCAD 2022 GUI, 2026-12-22)
+Probe =probes/sources/probe-express-tools.lsp=, run 2026-12-22 on AutoCAD 2022
+(Windows) in a GUI seat. Express Tools autoload =acetutil.arx= on first
+reference there; a headless accoreconsole does NOT bind them (every acet-*
+signals "no function definition"), so the chapter needs a GUI AutoCAD seat.
+BricsCAD has no acet-* (AutoCAD-only).
+
+SPEC-UNCERTAIN. This probe form did NOT exhibit printf substitution: a bare
+directive comes back UNCHANGED -- =(acet-str-format "%d" 42)= => "%d",
+=(acet-str-format "%s" "hi")= => "%s" -- and a width directive
+=(acet-str-format "%5d" 42)= signals "bad ADS request". The invocation that
+drives the documented printf-style formatting is unresolved; re-probe needed.
+
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
@@ -78894,6 +78975,19 @@ Vendor-defined.
 *** Examples
 Not documented in the current category page.
 
+*** Tested Behaviour (probe express-tools, AutoCAD 2022 GUI, 2026-12-22)
+Probe =probes/sources/probe-express-tools.lsp=, run 2026-12-22 on AutoCAD 2022
+(Windows) in a GUI seat. Express Tools autoload =acetutil.arx= on first
+reference there; a headless accoreconsole does NOT bind them (every acet-*
+signals "no function definition"), so the chapter needs a GUI AutoCAD seat.
+BricsCAD has no acet-* (AutoCAD-only).
+
+Argument order is =(acet-str-replace pattern replacement subject)= (subject
+LAST), and it replaces ALL occurrences: =(acet-str-replace "a" "X" "banana")=
+=> "bXnXnX", =(acet-str-replace "na" "-" "banana")= => "ba--"; a pattern not
+present returns the subject unchanged.
+
+
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
 - BricsCAD V26: not documented.
@@ -78928,6 +79022,17 @@ Vendor-defined.
 
 *** Examples
 Not documented in the current category page.
+
+*** Tested Behaviour (probe express-tools, AutoCAD 2022 GUI, 2026-12-22)
+Probe =probes/sources/probe-express-tools.lsp=, run 2026-12-22 on AutoCAD 2022
+(Windows) in a GUI seat. Express Tools autoload =acetutil.arx= on first
+reference there; a headless accoreconsole does NOT bind them (every acet-*
+signals "no function definition"), so the chapter needs a GUI AutoCAD seat.
+BricsCAD has no acet-* (AutoCAD-only).
+
+Wildcard match, returns T / nil: =(acet-str-wcmatch "abc" "a*")= => T,
+=(acet-str-wcmatch "abc" "z*")= => nil.
+
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
@@ -79104,6 +79209,16 @@ Vendor-defined.
 *** Examples
 Not documented in the current category page.
 
+*** Tested Behaviour (probe express-tools, AutoCAD 2022 GUI, 2026-12-22)
+Probe =probes/sources/probe-express-tools.lsp=, run 2026-12-22 on AutoCAD 2022
+(Windows) in a GUI seat. Express Tools autoload =acetutil.arx= on first
+reference there; a headless accoreconsole does NOT bind them (every acet-*
+signals "no function definition"), so the chapter needs a GUI AutoCAD seat.
+BricsCAD has no acet-* (AutoCAD-only).
+
+Returns an integer error code (0 when none): =(acet-sys-lasterr)= => 0.
+
+
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
 - BricsCAD V26: not documented.
@@ -79138,6 +79253,17 @@ Vendor-defined.
 
 *** Examples
 Not documented in the current category page.
+
+*** Tested Behaviour (probe express-tools, AutoCAD 2022 GUI, 2026-12-22)
+Probe =probes/sources/probe-express-tools.lsp=, run 2026-12-22 on AutoCAD 2022
+(Windows) in a GUI seat. Express Tools autoload =acetutil.arx= on first
+reference there; a headless accoreconsole does NOT bind them (every acet-*
+signals "no function definition"), so the chapter needs a GUI AutoCAD seat.
+BricsCAD has no acet-* (AutoCAD-only).
+
+Returns the process id as an integer: =(acet-sys-procid)= => e.g. 1564. NOTE:
+=acet-sys-pid= is NOT an Express Tools function ("no function definition").
+
 
 *** Availability
 - AutoCAD 2026: documented (Windows-only Express Tools; requires `(acet-load-expresstools)`).
