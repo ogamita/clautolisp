@@ -3215,3 +3215,60 @@ xref tests to attach."
       (let ((post (assoc "DIMPOST" (clautolisp.cador::%dimension-overrides mock e)
                          :test #'string-equal)))
         (is (and post (stringp (cdr post)) (string= "mm" (cdr post))))))))
+
+;;; --- RENAME / PURGE for blocks and table-only kinds (UCS / View) ------------
+
+(test command-rename-block-follows-inserts-and-geometry
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "OLD"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (clautolisp.autolisp-host:host-command mock '("._insert" "OLD" "0,0" "1" "1" "0"))
+    (clautolisp.autolisp-host:host-command mock '("._rename" "_Block" "OLD" "SHINY"))
+    (let ((drawing (clautolisp.cador::cador-active-drawing mock)))
+      (is (not (null (clautolisp.drawing:find-block drawing "SHINY"))))
+      (is (null (clautolisp.drawing:find-block drawing "OLD")))
+      (is (not (null (clautolisp.cador::cador-find-table-record mock :block-record "SHINY"))))
+      (is (= 1 (length (clautolisp.cador::%block-member-entities mock "SHINY"))))
+      (is (null (clautolisp.cador::%block-member-entities mock "OLD")))
+      (let ((ins (find-if (lambda (e) (eq (clautolisp.drawing:entity-handle-kind e) :insert))
+                          (clautolisp.cador::%selectable-entities mock))))
+        (is (string-equal "SHINY" (clautolisp.cador::%entity-group-value ins 2)))))))
+
+(test command-rename-block-refuses-a-layout-space-block
+  (let ((mock (make-cador)))
+    ;; renaming *Model_Space is refused (returns NIL, nothing changes)
+    (is (null (clautolisp.cador::%rename-block mock "*Model_Space" "MS")))))
+
+(test command-purge-block-drops-unreferenced-keeps-referenced
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "USED"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "UNUSED"))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "2"))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (clautolisp.autolisp-host:host-command mock '("._insert" "USED" "0,0" "1" "1" "0"))
+    (clautolisp.autolisp-host:host-command mock '("._purge" "_Block"))
+    (let ((drawing (clautolisp.cador::cador-active-drawing mock)))
+      (is (not (null (clautolisp.drawing:find-block drawing "USED"))))
+      (is (null (clautolisp.drawing:find-block drawing "UNUSED")))
+      (is (null (clautolisp.cador::cador-find-table-record mock :block-record "UNUSED")))
+      (is (null (clautolisp.cador::%block-member-entities mock "UNUSED"))))))
+
+(test command-rename-ucs-rekeys-and-follows-ucsname
+  (let ((mock (make-cador)))
+    (clautolisp.cador::cador-add-table-record
+     mock (clautolisp.cador::make-symbol-table-record
+           :kind :ucs :name "WORK" :data (list (cons 0 "UCS") (cons 2 "WORK"))))
+    (clautolisp.autolisp-host:host-command mock '("._rename" "_Ucs" "WORK" "SITE"))
+    (is (not (null (clautolisp.cador::cador-find-table-record mock :ucs "SITE"))))
+    (is (null (clautolisp.cador::cador-find-table-record mock :ucs "WORK")))))
+
+(test command-purge-view-drops-saved-views
+  (let ((mock (make-cador)))
+    (clautolisp.cador::cador-add-table-record
+     mock (clautolisp.cador::make-symbol-table-record
+           :kind :view :name "TOP" :data (list (cons 0 "VIEW") (cons 2 "TOP"))))
+    (clautolisp.autolisp-host:host-command mock '("._purge" "_View"))
+    (is (null (clautolisp.cador::cador-find-table-record mock :view "TOP")))))

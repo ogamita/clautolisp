@@ -64,3 +64,41 @@ so they were left out of the first cut.
 Tests: extend =command-tests.lisp= with a block rename (INSERT follows) and a
 block purge (unreferenced block dropped, referenced block kept), plus a UCS/View
 rename. RELEASE_NOTES entries (shipped, =(command "RENAME"/"PURGE" ...)=).
+
+* Progress -- block + UCS / View RENAME / PURGE (clautolisp 2.5.207, 2026-12-22)
+
+Done (=command-api.lisp=); =%cmd-rename= / =%cmd-purge= now dispatch Block / UCS /
+View alongside the entity-group kinds:
+
+- *Block RENAME* (=%rename-block=): re-keys the =:block-record= table and the
+  drawing block registry (header group 2), rewrites every owned entity's block
+  field and the group-2 reference on every INSERT of the block, follows a
+  dynamic-block descriptor, and retargets an open block-edit session. Refuses a
+  layout space block or an anonymous / system block (name starting with =*=), a
+  missing old name, or a new name already in use.
+- *Block PURGE* (=%purge-blocks=): removes every =:block-record= no INSERT (or
+  dimension group-2) names, except the layout space blocks and the block being
+  edited; drops the block's owned geometry, its registry entry and any
+  dynamic-block descriptor. (The group-2 scan counts dimension =*D= blocks and
+  =*U= dynamic representations as referenced, so they are not wrongly purged.)
+- *UCS / View RENAME + PURGE* (=%rename-table-only= / =%purge-table-only=): a
+  table-only re-key / drop, since these records have no entity reference. UCS
+  follows the UCSNAME sysvar; View has no current-record sysvar so PURGE drops
+  every saved view.
+
+Block / UCS / View are handled as explicit branches rather than =*rename-kinds*=
+rows (plan item 5's "a separate path where it does not fit"): the single-group
+pass does not model block ownership nor header-only references.
+
+Tests (=command-tests.lisp=): command-rename-block-follows-inserts-and-geometry,
+command-rename-block-refuses-a-layout-space-block,
+command-purge-block-drops-unreferenced-keeps-referenced,
+command-rename-ucs-rekeys-and-follows-ucsname, command-purge-view-drops-saved-views.
+cador 116027 checks green. RELEASE_NOTES entry.
+
+* Remaining (keeps this issue open)
+
+- *Viewport (VPORT) RENAME / PURGE* -- the =:vport= table carries the =*Active=
+  record and the layout / viewport-configuration machinery (=viewports.lisp=), so
+  it is more entangled than UCS / View and is left for a focused pass.
+- A spec / user-manual note for the new RENAME / PURGE TYPE options.

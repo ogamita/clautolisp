@@ -4029,6 +4029,14 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.207: RENAME / PURGE now handle blocks and UCS / View
+=RENAME Block old new= renames a block everywhere -- the block record, the drawing
+registry, its owned geometry and every INSERT -- refusing a layout or anonymous block;
+=PURGE Block= drops a block no INSERT references (and its geometry), keeping the layout
+spaces and the block being edited. =RENAME Ucs/View= and =PURGE Ucs/View= rename / drop
+those table records (UCS follows UCSNAME). Viewport remains deferred
+(deferred-rename-purge-block-and-rare-tables).
+
 * clautolisp 2.5.206: DIMOVERRIDE -- per-dimension style overrides
 =DIMOVERRIDE dimvar value [dimvar value ...]= then a dimension selection applies
 per-dimension overrides of the named style's DIM* values; =DIMOVERRIDE Clear= removes

@@ -434,26 +434,138 @@ current-record SYSVAR when it named OLD. Names compare case-insensitively."
       (when (and (stringp cur) (string-equal cur old))
         (cador-set-sysvar host sysvar new)))))
 
+;;; --- Block and table-only (UCS / View) RENAME / PURGE ----------------------
+;;;
+;;; deferred-rename-purge-block-and-rare-tables. A block is not a single naming
+;;; group on flat entities: its definition is a :block-record table record AND a
+;;; drawing-block registry entry AND a run of owned entities, and INSERTs name it
+;;; on group 2. UCS / View records have no entity reference at all -- they are
+;;; named from header / viewport state -- so they rename and purge by a
+;;; table-only pass.
+
+(defun %block-space-protected-p (name)
+  "True iff block NAME is a layout (model / paper) space block, which RENAME and
+PURGE must never touch."
+  (and (stringp name)
+       (or (and (>= (length name) 12) (string-equal (subseq name 0 12) "*Model_Space"))
+           (and (>= (length name) 12) (string-equal (subseq name 0 12) "*Paper_Space")))))
+
+(defun %block-user-renameable-p (name)
+  "True iff block NAME may be renamed: a plain user block, not a layout space
+block nor an anonymous / system block (whose name starts with '*')."
+  (and (stringp name) (plusp (length name)) (char/= (char name 0) #\*)))
+
+(defun %rename-block (host old new)
+  "Rename block OLD to NEW: re-key the :block-record table and the drawing block
+registry (header group 2), rewrite every owned entity's block field, rewrite the
+group-2 reference on every INSERT of OLD, follow a dynamic-block descriptor, and
+retarget an open block-edit session. Refuses a layout / anonymous block, a
+missing OLD, or a NEW already in use. Returns T on success."
+  (let ((drawing (cador-active-drawing host)))
+    (when (and (%block-user-renameable-p old)
+               (%block-user-renameable-p new)
+               (or (cador-find-table-record host :block-record old)
+                   (clautolisp.drawing:find-block drawing old))
+               (not (cador-find-table-record host :block-record new))
+               (not (clautolisp.drawing:find-block drawing new)))
+      (let ((members (clautolisp.drawing:block-entities drawing old)))
+        (cador-rename-table-record host :block-record old new)
+        (let ((header (clautolisp.drawing:find-block drawing old)))
+          (when header
+            (remhash old (clautolisp.drawing:drawing-blocks drawing))
+            (let ((pair (assoc 2 header)))
+              (when pair (setf (cdr pair) new)))
+            (setf (gethash new (clautolisp.drawing:drawing-blocks drawing)) header)))
+        (dolist (e members) (setf (entity-handle-block e) new))
+        (maphash (lambda (h e)
+                   (declare (ignore h))
+                   (when (and (eq (entity-handle-kind e) :insert)
+                              (let ((n (%entity-group-value e 2)))
+                                (and (stringp n) (string-equal n old))))
+                     (%entity-set-group e 2 new)))
+                 (cador-entities host))
+        (let ((d (gethash old (cador-dynamic-blocks host))))
+          (when d
+            (remhash old (cador-dynamic-blocks host))
+            (setf (gethash new (cador-dynamic-blocks host)) d)))
+        (let ((s (cador-block-edit-session host)))
+          (when (and s (stringp (first s)) (string-equal (first s) old))
+            (setf (first s) new)))
+        t))))
+
+(defun %purge-blocks (host)
+  "Remove every :block-record whose block no INSERT (or dimension group-2) names,
+except a layout space block and the block being edited; drops the removed block's
+owned geometry, its registry entry and any dynamic-block descriptor. Returns the
+removed names."
+  (let* ((drawing (cador-active-drawing host))
+         (referenced (%purge-referenced-names host 2))
+         (edit (car (cador-block-edit-session host)))
+         (victims '()))
+    (maphash (lambda (name record)
+               (declare (ignore record))
+               (unless (or (%block-space-protected-p name)
+                           (gethash name referenced)
+                           (and (stringp edit) (string-equal name edit)))
+                 (push name victims)))
+             (cador-table host :block-record))
+    (dolist (name victims)
+      (dolist (e (clautolisp.drawing:block-entities drawing name))
+        (%erase-entity-and-run host e))
+      (cador-remove-table-record host :block-record name)
+      (remhash name (clautolisp.drawing:drawing-blocks drawing))
+      (remhash name (cador-dynamic-blocks host)))
+    victims))
+
+(defun %rename-table-only (host kind old new current-sysvar)
+  "Rename a table-only record (UCS / View): re-key the KIND table and, when
+CURRENT-SYSVAR named OLD, point it at NEW. Returns T on success."
+  (when (cador-rename-table-record host kind old new)
+    (when (and current-sysvar
+               (let ((v (%sysvar-value host current-sysvar nil)))
+                 (and (stringp v) (string-equal v old))))
+      (ignore-errors (cador-set-sysvar host current-sysvar new)))
+    t))
+
+(defun %purge-table-only (host kind current-sysvar)
+  "Purge a table-only kind (UCS / View): drop every record except the current one
+named by CURRENT-SYSVAR. Returns the removed names."
+  (let ((current (and current-sysvar (%sysvar-value host current-sysvar nil)))
+        (victims '()))
+    (maphash (lambda (name record)
+               (declare (ignore record))
+               (unless (and (stringp current) (string-equal name current))
+                 (push name victims)))
+             (cador-table host kind))
+    (dolist (name victims) (cador-remove-table-record host kind name))
+    victims))
+
 (defun %cmd-rename (host tokens)
   "RENAME TYPE OLD NEW: rename a symbol-table record and update every reference
-to it. TYPE is Layer / LType (Linetype) / Style (Textstyle) / Dimstyle; Block
-and the rarer tables (UCS, View, Viewport) are deferred. OLD must exist and NEW
-must be free (names compare case-insensitively). On success the per-kind table
-is re-keyed, the record's own name rewritten, and the naming group rewritten on
-every entity that referenced OLD (8 layer, 6 linetype, 7 text style, 3
-dimstyle), a layer's linetype reference, and the current-record sysvar (CLAYER /
-CELTYPE / TEXTSTYLE / DIMSTYLE)."
+to it. TYPE is Layer / LType (Linetype) / Style (Textstyle) / Dimstyle / Block /
+UCS / View. OLD must exist and NEW must be free (names compare
+case-insensitively). For the entity-group kinds the per-kind table is re-keyed,
+the record's own name rewritten, and the naming group rewritten on every entity
+that referenced OLD (8 layer, 6 linetype, 7 text style, 3 dimstyle), plus a
+layer's linetype reference and the current-record sysvar. Block also rewrites the
+drawing block registry, the owned run and every INSERT (group 2); UCS / View are
+a table-only re-key (UCS follows UCSNAME). Viewport is still deferred."
   (let* ((type (and (stringp (first tokens))
                     (string-upcase (string-left-trim "_" (first tokens)))))
          (spec (and type (assoc type *rename-kinds* :test #'string=))))
-    (unless spec (return-from %cmd-rename tokens))
+    (unless (or spec (member type '("BLOCK" "UCS" "VIEW") :test #'string=))
+      (return-from %cmd-rename tokens))
     (pop tokens)
     (let ((old (and (stringp (first tokens)) (pop tokens))))
       (unless old (return-from %cmd-rename tokens))
       (let ((new (and (stringp (first tokens)) (pop tokens))))
         (unless new (return-from %cmd-rename tokens))
-        (when (cador-rename-table-record host (second spec) old new)
-          (%rename-update-references host (third spec) (fourth spec) old new)))))
+        (cond
+          (spec (when (cador-rename-table-record host (second spec) old new)
+                  (%rename-update-references host (third spec) (fourth spec) old new)))
+          ((string= type "BLOCK") (%rename-block host old new))
+          ((string= type "UCS") (%rename-table-only host :ucs old new "UCSNAME"))
+          ((string= type "VIEW") (%rename-table-only host :view old new nil))))))
   tokens)
 
 (defparameter *purge-protected*
@@ -489,13 +601,22 @@ as a reference too."
 except the undeletable defaults (layer \"0\"; linetype \"Continuous\" /
 \"ByLayer\" / \"ByBlock\"; style / dimstyle \"Standard\") and the current record
 of that kind (the CLAYER / CELTYPE / TEXTSTYLE / DIMSTYLE sysvar). TYPE is Layer
-/ LType (Linetype) / Style (Textstyle) / Dimstyle; Block and the rarer tables
-are deferred. The reference pass is the inverse of RENAME's and shares its
-kind map."
+/ LType (Linetype) / Style (Textstyle) / Dimstyle / Block / UCS / View. Block
+removes a block no INSERT names (dropping its owned geometry), keeping the layout
+space blocks and the block being edited; UCS / View drop every record except the
+current (UCSNAME). Viewport is still deferred. The entity-group reference pass is
+the inverse of RENAME's and shares its kind map."
   (let* ((type (and (stringp (first tokens))
                     (string-upcase (string-left-trim "_" (first tokens)))))
          (spec (and type (assoc type *rename-kinds* :test #'string=))))
-    (unless spec (return-from %cmd-purge tokens))
+    (unless (or spec (member type '("BLOCK" "UCS" "VIEW") :test #'string=))
+      (return-from %cmd-purge tokens))
+    (when (member type '("BLOCK" "UCS" "VIEW") :test #'string=)
+      (pop tokens)
+      (cond ((string= type "BLOCK") (%purge-blocks host))
+            ((string= type "UCS") (%purge-table-only host :ucs "UCSNAME"))
+            ((string= type "VIEW") (%purge-table-only host :view nil)))
+      (return-from %cmd-purge tokens))
     (pop tokens)
     (let* ((kind (second spec))
            (group (third spec))
