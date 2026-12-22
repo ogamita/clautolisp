@@ -360,10 +360,15 @@ property, and as fourth value its number."
          (ax-name (when (< version 12) (read-text archive)))
          (type (read-signed archive 4))
          (id (read-signed archive 4))
+         (start (archive-position archive))
+         (images-version (if (< version 12) 2 3))
          (images (when (read-flag archive)
-                   (read-version archive 4 "image list" '(2 3))
+                   (setf images-version
+                         (read-version archive 4 "image list" '(2 3)))
                    (unless (read-flag archive) ; the null list
                      (read-image-list archive))))
+         (noted (note-place :value start archive "ImageList"
+                            (list :images images-version)))
          (active-x
            (cond
              ((and (>= version 12) (read-flag archive))
@@ -382,6 +387,7 @@ property, and as fourth value its number."
          (name nil)
          (properties '())
          (events '()))
+    (declare (ignore noted))
     (loop repeat (read-unsigned archive 2)
           do (multiple-value-bind (property value kind number)
                  (read-property archive)

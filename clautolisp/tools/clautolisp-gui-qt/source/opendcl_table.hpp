@@ -85,7 +85,9 @@ private:
     bool isTable_ = true, fullRows_ = false, editable_ = false;
     int columns_ = 0;
     QVector<QImage> images_;
-    QIcon icon(long long number) const;
+    // The image NUMBER of the image list goes on ITEM, which keeps its number.
+    void setIcon(QStandardItem* item, long long number) const;
+    void showIcon(QStandardItem* item) const;
     void prepareItem(QStandardItem* item, int column) const;
     void prepareItems();
 };

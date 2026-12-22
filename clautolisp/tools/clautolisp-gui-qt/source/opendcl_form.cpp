@@ -801,6 +801,12 @@ bool FormPane::setProperty(long long cid, const QString& name,
     }
     Control* control = find(cid);
     if (!control) return false;
+    if (name.compare("ImageList", Qt::CaseInsensitive) == 0) {
+        bool wasQuiet = std::exchange(quiet_, true);
+        applyImages(*control, value);
+        quiet_ = wasQuiet;
+        return true;
+    }
     control->spec.set(name, value);
     if (geometryName(name)) {
         setGeometryProperty(*control, name,

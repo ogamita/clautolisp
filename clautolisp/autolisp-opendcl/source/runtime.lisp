@@ -37,6 +37,7 @@
   (view nil)                            ; from where the scene is seen
   (grid nil)                            ; what a grid shows, a GRID
   (tree nil)                            ; what a tree shows, a TREE
+  (images nil)                          ; its (:image-list ...), then its IMAGES
   (start nil)                           ; of a file explorer: (PATH EXTENSION)
   (chosen '())                          ; and the files the user has taken
   handle)                               ; the AutoLISP value that stands for it
@@ -155,6 +156,12 @@ when they are closed, or NIL. NIL when there is no renderer.")
   "The seconds a renderer has to say its first word: it is a program that may
 have to be read from a slow disk.")
 
+(defun new-handle (object)
+  "A new AutoLISP value that stands for OBJECT."
+  (let ((value (format nil "OpenDCL-~D" (incf *handle-count*))))
+    (setf (gethash value *handles*) object)
+    (make-autolisp-ename :value value)))
+
 (defun make-control-of (form tree)
   "The control of FORM that TREE, from the project, describes."
   (let* ((parts (rest tree))
@@ -165,10 +172,9 @@ have to be read from a slow disk.")
             :type (if (eq (first tree) :form) :form (getf parts :type))
             :properties (copy-alist properties)
             :events (getf parts :events)
-            :variable (cdr (assoc "VarName" properties :test #'string=))))
-         (value (format nil "OpenDCL-~D" (incf *handle-count*))))
-    (setf (control-handle control) (make-autolisp-ename :value value)
-          (gethash value *handles*) control)
+            :images (getf parts :image-list)
+            :variable (cdr (assoc "VarName" properties :test #'string=)))))
+    (setf (control-handle control) (new-handle control))
     control))
 
 (defun make-loaded-project-of (tree key)
@@ -357,7 +363,7 @@ form itself, when the third string is missing or names no control."
       ((typep argument 'autolisp-ename)
        (let* ((value (autolisp-ename-value argument))
               (control (and (stringp value) (gethash value *handles*))))
-         (unless control
+         (unless (control-p control)
            (argument-error "this is not an OpenDCL form or control"))
          (pop *arguments*)
          control))
@@ -665,6 +671,7 @@ active."
                             (control-selection control))
                            ((string= name "ItemImages") (entry-images control))
                            ((string= name "Start") (control-start control))
+                           ((string= name "ImageList") (image-list-to-wire control))
                            ((string= name "List") (items control))
                            ((member name '("Folder" "DwgName") :test #'string=)
                             (control-file control))
@@ -700,7 +707,7 @@ is active."
         do (let* ((control (pop *unsent-controls*))
                   (names (shiftf (control-unsent control) '())))
              ;; the items before what is selected among them
-             (dolist (name '("Start" "Picture" "DwgName" "Folder" "List" "ItemImages" "ItemData"
+             (dolist (name '("ImageList" "Start" "Picture" "DwgName" "Folder" "List" "ItemImages" "ItemData"
                              "Scene" "View" "BlockScenes" "Rows" "Columns" "Changes" "Cells" "CurrentCell" "Selection"
                              "SelectionMark" "Text" "Value"
                              "TabCaptionList" "ButtonCaptionList"
@@ -877,6 +884,8 @@ be."
         (dolist (control (form-controls form))
           (remhash (autolisp-ename-value (control-handle control)) *handles*)))
       (setf *projects* (remove project *projects*))
+      (dolist (form (project-forms project))
+        (forget-images (form-controls form)))
       (when (and *channel* (member project *renderer-projects*))
         (setf *renderer-projects* (remove project *renderer-projects*))
         (with-renderer-errors
@@ -906,9 +915,22 @@ be."
     ;; nil: false, an empty list, or no value
     (t (or (typep new 'boolean) (and (null old) (listp new))))))
 
+(defun property-of (control name)
+  "The AutoLISP value of the property NAME of CONTROL."
+  (let ((property (find-property control name)))
+    (if (string= (car property) "ImageList")
+        (images-handle (image-list-of control))
+        (to-autolisp (cdr property)))))
+
 (defun set-property (control name value)
   "Give the property NAME of CONTROL the AutoLISP VALUE."
   (let ((property (find-property control name)))
+    (when (string= (car property) "ImageList")
+      ;; the caller takes the argument
+      (let ((*arguments* (list value)))
+        (set-image-list control (or (take-images)
+                                    (argument-error "the image list is nil"))))
+      (return-from set-property))
     (multiple-value-bind (new okp) (from-autolisp value)
       (unless (and okp
                    (member property (control-properties control))
@@ -954,6 +976,24 @@ be."
     ("ComboBox-GetTBText" . "ComboBox-GetEBText")
     ("ImageComboBox-DeleteString" . "ImageComboBox-DeleteItem")
     ("ImageComboBox-GetTBText" . "ImageComboBox-GetEBText")
+    ("TextBox-GetModify" . "TextBox-IsModified")
+    ("CheckBin" . "BinFile-Check")
+    ("CloseBin" . "BinFile-Close")
+    ("OpenBin" . "BinFile-Open")
+    ("ReadBin" . "BinFile-Read")
+    ("WriteBin" . "BinFile-Write")
+    ("FileDlg-GetFileExt" . "FileExplorer-GetFileExt")
+    ("FileDlg-GetFileName" . "FileExplorer-GetFileName")
+    ("FileDlg-GetFileNameList" . "FileExplorer-GetFileNameList")
+    ("FileDlg-GetFileTitle" . "FileExplorer-GetFileTitle")
+    ("FileDlg-GetFolderName" . "FileExplorer-GetFolderName")
+    ("FileDlg-GetFolderPath" . "FileExplorer-GetFolderPath")
+    ("FileDlg-GetPathName" . "FileExplorer-GetPathName")
+    ("FileDlg-GetSelectionCount" . "FileExplorer-GetSelCount")
+    ("FileDlg-SetOkButtonText" . "FileExplorer-SetOkButtonText")
+    ("ConfigTab-IsApplyEnabled" . "Form-IsApplyEnabled")
+    ("ConfigTab-SetApplyEnabled" . "Form-SetApplyEnabled")
+    ("FlushGraphicButtons" . "Form-RecalcLayout")
     ("PictureBox-DrawFillRect" . "PictureBox-DrawSolidRect")
     ("ListBox-DeleteString" . "ListBox-DeleteItem")
     ("ListBox-GetSel" . "ListBox-IsItemSelected")
@@ -1134,7 +1174,7 @@ the arguments with the TAKE- functions; NO-MORE-ARGUMENTS says that all are take
   (let* ((control (take-control))
          (name (take-string)))
     (no-more-arguments)
-    (to-autolisp (cdr (find-property control name)))))
+    (property-of control name)))
 
 (define-opendcl-function "Control-SetProperty"
   (let ((control (take-control)))
@@ -1185,7 +1225,7 @@ the arguments with the TAKE- functions; NO-MORE-ARGUMENTS says that all are take
    (lambda ()
      (let ((control (take-control)))
        (no-more-arguments)
-       (to-autolisp (cdr (find-property control property))))))
+       (property-of control property))))
   (install-function
    (concatenate 'string class "-Set" name)
    (lambda ()

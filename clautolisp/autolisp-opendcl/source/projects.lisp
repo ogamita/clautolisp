@@ -145,7 +145,7 @@ screen show it."
   (let ((tree (project-tree project)) (shows '()))
     (map-values (lambda (control start end name type)
                   (declare (ignore start end))
-                  (when (and (= type 7) (eql id (control-value control name)))
+                  (when (and (eql type 7) (eql id (control-value control name)))
                     (push (cons control name) shows)))
                 (project-places (unpack-project (project-octets project))) project)
     (setf (getf (rest tree) :pictures)

@@ -418,6 +418,10 @@ Sexp FormPane::call(long long cid, const QString& function,
         return callFileExplorer(*control, function.section('-', 1).toLower(),
                                 arguments);
     }
+    if (control && control->spec.type == "TEXT-BOX") {
+        return callTextBox(*control, function.section('-', 1).toLower(),
+                           arguments);
+    }
     if (control && control->spec.type == "HTML") {
         return callHtml(*control, function.section('-', 1).toLower(),
                         arguments);

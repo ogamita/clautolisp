@@ -2092,6 +2092,18 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
   ~dcl-Control-GetProperties~, ~dcl-Control-GetName~,
   ~dcl-Control-GetControlType~, and a ~dcl-Control-Get...~ and a
   ~dcl-Control-Set...~ for each property, as ~dcl-Control-GetCaption~.
+- Text boxes :: all the functions ~dcl-TextBox-...~. A filter of ~dcl-TextBox-SetFilter~
+  takes the place of that of ~FilterStyle~. The user can undo several changes, not only
+  the last one as in Windows.
+- Binary files :: ~dcl-BinFile-Open~, ~dcl-BinFile-Write~, ~dcl-BinFile-Read~,
+  ~dcl-BinFile-Check~ and ~dcl-BinFile-Close~, with the format of OpenDCL. Numbers, strings,
+  ~T~, ~nil~, lists and dotted pairs can be written; *not entity names*. A list of two or
+  three reals is a point, as in a CAD.
+- Image lists :: ~dcl-ImageList-GetCount~, ~dcl-ImageList-GetSize~ and
+  ~dcl-ImageList-SetAt~, for the property ~ImageList~ of grids, list views, tab strips and
+  trees, which can be set to the image list of another control. The images are bitmaps, PNG
+  (not interlaced), GIF and icons, *not JPEG or metafiles*. Light grey (192 192 192) is
+  transparent. A list that has been emptied takes the size of the next image.
 - Combo boxes and list boxes :: all the functions ~dcl-ComboBox-...~ and
   ~dcl-ListBox-...~ of OpenDCL. The form must be active, as in a CAD.
 - Combo boxes with images :: all the functions ~dcl-ImageComboBox-...~.
@@ -2188,8 +2200,9 @@ English. Those of plot styles, plotters and paper sizes are empty, and there is 
 again.
 
 Where OpenDCL does not do what its documentation says, clautolisp does what OpenDCL
-does: ~FindStringExact~ ignores the case; ~dcl-ComboBox-GetEditSel~ returns the end
-before the start; ~dcl-ComboBox-ClearEdit~ removes only what is selected in the edit
+does: ~FindStringExact~ ignores the case; ~dcl-ComboBox-GetEditSel~ and
+~dcl-TextBox-GetSel~ return the end before the start; ~dcl-TextBox-LineScroll~ scrolls by a
+number of lines, not to a line; ~dcl-ComboBox-ClearEdit~ removes only what is selected in the edit
 box; ~dcl-ListBox-GetSelectedNths~ returns ~nil~ for a list box where only one item
 can be selected; ~AddString~ returns the number of items less one, even when the
 list is sorted; adding to a list box forgets what was selected;

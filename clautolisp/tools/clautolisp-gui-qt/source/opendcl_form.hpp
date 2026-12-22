@@ -175,6 +175,10 @@ private:
                       const SexpList& arguments);
     static void addTab(QTabWidget* tabs, const QString& caption);
     void focusPage(int index);
+    Sexp callTextBox(Control& control, const QString& name,
+                     const SexpList& arguments);
+    // CONTROL has another image list: VALUE, as a project holds it, or nil.
+    void applyImages(Control& control, const Sexp& value);
     void makeCalendar(Control& control);
     Sexp callCalendar(Control& control, const QString& name,
                       const SexpList& arguments);
