@@ -44,6 +44,7 @@ private:
 
     void hello();
     void openForm(const SexpList& items);
+    void setPicture(const SexpList& items);
     void setProperty(const SexpList& items);
     void answer(long long number, const std::string& request,
                 const SexpList& items);

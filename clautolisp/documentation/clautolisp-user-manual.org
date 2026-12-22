@@ -2068,10 +2068,14 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
 - Projects :: ~dcl-Project-Load~, ~dcl-Project-Unload~, ~dcl-Project-GetForms~,
   ~dcl-GetProjects~, ~dcl-Project-Import~, ~dcl-Project-Export~,
   ~dcl-Project-GetPictures~, ~dcl-Project-GetPictureSize~,
-  ~dcl-Project-ExportPicture~ (not for icons). ~dcl-Project-Export~ gives the project as
-  it was loaded, without what the program has changed since. A password can only be checked
-  when ~dcl-Project-Import~ gave it: otherwise these functions, and
-  ~dcl-Project-GetForms~, return ~nil~ for a project that has one.
+  ~dcl-Project-ExportPicture~, ~dcl-Project-SetPicture~, ~dcl-Project-SaveAs~ and
+  ~dcl-Project-Dump~. ~dcl-Project-SaveAs~ and ~dcl-Project-Export~ give the project with
+  the present values of the properties. A name that ends in ~.lsp~ gives a Lisp file.
+  Pictures can be bitmaps, GIF, JPEG, PNG (not interlaced), icons and metafiles; those
+  last ones are kept but not shown. Of an icon file, the image nearest to 32 by 32 is
+  taken. When the file cannot be read, ~dcl-Project-SetPicture~ returns ~nil~ and keeps
+  the old picture; OpenDCL returns ~T~ and loses it. What ~dcl-Project-Dump~
+  prints is not laid out as in OpenDCL.
 - Forms :: ~dcl-Form-Show~, ~dcl-Form-Close~, ~dcl-Form-IsActive~,
   ~dcl-Form-GetControls~, ~dcl-Form-GetUUID~, ~dcl-Form-Center~, ~dcl-Form-CloseAll~,
   ~dcl-Form-Enable~, ~dcl-Form-GetControlArea~, ~dcl-Form-Hide~, ~dcl-Form-IsEnabled~,

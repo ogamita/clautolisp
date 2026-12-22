@@ -110,6 +110,8 @@ public:
     const OpenDclFormSpec& spec() const { return spec_; }
     OpenDclObject& form() { return spec_.itself; }
     const OpenDclPictures& pictures() const { return pictures_; }
+    // What shows one of them takes the new one when its property is set again.
+    void setPictures(const OpenDclPictures& pictures) { pictures_ = pictures; }
 
     // Return false when there is no such control or property.
     bool hasControl(long long cid) const;

@@ -19,18 +19,23 @@
    :none
    (lambda ()
      (evaluate (format nil "(setq text ~S)" text))
+     (evaluate "(defun lines (text / i all) ; without the ends of the lines
+                  (while (setq i (vl-string-search (chr 13) text))
+                    (setq all (cons (substr text 1 i) all) text (substr text (+ i 3))))
+                  (reverse (cons text all)))")
      (evaluate program))
    (small-project)))
 
 (test a-project-is-imported-from-base-64
   (let ((text (base64 (small-project))))
-    (is (equal '("Demo" "Main" "Other" ("Demo" "Other") t)
+    (is (equal '("Demo" "Main" "Other" ("Demo" "Other") t nil)
                (values-with-text
                 text "(list (dcl-Project-Import text) (dcl-Control-GetName Demo/Main)
                             (dcl-Project-Import (list (substr text 1 20) (substr text 21))
                                                 \"\" \"Other\")
                             (dcl-GetProjects)
-                            (= text (dcl-Project-Export \"Other\")))")))
+                            (= text (apply 'strcat (lines (dcl-Project-Export \"Demo\"))))
+                            (= text (apply 'strcat (lines (dcl-Project-Export \"Other\")))))")))
     ;; what is imported replaces what has the same key
     (is (equal '("Demo") (values-with-text
                           text "(dcl-Project-Import text) (dcl-Project-Import text)
@@ -43,13 +48,13 @@
       (is (null (values-with-text text "(dcl-Project-Import text)")) "~S" text))))
 
 (test an-imported-project-can-have-a-password
-  (is (equal '("Demo" nil nil 1 t)
+  (is (equal '("Demo" nil nil 1 nil)
              (values-with-text
               (base64 (small-project))
               "(list (dcl-Project-Import text \"secret\") (dcl-Project-GetForms \"Demo\")
                      (dcl-Project-Export \"Demo\" \"other\")
                      (length (dcl-Project-GetForms \"Demo\" \"secret\"))
-                     (= text (dcl-Project-Export \"Demo\" \"secret\")))")))
+                     (null (dcl-Project-Export \"Demo\" \"secret\")))")))
   (is (equal '("Demo" nil)
              (values-with-text (base64 (small-project :password "x"))
                                "(list (dcl-Project-Import text)
@@ -85,14 +90,15 @@
      (lambda ()
        (evaluate (format nil "(dcl-Project-Load project) (setq file ~S)"
                          (uiop:native-namestring file)))
-       (is (equal '((101 103) (9 5) (16 16) nil t nil)
+       (is (equal '((101 103) (9 5) (16 16) nil t t nil)
                   (let ((*standard-output* (make-broadcast-stream)))
                     (evaluate "(list (dcl-Project-GetPictures \"Demo\")
                                      (dcl-Project-GetPictureSize \"Demo\" 103)
                                      (dcl-Project-GetPictureSize \"Demo\" 101)
                                      (dcl-Project-GetPictureSize \"Demo\" 7)
                                      (dcl-Project-ExportPicture \"Demo\" 103 file)
-                                     (dcl-Project-ExportPicture \"Demo\" 101 file))"))))
+                                     (dcl-Project-ExportPicture \"Demo\" 101 (strcat file \".ico\"))
+                                     (dcl-Project-ExportPicture \"Demo\" 7 file))"))))
        (with-open-file (in file :element-type '(unsigned-byte 8))
          (let ((written (make-array (file-length in))))
            (read-sequence written in)

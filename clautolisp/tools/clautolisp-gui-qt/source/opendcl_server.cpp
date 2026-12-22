@@ -44,6 +44,8 @@ bool OpenDclServer::handle(const Sexp& message) {
                                  decodeOpenDclProject(items[2])));
         } else if (tag == "PROJECT-UNLOAD" && items.size() == 2) {
             projects_.remove(decodeText(items[1]));
+        } else if (tag == "PICTURE-SET" && items.size() == 4 && isInt(items[2])) {
+            setPicture(items);
         } else if (tag == "FORM-OPEN" && items.size() == 5) {
             openForm(items);
         } else if (tag == "FORM-SHOW" && items.size() == 2) {
@@ -93,6 +95,18 @@ void OpenDclServer::hello() {
     }
     send_(list({keyword("OPENDCL-HELLO"), number(protocolVersion),
                 list(std::move(shows))}));
+}
+
+void OpenDclServer::setPicture(const SexpList& items) {
+    const QString key = decodeText(items[1]);
+    const long long id = items[2].asInt();
+    auto project = projects_.value(key);
+    if (!project) return;
+    if (items[3].type() == Sexp::Type::Nil) project->pictures.remove(id);
+    else project->pictures.insert(id, decodePicture(items[3]));
+    for (const Shown& shown : forms_) {
+        if (shown.project == key) shown.pane->setPictures(project->pictures);
+    }
 }
 
 void OpenDclServer::openForm(const SexpList& items) {
