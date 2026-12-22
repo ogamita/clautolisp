@@ -4029,6 +4029,14 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.206: DIMOVERRIDE -- per-dimension style overrides
+=DIMOVERRIDE dimvar value [dimvar value ...]= then a dimension selection applies
+per-dimension overrides of the named style's DIM* values; =DIMOVERRIDE Clear= removes
+them. Overrides are stored the vendor way, as the =ACAD= application's =DSTYLE= XData on
+the dimension, so =(entget <dim> '("ACAD"))= shows them and they round-trip through DXF.
+First landing: automatic draw-time capture and the listing subcommands remain
+(deferred-dimstyle-command).
+
 * clautolisp 2.5.205: dynamic-block model foundation -- vlax IsDynamicBlock / EffectiveName
 cador now represents dynamic blocks: a block can carry parameters and actions, and
 instantiating it with property values produces an anonymous =*U= representation whose

@@ -1272,6 +1272,137 @@ deferred-dimstyle-command)."
          (when (and name (plusp (length name))) (%dimstyle-restore host name))))))
   tokens)
 
+;;; --- Per-style overrides: DIMOVERRIDE --------------------------------------
+;;;
+;;; deferred-dimstyle-command item 3. A dimension can carry per-entity overrides
+;;; of its named style's DIM* values. AutoCAD / BricsCAD store them as the ACAD
+;;; application's "DSTYLE" XData group on the dimension:
+;;;   (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{")
+;;;               (1070 . var-code) (1040|1070|1000 . value) ... (1002 . "}")))
+;;; -- each override is the var's DXF group code (1070) followed by its value.
+;;; DIMOVERRIDE applies them to selected dimensions; DIMOVERRIDE Clear removes
+;;; them. The value channel round-trips through (entget <dim>) as real XData.
+;;;
+;;; First landing: the automatic draw-time capture (recording, at creation, the
+;;; vars that differed from the named style) and the GUI are deferred; the cador
+;;; dimension's ACAD XData holds exactly the DSTYLE override group.
+
+(defun %dimvar-code-real-p (code)
+  "True iff the DIMSTYLE DXF group CODE carries a real (double) value, per the DXF
+code-range convention (40-59 and 140-149 are doubles)."
+  (or (<= 40 code 59) (<= 140 code 149)))
+
+(defun %dimvar-xdata-value-pair (code value)
+  "The XData value pair for a DIM* override of VALUE under DXF group CODE: a string
+pair (1000) for the text vars (3/4), a real pair (1040) for a double-typed code, else
+an integer pair (1070)."
+  (cond ((member code '(3 4))
+         (cons 1000 (if (stringp value) value (princ-to-string value))))
+        ((%dimvar-code-real-p code)
+         (cons 1040 (coerce value 'double-float)))
+        (t (cons 1070 (round value)))))
+
+(defun %dimension-override-xdata (overrides)
+  "Build the ACAD DSTYLE XData pairs for OVERRIDES, an alist (var-name . value).
+Unknown var names are skipped. NIL when no known override remains."
+  (let ((body (loop for (var . value) in overrides
+                    for code = (cdr (assoc var *dimstyle-var-codes* :test #'string-equal))
+                    when code
+                      append (list (cons 1070 code) (%dimvar-xdata-value-pair code value)))))
+    (when body
+      (append (list (cons 1000 "DSTYLE") (cons 1002 "{")) body (list (cons 1002 "}"))))))
+
+(defun %entity-xdata-app-pairs (entity app)
+  "The XData pairs ENTITY carries under application APP, or NIL."
+  (let ((cell (find-if #'xdata-cell-p (entity-handle-data entity))))
+    (and cell (cdr (assoc app (cdr cell) :test #'string-equal)))))
+
+(defun %entity-set-xdata-app (entity app pairs)
+  "Set ENTITY's XData under application APP to PAIRS, replacing any existing APP entry
+(removing it when PAIRS is NIL). Other applications' XData is left untouched."
+  (let* ((data (entity-handle-data entity))
+         (ordinary (remove-if #'xdata-cell-p data))
+         (cell (find-if #'xdata-cell-p data))
+         (groups (remove app (and cell (copy-alist (cdr cell)))
+                         :key #'car :test #'string-equal))
+         (groups (if pairs (cons (cons app pairs) groups) groups)))
+    (setf (entity-handle-data entity)
+          (if groups (append ordinary (list (cons -3 groups))) ordinary))))
+
+(defun %set-dimension-overrides (host entity overrides)
+  "Write the ACAD DSTYLE override group for OVERRIDES (an alist (var . value)) onto
+DIMENSION ENTITY, replacing any existing one. OVERRIDES NIL clears it. Returns ENTITY."
+  (declare (ignore host))
+  (%entity-set-xdata-app entity "ACAD" (%dimension-override-xdata overrides))
+  entity)
+
+(defun %clear-dimension-overrides (host entity)
+  "Remove DIMENSION ENTITY's ACAD DSTYLE override group. Returns ENTITY."
+  (declare (ignore host))
+  (%entity-set-xdata-app entity "ACAD" nil)
+  entity)
+
+(defun %dimension-overrides (host entity)
+  "Read DIMENSION ENTITY's per-style overrides back as an alist (var-name . value)
+from its ACAD DSTYLE XData, or NIL. Reverse-maps each DXF code through
+*dimstyle-var-codes*."
+  (declare (ignore host))
+  (let ((pairs (%entity-xdata-app-pairs entity "ACAD"))
+        (result '())
+        (state nil))
+    (loop with rest = pairs
+          while rest
+          for p = (pop rest)
+          do (cond
+               ((and (eql (car p) 1000) (stringp (cdr p)) (string-equal (cdr p) "DSTYLE"))
+                (setf state :await-open))
+               ((and (eq state :await-open) (eql (car p) 1002)) (setf state :in))
+               ((and (eq state :in) (eql (car p) 1002)) (setf state :done))
+               ((and (eq state :in) (eql (car p) 1070))
+                (let ((var (car (rassoc (cdr p) *dimstyle-var-codes*)))
+                      (vp (pop rest)))
+                  (when (and var vp)
+                    (push (cons var (cdr vp)) result))))))
+    (nreverse result)))
+
+(defun %parse-override-value (code token)
+  "Parse the DIMOVERRIDE value TOKEN for a var whose DXF group code is CODE: a string
+for a text var (3/4), a double for a real-typed code, else a rounded integer."
+  (cond ((member code '(3 4)) (%plain-string-token token))
+        ((%dimvar-code-real-p code) (%command-token-number token))
+        (t (let ((n (%command-token-number token)))
+             (and n (round n))))))
+
+(defun %cmd-dimoverride (host tokens)
+  "DIMOVERRIDE dimvar value [dimvar value ...] <Enter> <select dims>, or
+DIMOVERRIDE Clear <select dims>. Applies / clears per-dimension style overrides,
+stored as ACAD DSTYLE XData (see the section header)."
+  (cond
+    ((%command-option-p (first tokens) "c" "clear")
+     (pop tokens)
+     (multiple-value-bind (dims rest) (%take-dimensions host tokens)
+       (setf tokens rest)
+       (dolist (e dims) (%clear-dimension-overrides host e))))
+    (t
+     (let ((overrides '()))
+       (loop for var = (first tokens)
+             while (and (stringp var) (plusp (length var)))
+             do (pop tokens)
+                (let ((valtok (first tokens))
+                      (code (cdr (assoc var *dimstyle-var-codes* :test #'string-equal))))
+                  (when valtok (pop tokens))
+                  (when (and code valtok)
+                    (let ((value (%parse-override-value code valtok)))
+                      (when value (push (cons var value) overrides))))))
+       (when (and (stringp (first tokens)) (string= (first tokens) "")) (pop tokens))
+       (multiple-value-bind (dims rest) (%take-dimensions host tokens)
+         (setf tokens rest)
+         (when overrides
+           (dolist (e dims) (%set-dimension-overrides host e (nreverse overrides))))))))
+  tokens)
+
+(define-cador-command '("DIMOVERRIDE" "-DIMOVERRIDE") '%cmd-dimoverride)
+
 ;;; === DIM* text mutation commands ===========================================
 ;;;
 ;;; These edit an EXISTING dimension in place: select it (%take-pick), mutate the

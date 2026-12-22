@@ -3173,3 +3173,45 @@ xref tests to attach."
       (is (= 1 (length props)))
       (is (string-equal "D" (car (first props))))
       (is (< (abs (- (cdr (first props)) 7.0d0)) 1d-6)))))
+
+;;; --- per-style overrides: DIMOVERRIDE --------------------------------------
+
+(test command-dimoverride-applies-reads-back-and-clears
+  ;; DIMOVERRIDE writes per-dimension style overrides as ACAD DSTYLE XData; they read
+  ;; back by var name and round-trip through (entget <dim> '("ACAD")); Clear removes them.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (clautolisp.autolisp-host:host-command mock '("._dimradius" "5,0" "10,0"))
+    (let ((dim (host-entlast mock))
+          (e (first (clautolisp.cador::%all-dimensions mock))))
+      (is (not (null e)))
+      (is (null (clautolisp.cador::%dimension-overrides mock e)))
+      ;; DIMTXT (real code 140) = 0.5, DIMCLRD (int code 176) = 1
+      (clautolisp.autolisp-host:host-command
+       mock (list "._dimoverride" "DIMTXT" "0.5" "DIMCLRD" "1" "" dim ""))
+      (let ((ov (clautolisp.cador::%dimension-overrides mock e)))
+        (is (= 2 (length ov)))
+        (let ((txt (assoc "DIMTXT" ov :test #'string-equal))
+              (clr (assoc "DIMCLRD" ov :test #'string-equal)))
+          (is (and txt (< (abs (- (cdr txt) 0.5d0)) 1d-6)))
+          (is (and clr (eql (cdr clr) 1)))))
+      ;; (entget) with the ACAD app shows the XData cell
+      (let ((xd (cdr (assoc -3 (clautolisp.autolisp-host:host-entget
+                                mock dim (list "ACAD"))))))
+        (is (not (null xd))))
+      ;; Clear
+      (clautolisp.autolisp-host:host-command mock (list "._dimoverride" "_Clear" dim ""))
+      (is (null (clautolisp.cador::%dimension-overrides mock e))))))
+
+(test command-dimoverride-string-var-round-trips
+  ;; DIMPOST (text var, code 3) round-trips as a string override.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (clautolisp.autolisp-host:host-command mock '("._dimradius" "5,0" "10,0"))
+    (let ((dim (host-entlast mock))
+          (e (first (clautolisp.cador::%all-dimensions mock))))
+      (clautolisp.autolisp-host:host-command
+       mock (list "._dimoverride" "DIMPOST" "mm" "" dim ""))
+      (let ((post (assoc "DIMPOST" (clautolisp.cador::%dimension-overrides mock e)
+                         :test #'string-equal)))
+        (is (and post (stringp (cdr post)) (string= "mm" (cdr post))))))))

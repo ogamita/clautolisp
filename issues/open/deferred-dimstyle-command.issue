@@ -112,11 +112,30 @@ saved -> Title/BYLAYER -> restored -> Standard/Continuous, and asserts the store
 RELEASE_NOTES entry. (=DIMTFILLCLR= is an integer colour, not a handle reference,
 so it stays out of both tables.)
 
+** Per-style overrides DONE (clautolisp 2.5.206) -- DIMOVERRIDE
+
+=%cmd-dimoverride= (=command-dimension.lisp=), registered ("DIMOVERRIDE"
+"-DIMOVERRIDE"): =DIMOVERRIDE var value [var value ...] <Enter> <select dims>=
+applies per-dimension style overrides; =DIMOVERRIDE Clear <select dims>= removes
+them. Overrides are stored the vendor way -- the ACAD application's =DSTYLE= XData
+group on the dimension: =(1000 . "DSTYLE") (1002 . "{") (1070 . var-code)
+(1040|1070|1000 . value) ... (1002 . "}")= -- so =(entget <dim> '("ACAD"))= shows
+them as real XData and they survive a DXF round-trip. Each var's DXF code comes
+from the existing =*dimstyle-var-codes*= map; the value type (string 1000 / real
+1040 / int 1070) follows the DXF code range. Helpers: =%set-dimension-overrides= /
+=%dimension-overrides= / =%clear-dimension-overrides= + the generic XData-by-app
+=%entity-set-xdata-app= / =%entity-xdata-app-pairs=. Tests
+=command-dimoverride-applies-reads-back-and-clears= (DIMTXT real + DIMCLRD int, and
+the entget cell) and =command-dimoverride-string-var-round-trips= (DIMPOST). cador
+116013 checks green. RELEASE_NOTES entry.
+
 ** Still open (parked on dependencies)
 
 - =?= / =STatus= / =Variables= listings: cador commands have no text-output
   channel yet (no command writes prose), so a headless listing has nowhere to
   go. Needs that channel first.
-- Per-style overrides (item 3): a dimension entity recording the style it was
-  drawn with plus the vars that differed at draw time -- follows now that Save /
-  Restore exist.
+- Automatic draw-time override capture: recording, when a dimension is created,
+  the vars that differed from its named style at that moment (today overrides are
+  set explicitly with DIMOVERRIDE). Needs a hook in every dimension-create path.
+- A user-manual / autolisp-spec entry for DIMOVERRIDE (shipped as a command;
+  documentation follow-up).
