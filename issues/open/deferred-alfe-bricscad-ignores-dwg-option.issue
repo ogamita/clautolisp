@@ -119,3 +119,27 @@ Deferred by pjb: what is left needs PF5S26BT with access to the licence
 manager and the EPURE plug-in, which it does not have now (only BricsCAD V27
 fr_FR without EPURE runs there). The work done so far is merged with fix-alfe
 (MR !603). Resume, and close, when the EPURE row (=--bricscad --epure --dwg=) of verify:epure:windows on PF5S26BT is green.
+
+* EPURE gate attempt (2026-12-22, deferred again -- licence server)
+
+pjb confirmed EPURE is now installed on PF5S26BT (EPURE 2022 + EPURE V27, plus
+EPUREE for clautolisp) and opened an interactive GUI session so the licence /
+user environment would be live, clearing an SSH-launched validation. Attempted
+the EPURE --dwg gate from poseidon over SSH against the owner's built alfe
+(src/ogamita/clautolisp, HEAD 99a72e48, which carries the fix), forcing
+BricsCAD V25 (BRICSCAD_EXE) to honour "use EPURE 2022, not V27", slot-locked:
+
+- Plain =alfe -norc --quiet --bricscad -x (princ ...) --quit= (no --epure)
+  reached READY and exited 0 -- BricsCAD V25 itself runs headless over SSH,
+  re-confirming the native --dwg row premise.
+- =alfe --bricscad --epure= (batch and --mode automation) aborted before READY
+  (~67-83 s, last status BOOTING, node "RibbonRow", launcher exited); pjb
+  confirmed the EPURE licence server was unavailable (VPN reset did not help).
+
+Deferred again by pjb (2026-12-22): the EPURE check on pfenny waits for the
+EPURE licence server. The core --dwg fix is unchanged and its two regression
+tests (bricscad-print-command-dwg-wins-over-a-cached-template,
+bricscad-batch-start-engine-forwards-requested-drawing) were re-run green (6/6)
+on qt6-gui today. When the licence server is back, run the EPURE --dwg row
+(verify:epure:windows, or the same alfe command interactively on pfenny) and
+close this issue.
