@@ -66,6 +66,28 @@ status.txt opens with `BOOTING`."
                        (alfe.protocol.file:read-current-status session))))
       (delete-workdir workdir))))
 
+(test protocol-init-session-clears-a-used-workdir
+  "A workdir used before keeps nothing of its last session: its SHUTDOWN in
+control.txt made the next CAD stop before READY, every second run
+(alfe-reused-workdir-stale-control)."
+  (let ((workdir (make-test-workdir "reused")))
+    (unwind-protect
+        (let* ((old (alfe.protocol.file:init-session workdir))
+               (paths (list (alfe.protocol.file:protocol-session-control-path old)
+                            (alfe.protocol.file:protocol-session-stdin-path old)
+                            (merge-pathnames
+                             "results.txt"
+                             (alfe.protocol.file:protocol-session-protocol-dir old))))
+               (stdout (alfe.protocol.file:protocol-session-stdout-path old)))
+          (dolist (path (cons stdout paths))
+            (%write-lsp path (format nil "SHUTDOWN~%")))
+          (let ((new (alfe.protocol.file:init-session workdir)))
+            (dolist (path paths)
+              (is (not (probe-file path)) "~A is still there" path))
+            (is (zerop (with-open-file (in stdout) (file-length in))))
+            (is (string= "BOOTING" (alfe.protocol.file:read-current-status new)))))
+      (delete-workdir workdir))))
+
 ;;; --- vendored runtime LSP integrity ---------------------------------
 
 (defun %count-chars (path char)
