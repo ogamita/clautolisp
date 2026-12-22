@@ -1,0 +1,103 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: autocad-headless-vla-object-nil-probe-artifact — accoreconsole has no Application COM object, so the probe VLA/COM suites emit spurious AutoCAD-vs-BricsCAD divergences
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: probe-fidelity
+#+DEPENDS: windows-runner-sunset-probe-campaign
+#+BRANCH: -
+
+autocad-headless-vla-object-nil-probe-artifact
+==============================================
+
+Symptom
+-------
+
+In the full-manifest AutoCAD 2022 baseline (=probe-results/autocad/ms-windows/
+20261222T192504Z=, captured on the Windows runner via accoreconsole headless),
+=(vlax-get-acad-object)= returns =nil=. Every VLA/COM-dependent probe case then
+fails downstream with
+
+: ERROR type d'argument incorrect: VLA-OBJECT nil
+
+because each VLA accessor is handed =nil= instead of a live object. The
+BricsCAD V26 baseline (=probe-results/bricscad/macos/20261222T195646Z=, driven
+through alfe with a real Application COM object) returns real values for the
+same cases, so the two baselines DIFFER on every such case -- 34 of them --
+and they show up in a naive AutoCAD-vs-BricsCAD diff as "divergences" when they
+are nothing of the kind.
+
+Root cause
+----------
+
+accoreconsole is a headless *core* console: it has no running AutoCAD
+Application, hence no top-level Application COM object. =(vlax-get-acad-object)=
+is therefore =nil= -- arguably the correct headless behaviour, not a bug in
+clautolisp or in AutoCAD. The probe suites =bool=, =com-app= and =docs-com=
+nonetheless assume a live Application / ActiveDocument and emit their
+observations regardless, so the whole VLA/COM column of the AutoCAD baseline is
+=VLA-OBJECT nil= errors.
+
+The discriminating observation:
+
+: [com-app] type of (vlax-get-acad-object)   AC: nil        BC: VLA-OBJECT
+
+Everything else cascades from that single nil.
+
+Scope (measured, baselines of 2026-12-22)
+-----------------------------------------
+
+34 AutoCAD cases carry a =VLA-OBJECT nil= value, by suite:
+
+| suite           | cases |
+|-----------------+-------|
+| bool            |    18 |
+| com-app         |     8 |
+| docs-com        |     6 |
+| entget-pointers |     1 |
+| arx-vba         |     1 |
+
+Impact
+------
+
+1. The AutoCAD VLA/COM surface is effectively UNCHARACTERIZED by the headless
+   probe -- every VLA property/ActiveDocument/Layouts case is an artifact, not
+   a measurement.
+2. These cases masquerade as real divergences in any AutoCAD-vs-BricsCAD diff,
+   inflating and polluting the divergence surface (they were noticed exactly
+   this way while diffing the two 2026-12-22 baselines for
+   =vendor-probe-autocad-bricscad-divergences=). Any future divergence folding
+   over VLA/COM must exclude them or it will spec an artifact.
+
+Resolution options (lightest -> heaviest)
+------------------------------------------
+
+1. Probe-side guard (doable NOW, no AutoCAD needed). At the start of each
+   VLA/COM suite, test =(vlax-get-acad-object)=; if =nil=, emit a single
+   =OBSERVE <suite>.no-com-app yes= (or a skip marker) and SKIP the
+   Application-dependent cases, so a headless engine produces an honest
+   "not applicable" rather than a wall of =VLA-OBJECT nil= that reads as a
+   divergence. This makes the diff honest immediately.
+2. Mark the affected suites =:requires-com-app= in the manifest and have the
+   comparator / divergence tooling treat a nil-Application engine's results for
+   them as N/A rather than comparable observations.
+3. Characterize the AutoCAD VLA/COM surface for real by driving full =acad.exe=
+   in =-Automation= (a COM-bearing GUI session) instead of accoreconsole, so
+   =(vlax-get-acad-object)= is a live object. This needs an AutoCAD GUI session
+   (rarer than the headless runner) AND the Windows runner, which has now
+   sunset (~2026-12-19) -- so it is gated behind future real-AutoCAD access.
+   Tracked for perishability under =windows-runner-sunset-probe-campaign=.
+
+Recommendation: do (1) now for probe honesty; keep (3) as the real
+characterization, to run opportunistically if a COM-bearing AutoCAD session
+becomes available.
+
+Evidence
+--------
+
+- =probe-results/autocad/ms-windows/20261222T192504Z/results.sexp= (AutoCAD
+  2022, accoreconsole headless): 34 =VLA-OBJECT nil= cases; the root case
+  =type of (vlax-get-acad-object)= -> =nil=.
+- =probe-results/bricscad/macos/20261222T195646Z/results.sexp= (BricsCAD V26,
+  Application COM object live): same cases return real values.
+
+Filed 2026-12-22, incidental to the AutoCAD-vs-BricsCAD baseline diff.
