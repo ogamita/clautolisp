@@ -65,6 +65,19 @@ should be T/nil), vle-vector-normalise (nil vs zero vector), vle-aci2rgb
 integer overflow (signals where AutoCAD wraps / BricsCAD widens). Fold into the
 spec and open per-builtin fix issues; only then are these resolved.
 
+FULLY FOLDED 2026-12-22 (clautolisp 2.5.221). The per-builtin fix issues were
+opened AND closed: issues/closed/numeric-edges-vendor-divergences.issue
+(integer overflow dialect-resolved -- autocad/strict wrap + INT_MIN-1
+underflow-to-real, bricscad/lax widen to 64-bit INT; atof C99 hex-float, DONE
+2.4.18) and issues/closed/vle-extension-vendor-divergences.issue (vle-member
+T/nil, vle-vector-normalise zero vector, vle-aci2rgb full palette, vle-rgb2aci
+int + 3-int arity with the list form kept as a lenient extension; vle-list-split
+and vle-vector-getucs likewise). The three VLE markers where clautolisp was
+already correct (vle-subst-nth out-of-range -> list unchanged, vle-string-replace
+replace-all, vle-string-split empty tokens kept) had their ;;; SPEC-UNCERTAIN:
+source markers flipped to ;;; Vendor: cites in the same change. None of these
+nine VLE markers nor the two numeric ones remains open.
+
 Open uncertainties (open this list as you add SPEC-UNCERTAIN
 markers — keep it sorted by function name):
 

@@ -11173,13 +11173,14 @@ the element at position N or NIL if shorter."
 (defun builtin-vle-subst-nth (lst idx val)
   ;; (vle-subst-nth lst idx val) — replace item at IDX. Per spec,
   ;; the description matches VLE-PUT-NTH almost verbatim but
-  ;; doesn't pin down the out-of-range behaviour. We take the
-  ;; conservative interpretation: return lst unchanged when IDX
-  ;; is out of range (no padding, no error).
+  ;; doesn't pin down the out-of-range behaviour; we return lst
+  ;; unchanged (no padding, no error).
   ;;
-  ;;; SPEC-UNCERTAIN: out-of-range IDX in VLE-SUBST-NTH (pad like
-  ;;;   VLE-PUT-NTH, or leave unchanged, or signal?). Probe queued
-  ;;;   in deferred-spec-research.issue.
+  ;;; Vendor: BricsCAD V26 (probe-vle, 2026-10-24;
+  ;;;   probe-results/bricscad/macos/20261024T201604Z;
+  ;;;   vle-extension-vendor-divergences): an out-of-range IDX leaves
+  ;;;   LST UNCHANGED -- which is what we do. AutoCAD has no such
+  ;;;   function (VLE-* is BricsCAD-only, confirmed on hardware).
   (require-proper-list lst "VLE-SUBST-NTH")
   (let ((i (require-int32 idx "VLE-SUBST-NTH")))
     (cond
@@ -11796,11 +11797,11 @@ when the input is zero-length under TOL."
   ;; (vle-string-replace newStr oldStr inString) — replace EVERY
   ;; occurrence of OLD-STR with NEW-STR in IN-STRING.
   ;;
-  ;;; SPEC-UNCERTAIN: replace-first vs replace-all. The Bricsys
-  ;;;   description ("new string replacing oldStr") doesn't pin
-  ;;;   it down; we chose replace-all because that matches the
-  ;;;   common idiom and the function isn't named "replace-first".
-  ;;;   Probe queued in deferred-spec-research.issue.
+  ;;; Vendor: BricsCAD V26 (probe-vle, 2026-10-24;
+  ;;;   probe-results/bricscad/macos/20261024T201604Z;
+  ;;;   vle-extension-vendor-divergences): replace-ALL (an empty
+  ;;;   NEW-STR deletes every OLD-STR) -- which is what we do.
+  ;;;   AutoCAD has no such function (VLE-* is BricsCAD-only).
   (let ((needle (autolisp-string-value (require-string old-str "VLE-STRING-REPLACE")))
         (rep    (autolisp-string-value (require-string new-str "VLE-STRING-REPLACE")))
         (hay    (autolisp-string-value (require-string in-string "VLE-STRING-REPLACE"))))
@@ -11827,9 +11828,11 @@ when the input is zero-length under TOL."
   ;; the characters in KEYS. Empty tokens between consecutive
   ;; delimiters are kept (matches the BricsCAD reference output).
   ;;
-  ;;; SPEC-UNCERTAIN: empty-token handling between adjacent
-  ;;;   delimiters. We keep them; BricsCAD might collapse them.
-  ;;;   Probe queued in deferred-spec-research.issue.
+  ;;; Vendor: BricsCAD V26 (probe-vle, 2026-10-24;
+  ;;;   probe-results/bricscad/macos/20261024T201604Z;
+  ;;;   vle-extension-vendor-divergences): empty tokens between
+  ;;;   adjacent delimiters are KEPT -- which is what we do.
+  ;;;   AutoCAD has no such function (VLE-* is BricsCAD-only).
   (let ((k (autolisp-string-value (require-string keys "VLE-STRING-SPLIT")))
         (s (autolisp-string-value (require-string string "VLE-STRING-SPLIT"))))
     (let ((result '())

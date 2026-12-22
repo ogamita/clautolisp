@@ -336,6 +336,24 @@ the vendors differ): integer-overflow policy, atof hex-float, vle-member return,
 vle-vector-normalise zero case, vle-aci2rgb 10-249 table, vle-rgb2aci arg shape.
 The committed results.sexp are the citations.
 
+ALL SIX RESOLVED and FOLDED (verified 2026-12-22 on the current binary, re-run
+under autocad-2022 / bricscad-v26):
+- B1 integer-overflow + atof hex-float -> issues/closed/numeric-edges-vendor-divergences.issue
+  (overflow dialect-resolved: autocad/strict WRAP mod 2^32 with INT_MIN-1
+  underflow-to-real, bricscad/lax WIDEN to 64-bit INT; atof C99 hex-float
+  DONE 2.4.18). Current binary gives AutoCAD (-2147483556 -2147483648 1410065408
+  -2.14748e+09) and BricsCAD (2147483740 2147483648 10000000000 -2147483649)
+  exactly as B1 measured, and (atof "0x1p4") -> 16.0.
+- B2 vle-member / vle-vector-normalise / vle-aci2rgb / vle-rgb2aci ->
+  issues/closed/vle-extension-vendor-divergences.issue (member T/nil,
+  normalise zero -> zero vector, aci2rgb 10-249 tabulated, rgb2aci accepts
+  int + 3 ints; the (R G B) list form is KEPT as a clautolisp lenient
+  extension -- the owner's recorded call, not a bug).
+- The three VLE markers where clautolisp was already right (vle-subst-nth
+  out-of-range, vle-string-replace replace-all, vle-string-split empty tokens)
+  had their ;;; SPEC-UNCERTAIN: source markers flipped to ;;; Vendor: cites
+  (clautolisp 2.5.221). B1/B2 fold-back is complete.
+
 ** B12 — harness transport can't capture command prompts through alfe (design correction)
 The jobs ran green but the capture is EMPTY of real prompts: on BricsCAD every
 =CMDPROBE= line shows =active=4= and LASTPROMPT = alfe's own injected bootstrap
@@ -447,7 +465,9 @@ artefacts. Folded into the spec's READ, PRIN1 and SETVAR "Tested Behaviour".
   BricsCAD refuses or wraps to 16 bits with ERRNO 0; both use ERRNO 20 for a
   read-only name, return the value given, accept a symbol name. clautolisp
   checks no range and uses other ERRNOs:
-  issues/open/setvar-validation-as-measured.issue (needs B5's ranges).
+  issues/closed/setvar-validation-as-measured.issue (DONE: SETVAR now
+  range-checks and uses the measured ERRNOs 20/0/22/87 per dialect, from
+  B5's ranges, in cador/source/sysvar-validation-data.lisp).
 
 * B5 sysvar flags / defaults / ranges -- suite written 2026-11-16
 probes/sources/probe-sysvar-flags.lsp, GENERATED from the sysvar inventory
