@@ -51,6 +51,20 @@ so that we know when to shut it down.")
 (defun subprocess-output-stream ()
   (uiop:process-info-output *subprocess-renderer-process*))
 
+(defun launch-gui-driver (command)
+  "Start the GUI driver COMMAND, a string for the shell or a list (PROGRAM
+ARGUMENT...). Return its uiop process-info, with a stream to write to it and one
+to read from it, in UTF-8 whatever the locale."
+  (let ((effective (if (stringp command)
+                       (list "/bin/sh" "-c" command)
+                       command)))
+    (dcl-debug "launching subprocess: ~S" effective)
+    (uiop:launch-program effective
+                         :input :stream
+                         :output :stream
+                         :error-output :interactive
+                         :external-format :utf-8)))
+
 (defun ensure-subprocess-running ()
   (dcl-debug "ensure-subprocess-running: alive=~A command=~S"
              (and *subprocess-renderer-process*
@@ -61,19 +75,12 @@ so that we know when to shut it down.")
     (unless *subprocess-renderer-command*
       (signal-sexp-wire-error
        "no GUI driver command configured; set CLAUTOLISP_GUI."))
-    (let ((effective (if (stringp *subprocess-renderer-command*)
-                         (list "/bin/sh" "-c" *subprocess-renderer-command*)
-                         *subprocess-renderer-command*)))
-      (dcl-debug "launching subprocess: ~S" effective)
-      (handler-case
-          (setf *subprocess-renderer-process*
-                (uiop:launch-program effective
-                                     :input :stream
-                                     :output :stream
-                                     :error-output :interactive))
-        (error (e)
-          (dcl-debug "launch-program FAILED: ~A" e)
-          (error e))))
+    (handler-case
+        (setf *subprocess-renderer-process*
+              (launch-gui-driver *subprocess-renderer-command*))
+      (error (e)
+        (dcl-debug "launch-program FAILED: ~A" e)
+        (error e)))
     (dcl-debug "subprocess launched; sending :hello")
     (write-sexp-message
      (list :hello *sexp-protocol-version*)

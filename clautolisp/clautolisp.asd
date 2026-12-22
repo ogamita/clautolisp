@@ -741,7 +741,8 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "autolisp-opendcl/tests/project-writer")
    (:file "autolisp-opendcl/tests/project-reader-tests")
    (:file "autolisp-opendcl/tests/wire-tests")
-   (:file "autolisp-opendcl/tests/runtime-tests"))
+   (:file "autolisp-opendcl/tests/runtime-tests")
+   (:file "autolisp-opendcl/tests/renderer-tests"))
   :perform (asdf:test-op (op system)
                          (declare (ignore op system))
                          (uiop:symbol-call :clautolisp.autolisp-opendcl.tests

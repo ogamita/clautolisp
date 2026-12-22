@@ -33,7 +33,7 @@ These identify things:
 | =(:opendcl-hello VERSION)=             | the first message                        |
 | =(:project-load PROJECT TREE)=         | here is a project                        |
 | =(:project-unload PROJECT)=            | forget it                                |
-| =(:form-open FID PROJECT ID POSITION)= | make the form whose =:id= is ID, to be shown at =(X Y)=, or =nil= for no preference, but do not show it yet |
+| =(:form-open FID PROJECT INDEX POSITION)= | make the form at INDEX in the =:forms= of the project, from 0, to be shown at =(X Y)=, or =nil= for no preference, but do not show it yet |
 | =(:form-show FID)=                     | show it; if it is shown, bring it to the front |
 | =(:property-set FID CID NAME VALUE)=   | give a property a value                  |
 | =(:bye)=                               | the end                                  |
@@ -56,8 +56,8 @@ ARGUMENTS are those OpenDCL gives the handler, in their order. The renderer send
 only the events the project names a handler for.
 
 A renderer that only knows DCL says nothing when it starts. clautolisp must
-therefore not wait for =:opendcl-hello= without a limit of time;
-=wire-greet-renderer= does not have one, the caller sets it.
+therefore not wait for =:opendcl-hello= without a limit of time, which
+=wire-greet-renderer= takes as =:limit=, in seconds.
 
 * The life of a form
 
@@ -68,9 +68,9 @@ clautolisp never has to ask.
 
 1. =:form-open=. The renderer makes the form with the values of the project, but
    does not show it. A =:form-open= follows for each of its tab pages: they are
-   forms of the project whose =:parent= is the =:id= of the form, with a FID of
-   their own, since the numbers of their controls are not different from those of
-   the form. The other messages about the life of the form name the form only, and
+   forms of the project whose =:parent= is the =:id= of the form, and which mostly
+   have that =:id= themselves, hence INDEX. They have a FID of their own, since the
+   numbers of their controls are not different from those of the form. The other messages about the life of the form name the form only, and
    the pages follow it.
 2. =:property-set=, for each property a program has changed, and for those the
    handler of Initialize changes. clautolisp calls that handler itself, and the
@@ -86,7 +86,9 @@ clautolisp never has to ask.
    that event either.
 
 If the user closes a form while =:form-close= is on its way, the renderer answers
-=:no-such-form=.
+=:no-such-form=. The handlers of Ok and Cancel are always in that case, since
+=:form-closed= follows these events at once: the status that =dcl-Form-Close= gives
+there replaces that of =:form-closed=.
 
 * Requests and answers
 
@@ -137,13 +139,14 @@ A refusal has a code and a message for the user. clautolisp answers with
 (let ((channel (make-wire-channel input output
                                   :answer-function (lambda (name &rest arguments) ...))))
   (wire-greet-renderer channel)            ; => (:modal :label ...)
-  (wire-send channel '(:form-open 1 "Demo" "Main" nil))
+  (wire-send channel '(:form-open 1 "Demo" 0 nil))
   (wire-send channel '(:form-show 1))
   (wire-request channel :form-close 1 5)   ; => (100 200)
   (wire-next-message channel))             ; => (:event ...), or :eof
 #+end_src
 
 What goes wrong signals =opendcl-wire-error=, with a code: that of the refusal, or
-=:closed= (the renderer has ended), =:bad-message= or =:version=. A channel has a
+=:closed= (the renderer has ended), =:bad-message=, =:silent= (no first word in
+time) or =:version=. A channel has a
 =:side=, =:runtime= by default; =:renderer= makes the other end, for a renderer
 written in Lisp or for tests.

@@ -22,113 +22,64 @@ each property has a getter and a setter, `dcl-Control-GetText`,
 guess; see opendcl-runtime-core.issue for the source. `dcl-Project-Import`, which
 takes a project in base 64 (what a `.odcl.lsp` file holds), is to be done here too.
 
-Context
--------
+State (2026-12-22, clautolisp 2.6.43)
+-------------------------------------
 
-After Phase 1 (`opendcl-runtime-core.issue` +
-`opendcl-renderer-scaffold.issue`), Button / Label / EditBox /
-OK / Cancel land. Real OpenDCL applications need substantially
-more: TreeView, ListView with sortable columns, PropertyGrid,
-ImageList-backed image buttons, tabbed pages, group boxes,
-ComboBox with autocomplete, DateTimePicker, RichEdit, dockable
-palette tab stacks. This issue captures the bulk extension of the
-catalogue.
+Shown by `clautolisp-gui-qt`: label, text button, text box, check box, option
+button, frame, tab strip. The others are a box with the name of their type.
 
-The scaffolding is fixed: each control is a triple of
-  - a runtime constructor (instantiated from the project tree),
-  - a wire encoding (under `(:control-create FID …)` and
-    associated `(:property-set …)` / `(:list-populate …)`),
-  - a Qt-side materialiser plus property-map entry.
-
-Suggested ordering (revisit per scenario need)
-----------------------------------------------
-
-  1. Layout and containers
-       - Tab / TabPage      (QTabWidget / QWidget pages)
-       - GroupBox           (QGroupBox)
-       - Panel              (QFrame with layout)
-       - Splitter           (QSplitter)
-     Layout containers come first because every later control needs
-     a layout parent.
-
-  2. Choice / selection
-       - CheckBox           (QCheckBox)
-       - RadioButton        (QRadioButton + QButtonGroup)
-       - ComboBox           (QComboBox; editable + autocomplete)
-       - ListBox            (QListWidget — single / multi select)
-
-  3. Tabular / hierarchical
-       - ListView           (QTreeView with QStandardItemModel,
-                              columns, sort indicator)
-       - TreeView           (QTreeWidget for V1 simplicity;
-                              switch to MVC later if needed)
-
-  4. Rich-edit and images
-       - RichEdit           (QTextEdit; subset of RTF in V1)
-       - ImageButton        (QToolButton with QIcon)
-       - StaticImage        (QLabel with QPixmap)
-       - ImageList          (resource-side: indexed pixmap registry
-                              shared by image-bearing controls)
-
-  5. Time / date / numeric
-       - DateTimePicker     (QDateTimeEdit)
-       - SpinBox            (QSpinBox / QDoubleSpinBox)
-       - Slider             (QSlider)
-       - ProgressBar        (QProgressBar; read-only host-driven)
-
-  6. PropertyGrid           (QTreeView with custom delegate, or
-                              third-party widget — research at the
-                              ticket stage)
-
-For each control:
-  - the property-map entry (OpenDCL property name → Qt property
-    accessor) goes in the renderer's
-    `opendcl_property_map.{hpp,cpp}` (per
-    opendcl-renderer-scaffold.issue);
-  - the AutoLISP builtin coverage stays at the *generic* property
-    surface (`dcl_Control_GetProperty` / `SetProperty`) plus the
-    list-manipulation family
-    (`dcl_List_Add`, `dcl_List_Insert`, `dcl_List_Remove`,
-    `dcl_List_Clear`, `dcl_List_Get`, `dcl_List_Set`,
-    `dcl_Tree_AddNode`, `dcl_Tree_RemoveNode`, …);
-  - the wire messages stay within the catalogue defined by
-    `opendcl-wire-protocol.issue`.
-
-In scope
---------
-
-For each control above:
-  - constructor in clautolisp/autolisp-opendcl;
-  - property-map entries on the Qt side;
-  - mock-renderer fixture so MockHost-driven tests cover the
-    builtin behaviour without a display.
-
-Out of scope
+What remains
 ------------
 
-  - ActiveX/COM host controls. They require a CAD bridge and are
-    deferred to V2 (noted in `opendcl.plan`).
-  - Per-platform native renderers.
-  - Cosmetic theming (let Qt do its default thing in V1).
+The controls, by how often the 189 upstream sample projects use them:
+
+| control          | uses | functions (class)   |
+|------------------+------+---------------------|
+| combo box        |  707 | ComboBox            |
+| splitter         |  168 | -                   |
+| graphic button   |  126 | -                   |
+| list box         |   98 | ListBox             |
+| list view        |   84 | ListView            |
+| picture box      |   77 | PictureBox          |
+| grid             |   70 | Grid                |
+| image combo box  |   63 | ImageComboBox       |
+| rectangle        |   49 | -                   |
+| hatch, tree, option list, block view, hyperlink, calendar, slider, scroll bar, progress bar, spin button, angle slider, slide view, html, dwg preview, dwg list, block list, animation | 7 to 35 each | mostly their own |
+
+For each control:
+
+  - its widget in `opendcl_form.cpp` (`makeWidget`, `apply`), its events, and its
+    type in `controlTypes`;
+  - its `dcl-Class-Function` functions in `autolisp-opendcl/source/runtime.lisp`,
+    through the request :call, which nothing uses yet; what they change in the
+    properties (the items of a list) must be known to clautolisp after the form is
+    closed;
+  - a script in `tools/clautolisp-gui-qt/tests`, and a scenario in
+    `opendcl-conformance.issue`.
+
+Also:
+
+  - pictures (the :pictures of the project): graphic buttons, picture boxes, and
+    TitleBarIcon;
+  - forms: file dialogs (`dcl-Form-Show` refuses them), options tabs, docking of
+    palettes and control bars, `dcl-Form-Center`, `-Hide`, `-Resize`, `-Enable`,
+    timers;
+  - for all controls: `dcl-Control-SetFocus`, `-GetPos`, `-SetPos`, `-ZOrder`,
+    the events KeyDown, KeyUp and those of the mouse, drag and drop;
+  - EventInvoke: 1 asks for the handler to be called once the CAD is ready for
+    commands; clautolisp calls all of them when it gets the event;
+  - tab strips: `dcl-TabStrip-*`, images, SelChanging;
+  - `dcl-Project-Import`.
+
+Several merge requests, one for each cluster.
+
+Out of scope: ActiveX controls (they need a CAD; noted in `opendcl.plan`),
+renderers of each platform, themes.
 
 Acceptance criteria
 -------------------
 
-  - Each control category has at least one scenario in the
-    conformance corpus (`opendcl-conformance.issue`) that exercises
-    construction + a representative property get/set + at least
-    one event.
-  - PropertyGrid renders something usable for the upstream sample
-    that uses it (one of the demo `.odcl` files); accept that V1's
-    PropertyGrid won't match every quirk of the MFC implementation.
-  - autolisp-spec "OpenDCL Controls" subsection lists every
-    implemented control and its supported properties / events,
-    cross-referenced to the upstream reference.
-
-Notes
------
-
-Don't try to land everything in one drop. Break the work into
-per-control or per-cluster PRs once Phase 1 is green, ideally one
-PR per row in the ordering above. Each PR adds one or two corpus
-scenarios.
+  - Each control has at least one scenario in the conformance corpus that shows it,
+    gets and sets a property, and handles an event.
+  - The grid shows something usable for the upstream sample `Grid.odcl`.
+  - The user manual lists the controls and events there are.

@@ -1,0 +1,21 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: alfe-windows-test-cleanup-open-log — a test fails on Windows because a CAD still has its log open
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: test
+#+BRANCH: -
+
+alfe-windows-test-cleanup-open-log
+==================================
+
+Seen once: job `test:alfe:windows` of the merge request !645 (2026-12-22), in
+PROTOCOL-DETACH-SERVE-RESUME-HOSTED-NO-REST. What the test checks passed; its
+cleanup could not delete the log of the CAD, `Drawing1_....log`, which another
+process still had open, and that error failed the test. The job may fail without
+stopping the pipeline.
+
+Windows refuses to delete an open file, so the cleanup should try again for a few
+seconds, then leave the file with a message, and not fail the test.
+
+Acceptance: the cleanup of the test succeeds, with a message, when a file of its
+directory is held open by another process.

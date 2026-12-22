@@ -2006,7 +2006,8 @@ printf 'name=Claude\nshout=1\naccept\n' | clautolisp -norc -q --dcl tui -l greet
 
 ** OpenDCL projects
 
-clautolisp reads OpenDCL projects (~.odcl~) and has the basic ~dcl-*~ functions.
+clautolisp reads OpenDCL projects (~.odcl~), shows their forms and has the basic
+~dcl-*~ functions.
 As in a CAD, they exist once the command OPENDCL has run:
 
 #+begin_src lisp
@@ -2016,9 +2017,32 @@ As in a CAD, they exist once the command OPENDCL has run:
 (dcl-Form-Show Demo/Main)
 #+end_src
 
-*There is no program yet to show the forms*: ~dcl-Form-Show~ says so and returns
-~nil~. Everything else works without one, so a program can be loaded and its
-forms and properties inspected and changed.
+The forms are shown by the program ~clautolisp-gui-qt~
+(~tools/clautolisp-gui-qt~, which needs Qt 6), given with ~--gui CMD~ or
+~$CLAUTOLISP_GUI~:
+
+#+begin_src sh
+clautolisp --gui clautolisp-gui-qt -i -l my-program.lsp
+#+end_src
+
+~--dcl~ changes nothing for them: there is no terminal version of an OpenDCL form.
+Without that program ~dcl-Form-Show~ says so and returns ~nil~. Everything else
+works, so a program can be loaded and its forms and properties inspected and
+changed.
+
+- Shown: modal and modeless dialogs, palettes and control bars (as windows of
+  their own), tab pages. Not yet: options tabs and file dialogs.
+- Controls: labels, text buttons, text boxes, check boxes, option buttons, frames
+  and tab strips. *The others are drawn as a grey box with the name of their type*,
+  and do nothing.
+- Events: ~Clicked~, ~EditChanged~, ~MaxText~, ~ReturnPressed~, ~SetFocus~,
+  ~KillFocus~ and ~Changed~ (tab strip) of the controls; ~Initialize~,
+  ~CancelClose~, ~Ok~, ~Cancel~, ~Close~, ~Size~, ~Move~ and ~Help~ (F1) of the
+  forms. ~EventInvoke~ is ignored.
+
+~dcl-Form-Show~ returns at once for a form that is not modal. The form stays while
+the REPL waits for a line, and its handlers run then; it disappears with
+clautolisp. So a script that shows such a form needs ~-i~, as above.
 
 - Projects :: ~dcl-Project-Load~, ~dcl-Project-Unload~, ~dcl-Project-GetForms~,
   ~dcl-GetProjects~. The forms of a project with a password are not listed.
@@ -2760,8 +2784,8 @@ Options that are actions, one-shot queries or per-run files (=-l=, =-x=,
 export of one would change what a run *does*.
 
 ** Knobs
-- ~$CLAUTOLISP_GUI~ :: DCL GUI driver command, used when ~--gui~ is
-  omitted. See /DCL dialogs/ above.
+- ~$CLAUTOLISP_GUI~ :: DCL and OpenDCL GUI driver command, used when ~--gui~ is
+  omitted. See /DCL dialogs/ and /OpenDCL projects/ above.
 - ~$CLAUTOLISP_DCL_DEBUG~ :: when set and non-empty, trace the DCL
   subprocess renderer on standard error, each line prefixed
   ~[dcl-debug]~. The first thing to set when a dialog does not appear

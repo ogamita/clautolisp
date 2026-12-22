@@ -15,13 +15,22 @@
 (defstruct input-context
   (stream nil :type (or null stream)))
 
+(defvar *input-wait-function* nil
+  "Called with the stream before a line is read from it, for what has to go on
+while the user types nothing. It returns when there is something to read; :EOF
+says that it has met the end of the input.")
+
 (defun read-line-from-input-context (input-context)
   "Read one line from INPUT-CONTEXT, or :EOF. A CRLF line ending is
 normalised here, at the input boundary: when the stream does not translate
 CRLF (SBCL on MS-Windows, an Emacs shell buffer sending CRLF), READ-LINE
 leaves the CR at the end of the line, and `,help<CR>' then named the
 unknown command \"help<CR>\"."
-  (let ((line (read-line (input-context-stream input-context) nil :eof)))
+  (let* ((stream (input-context-stream input-context))
+         (line (if (and *input-wait-function*
+                        (eq (funcall *input-wait-function* stream) :eof))
+                   :eof
+                   (read-line stream nil :eof))))
     (if (and (stringp line)
              (plusp (length line))
              (char= #\Return (char line (1- (length line)))))

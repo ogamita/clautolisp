@@ -1,5 +1,6 @@
 // clautolisp-gui-qt — Qt6 subprocess driver for the clautolisp DCL
-// renderer. Speaks the sexp wire protocol over stdio.
+// renderer. Speaks the sexp wire protocol over stdio, and that of OpenDCL
+// (opendcl_server.hpp) when the runtime begins with (:opendcl-hello ...).
 //
 // stdin is read on a dedicated worker thread because Qt's
 // QSocketNotifier is unreliable on macOS for non-socket file
@@ -9,6 +10,8 @@
 // parses and dispatches.
 
 #include "dialog_window.hpp"
+#include "opendcl_server.hpp"
+#include "player.hpp"
 #include "sexp.hpp"
 #include "wire.hpp"
 
@@ -21,6 +24,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
+#include <memory>
 #include <sstream>
 #include <string>
 #include <unistd.h>
@@ -95,7 +99,12 @@ signals:
 class Driver : public QObject {
     Q_OBJECT
 public:
-    Driver() {
+    // Without LISTEN the messages come from a script only.
+    explicit Driver(bool listen)
+        : opendcl_([](const clautolisp::Sexp& message) {
+              clautolisp::writeMessage(std::cout, message);
+          }) {
+        if (!listen) return;
         connect(&reader_, &StdinReader::messageReady,
                 this, &Driver::onMessage,
                 Qt::QueuedConnection);
@@ -144,12 +153,20 @@ private slots:
             std::cerr << "[gui-qt] sexp read error: " << e.what() << '\n';
             return;
         }
+        dispatch(msg);
+    }
+
+public:
+    clautolisp::OpenDclServer& opendcl() { return opendcl_; }
+
+    void dispatch(const clautolisp::Sexp& msg) {
         if (msg.type() != clautolisp::Sexp::Type::List || msg.asList().empty()) {
             return;
         }
         const auto& items = msg.asList();
         const auto& head = items[0];
         if (head.type() != clautolisp::Sexp::Type::Keyword) return;
+        if (opendcl_.handle(msg)) return;
         const std::string& tag = head.asKeyword();
         if (tag == "OPEN-DIALOG") {
             handleOpen(msg);
@@ -171,6 +188,7 @@ private slots:
     }
 
 private:
+    clautolisp::OpenDclServer opendcl_;
     StdinReader reader_;
     QHash<long long, QPointer<clautolisp::DialogWindow>> windows_;
 
@@ -311,7 +329,40 @@ int main(int argc, char** argv) {
         }
     }
 
-    Driver driver;
+    // --replay FILE: the messages of FILE instead of those of the runtime.
+    // --act FILE: do what FILE says with the forms the runtime shows.
+    // Both are for tests; player.hpp says what the files can contain.
+    std::string script;
+    bool replay = false;
+    for (int i = 1; i < argc; ++i) {
+        std::string option(argv[i]);
+        if (option == "--replay" || option == "--act") {
+            if (i + 1 >= argc) {
+                std::cerr << "clautolisp-gui-qt: " << option
+                          << " needs a file\n";
+                return 2;
+            }
+            script = argv[++i];
+            replay = option == "--replay";
+        }
+    }
+
+    Driver driver(!replay);
+    std::unique_ptr<clautolisp::Player> player;
+    if (!script.empty()) {
+        try {
+            player = std::make_unique<clautolisp::Player>(
+                script, driver.opendcl(),
+                [&driver](const clautolisp::Sexp& message) {
+                    driver.dispatch(message);
+                },
+                replay);
+        } catch (const std::exception& problem) {
+            std::cerr << "clautolisp-gui-qt: " << problem.what() << '\n';
+            // The reader thread waits for its input: see below.
+            std::_Exit(2);
+        }
+    }
     int code = app.exec();
 
     // The reader thread is parked in std::cin.get(); QThread's
