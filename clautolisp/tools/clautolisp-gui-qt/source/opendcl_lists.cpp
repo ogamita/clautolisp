@@ -4,6 +4,7 @@
 #include <QFontDatabase>
 #include <QPainter>
 #include <QScrollBar>
+#include <QStyledItemDelegate>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -12,6 +13,29 @@
 namespace clautolisp {
 
 // ---- The widgets ------------------------------------------------------------
+
+namespace {
+
+const int indentRole = Qt::UserRole + 1;
+
+// Items that are not all at the same distance from the edge.
+class IndentDelegate : public QStyledItemDelegate {
+public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+    void paint(QPainter* painter, const QStyleOptionViewItem& option,
+               const QModelIndex& index) const override {
+        QStyleOptionViewItem moved(option);
+        moved.rect.adjust(index.data(indentRole).toInt(), 0, 0, 0);
+        QStyledItemDelegate::paint(painter, moved, index);
+    }
+};
+
+} // namespace
+
+ComboBox::ComboBox(QWidget* parent) : QComboBox(parent) {
+    connect(this, &QComboBox::currentIndexChanged, this,
+            [this]() { updateImages(); });
+}
 
 void ComboBox::showPopup() {
     if (dropDown) dropDown();
@@ -28,6 +52,7 @@ void ComboBox::setItems(const QStringList& items) {
     // its new size.
     bool open = view()->isVisible();
     QString text = isEditable() ? currentText() : QString();
+    places_.clear();
     if (open) hidePopup();
     clear();
     addItems(items);
@@ -64,6 +89,35 @@ void ComboBox::showLineweights(const QList<long long>& weights) {
         painter.fillRect(0, (picture.height() - thick) / 2, picture.width(),
                          thick, palette().color(QPalette::Text));
         painter.end();
+        setItemIcon(i, QIcon(picture));
+    }
+}
+
+void ComboBox::showImages(const QVector<QImage>& images,
+                          const QVector<ImagePlace>& places) {
+    if (images.isEmpty()) return;
+    images_ = images;
+    places_ = places;
+    setIconSize(images.first().size());
+    if (!dynamic_cast<IndentDelegate*>(itemDelegate())) {
+        setItemDelegate(new IndentDelegate(this));
+    }
+    for (int i = 0; i < count() && i < places.size(); ++i) {
+        setItemData(i, qBound(0, places[i].indent, 1000), indentRole);
+    }
+    updateImages();
+}
+
+void ComboBox::updateImages() {
+    for (int i = 0; i < count() && i < places_.size(); ++i) {
+        QImage image = images_.value(i == currentIndex()
+                                         ? places_[i].whenSelected
+                                         : places_[i].image);
+        QPixmap picture = QPixmap::fromImage(image);
+        if (picture.isNull()) {         // keep its place
+            picture = QPixmap(iconSize());
+            picture.fill(Qt::transparent);
+        }
         setItemIcon(i, QIcon(picture));
     }
 }
@@ -181,6 +235,17 @@ void FormPane::applyList(Control& control, const QString& key) {
             list->clear();
             list->addItems(items);
         }
+    } else if (key == "itemimages" && combo) {
+        QVector<ComboBox::ImagePlace> places;
+        const Sexp images = spec.properties.value("itemimages").value;
+        for (const Sexp& item : images.asList()) {
+            const SexpList& parts = item.asList();
+            auto part = [&parts](size_t i, int none) {
+                return i < parts.size() ? static_cast<int>(parts[i].asInt()) : none;
+            };
+            places.append({part(0, -1), part(1, -1), part(2, 0)});
+        }
+        combo->showImages(spec.images, places);
     } else if (key == "itemdata" && combo) {
         QList<long long> data;
         auto value = spec.properties.constFind("itemdata");
@@ -269,7 +334,7 @@ void FormPane::selected(Control& control, const QList<int>& indices) {
         control.spec.texts("List").value(index).toStdString());
     userChanged(control, "Selection",
                 rows.empty() ? Sexp::makeNil() : Sexp::makeList(rows));
-    if (control.spec.type == "COMBO-BOX") userChanged(control, "Text", text);
+    if (control.spec.type != "LIST-BOX") userChanged(control, "Text", text);
     if (control.spec.integer("SelectionStyle") == 0) {
         userEvent(control, "SelChanged", {Sexp::makeInt(index), text});
     } else {
@@ -311,6 +376,10 @@ Sexp FormPane::call(long long cid, const QString& function,
         return Sexp::makeList(std::move(names));
     }
     Control* control = find(cid);
+    if (control && control->spec.type == "PICTURE-BOX") {
+        return callPictureBox(*control, function.section('-', 1).toLower(),
+                              arguments);
+    }
     QAbstractItemView* view = control ? listOf(control->widget) : nullptr;
     if (!view) throw std::invalid_argument("no such function");
     QString name = function.section('-', 1).toLower();

@@ -22,11 +22,12 @@ each property has a getter and a setter, `dcl-Control-GetText`,
 guess; see opendcl-runtime-core.issue for the source. `dcl-Project-Import`, which
 takes a project in base 64 (what a `.odcl.lsp` file holds), is to be done here too.
 
-State (2026-12-22, clautolisp 2.6.45)
+State (2026-12-22, clautolisp 2.6.46)
 -------------------------------------
 
 Shown by `clautolisp-gui-qt`: label, text button, text box, check box, option
-button, frame, tab strip, combo box, list box. The others are a box with the name of their type.
+button, frame, tab strip, combo box, list box, image combo box, graphic button,
+picture box, splitter, rectangle. The others are a box with the name of their type.
 
 What remains
 ------------
@@ -35,13 +36,8 @@ The controls, by how often the 189 upstream sample projects use them:
 
 | control          | uses | functions (class)   |
 |------------------+------+---------------------|
-| splitter         |  168 | -                   |
-| graphic button   |  126 | -                   |
 | list view        |   84 | ListView            |
-| picture box      |   77 | PictureBox          |
 | grid             |   70 | Grid                |
-| image combo box  |   63 | ImageComboBox       |
-| rectangle        |   49 | -                   |
 | hatch, tree, option list, block view, hyperlink, calendar, slider, scroll bar, progress bar, spin button, angle slider, slide view, html, dwg preview, dwg list, block list, animation | 7 to 35 each | mostly their own |
 
 Combo boxes and list boxes are done (2.6.44, `source/list-controls.lisp` and
@@ -56,6 +52,14 @@ right click selects also sends SelChanged; shift and click begin at the item wit
 the focus, whatever SetAnchorIndex says; NoIntegralHeight is ignored; typed text
 stays in the edit box when items are added (OpenDCL may lose it: not measured).
 
+Done in 2.6.46 (`source/pictures.lisp`, `source/image-combos.lisp`,
+`opendcl_pictures.cpp`, `opendcl_images.cpp`): graphic buttons, picture boxes, image
+combo boxes, splitters, rectangles, TitleBarIcon. The places of controls that follow a
+splitter agree with the 1946 values stored in the samples. Left: metafiles (picture
+types 2 and 4), ToolTipPicture, the drag and drop of these controls, the position of a splitter
+kept from one session to the next, MouseMove for list boxes and text boxes of several
+lines.
+
 For each control:
 
   - its widget in `opendcl_form.cpp` (`makeWidget`, `apply`), its events, and its
@@ -68,8 +72,6 @@ For each control:
 
 Also:
 
-  - pictures (the :pictures of the project): graphic buttons, picture boxes, and
-    TitleBarIcon;
   - forms: file dialogs (`dcl-Form-Show` refuses them), options tabs, docking of
     palettes and control bars, `dcl-Form-Center`, `-Hide`, `-Resize`, `-Enable`,
     timers;

@@ -1,4 +1,4 @@
-(:opendcl-hello 1 (:modal :modeless :palette :control-bar :tab-page :label :text-button :frame :text-box :check-box :option-button :tab-strip :combo-box :list-box))
+(:opendcl-hello 1 (:modal :modeless :palette :control-bar :tab-page :label :text-button :frame :text-box :check-box :option-button :tab-strip :combo-box :list-box :image-combo-box :graphic-button :picture-box :splitter :rectangle))
 (:event 1 1 "Clicked" ())
 (:property-changed 1 2 "Text" "a")
 (:event 1 2 "EditChanged" ("a"))

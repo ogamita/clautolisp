@@ -6,13 +6,16 @@
 //
 //   (:click FORM CONTROL)          press and release the mouse button on it
 //   (:type FORM CONTROL "text")    select what it has and type over it
-//   (:key FORM :enter)             or :escape, :tab: press this key
+//   (:key FORM :enter)             or :escape, :tab, :space, :left: press it
 //   (:tab FORM CONTROL INDEX)      choose a page of a tab strip
 //   (:select FORM CONTROL INDEX)   click on an item of a list box, or choose one of
 //                                  a combo box; with a fourth argument, t, press
 //                                  Control too
 //   (:drop FORM CONTROL)           have the list of a combo box appear
 //   (:double-click FORM CONTROL)   on the current item of a list box
+//   (:right-click FORM CONTROL)
+//   (:drag FORM CONTROL X1 Y1 X2 Y2)  press at a point of it, release at another
+//   (:pixels FORM CONTROL X Y ...) with --replay, write the colours of these points
 //   (:resize FORM WIDTH HEIGHT)
 //   (:close FORM)                  close its window as the window manager does
 //   (:grab FORM "file.png")        write a picture of the form

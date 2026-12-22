@@ -56,6 +56,11 @@ bool OpenDclServer::handle(const Sexp& message) {
             }
         } else if (tag == "PROPERTY-SET" && items.size() == 5) {
             setProperty(items);
+        } else if (tag == "DRAW" && items.size() == 4) {
+            Shown shown = forms_.value(items[1].asInt());
+            if (shown.pane) {           // else closed meanwhile
+                shown.pane->draw(items[2].asInt(), items[3].asList());
+            }
         } else if (tag == "REQUEST" && items.size() >= 3 && isInt(items[1])) {
             answer(items[1].asInt(), items[2].asKeyword(), items);
         } else if (tag == "REPLY" && items.size() == 3 && isInt(items[1])) {
@@ -115,10 +120,10 @@ void OpenDclServer::openForm(const SexpList& items) {
         if (!owner.pane) {
             throw std::runtime_error("The form of a tab page is not open.");
         }
-        shown.pane = new FormPane(fid, spec, *this);
+        shown.pane = new FormPane(fid, spec, project->pictures, *this);
         owner.pane->addPage(shown.pane);
     } else {
-        shown.pane = new FormPane(fid, spec, *this);
+        shown.pane = new FormPane(fid, spec, project->pictures, *this);
         shown.window = new FormWindow(shown.pane, *this);
         const SexpList& position = items[4].asList();
         if (position.size() == 2) {

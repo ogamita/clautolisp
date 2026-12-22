@@ -36,6 +36,7 @@ These identify things:
 | =(:form-open FID PROJECT INDEX POSITION)= | make the form at INDEX in the =:forms= of the project, from 0, to be shown at =(X Y)=, or =nil= for no preference, but do not show it yet |
 | =(:form-show FID)=                     | show it; if it is shown, bring it to the front |
 | =(:property-set FID CID NAME VALUE)=   | give a property a value                  |
+| =(:draw FID CID DRAWINGS)=             | draw in a picture box, over what it shows |
 | =(:bye)=                               | the end                                  |
 
 TREE is the project as the reader gives it (project-file.org), except that
@@ -56,6 +57,32 @@ What is selected in a combo box or a list box is a property of the wire only,
 ="Selection"=: the list of the indices, from 0, in order; =nil= for nothing. Both
 sides send it. =:property-set= of ="List"= leaves nothing selected; clautolisp sends
 ="Selection"= after it when something is.
+
+The items of an image combo box have images: ="ItemImages"=, also of the wire only, is
+a list with =(IMAGE SELECTED-IMAGE INDENT)= for each item. An image is an index in the
+image list of the control, -1 for none. clautolisp sends it after ="List"=.
+
+DRAWINGS is a list of these. C is a colour, a number of OpenDCL or =(R G B)=; X and Y
+are in pixels from the upper left corner of the box.
+
+| Drawing                                     | What it is                      |
+|---------------------------------------------+---------------------------------|
+| =(:line X1 Y1 X2 Y2 C)=                     |                                 |
+| =(:point X Y C)=                            | one pixel                       |
+| =(:arc X Y RADIUS SX SY EX EY C)=           | centre, then towards the start and the end |
+| =(:circle X Y WIDTH HEIGHT C)=              | an ellipse                      |
+| =(:rect X Y WIDTH HEIGHT C)=, =:solid-rect= | its edge; filled                |
+| =(:hatch X Y WIDTH HEIGHT C PATTERN)=       | 0 to 5, the patterns of Windows |
+| =(:edge X Y WIDTH HEIGHT KIND)=             | 1 to 8, see the user manual     |
+| =(:focus-rect X Y WIDTH HEIGHT)=            | dotted                          |
+| =(:text X Y C BACK TEXT PLACE DISABLED)=    | BACK is =nil= for white; PLACE says which point of the text is at X Y: ="TL"=, ="TC"=, ="TR"=, ="BL"=, ="BC"=, ="BR"= |
+| =(:wrapped-text X Y WIDTH C BACK TEXT SIDE)= | SIDE is ="L"=, ="C"= or ="R"=  |
+| =(:picture X Y ID ENABLED MASKED)=          | a picture of the project        |
+| =(:refresh)=                                | paint the box again: what was drawn goes |
+| =(:store)=                                  | keep what is drawn              |
+
+The renderer sends the event Paint each time the box has been painted again.
+clautolisp sends no drawing while the box cannot be seen.
 
 ARGUMENTS are those OpenDCL gives the handler, in their order. The renderer sends
 only the events the project names a handler for.
@@ -119,7 +146,9 @@ Every request gets exactly one answer.
 =(:request 18 :call 1 3 "ListBox-GetTopIndex" nil)=. These are, for a list box,
 GetTopIndex, SetTopIndex, GetFocusIndex, SetFocusIndex, GetAnchorIndex,
 SetAnchorIndex and HitPointTest; for a combo box, GetTopIndex, SetTopIndex,
-GetDroppedWidth, SetDroppedWidth, GetEditSel, SetEditSel and ClearEdit. ="Fonts"=,
+GetDroppedWidth, SetDroppedWidth, GetEditSel, SetEditSel and ClearEdit (the same for
+an image combo box, with ="ImageComboBox-"=); for a picture box, GetTextExtent and
+LoadPictureFile, which gets the full name of the file. ="Fonts"=,
 with CID 0, is not a function of OpenDCL: the names of the fonts. The others,
 such as ListBox-AddString, act on the items or on what is selected: clautolisp works
 out the result and sends it with =:property-set=, once for all the calls since it
