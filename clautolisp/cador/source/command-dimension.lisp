@@ -1990,21 +1990,110 @@ stations QDIM extracts from a selected object."
       (push (first seg) pts)
       (push (second seg) pts))))
 
-(defun %cmd-qdim (host tokens)
-  "QDIM: quick dimension a selection set. cador implements the non-interactive
-Continuous half: select geometry (one or more picks ended by an empty token), then --
-with Continuous the default -- a dimension-line position point. cador extracts the
-geometry's endpoints as stations, picks the axis from their dominant extent (X ->
-horizontal dimensions, Y -> vertical), sorts and de-duplicates them, and builds a
-chain of continuous linear dimensions between consecutive stations at the position.
+(defun %qdim-mode (tok)
+  "Fold a QDIM mode-keyword token to a keyword (the vendors' option letters C S B O R D
+P E T), defaulting to :continuous for NIL and NIL for an unrecognised token."
+  (cond ((null tok)                                  :continuous)
+        ((%command-option-p tok "c" "continuous")    :continuous)
+        ((%command-option-p tok "s" "staggered")     :staggered)
+        ((%command-option-p tok "b" "baseline")      :baseline)
+        ((%command-option-p tok "o" "ordinate")      :ordinate)
+        ((%command-option-p tok "r" "radius")        :radius)
+        ((%command-option-p tok "d" "diameter")      :diameter)
+        ((%command-option-p tok "p" "datumpoint")    :datumpoint)
+        ((%command-option-p tok "e" "edit")          :edit)
+        ((%command-option-p tok "t" "settings")      :settings)
+        (t                                           nil)))
 
-Vendor: AutoCAD 2022 (probe-qdim) -- QDIM Continuous over two end-to-end horizontal
-lines (stations 0, 10, 25) makes two rotated-linear dimensions measuring 10 and 15,
-exactly the consecutive-station chain. The other QDIM modes (Staggered / Baseline /
-Ordinate / Radius / Diameter / datumPoint / Edit / seTtings) and the interactive pick
-loop are deferred to the cadgui layer; a mode keyword other than Continuous consumes a
-position and builds nothing. Only axis-aligned (horizontal / vertical) Continuous runs
-are exercised -- a diagonal run would need aligned dimensions (SPEC-UNCERTAIN)."
+(defun %qdim-axis-stations (host ents)
+  "(values HORIZ-P STATIONS): the endpoints of ENTS' outlines sorted and de-duplicated
+along their dominant axis (HORIZ-P = the X extent dominates, so the stations run along
+X and the dimensions are horizontal)."
+  (let ((pts '()))
+    (dolist (e ents) (setf pts (append pts (%qdim-entity-points host e))))
+    (if (rest pts)
+        (let* ((xs (mapcar #'first pts)) (ys (mapcar #'second pts))
+               (xr (- (reduce #'max xs) (reduce #'min xs)))
+               (yr (- (reduce #'max ys) (reduce #'min ys)))
+               (horiz (>= xr yr)))
+          (values horiz (%qdim-stations pts (if horiz #'first #'second))))
+        (values t nil))))
+
+(defun %qdim-continuous (host horiz stations pos)
+  "Continuous: a linear dimension between each consecutive station pair, the dimension
+line through POS. Vendor-confirmed on AutoCAD 2022 (probe-qdim)."
+  (loop for (a b) on stations while b
+        do (let ((p3 (if horiz
+                         (list (/ (+ (first a) (first b)) 2.0d0) (second pos))
+                         (list (first pos) (/ (+ (second a) (second b)) 2.0d0)))))
+             (%build-linear-dimension host a b p3 nil))))
+
+(defun %qdim-baseline (host horiz stations pos)
+  "Baseline: from the first station, a linear dimension to each later station, the
+dimension lines stacked DIMDLI*DIMSCALE apart starting at POS and marching away from
+the geometry. The dimension count (N-1) and measurements (distance from the first
+station) are the standard QDIM Baseline contract; the exact stacking offset and side
+are SPEC-UNCERTAIN until probed (probe-qdim _Baseline case staged -- CAD hosts were
+unreachable at implementation time)."
+  (when stations
+    (let* ((s0 (first stations))
+           (step (* (%dim-var host "DIMDLI" 3.75d0) (%dim-scale host)))
+           (dir (if horiz
+                    (if (>= (second pos) (second s0)) 1.0d0 -1.0d0)
+                    (if (>= (first pos) (first s0)) 1.0d0 -1.0d0)))
+           (i 0))
+      (dolist (s (rest stations))
+        (let ((p3 (if horiz
+                      (list (/ (+ (first s0) (first s)) 2.0d0)
+                            (+ (second pos) (* dir i step)))
+                      (list (+ (first pos) (* dir i step))
+                            (/ (+ (second s0) (second s)) 2.0d0)))))
+          (%build-linear-dimension host s0 s p3 nil)
+          (incf i))))))
+
+(defun %qdim-ordinate (host horiz stations pos)
+  "Ordinate: an ordinate dimension at each station, the leader reaching POS's level, so
+a horizontal-axis set reads each station's X (vertical leaders) and a vertical-axis set
+each station's Y. One dimension per station reading its coordinate is the standard QDIM
+Ordinate contract; the exact leader length/side is SPEC-UNCERTAIN until probed
+(probe-qdim _Ordinate case staged)."
+  (dolist (s stations)
+    (let ((leader (if horiz
+                      (list (first s) (second pos))     ; vertical leader   -> X-datum
+                      (list (first pos) (second s)))))   ; horizontal leader -> Y-datum
+      (%build-ordinate-dimension host s leader))))
+
+(defun %qdim-radial (host ents leader diameter-p)
+  "Radius (DIAMETER-P nil) or diameter (DIAMETER-P t): one radial dimension per circle/
+arc in ENTS, the text toward LEADER (non-circular entities are skipped). One radial
+dimension per round object is the standard QDIM Radius/Diameter contract; the shared
+leader point and exact per-dimension placement are SPEC-UNCERTAIN until probed
+(probe-qdim _Radius / _Diameter cases staged)."
+  (dolist (e ents)
+    (ignore-errors (%build-radial-dimension host e leader diameter-p))))
+
+(defun %cmd-qdim (host tokens)
+  "QDIM: quick dimension a selection set. Select geometry (one or more picks ended by an
+empty token), an optional mode keyword (Continuous the default), then a dimension-line
+position point. cador implements the non-interactive series modes:
+
+  Continuous  a linear dimension between each consecutive station (vendor-confirmed,
+              probe-qdim on AutoCAD 2022: stations 0/10/25 -> dims 10 and 15);
+  Baseline    a linear dimension from the first station to each later one, stacked;
+  Ordinate    an ordinate dimension at each station reading its coordinate;
+  Radius      a radius dimension for each circle/arc in the selection;
+  Diameter    a diameter dimension for each circle/arc in the selection.
+
+cador extracts the geometry's endpoints as stations, picks the axis from their dominant
+extent (X -> horizontal, Y -> vertical), and sorts/de-duplicates them. Only Continuous
+is vendor-confirmed so far; Baseline / Ordinate / Radius / Diameter reuse the vendor-
+confirmed DIMLINEAR / DIMORDINATE / DIMRADIUS / DIMDIAMETER builders over the QDIM
+station orchestration, whose arrangement details are SPEC-UNCERTAIN until the staged
+probe-qdim cases can run (the CAD hosts were unreachable at implementation time). The
+Staggered mode (ambiguous nesting), the datumPoint / Edit / seTtings options, and the
+interactive pick loop are deferred to the cadgui layer; those tokens consume a position
+and build nothing. Only axis-aligned runs are exercised -- a diagonal run would need
+aligned dimensions (SPEC-UNCERTAIN)."
   (let ((ents '()))
     ;; selection set: picks until an empty / absent token
     (loop
@@ -2018,31 +2107,27 @@ are exercised -- a diagonal run would need aligned dimensions (SPEC-UNCERTAIN)."
             (progn (setf tokens r) (push e ents))
             (progn (setf tokens (rest tokens)) (return)))))
     (unless ents (return-from %cmd-qdim tokens))
-    ;; optional mode keyword
-    (let ((tok (first tokens)) (deferred-mode nil))
-      (cond
-        ((and tok (%command-option-p tok "c" "continuous")) (setf tokens (rest tokens)))
-        ((and tok (%command-option-p tok "s" "staggered" "b" "baseline" "o" "ordinate"
-                                     "r" "radius" "d" "diameter" "p" "datumpoint"
-                                     "e" "edit" "t" "settings"))
-         (setf tokens (rest tokens) deferred-mode t)))
+    ;; optional mode keyword (a point here is the position, Continuous the default)
+    (let* ((ktok (first tokens))
+           (keyword-p (and ktok (not (%command-token-point ktok))))
+           (mode (if keyword-p (%qdim-mode ktok) :continuous)))
+      (when keyword-p (setf tokens (rest tokens)))
       (let ((pos (%command-token-point (first tokens))))
         (when pos (setf tokens (rest tokens)))
-        (when (and pos (not deferred-mode))
-          (let ((pts '()))
-            (dolist (e ents) (setf pts (append pts (%qdim-entity-points host e))))
-            (when (rest pts)
-              (let* ((xs (mapcar #'first pts)) (ys (mapcar #'second pts))
-                     (xr (- (reduce #'max xs) (reduce #'min xs)))
-                     (yr (- (reduce #'max ys) (reduce #'min ys)))
-                     (horiz (>= xr yr))
-                     (p (%xy pos))
-                     (stations (%qdim-stations pts (if horiz #'first #'second))))
-                (loop for (a b) on stations while b
-                      do (let ((p3 (if horiz
-                                       (list (/ (+ (first a) (first b)) 2.0d0) (second p))
-                                       (list (first p) (/ (+ (second a) (second b)) 2.0d0)))))
-                           (%build-linear-dimension host a b p3 nil))))))))))
+        (when pos
+          (case mode
+            ((:radius :diameter)
+             (%qdim-radial host (reverse ents) (%xy pos) (eq mode :diameter)))
+            ((:continuous :baseline :ordinate)
+             (multiple-value-bind (horiz stations) (%qdim-axis-stations host ents)
+               (when stations
+                 (let ((p (%xy pos)))
+                   (ecase mode
+                     (:continuous (%qdim-continuous host horiz stations p))
+                     (:baseline   (%qdim-baseline host horiz stations p))
+                     (:ordinate   (%qdim-ordinate host horiz stations p)))))))
+            ;; :staggered / :datumpoint / :edit / :settings / NIL -> deferred no-op
+            (t nil))))))
   tokens)
 
 (define-cador-command "DIMLINEAR"   '%cmd-dimlinear)

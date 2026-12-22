@@ -1299,6 +1299,82 @@ default value DEFAULT at the origin). Returns nothing useful."
           (is (< (abs (- (first meas) 10.0d0)) 1d-6))
           (is (< (abs (- (second meas) 15.0d0)) 1d-6)))))))
 
+(defun %ct-qdim-dims (mock)
+  "The DIMENSION entities currently live in MOCK's main space."
+  (remove-if-not (lambda (e) (eq (clautolisp.cador::entity-handle-kind e) :dimension))
+                 (clautolisp.cador::%selectable-entities mock)))
+
+(defun %ct-qdim-measurements (mock)
+  "The group-42 measurements of MOCK's DIMENSION entities, ascending."
+  (sort (mapcar (lambda (e) (clautolisp.cador::%entity-group-value e 42))
+                (%ct-qdim-dims mock))
+        #'<))
+
+(test command-qdim-baseline-stacks-from-first-station
+  ;; QDIM Baseline over the two lines (stations 0, 10, 25): one linear dimension from
+  ;; the first station to each later one -> two dimensions measuring 10 and 25. The
+  ;; count (N-1) and measurements are the vendor-standard QDIM Baseline contract; the
+  ;; exact dimension-line stacking is SPEC-UNCERTAIN (probe-qdim _Baseline case staged).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (let ((l1 (clautolisp.autolisp-host:host-entlast mock)))
+      (clautolisp.autolisp-host:host-command mock '("._line" "10,0" "25,0" ""))
+      (let ((l2 (clautolisp.autolisp-host:host-entlast mock)))
+        (clautolisp.autolisp-host:host-command mock (list "._qdim" l1 l2 "" "_Baseline" "0,5"))
+        (let ((meas (%ct-qdim-measurements mock)))
+          (is (= (length (%ct-qdim-dims mock)) 2))
+          (is (< (abs (- (first meas) 10.0d0)) 1d-6))
+          (is (< (abs (- (second meas) 25.0d0)) 1d-6)))))))
+
+(test command-qdim-ordinate-marks-each-station
+  ;; QDIM Ordinate over the two lines (stations 0, 10, 25): an ordinate dimension at
+  ;; each station reading its X coordinate -> three ordinate dimensions 0, 10, 25.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (let ((l1 (clautolisp.autolisp-host:host-entlast mock)))
+      (clautolisp.autolisp-host:host-command mock '("._line" "10,0" "25,0" ""))
+      (let ((l2 (clautolisp.autolisp-host:host-entlast mock)))
+        (clautolisp.autolisp-host:host-command mock (list "._qdim" l1 l2 "" "_Ordinate" "0,5"))
+        (let ((dims (%ct-qdim-dims mock)) (meas (%ct-qdim-measurements mock)))
+          (is (= (length dims) 3))
+          ;; each an ordinate dimension (group-70 type bits = 6)
+          (is (every (lambda (e) (= 6 (logand (clautolisp.cador::%entity-group-value e 70) 7))) dims))
+          (is (< (abs (- (first meas) 0.0d0)) 1d-6))
+          (is (< (abs (- (second meas) 10.0d0)) 1d-6))
+          (is (< (abs (- (third meas) 25.0d0)) 1d-6)))))))
+
+(test command-qdim-radius-dimensions-each-circle
+  ;; QDIM Radius over two circles (r 5 and r 3): one radius dimension per circle,
+  ;; measuring 5 and 3.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (let ((c1 (clautolisp.autolisp-host:host-entlast mock)))
+      (clautolisp.autolisp-host:host-command mock '("._circle" "20,0" "3"))
+      (let ((c2 (clautolisp.autolisp-host:host-entlast mock)))
+        (clautolisp.autolisp-host:host-command mock (list "._qdim" c1 c2 "" "_Radius" "10,10"))
+        (let ((dims (%ct-qdim-dims mock)) (meas (%ct-qdim-measurements mock)))
+          (is (= (length dims) 2))
+          ;; radius dimensions (group-70 type bits = 4)
+          (is (every (lambda (e) (= 4 (logand (clautolisp.cador::%entity-group-value e 70) 7))) dims))
+          (is (< (abs (- (first meas) 3.0d0)) 1d-6))
+          (is (< (abs (- (second meas) 5.0d0)) 1d-6)))))))
+
+(test command-qdim-diameter-dimensions-each-circle
+  ;; QDIM Diameter over two circles (r 5 and r 3): one diameter dimension per circle,
+  ;; measuring 10 and 6.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (let ((c1 (clautolisp.autolisp-host:host-entlast mock)))
+      (clautolisp.autolisp-host:host-command mock '("._circle" "20,0" "3"))
+      (let ((c2 (clautolisp.autolisp-host:host-entlast mock)))
+        (clautolisp.autolisp-host:host-command mock (list "._qdim" c1 c2 "" "_Diameter" "10,10"))
+        (let ((dims (%ct-qdim-dims mock)) (meas (%ct-qdim-measurements mock)))
+          (is (= (length dims) 2))
+          ;; diameter dimensions (group-70 type bits = 3)
+          (is (every (lambda (e) (= 3 (logand (clautolisp.cador::%entity-group-value e 70) 7))) dims))
+          (is (< (abs (- (first meas) 6.0d0)) 1d-6))
+          (is (< (abs (- (second meas) 10.0d0)) 1d-6)))))))
+
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate
   ;; dimension adds ordinate dimensions on the SAME datum axis. Base: an X-datum

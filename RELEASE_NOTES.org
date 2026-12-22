@@ -4018,3 +4018,13 @@ dimensions between consecutive stations. Matching AutoCAD 2022, QDIM over two
 end-to-end lines (stations 0, 10, 25) makes two dimensions measuring 10 and 15. The
 other QDIM modes (Staggered / Baseline / Ordinate / Radius / Diameter / datumPoint /
 Edit / seTtings) and the interactive pick loop are deferred to the cadgui layer.
+
+* clautolisp 2.5.189: QDIM gains the Baseline, Ordinate, Radius and Diameter series
+=QDIM= now covers four more series modes over a selection set: Baseline (a linear
+dimension from the first station to each later one), Ordinate (an ordinate dimension at
+each station reading its coordinate), Radius and Diameter (a radial dimension for each
+circle/arc). These reuse the vendor-confirmed DIMLINEAR / DIMORDINATE / DIMRADIUS /
+DIMDIAMETER builders; the station-orchestration arrangement details are confirmed by
+staged probes (probe-qdim) as the CAD hosts become reachable. Staggered (ambiguous
+nesting), the datumPoint / Edit / seTtings options and the interactive pick loop remain
+deferred to the cadgui layer.

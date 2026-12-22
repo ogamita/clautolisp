@@ -37,8 +37,11 @@
       (progn
         (setq n (1+ n))
         (setq s (strcat s " #" (itoa n)
+                        " 70=" (qd--val (cdr (assoc 70 ed)))
+                        " &7=" (itoa (logand (cdr (assoc 70 ed)) 7))
                         " 42=" (qd--val (cdr (assoc 42 ed)))
-                        " 70&7=" (itoa (logand (cdr (assoc 70 ed)) 7))
+                        (if (assoc 40 ed) (strcat " 40=" (qd--val (cdr (assoc 40 ed)))) "")
+                        " 10=" (qd--val (cdr (assoc 10 ed)))
                         " 13=" (qd--val (cdr (assoc 13 ed)))
                         " 14=" (qd--val (cdr (assoc 14 ed))) ";"))))
     (setq e (entnext e)))
@@ -68,6 +71,30 @@
     (vl-catch-all-apply (function (lambda () (entdel before))) '()))
   row)
 
+;; author two CIRCLES (centres (0,0) r 5 and (20,0) r 3), run (command "_.QDIM" .
+;; ARGS) -- 'C1/'C2 the circle enames -- report the created dimensions, then erase.
+(defun qd--author-circles (args / before c1 c2 filled row)
+  (command)
+  (setq before (entlast))
+  (vl-catch-all-apply (function (lambda () (command "_.CIRCLE" "0,0" "5"))) '())
+  (setq c1 (entlast))
+  (vl-catch-all-apply (function (lambda () (command "_.CIRCLE" "20,0" "3"))) '())
+  (setq c2 (entlast))
+  (if (and c1 c2 (not (eq c1 before)) (not (eq c2 c1)))
+    (progn
+      (setq filled (mapcar (function (lambda (x)
+                                       (cond ((eq x 'C1) c1) ((eq x 'C2) c2) (t x)))) args))
+      (vl-catch-all-apply (function (lambda () (apply 'command (cons "_.QDIM" filled)))) '())
+      (command)
+      (setq row (strcat (qd--new-dims before)
+                        " LASTPROMPT=\"" (getvar "LASTPROMPT") "\"")))
+    (setq row "(no-circles)"))
+  (if before (setq c1 (entnext before)) (setq c1 (entnext)))
+  (while c1
+    (setq before c1 c1 (entnext c1))
+    (vl-catch-all-apply (function (lambda () (entdel before))) '()))
+  row)
+
 (defun cad-probe-run-qdim-probes (/ dzin)
   (setq dzin (getvar "DIMZIN"))
   (vl-catch-all-apply (function (lambda () (setvar "DIMZIN" 0))) '())
@@ -76,9 +103,20 @@
   ;; default option) at (0,5).
   (cad-probe-capture "qdim" "QDIM Continuous (2 lines, position) at (0,5)"
     (function (lambda () (qd--author (list 'L1 'L2 "" "0,5")))))
-  ;; explicit Continuous keyword then the position.
   (cad-probe-capture "qdim" "QDIM _Continuous keyword then position (0,5)"
     (function (lambda () (qd--author (list 'L1 'L2 "" "_Continuous" "0,5")))))
+  ;; the other series modes on the same two lines (stations 0, 10, 25)
+  (cad-probe-capture "qdim" "QDIM _Baseline position (0,5)"
+    (function (lambda () (qd--author (list 'L1 'L2 "" "_Baseline" "0,5")))))
+  (cad-probe-capture "qdim" "QDIM _Staggered position (0,5)"
+    (function (lambda () (qd--author (list 'L1 'L2 "" "_Staggered" "0,5")))))
+  (cad-probe-capture "qdim" "QDIM _Ordinate position (0,5)"
+    (function (lambda () (qd--author (list 'L1 'L2 "" "_Ordinate" "0,5")))))
+  ;; Radius / Diameter on two circles (r 5 and r 3)
+  (cad-probe-capture "qdim" "QDIM _Radius (2 circles)"
+    (function (lambda () (qd--author-circles (list 'C1 'C2 "" "_Radius" "10,10")))))
+  (cad-probe-capture "qdim" "QDIM _Diameter (2 circles)"
+    (function (lambda () (qd--author-circles (list 'C1 'C2 "" "_Diameter" "10,10")))))
 
   (vl-catch-all-apply (function (lambda () (setvar "DIMZIN" dzin))) '())
   (princ))
