@@ -3999,3 +3999,13 @@ line is cut, leaving a gap where it meets the object, and the crossing object it
 is untouched -- matching AutoCAD 2022 (probe-dimbreak Manual: the crossed line splits
 in two at the gap). Remove rebuilds the dimension's lines clean. The Auto / object gap
 size uses the =DIMBREAK= system variable (default 3.75) times =DIMSCALE=.
+
+* clautolisp 2.5.187: DIMINSPECT adds an inspection frame
+The =DIMINSPECT= / =-DIMINSPECT= command now works: select a linear or aligned
+dimension, then Add (a shape Round / Angular / None, an inspection label, and an
+inspection rate percentage) or Remove. cador draws the inspection frame -- label |
+value | rate -- around the dimension text as block geometry; Remove rebuilds the
+dimension's lines clean. In AutoCAD / BricsCAD DIMINSPECT is a dialog command (even
+-DIMINSPECT opens the dialog), so cador uses its own command-line order
+([dimension] [Add|Remove] [shape] [label] [rate]) and the exact frame appearance is
+approximate.

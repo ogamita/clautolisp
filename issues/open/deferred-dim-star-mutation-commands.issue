@@ -165,6 +165,19 @@ series from a selection set" half can land here.
   =command-dimbreak-cuts-the-dimension-line=. Probe =probes/sources/probe-dimbreak.lsp=
   (manifest-wired).
 
+- *DIMINSPECT / -DIMINSPECT* -- clautolisp 2.5.187. Draws an inspection frame
+  (label | value | rate, shape Round / Angular / None) around the dimension text as
+  block geometry, entget unchanged; Remove rebuilds the lines clean. Helper
+  =%add-inspection-frame= (carries a =STUB:= marker). cador defines its own CLI order
+  ([dimension] [Add|Remove] [Round|Angular|None] [label] [rate]) because the vendor
+  command is a DIALOG -- even -DIMINSPECT opens the Inspection dialog at its Add branch
+  and will NOT run under headless accoreconsole (probe-diminspect: the Add prompt is
+  reached but no response advances it), so the exact frame geometry, cell layout and
+  storage are *unverifiable headless and SPEC-UNCERTAIN*. Tracked for a GUI-vendor
+  characterisation / DCL dialog in deferred-stubbed-functions. Test
+  =command-diminspect-adds-an-inspection-frame=. Probe
+  =probes/sources/probe-diminspect.lsp= (manifest-wired).
+
 ** Vendor probe results (AutoCAD 2022, 2026-12-22)
 
 Ran =probes/sources/probe-dimtedit.lsp= + =probe-dimedit.lsp= on AutoCAD 2022
@@ -251,15 +264,29 @@ vertical crossing LINE at x = 5:
   not model the AcDbDimBreak record (Remove rebuilds clean instead of undoing one
   break), and the object / Auto gap size is SPEC-UNCERTAIN (unconfirmed headless).
 
+Sixth run (DIMINSPECT, 2026-12-22, probe-diminspect,
+probe-results/autocad/ms-windows/20261222T014516Z) -- a horizontal DIMLINEAR:
+- Plain DIMINSPECT does nothing headless (members 9->9, LASTPROMPT "Commande:"): it is
+  a dialog command, and no modal dialog can appear in accoreconsole.
+- -DIMINSPECT (the command-line form) DOES start: after selecting the dimension it
+  reaches "Ajoutez les donnees d'inspection ou [Supprimer] <Ajouter>:" ("Add inspection
+  data or [Remove] <Add>"). But NO response advanced past it -- incremental steps with
+  "", "_Add", "A" and a shape keyword all left LASTPROMPT at that same prompt, members
+  9->9, xdata 0->0. The Add branch opens the Inspection dialog, which cannot appear
+  headless, so the inspection frame geometry, cell layout, text placement and storage
+  are UNVERIFIABLE from accoreconsole. cador 2.5.187 therefore ships a reasonable frame
+  as block geometry (STUB marker + deferred-stubbed-functions), SPEC-UNCERTAIN, to be
+  aligned later on a GUI vendor run or in the cadgui DCL dialog.
+
 BricsCAD V26 (thalassa) cross-check deferred -- AutoCAD 2026/2022 is the behavioural
 template and the findings are standard-behaviour confirmations, not a divergence to
 resolve; a BricsCAD run can confirm no divergence later.
 
 ** Remaining
 
-*DIMINSPECT* (inspection frame + label), then the *QDIM* non-interactive "Continuous
-series from a selection set" batch half. DIM and QDIM interactive halves stay deferred
-to the cadgui pick loop. Also outstanding (lower priority, SPEC-UNCERTAIN refinements):
-a dedicated DIMJOGLINE probe to pin the exact zigzag geometry, and a vendor
-characterisation of the DIMBREAK Auto / object gap size (both need a display context
-accoreconsole lacks, so a GUI BricsCAD / AutoCAD run or the cadgui itself).
+The *QDIM* non-interactive "Continuous series from a selection set" batch half. DIM and
+QDIM interactive halves stay deferred to the cadgui pick loop. Also outstanding (lower
+priority, SPEC-UNCERTAIN refinements needing a display context accoreconsole lacks, so
+a GUI BricsCAD / AutoCAD run or the cadgui itself): a dedicated DIMJOGLINE probe to pin
+the exact zigzag geometry, the DIMBREAK Auto / object gap size, and the DIMINSPECT
+frame geometry / storage (tracked in deferred-stubbed-functions).

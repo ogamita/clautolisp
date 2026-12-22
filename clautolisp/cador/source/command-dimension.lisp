@@ -1866,6 +1866,113 @@ object / Auto gap size is SPEC-UNCERTAIN (see %dimbreak-at-object)."
                (setf tokens (rest tokens)))))))
     tokens))
 
+(defun %add-inspection-frame (host entity shape label rate)
+  "Add an inspection-dimension frame to DIMENSION ENTITY's block: a frame around the
+measurement text split into three cells -- an inspection LABEL (left), the measurement
+(centre), and the inspection RATE (right, a percentage) -- drawn as block geometry.
+SHAPE is :round (stadium ends), :angular (pointed ends) or :none (no frame outline,
+just the label and rate beside the value). The dimension's own entget is left
+unchanged. Returns ENTITY.
+
+;;; STUB: DIMINSPECT is a DIALOG command in AutoCAD / BricsCAD; even the -DIMINSPECT
+;;; command-line form opens the Inspection dialog at its Add branch, so it does NOT
+;;; run under headless accoreconsole (probe-diminspect: the Add prompt is reached but
+;;; cannot be advanced) and its exact frame geometry, cell proportions, text placement
+;;; and DXF / xdata storage are UNVERIFIABLE from a vendor. cador draws a reasonable
+;;; frame as block geometry with its own CLI order; the precise vendor appearance is
+;;; SPEC-UNCERTAIN. See deferred-dim-star-mutation-commands and the cadgui DCL layer,
+;;; where the real dialog belongs."
+  (multiple-value-bind (dl1 dl2 mid u nrm) (%linear-dim-line-geometry entity)
+    (declare (ignore dl1 dl2))
+    (when (and mid u nrm)
+      (let* ((block (%entity-group-value entity 2))
+             (layer (%current-layer-name host))
+             (member (%dimension-mtext-member host entity))
+             (tp (or (and member (%entity-group-value member 10)) mid))
+             (h (%dim-text-height host))
+             (hh (* 0.9d0 h)) (cell (* 2.6d0 h)) (hw (* 1.5d0 cell))
+             (phi (atan (second nrm) (first nrm)))
+             (members '()))
+        (when (stringp block)
+          (flet ((pt (a b) (%v+ (%xy tp) (%v+ (%v* a u) (%v* b nrm)))))
+            (let ((tl (pt (- hw) hh)) (tr (pt hw hh))
+                  (bl (pt (- hw) (- hh))) (br (pt hw (- hh))))
+              (unless (eq shape :none)
+                ;; top and bottom edges
+                (push (%dim-line-member tl tr layer) members)
+                (push (%dim-line-member bl br layer) members)
+                ;; two cell dividers
+                (push (%dim-line-member (pt (- (* 0.5d0 cell)) hh)
+                                        (pt (- (* 0.5d0 cell)) (- hh)) layer) members)
+                (push (%dim-line-member (pt (* 0.5d0 cell) hh)
+                                        (pt (* 0.5d0 cell) (- hh)) layer) members)
+                (ecase shape
+                  (:round
+                   ;; semicircular stadium caps, radius HH, centred on the edges
+                   (push (%dim-arc-member (pt (- hw) 0.0d0) hh phi (+ phi pi) layer) members)
+                   (push (%dim-arc-member (pt hw 0.0d0) hh (+ phi pi) (+ phi (* 2 pi)) layer) members))
+                  (:angular
+                   ;; pointed ends: a vertex beyond each edge
+                   (let ((lv (pt (- (+ hw (* 0.7d0 hh))) 0.0d0))
+                         (rv (pt (+ hw (* 0.7d0 hh)) 0.0d0)))
+                     (push (%dim-line-member tl lv layer) members)
+                     (push (%dim-line-member lv bl layer) members)
+                     (push (%dim-line-member tr rv layer) members)
+                     (push (%dim-line-member rv br layer) members)))))
+              ;; label (left cell) and rate (right cell) text
+              (when (and (stringp label) (plusp (length label)))
+                (push (%dim-text-member host (pt (- cell) (- (* 0.4d0 h))) label layer) members))
+              (when (and (stringp rate) (plusp (length rate)))
+                (push (%dim-text-member host (pt cell (- (* 0.4d0 h)))
+                                        (concatenate 'string rate "%") layer) members))))
+          (dolist (data (nreverse members))
+            (%host-add-entity host data 'command block)))
+        entity))))
+
+(defun %cmd-diminspect (host tokens)
+  "DIMINSPECT: add (or remove) inspection data on a linear / aligned dimension -- a
+frame around the measurement text holding an inspection label and an inspection rate
+(percentage). Select the dimension, then Add (the default) or Remove; for Add, a
+shape [Round/Angular/None], a label (empty for none) and a rate (default 100).
+
+cador's CLI order is [dimension] [Add|Remove] [Round|Angular|None] [label] [rate].
+AutoCAD / BricsCAD drive this through a dialog (even -DIMINSPECT opens it at the Add
+branch and will not run headless -- probe-diminspect), so the exact vendor frame and
+storage are SPEC-UNCERTAIN; cador draws a reasonable frame as block geometry and
+leaves the dimension's entget unchanged. Remove rebuilds the dimension's lines clean
+(cador keeps no inspection record). See %add-inspection-frame."
+  (multiple-value-bind (entity pick rest) (%take-pick host tokens)
+    (declare (ignore pick))
+    (unless (and entity (eq (entity-handle-kind entity) :dimension)
+                 (%dimension-linear-base-p entity))
+      (return-from %cmd-diminspect tokens))
+    (setf tokens rest)
+    (let ((tok (first tokens)))
+      (cond
+        ((and tok (%command-option-p tok "r" "remove"))
+         (setf tokens (rest tokens))
+         (multiple-value-bind (dl1 dl2 mid u nrm) (%linear-dim-line-geometry entity)
+           (declare (ignore dl1 dl2 mid u))
+           (when nrm
+             (%reposition-linear-dimension host entity
+                                           (%linear-dimension-offset entity nrm)))))
+        (t
+         ;; optional leading Add keyword
+         (when (and tok (%command-option-p tok "a" "add"))
+           (setf tokens (rest tokens)))
+         (let ((shape (let ((s (first tokens)))
+                        (cond ((and s (%command-option-p s "a" "angular"))
+                               (setf tokens (rest tokens)) :angular)
+                              ((and s (%command-option-p s "n" "none"))
+                               (setf tokens (rest tokens)) :none)
+                              ((and s (%command-option-p s "r" "round"))
+                               (setf tokens (rest tokens)) :round)
+                              (t :round))))
+               (label (if (stringp (first tokens)) (pop tokens) ""))
+               (rate (if (stringp (first tokens)) (pop tokens) "100")))
+           (%add-inspection-frame host entity shape label rate)))))
+    tokens))
+
 (define-cador-command "DIMLINEAR"   '%cmd-dimlinear)
 (define-cador-command "DIMALIGNED"  '%cmd-dimaligned)
 (define-cador-command "DIMRADIUS"   '%cmd-dimradius)
@@ -1882,6 +1989,7 @@ object / Auto gap size is SPEC-UNCERTAIN (see %dimbreak-at-object)."
 (define-cador-command "DIMSPACE"    '%cmd-dimspace)
 (define-cador-command "DIMJOGLINE"  '%cmd-dimjogline)
 (define-cador-command "DIMBREAK"    '%cmd-dimbreak)
+(define-cador-command '("DIMINSPECT" "-DIMINSPECT") '%cmd-diminspect)
 (define-cador-command '("DIMSTYLE" "-DIMSTYLE") '%cmd-dimstyle)
 (define-cador-command "LEADER"      '%cmd-leader)
 (define-cador-command "QLEADER"     '%cmd-qleader)

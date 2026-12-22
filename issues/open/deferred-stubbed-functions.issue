@@ -277,6 +277,33 @@ When opening a new STUB marker in future M3/M4/M5 work, add an
 `== NAME[s] (Mn) ==` section here with a one-paragraph rationale
 + a sorted-by-effort upgrade-paths bullet list.
 
+== DIMINSPECT / -DIMINSPECT (cador, 2.5.187) ==
+
+cador's DIMINSPECT draws a reasonable inspection frame (label | value
+| rate, Round / Angular / None) as block geometry and leaves the
+dimension's entget unchanged; the precise vendor appearance and storage
+are SPEC-UNCERTAIN and the STUB marker sits on =%add-inspection-frame=
+(clautolisp/cador/source/command-dimension.lisp). The reason it cannot
+be characterised: DIMINSPECT is a DIALOG command in AutoCAD / BricsCAD,
+and even the -DIMINSPECT command-line form opens the Inspection dialog
+at its Add branch -- probe-diminspect reached "Add inspection data or
+[Remove] <Add>" under headless accoreconsole but NO response ("",
+"_Add", "A", a shape keyword) advanced past it, so the frame geometry,
+cell proportions, text placement and DXF / xdata storage are
+unverifiable headless.
+
+Upgrade paths, lightest -> heaviest:
+- Characterise the vendor behaviour on a GUI BricsCAD (thalassa) or
+  AutoCAD run -- the only way to see what -DIMINSPECT Add actually
+  produces -- then align the frame geometry and record the storage;
+  or capture a DXF written by an inspection dimension and read its
+  AcDbInspection fields.
+- Model the associative inspection record (so entget exposes the
+  label / rate / shape the way the vendors do) rather than drawing
+  frame geometry only.
+- Build the real Inspection dialog in the cadgui DCL layer, where the
+  vendor command lives, and route interactive DIMINSPECT to it.
+
 == Resolved ==
 
 (none yet)

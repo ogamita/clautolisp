@@ -93,6 +93,8 @@ probe-dimjogline.lsp          cad-probe-run-dimjogline-probes
 probe-dimoblique.lsp          cad-probe-run-dimoblique-probes
 # DIMBREAK: entget diff + the gap a break cuts into the dimension's LINE members.
 probe-dimbreak.lsp            cad-probe-run-dimbreak-probes
+# DIMINSPECT: whether the inspection-frame dialog command runs headless at all.
+probe-diminspect.lsp          cad-probe-run-diminspect-probes
 # Drives real commands (LINE/CIRCLE/...) to capture LASTPROMPT; keep near the
 # end, before the documents suite.
 probe-command-prompts.lsp     cad-probe-run-command-prompts-probes

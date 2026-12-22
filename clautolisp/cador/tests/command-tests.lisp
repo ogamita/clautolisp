@@ -1234,6 +1234,48 @@ default value DEFAULT at the origin). Returns nothing useful."
              mock (list "._dimbreak" ename lineobj ""))
             (is (> (length (lines)) n0))))))))
 
+(test command-diminspect-adds-an-inspection-frame
+  ;; DIMINSPECT Add draws an inspection frame (label | value | rate) around the
+  ;; dimension's text as block geometry, WITHOUT changing the dimension's own entget;
+  ;; Remove rebuilds the dimension's lines clean. DIMINSPECT is a dialog command in
+  ;; the vendors (even -DIMINSPECT will not run headless -- probe-diminspect), so the
+  ;; exact frame geometry is SPEC-UNCERTAIN; this checks the cador contract: block
+  ;; geometry added, entget untouched, Remove reverts the member count.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+    (let* ((ename (clautolisp.autolisp-host:host-entlast mock))
+           (entity (clautolisp.cador::cador-find-entity-by-handle
+                    mock (clautolisp.autolisp-runtime:autolisp-ename-value ename)))
+           (block (clautolisp.cador::%entity-group-value entity 2))
+           (ed0 (clautolisp.autolisp-host:host-entget mock ename)))
+      (flet ((members ()
+               (clautolisp.drawing:block-entities
+                (clautolisp.cador::cador-active-drawing mock) block)))
+        (let ((n0 (length (members))))
+          ;; Add a Round inspection frame with label ABC and rate 50
+          (clautolisp.autolisp-host:host-command
+           mock (list "._diminspect" ename "_Add" "_Round" "ABC" "50"))
+          (let ((ed1 (clautolisp.autolisp-host:host-entget mock ename)))
+            ;; block grew (frame + dividers + arcs + label + rate texts)
+            (is (> (length (members)) n0))
+            ;; the dimension's own entget is unchanged (frame is block-only)
+            (is (cl:equal (mapcar #'car ed0) (mapcar #'car ed1)))
+            ;; the label text ABC and the rate "50%" are present as members
+            (let ((texts (remove-if-not
+                          (lambda (m) (eq (clautolisp.cador::entity-handle-kind m) :mtext))
+                          (members))))
+              (flet ((has-text (want)
+                       (some (lambda (m)
+                               (let ((s (clautolisp.cador::%entity-group-value m 1)))
+                                 (and (stringp s) (string= s want))))
+                             texts)))
+                (is (not (null (has-text "ABC"))))
+                (is (not (null (has-text "50%")))))))
+          ;; Remove: rebuild clean -- back to the original member count
+          (clautolisp.autolisp-host:host-command
+           mock (list "._diminspect" ename "_Remove"))
+          (is (= (length (members)) n0)))))))
+
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate
   ;; dimension adds ordinate dimensions on the SAME datum axis. Base: an X-datum
