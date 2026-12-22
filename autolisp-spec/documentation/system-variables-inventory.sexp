@@ -27805,8 +27805,8 @@
 (
   :name "TEXTJUSTIFY"
   :type :string
-  :default "Left"
-  :read-only T
+  :default "."
+  :read-only NIL
   :range NIL
   :bitcoded NIL
   :scope :drawing

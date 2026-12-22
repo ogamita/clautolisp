@@ -1015,6 +1015,7 @@ be."
     ("InvokeFunc" . "Invoke")
     ("Insert" . "InsertBlock")
     ("LoadXref" . "AttachXref")
+    ("GetPictureSize" . "Project-GetPictureSize")
     ("LoadProject" . "Project-Load")
     ("Load_Dialog" . "Project-Load")
     ("Unload_Dialog" . "Project-Unload")

@@ -178,8 +178,9 @@
                               (car (vl-remove-if-not
                                     '(lambda (x) (and (listp x) (= (car x) 'timer)))
                                     trace)))")))
-     ;; B is the first one now
-     (is (equal "B" (evaluate "(vl-princ-to-string (cadr trace))")))
+     ;; B is the first one now; the timer can be faster than the focus
+     (is (equal "B" (evaluate "(vl-princ-to-string
+                                  (car (vl-remove-if 'listp (cdr trace))))")))
      (is (null (evaluate "(vl-remove-if-not
                              '(lambda (x) (and (listp x) (= (car x) 'size)))
                              trace)"))))

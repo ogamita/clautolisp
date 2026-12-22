@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.67 / alfe 2.6.67 /
-read-autolisp 2.6.67). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.68 / alfe 2.6.68 /
+read-autolisp 2.6.68). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -617,6 +617,9 @@ The ~ModelSpace~ of a drawing read from a file no longer counts its dictionaries
 ~LAYEREVAL~, ~HPLAYER~, ~CANNOSCALE~, ...) are saved where AutoCAD keeps them, in the
 dictionary ~AcDbVariableDictionary~, and read from there. Those of the snap, the grid and
 the view (~SNAPANG~, ~VIEWSIZE~, ...) are read from the ~VPORT~ record of the file.
+2.6.68: the system variable ~TEXTJUSTIFY~ can be set, and is ~"."~ in a new drawing, as in
+AutoCAD. ~dcl_getpicturesize~ is another name of ~dcl-Project-GetPictureSize~. The Qt program for
+~--gui~ can be built with Qt 6.4 (Debian 12).
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

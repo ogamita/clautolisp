@@ -101,7 +101,7 @@ was asked, REPLIES being its answers."
 
 (test the-qt-renderer-shows-pages
   (call-with-user
-   '((:wait 300) (:close "Main"))
+   '()
    (lambda ()
      (is (string=
           ""
@@ -120,7 +120,8 @@ was asked, REPLIES being its answers."
                   \"<html><head><title>Mine</title></head><body>x <b>y</b></body></html>\")
                 (note (dcl-Html-ReplaceText Demo/Main/Page \"x\" \"z\"))
                 (note (dcl-Html-GetHtmlDocument Demo/Main/Page))
-                (note (dcl-Html-GetLocationName Demo/Main/Page)))
+                (note (dcl-Html-GetLocationName Demo/Main/Page))
+                (dcl-Form-Close Demo/Main))
               (dcl-Form-Show Demo/Main)"))))
      (is (equal '(t nil nil ("at" "about:blank") ("all" "about:blank") t "z <b>y</b>"
                   "Mine")

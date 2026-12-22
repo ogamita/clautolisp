@@ -171,7 +171,7 @@ MAN_FILES := $(wildcard documentation/man/*.1) \
         audit-file-compat-autocad audit-file-compat-bricscad \
         documentation user-manual tutorial clean-pdf specifications builtins-coverage \
         run-file-compat-bricscad-macos run-file-compat-bricscad-windows \
-        run-file-compat-autocad-windows
+        run-file-compat-autocad-windows gui-qt-if-possible
 ifneq ($(HAVE_QT6_GUI),yes)
 GUI_TARGET :=
 else
@@ -636,6 +636,17 @@ clean-pdf:
 builtins-coverage:
 	@tools/builtins-coverage/coverage.sh > documentation/builtins-coverage.md
 	@echo "wrote documentation/builtins-coverage.md"
+
+# The program that shows DCL and OpenDCL forms, for the tests that drive it. An image
+# without Qt 6 is no error: those tests are then skipped.
+gui-qt-if-possible:
+	@if command -v cmake >/dev/null && command -v c++ >/dev/null \
+	    && { command -v qmake6 || ls -d /usr/lib/*/cmake/Qt6; } >/dev/null 2>&1; then \
+	  cmake -S tools/clautolisp-gui-qt -B tools/clautolisp-gui-qt/build -DCMAKE_BUILD_TYPE=Release \
+	  && cmake --build tools/clautolisp-gui-qt/build --parallel 4; \
+	else \
+	  echo "gui-qt-if-possible: no Qt 6 here; the tests that drive clautolisp-gui-qt are skipped"; \
+	fi
 
 clautolisp/tools/clautolisp-gui-qt/build/clautolisp-gui-qt:
 	cd tools/clautolisp-gui-qt/ && cmake -B build && cmake --build build

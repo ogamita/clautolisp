@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: opendcl-conformance — scenario corpus, spec chapter, coverage tracker
-#+STATUS: TODO
+#+STATUS: PARTIAL
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: opendcl.plan
@@ -127,3 +127,34 @@ Treat this issue as a *backbone* that the other tickets feed into
 — don't try to finish it standalone. Every other ticket in the
 OpenDCL plan should land at least one scenario and one spec entry
 as part of its acceptance criteria.
+
+Progress (2026-12-22, 2.6.68)
+-----------------------------
+
+Item 4 (coverage) is done:
+`clautolisp/autolisp-opendcl/documentation/opendcl-functions.sexp` lists the 585 names that
+OpenDCL 10.1.2.3 defines or documents, and the 161 properties that can be set, by what clautolisp does with them.
+The test THE-FUNCTIONS-OF-OPENDCL-AS-LISTED (tests/coverage-tests.lisp), in `make test`,
+compares it with the functions defined, so there is no report to generate:
+
+  - 541 implemented, 8 defined that always return nil;
+  - 36 not defined: 18 for ActiveX and OLE pictures, and 18 that are the functions of DCL
+    under another name (dcl_start_dialog...), undocumented, whose start_dialog calls a
+    function c:loadlisp that is not in OpenDCL.
+
+"Implemented" is what the user manual says of each: the list does not measure it, and
+nothing was compared with OpenDCL in a CAD.
+
+Items 1 and 2 (scenarios, runner): the tests of `autolisp-opendcl/tests` have this role.
+They write their own projects, script what the renderer or the user does, and check the
+messages and the AutoLISP results, with a renderer in Lisp, and with the Qt program when it
+is built. A second format for the same thing is not planned.
+
+Item 5 (CI): test:clautolisp:sbcl builds the Qt program before the tests (make
+gui-qt-if-possible), so that they drive it, without a screen, and are no longer skipped. It
+needs the CI image with Qt, which is published by the first pipeline of master after the
+merge; before that the job says that there is no Qt and the 23 tests are skipped as before.
+Measured in that image, with Qt 6.4: 1110 checks, none skipped. Two tests that depended on the speed of the
+machine were corrected.
+
+To do: item 3 (a chapter in autolisp-spec).

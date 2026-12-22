@@ -25,7 +25,7 @@
                    ;; and those of the VPORT record
                    ("SNAPANG" . 0.25d0) ("SNAPMODE" . 1) ("GRIDUNIT" . (5d0 7d0))
                    ("VIEWSIZE" . 40d0)
-                   ("HPLAYER" . "0") ("HPORIGIN" . (1d0 2d0)) ("CETRANSPARENCY" . 45))))
+                   ("HPLAYER" . "0") ("HPORIGIN" . (1d0 2d0)) ("CETRANSPARENCY" . 45) ("TEXTJUSTIFY" . "Center"))))
     (flet ((value (name) (sysvar-cell-value (cador-sysvar mock name)))
            (dictionary-text (drawing name)
              (let ((entity (clautolisp.cador::%dictionary-variable-entity drawing name)))
