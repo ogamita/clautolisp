@@ -31,6 +31,8 @@ add_executable(clautolisp-gui-qt
   source/opendcl_table.hpp
   source/opendcl_grid.cpp
   source/opendcl_grid.hpp
+  source/opendcl_tree.cpp
+  source/opendcl_tree.hpp
   source/opendcl_server.cpp
   source/opendcl_server.hpp
   source/player.cpp

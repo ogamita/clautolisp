@@ -393,6 +393,10 @@ Sexp FormPane::call(long long cid, const QString& function,
         return callGrid(*control, function.section('-', 1).toLower(),
                         arguments);
     }
+    if (control && control->spec.type == "TREE") {
+        return callTree(*control, function.section('-', 1).toLower(),
+                        arguments);
+    }
     QAbstractItemView* view = control ? listOf(control->widget) : nullptr;
     if (!view) throw std::invalid_argument("no such function");
     QString name = function.section('-', 1).toLower();

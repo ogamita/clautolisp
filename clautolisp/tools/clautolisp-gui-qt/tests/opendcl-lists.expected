@@ -1,4 +1,4 @@
-(:opendcl-hello 1 (:modal :modeless :palette :control-bar :tab-page :label :text-button :frame :text-box :check-box :option-button :tab-strip :combo-box :list-box :list-view :grid :image-combo-box :graphic-button :picture-box :splitter :rectangle))
+(:opendcl-hello 1 (:modal :modeless :palette :control-bar :tab-page :label :text-button :frame :text-box :check-box :option-button :tab-strip :combo-box :list-box :list-view :grid :tree :image-combo-box :graphic-button :picture-box :splitter :rectangle))
 (:reply 1 (:ok t))
 (:reply 2 (:ok 3))
 (:event 1 1 "SetFocus" ())

@@ -22,12 +22,12 @@ each property has a getter and a setter, `dcl-Control-GetText`,
 guess; see opendcl-runtime-core.issue for the source. `dcl-Project-Import`, which
 takes a project in base 64 (what a `.odcl.lsp` file holds), is to be done here too.
 
-State (2026-12-22, clautolisp 2.6.48)
+State (2026-12-22, clautolisp 2.6.49)
 -------------------------------------
 
 Shown by `clautolisp-gui-qt`: label, text button, text box, check box, option
 button, frame, tab strip, combo box, list box, image combo box, graphic button,
-picture box, splitter, rectangle, list view, grid. The others
+picture box, splitter, rectangle, list view, grid, tree. The others
 are a box with the name of their type.
 
 What remains
@@ -37,7 +37,7 @@ The controls, by how often the 189 upstream sample projects use them:
 
 | control          | uses | functions (class)   |
 |------------------+------+---------------------|
-| hatch, tree, option list, block view, hyperlink, calendar, slider, scroll bar, progress bar, spin button, angle slider, slide view, html, dwg preview, dwg list, block list, animation | 7 to 35 each | mostly their own |
+| hatch, option list, block view, hyperlink, calendar, slider, scroll bar, progress bar, spin button, angle slider, slide view, html, dwg preview, dwg list, block list, animation | 7 to 35 each | mostly their own |
 
 Combo boxes and list boxes are done (2.6.44, `source/list-controls.lisp` and
 `opendcl_lists.cpp`), those that show things of the CAD too (2.6.45,
@@ -71,6 +71,14 @@ styles; pictures of arrow heads and fonts; angles and distances converted to the
 the drawing; drag and drop. Closing the list of a cell without choosing keeps its text,
 where OpenDCL empties it. A cell of a column inserted later has style 0, not that of the
 column, as in OpenDCL's code.
+
+Trees are done (2.6.49, `source/trees.lisp`, `opendcl_tree.cpp`). Left: drag and drop,
+with which OpenDCL lets the user move items. After `dcl-Tree-AddChild` was given a handle
+in a list of lists, OpenDCL uses it for the items after it whose parent is a key: not
+imitated; nor is DeleteItem for each item when the form closes. From what is known of
+the Windows control and not measured: the order of the events, which item is selected
+once the selected one is deleted, and what EnsureVisible returns (Windows says whether it
+scrolled, here T).
 
 For each control:
 

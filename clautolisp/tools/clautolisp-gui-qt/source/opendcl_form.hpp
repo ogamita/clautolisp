@@ -165,6 +165,10 @@ private:
     void applyGrid(Control& control, const QString& key);
     Sexp callGrid(Control& control, const QString& name,
                   const SexpList& arguments);
+    void makeTree(Control& control);
+    void applyTree(Control& control, const QString& key);
+    Sexp callTree(Control& control, const QString& name,
+                  const SexpList& arguments);
     void makePictureControl(Control& control);
     void applyPicture(Control& control, const QString& key);
     QSize automaticSize(const Control& control) const;
@@ -185,6 +189,10 @@ private:
     // The same, and return whether the program has a handler for it.
     bool handled(Control& control, const QString& event,
                  SexpList arguments = {});
+    // Call THEN once the program has dealt with the event, at once if it has no
+    // handler for it.
+    void askFirst(Control& control, const QString& event, SexpList arguments,
+                  std::function<void(const Sexp&)> then);
     // Say KeyDown or KeyUp, and return the same.
     bool keyHandled(Control& control, const QKeyEvent& what);
     void optionClicked(Control& control);

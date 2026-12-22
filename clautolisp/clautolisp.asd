@@ -341,7 +341,8 @@ application for headless interactive/scriptable testing (generalises cador)."
    (:file "autolisp-opendcl/source/image-combos")
    (:file "autolisp-opendcl/source/pictures")
    (:file "autolisp-opendcl/source/list-views")
-   (:file "autolisp-opendcl/source/grids"))
+   (:file "autolisp-opendcl/source/grids")
+   (:file "autolisp-opendcl/source/trees"))
   :in-order-to ((asdf:test-op
                  (asdf:test-op "clautolisp/autolisp-opendcl/tests")))
   :perform (asdf:test-op (op system)
@@ -752,7 +753,8 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "autolisp-opendcl/tests/list-controls-tests")
    (:file "autolisp-opendcl/tests/pictures-tests")
    (:file "autolisp-opendcl/tests/list-views-tests")
-   (:file "autolisp-opendcl/tests/grids-tests"))
+   (:file "autolisp-opendcl/tests/grids-tests")
+   (:file "autolisp-opendcl/tests/trees-tests"))
   :perform (asdf:test-op (op system)
                          (declare (ignore op system))
                          (uiop:symbol-call :clautolisp.autolisp-opendcl.tests

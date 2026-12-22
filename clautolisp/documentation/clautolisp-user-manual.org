@@ -2033,7 +2033,7 @@ changed.
 - Shown: modal and modeless dialogs, palettes and control bars (as windows of
   their own), tab pages. Not yet: options tabs and file dialogs.
 - Controls: labels, text buttons, text boxes, check boxes, option buttons, frames,
-  tab strips, combo boxes (with images too), list boxes, list views, grids, graphic buttons,
+  tab strips, combo boxes (with images too), list boxes, list views, grids, trees, graphic buttons,
   picture boxes, splitters and rectangles. *The others are drawn as a grey box with the name
   of their type*, and do nothing. Windows metafiles are not shown.
 - Events: ~Clicked~, ~EditChanged~, ~MaxText~, ~ReturnPressed~, ~SetFocus~,
@@ -2042,7 +2042,8 @@ changed.
   boxes nor text boxes of several lines); for picture boxes ~Paint~, ~KeyDown~,
   ~KeyUp~ and those of the mouse; for list views ~KeyDown~, ~KeyUp~,
   ~MouseDown~, ~MouseUp~, ~ColumnClick~, ~BeginLabelEdit~, ~EndLabelEdit~ and ~RightDblClick~; for grids
-  the same and ~ButtonClicked~; ~Initialize~,
+  the same and ~ButtonClicked~; for trees ~ItemExpanding~, ~ItemExpanded~,
+  ~DeleteItem~, those of the labels, of the keys and of the clicks; ~Initialize~,
   ~CancelClose~, ~Ok~, ~Cancel~, ~Close~, ~Size~, ~Move~ and ~Help~ (F1) of the
   forms. ~EventInvoke~ is ignored.
 
@@ -2069,6 +2070,9 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
   dialog. Those of plot styles and plotters have an empty list, those of arrow heads
   and fonts no picture. An angle or a distance is kept as it was typed, not converted
   to the units of the drawing.
+- Trees :: all the functions ~dcl-Tree-...~. The items go when the form is closed,
+  without ~DeleteItem~. A handler of ~ItemExpanding~ can fill the item: it opens
+  afterwards.
 - Picture boxes :: all the functions ~dcl-PictureBox-...~.
 
 What is drawn in a picture box disappears when the box is painted again, unless
@@ -2103,13 +2107,21 @@ where they are; ~SetCurSel~ adds to what is selected when several items can be;
 ~dcl-Grid-SetCurCell~, ~dcl-Grid-DeleteRow~ and ~dcl-Grid-Clear~ call the handler of
 ~SelChanged~; ~dcl-Grid-CancelCellEdit~ keeps what was typed, while the Escape key does
 not; checking the option button of a cell does not clear the others of its column;
-~dcl-Grid-HitPointTest~ returns ~(-1 -1)~ where there is no cell. One difference: ~PaintPicture~ with a
+~dcl-Grid-HitPointTest~ returns ~(-1 -1)~ where there is no cell;
+~dcl-Tree-GetRootItem~ returns the first item; an item added without a third image has
+none while it is open; ~dcl-Tree-AddChild~ returns 0 when the key is taken, and
+~dcl-Tree-AddParent~ ~nil~; ~dcl-Tree-IsItemExpanded~ is true of the last item when it has
+nothing under it; ~dcl-Tree-SelectSetFirstVisible~ scrolls but selects nothing;
+~dcl-Tree-SelectItem~ with an item that is not there selects nothing any more; the
+functions that select, open or delete items of a tree call its handlers (~ItemExpanding~
+only the first time an item opens); ~Clicked~ comes before ~SelChanged~; a tree that gets
+the focus selects its first item. One difference: ~PaintPicture~ with a
 mask draws a bitmap as documented, where OpenDCL draws nothing.
 
 The old spelling with underscores, ~dcl_Form_Show~, works too. A form or a
 control is given by its handle, the value of the variable ~Demo/Main~ or
 ~Demo/Main/Ok~, or by the names of its project, its form and itself. The
-functions for the other kinds of controls (~dcl-Tree-AddParent~ and so on) are not
+functions for the other kinds of controls (~dcl-Hatch-SetPattern~ and so on) are not
 there yet. A project in the old text form, or saved as ~.odcl.lsp~, cannot be read.
 
 ** Interactive user input (~get*~ functions)
