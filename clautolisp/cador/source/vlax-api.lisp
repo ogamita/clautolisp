@@ -109,6 +109,16 @@ registering it on first reference."
           (setf (gethash key ids) (cador-com-object-id object))
           object))))
 
+(defun %block-record-xref-p (host name)
+  "True iff the block record NAME is an external reference -- BLOCK group-70 bit 4 set
+(an xref block definition, written by XATTACH / XREF). Reads the live block header, else
+the block-record's stored data."
+  (let* ((header (or (clautolisp.drawing:find-block (cador-active-drawing host) name)
+                     (let ((r (cador-find-table-record host :block-record name)))
+                       (and r (symbol-table-record-data r)))))
+         (flags (and header (%data-group-value header 70))))
+    (and (integerp flags) (logtest flags 4))))
+
 (defun %block-object (host name)
   "The identity-stable AutoCAD.Block COM object for block NAME —
 itself a live collection of the entities the block owns."
@@ -123,7 +133,7 @@ itself a live collection of the entities the block owns."
        (setf (gethash "Name" props)       (%al-string name)
              (gethash "ObjectName" props) (%al-string "AcDbBlockTableRecord")
              (gethash "IsLayout" props)   (%layout-block-name-p name)
-             (gethash "IsXRef" props)     nil
+             (gethash "IsXRef" props)     (%block-record-xref-p host name)
              (gethash "IsDynamicBlock" props) nil
              (gethash "Explodable" props) t)
        object))))

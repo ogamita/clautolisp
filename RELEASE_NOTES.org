@@ -4029,6 +4029,15 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.203: external references -- XATTACH / XREF attach, overlay, detach
+cador gains external references (xrefs). =XATTACH path [point [scales [rotation]]]= reads
+an external drawing and splices its model space as an xref block (BLOCK group-70 bit 4 +
+group-1 external path), then INSERTs it; =XREF= / =-XREF= offer Attach, Overlay (the
+overlaid bit) and Detach (drop the xref and every reference to it). =vlax-get-property=
+IsXRef now reports the truth for such a block. First landing: Reload / Unload / Bind /
+Path editing, XBIND, XCLIP, XOPEN and dependent-symbol namespacing remain
+(deferred-cadgui-xrefs).
+
 * clautolisp 2.5.202: dimension regeneration covers ordinate + radius + diameter
 DIMREGEN and DIM Update now regenerate ordinate, radius and diameter dimensions too, in
 addition to the linear / aligned / rotated family from 2.5.201 -- the measurement and

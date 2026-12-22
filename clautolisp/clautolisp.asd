@@ -254,6 +254,7 @@
    (:file "cador/source/command-tangent")
    (:file "cador/source/command-builtins")
    (:file "cador/source/command-file")
+   (:file "cador/source/command-xref")
    (:file "cador/source/undo")
    (:file "cador/source/viewports")
    (:file "cador/source/getcname")

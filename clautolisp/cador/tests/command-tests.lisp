@@ -2977,3 +2977,70 @@ aliases are ALIASES."
   (%ct-with-locale ("en_US.UTF-8")
     (is (equal '("LINE") (%ct-aliased '() '("LINE" "0,0" "10,0" ""))))
     (is (equal '("CIRCLE") (%ct-aliased '() '("CIRCLE" "5,5" "2"))))))
+
+;;; --- external references (xrefs): XATTACH / -XREF ---------------------------
+
+(defun %ct-write-external-dxf (path)
+  "Write a one-circle drawing (centre 3,4 r 2 in model space) to PATH as DXF, for the
+xref tests to attach."
+  (let ((ext (make-cador)))
+    (clautolisp.autolisp-host:host-command ext '("._circle" "3,4" "2"))
+    (clautolisp.drawing:write-drawing
+     (clautolisp.cador::cador-active-drawing ext) path :format :dxf-ascii)))
+
+(test command-xattach-attaches-an-external-drawing-as-an-xref
+  ;; XATTACH reads an external DXF and splices its model space as an xref block (BLOCK
+  ;; group-70 bit 4 + group-1 path), then INSERTs it. The block holds the external
+  ;; geometry and vlax IsXRef (%block-record-xref-p) reports the truth.
+  (uiop:with-temporary-file (:pathname p :type "dxf")
+    (%ct-write-external-dxf p)
+    (let* ((mock (make-cador))
+           (pstr (namestring p)))
+      (clautolisp.autolisp-host:host-command mock (list "._xattach" pstr "0,0"))
+      (let* ((name (clautolisp.cador::%xref-block-name pstr))
+             (drawing (clautolisp.cador::cador-active-drawing mock)))
+        ;; an INSERT references the xref block
+        (is (not (null (find-if
+                        (lambda (e)
+                          (and (eq (clautolisp.cador::entity-handle-kind e) :insert)
+                               (let ((n (clautolisp.cador::%entity-group-value e 2)))
+                                 (and (stringp n) (string-equal n name)))))
+                        (clautolisp.cador::%selectable-entities mock)))))
+        ;; the external circle is a member of the xref block
+        (is (not (null (find :circle (clautolisp.drawing:block-entities drawing name)
+                             :key #'clautolisp.cador::entity-handle-kind))))
+        ;; the block is flagged an xref
+        (is (clautolisp.cador::%block-record-xref-p mock name))))))
+
+(test command-xref-overlay-sets-the-overlaid-bit
+  ;; -XREF Overlay sets group-70 bit 16 (overlaid) in addition to the xref bit 4.
+  (uiop:with-temporary-file (:pathname p :type "dxf")
+    (%ct-write-external-dxf p)
+    (let* ((mock (make-cador))
+           (pstr (namestring p)))
+      (clautolisp.autolisp-host:host-command mock (list "._-xref" "_Overlay" pstr "0,0"))
+      (let* ((name (clautolisp.cador::%xref-block-name pstr))
+             (header (clautolisp.drawing:find-block
+                      (clautolisp.cador::cador-active-drawing mock) name))
+             (flags (cdr (assoc 70 header))))
+        (is (and (integerp flags) (logtest flags 4)))     ; xref
+        (is (and (integerp flags) (logtest flags 16)))))))  ; overlaid
+
+(test command-xref-detach-removes-the-xref
+  ;; -XREF Detach drops the xref's block definition / record and erases every INSERT.
+  (uiop:with-temporary-file (:pathname p :type "dxf")
+    (%ct-write-external-dxf p)
+    (let* ((mock (make-cador))
+           (pstr (namestring p)))
+      (clautolisp.autolisp-host:host-command mock (list "._xattach" pstr "0,0"))
+      (let ((name (clautolisp.cador::%xref-block-name pstr)))
+        (is (clautolisp.cador::%block-record-xref-p mock name))
+        (clautolisp.autolisp-host:host-command mock (list "._-xref" "_Detach" name))
+        (is (not (clautolisp.cador::%block-record-xref-p mock name)))
+        (is (not (find-if
+                  (lambda (e)
+                    (and (eq (clautolisp.cador::entity-handle-kind e) :insert)
+                         (let ((n (clautolisp.cador::%entity-group-value e 2)))
+                           (and (stringp n) (string-equal n name)))))
+                  (clautolisp.cador::%selectable-entities mock))))))))
+

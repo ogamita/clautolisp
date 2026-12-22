@@ -31,10 +31,45 @@ block-record view).
 
 * Acceptance criteria
 
-- [ ] XATTACH opens an external drawing and splices its model space as an xref
-      block; the reference renders.
-- [ ] Overlay vs attach, reload/unload/detach, and XCLIP behave per the vendors.
-- [ ] vlax IsXRef reports the truth. Headless cador tests; suites green.
+- [X] XATTACH opens an external drawing and splices its model space as an xref
+      block; the reference renders. -- DONE (clautolisp 2.5.203, headless): XATTACH
+      reads the file, creates the xref block (70 bit 4 + group-1 path), copies the
+      external model space in as members, and INSERTs it. "Renders" is the GUI's job;
+      the block + INSERT the renderer draws from are in place.
+- [~] Overlay vs attach, reload/unload/detach, and XCLIP behave per the vendors. --
+      PARTIAL: Overlay (70 bit 16) and Detach (2.5.203) done; Reload / Unload / Bind /
+      Path / XBIND / XCLIP / XOPEN remain (see Remaining).
+- [X] vlax IsXRef reports the truth. Headless cador tests; suites green. -- DONE
+      (clautolisp 2.5.203): =%block-record-xref-p= drives IsXRef; three cador tests.
+
+* Progress -- first landing (clautolisp 2.5.203, 2026-12-22)
+
+New file =clautolisp/cador/source/command-xref.lisp=:
+
+- =XATTACH path [point [xscale [yscale [rotation]]]]= -- =%xref-attach= reads the
+  external drawing (=read-drawing=), =%splice-xref-block= creates the xref block record
+  (group-70 bit 4, +16 overlaid; group 1 = the external path) and copies the external
+  MODEL-SPACE entities in as its members (owner handle 330 stripped; world coordinates,
+  as cador has no UCS), and an INSERT references it.
+- =XREF= / =-XREF= -- Attach, Overlay (=%xref-attach= overlay-p t), Detach
+  (=%xref-detach=: erase every INSERT of the xref, drop its block definition + record).
+  Reload / Unload / Bind / Path / =?= are accepted but not implemented.
+- vlax =IsXRef= -- =%block-record-xref-p= (=vlax-api.lisp=) reads the block's group-70
+  bit 4; =%block-object= wires it into the AutoCAD.Block IsXRef property.
+- Tests (=cador/tests/command-tests.lisp=): command-xattach-attaches-an-external-drawing-
+  as-an-xref, command-xref-overlay-sets-the-overlaid-bit, command-xref-detach-removes-the-xref.
+
+* Remaining (keeps this issue open)
+
+- Reload / Unload (drop/re-read the external file without losing the reference), Bind
+  (=XBIND= -- bind the xref or named dependent symbols into the drawing), Path editing.
+- =XCLIP= (a clip boundary on the reference) and =XOPEN= (open the external drawing for
+  editing).
+- Dependent-symbol namespacing: the xref's layers / linetypes / text styles should be
+  carried in prefixed =xref|layer= so they do not merge into the host drawing's tables
+  (today the spliced entities' symbol references resolve against the host tables).
+- Overlay-vs-attach nesting semantics (an overlay is not carried when its host is itself
+  xref'd); a resolution / notification model for missing files.
 
 * References
 
