@@ -2033,9 +2033,10 @@ changed.
 - Shown: modal and modeless dialogs, palettes and control bars (as windows of
   their own), tab pages. Not yet: options tabs and file dialogs.
 - Controls: labels, text buttons, text boxes, check boxes, option buttons, frames,
-  tab strips, combo boxes (with images too), list boxes, list views, grids, trees, graphic buttons,
-  picture boxes, splitters and rectangles. *The others are drawn as a grey box with the name
-  of their type*, and do nothing. Windows metafiles are not shown.
+  tab strips, combo boxes (with images too), list boxes, list views, grids, trees,
+  graphic buttons, picture boxes, splitters, rectangles, sliders, scroll bars, spin
+  buttons, angle sliders, progress bars and hyperlinks. *The others are drawn as a grey
+  box with the name of their type*, and do nothing. Windows metafiles are not shown.
 - Events: ~Clicked~, ~EditChanged~, ~MaxText~, ~ReturnPressed~, ~SetFocus~,
   ~KillFocus~, ~Changed~ (tab strip), ~SelChanged~, ~DropDown~ (combo box),
   ~DblClicked~ and ~RightClick~ (list box), ~SplitterMoved~, ~MouseMove~ (not list
@@ -2043,7 +2044,8 @@ changed.
   ~KeyUp~ and those of the mouse; for list views ~KeyDown~, ~KeyUp~,
   ~MouseDown~, ~MouseUp~, ~ColumnClick~, ~BeginLabelEdit~, ~EndLabelEdit~ and ~RightDblClick~; for grids
   the same and ~ButtonClicked~; for trees ~ItemExpanding~, ~ItemExpanded~,
-  ~DeleteItem~, those of the labels, of the keys and of the clicks; ~Initialize~,
+  ~DeleteItem~, those of the labels, of the keys and of the clicks; ~Scroll~,
+  ~Scrolled~, ~ReleasedCapture~ and ~Changed~ of the controls with a value; ~Initialize~,
   ~CancelClose~, ~Ok~, ~Cancel~, ~Close~, ~Size~, ~Move~ and ~Help~ (F1) of the
   forms. ~EventInvoke~ is ignored.
 
@@ -2073,6 +2075,11 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
 - Trees :: all the functions ~dcl-Tree-...~. The items go when the form is closed,
   without ~DeleteItem~. A handler of ~ItemExpanding~ can fill the item: it opens
   afterwards.
+- Progress bars :: ~dcl-ProgressBar-Reset~, and ~dcl-ProgressBar-SetPos~, which OpenDCL
+  has but does not document: it moves the bar and leaves the property ~Value~ alone.
+  Otherwise set ~Value~.
+- Hyperlinks :: a click opens the page or the file with the program the system has for
+  it, without calling a handler.
 - Picture boxes :: all the functions ~dcl-PictureBox-...~.
 
 What is drawn in a picture box disappears when the box is painted again, unless
@@ -2115,7 +2122,8 @@ nothing under it; ~dcl-Tree-SelectSetFirstVisible~ scrolls but selects nothing;
 ~dcl-Tree-SelectItem~ with an item that is not there selects nothing any more; the
 functions that select, open or delete items of a tree call its handlers (~ItemExpanding~
 only the first time an item opens); ~Clicked~ comes before ~SelChanged~; a tree that gets
-the focus selects its first item. One difference: ~PaintPicture~ with a
+the focus selects its first item; ~Changed~ of a spin button is also called at the end of
+its range, where the value stays. One difference: ~PaintPicture~ with a
 mask draws a bitmap as documented, where OpenDCL draws nothing.
 
 The old spelling with underscores, ~dcl_Form_Show~, works too. A form or a

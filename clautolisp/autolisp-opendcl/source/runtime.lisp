@@ -642,7 +642,7 @@ is active."
              ;; the items before what is selected among them
              (dolist (name '("Picture" "List" "ItemImages" "ItemData" "Rows"
                              "Columns" "Changes" "Cells" "CurrentCell" "Selection"
-                             "SelectionMark" "Text"))
+                             "SelectionMark" "Text" "Value"))
                (when (member name names :test #'string=)
                  (send-property control name))))))
 

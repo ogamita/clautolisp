@@ -157,6 +157,10 @@ bool Player::perform(const SexpList& action) {
         else if (key == "RIGHT") press(target, Qt::Key_Right);
         else if (key == "UP") press(target, Qt::Key_Up);
         else if (key == "DOWN") press(target, Qt::Key_Down);
+        else if (key == "PAGE-UP") press(target, Qt::Key_PageUp);
+        else if (key == "PAGE-DOWN") press(target, Qt::Key_PageDown);
+        else if (key == "HOME") press(target, Qt::Key_Home);
+        else if (key == "END") press(target, Qt::Key_End);
         else return false;
         return true;
     }
@@ -184,6 +188,12 @@ bool Player::perform(const SexpList& action) {
         if (!name) return false;
         name->setText(decodeText(action[3]));
         return QMetaObject::invokeMethod(dialog, "accept");
+    }
+    if (what == "CLICK" && action.size() == 5) {
+        clickAt(widget, QPoint(static_cast<int>(action[3].asInt()),
+                               static_cast<int>(action[4].asInt())),
+                {}, QEvent::MouseButtonPress, Qt::LeftButton);
+        return true;
     }
     if (what == "CLICK") {
         click(widget);

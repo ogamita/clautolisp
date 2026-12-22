@@ -176,7 +176,8 @@ QStringList FormPane::controlTypes() {
     return {"LABEL", "TEXT-BUTTON", "FRAME", "TEXT-BOX", "CHECK-BOX",
             "OPTION-BUTTON", "TAB-STRIP", "COMBO-BOX", "LIST-BOX", "LIST-VIEW",
             "GRID", "TREE", "IMAGE-COMBO-BOX", "GRAPHIC-BUTTON", "PICTURE-BOX",
-            "SPLITTER", "RECTANGLE"};
+            "SPLITTER", "RECTANGLE", "SLIDER", "SCROLL-BAR", "SPIN-BUTTON",
+            "ANGLE-SLIDER", "PROGRESS-BAR", "HYPERLINK"};
 }
 
 FormPane::FormPane(long long fid, const OpenDclFormSpec& spec,
@@ -298,6 +299,8 @@ void FormPane::makeWidget(Control& control) {
     } else if (type == "GRAPHIC-BUTTON" || type == "PICTURE-BOX" ||
                type == "SPLITTER") {
         makePictureControl(control);
+    } else if (isValueControl(type)) {
+        makeValueControl(control);
     } else if (type == "RECTANGLE") {
         auto* frame = new QFrame(this);
         frame->setAttribute(Qt::WA_TransparentForMouseEvents);
@@ -333,6 +336,13 @@ void FormPane::makeWidget(Control& control) {
         if (spec.has(name) || QString(name) == "Font") apply(control, name);
     }
     if (type == "PICTURE-BOX") applyColors(control);    // white if not said
+    if (isValueControl(type)) {
+        for (const char* name : {"Orientation", "SmallChange", "LargeChange",
+                                 "ShowTicks", "TickFrequency", "SmoothProgress",
+                                 "UseVisualStyle", "LegendType", "Hyperlink"}) {
+            apply(control, name);
+        }
+    }
 }
 
 void FormPane::applyFont(Control& control) {
@@ -433,6 +443,8 @@ void FormPane::apply(Control& control, const QString& name) {
     } else if (type == "GRAPHIC-BUTTON" || type == "PICTURE-BOX" ||
                type == "SPLITTER") {
         applyPicture(control, key);
+    } else if (isValueControl(type)) {
+        applyValueControl(control, key);
     }
     if (key == "visible") {
         widget->setVisible(spec.flag("Visible", true));
@@ -534,7 +546,9 @@ void FormPane::apply(Control& control, const QString& name) {
         }
     } else if (key == "istabstop") {
         if (type != "TAB-STRIP" && !isLabelLike(type) && type != "FRAME" &&
-            type != "SPLITTER" && type != "RECTANGLE") {
+            type != "SPLITTER" && type != "RECTANGLE" &&
+            type != "SCROLL-BAR" && type != "PROGRESS-BAR" &&
+            type != "HYPERLINK") {
             widget->setFocusPolicy(spec.flag("IsTabStop", true)
                                        ? Qt::StrongFocus : Qt::ClickFocus);
         }

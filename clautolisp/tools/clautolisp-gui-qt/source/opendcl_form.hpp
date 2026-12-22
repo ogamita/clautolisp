@@ -169,6 +169,12 @@ private:
     void applyTree(Control& control, const QString& key);
     Sexp callTree(Control& control, const QString& name,
                   const SexpList& arguments);
+    // Sliders, progress bars and the like, and hyperlinks.
+    static bool isValueControl(const QString& type);
+    void makeValueControl(Control& control);
+    void applyValueControl(Control& control, const QString& key);
+    Sexp callValueControl(Control& control, const QString& name,
+                          const SexpList& arguments);
     void makePictureControl(Control& control);
     void applyPicture(Control& control, const QString& key);
     QSize automaticSize(const Control& control) const;
