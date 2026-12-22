@@ -146,6 +146,25 @@ or the background changes, and can come before =:form-show=.
 A drawing preview takes =:highlight= only. Its ="DwgName"=, of the wire only, is the
 full name of the file, empty for none; a new one removes the highlight.
 
+A block view takes =:highlight= only. These properties are of the wire only:
+
+- ="Scene"=: what to show, =(CENTRE SIZE STEP ITEMS)=, or =nil=. CENTRE and SIZE are the
+  three coordinates of the middle and of the extents. The points in ITEMS are integers,
+  three for each point in a row: multiply them by STEP and add CENTRE. A colour is a
+  number of 1 to 255 or =(RED GREEN BLUE)=; 7 is black on a light background.
+  - =(:line COLOUR X Y Z...)=: a chain of points; a single one is a point;
+  - =(:fill COLOUR (X Y Z...)...)=: an area between these boundaries;
+  - =(:face COLOUR HIDDEN X Y Z...)=: a face; bit N of HIDDEN hides its edge N;
+  - =(:text COLOUR TEXT X Y Z ALONG... UP...)=: ALONG and UP are the vectors, three numbers
+    each, of the length and the height of the text.
+- ="View"=: =(X Y Z ZOOM TO-SCALE NEW)=, from where it is seen. X, Y and Z are the
+  direction to the eye; ZOOM is 0 for all of it, what enlarges it, or the units in a pixel
+  when TO-SCALE is true. NEW removes the highlight. A new Scene alone leaves the view as
+  the user has turned it.
+
+A block list has the properties of a list view, with one column, and ="BlockScenes"=: a list
+of scenes, or =nil= for those without a picture. The IMAGE of a row is an index in it.
+
 ARGUMENTS are those OpenDCL gives the handler, in their order. The renderer sends
 only the events the project names a handler for.
 
@@ -218,7 +237,7 @@ pattern, SetPattern, =(SOLID LINES)=, where each of LINES is
 next line along it and beside it, then dashes, gaps (negative) and points (0), in pixels
 for a HatchScale of 1; for a list view,
 GetColumnWidth, CalcColumnWidth, HitPointTest, StartLabelEdit, CancelLabelEdit and
-Arrange; for a grid, GetColumnWidth, CalcColumnWidth, HitPointTest, StartCellEdit and
+Arrange; for a block list, Arrange; for a block view, Zoom, =(FACTOR)=; for a grid, GetColumnWidth, CalcColumnWidth, HitPointTest, StartCellEdit and
 CancelCellEdit; for a tree, GetFirstVisibleItem, GetVisibleCount, StartLabelEdit and
 CancelLabelEdit; for a progress bar, Reset (the time it estimates begins now) and SetPos; for a calendar, all its functions, where a date is =(YEAR MONTH DAY)=; for
 an option list, GetTopIndex, SetTopIndex and SetButtonEnabled; for a tab strip,

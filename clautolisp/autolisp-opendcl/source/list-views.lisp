@@ -1,6 +1,7 @@
 (in-package #:clautolisp.autolisp-opendcl)
 
-;;;; list-views.lisp -- the functions of list views.
+;;;; list-views.lisp -- the functions of list views, and those that a list of blocks
+;;;; shares with them.
 ;;;;
 ;;;; clautolisp holds the rows, the columns and what is selected. None of these
 ;;;; is a property: they begin empty each time the form is opened. The renderer
@@ -19,7 +20,8 @@
 
 (defun report-p (control)
   "Whether CONTROL shows a table: it has columns only then."
-  (not (member (control-value control "ListViewStyle") '(0 1 2))))
+  (and (eq (control-type control) :list-view)
+       (not (member (control-value control "ListViewStyle") '(0 1 2)))))
 
 (defun find-row (control index)
   (and (<= 0 index) (nth index (rows control))))
@@ -230,7 +232,7 @@ or after it does not count, as in OpenDCL."
   (dolist (index (sort (take-integers) #'>) (autolisp-true-symbol))
     (delete-row control index)))
 
-(define-list-function (control :list-view) "GetCount"
+(define-list-function (control :list-view :block-list) "GetCount"
   (no-more-arguments)
   (length (rows control)))
 
@@ -241,7 +243,7 @@ or after it does not count, as in OpenDCL."
   (let ((row (find-row control (take-integer))))
     (values row (take-optional-integer 0))))
 
-(define-list-function (control :list-view) "GetItemText"
+(define-list-function (control :list-view :block-list) "GetItemText"
   (multiple-value-bind (row column) (take-row-and-column control)
     (no-more-arguments)
     (make-autolisp-string (cell-text (cell row column)))))
@@ -299,16 +301,18 @@ or after it does not count, as in OpenDCL."
 
 ;;; What is selected
 
-(define-list-function (control :list-view) "GetCurSel"
+(define-list-function (control :list-view :block-list) "GetCurSel"
   (no-more-arguments)
   (mark control))
 
-(define-list-function (control :list-view) "SetCurSel"
+(define-list-function (control :list-view :block-list) "SetCurSel"
   (let ((index (take-integer)))
     (no-more-arguments)
     (cond ((minusp index)
            (put-selection control '())
-           (put-mark control -1))
+           ;; a list of blocks keeps it
+           (when (eq (control-type control) :list-view)
+             (put-mark control -1)))
           ((find-row control index)
            (put-selection control
                           (if (control-value control "MultipleSelection")
@@ -319,15 +323,15 @@ or after it does not count, as in OpenDCL."
            (put-mark control index)))
     (autolisp-true-symbol)))
 
-(define-list-function (control :list-view) "GetSelCount"
+(define-list-function (control :list-view :block-list) "GetSelCount"
   (no-more-arguments)
   (length (control-selection control)))
 
-(define-list-function (control :list-view) "GetSelectedNths"
+(define-list-function (control :list-view :block-list) "GetSelectedNths"
   (no-more-arguments)
   (copy-list (control-selection control)))
 
-(define-list-function (control :list-view) "GetSelectedItems"
+(define-list-function (control :list-view :block-list) "GetSelectedItems"
   (no-more-arguments)
   (loop for index in (control-selection control)
         collect (make-autolisp-string
@@ -339,37 +343,44 @@ or after it does not count, as in OpenDCL."
   "The number TEXT begins with, as C reads it; 0 when there is none."
   (or (parse-integer text :junk-allowed t) 0))
 
+(defun sort-rows-on (control column before key upwards)
+  "Sort the rows on what KEY returns for the text in COLUMN, with BEFORE, or the
+other way round unless UPWARDS. What is selected follows its row; the data and the
+mark stay where they are."
+  (let* ((rows (rows control))
+         (order (stable-sort
+                 (loop for row in rows
+                       for index from 0
+                       collect (cons (funcall key (cell-text (cell row column)))
+                                     index))
+                 (if upwards before (lambda (a b) (funcall before b a)))
+                 :key #'car))
+         (vector (coerce rows 'vector)))
+    (put-rows control
+              (loop for (nil . index) in order
+                    for old in rows
+                    collect (make-row (row-cells (aref vector index))
+                                      (row-data old))))
+    (put-selection control
+                   (loop for (nil . index) in order
+                         for new from 0
+                         when (member index (control-selection control))
+                           collect new))))
+
 (defun sort-rows (control before key)
-  "Sort the rows on what KEY returns for the text in the column that comes next,
-with BEFORE, or the other way round if the flag after it is nil. What is selected
-follows its row; the data and the mark stay where they are."
+  "Sort the rows on the column that comes next, the other way round if the flag
+after it is nil."
   (let* ((column (take-integer))
          (upwards (take-optional-flag t)))
     (no-more-arguments)
     (when (find-column control column)
-      (let* ((rows (rows control))
-             (order (stable-sort
-                     (loop for row in rows
-                           for index from 0
-                           collect (cons (funcall key (cell-text (cell row column)))
-                                         index))
-                     (if upwards before (lambda (a b) (funcall before b a)))
-                     :key #'car))
-             (vector (coerce rows 'vector)))
-        (put-rows control
-                  (loop for (nil . index) in order
-                        for old in rows
-                        collect (make-row (row-cells (aref vector index))
-                                          (row-data old))))
-        (put-selection control
-                       (loop for (nil . index) in order
-                             for new from 0
-                             when (member index (control-selection control))
-                               collect new)))
+      (sort-rows-on control column before key upwards)
       (autolisp-true-symbol))))
 
+(defun text-before-p (a b) (and (string< a b) t))
+
 (define-list-function (control :list-view) "SortTextItems"
-  (sort-rows control (lambda (a b) (and (string< a b) t)) #'identity))
+  (sort-rows control #'text-before-p #'identity))
 (define-list-function (control :list-view) "SortNumericItems"
   (sort-rows control #'< #'leading-integer))
 
@@ -464,7 +475,9 @@ column is centred when nothing is said, whatever the documentation says."
   (list (take-integer) (take-integer)))
 (define-asking-function :list-view "StartLabelEdit" (list (take-integer)))
 (define-asking-function :list-view "CancelLabelEdit" '())
-(define-asking-function :list-view "Arrange"
+(defun take-arrangement ()
   (let ((style (take-integer)))
     (unless (<= 0 style 3) (argument-error "a number from 0 to 3 is expected"))
     (list style)))
+(define-asking-function :list-view "Arrange" (take-arrangement))
+(define-asking-function :block-list "Arrange" (take-arrangement))

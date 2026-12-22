@@ -2036,8 +2036,8 @@ changed.
   tab strips, combo boxes (with images too), list boxes, list views, grids, trees,
   graphic buttons, picture boxes, splitters, rectangles, sliders, scroll bars, spin
   buttons, angle sliders, progress bars, hyperlinks, calendars, option lists, slide
-  views, hatch patterns, drawing previews and drawing lists. *The others are drawn as a grey box with the name of their
-  type*, and do nothing. Windows metafiles are not shown.
+  views, hatch patterns, drawing previews, drawing lists, block views and block lists.
+  *The others are drawn as a grey box with the name of their type*, and do nothing. Windows metafiles are not shown.
 - Events: ~Clicked~, ~EditChanged~, ~MaxText~, ~ReturnPressed~, ~SetFocus~,
   ~KillFocus~, ~Changed~ (tab strip), ~SelChanged~, ~DropDown~ (combo box),
   ~DblClicked~ and ~RightClick~ (list box), ~SplitterMoved~, ~MouseMove~; ~KeyDown~
@@ -2050,7 +2050,8 @@ changed.
   ~SelChanging~ (tab strip); ~SelChanged~ and ~Select~ (calendar); the same as a picture
   box for slide views, without the keys and ~Paint~ for hatch patterns; ~Clicked~, ~DblClicked~ and
   ~MouseMove~ of drawing previews; those of a list box and ~FolderChanged~ for drawing
-  lists; ~Initialize~,
+  lists; ~Clicked~, ~DblClicked~, ~RightClick~, ~MouseDown~, ~MouseUp~ and ~MouseMove~
+  for block views; ~Clicked~ and ~DblClicked~ for block lists; ~Initialize~,
   ~CancelClose~, ~Ok~, ~Cancel~, ~Close~, ~Size~, ~Move~, ~Timer~ and ~Help~ (F1) of
   the forms, and ~MouseEntered~ and ~MouseMovedOff~ of those that are not modal.
 - ~EventInvoke~ :: when it is 1, in a form that is not modal, the handlers are called once
@@ -2120,6 +2121,15 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
 - Drawing lists :: all the functions ~dcl-DwgList-...~. The list shows the current folder
   when the form opens. A double click opens a folder. The first combo box of folders of the
   form and the list follow each other.
+- Block views :: all the functions ~dcl-BlockView-...~. They show a block of the current
+  drawing or of a file, or the model space of a file. With the mouse, the user zooms, moves
+  and turns what is shown, as ~InterfaceMode~ allows. *This is clautolisp's own drawing, simpler
+  than that of a CAD*: lines are continuous and thin; thicknesses, shapes, solids and
+  regions (ACIS), infinite lines, viewports and images are not shown; texts are in a font
+  of the machine. What comes after 400000 points is left out, and clautolisp says so.
+- Block lists :: all the functions ~dcl-BlockList-...~. The list has the blocks of the
+  current drawing, without the anonymous ones and the external references, when the form
+  opens. *It does not follow the drawing*: call ~dcl-BlockList-Reset~ after a change.
 - Hatch patterns :: ~dcl-Hatch-SetPattern~ and ~dcl-Hatch-Clear~. The pattern is sought in
   ~NAME.pat~, then in ~acad.pat~ or BricsCAD's ~default.pat~ (~acadiso.pat~ or ~iso.pat~
   when ~MEASUREMENT~ is 1): *put the folder of these files of your CAD on the support
@@ -2175,7 +2185,9 @@ the like do for one where only one day can be selected; ~dcl-OptionList-SetCurSe
 returns ~T~; ~dcl-TabStrip-SetCurSel~, ~HideTab~ and ~ShowTab~ call the handler of
 ~Changed~ when they change the tab, the first one always, and the last two always return
 ~T~; ~dcl-DwgList-DeleteItem~ always returns ~T~, and ~dcl-DwgPreview-LoadDwg~ also
-removes the highlight; ~dcl-Form-Enable~ returns ~T~ only when the form was disabled; ~dcl-Form-CloseAll~
+removes the highlight; the functions that display a block or a drawing take three reals as X, Y
+and the zoom; ~dcl-BlockView-DisplayBlock~ with a block that is not there leaves what was
+shown; ~dcl-Form-Enable~ returns ~T~ only when the form was disabled; ~dcl-Form-CloseAll~
 returns ~nil~ and closes the forms with -1; ~dcl-Control-ZOrder~ changes the order of the
 Tab key too; a form that a program resizes does not call the handler of ~Size~. Three
 differences: ~PaintPicture~ with a mask draws a bitmap as documented, where OpenDCL draws
@@ -2186,7 +2198,7 @@ the place to it.
 The old spelling with underscores, ~dcl_Form_Show~, works too. A form or a
 control is given by its handle, the value of the variable ~Demo/Main~ or
 ~Demo/Main/Ok~, or by the names of its project, its form and itself. The
-functions for the other kinds of controls (~dcl-BlockView-LoadDwg~ and so on) are not
+functions for the other kinds of controls (~dcl-Html-...~, ~dcl-Animation-...~) are not
 there yet. A project saved as ~.odcl.lsp~ can be loaded; one in the old text form cannot be read.
 
 ** Interactive user input (~get*~ functions)

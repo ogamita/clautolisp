@@ -41,6 +41,8 @@ add_executable(clautolisp-gui-qt
   source/dwg_preview.cpp
   source/dwg_preview.hpp
   source/opendcl_drawings.cpp
+  source/opendcl_blocks.cpp
+  source/opendcl_blocks.hpp
   source/opendcl_views.cpp
   source/opendcl_views.hpp
   source/slide.cpp

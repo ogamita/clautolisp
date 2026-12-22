@@ -1,6 +1,7 @@
-// The OpenDCL controls that show what a CAD draws: slides, hatch patterns.
+// The OpenDCL controls that show what a CAD draws: slides, hatch patterns, blocks.
 
 #include "dwg_preview.hpp"
+#include "opendcl_blocks.hpp"
 #include "opendcl_form.hpp"
 #include "opendcl_views.hpp"
 
@@ -282,13 +283,18 @@ void HatchView::paintLines(QPainter& painter, const Lines& lines) {
 // ---- FormPane ---------------------------------------------------------------
 
 bool FormPane::isCadView(const QString& type) {
-    return type == "SLIDE-VIEW" || type == "HATCH" || type == "DWG-PREVIEW";
+    return type == "SLIDE-VIEW" || type == "HATCH" || type == "DWG-PREVIEW" ||
+           type == "BLOCK-VIEW";
 }
 
 void FormPane::makeCadView(Control& control) {
     Control* self = &control;
     if (control.spec.type == "HATCH") {
         control.widget = new HatchView(this);
+        return;
+    }
+    if (control.spec.type == "BLOCK-VIEW") {
+        control.widget = new BlockView(this);
         return;
     }
     CadView* view = control.spec.type == "DWG-PREVIEW"
@@ -300,6 +306,10 @@ void FormPane::makeCadView(Control& control) {
 }
 
 void FormPane::applyCadView(Control& control, const QString& key) {
+    if (control.spec.type == "BLOCK-VIEW") {
+        applyBlockView(control, key);
+        return;
+    }
     if (auto* preview = dynamic_cast<DwgPreviewView*>(control.widget)) {
         if (key == "dwgname") preview->setFile(control.spec.text("DwgName"));
         return;
@@ -315,7 +325,8 @@ void FormPane::applyCadView(Control& control, const QString& key) {
 bool FormPane::cadViewEvent(Control& control, QEvent* event) {
     auto* view = static_cast<CadView*>(control.widget);
     // the others are buttons of Windows
-    const bool slide = control.spec.type != "HATCH";
+    auto* block = dynamic_cast<BlockView*>(view);
+    const bool slide = !block && control.spec.type != "HATCH";
     switch (event->type()) {
         case QEvent::MouseButtonPress:
         case QEvent::MouseButtonDblClick:
@@ -327,6 +338,11 @@ bool FormPane::cadViewEvent(Control& control, QEvent* event) {
                 return false;
             }
             SexpList arguments = mouseArguments(control, *what);
+            if (block && event->type() == QEvent::MouseButtonRelease) {
+                block->release(what->button());
+            } else if (block) {
+                block->press(what->position(), what->button());
+            }
             if (event->type() == QEvent::MouseButtonPress) {
                 view->clicks = 1;
                 userEvent(control, "MouseDown", arguments);
@@ -368,6 +384,10 @@ bool FormPane::cadViewEvent(Control& control, QEvent* event) {
             if (slide) userEvent(control, "MouseMovedOff");
             return false;
         case QEvent::Wheel:
+            if (block) {
+                return block->wheel(
+                    static_cast<QWheelEvent*>(event)->angleDelta().y());
+            }
             return slide && wheelHandled(control, *static_cast<QWheelEvent*>(event));
         case QEvent::KeyPress:
         case QEvent::KeyRelease: {
@@ -396,6 +416,12 @@ Sexp FormPane::callCadView(Control& control, const QString& name,
         }
         if (name == "clear") {
             view->clear();
+            return yes;
+        }
+    }
+    if (auto* view = dynamic_cast<BlockView*>(control.widget)) {
+        if (name == "zoom" && arguments.size() == 1) {
+            view->zoom(real(arguments, 0));
             return yes;
         }
     }
