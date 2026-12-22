@@ -2143,6 +2143,90 @@ dimensions (SPEC-UNCERTAIN)."
             (t nil))))))
   tokens)
 
+;;; --- DIM: the general interactive dimensioning command ----------------------
+
+(defun %dim-read-point (tokens)
+  "Pop one point token from TOKENS: (values 2D-POINT REST) when the first token is
+a point, else (values NIL TOKENS) leaving TOKENS untouched."
+  (let ((p (%command-token-point (first tokens))))
+    (if p (values (%xy p) (rest tokens)) (values nil tokens))))
+
+(defun %cmd-dim (host tokens)
+  "DIM: the general interactive dimensioning command (AutoCAD 2016+ / BricsCAD). It
+reads an object pick or a point and INFERS the dimension type, looping until an
+empty token (Enter / Escape) ends it:
+  - a LINE   -> a linear dimension (horizontal / vertical chosen by the placement
+    point, as DIMLINEAR), its two endpoints the extension-line origins;
+  - a CIRCLE -> a diameter dimension (the DIM default for a circle);
+  - an ARC   -> a radius dimension (the DIM default for an arc);
+  - a bare point in empty space -> the first extension-line origin of a linear
+    dimension, the second origin then the dimension-line location following.
+After each one the loop prompts again, so one DIM invocation dimensions many
+objects. A leading option keyword delegates to the matching standalone command,
+which reads its own input from the stream and returns here so the loop continues:
+  Angular (A) -> DIMANGULAR, Baseline (B) -> DIMBASELINE,
+  Continue (C) -> DIMCONTINUE, Ordinate (O) -> DIMORDINATE.
+
+clautolisp deviation (not part of the normative specification): AutoCAD and
+BricsCAD drive DIM by live on-screen hover and preview -- you see the pending
+dimension follow the cursor and the object highlight before you click. cador reads
+exactly those picks from the command stream (the cadgui pick loop feeds them), so
+the command behaves identically headless and interactive. Not yet modelled: the
+per-object sub-keywords offered after an arc / circle (Radius / Diameter / Jogged /
+arc Length) and the aLign / Distribute / Layer / Undo housekeeping options -- a
+non line / arc / circle object, or an unrecognised token, ends the command."
+  (loop
+    (let ((token (first tokens)))
+      (when (null token) (return))              ; Enter / Escape / exhausted
+      (cond
+        ((%command-option-p token "a" "ang" "angular")
+         (setf tokens (%cmd-dimangular  host (rest tokens))))
+        ((%command-option-p token "b" "base" "baseline")
+         (setf tokens (%cmd-dimbaseline host (rest tokens))))
+        ((%command-option-p token "c" "cont" "continue")
+         (setf tokens (%cmd-dimcontinue host (rest tokens))))
+        ((%command-option-p token "o" "ord" "ordinate")
+         (setf tokens (%cmd-dimordinate host (rest tokens))))
+        (t
+         (multiple-value-bind (entity pick rest) (%take-pick host tokens)
+           (cond
+             (entity
+              (setf tokens rest)
+              (case (entity-handle-kind entity)
+                (:line
+                 (multiple-value-bind (a b) (%line-ends entity)
+                   (multiple-value-bind (p3 rest2) (%dim-read-point tokens)
+                     (if p3
+                         (progn (setf tokens rest2)
+                                (%build-linear-dimension host a b p3 nil))
+                         (return)))))
+                (:circle
+                 (multiple-value-bind (p3 rest2) (%dim-read-point tokens)
+                   (if p3
+                       (progn (setf tokens rest2)
+                              (%build-radial-dimension host entity p3 t))
+                       (return))))
+                (:arc
+                 (multiple-value-bind (p3 rest2) (%dim-read-point tokens)
+                   (if p3
+                       (progn (setf tokens rest2)
+                              (%build-radial-dimension host entity p3 nil))
+                       (return))))
+                (otherwise (return))))           ; unsupported object -> end
+             (pick
+              ;; a bare point (no object there) -> first extension-line origin
+              (setf tokens rest)
+              (multiple-value-bind (p2 rest2) (%dim-read-point tokens)
+                (if (null p2)
+                    (return)
+                    (multiple-value-bind (p3 rest3) (%dim-read-point rest2)
+                      (if (null p3)
+                          (return)
+                          (progn (setf tokens rest3)
+                                 (%build-linear-dimension host pick p2 p3 nil)))))))
+             (t (return))))))))               ; unrecognised token -> end
+  tokens)
+
 (define-cador-command "DIMLINEAR"   '%cmd-dimlinear)
 (define-cador-command "DIMALIGNED"  '%cmd-dimaligned)
 (define-cador-command "DIMRADIUS"   '%cmd-dimradius)
@@ -2161,6 +2245,7 @@ dimensions (SPEC-UNCERTAIN)."
 (define-cador-command "DIMBREAK"    '%cmd-dimbreak)
 (define-cador-command '("DIMINSPECT" "-DIMINSPECT") '%cmd-diminspect)
 (define-cador-command "QDIM"        '%cmd-qdim)
+(define-cador-command '("DIM" "DIMENSION") '%cmd-dim)
 (define-cador-command '("DIMSTYLE" "-DIMSTYLE") '%cmd-dimstyle)
 (define-cador-command "LEADER"      '%cmd-leader)
 (define-cador-command "QLEADER"     '%cmd-qleader)

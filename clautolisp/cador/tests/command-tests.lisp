@@ -1384,6 +1384,79 @@ default value DEFAULT at the origin). Returns nothing useful."
           (is (< (abs (- (first meas) 6.0d0)) 1d-6))
           (is (< (abs (- (second meas) 10.0d0)) 1d-6)))))))
 
+;;; --- DIM: the general interactive dimensioning command ----------------------
+
+(test command-dim-infers-a-linear-dimension-from-a-line
+  ;; DIM, the general dimensioning command, INFERS the type from the pick. Picking a
+  ;; LINE (0,0)-(10,0) at (5,0) then a placement (5,3) above the midpoint -> a
+  ;; horizontal linear DIMENSION (type bits 0) measuring the X extent, 10.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._dim" "5,0" "5,3" ""))
+    (is (equal '("LINE" "DIMENSION") (%ct-types mock)))
+    (let ((data (%ct-last-data mock)))
+      (is (= 0 (logand (%ct-group data 70) 7)))
+      (is (< (abs (- 10.0d0 (%ct-group data 42))) 1d-6)))))
+
+(test command-dim-infers-a-diameter-from-a-circle
+  ;; DIM on a CIRCLE defaults to a diameter dimension. Circle (0,0) r5, pick (5,0),
+  ;; placement (10,0) -> a diameter DIMENSION (type bits 3) measuring 2R = 10.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (clautolisp.autolisp-host:host-command mock '("._dim" "5,0" "10,0" ""))
+    (let ((data (%ct-last-data mock)))
+      (is (= 3 (logand (%ct-group data 70) 7)))
+      (is (< (abs (- 10.0d0 (%ct-group data 42))) 1d-6)))))
+
+(test command-dim-infers-a-radius-from-an-arc
+  ;; DIM on an ARC defaults to a radius dimension. Quarter arc centre (0,0) r10
+  ;; through (10,0),(7.07,7.07),(0,10); pick (10,0), placement (20,20) -> a radius
+  ;; DIMENSION (type bits 4) measuring R = 10.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command
+     mock '("._arc" "10,0" "7.0710678,7.0710678" "0,10"))
+    (clautolisp.autolisp-host:host-command mock '("._dim" "10,0" "20,20" ""))
+    (let ((data (%ct-last-data mock)))
+      (is (= 4 (logand (%ct-group data 70) 7)))
+      (is (< (abs (- 10.0d0 (%ct-group data 42))) 1d-3)))))
+
+(test command-dim-from-two-points-makes-a-linear
+  ;; DIM with a point in EMPTY space takes it as the first extension-line origin,
+  ;; then the second origin, then the placement -> a linear DIMENSION (as DIMLINEAR).
+  ;; (0,0),(10,0),placement (5,3) -> horizontal, measuring 10.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dim" "0,0" "10,0" "5,3" ""))
+    (is (equal '("DIMENSION") (%ct-types mock)))
+    (let ((data (%ct-last-data mock)))
+      (is (= 0 (logand (%ct-group data 70) 7)))
+      (is (< (abs (- 10.0d0 (%ct-group data 42))) 1d-6)))))
+
+(test command-dim-loops-over-several-objects
+  ;; ONE DIM invocation dimensions MANY objects: two lines, each picked then placed,
+  ;; in a single call -> two linear dimensions (measuring 10 and 4).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,20" "4,20" ""))
+    (clautolisp.autolisp-host:host-command mock '("._dim" "5,0" "5,3" "2,20" "2,23" ""))
+    (let ((dims (%ct-qdim-dims mock)))
+      (is (= 2 (length dims)))
+      (let ((meas (sort (mapcar (lambda (e) (clautolisp.cador::%entity-group-value e 42)) dims) #'<)))
+        (is (< (abs (- (first meas) 4.0d0)) 1d-6))
+        (is (< (abs (- (second meas) 10.0d0)) 1d-6))))))
+
+(test command-dim-continue-keyword-delegates-to-dimcontinue
+  ;; DIM's Continue option delegates to DIMCONTINUE and the loop carries on. A base
+  ;; linear dimension (0,0)-(10,0) at (5,3), then "_Continue" (15,0) (20,0) -> base +
+  ;; two continued linear dimensions, measuring 10, 5, 5.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command
+     mock '("._dim" "0,0" "10,0" "5,3" "_Continue" "15,0" "20,0" ""))
+    (let ((dims (%ct-qdim-dims mock)))
+      (is (= 3 (length dims)))
+      (is (every (lambda (e) (= 0 (logand (clautolisp.cador::%entity-group-value e 70) 7))) dims))
+      (is (equal '(5.0d0 5.0d0 10.0d0)
+                 (sort (mapcar (lambda (e) (clautolisp.cador::%entity-group-value e 42)) dims) #'<))))))
+
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate
   ;; dimension adds ordinate dimensions on the SAME datum axis. Base: an X-datum

@@ -1,0 +1,102 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: feat-cadgui-interactive-dim-command -- the DIM / QDIM interactive dimensioning pick loop
+#+STATUS: NEXT
+#+PRIORITY: P2
+#+TYPE: feature
+#+DEPENDS: cadgui-interactive-ux-pass1
+#+TARGET: release 3.0
+#+BRANCH: qt6-gui
+#+PARENT: cadgui-release-3.0-epic
+#+DATE: 2026-12-22
+
+* Context
+
+The start of the cadgui interactive pick-loop work for dimensioning, split out of
+[[deferred-dim-star-mutation-commands]] when that issue reached the wall: every
+headless-implementable DIM* command had shipped, and what remained -- the general
+interactive DIM command and QDIM's interactive modes -- "needs the cadgui pick
+loop". pjb asked to start that epic (2026-12-22); the DIM/QDIM slice is the first
+target because the cador pick loop (getpoint / entsel / ssget fed from the command
+stream) already exists, so the ENGINE half of these commands is fully
+implementable and headless-testable here on poseidon, with only the live hover /
+preview polish needing the --mdi shell on a real display.
+
+The governing interaction model is AutoCAD 2016+/BricsCAD: DIM reads an object
+pick or a point and INFERS the dimension type, previewing the suitable type while
+you hover, and loops until Enter. See the DIM entry in the autolisp-spec command
+inventory (commands-inventory.sexp, :name "DIM") for the full normative option set.
+
+cador reads the picks from the command stream (the cadgui pick loop feeds them as
+tokens), so each command is identical headless and interactive -- the difference
+is purely the live hover highlight / rubber-band preview, which belongs to the C++
+shell and a screen-capable live pass (see [[cadgui-interactive-ux-pass1]] B1/B3).
+
+* Slices
+
+** Slice 1 -- DIM object-inference core. DONE (clautolisp 2.5.193).
+
+The DIM command (=%cmd-dim=, cador =command-dimension.lisp=; alias DIMENSION):
+- a LINE pick -> a linear dimension (horizontal / vertical by the placement point),
+  the line's endpoints the extension-line origins;
+- a CIRCLE pick -> a diameter dimension (the DIM default for a circle);
+- an ARC pick -> a radius dimension (the DIM default for an arc);
+- a bare point in empty space -> the first extension-line origin of a linear
+  dimension (second origin, then placement following);
+- the loop: one DIM invocation dimensions many objects, Enter / Escape ends it;
+- leading option keywords Angular / Baseline / Continue / Ordinate delegate to the
+  standalone DIMANGULAR / DIMBASELINE / DIMCONTINUE / DIMORDINATE commands, which
+  read their own input and return so the loop continues.
+Tests (cador =command-tests.lisp=): =command-dim-infers-a-linear-dimension-from-a-line=,
+=-a-diameter-from-a-circle=, =-a-radius-from-an-arc=,
+=command-dim-from-two-points-makes-a-linear=, =command-dim-loops-over-several-objects=,
+=command-dim-continue-keyword-delegates-to-dimcontinue=. RELEASE_NOTES 2.5.193.
+
+** Slice 2 -- DIM per-object sub-keywords. TODO.
+
+After picking an arc or circle AutoCAD offers Radius / Diameter / Jogged / arc
+Length; after a line, Horizontal / Vertical / Rotated / Aligned. Model these as a
+keyword read between the object pick and the placement, dispatching to the matching
+builder (%build-radial-dimension diameter-p, %build-arc-dimension,
+%build-linear-dimension aligned-p, the DIMJOGGED builder). Needs a per-object-kind
+vendor probe for the exact default + offered set and the Rotated angle prompt.
+
+** Slice 3 -- QDIM interactive modes. TODO.
+
+QDIM Staggered, datumPoint, Edit and seTtings were proven interactive-only on both
+vendors (probe-qdim, [[deferred-dim-star-mutation-commands]]): accoreconsole and the
+BricsCAD command line cannot characterise them. With the pick loop now the target,
+implement Staggered (the nested alternating-offset series) and datumPoint (choose
+the ordinate datum) as engine commands reading the pick sequence, Edit (add/remove
+series points) and seTtings last. Each wants a GUI-vendor probe for the exact
+nesting / datum behaviour before the geometry is pinned; until then mark
+SPEC-UNCERTAIN.
+
+** Slice 4 -- DIM housekeeping options. TODO.
+
+aLign, Distribute (reuse DIMSPACE), Layer, Undo, Update, and the text-Position /
+Move options. Mostly thin wrappers over existing commands.
+
+** Slice 5 -- live hover / preview (C++ shell + live --mdi pass). HANDOFF.
+
+The engine half above is dialect-identical headless; the user-visible live
+behaviour -- hovering an object previews the suitable dimension type, the pending
+dimension follows the cursor -- is the B1/B3 preview + hover machinery of
+[[cadgui-interactive-ux-pass1]] applied to DIM. Wire it in cadgui-shell.cpp and
+validate on a real display with a screen-capable agent on thalassa. Cannot be done
+from headless poseidon.
+
+* Test & doc approach
+
+Engine slices: implement + cador FiveAM tests feeding pick-token sequences +
+RELEASE_NOTES + the %cmd-* docstring clautolisp-deviation note. The DIM/QDIM
+entries already exist in the autolisp-spec command inventory (the :tier field is
+triage, not implementation status, and is left as-is, matching the other
+implemented DIM* commands). Divergences from the vendors are EXERCISED by a probe
+in probes/sources/ and recorded per the Dialect Divergence rules.
+
+* Status
+
+- NEXT (2026-12-22): filed when pjb said to start the cadgui pick-loop epic. Slice 1
+  (DIM object-inference core) DONE at clautolisp 2.5.193 -- the keystone the
+  deferred dimensioning work was blocked on. Slices 2-4 are headless-doable
+  engine continuations; slice 5 is the live-display handoff.

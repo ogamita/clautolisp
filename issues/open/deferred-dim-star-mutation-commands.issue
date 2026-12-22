@@ -380,9 +380,14 @@ host being reachable again:
   BricsCAD interaction limitation, not a contradiction.
 
 - The *DIM* general interactive dimensioning command and QDIM's *interactive* bits --
-  the datumPoint / Edit / seTtings options and the on-screen selection pick loop -- are
-  driven by on-screen picking and mode dialogs, so they belong to the cadgui pick loop
-  (see the cadgui epic).
+  Staggered / datumPoint / Edit / seTtings and the on-screen selection pick loop -- have
+  moved to their own issue now that the cadgui pick-loop epic has started:
+  [[feat-cadgui-interactive-dim-command]]. The DIM object-inference core (line ->
+  linear, circle -> diameter, arc -> radius, a bare point -> two-origin linear, the
+  multi-object loop, and the Angular/Baseline/Continue/Ordinate keyword delegation)
+  LANDED there at clautolisp 2.5.193; QDIM's interactive modes and DIM's per-object
+  sub-keywords / housekeeping options are its remaining slices, with the live hover /
+  preview the C++ shell handoff.
 - SPEC-UNCERTAIN geometry refinements still needing a display context: the DIMBREAK
   Auto / object gap size (Auto needs the spatial crossing search accoreconsole does not
   run) and the DIMINSPECT frame geometry / storage (a dialog command -- tracked in

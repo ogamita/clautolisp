@@ -4029,6 +4029,18 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.193: DIM -- the general interactive dimensioning command
+The AutoCAD 2016+/BricsCAD DIM command (alias DIMENSION) lands, the start of the
+cadgui interactive pick-loop dimensioning work. DIM infers the dimension type from
+what you pick: a line -> a linear dimension, a circle -> a diameter, an arc -> a
+radius; a point in empty space starts a two-origin linear dimension. One DIM
+invocation dimensions many objects in a loop (Enter/Escape ends it), and the
+Angular/Baseline/Continue/Ordinate option keywords delegate to the matching
+commands. cador reads the same picks from the command stream whether run headless
+or driven live from the cadgui canvas. The per-object sub-keywords after an arc or
+circle and the aLign/Distribute/Layer/Undo housekeeping options are not yet
+modelled.
+
 * clautolisp 2.5.192: DIMJOGLINE jog zigzag matches the AutoCAD proportions
 The DIMJOGLINE "value not to scale" jog is now drawn to the vendor proportions
 (AutoCAD 2022, probe-dimjogline): a 3-segment zigzag whose diagonals step 0.5*DIMTXT
