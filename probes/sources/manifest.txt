@@ -113,6 +113,7 @@ probe-error-handler-cancel.script-lines -                       quarantine
 # QUARANTINED -- run alone and split, never as part of a normal run:
 #     PROBE_SUITES=load-refusal PROBE_SPLIT_SUITES=load-refusal
 probe-load-refusal.lsp        cad-probe-run-load-refusal-probes    quarantine
+probe-div-zero.lsp            cad-probe-run-div-zero-probes        quarantine
 
 # QUARANTINED -- it SETS the CAD's LISPSYS (persisted): only through
 # scripts/run-lispsys1-probe.sh, which sets it back to 0.

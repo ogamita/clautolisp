@@ -2451,6 +2451,18 @@ result has (OPERATOR applied to the rational OPERANDS), as the products answer:
   (require-number first-number "/")
   (dolist (argument more-numbers)
     (require-number argument "/"))
+  ;; A zero divisor is a divide-by-zero error for REAL operands too, not a
+  ;; NaN: AutoCAD 2022 errors on EVERY form, (/ 0.0 0.0) included (probe
+  ;; probe-div-zero, 2026-12-22). SBCL hands back a NaN for 0.0/0.0 (it is a
+  ;; floating-point-invalid-operation, not a division-by-zero, so the
+  ;; handler-case below never sees it); check the divisors explicitly. A NaN
+  ;; divisor is NOT caught here -- (/ x nan) gives a NaN per the spec.
+  (when (and more-numbers
+             (some (lambda (x) (and (not (%nan-p x)) (zerop x))) more-numbers))
+    (signal-builtin-host-error
+     :division-by-zero
+     "/"
+     "Division by zero in /."))
   (let ((all-integer (and (integerp first-number)
                           (every #'integerp more-numbers))))
     (handler-case
@@ -2554,6 +2566,14 @@ dividend becomes 2^63, which converts to INT64_MIN."
   ;; (rem nan 2) is 0.0 on BricsCAD V25 / V27.
   (when (and (cdr numbers) (%first-nan numbers))
     (return-from builtin-rem 0.0d0))
+  ;; A zero divisor is a divide-by-zero error for real operands too (same
+  ;; NaN leak as `/'; see probe-div-zero). NaN operands are already handled
+  ;; above, so every remaining divisor is a plain number.
+  (when (and (cdr numbers) (some #'zerop (cdr numbers)))
+    (signal-builtin-host-error
+     :division-by-zero
+     "REM"
+     "Division by zero in REM."))
   (handler-case
       (cond
         ((null numbers)        (arithmetic-result 0))

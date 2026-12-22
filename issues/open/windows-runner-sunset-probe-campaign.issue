@@ -778,3 +778,26 @@ Measured on AutoCAD 2022 (GUI), folded into autolisp-spec ch.23 as a
 STILL TODO for B10: the remaining acet-* families (acet-ent-*, acet-geom-*,
 acet-ss-*, acet-table-*) and the acet-str-format re-probe; the GUI-only
 acet-ui-* / acad_colordlg stay deferred (interactive UI).
+
+* B13 (divide-by-zero & abort hazards) captured -- 2026-12-22 (pfenny AutoCAD 2022)
+
+New quarantined suite probe-div-zero.lsp (+ manifest line with the `quarantine'
+flag; never in a default run). Run ALONE under headless accoreconsole on AutoCAD
+2022; result in probe-results/autocad/ms-windows/ (see metadata).
+
+AutoCAD 2022: EVERY divide-by-zero form -- integer, real, mixed, multi-argument
+and rem -- is a TRAPPABLE error ("division par zero"), caught by
+vl-catch-all-apply; NO hard abort, the full run completed (run-end present). The
+3-way picture: AutoCAD = trappable error; BricsCAD V26 = uncatchable application
+ABORT (why the suite is quarantined); clautolisp = trappable error.
+
+Bug surfaced AND fixed (clautolisp 2.5.224, divide-by-zero-real-nan-leak.issue):
+the clautolisp baseline leaked a NaN for (/ 0.0 0.0) (SBCL floating-point-
+invalid-operation, not division-by-zero, so the handler-case missed it) while
+every other form errored. builtin-/ and builtin-rem now check their divisors
+explicitly: any non-NaN zero divisor errors, (/ 0.0 0.0) and (rem 0.0 0.0)
+included; a NaN divisor still yields a NaN. Regression tests added; spec /
+entry updated with the probe cite (autolisp-spec 0.14.32); RELEASE_NOTES entry.
+
+With B13 done, the only remaining batch is B11 (ActiveX / reactors, GUI / live
+state), plus the B10/B12 follow-ups already listed.

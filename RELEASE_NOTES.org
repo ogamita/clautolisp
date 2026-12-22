@@ -299,6 +299,11 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Divide-by-zero is an error for every operand type* (2.5.224). =(/ 0.0 0.0)=
+  and =(rem 0.0 0.0)= now signal a trappable "Division by zero" error instead of
+  returning a NaN, matching AutoCAD (every divide-by-zero form errors; probe
+  B13) and the rest of =/= and =rem=. A NaN DIVISOR, =(/ x nan)=, still yields a
+  NaN. See autolisp-spec, the =/= entry; divide-by-zero-real-nan-leak.issue.
 - *cadgui selection sub-modes: Previous, Add / Remove, Undo* (2.5.150). The
   interactive object-selection loop every GUI editing command opens (MOVE,
   ERASE, COPY, ...) gains the typed Previous keyword (~P~ / ~PREVIOUS~ ->

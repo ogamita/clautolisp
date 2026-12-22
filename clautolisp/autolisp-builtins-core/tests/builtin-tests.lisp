@@ -214,8 +214,32 @@
                               (call-autolisp-function /-fn 1 0))
                             :division-by-zero
                             "/")
+      ;; A zero divisor is a divide-by-zero error for REAL and mixed operands
+      ;; too -- probe-div-zero on AutoCAD 2022 errors on EVERY form, including
+      ;; 0.0/0.0 (which SBCL would otherwise hand back as a NaN). No zero
+      ;; divisor must ever leak a NaN out of `/`.
+      (expect-builtin-error (lambda ()
+                              (call-autolisp-function /-fn 1.0d0 0.0d0))
+                            :division-by-zero
+                            "/")
+      (expect-builtin-error (lambda ()
+                              (call-autolisp-function /-fn 0.0d0 0.0d0))
+                            :division-by-zero
+                            "/")
+      (expect-builtin-error (lambda ()
+                              (call-autolisp-function /-fn 1 0.0d0))
+                            :division-by-zero
+                            "/")
+      (expect-builtin-error (lambda ()
+                              (call-autolisp-function /-fn 10.0d0 2.0d0 0.0d0))
+                            :division-by-zero
+                            "/")
       (expect-builtin-error (lambda ()
                               (call-autolisp-function rem-fn 1 0))
+                            :division-by-zero
+                            "REM")
+      (expect-builtin-error (lambda ()
+                              (call-autolisp-function rem-fn 1.0d0 0.0d0))
                             :division-by-zero
                             "REM")
       (expect-builtin-error (lambda ()

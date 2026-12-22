@@ -1,0 +1,43 @@
+#+TITLE: (/ 0.0 0.0) leaked a NaN instead of signalling divide-by-zero
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: BUG
+#+DEPENDS:
+#+BRANCH: qt6-gui
+
+* Symptom
+
+=(/ 0.0 0.0)= returned the IEEE NaN (=-nan(ind).0=) with no error, while every
+other divide-by-zero -- =(/ 1 0)=, =(/ 1.0 0.0)=, =(/ 10.0 2.0 0.0)= -- signalled
+a trappable "Division by zero in /." error. =rem= had the same latent gap for a
+=0.0= divisor whose dividend is =0.0=.
+
+This contradicts both the vendor behaviour and the spec: AutoCAD 2022 errors on
+EVERY divide-by-zero form (confirmed by =probes/sources/probe-div-zero.lsp=,
+2026-12-22, windows-runner-sunset-probe-campaign batch B13), and the =/= entry
+in autolisp-spec already states "Division by zero is still an error ... a NaN is
+still an error."
+
+* Repro
+
+: $ clautolisp-sbcl --no-init -q -x '(princ (/ 0.0 0.0))'
+: -nan(ind).0          ; WRONG -- should be a divide-by-zero error
+
+* Cause
+
+=builtin-/= (clautolisp/autolisp-builtins-core/source/api.lisp) did real
+division with =(apply #'/ ...)= inside a =handler-case= that only caught
+=division-by-zero=. SBCL computes =0.0/0.0= as a floating-point-INVALID-operation
+(a NaN), not a division-by-zero, so with float traps masked it returned the NaN
+and the handler never fired. Finite/0.0 raised division-by-zero and was caught,
+which is why only the 0.0/0.0 case leaked. =builtin-rem= had the same shape.
+
+* Resolution (clautolisp 2.5.224)
+
+Both =builtin-/= and =builtin-rem= now check their divisors explicitly BEFORE
+dividing: any non-NaN zero divisor signals the :division-by-zero builtin error,
+for every operand type. A NaN DIVISOR is deliberately NOT caught -- =(/ x nan)=
+still yields a NaN, per the =/= entry's Compatibility note. Regression tests
+added to =builtin-errors-are-normalized= (real/mixed/multi-arg =/= and real
+=rem= divide-by-zero). Found incidentally while capturing B13 on AutoCAD;
+spec =/= entry updated with the probe cite (autolisp-spec 0.14.32).

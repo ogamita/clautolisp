@@ -1,0 +1,10 @@
+{
+  "product": "autocad",
+  "platform": "ms-windows",
+  "timestamp_utc": "20261222T222941Z",
+  "status": "completed",
+  "exit_code": 0,
+  "runner_template": "\"C:/Program Files/Autodesk/AutoCAD 2022/accoreconsole.exe\" /i empty.dwg /s run.scr  (quarantined, alone)",
+  "result_file": "probe-results/autocad/ms-windows/20261222T222941Z/results.sexp",
+  "note": "B13 divide-by-zero (QUARANTINED suite, run alone). AutoCAD 2022 headless accoreconsole: EVERY form -- integer, real, mixed, multi-arg and rem -- is a TRAPPABLE error (division par zero), caught by vl-catch-all-apply; no hard abort, full run completed. Contrast: BricsCAD V26 ABORTS the application uncatchably (spec harvest). clautolisp errors too, except (/ 0.0 0.0) which returns NaN -- a divergence filed as a clautolisp issue."
+}

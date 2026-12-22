@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.31
+#+VERSION: 0.14.32
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.31*.
+The current document version is *0.14.32*.
 
 Any modification of this document must increment its version number.
 
@@ -4234,6 +4234,8 @@ Division by zero and invalid numeric arguments are erroneous.
 
 
 A result beyond the double range is the IEEE infinity, printed =inf.0= / =-inf.0=, not an error: =(/ 1e300 1e-300)= is =inf.0=; =(/ 1 inf.0)= is 0.0. Division by zero is still an error. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
+
+The dedicated =probes/sources/probe-div-zero.lsp= suite (AutoCAD 2022, 2026-12-22) confirms AutoCAD errors on EVERY divide-by-zero form -- integer, real, mixed, multi-argument and =rem= alike -- as a TRAPPABLE error (=division par zero=; catchable by =vl-catch-all-apply=), with NO hard abort. BricsCAD V26, by contrast, ABORTS the application uncatchably on a real divide-by-zero (the spec harvest; the suite is therefore quarantined and never part of a normal probe run). clautolisp errored on finite/0.0 but had leaked a NaN for =(/ 0.0 0.0)= (SBCL raises that as floating-point-invalid-operation, not division-by-zero); since 2.5.224 a zero divisor errors for every operand type, =(/ 0.0 0.0)= and =(rem 0.0 0.0)= included, while a NaN DIVISOR still yields a NaN per the Compatibility note above.
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
