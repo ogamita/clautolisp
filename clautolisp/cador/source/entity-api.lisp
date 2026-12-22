@@ -1033,6 +1033,24 @@ same container; returns the new ENTITY-HANDLE."
                                            :block (entity-handle-block sub))))))
     new))
 
+(defun %record-table-data (host record)
+  "The groups TBLSEARCH shows of RECORD: those it has; of a block whose record is its
+BLOCK_RECORD, as in a file, those of its BLOCK: 0, 2, 70, 10 and the path of an external
+reference."
+  (let* ((data (symbol-table-record-data record))
+         (name (symbol-table-record-name record))
+         (header (and (eq (symbol-table-record-kind record) :block-record)
+                      (equalp "BLOCK_RECORD" (%data-group-value data 0))
+                      (clautolisp.drawing:find-block (cador-active-drawing host) name))))
+    (if header
+        (let* ((flags (or (%data-group-value header 70) 0))
+               (path (and (integerp flags) (logtest 4 flags)
+                          (%data-group-value header 1))))
+          (list* (cons 0 "BLOCK") (cons 2 name) (cons 70 flags)
+                 (cons 10 (or (%data-group-value header 10) (list 0d0 0d0 0d0)))
+                 (and path (list (cons 1 path)))))
+        data)))
+
 (defun table-record-al-view+extras (host record)
   "The tblsearch / tblnext / entget view of a symbol-table RECORD: its
 wrapped group-code data, plus — for a BLOCK record — the vendors'
@@ -1055,7 +1073,7 @@ products)."
                            (rest (%record-laid-out host record)) nil))
                    (%tblsearch-view-groups
                     (symbol-table-record-kind record)
-                    (remove-if #'xdata-cell-p (symbol-table-record-data record))
+                    (remove-if #'xdata-cell-p (%record-table-data host record))
                     host)))))
     (if (eq (symbol-table-record-kind record) :block-record)
         (append view (list (cons -2 (handle->ename host (%block-walk-start host record)))))

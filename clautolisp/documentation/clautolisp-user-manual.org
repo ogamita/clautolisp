@@ -1706,6 +1706,20 @@ provides that surface through the host backend:
   ~entmake~. (Up to 2.2.96 clautolisp read the fourth argument as the tag
   and the fifth as the point, and ignored ~value~; a call written for
   AutoCAD failed with "AddAttribute expects a point".)
+- Drawing files become blocks. ~INSERT~ and ~-INSERT~ take a block, a file, or
+  ~BLOCK=FILE~, which reads the file again when the drawing has the block already; so does
+  ~BLOCK=~ alone, with the file of that name. A file without extension is a ~.dwg~. It is
+  sought where its path says, then in the support path. Its base point (~INSBASE~) becomes
+  the origin of the block. Its layers, linetypes, text and dimension styles and blocks come
+  too, used or not; where the drawing has one of the same name, the drawing's stays. The
+  scale is converted from the units of the file to those of the drawing (~INSUNITS~), and
+  each attribute takes an answer when ~ATTREQ~ is 1. This is what AutoCAD 2022 does.
+  ~InsertBlock~ of the object model takes the path of a file too. It converts no units
+  (not compared with AutoCAD).
+- ~(vla-attachexternalreference space path name point x y z rotation overlay)~ makes a
+  block that refers to a drawing file, and inserts it. clautolisp does not load the
+  contents: it shows nothing of them, but a CAD finds the reference in the saved drawing.
+  The command ~XREF~ does nothing yet.
 - Block definitions are also created the AutoLISP way: ~entmake~ of a
   ~(0 . "BLOCK")~ header opens a definition run, the entities entmade
   next belong to it, and the closing ~(0 . "ENDBLK")~ registers the
@@ -2214,8 +2228,12 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
   ~dcl-GetVersionEx~, which give 10.1 and ~"10.1.2.3"~, the version these functions are
   those of. clautolisp never looks for a new version: ~dcl-UpdateCheck~ returns ~nil~, and
   ~dcl-SetAutoUpdateCheck~ ~T~ only when it is to be disabled.
-
-~dcl-InsertBlock~ and ~dcl-AttachXref~ do not exist yet.
+- Drawings :: ~dcl-InsertBlock~ inserts a drawing file in the current drawing, and
+  ~dcl-AttachXref~ attaches it as an external reference, in an event handler too, where
+  commands are not possible. Without a name for the block, it is that of the file up to
+  its *first* point: ~part~ for ~part.v1.dwg~, where ~INSERT~ has ~part.v1~.
+  ~dcl-InsertBlock~ replaces a block of that name, does not convert the units, and gives
+  the attributes an empty text. Both return ~nil~ when the file cannot be used.
 
 What is drawn in a picture box disappears when the box is painted again, unless
 ~dcl-PictureBox-StoreImage~ keeps it: draw in the handler of ~Paint~. While the box

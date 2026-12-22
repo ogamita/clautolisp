@@ -725,10 +725,24 @@ string used as-is (upcased), or the R2013 default (\"AC1027\") otherwise."
         (dxf-emit 0 "ENDTAB"))
       (drawing-tables drawing)))))
 
+(defun dxf-record-data (record)
+  "The groups of RECORD for a file. A block made by a command or by ENTMAKE has those of
+its BLOCK, but the table has BLOCK_RECORDs, whose 70 is the units: 0, none."
+  (let ((data (symbol-table-record-data record)))
+    (if (and (eq (symbol-table-record-kind record) :block-record)
+             (equalp "BLOCK" (cdr (assoc 0 data))))
+        (append (list (cons 0 "BLOCK_RECORD"))
+                (remove 5 data :key #'car :test-not #'eql)
+                (list (cons 100 "AcDbSymbolTableRecord")
+                      (cons 100 "AcDbBlockTableRecord")
+                      (cons 2 (symbol-table-record-name record))
+                      (cons 70 0) (cons 280 1) (cons 281 0)))
+        data)))
+
 (defun dxf-record-data-with-handle (record)
   "RECORD's group-code list with its (5 . handle) after the (0 . type) pair
 when the data carries none (ADD-TABLE-RECORD gave the record one)."
-  (let ((data (symbol-table-record-data record))
+  (let ((data (dxf-record-data record))
         (id (symbol-table-record-id record)))
     (if (or (assoc 5 data) (not (stringp id)))
         data

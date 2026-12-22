@@ -145,6 +145,9 @@ from the cador package before the Phase-17a extraction.")
    #:find-block
    #:map-blocks
    #:block-entities
+   #:insert-drawing
+   #:block-units
+   #:layout-block-name-p
    ;; Non-graphical objects (xrecords etc.).
    #:drawing-objects
    #:add-object

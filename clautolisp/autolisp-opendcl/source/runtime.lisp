@@ -1013,6 +1013,8 @@ be."
     ("ImageComboBox-GetTBText" . "ImageComboBox-GetEBText")
     ("TextBox-GetModify" . "TextBox-IsModified")
     ("InvokeFunc" . "Invoke")
+    ("Insert" . "InsertBlock")
+    ("LoadXref" . "AttachXref")
     ("LoadProject" . "Project-Load")
     ("Load_Dialog" . "Project-Load")
     ("Unload_Dialog" . "Project-Unload")

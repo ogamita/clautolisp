@@ -1,7 +1,7 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-dxf-header-only-header-variables -- clautolisp writes every sysvar into a DXF header, the CADs only the DXF header variables
-#+STATUS: DEFERRED
-#+PRIORITY: P4
+#+STATUS: TODO
+#+PRIORITY: P2
 #+TYPE: bug
 #+DEPENDS: dxf-writer-header-not-utf8
 #+BRANCH: -
@@ -16,7 +16,15 @@ writes -- $LENGTHUNITS with its quotes ("\"in ft mi ...\""). They also
 write $DWGCODEPAGE with group code 3; clautolisp with 1 (the code
 DXF-HEADER-VALUE-CODE picks for a string).
 
-Readers skip unknown header variables, so nothing breaks today. To do: keep
+AutoCAD 2022 refuses such a file (accoreconsole, -INSERT of a DXF that clautolisp made
+from a drawing of its own, 2026-12-22): it ignores the unknown $3DCONVERSIONMODE, then
+stops in the header with "Erreur 50 ... a la ligne 20" (by $3DDWFPREC,
+which clautolisp writes with group 70 and the CADs with 40) and drops the drawing. Without the HEADER section it stops
+in the tables: "ID 0 incorrect: deja utilise", in the table APPID (the TABLEs have neither
+handle nor owner nor subclass markers). So no DXF of a drawing made in clautolisp opens
+there; the rest of the file is not measured yet, nor is BricsCAD.
+
+To do: write files that AutoCAD opens, and check it with one of each kind; keep
 the header to the DXF reference's variables, each with its documented group
 code (a table, checked against the vendor files in dist/dxf-angles/ or
 clautolisp/drawing/tests/fixtures/vendor-dxf/), and decide where the other

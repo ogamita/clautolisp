@@ -435,11 +435,15 @@ order. Returns (values IP NAME XS YS ZS ROT)."
               (coerce (or (third numbers) 1) 'double-float)
               (coerce (or (fourth numbers) 0) 'double-float)))))
 
-(defun %attrib-from-attdef (attdef ip xs ys zs rot)
+(defun %attrib-from-attdef (attdef ip xs ys zs rot &optional base)
   "The ATTRIB group-code list instantiating ATTDEF at the
-block-reference placement (IP XS YS ZS ROT)."
-  (flet ((g (code) (%entity-group-value attdef code)))
-    (let ((p10 (g 10)) (p11 (g 11)))
+block-reference placement (IP XS YS ZS ROT); BASE is the base point of
+the block, when it is not the origin."
+  (labels ((g (code) (%entity-group-value attdef code))
+           (point (code)
+             (let ((p (g code)))
+               (if (and p base) (mapcar #'- p base) p))))
+    (let ((p10 (point 10)) (p11 (point 11)))
       (remove nil
               (list (cons 0 "ATTRIB")
                     (cons 8 (or (g 8) "0"))
@@ -475,37 +479,47 @@ and a closing SEQEND) owned by the collection's space, and return the
 new block reference's VLA-object."
   (multiple-value-bind (ip name xs ys zs rot)
       (%parse-insert-block-args args "InsertBlock")
-    (unless (or (cador-find-table-record host :block-record name)
-                (find-block-definition-p host name))
-      (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
-       :unknown-block-definition
-       "InsertBlock: no block definition named ~A." name))
-    (let* ((owner (%space-owner-name collection-kind))
-           (attdefs (%block-attdefs host name))
-           (insert-data
-             (append (list (cons 0 "INSERT") (cons 8 "0") (cons 2 name)
-                           (cons 10 (copy-list ip))
-                           (cons 41 xs) (cons 42 ys) (cons 43 zs)
-                           (cons 50 rot))
-                     (and attdefs (list (cons 66 1))))))
-      (multiple-value-bind (entity ename)
-          (%host-add-entity host insert-data 'insert-block owner)
-        (unless entity
-          (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
-           :insert-block-failed
-           "InsertBlock: could not create an INSERT for block ~A." name))
-        (if attdefs
-            (progn
-              (dolist (attdef attdefs)
-                (%host-add-entity host
-                                  (%attrib-from-attdef attdef ip xs ys zs rot)
-                                  'insert-block owner))
-              (%host-add-entity host (list (cons 0 "SEQEND") (cons 8 "0"))
-                                'insert-block owner))
-            ;; No attribute run: the INSERT's complex run has nothing
-            ;; to own — close it so later entmakes are unaffected.
-            (setf (cador-open-complex-handle host) nil))
-        (host-vlax-ename->vla-object host ename)))))
+    ;; the path of a drawing: the block of its name, made from it if need be
+    (let ((file name))
+      (when (%file-name-p file) (setf name (%file-block-name file)))
+      (unless (or (cador-find-table-record host :block-record name)
+                  (find-block-definition-p host name)
+                  (progn (setf name (%file-block-name file))
+                         (cador-define-block-from-file host file name)))
+        (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+         :unknown-block-definition
+         "InsertBlock: no block definition named ~A." file)))
+    (let ((ename (%place-block host name ip xs ys zs rot
+                               :owner (%space-owner-name collection-kind))))
+      (unless ename
+        (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+         :insert-block-failed
+         "InsertBlock: could not create an INSERT for block ~A." name))
+      (host-vlax-ename->vla-object host ename))))
+
+(defun %attach-external-reference (host collection-kind args)
+  "AttachExternalReference(PathName, Name, InsertionPoint, Xscale, Yscale, Zscale,
+Rotation, bOverlay): make the block Name a reference to a drawing file, which is not
+loaded, and insert it."
+  (let* ((path (%com-string (first args)))
+         (name (or (%com-string (second args)) ""))
+         (overlay (eighth args)))
+    (unless path (%require-com-string-argument args "AttachExternalReference"))
+    (when (string= name "") (setf name (%file-block-name path)))
+    (multiple-value-bind (donep reason)
+        (cador-define-external-reference
+         host path name
+         (and overlay (not (eql overlay 0))
+              (not (%com-symbol-named-p overlay ":VLAX-FALSE"))))
+      (unless donep
+        (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+         :attach-external-reference-failed "AttachExternalReference: ~A." reason)))
+    (multiple-value-bind (ip block-name xs ys zs rot)
+        (%parse-insert-block-args (list* name (subseq args 2 (min 7 (length args))))
+                                  "AttachExternalReference")
+      (host-vlax-ename->vla-object
+       host (%place-block host block-name ip xs ys zs rot
+                          :owner (%space-owner-name collection-kind))))))
 
 (defun find-block-definition-p (host name)
   (nth-value 1 (gethash name (drawing-blocks (cador-active-drawing host)))))
@@ -980,6 +994,9 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
             (string-equal name "InsertBlock"))
        (values (%insert-block host kind args) t))
       ((and (consp kind) (eq (car kind) :block-entities)
+            (string-equal name "AttachExternalReference"))
+       (values (%attach-external-reference host kind args) t))
+      ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "Delete"))
        (values (%block-delete host object) t))
       ((and (consp kind) (eq (car kind) :block-entities)
@@ -1021,7 +1038,8 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
              (member name '("Add" "Open" "Close") :test #'string-equal) t)
         (and (eq kind :linetypes) (string-equal name "Load") t)
         (and (consp kind) (eq (car kind) :block-entities)
-             (member name '("Delete" "InsertBlock" "AddLine" "AddAttribute"
+             (member name '("Delete" "InsertBlock" "AttachExternalReference"
+                            "AddLine" "AddAttribute"
                             "AddArc" "AddCircle" "AddLightWeightPolyline")
                      :test #'string-equal)
              t)
