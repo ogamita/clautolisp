@@ -366,6 +366,7 @@
    #:*list-interactor-names-hook*
    #:*ui-binding-hook*
    #:*ui-object-hook*
+   #:*inspect-hook*
    #:*debug-nav-hook*
    #:*debug-select-file-hook*
    #:*debug-command-hook*

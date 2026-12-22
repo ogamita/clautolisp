@@ -759,6 +759,15 @@ with DWG-CODEPAGE and return the captured enc-* diagnostic string."
     (is (null (clautolisp.autolisp-builtins-core::builtin-clal-make-window nil)))
     (is (null (clautolisp.autolisp-builtins-core::builtin-clal-frame-list)))))
 
+(test clal-inspect-forwards-to-its-hook-and-returns-the-object
+  (reset-autolisp-symbol-table)
+  (let* ((seen '())
+         (clautolisp.autolisp-runtime:*inspect-hook* (lambda (value) (push value seen) :ignored)))
+    (is (eql 42 (run-autolisp-string "(clal-inspect 42)" :setup-fn #'install-core-into)))
+    (is (equal '(42) seen)))
+  (let ((clautolisp.autolisp-runtime:*inspect-hook* nil))
+    (is (eql 42 (run-autolisp-string "(clal-inspect 42)" :setup-fn #'install-core-into)))))
+
 (test clal-call-with-temp-window-forwards-to-hook
   (let ((calls '()))
     (let ((clautolisp.autolisp-runtime:*ui-object-hook*

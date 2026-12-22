@@ -373,8 +373,10 @@ threads) and the source window's navi / sedit interactor are done
 window-scrolling, ncurses-key-bindings, sedit-and-aldo-nav-implementation).
 
 Remaining gaps, each a closable unit:
-1. (clal-inspect object): no public builtin; the inspector exists only
-   as the debugger's =inspect= command (INSPECTOR is a stub in api.lisp).
+1. DONE 2.6.33: (clal-inspect object), the line-mode inspector, from any
+   program (*inspect-hook*, installed by autolisp-debug-ui-dumb).
+   INSPECTOR, the Visual LISP IDE's, stays a stub. Opening it in a window
+   of the ncurses UI belongs with gap 3.
 2. clal- wrappers missing for set-frame-name, frame-width / -height and
    their setters, frame-minibuffer, frame-device, set-window-name,
    terminal-device-supports-vdt-p; window-list lacks its minibufp argument.

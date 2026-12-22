@@ -306,12 +306,14 @@ loop synchronously and applies its resume directive."
   `(call-with-session ,ui (lambda () ,@body) ,@options))
 
 (defun start-session (&key (ui :terminal) thread-info context ui-initargs
-                           ui-selector)
+                           ui-selector quiet)
   "Create a session object attached to UI without running anything (spec
 §21). Returns the session; the caller drives evaluation under it via
 call-with-session, or uses the session for breakpoint setup first.
 UI-SELECTOR, when supplied, is a thunk the session calls at every stop to
-re-resolve the UI from the live *CLAL-DEBUGGER-UI* selection (§10)."
+re-resolve the UI from the live *CLAL-DEBUGGER-UI* selection (§10).
+QUIET: do not tell the UI it is attached (no banner), for a session that is
+not a debugger's, as CLAL-INSPECT's."
   (let* ((uio (apply #'make-ui ui ui-initargs))
          (ti (or thread-info (make-thread-debug-info :debug-flag t)))
          (ctx (or context (make-default-runtime-context)))
@@ -319,7 +321,8 @@ re-resolve the UI from the live *CLAL-DEBUGGER-UI* selection (§10)."
                    :ui uio :ui-selector ui-selector :thread-info ti :context ctx
                    :workspace (make-workspace))))
     (check-protocol-version uio)
-    (ui-attached uio session)
+    (unless quiet
+      (ui-attached uio session))
     session))
 
 (defun check-protocol-version (ui)

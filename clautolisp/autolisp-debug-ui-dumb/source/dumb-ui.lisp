@@ -2442,6 +2442,21 @@ debugger command issued inside resumes execution (§8 stacked dispatch)."
     (%interactor-mode-loop ui session nil *inspi*
                            (make-inspi-state :ui ui :session session))))
 
+(defun inspect-object (value)
+  "Open the inspector on VALUE outside any debugger command (CLAL-INSPECT), on
+the current standard streams, until the user leaves it. The session is its own,
+even inside a debugger stop: the inspector page of an outer session stays as it
+was. A resume directive given inside has nothing to resume and is dropped."
+  (let ((session (start-session
+                  :ui :dumb :quiet t
+                  :context (clautolisp.autolisp-runtime:current-evaluation-context))))
+    (cmd-inspect session value)
+    (%interactor-mode-loop (session-ui session) session nil *inspi*
+                           (make-inspi-state :ui (session-ui session) :session session))
+    nil))
+
+(setf clautolisp.autolisp-runtime:*inspect-hook* #'inspect-object)
+
 (defun render-inspector-page (ui session)
   (let ((page (session-page (session-inspector session))))
     (out ui "~&INSPECT> origin: ~A  path: ~A~%"

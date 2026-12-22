@@ -2420,6 +2420,12 @@ is a keyword (:MAKE-FRAME :FRAME-LIST :SELECT-FRAME :MAKE-WINDOW :WINDOW-LIST
 objects (returning opaque lisp-object handles via WRAP-LISP-OBJECT). The debugger
 UI installs it; NIL (a no-op) when that layer is absent.")
 
+(defparameter *inspect-hook* nil
+  "When non-nil, a function (VALUE) the CLAL-INSPECT builtin calls to open the
+interactive object inspector on VALUE; it returns when the user leaves the
+inspector. The line-mode debugger UI installs it; NIL (a no-op) when that layer
+is absent.")
+
 (defparameter *debug-break-hook* nil
   "When non-nil, a function of one optional MESSAGE argument that the
 CLAL-BREAK / CLAL-INVOKE-DEBUGGER builtins call to drop into the aldo debugger
