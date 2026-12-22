@@ -1191,6 +1191,49 @@ default value DEFAULT at the origin). Returns nothing useful."
         (is (cl:equalp (%ct-group ed0 11) (%ct-group ed1 11)))
         (is (= (%ct-group ed0 70) (%ct-group ed1 70)))))))
 
+(test command-dimbreak-cuts-the-dimension-line
+  ;; DIMBREAK Manual between (4,3)-(6,3) splits the dimension line (y=3) into two
+  ;; pieces with a gap, leaving the two extension lines intact -- matching AutoCAD
+  ;; 2022 (probe-dimbreak Manual: the crossed line is split at the two picked points,
+  ;; members 9->10). Remove rebuilds the dimension's lines clean (cador keeps no
+  ;; associative break record). A crossing object then cuts a gap of its own.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+    (let* ((ename (clautolisp.autolisp-host:host-entlast mock))
+           (entity (clautolisp.cador::cador-find-entity-by-handle
+                    mock (clautolisp.autolisp-runtime:autolisp-ename-value ename)))
+           (block (clautolisp.cador::%entity-group-value entity 2)))
+      (flet ((lines ()
+               (mapcar (lambda (m) (list (clautolisp.cador::%entity-group-value m 10)
+                                         (clautolisp.cador::%entity-group-value m 11)))
+                       (clautolisp.cador::%dim-block-line-members mock block)))
+             (has-pt (ls x y)
+               (some (lambda (l)
+                       (some (lambda (pt)
+                               (and (consp pt)
+                                    (< (abs (- (first pt) x)) 1d-6)
+                                    (< (abs (- (second pt) y)) 1d-6)))
+                             l))
+                     ls)))
+        (let ((n0 (length (lines))))
+          ;; Manual break: the dim line splits into two with a gap at (4,3)-(6,3)
+          (clautolisp.autolisp-host:host-command
+           mock (list "._dimbreak" ename "_Manual" "4,3" "6,3"))
+          (let ((ls (lines)))
+            (is (= (length ls) (1+ n0)))
+            (is (not (null (has-pt ls 4.0d0 3.0d0))))
+            (is (not (null (has-pt ls 6.0d0 3.0d0)))))
+          ;; Remove: rebuild clean -- back to the original line-member count
+          (clautolisp.autolisp-host:host-command
+           mock (list "._dimbreak" ename "_Remove"))
+          (is (= (length (lines)) n0))
+          ;; a crossing object cuts a gap of its own (member count rises again)
+          (clautolisp.autolisp-host:host-command mock '("._line" "5,-1" "5,6" ""))
+          (let ((lineobj (clautolisp.autolisp-host:host-entlast mock)))
+            (clautolisp.autolisp-host:host-command
+             mock (list "._dimbreak" ename lineobj ""))
+            (is (> (length (lines)) n0))))))))
+
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate
   ;; dimension adds ordinate dimensions on the SAME datum axis. Base: an X-datum

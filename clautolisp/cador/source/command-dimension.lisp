@@ -1724,6 +1724,148 @@ leaves the drawing unchanged."
       (%dimension-add-jog host entity (and p (%xy p)))))
   tokens)
 
+(defun %segment-intersection-point (a b c d)
+  "The intersection point of 2D segments A->B and C->D, or NIL if they do not meet
+(or are parallel). Points are 2-element lists."
+  (let* ((r (list (- (first b) (first a)) (- (second b) (second a))))
+         (s (list (- (first d) (first c)) (- (second d) (second c))))
+         (rxs (- (* (first r) (second s)) (* (second r) (first s)))))
+    (when (> (abs rxs) 1d-12)
+      (let* ((qp (list (- (first c) (first a)) (- (second c) (second a))))
+             (tt (/ (- (* (first qp) (second s)) (* (second qp) (first s))) rxs))
+             (uu (/ (- (* (first qp) (second r)) (* (second qp) (first r))) rxs)))
+        (when (and (<= -1d-9 tt (+ 1.0d0 1d-9)) (<= -1d-9 uu (+ 1.0d0 1d-9)))
+          (list (+ (first a) (* tt (first r))) (+ (second a) (* tt (second r)))))))))
+
+(defun %dim-block-line-members (host block)
+  "The LINE member entities of anonymous dimension block BLOCK (its drawn dimension
+and extension lines)."
+  (when (stringp block)
+    (remove-if-not (lambda (m) (eq (entity-handle-kind m) :line))
+                   (clautolisp.drawing:block-entities (cador-active-drawing host) block))))
+
+(defun %break-line-member (host member block p q tol)
+  "Cut LINE-member entity MEMBER of BLOCK, removing the portion of its segment
+between the projections of points P and Q onto it -- but only when both P and Q lie
+within TOL of the member's infinite line. The near piece is kept by trimming MEMBER
+in place; an interior gap adds a second LINE member for the far piece (so one line
+becomes two, as AutoCAD 2022 does -- probe-dimbreak Manual); a gap spanning the whole
+segment erases MEMBER. Returns T when a cut was made."
+  (let ((a (%entity-group-value member 10))
+        (b (%entity-group-value member 11)))
+    (when (and (consp a) (consp b))
+      (let* ((ax (first a)) (ay (second a)) (bx (first b)) (by (second b))
+             (dx (- bx ax)) (dy (- by ay))
+             (len2 (+ (* dx dx) (* dy dy))))
+        (when (> len2 1d-12)
+          (let ((l (sqrt len2)))
+            (flet ((proj (pt) (/ (+ (* (- (first pt) ax) dx) (* (- (second pt) ay) dy)) len2))
+                   (perp (pt) (abs (/ (- (* (- (first pt) ax) dy) (* (- (second pt) ay) dx)) l))))
+              (when (and (<= (perp p) tol) (<= (perp q) tol))
+                (let* ((tp (proj p)) (tq (proj q))
+                       (t0 (max 0.0d0 (min tp tq)))
+                       (t1 (min 1.0d0 (max tp tq))))
+                  (when (and (< t0 t1) (< t0 0.999d0) (> t1 0.001d0))
+                    (let ((layer (%entity-group-value member 8))
+                          (pt0 (list (+ ax (* t0 dx)) (+ ay (* t0 dy)) 0.0d0))
+                          (pt1 (list (+ ax (* t1 dx)) (+ ay (* t1 dy)) 0.0d0)))
+                      (cond
+                        ((and (<= t0 0.001d0) (>= t1 0.999d0))
+                         (%erase-entity-and-run host member))
+                        ((<= t0 0.001d0)
+                         (%entity-set-group member 10 pt1))
+                        ((>= t1 0.999d0)
+                         (%entity-set-group member 11 pt0))
+                        (t
+                         (%entity-set-group member 11 pt0)
+                         (%host-add-entity host (%dim-line-member pt1 (list bx by) layer)
+                                           'command block)))
+                      t)))))))))))
+
+(defun %dimbreak-at-object (host entity block obj)
+  "Break DIMENSION ENTITY's drawn lines where crossing object OBJ meets them: at each
+intersection, cut a gap of the DIMBREAK break size (centred on the crossing) out of
+the member. ENTITY itself and OBJ are left intact.
+
+;;; SPEC-UNCERTAIN: the break-gap size. AutoCAD 2022's DIMBREAK Auto / object mode did
+;;; not run under headless accoreconsole (no display/spatial context -- probe-dimbreak
+;;; only confirmed Manual two-point breaks), so the exact gap width and whether it
+;;; scales by DIMSCALE are unconfirmed. cador uses the DIMBREAK system variable
+;;; (default 3.75) times DIMSCALE. See deferred-dim-star-mutation-commands."
+  (declare (ignore entity))
+  (let ((hg (* 0.5d0 (%dim-var host "DIMBREAK" 3.75d0) (%dim-scale host)))
+        (outline (ignore-errors (%entity-outline host obj))))
+    (when outline
+      (dolist (m (%dim-block-line-members host block))
+        (let ((a (%entity-group-value m 10)) (b (%entity-group-value m 11)))
+          (when (and (consp a) (consp b))
+            (let ((dir (%vunit (list (- (first b) (first a)) (- (second b) (second a)))))
+                  (xa (%xy a)) (xb (%xy b)))
+              (block done
+                (dolist (seg outline)
+                  (let ((x (%segment-intersection-point xa xb (first seg) (second seg))))
+                    (when x
+                      (%break-line-member host m block
+                                          (%v- x (%v* hg dir)) (%v+ x (%v* hg dir)) 1d-6)
+                      (return-from done))))))))))))
+
+(defun %cmd-dimbreak (host tokens)
+  "DIMBREAK: break a linear / aligned dimension's drawn lines where they cross other
+objects. Select the dimension, then one of: an object to break at (its crossings),
+Auto (break at every crossing object, the default), Manual (two points marking the
+gap directly), or Remove (clear the breaks). The crossing objects are left intact.
+
+Vendor: AutoCAD 2022 (probe-dimbreak) -- Manual two-point break splits the crossed
+dimension-line member into two pieces with the gap between the points (members
+9->10), and stores the break associatively in an ACAD_XDICTIONARY. cador reproduces
+the geometry (the gap in the block); it does not model the associative break record,
+so Remove rebuilds the dimension's lines clean rather than undoing one break. The
+object / Auto gap size is SPEC-UNCERTAIN (see %dimbreak-at-object)."
+  (multiple-value-bind (entity pick rest) (%take-pick host tokens)
+    (declare (ignore pick))
+    (unless (and entity (eq (entity-handle-kind entity) :dimension)
+                 (%dimension-linear-base-p entity))
+      (return-from %cmd-dimbreak tokens))
+    (setf tokens rest)
+    (let ((block (%entity-group-value entity 2))
+          (tok (first tokens)))
+      (cond
+        ;; Remove: cador keeps no break record, so rebuild the lines clean.
+        ((and tok (%command-option-p tok "r" "remove"))
+         (setf tokens (rest tokens))
+         (multiple-value-bind (dl1 dl2 mid u nrm) (%linear-dim-line-geometry entity)
+           (declare (ignore dl1 dl2 mid u))
+           (when nrm
+             (%reposition-linear-dimension host entity
+                                           (%linear-dimension-offset entity nrm)))))
+        ;; Manual: two points marking the gap directly.
+        ((and tok (%command-option-p tok "m" "manual"))
+         (setf tokens (rest tokens))
+         (let ((p (%command-token-point (first tokens))))
+           (when p (setf tokens (rest tokens)))
+           (let ((q (%command-token-point (first tokens))))
+             (when q (setf tokens (rest tokens)))
+             (when (and p q (stringp block))
+               (let ((tol (max 1d-6 (%dim-text-height host))))
+                 (dolist (m (%dim-block-line-members host block))
+                   (%break-line-member host m block (%xy p) (%xy q) tol)))))))
+        ;; Auto keyword or no token: break at every crossing main-space object.
+        ((or (null tok) (%command-option-p tok "a" "auto"))
+         (when tok (setf tokens (rest tokens)))
+         (when (stringp block)
+           (dolist (obj (%selectable-entities host))
+             (unless (eq obj entity)
+               (%dimbreak-at-object host entity block obj)))))
+        ;; otherwise: an explicit crossing object pick.
+        (t
+         (multiple-value-bind (obj p r) (%take-pick host tokens)
+           (declare (ignore p))
+           (if (and obj (not (eq r tokens)))
+               (progn (setf tokens r)
+                      (when (stringp block) (%dimbreak-at-object host entity block obj)))
+               (setf tokens (rest tokens)))))))
+    tokens))
+
 (define-cador-command "DIMLINEAR"   '%cmd-dimlinear)
 (define-cador-command "DIMALIGNED"  '%cmd-dimaligned)
 (define-cador-command "DIMRADIUS"   '%cmd-dimradius)
@@ -1739,6 +1881,7 @@ leaves the drawing unchanged."
 (define-cador-command "DIMEDIT"     '%cmd-dimedit)
 (define-cador-command "DIMSPACE"    '%cmd-dimspace)
 (define-cador-command "DIMJOGLINE"  '%cmd-dimjogline)
+(define-cador-command "DIMBREAK"    '%cmd-dimbreak)
 (define-cador-command '("DIMSTYLE" "-DIMSTYLE") '%cmd-dimstyle)
 (define-cador-command "LEADER"      '%cmd-leader)
 (define-cador-command "QLEADER"     '%cmd-qleader)

@@ -91,6 +91,8 @@ probe-dimspace.lsp            cad-probe-run-dimspace-probes
 probe-dimjogline.lsp          cad-probe-run-dimjogline-probes
 # DIMEDIT Oblique: group 52 + the slanted extension-line geometry.
 probe-dimoblique.lsp          cad-probe-run-dimoblique-probes
+# DIMBREAK: entget diff + the gap a break cuts into the dimension's LINE members.
+probe-dimbreak.lsp            cad-probe-run-dimbreak-probes
 # Drives real commands (LINE/CIRCLE/...) to capture LASTPROMPT; keep near the
 # end, before the documents suite.
 probe-command-prompts.lsp     cad-probe-run-command-prompts-probes

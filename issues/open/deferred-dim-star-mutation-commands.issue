@@ -151,6 +151,20 @@ series from a selection set" half can land here.
   crossing, and an extension line is genuinely slanted). Probe
   =probes/sources/probe-dimoblique.lsp= (manifest-wired).
 
+- *DIMBREAK* -- clautolisp 2.5.186. Select a linear / aligned dimension, then an object
+  (break at its crossings), Auto (every crossing main-space object), Manual (two points
+  marking the gap), or Remove. The crossed LINE member of the dimension block is cut --
+  trimmed in place for the near piece, a second member added for the far piece (one
+  line becomes two) -- leaving a gap; the crossing object is untouched. Helpers
+  =%break-line-member= (the cut), =%segment-intersection-point=, =%dim-block-line-members=,
+  =%dimbreak-at-object=. Remove rebuilds the lines clean via =%reposition-linear-dimension=
+  (cador keeps no associative break record). Vendor-confirmed Manual on AutoCAD 2022
+  (probe-dimbreak): the crossed line splits at the two points and an ACAD_XDICTIONARY
+  appears. *The Auto / object gap size is SPEC-UNCERTAIN* (Auto did not run headless --
+  see the probe note); cador uses the DIMBREAK sysvar (default 3.75) * DIMSCALE. Test
+  =command-dimbreak-cuts-the-dimension-line=. Probe =probes/sources/probe-dimbreak.lsp=
+  (manifest-wired).
+
 ** Vendor probe results (AutoCAD 2022, 2026-12-22)
 
 Ran =probes/sources/probe-dimtedit.lsp= + =probe-dimedit.lsp= on AutoCAD 2022
@@ -221,14 +235,31 @@ vs DIMEDIT Oblique 30:
   in the base entget -- cador 2.5.185 matches this (it slants the block and leaves
   group 52 untouched; the 2.5.181 group-52 write was a divergence, now removed).
 
+Fifth run (DIMBREAK, 2026-12-22, probe-dimbreak,
+probe-results/autocad/ms-windows/20261222T013259Z) -- a horizontal DIMLINEAR with a
+vertical crossing LINE at x = 5:
+- Auto (dim, Enter) and explicit-object (dim, line, Enter) did NOTHING under headless
+  accoreconsole: members 9->9, xdata 0->0, lines unchanged, LASTPROMPT "Commande:".
+  DIMBREAK Auto / object mode needs a display / spatial context accoreconsole does not
+  build, so those modes cannot be vendor-characterised headless.
+- Manual between (4,3)-(6,3) DID break: members 9->10, an ACAD_XDICTIONARY appears
+  (group 102 "{ACAD_XDICTIONARY" + 360 pointer -- the associative AcDbDimBreak record),
+  and the dimension-line member (2.5,3)->(7.5,3) splits into (2.5,3)->(4,3) and
+  (6,3)->(7.5,3): the gap is exactly the two picked points. So a break CUTS the crossed
+  line (near piece kept, far piece a new member) and records associativity in an
+  xdictionary. cador 2.5.186 reproduces the geometry (the gap in the block); it does
+  not model the AcDbDimBreak record (Remove rebuilds clean instead of undoing one
+  break), and the object / Auto gap size is SPEC-UNCERTAIN (unconfirmed headless).
+
 BricsCAD V26 (thalassa) cross-check deferred -- AutoCAD 2026/2022 is the behavioural
 template and the findings are standard-behaviour confirmations, not a divergence to
 resolve; a BricsCAD run can confirm no divergence later.
 
 ** Remaining
 
-The geometry-mutation batch, one at a time (each its own vendor probe): *DIMBREAK*
-(break lines at crossings), *DIMINSPECT* (inspection frame + label), plus a dedicated
-DIMJOGLINE probe to pin the exact zigzag geometry (currently SPEC-UNCERTAIN). Then the
-*QDIM* non-interactive "Continuous series from a selection set" batch half. DIM and
-QDIM interactive halves stay deferred to the cadgui pick loop.
+*DIMINSPECT* (inspection frame + label), then the *QDIM* non-interactive "Continuous
+series from a selection set" batch half. DIM and QDIM interactive halves stay deferred
+to the cadgui pick loop. Also outstanding (lower priority, SPEC-UNCERTAIN refinements):
+a dedicated DIMJOGLINE probe to pin the exact zigzag geometry, and a vendor
+characterisation of the DIMBREAK Auto / object gap size (both need a display context
+accoreconsole lacks, so a GUI BricsCAD / AutoCAD run or the cadgui itself).
