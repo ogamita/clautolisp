@@ -114,6 +114,20 @@ series from a selection set" half can land here.
   anonymous block -- that geometry (and its exact vendor form) is deferred to the
   geometry batch below, marked SPEC-UNCERTAIN at the Oblique branch of =%cmd-dimedit=.
 
+- *DIMSPACE* -- clautolisp 2.5.183. Select a base linear / aligned dimension (its
+  line stays), the dimensions to space, then a value (0 aligns all onto the base;
+  Auto / empty = 2*DIMTXT*DIMSCALE). The spaced dimensions' lines are stacked
+  outward from the base at base+V, base+2V ... in order of distance. New shared
+  helper =%linear-dimension-members= (factored out of =%build-linear-dimension= so
+  both draw identical geometry) + =%reposition-linear-dimension= (rebuilds a linear
+  dimension's block IN PLACE -- erases the old members, re-adds the rebuilt ones
+  under the same block name, keeping the entity handle / block ref / DIMSTYLE) +
+  =%linear-dimension-offset=. Vendor-confirmed on AutoCAD 2022 (see below). Test
+  =command-dimspace-equalises-parallel-spacing=. Probe
+  =probes/sources/probe-dimspace.lsp= (manifest-wired). This is the FIRST cador
+  dimension-line regen (cador has no associativity); DIMJOGLINE / DIMBREAK reuse
+  =%reposition-linear-dimension= / =%linear-dimension-members=.
+
 ** Vendor probe results (AutoCAD 2022, 2026-12-22)
 
 Ran =probes/sources/probe-dimtedit.lsp= + =probe-dimedit.lsp= on AutoCAD 2022
@@ -148,6 +162,14 @@ Findings:
   group-52 = radians contract is kept and still SPEC-UNCERTAIN; re-probe with a
   dedicated Oblique-only script as part of the geometry batch.
 
+Second run (DIMSPACE, 2026-12-22, probe-dimspace,
+probe-results/autocad/ms-windows/20261222T001015Z) -- three stacked horizontal
+DIMLINEARs at dimension-line heights y = 3, 6, 10, base the lowest:
+- *value 2* -> base stays y=3, the others at y=5, y=7 (base + k*V, k = 1, 2 by
+  distance). *value 0* -> all three at y=3 (aligned onto the base). *Auto* -> y = 3,
+  8, 13: gap 5 = 2*DIMTXT with the metric template DIMTXT=2.5, i.e. Auto = twice the
+  text height (2*DIMTXT*DIMSCALE). All three CONFIRM cador 2.5.183.
+
 BricsCAD V26 (thalassa) cross-check deferred -- AutoCAD 2026/2022 is the behavioural
 template and the findings are standard-behaviour confirmations, not a divergence to
 resolve; a BricsCAD run can confirm no divergence later.
@@ -156,7 +178,8 @@ resolve; a BricsCAD run can confirm no divergence later.
 
 The geometry-mutation batch, one at a time (each its own vendor probe): the DIMEDIT
 *Oblique extension-line slant* (promote it from data-only), then *DIMJOGLINE* (jog on
-a linear dimension line), *DIMSPACE* (equalise spacing of selected parallel dims),
-*DIMBREAK* (break lines at crossings), *DIMINSPECT* (inspection frame + label). Then
-the *QDIM* non-interactive "Continuous series from a selection set" batch half. DIM
-and QDIM interactive halves stay deferred to the cadgui pick loop.
+a linear dimension line -- reuses =%reposition-linear-dimension= /
+=%linear-dimension-members=), *DIMBREAK* (break lines at crossings), *DIMINSPECT*
+(inspection frame + label). Then the *QDIM* non-interactive "Continuous series from a
+selection set" batch half. DIM and QDIM interactive halves stay deferred to the
+cadgui pick loop.

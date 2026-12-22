@@ -3966,3 +3966,12 @@ clear the user-placed-text flag, as AutoCAD does -- they no longer move the anch
 to the dimension-line ends. The drawn text still shifts to the left / right end for
 Left / Right. A picked point and Angle are unchanged (both were already confirmed
 against the vendor).
+
+* clautolisp 2.5.183: DIMSPACE equalises parallel dimension spacing
+The =DIMSPACE= command now works: select a base linear or aligned dimension (its
+dimension line stays put), the dimensions to space, then a value -- a distance, 0 to
+align them all onto the base's dimension line, or Auto (the default: twice the text
+height, 2*DIMTXT*DIMSCALE). The spaced dimensions' lines are stacked outward from
+the base in order of their distance from it. The spacing was confirmed against
+AutoCAD 2022. This is the first command that regenerates a dimension's block
+geometry in place.

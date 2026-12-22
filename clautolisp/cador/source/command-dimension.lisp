@@ -321,100 +321,110 @@ that also carry 13/14 are not mistaken for a linear base)."
 
 ;;; --- linear / aligned dimension geometry ------------------------------------
 
+(defun %linear-dimension-members (host a1 a2 dl1 dl2 text)
+  "Assemble the block members of a linear / aligned dimension whose extension-line
+origins are A1 / A2 and whose dimension line runs DL1 -> DL2 (all 2D), with the
+measurement string TEXT. Returns (values MEMBERS MID TPOS): the member DXF-alist
+list in draw order, the dimension-line midpoint (group 10 for linear) and the text
+midpoint DIMGAP above it (group 11). Shared by %build-linear-dimension and
+%reposition-linear-dimension (DIMSPACE) so both draw identical geometry."
+  (let ((layer (%current-layer-name host))
+        (exo (%dim-ext-offset host))
+        (exe (%dim-ext-beyond host))
+        (gap (%dim-text-gap host))
+        (members '())
+        (ddx (- (first dl2) (first dl1)))
+        (ddy (- (second dl2) (second dl1))))
+    (let* ((dlen (max 1d-9 (sqrt (+ (* ddx ddx) (* ddy ddy)))))
+           (ux (/ ddx dlen)) (uy (/ ddy dlen)))
+      ;; extension lines: offset DIMEXO from the origin, extended DIMEXE beyond the
+      ;; dimension line, unless DIMSE1 / DIMSE2 suppress them.
+      (flet ((ext-line (origin dl suppressed)
+               (unless suppressed
+                 (let* ((ex (- (first dl) (first origin)))
+                        (ey (- (second dl) (second origin)))
+                        (elen (max 1d-9 (sqrt (+ (* ex ex) (* ey ey)))))
+                        (vx (/ ex elen)) (vy (/ ey elen)))
+                   (push (%dim-line-member
+                          (list (+ (first origin) (* exo vx)) (+ (second origin) (* exo vy)))
+                          (list (+ (first dl) (* exe vx)) (+ (second dl) (* exe vy)))
+                          layer)
+                         members)))))
+        (ext-line a1 dl1 (%dim-suppressed-p host "DIMSE1"))
+        (ext-line a2 dl2 (%dim-suppressed-p host "DIMSE2")))
+      (push (%dim-line-member dl1 dl2 layer) members)     ; the dimension line
+      (push (%dim-arrowhead-member host dl1 (list ux uy) layer) members)
+      (push (%dim-arrowhead-member host dl2 (list (- ux) (- uy)) layer) members)
+      (let* ((mid (list (/ (+ (first dl1) (first dl2)) 2.0d0)
+                        (/ (+ (second dl1) (second dl2)) 2.0d0)))
+             (nx (- uy)) (ny ux)                           ; normal to the line
+             (tpos (list (+ (first mid) (* gap nx)) (+ (second mid) (* gap ny)))))
+        (push (%dim-text-member host tpos text layer) members)
+        (values (nreverse members) mid tpos)))))
+
 (defun %build-linear-dimension (host p1 p2 p3 aligned-p)
   "Build a linear (ALIGNED-P nil) or aligned (ALIGNED-P t) dimension between
 extension-line origins P1 and P2 with the dimension line through P3 (all 2D).
 A linear dimension is horizontal or vertical, chosen by whether P3 is offset from
 the P1-P2 midpoint more vertically (horizontal dim) or horizontally (vertical
 dim). An aligned dimension's line is parallel to P1-P2 through P3."
-  (let* ((layer (%current-layer-name host))
-         (exo (%dim-ext-offset host))
-         (exe (%dim-ext-beyond host))
-         (gap (%dim-text-gap host)))
-    (multiple-value-bind (a1 a2 dl1 dl2 measurement)
-        ;; (a1 a2) extension-line origins; (dl1 dl2) the dimension-line endpoints
-        ;; at the two extension lines; MEASUREMENT the dimensioned distance.
-        (if aligned-p
-            ;; parallel to P1-P2, offset to pass through P3
-            (let* ((dx (- (first p2) (first p1))) (dy (- (second p2) (second p1)))
-                   (len (max 1d-9 (sqrt (+ (* dx dx) (* dy dy)))))
-                   (ux (/ dx len)) (uy (/ dy len))     ; unit along P1-P2
-                   (nx (- uy)) (ny ux)                 ; unit normal
-                   ;; signed offset of P3 from the P1-P2 line, along the normal
-                   (off (+ (* (- (first p3) (first p1)) nx)
-                           (* (- (second p3) (second p1)) ny))))
-              (values p1 p2
-                      (list (+ (first p1) (* off nx)) (+ (second p1) (* off ny)))
-                      (list (+ (first p2) (* off nx)) (+ (second p2) (* off ny)))
-                      len))
-            ;; linear: horizontal or vertical
-            (let ((mx (/ (+ (first p1) (first p2)) 2.0d0))
-                  (my (/ (+ (second p1) (second p2)) 2.0d0)))
-              (if (>= (abs (- (second p3) my)) (abs (- (first p3) mx)))
-                  ;; horizontal: dimension line at y = P3.y, measures the X extent
-                  (let ((dly (second p3)))
-                    (values p1 p2
-                            (list (first p1) dly) (list (first p2) dly)
-                            (abs (- (first p2) (first p1)))))
-                  ;; vertical: dimension line at x = P3.x, measures the Y extent
-                  (let ((dlx (first p3)))
-                    (values p1 p2
-                            (list dlx (second p1)) (list dlx (second p2))
-                            (abs (- (second p2) (second p1))))))))
-      (let ((members '())
-            ;; unit direction along the dimension line, from dl1 to dl2
+  (multiple-value-bind (a1 a2 dl1 dl2 measurement)
+      ;; (a1 a2) extension-line origins; (dl1 dl2) the dimension-line endpoints
+      ;; at the two extension lines; MEASUREMENT the dimensioned distance.
+      (if aligned-p
+          ;; parallel to P1-P2, offset to pass through P3
+          (let* ((dx (- (first p2) (first p1))) (dy (- (second p2) (second p1)))
+                 (len (max 1d-9 (sqrt (+ (* dx dx) (* dy dy)))))
+                 (ux (/ dx len)) (uy (/ dy len))     ; unit along P1-P2
+                 (nx (- uy)) (ny ux)                 ; unit normal
+                 ;; signed offset of P3 from the P1-P2 line, along the normal
+                 (off (+ (* (- (first p3) (first p1)) nx)
+                         (* (- (second p3) (second p1)) ny))))
+            (values p1 p2
+                    (list (+ (first p1) (* off nx)) (+ (second p1) (* off ny)))
+                    (list (+ (first p2) (* off nx)) (+ (second p2) (* off ny)))
+                    len))
+          ;; linear: horizontal or vertical
+          (let ((mx (/ (+ (first p1) (first p2)) 2.0d0))
+                (my (/ (+ (second p1) (second p2)) 2.0d0)))
+            (if (>= (abs (- (second p3) my)) (abs (- (first p3) mx)))
+                ;; horizontal: dimension line at y = P3.y, measures the X extent
+                (let ((dly (second p3)))
+                  (values p1 p2
+                          (list (first p1) dly) (list (first p2) dly)
+                          (abs (- (first p2) (first p1)))))
+                ;; vertical: dimension line at x = P3.x, measures the Y extent
+                (let ((dlx (first p3)))
+                  (values p1 p2
+                          (list dlx (second p1)) (list dlx (second p2))
+                          (abs (- (second p2) (second p1))))))))
+    (multiple-value-bind (members mid tpos)
+        (%linear-dimension-members host a1 a2 dl1 dl2 (%dim-linear-text host measurement))
+      (let ((block (%make-dimension-block host members))
             (ddx (- (first dl2) (first dl1)))
             (ddy (- (second dl2) (second dl1))))
         (let* ((dlen (max 1d-9 (sqrt (+ (* ddx ddx) (* ddy ddy)))))
                (ux (/ ddx dlen)) (uy (/ ddy dlen)))
-          ;; extension line 1 (a1 -> dl1), offset DIMEXO from the origin and
-          ;; extended DIMEXE beyond the dimension line, unless DIMSE1.
-          (flet ((ext-line (origin dl suppressed)
-                   (unless suppressed
-                     (let* ((ex (- (first dl) (first origin)))
-                            (ey (- (second dl) (second origin)))
-                            (elen (max 1d-9 (sqrt (+ (* ex ex) (* ey ey)))))
-                            (vx (/ ex elen)) (vy (/ ey elen)))
-                       (push (%dim-line-member
-                              (list (+ (first origin) (* exo vx)) (+ (second origin) (* exo vy)))
-                              (list (+ (first dl) (* exe vx)) (+ (second dl) (* exe vy)))
-                              layer)
-                             members)))))
-            (ext-line a1 dl1 (%dim-suppressed-p host "DIMSE1"))
-            (ext-line a2 dl2 (%dim-suppressed-p host "DIMSE2")))
-          ;; dimension line dl1 -> dl2
-          (push (%dim-line-member dl1 dl2 layer) members)
-          ;; arrowheads at each end, pointing inward along the dimension line
-          (push (%dim-arrowhead-member host dl1 (list ux uy) layer) members)
-          (push (%dim-arrowhead-member host dl2 (list (- ux) (- uy)) layer) members)
-          ;; measurement text, DIMGAP above the dimension-line midpoint
-          (let* ((mid (list (/ (+ (first dl1) (first dl2)) 2.0d0)
-                            (/ (+ (second dl1) (second dl2)) 2.0d0)))
-                 (nx (- uy)) (ny ux)                ; normal to the dimension line
-                 (tpos (list (+ (first mid) (* gap nx)) (+ (second mid) (* gap ny))))
-                 (text (%dim-linear-text host measurement)))
-            (push (%dim-text-member host tpos text layer) members)
-            (let ((block (%make-dimension-block host (nreverse members))))
-              ;; Vendor: a rotated dimension (AcDbRotatedDimension, not the aligned
-              ;; AcDbAlignedDimension) also carries group 50 the dimension-line
-              ;; rotation and group 52 the oblique angle, both in RADIANS in the
-              ;; entget form -- horizontal DIMLINEAR 50=0, vertical 50=pi/2, 52=0
-              ;; with no oblique (measured identically on AutoCAD 2022 and BricsCAD
-              ;; V26, probe-dimdefpoints). An aligned dimension carries no rotation.
-              ;; (Group 10 stays the dimension-line midpoint: both vendors instead
-              ;; put it at the second extension point, but %dim-chain-params recovers
-              ;; a chain base's orientation from group 10 vs the extension-origin
-              ;; midpoint, so the midpoint spelling is kept -- a representational
-              ;; difference, not a geometry or measurement one.)
-              (%make-dimension-entity host block mid tpos (if aligned-p 1 0)
-                                      (if aligned-p "AcDbAlignedDimension"
-                                          "AcDbRotatedDimension")
-                                      measurement ""
-                                      (if aligned-p
-                                          (list (cons 13 a1) (cons 14 a2))
-                                          (list (cons 13 a1) (cons 14 a2)
-                                                (cons 50 (mod (atan uy ux) pi))
-                                                (cons 52 0.0d0)))))))))))
+          ;; Vendor: a rotated dimension (AcDbRotatedDimension, not the aligned
+          ;; AcDbAlignedDimension) also carries group 50 the dimension-line
+          ;; rotation and group 52 the oblique angle, both in RADIANS in the
+          ;; entget form -- horizontal DIMLINEAR 50=0, vertical 50=pi/2, 52=0
+          ;; with no oblique (measured identically on AutoCAD 2022 and BricsCAD
+          ;; V26, probe-dimdefpoints). An aligned dimension carries no rotation.
+          ;; (Group 10 stays the dimension-line midpoint: both vendors instead
+          ;; put it at the second extension point, but %dim-chain-params recovers
+          ;; a chain base's orientation from group 10 vs the extension-origin
+          ;; midpoint, so the midpoint spelling is kept -- a representational
+          ;; difference, not a geometry or measurement one.)
+          (%make-dimension-entity host block mid tpos (if aligned-p 1 0)
+                                  (if aligned-p "AcDbAlignedDimension"
+                                      "AcDbRotatedDimension")
+                                  measurement ""
+                                  (if aligned-p
+                                      (list (cons 13 a1) (cons 14 a2))
+                                      (list (cons 13 a1) (cons 14 a2)
+                                            (cons 50 (mod (atan uy ux) pi))
+                                            (cons 52 0.0d0)))))))))
 
 (defun %cmd-dimlinear (host tokens)
   "DIMLINEAR: first extension-line origin, second extension-line origin, then the
@@ -1482,6 +1492,119 @@ in the anonymous block is deferred to the geometry batch with DIMJOGLINE / DIMBR
                                              'double-float))))))))
   tokens)
 
+(defun %linear-dimension-offset (entity nrm)
+  "The signed perpendicular offset of linear / aligned DIMENSION ENTITY's dimension
+line from its first extension-line origin (group 13), measured along unit normal
+NRM: (dimension-line-midpoint - group-13) . NRM. This is the quantity DIMSPACE
+equalises."
+  (let ((a1 (%dimension-defpoint entity 13))
+        (mid (%dimension-defpoint entity 10)))
+    (if (and a1 mid)
+        (+ (* (- (first mid) (first a1)) (first nrm))
+           (* (- (second mid) (second a1)) (second nrm)))
+        0.0d0)))
+
+(defun %reposition-linear-dimension (host entity new-off)
+  "Move the dimension line of a linear / aligned DIMENSION ENTITY to the signed
+perpendicular offset NEW-OFF (along the dimension-line normal) from its extension-
+line origins (groups 13 / 14), rebuilding the block geometry (extension lines grow
+or shrink, the dimension line / arrowheads / text move) and updating group 10 (the
+dimension-line midpoint) and group 11 (text midpoint, unless the text is user-placed
+-- group-70 bit 128). The existing measurement string is preserved. The block is
+rebuilt in place (its old members are erased and the new ones added under the same
+block name), so the entity handle, block reference and DIMSTYLE are unchanged. Used
+by DIMSPACE."
+  (multiple-value-bind (dl1 dl2 mid u nrm) (%linear-dim-line-geometry entity)
+    (declare (ignore dl1 dl2 mid u))
+    (when nrm
+      (let* ((a1 (%dimension-defpoint entity 13))
+             (a2 (%dimension-defpoint entity 14))
+             (block (%entity-group-value entity 2))
+             (member (%dimension-mtext-member host entity))
+             (text (let ((s (and member (%entity-group-value member 1))))
+                     (if (stringp s) s "")))
+             (user-placed (logtest (or (%entity-group-value entity 70) 0) 128)))
+        (when (and a1 a2 (stringp block))
+          (let ((ndl1 (%v+ a1 (%v* new-off nrm)))
+                (ndl2 (%v+ a2 (%v* new-off nrm))))
+            (multiple-value-bind (members nmid ntpos)
+                (%linear-dimension-members host a1 a2 ndl1 ndl2 text)
+              ;; rebuild in place: erase the old block members, add the new ones
+              ;; under the same block name (group 2 unchanged).
+              (dolist (m (clautolisp.drawing:block-entities
+                          (cador-active-drawing host) block))
+                (%erase-entity-and-run host m))
+              (dolist (data members) (%host-add-entity host data 'command block))
+              (%entity-set-group entity 10 (list (first nmid) (second nmid) 0.0d0))
+              (unless user-placed
+                (%entity-set-group entity 11 (list (first ntpos) (second ntpos) 0.0d0)))
+              entity)))))))
+
+(defun %cmd-dimspace (host tokens)
+  "DIMSPACE: equalise the spacing between the dimension lines of parallel linear /
+aligned dimensions. Select a base dimension (its dimension line stays put), then the
+dimensions to space (DIMENSION picks, ended by an empty token), then a spacing value
+-- a distance, 0 to align them all onto the base's dimension line, or Auto / empty
+for the automatic gap (twice the text height, 2*DIMTXT*DIMSCALE). The spaced
+dimensions are stacked outward from the base in order of their current perpendicular
+distance from it, each side kept on its side. Only linear / aligned / rotated
+dimensions (the ones that carry a dimension line) take part.
+
+Vendor: AutoCAD 2022 (probe-dimspace,
+probe-results/autocad/ms-windows/20261222T001015Z) -- base at offset 3, others at
+3+V, 3+2V for a value V (0 aligns all onto the base; Auto = 2*text height)."
+  (multiple-value-bind (base pick rest) (%take-pick host tokens)
+    (declare (ignore pick))
+    (unless (and base (eq (entity-handle-kind base) :dimension)
+                 (%dimension-linear-base-p base))
+      (return-from %cmd-dimspace tokens))
+    (setf tokens rest)
+    ;; collect the dimensions to space (DIMENSION picks until an empty / absent token)
+    (let ((others '()))
+      (loop
+        (let ((tok (first tokens)))
+          (when (or (null tok) (and (stringp tok) (string= tok "")))
+            (when tok (setf tokens (rest tokens)))
+            (return)))
+        (multiple-value-bind (e p r) (%take-pick host tokens)
+          (declare (ignore p))
+          (if (and e (not (eq r tokens)))
+              (progn
+                (setf tokens r)
+                (when (and (eq (entity-handle-kind e) :dimension)
+                           (%dimension-linear-base-p e))
+                  (push e others)))
+              (return))))
+      (setf others (nreverse others))
+      ;; read the spacing value: a number, 0, or Auto / empty (the default)
+      (let* ((tok (first tokens))
+             (auto (or (null tok) (%command-option-p tok "a" "auto")))
+             (value (if auto
+                        (* 2.0d0 (%dim-text-height host))
+                        (%command-token-number tok))))
+        (when tok (setf tokens (rest tokens)))
+        (when (and value others)
+          (multiple-value-bind (bdl1 bdl2 bmid bu bnrm) (%linear-dim-line-geometry base)
+            (declare (ignore bdl1 bdl2 bmid bu))
+            (when bnrm
+              (let* ((base-off (%linear-dimension-offset base bnrm))
+                     ;; each other dim's signed offset relative to the base, nearest
+                     ;; first, each side ranked on its own side.
+                     (ranked (stable-sort
+                              (mapcar (lambda (e)
+                                        (cons e (- (%linear-dimension-offset e bnrm)
+                                                   base-off)))
+                                      others)
+                              (lambda (a b) (< (abs (cdr a)) (abs (cdr b))))))
+                     (up 0) (down 0))
+                (dolist (pair ranked)
+                  (let* ((d (cdr pair))
+                         (rank (if (minusp d) (incf down) (incf up)))
+                         (sign (if (minusp d) -1.0d0 1.0d0))
+                         (new-off (+ base-off (* sign rank value))))
+                    (%reposition-linear-dimension host (car pair) new-off))))))))))
+  tokens)
+
 (define-cador-command "DIMLINEAR"   '%cmd-dimlinear)
 (define-cador-command "DIMALIGNED"  '%cmd-dimaligned)
 (define-cador-command "DIMRADIUS"   '%cmd-dimradius)
@@ -1495,6 +1618,7 @@ in the anonymous block is deferred to the geometry batch with DIMJOGLINE / DIMBR
 (define-cador-command "DIMBASELINE" '%cmd-dimbaseline)
 (define-cador-command "DIMTEDIT"    '%cmd-dimtedit)
 (define-cador-command "DIMEDIT"     '%cmd-dimedit)
+(define-cador-command "DIMSPACE"    '%cmd-dimspace)
 (define-cador-command '("DIMSTYLE" "-DIMSTYLE") '%cmd-dimstyle)
 (define-cador-command "LEADER"      '%cmd-leader)
 (define-cador-command "QLEADER"     '%cmd-qleader)

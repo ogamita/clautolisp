@@ -1095,6 +1095,48 @@ default value DEFAULT at the origin). Returns nothing useful."
          mock (list "._dimedit" "_Oblique" ename "" "15"))
         (is (< (abs (- (%ct-group (d) 52) (/ pi 12))) 1d-9))))))
 
+(test command-dimspace-equalises-parallel-spacing
+  ;; DIMSPACE on three stacked horizontal DIMLINEARs over (0,0)-(10,0) at dimension-
+  ;; line heights y = 3, 6, 10. Select the lowest as the base; space the other two.
+  ;; The base line stays; a value V stacks the others at base+V, base+2V (ordered by
+  ;; distance from the base); 0 aligns all onto the base; Auto = 2*DIMTXT*DIMSCALE.
+  ;; Vendor: AutoCAD 2022 (probe-dimspace,
+  ;; probe-results/autocad/ms-windows/20261222T001015Z) -- V=2 -> y 3,5,7; V=0 ->
+  ;; 3,3,3; Auto -> base + k*(2*text height).
+  (flet ((y~ (g y) (and (consp g) (< (abs (- (second g) y)) 1d-6))))
+    (labels ((stack (mock)
+               ;; horizontal dims (dim-line point near the midpoint x, offset in y so
+               ;; cador's horizontal/vertical heuristic picks horizontal) at y=3,6,10.
+               (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+               (let ((b (clautolisp.autolisp-host:host-entlast mock)))
+                 (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,6"))
+                 (let ((d2 (clautolisp.autolisp-host:host-entlast mock)))
+                   (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,10"))
+                   (list b d2 (clautolisp.autolisp-host:host-entlast mock)))))
+             (g10 (mock e) (%ct-group (clautolisp.autolisp-host:host-entget mock e) 10)))
+      ;; value 2: equal spacing of 2 from the base line
+      (let* ((mock (make-cador)) (s (stack mock)))
+        (clautolisp.autolisp-host:host-command
+         mock (list* "._dimspace" (first s) (second s) (third s) '("" "2")))
+        (is (y~ (g10 mock (first s)) 3.0d0))
+        (is (y~ (g10 mock (second s)) 5.0d0))
+        (is (y~ (g10 mock (third s)) 7.0d0)))
+      ;; value 0: all aligned onto the base line
+      (let* ((mock (make-cador)) (s (stack mock)))
+        (clautolisp.autolisp-host:host-command
+         mock (list* "._dimspace" (first s) (second s) (third s) '("" "0")))
+        (is (y~ (g10 mock (first s)) 3.0d0))
+        (is (y~ (g10 mock (second s)) 3.0d0))
+        (is (y~ (g10 mock (third s)) 3.0d0)))
+      ;; Auto: twice the text height (2*DIMTXT*DIMSCALE) from the base line
+      (let* ((mock (make-cador)) (s (stack mock))
+             (gap (* 2.0d0 (clautolisp.cador::%dim-text-height mock))))
+        (clautolisp.autolisp-host:host-command
+         mock (list* "._dimspace" (first s) (second s) (third s) '("" "_Auto")))
+        (is (y~ (g10 mock (first s)) 3.0d0))
+        (is (y~ (g10 mock (second s)) (+ 3.0d0 gap)))
+        (is (y~ (g10 mock (third s)) (+ 3.0d0 (* 2.0d0 gap))))))))
+
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate
   ;; dimension adds ordinate dimensions on the SAME datum axis. Base: an X-datum
