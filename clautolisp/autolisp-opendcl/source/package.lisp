@@ -26,7 +26,8 @@
                 #:current-evaluation-host
                 #:autolisp-current-directory)
   (:import-from #:clautolisp.autolisp-builtins-core
-                #:resolve-load-pathname)
+                #:resolve-load-pathname
+                #:resolve-open-pathname)
   (:export
    ;; Projects (.odcl files)
    #:read-opendcl-project

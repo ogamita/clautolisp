@@ -23,6 +23,8 @@
 //                                  button, twice, or with the other button
 //   (:day FORM CONTROL (YEAR MONTH DAY))  click on a day of a calendar; with a
 //                                  fourth argument, t, press Shift too
+//   (:enter FORM) (:leave FORM)    the mouse comes over the form, and leaves it
+//   (:move FORM CONTROL X Y)       the mouse moves over the control
 //   (:choose FORM CONTROL "file")  in the dialog a cell of a grid has opened
 //   (:resize FORM WIDTH HEIGHT)
 //   (:close FORM)                  close its window as the window manager does

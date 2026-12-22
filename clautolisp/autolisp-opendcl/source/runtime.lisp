@@ -16,6 +16,8 @@
 (defstruct (loaded-project (:conc-name project-))
   key
   tree                                  ; as READ-OPENDCL-PROJECT gives it
+  octets                                ; of its .odcl file
+  (password nil)                        ; when dcl-Project-Import gave it one
   (forms '()))
 
 (defstruct (control (:constructor %make-control))
@@ -499,20 +501,54 @@ says nonsense. A request it refuses leaves it as it is."
           ((control-grid control) (grid-changed control name value))
           ((control-tree control) (tree-changed control name value)))))
 
+(defvar *later-calls* '()
+  "The handlers to call once clautolisp waits for a command, with their arguments,
+the last one first.")
+
+(defvar *answer-expected-p* nil
+  "Whether the renderer waits for what the handler returns.")
+
+(defun form-of-window (form)
+  "FORM, or the one whose tab page it is."
+  (loop for parent = (form-parent-form form)
+        while parent do (setf form parent)
+        finally (return form)))
+
+(defun later-p (control event)
+  "Whether the handler of EVENT is called when clautolisp is ready for a command: the
+property EventInvoke asks for it, which modal forms ignore."
+  (and (not *answer-expected-p*)
+       (string-not-equal event "Initialize")
+       (eql 1 (cdr (assoc "EventInvoke" (control-properties control)
+                          :test #'string=)))
+       (not (eq (form-type (form-of-window (control-form control))) :modal))))
+
+(defun call-handler-function (handler arguments)
+  "Call the function HANDLER. An error in it is reported and does not close the
+form."
+  (handler-case
+      (apply #'call-autolisp-function
+             (resolve-autolisp-function-designator (symbol-named handler))
+             (mapcar #'to-autolisp arguments))
+    (autolisp-runtime-error (condition)
+      (notice "~A: error: ~A" handler
+              (autolisp-runtime-error-message condition))
+      nil)))
+
 (defun call-handler (control event arguments)
-  "Call the function that handles EVENT, a name, of CONTROL. An error in it is
-reported and does not close the form."
+  "Call the function that handles EVENT, a name, of CONTROL, now or later."
   (let ((handler (cdr (assoc event (control-events control)
                              :test #'string-equal))))
-    (when handler
-      (handler-case
-          (apply #'call-autolisp-function
-                 (resolve-autolisp-function-designator (symbol-named handler))
-                 (mapcar #'to-autolisp arguments))
-        (autolisp-runtime-error (condition)
-          (notice "~A: error: ~A" handler
-                  (autolisp-runtime-error-message condition))
-          nil)))))
+    (cond ((null handler) nil)
+          ((later-p control event)
+           (push (cons handler arguments) *later-calls*)
+           nil)
+          (t (call-handler-function handler arguments)))))
+
+(defun make-later-calls ()
+  "Call the handlers that wait, not those that these make wait."
+  (loop for (handler . arguments) in (reverse (shiftf *later-calls* '()))
+        do (call-handler-function handler arguments)))
 
 (defun handle-event (number id name arguments)
   (let* ((form (find-active-form number))
@@ -527,7 +563,8 @@ reported and does not close the form."
 (defun answer-renderer (request &rest arguments)
   (ecase request
     (:event (multiple-value-bind (value okp)
-                (from-autolisp (apply #'handle-event arguments))
+                (from-autolisp (let ((*answer-expected-p* t))
+                                 (apply #'handle-event arguments)))
               ;; anything that is not nil is true, an entity name too
               (if okp value t)))
     (:cell-items (apply #'cell-items arguments))
@@ -569,7 +606,10 @@ waiting for more."
           while message
           do (when (eq message :eof)
                (wire-error :closed "it has ended."))
-             (handle-message message))))
+             (handle-message message)))
+  ;; even when the renderer has just been lost
+  (make-later-calls)
+  (with-renderer-errors (when *channel* (send-changes))))
 
 (defun input-state (stream)
   "Whether STREAM has something to read: :READY, :EOF at its end, or NIL."
@@ -593,7 +633,7 @@ waiting for more."
   "Deal with the modeless forms until STREAM, where the user types, has something
 to read. Return :EOF at its end, another value otherwise; at once when no form is
 active."
-  (loop while (and *channel* *active-forms*)
+  (loop while (or *later-calls* (and *channel* *active-forms*))
         do (let ((state (input-state stream)))
              (when state (return state)))
            (opendcl-handle-pending-messages)
@@ -740,6 +780,38 @@ it. Return its number, or NIL when it was closed at once."
                (look file))
           (look (concatenate 'string file ".odcl"))))))
 
+(defun project-text-octets (text)
+  "The octets of the .odcl file that TEXT holds in base 64, whatever is around the
+digits: a .lsp file is a quoted list of strings."
+  (handler-case
+      (base64-to-octets
+       (remove-if-not (lambda (character)
+                        (or (find character *base64-digits*)
+                            (char= character #\=)))
+                      text))
+    (opendcl-wire-error ()
+      (project-error :not-a-project 0 "This is not an OpenDCL project."))))
+
+(defun read-project-file (file)
+  "The tree of the project in FILE, and the octets of the .odcl file: a file .lsp
+holds them in base 64."
+  (let ((octets (with-open-file (in file :element-type 'octet)
+                  (let ((octets (make-array (file-length in)
+                                            :element-type 'octet)))
+                    (read-sequence octets in)
+                    octets))))
+    (when (string-equal (pathname-type file) "lsp")
+      ;; in UTF-16 too: its other octets are not digits
+      (setf octets (project-text-octets (map 'string #'code-char octets))))
+    (values (parse-opendcl-project octets) octets)))
+
+(defun add-project (tree octets key)
+  (let ((project (make-loaded-project-of tree key)))
+    (setf (project-octets project) octets)
+    (push project *projects*)
+    (set-form-variables project t)
+    project))
+
 (defun load-project (name reload key)
   "The project in the file NAME, loaded unless it is already; NIL if it cannot
 be."
@@ -756,17 +828,14 @@ be."
           (if (null file)
               (progn (notice "~A: there is no such project file." name) nil)
               (handler-case
-                  (let* ((tree (read-opendcl-project file))
-                         (key (or key (getf (rest tree) :name)))
-                         (loaded (find-project key)))
-                    (cond
-                      ((and loaded (not reload)) loaded)
-                      (t
-                       (when loaded (unload-project loaded t))
-                       (let ((project (make-loaded-project-of tree key)))
-                         (push project *projects*)
-                         (set-form-variables project t)
-                         project))))
+                  (multiple-value-bind (tree octets) (read-project-file file)
+                    (let* ((key (or key (getf (rest tree) :name)))
+                           (loaded (find-project key)))
+                      (cond
+                        ((and loaded (not reload)) loaded)
+                        (t
+                         (when loaded (unload-project loaded t))
+                         (add-project tree octets key)))))
                 (opendcl-project-error (condition)
                   (notice "~A: ~A" name condition)
                   nil)))))))
@@ -973,19 +1042,6 @@ the arguments with the TAKE- functions; NO-MORE-ARGUMENTS says that all are take
         (force (take-optional-flag nil)))
     (no-more-arguments)
     (true-value (unload-project project force))))
-
-(define-opendcl-function "Project-GetForms"
-  (let ((project (take-project))
-        (password (if (string-next-p) (take-string) "")))
-    (no-more-arguments)
-    ;; The project does not keep the password: only that there is one.
-    (cond ((and (getf (rest (project-tree project)) :protected)
-                (not (equal password "")))
-           (notice "the password of ~A cannot be checked." (project-key project))
-           nil)
-          ((getf (rest (project-tree project)) :protected) nil)
-          (t (loop for form in (project-forms project)
-                   collect (control-handle (form-itself form)))))))
 
 (define-opendcl-function "Form-Show"
   (let* ((form (take-form))

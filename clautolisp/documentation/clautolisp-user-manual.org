@@ -2039,8 +2039,8 @@ changed.
   box with the name of their type*, and do nothing. Windows metafiles are not shown.
 - Events: ~Clicked~, ~EditChanged~, ~MaxText~, ~ReturnPressed~, ~SetFocus~,
   ~KillFocus~, ~Changed~ (tab strip), ~SelChanged~, ~DropDown~ (combo box),
-  ~DblClicked~ and ~RightClick~ (list box), ~SplitterMoved~, ~MouseMove~ (not list
-  boxes nor text boxes of several lines); for picture boxes ~Paint~, ~KeyDown~,
+  ~DblClicked~ and ~RightClick~ (list box), ~SplitterMoved~, ~MouseMove~; ~KeyDown~
+  and ~KeyUp~ (text box); for picture boxes ~Paint~, ~KeyDown~,
   ~KeyUp~ and those of the mouse; for list views ~KeyDown~, ~KeyUp~,
   ~MouseDown~, ~MouseUp~, ~ColumnClick~, ~BeginLabelEdit~, ~EndLabelEdit~ and ~RightDblClick~; for grids
   the same and ~ButtonClicked~; for trees ~ItemExpanding~, ~ItemExpanded~,
@@ -2048,14 +2048,22 @@ changed.
   ~Scrolled~, ~ReleasedCapture~ and ~Changed~ of the controls with a value;
   ~SelChanging~ (tab strip); ~SelChanged~ and ~Select~ (calendar); ~Initialize~,
   ~CancelClose~, ~Ok~, ~Cancel~, ~Close~, ~Size~, ~Move~, ~Timer~ and ~Help~ (F1) of
-  the forms. ~EventInvoke~ is ignored.
+  the forms, and ~MouseEntered~ and ~MouseMovedOff~ of those that are not modal.
+- ~EventInvoke~ :: when it is 1, in a form that is not modal, the handlers are called once
+  clautolisp waits for a command, not while another handler or a modal form is busy.
+  Those whose value counts, as ~CancelClose~, and ~Initialize~ are called at once.
 
 ~dcl-Form-Show~ returns at once for a form that is not modal. The form stays while
 the REPL waits for a line, and its handlers run then; it disappears with
 clautolisp. So a script that shows such a form needs ~-i~, as above.
 
 - Projects :: ~dcl-Project-Load~, ~dcl-Project-Unload~, ~dcl-Project-GetForms~,
-  ~dcl-GetProjects~. The forms of a project with a password are not listed.
+  ~dcl-GetProjects~, ~dcl-Project-Import~, ~dcl-Project-Export~,
+  ~dcl-Project-GetPictures~, ~dcl-Project-GetPictureSize~,
+  ~dcl-Project-ExportPicture~ (not for icons). ~dcl-Project-Export~ gives the project as
+  it was loaded, without what the program has changed since. A password can only be checked
+  when ~dcl-Project-Import~ gave it: otherwise these functions, and
+  ~dcl-Project-GetForms~, return ~nil~ for a project that has one.
 - Forms :: ~dcl-Form-Show~, ~dcl-Form-Close~, ~dcl-Form-IsActive~,
   ~dcl-Form-GetControls~, ~dcl-Form-GetUUID~, ~dcl-Form-Center~, ~dcl-Form-CloseAll~,
   ~dcl-Form-Enable~, ~dcl-Form-GetControlArea~, ~dcl-Form-Hide~, ~dcl-Form-IsEnabled~,
@@ -2155,7 +2163,7 @@ The old spelling with underscores, ~dcl_Form_Show~, works too. A form or a
 control is given by its handle, the value of the variable ~Demo/Main~ or
 ~Demo/Main/Ok~, or by the names of its project, its form and itself. The
 functions for the other kinds of controls (~dcl-Hatch-SetPattern~ and so on) are not
-there yet. A project in the old text form, or saved as ~.odcl.lsp~, cannot be read.
+there yet. A project saved as ~.odcl.lsp~ can be loaded; one in the old text form cannot be read.
 
 ** Interactive user input (~get*~ functions)
 AutoCAD and BricsCAD gather the answers to the interactive input
