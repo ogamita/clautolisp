@@ -81,3 +81,21 @@ SupportPath, Preferences, Files, Layouts, Active, ActiveProfile, Profiles,
 Documents). Nothing to add. Note: the scan sees vla-get-* / vla-put-* /
 vlax-get[-property] / vlax-put[-property] with a literal name only, not
 vlax-invoke methods nor names built at run time. Stays open, demand-driven.
+
+* Demand scan (2026-12-22)
+
+Re-run over 1957 consumer .lsp / .mnl files under /home/claude/src (the
+corpus, EPUREE and its SNCF upstream, outils-autolisp, SCHMS), the clautolisp
+CL implementation tree excluded. 38 distinct vla-get/put property names; after
+removing the mapped entity set and the implemented application / document set,
+the 15 names that remain are ALL in clautolisp's OWN vendor-measurement probes
+and conformance scenarios (probes/sources/probe-triage3.lsp -- Freeze, IsLayout,
+IsXref, LayerOn, Lock, Plottable, ReadOnly, Saved; curve-geometry-probe.lsp --
+ArcLength, Area, Length, ObjectName, TotalAngle; probe-entget-pointers.lsp --
+TemplateDwgPath; probe-arx-vba.lsp -- VBE), not external consumers. Those probes
+wrap every call in vl-catch-all-apply, so a property clautolisp lacks is a
+MEASURED error line, never a suite failure on :unknown-com-property -- i.e. not
+demand in this issue's sense. ObjectName, the one that looked risky, is already
+mapped (vlax-api.lisp). So no external consumer calls an entity property outside
+the table, and nothing fails: the table is still complete for every consumer.
+Nothing added. Stays open, demand-driven.

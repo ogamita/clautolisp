@@ -465,6 +465,16 @@ captured on all three products: results under probe-results/*/20261116T17*,
 folded into type-of-defun-subr-or-usubr, autocad-symbol-case-preserved and
 entmake-subclass-group-order.
 
+One residue is still UNCAPTURED (noted 2026-12-22 while resolving
+autocad-symbol-case-preserved): the suite measured the type-tag symbols
+(VARIANT / SAFEARRAY lower, the rest upper -- which confirmed clautolisp's
+override exactly) but never a vlax-vb* ActiveX constant's print name. If any
+AutoCAD access remains, capture =(vl-symbol-name 'vlax-vbEmpty)= and
+=(vl-prin1-to-string 'vlax-vbEmpty)= directly -- that single datum is all that
+blocks autocad-symbol-case-preserved; without it, no override is added (one
+unreproducible observation is not enough under the no-speculative-override
+rule).
+
 * B5 captured -- 2026-11-16
 Sunset campaign B5 (probes/sources/probe-sysvar-flags.lsp, 546 cases),
 captured 2026-11-16 by MR !548's probe:suite jobs: AutoCAD 2022 Windows (job

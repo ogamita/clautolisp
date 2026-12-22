@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: autocad-symbol-case-preserved -- AutoCAD keeps the case its own code interned a symbol with (vlax-vbEmpty, variant, safearray)
-#+STATUS: TODO
+#+STATUS: BLOCKED
 #+PRIORITY: P3
 #+TYPE: divergence
 #+DEPENDS: type-symbols-print-lowercase-on-autocad
@@ -49,3 +49,42 @@ either they are printed from somewhere else (vl-symbol-name? the printer?) or
 the original observation was of a different path. Next: re-read the
 Symptom's evidence and probe (vl-symbol-name 'variant) / (vl-prin1-to-string
 'vlax-vbEmpty) directly before changing clautolisp's three overrides.
+
+* RESOLVED for the measured family -- 2026-12-22 (from the existing data)
+
+The 2026-11-16 batch ALSO ran the =type-symbols= suite, which answers the
+"probe vl-symbol-name directly" step above. The atoms-family result is
+reconciled: a symbol is interned under its upper-case canonical name (so
+atoms-family shows it upper case, no difference from STRCASE), and only the
+PRINTER lower-cases specific type tags -- exactly the mechanism clautolisp
+already implements. Measured vl-symbol-name:
+
+| symbol    | AutoCAD    | BricsCAD (win + mac) |
+|-----------+------------+----------------------|
+| VARIANT   | "variant"  | "VARIANT"            |
+| SAFEARRAY | "safearray"| "SAFEARRAY"          |
+| VLA-OBJECT, ENAME, PICKSET, FILE, SUBR, USUBR, EXRXSUBR, INT, REAL, STR, SYM, LIST | all UPPER | all UPPER |
+
+So among the type tags, AutoCAD printer-lower-cases exactly {VARIANT,
+SAFEARRAY}; every other is upper on both products. clautolisp's
+=*autocad-lower-case-symbol-names*= (api.lisp) is exactly {VARIANT, SAFEARRAY},
+applied under every non-BricsCAD product and suppressed under BricsCAD
+(=autolisp-symbol-print-name=). That MATCHES the measured ground truth, so the
+"generalise to a measured table" task is DONE -- the measured table equals the
+current overrides, and NO other type / predefined symbol needs one. No code
+change: the implementation is confirmed correct against both vendors.
+
+* Remaining -- the vlax-vb* ActiveX constants (BLOCKED on an AutoCAD probe)
+
+The one unverified residue is the Symptom's original datum: whether AutoCAD
+shows =(vl-symbol-name 'vlax-vbEmpty)= as "vlax-vbEmpty" (mixed case). NO probe
+on disk measured a vlax-vb* constant's print name (the symptom's source run
+20261023T074943Z is not retained; the 2026-11-16 activex-constants suite only
+checked existence, VALUE (T 0)). clautolisp does NOT override the vlax-vb*
+constants, so it prints them upper case. Per the §Unverified Spec Behaviour /
+no-speculative-override discipline, no override is added on a single
+unreproducible observation. This needs a direct
+=(vl-symbol-name 'vlax-vbEmpty)= / =(vl-prin1-to-string 'vlax-vbEmpty)= probe on
+real AutoCAD -- now scarce: the Windows/AutoCAD runner's sunset
+(~2026-12-19) has passed. Tracked for [[windows-runner-sunset-probe-campaign]];
+this issue stays open BLOCKED on that single datum.
