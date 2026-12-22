@@ -2036,8 +2036,8 @@ changed.
   tab strips, combo boxes (with images too), list boxes, list views, grids, trees,
   graphic buttons, picture boxes, splitters, rectangles, sliders, scroll bars, spin
   buttons, angle sliders, progress bars, hyperlinks, calendars, option lists, slide
-  views, hatch patterns, drawing previews, drawing lists, block views and block lists.
-  *The others are drawn as a grey box with the name of their type*, and do nothing. Windows metafiles are not shown.
+  views, hatch patterns, drawing previews, drawing lists, block views, block lists, pages of
+  HTML and animations. *ActiveX controls are drawn as a grey box with the name of their type*, and do nothing. Windows metafiles are not shown.
 - Events: ~Clicked~, ~EditChanged~, ~MaxText~, ~ReturnPressed~, ~SetFocus~,
   ~KillFocus~, ~Changed~ (tab strip), ~SelChanged~, ~DropDown~ (combo box),
   ~DblClicked~ and ~RightClick~ (list box), ~SplitterMoved~, ~MouseMove~; ~KeyDown~
@@ -2051,7 +2051,8 @@ changed.
   box for slide views, without the keys and ~Paint~ for hatch patterns; ~Clicked~, ~DblClicked~ and
   ~MouseMove~ of drawing previews; those of a list box and ~FolderChanged~ for drawing
   lists; ~Clicked~, ~DblClicked~, ~RightClick~, ~MouseDown~, ~MouseUp~ and ~MouseMove~
-  for block views; ~Clicked~ and ~DblClicked~ for block lists; ~Initialize~,
+  for block views; those of a list view, without the
+  column, for block lists; ~NavigationComplete~ and ~DocumentComplete~ of pages; ~Initialize~,
   ~CancelClose~, ~Ok~, ~Cancel~, ~Close~, ~Size~, ~Move~, ~Timer~ and ~Help~ (F1) of
   the forms, and ~MouseEntered~ and ~MouseMovedOff~ of those that are not modal.
 - ~EventInvoke~ :: when it is 1, in a form that is not modal, the handlers are called once
@@ -2130,6 +2131,13 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
 - Block lists :: all the functions ~dcl-BlockList-...~. The list has the blocks of the
   current drawing, without the anonymous ones and the external references, when the form
   opens. *It does not follow the drawing*: call ~dcl-BlockList-Reset~ after a change.
+- Pages :: all the functions ~dcl-Html-...~. *This is no web browser*: it shows simple pages,
+  files or of the network, with images and some style sheets (~type="text/css"~), without
+  scripts, forms or frames. ~GoHome~ and ~GoSearch~ show an empty page. ~GetFullName~
+  gives the file that is shown, and ~GetHtmlDocument~ what is in the body as it was
+  written. ~dcl-Html-UpdateHtmlCode~ calls no handler.
+- Animations :: all the functions ~dcl-Animation-...~. They play the files ~.avi~ that the
+  control of Windows can play, not compressed or run-length encoded, without the sound.
 - Hatch patterns :: ~dcl-Hatch-SetPattern~ and ~dcl-Hatch-Clear~. The pattern is sought in
   ~NAME.pat~, then in ~acad.pat~ or BricsCAD's ~default.pat~ (~acadiso.pat~ or ~iso.pat~
   when ~MEASUREMENT~ is 1): *put the folder of these files of your CAD on the support
@@ -2198,8 +2206,8 @@ the place to it.
 The old spelling with underscores, ~dcl_Form_Show~, works too. A form or a
 control is given by its handle, the value of the variable ~Demo/Main~ or
 ~Demo/Main/Ok~, or by the names of its project, its form and itself. The
-functions for the other kinds of controls (~dcl-Html-...~, ~dcl-Animation-...~) are not
-there yet. A project saved as ~.odcl.lsp~ can be loaded; one in the old text form cannot be read.
+functions of ActiveX controls and of file dialogs (~dcl-AxControl-...~,
+~dcl-FileExplorer-...~) are not there. A project saved as ~.odcl.lsp~ can be loaded; one in the old text form cannot be read.
 
 ** Interactive user input (~get*~ functions)
 AutoCAD and BricsCAD gather the answers to the interactive input

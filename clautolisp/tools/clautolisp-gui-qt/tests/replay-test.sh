@@ -29,8 +29,10 @@ for script in "$here"/opendcl-*.sexp; do
     name=$(basename "$script" .sexp)
     expected=$here/$name.expected
     QT_QPA_PLATFORM=offscreen "$program" --replay "$script" \
-        > "$tmp/out" 2> "$tmp/err"
+        > "$tmp/raw" 2> "$tmp/err"
     code=$?
+    # a page is known by its full name
+    sed "s|$here/|HERE/|g" "$tmp/raw" > "$tmp/out"
     if [ $code -ne 0 ]; then
         echo "FAIL $name: exit status $code"
         cat "$tmp/err"

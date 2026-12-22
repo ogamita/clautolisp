@@ -18,6 +18,7 @@
   tree                                  ; as READ-OPENDCL-PROJECT gives it
   octets                                ; of its .odcl file
   (password nil)                        ; when dcl-Project-Import gave it one
+  (source-file nil)                     ; that dcl-Project-Load has read
   (forms '()))
 
 (defstruct (control (:constructor %make-control))
@@ -847,7 +848,9 @@ be."
                         ((and loaded (not reload)) loaded)
                         (t
                          (when loaded (unload-project loaded t))
-                         (add-project tree octets key)))))
+                         (let ((project (add-project tree octets key)))
+                           (setf (project-source-file project) file)
+                           project)))))
                 (opendcl-project-error (condition)
                   (notice "~A: ~A" name condition)
                   nil)))))))
@@ -950,6 +953,11 @@ be."
     ("ListBox-GetSel" . "ListBox-IsItemSelected")
     ("ListBox-GetText" . "ListBox-GetItemText")
     ("ListBox-SetSel" . "ListBox-SelectItem")
+    ("Animate-Close" . "Animation-Close")
+    ("Animate-Load" . "Animation-Load")
+    ("Animate-Play" . "Animation-Play")
+    ("Animate-Seek" . "Animation-Seek")
+    ("Animate-Stop" . "Animation-Stop")
     ("BlockView-LoadDwg" . "BlockView-DisplayDwg")
     ("BlockView-LoadDwgToScale" . "BlockView-DisplayDwgToScale")
     ("DwgList-DeleteString" . "DwgList-DeleteItem")

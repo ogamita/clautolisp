@@ -1,5 +1,6 @@
 #include "opendcl_form.hpp"
 #include "opendcl_blocks.hpp"
+#include "opendcl_browser.hpp"
 #include "opendcl_choices.hpp"
 #include "opendcl_lists.hpp"
 #include "opendcl_pictures.hpp"
@@ -181,7 +182,8 @@ QStringList FormPane::controlTypes() {
             "SPLITTER", "RECTANGLE", "SLIDER", "SCROLL-BAR", "SPIN-BUTTON",
             "ANGLE-SLIDER", "PROGRESS-BAR", "HYPERLINK", "CALENDAR",
             "OPTION-LIST", "SLIDE-VIEW", "HATCH",
-            "DWG-PREVIEW", "DWG-LIST", "BLOCK-VIEW", "BLOCK-LIST"};
+            "DWG-PREVIEW", "DWG-LIST", "BLOCK-VIEW", "BLOCK-LIST",
+            "HTML", "ANIMATION"};
 }
 
 FormPane::FormPane(long long fid, const OpenDclFormSpec& spec,
@@ -306,6 +308,10 @@ void FormPane::makeWidget(Control& control) {
         makeCadView(control);
     } else if (isValueControl(type)) {
         makeValueControl(control);
+    } else if (type == "HTML") {
+        makeHtml(control);
+    } else if (type == "ANIMATION") {
+        control.widget = new AnimationView(this);
     } else if (type == "RECTANGLE") {
         auto* frame = new QFrame(this);
         frame->setAttribute(Qt::WA_TransparentForMouseEvents);
@@ -325,7 +331,7 @@ void FormPane::makeWidget(Control& control) {
         control.widget->setMouseTracking(true);
         auto* area = qobject_cast<QAbstractScrollArea*>(control.widget);
         if (area && (type == "LIST-BOX" || type == "TEXT-BOX" ||
-                     type == "DWG-LIST")) {
+                     type == "DWG-LIST" || type == "HTML")) {
             area->viewport()->setMouseTracking(true);
             area->viewport()->installEventFilter(this);
         }
@@ -354,6 +360,7 @@ void FormPane::makeWidget(Control& control) {
         apply(control, "BorderStyle");
         apply(control, "HatchScale");
     }
+    if (type == "HTML") apply(control, "BorderStyle");
     if (type == "BLOCK-VIEW") apply(control, "RenderMode");
     if (type == "TAB-STRIP") apply(control, "MinTabWidth");
     if (type == "CALENDAR") apply(control, "MaxSelectCount");
@@ -544,7 +551,8 @@ void FormPane::apply(Control& control, const QString& name) {
             edit->document()->setDefaultTextOption(option);
         }
     } else if (key == "borderstyle") {
-        long long style = spec.integer("BorderStyle", isCadView(type) ? 2 : 0);
+        long long style = spec.integer("BorderStyle", isCadView(type) ? 2
+                                                      : type == "HTML" ? 1 : 0);
         if (auto* line = qobject_cast<QLineEdit*>(widget)) {
             line->setFrame(style != 0);
         } else if (auto* frame = qobject_cast<QFrame*>(widget)) {
@@ -575,7 +583,8 @@ void FormPane::apply(Control& control, const QString& name) {
     } else if (key == "istabstop") {
         if (type != "TAB-STRIP" && !isLabelLike(type) && type != "FRAME" &&
             type != "SPLITTER" && type != "RECTANGLE" &&
-            type != "SCROLL-BAR" && type != "PROGRESS-BAR" &&
+            type != "SCROLL-BAR" && type != "ANIMATION" &&
+            type != "PROGRESS-BAR" &&
             type != "HYPERLINK") {
             widget->setFocusPolicy(spec.flag("IsTabStop", true)
                                        ? Qt::StrongFocus : Qt::ClickFocus);
@@ -848,10 +857,11 @@ void FormPane::optionClicked(Control& clicked) {
 bool FormPane::eventFilter(QObject* object, QEvent* event) {
     Control* control = controlOf(object);
     if (!control && event->type() == QEvent::MouseMove) {
-        // over the lines of a list box or of a text box of several lines
+        // over a page, the lines of a list box or of a text box of several
         control = controlOf(object->parent());
         if (control && (control->spec.type == "LIST-BOX" ||
                         control->spec.type == "DWG-LIST" ||
+                        control->spec.type == "HTML" ||
                         control->spec.type == "TEXT-BOX")) {
             mouseMoved(*control, *static_cast<QMouseEvent*>(event));
             return false;

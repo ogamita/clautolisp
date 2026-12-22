@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.56 / alfe 2.6.56 /
-read-autolisp 2.6.56). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.57 / alfe 2.6.57 /
+read-autolisp 2.6.57). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -579,6 +579,8 @@ boxes of several lines, and entering and leaving a form.
 dialog, instead of an empty frame.
 2.6.55: OpenDCL drawing previews and lists of the drawings in a folder.
 2.6.56: OpenDCL block views and block lists.
+2.6.57: OpenDCL pages of HTML and animations. The handlers of ~Timer~ of OpenDCL projects are
+called: clautolisp did not recognize this event in the files.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

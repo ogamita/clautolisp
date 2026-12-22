@@ -7,7 +7,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Core Network Widgets)
 
 add_executable(clautolisp-gui-qt
   source/main.cpp
@@ -43,6 +43,10 @@ add_executable(clautolisp-gui-qt
   source/opendcl_drawings.cpp
   source/opendcl_blocks.cpp
   source/opendcl_blocks.hpp
+  source/opendcl_browser.cpp
+  source/opendcl_browser.hpp
+  source/avi.cpp
+  source/avi.hpp
   source/opendcl_views.cpp
   source/opendcl_views.hpp
   source/slide.cpp
@@ -55,6 +59,7 @@ add_executable(clautolisp-gui-qt
 
 target_link_libraries(clautolisp-gui-qt PRIVATE
   Qt6::Core
+  Qt6::Network
   Qt6::Widgets
 )
 

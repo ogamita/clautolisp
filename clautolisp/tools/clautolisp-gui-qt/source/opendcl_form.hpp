@@ -225,6 +225,11 @@ private:
     void applyBlockScenes(Control& control);
     Sexp callCadView(Control& control, const QString& name,
                      const SexpList& arguments);
+    void makeHtml(Control& control);
+    Sexp callHtml(Control& control, const QString& name,
+                  const SexpList& arguments);
+    Sexp callAnimation(Control& control, const QString& name,
+                       const SexpList& arguments);
     void place();
     // Move SPLITTER where its ClosestInside and ClosestOutside let it be.
     void keepInside(Control& splitter);
