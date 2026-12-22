@@ -21,7 +21,7 @@ each property has a getter and a setter, `dcl-Control-GetText`,
 `dcl-Control-SetText`. The `dcl_List_*` and `dcl_Tree_*` names below were a
 guess; see opendcl-runtime-core.issue for the source.
 
-State (2026-12-22, clautolisp 2.6.58)
+State (2026-12-22, clautolisp 2.6.59)
 -------------------------------------
 
 Shown by `clautolisp-gui-qt`: label, text button, text box, check box, option
@@ -53,11 +53,11 @@ Done in 2.6.46 (`source/pictures.lisp`, `source/image-combos.lisp`,
 `opendcl_pictures.cpp`, `opendcl_images.cpp`): graphic buttons, picture boxes, image
 combo boxes, splitters, rectangles, TitleBarIcon. The places of controls that follow a
 splitter agree with the 1946 values stored in the samples. Left: metafiles (picture
-types 2 and 4), ToolTipPicture, the drag and drop of these controls, the position of a splitter
+types 2 and 4), ToolTipPicture, the position of a splitter
 kept from one session to the next.
 
 List views are done (2.6.47, `source/list-views.lisp`, `opendcl_table.cpp`). Left:
-drag and drop; `Arrange` only lays the icons out again, whatever its style; grid lines
+`Arrange` only lays the icons out again, whatever its style; grid lines
 stop at the last row. OpenDCL gives a column without a width the one Windows chooses, not
 measured: here it is that of the caption, as documented. In a sorted list, FillList of
 OpenDCL seems to put the other columns in the wrong rows: not imitated.
@@ -65,12 +65,11 @@ OpenDCL seems to put the other columns in the wrong rows: not imitated.
 Grids are done (2.6.48, `source/grids.lisp`, `opendcl_grid.cpp`). Left: the dialogs of
 the colour cells, styles 30 and 31 (opendcl-host-pickers); the lists of plotters and plot
 styles; pictures of arrow heads and fonts; angles and distances converted to the units of
-the drawing; drag and drop. Closing the list of a cell without choosing keeps its text,
+the drawing. Closing the list of a cell without choosing keeps its text,
 where OpenDCL empties it. A cell of a column inserted later has style 0, not that of the
 column, as in OpenDCL's code.
 
-Trees are done (2.6.49, `source/trees.lisp`, `opendcl_tree.cpp`). Left: drag and drop,
-with which OpenDCL lets the user move items. After `dcl-Tree-AddChild` was given a handle
+Trees are done (2.6.49, `source/trees.lisp`, `opendcl_tree.cpp`). After `dcl-Tree-AddChild` was given a handle
 in a list of lists, OpenDCL uses it for the items after it whose parent is a key: not
 imitated; nor is DeleteItem for each item when the form closes. From what is known of
 the Windows control and not measured: the order of the events, which item is selected
@@ -106,8 +105,8 @@ measured for HATCH; the others come from the files .pat of the CAD. The code of
 `dcl-SlideView-SlideImage` gives X + WIDTH as the width: not imitated.
 
 Drawing previews and lists are done (2.6.55, `source/drawing-files.lisp`,
-`dwg_preview.cpp`, `opendcl_drawings.cpp`). Left: drag and drop, so that InsertOrXref does
-nothing. OpenDCL links the combo box of folders only to a list made before it: here to the
+`dwg_preview.cpp`, `opendcl_drawings.cpp`). Left: dragging drawings to the drawing, so that
+InsertOrXref does nothing. OpenDCL links the combo box of folders only to a list made before it: here to the
 first list of the form. A new RowHeight is used at once, in OpenDCL when the folder is
 listed again. The icons are those of the system, not the one of each file. clautolisp
 saves no preview in the drawings it writes.
@@ -130,6 +129,12 @@ File dialogs are done (2.6.58, `source/file-dialogs.lisp`, `opendcl_files.cpp`):
 QFileDialog inside the form. Left: the read-only check box, whose state OpenDCL does not
 give to programs either.
 
+Drag and drop is done (2.6.59, `source/drag-and-drop.lisp`, `opendcl_drag.cpp`), between
+the controls of all the forms, and from other programs. Left: DragnDropToAutoCAD, and
+dropping on the drawing: the forms are in a program that has none. While the handler of
+DragOverFromControl runs, the mouse shows what it returned for the place before. Not
+measured in a CAD; played by the tests, not done with a real mouse.
+
 For each control:
 
   - its widget in `opendcl_form.cpp` (`makeWidget`, `apply`), its events, and its
@@ -142,9 +147,7 @@ For each control:
 
 Also:
 
-  - forms: options tabs, docking of
-    palettes and control bars;
-  - for all controls: drag and drop.
+  - forms: options tabs, docking of palettes and control bars.
 
 Several merge requests, one for each cluster.
 

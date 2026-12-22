@@ -28,6 +28,11 @@
 //   (:choose FORM CONTROL "file")  in the dialog a cell of a grid has opened, or in a
 //                                  file explorer: as if it were typed
 //   (:file-type FORM CONTROL N)    the type of the files a file explorer shows
+//   (:drag-drop FORM CONTROL FROM FORM2 CONTROL2 TO [T])   T: with the Control key.
+//                                  FROM and TO are a row, the text of an item of a
+//                                  tree, (X Y), or nil for the middle
+//   (:drop-on FORM CONTROL TO "text" [T])    from another program; a list of files
+//                                  in place of the text
 //   (:resize FORM WIDTH HEIGHT)
 //   (:close FORM)                  close its window as the window manager does
 //   (:grab FORM "file.png")        write a picture of the form

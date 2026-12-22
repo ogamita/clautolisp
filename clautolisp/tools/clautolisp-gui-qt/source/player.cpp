@@ -1,6 +1,7 @@
 #include "player.hpp"
 #include "opendcl_grid.hpp"
 #include "opendcl_choices.hpp"
+#include "opendcl_drag.hpp"
 #include "opendcl_files.hpp"
 #include "opendcl_lists.hpp"
 #include "opendcl_pictures.hpp"
@@ -10,14 +11,18 @@
 #include <QTextBrowser>
 #include <QAbstractButton>
 #include <QApplication>
+#include <QDropEvent>
+#include <QEventLoop>
 #include <QFileDialog>
 #include <QHeaderView>
 #include <QKeyEvent>
 #include <QLineEdit>
+#include <QMimeData>
 #include <QMouseEvent>
 #include <QPlainTextEdit>
 #include <QTabWidget>
 #include <QTimer>
+#include <QUrl>
 
 #include <fstream>
 #include <iostream>
@@ -92,6 +97,94 @@ void writePixels(QWidget* widget, const SexpList& action) {
     writeMessage(std::cout, Sexp::makeList(std::move(colors)));
 }
 
+// The part of WIDGET that gets the mouse and the point of it that PLACE means: a
+// row, the text of an item of a tree, (X Y), or the middle for nil. Null if there
+// is no such place.
+QWidget* spot(QWidget* widget, const Sexp& place, QPoint& at) {
+    auto* list = dynamic_cast<ListView*>(widget);
+    auto* area = qobject_cast<QAbstractScrollArea*>(widget);
+    QAbstractItemView* view = list ? list->view()
+                                   : qobject_cast<QAbstractItemView*>(widget);
+    QWidget* target = view ? view->viewport() : area ? area->viewport() : widget;
+    at = target->rect().center();
+    if (place.type() == Sexp::Type::List && place.asList().size() == 2) {
+        at = QPoint(static_cast<int>(place.asList()[0].asInt()),
+                    static_cast<int>(place.asList()[1].asInt()));
+    } else if (place.type() == Sexp::Type::Integer) {
+        if (!view) return nullptr;
+        QModelIndex row = view->model()->index(static_cast<int>(place.asInt()), 0);
+        if (!row.isValid()) return nullptr;
+        at = view->visualRect(row).center();
+    } else if (place.type() == Sexp::Type::String) {
+        auto* tree = dynamic_cast<Tree*>(widget);
+        TreeItem* item = tree ? tree->itemWithText(decodeText(place)) : nullptr;
+        if (!item || !tree->labelRect(item).isValid()) return nullptr;
+        at = tree->labelRect(item).center();
+    }
+    return target;
+}
+
+// Drag DATA over TARGET and drop it at AT, giving the program the time to answer.
+Qt::DropAction dropAt(QPointer<QWidget> target, QPoint at, const QMimeData& data,
+                      Qt::DropActions actions, Qt::KeyboardModifiers keys) {
+    auto pass = []() {
+        QEventLoop loop;
+        QTimer::singleShot(5 * pause, &loop, &QEventLoop::quit);
+        loop.exec();
+    };
+    QDragEnterEvent enter(at, actions, &data, Qt::LeftButton, keys);
+    if (!target || !target->acceptDrops()) return Qt::IgnoreAction;
+    QApplication::sendEvent(target, &enter);
+    if (!enter.isAccepted()) return Qt::IgnoreAction;
+    pass();
+    if (!target) return Qt::IgnoreAction;
+    QDragMoveEvent move(at, actions, &data, Qt::LeftButton, keys);
+    QApplication::sendEvent(target, &move);
+    pass();                             // a handler may have been asked
+    if (!target) return Qt::IgnoreAction;
+    QDragMoveEvent again(at, actions, &data, Qt::LeftButton, keys);
+    QApplication::sendEvent(target, &again);
+    if (!again.isAccepted()) {
+        QDragLeaveEvent leave;
+        QApplication::sendEvent(target, &leave);
+        return Qt::IgnoreAction;
+    }
+    QDropEvent drop(at, actions, &data, Qt::LeftButton, keys);
+    QApplication::sendEvent(target, &drop);
+    return drop.isAccepted() ? drop.dropAction() : Qt::IgnoreAction;
+}
+
+// Drag from FROM, a point of SOURCE, to TO, a point of TARGET.
+void dragAndDrop(QPointer<QWidget> source, QPoint from, QPointer<QWidget> target,
+                 QPoint to, Qt::KeyboardModifiers keys) {
+    if (!source) return;
+    Dragging::perform = [target, to, keys](QDrag& drag, Qt::DropActions actions) {
+        return dropAt(target, to, *drag.mimeData(), actions, keys);
+    };
+    auto send = [&source](QEvent::Type type, QPoint at, Qt::MouseButton button,
+                          Qt::MouseButtons buttons) {
+        if (!source) return;
+        QMouseEvent event(type, QPointF(at), source->mapToGlobal(QPointF(at)),
+                          button, buttons, Qt::NoModifier);
+        QApplication::sendEvent(source, &event);
+    };
+    send(QEvent::MouseButtonPress, from, Qt::LeftButton, Qt::LeftButton);
+    send(QEvent::MouseMove, from + QPoint(1, 0), Qt::NoButton, Qt::LeftButton);
+    send(QEvent::MouseMove,
+         from + QPoint(QApplication::startDragDistance() + 1, 0), Qt::NoButton,
+         Qt::LeftButton);
+    // Nothing is dragged, unless the program is still asked.
+    QTimer::singleShot(10 * pause, qApp, [source, from]() {
+        if (!Dragging::perform) return;
+        Dragging::perform = nullptr;
+        if (!source) return;
+        QMouseEvent up(QEvent::MouseButtonRelease, QPointF(from),
+                       source->mapToGlobal(QPointF(from)), Qt::LeftButton,
+                       Qt::NoButton, Qt::NoModifier);
+        QApplication::sendEvent(source, &up);
+    });
+}
+
 } // namespace
 
 Player::Player(const std::string& file, OpenDclServer& server,
@@ -144,7 +237,7 @@ bool Player::perform(const SexpList& action) {
         "CLICK", "TYPE", "KEY", "TAB", "RESIZE", "CLOSE", "GRAB", "SELECT",
         "DROP", "DOUBLE-CLICK", "RIGHT-CLICK", "DRAG", "PIXELS",
         "CELL", "HEADER", "CHOOSE", "FILE-TYPE", "ITEM", "DAY", "ENTER", "LEAVE",
-        "MOVE"};
+        "MOVE", "DRAG-DROP", "DROP-ON"};
     const std::string& what = action[0].asKeyword();
     if (what == "QUIT") {
         QApplication::exit(0);
@@ -237,6 +330,43 @@ bool Player::perform(const SexpList& action) {
         const int index = static_cast<int>(action[3].asInt());
         types->setCurrentIndex(index);
         emit types->activated(index);
+        return true;
+    }
+    if (what == "DRAG-DROP" || what == "DROP-ON") {
+        const bool other = what == "DROP-ON";   // from another program
+        const size_t last = other ? 5 : 7;
+        if (action.size() < last) return false;
+        const Qt::KeyboardModifiers keys =
+            action.size() > last && isTrue(action[last]) ? Qt::ControlModifier
+                                                         : Qt::NoModifier;
+        QPoint from, to;
+        QWidget* source = spot(widget, action[3], from);
+        if (!source) return false;
+        if (other) {
+            auto data = std::make_shared<QMimeData>();
+            if (action[4].type() == Sexp::Type::List) {
+                QList<QUrl> files;
+                for (const Sexp& file : action[4].asList()) {
+                    files.append(QUrl::fromLocalFile(decodeText(file)));
+                }
+                data->setUrls(files);
+            } else {
+                data->setText(decodeText(action[4]));
+            }
+            QTimer::singleShot(0, this,
+                               [target = QPointer<QWidget>(source), from, data, keys]() {
+                dropAt(target, from, *data, Qt::CopyAction | Qt::MoveAction, keys);
+            });
+            return true;
+        }
+        FormWindow* second = server_.windowNamed(decodeText(action[4]));
+        QWidget* target =
+            second ? second->pane()->widgetNamed(decodeText(action[5])) : nullptr;
+        if (!target || !(target = spot(target, action[6], to))) return false;
+        QTimer::singleShot(0, this, [source = QPointer<QWidget>(source), from,
+                                     target = QPointer<QWidget>(target), to, keys]() {
+            dragAndDrop(source, from, target, to, keys);
+        });
         return true;
     }
     auto* options = dynamic_cast<OptionList*>(widget);

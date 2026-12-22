@@ -568,9 +568,9 @@ form."
          (control (and form (find-control-by-id form id))))
     ;; A form closed meanwhile has no events any more.
     (when control
-      (prog1 (if (control-tree control)
-                 (tree-event control name arguments)
-                 (call-handler control name arguments))
+      (prog1 (cond ((drag-event-p name) (drag-event control name arguments))
+                   ((control-tree control) (tree-event control name arguments))
+                   (t (call-handler control name arguments)))
         (when *channel* (send-changes))))))
 
 (defun answer-renderer (request &rest arguments)
