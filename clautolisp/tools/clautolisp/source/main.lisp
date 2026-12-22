@@ -46,6 +46,7 @@
   (format t "  --mock-input PATH      Attach the file at PATH as the cador prompt-stream.~%")
   (format t "                         Lines are consumed by GETSTRING / GETPOINT / etc. in order.~%")
   (format t "  --gui CMD              DCL GUI driver: subprocess CMD speaking the sexp wire protocol.~%")
+  (format t "                         It shows the OpenDCL forms too, whatever --dcl says.~%")
   (format t "                         Also read from $CLAUTOLISP_GUI when --gui is omitted.~%")
   (format t "  --dcl MODE             DCL renderer selection: tui (force the line / command-line~%")
   (format t "                         form — clautolisp's spelling of AutoCAD's `-command' convention),~%")
@@ -1114,6 +1115,9 @@ one, both listed)."
                ;; !shell, balanced AutoLISP — to the same REPL reader/eval below,
                ;; so ordinary evaluation is unchanged. The seam is the console
                ;; activation's PASS-READER / PASS-EVALUATOR (console-interactor).
+               ;; The forms of OpenDCL that are not modal stay on the screen
+               ;; while the user types: their events are dealt with then.
+               (*input-wait-function* 'wait-for-repl-input)
                (*interactor-stack*
                  (let* ((lisp (make-activation *autolisp*
                                                (make-repl-state
@@ -1151,6 +1155,14 @@ one, both listed)."
       ;; Leaving the REPL closes any active dribble (flushing a pending
       ;; partial output line).
       (dribble-stop))))
+
+(defun wait-for-repl-input (stream)
+  "Deal with the events of the OpenDCL forms until STREAM has something to read.
+(exit) in the handler of an event ends the REPL, as it does when it is typed."
+  (handler-case (clautolisp.autolisp-opendcl:opendcl-wait-for-input stream)
+    (autolisp-termination (condition)
+      (report-termination condition)
+      (interactor-return :terminated))))
 
 ;;; Install the tool's rich per-turn REPL behaviour into the relocated
 ;;; *AUTOLISP* interactor (clautolisp.repl): the library keeps a minimal default
@@ -2407,6 +2419,11 @@ renderer.~%")
       (format *error-output*
               "~&[dcl-debug] select-renderer mode=~S gui=~S tty=~S -> ~A~%"
               dcl-mode gui tty target))
+    ;; OpenDCL forms have no terminal version: they are shown by the driver
+    ;; whenever there is one.
+    (setf clautolisp.autolisp-opendcl:*opendcl-renderer-function*
+          (and gui
+               (clautolisp.autolisp-opendcl:make-opendcl-renderer-function gui)))
     (ecase target
       (:gui
        (clautolisp.autolisp-dcl:install-default-renderer
@@ -2569,6 +2586,7 @@ See issues/closed/clautolisp-boot-cwd-pwd-pathname-defaults.issue."
                     ;; during the load, so the navigator shows a form's
                     ;; ORIGINAL source text.
                     (with-debugger-settings (settings)
+                    (unwind-protect
                     (run-with-input dialect effective-actions options
                                     :quiet-p quiet-p
                                     :verbose-p verbose-p
@@ -2585,7 +2603,9 @@ See issues/closed/clautolisp-boot-cwd-pwd-pathname-defaults.issue."
                                     :debug-ui debug-ui
                                     :on-error-policy on-error
                                     :dribble dribble
-                                    :dribble-interactors dribble-interactors)))))
+                                    :dribble-interactors dribble-interactors)
+                      ;; the forms go with the program
+                      (clautolisp.autolisp-opendcl:disconnect-renderer))))))
               (finish-output)
               ;; RUN-WITH-INPUT returns the effective process exit status
               ;; (autolisp-set-status / (quit N) / runtime error → 1 /

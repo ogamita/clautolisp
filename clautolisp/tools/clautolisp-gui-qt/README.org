@@ -9,6 +9,11 @@ DCL renderer documented in
 subprocess: ~clautolisp~ launches it with ~--gui clautolisp-gui-qt~
 and pipes DCL events to it over stdio.
 
+It also shows the forms of OpenDCL projects, for the ~dcl-*~ functions. That is
+another protocol, described in
+~clautolisp/autolisp-opendcl/documentation/wire-protocol.org~; the program uses the
+one whose first message it gets, ~(:hello ...)~ or ~(:opendcl-hello ...)~.
+
 The protocol is intentionally readable. A wire trace looks like:
 
 #+begin_example
@@ -36,6 +41,30 @@ clautolisp --gui $(pwd)/build/clautolisp-gui-qt my-script.lsp
 #+end_src
 
 Or set ~CLAUTOLISP_GUI~ in the environment.
+
+* Without a user
+
+~--act FILE~ does what FILE says with the OpenDCL forms that clautolisp shows, in
+place of the user; ~--replay FILE~ does the same without clautolisp, whose messages
+are in FILE too:
+
+#+begin_example
+(:form-show 1)
+(:type "Main" "Name" "Alice")
+(:click "Main" "Ok")
+#+end_example
+
+~source/player.hpp~ lists the actions. With ~QT_QPA_PLATFORM=offscreen~ in the
+environment no display is needed. ~make test-gui-qt~ in ~clautolisp/~ replays
+~tests/opendcl-*.sexp~ and compares the answers with the ~.expected~ files.
+
+* Sources
+
+- ~main.cpp~, ~sexp.cpp~ :: reading and writing messages, both protocols.
+- ~wire.cpp~, ~dialog_window.cpp~ :: DCL.
+- ~opendcl_project.cpp~, ~opendcl_form.cpp~, ~opendcl_server.cpp~ :: OpenDCL: the
+  project, the widgets, the messages.
+- ~player.cpp~ :: ~--act~ and ~--replay~.
 
 * Status
 

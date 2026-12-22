@@ -10,6 +10,7 @@
                 #:command-key #:command-words #:command-phrase #:command-docstring
                 #:*interactor-stack*
                 #:make-input-context #:input-context-stream
+                #:*input-wait-function*
                 #:comma-command-read #:input-command-p #:find-and-run-command
                 #:interactor-prompt #:interactor-reader
                 #:interactor-evaluator

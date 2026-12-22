@@ -158,7 +158,7 @@ MAN_FILES := $(wildcard documentation/man/*.1) \
 
 .PHONY: text-metrics
 .PHONY: autocad-symbol-names
-.PHONY: all test test-checkout-registry test-installed-libraries test-sbcl test-ccl test-ecl test-compiler-equivalence \
+.PHONY: all test test-checkout-registry test-installed-libraries test-gui-qt test-sbcl test-ccl test-ecl test-compiler-equivalence \
         test-debug-compiled test-shipped-compiler test-shipped-compiler-ccl \
         test-shipped-interrupt test-shipped-interrupt-ccl \
         check-docstrings spec-symbols operator-availability check-operator-availability \
@@ -252,7 +252,10 @@ test-libredwg-compiler-path:
 test-libredwg-relocated-build:  ## A libredwg build directory configured in another checkout location is discarded, not refused by cmake.
 	drawing-dwg/tests/relocated-build-test.sh
 
-test: test-checkout-registry test-sbcl test-installed-libraries
+test: test-checkout-registry test-sbcl test-installed-libraries test-gui-qt
+
+test-gui-qt:  ## Replay scripted OpenDCL forms through the Qt renderer, without a display. Skipped when it is not built.
+	tools/clautolisp-gui-qt/tests/replay-test.sh
 
 # make-test-loads-installed-clautolisp: every image below loads
 # tools/checkout-source-registry.lisp right after (require :asdf), so the

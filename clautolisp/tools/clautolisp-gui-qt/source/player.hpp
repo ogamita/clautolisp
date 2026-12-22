@@ -1,0 +1,48 @@
+#pragma once
+//
+// Runs a script instead of a user, to try the renderer without one: a file of
+// s-expressions, done one after the other. A form named FORM is one that is
+// shown, or that the script waits for; CONTROL is a name too.
+//
+//   (:click FORM CONTROL)          press and release the mouse button on it
+//   (:type FORM CONTROL "text")    select what it has and type over it
+//   (:key FORM :enter)             or :escape, :tab: press this key
+//   (:tab FORM CONTROL INDEX)      choose a page of a tab strip
+//   (:resize FORM WIDTH HEIGHT)
+//   (:close FORM)                  close its window as the window manager does
+//   (:grab FORM "file.png")        write a picture of the form
+//   (:wait MILLISECONDS)
+//   (:quit)
+//
+// Anything else is a message, dealt with as if the runtime had sent it.
+
+#include "opendcl_server.hpp"
+
+#include <QElapsedTimer>
+#include <QObject>
+
+namespace clautolisp {
+
+class Player : public QObject {
+    Q_OBJECT
+public:
+    // Throws std::runtime_error when FILE cannot be read. When the script is
+    // finished the program ends if ALONE, that is if nobody else talks to it.
+    Player(const std::string& file, OpenDclServer& server,
+           std::function<void(const Sexp&)> message, bool alone,
+           QObject* parent = nullptr);
+
+private:
+    OpenDclServer& server_;
+    std::function<void(const Sexp&)> message_;
+    bool alone_;
+    SexpList script_;
+    size_t next_ = 0;
+    QElapsedTimer waiting_;
+
+    void step();
+    // Return false to try again later.
+    bool perform(const SexpList& action);
+};
+
+} // namespace clautolisp

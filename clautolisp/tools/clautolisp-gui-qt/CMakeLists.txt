@@ -17,6 +17,14 @@ add_executable(clautolisp-gui-qt
   source/dialog_window.hpp
   source/wire.cpp
   source/wire.hpp
+  source/opendcl_project.cpp
+  source/opendcl_project.hpp
+  source/opendcl_form.cpp
+  source/opendcl_form.hpp
+  source/opendcl_server.cpp
+  source/opendcl_server.hpp
+  source/player.cpp
+  source/player.hpp
 )
 
 target_link_libraries(clautolisp-gui-qt PRIVATE

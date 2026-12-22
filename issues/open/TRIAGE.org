@@ -742,10 +742,11 @@ the shared blocker.
 | deferred-commands-awaiting-models | feature | DEFERRED | RANGE 2026-10-22 (ticket sans ligne) : commandes CAO mesurees et differees, chacune attend un modele que cador n a pas. |
 | ncurses-misc | feature | PARTIAL | RANGE 2026-10-22 (ticket sans ligne) : divers de l interface ncurses. Audit 2026-12-21 : frames / fenetres / piles d interacteurs faits ; restent 6 lacunes (clal-inspect, wrappers clal- manquants, frame vdt depuis le REPL tty, delete-window et mise en page, touches sldb de la pile, clal-sedit et la fenetre selectionnee). |
 | opendcl-conformance | feature | TODO | RANGE 2026-10-22 (ticket sans ligne) : epopee OpenDCL -- corpus de scenarios, chapitre de spec, suivi de couverture. |
-| opendcl-controls | feature | TODO | RANGE 2026-10-22 (ticket sans ligne) : epopee OpenDCL -- catalogue complet des controles. |
+| opendcl-controls | feature | TODO | Epopee OpenDCL -- les autres controles (liste par frequence dans les exemples amont), leurs fonctions dcl-Classe-Nom, images, boites de fichiers. Recrit 2.6.43. |
+| alfe-windows-test-cleanup-open-log | test | TODO | NOUVEAU 2026-12-22 (P3) : le menage d un test alfe echoue sous Windows quand un journal de CAO est encore ouvert (vu une fois, !645). |
 | opendcl-host-pickers | feature | TODO | RANGE 2026-10-22 (ticket sans ligne) : epopee OpenDCL -- selecteurs entite / calque / bloc via la HAL. |
 | [[file:../closed/opendcl-project-file.issue][opendcl-project-file]] | feature | DONE | 2.6.40 : lecteur des projets .odcl (clautolisp/autolisp-opendcl), format decrit dans documentation/project-file.org, meme arbre que l'analyseur de controle sur les 189 exemples amont. Plan et tickets OpenDCL corriges : GPL-2, format binaire, fonctions dcl-Classe-Nom. |
-| opendcl-renderer-scaffold | feature | TODO | RANGE 2026-10-22 (ticket sans ligne) : epopee OpenDCL -- sous-processus de rendu Qt6. |
+| [[file:../closed/opendcl-renderer-scaffold.issue][opendcl-renderer-scaffold]] | feature | DONE | 2.6.43 : clautolisp-gui-qt affiche les formulaires OpenDCL (etiquettes, boutons, champs, cases, options, cadres, onglets ; cadre gris pour le reste), lance par --gui ; evenements des formulaires non modaux pendant l attente du REPL ; tests rejoues sans ecran. |
 | [[file:../closed/opendcl-runtime-core.issue][opendcl-runtime-core]] | feature | DONE | 2.6.42 : fonctions dcl-* de base (projets, formulaires, proprietes, evenements), definies par la commande OPENDCL ; testees avec un programme d'affichage simule. Reste : le programme d'affichage (opendcl-renderer-scaffold). |
 | [[file:../closed/opendcl-wire-protocol.issue][opendcl-wire-protocol]] | feature | DONE | 2.6.41 : protocole entre clautolisp et un programme d'affichage OpenDCL (autolisp-opendcl/source/wire.lisp, documentation/wire-protocol.org) : :request / :reply dans les deux sens, evenements et proprietes aux noms amont, projet transporte sans perte (189 exemples). |
 | revendor-check-versions-exceptions | infra | WIP | RANGE 2026-10-22 (ticket sans ligne) : le mecanisme d exceptions acceptees doit remonter dans informatimago/rules. |
@@ -848,9 +849,8 @@ the shared blocker.
 | alfe-ccl-parity-missing-load-file-message | DONE | FERME 2026-10-06 (clautolisp 2.2.217 / alfe 2.2.161) : REPORT-ENGINE-ERROR formule lui-meme un FILE-ERROR ("cannot open FILE: no such file or directory" / "permission denied"), identique sur SBCL et CCL ; la ligne de parite "missing load file" passe sous alfe-ccl. issues/closed/. NOUVEAU 2026-10-06 (P3) : sous alfe-ccl la ligne de parite echouait -- le moteur en processus (CCL) et l enfant clautolisp-sbcl formulaient FILE-ERROR differemment (rapport de l hote). |
 | dcl-ncurses-renderer | DONE | P3: RESOLVED 2026-09-13 (clautolisp 2.2.19 / alfe 2.2.27), full-screen ncurses DCL renderer parallel to the line TUI — 4 slices (MRs !183–!185 + slice-4 CLI/docs): modal loop + 2-D :row/:column layout, buttons/focus nav, toggle/radio/edit/slider input, list_box/popup_list/image, --dcl ncurses selection (auto→ncurses on a TTY), per-widget input docs for both TUIs. Same values/$reason as the line renderer. Qt app stays in the opendcl epic. Closed. |
 
-*** OpenDCL (feature build; the .odcl reader, the wire protocol and the basic functions are done — one epic per opendcl.plan)
+*** OpenDCL (feature build; the .odcl reader, the wire protocol, the basic functions and the display program are done — one epic per opendcl.plan)
 opendcl-controls, opendcl-host-pickers,
-opendcl-renderer-scaffold,
 opendcl-conformance. All =TODO=.
 
 ** Compiler

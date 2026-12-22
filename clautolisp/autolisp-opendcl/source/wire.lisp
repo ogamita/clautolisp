@@ -16,7 +16,7 @@
 
 (define-condition opendcl-wire-error (sexp-wire-error)
   ((code :initarg :code :reader opendcl-wire-error-code
-         :documentation "A keyword: :bad-message, :closed or :version; or the
+         :documentation "A keyword: :bad-message, :closed, :silent or :version; or the
 code the other side gave for refusing a request."))
   (:documentation "The conversation with a renderer went wrong.")
   (:report (lambda (condition stream)
@@ -35,7 +35,7 @@ code the other side gave for refusing a request."))
     (:opendcl-hello :runtime  :id)
     (:project-load  :runtime  :string :project)
     (:project-unload :runtime :string)
-    (:form-open     :runtime  :id :string :string :position)
+    (:form-open     :runtime  :id :string :id :position)
     (:form-show     :runtime  :id)
     (:property-set  :runtime  :id :id :string :value)
     (:bye           :runtime)
@@ -224,15 +224,22 @@ first, with code :CLOSED."
       (unless (receive-message channel)
         (wire-error :closed "it has ended without answering.")))))
 
-(defun wire-next-message (channel)
+(defun oldest-kept-message (channel)
+  "Take the oldest message kept in CHANNEL, or NIL."
+  (let ((oldest (first (last (wire-channel-kept channel)))))
+    (setf (wire-channel-kept channel) (butlast (wire-channel-kept channel)))
+    oldest))
+
+(defun wire-next-message (channel &key (wait t))
   "The next message that is neither a request nor an answer, the oldest kept
-first; :EOF when the other side has ended. Requests are answered meanwhile."
+first; :EOF when the other side has ended. Requests are answered meanwhile.
+Without WAIT, NIL as soon as there is nothing left to read."
   (loop
-    (when (wire-channel-kept channel)
-      (let ((oldest (first (last (wire-channel-kept channel)))))
-        (setf (wire-channel-kept channel)
-              (butlast (wire-channel-kept channel)))
-        (return oldest)))
+    (let ((message (oldest-kept-message channel)))
+      (when message (return message)))
+    ;; asked again each time: what comes may be dealt with in RECEIVE-MESSAGE
+    (unless (or wait (wire-message-pending-p channel))
+      (return nil))
     (unless (receive-message channel)
       (return :eof))))
 
@@ -248,10 +255,18 @@ first; :EOF when the other side has ended. Requests are answered meanwhile."
                                   (unread-char character input))
                                 t))))))
 
-(defun wire-greet-renderer (channel)
+(defun wire-greet-renderer (channel &key limit)
   "Begin the conversation, from clautolisp's end. Return what the renderer can
-show: a list of types of forms and controls."
+show: a list of types of forms and controls. When it says nothing for LIMIT
+seconds, signal an error of code :SILENT; without LIMIT, wait for ever."
   (wire-send channel (list :opendcl-hello *opendcl-protocol-version*))
+  (when limit
+    (loop with end = (+ (get-internal-real-time)
+                        (* limit internal-time-units-per-second))
+          until (wire-message-pending-p channel)
+          do (when (> (get-internal-real-time) end)
+               (wire-error :silent "it does not answer; it may know DCL only."))
+             (sleep 1/50)))
   (let ((hello (wire-next-message channel)))
     (cond ((eq hello :eof)
            (wire-error :closed "it has ended without a word."))

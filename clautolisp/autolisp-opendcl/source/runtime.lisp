@@ -29,7 +29,8 @@
   project type name id parent
   (controls '())                        ; the first is the form itself
   (number nil)                          ; its FID while it is active
-  (status nil))                         ; what it was closed with
+  (status nil)                          ; what it was closed with
+  (closing nil))                        ; what Form-Close gave while it was closing
 
 (defmethod print-object ((object loaded-project) stream)
   (print-unreadable-object (object stream :type t)
@@ -63,9 +64,17 @@
 (defvar *channel* nil "The conversation with the renderer, or NIL.")
 (defvar *renderer-projects* '() "The projects the renderer was given.")
 
+(defvar *renderer-end-function* nil
+  "Called without argument once the conversation with the renderer is over.")
+
 (defvar *opendcl-renderer-function* nil
   "A function of no argument that starts a renderer and returns two streams, one
-to read from it and one to write to it; NIL when there is no renderer.")
+to read from it and one to write to it, and a function of no argument to call
+when they are closed, or NIL. NIL when there is no renderer.")
+
+(defparameter *renderer-patience* 15
+  "The seconds a renderer has to say its first word: it is a program that may
+have to be read from a slow disk.")
 
 (defun make-control-of (form tree)
   "The control of FORM that TREE, from the project, describes."
@@ -107,17 +116,23 @@ to read from it and one to write to it; NIL when there is no renderer.")
                   (form-id form)))))
     project))
 
+(defun form-own-id (form)
+  "The :id of FORM, or NIL when it only repeats that of its parent, as the tab
+pages of the projects OpenDCL saves do."
+  (unless (equal (form-id form) (form-parent form))
+    (form-id form)))
+
 (defun form-parent-form (form)
   "The form of which FORM is a tab page, or NIL."
   (and (form-parent form)
-       (find (form-parent form)
-             (remove form (project-forms (form-project form)))
-             :key #'form-id :test #'equal)))
+       (find (form-parent form) (project-forms (form-project form))
+             :key #'form-own-id :test #'equal)))
 
 (defun form-pages (form)
   "The tab pages of FORM."
-  (remove form (remove (form-id form) (project-forms (form-project form))
-                       :key #'form-parent :test-not #'equal)))
+  (and (form-own-id form)
+       (remove (form-own-id form) (project-forms (form-project form))
+               :key #'form-parent :test-not #'equal)))
 
 (defun form-and-pages (form)
   "FORM, its tab pages, the tab pages in these, and so on."
@@ -316,18 +331,26 @@ form itself, when the third string is missing or names no control."
     (when (form-number part)
       (setf *active-forms* (remove part *active-forms*)
             (form-number part) nil
-            (form-status part) status)
+            (form-status part) status
+            (form-closing part) nil)
       (set-control-variables part nil))))
+
+(defun end-channel (channel end-function)
+  (ignore-errors (wire-send channel '(:bye)))
+  (ignore-errors (close (wire-channel-output channel)))
+  (ignore-errors (close (wire-channel-input channel)))
+  (when end-function
+    (ignore-errors (funcall end-function))))
 
 (defun disconnect-renderer ()
   "Forget the renderer; the forms it showed are closed."
   (when *channel*
-    (let ((channel *channel*))
+    (let ((channel *channel*)
+          (end *renderer-end-function*))
       (setf *channel* nil
+            *renderer-end-function* nil
             *renderer-projects* '())
-      (ignore-errors (wire-send channel '(:bye)))
-      (ignore-errors (close (wire-channel-output channel)))
-      (ignore-errors (close (wire-channel-input channel))))
+      (end-channel channel end))
     (loop while *active-forms*
           do (forget-form (first *active-forms*) nil))))
 
@@ -335,12 +358,38 @@ form itself, when the third string is missing or names no control."
   "The channel to the renderer, started if need be; NIL when there is none."
   (or *channel*
       (when *opendcl-renderer-function*
-        (multiple-value-bind (input output) (funcall *opendcl-renderer-function*)
+        (multiple-value-bind (input output end)
+            (funcall *opendcl-renderer-function*)
           (let ((channel (make-wire-channel input output
                                             :answer-function 'answer-renderer
-                                            :change-function 'note-change)))
-            (wire-greet-renderer channel)
-            (setf *channel* channel))))))
+                                            :change-function 'note-change))
+                (greeted nil))
+            (unwind-protect
+                 (progn
+                   (wire-greet-renderer channel :limit *renderer-patience*)
+                   (setf greeted t))
+              (unless greeted (end-channel channel end)))
+            (setf *renderer-end-function* end
+                  *channel* channel))))))
+
+(defun make-opendcl-renderer-function (command)
+  "A function for *OPENDCL-RENDERER-FUNCTION* that starts the program COMMAND, a
+string for the shell or a list (PROGRAM ARGUMENT...)."
+  (lambda ()
+    (let ((process (handler-case (launch-gui-driver command)
+                     (error (condition)
+                       (wire-error :closed "it cannot be started: ~A"
+                                   condition)))))
+      (values (uiop:process-info-output process)
+              (uiop:process-info-input process)
+              (lambda ()
+                ;; It ends by itself after :BYE, unless something is wrong.
+                (loop repeat 100
+                      while (uiop:process-alive-p process)
+                      do (sleep 1/50))
+                (when (uiop:process-alive-p process)
+                  (uiop:terminate-process process))
+                (uiop:wait-process process))))))
 
 (defmacro with-renderer-errors (&body body)
   "The values of BODY; NIL, after a word to the user, if the renderer is lost or
@@ -352,7 +401,7 @@ says nonsense. A request it refuses leaves it as it is."
     (opendcl-wire-error (condition)
       (notice "~A" (sexp-wire-error-message condition))
       (when (member (opendcl-wire-error-code condition)
-                    '(:closed :bad-message :version))
+                    '(:closed :bad-message :version :silent))
         (disconnect-renderer))
       nil)
     (sexp-wire-error (condition)
@@ -408,7 +457,7 @@ reported and does not close the form."
      (destructuring-bind (number status position) (rest message)
        (let ((form (find-active-form number)))
          (when form
-           (finish-form form status position)))))
+           (finish-form form (or (form-closing form) status) position)))))
     (:error (notice "~A" (second message)))
     (:opendcl-hello)))
 
@@ -430,11 +479,40 @@ reported and does not close the form."
   "Deal with what the renderer has said about the modeless forms, without
 waiting for more."
   (with-renderer-errors
-    (loop while (and *channel* (wire-message-pending-p *channel*))
-          do (let ((message (wire-next-message *channel*)))
-               (when (eq message :eof)
-                 (wire-error :closed "it has ended."))
-               (handle-message message)))))
+    (loop for message = (and *channel*
+                             (wire-next-message *channel* :wait nil))
+          while message
+          do (when (eq message :eof)
+               (wire-error :closed "it has ended."))
+             (handle-message message))))
+
+(defun input-state (stream)
+  "Whether STREAM has something to read: :READY, :EOF at its end, or NIL."
+  (if (typep stream 'concatenated-stream)
+      ;; SBCL says nothing of the end of the last part.
+      (loop for part in (concatenated-stream-streams stream)
+            for state = (input-state part)
+            unless (eq state :eof)
+              return state
+            finally (return :eof))
+      ;; Not LISTEN: with SBCL it takes the end of the input of a terminal,
+      ;; Control-D, and says nothing of it.
+      (let ((character (read-char-no-hang stream nil :eof)))
+        (case character
+          ((nil) nil)
+          (:eof :eof)
+          (t (unread-char character stream)
+             :ready)))))
+
+(defun opendcl-wait-for-input (stream)
+  "Deal with the modeless forms until STREAM, where the user types, has something
+to read. Return :EOF at its end, another value otherwise; at once when no form is
+active."
+  (loop while (and *channel* *active-forms*)
+        do (let ((state (input-state stream)))
+             (when state (return state)))
+           (opendcl-handle-pending-messages)
+           (sleep 1/50)))
 
 ;;; Showing and closing
 
@@ -461,7 +539,8 @@ it. Return its number, or NIL when it was closed at once."
             (form-status part) nil)
       (push part *active-forms*)
       (wire-send *channel* (list :form-open (form-number part)
-                                 (project-key project) (form-id part)
+                                 (project-key project)
+                                 (position part (project-forms project))
                                  (and (eq part form) position)))
       (dolist (control (form-controls part))
         (dolist (name (reverse (control-changed control)))
@@ -512,8 +591,11 @@ it. Return its number, or NIL when it was closed at once."
           (or position (list 0 0)))
       (opendcl-wire-error (condition)
         ;; The user has just closed it: the message that says so is on its way.
+        ;; This is so in the handlers of Ok and Cancel, where the status that
+        ;; Form-Close gives replaces 1 and 2.
         (unless (eq (opendcl-wire-error-code condition) :no-such-form)
           (error condition))
+        (setf (form-closing form) status)
         nil))))
 
 ;;; Projects

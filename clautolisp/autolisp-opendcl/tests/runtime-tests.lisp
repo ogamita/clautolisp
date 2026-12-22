@@ -16,6 +16,7 @@ palette Tools, with a check box."
                                      (property 39 2 (wide "Hello"))
                                      (event "Initialize" "c:Demo/Main#OnInitialize")
                                      (event "CancelClose" "c:Demo/Main#OnCancelClose")
+                                     (event "OK" "c:Demo/Main#OnOk")
                                      (event "Close" "c:Demo/Main#OnClose")))
                   (control 6 2 (list (name "Name")
                                      (text-property "Text" "nobody")
@@ -32,12 +33,16 @@ palette Tools, with a check box."
       (form 1 "tabs" "" -1
             (list (control 1 1 (list (name "Tabs")))
                   (control 14 2 (list (name "Strip")))))
-      ;; a tab page: no name, and numbers that the form has too
-      (form 4 "page" "tabs" 0
+      ;; tab pages: no name, the :id of the form, and numbers that it has too
+      (form 4 "tabs" "tabs" 0
             (list (control 1 1 (list (event "Initialize" "c:Demo/Tabs#OnInitialize")))
                   (control 3 2 (list (name "Apply")
                                      (text-property "Caption" "Apply")
-                                     (event "Clicked" "c:Demo/Tabs/Apply#OnClicked"))))))
+                                     (event "Clicked" "c:Demo/Tabs/Apply#OnClicked")))))
+      (form 4 "tabs" "tabs" 1
+            (list (control 1 1 '())
+                  (control 3 2 (list (name "Undo")
+                                     (text-property "Caption" "Undo"))))))
      '())))
 
 (defun property-number (name)
@@ -77,13 +82,14 @@ palette Tools, with a check box."
 (defun renderer-messages ()
   (messages-in (get-output-stream-string *renderer-output*)))
 
-(defun call-with-opendcl (renderer-script function)
+(defun call-with-opendcl (renderer-script function
+                          &optional (project (runtime-project)))
   "Call FUNCTION in a fresh session with the dcl-* functions, and PROJECT set to
-the file of the project Demo. The renderer says RENDERER-SCRIPT; there is none
+the file of PROJECT, the project Demo. The renderer says RENDERER-SCRIPT; there is none
 when it is :NONE."
   (uiop:with-temporary-file (:pathname pathname :stream out :type "odcl"
                              :element-type '(unsigned-byte 8))
-    (write-sequence (odcl-file (runtime-project)) out)
+    (write-sequence (odcl-file project) out)
     (close out)
     (clautolisp.autolisp-runtime:reset-default-evaluation-context)
     (let* ((*renderer-output* (make-string-output-stream))
@@ -91,6 +97,7 @@ when it is :NONE."
            (clautolisp.autolisp-opendcl::*active-forms* '())
            (clautolisp.autolisp-opendcl::*form-count* 0)
            (clautolisp.autolisp-opendcl::*channel* nil)
+           (clautolisp.autolisp-opendcl::*renderer-end-function* nil)
            (clautolisp.autolisp-opendcl::*renderer-projects* '())
            (*opendcl-renderer-function*
              (unless (eq renderer-script :none)
@@ -117,7 +124,7 @@ when it is :NONE."
   (with-opendcl (:none)
     (is (equal "Demo" (evaluate "(dcl-Project-Load project)")))
     (is (equal '("Demo") (evaluate "(dcl-GetProjects)")))
-    (is (equal '("Main" "Tools" "Tabs" nil)
+    (is (equal '("Main" "Tools" "Tabs" nil nil)
                (evaluate "(mapcar 'dcl-Control-GetName (dcl-Project-GetForms \"demo\"))")))
     (is (eq t (evaluate "(equal Demo/Main (car (dcl-Project-GetForms \"Demo\")))")))
     (is (eq t (evaluate "(and (equal Demo/Main Demo_Main) (= 'ENAME (type MyTools)))")))
@@ -227,7 +234,7 @@ when it is :NONE."
       (is (equal '(:opendcl-hello :project-load :form-open :property-set
                    :form-show :request)
                  (mapcar #'first messages)))
-      (is (equal '((:form-open 1 "Demo" "main" (10 20))
+      (is (equal '((:form-open 1 "Demo" 0 (10 20))
                    (:property-set 1 2 "Text" "you")
                    (:form-show 1)
                    (:request 1 :form-close 1 7))
@@ -248,6 +255,18 @@ when it is :NONE."
                (remove :reply (renderer-messages)
                        :key #'first :test-not #'eq)))))
 
+(test form-close-in-the-handler-of-ok-gives-the-status
+  ;; The renderer has closed the form already: it refuses the request.
+  (with-opendcl ((:event 1 0 "Ok" nil)
+                 (:reply 1 (:error :no-such-form "Form 1 is closed."))
+                 (:form-closed 1 1 (5 6))
+                 (:form-closed 2 1 nil))
+    (evaluate "(dcl-Project-Load project)
+               (defun c:Demo/Main#OnOk (/) (dcl-Form-Close Demo/Main 9))")
+    (let ((*standard-output* (make-broadcast-stream)))
+      (is (eql 9 (evaluate "(dcl-Form-Show Demo/Main)")))
+      (is (eql 1 (evaluate "(dcl-Form-Show Demo/Main)"))))))
+
 (test a-form-shown-again-has-the-values-it-was-left-with
   (with-opendcl ((:property-changed 1 2 "Text" "first")
                  (:form-closed 1 1 nil)
@@ -256,7 +275,7 @@ when it is :NONE."
     (renderer-messages)
     (is (eql 1 (evaluate "(dcl-Form-Show Demo/Main)")))
     ;; the project is not sent twice
-    (is (equal '((:form-open 2 "Demo" "main" nil)
+    (is (equal '((:form-open 2 "Demo" 0 nil)
                  (:property-set 2 2 "Text" "first")
                  (:form-show 2))
                (renderer-messages)))))
@@ -293,11 +312,12 @@ when it is :NONE."
                  (dcl-Control-SetCaption Demo/Tabs/Apply \"Do\"))
                (defun c:Demo/Tabs/Apply#OnClicked (/) (setq seen T))")
     (is (equal "Apply" (evaluate "(dcl-Control-GetCaption \"Demo\" \"Tabs\" \"Apply\")")))
-    (is (equal '("Strip" "Apply")
+    (is (equal '("Strip" "Apply" "Undo")
                (evaluate "(mapcar 'dcl-Control-GetName (dcl-Form-GetControls Demo/Tabs))")))
     (is (eql 1 (evaluate "(dcl-Form-Show Demo/Tabs)")))
-    (is (equal '((:form-open 1 "Demo" "tabs" nil)
-                 (:form-open 2 "Demo" "page" nil)
+    (is (equal '((:form-open 1 "Demo" 2 nil)
+                 (:form-open 2 "Demo" 3 nil)
+                 (:form-open 3 "Demo" 4 nil)
                  (:property-set 2 2 "Caption" "Do")
                  (:form-show 1))
                (nthcdr 2 (renderer-messages))))

@@ -106,6 +106,21 @@ newline at line start, a newline (closing the dribble line) mid-line."
                 (format o "6~%"))))))
     (is (string= (format nil "(+ 1 2 3)~%;; O: 6~%") dribbled))))
 
+(test dribble-input-echo-can-be-looked-into-without-waiting
+  "What waits for the user looks at the first character and unreads it: an empty
+line is dribbled once all the same, and the end of the input is seen."
+  (let ((dribbled
+          (call-with-dribble-to-string
+           nil
+           (lambda ()
+             (let ((in (clautolisp.tools.clautolisp::make-dribble-input-echo
+                        (make-string-input-stream (format nil "~%ab~%")))))
+               (dolist (expected '("" "ab"))
+                 (unread-char (read-char-no-hang in nil :eof) in)
+                 (is (string= expected (read-line in))))
+               (is (eq :eof (read-char-no-hang in nil :eof))))))))
+    (is (string= (format nil "~%ab~%") dribbled))))
+
 (test dribble-input-echo-eof-flushes-last-line
   "A final input line not terminated by a newline is still dribbled."
   (let ((dribbled

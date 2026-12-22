@@ -215,7 +215,8 @@ input line completes is prompt text, which the dribble format omits)."
   ((understream :initarg :understream :reader echo-understream)
    (buffer      :initform (make-array 80 :element-type 'character
                                          :adjustable t :fill-pointer 0)
-                :reader echo-buffer))
+                :reader echo-buffer)
+   (newline-unread-p :initform nil :accessor echo-newline-unread-p))
   (:documentation "A pass-through character input stream that
 accumulates the line being read and, when a full line has been consumed
 while the dribble filter passes, writes it RAW (no prefix) to the
@@ -237,19 +238,25 @@ a line is the prompt, which the dribble format omits."
   (setf (fill-pointer (echo-buffer echo)) 0))
 
 (defmethod trivial-gray-streams:stream-read-char ((echo dribble-input-echo))
-  (let ((character (read-char (echo-understream echo) nil :eof)))
-    (cond
-      ((eq character :eof)
-       ;; A last line not terminated by a newline still gets dribbled.
-       (when (plusp (fill-pointer (echo-buffer echo)))
+  (%echo-character echo (read-char (echo-understream echo) nil :eof)))
+
+(defun %echo-character (echo character)
+  "Note CHARACTER, or :EOF, read from the understream of ECHO, and return it."
+  (cond
+    ((eq character :eof)
+     ;; A last line not terminated by a newline still gets dribbled.
+     (when (plusp (fill-pointer (echo-buffer echo)))
+       (%echo-complete-line echo))
+     :eof)
+    ((char= character #\Newline)
+     ;; A newline that was unread has already completed its line.
+     (if (echo-newline-unread-p echo)
+         (setf (echo-newline-unread-p echo) nil)
          (%echo-complete-line echo))
-       :eof)
-      ((char= character #\Newline)
-       (%echo-complete-line echo)
-       character)
-      (t
-       (vector-push-extend character (echo-buffer echo))
-       character))))
+     character)
+    (t
+     (vector-push-extend character (echo-buffer echo))
+     character)))
 
 (defmethod trivial-gray-streams:stream-unread-char ((echo dribble-input-echo) character)
   (unread-char character (echo-understream echo))
@@ -257,11 +264,20 @@ a line is the prompt, which the dribble format omits."
     (when (and (plusp (fill-pointer buffer))
                (char= character (aref buffer (1- (fill-pointer buffer)))))
       (decf (fill-pointer buffer))))
+  (when (char= character #\Newline)
+    (setf (echo-newline-unread-p echo) t))
   nil)
 
 (defmethod trivial-gray-streams:stream-read-char-no-hang ((echo dribble-input-echo))
-  (when (listen (echo-understream echo))
-    (trivial-gray-streams:stream-read-char echo)))
+  ;; Not through LISTEN, which does not tell the end of the input from the
+  ;; absence of any.
+  (let ((character (read-char-no-hang (echo-understream echo) nil :eof)))
+    (and character (%echo-character echo character))))
+
+;; READ-CHAR-NO-HANG asks this in CCL when there is nothing to read.
+#+ccl
+(defmethod ccl:stream-eofp ((echo dribble-input-echo))
+  (ccl:stream-eofp (echo-understream echo)))
 
 (defmethod trivial-gray-streams:stream-listen ((echo dribble-input-echo))
   (listen (echo-understream echo)))

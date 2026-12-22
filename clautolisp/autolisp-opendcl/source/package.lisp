@@ -1,6 +1,7 @@
 (defpackage #:clautolisp.autolisp-opendcl
   (:use #:cl)
   (:import-from #:clautolisp.autolisp-dcl
+                #:launch-gui-driver
                 #:sexp-wire-error
                 #:sexp-wire-error-message
                 #:read-sexp-message
@@ -48,5 +49,7 @@
    ;; The dcl-* functions
    #:install-opendcl-functions
    #:*opendcl-renderer-function*
+   #:make-opendcl-renderer-function
    #:opendcl-handle-pending-messages
+   #:opendcl-wait-for-input
    #:disconnect-renderer))

@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: opendcl-renderer-scaffold — Qt6 subprocess for OpenDCL
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: opendcl.plan
@@ -12,19 +12,37 @@ opendcl-renderer-scaffold — Qt6 subprocess for OpenDCL
 See also: opendcl.plan, opendcl-wire-protocol.issue,
 opendcl-runtime-core.issue, opendcl-controls.issue.
 
-The messages below were replaced by those of
-`clautolisp/autolisp-opendcl/documentation/wire-protocol.org` (2.6.41):
-:event with the names "Clicked", "KillFocus" ... instead of :opendcl-event, and
-:opendcl-hello with the types of forms and controls of the project tree.
+Resolution (2026-12-22, clautolisp 2.6.43)
+------------------------------------------
 
-What clautolisp still needs here (2.6.42):
+Done, in `clautolisp-gui-qt` itself (`opendcl_project`, `opendcl_form`,
+`opendcl_server`, `player`); DCL is unchanged. The messages are those of
+`clautolisp/autolisp-opendcl/documentation/wire-protocol.org`, which replaced the
+ones below in 2.6.41.
 
-  - a function that starts the program, for `*opendcl-renderer-function*`, with a
-    limit on the time it waits for :opendcl-hello (a renderer that only knows DCL
-    says nothing), chosen by --gui / $CLAUTOLISP_GUI;
-  - `opendcl-handle-pending-messages` called while the REPL waits for a line, for
-    the events of modeless forms;
-  - the form of type :file-dialog, which dcl-Form-Show refuses for now.
+  - Controls: label, text button, text box, check box, option button, frame, tab
+    strip with its pages; the others are drawn as a box with the name of their type.
+    Edges anchored to the other side, to the middle and to a splitter are followed.
+  - clautolisp starts the program given by --gui / $CLAUTOLISP_GUI for the first
+    form, waits 15 seconds at most for its first word, and ends it on exit.
+  - Modeless forms: their events are dealt with while the REPL waits for a line
+    (`*input-wait-function*` of the interactor).
+  - Tests: `make test-gui-qt` (scripts replayed on Qt's offscreen platform, no
+    display) and three tests of the OpenDCL suite where AutoLISP programs use the
+    real program; all are skipped when it is not built. Checked by hand: the 32
+    forms of the 27 upstream samples in English open, resize and close.
+
+Errors of 2.6.41 and 2.6.42 found with it, and corrected:
+
+  - the tab pages of real projects have the :id of their form, so :form-open could
+    not name one: it gives the place of the form in the project instead;
+  - a :property-changed of a modeless form with nothing after it made clautolisp
+    wait for the next message;
+  - the status given by dcl-Form-Close in the handler of Ok or Cancel was lost.
+
+Left: file dialogs, options tabs, docking of palettes and icons are in
+opendcl-controls.issue. With SBCL, while a modeless form is shown, the terminal
+needs Control-D twice: SBCL reads the terminal again after its end.
 
 Context
 -------
