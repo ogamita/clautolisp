@@ -179,7 +179,7 @@ QStringList FormPane::controlTypes() {
             "GRID", "TREE", "IMAGE-COMBO-BOX", "GRAPHIC-BUTTON", "PICTURE-BOX",
             "SPLITTER", "RECTANGLE", "SLIDER", "SCROLL-BAR", "SPIN-BUTTON",
             "ANGLE-SLIDER", "PROGRESS-BAR", "HYPERLINK", "CALENDAR",
-            "OPTION-LIST"};
+            "OPTION-LIST", "SLIDE-VIEW", "HATCH"};
 }
 
 FormPane::FormPane(long long fid, const OpenDclFormSpec& spec,
@@ -298,6 +298,8 @@ void FormPane::makeWidget(Control& control) {
     } else if (type == "GRAPHIC-BUTTON" || type == "PICTURE-BOX" ||
                type == "SPLITTER") {
         makePictureControl(control);
+    } else if (isCadView(type)) {
+        makeCadView(control);
     } else if (isValueControl(type)) {
         makeValueControl(control);
     } else if (type == "RECTANGLE") {
@@ -342,6 +344,11 @@ void FormPane::makeWidget(Control& control) {
     }
     if (type == "PICTURE-BOX") applyColors(control);    // white if not said
     if (type == "OPTION-LIST") applyColors(control);    // transparent then
+    if (isCadView(type)) {
+        applyColors(control);
+        apply(control, "BorderStyle");
+        apply(control, "HatchScale");
+    }
     if (type == "TAB-STRIP") apply(control, "MinTabWidth");
     if (type == "CALENDAR") apply(control, "MaxSelectCount");
     if (isValueControl(type)) {
@@ -390,6 +397,8 @@ void FormPane::applyColors(Control& control) {
                                              : QPalette::WindowText, color);
             }
         }
+    } else if (control.spec.type == "HATCH") {
+        palette.setColor(QPalette::WindowText, openDclColor(7, palette));
     }
     if (control.spec.has("BackColor")) {
         QColor color = control.spec.color("BackColor", QWidget::palette());
@@ -400,6 +409,9 @@ void FormPane::applyColors(Control& control) {
             palette.setColor(QPalette::Base, Qt::transparent);
         }
         if (!edit) widget->setAutoFillBackground(color.isValid());
+    } else if (isCadView(control.spec.type)) {
+        palette.setColor(QPalette::Window, openDclColor(-22, palette));
+        widget->setAutoFillBackground(true);
     } else if (control.spec.type == "PICTURE-BOX") {
         palette.setColor(QPalette::Window, Qt::white);
         widget->setAutoFillBackground(true);
@@ -442,6 +454,8 @@ void FormPane::apply(Control& control, const QString& name) {
     } else if (type == "GRAPHIC-BUTTON" || type == "PICTURE-BOX" ||
                type == "SPLITTER") {
         applyPicture(control, key);
+    } else if (isCadView(type)) {
+        applyCadView(control, key);
     } else if (isValueControl(type)) {
         applyValueControl(control, key);
     } else if (type == "TAB-STRIP") {
@@ -522,7 +536,7 @@ void FormPane::apply(Control& control, const QString& name) {
             edit->document()->setDefaultTextOption(option);
         }
     } else if (key == "borderstyle") {
-        long long style = spec.integer("BorderStyle");
+        long long style = spec.integer("BorderStyle", isCadView(type) ? 2 : 0);
         if (auto* line = qobject_cast<QLineEdit*>(widget)) {
             line->setFrame(style != 0);
         } else if (auto* frame = qobject_cast<QFrame*>(widget)) {
@@ -850,6 +864,10 @@ bool FormPane::eventFilter(QObject* object, QEvent* event) {
     }
     if (control->spec.type == "PICTURE-BOX" && control->widget->isEnabled() &&
         pictureBoxEvent(*control, event)) {
+        return true;
+    }
+    if (isCadView(control->spec.type) && control->widget->isEnabled() &&
+        cadViewEvent(*control, event)) {
         return true;
     }
     switch (event->type()) {

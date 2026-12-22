@@ -69,6 +69,7 @@ numbers and strings that make one.")
     ;; none is white, whatever the documentation says
     (:background (if (and *arguments* (not (string-next-p))) (take-colour) nil))
     (:string (take-string))
+    (:slide (take-slide))
     (:flag (take-optional-flag nil))
     (:enabled (take-optional-flag t))
     (t (destructuring-bind (&rest sides) (rest kind)
@@ -150,6 +151,12 @@ numbers and strings that make one.")
                  (prog1 (list (take-drawing :point kinds))
                    (no-more-arguments))))))))
 
+(defun support-file (name)
+  "The path of the file NAME, sought as LOAD does; NIL when there is none."
+  (let ((file (and (string/= name "")
+                   (resolve-load-pathname (substitute #\/ #\\ name)))))
+    (and file (uiop:native-namestring (truename file)))))
+
 (define-opendcl-function "PictureBox-Clear"
   (let ((control (take-picture-box)))
     (no-more-arguments)
@@ -170,7 +177,5 @@ numbers and strings that make one.")
 
 (define-asking-function :picture-box "LoadPictureFile"
   (let* ((name (take-string))
-         (stretch (take-optional-flag nil))
-         (file (and (string/= name "")
-                    (resolve-load-pathname (substitute #\/ #\\ name)))))
-    (list (if file (uiop:native-namestring (truename file)) name) stretch)))
+         (stretch (take-optional-flag nil)))
+    (list (or (support-file name) name) stretch)))

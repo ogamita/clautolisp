@@ -77,6 +77,19 @@ void clickAt(QWidget* widget, QPointF at, Qt::KeyboardModifiers modifiers,
     if (target) QApplication::sendEvent(target, &up);
 }
 
+// The colours of some points of WIDGET: ACTION is (:pixels WINDOW NAME X Y ...).
+void writePixels(QWidget* widget, const SexpList& action) {
+    QImage image = widget->grab().toImage();
+    SexpList colors{Sexp::makeKeyword("PIXELS"), action[2]};
+    for (size_t i = 3; i + 1 < action.size(); i += 2) {
+        QPoint at(static_cast<int>(action[i].asInt()),
+                  static_cast<int>(action[i + 1].asInt()));
+        colors.push_back(Sexp::makeString(
+            image.pixelColor(at).name().toStdString()));
+    }
+    writeMessage(std::cout, Sexp::makeList(std::move(colors)));
+}
+
 } // namespace
 
 Player::Player(const std::string& file, OpenDclServer& server,
@@ -141,7 +154,19 @@ bool Player::perform(const SexpList& action) {
     }
     if (action.size() < 2) return false;
     FormWindow* window = server_.windowNamed(decodeText(action[1]));
-    if (!window) return false;
+    if (!window) {
+        // a dialog of DCL, by its label, and a tile, by its key
+        if (what != "PIXELS" || !alone_ || action.size() < 3) return false;
+        for (QWidget* dialog : QApplication::topLevelWidgets()) {
+            auto* tile = dialog->findChild<QWidget*>(decodeText(action[2]));
+            if (tile && dialog->isVisible() &&
+                dialog->windowTitle() == decodeText(action[1])) {
+                writePixels(tile, action);
+                return true;
+            }
+        }
+        return false;
+    }
     if (what == "CLOSE") {
         window->close();
         return true;
@@ -246,16 +271,7 @@ bool Player::perform(const SexpList& action) {
     }
     if (what == "PIXELS") {
         // Only without a program at the other end: it does not expect this.
-        if (!alone_) return true;
-        QImage image = widget->grab().toImage();
-        SexpList colors{Sexp::makeKeyword("PIXELS"), action[2]};
-        for (size_t i = 3; i + 1 < action.size(); i += 2) {
-            QPoint at(static_cast<int>(action[i].asInt()),
-                      static_cast<int>(action[i + 1].asInt()));
-            colors.push_back(Sexp::makeString(
-                image.pixelColor(at).name().toStdString()));
-        }
-        writeMessage(std::cout, Sexp::makeList(std::move(colors)));
+        if (alone_) writePixels(widget, action);
         return true;
     }
     if (what == "DOUBLE-CLICK" && options) {

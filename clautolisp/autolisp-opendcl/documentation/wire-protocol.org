@@ -131,6 +131,12 @@ are in pixels from the upper left corner of the box.
 The renderer sends the event Paint each time the box has been painted again.
 clautolisp sends no drawing while the box cannot be seen.
 
+A slide view takes =:line=, =:solid-rect= and these. They stay until the slide, the size
+or the background changes, and can come before =:form-show=.
+
+| =(:slide X Y WIDTH HEIGHT FILE NAME)=       | the slide in FILE, called NAME when it is a library |
+| =(:highlight C)=                            | a border of this colour, none without C |
+
 ARGUMENTS are those OpenDCL gives the handler, in their order. The renderer sends
 only the events the project names a handler for.
 
@@ -196,7 +202,12 @@ GetTopIndex, SetTopIndex, GetFocusIndex, SetFocusIndex, GetAnchorIndex,
 SetAnchorIndex and HitPointTest; for a combo box, GetTopIndex, SetTopIndex,
 GetDroppedWidth, SetDroppedWidth, GetEditSel, SetEditSel and ClearEdit (the same for
 an image combo box, with ="ImageComboBox-"=); for a picture box, GetTextExtent and
-LoadPictureFile, which gets the full name of the file; for a list view,
+LoadPictureFile, which gets the full name of the file; for a slide view, Load, which gets
+the file and the name of the slide, empty when it is not a library, and Clear; for a hatch
+pattern, SetPattern, =(SOLID LINES)=, where each of LINES is
+=(ANGLE X Y ALONG BESIDE DASH...)=: the direction in degrees, a point, the offset of the
+next line along it and beside it, then dashes, gaps (negative) and points (0), in pixels
+for a HatchScale of 1; for a list view,
 GetColumnWidth, CalcColumnWidth, HitPointTest, StartLabelEdit, CancelLabelEdit and
 Arrange; for a grid, GetColumnWidth, CalcColumnWidth, HitPointTest, StartCellEdit and
 CancelCellEdit; for a tree, GetFirstVisibleItem, GetVisibleCount, StartLabelEdit and
