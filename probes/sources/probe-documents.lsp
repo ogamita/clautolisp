@@ -37,9 +37,11 @@
                 (command "_.LINE" "0,0" "3,4" "")
                 (getvar "DBMOD"))))
   ;; --- docs-com --------------------------------------------------------------
-  (setq acad (vl-catch-all-apply 'vlax-get-acad-object '()))
-  (if (vl-catch-all-error-p acad) (setq acad nil))
-  (setq docs (if acad (vl-catch-all-apply 'vla-get-documents (list acad))))
+  (setq acad (cad-probe-acad-object))
+  (if (null acad)
+      (cad-probe-skip-no-com-app "docs-com")
+    (progn
+  (setq docs (vl-catch-all-apply 'vla-get-documents (list acad)))
   (if (vl-catch-all-error-p docs) (setq docs nil))
   (cad-probe--doc "docs-com" "Documents.Count before"
     (function (lambda () (vla-get-count docs))))
@@ -63,6 +65,7 @@
     (function (lambda ()
                 (vla-close newdoc :vlax-false)
                 (vla-get-count docs))))
+    )) ;; end docs-com COM guard: (if (null acad) (skip) (progn ...))
   ;; --- docs-new (last: it may end the run) -----------------------------------
   (setq cad-probe--doc-marker "set-before-NEW")
   (cad-probe--doc "docs-new" "(command \"_.NEW\" \"\") then, in the same routine: DWGNAME / marker / CMDACTIVE"

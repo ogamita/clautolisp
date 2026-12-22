@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: autocad-headless-vla-object-nil-probe-artifact — accoreconsole has no Application COM object, so the probe VLA/COM suites emit spurious AutoCAD-vs-BricsCAD divergences
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: probe-fidelity
 #+DEPENDS: windows-runner-sunset-probe-campaign
@@ -101,3 +101,33 @@ Evidence
   Application COM object live): same cases return real values.
 
 Filed 2026-12-22, incidental to the AutoCAD-vs-BricsCAD baseline diff.
+
+* Resolved (DONE) — probe-side guard implemented and tested (clautolisp 2.5.219, 2026-12-22)
+
+Resolution option (1) implemented. probe-core.lsp gains two shared helpers:
+=cad-probe-acad-object= (returns the Application COM object, or nil when the
+host has no running Application) and =cad-probe-skip-no-com-app= (records one
+=status "skipped"= / =case "no-com-app"= observation for a suite). The three
+COM/VLA suites consult the first and, when it is nil, call the second and run
+NONE of their Application-dependent cases:
+
+  - probe-triage3.lsp "bool"      -- the 17 VLA property get/put cases guarded;
+    the COM-free =(type :vlax-true)= case still runs.
+  - probe-triage2.lsp "com-app"   -- the 8 Layouts/Document/Preferences cases
+    guarded; the =type of (vlax-get-acad-object)= diagnostic still runs.
+  - probe-documents.lsp "docs-com" -- the 6 Documents/ActiveDocument cases
+    guarded; docs-sysvars and docs-new (COM-free) still run.
+
+Tested both paths on the local clautolisp engine (2026-12-22):
+  - COM-bearing (clautolisp's mock Application): all cases run -- bool 19,
+    com-app 9, docs-com 7, zero skip records (non-skip branch unchanged).
+  - Headless simulated by =(defun vlax-get-acad-object () nil)=: 3 =no-com-app=
+    skip records (one per suite), ZERO =VLA-OBJECT nil= errors, and every
+    COM-free case preserved.
+
+So a headless engine (AutoCAD accoreconsole) now emits one honest "skipped"
+record per suite instead of the ~34 =VLA-OBJECT nil= errors that a naive
+cross-vendor diff read as divergences. The real characterization of the
+AutoCAD VLA/COM surface (option 3: drive acad.exe in -Automation) stays with
+=windows-runner-sunset-probe-campaign= (this issue's =#+DEPENDS=), gated on
+real-AutoCAD access.

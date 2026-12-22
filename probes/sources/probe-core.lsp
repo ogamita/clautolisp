@@ -125,4 +125,32 @@
           (cons 'value value)
           (cons 'read-only readonly))))))
 
+;; --- COM Application guard -------------------------------------------
+;;
+;; cad-probe-acad-object returns the top-level Application COM object, or
+;; nil when the host has no running Application. AutoCAD's accoreconsole
+;; is a headless core console with no Application, so (vlax-get-acad-object)
+;; is nil there -- every downstream vla-*/vlax-* call would then operate on
+;; nil and record a "VLA-OBJECT nil" error. A COM/VLA probe suite must
+;; consult this first and, when it is nil, call cad-probe-skip-no-com-app
+;; and run NONE of its Application-dependent cases: a headless engine then
+;; emits one honest "skipped" record instead of a wall of nil errors that a
+;; cross-vendor diff would misread as AutoCAD-vs-BricsCAD divergences (see
+;; issues/.../autocad-headless-vla-object-nil-probe-artifact.issue).
+
+(defun cad-probe-acad-object ( / acad)
+  (vl-catch-all-apply 'vl-load-com '())
+  (setq acad (vl-catch-all-apply 'vlax-get-acad-object '()))
+  (if (vl-catch-all-error-p acad) nil acad))
+
+(defun cad-probe-skip-no-com-app (suite)
+  (cad-probe--record
+    (list
+      (cons 'kind "probe-result")
+      (cons 'suite suite)
+      (cons 'case "no-com-app")
+      (cons 'status "skipped")
+      (cons 'value "no Application COM object (headless host); COM-dependent cases skipped")))
+  nil)
+
 (princ)

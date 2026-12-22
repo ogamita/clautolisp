@@ -34,8 +34,10 @@
 (defun cad-probe-run-triage3-probes ( / acad doc layer ms ent before)
   (vl-catch-all-apply 'vl-load-com '())
   ;; --- bool ---------------------------------------------------------------
-  (setq acad (vl-catch-all-apply 'vlax-get-acad-object '()))
-  (if (vl-catch-all-error-p acad) (setq acad nil))
+  (setq acad (cad-probe-acad-object))
+  (if (null acad)
+      (cad-probe-skip-no-com-app "bool")
+    (progn
   (setq doc (if acad (vl-catch-all-apply 'vla-get-activedocument (list acad))))
   (if (vl-catch-all-error-p doc) (setq doc nil))
   (setq layer (if doc (vl-catch-all-apply (function (lambda () (vla-item (vla-get-layers doc) "0"))) '())))
@@ -94,7 +96,8 @@
     (function (lambda ()
                 (vlax-put ent 'Visible 0)
                 (cad-probe--t3-typed (vlax-get ent 'Visible)))))
-  (vl-catch-all-apply 'vla-put-visible (list ent :vlax-true))
+  (vl-catch-all-apply 'vla-put-visible (list ent :vlax-true))))
+  ;; COM-free: a plain reader/printer observation, run on every host.
   (cad-probe--t3 "bool" "(type :vlax-true) / (eval :vlax-true)"
     (function (lambda () (list (type :vlax-true) :vlax-true :vlax-false))))
   ;; --- layoutlist -------------------------------------------------------------

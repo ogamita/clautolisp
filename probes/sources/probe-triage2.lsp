@@ -34,9 +34,11 @@
   ;; --- com-app ---------------------------------------------------------
   (cad-probe--t2 "com-app" "type of (vlax-get-acad-object)"
     (function (lambda () (type (vlax-get-acad-object)))))
-  (setq acad (vl-catch-all-apply 'vlax-get-acad-object '()))
-  (setq doc (if (vl-catch-all-error-p acad) nil
-                (vl-catch-all-apply 'vla-get-activedocument (list acad))))
+  (setq acad (cad-probe-acad-object))
+  (if (null acad)
+      (cad-probe-skip-no-com-app "com-app")
+    (progn
+  (setq doc (vl-catch-all-apply 'vla-get-activedocument (list acad)))
   (if (vl-catch-all-error-p doc) (setq doc nil))
   (cad-probe--t2 "com-app" "Layouts count"
     (function (lambda () (vla-get-count (vla-get-layouts doc)))))
@@ -57,7 +59,7 @@
                 (= (vla-get-supportpath (vla-get-files (vla-get-preferences acad)))
                    (getenv "ACAD")))))
   (cad-probe--t2 "com-app" "Preferences Profiles ActiveProfile: type"
-    (function (lambda () (type (vla-get-activeprofile (vla-get-profiles (vla-get-preferences acad)))))))
+    (function (lambda () (type (vla-get-activeprofile (vla-get-profiles (vla-get-preferences acad)))))))))
   ;; --- regtype (Windows only) --------------------------------------------
   (foreach spec '(("REG_DWORD" "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" "HideFileExt")
                   ("REG_MULTI_SZ" "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\ServiceGroupOrder" "List")
