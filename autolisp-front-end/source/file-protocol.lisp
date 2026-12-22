@@ -246,13 +246,24 @@ bootstrap helper file (autolisp-bootstrap.lsp)."
                    :bootstrap-lsp-source bootstrap-lsp-source
                    :debug-log-path debug-log-path)))
     (ensure-directories-exist protocol-dir)
+    ;; A WORKDIR used before (--workdir, $AUTOLISP_WORKDIR) still has the
+    ;; last session's slots. Its control.txt usually says SHUTDOWN: the new
+    ;; CAD read it as its first control, stopped before publishing READY, and
+    ;; the start failed at the time-out -- every second run
+    ;; (alfe-reused-workdir-stale-control.issue). Nothing of a past session
+    ;; may reach the new one.
+    (dolist (path (list (protocol-session-stdin-path session)
+                        (protocol-session-control-path session)
+                        (merge-pathnames "results.txt" protocol-dir)))
+      (when (probe-file path)
+        (delete-file path)))
     ;; Pre-create the empty output streams so the CAD-side runtime's
     ;; first append doesn't have to race a missing file. The
     ;; non-output slots (stdin, control) are intentionally absent
     ;; until something is published into them — the runtime side
     ;; detects pending input by PROBE-FILE.
-    (touch-file (protocol-session-stdout-path session))
-    (touch-file (protocol-session-stderr-path session))
+    (touch-file (protocol-session-stdout-path session) :truncate t)
+    (touch-file (protocol-session-stderr-path session) :truncate t)
     ;; Publish BOOTING. Use the atomic publisher so the runtime
     ;; never reads a partial banner if it happens to be polling
     ;; this exact moment.
