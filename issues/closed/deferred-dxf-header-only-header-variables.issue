@@ -1,0 +1,66 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-dxf-header-only-header-variables -- clautolisp writes every sysvar into a DXF header, the CADs only the DXF header variables
+#+STATUS: DONE
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS: dxf-writer-header-not-utf8
+#+BRANCH: dxf-files-for-autocad
+#+DATE: 2026-10-25
+
+Found closing dxf-writer-header-not-utf8 (2026-10-25). DXF-WRITE-HEADER
+(clautolisp/drawing/source/dxf.lisp) emits every sysvar cell of the drawing
+as a $NAME header variable. The CADs write only the documented DXF header
+variables: the dxf-angles DXF of AutoCAD 2022 and BricsCAD V25 / V26 have no
+$AREAUNITS, $LENGTHUNITS, $VOLUMEUNITS (BricsCAD sysvars), which clautolisp
+writes -- $LENGTHUNITS with its quotes ("\"in ft mi ...\""). They also
+write $DWGCODEPAGE with group code 3; clautolisp with 1 (the code
+DXF-HEADER-VALUE-CODE picks for a string).
+
+AutoCAD 2022 refuses such a file (accoreconsole, -INSERT of a DXF that clautolisp made
+from a drawing of its own, 2026-12-22): it ignores the unknown $3DCONVERSIONMODE, then
+stops in the header with "Erreur 50 ... a la ligne 20" (by $3DDWFPREC,
+which clautolisp writes with group 70 and the CADs with 40) and drops the drawing. Without the HEADER section it stops
+in the tables: "ID 0 incorrect: deja utilise", in the table APPID (the TABLEs have neither
+handle nor owner nor subclass markers). So no DXF of a drawing made in clautolisp opens
+there; the rest of the file is not measured yet, nor is BricsCAD.
+
+To do: write files that AutoCAD opens, and check it with one of each kind; keep
+the header to the DXF reference's variables, each with its documented group
+code (a table, checked against the vendor files in dist/dxf-angles/ or
+clautolisp/drawing/tests/fixtures/vendor-dxf/), and decide where the other
+sysvars live (a clautolisp-only section, or not at all).
+
+* Done (2.6.66, 2026-12-22)
+
+AutoCAD 2022 (accoreconsole) opens the files (/i FILE.dxf), inserts them (-INSERT) and its
+AUDIT finds 0 errors, for 29 drawings made in clautolisp: one for each kind of entity
+(LINE, POINT, CIRCLE, ARC, ELLIPSE, RAY, XLINE, LWPOLYLINE, POLYLINE 2D and 3D, mesh,
+polyface, TEXT, MTEXT, ATTDEF, INSERT with ATTRIB, SOLID, TRACE, 3DFACE, SPLINE, HATCH,
+LEADER, TOLERANCE, DIMENSION), for XDATA, for the records LAYER, LTYPE, STYLE, UCS, VIEW and
+DIMSTYLE, for an own dictionary with an XRECORD, for an entity of the paper space and for an
+external reference. The drawings of fixtures/vendor-dxf/ (AutoCAD 2022, BricsCAD V26), read
+and saved by clautolisp, have 0 errors too, and AutoCAD sees in its own the same entities
+and tables as before.
+
+What each refusal asked for, in order:
+
+- header: only the variables of the DXF header, each with its group code
+  (*DXF-HEADER-VARIABLES*, from the vendor files); $ANGBASE in degrees (measured: 68.7549...
+  for 1.2), $NORTHDIRECTION in radians;
+- tables: all nine, each with a handle, the owner 0 and its markers; a VPORT with a height;
+- LAYER: a plot style (390), from ACAD_PLOTSTYLENAME;
+- entities: each group after the marker of its class. ENTMAKE gives the markers of a 2D
+  vertex to every VERTEX, so a 3D polyline came out flat;
+- blocks: a BLOCK for each BLOCK_RECORD, *Model_Space and *Paper_Space too; the entities of
+  the paper space are in ENTITIES with 67 (they were not written at all);
+- objects: ACAD_GROUP and the others a new drawing has; the pointers to nothing as 0; the
+  angles of an MLINESTYLE in degrees; *Paper_Space0, the block of Layout2;
+- CLASSES: those of the file read are written back, without them AutoCAD drops objects such
+  as RASTERVARIABLES.
+
+Also found: (getvar "CECOLOR") failed on a drawing read from a DXF file.
+The ModelSpace collection counted the dictionaries and layouts of a drawing read from a file.
+
+Not measured: BricsCAD, and the DWG files made through libredwg from the same DXF.
+The system variables saved in the drawing that the header has not are no longer written:
+deferred-dxf-variable-dictionary-sysvars.

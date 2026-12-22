@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.65 / alfe 2.6.65 /
-read-autolisp 2.6.65). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.66 / alfe 2.6.66 /
+read-autolisp 2.6.66). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -606,6 +606,13 @@ answers. ~InsertBlock~ takes a file too. ~vla-AttachExternalReference~ is new, a
 ~dcl-InsertBlock~ and ~dcl-AttachXref~. ~tblsearch~ shows a block read from a file as it
 shows the others. Blocks made by commands are written as records of the table
 ~BLOCK_RECORD~ in a DXF file, no longer as ~BLOCK~.
+2.6.66: AutoCAD opens the DXF files that clautolisp writes from its own drawings; it
+refused them all. The entities of the paper space are saved, a 3D polyline keeps its
+heights, and a drawing read from a DXF file keeps its object classes when saved.
+~ANGBASE~ is converted from and to the degrees of the file. ~(getvar "CECOLOR")~ no longer
+fails on a drawing read from a DXF file. System variables that are not variables of the DXF
+header, as ~MSLTSCALE~, are no longer written there.
+The ~ModelSpace~ of a drawing read from a file no longer counts its dictionaries and layouts.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

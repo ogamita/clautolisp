@@ -182,6 +182,7 @@ into single entget-style point pairs (10 x y z)."
     ("DIMENSION" 50 51 52 53)    ; rotation, horizontal dir, oblique, text rotation
     ("VERTEX"    50)             ; curve-fit tangent direction
     ("VIEWPORT"  50 51)          ; snap angle, view twist angle
+    ("MLINESTYLE" 51 52)         ; start angle, end angle
     ;; Symbol-table records (TABLES section), shown as stored by
     ;; tblsearch / tblnext:
     ("VPORT"     50 51)          ; snap rotation angle, view twist angle
@@ -419,7 +420,15 @@ variable's value group(s)."
              (value-pair (second group)))
         (when value-pair
           (let* ((code (car value-pair))
-                 (value (cdr value-pair)))
+                 (raw (cdr value-pair))
+                 ;; DXF-HEADER-PAIR does the contrary
+                 (value (cond ((and (eql code 50) (realp raw)) (dxf-degrees->radians raw))
+                              ((and (eql code 62) (integerp raw))
+                               (case raw
+                                 (256 "BYLAYER")
+                                 (0 "BYBLOCK")
+                                 (t (princ-to-string raw))))
+                              (t raw))))
             (cond
               ((string-equal name "HANDSEED")
                (setf (drawing-handle-seed drawing)
@@ -430,7 +439,7 @@ variable's value group(s)."
               (t
                (ensure-drawing-variable
                 drawing name
-                :kind (case (dxf-code-type code)
+                :kind (case (if (stringp value) :string (dxf-code-type code))
                         (:string (if (consp value) :point :string))
                         (:integer :integer)
                         (:double (if (consp value) :point :real)))
@@ -468,7 +477,15 @@ run inside a block) to DRAWING, owned by BLOCK (NIL = model space)."
     (let ((handle-pair (find 5 entity :key #'car)))
       (add-entity drawing (dxf-entity-from-file entity)
                   :handle (and handle-pair (cdr handle-pair))
-                  :block block))))
+                  :block (or block (%paper-space-of drawing entity))))))
+
+(defun %paper-space-of (drawing groups)
+  "\"*Paper_Space\" when GROUPS, of the ENTITIES section, are those of an entity of it."
+  (let ((record (and (eql 1 (cdr (assoc 67 groups)))
+                     (find-table-record drawing :block-record "*Paper_Space"))))
+    (and record
+         (equalp (cdr (assoc 330 groups)) (symbol-table-record-id record))
+         "*Paper_Space")))
 
 (defun dxf-load-blocks (drawing body)
   "Load BLOCK definitions. The BLOCKS body is a flat run of 0-started
@@ -560,6 +577,7 @@ whatever tokeniser (ASCII or binary) produced them."
         (sections (dxf-section-bodies typed-pairs)))
     (flet ((section (name) (cdr (assoc name sections :test #'string-equal))))
       (let ((b (section "HEADER")))   (when b (dxf-load-header   drawing b)))
+      (setf (drawing-classes drawing) (dxf-split-objects (section "CLASSES") '(0)))
       (let ((b (section "TABLES")))   (when b (dxf-load-tables   drawing b)))
       (let ((b (section "BLOCKS")))   (when b (dxf-load-blocks   drawing b)))
       (let ((b (section "ENTITIES"))) (when b (dxf-load-entities drawing b)))
@@ -624,17 +642,6 @@ the file's flat 1001 run (DXF-EXPAND-XDATA)."
   (funcall body-thunk)
   (dxf-emit 0 "ENDSEC"))
 
-(defun dxf-integer-group-code (value)
-  "70 for an integer that FITS a DXF 16-bit group, 90 otherwise.
-Group 70 is a signed 16-bit int (-32768..32767); 90 is the 32-bit one.
-A sysvar can exceed the smaller range -- CMPDIFFLIMIT is 10000000 by
-default -- and emitting it as 70 produces a header a reader cannot take:
-libredwg refused the whole file with DWG_ERR_IOERROR, which is why an
-ActiveX SaveAs to .dwg failed from a clautolisp session while the same
-drawing read from a DWG round-tripped. See
-dwg-write-rejects-a-drawing-built-in-memory."
-  (if (typep value '(signed-byte 16)) 70 90))
-
 (defvar *dxf-output-version* nil
   "The DXF $ACADVER version (a keyword such as :ac1032 for DWG 2018) the
 writer emits. Bound by DXF-WRITE-DRAWING / -BINARY-DRAWING from their VERSION
@@ -655,18 +662,93 @@ string used as-is (upcased), or the R2013 default (\"AC1027\") otherwise."
     ((stringp version) (string-upcase version))
     (t "AC1027")))
 
-(defun dxf-header-value-code (kind value)
-  "Choose a DXF group code to carry a header variable of KIND."
-  (case kind
-    (:string 1)
-    (:integer (dxf-integer-group-code value))
-    (:short (dxf-integer-group-code value))
-    (:real 40)
-    (:point 10)
-    (t (cond ((consp value) 10)
-             ((integerp value) (dxf-integer-group-code value))
-             ((stringp value) 1)
-             (t 40)))))
+(defparameter *dxf-header-variables*
+  '((90 "ACADMAINTVER")
+    (3 "DWGCODEPAGE")
+    (1 "LASTSAVEDBY" "DIMBLK" "DIMPOST" "DIMAPOST" "DIMBLK1" "DIMBLK2" "DIMLDRBLK" "MENU"
+     "HYPERLINKBASE" "STYLESHEET" "PROJECTNAME")
+    (160 "REQUIREDVERSIONS")
+    ((10 3) "INSBASE" "EXTMIN" "EXTMAX" "UCSORG" "UCSXDIR" "UCSYDIR" "UCSORGTOP"
+     "UCSORGBOTTOM" "UCSORGLEFT" "UCSORGRIGHT" "UCSORGFRONT" "UCSORGBACK" "PUCSORG"
+     "PUCSXDIR" "PUCSYDIR" "PUCSORGTOP" "PUCSORGBOTTOM" "PUCSORGLEFT" "PUCSORGRIGHT"
+     "PUCSORGFRONT" "PUCSORGBACK" "PINSBASE" "PEXTMIN" "PEXTMAX")
+    ((10 2) "LIMMIN" "LIMMAX" "PLIMMIN" "PLIMMAX")
+    (70 "ORTHOMODE" "REGENMODE" "FILLMODE" "QTEXTMODE" "MIRRTEXT" "ATTMODE" "DISPSILH"
+     "DIMTOL" "DIMLIM" "DIMTIH" "DIMTOH" "DIMSE1" "DIMSE2" "DIMTAD" "DIMZIN" "DIMASO"
+     "DIMSHO" "DIMALT" "DIMALTD" "DIMTOFL" "DIMTIX" "DIMSOXD" "DIMSAH" "DIMCLRD"
+     "DIMCLRE" "DIMCLRT" "DIMJUST" "DIMSD1" "DIMSD2" "DIMTOLJ" "DIMTZIN" "DIMALTZ"
+     "DIMALTTZ" "DIMUPT" "DIMDEC" "DIMTDEC" "DIMALTU" "DIMALTTD" "DIMAUNIT" "DIMADEC"
+     "DIMAZIN" "DIMDSEP" "DIMATFIT" "DIMFRAC" "DIMLUNIT" "DIMLWD" "DIMLWE" "DIMTMOVE"
+     "DIMFXLON" "DIMTFILL" "DIMTFILLCLR" "DIMARCSYM" "DIMTXTDIRECTION" "LUNITS" "LUPREC"
+     "AUNITS" "AUPREC" "LIMCHECK" "SKPOLY" "USRTIMER" "ANGDIR" "PDMODE" "SPLFRAME"
+     "SPLINETYPE" "SPLINESEGS" "SURFTAB1" "SURFTAB2" "SURFTYPE" "SURFU" "SURFV"
+     "UCSORTHOVIEW" "PUCSORTHOVIEW" "USERI1" "USERI2" "USERI3" "USERI4" "USERI5"
+     "WORLDVIEW" "SHADEDGE" "SHADEDIF" "TILEMODE" "MAXACTVP" "PLIMCHECK" "UNITMODE"
+     "VISRETAIN" "PLINEGEN" "PSLTSCALE" "TREEDEPTH" "CMLJUST" "PROXYGRAPHICS"
+     "MEASUREMENT" "INSUNITS" "OBSCOLOR" "INTERSECTIONCOLOR" "LOFTPARAM" "TIMEZONE")
+    (40 "LTSCALE" "TEXTSIZE" "TRACEWID" "CELTSCALE" "DIMSCALE" "DIMASZ" "DIMEXO" "DIMDLI"
+     "DIMRND" "DIMDLE" "DIMEXE" "DIMTP" "DIMTM" "DIMTXT" "DIMCEN" "DIMTSZ" "DIMALTF"
+     "DIMLFAC" "DIMTVP" "DIMTFAC" "DIMGAP" "DIMALTRND" "DIMFXL" "DIMJOGANG" "SKETCHINC"
+     "FILLETRAD" "ELEVATION" "PELEVATION" "THICKNESS" "CHAMFERA" "CHAMFERB" "CHAMFERC"
+     "CHAMFERD" "TDCREATE" "TDUCREATE" "TDUPDATE" "TDUUPDATE" "TDINDWG" "TDUSRTIMER"
+     "PDSIZE" "PLINEWID" "USERR1" "USERR2" "USERR3" "USERR4" "USERR5" "CMLSCALE"
+     "PSVPSCALE" "LENSLENGTH" "CAMERAHEIGHT" "STEPSPERSEC" "STEPSIZE" "3DDWFPREC"
+     "PSOLWIDTH" "PSOLHEIGHT" "LOFTANG1" "LOFTANG2" "LOFTMAG1" "LOFTMAG2" "LATITUDE"
+     "LONGITUDE" "NORTHDIRECTION" "SHADOWPLANELOCATION")
+    (7 "TEXTSTYLE" "DIMTXSTY")
+    (8 "CLAYER")
+    (6 "CELTYPE" "DIMLTYPE" "DIMLTEX1" "DIMLTEX2")
+    (62 "CECOLOR" "INTERFERECOLOR")
+    (2 "DIMSTYLE" "UCSBASE" "UCSNAME" "UCSORTHOREF" "PUCSBASE" "PUCSNAME" "PUCSORTHOREF"
+     "CMLSTYLE" "FINGERPRINTGUID" "VERSIONGUID")
+    (50 "ANGBASE")
+    (370 "CELWEIGHT")
+    (280 "ENDCAPS" "JOINSTYLE" "SORTENTS" "INDEXCTL" "HIDETEXT" "XCLIPFRAME" "HALOGAP"
+     "OBSLTYPE" "INTERSECTIONDISPLAY" "DIMASSOC" "LOFTNORMALS" "LIGHTGLYPHDISPLAY"
+     "TILEMODELIGHTSYNCH" "SOLIDHIST" "SHOWHIST" "DWFFRAME" "DGNFRAME" "CSHADOW")
+    (290 "LWDISPLAY" "XEDIT" "PSTYLEMODE" "EXTNAMES" "OLESTARTUP" "CAMERADISPLAY"
+     "REALWORLDSCALE")
+    (380 "CEPSNTYPE")
+    (347 "CMATERIAL")
+    (345 "INTERFEREOBJVS")
+    (346 "INTERFEREVPVS"))
+  "The variables of a DXF header, by their group code -- or (10 N), a point of N
+coordinates --, as AutoCAD 2022 and BricsCAD V26 write them.")
+
+(defvar *dxf-header-codes*
+  (let ((codes (make-hash-table :test #'equal)))
+    (loop for (code . names) in *dxf-header-variables*
+          do (dolist (name names) (setf (gethash name codes) code)))
+    codes)
+  "Name of a header variable -> its group code, as in *DXF-HEADER-VARIABLES*.")
+
+(defun dxf-header-pair (name value)
+  "The group of the header variable NAME for VALUE; NIL when it is not a variable of a
+DXF header, or VALUE is not of its type: AutoCAD refuses a file where one is wrong."
+  (let ((code (gethash (string-upcase name) *dxf-header-codes*)))
+    (cond ((null code) nil)
+          ((consp code)
+           (let ((point (and (consp value) (every #'realp value) (<= 2 (length value) 3)
+                             (append value (list 0d0)))))
+             (and point (cons 10 (subseq point 0 (second code))))))
+          (t (let ((value (cond ((eq value t) 1)
+                                ;; a colour is a number there, 256 when by layer
+                                ((and (eql code 62) (stringp value))
+                                 (cond ((string-equal value "BYLAYER") 256)
+                                       ((string-equal value "BYBLOCK") 0)
+                                       (t (ignore-errors (parse-integer value)))))
+                                ;; the only angle: NORTHDIRECTION, 40, is in radians
+                                ((and (eql code 50) (realp value))
+                                 (dxf-radians->degrees value))
+                                (t value))))
+               (ecase (dxf-code-type code)
+                 (:string (and (stringp value)
+                               (or (< code 320) (string/= value ""))
+                               (cons code value)))
+                 (:integer (and (integerp value)
+                                (or (not (<= 60 code 79)) (typep value '(signed-byte 16)))
+                                (cons code value)))
+                 (:double (and (realp value) (cons code value)))))))))
 
 (defun dxf-write-header (drawing)
   (dxf-write-section
@@ -677,53 +759,83 @@ string used as-is (upcased), or the R2013 default (\"AC1027\") otherwise."
                   (or *dxf-output-version* (drawing-version drawing))))
      (dxf-emit 9 "$HANDSEED")
      (dxf-emit 5 (format nil "~X" (drawing-handle-seed drawing)))
+     ;; In the header ACADVER is the version of the format, as a sysvar that of
+     ;; the program, and the last one written wins: neither it nor HANDSEED is
+     ;; written again (dwg-write-rejects-a-drawing-built-in-memory).
      (map-variables
       (lambda (cell)
-        (let ((name (sysvar-cell-name cell))
-              (value (sysvar-cell-value cell)))
-          ;; HANDSEED and ACADVER are written ABOVE, from the drawing
-          ;; itself, so the sysvar of the same name must not be written
-          ;; again: DXF has one slot per variable and the LAST one wins.
-          ;; ACADVER is the trap. In the DXF header it is the FILE FORMAT
-          ;; version (AC1027); as a sysvar it is the PRODUCT version --
-          ;; "24.1s (LMS Tech)" on AutoCAD, clautolisp's own "2.2.98"
-          ;; here -- so emitting the sysvar overwrote the format version
-          ;; with something no reader can make sense of. libredwg then
-          ;; refused the file with DWG_ERR_INVALIDDWG, which is what made
-          ;; every ActiveX SaveAs to .dwg from a clautolisp session fail
-          ;; while a drawing READ from a DWG round-tripped (its sysvars
-          ;; come from the file, where ACADVER already IS the format
-          ;; version). See dwg-write-rejects-a-drawing-built-in-memory.
-          (unless (or (string-equal name "HANDSEED")
-                      (string-equal name "ACADVER"))
-            ;; A file before AC1021 is written as ISO-8859-1, not as the
-            ;; session's "UTF-8": say so with the codepage the CADs write
-            ;; (ANSI_1252, which ISO-8859-1 matches but for #x80-#x9F).
-            (when (and *dxf-unicode-escapes* (string-equal name "DWGCODEPAGE"))
-              (setf value "ANSI_1252"))
-            (dxf-emit 9 (format nil "$~A" name))
-            (dxf-write-data-pair
-             (cons (dxf-header-value-code (sysvar-cell-kind cell) value) value)))))
+        (let* ((name (sysvar-cell-name cell))
+               (value (sysvar-cell-value cell))
+               ;; A file before AC1021 is written as ISO-8859-1, not as the
+               ;; session's "UTF-8": say so with the codepage the CADs write
+               ;; (ANSI_1252, which ISO-8859-1 matches but for #x80-#x9F).
+               (pair (dxf-header-pair name
+                                      (if (and *dxf-unicode-escapes*
+                                               (string-equal name "DWGCODEPAGE"))
+                                          "ANSI_1252"
+                                          value))))
+          (when pair
+            (dxf-emit 9 (format nil "$~A" (string-upcase name)))
+            (dxf-write-data-pair pair))))
       drawing))))
 
+(defun dxf-table-handles (drawing)
+  "Kind -> the handle of its TABLE, an object clautolisp does not keep: that of a new
+drawing, unless something of DRAWING has it."
+  (loop for (kind nil handle) in *dxf-tables*
+        collect (cons kind
+                      (if (or (find-entity drawing handle)
+                              (find-table-record-by-handle drawing handle)
+                              (block-with-handle-p drawing handle))
+                          (handle->string (allocate-handle drawing))
+                          handle))))
+
+(defun block-with-handle-p (drawing handle)
+  (map-blocks (lambda (name header)
+                (declare (ignore name))
+                (when (equalp handle (cdr (assoc 5 header)))
+                  (return-from block-with-handle-p t)))
+              drawing)
+  nil)
+
 (defun dxf-write-tables (drawing)
+  "Emit the TABLES section: all the tables, empty or not, as the CADs have them."
   (dxf-write-section
    "TABLES"
    (lambda ()
-     (maphash
-      (lambda (kind table)
-        (dxf-emit 0 "TABLE")
-        (dxf-emit 2 (dxf-table-name kind))
-        (dxf-emit 70 (hash-table-count table))
-        (maphash (lambda (name record)
-                   (declare (ignore name))
-                   ;; Radians -> degrees, on a copy; with the record's
-                   ;; handle, so a reload gives it the same one.
-                   (dxf-write-object
-                    (dxf-entity-for-file (dxf-record-data-with-handle record))))
-                 table)
-        (dxf-emit 0 "ENDTAB"))
-      (drawing-tables drawing)))))
+     (loop for (kind name nil class) in *dxf-tables*
+           for handle = (cdr (assoc kind *dxf-table-handles*))
+           for table = (gethash kind (drawing-tables drawing))
+           do (dxf-emit 0 "TABLE")
+              (dxf-emit 2 name)
+              (dxf-emit 5 handle)
+              (mapc #'dxf-write-data-pair (dxf-extension-dictionary-groups handle))
+              (dxf-emit 330 "0")
+              (dxf-emit 100 "AcDbSymbolTable")
+              (dxf-emit 70 (if table (hash-table-count table) 0))
+              (when (eq kind :dimstyle)
+                (dxf-emit 100 "AcDbDimStyleTable")
+                (dxf-emit 71 0))
+              (when table
+                (maphash (lambda (key record)
+                           (declare (ignore key))
+                           ;; Radians -> degrees, on a copy; with the record's
+                           ;; handle, so a reload gives it the same one.
+                           (dxf-write-object
+                            (dxf-entity-for-file
+                             (dxf-linked-record-groups
+                              kind
+                              (dxf-record-groups (dxf-record-data record)
+                                                 (dxf-record-handle record)
+                                                 handle class
+                                                 (symbol-table-record-name record))))))
+                         table))
+              (dxf-emit 0 "ENDTAB")))))
+
+(defun dxf-record-handle (record)
+  (or (cdr (assoc 5 (symbol-table-record-data record)))
+      (cdr (assoc 105 (symbol-table-record-data record)))
+      (symbol-table-record-id record)))
 
 (defun dxf-record-data (record)
   "The groups of RECORD for a file. A block made by a command or by ENTMAKE has those of
@@ -737,19 +849,8 @@ its BLOCK, but the table has BLOCK_RECORDs, whose 70 is the units: 0, none."
                       (cons 100 "AcDbBlockTableRecord")
                       (cons 2 (symbol-table-record-name record))
                       (cons 70 0) (cons 280 1) (cons 281 0)))
-        data)))
-
-(defun dxf-record-data-with-handle (record)
-  "RECORD's group-code list with its (5 . handle) after the (0 . type) pair
-when the data carries none (ADD-TABLE-RECORD gave the record one)."
-  (let ((data (dxf-record-data record))
-        (id (symbol-table-record-id record)))
-    (if (or (assoc 5 data) (not (stringp id)))
-        data
-        (let ((zero (assoc 0 data)))
-          (if zero
-              (list* zero (cons 5 id) (remove zero data :test #'eq))
-              (cons (cons 5 id) data))))))
+        (let ((zero (cons 0 (dxf-table-name (symbol-table-record-kind record)))))
+          (if (assoc 0 data) data (cons zero data))))))
 
 (defun dxf-ordered-entity-data (data)
   "Return DATA with its (0 . TYPE) pair first: a DXF entity must begin
@@ -796,11 +897,15 @@ this takes the DRAWING -- the seed lives there."
               handle))))))
 
 (defun dxf-entity-data-with-owner (drawing entity)
-  "ENTITY's group-code list with (330 . owner-handle) inserted after its
-handle when it carries no owner of its own. The owner is the entity's
-block, or model space for a model-space entity."
-  (let ((data (dxf-entity-for-file
-               (dxf-ordered-entity-data (entity-handle-data entity)))))
+  "ENTITY's groups for a file (DXF-ENTITY-GROUPS), with its owner, group 330, when it has
+none: its block, or the model space."
+  (let* ((data (entity-handle-data entity))
+         (block (entity-handle-block entity))
+         (data (dxf-entity-groups
+                (dxf-entity-for-file
+                 (if (and block (string-equal block "*Paper_Space") (not (assoc 67 data)))
+                     (append data (list (cons 67 1)))
+                     data)))))
     (if (assoc 330 data)
         data
         (let ((handle (dxf-owner-handle
@@ -808,53 +913,87 @@ block, or model space for a model-space entity."
                        (or (entity-handle-block entity) "*Model_Space"))))
           (if (null handle)
               data
-              ;; After (0 . type) and (5 . handle), as the vendor writes it.
-              (let ((head '()) (rest data))
-                (loop while (and rest (member (car (first rest)) '(0 5)))
-                      do (push (pop rest) head))
-                (append (nreverse head) (list (cons 330 handle)) rest)))))))
+              ;; before the first class
+              (let ((at (or (position 100 data :key #'car) (length data))))
+                (append (subseq data 0 at) (list (cons 330 handle)) (subseq data at))))))))
+
+(defun %space-block-p (block)
+  "Whether the entities of BLOCK, a name or NIL, go to the ENTITIES section: those of the
+model space and of the paper space."
+  (or (null block) (string-equal block "*Model_Space") (string-equal block "*Paper_Space")))
 
 (defun dxf-write-entities (drawing)
-  "Emit the ENTITIES section: model-space entities only (those with a
-NIL block owner). Block-owned entities are emitted inside BLOCKS."
+  "Emit the ENTITIES section: the entities of the model space and those of the paper
+space, which say so with 67. Those of a block are in BLOCKS."
   (dxf-write-section
    "ENTITIES"
    (lambda ()
      (map-entities (lambda (entity)
                      ;; the objects go to OBJECTS
-                     (unless (or (entity-handle-block entity)
-                                 (not (graphical-entity-p entity)))
+                     (when (and (%space-block-p (entity-handle-block entity))
+                                (graphical-entity-p entity))
                        (dxf-write-object
                         (dxf-entity-data-with-owner drawing entity))))
                    drawing))))
 
+(defun dxf-block-names (drawing)
+  "The blocks of DRAWING: those of the BLOCK_RECORD table, as each needs a BLOCK, then
+those without a record."
+  (let ((names '()))
+    (map-table-records (lambda (record) (push (symbol-table-record-name record) names))
+                       drawing :block-record)
+    (map-blocks (lambda (name header)
+                  (declare (ignore header))
+                  (pushnew name names :test #'string-equal))
+                drawing)
+    (nreverse names)))
+
+(defun dxf-block-groups (drawing name handle)
+  "The groups of the BLOCK of the block NAME: its header, or what a CAD writes for a
+block that has none, as *Model_Space, with HANDLE."
+  (let* ((header (or (find-block drawing name)
+                     (list (cons 0 "BLOCK") (cons 5 handle)
+                           (cons 330 (dxf-owner-handle drawing name)))))
+         (paperp (and (< 11 (length name)) (string-equal "*Paper_Space" name
+                                                          :end2 (min 12 (length name)))))
+         (missing (loop for (code . value)
+                          in (list (cons 67 (and paperp 1)) (cons 2 name) (cons 70 0)
+                                   (cons 10 (list 0d0 0d0 0d0)) (cons 3 name) (cons 1 ""))
+                        when (and value (not (assoc code header)))
+                          collect (cons code value))))
+    (dxf-entity-groups (append header missing))))
+
 (defun dxf-write-blocks (drawing)
-  "Emit the BLOCKS section: each block definition's header, then its
-owned entities, then ENDBLK."
+  "Emit the BLOCKS section: for each block its BLOCK, then its entities, unless they are
+those of a space, then its ENDBLK."
   (dxf-write-section
    "BLOCKS"
    (lambda ()
-     (map-blocks
-      (lambda (name header)
-        (dxf-write-object (dxf-ordered-entity-data header))
-        (dolist (entity (remove-if-not #'graphical-entity-p
-                                       (block-entities drawing name)))
-          ;; Same owner rule inside a block: the entity belongs to that
-          ;; block's record, and without group 330 libredwg drops it.
-          (dxf-write-object (dxf-entity-data-with-owner drawing entity)))
-        (dxf-emit 0 "ENDBLK"))
-      drawing))))
+     (dolist (name (dxf-block-names drawing))
+       (destructuring-bind (begin . end) (gethash name *dxf-block-handles*)
+         (let ((block (dxf-block-groups drawing name begin)))
+           (dxf-write-object block)
+           (unless (%space-block-p name)
+             (dolist (entity (block-entities drawing name))
+               (when (graphical-entity-p entity)
+                 ;; Same owner rule inside a block: the entity belongs to that
+                 ;; block's record, and without group 330 libredwg drops it.
+                 (dxf-write-object (dxf-entity-data-with-owner drawing entity)))))
+           (dxf-emit 0 "ENDBLK")
+           (dxf-emit 5 end)
+           (let ((owner (dxf-owner-handle drawing name)))
+             (when owner (dxf-emit 330 owner)))
+           (dxf-emit 100 "AcDbEntity")
+           (when (eql 1 (cdr (assoc 67 block))) (dxf-emit 67 1))
+           (dxf-emit 8 (or (cdr (assoc 8 block)) "0"))
+           (dxf-emit 100 "AcDbBlockEnd")))))))
 
-(defun dxf-assign-dictionary-handles (root start)
-  "Walk the dictionary tree from ROOT, assigning each dictionary a fresh
-hex handle from a counter starting at START (the drawing's seed; not
-mutated). Returns an EQ hash-table dict -> hex-handle."
-  (let ((handles (make-hash-table :test #'eq))
-        (counter start))
+(defun dxf-assign-dictionary-handles (drawing root)
+  "A handle of DRAWING for each dictionary of the tree under ROOT, as an EQ table."
+  (let ((handles (make-hash-table :test #'eq)))
     (labels ((assign (d)
                (unless (gethash d handles)
-                 (setf (gethash d handles) (format nil "~X" counter))
-                 (incf counter)
+                 (setf (gethash d handles) (handle->string (allocate-handle drawing)))
                  (map-dictionary (lambda (k v)
                                    (declare (ignore k))
                                    (when (dictionary-p v) (assign v)))
@@ -862,24 +1001,59 @@ mutated). Returns an EQ hash-table dict -> hex-handle."
       (assign root))
     handles))
 
-(defun dxf-write-dictionary-tree (dict handles)
-  "Emit DICT as a DICTIONARY object (using its assigned handle), then
-recursively its sub-dictionaries. Entry links: a sub-dictionary uses
-its assigned handle; any other value is emitted as its handle string."
+(defun dxf-emit-dictionary (handle owner entries)
+  "A DICTIONARY with ENTRIES, a list of (KEY . HANDLE)."
   (dxf-emit 0 "DICTIONARY")
-  (dxf-emit 5 (gethash dict handles))
-  (map-dictionary
-   (lambda (key value)
-     (dxf-emit 3 key)
-     (dxf-emit 350 (cond ((dictionary-p value) (gethash value handles))
-                         ((stringp value) value)
-                         (t (princ-to-string value)))))
-   dict)
+  (dxf-emit 5 handle)
+  (dxf-emit 330 owner)
+  (dxf-emit 100 "AcDbDictionary")
+  (dxf-emit 281 1)
+  (loop for (key . member) in entries
+        do (dxf-emit 3 key)
+           (dxf-emit 350 member)))
+
+(defun dxf-write-dictionary-tree (dict handles owner)
+  "Emit DICT, whose owner is OWNER, as a DICTIONARY object (using its assigned handle),
+then its sub-dictionaries. Entry links: a sub-dictionary uses its assigned handle; any
+other value is emitted as its handle string."
+  (let ((entries '()))
+    (map-dictionary
+     (lambda (key value)
+       (push (cons key (cond ((dictionary-p value) (gethash value handles))
+                             ((stringp value) value)
+                             (t (princ-to-string value))))
+             entries))
+     dict)
+    (dxf-emit-dictionary (gethash dict handles) owner
+                         (nreverse entries)))
   (map-dictionary (lambda (key value)
                     (declare (ignore key))
                     (when (dictionary-p value)
-                      (dxf-write-dictionary-tree value handles)))
+                      (dxf-write-dictionary-tree value handles (gethash dict handles))))
                   dict))
+
+(defun dxf-added-entries ()
+  "What the root dictionary of the file has and that of the drawing has not."
+  (and (dxf-links-plot-styles *dxf-links*)
+       (list (cons "ACAD_PLOTSTYLENAME" (dxf-links-plot-styles *dxf-links*)))))
+
+(defun dxf-write-added-objects (root)
+  "The dictionary of the plot styles and its Normal, for a drawing without them."
+  (let ((dictionary (dxf-links-plot-styles *dxf-links*))
+        (normal (dxf-links-plot-style *dxf-links*)))
+    (when dictionary
+      (dxf-emit 0 "ACDBDICTIONARYWDFLT")
+      (dxf-emit 5 dictionary)
+      (dxf-emit 330 root)
+      (dxf-emit 100 "AcDbDictionary")
+      (dxf-emit 281 1)
+      (dxf-emit 3 "Normal")
+      (dxf-emit 350 normal)
+      (dxf-emit 100 "AcDbDictionaryWithDefault")
+      (dxf-emit 340 normal)
+      (dxf-emit 0 "ACDBPLACEHOLDER")
+      (dxf-emit 5 normal)
+      (dxf-emit 330 dictionary))))
 
 (defun dxf-write-handle-addressed-objects (drawing)
   "Emit the OBJECTS section from the handle-addressed objects: the root
@@ -887,21 +1061,26 @@ dictionary first (a reader takes the first DICTIONARY for the NOD), then
 every other non-graphical object in creation order, each as stored (its
 owner and entries are handles already); then the stored OBJECTS-section
 objects no handle-addressed one replaced."
-  (let ((root (find-entity drawing (drawing-root-dictionary-handle drawing))))
+  (let* ((handle (drawing-root-dictionary-handle drawing))
+         (root (find-entity drawing handle)))
     (dxf-write-section
      "OBJECTS"
      (lambda ()
        (when root
-         (dxf-write-object (dxf-ordered-entity-data (entity-handle-data root))))
+         (dxf-write-object
+          (append (dxf-object-groups (dxf-entity-for-file (entity-handle-data root)))
+                  (loop for (key . member) in (dxf-added-entries)
+                        collect (cons 3 key) collect (cons 350 member)))))
        (map-entities (lambda (entity)
                        (unless (or (eq entity root) (graphical-entity-p entity))
                          (dxf-write-object
-                          (dxf-ordered-entity-data (entity-handle-data entity)))))
+                          (dxf-object-groups (dxf-entity-for-file (entity-handle-data entity))))))
                      drawing)
        (maphash (lambda (handle obj)
                   (unless (find-entity drawing handle :include-deleted t)
-                    (dxf-write-object (dxf-ordered-entity-data obj))))
-                (drawing-objects drawing))))))
+                    (dxf-write-object (dxf-object-groups obj))))
+                (drawing-objects drawing))
+       (dxf-write-added-objects handle)))))
 
 (defun dxf-write-objects (drawing)
   "Emit the OBJECTS section: the handle-addressed objects when the drawing
@@ -910,20 +1089,43 @@ the legacy named-object dictionary tree (handle-linked) followed by the
 standalone non-graphical objects (xrecords)."
   (when (drawing-root-dictionary-handle drawing)
     (return-from dxf-write-objects (dxf-write-handle-addressed-objects drawing)))
-  (let ((nod (drawing-named-object-dictionary drawing))
-        (objects (drawing-objects drawing)))
-    (when (or (plusp (hash-table-count (dictionary-entries nod)))
-              (plusp (hash-table-count objects)))
-      (dxf-write-section
-       "OBJECTS"
-       (lambda ()
-         (let ((handles (dxf-assign-dictionary-handles
-                         nod (drawing-handle-seed drawing))))
-           (dxf-write-dictionary-tree nod handles))
-         (maphash (lambda (handle obj)
-                    (declare (ignore handle))
-                    (dxf-write-object (dxf-ordered-entity-data obj)))
-                  objects))))))
+  (when (dxf-links-dictionaries *dxf-links*)
+    (dxf-write-section
+     "OBJECTS"
+     (lambda ()
+       (dxf-write-dictionary-tree (drawing-named-object-dictionary drawing)
+                                  (dxf-links-dictionaries *dxf-links*) "0")
+       (maphash (lambda (handle obj)
+                  (declare (ignore handle))
+                  (dxf-write-object (dxf-object-groups obj)))
+                (drawing-objects drawing))))))
+
+(defun dxf-find-links (drawing)
+  "The DXF-LINKS of DRAWING, the handles for what it has not allocated."
+  (let* ((root (drawing-root-dictionary-handle drawing))
+         (tree (drawing-named-object-dictionary drawing))
+         (links (make-dxf-links
+                 :dictionaries (and (null root)
+                                    (or (plusp (hash-table-count (dictionary-entries tree)))
+                                        (plusp (hash-table-count (drawing-objects drawing))))
+                                    (dxf-assign-dictionary-handles drawing tree)))))
+    (flet ((named (dictionary key)
+             (let ((found (and root (dictionary-member-handle drawing root dictionary))))
+               (and found (dictionary-member-handle drawing found key)))))
+      (setf (dxf-links-plot-style links) (named "ACAD_PLOTSTYLENAME" "Normal")
+            (dxf-links-material links) (named "ACAD_MATERIAL" "Global"))
+      (unless (or (null root) (dxf-links-plot-style links))
+        (setf (dxf-links-plot-styles links) (handle->string (allocate-handle drawing))
+              (dxf-links-plot-style links) (handle->string (allocate-handle drawing)))))
+    (map-entities (lambda (entity)
+                    (let ((data (entity-handle-data entity)))
+                      (when (equalp "DICTIONARY" (cdr (assoc 0 data)))
+                        (let ((owner (cdr (assoc 330 data))))
+                          (when (stringp owner)
+                            (setf (gethash owner (dxf-links-extensions links))
+                                  (entity-handle-id entity)))))))
+                  drawing)
+    links))
 
 (defun dxf-complete-block-header (drawing name header)
   "HEADER with what libredwg needs in order to RECOGNISE a block: its own
@@ -974,7 +1176,22 @@ writing them would name a record that had already gone out without it."
 
 (defun dxf-write-drawing-body (drawing)
   (dxf-ensure-write-handles drawing)
+  (let ((*dxf-table-handles* (dxf-table-handles drawing))
+        (*dxf-links* (dxf-find-links drawing))
+        (*dxf-block-handles* (make-hash-table :test #'equalp)))
+    ;; before the header, which says what the next handle is
+    (dolist (name (dxf-block-names drawing))
+      (setf (gethash name *dxf-block-handles*)
+            (cons (if (find-block drawing name) nil (handle->string (allocate-handle drawing)))
+                  (handle->string (allocate-handle drawing)))))
+    (dxf-write-sections drawing)))
+
+(defun dxf-write-sections (drawing)
   (dxf-write-header drawing)
+  ;; without them AutoCAD drops the objects of the less usual classes
+  (when (drawing-classes drawing)
+    (dxf-write-section "CLASSES"
+                       (lambda () (mapc #'dxf-write-object (drawing-classes drawing)))))
   (dxf-write-tables drawing)
   (dxf-write-blocks drawing)
   (dxf-write-entities drawing)
