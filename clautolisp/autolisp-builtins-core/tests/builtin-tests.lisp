@@ -3864,6 +3864,50 @@ as measured on AutoCAD (\"eq read upcase\" T for every TYPE result)."
               (%vla "(setq *AUTOLISP-DIALECT* 'autocad-2022) (vl-load-com)
                      (type (vlax-make-variant 1))")))))
 
+;;; --- vlax-vb* ActiveX constants: mixed-case print name on AutoCAD ----------
+;;; (autocad-symbol-case-preserved.issue; measured on AutoCAD 2022 via the
+;;; activex-constants probe, probe-results/autocad/ms-windows/20261222T192504Z
+;;; -- each inventory case label is (vl-symbol-name constant) on the engine,
+;;; and every bound vlax-vb* printed in mixed case there.)
+
+(defun %vlax-vb-names (dialect)
+  (autolisp-string-value
+   (%vla (format nil "(setq *AUTOLISP-DIALECT* '~A)
+          (strcat (vl-symbol-name 'vlax-vbEmpty) \" \"
+                  (vl-prin1-to-string 'vlax-vbInteger) \" \"
+                  (vl-princ-to-string 'vlax-vbString) \" \"
+                  (vl-symbol-name 'vlax-vbArray) \" \"
+                  (vl-symbol-name (read \"VLAX-VBBOOLEAN\")))" dialect))))
+
+(test vlax-vb-constants-mixed-case-name-except-bricscad
+  "autocad-symbol-case-preserved. Measured on AutoCAD 2022: the vlax-vb*
+ActiveX constants vl-load-com interns keep their mixed case (vlax-vbEmpty,
+not VLAX-VBEMPTY) through vl-symbol-name / princ / prin1, from a quoted
+literal and from READ; BricsCAD upper-cases them. Every non-BricsCAD dialect
+follows AutoCAD. (vlax-vbDecimal / vlax-vbByte are NOT in the table: unbound
+on AutoCAD, so shown upper case there too.)"
+  (dolist (dialect '("autocad-2022" "autocad-2026" "clautolisp" "strict" "lax"))
+    (is (equal "vlax-vbEmpty vlax-vbInteger vlax-vbString vlax-vbArray vlax-vbBoolean"
+               (%vlax-vb-names dialect))
+        dialect))
+  (dolist (dialect '("bricscad-v25" "bricscad-v26"))
+    (is (equal "VLAX-VBEMPTY VLAX-VBINTEGER VLAX-VBSTRING VLAX-VBARRAY VLAX-VBBOOLEAN"
+               (%vlax-vb-names dialect))
+        dialect)))
+
+(test vlax-vb-mixed-case-name-is-still-the-same-symbol
+  "Only the shown name changes: 'vlax-vbEmpty is EQ to 'VLAX-VBEMPTY and to
+(read (strcase (vl-symbol-name 'vlax-vbEmpty))); reading stays
+case-insensitive, exactly as for VARIANT / SAFEARRAY."
+  (dolist (dialect '("autocad-2022" "bricscad-v26" "strict"))
+    (is (equal '(t t t)
+               (mapcar (lambda (x) (and x t))
+                       (%vla (format nil "(setq *AUTOLISP-DIALECT* '~A)
+                          (list (eq 'vlax-vbEmpty 'VLAX-VBEMPTY)
+                                (eq 'vlax-vbEmpty (read \"vlax-vbempty\"))
+                                (eq 'vlax-vbEmpty (read (strcase (vl-symbol-name 'vlax-vbEmpty)))))" dialect))))
+        dialect)))
+
 (test vlax-vb-constants-drive-make-variant-and-safearray
   "The canonical calls with the symbolic type: vlax-make-variant /
 vlax-variant-type, vlax-make-safearray."

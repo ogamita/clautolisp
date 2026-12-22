@@ -475,6 +475,19 @@ blocks autocad-symbol-case-preserved; without it, no override is added (one
 unreproducible observation is not enough under the no-speculative-override
 rule).
 
+FOLDED 2026-12-22 (clautolisp 2.5.220): the residue turned out to be already
+on disk. This session's full-manifest AutoCAD 2022 baseline
+(probe-results/autocad/ms-windows/20261222T192504Z, activex-constants) builds
+each inventory case LABEL as =(vl-symbol-name constant)= on the engine
+(probe-activex-constants.lsp line 340), so the labels ARE the measurement:
+every bound vlax-vb* printed in preserved mixed case (vlax-vbEmpty ...
+vlax-vbArray), the two unbound names (vlax-vbDecimal, vlax-vbByte) upper case.
+That is a reproducible on-disk run, so the no-speculative-override rule is
+satisfied. The fifteen bound constants were added to clautolisp's
+=*autocad-shown-symbol-names*= table and autocad-symbol-case-preserved closed.
+Explicit =(vl-symbol-name 'vlax-vbEmpty)= / =(vl-prin1-to-string ...)= cases
+were also added to the probe so a future run captures the datum as a VALUE.
+
 * B5 captured -- 2026-11-16
 Sunset campaign B5 (probes/sources/probe-sysvar-flags.lsp, 546 cases),
 captured 2026-11-16 by MR !548's probe:suite jobs: AutoCAD 2022 Windows (job

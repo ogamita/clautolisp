@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.29
+#+VERSION: 0.14.30
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.29*.
+The current document version is *0.14.30*.
 
 Any modification of this document must increment its version number.
 
@@ -3779,7 +3779,9 @@ This function is one of the strongest direct sources for the practical runtime t
 - Status: documented.
 
 *** clautolisp
-clautolisp implementation deviation — not part of the normative specification above. Measured on 2026-10-23 with ~probes/sources/probe-type-symbols.lsp~: on AutoCAD 2022 the symbols ~VARIANT~ and ~SAFEARRAY~ have the names ~"variant"~ and ~"safearray"~ — ~vl-symbol-name~, ~princ~ / ~vl-princ-to-string~ and ~prin1~ / ~vl-prin1-to-string~ give them in lower case, whether the symbol comes from ~(type v)~, from ~'VARIANT~ quoted in source or from ~(read "VARIANT")~ — while reading stays case-insensitive: every spelling is the same symbol, ~(eq (type v) 'VARIANT)~ is ~T~. Every other ~TYPE~ result (~VLA-OBJECT~, ~ENAME~, ~PICKSET~, ~FILE~, ~SUBR~, ~USUBR~, ~EXRXSUBR~, ~INT~, ~REAL~, ~STR~, ~SYM~, ~LIST~) is upper case on AutoCAD, and BricsCAD V25 / V26 give all of them, ~VARIANT~ and ~SAFEARRAY~ included, in upper case. clautolisp shows ~VARIANT~ and ~SAFEARRAY~ as ~variant~ / ~safearray~ (vl-symbol-name and the printer) under every dialect except the BricsCAD ones, which keep upper case; the symbol itself, its identity and the case-insensitive reader are the same under every dialect. Implemented in ~clautolisp/autolisp-runtime/source/api.lisp~ (AUTOLISP-SYMBOL-PRINT-NAME); see ~issues/open/type-symbols-print-lowercase-on-autocad.issue~.
+clautolisp implementation deviation — not part of the normative specification above. Measured on 2026-10-23 with ~probes/sources/probe-type-symbols.lsp~: on AutoCAD 2022 the symbols ~VARIANT~ and ~SAFEARRAY~ have the names ~"variant"~ and ~"safearray"~ — ~vl-symbol-name~, ~princ~ / ~vl-princ-to-string~ and ~prin1~ / ~vl-prin1-to-string~ give them in lower case, whether the symbol comes from ~(type v)~, from ~'VARIANT~ quoted in source or from ~(read "VARIANT")~ — while reading stays case-insensitive: every spelling is the same symbol, ~(eq (type v) 'VARIANT)~ is ~T~. Every other ~TYPE~ result (~VLA-OBJECT~, ~ENAME~, ~PICKSET~, ~FILE~, ~SUBR~, ~USUBR~, ~EXRXSUBR~, ~INT~, ~REAL~, ~STR~, ~SYM~, ~LIST~) is upper case on AutoCAD, and BricsCAD V25 / V26 give all of them, ~VARIANT~ and ~SAFEARRAY~ included, in upper case. clautolisp shows ~VARIANT~ and ~SAFEARRAY~ as ~variant~ / ~safearray~ (vl-symbol-name and the printer) under every dialect except the BricsCAD ones, which keep upper case; the symbol itself, its identity and the case-insensitive reader are the same under every dialect. Implemented in ~clautolisp/autolisp-runtime/source/api.lisp~ (AUTOLISP-SYMBOL-PRINT-NAME); see ~issues/closed/type-symbols-print-lowercase-on-autocad.issue~.
+
+The same mechanism covers the ~vlax-vb*~ ActiveX enumeration constants. Measured on AutoCAD 2022 with ~probes/sources/probe-activex-constants.lsp~ (run ~probe-results/autocad/ms-windows/20261222T192504Z~): ~vl-load-com~ interns each of the fifteen bound constants with preserved mixed case, so ~(vl-symbol-name 'vlax-vbEmpty)~ is ~"vlax-vbEmpty"~ (likewise ~vlax-vbNull~, ~vlax-vbInteger~, ~vlax-vbLong~, ~vlax-vbSingle~, ~vlax-vbDouble~, ~vlax-vbCurrency~, ~vlax-vbDate~, ~vlax-vbString~, ~vlax-vbObject~, ~vlax-vbError~, ~vlax-vbBoolean~, ~vlax-vbVariant~, ~vlax-vbDataObject~, ~vlax-vbArray~) through ~vl-symbol-name~, ~princ~ and ~prin1~, from a quoted literal or from ~(read "...")~; reading stays case-insensitive, so the symbol is the same as the upper-case spelling. BricsCAD V25 / V26 upper-case all of them. ~vlax-vbDecimal~ and ~vlax-vbByte~ are *not* in this set: they are unbound on AutoCAD (never pre-interned), so AutoCAD shows them upper case like any reader-interned symbol. clautolisp follows AutoCAD under every non-BricsCAD dialect and upper-cases them under the BricsCAD ones; see ~issues/closed/autocad-symbol-case-preserved.issue~.
 
 #+LATEX: \newpage
 

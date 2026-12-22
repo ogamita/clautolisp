@@ -4029,6 +4029,17 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.220: vlax-vb* ActiveX constants keep AutoCAD's mixed-case name
+The fifteen bound =vlax-vb*= ActiveX enumeration constants now print in the
+preserved mixed case AutoCAD uses -- =(vl-symbol-name 'vlax-vbEmpty)= is
+"vlax-vbEmpty", and likewise =vlax-vbInteger=, =vlax-vbString=, =vlax-vbArray=
+and the rest -- through =vl-symbol-name=, =princ= and =prin1=, under every
+dialect except the BricsCAD ones, which upper-case them (the same mechanism as
+VARIANT / SAFEARRAY). Reading stays case-insensitive and the symbol's identity
+is unchanged; only the shown name differs. Measured on AutoCAD 2022
+(probe-activex-constants). See the TYPE entry's clautolisp note in the AutoLISP
+Spec.
+
 * clautolisp 2.5.218: VLE-DICTOBJNAME resolves a dictionary key to its object
 =(vle-dictobjname DICTNAME KEYNAME)= moves off its no-op stub: it returns the
 ENAME of the object stored under =KEYNAME= in dictionary =DICTNAME= (an ENAME,

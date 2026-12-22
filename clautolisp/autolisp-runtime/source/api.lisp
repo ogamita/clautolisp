@@ -3018,23 +3018,50 @@ so ordinary non-debug runs keep defining plain, allocation-free bodies."
 ;;; returns and the printer writes -- is lower case, under every dialect but
 ;;; the BricsCAD ones.
 
-(defparameter *autocad-lower-case-symbol-names*
-  '(("VARIANT" . "variant") ("SAFEARRAY" . "safearray"))
-  "Canonical name -> the name AutoCAD shows for it (measured, see above).")
+(defparameter *autocad-shown-symbol-names*
+  '(("VARIANT" . "variant") ("SAFEARRAY" . "safearray")
+    ;; The ActiveX vlax-vb* enumeration constants vl-load-com interns with
+    ;; preserved mixed case on AutoCAD. Measured on AutoCAD 2022 via the
+    ;; activex-constants probe (probe-results/autocad/ms-windows/
+    ;; 20261222T192504Z): each inventory case label is (vl-symbol-name
+    ;; constant) evaluated on the engine, and every bound vlax-vb* printed
+    ;; in this mixed case. BricsCAD upper-cases them (suppressed below).
+    ;; vlax-vbDecimal / vlax-vbByte are deliberately absent: they are
+    ;; unbound on AutoCAD (never pre-interned), so AutoCAD shows them upper
+    ;; case too, like any reader-interned symbol.
+    ("VLAX-VBEMPTY" . "vlax-vbEmpty")
+    ("VLAX-VBNULL" . "vlax-vbNull")
+    ("VLAX-VBINTEGER" . "vlax-vbInteger")
+    ("VLAX-VBLONG" . "vlax-vbLong")
+    ("VLAX-VBSINGLE" . "vlax-vbSingle")
+    ("VLAX-VBDOUBLE" . "vlax-vbDouble")
+    ("VLAX-VBCURRENCY" . "vlax-vbCurrency")
+    ("VLAX-VBDATE" . "vlax-vbDate")
+    ("VLAX-VBSTRING" . "vlax-vbString")
+    ("VLAX-VBOBJECT" . "vlax-vbObject")
+    ("VLAX-VBERROR" . "vlax-vbError")
+    ("VLAX-VBBOOLEAN" . "vlax-vbBoolean")
+    ("VLAX-VBVARIANT" . "vlax-vbVariant")
+    ("VLAX-VBDATAOBJECT" . "vlax-vbDataObject")
+    ("VLAX-VBARRAY" . "vlax-vbArray"))
+  "Canonical (upper-case) name -> the name AutoCAD shows for it, measured.
+Not necessarily lower case: the vlax-vb* ActiveX constants keep mixed case.
+Applied under every dialect whose product is not BricsCAD; BricsCAD
+upper-cases all of them.")
 
 (defun autolisp-symbol-print-name (symbol)
   "The name SYMBOL shows to the program -- vl-symbol-name, princ, prin1 --
-under the current dialect: its canonical name, except the few symbols
-AutoCAD names in lower case (*AUTOCAD-LOWER-CASE-SYMBOL-NAMES*) under
-every dialect whose product is not BricsCAD."
+under the current dialect: its canonical name, except the symbols AutoCAD
+shows in a non-canonical case (*AUTOCAD-SHOWN-SYMBOL-NAMES*) under every
+dialect whose product is not BricsCAD."
   (let* ((name (autolisp-symbol-name symbol))
-         (lower (cdr (assoc name *autocad-lower-case-symbol-names* :test #'string=))))
-    (if (and lower
+         (shown (cdr (assoc name *autocad-shown-symbol-names* :test #'string=))))
+    (if (and shown
              (not (eq :bricscad
                       (ignore-errors
                        (clautolisp.autolisp-reader:autolisp-dialect-product
                         (current-evaluation-dialect))))))
-        lower
+        shown
         name)))
 
 (defun autolisp-vl-symbol-name (object)

@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: autocad-symbol-case-preserved -- AutoCAD keeps the case its own code interned a symbol with (vlax-vbEmpty, variant, safearray)
-#+STATUS: BLOCKED
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: divergence
 #+DEPENDS: type-symbols-print-lowercase-on-autocad
@@ -88,3 +88,35 @@ unreproducible observation. This needs a direct
 real AutoCAD -- now scarce: the Windows/AutoCAD runner's sunset
 (~2026-12-19) has passed. Tracked for [[windows-runner-sunset-probe-campaign]];
 this issue stays open BLOCKED on that single datum.
+
+* Resolved (DONE) -- 2026-12-22, clautolisp 2.5.220
+
+The single blocking datum was already on disk. The full-manifest AutoCAD 2022
+baseline captured this session
+(probe-results/autocad/ms-windows/20261222T192504Z, activex-constants suite)
+records it: that suite builds each inventory case LABEL as
+=(strcat "inventory " (vl-symbol-name constant))= evaluated ON THE ENGINE
+(probe-activex-constants.lsp line 340), so the labels ARE the measurement.
+Every bound vlax-vb* constant printed in preserved mixed case
+(=inventory vlax-vbEmpty=, =vlax-vbInteger=, ... =vlax-vbArray=); the two
+unbound names printed upper case (=inventory VLAX-VBDECIMAL=, =VLAX-VBBYTE=),
+because AutoCAD never pre-interned them. That is a reproducible on-disk run,
+not the single unretained 2026-10-23 observation -- so the
+no-speculative-override discipline is satisfied.
+
+Implemented: the fifteen bound vlax-vb* constants were added to
+=*autocad-shown-symbol-names*= (renamed from =*autocad-lower-case-symbol-names*=,
+which was a misnomer once mixed-case entries joined it) in
+clautolisp/autolisp-runtime/source/api.lisp, mapping each canonical
+upper-case name to AutoCAD's mixed-case spelling. =autolisp-symbol-print-name=
+applies them under every dialect whose product is not BricsCAD; BricsCAD
+upper-cases them -- exactly the VARIANT / SAFEARRAY mechanism. vlax-vbDecimal /
+vlax-vbByte are deliberately absent (unbound on AutoCAD -> shown upper case).
+
+Tests: =vlax-vb-constants-mixed-case-name-except-bricscad= and
+=vlax-vb-mixed-case-name-is-still-the-same-symbol= in
+clautolisp/autolisp-builtins-core/tests/builtin-tests.lisp (builtins-core
+suite 5440/5440 green). Spec: the =*** clautolisp= deviation note under TYPE
+(AutoLISP Spec 0.14.30). Probe: explicit =(vl-symbol-name 'vlax-vbEmpty)= /
+=(vl-prin1-to-string ...)= cases added to probe-activex-constants.lsp so a
+future run captures the datum as a VALUE, not only in the case label.

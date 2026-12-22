@@ -339,4 +339,20 @@
   (foreach cad-probe--acx-entry cad-probe--acx-inventory
     (cad-probe--acx (strcat "inventory " (vl-symbol-name cad-probe--acx-entry))
       (function (lambda () (cad-probe--acx-state cad-probe--acx-entry)))))
+  ;; --- print-name case of the vlax-vb* constants -----------------------------
+  ;; autocad-symbol-case-preserved: AutoCAD interns the vlax-vb* ActiveX
+  ;; constants with preserved mixed case (vl-load-com), BricsCAD upper-cases
+  ;; them. Capture vl-symbol-name / vl-prin1-to-string directly, as a VALUE --
+  ;; the inventory loop above only records the case in its LABEL. The labels
+  ;; here are fixed literals, so they are stable across engines.
+  (cad-probe--acx "print-name (vl-symbol-name 'vlax-vbEmpty)"
+    (function (lambda () (vl-symbol-name 'vlax-vbEmpty))))
+  (cad-probe--acx "print-name (vl-prin1-to-string 'vlax-vbEmpty)"
+    (function (lambda () (vl-prin1-to-string 'vlax-vbEmpty))))
+  (cad-probe--acx "print-name (vl-symbol-name 'vlax-vbInteger)"
+    (function (lambda () (vl-symbol-name 'vlax-vbInteger))))
+  (cad-probe--acx "print-name (vl-symbol-name 'vlax-vbArray)"
+    (function (lambda () (vl-symbol-name 'vlax-vbArray))))
+  (cad-probe--acx "print-name (vl-symbol-name 'vlax-vbDecimal)"
+    (function (lambda () (vl-symbol-name 'vlax-vbDecimal))))
   (princ))
