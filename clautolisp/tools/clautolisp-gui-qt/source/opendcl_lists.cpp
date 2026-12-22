@@ -216,7 +216,10 @@ void FormPane::makeListBox(Control& control) {
         selected(*self, rows);
     });
     connect(list, &QListWidget::itemDoubleClicked, this,
-            [this, self]() { userEvent(*self, "DblClicked"); });
+            [this, self](QListWidgetItem* item) {
+        if (self->spec.type == "DWG-LIST") drawingListDoubleClicked(*self, item);
+        else userEvent(*self, "DblClicked");
+    });
     connect(list, &QListWidget::customContextMenuRequested, this,
             [this, self]() { userEvent(*self, "RightClick"); });
     control.widget = list;
@@ -251,6 +254,9 @@ void FormPane::applyList(Control& control, const QString& key) {
             places.append({part(0, -1), part(1, -1), part(2, 0)});
         }
         combo->showImages(spec.images, places);
+    } else if (spec.type == "DWG-LIST" &&
+               (key == "itemdata" || key == "rowheight")) {
+        decorateDrawings(control);
     } else if (key == "itemdata" && combo) {
         QList<long long> data;
         auto value = spec.properties.constFind("itemdata");
@@ -339,7 +345,9 @@ void FormPane::selected(Control& control, const QList<int>& indices) {
         control.spec.texts("List").value(index).toStdString());
     userChanged(control, "Selection",
                 rows.empty() ? Sexp::makeNil() : Sexp::makeList(rows));
-    if (control.spec.type != "LIST-BOX") userChanged(control, "Text", text);
+    if (!dynamic_cast<ListBox*>(control.widget)) {
+        userChanged(control, "Text", text);
+    }
     if (control.spec.integer("SelectionStyle") == 0) {
         userEvent(control, "SelChanged", {Sexp::makeInt(index), text});
     } else {

@@ -475,8 +475,8 @@ QSize FormPane::automaticSize(const Control& control) const {
 
 void FormPane::draw(long long cid, const SexpList& drawings) {
     Control* control = find(cid);
-    if (auto* view = control ? dynamic_cast<SlideView*>(control->widget)
-                             : nullptr) {
+    auto* view = control ? dynamic_cast<CadView*>(control->widget) : nullptr;
+    if (view && control->spec.type != "HATCH") {
         for (const Sexp& drawing : drawings) view->draw(drawing);
         return;
     }

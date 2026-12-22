@@ -62,6 +62,12 @@ The items of an image combo box have images: ="ItemImages"=, also of the wire on
 a list with =(IMAGE SELECTED-IMAGE INDENT)= for each item. An image is an index in the
 image list of the control, -1 for none. clautolisp sends it after ="List"=.
 
+A drawing list is a list box with two things more. ="Folder"=, of the wire only and sent
+before ="List"=, is the full name of the folder, where the renderer finds the previews. In
+="ItemData"= 0 is a folder and 1 a drawing. When the user opens a folder, the renderer
+sends =:property-changed= with ="Folder"=, then the events FolderChanged and DblClicked;
+clautolisp sends what is in it.
+
 What a list view shows is no property either. clautolisp sends, in this order:
 
 - ="Rows"=: for each row, the list of its cells, =(TEXT IMAGE)=. The renderer forgets
@@ -136,6 +142,9 @@ or the background changes, and can come before =:form-show=.
 
 | =(:slide X Y WIDTH HEIGHT FILE NAME)=       | the slide in FILE, called NAME when it is a library |
 | =(:highlight C)=                            | a border of this colour, none without C |
+
+A drawing preview takes =:highlight= only. Its ="DwgName"=, of the wire only, is the
+full name of the file, empty for none; a new one removes the highlight.
 
 ARGUMENTS are those OpenDCL gives the handler, in their order. The renderer sends
 only the events the project names a handler for.

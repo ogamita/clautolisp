@@ -1,5 +1,6 @@
 // The OpenDCL controls that show what a CAD draws: slides, hatch patterns.
 
+#include "dwg_preview.hpp"
 #include "opendcl_form.hpp"
 #include "opendcl_views.hpp"
 
@@ -74,6 +75,45 @@ void CadView::paintEvent(QPaintEvent* event) {
     }
 }
 
+// A number, or (RED GREEN BLUE); invalid when there is none.
+QColor CadView::colorAt(const SexpList& items, size_t i) const {
+    if (i >= items.size()) return QColor();
+    const Sexp& item = items[i];
+    if (item.type() == Sexp::Type::List && item.asList().size() == 3) {
+        const SexpList& parts = item.asList();
+        return QColor(whole(parts, 0) & 255, whole(parts, 1) & 255,
+                      whole(parts, 2) & 255);
+    }
+    return item.type() == Sexp::Type::Integer ? color(item.asInt()) : QColor();
+}
+
+void CadView::draw(const Sexp& drawing) {
+    const SexpList& items = drawing.asList();
+    if (items.empty() || items[0].type() != Sexp::Type::Keyword) {
+        throw std::runtime_error("A drawing is a list with a keyword.");
+    }
+    if (items[0].asKeyword() != "HIGHLIGHT") {
+        throw std::runtime_error("The drawing " + items[0].asKeyword() +
+                                 " is not known here.");
+    }
+    setHighlight(colorAt(items, 1));
+}
+
+void CadView::showEvent(QShowEvent* event) {
+    QFrame::showEvent(event);
+    if (painted) painted();
+}
+
+void CadView::focusInEvent(QFocusEvent* event) {
+    QFrame::focusInEvent(event);
+    if (painted) painted();
+}
+
+void CadView::focusOutEvent(QFocusEvent* event) {
+    QFrame::focusOutEvent(event);
+    if (painted && isVisible()) painted();
+}
+
 // ---- SlideView --------------------------------------------------------------
 
 void SlideView::ready() {
@@ -110,24 +150,11 @@ void SlideView::clear() {
 
 void SlideView::draw(const Sexp& drawing) {
     const SexpList& items = drawing.asList();
-    if (items.empty() || items[0].type() != Sexp::Type::Keyword) {
-        throw std::runtime_error("A drawing is a list with a keyword.");
-    }
-    const std::string& kind = items[0].asKeyword();
-    // a number, or (RED GREEN BLUE)
-    auto colorAt = [this, &items](size_t i) {
-        if (i >= items.size()) return QColor();
-        const Sexp& item = items[i];
-        if (item.type() == Sexp::Type::List && item.asList().size() == 3) {
-            const SexpList& parts = item.asList();
-            return QColor(whole(parts, 0) & 255, whole(parts, 1) & 255,
-                          whole(parts, 2) & 255);
-        }
-        return item.type() == Sexp::Type::Integer ? color(item.asInt())
-                                                  : QColor();
-    };
-    if (kind == "HIGHLIGHT") {
-        setHighlight(colorAt(1));
+    const std::string kind =
+        !items.empty() && items[0].type() == Sexp::Type::Keyword
+            ? items[0].asKeyword() : std::string();
+    if (kind != "LINE" && kind != "SOLID-RECT" && kind != "SLIDE") {
+        CadView::draw(drawing);
         return;
     }
     ready();
@@ -135,20 +162,18 @@ void SlideView::draw(const Sexp& drawing) {
     QRect place(whole(items, 1), whole(items, 2), whole(items, 3),
                 whole(items, 4));
     if (kind == "LINE") {
-        painter.setPen(colorAt(5));
+        painter.setPen(colorAt(items, 5));
         painter.drawLine(whole(items, 1), whole(items, 2), whole(items, 3),
                          whole(items, 4));
     } else if (kind == "SOLID-RECT") {
-        painter.fillRect(place, colorAt(5));
-    } else if (kind == "SLIDE") {
+        painter.fillRect(place, colorAt(items, 5));
+    } else {
         QString file = items.size() > 5 ? decodeText(items[5]) : QString();
         QString name = items.size() > 6 ? decodeText(items[6]) : QString();
         if (auto slide = Slide::read(file, name)) {
             slide->draw(painter, place,
                         [this](int number) { return color(number); });
         }
-    } else {
-        throw std::runtime_error("The drawing " + kind + " is not known here.");
     }
     painter.end();
     update();
@@ -157,11 +182,6 @@ void SlideView::draw(const Sexp& drawing) {
 void SlideView::paintContents(QPainter& painter) {
     ready();
     painter.drawPixmap(contentsRect().topLeft(), canvas_);
-}
-
-void SlideView::showEvent(QShowEvent* event) {
-    CadView::showEvent(event);
-    if (painted) painted();
 }
 
 void SlideView::resizeEvent(QResizeEvent* event) {
@@ -177,14 +197,22 @@ void SlideView::changeEvent(QEvent* event) {
     if (event->type() == QEvent::PaletteChange) paintAgain();
 }
 
-void SlideView::focusInEvent(QFocusEvent* event) {
-    CadView::focusInEvent(event);
-    if (painted) painted();
+// ---- DwgPreviewView ----------------------------------------------------------
+
+void DwgPreviewView::setFile(const QString& file) {
+    preview_ = file.isEmpty() ? QImage() : dwgPreview(file);
+    setHighlight(QColor());
+    if (isVisible() && painted) painted();
 }
 
-void SlideView::focusOutEvent(QFocusEvent* event) {
-    CadView::focusOutEvent(event);
-    if (painted && isVisible()) painted();
+void DwgPreviewView::paintContents(QPainter& painter) {
+    drawPreview(painter, contentsRect(), preview_,
+                palette().color(QPalette::Window));
+}
+
+void DwgPreviewView::resizeEvent(QResizeEvent* event) {
+    CadView::resizeEvent(event);
+    if (isVisible() && painted && event->oldSize() != event->size()) painted();
 }
 
 // ---- HatchView --------------------------------------------------------------
@@ -254,7 +282,7 @@ void HatchView::paintLines(QPainter& painter, const Lines& lines) {
 // ---- FormPane ---------------------------------------------------------------
 
 bool FormPane::isCadView(const QString& type) {
-    return type == "SLIDE-VIEW" || type == "HATCH";
+    return type == "SLIDE-VIEW" || type == "HATCH" || type == "DWG-PREVIEW";
 }
 
 void FormPane::makeCadView(Control& control) {
@@ -263,7 +291,8 @@ void FormPane::makeCadView(Control& control) {
         control.widget = new HatchView(this);
         return;
     }
-    auto* view = new SlideView(this);
+    CadView* view = control.spec.type == "DWG-PREVIEW"
+        ? static_cast<CadView*>(new DwgPreviewView(this)) : new SlideView(this);
     view->painted = [this, self, view]() {
         userEvent(*self, "Paint", {Sexp::makeBool(view->hasFocus())});
     };
@@ -271,6 +300,10 @@ void FormPane::makeCadView(Control& control) {
 }
 
 void FormPane::applyCadView(Control& control, const QString& key) {
+    if (auto* preview = dynamic_cast<DwgPreviewView*>(control.widget)) {
+        if (key == "dwgname") preview->setFile(control.spec.text("DwgName"));
+        return;
+    }
     auto* view = dynamic_cast<HatchView*>(control.widget);
     if (!view || key != "hatchscale") return;
     auto it = control.spec.properties.find("hatchscale");
@@ -281,7 +314,8 @@ void FormPane::applyCadView(Control& control, const QString& key) {
 
 bool FormPane::cadViewEvent(Control& control, QEvent* event) {
     auto* view = static_cast<CadView*>(control.widget);
-    const bool slide = control.spec.type == "SLIDE-VIEW";
+    // the others are buttons of Windows
+    const bool slide = control.spec.type != "HATCH";
     switch (event->type()) {
         case QEvent::MouseButtonPress:
         case QEvent::MouseButtonDblClick:
