@@ -679,7 +679,7 @@ retrofitted as they are touched.
 | comparison-operators-vendor-semantics    | divergence    | DONE     | clautolisp 2.2.90 / spec 0.14.0: = /= < <= > >= follow AutoCAD+BricsCAD (probe, 240 obs): = never signals, identity for non-numbers/strings; nil is the smallest value; adjacent pairs, stop at first false; (op) error, (op x) T. AutoCAD adopted for the 3 divergent rows (--dialect bricscad reproduces BricsCAD + warns). issues/closed/ |
 | atoms-family-string-names-case-sensitive | divergence    | DONE     | clautolisp 2.2.141: (atoms-family 1 '("com_way")) finds COM_WAY (exact, then upcased, then downcased), as AutoCAD+BricsCAD did in the EPURE census; found validating verify-epure-api.ps1. issues/closed/ |
 | deferred-stubbed-functions               | builtins-epic | DEFERRED | promote stubbed-as-no-op builtins (registry section done 1.5.1) |
-| arm64-generated-nan-is-positive | divergence | WIP | NEW 2026-12-22 (P3) : un NaN produit par (- inf inf) a le bit de signe a 0 sur arm64 : nan.0 au lieu de -nan(ind).0 ; 70 verifications rouges dans test:clautolisp:linux-arm64:native (non bloquant). Corrige en 2.6.39, a fermer quand ce job aura passe. issues/open/ |
+| [[file:../closed/arm64-generated-nan-is-positive.issue][arm64-generated-nan-is-positive]] | divergence | DONE | NEW 2026-12-22 (P3) : un NaN produit par (- inf inf) a le bit de signe a 0 sur arm64 : nan.0 au lieu de -nan(ind).0 ; 70 verifications rouges dans test:clautolisp:linux-arm64:native (non bloquant). Corrige en 2.6.39 ; ce job est passe (!643). |
 | probe-suite-autocad-crash-in-probe-documents | probes | TODO | NEW 2026-12-22 (P3) : accoreconsole 2022 meurt parfois (Access Violation) sur le LINE de probe-documents ; 2 echecs puis un succes le 2026-12-22 ; job non bloquant. issues/open/ |
 | deferred-spec-research                   | builtins      | DEFERRED | vendor-validate uncertain builtins; needs cad-access. 2026-12-15 (2.4.105): TRANS and TEXTBOX answered on BricsCAD V25/V27 -- TRANS transforms through the UCS / DCS / ECS frames, unknown code -> nil; TEXTBOX honours 51 (oblique); follow-ups deferred-ucs-command, entmake-text-alignment-point |
 | xdroom-xdsize-not-implemented            | builtin/draw  | DONE | FERME 2026-10-23 (2.3.40) : modele mesure (AutoCAD / BricsCAD Windows / macOS, 27 cas) implemente par dialecte. -- CORRIGE 2026-10-22 (2.3.34) : xdsize / xdroom implementes (budget 16383, couts par groupe selon la disposition AutoCAD documentee, ERRNO 48/49/50) ; cas de mesure ajoutes a probe-xdata ; reste la mesure des octets sur les CAO. -- XDROOM/XDSIZE still nil stubs (schms-data-selection) |
@@ -744,7 +744,7 @@ the shared blocker.
 | opendcl-conformance | feature | TODO | RANGE 2026-10-22 (ticket sans ligne) : epopee OpenDCL -- corpus de scenarios, chapitre de spec, suivi de couverture. |
 | opendcl-controls | feature | TODO | RANGE 2026-10-22 (ticket sans ligne) : epopee OpenDCL -- catalogue complet des controles. |
 | opendcl-host-pickers | feature | TODO | RANGE 2026-10-22 (ticket sans ligne) : epopee OpenDCL -- selecteurs entite / calque / bloc via la HAL. |
-| opendcl-project-file | feature | TODO | RANGE 2026-10-22 (ticket sans ligne) : epopee OpenDCL -- lecture du .odcl en arbre canonique. |
+| [[file:../closed/opendcl-project-file.issue][opendcl-project-file]] | feature | DONE | 2.6.40 : lecteur des projets .odcl (clautolisp/autolisp-opendcl), format decrit dans documentation/project-file.org, meme arbre que l'analyseur de controle sur les 189 exemples amont. Plan et tickets OpenDCL corriges : GPL-2, format binaire, fonctions dcl-Classe-Nom. |
 | opendcl-renderer-scaffold | feature | TODO | RANGE 2026-10-22 (ticket sans ligne) : epopee OpenDCL -- sous-processus de rendu Qt6. |
 | opendcl-runtime-core | feature | TODO | RANGE 2026-10-22 (ticket sans ligne) : epopee OpenDCL -- fonctions AutoLISP minimales load/show/close. |
 | opendcl-wire-protocol | feature | TODO | RANGE 2026-10-22 (ticket sans ligne) : epopee OpenDCL -- grammaire sexp-wire etendue. |
@@ -848,9 +848,9 @@ the shared blocker.
 | alfe-ccl-parity-missing-load-file-message | DONE | FERME 2026-10-06 (clautolisp 2.2.217 / alfe 2.2.161) : REPORT-ENGINE-ERROR formule lui-meme un FILE-ERROR ("cannot open FILE: no such file or directory" / "permission denied"), identique sur SBCL et CCL ; la ligne de parite "missing load file" passe sous alfe-ccl. issues/closed/. NOUVEAU 2026-10-06 (P3) : sous alfe-ccl la ligne de parite echouait -- le moteur en processus (CCL) et l enfant clautolisp-sbcl formulaient FILE-ERROR differemment (rapport de l hote). |
 | dcl-ncurses-renderer | DONE | P3: RESOLVED 2026-09-13 (clautolisp 2.2.19 / alfe 2.2.27), full-screen ncurses DCL renderer parallel to the line TUI — 4 slices (MRs !183–!185 + slice-4 CLI/docs): modal loop + 2-D :row/:column layout, buttons/focus nav, toggle/radio/edit/slider input, list_box/popup_list/image, --dcl ncurses selection (auto→ncurses on a TTY), per-widget input docs for both TUIs. Same values/$reason as the line renderer. Qt app stays in the opendcl epic. Closed. |
 
-*** OpenDCL (feature build; no code yet — one epic per opendcl.plan)
+*** OpenDCL (feature build; the .odcl reader is done — one epic per opendcl.plan)
 opendcl-runtime-core, opendcl-controls, opendcl-host-pickers,
-opendcl-project-file, opendcl-renderer-scaffold, opendcl-wire-protocol,
+opendcl-renderer-scaffold, opendcl-wire-protocol,
 opendcl-conformance. All =TODO=.
 
 ** Compiler

@@ -15,10 +15,12 @@ internals. We re-implement the *contract* (the AutoLISP builtin
 surface and the runtime semantics), not the codebase.
 
 Upstream reference:
-  - https://github.com/SourceForgeOpenDCL/OpenDCL  (LGPL)
-  - https://opendcl.com  (historical docs, samples)
-  - Sample `.odcl` projects in upstream's `Samples/` directory are the
-    primary conformance corpus.
+  - https://github.com/opendcl/OpenDCL  (GPL version 2: facts and
+    interfaces only, neither code nor samples may be copied here)
+  - https://www.opendcl.com  (documentation)
+  - Sample `.odcl` projects in upstream's
+    `Studio/Localized/*/Content/Samples` directories are the primary
+    conformance corpus; they stay outside of this repository.
 
 Why this architecture works
 ---------------------------
@@ -39,14 +41,15 @@ Shape of the work
 
 Three layers, each substantially larger than its DCL counterpart:
 
-  A. Project ingestion. `.odcl` files are project descriptions —
-     XML-shaped on disk, declaring forms, controls, properties,
-     events. clautolisp parses them, canonicalises them, and ships a
+  A. Project ingestion. `.odcl` files are project descriptions — a
+     compressed binary format, see
+     `clautolisp/autolisp-opendcl/documentation/project-file.org` —
+     declaring forms, controls, properties, events. clautolisp parses them, canonicalises them, and ships a
      `:project` tree over the wire. The GUI is then "dumb": it
      materialises tiles and reports events.
 
-  B. Builtins. OpenDCL exposes ~300 AutoLISP functions
-     (`dcl_Project_Load`, `dcl_Form_Show`, `dcl_Control_GetProperty`,
+  B. Builtins. OpenDCL exposes ~400 AutoLISP functions
+     (`dcl-Project-Load`, `dcl-Form-Show`, `dcl-Control-GetProperty`,
      etc.). These have to be implemented in clautolisp's
      `autolisp-builtins-core` (or a sibling `autolisp-opendcl`
      module). This is the bulk of the work, not the renderer.
@@ -62,7 +65,7 @@ One protocol twist
 
 DCL is purely event-driven: open dialog, set tiles, await
 `:action`/`:done`. OpenDCL's API is *synchronous* —
-`(dcl_Control_GetProperty handle "Text")` returns immediately. The
+`(dcl-Control-GetProperty handle "Text")` returns immediately. The
 wire therefore needs request/reply correlation:
 
     runtime → GUI :  (:request 17 :get-property F1 C3 "Text")
@@ -92,6 +95,7 @@ Phasing and dependencies
   Phase 0 — Foundations (unblock everything)
     opendcl-wire-protocol.issue       (envelope, message catalogue)
     opendcl-project-file.issue        (.odcl parser → canonical tree)
+                                      DONE in 2.6.40, issues/closed
 
   Phase 1 — Minimal end-to-end
     opendcl-runtime-core.issue        (load/show/close + events)
@@ -122,7 +126,7 @@ Success criteria
   V1 (target for the work captured here):
     - A representative upstream `Samples/*.odcl` project loads, shows a
       palette plus a modal form, dispatches a button click back to a
-      user `dcl_*` callback, and a property get/set round-trips
+      user `c:…#On…` callback, and a property get/set round-trips
       through the wire.
     - Conformance corpus runs green on SBCL + CCL under MockHost.
     - autolisp-spec gains an "OpenDCL Surface" chapter that lists

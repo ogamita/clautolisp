@@ -12,6 +12,31 @@ opendcl-runtime-core — minimal AutoLISP builtins for load/show/close
 See also: opendcl.plan, opendcl-wire-protocol.issue,
 opendcl-project-file.issue, opendcl-controls.issue.
 
+Facts about upstream (checked 2026-12-22)
+-----------------------------------------
+
+From the reference in the upstream sources
+(https://github.com/opendcl/OpenDCL, `Studio/Localized/ENU/Content/Reference`):
+
+  - functions are named with hyphens, `dcl-Form-Show`, not `dcl_Form_Show`;
+  - `(dcl-Project-Load PATH [FORCE-RELOAD [NEW-KEY]])` returns the project KEY, a
+    string (nil when it fails), not an identifier number; loading a loaded
+    project does nothing unless FORCE-RELOAD;
+    `(dcl-Project-Unload PROJECT [FORCE])`; `(dcl-GetProjects)` lists them;
+    `(dcl-Project-GetForms PROJECT [PASSWORD])`;
+  - there is no `dcl_Form_ShowModal`: `(dcl-Form-Show FORM [X [Y]])` blocks when
+    the form is a modal dialog and returns the status given to
+    `(dcl-Form-Close FORM [STATUS])` -- 1 for Enter, 2 for Esc -- and returns at
+    once for the other kinds of forms;
+  - there is no subscribe function: a handler is a function whose name the
+    project stores, `c:PROJECT/FORM/CONTROL#OnClicked` by default. The
+    reader gives them as `:events`;
+  - a control or a form is designated by a handle, stored when the project is
+    loaded in the variable its VarName property names (`Demo/Main/OkButton` by
+    default), or by strings: project, form and control names.
+
+The function list of item 2 below was a guess and has to be replaced by these.
+
 Context
 -------
 

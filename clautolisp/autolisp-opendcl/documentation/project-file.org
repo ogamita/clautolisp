@@ -1,0 +1,207 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: The OpenDCL project file (.odcl)
+#+LANGUAGE: en
+
+This describes the =.odcl= files that OpenDCL Studio writes, as far as
+clautolisp reads them, and the tree that the reader makes of them. The reader is
+=source/project-reader.lisp=, with the decompression in =source/inflate.lisp= and
+the names of the properties in =source/property-names.lisp=.
+
+OpenDCL (https://github.com/opendcl/OpenDCL, documentation at
+https://www.opendcl.com) is distributed under the GNU GPL version 2. Nothing of
+its code or of its sample projects is in clautolisp: this page states the facts
+of the format, and the tests make their own files.
+
+* What was checked, and what was not
+
+The reader was compared with a separate parser, written in another language, on
+the 189 sample projects of the OpenDCL sources (27 projects, in 7 languages): the
+two agree on every form, control, property, image and picture, and both end
+exactly at the last octet.
+
+Those samples do not use everything. The following is read according to the
+OpenDCL sources and has met no real file:
+
+- an ActiveX control (its class, licence and saved state);
+- the properties of types 13 to 17 (the samples only have type 18);
+- pictures of types 2 and 4 (metafiles);
+- the envelope with flags 1.
+
+* The envelope
+
+All the numbers are little-endian.
+
+| Octets | Contents                                             |
+|--------+------------------------------------------------------|
+|      3 | =akz=                                                |
+|      1 | flags: 3 packed and scrambled, 1 packed only         |
+|      4 | size of the archive, once unpacked                   |
+|      4 | Adler-32 checksum of the packed data, not scrambled  |
+|   rest | the packed data: a zlib stream (RFC 1950)            |
+
+Scrambled means that each octet is XORed with =7E=.
+
+A project can also be saved as Lisp source (=.odcl.lsp=: the same file in base
+64), and very old versions wrote a text file that begins with =OpenDCL Project=
+or =ObjectDCL Project=. The reader does not read these two forms; it recognizes
+the second and says so.
+
+* Texts and flags
+
+A flag is one octet, 0 or 1.
+
+A text is its length then its characters. The length is one octet; =FF= announces
+a length of two octets, and =FFFF= after that one of four. A length written
+=FF FFFE= is a mark: the text is in UTF-16, and its length, in units of 16 bits,
+follows in the same way. Without the mark each character is one octet, in the
+Windows code page of the author; the reader takes 1252.
+
+* The archive
+
+** Project
+
+| Type     | Contents                                                         |
+|----------+------------------------------------------------------------------|
+| octet    | version: 15 or 16                                                |
+| text     | password                                                         |
+| text     | name of the Lisp file                                            |
+| text     | project key: the name =dcl-Project-Load= returns                 |
+| 4 octets | number of forms                                                  |
+| 4 octets | version of AutoCAD                                               |
+|          | the forms                                                        |
+| 4 octets | number of pictures                                               |
+|          | the pictures                                                     |
+
+** Form
+
+| Type     | Contents                                                         |
+|----------+------------------------------------------------------------------|
+| octet    | version: 9 or 10                                                 |
+| 4 octets | type                                                             |
+| text     | unique identifier                                                |
+| text     | identifier of the parent form, or empty                          |
+| 2 octets | tab index, -1 for none                                           |
+| text     | another identifier                                               |
+| 2 octets | number of controls                                               |
+|          | the controls                                                     |
+
+The types are 0 modal dialog, 1 modeless dialog, 2 control bar, 3 options tab,
+4 tab page, 5 file dialog, 6 palette.
+
+The first control, of type 1, is not one: it holds the properties and the events
+of the form itself, among them its name.
+
+** Control
+
+| Type     | Contents                                                         |
+|----------+------------------------------------------------------------------|
+| octet    | version: 11 or 12                                                |
+| text     | name of the ActiveX type; in version 11 only                     |
+| 4 octets | type                                                             |
+| 4 octets | identifier in the form                                           |
+| flag     | has images; if so an image list follows                          |
+| flag     | is an ActiveX control; in version 12 only                        |
+| 2 octets | number of properties                                             |
+|          | the properties                                                   |
+
+The types: 2 label, 3 text button, 4 graphic button, 5 frame, 6 text box, 7 check
+box, 8 option button, 9 combo box, 10 list box, 11 scroll bar, 12 slider,
+13 picture box, 14 tab strip, 15 calendar, 16 tree, 17 rectangle, 18 progress
+bar, 19 spin button, 20 hyperlink, 21 angle slider, 22 block view, 23 slide view,
+24 HTML, 25 drawing preview, 26 list view, 27 block list, 28 option list,
+29 ActiveX, 30 drawing list, 31 animation, 32 image combo box, 33 grid,
+34 splitter, 35 hatch, 36 file explorer.
+
+An ActiveX control has: a version (4 octets, 1), its CLSID (16 octets), its
+program identifier and its licence key (texts), and a flag followed, when it is
+set, by the size (4 octets) and the octets of its saved state. In version 11 this
+was stored differently; the reader refuses such a control.
+
+** Property
+
+| Type     | Contents                                                         |
+|----------+------------------------------------------------------------------|
+| octet    | version: 8                                                       |
+| 2 octets | number of the property                                           |
+| 4 octets | type of the value                                                |
+| 4 octets | flags                                                            |
+| flag     | hidden in the Studio                                             |
+|          | the value                                                        |
+
+|       Type | Value                                                            |
+|------------+------------------------------------------------------------------|
+|      -1, 8 | none                                                             |
+|          1 | integer, 4 octets                                                |
+|          2 | text                                                             |
+|          3 | real, 8 octets                                                   |
+|          4 | boolean, 4 octets                                                |
+|          5 | choice, 4 octets                                                 |
+|          6 | event: a text, the name of the function that handles it          |
+|          7 | identifier of a picture, 4 octets                                |
+|          9 | image list, 2 octets                                             |
+|         10 | colour, 4 octets                                                 |
+|         11 | texts: their number (4 octets), then each                        |
+|         12 | integers: the same                                               |
+| 13, 15, 17, 18 | description of an ActiveX member                             |
+|     14, 16 | its name, then such a description; 16 is an event                |
+|         19 | lists of texts: their number, then each as type 11               |
+|         20 | lists of integers: the same                                      |
+
+The descriptions of ActiveX members are skipped, except for the names.
+
+** Images
+
+An image list starts with a version (4 octets, 2 or 3) and a flag that is set when
+there is none after all. Then comes what Windows writes for an image list: a header
+of 28 octets (=IL=, version, number of images, number allocated, growth, width,
+height, background colour, flags, four overlays), a complete =.bmp= file with the
+images side by side, a second one with their masks when flag 1 is set, and 22
+octets for more overlays when flag 1000 (hexadecimal) is set.
+
+A picture is a version (4 octets, 8), an identifier (4 octets), a type (2 octets)
+and, for type 3, an icon, an image list without version nor flag. The types
+1 (bitmap), 2 (metafile) and 4 (enhanced metafile) have instead 18 octets that name
+the kind of object, =lt= and two zeros, a size (4 octets) and the image file.
+
+* The tree
+
+=read-opendcl-project= takes a pathname, =parse-opendcl-project= the octets of a
+file. Both return:
+
+#+begin_src lisp
+(:project :name "Demo" :version 16 :lisp-file nil :protected nil
+          :forms (FORM ...) :pictures (PICTURE ...))
+
+(:form :type :modal :name "Main" :id "..." :parent nil :tab-index -1
+       :properties (("Caption" . "Hello") ("Width" . 346) ...)
+       :events (("Initialize" . "c:Demo/Main#OnInitialize") ...)
+       :controls (CONTROL ...))
+
+(:control :type :text-button :id 2 :name "OkButton"
+          :properties (...) :events (("Clicked" . "c:Demo/Main/OkButton#OnClicked")))
+;; and, when the control has them:
+;;        :image-list IMAGES
+;;        :active-x (:class-id "..." :program-id "..." :state OCTETS)
+
+(:picture :id 100 :type :icon :image-list IMAGES)
+(:picture :id 101 :type :bitmap :data OCTETS)
+
+(:image-list :count 4 :width 16 :height 16 :image BMP-OCTETS :mask BMP-OCTETS)
+#+end_src
+
+Properties and events go by the names the OpenDCL functions use; one without
+a public name is ="#83"=, after its number. An event nobody handles is left out. The
+password is not in the tree: =:protected= says that there is one.
+
+* Errors
+
+A file that cannot be read signals =opendcl-project-error=, with a code, a message
+for the user, and the octet where the reader stopped.
+
+| Code                   | Meaning                                              |
+|------------------------+------------------------------------------------------|
+| =:not-a-project=       | the file does not start as a project does            |
+| =:truncated=           | the file, or a record in it, is cut short            |
+| =:corrupt=             | a checksum, a size or a value cannot be right        |
+| =:unsupported-format=  | another form of project: text, or packed differently |
+| =:unsupported-version= | a record of a version this page does not describe    |

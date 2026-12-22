@@ -12,6 +12,19 @@ opendcl-conformance — scenario corpus, spec chapter, coverage tracker
 See also: opendcl.plan, opendcl-runtime-core.issue,
 opendcl-controls.issue, opendcl-host-pickers.issue.
 
+Facts about upstream (checked 2026-12-22)
+-----------------------------------------
+
+From the reference in the upstream sources
+(https://github.com/opendcl/OpenDCL, `Studio/Localized/ENU/Content/Reference`):
+
+  - 386 functions `dcl-CLASS-NAME` have a page under `Method/`, and about 34
+    `dcl-NAME` one under `Function/`; events are under `Event/`, properties
+    under `Property/`. This is the list for the coverage tracker of item 4:
+    there is no Lisp file under `lsp/` that enumerates them;
+  - the samples are in `Studio/Localized/*/Content/Samples`. They are under the
+    GPL version 2: scenarios here use projects of our own.
+
 Context
 -------
 

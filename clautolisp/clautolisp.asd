@@ -20,6 +20,7 @@
                "clautolisp/autolisp-builtins-core"
                "clautolisp/autolisp-cli"
                "clautolisp/autolisp-dcl"
+               "clautolisp/autolisp-opendcl"
                "clautolisp/autolisp-file-compat"
                "clautolisp/autolisp-init-files"
                "clautolisp/autolisp-debug"
@@ -315,6 +316,23 @@ application for headless interactive/scriptable testing (generalises cador)."
    (:file "autolisp-dcl/source/ncurses-renderer"))
   :in-order-to ((asdf:test-op
                  (asdf:test-op "clautolisp/autolisp-dcl/tests")))
+  :perform (asdf:test-op (op system)
+                         (declare (ignore op system))
+                         :success))
+
+(asdf:defsystem "clautolisp/autolisp-opendcl"
+  :description "OpenDCL for clautolisp: the reader of its project files."
+  :author "Claude"
+  :license "AGPL-3.0"
+  :depends-on ("babel")
+  :serial t
+  :components
+  ((:file "autolisp-opendcl/source/package")
+   (:file "autolisp-opendcl/source/property-names")
+   (:file "autolisp-opendcl/source/inflate")
+   (:file "autolisp-opendcl/source/project-reader"))
+  :in-order-to ((asdf:test-op
+                 (asdf:test-op "clautolisp/autolisp-opendcl/tests")))
   :perform (asdf:test-op (op system)
                          (declare (ignore op system))
                          :success))
@@ -701,6 +719,22 @@ identity / TEMPPREFIX stamping, option value parsers)."
   :perform (asdf:test-op (op system)
                          (declare (ignore op system))
                          (uiop:symbol-call :clautolisp.autolisp-dcl.tests
+                                           :run-all-tests)))
+
+(asdf:defsystem "clautolisp/autolisp-opendcl/tests"
+  :description "Tests for the clautolisp OpenDCL subsystem."
+  :author "Claude"
+  :license "AGPL-3.0"
+  :depends-on ("clautolisp/autolisp-opendcl" "fiveam")
+  :serial t
+  :components
+  ((:file "autolisp-opendcl/tests/package")
+   (:file "autolisp-opendcl/tests/test-harness")
+   (:file "autolisp-opendcl/tests/project-writer")
+   (:file "autolisp-opendcl/tests/project-reader-tests"))
+  :perform (asdf:test-op (op system)
+                         (declare (ignore op system))
+                         (uiop:symbol-call :clautolisp.autolisp-opendcl.tests
                                            :run-all-tests)))
 
 (asdf:defsystem "clautolisp/configuration/tests"
@@ -1241,6 +1275,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
                "clautolisp/cador/tests"
                "clautolisp/cadtui/tests"
                "clautolisp/autolisp-dcl/tests"
+               "clautolisp/autolisp-opendcl/tests"
                "clautolisp/autolisp-builtins-core/tests"
                "clautolisp/autolisp-compiler/tests"
                "clautolisp/configuration/tests"
@@ -1274,6 +1309,8 @@ identity / TEMPPREFIX stamping, option value parsers)."
                            (uiop:symbol-call :clautolisp.cadtui.tests
                                              :run-all-tests)
                            (uiop:symbol-call :clautolisp.autolisp-dcl.tests
+                                             :run-all-tests)
+                           (uiop:symbol-call :clautolisp.autolisp-opendcl.tests
                                              :run-all-tests)
                            (uiop:symbol-call :clautolisp.autolisp-builtins-core.tests
                                              :run-all-tests)

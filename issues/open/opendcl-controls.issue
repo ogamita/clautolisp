@@ -12,6 +12,16 @@ opendcl-controls — full common-control catalogue
 See also: opendcl.plan, opendcl-renderer-scaffold.issue,
 opendcl-runtime-core.issue, opendcl-conformance.issue.
 
+Fact about upstream (checked 2026-12-22)
+----------------------------------------
+
+The functions are named with hyphens and by class of control --
+`dcl-ListBox-AddString`, `dcl-Tree-AddParent`, `dcl-Grid-SetCellText` -- and
+each property has a getter and a setter, `dcl-Control-GetText`,
+`dcl-Control-SetText`. The `dcl_List_*` and `dcl_Tree_*` names below were a
+guess; see opendcl-runtime-core.issue for the source. `dcl-Project-Import`, which
+takes a project in base 64 (what a `.odcl.lsp` file holds), is to be done here too.
+
 Context
 -------
 
