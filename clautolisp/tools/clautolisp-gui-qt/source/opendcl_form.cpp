@@ -1,6 +1,7 @@
 #include "opendcl_form.hpp"
 #include "opendcl_blocks.hpp"
 #include "opendcl_browser.hpp"
+#include "opendcl_drag.hpp"
 #include "opendcl_files.hpp"
 #include "opendcl_choices.hpp"
 #include "opendcl_lists.hpp"
@@ -194,6 +195,7 @@ FormPane::FormPane(long long fid, const OpenDclFormSpec& spec,
       reporter_(reporter) {
     start_ = new QWidget(this);
     start_->hide();
+    dragging_ = new Dragging(this);
     const OpenDclObject& form = spec_.itself;
     resize(qMax(1, static_cast<int>(form.integer("Width", 200))),
            qMax(1, static_cast<int>(form.integer("Height", 100))));
@@ -211,6 +213,7 @@ FormPane::FormPane(long long fid, const OpenDclFormSpec& spec,
             control->y.setSize(size.height(), height(), splitterPosition(false));
         }
         makeWidget(*control);
+        dragging_->watch(*control);
         QWidget* widget = control->widget;
         if (control->spec.type == "SPLITTER") {
             splitters_.push_back(control.get());
@@ -594,6 +597,8 @@ void FormPane::apply(Control& control, const QString& name) {
             widget->setFocusPolicy(spec.flag("IsTabStop", true)
                                        ? Qt::StrongFocus : Qt::ClickFocus);
         }
+    } else if (key == "dragndropallowdrop") {
+        dragging_->apply(control);
     } else if (key.startsWith("font")) {
         applyFont(control);
     } else if (key == "forecolor" || key == "backcolor") {

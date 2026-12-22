@@ -65,6 +65,10 @@ public:
     // Where the image and the text of ITEM are in the viewport; its button.
     QRect labelRect(const QTreeWidgetItem* item) const;
     QRect buttonRect(const QTreeWidgetItem* item) const;
+    // The item at the height of AT.
+    TreeItem* rowAt(QPoint at) const;
+    // The button of the mouse was for dragging, not for a click.
+    void forgetPress() { pressed_ = false; }
     // For what draws the items.
     bool hasImages() const { return !images_.isEmpty(); }
     QPixmap pixmapOf(const TreeItem& item) const;
@@ -101,7 +105,6 @@ private:
     QPointer<QLineEdit> editor_;
     long long edited_ = 0;
 
-    TreeItem* rowAt(QPoint at) const;
     void applyChange(const SexpList& change);
     void forget(QTreeWidgetItem* item);
     void scrollItem(TreeItem* item, bool top);

@@ -173,6 +173,24 @@ of scenes, or =nil= for those without a picture. The IMAGE of a row is an index 
 ARGUMENTS are those OpenDCL gives the handler, in their order. The renderer sends
 only the events the project names a handler for.
 
+What the user drags and drops has these events:
+
+- =DragnDropBegin ()=, a request: 0 refuses, 1, 2 or 4 allows only that, as below;
+- =DragOverFromControl (SOURCE-FID SOURCE-CID PLACE)=, a request: 0 refuses, 1 copies,
+  2 moves, 4 links;
+- =DragnDropFromControl (SOURCE-FID SOURCE-CID PLACE)=: a request for a tree, where -1
+  asks for what is done without a handler;
+- =DragnDropFromOther (PLACE)=.
+
+PLACE is =(X Y)=, in pixels of the control, or for a tree the number of an item, 0 for none.
+Two more are of the wire only, and sent without a handler:
+
+- =Dropped (WHERE TEXT ITEMS MOVE)=: the user drops TEXT on a list box, a list view or a
+  tree that has no handler for it. WHERE is the row before which it goes, or the item under
+  which it goes. ITEMS are the rows, or the item, it comes from when they are of the same
+  control, =nil= otherwise. MOVE is true when they must go from there.
+- =Taken (ITEMS)=: these rows, or this item, were moved to another control.
+
 A renderer that only knows DCL says nothing when it starts. clautolisp must
 therefore not wait for =:opendcl-hello= without a limit of time, which
 =wire-greet-renderer= takes as =:limit=, in seconds.

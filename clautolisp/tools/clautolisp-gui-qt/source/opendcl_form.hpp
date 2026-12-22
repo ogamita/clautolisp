@@ -26,6 +26,8 @@ class QValidator;
 
 namespace clautolisp {
 
+class Dragging;
+
 class FormReporter {
 public:
     virtual ~FormReporter() = default;
@@ -95,6 +97,7 @@ struct Control {
 
 class FormPane : public QWidget {
     Q_OBJECT
+    friend class Dragging;
 public:
     FormPane(long long fid, const OpenDclFormSpec& spec,
              const OpenDclPictures& pictures, FormReporter& reporter,
@@ -145,6 +148,7 @@ private:
     std::vector<Control*> splitters_;   // those of controls_ that are one
     QVector<FormPane*> pages_;
     QTabWidget* tabs_ = nullptr;
+    Dragging* dragging_;
     QTimer* timer_ = nullptr;           // of dcl-Form-StartTimer
     bool quiet_ = true;                 // changes come from the program
     bool reportPending_ = false;

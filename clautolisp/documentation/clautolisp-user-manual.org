@@ -2053,7 +2053,8 @@ changed.
   lists; ~Clicked~, ~DblClicked~, ~RightClick~, ~MouseDown~, ~MouseUp~ and ~MouseMove~
   for block views; those of a list view, without the
   column, for block lists; ~NavigationComplete~ and ~DocumentComplete~ of pages;
-  ~SelChanged~, ~TypeChanged~ and ~FolderChanged~ of file explorers; ~Initialize~,
+  ~SelChanged~, ~TypeChanged~ and ~FolderChanged~ of file explorers; those of drag and
+  drop, below; ~Initialize~,
   ~CancelClose~, ~Ok~, ~Cancel~, ~Close~, ~Size~, ~Move~, ~Timer~ and ~Help~ (F1) of
   the forms, and ~MouseEntered~ and ~MouseMovedOff~ of those that are not modal.
 - ~EventInvoke~ :: when it is 1, in a form that is not modal, the handlers are called once
@@ -2147,6 +2148,21 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
   of Qt, not that of the system, and *has no read-only check box*. ~MultipleSelection~,
   ~FileMustExist~ and ~CreationPrompt~ count only for a file to open, ~OverWritePrompt~
   only for one to save.
+- Drag and drop :: ~DragnDropAllowBegin~ lets the user drag from a control,
+  ~DragnDropAllowDrop~ drop on it. The events are ~DragnDropBegin~, ~DragOverFromControl~,
+  ~DragnDropFromControl~ and ~DragnDropFromOther~ (from another program). Without a
+  handler for what is dropped, text goes into text boxes, list boxes, list views and
+  trees, where the user drops it; the ~Ctrl~ key copies, otherwise what was dragged is
+  removed from the control it comes from. The user can so put the items of a list or of a
+  tree in another order. Where the documentation of OpenDCL and its code differ, clautolisp
+  follows the code:
+  - when ~DragOverFromControl~ returns ~nil~, the user cannot drop there, except on a tree;
+  - *what was moved is removed even when a handler takes what is dropped*; that of a tree
+    can return ~-1~, and then clautolisp does what it does without a handler;
+  - the data of the items (~ItemData~) does not go with them;
+  - of several files dropped on a list view, only the first one is added.
+  ~DragnDropToAutoCAD~ is never called: the forms are in a program that has no drawing.
+  Nothing can be dropped on block lists and drawing lists.
 - Hatch patterns :: ~dcl-Hatch-SetPattern~ and ~dcl-Hatch-Clear~. The pattern is sought in
   ~NAME.pat~, then in ~acad.pat~ or BricsCAD's ~default.pat~ (~acadiso.pat~ or ~iso.pat~
   when ~MEASUREMENT~ is 1): *put the folder of these files of your CAD on the support

@@ -46,6 +46,8 @@ add_executable(clautolisp-gui-qt
   source/opendcl_browser.cpp
   source/opendcl_browser.hpp
   source/avi.cpp
+  source/opendcl_drag.cpp
+  source/opendcl_drag.hpp
   source/opendcl_files.cpp
   source/opendcl_files.hpp
   source/avi.hpp
