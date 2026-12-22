@@ -401,6 +401,18 @@ Sexp FormPane::call(long long cid, const QString& function,
         return callValueControl(*control, function.section('-', 1).toLower(),
                                 arguments);
     }
+    if (control && control->spec.type == "CALENDAR") {
+        return callCalendar(*control, function.section('-', 1).toLower(),
+                            arguments);
+    }
+    if (control && control->spec.type == "OPTION-LIST") {
+        return callOptionList(*control, function.section('-', 1).toLower(),
+                              arguments);
+    }
+    if (control && control->spec.type == "TAB-STRIP") {
+        return callTabStrip(*control, function.section('-', 1).toLower(),
+                            arguments);
+    }
     QAbstractItemView* view = control ? listOf(control->widget) : nullptr;
     if (!view) throw std::invalid_argument("no such function");
     QString name = function.section('-', 1).toLower();

@@ -2035,7 +2035,7 @@ changed.
 - Controls: labels, text buttons, text boxes, check boxes, option buttons, frames,
   tab strips, combo boxes (with images too), list boxes, list views, grids, trees,
   graphic buttons, picture boxes, splitters, rectangles, sliders, scroll bars, spin
-  buttons, angle sliders, progress bars and hyperlinks. *The others are drawn as a grey
+  buttons, angle sliders, progress bars, hyperlinks, calendars and option lists. *The others are drawn as a grey
   box with the name of their type*, and do nothing. Windows metafiles are not shown.
 - Events: ~Clicked~, ~EditChanged~, ~MaxText~, ~ReturnPressed~, ~SetFocus~,
   ~KillFocus~, ~Changed~ (tab strip), ~SelChanged~, ~DropDown~ (combo box),
@@ -2045,7 +2045,8 @@ changed.
   ~MouseDown~, ~MouseUp~, ~ColumnClick~, ~BeginLabelEdit~, ~EndLabelEdit~ and ~RightDblClick~; for grids
   the same and ~ButtonClicked~; for trees ~ItemExpanding~, ~ItemExpanded~,
   ~DeleteItem~, those of the labels, of the keys and of the clicks; ~Scroll~,
-  ~Scrolled~, ~ReleasedCapture~ and ~Changed~ of the controls with a value; ~Initialize~,
+  ~Scrolled~, ~ReleasedCapture~ and ~Changed~ of the controls with a value;
+  ~SelChanging~ (tab strip); ~SelChanged~ and ~Select~ (calendar); ~Initialize~,
   ~CancelClose~, ~Ok~, ~Cancel~, ~Close~, ~Size~, ~Move~ and ~Help~ (F1) of the
   forms. ~EventInvoke~ is ignored.
 
@@ -2075,6 +2076,11 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
 - Trees :: all the functions ~dcl-Tree-...~. The items go when the form is closed,
   without ~DeleteItem~. A handler of ~ItemExpanding~ can fill the item: it opens
   afterwards.
+- Calendars :: all the functions ~dcl-Calendar-...~. A date is a list, ~(2026 12 22)~.
+- Option lists :: all the functions ~dcl-OptionList-...~. The buttons are all enabled
+  again when their captions change.
+- Tab strips :: all the functions ~dcl-TabStrip-...~. The tabs are always in one row,
+  whatever ~MultiRow~ says, and ~TabStyle~ is ignored.
 - Progress bars :: ~dcl-ProgressBar-Reset~, and ~dcl-ProgressBar-SetPos~, which OpenDCL
   has but does not document: it moves the bar and leaves the property ~Value~ alone.
   Otherwise set ~Value~.
@@ -2123,7 +2129,13 @@ nothing under it; ~dcl-Tree-SelectSetFirstVisible~ scrolls but selects nothing;
 functions that select, open or delete items of a tree call its handlers (~ItemExpanding~
 only the first time an item opens); ~Clicked~ comes before ~SelChanged~; a tree that gets
 the focus selects its first item; ~Changed~ of a spin button is also called at the end of
-its range, where the value stays. One difference: ~PaintPicture~ with a
+its range, where the value stays; a calendar does not call the handler of ~GetDayState~,
+and lets the user select up to 7 days in a row as soon as ~MaxSelectCount~ is more than
+1; ~GetCurSel~ and ~SetCurSel~ of such a calendar return ~nil~, as ~GetSelRangeStart~ and
+the like do for one where only one day can be selected; ~dcl-OptionList-SetCurSel~ always
+returns ~T~; ~dcl-TabStrip-SetCurSel~, ~HideTab~ and ~ShowTab~ call the handler of
+~Changed~ when they change the tab, the first one always, and the last two always return
+~T~. One difference: ~PaintPicture~ with a
 mask draws a bitmap as documented, where OpenDCL draws nothing.
 
 The old spelling with underscores, ~dcl_Form_Show~, works too. A form or a

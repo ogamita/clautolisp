@@ -1,5 +1,6 @@
 #include "player.hpp"
 #include "opendcl_grid.hpp"
+#include "opendcl_choices.hpp"
 #include "opendcl_lists.hpp"
 #include "opendcl_pictures.hpp"
 #include "opendcl_table.hpp"
@@ -127,7 +128,7 @@ bool Player::perform(const SexpList& action) {
     static const std::set<std::string> known = {
         "CLICK", "TYPE", "KEY", "TAB", "RESIZE", "CLOSE", "GRAB", "SELECT",
         "DROP", "DOUBLE-CLICK", "RIGHT-CLICK", "DRAG", "PIXELS",
-        "CELL", "HEADER", "CHOOSE", "ITEM"};
+        "CELL", "HEADER", "CHOOSE", "ITEM", "DAY"};
     const std::string& what = action[0].asKeyword();
     if (what == "QUIT") {
         QApplication::exit(0);
@@ -189,8 +190,9 @@ bool Player::perform(const SexpList& action) {
         name->setText(decodeText(action[3]));
         return QMetaObject::invokeMethod(dialog, "accept");
     }
+    auto* options = dynamic_cast<OptionList*>(widget);
     if (what == "CLICK" && action.size() == 5) {
-        clickAt(widget, QPoint(static_cast<int>(action[3].asInt()),
+        clickAt(options ? options->viewport() : widget, QPoint(static_cast<int>(action[3].asInt()),
                                static_cast<int>(action[4].asInt())),
                 {}, QEvent::MouseButtonPress, Qt::LeftButton);
         return true;
@@ -233,6 +235,13 @@ bool Player::perform(const SexpList& action) {
         writeMessage(std::cout, Sexp::makeList(std::move(colors)));
         return true;
     }
+    if (what == "DOUBLE-CLICK" && options) {
+        if (options->current() < 0) return false;
+        clickAt(options->viewport(),
+                options->visualItemRect(options->item(options->current())).center(),
+                {}, QEvent::MouseButtonDblClick);
+        return true;
+    }
     if (what == "DOUBLE-CLICK" && !box) {
         clickAt(widget, widget->rect().center(), {},
                 QEvent::MouseButtonDblClick);
@@ -257,19 +266,33 @@ bool Player::perform(const SexpList& action) {
             return true;
         }
         auto* list = qobject_cast<QListWidget*>(listOf(widget));
+        if (!list) list = dynamic_cast<OptionList*>(widget);
         QListWidgetItem* item = list ? list->item(index) : nullptr;
         if (!item) return false;
         list->scrollToItem(item);
-        if (box) box->setFocus();
+        if (!combo) list->setFocus();
         clickAt(list->viewport(), list->visualItemRect(item).center(),
                 action.size() > 4 && isTrue(action[4]) ? Qt::ControlModifier
                                                        : Qt::NoModifier);
         return true;
     }
+    if (what == "DAY") {
+        auto* calendar = dynamic_cast<Calendar*>(widget);
+        const SexpList& day = action[3].asList();
+        if (!calendar || day.size() != 3) return false;
+        QRect place = calendar->dayRect(QDate(static_cast<int>(day[0].asInt()),
+                                              static_cast<int>(day[1].asInt()),
+                                              static_cast<int>(day[2].asInt())));
+        if (place.isEmpty()) return false;
+        clickAt(calendar, place.center(),
+                action.size() > 4 && isTrue(action[4]) ? Qt::ShiftModifier
+                                                       : Qt::NoModifier);
+        return true;
+    }
     if (what == "TAB") {
-        auto* tabs = qobject_cast<QTabWidget*>(widget);
+        auto* tabs = dynamic_cast<TabStrip*>(widget);
         if (!tabs) return false;
-        tabs->setCurrentIndex(static_cast<int>(action[3].asInt()));
+        tabs->choose(static_cast<int>(action[3].asInt()));
         return true;
     }
     auto* list = dynamic_cast<ListView*>(widget);

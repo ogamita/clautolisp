@@ -200,7 +200,11 @@ LoadPictureFile, which gets the full name of the file; for a list view,
 GetColumnWidth, CalcColumnWidth, HitPointTest, StartLabelEdit, CancelLabelEdit and
 Arrange; for a grid, GetColumnWidth, CalcColumnWidth, HitPointTest, StartCellEdit and
 CancelCellEdit; for a tree, GetFirstVisibleItem, GetVisibleCount, StartLabelEdit and
-CancelLabelEdit; for a progress bar, Reset (the time it estimates begins now) and SetPos.
+CancelLabelEdit; for a progress bar, Reset (the time it estimates begins now) and SetPos; for a calendar, all its functions, where a date is =(YEAR MONTH DAY)=; for
+an option list, GetTopIndex, SetTopIndex and SetButtonEnabled; for a tab strip,
+GetControlArea, GetCurSel, GetRowCount, SetCurSel, ShowTab and HideTab. The last two return
+the tab that has become current, -1 for none, or =nil= when it is the same as before.
+The renderer sends no Changed for these three: clautolisp calls the handler.
 ="Fonts"=,
 with CID 0, is not a function of OpenDCL: the names of the fonts. The others,
 such as ListBox-AddString, act on the items or on what is selected: clautolisp works

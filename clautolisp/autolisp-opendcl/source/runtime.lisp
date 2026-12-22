@@ -642,7 +642,9 @@ is active."
              ;; the items before what is selected among them
              (dolist (name '("Picture" "List" "ItemImages" "ItemData" "Rows"
                              "Columns" "Changes" "Cells" "CurrentCell" "Selection"
-                             "SelectionMark" "Text" "Value"))
+                             "SelectionMark" "Text" "Value"
+                             "TabCaptionList" "ButtonCaptionList"
+                             "ButtonToolTipList" "CurrentSelection"))
                (when (member name names :test #'string=)
                  (send-property control name))))))
 
@@ -894,7 +896,32 @@ be."
     ("Tree-GetItemText" . "Tree-GetItemLabel")
     ("Tree-GetParent" . "Tree-GetParentItem")
     ("Tree-InsertAfter" . "Tree-AddSibling")
-    ("Tree-SetItemText" . "Tree-SetItemLabel"))
+    ("Tree-SetItemText" . "Tree-SetItemLabel")
+    ("Month-GetCurSel" . "Calendar-GetCurSel")
+    ("Month-GetMonthRangeEnd" . "Calendar-GetMonthRangeEnd")
+    ("Month-GetMonthRangeStart" . "Calendar-GetMonthRangeStart")
+    ("Month-GetRangeEnd" . "Calendar-GetRangeEnd")
+    ("Month-GetRangeStart" . "Calendar-GetRangeStart")
+    ("Month-GetSelRangeEnd" . "Calendar-GetSelRangeEnd")
+    ("Month-GetSelRangeStart" . "Calendar-GetSelRangeStart")
+    ("Month-GetToday" . "Calendar-GetToday")
+    ("Month-SetCurSel" . "Calendar-SetCurSel")
+    ("Month-SetRange" . "Calendar-SetRange")
+    ("Month-SetSelRange" . "Calendar-SetSelRange")
+    ("OptionList-AddList" . "OptionList-AddButton")
+    ("OptionList-AddString" . "OptionList-AddButton")
+    ("OptionList-DeleteString" . "OptionList-DeleteButton")
+    ("OptionList-GetText" . "OptionList-GetButtonCaption")
+    ("OptionList-InsertString" . "OptionList-InsertButton")
+    ("OptionList-SetEnabled" . "OptionList-SetButtonEnabled")
+    ("OptionList-SetTttTitle" . "OptionList-SetButtonTooltip")
+    ("Tab-GetControlArea" . "TabStrip-GetControlArea")
+    ("Tab-GetCurSel" . "TabStrip-GetCurSel")
+    ("Tab-GetRowCount" . "TabStrip-GetRowCount")
+    ("Tab-HideTab" . "TabStrip-HideTab")
+    ("Tab-SetCurSel" . "TabStrip-SetCurSel")
+    ("Tab-ShowTab" . "TabStrip-ShowTab")
+    ("Tab-SetTabText" . "TabStrip-SetTabCaption"))
   "Another name of a function -> its name.")
 
 (defun set-opendcl-function (name body)
