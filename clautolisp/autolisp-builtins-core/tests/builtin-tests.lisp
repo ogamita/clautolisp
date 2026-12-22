@@ -5636,7 +5636,6 @@ code that wraps them in IF / WHEN keeps the falsy branch."
   (dolist (form '("(vle-entmod nil)"
                   "(vle-dictionary-list)"
                   "(vle-tblsearch \"LAYER\" \"X\")"
-                  "(vle-table-list \"LAYER\")"
                   "(vle-is-curve 'foo)"
                   "(vle-ename-valid 'foo)"
                   "(vle-curve-getperimeter 'foo)"
@@ -6675,8 +6674,7 @@ representative call (complete-unit-tests.issue coverage backfill)."
                   "(vle-hidepromptmenu)"
                   "(vle-showpromptmenu)"
                   "(vle-nth<x>)"
-                  "(vle-safearray->list nil)"
-                  "(vle-table-list-all nil)"))
+                  "(vle-safearray->list nil)"))
     (is (null (run-autolisp-string form :setup-fn #'install-core-into))
         "~A should return nil under the stub impl" form)))
 

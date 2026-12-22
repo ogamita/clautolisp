@@ -92,6 +92,7 @@
                 #:host-tblsearch
                 #:host-tblnext
                 #:host-tblobjname
+                #:host-table-entries
                 #:host-namedobjdict
                 #:host-dictsearch
                 #:host-dictnext

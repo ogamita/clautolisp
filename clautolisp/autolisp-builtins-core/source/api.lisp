@@ -12143,11 +12143,28 @@ into the argv list uiop:run-program wants."
          (cut (position-if (lambda (c) (or (char= c #\/) (and windows (char= c #\\))))
                            s :from-end t)))
     (make-autolisp-string (if cut (subseq s (1+ cut)) s))))
-;;; STUB: VLE-TABLE-LIST — needs CAD symbol-table store.
-(defun builtin-vle-table-list (name) (declare (ignore name)) nil)
-;;; STUB: VLE-TABLE-LIST-ALL — needs CAD symbol-table store.
-(defun builtin-vle-table-list-all (name) (declare (ignore name)) nil)
-;;; STUB: VLE-TBLSEARCH — needs CAD symbol-table store.
+(defun builtin-vle-table-list (tablename as-names)
+  "(vle-table-list TABLENAME ASNAMES) scans the TABLENAME symbol table and
+returns a list of its entries, EXCLUDING anonymous ones; the entry NAME
+strings when ASNAMES is non-nil, otherwise the entry ENAMEs. BricsCAD VLE
+Library Function (Vendor: BricsCAD V26 DevRef vle-table-list.htm)."
+  (host-table-entries (current-evaluation-host)
+                      (require-symbol-table-name tablename "VLE-TABLE-LIST")
+                      :include-anonymous nil
+                      :as-names (autolisp-true-p as-names)))
+
+(defun builtin-vle-table-list-all (tablename as-names)
+  "(vle-table-list-all TABLENAME ASNAMES) is VLE-TABLE-LIST but INCLUDING
+anonymous entries (e.g. \"*Model_Space\"). BricsCAD VLE Library Function
+(Vendor: BricsCAD V26 DevRef vle-table-list-all.htm)."
+  (host-table-entries (current-evaluation-host)
+                      (require-symbol-table-name tablename "VLE-TABLE-LIST-ALL")
+                      :include-anonymous t
+                      :as-names (autolisp-true-p as-names)))
+
+;;; STUB: VLE-TBLSEARCH — return value is "Vendor-defined" in the spec (no
+;;; example); its exact shape (record list? ename? T/nil?) is unpinned,
+;;; unlike its VLE-TABLE-LIST* siblings. deferred-stubbed-functions.
 (defun builtin-vle-tblsearch (table-name entry &optional setnext) (declare (ignore table-name entry setnext)) nil)
 
 ;;; --- end M3d ------------------------------------------------------

@@ -178,6 +178,8 @@ when the file cannot be read."))
 (defgeneric host-tblsearch  (host kind name)          (:documentation "Look up a table-record by KIND and NAME."))
 (defgeneric host-tblnext    (host kind &key rewind)   (:documentation "Walk the named symbol table; REWIND restarts."))
 (defgeneric host-tblobjname (host kind name)          (:documentation "Return the ENAME of the table-record with KIND/NAME."))
+(defgeneric host-table-entries (host kind &key include-anonymous as-names)
+  (:documentation "Return a list of the entries of the KIND symbol table (KIND one of the nine table names). AS-NAMES true yields the entry NAME strings, otherwise their ENAMEs. Anonymous entries (name starting with #\\*) are excluded unless INCLUDE-ANONYMOUS is true. Cursor-free: does not disturb HOST-TBLNEXT's walk position. A host with no symbol-table store returns NIL. Backs the BricsCAD VLE-TABLE-LIST / VLE-TABLE-LIST-ALL extensions."))
 
 ;; Named-object dictionaries
 (defgeneric host-namedobjdict (host)                  (:documentation "Return the ENAME of the root named-object dictionary."))
@@ -341,6 +343,9 @@ when the file cannot be read."))
 (defmethod host-tblsearch  ((host host) kind name)        (declare (ignore kind name)) (signal-host-not-supported host 'tblsearch))
 (defmethod host-tblnext    ((host host) kind &key rewind) (declare (ignore kind rewind)) (signal-host-not-supported host 'tblnext))
 (defmethod host-tblobjname ((host host) kind name)        (declare (ignore kind name)) (signal-host-not-supported host 'tblobjname))
+;; Enumeration, not a lookup: a host with no symbol-table store simply
+;; has no entries to list, so NIL (empty) rather than not-supported.
+(defmethod host-table-entries ((host host) kind &key include-anonymous as-names) (declare (ignore kind include-anonymous as-names)) nil)
 (defmethod host-namedobjdict ((host host))                (signal-host-not-supported host 'namedobjdict))
 (defmethod host-dictsearch   ((host host) dict name &key next-after) (declare (ignore dict name next-after)) (signal-host-not-supported host 'dictsearch))
 (defmethod host-dictnext     ((host host) dict &key rewind) (declare (ignore dict rewind)) (signal-host-not-supported host 'dictnext))

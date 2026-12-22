@@ -53,6 +53,7 @@
    #:host-tblsearch
    #:host-tblnext
    #:host-tblobjname
+   #:host-table-entries
    ;; --- Dictionaries ---------------------------------------------
    #:host-namedobjdict
    #:host-dictsearch

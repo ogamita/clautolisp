@@ -4029,6 +4029,17 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.214: VLE-TABLE-LIST / VLE-TABLE-LIST-ALL list symbol tables
+The BricsCAD extensions =(vle-table-list TABLE asNames)= and
+=(vle-table-list-all TABLE asNames)= now return the table's entries -- the
+entry name strings when =asNames= is non-nil, otherwise the entry enames --
+for any of the nine symbol tables (LAYER, LTYPE, STYLE, VIEW, UCS, VPORT,
+DIMSTYLE, APPID, BLOCK), instead of the former no-op nil; =vle-table-list=
+drops anonymous (leading =*=) entries, =vle-table-list-all= keeps them. They
+remain BricsCAD-only (a portability warning fires under other dialects).
+=vle-tblsearch= stays a nil stub (its return is undocumented upstream). See
+=autolisp-spec= VLE-TABLE-LIST.
+
 * clautolisp 2.5.213: colour / char system variables present their string surface
 =(getvar "CECOLOR")= and =(getvar "INTERFERECOLOR")= now return the documented
 colour string ("BYLAYER", "BYBLOCK" or a number) and =(setvar "CECOLOR" "BYLAYER")=

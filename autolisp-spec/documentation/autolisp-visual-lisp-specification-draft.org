@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.24
+#+VERSION: 0.14.25
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.24*.
+The current document version is *0.14.25*.
 
 Any modification of this document must increment its version number.
 
@@ -82783,6 +82783,14 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - [vle-tblsearch (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/OptimisedCodePatterns.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
+*** clautolisp
+clautolisp implementation status -- not part of the normative
+specification above. Still a registered no-op stub (returns nil): unlike
+its VLE-TABLE-LIST / VLE-TABLE-LIST-ALL siblings (implemented in 2.5.214),
+this function's return value is "Vendor-defined" in the catalogue with no
+example, so its exact shape (a record list? an ename? T/nil?) is unpinned
+and clautolisp does not guess it (deferred-stubbed-functions).
+
 #+LATEX: \newpage
 
 ** Function Entry: VLE-DICTSEARCH
@@ -90128,6 +90136,16 @@ see function (vle-table-list-all-all)
 - [vle-table-list (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vle-table-list.htm)
 - Status: documented (Phase 3 follow-up: body filled from the BricsCAD V26 per-symbol page on 2026-04-26).
 
+*** clautolisp
+clautolisp implementation status -- not part of the normative
+specification above. Implemented since clautolisp 2.5.214 over the
+symbol-table store (the same store ~tblsearch~ / ~tblnext~ read): returns
+the entry NAME strings when ~asNames~ is non-nil, otherwise the entry
+ENAMEs, excluding anonymous (leading ~*~) entries, for each of the nine
+supported tables. Entries come back name-sorted (the order is
+vendor-defined; the sort is clautolisp's, matching ~tblnext~). See
+VLE-TABLE-LIST-ALL for the anonymous-inclusive variant.
+
 #+LATEX: \newpage
 
 ** Function Entry: VLE-TABLE-LIST-ALL
@@ -90177,6 +90195,12 @@ see function (vle-table-list-all-all)
 *** Source Notes
 - [vle-table-list-all (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vle-table-list-all.htm)
 - Status: documented (Phase 3 follow-up: body filled from the BricsCAD V26 per-symbol page on 2026-04-26).
+
+*** clautolisp
+clautolisp implementation status -- not part of the normative
+specification above. Implemented since clautolisp 2.5.214: identical to
+VLE-TABLE-LIST but INCLUDING anonymous (leading ~*~) entries -- e.g. the
+~*Model_Space~ / ~*Paper_Space~ block records of the BLOCK table.
 
 #+LATEX: \newpage
 

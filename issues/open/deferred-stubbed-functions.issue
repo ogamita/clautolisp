@@ -159,9 +159,12 @@ phases 8-16 for the per-surface schedule.
     in MockHost.
 
   * Symbol-table family (3): VLE-TABLE-LIST, VLE-TABLE-LIST-ALL,
-    VLE-TBLSEARCH. Real once MockHost stores the symbol tables
-    (LAYER / LTYPE / TEXTSTYLE / VPORT / VIEW / DIMSTYLE / UCS /
-    APPID / BLOCK).
+    VLE-TBLSEARCH. The symbol-table store landed in cador, so
+    VLE-TABLE-LIST / VLE-TABLE-LIST-ALL are now implemented (2.5.214 --
+    see the Resolved tail). VLE-TBLSEARCH alone stays stubbed: its
+    return value is "Vendor-defined" with no example in the catalogue,
+    so its shape (record list? ename? T/nil?) is unpinned and is not
+    guessed.
 
   * Selection / pickset / collection (3): VLE-COLLECTION->LIST,
     VLE-SELECTIONSET->LIST, VLE-SAFEARRAY->LIST. Real once
@@ -306,4 +309,48 @@ Upgrade paths, lightest -> heaviest:
 
 == Resolved ==
 
-(none yet)
+*** VLE-TABLE-LIST / VLE-TABLE-LIST-ALL (clautolisp 2.5.214)
+
+Promoted from register-and-stub to real implementations. The symbol-table
+store needed by this family already exists in cador (it backs
+~tblsearch~ / ~tblnext~ / ~tblobjname~ and, since 2.5.212, ~entmake~ of
+table records), so no new host state was required -- only a cursor-free
+way to enumerate a table.
+
+- New host-protocol generic ~host-table-entries (host kind &key
+  include-anonymous as-names)~ (autolisp-host/source/protocol.lisp): base
+  method returns NIL (a host with no table store simply lists nothing --
+  an enumeration, not a lookup, so not ~signal-host-not-supported~ like
+  the ~tbl*~ lookups). cador implements it (cador/source/table-api.lisp)
+  by snapshotting ~cador-table~ for the kind -- NOT the ~tblnext~ cursor,
+  so a VLE-TABLE-LIST call does not disturb an in-progress ~tblnext~ walk
+  -- name-sorted like ~tblnext~, dropping anonymous (leading ~*~) entries
+  unless ~include-anonymous~, each entry a NAME string or (as-names nil)
+  an ENAME resolved exactly as ~tblobjname~ (a BLOCK answers its block
+  entity).
+- ~builtin-vle-table-list~ / ~-all~ (autolisp-builtins-core/source/api.lisp)
+  gained their real arity-2 bodies ~(tablename asNames)~, validating the
+  table name via ~require-symbol-table-name~ and delegating to
+  ~host-table-entries~. Contract + examples: autolisp-spec VLE-TABLE-LIST
+  / VLE-TABLE-LIST-ALL (fully documented, unlike VLE-TBLSEARCH).
+- They remain BricsCAD-only: the vendor-operator portability warning still
+  fires under non-owner dialects (owner from operator-availability).
+
+The import that made it work: ~host-table-entries~ had to be added to
+BOTH the autolisp-builtins-core AND the cador package ~:import-from~
+lists -- without the cador import the ~defmethod~ landed on a
+cador-local generic instead of the host-protocol one, and the builtin
+saw only the nil base method (caught by the end-to-end test).
+
+Tests: cador command-tests.lisp -- four host-method tests
+(names exclude anonymous + sorted, list-all includes anonymous, enames
+resolve, an untouched table lists nothing we made) plus an end-to-end
+~builtin-vle-table-list~ test over a cador host bound as
+~*default-runtime-host*~. builtins-core: the two functions left the
+stub-returns-nil lists (still assert they bind to a SUBR). Both suites
+green (cador 116121/0, builtins-core 5436/0).
+
+Docs: autolisp-spec ~*** clautolisp~ notes on all three (doc 0.14.25);
+RELEASE_NOTES 2.5.214. STUB markers removed from the two promoted
+functions (replaced by docstrings); VLE-TBLSEARCH keeps a STUB marker
+noting its return is vendor-undocumented. Both version stamps -> 2.5.214.

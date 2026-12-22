@@ -113,3 +113,30 @@ result is EQ to any other ename for the same record. (ename-eq-identity)"
          (if (eq kind :block-record)
              (handle->ename host (%block-entity-handle host record))
              (table-record->ename host record)))))
+
+(defmethod host-table-entries ((host cador) kind &key include-anonymous as-names)
+  ;; Cursor-free enumeration (does NOT touch cador-tblnext-iterators): a
+  ;; snapshot of the table's records, name-sorted like HOST-TBLNEXT, with
+  ;; anonymous (#\* leading) entries dropped unless INCLUDE-ANONYMOUS. Each
+  ;; entry is its NAME string (AS-NAMES) or its ENAME, resolved exactly as
+  ;; HOST-TBLOBJNAME would (a BLOCK entry answers its block entity).
+  (let* ((k (resolve-table-kind kind 'vle-table-list))
+         (records '()))
+    (maphash (lambda (name record)
+               (declare (ignore name))
+               (push record records))
+             (cador-table host k))
+    (setf records (sort records
+                        (lambda (a b)
+                          (string< (symbol-table-record-name a)
+                                   (symbol-table-record-name b)))))
+    (loop for record in records
+          for name = (symbol-table-record-name record)
+          unless (and (not include-anonymous)
+                      (plusp (length name))
+                      (char= #\* (char name 0)))
+            collect (if as-names
+                        (clautolisp.autolisp-runtime:make-autolisp-string name)
+                        (if (eq k :block-record)
+                            (handle->ename host (%block-entity-handle host record))
+                            (table-record->ename host record))))))

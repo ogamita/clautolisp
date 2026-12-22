@@ -3531,3 +3531,70 @@ xref tests to attach."
       (let ((view (clautolisp.autolisp-host:host-entget mock e)))
         (is (cl:equalp "WALLS" (%al-string-value (cl:cdr (cl:assoc 8 view)))))))
     (is (not (cl:null (clautolisp.autolisp-host:host-tblsearch mock "LAYER" "WALLS"))))))
+
+;;; --- host-table-entries (backs VLE-TABLE-LIST / VLE-TABLE-LIST-ALL) ---
+
+(defun %cl-names (entries)
+  (cl:mapcar #'%al-string-value entries))
+
+(test table-entries-names-exclude-anonymous-and-are-sorted
+  (let ((mock (make-cador)))
+    (%em-tbl mock "LAYER" "AcDbLayerTableRecord" "ZEBRA")
+    (%em-tbl mock "LAYER" "AcDbLayerTableRecord" "ALPHA")
+    (%em-tbl mock "LAYER" "AcDbLayerTableRecord" "*ANON")
+    (let ((names (%cl-names (clautolisp.autolisp-host:host-table-entries
+                             mock "LAYER" :as-names t))))
+      ;; the two real layers are listed, the anonymous one is not
+      (is (not (cl:null (cl:member "ALPHA" names :test #'cl:string=))))
+      (is (not (cl:null (cl:member "ZEBRA" names :test #'cl:string=))))
+      (is (cl:null (cl:member "*ANON" names :test #'cl:string=)))
+      ;; name-sorted, as HOST-TBLNEXT walks
+      (is (cl:equal names (cl:sort (cl:copy-list names) #'cl:string<))))))
+
+(test table-entries-list-all-includes-anonymous
+  (let ((mock (make-cador)))
+    (%em-tbl mock "LAYER" "AcDbLayerTableRecord" "VISIBLE")
+    (%em-tbl mock "LAYER" "AcDbLayerTableRecord" "*ANON")
+    (let ((all (%cl-names (clautolisp.autolisp-host:host-table-entries
+                           mock "LAYER" :include-anonymous t :as-names t))))
+      (is (not (cl:null (cl:member "VISIBLE" all :test #'cl:string=))))
+      (is (not (cl:null (cl:member "*ANON" all :test #'cl:string=)))))))
+
+(test table-entries-enames-resolve-to-the-records
+  (let ((mock (make-cador)))
+    (%em-tbl mock "STYLE" "AcDbTextStyleTableRecord" "TITLE")
+    (%em-tbl mock "STYLE" "AcDbTextStyleTableRecord" "NOTES")
+    ;; AS-NAMES nil yields ENAMEs; each must entget back to its record name
+    (let* ((enames (clautolisp.autolisp-host:host-table-entries mock "STYLE"))
+           (got (cl:loop for e in enames
+                         for view = (clautolisp.autolisp-host:host-entget mock e)
+                         collect (%view-name view))))
+      (is (not (cl:null (cl:member "TITLE" got :test #'cl:string=))))
+      (is (not (cl:null (cl:member "NOTES" got :test #'cl:string=)))))))
+
+(test table-entries-of-an-untouched-table-has-no-made-entries
+  (let ((mock (make-cador)))
+    ;; UCS gets no records here, so nothing we made is listed
+    (is (cl:null (cl:member "MYUCS"
+                            (%cl-names (clautolisp.autolisp-host:host-table-entries
+                                        mock "UCS" :as-names t))
+                            :test #'cl:string=)))))
+
+(test vle-table-list-builtin-delegates-to-the-host
+  ;; End-to-end: the AutoLISP builtins (arity 2, REQUIRE-SYMBOL-TABLE-NAME,
+  ;; AUTOLISP-TRUE-P) over a cador host bound as the default runtime host.
+  (let ((mock (make-cador)))
+    (%em-tbl mock "LAYER" "AcDbLayerTableRecord" "WALLS")
+    (%em-tbl mock "LAYER" "AcDbLayerTableRecord" "*ANON")
+    (let ((clautolisp.autolisp-runtime:*default-runtime-host* mock))
+      (let ((names (%cl-names
+                    (clautolisp.autolisp-builtins-core::builtin-vle-table-list
+                     (clautolisp.autolisp-runtime:make-autolisp-string "LAYER")
+                     'cl:t)))
+            (all (%cl-names
+                  (clautolisp.autolisp-builtins-core::builtin-vle-table-list-all
+                   (clautolisp.autolisp-runtime:make-autolisp-string "LAYER")
+                   'cl:t))))
+        (is (not (cl:null (cl:member "WALLS" names :test #'cl:string=))))
+        (is (cl:null (cl:member "*ANON" names :test #'cl:string=)))
+        (is (not (cl:null (cl:member "*ANON" all :test #'cl:string=))))))))
