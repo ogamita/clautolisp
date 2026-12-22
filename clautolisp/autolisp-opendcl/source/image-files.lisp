@@ -255,8 +255,19 @@ pixel to the left is. Return the rows without these numbers."
                                           (t corner))))
                                (t (image-error "a PNG with an unknown filter."))))))))))))
 
+(defun png-passes (width height interlacedp)
+  "The images a PNG file is made of, (X Y RIGHT DOWN WIDTH HEIGHT) each: where its first
+pixel goes, how far apart the others are, and its size. An interlaced one has up to 7."
+  (if interlacedp
+      (loop for (x y right down) in '((0 0 8 8) (4 0 8 8) (0 4 4 8) (2 0 4 4)
+                                      (0 2 2 4) (1 0 2 2) (0 1 1 2))
+            when (and (< x width) (< y height))
+              collect (list x y right down
+                            (ceiling (- width x) right) (ceiling (- height y) down)))
+      (list (list 0 0 1 1 width height))))
+
 (defun png-pixels (octets)
-  "The pixels of a PNG file, which must not be interlaced."
+  "The pixels of a PNG file."
   (let* ((chunks (png-chunks octets))
          (header (or (second (assoc "IHDR" chunks :test #'string=))
                      (image-error "a PNG without a header.")))
@@ -271,21 +282,23 @@ pixel to the left is. Return the rows without these numbers."
     (check-size width height)
     (unless (member depth (if (member kind '(0 3)) '(1 2 4 8 16) '(8 16)))
       (image-error "a PNG of ~D bits." depth))
-    (unless (zerop (octets-field octets (+ header 12) 1))
-      (image-error "an interlaced PNG, which clautolisp does not read."))
     (when (and (= kind 3) (null palette))
       (image-error "a PNG without its colours."))
-    (let* ((stride (ceiling (* width channels depth) 8))
-           (packed (make-octet-buffer)))
-      (loop for (type start end) in chunks
-            when (string= type "IDAT") do (put-octets packed (subseq octets start end)))
-      (let ((rows (undo-png-filters
-                   (handler-case (zlib-uncompress (buffer-octets packed) 0
-                                                  (* height (1+ stride)))
-                     (opendcl-project-error () (image-error "a damaged PNG.")))
-                   stride height (max 1 (floor (* channels depth) 8))))
-            (pixels (make-pixels width height))
-            (top (1- (ash 1 (min depth 8)))))
+    (let* ((passes (png-passes width height
+                               (plusp (octets-field octets (+ header 12) 1))))
+           (packed (make-octet-buffer))
+           (pixels (make-pixels width height))
+           (top (1- (ash 1 (min depth 8))))
+           (stride 0) (rows #()))
+      (flet ((stride (width) (ceiling (* width channels depth) 8)))
+        (loop for (type start end) in chunks
+              when (string= type "IDAT") do (put-octets packed (subseq octets start end)))
+        (let ((filtered (handler-case
+                            (zlib-uncompress (buffer-octets packed) 0
+                                             (loop for (nil nil nil nil width height) in passes
+                                                   sum (* height (1+ (stride width)))))
+                          (opendcl-project-error () (image-error "a damaged PNG."))))
+              (start 0))
         (labels ((value (y x channel)   ; of 16 bits, the higher octet
                    (if (< depth 8)
                        (packed-value rows (* y stride) x depth)
@@ -306,15 +319,14 @@ pixel to the left is. Return the rows without these numbers."
                                                           2 t))))
                        0
                        255)))
-          (dotimes (y height pixels)
-            (dotimes (x width)
+          (flet ((put (x y column row)  ; the pixel X Y of the rows
               (ecase kind
                 ((0 4)
                  (let ((grey (floor (* 255 (value y x 0)) top)))
-                   (put-pixel pixels x y grey grey grey
+                   (put-pixel pixels column row grey grey grey
                               (if (= kind 4) (value y x 1) (seen y x)))))
                 ((2 6)
-                 (put-pixel pixels x y (value y x 2) (value y x 1) (value y x 0)
+                 (put-pixel pixels column row (value y x 2) (value y x 1) (value y x 0)
                             (if (= kind 6) (value y x 3) (seen y x))))
                 (3
                  (let* ((index (value y x 0))
@@ -322,11 +334,22 @@ pixel to the left is. Return the rows without these numbers."
                         (alpha (and alphas (+ (second alphas) index))))
                    (unless (<= (+ color 3) (third palette))
                      (image-error "a damaged PNG."))
-                   (put-pixel pixels x y (aref octets (+ color 2)) (aref octets (1+ color))
+                   (put-pixel pixels column row
+                              (aref octets (+ color 2)) (aref octets (1+ color))
                               (aref octets color)
                               (if (and alpha (< alpha (third alphas)))
                                   (aref octets alpha)
-                                  255))))))))))))
+                                  255)))))))
+            (loop for (left up right down width height) in passes
+                  do (setf stride (stride width))
+                     (let ((end (+ start (* height (1+ stride)))))
+                       (setf rows (undo-png-filters (subseq filtered start end) stride height
+                                                    (max 1 (floor (* channels depth) 8)))
+                             start end))
+                     (dotimes (y height)
+                       (dotimes (x width)
+                         (put x y (+ left (* right x)) (+ up (* down y))))))
+            pixels)))))))
 
 ;;; Icons
 

@@ -40,6 +40,18 @@
             collect (or (find name '("ByLayer" "ByBlock") :test #'string-equal)
                         name)))))
 
+(defun layer-states (control)
+  "For each item of CONTROL (COLOUR OFF FROZEN), as OpenDCL shows them beside the name
+of a layer. COLOUR is a number of AutoCAD, or (RED GREEN BLUE)."
+  (let ((table (clautolisp.cador:cador-table (current-evaluation-host) :layer)))
+    (loop for name in (items control)
+          for record = (gethash name table)
+          for data = (and record (clautolisp.drawing:table-record-dxf record))
+          for number = (integer-group data 62 7)
+          collect (list (or (true-colour data) (abs number))
+                        (minusp number)
+                        (logtest 1 (integer-group data 70 0))))))
+
 (defvar *renderer-fonts* '()
   "(CHANNEL . NAMES): the fonts of the machine where the renderer runs.")
 
@@ -70,7 +82,8 @@ The others are set when the form is opened only."
       (:colours (pairs *colour-items*))
       (:lineweights (pairs *lineweight-items*))
       (:fonts (names (copy-list (font-names))))
-      (:layers (names (table-names :layer)))
+      (:layers (names (table-names :layer))
+       (when (items control) (changed-later control "LayerStates")))
       (:linetypes (names (table-names :ltype)))
       (:nothing (names '()))
       (:folders (when openingp

@@ -100,6 +100,47 @@ void ComboBox::showLineweights(const QList<long long>& weights) {
     }
 }
 
+void ComboBox::showLayers(const QList<Layer>& layers) {
+    setIconSize(QSize(44, 14));
+    for (int i = 0; i < count() && i < layers.size(); ++i) {
+        const Layer& layer = layers[i];
+        QPixmap picture(iconSize());
+        picture.fill(Qt::transparent);
+        QPainter painter(&picture);
+        painter.setPen(Qt::black);
+        painter.setBrush(layer.color);
+        painter.drawRect(0, 0, 13, 13);
+        painter.setRenderHint(QPainter::Antialiasing);
+        const QColor sun(240, 190, 0), cold(70, 120, 200), dark(120, 130, 150);
+        // a lamp
+        painter.setPen(QPen(Qt::black, 0.7));
+        painter.setBrush(layer.off ? dark : sun);
+        painter.drawEllipse(QRectF(17.5, 0.5, 9, 9));
+        painter.setBrush(Qt::gray);
+        painter.drawRect(QRectF(20, 9.5, 4, 3.5));
+        // the sun, or a snowflake
+        painter.setPen(QPen(layer.frozen ? cold : sun, 1.3));
+        for (int ray = 0; ray < (layer.frozen ? 6 : 8); ++ray) {
+            painter.save();
+            painter.translate(37, 7);
+            painter.rotate(ray * (layer.frozen ? 60 : 45));
+            painter.drawLine(QPointF(0, 0), QPointF(0, -6));
+            if (layer.frozen) {
+                painter.drawLine(QPointF(0, -3.5), QPointF(-1.8, -5.3));
+                painter.drawLine(QPointF(0, -3.5), QPointF(1.8, -5.3));
+            }
+            painter.restore();
+        }
+        if (!layer.frozen) {
+            painter.setPen(QPen(Qt::white, 1));
+            painter.setBrush(sun);
+            painter.drawEllipse(QPointF(37, 7), 3.6, 3.6);
+        }
+        painter.end();
+        setItemIcon(i, QIcon(picture));
+    }
+}
+
 void ComboBox::showImages(const QVector<QImage>& images,
                           const QVector<ImagePlace>& places) {
     if (images.isEmpty()) return;
@@ -271,6 +312,25 @@ void FormPane::applyList(Control& control, const QString& key) {
         long long style = spec.integer("ComboBoxStyle");
         if (style == 4) combo->showColors(data);
         else if (style == 5) combo->showLineweights(data);
+    } else if (key == "layerstates" && combo) {
+        QList<ComboBox::Layer> layers;
+        const Sexp states = spec.properties.value("layerstates").value;
+        for (const Sexp& item : states.asList()) {
+            const SexpList& state = item.asList();
+            if (state.size() != 3) return;
+            QColor color;
+            if (state[0].asList().size() == 3) {
+                const SexpList& rgb = state[0].asList();
+                auto part = [&rgb](size_t i) {
+                    return static_cast<int>(qBound(0LL, static_cast<long long>(rgb[i].asInt()), 255LL));
+                };
+                color = QColor(part(0), part(1), part(2));
+            } else {
+                color = openDclColor(state[0].asInt(), combo->palette());
+            }
+            layers.append({color, isTrue(state[1]), isTrue(state[2])});
+        }
+        combo->showLayers(layers);
     } else if (key == "selection") {
         applySelection(control);
     } else if (key == "text" && line) {

@@ -2093,7 +2093,7 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
   ~dcl-Project-ExportPicture~, ~dcl-Project-SetPicture~, ~dcl-Project-SaveAs~ and
   ~dcl-Project-Dump~. ~dcl-Project-SaveAs~ and ~dcl-Project-Export~ give the project with
   the present values of the properties. A name that ends in ~.lsp~ gives a Lisp file.
-  Pictures can be bitmaps, GIF, JPEG, PNG (not interlaced), icons and metafiles; those
+  Pictures can be bitmaps, GIF, JPEG, PNG, icons and metafiles; those
   last ones are kept but not shown. Of an icon file, the image nearest to 32 by 32 is
   taken. When the file cannot be read, ~dcl-Project-SetPicture~ returns ~nil~ and keeps
   the old picture; OpenDCL returns ~T~ and loses it. What ~dcl-Project-Dump~
@@ -2124,7 +2124,7 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
 - Image lists :: ~dcl-ImageList-GetCount~, ~dcl-ImageList-GetSize~ and
   ~dcl-ImageList-SetAt~, for the property ~ImageList~ of grids, list views, tab strips and
   trees, which can be set to the image list of another control. The images are bitmaps, PNG
-  (not interlaced), GIF and icons, *not JPEG or metafiles*. Light grey (192 192 192) is
+  GIF and icons, *not JPEG or metafiles*. Light grey (192 192 192) is
   transparent. A list that has been emptied takes the size of the next image.
 - Combo boxes and list boxes :: all the functions ~dcl-ComboBox-...~ and
   ~dcl-ListBox-...~ of OpenDCL. The form must be active, as in a CAD.
@@ -2143,8 +2143,9 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
 - Calendars :: all the functions ~dcl-Calendar-...~. A date is a list, ~(2026 12 22)~.
 - Option lists :: all the functions ~dcl-OptionList-...~. The buttons are all enabled
   again when their captions change.
-- Tab strips :: all the functions ~dcl-TabStrip-...~. The tabs are always in one row,
-  whatever ~MultiRow~ says, and ~TabStyle~ is ignored.
+- Tab strips :: all the functions ~dcl-TabStrip-...~. With ~MultiRow~, the tabs that do not
+  fit go to other rows, and the row of the current tab comes next to the page; when
+  ~TabStyle~ is 1 they look like buttons, whose rows stay in place.
 - Progress bars :: ~dcl-ProgressBar-Reset~, and ~dcl-ProgressBar-SetPos~, which OpenDCL
   has but does not document: it moves the bar and leaves the property ~Value~ alone.
   Otherwise set ~Value~.
@@ -2254,7 +2255,8 @@ linetypes of the drawing, the fonts of the machine, and folders: those that lead
 the one selected, then those in it, where OpenDCL shows a tree. The names are in
 English. Those of plot styles, plotters and paper sizes are empty. "Select Color..." opens
 the dialog of the colours, and the one chosen becomes an item; *the program does not see
-"Select Color..." in the list*. ~dcl-ComboBox-Clear~ looks up the layers, linetypes and
+"Select Color..." in the list*. Beside a layer are its colour, a lamp, dark when the layer
+is off, and a sun, or a snowflake when it is frozen. ~dcl-ComboBox-Clear~ looks up the layers, linetypes and
 fonts again.
 
 Where OpenDCL does not do what its documentation says, clautolisp does what OpenDCL

@@ -42,8 +42,9 @@ Combo boxes and list boxes are done (2.6.44, `source/list-controls.lisp` and
 `source/cad-combos.lisp`): colours, lineweights, arrow heads, layers, linetypes,
 fonts, folders. "Select Color..." opens the dialog of the colours (2.6.69,
 `opendcl_colors.cpp`); the program does not see this item in its list, where OpenDCL
-probably has it: not measured. Left: the last item of the arrow heads ("User Arrow..."); the
-colour and state of each layer; SHX fonts; folders as a tree; plot styles, plotters and papers.
+probably has it: not measured. Layers have
+their colour and state since 2.6.72. Left: the last item of the arrow heads ("User Arrow...");
+the same in the layer cells of grids; SHX fonts; folders as a tree; plot styles, plotters and papers.
 The names of the arrow heads and the order of the colours, lineweights and arrow heads
 are those of AutoCAD's own dialogs, not measured with OpenDCL. Small differences left: an item that a
 right click selects also sends SelChanged; shift and click begin at the item with
@@ -82,7 +83,8 @@ The controls with a value and hyperlinks are done (2.6.50, `source/values.lisp`,
 (1, then 5 after 2 seconds, 20 after 5), the look of the blocks of a progress bar.
 
 Calendars, option lists and the functions of tab strips are done (2.6.51,
-`source/choices.lisp`, `opendcl_choices.cpp`). Left: MultiRow and TabStyle of tab strips.
+`source/choices.lisp`, `opendcl_choices.cpp`), MultiRow and TabStyle of tab strips in 2.6.72:
+how the tabs share the width of their row is what is known of Windows, not measured.
 OpenDCL's code never asks Windows for GetDayState, so this event is not sent, although it
 is documented. From what is known of the Windows control and not measured: the limit of 7
 days (OpenDCL does not give MaxSelectCount to Windows), what is selected once the user has
@@ -99,7 +101,7 @@ entering and leaving a form are done (2.6.53, `source/projects.lisp`).
 Projects are saved (2.6.61, `source/project-writer.lisp`, `deflate.lisp`,
 `image-files.lisp`): the file that was loaded, where only what has changed is written again.
 With the 189 samples of OpenDCL, each value and each picture is written exactly as it was,
-and what has not changed gives the same file. Left: interlaced PNG; the items of an image
+and what has not changed gives the same file. Interlaced PNG are read since 2.6.72. Left: the items of an image
 combo box, which are not among the properties. Not measured: which image of an icon file
 Windows takes, and whether OpenDCL Studio opens these files.
 

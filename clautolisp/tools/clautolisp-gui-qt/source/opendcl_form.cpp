@@ -368,7 +368,10 @@ void FormPane::makeWidget(Control& control) {
     }
     if (type == "HTML") apply(control, "BorderStyle");
     if (type == "BLOCK-VIEW") apply(control, "RenderMode");
-    if (type == "TAB-STRIP") apply(control, "MinTabWidth");
+    if (type == "TAB-STRIP") {
+        apply(control, "MinTabWidth");
+        apply(control, "MultiRow");
+    }
     if (type == "CALENDAR") apply(control, "MaxSelectCount");
     if (isValueControl(type)) {
         for (const char* name : {"Orientation", "SmallChange", "LargeChange",

@@ -409,6 +409,25 @@ MORE is one more: a list of a name, a style and a text."
                                 (dcl-ComboBox-Clear c)
                                 (= \"Aaa\" (cdr (assoc 2 (tblnext \"LAYER\"))))))")))))
 
+(test layers-are-shown-with-their-colour-and-state
+  (let ((*drawing-p* t))
+    (let ((sent (nth-value 1 (cad-combos-value
+                              "(defun layer (name colour flags more)
+                                 (entmake (append (list '(0 . \"LAYER\")
+                                                        '(100 . \"AcDbSymbolTableRecord\")
+                                                        '(100 . \"AcDbLayerTableRecord\")
+                                                        (cons 2 name) (cons 70 flags)
+                                                        (cons 62 colour))
+                                                  more)))
+                               (layer \"b\" 1 1 nil) (layer \"c\" -3 0 nil)
+                               (layer \"d\" 5 4 '((420 . 658140)))
+                               (dcl-ComboBox-Clear Demo/Main/Layer)
+                               (dcl-Control-GetItemData Demo/Main/Layer)"))))
+      ;; 0, then thawed or not, on or not, and a true colour
+      (is (equal '((7 nil nil) (1 nil t) (3 t nil) ((10 10 220) nil nil))
+                 (first (last (loop for id from 2 to 8
+                                    append (sent-to sent id "LayerStates")))))))))
+
 (test a-combo-box-of-folders-goes-through-them
   (uiop:with-temporary-file (:pathname file)
     (let* ((top (string-right-trim

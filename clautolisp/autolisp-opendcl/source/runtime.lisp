@@ -704,6 +704,7 @@ active and nothing is to be done later."
                      (cond ((string= name "Selection")
                             (control-selection control))
                            ((string= name "ItemImages") (entry-images control))
+                           ((string= name "LayerStates") (layer-states control))
                            ((string= name "Start") (control-start control))
                            ((string= name "ImageList") (image-list-to-wire control))
                            ((string= name "List") (items control))
@@ -741,7 +742,7 @@ is active."
         do (let* ((control (pop *unsent-controls*))
                   (names (shiftf (control-unsent control) '())))
              ;; the items before what is selected among them
-             (dolist (name '("ImageList" "Start" "Picture" "DwgName" "Folder" "List" "ItemImages" "ItemData"
+             (dolist (name '("ImageList" "Start" "Picture" "DwgName" "Folder" "List" "ItemImages" "ItemData" "LayerStates"
                              "Scene" "View" "BlockScenes" "Rows" "Columns" "Changes" "Cells" "CurrentCell" "Selection"
                              "SelectionMark" "Text" "Value"
                              "TabCaptionList" "ButtonCaptionList"

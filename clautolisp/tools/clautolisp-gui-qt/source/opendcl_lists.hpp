@@ -2,6 +2,7 @@
 //
 // The widgets of the OpenDCL combo boxes and list boxes.
 
+#include <QColor>
 #include <QComboBox>
 #include <QLineEdit>
 #include <QListWidget>
@@ -25,6 +26,9 @@ public:
     // millimetre.
     void showColors(const QList<long long>& colors);
     void showLineweights(const QList<long long>& weights);
+    // Show beside each layer its colour, whether it is on, and thawed.
+    struct Layer { QColor color; bool off, frozen; };
+    void showLayers(const QList<Layer>& layers);
     // Show beside the item I the image PLACES[I].image of IMAGES, or none; the
     // one selected has another.
     struct ImagePlace { int image, whenSelected, indent; };
