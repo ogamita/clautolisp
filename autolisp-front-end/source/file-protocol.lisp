@@ -404,11 +404,18 @@ inputs. Pass :newline-p nil for binary-ish writes (rare)."
     ;; (measured: protocol-write-atomic-file-gives-up-loudly-and-cleans-its-temp
     ;; failed under CCL only). The call does nothing but the rename, so any
     ;; error it signals is the rename failing.
+    ;;
+    ;; UNLESS THE TEMP FILE IS GONE: then the rename was done. Nobody else knows
+    ;; that name. SBCL looks for the TRUENAME of the target once it has renamed,
+    ;; and signals an error when the reader has already taken the file and deleted
+    ;; it, as the CAD does with stdin.txt and control.txt.
     (loop for attempt from 1
           do (handler-case
                  (progn (uiop:rename-file-overwriting-target temp target)
                         (return))
                (error (condition)
+                 (unless (probe-file temp)
+                   (return))
                  (when (>= attempt +write-atomic-file-rename-attempts+)
                    (ignore-errors (delete-file temp))
                    (error condition))
