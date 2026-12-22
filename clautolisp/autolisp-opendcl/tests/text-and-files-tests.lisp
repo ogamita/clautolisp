@@ -83,6 +83,16 @@
     (fiveam:signals clautolisp.autolisp-runtime:autolisp-runtime-error
       (binary-file program))))
 
+(test a-file-is-not-written-in-a-missing-folder
+  ;; one that could be made
+  (let* ((name (format nil "opendcl-missing-~36R" (random (expt 36 8)
+                                                          (make-random-state t))))
+         (folder (uiop:ensure-directory-pathname
+                  (merge-pathnames name (uiop:temporary-directory)))))
+    (is (null (clautolisp.autolisp-opendcl::write-octets
+               (uiop:native-namestring (merge-pathnames "a.bin" folder)) #(1 2))))
+    (is (null (uiop:directory-exists-p folder)))))
+
 ;;; Image lists
 
 (defun two-trees-project ()
