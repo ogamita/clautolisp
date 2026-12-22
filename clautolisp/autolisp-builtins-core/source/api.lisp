@@ -8518,6 +8518,16 @@ arguments of CLAL-DEFINE-COMMAND. Nil unless the debugger UI is loaded."
     (mapcar #'clautolisp.autolisp-runtime:make-autolisp-string
             (funcall clautolisp.autolisp-runtime:*list-interactor-names-hook*))))
 
+;;; --- CLAL-INSPECT (ncurses-misc.issue) --------------------------------
+
+(defun builtin-clal-inspect (object)
+  "Open the interactive object inspector on OBJECT -- the one of the debugger's
+`i' and the REPL's `,inspect' -- and return OBJECT when the user leaves it.
+Only returns OBJECT when no inspector is loaded."
+  (when clautolisp.autolisp-runtime:*inspect-hook*
+    (funcall clautolisp.autolisp-runtime:*inspect-hook* object))
+  object)
+
 ;;; --- CLAL-SEDIT + CLAL-CLIPBOARD-* (sedit spec §2, §5.4) -------------
 ;;;
 ;;; The AutoLISP surface of the sedit structural editor and its clipboard.
@@ -14447,6 +14457,7 @@ current. Returns T."
    (make-core-builtin-subr "CLAL-NAV-FILE"         #'builtin-clal-nav-file)
    (make-core-builtin-subr "CLAL-NAV-DIRECTORY"    #'builtin-clal-nav-directory)
    (make-core-builtin-subr "CLAL-SELECT-FILE"      #'builtin-clal-select-file)
+   (make-core-builtin-subr "CLAL-INSPECT"              #'builtin-clal-inspect)
    (make-core-builtin-subr "CLAL-SEDIT"                #'builtin-clal-sedit)
    (make-core-builtin-subr "CLAL-CLIPBOARD-PUT-TEXT"   #'builtin-clal-clipboard-put-text)
    (make-core-builtin-subr "CLAL-CLIPBOARD-GET-TEXT"   #'builtin-clal-clipboard-get-text)

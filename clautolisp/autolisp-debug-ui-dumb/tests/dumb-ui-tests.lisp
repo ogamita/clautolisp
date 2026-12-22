@@ -240,6 +240,27 @@
       (is (contains output "car"))
       (is (contains output "(CAR L)")))))      ; composed path expression
 
+(test inspect-hook-opens-the-inspector-without-a-debugger
+  "What CLAL-INSPECT calls: the inspector on the standard streams, no debugger
+banner, back at q or at the end of the input."
+  (is (functionp clautolisp.autolisp-runtime:*inspect-hook*))
+  (flet ((inspect-with (input)
+           (let ((output (make-string-output-stream))
+                 (value (first (clautolisp.autolisp-runtime:read-runtime-from-string
+                                "((10 20) \"abc\")"))))
+             (let ((*standard-input* (make-string-input-stream input))
+                   (*standard-output* output))
+               (funcall clautolisp.autolisp-runtime:*inspect-hook* value))
+             (get-output-stream-string output))))
+    (let ((output (inspect-with (format nil "d 0~%p~%q~%"))))
+      (is (contains output "INSPECT>"))
+      (is (contains output "abc"))
+      (is (contains output "(CAR "))
+      (is (not (contains output "debugger attached"))))
+    (is (contains (inspect-with "") "abc"))
+    ;; a debugger command that resumes has nothing to resume here
+    (is (contains (inspect-with (format nil "c~%q~%")) "abc"))))
+
 (test help-and-unknown-command
   (let* ((context (fresh-context))
          (metas (load-and-instrument context +frob-source+ "FROB" "ID"))

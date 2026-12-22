@@ -3929,6 +3929,19 @@ leaving a vdt frame's 2D mode as needed — and returns FRAME.
 another if it was current, and returns ~nil~. ~(clal-frame-name FRAME)~
 returns FRAME's name as a string.
 
+*** ~CLAL-INSPECT~ -- the object inspector
+~(clal-inspect OBJECT)~ opens the interactive object inspector on OBJECT,
+whatever its type, and returns OBJECT once you leave the inspector (~q~, an
+empty line or the end of the input). It is the inspector of the debugger and
+of the REPL's ~,inspect FORM~, callable from a program: it lists the object's
+components, ~d N~ goes down into component N, ~p~ prints the expression that
+reaches the current one. It needs no debugger, reads the standard input and
+writes the standard output.
+
+#+BEGIN_SRC autolisp
+(setq layer (clal-inspect (tblsearch "LAYER" "0")))
+#+END_SRC
+
 *** ~CLAL-MAKE-WINDOW~ / ~CLAL-*-WINDOW~ -- debugger-UI windows
 ~(clal-make-window [OPTIONS])~ creates a window in the *selected*
 frame, appending it to that frame's window list (the first window
