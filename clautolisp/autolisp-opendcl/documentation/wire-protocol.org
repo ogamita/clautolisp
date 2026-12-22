@@ -33,8 +33,8 @@ These identify things:
 | =(:opendcl-hello VERSION)=             | the first message                        |
 | =(:project-load PROJECT TREE)=         | here is a project                        |
 | =(:project-unload PROJECT)=            | forget it                                |
-| =(:form-show FID PROJECT FORM POSITION)= | show the form named FORM, at =(X Y)=, or =nil= for no preference |
-| =(:form-close FID STATUS)=             | close it, with this status               |
+| =(:form-open FID PROJECT ID POSITION)= | make the form whose =:id= is ID, to be shown at =(X Y)=, or =nil= for no preference, but do not show it yet |
+| =(:form-show FID)=                     | show it; if it is shown, bring it to the front |
 | =(:property-set FID CID NAME VALUE)=   | give a property a value                  |
 | =(:bye)=                               | the end                                  |
 
@@ -48,7 +48,8 @@ properties and events are lists =(NAME VALUE)= and not pairs, and that images ar
 |--------------------------------------+--------------------------------------------|
 | =(:opendcl-hello VERSION SHOWS)=     | the first message; SHOWS lists the types of forms and controls it can show, as in the project: =(:modal :label :text-button)= |
 | =(:event FID CID NAME ARGUMENTS)=    | an event, when nothing depends on what its handler returns |
-| =(:form-closed FID STATUS POSITION)= | the form is closed, the user or clautolisp having closed it: 1 for Enter, 2 for Esc, or the status of =:form-close=; POSITION is where its upper left corner was |
+| =(:property-changed FID CID NAME VALUE)= | the user has changed this property: the text of a text box, the size of the form |
+| =(:form-closed FID STATUS POSITION)= | the user has closed the form: 1 for Enter, 2 for Esc; POSITION is where its upper left corner was |
 | =(:error MESSAGE)=                   | something is wrong in the renderer         |
 
 ARGUMENTS are those OpenDCL gives the handler, in their order. The renderer sends
@@ -58,13 +59,42 @@ A renderer that only knows DCL says nothing when it starts. clautolisp must
 therefore not wait for =:opendcl-hello= without a limit of time;
 =wire-greet-renderer= does not have one, the caller sets it.
 
+* The life of a form
+
+clautolisp holds the values of all the properties: they exist before a form is
+shown and after it is closed. The renderer therefore says at once what the user
+changes, with =:property-changed=, before the event that goes with it, and
+clautolisp never has to ask.
+
+1. =:form-open=. The renderer makes the form with the values of the project, but
+   does not show it. A =:form-open= follows for each of its tab pages: they are
+   forms of the project whose =:parent= is the =:id= of the form, with a FID of
+   their own, since the numbers of their controls are not different from those of
+   the form. The other messages about the life of the form name the form only, and
+   the pages follow it.
+2. =:property-set=, for each property a program has changed, and for those the
+   handler of Initialize changes. clautolisp calls that handler itself, and the
+   renderer does not send the event.
+3. =:form-show=.
+4. Events and changes, in the order they happen.
+5. When the user closes the form, the renderer asks what the handler of
+   CancelClose returns, if there is one, and gives up when it is true. Otherwise
+   it sends Ok or Cancel, then =:form-closed=, and forgets the form.
+   When clautolisp closes it, with the request =:form-close=, the renderer
+   forgets the form and answers where it was; it sends none of these.
+   In both cases clautolisp calls the handler of Close; the renderer does not send
+   that event either.
+
+If the user closes a form while =:form-close= is on its way, the renderer answers
+=:no-such-form=.
+
 * Requests and answers
 
 Each side can ask the other something:
 
 #+begin_example
-(:request 17 :get-property 1 3 "Text")
-(:reply 17 (:ok "alpha"))
+(:request 17 :form-close 1 5)
+(:reply 17 (:ok (100 200)))
 (:reply 17 (:error :no-such-form "Form 1 is closed."))
 #+end_example
 
@@ -73,7 +103,7 @@ Every request gets exactly one answer.
 
 | Request                             | Asked by   | Answer                        |
 |-------------------------------------+------------+-------------------------------|
-| =:get-property FID CID NAME=        | clautolisp | the value                     |
+| =:form-close FID STATUS=            | clautolisp | where the form was, =(X Y)=   |
 | =:call FID CID FUNCTION ARGUMENTS=  | clautolisp | what the function returns     |
 | =:event FID CID NAME ARGUMENTS=     | renderer   | what the handler returns      |
 | =:pick KIND OPTIONS=                | renderer   | what the user picked in the drawing, =nil= for nothing |
@@ -107,8 +137,9 @@ A refusal has a code and a message for the user. clautolisp answers with
 (let ((channel (make-wire-channel input output
                                   :answer-function (lambda (name &rest arguments) ...))))
   (wire-greet-renderer channel)            ; => (:modal :label ...)
-  (wire-send channel '(:form-show 1 "Demo" "Main" nil))
-  (wire-request channel :get-property 1 3 "Caption")  ; => "OK"
+  (wire-send channel '(:form-open 1 "Demo" "Main" nil))
+  (wire-send channel '(:form-show 1))
+  (wire-request channel :form-close 1 5)   ; => (100 200)
   (wire-next-message channel))             ; => (:event ...), or :eof
 #+end_src
 

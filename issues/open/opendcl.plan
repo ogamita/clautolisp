@@ -100,6 +100,7 @@ Phasing and dependencies
 
   Phase 1 — Minimal end-to-end
     opendcl-runtime-core.issue        (load/show/close + events)
+                                      DONE in 2.6.42, issues/closed
     opendcl-renderer-scaffold.issue   (Qt subprocess; form, palette,
                                        button, edit_box)
        blocked by Phase 0

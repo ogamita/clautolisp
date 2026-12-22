@@ -5,6 +5,25 @@
                 #:sexp-wire-error-message
                 #:read-sexp-message
                 #:write-sexp-message)
+  (:import-from #:clautolisp.autolisp-runtime
+                #:autolisp-string
+                #:make-autolisp-string
+                #:autolisp-string-value
+                #:autolisp-ename
+                #:make-autolisp-ename
+                #:autolisp-ename-value
+                #:autolisp-true-symbol
+                #:intern-autolisp-symbol
+                #:set-autolisp-symbol-value
+                #:set-autolisp-symbol-function
+                #:make-autolisp-subr
+                #:call-autolisp-function
+                #:resolve-autolisp-function-designator
+                #:signal-autolisp-runtime-error
+                #:autolisp-runtime-error
+                #:autolisp-runtime-error-message)
+  (:import-from #:clautolisp.autolisp-builtins-core
+                #:resolve-load-pathname)
   (:export
    ;; Projects (.odcl files)
    #:read-opendcl-project
@@ -25,4 +44,9 @@
    #:project-to-wire
    #:wire-to-project
    #:opendcl-wire-error
-   #:opendcl-wire-error-code))
+   #:opendcl-wire-error-code
+   ;; The dcl-* functions
+   #:install-opendcl-functions
+   #:*opendcl-renderer-function*
+   #:opendcl-handle-pending-messages
+   #:disconnect-renderer))

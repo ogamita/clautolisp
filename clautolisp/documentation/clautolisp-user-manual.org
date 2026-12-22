@@ -2004,6 +2004,37 @@ printf 'name=Claude\nshout=1\naccept\n' | clautolisp -norc -q --dcl tui -l greet
    => Hello, CLAUDE!
 #+end_example
 
+** OpenDCL projects
+
+clautolisp reads OpenDCL projects (~.odcl~) and has the basic ~dcl-*~ functions.
+As in a CAD, they exist once the command OPENDCL has run:
+
+#+begin_src lisp
+(command "_OPENDCL")
+(dcl-Project-Load "demo")               ; demo.odcl, found as LOAD finds a file
+(dcl-Control-SetCaption "Demo" "Main" "Ok" "Go")
+(dcl-Form-Show Demo/Main)
+#+end_src
+
+*There is no program yet to show the forms*: ~dcl-Form-Show~ says so and returns
+~nil~. Everything else works without one, so a program can be loaded and its
+forms and properties inspected and changed.
+
+- Projects :: ~dcl-Project-Load~, ~dcl-Project-Unload~, ~dcl-Project-GetForms~,
+  ~dcl-GetProjects~. The forms of a project with a password are not listed.
+- Forms :: ~dcl-Form-Show~, ~dcl-Form-Close~, ~dcl-Form-IsActive~,
+  ~dcl-Form-GetControls~, ~dcl-Form-GetUUID~.
+- Properties :: ~dcl-Control-GetProperty~, ~dcl-Control-SetProperty~,
+  ~dcl-Control-GetProperties~, ~dcl-Control-GetName~,
+  ~dcl-Control-GetControlType~, and a ~dcl-Control-Get...~ and a
+  ~dcl-Control-Set...~ for each property, as ~dcl-Control-GetCaption~.
+
+The old spelling with underscores, ~dcl_Form_Show~, works too. A form or a
+control is given by its handle, the value of the variable ~Demo/Main~ or
+~Demo/Main/Ok~, or by the names of its project, its form and itself. The
+functions for one kind of control (~dcl-ListBox-AddString~ and so on) are not
+there yet. A project in the old text form, or saved as ~.odcl.lsp~, cannot be read.
+
 ** Interactive user input (~get*~ functions)
 AutoCAD and BricsCAD gather the answers to the interactive input
 functions — ~getstring~, ~getint~, ~getreal~, ~getpoint~, ~getcorner~,
