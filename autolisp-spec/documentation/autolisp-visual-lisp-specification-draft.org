@@ -5959,8 +5959,9 @@ None.
 
 This function is part of the language/host formatting boundary, not purely a generic printer primitive.
 
+Whatever the precision, the products print no more than the 16 significant digits of a double: `(rtos 12345.678901234567 2 20)` is "12345.67890123457" and mode 1 has at most 15 decimals; the last digit may differ by one between AutoCAD and BricsCAD. A value of 1.0e20 is in the scientific form in the modes 2 and 3 too ("1.000E+20"), 1234567890123456.7 is not. In the modes 4 and 5 the precision counts modulo 32: `(rtos 5.3 4 33)` is 5 1/2", as with 1. In `angtos` a second has at most 14 decimals on BricsCAD, 13 on AutoCAD, 9 there for a bearing (mode 4). Measured on AutoCAD 2022, BricsCAD V25.2 and V27.1 (probes/sunset/probe-catalogue-gaps-3.lsp and -4.lsp, 2026-12-22); clautolisp since 2.6.38, under every dialect.
 
-A mode above 5 is an error -- `(rtos 1.0 6)`, `(rtos 1.0 9)`: "bad argument type <9> ; expected <INTEGER> at [rtos]" (AutoCAD 2022: "mode rtos: 9"). AutoCAD 2022 also refuses mode 0, a negative mode and a negative precision; BricsCAD V25 / V27 take a mode of 0 or -1, and a precision of -1, as omitted (LUNITS, LUPREC), and refuse a precision of -3. `angtos` does the same with its modes 0 to 4, AUNITS and AUPREC (measured 2026-12-22; clautolisp since 2.6.37). Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
+A mode above 5 is an error -- `(rtos 1.0 6)`, `(rtos 1.0 9)`: "bad argument type <9> ; expected <INTEGER> at [rtos]" (AutoCAD 2022: "mode rtos: 9"). AutoCAD 2022 also refuses mode 0, a negative mode and a negative precision; BricsCAD V25 / V27 take a mode of 0 or -1, and a precision of -1, as omitted (LUNITS, LUPREC), and refuse a precision of -3. `angtos` does the same with its modes 0 to 4, AUNITS and AUPREC (measured 2026-12-22; clautolisp since 2.6.37). A precision has no upper limit in `rtos` (1000 is taken); `angtos` refuses one above 32 on BricsCAD, takes it on AutoCAD. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 
 An infinity is ="Infinity"= / ="-Infinity"=. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
 *** Notes
@@ -9047,6 +9048,16 @@ character it lacks V25 best-fits (=ā= and =α= as =a=, =ж=, =ﬁ=, U+4E2D as
 version's, not the platform's. In both, the string keeps the character, and
 =vl-string->list= gives the code of its best fit (=ā=, =α=: 97) or its
 Unicode code when it has none (=ж=: 1078).
+
+That is WRITE-LINE. On both versions PRINC, PRIN1 and PRINT write the best fit, and
+WRITE-CHAR the low byte of its code (=ж=: 54); only V27's WRITE-LINE escapes
+(probes/sunset/probe-write-replacement.lsp, 2026-12-22). The best fits, the same on V25
+and V27, are Windows' own table: the accented Latin letters lose their accent (but =Đ=
+gives =Ð=), =α β Γ δ ε Θ π Σ σ τ Φ φ Ω= give =a ß G d e T p S s t F f O=, the typographic
+spaces, dashes and primes their ASCII forms, =∞= =8=, =√= =v=, the letterlike capitals
+their letter; the other Greek letters, Cyrillic, the ligatures, arrows and thirds and
+eighths =?=. 492 characters are in
+probes/sunset/results/catalogue-gaps-3-bricscad-v25-fr.txt.
 
 *** clautolisp
 /clautolisp implementation deviation -- not part of the normative
@@ -67215,6 +67226,34 @@ where noted (nil, ERRNO 0):
 Both products add the layer that 8 names when the drawing lacks it, and
 count the vertices of an LWPOLYLINE given without a 90. clautolisp does
 each under the dialect of the product since 2.6.37.
+
+A group whose value has not its type is an error on both products: a number
+for a string (~(8 . 5)~, ~(1 . 5)~, ~(2 . 5)~), a string for a number (~(62 . "x")~,
+~(40 . "x")~, ~(70 . "x")~), an atom for a point (~(10 . 5)~). A real for an
+integer, ~(62 . 1.5)~, is one on AutoCAD only.
+
+**** Block definitions lost, and (entmake)
+
+Measured 2026-12-22 (~probes/sunset/probe-block-definition-errors.lsp~) on
+AutoCAD 2022 and BricsCAD V27.1; clautolisp since 2.6.38 under their dialects:
+
+- a BLOCK while a definition is open is ~nil~ (ERRNO 0 on AutoCAD, 510 on
+  BricsCAD), and the open definition is lost with it;
+- so is it when an entity is refused inside it;
+- ENDBLK without an open definition is ~nil~, ERRNO 46; the entities made after the
+  loss go to the drawing;
+- ~(entmake)~ and ~(entmakex)~ are ~nil~ and do nothing: they do not give up an open
+  definition, which ENDBLK completes;
+- an invalid block name, ~"a<b"~, is refused with ERRNO 1; an empty one too (1 on
+  AutoCAD, 0 on BricsCAD). Without a 2, AutoCAD opens a definition that its ENDBLK
+  refuses (ERRNO 43), BricsCAD refuses the BLOCK; clautolisp refuses it under both.
+
+**** Names of symbol-table records
+
+An empty name, one with a character of ~<>/\":;?*|,=`~ or a space at either end is
+refused: ERRNO 1032 on AutoCAD 2022 (1052 for a ~|~), 1 on BricsCAD V25 / V27.
+AutoCAD takes a leading ~*~ (~"*A9"~), BricsCAD does not. Measured 2026-12-22;
+clautolisp since 2.6.38 under their dialects.
 
 AutoCAD 2022 needs both markers, and takes the other groups in any order
 after them. An XRECORD needs ~(100 . "AcDbXrecord")~ alone: with

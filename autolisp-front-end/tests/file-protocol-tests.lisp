@@ -2178,7 +2178,15 @@ Strings, symbols, quotes and dotted pairs print as before. Skipped when
 clautolisp-sbcl is not on disk."
   (let ((binary (clautolisp-engine-binary))
         (literals '("1.2345678901234" "1.5707963267948966" "1.0e-300"
-                    "1.0e300" "-0.0" "3.0" "0.1" "-2.5e-7")))
+                    "1.0e300" "-0.0" "3.0" "0.1" "-2.5e-7"
+                    ;; Doubles that need 17 digits, rounded up and down at the
+                    ;; 16th, negative, and with a borrow through zeros.
+                    "0.30000000000000004" "-1.5707963267948966"
+                    "9007199254740993.0e-3" "1.0000000000000002"
+                    "0.99999999999999989" "123456789.12345679"
+                    ;; Exponents AutoCAD's rtos cannot show, and the limits.
+                    "3.1415926535897931e200" "-3.1415926535897931e-200"
+                    "1.7976931348623157e308" "2.2250738585072014e-308")))
     (if (not binary)
         (is (null (clautolisp-engine-binary))
             "clautolisp-sbcl not present; source printer test skipped.")

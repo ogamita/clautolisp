@@ -1049,7 +1049,9 @@ names the native library candidates, which may legitimately differ."
        ("-Efile-write" "iso-8859-1"
         "-x" ,(format nil "(setq f (open ~S \"w\")) (write-line ~S f) (close f)"
                       written e-acute))
-       :side-effect ,written :expect-file (233 10))
+       ;; WRITE-LINE ends a line with CR LF on MS-Windows, as the CADs do.
+       :side-effect ,written
+       :expect-file ,(if (uiop:os-windows-p) '(233 13 10) '(233 10)))
       ("drawing dxf"
        ("--host" "cador" "--dwg" ,dxf "-x" "(princ (getvar \"DWGNAME\"))")
        :expect-stdout "empty-drawing.dxf")

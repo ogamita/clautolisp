@@ -1,0 +1,34 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: probe-suite-autocad-crash-in-probe-documents -- accoreconsole dies at probe-documents' LINE since 2026-12-22
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: probes
+#+DATE: 2026-12-22
+
+* What happens
+
+=probe:suite:autocad:windows= (non-blocking) ends with exit 1. After the
+variable probes, =probes/sources/probe-documents.lsp= draws
+=(command "_.LINE" "0,0" "3,4" "")= and AutoCAD 2022's core console stops there:
+
+: ERREUR FATALE:  Unhandled Access Violation Reading 0x00c6
+
+- Failed twice out of two on 2026-12-22: jobs 19210619013 and 19211362956
+  (addresses 0x0098 and 0x00c6).
+- Passed on 2026-12-21, four times: last one job 19185897949.
+- =probes/sources= and =probes/scripts= are the same in both, and the logs
+  agree up to that command. The results recorded before it are in the
+  artefact; the cases after it are missing.
+
+* Known difference
+
+The Windows session of the machine was opened again on 2026-12-22 at 03:14;
+the passing runs are from the session opened on 2026-12-16. Nothing shows yet
+that this is the cause.
+
+* To do
+
+- Run =probe-documents= alone, then after half of the other probes, to find
+  which earlier probe makes the =LINE= crash.
+- If a variable written by the variable probe is the cause, exclude it there,
+  as done for BricsCAD's =dot5= case.

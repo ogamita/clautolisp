@@ -67,8 +67,7 @@ Done:
   (alfe).
 
 Left (why still open):
-- run the suite on a real CAD: done on BricsCAD (see below); AutoCAD
-  through accoreconsole still to do;
+- run the suite on a real CAD: done on BricsCAD and AutoCAD (see below);
 - the error texts and *error* behaviour per dialect follow the section 7
   rules (deferred-dialect-warning-rules-section-7).
 
@@ -113,5 +112,14 @@ refused command / command-s return nil and execution goes on -- the same as
 clautolisp --dialect bricscad-v25. The only difference, CMDACTIVE 4 on
 BricsCAD against 0, is the script bit of the .scr the lines run from.
 
-Left: AutoCAD through accoreconsole (no AutoCAD available); the section 7
-rules.
+Left: the section 7 rules.
+
+* AutoCAD run (2026-12-22, clautolisp 2.6.37)
+
+AutoCAD 2022 fr_FR, accoreconsole at LISPSYS 0, the suite's lines in a .scr:
+every line ran, through "=== fin" (47 records;
+probes/error-processing/results/raw/error-handler-autocad-2022-accoreconsole-2026-12-22.txt).
+clautolisp --dialect autocad-2022 gives the same 47 records in the same order.
+Different: the texts of the messages (AutoCAD's are French, and its own), and
+P12 / P12B, AutoCAD 2022 having no function ERROR ("no function definition:
+ERROR") where clautolisp's exists. P10 calls no *error* there either.

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.37 / alfe 2.6.37 /
-read-autolisp 2.6.37). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.38 / alfe 2.6.38 /
+read-autolisp 2.6.38). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -531,6 +531,16 @@ AutoCAD's =ERRNO=, and a missing subclass marker leaves 1206; =rtos= and
 =angtos= refuse mode 0 and negative values, and registry reads a bad root.
 Under the vendor dialects =entmake= adds the layer it names. BricsCAD's
 =acad_strlsort= order of accents. 242 more measured option keywords.
+2.6.38: more answers as measured on the same three CADs. =rtos= and =angtos=
+print no more digits than a real holds, a value of 17 digits or more in the
+scientific form, and =rtos= mode 3 is right beyond 7 decimals (every dialect).
+Under the vendor dialects =entmake= refuses invalid names of table records and
+blocks and groups of the wrong type; a refused entity or a second =BLOCK= loses
+the open definition; =(entmake)= is nil. =setvar=, =tblsearch=, =handent= and
+others leave the =ERRNO= of the product. On BricsCAD for Windows =princ=,
+=prin1= and =print= best-fit a character the file cannot hold, with Windows' own
+table, and =write-char= writes its low byte.
+alfe: a form it prints back as source for a CAD keeps every bit of its reals.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

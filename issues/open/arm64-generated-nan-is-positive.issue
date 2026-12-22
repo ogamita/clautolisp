@@ -1,0 +1,32 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: arm64-generated-nan-is-positive -- a NaN made by an operation prints nan.0 on arm64, -nan(ind).0 on x86-64
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: divergence
+#+DATE: 2026-12-22
+
+* What happens
+
+=test:clautolisp:linux-arm64:native= fails 70 checks (allowed to fail, so no
+merge request is blocked; red on every MR from !632 to !641 at least), all in
+three tests of autolisp-builtins-core:
+=nan-arises-from-infinities-and-prints-as-on-windows=,
+=nan-compares-false-and-is-equal-only-to-itself= and
+=nan-per-product-fix-and-negative-base-expt=.
+
+They have one cause. An invalid operation such as =(- inf inf)=, =(* inf 0)=
+or =(/ inf inf)= gives the processor's own default NaN: sign bit set on
+x86-64 (=FFF8000000000000=), clear on arm64 (=7FF8000000000000=). clautolisp
+prints by the sign bit, so the same program prints =-nan(ind).0= on x86-64 and
+=nan.0= on arm64, under every dialect. =rtos=, =max=, =min=, =fix= and =expt=
+then differ in the same way.
+
+* To do
+
+- Give a NaN made from operands that are not NaN the sign bit set, on every
+  processor (autolisp-builtins-core/source/api.lisp, "%nan-p" and the
+  arithmetic around it). A NaN operand must keep its own sign: =(atof "nan")=
+  stays =nan.0=.
+- Not measured: what BricsCAD for macOS on arm64 prints. The vendor answers
+  the tests hold are from Windows x86-64.
+- Verify with =test:clautolisp:linux-arm64:native=.

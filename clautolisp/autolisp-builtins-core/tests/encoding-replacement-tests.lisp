@@ -424,8 +424,8 @@ an AutoLISP error) and what went to *ERROR-OUTPUT*."
 
 ;;; --- BricsCAD on Windows: the default write, and best fit in codes ----
 
-(defun %er-default-write-octets (dialect text)
-  "The octets (write-line TEXT f) leaves in a file opened \"w\" with no
+(defun %er-default-write-octets (dialect text &optional (writer "(write-line ~S f)"))
+  "The octets (write-line TEXT f), or WRITER, a control string for TEXT, leaves in a file opened \"w\" with no
 encoding asked for, under DIALECT."
   (let ((path (namestring (merge-pathnames (format nil "clautolisp-erd-~D.txt" (random 1000000))
                                            (uiop:temporary-directory)))))
@@ -436,8 +436,8 @@ encoding asked for, under DIALECT."
                (*error-output* (make-broadcast-stream)))
            (reset-autolisp-symbol-table)
            (%al (format nil "(progn (setq *AUTOLISP-DIALECT* '~A)
-                                    (setq f (open ~S \"w\")) (write-line ~S f) (close f))"
-                        dialect path text))
+                                    (setq f (open ~S \"w\")) ~@? (close f))"
+                        dialect path writer text))
            (%er-octets path))
       (ignore-errors (delete-file path)))))
 
@@ -457,6 +457,28 @@ clautolisp's own dialect keeps UTF-8. The line ends in CR LF, as on Windows
     ;; (deferred-windows-text-files-crlf): CR LF on a Windows host
     (is (equal (append '(60 226 130 172 208 182 62) (if (uiop:os-windows-p) '(13 10) '(10)))
                (%er-default-write-octets "clautolisp" euro-zhe)))))
+
+(test bricscad-windows-printers-replace-as-measured
+  "PRINC, PRIN1 and PRINT best-fit on V25 and V27, where V27's WRITE-LINE escapes;
+WRITE-CHAR writes the low byte (probe-write-replacement.lsp, 2026-12-22)."
+  (let ((zhe (string (code-char 1078))) (alpha (string (code-char 945)))
+        (d-stroke (string (code-char 272))))
+    (dolist (dialect '("bricscad-v25" "bricscad-v27"))
+      (is (equal '(63) (%er-default-write-octets dialect zhe "(princ ~S f)")))
+      (is (equal '(97) (%er-default-write-octets dialect alpha "(princ ~S f)")))
+      (is (equal '(208) (%er-default-write-octets dialect d-stroke "(princ ~S f)")))
+      (is (equal '(34 97 34) (%er-default-write-octets dialect alpha "(prin1 ~S f)")))
+      (is (equal '(54) (%er-default-write-octets dialect 1078 "(write-char ~D f)"))))
+    (is (equal '(208 13 10) (%er-default-write-octets "bricscad-v25" d-stroke)))))
+
+(test the-measured-best-fits
+  (flet ((fit (code)
+           (let ((c (clautolisp.autolisp-reader.internal::%best-fit-base-letter (code-char code))))
+             (and c (char-code c)))))
+    (loop for (code expected) in '((272 #xD0) (305 105) (915 71) (946 #xDF) (960 112) (8199 160)
+                                   (8242 39) (8359 80) (8477 82) (8722 45) (8734 56) (65281 33)
+                                   (257 97) (319 nil) (320 nil) (1078 nil) (64257 nil))
+          do (is (eql expected (fit code)) "~D" code))))
 
 (test bricscad-windows-character-codes-best-fit
   "In the :CP1252 code mode (BricsCAD on Windows at LISPSYS 0) a character

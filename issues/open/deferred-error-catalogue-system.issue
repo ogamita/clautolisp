@@ -93,3 +93,11 @@ errors. All per dialect: they wait for the section 7 rules.
   Stack -----" "[0]...F <<--" "error : <unknown>"); clautolisp prints and
   returns nil, as AutoCAD.
 - 488 (startapp nil): not measured, it may start something.
+
+* Progress 2026-12-22 (clautolisp 2.6.38): ERRNO, set or kept
+
+From ERRNO 7 (probe-block-definition-errors.lsp, last part), AutoCAD 2022 /
+BricsCAD V27: handent miss 13 / 7, tblobjname of no table 18 / 7, dictsearch miss
+19 / 7, regapp "" 1 / 7, setvar out of range 22 / 7, of the wrong type 87 / 7,
+read-only 20 / 20, unknown 7 / 7, tblnext and tblsearch of no table 19 / 7. Done; a
+caught error otherwise leaves ERRNO on both.

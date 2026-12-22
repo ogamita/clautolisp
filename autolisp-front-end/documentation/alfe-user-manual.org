@@ -1282,9 +1282,12 @@ inserted before its closing parenthesis (see [[#autocad-output][Output on AutoCA
 every other character -- every real literal included -- stays as written. alfe checks the rewritten text by reading it back; only
 when it does not read as the rewritten form, or when there is no text (a
 form built in memory), is the form printed back from its value, each real
-then with as many digits as the CAD's =rtos= can give and its own reader
-confirms (=1.5707963267948966E+00= on BricsCAD; AutoCAD's =rtos= stops at
-16 significant digits and a 2-digit exponent).
+then with the digits its own reader needs to give the same value back
+(=1.5707963267948966E+00=).
+
+/Changed in alfe 2.6.38./ Those digits came from the CAD's =rtos=, which stops
+at 16 significant digits, and on AutoCAD at the exponent 99: such a real could
+lose its last bits. alfe now computes them itself.
 
 /Changed in alfe 2.3.36./ A form the AutoCAD normaliser padded was
 always printed back, so on AutoCAD a literal such as =1.5707963267948966=

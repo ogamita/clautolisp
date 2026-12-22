@@ -875,15 +875,38 @@ keeps the host's own behaviour rather than a guess of ours."
          string))
 
 (defparameter +best-fit-extra+
-  '((#x03B1 . #\a))
-  "Best fits measured beyond the Latin-diacritic rule: Greek small alpha ->
-a, in strings and on write (BricsCAD V25.2 / V27.1 Windows, sr-probe.lsp
-section D, 2026-12-14).")
+  '((#x0110 . #xD0) (#x0131 . #x69) (#x0191 . #x192) (#x0393 . #x47) (#x0398 . #x54)
+    (#x03A3 . #x53) (#x03A6 . #x46) (#x03A9 . #x4F) (#x03B1 . #x61) (#x03B2 . #xDF)
+    (#x03B4 . #x64) (#x03B5 . #x65) (#x03BC . #xB5) (#x03C0 . #x70) (#x03C3 . #x73)
+    (#x03C4 . #x74) (#x03C6 . #x66) (#x2000 . #x20) (#x2001 . #x20) (#x2002 . #x20)
+    (#x2003 . #x20) (#x2004 . #x20) (#x2005 . #x20) (#x2006 . #x20) (#x2007 . #xA0)
+    (#x2008 . #x20) (#x2009 . #x20) (#x200A . #x20) (#x2010 . #x2D) (#x2011 . #x2D)
+    (#x2012 . #x2D) (#x2015 . #x2D) (#x2017 . #x3D) (#x201B . #x27) (#x201F . #x22)
+    (#x2024 . #xB7) (#x202F . #xA0) (#x2032 . #x27) (#x2033 . #x22) (#x2035 . #x60)
+    (#x2036 . #x22) (#x2070 . #xB0) (#x2074 . #x34) (#x2075 . #x35) (#x2076 . #x36)
+    (#x2077 . #x37) (#x2078 . #x38) (#x207F . #x6E) (#x2080 . #x30) (#x2081 . #x31)
+    (#x2082 . #x32) (#x2083 . #x33) (#x2084 . #x34) (#x2085 . #x35) (#x2086 . #x36)
+    (#x2087 . #x37) (#x2088 . #x38) (#x2089 . #x39) (#x20A1 . #xA2) (#x20A4 . #xA3)
+    (#x20A7 . #x50) (#x2102 . #x43) (#x2107 . #x45) (#x210A . #x67) (#x210B . #x48)
+    (#x210C . #x48) (#x210D . #x48) (#x210E . #x68) (#x2110 . #x49) (#x2111 . #x49)
+    (#x2112 . #x4C) (#x2113 . #x6C) (#x2115 . #x4E) (#x2118 . #x50) (#x2119 . #x50)
+    (#x211A . #x51) (#x211B . #x52) (#x211C . #x52) (#x211D . #x52) (#x2124 . #x5A)
+    (#x2212 . #x2D) (#x2213 . #xB1) (#x2215 . #x2F) (#x2216 . #x5C) (#x2217 . #x2A)
+    (#x2218 . #xB0) (#x2219 . #xB7) (#x221A . #x76) (#x221E . #x38) (#x2500 . #x2D)
+    (#x2502 . #xA6))
+  "CHARACTER . BEST FIT, as codes: what BricsCAD V25.2 / V27.1 on Windows write
+in windows-1252 for a character it lacks, beyond the rules of
+%BEST-FIT-BASE-LETTER. Measured on 492 characters (probe-catalogue-gaps-3.lsp,
+2026-12-22): Latin Extended-A and the pairs of caron vowels, Greek and Coptic, the
+punctuation, superscripts and currencies, letterlike symbols, number forms, arrows,
+operators, ligatures and fullwidth forms.")
 
-;;; SPEC-UNCERTAIN: Windows' best-fit table (BricsCAD V25) is approximated by
-;;; stripping a Latin diacritic, plus +BEST-FIT-EXTRA+; other characters
-;;; become "?" -- see issues/open/deferred-spec-research.issue, "Encoding
-;;; replacement".
+(defparameter +no-best-fit+ '(#x013F #x0140)
+  "Characters the letter rule would fit, which the products write \"?\" (same
+probe).")
+
+;;; Outside the blocks measured, the letter rule is an approximation of the
+;;; Windows table (SPEC-UNCERTAIN); other characters become "?".
 (defun %best-fit-base-letter (character)
   "The unaccented letter CHARACTER is built on, from its Unicode name
 \(\"LATIN CAPITAL LETTER I WITH BREVE\" -> #\\I), or from +BEST-FIT-EXTRA+,
@@ -893,11 +916,13 @@ underscores or spaces."
   (let ((name (ignore-errors (char-name character)))
         (extra (cdr (assoc (char-code character) +best-fit-extra+))))
     (when extra
-      (return-from %best-fit-base-letter extra))
+      (return-from %best-fit-base-letter (code-char extra)))
+    (when (member (char-code character) +no-best-fit+)
+      (return-from %best-fit-base-letter nil))
     ;; The fullwidth ASCII forms U+FF01..U+FF5E best-fit to the ASCII they
     ;; widen: U+FF01 FULLWIDTH EXCLAMATION MARK reads 33 on BricsCAD V25.2
-    ;; Windows (ls-probe, 2026-12-17; the rest of the block, by the same
-    ;; offset, SPEC-UNCERTAIN).
+    ;; Windows (ls-probe, 2026-12-17), and so does the rest of the block
+    ;; (2026-12-22).
     (when (<= #xFF01 (char-code character) #xFF5E)
       (return-from %best-fit-base-letter (code-char (- (char-code character) #xFEE0))))
     (when name

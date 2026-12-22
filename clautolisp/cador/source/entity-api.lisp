@@ -1968,15 +1968,26 @@ value) when the header names no block. A definition left open by an
 interrupted factory (an error between BLOCK and ENDBLK, swallowed by
 the caller's *error*) is ABANDONED — its collected entities stay
 orphaned under the abandoned name, never registered — so one failed
-factory cannot silently break every later one. SPEC-UNCERTAIN: the
-vendors' recovery from an abandoned entmake block sequence is not
-probed (deferred-spec-research.issue)."
+factory cannot silently break every later one. Under the vendor dialects the
+new BLOCK is refused too, as on AutoCAD 2022 and BricsCAD V27: both
+definitions are lost, and the next entities go to the drawing. An invalid
+name is refused there. (probe-block-definition-errors.lsp, 2026-12-22;
+AutoCAD also opens a definition without a 2, which its ENDBLK then refuses,
+ERRNO 43: not done.)"
   (let ((name (%data-group-value pure 2))
         (flags (or (%data-group-value pure 70) 0)))
     (when (cador-open-block-definition host)
-      (setf (cador-open-block-definition host) nil))
+      (setf (cador-open-block-definition host) nil)
+      (when (%current-product)
+        (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :nested-block)
+        (return-from %entmake-open-block nil)))
     (cond
-      ((not (and (stringp name) (plusp (length name)))) nil)
+      ((not (and (stringp name) (plusp (length name))))
+       (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :no-block-name)
+       nil)
+      ((and (%current-product) (%refused-record-name-p name))
+       (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :invalid-block-name)
+       nil)
       (t
        (when (and (integerp flags) (logbitp 0 flags)
                   (string-equal name "*U"))
@@ -2025,6 +2036,8 @@ Registers it in the :block-record table and the drawing's block
 registry, and returns the block's name (the vendor contract); NIL when
 no definition is open."
   (let ((open (cador-open-block-definition host)))
+    (unless open
+      (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :no-open-block))
     (and open
          (let ((name (first open))
                (header (second open)))
@@ -2094,6 +2107,17 @@ not stored (a 5 group is the record's handle): %TBLSEARCH-VIEW-GROUPS.")
     ("BLOCK_RECORD" . "AcDbBlockTableRecord"))
   "TYPE -> the subclass marker AutoCAD requires of a record ENTMAKE makes.")
 
+(defun %refused-record-name-p (name)
+  "True when neither product's ENTMAKE takes NAME for a symbol-table record: it
+is empty, has one of <>/\\\":;?*|,=` or a space at either end. AutoCAD 2022
+takes a \"*\" in front, \"*A9\"; BricsCAD V25 / V27 do not -- but for a VPORT's
+\"*Active\". Measured 2026-12-22 (probe-catalogue-gaps-3.lsp and -4.lsp)."
+  (or (string= name "")
+      (char= #\Space (char name 0))
+      (char= #\Space (char name (1- (length name))))
+      (find-if (lambda (c) (find c "<>/\\\":;?*|,=`"))
+               name :start (if (char= #\* (char name 0)) 1 0))))
+
 (defun %autocad-table-record-refusal (host pure)
   "Under the AutoCAD dialects: the ERRNO with which AutoCAD 2022 refuses the
 symbol-table record PURE describes, or NIL when it makes it (or PURE is no
@@ -2103,6 +2127,8 @@ trm-probe / trm2-probe / tr-probe), where BricsCAD takes far more:
     required: 1206 without either;
   - its 2 and its 70 must follow them: 1052 otherwise (a name alone, a name
     before the markers, no name);
+  - an empty name, one with a forbidden character or a space at either end:
+    1032 (1052 for a \"|\"); \"*A9\" is taken (2026-12-22);
   - a name already in the table: 1095 -- but a VPORT may repeat one;
   - a LAYER whose 6 names no linetype: 1173;
   - a BLOCK_RECORD row is never made: 1047 (1052 without a name after the
@@ -2123,10 +2149,13 @@ trm-probe / trm2-probe / tr-probe), where BricsCAD takes far more:
               1206
               (let* ((start (max generic own))
                      (name-pair (after 2 start))
-                     (name (and name-pair (stringp (cdr name-pair)) (plusp (length (cdr name-pair)))
-                                (cdr name-pair)))
+                     (name (and name-pair (stringp (cdr name-pair)) (cdr name-pair)))
                      (kind (cdr (assoc type *entmake-table-record-kinds* :test #'equalp))))
                 (cond
+                  ((and name (%refused-record-name-p name))
+                   (if (and (string/= name "") (not (%refused-record-name-p (remove #\| name))))
+                       1052
+                       1032))
                   ((equalp type "BLOCK_RECORD") (if name 1047 1052))
                   ((not (and name (after 70 start))) 1052)
                   ((and (not (eq kind :vport)) (cador-find-table-record host kind name)) 1095)
@@ -2208,8 +2237,15 @@ keeps the groups given, without the subclass markers, handle, owner and
                               (and (consp pair) (group-code-equal-p (car pair) 2)))
                             pure))))
     (cond
-      ((not (and (stringp name) (plusp (length name))))
-       (setf clautolisp.autolisp-runtime:*entmake-failure-reason* :table-record-no-name)
+      ((or (not (and (stringp name) (plusp (length name))))
+           (and (eq (%current-product) :bricscad)
+                (or (%refused-record-name-p name)
+                    (and (char= #\* (char name 0)) (not (eq kind :vport))))))
+       ;; BricsCAD: ERRNO 1, but 0 for an APPID without its 2 (2026-12-22)
+       (setf clautolisp.autolisp-runtime:*entmake-failure-reason*
+             (if (and (eq kind :appid) (null name) (eq (%current-product) :bricscad))
+                 :missing-group
+                 :table-record-no-name))
        nil)
       ;; AutoCAD keeps a VPORT of a name already there; one record per name
       ;; here: the first stays, as AutoCAD's TBLSEARCH finds it (trm2-probe)
@@ -2242,15 +2278,29 @@ keeps the groups given, without the subclass markers, handle, owner and
   "True -- the ENTMAKE refused, its reason set -- when PURE is a bare
 BLOCK_RECORD row: the products define a block by BLOCK ... ENDBLK only.
 BricsCAD V25 / V27 refuse ((0 . \"BLOCK_RECORD\") (2 . NAME) ...), ERRNO 510
-when it has a 70, untouched otherwise (tr-probe, 2026-12-14)."
+when it has a 70, untouched otherwise (tr-probe, 2026-12-14) or when it has
+its subclass markers (2026-12-22)."
   (declare (ignore host))
   (when (equalp "BLOCK_RECORD" (%data-type-string pure))
     (setf clautolisp.autolisp-runtime:*entmake-failure-reason*
-          (if (find-if (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) 70)))
-                       pure)
+          (if (and (find-if (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) 70)))
+                            pure)
+                   (not (%marked-p pure "AcDbBlockTableRecord")))
               :block-record-row
               :missing-group))
     t))
+
+(defmethod host-entmake :around ((host cador) data)
+  "An entity refused inside a block definition loses the definition: ENDBLK is
+then nil, ERRNO 46, on AutoCAD 2022 and BricsCAD V27 (2026-12-22)."
+  (declare (ignore data))
+  (let ((open (cador-open-block-definition host)))
+    (or (call-next-method)
+        (progn
+          (when (and open (%current-product)
+                     (eq open (cador-open-block-definition host)))
+            (setf (cador-open-block-definition host) nil))
+          nil))))
 
 (defmethod host-entmake ((host cador) data)
   ;; ENTMAKE returns the entget-style view (the (-1 . ename) head +
@@ -2274,6 +2324,18 @@ when it has a 70, untouched otherwise (tr-probe, 2026-12-14)."
        (multiple-value-bind (entity ename) (%host-add-entity host data 'entmake)
          (declare (ignore ename))
          (and entity (entity->al-view host entity)))))))
+
+(defmethod host-entmakex :around ((host cador) data)
+  "An entity refused inside a block definition loses the definition: ENDBLK is
+then nil, ERRNO 46, on AutoCAD 2022 and BricsCAD V27 (2026-12-22)."
+  (declare (ignore data))
+  (let ((open (cador-open-block-definition host)))
+    (or (call-next-method)
+        (progn
+          (when (and open (%current-product)
+                     (eq open (cador-open-block-definition host)))
+            (setf (cador-open-block-definition host) nil))
+          nil))))
 
 (defmethod host-entmakex ((host cador) data)
   ;; ENTMAKEX's distinguishing contract: return the new entity's ENAME

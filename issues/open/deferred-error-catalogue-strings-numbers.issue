@@ -194,3 +194,13 @@ and refuses a precision of -3.
 Left: a precision of 99. (rtos 3.14159265358979 2 99) is "3.14159265358979" on
 both; (angtos 1.0 0 99) is "57.29577951308232" on AutoCAD and an error on
 BricsCAD; clautolisp prints 99 decimals. The limit is not known.
+
+* Progress 2026-12-22 (clautolisp 2.6.38): the upper precisions
+
+The limit asked above is the 16 significant digits of a double; ANGTOS on BricsCAD
+refuses a precision above 32. Done, under every dialect but for that refusal and
+the decimals of a second (13, or 9 for a bearing, on AutoCAD; 14 on BricsCAD).
+RTOS mode 3 went through single precision beyond 7 decimals: fixed.
+Not reproduced: the last digit at the limit (AutoCAD's 57.29577951308233 at 14
+decimals), the negative fraction of mode 4 / 5 at precision 31.
+Probes: probes/sunset/probe-catalogue-gaps-3.lsp and -4.lsp.
