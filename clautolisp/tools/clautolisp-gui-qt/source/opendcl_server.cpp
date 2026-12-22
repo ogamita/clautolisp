@@ -85,7 +85,7 @@ void OpenDclServer::hello() {
     QApplication::setQuitOnLastWindowClosed(false);
     SexpList shows;
     for (const char* type : {"MODAL", "MODELESS", "PALETTE", "CONTROL-BAR",
-                             "TAB-PAGE"}) {
+                             "TAB-PAGE", "FILE-DIALOG"}) {
         shows.push_back(keyword(type));
     }
     for (const QString& type : FormPane::controlTypes()) {
@@ -158,6 +158,7 @@ void OpenDclServer::answer(long long id, const std::string& request,
             return;
         }
         Sexp position = positionOf(shown.window);
+        if (isInt(items[4]) && items[4].asInt() == 1) shown.pane->reportFiles();
         forget(fid);
         reply(id, list({keyword("OK"), position}));
     } else if (request == "CALL" && items.size() == 7) {

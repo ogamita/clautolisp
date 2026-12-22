@@ -1,6 +1,7 @@
 #include "player.hpp"
 #include "opendcl_grid.hpp"
 #include "opendcl_choices.hpp"
+#include "opendcl_files.hpp"
 #include "opendcl_lists.hpp"
 #include "opendcl_pictures.hpp"
 #include "opendcl_table.hpp"
@@ -142,7 +143,7 @@ bool Player::perform(const SexpList& action) {
     static const std::set<std::string> known = {
         "CLICK", "TYPE", "KEY", "TAB", "RESIZE", "CLOSE", "GRAB", "SELECT",
         "DROP", "DOUBLE-CLICK", "RIGHT-CLICK", "DRAG", "PIXELS",
-        "CELL", "HEADER", "CHOOSE", "ITEM", "DAY", "ENTER", "LEAVE",
+        "CELL", "HEADER", "CHOOSE", "FILE-TYPE", "ITEM", "DAY", "ENTER", "LEAVE",
         "MOVE"};
     const std::string& what = action[0].asKeyword();
     if (what == "QUIT") {
@@ -221,12 +222,22 @@ bool Player::perform(const SexpList& action) {
         if (!widget) return false;
     }
     if (what == "CHOOSE") {
-        auto* dialog = grid ? grid->findChild<QFileDialog*>() : nullptr;
+        auto* dialog = grid ? grid->findChild<QFileDialog*>()
+                            : qobject_cast<QFileDialog*>(widget);
         if (!dialog || !dialog->isVisible() || action.size() < 4) return false;
         auto* name = dialog->findChild<QLineEdit*>("fileNameEdit");
         if (!name) return false;
+        name->setFocus();
         name->setText(decodeText(action[3]));
         return QMetaObject::invokeMethod(dialog, "accept");
+    }
+    if (what == "FILE-TYPE") {
+        auto* types = widget->findChild<QComboBox*>("fileTypeCombo");
+        if (!types || action.size() < 4) return false;
+        const int index = static_cast<int>(action[3].asInt());
+        types->setCurrentIndex(index);
+        emit types->activated(index);
+        return true;
     }
     auto* options = dynamic_cast<OptionList*>(widget);
     if (what == "CLICK" && action.size() == 5) {
@@ -298,6 +309,17 @@ bool Player::perform(const SexpList& action) {
     if (action.size() < 4) return false;
     if (what == "SELECT") {
         int index = static_cast<int>(action[3].asInt());
+        if (auto* files = dynamic_cast<FileExplorer*>(widget)) {
+            // once the folder has been read
+            QAbstractItemView* list = files->view();
+            const QModelIndex row = list->model()->index(index, 0, list->rootIndex());
+            if (!row.isValid()) return false;
+            list->setFocus();
+            clickAt(list->viewport(), list->visualRect(row).center(),
+                    action.size() > 4 && isTrue(action[4]) ? Qt::ControlModifier
+                                                           : Qt::NoModifier);
+            return true;
+        }
         if (combo) {
             // What the list does, without the time it wants between two clicks.
             if (index < 0 || index >= combo->count()) return false;

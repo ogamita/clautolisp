@@ -25,7 +25,9 @@
 //                                  fourth argument, t, press Shift too
 //   (:enter FORM) (:leave FORM)    the mouse comes over the form, and leaves it
 //   (:move FORM CONTROL X Y)       the mouse moves over the control
-//   (:choose FORM CONTROL "file")  in the dialog a cell of a grid has opened
+//   (:choose FORM CONTROL "file")  in the dialog a cell of a grid has opened, or in a
+//                                  file explorer: as if it were typed
+//   (:file-type FORM CONTROL N)    the type of the files a file explorer shows
 //   (:resize FORM WIDTH HEIGHT)
 //   (:close FORM)                  close its window as the window manager does
 //   (:grab FORM "file.png")        write a picture of the form

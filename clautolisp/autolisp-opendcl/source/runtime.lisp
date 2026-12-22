@@ -36,6 +36,8 @@
   (view nil)                            ; from where the scene is seen
   (grid nil)                            ; what a grid shows, a GRID
   (tree nil)                            ; what a tree shows, a TREE
+  (start nil)                           ; of a file explorer: (PATH EXTENSION)
+  (chosen '())                          ; and the files the user has taken
   handle)                               ; the AutoLISP value that stands for it
 
 (defstruct (entry (:constructor make-entry
@@ -498,6 +500,7 @@ says nonsense. A request it refuses leaves it as it is."
     (cond ((null control))
           ((string= name "Selection") (setf (control-selection control) value))
           ((string= name "Folder") (folder-opened control value))
+          ((string= name "Files") (setf (control-chosen control) value))
           (property
            (setf (cdr property) value)
            (pushnew (car property) (control-changed control)
@@ -520,6 +523,10 @@ the last one first.")
         while parent do (setf form parent)
         finally (return form)))
 
+(defun modal-p (form)
+  "Whether dcl-Form-Show waits until FORM is closed."
+  (member (form-type form) '(:modal :file-dialog)))
+
 (defun later-p (control event)
   "Whether the handler of EVENT is called when clautolisp is ready for a command: the
 property EventInvoke asks for it, which modal forms ignore."
@@ -527,7 +534,7 @@ property EventInvoke asks for it, which modal forms ignore."
        (string-not-equal event "Initialize")
        (eql 1 (cdr (assoc "EventInvoke" (control-properties control)
                           :test #'string=)))
-       (not (eq (form-type (form-of-window (control-form control))) :modal))))
+       (not (modal-p (form-of-window (control-form control))))))
 
 (defun call-handler-function (handler arguments)
   "Call the function HANDLER. An error in it is reported and does not close the
@@ -656,6 +663,7 @@ active."
                      (cond ((string= name "Selection")
                             (control-selection control))
                            ((string= name "ItemImages") (entry-images control))
+                           ((string= name "Start") (control-start control))
                            ((string= name "List") (items control))
                            ((member name '("Folder" "DwgName") :test #'string=)
                             (control-file control))
@@ -691,7 +699,7 @@ is active."
         do (let* ((control (pop *unsent-controls*))
                   (names (shiftf (control-unsent control) '())))
              ;; the items before what is selected among them
-             (dolist (name '("Picture" "DwgName" "Folder" "List" "ItemImages" "ItemData"
+             (dolist (name '("Start" "Picture" "DwgName" "Folder" "List" "ItemImages" "ItemData"
                              "Scene" "View" "BlockScenes" "Rows" "Columns" "Changes" "Cells" "CurrentCell" "Selection"
                              "SelectionMark" "Text" "Value"
                              "TabCaptionList" "ButtonCaptionList"
@@ -722,6 +730,7 @@ it. Return its number, or NIL when it was closed at once."
       (mapc #'prepare-block-control (form-controls part))
       (mapc #'prepare-grid (form-controls part))
       (mapc #'prepare-tree (form-controls part))
+      (mapc #'prepare-file-explorer (form-controls part))
       (dolist (control (form-controls part))
         (dolist (name (reverse (control-changed control)))
           (send-property control name)
@@ -750,7 +759,7 @@ it. Return its number, or NIL when it was closed at once."
      (notice "~A cannot be shown: there is no program to show OpenDCL forms."
              (form-path form))
      nil)
-    ((not (eq (form-type form) :modal))
+    ((not (modal-p form))
      (open-form form position))
     (t
      (let ((number (open-form form position)))
@@ -1070,15 +1079,13 @@ the arguments with the TAKE- functions; NO-MORE-ARGUMENTS says that all are take
     (true-value (unload-project project force))))
 
 (define-opendcl-function "Form-Show"
-  (let* ((form (take-form))
-         (position (when (integerp (first *arguments*))
-                     (list (take-integer) (take-integer)))))
-    (when (eq (form-type form) :file-dialog)
-      (notice "~A: file dialogs cannot be shown yet." (form-path form))
-      (setf *arguments* '()))
-    (no-more-arguments)
-    (unless (eq (form-type form) :file-dialog)
-      (with-renderer-errors (show-form form position)))))
+  (let ((form (take-form)))
+    (if (eq (form-type form) :file-dialog)
+        (with-renderer-errors (show-file-dialog form))
+        (let ((position (when (integerp (first *arguments*))
+                          (list (take-integer) (take-integer)))))
+          (no-more-arguments)
+          (with-renderer-errors (show-form form position))))))
 
 (define-opendcl-function "Form-Close"
   (let* ((form (take-active-form))
