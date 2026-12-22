@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.33 / alfe 2.6.33 /
-read-autolisp 2.6.33). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.34 / alfe 2.6.34 /
+read-autolisp 2.6.34). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -508,6 +508,13 @@ recognises AutoCAD should test =PROGRAM= ("acad") or =PRODUCT=.
 2.6.33: =(clal-inspect OBJECT)= opens the interactive object inspector on
 any value from a program, without a debugger, and returns the object; until
 now only the debugger and the REPL's =,inspect= could open it.
+2.6.34: more =clal-= functions for the debugger UI's frames and windows:
+=clal-set-frame-name=, =clal-frame-width=, =clal-frame-height= and their
+=clal-set-= forms, =clal-frame-device=, =clal-frame-minibuffer=,
+=clal-set-window-name=, =clal-terminal-device-supports-vdt-p=, and a second
+argument to =clal-window-list=. Option lists accept symbols as keys, as
+documented (='((name . "x") (device . vdt))=): they were ignored. Deleting a
+window gives its space to its neighbour.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

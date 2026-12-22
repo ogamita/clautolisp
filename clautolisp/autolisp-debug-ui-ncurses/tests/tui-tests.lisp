@@ -105,7 +105,15 @@
       (clautolisp.ui.tui:select-window w2)
       (is (eq w2 (clautolisp.ui.tui:selected-window)))
       (clautolisp.ui.tui:delete-window w2)
-      (is (= 1 (length (clautolisp.ui.tui:window-list frame nil)))))))
+      (is (= 1 (length (clautolisp.ui.tui:window-list frame nil))))
+      ;; its neighbour takes its space, and the focus
+      (is (equal (list w1) (clautolisp.ui.tui:layout-leaves
+                            (clautolisp.ui.tui:frame-layout frame))))
+      (is (eq w1 (clautolisp.ui.tui:selected-window)))
+      (clautolisp.ui.tui:delete-window mb)
+      (is (null (clautolisp.ui.tui:frame-minibuffer frame)))
+      (clautolisp.ui.tui:delete-window w1)
+      (is (null (clautolisp.ui.tui:frame-layout frame))))))
 
 (test window-layout-tree-over-objects
   (clautolisp.ui.tui:reset-frames)

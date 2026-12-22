@@ -377,16 +377,17 @@ Remaining gaps, each a closable unit:
    program (*inspect-hook*, installed by autolisp-debug-ui-dumb).
    INSPECTOR, the Visual LISP IDE's, stays a stub. Opening it in a window
    of the ncurses UI belongs with gap 3.
-2. clal- wrappers missing for set-frame-name, frame-width / -height and
-   their setters, frame-minibuffer, frame-device, set-window-name,
-   terminal-device-supports-vdt-p; window-list lacks its minibufp argument.
+2. DONE 2.6.34: clal-set-frame-name, clal-frame-width / -height and their
+   setters, clal-frame-device, clal-frame-minibuffer, clal-set-window-name,
+   clal-terminal-device-supports-vdt-p (standard output a terminal, curses
+   loads), and clal-window-list's minibufp. Option lists also take symbols
+   as keys, as documented; only strings were understood.
 3. (clal-make-frame '((device . vdt))) from the plain tty REPL: the vdt
    frame needs a (screen . TUI-SCREEN) that AutoLISP cannot obtain, so it
-   does not switch to curses; terminal-device-supports-vdt-p is only
-   (and screen t), no terminal probe.
-4. delete-window (windows.lisp) does not remove the window from the
-   layout tree (remove-window-from-frame does); select-frame of a smaller
-   frame lacks the centred border; no SIGWINCH handling beyond :resize.
+   does not switch to curses.
+4. PARTIAL 2.6.34: delete-window reorganises the layout. Left:
+   select-frame of a smaller frame lacks the centred border; no SIGWINCH
+   handling beyond :resize.
 5. Stack window: frame lines lack the arguments; keys v d D a c 0-9 I
    M-n M-p < > missing; no frame limit with "more frames" / total count.
 6. clal-sedit does not use (selected-window).

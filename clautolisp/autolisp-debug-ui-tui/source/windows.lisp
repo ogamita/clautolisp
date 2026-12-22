@@ -62,12 +62,13 @@ unless MINIBUFP."
                   (frame-windows f)))))
 
 (defun delete-window (window)
-  "Remove WINDOW from its frame (§5.2)."
+  "Remove WINDOW from its frame (§5.2): the layout is reorganised, WINDOW's
+neighbour taking its space."
   (let ((frame (window-frame window)))
     (when frame
-      (setf (frame-windows frame) (remove window (frame-windows frame)))
-      (when (eq (frame-selected-window frame) window)
-        (setf (frame-selected-window frame) (first (frame-windows frame)))))
+      (remove-window-from-frame frame window)
+      (when (eq (window-role window) :minibuffer)
+        (setf (frame-minibuffer-p frame) nil)))
     nil))
 
 (defun add-window-to-frame (frame &key (name "window") role beside (split :vertical))
@@ -92,9 +93,14 @@ new window."
 Returns WINDOW."
   (setf (frame-windows frame) (remove window (frame-windows frame)))
   (when (frame-layout frame)
-    (setf (frame-layout frame) (tree-remove-leaf (frame-layout frame) window)))
+    (setf (frame-layout frame)
+          ;; the only window: nothing is left to lay out
+          (unless (eq (frame-layout frame) window)
+            (tree-remove-leaf (frame-layout frame) window))))
   (when (eq (frame-selected-window frame) window)
-    (setf (frame-selected-window frame) (first (frame-windows frame))))
+    ;; an ordinary window rather than the minibuffer, when there is one
+    (setf (frame-selected-window frame)
+          (or (first (window-list frame)) (first (frame-windows frame)))))
   window)
 
 (defun selected-window ()
