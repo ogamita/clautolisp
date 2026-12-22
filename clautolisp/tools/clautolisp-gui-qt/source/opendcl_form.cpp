@@ -1,5 +1,6 @@
 #include "opendcl_form.hpp"
 #include "opendcl_lists.hpp"
+#include "opendcl_pictures.hpp"
 
 #include <QCheckBox>
 #include <QCloseEvent>
@@ -85,10 +86,10 @@ const GeometryName geometryNames[] = {
     {"Top", false, &Axis::lead},
     {"Width", true, &Axis::size},
     {"Height", false, &Axis::size},
-    {"LeftFromRight", true, &Axis::leadFromEnd},
-    {"TopFromBottom", false, &Axis::leadFromEnd},
-    {"RightFromRight", true, &Axis::trailFromEnd},
-    {"BottomFromBottom", false, &Axis::trailFromEnd},
+    {"LeftFromRight", true, &Axis::leadDistance},
+    {"TopFromBottom", false, &Axis::leadDistance},
+    {"RightFromRight", true, &Axis::trailDistance},
+    {"BottomFromBottom", false, &Axis::trailDistance},
     {"UseLeftFromRight", true, &Axis::useLead},
     {"UseTopFromBottom", false, &Axis::useLead},
     {"UseRightFromRight", true, &Axis::useTrail},
@@ -115,69 +116,66 @@ void limitText(QLineEdit* line, const OpenDclObject& spec,
 
 // ---- Axis -------------------------------------------------------------------
 
-void Axis::derive(int extent) {
-    leadFromEnd = extent - lead;
-    trailFromEnd = extent - lead - size;
-    middle = 2 * lead + size - extent;
+void Axis::derive(int extent, const SplitterPosition& splitter) {
+    int trail = lead + size;
+    leadDistance = useLead > 2 ? lead - splitter(useLead)
+                   : useLead == 2 ? lead - extent / 2 : extent - lead;
+    trailDistance = useTrail <= 2 ? extent - trail
+                    : downwards ? splitter(useTrail) - trail
+                                : trail - splitter(useTrail);
 }
 
-void Axis::start(int extent, const SplitterPosition& splitter) {
-    // The four distances are those of the project; only the middle is missing.
-    middle = 2 * lead + size - extent;
-    leadSplitter = splitter(useLead, 0);
-    trailSplitter = splitter(useTrail, 0);
+void Axis::setLeadDistance(int value, int extent,
+                           const SplitterPosition& splitter) {
+    setLead(useLead > 2 ? splitter(useLead) + value
+            : useLead == 2 ? extent / 2 + value : extent - value,
+            extent, splitter);
+}
+
+void Axis::setTrailDistance(int value, int extent,
+                            const SplitterPosition& splitter) {
+    int trail = useTrail <= 2 ? extent - value
+                : splitter(useTrail) + (downwards ? -value : value);
+    size = trail - lead;
+    derive(extent, splitter);
 }
 
 void Axis::place(int extent, const SplitterPosition& splitter) {
-    int trail = lead + size;
-    if (useLead == 1) {
-        lead = extent - leadFromEnd;
-    } else if (useLead == 2) {
-        lead = (extent + middle - size) / 2;
-    } else if (useLead >= 10) {
-        int now = splitter(useLead, leadSplitter);
-        lead += now - leadSplitter;
-        leadSplitter = now;
+    int leadKept = leadDistance, trailKept = trailDistance;
+    if (useLead != 0) {
+        lead = useLead > 2 ? splitter(useLead) + leadKept
+               : useLead == 2 ? extent / 2 + leadKept : extent - leadKept;
     }
-    if (useTrail == 1) {
-        size = extent - trailFromEnd - lead;
-    } else if (useTrail >= 10) {
-        int now = splitter(useTrail, trailSplitter);
-        size = trail + now - trailSplitter - lead;
-        trailSplitter = now;
-    }
-    // Not what the edges follow: that must survive a form too small for it.
-    if (useLead != 1) leadFromEnd = extent - lead;
-    if (useTrail != 1) trailFromEnd = extent - lead - size;
+    if (useTrail != 0) setTrailDistance(trailKept, extent, splitter);
+    else derive(extent, splitter);
 }
 
-void Axis::setLead(int value, int extent) {
-    if (useTrail == 1 || useTrail >= 10) size += lead - value;
+void Axis::setLead(int value, int extent, const SplitterPosition& splitter) {
+    if (useTrail != 0) size += lead - value;
     lead = value;
-    derive(extent);
+    derive(extent, splitter);
 }
 
-void Axis::setSize(int value, int extent) {
+void Axis::setSize(int value, int extent, const SplitterPosition& splitter) {
     if (useLead == 2) lead -= (value - size) / 2;
     size = value;
-    derive(extent);
-}
-
-void Axis::setTrailFromEnd(int value, int extent) {
-    size = extent - lead - value;
-    derive(extent);
+    derive(extent, splitter);
 }
 
 // ---- FormPane: making the controls ------------------------------------------
 
 QStringList FormPane::controlTypes() {
     return {"LABEL", "TEXT-BUTTON", "FRAME", "TEXT-BOX", "CHECK-BOX",
-            "OPTION-BUTTON", "TAB-STRIP", "COMBO-BOX", "LIST-BOX"};
+            "OPTION-BUTTON", "TAB-STRIP", "COMBO-BOX", "LIST-BOX",
+            "IMAGE-COMBO-BOX", "GRAPHIC-BUTTON", "PICTURE-BOX", "SPLITTER",
+            "RECTANGLE"};
 }
 
 FormPane::FormPane(long long fid, const OpenDclFormSpec& spec,
-                   FormReporter& reporter, QWidget* parent)
-    : QWidget(parent), fid_(fid), spec_(spec), reporter_(reporter) {
+                   const OpenDclPictures& pictures, FormReporter& reporter,
+                   QWidget* parent)
+    : QWidget(parent), fid_(fid), spec_(spec), pictures_(pictures),
+      reporter_(reporter) {
     const OpenDclObject& form = spec_.itself;
     resize(qMax(1, static_cast<int>(form.integer("Width", 200))),
            qMax(1, static_cast<int>(form.integer("Height", 100))));
@@ -190,8 +188,16 @@ FormPane::FormPane(long long fid, const OpenDclFormSpec& spec,
             axis.*entry.value =
                 static_cast<int>(object.integer(entry.name));
         }
+        QSize size = automaticSize(*control);
+        if (size.isValid()) {
+            control->x.setSize(size.width(), width(), splitterPosition(true));
+            control->y.setSize(size.height(), height(), splitterPosition(false));
+        }
         makeWidget(*control);
         QWidget* widget = control->widget;
+        if (control->spec.type == "SPLITTER") {
+            splitters_.push_back(control.get());
+        }
         controls_.push_back(std::move(control));
         // The first controls of a form are in front of the others, and the Tab
         // key goes through them in their order.
@@ -200,10 +206,6 @@ FormPane::FormPane(long long fid, const OpenDclFormSpec& spec,
             if (previous) QWidget::setTabOrder(previous, widget);
             previous = widget;
         }
-    }
-    for (auto& control : controls_) {
-        control->x.start(width(), splitterPosition(true));
-        control->y.start(height(), splitterPosition(false));
     }
     place();
     quiet_ = false;
@@ -275,10 +277,17 @@ void FormPane::makeWidget(Control& control) {
         });
         control.widget = tabs;
         if (!tabs_) tabs_ = tabs;
-    } else if (type == "COMBO-BOX") {
+    } else if (type == "COMBO-BOX" || type == "IMAGE-COMBO-BOX") {
         makeComboBox(control);
     } else if (type == "LIST-BOX") {
         makeListBox(control);
+    } else if (type == "GRAPHIC-BUTTON" || type == "PICTURE-BOX" ||
+               type == "SPLITTER") {
+        makePictureControl(control);
+    } else if (type == "RECTANGLE") {
+        auto* frame = new QFrame(this);
+        frame->setAttribute(Qt::WA_TransparentForMouseEvents);
+        control.widget = frame;
     } else {
         // Not known here yet: show at least that there is something.
         auto* label = new QLabel(type.toLower(), this);
@@ -290,15 +299,21 @@ void FormPane::makeWidget(Control& control) {
         return;
     }
     control.widget->installEventFilter(this);
+    if (!spec.eventName("MouseMove").isEmpty()) {
+        control.widget->setMouseTracking(true);
+    }
     for (const char* name : {"List", "ItemData", "Caption", "Text", "Value", "TabCaptionList",
                              "Font", "ForeColor", "Justification", "ReadOnly",
                              "DropdownHeight", "SelectionStyle", "MultiColumn",
                              "TextLimit", "FilterStyle", "BorderStyle",
                              "MarginLeft", "HScrollBar", "VScrollBar",
+                             "GraphicButtonStyle", "MouseOverPicture",
+                             "EdgeStyle", "BackColor", "Picture",
                              "ToolTipMainText", "IsTabStop", "Enabled",
                              "Visible"}) {
         if (spec.has(name) || QString(name) == "Font") apply(control, name);
     }
+    if (type == "PICTURE-BOX") applyColors(control);    // white if not said
 }
 
 void FormPane::applyFont(Control& control) {
@@ -341,6 +356,9 @@ void FormPane::applyColors(Control& control) {
             palette.setColor(edit ? QPalette::Base : QPalette::Window, color);
         }
         if (!edit) widget->setAutoFillBackground(color.isValid());
+    } else if (control.spec.type == "PICTURE-BOX") {
+        palette.setColor(QPalette::Window, Qt::white);
+        widget->setAutoFillBackground(true);
     }
     widget->setPalette(palette);
 }
@@ -381,7 +399,13 @@ void FormPane::apply(Control& control, const QString& name) {
     const QString& type = spec.type;
     bool wasQuiet = quiet_;
     quiet_ = true;
-    if (type == "COMBO-BOX" || type == "LIST-BOX") applyList(control, key);
+    if (type == "COMBO-BOX" || type == "LIST-BOX" ||
+        type == "IMAGE-COMBO-BOX") {
+        applyList(control, key);
+    } else if (type == "GRAPHIC-BUTTON" || type == "PICTURE-BOX" ||
+               type == "SPLITTER") {
+        applyPicture(control, key);
+    }
     if (key == "visible") {
         widget->setVisible(spec.flag("Visible", true));
     } else if (!controlTypes().contains(type)) {
@@ -481,7 +505,8 @@ void FormPane::apply(Control& control, const QString& name) {
                                         : Qt::ScrollBarAlwaysOff);
         }
     } else if (key == "istabstop") {
-        if (type != "TAB-STRIP" && !isLabelLike(type) && type != "FRAME") {
+        if (type != "TAB-STRIP" && !isLabelLike(type) && type != "FRAME" &&
+            type != "SPLITTER" && type != "RECTANGLE") {
             widget->setFocusPolicy(spec.flag("IsTabStop", true)
                                        ? Qt::StrongFocus : Qt::ClickFocus);
         }
@@ -553,24 +578,45 @@ QWidget* FormPane::widgetNamed(const QString& name) const {
 // ---- FormPane: geometry -----------------------------------------------------
 
 Axis::SplitterPosition FormPane::splitterPosition(bool horizontal) const {
-    return [this, horizontal](int id, int fallback) {
-        Control* splitter = id >= 10 ? find(id) : nullptr;
-        return splitter ? (horizontal ? splitter->x : splitter->y).lead
-                        : fallback;
+    return [this, horizontal](int id) {
+        for (Control* splitter : splitters_) {
+            if (splitter->spec.id == id) {
+                return (horizontal ? splitter->x : splitter->y).lead;
+            }
+        }
+        return 0;                       // as OpenDCL, when there is none
     };
 }
 
+void FormPane::keepInside(Control& splitter) {
+    bool across = splitter.x.size <= splitter.y.size;
+    Axis& axis = across ? splitter.x : splitter.y;
+    int extent = across ? width() : height();
+    int farthest = extent -
+                   static_cast<int>(splitter.spec.integer("ClosestOutside"));
+    int nearest = static_cast<int>(splitter.spec.integer("ClosestInside"));
+    axis.lead = qMax(nearest, qMin(farthest, axis.lead));
+    if (axis.useLead == 0) axis.derive(extent, splitterPosition(across));
+}
+
 void FormPane::place() {
-    // The splitters first: others follow them.
-    for (bool splitters : {true, false}) {
-        for (auto& control : controls_) {
-            if ((control->spec.type == "SPLITTER") != splitters) continue;
-            control->x.place(width(), splitterPosition(true));
-            control->y.place(height(), splitterPosition(false));
-            control->widget->setGeometry(control->x.lead, control->y.lead,
-                                         qMax(0, control->x.size),
-                                         qMax(0, control->y.size));
+    auto placeOne = [this](Control& control) {
+        control.x.place(width(), splitterPosition(true));
+        control.y.place(height(), splitterPosition(false));
+    };
+    // The splitters first: others follow them. They can follow each other, in any
+    // order, which takes as many rounds as there are of them at most.
+    for (size_t round = 0; round < splitters_.size(); ++round) {
+        for (Control* splitter : splitters_) {
+            placeOne(*splitter);
+            keepInside(*splitter);
         }
+    }
+    for (auto& control : controls_) {
+        if (control->spec.type != "SPLITTER") placeOne(*control);
+        control->widget->setGeometry(control->x.lead, control->y.lead,
+                                     qMax(0, control->x.size),
+                                     qMax(0, control->y.size));
     }
 }
 
@@ -600,12 +646,24 @@ void FormPane::reportGeometry() {
     };
     bool wide = report(spec_.itself, 0, "Width", width());
     bool high = report(spec_.itself, 0, "Height", height());
+    std::vector<Control*> splitters;    // that have moved
     for (auto& control : controls_) {
         for (const GeometryName& entry : geometryNames) {
             const Axis& axis = entry.horizontal ? control->x : control->y;
-            report(control->spec, control->spec.id, entry.name,
-                   axis.*entry.value);
+            bool moved = report(control->spec, control->spec.id, entry.name,
+                                axis.*entry.value);
+            if (moved && entry.value == &Axis::lead &&
+                control->spec.type == "SPLITTER") {
+                splitters.push_back(control.get());
+            }
         }
+    }
+    for (Control* splitter : splitters) {
+        userEvent(*splitter, "SplitterMoved",
+                  {Sexp::makeInt(splitter->x.lead),
+                   Sexp::makeInt(splitter->y.lead),
+                   Sexp::makeInt(splitter->x.size),
+                   Sexp::makeInt(splitter->y.size)});
     }
     if (wide || high) {
         QString name = spec_.itself.eventName("Size");
@@ -621,22 +679,17 @@ void FormPane::setGeometryProperty(Control& control, const QString& name,
     const GeometryName* entry = geometryName(name);
     Axis& axis = entry->horizontal ? control.x : control.y;
     int extent = entry->horizontal ? width() : height();
+    auto splitter = splitterPosition(entry->horizontal);
     if (entry->value == &Axis::lead) {
-        axis.setLead(value, extent);
+        axis.setLead(value, extent, splitter);
     } else if (entry->value == &Axis::size) {
-        axis.setSize(value, extent);
-    } else if (entry->value == &Axis::leadFromEnd) {
-        axis.setLead(extent - value, extent);
-    } else if (entry->value == &Axis::trailFromEnd) {
-        axis.setTrailFromEnd(value, extent);
+        axis.setSize(value, extent, splitter);
+    } else if (entry->value == &Axis::leadDistance) {
+        axis.setLeadDistance(value, extent, splitter);
+    } else if (entry->value == &Axis::trailDistance) {
+        axis.setTrailDistance(value, extent, splitter);
     } else {
-        axis.*entry->value = value;
-        Control* splitter = value >= 10 ? find(value) : nullptr;
-        if (splitter) {
-            int now = (entry->horizontal ? splitter->x : splitter->y).lead;
-            (entry->value == &Axis::useLead ? axis.leadSplitter
-                                            : axis.trailSplitter) = now;
-        }
+        axis.*entry->value = value;     // the distances have another meaning now
     }
     place();
     if (isVisible()) reportGeometry();
@@ -658,6 +711,14 @@ bool FormPane::setProperty(long long cid, const QString& name,
                             static_cast<int>(control->spec.integer(name)));
     } else {
         apply(*control, name);
+    }
+    QString key = name.toLower();
+    if (key == "picture" || key == "autosize" || key == "borderstyle") {
+        QSize size = automaticSize(*control);
+        if (size.isValid()) {
+            setGeometryProperty(*control, "Width", size.width());
+            setGeometryProperty(*control, "Height", size.height());
+        }
     }
     return true;
 }
@@ -706,6 +767,14 @@ void FormPane::optionClicked(Control& clicked) {
 bool FormPane::eventFilter(QObject* object, QEvent* event) {
     Control* control = controlOf(object);
     if (!control) return QWidget::eventFilter(object, event);
+    if (event->type() == QEvent::MouseMove) {
+        mouseMoved(*control, *static_cast<QMouseEvent*>(event));
+        return false;
+    }
+    if (control->spec.type == "PICTURE-BOX" && control->widget->isEnabled() &&
+        pictureBoxEvent(*control, event)) {
+        return true;
+    }
     switch (event->type()) {
         case QEvent::FocusIn:
         case QEvent::FocusOut:
@@ -727,7 +796,8 @@ bool FormPane::eventFilter(QObject* object, QEvent* event) {
             if (key != Qt::Key_Return && key != Qt::Key_Enter) break;
             const QString& type = control->spec.type;
             if (type == "TEXT-BOX") userEvent(*control, "ReturnPressed");
-            if ((type == "TEXT-BOX" || type == "COMBO-BOX") &&
+            bool combo = type == "COMBO-BOX" || type == "IMAGE-COMBO-BOX";
+            if ((type == "TEXT-BOX" || combo) &&
                 control->spec.flag("ReturnAsTab")) {
                 focusNextChild();
                 return true;
@@ -737,7 +807,7 @@ bool FormPane::eventFilter(QObject* object, QEvent* event) {
                 userEvent(*control, "DblClicked");
                 return true;
             }
-            if (type == "LIST-BOX" || type == "COMBO-BOX") {
+            if (type == "LIST-BOX" || combo) {
                 // Enter is for the form, whatever Qt would do with it here
                 event->ignore();
                 return true;
@@ -764,6 +834,7 @@ FormWindow::FormWindow(FormPane* pane, FormReporter& reporter)
     }
     setWindowFlags(flags);
     applyProperty("TitleBarText");
+    applyProperty("TitleBarIcon");
     applyProperty("BackColor");
     applySize();
 }
@@ -798,6 +869,12 @@ void FormWindow::applyProperty(const QString& name) {
     const QString key = name.toLower();
     if (key == "titlebartext") {
         setWindowTitle(form.text("TitleBarText"));
+    } else if (key == "titlebaricon") {
+        const OpenDclPicture picture =
+            pane_->pictures().value(form.integer("TitleBarIcon", -1));
+        setWindowIcon(picture.isNull()
+                          ? QIcon()
+                          : QIcon(QPixmap::fromImage(picture.seeThrough)));
     } else if (key == "backcolor") {
         QPalette palette = QDialog::palette();
         QColor color = form.color("BackColor", QPalette());

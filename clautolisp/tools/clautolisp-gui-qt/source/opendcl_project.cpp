@@ -60,6 +60,9 @@ OpenDclObject decodeObject(const SexpList& node) {
             object.events.insert(name.toLower(), name);
         }
     }
+    if (const Sexp* images = field(node, "IMAGE-LIST")) {
+        object.images = decodeImageList(*images);
+    }
     return object;
 }
 
@@ -203,6 +206,12 @@ OpenDclProject decodeOpenDclProject(const Sexp& tree) {
             form.controls.append(control);
         }
         project.forms.append(form);
+    }
+    for (const Sexp& item : listField(root, "PICTURES")) {
+        const Sexp* id = field(nodeOf(item, "PICTURE"), "ID");
+        if (id && id->type() == Sexp::Type::Integer) {
+            project.pictures.insert(id->asInt(), decodePicture(item));
+        }
     }
     return project;
 }

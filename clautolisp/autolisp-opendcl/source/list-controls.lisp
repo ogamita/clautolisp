@@ -27,7 +27,10 @@
     (pushnew name (control-changed control) :test #'string=)
     (changed-later control name)))
 
-(defun items (control) (control-value control "List"))
+(defun items (control)
+  (if (image-combo-p control)
+      (mapcar #'entry-text (control-entries control))
+      (control-value control "List")))
 (defun item-count (control) (length (items control)))
 
 (defun item (control index)
@@ -36,14 +39,19 @@
 
 (defun item-data (control)
   "The data of all the items, in a new list."
-  (loop with data = (control-value control "ItemData")
-        repeat (item-count control)
-        collect (or (pop data) 0)))
+  (if (image-combo-p control)
+      (mapcar #'entry-data (control-entries control))
+      (loop with data = (control-value control "ItemData")
+            repeat (item-count control)
+            collect (or (pop data) 0))))
 
 (defun put-items (control items data)
   (put-value control "List" items)
   (when (or data (control-value control "ItemData"))
     (put-value control "ItemData" data)))
+
+(defun combo-box-p (control)
+  (member (control-type control) '(:combo-box :image-combo-box)))
 
 (defun edit-box-p (control)
   "Whether the user can type in CONTROL, a combo box."
@@ -63,7 +71,7 @@
   "Select the item INDEX of CONTROL and no other, or none when there is no such
 item, as when INDEX is -1."
   (put-selection control (and (item control index) (list index)))
-  (when (eq (control-type control) :combo-box)
+  (when (combo-box-p control)
     (put-value control "Text" (or (item control index) ""))))
 
 (defun current-index (control)
@@ -75,7 +83,9 @@ accepts, coming back to the first after the last one; -1 if there is none."
   (let* ((items (coerce (items control) 'vector))
          (count (length items))
          (start (if (< -1 start count) start -1)))
-    (loop for i from 1 to count
+    (loop for i from 1 to (if (and (image-combo-p control) (string= text ""))
+                              0         ; in no item there
+                              count)
           for index = (mod (+ start i) count)
           when (funcall matcher (aref items index) text)
             return index
@@ -100,7 +110,9 @@ accepts, coming back to the first after the last one; -1 if there is none."
   "What Windows does when all the items of CONTROL are given again: sort them if
 they are to be, and forget the selection, which a combo box finds again. OPENINGP
 says that the form is being opened."
-  (fill-from-cad control openingp)
+  (if (image-combo-p control)
+      (fill-from-list control)
+      (fill-from-cad control openingp))
   (when (and (control-value control "Sorted") (null (combo-style control)))
     (let ((sorted (stable-sort (mapcar #'cons (items control) (item-data control))
                                #'string-lessp :key #'car)))
@@ -109,12 +121,12 @@ says that the form is being opened."
                    (mapcar #'car sorted)
                    (and (control-value control "ItemData")
                         (mapcar #'cdr sorted))))))
-  (if (eq (control-type control) :combo-box)
+  (if (combo-box-p control)
       (select-text control)
       (put-selection control '())))
 
 (defun list-control-p (control)
-  (member (control-type control) '(:combo-box :list-box)))
+  (member (control-type control) '(:combo-box :list-box :image-combo-box)))
 
 (defun prepare-list-control (control)
   "CONTROL is about to be shown."
@@ -130,7 +142,7 @@ says that the form is being opened."
   (when (list-control-p control)
     (cond ((string= name "List") (refill control))
           ((not (and (string= name "Text")
-                     (eq (control-type control) :combo-box))))
+                     (combo-box-p control))))
           ((eq (combo-style control) :folders)
            (show-folder control (control-value control "Text")))
           (t (select-text control)))))
@@ -162,12 +174,15 @@ if that is possible. This does not sort."
     (let ((data (and (control-value control "ItemData") (item-data control))))
       (flet ((without (list)
                (append (subseq list 0 index) (nthcdr (1+ index) list))))
-        (put-items control (without (items control)) (and data (without data)))))
+        (if (image-combo-p control)
+            (put-entries control (without (control-entries control)) t)
+            (put-items control (without (items control))
+                       (and data (without data))))))
     (put-selection control
                    (loop for i in (control-selection control)
                          unless (= i index)
                            collect (if (< index i) (1- i) i)))
-    (when (and (eq (control-type control) :combo-box)
+    (when (and (combo-box-p control)
                (not (edit-box-p control))
                (null (control-selection control)))
       (put-value control "Text" ""))
@@ -269,18 +284,22 @@ arguments to send."
   (define-adding "AddString")
   (define-adding "AddList"))
 
-(define-list-function (control :combo-box :list-box) "Clear"
+(define-list-function (control :combo-box :list-box :image-combo-box)
+    "Clear"
   (no-more-arguments)
-  (put-items control '() '())
-  (fill-from-cad control nil)
+  (cond ((image-combo-p control) (put-entries control '() t))
+        (t (put-items control '() '())
+           (fill-from-cad control nil)))
   (select-item control -1)
   (autolisp-true-symbol))
 
-(define-list-function (control :combo-box :list-box) "GetCount"
+(define-list-function (control :combo-box :list-box :image-combo-box)
+    "GetCount"
   (no-more-arguments)
   (item-count control))
 
-(define-list-function (control :combo-box :list-box) "DeleteItem"
+(define-list-function (control :combo-box :list-box :image-combo-box)
+    "DeleteItem"
   (let ((index (take-integer)))
     (no-more-arguments)
     (true-value (delete-item control index))))
@@ -291,20 +310,23 @@ arguments to send."
     (no-more-arguments)
     (true-value (insert-item control index text))))
 
-(define-list-function (control :combo-box :list-box) "FindString"
+(define-list-function (control :combo-box :list-box :image-combo-box)
+    "FindString"
   (let* ((text (take-string))
          (start (take-optional-integer -1)))
     (no-more-arguments)
     (find-item control text start #'item-begins-with-p)))
 
 ;; Exact but for the case, whatever the documentation says.
-(define-list-function (control :combo-box :list-box) "FindStringExact"
+(define-list-function (control :combo-box :list-box :image-combo-box)
+    "FindStringExact"
   (let* ((text (take-string))
          (start (take-optional-integer -1)))
     (no-more-arguments)
     (find-item control text start #'string-equal)))
 
-(define-list-function (control :combo-box :list-box) "SelectString"
+(define-list-function (control :combo-box :list-box :image-combo-box)
+    "SelectString"
   (let* ((text (take-string))
          (start (take-optional-integer (current-index control)))
          (index (find-item control text start #'item-begins-with-p)))
@@ -315,21 +337,26 @@ arguments to send."
           (t (select-item control index)))
     index))
 
-(define-list-function (control :combo-box :list-box) "GetItemData"
+(define-list-function (control :combo-box :list-box :image-combo-box)
+    "GetItemData"
   (let ((index (take-integer)))
     (no-more-arguments)
     (to-autolisp (if (item control index)
                      (nth index (item-data control))
                      -1))))
 
-(define-list-function (control :combo-box :list-box) "SetItemData"
+(define-list-function (control :combo-box :list-box :image-combo-box)
+    "SetItemData"
   (let* ((index (take-integer))
          (new (take-data)))
     (no-more-arguments)
     (when (item control index)
       (let ((data (item-data control)))
         (setf (nth index data) new)
-        (put-value control "ItemData" data))
+        (cond ((image-combo-p control)
+               (setf (entry-data (nth index (control-entries control))) new)
+               (put-entries control (control-entries control) t))
+              (t (put-value control "ItemData" data))))
       (autolisp-true-symbol))))
 
 (define-list-function (control :combo-box :list-box) "Dir"
@@ -340,22 +367,22 @@ arguments to send."
     (refill control)
     (true-value (or (eq (control-type control) :list-box) (items control)))))
 
-(define-list-function (control :combo-box) "GetCurSel"
+(define-list-function (control :combo-box :image-combo-box) "GetCurSel"
   (no-more-arguments)
   (current-index control))
 
-(define-list-function (control :combo-box) "SetCurSel"
+(define-list-function (control :combo-box :image-combo-box) "SetCurSel"
   (let ((index (take-integer)))
     (no-more-arguments)
     (select-item control index)
     (true-value (= index (current-index control)))))
 
-(define-list-function (control :combo-box) "GetLBText"
+(define-list-function (control :combo-box :image-combo-box) "GetLBText"
   (let ((index (take-integer)))
     (no-more-arguments)
     (make-autolisp-string (or (item control index) ""))))
 
-(define-list-function (control :combo-box) "GetEBText"
+(define-list-function (control :combo-box :image-combo-box) "GetEBText"
   (no-more-arguments)
   ;; without an edit box, what is shown is the item selected
   (make-autolisp-string
@@ -437,16 +464,21 @@ CONTROL allows it."
 
 ;;; What only the renderer knows
 
-(define-asking-function :combo-box "GetTopIndex" '())
-(define-asking-function :combo-box "SetTopIndex" (list (take-integer)))
-(define-asking-function :combo-box "GetDroppedWidth" '())
-(define-asking-function :combo-box "SetDroppedWidth" (list (take-integer)))
-;; The end comes first, then the start.
-(define-asking-function :combo-box "GetEditSel" '())
-(define-asking-function :combo-box "SetEditSel"
-  (list (take-integer) (take-integer)))
-;; This removes what is selected in the edit box, not all of its text.
-(define-asking-function :combo-box "ClearEdit" '())
+(macrolet
+    ((define-asking-functions (type)
+       `(progn
+          (define-asking-function ,type "GetTopIndex" '())
+          (define-asking-function ,type "SetTopIndex" (list (take-integer)))
+          (define-asking-function ,type "GetDroppedWidth" '())
+          (define-asking-function ,type "SetDroppedWidth" (list (take-integer)))
+          ;; The end comes first, then the start.
+          (define-asking-function ,type "GetEditSel" '())
+          (define-asking-function ,type "SetEditSel"
+            (list (take-integer) (take-integer)))
+          ;; This removes what is selected in the edit box, not all of its text.
+          (define-asking-function ,type "ClearEdit" '()))))
+  (define-asking-functions :combo-box)
+  (define-asking-functions :image-combo-box))
 (define-asking-function :list-box "GetTopIndex" '())
 (define-asking-function :list-box "SetTopIndex" (list (take-integer)))
 (define-asking-function :list-box "GetFocusIndex" '())

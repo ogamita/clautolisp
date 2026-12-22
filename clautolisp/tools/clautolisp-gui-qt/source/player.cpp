@@ -1,5 +1,6 @@
 #include "player.hpp"
 #include "opendcl_lists.hpp"
+#include "opendcl_pictures.hpp"
 
 #include <QAbstractButton>
 #include <QApplication>
@@ -31,7 +32,24 @@ void press(QWidget* widget, int key, const QString& text = QString()) {
 }
 
 void clickAt(QWidget* widget, QPointF at, Qt::KeyboardModifiers modifiers = {},
-             QEvent::Type type = QEvent::MouseButtonPress);
+             QEvent::Type type = QEvent::MouseButtonPress,
+             Qt::MouseButton button = Qt::LeftButton);
+
+// Press at FROM, a point of WIDGET, and release at TO.
+void drag(QWidget* widget, QPoint from, QPoint to) {
+    QPoint begin = widget->mapToGlobal(from), end = widget->mapToGlobal(to);
+    auto send = [widget](QEvent::Type type, QPoint global,
+                         Qt::MouseButton button, Qt::MouseButtons buttons) {
+        // WIDGET itself moves when it is a splitter
+        QMouseEvent event(type, QPointF(widget->mapFromGlobal(global)),
+                          QPointF(global), button, buttons, Qt::NoModifier);
+        QApplication::sendEvent(widget, &event);
+    };
+    send(QEvent::MouseButtonPress, begin, Qt::LeftButton, Qt::LeftButton);
+    send(QEvent::MouseMove, (begin + end) / 2, Qt::NoButton, Qt::LeftButton);
+    send(QEvent::MouseMove, end, Qt::NoButton, Qt::LeftButton);
+    send(QEvent::MouseButtonRelease, end, Qt::LeftButton, Qt::NoButton);
+}
 
 void click(QWidget* widget) {
     QPointF at(widget->rect().center());
@@ -42,10 +60,10 @@ void click(QWidget* widget) {
 }
 
 void clickAt(QWidget* widget, QPointF at, Qt::KeyboardModifiers modifiers,
-             QEvent::Type type) {
+             QEvent::Type type, Qt::MouseButton button) {
     QPointF global(widget->mapToGlobal(at.toPoint()));
-    QMouseEvent down(type, at, global, Qt::LeftButton, Qt::LeftButton, modifiers);
-    QMouseEvent up(QEvent::MouseButtonRelease, at, global, Qt::LeftButton,
+    QMouseEvent down(type, at, global, button, button, modifiers);
+    QMouseEvent up(QEvent::MouseButtonRelease, at, global, button,
                    Qt::NoButton, modifiers);
     if (widget->focusPolicy() & Qt::ClickFocus) widget->setFocus();
     QPointer<QWidget> target(widget);
@@ -103,7 +121,7 @@ void Player::step() {
 bool Player::perform(const SexpList& action) {
     static const std::set<std::string> known = {
         "CLICK", "TYPE", "KEY", "TAB", "RESIZE", "CLOSE", "GRAB", "SELECT",
-        "DROP", "DOUBLE-CLICK"};
+        "DROP", "DOUBLE-CLICK", "RIGHT-CLICK", "DRAG", "PIXELS"};
     const std::string& what = action[0].asKeyword();
     if (what == "QUIT") {
         QApplication::exit(0);
@@ -128,6 +146,8 @@ bool Player::perform(const SexpList& action) {
         if (key == "ENTER") press(target, Qt::Key_Return, "\r");
         else if (key == "ESCAPE") press(target, Qt::Key_Escape);
         else if (key == "TAB") press(target, Qt::Key_Tab, "\t");
+        else if (key == "SPACE") press(target, Qt::Key_Space, " ");
+        else if (key == "LEFT") press(target, Qt::Key_Left);
         else return false;
         return true;
     }
@@ -152,6 +172,37 @@ bool Player::perform(const SexpList& action) {
         if (!combo) return false;
         combo->setFocus();
         combo->showPopup();
+        return true;
+    }
+    if (what == "RIGHT-CLICK") {
+        clickAt(widget, widget->rect().center(), {},
+                QEvent::MouseButtonPress, Qt::RightButton);
+        return true;
+    }
+    if (what == "DRAG" && action.size() == 7) {
+        auto number = [&action](size_t i) {
+            return static_cast<int>(action[i].asInt());
+        };
+        drag(widget, QPoint(number(3), number(4)), QPoint(number(5), number(6)));
+        return true;
+    }
+    if (what == "PIXELS") {
+        // Only without a program at the other end: it does not expect this.
+        if (!alone_) return true;
+        QImage image = widget->grab().toImage();
+        SexpList colors{Sexp::makeKeyword("PIXELS"), action[2]};
+        for (size_t i = 3; i + 1 < action.size(); i += 2) {
+            QPoint at(static_cast<int>(action[i].asInt()),
+                      static_cast<int>(action[i + 1].asInt()));
+            colors.push_back(Sexp::makeString(
+                image.pixelColor(at).name().toStdString()));
+        }
+        writeMessage(std::cout, Sexp::makeList(std::move(colors)));
+        return true;
+    }
+    if (what == "DOUBLE-CLICK" && !box) {
+        clickAt(widget, widget->rect().center(), {},
+                QEvent::MouseButtonDblClick);
         return true;
     }
     if (what == "DOUBLE-CLICK") {

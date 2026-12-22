@@ -25,12 +25,24 @@
   (changed '())                         ; names whose value is not the project's
   (selection '())                       ; of a list: the indices, in order
   (unsent '())                          ; names whose value the renderer lacks
+  (entries '())                         ; of an image combo box: its items
   handle)                               ; the AutoLISP value that stands for it
+
+(defstruct (entry (:constructor make-entry
+                      (text &optional (image -1) (selected image) (indent 0)
+                                      (data 0))))
+  "An item of a combo box with images: its text, the numbers of its images when it is not selected and when
+it is, its distance from the edge, its data."
+  text image selected indent data)
+
+(defun image-combo-p (control)
+  (eq (control-type control) :image-combo-box))
 
 (defstruct form
   project type name id parent
   (controls '())                        ; the first is the form itself
   (number nil)                          ; its FID while it is active
+  (shown nil)                           ; whether it is on the screen
   (status nil)                          ; what it was closed with
   (closing nil))                        ; what Form-Close gave while it was closing
 
@@ -336,6 +348,7 @@ form itself, when the third string is missing or names no control."
     (when (form-number part)
       (setf *active-forms* (remove part *active-forms*)
             (form-number part) nil
+            (form-shown part) nil
             (form-status part) status
             (form-closing part) nil)
       (dolist (control (form-controls part))
@@ -536,10 +549,12 @@ active."
                (list :property-set (form-number form)
                      (if (eq control (form-itself form)) 0 (control-id control))
                      name
-                     (if (string= name "Selection")
-                         (control-selection control)
-                         (cdr (assoc name (control-properties control)
-                                     :test #'string=)))))))
+                     (cond ((string= name "Selection")
+                            (control-selection control))
+                           ((string= name "ItemImages") (entry-images control))
+                           ((string= name "List") (items control))
+                           (t (cdr (assoc name (control-properties control)
+                                          :test #'string=))))))))
 
 ;;; A program fills a list item by item. The renderer gets the whole of it, once,
 ;;; when clautolisp next waits for it or asks it something.
@@ -557,7 +572,8 @@ is active."
         do (let* ((control (pop *unsent-controls*))
                   (names (shiftf (control-unsent control) '())))
              ;; the items before what is selected among them
-             (dolist (name '("List" "ItemData" "Selection" "Text"))
+             (dolist (name '("Picture" "List" "ItemImages" "ItemData" "Selection"
+                             "Text"))
                (when (member name names :test #'string=)
                  (send-property control name))))))
 
@@ -591,6 +607,8 @@ it. Return its number, or NIL when it was closed at once."
     (when (eql (form-number form) number)
       (send-changes)
       (wire-send *channel* (list :form-show number))
+      (dolist (part (form-and-pages form))
+        (setf (form-shown part) t))
       number)))
 
 (defun show-form (form position)
@@ -760,21 +778,26 @@ be."
 (defparameter *opendcl-function-aliases*
   '(("ComboBox-DeleteString" . "ComboBox-DeleteItem")
     ("ComboBox-GetTBText" . "ComboBox-GetEBText")
+    ("ImageComboBox-DeleteString" . "ImageComboBox-DeleteItem")
+    ("ImageComboBox-GetTBText" . "ImageComboBox-GetEBText")
+    ("PictureBox-DrawFillRect" . "PictureBox-DrawSolidRect")
     ("ListBox-DeleteString" . "ListBox-DeleteItem")
     ("ListBox-GetSel" . "ListBox-IsItemSelected")
     ("ListBox-GetText" . "ListBox-GetItemText")
     ("ListBox-SetSel" . "ListBox-SelectItem"))
   "Another name of a function -> its name.")
 
+(defun set-opendcl-function (name body)
+  "Have the function BODY do what the AutoLISP function dcl-NAME does. It takes
+the arguments with the TAKE- functions; NO-MORE-ARGUMENTS says that all are taken."
+  (setf *opendcl-functions*
+        (acons name body
+               (remove name *opendcl-functions* :key #'car :test #'string=)))
+  name)
+
 (defmacro define-opendcl-function (name &body body)
-  "Define the AutoLISP function dcl-NAME. BODY takes the arguments with the TAKE-
-functions; NO-MORE-ARGUMENTS says that all are taken."
-  `(progn
-     (setf *opendcl-functions*
-           (acons ,name (lambda () ,@body)
-                  (remove ,name *opendcl-functions*
-                          :key #'car :test #'string=)))
-     ,name))
+  "Define the AutoLISP function dcl-NAME: see SET-OPENDCL-FUNCTION."
+  `(set-opendcl-function ,name (lambda () ,@body)))
 
 (define-opendcl-function "GetProjects"
   (no-more-arguments)

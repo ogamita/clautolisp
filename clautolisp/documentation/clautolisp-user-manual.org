@@ -2033,11 +2033,14 @@ changed.
 - Shown: modal and modeless dialogs, palettes and control bars (as windows of
   their own), tab pages. Not yet: options tabs and file dialogs.
 - Controls: labels, text buttons, text boxes, check boxes, option buttons, frames,
-  tab strips, combo boxes and list boxes. *The others are drawn as a grey box with the name of their type*,
-  and do nothing.
+  tab strips, combo boxes (with images too), list boxes, graphic buttons, picture
+  boxes, splitters and rectangles. *The others are drawn as a grey box with the name
+  of their type*, and do nothing. Windows metafiles are not shown.
 - Events: ~Clicked~, ~EditChanged~, ~MaxText~, ~ReturnPressed~, ~SetFocus~,
   ~KillFocus~, ~Changed~ (tab strip), ~SelChanged~, ~DropDown~ (combo box),
-  ~DblClicked~ and ~RightClick~ (list box) of the controls; ~Initialize~,
+  ~DblClicked~ and ~RightClick~ (list box), ~SplitterMoved~, ~MouseMove~ (not list
+  boxes nor text boxes of several lines); for picture boxes ~Paint~, ~KeyDown~,
+  ~KeyUp~ and those of the mouse; ~Initialize~,
   ~CancelClose~, ~Ok~, ~Cancel~, ~Close~, ~Size~, ~Move~ and ~Help~ (F1) of the
   forms. ~EventInvoke~ is ignored.
 
@@ -2055,6 +2058,13 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
   ~dcl-Control-Set...~ for each property, as ~dcl-Control-GetCaption~.
 - Combo boxes and list boxes :: all the functions ~dcl-ComboBox-...~ and
   ~dcl-ListBox-...~ of OpenDCL. The form must be active, as in a CAD.
+- Combo boxes with images :: all the functions ~dcl-ImageComboBox-...~.
+- Picture boxes :: all the functions ~dcl-PictureBox-...~.
+
+What is drawn in a picture box disappears when the box is painted again, unless
+~dcl-PictureBox-StoreImage~ keeps it: draw in the handler of ~Paint~. While the box
+cannot be seen, as in the handler of ~Initialize~, the functions that draw do nothing
+and return ~nil~.
 
 The combo boxes that show things of the CAD (~ComboBoxStyle~ 3 and above) are filled
 when their form is opened: arrow heads, colours, lineweights, the layers and
@@ -2069,7 +2079,14 @@ does: ~FindStringExact~ ignores the case; ~dcl-ComboBox-GetEditSel~ returns the 
 before the start; ~dcl-ComboBox-ClearEdit~ removes only what is selected in the edit
 box; ~dcl-ListBox-GetSelectedNths~ returns ~nil~ for a list box where only one item
 can be selected; ~AddString~ returns the number of items less one, even when the
-list is sorted; adding to a list box forgets what was selected.
+list is sorted; adding to a list box forgets what was selected;
+~dcl-ImageComboBox-AddString~ does not change the property ~List~;
+the kinds of ~dcl-PictureBox-DrawEdge~ are 1 raised and 2 sunken (outer edge), 3 and 4
+the same (inner edge), 5 raised, 6 sunken, 7 etched and 8 bump; the patterns of
+~DrawHatchRect~ go from 0 to 5; text is drawn on white unless a colour is given;
+~MouseWheel~ gives the place on the screen; a picture box whose ~MouseDown~ or
+~MouseUp~ has a handler sends no ~Clicked~. One difference: ~PaintPicture~ with a
+mask draws a bitmap as documented, where OpenDCL draws nothing.
 
 The old spelling with underscores, ~dcl_Form_Show~, works too. A form or a
 control is given by its handle, the value of the variable ~Demo/Main~ or

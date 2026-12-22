@@ -3,6 +3,7 @@
 // An OpenDCL project as the runtime sends it with :project-load. The tree is
 // described in autolisp-opendcl/documentation/project-file.org.
 
+#include "opendcl_images.hpp"
 #include "sexp.hpp"
 
 #include <QColor>
@@ -34,6 +35,7 @@ struct OpenDclObject {
     struct Property { QString name; Sexp value; };
     QHash<QString, Property> properties;    // by lower-case name
     QHash<QString, QString> events;         // lower-case name -> name
+    QVector<QImage> images;                 // its image list
 };
 
 struct OpenDclFormSpec {
@@ -47,6 +49,7 @@ struct OpenDclFormSpec {
 struct OpenDclProject {
     QString name;
     QVector<OpenDclFormSpec> forms;
+    OpenDclPictures pictures;
 };
 
 // Throws std::runtime_error when TREE is not a project.

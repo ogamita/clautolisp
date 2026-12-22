@@ -13,7 +13,7 @@ namespace clautolisp {
 // A combo box whose list appears when the user asks for it.
 class ComboBox : public QComboBox {
 public:
-    using QComboBox::QComboBox;
+    explicit ComboBox(QWidget* parent);
     std::function<void()> dropDown;     // called when the list is to appear
     int topIndex = -1;                  // to scroll to when it does
 
@@ -23,6 +23,15 @@ public:
     // millimetre.
     void showColors(const QList<long long>& colors);
     void showLineweights(const QList<long long>& weights);
+    // Show beside the item I the image PLACES[I].image of IMAGES, or none; the
+    // one selected has another.
+    struct ImagePlace { int image, whenSelected, indent; };
+    void showImages(const QVector<QImage>& images,
+                    const QVector<ImagePlace>& places);
+private:
+    QVector<QImage> images_;
+    QVector<ImagePlace> places_;
+    void updateImages();
 };
 
 // A combo box whose list is always there, below its edit box.

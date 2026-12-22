@@ -17,6 +17,7 @@
 #include <vector>
 
 class QLineEdit;
+class QMouseEvent;
 class QTabWidget;
 
 namespace clautolisp {
@@ -38,29 +39,31 @@ public:
 
 // Where a control is along one direction of its form, left to right or top to
 // bottom. Its leading edge is its left or top one, the trailing edge the other.
-// Each has a distance from the end of the form too: LeftFromRight is
-// leadFromEnd, RightFromRight trailFromEnd.
+// Each also has a distance from what it can follow: LeftFromRight is
+// leadDistance, RightFromRight trailDistance.
 struct Axis {
+    bool downwards = false;             // top to bottom
     int lead = 0;
     int size = 0;
-    int leadFromEnd = 0;
-    int trailFromEnd = 0;
+    // From the edge to the end of the form; but from the middle of the form or
+    // from the splitter to the edge, when that is what the edge follows. OpenDCL
+    // has the distance of a bottom edge above its splitter, whence downwards.
+    int leadDistance = 0;
+    int trailDistance = 0;
     // What the edges follow: 0 the beginning of the form (for the trailing
-    // edge: the size), 1 its end, 2 its middle, 10 and more a splitter.
+    // edge: the size), 1 its end, 2 its middle; otherwise the number of a
+    // splitter.
     int useLead = 0;
     int useTrail = 0;
-    int middle = 0;                     // twice the distance to the middle
-    int leadSplitter = 0;               // where the splitter was
-    int trailSplitter = 0;
 
-    using SplitterPosition = std::function<int(int id, int fallback)>;
-    void start(int extent, const SplitterPosition& splitter);
+    using SplitterPosition = std::function<int(int id)>;
+    // The form or a splitter has changed, or what the edges follow.
     void place(int extent, const SplitterPosition& splitter);
-    void setLead(int value, int extent);
-    void setSize(int value, int extent);
-    void setTrailFromEnd(int value, int extent);
-private:
-    void derive(int extent);
+    void setLead(int value, int extent, const SplitterPosition& splitter);
+    void setSize(int value, int extent, const SplitterPosition& splitter);
+    void setLeadDistance(int value, int extent, const SplitterPosition& splitter);
+    void setTrailDistance(int value, int extent, const SplitterPosition& splitter);
+    void derive(int extent, const SplitterPosition& splitter);
 };
 
 // Limit what the user can type in LINE to the TextLimit of SPEC. TEXT, which the
@@ -70,13 +73,15 @@ void limitText(QLineEdit* line, const OpenDclObject& spec, const QString& text);
 struct Control {
     OpenDclObject spec;
     QWidget* widget = nullptr;
-    Axis x, y;
+    Axis x, y{true};
+    bool pressed = false;               // the mouse, on a picture box
 };
 
 class FormPane : public QWidget {
     Q_OBJECT
 public:
-    FormPane(long long fid, const OpenDclFormSpec& spec, FormReporter& reporter,
+    FormPane(long long fid, const OpenDclFormSpec& spec,
+             const OpenDclPictures& pictures, FormReporter& reporter,
              QWidget* parent = nullptr);
 
     // The types of controls that have a widget here.
@@ -85,6 +90,7 @@ public:
     long long fid() const { return fid_; }
     const OpenDclFormSpec& spec() const { return spec_; }
     OpenDclObject& form() { return spec_.itself; }
+    const OpenDclPictures& pictures() const { return pictures_; }
 
     // Return false when there is no such control or property.
     bool hasControl(long long cid) const;
@@ -92,6 +98,8 @@ public:
     // What the function "ListBox-GetTopIndex" and the like returns; throws
     // std::invalid_argument when CID has no such function.
     Sexp call(long long cid, const QString& function, const SexpList& arguments);
+    // Draw in the picture box CID; throws std::runtime_error.
+    void draw(long long cid, const SexpList& drawings);
     void addPage(FormPane* page);
     // Say what has changed in the geometry since the last time.
     void reportGeometry();
@@ -107,8 +115,10 @@ protected:
 private:
     long long fid_;
     OpenDclFormSpec spec_;
+    OpenDclPictures pictures_;
     FormReporter& reporter_;
     std::vector<std::unique_ptr<Control>> controls_;
+    std::vector<Control*> splitters_;   // those of controls_ that are one
     QVector<FormPane*> pages_;
     QTabWidget* tabs_ = nullptr;
     bool quiet_ = true;                 // changes come from the program
@@ -130,7 +140,16 @@ private:
     // its edit box.
     void selected(Control& control, const QList<int>& indices);
     void typed(Control& control, const QString& text);
+    void makePictureControl(Control& control);
+    void applyPicture(Control& control, const QString& key);
+    QSize automaticSize(const Control& control) const;
+    bool pictureBoxEvent(Control& control, QEvent* event);
+    void mouseMoved(Control& control, const QMouseEvent& event);
+    Sexp callPictureBox(Control& control, const QString& name,
+                        const SexpList& arguments);
     void place();
+    // Move SPLITTER where its ClosestInside and ClosestOutside let it be.
+    void keepInside(Control& splitter);
     Axis::SplitterPosition splitterPosition(bool horizontal) const;
     void setGeometryProperty(Control& control, const QString& name, int value);
     // The user has done something to CONTROL.
@@ -138,6 +157,9 @@ private:
                      const Sexp& value);
     void userEvent(Control& control, const QString& event,
                    SexpList arguments = {});
+    // The same, and return whether the program has a handler for it.
+    bool handled(Control& control, const QString& event,
+                 SexpList arguments = {});
     void optionClicked(Control& control);
 };
 
