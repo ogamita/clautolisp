@@ -1,0 +1,16 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: textjustify-can-be-set -- TEXTJUSTIFY is read-only in clautolisp, not in AutoCAD 2022
+#+STATUS: TODO
+#+PRIORITY: P4
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-22
+
+The inventory (autolisp-spec/documentation/system-variables-inventory.sexp), after the
+documentation, has TEXTJUSTIFY as read-only, "Left" at first. In AutoCAD 2022
+(accoreconsole, 2026-12-22) (getvar "TEXTJUSTIFY") is "." in a new drawing, and
+(setvar "TEXTJUSTIFY" "Center") is accepted, and saved in the drawing.
+
+To do: measure which values are taken and what TEXT does with them, then correct the
+inventory and regenerate the catalogue.
