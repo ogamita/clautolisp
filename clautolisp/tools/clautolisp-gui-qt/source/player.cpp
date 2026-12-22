@@ -1,4 +1,5 @@
 #include "player.hpp"
+#include "opendcl_lists.hpp"
 
 #include <QAbstractButton>
 #include <QApplication>
@@ -29,16 +30,23 @@ void press(QWidget* widget, int key, const QString& text = QString()) {
     if (target) QApplication::sendEvent(target, &up);
 }
 
+void clickAt(QWidget* widget, QPointF at, Qt::KeyboardModifiers modifiers = {},
+             QEvent::Type type = QEvent::MouseButtonPress);
+
 void click(QWidget* widget) {
     QPointF at(widget->rect().center());
     if (qobject_cast<QAbstractButton*>(widget)) {
         at.setX(qMin(8, widget->width() / 2));  // on the mark, not beside it
     }
+    clickAt(widget, at);
+}
+
+void clickAt(QWidget* widget, QPointF at, Qt::KeyboardModifiers modifiers,
+             QEvent::Type type) {
     QPointF global(widget->mapToGlobal(at.toPoint()));
-    QMouseEvent down(QEvent::MouseButtonPress, at, global, Qt::LeftButton,
-                     Qt::LeftButton, Qt::NoModifier);
+    QMouseEvent down(type, at, global, Qt::LeftButton, Qt::LeftButton, modifiers);
     QMouseEvent up(QEvent::MouseButtonRelease, at, global, Qt::LeftButton,
-                   Qt::NoButton, Qt::NoModifier);
+                   Qt::NoButton, modifiers);
     if (widget->focusPolicy() & Qt::ClickFocus) widget->setFocus();
     QPointer<QWidget> target(widget);
     QApplication::sendEvent(widget, &down);
@@ -94,7 +102,8 @@ void Player::step() {
 
 bool Player::perform(const SexpList& action) {
     static const std::set<std::string> known = {
-        "CLICK", "TYPE", "KEY", "TAB", "RESIZE", "CLOSE", "GRAB"};
+        "CLICK", "TYPE", "KEY", "TAB", "RESIZE", "CLOSE", "GRAB", "SELECT",
+        "DROP", "DOUBLE-CLICK"};
     const std::string& what = action[0].asKeyword();
     if (what == "QUIT") {
         QApplication::exit(0);
@@ -137,7 +146,42 @@ bool Player::perform(const SexpList& action) {
         click(widget);
         return true;
     }
+    auto* box = dynamic_cast<ListBox*>(widget);
+    auto* combo = dynamic_cast<ComboBox*>(widget);
+    if (what == "DROP") {
+        if (!combo) return false;
+        combo->setFocus();
+        combo->showPopup();
+        return true;
+    }
+    if (what == "DOUBLE-CLICK") {
+        if (!box || !box->currentItem()) return false;
+        clickAt(box->viewport(),
+                box->visualItemRect(box->currentItem()).center(), {},
+                QEvent::MouseButtonDblClick);
+        return true;
+    }
     if (action.size() < 4) return false;
+    if (what == "SELECT") {
+        int index = static_cast<int>(action[3].asInt());
+        if (combo) {
+            // What the list does, without the time it wants between two clicks.
+            if (index < 0 || index >= combo->count()) return false;
+            combo->hidePopup();
+            combo->setCurrentIndex(index);
+            emit combo->activated(index);
+            return true;
+        }
+        auto* list = qobject_cast<QListWidget*>(listOf(widget));
+        QListWidgetItem* item = list ? list->item(index) : nullptr;
+        if (!item) return false;
+        list->scrollToItem(item);
+        if (box) box->setFocus();
+        clickAt(list->viewport(), list->visualItemRect(item).center(),
+                action.size() > 4 && isTrue(action[4]) ? Qt::ControlModifier
+                                                       : Qt::NoModifier);
+        return true;
+    }
     if (what == "TAB") {
         auto* tabs = qobject_cast<QTabWidget*>(widget);
         if (!tabs) return false;
@@ -147,6 +191,10 @@ bool Player::perform(const SexpList& action) {
     // TYPE
     widget->setFocus();
     if (auto* line = qobject_cast<QLineEdit*>(widget)) line->selectAll();
+    else if (QLineEdit* line = editOf(widget)) {
+        line->selectAll();
+        widget = line;
+    }
     else if (auto* edit = qobject_cast<QPlainTextEdit*>(widget)) {
         edit->selectAll();
     }

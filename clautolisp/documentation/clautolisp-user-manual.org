@@ -2032,11 +2032,14 @@ changed.
 
 - Shown: modal and modeless dialogs, palettes and control bars (as windows of
   their own), tab pages. Not yet: options tabs and file dialogs.
-- Controls: labels, text buttons, text boxes, check boxes, option buttons, frames
-  and tab strips. *The others are drawn as a grey box with the name of their type*,
+- Controls: labels, text buttons, text boxes, check boxes, option buttons, frames,
+  tab strips, combo boxes and list boxes. The combo boxes that show things of the
+  CAD (~ComboBoxStyle~ 3 and above: colours, layers, linetypes, fonts, folders...)
+  are there, but nothing fills them yet. *The others are drawn as a grey box with the name of their type*,
   and do nothing.
 - Events: ~Clicked~, ~EditChanged~, ~MaxText~, ~ReturnPressed~, ~SetFocus~,
-  ~KillFocus~ and ~Changed~ (tab strip) of the controls; ~Initialize~,
+  ~KillFocus~, ~Changed~ (tab strip), ~SelChanged~, ~DropDown~ (combo box),
+  ~DblClicked~ and ~RightClick~ (list box) of the controls; ~Initialize~,
   ~CancelClose~, ~Ok~, ~Cancel~, ~Close~, ~Size~, ~Move~ and ~Help~ (F1) of the
   forms. ~EventInvoke~ is ignored.
 
@@ -2052,11 +2055,22 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
   ~dcl-Control-GetProperties~, ~dcl-Control-GetName~,
   ~dcl-Control-GetControlType~, and a ~dcl-Control-Get...~ and a
   ~dcl-Control-Set...~ for each property, as ~dcl-Control-GetCaption~.
+- Combo boxes and list boxes :: all the functions ~dcl-ComboBox-...~ and
+  ~dcl-ListBox-...~ of OpenDCL, but ~dcl-ComboBox-AddColor~, ~-FindColor~,
+  ~-FindLineWeight~, ~-AddPath~ and ~-GetDir~. The form must be active, as in a
+  CAD.
+
+Where OpenDCL does not do what its documentation says, clautolisp does what OpenDCL
+does: ~FindStringExact~ ignores the case; ~dcl-ComboBox-GetEditSel~ returns the end
+before the start; ~dcl-ComboBox-ClearEdit~ removes only what is selected in the edit
+box; ~dcl-ListBox-GetSelectedNths~ returns ~nil~ for a list box where only one item
+can be selected; ~AddString~ returns the number of items less one, even when the
+list is sorted; adding to a list box forgets what was selected.
 
 The old spelling with underscores, ~dcl_Form_Show~, works too. A form or a
 control is given by its handle, the value of the variable ~Demo/Main~ or
 ~Demo/Main/Ok~, or by the names of its project, its form and itself. The
-functions for one kind of control (~dcl-ListBox-AddString~ and so on) are not
+functions for the other kinds of controls (~dcl-Grid-AddRow~ and so on) are not
 there yet. A project in the old text form, or saved as ~.odcl.lsp~, cannot be read.
 
 ** Interactive user input (~get*~ functions)

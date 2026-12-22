@@ -24,7 +24,7 @@ These identify things:
 - CID is the number of a control in its form, its =:id= in the project. 0 is the
   form itself.
 - Properties, events and functions have the names OpenDCL gives them: ="Caption"=,
-  ="Clicked"=, ="ListBox-AddString"=.
+  ="Clicked"=, ="ListBox-GetTopIndex"=.
 
 * From clautolisp
 
@@ -51,6 +51,11 @@ properties and events are lists =(NAME VALUE)= and not pairs, and that images ar
 | =(:property-changed FID CID NAME VALUE)= | the user has changed this property: the text of a text box, the size of the form |
 | =(:form-closed FID STATUS POSITION)= | the user has closed the form: 1 for Enter, 2 for Esc; POSITION is where its upper left corner was |
 | =(:error MESSAGE)=                   | something is wrong in the renderer         |
+
+What is selected in a combo box or a list box is a property of the wire only,
+="Selection"=: the list of the indices, from 0, in order; =nil= for nothing. Both
+sides send it. =:property-set= of ="List"= leaves nothing selected; clautolisp sends
+="Selection"= after it when something is.
 
 ARGUMENTS are those OpenDCL gives the handler, in their order. The renderer sends
 only the events the project names a handler for.
@@ -110,8 +115,14 @@ Every request gets exactly one answer.
 | =:event FID CID NAME ARGUMENTS=     | renderer   | what the handler returns      |
 | =:pick KIND OPTIONS=                | renderer   | what the user picked in the drawing, =nil= for nothing |
 
-=:call= is for the functions that act on a control and need the renderer:
-=(:request 18 :call 1 3 "ListBox-AddString" ("x"))=.
+=:call= is for the functions that ask what clautolisp cannot know:
+=(:request 18 :call 1 3 "ListBox-GetTopIndex" nil)=. These are, for a list box,
+GetTopIndex, SetTopIndex, GetFocusIndex, SetFocusIndex, GetAnchorIndex,
+SetAnchorIndex and HitPointTest; for a combo box, GetTopIndex, SetTopIndex,
+GetDroppedWidth, SetDroppedWidth, GetEditSel, SetEditSel and ClearEdit. The others,
+such as ListBox-AddString, act on the items or on what is selected: clautolisp works
+out the result and sends it with =:property-set=, once for all the calls since it
+last waited for the renderer.
 
 =:event= is a request for the events whose handler returns something OpenDCL
 uses. There are six: CancelClose, SelChanging, DragnDropBegin,

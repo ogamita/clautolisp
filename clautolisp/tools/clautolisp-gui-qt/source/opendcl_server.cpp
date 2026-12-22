@@ -162,8 +162,16 @@ void OpenDclServer::answer(long long id, const std::string& request,
         } else if (!shown.pane->hasControl(items[4].asInt())) {
             refuse(id, "NO-SUCH-CONTROL", "The form has no such control.");
         } else {
-            refuse(id, "UNSUPPORTED",
-                   items[5].asString() + " is not possible here yet.");
+            Sexp value;
+            try {
+                value = shown.pane->call(items[4].asInt(), decodeText(items[5]),
+                                         items[6].asList());
+            } catch (const std::invalid_argument&) {
+                refuse(id, "UNSUPPORTED",
+                       items[5].asString() + " is not possible here yet.");
+                return;
+            }
+            reply(id, list({keyword("OK"), value}));
         }
     } else {
         refuse(id, "UNSUPPORTED", "This request is not known here.");

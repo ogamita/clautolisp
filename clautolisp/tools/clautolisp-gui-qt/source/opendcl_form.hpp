@@ -16,6 +16,7 @@
 #include <memory>
 #include <vector>
 
+class QLineEdit;
 class QTabWidget;
 
 namespace clautolisp {
@@ -62,6 +63,10 @@ private:
     void derive(int extent);
 };
 
+// Limit what the user can type in LINE to the TextLimit of SPEC. TEXT, which the
+// program puts there, can be longer.
+void limitText(QLineEdit* line, const OpenDclObject& spec, const QString& text);
+
 struct Control {
     OpenDclObject spec;
     QWidget* widget = nullptr;
@@ -84,6 +89,9 @@ public:
     // Return false when there is no such control or property.
     bool hasControl(long long cid) const;
     bool setProperty(long long cid, const QString& name, const Sexp& value);
+    // What the function "ListBox-GetTopIndex" and the like returns; throws
+    // std::invalid_argument when CID has no such function.
+    Sexp call(long long cid, const QString& function, const SexpList& arguments);
     void addPage(FormPane* page);
     // Say what has changed in the geometry since the last time.
     void reportGeometry();
@@ -114,6 +122,14 @@ private:
     void applyColors(Control& control);
     void applyToolTip(Control& control);
     void applyTabs(Control& control);
+    void makeComboBox(Control& control);
+    void makeListBox(Control& control);
+    void applyList(Control& control, const QString& key);
+    void applySelection(Control& control);
+    // The user has selected the items INDICES of CONTROL, or has typed TEXT in
+    // its edit box.
+    void selected(Control& control, const QList<int>& indices);
+    void typed(Control& control, const QString& text);
     void place();
     Axis::SplitterPosition splitterPosition(bool horizontal) const;
     void setGeometryProperty(Control& control, const QString& name, int value);

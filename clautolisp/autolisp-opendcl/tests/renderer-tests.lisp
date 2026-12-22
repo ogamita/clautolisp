@@ -52,9 +52,9 @@ modeless dialog Tools, with a text box and a check box."
                                     (placed 10 40 80 20))))))
    '()))
 
-(defun call-with-program (command function)
-  "Call FUNCTION in a fresh session, with the project of SHOWN-PROJECT loaded and
-its forms shown by the program COMMAND."
+(defun call-with-program (command function &optional (project (shown-project)))
+  "Call FUNCTION in a fresh session, with PROJECT loaded and its forms shown by
+the program COMMAND."
   (call-with-opendcl
    :none
    (lambda ()
@@ -62,7 +62,7 @@ its forms shown by the program COMMAND."
        (evaluate "(dcl-Project-Load project)")
        (unwind-protect (funcall function)
          (disconnect-renderer))))
-   (shown-project)))
+   project))
 
 (defun shell-p ()
   (probe-file "/bin/sh"))
@@ -99,7 +99,7 @@ its forms shown by the program COMMAND."
                  always (<= (file-write-date source) (file-write-date program)))
            (uiop:native-namestring program)))))
 
-(defun call-with-user (script function)
+(defun call-with-user (script function &optional (project (shown-project)))
   "CALL-WITH-PROGRAM with the real renderer, where SCRIPT, a list of the actions
 of player.hpp, stands for the user."
   (let ((program (qt-renderer)))
@@ -112,7 +112,7 @@ of player.hpp, stands for the user."
           (call-with-program
            (format nil "QT_QPA_PLATFORM=offscreen exec '~A' --act '~A' 2>/dev/null"
                    program (uiop:native-namestring file))
-           function)))))
+           function project)))))
 
 (test the-qt-renderer-shows-a-modal-form
   (call-with-user

@@ -23,6 +23,8 @@
   (properties '())                      ; (NAME . VALUE), the current values
   (events '())                          ; (NAME . HANDLER)
   (changed '())                         ; names whose value is not the project's
+  (selection '())                       ; of a list: the indices, in order
+  (unsent '())                          ; names whose value the renderer lacks
   handle)                               ; the AutoLISP value that stands for it
 
 (defstruct form
@@ -63,6 +65,9 @@
 (defvar *form-count* 0 "The number of the last form shown.")
 (defvar *channel* nil "The conversation with the renderer, or NIL.")
 (defvar *renderer-projects* '() "The projects the renderer was given.")
+
+(defvar *unsent-controls* '()
+  "The controls of active forms with UNSENT values.")
 
 (defvar *renderer-end-function* nil
   "Called without argument once the conversation with the renderer is over.")
@@ -333,6 +338,8 @@ form itself, when the third string is missing or names no control."
             (form-number part) nil
             (form-status part) status
             (form-closing part) nil)
+      (dolist (control (form-controls part))
+        (setf (control-unsent control) '()))
       (set-control-variables part nil))))
 
 (defun end-channel (channel end-function)
@@ -416,9 +423,12 @@ says nonsense. A request it refuses leaves it as it is."
          (property (and control
                         (assoc name (control-properties control)
                                :test #'string-equal))))
-    (when property
-      (setf (cdr property) value)
-      (pushnew (car property) (control-changed control) :test #'string=))))
+    (cond ((null control))
+          ((string= name "Selection") (setf (control-selection control) value))
+          (property
+           (setf (cdr property) value)
+           (pushnew (car property) (control-changed control)
+                    :test #'string=)))))
 
 (defun call-handler (control event arguments)
   "Call the function that handles EVENT, a name, of CONTROL. An error in it is
@@ -440,7 +450,8 @@ reported and does not close the form."
          (control (and form (find-control-by-id form id))))
     ;; A form closed meanwhile has no events any more.
     (when control
-      (call-handler control name arguments))))
+      (prog1 (call-handler control name arguments)
+        (when *channel* (send-changes))))))
 
 (defun answer-renderer (request &rest arguments)
   (ecase request
@@ -470,7 +481,8 @@ reported and does not close the form."
 (defun wait-for-form (form number)
   "Deal with what the renderer says until FORM, shown as NUMBER, is closed."
   (loop while (eql (form-number form) number)
-        do (let ((message (wire-next-message *channel*)))
+        do (send-changes)
+           (let ((message (wire-next-message *channel*)))
              (when (eq message :eof)
                (wire-error :closed "it has ended."))
              (handle-message message))))
@@ -479,6 +491,7 @@ reported and does not close the form."
   "Deal with what the renderer has said about the modeless forms, without
 waiting for more."
   (with-renderer-errors
+    (when *channel* (send-changes))
     (loop for message = (and *channel*
                              (wire-next-message *channel* :wait nil))
           while message
@@ -522,8 +535,30 @@ active."
                (list :property-set (form-number form)
                      (if (eq control (form-itself form)) 0 (control-id control))
                      name
-                     (cdr (assoc name (control-properties control)
-                                 :test #'string=))))))
+                     (if (string= name "Selection")
+                         (control-selection control)
+                         (cdr (assoc name (control-properties control)
+                                     :test #'string=)))))))
+
+;;; A program fills a list item by item. The renderer gets the whole of it, once,
+;;; when clautolisp next waits for it or asks it something.
+
+(defun changed-later (control name)
+  "Have SEND-CHANGES send the value of the property NAME of CONTROL, if its form
+is active."
+  (when (form-number (control-form control))
+    (pushnew name (control-unsent control) :test #'string=)
+    (pushnew control *unsent-controls*)))
+
+(defun send-changes ()
+  "Send the values CHANGED-LATER has noted."
+  (loop while *unsent-controls*
+        do (let* ((control (pop *unsent-controls*))
+                  (names (shiftf (control-unsent control) '())))
+             ;; the items before what is selected among them
+             (dolist (name '("List" "ItemData" "Selection" "Text"))
+               (when (member name names :test #'string=)
+                 (send-property control name))))))
 
 (defun open-form (form position)
   "Have the renderer make FORM, let its Initialize handler prepare it, then show
@@ -538,18 +573,22 @@ it. Return its number, or NIL when it was closed at once."
       (setf (form-number part) (incf *form-count*)
             (form-status part) nil)
       (push part *active-forms*)
+      (mapc #'prepare-list-control (form-controls part))
       (wire-send *channel* (list :form-open (form-number part)
                                  (project-key project)
                                  (position part (project-forms project))
                                  (and (eq part form) position)))
       (dolist (control (form-controls part))
         (dolist (name (reverse (control-changed control)))
-          (send-property control name)))
+          (send-property control name)
+          (setf (control-unsent control)
+                (remove name (control-unsent control) :test #'string=))))
       (set-control-variables part t))
     (dolist (part (form-and-pages form))
       (when (eql (form-number form) number)
         (call-handler (form-itself part) "Initialize" '())))
     (when (eql (form-number form) number)
+      (send-changes)
       (wire-send *channel* (list :form-show number))
       number)))
 
@@ -690,7 +729,8 @@ be."
     (multiple-value-bind (new okp) (from-autolisp value)
       (unless (and okp
                    (member property (control-properties control))
-                   (property-value-accepted-p (cdr property) new))
+                   (property-value-accepted-p (cdr property) new)
+                   (or (string/= (car property) "List") (every #'stringp new)))
         (argument-error "this is not a value for ~A" (car property)))
       (setf (cdr property)
             (if (and (floatp (cdr property)) (integerp new))
@@ -698,7 +738,10 @@ be."
                 new)))
     (pushnew (car property) (control-changed control) :test #'string=)
     (when (form-number (control-form control))
-      (with-renderer-errors (send-property control (car property))))))
+      (with-renderer-errors
+        (send-changes)
+        (send-property control (car property))))
+    (list-property-set control (car property))))
 
 (defun control-class-name (control)
   "The type of CONTROL as OpenDCL names it: TextButton for :TEXT-BUTTON."
@@ -712,6 +755,15 @@ be."
 
 (defparameter *opendcl-functions* '()
   "The name of each function -> what it does, once its arguments are set.")
+
+(defparameter *opendcl-function-aliases*
+  '(("ComboBox-DeleteString" . "ComboBox-DeleteItem")
+    ("ComboBox-GetTBText" . "ComboBox-GetEBText")
+    ("ListBox-DeleteString" . "ListBox-DeleteItem")
+    ("ListBox-GetSel" . "ListBox-IsItemSelected")
+    ("ListBox-GetText" . "ListBox-GetItemText")
+    ("ListBox-SetSel" . "ListBox-SelectItem"))
+  "Another name of a function -> its name.")
 
 (defmacro define-opendcl-function (name &body body)
   "Define the AutoLISP function dcl-NAME. BODY takes the arguments with the TAKE-
@@ -867,6 +919,9 @@ functions; NO-MORE-ARGUMENTS says that all are taken."
 variables of the forms of the projects already loaded."
   (loop for (name . body) in *opendcl-functions*
         do (install-function name body))
+  (loop for (alias . name) in *opendcl-function-aliases*
+        do (install-function alias (cdr (assoc name *opendcl-functions*
+                                               :test #'string=))))
   (dolist (property (property-function-names))
     (let ((property property))
       (install-function

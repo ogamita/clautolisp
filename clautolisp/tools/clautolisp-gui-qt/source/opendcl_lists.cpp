@@ -1,0 +1,356 @@
+#include "opendcl_lists.hpp"
+#include "opendcl_form.hpp"
+
+#include <QScrollBar>
+#include <QVBoxLayout>
+
+#include <algorithm>
+#include <stdexcept>
+
+namespace clautolisp {
+
+// ---- The widgets ------------------------------------------------------------
+
+void ComboBox::showPopup() {
+    if (dropDown) dropDown();
+    QComboBox::showPopup();
+    if (topIndex >= 0 && topIndex < count()) {
+        view()->scrollTo(model()->index(topIndex, modelColumn(), rootModelIndex()),
+                         QAbstractItemView::PositionAtTop);
+    }
+    topIndex = -1;
+}
+
+void ComboBox::setItems(const QStringList& items) {
+    // The program often fills the list when it appears: have it appear again, at
+    // its new size.
+    bool open = view()->isVisible();
+    QString text = isEditable() ? currentText() : QString();
+    if (open) hidePopup();
+    clear();
+    addItems(items);
+    setCurrentIndex(-1);
+    if (isEditable()) setEditText(text);
+    if (open) QComboBox::showPopup();
+}
+
+SimpleCombo::SimpleCombo(QWidget* parent)
+    : QWidget(parent), line(new QLineEdit(this)), list(new QListWidget(this)) {
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+    layout->addWidget(line);
+    layout->addWidget(list);
+    setFocusPolicy(Qt::StrongFocus);
+    list->setFocusPolicy(Qt::NoFocus);
+    setFocusProxy(line);
+}
+
+void ListBox::showEvent(QShowEvent* event) {
+    QListWidget::showEvent(event);
+    if (QListWidgetItem* top = item(topIndex)) {
+        doItemsLayout();
+        scrollToItem(top, QAbstractItemView::PositionAtTop);
+    }
+    topIndex = -1;
+}
+
+QAbstractItemView* listOf(QWidget* widget) {
+    if (auto* combo = dynamic_cast<ComboBox*>(widget)) return combo->view();
+    if (auto* simple = dynamic_cast<SimpleCombo*>(widget)) return simple->list;
+    return dynamic_cast<ListBox*>(widget);
+}
+
+QLineEdit* editOf(QWidget* widget) {
+    if (auto* combo = dynamic_cast<ComboBox*>(widget)) return combo->lineEdit();
+    if (auto* simple = dynamic_cast<SimpleCombo*>(widget)) return simple->line;
+    return nullptr;
+}
+
+// ---- FormPane: making them --------------------------------------------------
+
+void FormPane::makeComboBox(Control& control) {
+    Control* self = &control;
+    long long style = control.spec.integer("ComboBoxStyle");
+    QLineEdit* line = nullptr;
+    if (style == 1 || style == 9) {
+        auto* simple = new SimpleCombo(this);
+        connect(simple->list, &QListWidget::itemSelectionChanged, this,
+                [this, self, simple]() {
+            if (quiet_ || simple->list->selectedItems().isEmpty()) return;
+            QListWidgetItem* item = simple->list->selectedItems().first();
+            simple->line->setText(item->text());
+            selected(*self, {simple->list->row(item)});
+        });
+        // What has the focus and the keys is the edit box.
+        simple->line->installEventFilter(this);
+        control.widget = simple;
+        line = simple->line;
+    } else {
+        auto* combo = new ComboBox(this);
+        combo->setInsertPolicy(QComboBox::NoInsert);
+        combo->setEditable(style == 0);
+        if (combo->isEditable()) combo->setCompleter(nullptr);
+        combo->setSizeAdjustPolicy(
+            QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        combo->dropDown = [this, self]() { userEvent(*self, "DropDown"); };
+        connect(combo, &QComboBox::activated, this, [this, self](int index) {
+            selected(*self, {index});
+        });
+        control.widget = combo;
+        line = combo->lineEdit();
+    }
+    if (line) {
+        connect(line, &QLineEdit::textEdited, this,
+                [this, self](const QString& text) { typed(*self, text); });
+    }
+}
+
+void FormPane::makeListBox(Control& control) {
+    Control* self = &control;
+    auto* list = new ListBox(this);
+    list->setTextElideMode(Qt::ElideNone);
+    list->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    list->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(list, &QListWidget::itemSelectionChanged, this,
+            [this, self, list]() {
+        if (quiet_) return;
+        QList<int> rows;
+        for (QListWidgetItem* item : list->selectedItems()) {
+            rows.append(list->row(item));
+        }
+        std::sort(rows.begin(), rows.end());
+        selected(*self, rows);
+    });
+    connect(list, &QListWidget::itemDoubleClicked, this,
+            [this, self]() { userEvent(*self, "DblClicked"); });
+    connect(list, &QListWidget::customContextMenuRequested, this,
+            [this, self]() { userEvent(*self, "RightClick"); });
+    control.widget = list;
+}
+
+// ---- FormPane: from the program ---------------------------------------------
+
+void FormPane::applyList(Control& control, const QString& key) {
+    const OpenDclObject& spec = control.spec;
+    auto* combo = dynamic_cast<ComboBox*>(control.widget);
+    auto* simple = dynamic_cast<SimpleCombo*>(control.widget);
+    auto* box = dynamic_cast<ListBox*>(control.widget);
+    QListWidget* list = simple ? simple->list : box;
+    QLineEdit* line = editOf(control.widget);
+    if (key == "list") {
+        QStringList items = spec.texts("List");
+        control.spec.set("Selection", Sexp::makeNil());
+        if (combo) {
+            combo->setItems(items);
+        } else {
+            list->clear();
+            list->addItems(items);
+        }
+    } else if (key == "selection") {
+        applySelection(control);
+    } else if (key == "text" && line) {
+        limitText(line, spec, spec.text("Text"));
+        line->setText(spec.text("Text"));
+    } else if (key == "textlimit" && line) {
+        limitText(line, spec, line->text());
+    } else if (key == "dropdownheight" && combo) {
+        int row = qMax(1, combo->fontMetrics().height());
+        int height = static_cast<int>(spec.integer("DropdownHeight"));
+        combo->setMaxVisibleItems(height > 0 ? qMax(1, height / row) : 10);
+    } else if (key == "selectionstyle" && box) {
+        static const QAbstractItemView::SelectionMode modes[] = {
+            QAbstractItemView::SingleSelection,
+            QAbstractItemView::ExtendedSelection,
+            QAbstractItemView::MultiSelection};
+        box->setSelectionMode(modes[qBound(0LL, spec.integer("SelectionStyle"),
+                                           2LL)]);
+    } else if ((key == "multicolumn" || key == "columnwidth" ||
+                key == "vscrollbar" || key == "disablenoscroll") && box) {
+        bool columns = spec.flag("MultiColumn");
+        box->setWrapping(columns);
+        box->setResizeMode(columns ? QListView::Adjust : QListView::Fixed);
+        box->setGridSize(columns
+            ? QSize(qMax(1, static_cast<int>(spec.integer("ColumnWidth", 100))),
+                    box->fontMetrics().height() + 2)
+            : QSize());
+        box->setHorizontalScrollBarPolicy(columns ? Qt::ScrollBarAsNeeded
+                                                  : Qt::ScrollBarAlwaysOff);
+        box->setVerticalScrollBarPolicy(
+            columns || !spec.flag("VScrollBar", true) ? Qt::ScrollBarAlwaysOff
+            : spec.flag("DisableNoScroll") ? Qt::ScrollBarAlwaysOn
+                                           : Qt::ScrollBarAsNeeded);
+    }
+}
+
+void FormPane::applySelection(Control& control) {
+    QList<int> rows;
+    auto value = control.spec.properties.constFind("selection");
+    if (value != control.spec.properties.constEnd()) {
+        for (const Sexp& index : value->value.asList()) {
+            rows.append(static_cast<int>(index.asInt()));
+        }
+    }
+    if (auto* combo = dynamic_cast<ComboBox*>(control.widget)) {
+        QString text = combo->currentText();
+        combo->setCurrentIndex(rows.isEmpty() ? -1 : rows.first());
+        // what is typed stays when nothing is selected
+        if (rows.isEmpty() && combo->isEditable()) combo->setEditText(text);
+        return;
+    }
+    auto* list = static_cast<QListWidget*>(listOf(control.widget));
+    list->clearSelection();
+    if (rows.isEmpty()) return;
+    list->setCurrentRow(rows.first(), QItemSelectionModel::NoUpdate);
+    for (int row : rows) {
+        if (QListWidgetItem* item = list->item(row)) item->setSelected(true);
+    }
+}
+
+// ---- FormPane: from the user ------------------------------------------------
+
+void FormPane::selected(Control& control, const QList<int>& indices) {
+    SexpList rows, before;
+    for (int index : indices) rows.push_back(Sexp::makeInt(index));
+    auto known = control.spec.properties.constFind("selection");
+    if (known != control.spec.properties.constEnd()) {
+        before = known->value.asList();
+    }
+    bool same = std::equal(rows.begin(), rows.end(), before.begin(), before.end(),
+                           [](const Sexp& a, const Sexp& b) {
+                               return a.asInt() == b.asInt();
+                           });
+    if (same) return;
+    int index = indices.isEmpty() ? -1 : indices.first();
+    Sexp text = Sexp::makeString(
+        control.spec.texts("List").value(index).toStdString());
+    userChanged(control, "Selection",
+                rows.empty() ? Sexp::makeNil() : Sexp::makeList(rows));
+    if (control.spec.type == "COMBO-BOX") userChanged(control, "Text", text);
+    if (control.spec.integer("SelectionStyle") == 0) {
+        userEvent(control, "SelChanged", {Sexp::makeInt(index), text});
+    } else {
+        userEvent(control, "SelChanged",
+                  {Sexp::makeInt(indices.size()), Sexp::makeString("")});
+    }
+}
+
+void FormPane::typed(Control& control, const QString& text) {
+    // What is typed is no item, even when one is the same.
+    auto known = control.spec.properties.constFind("selection");
+    if (known != control.spec.properties.constEnd() &&
+        !known->value.asList().empty()) {
+        userChanged(control, "Selection", Sexp::makeNil());
+        bool wasQuiet = quiet_;
+        quiet_ = true;
+        if (auto* simple = dynamic_cast<SimpleCombo*>(control.widget)) {
+            simple->list->clearSelection();
+        }
+        quiet_ = wasQuiet;
+    }
+    Sexp value = Sexp::makeString(text.toStdString());
+    userChanged(control, "Text", value);
+    userEvent(control, "EditChanged", {value});
+}
+
+// ---- FormPane: functions ----------------------------------------------------
+
+Sexp FormPane::call(long long cid, const QString& function,
+                    const SexpList& arguments) {
+    Control* control = find(cid);
+    QAbstractItemView* view = control ? listOf(control->widget) : nullptr;
+    if (!view) throw std::invalid_argument("no such function");
+    QString name = function.section('-', 1).toLower();
+    auto* combo = dynamic_cast<ComboBox*>(control->widget);
+    auto* box = dynamic_cast<ListBox*>(control->widget);
+    QLineEdit* line = editOf(control->widget);
+    QAbstractItemModel* model = combo ? combo->model() : view->model();
+    int count = model->rowCount();
+    auto argument = [&arguments](size_t i) {
+        return i < arguments.size() ? static_cast<int>(arguments[i].asInt()) : -1;
+    };
+    auto valid = [count](int row) { return row >= 0 && row < count; };
+    int first = argument(0);
+
+    if (name == "gettopindex") {
+        int waiting = combo ? combo->topIndex : box ? box->topIndex : -1;
+        if (count == 0) return Sexp::makeInt(-1);
+        if (waiting >= 0) return Sexp::makeInt(waiting);
+        if (!view->isVisible()) {
+            return Sexp::makeInt(combo ? qMax(0, combo->currentIndex()) : 0);
+        }
+        QModelIndex top = view->indexAt(QPoint(1, 1));
+        return Sexp::makeInt(top.isValid() ? top.row() : 0);
+    }
+    if (name == "settopindex") {
+        if (!valid(first)) return Sexp::makeNil();
+        if (view->isVisible()) {
+            view->scrollTo(model->index(first, 0),
+                           QAbstractItemView::PositionAtTop);
+        } else if (combo) {
+            combo->topIndex = first;
+        } else if (box) {
+            box->topIndex = first;
+        }
+        return Sexp::makeBool(true);
+    }
+    if (!box && name == "getdroppedwidth") {
+        int width = control->widget->width();
+        return Sexp::makeInt(combo ? qMax(width, view->minimumWidth()) : width);
+    }
+    if (!box && name == "setdroppedwidth") {
+        if (combo) view->setMinimumWidth(qMax(0, first));
+        return Sexp::makeBool(true);
+    }
+    if (!box && name == "geteditsel") {
+        if (!line) return Sexp::makeNil();
+        int start = line->hasSelectedText() ? line->selectionStart()
+                                            : line->cursorPosition();
+        int end = start + static_cast<int>(line->selectedText().size());
+        return Sexp::makeList({Sexp::makeInt(end), Sexp::makeInt(start)});
+    }
+    if (!box && name == "seteditsel") {
+        if (!line) return Sexp::makeNil();
+        int end = argument(1);
+        int length = static_cast<int>(line->text().size());
+        if (end < 0 || end > length) end = length;
+        if (first < 0) line->deselect();
+        else line->setSelection(qMin(first, end), qAbs(end - first));
+        return Sexp::makeBool(true);
+    }
+    if (!box && name == "clearedit") {
+        if (line && line->hasSelectedText()) {
+            line->del();                // says textEdited
+        }
+        return Sexp::makeBool(true);
+    }
+    if (box && (name == "getfocusindex" || name == "getanchorindex")) {
+        return Sexp::makeInt(box->currentRow());
+    }
+    if (box && (name == "setfocusindex" || name == "setanchorindex")) {
+        if (!valid(first)) return Sexp::makeNil();
+        box->setCurrentRow(first, QItemSelectionModel::NoUpdate);
+        return Sexp::makeBool(true);
+    }
+    if (box && name == "hitpointtest") {
+        QPoint point(first, argument(1));
+        int nearest = -1, best = 0;
+        for (int row = 0; row < count; ++row) {
+            QRect where = box->visualItemRect(box->item(row));
+            int dx = qMax(0, qMax(where.left() - point.x(),
+                                  point.x() - where.right()));
+            int dy = qMax(0, qMax(where.top() - point.y(),
+                                  point.y() - where.bottom()));
+            // a point beside the items is on the row at its height
+            int far = dy * 10000 + dx;
+            if (nearest < 0 || far < best) {
+                nearest = row;
+                best = far;
+            }
+        }
+        return Sexp::makeInt(nearest);
+    }
+    throw std::invalid_argument("no such function");
+}
+
+} // namespace clautolisp

@@ -1,4 +1,5 @@
 #include "opendcl_form.hpp"
+#include "opendcl_lists.hpp"
 
 #include <QCheckBox>
 #include <QCloseEvent>
@@ -105,6 +106,13 @@ bool isLabelLike(const QString& type) { return type == "LABEL"; }
 
 } // namespace
 
+void limitText(QLineEdit* line, const OpenDclObject& spec,
+               const QString& text) {
+    int limit = static_cast<int>(spec.integer("TextLimit"));
+    line->setMaxLength(qMax(limit > 0 ? limit : 32767,
+                            static_cast<int>(text.size())));
+}
+
 // ---- Axis -------------------------------------------------------------------
 
 void Axis::derive(int extent) {
@@ -164,7 +172,7 @@ void Axis::setTrailFromEnd(int value, int extent) {
 
 QStringList FormPane::controlTypes() {
     return {"LABEL", "TEXT-BUTTON", "FRAME", "TEXT-BOX", "CHECK-BOX",
-            "OPTION-BUTTON", "TAB-STRIP"};
+            "OPTION-BUTTON", "TAB-STRIP", "COMBO-BOX", "LIST-BOX"};
 }
 
 FormPane::FormPane(long long fid, const OpenDclFormSpec& spec,
@@ -267,6 +275,10 @@ void FormPane::makeWidget(Control& control) {
         });
         control.widget = tabs;
         if (!tabs_) tabs_ = tabs;
+    } else if (type == "COMBO-BOX") {
+        makeComboBox(control);
+    } else if (type == "LIST-BOX") {
+        makeListBox(control);
     } else {
         // Not known here yet: show at least that there is something.
         auto* label = new QLabel(type.toLower(), this);
@@ -278,8 +290,9 @@ void FormPane::makeWidget(Control& control) {
         return;
     }
     control.widget->installEventFilter(this);
-    for (const char* name : {"Caption", "Text", "Value", "TabCaptionList",
+    for (const char* name : {"List", "Caption", "Text", "Value", "TabCaptionList",
                              "Font", "ForeColor", "Justification", "ReadOnly",
+                             "DropdownHeight", "SelectionStyle", "MultiColumn",
                              "TextLimit", "FilterStyle", "BorderStyle",
                              "MarginLeft", "HScrollBar", "VScrollBar",
                              "ToolTipMainText", "IsTabStop", "Enabled",
@@ -310,7 +323,8 @@ void FormPane::applyFont(Control& control) {
 void FormPane::applyColors(Control& control) {
     QWidget* widget = control.widget;
     QPalette palette = QWidget::palette();
-    bool edit = control.spec.type == "TEXT-BOX";
+    bool edit = control.spec.type == "TEXT-BOX" ||
+                control.spec.type == "LIST-BOX";
     if (control.spec.has("ForeColor")) {
         QColor color = control.spec.color("ForeColor", palette);
         if (color.isValid()) {
@@ -367,6 +381,7 @@ void FormPane::apply(Control& control, const QString& name) {
     const QString& type = spec.type;
     bool wasQuiet = quiet_;
     quiet_ = true;
+    if (type == "COMBO-BOX" || type == "LIST-BOX") applyList(control, key);
     if (key == "visible") {
         widget->setVisible(spec.flag("Visible", true));
     } else if (!controlTypes().contains(type)) {
@@ -387,19 +402,14 @@ void FormPane::apply(Control& control, const QString& name) {
     } else if (key == "text") {
         QString text = spec.text("Text");
         if (auto* line = qobject_cast<QLineEdit*>(widget)) {
-            // The limit is on what the user types only.
-            int limit = static_cast<int>(spec.integer("TextLimit"));
-            line->setMaxLength(qMax(limit > 0 ? limit : 32767,
-                                    static_cast<int>(text.size())));
+            limitText(line, spec, text);
             line->setText(text);
         } else if (auto* edit = qobject_cast<QPlainTextEdit*>(widget)) {
             edit->setPlainText(unixLines(text));
         }
     } else if (key == "textlimit") {
         if (auto* line = qobject_cast<QLineEdit*>(widget)) {
-            int limit = static_cast<int>(spec.integer("TextLimit"));
-            line->setMaxLength(qMax(limit > 0 ? limit : 32767,
-                                    static_cast<int>(line->text().size())));
+            limitText(line, spec, line->text());
         }
     } else if (key == "value") {
         long long value = spec.integer("Value");
@@ -518,6 +528,8 @@ Control* FormPane::find(long long cid) const {
 Control* FormPane::controlOf(QObject* widget) const {
     for (const auto& control : controls_) {
         if (control->widget == widget) return control.get();
+        auto* simple = dynamic_cast<SimpleCombo*>(control->widget);
+        if (simple && simple->line == widget) return control.get();
     }
     return nullptr;
 }
@@ -695,8 +707,15 @@ bool FormPane::eventFilter(QObject* object, QEvent* event) {
     Control* control = controlOf(object);
     if (!control) return QWidget::eventFilter(object, event);
     switch (event->type()) {
-        case QEvent::FocusIn: userEvent(*control, "SetFocus"); break;
-        case QEvent::FocusOut: userEvent(*control, "KillFocus"); break;
+        case QEvent::FocusIn:
+        case QEvent::FocusOut:
+            // the list of a combo box takes the focus, and gives it back
+            if (static_cast<QFocusEvent*>(event)->reason() !=
+                Qt::PopupFocusReason) {
+                userEvent(*control, event->type() == QEvent::FocusIn
+                                        ? "SetFocus" : "KillFocus");
+            }
+            break;
         case QEvent::MouseButtonRelease:
             if (isLabelLike(control->spec.type) &&
                 static_cast<QMouseEvent*>(event)->button() == Qt::LeftButton) {
@@ -705,13 +724,23 @@ bool FormPane::eventFilter(QObject* object, QEvent* event) {
             break;
         case QEvent::KeyPress: {
             int key = static_cast<QKeyEvent*>(event)->key();
-            if (control->spec.type == "TEXT-BOX" &&
-                (key == Qt::Key_Return || key == Qt::Key_Enter)) {
-                userEvent(*control, "ReturnPressed");
-                if (control->spec.flag("ReturnAsTab")) {
-                    focusNextChild();
-                    return true;
-                }
+            if (key != Qt::Key_Return && key != Qt::Key_Enter) break;
+            const QString& type = control->spec.type;
+            if (type == "TEXT-BOX") userEvent(*control, "ReturnPressed");
+            if ((type == "TEXT-BOX" || type == "COMBO-BOX") &&
+                control->spec.flag("ReturnAsTab")) {
+                focusNextChild();
+                return true;
+            }
+            if (type == "LIST-BOX" &&
+                !control->spec.eventName("DblClicked").isEmpty()) {
+                userEvent(*control, "DblClicked");
+                return true;
+            }
+            if (type == "LIST-BOX" || type == "COMBO-BOX") {
+                // Enter is for the form, whatever Qt would do with it here
+                event->ignore();
+                return true;
             }
             break;
         }
