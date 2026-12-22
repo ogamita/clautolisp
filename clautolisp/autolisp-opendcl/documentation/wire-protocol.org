@@ -33,6 +33,7 @@ These identify things:
 | =(:opendcl-hello VERSION)=             | the first message                        |
 | =(:project-load PROJECT TREE)=         | here is a project                        |
 | =(:project-unload PROJECT)=            | forget it                                |
+| =(:picture-set PROJECT ID PICTURE)=    | the picture ID of PROJECT is now =(:picture ...)=, or none for =nil=; =:property-set= follows for what shows it |
 | =(:form-open FID PROJECT INDEX POSITION)= | make the form at INDEX in the =:forms= of the project, from 0, to be shown at =(X Y)=, or =nil= for no preference, but do not show it yet |
 | =(:form-show FID)=                     | show it; if it is shown, bring it to the front |
 | =(:property-set FID CID NAME VALUE)=   | give a property a value                  |

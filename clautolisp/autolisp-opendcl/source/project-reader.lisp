@@ -36,6 +36,16 @@
   (or (and (< -1 number (length types)) (aref types number))
       number))
 
+;;; Where the values are, for project-writer.lisp
+
+(defvar *note-places* nil)
+(defvar *places* '())
+
+(defun note-place (kind start archive &rest more)
+  "What is of KIND has been read, from START to where ARCHIVE is."
+  (when *note-places*
+    (push (list* kind start (archive-position archive) more) *places*)))
+
 ;;; The archive: little-endian numbers and MFC strings, one after the other.
 
 (defstruct (archive (:constructor make-archive (octets)))
@@ -336,8 +346,10 @@ property, and as fourth value its number."
              (repeating (read-unsigned archive 4) (read-text archive)))
            (integers ()
              (repeating (read-unsigned archive 4) (read-signed archive 4))))
-      (let ((name (opendcl-property-name id))
-            (value (read-property-value type archive start #'texts #'integers)))
+      (let* ((name (opendcl-property-name id))
+             (place (archive-position archive))
+             (value (read-property-value type archive start #'texts #'integers)))
+        (note-place :value place archive name type)
         (when (member type '(14 16))
           (setf name (first value)
                 value (rest value)))
@@ -379,6 +391,7 @@ property, and as fourth value its number."
                      ;; an event nobody handles has an empty handler
                      ((not (equal value ""))
                       (push (cons property value) events)))))
+    (note-place :control 0 archive (type-name *control-types* type) id)
     (append (list :control :type (type-name *control-types* type)
                            :id id :name name
                            :properties (nreverse properties)
@@ -402,6 +415,7 @@ property, and as fourth value its number."
                                 (read-control archive)))
            (own (find :form controls :key (lambda (c) (getf (rest c) :type))))
            (own-parts (rest own)))
+      (note-place :form 0 archive)
       (list :form :type (type-name *form-types* type)
                   :name (getf own-parts :name)
                   :id id :parent parent :tab-index tab-index
@@ -411,14 +425,21 @@ property, and as fourth value its number."
 
 (defun read-project (archive)
   (let* ((version (read-version archive 1 "file" '(15 16)))
-         (password (read-text archive))
+         (password (prog1 (read-text archive) (note-place :password 1 archive)))
          (lisp-file (text-or-nil (read-text archive)))
-         (name (read-text archive))
+         (name-start (archive-position archive))
+         (name (prog1 (read-text archive) (note-place :name name-start archive)))
          (form-count (read-unsigned archive 4)))
     (read-octets archive 4)             ; the oldest AutoCAD it is meant for
     (let* ((forms (repeating form-count (read-form archive)))
+           (pictures-start (archive-position archive))
            (pictures (repeating (read-unsigned archive 4)
-                                (read-picture archive))))
+                                (let ((start (archive-position archive)))
+                                  (let ((picture (read-picture archive)))
+                                    (note-place :picture start archive
+                                                (getf (rest picture) :id))
+                                    picture)))))
+      (note-place :pictures pictures-start archive)
       (unless (= (archive-position archive) (length (archive-octets archive)))
         (project-error :corrupt (archive-position archive)
                        "Damaged OpenDCL project: something follows its end."))
@@ -471,6 +492,12 @@ archive, the checksum of its packed form, then the packed form."
           (project-error :corrupt 8
                          "Damaged .odcl file: its checksum is wrong."))))))
 
+(defun file-octets (pathname)
+  (with-open-file (in pathname :element-type 'octet)
+    (let ((octets (make-array (file-length in) :element-type 'octet)))
+      (read-sequence octets in)
+      octets)))
+
 (defun parse-opendcl-project (octets)
   "The tree of the OpenDCL project whose .odcl file holds OCTETS.
 Signals an OPENDCL-PROJECT-ERROR when it is not one, or cannot be read."
@@ -479,7 +506,4 @@ Signals an OPENDCL-PROJECT-ERROR when it is not one, or cannot be read."
 (defun read-opendcl-project (pathname)
   "The tree of the OpenDCL project in the .odcl file PATHNAME.
 Signals an OPENDCL-PROJECT-ERROR when it is not one, or cannot be read."
-  (with-open-file (in pathname :element-type 'octet)
-    (let ((octets (make-array (file-length in) :element-type 'octet)))
-      (read-sequence octets in)
-      (parse-opendcl-project octets))))
+  (parse-opendcl-project (file-octets pathname)))

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.60 / alfe 2.6.60 /
-read-autolisp 2.6.60). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.61 / alfe 2.6.61 /
+read-autolisp 2.6.61). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -586,6 +586,9 @@ taken.
 2.6.59: drag and drop between the controls of OpenDCL forms, and from other programs.
 2.6.60: ~findfile~, ~load~ and the ~vl-file-...~ functions no longer signal an error, on rare
 occasions, for a file that another program is deleting.
+2.6.61: OpenDCL projects can be saved: ~dcl-Project-SaveAs~, ~dcl-Project-SetPicture~, the
+export of icons; ~dcl-Project-Export~ gives the present values of the properties. The
+password of a project is checked.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

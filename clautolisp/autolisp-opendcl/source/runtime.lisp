@@ -18,6 +18,7 @@
   tree                                  ; as READ-OPENDCL-PROJECT gives it
   octets                                ; of its .odcl file
   (password nil)                        ; when dcl-Project-Import gave it one
+  (new-pictures '())                    ; numbers of those the program has set
   (source-file nil)                     ; that dcl-Project-Load has read
   (forms '()))
 
@@ -817,11 +818,7 @@ digits: a .lsp file is a quoted list of strings."
 (defun read-project-file (file)
   "The tree of the project in FILE, and the octets of the .odcl file: a file .lsp
 holds them in base 64."
-  (let ((octets (with-open-file (in file :element-type 'octet)
-                  (let ((octets (make-array (file-length in)
-                                            :element-type 'octet)))
-                    (read-sequence octets in)
-                    octets))))
+  (let ((octets (file-octets file)))
     (when (string-equal (pathname-type file) "lsp")
       ;; in UTF-16 too: its other octets are not digits
       (setf octets (project-text-octets (map 'string #'code-char octets))))

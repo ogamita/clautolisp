@@ -72,5 +72,8 @@
 (:reply 3 (:error :unsupported "PictureBox-Nothing is not possible here yet."))
 (:reply 4 (:ok 0))
 (:event 1 3 "Paint" (nil))
+(:property-changed 1 4 "Width" 34)
+(:property-changed 1 4 "Height" 24)
+(:pixels "Auto" "#ff0000" "#ff0000")
 (:event 1 0 "Cancel" ())
 (:form-closed 1 2 (249 299))

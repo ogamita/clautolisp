@@ -5,7 +5,9 @@
 This describes the =.odcl= files that OpenDCL Studio writes, as far as
 clautolisp reads them, and the tree that the reader makes of them. The reader is
 =source/project-reader.lisp=, with the decompression in =source/inflate.lisp= and
-the names of the properties in =source/property-names.lisp=.
+the names of the properties in =source/property-names.lisp=. =source/project-writer.lisp=
+writes the file again, with what has changed since; what the reader skips is kept as it
+is.
 
 OpenDCL (https://github.com/opendcl/OpenDCL, documentation at
 https://www.opendcl.com) is distributed under the GNU GPL version 2. Nothing of
