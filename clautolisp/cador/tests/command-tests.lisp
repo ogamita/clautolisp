@@ -3272,3 +3272,52 @@ xref tests to attach."
            :kind :view :name "TOP" :data (list (cons 0 "VIEW") (cons 2 "TOP"))))
     (clautolisp.autolisp-host:host-command mock '("._purge" "_View"))
     (is (null (clautolisp.cador::cador-find-table-record mock :view "TOP")))))
+
+;;; --- CIRCLE tangent: curved cases (Apollonius + arc sweeps) ----------------
+
+(defun %ct-tangent-to-circle-p (center r cx cy cr)
+  "True iff a circle (CENTER, R) is tangent (externally or internally) to circle
+(CX CY CR)."
+  (let ((d (sqrt (+ (expt (- (first center) cx) 2) (expt (- (second center) cy) 2)))))
+    (or (< (abs (- d (+ r cr))) 1d-4)
+        (< (abs (- d (abs (- r cr)))) 1d-4))))
+
+(test circle-ttt-three-circles-apollonius
+  ;; Three unit circles; the chosen solution is tangent to all three (CCC).
+  (let* ((t1 (list :circle 0d0 0d0 1d0 0d0 0d0))
+         (t2 (list :circle 5d0 0d0 1d0 5d0 0d0))
+         (t3 (list :circle 2.5d0 4d0 1d0 2.5d0 4d0))
+         (sol (clautolisp.cador::circle-ttt t1 t2 t3)))
+    (is (not (null sol)))
+    (when sol
+      (let ((c (car sol)) (r (cdr sol)))
+        (is (%ct-tangent-to-circle-p c r 0d0 0d0 1d0))
+        (is (%ct-tangent-to-circle-p c r 5d0 0d0 1d0))
+        (is (%ct-tangent-to-circle-p c r 2.5d0 4d0 1d0))))))
+
+(test circle-ttt-two-lines-and-a-circle
+  ;; x-axis + y-axis + a circle: the solution is tangent to both axes and the circle.
+  (let* ((t1 (list :line 0d0 0d0 10d0 0d0 5d0 -1d0))
+         (t2 (list :line 0d0 0d0 0d0 10d0 -1d0 5d0))
+         (t3 (list :circle 6d0 6d0 1d0 6d0 6d0))
+         (sol (clautolisp.cador::circle-ttt t1 t2 t3)))
+    (is (not (null sol)))
+    (when sol
+      (let* ((c (car sol)) (r (cdr sol)) (cx (first c)) (cy (second c)))
+        (is (< (abs (- (abs cy) r)) 1d-4))      ; tangent to x-axis
+        (is (< (abs (- (abs cx) r)) 1d-4))      ; tangent to y-axis
+        (is (%ct-tangent-to-circle-p c r 6d0 6d0 1d0))))))
+
+(test circle-ttr-arc-respects-the-sweep
+  ;; x-axis + an arc centred (0,3) r 2. A radius-0.5 circle sits at (0,0.5) touching
+  ;; the x-axis and the arc's BOTTOM (angle 3pi/2). A sweep including the bottom
+  ;; yields that solution; a top-only sweep excludes the touch -> no solution.
+  (let ((line (list :line -10d0 0d0 10d0 0d0 0d0 1d0)))
+    (let ((sol (clautolisp.cador::circle-ttr
+                line (list :arc 0d0 3d0 2d0 pi (* 1.99d0 pi) 0d0 1d0) 0.5d0)))
+      (is (not (null sol)))
+      (when sol
+        (is (< (abs (- (second sol) 0.5d0)) 1d-4))))   ; centre y = r = 0.5
+    (let ((sol2 (clautolisp.cador::circle-ttr
+                 line (list :arc 0d0 3d0 2d0 0d0 pi 0d0 5d0) 0.5d0)))
+      (is (null sol2)))))                               ; bottom touch off the top sweep

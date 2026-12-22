@@ -10,19 +10,25 @@
 ;;;; selection + solve + draw, and the cadgui CIRCLE action form dispatches to
 ;;;; them when the user picks the Ttr / Ttt keyword.
 ;;;;
-;;;; SCOPE (this increment): the tangent objects are LINEs and CIRCLEs for Ttr,
-;;;; and three LINEs for Ttt. Other object kinds (arcs, ellipses, polylines) and
-;;;; Ttt with curved objects are the general Apollonius problem and are deferred
-;;;; (deferred-cadgui-circle-tangent-curved). Each construction offers up to
-;;;; several solutions; the one nearest the pick points is chosen, as the vendors
-;;;; do. Geometry is planar (the z of the result is 0).
+;;;; SCOPE: the tangent objects are LINEs, CIRCLEs and ARCs, for both Ttr and Ttt.
+;;;; Ttt with any curved object is the general Apollonius problem (see the general
+;;;; solver below). An arc is tangent along its underlying circle, but the touch
+;;;; point must lie on the arc's drawn sweep -- %candidate-valid-p enforces that
+;;;; and a pick with no on-sweep solution is reported, not faked. Each construction
+;;;; offers several solutions; the one nearest the pick points is chosen, as the
+;;;; vendors do. Geometry is planar (the z of the result is 0). Still deferred
+;;;; (deferred-cadgui-circle-tangent-curved): ELLIPSE and POLYLINE-span tangents,
+;;;; and pick-side refinement for near-symmetric configurations (needs a vendor
+;;;; probe).
 
 ;;; --- tangent targets: the selected object reduced to its tangency geometry ---
 
 (defun %tangent-target (entity pick)
   "ENTITY reduced to a tangency target carrying the PICK point (x y) that chose
-it: (:LINE AX AY BX BY PX PY) for a line (treated as its infinite line), or
-(:CIRCLE CX CY R PX PY) for a circle. NIL for an unsupported kind."
+it: (:LINE AX AY BX BY PX PY) for a line (its infinite line), (:CIRCLE CX CY R PX
+PY) for a circle, or (:ARC CX CY R START END PX PY) for an arc (its underlying
+circle plus the drawn sweep START->END, CCW radians). NIL for an unsupported
+kind."
   (let ((data (entity-handle-data entity))
         (px (%num (first pick))) (py (%num (second pick))))
     (flet ((g (code) (cdr (assoc code data :test #'group-code-equal-p))))
@@ -31,13 +37,17 @@ it: (:LINE AX AY BX BY PX PY) for a line (treated as its infinite line), or
                  (list :line (first a) (second a) (first b) (second b) px py)))
         (:circle (let ((c (%xy (g 10))))
                    (list :circle (first c) (second c) (%num (g 40)) px py)))
+        (:arc (let ((c (%xy (g 10))))
+                (list :arc (first c) (second c) (%num (g 40))
+                      (%num (g 50)) (%num (g 51)) px py)))
         (t nil)))))
 
 (defun %tangent-target-pick (target)
   "TARGET's pick point (x y)."
   (ecase (first target)
     (:line (list (nth 5 target) (nth 6 target)))
-    (:circle (list (nth 4 target) (nth 5 target)))))
+    (:circle (list (nth 4 target) (nth 5 target)))
+    (:arc (list (nth 6 target) (nth 7 target)))))
 
 (defun %tangent-point-on (target center)
   "The point where a circle centred at CENTER (x y) touches TARGET: the foot of
@@ -58,7 +68,13 @@ direction. Used to pick the solution nearest the pick points."
                (let* ((vx (- (first center) cx)) (vy (- (second center) cy))
                       (len (sqrt (+ (* vx vx) (* vy vy)))))
                  (if (zerop len) (list (+ cx r) cy)
-                     (list (+ cx (* r (/ vx len))) (+ cy (* r (/ vy len))))))))))
+                     (list (+ cx (* r (/ vx len))) (+ cy (* r (/ vy len))))))))
+    (:arc (destructuring-bind (k cx cy r s e px py) target
+            (declare (ignore k s e px py))
+            (let* ((vx (- (first center) cx)) (vy (- (second center) cy))
+                   (len (sqrt (+ (* vx vx) (* vy vy)))))
+              (if (zerop len) (list (+ cx r) cy)
+                  (list (+ cx (* r (/ vx len))) (+ cy (* r (/ vy len))))))))))
 
 ;;; --- planar intersection primitives (standalone, 2D) -----------------------
 
@@ -132,7 +148,15 @@ radius R+RADIUS and |R-RADIUS| (the inner one dropped when it collapses)."
                (let ((out (list (list :circle cx cy (+ r radius)))))
                  (when (> (abs (- r radius)) *tangent-eps*)
                    (push (list :circle cx cy (abs (- r radius))) out))
-                 out)))))
+                 out)))
+    (:arc (destructuring-bind (k cx cy r s e px py) target
+            (declare (ignore k s e px py))
+            ;; an arc offsets like its circle; the sweep is enforced afterwards
+            ;; by %candidate-valid-p, not by the locus.
+            (let ((out (list (list :circle cx cy (+ r radius)))))
+              (when (> (abs (- r radius)) *tangent-eps*)
+                (push (list :circle cx cy (abs (- r radius))) out))
+              out)))))
 
 (defun %locus-intersections (l1 l2)
   "The intersection points of two primitive loci (see %TARGET-LOCI)."
@@ -166,16 +190,58 @@ TARGETS are collectively nearest those targets' pick points. NIL if empty."
         (when (or (null best-score) (< score best-score))
           (setf best-score score best c))))))
 
+;;; --- arc sweep validity: a touch point must lie on the drawn arc ------------
+
+(defun %target-center-radius (target)
+  "(cx cy r) for a :CIRCLE or :ARC TARGET."
+  (ecase (first target)
+    ((:circle :arc) (list (nth 1 target) (nth 2 target) (nth 3 target)))))
+
+(defun %arc-touch-angle (target center radius)
+  "The angle (radians, from the arc centre) of the point where a solution circle
+of RADIUS centred at CENTER touches the :ARC TARGET's underlying circle -- the
+intersection of the centre-line with that circle that lies on the solution circle
+(so internal and external tangency both land on the right side)."
+  (destructuring-bind (k cx cy r s e px py) target
+    (declare (ignore k s e px py))
+    (let* ((dx (- (first center) cx)) (dy (- (second center) cy))
+           (l (sqrt (+ (* dx dx) (* dy dy)))))
+      (if (< l *tangent-eps*)
+          0d0
+          (let* ((ux (/ dx l)) (uy (/ dy l))
+                 (p+x (+ cx (* r ux))) (p+y (+ cy (* r uy)))
+                 (p-x (- cx (* r ux))) (p-y (- cy (* r uy)))
+                 (d+ (abs (- (sqrt (+ (expt (- p+x (first center)) 2)
+                                      (expt (- p+y (second center)) 2)))
+                             radius)))
+                 (d- (abs (- (sqrt (+ (expt (- p-x (first center)) 2)
+                                      (expt (- p-y (second center)) 2)))
+                             radius))))
+            (if (<= d+ d-)
+                (atan (- p+y cy) (- p+x cx))
+                (atan (- p-y cy) (- p-x cx))))))))
+
+(defun %candidate-valid-p (center radius targets)
+  "True iff a solution circle of RADIUS at CENTER touches every :ARC target on its
+drawn sweep. Non-arc targets impose no sweep constraint."
+  (every (lambda (target)
+           (or (not (eq (first target) :arc))
+               (%ccw-between-p (nth 4 target) (nth 5 target)
+                               (%arc-touch-angle target center radius))))
+         targets))
+
 (defun circle-ttr (t1 t2 radius)
   "The centre (x y) of the circle of RADIUS tangent to targets T1 and T2, chosen
 by their pick points, or NIL when none exists (e.g. parallel lines farther apart
-than 2*RADIUS). T1/T2 are %TANGENT-TARGETs; RADIUS > 0."
+than 2*RADIUS, or no solution whose touch lies on an arc's sweep). T1/T2 are
+%TANGENT-TARGETs (:LINE / :CIRCLE / :ARC); RADIUS > 0."
   (when (and t1 t2 (plusp radius))
     (let ((cands '()))
       (dolist (l1 (%target-loci t1 radius))
         (dolist (l2 (%target-loci t2 radius))
           (dolist (p (%locus-intersections l1 l2))
-            (push p cands))))
+            (when (%candidate-valid-p p radius (list t1 t2))
+              (push p cands)))))
       (%tangent-choose cands (list t1 t2)))))
 
 (defun %tg-solve-2x2 (a11 a12 b1 a21 a22 b2)
@@ -219,6 +285,112 @@ sign combinations enumerate them."
             (let ((best (%tangent-choose (mapcar #'car cands) (list t1 t2 t3))))
               (when best
                 (assoc best cands :test #'equal)))))))))
+
+;;; --- general Apollonius (any line / circle / arc mix) -----------------------
+;;;
+;;; A solution circle (cx cy r) tangent with sign s to:
+;;;   a LINE   (unit normal N, offset c0 = N.P):  N.(cx cy) - s r = c0   [linear]
+;;;   a CIRCLE (centre C, radius R): (cx-Cx)^2+(cy-Cy)^2 = (R + s r)^2   [nonlinear]
+;;; Expanding a circle gives  Q + a cx + b cy + c r + d = 0  with the common
+;;; Q = cx^2 + cy^2 - r^2, so DIFFERENCING two circle equations cancels Q and
+;;; yields a linear equation. From any mix we gather two linear equations (lines
+;;; as-is, circle pairs by difference), solve cx, cy as affine functions of r,
+;;; substitute into one full circle equation, and solve the resulting quadratic
+;;; in r. Enumerating the eight tangency-sign combinations gives every Apollonius
+;;; circle; pure three-line LLL stays on circle-ttt-lines.
+
+(defun %solve-quadratic (a b c)
+  "Real roots of A x^2 + B x + C = 0 (handling the linear A~0 case)."
+  (cond ((< (abs a) *tangent-eps*)
+         (if (< (abs b) *tangent-eps*) '() (list (/ (- c) b))))
+        (t (let ((disc (- (* b b) (* 4 a c))))
+             (cond ((< disc (- *tangent-eps*)) '())
+                   ((<= disc *tangent-eps*) (list (/ (- b) (* 2 a))))
+                   (t (let ((s (sqrt disc)))
+                        (list (/ (+ (- b) s) (* 2 a))
+                              (/ (- (- b) s) (* 2 a))))))))))
+
+(defun %tangent-line-eq (target s)
+  "(A B C D) meaning A cx + B cy + C r = D for a :LINE TARGET with tangency sign S."
+  (multiple-value-bind (p0x p0y nx ny) (%line-normal target)
+    (list nx ny (- s) (+ (* nx p0x) (* ny p0y)))))
+
+(defun %tangent-circle-coeffs (target s)
+  "(a b c d) for a :CIRCLE / :ARC TARGET with sign S, the non-Q part of the full
+tangency equation cx^2 + cy^2 - r^2 + a cx + b cy + c r + d = 0."
+  (destructuring-bind (cx cy r) (%target-center-radius target)
+    (list (* -2d0 cx) (* -2d0 cy) (* -2d0 r s)
+          (- (+ (* cx cx) (* cy cy)) (* r r)))))
+
+(defun %circle-diff-eq (c1 c2)
+  "Linear equation (A B C D), A cx + B cy + C r = D, from differencing two circle
+coefficient lists (the common Q cancels)."
+  (destructuring-bind (a1 b1 cc1 d1) c1
+    (destructuring-bind (a2 b2 cc2 d2) c2
+      (list (- a1 a2) (- b1 b2) (- cc1 cc2) (- (- d1 d2))))))
+
+(defun %apollonius-solve (l1 l2 c0)
+  "Given two linear equations L1, L2 ((A B C D) = A cx + B cy + C r = D) and one
+full circle coefficient list C0 ((a b c d)), return the (cons (x y) r) solutions:
+solve L1, L2 for cx, cy affine in r, substitute into C0, solve the quadratic."
+  (destructuring-bind (a1 b1 cc1 d1) l1
+    (destructuring-bind (a2 b2 cc2 d2) l2
+      (let ((det (- (* a1 b2) (* a2 b1))))
+        (when (> (abs det) *tangent-eps*)
+          (let* ((ax0 (/ (- (* d1 b2) (* d2 b1)) det))
+                 (axr (/ (- (* cc2 b1) (* cc1 b2)) det))
+                 (ay0 (/ (- (* a1 d2) (* a2 d1)) det))
+                 (ayr (/ (- (* a2 cc1) (* a1 cc2)) det)))
+            (destructuring-bind (ca cb cc cd) c0
+              (let* ((qa (+ (* axr axr) (* ayr ayr) -1d0))
+                     (qb (+ (* 2 (+ (* ax0 axr) (* ay0 ayr)))
+                            (* ca axr) (* cb ayr) cc))
+                     (qc (+ (* ax0 ax0) (* ay0 ay0) (* ca ax0) (* cb ay0) cd)))
+                (loop for r in (%solve-quadratic qa qb qc)
+                      when (> r *tangent-eps*)
+                        collect (cons (list (+ ax0 (* axr r)) (+ ay0 (* ayr r)))
+                                      r))))))))))
+
+(defun %apollonius-signed (t1 t2 t3 s1 s2 s3)
+  "The (cons (x y) r) solution circles tangent to the three targets with the given
+signs. At least one target must be a :CIRCLE / :ARC (pure LLL is circle-ttt-lines)."
+  (let ((lines '()) (circs '()))
+    (dolist (os (list (cons t1 s1) (cons t2 s2) (cons t3 s3)))
+      (if (eq (first (car os)) :line)
+          (push os lines)
+          (push os circs)))
+    (setf lines (nreverse lines) circs (nreverse circs))
+    (when circs
+      (let ((eqs (mapcar (lambda (o) (%tangent-line-eq (car o) (cdr o))) lines))
+            (cc (mapcar (lambda (o) (%tangent-circle-coeffs (car o) (cdr o))) circs)))
+        (loop for k from 1 below (length cc)
+              while (< (length eqs) 2)
+              do (setf eqs (append eqs (list (%circle-diff-eq (first cc) (nth k cc))))))
+        (when (>= (length eqs) 2)
+          (%apollonius-solve (first eqs) (second eqs) (first cc)))))))
+
+(defun circle-ttt-general (t1 t2 t3)
+  "The centre+radius (cons (x y) . r) of a circle tangent to three targets with at
+least one curved (:CIRCLE / :ARC), chosen by the pick points over all eight sign
+combinations and filtered to touch every arc on its sweep, or NIL."
+  (let ((cands '()))
+    (dolist (s1 '(1d0 -1d0))
+      (dolist (s2 '(1d0 -1d0))
+        (dolist (s3 '(1d0 -1d0))
+          (dolist (sol (%apollonius-signed t1 t2 t3 s1 s2 s3))
+            (when (%candidate-valid-p (car sol) (cdr sol) (list t1 t2 t3))
+              (push sol cands))))))
+    (let ((best (%tangent-choose (mapcar #'car cands) (list t1 t2 t3))))
+      (when best (find best cands :key #'car :test #'equal)))))
+
+(defun circle-ttt (t1 t2 t3)
+  "The centre+radius (cons (x y) . r) of a circle tangent to three targets, chosen
+by the pick points: three LINEs via circle-ttt-lines, any curved mix via the
+general Apollonius solver. NIL when no (on-sweep) solution exists."
+  (when (and t1 t2 t3)
+    (if (and (eq (first t1) :line) (eq (first t2) :line) (eq (first t3) :line))
+        (circle-ttt-lines t1 t2 t3)
+        (circle-ttt-general t1 t2 t3))))
 
 ;;; --- the engine commands ----------------------------------------------------
 
@@ -264,18 +436,19 @@ form reaches this through the Ttr keyword."
       tokens)))
 
 (defun %cmd-circle-ttt (host tokens)
-  "CLAL-CIRCLE-TTT: select three tangent objects and draw the circle tangent to
-all three, the solution nearest the pick points. This increment supports three
-LINEs (the tritangent circles of the triangle they form); curved objects are
-deferred (deferred-cadgui-circle-tangent-curved)."
+  "CLAL-CIRCLE-TTT: select three tangent objects (lines, circles, arcs) and draw
+the circle tangent to all three, the solution nearest the pick points -- the
+general Apollonius problem, solved over all tangency-sign combinations (three
+lines use the tritangent construction). A solution must touch each arc on its
+drawn sweep; when none exists it is reported, not faked."
   (multiple-value-bind (t1 tokens) (%cmd-select-tangent host tokens "Select first tangent object: ")
     (multiple-value-bind (t2 tokens) (%cmd-select-tangent host tokens "Select second tangent object: ")
       (multiple-value-bind (t3 tokens) (%cmd-select-tangent host tokens "Select third tangent object: ")
         (when (and t1 t2 t3)
-          (let ((sol (circle-ttt-lines t1 t2 t3)))
+          (let ((sol (circle-ttt t1 t2 t3)))
             (if sol
                 (%draw-tangent-circle host (car sol) (cdr sol))
-                (host-prompt host "Ttt supports three lines in this release. "))))
+                (host-prompt host "No tangent circle touches all three on their drawn spans. "))))
         tokens))))
 
 (define-cador-command "CLAL-CIRCLE-TTR" '%cmd-circle-ttr)

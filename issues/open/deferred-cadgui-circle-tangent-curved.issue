@@ -38,10 +38,44 @@ the pick points wins. That increment solves the common, closed-form cases:
 
 * Acceptance criteria
 
-- [ ] Ttr accepts arcs (tangent point constrained to the sweep); a pick that has
-      no on-sweep tangent is reported, not faked.
-- [ ] Ttt solves the mixed line/circle Apollonius cases, solution by pick points.
-- [ ] Headless cador tests for each new case; suites green.
+- [X] Ttr accepts arcs (tangent point constrained to the sweep); a pick that has
+      no on-sweep tangent is reported, not faked. -- DONE (clautolisp 2.5.208):
+      an :ARC target offsets like its circle; =%candidate-valid-p= rejects any
+      solution whose touch point is off the arc's drawn sweep (=%arc-touch-angle=
+      + =%ccw-between-p=), so =circle-ttr= returns NIL when none is on-sweep.
+- [X] Ttt solves the mixed line/circle Apollonius cases, solution by pick points.
+      -- DONE (clautolisp 2.5.208): the general Apollonius solver
+      (=circle-ttt-general= / =%apollonius-signed= / =%apollonius-solve=) over all
+      eight tangency-sign combinations; =circle-ttt= dispatches three-line LLL to
+      the existing tritangent path and any curved mix (LLC / LCC / CCC, arcs
+      included) to the general solver.
+- [X] Headless cador tests for each new case; suites green. -- DONE: three cador
+      tests (CCC three circles, two lines + a circle, Ttr arc-sweep accept/reject).
+
+* Progress -- arcs + general Apollonius (clautolisp 2.5.208, 2026-12-22)
+
+=command-tangent.lisp=:
+
+- :ARC tangent targets for Ttr and Ttt -- an arc is tangent along its underlying
+  circle with the touch point constrained to its drawn sweep (START->END, CCW
+  radians). =%arc-touch-angle= finds the touch point (the centre-line intersection
+  on the solution circle, so internal and external tangency both land right) and
+  =%candidate-valid-p= filters by =%ccw-between-p=.
+- General Apollonius for Ttt: a solution circle's tangency to a line is linear in
+  (cx cy r) and to a circle is nonlinear with a common cx^2+cy^2-r^2 term, so
+  differencing circle equations linearises them. =%apollonius-signed= gathers two
+  linear equations (lines as-is, circle pairs by difference), =%apollonius-solve=
+  expresses cx, cy affine in r and solves the resulting quadratic; all eight sign
+  combinations are enumerated and the pick-nearest valid solution chosen.
+
+* Remaining (keeps this issue open)
+
+- ELLIPSE and POLYLINE-span tangents (an ellipse is a conic, not a circle offset;
+  a polyline tangent is constrained to the selected span).
+- Pick-side refinement for near-symmetric configurations: the nearest-pick-point
+  heuristic matches the vendors for the common cases, but the ambiguous ones want
+  an AutoCAD / BricsCAD probe to confirm (record per the dialect-divergence
+  taxonomy if they differ).
 
 * References
 
