@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-error-catalogue-system -- system, COM, registry and DCL calls: nil vs error per dialect
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: divergence
 #+DEPENDS: deferred-dialect-warning-rules-section-7
@@ -101,3 +101,24 @@ BricsCAD V27: handent miss 13 / 7, tblobjname of no table 18 / 7, dictsearch mis
 19 / 7, regapp "" 1 / 7, setvar out of range 22 / 7, of the wrong type 87 / 7,
 read-only 20 / 20, unknown 7 / 7, tblnext and tblsearch of no table 19 / 7. Done; a
 caught error otherwise leaves ERRNO on both.
+
+* Done 2026-12-23 (clautolisp 2.6.75)
+
+- 213, 214: boundp of what is no symbol is nil under every dialect.
+- 216: (atoms-family 2) gives strings, as 1, under every dialect.
+- 217, 335, 488: vl-symbol-value, getvar and startapp of nil are nil under a
+  BricsCAD dialect, errors elsewhere; getvar takes a symbol under AutoCAD.
+- 260: vl-bt returns BricsCAD's list of lines under its dialects.
+- 227 was done with type-of-defun-subr-or-usubr (2026-12-13).
+Kept as they are: 228, vl-acad-defun answers T under AutoCAD too, where the
+product gives an integer (2095) without documented meaning; 415, 416, 427, 442
+need a console without COM.
+
+Found with the corpus: vl-catch-all-error-stack returned the host's keywords
+(TYPE of one was an error), so every deftest-error of autolisp-test failed in
+the harness itself. Fixed there and in the harness: errors are recognised by the
+words of each product, a value that is an error object is a value, a stack stops
+at the harness. The corpus goes from 178 failures to 25 (strict), from 899 to 787
+(bricscad-v26; most of what remains is about system variables that BricsCAD does not have).
+
+The dialect warnings: deferred-dialect-warning-rules-section-7.

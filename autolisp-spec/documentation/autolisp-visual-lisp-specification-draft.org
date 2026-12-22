@@ -3614,6 +3614,8 @@ Erroneous if the argument is not acceptable as a symbol designator under host se
 *** Compatibility
 Useful for distinguishing unassigned symbols from symbols intentionally set to `nil`.
 
+What is not a symbol, `nil` included, is not bound: `(boundp nil)` and `(boundp 1)` are `nil` on both products. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03). clautolisp: since 2.6.75.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -3899,6 +3901,8 @@ Under-specified in the current source set for unbound-symbol behavior; this shou
 *** Compatibility
 Useful as a reflective counterpart to ordinary variable evaluation.
 
+`(vl-symbol-value nil)` is `nil` on BricsCAD, an error on AutoCAD; a number is an error on both. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03). clautolisp: since 2.6.75.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -3958,6 +3962,9 @@ None.
 *** Examples
 - `(atoms-family 0)` returns every defined symbol as a list of symbols.
 - `(atoms-family 1 '("CAR" "CDR" "XYZ"))` returns `("CAR" "CDR" nil)` if `XYZ` is not defined.
+
+*** Compatibility
+The format 2 gives strings, as 1, on both products. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03). clautolisp: since 2.6.75.
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -10568,6 +10575,8 @@ None.
 *** Compatibility
 Supported on Windows, macOS, and Web in current Autodesk documentation.
 
+`(getvar nil)` is `nil` on BricsCAD, an error on AutoCAD, which takes a symbol for its name. A number is an error on both. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03). clautolisp: since 2.6.75.
+
 #+LATEX: \newpage
 
 ** Function Entry: SETVAR
@@ -10860,6 +10869,8 @@ Launches an external application or process.
 
 *** Compatibility
 Highly host-environment-sensitive. `clautolisp` should model this through the selected environment profile rather than by exposing raw native-host behavior.
+
+`(startapp nil)` is `nil` on BricsCAD. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03). clautolisp: since 2.6.75.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -83640,6 +83651,9 @@ list of strings
 (vl-bt 5) error output as list of strings,
 maximum length of the list (depth of backtrace) is 5
 #+end_example
+
+*** Compatibility
+The value is `nil` on AutoCAD. BricsCAD returns the lines as a list of strings, `("\n; ----- LISP : Call Stack -----" "[0]...F" "[1].....G <<--" "error : <unknown>")`, one for each user function. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03). clautolisp: since 2.6.75.
 
 *** Availability
 - AutoCAD 2026: not documented.

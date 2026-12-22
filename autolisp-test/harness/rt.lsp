@@ -186,7 +186,20 @@ autolisp-test--coerce-to-string. Never raises."
     (setq acc (strcat acc (autolisp-test--coerce-to-string part))))
   acc)
 
-(defun autolisp-test--catch-all-error-stack (catcher / fn-bound stack-catch)
+;; The frames of the harness itself carry the whole list of tests in their
+;; arguments: a stack ends before the first of them.
+(defun autolisp-test--frames-of-the-test (stack / frames frame)
+  (while (and stack
+              (setq frame (car stack))
+              (not (and (eq (car frame) ':usubr)
+                        (listp (cdr frame))
+                        (eq (type (cadr frame)) 'str)
+                        (= 0 (vl-string-search "AUTOLISP-TEST-" (strcase (cadr frame)))))))
+    (setq frames (cons frame frames)
+          stack  (cdr stack)))
+  (reverse frames))
+
+(defun autolisp-test--catch-all-error-stack (catcher / stack-catch)
   "Return the AutoLISP call stack stored inside the catch-all error
 CATCHER, or NIL if the host implementation does not expose one.
 Calls vl-catch-all-error-stack only when it is bound, since this is
@@ -200,7 +213,7 @@ a clautolisp extension and AutoCAD / BricsCAD do not provide it."
             '(lambda (c) (vl-catch-all-error-stack c))
             (list catcher)))
      (cond ((vl-catch-all-error-p stack-catch) nil)
-           (T stack-catch)))))
+           (T (autolisp-test--frames-of-the-test stack-catch))))))
 
 (defun autolisp-test--render-stack (stack / out frame kind payload)
   "Format STACK (a list of (KIND . PAYLOAD) frames, most recent
@@ -211,7 +224,7 @@ is NIL so the harness can always concatenate the result."
            (foreach frame stack
              (setq kind (car frame))
              (setq payload (cdr frame))
-             (cond ((eq kind 'subr)
+             (cond ((eq kind ':subr)
                     (setq out (autolisp-test--safe-strcat
                                (list out
                                      "    in SUBR "
@@ -219,7 +232,7 @@ is NIL so the harness can always concatenate the result."
                                      ": "
                                      (cdr payload)
                                      "\n"))))
-                   ((eq kind 'usubr)
+                   ((eq kind ':usubr)
                     (setq out (autolisp-test--safe-strcat
                                (list out
                                      "    in USUBR "
@@ -227,7 +240,7 @@ is NIL so the harness can always concatenate the result."
                                      ": "
                                      (cdr payload)
                                      "\n"))))
-                   ((eq kind 'eval)
+                   ((eq kind ':eval)
                     (setq out (autolisp-test--safe-strcat
                                (list out
                                      "    eval: "
@@ -258,16 +271,18 @@ This lets the run complete in every mode and produces a report
 directory even when many tests raise."
   (cond
     ((autolisp-test--catch-all-available-p)
+     ;; In a list, so that a form whose VALUE is an error object -- that of
+     ;; its own vl-catch-all-apply -- is not taken for one that failed.
      (setq catcher
            (vl-catch-all-apply
-            '(lambda (f) (eval f))
+            '(lambda (f) (list (eval f)))
             (list form)))
      (cond ((vl-catch-all-error-p catcher)
             (setq message (autolisp-test--coerce-to-string
                            (vl-catch-all-error-message catcher)))
             (setq stack (autolisp-test--catch-all-error-stack catcher))
             (list 'error message stack))
-           (T (list 'value catcher nil))))
+           (T (list 'value (car catcher) nil))))
     (T
      ;; vl-catch-all-apply absent -- evaluate without protection.
      ;; This branch only runs on the most minimal AutoLISP profiles
@@ -285,12 +300,26 @@ directory even when many tests raise."
 
 (defun autolisp-test--eq-p (a b) (eq a b))
 
-(defun autolisp-test--message-mentions-p (message indicator / needle)
-  "True iff INDICATOR (string or symbol) appears in MESSAGE (string).
-Conservative: when INDICATOR is a symbol we accept its symbol-name
-substring. When INDICATOR is the symbol ANY we accept any error."
+;; What an error of a category says: clautolisp, BricsCAD (in English under
+;; every locale), AutoCAD in English and in French.
+(setq *autolisp-test-error-phrases*
+      '((argument "argument" "expects" "expected")
+        (sysvar-read-only "read-only" "variable setting rejected" "AutoCAD rejet")
+        (unknown-sysvar "no system variable named" "system variable not available"
+                        "variable setting rejected" "AutoCAD rejet")))
+
+(defun autolisp-test--message-mentions-p (message indicator / needle phrases found)
+  "True iff MESSAGE (string) is an error of the kind INDICATOR says.
+A category of *autolisp-test-error-phrases* is one of its phrases; any other
+symbol, or a string, must appear in MESSAGE itself. When INDICATOR is the
+symbol ANY we accept any error."
   (cond ((eq indicator 'any) T)
         ((or (null message) (not (eq (type message) 'str))) nil)
+        ((setq phrases (cdr (assoc indicator *autolisp-test-error-phrases*)))
+         (foreach phrase phrases
+           (if (vl-string-search (strcase phrase) (strcase message))
+               (setq found T)))
+         found)
         (T (setq needle
                  (cond ((eq (type indicator) 'str) indicator)
                        ((eq (type indicator) 'sym) (vl-symbol-name indicator))

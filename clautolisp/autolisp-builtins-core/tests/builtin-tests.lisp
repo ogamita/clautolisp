@@ -5878,6 +5878,18 @@ diagnostic (the recorded call-stack list)."
     (is (not (null stk))
         "(vl-catch-all-error-stack ERROR-OBJ) should be non-nil after a real error, got ~S" stk)))
 
+(test vl-catch-all-error-stack-holds-autolisp-values
+  "The kinds of the frames are symbols and the function names strings: the
+host's keywords leaked, and TYPE of one was an error."
+  (reset-autolisp-symbol-table)
+  (is (string= "((:SUBR . \"CAR\") (SYM STR INT))"
+               (autolisp-string-value
+                (run-autolisp-string
+                 "(progn (setq f (car (vl-remove-if-not '(lambda (f) (= (vl-prin1-to-string (car f)) \":SUBR\"))
+                           (vl-catch-all-error-stack (vl-catch-all-apply '(lambda () (car 1)) nil)))))
+                    (vl-prin1-to-string (list (cons (car f) (cadr f)) (list (type (car f)) (type (cadr f)) (type (caddr f))))))"
+                 :setup-fn #'install-core-into)))))
+
 (test coverage-vle-nth-shortcuts-rest-of-family
   "VLE-NTH1..NTH8 — the indices skipped by the M3a sample
 (M3A-VLE-NTH-SHORTCUTS covered 0, 3, 9 only). Walks the whole

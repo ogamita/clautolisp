@@ -12,5 +12,5 @@
 (deftest-pred "error-star-installs-callback-without-corrupting-runtime"
   '((operator . "*ERROR*") (area . "variable") (profile . strict))
   '(progn (setq *error* '(lambda (msg) nil))
-          (vl-catch-all-apply 'car '(99)))
-  '(vl-catch-all-error-p *result*))
+          (vl-catch-all-error-p (vl-catch-all-apply 'car '(99))))
+  '*result*)
