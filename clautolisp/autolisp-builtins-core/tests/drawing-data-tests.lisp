@@ -86,7 +86,7 @@ marker; BricsCAD V25 / V27 take them (measured 2026-12-22)."
                                ("HATCH" "AcDbHatch"))
         do (flet ((created (markers dialect)
                     (nth-value 0 (%d1-run
-                                  (format nil "(if (entmakex '((0 . ~S)~{ (100 . ~S)~} (10 0.0 0.0 0.0))) 1 0)"
+                                  (format nil "(if (entmakex '((0 . ~S)~{ (100 . ~S)~} (91 . 1) (10 0.0 0.0 0.0))) 1 0)"
                                           type markers)
                                   dialect))))
              (is (eql 0 (created '() :autocad-2022)) "~A bare" type)

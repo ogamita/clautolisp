@@ -184,3 +184,13 @@ of ONE argument returns it as it is under BricsCAD ((strcat 1) is the integer
 1); with two or more a non-string is an error. Done for the BricsCAD dialects
 in 2.4.100 (bricscad-error-handler-soft-errors); case 95 is otherwise still
 item 2. ERRNO stayed 0 in every case: done in 2.4.99.
+
+* Progress 2026-12-22 (clautolisp 2.6.37)
+
+rtos / angtos with a mode or precision out of range, measured on the three
+products and done: AutoCAD refuses mode 0, a negative mode, a negative
+precision; BricsCAD takes 0 / -1 (angtos: -1) and the precision -1 as omitted,
+and refuses a precision of -3.
+Left: a precision of 99. (rtos 3.14159265358979 2 99) is "3.14159265358979" on
+both; (angtos 1.0 0 99) is "57.29577951308232" on AutoCAD and an error on
+BricsCAD; clautolisp prints 99 decimals. The limit is not known.

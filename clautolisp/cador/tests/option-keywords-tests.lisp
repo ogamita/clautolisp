@@ -44,8 +44,11 @@
              (%optkw "_MOVE" "selection options (?)" :bricscad "fr_FR" 27)))
   ;; the selection modes "?" lists, under the pseudo command _SELECT
   (is (equal "Dans la Fenêtre" (%optkw "_SELECT" "inside Window" :bricscad "fr_FR" 27)))
-  ;; a documented keyword the first prompt does not show stays
-  (is (eq :documented (third (%optkw-entry "_-HATCH" "Gradient" :bricscad "fr_FR" 27)))))
+  ;; measured at a deeper prompt (2026-12-22)
+  (is (equal "Dégradé" (%optkw "_-HATCH" "Gradient" :bricscad "fr_FR" 27)))
+  (is (eq :measured (third (%optkw-entry "_-HATCH" "Gradient" :bricscad "fr_FR" 27))))
+  ;; a documented keyword no measured prompt shows stays
+  (is (eq :documented (third (%optkw-entry "_-HATCH" "Nested" :bricscad "fr_FR" 27)))))
 
 (test option-keyword-table-holds-the-documented-keywords
   ;; read off the vendors' command references, paired by option id
@@ -56,7 +59,7 @@
   (is (equal "Deux côtés" (%optkw "_OFFSET" "Both Sides" :bricscad "fr_FR" 25)))
   ;; Bricsys's ZOOM page lists its options without ids: paired by position
   (is (equal "Grenzen" (%optkw "_ZOOM" "Extents" :bricscad "de_DE" 27)))
-  (is (eq :documented (third (%optkw-entry "_OFFSET" "Exit" :autocad "fr_FR" 2022))))
+  (is (eq :documented (third (%optkw-entry "_LAYISO" "Off" :autocad "fr_FR" 2022))))
   ;; a heading that is a prompt, not a keyword, is not kept
   (is (null (%optkw-entry "_OFFSET" "Enter offset distance" :bricscad "fr_FR" 25)))
   ;; an identity keyword is not listed: Multiple is Multiple in French
@@ -71,7 +74,10 @@
   ;; a measurement holds at later versions while the reference does not
   ;; change the option
   (is (equal "aNnuler" (%optkw "_CHAMFER" "Undo" :autocad "fr_FR" 2026)))
-  (is (equal "mUltiple" (%optkw "_CHAMFER" "Multiple" :autocad "fr_FR" 2026))))
+  (is (equal "mUltiple" (%optkw "_CHAMFER" "Multiple" :autocad "fr_FR" 2026)))
+  ;; the deeper prompts too (2026-12-22)
+  (is (equal "annUler" (%optkw "_OFFSET" "Undo" :autocad "fr_FR" 2022)))
+  (is (equal "annUler" (%optkw "_OFFSET" "Undo" :autocad "fr_FR" 2026))))
 
 (test option-keyword-table-has-no-translation-to-offer
   ;; en_US, an unknown locale, an unknown command: no entry (identity)

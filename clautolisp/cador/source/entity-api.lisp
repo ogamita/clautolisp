@@ -1750,6 +1750,63 @@ enforce at create time."
            (or (null block-name)
                (not (cador-find-table-record host :block-record block-name)))))))
 
+(defun %group-refusal (host pure)
+  "The ERRNO the product leaves when it refuses the entity data PURE for the
+value of a common group or for what a LEADER or a HATCH lacks, else NIL. AutoCAD
+2022 refuses them all; BricsCAD V25 / V27, with ERRNO 0, only an invalid layer
+name and a LEADER without points; the other dialects none. Measured 2026-12-22 (probe-catalogue-gaps.lsp and -2.lsp)."
+  (flet ((value (code)
+           (cdr (find-if (lambda (pair)
+                           (and (consp pair) (group-code-equal-p (car pair) code)))
+                         pure)))
+         (has (code)
+           (find-if (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) code)))
+                    pure))
+         (record-p (kind name) (cador-find-table-record host kind name))
+         (invalid-name-p (name)
+           (or (string= name "") (find-if (lambda (c) (find c "<>/\\\":;?*|,=`")) name))))
+    (when (and (eq (%current-product) :bricscad)
+               (or (let ((layer (value 8)))
+                     (and (stringp layer) (string/= layer "") (invalid-name-p layer)))
+                   (and (%marked-p pure "AcDbLeader") (not (has 10)))))
+      (return-from %group-refusal 0))
+    (when (eq (%current-product) :autocad)
+      (let ((color (value 62)) (layer (value 8)) (linetype (value 6)) (style (value 7))
+            (type (or (%data-type-string pure) "")))
+        (cond
+          ((and (integerp color) (not (<= 0 color 256))) 27)
+          ((and (stringp layer) (invalid-name-p layer)) 25)
+          ((and (stringp linetype)
+                (not (member linetype '("ByLayer" "ByBlock" "Continuous") :test #'string-equal))
+                (not (record-p :ltype linetype)))
+           26)
+          ((and (string-equal type "TEXT") (stringp style) (not (record-p :style style))) 0)
+          ((%marked-p pure "AcDbLeader")
+           (and (string-equal type "LEADER") (not (has 10)) 1003))
+          ((%marked-p pure "AcDbHatch")
+           (and (string-equal type "HATCH") (not (has 91)) 1050)))))))
+
+(defun %ensure-entity-layer (host data)
+  "Add the layer DATA's group 8 names to the LAYER table when it is not there,
+white and Continuous, as AutoCAD 2022 and BricsCAD V25 / V27 do when an entity is
+entmade on it (2026-12-22)."
+  (let ((name (cdr (find-if (lambda (pair)
+                              (and (consp pair) (group-code-equal-p (car pair) 8)))
+                            data))))
+    (when (and (stringp name) (string/= name "")
+               (not (cador-find-table-record host :layer name)))
+      (cador-add-table-record
+       host (make-symbol-table-record
+             :kind :layer :name name
+             :data (%entmake-table-record-data
+                    host :layer (list (cons 0 "LAYER") (cons 2 name) (cons 70 0))))))))
+
+(defun %marked-p (pure marker)
+  "Whether PURE has the subclass marker (100 . MARKER)."
+  (find-if (lambda (pair)
+             (and (consp pair) (group-code-equal-p (car pair) 100) (equalp (cdr pair) marker)))
+           pure))
+
 (defun %host-add-entity (host data operator-name &optional owner)
   "Shared worker for HOST-ENTMAKE / HOST-ENTMAKEX. Validate + normalise
 DATA against the entity-family registry (clautolisp.drawing), add the
@@ -1785,6 +1842,11 @@ and bricscad additionally warn."
           (emit-entmakex-invalid-insert-warning (%pure-group-string pure 2)))
         (when (eq action :reject)
           (return-from %host-add-entity (values nil nil)))))
+    (when (member operator-name '(entmake entmakex))
+      (let ((refusal (%group-refusal host pure)))
+        (when refusal
+          (setf clautolisp.autolisp-runtime:*entmake-failure-reason* refusal)
+          (return-from %host-add-entity (values nil nil)))))
     ;; AutoCAD 2022 refuses an XRECORD whose data has an AcDbEntity marker;
     ;; BricsCAD V25 / V27 take it (measured 2026-12-22).
     (when (and (eq (%current-product) :autocad)
@@ -1793,6 +1855,7 @@ and bricscad additionally warn."
                           (and (consp pair) (eql (car pair) 100)
                                (equalp (cdr pair) "AcDbEntity")))
                         pure))
+      (setf clautolisp.autolisp-runtime:*entmake-failure-reason* 1206)
       (return-from %host-add-entity (values nil nil)))
     (when missing-markers
       (multiple-value-bind (action warn-p)
@@ -1802,6 +1865,8 @@ and bricscad additionally warn."
           (emit-entmake-marker-divergence-warning (%data-type-string pure)
                                                   missing-markers))
         (when (eq action :normative)
+          ;; ERRNO 1206, "no such class" (AutoCAD 2022, 2026-12-22)
+          (setf clautolisp.autolisp-runtime:*entmake-failure-reason* 1206)
           (return-from %host-add-entity (values nil nil)))))
     (multiple-value-bind (normalised reason failure)
         (clautolisp.drawing:validate-entity-dxf pure)
@@ -1826,6 +1891,9 @@ and bricscad additionally warn."
                 (values nil nil)
                 (let ((ename (handle->ename host (entity-handle-id entity)))
                       (document (current-document)))
+                  (when (and (member operator-name '(entmake entmakex))
+                             (%current-product))
+                    (%ensure-entity-layer host normalised))
                   (%update-open-complex host entity normalised)
                   (clautolisp.autolisp-runtime:signal-document-event
                    document :acdb :vlr-objectappended (list ename))
@@ -2390,6 +2458,19 @@ RECORD."
          (drawing (cador-active-drawing host)))
     (when (eq pure :reject)
       (return-from host-entmod nil))
+    ;; AutoCAD 2022: a colour out of range is refused, ERRNO 27, and so is an
+    ;; erased entity, 1080 (2026-12-22).
+    (when (eq (%current-product) :autocad)
+      (let ((color (cdr (find-if (lambda (pair)
+                                   (and (consp pair) (group-code-equal-p (car pair) 62)))
+                                 pure :from-end t))))
+        (when (and (integerp color) (not (<= 0 color 256)))
+          (setf clautolisp.autolisp-runtime:*entmake-failure-reason* 27)
+          (return-from host-entmod nil)))
+      (when (and (not (safe-find-entity drawing handle))
+                 (safe-find-entity drawing handle :include-deleted t))
+        (setf clautolisp.autolisp-runtime:*entmake-failure-reason* 1080)
+        (return-from host-entmod nil)))
     ;; A justified TEXT's 10 follows its 11 and its string, as on ENTMAKE.
     (setf pure (%normalise-text-alignment pure))
     ;; D3: entmod on a non-graphical object diverges — AutoCAD (normative)

@@ -215,6 +215,7 @@
    #:external-format-newline
    #:external-format-without-newline
    #:wrap-line-ending-stream
+   #:*cr-lf-output-token*
    #:line-ending-stream
    #:line-ending-stream-inner
    #:line-ending-stream-newline

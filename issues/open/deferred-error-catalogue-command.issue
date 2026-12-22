@@ -86,3 +86,11 @@ command-symbol-argument-and-unknown-command-under-bricscad.
 
 Left: AutoCAD's *error* "Function cancelled" for a refused input (P11),
 which needs cador to report a refusal; the section 7 rules.
+
+* Measured 2026-12-22
+
+389 on AutoCAD 2022: the error "Erreur inconnue de (command-s)." again; nil,
+ERRNO -2 on BricsCAD V25 / V27. Not done for the AutoCAD dialects: the engine
+also calls unknown the AutoCAD commands it does not model, and an error for
+those would be wrong. It needs the command inventory (GETCNAME's table) to tell
+the two apart.

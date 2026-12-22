@@ -193,3 +193,107 @@ DIALECT, with the ERRNO it left: (STATUS ERRNO)."
   (dolist (case +autocad-errno-after-cases+)
     (destructuring-bind (form errno) case
       (is (eql errno (%errno-after :autocad-2022 form)) "autocad-2022 ~A" form))))
+
+;;; --- probe-catalogue-gaps.lsp and -2.lsp, 2026-12-22 -----------------
+
+(defun %gap-value (dialect form)
+  "FORM's value in an empty cador drawing, :ERROR when it signals."
+  (reset-autolisp-symbol-table)
+  (let ((*error-output* (make-broadcast-stream)))
+    (handler-case
+        (let ((value (run-autolisp-string
+                      form :setup-fn #'%install-cador-and-core
+                      :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect))))
+          (if (typep value 'clautolisp.autolisp-runtime:autolisp-string)
+              (clautolisp.autolisp-runtime:autolisp-string-value value)
+              value))
+      (clautolisp.autolisp-runtime:autolisp-runtime-error () :error))))
+
+(defparameter +refused-entity-cases+
+  ;; (DATA AUTOCAD-ERRNO BRICSCAD-CREATES-P); NIL ERRNO: AutoCAD creates it
+  '(("(0 . \"RAY\") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)" 1206 t)
+    ("(0 . \"XRECORD\") (100 . \"AcDbEntity\") (100 . \"AcDbXrecord\")" 1206 t)
+    ("(0 . \"LINE\") (62 . -1) (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)" 27 t)
+    ("(0 . \"LINE\") (62 . 257) (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)" 27 t)
+    ("(0 . \"LINE\") (62 . 256) (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)" nil t)
+    ("(0 . \"LINE\") (8 . \"a<b\") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)" 25 nil)
+    ("(0 . \"LINE\") (8 . \"\") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)" 25 t)
+    ("(0 . \"LINE\") (6 . \"NOSUCHLT\") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)" 26 t)
+    ("(0 . \"LINE\") (6 . \"ByLayer\") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)" nil t)
+    ("(0 . \"TEXT\") (7 . \"NOSUCHSTYLE\") (1 . \"a\") (40 . 1.0) (10 0.0 0.0 0.0)" 0 t)
+    ("(0 . \"LEADER\") (100 . \"AcDbEntity\") (100 . \"AcDbLeader\")" 1003 nil)
+    ("(0 . \"HATCH\") (100 . \"AcDbEntity\") (100 . \"AcDbHatch\")" 1050 t)
+    ("(0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (100 . \"AcDbPolyline\") (70 . 0) (10 0.0 0.0) (10 1.0 1.0)"
+     nil t)))
+
+(test entmake-refuses-the-values-the-products-refuse
+  (loop for (data errno bricscad-p) in +refused-entity-cases+
+        for form = (format nil "(entmakex '(~A))" data)
+        do (is (eql (null errno) (and (%gap-value :autocad-2022 form) t)) "autocad ~A" data)
+           (when errno
+             (is (eql errno (%gap-value :autocad-2022
+                                        (format nil "(progn (setvar \"ERRNO\" 0) ~A (getvar \"ERRNO\"))" form)))
+                 "autocad errno ~A" data))
+           (is (eql bricscad-p (and (%gap-value :bricscad-v27 form) t)) "bricscad ~A" data)))
+
+(test entmod-refuses-a-bad-colour-and-an-erased-entity-under-autocad
+  (flet ((errno (form)
+           (%gap-value :autocad-2022
+                       (format nil "(progn (setq e (entmakex '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0))) d (entget e)) ~A (getvar \"ERRNO\"))" form))))
+    (is (eql 27 (errno "(entmod (append d '((62 . 999))))")))
+    (is (eql 1080 (errno "(entdel e) (entmod d)")))))
+
+(test entmake-adds-the-layer-of-its-group-8
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (is (eql 7 (%gap-value dialect "(progn (entmake '((0 . \"LINE\") (8 . \"NEWLAY\") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0))) (cdr (assoc 62 (tblsearch \"LAYER\" \"NEWLAY\"))))"))
+        "~A" dialect)))
+
+(test rtos-angtos-modes-and-precisions-as-measured
+  (dolist (form '("(rtos 1.0 0)" "(rtos 1.0 -1)" "(rtos 1.0 2 -1)" "(angtos 1.0 -1)" "(angtos 1.0 0 -1)"))
+    (is (eq :error (%gap-value :autocad-2022 form)) "autocad ~A" form))
+  (let ((omitted (%gap-value :bricscad-v27 "(rtos 3.14159)")))
+    (dolist (form '("(rtos 3.14159 0)" "(rtos 3.14159 -1)" "(rtos 3.14159 2 -1)"))
+      (is (equal omitted (%gap-value :bricscad-v27 form)) "bricscad ~A" form)))
+  (is (eq :error (%gap-value :bricscad-v27 "(rtos 3.14159 2 -3)"))))
+
+(test registry-root-blackboard-and-grtext-as-measured
+  (is (eq :error (%gap-value :autocad-2022 "(vl-registry-read \"NOSUCHROOT\\\\X\" \"x\")")))
+  (is (eq :error (%gap-value :autocad-2022 "(vl-registry-descendents \"NOSUCHROOT\\\\X\")")))
+  (is (null (%gap-value :bricscad-v27 "(vl-registry-read \"NOSUCHROOT\\\\X\" \"x\")")))
+  (is (eq :error (%gap-value :autocad-2022 "(vl-bb-ref nil)")))
+  (is (null (%gap-value :bricscad-v27 "(vl-bb-ref nil)")))
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (is (eql 5 (%gap-value dialect "(progn (vl-bb-set 'gapbb 5) (vl-bb-ref \"gapbb\"))")))
+    (is (equal "x" (%gap-value dialect "(grtext -1 \"x\")"))))
+  (is (null (%gap-value :autocad-2022 "(grtext 0 \"x\")")))
+  (is (equal "x" (%gap-value :bricscad-v27 "(grtext 0 \"x\")"))))
+
+(test bricscad-collation-orders-accents-from-the-last
+  (flet ((sorted (&rest strings)
+           (mapcar #'cdr (stable-sort
+                          (mapcar (lambda (s) (cons (clautolisp.autolisp-builtins-core::%bricscad-collation-key s) s))
+                                  strings)
+                          #'clautolisp.autolisp-builtins-core::%bricscad-collation-key<
+                          :key #'car))))
+    (is (equal '("e" "E" "é" "É" "è" "È" "ê" "ë") (sorted "ë" "È" "é" "E" "ê" "è" "É" "e")))
+    (is (equal '("ae" "àe" "aé" "àé") (sorted "àé" "aé" "àe" "ae")))))
+
+(test a-line-feed-completes-the-carriage-return-before-it
+  "The octets a Windows text file gets, as measured."
+  (let ((path (namestring (merge-pathnames "clautolisp-cr-lf-gaps.txt" (uiop:temporary-directory)))))
+    (unwind-protect
+         (loop for (autocad bricscad writes)
+               in '((2 2 "(princ \"\\r\\n\" f)")
+                    (2 3 "(princ \"\\r\" f) (princ \"\\n\" f)")
+                    (3 3 "(write-char 13 f) (write-char 10 f)")
+                    (3 3 "(princ \"\\n\\r\" f)")
+                    (4 4 "(princ \"\\n\\n\" f)")
+                    (3 3 "(write-line \"a\\r\" f)")
+                    (5 5 "(write-line \"a\\n\" f)")
+                    (6 7 "(write-line \"a\\r\\nb\" f)")
+                    (4 5 "(princ \"\\r\" f) (print 1 f)"))
+               for form = (format nil "(progn (setq f (open ~S \"w\")) ~A (close f) (vl-file-size ~S))"
+                                  path writes path)
+               do (is (eql autocad (%gap-value :autocad-2022 form)) "autocad ~A" writes)
+                  (is (eql bricscad (%gap-value :bricscad-v27 form)) "bricscad ~A" writes))
+      (ignore-errors (delete-file path)))))

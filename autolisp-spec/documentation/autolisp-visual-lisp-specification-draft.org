@@ -1972,7 +1972,7 @@ Autodesk explicitly says that `defun-q` is provided strictly for backward compat
   than a LAMBDA form EVALUATES that operator and calls the result
   (`((quote ((x) (* x 2))) 3)` => 6; `(((x) (* x 2)) 3)` evaluates
   `((x) (* x 2))`, a call of `X`). Elsewhere such an operator is an
-  error (AutoCAD not measured).
+  error (AutoCAD 2022 too, LISPSYS 0).
 
 *** Return Values
 Returns the function name, a symbol (`(type (defun-q f () 1))` => `SYM`).
@@ -2011,8 +2011,11 @@ Modern `defun` covers the first concern. `defun-q` exists only for the second, c
   1) (+ A B))"`; `(defun-q dq0 () 1)` prints `(NIL 1)`), it is called
   directly and through `apply` / `mapcar`, appending to it changes what it
   runs, and any setq'd list of that shape is callable. AutoCAD: the list
-  representation is documented; the calling rules are to measure.
-- Status: verified on BricsCAD; documented on AutoCAD.
+  representation is documented. AutoCAD 2022 (LISPSYS 0, measured again
+  2026-12-22, 47 cases) does the same, except that the list as a VALUE is no
+  function for `apply` and `mapcar`: `(apply 'dq '(5))` calls it,
+  `(apply dq '(5))` is an error.
+- Status: verified on BricsCAD and AutoCAD.
 
 *** Source Notes
 - [defun-q (AutoLISP)](https://help.autodesk.com/cloudhelp/2024/FRA/AutoCAD-AutoLISP-Reference/files/GUID-5EE138EF-D531-441B-9F12-8D5645C540FE.htm)
@@ -5957,7 +5960,7 @@ None.
 This function is part of the language/host formatting boundary, not purely a generic printer primitive.
 
 
-A mode above 5 is an error -- `(rtos 1.0 6)`, `(rtos 1.0 9)`: "bad argument type <9> ; expected <INTEGER> at [rtos]" (AutoCAD 2022: "mode rtos: 9") -- while mode 0 and negative modes are accepted (BricsCAD V27: `(rtos 1.0 0)` and `(rtos 1.0 -1)` are "1"). Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
+A mode above 5 is an error -- `(rtos 1.0 6)`, `(rtos 1.0 9)`: "bad argument type <9> ; expected <INTEGER> at [rtos]" (AutoCAD 2022: "mode rtos: 9"). AutoCAD 2022 also refuses mode 0, a negative mode and a negative precision; BricsCAD V25 / V27 take a mode of 0 or -1, and a precision of -1, as omitted (LUNITS, LUPREC), and refuse a precision of -3. `angtos` does the same with its modes 0 to 4, AUNITS and AUPREC (measured 2026-12-22; clautolisp since 2.6.37). Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 
 An infinity is ="Infinity"= / ="-Infinity"=. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
 *** Notes
@@ -7499,7 +7502,25 @@ CR LF and a lone LF end a line; a lone CR is an ordinary character for
 ~read-char~, but ~read-line~ ends the line it returns at its first CR. On
 output, ~write-line~, ~princ~ / ~print~ of a newline and ~write-char 10~ write
 CR LF, ~write-char 13~ a lone CR (also on ~"a"~, and after the BOM of
-~"w,ccs=UTF-8"~). AutoCAD is unmeasured.
+~"w,ccs=UTF-8"~).
+
+A LF written after a CR completes that CR LF instead of making another.
+Octets written, measured 2026-12-22 on AutoCAD 2022 and on BricsCAD V25.2
+and V27.1 (Windows):
+
+| written                               | AutoCAD | BricsCAD |
+|---------------------------------------+---------+----------|
+| ~(princ "\r\n" f)~                    |       2 |        2 |
+| ~(princ "\r" f) (princ "\n" f)~       |       2 |        3 |
+| ~(write-char 13 f) (write-char 10 f)~ |       3 |        3 |
+| ~(princ "\n\r" f)~                    |       3 |        3 |
+| ~(write-line "a\r" f)~                |       3 |        3 |
+| ~(write-line "a\r\nb" f)~             |       6 |        7 |
+
+So ~write-char 10~ always writes CR LF. With the other functions AutoCAD
+completes any CR written before; BricsCAD only one of the same ~princ~ /
+~prin1~ string, and ~write-line~ only with the line end it adds. clautolisp
+does so since 2.6.37, as AutoCAD under the non-vendor dialects.
 
 **** clautolisp
 /clautolisp implementation deviation -- not part of the normative
@@ -31241,8 +31262,8 @@ ERRNO of 20 survived successful ~entmake~, ~entmakex~, ~tblsearch~, ~open~
 and ~write-line~ calls, and on V27.1 the 1 a refused ~entmake~ left
 survived the ~write-line~ after it (sr-probe.lsp section F, 2026-12-14).
 clautolisp keeps ERRNO on success under the BricsCAD dialects since 2.4.97;
-under the others a successful ~entmake~, ~open~, ~write-line~ ... still
-sets it to 0 (AutoCAD unmeasured).
+the AutoCAD ones do too since 2.6.26, as AutoCAD 2022 measured; under the
+others a successful ~entmake~, ~open~, ~write-line~ ... sets it to 0.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-08E19480-F87B-46E9-9C37-64693F95F680
@@ -67173,6 +67194,28 @@ Per dialect (chapter 25):
 Supplying the markers explicitly is portable across all dialects and
 both vendors, and never warns.
 
+**** Values refused
+
+Measured 2026-12-22 (~probes/sunset/probe-catalogue-gaps.lsp~), nil with
+this ERRNO on AutoCAD 2022; BricsCAD V25 / V27 create the entity except
+where noted (nil, ERRNO 0):
+
+| data                                             | AutoCAD ERRNO | BricsCAD   |
+|--------------------------------------------------+---------------+------------|
+| a subclass marker missing (or XRECORD + ~AcDbEntity~) |     1206 | created    |
+| 62 below 0 or above 256 (~entmod~ too)           |            27 | created    |
+| 8 with an invalid layer name, ~"a<b"~            |            25 | nil        |
+| 8 empty                                          |            25 | created    |
+| 6 naming no linetype of the drawing              |            26 | created    |
+| TEXT, 7 naming no text style                     |     unchanged | created    |
+| LEADER without a 10                              |          1003 | nil        |
+| HATCH without its loops (91)                     |          1050 | created    |
+| ~entmod~ of an erased entity                     |          1080 | nil        |
+
+Both products add the layer that 8 names when the drawing lacks it, and
+count the vertices of an LWPOLYLINE given without a 90. clautolisp does
+each under the dialect of the product since 2.6.37.
+
 AutoCAD 2022 needs both markers, and takes the other groups in any order
 after them. An XRECORD needs ~(100 . "AcDbXrecord")~ alone: with
 ~(100 . "AcDbEntity")~ too, AutoCAD returns ~nil~ and BricsCAD V25 / V27
@@ -77714,7 +77757,9 @@ Not documented in the current category page.
 *** Availability
 - AutoCAD: documented on Windows, Mac OS and Web; measured on AutoCAD 2022.
 - BricsCAD: documented in V22; measured on BricsCAD V25 Windows. Its order measured on V25.2 fr_FR and V27.1 en_US / fr_FR Windows (sr-probe.lsp section C, 2026-12-14), the same under both locales: a collation, not a code order -- punctuation (~-~, space, ~!~, ~.~, ~_~, ~~~, then ~€~), digits, then letters by their unaccented base, lower case before upper case and an accented letter after its base: ~a A ä Ä aa aB Ab b B e E é É f ß ss x z Z а ж~; ~("b" "B" "b")~ gives ~("b" "b" "B")~.
-- Status: common to AutoCAD and BricsCAD; AutoCAD's order unmeasured.
+  Two accents on one letter: acute, grave, circumflex, diaeresis (~e E é É è È ê Ê ë Ë~); of two words that differ by their accents, the last accent decides: ~ae àe aé àé~ (V25 / V27, 2026-12-22).
+- AutoCAD 2022 sorts by character code: ~A B a b À È É à è é~ (2026-12-22).
+- Status: common to AutoCAD and BricsCAD.
 
 *** clautolisp
 clautolisp implements `acad_strlsort` as a pure, host-independent
@@ -77724,7 +77769,7 @@ the vendor function.
 
 - Returns a *new* list holding the input strings in ascending order;
   the input list is left unmodified and duplicate strings are kept.
-- Under a BricsCAD dialect, the order is BricsCAD's collation above (since 2.4.96); the order of the punctuation characters not measured and of two accents on one letter is clautolisp's guess. Under every other dialect:
+- Under a BricsCAD dialect, the order is BricsCAD's collation above (since 2.4.96); the order of the punctuation characters not measured, and of the other accents, is clautolisp's guess. Under every other dialect:
 - Ordering is case-sensitive and *ordinal on character codes*: among
   ASCII, digits < upper-case < lower-case, and code points above 127
   (accented / non-ASCII letters) sort after the whole ASCII range.
@@ -77739,7 +77784,7 @@ the vendor function.
 - Invalid input returns nil rather than raising: a non-list argument,
   an improper (dotted) list, `nil` / the empty list, or any non-string
   element all yield nil.
-- AutoCAD's collation and memory-exhaustion parity remain unprobed;
+- Memory-exhaustion parity remains unprobed;
   see `issues/open/deferred-spec-research.issue`. The MAXSORT independence
   is verified by `probes/sources/probe-acad-strlsort-maxsort.lsp`.
 
@@ -99893,8 +99938,10 @@ product and product version is the normative data file
   (centre line, the ~CL~ of every English table); ~CM~ COTDIA then
   MARQUECENTRE; ~MO~ MODEOMBRE then MODIFTEXTE; ~ALI~ ALIGN then
   CONNECTBD; ~SAUVEDWF~ DWFOUT then TRACEUR; ~FPOLY~ CONTOUR then CPOLY;
-  ~DDAMODES~ PARAMDESS both times. Which definition AutoCAD itself
-  applies when the alias is typed is to measure.
+  ~DDAMODES~ PARAMDESS both times. Measured in the AutoCAD 2022 GUI
+  (2026-12-22), the later one is what starts: ~CM~ MARQUECENTRE, ~MO~
+  MODIFTEXTE, ~ALI~ CONNECTBD. A line of a script (~.scr~) is not typed
+  input there: the alias ~L~ is an unknown command.
 - The table of a session is the one of its locale (~LC_ALL~,
   ~LC_MESSAGES~, ~LANG~). A locale with no table takes the first one of
   its language; failing that, en_US's. Within the locale, the table is
@@ -100030,8 +100077,13 @@ data file ~autolisp-spec/documentation/option-keywords.sexp~:
 - ~clal-option-keywords~, ~clal-option-keyword~ and
   ~clal-international-option-keyword~ query the session's table.
 
+Since 2026-12-22 the prompts after the first answers are measured too:
+BricsCAD V27's in English and French, paired prompt by prompt, and AutoCAD
+2022's in French, matched with Autodesk's own French keyword for the same
+command (~scripts/optkw-deeper-pair.py~, ~probe-results/optkw/fr_FR/~).
+
 The table as generated on 2026-12-13 (the AutoCAD years 2021, 2023,
-2024 and 2025 added on 2026-12-21):
+2024 and 2025 added on 2026-12-21, the deeper prompts on 2026-12-22):
 
 | Product  | Locales                                       | Versions         | Commands per locale | Pairs   |
 |----------+-----------------------------------------------+------------------+---------------------+---------|
@@ -100039,7 +100091,7 @@ The table as generated on 2026-12-13 (the AutoCAD years 2021, 2023,
 |          | ko_KR pl_PL pt_BR ru_RU zh_CN zh_TW           |                  |                     |         |
 | BricsCAD | de_DE es_ES fr_FR it_IT ja_JP pl_PL pt_BR     | 25, 26, 27       | about 690           | ~44,000 |
 
-The measured pairs (400 entries) are the first prompts of 13
+The measured pairs (642 entries; 400 before the deeper prompts) are the first prompts of 13
 commands on AutoCAD 2022 and BricsCAD V25 fr_FR, and of 55 commands on
 BricsCAD V27 fr_FR, paired with the same prompts measured on BricsCAD
 V27 en_US. BricsCAD's ~selection options (?)~ (~sélectionner les options

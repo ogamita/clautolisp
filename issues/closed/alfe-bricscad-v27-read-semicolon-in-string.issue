@@ -162,3 +162,11 @@ was never complete for autolisp-protocol-form-complete-p, so the CAD-side
 server waited for ever.
 
 Still to do by pjb: report the bug to Bricsys, with the first table.
+
+* End to end, 2026-12-22 (pfenny, alfe 2.6.35 built there)
+
+The two acceptance points not run before:
+- alfe -l and -x with the forms above: right on BricsCAD V27.1.05 fr, V27.1.07
+  en, V25.2 fr and AutoCAD 2022 (accoreconsole); the installed alfe 2.6.9 still
+  fails on V27 fr with the message above;
+- outils-autolisp's test-alpha, make test CAD=bricscad, on V27 fr: 14 of 14.

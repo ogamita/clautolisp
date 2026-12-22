@@ -80,3 +80,16 @@ The clautolisp column of the other rows is in the catalogue
 498, 504 nil where BricsCAD answers nil / "x" / ""; 260 nil (AutoCAD) where
 BricsCAD returns the call stack; 227 the symbol (AutoCAD) where BricsCAD
 errors. All per dialect: they wait for the section 7 rules.
+
+* Progress 2026-12-22 (clautolisp 2.6.37) -- the "to measure" rows measured
+
+- 486 done: a key with a bad root is an error on AutoCAD, nil on BricsCAD, in
+  vl-registry-read and vl-registry-descendents.
+- 490, 491 done: nil is nil on BricsCAD, an error on AutoCAD; both take the
+  name as a string too.
+- 498, 504 done: grtext returns its text for boxes -1 and -2 on AutoCAD, for
+  any box on BricsCAD; vl-get-resource of a missing name is "" on BricsCAD.
+- 260, left: BricsCAD's vl-bt returns a list of lines, ("\n; ----- LISP : Call
+  Stack -----" "[0]...F <<--" "error : <unknown>"); clautolisp prints and
+  returns nil, as AutoCAD.
+- 488 (startapp nil): not measured, it may start something.

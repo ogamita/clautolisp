@@ -468,6 +468,12 @@ really is the implementation this file names for it. NIL otherwise."
   (clautolisp.autolisp-runtime:autolisp-boundp object))
 
 (defun builtin-vl-bb-ref (object)
+  ;; Both products take the name as a string too; nil is nil on BricsCAD and
+  ;; an error on AutoCAD 2022 (2026-12-22).
+  (when (and (null object) (%bricscad-product-p))
+    (return-from builtin-vl-bb-ref nil))
+  (when (typep object 'autolisp-string)
+    (setf object (intern-autolisp-symbol (string-upcase (autolisp-string-value object)))))
   (unless (typep object 'autolisp-symbol)
     (signal-builtin-argument-error
      :invalid-symbol-argument
@@ -515,6 +521,12 @@ really is the implementation this file names for it. NIL otherwise."
   (propagate-variable symbol))
 
 (defun builtin-vl-doc-ref (object)
+  ;; Both products take the name as a string too; nil is nil on BricsCAD and
+  ;; an error on AutoCAD 2022 (2026-12-22).
+  (when (and (null object) (%bricscad-product-p))
+    (return-from builtin-vl-doc-ref nil))
+  (when (typep object 'autolisp-string)
+    (setf object (intern-autolisp-symbol (string-upcase (autolisp-string-value object)))))
   (unless (typep object 'autolisp-symbol)
     (signal-builtin-argument-error
      :invalid-symbol-argument
@@ -4559,6 +4571,35 @@ says -- or an AutoLISP error when the policy is to signal."
   "WRITE-STRING TEXT to STREAM after the encoding replacement."
   (write-string (%encodable-output-text text stream operator-name file) stream))
 
+;;; A LF after a CR in a Windows text file. Measured 2026-12-22
+;;; (probe-catalogue-gaps-2.lsp), sizes in octets:
+;;;                                    AutoCAD 2022   BricsCAD V25 / V27
+;;;   (princ "\r\n")                       2              2
+;;;   (princ "\r") (princ "\n")            2              3
+;;;   (write-char 13) (write-char 10)      3              3
+;;;   (write-line "a\r")                   3              3
+;;;   (write-line "a\r\nb")                6              7
+;;; So WRITE-CHAR always writes CR LF for a LF; on AutoCAD the other printers
+;;; complete any CR before, on BricsCAD only one of the same string, and
+;;; WRITE-LINE only with the line end it adds.
+
+(defun %cr-lf-token ()
+  "The *CR-LF-OUTPUT-TOKEN* of one PRINC / PRIN1 / PRINT / WRITE-LINE call."
+  (if (%bricscad-product-p) (list :call) t))
+
+(defun %write-line-text (text stream)
+  "WRITE-LINE's output: TEXT, then the line end."
+  (let ((token (%cr-lf-token)))
+    (if (eq token t)
+        (let ((clautolisp.autolisp-reader.internal:*cr-lf-output-token* t))
+          (write-line text stream))
+        (let ((cr-last (and (plusp (length text))
+                            (char= #\Return (char text (1- (length text)))))))
+          (write-string (if cr-last (subseq text 0 (1- (length text))) text) stream)
+          (let ((clautolisp.autolisp-reader.internal:*cr-lf-output-token* token))
+            (when cr-last (write-char #\Return stream))
+            (terpri stream))))))
+
 (defun builtin-write-line (string &optional file)
   ;; Documented to set ERRNO on failure. Success path resets to 0.
   ;; We don't currently surface a write-error case here; the host
@@ -4569,7 +4610,7 @@ says -- or an AutoLISP error when the policy is to signal."
   (let ((value (autolisp-string-value (require-string string "WRITE-LINE"))))
     (if file
         (let ((stream (require-open-file-stream file "WRITE-LINE")))
-          (write-line (%encodable-output-text value stream "WRITE-LINE" file) stream)
+          (%write-line-text (%encodable-output-text value stream "WRITE-LINE" file) stream)
           (errno-and-return (%kept-success-errno) string))
         (progn
           (write-line (%encodable-output-text value *standard-output* "WRITE-LINE")
@@ -4923,7 +4964,8 @@ element (or the dotted tail) of a list being printed; STREAM-P: PRIN1 / PRINC
 (defun %write-autolisp-text (text file operator-name)
   "Write TEXT where FILE (an AutoLISP file object, or NIL for the terminal)
 says, after the encoding replacement. The PRIN1 / PRINC / PRINT path."
-  (let ((stream (output-stream-for-file file operator-name)))
+  (let ((stream (output-stream-for-file file operator-name))
+        (clautolisp.autolisp-reader.internal:*cr-lf-output-token* (%cr-lf-token)))
     (%write-output-text text stream operator-name (and file (require-file file operator-name)))
     stream))
 
@@ -4985,7 +5027,8 @@ to the command line; warn as the dialect asks (`[printer-nil-file]')."
   ;; characters `\n"hello" `). Bricsys's per-symbol page documents the
   ;; framing as "adds a newline \n before expression and adds an extra
   ;; space afterwards".
-  (let ((stream (output-stream-for-file file "PRINT")))
+  (let ((stream (output-stream-for-file file "PRINT"))
+        (clautolisp.autolisp-reader.internal:*cr-lf-output-token* (%cr-lf-token)))
     (terpri stream)
     (%write-output-text (autolisp-value->string object nil nil t) stream "PRINT"
                         (and file (require-file file "PRINT")))
@@ -5792,13 +5835,23 @@ sign (sr-probe.lsp section C, 2026-12-14).")
 ;;; SPEC-UNCERTAIN: only - space ! . _ ~ and the euro sign were measured among
 ;;; the symbols; the rest of +BRICSCAD-COLLATION-SYMBOLS+ is Windows' string
 ;;; sort as remembered, and other non-alphanumeric characters follow it by
-;;; code. Two different accents on one letter are ordered by code.
+;;; code. Accents other than acute, grave, circumflex, diaeresis come after
+;;; those four, by code.
+(defun %bricscad-accent-weight (letter)
+  "The weight of the accented lower-case LETTER's accent in BricsCAD's
+collation."
+  (let ((rank (position-if (lambda (letters) (find letter letters))
+                           '("áéíóúý" "àèìòù" "âêîôû" "äëïöüÿ"))))
+    (if rank (1+ rank) (+ 10 (char-code letter)))))
+
 (defun %bricscad-collation-key (string)
   "STRING's sort key under BricsCAD's collation, a list (PRIMARY SECONDARY
 TERTIARY LENGTH STRING) compared level by level: PRIMARY the characters'
 weights -- punctuation (+BRICSCAD-COLLATION-SYMBOLS+ order) before digits
 before letters, a letter weighing as its unaccented lower-case base, the
-sharp s as ss; SECONDARY unaccented before accented; TERTIARY lower before
+sharp s as ss; SECONDARY the accents, from the LAST letter to the first (ae àe
+aé àé), none before acute, grave, circumflex, diaeresis (e é è ê ë, measured
+2026-12-22); TERTIARY lower before
 upper case; then the shorter string, then the code points. So a A ä Ä aa
 aB Ab b B ... ß ss ... z Z а ж (BricsCAD V25 / V27 Windows)."
   (let ((primary '()) (secondary '()) (tertiary '()))
@@ -5815,14 +5868,15 @@ aB Ab b B ... ß ss ... z Z а ж (BricsCAD V25 / V27 Windows)."
                   (let* ((base (or (clautolisp.autolisp-reader.internal::%best-fit-base-letter c) c))
                          (base-lower (char-downcase base)))
                     (emit (+ 3000000 (char-code base-lower))
-                          (if (char= base-lower lower) 0 (char-code lower))
+                          (if (char= base-lower lower) 0 (%bricscad-accent-weight lower))
                           (if (upper-case-p c) 1 0))))
                  ((digit-char-p c)
                   (emit (+ 2000000 (digit-char-p c)) 0 0))
                  (t
                   (let ((position (position c +bricscad-collation-symbols+)))
                     (emit (+ 1000000 (or position (+ 1000 (char-code c)))) 0 0))))))
-    (list (nreverse primary) (nreverse secondary) (nreverse tertiary)
+    ;; SECONDARY stays in reverse: its last accent weighs most
+    (list (nreverse primary) secondary (nreverse tertiary)
           (length string) string)))
 
 (defun %bricscad-collation-key< (a b)
@@ -6118,6 +6172,35 @@ Canonical AutoCAD example: (rtos 17.5 5 2) => \"17 1/2\"."
           ((zerop whole) (format s "~D/~D" numer denom))
           (t (format s "~D~A~D/~D" whole sep numer denom)))))))
 
+(defun %checked-unit-arguments (mode lowest highest precision operator-name)
+  "MODE and PRECISION, the explicit arguments of OPERATOR-NAME (\"rtos\",
+\"angtos\"; LOWEST to HIGHEST its modes), once checked as the product does.
+Measured 2026-12-22 (probe-catalogue-gaps-2.lsp): AutoCAD 2022 refuses a mode
+out of range and a negative precision. BricsCAD V25 / V27 take a mode below
+LOWEST, and the precision -1, as omitted -- the sysvar's -- and refuse a
+precision of -3. The other dialects keep accepting low modes."
+  (case (%vendor-product)
+    (:autocad
+     (when (and mode (not (<= lowest mode highest)))
+       (signal-builtin-argument-error
+        :invalid-integer-argument (string-upcase operator-name)
+        "bad argument value: ~A mode: ~D" operator-name mode))
+     (when (and precision (minusp precision))
+       (signal-builtin-argument-error
+        :invalid-integer-argument (string-upcase operator-name)
+        "bad argument value: ~A precision: ~D" operator-name precision))
+     (values mode precision))
+    (:bricscad
+     (%refuse-unit-mode-above mode highest operator-name)
+     (when (and precision (< precision -1))
+       (signal-builtin-argument-error
+        :invalid-integer-argument (string-upcase operator-name)
+        "bad argument type <~D> ; expected <INTEGER> at [~A]" precision operator-name))
+     (values (and mode (>= mode lowest) mode)
+             (and precision (>= precision 0) precision)))
+    (t (%refuse-unit-mode-above mode highest operator-name)
+       (values mode precision))))
+
 (defun %refuse-unit-mode-above (mode highest operator-name)
   "Signal when the explicit MODE is above HIGHEST, the last documented mode
 of OPERATOR-NAME: (rtos 1.0 6) and (rtos 1.0 9), (angtos 1.0 5) and
@@ -6148,8 +6231,9 @@ negative modes are accepted (deferred-error-catalogue-strings-numbers)."
   ;; fractional modes. system-variables.issue 'Coupling'.
   (require-number number "RTOS")
   (when mode (require-int32 mode "RTOS"))
-  (%refuse-unit-mode-above mode 5 "rtos")
   (when precision (require-int32 precision "RTOS"))
+  (multiple-value-setq (mode precision)
+    (%checked-unit-arguments mode 1 5 precision "rtos"))
   ;; (rtos inf.0 2 2) is "Infinity" (BricsCAD V27, 2026-12-13).
   (when (clautolisp.autolisp-reader:autolisp-infinity-p number)
     (return-from builtin-rtos
@@ -6265,8 +6349,9 @@ both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
   ;; in RADIANS and fold 1-4 into decimal degrees.
   (require-number angle "ANGTOS")
   (when mode (require-int32 mode "ANGTOS"))
-  (%refuse-unit-mode-above mode 4 "angtos")
   (when precision (require-int32 precision "ANGTOS"))
+  (multiple-value-setq (mode precision)
+    (%checked-unit-arguments mode 0 4 precision "angtos"))
   ;; (angtos nan 0 2) is "0" on BricsCAD V25 / V27.
   (when (%nan-p angle)
     (return-from builtin-angtos (make-autolisp-string "0")))
@@ -6763,10 +6848,17 @@ most recent first."
      ;; BricsCAD V27.1.07 en_US / V27.1.05 fr_FR (2026-12-13), as on AutoCAD
      ;; 2022 and BricsCAD V25 / V26 (error catalogue case 305) -- not the
      ;; stored data with its (5 . handle) group added.
-     (let ((result (host-entmod (current-evaluation-host) data)))
+     (let* ((clautolisp.autolisp-runtime:*entmake-failure-reason* nil)
+            (result (host-entmod (current-evaluation-host) data)))
        (if result
            (errno-and-return 0 data)
-           (errno-and-return 2 nil))))))
+           ;; the host's reason, a measured AutoCAD ERRNO, when it has one
+           (errno-and-return
+            (cond ((%bricscad-product-p) 0)
+                  ((integerp clautolisp.autolisp-runtime:*entmake-failure-reason*)
+                   clautolisp.autolisp-runtime:*entmake-failure-reason*)
+                  (t 2))
+            nil))))))
 
 (defun %bricscad-product-p ()
   "True when the current dialect's product is BricsCAD."
@@ -13375,6 +13467,20 @@ returns no bytes (probe-triage2, job 16923993438), BricsCAD V25 all of them
              stored))
     (t nil)))
 
+(defun %check-registry-root (key)
+  "Under the AutoCAD dialects, an error for a registry KEY that does not start
+with a root key: AutoCAD 2022 refuses it in VL-REGISTRY-READ and
+VL-REGISTRY-DESCENDENTS, BricsCAD V25 / V27 answer nil (2026-12-22)."
+  (when (and (eq :autocad (%vendor-product))
+             (not (find (subseq key 0 (or (position #\\ key) (length key)))
+                        '("HKEY_CURRENT_USER" "HKEY_LOCAL_MACHINE" "HKEY_CLASSES_ROOT"
+                          "HKEY_USERS" "HKEY_CURRENT_CONFIG"
+                          "HKCU" "HKLM" "HKCR" "HKU" "HKCC")
+                        :test #'string-equal)))
+    (signal-builtin-argument-error
+     :invalid-string-argument "VL-REGISTRY"
+     "bad registry key name: ~S" key)))
+
 (defun builtin-vl-registry-read (key &optional value-name)
   "(vl-registry-read reg-key [val-name]) — read the value stored at
 VAL-NAME (the key's default value when omitted) under REG-KEY, or nil:
@@ -13382,7 +13488,9 @@ a string, an integer for a REG_DWORD, (7 \"s\" ...) for a REG_MULTI_SZ,
 (3 byte ...) for a REG_BINARY (%REGISTRY-VALUE->AUTOLISP). Delegates to the
 host (vl-registry.issue): the mock host reads the Windows registry / macOS
 defaults, or a persistent per-user store."
-  (let* ((k (autolisp-string-value (require-string key "VL-REGISTRY-READ")))
+  (let* ((k (let ((k (autolisp-string-value (require-string key "VL-REGISTRY-READ"))))
+              (%check-registry-root k)
+              k))
          (v (and value-name
                  (autolisp-string-value
                   (require-string value-name "VL-REGISTRY-READ"))))
@@ -13419,7 +13527,10 @@ omitted. Returns T when something was deleted, nil otherwise."
   "(vl-registry-descendents reg-key [val-names]) — the immediate sub-key
 names of REG-KEY, or — with a non-nil VAL-NAMES — the value names stored
 under it. A list of strings, nil when the key is absent or empty."
-  (let* ((k (autolisp-string-value (require-string key "VL-REGISTRY-DESCENDENTS")))
+  (let* ((k (let ((k (autolisp-string-value
+                      (require-string key "VL-REGISTRY-DESCENDENTS"))))
+              (%check-registry-root k)
+              k))
          (names (host-registry-descendents (current-evaluation-host) k
                                            (and value-names-p t))))
     (mapcar #'make-autolisp-string names)))
@@ -13642,7 +13753,19 @@ survive the session as they do in the product's .cfg file."
   (if (%vl-acad-defun-name-p sym) (autolisp-true) nil))
 (defun builtin-vl-acad-undefun (sym)
   (if (%vl-acad-defun-name-p sym) (autolisp-true) nil))
-(defun builtin-vl-get-resource (name)   (declare (ignore name)) nil)
+(defun builtin-grtext (&optional box text highlight)
+  "(grtext [BOX TEXT [HIGHLIGHT]]): no status line to write to. TEXT is returned
+as the products do (2026-12-22): for the mode and coordinate boxes, -1 and -2,
+on AutoCAD 2022; for any box on BricsCAD V25 / V27; else nil."
+  (declare (ignore highlight))
+  (and (typep text 'autolisp-string)
+       (or (member box '(-1 -2)) (%bricscad-product-p))
+       text))
+
+(defun builtin-vl-get-resource (name)
+  "No resource is ever found: nil, \"\" on BricsCAD V25 / V27 (2026-12-22)."
+  (declare (ignore name))
+  (if (%bricscad-product-p) (make-autolisp-string "") nil))
 (defun builtin-vl-getgeomextents (ename) (declare (ignore ename)) nil)
 (defun builtin-vl-hidepromptmenu  () (autolisp-true))
 (defun builtin-vl-showpromptmenu  (&rest _) (declare (ignore _)) (autolisp-true))
@@ -14063,7 +14186,7 @@ stub. Used by CORE-BUILTINS to bulk-install the M6 inventory."
     ;; Graphics primitives (GR*) (7)
     ;; GRREAD is no longer a nil stub — it has a real keyboard (code 2)
     ;; implementation (see builtin-grread / host-grread on cador).
- "GRARC" "GRCLEAR" "GRDRAW" "GRFILL" "GRTEXT" "GRVECS"
+ "GRARC" "GRCLEAR" "GRDRAW" "GRFILL" "GRVECS"
     ;; Interactive prompts (GET*/INITGET) (5) — ALERT is the real
     ;; impl above and is NOT in this list. GETPROPERTYVALUE landed in
     ;; M2-M5 per the issue text and is excluded here.
@@ -14352,6 +14475,7 @@ current. Returns T."
    (make-core-builtin-subr "DISTOF" #'builtin-distof)
    (make-core-builtin-subr "ANGTOF" #'builtin-angtof)
    (make-core-builtin-subr "SNVALID" #'builtin-snvalid)
+   (make-core-builtin-subr "GRTEXT" #'builtin-grtext)
    (make-core-builtin-subr "WCMATCH" #'builtin-wcmatch)
    (make-core-builtin-subr "XSTRCASE" #'builtin-xstrcase)
    ;; Phase 7 — predicate / introspection
