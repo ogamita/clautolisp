@@ -3929,6 +3929,18 @@ leaving a vdt frame's 2D mode as needed — and returns FRAME.
 another if it was current, and returns ~nil~. ~(clal-frame-name FRAME)~
 returns FRAME's name as a string.
 
+~(clal-set-frame-name FRAME STRING)~ renames FRAME and returns STRING.
+~(clal-frame-width FRAME)~ and ~(clal-frame-height FRAME)~ return its size in
+characters; ~(clal-set-frame-width FRAME N)~ and
+~(clal-set-frame-height FRAME N)~ set it, N from 1 to 32767, and return N.
+~(clal-frame-device FRAME)~ is ~TTY~ or ~VDT~, and
+~(clal-frame-minibuffer FRAME)~ the frame's minibuffer window, or ~nil~.
+~(clal-terminal-device-supports-vdt-p)~ is ~T~ when a vdt frame can be used:
+the standard output is a terminal and the curses library loads.
+
+The keys of an option list are symbols or strings: ~'((name . "x"))~ or
+~'(("name" . "x"))~.
+
 *** ~CLAL-INSPECT~ -- the object inspector
 ~(clal-inspect OBJECT)~ opens the interactive object inspector on OBJECT,
 whatever its type, and returns OBJECT once you leave the inspector (~q~, an
@@ -3947,13 +3959,16 @@ writes the standard output.
 frame, appending it to that frame's window list (the first window
 becomes the frame's selected window), and returns the window handle;
 OPTIONS is an alist of ~(name . STRING)~ and ~(role . :minibuffer)~.
-~(clal-window-list [FRAME])~ returns the windows of FRAME, or of every
-frame when FRAME is omitted, excluding minibuffer windows.
+~(clal-window-list [FRAME MINIBUFP])~ returns the windows of FRAME, or of every
+frame when FRAME is omitted; minibuffer windows are left out, unless
+MINIBUFP is true (~(clal-window-list FRAME T)~).
 ~(clal-selected-window)~ returns the active window of the selected
 frame (or ~nil~); ~(clal-select-window WINDOW)~ makes WINDOW's frame
 current and WINDOW its selected window, returning WINDOW.
-~(clal-delete-window WINDOW)~ removes WINDOW from its frame and returns
-~nil~. ~(clal-window-name WINDOW)~ returns WINDOW's name as a string.
+~(clal-delete-window WINDOW)~ removes WINDOW from its frame, its neighbour
+taking its space, and returns ~nil~. ~(clal-window-name WINDOW)~ returns
+WINDOW's name as a string; ~(clal-set-window-name WINDOW STRING)~ changes it
+and returns STRING.
 ~(clal-call-with-temp-window OPTIONS FUNCTION)~ creates a temporary
 window (OPTIONS as for ~clal-make-window~), applies FUNCTION to its
 handle, and deletes the window afterwards even on a non-local exit,

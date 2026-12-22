@@ -904,17 +904,66 @@ numbers pass through; nil stays nil."
     (t value)))
 
 (defparameter +ui-keyword-option-keys+ '(:device :role)
-  "Option keys whose values are tui-core keywords (interned from strings).")
+  "Option keys whose values are tui-core keywords.")
+
+(defun %al-name->keyword (value)
+  "The keyword an AutoLISP string or symbol VALUE names, any case, with or
+without a leading colon: \"vdt\", VDT, :VDT. NIL for anything else."
+  (let ((name (cond ((typep value 'clautolisp.autolisp-runtime:autolisp-string)
+                     (clautolisp.autolisp-runtime:autolisp-string-value value))
+                    ((and value (typep value 'clautolisp.autolisp-runtime:autolisp-symbol))
+                     (clautolisp.autolisp-runtime:autolisp-symbol-name value)))))
+    (and name (intern (string-upcase (string-left-trim ":" name)) :keyword))))
+
+(defun %ui-argument-error (who control &rest args)
+  (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+   :invalid-argument "~A: ~?" who control args))
+
+(defun %al-title (value who)
+  "The CL string of the AutoLISP string VALUE, a frame's or window's name."
+  (if (typep value 'clautolisp.autolisp-runtime:autolisp-string)
+      (clautolisp.autolisp-runtime:autolisp-string-value value)
+      (%ui-argument-error who "a name must be a string.")))
+
+(defun %al-size (value who)
+  "VALUE, a frame's width or height in characters."
+  (if (typep value '(integer 1 32767))
+      value
+      (%ui-argument-error who "a width or height is an integer from 1 to 32767.")))
+
+(defun %check-ui-options (options who)
+  "OPTIONS, a tui-core option alist, once its values are known to be usable."
+  (loop for (key . value) in options
+        do (case key
+             (:device (unless (member value '(:tty :vdt))
+                        (%ui-argument-error who "a device is tty or vdt.")))
+             (:role (unless (member value '(nil :minibuffer))
+                      (%ui-argument-error who "a role is minibuffer or nil.")))
+             (:name (unless (stringp value)
+                      (%ui-argument-error who "a name must be a string.")))
+             ((:width :height) (%al-size value who))))
+  options)
+
+(defun %terminal-supports-vdt-p ()
+  "Whether a 2D terminal frame can be used here: the standard output is a
+terminal and the curses library loads. The output tested is the process's,
+where curses draws: *STANDARD-OUTPUT* is a wrapper while AutoLISP runs."
+  (let ((probe (and (find-package '#:clautolisp.ui.tui.curses)
+                    (find-symbol (string '#:curses-available-p)
+                                 '#:clautolisp.ui.tui.curses))))
+    (and (ignore-errors
+          (clautolisp.autolisp-runtime:output-stream-is-tty-p uiop:*stdout*))
+         probe (fboundp probe) (funcall probe) t)))
 
 (defun %al-options->alist (al-options)
   "Convert an AutoLISP option list — a list of (KEY . VALUE) conses, KEY a
-string — into a tui-core option alist (KEYWORD . CL-VALUE)."
+symbol or a string — into a tui-core option alist (KEYWORD . CL-VALUE)."
   (loop for entry in al-options
         when (consp entry)
-          collect (let ((key (intern (string-upcase
-                                      (%al-value->cl (car entry))) :keyword)))
-                    (cons key (%al-value->cl (cdr entry)
-                                             (member key +ui-keyword-option-keys+))))))
+          collect (let ((key (%al-name->keyword (car entry))))
+                    (cons key (if (member key +ui-keyword-option-keys+)
+                                  (%al-name->keyword (cdr entry))
+                                  (%al-value->cl (cdr entry)))))))
 
 (defun %frame-type-name (frame)
   (if (eq (frame-device frame) :vdt) "VDT-FRAME" "TTY-FRAME"))
@@ -962,17 +1011,46 @@ value."
 (defun %ui-object-dispatch (op &rest args)
   "The *ui-object-hook* implementation: marshal AutoLISP <-> tui-core objects."
   (ecase op
-    (:make-frame (%wrap-frame (make-frame (%al-options->alist (first args)))))
+    (:make-frame (%wrap-frame (make-frame (%check-ui-options (%al-options->alist (first args))
+                                                             "CLAL-MAKE-FRAME"))))
     (:frame-list (mapcar #'%wrap-frame (frame-list)))
     (:selected-frame (%wrap-frame (selected-frame)))
     (:select-frame (%wrap-frame (select-frame (%unwrap-frame (first args) "CLAL-SELECT-FRAME"))))
     (:delete-frame (delete-frame (%unwrap-frame (first args) "CLAL-DELETE-FRAME")) nil)
     (:frame-name (clautolisp.autolisp-runtime:make-autolisp-string
                   (frame-name (%unwrap-frame (first args) "CLAL-FRAME-NAME"))))
-    (:make-window (%wrap-window (make-window (%al-options->alist (first args)))))
-    (:window-list (mapcar #'%wrap-window
-                          (window-list (and (first args)
-                                            (%unwrap-frame (first args) "CLAL-WINDOW-LIST")))))
+    (:set-frame-name
+     (destructuring-bind (frame name) args
+       (set-frame-name (%unwrap-frame frame "CLAL-SET-FRAME-NAME")
+                       (%al-title name "CLAL-SET-FRAME-NAME"))
+       name))
+    (:frame-width (frame-width (%unwrap-frame (first args) "CLAL-FRAME-WIDTH")))
+    (:frame-height (frame-height (%unwrap-frame (first args) "CLAL-FRAME-HEIGHT")))
+    (:set-frame-width
+     (destructuring-bind (frame width) args
+       (set-frame-width (%unwrap-frame frame "CLAL-SET-FRAME-WIDTH")
+                        (%al-size width "CLAL-SET-FRAME-WIDTH"))))
+    (:set-frame-height
+     (destructuring-bind (frame height) args
+       (set-frame-height (%unwrap-frame frame "CLAL-SET-FRAME-HEIGHT")
+                         (%al-size height "CLAL-SET-FRAME-HEIGHT"))))
+    (:frame-device (clautolisp.autolisp-runtime:intern-autolisp-symbol
+                    (symbol-name (frame-device (%unwrap-frame (first args) "CLAL-FRAME-DEVICE")))))
+    (:frame-minibuffer
+     (%wrap-window (frame-minibuffer (%unwrap-frame (first args) "CLAL-FRAME-MINIBUFFER"))))
+    (:supports-vdt-p (and (%terminal-supports-vdt-p)
+                          (clautolisp.autolisp-runtime:intern-autolisp-symbol "T")))
+    (:make-window (%wrap-window (make-window (%check-ui-options (%al-options->alist (first args))
+                                                                "CLAL-MAKE-WINDOW"))))
+    (:window-list (destructuring-bind (&optional frame minibufp) args
+                    (mapcar #'%wrap-window
+                            (window-list (and frame (%unwrap-frame frame "CLAL-WINDOW-LIST"))
+                                         (and minibufp t)))))
+    (:set-window-name
+     (destructuring-bind (window name) args
+       (set-window-name (%unwrap window "WINDOW" "CLAL-SET-WINDOW-NAME")
+                        (%al-title name "CLAL-SET-WINDOW-NAME"))
+       name))
     (:selected-window (%wrap-window (selected-window)))
     (:select-window (%wrap-window (select-window (%unwrap (first args) "WINDOW" "CLAL-SELECT-WINDOW"))))
     (:delete-window (delete-window (%unwrap (first args) "WINDOW" "CLAL-DELETE-WINDOW")) nil)

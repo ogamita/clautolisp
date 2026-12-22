@@ -886,6 +886,59 @@
         ;; printed representation is the opaque #<WINDOW "sedit" …>
         (is (search "#<WINDOW \"sedit\"" (prin1-to-string w)))))))
 
+(test ui-object-options-are-named-by-symbols-or-strings
+  "The documented ((name . \"x\") (device . vdt)) used to be lost: only string
+keys were understood."
+  (clautolisp.autolisp-runtime:reset-lisp-object-wrappers)
+  (clautolisp.ui.tui:reset-frames)
+  (let ((hook clautolisp.autolisp-runtime:*ui-object-hook*))
+    (dolist (options (list (list (cons (rt-sym "NAME") (mkstr "x"))
+                                 (cons (rt-sym "DEVICE") (rt-sym "VDT")))
+                           (list (cons (mkstr "name") (mkstr "x"))
+                                 (cons (mkstr "device") (mkstr "vdt")))))
+      (let ((frame (funcall hook :make-frame options)))
+        (is (eq (rt-sym "VDT") (funcall hook :frame-device frame)))
+        (is (equal "x" (clautolisp.autolisp-runtime:autolisp-string-value
+                        (funcall hook :frame-name frame))))))
+    (fiveam:signals clautolisp.autolisp-runtime:autolisp-runtime-error
+      (funcall hook :make-frame (list (cons (rt-sym "DEVICE") (rt-sym "PAPER")))))
+    (fiveam:signals clautolisp.autolisp-runtime:autolisp-runtime-error
+      (funcall hook :make-frame (list (cons (rt-sym "WIDTH") (mkstr "wide")))))))
+
+(test ui-object-frame-and-window-accessors
+  (clautolisp.autolisp-runtime:reset-lisp-object-wrappers)
+  (clautolisp.ui.tui:reset-frames)
+  (let* ((hook clautolisp.autolisp-runtime:*ui-object-hook*)
+         (frame (funcall hook :make-frame (list (cons (rt-sym "WIDTH") 60)))))
+    (flet ((name-of (op object)
+             (clautolisp.autolisp-runtime:autolisp-string-value (funcall hook op object))))
+      (funcall hook :select-frame frame)
+      (is (eq (rt-sym "TTY") (funcall hook :frame-device frame)))
+      (is (eql 60 (funcall hook :frame-width frame)))
+      (is (eql 70 (funcall hook :set-frame-width frame 70)))
+      (is (eql 70 (funcall hook :frame-width frame)))
+      (is (eql 30 (funcall hook :set-frame-height frame 30)))
+      (is (eql 30 (funcall hook :frame-height frame)))
+      (fiveam:signals clautolisp.autolisp-runtime:autolisp-runtime-error
+        (funcall hook :set-frame-width frame 0))
+      (funcall hook :set-frame-name frame (mkstr "renamed"))
+      (is (equal "renamed" (name-of :frame-name frame)))
+      (fiveam:signals clautolisp.autolisp-runtime:autolisp-runtime-error
+        (funcall hook :set-frame-name frame 3))
+      (is (null (funcall hook :frame-minibuffer frame)))
+      (let ((window (funcall hook :make-window (list (cons (rt-sym "NAME") (mkstr "w")))))
+            (minibuffer (funcall hook :make-window
+                                 (list (cons (rt-sym "ROLE") (rt-sym ":MINIBUFFER"))))))
+        (funcall hook :set-window-name window (mkstr "w2"))
+        (is (equal "w2" (name-of :window-name window)))
+        (is (eq minibuffer (funcall hook :frame-minibuffer frame)))
+        (is (equal (list window) (funcall hook :window-list frame)))
+        (is (equal (list window minibuffer)
+                   (funcall hook :window-list frame (rt-sym "T"))))))
+    ;; an output that is not a terminal
+    (let ((uiop:*stdout* (make-string-output-stream)))
+      (is (null (funcall hook :supports-vdt-p))))))
+
 (test ui-object-define-and-read-face
   (let ((hook clautolisp.autolisp-runtime:*ui-object-hook*))
     ;; (clal-define-face "warn" "red" nil T)
