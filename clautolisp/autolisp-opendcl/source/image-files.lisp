@@ -107,7 +107,7 @@ ICON: its height counts those of its mask."
          (start (or start (+ palette (* 4 colors))))
          (alphap nil))
     (check-size width height)
-    (unless (and (member depth '(1 4 8 24 32))
+    (unless (and (member depth '(1 4 8 16 24 32))
                  (zerop (octets-field octets (+ header 16) 4)))
       (image-error "a bitmap of ~D bits a pixel~@[, packed~]." depth
                    (plusp (octets-field octets (+ header 16) 4))))
@@ -116,17 +116,25 @@ ICON: its height counts those of its mask."
       (dotimes (y height)
         (let ((row (+ start (* stride (if (plusp rows) (- height y 1) y)))))
           (dotimes (x width)
-            (if (<= depth 8)
-                (let ((color (+ palette (* 4 (packed-value octets row x depth)))))
-                  (put-pixel pixels x y (octets-field octets color 1)
-                             (octets-field octets (+ color 1) 1)
-                             (octets-field octets (+ color 2) 1) 255))
-                (let* ((position (+ row (* x (floor depth 8))))
-                       (alpha (if (= depth 32) (aref octets (+ position 3)) 255)))
-                  (when (and (= depth 32) (plusp alpha)) (setf alphap t))
-                  (put-pixel pixels x y (aref octets position)
-                             (aref octets (+ position 1))
-                             (aref octets (+ position 2)) alpha))))))
+            (cond
+              ((<= depth 8)
+               (let ((color (+ palette (* 4 (packed-value octets row x depth)))))
+                 (put-pixel pixels x y (octets-field octets color 1)
+                            (octets-field octets (+ color 1) 1)
+                            (octets-field octets (+ color 2) 1) 255)))
+              ((= depth 16)             ; five bits for each colour
+               (let ((value (octets-field octets (+ row (* 2 x)) 2)))
+                 (flet ((color (position)
+                          (let ((five (ldb (byte 5 position) value)))
+                            (+ (ash five 3) (ash five -2)))))
+                   (put-pixel pixels x y (color 0) (color 5) (color 10) 255))))
+              (t
+               (let* ((position (+ row (* x (floor depth 8))))
+                      (alpha (if (= depth 32) (aref octets (+ position 3)) 255)))
+                 (when (and (= depth 32) (plusp alpha)) (setf alphap t))
+                 (put-pixel pixels x y (aref octets position)
+                            (aref octets (+ position 1))
+                            (aref octets (+ position 2)) alpha)))))))
       (values pixels alphap (+ start (* stride height))))))
 
 (defun apply-mask (pixels octets start)
@@ -379,6 +387,105 @@ one with the most colours."
                 do (bits-row buffer width (lambda (x) (not (seen x y))))
                    (loop while (< (length buffer) end) do (put-octet buffer 0)))
           (buffer-octets buffer))))))
+
+;;; GIF
+
+(defun gif-indices (octets position count)
+  "The first COUNT numbers of colours that the blocks at POSITION hold."
+  (let* ((least (1+ (octets-field octets position 1)))
+         (clear (ash 1 (1- least)))
+         (data (make-octet-buffer))
+         (result (make-octet-buffer count))
+         (bits 0) (room 0) (at 0))
+    (unless (<= 3 least 9) (image-error "a damaged GIF."))
+    (loop with start = (1+ position)
+          for size = (octets-field octets start 1)
+          until (zerop size)
+          do (octets-field octets start (1+ size)) ; all of it is there
+             (put-octets data (subseq octets (1+ start) (+ start 1 size)))
+             (incf start (1+ size)))
+    (let ((befores (make-array 4096)) (lasts (make-array 4096 :element-type 'octet))
+          (width least) (next (+ clear 2)) (previous nil)
+          (string (make-octet-buffer 64)))
+      (dotimes (i clear) (setf (aref lasts i) i (aref befores i) nil))
+      (loop
+        (loop while (< room width)
+              do (when (>= at (length data)) (image-error "the file is cut short."))
+                 (setf bits (logior bits (ash (aref data at) room)))
+                 (incf at)
+                 (incf room 8))
+        (let ((code (ldb (byte width 0) bits)))
+          (setf bits (ash bits (- width)))
+          (decf room width)
+          (cond
+            ((= code clear) (setf width least next (+ clear 2) previous nil))
+            ((= code (1+ clear)) (image-error "the file is cut short."))
+            (t
+             (when (or (> code next) (and (= code next) (null previous))
+                       (and (null previous) (>= code clear)))
+               (image-error "a damaged GIF."))
+             ;; the colours of a code, the last one first
+             (setf (fill-pointer string) 0)
+             (loop for one = (if (= code next) previous code) then (aref befores one)
+                   while one do (put-octet string (aref lasts one)))
+             (let ((first (aref string (1- (length string)))))
+               (loop for i from (1- (length string)) downto 0
+                     do (put-octet result (aref string i)))
+               (when (= code next) (put-octet result first))
+               (when (and previous (< next 4096))
+                 (setf (aref befores next) previous
+                       (aref lasts next) first)
+                 (incf next)
+                 (when (and (= next (ash 1 width)) (< width 12)) (incf width))))
+             (setf previous code)
+             (when (>= (length result) count) (return result)))))))))
+
+(defun gif-pixels (octets)
+  "The first image of a GIF file."
+  (let* ((width (octets-field octets 6 2)) (height (octets-field octets 8 2))
+         (flags (octets-field octets 10 1))
+         (palette 13)
+         (colors (if (logbitp 7 flags) (ash 2 (ldb (byte 3 0) flags)) 0))
+         (position (+ palette (* 3 colors)))
+         (hidden nil))
+    (check-size width height)
+    (loop
+      (case (octets-field octets position 1)
+        (#x21
+         (when (and (= (octets-field octets (1+ position) 1) #xF9)
+                    (logbitp 0 (octets-field octets (+ position 3) 1)))
+           (setf hidden (octets-field octets (+ position 6) 1)))
+         (incf position 2)
+         (loop for size = (octets-field octets position 1)
+               do (incf position (1+ size))
+               until (zerop size)))
+        (#x2C (return))
+        (t (image-error "a GIF without an image."))))
+    (destructuring-bind (left top wide high flags)
+        (loop for (offset size) in '((1 2) (3 2) (5 2) (7 2) (9 1))
+              collect (octets-field octets (+ position offset) size))
+      (check-size wide high)
+      (incf position 10)
+      (when (logbitp 7 flags)
+        (setf palette position
+              colors (ash 2 (ldb (byte 3 0) flags)))
+        (incf position (* 3 colors)))
+      (let ((indices (gif-indices octets position (* wide high)))
+            (pixels (make-pixels width height))
+            (rows (if (logbitp 6 flags) ; interlaced
+                      (loop for (start step) in '((0 8) (4 8) (2 4) (1 2))
+                            append (loop for y from start below high by step collect y))
+                      (loop for y below high collect y))))
+        (loop for y in rows
+              for start from 0 by wide
+              do (dotimes (x wide)
+                   (let ((index (aref indices (+ start x))))
+                     (when (and (not (eql index hidden)) (< index colors)
+                                (< (+ left x) width) (< (+ top y) height))
+                       (flet ((color (i) (octets-field octets (+ palette (* 3 index) i) 1)))
+                         (put-pixel pixels (+ left x) (+ top y)
+                                    (color 2) (color 1) (color 0) 255))))))
+        pixels))))
 
 ;;; Files
 

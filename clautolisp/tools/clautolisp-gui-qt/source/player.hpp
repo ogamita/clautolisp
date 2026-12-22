@@ -35,6 +35,10 @@
 //                                  in place of the text
 //   (:resize FORM WIDTH HEIGHT)
 //   (:close FORM)                  close its window as the window manager does
+//   (:answer TITLE "Yes")          press this button of the dialog with this title
+//   (:answer TITLE INDEX)          click on an item of its list
+//   (:answer TITLE :escape)        or :enter: press this key in it
+//   (:answer TITLE "file" t)       type this name in a dialog for files, and take it
 //   (:grab FORM "file.png")        write a picture of the form
 //   (:wait MILLISECONDS)
 //   (:quit)

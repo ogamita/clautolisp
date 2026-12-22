@@ -37,6 +37,7 @@
   (view nil)                            ; from where the scene is seen
   (grid nil)                            ; what a grid shows, a GRID
   (tree nil)                            ; what a tree shows, a TREE
+  (images nil)                          ; its (:image-list ...), then its IMAGES
   (start nil)                           ; of a file explorer: (PATH EXTENSION)
   (chosen '())                          ; and the files the user has taken
   handle)                               ; the AutoLISP value that stands for it
@@ -155,6 +156,12 @@ when they are closed, or NIL. NIL when there is no renderer.")
   "The seconds a renderer has to say its first word: it is a program that may
 have to be read from a slow disk.")
 
+(defun new-handle (object)
+  "A new AutoLISP value that stands for OBJECT."
+  (let ((value (format nil "OpenDCL-~D" (incf *handle-count*))))
+    (setf (gethash value *handles*) object)
+    (make-autolisp-ename :value value)))
+
 (defun make-control-of (form tree)
   "The control of FORM that TREE, from the project, describes."
   (let* ((parts (rest tree))
@@ -165,10 +172,9 @@ have to be read from a slow disk.")
             :type (if (eq (first tree) :form) :form (getf parts :type))
             :properties (copy-alist properties)
             :events (getf parts :events)
-            :variable (cdr (assoc "VarName" properties :test #'string=))))
-         (value (format nil "OpenDCL-~D" (incf *handle-count*))))
-    (setf (control-handle control) (make-autolisp-ename :value value)
-          (gethash value *handles*) control)
+            :images (getf parts :image-list)
+            :variable (cdr (assoc "VarName" properties :test #'string=)))))
+    (setf (control-handle control) (new-handle control))
     control))
 
 (defun make-loaded-project-of (tree key)
@@ -357,7 +363,7 @@ form itself, when the third string is missing or names no control."
       ((typep argument 'autolisp-ename)
        (let* ((value (autolisp-ename-value argument))
               (control (and (stringp value) (gethash value *handles*))))
-         (unless control
+         (unless (control-p control)
            (argument-error "this is not an OpenDCL form or control"))
          (pop *arguments*)
          control))
@@ -392,9 +398,12 @@ form itself, when the third string is missing or names no control."
 
 ;;; The conversation with the renderer
 
+(defvar *messages-suppressed-p* nil "What dcl-SuppressMessages has said.")
+
 (defun notice (control &rest arguments)
-  (format *standard-output* "~&; OpenDCL: ~?~%" control arguments)
-  (finish-output *standard-output*))
+  (unless *messages-suppressed-p*
+    (format *standard-output* "~&; OpenDCL: ~?~%" control arguments)
+    (finish-output *standard-output*)))
 
 (defun find-active-form (number)
   (find number *active-forms* :key #'form-number))
@@ -513,7 +522,33 @@ says nonsense. A request it refuses leaves it as it is."
 
 (defvar *later-calls* '()
   "The handlers to call once clautolisp waits for a command, with their arguments,
-the last one first.")
+the last one first. A Lisp symbol is a function of ours.")
+
+(defvar *delayed-calls* '()
+  "(TIME . NAME): the functions to call at TIME, in internal real time, the next one
+first.")
+
+(defun call-later (function &rest arguments)
+  (push (cons function arguments) *later-calls*))
+
+(defun call-after (milliseconds name)
+  "Call the function NAME in MILLISECONDS or a little later."
+  (setf *delayed-calls*
+        (merge 'list *delayed-calls*
+               (list (cons (+ (get-internal-real-time)
+                              (ceiling (* milliseconds internal-time-units-per-second)
+                                       1000))
+                           name))
+               #'< :key #'car)))
+
+(defun make-delayed-calls ()
+  "Call the functions whose time has come, not those that these delay."
+  (loop with now = (get-internal-real-time)
+        with due = (loop while (and *delayed-calls*
+                                    (<= (car (first *delayed-calls*)) now))
+                         collect (cdr (pop *delayed-calls*)))
+        while due
+        do (call-handler-function (pop due) '())))
 
 (defvar *answer-expected-p* nil
   "Whether the renderer waits for what the handler returns.")
@@ -555,14 +590,16 @@ form."
                              :test #'string-equal))))
     (cond ((null handler) nil)
           ((later-p control event)
-           (push (cons handler arguments) *later-calls*)
+           (apply #'call-later handler arguments)
            nil)
           (t (call-handler-function handler arguments)))))
 
 (defun make-later-calls ()
   "Call the handlers that wait, not those that these make wait."
   (loop for (handler . arguments) in (reverse (shiftf *later-calls* '()))
-        do (call-handler-function handler arguments)))
+        do (if (symbolp handler)
+               (apply handler arguments)
+               (call-handler-function handler arguments))))
 
 (defun handle-event (number id name arguments)
   (let* ((form (find-active-form number))
@@ -605,10 +642,12 @@ form."
   "Deal with what the renderer says until FORM, shown as NUMBER, is closed."
   (loop while (eql (form-number form) number)
         do (send-changes)
-           (let ((message (wire-next-message *channel*)))
-             (when (eq message :eof)
-               (wire-error :closed "it has ended."))
-             (handle-message message))))
+           (let ((message (wire-next-message *channel* :wait (null *delayed-calls*))))
+             (case message
+               (:eof (wire-error :closed "it has ended."))
+               ((nil) (sleep 1/50))
+               (t (handle-message message))))
+           (make-delayed-calls)))
 
 (defun opendcl-handle-pending-messages ()
   "Deal with what the renderer has said about the modeless forms, without
@@ -623,6 +662,7 @@ waiting for more."
              (handle-message message)))
   ;; even when the renderer has just been lost
   (make-later-calls)
+  (make-delayed-calls)
   (with-renderer-errors (when *channel* (send-changes))))
 
 (defun input-state (stream)
@@ -646,8 +686,9 @@ waiting for more."
 (defun opendcl-wait-for-input (stream)
   "Deal with the modeless forms until STREAM, where the user types, has something
 to read. Return :EOF at its end, another value otherwise; at once when no form is
-active."
-  (loop while (or *later-calls* (and *channel* *active-forms*))
+active and nothing is to be done later."
+  (when *later-calls* (opendcl-handle-pending-messages))
+  (loop while (or *later-calls* *delayed-calls* (and *channel* *active-forms*))
         do (let ((state (input-state stream)))
              (when state (return state)))
            (opendcl-handle-pending-messages)
@@ -665,6 +706,7 @@ active."
                             (control-selection control))
                            ((string= name "ItemImages") (entry-images control))
                            ((string= name "Start") (control-start control))
+                           ((string= name "ImageList") (image-list-to-wire control))
                            ((string= name "List") (items control))
                            ((member name '("Folder" "DwgName") :test #'string=)
                             (control-file control))
@@ -700,7 +742,7 @@ is active."
         do (let* ((control (pop *unsent-controls*))
                   (names (shiftf (control-unsent control) '())))
              ;; the items before what is selected among them
-             (dolist (name '("Start" "Picture" "DwgName" "Folder" "List" "ItemImages" "ItemData"
+             (dolist (name '("ImageList" "Start" "Picture" "DwgName" "Folder" "List" "ItemImages" "ItemData"
                              "Scene" "View" "BlockScenes" "Rows" "Columns" "Changes" "Cells" "CurrentCell" "Selection"
                              "SelectionMark" "Text" "Value"
                              "TabCaptionList" "ButtonCaptionList"
@@ -877,6 +919,8 @@ be."
         (dolist (control (form-controls form))
           (remhash (autolisp-ename-value (control-handle control)) *handles*)))
       (setf *projects* (remove project *projects*))
+      (dolist (form (project-forms project))
+        (forget-images (form-controls form)))
       (when (and *channel* (member project *renderer-projects*))
         (setf *renderer-projects* (remove project *renderer-projects*))
         (with-renderer-errors
@@ -906,9 +950,22 @@ be."
     ;; nil: false, an empty list, or no value
     (t (or (typep new 'boolean) (and (null old) (listp new))))))
 
+(defun property-of (control name)
+  "The AutoLISP value of the property NAME of CONTROL."
+  (let ((property (find-property control name)))
+    (if (string= (car property) "ImageList")
+        (images-handle (image-list-of control))
+        (to-autolisp (cdr property)))))
+
 (defun set-property (control name value)
   "Give the property NAME of CONTROL the AutoLISP VALUE."
   (let ((property (find-property control name)))
+    (when (string= (car property) "ImageList")
+      ;; the caller takes the argument
+      (let ((*arguments* (list value)))
+        (set-image-list control (or (take-images)
+                                    (argument-error "the image list is nil"))))
+      (return-from set-property))
     (multiple-value-bind (new okp) (from-autolisp value)
       (unless (and okp
                    (member property (control-properties control))
@@ -954,6 +1011,32 @@ be."
     ("ComboBox-GetTBText" . "ComboBox-GetEBText")
     ("ImageComboBox-DeleteString" . "ImageComboBox-DeleteItem")
     ("ImageComboBox-GetTBText" . "ImageComboBox-GetEBText")
+    ("TextBox-GetModify" . "TextBox-IsModified")
+    ("InvokeFunc" . "Invoke")
+    ("LoadProject" . "Project-Load")
+    ("Load_Dialog" . "Project-Load")
+    ("Unload_Dialog" . "Project-Unload")
+    ("GetLineType" . "SelectLineType")
+    ("GetLineWeight" . "SelectLineWeight")
+    ("BrowseFolder" . "SelectFolder")
+    ("MultiFileDialog" . "SelectFiles")
+    ("CheckBin" . "BinFile-Check")
+    ("CloseBin" . "BinFile-Close")
+    ("OpenBin" . "BinFile-Open")
+    ("ReadBin" . "BinFile-Read")
+    ("WriteBin" . "BinFile-Write")
+    ("FileDlg-GetFileExt" . "FileExplorer-GetFileExt")
+    ("FileDlg-GetFileName" . "FileExplorer-GetFileName")
+    ("FileDlg-GetFileNameList" . "FileExplorer-GetFileNameList")
+    ("FileDlg-GetFileTitle" . "FileExplorer-GetFileTitle")
+    ("FileDlg-GetFolderName" . "FileExplorer-GetFolderName")
+    ("FileDlg-GetFolderPath" . "FileExplorer-GetFolderPath")
+    ("FileDlg-GetPathName" . "FileExplorer-GetPathName")
+    ("FileDlg-GetSelectionCount" . "FileExplorer-GetSelCount")
+    ("FileDlg-SetOkButtonText" . "FileExplorer-SetOkButtonText")
+    ("ConfigTab-IsApplyEnabled" . "Form-IsApplyEnabled")
+    ("ConfigTab-SetApplyEnabled" . "Form-SetApplyEnabled")
+    ("FlushGraphicButtons" . "Form-RecalcLayout")
     ("PictureBox-DrawFillRect" . "PictureBox-DrawSolidRect")
     ("ListBox-DeleteString" . "ListBox-DeleteItem")
     ("ListBox-GetSel" . "ListBox-IsItemSelected")
@@ -1134,7 +1217,7 @@ the arguments with the TAKE- functions; NO-MORE-ARGUMENTS says that all are take
   (let* ((control (take-control))
          (name (take-string)))
     (no-more-arguments)
-    (to-autolisp (cdr (find-property control name)))))
+    (property-of control name)))
 
 (define-opendcl-function "Control-SetProperty"
   (let ((control (take-control)))
@@ -1185,7 +1268,7 @@ the arguments with the TAKE- functions; NO-MORE-ARGUMENTS says that all are take
    (lambda ()
      (let ((control (take-control)))
        (no-more-arguments)
-       (to-autolisp (cdr (find-property control property))))))
+       (property-of control property))))
   (install-function
    (concatenate 'string class "-Set" name)
    (lambda ()

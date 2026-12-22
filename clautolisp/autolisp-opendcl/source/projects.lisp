@@ -66,6 +66,9 @@
 cannot be written."
   (handler-case
       (let ((file (resolve-open-pathname (substitute #\/ #\\ name) nil :as-written)))
+        ;; CCL makes the folders that are missing
+        (unless (uiop:directory-exists-p (uiop:pathname-directory-pathname file))
+          (return-from write-octets nil))
         (with-open-file (out file :direction :output :if-exists :supersede
                                   :element-type 'octet)
           (write-sequence octets out))
@@ -145,7 +148,7 @@ screen show it."
   (let ((tree (project-tree project)) (shows '()))
     (map-values (lambda (control start end name type)
                   (declare (ignore start end))
-                  (when (and (= type 7) (eql id (control-value control name)))
+                  (when (and (eql type 7) (eql id (control-value control name)))
                     (push (cons control name) shows)))
                 (project-places (unpack-project (project-octets project))) project)
     (setf (getf (rest tree) :pictures)

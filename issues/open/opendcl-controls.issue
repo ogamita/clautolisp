@@ -102,6 +102,25 @@ and what has not changed gives the same file. Left: interlaced PNG; the items of
 combo box, which are not among the properties. Not measured: which image of an icon file
 Windows takes, and whether OpenDCL Studio opens these files.
 
+Text boxes, binary files and image lists have their functions (2.6.62,
+`source/text-boxes.lisp`, `binary-files.lisp`, `image-lists.lisp`, `opendcl_text.cpp`).
+Of the functions of controls, forms and projects that OpenDCL documents, only those of
+ActiveX (`dcl-AxControl-...`, `dcl-AxObject-...`) are missing. Left: JPEG
+files and metafiles in image lists. Not as OpenDCL does: `dcl-TextBox-SetTabStops` counts
+characters, as documented, where the code mixes two units; an image that takes the place of
+another one is transparent where it is light grey, as an added one. Not measured: how a
+dotted pair is written by a CAD (both orders are read), and a file written by OpenDCL.
+
+The general functions are done (2.6.63, `source/general-functions.lisp`,
+`opendcl_dialogs.cpp`), but `dcl-InsertBlock` and `dcl-AttachXref`: they need a drawing to be
+copied into another one, which the command INSERT cannot do either. Left:
+`dcl-GetDwgMouseCoords` (opendcl-host-pickers); loading linetypes from the dialog; the
+root of `dcl-SelectFolder`; delayed calls while a message box is shown; a command that
+`dcl-SendString` leaves waiting for the user is run with what it has. OpenDCL also has functions
+like those of DCL (`dcl-new_dialog`, `dcl-start_dialog`, `dcl-action_tile`...), not documented:
+not here. Not as its code: `dcl-DelayedInvoke` returns T, as documented, where the code
+gives no value. Not measured in a CAD.
+
 Slide views and hatch patterns are done (2.6.54, `source/slides.lisp`,
 `source/hatch.lisp`, `opendcl_views.cpp`, `slide.cpp`, which also draws the slides of
 DCL). Left: slides of level 1 (before release 9). clautolisp has only the patterns

@@ -57,6 +57,25 @@
                    (t nil)))))
       (and (put type value) (buffer-octets buffer)))))
 
+(defun put-image-list (buffer image-list)
+  (destructuring-bind (&key count width height image mask) (rest image-list)
+    (dolist (field (list #x4C49 #x101 count 4 4 width height))
+      (put-number buffer 2 field))
+    (put-number buffer 4 #xFFFFFFFF)    ; no background
+    (put-number buffer 2 (if mask #x21 #x20)) ; 32 bits, masks
+    (dotimes (i 4) (put-number buffer 2 #xFFFF)) ; no overlays
+    (put-octets buffer image)
+    (when mask (put-octets buffer mask))))
+
+(defun image-list-octets (version image-list)
+  "IMAGE-LIST, or none when it is NIL, as a control holds it."
+  (let ((buffer (make-octet-buffer 256)))
+    (put-octet buffer 1)
+    (put-number buffer 4 version)
+    (put-octet buffer (if image-list 0 1))
+    (when image-list (put-image-list buffer image-list))
+    (buffer-octets buffer)))
+
 (defun picture-octets (picture)
   "PICTURE, (:picture ...), as a project holds it."
   (destructuring-bind (&key id type data image-list) (rest picture)
@@ -75,15 +94,7 @@
              (put-number buffer 4 (length data))
              (put-octets buffer data))
             (image-list
-             (destructuring-bind (&key count width height image mask)
-                 (rest image-list)
-               (dolist (field (list #x4C49 #x101 count 4 4 width height))
-                 (put-number buffer 2 field))
-               (put-number buffer 4 #xFFFFFFFF) ; no background
-               (put-number buffer 2 (if mask #x21 #x20)) ; 32 bits, masks
-               (dotimes (i 4) (put-number buffer 2 #xFFFF)) ; no overlays
-               (put-octets buffer image)
-               (when mask (put-octets buffer mask)))))
+             (put-image-list buffer image-list)))
       (buffer-octets buffer))))
 
 ;;; What to write again
@@ -168,8 +179,15 @@ changed."
                   (replace-at start end (new-pictures project archive places)))))
       (map-values (lambda (control start end name type)
                     (when (member name (control-changed control) :test #'string-equal)
-                      (replace-at start end
-                                  (value-octets type (control-value control name)))))
+                      (cond ((consp type)
+                             (replace-at start end
+                                         (image-list-octets
+                                          (second type)
+                                          (images-present-value (image-list-of control)))))
+                            ((string/= name "ImageList")
+                             (replace-at start end
+                                         (value-octets type
+                                                       (control-value control name)))))))
                   places project))
     (if replacements
         (pack-project (replaced archive replacements))

@@ -2092,6 +2092,18 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
   ~dcl-Control-GetProperties~, ~dcl-Control-GetName~,
   ~dcl-Control-GetControlType~, and a ~dcl-Control-Get...~ and a
   ~dcl-Control-Set...~ for each property, as ~dcl-Control-GetCaption~.
+- Text boxes :: all the functions ~dcl-TextBox-...~. A filter of ~dcl-TextBox-SetFilter~
+  takes the place of that of ~FilterStyle~. The user can undo several changes, not only
+  the last one as in Windows.
+- Binary files :: ~dcl-BinFile-Open~, ~dcl-BinFile-Write~, ~dcl-BinFile-Read~,
+  ~dcl-BinFile-Check~ and ~dcl-BinFile-Close~, with the format of OpenDCL. Numbers, strings,
+  ~T~, ~nil~, lists and dotted pairs can be written; *not entity names*. A list of two or
+  three reals is a point, as in a CAD.
+- Image lists :: ~dcl-ImageList-GetCount~, ~dcl-ImageList-GetSize~ and
+  ~dcl-ImageList-SetAt~, for the property ~ImageList~ of grids, list views, tab strips and
+  trees, which can be set to the image list of another control. The images are bitmaps, PNG
+  (not interlaced), GIF and icons, *not JPEG or metafiles*. Light grey (192 192 192) is
+  transparent. A list that has been emptied takes the size of the next image.
 - Combo boxes and list boxes :: all the functions ~dcl-ComboBox-...~ and
   ~dcl-ListBox-...~ of OpenDCL. The form must be active, as in a CAD.
 - Combo boxes with images :: all the functions ~dcl-ImageComboBox-...~.
@@ -2173,6 +2185,37 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
   path*, since clautolisp does not have them. Without them there are only ANSI31, ANSI37
   and SOLID. A pattern that is not found shows nothing, and clautolisp says so; the
   function returns ~T~ all the same, as OpenDCL does.
+- Messages :: ~dcl-MessageBox~, with all its buttons and icons; its language is ignored, and
+  its Help button does nothing. Without a program to show windows, the message is written
+  in the terminal, and the function returns 1 when there is only the button OK, ~nil~
+  otherwise. ~dcl-SuppressMessages~ is for the messages of OpenDCL (~; OpenDCL: ...~),
+  not for the errors of AutoLISP.
+- Questions :: ~dcl-SelectFiles~, ~dcl-SelectFolder~, ~dcl-SelectLineType~ and
+  ~dcl-SelectLineWeight~. When the user cancels they return ~nil~. The third argument of
+  ~dcl-SelectFolder~, the root, is only where the dialog begins when the second one is
+  missing, and the fourth one is ignored. ~dcl-SelectLineType~ has no button to load
+  other linetypes.
+- Later :: ~dcl-DelayedInvoke~ calls a function after some milliseconds: while a modal form
+  is shown, or once clautolisp waits for a line in the REPL, *not while a program runs or
+  a message box is shown*. ~dcl-SendString~ writes on the command line what clautolisp does
+  when it waits for the next line: expressions, and commands whose words are separated by
+  blanks or ends of line. As in a CAD, the last word needs a blank or an end of line
+  after it.
+- The screen :: ~dcl-GetScreenSize~, ~dcl-GetMouseCoords~, ~dcl-GetFocus~,
+  ~dcl-ForceDwgRedraw~, ~dcl-GetOLEColorValue~, ~dcl-GetBlockSize~, and
+  ~dcl-XPixelsToTwips~, ~dcl-YPixelsToTwips~, ~dcl-XTwipsToPixels~ and
+  ~dcl-YTwipsToPixels~, always with 96 pixels in an inch. ~dcl-GetDwgMouseCoords~ and
+  ~dcl-SetCmdBarFocus~ return ~nil~: clautolisp has no window for the drawing nor for
+  the command line.
+- The system :: ~dcl-NavigateToURL~ and ~dcl-ActivateEmail~ open the program the system has for
+  that. ~dcl-DirFiles~ gives the folders too, and ~dcl-GetHardDriveSize~ the *free* space:
+  this is what the code of OpenDCL does. ~dcl-RegisterActiveXCtrl~ returns ~nil~.
+- OpenDCL itself :: ~dcl-Invoke~, ~dcl-UpdateVarNames~, ~dcl-GetVersion~ and
+  ~dcl-GetVersionEx~, which give 10.1 and ~"10.1.2.3"~, the version these functions are
+  those of. clautolisp never looks for a new version: ~dcl-UpdateCheck~ returns ~nil~, and
+  ~dcl-SetAutoUpdateCheck~ ~T~ only when it is to be disabled.
+
+~dcl-InsertBlock~ and ~dcl-AttachXref~ do not exist yet.
 
 What is drawn in a picture box disappears when the box is painted again, unless
 ~dcl-PictureBox-StoreImage~ keeps it: draw in the handler of ~Paint~. While the box
@@ -2188,8 +2231,9 @@ English. Those of plot styles, plotters and paper sizes are empty, and there is 
 again.
 
 Where OpenDCL does not do what its documentation says, clautolisp does what OpenDCL
-does: ~FindStringExact~ ignores the case; ~dcl-ComboBox-GetEditSel~ returns the end
-before the start; ~dcl-ComboBox-ClearEdit~ removes only what is selected in the edit
+does: ~FindStringExact~ ignores the case; ~dcl-ComboBox-GetEditSel~ and
+~dcl-TextBox-GetSel~ return the end before the start; ~dcl-TextBox-LineScroll~ scrolls by a
+number of lines, not to a line; ~dcl-ComboBox-ClearEdit~ removes only what is selected in the edit
 box; ~dcl-ListBox-GetSelectedNths~ returns ~nil~ for a list box where only one item
 can be selected; ~AddString~ returns the number of items less one, even when the
 list is sorted; adding to a list box forgets what was selected;

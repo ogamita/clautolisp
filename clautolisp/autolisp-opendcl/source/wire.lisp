@@ -51,6 +51,7 @@ code the other side gave for refusing a request."))
 (defparameter *wire-requests*
   '((:form-close    :runtime  :id :integer)
     (:call          :runtime  :id :id :string :values)
+    (:ask           :runtime  :string :values)
     (:event         :renderer :id :id :string :values)
     (:cell-items    :renderer :id :id :id :id)
     (:pick          :renderer :keyword :values))
@@ -262,7 +263,11 @@ Without WAIT, NIL as soon as there is nothing left to read."
   "Begin the conversation, from clautolisp's end. Return what the renderer can
 show: a list of types of forms and controls. When it says nothing for LIMIT
 seconds, signal an error of code :SILENT; without LIMIT, wait for ever."
-  (wire-send channel (list :opendcl-hello *opendcl-protocol-version*))
+  (handler-case
+      (wire-send channel (list :opendcl-hello *opendcl-protocol-version*))
+    ;; it may have ended already: what it said before, if anything, is read below
+    (opendcl-wire-error (condition)
+      (unless (eq :closed (opendcl-wire-error-code condition)) (error condition))))
   (when limit
     (loop with end = (+ (get-internal-real-time)
                         (* limit internal-time-units-per-second))

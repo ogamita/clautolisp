@@ -89,6 +89,7 @@ Tree::Tree(QWidget* parent) : QTreeWidget(parent), editTimer_(new QTimer(this)) 
 }
 
 void Tree::setImages(const QVector<QImage>& images) {
+    images_.clear();
     for (const QImage& image : images) images_.append(QPixmap::fromImage(image));
     if (!images.isEmpty()) setIconSize(images.first().size());
 }

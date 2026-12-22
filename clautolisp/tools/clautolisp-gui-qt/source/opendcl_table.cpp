@@ -146,8 +146,18 @@ void ListView::setEditable(bool editable) {
     icons->setEditTriggers(how);
 }
 
+static const int imageRole = Qt::UserRole + 1;
+
 void ListView::setImages(const QVector<QImage>& images) {
     images_ = images;
+    for (int column = 0; column < model->columnCount(); ++column) {
+        if (QStandardItem* header = model->horizontalHeaderItem(column)) {
+            showIcon(header);
+        }
+        for (int row = 0; row < model->rowCount(); ++row) {
+            if (QStandardItem* item = model->item(row, column)) showIcon(item);
+        }
+    }
     if (images.isEmpty()) return;
     for (QAbstractItemView* view :
          {static_cast<QAbstractItemView*>(table),
@@ -157,9 +167,18 @@ void ListView::setImages(const QVector<QImage>& images) {
     table->header()->setIconSize(images.first().size());
 }
 
-QIcon ListView::icon(long long number) const {
-    if (number < 0 || number >= images_.size()) return QIcon();
-    return QIcon(QPixmap::fromImage(images_[static_cast<int>(number)]));
+void ListView::setIcon(QStandardItem* item, long long number) const {
+    item->setData(number, imageRole);
+    showIcon(item);
+}
+
+void ListView::showIcon(QStandardItem* item) const {
+    const QVariant kept = item->data(imageRole);
+    long long number = kept.isValid() ? kept.toLongLong() : -1;
+    item->setIcon(number < 0 || number >= images_.size()
+                      ? QIcon()
+                      : QIcon(QPixmap::fromImage(
+                            images_[static_cast<int>(number)])));
 }
 
 // Only the first column is a label; the others select nothing by themselves.
@@ -202,7 +221,7 @@ void ListView::setRows(const SexpList& rows) {
                 const SexpList& cell =
                     cells[static_cast<size_t>(column)].asList();
                 item->setText(decodeText(cell.at(0)));
-                item->setIcon(icon(cell.at(1).asInt()));
+                setIcon(item, cell.at(1).asInt());
             }
             prepareItem(item, column);
             items.append(item);
@@ -230,7 +249,7 @@ bool ListView::setColumns(const SexpList& columns) {
         // that of the first is always on the left, in Windows
         long long side = i == 0 ? 0 : column.at(1).asInt();
         item->setTextAlignment(sides[qBound(0LL, side, 2LL)] | Qt::AlignVCenter);
-        item->setIcon(icon(column.at(3).asInt()));
+        setIcon(item, column.at(3).asInt());
         model->setHorizontalHeaderItem(i, item);
     }
     prepareItems();

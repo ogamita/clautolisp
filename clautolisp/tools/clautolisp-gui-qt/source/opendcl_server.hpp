@@ -49,6 +49,8 @@ private:
     void answer(long long number, const std::string& request,
                 const SexpList& items);
     void forget(long long fid);
+    // The form and the control with the focus, (FID CID), or nil.
+    Sexp focus() const;
     void reply(long long number, Sexp answer);
     void refuse(long long number, const char* code, const std::string& why);
     void complain(const std::string& why);

@@ -22,6 +22,7 @@
 #include <QPlainTextEdit>
 #include <QTabWidget>
 #include <QTimer>
+#include <QTreeWidget>
 #include <QUrl>
 
 #include <fstream>
@@ -185,6 +186,51 @@ void dragAndDrop(QPointer<QWidget> source, QPoint from, QPointer<QWidget> target
     });
 }
 
+// The action (:answer TITLE WHAT ...) for a dialog that is not a form. Return false
+// when there is none yet.
+bool answerDialog(const SexpList& action) {
+    const QString title = decodeText(action[1]);
+    const Sexp& what = action[2];
+    for (QWidget* window : QApplication::topLevelWidgets()) {
+        auto* dialog = qobject_cast<QDialog*>(window);
+        if (!dialog || !dialog->isVisible() || dialog->windowTitle() != title ||
+            dynamic_cast<FormWindow*>(window)) {
+            continue;
+        }
+        if (what.type() == Sexp::Type::Integer) {
+            auto* list = dialog->findChild<QTreeWidget*>("items");
+            QTreeWidgetItem* item =
+                list ? list->topLevelItem(static_cast<int>(what.asInt())) : nullptr;
+            if (!item) return false;
+            list->scrollToItem(item);
+            clickAt(list->viewport(), list->visualItemRect(item).center());
+            return true;
+        }
+        if (what.type() == Sexp::Type::Keyword) {
+            QWidget* target = dialog->focusWidget() ? dialog->focusWidget() : dialog;
+            press(target, what.asKeyword() == "ENTER" ? Qt::Key_Return
+                                                      : Qt::Key_Escape);
+            return true;
+        }
+        const QString text = decodeText(what);
+        if (action.size() > 3) {
+            auto* name = dialog->findChild<QLineEdit*>("fileNameEdit");
+            if (!name) return false;
+            name->setFocus();
+            name->setText(text);
+            return QMetaObject::invokeMethod(dialog, "accept");
+        }
+        for (auto* button : dialog->findChildren<QAbstractButton*>()) {
+            if (button->text().remove('&') == text && button->isEnabled()) {
+                click(button);
+                return true;
+            }
+        }
+        return false;
+    }
+    return false;
+}
+
 } // namespace
 
 Player::Player(const std::string& file, OpenDclServer& server,
@@ -237,7 +283,7 @@ bool Player::perform(const SexpList& action) {
         "CLICK", "TYPE", "KEY", "TAB", "RESIZE", "CLOSE", "GRAB", "SELECT",
         "DROP", "DOUBLE-CLICK", "RIGHT-CLICK", "DRAG", "PIXELS",
         "CELL", "HEADER", "CHOOSE", "FILE-TYPE", "ITEM", "DAY", "ENTER", "LEAVE",
-        "MOVE", "DRAG-DROP", "DROP-ON"};
+        "MOVE", "DRAG-DROP", "DROP-ON", "ANSWER"};
     const std::string& what = action[0].asKeyword();
     if (what == "QUIT") {
         QApplication::exit(0);
@@ -248,6 +294,7 @@ bool Player::perform(const SexpList& action) {
         return true;
     }
     if (action.size() < 2) return false;
+    if (what == "ANSWER") return action.size() > 2 && answerDialog(action);
     FormWindow* window = server_.windowNamed(decodeText(action[1]));
     if (!window) {
         // a dialog of DCL, by its label, and a tile, by its key
