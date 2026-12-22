@@ -28,6 +28,7 @@
 
 (defpackage #:alfe.protocol.file
   (:use #:cl)
+  (:import-from #:clautolisp.pathname-mapping #:present-file)
   (:import-from #:alfe.error
                 #:backend-protocol-error)
   (:import-from #:alfe.workdir
@@ -255,7 +256,7 @@ bootstrap helper file (autolisp-bootstrap.lsp)."
     (dolist (path (list (protocol-session-stdin-path session)
                         (protocol-session-control-path session)
                         (merge-pathnames "results.txt" protocol-dir)))
-      (when (probe-file path)
+      (when (present-file path)
         (delete-file path)))
     ;; Pre-create the empty output streams so the CAD-side runtime's
     ;; first append doesn't have to race a missing file. The
@@ -278,9 +279,9 @@ back-to-back runs against the same WORKDIR (rare; useful for
 soak-tests)."
   (touch-file (protocol-session-stdout-path session) :truncate t)
   (touch-file (protocol-session-stderr-path session) :truncate t)
-  (when (probe-file (protocol-session-stdin-path session))
+  (when (present-file (protocol-session-stdin-path session))
     (ignore-errors (delete-file (protocol-session-stdin-path session))))
-  (when (probe-file (protocol-session-control-path session))
+  (when (present-file (protocol-session-control-path session))
     (ignore-errors (delete-file (protocol-session-control-path session))))
   (setf (protocol-session-stdout-offset session) 0
         (protocol-session-stderr-offset session) 0)
@@ -797,7 +798,7 @@ writes UTF-16LE — so a hard character reader crashed bootstrap
 (alfe-accoreconsole-encoding.issue). Only DRAIN-CHANNEL reads the offset,
 so switching its basis to bytes is self-consistent."
   (cond
-    ((not (probe-file path)) "")
+    ((not (present-file path)) "")
     (t
      (with-open-file (in path :direction :input
                               :element-type '(unsigned-byte 8))
@@ -940,7 +941,7 @@ slot was found free within the budget."
   (let ((start (universal-time-now))
         (interval-ms *poll-initial-ms*))
     (loop
-      (unless (probe-file path)
+      (unless (present-file path)
         (return t))
       (when (>= (seconds-elapsed-since start) timeout)
         (return nil))
@@ -1062,7 +1063,7 @@ emitted source still parses."
 file. The protocol slots may not exist at emit time; the runtime
 will create them. We prefer TRUENAME for the parent directory to
 canonicalise but accept the merged path otherwise."
-  (or (probe-file path)
+  (or (present-file path)
       (handler-case
           (merge-pathnames (file-namestring path)
                            (truename (make-pathname

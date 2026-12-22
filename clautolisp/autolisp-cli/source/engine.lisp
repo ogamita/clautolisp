@@ -418,6 +418,15 @@ REPLY its acknowledgement."
                                   :type (if reply "go" "sexp"))
                    (uiop:ensure-directory-pathname directory)))
 
+(defun call-until-free (function &key (attempts 100) (interval 0.02))
+  "Call FUNCTION, which opens or renames a file. Windows refuses this for an
+instant when another program, such as a virus scanner, has the file: then try
+again, ATTEMPTS times in all. Return what FUNCTION returns."
+  (loop repeat (1- attempts)
+        do (handler-case (return-from call-until-free (funcall function))
+             (file-error () (sleep interval))))
+  (funcall function))
+
 (defun write-action-boundary (directory index phase &key kind value status)
   "Publish the marker of PHASE of action INDEX: KIND is the action's kind
 (:FILE, :EXPRESSION, :INTERACTIVE, ...), VALUE its rendered value (a string or
@@ -440,22 +449,24 @@ pathname."
                        :status status)
                  out)
           (terpri out))))
-    (rename-file temporary final)
+    (call-until-free (lambda () (rename-file temporary final)))
     final))
 
 (defun read-action-boundary (path)
   "The plist (:INDEX :PHASE :KIND :VALUE :STATUS) of the marker at PATH."
-  (with-open-file (in path :direction :input :external-format :utf-8)
-    (let ((form (with-standard-io-syntax
-                  (let ((*read-eval* nil)
-                        (*package* (find-package "KEYWORD")))
-                    (read in)))))
-      (unless (and (consp form)
-                   (eq (first form) :clautolisp-action-boundary)
-                   (eql (second form) *action-boundaries-format*))
-        (error "~A is not a format-~D action boundary marker"
-               path *action-boundaries-format*))
-      (cddr form))))
+  (let ((form (call-until-free
+               (lambda ()
+                 (with-open-file (in path :direction :input :external-format :utf-8)
+                   (with-standard-io-syntax
+                     (let ((*read-eval* nil)
+                           (*package* (find-package "KEYWORD")))
+                       (read in))))))))
+    (unless (and (consp form)
+                 (eq (first form) :clautolisp-action-boundary)
+                 (eql (second form) *action-boundaries-format*))
+      (error "~A is not a format-~D action boundary marker"
+             path *action-boundaries-format*))
+    (cddr form)))
 
 (defun acknowledge-action-boundary (directory index phase)
   "Let the child waiting at PHASE of action INDEX go on."
@@ -480,7 +491,7 @@ DIRECTORY (T), or DIRECTORY no longer exists (NIL)."
   (let ((reply (action-boundary-pathname directory index phase :reply t))
         (directory (uiop:ensure-directory-pathname directory)))
     (loop
-      (when (probe-file reply)
+      (when (clautolisp.pathname-mapping:present-file reply)
         (return t))
       (unless (uiop:directory-exists-p directory)
         (return nil))

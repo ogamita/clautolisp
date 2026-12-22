@@ -8,6 +8,7 @@
 
 (defpackage #:alfe.backend.cad-common
   (:use #:cl)
+  (:import-from #:clautolisp.pathname-mapping #:present-file)
   (:import-from #:alfe.error
                 #:backend-not-available
                 #:backend-bootstrap-error
@@ -334,7 +335,7 @@ asked for, silently, is worse than stopping
   (let ((value (uiop:getenv name)))
     (when (and value (plusp (length value)))
       (let ((path (if (windows-p) (native-windows-path value) value)))
-        (cond ((probe-file path) path)
+        (cond ((present-file path) path)
               (backend
                (error 'backend-not-available
                       :backend backend
@@ -1266,11 +1267,11 @@ than :BATCH: only a command script has a top level after alfe's session."
 *CAD-SCRIPT-LINES-TIMEOUT* for WORKDIR/script-lines-done.txt -- less if the
 CAD process INFO ends first. Returns :DONE, :ENDED, :TIMEOUT, or NIL when
 there was nothing to wait for."
-  (when (and workdir (probe-file (merge-pathnames "script-lines-pending.txt" workdir)))
+  (when (and workdir (present-file (merge-pathnames "script-lines-pending.txt" workdir)))
     (let ((done (merge-pathnames "script-lines-done.txt" workdir))
           (deadline (+ (get-universal-time) *cad-script-lines-timeout*)))
       (loop
-        (when (probe-file done)
+        (when (present-file done)
           (return :done))
         (when (and info (not launched-pid)
                    (not (ignore-errors (uiop:process-alive-p info))))
@@ -1436,7 +1437,7 @@ answer as (KEY . VALUE) pairs, or NIL when it did not answer within TIMEOUT."
     (when (probe-file result) (ignore-errors (delete-file result)))
     (alfe.protocol.file:write-atomic-file request verb)
     (loop repeat (* 10 timeout)
-          when (probe-file result)
+          when (present-file result)
             do (let ((pairs (loop for line in (uiop:split-string
                                                (alfe.protocol.file:read-file-as-string result)
                                                :separator '(#\Newline #\Return))
@@ -1543,7 +1544,7 @@ NIL (written empty)."
                                   (merge-pathnames "attached-cad-pid.txt" workdir))))
          (hwnd-file (merge-pathnames "cad-hwnd.txt" workdir)))
     (flet ((first-line (path)
-             (and path (probe-file path)
+             (and path (present-file path)
                   (let ((text (string-trim '(#\Space #\Tab #\Return #\Newline)
                                            (alfe.protocol.file:read-file-as-string path))))
                     (and (plusp (length text))
@@ -1713,7 +1714,7 @@ the CAD's READY N once resumed (NIL otherwise)."
 
 (defun %session-status (session-dir)
   (let ((path (%session-protocol-file session-dir "status.txt")))
-    (and (probe-file path)
+    (and (present-file path)
          (let ((lines (remove "" (uiop:split-string
                                   (alfe.protocol.file:read-file-as-string path)
                                   :separator '(#\Newline #\Return))
@@ -1741,7 +1742,7 @@ the CAD's READY N once resumed (NIL otherwise)."
   "The (WORD OUT-START OUT-END ERR-START ERR-END) protocol/results.txt
 records for REQUEST, or NIL."
   (let ((path (%session-protocol-file session-dir "results.txt")))
-    (when (probe-file path)
+    (when (present-file path)
       (dolist (line (uiop:split-string (alfe.protocol.file:read-file-as-string path)
                                        :separator '(#\Newline #\Return)))
         (let ((words (remove "" (uiop:split-string line) :test #'string=)))
@@ -1764,7 +1765,7 @@ records for REQUEST, or NIL."
       ((not (uiop:string-prefix-p alfe.protocol.file:+status-detached-prefix+ status))
        (format *error-output* "~&alfe: the session is not detached (status ~A)~%" status)
        clautolisp.sysexits:+ex-tempfail+)
-      ((probe-file stdin)
+      ((present-file stdin)
        (format *error-output* "~&alfe: a request is already waiting for ALFE-SERVE~%")
        clautolisp.sysexits:+ex-tempfail+)
       (t
@@ -3498,7 +3499,7 @@ HELPER is RUN-OWNED-CAD-HELPER's stand-in for the tests."
       (sleep 0.1))
     (let ((owned (cond (answer (if (equal (key-value answer "owned") "attached")
                                    :attached :created))
-                       ((probe-file identity) :created))))
+                       ((present-file identity) :created))))
       (unless owned
         (error 'backend-protocol-error :backend :cad :phase :shutdown
                :code :owned-cad-close-timeout
@@ -3663,7 +3664,7 @@ the call, the bridge leaves a CAD nobody can name
   "True once the bridge's com-flags.txt says what CreateObject gave: the
 receipt (CREATEDPID=, CREATEDPID.CANDIDATE=) or the flags (CREATED=)."
   (let ((flags (and workdir (merge-pathnames "com-flags.txt" workdir))))
-    (and flags (probe-file flags)
+    (and flags (present-file flags)
          (some (lambda (line)
                  (or (uiop:string-prefix-p "CREATEDPID" line)
                      (uiop:string-prefix-p "CREATED=" line)))
@@ -3696,7 +3697,7 @@ several: CREATEDPID.CANDIDATE=, or no CREATEDSTART=)."
   (let ((flags (and workdir (merge-pathnames "com-flags.txt" workdir)))
         (pids '())
         (start nil))
-    (when (and flags (probe-file flags))
+    (when (and flags (present-file flags))
       (dolist (line (uiop:read-file-lines flags))
         (let ((line (string-trim '(#\Return #\Space #\Tab) line)))
           (cond ((uiop:string-prefix-p "CREATEDPID.CANDIDATE=" line)
@@ -3744,7 +3745,7 @@ receipt's time. Returns T when the identity file exists afterwards."
           (when (eql code 3)
             (log-warn "failed start: the CAD recorded by the COM bridge (pid ~D) has already exited" pid)
             (return-from capture-created-from-receipt nil)))
-        (or (and (probe-file (merge-pathnames "owned-cad-process.json" workdir)) t)
+        (or (and (present-file (merge-pathnames "owned-cad-process.json" workdir)) t)
             (progn
               (log-warn "failed start: the CAD recorded by the COM bridge (pid ~D) could not be captured: ~A"
                         pid
@@ -3766,10 +3767,10 @@ that identity and ends that process, with no grace: the start has failed,
 there is nothing to wait for (alfe-cad-lifecycle-rules, rule 3). Returns the
 helper's outcome, or NIL when no CAD was created or captured."
   (when (and workdir
-             (not (probe-file (merge-pathnames "owned-cad-process.json" workdir)))
-             (probe-file (merge-pathnames "owned-cad-process.ps1" workdir)))
+             (not (present-file (merge-pathnames "owned-cad-process.json" workdir)))
+             (present-file (merge-pathnames "owned-cad-process.ps1" workdir)))
     (ignore-errors (funcall capture workdir)))
-  (when (and workdir (probe-file (merge-pathnames "owned-cad-process.json" workdir)))
+  (when (and workdir (present-file (merge-pathnames "owned-cad-process.json" workdir)))
     (ignore-errors (funcall helper workdir :grace 0 :kill-timeout *cad-kill-wait*))
     (let* ((cleanup (read-key-value-file (merge-pathnames "owned-cad-cleanup.txt" workdir)))
            (outcome (key-value cleanup "outcome")))
@@ -4182,7 +4183,7 @@ crash's, it had to be ended, or the run ended badly (ABNORMAL-P); the batch
 CAD alfe launched (cad-launch.txt) when the run ended badly."
   (let* ((cleanup (read-key-value-file (merge-pathnames "owned-cad-cleanup.txt" workdir)))
          (identity-file (merge-pathnames "owned-cad-process.json" workdir))
-         (identity (and (probe-file identity-file)
+         (identity (and (present-file identity-file)
                         (ignore-errors (uiop:read-file-string identity-file))))
          (launch (read-key-value-file (merge-pathnames "cad-launch.txt" workdir))))
     (flet ((int (text) (and text (ignore-errors (parse-integer text)))))

@@ -1616,7 +1616,7 @@ is :TIMED-OUT."
     (loop
       (let ((marker (clautolisp.autolisp-cli:action-boundary-pathname
                      directory index phase)))
-        (cond ((probe-file marker)
+        (cond ((clautolisp.pathname-mapping:present-file marker)
                (funcall on-boundary
                         (clautolisp.autolisp-cli:read-action-boundary marker))
                (clautolisp.autolisp-cli:acknowledge-action-boundary

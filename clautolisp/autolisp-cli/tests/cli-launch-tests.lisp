@@ -372,6 +372,23 @@ alongside tui/gui/auto; a typo is a usage error (dcl-ncurses-renderer.issue)."
            (is (not (search "#A" (uiop:read-file-string marker)))))
       (uiop:delete-directory-tree directory :validate t :if-does-not-exist :ignore))))
 
+(test action-boundary-files-are-tried-again-when-they-are-busy
+  (flet ((busy (times)
+           (let ((calls 0))
+             (values (handler-case
+                         (clautolisp.autolisp-cli::call-until-free
+                          (lambda ()
+                            (if (<= (incf calls) times)
+                                (error 'file-error :pathname "busy")
+                                :done))
+                          :attempts 3 :interval 0)
+                       (file-error () :busy))
+                     calls))))
+    (is (equal '(:done 1) (multiple-value-list (busy 0))))
+    (is (equal '(:done 3) (multiple-value-list (busy 2))))
+    ;; but not for ever
+    (is (equal '(:busy 3) (multiple-value-list (busy 9))))))
+
 (test action-boundary-report-waits-for-the-reply
   (let ((directory (%fresh-boundary-directory)))
     (unwind-protect
