@@ -1,4 +1,5 @@
 #include "opendcl_form.hpp"
+#include "opendcl_choices.hpp"
 #include "opendcl_lists.hpp"
 #include "opendcl_pictures.hpp"
 
@@ -177,7 +178,8 @@ QStringList FormPane::controlTypes() {
             "OPTION-BUTTON", "TAB-STRIP", "COMBO-BOX", "LIST-BOX", "LIST-VIEW",
             "GRID", "TREE", "IMAGE-COMBO-BOX", "GRAPHIC-BUTTON", "PICTURE-BOX",
             "SPLITTER", "RECTANGLE", "SLIDER", "SCROLL-BAR", "SPIN-BUTTON",
-            "ANGLE-SLIDER", "PROGRESS-BAR", "HYPERLINK"};
+            "ANGLE-SLIDER", "PROGRESS-BAR", "HYPERLINK", "CALENDAR",
+            "OPTION-LIST"};
 }
 
 FormPane::FormPane(long long fid, const OpenDclFormSpec& spec,
@@ -279,13 +281,11 @@ void FormPane::makeWidget(Control& control) {
         });
         control.widget = line;
     } else if (type == "TAB-STRIP") {
-        auto* tabs = new QTabWidget(this);
-        connect(tabs, &QTabWidget::currentChanged, this,
-                [this, self](int index) {
-            if (!quiet_) userEvent(*self, "Changed", {Sexp::makeInt(index)});
-        });
-        control.widget = tabs;
-        if (!tabs_) tabs_ = tabs;
+        makeTabStrip(control);
+    } else if (type == "CALENDAR") {
+        makeCalendar(control);
+    } else if (type == "OPTION-LIST") {
+        makeOptionList(control);
     } else if (type == "COMBO-BOX" || type == "IMAGE-COMBO-BOX") {
         makeComboBox(control);
     } else if (type == "LIST-BOX") {
@@ -325,6 +325,7 @@ void FormPane::makeWidget(Control& control) {
                              "MultipleSelection", "EditLabels", "LabelWrap",
                              "HasLines", "Indent", "SingleClickExpand",
                              "IconXSpacing", "List", "ItemData", "Caption", "Text", "Value", "TabCaptionList",
+                             "ButtonCaptionList", "CurrentSelection",
                              "Font", "ForeColor", "Justification", "ReadOnly",
                              "DropdownHeight", "SelectionStyle", "MultiColumn",
                              "TextLimit", "FilterStyle", "BorderStyle",
@@ -336,6 +337,9 @@ void FormPane::makeWidget(Control& control) {
         if (spec.has(name) || QString(name) == "Font") apply(control, name);
     }
     if (type == "PICTURE-BOX") applyColors(control);    // white if not said
+    if (type == "OPTION-LIST") applyColors(control);    // transparent then
+    if (type == "TAB-STRIP") apply(control, "MinTabWidth");
+    if (type == "CALENDAR") apply(control, "MaxSelectCount");
     if (isValueControl(type)) {
         for (const char* name : {"Orientation", "SmallChange", "LargeChange",
                                  "ShowTicks", "TickFrequency", "SmoothProgress",
@@ -371,7 +375,8 @@ void FormPane::applyColors(Control& control) {
                 control.spec.type == "LIST-BOX" ||
                 control.spec.type == "LIST-VIEW" ||
                 control.spec.type == "GRID" ||
-                control.spec.type == "TREE";
+                control.spec.type == "TREE" ||
+                control.spec.type == "OPTION-LIST";
     if (control.spec.has("ForeColor")) {
         QColor color = control.spec.color("ForeColor", palette);
         if (color.isValid()) {
@@ -387,10 +392,15 @@ void FormPane::applyColors(Control& control) {
         if (color.isValid()) {
             palette.setColor(edit ? QPalette::Base : QPalette::Window, color);
         }
+        else if (control.spec.type == "OPTION-LIST") {
+            palette.setColor(QPalette::Base, Qt::transparent);
+        }
         if (!edit) widget->setAutoFillBackground(color.isValid());
     } else if (control.spec.type == "PICTURE-BOX") {
         palette.setColor(QPalette::Window, Qt::white);
         widget->setAutoFillBackground(true);
+    } else if (control.spec.type == "OPTION-LIST") {
+        palette.setColor(QPalette::Base, Qt::transparent);
     }
     widget->setPalette(palette);
 }
@@ -406,21 +416,6 @@ void FormPane::applyToolTip(Control& control) {
         ? QString() : "<b>" + title.toHtmlEscaped() + "</b><br>";
     html += main.toHtmlEscaped().replace("\n", "<br>");
     control.widget->setToolTip("<html>" + html + "</html>");
-}
-
-void FormPane::applyTabs(Control& control) {
-    auto* tabs = static_cast<QTabWidget*>(control.widget);
-    QStringList captions = control.spec.texts("TabCaptionList");
-    for (int i = 0; i < captions.size(); ++i) {
-        if (i < tabs->count()) {
-            tabs->setTabText(i, captions[i]);
-        } else {
-            auto* page = new QWidget;
-            auto* layout = new QHBoxLayout(page);
-            layout->setContentsMargins(0, 0, 0, 0);
-            tabs->addTab(page, captions[i]);
-        }
-    }
 }
 
 // Give the widget of CONTROL the value the property NAME has now.
@@ -445,6 +440,13 @@ void FormPane::apply(Control& control, const QString& name) {
         applyPicture(control, key);
     } else if (isValueControl(type)) {
         applyValueControl(control, key);
+    } else if (type == "TAB-STRIP") {
+        applyTabs(control, key);
+    } else if (type == "OPTION-LIST") {
+        applyOptionList(control, key);
+    } else if (type == "CALENDAR" && key == "maxselectcount") {
+        static_cast<Calendar*>(widget)->setSeveral(
+            spec.integer("MaxSelectCount", 1) > 1);
     }
     if (key == "visible") {
         widget->setVisible(spec.flag("Visible", true));
@@ -552,8 +554,6 @@ void FormPane::apply(Control& control, const QString& name) {
             widget->setFocusPolicy(spec.flag("IsTabStop", true)
                                        ? Qt::StrongFocus : Qt::ClickFocus);
         }
-    } else if (key == "tabcaptionlist") {
-        applyTabs(control);
     } else if (key.startsWith("font")) {
         applyFont(control);
     } else if (key == "forecolor" || key == "backcolor") {
@@ -574,10 +574,7 @@ void FormPane::addPage(FormPane* page) {
     quiet_ = true;
     int index = qMax(0, page->spec().tabIndex);
     while (tabs_->count() <= index) {
-        auto* holder = new QWidget;
-        auto* layout = new QHBoxLayout(holder);
-        layout->setContentsMargins(0, 0, 0, 0);
-        tabs_->addTab(holder, QString());
+        addTab(tabs_, QString());
     }
     tabs_->widget(index)->layout()->addWidget(page);
     quiet_ = false;
@@ -867,12 +864,16 @@ bool FormPane::eventFilter(QObject* object, QEvent* event) {
                 focusNextChild();
                 return true;
             }
-            if (type == "LIST-BOX" &&
+            if (type == "OPTION-LIST" && control->spec.flag("ReturnAsTab")) {
+                focusNextChild();
+                return true;
+            }
+            if ((type == "LIST-BOX" || type == "OPTION-LIST") &&
                 !control->spec.eventName("DblClicked").isEmpty()) {
                 userEvent(*control, "DblClicked");
                 return true;
             }
-            if (type == "LIST-BOX" || combo) {
+            if (type == "LIST-BOX" || type == "OPTION-LIST" || combo) {
                 // Enter is for the form, whatever Qt would do with it here
                 event->ignore();
                 return true;

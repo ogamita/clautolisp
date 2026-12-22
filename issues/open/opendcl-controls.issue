@@ -22,13 +22,14 @@ each property has a getter and a setter, `dcl-Control-GetText`,
 guess; see opendcl-runtime-core.issue for the source. `dcl-Project-Import`, which
 takes a project in base 64 (what a `.odcl.lsp` file holds), is to be done here too.
 
-State (2026-12-22, clautolisp 2.6.50)
+State (2026-12-22, clautolisp 2.6.51)
 -------------------------------------
 
 Shown by `clautolisp-gui-qt`: label, text button, text box, check box, option
 button, frame, tab strip, combo box, list box, image combo box, graphic button,
 picture box, splitter, rectangle, list view, grid, tree, slider,
-scroll bar, spin button, angle slider, progress bar, hyperlink. The others are a box with the name of their type.
+scroll bar, spin button, angle slider, progress bar, hyperlink, calendar, option list.
+The others are a box with the name of their type.
 
 What remains
 ------------
@@ -37,7 +38,7 @@ The controls, by how often the 189 upstream sample projects use them:
 
 | control          | uses | functions (class)   |
 |------------------+------+---------------------|
-| hatch, option list, block view, calendar, slide view, html, dwg preview, dwg list, block list, animation | 7 to 35 each | mostly their own |
+| hatch, block view, slide view, html, dwg preview, dwg list, block list, animation | 7 to 35 each | mostly their own |
 
 Combo boxes and list boxes are done (2.6.44, `source/list-controls.lisp` and
 `opendcl_lists.cpp`), those that show things of the CAD too (2.6.45,
@@ -84,6 +85,14 @@ The controls with a value and hyperlinks are done (2.6.50, `source/values.lisp`,
 `opendcl_values.cpp`). Not measured: how fast a spin button goes when it is held down
 (1, then 5 after 2 seconds, 20 after 5), the look of the blocks of a progress bar.
 
+Calendars, option lists and the functions of tab strips are done (2.6.51,
+`source/choices.lisp`, `opendcl_choices.cpp`). Left: MultiRow and TabStyle of tab strips.
+OpenDCL's code never asks Windows for GetDayState, so this event is not sent, although it
+is documented. From what is known of the Windows control and not measured: the limit of 7
+days (OpenDCL does not give MaxSelectCount to Windows), what is selected once the user has
+changed the month, the first and last day that are visible. OpenDCL seems to call the
+handler of Changed when the form opens: not imitated.
+
 For each control:
 
   - its widget in `opendcl_form.cpp` (`makeWidget`, `apply`), its events, and its
@@ -103,7 +112,6 @@ Also:
     the events KeyDown, KeyUp and those of the mouse, drag and drop;
   - EventInvoke: 1 asks for the handler to be called once the CAD is ready for
     commands; clautolisp calls all of them when it gets the event;
-  - tab strips: `dcl-TabStrip-*`, images, SelChanging;
   - `dcl-Project-Import`.
 
 Several merge requests, one for each cluster.

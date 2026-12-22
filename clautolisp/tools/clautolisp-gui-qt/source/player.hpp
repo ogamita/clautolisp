@@ -21,6 +21,8 @@
 //   (:item FORM CONTROL "text")    click on this item of a tree; with a fourth
 //                                  argument, :button, :double or :right, on its
 //                                  button, twice, or with the other button
+//   (:day FORM CONTROL (YEAR MONTH DAY))  click on a day of a calendar; with a
+//                                  fourth argument, t, press Shift too
 //   (:choose FORM CONTROL "file")  in the dialog a cell of a grid has opened
 //   (:resize FORM WIDTH HEIGHT)
 //   (:close FORM)                  close its window as the window manager does

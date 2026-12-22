@@ -146,7 +146,19 @@ private:
     void applyFont(Control& control);
     void applyColors(Control& control);
     void applyToolTip(Control& control);
-    void applyTabs(Control& control);
+    void makeTabStrip(Control& control);
+    void applyTabs(Control& control, const QString& key);
+    Sexp callTabStrip(Control& control, const QString& name,
+                      const SexpList& arguments);
+    static void addTab(QTabWidget* tabs, const QString& caption);
+    void focusPage(int index);
+    void makeCalendar(Control& control);
+    Sexp callCalendar(Control& control, const QString& name,
+                      const SexpList& arguments);
+    void makeOptionList(Control& control);
+    void applyOptionList(Control& control, const QString& key);
+    Sexp callOptionList(Control& control, const QString& name,
+                        const SexpList& arguments);
     void makeComboBox(Control& control);
     void makeListBox(Control& control);
     void applyList(Control& control, const QString& key);

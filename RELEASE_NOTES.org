@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.50 / alfe 2.6.50 /
-read-autolisp 2.6.50). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.51 / alfe 2.6.51 /
+read-autolisp 2.6.51). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -566,6 +566,9 @@ that the user resizes with its form is no longer lost.
 functions of grids and list views, such as =dcl-Grid-GetItemText=, work.
 2.6.50: OpenDCL sliders, scroll bars, spin buttons, angle sliders, progress bars and
 hyperlinks are shown; =dcl-ProgressBar-Reset=.
+2.6.51: OpenDCL calendars and option lists are shown; tabs have their images and tooltips
+and call =SelChanging=; all the =dcl-Calendar-...=, =dcl-OptionList-...= and
+=dcl-TabStrip-...= functions.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
