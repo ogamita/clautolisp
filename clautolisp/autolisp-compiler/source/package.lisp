@@ -30,7 +30,9 @@
                 #:push-dynamic-frame
                 #:pop-dynamic-frame
                 #:check-repeat-count
-                #:check-foreach-sequence
+                #:foreach-initial-result
+                #:check-foreach-tail
+                #:do-foreach-elements
                 #:eval-lambda-form
                 #:lambda-source-site
                 #:eval-let-form

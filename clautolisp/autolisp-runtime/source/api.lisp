@@ -5580,20 +5580,44 @@ interpreter and for compiled code."
      count))
   (max 0 count))
 
-(defun check-foreach-sequence (sequence)
-  "Signal unless SEQUENCE is a list FOREACH can walk; return it.
-A dotted list -- (foreach x '(1 . 2) x) -- used to pass, and the walk then
-leaked the host Lisp's type error (catalogue case 196): an AutoLISP error
-under every dialect for now, as on AutoCAD 2022 (deferred-error-catalogue-
-lists; BricsCAD's 1 waits for the section 7 rules)."
-  (unless (loop for tail = sequence then (cdr tail)
-                when (null tail) return t
-                unless (consp tail) return nil)
-    (signal-autolisp-runtime-error
-     :invalid-foreach-sequence
-     "FOREACH list argument must evaluate to a proper list, got ~S."
-     sequence))
-  sequence)
+;;; What FOREACH does with something that is not a proper list, measured on
+;;; AutoCAD 2022 and BricsCAD V25 / V27 (probe-catalogue-gaps-5.lsp,
+;;; 2026-12-23; catalogue cases 195, 196). A dotted list: both evaluate the
+;;; body for every cons, then AutoCAD signals on the tail and BricsCAD drops
+;;; it. An atom: AutoCAD signals; BricsCAD evaluates no body and answers the
+;;; atom. The other dialects do as AutoCAD.
+
+(defun signal-foreach-sequence-error (sequence)
+  (signal-autolisp-runtime-error
+   :invalid-foreach-sequence
+   "FOREACH list argument must evaluate to a proper list, got ~S."
+   sequence))
+
+(defun foreach-initial-result (sequence)
+  "The value of a FOREACH over SEQUENCE whose body never ran: NIL for a list;
+for another atom, the atom itself under BricsCAD and an error elsewhere."
+  (cond ((listp sequence) nil)
+        ((eq :bricscad (%current-dialect-product)) sequence)
+        (t (signal-foreach-sequence-error sequence))))
+
+(defun check-foreach-tail (tail sequence)
+  "Called with the TAIL left after the conses of SEQUENCE were walked: signal
+when it is not NIL, but under BricsCAD."
+  (when (and tail
+             (consp sequence)
+             (not (eq :bricscad (%current-dialect-product))))
+    (signal-foreach-sequence-error sequence)))
+
+(defmacro do-foreach-elements ((element sequence) &body body)
+  "Evaluate BODY with ELEMENT bound to each element of SEQUENCE (a variable),
+as FOREACH walks it. The interpreter and the compiled code share it."
+  (let ((tail (gensym "TAIL")))
+    `(let ((,tail ,sequence))
+       (loop while (consp ,tail)
+             do (let ((,element (car ,tail)))
+                  ,@body)
+                (setf ,tail (cdr ,tail)))
+       (check-foreach-tail ,tail ,sequence))))
 
 (defun bind-foreach-variable (name element context)
   "Give NAME the value ELEMENT for one FOREACH iteration: a BINDING in the
@@ -5693,19 +5717,18 @@ everywhere else, warning under bricscad and strict."
      "FOREACH expects at least a binding name and a list argument, got ~D arguments."
      (length arguments)))
   (let ((name (first arguments))
-        (body (cddr arguments))
-        (result nil))
+        (body (cddr arguments)))
     (unless (typep name 'autolisp-symbol)
       (signal-autolisp-runtime-error
        :invalid-foreach-binding
        "FOREACH binding name must be an AutoLISP symbol, got ~S."
        name))
-    (let ((sequence (check-foreach-sequence
-                     (autolisp-eval (second arguments) context))))
+    (let* ((sequence (autolisp-eval (second arguments) context))
+           (result (foreach-initial-result sequence)))
       (unwind-protect
            (progn
              (push-dynamic-frame context)
-             (dolist (element sequence)
+             (do-foreach-elements (element sequence)
                (bind-foreach-variable name element context)
                (when body
                  (setf result (autolisp-eval-progn body context)))))

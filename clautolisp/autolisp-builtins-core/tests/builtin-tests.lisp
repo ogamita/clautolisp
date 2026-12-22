@@ -660,7 +660,8 @@
                (call-autolisp-function subst-fn 'qq 'b '(a b (c d) b))))
     (is (equal '(a b (qq rr) b)
                (call-autolisp-function subst-fn '(qq rr) '(c d) '(a b (c d) b))))
-    (is (eq bar (call-autolisp-function subst-fn bar foo-1 foo-1)))
+    ;; an atom is no list to replace in: kept as it is
+    (is (eq foo-1 (call-autolisp-function subst-fn bar foo-1 foo-1)))
     (let ((result (call-autolisp-function subst-fn string-new string-old-2
                                           (list string-old-1 1))))
       (is (typep (first result) 'autolisp-string))

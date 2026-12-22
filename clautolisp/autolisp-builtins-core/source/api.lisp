@@ -1352,12 +1352,11 @@ when no debug session is active (the hook declines)."
         (arguments (cond
                      ((null argument-list) '())
                      ((proper-list-p argument-list) argument-list)
-                     ;; A dotted argument list -- (apply '+ '(1 . 2)) --
-                     ;; used to reach CL's APPLY and leak its VALUES-LIST
-                     ;; message (catalogue case 172): an AutoLISP error, as
-                     ;; on AutoCAD 2022, under every dialect for now
-                     ;; (deferred-error-catalogue-lists; BricsCAD's 1 waits
-                     ;; for the section 7 rules).
+                     ;; A dotted argument list, (apply '+ '(1 . 2)): BricsCAD
+                     ;; drops the tail, AutoCAD 2022 signals (catalogue case
+                     ;; 172).
+                     ((and (consp argument-list) (%bricscad-product-p))
+                      (%list-of-conses argument-list))
                      (t
                       (signal-builtin-argument-error
                        :invalid-list-argument
@@ -1619,6 +1618,23 @@ when no debug session is active (the hook declines)."
     do (setf object (cdr object))
     finally (return (null object))))
 
+(defun %list-of-conses (object)
+  "The elements of the list OBJECT without the tail of a dotted one."
+  (loop while (consp object) collect (pop object)))
+
+(defun %truncated-index (object)
+  "OBJECT, a real, as BricsCAD takes it where an integer is due by CHR, NTH,
+SUBSTR, BOOLE, LSH, VL-STRING-ELT, the starts of the VL-STRING- searches, the
+modes and precisions of the unit functions: truncated to the integer. Any other object, and any other dialect: OBJECT itself -- AutoCAD
+refuses a real. ITOA, LOGAND, ~, GCD, VL-LIST->STRING refuse it on BricsCAD
+too (V25 / V27, probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23)."
+  (if (and (typep object 'double-float)
+           (%bricscad-product-p)
+           (not (%nan-p object))
+           (< (abs object) 1d18))
+      (values (truncate object))
+      object))
+
 (defun require-proper-list (object operator-name)
   (unless (proper-list-p object)
     (signal-builtin-argument-error
@@ -1652,22 +1668,30 @@ when no debug session is active (the hook declines)."
      (eql left right))))
 
 (defun builtin-append (&rest lists)
-  (if (null lists)
-      nil
-      (progn
-        (dolist (list (butlast lists))
-          (require-proper-list list "APPEND"))
-        ;; The last argument is a list too: (append '(1) 2) is an error on
-        ;; AutoCAD 2022 and BricsCAD V25 / V26 (catalogue case 159), not
-        ;; CL's dotted (1 . 2) -- deferred-error-catalogue-lists.
-        (let ((last-list (car (last lists))))
-          (unless (listp last-list)
-            (signal-builtin-argument-error
-             :invalid-list-argument
-             "APPEND"
-             "APPEND expects a list, got ~A."
-             (autolisp-string-value (builtin-vl-prin1-to-string last-list)))))
-        (apply #'append lists))))
+  ;; Measured on AutoCAD 2022 and BricsCAD V25 / V27 (catalogue cases 158-160,
+  ;; probe-catalogue-gaps-5.lsp): an argument that is no list is an error, the
+  ;; last one too. A dotted list is an error on AutoCAD wherever it stands;
+  ;; BricsCAD drops its tail but in the last place, (append '(1 . 2) '(3 . 4))
+  ;; being (1 3 . 4), and answers the first of two when the second is nil:
+  ;; (append '(1 . 2) nil) is (1 . 2), (append nil '(1 . 2) nil) (1).
+  ;; The other dialects accept a dotted list in the last place.
+  (dolist (list lists)
+    (unless (listp list)
+      (signal-builtin-argument-error
+       :invalid-list-argument
+       "APPEND"
+       "APPEND expects a list, got ~A."
+       (autolisp-string-value (builtin-vl-prin1-to-string list)))))
+  (case (%vendor-product)
+    (:bricscad
+     (if (and (= 2 (length lists)) (null (second lists)))
+         (first lists)
+         (apply #'append (append (mapcar #'%list-of-conses (butlast lists))
+                                 (last lists)))))
+    (t
+     (dolist (list (if (%autocad-dialect-p) lists (butlast lists)))
+       (require-proper-list list "APPEND"))
+     (apply #'append lists))))
 
 (defun builtin-assoc (key alist)
   (require-proper-list alist "ASSOC")
@@ -1686,21 +1710,40 @@ when no debug session is active (the hook declines)."
   (length object))
 
 (defun builtin-nth (index object)
-  (unless (typep index '(integer 0 2147483647))
-    (signal-builtin-argument-error
-     :invalid-index-argument
-     "NTH"
-     "NTH expects a non-negative AutoLISP integer index, got ~S."
-     index))
-  (require-proper-list object "NTH")
-  (nth index object))
+  ;; Both products walk the conses up to INDEX and no further, so a dotted
+  ;; tail beyond it does not matter: (nth 0 '(1 . 2)) is 1. NIL has no element
+  ;; at all: (nth 0 nil) is an error, where (nth 5 '(1 2)) is nil (AutoCAD
+  ;; 2022, BricsCAD V25 / V27; catalogue cases 147, 149, 192,
+  ;; probe-catalogue-gaps-5.lsp).
+  (let ((position (%truncated-index index)))
+    (unless (typep position '(integer 0 2147483647))
+      (signal-builtin-argument-error
+       :invalid-index-argument
+       "NTH"
+       "NTH expects a non-negative AutoLISP integer index, got ~S."
+       index))
+    (unless (consp object)
+      (signal-builtin-argument-error
+       :invalid-list-argument
+       "NTH"
+       "NTH expects a list of one element or more, got ~S."
+       object))
+    (let ((tail object))
+      (loop repeat position
+            while (consp tail)
+            do (setf tail (cdr tail)))
+      (cond ((consp tail) (car tail))
+            ((null tail) nil)
+            (t (require-proper-list object "NTH"))))))
 
 (defun builtin-reverse (object)
   (require-proper-list object "REVERSE")
   (reverse object))
 
 (defun builtin-last (object)
-  (require-proper-list object "LAST")
+  ;; (last '(1 . 2)) is 1 on BricsCAD, an error on AutoCAD (catalogue case 152).
+  (unless (and (consp object) (%bricscad-product-p))
+    (require-proper-list object "LAST"))
   (if (null object)
       nil
       (loop
@@ -1717,18 +1760,31 @@ when no debug session is active (the hook declines)."
        (setf object (cdr object))
     finally (return nil)))
 
-(defun subst-tree (new old expr)
-  (cond
-    ((autolisp-value= expr old)
-     new)
-    ((consp expr)
-     (cons (subst-tree new old (car expr))
-           (subst-tree new old (cdr expr))))
-    (t
-     expr)))
-
-(defun builtin-subst (new old expr)
-  (subst-tree new old expr))
+(defun builtin-subst (new old list)
+  ;; The elements of LIST only, not those of its sublists, and no tail: on
+  ;; AutoCAD 2022 and BricsCAD V25 / V27 (subst 1 2 '(2 (2) 3)) is (1 (2) 3)
+  ;; and (subst 1 '(2) '(1 2)) is (1 2) (probe-catalogue-gaps-5.lsp,
+  ;; 2026-12-23); this used to walk the whole tree. An atom, or the tail of a
+  ;; dotted list, is an error on AutoCAD; BricsCAD answers the atom (catalogue
+  ;; case 180) and drops the tail. The other dialects keep both as they are.
+  (let ((product (%vendor-product)))
+    (labels ((tail-value (tail)
+               (cond ((null tail) nil)
+                     ((eq product :autocad)
+                      (signal-builtin-argument-error
+                       :invalid-list-argument
+                       "SUBST"
+                       "SUBST expects a proper list, got ~S."
+                       list))
+                     ((and (eq product :bricscad) (consp list)) nil)
+                     (t tail))))
+      (let ((elements (loop with tail = list
+                            while (consp tail)
+                            collect (let ((element (pop tail)))
+                                      (if (autolisp-value= element old) new element))
+                              into result
+                            finally (return (cons (tail-value tail) result)))))
+        (append (rest elements) (first elements))))))
 
 (defun builtin-vl-consp (object)
   (if (consp object)
@@ -2508,12 +2564,18 @@ result has (OPERATOR applied to the rational OPERANDS), as the products answer:
       (clautolisp.autolisp-reader:autolisp-nan))))
 
 (defun builtin-+ (&rest arguments)
+  (when (and arguments (null (rest arguments))
+             (%unchecked-only-argument-p (first arguments)))
+    (return-from builtin-+ (first arguments)))
   (dolist (argument arguments)
     (require-number argument "+"))
   (arithmetic-result (%overflow-to-infinity (lambda () (apply #'+ arguments))
                                             #'+ arguments)))
 
 (defun builtin-* (&rest arguments)
+  (when (and arguments (null (rest arguments))
+             (%unchecked-only-argument-p (first arguments)))
+    (return-from builtin-* (first arguments)))
   (dolist (argument arguments)
     (require-number argument "*"))
   ;; (*) is 0, not 1: Autodesk documents it, BricsCAD V27 answers it
@@ -2524,6 +2586,12 @@ result has (OPERATOR applied to the rational OPERANDS), as the products answer:
       (arithmetic-result (%overflow-to-infinity (lambda () (apply #'* arguments))
                                                 #'* arguments)
                          :wrap)))
+
+;;; BricsCAD answers the only argument of +, *, /, MAX and MIN as it is, whatever
+;;; its type -- (max "a") is "a", (+ nil) nil; - checks it. AutoCAD 2022 checks
+;;; it everywhere (probe-catalogue-gaps-6.lsp, 2026-12-23).
+(defun %unchecked-only-argument-p (object)
+  (and (not (numberp object)) (%bricscad-product-p)))
 
 ;;; (-), (/), (max) and (min) with no argument are 0, and (/ x) is x -- not
 ;;; its reciprocal -- on AutoCAD 2022 and BricsCAD V25 / V26 / V27
@@ -2561,6 +2629,8 @@ result has (OPERATOR applied to the rational OPERANDS), as the products answer:
   ;; argument promotes the entire chain to real division.
   (unless first-number-p
     (return-from builtin-/ 0))
+  (when (and (null more-numbers) (%unchecked-only-argument-p first-number))
+    (return-from builtin-/ first-number))
   (require-number first-number "/")
   (dolist (argument more-numbers)
     (require-number argument "/"))
@@ -2596,6 +2666,8 @@ result has (OPERATOR applied to the rational OPERANDS), as the products answer:
 (defun builtin-max (&optional (first-number nil first-number-p) &rest more-numbers)
   (unless first-number-p
     (return-from builtin-max 0))
+  (when (and (null more-numbers) (%unchecked-only-argument-p first-number))
+    (return-from builtin-max first-number))
   (require-number first-number "MAX")
   (dolist (argument more-numbers)
     (require-number argument "MAX"))
@@ -2616,6 +2688,8 @@ false whenever either is a NaN. (max nan 1) is 1, (max 1 nan) the NaN."
 (defun builtin-min (&optional (first-number nil first-number-p) &rest more-numbers)
   (unless first-number-p
     (return-from builtin-min 0))
+  (when (and (null more-numbers) (%unchecked-only-argument-p first-number))
+    (return-from builtin-min first-number))
   (require-number first-number "MIN")
   (dolist (argument more-numbers)
     (require-number argument "MIN"))
@@ -2728,6 +2802,8 @@ dividend becomes 2^63, which converts to INT64_MIN."
   (arithmetic-result (apply #'logior first-integer more-integers)))
 
 (defun builtin-lsh (integer count)
+  (setf integer (%truncated-index integer)
+        count (%truncated-index count))
   (require-int32 integer "LSH")
   (require-int32 count "LSH")
   (if (or (= 64 (%integer-bits)) (%int32-overflow-wraps-p))
@@ -2770,7 +2846,8 @@ dividend becomes 2^63, which converts to INT64_MIN."
 
 (defun builtin-substr (string start &optional length)
   (let* ((value (autolisp-string-value (require-string string "SUBSTR")))
-         (start-value (require-int32 start "SUBSTR")))
+         (length (%truncated-index length))
+         (start-value (require-int32 (%truncated-index start) "SUBSTR")))
     (when (<= start-value 0)
       (signal-builtin-argument-error
        :invalid-substr-start
@@ -2832,20 +2909,44 @@ dividend becomes 2^63, which converts to INT64_MIN."
                 (require-string source-string "VL-STRING-RIGHT-TRIM"))))
     (make-autolisp-string (string-right-trim chars value))))
 
+(defun %string-or-symbol-name (object operator-name)
+  "The text of OBJECT, a string -- or, under AutoCAD, a symbol, taken by its
+name: (vl-string-search 'b \"ABC\") is 1 there and an error on BricsCAD."
+  (if (and (typep object 'autolisp-symbol) (%autocad-dialect-p))
+      (autolisp-symbol-name object)
+      (autolisp-string-value (require-string object operator-name))))
+
+(defun %checked-string-start (start string operator-name)
+  "The optional START of a search in STRING (a Lisp string), 0 when omitted. A
+negative one is an error; one beyond the end of STRING is an error on AutoCAD
+only (catalogue cases 109, 110, probe-catalogue-gaps-5.lsp)."
+  (let ((position (if start
+                      (require-int32 (%truncated-index start) operator-name)
+                      0)))
+    (when (minusp position)
+      (signal-builtin-argument-error
+       :invalid-string-position
+       operator-name
+       "~A start must be non-negative, got ~S."
+       operator-name start))
+    (when (and (> position (length string)) (%autocad-dialect-p))
+      (signal-builtin-argument-error
+       :invalid-string-position
+       operator-name
+       "bad argument value: string position out of range ~D"
+       position))
+    position))
+
 (defun builtin-vl-string-search (pattern source &optional start)
   ;; (vl-string-search PATTERN STRING [START])
   ;; Returns the 0-based index of the first occurrence of PATTERN in
   ;; STRING at or after START (default 0), or nil if not found.
-  (let ((p (autolisp-string-value (require-string pattern "VL-STRING-SEARCH")))
-        (s (autolisp-string-value (require-string source "VL-STRING-SEARCH")))
-        (s0 (if start (require-int32 start "VL-STRING-SEARCH") 0)))
-    (when (minusp s0)
-      (signal-builtin-argument-error
-       :invalid-string-position
-       "VL-STRING-SEARCH"
-       "VL-STRING-SEARCH start must be non-negative, got ~S."
-       start))
-    (search p s :start2 (min s0 (length s)))))
+  (let* ((p (%string-or-symbol-name pattern "VL-STRING-SEARCH"))
+         (s (%string-or-symbol-name source "VL-STRING-SEARCH"))
+         (s0 (%checked-string-start start s "VL-STRING-SEARCH")))
+    (if (and (zerop (length p)) (%bricscad-product-p))
+        s0          ; (vl-string-search "" "abc" 4) is 4
+        (search p s :start2 (min s0 (length s))))))
 
 (defun builtin-vl-string-position (char-code source &optional start from-right)
   ;; (vl-string-position CODE STRING [START [FROM-END]])
@@ -2860,13 +2961,7 @@ dividend becomes 2^63, which converts to INT64_MIN."
        "VL-STRING-POSITION"
        "VL-STRING-POSITION code does not designate a character: ~S."
        char-code))
-    (let ((s0 (if start (require-int32 start "VL-STRING-POSITION") 0)))
-      (when (minusp s0)
-        (signal-builtin-argument-error
-         :invalid-string-position
-         "VL-STRING-POSITION"
-         "VL-STRING-POSITION start must be non-negative, got ~S."
-         start))
+    (let ((s0 (%checked-string-start start s "VL-STRING-POSITION")))
       (if from-right
           (position target s :from-end t :start (min s0 (length s)))
           (position target s :start (min s0 (length s)))))))
@@ -2915,12 +3010,15 @@ dividend becomes 2^63, which converts to INT64_MIN."
   ;; (vl-string-subst NEW OLD STRING [START])
   ;; Replace the FIRST occurrence of OLD with NEW. If OLD does not
   ;; occur, return STRING unchanged.
-  (let ((new (autolisp-string-value (require-string new-string "VL-STRING-SUBST")))
-        (old (autolisp-string-value (require-string old-string "VL-STRING-SUBST")))
-        (s (autolisp-string-value (require-string source "VL-STRING-SUBST"))))
-    (let* ((s0 (if start (require-int32 start "VL-STRING-SUBST") 0))
-           (clamped-start (max 0 (min s0 (length s))))
-           (hit (search old s :start2 clamped-start)))
+  ;; BricsCAD looks at NEW only when there is something to replace:
+  ;; (vl-string-subst nil "a" "b") is "b" there (catalogue case 111).
+  (unless (%bricscad-product-p)
+    (%string-or-symbol-name new-string "VL-STRING-SUBST"))
+  (let* ((old (%string-or-symbol-name old-string "VL-STRING-SUBST"))
+         (s (%string-or-symbol-name source "VL-STRING-SUBST"))
+         (s0 (%checked-string-start start s "VL-STRING-SUBST")))
+    (let* ((hit (search old s :start2 (min s0 (length s))))
+           (new (and hit (%string-or-symbol-name new-string "VL-STRING-SUBST"))))
       (if hit
           (make-autolisp-string
            (concatenate 'string
@@ -2940,7 +3038,7 @@ dividend becomes 2^63, which converts to INT64_MIN."
 (defun builtin-vl-string-elt (string index)
   ;; (vl-string-elt STR I) -> character code at 0-based index.
   (let ((s (autolisp-string-value (require-string string "VL-STRING-ELT")))
-        (i (require-int32 index "VL-STRING-ELT")))
+        (i (require-int32 (%truncated-index index) "VL-STRING-ELT")))
     (when (or (minusp i) (>= i (length s)))
       (signal-builtin-argument-error
        :invalid-string-index
@@ -3100,6 +3198,8 @@ Unicode code when it has no best fit (ж stays 1078)."
   ;; - a negative code: AutoCAD's MBCS engine (LISPSYS 0) keeps its byte,
   ;;   (chr -1) is code 255; BricsCAD Windows its low 16 bits, U+FFFF.
   ;;   Elsewhere (AutoCAD at LISPSYS 1, macOS) not measured: an error.
+  ;; (chr 65.5) is "A" on BricsCAD, an error on AutoCAD (catalogue case 104).
+  (setf code (%truncated-index code))
   (when (eql code 0)
     (return-from builtin-chr (make-autolisp-string "")))
   (when (and (integerp code) (minusp code))
@@ -5702,30 +5802,36 @@ sr-probe.lsp section A, 2026-12-14)."
     (require-int32 argument "LOGXOR"))
   (arithmetic-result (apply #'logxor 0 arguments)))
 
-(defun builtin-boole (op &rest arguments)
-  ;; (boole OP I1 I2 ...) — generic bitwise reducer; OP is an
-  ;; integer 0..15 selecting one of the 16 binary boolean functions
-  ;; per the documented truth-table layout (AND=1, IOR=7, XOR=6,
-  ;; etc.). Most user code uses LOGAND / LOGIOR / LOGXOR directly;
-  ;; we map the common selectors and signal :unsupported-boole-op
-  ;; for the rest.
-  (let ((selector (require-int32 op "BOOLE")))
-    (dolist (argument arguments)
-      (require-int32 argument "BOOLE"))
+;; (boole OP I1 I2 ...) -- OP is the truth table of a function of two bits:
+;; its bit 0 is the result for 1 1 (AND = 1), bit 1 for 1 0, bit 2 for 0 1,
+;; bit 3 for 0 0 (NOR = 8); 6 is XOR, 7 IOR. More integers: from left to right.
+(defun %boole-of-two (selector a b)
+  (logior (if (logbitp 0 selector) (logand a b) 0)
+          (if (logbitp 1 selector) (logandc2 a b) 0)
+          (if (logbitp 2 selector) (logandc1 a b) 0)
+          (if (logbitp 3 selector) (lognor a b) 0)))
+
+(defun builtin-boole (op integer &rest more-integers)
+  ;; One integer is the value itself, but 0 under BricsCAD for the operator 0
+  ;; (AutoCAD 2022, BricsCAD V25 / V27, probe-catalogue-gaps-6.lsp).
+  (let* ((selector (require-int32 (%truncated-index op) "BOOLE"))
+         (arguments (mapcar (lambda (argument)
+                              (require-int32 (%truncated-index argument) "BOOLE"))
+                            (cons integer more-integers))))
     ;; BricsCAD (64-bit): BOOLE stays 32-bit -- (boole 6 4294967296 1) is 1
     ;; on V25 and V26 (probe-int64): each operand's low 32 bits.
     (when (= 64 (%integer-bits))
       (setf arguments (mapcar (lambda (n) (%wrap-signed n 32)) arguments)))
-    (case selector
-      (1 (arithmetic-result (apply #'logand -1 arguments)))      ; AND
-      (6 (arithmetic-result (apply #'logxor 0 arguments)))       ; XOR
-      (7 (arithmetic-result (apply #'logior 0 arguments)))       ; IOR
-      (otherwise
-       (signal-builtin-argument-error
-        :unsupported-boole-op
-        "BOOLE"
-        "BOOLE selector ~S is not implemented; use LOGAND / LOGIOR / LOGXOR."
-        op)))))
+    (unless (<= 0 selector 15)
+      (signal-builtin-argument-error
+       :unsupported-boole-op
+       "BOOLE"
+       "BOOLE expects an operator from 0 to 15, got ~S."
+       op))
+    (arithmetic-result
+     (if (and (zerop selector) (%bricscad-product-p))
+         0
+         (reduce (lambda (a b) (%boole-of-two selector a b)) arguments)))))
 
 ;;; --- List (autolisp-spec ch.5/13) -----------------------------------
 
@@ -5912,20 +6018,21 @@ aB Ab b B ... ß ss ... z Z а ж (BricsCAD V25 / V27 Windows)."
           finally (return (cond ((/= (fourth a) (fourth b)) (< (fourth a) (fourth b)))
                                 (t (and (string< (fifth a) (fifth b)) t)))))))
 
-(defun %require-distance-point (point)
+(defun %require-coordinates (point operator-name)
   "POINT's coordinates, as double-floats, when POINT is a proper list of 2
 or 3 numbers; otherwise BricsCAD's error \"bad argument type <P> ; expected
 <LIST> at [distance]\" (AutoCAD 2022: \"point 2D/3D\"): NIL, a 1- or
-4-coordinate list and a dotted pair are all refused (BricsCAD V27 fr_FR,
-2026-12-13)."
+4-coordinate list and a dotted pair are all refused, by DISTANCE (BricsCAD V27
+fr_FR, 2026-12-13) as by POLAR (probe-catalogue-gaps-6.lsp, 2026-12-23)."
   (unless (and (proper-list-p point)
                (<= 2 (length point) 3)
                (every #'numberp point))
     (signal-builtin-argument-error
      :invalid-point
-     "DISTANCE"
-     "bad argument type <~A> ; expected <LIST> at [distance]"
-     (if (null point) "NIL" (autolisp-string-value (builtin-vl-prin1-to-string point)))))
+     (string-upcase operator-name)
+     "bad argument type <~A> ; expected <LIST> at [~A]"
+     (if (null point) "NIL" (autolisp-string-value (builtin-vl-prin1-to-string point)))
+     operator-name))
   (mapcar (lambda (n) (coerce n 'double-float)) point))
 
 (defun builtin-distance (point-a point-b)
@@ -5934,14 +6041,19 @@ or 3 numbers; otherwise BricsCAD's error \"bad argument type <P> ; expected
   ;; as 0 -- on AutoCAD 2022 and BricsCAD V25 / V26 / V27 (catalogue case
   ;; 266, (distance '(0 0) '(1 1 1)) = 1.41421):
   ;; deferred-error-catalogue-strings-numbers.
-  (let* ((a (%require-distance-point point-a))
-         (b (%require-distance-point point-b))
-         (dx (- (first b) (first a)))
-         (dy (- (second b) (second a)))
-         (dz (if (and (third a) (third b))
-                 (- (third b) (third a))
-                 0d0)))
-    (sqrt (+ (* dx dx) (* dy dy) (* dz dz)))))
+  ;; A coordinate that is a NaN gives the NaN (BricsCAD V25 / V27).
+  (let ((a (%require-coordinates point-a "distance"))
+        (b (%require-coordinates point-b "distance")))
+    (%overflow-to-infinity
+     (lambda ()
+       (let ((dx (- (first b) (first a)))
+             (dy (- (second b) (second a)))
+             (dz (if (and (third a) (third b))
+                     (- (third b) (third a))
+                     0d0)))
+         (sqrt (+ (* dx dx) (* dy dy) (* dz dz)))))
+     (constantly 1)
+     (append a b))))
 
 (defun builtin-angle (point-a point-b)
   ;; (angle P1 P2) -> angle in radians from P1 to P2 in the XY plane.
@@ -5955,18 +6067,23 @@ or 3 numbers; otherwise BricsCAD's error \"bad argument type <P> ; expected
     (if (minusp theta) (+ theta (* 2 pi)) theta)))
 
 (defun builtin-polar (origin angle distance)
-  ;; (polar P A D) -> point at distance D from P at angle A.
-  (require-proper-list origin "POLAR")
-  (let* ((a (coerce (require-number angle "POLAR") 'double-float))
-         (d (coerce (require-number distance "POLAR") 'double-float))
-         (x (coerce (require-number (nth 0 origin) "POLAR") 'double-float))
-         (y (coerce (require-number (nth 1 origin) "POLAR") 'double-float))
-         (z (if (>= (length origin) 3)
-                (coerce (require-number (nth 2 origin) "POLAR") 'double-float)
-                0.0d0)))
-    (list (+ x (* d (cos a)))
-          (+ y (* d (sin a)))
-          z)))
+  ;; (polar P A D) -> point at distance D from P at angle A, with as many
+  ;; coordinates as P: (polar '(0 0) 0 1) is (1.0 0.0) on AutoCAD 2022 and
+  ;; BricsCAD V25 / V27 (probe-catalogue-gaps-6.lsp, 2026-12-23).
+  (let ((point (%require-coordinates origin "polar"))
+        (a (coerce (require-number angle "POLAR") 'double-float))
+        (d (coerce (require-number distance "POLAR") 'double-float)))
+    (flet ((moved (coordinate function)
+             ;; a NaN angle or distance gives the NaN: BricsCAD V25 / V27
+             (%overflow-to-infinity
+              (lambda () (+ coordinate (* d (funcall function a))))
+              (lambda (coordinate d a)
+                (+ coordinate
+                   (* d (rational (funcall function (coerce a 'double-float))))))
+              (list coordinate d a))))
+      (list* (moved (first point) #'cos)
+             (moved (second point) #'sin)
+             (cddr point)))))
 
 ;;; --- String / conversion (autolisp-spec ch.7, 11) ------------------
 
@@ -6274,6 +6391,8 @@ negative modes are accepted (deferred-error-catalogue-strings-numbers)."
   ;; whole/fraction joined by a hyphen) for the architectural and
   ;; fractional modes. system-variables.issue 'Coupling'.
   (require-number number "RTOS")
+  (setf mode (%truncated-index mode)
+        precision (%truncated-index precision))
   (when mode (require-int32 mode "RTOS"))
   (when precision (require-int32 precision "RTOS"))
   (multiple-value-setq (mode precision)
@@ -6406,6 +6525,8 @@ both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
   ;; zero minutes and seconds. angtos-modes-wrong: this used to print mode 0
   ;; in RADIANS and fold 1-4 into decimal degrees.
   (require-number angle "ANGTOS")
+  (setf mode (%truncated-index mode)
+        precision (%truncated-index precision))
   (when mode (require-int32 mode "ANGTOS"))
   (when precision (require-int32 precision "ANGTOS"))
   (multiple-value-setq (mode precision)
@@ -6482,9 +6603,17 @@ both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
   ;; (default AUNITS) is 0 decimal degrees, 1 deg/min/sec, 2 grads, 3 radians
   ;; (an `r' suffix allowed), 4 surveyor. angtos-modes-wrong: this read mode
   ;; 0 as RADIANS.
+  ;; A mode outside 0 to 4 is an error on both products
+  ;; (probe-catalogue-gaps-5.lsp).
+  (when (and mode (not (<= 0 (require-int32 (%truncated-index mode) "ANGTOF") 4)))
+    (signal-builtin-argument-error
+     :invalid-integer-argument "ANGTOF"
+     "bad argument type <~D> ; expected <INTEGER> at [angtof]" mode))
   (let* ((text (string-trim '(#\Space #\Tab)
                             (autolisp-string-value (require-string string "ANGTOF"))))
-         (m (if mode (require-int32 mode "ANGTOF") (%rtos-units-sysvar "AUNITS" 0)))
+         (m (if mode
+                (require-int32 (%truncated-index mode) "ANGTOF")
+                (%rtos-units-sysvar "AUNITS" 0)))
          (degrees->radians (/ (rational pi) 180))
          (value
            (case m
@@ -6492,7 +6621,10 @@ both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
              (2 (let ((g (%parse-unsigned-decimal-text (string-right-trim "gG" text))))
                   (and g (* g 9/10 degrees->radians))))
              (3 (%parse-unsigned-decimal-text (string-right-trim "rR" text)))
-             (4 (%angtof-surveyor text))
+             ;; a bearing, or a number of degrees: (angtof "1" 4)
+             (4 (or (%angtof-surveyor text)
+                    (let ((d (%parse-unsigned-decimal-text text)))
+                      (and d (* d degrees->radians)))))
              (otherwise (let ((d (%parse-unsigned-decimal-text text)))
                           (and d (* d degrees->radians)))))))
     (and value (coerce value 'double-float))))
@@ -6515,7 +6647,7 @@ both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
   ;; clautolisp follows AutoCAD except under a BricsCAD dialect.
   (let* ((value (autolisp-string-value (require-string string "DISTOF")))
          (m (if mode
-                (require-int32 mode "DISTOF")
+                (require-int32 (%truncated-index mode) "DISTOF")
                 (%rtos-units-sysvar "LUNITS" 2)))
          (dialect (ignore-errors (current-evaluation-dialect)))
          (bricscad (and dialect
@@ -6524,9 +6656,21 @@ both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
          (trimmed (string-trim '(#\Space #\Tab) value))
          (decimal (and (%diesel-numeric-text-p trimmed)   ; whole-string number
                        (parse-autolisp-real trimmed))))
+    ;; An explicit mode outside 1 to 5: AutoCAD refuses it. BricsCAD reads the
+    ;; text all the same, and complains of the mode when it cannot: catalogue
+    ;; case 67, (distof "1" 9) is 1.0 but (distof "x" 9) an error.
+    (when (and mode (%autocad-dialect-p) (not (<= 1 m 5)))
+      (signal-builtin-argument-error
+       :invalid-integer-argument "DISTOF"
+       "bad argument value: distof mode: ~D" mode))
     (cond
       (bricscad
-       (or decimal (clautolisp.autolisp-runtime:parse-autolisp-distance value 4)))
+       (or decimal
+           (clautolisp.autolisp-runtime:parse-autolisp-distance value 4)
+           (when (and mode (not (<= 1 m 5)))
+             (signal-builtin-argument-error
+              :invalid-integer-argument "DISTOF"
+              "bad argument type <~D> ; expected <INTEGER> at [distof]" mode))))
       ((member m '(3 4))
        (clautolisp.autolisp-runtime:parse-autolisp-distance value m))
       (t                                ; 1, 2, 5: number or fraction, no marks

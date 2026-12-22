@@ -644,30 +644,32 @@ Never fails: an unhandled form becomes an interpreter call on itself."
                        (typep (first arguments) 'autolisp-symbol)))
              (%fallback form context-var))
             ((cddr arguments)
-             `(let ((%foreach-result nil))
+             ;; The list form is evaluated outside the loop's frame, as the
+             ;; interpreter does.
+             `(let* ((%foreach-sequence
+                      ,(transpile-form (second arguments) context-var))
+                     (%foreach-result (foreach-initial-result %foreach-sequence)))
                 (unwind-protect
                      (progn
                        (push-dynamic-frame ,context-var)
-                       (dolist (%foreach-element
-                                (check-foreach-sequence
-                                 ,(transpile-form (second arguments) context-var))
-                                %foreach-result)
+                       (do-foreach-elements (%foreach-element %foreach-sequence)
                          (bind-foreach-variable ',(first arguments)
                                                 %foreach-element
                                                 ,context-var)
                          (setf %foreach-result
                                ,(transpile-body (cddr arguments) context-var))))
-                  (pop-dynamic-frame ,context-var))))
+                  (pop-dynamic-frame ,context-var))
+                %foreach-result))
             (t
              ;; No body: run the loop for its (discarded) bindings, then
              ;; return the dialect-resolved body-less value.
              `(let ((%foreach-sequence
-                     (check-foreach-sequence
-                      ,(transpile-form (second arguments) context-var))))
+                     ,(transpile-form (second arguments) context-var)))
+                (foreach-initial-result %foreach-sequence)
                 (unwind-protect
                      (progn
                        (push-dynamic-frame ,context-var)
-                       (dolist (%foreach-element %foreach-sequence)
+                       (do-foreach-elements (%foreach-element %foreach-sequence)
                          (bind-foreach-variable ',(first arguments)
                                                 %foreach-element
                                                 ,context-var)))

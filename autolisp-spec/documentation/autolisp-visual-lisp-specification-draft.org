@@ -1259,7 +1259,9 @@ Side effects are those of:
 Erroneous if the list argument is not acceptable to the active host semantics.
 
 *** Compatibility
-A list that is not a proper list -- `(foreach x 1 x)`, `(foreach x '(1 . 2) x)` -- is an error on AutoCAD 2022 ("consp") and is walked as far as its conses go on BricsCAD (`1`). clautolisp signals an AutoLISP error under every dialect for now. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.67 (deferred-error-catalogue-lists).
+A list that is not a proper list -- `(foreach x 1 x)`, `(foreach x '(1 . 2) x)` -- is an error on AutoCAD 2022 ("consp") and has the value `1` on BricsCAD. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.67 (deferred-error-catalogue-lists).
+
+For a dotted list both evaluate the body for each element; then AutoCAD signals, and BricsCAD answers the last value. For an atom BricsCAD evaluates nothing and answers the atom. The other dialects do as AutoCAD. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page), and *verified
@@ -2872,7 +2874,9 @@ Side effects are those of the called function.
 - `(apply 'strcat '("a" "b" "c"))` returns `"abc"`.
 
 *** Compatibility
-A dotted argument list -- `(apply '+ '(1 . 2))` -- is an error on AutoCAD 2022 ("Erreur au niveau de la fin de la liste d'arguments: 2") and `1` on BricsCAD (the tail is dropped). clautolisp signals an AutoLISP error under every dialect for now. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.67 (deferred-error-catalogue-lists).
+A dotted argument list -- `(apply '+ '(1 . 2))` -- is an error on AutoCAD 2022 ("Erreur au niveau de la fin de la liste d'arguments: 2") and `1` on BricsCAD (the tail is dropped). clautolisp does as each, and signals under the other dialects. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.67 (deferred-error-catalogue-lists).
+
+`(apply 'list '(1 2 . 3))` is `(1 2)` on BricsCAD; an atom is an error on both. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -4109,6 +4113,9 @@ Core arithmetic primitive across dialects.
 
 
 A result beyond the double range is the IEEE infinity, printed =inf.0= / =-inf.0=, not an error: =(+ 1.7e308 1.7e308)= is =inf.0=. An infinity operand gives an infinity. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
+
+BricsCAD answers a single argument as it is, whatever its type: `(+ nil)` is `nil`. It is an error on AutoCAD. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -4187,6 +4194,9 @@ None.
 
 
 A result beyond the double range is the IEEE infinity, printed =inf.0= / =-inf.0=, not an error: =(* 1e300 1e300)= is =inf.0=, =(* -1e300 1e300)= =-inf.0=. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
+
+BricsCAD answers a single argument as it is, whatever its type: `(* nil)` is `nil`. It is an error on AutoCAD. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -4229,6 +4239,9 @@ Division by zero and invalid numeric arguments are erroneous.
 
 
 A result beyond the double range is the IEEE infinity, printed =inf.0= / =-inf.0=, not an error: =(/ 1e300 1e-300)= is =inf.0=; =(/ 1 inf.0)= is 0.0. Division by zero is still an error. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
+
+BricsCAD answers a single argument as it is, whatever its type: `(/ nil)` is `nil`. It is an error on AutoCAD. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -4812,6 +4825,8 @@ With a NaN, a candidate replaces the running maximum unless that maximum is >= i
 
 `(max)` with no argument returns `0` on both products. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 
+BricsCAD answers a single argument as it is, whatever its type: `(max nil)` is `nil`. It is an error on AutoCAD. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible.
@@ -4857,6 +4872,8 @@ None.
 With a NaN, a candidate replaces the running minimum unless that minimum is <= it -- false for a NaN: (min nan 1) is 1, (min 1 nan) the NaN. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
 
 `(min)` with no argument returns `0` on both products. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
+
+BricsCAD answers a single argument as it is, whatever its type: `(min nil)` is `nil`. It is an error on AutoCAD. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -5145,6 +5162,9 @@ None.
 - `(boole 1 12 5)` returns `3` (logical AND of `12` and `5`).
 - `(boole 4 3 14)` returns `12` (operator code 4: bits set in `int2` but not in `int1`).
 
+*** Compatibility
+The sixteen operators are the same on both products; one below 0 or above 15 is an error, and so is a call without integer. With a single integer the value is that integer, but `0` for the operator 0 on BricsCAD. BricsCAD truncates a real given for an integer, `(boole 1 3.7 1)` `1`; AutoCAD refuses it. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible.
@@ -5264,6 +5284,9 @@ None.
 - `(lsh 2 1)` returns `4`.
 - `(lsh 2 -1)` returns `1`.
 - `(lsh 40 2)` returns `160`.
+
+*** Compatibility
+BricsCAD truncates a real given for an integer, `(lsh 1.5 1)` `2`; AutoCAD refuses it. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -5577,6 +5600,8 @@ None.
 *** Compatibility
 String indexing and character-unit semantics are version-sensitive in Unicode-era environments.
 
+BricsCAD truncates a real given for an integer, `(substr "abc" 2 1.5)` `"b"`; AutoCAD refuses it. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -5714,6 +5739,8 @@ None.
 
 *** Compatibility
 Like `ascii`, `chr` is affected by the pre-Unicode / post-Unicode split.
+
+BricsCAD truncates a real given for an integer, `(chr 65.9)` `"A"`; AutoCAD refuses it. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
 
 *** Measured: character codes at LISPSYS 0
 probe-triage2, 2026-10-04 (strings built with ~chr~, never source literals):
@@ -5964,6 +5991,9 @@ Whatever the precision, the products print no more than the 16 significant digit
 A mode above 5 is an error -- `(rtos 1.0 6)`, `(rtos 1.0 9)`: "bad argument type <9> ; expected <INTEGER> at [rtos]" (AutoCAD 2022: "mode rtos: 9"). AutoCAD 2022 also refuses mode 0, a negative mode and a negative precision; BricsCAD V25 / V27 take a mode of 0 or -1, and a precision of -1, as omitted (LUNITS, LUPREC), and refuse a precision of -3. `angtos` does the same with its modes 0 to 4, AUNITS and AUPREC (measured 2026-12-22; clautolisp since 2.6.37). A precision has no upper limit in `rtos` (1000 is taken); `angtos` refuses one above 32 on BricsCAD, takes it on AutoCAD. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 
 An infinity is ="Infinity"= / ="-Infinity"=. Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
+
+BricsCAD truncates a real given for an integer, in the mode as in the precision; AutoCAD refuses it. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
+
 *** Notes
 - Autodesk documents the accepted `mode` values as the linear-unit formats corresponding to `LUNITS`:
   - `1` scientific
@@ -6026,6 +6056,8 @@ Real angle value if successful; otherwise `nil`.
 
 *** Compatibility
 Part of host-oriented numeric formatting and parsing semantics.
+
+A `unit` outside 0 to 4 is an error on both products. The unit 4 also reads a plain number, as degrees. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
 
 *** Notes
 - Autodesk documents the accepted `unit` values as those of `AUNITS`:
@@ -6093,6 +6125,8 @@ A string if successful; otherwise `nil`.
 
 A mode above 4 is an error -- `(angtos 1.0 5)`, `(angtos 1.0 9)`: "bad argument type <9> ; expected <INTEGER> at [angtos]" -- while negative modes are accepted (BricsCAD V27: `(angtos 1.0 -1)` is "57.3"). Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03); edges on BricsCAD V27 fr_FR (2026-12-13). clautolisp answers so under every dialect since 2.4.66 (deferred-error-catalogue-strings-numbers).
 
+BricsCAD truncates a real given for an integer, in the mode as in the precision; AutoCAD refuses it. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -6128,6 +6162,8 @@ Real number if successful; otherwise `nil`.
 
 *** Compatibility
 Part of host-oriented unit parsing semantics.
+
+A `mode` outside 1 to 5 is an error on AutoCAD. BricsCAD reads the string all the same, `(distof "1" 9)` `1.0`, and signals only when it cannot. The other dialects accept any mode. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
 
 *** Notes
 - Autodesk documents the accepted `mode` values as those of `LUNITS`:
@@ -6482,7 +6518,9 @@ Erroneous if arguments are not acceptable list values.
 - `(append '((a) (b)) '((c) (d))) => ((A) (B) (C) (D))`
 
 *** Compatibility
-The last argument must be a list as well: `(append '(1) 2)` is an error on both products ("bad argument type <2> ; expected <LIST> at [append]" on BricsCAD), not a dotted `(1 . 2)`. A dotted list before it -- `(append '(1 . 2) '(3))` -- is an error on AutoCAD 2022 and `(1 3)` on BricsCAD; clautolisp signals. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.67 (deferred-error-catalogue-lists).
+The last argument must be a list as well: `(append '(1) 2)` is an error on both products ("bad argument type <2> ; expected <LIST> at [append]" on BricsCAD), not a dotted `(1 . 2)`. A dotted list before it -- `(append '(1 . 2) '(3))` -- is an error on AutoCAD 2022 and `(1 3)` on BricsCAD. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.67 (deferred-error-catalogue-lists).
+
+AutoCAD refuses a dotted list in the last place too. BricsCAD keeps the tail of the last argument, `(append '(1 . 2) '(3 . 4))` `(1 3 . 4)`, and answers the first of two arguments when the second is `nil`, `(append '(1 . 2) nil)` `(1 . 2)`. The other dialects signal for a dotted list, but in the last place. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -6566,6 +6604,9 @@ None.
 *** Examples
 - `(last '(a b c d e)) => E`
 - `(last '(a b c (d e))) => (D E)`
+
+*** Compatibility
+A dotted list is an error on AutoCAD; BricsCAD answers the last element before the tail, `(last '(1 2 . 3))` `2`. The other dialects signal. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -6730,7 +6771,7 @@ Function
 Returns the element at index `n` in `lst`.
 
 *** Return Values
-Element at the specified position, or `nil` if `n` is greater than the highest element number of the list.
+Element at the specified position, or `nil` if `n` is greater than the highest element number of the list. The empty list is an error.
 
 *** Side Effects
 None.
@@ -6742,6 +6783,8 @@ None.
 
 *** Compatibility
 Autodesk explicitly documents zero-based indexing for `nth`.
+
+On both products `(nth 0 nil)` is an error, and the list is not looked at beyond the index: `(nth 0 '(1 . 2))` is `1`. BricsCAD truncates a real index, `(nth 1.9 '(1 2))` `2`; AutoCAD refuses it. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -6804,10 +6847,10 @@ Function
 *** Arguments and Values
 - `new`: replacement value
 - `old`: value to replace
-- `expr`: tree/list structure
+- `expr`: a list
 
 *** Description
-Substitutes `new` for occurrences of `old` within `expr`.
+Substitutes `new` for the elements of `expr` that are equal to `old`. The elements of its sublists are not looked at.
 
 *** Return Values
 Returns a copy of the list with `new` substituted for every occurrence of `old`.
@@ -6823,6 +6866,8 @@ None specified.
 
 *** Compatibility
 Exact structural sharing versus reconstruction behavior remains to be tightened from dedicated documentation or tests.
+
+Only the elements of the list are compared, on both products: `(subst 1 2 '(2 (2) 3))` is `(1 (2) 3)`. An atom that is not `nil` is an error on AutoCAD and the value itself on BricsCAD, `(subst 1 2 3)` `3`, `(subst 1 2 2)` `2`. The tail of a dotted list is an error on AutoCAD and dropped by BricsCAD, `(subst 1 2 '(2 . 3))` `(1)`; other dialects of clautolisp keep the atom and the tail. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -68959,6 +69004,9 @@ Autodesk documents a 3D point result.
 *** Side Effects
 None.
 
+*** Compatibility
+The value has as many coordinates as the point, `(polar '(0 0) 0 1)` `(1.0 0.0)`; a point that is not a list of 2 or 3 numbers is an error. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -71322,6 +71370,8 @@ None.
 *** Compatibility
 Autodesk explicitly documents Unicode-related behavioral changes beginning in AutoCAD 2021.
 
+A start beyond the end of the string is an error on AutoCAD; on BricsCAD the value is `nil`, or the start itself for an empty pattern. A negative start is an error on both. AutoCAD takes a symbol for its name, `(vl-string-search 'b "ABC")` `1`; BricsCAD refuses it, and truncates a real start, which AutoCAD refuses. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
+
 *** Notes
 This function is a useful probe for the host's character-indexing semantics in Unicode-era environments.
 
@@ -71365,6 +71415,8 @@ None.
 
 *** Compatibility
 Character/index semantics are potentially version-sensitive in Unicode-aware hosts.
+
+A start beyond the end of the string is an error on AutoCAD, and `nil` on BricsCAD. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -71607,6 +71659,9 @@ Modified string.
 *** Side Effects
 None.
 
+*** Compatibility
+A start beyond the end of the string is an error on AutoCAD; BricsCAD answers the string. A negative start is an error on both. BricsCAD checks `new` only when there is something to replace, `(vl-string-subst nil "a" "b")` `"b"`. AutoCAD takes a symbol for its name. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -71651,6 +71706,8 @@ None.
 
 *** Compatibility
 This function is especially sensitive to the underlying character-indexing model and therefore to Unicode-era changes.
+
+BricsCAD truncates a real given for an integer, `(vl-string-elt "abc" 1.5)` `98`; AutoCAD refuses it. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
