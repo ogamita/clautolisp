@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: opendcl-project-file — parse .odcl into a canonical runtime tree
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: opendcl.plan
@@ -11,6 +11,36 @@ opendcl-project-file — parse .odcl into a canonical runtime tree
 
 See also: opendcl.plan, opendcl-wire-protocol.issue,
 opendcl-runtime-core.issue.
+
+Resolution (2026-12-22, clautolisp 2.6.40)
+------------------------------------------
+
+Done: `read-opendcl-project` and `parse-opendcl-project` in the new system
+`clautolisp/autolisp-opendcl`, tested by `clautolisp/autolisp-opendcl/tests`,
+part of `make test`. The format, the tree and the error codes are described in
+`clautolisp/autolisp-opendcl/documentation/project-file.org`.
+
+What the research of item 1 changed:
+
+  - the upstream repository is https://github.com/opendcl/OpenDCL ; the
+    address below does not exist;
+  - OpenDCL is under the GPL version 2, not the LGPL. None of its code or
+    samples is in this repository; the tests make their own files, so there
+    is no `tests/fixtures/` with upstream samples;
+  - the format is binary, compressed and scrambled. There is no XML;
+  - palettes are forms of type `:palette`, and there is no string table.
+
+Checked: the reader and a separate parser in Python give the same tree for the
+189 sample projects of the upstream sources (outside of this repository).
+No sample has an ActiveX control, a metafile, or a property of type 13 to 17:
+these are read according to the upstream sources only.
+
+Not done: writing a project (item 3, optional), and reading the two other forms
+of a project, the old text file and the `.odcl.lsp` (the same file in base 64,
+which `dcl-Project-Import` also takes). The second belongs with
+`dcl-Project-Import`, see opendcl-controls.issue.
+
+The rest of this ticket is as it was written, before the research.
 
 Context
 -------

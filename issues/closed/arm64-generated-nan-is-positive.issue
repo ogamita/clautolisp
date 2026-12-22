@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: arm64-generated-nan-is-positive -- a NaN made by an operation prints nan.0 on arm64, -nan(ind).0 on x86-64
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: divergence
 #+DATE: 2026-12-22
@@ -28,7 +28,7 @@ cannot trap it, so their own positive NaN came through.
 =%overflow-to-infinity= now gives the products' negative NaN for any NaN made
 from operands that are not NaN; an operand that is a NaN keeps its sign, as
 before. Test: =nan-of-a-processor-that-does-not-trap-is-negative=, which
-imitates such a processor. To close once
-=test:clautolisp:linux-arm64:native= has passed.
+imitates such a processor. =test:clautolisp:linux-arm64:native= passed on
+2026-12-22 (merge request !643) with no failed check.
 
 Not measured: what BricsCAD for macOS on arm64 prints.
