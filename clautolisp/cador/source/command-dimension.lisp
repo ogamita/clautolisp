@@ -508,6 +508,38 @@ dimension-line location -> a DIMENSION parallel to the two origins."
     (let ((c (%entity-group-value entity 10)) (r (%entity-group-value entity 40)))
       (when (and c (realp r)) (values (%xy c) (%num r))))))
 
+(defun %radial-dimension-members (host center radius leader diameter-p text)
+  "The block members + entity defining data of a radius (DIAMETER-P nil) / diameter (t)
+dimension on a circle of 2D CENTER and RADIUS, text at 2D LEADER, measurement string
+TEXT. Returns (values MEMBERS DEFPOINT TPOS P1 EXTRA): the member DXF-alist list, the
+group-10 definition point (the centre for radius, the opposite arc point for diameter),
+the group-11 text position, the arc point P1 (group 15), and the EXTRA group list for
+%make-dimension-entity. Shared by %build-radial-dimension (creation) and
+%regen-radial-dimension (regeneration)."
+  (let* ((layer (%dimension-layer-name host))
+         (u (let ((d (%v- leader center)))
+              (if (< (%vlen d) 1d-9) (list 1.0d0 0.0d0) (%vunit d))))
+         (p1 (%v+ center (%v* radius u)))               ; arc point toward the leader
+         (gap (%dim-text-gap host))
+         (nrm (list (- (second u)) (first u)))
+         (tpos (%v+ leader (%v* gap nrm)))
+         (members '()))
+    (if diameter-p
+        (let ((p2 (%v- center (%v* radius u))))
+          (push (%dim-line-member p2 p1 layer) members)            ; the diameter line
+          (push (%dim-arrowhead-member host p1 u layer) members)   ; arrow out to p1
+          (push (%dim-arrowhead-member host p2 (%v* -1.0d0 u) layer) members)
+          (push (%dim-line-member p1 leader layer) members)        ; short leader to text
+          (push (%dim-text-member host tpos text layer) members)
+          ;; DXF diametric: group 10 the point opposite the first (p2), group 15 p1.
+          (values (nreverse members) p2 tpos p1 (list (cons 15 p1))))
+        (progn
+          (push (%dim-line-member p1 leader layer) members)        ; the radial leader
+          (push (%dim-arrowhead-member host p1 (%vunit (%v- p1 leader)) layer) members)
+          (push (%dim-text-member host tpos text layer) members)
+          ;; DXF radial: group 10 the centre, group 15 the point on the arc.
+          (values (nreverse members) center tpos p1 (list (cons 15 p1)))))))
+
 (defun %build-radial-dimension (host entity leader diameter-p)
   "Build a DIMRADIUS (DIAMETER-P nil) or DIMDIAMETER (DIAMETER-P t) on the CIRCLE/
 ARC ENTITY, with the text at 2D point LEADER. The leader runs toward LEADER from
@@ -516,42 +548,17 @@ through LEADER. Measurement is R (radius) or 2R (diameter). Returns the DIMENSIO
 ename, or NIL when ENTITY is not a circle/arc."
   (multiple-value-bind (center radius) (%dim-circle-center-radius entity)
     (when center
-      (let* ((layer (%dimension-layer-name host))
-             (u (let ((d (%v- leader center)))
-                  (if (< (%vlen d) 1d-9) (list 1.0d0 0.0d0) (%vunit d))))
-             (p1 (%v+ center (%v* radius u)))               ; arc point toward the leader
-             (gap (%dim-text-gap host))
-             (nrm (list (- (second u)) (first u)))
-             (tpos (%v+ leader (%v* gap nrm)))
-             (members '()))
-        (if diameter-p
-            (let ((p2 (%v- center (%v* radius u))))
-              (push (%dim-line-member p2 p1 layer) members)            ; the diameter line
-              (push (%dim-arrowhead-member host p1 u layer) members)   ; arrow out to p1
-              (push (%dim-arrowhead-member host p2 (%v* -1.0d0 u) layer) members)
-              (push (%dim-line-member p1 leader layer) members)        ; short leader to text
-              (push (%dim-text-member host tpos
-                                      (%dim-radial-text host (* 2.0d0 radius) "%%c")
-                                      layer)
-                    members)
-              (let ((block (%make-dimension-block host (nreverse members))))
-                ;; DXF diametric: group 10 is the point opposite the first (p2),
-                ;; group 15 the first point on the circle (p1).
-                (%make-dimension-entity host block p2 tpos 3
-                                        "AcDbDiametricDimension" (* 2.0d0 radius) ""
-                                        (list (cons 15 p1)))))
-            (progn
-              (push (%dim-line-member p1 leader layer) members)        ; the radial leader
-              (push (%dim-arrowhead-member host p1 (%vunit (%v- p1 leader)) layer) members)
-              (push (%dim-text-member host tpos
-                                      (%dim-radial-text host radius "R")
-                                      layer)
-                    members)
-              (let ((block (%make-dimension-block host (nreverse members))))
-                ;; DXF radial: group 10 is the centre, group 15 the point on the arc.
-                (%make-dimension-entity host block center tpos 4
-                                        "AcDbRadialDimension" radius ""
-                                        (list (cons 15 p1))))))))))
+      (let ((text (%dim-radial-text host (if diameter-p (* 2.0d0 radius) radius)
+                                    (if diameter-p "%%c" "R"))))
+        (multiple-value-bind (members defpoint tpos p1 extra)
+            (%radial-dimension-members host center radius leader diameter-p text)
+          (declare (ignore p1))
+          (let ((block (%make-dimension-block host members)))
+            (%make-dimension-entity host block defpoint tpos (if diameter-p 3 4)
+                                    (if diameter-p "AcDbDiametricDimension"
+                                        "AcDbRadialDimension")
+                                    (if diameter-p (* 2.0d0 radius) radius) ""
+                                    extra)))))))
 
 (defun %cmd-dimradius (host tokens)
   "DIMRADIUS: pick a CIRCLE / ARC, then the text location -> a radius DIMENSION."
@@ -2290,15 +2297,93 @@ missing."
                 (%entity-set-group entity 11 (list (first tpos) (second tpos) 0.0d0)))
               entity)))))))
 
+(defun %regen-ordinate-dimension (host entity)
+  "Regenerate an ordinate DIMENSION in place from its stored origin (group 10), feature
+(group 13) and leader endpoint (group 14), recomputing the coordinate measurement with
+the current dimension style. X-datum (measures FEATURE.x) vs Y-datum (FEATURE.y) is
+group-70 bit 64. A user text override (group 1) is re-applied. Returns ENTITY or NIL."
+  (let* ((g70 (or (%entity-group-value entity 70) 0))
+         (origin (%dimension-defpoint entity 10))
+         (feature (%dimension-defpoint entity 13))
+         (leader (%dimension-defpoint entity 14))
+         (block (%entity-group-value entity 2)))
+    (when (and (= (logand g70 7) 6) origin feature leader (stringp block))
+      (let* ((x-datum (logtest g70 64))
+             (measurement (if x-datum
+                              (- (first feature) (first origin))
+                              (- (second feature) (second origin))))
+             (override (let ((s (%entity-group-value entity 1)))
+                         (and (stringp s) (plusp (length s)) s)))
+             (shown (let ((m (%dim-linear-text host measurement)))
+                      (if override (%substitute-substring "<>" m override) m)))
+             (layer (%dimension-layer-name host))
+             (gap (%dim-text-gap host))
+             (members (list (%dim-line-member feature leader layer)
+                            (%dim-text-member
+                             host (list (+ (first leader) gap) (second leader)) shown layer))))
+        (dolist (m (clautolisp.drawing:block-entities (cador-active-drawing host) block))
+          (%erase-entity-and-run host m))
+        (dolist (data members) (%host-add-entity host data 'command block))
+        (%entity-set-group entity 42 (coerce measurement 'double-float))
+        entity))))
+
+(defun %regen-radial-dimension (host entity)
+  "Regenerate a radius (group-70 type 4) or diameter (type 3) DIMENSION in place from its
+stored circle geometry (centre + arc point in groups 10 / 15) and text position (group
+11), recomputing the measurement with the current dimension style. A user text override
+(group 1) is re-applied. Returns ENTITY or NIL."
+  (let* ((g70 (or (%entity-group-value entity 70) 0))
+         (type (logand g70 7))
+         (diameter-p (= type 3))
+         (p15 (%dimension-defpoint entity 15))
+         (g10 (%dimension-defpoint entity 10))
+         (tpos (%dimension-defpoint entity 11))
+         (block (%entity-group-value entity 2)))
+    (when (and (member type '(3 4)) p15 g10 tpos (stringp block))
+      ;; Recover centre + radius. Radius: group 10 is the centre. Diameter: group 10 is
+      ;; the point opposite group 15, so the centre is their midpoint.
+      (multiple-value-bind (center radius)
+          (if diameter-p
+              (values (list (* 0.5d0 (+ (first g10) (first p15)))
+                            (* 0.5d0 (+ (second g10) (second p15))))
+                      (* 0.5d0 (%vlen (%v- p15 g10))))
+              (values g10 (%vlen (%v- p15 g10))))
+        (when (> radius 1d-9)
+          (let* ((u (%vunit (%v- p15 center)))
+                 (nrm (list (- (second u)) (first u)))
+                 (gap (%dim-text-gap host))
+                 ;; text position = leader + gap*nrm (see %build-radial-dimension), so
+                 ;; recover the leader (text/dim-line location) by inverting that.
+                 (leader (%v- tpos (%v* gap nrm)))
+                 (override (let ((s (%entity-group-value entity 1)))
+                             (and (stringp s) (plusp (length s)) s)))
+                 (measurement (if diameter-p (* 2.0d0 radius) radius))
+                 (text (let ((m (%dim-radial-text host measurement (if diameter-p "%%c" "R"))))
+                         (if override (%substitute-substring "<>" m override) m))))
+            (multiple-value-bind (members defpoint newtpos p1 extra)
+                (%radial-dimension-members host center radius leader diameter-p text)
+              (declare (ignore p1 extra))
+              (dolist (m (clautolisp.drawing:block-entities (cador-active-drawing host) block))
+                (%erase-entity-and-run host m))
+              (dolist (data members) (%host-add-entity host data 'command block))
+              (%entity-set-group entity 42 (coerce measurement 'double-float))
+              (%entity-set-group entity 10 (list (first defpoint) (second defpoint) 0.0d0))
+              (%entity-set-group entity 11 (list (first newtpos) (second newtpos) 0.0d0))
+              entity)))))))
+
 (defun %regen-dimension (host entity)
   "Regenerate DIMENSION ENTITY from its stored defining geometry with the current
-dimension style, in place. Linear / aligned / rotated dimensions are regenerated; other
+dimension style, in place. Linear / aligned / rotated (type 0 / 1), ordinate (6) and
+radius / diameter (4 / 3) dimensions are regenerated; the angular, arc-length and jogged
 types are not yet regenerable and are left unchanged. Returns ENTITY when regenerated,
 else NIL."
   (when (eq (entity-handle-kind entity) :dimension)
     (let ((type (logand (or (%entity-group-value entity 70) 0) 7)))
-      (when (member type '(0 1))
-        (%regen-linear-dimension host entity)))))
+      (case type
+        ((0 1) (%regen-linear-dimension host entity))
+        (6 (%regen-ordinate-dimension host entity))
+        ((3 4) (%regen-radial-dimension host entity))
+        (t nil)))))
 
 (defun %cmd-dimregen (host tokens)
   "DIMREGEN: regenerate every dimension -- rebuild its block and recompute its

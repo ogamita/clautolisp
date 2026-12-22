@@ -48,6 +48,10 @@ style -- the same in-place block rewrite DIMEDIT Oblique uses.
 - =%regen-linear-dimension= / =%regen-dimension= rebuild a dimension in place; a user
   text override (group 1) is re-applied and manually placed text (group-70 bit 128)
   keeps its position.
+- 2.5.202 extends regen to ordinate (=%regen-ordinate-dimension=) and radius / diameter
+  (=%regen-radial-dimension=, with =%radial-dimension-members= split out of the builder
+  the way =%linear-dimension-geometry= was). Tests: dimregen-recomputes-an-ordinate-
+  dimension / -a-radius-dimension / -a-diameter-dimension.
 - =DIMREGEN= command regenerates every dimension, gated by DIMASSOC (0 = do nothing).
 - DIM's *Update* option (below) is implemented on top of regen.
 - Tests (=cador/tests/command-tests.lisp=): dimregen-recomputes-after-a-defining-point-
@@ -62,11 +66,14 @@ style -- the same in-place block rewrite DIMEDIT Oblique uses.
    move. Model =AcDbDimAssoc= (defining object handles + which defpoint each supplies +
    the osnap reference), and recompute on geometry change so moving the measured object
    updates the dimension by itself.
-2. *Regen for the remaining types.* Linear / aligned / rotated regenerate; radial,
-   diameter, angular, ordinate, arc-length and jogged do not yet -- their dimension-line
-   placement is not fully recoverable from the entget apart from the style gap, so each
-   needs its builder split the way the linear family was (a geometry half callable from
-   both create and regen).
+2. *Regen for the remaining types.* Linear / aligned / rotated (2.5.201), ordinate and
+   radius / diameter (2.5.202) regenerate. Still not regenerable: angular, arc-length and
+   jogged -- their dimension-arc placement is not fully recoverable from the entget, so
+   each needs its builder split the way the linear and radial families were (a geometry
+   half callable from both create and regen). The radial regen recovers the leader (text
+   location) by inverting group 11 = leader + DIMGAP*normal, so a DIMGAP change shifts the
+   leader line by the gap delta -- acceptable, and the object-tracking work below will
+   supersede it by recomputing from the live defining circle.
 
 * Dependents
 
