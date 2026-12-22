@@ -51,6 +51,7 @@ code the other side gave for refusing a request."))
   '((:form-close    :runtime  :id :integer)
     (:call          :runtime  :id :id :string :values)
     (:event         :renderer :id :id :string :values)
+    (:cell-items    :renderer :id :id :id :id)
     (:pick          :renderer :keyword :values))
   "What follows (:request RID ...), in the same way.")
 

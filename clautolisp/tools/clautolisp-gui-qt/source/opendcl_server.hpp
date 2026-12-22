@@ -57,6 +57,8 @@ private:
     void ask(long long fid, long long cid, const QString& name,
              SexpList arguments,
              std::function<void(const Sexp&)> then) override;
+    void askItems(long long fid, long long cid, int row, int column,
+                  std::function<void(const Sexp&)> then) override;
     void changed(long long fid, long long cid, const QString& name,
                  const Sexp& value) override;
     void closed(long long fid, int status) override;

@@ -1,10 +1,12 @@
 #include "player.hpp"
+#include "opendcl_grid.hpp"
 #include "opendcl_lists.hpp"
 #include "opendcl_pictures.hpp"
 #include "opendcl_table.hpp"
 
 #include <QAbstractButton>
 #include <QApplication>
+#include <QFileDialog>
 #include <QHeaderView>
 #include <QKeyEvent>
 #include <QLineEdit>
@@ -124,7 +126,7 @@ bool Player::perform(const SexpList& action) {
     static const std::set<std::string> known = {
         "CLICK", "TYPE", "KEY", "TAB", "RESIZE", "CLOSE", "GRAB", "SELECT",
         "DROP", "DOUBLE-CLICK", "RIGHT-CLICK", "DRAG", "PIXELS",
-        "CELL", "HEADER"};
+        "CELL", "HEADER", "CHOOSE"};
     const std::string& what = action[0].asKeyword();
     if (what == "QUIT") {
         QApplication::exit(0);
@@ -151,6 +153,9 @@ bool Player::perform(const SexpList& action) {
         else if (key == "TAB") press(target, Qt::Key_Tab, "\t");
         else if (key == "SPACE") press(target, Qt::Key_Space, " ");
         else if (key == "LEFT") press(target, Qt::Key_Left);
+        else if (key == "RIGHT") press(target, Qt::Key_Right);
+        else if (key == "UP") press(target, Qt::Key_Up);
+        else if (key == "DOWN") press(target, Qt::Key_Down);
         else return false;
         return true;
     }
@@ -165,6 +170,20 @@ bool Player::perform(const SexpList& action) {
     }
     QWidget* widget = window->pane()->widgetNamed(decodeText(action[2]));
     if (!widget || !widget->isVisible() || !widget->isEnabled()) return false;
+    auto* grid = dynamic_cast<Grid*>(widget);
+    if (grid && (what == "CLICK" || what == "SELECT" || what == "TYPE")) {
+        // in the cell the user edits
+        widget = grid->editor();
+        if (!widget) return false;
+    }
+    if (what == "CHOOSE") {
+        auto* dialog = grid ? grid->findChild<QFileDialog*>() : nullptr;
+        if (!dialog || !dialog->isVisible() || action.size() < 4) return false;
+        auto* name = dialog->findChild<QLineEdit*>("fileNameEdit");
+        if (!name) return false;
+        name->setText(decodeText(action[3]));
+        return QMetaObject::invokeMethod(dialog, "accept");
+    }
     if (what == "CLICK") {
         click(widget);
         return true;
@@ -244,7 +263,8 @@ bool Player::perform(const SexpList& action) {
     }
     auto* list = dynamic_cast<ListView*>(widget);
     if (what == "HEADER") {
-        QHeaderView* header = list ? list->table->header() : nullptr;
+        QHeaderView* header = list ? list->table->header()
+                              : grid ? grid->horizontalHeader() : nullptr;
         int column = static_cast<int>(action[3].asInt());
         if (!header || column >= header->count()) return false;
         if (action.size() > 4) {        // draw it wider or narrower
@@ -258,13 +278,14 @@ bool Player::perform(const SexpList& action) {
         return true;
     }
     if (what == "CELL") {
-        if (!list || action.size() < 5) return false;
+        QAbstractItemView* view = grid;
+        if (list) view = list->view();
+        if (!view || action.size() < 5) return false;
         QModelIndex cell =
-            list->model->index(static_cast<int>(action[3].asInt()),
-                               static_cast<int>(action[4].asInt()));
+            view->model()->index(static_cast<int>(action[3].asInt()),
+                                 static_cast<int>(action[4].asInt()));
         if (!cell.isValid()) return false;
         std::string how = action.size() > 5 ? action[5].asKeyword() : "";
-        QAbstractItemView* view = list->view();
         view->scrollTo(cell);
         view->setFocus();
         clickAt(view->viewport(), view->visualRect(cell).center(),

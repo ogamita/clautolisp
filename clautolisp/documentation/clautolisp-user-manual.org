@@ -2033,7 +2033,7 @@ changed.
 - Shown: modal and modeless dialogs, palettes and control bars (as windows of
   their own), tab pages. Not yet: options tabs and file dialogs.
 - Controls: labels, text buttons, text boxes, check boxes, option buttons, frames,
-  tab strips, combo boxes (with images too), list boxes, list views, graphic buttons,
+  tab strips, combo boxes (with images too), list boxes, list views, grids, graphic buttons,
   picture boxes, splitters and rectangles. *The others are drawn as a grey box with the name
   of their type*, and do nothing. Windows metafiles are not shown.
 - Events: ~Clicked~, ~EditChanged~, ~MaxText~, ~ReturnPressed~, ~SetFocus~,
@@ -2041,7 +2041,8 @@ changed.
   ~DblClicked~ and ~RightClick~ (list box), ~SplitterMoved~, ~MouseMove~ (not list
   boxes nor text boxes of several lines); for picture boxes ~Paint~, ~KeyDown~,
   ~KeyUp~ and those of the mouse; for list views ~KeyDown~, ~KeyUp~,
-  ~MouseDown~, ~MouseUp~, ~ColumnClick~, ~BeginLabelEdit~, ~EndLabelEdit~ and ~RightDblClick~; ~Initialize~,
+  ~MouseDown~, ~MouseUp~, ~ColumnClick~, ~BeginLabelEdit~, ~EndLabelEdit~ and ~RightDblClick~; for grids
+  the same and ~ButtonClicked~; ~Initialize~,
   ~CancelClose~, ~Ok~, ~Cancel~, ~Close~, ~Size~, ~Move~ and ~Help~ (F1) of the
   forms. ~EventInvoke~ is ignored.
 
@@ -2062,6 +2063,12 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
 - Combo boxes with images :: all the functions ~dcl-ImageComboBox-...~.
 - List views :: all the functions ~dcl-ListView-...~. The rows and columns go when the
   form is closed.
+- Grids :: all the functions ~dcl-Grid-...~. The rows go when the form is closed; the
+  columns of ~dcl-Grid-AddColumns~ stay, since they are properties. The cells whose
+  style is a colour (30 and 31) send ~BeginLabelEdit~ and ~EndLabelEdit~ but open no
+  dialog. Those of plot styles and plotters have an empty list, those of arrow heads
+  and fonts no picture. An angle or a distance is kept as it was typed, not converted
+  to the units of the drawing.
 - Picture boxes :: all the functions ~dcl-PictureBox-...~.
 
 What is drawn in a picture box disappears when the box is painted again, unless
@@ -2092,13 +2099,17 @@ the same (inner edge), 5 raised, 6 sunken, 7 etched and 8 bump; the patterns of
 are centred unless a justification is given; an item of ~dcl-ListView-AddString~ gets
 the first image, and a delimiter at the very beginning does not count;
 ~SortTextItems~ and ~SortNumericItems~ of a list view leave the data of ~SetItemData~
-where they are; ~SetCurSel~ adds to what is selected when several items can be. One difference: ~PaintPicture~ with a
+where they are; ~SetCurSel~ adds to what is selected when several items can be;
+~dcl-Grid-SetCurCell~, ~dcl-Grid-DeleteRow~ and ~dcl-Grid-Clear~ call the handler of
+~SelChanged~; ~dcl-Grid-CancelCellEdit~ keeps what was typed, while the Escape key does
+not; checking the option button of a cell does not clear the others of its column;
+~dcl-Grid-HitPointTest~ returns ~(-1 -1)~ where there is no cell. One difference: ~PaintPicture~ with a
 mask draws a bitmap as documented, where OpenDCL draws nothing.
 
 The old spelling with underscores, ~dcl_Form_Show~, works too. A form or a
 control is given by its handle, the value of the variable ~Demo/Main~ or
 ~Demo/Main/Ok~, or by the names of its project, its form and itself. The
-functions for the other kinds of controls (~dcl-Grid-AddRow~ and so on) are not
+functions for the other kinds of controls (~dcl-Tree-AddParent~ and so on) are not
 there yet. A project in the old text form, or saved as ~.odcl.lsp~, cannot be read.
 
 ** Interactive user input (~get*~ functions)

@@ -56,6 +56,8 @@ public:
         static const QRegularExpression angle("^[-+0-9.,dDrRgGnNsSeEwW'\" ]*$");
         static const QRegularExpression integer("^[-+]?[0-9]*$");
         static const QRegularExpression distance("^[-+0-9.,eE/'\" ]*$");
+        static const QRegularExpression amount("^[0-9.]*$");
+        static const QRegularExpression percentage("^[-+0-9.,eE/'\" ]*%?$");
         static const QRegularExpression symbol("^[^<>/\\\\\":;?*|,=`]*$");
         switch (style_) {
             case 1: return accept(angle, text);
@@ -64,6 +66,8 @@ public:
             case 4: return accept(symbol, text);
             case 5: text = text.toUpper(); break;
             case 6: text = text.toLower(); break;
+            case 9: return accept(amount, text);
+            case 10: return accept(percentage, text);
             default: break;
         }
         return Acceptable;
@@ -106,6 +110,10 @@ const GeometryName* geometryName(const QString& name) {
 bool isLabelLike(const QString& type) { return type == "LABEL"; }
 
 } // namespace
+
+QValidator* makeFilter(int style, QObject* parent) {
+    return new Filter(style, parent);
+}
 
 void limitText(QLineEdit* line, const OpenDclObject& spec,
                const QString& text) {
@@ -167,7 +175,7 @@ void Axis::setSize(int value, int extent, const SplitterPosition& splitter) {
 QStringList FormPane::controlTypes() {
     return {"LABEL", "TEXT-BUTTON", "FRAME", "TEXT-BOX", "CHECK-BOX",
             "OPTION-BUTTON", "TAB-STRIP", "COMBO-BOX", "LIST-BOX", "LIST-VIEW",
-            "IMAGE-COMBO-BOX", "GRAPHIC-BUTTON", "PICTURE-BOX", "SPLITTER",
+            "GRID", "IMAGE-COMBO-BOX", "GRAPHIC-BUTTON", "PICTURE-BOX", "SPLITTER",
             "RECTANGLE"};
 }
 
@@ -283,6 +291,8 @@ void FormPane::makeWidget(Control& control) {
         makeListBox(control);
     } else if (type == "LIST-VIEW") {
         makeListView(control);
+    } else if (type == "GRID") {
+        makeGrid(control);
     } else if (type == "GRAPHIC-BUTTON" || type == "PICTURE-BOX" ||
                type == "SPLITTER") {
         makePictureControl(control);
@@ -305,6 +315,7 @@ void FormPane::makeWidget(Control& control) {
         control.widget->setMouseTracking(true);
     }
     for (const char* name : {"ListViewStyle", "ColumnHeader", "GridLines",
+                             "RowHeader", "RowHeight", "AlternatingColor",
                              "ShowSelectAlways", "FullRowSelect",
                              "MultipleSelection", "EditLabels", "LabelWrap",
                              "IconXSpacing", "List", "ItemData", "Caption", "Text", "Value", "TabCaptionList",
@@ -345,7 +356,8 @@ void FormPane::applyColors(Control& control) {
     QPalette palette = QWidget::palette();
     bool edit = control.spec.type == "TEXT-BOX" ||
                 control.spec.type == "LIST-BOX" ||
-                control.spec.type == "LIST-VIEW";
+                control.spec.type == "LIST-VIEW" ||
+                control.spec.type == "GRID";
     if (control.spec.has("ForeColor")) {
         QColor color = control.spec.color("ForeColor", palette);
         if (color.isValid()) {
@@ -410,6 +422,8 @@ void FormPane::apply(Control& control, const QString& name) {
         applyList(control, key);
     } else if (type == "LIST-VIEW") {
         applyListView(control, key);
+    } else if (type == "GRID") {
+        applyGrid(control, key);
     } else if (type == "GRAPHIC-BUTTON" || type == "PICTURE-BOX" ||
                type == "SPLITTER") {
         applyPicture(control, key);
@@ -466,7 +480,7 @@ void FormPane::apply(Control& control, const QString& name) {
                                          : QLineEdit::Normal);
             delete line->validator();
             if (style >= 1 && style <= 6) {
-                line->setValidator(new Filter(style, line));
+                line->setValidator(makeFilter(style, line));
             }
         }
     } else if (key == "justification") {
@@ -786,6 +800,7 @@ bool FormPane::eventFilter(QObject* object, QEvent* event) {
         // the rest of this is for what has the focus
         if (qobject_cast<QAbstractItemView*>(object) == nullptr) return false;
     }
+    if (control->spec.type == "GRID") return false;     // it tells by itself
     if (event->type() == QEvent::MouseMove) {
         mouseMoved(*control, *static_cast<QMouseEvent*>(event));
         return false;

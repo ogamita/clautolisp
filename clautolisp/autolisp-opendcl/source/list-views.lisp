@@ -73,13 +73,16 @@
              (when row
                (put-cell row 0 (make-cell text (cell-image (cell row 0))))))))))
 
+(defun columns-to-wire (columns)
+  (loop for column in columns
+        collect (list (column-caption column) (column-justification column)
+                      (column-width column) (column-image column))))
+
 (defun list-view-to-wire (control name)
   "What the renderer gets as the property NAME of CONTROL."
   (cond ((string= name "SelectionMark") (mark control))
         ((string= name "Columns")
-         (loop for column in (columns control)
-               collect (list (column-caption column) (column-justification column)
-                             (column-width column) (column-image column))))
+         (columns-to-wire (columns control)))
         ((string= name "Rows")
          (loop for row in (rows control)
                collect (loop for (text . image) in (row-cells row)
@@ -87,24 +90,25 @@
 
 ;;; Rows
 
-(defun row-place (control row index)
-  "Where ROW goes when it is to be at INDEX: elsewhere in a sorted list."
+(defun sorted-place (control text index rows key)
+  "Where a row that begins with TEXT goes among ROWS when it is to be at INDEX:
+elsewhere if CONTROL is sorted. KEY returns the text another row begins with."
   (let ((before (case (control-value control "Sorting")
                   (1 #'string-greaterp)
                   (2 #'string-lessp))))
-    (if before
-        (or (position-if (lambda (other)
-                           (funcall before (cell-text (cell row 0))
-                                    (cell-text (cell other 0))))
-                         (rows control))
-            (length (rows control)))
-        (min index (length (rows control))))))
+    (or (if before
+            (position-if (lambda (other) (funcall before text other)) rows
+                         :key key)
+            (and (< index (length rows)) index))
+        (length rows))))
 
 (defun add-row (control row index)
   "Put ROW in CONTROL, at INDEX if it is not sorted, and return where it is; NIL
 when INDEX is not a place."
   (when (<= 0 index)
-    (let ((index (row-place control row index)))
+    (let ((index (sorted-place control (cell-text (cell row 0)) index
+                               (rows control)
+                               (lambda (row) (cell-text (cell row 0))))))
       (flet ((moved (i) (if (<= index i) (1+ i) i)))
         (put-rows control (append (subseq (rows control) 0 index) (list row)
                                   (nthcdr index (rows control))))
@@ -385,19 +389,24 @@ column is centred when nothing is said, whatever the documentation says."
       (make-column caption justification (and width (/= width -1) width)
                    (take-optional-integer -1)))))
 
-(define-list-function (control :list-view) "AddColumns"
+(defun take-columns ()
+  "The columns in a list of lists, or the one in a list."
   (need-argument)
-  (let* ((list (pop *arguments*))
+  (let* ((list (first *arguments*))
          (lists (if (and (consp list) (not (listp (first list)))) (list list) list)))
-    (no-more-arguments)
     (unless (and (proper-list-p lists) (every #'proper-list-p lists))
       (argument-error "a list of lists is expected"))
-    (let ((new (loop for *arguments* in lists
-                     for *argument-count* = (length *arguments*)
-                     collect (prog1 (take-column) (no-more-arguments)))))
-      (when (report-p control)
-        (put-columns control (append (columns control) new))
-        (autolisp-true-symbol)))))
+    (pop *arguments*)
+    (loop for *arguments* in lists
+          for *argument-count* = (length *arguments*)
+          collect (prog1 (take-column) (no-more-arguments)))))
+
+(define-list-function (control :list-view) "AddColumns"
+  (let ((new (take-columns)))
+    (no-more-arguments)
+    (when (report-p control)
+      (put-columns control (append (columns control) new))
+      (autolisp-true-symbol))))
 
 (defun delete-column (control index)
   "Remove the column INDEX and its cells. Return true if there is one."

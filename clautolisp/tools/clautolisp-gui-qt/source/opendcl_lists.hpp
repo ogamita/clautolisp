@@ -15,9 +15,11 @@ class ComboBox : public QComboBox {
 public:
     explicit ComboBox(QWidget* parent);
     std::function<void()> dropDown;     // called when the list is to appear
+    std::function<void()> closed;       // called when it has disappeared
     int topIndex = -1;                  // to scroll to when it does
 
     void showPopup() override;
+    void hidePopup() override;
     void setItems(const QStringList& items);
     // Show beside each item its colour, or its lineweight in hundredths of a
     // millimetre.

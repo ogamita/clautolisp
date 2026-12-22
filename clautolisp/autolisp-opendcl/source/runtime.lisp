@@ -27,6 +27,7 @@
   (unsent '())                          ; names whose value the renderer lacks
   (entries '())                         ; of an image combo box: its items
   (list-view nil)                       ; what a list view shows, a LIST-VIEW
+  (grid nil)                            ; what a grid shows, a GRID
   handle)                               ; the AutoLISP value that stands for it
 
 (defstruct (entry (:constructor make-entry
@@ -49,6 +50,26 @@ it is not selected and when it is, its distance from the edge, its data."
                        (caption justification width image)))
   "WIDTH is NIL for that of the caption, -1 for that of the cells."
   caption justification width image)
+
+(defstruct grid
+  (rows '())
+  (columns '())                         ; as those of a list view
+  (current (list -1 -1))                ; the row and the column of a cell
+  (touched '()))                        ; (ROW COLUMN) of those to send again
+
+(defstruct grid-row
+  "CELLS does not have those at the end that were given nothing. The OWNED first
+ones do not take their images from the properties of their columns."
+  (cells '())
+  (owned 0)
+  (data 0))
+
+(defstruct grid-cell
+  "OTHER is the image of a cell of style 3 when it is checked, whose STATE is then
+the number of that image plus one, as in OpenDCL. ITEMS are the texts the user can
+choose from, ITEM-IMAGES their images."
+  (text "") (style -1) (image -1) (other -1) (state 0) (items '())
+  (item-images '()))
 
 (defun image-combo-p (control)
   (eq (control-type control) :image-combo-box))
@@ -453,12 +474,13 @@ says nonsense. A request it refuses leaves it as it is."
                                :test #'string-equal))))
     (cond ((null control))
           ((string= name "Selection") (setf (control-selection control) value))
-          ((control-list-view control) (list-view-changed control name value))
           (property
            (setf (cdr property) value)
            (pushnew (car property) (control-changed control)
                     :test #'string=)
-           (list-property-changed control (car property))))))
+           (list-property-changed control (car property)))
+          ((control-list-view control) (list-view-changed control name value))
+          ((control-grid control) (grid-changed control name value)))))
 
 (defun call-handler (control event arguments)
   "Call the function that handles EVENT, a name, of CONTROL. An error in it is
@@ -489,6 +511,7 @@ reported and does not close the form."
                 (from-autolisp (apply #'handle-event arguments))
               ;; anything that is not nil is true, an entity name too
               (if okp value t)))
+    (:cell-items (apply #'cell-items arguments))
     (:pick (error "Picking in the drawing is not possible yet."))))
 
 (defun handle-message (message)
@@ -569,9 +592,15 @@ active."
                             (control-selection control))
                            ((string= name "ItemImages") (entry-images control))
                            ((string= name "List") (items control))
-                           ((member name '("Rows" "Columns" "SelectionMark")
-                                    :test #'string=)
+                           ((and (control-list-view control)
+                                 (member name '("Rows" "Columns" "SelectionMark")
+                                         :test #'string=))
                             (list-view-to-wire control name))
+                           ((and (control-grid control)
+                                 (member name '("Rows" "Columns" "Cells"
+                                                "CurrentCell")
+                                         :test #'string=))
+                            (grid-to-wire control name))
                            (t (cdr (assoc name (control-properties control)
                                           :test #'string=))))))))
 
@@ -592,7 +621,8 @@ is active."
                   (names (shiftf (control-unsent control) '())))
              ;; the items before what is selected among them
              (dolist (name '("Picture" "List" "ItemImages" "ItemData" "Rows"
-                             "Columns" "Selection" "SelectionMark" "Text"))
+                             "Columns" "Cells" "CurrentCell" "Selection"
+                             "SelectionMark" "Text"))
                (when (member name names :test #'string=)
                  (send-property control name))))))
 
@@ -615,6 +645,7 @@ it. Return its number, or NIL when it was closed at once."
                                  (and (eq part form) position)))
       (mapc #'prepare-list-control (form-controls part))
       (mapc #'prepare-list-view (form-controls part))
+      (mapc #'prepare-grid (form-controls part))
       (dolist (control (form-controls part))
         (dolist (name (reverse (control-changed control)))
           (send-property control name)
@@ -780,7 +811,8 @@ be."
       (with-renderer-errors
         (send-changes)
         (send-property control (car property))))
-    (list-property-set control (car property))))
+    (list-property-set control (car property))
+    (grid-property-set control (car property))))
 
 (defun control-class-name (control)
   "The type of CONTROL as OpenDCL names it: TextButton for :TEXT-BUTTON."

@@ -47,6 +47,11 @@ void ComboBox::showPopup() {
     topIndex = -1;
 }
 
+void ComboBox::hidePopup() {
+    QComboBox::hidePopup();
+    if (closed) closed();
+}
+
 void ComboBox::setItems(const QStringList& items) {
     // The program often fills the list when it appears: have it appear again, at
     // its new size.
@@ -383,6 +388,10 @@ Sexp FormPane::call(long long cid, const QString& function,
     if (control && control->spec.type == "LIST-VIEW") {
         return callListView(*control, function.section('-', 1).toLower(),
                             arguments);
+    }
+    if (control && control->spec.type == "GRID") {
+        return callGrid(*control, function.section('-', 1).toLower(),
+                        arguments);
     }
     QAbstractItemView* view = control ? listOf(control->widget) : nullptr;
     if (!view) throw std::invalid_argument("no such function");
