@@ -1137,6 +1137,37 @@ default value DEFAULT at the origin). Returns nothing useful."
         (is (y~ (g10 mock (second s)) (+ 3.0d0 gap)))
         (is (y~ (g10 mock (third s)) (+ 3.0d0 (* 2.0d0 gap))))))))
 
+(test command-dimjogline-adds-a-jog
+  ;; DIMJOGLINE adds the "value not to scale" jog to a linear dimension's block
+  ;; WITHOUT changing the dimension's own entget (AutoCAD 2022, probe-dimjogline:
+  ;; entget unchanged, the block gains the jog geometry). The exact zigzag geometry
+  ;; is SPEC-UNCERTAIN; cador draws a conventional 3-segment zigzag.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+    (let* ((ename (clautolisp.autolisp-host:host-entlast mock))
+           (entity (clautolisp.cador::cador-find-entity-by-handle
+                    mock (clautolisp.autolisp-runtime:autolisp-ename-value ename)))
+           (block (clautolisp.cador::%entity-group-value entity 2))
+           (before (length (clautolisp.drawing:block-entities
+                            (clautolisp.cador::cador-active-drawing mock) block)))
+           (ed0 (clautolisp.autolisp-host:host-entget mock ename)))
+      (clautolisp.autolisp-host:host-command mock (list "._dimjogline" ename "5,3"))
+      (let ((after (length (clautolisp.drawing:block-entities
+                           (clautolisp.cador::cador-active-drawing mock) block)))
+            (ed1 (clautolisp.autolisp-host:host-entget mock ename)))
+        ;; the block gained the jog members (a 3-segment zigzag)
+        (is (= after (+ before 3)))
+        ;; the dimension's own entget is unchanged (the jog is block-only): the same
+        ;; group-code sequence and unchanged defining groups. (String values are
+        ;; AUTOLISP-STRING wrappers, compared via autolisp-string-value; the group
+        ;; codes are plain integers, compared with cl:equal.)
+        (is (cl:equal (mapcar #'car ed0) (mapcar #'car ed1)))
+        (is (string= (autolisp-string-value (%ct-group ed0 2))
+                     (autolisp-string-value (%ct-group ed1 2))))
+        (is (cl:equalp (%ct-group ed0 10) (%ct-group ed1 10)))
+        (is (cl:equalp (%ct-group ed0 11) (%ct-group ed1 11)))
+        (is (= (%ct-group ed0 70) (%ct-group ed1 70)))))))
+
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate
   ;; dimension adds ordinate dimensions on the SAME datum axis. Base: an X-datum

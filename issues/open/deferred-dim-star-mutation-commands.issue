@@ -128,6 +128,17 @@ series from a selection set" half can land here.
   dimension-line regen (cador has no associativity); DIMJOGLINE / DIMBREAK reuse
   =%reposition-linear-dimension= / =%linear-dimension-members=.
 
+- *DIMJOGLINE* -- clautolisp 2.5.184. Select a linear / aligned dimension, then a jog
+  point (projected onto the dimension line) or an empty token for the dimension-line
+  midpoint; cador adds the "value not to scale" jog zigzag as block geometry and,
+  matching the vendor, leaves the dimension's entget UNCHANGED (AutoCAD 2022,
+  probe-dimjogline: entget unchanged, the block gains the jog). Helper
+  =%dimension-add-jog= (a 3-segment zigzag sized to the text height); the [Remove]
+  keyword is accepted but deferred (cador does not tag jog members). Test
+  =command-dimjogline-adds-a-jog=. Probe =probes/sources/probe-dimjogline.lsp=
+  (manifest-wired). *The exact vendor jog geometry is SPEC-UNCERTAIN* -- see the
+  probe note below; cador draws a conventional zigzag.
+
 ** Vendor probe results (AutoCAD 2022, 2026-12-22)
 
 Ran =probes/sources/probe-dimtedit.lsp= + =probe-dimedit.lsp= on AutoCAD 2022
@@ -170,6 +181,22 @@ DIMLINEARs at dimension-line heights y = 3, 6, 10, base the lowest:
   8, 13: gap 5 = 2*DIMTXT with the metric template DIMTXT=2.5, i.e. Auto = twice the
   text height (2*DIMTXT*DIMSCALE). All three CONFIRM cador 2.5.183.
 
+Third run (DIMJOGLINE, 2026-12-22, probe-dimjogline,
+probe-results/autocad/ms-windows/20261222T002550Z) -- a horizontal DIMLINEAR,
+DIMJOGLINE add at a point / default (the invocation is (dimension jog-point); adding
+is implicit, only Remove is a keyword):
+- The dimension's own (entget) is UNCHANGED -- no group added or changed. The jog
+  lives only in the block: member count 9 -> 12 (point) / 13 (default). cador 2.5.184
+  matches this (jog = block geometry, entget untouched).
+- The appended block members captured were the dimension's DEFINITION POINTS
+  materialised as POINTs (0,0 / 10,0 / 10,3) and (default case) a re-appended MTEXT,
+  NOT a clean zigzag -- AutoCAD edits the dimension-line member IN PLACE and
+  materialises def points, so the jog's exact segment geometry is entangled and
+  UNCONFIRMED (SPEC-UNCERTAIN). cador draws a conventional 3-segment zigzag sized to
+  the text height; the entget-neutrality (the part that matters for fidelity) is
+  confirmed. A dedicated probe that diffs ALL members (not just appended) would pin
+  the exact shape later.
+
 BricsCAD V26 (thalassa) cross-check deferred -- AutoCAD 2026/2022 is the behavioural
 template and the findings are standard-behaviour confirmations, not a divergence to
 resolve; a BricsCAD run can confirm no divergence later.
@@ -177,9 +204,8 @@ resolve; a BricsCAD run can confirm no divergence later.
 ** Remaining
 
 The geometry-mutation batch, one at a time (each its own vendor probe): the DIMEDIT
-*Oblique extension-line slant* (promote it from data-only), then *DIMJOGLINE* (jog on
-a linear dimension line -- reuses =%reposition-linear-dimension= /
-=%linear-dimension-members=), *DIMBREAK* (break lines at crossings), *DIMINSPECT*
-(inspection frame + label). Then the *QDIM* non-interactive "Continuous series from a
-selection set" batch half. DIM and QDIM interactive halves stay deferred to the
-cadgui pick loop.
+*Oblique extension-line slant* (promote it from data-only), *DIMBREAK* (break lines
+at crossings), *DIMINSPECT* (inspection frame + label), plus a dedicated DIMJOGLINE
+probe to pin the exact zigzag geometry (currently SPEC-UNCERTAIN). Then the *QDIM*
+non-interactive "Continuous series from a selection set" batch half. DIM and QDIM
+interactive halves stay deferred to the cadgui pick loop.

@@ -86,6 +86,9 @@ probe-dimedit.lsp             cad-probe-run-dimedit-probes
 # DIMSPACE's effect on a stack of parallel linear dimensions: the group-10 Y
 # (dimension-line offset) of each after value / 0 / Auto spacing.
 probe-dimspace.lsp            cad-probe-run-dimspace-probes
+# DIMJOGLINE: diff a linear dimension's entget + block member count across a jog
+# Add, to learn how the "not to scale" jog is stored.
+probe-dimjogline.lsp          cad-probe-run-dimjogline-probes
 # Drives real commands (LINE/CIRCLE/...) to capture LASTPROMPT; keep near the
 # end, before the documents suite.
 probe-command-prompts.lsp     cad-probe-run-command-prompts-probes

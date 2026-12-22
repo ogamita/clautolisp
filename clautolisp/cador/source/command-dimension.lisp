@@ -1605,6 +1605,69 @@ probe-results/autocad/ms-windows/20261222T001015Z) -- base at offset 3, others a
                     (%reposition-linear-dimension host (car pair) new-off))))))))))
   tokens)
 
+(defun %dimension-add-jog (host entity jogpt)
+  "Add a jog glyph -- the 'value not to scale' zigzag -- to linear / aligned
+DIMENSION ENTITY's block, centred at JOGPT projected onto the dimension line (or the
+dimension-line midpoint when JOGPT is NIL). The dimension's own entget is left
+unchanged: the jog is block geometry only (AutoCAD 2022, probe-dimjogline). Returns
+ENTITY.
+
+;;; SPEC-UNCERTAIN: the exact AutoCAD jog zigzag geometry (segment coordinates, size,
+;;; angle) is not pinned -- probe-dimjogline showed the vendor block change entangles
+;;; definition-point materialisation with an in-place dimension-line edit, so the
+;;; jog's precise shape is unconfirmed. cador draws a conventional 3-segment zigzag
+;;; sized to the text height. See deferred-dim-star-mutation-commands."
+  (multiple-value-bind (dl1 dl2 mid u nrm) (%linear-dim-line-geometry entity)
+    (declare (ignore dl1 dl2))
+    (when (and mid u nrm)
+      (let* ((block (%entity-group-value entity 2))
+             (layer (%current-layer-name host))
+             (h (%dim-text-height host))
+             (w (* 0.5d0 h)) (jh (* 0.5d0 h))
+             (pp (or jogpt mid))
+             ;; project the jog point onto the dimension line (through MID along U)
+             (s (+ (* (- (first pp) (first mid)) (first u))
+                   (* (- (second pp) (second mid)) (second u))))
+             (c (%v+ mid (%v* s u)))
+             ;; a 3-segment zigzag "Z" across the dimension line, centred at C
+             (pa (%v- c (%v* w u)))
+             (pb (%v+ (%v- c (%v* (* 0.33d0 w) u)) (%v* jh nrm)))
+             (pd (%v- (%v+ c (%v* (* 0.33d0 w) u)) (%v* jh nrm)))
+             (pe (%v+ c (%v* w u))))
+        (when (stringp block)
+          (%host-add-entity host (%dim-line-member pa pb layer) 'command block)
+          (%host-add-entity host (%dim-line-member pb pd layer) 'command block)
+          (%host-add-entity host (%dim-line-member pd pe layer) 'command block))
+        entity))))
+
+(defun %cmd-dimjogline (host tokens)
+  "DIMJOGLINE: add the 'value not to scale' jog zigzag to a linear / aligned
+dimension's dimension line. Select the dimension, then a jog point (projected onto
+the dimension line) or an empty token for the default (the dimension-line midpoint).
+The dimension's entget is unchanged -- the jog is block geometry only (AutoCAD 2022,
+probe-dimjogline). The [Remove] keyword is accepted but deferred (cador does not tag
+jog members, so it cannot reliably remove one yet); it consumes its selection and
+leaves the drawing unchanged."
+  (let ((tok (first tokens)))
+    (when (and tok (%command-option-p tok "r" "remove"))
+      (setf tokens (rest tokens))
+      (multiple-value-bind (e p r) (%take-pick host tokens)
+        (declare (ignore e p))
+        (return-from %cmd-dimjogline r))))
+  (multiple-value-bind (entity pick rest) (%take-pick host tokens)
+    (declare (ignore pick))
+    (unless (and entity (eq (entity-handle-kind entity) :dimension)
+                 (%dimension-linear-base-p entity))
+      (return-from %cmd-dimjogline tokens))
+    (setf tokens rest)
+    (let* ((tok (first tokens))
+           (p (and tok (not (and (stringp tok) (string= tok "")))
+                   (%command-token-point tok))))
+      (when (and tok (or p (and (stringp tok) (string= tok ""))))
+        (setf tokens (rest tokens)))
+      (%dimension-add-jog host entity (and p (%xy p)))))
+  tokens)
+
 (define-cador-command "DIMLINEAR"   '%cmd-dimlinear)
 (define-cador-command "DIMALIGNED"  '%cmd-dimaligned)
 (define-cador-command "DIMRADIUS"   '%cmd-dimradius)
@@ -1619,6 +1682,7 @@ probe-results/autocad/ms-windows/20261222T001015Z) -- base at offset 3, others a
 (define-cador-command "DIMTEDIT"    '%cmd-dimtedit)
 (define-cador-command "DIMEDIT"     '%cmd-dimedit)
 (define-cador-command "DIMSPACE"    '%cmd-dimspace)
+(define-cador-command "DIMJOGLINE"  '%cmd-dimjogline)
 (define-cador-command '("DIMSTYLE" "-DIMSTYLE") '%cmd-dimstyle)
 (define-cador-command "LEADER"      '%cmd-leader)
 (define-cador-command "QLEADER"     '%cmd-qleader)

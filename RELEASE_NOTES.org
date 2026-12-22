@@ -3975,3 +3975,11 @@ height, 2*DIMTXT*DIMSCALE). The spaced dimensions' lines are stacked outward fro
 the base in order of their distance from it. The spacing was confirmed against
 AutoCAD 2022. This is the first command that regenerates a dimension's block
 geometry in place.
+
+* clautolisp 2.5.184: DIMJOGLINE adds a dimension-line jog
+The =DIMJOGLINE= command now works: select a linear or aligned dimension, then a jog
+point (or Enter for the dimension-line midpoint), and cador adds the "value not to
+scale" jog zigzag to the dimension. As on AutoCAD 2022, the jog is drawn geometry
+only -- it does not change the dimension's =entget=. The jog's exact shape is a
+conventional zigzag sized to the text height. The Remove option is accepted but not
+yet effective.
