@@ -1,0 +1,10 @@
+{
+  "product": "autocad",
+  "platform": "ms-windows",
+  "timestamp_utc": "20261222T225522Z",
+  "status": "completed",
+  "exit_code": 0,
+  "runner_template": "acad.exe /nologo empty.dwg /b run-gui.scr  (GUI; COM live)",
+  "result_file": "probe-results/autocad/ms-windows/20261222T225522Z/results.sexp",
+  "note": "B11 ActiveX / reactors (ch.19/20/21) on a GUI AutoCAD 2022 seat (COM live; a headless accoreconsole has no live object model). Findings: vlax-map-collection RETURNS the collection object (IAcadLayers), fn called once; vlr-types -> :VLR-*-Reactor keywords; vlr-editor-reactor and vlr-acdb-reactor (2-arg) construct; AutoCAD VALIDATES the event vocabulary -- a bogus :vlr-* is rejected ("nom de reaction incorrect"); (type reactor) -> VLR-Editor-Reactor; a commandEnded editor reactor FIRES under /b (REGENALL -> callback ran). vlax-for BINDS the loop variable in all four scopes (BEFORE/OUTER/nil restored), settling vlax-for-binding-rule-unprobed. clautolisp divergences (filed): map-collection returns nil not the collection; does not validate the event vocabulary; (type reactor) errors; vlr-acdb-reactor wants 3 args; reactor did not fire."
+}

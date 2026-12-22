@@ -1,0 +1,71 @@
+#+TITLE: clautolisp-activex-reactor-divergences -- clautolisp's ActiveX/reactor layer diverges from AutoCAD on six observable points
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: divergence
+#+DEPENDS:
+#+BRANCH: fix-clautolisp-activex-reactor-divergences
+
+Title: clautolisp's ActiveX / reactor layer diverges from AutoCAD on six
+observable points (B11 capture)
+
+* Summary
+
+The windows-runner-sunset probe campaign ran probe-activex-reactors.lsp on a
+live GUI AutoCAD 2022 seat (COM available) and on the clautolisp baseline.
+Six points where clautolisp's exhibited behaviour differs from AutoCAD's were
+found. Each is captured in autolisp-spec ch.19/20/21 (the =*** Tested
+Behaviour= subsections of VLAX-MAP-COLLECTION, VLR-TYPES, VLR-EDITOR-REACTOR)
+and backed by:
+
+- AutoCAD: probe-results/autocad/ms-windows/20261222T225522Z/results.sexp
+- clautolisp baseline: reproduce with
+  =clautolisp-sbcl --no-init -q -l <driver loading probe-core + probe-activex-reactors> -x '(princ "")'=
+
+None was fixed in the capture commit (2.5.225); this ticket tracks the work.
+They are not regressions -- they are pre-existing incompleteness in the
+in-process ActiveX / reactor emulation, surfaced now that the AutoCAD answer
+is pinned before the Windows runner is lost.
+
+* The six divergences (lightest -> heaviest)
+
+1. =vlr-types= return FORMAT. AutoCAD returns the reactor-type names as mixed
+   -case =:VLR-*-Reactor= keywords =(:VLR-Linker-Reactor :VLR-Editor-Reactor
+   ...)=; clautolisp returns bare upcased symbols =(ACDB COMMAND DEEPCLONE
+   ...)=. Portable code that compares against the documented names breaks.
+   Fix: return the =:VLR-*-Reactor= keyword spellings.
+
+2. =(type <reactor>)= ERRORS in clautolisp ("No AutoLISP runtime type
+   designator is defined for #S(...REACTOR...)"); AutoCAD returns the type
+   designator symbol, e.g. =VLR-Editor-Reactor=. Fix: teach the TYPE builtin
+   a designator for the reactor struct (per reactor kind).
+
+3. =vlr-acdb-reactor= ARITY. clautolisp signals "VLR-ACDB-REACTOR expects 3,
+   got 2"; AutoCAD's (and the documented) form is 2-arg =(vlr-acdb-reactor
+   data callbacks)=. Fix: accept the 2-arg form.
+
+4. =vlax-map-collection= RETURN value. AutoCAD returns THE COLLECTION OBJECT
+   itself (=#<VLA-OBJECT IAcadLayers ...>=); clautolisp returns nil. The fn
+   is applied once per member on both. Fix: return the collection argument.
+
+5. Reactor event-name VOCABULARY is not validated. AutoCAD REJECTS a bogus
+   =:vlr-*= event at construction ("nom de reaction incorrect");
+   clautolisp accepts any symbol and constructs a reactor that can never
+   fire. Fix: validate the event name against the kind's documented event set
+   and signal on an unknown one.
+
+6. Reactor FIRING. On AutoCAD a =:vlr-commandEnded= editor reactor fires under
+   a /b script -- after installing it and running =(command "_.REGENALL")= the
+   callback had run (=*car-fired*= -> =("commandEnded")=). In the clautolisp
+   baseline the same reactor did not fire (=*car-fired*= stayed nil). This is
+   the heaviest item: clautolisp needs to actually dispatch editor/command
+   reactor events from the command loop. Scope it against the cadgui epic
+   (the GUI command loop is where real firing will live).
+
+* Notes
+
+- vlax-for is NOT in this list: AutoCAD BINDS the loop variable exactly as
+  clautolisp does -- see issues/closed/vlax-for-binding-rule-unprobed (its
+  AutoCAD column was filled by the same GUI run).
+- BricsCAD-parity ActiveX items (vlax-tmatrix, the full vlr-* constructor
+  set, vlr-pers) are not perishable (macOS, after sunset) and are out of
+  scope here.

@@ -37,6 +37,7 @@ probe-vl-catch-all-apply.lsp  cad-probe-run-vl-catch-all-apply-probes
 probe-error-function.lsp      cad-probe-run-error-function-probes
 probe-foreach-scope.lsp       cad-probe-run-foreach-scope-probes
 probe-vlax-for-scope.lsp      cad-probe-run-vlax-for-scope-probes
+probe-activex-reactors.lsp    cad-probe-run-activex-reactors-probes
 probe-block-walk.lsp          cad-probe-run-block-walk-probes
 probe-xdata.lsp               cad-probe-run-xdata-probes
 probe-entget-pointers.lsp     cad-probe-run-entget-pointer-probes

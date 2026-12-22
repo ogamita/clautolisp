@@ -801,3 +801,45 @@ entry updated with the probe cite (autolisp-spec 0.14.32); RELEASE_NOTES entry.
 
 With B13 done, the only remaining batch is B11 (ActiveX / reactors, GUI / live
 state), plus the B10/B12 follow-ups already listed.
+
+* B11 (ActiveX / reactors) captured -- 2026-12-22 (pfenny AutoCAD 2022, GUI seat)
+
+The last batch, and it needed a LIVE COM object model, so a GUI acad.exe /b
+seat (an interactive Windows session), not accoreconsole -- a headless
+console has no ActiveX document, which is itself the feasibility datum for
+the chapter. New probe probe-activex-reactors.lsp
+(probes/sources/manifest.txt, run cad-probe-run-activex-reactors-probes);
+probe-vlax-for-scope.lsp was run alongside it to fill the AutoCAD column it
+was still owed. Results:
+probe-results/autocad/ms-windows/20261222T225522Z/.
+
+Captured on AutoCAD 2022:
+- =vlax-map-collection= RETURNS THE COLLECTION OBJECT itself
+  (=#<VLA-OBJECT IAcadLayers ...>=), fn applied once per member.
+- =vlr-types= -> =:VLR-*-Reactor= keyword list.
+- =vlr-editor-reactor= / =vlr-acdb-reactor= (2-arg) construct; =(type
+  reactor)= -> =VLR-Editor-Reactor=; the event-name VOCABULARY IS VALIDATED
+  -- a bogus =:vlr-*= is rejected ("nom de reaction incorrect").
+- A =:vlr-commandEnded= editor reactor FIRES under /b: install it, run
+  =(command "_.REGENALL")=, the callback had run.
+- =vlax-for= BINDS the loop variable in all four scopes (fills the AutoCAD
+  column of issues/closed/vlax-for-binding-rule-unprobed; confirms the rule
+  on every target).
+
+Folded into autolisp-spec 0.14.33 (Tested Behaviour subsections of
+VLAX-MAP-COLLECTION, VLR-TYPES, VLR-EDITOR-REACTOR, VLAX-FOR). Six clautolisp
+divergences from AutoCAD (map-collection returns nil; no event-vocabulary
+check; (type reactor) errors; vlr-acdb-reactor wants 3 args; vlr-types format;
+reactor did not fire) are tracked in
+issues/open/clautolisp-activex-reactor-divergences.issue -- captured and
+documented, not fixed in this commit. clautolisp 2.5.225.
+
+* CAMPAIGN COMPLETE -- every batch B1..B13 captured on AutoCAD before sunset
+
+B1-B13 are all captured. The perishable AutoCAD-only surface the campaign set
+out to preserve before the Windows runner is lost is recorded in
+probe-results/autocad/ms-windows/ and folded into the spec. Remaining
+follow-ups are non-perishable (BricsCAD parity, other acet-* families, the
+B12 option-menu commands, and fixing the six clautolisp divergences B11
+surfaced) and no longer race the runner. This campaign issue can be closed
+once pjb confirms the sunset; the follow-up work lives in its own tickets.

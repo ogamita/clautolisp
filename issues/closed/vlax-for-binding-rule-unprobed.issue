@@ -151,3 +151,23 @@ the closing condition above. The AutoCAD column stays UNAVAILABLE:
 accoreconsole has no ActiveX object model, and a full acad.exe run goes
 through COM (autocad-com-fails-in-disconnected-windows-session). Nothing to
 change in clautolisp.
+
+** AutoCAD answered too: BIND -- 2026-12-22 (empirical, replaces UNAVAILABLE)
+
+The AutoCAD column is no longer unavailable. During the windows-runner-sunset
+probe campaign, =probe:suite:autocad:windows= ran on a GUI acad.exe /b seat
+(an interactive Windows session, COM live -- not the disconnected session that
+made autocad-com-fails-in-disconnected-windows-session), via
+probe-activex-reactors.lsp's companion probe-vlax-for-scope run
+(probe-results/autocad/ms-windows/20261222T225522Z):
+
+| case                  | AutoCAD Windows | BricsCAD Windows | BricsCAD macOS | clautolisp  |
+|-----------------------+-----------------+------------------+----------------+-------------|
+| own /-local           | (BEFORE 1)      | (BEFORE 1)       | (BEFORE 1)     | (BEFORE 1)  |
+| caller's /-local      | (BEFORE 1)      | (BEFORE 1)       | (BEFORE 1)     | (BEFORE 1)  |
+| global                | (OUTER 1)       | (OUTER 1)        | (OUTER 1)      | (OUTER 1)   |
+| bound nowhere         | (nil 1)         | (NIL 1)          | (NIL 1)        | (nil 1)     |
+
+All four implementations BIND the VLAX-FOR loop variable, exactly as they do
+FOREACH's. The by-analogy rule is now empirically confirmed on every target.
+Nothing to change in clautolisp.

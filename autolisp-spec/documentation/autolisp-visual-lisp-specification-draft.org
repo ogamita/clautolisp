@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.32
+#+VERSION: 0.14.33
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.32*.
+The current document version is *0.14.33*.
 
 Any modification of this document must increment its version number.
 
@@ -1782,6 +1782,16 @@ further down the dynamic chain, so a ~vlax-for~ over a name a caller had
 bound wrote *that* binding and left the last collection member in it.
 That was the code ~foreach~ carried until AutoCAD was probed, and
 ~vlax-for~ had simply been left behind when it was corrected.
+
+*** Tested Behaviour (probe vlax-for-scope, AutoCAD 2022 GUI, 2026-12-22)
+Probe =probes/sources/probe-vlax-for-scope.lsp= on a GUI AutoCAD 2022 seat
+(2026-12-22) confirms =vlax-for= BINDS its loop variable: over the Layers
+collection, in all four scopes -- function /-local, caller /-local, global,
+and unbound -- the variable's prior value is RESTORED after the loop
+(=BEFORE= / =OUTER= / =nil=), never left holding the last member. This matches
+=foreach= and confirms, by measurement, clautolisp's 2.0.26 by-analogy choice
+(issues/closed/vlax-for-binding-rule-unprobed).
+
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -74285,6 +74295,16 @@ Signals an AutoLISP-visible error if `collection` is not an automation collectio
 - Autodesk documents this as applying `function` to every object in the collection.
 - The primary observable contract is side-effecting traversal.
 
+*** Tested Behaviour (probe activex-reactors, AutoCAD 2022 GUI, 2026-12-22)
+Probe =probes/sources/probe-activex-reactors.lsp= on a GUI AutoCAD 2022 seat
+(2026-12-22; a headless accoreconsole has no live ActiveX model). The function is applied
+once per member (count 1 over the one-layer Layers collection), and
+=vlax-map-collection= RETURNS THE COLLECTION OBJECT itself
+(=#<VLA-OBJECT IAcadLayers ...>=) -- not nil, not a list of results. So the
+aggregate return is the collection. clautolisp returns nil here (divergence,
+filed clautolisp-activex-reactor-divergences).
+
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -75370,6 +75390,19 @@ Reactor object.
 *** Side Effects
 Registers editor callbacks with the host event system.
 
+*** Tested Behaviour (probe activex-reactors, AutoCAD 2022 GUI, 2026-12-22)
+Probe =probes/sources/probe-activex-reactors.lsp= on a GUI AutoCAD 2022 seat
+(2026-12-22; a headless accoreconsole has no live ActiveX model). =(vlr-editor-reactor nil '((:vlr-commandEnded
+. cb)))= constructs a reactor whose =(type ...)= is =VLR-Editor-Reactor=. The
+event-name VOCABULARY IS VALIDATED: a bogus =:vlr-*= is REJECTED with an error
+(=nom de reaction incorrect=). The reactor FIRES under a /b script -- after
+installing =:vlr-commandEnded= and running =(command "_.REGENALL")=, the
+callback had run. clautolisp accepts ANY event name (no vocabulary check),
+=(type reactor)= errors, =vlr-acdb-reactor= wants 3 args not 2, and the reactor
+did not fire in this probe (divergences, filed
+clautolisp-activex-reactor-divergences).
+
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -76030,6 +76063,19 @@ List of type symbols.
 
 *** Side Effects
 None.
+
+*** Tested Behaviour (probe activex-reactors, AutoCAD 2022 GUI, 2026-12-22)
+Probe =probes/sources/probe-activex-reactors.lsp= on a GUI AutoCAD 2022 seat
+(2026-12-22; a headless accoreconsole has no live ActiveX model). Returns the reactor-type names as
+=:VLR-*-Reactor= keywords: =(:VLR-Linker-Reactor :VLR-Editor-Reactor
+:VLR-AcDb-Reactor :VLR-DocManager-Reactor :VLR-Command-Reactor
+:VLR-Lisp-Reactor :VLR-DXF-Reactor :VLR-DWG-Reactor :VLR-Insert-Reactor
+:VLR-Wblock-Reactor :VLR-SysVar-Reactor :VLR-DeepClone-Reactor
+:VLR-XREF-Reactor :VLR-Undo-Reactor :VLR-Window-Reactor
+:VLR-Toolbar-Reactor :VLR-Mouse-Reactor :VLR-Miscellaneous-Reactor
+:VLR-Object-Reactor)=. clautolisp returns bare upcased symbols =(ACDB
+COMMAND ...)= -- a format divergence (filed).
+
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
