@@ -1374,8 +1374,8 @@ records ~tblsearch~ and ~tblnext~ return are converted too: VPORT 50/51
 (snap rotation, view twist), VIEW 50 (twist) and STYLE 50 (oblique
 angle). ELLIPSE 41/42 (parameters), a polyline 42 (bulge) and the HATCH
 gradient angle 460 (radians in the file) are not degree angles and are
-copied as they are. The header variables (~$ANGBASE~, ~$SNAPANG~, ...)
-are not converted: cador's ~getvar~ does not read them from the file.
+copied as they are. In the header only ~$ANGBASE~ is in degrees, and is
+converted too (~$NORTHDIRECTION~ is in radians in the file).
 Up to 2.3.30 the entity angles, and up to 2.3.32 the HATCH,
 VIEWPORT and table-record ones, the
 file values were copied unconverted, so an ARC of 0..90 degrees from a
@@ -1587,6 +1587,11 @@ provides that surface through the host backend:
   LISP namespace goes with it. A session always keeps one drawing: closing
   the last opens a fresh untitled one (AutoCAD is left with none). Saving
   names the drawing after its file (~DWGNAME~), as ~vla-saveas~ does too.
+  A DXF file has what AutoCAD needs to open it: the header variables of the
+  format, a handle and an owner for each table and record, a ~BLOCK~ for each
+  block record, and the objects of a new drawing (layouts, plot styles, ...).
+  System variables saved in the drawing that are not variables of the DXF
+  header, as ~MSLTSCALE~, are not in the file.
   *Startup files, per drawing.* After clautolisp's own init file, the
   product's startup files found on the support path run as the product runs
   them: under the AutoCAD dialects ~acad.lsp~ once and ~acaddoc.lsp~ for

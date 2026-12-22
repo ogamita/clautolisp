@@ -231,3 +231,24 @@ variable has to be set in-process."
           (is (equal "Drawing1.dwg" (clautolisp.drawing:drawing-name drawing)))
           (is (plusp (hash-table-count (clautolisp.drawing:drawing-blocks drawing)))
               "with the template, the startup document carries its structure")))))
+
+(test a-saved-drawing-has-the-objects-of-every-drawing
+  "AutoCAD refuses a DXF without ACAD_GROUP, a layer without plot style or a layout without
+its block (deferred-dxf-header-only-header-variables)."
+  (let* ((mock (make-cador)) (drawing (cador-active-drawing mock)))
+    (uiop:with-temporary-file (:pathname path :type "dxf")
+      (clautolisp.cador::cador-save-drawing mock drawing (namestring path))
+      (let* ((saved (clautolisp.drawing:read-drawing path))
+             (root (clautolisp.drawing:drawing-root-dictionary-handle saved)))
+        (flet ((member-handle (dictionary key)
+                 (clautolisp.drawing:dictionary-member-handle saved dictionary key)))
+          (is (stringp root))
+          (is (member-handle root "ACAD_GROUP"))
+          (let ((layer (clautolisp.drawing:find-table-record saved :layer "0")))
+            (is (equal (member-handle (member-handle root "ACAD_PLOTSTYLENAME") "Normal")
+                       (cdr (assoc 390 (clautolisp.drawing:symbol-table-record-data layer))))))
+          (dolist (name '("*Model_Space" "*Paper_Space" "*Paper_Space0"))
+            (is (clautolisp.drawing:find-block saved name) "~A" name)))
+        ;; and none of them is in the model space
+        (setf (cador-active-drawing mock) saved)
+        (is (null (clautolisp.cador::%block-entity-handles mock "*Model_Space")))))))

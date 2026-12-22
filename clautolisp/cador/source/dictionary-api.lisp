@@ -54,7 +54,8 @@ an ename at all."
   "File the product's default objects in the fresh root dictionary ROOT-HANDLE.
 Two passes: make every object (filed in its dictionary), then resolve each
 (CODE :REF TYPE NAME) pointer -- to the table record of that name, else to
-the made object of that type and key; an unresolved one is left out."
+the made object of that type and key; one to nothing is 0, one that is not
+found is left out."
   (let* ((made '())
          (key (%default-objects-key host))
          (forms (%measured-set key *measured-default-objects*)))
@@ -95,8 +96,20 @@ the made object of that type and key; an unresolved one is left out."
                    (dolist (member members)
                      (make handle member)))))
              (resolve (type name)
+               ;; a pointer to nothing is there, as 0: AutoCAD refuses a detail
+               ;; view style without it
+               (when (string-equal type "erased")
+                 (return-from resolve "0"))
                (let ((kind (cdr (assoc type *default-object-record-kinds*
                                        :test #'string-equal))))
+                 ;; the second layout has its block in every new drawing
+                 (when (and (eq kind :block-record) (string-equal name "*Paper_Space0")
+                            (null (cador-find-table-record host kind name)))
+                   (clautolisp.drawing:add-table-record
+                    drawing
+                    (clautolisp.drawing:make-symbol-table-record
+                     :kind :block-record :name name
+                     :data (list (cons 0 "BLOCK_RECORD") (cons 2 name) (cons 70 0)))))
                  (if kind
                      (let ((record (cador-find-table-record host kind name)))
                        (and record (symbol-table-record-id record)))

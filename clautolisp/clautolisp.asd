@@ -172,6 +172,7 @@
    (:file "drawing/source/dictionary")
    (:file "drawing/source/insertion")
    (:file "drawing/source/persistence")
+   (:file "drawing/source/dxf-layout")
    (:file "drawing/source/dxf"))
   :in-order-to ((asdf:test-op
                  (asdf:test-op "clautolisp/drawing/tests")))

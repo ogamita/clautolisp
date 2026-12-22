@@ -909,6 +909,8 @@ collections enumerate only their top-level entities."
           when (and entity
                     (not (member (entity-handle-kind entity)
                                  '(:attrib :vertex :seqend)))
+                    ;; nor the dictionaries, layouts, ..., which have no owner either
+                    (clautolisp.drawing:graphical-entity-p entity)
                     (let ((owner (entity-handle-block entity)))
                       (if owner
                           (string-equal owner name)

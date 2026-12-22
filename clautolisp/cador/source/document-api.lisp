@@ -83,6 +83,17 @@ GETVAR answered nil there. Returns DRAWING."
     (setf (clautolisp.drawing:drawing-dbmod drawing) 0)
     drawing))
 
+(defun %ensure-default-objects (host drawing)
+  "Give DRAWING, open in HOST but maybe not the active one, its root dictionary."
+  (let ((active (cador-active-drawing host))
+        (cell (%cador-extension-dictionary-cell host)))
+    (unwind-protect
+         (progn (setf (cador-active-drawing host) drawing)
+                (funcall '%ensure-root-dictionary host))
+      (unless (eq active drawing)
+        (setf (cador-active-drawing host) active)
+        (setf (%cador-extension-dictionary-cell host) cell)))))
+
 (defun cador-save-drawing (host drawing path &key format version)
   "Write DRAWING to PATH -- FORMAT / VERSION, then the drawing's own, the
 path's extension, and as a last resort the dialect's default (SAVEFORMAT /
@@ -92,6 +103,8 @@ DWGNAME then reports. Clears DBMOD (WRITE-DRAWING). Returns PATH."
   ;; write them (viewports.lisp)
   (when (eq drawing (cador-active-drawing host))
     (funcall 'cador-sync-active-vport host))
+  ;; and a file has the objects that every drawing has
+  (%ensure-default-objects host drawing)
   (multiple-value-bind (container default-version) (cador-default-drawing-format host)
     (let ((clautolisp.drawing:*default-drawing-format* container)
           (clautolisp.drawing:*default-drawing-version* default-version))
