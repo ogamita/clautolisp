@@ -550,7 +550,9 @@ bool Player::perform(const SexpList& action) {
     if (what == "TAB") {
         auto* tabs = dynamic_cast<TabStrip*>(widget);
         if (!tabs) return false;
-        tabs->choose(static_cast<int>(action[3].asInt()));
+        QRect place = tabs->tabPlace(static_cast<int>(action[3].asInt()));
+        if (place.isEmpty()) return false;
+        clickAt(tabs->tabBar(), place.center());
         return true;
     }
     auto* list = dynamic_cast<ListView*>(widget);

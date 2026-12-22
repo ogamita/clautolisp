@@ -63,6 +63,10 @@ The items of an image combo box have images: ="ItemImages"=, also of the wire on
 a list with =(IMAGE SELECTED-IMAGE INDENT)= for each item. An image is an index in the
 image list of the control, -1 for none. clautolisp sends it after ="List"=.
 
+A combo box of layers has their state: ="LayerStates"=, of the wire only and sent after
+="List"=, is a list with =(COLOUR OFF FROZEN)= for each item. COLOUR is a number of AutoCAD,
+or =(RED GREEN BLUE)=.
+
 A file explorer has a property of the wire only, ="Start"=, =(PATH EXTENSION)=, sent before
 =:form-show=. PATH ends in a slash when it is a folder; both may be =""=. When the form is
 closed with 1, the renderer first sends =:property-changed= with ="Files"=, the list of the

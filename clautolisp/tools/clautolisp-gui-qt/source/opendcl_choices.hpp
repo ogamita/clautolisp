@@ -102,6 +102,10 @@ public:
 
     void choose(int index);             // what a click does
     void setTabSizes(int minimum, bool fixed);
+    // Several rows when the tabs do not fit in one; the look of buttons.
+    void setTabLook(bool rows, bool buttons);
+    int rowCount() const;
+    QRect tabPlace(int index) const;    // in the bar
     // Return whether another tab has become current.
     bool showTab(int index);
     bool hideTab(int index);

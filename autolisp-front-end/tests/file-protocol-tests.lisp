@@ -199,6 +199,27 @@ content visible; the temp file is renamed atomically each time."
                        (alfe.protocol.file:read-file-as-string target))))
       (delete-workdir workdir))))
 
+(test protocol-write-atomic-file-to-a-reader-that-deletes-the-file-at-once
+  "The file can be gone as soon as it is renamed: the reader takes it and deletes
+it. It was written all the same, and that is no error."
+  (let* ((workdir (make-test-workdir "atomic-taken"))
+         (target (merge-pathnames "value.txt" workdir))
+         (stop nil)
+         (reader (bordeaux-threads:make-thread
+                  (lambda ()
+                    (loop until stop do (ignore-errors (delete-file target)))))))
+    (unwind-protect
+         (is (null (loop repeat 1000
+                         thereis (handler-case
+                                     (progn (alfe.protocol.file:write-atomic-file
+                                             target "taken")
+                                            nil)
+                                   (error (condition)
+                                     (princ-to-string condition))))))
+      (setf stop t)
+      (bordeaux-threads:join-thread reader)
+      (delete-workdir workdir))))
+
 (test protocol-write-atomic-file-gives-up-loudly-and-cleans-its-temp
   "The overwriting rename is retried, because on Windows it fails transiently
 while the other party still has the target open

@@ -183,6 +183,8 @@ has put there, and its octets."
 
 ;;; Pictures
 
+(defvar *interlace* 0)
+
 (defun png (width height depth kind rows &rest chunks)
   "A PNG file. ROWS are lists of octets, each with its filter."
   (flet ((chunk (type data)
@@ -190,7 +192,8 @@ has put there, and its octets."
              (list (big-endian 4 (length data)) (map 'list #'char-code type) data
                    (u 4 0)))))
     (octets #x89 #x50 #x4E #x47 13 10 26 10
-            (chunk "IHDR" (list (big-endian 4 width) (big-endian 4 height) depth kind 0 0 0))
+            (chunk "IHDR" (list (big-endian 4 width) (big-endian 4 height) depth kind 0 0
+                                *interlace*))
             (loop for (type data) in chunks collect (chunk type data))
             (chunk "IDAT" (zlib-stored (octets rows)))
             (chunk "IEND" '()))))
@@ -201,6 +204,21 @@ has put there, and its octets."
               (clautolisp.autolisp-opendcl::png-pixels octets))))
     (loop for i from 0 below (length all) by 4
           collect (coerce (subseq all i (+ i 4)) 'list))))
+
+(test interlaced-png-files-are-read
+  ;; 3 by 3: the passes 1, 4, 5, 6 and 7, each with filters of its own
+  (let ((*interlace* 1))
+    (is (equal '(1 2 3 4 5 6 7 8 9)
+               (mapcar #'first
+                       (pixel-list (png 3 3 8 0 '((0 1) (2 3) (1 7 2) (0 2) (2 6)
+                                                  (0 4 5 6)))))))
+    ;; less than an octet for each pixel, and a single pixel
+    (is (equal '(255 0 0 255 255 0)
+               (mapcar #'first
+                       (pixel-list (png 3 2 1 0 '((0 #x80) (0 0) (0 0) (0 #b11000000)))))))
+    (is (equal '((3 2 1 4)) (pixel-list (png 1 1 8 6 '((0 1 2 3 4))))))
+    (is (eq :refused (handler-case (pixel-list (png 3 3 8 0 '((0 1) (0 3))))
+                       (clautolisp.autolisp-opendcl::image-file-error () :refused))))))
 
 (test png-files-are-read
   ;; the filters

@@ -2,14 +2,18 @@
 #include "opendcl_form.hpp"
 
 #include <QHBoxLayout>
+#include <QHelpEvent>
 #include <QKeyEvent>
 #include <QLocale>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPointer>
 #include <QScrollBar>
+#include <QSet>
 #include <QStyleOption>
 #include <QStyledItemDelegate>
+#include <QStylePainter>
+#include <QToolTip>
 #include <QWheelEvent>
 
 #include <stdexcept>
@@ -402,6 +406,42 @@ public:
     }
     int minimum_ = -1;
     bool fixed_ = false;
+    bool rows_ = false;                 // several rows, when one is too narrow
+    bool buttons_ = false;              // drawn as buttons
+
+    // Where the tab is. Qt has one row only: with several ones they are placed,
+    // drawn and clicked here.
+    QRect place(int index) const {
+        return rows_ ? places().value(index) : tabRect(index);
+    }
+    int at(const QPoint& point) const {
+        for (int i = 0; i < count(); ++i) {
+            if (isTabVisible(i) && place(i).contains(point)) return i;
+        }
+        return -1;
+    }
+    int rowCount() const {
+        QSet<int> tops;
+        if (rows_) {
+            const QList<QRect> all = places();
+            for (const QRect& tab : all) if (!tab.isNull()) tops.insert(tab.top());
+        }
+        return qMax(1, static_cast<int>(tops.size()));
+    }
+    QSize sizeHint() const override {
+        if (!rows_) return QTabBar::sizeHint();
+        QSize size(0, 0);
+        const QList<QRect> all = places();
+        for (const QRect& tab : all) {
+            if (!tab.isNull()) {
+                size = size.expandedTo(QSize(tab.right() + 1, tab.bottom() + 1));
+            }
+        }
+        return size;
+    }
+    QSize minimumSizeHint() const override {
+        return rows_ ? sizeHint() : QTabBar::minimumSizeHint();
+    }
 
     void updateSizes() {
         // what Qt does when a text changes
@@ -427,9 +467,34 @@ protected:
         return size;
     }
     void mousePressEvent(QMouseEvent* event) override {
-        int index = tabAt(event->position().toPoint());
+        int index = at(event->position().toPoint());
         if (event->button() == Qt::LeftButton && index >= 0) {
             strip_->choose(index);
+        }
+    }
+    bool event(QEvent* event) override {
+        if (rows_ && event->type() == QEvent::ToolTip) {
+            auto* help = static_cast<QHelpEvent*>(event);
+            int index = at(help->pos());
+            QToolTip::showText(help->globalPos(),
+                               index >= 0 ? tabToolTip(index) : QString(), this);
+            return true;
+        }
+        return QTabBar::event(event);
+    }
+    void paintEvent(QPaintEvent* event) override {
+        if (!rows_ && !buttons_) {
+            QTabBar::paintEvent(event);
+            return;
+        }
+        QStylePainter painter(this);
+        // the current one last: it can cover its neighbours
+        for (int pass = 0; pass < 2; ++pass) {
+            for (int i = 0; i < count(); ++i) {
+                if (!isTabVisible(i) || (i == currentIndex()) != (pass == 1)) continue;
+                if (buttons_) paintButton(painter, i);
+                else paintTab(painter, i);
+            }
         }
     }
     void mouseReleaseEvent(QMouseEvent*) override {}
@@ -438,6 +503,69 @@ protected:
 
 private:
     TabStrip* strip_;
+
+    void paintTab(QStylePainter& painter, int index) {
+        QStyleOptionTab option;
+        initStyleOption(&option, index);
+        option.rect = place(index);
+        option.text = tabText(index);
+        painter.drawControl(QStyle::CE_TabBarTab, option);
+    }
+    void paintButton(QStylePainter& painter, int index) {
+        QStyleOptionButton option;
+        option.initFrom(this);
+        option.state &= ~(QStyle::State_HasFocus | QStyle::State_MouseOver);
+        option.state |= index == currentIndex()
+                            ? QStyle::State_Sunken | QStyle::State_On
+                            : QStyle::State_Raised;
+        if (!isTabEnabled(index)) option.state &= ~QStyle::State_Enabled;
+        option.rect = place(index).adjusted(0, 0, -2, -2);
+        option.text = tabText(index);
+        option.icon = tabIcon(index);
+        option.iconSize = iconSize();
+        painter.drawControl(QStyle::CE_PushButton, option);
+    }
+
+    // As Windows does: a row takes what fits in it; without a fixed width the tabs
+    // are widened to fill their row; and that of the current tab goes next to the
+    // page, unless they are buttons.
+    QList<QRect> places() const {
+        int width = qMax(1, strip_->width());
+        QList<QRect> result(count());
+        QList<QList<int>> rows;
+        int used = 0, height = 0;
+        for (int i = 0; i < count(); ++i) {
+            if (!isTabVisible(i)) continue;
+            QSize size = tabSizeHint(i);
+            height = qMax(height, size.height());
+            if (rows.isEmpty() || used + size.width() > width) {
+                rows.append(QList<int>());
+                used = 0;
+            }
+            rows.last().append(i);
+            used += size.width();
+        }
+        for (int row = 0; !buttons_ && row < rows.size(); ++row) {
+            if (rows[row].contains(currentIndex())) {
+                rows.append(rows.takeAt(row));
+                break;
+            }
+        }
+        for (int row = 0; row < rows.size(); ++row) {
+            int left = 0, natural = 0, done = 0;
+            for (int i : rows[row]) natural += tabSizeHint(i).width();
+            int spare = fixed_ || rows.size() < 2 ? 0 : qMax(0, width - natural);
+            for (int i : rows[row]) {
+                ++done;
+                int more = static_cast<int>(spare * done / rows[row].size() -
+                                            spare * (done - 1) / rows[row].size());
+                int wide = qMin(width, tabSizeHint(i).width() + more);
+                result[i] = QRect(left, row * height, wide, height);
+                left += wide;
+            }
+        }
+        return result;
+    }
 };
 
 } // namespace
@@ -463,6 +591,23 @@ void TabStrip::setTabSizes(int minimum, bool fixed) {
     bar->minimum_ = minimum;
     bar->fixed_ = fixed;
     bar->updateSizes();
+}
+
+void TabStrip::setTabLook(bool rows, bool buttons) {
+    auto* bar = static_cast<TabBar*>(tabBar());
+    bar->rows_ = rows;
+    bar->buttons_ = buttons;
+    bar->setUsesScrollButtons(!rows);
+    bar->updateSizes();
+    bar->update();
+}
+
+int TabStrip::rowCount() const {
+    return static_cast<TabBar*>(tabBar())->rowCount();
+}
+
+QRect TabStrip::tabPlace(int index) const {
+    return static_cast<TabBar*>(tabBar())->place(index);
 }
 
 void TabStrip::goTo(int index) {
@@ -676,6 +821,9 @@ void FormPane::applyTabs(Control& control, const QString& key) {
         tabs->setTabSizes(static_cast<int>(spec.integer("MinTabWidth", -1)),
                           spec.flag("TabFixedWidth"));
         return;
+    } else if (key == "multirow" || key == "tabstyle") {
+        tabs->setTabLook(spec.flag("MultiRow"), spec.integer("TabStyle") == 1);
+        return;
     }
     if (key != "tabcaptionlist" && key != "tabimagelist" &&
         key != "tabtooltiplist") {
@@ -706,7 +854,7 @@ Sexp FormPane::callTabStrip(Control& control, const QString& name,
                             const SexpList& arguments) {
     auto* tabs = static_cast<TabStrip*>(control.widget);
     if (name == "getcursel") return number(tabs->current());
-    if (name == "getrowcount") return number(1);
+    if (name == "getrowcount") return number(tabs->rowCount());
     if (name == "getcontrolarea") {
         QSize size = tabs->pageSize();
         return Sexp::makeList({number(size.width()), number(size.height())});
