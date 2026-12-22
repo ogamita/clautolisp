@@ -1059,9 +1059,9 @@ default value DEFAULT at the origin). Returns nothing useful."
   ;; both the group-1 value and the drawn MTEXT member; <> substitutes the measured
   ;; value and "" restores it (recomputed from group 42, not read from the already
   ;; overwritten member). Rotate sets the text rotation (group 53, radians); Oblique
-  ;; records the obliquing angle (group 52, radians -- the entget value; the
-  ;; extension-line slant geometry is deferred, see the issue). New / Rotate read
-  ;; their argument before the selection, Oblique after it.
+  ;; slants the drawn extension lines to the obliquing angle and -- matching AutoCAD
+  ;; 2022 (probe-dimoblique) -- does NOT change group 52. New / Rotate read their
+  ;; argument before the selection, Oblique after it.
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
     (let* ((ename (clautolisp.autolisp-host:host-entlast mock))
@@ -1090,10 +1090,33 @@ default value DEFAULT at the origin). Returns nothing useful."
         (clautolisp.autolisp-host:host-command
          mock (list "._dimedit" "_Rotate" "30" ename ""))
         (is (< (abs (- (%ct-group (d) 53) (/ pi 6))) 1d-9))
-        ;; Oblique 15: obliquing angle on group 52 (radians); selection THEN angle
-        (clautolisp.autolisp-host:host-command
-         mock (list "._dimedit" "_Oblique" ename "" "15"))
-        (is (< (abs (- (%ct-group (d) 52) (/ pi 12))) 1d-9))))))
+        ;; Oblique 15: slants the extension lines; selection THEN angle. Group 52 is
+        ;; NOT touched (AutoCAD 2022 leaves it at its creation value, probe-dimoblique);
+        ;; cador emits no group 52 for an un-obliqued dim, so it stays absent / zero --
+        ;; the obliquing angle is NOT recorded there.
+        (progn
+          (clautolisp.autolisp-host:host-command
+           mock (list "._dimedit" "_Oblique" ename "" "15"))
+          (let ((v52 (%ct-group (d) 52)))
+            (is (or (null v52) (< (abs v52) 1d-9))))
+          ;; the dimension-line midpoint shifts to the slanted-ray crossing at the
+          ;; offset level: nmid.x = 5 + offset*cot(theta), offset 3, theta = pi/12
+          (is (< (abs (- (first (%ct-group (d) 10))
+                         (+ 5.0d0 (* 3.0d0 (/ (cos (/ pi 12)) (sin (/ pi 12)))))))
+                 1d-4))
+          ;; and an extension line is now genuinely slanted (distinct endpoint x AND y)
+          (let ((slanted nil))
+            (dolist (m (clautolisp.drawing:block-entities
+                        (clautolisp.cador::cador-active-drawing mock)
+                        (clautolisp.cador::%entity-group-value entity 2)))
+              (let ((a (clautolisp.cador::%entity-group-value m 10))
+                    (b (clautolisp.cador::%entity-group-value m 11)))
+                (when (and (consp a) (consp b)
+                           (numberp (first a)) (numberp (first b))
+                           (> (abs (- (first a) (first b))) 0.01d0)
+                           (> (abs (- (second a) (second b))) 0.01d0))
+                  (setf slanted t))))
+            (is (not (null slanted)))))))))
 
 (test command-dimspace-equalises-parallel-spacing
   ;; DIMSPACE on three stacked horizontal DIMLINEARs over (0,0)-(10,0) at dimension-

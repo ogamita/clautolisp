@@ -3983,3 +3983,10 @@ scale" jog zigzag to the dimension. As on AutoCAD 2022, the jog is drawn geometr
 only -- it does not change the dimension's =entget=. The jog's exact shape is a
 conventional zigzag sized to the text height. The Remove option is accepted but not
 yet effective.
+
+* clautolisp 2.5.185: DIMEDIT Oblique slants the extension lines
+=DIMEDIT= Oblique now slants a linear or aligned dimension's drawn extension lines to
+the obliquing angle (each becomes the ray from its measured origin, and the dimension
+line reconnects at the slanted-ray crossings), instead of only recording the angle.
+Matching AutoCAD 2022, Oblique does NOT change the dimension's group-52 =entget= value
+-- the obliquing angle is a geometry edit, not a stored field.

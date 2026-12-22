@@ -89,6 +89,8 @@ probe-dimspace.lsp            cad-probe-run-dimspace-probes
 # DIMJOGLINE: diff a linear dimension's entget + block member count across a jog
 # Add, to learn how the "not to scale" jog is stored.
 probe-dimjogline.lsp          cad-probe-run-dimjogline-probes
+# DIMEDIT Oblique: group 52 + the slanted extension-line geometry.
+probe-dimoblique.lsp          cad-probe-run-dimoblique-probes
 # Drives real commands (LINE/CIRCLE/...) to capture LASTPROMPT; keep near the
 # end, before the documents suite.
 probe-command-prompts.lsp     cad-probe-run-command-prompts-probes

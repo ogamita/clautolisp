@@ -1447,6 +1447,64 @@ consumed as the end of the selection). (values LIST-OF-DIMENSIONS REMAINING)."
             (return))))
     (values (nreverse dims) tokens)))
 
+(defun %oblique-linear-dimension (host entity theta)
+  "Slant linear / aligned DIMENSION ENTITY's extension lines to the obliquing angle
+THETA (radians, measured from the dimension-line direction; the perpendicular
+default is pi/2), rebuilding the block in place. Each extension line becomes the ray
+from its measured origin (group 13 / 14) in the direction U rotated by THETA,
+spanning the same perpendicular (normal) extent as before -- DIMEXO above the origin
+to DIMEXE beyond the dimension line -- and the dimension line reconnects at the ray
+crossings. Matches AutoCAD 2022 (probe-dimoblique): the drawn extension lines tilt to
+THETA from the dimension line, and group 52 is NOT changed (it stays at its creation
+value -- the vendor stores the obliquing angle outside the base entget). A THETA too
+near the dimension-line direction (ray nearly parallel to the line) is a no-op.
+
+;;; Vendor: AutoCAD 2022 (probe-dimoblique,
+;;; probe-results/autocad/ms-windows/20261222T011843Z): DIMEDIT Oblique 30 on a
+;;; horizontal dimension leaves group 52 = 0 and tilts the extension lines to
+;;; (cos 30, sin 30) = U rotated 30 degrees, each the ray from its origin spanning
+;;; the same y-extent. The non-horizontal convention (angle from U vs from the UCS X
+;;; axis) is unprobed; cador uses from-U, which matches the horizontal evidence."
+  (multiple-value-bind (dl1 dl2 mid u nrm) (%linear-dim-line-geometry entity)
+    (declare (ignore dl2 mid))
+    (when (and dl1 u nrm)
+      (let* ((a1 (%dimension-defpoint entity 13))
+             (a2 (%dimension-defpoint entity 14))
+             (block (%entity-group-value entity 2))
+             (layer (%current-layer-name host))
+             (exo (%dim-ext-offset host)) (exe (%dim-ext-beyond host))
+             (gap (%dim-text-gap host))
+             (member (%dimension-mtext-member host entity))
+             (text (let ((s (and member (%entity-group-value member 1))))
+                     (if (stringp s) s "")))
+             ;; dimension-line offset along NRM from A1, and the slanted direction D
+             (dloff (+ (* (- (first dl1) (first a1)) (first nrm))
+                       (* (- (second dl1) (second a1)) (second nrm))))
+             (d (list (- (* (cos theta) (first u)) (* (sin theta) (second u)))
+                      (+ (* (sin theta) (first u)) (* (cos theta) (second u)))))
+             (dn (+ (* (first d) (first nrm)) (* (second d) (second nrm)))))
+        (when (and a1 a2 (stringp block) (> (abs dn) 1d-6))
+          (flet ((ray-pt (a off) (%v+ a (%v* (/ off dn) d))))  ; point OFF above A along NRM, on A's ray
+            (let* ((ndl1 (ray-pt a1 dloff))
+                   (ndl2 (ray-pt a2 dloff))
+                   (du (%vunit (%v- ndl2 ndl1)))
+                   (nmid (%v* 0.5d0 (%v+ ndl1 ndl2)))
+                   (tpos (%v+ nmid (%v* gap nrm)))
+                   (members (list
+                             (%dim-line-member (ray-pt a1 exo) (ray-pt a1 (+ dloff exe)) layer)
+                             (%dim-line-member (ray-pt a2 exo) (ray-pt a2 (+ dloff exe)) layer)
+                             (%dim-line-member ndl1 ndl2 layer)
+                             (%dim-arrowhead-member host ndl1 du layer)
+                             (%dim-arrowhead-member host ndl2 (%v* -1.0d0 du) layer)
+                             (%dim-text-member host tpos text layer))))
+              (dolist (m (clautolisp.drawing:block-entities (cador-active-drawing host) block))
+                (%erase-entity-and-run host m))
+              (dolist (data members) (%host-add-entity host data 'command block))
+              (%entity-set-group entity 10 (list (first nmid) (second nmid) 0.0d0))
+              (unless (logtest (or (%entity-group-value entity 70) 0) 128)
+                (%entity-set-group entity 11 (list (first tpos) (second tpos) 0.0d0)))
+              entity)))))))
+
 (defun %cmd-dimedit (host tokens)
   "DIMEDIT: edit existing dimensions. Home resets the text to its default position;
 New <text> overrides the measurement text (<> = the measured value, \"\" restores
@@ -1455,10 +1513,9 @@ extension lines by an obliquing angle. New / Rotate read their argument before t
 selection, Oblique after it (the vendor order); the selection is one or more
 dimension picks ended by an empty token.
 
-Home / New / Rotate reuse DIMTEDIT's text-mutation base. Oblique records the angle
-on group 52 (the entget value user code reads); the extension-line slant geometry
-in the anonymous block is deferred to the geometry batch with DIMJOGLINE / DIMBREAK
-(a vendor probe pins the exact slant) -- see deferred-dim-star-mutation-commands."
+Home / New / Rotate reuse DIMTEDIT's text-mutation base. Oblique slants the drawn
+extension lines to the obliquing angle via %oblique-linear-dimension and, matching
+AutoCAD 2022 (probe-dimoblique), does NOT change group 52."
   (let ((opt (first tokens)))
     (unless opt (return-from %cmd-dimedit tokens))
     (setf tokens (rest tokens))
@@ -1481,15 +1538,14 @@ in the anonymous block is deferred to the geometry batch with DIMJOGLINE / DIMBR
       ((%command-option-p opt "o" "oblique")
        (multiple-value-bind (dims rest) (%take-dimensions host tokens)
          (setf tokens rest)
-         ;;; SPEC-UNCERTAIN: Oblique records the obliquing angle on group 52 (the
-         ;;; entget value), but the extension-line slant in the drawn block is not
-         ;;; yet applied, and the exact vendor slant geometry is unprobed. Grouped
-         ;;; with DIMJOGLINE / DIMBREAK in deferred-dim-star-mutation-commands.
+         ;; Vendor (probe-dimoblique, AutoCAD 2022): Oblique slants the drawn
+         ;; extension lines to the obliquing angle and does NOT change group 52.
          (let ((a (%command-token-number (first tokens))))
            (when a (pop tokens))
-           (dolist (e dims)
-             (%entity-set-group e 52 (coerce (if a (* a (/ pi 180)) 0.0d0)
-                                             'double-float))))))))
+           (when a
+             (dolist (e dims)
+               (when (%dimension-linear-base-p e)
+                 (%oblique-linear-dimension host e (* a (/ pi 180)))))))))))
   tokens)
 
 (defun %linear-dimension-offset (entity nrm)

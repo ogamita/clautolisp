@@ -139,6 +139,18 @@ series from a selection set" half can land here.
   (manifest-wired). *The exact vendor jog geometry is SPEC-UNCERTAIN* -- see the
   probe note below; cador draws a conventional zigzag.
 
+- *DIMEDIT Oblique (extension-line slant)* -- clautolisp 2.5.185. Promoted from
+  data-only to a real slant: =%oblique-linear-dimension= rebuilds the block so each
+  extension line is the ray from its measured origin in the direction U (the
+  dimension-line direction) rotated by the obliquing angle, spanning the same
+  perpendicular extent as before, and the dimension line reconnects at the ray
+  crossings. Matching AutoCAD 2022 (probe-dimoblique), DIMEDIT Oblique does NOT change
+  group 52 -- the earlier 2.5.181 behaviour that set group 52 was a vendor divergence
+  and is removed. Test =command-dimedit-edits-dimensions= (Oblique branch rewritten:
+  group 52 stays absent/zero, the dimension-line midpoint shifts to the slanted-ray
+  crossing, and an extension line is genuinely slanted). Probe
+  =probes/sources/probe-dimoblique.lsp= (manifest-wired).
+
 ** Vendor probe results (AutoCAD 2022, 2026-12-22)
 
 Ran =probes/sources/probe-dimtedit.lsp= + =probe-dimedit.lsp= on AutoCAD 2022
@@ -197,15 +209,26 @@ is implicit, only Remove is a keyword):
   confirmed. A dedicated probe that diffs ALL members (not just appended) would pin
   the exact shape later.
 
+Fourth run (DIMEDIT Oblique, 2026-12-22, probe-dimoblique,
+probe-results/autocad/ms-windows/20261222T011843Z) -- a horizontal DIMLINEAR, baseline
+vs DIMEDIT Oblique 30:
+- baseline extension lines are vertical: (0,0.625)->(0,4.25) and (10,0.625)->(10,4.25).
+- after Oblique 30 they slant: (1.083,0.625)->(7.361,4.25) and (11.083,0.625)->(17.361,
+  4.25) -- each the ray from its origin at (cos 30, sin 30) = the dimension-line
+  direction rotated 30 degrees, spanning the same y-extent; the dimension line shifts
+  to the slanted crossings.
+- group 52 stays 0.0000. So the obliquing angle is a GEOMETRY edit and is NOT recorded
+  in the base entget -- cador 2.5.185 matches this (it slants the block and leaves
+  group 52 untouched; the 2.5.181 group-52 write was a divergence, now removed).
+
 BricsCAD V26 (thalassa) cross-check deferred -- AutoCAD 2026/2022 is the behavioural
 template and the findings are standard-behaviour confirmations, not a divergence to
 resolve; a BricsCAD run can confirm no divergence later.
 
 ** Remaining
 
-The geometry-mutation batch, one at a time (each its own vendor probe): the DIMEDIT
-*Oblique extension-line slant* (promote it from data-only), *DIMBREAK* (break lines
-at crossings), *DIMINSPECT* (inspection frame + label), plus a dedicated DIMJOGLINE
-probe to pin the exact zigzag geometry (currently SPEC-UNCERTAIN). Then the *QDIM*
-non-interactive "Continuous series from a selection set" batch half. DIM and QDIM
-interactive halves stay deferred to the cadgui pick loop.
+The geometry-mutation batch, one at a time (each its own vendor probe): *DIMBREAK*
+(break lines at crossings), *DIMINSPECT* (inspection frame + label), plus a dedicated
+DIMJOGLINE probe to pin the exact zigzag geometry (currently SPEC-UNCERTAIN). Then the
+*QDIM* non-interactive "Continuous series from a selection set" batch half. DIM and
+QDIM interactive halves stay deferred to the cadgui pick loop.
