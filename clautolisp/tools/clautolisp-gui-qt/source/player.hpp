@@ -33,6 +33,9 @@
 //                                  tree, (X Y), or nil for the middle
 //   (:drop-on FORM CONTROL TO "text" [T])    from another program; a list of files
 //                                  in place of the text
+//   (:next FORM)                   wait until this form is shown again, after it was
+//                                  closed: otherwise what follows can still be done
+//                                  in the window that is about to go
 //   (:resize FORM WIDTH HEIGHT)
 //   (:close FORM)                  close its window as the window manager does
 //   (:answer TITLE "Yes")          press this button of the dialog with this title

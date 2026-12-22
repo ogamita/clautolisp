@@ -552,6 +552,14 @@ check-dialect-warnings-annex:  ## Fail if the tracked annex is stale w.r.t. the 
 	   exit 1; \
 	 fi
 
+# The annex of OpenDCL functions is GENERATED from the list of names that
+# autolisp-opendcl/tests/coverage-tests.lisp compares with what is defined.
+opendcl-annex:  ## Regenerate the manual's annex of OpenDCL functions.
+	python3 tools/generate-opendcl-annex.py
+
+check-opendcl-annex:  ## Fail if the annex of OpenDCL functions is stale.
+	python3 tools/generate-opendcl-annex.py --check
+
 # RELEASE_NOTES.org lives at the repo root (single source of truth)
 # but ships to $PREFIX/share/doc/clautolisp/ alongside the other
 # user-facing org docs. Mirror the file into documentation/ at build

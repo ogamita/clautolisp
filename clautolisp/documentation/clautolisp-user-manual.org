@@ -2303,6 +2303,10 @@ nothing; ~dcl-Form-Center~ with a size gives the form this size, as documented;
 ~dcl-SlideView-SlideImage~ draws a slide with the width that is given, where OpenDCL adds
 the place to it.
 
+All the functions and properties, with their old names, are listed in the annex
+/Functions and properties of OpenDCL/ (~clautolisp-opendcl-functions.org~, shipped with
+the manual).
+
 The old spelling with underscores, ~dcl_Form_Show~, works too. A form or a
 control is given by its handle, the value of the variable ~Demo/Main~ or
 ~Demo/Main/Ok~, or by the names of its project, its form and itself. The

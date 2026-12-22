@@ -860,6 +860,8 @@ documentation:
     # Fail here rather than ship a manual that disagrees with what the
     # program prints.
     - make -C clautolisp check-dialect-warnings-annex
+    # The annex of OpenDCL functions, the same way, from the list of their names.
+    - make -C clautolisp check-opendcl-annex
     # The sysvar conformance corpus is generated from the spec's sysvar
     # inventory and TRACKED, the same way: an inventory edit that is not
     # regenerated leaves tests asserting values the inventory no longer
