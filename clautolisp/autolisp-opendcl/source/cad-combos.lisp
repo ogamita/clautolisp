@@ -136,6 +136,22 @@ folder when PATH does not begin with one."
             (t (push name kept))))
     (values (reverse kept) (if drive (format nil "~A\\" drive) "/"))))
 
+(defun with-separator (folder)
+  "FOLDER, ending with its own separator."
+  (if (separator-p (char folder (1- (length folder))))
+      folder
+      (format nil "~A~C" folder (or (find-if #'separator-p folder) #\\))))
+
+(defun full-folder-name (path)
+  "PATH from the root, without a separator at its end."
+  (multiple-value-bind (names root) (folder-names path)
+    (let ((separator (char root (1- (length root)))))
+      (with-output-to-string (out)
+        (write-string root out)
+        (loop for (name . more) on names
+              do (write-string name out)
+                 (when more (write-char separator out)))))))
+
 (defun folder-list (path)
   "The folders that lead to PATH, then those in it; second value: the index of
 PATH, or -1 when it is empty."
@@ -174,8 +190,5 @@ when PATH is empty."
 (define-opendcl-function "ComboBox-GetDir"
   (let ((control (take-combo-of-style :folders "folders")))
     (no-more-arguments)
-    (let ((folder (or (item control (current-index control)) "\\")))
-      (make-autolisp-string
-       (if (separator-p (char folder (1- (length folder))))
-           folder
-           (format nil "~A~C" folder (or (find-if #'separator-p folder) #\\)))))))
+    (make-autolisp-string
+     (with-separator (or (item control (current-index control)) "\\")))))

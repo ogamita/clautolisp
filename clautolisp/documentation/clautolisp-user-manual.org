@@ -2036,7 +2036,7 @@ changed.
   tab strips, combo boxes (with images too), list boxes, list views, grids, trees,
   graphic buttons, picture boxes, splitters, rectangles, sliders, scroll bars, spin
   buttons, angle sliders, progress bars, hyperlinks, calendars, option lists, slide
-  views and hatch patterns. *The others are drawn as a grey box with the name of their
+  views, hatch patterns, drawing previews and drawing lists. *The others are drawn as a grey box with the name of their
   type*, and do nothing. Windows metafiles are not shown.
 - Events: ~Clicked~, ~EditChanged~, ~MaxText~, ~ReturnPressed~, ~SetFocus~,
   ~KillFocus~, ~Changed~ (tab strip), ~SelChanged~, ~DropDown~ (combo box),
@@ -2048,7 +2048,9 @@ changed.
   ~DeleteItem~, those of the labels, of the keys and of the clicks; ~Scroll~,
   ~Scrolled~, ~ReleasedCapture~ and ~Changed~ of the controls with a value;
   ~SelChanging~ (tab strip); ~SelChanged~ and ~Select~ (calendar); the same as a picture
-  box for slide views, without the keys and ~Paint~ for hatch patterns; ~Initialize~,
+  box for slide views, without the keys and ~Paint~ for hatch patterns; ~Clicked~, ~DblClicked~ and
+  ~MouseMove~ of drawing previews; those of a list box and ~FolderChanged~ for drawing
+  lists; ~Initialize~,
   ~CancelClose~, ~Ok~, ~Cancel~, ~Close~, ~Size~, ~Move~, ~Timer~ and ~Help~ (F1) of
   the forms, and ~MouseEntered~ and ~MouseMovedOff~ of those that are not modal.
 - ~EventInvoke~ :: when it is 1, in a form that is not modal, the handlers are called once
@@ -2112,6 +2114,12 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
   slides of AutoCAD before release 9 cannot be read. What is drawn stays until the slide,
   the size or the background changes, also when it is drawn in the handler of
   ~Initialize~.
+- Drawing previews :: all the functions ~dcl-DwgPreview-...~. They show the small picture
+  that the CAD has saved in the ~.dwg~ file, and nothing when there is none, as in the
+  drawings that clautolisp writes.
+- Drawing lists :: all the functions ~dcl-DwgList-...~. The list shows the current folder
+  when the form opens. A double click opens a folder. The first combo box of folders of the
+  form and the list follow each other.
 - Hatch patterns :: ~dcl-Hatch-SetPattern~ and ~dcl-Hatch-Clear~. The pattern is sought in
   ~NAME.pat~, then in ~acad.pat~ or BricsCAD's ~default.pat~ (~acadiso.pat~ or ~iso.pat~
   when ~MEASUREMENT~ is 1): *put the folder of these files of your CAD on the support
@@ -2166,7 +2174,8 @@ and lets the user select up to 7 days in a row as soon as ~MaxSelectCount~ is mo
 the like do for one where only one day can be selected; ~dcl-OptionList-SetCurSel~ always
 returns ~T~; ~dcl-TabStrip-SetCurSel~, ~HideTab~ and ~ShowTab~ call the handler of
 ~Changed~ when they change the tab, the first one always, and the last two always return
-~T~; ~dcl-Form-Enable~ returns ~T~ only when the form was disabled; ~dcl-Form-CloseAll~
+~T~; ~dcl-DwgList-DeleteItem~ always returns ~T~, and ~dcl-DwgPreview-LoadDwg~ also
+removes the highlight; ~dcl-Form-Enable~ returns ~T~ only when the form was disabled; ~dcl-Form-CloseAll~
 returns ~nil~ and closes the forms with -1; ~dcl-Control-ZOrder~ changes the order of the
 Tab key too; a form that a program resizes does not call the handler of ~Size~. Three
 differences: ~PaintPicture~ with a mask draws a bitmap as documented, where OpenDCL draws

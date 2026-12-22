@@ -179,7 +179,8 @@ QStringList FormPane::controlTypes() {
             "GRID", "TREE", "IMAGE-COMBO-BOX", "GRAPHIC-BUTTON", "PICTURE-BOX",
             "SPLITTER", "RECTANGLE", "SLIDER", "SCROLL-BAR", "SPIN-BUTTON",
             "ANGLE-SLIDER", "PROGRESS-BAR", "HYPERLINK", "CALENDAR",
-            "OPTION-LIST", "SLIDE-VIEW", "HATCH"};
+            "OPTION-LIST", "SLIDE-VIEW", "HATCH",
+            "DWG-PREVIEW", "DWG-LIST"};
 }
 
 FormPane::FormPane(long long fid, const OpenDclFormSpec& spec,
@@ -289,6 +290,8 @@ void FormPane::makeWidget(Control& control) {
         makeComboBox(control);
     } else if (type == "LIST-BOX") {
         makeListBox(control);
+    } else if (type == "DWG-LIST") {
+        makeDrawingList(control);
     } else if (type == "LIST-VIEW") {
         makeListView(control);
     } else if (type == "GRID") {
@@ -320,7 +323,8 @@ void FormPane::makeWidget(Control& control) {
     if (!spec.eventName("MouseMove").isEmpty()) {
         control.widget->setMouseTracking(true);
         auto* area = qobject_cast<QAbstractScrollArea*>(control.widget);
-        if (area && (type == "LIST-BOX" || type == "TEXT-BOX")) {
+        if (area && (type == "LIST-BOX" || type == "TEXT-BOX" ||
+                     type == "DWG-LIST")) {
             area->viewport()->setMouseTracking(true);
             area->viewport()->installEventFilter(this);
         }
@@ -384,6 +388,7 @@ void FormPane::applyColors(Control& control) {
     QPalette palette = QWidget::palette();
     bool edit = control.spec.type == "TEXT-BOX" ||
                 control.spec.type == "LIST-BOX" ||
+                control.spec.type == "DWG-LIST" ||
                 control.spec.type == "LIST-VIEW" ||
                 control.spec.type == "GRID" ||
                 control.spec.type == "TREE" ||
@@ -442,7 +447,7 @@ void FormPane::apply(Control& control, const QString& name) {
     const QString& type = spec.type;
     bool wasQuiet = quiet_;
     quiet_ = true;
-    if (type == "COMBO-BOX" || type == "LIST-BOX" ||
+    if (type == "COMBO-BOX" || type == "LIST-BOX" || type == "DWG-LIST" ||
         type == "IMAGE-COMBO-BOX") {
         applyList(control, key);
     } else if (type == "LIST-VIEW") {
@@ -842,6 +847,7 @@ bool FormPane::eventFilter(QObject* object, QEvent* event) {
         // over the lines of a list box or of a text box of several lines
         control = controlOf(object->parent());
         if (control && (control->spec.type == "LIST-BOX" ||
+                        control->spec.type == "DWG-LIST" ||
                         control->spec.type == "TEXT-BOX")) {
             mouseMoved(*control, *static_cast<QMouseEvent*>(event));
             return false;
@@ -911,12 +917,14 @@ bool FormPane::eventFilter(QObject* object, QEvent* event) {
                 focusNextChild();
                 return true;
             }
-            if ((type == "LIST-BOX" || type == "OPTION-LIST") &&
+            if ((type == "LIST-BOX" || type == "OPTION-LIST" ||
+                 type == "DWG-LIST") &&
                 !control->spec.eventName("DblClicked").isEmpty()) {
                 userEvent(*control, "DblClicked");
                 return true;
             }
-            if (type == "LIST-BOX" || type == "OPTION-LIST" || combo) {
+            if (type == "LIST-BOX" || type == "OPTION-LIST" ||
+                type == "DWG-LIST" || combo) {
                 // Enter is for the form, whatever Qt would do with it here
                 event->ignore();
                 return true;

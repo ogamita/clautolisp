@@ -18,6 +18,7 @@
 
 class QKeyEvent;
 class QLineEdit;
+class QListWidgetItem;
 class QMouseEvent;
 class QTabWidget;
 class QTimer;
@@ -173,6 +174,10 @@ private:
                         const SexpList& arguments);
     void makeComboBox(Control& control);
     void makeListBox(Control& control);
+    // The drawings in a folder: a list box with their previews.
+    void makeDrawingList(Control& control);
+    void decorateDrawings(Control& control);
+    void drawingListDoubleClicked(Control& control, QListWidgetItem* item);
     void applyList(Control& control, const QString& key);
     void applySelection(Control& control);
     // The user has selected the items INDICES of CONTROL, or has typed TEXT in

@@ -28,6 +28,7 @@
   (selection '())                       ; of a list: the indices, in order
   (unsent '())                          ; names whose value the renderer lacks
   (entries '())                         ; of an image combo box: its items
+  (file "")                             ; the folder or the drawing it shows
   (list-view nil)                       ; what a list view shows, a LIST-VIEW
   (grid nil)                            ; what a grid shows, a GRID
   (tree nil)                            ; what a tree shows, a TREE
@@ -492,6 +493,7 @@ says nonsense. A request it refuses leaves it as it is."
                                :test #'string-equal))))
     (cond ((null control))
           ((string= name "Selection") (setf (control-selection control) value))
+          ((string= name "Folder") (folder-opened control value))
           (property
            (setf (cdr property) value)
            (pushnew (car property) (control-changed control)
@@ -651,6 +653,8 @@ active."
                             (control-selection control))
                            ((string= name "ItemImages") (entry-images control))
                            ((string= name "List") (items control))
+                           ((member name '("Folder" "DwgName") :test #'string=)
+                            (control-file control))
                            ((and (control-list-view control)
                                  (member name '("Rows" "Columns" "SelectionMark")
                                          :test #'string=))
@@ -680,7 +684,7 @@ is active."
         do (let* ((control (pop *unsent-controls*))
                   (names (shiftf (control-unsent control) '())))
              ;; the items before what is selected among them
-             (dolist (name '("Picture" "List" "ItemImages" "ItemData" "Rows"
+             (dolist (name '("Picture" "DwgName" "Folder" "List" "ItemImages" "ItemData" "Rows"
                              "Columns" "Changes" "Cells" "CurrentCell" "Selection"
                              "SelectionMark" "Text" "Value"
                              "TabCaptionList" "ButtonCaptionList"
@@ -706,6 +710,7 @@ it. Return its number, or NIL when it was closed at once."
                                  (position part (project-forms project))
                                  (and (eq part form) position)))
       (mapc #'prepare-list-control (form-controls part))
+      (mapc #'prepare-drawing-control (form-controls part))
       (mapc #'prepare-list-view (form-controls part))
       (mapc #'prepare-grid (form-controls part))
       (mapc #'prepare-tree (form-controls part))
@@ -937,6 +942,9 @@ be."
     ("ListBox-GetSel" . "ListBox-IsItemSelected")
     ("ListBox-GetText" . "ListBox-GetItemText")
     ("ListBox-SetSel" . "ListBox-SelectItem")
+    ("DwgList-DeleteString" . "DwgList-DeleteItem")
+    ("DwgList-GetSel" . "DwgList-IsItemSelected")
+    ("DwgList-SetSel" . "DwgList-SelectItem")
     ("ListView-CalcColWidth" . "ListView-CalcColumnWidth")
     ("ListView-CountItems" . "ListView-GetCount")
     ("ListView-GetColWidth" . "ListView-GetColumnWidth")

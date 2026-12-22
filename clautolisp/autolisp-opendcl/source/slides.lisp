@@ -17,14 +17,21 @@ needs to read it."
 
 (define-asking-function :slide-view "Clear" '())
 
-(define-list-function (control :slide-view) "SetHighlight"
+(defun set-highlight (control)
+  "What SetHighlight does, for a control of any class."
   (let ((colour (take-colour)))
     (no-more-arguments)
     (true-value (draw control `((:highlight ,colour))))))
 
-(define-list-function (control :slide-view) "RemoveHighlight"
+(defun remove-highlight (control)
   (no-more-arguments)
   (true-value (draw control '((:highlight)))))
+
+(define-list-function (control :slide-view) "SetHighlight"
+  (set-highlight control))
+
+(define-list-function (control :slide-view) "RemoveHighlight"
+  (remove-highlight control))
 
 ;; two points; a corner, width, height; the same
 (define-list-function (control :slide-view) "VectorImage"

@@ -154,7 +154,8 @@ says that the form is being opened."
 (defun list-property-changed (control name)
   "The user has changed the property NAME of CONTROL."
   (when (and (string= name "Text") (eq (combo-style control) :folders))
-    (show-folder control (control-value control "Text"))))
+    (show-folder control (control-value control "Text"))
+    (folder-chosen control)))
 
 (defun insert-item (control index text)
   "Put TEXT before the item INDEX, after the last one if INDEX is -1. Return true
@@ -277,6 +278,12 @@ is 0."
                       (control-id control))
                   function arguments))))
 
+(defun ask-list (control function &rest arguments)
+  "The same, for the FUNCTION of the class of CONTROL."
+  (ask-renderer control
+                (format nil "~A-~A" (control-class-name control) function)
+                arguments))
+
 (macrolet
     ((define-adding (name)
        `(define-list-function (control :combo-box :list-box) ,name
@@ -301,7 +308,7 @@ is 0."
   (select-item control -1)
   (autolisp-true-symbol))
 
-(define-list-function (control :combo-box :list-box :image-combo-box)
+(define-list-function (control :combo-box :list-box :image-combo-box :dwg-list)
     "GetCount"
   (no-more-arguments)
   (item-count control))
@@ -399,11 +406,11 @@ is 0."
            (item control (current-index control)))
        "")))
 
-(define-list-function (control :list-box) "GetCurSel"
+(define-list-function (control :list-box :dwg-list) "GetCurSel"
   (no-more-arguments)
   (if (multiple-selection-p control)
       ;; not what is selected, but the item the keyboard acts on
-      (ask-renderer control "ListBox-GetFocusIndex" '())
+      (ask-list control "GetFocusIndex")
       (current-index control)))
 
 (define-list-function (control :list-box) "SetCurSel"
@@ -418,24 +425,24 @@ is 0."
     (no-more-arguments)
     (make-autolisp-string (or (item control index) ""))))
 
-(define-list-function (control :list-box) "GetSelCount"
+(define-list-function (control :list-box :dwg-list) "GetSelCount"
   (no-more-arguments)
   (if (multiple-selection-p control)
       (length (control-selection control))
       -1))
 
-(define-list-function (control :list-box) "GetSelectedItems"
+(define-list-function (control :list-box :dwg-list) "GetSelectedItems"
   (no-more-arguments)
   (loop for index in (control-selection control)
         collect (make-autolisp-string (item control index))))
 
 ;; Nothing for a list box where only one item can be selected.
-(define-list-function (control :list-box) "GetSelectedNths"
+(define-list-function (control :list-box :dwg-list) "GetSelectedNths"
   (no-more-arguments)
   (and (multiple-selection-p control)
        (copy-list (control-selection control))))
 
-(define-list-function (control :list-box) "IsItemSelected"
+(define-list-function (control :list-box :dwg-list) "IsItemSelected"
   (let ((index (take-integer)))
     (no-more-arguments)
     (true-value (member index (control-selection control)))))
@@ -454,7 +461,7 @@ CONTROL allows it."
                                     (control-selection control))))
       t)))
 
-(define-list-function (control :list-box) "SelectItem"
+(define-list-function (control :list-box :dwg-list) "SelectItem"
   (let* ((index (take-integer))
          (select (take-optional-flag t)))
     (no-more-arguments)
@@ -463,7 +470,7 @@ CONTROL allows it."
                       ((item control index)
                        (select-range control index index select))))))
 
-(define-list-function (control :list-box) "SelItemRange"
+(define-list-function (control :list-box :dwg-list) "SelItemRange"
   (let* ((first (take-integer))
          (last (take-integer))
          (select (progn (need-argument) (take-optional-flag t))))

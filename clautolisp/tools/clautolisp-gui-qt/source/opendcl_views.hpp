@@ -6,6 +6,7 @@
 #include "slide.hpp"
 
 #include <QFrame>
+#include <QImage>
 #include <QPixmap>
 
 #include <functional>
@@ -23,9 +24,16 @@ public:
     QColor color(long long number) const;
     // The mouse is down, once or twice; which button.
     int clicks = 0;
+    std::function<void()> painted;      // called after each painting, if any
+    // One drawing of the message :draw.
+    virtual void draw(const Sexp& drawing);
 protected:
+    void showEvent(QShowEvent* event) override;
+    void focusInEvent(QFocusEvent* event) override;
+    void focusOutEvent(QFocusEvent* event) override;
     void paintEvent(QPaintEvent* event) override;
     virtual void paintContents(QPainter& painter) = 0;
+    QColor colorAt(const SexpList& items, size_t i) const;
 private:
     QColor highlight_;                  // invalid: none
 };
@@ -34,23 +42,30 @@ private:
 class SlideView : public CadView {
 public:
     using CadView::CadView;
-    std::function<void()> painted;      // called after each painting
     bool load(const QString& file, const QString& name);
     void clear();
     void paintAgain();
-    // One drawing of the message :draw.
-    void draw(const Sexp& drawing);
+    void draw(const Sexp& drawing) override;
 protected:
     void paintContents(QPainter& painter) override;
-    void showEvent(QShowEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
     void changeEvent(QEvent* event) override;
-    void focusInEvent(QFocusEvent* event) override;
-    void focusOutEvent(QFocusEvent* event) override;
 private:
     std::optional<Slide> slide_;
     QPixmap canvas_;
     void ready();
+};
+
+// The preview in a .dwg file.
+class DwgPreviewView : public CadView {
+public:
+    using CadView::CadView;
+    void setFile(const QString& file);  // empty: none
+protected:
+    void paintContents(QPainter& painter) override;
+    void resizeEvent(QResizeEvent* event) override;
+private:
+    QImage preview_;
 };
 
 class HatchView : public CadView {
