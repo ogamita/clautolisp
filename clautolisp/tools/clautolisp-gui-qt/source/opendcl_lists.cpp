@@ -1,6 +1,8 @@
 #include "opendcl_lists.hpp"
 #include "opendcl_form.hpp"
 
+#include <QFontDatabase>
+#include <QPainter>
 #include <QScrollBar>
 #include <QVBoxLayout>
 
@@ -32,6 +34,38 @@ void ComboBox::setItems(const QStringList& items) {
     setCurrentIndex(-1);
     if (isEditable()) setEditText(text);
     if (open) QComboBox::showPopup();
+}
+
+void ComboBox::showColors(const QList<long long>& colors) {
+    setIconSize(QSize(16, 12));
+    for (int i = 0; i < count() && i < colors.size(); ++i) {
+        QPixmap picture(iconSize());
+        // ByLayer and ByBlock have no colour of their own
+        bool none = colors[i] == 0 || colors[i] == 256;
+        picture.fill(none ? QColor(Qt::white)
+                          : openDclColor(colors[i], palette()));
+        QPainter painter(&picture);
+        painter.setPen(Qt::black);
+        painter.drawRect(0, 0, picture.width() - 1, picture.height() - 1);
+        painter.end();
+        setItemIcon(i, QIcon(picture));
+    }
+}
+
+void ComboBox::showLineweights(const QList<long long>& weights) {
+    setIconSize(QSize(32, 12));
+    for (int i = 0; i < count() && i < weights.size(); ++i) {
+        QPixmap picture(iconSize());
+        picture.fill(Qt::transparent);
+        // as thick as on a screen of 96 dots an inch
+        int thick = static_cast<int>(
+            qBound(1LL, qRound64(weights[i] * 96 / 2540.0), 10LL));
+        QPainter painter(&picture);
+        painter.fillRect(0, (picture.height() - thick) / 2, picture.width(),
+                         thick, palette().color(QPalette::Text));
+        painter.end();
+        setItemIcon(i, QIcon(picture));
+    }
 }
 
 SimpleCombo::SimpleCombo(QWidget* parent)
@@ -147,6 +181,15 @@ void FormPane::applyList(Control& control, const QString& key) {
             list->clear();
             list->addItems(items);
         }
+    } else if (key == "itemdata" && combo) {
+        QList<long long> data;
+        auto value = spec.properties.constFind("itemdata");
+        for (const Sexp& item : value->value.asList()) {
+            data.append(item.asInt());
+        }
+        long long style = spec.integer("ComboBoxStyle");
+        if (style == 4) combo->showColors(data);
+        else if (style == 5) combo->showLineweights(data);
     } else if (key == "selection") {
         applySelection(control);
     } else if (key == "text" && line) {
@@ -257,6 +300,16 @@ void FormPane::typed(Control& control, const QString& text) {
 
 Sexp FormPane::call(long long cid, const QString& function,
                     const SexpList& arguments) {
+    if (cid == 0 && function == "Fonts") {
+        SexpList names;
+        for (const QString& name : QFontDatabase::families()) {
+            // @ marks the fonts of Windows for vertical writing
+            if (!name.startsWith('@')) {
+                names.push_back(Sexp::makeString(name.toStdString()));
+            }
+        }
+        return Sexp::makeList(std::move(names));
+    }
     Control* control = find(cid);
     QAbstractItemView* view = control ? listOf(control->widget) : nullptr;
     if (!view) throw std::invalid_argument("no such function");

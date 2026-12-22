@@ -336,7 +336,8 @@ application for headless interactive/scriptable testing (generalises cador)."
    (:file "autolisp-opendcl/source/project-reader")
    (:file "autolisp-opendcl/source/wire")
    (:file "autolisp-opendcl/source/runtime")
-   (:file "autolisp-opendcl/source/list-controls"))
+   (:file "autolisp-opendcl/source/list-controls")
+   (:file "autolisp-opendcl/source/cad-combos"))
   :in-order-to ((asdf:test-op
                  (asdf:test-op "clautolisp/autolisp-opendcl/tests")))
   :perform (asdf:test-op (op system)

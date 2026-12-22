@@ -96,10 +96,12 @@ accepts, coming back to the first after the last one; -1 if there is none."
     (unless (or (minusp index) (string= text (item control index)))
       (put-value control "Text" (item control index)))))
 
-(defun refill (control)
+(defun refill (control &optional openingp)
   "What Windows does when all the items of CONTROL are given again: sort them if
-they are to be, and forget the selection, which a combo box finds again."
-  (when (control-value control "Sorted")
+they are to be, and forget the selection, which a combo box finds again. OPENINGP
+says that the form is being opened."
+  (fill-from-cad control openingp)
+  (when (and (control-value control "Sorted") (null (combo-style control)))
     (let ((sorted (stable-sort (mapcar #'cons (items control) (item-data control))
                                #'string-lessp :key #'car)))
       (unless (equal (mapcar #'car sorted) (items control))
@@ -117,7 +119,7 @@ they are to be, and forget the selection, which a combo box finds again."
 (defun prepare-list-control (control)
   "CONTROL is about to be shown."
   (when (list-control-p control)
-    (refill control)
+    (refill control t)
     ;; the renderer begins with nothing selected
     (unless (control-selection control)
       (setf (control-unsent control)
@@ -127,8 +129,16 @@ they are to be, and forget the selection, which a combo box finds again."
   "The program has set the property NAME of CONTROL."
   (when (list-control-p control)
     (cond ((string= name "List") (refill control))
-          ((and (string= name "Text") (eq (control-type control) :combo-box))
-           (select-text control)))))
+          ((not (and (string= name "Text")
+                     (eq (control-type control) :combo-box))))
+          ((eq (combo-style control) :folders)
+           (show-folder control (control-value control "Text")))
+          (t (select-text control)))))
+
+(defun list-property-changed (control name)
+  "The user has changed the property NAME of CONTROL."
+  (when (and (string= name "Text") (eq (combo-style control) :folders))
+    (show-folder control (control-value control "Text"))))
 
 (defun insert-item (control index text)
   "Put TEXT before the item INDEX, after the last one if INDEX is -1. Return true
@@ -163,20 +173,23 @@ if that is possible. This does not sort."
       (put-value control "Text" ""))
     t))
 
+(defun directory-names (folder filter kind)
+  "The names in FOLDER that match FILTER: of files if KIND is 1, of folders if it
+is -1."
+  (let ((names (call-autolisp-function
+                (resolve-autolisp-function-designator
+                 (symbol-named "vl-directory-files"))
+                (make-autolisp-string folder)
+                (make-autolisp-string filter)
+                kind)))
+    (sort (mapcar #'autolisp-string-value names) #'string-lessp)))
+
 (defun folder-items (folder filter)
   "The names in FOLDER that match FILTER: files, then folders in brackets."
-  (flet ((names (kind)
-           (let ((names (call-autolisp-function
-                         (resolve-autolisp-function-designator
-                          (symbol-named "vl-directory-files"))
-                         (make-autolisp-string folder)
-                         (make-autolisp-string filter)
-                         kind)))
-             (sort (mapcar #'autolisp-string-value names) #'string-lessp))))
-    (append (names 1)
-            (loop for name in (names -1)
-                  unless (string= name ".")
-                    collect (format nil "[~A]" name)))))
+  (append (directory-names folder filter 1)
+          (loop for name in (directory-names folder filter -1)
+                unless (string= name ".")
+                  collect (format nil "[~A]" name))))
 
 ;;; Arguments
 
@@ -259,6 +272,7 @@ arguments to send."
 (define-list-function (control :combo-box :list-box) "Clear"
   (no-more-arguments)
   (put-items control '() '())
+  (fill-from-cad control nil)
   (select-item control -1)
   (autolisp-true-symbol))
 

@@ -22,7 +22,9 @@
                 #:resolve-autolisp-function-designator
                 #:signal-autolisp-runtime-error
                 #:autolisp-runtime-error
-                #:autolisp-runtime-error-message)
+                #:autolisp-runtime-error-message
+                #:current-evaluation-host
+                #:autolisp-current-directory)
   (:import-from #:clautolisp.autolisp-builtins-core
                 #:resolve-load-pathname)
   (:export

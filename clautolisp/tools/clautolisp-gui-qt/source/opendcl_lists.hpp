@@ -19,6 +19,10 @@ public:
 
     void showPopup() override;
     void setItems(const QStringList& items);
+    // Show beside each item its colour, or its lineweight in hundredths of a
+    // millimetre.
+    void showColors(const QList<long long>& colors);
+    void showLineweights(const QList<long long>& weights);
 };
 
 // A combo box whose list is always there, below its edit box.

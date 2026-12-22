@@ -54,7 +54,7 @@ Many; and one whose items are sorted, Sort."
                          (placed 10 110 100 60)))))
    '()))
 
-(defun value-in-form (program &optional (messages '()))
+(defun value-in-form (program &optional (messages '()) (project (lists-project)))
   "The value of PROGRAM, run by the Initialize handler of Main: the functions of
 the controls want an active form. Second value: what the renderer was sent."
   (let ((value nil) (sent nil))
@@ -66,7 +66,7 @@ the controls want an active form. Second value: what the renderer was sent."
                               (dcl-Form-Show Demo/Main)" program))
        (setf value (evaluate "result")
              sent (renderer-messages)))
-     (lists-project))
+     project)
     (values value sent)))
 
 (defun sent-to (messages control name)
@@ -325,3 +325,151 @@ the controls want an active form. Second value: what the renderer was sent."
                 (evaluate "(list (dcl-Control-GetText \"Demo\" \"Main\" \"Edit\")
                                  (dcl-Control-GetText \"Demo\" \"Main\" \"Pick\"))"))))
    (lists-project)))
+
+;;; The combo boxes that show things of the CAD
+
+(defun cad-combos-project (&rest more)
+  "Main has a combo box of each of these styles, named after what it shows. Each of
+MORE is one more: a list of a name, a style and a text."
+  (project
+   (list
+    (form 0 "main" "" -1
+          (cons (control 1 1 (list (name-property "Main")
+                                   (integer-property "Width" 300)
+                                   (integer-property "Height" 300)
+                                   (event "Initialize" "c:Main#OnInitialize")))
+                (loop for (name style text)
+                        in (append more '(("Arrow" 3 "")
+                                                 ("Colour" 4 "green")
+                                                 ("Weight" 5 "") ("Plotter" 10 "")
+                                                 ("Folder" 12 "") ("Layer" 13 "0")
+                                                 ("Linetype" 14 "")))
+                      for id from 2
+                      collect (list-control
+                               9 id name
+                               (integer-property "ComboBoxStyle" style)
+                               (flag-property "Sorted" t)
+                               (text-property "Text" text)
+                               (event "SelChanged" "c:Main#OnSelChanged")
+                               (placed 10 (* 30 id) 200 22))))))
+   '()))
+
+(defun cad-combos-value (program)
+  (value-in-form program '() (cad-combos-project)))
+
+(test colours-and-lineweights-are-there
+  (is (equal '(9 "ByLayer" 256 3 4 nil t 9 "Color 156" 156 4 nil)
+             (cad-combos-value
+              "(setq c Demo/Main/Colour)
+               (list (dcl-ComboBox-GetCount c)
+                     (dcl-ComboBox-GetLBText c 0)
+                     (dcl-ComboBox-GetItemData c 0)
+                     (dcl-ComboBox-GetItemData c (dcl-ComboBox-GetCurSel c))
+                     (dcl-ComboBox-FindColor c 3)
+                     (dcl-ComboBox-FindColor c 156)
+                     (dcl-ComboBox-AddColor c 156)
+                     (dcl-ComboBox-FindColor c 156)
+                     (dcl-ComboBox-GetLBText c 9)
+                     (dcl-ComboBox-GetItemData c 9)
+                     (dcl-ComboBox-GetCurSel c)
+                     (dcl-ComboBox-AddColor c 257))")))
+  (is (equal '(27 "0.05 mm" "2.11 mm" 0 1 nil "Closed filled" 0)
+             (cad-combos-value
+              "(setq c Demo/Main/Weight)
+               (list (dcl-ComboBox-GetCount c)
+                     (dcl-ComboBox-GetLBText c (dcl-ComboBox-FindLineWeight c 5))
+                     (dcl-ComboBox-GetLBText c 26)
+                     (dcl-ComboBox-FindLineWeight c -1)
+                     (dcl-ComboBox-FindLineWeight c -2)
+                     (dcl-ComboBox-FindLineWeight c 7)
+                     (dcl-ComboBox-GetLBText Demo/Main/Arrow 0)
+                     (dcl-ComboBox-GetCount Demo/Main/Plotter))"))))
+
+(test layers-and-linetypes-are-those-of-the-drawing
+  (let ((*drawing-p* t))
+    (is (equal '(("0" "Aaa" "Zzz") 0 ("ByBlock" "ByLayer" "Continuous") -1
+                 ("0" "Aaa" "Later" "Zzz") t)
+               (cad-combos-value
+                  "(defun layer (name)
+                     (entmake (list '(0 . \"LAYER\") '(100 . \"AcDbSymbolTableRecord\")
+                                    '(100 . \"AcDbLayerTableRecord\") (cons 2 name)
+                                    '(70 . 0))))
+                   (layer \"Zzz\") (layer \"Aaa\")
+                   (setq c Demo/Main/Layer)
+                   ;; the drawing had none of them when the form was opened
+                   (dcl-ComboBox-AddString c \"not a layer\")
+                   (list (dcl-Control-GetList c)
+                         (dcl-ComboBox-GetCurSel c)
+                         (dcl-Control-GetList Demo/Main/Linetype)
+                         (progn (layer \"Later\") (dcl-ComboBox-Clear c)
+                                (dcl-ComboBox-GetCurSel c))
+                         (dcl-Control-GetList c)
+                         ;; this does not disturb who reads the table
+                         (progn (tblnext \"LAYER\" T)
+                                (dcl-ComboBox-Clear c)
+                                (= \"Aaa\" (cdr (assoc 2 (tblnext \"LAYER\"))))))")))))
+
+(test a-combo-box-of-folders-goes-through-them
+  (uiop:with-temporary-file (:pathname file)
+    (let* ((top (string-right-trim
+                 "/\\" (substitute #\/ #\\ (uiop:native-namestring
+                                            (uiop:pathname-directory-pathname file)))))
+           (base (format nil "clal-opendcl-~A" (pathname-name file)))
+           (made (uiop:ensure-directory-pathname (format nil "~A/~A" top base))))
+      (unwind-protect
+           (progn
+             (ensure-directories-exist (merge-pathnames "inside/" made))
+             (destructuring-bind (none added dir text sub last)
+                 (cad-combos-value
+                  (format nil "(setq c Demo/Main/Folder)
+                               (list (dcl-ComboBox-GetCurSel c)
+                                     (dcl-ComboBox-AddPath c ~S)
+                                     (dcl-ComboBox-GetDir c)
+                                     (dcl-Control-GetText c)
+                                     (dcl-ComboBox-GetLBText c
+                                       (1+ (dcl-ComboBox-GetCurSel c)))
+                                     (progn (dcl-ComboBox-AddPath c ~S)
+                                            (= (1+ (dcl-ComboBox-GetCurSel c))
+                                               (dcl-ComboBox-GetCount c))))"
+                          (format nil "~A/~A/" top base)
+                          (format nil "~A/~A/./inside" top base)))
+               (is (eql -1 none))
+               (is (eq t added))
+               (flet ((same (name path)
+                        (string= (substitute #\/ #\\ name)
+                                 (format nil "~A/~A~A" top base path))))
+                 (is (same dir "/"))
+                 (is (same text ""))
+                 (is (same sub "/inside")))
+               (is (eq t last))))
+        (uiop:delete-directory-tree made :validate (constantly t)
+                                         :if-does-not-exist :ignore)))))
+
+(test the-functions-of-cad-combo-boxes-refuse-others
+  (call-with-opendcl
+   '((:form-closed 1 2 (0 0)))
+   (lambda ()
+     (evaluate "(dcl-Project-Load project)
+                (defun c:Main#OnInitialize (/)
+                  (setq e (vl-catch-all-apply 'dcl-ComboBox-FindColor
+                                              (list Demo/Main/Weight 1))))
+                (dcl-Form-Show Demo/Main)")
+     (is (search "is not a combo box for colours"
+                 (evaluate "(vl-catch-all-error-message e)"))))
+   (cad-combos-project)))
+
+(test the-qt-renderer-gives-its-fonts-and-follows-folders
+  (call-with-user
+   '((:select "Main" "Colour" 5) (:select "Main" "Folder" 0) (:key "Main" :enter))
+   (lambda ()
+     (evaluate "(setq trace nil)
+                (defun c:Main#OnSelChanged (index text /)
+                  (setq trace (cons (list index text) trace)))
+                (defun c:Main#OnInitialize (/)
+                  (setq fonts (dcl-Control-GetList Demo/Main/Font)))
+                (dcl-Form-Show Demo/Main)")
+     (is (listp (evaluate "fonts")))
+     (is (every #'stringp (evaluate "fonts")))
+     (is (equal '(5 "Cyan") (evaluate "(last trace)")))
+     (is (eql 0 (evaluate "(caar trace)"))))
+   (cad-combos-project '("Font" 8 ""))))

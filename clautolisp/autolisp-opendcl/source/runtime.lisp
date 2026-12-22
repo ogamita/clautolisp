@@ -428,7 +428,8 @@ says nonsense. A request it refuses leaves it as it is."
           (property
            (setf (cdr property) value)
            (pushnew (car property) (control-changed control)
-                    :test #'string=)))))
+                    :test #'string=)
+           (list-property-changed control (car property))))))
 
 (defun call-handler (control event arguments)
   "Call the function that handles EVENT, a name, of CONTROL. An error in it is
@@ -573,11 +574,11 @@ it. Return its number, or NIL when it was closed at once."
       (setf (form-number part) (incf *form-count*)
             (form-status part) nil)
       (push part *active-forms*)
-      (mapc #'prepare-list-control (form-controls part))
       (wire-send *channel* (list :form-open (form-number part)
                                  (project-key project)
                                  (position part (project-forms project))
                                  (and (eq part form) position)))
+      (mapc #'prepare-list-control (form-controls part))
       (dolist (control (form-controls part))
         (dolist (name (reverse (control-changed control)))
           (send-property control name)
