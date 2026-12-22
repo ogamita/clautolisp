@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: textjustify-can-be-set -- TEXTJUSTIFY is read-only in clautolisp, not in AutoCAD 2022
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P4
 #+TYPE: bug
 #+DEPENDS: -
@@ -14,3 +14,16 @@ documentation, has TEXTJUSTIFY as read-only, "Left" at first. In AutoCAD 2022
 
 To do: measure which values are taken and what TEXT does with them, then correct the
 inventory and regenerate the catalogue.
+
+* Done in 2.6.68
+
+Measured in AutoCAD 2022 (accoreconsole, fr_FR, 2026-12-22):
+- "." in a new drawing;
+- (setvar "TEXTJUSTIFY" STRING) stores any string as given: "Center", "MC", "left", "",
+  even "nope", which names no justification. 1, 0 and 1.0 are refused;
+- -TEXT does not follow it: with "Right", a text made without the option J is on the left,
+  and J MC does not change the variable. TEXT itself, which needs the window of AutoCAD,
+  was not tried.
+
+The inventory, the specification and the catalogue say so. It is saved in the drawing and
+read from it (cador/tests/dictionary-variables-tests.lisp).

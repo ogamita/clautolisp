@@ -2,6 +2,7 @@
 #include "opendcl_form.hpp"
 #include "opendcl_pictures.hpp"
 
+#include <QCoreApplication>
 #include <QHeaderView>
 #include <QKeyEvent>
 #include <QMouseEvent>

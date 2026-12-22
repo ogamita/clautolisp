@@ -14262,10 +14262,10 @@
   '(type (getvar "TEXTJUSTIFY"))
   'str)
 
-(deftest-error "sysvar-textjustify-setvar-readonly-signals"
+(deftest "sysvar-textjustify-getvar-default"
   '((operator . "TEXTJUSTIFY") (area . "sysvar") (profile . STRICT))
-  '(setvar "TEXTJUSTIFY" "")
-  'sysvar-read-only)
+  '(getvar "TEXTJUSTIFY")
+  ".")
 
 (deftest "sysvar-textlayer-getvar-type"
   '((operator . "TEXTLAYER") (area . "sysvar") (profile . STRICT))

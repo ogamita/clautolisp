@@ -789,6 +789,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "autolisp-opendcl/tests/saved-projects-tests")
    (:file "autolisp-opendcl/tests/text-and-files-tests")
    (:file "autolisp-opendcl/tests/general-functions-tests")
+   (:file "autolisp-opendcl/tests/coverage-tests")
    (:file "autolisp-opendcl/tests/insertions-tests")
    (:file "autolisp-opendcl/tests/slides-tests")
    (:file "autolisp-opendcl/tests/drawing-files-tests")

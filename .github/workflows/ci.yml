@@ -45,6 +45,13 @@ jobs:
       - name: clautolisp — the test images load this checkout, not an installed copy
         run: make -C clautolisp test-checkout-registry
 
+      # The OpenDCL tests also drive the Qt program when it is built.
+      - name: clautolisp — the Qt program
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends g++ cmake qt6-base-dev fonts-dejavu-core
+          make -C clautolisp gui-qt-if-possible
+
       - name: clautolisp — FiveAM suite (SBCL)
         run: make -C clautolisp test-sbcl
 

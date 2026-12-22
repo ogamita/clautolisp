@@ -60747,16 +60747,20 @@ TEXTJUSTIFY
 string
 
 *** Default
-"Left"
+"."
 
 *** Read-Only
-yes
+no
 
 *** Scope
 drawing; saved in drawing
 
 *** Description
 Displays the default justification used by the TEXT command to create single-line text.
+
+The documentation calls it read-only, "Left" at first. In AutoCAD 2022 (measured) it is
+"." in a new drawing, and SETVAR stores any string in it as given, even one that names no
+justification; a number is refused. The -TEXT command does not follow it.
 
 *** Compatibility
 AutoCAD only. AutoCAD all; BricsCAD: not present.

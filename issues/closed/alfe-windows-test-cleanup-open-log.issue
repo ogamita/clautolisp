@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: alfe-windows-test-cleanup-open-log — a test fails on Windows because a CAD still has its log open
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: test
 #+BRANCH: -
@@ -19,3 +19,11 @@ seconds, then leave the file with a message, and not fail the test.
 
 Acceptance: the cleanup of the test succeeds, with a message, when a file of its
 directory is held open by another process.
+
+Done in 2.6.68
+--------------
+
+DELETE-WORKDIR (autolisp-front-end/tests/file-protocol-tests.lisp) tries 20 times in 5
+seconds, then leaves the directory with a message. The test
+A-WORKDIR-WITH-AN-OPEN-FILE-DOES-NOT-FAIL-ITS-TEST refuses the deletion itself; with a
+file really held open on Windows, only the CI job can tell.

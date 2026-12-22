@@ -34,10 +34,43 @@ keep the workdir on test failure to ease debugging."
     (ensure-directories-exist path)
     path))
 
-(defun delete-workdir (workdir)
-  (when (uiop:directory-exists-p workdir)
-    (uiop:delete-directory-tree workdir :validate t
-                                        :if-does-not-exist :ignore)))
+(defun delete-workdir (workdir &key (tries 20) (delay 1/4)
+                                 (delete (lambda ()
+                                           (uiop:delete-directory-tree
+                                            workdir :validate t
+                                            :if-does-not-exist :ignore))))
+  "Delete WORKDIR. Windows refuses to delete a file that another process has
+open, as the log of a CAD that is just ending: call DELETE up to TRIES times,
+DELAY seconds apart, then leave WORKDIR there and say so. This is the cleanup
+of a test, not what it tests. Returns true when WORKDIR is gone."
+  (loop for try from 1
+        while (uiop:directory-exists-p workdir)
+        do (handler-case (funcall delete)
+             (error (condition)
+               (when (>= try tries)
+                 (format t "~&; ~A is left there: ~A~%" workdir condition)
+                 (return nil))
+               (sleep delay)))
+        finally (return t)))
+
+(test a-workdir-with-an-open-file-does-not-fail-its-test
+  (let ((workdir (make-test-workdir "open-file"))
+        (calls 0))
+    (flet ((delete-after (count)
+             "Deletes WORKDIR once it was refused COUNT times."
+             (lambda ()
+               (when (<= (incf calls) count) (error "in use"))
+               (uiop:delete-directory-tree workdir :validate t))))
+      (let ((said (with-output-to-string (*standard-output*)
+                    (is (null (delete-workdir workdir :tries 3 :delay 0
+                                                      :delete (delete-after 5)))))))
+        (is (= 3 calls))
+        (is (search "in use" said))
+        (is (uiop:directory-exists-p workdir)))
+      (is (eq t (delete-workdir workdir :tries 5 :delay 0 :delete (delete-after 5))))
+      (is (= 6 calls))
+      (is (not (uiop:directory-exists-p workdir)))
+      (is (eq t (delete-workdir workdir))))))
 
 ;;; --- session bring-up ----------------------------------------------
 

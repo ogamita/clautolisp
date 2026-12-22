@@ -20,6 +20,8 @@ RUN apt-get update \
       cmake \
       curl \
       emacs-nox \
+      fonts-dejavu-core \
+      g++ \
       gcc \
       git \
       graphviz \
@@ -27,6 +29,7 @@ RUN apt-get update \
       make \
       m4 \
       python3-yaml \
+      qt6-base-dev \
       sbcl \
       tar \
       texinfo \
