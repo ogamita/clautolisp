@@ -317,6 +317,11 @@ void FormPane::makeWidget(Control& control) {
     control.widget->installEventFilter(this);
     if (!spec.eventName("MouseMove").isEmpty()) {
         control.widget->setMouseTracking(true);
+        auto* area = qobject_cast<QAbstractScrollArea*>(control.widget);
+        if (area && (type == "LIST-BOX" || type == "TEXT-BOX")) {
+            area->viewport()->setMouseTracking(true);
+            area->viewport()->installEventFilter(this);
+        }
     }
     for (const char* name : {"ListViewStyle", "ColumnHeader", "GridLines",
                              "RowHeader", "RowHeight", "AlternatingColor",
@@ -819,6 +824,16 @@ void FormPane::optionClicked(Control& clicked) {
 
 bool FormPane::eventFilter(QObject* object, QEvent* event) {
     Control* control = controlOf(object);
+    if (!control && event->type() == QEvent::MouseMove) {
+        // over the lines of a list box or of a text box of several lines
+        control = controlOf(object->parent());
+        if (control && (control->spec.type == "LIST-BOX" ||
+                        control->spec.type == "TEXT-BOX")) {
+            mouseMoved(*control, *static_cast<QMouseEvent*>(event));
+            return false;
+        }
+        control = nullptr;
+    }
     if (!control) return QWidget::eventFilter(object, event);
     if (control->spec.type == "LIST-VIEW") {
         if (event == passing_) return false;
@@ -853,11 +868,21 @@ bool FormPane::eventFilter(QObject* object, QEvent* event) {
                 userEvent(*control, "Clicked");
             }
             break;
+        case QEvent::KeyRelease:
+            if (control->spec.type == "TEXT-BOX") {
+                keyHandled(*control, *static_cast<QKeyEvent*>(event));
+            }
+            break;
         case QEvent::KeyPress: {
             int key = static_cast<QKeyEvent*>(event)->key();
-            if (key != Qt::Key_Return && key != Qt::Key_Enter) break;
             const QString& type = control->spec.type;
-            if (type == "TEXT-BOX") userEvent(*control, "ReturnPressed");
+            bool enter = key == Qt::Key_Return || key == Qt::Key_Enter;
+            if (type == "TEXT-BOX") {
+                // the text does not have the character yet
+                if (enter) userEvent(*control, "ReturnPressed");
+                keyHandled(*control, *static_cast<QKeyEvent*>(event));
+            }
+            if (!enter) break;
             bool combo = type == "COMBO-BOX" || type == "IMAGE-COMBO-BOX";
             if ((type == "TEXT-BOX" || combo) &&
                 control->spec.flag("ReturnAsTab")) {
@@ -989,6 +1014,16 @@ void FormWindow::event_(const QString& name, SexpList arguments) {
     if (!known.isEmpty()) {
         reporter_.event(pane_->fid(), 0, known, std::move(arguments));
     }
+}
+
+void FormWindow::enterEvent(QEnterEvent* event) {
+    QDialog::enterEvent(event);
+    event_("MouseEntered");
+}
+
+void FormWindow::leaveEvent(QEvent* event) {
+    QDialog::leaveEvent(event);
+    event_("MouseMovedOff");
 }
 
 void FormWindow::keyPressEvent(QKeyEvent* event) {

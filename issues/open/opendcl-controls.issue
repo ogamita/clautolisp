@@ -19,10 +19,9 @@ The functions are named with hyphens and by class of control --
 `dcl-ListBox-AddString`, `dcl-Tree-AddParent`, `dcl-Grid-SetCellText` -- and
 each property has a getter and a setter, `dcl-Control-GetText`,
 `dcl-Control-SetText`. The `dcl_List_*` and `dcl_Tree_*` names below were a
-guess; see opendcl-runtime-core.issue for the source. `dcl-Project-Import`, which
-takes a project in base 64 (what a `.odcl.lsp` file holds), is to be done here too.
+guess; see opendcl-runtime-core.issue for the source.
 
-State (2026-12-22, clautolisp 2.6.52)
+State (2026-12-22, clautolisp 2.6.53)
 -------------------------------------
 
 Shown by `clautolisp-gui-qt`: label, text button, text box, check box, option
@@ -57,8 +56,7 @@ Done in 2.6.46 (`source/pictures.lisp`, `source/image-combos.lisp`,
 combo boxes, splitters, rectangles, TitleBarIcon. The places of controls that follow a
 splitter agree with the 1946 values stored in the samples. Left: metafiles (picture
 types 2 and 4), ToolTipPicture, the drag and drop of these controls, the position of a splitter
-kept from one session to the next, MouseMove for list boxes and text boxes of several
-lines.
+kept from one session to the next.
 
 List views are done (2.6.47, `source/list-views.lisp`, `opendcl_table.cpp`). Left:
 drag and drop; `Arrange` only lays the icons out again, whatever its style; grid lines
@@ -97,6 +95,12 @@ The functions of any form or control are done (2.6.52, `source/forms.lisp`,
 `opendcl_functions.cpp`). OpenDCL's code of `dcl-Form-Center` with a size only sets the
 properties and swaps the width and the height: not imitated, the form is resized.
 
+Projects in base 64, their pictures, EventInvoke, the keys of text boxes and the mouse
+entering and leaving a form are done (2.6.53, `source/projects.lisp`). Left:
+`dcl-Project-SaveAs` and `-SetPicture`, `-Dump`, the export of icons. `dcl-Project-Export` gives the project
+as it was loaded, where OpenDCL writes the present values of the properties, the new key
+and the new password: this needs a writer of `.odcl` files.
+
 For each control:
 
   - its widget in `opendcl_form.cpp` (`makeWidget`, `apply`), its events, and its
@@ -111,10 +115,7 @@ Also:
 
   - forms: file dialogs (`dcl-Form-Show` refuses them), options tabs, docking of
     palettes and control bars;
-  - for all controls: the events KeyDown, KeyUp and those of the mouse, drag and drop;
-  - EventInvoke: 1 asks for the handler to be called once the CAD is ready for
-    commands; clautolisp calls all of them when it gets the event;
-  - `dcl-Project-Import`.
+  - for all controls: drag and drop.
 
 Several merge requests, one for each cluster.
 

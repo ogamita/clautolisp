@@ -41,10 +41,10 @@ All the numbers are little-endian.
 
 Scrambled means that each octet is XORed with =7E=.
 
-A project can also be saved as Lisp source (=.odcl.lsp=: the same file in base
-64), and very old versions wrote a text file that begins with =OpenDCL Project=
-or =ObjectDCL Project=. The reader does not read these two forms; it recognizes
-the second and says so.
+A project can also be saved as Lisp source: =.odcl.lsp= is a quoted list of strings,
+the same file in base 64, and may be in UTF-16. Very old versions wrote a text file that
+begins with =OpenDCL Project= or =ObjectDCL Project=. The reader does not read this last
+form; it recognizes it and says so.
 
 * Texts and flags
 

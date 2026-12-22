@@ -128,7 +128,8 @@ bool Player::perform(const SexpList& action) {
     static const std::set<std::string> known = {
         "CLICK", "TYPE", "KEY", "TAB", "RESIZE", "CLOSE", "GRAB", "SELECT",
         "DROP", "DOUBLE-CLICK", "RIGHT-CLICK", "DRAG", "PIXELS",
-        "CELL", "HEADER", "CHOOSE", "ITEM", "DAY"};
+        "CELL", "HEADER", "CHOOSE", "ITEM", "DAY", "ENTER", "LEAVE",
+        "MOVE"};
     const std::string& what = action[0].asKeyword();
     if (what == "QUIT") {
         QApplication::exit(0);
@@ -143,6 +144,17 @@ bool Player::perform(const SexpList& action) {
     if (!window) return false;
     if (what == "CLOSE") {
         window->close();
+        return true;
+    }
+    if (what == "ENTER") {
+        QPointF at(window->rect().center());
+        QEnterEvent enter(at, at, window->mapToGlobal(at));
+        QApplication::sendEvent(window, &enter);
+        return true;
+    }
+    if (what == "LEAVE") {
+        QEvent leave(QEvent::Leave);
+        QApplication::sendEvent(window, &leave);
         return true;
     }
     if (action.size() < 3) return false;
@@ -207,6 +219,17 @@ bool Player::perform(const SexpList& action) {
         if (!combo) return false;
         combo->setFocus();
         combo->showPopup();
+        return true;
+    }
+    if (what == "MOVE") {
+        if (action.size() < 5) return false;
+        auto* area = qobject_cast<QAbstractScrollArea*>(widget);
+        QWidget* target = area ? area->viewport() : widget;
+        QPointF at(static_cast<int>(action[3].asInt()),
+                   static_cast<int>(action[4].asInt()));
+        QMouseEvent move(QEvent::MouseMove, at, target->mapToGlobal(at),
+                         Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+        QApplication::sendEvent(target, &move);
         return true;
     }
     if (what == "RIGHT-CLICK") {
