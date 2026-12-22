@@ -304,6 +304,97 @@
       (is (grid-contains screen "A = 7"))
       (is (or (grid-contains screen "X = 7") (grid-contains screen "Z ="))))))
 
+;;; --- the stack window's arguments, sldb keys and frame limit --------
+
+(defun stack-run (context metas keys)
+  "Stop at ID's entry, called from TWO, go to the stack window and type KEYS;
+returns (values RESULT UI SCREEN)."
+  (let ((ti (clautolisp.debug:make-thread-debug-info :debug-flag t)))
+    (clautolisp.debug:add-breakpoint ti (fid-of (second metas)) 0 :when :before)
+    (run-ncurses (append (list (code-char 23) #\p (code-char 23) #\p) keys
+                         (list #\,) (coerce "abort" 'list) (list :enter))
+                 :context context :thread-info ti
+                 :thunk (lambda () (call-two context)))))
+
+(test stack-frame-lines-show-the-arguments
+  (let* ((context (fresh-context))
+         (metas (load-and-instrument context +two-source+ "TWO" "ID")))
+    (multiple-value-bind (result ui screen) (stack-run context metas '())
+      (declare (ignore result ui))
+      ;; TWO's parameter X, not its local Z
+      (is (grid-contains screen "0: (ID 7)"))
+      (is (grid-contains screen "1: (TWO 7)")))))
+
+(test stack-window-sldb-keys
+  (let* ((context (fresh-context))
+         (metas (load-and-instrument context +two-source+ "TWO" "ID")))
+    (flet ((after (&rest keys)
+             (multiple-value-bind (result ui) (stack-run context metas keys)
+               (declare (ignore result))
+               (list (clautolisp.ui.ncurses:ncurses-ui-stack-cursor ui)
+                     (sort (copy-list (clautolisp.ui.ncurses:ncurses-ui-open-frames ui)) #'<)
+                     (active-role ui)))))
+      (is (equal '(1 () :stack) (after #\n)))
+      (is (equal '(1 () :stack) (after #\n #\n)))            ; the last frame: stays
+      (is (equal '(0 () :stack) (after #\n #\p)))
+      (is (equal '(0 (0) :stack) (after #\t)))
+      (is (equal '(2 (0) :stack) (after #\t #\n)))           ; over ID's local A
+      (is (equal '(0 (0) :stack) (after #\t :down #\p)))     ; back to its own frame
+      (is (equal '(2 (0) :stack) (after #\t #\>)))
+      (is (equal '(0 (0) :stack) (after #\t #\> #\<)))
+      ;; M-n closes frame 0 and opens frame 1; M-p the reverse
+      (is (equal '(1 (1) :stack) (after #\t :escape #\n)))
+      (is (equal '(0 (0) :stack) (after #\t :escape #\n :escape #\p)))
+      (is (eq :source (third (after #\v)))))))
+
+(test stack-window-d-pretty-prints-and-c-continues
+  (let* ((context (fresh-context))
+         (metas (load-and-instrument context +two-source+ "TWO" "ID")))
+    (multiple-value-bind (result ui)
+        (stack-run context metas (append (list #\n #\d) (coerce "(quote (7 7))" 'list) (list :enter)))
+      (declare (ignore result))
+      (is (member "(7 7)" (clautolisp.ui.ncurses:ncurses-ui-repl-lines ui)
+                  :test #'string=)
+          "the repl got ~S" (clautolisp.ui.ncurses:ncurses-ui-repl-lines ui)))
+    ;; c is the debugger's: ID is called twice, so twice, and TWO returns
+    (let ((ti (clautolisp.debug:make-thread-debug-info :debug-flag t)))
+      (clautolisp.debug:add-breakpoint ti (fid-of (second metas)) 0 :when :before)
+      (is (eql 7 (run-ncurses (list (code-char 23) #\p (code-char 23) #\p #\c #\c)
+                              :context context :thread-info ti
+                              :thunk (lambda () (call-two context))))))))
+
+(test stack-window-cuts-a-deep-recursion
+  (let* ((context (fresh-context))
+         (metas (load-and-instrument
+                 context "(defun deep (n) (deep n))" "DEEP"))
+         (ti (clautolisp.debug:make-thread-debug-info :debug-flag t))
+         (depth 0))
+    (flet ((run-deep (keys)
+             (setf depth 0)
+             ;; an endless recursion, stopped 120 frames deep and aborted there
+             ;; (the end of a session clears its breakpoints)
+             (clautolisp.debug:add-breakpoint
+              ti (fid-of (first metas)) 0 :when :before
+              :condition (lambda (hit) (declare (ignore hit)) (= 120 (incf depth))))
+             (run-ncurses (append (list (code-char 23) #\p (code-char 23) #\p) keys
+                                  (list #\,) (coerce "abort" 'list) (list :enter))
+                          :context context :thread-info ti
+                          :thunk (lambda ()
+                                   (clautolisp.autolisp-runtime:autolisp-eval
+                                    (list (rt-sym "DEEP") 119) context)))))
+      (multiple-value-bind (result ui) (run-deep (list #\>))
+        (declare (ignore result))
+        (is (= 50 (clautolisp.ui.ncurses:ncurses-ui-stack-cursor ui)))
+        (is (search "70 more frames" (clautolisp.ui.ncurses:ncurses-ui-message ui))))
+      ;; RET there shows 50 more, the cursor on the first of them
+      (multiple-value-bind (result ui) (run-deep (list #\> :enter))
+        (declare (ignore result))
+        (is (= 50 (clautolisp.ui.ncurses:ncurses-ui-stack-cursor ui)))
+        (is (eql 100 (clautolisp.ui.ncurses::ncurses-ui-stack-frame-limit ui))))
+      (multiple-value-bind (result ui) (run-deep (list #\> :enter #\> :enter #\>))
+        (declare (ignore result))
+        (is (= 119 (clautolisp.ui.ncurses:ncurses-ui-stack-cursor ui)))))))
+
 ;;; --- source-pane navigation mode chosen by the `navigator' setting -
 
 (test source-pane-uses-the-sexp-navigator-by-default

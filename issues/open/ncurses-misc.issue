@@ -388,6 +388,9 @@ Remaining gaps, each a closable unit:
 4. PARTIAL 2.6.34: delete-window reorganises the layout. Left:
    select-frame of a smaller frame lacks the centred border; no SIGWINCH
    handling beyond :resize.
-5. Stack window: frame lines lack the arguments; keys v d D a c 0-9 I
-   M-n M-p < > missing; no frame limit with "more frames" / total count.
+5. DONE 2.6.35, ncurses stack window: the arguments on the frame lines
+   (*clal-stack-print-...* limits), keys n p M-n M-p < > t v d, and a frame
+   limit (stack-frames-max) with "... N more frames of TOTAL". c, a and q
+   already reached the debugger. Left out: 0-9, I and TAB (AutoLISP has no
+   restarts), D (nothing to disassemble).
 6. clal-sedit does not use (selected-window).

@@ -20,6 +20,9 @@
    ;; tracks the frame owning the cursor row (it drives the source pane).
    (open-frames :initform '() :accessor ncurses-ui-open-frames)
    (stack-cursor :initform 0 :accessor ncurses-ui-stack-cursor)
+   ;; How many frames the stack pane shows: NIL is the STACK-FRAMES-MAX setting,
+   ;; RET on its last row, "... more frames", adds as many again.
+   (stack-frame-limit :initform nil :accessor ncurses-ui-stack-frame-limit)
    (source-cursor :initform nil :accessor ncurses-ui-source-cursor)  ; line in shown file
    (message :initform "" :accessor ncurses-ui-message)               ; interactor line
    ;; The reason we stopped (error / caught error / break message), captured at
@@ -255,6 +258,7 @@ the interactor line at the stop, and redisplayable with the `w' (why) command."
   (setf (ncurses-ui-selected-frame ui) 0
         (ncurses-ui-open-frames ui) '()
         (ncurses-ui-stack-cursor ui) 0
+        (ncurses-ui-stack-frame-limit ui) nil
         (ncurses-ui-inspector-cursor ui) 0)
   (let ((snapshot (current-snapshot session)))
     (setf (ncurses-ui-source-cursor ui)
@@ -559,16 +563,55 @@ binding-entry — the rows an opened frame shows indented under its line."
            (clautolisp.debug:binding-entry-symbol entry))
           (%value-preview (clautolisp.debug:binding-entry-value entry))))
 
+(defun frame-arguments (frame)
+  "The binding-entries of FRAME's parameters, in order: its introduced bindings
+without the locals after the /. Their values are the current ones: a parameter
+the function has set shows its new value."
+  (let* ((metadata (metadata-for-function-id (stack-frame-fid frame)))
+         (usubr (and metadata (clautolisp.debug:function-debug-metadata-usubr metadata)))
+         (parameters
+           (and usubr
+                (ignore-errors
+                 (multiple-value-bind (required rest)
+                     (clautolisp.autolisp-runtime:split-usubr-lambda-list
+                      (clautolisp.autolisp-runtime:autolisp-usubr-lambda-list usubr))
+                   (append required (and rest (list rest))))))))
+    (loop for symbol in parameters
+          for entry = (find symbol (frame-locals frame)
+                            :key #'clautolisp.debug:binding-entry-symbol)
+          when entry collect entry)))
+
+(defun frame-call-string (frame)
+  "FRAME as a call, (NAME ARG ...), the arguments printed within the
+*CLAL-STACK-PRINT-...* limits."
+  (format nil "(~A~{ ~A~})"
+          (or (stack-frame-function-name frame) "?")
+          (clautolisp.debug.ui:with-stack-print-syntax
+            (loop for entry in (frame-arguments frame)
+                  collect (truncate-string
+                           (handler-case (clautolisp.debug.ui:clal-prin1-to-string
+                                          (clautolisp.debug:binding-entry-value entry))
+                             (error () "#<?>"))
+                           40)))))
+
+(defun stack-frame-step ()
+  "How many frames the stack pane shows at first, and adds at a time."
+  (max 1 (or (get-aldo-setting :stack-frames-max) 50)))
+
 (defun stack-items (ui session)
   "The stack pane as a FLAT list of rows, in display order: for each frame a
 row (:frame I FRAME), and — when frame I is OPEN — one (:local I K ENTRY) row
 per local (or a (:frame-empty I FRAME) sentinel when it has none). The cursor
 and the renderer both walk this one list, so linear Up/Down crosses freely
-between frame lines and locals (several frames may be open at once)."
-  (let ((frames (and (current-snapshot session)
-                     (snapshot-call-stack (current-snapshot session))))
-        (items '()))
-    (loop for frame in frames for i from 0
+between frame lines and locals (several frames may be open at once). A deep
+recursion is cut at the frame limit: a last row (:more I FRAME HIDDEN TOTAL), I
+and FRAME being the last frame shown, stands for the HIDDEN others."
+  (let* ((frames (and (current-snapshot session)
+                      (snapshot-call-stack (current-snapshot session))))
+         (total (length frames))
+         (limit (min total (or (ncurses-ui-stack-frame-limit ui) (stack-frame-step))))
+         (items '()))
+    (loop for frame in frames for i from 0 below limit
           do (push (list :frame i frame) items)
              (when (frame-open-p ui i)
                (let ((locals (frame-locals frame)))
@@ -576,6 +619,8 @@ between frame lines and locals (several frames may be open at once)."
                      (push (list :frame-empty i frame) items)
                      (loop for entry in locals for k from 0
                            do (push (list :local i k entry) items))))))
+    (when (< limit total)
+      (push (list :more (1- limit) (nth (1- limit) frames) (- total limit) total) items))
     (nreverse items)))
 
 (defun stack-cursor-item (ui session)
@@ -600,14 +645,20 @@ indented as `name = value'. The cursor row is highlighted (§19.1)."
             (:frame
              (destructuring-bind (tag i frame) item
                (declare (ignore tag))
-               (cons (format nil "~A~A ~A  ~A"
+               (cons (format nil "~A~A ~D: ~A  ~A"
                              (if on ">" " ")
                              (cond ((frame-open-p ui i) "v")
                                    ((frame-locals frame) ">")
                                    (t " "))
-                             (or (stack-frame-function-name frame) "?")
+                             i
+                             (frame-call-string frame)
                              (frame-line-label frame))
                      (if on :bold :normal))))
+            (:more
+             (destructuring-bind (hidden total) (nthcdr 3 item)
+               (cons (format nil "~A ... ~D more frame~:P of ~D (RET)"
+                             (if on ">" " ") hidden total)
+                     (if on :current-line :normal))))
             (:frame-empty
              (cons (format nil "    ~A(no locals)" (if on ">" " "))
                    (if on :current-line :normal)))
@@ -1283,6 +1334,7 @@ source pane and echo the row."
       (let ((item (stack-cursor-item ui session)))
         (case (first item)
           (:local (set-message ui "local: ~A" (binding-row-string (fourth item))))
+          (:more  (set-message ui "~D more frame~:P: RET shows them" (fourth item)))
           (t      (let ((frame (third item)))
                     (set-message ui "frame ~A" (or (stack-frame-function-name frame) "?")))))))))
 
@@ -1293,12 +1345,52 @@ source pane and echo the row."
                    (stack-items ui session))
       0))
 
-(defun toggle-frame-at-cursor (ui session)
-  "RET in the stack pane: open or close the frame owning the cursor row. Several
-frames may be open at once. The cursor lands on that frame's own line, so a
-following Down steps into (or past) its locals."
+(defun move-stack-to-row (ui session row)
+  "Put the stack cursor on ROW (clamped)."
+  (move-stack ui session (- row (ncurses-ui-stack-cursor ui))))
+
+(defun move-stack-frame (ui session delta &optional details)
+  "Move the stack cursor DELTA frames down, to that frame's own line; past the
+last one shown, to the `more frames' row. With DETAILS, close the frame it leaves
+and open the one it reaches (M-n / M-p)."
   (let* ((item (stack-cursor-item ui session))
          (index (stack-item-frame-index item)))
+    (when index
+      (let* ((from-more (eq (first item) :more))
+             ;; from one of its locals, `p' goes back to the frame's own line
+             (target (cond (from-more (if (minusp delta) index nil))
+                           ((and (minusp delta) (not (eq (first item) :frame))
+                                 (not details))
+                            index)
+                           (t (+ index delta))))
+             (last (loop for (tag i) in (stack-items ui session)
+                         when (eq tag :frame) maximize i)))
+        (cond ((null target))
+              ((minusp target) (move-stack-to-row ui session 0))
+              ((> target last)
+               (move-stack-to-row ui session (1- (length (stack-items ui session)))))
+              (t
+               (when details
+                 (setf (ncurses-ui-open-frames ui)
+                       (cons target (remove index (remove target (ncurses-ui-open-frames ui))))))
+               (move-stack-to-row ui session (frame-row-index ui session target))))))))
+
+(defun show-more-frames (ui session)
+  "RET on the `more frames' row: show as many frames again, the cursor staying
+on the first of them."
+  (let ((shown (or (ncurses-ui-stack-frame-limit ui) (stack-frame-step))))
+    (setf (ncurses-ui-stack-frame-limit ui) (+ shown (stack-frame-step)))
+    (move-stack-to-row ui session (frame-row-index ui session shown))))
+
+(defun toggle-frame-at-cursor (ui session)
+  "RET in the stack pane: open or close the frame owning the cursor row, or show
+more frames on the last row of a cut stack. Several frames may be open at once.
+The cursor lands on that frame's own line, so a following Down steps into (or
+past) its locals."
+  (let* ((item (stack-cursor-item ui session))
+         (index (stack-item-frame-index item)))
+    (when (eq (first item) :more)
+      (return-from toggle-frame-at-cursor (show-more-frames ui session)))
     (when index
       (if (frame-open-p ui index)
           (progn (setf (ncurses-ui-open-frames ui) (remove index (ncurses-ui-open-frames ui)))
@@ -1318,25 +1410,50 @@ window. On a frame line (not a local) it prompts what to do instead."
         (%open-inspector-window ui (clautolisp.debug:binding-entry-value (fourth item)))
         (set-message ui "move onto a local (open a frame with RET) to inspect"))))
 
-(defun stack-eval-at-cursor (ui session)
+(defun push-repl-pretty (ui value)
+  "VALUE pretty-printed in full in the repl, a line at a time."
+  (dolist (line (uiop:split-string (let ((*print-pretty* t) (*print-right-margin* 60))
+                                     (clautolisp.debug.ui:clal-prin1-to-string value))
+                                   :separator '(#\Newline)))
+    (push-repl ui "~A" line)))
+
+(defun stack-eval-at-cursor (ui session &optional pretty)
   "`e' in the stack pane: evaluate a form in the dynamic context of the frame
-owning the cursor row (a frame line or one of its locals), echoing to the repl."
+owning the cursor row (a frame line or one of its locals), echoing to the repl.
+PRETTY (`d'): its value in full, pretty-printed."
   (let* ((item (stack-cursor-item ui session))
          (index (or (stack-item-frame-index item) (ncurses-ui-selected-frame ui)))
          (text (read-line-keys ui (format nil "eval [frame ~D]: " index))))
     (when (plusp (length text))
       (handler-case
-          (push-repl ui "~A => ~A" text (preview (cmd-eval session text :frame-index index)))
+          (let ((value (cmd-eval session text :frame-index index)))
+            (cond (pretty (push-repl ui "~A =>" text)
+                          (push-repl-pretty ui value))
+                  (t (push-repl ui "~A => ~A" text (preview value)))))
         (error (e) (push-repl ui "eval error: ~A" e))))))
 
 (defun framenav-key (ui session key)
   "The stack navigator interactor (the `stack' window): Up/Down move one row
 through the flat list of frame lines and open frames' locals (so they flow
 freely between frames); RET opens/closes the frame at the cursor (several may
-be open at once); i inspects the cursor local; e evaluates in its frame."
+be open at once); i inspects the cursor local; e evaluates in its frame, d the
+same with the value pretty-printed in full. As in sldb: t is RET, n / p go to the
+next / previous frame, < / > to the first / last row, v to the source window. The
+debugger's own keys (c, a, q, ...) are handled below this interactor, except n:
+s steps."
   (cond
-    ((or (eq key :enter) (key-char-p key #\Return))
+    ((or (eq key :enter) (key-char-p key #\Return) (key-char-p key #\t))
      (toggle-frame-at-cursor ui session) (values t nil))
+    ((key-char-p key #\n) (move-stack-frame ui session +1) (values t nil))
+    ((key-char-p key #\p) (move-stack-frame ui session -1) (values t nil))
+    ((key-char-p key #\<) (move-stack-to-row ui session 0) (values t nil))
+    ((key-char-p key #\>)
+     (move-stack-to-row ui session (1- (length (stack-items ui session)))) (values t nil))
+    ((key-char-p key #\v)
+     (let ((source (ui-window ui :source)))
+       (when source (activate-window ui source)))
+     (values t nil))
+    ((key-char-p key #\d) (stack-eval-at-cursor ui session t) (values t nil))
     ((eq key :up) (move-stack ui session -1) (values t nil))
     ((eq key :down) (move-stack ui session +1) (values t nil))
     ((key-char-p key #\i) (stack-inspect-at-cursor ui session) (values t nil))
@@ -2007,7 +2124,7 @@ bindings (selected binding marked)."
                           :active-status))))
     (loop for f in frames for i from 0
           do (push (cons (format nil "~:[  ~;> ~]~A  ~A" (= i fcur)
-                                 (or (stack-frame-function-name f) "?")
+                                 (frame-call-string f)
                                  (frame-line-label f))
                          (if (= i fcur) :current-line :normal))
                    out))
@@ -2474,6 +2591,11 @@ other M-<key> are unbound. Split out so a user-keymap fall-through can reuse it.
     ;; (window-scrolling.issue). C-v (scroll up) is handled in
     ;; WINDOW-MANAGER-KEY; M-v arrives here because Esc-v routes through Meta.
     ((key-char-p k #\v) (window-scroll-by ui (- +window-scroll-step+) 0) nil)
+    ;; M-n / M-p in the stack window: the next / previous frame, with details
+    ((and (eq (window-role (active-window ui)) :stack)
+          (or (key-char-p k #\n) (key-char-p k #\p)))
+     (move-stack-frame ui session (if (key-char-p k #\n) +1 -1) t)
+     nil)
     (t (progn (set-message ui "M-~A unbound" (if (characterp k) k "key")) nil))))
 
 (defun toggle-breakpoint (ui session)

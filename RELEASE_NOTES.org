@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.34 / alfe 2.6.34 /
-read-autolisp 2.6.34). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.35 / alfe 2.6.35 /
+read-autolisp 2.6.35). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -515,6 +515,11 @@ now only the debugger and the REPL's =,inspect= could open it.
 argument to =clal-window-list=. Option lists accept symbols as keys, as
 documented (='((name . "x") (device . vdt))=): they were ignored. Deleting a
 window gives its space to its neighbour.
+2.6.35: the ncurses debugger's stack window shows each call with its
+arguments, takes sldb's keys (=n= / =p= by frame, =M-n= / =M-p= with
+details, =<=, =>=, =t=, =v=, =d=) and shows a deep recursion 50 frames at a
+time (setting =stack-frames-max=). In that window =n= no longer steps: use
+=s=.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
