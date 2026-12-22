@@ -1,0 +1,83 @@
+;;;; probes/sources/probe-command-prompts-path2.scr
+;;;;
+;;;; B12 command-prompt capture, Path 2 (windows-runner-sunset-probe-campaign).
+;;;;
+;;;; WHY THIS EXISTS, AND WHY IT IS A .scr, NOT THE LOADED-LISP PROBE.
+;;;; probe-command-prompts.lsp drives commands from a single loaded-lisp
+;;;; program: (command "_LINE") then read LASTPROMPT. That captures NOTHING
+;;;; on real AutoCAD -- proven on BOTH headless accoreconsole (campaign
+;;;; Second capture) AND GUI acad /b (2026-12-22, pfenny: run-start/run-end
+;;;; only, zero per-command rows). A loaded-lisp (command ...) does not leave
+;;;; the command suspended with its prompt in LASTPROMPT.
+;;;;
+;;;; Path 2 does. In a CAD command SCRIPT each LINE is fed to the current
+;;;; prompt, so a command genuinely PAUSES between script lines and LASTPROMPT
+;;;; holds the prompt. The refinement that makes it work: the interleaved line
+;;;; is an AutoLISP expression that BOTH records LASTPROMPT (wp) AND RETURNS a
+;;;; valid input to advance the command -- (progn (wp "TAG") <input>). The
+;;;; expression is evaluated at the prompt and its value fed as the input.
+;;;;
+;;;; HOW TO RUN (GUI acad.exe, an interactive desktop must be live):
+;;;;   1. Replace @OUT@ below with an absolute MIXED path (C:/dir/out.sexp)
+;;;;      for the capture file, then convert this file to CRLF.
+;;;;   2. MSYS2_ARG_CONV_EXCL='*' MSYS_NO_PATHCONV=1 \
+;;;;        "C:\\Program Files\\Autodesk\\AutoCAD 2022\\acad.exe" /nologo \
+;;;;        "<a drawing.dwg>" /b "<this .scr native path>"
+;;;;   accoreconsole (headless) does NOT work -- it needs the GUI command loop.
+;;;;
+;;;; TWO ARTEFACTS OF THE VEHICLE, handled when folding to the spec:
+;;;;   - LASTPROMPT carries the echoed fed expression appended to the prompt
+;;;;     (CMDECHO 0 does not remove it); strip from the " (progn (wp " / " (wp "
+;;;;     marker. The prompt's own parens (CIRCLE "(tangente tangente rayon)")
+;;;;     are kept -- strip at the marker, not at the first "(".
+;;;;   - The capture file is written in the engine's ANSI code page (cp1252 on
+;;;;     a fr_FR AutoCAD); decode to UTF-8.
+;;;;
+;;;; The SEED set below is the safe, drive-to-completion geometry subset cador
+;;;; implements (LINE, CIRCLE center/3P/2P, ARC, PLINE, TEXT, RECTANG). The
+;;;; option-menu commands (OFFSET/FILLET/TRIM/EXTEND, -LAYER/-LINETYPE/-INSERT)
+;;;; need a capture-initial-prompt-then-safe-exit token and are added as each
+;;;; is confirmed not to wedge the GUI.
+
+(vl-catch-all-apply (quote setvar) (list "SECURELOAD" 0))
+(setvar "CMDECHO" 0)
+(setq cad-b12-out "@OUT@")
+(defun wp (cas / o) (setq o (open cad-b12-out "a")) (if o (progn (write-line (strcat "((KIND . \"probe-result\") (SUITE . \"command-prompts\") (CASE . \"" cas "\") (STATUS . \"ok\") (CMDACTIVE . " (itoa (getvar "CMDACTIVE")) ") (VALUE . " (vl-prin1-to-string (getvar "LASTPROMPT")) "))") o) (close o))) (princ))
+(setq o (open cad-b12-out "w")) (write-line "((KIND . \"run-start\") (PRODUCT . \"autocad\") (PLATFORM . \"ms-windows\") (SUITE . \"command-prompts-path2\"))" o) (close o)
+_LINE
+(progn (wp "LINE/0") (list 0.0 0.0))
+(progn (wp "LINE/1") (list 1.0 1.0))
+(progn (wp "LINE/2") "")
+_CIRCLE
+(progn (wp "CIRCLE/0") (list 5.0 5.0))
+(progn (wp "CIRCLE/1") 2.0)
+_CIRCLE
+(progn (wp "CIRCLE-3P/0") "_3P")
+(progn (wp "CIRCLE-3P/1") (list 10.0 10.0))
+(progn (wp "CIRCLE-3P/2") (list 11.0 10.0))
+(progn (wp "CIRCLE-3P/3") (list 11.0 11.0))
+_CIRCLE
+(progn (wp "CIRCLE-2P/0") "_2P")
+(progn (wp "CIRCLE-2P/1") (list 15.0 15.0))
+(progn (wp "CIRCLE-2P/2") (list 16.0 15.0))
+_ARC
+(progn (wp "ARC/0") (list 0.0 5.0))
+(progn (wp "ARC/1") (list 1.0 6.0))
+(progn (wp "ARC/2") (list 2.0 5.0))
+_PLINE
+(progn (wp "PLINE/0") (list 20.0 0.0))
+(progn (wp "PLINE/1") (list 21.0 0.0))
+(progn (wp "PLINE/2") (list 21.0 1.0))
+(progn (wp "PLINE/3") "")
+_TEXT
+(progn (wp "TEXT/0") (list 0.0 20.0))
+(progn (wp "TEXT/1") 1.0)
+(progn (wp "TEXT/2") 0.0)
+(progn (wp "TEXT/3") "probe")
+(progn (wp "TEXT/4") "")
+_RECTANG
+(progn (wp "RECTANG/0") (list 30.0 0.0))
+(progn (wp "RECTANG/1") (list 31.0 1.0))
+(wp "FINAL/command-prompt")
+(setq o (open cad-b12-out "a")) (write-line "((KIND . \"run-end\") (PRODUCT . \"autocad\") (PLATFORM . \"ms-windows\"))" o) (close o)
+._QUIT _Y

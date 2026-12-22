@@ -1,0 +1,10 @@
+{
+  "product": "autocad",
+  "platform": "ms-windows",
+  "timestamp_utc": "20261222T215650Z",
+  "status": "completed",
+  "exit_code": 0,
+  "runner_template": "acad.exe /nologo <empty.dwg> /b <path2.scr>  (GUI, interleaved-script Path 2)",
+  "result_file": "probe-results/autocad/ms-windows/20261222T215650Z/results.sexp",
+  "note": "B12 command-prompts via Path 2 (interleaved .scr). AutoCAD 2022 fr_FR on pfenny GUI. LASTPROMPT echo of the fed expression stripped; cp1252 decoded to UTF-8. Loaded-lisp (Path 1) captured nothing in GUI /b, same as headless."
+}

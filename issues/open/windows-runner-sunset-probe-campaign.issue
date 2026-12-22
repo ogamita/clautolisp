@@ -431,6 +431,51 @@ other CAD/Windows jobs on the serial runner, it sat pending ~2h and then FAILED
 script now runs to completion and LASTPROMPT captures the prompts in GUI acad
 is STILL UNVERIFIED; the driver is believed correct but unexercised on hardware.
 
+* B12 RESOLVED -- GUI AutoCAD command prompts CAPTURED via Path 2 (2026-12-22, pfenny)
+
+Exercised on real hardware at last: a live GUI AutoCAD 2022 (fr_FR) on pfenny,
+launched over SSH. Findings, in order:
+
+1. GUI acad.exe DOES launch from an SSH shell on a live desktop and run a /b
+   script to completion and self-quit -- a trivial /b script wrote its marker
+   and acad exited. So Path 1's "does the script even run in GUI acad" question
+   is answered YES; the launcher is viable. Launch that works:
+     MSYS2_ARG_CONV_EXCL='*' MSYS_NO_PATHCONV=1 \
+       "C:\\Program Files\\Autodesk\\AutoCAD 2022\\acad.exe" /nologo \
+       "<drawing.dwg>" /b "<script.scr native path>"
+   (the committed 2005-vintage empty.dwg opens cleanly; no migration modal.)
+
+2. Path 1 (the LOADED-LISP probe, probe-command-prompts.lsp, loaded via /b)
+   STILL captures nothing in GUI acad: a run that drove LINE produced
+   run-start + run-end and ZERO per-command rows -- identical to headless. A
+   single loaded-lisp (command "_LINE") does not leave the command suspended
+   with its prompt in LASTPROMPT, GUI or not. Path 1 is ruled out for good.
+
+3. Path 2 WORKS. A pure .scr where each command token is its own script LINE
+   pauses the command between lines; the interleaved line is
+   =(progn (wp "TAG") <valid-input>)= -- it records LASTPROMPT (wp) and RETURNS
+   the input that advances the command. Captured verbatim fr_FR prompts for the
+   correctness-critical geometry set (LINE, CIRCLE center/3P/2P, ARC, PLINE,
+   TEXT, RECTANG), run-start -> run-end, in
+   probe-results/autocad/ms-windows/20261222T215650Z/results.sexp. E.g.
+   LINE/0 "Specify first point:", CIRCLE/0 "... ou [3P/2P/Ttr (tangente
+   tangente rayon)]:", RECTANG/0 "... [Chanfrein/Elevation/Raccord/Hauteur/
+   Largeur]:". The reproducible driver is committed at
+   probes/sources/probe-command-prompts-path2.scr.
+
+Two vehicle artefacts, handled at fold time (documented in the .scr header):
+LASTPROMPT carries the echoed fed expression appended (CMDECHO 0 does not strip
+it) -- cut at the " (progn (wp " / " (wp " marker, NOT the first "(", so the
+prompt's own parens survive; and the capture is cp1252 (fr_FR ANSI), decoded to
+UTF-8 for the committed results.
+
+STILL TODO on a live slot: the option-menu commands (OFFSET/FILLET/TRIM/EXTEND,
+-LAYER/-LINETYPE/-INSERT) -- each needs a capture-initial-prompt-then-safe-exit
+token proven not to wedge the GUI; the TRIM/EXTEND Quick-vs-Standard and OFFSET
+Both-Sides divergences; and the en_US prompt strings (this capture is fr_FR).
+Folding these prompts into the autolisp-spec command dictionary's
+Options/Argument-Sequence rows (ch.28) is the remaining spec work.
+
 Lesson for the sunset window: do NOT let a GUI-acad capture wait behind a full
 pipeline on an intermittent serial runner -- the queue outlasts the runner's
 uptime. When the runner is next online, FAST-TRACK the job: cancel the competing
