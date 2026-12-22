@@ -383,10 +383,20 @@ host being reachable again:
   the datumPoint / Edit / seTtings options and the on-screen selection pick loop -- are
   driven by on-screen picking and mode dialogs, so they belong to the cadgui pick loop
   (see the cadgui epic).
-- SPEC-UNCERTAIN geometry refinements that need a display context to characterise: the
-  exact DIMJOGLINE zigzag, the DIMBREAK Auto / object gap size, and the DIMINSPECT
-  frame geometry / storage (tracked in deferred-stubbed-functions). Resolve each on a
-  GUI BricsCAD / AutoCAD run or in the cadgui itself.
+- SPEC-UNCERTAIN geometry refinements still needing a display context: the DIMBREAK
+  Auto / object gap size (Auto needs the spatial crossing search accoreconsole does not
+  run) and the DIMINSPECT frame geometry / storage (a dialog command -- tracked in
+  deferred-stubbed-functions). Resolve each on a GUI BricsCAD / AutoCAD run or in the
+  cadgui itself.
+  - The *DIMJOGLINE zigzag* that used to be on this list is now RESOLVED (clautolisp
+    2.5.192): the refined probe-dimjogline (all-lines block dump,
+    probe-results/autocad/ms-windows/20261222T095915Z) isolated the zigzag from the
+    block rewrite -- a 3-segment Z, each diagonal 0.5*DIMTXT along the dimension line,
+    peak/trough +/-0.75*DIMTXT off it. cador's %dimension-add-jog now draws exactly that
+    (the SPEC-UNCERTAIN marker became a Vendor cite). Only the jog CENTRE stayed
+    cador's choice (the jog projection): AutoCAD's headless centre ignored the supplied
+    point, a no-viewport artefact, so there is nothing reliable to match there.
 
 When the cadgui pick loop lands, revisit this issue to finish DIM / interactive QDIM
-and to re-probe the three SPEC-UNCERTAIN items against a GUI vendor.
+(incl. Staggered) and to re-probe the two remaining SPEC-UNCERTAIN items against a GUI
+vendor.

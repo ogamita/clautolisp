@@ -68,6 +68,26 @@
     (setq e (entnext e)))
   s)
 
+;; dump ALL LINE members of block NM, each as "10=(..) 11=(..) len=L", so the short
+;; zigzag segments (len ~ text height) can be told apart from the long dimension/
+;; extension lines even when the vendor rewrites the whole block (the jog is not simply
+;; appended -- see the SPEC-UNCERTAIN note in command-dimension.lisp). Non-LINE members
+;; are reported by type only.
+(defun jog--all-lines (nm / e s ed ty p q len)
+  (setq s "")
+  (if nm (setq e (cdr (assoc -2 (tblsearch "BLOCK" nm)))))
+  (while e
+    (setq ed (entget e) ty (cdr (assoc 0 ed)))
+    (if (= ty "LINE")
+      (progn
+        (setq p (cdr (assoc 10 ed)) q (cdr (assoc 11 ed)))
+        (setq len (distance p q))
+        (setq s (strcat s " LINE 10=" (jog--val p) " 11=" (jog--val q)
+                        " len=" (rtos len 2 3) ";")))
+      (setq s (strcat s " " ty ";")))
+    (setq e (entnext e)))
+  s)
+
 ;; author a horizontal DIMLINEAR, diff its entget across (command "_.DIMJOGLINE"
 ;; . ARGS) -- each 'DIM in ARGS is replaced by the authored dimension's ename --
 ;; report the added/changed codes with their new values and the block-member delta,
@@ -97,7 +117,7 @@
                                   "->" (jog--val (cdr (assoc code ed1))))))))
       (setq row (strcat "members " (itoa n0) "->" (itoa n1)
                         " added[" added " ] changed[" changed " ]"
-                        " new{" (jog--members-from blk n0) "}")))
+                        " all-lines{" (jog--all-lines blk) "}")))
     (setq row "(no-dim)"))
   (if before (setq dim (entnext before)) (setq dim (entnext)))
   (while dim

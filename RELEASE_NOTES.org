@@ -4028,3 +4028,10 @@ circle/arc). All four are vendor-confirmed on AutoCAD 2022 (probe-qdim): over st
 and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nesting the
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
+
+* clautolisp 2.5.192: DIMJOGLINE jog zigzag matches the AutoCAD proportions
+The DIMJOGLINE "value not to scale" jog is now drawn to the vendor proportions
+(AutoCAD 2022, probe-dimjogline): a 3-segment zigzag whose diagonals step 0.5*DIMTXT
+along the dimension line and whose peak and trough sit +/-0.75*DIMTXT off it, replacing
+the earlier approximate glyph. The dimension's entget is still left unchanged (the jog
+is block geometry only).

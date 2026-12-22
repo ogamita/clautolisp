@@ -1163,8 +1163,9 @@ default value DEFAULT at the origin). Returns nothing useful."
 (test command-dimjogline-adds-a-jog
   ;; DIMJOGLINE adds the "value not to scale" jog to a linear dimension's block
   ;; WITHOUT changing the dimension's own entget (AutoCAD 2022, probe-dimjogline:
-  ;; entget unchanged, the block gains the jog geometry). The exact zigzag geometry
-  ;; is SPEC-UNCERTAIN; cador draws a conventional 3-segment zigzag.
+  ;; entget unchanged, the block gains the jog geometry). The zigzag shape is the
+  ;; vendor one (probe-dimjogline 20261222T095915Z): a 3-segment "Z" with the peak and
+  ;; trough at +/-0.75*H off the dimension line (H the text height).
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
     (let* ((ename (clautolisp.autolisp-host:host-entlast mock))
@@ -1175,11 +1176,19 @@ default value DEFAULT at the origin). Returns nothing useful."
                             (clautolisp.cador::cador-active-drawing mock) block)))
            (ed0 (clautolisp.autolisp-host:host-entget mock ename)))
       (clautolisp.autolisp-host:host-command mock (list "._dimjogline" ename "5,3"))
-      (let ((after (length (clautolisp.drawing:block-entities
-                           (clautolisp.cador::cador-active-drawing mock) block)))
+      (let* ((members (clautolisp.drawing:block-entities
+                       (clautolisp.cador::cador-active-drawing mock) block))
+             (after (length members))
+             (h (clautolisp.cador::%dim-text-height mock))
+             (jog (last members 3))                         ; the 3 appended zigzag legs
+             (ys (append (mapcar (lambda (e) (second (clautolisp.cador::%entity-group-value e 10))) jog)
+                         (mapcar (lambda (e) (second (clautolisp.cador::%entity-group-value e 11))) jog)))
             (ed1 (clautolisp.autolisp-host:host-entget mock ename)))
         ;; the block gained the jog members (a 3-segment zigzag)
         (is (= after (+ before 3)))
+        ;; the zigzag reaches +/-0.75*H off the dimension line (y = 3), the vendor shape
+        (is (< (abs (- (reduce #'max ys) (+ 3.0d0 (* 0.75d0 h)))) 1d-6))
+        (is (< (abs (- (reduce #'min ys) (- 3.0d0 (* 0.75d0 h)))) 1d-6))
         ;; the dimension's own entget is unchanged (the jog is block-only): the same
         ;; group-code sequence and unchanged defining groups. (String values are
         ;; AUTOLISP-STRING wrappers, compared via autolisp-string-value; the group

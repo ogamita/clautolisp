@@ -1668,28 +1668,34 @@ dimension-line midpoint when JOGPT is NIL). The dimension's own entget is left
 unchanged: the jog is block geometry only (AutoCAD 2022, probe-dimjogline). Returns
 ENTITY.
 
-;;; SPEC-UNCERTAIN: the exact AutoCAD jog zigzag geometry (segment coordinates, size,
-;;; angle) is not pinned -- probe-dimjogline showed the vendor block change entangles
-;;; definition-point materialisation with an in-place dimension-line edit, so the
-;;; jog's precise shape is unconfirmed. cador draws a conventional 3-segment zigzag
-;;; sized to the text height. See deferred-dim-star-mutation-commands."
+Vendor: AutoCAD 2022 (probe-dimjogline, probe-results/autocad/ms-windows/
+20261222T095915Z) -- the jog is a 3-segment zigzag (a Z) crossing the dimension line
+twice, each diagonal advancing 0.5*DIMTXT along the line, the peak and trough at
++/-0.75*DIMTXT off it: with DIMTXT 2.5 the probe gave (c-1.875,0) -> (c-0.625,+1.875)
+-> (c+0.625,-1.875) -> (c+1.875,0), reproduced here with H = the text height. The jog
+block edit also materialises the definition points and splits the dimension line in
+place; cador leaves the dimension's own entget unchanged and only adds the zigzag as
+block geometry. AutoCAD's jog centre headless did not track the supplied point (a
+no-viewport artefact), so cador centres the zigzag on the jog projection, the sensible
+interactive behaviour."
   (multiple-value-bind (dl1 dl2 mid u nrm) (%linear-dim-line-geometry entity)
     (declare (ignore dl1 dl2))
     (when (and mid u nrm)
       (let* ((block (%entity-group-value entity 2))
              (layer (%current-layer-name host))
              (h (%dim-text-height host))
-             (w (* 0.5d0 h)) (jh (* 0.5d0 h))
              (pp (or jogpt mid))
              ;; project the jog point onto the dimension line (through MID along U)
              (s (+ (* (- (first pp) (first mid)) (first u))
                    (* (- (second pp) (second mid)) (second u))))
              (c (%v+ mid (%v* s u)))
-             ;; a 3-segment zigzag "Z" across the dimension line, centred at C
-             (pa (%v- c (%v* w u)))
-             (pb (%v+ (%v- c (%v* (* 0.33d0 w) u)) (%v* jh nrm)))
-             (pd (%v- (%v+ c (%v* (* 0.33d0 w) u)) (%v* jh nrm)))
-             (pe (%v+ c (%v* w u))))
+             ;; a 3-segment zigzag "Z" across the dimension line, centred at C, to the
+             ;; vendor proportions above: on-line ends at +/-0.75*H, peak/trough at
+             ;; +/-0.75*H with the crossing legs stepping 0.5*H along the line.
+             (pa (%v- c (%v* (* 0.75d0 h) u)))
+             (pb (%v+ (%v- c (%v* (* 0.25d0 h) u)) (%v* (* 0.75d0 h) nrm)))
+             (pd (%v- (%v+ c (%v* (* 0.25d0 h) u)) (%v* (* 0.75d0 h) nrm)))
+             (pe (%v+ c (%v* (* 0.75d0 h) u))))
         (when (stringp block)
           (%host-add-entity host (%dim-line-member pa pb layer) 'command block)
           (%host-add-entity host (%dim-line-member pb pd layer) 'command block)
