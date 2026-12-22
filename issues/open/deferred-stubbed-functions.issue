@@ -170,8 +170,11 @@ phases 8-16 for the per-surface schedule.
     guessed.
 
   * Selection / pickset / collection (3): VLE-COLLECTION->LIST,
-    VLE-SELECTIONSET->LIST, VLE-SAFEARRAY->LIST. Real once
-    the host serves selection sets + the ActiveX SAFEARRAY type.
+    VLE-SELECTIONSET->LIST, VLE-SAFEARRAY->LIST. The host serves
+    selection sets, so VLE-SELECTIONSET->LIST is now implemented
+    (2.5.216 -- see the Resolved tail). VLE-COLLECTION->LIST (a COM
+    collection object) and VLE-SAFEARRAY->LIST (the ActiveX SAFEARRAY
+    type) still wait on the COM bridge.
 
   * UI display (5): VLE-DISPLAYPAUSE, VLE-DISPLAYUPDATE,
     VLE-EDITTEXTINPLACE, VLE-HIDEPROMPTMENU,
@@ -399,3 +402,30 @@ builtins-core 5435/0).
 
 Docs: autolisp-spec ~*** clautolisp~ note on VLE-DICTIONARY-LIST (doc
 0.14.26); RELEASE_NOTES 2.5.215. Both version stamps -> 2.5.215.
+
+*** VLE-SELECTIONSET->LIST (clautolisp 2.5.216)
+
+Promoted from register-and-stub to a real implementation. No host change
+at all this time: the selection-set surface already exists (~ssget~ /
+~ssname~ / ~sslength~), so ~builtin-vle-selectionset->list~
+(autolisp-builtins-core/source/api.lisp) just walks the pickset with
+~host-ssname~ from index 0 until it returns nil, collecting the enames --
+returning them in index order, or nil for an empty set. A non-pickset
+argument is a bad argument (via ~require-pickset~), as for ~ssname~.
+Contract: autolisp-spec VLE-SELECTIONSET->LIST ("list of plain entity
+names, or NIL if selectionset is empty"). Still BricsCAD-only (the
+vendor-operator warning fires under non-owner dialects).
+
+Its two family siblings stay stubbed: VLE-COLLECTION->LIST needs a COM
+collection object and VLE-SAFEARRAY->LIST the ActiveX SAFEARRAY type --
+both wait on the COM bridge.
+
+Tests: cador selection-tests.lisp -- one end-to-end test over a cador host
+bound as ~*default-runtime-host*~ (three seeded lines -> a 3-element list
+of the same enames ~host-ssname~ walks, in order). builtins-core:
+~(vle-selectionset->list)~ left the stub-returns-nil list. cador 116133/0,
+builtins-core 5434/0.
+
+Docs: autolisp-spec ~*** clautolisp~ note on VLE-SELECTIONSET->LIST (doc
+0.14.27); RELEASE_NOTES 2.5.216. STUB marker removed from the promoted
+function. Both version stamps -> 2.5.216.

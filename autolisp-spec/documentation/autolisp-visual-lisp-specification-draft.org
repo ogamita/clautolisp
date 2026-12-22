@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.26
+#+VERSION: 0.14.27
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.26*.
+The current document version is *0.14.27*.
 
 Any modification of this document must increment its version number.
 
@@ -87527,6 +87527,14 @@ returns  (<#Entity name>
 *** Source Notes
 - [vle-selectionset->list (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vleselectionsetlist.htm)
 - Status: documented (Phase 3 follow-up: body filled from the BricsCAD V26 per-symbol page on 2026-04-26).
+
+*** clautolisp
+clautolisp implementation status -- not part of the normative
+specification above. Implemented since clautolisp 2.5.216 over the
+selection-set surface (the same picksets ~ssget~ / ~ssname~ / ~sslength~
+use): returns the set's entity names in index order as a plain list, or
+nil when the set is empty. A non-pickset argument is a bad argument (as
+for ~ssname~), not nil.
 
 #+LATEX: \newpage
 

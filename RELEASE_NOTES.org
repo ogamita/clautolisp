@@ -4029,6 +4029,12 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.216: VLE-SELECTIONSET->LIST returns a selection set's entities
+=(vle-selectionset->list SS)= now returns the entity names in selection set
+=SS= as a plain list (in index order), or nil when the set is empty, instead
+of the former no-op nil. BricsCAD-only (a portability warning fires under
+other dialects). See =autolisp-spec= VLE-SELECTIONSET->LIST.
+
 * clautolisp 2.5.215: VLE-DICTIONARY-LIST lists dictionary entries
 =(vle-dictionary-list DICT SUBDICT asNames)= now returns a dictionary's
 entries -- the entry key strings when =asNames= is non-nil, otherwise the

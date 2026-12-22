@@ -12141,8 +12141,16 @@ inside DICT to scan instead of DICT itself. BricsCAD VLE Library Function
 (defun builtin-vle-nth<x> (&rest _) (declare (ignore _)) nil)
 ;;; STUB: VLE-SAFEARRAY->LIST — needs SAFEARRAY (no COM in clautolisp).
 (defun builtin-vle-safearray->list (sa) (declare (ignore sa)) nil)
-;;; STUB: VLE-SELECTIONSET->LIST — needs pickset surface in a driven CAD; returns nil here.
-(defun builtin-vle-selectionset->list (ss) (declare (ignore ss)) nil)
+(defun builtin-vle-selectionset->list (ss)
+  "(vle-selectionset->list SS) returns the entity names in selection set SS
+as a plain list, or nil when SS is empty. BricsCAD VLE Library Function
+(Vendor: BricsCAD V26 DevRef vle-selectionset-to-list page)."
+  (let ((host (current-evaluation-host))
+        (pickset (require-pickset ss "VLE-SELECTIONSET->LIST")))
+    (loop for i from 0
+          for ename = (host-ssname host pickset i)
+          while ename
+          collect ename)))
 ;;; STUB: VLE-START-TRANSACTION — needs transaction manager.
 (defun builtin-vle-start-transaction () nil)
 (defun builtin-vle-sunid ()

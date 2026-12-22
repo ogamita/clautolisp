@@ -612,3 +612,19 @@ CIRCLE with xdata under application MYAPP."
         (is (string= "TESTAPP" (autolisp-string-value (first group))))
         (is (string= "layer-note"
                      (autolisp-string-value (cdr (assoc 1000 (rest group))))))))))
+
+;;; --- VLE-SELECTIONSET->LIST (end-to-end over a cador host) ------
+
+(test vle-selectionset->list-returns-the-picked-enames
+  (let ((mock (make-cador)))
+    (seed-three-lines mock)
+    (let* ((set (host-ssget mock nil :mode (al-mode "X")))
+           (clautolisp.autolisp-runtime:*default-runtime-host* mock)
+           (lst (clautolisp.autolisp-builtins-core::builtin-vle-selectionset->list set)))
+      (is (eql 3 (length lst)))
+      (is (every (lambda (e) (typep e 'clautolisp.autolisp-runtime:autolisp-ename)) lst))
+      ;; same enames, same order, as walking the set with host-ssname
+      (is (equal (mapcar #'clautolisp.autolisp-runtime:autolisp-ename-value lst)
+                 (loop for i from 0 below 3
+                       collect (clautolisp.autolisp-runtime:autolisp-ename-value
+                                (host-ssname mock set i))))))))
