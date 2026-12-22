@@ -254,3 +254,28 @@
     (let ((enames (clautolisp.autolisp-builtins-core::builtin-vle-dictionary-list
                    nod (mk-str "ACAD_TABLESTYLE") nil)))
       (is (every (lambda (e) (typep e 'autolisp-ename)) enames)))))
+
+(test vle-dictobjname-builtin-returns-the-member-ename
+  ;; end-to-end: DICTNAME as an ENAME and as a NOD name string.
+  (let* ((mock (make-cador))
+         (nod (host-namedobjdict mock))
+         (clautolisp.autolisp-runtime:*default-runtime-host* mock)
+         ;; the ACAD_TABLESTYLE sub-dictionary and its "Standard" entry
+         (tablestyle (host-dictobjname mock nod "ACAD_TABLESTYLE"))
+         (expected (host-dictobjname mock tablestyle "Standard")))
+    (is (typep expected 'autolisp-ename))
+    ;; DICTNAME as the dictionary ENAME
+    (is (string= (autolisp-ename-value expected)
+                 (autolisp-ename-value
+                  (clautolisp.autolisp-builtins-core::builtin-vle-dictobjname
+                   tablestyle (mk-str "Standard")))))
+    ;; DICTNAME as a NOD name string resolves the same way
+    (is (string= (autolisp-ename-value expected)
+                 (autolisp-ename-value
+                  (clautolisp.autolisp-builtins-core::builtin-vle-dictobjname
+                   (mk-str "ACAD_TABLESTYLE") (mk-str "Standard")))))
+    ;; absent key -> nil; non-dictionary dictname -> nil
+    (is (null (clautolisp.autolisp-builtins-core::builtin-vle-dictobjname
+               tablestyle (mk-str "NoSuchKey"))))
+    (is (null (clautolisp.autolisp-builtins-core::builtin-vle-dictobjname
+               nil (mk-str "Standard"))))))

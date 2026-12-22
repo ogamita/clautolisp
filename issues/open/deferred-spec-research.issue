@@ -381,3 +381,21 @@ Probe questions (BricsCAD V26):
 
 Once known, replace the SPEC-UNCERTAIN marker on =builtin-vle-ename-valid=
 with a Vendor cite.
+
+* VLE-DICTOBJNAME -- edge behaviour and exact return (clautolisp 2.5.218)
+
+clautolisp's =(vle-dictobjname DICTNAME KEYNAME)= returns the ENAME of the
+object under KEYNAME (DICTNAME an ENAME or a NOD name string), nil when
+absent; a non-string key or a non-dictionary DICTNAME yields nil. The
+catalogue lists the return as "Vendor-defined" with no example.
+
+Probe questions (BricsCAD V26, the owner):
+- For a present key, is the return the ENAME, or something else?
+- For an absent key: nil, or an error?
+- Does DICTNAME accept a dictionary ENAME, a NOD name string, or both?
+- A non-string KEYNAME / a non-dictionary DICTNAME: nil, or an error?
+
+Once known, replace the SPEC-UNCERTAIN marker on =builtin-vle-dictobjname=
+with a Vendor cite. The sibling VLE-DICTSEARCH (still stubbed) needs the
+same pass, plus: does the "optimised" variant return the full entget list
+(as dictsearch) or a lighter ename?

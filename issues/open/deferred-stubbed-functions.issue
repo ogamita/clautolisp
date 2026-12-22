@@ -157,11 +157,15 @@ phases 8-16 for the per-surface schedule.
     entmod side is the entity-mutation-parity work, not a stub lift).
 
   * Dictionary family (3): VLE-DICTIONARY-LIST, VLE-DICTOBJNAME,
-    VLE-DICTSEARCH. The named-object dictionary store landed in cador,
-    so VLE-DICTIONARY-LIST is now implemented (2.5.215 -- see the
-    Resolved tail). VLE-DICTOBJNAME and VLE-DICTSEARCH stay stubbed:
-    like VLE-TBLSEARCH their return value is "Vendor-defined" with no
-    example, so their shape is unpinned and is not guessed.
+    VLE-DICTSEARCH. The named-object dictionary store landed in cador.
+    Done: VLE-DICTIONARY-LIST (2.5.215) and VLE-DICTOBJNAME (2.5.218) --
+    the latter's name ("dictionary-to-entity-NAME") pins its return to
+    the object ENAME, so it is implemented over host-dictobjname with a
+    SPEC-UNCERTAIN edge note. VLE-DICTSEARCH stays stubbed: as with
+    VLE-TBLSEARCH, the "optimised" variant may change the return SHAPE
+    (the full entget list vs a lighter ename), which the catalogue leaves
+    "Vendor-defined" with no example, so it is not guessed. See the
+    Resolved tail.
 
   * Symbol-table family (3): VLE-TABLE-LIST, VLE-TABLE-LIST-ALL,
     VLE-TBLSEARCH. The symbol-table store landed in cador, so
@@ -466,3 +470,28 @@ Docs: autolisp-spec ~*** clautolisp~ notes on all three (doc 0.14.28);
 RELEASE_NOTES 2.5.217; two SPEC-UNCERTAIN entries in deferred-spec-research.
 STUB markers removed (VLE-CURVE-GETPERIMETER clean; the other two carry
 SPEC-UNCERTAIN markers in their stead). Both version stamps -> 2.5.217.
+
+*** VLE-DICTOBJNAME (clautolisp 2.5.218)
+
+Promoted over the existing cador named-object-dictionary store -- no host
+change. =(vle-dictobjname DICTNAME KEYNAME)= resolves DICTNAME (a dictionary
+ENAME, or a NOD name string resolved via host-dictobjname against the NOD)
+and returns host-dictobjname of KEYNAME within it -- the object's ENAME, or
+nil when absent. A non-string key or a non-dictionary DICTNAME yields nil.
+
+Distinguished from its still-stubbed siblings: the name "dictobjNAME" pins
+the return to the object ENAME, whereas "optimised dictsearch" / "optimised
+tblsearch" may change the return SHAPE (full entget list vs lighter ename),
+which stays "Vendor-defined"/unpinned -- so VLE-DICTSEARCH and VLE-TBLSEARCH
+remain stubbed. SPEC-UNCERTAIN on VLE-DICTOBJNAME's edge behaviour, probe
+question in deferred-spec-research.
+
+Tests: cador dictionary-api-tests.lisp -- DICTNAME as the ACAD_TABLESTYLE
+sub-dictionary ENAME and as the "ACAD_TABLESTYLE" NOD name string both
+resolve "Standard" to the same member ENAME; absent key -> nil; nil DICTNAME
+-> nil; all over a cador host bound as *default-runtime-host*. The form left
+the builtins-core stub-returns-nil list. cador 116145/0, builtins-core 5430/0.
+
+Docs: autolisp-spec ~*** clautolisp~ note (doc 0.14.29); RELEASE_NOTES
+2.5.218; a SPEC-UNCERTAIN entry in deferred-spec-research. STUB marker
+removed (replaced by a SPEC-UNCERTAIN marker). Both version stamps -> 2.5.218.

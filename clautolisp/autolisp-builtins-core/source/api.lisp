@@ -12066,12 +12066,31 @@ inside DICT to scan instead of DICT itself. BricsCAD VLE Library Function
     (and target
          (host-dictionary-entries host target
                                   :as-names (autolisp-true-p as-names)))))
-;;; STUB: VLE-DICTOBJNAME — the dictionary store exists (cf. VLE-DICTIONARY-LIST),
-;;; but this "optimised dictobjname" has a "Vendor-defined" return with no
-;;; example in the catalogue, so its shape is unpinned and not guessed.
-(defun builtin-vle-dictobjname (&rest _) (declare (ignore _)) nil)
-;;; STUB: VLE-DICTSEARCH — as VLE-DICTOBJNAME: store exists, return is
-;;; "Vendor-defined"/unpinned. deferred-stubbed-functions.
+;;; VLE-DICTOBJNAME (dictname keyname): the ENAME of the object stored under
+;;; KEYNAME in dictionary DICTNAME (an ENAME or a NOD name string), or nil
+;;; when absent -- "dictionary-to-entity-name access", so the return is the
+;;; object's ENAME (host-dictobjname). SPEC-UNCERTAIN: the catalogue lists
+;;; the return as "Vendor-defined" with no example, so the edge behaviour
+;;; (a non-string key, a non-dictionary DICTNAME) is clautolisp's choice
+;;; (nil), not vendor-verified. deferred-spec-research.
+(defun builtin-vle-dictobjname (dictname keyname)
+  (let* ((host (current-evaluation-host))
+         (dict-ename
+           (cond ((typep dictname 'clautolisp.autolisp-runtime:autolisp-ename)
+                  dictname)
+                 ((typep dictname 'clautolisp.autolisp-runtime:autolisp-string)
+                  (host-dictobjname host (host-namedobjdict host)
+                                    (autolisp-string-value dictname)))
+                 (t nil)))
+         (key (and (typep keyname 'clautolisp.autolisp-runtime:autolisp-string)
+                   (autolisp-string-value keyname))))
+    (and dict-ename key
+         (host-dictobjname host dict-ename key))))
+;;; STUB: VLE-DICTSEARCH — "optimised dictsearch": unlike VLE-DICTOBJNAME
+;;; (whose name pins the return to the object ENAME), the optimisation may
+;;; change the return SHAPE (the full entget list, as dictsearch, vs a
+;;; lighter ename), which the catalogue leaves "Vendor-defined" with no
+;;; example -- so it stays unpinned and not guessed. deferred-stubbed-functions.
 (defun builtin-vle-dictsearch (&rest _) (declare (ignore _)) nil)
 ;;; STUB: VLE-DISPLAYPAUSE — UI display pause; no-op in headless.
 (defun builtin-vle-displaypause () nil)

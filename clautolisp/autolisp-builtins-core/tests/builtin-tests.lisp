@@ -6655,7 +6655,6 @@ representative call (complete-unit-tests.issue coverage backfill)."
   (reset-autolisp-symbol-table)
   (dolist (form '("(vle-alert \"hi\")"
                   "(vle-compile-shape \"f.shp\")"
-                  "(vle-dictobjname nil \"X\")"
                   "(vle-dictsearch nil \"X\")"
                   "(vle-displaypause)"
                   "(vle-displayupdate)"

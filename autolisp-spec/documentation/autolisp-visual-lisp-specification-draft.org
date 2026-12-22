@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.28
+#+VERSION: 0.14.29
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.28*.
+The current document version is *0.14.29*.
 
 Any modification of this document must increment its version number.
 
@@ -82860,6 +82860,17 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 *** Source Notes
 - [vle-dictobjname (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/OptimisedCodePatterns.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
+
+*** clautolisp
+clautolisp implementation status -- not part of the normative
+specification above. Implemented since clautolisp 2.5.218: returns the
+ENAME of the object stored under KEYNAME in dictionary DICTNAME (an ENAME,
+or a named-object-dictionary name string resolved against the NOD), or nil
+when absent -- the function name ("dictionary-to-entity-name access") pins
+the return to the object's ENAME (host-dictobjname). SPEC-UNCERTAIN: the
+catalogue lists the return as "Vendor-defined" with no example, so the edge
+behaviour (a non-string key, a non-dictionary DICTNAME -> nil) is
+clautolisp's choice, not vendor-verified (deferred-spec-research).
 
 #+LATEX: \newpage
 

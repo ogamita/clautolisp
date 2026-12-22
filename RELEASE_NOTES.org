@@ -4029,6 +4029,14 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.218: VLE-DICTOBJNAME resolves a dictionary key to its object
+=(vle-dictobjname DICTNAME KEYNAME)= moves off its no-op stub: it returns the
+ENAME of the object stored under =KEYNAME= in dictionary =DICTNAME= (an ENAME,
+or a named-object-dictionary name string), or nil when absent. BricsCAD-only
+(portability warning under other dialects). The edge behaviour is marked
+SPEC-UNCERTAIN in =autolisp-spec= pending a vendor probe. The sibling
+=vle-dictsearch= stays stubbed (its "optimised" return shape is unpinned).
+
 * clautolisp 2.5.217: VLE-CURVE-GETPERIMETER / VLE-IS-CURVE / VLE-ENAME-VALID
 Three more BricsCAD entity-family extensions move off their no-op stubs:
 =(vle-curve-getperimeter ENT)= returns a curve's length (the ActiveX Length /
