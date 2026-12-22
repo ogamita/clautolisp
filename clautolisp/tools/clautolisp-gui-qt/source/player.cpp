@@ -1,6 +1,7 @@
 #include "player.hpp"
 #include "opendcl_grid.hpp"
 #include "opendcl_choices.hpp"
+#include "opendcl_colors.hpp"
 #include "opendcl_drag.hpp"
 #include "opendcl_files.hpp"
 #include "opendcl_lists.hpp"
@@ -36,6 +37,7 @@ namespace {
 
 const int pause = 20;                   // milliseconds between two actions
 const int patience = 20000;             // the time a form has to appear
+const int activation = 1000;            // and then to become the active window
 
 void press(QWidget* widget, int key, const QString& text = QString()) {
     QKeyEvent down(QEvent::KeyPress, key, Qt::NoModifier, text);
@@ -198,6 +200,12 @@ bool answerDialog(const SexpList& action) {
             continue;
         }
         if (what.type() == Sexp::Type::Integer) {
+            if (auto* colors = dynamic_cast<ColorTable*>(
+                    dialog->findChild<QWidget*>("colors"))) {
+                clickAt(colors, colors->placeOf(static_cast<int>(what.asInt()))
+                                    .center());
+                return true;
+            }
             auto* list = dialog->findChild<QTreeWidget*>("items");
             QTreeWidgetItem* item =
                 list ? list->topLevelItem(static_cast<int>(what.asInt())) : nullptr;
@@ -215,6 +223,7 @@ bool answerDialog(const SexpList& action) {
         const QString text = decodeText(what);
         if (action.size() > 3) {
             auto* name = dialog->findChild<QLineEdit*>("fileNameEdit");
+            if (!name) name = dialog->findChild<QLineEdit*>("color");
             if (!name) return false;
             name->setFocus();
             name->setText(text);
@@ -308,6 +317,14 @@ bool Player::perform(const SexpList& action) {
             }
         }
         return false;
+    }
+    // Nobody does anything in a form before it has the focus, which comes a little
+    // after it appears; without a window manager it may never come.
+    if (!met_.contains(window)) {
+        if (!window->isActiveWindow() && waiting_.elapsed() < activation) {
+            return false;
+        }
+        met_.append(window);
     }
     if (what == "CLOSE") {
         window->close();

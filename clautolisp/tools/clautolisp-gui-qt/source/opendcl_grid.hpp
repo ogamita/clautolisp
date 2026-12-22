@@ -136,6 +136,7 @@ private:
     void openCombo(int style, const Sexp& items);
     void openButton(int style);
     void chooseFile(bool folder, const Sexp& items);
+    void chooseCellColor(bool trueColors);
     void placeEditor(QWidget* editor, bool button = false);
     QString textOf(QWidget* editor) const;
     void keepText(const QString& text);

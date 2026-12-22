@@ -230,6 +230,12 @@ and TEXT alone when it is all there is."
              do (when (minusp (or (column-width column) -1))
                   (change-nth control "ColumnWidthList" index width))
                 (setf (column-width column) width)))
+      ((string= name "CellColor")
+       (destructuring-bind (index column text image) value
+         (let ((row (nth-row control index)))
+           (when row
+             (put-cell-text control row column text)
+             (setf (grid-cell-image (own-cell row column)) image)))))
       ((member name '("CellText" "CellChecked") :test #'string=)
        (destructuring-bind (index column new) value
          (let ((row (nth-row control index)))

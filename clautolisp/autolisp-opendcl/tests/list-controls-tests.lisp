@@ -473,3 +473,24 @@ MORE is one more: a list of a name, a style and a text."
      (is (equal '(5 "Cyan") (evaluate "(last trace)")))
      (is (eql 0 (evaluate "(caar trace)"))))
    (cad-combos-project '("Font" 8 ""))))
+
+(test the-user-chooses-another-colour-in-a-combo-box
+  (call-with-user
+   ;; the item after the last one opens the dialog
+   '((:select "Main" "Colour" 9) (:answer "Select Color" :escape)
+     (:select "Main" "Colour" 9) (:answer "Select Color" "120" t)
+     (:select "Main" "Colour" 10) (:answer "Select Color" 1) (:answer "Select Color" "OK")
+     (:select "Main" "Colour" 10) (:answer "Select Color" "Color 120" t)
+     (:key "Main" :enter))
+   (lambda ()
+     (evaluate "(setq trace nil)
+                (defun c:Main#OnSelChanged (index text /)
+                  (setq trace (cons (list index text) trace)
+                        after (length (dcl-Control-GetList Demo/Main/Colour))
+                        found (dcl-ComboBox-FindColor Demo/Main/Colour 120)))
+                (defun c:Main#OnInitialize (/)
+                  (setq before (length (dcl-Control-GetList Demo/Main/Colour))))
+                (dcl-Form-Show Demo/Main)")
+     (is (equal '((9 "Color 120") (2 "Red") (9 "Color 120")) (evaluate "(reverse trace)")))
+     (is (equal '(9 10 9) (evaluate "(list before after found)"))))
+   (cad-combos-project)))

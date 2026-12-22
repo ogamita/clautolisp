@@ -36,9 +36,10 @@
 //   (:resize FORM WIDTH HEIGHT)
 //   (:close FORM)                  close its window as the window manager does
 //   (:answer TITLE "Yes")          press this button of the dialog with this title
-//   (:answer TITLE INDEX)          click on an item of its list
+//   (:answer TITLE INDEX)          click on an item of its list, or on this colour
 //   (:answer TITLE :escape)        or :enter: press this key in it
-//   (:answer TITLE "file" t)       type this name in a dialog for files, and take it
+//   (:answer TITLE "file" t)       type this name in a dialog for files or colours, and
+//                                  take it
 //   (:grab FORM "file.png")        write a picture of the form
 //   (:wait MILLISECONDS)
 //   (:quit)
@@ -48,6 +49,8 @@
 #include "opendcl_server.hpp"
 
 #include <QElapsedTimer>
+#include <QList>
+#include <QPointer>
 #include <QObject>
 
 namespace clautolisp {
@@ -68,6 +71,7 @@ private:
     SexpList script_;
     size_t next_ = 0;
     QElapsedTimer waiting_;
+    QList<QPointer<FormWindow>> met_;   // the forms it has begun with
 
     void step();
     // Return false to try again later.

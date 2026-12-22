@@ -23,6 +23,7 @@
                               (event "Size" "c:Size")
                               (event "Timer" "c:Timer")))
            (control 6 2 (list* (name-property "A")
+                               (flag-property "Enabled" t)
                                (integer-property "FilterStyle" 0)
                                (integer-property "TextLimit" 20)
                                (flag-property "IsTabStop" t)
@@ -146,6 +147,8 @@
                  (defun c:Size (w h /) (note (list 'size w h)))
                  (defun c:Main#OnInitialize (/)
                    (setq f Demo/Main a Demo/Main/A b Demo/Main/B)
+                   ;; so that the user waits for the handler of the timer
+                   (dcl-Control-SetEnabled a nil)
                    (note (list (dcl-Form-IsVisible f) (dcl-Control-SetFocus b)
                                (dcl-Control-ZOrder b 1)
                                (dcl-Control-SetPos b 20 50 120)
@@ -168,7 +171,8 @@
                                (dcl-Form-RecalcLayout f)
                                (progn (dcl-Control-SetPos f 30 40)
                                       (mapcar '(lambda (x y) x)
-                                              (dcl-Control-GetPos f) '(1 1))))))
+                                              (dcl-Control-GetPos f) '(1 1)))))
+                   (dcl-Control-SetEnabled a T))
                  (dcl-Form-Show f)"))))
        (is (string= "" said)))
      (is (equal "(nil nil T T (20 50 120 20) 20 120 nil T)"
@@ -185,3 +189,24 @@
                              '(lambda (x) (and (listp x) (= (car x) 'size)))
                              trace)"))))
    (moving-project)))
+
+(test a-program-picks-in-the-drawing-between-two-appearances-of-a-form
+  ;; as the programs for OpenDCL do: no control picks by itself
+  (let ((*drawing-p* t))
+    (call-with-user
+     '((:type "Main" "Name" "first") (:click "Main" "Go") (:click "Main" "Go"))
+     (lambda ()
+       (setf (clautolisp.cador:cador-prompt-stream
+              (clautolisp.autolisp-runtime:current-evaluation-host))
+             (make-string-input-stream (format nil "3,4~%")))
+       (evaluate "(defun c:Main/Go#OnClicked (/)
+                    (dcl-Form-Close Demo/Main (if point 1 5)))
+                  (setq point nil results nil)
+                  (while (= 5 (progn (setq result (dcl-Form-Show Demo/Main)
+                                           results (cons result results))
+                                     result))
+                    (setq point (getpoint \"Point: \")
+                          active (dcl-Form-IsActive Demo/Main)))")
+       (is (equal '(5 1) (evaluate "(reverse results)")))
+       (is (equal '(3d0 4d0 0d0) (evaluate "point")))
+       (is (null (evaluate "active")))))))

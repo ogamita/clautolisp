@@ -86,8 +86,8 @@ the HAL (MockHost today, CAD bridges later). The picker becomes a
     runtime → HAL     :  prompt user / let MockHost answer
     runtime → GUI     :  (:pick-reply 42 ((:type :entity) (:handle "abc")))
 
-Same request/reply envelope as property get/set. Captured in
-`opendcl-host-pickers.issue`.
+Found wrong in 2.6.69: OpenDCL has no such pickers. A program closes its form, picks,
+and shows it again (issues/closed/opendcl-host-pickers.issue).
 
 Phasing and dependencies
 ------------------------
@@ -113,7 +113,7 @@ Phasing and dependencies
   Phase 3 — Host integration
     opendcl-host-pickers.issue        (entity/layer/block/colour
                                        pickers via HAL)
-       blocked by opendcl-runtime-core
+                                      CLOSED in 2.6.69: there are none
 
   Phase 4 — Quality and conformance
     opendcl-conformance.issue         (scenario corpus à la

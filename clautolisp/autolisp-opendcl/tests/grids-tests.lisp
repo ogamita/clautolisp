@@ -403,3 +403,32 @@ renderer was sent."
 (1 3) (BEGIN 1 3) (END \"two\" 0))")
                 (evaluate "(vl-prin1-to-string trace)"))))
    (grids-project)))
+
+(test the-user-chooses-the-colour-of-a-cell
+  (call-with-user
+   '(;; style 30: a colour with a number, then none, then ByLayer
+     (:cell "Main" "Grid" 0 4) (:answer "Select Color" 30) (:answer "Select Color" "OK")
+     (:cell "Main" "Grid" 1 4) (:answer "Select Color" :escape)
+     (:cell "Main" "Grid" 2 4) (:answer "Select Color" "ByLayer")
+     (:answer "Select Color" :enter)
+     ;; style 31: a true colour, then one with a name
+     (:cell "Main" "Grid" 3 4) (:answer "Select Color" "12, 34,56" t)
+     (:cell "Main" "Grid" 4 4) (:answer "Select Color" "2" t)
+     (:key "Main" :enter))
+   (lambda ()
+     (evaluate
+      "(defun c:Main#OnInitialize (/ i)
+         (setq g Demo/Main/Grid i 0 trace nil)
+         (foreach text '(\"Red\" \"Blue\" \"\" \"\" \"1,2,3\")
+           (dcl-Grid-AddRow g \"a\" \"\" \"\" \"\" text)
+           (dcl-Grid-SetCellStyle g i 4 (if (< i 3) 30 31))
+           (setq i (1+ i))))
+       (defun c:Main/Grid#OnEndLabelEdit (row column /)
+         (setq trace (cons (list row (dcl-Grid-GetCellText g row column)
+                                 (car (dcl-Grid-GetCellImages g row column)))
+                           trace)))
+       (dcl-Form-Show Demo/Main)")
+     (is (equal '((0 "Color 30" 30) (1 "Blue" -1) (2 "ByLayer" 256)
+                  (3 "12,34,56" -1) (4 "Yellow" 2))
+                (evaluate "(reverse trace)"))))
+   (grids-project)))

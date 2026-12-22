@@ -2133,8 +2133,8 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
   form is closed.
 - Grids :: all the functions ~dcl-Grid-...~. The rows go when the form is closed; the
   columns of ~dcl-Grid-AddColumns~ stay, since they are properties. The cells whose
-  style is a colour (30 and 31) send ~BeginLabelEdit~ and ~EndLabelEdit~ but open no
-  dialog. Those of plot styles and plotters have an empty list, those of arrow heads
+  style is a colour (30, and 31 for the true colours) open a dialog, which knows no color
+  books. Those of plot styles and plotters have an empty list, those of arrow heads
   and fonts no picture. An angle or a distance is kept as it was typed, not converted
   to the units of the drawing.
 - Trees :: all the functions ~dcl-Tree-...~. The items go when the form is closed,
@@ -2252,9 +2252,10 @@ The combo boxes that show things of the CAD (~ComboBoxStyle~ 3 and above) are fi
 when their form is opened: arrow heads, colours, lineweights, the layers and
 linetypes of the drawing, the fonts of the machine, and folders: those that lead to
 the one selected, then those in it, where OpenDCL shows a tree. The names are in
-English. Those of plot styles, plotters and paper sizes are empty, and there is no
-"Select Color..." item. ~dcl-ComboBox-Clear~ looks up the layers, linetypes and fonts
-again.
+English. Those of plot styles, plotters and paper sizes are empty. "Select Color..." opens
+the dialog of the colours, and the one chosen becomes an item; *the program does not see
+"Select Color..." in the list*. ~dcl-ComboBox-Clear~ looks up the layers, linetypes and
+fonts again.
 
 Where OpenDCL does not do what its documentation says, clautolisp does what OpenDCL
 does: ~FindStringExact~ ignores the case; ~dcl-ComboBox-GetEditSel~ and
