@@ -476,6 +476,20 @@ Both-Sides divergences; and the en_US prompt strings (this capture is fr_FR).
 Folding these prompts into the autolisp-spec command dictionary's
 Options/Argument-Sequence rows (ch.28) is the remaining spec work.
 
+BricsCAD Path 2 is BLOCKED on Windows, confirmed empirically (2026-12-22,
+pfenny, BricsCAD V25 fr_FR): a direct bricscad.exe /nologo <dwg> /b <scr>
+crashes at GUI init (rc=137, Qt "Handle de fenetre non valide", no bitmap) --
+exactly the segfault detect-cad.sh documents for a raw BricsCAD launch on both
+macOS V26 and Windows V25. The ONLY working BricsCAD driver here is alfe
+(--bricscad --mode batch -l <probe>), which runs a LOADED-LISP program, i.e.
+Path 1 -- and Path 1 captures no prompts. So Path 2 has no BricsCAD launch
+vehicle: it needs BricsCAD's GUI command loop fed an interleaved .scr, and
+there is no non-crashing way to hand BricsCAD a script directly. A BricsCAD
+command-prompt capture therefore needs a different vehicle (an already-open GUI
+BricsCAD with the script injected via the SCRIPT command, or resolving the
+launch crash). BricsCAD is not perishable (available year-round), so this is
+deferred, not lost. The B12 BricsCAD column keeps the alfe artefact for now.
+
 Lesson for the sunset window: do NOT let a GUI-acad capture wait behind a full
 pipeline on an intermittent serial runner -- the queue outlasts the runner's
 uptime. When the runner is next online, FAST-TRACK the job: cancel the competing
