@@ -3368,3 +3368,86 @@ xref tests to attach."
     (let ((sol2 (clautolisp.cador::circle-ttr
                  line (list :arc 0d0 3d0 2d0 0d0 pi 0d0 5d0) 0.5d0)))
       (is (null sol2)))))                               ; bottom touch off the top sweep
+
+;;; --- ACAD_TABLE entities (deferred-acad-table-and-field) --------------------
+
+(defun %find-table-entity (host)
+  "The first ACAD_TABLE entity in HOST's active drawing, or NIL."
+  (let ((found nil))
+    (clautolisp.drawing:map-entities
+     (lambda (e)
+       (when (and (null found)
+                  (string-equal (cdr (assoc 0 (clautolisp.drawing:entity-handle-data e)))
+                                "ACAD_TABLE"))
+         (setf found e)))
+     (clautolisp.cador::cador-active-drawing host))
+    found))
+
+(test command-table-creates-a-grid-backed-acad-table
+  ;; TABLE builds an ACAD_TABLE whose backing block carries the grid lines and a
+  ;; TEXT per filled cell; a 3x2 table => (3+1)+(2+1)=7 grid lines.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command
+     mock '("._table" "3" "2" "40" "10" "0" "0" "Data" "A" "B" "C" "D" "E" "F"))
+    (let ((tbl (%find-table-entity mock)))
+      (is (not (null tbl)))
+      (when tbl
+        (let ((data (clautolisp.drawing:entity-handle-data tbl)))
+          (is (= 2 (clautolisp.cador::%table-nrows data)))
+          (is (= 3 (clautolisp.cador::%table-ncols data)))
+          (is (cl:equal "Standard" (clautolisp.cador::%table-group data 7 nil)))
+          ;; cells filled row-major
+          (is (cl:equal "A" (clautolisp.cador::%table-get-cell tbl 0 0)))
+          (is (cl:equal "F" (clautolisp.cador::%table-get-cell tbl 1 2)))
+          ;; backing block: 7 grid lines + 6 cell texts = 13 members
+          (let* ((blk (clautolisp.cador::%table-blockname data))
+                 (members (clautolisp.drawing:block-entities
+                           (clautolisp.cador::cador-active-drawing mock) blk))
+                 (lines (count "LINE" members :key (lambda (e) (cdr (assoc 0 (clautolisp.drawing:entity-handle-data e)))) :test #'string-equal))
+                 (texts (count "TEXT" members :key (lambda (e) (cdr (assoc 0 (clautolisp.drawing:entity-handle-data e)))) :test #'string-equal)))
+            (is (= 7 lines))
+            (is (= 6 texts))))))))
+
+(test command-table-set-cell-updates-text-and-block
+  ;; %table-set-cell rewrites a cell and regenerates: an empty cell gains a TEXT.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._table" "2" "2" "30" "8" "0" "0"))
+    (let ((tbl (%find-table-entity mock)))
+      (is (not (null tbl)))
+      (when tbl
+        ;; no cell text yet -> only the 3+3 = 6 grid lines in the block
+        (let* ((data (clautolisp.drawing:entity-handle-data tbl))
+               (blk (clautolisp.cador::%table-blockname data)))
+          (is (= 0 (count "TEXT"
+                          (clautolisp.drawing:block-entities
+                           (clautolisp.cador::cador-active-drawing mock) blk)
+                          :key (lambda (e) (cdr (assoc 0 (clautolisp.drawing:entity-handle-data e)))) :test #'string-equal)))
+          (clautolisp.cador::%table-set-cell mock tbl 1 0 "Total")
+          (is (cl:equal "Total" (clautolisp.cador::%table-get-cell tbl 1 0)))
+          (is (= 1 (count "TEXT"
+                          (clautolisp.drawing:block-entities
+                           (clautolisp.cador::cador-active-drawing mock) blk)
+                          :key (lambda (e) (cdr (assoc 0 (clautolisp.drawing:entity-handle-data e)))) :test #'string-equal))))))))
+
+(test command-table-round-trips-through-dxf
+  ;; The ACAD_TABLE entity and its cell data survive a DXF write/read.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command
+     mock '("._table" "2" "2" "40" "10" "0" "0" "Data" "P" "Q" "R" "S"))
+    (uiop:with-temporary-file (:pathname p :type "dxf")
+      (clautolisp.drawing:write-drawing
+       (clautolisp.cador::cador-active-drawing mock) p :format :dxf-ascii)
+      (let ((d2 (clautolisp.drawing:read-drawing p))
+            (found nil))
+        (clautolisp.drawing:map-entities
+         (lambda (e)
+           (when (string-equal (cdr (assoc 0 (clautolisp.drawing:entity-handle-data e)))
+                               "ACAD_TABLE")
+             (setf found e)))
+         d2)
+        (is (not (null found)))
+        (when found
+          (let ((data (clautolisp.drawing:entity-handle-data found)))
+            (is (= 2 (clautolisp.cador::%table-nrows data)))
+            (is (= 2 (clautolisp.cador::%table-ncols data)))
+            (is (cl:equal "S" (clautolisp.cador::%table-get-cell found 1 1)))))))))

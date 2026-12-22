@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.21
+#+VERSION: 0.14.22
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.21*.
+The current document version is *0.14.22*.
 
 Any modification of this document must increment its version number.
 
@@ -156754,14 +156754,30 @@ table
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented (headless foundation) -- TABLE <columns> <rows> [<colwidth> <rowheight> [<x> <y>]] [Data <cell>...] creates an ACAD_TABLE whose grid and cell text live in a backing anonymous block; cell formatting, the Insert Table dialog, and FIELD content are deferred.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification
+above. The vendors' TABLE opens the Insert Table dialog; clautolisp is headless
+and takes a positional prompt sequence:
+TABLE <columns> <rows> [<colwidth> <rowheight> [<x> <y>]] [Data <cell>...].
+<columns> and <rows> are required; <colwidth> / <rowheight> default to 40 / 10
+and <x> <y> (the top-left insertion point) to 0,0; the optional Data keyword fills
+the cells row-major from the tokens that follow. As the vendors do since 2007, the
+table is a block reference: the ACAD_TABLE entity carries the grid dimensions
+(groups 91 rows, 92 columns, 141 row height, 142 column width) and the cell text
+(a clautolisp-reserved group 300, length-prefixed row-major -- NOT the vendors'
+structured AcDbTable cell encoding), and a backing anonymous block holds the grid
+LINEs and a TEXT per non-empty cell, so the table round-trips through DXF and
+renders through the block path. The table style name (group 7) comes from
+CTABLESTYLE. Deferred (deferred-acad-table-and-field issue): TABLESTYLE cell
+formatting (fonts, alignment, colours, borders), merged cells, the interactive
+TABLEEDIT / -TABLEDIT command and the vla table-cell API, canvas grid rendering,
+and the entire FIELD / FIELDEVAL subsystem.
+Support tier: partial.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-367470A6-6E6E-4181-9E53-9B0EC88F50DC.htm

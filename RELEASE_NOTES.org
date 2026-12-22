@@ -4029,6 +4029,14 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.211: TABLE command creates ACAD_TABLE objects (headless foundation)
+The new ~TABLE <columns> <rows> [<colwidth> <rowheight> [<x> <y>]] [Data <cell>...]~
+command creates an ACAD_TABLE whose grid lines and cell text live in a backing block,
+so the table round-trips through DXF and draws through the block path; cell text is
+set from the Data tokens. Deferred: table-style cell formatting, merged cells,
+interactive editing, the Insert Table dialog, and FIELD content
+(deferred-acad-table-and-field).
+
 * clautolisp 2.5.210: QSELECT Exclude / Append apply-modes and a Name property
 The headless QSELECT command now takes the vendors' two Quick-Select How-to-apply
 axes -- ~QSELECT <type> [<property> <value>] [Exclude] [Append]~: Exclude selects

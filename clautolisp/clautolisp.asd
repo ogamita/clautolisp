@@ -268,6 +268,7 @@
    (:file "cador/source/com-progids")
    (:file "cador/source/vlax-api")
    (:file "cador/source/command-dynamic-block")
+   (:file "cador/source/command-table")
    (:file "cador/source/scene-view"))
   :in-order-to ((asdf:test-op
                  (asdf:test-op "clautolisp/cador/tests")))

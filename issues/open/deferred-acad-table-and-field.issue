@@ -24,8 +24,44 @@ dimensioning only in that a field can show a measured value.
 
 * Acceptance criteria
 
-- [ ] A TABLE entity round-trips through the model and renders its grid + text.
+- [X] A TABLE entity round-trips through the model and renders its grid + text.
+      -- DONE (headless) clautolisp 2.5.211: the TABLE command creates an
+      ACAD_TABLE backed by an anonymous block (grid LINEs + a TEXT per non-empty
+      cell); it round-trips through DXF (test command-table-round-trips-through-dxf)
+      and draws through the block path. Canvas rendering of the grid is the usual
+      GUI-gated step.
 - [ ] A FIELD in text evaluates and updates per FIELDEVAL. Headless tests; green.
+      -- NOT STARTED (the whole FIELD / FIELDEVAL subsystem; see Remaining).
+
+* Progress -- ACAD_TABLE headless foundation (clautolisp 2.5.211, 2026-12-22)
+
+New =clautolisp/cador/source/command-table.lisp=. As AutoCAD does since 2007, a
+table is a block reference: the ACAD_TABLE entity carries the grid dimensions
+(91 rows, 92 cols, 141 row height, 142 col width, 7 style from CTABLESTYLE) and
+the cell text (a clautolisp-reserved group 300, length-prefixed row-major), and a
+backing anonymous block holds the grid LINEs and a TEXT per non-empty cell.
+
+- Command: =TABLE <columns> <rows> [<colwidth> <rowheight> [<x> <y>]] [Data
+  <cell>...]= (=%cmd-table=), the headless positional form of the vendors' Insert
+  Table dialog; also registered as =-TABLE=.
+- Engine: =%table-regenerate= derives the block from the entity; =%table-set-cell=
+  / =%table-get-cell= read and write cells (0-based) and regenerate; the cell
+  codec is =%table-encode-cells= / =%table-decode-cells=.
+- Tests (cador): command-table-creates-a-grid-backed-acad-table,
+  command-table-set-cell-updates-text-and-block, command-table-round-trips-through-dxf.
+- Docs: spec TABLE Command Entry (document version 0.14.22) and the clautolisp
+  user manual (cadgui Tables subsection).
+
+* Remaining (keeps this issue open)
+
+- *TABLE depth*: TABLESTYLE cell formatting (fonts, alignment, colours, borders),
+  merged cells, the structured AcDbTable cell encoding (the group-300 codec is a
+  clautolisp-private stand-in), the interactive TABLEEDIT / -TABLEDIT command and
+  the vla table-cell API, and canvas grid rendering.
+- *FIELD / FIELDEVAL* (untouched): field codes embedded in MTEXT/TEXT that
+  evaluate to a live value (object property, formula, date, sheet-set datum), the
+  field update model, and the FIELDEVAL sysvar. A whole subsystem; it is the
+  second acceptance bullet and the natural next slice of this issue.
 
 * References
 

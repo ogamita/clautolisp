@@ -2162,6 +2162,18 @@ planned fidelity step): TEXT and MTEXT draw as a bounding-box placeholder
 rather than glyphs, and a hatch draws as its boundary outline rather than its
 fill pattern -- see the cadgui text-and-hatch rendering backlog.
 
+*Tables.* The ~TABLE~ command creates an ACAD_TABLE object. Where the vendors
+open the Insert Table dialog, clautolisp is headless and takes a positional
+prompt sequence: ~TABLE <columns> <rows> [<colwidth> <rowheight> [<x> <y>]]
+[Data <cell>...]~. ~<columns>~ and ~<rows>~ are required; the column width and
+row height default to 40 and 10, the insertion point (the table's top-left
+corner) to ~0,0~; the optional ~Data~ keyword fills the cells row-major from the
+tokens that follow. As AutoCAD does, the table is a block reference: the grid
+lines and cell text live in a backing block, so the table round-trips through DXF
+and draws through the normal block path. Deferred: cell formatting (fonts,
+alignment, colours, borders) from the table style, merged cells, interactive cell
+editing, FIELD content inside cells, and the graphical Insert Table dialog.
+
 ** Interactive user input (~get*~ functions)
 AutoCAD and BricsCAD gather the answers to the interactive input
 functions — ~getstring~, ~getint~, ~getreal~, ~getpoint~, ~getcorner~,
