@@ -2493,7 +2493,13 @@ result has (OPERATOR applied to the rational OPERANDS), as the products answer:
   (let ((nan (%first-nan operands)))
     (when nan
       (return-from %overflow-to-infinity nan)))
-  (handler-case (funcall thunk)
+  (handler-case
+      (let ((value (funcall thunk)))
+        ;; Where the processor cannot trap (arm64), an invalid operation
+        ;; returns ITS NaN, positive there: the products' is negative.
+        (if (%nan-p value)
+            (clautolisp.autolisp-reader:autolisp-nan)
+            value))
     (floating-point-overflow ()
       (clautolisp.autolisp-reader:autolisp-infinity
        (minusp (apply operator (mapcar #'rational operands)))))

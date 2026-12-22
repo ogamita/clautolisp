@@ -1,5 +1,5 @@
 # -*- mode:org; coding:utf-8 -*-
-#+TITLE: probe-suite-autocad-crash-in-probe-documents -- accoreconsole dies at probe-documents' LINE since 2026-12-22
+#+TITLE: probe-suite-autocad-crash-in-probe-documents -- accoreconsole sometimes dies at probe-documents' LINE
 #+STATUS: TODO
 #+PRIORITY: P3
 #+TYPE: probes
@@ -15,20 +15,15 @@ variable probes, =probes/sources/probe-documents.lsp= draws
 
 - Failed twice out of two on 2026-12-22: jobs 19210619013 and 19211362956
   (addresses 0x0098 and 0x00c6).
-- Passed on 2026-12-21, four times: last one job 19185897949.
+- Passed on 2026-12-21, four times (last one job 19185897949), and again on
+  2026-12-22 in job 19211680276 (MR !642): intermittent.
 - =probes/sources= and =probes/scripts= are the same in both, and the logs
   agree up to that command. The results recorded before it are in the
   artefact; the cases after it are missing.
 
-* Known difference
-
-The Windows session of the machine was opened again on 2026-12-22 at 03:14;
-the passing runs are from the session opened on 2026-12-16. Nothing shows yet
-that this is the cause.
-
 * To do
 
-- Run =probe-documents= alone, then after half of the other probes, to find
+- Look at it when it comes back. Run =probe-documents= alone, then after half of the other probes, to find
   which earlier probe makes the =LINE= crash.
 - If a variable written by the variable probe is the cause, exclude it there,
   as done for BricsCAD's =dot5= case.

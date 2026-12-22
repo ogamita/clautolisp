@@ -21,12 +21,14 @@ prints by the sign bit, so the same program prints =-nan(ind).0= on x86-64 and
 =nan.0= on arm64, under every dialect. =rtos=, =max=, =min=, =fix= and =expt=
 then differ in the same way.
 
-* To do
+* Fix (2.6.39)
 
-- Give a NaN made from operands that are not NaN the sign bit set, on every
-  processor (autolisp-builtins-core/source/api.lisp, "%nan-p" and the
-  arithmetic around it). A NaN operand must keep its own sign: =(atof "nan")=
-  stays =nan.0=.
-- Not measured: what BricsCAD for macOS on arm64 prints. The vendor answers
-  the tests hold are from Windows x86-64.
-- Verify with =test:clautolisp:linux-arm64:native=.
+clautolisp builds the NaN when the invalid operation TRAPS. arm64 processors
+cannot trap it, so their own positive NaN came through.
+=%overflow-to-infinity= now gives the products' negative NaN for any NaN made
+from operands that are not NaN; an operand that is a NaN keeps its sign, as
+before. Test: =nan-of-a-processor-that-does-not-trap-is-negative=, which
+imitates such a processor. To close once
+=test:clautolisp:linux-arm64:native= has passed.
+
+Not measured: what BricsCAD for macOS on arm64 prints.

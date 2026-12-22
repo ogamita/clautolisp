@@ -40,6 +40,17 @@
       (is (equal (cdr case) (%nan-printed dialect (car case)))
           "~S ~A: ~S" dialect (car case) (%nan-printed dialect (car case))))))
 
+(test nan-of-a-processor-that-does-not-trap-is-negative
+  "arm64 traps no invalid operation: it returns a positive NaN, where the
+products' is negative. An operand that is a NaN keeps its own sign."
+  (let ((positive (clautolisp.autolisp-reader:autolisp-nan t)))
+    (is (clautolisp.autolisp-reader:autolisp-nan-negative-p
+         (clautolisp.autolisp-builtins-core::%overflow-to-infinity
+          (lambda () positive) #'- '(1d0 1d0))))
+    (is (eq positive
+            (clautolisp.autolisp-builtins-core::%overflow-to-infinity
+             (lambda () (error "not called")) #'+ (list 1d0 positive))))))
+
 (test nan-compares-false-and-is-equal-only-to-itself
   (dolist (dialect +list-edge-dialects+)
     (dolist (case '(("(= n n)" . "nil") ("(/= n n)" . "T") ("(= n 1)" . "nil")
