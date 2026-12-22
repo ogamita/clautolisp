@@ -4029,6 +4029,14 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.210: QSELECT Exclude / Append apply-modes and a Name property
+The headless QSELECT command now takes the vendors' two Quick-Select How-to-apply
+axes -- ~QSELECT <type> [<property> <value>] [Exclude] [Append]~: Exclude selects
+the objects that do not match (the complement), Append unions the result with the
+current selection instead of replacing it. A fourth property, Name (block / style
+name, DXF group 2), joins Layer / Color / LType. The GUI Quick Select dialog and
+grip-based selection stay deferred (deferred-cadgui-selection-submodes).
+
 * clautolisp 2.5.209: DXF header variables use the DXF-reference group codes
 DXFOUT / SAVEAS now write each header variable under the typed group code AutoCAD
 uses (colour 62, name 2/6/7/8, angle 50, boolean 290, int8 280, lineweight 370,

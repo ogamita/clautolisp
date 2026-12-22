@@ -2249,6 +2249,53 @@ default value DEFAULT at the origin). Returns nothing useful."
       (clautolisp.autolisp-host:host-command mock '("._qselect" "CIRCLE" "Layer" "DOORS"))
       (is (= 0 (picked mock))))))
 
+(test command-qselect-exclude-and-append-apply-modes
+  ;; QSELECT's How-to-apply axes: Exclude selects the complement, Append unions
+  ;; the match with the current pickfirst set (deferred-cadgui-selection-submodes).
+  (let* ((mock (make-cador))
+         (dwg (clautolisp.cador::cador-active-drawing mock)))
+    (clautolisp.drawing:add-entity
+     dwg '((0 . "LINE") (8 . "WALLS") (62 . 1) (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)))
+    (clautolisp.drawing:add-entity
+     dwg '((0 . "LINE") (8 . "DOORS") (62 . 2) (10 0.0 0.0 0.0) (11 2.0 0.0 0.0)))
+    (clautolisp.drawing:add-entity
+     dwg '((0 . "CIRCLE") (8 . "WALLS") (62 . 1) (10 5.0 5.0 0.0) (40 . 1.0)))
+    (flet ((picked (host)
+             (let ((first (clautolisp.cador::host-ssgetfirst host)))
+               (if first (clautolisp.cador::host-sslength host (second first)) 0))))
+      ;; Exclude the LINEs -> only the CIRCLE remains.
+      (clautolisp.autolisp-host:host-command mock '("._qselect" "LINE" "Exclude"))
+      (is (= 1 (picked mock)))
+      ;; Start fresh with the two LINEs, then APPEND the WALLS circle -> 3.
+      (clautolisp.autolisp-host:host-command mock '("._qselect" "LINE"))
+      (is (= 2 (picked mock)))
+      (clautolisp.autolisp-host:host-command mock '("._qselect" "CIRCLE" "Append"))
+      (is (= 3 (picked mock)))
+      ;; Append with NO new match keeps the current set (does not clear it).
+      (clautolisp.autolisp-host:host-command mock '("._qselect" "CIRCLE" "Layer" "DOORS" "Append"))
+      (is (= 3 (picked mock)))
+      ;; Append de-duplicates: appending the CIRCLE again stays at 3.
+      (clautolisp.autolisp-host:host-command mock '("._qselect" "CIRCLE" "Append"))
+      (is (= 3 (picked mock))))))
+
+(test command-qselect-name-property-selects-by-block-name
+  ;; The Name property (DXF group 2) selects, e.g., every INSERT of a block.
+  (let* ((mock (make-cador))
+         (dwg (clautolisp.cador::cador-active-drawing mock)))
+    (clautolisp.drawing:add-block dwg "DESK" '((0 . "BLOCK") (2 . "DESK")))
+    (clautolisp.drawing:add-block dwg "CHAIR" '((0 . "BLOCK") (2 . "CHAIR")))
+    (clautolisp.drawing:add-entity
+     dwg '((0 . "INSERT") (2 . "DESK") (8 . "0") (10 0.0 0.0 0.0)))
+    (clautolisp.drawing:add-entity
+     dwg '((0 . "INSERT") (2 . "DESK") (8 . "0") (10 5.0 0.0 0.0)))
+    (clautolisp.drawing:add-entity
+     dwg '((0 . "INSERT") (2 . "CHAIR") (8 . "0") (10 9.0 0.0 0.0)))
+    (flet ((picked (host)
+             (let ((first (clautolisp.cador::host-ssgetfirst host)))
+               (if first (clautolisp.cador::host-sslength host (second first)) 0))))
+      (clautolisp.autolisp-host:host-command mock '("._qselect" "INSERT" "Name" "DESK"))
+      (is (= 2 (picked mock))))))
+
 (test command-linetype-load-registers-an-ltype
   (let ((mock (make-cador)))
     (clautolisp.autolisp-host:host-command

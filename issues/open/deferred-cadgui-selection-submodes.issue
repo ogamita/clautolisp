@@ -69,9 +69,19 @@ builds the filter, runs it through =%ss-select-by= (the shared ssget "_X"
 grammar) and makes the result the implied (pickfirst) selection via
 =host-sssetfirst=, printing "N objects selected." under CMDECHO. Test:
 command-qselect-filters-and-sets-the-pickfirst-selection (cador command-tests).
-Documented in the AutoLISP spec QSELECT Command Entry and RELEASE_NOTES. Still
-deferred: the GUI Quick Select dialog (DCL), its full property bag, and the
-include / exclude / append-to-current options.
+Documented in the AutoLISP spec QSELECT Command Entry and RELEASE_NOTES.
+
+*Options DONE in clautolisp 2.5.210.* The headless grammar gained the two
+How-to-apply axes and a fourth property: ~QSELECT <type> [<property> <value>]
+[Exclude] [Append]~. ~Exclude~ (or ~X~) selects the complement -- every object
+not matching the filter -- via =%qselect-matched=; ~Append~ (or ~A~) unions the
+result with the current pickfirst set via =%qselect-union= (creation order, no
+duplicates, and an empty match keeps the current set). The property vocabulary
+added ~Name~ (DXF group 2), so ~QSELECT INSERT Name DESK~ selects every INSERT
+of a block. Tests: command-qselect-exclude-and-append-apply-modes,
+command-qselect-name-property-selects-by-block-name (cador command-tests). Spec
+QSELECT entry (document version 0.14.21) and the clautolisp user manual updated.
+Still deferred: the GUI Quick Select dialog (DCL) and its full property bag.
 
 ** Grip-based selection
 

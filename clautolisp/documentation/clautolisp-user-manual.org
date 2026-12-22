@@ -2127,16 +2127,26 @@ to select objects, you can click an object, drag a box (left-to-right = window,
 taking objects wholly inside; right-to-left = crossing, taking objects inside or
 crossed), or draw a lasso (hold Ctrl for a fence, Shift for a polygon). You can
 also type a selection keyword at the prompt: ~ALL~ selects every object in the
-drawing, and ~L~ selects the last (newest) object. These mirror the ~ssget~
-selection methods, which AutoLISP code can use directly too --
-~(ssget "_W" p1 p2)~ / ~(ssget "_C" p1 p2)~ (window / crossing over a rectangle),
-~(ssget "_F" ptlist)~ (fence), ~(ssget "_WP" ptlist)~ / ~(ssget "_CP" ptlist)~
-(window- / crossing-polygon), ~(ssget "_L")~ (last), ~(ssget "_P")~ (the previous
-selection set) and ~(ssget "_X" [filter])~ (the whole-drawing scan). Not yet
-wired in the canvas (planned parity steps): the typed ~Previous~ keyword (the
-engine's ~(ssget "_P")~ already works; the canvas still uses ~P~ for a single
-pick), the Add / Remove / Undo selection sub-modes, QSELECT (quick-select by
-property), and grip-based selection.
+drawing, ~L~ the last (newest) object, ~P~ / ~Previous~ the previous selection
+set, and the sub-mode keywords ~Remove~ / ~Add~ switch between removing objects
+from and adding them to the working set, with ~Undo~ reversing the last
+selection step. These mirror the ~ssget~ selection methods, which AutoLISP code
+can use directly too -- ~(ssget "_W" p1 p2)~ / ~(ssget "_C" p1 p2)~ (window /
+crossing over a rectangle), ~(ssget "_F" ptlist)~ (fence), ~(ssget "_WP" ptlist)~
+/ ~(ssget "_CP" ptlist)~ (window- / crossing-polygon), ~(ssget "_L")~ (last),
+~(ssget "_P")~ (the previous selection set) and ~(ssget "_X" [filter])~ (the
+whole-drawing scan).
+
+The ~QSELECT~ command builds a selection set by property filter. Where the
+vendors open a dialog, clautolisp takes a positional prompt sequence:
+~QSELECT <type> [<property> <value>] [Exclude] [Append]~. ~<type>~ is an entity
+type (~LINE~, ~CIRCLE~, ...) or ~*~ for any; ~<property>~ is ~Layer~, ~Color~,
+~LType~ or ~Name~ (a block or style name); ~Exclude~ selects every object that
+does *not* match (the complement) instead of the matches; ~Append~ adds the
+result to the current selection instead of replacing it. The matched set becomes
+the implied (pickfirst) selection, so the next command operates on it. Not yet
+wired in the canvas (planned parity steps): grip-based selection and the
+graphical Quick Select dialog with its full property list.
 
 *Display fidelity.* The canvas renders each object in its real colour: an
 explicit ACI index through the authoritative AutoCAD colour palette, a true

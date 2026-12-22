@@ -225,7 +225,8 @@ forced to dxf when it has none), else <drawing>.dxf."
 ;;; <value> is matched (Color as an integer). The filter runs the shared ssget
 ;;; "_X" grammar over the whole drawing.
 (defparameter *qselect-properties*
-  '(("LAYER" . 8) ("COLOR" . 62) ("COLOUR" . 62) ("LTYPE" . 6) ("LINETYPE" . 6))
+  '(("LAYER" . 8) ("COLOR" . 62) ("COLOUR" . 62) ("LTYPE" . 6) ("LINETYPE" . 6)
+    ("NAME" . 2))
   "QSELECT property keyword -> DXF group code (headless prompt form).")
 
 (defun %qselect-property-code (token)
@@ -250,19 +251,67 @@ is NOT refused for naming a command -- an object type (LINE, CIRCLE) or a
 property value legitimately coincides with a command name."
   (and (stringp token) (plusp (length token))))
 
+(defun %qselect-option (token)
+  "A trailing QSELECT apply-mode keyword -> :EXCLUDE / :INCLUDE / :APPEND /
+:REPLACE, or NIL. The two axes of AutoCAD's Quick Select How-to-apply: include
+the matches in a new set (default) or exclude them (select the complement), and
+replace the current selection (default) or append to it."
+  (and (stringp token)
+       (let ((k (string-left-trim "_" (string-upcase token))))
+         (cond ((member k '("EXCLUDE" "X") :test #'string=) :exclude)
+               ((member k '("INCLUDE" "NEW") :test #'string=) :include)
+               ((member k '("APPEND") :test #'string=) :append)
+               ((member k '("REPLACE") :test #'string=) :replace)
+               (t nil)))))
+
+(defun %qselect-matched (host filter exclude)
+  "The pickset AP of the graphical main-space entities matching FILTER, or -- when
+EXCLUDE -- those NOT matching it (the complement, AutoCAD's Exclude-from-new-set).
+NIL when none, and NIL for an exclude with no filter (nothing to exclude from)."
+  (if exclude
+      (and filter
+           (%ss-select-by host nil
+                          (lambda (h e) (declare (ignore h))
+                            (not (entity-matches-filter-p e filter)))))
+      (%ss-select-by host filter (constantly t))))
+
+(defun %qselect-union (host ap)
+  "Union the matched pickset AP (may be NIL) with the current pickfirst set, in
+creation order and without duplicates, and return the combined pickset's ap (NIL
+only when both are empty). The Append-to-current-set axis."
+  (let* ((cur (cador-pickfirst host))
+         (cur-members (and cur (pickset-members cur)))
+         (new-members (and ap (pickset-members (ap->pickset host ap 'qselect))))
+         (union (append cur-members
+                        (remove-if (lambda (e) (member e cur-members)) new-members))))
+    (and union (%ss-finish host (make-pickset :members union)))))
+
 (defun %cmd-qselect (host tokens)
   (let ((type (and (%qselect-answer-p (first tokens)) (pop tokens))))
     (when type
       (let ((code (%qselect-property-code (first tokens))))
         (when code (pop tokens))                      ; consume a known property keyword
-        (let* ((value (and code (%qselect-answer-p (first tokens)) (pop tokens)))
-               (ap (%ss-select-by host (%qselect-filter type code value) (constantly t))))
-          (host-sssetfirst host ap)
-          (when (%cador-cmdecho-on-p host)
-            (cador-console-write
-             host (cador-prompt-output host)
-             (format nil "~D object~:P selected.~%" (if ap (host-sslength host ap) 0))
-             :fresh-line t))))))
+        (let ((value (and code (%qselect-answer-p (first tokens)) (pop tokens)))
+              (exclude nil) (append nil))
+          ;; trailing apply-mode options, any order
+          (loop for opt = (%qselect-option (first tokens))
+                while opt
+                do (pop tokens)
+                   (case opt
+                     (:exclude (setf exclude t))
+                     (:include (setf exclude nil))
+                     (:append  (setf append t))
+                     (:replace (setf append nil))))
+          (let* ((filter (%qselect-filter type code value))
+                 (ap (%qselect-matched host filter exclude))
+                 (result (if append (%qselect-union host ap) ap)))
+            (host-sssetfirst host result)
+            (when (%cador-cmdecho-on-p host)
+              (cador-console-write
+               host (cador-prompt-output host)
+               (format nil "~D object~:P selected.~%"
+                       (if result (host-sslength host result) 0))
+               :fresh-line t)))))))
   tokens)
 
 (defun %yes-answer-p (token)

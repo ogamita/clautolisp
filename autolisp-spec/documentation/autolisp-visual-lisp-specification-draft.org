@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.20
+#+VERSION: 0.14.21
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.20*.
+The current document version is *0.14.21*.
 
 Any modification of this document must increment its version number.
 
@@ -147869,7 +147869,7 @@ selection
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Implemented (headless prompt form) -- QSELECT <type> [<property> <value>] builds a selection set by filter and makes it the implied (pickfirst) selection; the GUI Quick Select dialog is deferred.
+- clautolisp: Implemented (headless prompt form) -- QSELECT <type> [<property> <value>] [Exclude] [Append] builds a selection set by filter and makes it the implied (pickfirst) selection; the GUI Quick Select dialog is deferred.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
@@ -147878,18 +147878,23 @@ AutoCAD all; BricsCAD all.
 clautolisp implementation deviation -- not part of the normative specification
 above. The vendors' QSELECT is a GUI dialog that takes no command-line
 arguments; clautolisp is headless, so QSELECT takes a small positional prompt
-sequence: QSELECT <type> [<property> <value>]. <type> is an entity type (LINE,
-CIRCLE, ...) or "*" for any type; <property> is Layer, Color or LType (anything
-else means no property filter, and no value is read); <value> is matched (Color
-as an integer). The filter runs the shared ssget "_X" grammar over the whole
+sequence: QSELECT <type> [<property> <value>] [Exclude] [Append]. <type> is an
+entity type (LINE, CIRCLE, ...) or "*" for any type; <property> is Layer, Color,
+LType or Name (block/style name, DXF group 2; anything else means no property
+filter, and no value is read); <value> is matched (Color as an integer). The
+optional trailing keywords are the two How-to-apply axes of the vendors' Quick
+Select dialog: Exclude (or X) selects the complement -- every object NOT matching
+the filter -- instead of the matches (Include / New is the default); Append (or A)
+unions the result with the current pickfirst set instead of replacing it (Replace
+is the default), and an Append that matches nothing keeps the current set rather
+than clearing it. The filter runs the shared ssget "_X" grammar over the whole
 drawing, and the resulting set becomes the implied (pickfirst) selection --
 (ssgetfirst) returns it and the next command operates on it -- with an
-"N objects selected." line when CMDECHO is on. The property vocabulary is a
-headless subset; the GUI dialog's full property bag, its include / exclude and
-append-to-current options, and grip / quick-select UI are deferred (see the
-deferred-cadgui-selection-submodes issue). Selecting on any DXF group outside
-{type, layer, colour, linetype} is still available to user code through
-(ssget "_X" filter) directly.
+"N objects selected." line when CMDECHO is on. The property vocabulary is still a
+headless subset; the GUI Quick Select dialog, its full property bag, and grip /
+quick-select UI are deferred (see the deferred-cadgui-selection-submodes issue).
+Selecting on any DXF group outside {type, layer, colour, linetype, name} is still
+available to user code through (ssget "_X" filter) directly.
 Support tier: partial.
 
 *** Source Notes
