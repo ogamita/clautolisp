@@ -166,7 +166,7 @@ void Axis::setSize(int value, int extent, const SplitterPosition& splitter) {
 
 QStringList FormPane::controlTypes() {
     return {"LABEL", "TEXT-BUTTON", "FRAME", "TEXT-BOX", "CHECK-BOX",
-            "OPTION-BUTTON", "TAB-STRIP", "COMBO-BOX", "LIST-BOX",
+            "OPTION-BUTTON", "TAB-STRIP", "COMBO-BOX", "LIST-BOX", "LIST-VIEW",
             "IMAGE-COMBO-BOX", "GRAPHIC-BUTTON", "PICTURE-BOX", "SPLITTER",
             "RECTANGLE"};
 }
@@ -281,6 +281,8 @@ void FormPane::makeWidget(Control& control) {
         makeComboBox(control);
     } else if (type == "LIST-BOX") {
         makeListBox(control);
+    } else if (type == "LIST-VIEW") {
+        makeListView(control);
     } else if (type == "GRAPHIC-BUTTON" || type == "PICTURE-BOX" ||
                type == "SPLITTER") {
         makePictureControl(control);
@@ -302,7 +304,10 @@ void FormPane::makeWidget(Control& control) {
     if (!spec.eventName("MouseMove").isEmpty()) {
         control.widget->setMouseTracking(true);
     }
-    for (const char* name : {"List", "ItemData", "Caption", "Text", "Value", "TabCaptionList",
+    for (const char* name : {"ListViewStyle", "ColumnHeader", "GridLines",
+                             "ShowSelectAlways", "FullRowSelect",
+                             "MultipleSelection", "EditLabels", "LabelWrap",
+                             "IconXSpacing", "List", "ItemData", "Caption", "Text", "Value", "TabCaptionList",
                              "Font", "ForeColor", "Justification", "ReadOnly",
                              "DropdownHeight", "SelectionStyle", "MultiColumn",
                              "TextLimit", "FilterStyle", "BorderStyle",
@@ -339,7 +344,8 @@ void FormPane::applyColors(Control& control) {
     QWidget* widget = control.widget;
     QPalette palette = QWidget::palette();
     bool edit = control.spec.type == "TEXT-BOX" ||
-                control.spec.type == "LIST-BOX";
+                control.spec.type == "LIST-BOX" ||
+                control.spec.type == "LIST-VIEW";
     if (control.spec.has("ForeColor")) {
         QColor color = control.spec.color("ForeColor", palette);
         if (color.isValid()) {
@@ -402,6 +408,8 @@ void FormPane::apply(Control& control, const QString& name) {
     if (type == "COMBO-BOX" || type == "LIST-BOX" ||
         type == "IMAGE-COMBO-BOX") {
         applyList(control, key);
+    } else if (type == "LIST-VIEW") {
+        applyListView(control, key);
     } else if (type == "GRAPHIC-BUTTON" || type == "PICTURE-BOX" ||
                type == "SPLITTER") {
         applyPicture(control, key);
@@ -555,6 +563,11 @@ Control* FormPane::controlOf(QObject* widget) const {
         if (control->widget == widget) return control.get();
         auto* simple = dynamic_cast<SimpleCombo*>(control->widget);
         if (simple && simple->line == widget) return control.get();
+        // what a list view is made of
+        if (control->spec.type == "LIST-VIEW" && widget->isWidgetType() &&
+            control->widget->isAncestorOf(static_cast<QWidget*>(widget))) {
+            return control.get();
+        }
     }
     return nullptr;
 }
@@ -767,6 +780,12 @@ void FormPane::optionClicked(Control& clicked) {
 bool FormPane::eventFilter(QObject* object, QEvent* event) {
     Control* control = controlOf(object);
     if (!control) return QWidget::eventFilter(object, event);
+    if (control->spec.type == "LIST-VIEW") {
+        if (event == passing_) return false;
+        if (listViewEvent(*control, object, event)) return true;
+        // the rest of this is for what has the focus
+        if (qobject_cast<QAbstractItemView*>(object) == nullptr) return false;
+    }
     if (event->type() == QEvent::MouseMove) {
         mouseMoved(*control, *static_cast<QMouseEvent*>(event));
         return false;

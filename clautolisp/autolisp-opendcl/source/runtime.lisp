@@ -26,14 +26,29 @@
   (selection '())                       ; of a list: the indices, in order
   (unsent '())                          ; names whose value the renderer lacks
   (entries '())                         ; of an image combo box: its items
+  (list-view nil)                       ; what a list view shows, a LIST-VIEW
   handle)                               ; the AutoLISP value that stands for it
 
 (defstruct (entry (:constructor make-entry
                       (text &optional (image -1) (selected image) (indent 0)
                                       (data 0))))
-  "An item of a combo box with images: its text, the numbers of its images when it is not selected and when
-it is, its distance from the edge, its data."
+  "An item of a combo box with images: its text, the numbers of its images when
+it is not selected and when it is, its distance from the edge, its data."
   text image selected indent data)
+
+(defstruct list-view
+  (rows '())
+  (columns '())
+  (mark -1))                            ; the row the user was last on
+
+(defstruct (row (:constructor make-row (cells &optional (data 0))))
+  "CELLS is ((TEXT . IMAGE)...), without those at the end that were given nothing."
+  cells data)
+
+(defstruct (column (:constructor make-column
+                       (caption justification width image)))
+  "WIDTH is NIL for that of the caption, -1 for that of the cells."
+  caption justification width image)
 
 (defun image-combo-p (control)
   (eq (control-type control) :image-combo-box))
@@ -438,6 +453,7 @@ says nonsense. A request it refuses leaves it as it is."
                                :test #'string-equal))))
     (cond ((null control))
           ((string= name "Selection") (setf (control-selection control) value))
+          ((control-list-view control) (list-view-changed control name value))
           (property
            (setf (cdr property) value)
            (pushnew (car property) (control-changed control)
@@ -553,6 +569,9 @@ active."
                             (control-selection control))
                            ((string= name "ItemImages") (entry-images control))
                            ((string= name "List") (items control))
+                           ((member name '("Rows" "Columns" "SelectionMark")
+                                    :test #'string=)
+                            (list-view-to-wire control name))
                            (t (cdr (assoc name (control-properties control)
                                           :test #'string=))))))))
 
@@ -572,8 +591,8 @@ is active."
         do (let* ((control (pop *unsent-controls*))
                   (names (shiftf (control-unsent control) '())))
              ;; the items before what is selected among them
-             (dolist (name '("Picture" "List" "ItemImages" "ItemData" "Selection"
-                             "Text"))
+             (dolist (name '("Picture" "List" "ItemImages" "ItemData" "Rows"
+                             "Columns" "Selection" "SelectionMark" "Text"))
                (when (member name names :test #'string=)
                  (send-property control name))))))
 
@@ -595,6 +614,7 @@ it. Return its number, or NIL when it was closed at once."
                                  (position part (project-forms project))
                                  (and (eq part form) position)))
       (mapc #'prepare-list-control (form-controls part))
+      (mapc #'prepare-list-view (form-controls part))
       (dolist (control (form-controls part))
         (dolist (name (reverse (control-changed control)))
           (send-property control name)

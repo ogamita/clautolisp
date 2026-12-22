@@ -481,8 +481,6 @@ void FormPane::draw(long long cid, const SexpList& drawings) {
 
 // ---- FormPane: from the user ------------------------------------------------
 
-namespace {
-
 // What Windows calls the state of the buttons and of the keys Shift and Control.
 Sexp flagsOf(Qt::MouseButtons buttons, Qt::KeyboardModifiers modifiers) {
     int flags = 0;
@@ -498,6 +496,8 @@ int buttonNumber(Qt::MouseButton button) {
     return button == Qt::LeftButton ? 1 : button == Qt::RightButton ? 2
            : button == Qt::MiddleButton ? 4 : 0;
 }
+
+namespace {
 
 // The code Windows has for a key, 0 if unknown. OpenDCL gives it to the handler
 // as a character: "A" for a and A, "%" for the left arrow.
@@ -537,6 +537,23 @@ bool FormPane::handled(Control& control, const QString& event,
     if (control.spec.eventName(event).isEmpty()) return false;
     userEvent(control, event, std::move(arguments));
     return true;
+}
+
+bool FormPane::keyHandled(Control& control, const QKeyEvent& what) {
+    bool down = what.type() == QEvent::KeyPress;
+    int key = windowsKey(what);
+    if (!key || (!down && what.isAutoRepeat())) return false;
+    // the bits of Windows: Alt, already down, released
+    int flags = static_cast<int>(what.nativeScanCode() & 0x1ff);
+#ifndef Q_OS_WIN
+    flags = 0;
+#endif
+    if (what.modifiers() & Qt::AltModifier) flags |= 1 << 13;
+    if (!down || what.isAutoRepeat()) flags |= 1 << 14;
+    if (!down) flags |= 1 << 15;
+    return handled(control, down ? "KeyDown" : "KeyUp",
+                   {Sexp::makeString(QString(QChar(key)).toStdString()),
+                    Sexp::makeInt(what.count()), Sexp::makeInt(flags)});
 }
 
 bool FormPane::pictureBoxEvent(Control& control, QEvent* event) {
@@ -602,19 +619,7 @@ bool FormPane::pictureBoxEvent(Control& control, QEvent* event) {
             auto* what = static_cast<QKeyEvent*>(event);
             bool down = event->type() == QEvent::KeyPress;
             if (!down && what->isAutoRepeat()) return true;
-            int key = windowsKey(*what);
-            // the bits of Windows: Alt, already down, released
-            int flags = static_cast<int>(what->nativeScanCode() & 0x1ff);
-#ifndef Q_OS_WIN
-            flags = 0;
-#endif
-            if (what->modifiers() & Qt::AltModifier) flags |= 1 << 13;
-            if (!down || what->isAutoRepeat()) flags |= 1 << 14;
-            if (!down) flags |= 1 << 15;
-            bool taken = key && handled(
-                control, down ? "KeyDown" : "KeyUp",
-                {Sexp::makeString(QString(QChar(key)).toStdString()),
-                 Sexp::makeInt(what->count()), Sexp::makeInt(flags)});
+            bool taken = keyHandled(control, *what);
             bool enter = what->key() == Qt::Key_Return ||
                          what->key() == Qt::Key_Enter;
             if ((down && enter) || (!down && what->key() == Qt::Key_Space)) {
