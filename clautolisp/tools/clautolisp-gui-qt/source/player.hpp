@@ -17,6 +17,9 @@
 //   (:right-click FORM CONTROL)
 //   (:drag FORM CONTROL X1 Y1 X2 Y2)  press at a point of it, release at another
 //   (:pixels FORM CONTROL X Y ...) with --replay, write the colours of these points
+//   (:item FORM CONTROL "text")    click on this item of a tree; with a fourth
+//                                  argument, :button, :double or :right, on its
+//                                  button, twice, or with the other button
 //   (:choose FORM CONTROL "file")  in the dialog a cell of a grid has opened
 //   (:resize FORM WIDTH HEIGHT)
 //   (:close FORM)                  close its window as the window manager does

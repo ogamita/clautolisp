@@ -3,6 +3,7 @@
 #include "opendcl_lists.hpp"
 #include "opendcl_pictures.hpp"
 #include "opendcl_table.hpp"
+#include "opendcl_tree.hpp"
 
 #include <QAbstractButton>
 #include <QApplication>
@@ -126,7 +127,7 @@ bool Player::perform(const SexpList& action) {
     static const std::set<std::string> known = {
         "CLICK", "TYPE", "KEY", "TAB", "RESIZE", "CLOSE", "GRAB", "SELECT",
         "DROP", "DOUBLE-CLICK", "RIGHT-CLICK", "DRAG", "PIXELS",
-        "CELL", "HEADER", "CHOOSE"};
+        "CELL", "HEADER", "CHOOSE", "ITEM"};
     const std::string& what = action[0].asKeyword();
     if (what == "QUIT") {
         QApplication::exit(0);
@@ -277,6 +278,23 @@ bool Player::perform(const SexpList& action) {
                         header->height() / 2));
         return true;
     }
+    auto* tree = dynamic_cast<Tree*>(widget);
+    if (what == "ITEM") {
+        TreeItem* item =
+            tree ? tree->itemWithText(decodeText(action[3])) : nullptr;
+        if (!item) return false;
+        std::string how = action.size() > 4 ? action[4].asKeyword() : "";
+        tree->scrollToItem(item);
+        tree->setFocus();
+        QRect place = how == "BUTTON" ? tree->buttonRect(item)
+                                      : tree->labelRect(item);
+        if (!place.isValid()) return false;
+        clickAt(tree->viewport(), place.center(), Qt::NoModifier,
+                how == "DOUBLE" ? QEvent::MouseButtonDblClick
+                                : QEvent::MouseButtonPress,
+                how == "RIGHT" ? Qt::RightButton : Qt::LeftButton);
+        return true;
+    }
     if (what == "CELL") {
         QAbstractItemView* view = grid;
         if (list) view = list->view();
@@ -296,8 +314,8 @@ bool Player::perform(const SexpList& action) {
         return true;
     }
     // TYPE
-    if (list) {                         // in the edit box of a label
-        widget = list->delegate()->editor();
+    if (list || tree) {                 // in the edit box of a label
+        widget = list ? list->delegate()->editor() : tree->editor();
         if (!widget) return false;
     }
     widget->setFocus();

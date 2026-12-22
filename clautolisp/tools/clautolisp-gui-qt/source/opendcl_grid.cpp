@@ -931,10 +931,7 @@ void FormPane::makeGrid(Control& control) {
     };
     grid->ask_ = [this, self](const QString& event, SexpList arguments,
                               std::function<void(const Sexp&)> then) {
-        QString name = self->spec.eventName(event);
-        if (name.isEmpty()) then(Sexp::makeNil());
-        else reporter_.ask(fid_, self->spec.id, name, std::move(arguments),
-                           std::move(then));
+        askFirst(*self, event, std::move(arguments), std::move(then));
     };
     grid->askItems_ = [this, self](int row, int column,
                                    std::function<void(const Sexp&)> then) {

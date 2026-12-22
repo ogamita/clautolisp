@@ -175,8 +175,8 @@ void Axis::setSize(int value, int extent, const SplitterPosition& splitter) {
 QStringList FormPane::controlTypes() {
     return {"LABEL", "TEXT-BUTTON", "FRAME", "TEXT-BOX", "CHECK-BOX",
             "OPTION-BUTTON", "TAB-STRIP", "COMBO-BOX", "LIST-BOX", "LIST-VIEW",
-            "GRID", "IMAGE-COMBO-BOX", "GRAPHIC-BUTTON", "PICTURE-BOX", "SPLITTER",
-            "RECTANGLE"};
+            "GRID", "TREE", "IMAGE-COMBO-BOX", "GRAPHIC-BUTTON", "PICTURE-BOX",
+            "SPLITTER", "RECTANGLE"};
 }
 
 FormPane::FormPane(long long fid, const OpenDclFormSpec& spec,
@@ -293,6 +293,8 @@ void FormPane::makeWidget(Control& control) {
         makeListView(control);
     } else if (type == "GRID") {
         makeGrid(control);
+    } else if (type == "TREE") {
+        makeTree(control);
     } else if (type == "GRAPHIC-BUTTON" || type == "PICTURE-BOX" ||
                type == "SPLITTER") {
         makePictureControl(control);
@@ -318,6 +320,7 @@ void FormPane::makeWidget(Control& control) {
                              "RowHeader", "RowHeight", "AlternatingColor",
                              "ShowSelectAlways", "FullRowSelect",
                              "MultipleSelection", "EditLabels", "LabelWrap",
+                             "HasLines", "Indent", "SingleClickExpand",
                              "IconXSpacing", "List", "ItemData", "Caption", "Text", "Value", "TabCaptionList",
                              "Font", "ForeColor", "Justification", "ReadOnly",
                              "DropdownHeight", "SelectionStyle", "MultiColumn",
@@ -357,7 +360,8 @@ void FormPane::applyColors(Control& control) {
     bool edit = control.spec.type == "TEXT-BOX" ||
                 control.spec.type == "LIST-BOX" ||
                 control.spec.type == "LIST-VIEW" ||
-                control.spec.type == "GRID";
+                control.spec.type == "GRID" ||
+                control.spec.type == "TREE";
     if (control.spec.has("ForeColor")) {
         QColor color = control.spec.color("ForeColor", palette);
         if (color.isValid()) {
@@ -424,6 +428,8 @@ void FormPane::apply(Control& control, const QString& name) {
         applyListView(control, key);
     } else if (type == "GRID") {
         applyGrid(control, key);
+    } else if (type == "TREE") {
+        applyTree(control, key);
     } else if (type == "GRAPHIC-BUTTON" || type == "PICTURE-BOX" ||
                type == "SPLITTER") {
         applyPicture(control, key);
@@ -764,6 +770,15 @@ void FormPane::userEvent(Control& control, const QString& event,
     }
 }
 
+void FormPane::askFirst(Control& control, const QString& event,
+                        SexpList arguments,
+                        std::function<void(const Sexp&)> then) {
+    QString name = control.spec.eventName(event);
+    if (name.isEmpty()) then(Sexp::makeNil());
+    else reporter_.ask(fid_, control.spec.id, name, std::move(arguments),
+                       std::move(then));
+}
+
 // Checking an option button unchecks the others of its group. A group begins at
 // a button whose BeginGroup is true and goes up to the next one.
 void FormPane::optionClicked(Control& clicked) {
@@ -800,7 +815,9 @@ bool FormPane::eventFilter(QObject* object, QEvent* event) {
         // the rest of this is for what has the focus
         if (qobject_cast<QAbstractItemView*>(object) == nullptr) return false;
     }
-    if (control->spec.type == "GRID") return false;     // it tells by itself
+    if (control->spec.type == "GRID" || control->spec.type == "TREE") {
+        return false;                   // they tell by themselves
+    }
     if (event->type() == QEvent::MouseMove) {
         mouseMoved(*control, *static_cast<QMouseEvent*>(event));
         return false;

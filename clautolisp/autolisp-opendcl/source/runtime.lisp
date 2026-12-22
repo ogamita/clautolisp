@@ -28,6 +28,7 @@
   (entries '())                         ; of an image combo box: its items
   (list-view nil)                       ; what a list view shows, a LIST-VIEW
   (grid nil)                            ; what a grid shows, a GRID
+  (tree nil)                            ; what a tree shows, a TREE
   handle)                               ; the AutoLISP value that stands for it
 
 (defstruct (entry (:constructor make-entry
@@ -70,6 +71,21 @@ the number of that image plus one, as in OpenDCL. ITEMS are the texts the user c
 choose from, ITEM-IMAGES their images."
   (text "") (style -1) (image -1) (other -1) (state 0) (items '())
   (item-images '()))
+
+(defstruct tree-item
+  "IMAGE is that of an item that is neither selected nor open. OPENED is true once
+it has been open."
+  id parent (children '()) (text "") (key "") (image -1) (selected-image -1)
+  (open-image -1) (open nil) (opened nil) (data 0))
+
+(defstruct (tree (:copier nil))         ; COPY-TREE is taken
+  (top (make-tree-item :id 0))          ; what the items without a parent are in
+  (items (make-hash-table))             ; by handle
+  (keys (make-hash-table :test #'equalp)) ; those that have a key
+  (selected nil)
+  (changes '())                         ; what the renderer lacks, the last first
+  (edited nil)                          ; what the user has typed, for EndLabelEdit
+  (relabelled nil))                     ; the program has set a label since then
 
 (defun image-combo-p (control)
   (eq (control-type control) :image-combo-box))
@@ -480,7 +496,8 @@ says nonsense. A request it refuses leaves it as it is."
                     :test #'string=)
            (list-property-changed control (car property)))
           ((control-list-view control) (list-view-changed control name value))
-          ((control-grid control) (grid-changed control name value)))))
+          ((control-grid control) (grid-changed control name value))
+          ((control-tree control) (tree-changed control name value)))))
 
 (defun call-handler (control event arguments)
   "Call the function that handles EVENT, a name, of CONTROL. An error in it is
@@ -502,7 +519,9 @@ reported and does not close the form."
          (control (and form (find-control-by-id form id))))
     ;; A form closed meanwhile has no events any more.
     (when control
-      (prog1 (call-handler control name arguments)
+      (prog1 (if (control-tree control)
+                 (tree-event control name arguments)
+                 (call-handler control name arguments))
         (when *channel* (send-changes))))))
 
 (defun answer-renderer (request &rest arguments)
@@ -601,6 +620,7 @@ active."
                                                 "CurrentCell")
                                          :test #'string=))
                             (grid-to-wire control name))
+                           ((string= name "Changes") (tree-to-wire control))
                            (t (cdr (assoc name (control-properties control)
                                           :test #'string=))))))))
 
@@ -621,7 +641,7 @@ is active."
                   (names (shiftf (control-unsent control) '())))
              ;; the items before what is selected among them
              (dolist (name '("Picture" "List" "ItemImages" "ItemData" "Rows"
-                             "Columns" "Cells" "CurrentCell" "Selection"
+                             "Columns" "Changes" "Cells" "CurrentCell" "Selection"
                              "SelectionMark" "Text"))
                (when (member name names :test #'string=)
                  (send-property control name))))))
@@ -646,6 +666,7 @@ it. Return its number, or NIL when it was closed at once."
       (mapc #'prepare-list-control (form-controls part))
       (mapc #'prepare-list-view (form-controls part))
       (mapc #'prepare-grid (form-controls part))
+      (mapc #'prepare-tree (form-controls part))
       (dolist (control (form-controls part))
         (dolist (name (reverse (control-changed control)))
           (send-property control name)
@@ -836,7 +857,44 @@ be."
     ("ListBox-DeleteString" . "ListBox-DeleteItem")
     ("ListBox-GetSel" . "ListBox-IsItemSelected")
     ("ListBox-GetText" . "ListBox-GetItemText")
-    ("ListBox-SetSel" . "ListBox-SelectItem"))
+    ("ListBox-SetSel" . "ListBox-SelectItem")
+    ("ListView-CalcColWidth" . "ListView-CalcColumnWidth")
+    ("ListView-CountItems" . "ListView-GetCount")
+    ("ListView-GetColWidth" . "ListView-GetColumnWidth")
+    ("ListView-SetColWidth" . "ListView-SetColumnWidth")
+    ("Grid-CalcColWidth" . "Grid-CalcColumnWidth")
+    ("Grid-CancelItemEdit" . "Grid-CancelCellEdit")
+    ("Grid-GetColCount" . "Grid-GetColumnCount")
+    ("Grid-GetColImage" . "Grid-GetColumnImage")
+    ("Grid-GetColItems" . "Grid-GetColumnCells")
+    ("Grid-GetColWidth" . "Grid-GetColumnWidth")
+    ("Grid-GetCurSel" . "Grid-GetCurCell")
+    ("Grid-GetItemCheck" . "Grid-GetCellCheckState")
+    ("Grid-GetItemData" . "Grid-GetRowData")
+    ("Grid-GetItemDropList" . "Grid-GetCellDropList")
+    ("Grid-GetItemImage" . "Grid-GetCellImages")
+    ("Grid-GetItemText" . "Grid-GetCellText")
+    ("Grid-GetRowItems" . "Grid-GetRowCells")
+    ("Grid-SelCurCell" . "Grid-SetCurCell")
+    ("Grid-SelCurRow" . "Grid-SetCurCell")
+    ("Grid-SetColImage" . "Grid-SetColumnImage")
+    ("Grid-SetColWidth" . "Grid-SetColumnWidth")
+    ("Grid-SetItemCheck" . "Grid-SetCellCheckState")
+    ("Grid-SetItemData" . "Grid-SetRowData")
+    ("Grid-SetItemDropList" . "Grid-SetCellDropList")
+    ("Grid-SetItemImage" . "Grid-SetCellImages")
+    ("Grid-SetItemStyle" . "Grid-SetCellStyle")
+    ("Grid-SetItemText" . "Grid-SetCellText")
+    ("Grid-SortNumericItems" . "Grid-SortNumericCells")
+    ("Grid-SortTextItems" . "Grid-SortTextCells")
+    ("Grid-StartItemEdit" . "Grid-StartCellEdit")
+    ("Tree-CancelEditLabel" . "Tree-CancelLabelEdit")
+    ("Tree-CountItems" . "Tree-GetCount")
+    ("Tree-EditLabel" . "Tree-StartLabelEdit")
+    ("Tree-GetItemText" . "Tree-GetItemLabel")
+    ("Tree-GetParent" . "Tree-GetParentItem")
+    ("Tree-InsertAfter" . "Tree-AddSibling")
+    ("Tree-SetItemText" . "Tree-SetItemLabel"))
   "Another name of a function -> its name.")
 
 (defun set-opendcl-function (name body)
