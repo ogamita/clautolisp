@@ -42,6 +42,7 @@
 ;; author a horizontal DIMLINEAR, apply OPTS as (command "_.DIMEDIT" . OPTS) with
 ;; the dimension spliced where the symbol DIM appears, read its row, erase, return.
 (defun dimed--author (opts / before dim row e nxt filled)
+  (command)                      ; cancel any command a previous case left half-open
   (setq before (entlast))
   (vl-catch-all-apply (function (lambda ()
     (command "_.DIMLINEAR" "0,0" "10,0" "5,3"))) '())
@@ -51,6 +52,7 @@
       (setq filled (mapcar (function (lambda (x) (if (eq x 'DIM) dim x))) opts))
       (vl-catch-all-apply (function (lambda ()
         (apply 'command (cons "_.DIMEDIT" filled)))) '())
+      (command)                  ; close DIMEDIT if it left a prompt open
       (setq row (dimed--row dim)))
     (setq row "(no-dim)"))
   (if before (setq e (entnext before)) (setq e (entnext)))

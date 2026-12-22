@@ -97,11 +97,9 @@ series from a selection set" half can land here.
   rotates, group 53). Helpers =%move-dimension-text=, =%dimension-mtext-member=,
   =%linear-dim-line-geometry=, =%dim-text-side-normal= in command-dimension.lisp
   are the shared base DIMEDIT will reuse. Test
-  =command-dimtedit-repositions-dimension-text=. The exact vendor entget deltas
-  (group-70 bit 128, the text-rotation group / unit) are SPEC-UNCERTAIN pending
-  =probes/sources/probe-dimtedit.lsp= (manifest-wired), to run on AutoCAD 2022 +
-  BricsCAD when a CAD slot is free; once measured, replace the SPEC-UNCERTAIN marker
-  in =%move-dimension-text= with the vendor cite.
+  =command-dimtedit-repositions-dimension-text=. Vendor-confirmed and *corrected in
+  clautolisp 2.5.182* (see "Vendor probe results" below): the SPEC-UNCERTAIN marker
+  in =%move-dimension-text= is replaced with the AutoCAD 2022 cite.
 
 - *DIMEDIT* -- clautolisp 2.5.181. Select one or more dimensions; Home (reset the
   text to the default position, via =%dimedit-home=), New (override the measurement
@@ -115,6 +113,44 @@ series from a selection set" half can land here.
   user code reads), but does NOT yet slant the drawn extension-line members in the
   anonymous block -- that geometry (and its exact vendor form) is deferred to the
   geometry batch below, marked SPEC-UNCERTAIN at the Oblique branch of =%cmd-dimedit=.
+
+** Vendor probe results (AutoCAD 2022, 2026-12-22)
+
+Ran =probes/sources/probe-dimtedit.lsp= + =probe-dimedit.lsp= on AutoCAD 2022
+(accoreconsole, pfenny). Evidence committed at
+=probe-results/autocad/ms-windows/20261221T235844Z/=. accoreconsole trap met and
+recorded: each DIMTEDIT / DIMEDIT case must be bracketed by a =(command)= cancel, or
+an option that leaves an interactive prompt open (e.g. DIMTEDIT Angle) swallows the
+NEXT case's authoring command and cascades =(no-dim)= into every later case; the
+probe authors now cancel before and after each edit.
+
+Findings:
+
+- *DIMTEDIT picked point* -> group 70 = 160 (32 block-ref + bit 128), group 11 = the
+  point. CONFIRMS bit 128 is the user-placed-text flag. (cador already matched.)
+- *DIMTEDIT Angle 45* -> group 53 = 0.7854 = pi/4. CONFIRMS the text rotation lands
+  on group 53 in RADIANS. (cador already matched.)
+- *DIMTEDIT Left / Right / Center* -> group 70 = 32 (bit 128 CLEARED) and group 11
+  stays at the dimension CENTRE (x unchanged). This CORRECTED cador: 2.5.181 wrongly
+  moved group 11 to the dimension-line ends for Left / Right and left the flag set.
+  *2.5.182*: Left / Right / Center / Home now all reset group 11 to the centred
+  default and clear bit 128 (matching the vendor entget); Left / Right additionally
+  justify the DRAWN MTEXT member to the ends (cador block fidelity). Where AutoCAD
+  stores the horizontal Left / Right justification itself (not in groups 11 / 70 /
+  52 / 53 / 1 / 42 -- a DIMJUST / group-280 override) is still unprobed:
+  SPEC-UNCERTAIN, deferred (it does not affect cador's entget faithfulness).
+- *DIMEDIT New FOO* -> group 1 = "FOO"; *New "W=<>"* -> group 1 = "W=<>" (the =<>=
+  kept LITERAL in group 1; substitution is display-only); *New ""* -> group 1 = "".
+  CONFIRMS cador's New behaviour exactly.
+- *DIMEDIT Rotate 45* -> group 53 = 0.7854 = pi/4 (radians). CONFIRMS cador.
+- *DIMEDIT Oblique 15* -> INCONCLUSIVE: the run read group 52 = 0 (the probe's
+  option/cancel order likely aborted the oblique before the angle applied). cador's
+  group-52 = radians contract is kept and still SPEC-UNCERTAIN; re-probe with a
+  dedicated Oblique-only script as part of the geometry batch.
+
+BricsCAD V26 (thalassa) cross-check deferred -- AutoCAD 2026/2022 is the behavioural
+template and the findings are standard-behaviour confirmations, not a divergence to
+resolve; a BricsCAD run can confirm no divergence later.
 
 ** Remaining
 

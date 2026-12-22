@@ -47,17 +47,22 @@
               " 53=" (tedit--g ed 53)))
     "(no-dim)"))
 
-;; author a horizontal DIMLINEAR, apply OPTS (a list for (command "_.DIMTEDIT" dim
-;; . OPTS)), read the dimension's row, erase everything, return the row.
-(defun tedit--author (opts / before dim row e nxt)
+;; author a horizontal DIMLINEAR, then run each DIMTEDIT invocation in EDITS (each a
+;; list of tokens after the selected dimension: (command "_.DIMTEDIT" dim . EDIT)),
+;; read the dimension's row, erase everything, return the row. A list of edits lets
+;; a case first place the text then run a second DIMTEDIT (e.g. Home).
+(defun tedit--author (edits / before dim row e nxt)
+  (command)                      ; cancel any command a previous case left half-open
   (setq before (entlast))
   (vl-catch-all-apply (function (lambda ()
     (command "_.DIMLINEAR" "0,0" "10,0" "5,3"))) '())
   (setq dim (entlast))
   (if (and dim (not (eq dim before)))
     (progn
-      (vl-catch-all-apply (function (lambda ()
-        (apply 'command (append (list "_.DIMTEDIT" dim) opts)))) '())
+      (foreach ed edits
+        (vl-catch-all-apply (function (lambda ()
+          (apply 'command (append (list "_.DIMTEDIT" dim) ed)))) '())
+        (command))              ; close DIMTEDIT if this edit left it waiting
       (setq row (tedit--row dim)))
     (setq row "(no-dim)"))
   (if before (setq e (entnext before)) (setq e (entnext)))
@@ -72,17 +77,17 @@
   (vl-catch-all-apply (function (lambda () (setvar "DIMZIN" 0))) '())
 
   (cad-probe-capture "dimtedit" "DIMTEDIT picked point (8,8) -> group 11 + flag"
-    (function (lambda () (tedit--author (list "8,8")))))
-  (cad-probe-capture "dimtedit" "DIMTEDIT Home -> centred default, flag cleared"
-    (function (lambda () (tedit--author (list "8,8" "_Home")))))
-  (cad-probe-capture "dimtedit" "DIMTEDIT Left -> left end of the dimension line"
-    (function (lambda () (tedit--author (list "_Left")))))
-  (cad-probe-capture "dimtedit" "DIMTEDIT Right -> right end of the dimension line"
-    (function (lambda () (tedit--author (list "_Right")))))
+    (function (lambda () (tedit--author (list (list "8,8"))))))
+  (cad-probe-capture "dimtedit" "DIMTEDIT point (8,8) then Home -> centred default, flag cleared"
+    (function (lambda () (tedit--author (list (list "8,8") (list "_Home"))))))
+  (cad-probe-capture "dimtedit" "DIMTEDIT Left -> group 11 moves to the left end?"
+    (function (lambda () (tedit--author (list (list "_Left"))))))
+  (cad-probe-capture "dimtedit" "DIMTEDIT Right -> group 11 moves to the right end?"
+    (function (lambda () (tedit--author (list (list "_Right"))))))
   (cad-probe-capture "dimtedit" "DIMTEDIT Center -> centred along the dimension line"
-    (function (lambda () (tedit--author (list "_Center")))))
+    (function (lambda () (tedit--author (list (list "_Center"))))))
   (cad-probe-capture "dimtedit" "DIMTEDIT Angle 45 -> which group / unit holds the text rotation"
-    (function (lambda () (tedit--author (list "_Angle" "45")))))
+    (function (lambda () (tedit--author (list (list "_Angle" "45"))))))
 
   (vl-catch-all-apply (function (lambda () (setvar "DIMZIN" dzin))) '())
   (princ))

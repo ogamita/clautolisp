@@ -3958,3 +3958,11 @@ Oblique (set the obliquing angle). Home / New / Rotate reuse DIMTEDIT's text bas
 Oblique records the angle on the dimension (group 52, the value =(cdr (assoc 52 ...))=
 reports); applying the angle to the drawn extension-line geometry is deferred to the
 later geometry-mutation commands (DIMJOGLINE / DIMBREAK).
+
+* clautolisp 2.5.182: DIMTEDIT text justification matches AutoCAD
+A vendor probe on AutoCAD 2022 corrected =DIMTEDIT= Left / Right / Center: these
+now keep the dimension's text anchor (DXF group 11) at the dimension centre and
+clear the user-placed-text flag, as AutoCAD does -- they no longer move the anchor
+to the dimension-line ends. The drawn text still shifts to the left / right end for
+Left / Right. A picked point and Angle are unchanged (both were already confirmed
+against the vendor).

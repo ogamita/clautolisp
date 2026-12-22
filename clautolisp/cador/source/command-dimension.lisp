@@ -1233,14 +1233,15 @@ entity's group 2; its text member is the sole MTEXT (see %dim-text-member)."
   "Move DIMENSION ENTITY's measurement text so its midpoint (group 11) is the 2D
 point NEWPOS, translating the MTEXT block member by the same delta so the drawn
 text follows. MANUAL sets the group-70 'text at a user-defined location' flag
-(bit 128, set by Left / Right / Center / a picked point); NIL (Home) clears it.
-ANGLE, when supplied, is the text rotation in RADIANS -- group 53 on the dimension,
-group 50 on the MTEXT member; 0 restores the default orientation."
-  ;;; SPEC-UNCERTAIN: the exact entget deltas of a vendor DIMTEDIT -- whether
-  ;;; group-70 bit 128 is the flag AutoCAD/BricsCAD set for user-placed text, and
-  ;;; whether the text rotation lands on group 53 (degrees or radians) -- are not
-  ;;; yet probe-confirmed. probe-dimtedit.lsp captures them; see
-  ;;; deferred-dim-star-mutation-commands.
+(bit 128) -- a picked point sets it; Left / Right / Center / Home clear it. ANGLE,
+when supplied, is the text rotation in RADIANS -- group 53 on the dimension, group
+50 on the MTEXT member; 0 restores the default orientation.
+
+;; Vendor: AutoCAD 2022 (probe-dimtedit,
+;; probe-results/autocad/ms-windows/20261221T235844Z): a picked point gives group
+;; 70 = 160 (32 + bit 128) and group 11 = the point; DIMTEDIT Angle sets group 53 to
+;; the rotation in RADIANS (45 deg -> 0.7854). Left / Right / Center keep group 11 at
+;; the dimension centre (x unchanged) and clear bit 128 -- see %cmd-dimtedit."
   (let* ((old (or (%dimension-defpoint entity 11) newpos))
          (delta (%v- newpos old))
          (member (%dimension-mtext-member host entity)))
@@ -1291,14 +1292,27 @@ the text on its side of the dimension line), defaulting to NRM."
         (%v* -1.0d0 nrm)
         nrm)))
 
+(defun %set-dimension-text-member-pos (host entity pos)
+  "Set DIMENSION ENTITY's MTEXT block member group 10 to the 2D point POS (absolute),
+leaving the entity's own groups (incl. the group-11 text midpoint) unchanged. Used to
+justify the DRAWN text to a dimension-line end while group 11 stays at the centre, as
+the vendor keeps it (AutoCAD 2022: DIMTEDIT Left / Right leave group 11 centred)."
+  (let ((m (%dimension-mtext-member host entity)))
+    (when m
+      (%entity-set-group m 10 (list (first pos) (second pos) 0.0d0)))))
+
 (defun %cmd-dimtedit (host tokens)
   "DIMTEDIT: select a dimension, then reposition / justify its measurement text --
-a new location point, or Left / Right / Center / Home / Angle. Left / Right place
-the text at the left / right end of the dimension line, Center at its midpoint,
-Home back to the default position (clearing the user-placed flag); these recompute
-along the dimension line and so apply to linear / aligned / rotated dimensions. A
-picked point places the text anywhere (any dimension type). Angle <degrees> rotates
-the text. The text keeps the side of the dimension line it is on."
+a new location point, or Left / Right / Center / Home / Angle. A picked point places
+the text anywhere (any dimension type) and marks it user-placed (group-70 bit 128).
+Left / Right / Center / Home reset the text to the centred default along the
+dimension line and clear the user-placed flag (linear / aligned / rotated); this
+matches the vendor entget, which keeps group 11 at the dimension centre for all four
+(AutoCAD 2022, probe-dimtedit). Left / Right additionally justify the DRAWN text (the
+MTEXT member) to the dimension-line end -- cador block fidelity; the vendor stores
+that horizontal justification outside the probed groups (a DIMJUST / group-280
+override: SPEC-UNCERTAIN, deferred). Angle <degrees> rotates the text (group 53,
+radians). The text keeps the side of the dimension line it is on."
   (multiple-value-bind (entity pick rest) (%take-pick host tokens)
     (declare (ignore pick))
     (unless (and entity (eq (entity-handle-kind entity) :dimension))
@@ -1317,25 +1331,24 @@ the text. The text keeps the side of the dimension line it is on."
                 host entity (or (%dimension-defpoint entity 11) (list 0.0d0 0.0d0))
                 :manual (logtest (or (%entity-group-value entity 70) 0) 128)
                 :angle (* a (/ pi 180))))))
-          ((%command-option-p tok "l" "left")
+          ((or (%command-option-p tok "l" "left") (%command-option-p tok "r" "right")
+               (%command-option-p tok "c" "center") (%command-option-p tok "h" "home"))
+           ;; Left / Right / Center / Home: group 11 -> centred default, user-placed
+           ;; bit cleared (matches the vendor, which keeps group 11 centred for all
+           ;; four). Left / Right then justify the DRAWN MTEXT member to the end.
            (multiple-value-bind (dl1 dl2 mid u nrm) (%linear-dim-line-geometry entity)
-             (declare (ignore dl2 u))
-             (when dl1
-               (%move-dimension-text
-                host entity (%v+ dl1 (%v* gap (%dim-text-side-normal entity nrm mid)))))))
-          ((%command-option-p tok "r" "right")
-           (multiple-value-bind (dl1 dl2 mid u nrm) (%linear-dim-line-geometry entity)
-             (declare (ignore dl1 u))
-             (when dl2
-               (%move-dimension-text
-                host entity (%v+ dl2 (%v* gap (%dim-text-side-normal entity nrm mid)))))))
-          ((or (%command-option-p tok "c" "center") (%command-option-p tok "h" "home"))
-           (multiple-value-bind (dl1 dl2 mid u nrm) (%linear-dim-line-geometry entity)
-             (declare (ignore dl1 dl2 u))
+             (declare (ignore u))
              (when mid
-               (%move-dimension-text
-                host entity (%v+ mid (%v* gap (%dim-text-side-normal entity nrm mid)))
-                :manual (not (%command-option-p tok "h" "home"))))))
+               (let* ((snorm (%dim-text-side-normal entity nrm mid))
+                      (centre (%v+ mid (%v* gap snorm))))
+                 (%move-dimension-text host entity centre :manual nil)
+                 ;; place the DRAWN member absolutely: ends for Left / Right, centre
+                 ;; for Center / Home (group 11 stays at CENTRE for all four).
+                 (%set-dimension-text-member-pos
+                  host entity
+                  (cond ((%command-option-p tok "l" "left") (%v+ dl1 (%v* gap snorm)))
+                        ((%command-option-p tok "r" "right") (%v+ dl2 (%v* gap snorm)))
+                        (t centre)))))))
           (t
            (let ((p (%command-token-point tok)))
              (when p (%move-dimension-text host entity (%xy p)))))))))

@@ -1004,13 +1004,15 @@ default value DEFAULT at the origin). Returns nothing useful."
 (test command-dimtedit-repositions-dimension-text
   ;; DIMTEDIT moves an existing dimension's measurement text. On a horizontal
   ;; DIMLINEAR between (0,0) and (10,0) with the dimension line at y=3 (cador stores
-  ;; group 10 = the midpoint (5,3); the text sits DIMGAP=0.09 above it), each option
-  ;; repositions the text (group 11) and the MTEXT block member by the same delta:
-  ;; a picked point places it there and sets the user-placed flag (group-70 bit
-  ;; 128); Home clears the flag and returns the text to the centred default; Left /
-  ;; Right put it at the ends of the dimension line; Angle sets the text rotation
-  ;; (group 53, radians). The exact vendor entget deltas (bit 128, group 53) are
-  ;; SPEC-UNCERTAIN pending probe-dimtedit; this pins cador's own contract.
+  ;; group 10 = the midpoint (5,3); the text sits DIMGAP=0.09 above it):
+  ;; a picked point places the text (group 11) there and sets the user-placed flag
+  ;; (group-70 bit 128); Home / Left / Right / Center all return group 11 to the
+  ;; centred default and clear the flag; Angle sets the text rotation (group 53,
+  ;; radians). Left / Right additionally justify the DRAWN MTEXT member to the ends
+  ;; of the dimension line while group 11 stays centred -- matching AutoCAD 2022
+  ;; (probe-results/autocad/ms-windows/20261221T235844Z: picked point -> 70=160,
+  ;; 11=the point; Left/Right/Center -> 70=32, 11 x stays centred; Angle -> 53 in
+  ;; radians).
   (flet ((pt~ (g x y)
            (and (consp g)
                 (< (abs (- (first g) x)) 1d-6) (< (abs (- (second g) y)) 1d-6))))
@@ -1019,6 +1021,12 @@ default value DEFAULT at the origin). Returns nothing useful."
       (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
       (let ((ename (clautolisp.autolisp-host:host-entlast mock)))
         (flet ((d () (clautolisp.autolisp-host:host-entget mock ename))
+               (mem10 ()
+                 (clautolisp.cador::%entity-group-value
+                  (clautolisp.cador::%dimension-mtext-member
+                   mock (clautolisp.cador::cador-find-entity-by-handle
+                         mock (clautolisp.autolisp-runtime:autolisp-ename-value ename)))
+                  10))
                (tedit (&rest opts)
                  (clautolisp.autolisp-host:host-command
                   mock (list* "._dimtedit" ename opts))))
@@ -1033,19 +1041,18 @@ default value DEFAULT at the origin). Returns nothing useful."
           (tedit "_home")
           (is (pt~ (%ct-group (d) 11) 5.0d0 (+ 3.0d0 gap)))
           (is (not (logtest (%ct-group (d) 70) 128)))
-          ;; Left / Right: the ends of the dimension line, same side as before
+          ;; Left / Right: group 11 stays centred + flag clear (vendor), but the
+          ;; DRAWN member moves to the dimension-line ends, same side as before
           (tedit "_left")
-          (is (pt~ (%ct-group (d) 11) 0.0d0 (+ 3.0d0 gap)))
+          (is (pt~ (%ct-group (d) 11) 5.0d0 (+ 3.0d0 gap)))
+          (is (not (logtest (%ct-group (d) 70) 128)))
+          (is (pt~ (mem10) 0.0d0 (+ 3.0d0 gap)))
           (tedit "_right")
-          (is (pt~ (%ct-group (d) 11) 10.0d0 (+ 3.0d0 gap)))
+          (is (pt~ (%ct-group (d) 11) 5.0d0 (+ 3.0d0 gap)))
+          (is (pt~ (mem10) 10.0d0 (+ 3.0d0 gap)))
           ;; Angle 45: text rotation on group 53 (radians)
           (tedit "_angle" "45")
-          (is (< (abs (- (%ct-group (d) 53) (/ pi 4))) 1d-9))
-          ;; the MTEXT block member exists and tracks the text
-          (let ((m (clautolisp.cador::%dimension-mtext-member
-                    mock (clautolisp.cador::cador-find-entity-by-handle
-                          mock (clautolisp.autolisp-runtime:autolisp-ename-value ename)))))
-            (is (not (null m)))))))))
+          (is (< (abs (- (%ct-group (d) 53) (/ pi 4))) 1d-9)))))))
 
 (test command-dimedit-edits-dimensions
   ;; DIMEDIT on a horizontal DIMLINEAR (measurement 10): New overrides the text --
