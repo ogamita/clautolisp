@@ -458,16 +458,9 @@ of the spline's second derivative."
 ;;; accepted; with none loaded, SHAPE makes nothing.
 
 (defun %find-shape-file (name)
-  (let ((candidates (if (search "." (file-namestring name))
-                        (list name)
-                        (list (concatenate 'string name ".shx") name))))
-    (loop for candidate in candidates
-          thereis (or (probe-file candidate)
-                      (loop for dir in (ignore-errors
-                                        (clautolisp.autolisp-runtime:autolisp-support-paths))
-                            thereis (probe-file (merge-pathnames
-                                                 candidate
-                                                 (uiop:ensure-directory-pathname dir))))))))
+  (%find-support-file (if (search "." (file-namestring name))
+                          (list name)
+                          (list (concatenate 'string name ".shx") name))))
 
 (defun %cmd-load (host tokens)
   (let ((name (first tokens)))

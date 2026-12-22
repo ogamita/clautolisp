@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.64 / alfe 2.6.64 /
-read-autolisp 2.6.64). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.65 / alfe 2.6.65 /
+read-autolisp 2.6.65). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -599,6 +599,13 @@ What OpenDCL sends to be done later is now done also when the input of clautolis
 a terminal.
 2.6.64: with CCL, ~dcl-BinFile-Open~ and ~dcl-Project-SaveAs~ no longer make the folder
 that is missing: they return ~nil~, as with SBCL.
+2.6.65: ~INSERT~ takes a drawing file (~PATH~, ~NAME=PATH~, ~NAME=~) and makes a block
+from it, as AutoCAD does: the layers, styles and blocks come with it, the scale is
+converted between the units of the two drawings, the attributes are made and take their
+answers. ~InsertBlock~ takes a file too. ~vla-AttachExternalReference~ is new, and so are
+~dcl-InsertBlock~ and ~dcl-AttachXref~. ~tblsearch~ shows a block read from a file as it
+shows the others. Blocks made by commands are written as records of the table
+~BLOCK_RECORD~ in a DXF file, no longer as ~BLOCK~.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

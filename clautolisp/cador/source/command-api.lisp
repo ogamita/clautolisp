@@ -828,17 +828,20 @@ across the line, erasing the originals when the source is deleted."
 ;;; INSERT — a block reference.
 
 (defun %cmd-insert (host tokens)
-  "INSERT / -INSERT: block name, insertion point, then optional X/Y/Z scale and
+  "INSERT / -INSERT: block name or drawing file, insertion point, then optional X/Y/Z scale and
 rotation numbers (RETURN-defaults skipped) -> an INSERT entity (group
-2/10/41/42/43/50, 66=0). Any attribute-value tokens (present when ATTREQ is on)
-are consumed so the driven sequence keeps flowing, but are not modelled as
-ATTRIB subentities in this slice — that needs the block's attdef tags, which
-the (command …) token stream does not carry (deferred, schms-call-inventory §9)."
+2/10/41/42/43/50), whose scales are converted from the units of the block to
+those of the drawing. A block with ATTDEFs gets its ATTRIBs, with one answer for
+each when ATTREQ is on. For another block, unknown perhaps, the tokens that look
+like attribute values are consumed so the driven sequence keeps flowing."
   (let ((name (%plain-string-token (first tokens))))
     (unless (and name (%command-name (first tokens))
                  (not (%command-option-p name "?")))
       (return-from %cmd-insert tokens))
     (pop tokens)
+    ;; a file: its block is there even if the insertion is cancelled
+    (setf name (%insert-command-block host name))
+    (unless name (return-from %cmd-insert '()))
     (let ((point (%command-token-point (first tokens))))
       (unless point (return-from %cmd-insert tokens))
       (pop tokens)
@@ -855,17 +858,36 @@ the (command …) token stream does not carry (deferred, schms-call-inventory §
                (rotation (next-number 0.0d0))
                (attreq (let ((c (ignore-errors (cador-sysvar host "ATTREQ"))))
                          (or (null c) (not (eql (sysvar-cell-value c) 0))))))
-          (%command-entity
-           host
-           (list (cons 0 "INSERT")
-                 (cons 100 "AcDbEntity") (cons 100 "AcDbBlockReference")
-                 (cons 8 (%current-layer-name host))
-                 (cons 2 name) (cons 10 (copy-list point))
-                 (cons 41 (coerce xscale 'double-float))
-                 (cons 42 (coerce yscale 'double-float))
-                 (cons 43 1.0d0)
-                 (cons 50 (* (coerce rotation 'double-float) (/ pi 180.0d0)))
-                 (cons 66 0)))
+          (let ((attdefs (%block-attdefs host name))
+                (factor (%insertion-factor host name)))
+            (when attdefs
+              ;; as many answers as questions: the constant attributes and the
+              ;; preset ones have none; an empty answer is the default value
+              (return-from %cmd-insert
+                (let ((texts (loop for attdef in attdefs
+                                   for flags = (or (%entity-group-value attdef 70) 0)
+                                   collect (and attreq
+                                                (not (logtest 8 flags))
+                                                (stringp (first tokens))
+                                                (not (%explicit-command-token-p
+                                                      (first tokens)))
+                                                (let ((answer (pop tokens)))
+                                                  (and (string/= answer "") answer))))))
+                  (%place-block host name point
+                                (* factor xscale) (* factor yscale) (* factor xscale)
+                                (* (coerce rotation 'double-float) (/ pi 180.0d0))
+                                :layer (%current-layer-name host) :texts texts)
+                  tokens)))
+            (%command-entity
+             host
+             (list (cons 0 "INSERT")
+                   (cons 100 "AcDbEntity") (cons 100 "AcDbBlockReference")
+                   (cons 8 (%current-layer-name host))
+                   (cons 2 name) (cons 10 (copy-list point))
+                   (cons 41 (* factor xscale)) (cons 42 (* factor yscale))
+                   (cons 43 factor)
+                   (cons 50 (* (coerce rotation 'double-float) (/ pi 180.0d0)))
+                   (cons 66 0))))
           ;; consume trailing attribute values (up to RETURN / the next command)
           (when attreq
             (loop

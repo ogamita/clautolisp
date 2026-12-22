@@ -112,8 +112,13 @@ another one is transparent where it is light grey, as an added one. Not measured
 dotted pair is written by a CAD (both orders are read), and a file written by OpenDCL.
 
 The general functions are done (2.6.63, `source/general-functions.lisp`,
-`opendcl_dialogs.cpp`), but `dcl-InsertBlock` and `dcl-AttachXref`: they need a drawing to be
-copied into another one, which the command INSERT cannot do either. Left:
+`opendcl_dialogs.cpp`), with `dcl-InsertBlock` and `dcl-AttachXref` in 2.6.65
+(`source/insertions.lisp`): a drawing is copied into another one by `insert-drawing`
+(`drawing/source/insertion.lisp`), also for INSERT and `vla-InsertBlock`
+(`cador/source/insert-file.lisp`), as measured on AutoCAD 2022
+(`probes/sunset/probe-insert-file.lsp`). Left there: the contents of an external reference are
+not loaded; the command XREF; BricsCAD, `vla-InsertBlock` and units that only one of the two
+drawings has are not measured. Left:
 `dcl-GetDwgMouseCoords` (opendcl-host-pickers); loading linetypes from the dialog; the
 root of `dcl-SelectFolder`; delayed calls while a message box is shown; a command that
 `dcl-SendString` leaves waiting for the user is run with what it has. OpenDCL also has functions

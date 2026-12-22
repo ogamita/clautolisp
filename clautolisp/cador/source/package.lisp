@@ -223,6 +223,11 @@
    #:cador-picksets
    #:cador-vla-objects
    #:cador-tables
+   ;; Blocks from drawing files (insert-file)
+   #:cador-find-drawing-file
+   #:cador-define-block-from-file
+   #:cador-define-external-reference
+   #:cador-insert-block
    #:cador-named-object-dictionary
    #:cador-sysvars
    #:cador-prompt-stream
