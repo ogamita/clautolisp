@@ -398,9 +398,12 @@ form itself, when the third string is missing or names no control."
 
 ;;; The conversation with the renderer
 
+(defvar *messages-suppressed-p* nil "What dcl-SuppressMessages has said.")
+
 (defun notice (control &rest arguments)
-  (format *standard-output* "~&; OpenDCL: ~?~%" control arguments)
-  (finish-output *standard-output*))
+  (unless *messages-suppressed-p*
+    (format *standard-output* "~&; OpenDCL: ~?~%" control arguments)
+    (finish-output *standard-output*)))
 
 (defun find-active-form (number)
   (find number *active-forms* :key #'form-number))
@@ -519,7 +522,33 @@ says nonsense. A request it refuses leaves it as it is."
 
 (defvar *later-calls* '()
   "The handlers to call once clautolisp waits for a command, with their arguments,
-the last one first.")
+the last one first. A Lisp symbol is a function of ours.")
+
+(defvar *delayed-calls* '()
+  "(TIME . NAME): the functions to call at TIME, in internal real time, the next one
+first.")
+
+(defun call-later (function &rest arguments)
+  (push (cons function arguments) *later-calls*))
+
+(defun call-after (milliseconds name)
+  "Call the function NAME in MILLISECONDS or a little later."
+  (setf *delayed-calls*
+        (merge 'list *delayed-calls*
+               (list (cons (+ (get-internal-real-time)
+                              (ceiling (* milliseconds internal-time-units-per-second)
+                                       1000))
+                           name))
+               #'< :key #'car)))
+
+(defun make-delayed-calls ()
+  "Call the functions whose time has come, not those that these delay."
+  (loop with now = (get-internal-real-time)
+        with due = (loop while (and *delayed-calls*
+                                    (<= (car (first *delayed-calls*)) now))
+                         collect (cdr (pop *delayed-calls*)))
+        while due
+        do (call-handler-function (pop due) '())))
 
 (defvar *answer-expected-p* nil
   "Whether the renderer waits for what the handler returns.")
@@ -561,14 +590,16 @@ form."
                              :test #'string-equal))))
     (cond ((null handler) nil)
           ((later-p control event)
-           (push (cons handler arguments) *later-calls*)
+           (apply #'call-later handler arguments)
            nil)
           (t (call-handler-function handler arguments)))))
 
 (defun make-later-calls ()
   "Call the handlers that wait, not those that these make wait."
   (loop for (handler . arguments) in (reverse (shiftf *later-calls* '()))
-        do (call-handler-function handler arguments)))
+        do (if (symbolp handler)
+               (apply handler arguments)
+               (call-handler-function handler arguments))))
 
 (defun handle-event (number id name arguments)
   (let* ((form (find-active-form number))
@@ -611,10 +642,12 @@ form."
   "Deal with what the renderer says until FORM, shown as NUMBER, is closed."
   (loop while (eql (form-number form) number)
         do (send-changes)
-           (let ((message (wire-next-message *channel*)))
-             (when (eq message :eof)
-               (wire-error :closed "it has ended."))
-             (handle-message message))))
+           (let ((message (wire-next-message *channel* :wait (null *delayed-calls*))))
+             (case message
+               (:eof (wire-error :closed "it has ended."))
+               ((nil) (sleep 1/50))
+               (t (handle-message message))))
+           (make-delayed-calls)))
 
 (defun opendcl-handle-pending-messages ()
   "Deal with what the renderer has said about the modeless forms, without
@@ -629,6 +662,7 @@ waiting for more."
              (handle-message message)))
   ;; even when the renderer has just been lost
   (make-later-calls)
+  (make-delayed-calls)
   (with-renderer-errors (when *channel* (send-changes))))
 
 (defun input-state (stream)
@@ -652,8 +686,9 @@ waiting for more."
 (defun opendcl-wait-for-input (stream)
   "Deal with the modeless forms until STREAM, where the user types, has something
 to read. Return :EOF at its end, another value otherwise; at once when no form is
-active."
-  (loop while (or *later-calls* (and *channel* *active-forms*))
+active and nothing is to be done later."
+  (when *later-calls* (opendcl-handle-pending-messages))
+  (loop while (or *later-calls* *delayed-calls* (and *channel* *active-forms*))
         do (let ((state (input-state stream)))
              (when state (return state)))
            (opendcl-handle-pending-messages)
@@ -977,6 +1012,14 @@ be."
     ("ImageComboBox-DeleteString" . "ImageComboBox-DeleteItem")
     ("ImageComboBox-GetTBText" . "ImageComboBox-GetEBText")
     ("TextBox-GetModify" . "TextBox-IsModified")
+    ("InvokeFunc" . "Invoke")
+    ("LoadProject" . "Project-Load")
+    ("Load_Dialog" . "Project-Load")
+    ("Unload_Dialog" . "Project-Unload")
+    ("GetLineType" . "SelectLineType")
+    ("GetLineWeight" . "SelectLineWeight")
+    ("BrowseFolder" . "SelectFolder")
+    ("MultiFileDialog" . "SelectFiles")
     ("CheckBin" . "BinFile-Check")
     ("CloseBin" . "BinFile-Close")
     ("OpenBin" . "BinFile-Open")

@@ -244,6 +244,7 @@ Every request gets exactly one answer.
 |-------------------------------------+------------+-------------------------------|
 | =:form-close FID STATUS=            | clautolisp | where the form was, =(X Y)=   |
 | =:call FID CID FUNCTION ARGUMENTS=  | clautolisp | what the function returns     |
+| =:ask FUNCTION ARGUMENTS=           | clautolisp | the same, for what is asked of the user or of the screen and not of a form |
 | =:event FID CID NAME ARGUMENTS=     | renderer   | what the handler returns      |
 | =:cell-items FID CID ROW COLUMN=    | renderer   | the choices of a cell of a grid, a list of =(TEXT VALUE)= |
 | =:pick KIND OPTIONS=                | renderer   | what the user picked in the drawing, =nil= for nothing |
@@ -279,6 +280,25 @@ with CID 0, is not a function of OpenDCL: the names of the fonts. The others,
 such as ListBox-AddString, act on the items or on what is selected: clautolisp works
 out the result and sends it with =:property-set=, once for all the calls since it
 last waited for the renderer.
+
+=:ask= needs no form. The answer to a dialog comes once the user has closed it; the
+renderer goes on with the other messages meanwhile. The functions are:
+
+- ="MessageBox"=, =(TITLE TEXT BUTTONS DEFAULT ICON HELP)=: BUTTONS are the numbers of the
+  buttons, as =dcl-MessageBox= returns them, DEFAULT the index of the one Enter
+  presses, ICON 0 none, 1 warning, 2 information, 3 question, 4 error. The answer is
+  the number of the button; 2, Cancel, or the only one, for Esc.
+- ="SelectFiles"=, =(FILTER TITLE START)=, FILTER as the property of this name: the
+  list of the files.
+- ="SelectFolder"=, =(TITLE START)=: the folder.
+- ="SelectItem"=, =(TITLE ITEMS INDEX)=, where each item is a list of texts, and INDEX the
+  one selected first, -1 for none: the index of the one chosen.
+- ="OpenURL"=, =(URL)=: whether a program could be opened for it.
+- ="GetScreenSize"= and ="GetMouseCoords"=: =(X Y)=. ="GetFocus"=: =(FID CID)=, or =nil=.
+- ="GetFreeSpace"=, =(PATH)=: the octets free on this disk.
+- ="GetColor"=, =(COLOUR)=, a number as in a property: red + 256 green + 65536 blue.
+
+An empty title is that of the renderer. What the user cancels is =nil=.
 
 =:event= is a request for the events whose handler returns something OpenDCL
 uses. There are six: CancelClose, SelChanging, DragnDropBegin,

@@ -1,6 +1,8 @@
 #include "opendcl_server.hpp"
+#include "opendcl_dialogs.hpp"
 
 #include <QApplication>
+#include <QPointer>
 
 #include <stdexcept>
 
@@ -193,6 +195,20 @@ void OpenDclServer::answer(long long id, const std::string& request,
             }
             reply(id, list({keyword("OK"), value}));
         }
+    } else if (request == "ASK" && items.size() == 5) {
+        const QString function = decodeText(items[3]);
+        if (function == "GetFocus") {
+            reply(id, list({keyword("OK"), focus()}));
+            return;
+        }
+        bool known = askScreen(function, items[4].asList(),
+                               [self = QPointer<OpenDclServer>(this), id](Sexp value) {
+            if (self) self->reply(id, list({keyword("OK"), std::move(value)}));
+        });
+        if (!known) {
+            refuse(id, "UNSUPPORTED",
+                   items[3].asString() + " is not possible here yet.");
+        }
     } else {
         refuse(id, "UNSUPPORTED", "This request is not known here.");
     }
@@ -205,6 +221,22 @@ void OpenDclServer::forget(long long fid) {
     // This can be the answer to something the window is doing.
     shown.window->hide();
     shown.window->deleteLater();
+}
+
+Sexp OpenDclServer::focus() const {
+    const QWidget* widget = QApplication::focusWidget();
+    const FormPane* pane = nullptr;
+    for (const Shown& shown : forms_) {
+        const QWidget* form = shown.window ? static_cast<QWidget*>(shown.window)
+                                           : shown.pane;
+        // a tab page is in the pane of its form
+        if (widget && (form == widget || form->isAncestorOf(widget)) &&
+            (!pane || pane->isAncestorOf(form))) {
+            pane = shown.pane;
+        }
+    }
+    if (!pane) return Sexp::makeNil();
+    return list({number(pane->fid()), number(pane->controlAround(widget))});
 }
 
 FormWindow* OpenDclServer::windowNamed(const QString& name) const {

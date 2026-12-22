@@ -24,6 +24,10 @@
                 #:autolisp-runtime-error
                 #:autolisp-runtime-error-message
                 #:current-evaluation-host
+                #:current-evaluation-context
+                #:dispatch-autolisp-command
+                #:read-runtime-from-string
+                #:autolisp-eval-progn
                 #:autolisp-current-directory)
   (:import-from #:clautolisp.autolisp-builtins-core
                 #:resolve-load-pathname

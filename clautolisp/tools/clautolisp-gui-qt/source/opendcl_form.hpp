@@ -132,6 +132,8 @@ public:
     void resizeNow(QSize size);
 
     QWidget* widgetNamed(const QString& name) const;
+    // The control WIDGET is, or is a part of; 0 when there is none.
+    long long controlAround(const QWidget* widget) const;
     const QVector<FormPane*>& pages() const { return pages_; }
 
     bool eventFilter(QObject* object, QEvent* event) override;

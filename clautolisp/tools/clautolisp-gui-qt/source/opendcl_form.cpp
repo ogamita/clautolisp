@@ -665,6 +665,16 @@ QWidget* FormPane::widgetNamed(const QString& name) const {
     return nullptr;
 }
 
+long long FormPane::controlAround(const QWidget* widget) const {
+    for (const auto& control : controls_) {
+        if (control->widget &&
+            (control->widget == widget || control->widget->isAncestorOf(widget))) {
+            return control->spec.id;
+        }
+    }
+    return 0;
+}
+
 // ---- FormPane: geometry -----------------------------------------------------
 
 Axis::SplitterPosition FormPane::splitterPosition(bool horizontal) const {

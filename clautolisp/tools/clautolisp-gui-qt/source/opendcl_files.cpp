@@ -109,12 +109,9 @@ void FileExplorer::showPart(const char* part, bool shown) {
     if (auto* widget = findChild<QWidget*>(part)) widget->setVisible(shown);
 }
 
-// FILTER is what the user sees and the patterns, in turn, with | between them;
-// ; separates the patterns.
-void FileExplorer::applyFilter(const QString& filter) {
+QStringList fileFilters(const QString& filter, QStringList* descriptions) {
     const QStringList parts = filter.split('|');
-    QStringList filters;
-    descriptions_.clear();
+    QStringList filters, shown;
     for (qsizetype i = 0; i + 1 < parts.size(); i += 2) {
         QStringList patterns;
         for (QString pattern : parts[i + 1].split(';', Qt::SkipEmptyParts)) {
@@ -123,14 +120,19 @@ void FileExplorer::applyFilter(const QString& filter) {
             patterns.append(pattern == "*.*" ? "*" : pattern);
         }
         if (patterns.isEmpty()) continue;
-        descriptions_.append(parts[i]);
+        shown.append(parts[i]);
         filters.append(parts[i] + " (" + patterns.join(' ') + ")");
     }
     if (filters.isEmpty()) {
-        descriptions_ = QStringList{tr("All files")};
-        filters = QStringList{tr("All files") + " (*)"};
+        shown = QStringList{QFileDialog::tr("All files")};
+        filters = QStringList{shown.first() + " (*)"};
     }
-    setNameFilters(filters);
+    if (descriptions) *descriptions = shown;
+    return filters;
+}
+
+void FileExplorer::applyFilter(const QString& filter) {
+    setNameFilters(fileFilters(filter, &descriptions_));
 }
 
 // Select the first type that NAME has.

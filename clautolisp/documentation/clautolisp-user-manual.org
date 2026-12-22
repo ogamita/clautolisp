@@ -2185,6 +2185,37 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
   path*, since clautolisp does not have them. Without them there are only ANSI31, ANSI37
   and SOLID. A pattern that is not found shows nothing, and clautolisp says so; the
   function returns ~T~ all the same, as OpenDCL does.
+- Messages :: ~dcl-MessageBox~, with all its buttons and icons; its language is ignored, and
+  its Help button does nothing. Without a program to show windows, the message is written
+  in the terminal, and the function returns 1 when there is only the button OK, ~nil~
+  otherwise. ~dcl-SuppressMessages~ is for the messages of OpenDCL (~; OpenDCL: ...~),
+  not for the errors of AutoLISP.
+- Questions :: ~dcl-SelectFiles~, ~dcl-SelectFolder~, ~dcl-SelectLineType~ and
+  ~dcl-SelectLineWeight~. When the user cancels they return ~nil~. The third argument of
+  ~dcl-SelectFolder~, the root, is only where the dialog begins when the second one is
+  missing, and the fourth one is ignored. ~dcl-SelectLineType~ has no button to load
+  other linetypes.
+- Later :: ~dcl-DelayedInvoke~ calls a function after some milliseconds: while a modal form
+  is shown, or once clautolisp waits for a line in the REPL, *not while a program runs or
+  a message box is shown*. ~dcl-SendString~ writes on the command line what clautolisp does
+  when it waits for the next line: expressions, and commands whose words are separated by
+  blanks or ends of line. As in a CAD, the last word needs a blank or an end of line
+  after it.
+- The screen :: ~dcl-GetScreenSize~, ~dcl-GetMouseCoords~, ~dcl-GetFocus~,
+  ~dcl-ForceDwgRedraw~, ~dcl-GetOLEColorValue~, ~dcl-GetBlockSize~, and
+  ~dcl-XPixelsToTwips~, ~dcl-YPixelsToTwips~, ~dcl-XTwipsToPixels~ and
+  ~dcl-YTwipsToPixels~, always with 96 pixels in an inch. ~dcl-GetDwgMouseCoords~ and
+  ~dcl-SetCmdBarFocus~ return ~nil~: clautolisp has no window for the drawing nor for
+  the command line.
+- The system :: ~dcl-NavigateToURL~ and ~dcl-ActivateEmail~ open the program the system has for
+  that. ~dcl-DirFiles~ gives the folders too, and ~dcl-GetHardDriveSize~ the *free* space:
+  this is what the code of OpenDCL does. ~dcl-RegisterActiveXCtrl~ returns ~nil~.
+- OpenDCL itself :: ~dcl-Invoke~, ~dcl-UpdateVarNames~, ~dcl-GetVersion~ and
+  ~dcl-GetVersionEx~, which give 10.1 and ~"10.1.2.3"~, the version these functions are
+  those of. clautolisp never looks for a new version: ~dcl-UpdateCheck~ returns ~nil~, and
+  ~dcl-SetAutoUpdateCheck~ ~T~ only when it is to be disabled.
+
+~dcl-InsertBlock~ and ~dcl-AttachXref~ do not exist yet.
 
 What is drawn in a picture box disappears when the box is painted again, unless
 ~dcl-PictureBox-StoreImage~ keeps it: draw in the handler of ~Paint~. While the box

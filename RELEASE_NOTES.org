@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.62 / alfe 2.6.62 /
-read-autolisp 2.6.62). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.63 / alfe 2.6.63 /
+read-autolisp 2.6.63). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -592,6 +592,11 @@ password of a project is checked.
 2.6.62: the functions of OpenDCL text boxes, binary files (~dcl-BinFile-...~) and image
 lists (~dcl-ImageList-...~). The property ~ImageList~ is now an image list instead of a
 number, and can be set. Old names of functions are there too, as ~dcl-OpenBin~.
+2.6.63: the general functions of OpenDCL: ~dcl-MessageBox~, ~dcl-SelectFiles~,
+~dcl-SelectFolder~, ~dcl-SelectLineType~, ~dcl-DelayedInvoke~, ~dcl-SendString~,
+~dcl-GetScreenSize~ and others. ~dcl-InsertBlock~ and ~dcl-AttachXref~ are still missing.
+What OpenDCL sends to be done later is now done also when the input of clautolisp is not
+a terminal.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

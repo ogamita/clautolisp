@@ -14,6 +14,11 @@ class QListView;
 
 namespace clautolisp {
 
+// The types of files in FILTER, as Qt wants them. FILTER is what the user sees and
+// the patterns, in turn, with | between them; ; separates the patterns. What the
+// user sees of each is added to DESCRIPTIONS.
+QStringList fileFilters(const QString& filter, QStringList* descriptions = nullptr);
+
 // The dialog of Qt for files, as a part of a form.
 class FileExplorer : public QFileDialog {
 public:

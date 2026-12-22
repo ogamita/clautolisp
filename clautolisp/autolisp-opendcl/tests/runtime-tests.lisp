@@ -100,6 +100,11 @@ when it is :NONE."
            (clautolisp.autolisp-opendcl::*channel* nil)
            (clautolisp.autolisp-opendcl::*renderer-end-function* nil)
            (clautolisp.autolisp-opendcl::*renderer-projects* '())
+           (clautolisp.autolisp-opendcl::*later-calls* '())
+           (clautolisp.autolisp-opendcl::*delayed-calls* '())
+           (clautolisp.autolisp-opendcl::*command-text* "")
+           (clautolisp.autolisp-opendcl::*command-values* '())
+           (clautolisp.autolisp-opendcl::*messages-suppressed-p* nil)
            (*opendcl-renderer-function*
              (unless (eq renderer-script :none)
                (lambda ()
