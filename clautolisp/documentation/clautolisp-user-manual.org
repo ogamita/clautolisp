@@ -1590,8 +1590,11 @@ provides that surface through the host backend:
   A DXF file has what AutoCAD needs to open it: the header variables of the
   format, a handle and an owner for each table and record, a ~BLOCK~ for each
   block record, and the objects of a new drawing (layouts, plot styles, ...).
-  System variables saved in the drawing that are not variables of the DXF
-  header, as ~MSLTSCALE~, are not in the file.
+  Of the system variables saved in the drawing, those that the DXF header
+  has not are where AutoCAD keeps them: some 80, as ~MSLTSCALE~, in the
+  dictionary ~AcDbVariableDictionary~, and those of the snap, the grid and the
+  view in the ~VPORT~ record ~*Active~. A few others, as ~ISOLINES~, are not in
+  the file, nor in AutoCAD's.
   *Startup files, per drawing.* After clautolisp's own init file, the
   product's startup files found on the support path run as the product runs
   them: under the AutoCAD dialects ~acad.lsp~ once and ~acaddoc.lsp~ for

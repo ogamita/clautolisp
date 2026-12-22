@@ -71,7 +71,9 @@ GETVAR answered nil there. Returns DRAWING."
                           (if fresh
                               (setf (sysvar-cell-value fresh) (sysvar-cell-value cell))
                               (setf (gethash name (cador-sysvars host)) cell)))))
-                    file-cells))
+                    file-cells)
+           (funcall 'cador-load-active-vport host)
+           (funcall '%load-dictionary-variables host drawing))
       (setf (cador-active-drawing host) active))
     (unless (eq shared (clautolisp.drawing:drawing-header-variables drawing))
       (maphash (lambda (name cell)
@@ -84,12 +86,14 @@ GETVAR answered nil there. Returns DRAWING."
     drawing))
 
 (defun %ensure-default-objects (host drawing)
-  "Give DRAWING, open in HOST but maybe not the active one, its root dictionary."
+  "Give DRAWING, open in HOST but maybe not the active one, its root dictionary, and that
+of its variables their values."
   (let ((active (cador-active-drawing host))
         (cell (%cador-extension-dictionary-cell host)))
     (unwind-protect
          (progn (setf (cador-active-drawing host) drawing)
-                (funcall '%ensure-root-dictionary host))
+                (funcall '%ensure-root-dictionary host)
+                (funcall '%store-dictionary-variables host drawing))
       (unless (eq active drawing)
         (setf (cador-active-drawing host) active)
         (setf (%cador-extension-dictionary-cell host) cell)))))

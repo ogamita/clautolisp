@@ -282,6 +282,27 @@ product does (see above)."
             (let ((old (vport-sysvar-pair host code name)))
               (when old (%store-vport-group record old))))))))
 
+(defun cador-load-active-vport (host)
+  "Give the viewport sysvars the values of the *Active record of a drawing that was read:
+a file has them nowhere else."
+  (let* ((record (%active-vport-record host))
+         (data (and record (symbol-table-record-data record))))
+    (loop for (name . code) in *vport-sysvars*
+          for pair = (find code data :key (lambda (p) (and (consp p) (car p))))
+          for cell = (and pair (ignore-errors (cador-sysvar host name)))
+          for old = (and cell (sysvar-cell-value cell))
+          for new = (cdr pair)
+          do (cond ((or (and (integerp old) (integerp new))
+                        (and (floatp old) (realp new)))
+                    (setf (sysvar-cell-value cell)
+                          (if (floatp old) (coerce new 'double-float) new)))
+                   ;; a point keeps the number of coordinates of the sysvar
+                   ((and (consp old) (consp new) (every #'realp new))
+                    (setf (sysvar-cell-value cell)
+                          (loop for nil in old
+                                for i from 0
+                                collect (coerce (or (nth i new) 0) 'double-float))))))))
+
 (defun cador-sync-active-vport (host)
   "Store every viewport sysvar's current value in the *Active record, as
 both products do when they save: the record's own groups become the
