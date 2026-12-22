@@ -148,11 +148,13 @@ Upgrade paths — most of these become real once the corresponding
 host surface lands. See `clautolisp/implementation-roadmap.org`
 phases 8-16 for the per-surface schedule.
 
-  * Entity DB family (8): VLE-ENTGET, VLE-ENTGET-M,
-    VLE-ENTGET-MASSOC, VLE-ENTMOD, VLE-ENTMOD-M,
-    VLE-ENAME-VALID, VLE-IS-CURVE, VLE-GETGEOMEXTENTS,
-    VLE-CURVE-GETPERIMETER. All real once MockHost extends to
-    serve entity-list queries.
+  * Entity DB family (8): the cador entity DB serves these now. Done:
+    VLE-ENTGET (measured on V27), VLE-GETGEOMEXTENTS (aliased to
+    VLE-GETBOUNDINGBOX), and -- 2.5.217, see the Resolved tail --
+    VLE-ENAME-VALID, VLE-IS-CURVE, VLE-CURVE-GETPERIMETER. Still
+    stubbed: VLE-ENTGET-M / VLE-ENTGET-MASSOC / VLE-ENTMOD /
+    VLE-ENTMOD-M (multi-entity entget and entity mutation -- the
+    entmod side is the entity-mutation-parity work, not a stub lift).
 
   * Dictionary family (3): VLE-DICTIONARY-LIST, VLE-DICTOBJNAME,
     VLE-DICTSEARCH. The named-object dictionary store landed in cador,
@@ -429,3 +431,38 @@ builtins-core 5434/0.
 Docs: autolisp-spec ~*** clautolisp~ note on VLE-SELECTIONSET->LIST (doc
 0.14.27); RELEASE_NOTES 2.5.216. STUB marker removed from the promoted
 function. Both version stamps -> 2.5.216.
+
+*** VLE-CURVE-GETPERIMETER / VLE-IS-CURVE / VLE-ENAME-VALID (clautolisp 2.5.217)
+
+Three entity-family stubs promoted together, all over the existing cador
+entity DB / curve model -- no host change.
+
+- VLE-CURVE-GETPERIMETER: a ~%def-curve-op~ returning
+  ~clautolisp.autolisp-host:curve-length~ of the entity's curve descriptor
+  -- the SAME accessor the ActiveX Length / Circumference property uses --
+  so a LINE (0,0)-(3,4) answers 5.0 and a CIRCLE r=2 answers 2*pi*2. nil for
+  a non-curve, which the spec's "NIL in case of an (unexpected) error"
+  admits. Fully pinned; no SPEC-UNCERTAIN.
+- VLE-IS-CURVE: ~(%curve entity)~ non-nil -> T, so T for the analytic curve
+  set (LINE, ARC, CIRCLE, LWPOLYLINE, POLYLINE), nil otherwise.
+  SPEC-UNCERTAIN: a vendor's curve-based predicate also answers T for
+  ELLIPSE / SPLINE etc.; clautolisp follows its own analytic model
+  (cador-curve-length-and-sampling) -- probe question in
+  deferred-spec-research.
+- VLE-ENAME-VALID: T when the argument is an ENAME naming a live entity
+  (host-entget non-nil), else nil; a non-ename is nil, not an error (it is
+  a validity check). SPEC-UNCERTAIN: the catalogue return is "Vendor-defined"
+  with no example, so the truthy token (T) is unverified -- probe question
+  in deferred-spec-research.
+
+All three stay BricsCAD-only (vendor-operator warning under non-owner
+dialects). Tests: cador entity-api-tests.lisp -- a 3-4-5 line perimeter (and
+a TEXT -> nil), is-curve T for a line / nil for text, ename-valid live -> T /
+non-ename -> nil / after host-entdel -> nil; all over a cador host bound as
+*default-runtime-host*. The three forms left the builtins-core
+stub-returns-nil list. cador 116140/0, builtins-core 5431/0.
+
+Docs: autolisp-spec ~*** clautolisp~ notes on all three (doc 0.14.28);
+RELEASE_NOTES 2.5.217; two SPEC-UNCERTAIN entries in deferred-spec-research.
+STUB markers removed (VLE-CURVE-GETPERIMETER clean; the other two carry
+SPEC-UNCERTAIN markers in their stead). Both version stamps -> 2.5.217.

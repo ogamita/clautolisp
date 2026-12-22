@@ -349,3 +349,35 @@ after each object kind, in what order relative to the placement, and how does th
 Rotated-angle prompt read? Until then the flow stays a case-3 divergence and the
 line Horizontal / Vertical / Rotated, arc Jogged, and Angle / Text overrides are
 deferred.
+
+* VLE-IS-CURVE -- the exact "curve-based" entity-type set (clautolisp 2.5.217)
+
+clautolisp's =(vle-is-curve ENT)= returns T for the curve types it models
+analytically (LINE, ARC, CIRCLE, LWPOLYLINE, POLYLINE) and nil otherwise,
+including for ELLIPSE and SPLINE (which it does not yet model --
+cador-curve-length-and-sampling). The spec pins only "LINE => T".
+
+Probe questions (BricsCAD V26, the owner; AutoCAD has no vle-*):
+- For each AcDbCurve subclass, does =(vle-is-curve (entlast))= return T?
+  Test at least: ELLIPSE, SPLINE, RAY, XLINE, LEADER, HELIX, 2D/3D POLYLINE,
+  and a couple of non-curves (TEXT, INSERT, HATCH) for the nil side.
+- Does it accept a VLA-object as well as an ENAME, and what does it return
+  for a deleted ename -- nil, or an error?
+
+Once known, either widen clautolisp's predicate to the full AcDbCurve set
+(decoupling it from analytic-curve support) or confirm the current set, and
+replace the SPEC-UNCERTAIN marker on =builtin-vle-is-curve= with a Vendor cite.
+
+* VLE-ENAME-VALID -- the truthy return token (clautolisp 2.5.217)
+
+clautolisp's =(vle-ename-valid E)= returns T for a live entity and nil
+otherwise (a non-ename argument is nil, not an error). The catalogue lists
+the return as "Vendor-defined" with no example.
+
+Probe questions (BricsCAD V26):
+- For a live entity, is the return literally T, or the ename, or an integer?
+- For a deleted ename, a nil, a non-ename (string / int), and a VLA-object:
+  nil, or an error? (clautolisp returns nil for all non-live inputs.)
+
+Once known, replace the SPEC-UNCERTAIN marker on =builtin-vle-ename-valid=
+with a Vendor cite.

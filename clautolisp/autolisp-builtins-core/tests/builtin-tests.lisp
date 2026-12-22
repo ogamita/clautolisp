@@ -5635,9 +5635,6 @@ code that wraps them in IF / WHEN keeps the falsy branch."
   (reset-autolisp-symbol-table)
   (dolist (form '("(vle-entmod nil)"
                   "(vle-tblsearch \"LAYER\" \"X\")"
-                  "(vle-is-curve 'foo)"
-                  "(vle-ename-valid 'foo)"
-                  "(vle-curve-getperimeter 'foo)"
                   "(vle-collection->list 'foo)"))
     (is (null (run-autolisp-string form :setup-fn #'install-core-into))
         "~A should return nil under the stub impl" form)))

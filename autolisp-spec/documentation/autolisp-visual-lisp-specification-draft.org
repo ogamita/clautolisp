@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.27
+#+VERSION: 0.14.28
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.27*.
+The current document version is *0.14.28*.
 
 Any modification of this document must increment its version number.
 
@@ -82896,6 +82896,15 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - [vle-ename-valid (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/OptimisedCodePatterns.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
+*** clautolisp
+clautolisp implementation status -- not part of the normative
+specification above. Implemented since clautolisp 2.5.217: answers T when
+the argument is an ENAME naming a live (non-deleted) entity, otherwise
+nil -- a non-ename argument is nil, not an error, since it is a validity
+check. SPEC-UNCERTAIN: the catalogue gives the return as "Vendor-defined"
+with no example, so the exact truthy token (clautolisp uses T) is
+unverified (deferred-spec-research).
+
 #+LATEX: \newpage
 
 ** Function Entry: VLE-FILE-ENCODING
@@ -85033,6 +85042,16 @@ returns 2.0 for a LINE with (0,0,0) -
 - [vle-curve-getperimeter (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlecurvegetperimeter.htm)
 - Status: documented (Phase 3 follow-up: body filled from the BricsCAD V26 per-symbol page on 2026-04-26).
 
+*** clautolisp
+clautolisp implementation status -- not part of the normative
+specification above. Implemented since clautolisp 2.5.217: returns the
+curve length (the same quantity the ActiveX Length / Circumference
+property reports), computed analytically for the supported curve types
+(LINE, ARC, CIRCLE, LWPOLYLINE, POLYLINE). A non-curve entity, or a curve
+type clautolisp does not yet model (ELLIPSE, SPLINE --
+cador-curve-length-and-sampling), yields nil, which the spec's
+"NIL in case of an (unexpected) error" admits.
+
 #+LATEX: \newpage
 
 ** Function Entry: VLE-DICTIONARY-LIST
@@ -86121,6 +86140,16 @@ AcDbXline
 *** Source Notes
 - [vle-is-curve (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vle-is-curve.htm)
 - Status: documented (Phase 3 follow-up: body filled from the BricsCAD V26 per-symbol page on 2026-04-26).
+
+*** clautolisp
+clautolisp implementation status -- not part of the normative
+specification above. Implemented since clautolisp 2.5.217: T when the
+entity is a curve clautolisp treats analytically (the vlax-curve-* set:
+LINE, ARC, CIRCLE, LWPOLYLINE, POLYLINE), else nil. SPEC-UNCERTAIN: a
+vendor's "curve-based" predicate also answers T for ELLIPSE, SPLINE and
+other AcDbCurve subclasses; clautolisp follows its own analytic curve
+model, so those read nil until it grows them
+(cador-curve-length-and-sampling, deferred-spec-research).
 
 #+LATEX: \newpage
 

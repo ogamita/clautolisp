@@ -514,3 +514,41 @@ synthesized owner and reactor groups back in; neither may be stored."
         (is (= 1 (count 330 stored))))
       (is (equal '(-1 0 5 102 330 102 330 100)
                  (mapcar #'car (subseq (host-entget mock x) 0 8)))))))
+
+;;; --- VLE-CURVE-GETPERIMETER / VLE-IS-CURVE / VLE-ENAME-VALID ----
+;;; (end-to-end over a cador host bound as the default runtime host)
+
+(test vle-curve-getperimeter-returns-the-curve-length
+  (let* ((mock (make-cador))
+         (clautolisp.autolisp-runtime:*default-runtime-host* mock)
+         (line (host-entmakex mock (make-line-data :start '(0.0d0 0.0d0 0.0d0)
+                                                   :end '(3.0d0 4.0d0 0.0d0)))))
+    ;; 3-4-5 right triangle -> length 5
+    (is (< (abs (- 5.0d0 (clautolisp.autolisp-builtins-core::builtin-vle-curve-getperimeter line)))
+           1d-9))
+    ;; a non-curve entity -> nil (the spec's nil-on-error)
+    (let ((txt (host-entmakex mock (list (cons 0 "TEXT") (cons 8 "0")
+                                         (cons 10 '(0.0d0 0.0d0 0.0d0))
+                                         (cons 40 1.0d0) (cons 1 "hi")))))
+      (is (null (clautolisp.autolisp-builtins-core::builtin-vle-curve-getperimeter txt))))))
+
+(test vle-is-curve-true-for-a-line-nil-for-text
+  (let* ((mock (make-cador))
+         (clautolisp.autolisp-runtime:*default-runtime-host* mock)
+         (line (host-entmakex mock (make-line-data)))
+         (txt  (host-entmakex mock (list (cons 0 "TEXT") (cons 8 "0")
+                                         (cons 10 '(0.0d0 0.0d0 0.0d0))
+                                         (cons 40 1.0d0) (cons 1 "hi")))))
+    (is (clautolisp.autolisp-runtime:autolisp-true-p (clautolisp.autolisp-builtins-core::builtin-vle-is-curve line)))
+    (is (null (clautolisp.autolisp-builtins-core::builtin-vle-is-curve txt)))))
+
+(test vle-ename-valid-tracks-entity-liveness
+  (let* ((mock (make-cador))
+         (clautolisp.autolisp-runtime:*default-runtime-host* mock)
+         (line (host-entmakex mock (make-line-data))))
+    (is (clautolisp.autolisp-runtime:autolisp-true-p (clautolisp.autolisp-builtins-core::builtin-vle-ename-valid line)))
+    ;; a non-ename argument is nil, not an error
+    (is (null (clautolisp.autolisp-builtins-core::builtin-vle-ename-valid (make-autolisp-string "nope"))))
+    ;; a deleted entity is no longer valid
+    (host-entdel mock line)
+    (is (null (clautolisp.autolisp-builtins-core::builtin-vle-ename-valid line)))))

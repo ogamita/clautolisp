@@ -12034,8 +12034,13 @@ into the argv list uiop:run-program wants."
 (defun builtin-vle-collection->list (col) (declare (ignore col)) nil)
 ;;; STUB: VLE-COMPILE-SHAPE — SHX shape compile; out of scope.
 (defun builtin-vle-compile-shape (&rest _) (declare (ignore _)) nil)
-;;; STUB: VLE-CURVE-GETPERIMETER — needs entity DB.
-(defun builtin-vle-curve-getperimeter (ename) (declare (ignore ename)) nil)
+;;; VLE-CURVE-GETPERIMETER (entity): the curve length (perimeter) of a curve
+;;; ENTITY (ENAME or VLA-object) -- the same quantity the ActiveX Length /
+;;; Circumference property reports (clautolisp.autolisp-host:curve-length) --
+;;; or nil for a non-curve, or a curve type clautolisp does not model
+;;; analytically. nil-on-error matches the spec's documented return.
+(%def-curve-op builtin-vle-curve-getperimeter (curve)
+  (clautolisp.autolisp-host:curve-length curve))
 (defun builtin-vle-dictionary-list (dict sub-dict as-names)
   "(vle-dictionary-list DICT SUBDICT ASNAMES) scans a dictionary and returns
 a list of its entries: the entry KEY strings when ASNAMES is non-nil,
@@ -12076,8 +12081,16 @@ inside DICT to scan instead of DICT itself. BricsCAD VLE Library Function
 (defun builtin-vle-edittextinplace (&rest _) (declare (ignore _)) nil)
 ;;; STUB: VLE-ENABLESERVERBUSY — Windows COM server-busy guard.
 (defun builtin-vle-enableserverbusy (flag) (declare (ignore flag)) nil)
-;;; STUB: VLE-ENAME-VALID — needs entity DB; with no entities, always nil.
-(defun builtin-vle-ename-valid (ename) (declare (ignore ename)) nil)
+;;; VLE-ENAME-VALID (ename): T when ENAME names a live entity, else nil.
+;;; A non-ename argument is nil, not an error -- it is a validity check.
+;;; SPEC-UNCERTAIN: the catalogue's return is "Vendor-defined" with no
+;;; example; clautolisp answers the validity predicate's natural T / nil
+;;; (the truthy token is unverified). deferred-spec-research.
+(defun builtin-vle-ename-valid (ename)
+  (if (and (typep ename 'clautolisp.autolisp-runtime:autolisp-ename)
+           (host-entget (current-evaluation-host) ename nil))
+      (autolisp-true)
+      nil))
 ;;; STUB: VLE-END-TRANSACTION — needs transaction manager.
 (defun builtin-vle-end-transaction () nil)
 ;;; VLE-ENTGET (code ename): the value of ENAME's first group CODE, i.e.
@@ -12117,8 +12130,15 @@ inside DICT to scan instead of DICT itself. BricsCAD VLE Library Function
 (defun builtin-vle-hidepromptmenu () nil)
 ;;; STUB: VLE-SHOWPROMPTMENU — interactive UI menu; no-op in headless.
 (defun builtin-vle-showpromptmenu (&rest _) (declare (ignore _)) nil)
-;;; STUB: VLE-IS-CURVE — entity predicate; needs entity DB.
-(defun builtin-vle-is-curve (ename) (declare (ignore ename)) nil)
+;;; VLE-IS-CURVE (entity): T when ENTITY (an ENAME or VLA-object) is a curve
+;;; clautolisp treats analytically -- the vlax-curve-* / curve-length set
+;;; (LINE, ARC, CIRCLE, LWPOLYLINE, POLYLINE) -- else nil.
+;;; SPEC-UNCERTAIN: a vendor's "curve-based" predicate also answers T for
+;;; ELLIPSE / SPLINE and other AcDbCurve types; clautolisp follows its own
+;;; analytic curve model, so those read nil until it grows them
+;;; (cador-curve-length-and-sampling.issue). deferred-spec-research.
+(defun builtin-vle-is-curve (entity)
+  (if (%curve entity "VLE-IS-CURVE") (autolisp-true) nil))
 ;;; STUB: VLE-LICENSELEVEL — BricsCAD license tier; static "PRO" placeholder.
 (defun builtin-vle-licenselevel () (make-autolisp-string "FULL"))
 ;;; STUB: VLE-LISPINSTALL — BricsCAD install path.
