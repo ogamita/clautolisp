@@ -136,9 +136,9 @@ folder when PATH does not begin with one."
             (t (push name kept))))
     (values (reverse kept) (if drive (format nil "~A\\" drive) "/"))))
 
-(defun show-folder (control path)
-  "Have CONTROL list the folders around PATH, and select it; nothing is selected
-when PATH is empty."
+(defun folder-list (path)
+  "The folders that lead to PATH, then those in it; second value: the index of
+PATH, or -1 when it is empty."
   (multiple-value-bind (names root) (folder-names path)
     (let ((folder root)
           (folders (list root))
@@ -151,15 +151,18 @@ when PATH is empty."
           (dolist (name names)
             (setf folder (inside folder name))
             (push folder folders)))
-        (let ((index (1- (length folders))))
-          (put-items control
-                     (append (reverse folders)
-                             (loop for name in (directory-names folder "*" -1)
-                                   unless (member name '("." "..")
-                                                  :test #'string=)
-                                     collect (inside folder name)))
-                     '())
-          (select-item control (if (string= path "") -1 index)))))))
+        (values (append (reverse folders)
+                        (loop for name in (directory-names folder "*" -1)
+                              unless (member name '("." "..") :test #'string=)
+                                collect (inside folder name)))
+                (if (string= path "") -1 (1- (length folders))))))))
+
+(defun show-folder (control path)
+  "Have CONTROL list the folders around PATH, and select it; nothing is selected
+when PATH is empty."
+  (multiple-value-bind (folders index) (folder-list path)
+    (put-items control folders '())
+    (select-item control index)))
 
 (define-opendcl-function "ComboBox-AddPath"
   (let ((control (take-combo-of-style :folders "folders"))

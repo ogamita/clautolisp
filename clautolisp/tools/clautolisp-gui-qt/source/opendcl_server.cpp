@@ -235,6 +235,14 @@ void OpenDclServer::ask(long long fid, long long cid, const QString& name,
                 number(cid), text(name), list(std::move(arguments))}));
 }
 
+void OpenDclServer::askItems(long long fid, long long cid, int row, int column,
+                             std::function<void(const Sexp&)> then) {
+    long long id = ++lastRequest_;
+    asked_.insert(id, std::move(then));
+    send_(list({keyword("REQUEST"), number(id), keyword("CELL-ITEMS"),
+                number(fid), number(cid), number(row), number(column)}));
+}
+
 void OpenDclServer::changed(long long fid, long long cid, const QString& name,
                             const Sexp& value) {
     if (!forms_.contains(fid)) return;

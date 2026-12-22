@@ -20,6 +20,7 @@ class QKeyEvent;
 class QLineEdit;
 class QMouseEvent;
 class QTabWidget;
+class QValidator;
 
 namespace clautolisp {
 
@@ -32,6 +33,9 @@ public:
     virtual void ask(long long fid, long long cid, const QString& name,
                      SexpList arguments,
                      std::function<void(const Sexp&)> then) = 0;
+    // Have what the user can choose from in a cell of a grid: ((TEXT VALUE)...).
+    virtual void askItems(long long fid, long long cid, int row, int column,
+                          std::function<void(const Sexp&)> then) = 0;
     virtual void changed(long long fid, long long cid, const QString& name,
                          const Sexp& value) = 0;
     // The user has closed the form; its window is to be deleted.
@@ -70,6 +74,10 @@ struct Axis {
 // Limit what the user can type in LINE to the TextLimit of SPEC. TEXT, which the
 // program puts there, can be longer.
 void limitText(QLineEdit* line, const OpenDclObject& spec, const QString& text);
+
+// What restricts the characters the user types: STYLE is that of the property
+// FilterStyle, from 1 to 6, or 9 for an amount and 10 for a percentage.
+QValidator* makeFilter(int style, QObject* parent);
 
 // What the handlers of the mouse get: the buttons that are down and the keys
 // Shift and Control, as Windows has them; and the number of BUTTON, 0 for another.
@@ -153,6 +161,10 @@ private:
     bool listViewEvent(Control& control, QObject* object, QEvent* event);
     Sexp callListView(Control& control, const QString& name,
                       const SexpList& arguments);
+    void makeGrid(Control& control);
+    void applyGrid(Control& control, const QString& key);
+    Sexp callGrid(Control& control, const QString& name,
+                  const SexpList& arguments);
     void makePictureControl(Control& control);
     void applyPicture(Control& control, const QString& key);
     QSize automaticSize(const Control& control) const;

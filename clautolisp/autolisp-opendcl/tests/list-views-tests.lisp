@@ -315,3 +315,15 @@ icons, are there."
 (RIGHT 2 1 T) (BEGIN 1 (0 2)) (\"new\" 1 \"new\" 70))")
                 (evaluate "(vl-prin1-to-string trace)"))))
    (list-views-project)))
+
+(test a-list-view-the-renderer-resized-has-its-new-width
+  (call-with-opendcl
+   '((:property-changed 1 2 "Width" 432) (:event 1 2 "Clicked" (0 0))
+     (:form-closed 1 2 (0 0)))
+   (lambda ()
+     (evaluate "(dcl-Project-Load project)
+                (defun c:Main/Table#OnClicked (row column /)
+                  (setq seen (dcl-Control-GetWidth Demo/Main/Table)))
+                (dcl-Form-Show Demo/Main)")
+     (is (equal 432 (evaluate "seen"))))
+   (list-views-project)))

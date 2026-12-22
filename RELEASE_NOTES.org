@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.47 / alfe 2.6.47 /
-read-autolisp 2.6.47). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.48 / alfe 2.6.48 /
+read-autolisp 2.6.48). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -560,6 +560,8 @@ fonts and folders are filled; =dcl-ComboBox-AddColor=, =-FindColor=,
 rectangles are shown; all the =dcl-PictureBox-...= and =dcl-ImageComboBox-...= functions.
 Controls placed from a splitter are now where they should be.
 2.6.47: OpenDCL list views are shown; all the =dcl-ListView-...= functions.
+2.6.48: OpenDCL grids are shown; all the =dcl-Grid-...= functions. The width of a list view
+that the user resizes with its form is no longer lost.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

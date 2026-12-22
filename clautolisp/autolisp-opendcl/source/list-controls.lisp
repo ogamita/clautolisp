@@ -16,16 +16,20 @@
 (defun control-value (control name)
   (cdr (assoc name (control-properties control) :test #'string-equal)))
 
-(defun put-value (control name value)
-  "Give the property NAME of CONTROL a VALUE, and have the renderer know it."
+(defun note-value (control name value)
+  "Give the property NAME of CONTROL a VALUE."
   (let ((property (assoc name (control-properties control)
                          :test #'string-equal)))
     (if property
         (setf (cdr property) value)
         (setf (control-properties control)
               (append (control-properties control) (list (cons name value)))))
-    (pushnew name (control-changed control) :test #'string=)
-    (changed-later control name)))
+    (pushnew name (control-changed control) :test #'string=)))
+
+(defun put-value (control name value)
+  "The same, and have the renderer know it."
+  (note-value control name value)
+  (changed-later control name))
 
 (defun items (control)
   (if (image-combo-p control)
