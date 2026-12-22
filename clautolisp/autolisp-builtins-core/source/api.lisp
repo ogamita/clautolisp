@@ -8157,6 +8157,7 @@ under another."
   "((navigator . sexp)
     (sedit-on-quit . ask)
     (navigation-history-max . 1000)
+    (stack-frames-max . 50)
     (break-on-caught . nil)
     (source-window-height . 24)
     (value-line-width . 72)

@@ -419,6 +419,30 @@ When aldb is selected and Emacs is not yet connected, aldo prints the
 =M-x aldb-connect= line to the terminal and waits — you may instead pick
 the TUI or ncurses there.
 
+** The ncurses stack window
+
+Each frame is a line showing the call, ~(NAME ARGUMENT ...)~, and the line of
+source it has reached. The arguments are printed short (3 elements, 2 levels)
+and are the parameters' /current/ values: one that the function has set shows
+its new value. Keys of the window:
+
+| Key                | Action                                                            |
+|--------------------+-------------------------------------------------------------------|
+| =Up= / =Down=      | the previous / next row, locals of the open frames included       |
+| =n= / =p=          | the next / previous frame                                         |
+| =M-n= / =M-p=      | the same, closing the frame you leave and opening the other       |
+| =<= / =>=          | the first / last row                                              |
+| =RET= or =t=       | open or close the frame: show its local variables                 |
+| =e=                | evaluate an expression in the frame                               |
+| =d=                | the same, its value printed in full on several lines              |
+| =i=                | inspect the value of the local under the cursor                   |
+| =v=                | go to the source window, which follows the frame                  |
+
+The debugger's other keys work there too (=c= continue, =a= abort, =s= step ...),
+except =n=: use =s= to step over. A deep recursion shows its first 50 frames
+(the ~stack-frames-max~ setting) and a last line such as =... 950 more frames of
+1000 (RET)=: =RET= on it shows the next ones.
+
 ** ncurses windows and interactor instances
 
 The four panes are only the ncurses debugger's /default/ layout. Every
@@ -572,6 +596,7 @@ The complete set of aldo settings, with their types:
 | ~directory-listing~              | =long= \vert{} =column= \vert{} =short=                           |
 | ~directory-window~               | integer — context lines around the selection                      |
 | ~navigation-history-max~         | integer (1000) — how many previous browse stacks the navigation history keeps; the oldest are dropped past this |
+| ~stack-frames-max~               | integer (50) — how many frames the ncurses stack window shows at first, and adds each time you ask for more |
 | ~sedit-on-quit~                  | =auto-save= \vert{} =do-not-save= \vert{} =ask=                   |
 | ~break-on-caught~                | boolean                                                           |
 | ~atom-poll-points~               | boolean (off) — give every evaluated atom (a variable reference or a literal) its own poll point, so the debugger can stop before =a= is read in =(+ a b)=; applies to functions instrumented from then on. Off by default because stepping then stops on every variable and the poll points renumber |
