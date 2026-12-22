@@ -114,10 +114,23 @@ Still deferred to the live cadgui pick loop (slice 5): *Staggered* (nesting trun
 headless on both vendors -- SPEC-UNCERTAIN until a GUI-vendor pass pins it) and *Edit*
 (the interactive add / remove of series points, confirmed interactive on both vendors).
 
-** Slice 4 -- DIM housekeeping options. TODO.
+** Slice 4 -- DIM placement overrides + housekeeping options. PARTIAL.
 
-aLign, Distribute (reuse DIMSPACE), Layer, Undo, Update, and the text-Position /
-Move options. Mostly thin wrappers over existing commands.
+DONE (clautolisp 2.5.196) -- the per-dimension placement overrides BricsCAD offers at
+its [Angle/Text] prompt, read in any order before the placement point and applied to
+the just-built dimension through the DIMEDIT New / Rotate machinery:
+- *Text* <string> -> %set-dimension-user-text (group 1; <> = the measured value).
+- *Angle* <degrees> -> %dimedit-rotate (group 53, radians).
+The three entity cases (:line / :circle / :arc) were unified behind one builder helper
+%dim-build-for-kind, which returns the DIMENSION so the override can be applied.
+Tests: command-dim-text-keyword-overrides-the-measurement-text,
+command-dim-angle-keyword-rotates-the-dimension-text.
+
+TODO (still headless-doable): the top-level housekeeping options aLign, Distribute
+(reuse DIMSPACE), Layer, Undo (erase the last session dimension via
+%erase-entity-and-run), Update. And the forced-orientation DIM overrides that need new
+builders: line Horizontal / Vertical / Rotated<angle>, arc Jogged (a multi-point
+flow). The text-Position / Move options overlap DIMTEDIT.
 
 ** Slice 5 -- live hover / preview (C++ shell + live --mdi pass). HANDOFF.
 
@@ -156,3 +169,8 @@ in probes/sources/ and recorded per the Dialect Divergence rules.
   headless engine work on this issue is now only slice 4 (DIM housekeeping options +
   the deferred DIM overrides: line Horizontal / Vertical / Rotated, arc Jogged,
   Angle / Text); everything else waits on the live --mdi shell.
+- UPDATE (2026-12-22, 2.5.196): slice 4 PARTIAL -- the DIM Text and Angle placement
+  overrides (BricsCAD [Angle/Text]) landed, applied through DIMEDIT New / Rotate; the
+  three entity cases unified behind %dim-build-for-kind. Still headless-doable on this
+  issue: the housekeeping options (aLign / Distribute / Layer / Undo / Update) and the
+  forced-orientation overrides (line Horizontal / Vertical / Rotated, arc Jogged).

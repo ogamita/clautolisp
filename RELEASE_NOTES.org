@@ -4029,6 +4029,13 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.196: DIM Text and Angle placement overrides
+DIM gains the two placement-prompt overrides BricsCAD offers ([Angle/Text]), read in
+any order before the placement point: Text <string> overrides the measurement text
+(<> stands for the measured value) and Angle <degrees> rotates the dimension text,
+both applied to the just-built dimension through the DIMEDIT New / Rotate machinery.
+The three entity cases were unified behind one builder helper in passing.
+
 * clautolisp 2.5.195: QDIM datumPoint and seTtings modifiers
 QDIM gains the two interactive-mode modifiers that drive from the command line:
 datumPoint <point> sets the ordinate datum, so an Ordinate series then measures each

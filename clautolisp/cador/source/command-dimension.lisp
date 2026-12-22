@@ -2182,6 +2182,22 @@ a point, else (values NIL TOKENS) leaving TOKENS untouched."
   (let ((p (%command-token-point (first tokens))))
     (if p (values (%xy p) (rest tokens)) (values nil tokens))))
 
+(defun %dim-build-for-kind (host entity kind type-override p3)
+  "Build the DIM dimension for ENTITY of KIND at placement P3, honouring the per-object
+TYPE-OVERRIDE keyword (NIL = the kind's inferred default). Each override routes to the
+GEOMETRY of the vendor-confirmed standalone builder: :aligned -> DIMALIGNED, :radius /
+:diameter -> DIMRADIUS / DIMDIAMETER, :arclength -> DIMARC. Returns the DIMENSION entity
+(for a following Text / Angle override), or NIL for an unsupported kind."
+  (case kind
+    (:line (multiple-value-bind (a b) (%line-ends entity)
+             (%build-linear-dimension host a b p3 (eq type-override :aligned))))
+    (:circle (%build-radial-dimension host entity p3 (not (eq type-override :radius))))
+    (:arc (case type-override
+            (:diameter  (%build-radial-dimension host entity p3 t))
+            (:arclength (%build-arc-dimension host entity p3))
+            (t          (%build-radial-dimension host entity p3 nil))))
+    (otherwise nil)))
+
 (defun %cmd-dim (host tokens)
   "DIM: the general interactive dimensioning command (AutoCAD 2016+ / BricsCAD). It
 reads an object pick or a point and INFERS the dimension type, looping until an
@@ -2216,11 +2232,13 @@ the command behaves identically headless and interactive.
 ;;; prompt -- it has no per-object Radius/Diameter/Aligned keywords. So this is a
 ;;; case-3 (symmetric) divergence in the FLOW; cador adopts a documented superset,
 ;;; routing each override to the GEOMETRY of the standalone DIMRADIUS / DIMDIAMETER /
-;;; DIMARC / DIMALIGNED builder, which IS vendor-confirmed. Not yet modelled: line
-;;; Horizontal / Vertical / Rotated<angle> (need a forced-orientation builder), arc
-;;; Jogged (a multi-point flow), the Angle/Text text overrides BricsCAD offers, and
-;;; the aLign / Distribute / Layer / Undo housekeeping options. A non line/arc/circle
-;;; object, or an unrecognised token, ends the command."
+;;; DIMARC / DIMALIGNED builder, which IS vendor-confirmed. The Text <string> and
+;;; Angle <deg> overrides BricsCAD offers at its placement prompt are read (in any
+;;; order) before the placement point and applied to the built dimension through the
+;;; DIMEDIT New / Rotate machinery. Not yet modelled: line Horizontal / Vertical /
+;;; Rotated<angle> (need a forced-orientation builder), arc Jogged (a multi-point
+;;; flow), and the aLign / Distribute / Layer / Undo housekeeping options. A non
+;;; line/arc/circle object, or an unrecognised token, ends the command."
   (loop
     (let ((token (first tokens)))
       (when (null token) (return))              ; Enter / Escape / exhausted
@@ -2238,45 +2256,46 @@ the command behaves identically headless and interactive.
            (cond
              (entity
               (setf tokens rest)
-              (case (entity-handle-kind entity)
-                (:line
-                 ;; default linear; Aligned overrides to an aligned dimension
-                 (multiple-value-bind (a b) (%line-ends entity)
-                   (let ((aligned (%command-option-p (first tokens) "al" "aligned")))
-                     (when aligned (pop tokens))
-                     (multiple-value-bind (p3 rest2) (%dim-read-point tokens)
-                       (if p3
-                           (progn (setf tokens rest2)
-                                  (%build-linear-dimension host a b p3 aligned))
-                           (return))))))
-                (:circle
-                 ;; default Diameter; Radius overrides
-                 (let ((radius (%command-option-p (first tokens) "r" "radius")))
-                   (when (%command-option-p (first tokens) "r" "radius" "d" "diameter")
-                     (pop tokens))
-                   (multiple-value-bind (p3 rest2) (%dim-read-point tokens)
-                     (if p3
-                         (progn (setf tokens rest2)
-                                (%build-radial-dimension host entity p3 (not radius)))
-                         (return)))))
-                (:arc
-                 ;; default Radius; Diameter / arc Length override (the geometry of each
-                 ;; is the standalone DIMRADIUS / DIMDIAMETER / DIMARC builder)
-                 (let ((mode (cond ((%command-option-p (first tokens) "d" "diameter") :diameter)
-                                   ((%command-option-p (first tokens) "l" "length" "arclength") :arclength)
-                                   (t :radius))))
-                   (when (%command-option-p (first tokens) "r" "radius" "d" "diameter"
-                                            "l" "length" "arclength")
-                     (pop tokens))
-                   (multiple-value-bind (p3 rest2) (%dim-read-point tokens)
-                     (if (null p3)
-                         (return)
-                         (progn (setf tokens rest2)
-                                (case mode
-                                  (:diameter  (%build-radial-dimension host entity p3 t))
-                                  (:arclength (%build-arc-dimension host entity p3))
-                                  (t          (%build-radial-dimension host entity p3 nil))))))))
-                (otherwise (return))))           ; unsupported object -> end
+              (let ((kind (entity-handle-kind entity))
+                    (type-override nil) (text nil) (angle nil) (stop nil))
+                ;; options between the pick and the placement, in any order: the
+                ;; per-object type keyword plus the Text / Angle overrides BricsCAD
+                ;; offers at its placement prompt ([Angle/Text]).
+                (loop
+                  (let ((tok (first tokens)))
+                    (cond
+                      ((null tok) (setf stop t) (return))         ; Enter -> end command
+                      ((%command-token-point tok) (return))        ; placement reached
+                      ((%command-option-p tok "t" "text")
+                       (pop tokens)
+                       (setf text (if (stringp (first tokens)) (pop tokens) "")))
+                      ((%command-option-p tok "an" "angle")
+                       (pop tokens)
+                       (let ((n (%command-token-number (first tokens))))
+                         (when n (pop tokens) (setf angle n))))
+                      ((and (member kind '(:circle :arc))
+                            (%command-option-p tok "r" "radius"))
+                       (pop tokens) (setf type-override :radius))
+                      ((and (member kind '(:circle :arc))
+                            (%command-option-p tok "d" "diameter"))
+                       (pop tokens) (setf type-override :diameter))
+                      ((and (eq kind :arc)
+                            (%command-option-p tok "l" "length" "arclength"))
+                       (pop tokens) (setf type-override :arclength))
+                      ((and (eq kind :line) (%command-option-p tok "al" "aligned"))
+                       (pop tokens) (setf type-override :aligned))
+                      (t (setf stop t) (return)))))        ; unknown token -> end command
+                (when stop (return))
+                (multiple-value-bind (p3 rest2) (%dim-read-point tokens)
+                  (if (null p3)
+                      (return)
+                      (progn
+                        (setf tokens rest2)
+                        (let ((dim (%dim-build-for-kind host entity kind type-override p3)))
+                          (unless dim (return))     ; unsupported object -> end
+                          (when text  (%set-dimension-user-text host dim text))
+                          (when angle (%dimedit-rotate host dim
+                                                       (* angle (/ pi 180.0d0))))))))))
              (pick
               ;; a bare point (no object there) -> first extension-line origin
               (setf tokens rest)

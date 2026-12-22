@@ -1541,6 +1541,28 @@ default value DEFAULT at the origin). Returns nothing useful."
       (is (= 1 (logand (%ct-group data 70) 7)))
       (is (< (abs (- 10.0d0 (%ct-group data 42))) 1d-6)))))
 
+(test command-dim-text-keyword-overrides-the-measurement-text
+  ;; DIM accepts a Text <string> override at its placement prompt (the BricsCAD
+  ;; [Angle/Text] option), applied through the DIMEDIT New machinery: circle (0,0) r5,
+  ;; pick (5,0), _Text "R<>mm", place (10,0) -> the dimension's user text (group 1) is
+  ;; the override string.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (clautolisp.autolisp-host:host-command mock '("._dim" "5,0" "_Text" "R<>mm" "10,0" ""))
+    (let ((data (%ct-last-data mock)))
+      (is (= 3 (logand (%ct-group data 70) 7)))        ; default Diameter
+      (is (string= "R<>mm" (autolisp-string-value (%ct-group data 1)))))))
+
+(test command-dim-angle-keyword-rotates-the-dimension-text
+  ;; DIM accepts an Angle <deg> override (the other BricsCAD placement option), applied
+  ;; through the DIMEDIT Rotate machinery: circle (0,0) r5, pick (5,0), _Angle 45,
+  ;; place (10,0) -> the text rotation (group 53, radians) is 45 degrees = pi/4.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (clautolisp.autolisp-host:host-command mock '("._dim" "5,0" "_Angle" "45" "10,0" ""))
+    (let ((data (%ct-last-data mock)))
+      (is (< (abs (- (/ pi 4.0d0) (%ct-group data 53))) 1d-6)))))
+
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate
   ;; dimension adds ordinate dimensions on the SAME datum axis. Base: an X-datum
