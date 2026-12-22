@@ -5,9 +5,10 @@
 // shown, or that the script waits for; CONTROL is a name too.
 //
 //   (:click FORM CONTROL)          press and release the mouse button on it
+//   (:click FORM CONTROL X Y)      the same at this point of it
 //   (:type FORM CONTROL "text")    select what it has and type over it
 //   (:key FORM :enter)             or :escape, :tab, :space, :left, :right, :up,
-//                                  :down: press it
+//                                  :down, :page-up, :page-down, :home, :end: press it
 //   (:tab FORM CONTROL INDEX)      choose a page of a tab strip
 //   (:select FORM CONTROL INDEX)   click on an item of a list box, or choose one of
 //                                  a combo box; with a fourth argument, t, press

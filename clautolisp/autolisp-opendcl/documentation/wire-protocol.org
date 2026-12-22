@@ -200,7 +200,8 @@ LoadPictureFile, which gets the full name of the file; for a list view,
 GetColumnWidth, CalcColumnWidth, HitPointTest, StartLabelEdit, CancelLabelEdit and
 Arrange; for a grid, GetColumnWidth, CalcColumnWidth, HitPointTest, StartCellEdit and
 CancelCellEdit; for a tree, GetFirstVisibleItem, GetVisibleCount, StartLabelEdit and
-CancelLabelEdit. ="Fonts"=,
+CancelLabelEdit; for a progress bar, Reset (the time it estimates begins now) and SetPos.
+="Fonts"=,
 with CID 0, is not a function of OpenDCL: the names of the fonts. The others,
 such as ListBox-AddString, act on the items or on what is selected: clautolisp works
 out the result and sends it with =:property-set=, once for all the calls since it

@@ -1,4 +1,4 @@
-(:opendcl-hello 1 (:modal :modeless :palette :control-bar :tab-page :label :text-button :frame :text-box :check-box :option-button :tab-strip :combo-box :list-box :list-view :grid :tree :image-combo-box :graphic-button :picture-box :splitter :rectangle))
+(:opendcl-hello 1 (:modal :modeless :palette :control-bar :tab-page :label :text-button :frame :text-box :check-box :option-button :tab-strip :combo-box :list-box :list-view :grid :tree :image-combo-box :graphic-button :picture-box :splitter :rectangle :slider :scroll-bar :spin-button :angle-slider :progress-bar :hyperlink))
 (:property-changed 1 2 "ColumnWidths" (90 50 110 90 79))
 (:event 1 2 "SetFocus" ())
 (:event 1 2 "Clicked" (0 0))
