@@ -194,7 +194,8 @@
   ;; as the programs for OpenDCL do: no control picks by itself
   (let ((*drawing-p* t))
     (call-with-user
-     '((:type "Main" "Name" "first") (:click "Main" "Go") (:click "Main" "Go"))
+     '((:type "Main" "Name" "first") (:click "Main" "Go")
+       (:next "Main") (:click "Main" "Go"))
      (lambda ()
        (setf (clautolisp.cador:cador-prompt-stream
               (clautolisp.autolisp-runtime:current-evaluation-host))

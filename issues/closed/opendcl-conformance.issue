@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: opendcl-conformance — scenario corpus, spec chapter, coverage tracker
-#+STATUS: PARTIAL
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: opendcl.plan
@@ -157,4 +157,10 @@ merge; before that the job says that there is no Qt and the 23 tests are skipped
 Measured in that image, with Qt 6.4: 1110 checks, none skipped. Two tests that depended on the speed of the
 machine were corrected.
 
-To do: item 3 (a chapter in autolisp-spec).
+Item 3 (2.6.70): an annex of the user manual, not a chapter of autolisp-spec, which is about
+AutoLISP: `clautolisp/documentation/clautolisp-opendcl-functions.org`, generated from the list
+of names (`make -C clautolisp opendcl-annex`, checked by the documentation job). It gives the names, not the arguments:
+they are in OpenDCL's reference. Events, controls and differences are in the user manual,
+the protocol in `autolisp-opendcl/documentation/wire-protocol.org`.
+
+Closed. Nothing was compared with OpenDCL in a CAD.

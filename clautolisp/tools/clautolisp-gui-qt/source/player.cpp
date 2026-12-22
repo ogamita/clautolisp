@@ -292,7 +292,7 @@ bool Player::perform(const SexpList& action) {
         "CLICK", "TYPE", "KEY", "TAB", "RESIZE", "CLOSE", "GRAB", "SELECT",
         "DROP", "DOUBLE-CLICK", "RIGHT-CLICK", "DRAG", "PIXELS",
         "CELL", "HEADER", "CHOOSE", "FILE-TYPE", "ITEM", "DAY", "ENTER", "LEAVE",
-        "MOVE", "DRAG-DROP", "DROP-ON", "ANSWER"};
+        "MOVE", "DRAG-DROP", "DROP-ON", "ANSWER", "NEXT"};
     const std::string& what = action[0].asKeyword();
     if (what == "QUIT") {
         QApplication::exit(0);
@@ -318,6 +318,7 @@ bool Player::perform(const SexpList& action) {
         }
         return false;
     }
+    if (what == "NEXT") return !met_.contains(window);
     // Nobody does anything in a form before it has the focus, which comes a little
     // after it appears; without a window manager it may never come.
     if (!met_.contains(window)) {

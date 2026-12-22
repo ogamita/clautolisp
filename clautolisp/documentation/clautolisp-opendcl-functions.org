@@ -1,0 +1,750 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: Annex: functions and properties of OpenDCL
+#+OPTIONS: toc:2
+
+/Generated from =clautolisp/autolisp-opendcl/documentation/opendcl-functions.sexp=. Do not
+edit this file: edit that one, and run =make -C clautolisp opendcl-annex=./
+
+The names that OpenDCL 10.1.2.3 defines or documents, and what clautolisp does with them.
+What the functions do, and where clautolisp differs, is in the section /OpenDCL projects/
+of the user manual; their arguments are in the reference of OpenDCL. *Nothing here was
+compared with OpenDCL running in a CAD.*
+
+The functions exist once the command ~OPENDCL~ has run. Each has two spellings, as
+~dcl-Form-Show~ and ~dcl_Form_Show~; only the first one is given here. As for all symbols,
+upper and lower case are the same.
+
+* Functions that are there
+
+** General functions
+
+- ~dcl-ActivateEmail~
+- ~dcl-AttachXref~, also ~dcl-LoadXref~
+- ~dcl-DelayedInvoke~
+- ~dcl-DirFiles~
+- ~dcl-ForceDwgRedraw~
+- ~dcl-GetBlockSize~
+- ~dcl-GetFocus~
+- ~dcl-GetHardDriveSize~
+- ~dcl-GetMouseCoords~
+- ~dcl-GetOLEColorValue~
+- ~dcl-GetProjects~
+- ~dcl-GetScreenSize~
+- ~dcl-GetVersion~
+- ~dcl-GetVersionEx~
+- ~dcl-hideerrormsgbox~
+- ~dcl-InsertBlock~, also ~dcl-Insert~
+- ~dcl-Invoke~, also ~dcl-InvokeFunc~
+- ~dcl-MessageBox~
+- ~dcl-NavigateToURL~
+- ~dcl-SelectFiles~, also ~dcl-MultiFileDialog~
+- ~dcl-SelectFolder~, also ~dcl-BrowseFolder~
+- ~dcl-SelectLineType~, also ~dcl-GetLineType~
+- ~dcl-SelectLineWeight~, also ~dcl-GetLineWeight~
+- ~dcl-SendString~
+- ~dcl-SetAutoUpdateCheck~
+- ~dcl-showerrormsgbox~
+- ~dcl-SuppressMessages~
+- ~dcl-UpdateVarNames~
+- ~dcl-XPixelsToTwips~
+- ~dcl-XTwipsToPixels~
+- ~dcl-YPixelsToTwips~
+- ~dcl-YTwipsToPixels~
+
+** Animation
+
+- ~dcl-Animation-Close~, also ~dcl-Animate-Close~
+- ~dcl-Animation-Load~, also ~dcl-Animate-Load~
+- ~dcl-Animation-Play~, also ~dcl-Animate-Play~
+- ~dcl-Animation-Seek~, also ~dcl-Animate-Seek~
+- ~dcl-Animation-Stop~, also ~dcl-Animate-Stop~
+
+** BinFile
+
+- ~dcl-BinFile-Check~, also ~dcl-CheckBin~
+- ~dcl-BinFile-Close~, also ~dcl-CloseBin~
+- ~dcl-BinFile-Open~, also ~dcl-OpenBin~
+- ~dcl-BinFile-Read~, also ~dcl-ReadBin~
+- ~dcl-BinFile-Write~, also ~dcl-WriteBin~
+
+** BlockList
+
+- ~dcl-BlockList-Arrange~
+- ~dcl-BlockList-GetCount~
+- ~dcl-BlockList-GetCurSel~
+- ~dcl-BlockList-GetFileName~
+- ~dcl-BlockList-GetItemText~
+- ~dcl-BlockList-GetSelCount~
+- ~dcl-BlockList-GetSelectedItems~
+- ~dcl-BlockList-GetSelectedNths~
+- ~dcl-BlockList-LoadDwg~
+- ~dcl-BlockList-Reset~
+- ~dcl-BlockList-SetCurSel~
+- ~dcl-BlockList-SortTextItems~
+
+** BlockView
+
+- ~dcl-BlockView-Clear~
+- ~dcl-BlockView-DisplayBlock~
+- ~dcl-BlockView-DisplayBlockToScale~
+- ~dcl-BlockView-DisplayDwg~, also ~dcl-BlockView-LoadDwg~
+- ~dcl-BlockView-DisplayDwgToScale~, also ~dcl-BlockView-LoadDwgToScale~
+- ~dcl-BlockView-DisplayPaperSpace~
+- ~dcl-BlockView-GetBlockList~
+- ~dcl-BlockView-GetDwgSize~
+- ~dcl-BlockView-PreLoadDwg~
+- ~dcl-BlockView-RefreshBlock~
+- ~dcl-BlockView-RemoveHighlight~
+- ~dcl-BlockView-SetHighlight~
+- ~dcl-BlockView-Zoom~
+
+** Calendar
+
+- ~dcl-Calendar-GetCurSel~, also ~dcl-Month-GetCurSel~
+- ~dcl-Calendar-GetMonthRangeEnd~, also ~dcl-Month-GetMonthRangeEnd~
+- ~dcl-Calendar-GetMonthRangeStart~, also ~dcl-Month-GetMonthRangeStart~
+- ~dcl-Calendar-GetRangeEnd~, also ~dcl-Month-GetRangeEnd~
+- ~dcl-Calendar-GetRangeStart~, also ~dcl-Month-GetRangeStart~
+- ~dcl-Calendar-GetSelRangeEnd~, also ~dcl-Month-GetSelRangeEnd~
+- ~dcl-Calendar-GetSelRangeStart~, also ~dcl-Month-GetSelRangeStart~
+- ~dcl-Calendar-GetToday~, also ~dcl-Month-GetToday~
+- ~dcl-Calendar-SetCurSel~, also ~dcl-Month-SetCurSel~
+- ~dcl-Calendar-SetRange~, also ~dcl-Month-SetRange~
+- ~dcl-Calendar-SetSelRange~, also ~dcl-Month-SetSelRange~
+
+** ComboBox
+
+- ~dcl-ComboBox-AddColor~
+- ~dcl-ComboBox-AddList~
+- ~dcl-ComboBox-AddPath~
+- ~dcl-ComboBox-AddString~
+- ~dcl-ComboBox-Clear~
+- ~dcl-ComboBox-ClearEdit~
+- ~dcl-ComboBox-DeleteItem~, also ~dcl-ComboBox-DeleteString~
+- ~dcl-ComboBox-Dir~
+- ~dcl-ComboBox-FindColor~
+- ~dcl-ComboBox-FindLineWeight~
+- ~dcl-ComboBox-FindString~
+- ~dcl-ComboBox-FindStringExact~
+- ~dcl-ComboBox-GetCount~
+- ~dcl-ComboBox-GetCurSel~
+- ~dcl-ComboBox-GetDir~
+- ~dcl-ComboBox-GetDroppedWidth~
+- ~dcl-ComboBox-GetEBText~, also ~dcl-ComboBox-GetTBText~
+- ~dcl-ComboBox-GetEditSel~
+- ~dcl-ComboBox-GetItemData~
+- ~dcl-ComboBox-GetLBText~
+- ~dcl-ComboBox-GetTopIndex~
+- ~dcl-ComboBox-InsertString~
+- ~dcl-ComboBox-SelectString~
+- ~dcl-ComboBox-SetCurSel~
+- ~dcl-ComboBox-SetDroppedWidth~
+- ~dcl-ComboBox-SetEditSel~
+- ~dcl-ComboBox-SetItemData~
+- ~dcl-ComboBox-SetTopIndex~
+
+** Control
+
+- ~dcl-Control-Dump~
+- ~dcl-Control-GetControlType~
+- ~dcl-Control-GetHWND~, also ~dcl-Form-GetHWND~
+- ~dcl-Control-GetName~
+- ~dcl-Control-GetPos~, also ~dcl-Control-GetCurPos~, ~dcl-Form-GetRectangle~
+- ~dcl-Control-GetProperties~
+- ~dcl-Control-GetProperty~
+- ~dcl-Control-Redraw~, also ~dcl-Control-ForceUpdateNow~
+- ~dcl-Control-SetFocus~, also ~dcl-Form-SetFocus~
+- ~dcl-Control-SetPos~, also ~dcl-Form-SetPos~
+- ~dcl-Control-SetProperty~
+- ~dcl-Control-ShowToolTip~
+- ~dcl-Control-ZOrder~, also ~dcl-Control-TabOrder~
+
+** DwgList
+
+- ~dcl-DwgList-DeleteItem~, also ~dcl-DwgList-DeleteString~
+- ~dcl-DwgList-Dir~
+- ~dcl-DwgList-GetAnchorIndex~
+- ~dcl-DwgList-GetCount~
+- ~dcl-DwgList-GetCurSel~
+- ~dcl-DwgList-GetDir~
+- ~dcl-DwgList-GetFileName~
+- ~dcl-DwgList-GetFocusIndex~
+- ~dcl-DwgList-GetSelCount~
+- ~dcl-DwgList-GetSelectedItems~
+- ~dcl-DwgList-GetSelectedNths~
+- ~dcl-DwgList-GetText~
+- ~dcl-DwgList-GetTopIndex~
+- ~dcl-DwgList-GetType~
+- ~dcl-DwgList-IsItemSelected~, also ~dcl-DwgList-GetSel~
+- ~dcl-DwgList-SelectItem~, also ~dcl-DwgList-SetSel~
+- ~dcl-DwgList-SelItemRange~
+- ~dcl-DwgList-SetAnchorIndex~
+- ~dcl-DwgList-SetCurSel~
+- ~dcl-DwgList-SetFocusIndex~
+- ~dcl-DwgList-SetTopIndex~
+
+** DwgPreview
+
+- ~dcl-DwgPreview-Clear~
+- ~dcl-DwgPreview-GetDwgName~
+- ~dcl-DwgPreview-LoadDwg~
+- ~dcl-DwgPreview-RemoveHighlight~
+- ~dcl-DwgPreview-SetHighlight~
+
+** FileExplorer
+
+- ~dcl-FileExplorer-GetFileExt~, also ~dcl-FileDlg-GetFileExt~
+- ~dcl-FileExplorer-GetFileName~, also ~dcl-FileDlg-GetFileName~
+- ~dcl-FileExplorer-GetFileNameList~, also ~dcl-FileDlg-GetFileNameList~
+- ~dcl-FileExplorer-GetFileTitle~, also ~dcl-FileDlg-GetFileTitle~
+- ~dcl-FileExplorer-GetFolderName~, also ~dcl-FileDlg-GetFolderName~
+- ~dcl-FileExplorer-GetFolderPath~, also ~dcl-FileDlg-GetFolderPath~
+- ~dcl-FileExplorer-GetPathName~, also ~dcl-FileDlg-GetPathName~
+- ~dcl-FileExplorer-GetSelCount~, also ~dcl-FileDlg-GetSelectionCount~
+- ~dcl-FileExplorer-SetOkButtonText~, also ~dcl-FileDlg-SetOkButtonText~
+
+** Form
+
+- ~dcl-Form-Center~
+- ~dcl-Form-Close~
+- ~dcl-Form-CloseAll~
+- ~dcl-Form-Dump~
+- ~dcl-Form-Enable~
+- ~dcl-Form-GetControlArea~
+- ~dcl-Form-GetControls~
+- ~dcl-Form-GetUUID~
+- ~dcl-Form-Hide~
+- ~dcl-Form-IsActive~
+- ~dcl-Form-IsEnabled~
+- ~dcl-Form-IsFloating~
+- ~dcl-Form-IsVisible~
+- ~dcl-Form-RecalcLayout~, also ~dcl-FlushGraphicButtons~
+- ~dcl-Form-Resize~
+- ~dcl-Form-SetMinMaxSizes~, also ~dcl-Form-SetDialogMinMaxSizes~
+- ~dcl-Form-Show~
+- ~dcl-Form-StartTimer~
+
+** Grid
+
+- ~dcl-Grid-AddColumns~
+- ~dcl-Grid-AddRow~
+- ~dcl-Grid-AddString~
+- ~dcl-Grid-CalcColumnWidth~, also ~dcl-Grid-CalcColWidth~
+- ~dcl-Grid-CancelCellEdit~, also ~dcl-Grid-CancelItemEdit~
+- ~dcl-Grid-Clear~
+- ~dcl-Grid-DeleteColumn~
+- ~dcl-Grid-DeleteRow~
+- ~dcl-Grid-FillList~
+- ~dcl-Grid-GetCellCheckState~, also ~dcl-Grid-GetItemCheck~
+- ~dcl-Grid-GetCellDropList~, also ~dcl-Grid-GetItemDropList~
+- ~dcl-Grid-GetCellImages~, also ~dcl-Grid-GetItemImage~
+- ~dcl-Grid-GetCellStyle~
+- ~dcl-Grid-GetCellText~, also ~dcl-Grid-GetItemText~
+- ~dcl-Grid-GetColumnCaption~
+- ~dcl-Grid-GetColumnCells~, also ~dcl-Grid-GetColItems~
+- ~dcl-Grid-GetColumnCount~, also ~dcl-Grid-GetColCount~
+- ~dcl-Grid-GetColumnImage~, also ~dcl-Grid-GetColImage~
+- ~dcl-Grid-GetColumnWidth~, also ~dcl-Grid-GetColWidth~
+- ~dcl-Grid-GetCurCell~, also ~dcl-Grid-GetCurSel~
+- ~dcl-Grid-GetRowCells~, also ~dcl-Grid-GetRowItems~
+- ~dcl-Grid-GetRowCount~
+- ~dcl-Grid-GetRowData~, also ~dcl-Grid-GetItemData~
+- ~dcl-Grid-HitPointTest~
+- ~dcl-Grid-InsertColumn~
+- ~dcl-Grid-InsertRow~
+- ~dcl-Grid-InsertString~
+- ~dcl-Grid-SetCellCheckState~, also ~dcl-Grid-SetItemCheck~
+- ~dcl-Grid-SetCellDropList~, also ~dcl-Grid-SetItemDropList~
+- ~dcl-Grid-SetCellImages~, also ~dcl-Grid-SetItemImage~
+- ~dcl-Grid-SetCellStyle~, also ~dcl-Grid-SetItemStyle~
+- ~dcl-Grid-SetCellText~, also ~dcl-Grid-SetItemText~
+- ~dcl-Grid-SetColumnCaption~
+- ~dcl-Grid-SetColumnImage~, also ~dcl-Grid-SetColImage~
+- ~dcl-Grid-SetColumnWidth~, also ~dcl-Grid-SetColWidth~
+- ~dcl-Grid-SetCurCell~, also ~dcl-Grid-SelCurCell~, ~dcl-Grid-SelCurRow~
+- ~dcl-Grid-SetRowData~, also ~dcl-Grid-SetItemData~
+- ~dcl-Grid-SortNumericCells~, also ~dcl-Grid-SortNumericItems~
+- ~dcl-Grid-SortTextCells~, also ~dcl-Grid-SortTextItems~
+- ~dcl-Grid-StartCellEdit~, also ~dcl-Grid-StartItemEdit~
+
+** Hatch
+
+- ~dcl-Hatch-Clear~
+- ~dcl-Hatch-SetPattern~
+
+** Html
+
+- ~dcl-Html-GetBusy~
+- ~dcl-Html-GetFullName~
+- ~dcl-Html-GetHtmlDocument~
+- ~dcl-Html-GetLocationName~
+- ~dcl-Html-GetLocationURL~
+- ~dcl-Html-GetOffline~
+- ~dcl-Html-GoBack~
+- ~dcl-Html-GoForward~
+- ~dcl-Html-GoHome~
+- ~dcl-Html-GoSearch~
+- ~dcl-Html-Navigate~
+- ~dcl-Html-Refresh~
+- ~dcl-Html-ReplaceText~
+- ~dcl-Html-SetOffline~
+- ~dcl-Html-Stop~
+- ~dcl-Html-UpdateHtmlCode~
+
+** ImageComboBox
+
+- ~dcl-ImageComboBox-AddString~
+- ~dcl-ImageComboBox-Clear~
+- ~dcl-ImageComboBox-ClearEdit~
+- ~dcl-ImageComboBox-DeleteItem~, also ~dcl-ImageComboBox-DeleteString~
+- ~dcl-ImageComboBox-FindString~
+- ~dcl-ImageComboBox-FindStringExact~
+- ~dcl-ImageComboBox-GetCount~
+- ~dcl-ImageComboBox-GetCurSel~
+- ~dcl-ImageComboBox-GetDroppedWidth~
+- ~dcl-ImageComboBox-GetEBText~, also ~dcl-ImageComboBox-GetTBText~
+- ~dcl-ImageComboBox-GetEditSel~
+- ~dcl-ImageComboBox-GetItem~
+- ~dcl-ImageComboBox-GetItemData~
+- ~dcl-ImageComboBox-GetLBText~
+- ~dcl-ImageComboBox-GetTopIndex~
+- ~dcl-ImageComboBox-SelectString~
+- ~dcl-ImageComboBox-SetCurSel~
+- ~dcl-ImageComboBox-SetDroppedWidth~
+- ~dcl-ImageComboBox-SetEditSel~
+- ~dcl-ImageComboBox-SetItem~
+- ~dcl-ImageComboBox-SetItemData~
+- ~dcl-ImageComboBox-SetTopIndex~
+
+** ImageList
+
+- ~dcl-ImageList-GetCount~
+- ~dcl-ImageList-GetSize~
+- ~dcl-ImageList-SetAt~
+
+** ListBox
+
+- ~dcl-ListBox-AddList~
+- ~dcl-ListBox-AddString~
+- ~dcl-ListBox-Clear~
+- ~dcl-ListBox-DeleteItem~, also ~dcl-ListBox-DeleteString~
+- ~dcl-ListBox-Dir~
+- ~dcl-ListBox-FindString~
+- ~dcl-ListBox-FindStringExact~
+- ~dcl-ListBox-GetAnchorIndex~
+- ~dcl-ListBox-GetCount~
+- ~dcl-ListBox-GetCurSel~
+- ~dcl-ListBox-GetFocusIndex~
+- ~dcl-ListBox-GetItemData~
+- ~dcl-ListBox-GetItemText~, also ~dcl-ListBox-GetText~
+- ~dcl-ListBox-GetSelCount~
+- ~dcl-ListBox-GetSelectedItems~
+- ~dcl-ListBox-GetSelectedNths~
+- ~dcl-ListBox-GetTopIndex~
+- ~dcl-ListBox-HitPointTest~
+- ~dcl-ListBox-InsertString~
+- ~dcl-ListBox-IsItemSelected~, also ~dcl-ListBox-GetSel~
+- ~dcl-ListBox-SelectItem~, also ~dcl-ListBox-SetSel~
+- ~dcl-ListBox-SelectString~
+- ~dcl-ListBox-SelItemRange~
+- ~dcl-ListBox-SetAnchorIndex~
+- ~dcl-ListBox-SetCurSel~
+- ~dcl-ListBox-SetFocusIndex~
+- ~dcl-ListBox-SetItemData~
+- ~dcl-ListBox-SetTopIndex~
+
+** ListView
+
+- ~dcl-ListView-AddColumns~
+- ~dcl-ListView-AddItem~
+- ~dcl-ListView-AddString~
+- ~dcl-ListView-Arrange~
+- ~dcl-ListView-CalcColumnWidth~, also ~dcl-ListView-CalcColWidth~
+- ~dcl-ListView-CancelLabelEdit~
+- ~dcl-ListView-Clear~
+- ~dcl-ListView-DeleteColumn~
+- ~dcl-ListView-DeleteColumns~
+- ~dcl-ListView-DeleteItem~
+- ~dcl-ListView-DeleteItems~
+- ~dcl-ListView-FillList~
+- ~dcl-ListView-GetColumnCount~
+- ~dcl-ListView-GetColumnImage~
+- ~dcl-ListView-GetColumnItems~
+- ~dcl-ListView-GetColumnWidth~, also ~dcl-ListView-GetColWidth~
+- ~dcl-ListView-GetCount~, also ~dcl-ListView-CountItems~
+- ~dcl-ListView-GetCurSel~
+- ~dcl-ListView-GetItemData~
+- ~dcl-ListView-GetItemImage~
+- ~dcl-ListView-GetItemText~
+- ~dcl-ListView-GetRowItems~
+- ~dcl-ListView-GetSelCount~
+- ~dcl-ListView-GetSelectedItems~
+- ~dcl-ListView-GetSelectedNths~
+- ~dcl-ListView-HitPointTest~
+- ~dcl-ListView-InsertItem~
+- ~dcl-ListView-SetColumnImage~
+- ~dcl-ListView-SetColumnWidth~, also ~dcl-ListView-SetColWidth~
+- ~dcl-ListView-SetCurSel~
+- ~dcl-ListView-SetItemData~
+- ~dcl-ListView-SetItemImage~
+- ~dcl-ListView-SetItemText~
+- ~dcl-ListView-SortNumericItems~
+- ~dcl-ListView-SortTextItems~
+- ~dcl-ListView-StartLabelEdit~
+
+** OptionList
+
+- ~dcl-OptionList-AddButton~, also ~dcl-OptionList-AddList~, ~dcl-OptionList-AddString~
+- ~dcl-OptionList-Clear~
+- ~dcl-OptionList-DeleteButton~, also ~dcl-OptionList-DeleteString~
+- ~dcl-OptionList-GetButtonCaption~, also ~dcl-OptionList-GetText~
+- ~dcl-OptionList-GetCount~
+- ~dcl-OptionList-GetCurSel~
+- ~dcl-OptionList-GetTopIndex~
+- ~dcl-OptionList-InsertButton~, also ~dcl-OptionList-InsertString~
+- ~dcl-OptionList-SetButtonEnabled~, also ~dcl-OptionList-SetEnabled~
+- ~dcl-OptionList-SetButtonTooltip~, also ~dcl-OptionList-SetTttTitle~
+- ~dcl-OptionList-SetCurSel~
+- ~dcl-OptionList-SetTopIndex~
+
+** PictureBox
+
+- ~dcl-PictureBox-Clear~
+- ~dcl-PictureBox-DrawArc~
+- ~dcl-PictureBox-DrawCircle~
+- ~dcl-PictureBox-DrawEdge~
+- ~dcl-PictureBox-DrawFocusRect~
+- ~dcl-PictureBox-DrawHatchRect~
+- ~dcl-PictureBox-DrawLine~
+- ~dcl-PictureBox-DrawPoint~
+- ~dcl-PictureBox-DrawRect~
+- ~dcl-PictureBox-DrawSolidRect~, also ~dcl-PictureBox-DrawFillRect~
+- ~dcl-PictureBox-DrawText~
+- ~dcl-PictureBox-DrawWrappedText~
+- ~dcl-PictureBox-GetTextExtent~
+- ~dcl-PictureBox-LoadPictureFile~
+- ~dcl-PictureBox-PaintPicture~
+- ~dcl-PictureBox-Refresh~
+- ~dcl-PictureBox-StoreImage~
+
+** ProgressBar
+
+- ~dcl-ProgressBar-Reset~
+- ~dcl-ProgressBar-SetPos~
+
+** Project
+
+- ~dcl-Project-Dump~
+- ~dcl-Project-Export~
+- ~dcl-Project-ExportPicture~
+- ~dcl-Project-GetForms~
+- ~dcl-Project-GetPictures~
+- ~dcl-Project-GetPictureSize~, also ~dcl-GetPictureSize~
+- ~dcl-Project-Import~
+- ~dcl-Project-Load~, also ~dcl-Load_Dialog~, ~dcl-LoadProject~
+- ~dcl-Project-SaveAs~
+- ~dcl-Project-SetPicture~
+- ~dcl-Project-Unload~, also ~dcl-Unload_Dialog~
+
+** SlideView
+
+- ~dcl-SlideView-Clear~
+- ~dcl-SlideView-EndImage~
+- ~dcl-SlideView-FillImage~
+- ~dcl-SlideView-Load~
+- ~dcl-SlideView-RemoveHighlight~
+- ~dcl-SlideView-SetHighlight~
+- ~dcl-SlideView-SlideImage~
+- ~dcl-SlideView-VectorImage~
+
+** TabStrip
+
+- ~dcl-TabStrip-GetControlArea~, also ~dcl-Tab-GetControlArea~
+- ~dcl-TabStrip-GetCurSel~, also ~dcl-Tab-GetCurSel~
+- ~dcl-TabStrip-GetRowCount~, also ~dcl-Tab-GetRowCount~
+- ~dcl-TabStrip-HideTab~, also ~dcl-Tab-HideTab~
+- ~dcl-TabStrip-SetCurSel~, also ~dcl-Tab-SetCurSel~
+- ~dcl-TabStrip-SetTabCaption~, also ~dcl-Tab-SetTabText~
+- ~dcl-TabStrip-ShowTab~, also ~dcl-Tab-ShowTab~
+
+** TextBox
+
+- ~dcl-TextBox-GetFilter~
+- ~dcl-TextBox-GetFirstVisibleLine~
+- ~dcl-TextBox-GetLine~
+- ~dcl-TextBox-GetLineCount~
+- ~dcl-TextBox-GetLineLength~
+- ~dcl-TextBox-GetSel~
+- ~dcl-TextBox-IsModified~, also ~dcl-TextBox-GetModify~
+- ~dcl-TextBox-LineScroll~
+- ~dcl-TextBox-ReplaceSel~
+- ~dcl-TextBox-SetFilter~
+- ~dcl-TextBox-SetSel~
+- ~dcl-TextBox-SetTabStops~
+- ~dcl-TextBox-Undo~
+
+** Tree
+
+- ~dcl-Tree-AddChild~
+- ~dcl-Tree-AddParent~
+- ~dcl-Tree-AddSibling~, also ~dcl-Tree-InsertAfter~
+- ~dcl-Tree-CancelLabelEdit~, also ~dcl-Tree-CancelEditLabel~
+- ~dcl-Tree-Clear~
+- ~dcl-Tree-DeleteItem~
+- ~dcl-Tree-EnsureVisible~
+- ~dcl-Tree-ExpandItem~
+- ~dcl-Tree-GetCount~, also ~dcl-Tree-CountItems~
+- ~dcl-Tree-GetExpandedImage~
+- ~dcl-Tree-GetFirstChildItem~
+- ~dcl-Tree-GetFirstVisibleItem~
+- ~dcl-Tree-GetItem~
+- ~dcl-Tree-GetItemData~
+- ~dcl-Tree-GetItemHandle~
+- ~dcl-Tree-GetItemImages~
+- ~dcl-Tree-GetItemKey~
+- ~dcl-Tree-GetItemLabel~, also ~dcl-Tree-GetItemText~
+- ~dcl-Tree-GetNextSiblingItem~
+- ~dcl-Tree-GetNextVisibleItem~
+- ~dcl-Tree-GetParentItem~, also ~dcl-Tree-GetParent~
+- ~dcl-Tree-GetPrevSiblingItem~
+- ~dcl-Tree-GetPrevVisibleItem~
+- ~dcl-Tree-GetRootItem~
+- ~dcl-Tree-GetSelectedItem~
+- ~dcl-Tree-GetVisibleCount~
+- ~dcl-Tree-IsItemExpanded~
+- ~dcl-Tree-ItemHasChildren~
+- ~dcl-Tree-SelectItem~
+- ~dcl-Tree-SelectSetFirstVisible~
+- ~dcl-Tree-SetExpandedImage~
+- ~dcl-Tree-SetItemData~
+- ~dcl-Tree-SetItemImages~
+- ~dcl-Tree-SetItemLabel~, also ~dcl-Tree-SetItemText~
+- ~dcl-Tree-SortChildren~
+- ~dcl-Tree-StartLabelEdit~, also ~dcl-Tree-EditLabel~
+
+* Functions that always return ~nil~
+
+What they are about is not in clautolisp: options tabs, a window for the
+drawing or the command line, the registration of ActiveX controls, the search for a new
+version.
+
+- ~dcl-Form-IsApplyEnabled~, also ~dcl-ConfigTab-IsApplyEnabled~
+- ~dcl-Form-SetApplyEnabled~, also ~dcl-ConfigTab-SetApplyEnabled~
+- ~dcl-GetDwgMouseCoords~
+- ~dcl-SetCmdBarFocus~
+- ~dcl-RegisterActiveXCtrl~
+- ~dcl-UpdateCheck~
+
+* Functions that are not there
+
+Those of ActiveX controls and OLE pictures, which exist only on Windows:
+
+- ~dcl-AxControl-DoMethod~
+- ~dcl-AxControl-Get~
+- ~dcl-AxControl-GetAxObject~
+- ~dcl-AxControl-GetOleObject~
+- ~dcl-AxControl-GetProperty~
+- ~dcl-AxControl-Invoke~
+- ~dcl-AxControl-Put~
+- ~dcl-AxControl-SetProperty~
+- ~dcl-AxObject-Close~
+- ~dcl-AxObject-DoMethod~
+- ~dcl-AxObject-Get~
+- ~dcl-AxObject-GetProperty~
+- ~dcl-AxObject-Invoke~
+- ~dcl-AxObject-Put~
+- ~dcl-AxObject-Release~
+- ~dcl-AxObject-SetProperty~
+- ~dcl-GetOlePictureFromFile~
+- ~dcl-GetOlePictureFromId~
+
+The functions of DCL under another name, which OpenDCL does not document. Use those of
+DCL, as ~start_dialog~:
+
+- ~dcl_action_tile~
+- ~dcl_add_list~
+- ~dcl_dimx_tile~
+- ~dcl_dimy_tile~
+- ~dcl_done_dialog~
+- ~dcl_end_image~
+- ~dcl_end_list~
+- ~dcl_fill_image~
+- ~dcl_get_attr~
+- ~dcl_get_tile~
+- ~dcl_mode_tile~
+- ~dcl_new_dialog~
+- ~dcl_set_tile~
+- ~dcl_slide_image~
+- ~dcl_start_dialog~
+- ~dcl_start_image~
+- ~dcl_start_list~
+- ~dcl_vector_image~
+
+* Properties
+
+Each has a function that gives it and one that sets it: ~dcl-Control-GetCaption~ and
+~dcl-Control-SetCaption~ for ~Caption~. ~dcl-Control-GetProperty~ and
+~dcl-Control-SetProperty~ take the name as a string. Which controls have a property is in
+the reference of OpenDCL; ~dcl-Control-GetProperties~ gives those of a control.
+
+- ~AllowResizing~
+- ~AlternatingColor~, also ~AlternateColor~
+- ~AltOrientation~
+- ~AsReadOnly~
+- ~AutoHScroll~
+- ~AutoSize~
+- ~AutoVScroll~
+- ~AutoWrap~
+- ~BackColor~
+- ~BeginGroup~
+- ~BlockListStyle~
+- ~BlockName~
+- ~BorderStyle~
+- ~BottomFromBottom~
+- ~ButtonCaptionList~
+- ~ButtonToolTipList~
+- ~Caption~
+- ~CaptionMinute~
+- ~CaptionMinutes~
+- ~CaptionRemaining~
+- ~CaptionSecond~
+- ~CaptionSeconds~
+- ~ClosestInside~
+- ~ClosestOutside~
+- ~ColumnAlignmentList~
+- ~ColumnAlternateImageList~
+- ~ColumnCaptionList~
+- ~ColumnDefaultImageList~
+- ~ColumnHeader~
+- ~ColumnImageList~
+- ~ColumnListImages~
+- ~ColumnListItems~
+- ~ColumnStyleList~
+- ~ColumnWidth~
+- ~ColumnWidthList~
+- ~ComboBoxStyle~
+- ~CreationPrompt~
+- ~CurrentSelection~
+- ~DisableNoScroll~
+- ~DockableSides~
+- ~DragnDropAllowBegin~
+- ~DragnDropAllowDrop~
+- ~DropdownHeight~
+- ~EdgeStyle~
+- ~EditLabels~, also ~EditLabel~
+- ~Enabled~
+- ~EventInvoke~
+- ~ExtCanBeDiff~
+- ~FileExplorerStyle~
+- ~FileMustExist~
+- ~Filter~
+- ~FilterStyle~
+- ~Font~
+- ~FontBold~
+- ~FontItalic~
+- ~FontSize~
+- ~FontStrikeout~
+- ~FontUnderline~
+- ~ForeColor~
+- ~FullRowSelect~
+- ~GraphicButtonStyle~
+- ~GridLines~
+- ~HasButtons~
+- ~HasLines~
+- ~HatchScale~
+- ~Height~
+- ~HScrollBar~
+- ~Hyperlink~, also ~URLAddress~
+- ~IconAlignment~
+- ~IconAutoArrange~
+- ~IconXSpacing~
+- ~IconYSpacing~
+- ~ImageList~
+- ~Indent~
+- ~InsertOrXref~
+- ~InterfaceMode~
+- ~IsTabStop~
+- ~ItemData~
+- ~Justification~
+- ~KeepFocus~
+- ~LabelAlignment~
+- ~LabelWrap~
+- ~LargeChange~
+- ~Left~
+- ~LeftFromRight~
+- ~LegendType~
+- ~LinesAtRoot~
+- ~List~
+- ~ListImages~
+- ~ListViewStyle~
+- ~MarginLeft~
+- ~MarginRight~
+- ~MaxHeight~
+- ~MaxValue~
+- ~MaxWidth~
+- ~MinHeight~
+- ~MinTabWidth~
+- ~MinValue~
+- ~MinWidth~
+- ~MouseOverPicture~
+- ~MultiColumn~
+- ~MultipleSelection~
+- ~MultiRow~
+- ~NoIntegralHeight~
+- ~OptionsTabCaption~
+- ~Orientation~
+- ~OverwritePrompt~
+- ~PathMustExist~
+- ~Picture~
+- ~ReadOnly~
+- ~RenderMode~
+- ~ReturnAsTab~
+- ~RightFromRight~
+- ~RowHeader~
+- ~RowHeight~
+- ~SelectionStyle~
+- ~ShowCancel~
+- ~ShowHelp~
+- ~ShowNameLabel~
+- ~ShowNameTextBox~
+- ~ShowOK~
+- ~ShowOrbitCircles~
+- ~ShowReadOnlyCheckBox~
+- ~ShowSelectAlways~
+- ~ShowTicks~
+- ~ShowTypeComboBox~
+- ~ShowTypeLabel~
+- ~SingleClickExpand~, also ~SingleExpanded~
+- ~SmallChange~
+- ~SmoothProgress~
+- ~Sorted~
+- ~Sorting~
+- ~TabCaptionList~
+- ~TabFixedWidth~
+- ~TabImageList~
+- ~TabStyle~
+- ~TabToolTipList~
+- ~Text~
+- ~TextLimit~, also ~LimitText~
+- ~TickFrequency~
+- ~TitleBar~
+- ~TitleBarIcon~
+- ~TitleBarText~
+- ~ToolTipBalloon~
+- ~ToolTipLine~
+- ~ToolTipMainText~
+- ~ToolTipPicture~
+- ~ToolTipTitle~
+- ~ToolTipTitleColor~
+- ~Top~
+- ~TopFromBottom~
+- ~UseBottomFromBottom~
+- ~UseLeftFromRight~
+- ~UseRightFromRight~
+- ~UseTopFromBottom~
+- ~UseVisualStyle~
+- ~Value~
+- ~VarName~
+- ~Visible~
+- ~VScrollBar~
+- ~Width~

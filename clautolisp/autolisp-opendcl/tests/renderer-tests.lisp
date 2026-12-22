@@ -101,12 +101,13 @@ the program COMMAND."
 
 (defun call-with-user (script function &optional (project (shown-project)))
   "CALL-WITH-PROGRAM with the real renderer, where SCRIPT, a list of the actions
-of player.hpp, stands for the user."
+of player.hpp, stands for the user. A minute after the last one the renderer ends, so
+that a form that nobody closes makes the test fail instead of last for ever."
   (let ((program (qt-renderer)))
     (if (null program)
         (skip "clautolisp-gui-qt is not built, or not from its present sources")
         (uiop:with-temporary-file (:pathname file :stream out :external-format :utf-8)
-          (dolist (action script)
+          (dolist (action (append script '((:wait 60000) (:quit))))
             (clautolisp.autolisp-dcl:write-sexp-message action out))
           (close out)
           (call-with-program
@@ -135,7 +136,7 @@ of player.hpp, stands for the user."
 
 (test the-qt-renderer-lets-ok-give-another-status
   (call-with-user
-   '((:key "Main" :enter) (:key "Main" :enter))
+   '((:key "Main" :enter) (:next "Main") (:key "Main" :enter))
    (lambda ()
      (evaluate "(defun c:Main#OnCancelClose (reason /) nil)
                 (defun c:Main#OnOk (/) (dcl-Form-Close Demo/Main 9))")
