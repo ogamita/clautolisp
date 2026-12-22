@@ -1633,6 +1633,40 @@ default value DEFAULT at the origin). Returns nothing useful."
               (is (y~ (g10 d2) 5.0d0))
               (is (y~ (g10 d3) 7.0d0)))))))))
 
+(test command-dim-line-horizontal-keyword-forces-a-horizontal-dimension
+  ;; DIM on a sloped line (0,0)-(6,8) with the Horizontal keyword forces a horizontal
+  ;; linear dimension measuring the X extent (6), regardless of the placement point.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "6,8" ""))
+    (clautolisp.autolisp-host:host-command mock '("._dim" "3,4" "_Horizontal" "3,12" ""))
+    (let ((data (%ct-last-data mock)))
+      (is (= 0 (logand (%ct-group data 70) 7)))          ; rotated/linear base type
+      (is (< (abs (- 6.0d0 (%ct-group data 42))) 1d-6)))))
+
+(test command-dim-line-vertical-keyword-forces-a-vertical-dimension
+  ;; DIM line (0,0)-(6,8) with Vertical forces a vertical linear dimension measuring
+  ;; the Y extent (8).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "6,8" ""))
+    (clautolisp.autolisp-host:host-command mock '("._dim" "3,4" "_Vertical" "12,4" ""))
+    (let ((data (%ct-last-data mock)))
+      (is (= 0 (logand (%ct-group data 70) 7)))
+      (is (< (abs (- 8.0d0 (%ct-group data 42))) 1d-6)))))
+
+(test command-dim-line-rotated-keyword-measures-the-projection
+  ;; DIM line (0,0)-(6,8) with Rotated 30: the dimension line is forced to 30 degrees
+  ;; and the measurement is the projection of the line onto it, 6*cos30 + 8*sin30 =
+  ;; 9.196; the entget carries that rotation on group 50 (radians, mod pi).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "6,8" ""))
+    (clautolisp.autolisp-host:host-command mock '("._dim" "3,4" "_Rotated" "30" "8,2" ""))
+    (let ((data (%ct-last-data mock)))
+      (is (= 0 (logand (%ct-group data 70) 7)))
+      (is (< (abs (- (+ (* 6.0d0 (cos (/ pi 6.0d0))) (* 8.0d0 (sin (/ pi 6.0d0))))
+                     (%ct-group data 42)))
+             1d-6))
+      (is (< (abs (- (/ pi 6.0d0) (%ct-group data 50))) 1d-6)))))
+
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate
   ;; dimension adds ordinate dimensions on the SAME datum axis. Base: an X-datum

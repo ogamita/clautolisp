@@ -31,6 +31,15 @@ from the pick points and never updates when the measured geometry moves.
       redrawn block (honouring DIMASSOC).
 - [ ] DIMREGEN rebuilds associative dimensions. Headless cador tests; green.
 
+* Dependents
+
+- The DIM command's *Update* option (reapply the current dimension style to selected
+  dimensions) needs regen and is parked here (noted 2026-12-22, clautolisp 2.5.199,
+  from [[feat-cadgui-interactive-dim-command]]). DIMSTYLE today is Save/Restore only,
+  with no Apply, and dimension geometry is baked into the anonymous block at creation;
+  once regen lands, Update selects dimensions and re-generates them from the current
+  DIM* vars.
+
 * References
 
 - The dimension pipeline: =clautolisp/cador/source/command-dimension.lisp=.

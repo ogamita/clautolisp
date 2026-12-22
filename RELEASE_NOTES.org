@@ -4029,6 +4029,14 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.199: DIM line Horizontal / Vertical / Rotated overrides
+DIM on a line gains the forced-orientation keywords it accepts before the placement
+point: Horizontal and Vertical force a horizontal or vertical linear dimension
+whatever the placement, and Rotated <degrees> forces the dimension line to that angle
+and measures the projection of the line onto it (Horizontal and Vertical are the 0 and
+90 degree special cases). The underlying linear-dimension builder now takes an optional
+rotation, leaving DIMLINEAR / DIMALIGNED unchanged.
+
 * clautolisp 2.5.198: DIM aliGn and Distribute housekeeping
 DIM gains the aliGn and Distribute options, which re-space previously placed
 dimensions: both select a base dimension and the dimensions to act on, then aliGn puts

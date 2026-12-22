@@ -379,16 +379,22 @@ midpoint DIMGAP above it (group 11). Shared by %build-linear-dimension and
         (push (%dim-text-member host tpos text layer) members)
         (values (nreverse members) mid tpos)))))
 
-(defun %build-linear-dimension (host p1 p2 p3 aligned-p)
+(defun %build-linear-dimension (host p1 p2 p3 aligned-p &optional rotation)
   "Build a linear (ALIGNED-P nil) or aligned (ALIGNED-P t) dimension between
 extension-line origins P1 and P2 with the dimension line through P3 (all 2D).
 A linear dimension is horizontal or vertical, chosen by whether P3 is offset from
 the P1-P2 midpoint more vertically (horizontal dim) or horizontally (vertical
-dim). An aligned dimension's line is parallel to P1-P2 through P3."
+dim). An aligned dimension's line is parallel to P1-P2 through P3.
+
+ROTATION (radians, linear case only, ignored when ALIGNED-P) forces the dimension
+line to that angle through P3 and measures the projection of P1->P2 onto it -- the
+DIMLINEAR Rotated case; horizontal is ROTATION 0 and vertical pi/2, both special
+cases of it. NIL keeps the automatic horizontal/vertical choice by placement."
   (multiple-value-bind (a1 a2 dl1 dl2 measurement)
       ;; (a1 a2) extension-line origins; (dl1 dl2) the dimension-line endpoints
       ;; at the two extension lines; MEASUREMENT the dimensioned distance.
-      (if aligned-p
+      (cond
+        (aligned-p
           ;; parallel to P1-P2, offset to pass through P3
           (let* ((dx (- (first p2) (first p1))) (dy (- (second p2) (second p1)))
                  (len (max 1d-9 (sqrt (+ (* dx dx) (* dy dy)))))
@@ -400,8 +406,21 @@ dim). An aligned dimension's line is parallel to P1-P2 through P3."
             (values p1 p2
                     (list (+ (first p1) (* off nx)) (+ (second p1) (* off ny)))
                     (list (+ (first p2) (* off nx)) (+ (second p2) (* off ny)))
-                    len))
-          ;; linear: horizontal or vertical
+                    len)))
+        (rotation
+          ;; rotated: dimension line at angle ROTATION through P3; the measurement is
+          ;; the projection of P1->P2 onto that direction (horizontal = 0, vertical =
+          ;; pi/2 are special cases). Each extension origin drops onto the line.
+          (let ((ux (cos rotation)) (uy (sin rotation)))
+            (flet ((foot (p)
+                     (let ((s (+ (* (- (first p) (first p3)) ux)
+                                 (* (- (second p) (second p3)) uy))))
+                       (list (+ (first p3) (* s ux)) (+ (second p3) (* s uy))))))
+              (values p1 p2 (foot p1) (foot p2)
+                      (abs (+ (* (- (first p2) (first p1)) ux)
+                              (* (- (second p2) (second p1)) uy)))))))
+        (t
+          ;; linear: horizontal or vertical, chosen by the placement point
           (let ((mx (/ (+ (first p1) (first p2)) 2.0d0))
                 (my (/ (+ (second p1) (second p2)) 2.0d0)))
             (if (>= (abs (- (second p3) my)) (abs (- (first p3) mx)))
@@ -414,7 +433,7 @@ dim). An aligned dimension's line is parallel to P1-P2 through P3."
                 (let ((dlx (first p3)))
                   (values p1 p2
                           (list dlx (second p1)) (list dlx (second p2))
-                          (abs (- (second p2) (second p1))))))))
+                          (abs (- (second p2) (second p1)))))))))
     (multiple-value-bind (members mid tpos)
         (%linear-dimension-members host a1 a2 dl1 dl2 (%dim-linear-text host measurement))
       (let ((block (%make-dimension-block host members))
@@ -2214,15 +2233,16 @@ a point, else (values NIL TOKENS) leaving TOKENS untouched."
   (let ((p (%command-token-point (first tokens))))
     (if p (values (%xy p) (rest tokens)) (values nil tokens))))
 
-(defun %dim-build-for-kind (host entity kind type-override p3)
+(defun %dim-build-for-kind (host entity kind type-override p3 &optional rotation)
   "Build the DIM dimension for ENTITY of KIND at placement P3, honouring the per-object
 TYPE-OVERRIDE keyword (NIL = the kind's inferred default). Each override routes to the
 GEOMETRY of the vendor-confirmed standalone builder: :aligned -> DIMALIGNED, :radius /
-:diameter -> DIMRADIUS / DIMDIAMETER, :arclength -> DIMARC. Returns the DIMENSION entity
-(for a following Text / Angle override), or NIL for an unsupported kind."
+:diameter -> DIMRADIUS / DIMDIAMETER, :arclength -> DIMARC. ROTATION (radians, line
+only) forces a horizontal / vertical / rotated linear dimension. Returns the DIMENSION
+entity (for a following Text / Angle override), or NIL for an unsupported kind."
   (case kind
     (:line (multiple-value-bind (a b) (%line-ends entity)
-             (%build-linear-dimension host a b p3 (eq type-override :aligned))))
+             (%build-linear-dimension host a b p3 (eq type-override :aligned) rotation)))
     (:circle (%build-radial-dimension host entity p3 (not (eq type-override :radius))))
     (:arc (case type-override
             (:diameter  (%build-radial-dimension host entity p3 t))
@@ -2267,10 +2287,14 @@ the command behaves identically headless and interactive.
 ;;; DIMARC / DIMALIGNED builder, which IS vendor-confirmed. The Text <string> and
 ;;; Angle <deg> overrides BricsCAD offers at its placement prompt are read (in any
 ;;; order) before the placement point and applied to the built dimension through the
-;;; DIMEDIT New / Rotate machinery. Not yet modelled: line Horizontal / Vertical /
-;;; Rotated<angle> (need a forced-orientation builder), arc Jogged (a multi-point
-;;; flow), and the Update housekeeping option. Layer, Undo, aliGn and Distribute ARE
-;;; modelled: Layer <name> sets the DIMLAYER sysvar (a \".\" or empty name resets to the
+;;; DIMEDIT New / Rotate machinery. A picked line also takes a forced-orientation
+;;; keyword before the placement: Horizontal, Vertical, or Rotated <degrees> -- the
+;;; dimension line is forced to that angle and the measurement is the projection onto
+;;; it (0 and 90 are the Horizontal / Vertical special cases). Not yet modelled: arc
+;;; Jogged (a multi-point flow) and the Update housekeeping option (which needs the
+;;; deferred dimension regen -- deferred-cadgui-dimension-associativity). Layer, Undo,
+;;; aliGn and Distribute ARE modelled: Layer <name> sets the DIMLAYER sysvar (a \".\" or
+;;; empty name resets to the
 ;;; current layer) which every dimension builder now reads; Undo erases the last
 ;;; dimension this DIM invocation created; aliGn and Distribute share the DIMSPACE
 ;;; geometry (base dimension + dimensions to re-space), aliGn putting them all onto the
@@ -2334,7 +2358,7 @@ the command behaves identically headless and interactive.
              (entity
               (setf tokens rest)
               (let ((kind (entity-handle-kind entity))
-                    (type-override nil) (text nil) (angle nil) (stop nil))
+                    (type-override nil) (rotation nil) (text nil) (angle nil) (stop nil))
                 ;; options between the pick and the placement, in any order: the
                 ;; per-object type keyword plus the Text / Angle overrides BricsCAD
                 ;; offers at its placement prompt ([Angle/Text]).
@@ -2361,6 +2385,18 @@ the command behaves identically headless and interactive.
                        (pop tokens) (setf type-override :arclength))
                       ((and (eq kind :line) (%command-option-p tok "al" "aligned"))
                        (pop tokens) (setf type-override :aligned))
+                      ((and (eq kind :line)
+                            (%command-option-p tok "h" "hor" "horizontal"))
+                       (pop tokens) (setf rotation 0.0d0))
+                      ((and (eq kind :line)
+                            (%command-option-p tok "v" "ver" "vertical"))
+                       (pop tokens) (setf rotation (/ pi 2.0d0)))
+                      ((and (eq kind :line)
+                            (%command-option-p tok "r" "ro" "rot" "rotated"))
+                       ;; Rotated <degrees>: dimension line forced to that angle.
+                       (pop tokens)
+                       (let ((n (%command-token-number (first tokens))))
+                         (when n (pop tokens) (setf rotation (* n (/ pi 180.0d0))))))
                       (t (setf stop t) (return)))))        ; unknown token -> end command
                 (when stop (return))
                 (multiple-value-bind (p3 rest2) (%dim-read-point tokens)
@@ -2368,7 +2404,8 @@ the command behaves identically headless and interactive.
                       (return)
                       (progn
                         (setf tokens rest2)
-                        (let ((dim (%dim-build-for-kind host entity kind type-override p3)))
+                        (let ((dim (%dim-build-for-kind host entity kind type-override
+                                                        p3 rotation)))
                           (unless dim (return))     ; unsupported object -> end
                           (push dim created)
                           (when text  (%set-dimension-user-text host dim text))

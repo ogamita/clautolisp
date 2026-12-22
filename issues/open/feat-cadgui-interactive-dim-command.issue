@@ -146,9 +146,21 @@ same two helpers, so DIMSPACE is unchanged.
 Tests: command-dim-align-puts-dimensions-on-the-base-line,
 command-dim-distribute-spaces-dimensions-by-an-offset (DIMSPACE's own test still green).
 
-TODO (still headless-doable): the Update option; and the forced-orientation DIM
-overrides that need new builders: line Horizontal / Vertical / Rotated<angle>, arc
-Jogged (a multi-point flow). The text-Position / Move options overlap DIMTEDIT.
+DONE (clautolisp 2.5.199) -- the line forced-orientation overrides:
+- *Horizontal* / *Vertical* force a horizontal / vertical linear dimension whatever the
+  placement; *Rotated* <degrees> forces the dimension line to that angle and measures
+  the projection of the line onto it (Horizontal / Vertical are the 0 / 90 cases).
+%build-linear-dimension gained an optional ROTATION (the rotated-linear projection;
+group 50 still derived from geometry), so DIMLINEAR / DIMALIGNED are unchanged.
+Tests: command-dim-line-{horizontal,vertical}-keyword-forces-a-*-dimension,
+command-dim-line-rotated-keyword-measures-the-projection.
+
+TODO: arc *Jogged* (a multi-point flow -- route to %build-jogged-dimension; the only
+headless-doable override left). The *Update* option is NOT headless-doable here: it
+reapplies the current dimension style, which needs dimension regen -- cador has none
+(DIMSTYLE is Save/Restore only, no Apply), so Update depends on the deferred
+associativity/regen epic (deferred-cadgui-dimension-associativity) and is parked there.
+The text-Position / Move options overlap DIMTEDIT.
 
 ** Slice 5 -- live hover / preview (C++ shell + live --mdi pass). HANDOFF.
 
@@ -201,3 +213,8 @@ in probes/sources/ and recorded per the Dialect Divergence rules.
   DIMSPACE geometry (extracted into %dimspace-select / %dimspace-apply). Still
   headless-doable on this issue: the Update option and the forced-orientation overrides
   (line Horizontal / Vertical / Rotated, arc Jogged). Everything else waits on slice 5.
+- UPDATE (2026-12-22, 2.5.199): slice 4 -- the line Horizontal / Vertical / Rotated
+  overrides landed (%build-linear-dimension gained an optional ROTATION). Found that
+  the Update option is NOT headless-doable: it needs dimension regen, which cador lacks
+  (DIMSTYLE has no Apply), so it is parked on deferred-cadgui-dimension-associativity.
+  The only headless-doable override left on this issue is arc Jogged.
