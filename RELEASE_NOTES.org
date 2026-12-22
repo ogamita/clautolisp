@@ -4029,6 +4029,15 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.197: DIM Undo and Layer housekeeping; DIMLAYER honoured
+DIM gains two top-level housekeeping options: Undo erases the last dimension the
+command created, and Layer <name> sets the DIMLAYER system variable (a "." or empty
+name resets it to the current layer, and a named layer is created if absent). With
+this, the DIMLAYER sysvar is now honoured by every dimension builder -- a new
+dimension lands on DIMLAYER whichever command created it (DIMLINEAR, DIMRADIUS, ...),
+not only DIM -- where before it was accepted but ignored. Its default "use current"
+leaves dimensions on the current layer, so existing drawings are unaffected.
+
 * clautolisp 2.5.196: DIM Text and Angle placement overrides
 DIM gains the two placement-prompt overrides BricsCAD offers ([Angle/Text]), read in
 any order before the placement point: Text <string> overrides the measurement text

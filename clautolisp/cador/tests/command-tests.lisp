@@ -1563,6 +1563,38 @@ default value DEFAULT at the origin). Returns nothing useful."
     (let ((data (%ct-last-data mock)))
       (is (< (abs (- (/ pi 4.0d0) (%ct-group data 53))) 1d-6)))))
 
+(test command-dim-undo-erases-the-last-dimension
+  ;; DIM Undo erases the last dimension this invocation created. Two circles, a
+  ;; (diameter) dimension on each, then _Undo -> only the first dimension survives.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "20,0" "5"))
+    (clautolisp.autolisp-host:host-command
+     mock '("._dim" "5,0" "10,0" "25,0" "30,0" "_Undo" ""))
+    (is (= 1 (length (%ct-qdim-dims mock))))))
+
+(test command-dimension-builders-honour-dimlayer
+  ;; DIMLAYER redirects EVERY new dimension, not only DIM's: with it set, a plain
+  ;; DIMLINEAR places its dimension on that layer. The default "use current" leaves
+  ;; dimensions on CLAYER (the other tests, which never set DIMLAYER, stay green).
+  (let ((mock (make-cador)))
+    (clautolisp.cador::cador-set-sysvar mock "DIMLAYER" "ANNOT")
+    (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "ANNOT" (autolisp-string-value (%ct-group data 8)))))))
+
+(test command-dim-layer-places-dimensions-on-the-dimlayer
+  ;; DIM Layer <name> sets DIMLAYER (creating the layer); every dimension builder reads
+  ;; it, so the dimension then built carries that layer (group 8). Circle (0,0) r5,
+  ;; _Layer "DIMS", pick (5,0), place (10,0) -> the dimension's layer is "DIMS".
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (clautolisp.autolisp-host:host-command
+     mock '("._dim" "_Layer" "DIMS" "5,0" "10,0" ""))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "DIMS" (autolisp-string-value (%ct-group data 8))))
+      (is (string= "DIMS" (clautolisp.cador::%sysvar-value mock "DIMLAYER" nil))))))
+
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate
   ;; dimension adds ordinate dimensions on the SAME datum axis. Base: an X-datum

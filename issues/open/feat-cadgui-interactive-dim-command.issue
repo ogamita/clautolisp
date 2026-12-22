@@ -126,11 +126,20 @@ The three entity cases (:line / :circle / :arc) were unified behind one builder 
 Tests: command-dim-text-keyword-overrides-the-measurement-text,
 command-dim-angle-keyword-rotates-the-dimension-text.
 
-TODO (still headless-doable): the top-level housekeeping options aLign, Distribute
-(reuse DIMSPACE), Layer, Undo (erase the last session dimension via
-%erase-entity-and-run), Update. And the forced-orientation DIM overrides that need new
-builders: line Horizontal / Vertical / Rotated<angle>, arc Jogged (a multi-point
-flow). The text-Position / Move options overlap DIMTEDIT.
+DONE (clautolisp 2.5.197) -- the top-level housekeeping options Layer and Undo:
+- *Layer* <name> sets the DIMLAYER sysvar (a "." or empty name resets to "use current";
+  a named layer is created via %ensure-layer). A new %dimension-layer-name helper reads
+  DIMLAYER (else CLAYER) and every dimension builder now uses it, so DIMLAYER -- until
+  now accepted but inert -- redirects every new dimension, whichever command made it.
+- *Undo* erases the last dimension this DIM invocation created (tracked in a `created`
+  list, erased via %erase-entity-and-run).
+Tests: command-dim-undo-erases-the-last-dimension, command-dim-layer-places-dimensions-
+on-the-dimlayer, command-dimension-builders-honour-dimlayer.
+
+TODO (still headless-doable): aLign, Distribute (reuse DIMSPACE), Update; and the
+forced-orientation DIM overrides that need new builders: line Horizontal / Vertical /
+Rotated<angle>, arc Jogged (a multi-point flow). The text-Position / Move options
+overlap DIMTEDIT.
 
 ** Slice 5 -- live hover / preview (C++ shell + live --mdi pass). HANDOFF.
 
@@ -173,4 +182,9 @@ in probes/sources/ and recorded per the Dialect Divergence rules.
   overrides (BricsCAD [Angle/Text]) landed, applied through DIMEDIT New / Rotate; the
   three entity cases unified behind %dim-build-for-kind. Still headless-doable on this
   issue: the housekeeping options (aLign / Distribute / Layer / Undo / Update) and the
+  forced-orientation overrides (line Horizontal / Vertical / Rotated, arc Jogged).
+- UPDATE (2026-12-22, 2.5.197): slice 4 -- the Layer and Undo housekeeping options
+  landed. Layer sets DIMLAYER, now honoured by every dimension builder (a new
+  %dimension-layer-name helper) where it was inert before; Undo erases the last
+  dimension DIM created. Still headless-doable: aLign / Distribute / Update and the
   forced-orientation overrides (line Horizontal / Vertical / Rotated, arc Jogged).

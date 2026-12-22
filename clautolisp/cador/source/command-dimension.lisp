@@ -269,6 +269,23 @@ coordinates, and return its name."
 
 ;;; --- the DIMENSION entity ---------------------------------------------------
 
+(defun %dimension-layer-name (host)
+  "The layer a NEW dimension is placed on: the DIMLAYER sysvar when it names an actual
+layer (AutoCAD / BricsCAD DIMLAYER), otherwise the current layer (CLAYER). DIMLAYER's
+default \"use current\" and the reset spellings \".\" / \"\" all mean the current layer.
+A named layer that does not yet exist is created, as the vendors do. DIM's Layer option
+and (setvar \"DIMLAYER\" ...) set it; every dimension builder reads it, so a dimension
+goes to DIMLAYER whichever command created it."
+  (let* ((cell (ignore-errors (cador-sysvar host "DIMLAYER")))
+         (v (and cell (sysvar-cell-value cell)))
+         (name (and (stringp v) v)))
+    (if (and name
+             (not (string= name ""))
+             (not (string-equal name "."))
+             (not (string-equal name "use current")))
+        (%ensure-layer host name)
+        (%current-layer-name host))))
+
 (defun %make-dimension-entity (host block-name defpoint textpos type subclass
                                measurement user-text &optional (extra '()))
   "Create the DIMENSION entity referencing BLOCK-NAME. DEFPOINT is group 10 (its
@@ -300,7 +317,7 @@ that also carry 13/14 are not mistaken for a linear base)."
    host
    (append
     (list (cons 0 "DIMENSION") (cons 100 "AcDbEntity")
-          (cons 8 (%current-layer-name host))
+          (cons 8 (%dimension-layer-name host))
           (cons 2 block-name)
           (cons 10 (list (first defpoint) (second defpoint) 0.0d0))
           (cons 11 (list (first textpos) (second textpos) 0.0d0))
@@ -328,7 +345,7 @@ measurement string TEXT. Returns (values MEMBERS MID TPOS): the member DXF-alist
 list in draw order, the dimension-line midpoint (group 10 for linear) and the text
 midpoint DIMGAP above it (group 11). Shared by %build-linear-dimension and
 %reposition-linear-dimension (DIMSPACE) so both draw identical geometry."
-  (let ((layer (%current-layer-name host))
+  (let ((layer (%dimension-layer-name host))
         (exo (%dim-ext-offset host))
         (exe (%dim-ext-beyond host))
         (gap (%dim-text-gap host))
@@ -472,7 +489,7 @@ through LEADER. Measurement is R (radius) or 2R (diameter). Returns the DIMENSIO
 ename, or NIL when ENTITY is not a circle/arc."
   (multiple-value-bind (center radius) (%dim-circle-center-radius entity)
     (when center
-      (let* ((layer (%current-layer-name host))
+      (let* ((layer (%dimension-layer-name host))
              (u (let ((d (%v- leader center)))
                   (if (< (%vlen d) 1d-9) (list 1.0d0 0.0d0) (%vunit d))))
              (p1 (%v+ center (%v* radius u)))               ; arc point toward the leader
@@ -577,7 +594,7 @@ the DIMENSION ename, or NIL when ENTITY is not an arc."
   (multiple-value-bind (center radius) (%dim-circle-center-radius entity)
     (multiple-value-bind (a0 a1) (%entity-arc-angles entity)
       (when (and center a0)
-        (let* ((layer (%current-layer-name host))
+        (let* ((layer (%dimension-layer-name host))
                (sweep (mod (- a1 a0) (* 2 pi)))
                (arclen (* radius sweep))
                (dr (max 1d-9 (%vlen (%v- loc center))))   ; dimension-arc radius
@@ -635,7 +652,7 @@ identical to a plain DIMRADIUS, the vendor contract. Returns the DIMENSION ename
 or NIL when ENTITY is not a circle / arc."
   (multiple-value-bind (center radius) (%dim-circle-center-radius entity)
     (when center
-      (let* ((layer (%current-layer-name host))
+      (let* ((layer (%dimension-layer-name host))
              (u (let ((d (%v- dimline center)))
                   (if (< (%vlen d) 1d-9) (list 1.0d0 0.0d0) (%vunit d))))
              (arcpt (%v+ center (%v* radius u)))        ; the dimensioned arc point
@@ -687,7 +704,7 @@ dimension-line location, and the jog location -> a jogged radius DIMENSION."
 through LOC (all 2D). Draws extension lines from the rays out to the arc, the
 dimension arc on the side LOC lies on, arrowheads tangent at the arc ends, and
 the angle text (in degrees) at the arc midpoint. Returns the DIMENSION ename."
-  (let* ((layer (%current-layer-name host))
+  (let* ((layer (%dimension-layer-name host))
          (u1 (let ((d (%v- p1 v))) (if (< (%vlen d) 1d-9) (list 1.0d0 0.0d0) (%vunit d))))
          (u2 (let ((d (%v- p2 v))) (if (< (%vlen d) 1d-9) (list 0.0d0 1.0d0) (%vunit d))))
          (a1 (atan (second u1) (first u1)))
@@ -761,7 +778,7 @@ coordinate text, no arrowhead -- as the vendors' ordinate dimension has none.
 DATUM (2D, default the world origin) is the ordinate origin: the measurement is the
 feature coordinate RELATIVE to it, and group 10 records it. Returns the DIMENSION
 ename."
-  (let* ((layer (%current-layer-name host))
+  (let* ((layer (%dimension-layer-name host))
          (origin (if datum datum (list 0.0d0 0.0d0)))
          (dx (abs (- (first leader) (first feature))))
          (dy (abs (- (second leader) (second feature))))
@@ -2237,12 +2254,31 @@ the command behaves identically headless and interactive.
 ;;; order) before the placement point and applied to the built dimension through the
 ;;; DIMEDIT New / Rotate machinery. Not yet modelled: line Horizontal / Vertical /
 ;;; Rotated<angle> (need a forced-orientation builder), arc Jogged (a multi-point
-;;; flow), and the aLign / Distribute / Layer / Undo housekeeping options. A non
-;;; line/arc/circle object, or an unrecognised token, ends the command."
-  (loop
+;;; flow), and the aLign / Distribute / Update housekeeping options. Layer and Undo
+;;; ARE modelled: Layer <name> sets the DIMLAYER sysvar (a \".\" or empty name resets
+;;; to the current layer) which every dimension builder now reads, and Undo erases the
+;;; last dimension this DIM invocation created. A non line/arc/circle object, or an
+;;; unrecognised token, ends the command."
+  (let ((created '()))                           ; dimensions DIM built, newest first (Undo)
+   (loop
     (let ((token (first tokens)))
       (when (null token) (return))              ; Enter / Escape / exhausted
       (cond
+        ((%command-option-p token "l" "lay" "layer")
+         ;; Layer: set DIMLAYER (a "." or empty name resets to the current layer). Every
+         ;; dimension builder reads DIMLAYER, so this redirects the dimensions to follow.
+         (pop tokens)
+         (let ((name (first tokens)))
+           (when (stringp name)
+             (pop tokens)
+             (if (or (string= name "") (string= name "."))
+                 (cador-set-sysvar host "DIMLAYER" "use current")
+                 (progn (%ensure-layer host name)
+                        (cador-set-sysvar host "DIMLAYER" name))))))
+        ((%command-option-p token "u" "undo")
+         ;; Undo: erase the last dimension this DIM invocation created.
+         (pop tokens)
+         (when created (%erase-entity-and-run host (pop created))))
         ((%command-option-p token "a" "ang" "angular")
          (setf tokens (%cmd-dimangular  host (rest tokens))))
         ((%command-option-p token "b" "base" "baseline")
@@ -2293,6 +2329,7 @@ the command behaves identically headless and interactive.
                         (setf tokens rest2)
                         (let ((dim (%dim-build-for-kind host entity kind type-override p3)))
                           (unless dim (return))     ; unsupported object -> end
+                          (push dim created)
                           (when text  (%set-dimension-user-text host dim text))
                           (when angle (%dimedit-rotate host dim
                                                        (* angle (/ pi 180.0d0))))))))))
@@ -2306,8 +2343,9 @@ the command behaves identically headless and interactive.
                       (if (null p3)
                           (return)
                           (progn (setf tokens rest3)
-                                 (%build-linear-dimension host pick p2 p3 nil)))))))
-             (t (return))))))))               ; unrecognised token -> end
+                                 (push (%build-linear-dimension host pick p2 p3 nil)
+                                       created)))))))
+             (t (return)))))))))               ; unrecognised token -> end
   tokens)
 
 (define-cador-command "DIMLINEAR"   '%cmd-dimlinear)
