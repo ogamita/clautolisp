@@ -140,7 +140,21 @@ release-libraries-pack-only:  ## (test hook) Pack PACK_STAGE as PACK_KIND for PA
 # differently, and a tar that rejected it would take the darwin release
 # lane down with it -- COPYFILE_DISABLE and --exclude already do the
 # visible half of the job on any tar.
+#
+# Each artefact holds the list of its own files, itself included:
+# $(MANIFEST_DIR)/files-KIND-OS-ARCH.txt, files-documentation.txt. With the
+# one that an older release left, an installer that extracts a new release
+# over it can tell the files that are no longer in the release from those of
+# others (deferred-run-forest-run-obsolete-dll-cleanup).
+#
+# $(1) staged tree  $(2) KIND-OS-ARCH
+define write-file-list
+	mkdir -p "$(1)/$(MANIFEST_DIR)" && \
+	sh scripts/list-package-files.sh "$(1)" > "$(1)/$(MANIFEST_DIR)/files-$(2).txt"
+endef
+
 define pack-release-artefact
+	{ $(call write-file-list,$(1),$(2)-$(4)-$(5)); } || exit 1; \
 	if [ "$(4)" = windows ]; then \
 	  command -v zip >/dev/null 2>&1 || { \
 	    echo "ERROR: zip is required to package the Windows artefact"; exit 1; }; \
@@ -415,7 +429,11 @@ check-windows-make-environment:  ## Test that the Makefiles supply LOCALAPPDATA/
 check-manifest-no-credentials:  ## Test that make-manifest.sh never records a credential embedded in the origin URL (CI token leak).
 	bash scripts/tests/test-manifest-no-credentials.sh
 
-check-release: check-windows-runtime-dlls check-windows-make-environment check-manifest-no-credentials check-embedded-engine-version check-release-artefact-set check-release-collect-needs check-ci-dotenv-rules check-release-lane-integrity check-nightly-sweep-isolation check-cad-sweep-gating check-stale-pipeline-sweep check-libredwg-release  ## Every release-packaging check.
+.PHONY: check-pack-release-artefact
+check-pack-release-artefact:  ## Test the layout and the file list of the archives of a release, .zip and .tar.bz2.
+	sh scripts/tests/test-pack-release-artefact.sh
+
+check-release: check-pack-release-artefact check-windows-runtime-dlls check-windows-make-environment check-manifest-no-credentials check-embedded-engine-version check-release-artefact-set check-release-collect-needs check-ci-dotenv-rules check-release-lane-integrity check-nightly-sweep-isolation check-cad-sweep-gating check-stale-pipeline-sweep check-libredwg-release  ## Every release-packaging check.
 
 # avec-bash.ps1 drives the Windows release lane and cannot run on this host
 # (no PowerShell, pjb 2026-08-16: do not install it). A container gives the
@@ -465,6 +483,7 @@ release-sources:  ## Produce the source tarball + zip (tracked files incl. submo
 
 release-documentation: stage-documentation  ## Package the documentation artefact for EVERY subproject (pdf/org/info + the spec's paged HTML/info/pages + alref), from the same $(STAGE)/documentation tree install-documentation installs. Unpacks into $PREFIX.
 	@mkdir -p "$(DIST)"
+	@$(call write-file-list,$(STAGE_DOCUMENTATION),documentation)
 	@ver="$(VERSION)"; \
 	tar -C "$(STAGE_DOCUMENTATION)" -cjf "$(DIST)/clautolisp-$$ver-documentation.tar.bz2" .; \
 	echo "wrote $(DIST)/clautolisp-$$ver-documentation.tar.bz2"

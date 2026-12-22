@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-run-forest-run-obsolete-dll-cleanup -- the merge installer keeps a release's obsolete libraries in the prefix
-#+STATUS: TODO
+#+STATUS: PARTIAL
 #+PRIORITY: P3
 #+TYPE: deployment
 #+DEPENDS: windows-upgrade-selects-stale-libredwg
@@ -18,9 +18,16 @@ imports), so this is housekeeping, not a failure.
 
 * To do
 
-- Ship a manifest of the package's own files in each release archive (for
-  example share/doc/clautolisp/MANIFEST), so an installer can tell the
-  package's obsolete files from unrelated ones.
+- DONE (2.6.73): each archive has the list of its own files,
+  =share/doc/clautolisp/files-KIND-OS-ARCH.txt= (KIND is binaries or libraries), or
+  =files-documentation.txt=: one name per line, relative to the prefix, with =/=, sorted
+  as =LC_ALL=C sort= does, the list itself included. The merged archives (=-all=,
+  =-binaries=, =-libraries=) have those of all their parts; the one of the sources has
+  none. =make check-pack-release-artefact= simulates an upgrade.
+- The new list has the name of the old one: an installer must read the old one BEFORE
+  it extracts. Then =comm -23 OLD NEW= gives the files to remove, except those that another
+  list of the new release has. Releases before 2.6.73 have no list: nothing can be removed
+  after them.
 - In run-forest-run (another project): after a merge install, remove only
   the files listed in the PREVIOUS release's manifest and absent from the new
   one; never touch a file no manifest lists.
