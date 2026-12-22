@@ -65,6 +65,7 @@ environment no display is needed. ~make test-gui-qt~ in ~clautolisp/~ replays
 - ~opendcl_project.cpp~, ~opendcl_form.cpp~, ~opendcl_server.cpp~ :: OpenDCL: the
   project, the widgets, the messages.
 - ~opendcl_lists.cpp~ :: the combo boxes and list boxes of OpenDCL.
+- ~opendcl_functions.cpp~ :: the functions of any form and of any control.
 - ~opendcl_choices.cpp~ :: calendars, option lists, tab strips.
 - ~opendcl_values.cpp~ :: sliders, progress bars and the like, hyperlinks.
 - ~player.cpp~ :: ~--act~ and ~--replay~.

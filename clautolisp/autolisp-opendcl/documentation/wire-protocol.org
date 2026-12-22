@@ -204,7 +204,11 @@ CancelLabelEdit; for a progress bar, Reset (the time it estimates begins now) an
 an option list, GetTopIndex, SetTopIndex and SetButtonEnabled; for a tab strip,
 GetControlArea, GetCurSel, GetRowCount, SetCurSel, ShowTab and HideTab. The last two return
 the tab that has become current, -1 for none, or =nil= when it is the same as before.
-The renderer sends no Changed for these three: clautolisp calls the handler.
+The renderer sends no Changed for these three: clautolisp calls the handler. For any
+form, whose CID is 0: Form-Center, Form-Resize, Form-Hide, Form-Enable, Form-IsEnabled,
+Form-IsVisible, Form-RecalcLayout and Form-StartTimer; for any form or control:
+Control-GetPos, SetPos, GetHWND, Redraw, SetFocus, ShowToolTip and ZOrder. Those that
+move or resize something send =:property-changed= for what has changed, but no Size.
 ="Fonts"=,
 with CID 0, is not a function of OpenDCL: the names of the fonts. The others,
 such as ListBox-AddString, act on the items or on what is selected: clautolisp works

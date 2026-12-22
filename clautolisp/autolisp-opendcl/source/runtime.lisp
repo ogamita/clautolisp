@@ -851,7 +851,15 @@ be."
   "The name of each function -> what it does, once its arguments are set.")
 
 (defparameter *opendcl-function-aliases*
-  '(("ComboBox-DeleteString" . "ComboBox-DeleteItem")
+  '(("Control-ForceUpdateNow" . "Control-Redraw")
+    ("Control-GetCurPos" . "Control-GetPos")
+    ("Control-TabOrder" . "Control-ZOrder")
+    ("Form-GetHWND" . "Control-GetHWND")
+    ("Form-GetRectangle" . "Control-GetPos")
+    ("Form-SetDialogMinMaxSizes" . "Form-SetMinMaxSizes")
+    ("Form-SetFocus" . "Control-SetFocus")
+    ("Form-SetPos" . "Control-SetPos")
+    ("ComboBox-DeleteString" . "ComboBox-DeleteItem")
     ("ComboBox-GetTBText" . "ComboBox-GetEBText")
     ("ImageComboBox-DeleteString" . "ImageComboBox-DeleteItem")
     ("ImageComboBox-GetTBText" . "ImageComboBox-GetEBText")
@@ -923,6 +931,15 @@ be."
     ("Tab-ShowTab" . "TabStrip-ShowTab")
     ("Tab-SetTabText" . "TabStrip-SetTabCaption"))
   "Another name of a function -> its name.")
+
+(defparameter *property-function-aliases*
+  '(("Control" "AlternateColor" . "AlternatingColor")
+    ("Control" "EditLabel" . "EditLabels")
+    ("Control" "LimitText" . "TextLimit")
+    ("Control" "SingleExpanded" . "SingleClickExpand")
+    ("Control" "URLAddress" . "Hyperlink")
+    ("Form" "TitleBarText" . "TitleBarText"))
+  "Old names, as dcl-Control-GetLimitText -> the property.")
 
 (defun set-opendcl-function (name body)
   "Have the function BODY do what the AutoLISP function dcl-NAME does. It takes
@@ -1075,6 +1092,24 @@ the arguments with the TAKE- functions; NO-MORE-ARGUMENTS says that all are take
     (set-autolisp-symbol-function
      (symbol-named (substitute #\_ #\- full-name)) subr)))
 
+(defun install-property-functions (class name property)
+  "Define dcl-CLASS-GetNAME and dcl-CLASS-SetNAME, for PROPERTY."
+  (install-function
+   (concatenate 'string class "-Get" name)
+   (lambda ()
+     (let ((control (take-control)))
+       (no-more-arguments)
+       (to-autolisp (cdr (find-property control property))))))
+  (install-function
+   (concatenate 'string class "-Set" name)
+   (lambda ()
+     (let ((control (take-control)))
+       (need-argument)
+       (set-property control property (first *arguments*))
+       (pop *arguments*)
+       (no-more-arguments)
+       (autolisp-true-symbol)))))
+
 (defun install-opendcl-functions ()
   "Define the dcl-* functions in the current drawing's namespace, and the
 variables of the forms of the projects already loaded."
@@ -1084,22 +1119,9 @@ variables of the forms of the projects already loaded."
         do (install-function alias (cdr (assoc name *opendcl-functions*
                                                :test #'string=))))
   (dolist (property (property-function-names))
-    (let ((property property))
-      (install-function
-       (concatenate 'string "Control-Get" property)
-       (lambda ()
-         (let ((control (take-control)))
-           (no-more-arguments)
-           (to-autolisp (cdr (find-property control property))))))
-      (install-function
-       (concatenate 'string "Control-Set" property)
-       (lambda ()
-         (let ((control (take-control)))
-           (need-argument)
-           (set-property control property (first *arguments*))
-           (pop *arguments*)
-           (no-more-arguments)
-           (autolisp-true-symbol))))))
+    (install-property-functions "Control" property property))
+  (loop for (class name . property) in *property-function-aliases*
+        do (install-property-functions class name property))
   (dolist (project *projects*)
     (set-form-variables project t))
   (values))

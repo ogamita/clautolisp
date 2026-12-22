@@ -22,7 +22,7 @@ each property has a getter and a setter, `dcl-Control-GetText`,
 guess; see opendcl-runtime-core.issue for the source. `dcl-Project-Import`, which
 takes a project in base 64 (what a `.odcl.lsp` file holds), is to be done here too.
 
-State (2026-12-22, clautolisp 2.6.51)
+State (2026-12-22, clautolisp 2.6.52)
 -------------------------------------
 
 Shown by `clautolisp-gui-qt`: label, text button, text box, check box, option
@@ -93,6 +93,10 @@ days (OpenDCL does not give MaxSelectCount to Windows), what is selected once th
 changed the month, the first and last day that are visible. OpenDCL seems to call the
 handler of Changed when the form opens: not imitated.
 
+The functions of any form or control are done (2.6.52, `source/forms.lisp`,
+`opendcl_functions.cpp`). OpenDCL's code of `dcl-Form-Center` with a size only sets the
+properties and swaps the width and the height: not imitated, the form is resized.
+
 For each control:
 
   - its widget in `opendcl_form.cpp` (`makeWidget`, `apply`), its events, and its
@@ -106,10 +110,8 @@ For each control:
 Also:
 
   - forms: file dialogs (`dcl-Form-Show` refuses them), options tabs, docking of
-    palettes and control bars, `dcl-Form-Center`, `-Hide`, `-Resize`, `-Enable`,
-    timers;
-  - for all controls: `dcl-Control-SetFocus`, `-GetPos`, `-SetPos`, `-ZOrder`,
-    the events KeyDown, KeyUp and those of the mouse, drag and drop;
+    palettes and control bars;
+  - for all controls: the events KeyDown, KeyUp and those of the mouse, drag and drop;
   - EventInvoke: 1 asks for the handler to be called once the CAD is ready for
     commands; clautolisp calls all of them when it gets the event;
   - `dcl-Project-Import`.

@@ -2047,8 +2047,8 @@ changed.
   ~DeleteItem~, those of the labels, of the keys and of the clicks; ~Scroll~,
   ~Scrolled~, ~ReleasedCapture~ and ~Changed~ of the controls with a value;
   ~SelChanging~ (tab strip); ~SelChanged~ and ~Select~ (calendar); ~Initialize~,
-  ~CancelClose~, ~Ok~, ~Cancel~, ~Close~, ~Size~, ~Move~ and ~Help~ (F1) of the
-  forms. ~EventInvoke~ is ignored.
+  ~CancelClose~, ~Ok~, ~Cancel~, ~Close~, ~Size~, ~Move~, ~Timer~ and ~Help~ (F1) of
+  the forms. ~EventInvoke~ is ignored.
 
 ~dcl-Form-Show~ returns at once for a form that is not modal. The form stays while
 the REPL waits for a line, and its handlers run then; it disappears with
@@ -2057,7 +2057,17 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
 - Projects :: ~dcl-Project-Load~, ~dcl-Project-Unload~, ~dcl-Project-GetForms~,
   ~dcl-GetProjects~. The forms of a project with a password are not listed.
 - Forms :: ~dcl-Form-Show~, ~dcl-Form-Close~, ~dcl-Form-IsActive~,
-  ~dcl-Form-GetControls~, ~dcl-Form-GetUUID~.
+  ~dcl-Form-GetControls~, ~dcl-Form-GetUUID~, ~dcl-Form-Center~, ~dcl-Form-CloseAll~,
+  ~dcl-Form-Enable~, ~dcl-Form-GetControlArea~, ~dcl-Form-Hide~, ~dcl-Form-IsEnabled~,
+  ~dcl-Form-IsFloating~, ~dcl-Form-IsVisible~, ~dcl-Form-RecalcLayout~,
+  ~dcl-Form-Resize~, ~dcl-Form-SetMinMaxSizes~, ~dcl-Form-StartTimer~,
+  ~dcl-Form-Dump~. ~dcl-Form-IsApplyEnabled~ and ~dcl-Form-SetApplyEnabled~ return
+  ~nil~: they are for options tabs.
+- Forms and controls :: ~dcl-Control-SetFocus~, ~dcl-Control-GetPos~,
+  ~dcl-Control-SetPos~, ~dcl-Control-ZOrder~, ~dcl-Control-Redraw~,
+  ~dcl-Control-ShowToolTip~, ~dcl-Control-GetHWND~ and ~dcl-Control-Dump~. The place of a
+  form is on the screen, with its frame. ~dcl-Control-GetHWND~ of a control gives the
+  number of the window of its form.
 - Properties :: ~dcl-Control-GetProperty~, ~dcl-Control-SetProperty~,
   ~dcl-Control-GetProperties~, ~dcl-Control-GetName~,
   ~dcl-Control-GetControlType~, and a ~dcl-Control-Get...~ and a
@@ -2135,8 +2145,11 @@ and lets the user select up to 7 days in a row as soon as ~MaxSelectCount~ is mo
 the like do for one where only one day can be selected; ~dcl-OptionList-SetCurSel~ always
 returns ~T~; ~dcl-TabStrip-SetCurSel~, ~HideTab~ and ~ShowTab~ call the handler of
 ~Changed~ when they change the tab, the first one always, and the last two always return
-~T~. One difference: ~PaintPicture~ with a
-mask draws a bitmap as documented, where OpenDCL draws nothing.
+~T~; ~dcl-Form-Enable~ returns ~T~ only when the form was disabled; ~dcl-Form-CloseAll~
+returns ~nil~ and closes the forms with -1; ~dcl-Control-ZOrder~ changes the order of the
+Tab key too; a form that a program resizes does not call the handler of ~Size~. Two
+differences: ~PaintPicture~ with a mask draws a bitmap as documented, where OpenDCL draws
+nothing; ~dcl-Form-Center~ with a size gives the form this size, as documented.
 
 The old spelling with underscores, ~dcl_Form_Show~, works too. A form or a
 control is given by its handle, the value of the variable ~Demo/Main~ or
