@@ -3686,6 +3686,96 @@ Skipped when clautolisp-sbcl is not on disk."
           (is (string= "beforeran" (without-returns stdout))
               "the forms before each failure ran: ~S" stdout)))))
 
+;;; --- no ; reaches the CAD's READ ---------------------------------------
+;;;
+;;; alfe-bricscad-v27-read-semicolon-in-string. BricsCAD V27's READ takes a
+;;; ; inside a string for a comment once a \" (27.1.05) or a \\ (27.1.07)
+;;; came before it. The engine hosted here has no such bug, so the tests
+;;; replace its READ by one that fails on ANY text holding a semicolon.
+
+(defparameter +semicolon-hostile-read+
+  '("(setq t--native-read read)"
+    "(defun read (text) (if (vl-string-search (chr 59) text) (/ 1 0) (t--native-read text)))")
+  "Forms that leave the hosted engine with a READ no ; may reach.")
+
+(defparameter +semicolon-strings-file+
+  (format nil "~{~A~%~}"
+          '("; a leading ; comment"
+            "(setq r1 (list \"a;b\"))"
+            "(setq r2 (list \"\\\"\" \"a;b\"))"
+            "(setq r3 (list \"a\\\"b\" \"a;b\"))"
+            "(setq r4 (list \"\\\";\"))"
+            "(setq r5 (list \"a;b\" \"\\\"\")) ; after \"a\" form"
+            "(setq r6 (list \"\\\\\" ; a \"line\" comment ("
+            "               \"a;b\"))"
+            "(setq r7 (list \"x\\;y\" ;| block ; comment |; \"a;12\"))"
+            "(defun ka (c) (cond ((= c \"\\\"\") \"&quot;\") (t c)))"
+            "(setq r8 (ka \"\\\"\"))"))
+  "The texts BricsCAD V27 misreads, and their neighbours.")
+
+(test protocol-no-semicolon-reaches-the-cad-read
+  "A loaded file and the request forms themselves read right whatever the
+CAD's READ makes of a semicolon: in a string, escaped or not, and in line and
+block comments. Skipped when clautolisp-sbcl is not on disk."
+  (let ((binary (clautolisp-engine-binary)))
+    (if (not binary)
+        (is (null (clautolisp-engine-binary))
+            "clautolisp-sbcl not present; semicolon test skipped.")
+        (multiple-value-bind (statuses stdout stderr)
+            (drive-hosted-engine
+             binary nil
+             :forms-fn
+             (lambda (workdir)
+               (let ((f (merge-pathnames "semicolons.lsp" workdir)))
+                 (%write-lsp f +semicolon-strings-file+)
+                 (append +semicolon-hostile-read+
+                         (list (format nil "(load ~S)" (namestring f))
+                               "(prin1 (list r1 r2 r3 r4 r5 r6 r7 r8))"
+                               "(prin1 (list \"\\\"\" \"c;d\" \"\\\\\" \";\")) ; done")))))
+          (is (every (lambda (status) (search " OK" status)) statuses)
+              "every request must succeed, got ~S -- ~S" statuses stderr)
+          (is (string= (concatenate
+                        'string
+                        "((\"a;b\") (\"\\\"\" \"a;b\") (\"a\\\"b\" \"a;b\") (\"\\\";\")"
+                        " (\"a;b\" \"\\\"\") (\"\\\\\" \"a;b\") (\"x;y\" \"a;12\") \"&quot;\")"
+                        "(\"\\\"\" \"c;d\" \"\\\\\" \";\")")
+                       (without-returns stdout))
+              "every string must keep its semicolon: ~S" stdout)
+          (is (string= "" stderr))))))
+
+(test protocol-text-for-read-has-no-semicolon
+  "The rewriting itself: what READ is given, character for character.
+Skipped when clautolisp-sbcl is not on disk."
+  (let ((binary (clautolisp-engine-binary)))
+    (if (not binary)
+        (is (null (clautolisp-engine-binary))
+            "clautolisp-sbcl not present; rewriting test skipped.")
+        (loop with cases = '(("(a \"b\")"               "(a \"b\")")
+                             ("\"a;b\""                 "\"a\\073b\"")
+                             ("(\"\\\"\" \"a;b\")"      "(\"\\\"\" \"a\\073b\")")
+                             ("(\"\\\\\" \";\")"        "(\"\\\\\" \"\\073\")")
+                             ("\"x\\;y\""               "\"x\\073y\"")
+                             ("\"x\\\\;y\""             "\"x\\\\\\073y\"")
+                             ("(a ; \"b\" (
+ c)"                                                    "(a 
+ c)")
+                             ("(a;| ; \" |;b \"c;d\")"  "(a b \"c\\073d\")")
+                             ("(a) ; end"               "(a) ")
+                             ("a ;| open"               "a  "))
+              with outputs = (multiple-value-bind (statuses stdout)
+                                 (drive-hosted-engine
+                                  binary
+                                  (mapcar (lambda (case)
+                                            (format nil "(progn (princ (autolisp-source-text-for-read ~S)) (princ \"@\"))"
+                                                    (first case)))
+                                          cases))
+                               (is (every (lambda (status) (search " OK" status)) statuses))
+                               (uiop:split-string stdout :separator "@"))
+              for (text expected) in cases
+              for output in outputs
+              do (is (string= expected (without-returns output))
+                     "~S must give ~S, got ~S" text expected output)))))
+
 ;;; --- a failure is reported ONCE --------------------------------------
 ;;;
 ;;; alfe-cad-error-reported-twice-on-stderr. The server loop wrote each

@@ -115,7 +115,9 @@
             (if (> alfe--depth 0)
               (setq alfe--depth (- alfe--depth 1)))))))
     (setq alfe--idx (+ alfe--idx 1)))
-  (and alfe--started (not alfe--in-string) (not alfe--in-comment) (= alfe--depth 0)))
+  ;; TEXT is made of whole lines, so its end closes a line comment: the
+  ;; request (foo) ; note is complete, and used to be waited for for ever.
+  (and alfe--started (not alfe--in-string) (= alfe--depth 0)))
 
 (defun autolisp-protocol-pop-file-lines (alfe--path / alfe--lines)
   (setq alfe--lines (autolisp-protocol-slurp-lines alfe--path))
@@ -194,7 +196,7 @@
   alfe--line)
 
 (defun autolisp-protocol-read-from-text (alfe--text / alfe--f alfe--value)
-  (read alfe--text))
+  (autolisp-read-source-text alfe--text))
 
 (defun autolisp-protocol-remote-read (/ alfe--acc alfe--line)
   (setq alfe--acc "")

@@ -9127,6 +9127,9 @@ is handled differently by every engine tested:
 
 (the BLOCK-comment column is the `;| ... |;` form)
 
+BricsCAD V27 (27.1.05 and 27.1.07, Windows, 2026-12-10) skips a leading
+comment of either kind and returns the object, as AutoCAD does.
+
 So BricsCAD V25 / V26 return `NIL` the instant the first non-blank thing
 their reader meets is any comment, of either kind, before any real object.
 AutoCAD 2022 skips both kinds: the block-comment `NIL` first reported for
@@ -9135,13 +9138,33 @@ is uniformly lenient for both. (Trailing comments — after the first
 object, or between repeated `read` calls on one string — are not
 characterized here.)
 
+**** A semicolon inside a string: BricsCAD V27 defect
+BricsCAD V27's `read` can take a `;` *inside a string literal* for the
+start of a comment. It then drops the rest of the line and fails with
+"malformed list on input". The build decides which text triggers it:
+
+| Text given to `read` | V25 25.2.05 | V27 27.1.05 fr_FR | V27 27.1.07 en_US | AutoCAD 2022 |
+|----------------------+-------------+-------------------+-------------------+--------------|
+| =(list "a;b")=       | right       | right             | right             | -            |
+| =(list "\"" "a;b")=  | right       | *error*           | right             | right        |
+| =(list "\";")=       | right       | *error*           | right             | -            |
+| =(list "\\" "a;b")=  | right       | right             | *error*           | right        |
+
+This is a defect, not a rule of the language: `load` of the same text is
+right on every engine, and clautolisp does not reproduce it. A program that
+gives source text to `read` can write the character as the octal escape
+`\073`, which every engine reads as `;` ("-": not measured), also when a digit follows; `\;`
+reads as `;` too. alfe does so for the files and expressions it loads
+(since 2.6.31). Measured 2026-12-21 and 2026-12-22.
+
 **** Per-dialect behavior (clautolisp 2.1.1+)
 clautolisp reproduces this per `--dialect`, and emits an advisory
 `[read-leading-comment]` dialect-portability warning (autolisp-spec
 ch. 25) wherever the effective behavior is a hazard on a real engine:
 
 - `--dialect bricscad`: returns `NIL` for a leading comment of either
-  kind (matching real BricsCAD exactly) and warns for both.
+  kind (matching BricsCAD V25 / V26) and warns for both; from
+  `bricscad-v27` on, skips it as V27 does.
 - `--dialect autocad`: skips a leading comment of either kind silently
   (matches real AutoCAD 2022 and clautolisp's own default; 2.4.50 --
   before, a leading block comment returned `NIL` and warned).

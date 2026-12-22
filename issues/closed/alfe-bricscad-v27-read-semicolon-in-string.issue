@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: alfe-bricscad-v27-read-semicolon-in-string — BricsCAD V27's READ takes a ";" inside a string for a comment, so alfe cannot load valid sources
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P1
 #+TYPE: bug
 #+DEPENDS: -
@@ -129,3 +129,36 @@ The bug should also be reported to Bricsys, with the first table.
 - =make test CAD=bricscad= in outils-autolisp's =test-alpha= gets past loading
   =autolisp-test/test-framework.lsp= on BricsCAD V27 fr_FR.
 - The reader divergence of BricsCAD V27 is noted in the spec's READ entry.
+
+* DONE 2026-12-22 (alfe 2.6.31)
+
+As proposed: autolisp-source-text-for-read (it replaces
+autolisp-source-strip-block-comments) drops line and block comments and
+writes a ; in a string as \073, only in the text given to READ. Every READ of
+user text goes through autolisp-read-source-text: the loader, the -x file and
+REPL requests, the protocol server, and the read-back checks of
+alfe-normalized-source-text / alfe-open-request-text. An escaped semicolon,
+"\;", becomes "\073" and not "\\073", which would be another string.
+
+Measured on AutoCAD 2022, BricsCAD V25.2.05, V27.1.05 and V27.1.07: "a\0731"
+is a;1, "\;" is ;, and each failing text of the first table reads right once
+rewritten.
+
+Acceptance:
+- Tests protocol-no-semicolon-reaches-the-cad-read (loaded file and -x
+  requests; the hosted engine's READ is replaced by one that fails on any ;,
+  so it fails with the old runtime) and protocol-text-for-read-has-no-semicolon.
+- The real loader (autolisp-source-load) run inside the CADs on a file with
+  these forms: right on AutoCAD 2022, V25, V27.1.05, V27.1.07; the old one
+  fails on both V27 builds with the message above.
+- NOT RUN here: alfe driving V27 end to end, and outils-autolisp's
+  make test CAD=bricscad (its current driver is not on this machine).
+- Spec, READ entry: V27's defect and its comment skipping. The
+  read-leading-comment policy already returned BAR for bricscad-v27
+  (:read-skips-leading-comment, dialect.lisp).
+
+Found on the way and fixed: a request ending in a line comment, (foo) ; note,
+was never complete for autolisp-protocol-form-complete-p, so the CAD-side
+server waited for ever.
+
+Still to do by pjb: report the bug to Bricsys, with the first table.
