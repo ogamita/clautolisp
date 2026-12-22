@@ -1137,8 +1137,7 @@ explicitly.~%"))
       ;; Break-on-caught (spec §10.2): off unless the debugger armed the hook.
       (when clautolisp.autolisp-runtime:*autolisp-caught-error-hook*
         (funcall clautolisp.autolisp-runtime:*autolisp-caught-error-hook* condition))
-      (%set-errno-for-caught-error
-       (autolisp-runtime-error-errno condition))
+      (%set-errno-for-caught-condition condition)
       (make-autolisp-catch-all-error
        ;; vl-exit-* outside a VLX: no message -- nil on AutoCAD, "" on
        ;; BricsCAD (%VL-EXIT-OUTSIDE-VLX).
@@ -3042,10 +3041,8 @@ Unicode beyond."
         (:cp1252 (if (< code 256) (byte-character code) (code-char code)))
         (t (code-char code))))))
 
-;;; SPEC-UNCERTAIN: Windows' best-fit table is approximated by
-;;; %BEST-FIT-BASE-LETTER (the Latin diacritic rule and the measured extras);
-;;; the rest of its Greek, fullwidth and symbol rows is unmeasured
-;;; (deferred-spec-research, "Encoding replacement").
+;;; Windows' best-fit table is %BEST-FIT-BASE-LETTER: measured on 492
+;;; characters, the Latin diacritic rule elsewhere.
 (defun %character->code (character mode)
   "The code of CHARACTER under MODE. Under :CP1252 (BricsCAD on Windows) a
 character windows-1252 lacks is first best-fitted -- ā and α give 97, as
@@ -4511,6 +4508,18 @@ NIL when the host has none (--host nihil)."
                  (clautolisp.autolisp-reader:character-encodable-p character format))
                formats))
 
+(defun %operator-encoding-replacement (operator-name)
+  "The replacement policy the dialect has for OPERATOR-NAME alone, or NIL."
+  (let ((feature (cond ((member operator-name '("PRINC" "PRIN1" "PRINT") :test #'equal)
+                        :print-encoding-replacement)
+                       ((equal operator-name "WRITE-CHAR")
+                        :write-char-encoding-replacement))))
+    (and feature
+         (%vendor-product)
+         (ignore-errors
+          (clautolisp.autolisp-reader:dialect-feature-for (current-evaluation-dialect)
+                                                          feature)))))
+
 (defun %encodable-output-text (text stream operator-name &optional file)
   "TEXT made writable to STREAM (FILE the AutoLISP file object when the
 destination is one, else the terminal): TEXT itself when every character fits
@@ -4532,7 +4541,8 @@ says -- or an AutoLISP error when the policy is to signal."
             (clautolisp.autolisp-runtime:resolve-encoding-replacement
              (if file :file :terminal)
              :sysvar-value (%encoding-replacement-sysvar-value))
-          (declare (ignore source))
+          (when (eq source :dialect)
+            (setf policy (or (%operator-encoding-replacement operator-name) policy)))
           (with-output-to-string (out)
             (loop for character across text
                   for misfit = (%first-unencodable-format character formats)
@@ -5970,6 +5980,29 @@ non-negative. system-variables.issue, 'rtos/distance float-format'."
         (subseq s 0 (1- (length s)))
         s)))
 
+(defun %double-places (x p)
+  "P decimals, or as many as the 16 significant digits of a double leave the
+non-negative X: AutoCAD 2022 and BricsCAD V25 / V27 print no more in RTOS and
+ANGTOS, whatever the precision asked -- (rtos 12345.678901234567 2 20) has 11,
+0.000123... 19 (probe-catalogue-gaps-3.lsp and -4.lsp, 2026-12-22). At that
+limit AutoCAD's last digit is sometimes one off (57.29577951308233 at 14
+decimals, ...232 at 15); this rounds the exact value, as BricsCAD."
+  (let ((x (abs (rational x)))
+        (p (max 0 p)))
+    (if (or (zerop x) (and (<= p 6) (< x (expt 10 9))))
+        p
+        (let ((e (floor (log (coerce x 'double-float) 10))))
+          (loop while (< x (expt 10 e)) do (decf e))
+          (loop while (>= x (expt 10 (1+ e))) do (incf e))
+          (max 0 (min p (- 15 e)))))))
+
+(defun %past-double-digits-p (n)
+  "True when N has more than 16 digits before the point: RTOS then prints it
+in the scientific form in the modes 2 and 3, as AutoCAD and BricsCAD do 1.0e20
+and 12345678901234567890.0 (1234567890123456.7 is still \"1234567890123457\",
+2026-12-22). SPEC-UNCERTAIN between 1.3e15 and 1.2e19: 1e16 is taken."
+  (>= (abs (rational n)) (expt 10 16)))
+
 (defun %format-scientific-real (n p &optional half-even keep-negative-zero)
   "Scientific (mode 1) formatting for RTOS in AutoCAD style: uppercase
 E, an always-signed exponent zero-padded to at least two digits, e.g.
@@ -5985,8 +6018,8 @@ and SBCL (ccl-suite-failures.issue). Measured (probes/sources/probe-rtos.lsp,
 AutoCAD 2022 + BricsCAD, 2026-10-03): precision 0 has NO decimal point --
 (rtos 2.5 1 0) is \"3E+00\", (rtos 0.0 1 0) \"0E+00\"; a tie rounds AWAY
 from zero on AutoCAD (\"3E+00\") but to EVEN on BricsCAD (\"2E+00\"), so
-HALF-EVEN selects the BricsCAD rule."
-  (let* ((p (max 0 p))
+HALF-EVEN selects the BricsCAD rule. No more than 15 decimals (2026-12-22)."
+  (let* ((p (min 15 (max 0 p)))
          (x (abs (rational n)))
          (e 0)
          (ticks 0))
@@ -6075,8 +6108,10 @@ LUPREC-as-power-of-two convention for architectural (mode 4) and
 fractional (mode 5) RTOS output (LUPREC 4 => 1/16, LUPREC 8 => 1/256).
 Rounds to the nearest 1/DENOM, halves away from zero; rounding that lands
 on a full unit carries into WHOLE. Returns (values WHOLE NUMER DENOM);
-NUMER is 0 when there is no fractional part."
-  (let* ((pp (max 0 p))
+NUMER is 0 when there is no fractional part. The products shift 1 left by P
+in 32 bits: P counts modulo 32 ((rtos 5.3 4 33) is 5 1/2\", as 1). At 31 theirs
+overflows, a negative fraction on BricsCAD; 2^31 here (2026-12-22)."
+  (let* ((pp (mod (max 0 p) 32))
          (denom (expt 2 pp))
          (ticks (%round-half-away (* (rational inches) denom)))
          (whole (floor ticks denom))
@@ -6123,15 +6158,16 @@ The inches are rounded (halves away from zero) BEFORE the feet are split
 off, so 11.999 at P 2 carries into 1'-0\". DIMZIN's decimal bits (8:
 trailing zeros, 4: a leading zero) apply to the inches, its feet/inch code
 to the assembly (%FEET-AND-INCHES). UNITMODE has no visible effect.
+The inches have at most the 16 digits of a double (%DOUBLE-PLACES).
 Measured: (rtos 17.5 3 2) => 1'-5.5\" under DIMZIN 8, 1'-5.50\" under 0."
   (declare (ignore unitmode))
-  (let* ((pp (max 0 p))
+  (let* ((pp (%double-places (mod (abs (rational n)) 12) p))
          (scale (expt 10 pp))
          (ticks (%round-half-away (* (rational (abs n)) scale)))
          (feet (floor ticks (* 12 scale)))
          (inch-ticks (- ticks (* feet 12 scale)))
          (inches-text (%apply-dimzin-decimal
-                       (%format-decimal-real (/ inch-ticks scale) pp)
+                       (%ticks-text inch-ticks pp)
                        dimzin)))
     (%feet-and-inches (minusp n) feet inches-text (zerop inch-ticks) dimzin)))
 
@@ -6192,7 +6228,9 @@ precision of -3. The other dialects keep accepting low modes."
      (values mode precision))
     (:bricscad
      (%refuse-unit-mode-above mode highest operator-name)
-     (when (and precision (< precision -1))
+     ;; ANGTOS takes a precision up to 32 there; RTOS any
+     (when (and precision (or (< precision -1)
+                              (and (> precision 32) (string= operator-name "angtos"))))
        (signal-builtin-argument-error
         :invalid-integer-argument (string-upcase operator-name)
         "bad argument type <~D> ; expected <INTEGER> at [~A]" precision operator-name))
@@ -6256,7 +6294,9 @@ negative modes are accepted (deferred-error-catalogue-strings-numbers)."
      (case m
        (1 (%format-scientific-real n p (%bricscad-product-dialect-p)
                                    (%bricscad-product-dialect-p)))
-       (3 (%format-engineering-real n p unitmode dimzin))
+       (3 (if (%past-double-digits-p n)
+              (%format-scientific-real n p (%bricscad-product-dialect-p))
+              (%format-engineering-real n p unitmode dimzin)))
        (4 (%format-architectural-real n p unitmode dimzin))
        (5 (%format-fractional-real n p unitmode))
        (otherwise
@@ -6264,11 +6304,14 @@ negative modes are accepted (deferred-error-catalogue-strings-numbers)."
         ;; (rtos -0.0001 2 3) is \"0.000\", (rtos -0.4 2 0) \"0\", (rtos (- 0.0)
         ;; 2 3) \"0.000\", while (rtos -0.0005 2 3) stays \"-0.001\" (V26,
         ;; probe-print-nil-zero.lsp, 2026-12-10).
-        (let ((n (if (and (%bricscad-product-dialect-p)
-                          (zerop (%fixed-ticks n (max 0 p))))
-                     (abs n)
-                     n)))
-          (%apply-dimzin-decimal (%format-decimal-real n p) dimzin)))))))
+        (let* ((places (%double-places n p))
+               (n (if (and (%bricscad-product-dialect-p)
+                           (zerop (%fixed-ticks n places)))
+                      (abs n)
+                      n)))
+          (if (%past-double-digits-p n)
+              (%format-scientific-real n p (%bricscad-product-dialect-p))
+              (%apply-dimzin-decimal (%format-decimal-real n places) dimzin))))))))
 
 (defun %fixed-ticks (x places)
   "X rounded to PLACES decimals, halves away from zero, as an integer count
@@ -6288,14 +6331,22 @@ of 10^-PLACES units -- exact, so neither host's ~F rounding decides."
 printed W. The language is EDTIME's, the locale (*EDTIME-LANGUAGE*)."
   (if (eq (%edtime-language) :fr) "O" "W"))
 
-(defun %angtos-dms-ticks (degrees p)
+(defun %angtos-second-places (surveyor-p)
+  "The most decimals ANGTOS prints of a second: 14 on BricsCAD V25 / V27; on
+AutoCAD 2022 13 in mode 1, 9 in the surveyor's mode 4 (2026-12-22)."
+  (cond ((not (eq (%vendor-product) :autocad)) 14)
+        (surveyor-p 9)
+        (t 13)))
+
+(defun %angtos-dms-ticks (degrees p &optional (most-places 14))
   "DEGREES (non-negative) rounded at ANGTOS mode-1 precision P: (values
 TICKS UNIT-PER-DEGREE SECOND-DECIMALS), the rounding unit being the degree
-(P 0), the minute (P 1-2), the second (P 3-4) or a 10^-(P-4) second (P 5+)."
+(P 0), the minute (P 1-2), the second (P 3-4) or a 10^-(P-4) second (P 5+, to 14 decimals; 13 on
+AutoCAD 2022: %ANGTOS-SECOND-PLACES)."
   (cond ((<= p 0) (values (%round-half-away (rational degrees)) 1 0))
         ((<= p 2) (values (%round-half-away (* (rational degrees) 60)) 60 0))
         ((<= p 4) (values (%round-half-away (* (rational degrees) 3600)) 3600 0))
-        (t (let ((k (- p 4)))
+        (t (let ((k (min (- p 4) most-places)))
              (values (%round-half-away (* (rational degrees) 3600 (expt 10 k)))
                      (* 3600 (expt 10 k)) k)))))
 
@@ -6321,7 +6372,8 @@ both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
          (east (if north (< deg 90) (> deg 270)))
          (ns (if north "N" "S"))
          (ew (if east "E" (%angtos-west-letter))))
-    (multiple-value-bind (ticks unit k) (%angtos-dms-ticks off p)
+    (multiple-value-bind (ticks unit k)
+        (%angtos-dms-ticks off p (%angtos-second-places t))
       ;; A hair past north, 1.5707963268 at precision 0: AutoCAD keeps the
       ;; unrounded side, "N 0d W"; BricsCAD names a deviation that ROUNDS
       ;; to zero east, "N 0d E" (probe-rtos.lsp angtos, 2026-10-03).
@@ -6363,12 +6415,15 @@ both measured, on AutoCAD and BricsCAD. UNITMODE 1 drops the spaces."
          (rad (mod (rational (coerce angle 'double-float)) two-pi))
          (degrees (* rad (/ 180 (rational pi)))))
     (flet ((decimal (x suffix)
-             (concatenate 'string
-                          (%apply-dimzin-decimal (%ticks-text (%fixed-ticks x p) p) dimzin)
-                          suffix)))
+             (let ((places (%double-places x p)))
+               (concatenate 'string
+                            (%apply-dimzin-decimal
+                             (%ticks-text (%fixed-ticks x places) places) dimzin)
+                            suffix))))
       (make-autolisp-string
        (case m
-         (1 (multiple-value-call #'%angtos-dms-text (%angtos-dms-ticks degrees p)))
+         (1 (multiple-value-call #'%angtos-dms-text
+              (%angtos-dms-ticks degrees p (%angtos-second-places nil))))
          (2 (decimal (* degrees 10/9) "g"))
          (3 (decimal rad "r"))
          (4 (%angtos-surveyor rad p unitmode))
@@ -6882,9 +6937,21 @@ under clautolisp / strict / lax, which reset it on every success."
 (defun %set-errno-for-caught-error (code)
   "Set ERRNO to CODE for an error VL-CATCH-ALL-APPLY caught -- except under a
 vendor dialect: neither AutoCAD 2022 (errkeep3-probe, 2026-12-21) nor
-BricsCAD (errno-eol-probe G, 2026-12-14) sets ERRNO for a caught error."
+BricsCAD (errno-eol-probe G, 2026-12-14) sets ERRNO for a caught error. The few
+errors that do set it, SETVAR's and AutoCAD's on a table name, carry their
+own code (%SET-ERRNO-FOR-CAUGHT-CONDITION)."
   (unless (%vendor-product)
     (set-autolisp-errno-for-error code)))
+
+(defun %set-errno-for-caught-condition (condition)
+  "Set ERRNO for the AutoLISP error CONDITION that VL-CATCH-ALL-APPLY caught:
+the code the product was measured to leave, when CONDITION carries one, even
+under a vendor dialect -- (setvar \"DATE\" 1.0) leaves 20 on both products,
+\(setvar \"LUPREC\" 99) 22 on AutoCAD (probe-catalogue-gaps-4.lsp, 2026-12-22)."
+  (let ((explicit (clautolisp.autolisp-runtime:autolisp-runtime-error-explicit-errno condition)))
+    (if (and explicit (plusp explicit))
+        (set-autolisp-errno explicit)
+        (%set-errno-for-caught-error (autolisp-runtime-error-errno condition)))))
 
 (defun %entmake-failure-errno ()
   "The ERRNO a refused ENTMAKE / ENTMAKEX leaves, as measured (sunset campaign
@@ -6893,15 +6960,23 @@ unknown type, 47 for a missing required group (a LINE without its points);
 BricsCAD 0 for all, except a symbol-table record without a name: 1 (V25 /
 V27, sr-probe.lsp section F, 2026-12-14; AutoCAD unmeasured there, taken as
 a missing group), and a bare BLOCK_RECORD row with its 70: 510 (V25 / V27,
-tr-probe, 2026-12-14). A dialect without a product follows AutoCAD."
+tr-probe, 2026-12-14). An ENDBLK without its BLOCK leaves 46 on both
+(2026-12-22); a BLOCK inside another 0 on AutoCAD, 510 on BricsCAD; one with
+an invalid name 1, an empty one 1 and 0. A dialect without a product follows
+AutoCAD."
   (let ((reason clautolisp.autolisp-runtime:*entmake-failure-reason*))
     (if (%bricscad-product-p)
         (case reason
           (:table-record-no-name 1)
-          (:block-record-row 510)
+          ((:block-record-row :nested-block) 510)
+          (:no-open-block 46)
+          (:invalid-block-name 1)
           (t 0))
         (case reason
           (:no-type 30)
+          (:no-open-block 46)
+          (:nested-block 0)
+          ((:invalid-block-name :no-block-name) 1)
           ((:missing-group :table-record-no-name) 47)
           ;; a measured ERRNO given as the reason itself (cador's AutoCAD
           ;; symbol-table records, entmake-symbol-table-records.issue)
@@ -7018,6 +7093,19 @@ Data without markers is accepted."
          (not (%bricscad-product-p))
          1048)))
 
+(defun %mistyped-group-p (code value)
+  "True when VALUE has not the type of the DXF group CODE, for which ENTMAKE
+signals an error on AutoCAD 2022 and BricsCAD V25 / V27: a number for a string,
+a string for a number, an atom for a point. A real for an integer, (62 . 1.5), is
+one on AutoCAD only. Measured on 1, 2, 6, 7, 8, 10, 39, 40, 62 and 70 (2026-12-22);
+the ranges are DXF's."
+  (let ((text-p (or (stringp value) (typep value 'autolisp-string))))
+    (cond ((or (<= 0 code 4) (<= 6 code 9)) (realp value))
+          ((or (<= 10 code 18) (= code 210)) (or (realp value) text-p))
+          ((or (<= 38 code 59) (<= 140 code 149)) text-p)
+          ((or (<= 60 code 79) (<= 90 code 99) (<= 170 code 179) (<= 270 code 289))
+           (or text-p (and (floatp value) (eq (%vendor-product) :autocad)))))))
+
 (defun require-entity-groups (data operator-name)
   ;; A group with no value -- (cons 10 nil), that is (10) -- is an error on
   ;; AutoCAD 2022 ("groupe DXF incorrect: (10)") and BricsCAD V25 / V26 ("bad
@@ -7026,8 +7114,11 @@ Data without markers is accepted."
   ;; deferred-error-catalogue-geometry-entities). (-3) is left alone: an
   ;; extended-data marker, not a group with a missing value.
   (dolist (pair data data)
-    (when (and (consp pair) (integerp (car pair)) (null (cdr pair))
-               (/= -3 (car pair)))
+    (when (and (consp pair) (integerp (car pair))
+               (or (and (null (cdr pair)) (/= -3 (car pair)))
+                   (and (member operator-name '("ENTMAKE" "ENTMAKEX") :test #'equal)
+                        (%vendor-product)
+                        (%mistyped-group-p (car pair) (cdr pair)))))
       (signal-builtin-argument-error
        :invalid-list-argument
        operator-name
@@ -7035,7 +7126,7 @@ Data without markers is accepted."
        operator-name
        (autolisp-string-value (builtin-vl-prin1-to-string pair))))))
 
-(defun builtin-entmake (data)
+(defun builtin-entmake (&optional (data nil data-p))
   ;; Documented to set ERRNO on failure. Code 36 = "Bad entity type".
   ;; AutoCAD / BricsCAD return the SUPPLIED entity-definition list on
   ;; success (verbatim, without the injected (-1 . ename) / (5 . handle)
@@ -7046,6 +7137,11 @@ Data without markers is accepted."
   ;; (0 . "ENDBLK") — returns the new block's NAME, not the data echo
   ;; (the vendor block-creation contract); the host signals that case
   ;; by returning the name as a string.
+  ;; (entmake) and (entmakex) are nil and do nothing: a block definition left
+  ;; open stays open, ENDBLK completes it (AutoCAD 2022, BricsCAD V27,
+  ;; probe-block-definition-errors.lsp, 2026-12-22)
+  (unless data-p (return-from builtin-entmake nil))
+  (setf clautolisp.autolisp-runtime:*entmake-failure-reason* nil)
   (require-proper-list data "ENTMAKE")
   (require-entity-groups data "ENTMAKE")
   (let ((errno (%autocad-attribute-order-errno data)))
@@ -7060,10 +7156,12 @@ Data without markers is accepted."
       (result (errno-and-return 0 data))
       (t (errno-and-return (or (%attribute-refusal-errno data) (%entmake-failure-errno)) nil)))))
 
-(defun builtin-entmakex (data)
+(defun builtin-entmakex (&optional (data nil data-p))
   ;; Same ERRNO contract as ENTMAKE, but the return value is the new
   ;; entity's ENAME (not the DXF list): the ename feeds straight into
   ;; entget / entmod / entdel. See issues/closed/entmakex-returns-list.
+  (unless data-p (return-from builtin-entmakex nil))
+  (setf clautolisp.autolisp-runtime:*entmake-failure-reason* nil)
   (require-proper-list data "ENTMAKEX")
   (require-entity-groups data "ENTMAKEX")
   (let ((errno (%autocad-attribute-order-errno data)))
@@ -7122,7 +7220,8 @@ Data without markers is accepted."
                                (require-string handle-string "HANDENT")))))
     (if result
         (errno-and-return (%kept-success-errno) result)
-        (errno-and-return 13 nil))))
+        ;; 13 on AutoCAD 2022; BricsCAD V25 / V27 leave ERRNO (2026-12-22)
+        (errno-and-return (if (%bricscad-product-p) nil 13) nil))))
 
 (defun require-pickset (object operator-name)
   (unless (typep object 'autolisp-pickset)
@@ -7298,11 +7397,15 @@ point."
 (defun require-symbol-table-name (kind operator-name)
   (let ((name (autolisp-string-value (require-string kind operator-name))))
     (unless (member name +symbol-table-names+ :test #'string-equal)
-      (signal-builtin-argument-error
-       :invalid-table-kind
-       operator-name
-       "~A: invalid table name ~S."
-       operator-name name))
+      ;; AutoCAD 2022 leaves ERRNO 19 (2026-12-22)
+      (if (eq (%vendor-product) :autocad)
+          (clautolisp.autolisp-runtime:signal-autolisp-runtime-error-errno
+           19 :invalid-table-kind "~A: invalid table name ~S." operator-name name)
+          (signal-builtin-argument-error
+           :invalid-table-kind
+           operator-name
+           "~A: invalid table name ~S."
+           operator-name name)))
     name))
 
 (defun builtin-tblsearch (kind name &optional next-after)
@@ -7335,7 +7438,13 @@ point."
                                  (autolisp-string-value (require-string name "TBLOBJNAME")))))
     (if result
         (errno-and-return (%kept-success-errno) result)
-        result)))
+        ;; a KIND that is no table: ERRNO 18 on AutoCAD 2022 (2026-12-22)
+        (errno-and-return
+         (and (eq (%vendor-product) :autocad)
+              (not (member (autolisp-string-value kind) +symbol-table-names+
+                           :test #'string-equal))
+              18)
+         nil))))
 
 ;;; --- Named-object dictionaries + REGAPP ---------------------------
 ;;;
@@ -7351,10 +7460,14 @@ point."
   (host-namedobjdict (current-evaluation-host)))
 
 (defun builtin-dictsearch (dict-ename name &optional next-after)
-  (host-dictsearch (current-evaluation-host)
-                   (require-ename dict-ename "DICTSEARCH")
-                   (require-string name "DICTSEARCH")
-                   :next-after (autolisp-true-p next-after)))
+  ;; A miss leaves ERRNO 19 on AutoCAD 2022, ERRNO alone on BricsCAD
+  ;; (2026-12-22)
+  (let ((result (host-dictsearch (current-evaluation-host)
+                                 (require-ename dict-ename "DICTSEARCH")
+                                 (require-string name "DICTSEARCH")
+                                 :next-after (autolisp-true-p next-after))))
+    (errno-and-return (and (null result) (eq (%vendor-product) :autocad) 19)
+                      result)))
 
 (defun builtin-dictnext (dict-ename &optional rewind)
   (host-dictnext (current-evaluation-host)
@@ -7396,7 +7509,8 @@ point."
         (let ((result (host-regapp (current-evaluation-host) app-string)))
           (errno-and-return (if (or result (not (eq (%vendor-product) :autocad))) 0 83)
                             result))
-        (errno-and-return 0 nil))))
+        ;; an invalid name: 1 on AutoCAD 2022 (2026-12-22)
+        (errno-and-return (if (eq (%vendor-product) :autocad) 1 0) nil))))
 
 ;;; --- XDSIZE / XDROOM: extended-data size accounting ---------------
 ;;;

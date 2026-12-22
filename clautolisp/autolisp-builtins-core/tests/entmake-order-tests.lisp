@@ -297,3 +297,89 @@ DIALECT, with the ERRNO it left: (STATUS ERRNO)."
                do (is (eql autocad (%gap-value :autocad-2022 form)) "autocad ~A" writes)
                   (is (eql bricscad (%gap-value :bricscad-v27 form)) "bricscad ~A" writes))
       (ignore-errors (delete-file path)))))
+
+;;; --- probe-catalogue-gaps-3 / -4, probe-block-definition-errors, 2026-12-22 --
+
+(test rtos-angtos-print-no-more-than-a-double-holds
+  (loop for (form text) in
+        '(("(progn (setvar \"DIMZIN\" 8) (rtos 12345.678901234567 2 20))" "12345.67890123457")
+          ("(progn (setvar \"DIMZIN\" 8) (rtos 0.0001234567890123456 2 20))" "0.0001234567890123456")
+          ("(rtos 1234567890123456.7 2 3)" "1234567890123457")
+          ("(rtos 1.0e20 2 3)" "1.000E+20")
+          ("(rtos 1.0e20 3 13)" "1.0000000000000E+20")
+          ("(rtos 3.14159265358979 1 99)" "3.141592653589790E+00")
+          ("(rtos 3.14159265358979 3 10)" "3.1415926536\"")
+          ("(rtos (/ 2000.0 3.0) 3 15)" "55'-6.666666666666629\"")
+          ("(rtos 5.3 4 33)" "5 1/2\"")
+          ("(rtos 0.123456789012345 5 99)" "1/8")
+          ("(rtos 0.123456789012345 5 20)" "64727/524288")
+          ("(angtos 1.0 2 32)" "63.66197723675814g"))
+        do (dolist (dialect '(:autocad-2022 :bricscad-v27))
+             (is (equal text (%gap-value dialect form)) "~A ~A" dialect form)))
+  (is (eq :error (%gap-value :bricscad-v27 "(angtos 1.0 0 33)")))
+  (is (stringp (%gap-value :autocad-2022 "(angtos 1.0 0 33)")))
+  ;; decimals of a second: 13, and 9 for a bearing, on AutoCAD; 14 on BricsCAD
+  (flet ((decimals (dialect form)
+           (let ((text (%gap-value dialect form)))
+             (- (position #\" text) (position #\. text) 1))))
+    (is (= 13 (decimals :autocad-2022 "(angtos 1.0 1 32)")))
+    (is (= 9 (decimals :autocad-2022 "(angtos 1.0 4 32)")))
+    (is (= 14 (decimals :bricscad-v27 "(angtos 1.0 1 32)")))
+    (is (= 14 (decimals :bricscad-v27 "(angtos 1.0 4 32)")))))
+
+(test entmake-table-record-names-as-measured
+  (flet ((errno (dialect name)
+           (%gap-value dialect
+                       (format nil "(progn (setvar \"ERRNO\" 0) (if (entmake '((0 . \"LAYER\") (100 . \"AcDbSymbolTableRecord\") (100 . \"AcDbLayerTableRecord\") (2 . ~S) (70 . 0))) T (getvar \"ERRNO\")))"
+                               name))))
+    (loop for (name autocad bricscad) in '(("" 1032 1) ("a<b" 1032 1) ("a*b" 1032 1) (" a" 1032 1)
+                                           ("a " 1032 1) ("a|b" 1052 1) ("*A9" t 1) ("a.b" t t)
+                                           ("a b" t t))
+          do (flet ((same (expected value)
+                      (if (eq expected t) (and value (not (integerp value))) (eql expected value))))
+               (is (same autocad (errno :autocad-2022 name)) "autocad ~S" name)
+               (is (same bricscad (errno :bricscad-v27 name)) "bricscad ~S" name)))))
+
+(test entmake-refuses-a-group-of-the-wrong-type
+  (dolist (group '("(8 . 5)" "(1 . 5)" "(62 . \"x\")" "(40 . \"x\")" "(10 . 5)" "(70 . \"x\")"))
+    (let ((form (format nil "(entmake '((0 . \"TEXT\") (10 0.0 0.0 0.0) (40 . 1.0) (1 . \"a\") ~A))" group)))
+      (is (eq :error (%gap-value :autocad-2022 form)) "autocad ~A" group)
+      (is (eq :error (%gap-value :bricscad-v27 form)) "bricscad ~A" group)))
+  (let ((form "(entmake '((0 . \"LINE\") (62 . 1.5) (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)))"))
+    (is (eq :error (%gap-value :autocad-2022 form)))
+    (is (consp (%gap-value :bricscad-v27 form)))))
+
+(test entmake-block-definitions-lost-and-kept
+  (let ((block "(entmake '((0 . \"BLOCK\") (2 . \"~A\") (70 . 0) (10 0.0 0.0 0.0)))")
+        (line "(entmake '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)))")
+        (end "(setvar \"ERRNO\" 0) (setq r (entmake '((0 . \"ENDBLK\")))) (if r r (getvar \"ERRNO\"))"))
+    (flet ((answer (dialect &rest forms)
+             (%gap-value dialect (format nil "(progn ~{~A ~})" forms)))
+           (open-block (name) (format nil block name)))
+      (dolist (dialect '(:autocad-2022 :bricscad-v27))
+        ;; (entmake) does nothing
+        (is (equal "KEPT" (answer dialect (open-block "KEPT") line "(entmake)" "(entmakex)" end)))
+        (is (null (answer dialect "(entmake)")))
+        ;; a BLOCK in a BLOCK, a refused entity: the definition is lost
+        (is (eql 46 (answer dialect (open-block "A1") line (open-block "B1") line end)))
+        (is (eql 46 (answer dialect (open-block "E1") "(entmake '((0 . \"LINE\") (10 0.0 0.0 0.0)))" end)))
+        (is (eql 46 (answer dialect end)))
+        (is (eql 1 (answer dialect "(setvar \"ERRNO\" 0)" (open-block "a<b") "(getvar \"ERRNO\")"))))
+      (is (eql 0 (answer :autocad-2022 (open-block "A1") (open-block "B1") "(getvar \"ERRNO\")")))
+      (is (eql 510 (answer :bricscad-v27 (open-block "A1") (open-block "B1") "(getvar \"ERRNO\")"))))))
+
+(test errno-of-misses-and-caught-errors-as-measured
+  "From ERRNO 7: what AutoCAD 2022 and BricsCAD V27 leave."
+  (loop for (form autocad bricscad)
+        in '(("(handent \"zz\")" 13 7) ("(tblobjname \"NOSUCHTABLE\" \"0\")" 18 7)
+             ("(dictsearch (namedobjdict) \"NOSUCH\")" 19 7) ("(regapp \"\")" 1 7)
+             ("(vl-catch-all-apply 'setvar '(\"NOSUCHVAR9\" 1))" 7 7)
+             ("(vl-catch-all-apply 'setvar '(\"LUPREC\" 99))" 22 7)
+             ("(vl-catch-all-apply 'setvar '(\"LUPREC\" \"a\"))" 87 7)
+             ("(vl-catch-all-apply 'setvar '(\"DATE\" 1.0))" 20 20)
+             ("(vl-catch-all-apply 'tblnext '(\"NOSUCHTABLE\"))" 19 7)
+             ("(vl-catch-all-apply 'tblsearch '(\"NOSUCHTABLE\" \"0\"))" 19 7)
+             ("(vl-catch-all-apply 'car '(1))" 7 7))
+        do (let ((code (format nil "(progn (setvar \"ERRNO\" 7) ~A (getvar \"ERRNO\"))" form)))
+             (is (eql autocad (%gap-value :autocad-2022 code)) "autocad ~A" form)
+             (is (eql bricscad (%gap-value :bricscad-v27 code)) "bricscad ~A" form))))

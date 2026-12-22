@@ -494,6 +494,9 @@ something different with it (error-processing catalogue, cases 535-545,
   only follows.
 - BricsCAD V25 on Windows best-fits to the code page, the Windows
   WideCharToMultiByte default: U+012C becomes \"I\", U+4E2D becomes \"?\".
+- BricsCAD V27 on Windows does so in PRINC, PRIN1 and PRINT; its WRITE-LINE
+  writes the eight characters \\U+012C. WRITE-CHAR writes the low byte on
+  V25 and V27 (2026-12-22).
 - BricsCAD V26 on macOS writes the eight characters \\U+012C.
 
 The specification adopts none. Each dialect behaves as its product

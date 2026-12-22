@@ -105,3 +105,10 @@ V25.2 and V27.1 (probes/sunset/results/catalogue-gaps*).
 - 282: V27 answers as V26; clautolisp gives the same with the same TEXTSIZE.
 - Both add the layer group 8 names, and count an LWPOLYLINE's vertices when its
   90 is missing. Done.
+
+* Progress 2026-12-22 (clautolisp 2.6.38): names, group types, block definitions
+
+probe-catalogue-gaps-3.lsp, -4.lsp and probe-block-definition-errors.lsp. Done: the
+names of table records and blocks, the type of a group's value, the block
+definition lost by a refusal or a second BLOCK, ENDBLK's ERRNO 46, (entmake).
+Left: AutoCAD opens a BLOCK without a 2, and its ENDBLK is nil, ERRNO 43.

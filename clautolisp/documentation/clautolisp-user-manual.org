@@ -2206,7 +2206,7 @@ clautolisp decides with a /replacement policy/, the value R of
 | one char    | that character, e.g. ~?~                                             |
 | ~error~     | nothing: an AutoLISP error, before any of the text is written        |
 | ~low-byte~  | the character whose code is the low byte of the code point (AutoCAD) |
-| ~best-fit~  | the unaccented letter when the encoding has it, else ~?~ (BricsCAD on Windows) |
+| ~best-fit~  | the closest character of Windows' table, ~ā~ -> ~a~, else ~?~ (BricsCAD on Windows) |
 | ~escape~    | the characters ~\U+XXXX~ (BricsCAD on macOS)                         |
 
 Without the option, the clautolisp system variable
@@ -2215,7 +2215,9 @@ environment variable of the same name, ~""~ (the default) leaving it to the
 dialect -- and then the dialect: each vendor dialect does what its CAD does
 (~--dialect autocad~ keeps the low byte, ~--dialect bricscad-v25~ /
 ~bricscad-v26~ best-fit on Windows, ~--dialect bricscad~ / ~bricscad-v27~
-and macOS and Linux -- ~bricscad-mac~, ~bricscad-linux~ -- escape),
+and macOS and Linux -- ~bricscad-mac~, ~bricscad-linux~ -- escape; on Windows
+that is ~write-line~: ~princ~, ~prin1~ and ~print~ best-fit in every BricsCAD
+version, and ~write-char~ writes the low byte),
 and ~--dialect clautolisp~ writes the escape, as BricsCAD V26 does: nothing is
 lost and it reads back unambiguously. ~--strict~ and ~--lax~ do as
 ~--dialect clautolisp~.

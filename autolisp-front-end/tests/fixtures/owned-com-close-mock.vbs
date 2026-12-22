@@ -9,6 +9,11 @@ lifeRequest=fso.BuildPath(lifeRoot, scenario & ".request")
 lifeResult=fso.BuildPath(lifeRoot, scenario & ".result")
 errFile=fso.BuildPath(lifeRoot, scenario & ".errors")
 statusFile=fso.BuildPath(lifeRoot, "absent.status")
+' What the real bridge declares before the wait loop (detached mode, traces).
+Dim lifeHandle, lifeCmdRequest, lifeCmdResult, lifeVerb, lifeCmdError, lifeCmdDoc
+lifeHandle=0
+lifeCmdRequest=fso.BuildPath(lifeRoot, scenario & ".command")
+lifeCmdResult=fso.BuildPath(lifeRoot, scenario & ".command-result")
 lifeHelper="unused"
 lifeIdentity="unused"
 Set lifeStream=fso.CreateTextFile(lifeRequest, True)
@@ -20,6 +25,8 @@ created=(scenario <> "attached")
 attempts=0
 closed=False
 quitCalled=False
+Sub VBSDebug(msg)
+End Sub
 Sub AppendLine(path, text)
  Dim stream
  Set stream=fso.OpenTextFile(path, 8, True)

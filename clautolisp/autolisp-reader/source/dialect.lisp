@@ -626,6 +626,11 @@ platform+version spelling (dialect-platform-version-axis.issue):
     ;; the version's, not the platform's. V26 on Windows is unmeasured.
     (:encoding-replacement :bricscad :windows 27  :escape)
     (:encoding-replacement :bricscad t        nil :escape)
+    ;; That is WRITE-LINE. PRINC, PRIN1 and PRINT best-fit on V25 and V27 alike,
+    ;; and WRITE-CHAR writes the low byte of its code (Windows,
+    ;; probe-write-replacement.lsp, 2026-12-22).
+    (:print-encoding-replacement      :bricscad :windows nil :best-fit)
+    (:write-char-encoding-replacement :bricscad :windows nil :low-byte)
     ;; READ-LINE ends the line it returns at its first CR: \"a<CR>b<CR>\" is
     ;; read as \"a\", \"a<CR><CR><LF>b\" as \"a\" then \"b\" -- BricsCAD V25.2 /
     ;; V27.1 Windows (errno-eol-probe.lsp section I, 2026-12-14). Unmeasured

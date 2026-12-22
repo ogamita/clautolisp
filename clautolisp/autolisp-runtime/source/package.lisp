@@ -278,6 +278,7 @@
    #:call-with-autolisp-error-handler
    #:autolisp-errno
    #:autolisp-runtime-error-errno
+   #:autolisp-runtime-error-explicit-errno
    #:signal-autolisp-runtime-error
    #:signal-autolisp-runtime-error-errno
    #:*entmake-failure-reason*
