@@ -163,8 +163,10 @@ A type here without a family is accepted unchanged, as before.")
     :since-r13-p t)                    ; R13
   ;; --- Polylines ---
   (register-entity-family "LWPOLYLINE"
-    ;; 90 vertex count, 70 polyline flags; 10 repeated per vertex.
-    :required '(90 70)
+    ;; 90 vertex count, 70 polyline flags; 10 repeated per vertex. Without
+    ;; a 90 AutoCAD 2022 and BricsCAD V25 / V27 count the vertices
+    ;; (2026-12-22): %COMPLETE-LWPOLYLINE.
+    :required '(70)
     :subclasses '("AcDbPolyline")
     :since-r13-p t)                    ; R14 — post-R12, same marker contract
   (register-entity-family "POLYLINE"
@@ -313,6 +315,11 @@ absent."
     (if cell (cdr cell) default)))
 
 (defun %complete-lwpolyline (data)
+  (unless (assoc 90 data)
+    (let ((at (or (position 70 data :key #'car) (length data))))
+      (setf data (append (subseq data 0 at)
+                         (list (cons 90 (count 10 data :key #'car)))
+                         (nthcdr at data)))))
   (let* ((first-vertex (position 10 data :key #'car))
          (header (subseq data 0 (or first-vertex (length data))))
          (body (if first-vertex (subseq data first-vertex) '()))

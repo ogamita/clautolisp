@@ -84,22 +84,30 @@ list (:ERROR message)."
                    "~S ~A: ~S" dialect form result)))))
 
 (test rtos-and-angtos-refuse-a-mode-above-their-last
-  ;; cases 62, 70, and the V27 edges: rtos 6 / 9, angtos 5 / 9 signal.
+  ;; cases 62, 70, and the V27 edges: rtos 6 / 9, angtos 5 / 9 signal. AutoCAD
+  ;; 2022 names the mode, and refuses 0 and negative modes too (2026-12-22).
   (dolist (dialect +numeric-edge-dialects+)
-    (loop for (form expected) in
-          '(("(rtos 1.0 6)" "bad argument type <6> ; expected <INTEGER> at [rtos]")
-            ("(rtos 1.0 9)" "bad argument type <9> ; expected <INTEGER> at [rtos]")
-            ("(angtos 1.0 5)" "bad argument type <5> ; expected <INTEGER> at [angtos]")
-            ("(angtos 1.0 9)" "bad argument type <9> ; expected <INTEGER> at [angtos]"))
-          do (let ((result (%edge-run dialect form)))
-               (is (and (consp result) (eq :error (first result))
-                        (search expected (second result)))
-                   "~S ~A: ~S" dialect form result)))
-    ;; the documented modes, and 0 / negative ones, still answer
-    (is (stringp (%edge-string dialect "(rtos 1.0 5)")) "~S rtos 5" dialect)
-    (is (stringp (%edge-string dialect "(rtos 1.0 0)")) "~S rtos 0" dialect)
-    (is (stringp (%edge-string dialect "(angtos 1.0 4)")) "~S angtos 4" dialect)
-    (is (stringp (%edge-string dialect "(angtos 1.0 -1)")) "~S angtos -1" dialect)))
+    (let ((autocad (eq :autocad (clautolisp.autolisp-reader:autolisp-dialect-product
+                                 (clautolisp.autolisp-reader:find-autolisp-dialect dialect)))))
+      (loop for (function mode) in '(("rtos" 6) ("rtos" 9) ("angtos" 5) ("angtos" 9))
+            for form = (format nil "(~A 1.0 ~D)" function mode)
+            for expected = (if autocad
+                               (format nil "bad argument value: ~A mode: ~D" function mode)
+                               (format nil "bad argument type <~D> ; expected <INTEGER> at [~A]"
+                                       mode function))
+            do (let ((result (%edge-run dialect form)))
+                 (is (and (consp result) (eq :error (first result))
+                          (search expected (second result)))
+                     "~S ~A: ~S" dialect form result)))
+      ;; the documented modes still answer
+      (is (stringp (%edge-string dialect "(rtos 1.0 5)")) "~S rtos 5" dialect)
+      (is (stringp (%edge-string dialect "(angtos 1.0 4)")) "~S angtos 4" dialect)
+      ;; 0 and negative ones, elsewhere than on AutoCAD
+      (dolist (form '("(rtos 1.0 0)" "(angtos 1.0 -1)"))
+        (if autocad
+            (let ((result (%edge-run dialect form)))
+              (is (and (consp result) (eq :error (first result))) "~S ~A: ~S" dialect form result))
+            (is (stringp (%edge-string dialect form)) "~S ~A" dialect form))))))
 
 ;;;; Lot B: IEEE infinities. A real that overflows is inf.0 / -inf.0 on AutoCAD
 ;;;; 2022 and BricsCAD V25 / V26 / V27 (catalogue cases 17, 60, 133; the rest

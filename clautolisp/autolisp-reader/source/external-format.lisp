@@ -613,7 +613,17 @@ no line ending.")
 
 (defclass line-ending-output-stream
     (line-ending-stream trivial-gray-streams:fundamental-character-output-stream)
-  ((column :initform 0 :accessor line-ending-stream-column)))
+  ((column :initform 0 :accessor line-ending-stream-column)
+   (after-cr :initform nil :accessor line-ending-stream-after-cr
+             :documentation "When the last character written is a CR, the
+*CR-LF-OUTPUT-TOKEN* it was written under (:NONE for NIL), else NIL.")))
+
+(defvar *cr-lf-output-token* nil
+  "Whether a LF that follows a CR already written completes that CR LF instead
+of making another: \"\\r\\n\" printed to a Windows text file is CR LF, not
+CR CR LF. NIL: never (each LF is written CR LF). T: always. Another value: only
+after a CR written under the same (EQ) value, i.e. in the same output call.
+See the AutoLISP printers' use of it, which has the products' rules.")
 
 (defun wrap-line-ending-stream (stream direction newline)
   "STREAM -- a character stream translating no line ending -- read or written
@@ -694,11 +704,20 @@ file. A line end is answered as #\\Newline."
     (cond
       ((char= character #\Newline)
        (ecase (line-ending-stream-newline stream)
-         ((:crlf :msvcrt) (write-char #\Return inner) (write-char #\Newline inner))
+         ((:crlf :msvcrt)
+          (unless (and *cr-lf-output-token*
+                       (line-ending-stream-after-cr stream)
+                       (or (eq t *cr-lf-output-token*)
+                           (eq (line-ending-stream-after-cr stream) *cr-lf-output-token*)))
+            (write-char #\Return inner))
+          (write-char #\Newline inner))
          (:cr (write-char #\Return inner)))
-       (setf (line-ending-stream-column stream) 0))
+       (setf (line-ending-stream-after-cr stream) nil
+             (line-ending-stream-column stream) 0))
       (t
        (write-char character inner)
+       (setf (line-ending-stream-after-cr stream)
+             (and (char= character #\Return) (or *cr-lf-output-token* :none)))
        (incf (line-ending-stream-column stream)))))
   character)
 

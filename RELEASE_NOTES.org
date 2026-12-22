@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.36 / alfe 2.6.36 /
-read-autolisp 2.6.36). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.37 / alfe 2.6.37 /
+read-autolisp 2.6.37). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -523,6 +523,14 @@ time (setting =stack-frames-max=). In that window =n= no longer steps: use
 2.6.36: alfe can use the same =--workdir= again: the end-of-session order
 left in it by the previous run made the next CAD stop at once, and alfe
 failed with READY-TIMEOUT after a minute, every second run.
+2.6.37: more answers as measured on AutoCAD 2022 and BricsCAD V25 / V27. A
+CR LF printed to a Windows text file is written as such, no longer CR CR
+LF. Under the AutoCAD dialects =entmake= / =entmod= refuse a colour out of
+range, an invalid layer name, an undefined linetype or text style, with
+AutoCAD's =ERRNO=, and a missing subclass marker leaves 1206; =rtos= and
+=angtos= refuse mode 0 and negative values, and registry reads a bad root.
+Under the vendor dialects =entmake= adds the layer it names. BricsCAD's
+=acad_strlsort= order of accents. 242 more measured option keywords.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

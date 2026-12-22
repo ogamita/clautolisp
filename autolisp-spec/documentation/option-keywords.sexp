@@ -10,7 +10,9 @@
 ;;;; (help.autodesk.com, help.bricsys.com; scripts/docscan-harvest.py)
 ;;;; and the measured prompts of
 ;;;; clautolisp/cadtui/data/locale/fr_FR/option-keyword.sexp
+;;;; probe-results/optkw/fr_FR/bricscad-v27-windows-deeper-paired.sexp
 ;;;; probe-results/optkw/fr_FR/bricscad-v27-windows-paired.sexp
+;;;; probe-results/optkw/fr_FR/autocad-2022-windows-prompts-paired.sexp
 ;;;; -- do not hand-edit, re-run the scripts.
 ;;;;
 ;;;; ((LOCALE (PRODUCT (COMMAND (VERSION (INTL LOCAL SOURCE) ...) ...) ...) ...) ...)
@@ -27928,7 +27930,7 @@
      ("Xref" "Xréf" :DOCUMENTED))
     (2022
      ("True Color" "Couleurs vraies" :DOCUMENTED)
-     ("Color Book" "Carnet de couleurs" :DOCUMENTED)
+     ("Color Book" "CArnet de couleurs" :MEASURED)
      ("Save" "Enregistrer" :DOCUMENTED)
      ("Restore" "Restaurer" :DOCUMENTED)
      ("Edit" "Modifier" :DOCUMENTED)
@@ -27945,7 +27947,7 @@
      ("Off" "Inactif" :DOCUMENTED)
      ("Color" "Couleur" :DOCUMENTED)
      ("True Color" "Couleurs vraies" :DOCUMENTED)
-     ("Color Book" "Carnet de couleurs" :DOCUMENTED)
+     ("Color Book" "CArnet de couleurs" :MEASURED)
      ("Ltype" "Tligne" :DOCUMENTED)
      ("Lweight" "EPaisseurl" :DOCUMENTED)
      ("Transparency" "Transparence" :DOCUMENTED)
@@ -27977,6 +27979,11 @@
      ("Create" "Créer" :DOCUMENTED)
      ("Linetype Pattern" "Motif de type de ligne" :DOCUMENTED)
      ("Load" "Charger" :DOCUMENTED)
+     ("Set" "Choisir" :DOCUMENTED))
+    (2022
+     ("Create" "CRéer" :MEASURED)
+     ("Linetype Pattern" "Motif de type de ligne" :DOCUMENTED)
+     ("Load" "CHarger" :MEASURED)
      ("Set" "Choisir" :DOCUMENTED)))
    ("_-LWEIGHT"
     (2021
@@ -28000,7 +28007,13 @@
      ("Justify" "Justifier" :DOCUMENTED)
      ("Line spacing" "Espacement des lignes" :DOCUMENTED)
      ("Width" "Largeur" :DOCUMENTED)
-     ("Columns" "Colonnes" :DOCUMENTED)))
+     ("Columns" "Colonnes" :DOCUMENTED))
+    (2022
+     ("Height" "Hauteur" :MEASURED)
+     ("Justify" "Justifier" :MEASURED)
+     ("Line spacing" "Espacement des lignes" :DOCUMENTED)
+     ("Width" "Largeur" :MEASURED)
+     ("Columns" "Colonnes" :MEASURED)))
    ("_-OBJECTSCALE"
     (2021
      ("Add" "Ajouter" :DOCUMENTED)
@@ -28198,19 +28211,32 @@
      ("UCS" "SCU" :DOCUMENTED)
      ("Visual Style" "Style visuel" :DOCUMENTED)
      ("Window" "Fenêtre" :DOCUMENTED))
-    (2023
-     ("Delete" "Suppression" :DOCUMENTED)
-     ("Orthographic" "Orthogonal" :DOCUMENTED)
+    (2022
+     ("Delete" "SUpprimer" :MEASURED)
+     ("Orthographic" "orthoGonal" :MEASURED)
      ("Restore" "Restaurer" :DOCUMENTED)
      ("Save" "Enregistrer" :DOCUMENTED)
-     ("Settings" "Paramètres" :DOCUMENTED)
+     ("Settings" "Paramètres" :MEASURED)
      ("Background" "Arrière-plan" :DOCUMENTED)
      ("Categorize" "Classer par catégories" :DOCUMENTED)
      ("Layer Snapshot" "Cliché des calques" :DOCUMENTED)
      ("Live Section" "Coupe 3D" :DOCUMENTED)
      ("UCS" "SCU" :DOCUMENTED)
      ("Visual Style" "Style visuel" :DOCUMENTED)
-     ("Window" "Fenêtre" :DOCUMENTED)))
+     ("Window" "Fenêtre" :MEASURED))
+    (2023
+     ("Delete" "Suppression" :DOCUMENTED)
+     ("Orthographic" "orthoGonal" :MEASURED)
+     ("Restore" "Restaurer" :DOCUMENTED)
+     ("Save" "Enregistrer" :DOCUMENTED)
+     ("Settings" "Paramètres" :MEASURED)
+     ("Background" "Arrière-plan" :DOCUMENTED)
+     ("Categorize" "Classer par catégories" :DOCUMENTED)
+     ("Layer Snapshot" "Cliché des calques" :DOCUMENTED)
+     ("Live Section" "Coupe 3D" :DOCUMENTED)
+     ("UCS" "SCU" :DOCUMENTED)
+     ("Visual Style" "Style visuel" :DOCUMENTED)
+     ("Window" "Fenêtre" :MEASURED)))
    ("_-VISUALSTYLES"
     (2021
      ("Set Current" "Définir courant" :DOCUMENTED)
@@ -28298,6 +28324,10 @@
     (2021
      ("Endpoint of line" "Spécifiez l'extrémité de la ligne" :DOCUMENTED)
      ("Undo" "Annuler" :DOCUMENTED)
+     ("Close" "Fermer" :DOCUMENTED))
+    (2022
+     ("Endpoint of line" "Spécifiez l'extrémité de la ligne" :DOCUMENTED)
+     ("Undo" "annUler" :MEASURED)
      ("Close" "Fermer" :DOCUMENTED)))
    ("_3DSCALE"
     (2021
@@ -28344,12 +28374,21 @@
      ("Chord length" "Longueur de corde" :DOCUMENTED)
      ("Center point" "Centre" :DOCUMENTED)
      ("Included angle" "Angle décrit" :DOCUMENTED)
+     ("Radius" "Rayon" :DOCUMENTED))
+    (2022
+     ("Chord length" "Longueur de corde" :MEASURED)
+     ("Center point" "Centre" :MEASURED)
+     ("Included angle" "Angle décrit" :DOCUMENTED)
      ("Radius" "Rayon" :DOCUMENTED)))
    ("_AREA"
     (2021
      ("Object" "Objet" :DOCUMENTED)
      ("Add area" "Ajouter une aire" :DOCUMENTED)
-     ("Subtract area" "Soustraire une aire" :DOCUMENTED)))
+     ("Subtract area" "Soustraire une aire" :DOCUMENTED))
+    (2022
+     ("Object" "Objet" :MEASURED)
+     ("Add area" "Ajouter une aire" :MEASURED)
+     ("Subtract area" "Soustraire une aire" :MEASURED)))
    ("_ARRAY"
     (2021
      ("Rectangular" "Rectangulaire" :DOCUMENTED)
@@ -28722,9 +28761,9 @@
      ("Length" "Longueur" :DOCUMENTED)
      ("Center" "Centre" :DOCUMENTED))
     (2022
-     ("Length" "Longueur" :DOCUMENTED))
+     ("Length" "Longueur" :MEASURED))
     (2023
-     ("Length" "Longueur" :DOCUMENTED)
+     ("Length" "Longueur" :MEASURED)
      ("Center" "Centre" :DOCUMENTED)))
    ("_BPARAMETER"
     (2021
@@ -28899,11 +28938,11 @@
      ("TTR" "Ttr (tangente tangente rayon)" :DOCUMENTED))
     (2022
      ("Radius" "Rayon" :DOCUMENTED)
-     ("Diameter" "Diamètre" :DOCUMENTED))
+     ("Diameter" "Diamètre" :MEASURED))
     (2023
      ("Center Point" "Centre" :DOCUMENTED)
      ("Radius" "Rayon" :DOCUMENTED)
-     ("Diameter" "Diamètre" :DOCUMENTED)
+     ("Diameter" "Diamètre" :MEASURED)
      ("3P" "3P (3points)" :DOCUMENTED)
      ("2P" "2P (2points)" :DOCUMENTED)
      ("TTR" "Ttr (tangente tangente rayon)" :DOCUMENTED)))
@@ -28954,13 +28993,13 @@
      ("Center" "Centre" :DOCUMENTED))
     (2022
      ("Axis Endpoint" "Extrémité de l'axe" :DOCUMENTED)
-     ("Top Radius" "Rayon supérieur" :DOCUMENTED)
-     ("Diameter" "Diamètre" :DOCUMENTED)
+     ("Top Radius" "rayon Supérieur" :MEASURED)
+     ("Diameter" "Diamètre" :MEASURED)
      ("Center" "Centre" :DOCUMENTED))
     (2023
      ("Axis Endpoint" "Extrémité de l'axe" :DOCUMENTED)
-     ("Top Radius" "Rayon supérieur" :DOCUMENTED)
-     ("Diameter" "Diamètre" :DOCUMENTED)
+     ("Top Radius" "rayon Supérieur" :MEASURED)
+     ("Diameter" "Diamètre" :MEASURED)
      ("3P" "3P (3 points)" :DOCUMENTED)
      ("2P" "2P (2points)" :DOCUMENTED)
      ("TTR" "Ttr (tangente tangente rayon)" :DOCUMENTED)
@@ -29247,7 +29286,9 @@
      ("Home" "Début" :DOCUMENTED)))
    ("_DIST"
     (2021
-     ("Multiple Points" "Plusieurs points" :DOCUMENTED)))
+     ("Multiple Points" "Plusieurs points" :DOCUMENTED))
+    (2022
+     ("Multiple Points" "Plusieurs points" :MEASURED)))
    ("_DISTANTLIGHT"
     (2021
      ("Light Direction" "Direction de la lumière" :DOCUMENTED)
@@ -29755,7 +29796,16 @@
      ("Major" "Principal" :DOCUMENTED)
      ("Adaptive" "Adaptative" :DOCUMENTED)
      ("Limits" "Limites" :DOCUMENTED)
-     ("Follow" "Suivant" :DOCUMENTED)))
+     ("Follow" "Suivant" :DOCUMENTED))
+    (2022
+     ("Grid Spacing (X)" "Espacement de la grille (X)" :DOCUMENTED)
+     ("On" "ACtif" :MEASURED)
+     ("Off" "INactif" :MEASURED)
+     ("Snap" "Accrochage" :DOCUMENTED)
+     ("Major" "Principal" :MEASURED)
+     ("Adaptive" "Adaptative" :DOCUMENTED)
+     ("Limits" "Limites" :MEASURED)
+     ("Follow" "Suivant" :MEASURED)))
    ("_GROUP"
     (2021
      ("Name" "Nom" :DOCUMENTED)))
@@ -29910,6 +29960,14 @@
      ("Template" "Gabarit" :DOCUMENTED)
      ("Rename" "Renommer" :DOCUMENTED)
      ("Saveas" "SAUVENOM" :DOCUMENTED)
+     ("Set" "Choisir" :DOCUMENTED))
+    (2022
+     ("Copy" "Copier" :MEASURED)
+     ("Delete" "Supprimer" :DOCUMENTED)
+     ("New" "Nouveau" :DOCUMENTED)
+     ("Template" "Gabarit" :MEASURED)
+     ("Rename" "Renommer" :MEASURED)
+     ("Saveas" "Sauvenom" :MEASURED)
      ("Set" "Choisir" :DOCUMENTED)))
    ("_LAYVPI"
     (2021
@@ -29975,7 +30033,11 @@
     (2021
      ("Lower-Left Corner" "Coin inférieur gauche" :DOCUMENTED)
      ("On" "Actif" :DOCUMENTED)
-     ("Off" "Inactif" :DOCUMENTED)))
+     ("Off" "Inactif" :DOCUMENTED))
+    (2022
+     ("Lower-Left Corner" "Coin inférieur gauche" :DOCUMENTED)
+     ("On" "ACtif" :MEASURED)
+     ("Off" "INactif" :MEASURED)))
    ("_LOFT"
     (2021
      ("Join Multiple Edges" "Joindre plusieurs arêtes" :DOCUMENTED)
@@ -30290,16 +30352,16 @@
      ("Bottom" "Bas" :DOCUMENTED)
      ("Scale" "Echelle" :DOCUMENTED))
     (2022
-     ("Undo" "Annuler" :DOCUMENTED)
+     ("Undo" "annUler" :MEASURED)
      ("Close" "Fermer" :DOCUMENTED)
      ("Top" "Haut" :DOCUMENTED)
-     ("Zero" "Nulle" :DOCUMENTED)
+     ("Zero" "Nulle" :MEASURED)
      ("Bottom" "Bas" :DOCUMENTED))
     (2023
-     ("Undo" "Annuler" :DOCUMENTED)
+     ("Undo" "annUler" :MEASURED)
      ("Close" "Fermer" :DOCUMENTED)
      ("Top" "Haut" :DOCUMENTED)
-     ("Zero" "Nulle" :DOCUMENTED)
+     ("Zero" "Nulle" :MEASURED)
      ("Bottom" "Bas" :DOCUMENTED)
      ("Scale" "Echelle" :DOCUMENTED)))
    ("_MOVE"
@@ -30381,15 +30443,15 @@
      ("Erase" "Effacer" :DOCUMENTED)
      ("Layer" "Calque" :DOCUMENTED))
     (2022
-     ("Exit" "Quitter" :DOCUMENTED)
-     ("Undo" "Annuler" :DOCUMENTED)
+     ("Exit" "Quitter" :MEASURED)
+     ("Undo" "annUler" :MEASURED)
      ("Through" "Par" :MEASURED)
      ("Erase" "Effacer" :MEASURED)
      ("Layer" "Calque" :MEASURED))
     (2023
      ("Offset Distance" "Distance de décalage" :DOCUMENTED)
-     ("Exit" "Quitter" :DOCUMENTED)
-     ("Undo" "Annuler" :DOCUMENTED)
+     ("Exit" "Quitter" :MEASURED)
+     ("Undo" "annUler" :MEASURED)
      ("Through" "Par" :MEASURED)
      ("Erase" "Effacer" :MEASURED)
      ("Layer" "Calque" :MEASURED)))
@@ -30473,7 +30535,17 @@
      ("Endpoint of arc" "Spécifiez l'extrémité de l'arc" :DOCUMENTED)
      ("Center" "Centre" :DOCUMENTED)
      ("Line" "Ligne" :DOCUMENTED)
-     ("Radius" "Rayon" :DOCUMENTED)))
+     ("Radius" "Rayon" :DOCUMENTED))
+    (2022
+     ("Close" "Fermer" :DOCUMENTED)
+     ("Halfwidth" "Demi-larg" :MEASURED)
+     ("Width" "LArgeur" :MEASURED)
+     ("Undo" "annUler" :MEASURED)
+     ("Length" "LOngueur" :MEASURED)
+     ("Endpoint of arc" "Spécifiez l'extrémité de l'arc" :DOCUMENTED)
+     ("Center" "CEntre" :MEASURED)
+     ("Line" "LIgne" :MEASURED)
+     ("Radius" "Rayon" :MEASURED)))
    ("_POINTCLOUDCROP"
     (2021
      ("Polygon Find" "Polygone Trouver" :DOCUMENTED)
@@ -30558,13 +30630,13 @@
      ("Circumscribed about circle" "Circonscrit autour d'un cercle" :DOCUMENTED)
      ("Edge" "Arête" :DOCUMENTED))
     (2022
-     ("Inscribed in circle" "Inscrit dans un cercle" :DOCUMENTED)
-     ("Circumscribed about circle" "Circonscrit autour d'un cercle" :DOCUMENTED))
+     ("Inscribed in circle" "Inscrit dans un cercle" :MEASURED)
+     ("Circumscribed about circle" "Circonscrit autour d'un cercle" :MEASURED))
     (2023
      ("Number of sides" "Nombre de côtés" :DOCUMENTED)
      ("Center of polygon" "Centre du polygone" :DOCUMENTED)
-     ("Inscribed in circle" "Inscrit dans un cercle" :DOCUMENTED)
-     ("Circumscribed about circle" "Circonscrit autour d'un cercle" :DOCUMENTED)
+     ("Inscribed in circle" "Inscrit dans un cercle" :MEASURED)
+     ("Circumscribed about circle" "Circonscrit autour d'un cercle" :MEASURED)
      ("Edge" "Arête" :DOCUMENTED)))
    ("_POLYSOLID"
     (2021
@@ -30659,16 +30731,16 @@
      ("Thickness" "Epaisseur" :DOCUMENTED)
      ("Width" "Largeur" :DOCUMENTED))
     (2022
-     ("Area" "Aire" :DOCUMENTED)
-     ("Dimensions" "Cotes" :DOCUMENTED)
+     ("Area" "Aire" :MEASURED)
+     ("Dimensions" "Cotes" :MEASURED)
      ("Chamfer" "Chanfrein" :MEASURED)
      ("Elevation" "Elévation" :MEASURED)
      ("Fillet" "Raccord" :MEASURED)
      ("Thickness" "Hauteur" :MEASURED)
      ("Width" "Largeur" :MEASURED))
     (2023
-     ("Area" "Aire" :DOCUMENTED)
-     ("Dimensions" "Cotes" :DOCUMENTED)
+     ("Area" "Aire" :MEASURED)
+     ("Dimensions" "Cotes" :MEASURED)
      ("Chamfer" "Chanfrein" :MEASURED)
      ("Elevation" "Elévation" :MEASURED)
      ("Fillet" "Raccord" :MEASURED)
@@ -30687,6 +30759,14 @@
      ("Reverse direction" "Inverser la direction" :DOCUMENTED)
      ("Arc Length" "Longueur de l'arc" :DOCUMENTED)
      ("Object" "Objet" :DOCUMENTED)
+     ("Rectangular" "Rectangulaire" :DOCUMENTED)
+     ("Freehand" "Main levée" :DOCUMENTED)
+     ("Calligraphy" "Calligraphie" :DOCUMENTED)
+     ("Modify" "Barre d'outils" :DOCUMENTED))
+    (2022
+     ("Reverse direction" "Inverser la direction" :DOCUMENTED)
+     ("Arc Length" "Longueur de l'arc" :MEASURED)
+     ("Object" "Objet" :MEASURED)
      ("Rectangular" "Rectangulaire" :DOCUMENTED)
      ("Freehand" "Main levée" :DOCUMENTED)
      ("Calligraphy" "Calligraphie" :DOCUMENTED)
@@ -30936,17 +31016,17 @@
      ("Degree" "Degré" :DOCUMENTED))
     (2022
      ("Undo" "Annuler" :DOCUMENTED)
-     ("Close" "Clore" :DOCUMENTED)
+     ("Close" "Clore" :MEASURED)
      ("Control Vertices (CV)" "Sommets de contrôle" :DOCUMENTED)
-     ("Tolerance" "Tolérance" :DOCUMENTED)
+     ("Tolerance" "Tolérance" :MEASURED)
      ("Degree" "Degré" :DOCUMENTED))
     (2023
      ("Undo" "Annuler" :DOCUMENTED)
-     ("Close" "Clore" :DOCUMENTED)
+     ("Close" "Clore" :MEASURED)
      ("Method" "Méthode" :DOCUMENTED)
      ("Control Vertices (CV)" "Sommets de contrôle" :DOCUMENTED)
      ("Object" "Objet" :DOCUMENTED)
-     ("Tolerance" "Tolérance" :DOCUMENTED)
+     ("Tolerance" "Tolérance" :MEASURED)
      ("Degree" "Degré" :DOCUMENTED)))
    ("_SPLINEDIT"
     (2021
@@ -31106,11 +31186,11 @@
      ("BC" "BC (Bas Centre)" :DOCUMENTED)
      ("BR" "BD (Bas Droite)" :DOCUMENTED))
     (2022
-     ("Left" "Gauche" :DOCUMENTED)
-     ("Center" "Centre" :DOCUMENTED)
-     ("Right" "Droite" :DOCUMENTED)
+     ("Left" "Gauche" :MEASURED)
+     ("Center" "Centre" :MEASURED)
+     ("Right" "Droite" :MEASURED)
      ("Align" "Aligné" :DOCUMENTED)
-     ("Middle" "Milieu" :DOCUMENTED)
+     ("Middle" "Milieu" :MEASURED)
      ("Fit" "Zonegraph" :DOCUMENTED)
      ("TL" "HG (Haut Gauche)" :DOCUMENTED)
      ("TC" "HC (Haut Centre)" :DOCUMENTED)
@@ -31123,11 +31203,11 @@
      ("BR" "BD (Bas Droite)" :DOCUMENTED))
     (2023
      ("Justify" "Justifier" :DOCUMENTED)
-     ("Left" "Gauche" :DOCUMENTED)
-     ("Center" "Centre" :DOCUMENTED)
-     ("Right" "Droite" :DOCUMENTED)
+     ("Left" "Gauche" :MEASURED)
+     ("Center" "Centre" :MEASURED)
+     ("Right" "Droite" :MEASURED)
      ("Align" "Aligné" :DOCUMENTED)
-     ("Middle" "Milieu" :DOCUMENTED)
+     ("Middle" "Milieu" :MEASURED)
      ("Fit" "Zonegraph" :DOCUMENTED)
      ("TL" "HG (Haut Gauche)" :DOCUMENTED)
      ("TC" "HC (Haut Centre)" :DOCUMENTED)
@@ -31271,7 +31351,7 @@
      ("Yflip" "InverserY" :DOCUMENTED)
      ("Accept" "Accepter" :DOCUMENTED)
      ("Name" "Nom" :DOCUMENTED)
-     ("Object" "Objet" :DOCUMENTED)
+     ("Object" "OBjet" :MEASURED)
      ("Viewport" "Fenêtre" :DOCUMENTED)
      ("All" "Tout" :DOCUMENTED))
     (2023
@@ -31281,7 +31361,7 @@
      ("Accept" "Accepter" :DOCUMENTED)
      ("Named" "Nommé" :DOCUMENTED)
      ("Name" "Nom" :DOCUMENTED)
-     ("Object" "Objet" :DOCUMENTED)
+     ("Object" "OBjet" :MEASURED)
      ("Previous" "Précédent" :DOCUMENTED)
      ("View" "Vue" :DOCUMENTED)
      ("World" "Général" :DOCUMENTED)
@@ -31721,11 +31801,20 @@
      ("Center" "Centre" :DOCUMENTED)
      ("Length" "Longueur" :DOCUMENTED)
      ("Height" "Hauteur" :DOCUMENTED)
+     ("2Point" "2Point (hauteur)" :DOCUMENTED))
+    (2022
+     ("Center" "Centre" :MEASURED)
+     ("Length" "Longueur" :MEASURED)
+     ("Height" "Hauteur" :DOCUMENTED)
      ("2Point" "2Point (hauteur)" :DOCUMENTED)))
    ("_WIPEOUT"
     (2021
      ("Frames" "Cadres" :DOCUMENTED)
      ("Polyline" "Polyligne" :DOCUMENTED)
+     ("Erase Polyline" "Effacer la polyligne" :DOCUMENTED))
+    (2022
+     ("Frames" "Cadres" :MEASURED)
+     ("Polyline" "Polyligne" :MEASURED)
      ("Erase Polyline" "Effacer la polyligne" :DOCUMENTED)))
    ("_WMFIN"
     (2021
@@ -31788,12 +31877,12 @@
      ("Through" "Par" :DOCUMENTED))
     (2022
      ("Angle of Xline" "Angle de la droite" :DOCUMENTED)
-     ("Reference" "Référence" :DOCUMENTED)
+     ("Reference" "Référence" :MEASURED)
      ("Offset Distance" "Distance de décalage" :DOCUMENTED)
      ("Through" "Par" :DOCUMENTED))
     (2023
      ("Angle of Xline" "Angle de la droite" :DOCUMENTED)
-     ("Reference" "Référence" :DOCUMENTED)
+     ("Reference" "Référence" :MEASURED)
      ("Bisect" "Bissect" :DOCUMENTED)
      ("Offset" "Décalage" :DOCUMENTED)
      ("Offset Distance" "Distance de décalage" :DOCUMENTED)
@@ -31893,7 +31982,16 @@
      ("Polar" "Polaire" :DOCUMENTED)
      ("Angle to fill" "Angle de remplissage" :DOCUMENTED)
      ("Yes" "Oui" :DOCUMENTED)
-     ("No" "Non" :DOCUMENTED)))
+     ("No" "Non" :DOCUMENTED))
+    (27
+     ("Rectangular" "Rectangulaire" :MEASURED)
+     ("Number of columns" "Nombre de colonnes" :DOCUMENTED)
+     ("Spacing rectangle" "Rectangle d'espacement" :DOCUMENTED)
+     ("Polar" "Polaire" :MEASURED)
+     ("Angle to fill" "Angle de remplissage" :DOCUMENTED)
+     ("Yes" "Oui" :DOCUMENTED)
+     ("No" "Non" :DOCUMENTED)
+     ("selection options (?)" "sélectionner les options (?)" :MEASURED)))
    ("_-ARRAYCLOSE"
     (25
      ("Yes" "Oui" :DOCUMENTED)
@@ -32257,9 +32355,9 @@
      ("Undo" "Annuler" :DOCUMENTED))
     (27
      ("hatch Properties" "Propriétés des hachures" :MEASURED)
-     ("Solid fill" "Remplissage solide" :DOCUMENTED)
-     ("User defined" "Utilisateur" :DOCUMENTED)
-     ("Gradient" "Dégradé" :DOCUMENTED)
+     ("Solid fill" "remplissage Solide" :MEASURED)
+     ("User defined" "Utilisateur" :MEASURED)
+     ("Gradient" "Dégradé" :MEASURED)
      ("Single color" "Couleur unique" :DOCUMENTED)
      ("Two color" "Deux couleurs" :DOCUMENTED)
      ("Truecolor" "Couleur vraie" :DOCUMENTED)
@@ -32285,7 +32383,8 @@
      ("Use current" "Utiliser courant" :DOCUMENTED)
      ("Undo" "annUler" :MEASURED)
      ("Select entities" "sélectionner les Entités" :MEASURED)
-     ("hatch COlor" "couleur des Hachures" :MEASURED)))
+     ("hatch COlor" "couleur des Hachures" :MEASURED)
+     ("? to list patterns" "? pour lister les motifs" :MEASURED)))
    ("_-HATCHEDIT"
     (25
      ("Disassociate" "Dissocier" :DOCUMENTED)
@@ -32485,7 +32584,16 @@
      ("Make new current layer" "Créer un nouveau calque courant" :MEASURED)
      ("Set layer as current" "définir le calque courant (DEF)" :MEASURED)
      ("Description" "DEScription" :MEASURED)
-     ("Xref" "Xref" :MEASURED)))
+     ("Xref" "Xref" :MEASURED)
+     ("Red" "Rouge" :MEASURED)
+     ("Yellow" "Jaune" :MEASURED)
+     ("Green" "VErt" :MEASURED)
+     ("Cyan" "cYan" :MEASURED)
+     ("Blue" "blEu" :MEASURED)
+     ("Magenta" "Magenta" :MEASURED)
+     ("White" "Blanc" :MEASURED)
+     ("Truecolor" "coUleur vraie" :MEASURED)
+     ("COlorbook" "CArnet de couleurs" :MEASURED)))
    ("_-LINETYPE"
     (25
      ("Create" "Créer" :DOCUMENTED)
@@ -32551,7 +32659,24 @@
      ("Columns" "Colonnes" :DOCUMENTED)
      ("No columns" "Aucune colonne" :DOCUMENTED)
      ("Static" "Statique" :DOCUMENTED)
-     ("Dynamic" "Dynamique" :DOCUMENTED)))
+     ("Dynamic" "Dynamique" :DOCUMENTED))
+    (27
+     ("Rotation angle" "angle de Rotation" :MEASURED)
+     ("text Style" "Style de texte" :MEASURED)
+     ("text Height" "Hauteur du texte" :MEASURED)
+     ("Left-to-right" "Gauche à droite" :DOCUMENTED)
+     ("Top-to-bottom" "Haut vers le bas" :DOCUMENTED)
+     ("by-Style" "Par style" :DOCUMENTED)
+     ("Width" "Largeur" :MEASURED)
+     ("Line spacing" "Interligne" :MEASURED)
+     ("At least" "Au moins" :DOCUMENTED)
+     ("Exactly" "Exactement" :DOCUMENTED)
+     ("Columns" "Colonnes" :MEASURED)
+     ("No columns" "Aucune colonne" :DOCUMENTED)
+     ("Static" "Statique" :DOCUMENTED)
+     ("Dynamic" "Dynamique" :DOCUMENTED)
+     ("Justification" "Justification" :MEASURED)
+     ("Direction" "Direction" :MEASURED)))
    ("_-OBJECTSCALE"
     (25
      ("Add" "Ajouter" :DOCUMENTED)
@@ -33064,7 +33189,12 @@
      ("Last point" "Point final de la polyligne" :DOCUMENTED)
      ("Follow" "Reprendre" :DOCUMENTED)
      ("Undo" "Annuler" :DOCUMENTED)
-     ("Close" "Fermer" :DOCUMENTED)))
+     ("Close" "Fermer" :DOCUMENTED))
+    (27
+     ("Last point" "Point final de la polyligne" :DOCUMENTED)
+     ("Follow" "Reprendre" :MEASURED)
+     ("Undo" "Annuler" :MEASURED)
+     ("Close" "Fermer" :MEASURED)))
    ("_ACTIVATESTORY"
     (25
      ("Yes" "Oui" :DOCUMENTED)
@@ -33395,9 +33525,12 @@
      ("Follow last point" "Reprendre du dernier point" :DOCUMENTED))
     (27
      ("Center" "Centre" :MEASURED)
-     ("End" "Point final" :DOCUMENTED)
-     ("Radius" "Rayon" :DOCUMENTED)
-     ("Follow last point" "Reprendre du dernier point" :MEASURED)))
+     ("End" "Extrémité" :MEASURED)
+     ("Radius" "Rayon" :MEASURED)
+     ("Follow last point" "Reprendre du dernier point" :MEASURED)
+     ("Angle" "Angle" :MEASURED)
+     ("Direction" "Direction" :MEASURED)
+     ("Length of chord" "Longueur de la corde" :MEASURED)))
    ("_ARCTEXT"
     (25
      ("Text height" "Hauteur du texte" :DOCUMENTED)
@@ -33412,7 +33545,9 @@
     (27
      ("Add areas together" "Additionner des aires" :MEASURED)
      ("Subtract areas" "Soustraire des aires" :MEASURED)
-     ("find area of one Entity" "détecter l'aire d'une Entité" :MEASURED)))
+     ("find area of one Entity" "détecter l'aire d'une Entité" :MEASURED)
+     ("add Entities to area" "ajouter les Entités à l'aire" :MEASURED)
+     ("Subtract from area" "Soustraire les entités de l'aire" :MEASURED)))
    ("_ARRANGE"
     (25
      ("X-direction" "Direction X" :DOCUMENTED)
@@ -35004,7 +35139,9 @@
      ("2Point" "2 points" :DOCUMENTED))
     (27
      ("Center" "Centre" :MEASURED)
-     ("2Point" "2 points" :DOCUMENTED)))
+     ("2Point" "2 Points" :MEASURED)
+     ("Cube" "Cube" :MEASURED)
+     ("Length of side" "Longueur du côté" :MEASURED)))
    ("_BPARAMETER"
     (25
      ("Name" "Nom" :DOCUMENTED)
@@ -35027,7 +35164,11 @@
      ("looKup" "Rechercher" :DOCUMENTED)))
    ("_BREAK"
     (25
-     ("selection options (?)" "sélectionner les options (?)" :MEASURED)))
+     ("selection options (?)" "sélectionner les options (?)" :MEASURED))
+    (27
+     ("selection options (?)" "sélectionner les options (?)" :MEASURED)
+     ("First break point" "Premier point d'arrêt" :MEASURED)
+     ("same as first point (@)" "identique au premier point (@)" :MEASURED)))
    ("_BREAKLINE"
     (25
      ("Block" "Bloc" :DOCUMENTED)
@@ -35205,7 +35346,8 @@
      ("Angle" "ANgle" :MEASURED)
      ("Distance" "Distance" :MEASURED)
      ("Multiple" "Multiple" :MEASURED)
-     ("selection options (?)" "sélectionner les options (?)" :MEASURED)))
+     ("selection options (?)" "sélectionner les options (?)" :MEASURED)
+     ("No trim" "Ne pas ajuster" :MEASURED)))
    ("_CHANGE"
     (25
      ("special Entities" "Entités spéciales" :DOCUMENTED)
@@ -35255,7 +35397,8 @@
      ("Tangent-Tangent-Radius" "Tangente-Tangente-Rayon" :MEASURED)
      ("Tangent-Tangent-Tangent" "Tangente-Tangente-Tangente" :MEASURED)
      ("Multiple circles" "cercles Multiples" :MEASURED)
-     ("turn Arc into circle" "convertir l'Arc en cercle" :MEASURED)))
+     ("turn Arc into circle" "convertir l'Arc en cercle" :MEASURED)
+     ("Diameter" "Diamètre" :MEASURED)))
    ("_CIVILDWGEXPORT"
     (25
      ("Flatten entities" "Aplanir les entités" :DOCUMENTED)
@@ -35340,14 +35483,14 @@
      ("Axis endpoint" "Extrémité de l'axe" :DOCUMENTED)
      ("Top radius" "Rayon maximal" :DOCUMENTED))
     (27
-     ("Diameter" "Diamètre" :DOCUMENTED)
+     ("Diameter" "Diamètre" :MEASURED)
      ("3Point" "3 Points" :MEASURED)
      ("2Point" "2 Points" :MEASURED)
      ("Tangent Tangent Radius" "Tangente tangente rayon" :DOCUMENTED)
      ("Radius of circle" "Rayon du cercle" :DOCUMENTED)
      ("Elliptical" "Elliptique" :MEASURED)
-     ("Axis endpoint" "Extrémité de l'axe" :DOCUMENTED)
-     ("Top radius" "Rayon maximal" :DOCUMENTED)
+     ("Axis endpoint" "extrémité de l'Axe" :MEASURED)
+     ("Top radius" "rayon Supérieur" :MEASURED)
      ("Tangent-tangent-radius" "Tangente-Tangente-Rayon" :MEASURED)))
    ("_CONNECT"
     (25
@@ -35385,12 +35528,15 @@
      ("Repeat" "Répéter" :DOCUMENTED)
      ("Exit" "Quitter" :DOCUMENTED))
     (27
-     ("Displacement" "Déplacement" :DOCUMENTED)
-     ("Array" "Réseau" :DOCUMENTED)
+     ("Displacement" "Déplacement" :MEASURED)
+     ("Array" "RésEau" :MEASURED)
      ("Undo" "Annuler" :DOCUMENTED)
      ("Repeat" "Répéter" :DOCUMENTED)
      ("Exit" "Quitter" :DOCUMENTED)
-     ("selection options (?)" "sélectionner les options (?)" :MEASURED)))
+     ("selection options (?)" "sélectionner les options (?)" :MEASURED)
+     ("mOde" "mOde" :MEASURED)
+     ("Multiple" "Multiple" :MEASURED)
+     ("Single" "Unique" :MEASURED)))
    ("_COPYGUIDED"
     (25
      ("Pre-pick mode" "Mode pré-sélection" :DOCUMENTED)
@@ -35585,13 +35731,13 @@
      ("Elliptical" "Elliptique" :DOCUMENTED)
      ("Axis endpoint" "Extrémité de l'axe" :DOCUMENTED))
     (27
-     ("Diameter" "Diamètre" :DOCUMENTED)
+     ("Diameter" "Diamètre" :MEASURED)
      ("3Point" "3 Points" :MEASURED)
      ("2Point" "2 Points" :MEASURED)
      ("Tangent-tangent-radius" "Tangente-Tangente-Rayon" :MEASURED)
      ("Radius of circle" "Rayon du cercle" :DOCUMENTED)
      ("Elliptical" "Elliptique" :MEASURED)
-     ("Axis endpoint" "Extrémité de l'axe" :DOCUMENTED)))
+     ("Axis endpoint" "extrémité de l'Axe" :MEASURED)))
    ("_DATAEXTRACTION"
     (27
      ("Edit Filter" "Modifier le filtre" :DOCUMENTED)
@@ -36033,6 +36179,15 @@
      ("Radius" "Rayon" :DOCUMENTED)
      ("CLose" "Fermer" :DOCUMENTED)
      ("Length" "Longueur" :DOCUMENTED)
+     ("Undo" "Annuler" :DOCUMENTED))
+    (27
+     ("Multiple points" "points Multiples" :MEASURED)
+     ("Arc" "Angle" :DOCUMENTED)
+     ("CEnter" "Centre" :DOCUMENTED)
+     ("Line" "Ligne" :DOCUMENTED)
+     ("Radius" "Rayon" :DOCUMENTED)
+     ("CLose" "Fermer" :DOCUMENTED)
+     ("Length" "Longueur" :DOCUMENTED)
      ("Undo" "Annuler" :DOCUMENTED)))
    ("_DISTANTLIGHT"
     (25
@@ -36055,7 +36210,14 @@
      ("insert Block" "Insérer le bloc" :DOCUMENTED)
      ("* for all" "* pour tous" :DOCUMENTED)
      ("Yes-align blocks" "Oui - aligner les blocs" :DOCUMENTED)
-     ("No-do not align" "Non - ne pas aligner" :DOCUMENTED)))
+     ("No-do not align" "Non - ne pas aligner" :DOCUMENTED))
+    (27
+     ("Number of segments" "Nombre de segments" :DOCUMENTED)
+     ("insert Block" "Insérer le bloc" :DOCUMENTED)
+     ("* for all" "* pour tous" :DOCUMENTED)
+     ("Yes-align blocks" "Oui - aligner les blocs" :DOCUMENTED)
+     ("No-do not align" "Non - ne pas aligner" :DOCUMENTED)
+     ("insert Blocks" "insérer des Blocs" :MEASURED)))
    ("_DMANGLE3D"
     (25
      ("cone Angle constraint" "Contrainte d'angle de cône" :DOCUMENTED)
@@ -36548,7 +36710,8 @@
      ("Arc" "Arc" :MEASURED)
      ("Parameter" "Paramètre" :DOCUMENTED)
      ("Included angle" "Angle inclus" :DOCUMENTED)
-     ("Center" "Centre" :MEASURED)))
+     ("Center" "Centre" :MEASURED)
+     ("Rotation" "Rotation" :MEASURED)))
    ("_ERASE"
     (27
      ("selection options (?)" "sélectionner les options (?)" :MEASURED)))
@@ -36643,7 +36806,19 @@
      ("eRase" "Effacer" :DOCUMENTED)
      ("Quick" "Rapide" :DOCUMENTED)
      ("mOde" "Mode" :MEASURED)
-     ("selection options (?)" "sélectionner les options (?)" :MEASURED)))
+     ("selection options (?)" "sélectionner les options (?)" :MEASURED))
+    (27
+     ("Bounding edges" "arêtes de Délimitation" :MEASURED)
+     ("Fence" "Trajet" :MEASURED)
+     ("Crossing" "Capture" :MEASURED)
+     ("Edge" "Arête" :MEASURED)
+     ("No projection" "Aucune projection" :DOCUMENTED)
+     ("current View" "Vue active" :DOCUMENTED)
+     ("eRase" "Effacer" :MEASURED)
+     ("Quick" "Rapide" :DOCUMENTED)
+     ("mOde" "Mode" :MEASURED)
+     ("selection options (?)" "sélectionner les options (?)" :MEASURED)
+     ("Projection" "Projection" :MEASURED)))
    ("_EXTRUDE"
     (25
      ("SOlid" "Solide" :DOCUMENTED)
@@ -36733,7 +36908,7 @@
      ("sOlid" "sOlide" :MEASURED)
      ("Radius" "Rayon" :MEASURED)
      ("Trim" "Ajuster" :MEASURED)
-     ("No trim" "Ne pas ajuster" :DOCUMENTED)
+     ("No trim" "Ne Pas ajuster" :MEASURED)
      ("Undo" "annUler" :MEASURED)
      ("Multiple" "Multiple" :MEASURED)
      ("selection options (?)" "sélectionner les options (?)" :MEASURED)
@@ -37238,7 +37413,19 @@
      ("Block" "Bloc" :DOCUMENTED)
      ("Copy" "Copier" :DOCUMENTED)
      ("Tolerance" "Tolérance" :DOCUMENTED)
-     ("Mtext" "Texte multiligne" :DOCUMENTED)))
+     ("Mtext" "Texte multiligne" :DOCUMENTED))
+    (27
+     ("Arrow" "Flèche" :DOCUMENTED)
+     ("None" "Aucune" :DOCUMENTED)
+     ("STraight" "Droite" :DOCUMENTED)
+     ("Exit" "Quitter" :DOCUMENTED)
+     ("Undo" "annUler" :MEASURED)
+     ("Block" "Bloc" :DOCUMENTED)
+     ("Copy" "Copier" :DOCUMENTED)
+     ("Tolerance" "Tolérance" :DOCUMENTED)
+     ("Mtext" "Texte multiligne" :DOCUMENTED)
+     ("Format" "Format" :MEASURED)
+     ("Annotation" "Annotation" :MEASURED)))
    ("_LEICACONNECTOR"
     (25
      ("Auto mapping set" "Jeu de mappage automatique" :DOCUMENTED)
@@ -37263,7 +37450,14 @@
      ("edit Mode" "Mode édition" :DOCUMENTED)
      ("Increment" "Incrément" :MEASURED)
      ("Percent" "Pourcentage" :MEASURED)
-     ("Total" "Total" :MEASURED)))
+     ("Total" "Total" :MEASURED))
+    (27
+     ("DYnamic" "DYnamique" :MEASURED)
+     ("edit Mode" "Mode d'édition" :MEASURED)
+     ("Increment" "Incrément" :MEASURED)
+     ("Percent" "Pourcentage" :MEASURED)
+     ("Total" "Total" :MEASURED)
+     ("Angle" "Angle" :MEASURED)))
    ("_LIBRARYPANELOPEN"
     (25
      ("Generate thumbnails" "Générer les miniatures" :DOCUMENTED)
@@ -37323,9 +37517,10 @@
      ("Set end point" "Définissez l'extrémité" :DOCUMENTED)
      ("Follow" "Reprendre" :MEASURED)
      ("Last point" "Point final de la polyligne" :DOCUMENTED)
-     ("Length" "Longueur" :DOCUMENTED)
-     ("Undo" "Annuler" :DOCUMENTED)
-     ("Close" "Fermer" :DOCUMENTED)))
+     ("Length" "Longueur" :MEASURED)
+     ("Undo" "annUler" :MEASURED)
+     ("Close" "Fermer" :MEASURED)
+     ("Angle" "Angle" :MEASURED)))
    ("_LIST"
     (25
      ("SOrt" "Trier" :DOCUMENTED)
@@ -37460,6 +37655,11 @@
      ("Insert block" "Insérer des blocs" :DOCUMENTED)
      ("* for all" "* pour tous" :DOCUMENTED)
      ("Yes-align blocks" "Oui - aligner les blocs" :DOCUMENTED)
+     ("No-do not align" "Non - ne pas aligner" :DOCUMENTED))
+    (27
+     ("Insert block" "insérer des Blocs" :MEASURED)
+     ("* for all" "* pour tous" :DOCUMENTED)
+     ("Yes-align blocks" "Oui - aligner les blocs" :DOCUMENTED)
      ("No-do not align" "Non - ne pas aligner" :DOCUMENTED)))
    ("_MINSERT"
     (25
@@ -37473,7 +37673,11 @@
      ("Multiple blocks" "Blocs multiples" :DOCUMENTED)))
    ("_MIRROR"
     (25
-     ("selection options (?)" "sélectionner les options (?)" :MEASURED)))
+     ("selection options (?)" "sélectionner les options (?)" :MEASURED))
+    (27
+     ("selection options (?)" "sélectionner les options (?)" :MEASURED)
+     ("Yes-delete entities" "Oui - effacer entités" :MEASURED)
+     ("No-keep entities" "Non - conserver entités" :MEASURED)))
    ("_MIRROR3D"
     (25
      ("Entity" "Entité" :DOCUMENTED)
@@ -37585,12 +37789,16 @@
      ("Last point" "Point final de la polyligne" :DOCUMENTED)
      ("Scale" "Echelle" :MEASURED)
      ("Follow" "Reprendre" :MEASURED)
-     ("Length" "Longueur" :DOCUMENTED)
+     ("Length" "Longueur" :MEASURED)
      ("Angle of line" "Angle de la ligne" :DOCUMENTED)
-     ("Undo" "Annuler" :DOCUMENTED)
+     ("Undo" "annUler" :MEASURED)
      ("Close" "Fermer" :DOCUMENTED)
      ("Justification" "Justification" :MEASURED)
-     ("STyle" "Style" :MEASURED)))
+     ("STyle" "Style" :MEASURED)
+     ("Angle" "Angle" :MEASURED)
+     ("Top" "Haut" :MEASURED)
+     ("Zero" "Zéro" :MEASURED)
+     ("Bottom" "Bas" :MEASURED)))
    ("_MOCORO"
     (25
      ("Move" "Déplacer" :DOCUMENTED)
@@ -37602,7 +37810,7 @@
     (25
      ("Displacement" "Déplacement" :DOCUMENTED))
     (27
-     ("Displacement" "Déplacement" :DOCUMENTED)
+     ("Displacement" "Déplacement" :MEASURED)
      ("selection options (?)" "sélectionner les options (?)" :MEASURED)))
    ("_MOVEBLOCKSTOELEVATION"
     (25
@@ -37792,7 +38000,18 @@
      ("Layer" "Calque" :MEASURED)
      ("Current" "Courante" :DOCUMENTED)
      ("Undo" "Annuler" :DOCUMENTED)
-     ("Exit" "Quitter" :DOCUMENTED)))
+     ("Exit" "Quitter" :DOCUMENTED))
+    (27
+     ("Both Sides" "Deux côtés" :MEASURED)
+     ("Through point" "Passer par le point" :MEASURED)
+     ("Erase" "Effacer" :MEASURED)
+     ("Layer" "Calque" :MEASURED)
+     ("Current" "Courant" :MEASURED)
+     ("Undo" "Annuler" :DOCUMENTED)
+     ("Exit" "Quitter" :MEASURED)
+     ("selection options (?)" "sélectionner les options (?)" :MEASURED)
+     ("Multiple" "Multiple" :MEASURED)
+     ("Source" "Source" :MEASURED)))
    ("_OFFSET3D"
     (25
      ("Both Sides" "Deux côtés" :DOCUMENTED)
@@ -38063,47 +38282,50 @@
      ("Undo" "Annuler" :DOCUMENTED)
      ("eXit" "Quitter" :DOCUMENTED))
     (27
-     ("Edit vertices" "Modifier les sommets" :DOCUMENTED)
-     ("Previous vertex" "Sommet précédent" :DOCUMENTED)
-     ("Break" "Coupure" :DOCUMENTED)
+     ("Edit vertices" "modifier les sommets (É)" :MEASURED)
+     ("Previous vertex" "sommet Précédent" :MEASURED)
+     ("Break" "Coupure" :MEASURED)
      ("Next" "Suivant" :DOCUMENTED)
      ("Previous" "Précédent" :DOCUMENTED)
-     ("Select" "Sélectionner" :DOCUMENTED)
+     ("Select" "SélEctionner" :MEASURED)
      ("Go" "Couper entre les sommets (Coupure) / Remplacer par un segment (Redresser)" :DOCUMENTED)
-     ("Insert vertex" "Insérer un sommet" :DOCUMENTED)
+     ("Insert vertex" "Insérer un sommet" :MEASURED)
      ("Left" "Gauche" :DOCUMENTED)
      ("RIght" "Droite" :DOCUMENTED)
      ("Up" "Haut" :DOCUMENTED)
      ("Down" "Bas" :DOCUMENTED)
-     ("Move" "Déplacer" :DOCUMENTED)
-     ("Regen" "Régénérer" :DOCUMENTED)
+     ("Move" "Déplacer" :MEASURED)
+     ("Regen" "régénérer (REG)" :MEASURED)
      ("SElect" "Sélectionner" :DOCUMENTED)
-     ("Straighten" "Redresser" :DOCUMENTED)
-     ("Tangent" "Tangente" :DOCUMENTED)
-     ("Width" "Largeur" :DOCUMENTED)
-     ("Close" "Fermer" :DOCUMENTED)
+     ("Straighten" "Redresser" :MEASURED)
+     ("Tangent" "Tangente" :MEASURED)
+     ("Width" "Largeur" :MEASURED)
+     ("Close" "Fermer" :MEASURED)
      ("Open" "Ouvrir" :DOCUMENTED)
-     ("Decurve" "Redresser" :DOCUMENTED)
-     ("Fit" "Ajuster" :DOCUMENTED)
-     ("Join" "Joindre" :DOCUMENTED)
+     ("Decurve" "Redresser" :MEASURED)
+     ("Fit" "Ajuster" :MEASURED)
+     ("Join" "Joindre" :MEASURED)
      ("Fuzz distance" "Distance approximative" :DOCUMENTED)
      ("Jointype" "Type de jonction" :DOCUMENTED)
      ("Extend" "Prolonger" :DOCUMENTED)
      ("Add" "Ajouter" :DOCUMENTED)
      ("Both" "Les deux" :DOCUMENTED)
-     ("Linetype mode" "Mode de type de ligne" :DOCUMENTED)
+     ("Linetype mode" "mode Type de ligne" :MEASURED)
      ("On" "Actif" :DOCUMENTED)
      ("Off" "Inactif" :DOCUMENTED)
-     ("Reverse direction" "Inverser la direction" :DOCUMENTED)
-     ("Taper" "Extrusion" :DOCUMENTED)
+     ("Reverse direction" "Inverser la direction" :MEASURED)
+     ("Taper" "EFfiler" :MEASURED)
      ("Desmooth" "Délisser" :DOCUMENTED)
      ("M close" "Fermer M" :DOCUMENTED)
      ("M open" "Ouvrir M" :DOCUMENTED)
      ("N close" "Fermer N" :DOCUMENTED)
      ("N open" "Ouvrir N" :DOCUMENTED)
-     ("Undo" "Annuler" :DOCUMENTED)
-     ("eXit" "Quitter" :DOCUMENTED)
-     ("Multiple" "Multiple" :MEASURED)))
+     ("Undo" "annUler" :MEASURED)
+     ("eXit" "Quitter" :MEASURED)
+     ("Multiple" "Multiple" :MEASURED)
+     ("Spline" "Spline" :MEASURED)
+     ("Next vertex" "Sommet suivant" :MEASURED)
+     ("Angle" "Angle" :MEASURED)))
    ("_PEDITEXT"
     (25
      ("Add vertex" "Ajouter un sommet" :DOCUMENTED)
@@ -38146,17 +38368,21 @@
     (27
      ("Set next point" "Définissez le point suivant" :DOCUMENTED)
      ("Last point" "Point final de la polyligne" :DOCUMENTED)
-     ("draw Arcs" "Dessiner des arcs" :DOCUMENTED)
-     ("CEnter" "Centre" :DOCUMENTED)
-     ("CLose" "Fermer" :DOCUMENTED)
-     ("Radius" "Rayon" :DOCUMENTED)
-     ("draw Lines" "Dessiner des lignes" :DOCUMENTED)
+     ("draw Arcs" "dessiner des Arcs" :MEASURED)
+     ("CEnter" "Centre" :MEASURED)
+     ("CLose" "Fermer" :MEASURED)
+     ("Radius" "Rayon" :MEASURED)
+     ("draw Lines" "dessiner des Lignes" :MEASURED)
      ("Angle of segment" "Angle du segment" :DOCUMENTED)
      ("Follow" "Reprendre" :MEASURED)
-     ("Halfwidth" "Demi-largeur" :DOCUMENTED)
-     ("Width" "Largeur" :DOCUMENTED)
-     ("Undo" "Annuler" :DOCUMENTED)
-     ("Close" "Fermer" :DOCUMENTED)))
+     ("Halfwidth" "DEmi largeur" :MEASURED)
+     ("Width" "LArgeur" :MEASURED)
+     ("Undo" "annUler" :MEASURED)
+     ("Close" "Fermer" :DOCUMENTED)
+     ("Distance" "Distance" :MEASURED)
+     ("Angle" "Angle" :MEASURED)
+     ("Direction" "Direction" :MEASURED)
+     ("Second point" "deuxième point (S)" :MEASURED)))
    ("_PLOT"
     (27
      ("Units" "Unités" :DOCUMENTED)
@@ -38556,7 +38782,9 @@
      ("Multiple Polygons" "Polygones multiples" :DOCUMENTED))
     (27
      ("Width of line" "Largeur de ligne" :MEASURED)
-     ("Multiple Polygons" "polygones Multiples" :MEASURED)))
+     ("Multiple Polygons" "polygones Multiples" :MEASURED)
+     ("specify by Edge" "spécifier par Arête" :MEASURED)
+     ("specify by Vertex" "Spécifiez par sommet" :MEASURED)))
    ("_POLYSOLID"
     (25
      ("Height" "Hauteur" :DOCUMENTED)
@@ -38796,7 +39024,8 @@
      ("Area" "Aire" :MEASURED)
      ("Length" "Longueur" :DOCUMENTED)
      ("Width" "Largeur" :DOCUMENTED)
-     ("Dimensions" "Dimensions" :MEASURED)))
+     ("Dimensions" "Dimensions" :MEASURED)
+     ("Rotation" "Rotation" :MEASURED)))
    ("_REFCLOSE"
     (25
      ("Save" "Enregistrer" :DOCUMENTED)
@@ -38894,7 +39123,11 @@
    ("_ROTATE"
     (25
      ("Copy" "Copier" :DOCUMENTED)
-     ("selection options (?)" "sélectionner les options (?)" :MEASURED)))
+     ("selection options (?)" "sélectionner les options (?)" :MEASURED))
+    (27
+     ("Copy" "Copier" :MEASURED)
+     ("selection options (?)" "sélectionner les options (?)" :MEASURED)
+     ("Base angle" "angle de Base" :MEASURED)))
    ("_ROTATE3D"
     (25
      ("Xaxis" "Axe X" :DOCUMENTED)
@@ -39002,6 +39235,10 @@
     (25
      ("Reference" "Référence" :DOCUMENTED)
      ("Copy" "Copier" :DOCUMENTED)
+     ("selection options (?)" "sélectionner les options (?)" :MEASURED))
+    (27
+     ("Reference" "Référence" :MEASURED)
+     ("Copy" "Copier" :MEASURED)
      ("selection options (?)" "sélectionner les options (?)" :MEASURED)))
    ("_SCROLLBAR"
     (25
@@ -39676,8 +39913,9 @@
      ("toLerance" "Tolérance" :DOCUMENTED)
      ("CV" "Sommet de contrôle" :DOCUMENTED)
      ("Degree" "Degré" :DOCUMENTED)
-     ("Undo" "Annuler" :DOCUMENTED)
-     ("Close" "Fermer" :DOCUMENTED)))
+     ("Undo" "annUler" :MEASURED)
+     ("Close" "Fermer" :MEASURED)
+     ("Fit tolerance" "tolérAnce d'ajustement" :MEASURED)))
    ("_SPLINEDIT"
     (25
      ("Join" "Joindre" :DOCUMENTED)
@@ -40351,7 +40589,22 @@
      ("eRase" "Effacer" :DOCUMENTED)
      ("Undo" "Annuler" :DOCUMENTED)
      ("mOde" "Mode" :MEASURED)
-     ("selection options (?)" "sélectionner les options (?)" :MEASURED)))
+     ("selection options (?)" "sélectionner les options (?)" :MEASURED))
+    (27
+     ("Quick" "Rapide" :DOCUMENTED)
+     ("cuTting edges" "arêtes Sécantes" :MEASURED)
+     ("Fence" "Trajet" :MEASURED)
+     ("Crossing" "Capture" :MEASURED)
+     ("Edge" "Arête" :MEASURED)
+     ("Extend" "Prolonger" :DOCUMENTED)
+     ("No extend" "Ne pas prolonger" :DOCUMENTED)
+     ("No projection" "Aucune projection" :DOCUMENTED)
+     ("current View" "Vue active" :DOCUMENTED)
+     ("eRase" "Effacer" :MEASURED)
+     ("Undo" "Annuler" :DOCUMENTED)
+     ("mOde" "Mode" :MEASURED)
+     ("selection options (?)" "sélectionner les options (?)" :MEASURED)
+     ("Projection" "Projection" :MEASURED)))
    ("_TSCALE"
     (25
      ("Scale" "Échelle" :DOCUMENTED)
@@ -41090,7 +41343,9 @@
      ("Set opposite corner" "Définissez le coin opposé" :DOCUMENTED)
      ("2Point" "2 points" :DOCUMENTED)
      ("Center" "Centre" :MEASURED)
-     ("Width of wedge" "Largeur du biseau" :DOCUMENTED)))
+     ("Width of wedge" "Largeur du biseau" :DOCUMENTED)
+     ("Cube" "Cube" :MEASURED)
+     ("Length of side" "Longueur du côté" :MEASURED)))
    ("_WIPEOUT"
     (25
      ("Polyline" "Polyligne" :DOCUMENTED)
@@ -41193,13 +41448,13 @@
     (27
      ("Horizontal" "Horizontale" :MEASURED)
      ("Vertical" "Verticale" :MEASURED)
-     ("Reference" "Référence" :DOCUMENTED)
+     ("Reference" "Référence" :MEASURED)
      ("Location" "Emplacement" :DOCUMENTED)
      ("Bisect" "Bissectrice" :MEASURED)
      ("Set vertex point" "Définir sommet de" :DOCUMENTED)
-     ("Entity" "Entité" :DOCUMENTED)
+     ("Entity" "Entité" :MEASURED)
      ("Parallel" "Parallèle" :MEASURED)
-     ("Through point" "Passer par le point" :DOCUMENTED)
+     ("Through point" "Passer par le point" :MEASURED)
      ("Angle" "Angle" :MEASURED)))
    ("_XPLODE"
     (25

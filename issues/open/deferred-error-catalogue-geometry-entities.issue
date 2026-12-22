@@ -91,3 +91,17 @@ per-dialect question); 305 nil ERRNO 2 (BricsCAD V27 nil ERRNO 0).
 
 REMAINS: the per-dialect rows (curves; 296-305 under --dialect autocad;
 279, 276, 312) -- they wait for the section 7 rules.
+
+* Progress 2026-12-22 (clautolisp 2.6.37) -- the "to measure" rows measured
+
+probes/sunset/probe-catalogue-gaps.lsp and -2.lsp on AutoCAD 2022, BricsCAD
+V25.2 and V27.1 (probes/sunset/results/catalogue-gaps*).
+- 296, 297, 300: refused on AutoCAD, ERRNO 25, 27, unchanged; created on
+  BricsCAD. Done, with the undefined linetype (26), LEADER without points (1003),
+  HATCH without loops (1050) and a missing subclass marker (1206).
+- 304: nil, ERRNO 27, on AutoCAD; applied on BricsCAD. Done.
+- 305: nil on both when the entity was erased with ENTDEL (AutoCAD ERRNO 1080,
+  BricsCAD 0), where this table said "the list". Done.
+- 282: V27 answers as V26; clautolisp gives the same with the same TEXTSIZE.
+- Both add the layer group 8 names, and count an LWPOLYLINE's vertices when its
+  90 is missing. Done.

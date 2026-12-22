@@ -73,7 +73,13 @@ Still to do:
    dialects (BricsCAD unchanged); the cadtui typed command line expands
    the alias itself (cad-command-line-source calls CLAL-COMMAND-ALIAS),
    since there an alias is typed input under both products.
-4. Measure AutoCAD's rule for an alias defined twice in acad.pgp (the
+4. DONE 2026-12-22: the LATER definition wins. AutoCAD 2022 GUI, the alias sent
+   as typed text (SendCommand from another process, "CM\n(command)\n" in one
+   string, a command reactor logging what starts): CM -> MARQUECENTRE, MO ->
+   MODIFTEXTE, ALI -> CONNECTBD, the second definitions of acad.pgp. A script
+   line "L" is an unknown command: aliases are not expanded in scripts.
+   probes/sunset/results/aliases-duplicate-autocad-2022.txt. Before:
+   measure AutoCAD's rule for an alias defined twice in acad.pgp (the
    spec infers "the later definition wins" from the file's own
    comments; AutoCAD cannot be driven on PF5S26BT, licence manager).
    AutoCAD 2022 fr acad.pgp defines 7 aliases twice: CL (COULEUR /

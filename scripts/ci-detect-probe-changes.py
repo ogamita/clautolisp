@@ -131,6 +131,9 @@ UNCLAIMED = {
     f"{ENTITIES}/defunq-alias-optkw-probe.lsp":
         "run by hand in a CAD started with a script (bricscad.exe /b); no CI"
         " job (defun-q-function-is-a-list)",
+    f"{ENTITIES}/optkw-deeper-prompts-probe.lsp":
+        "run by hand, its log joined by scripts/optkw-deeper-pair.py; no CI"
+        " job (cadtui-locale-option-keywords)",
     # "-probe" in the name, but not a CAD probe job's input
     "autolisp-front-end/tests/scenarios/language/comparison-operators-probe.lsp":
         "a language scenario (generate-comparison-scenarios.lisp), not a"

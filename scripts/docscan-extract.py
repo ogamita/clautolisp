@@ -30,7 +30,9 @@ MEASURED_FILE = 'clautolisp/cadtui/data/locale/fr_FR/option-keyword.sexp'
 MEASURED = {'locale': 'fr_FR', ':AUTOCAD': 2022, ':BRICSCAD': 25}
 # Pairs measured on an English and a localised install of one version
 # (scripts/optkw-probe-pair.py): applied after MEASURED_FILE, at their version.
-PAIRED_FILES = ['probe-results/optkw/fr_FR/bricscad-v27-windows-paired.sexp']
+PAIRED_FILES = ['probe-results/optkw/fr_FR/bricscad-v27-windows-deeper-paired.sexp',
+                'probe-results/optkw/fr_FR/bricscad-v27-windows-paired.sexp',
+                'probe-results/optkw/fr_FR/autocad-2022-windows-prompts-paired.sexp']
 INVENTORY = 'autolisp-spec/documentation/commands-inventory.sexp'
 
 # English prompt headings, not keywords (the docs mix both).
@@ -289,24 +291,45 @@ def apply_paired(table, product, version, locale, commands):
     applies to VERSION (its own, else the latest one below it), so the
     documented keywords the probe's first prompt does not show stay. A
     measured pair replaces the entry with the same local keyword or the same
-    international one (either ignoring case) -- keeping that entry's
-    international spelling, so a keyword keeps one international name across
-    versions -- or is added."""
+    international one (either ignoring case, the international one first) --
+    keeping that entry's international spelling, so a keyword keeps one
+    international name across versions -- or is added."""
     for cmd, pairs in commands.items():
         versions = table.setdefault(locale, {}).setdefault(product, {}) \
                         .setdefault(cmd, {})
+        before = {v: list(row) for v, row in versions.items()}
+        below = [v for v in versions if v < version]
         if version not in versions:
-            below = [v for v in versions if v < version]
             versions[version] = list(versions[max(below)]) if below else []
         row = versions[version]
-        for intl, local in pairs:
+        used = set()    # entries this measurement has set: two options may
+        for intl, local in pairs:               # share one local word
             at = next((n for n, (i, l, s) in enumerate(row)
-                       if l.lower() == local.lower() or i.lower() == intl.lower()),
-                      None)
+                       if n not in used and i.lower() == intl.lower()), None)
+            if at is None:
+                at = next((n for n, (i, l, s) in enumerate(row)
+                           if n not in used and l.lower() == local.lower()), None)
             if at is None:
                 row.append((intl, local, ':MEASURED'))
+                at = len(row) - 1
             else:
                 row[at] = (row[at][0], local, ':MEASURED')
+            used.add(at)
+            # As apply_measured: it holds at the later versions whose reference
+            # writes that option as at VERSION.
+            key = row[at][0].lower()
+
+            def documented(v):
+                return next((l for i, l, s in before.get(v, ())
+                             if i.lower() == key), None)
+            base = documented(version) if version in before else (
+                documented(max(below)) if below else None)
+            for v in versions:
+                if v > version and base and documented(v) == base:
+                    n = next(n for n, (i, l, s) in enumerate(versions[v])
+                             if i.lower() == key)
+                    if versions[v][n][2] == ':DOCUMENTED':
+                        versions[v][n] = (versions[v][n][0], local, ':MEASURED')
 
 
 def apply_measured(table, measured):
