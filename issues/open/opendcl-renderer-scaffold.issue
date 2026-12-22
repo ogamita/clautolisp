@@ -17,6 +17,15 @@ The messages below were replaced by those of
 :event with the names "Clicked", "KillFocus" ... instead of :opendcl-event, and
 :opendcl-hello with the types of forms and controls of the project tree.
 
+What clautolisp still needs here (2.6.42):
+
+  - a function that starts the program, for `*opendcl-renderer-function*`, with a
+    limit on the time it waits for :opendcl-hello (a renderer that only knows DCL
+    says nothing), chosen by --gui / $CLAUTOLISP_GUI;
+  - `opendcl-handle-pending-messages` called while the REPL waits for a line, for
+    the events of modeless forms;
+  - the form of type :file-dialog, which dcl-Form-Show refuses for now.
+
 Context
 -------
 

@@ -18,6 +18,9 @@
                 #:project-to-wire
                 #:wire-to-project
                 #:opendcl-wire-error
-                #:opendcl-wire-error-code)
+                #:opendcl-wire-error-code
+                #:install-opendcl-functions
+                #:*opendcl-renderer-function*
+                #:opendcl-handle-pending-messages)
   (:export #:autolisp-opendcl-suite
            #:run-all-tests))

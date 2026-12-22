@@ -159,6 +159,7 @@
    #:cador-close-document
    #:*cador-command-ui-hook*
    #:cador-command-names
+   #:define-cador-command
    ;; Class hierarchy
    #:cador
    #:make-cador

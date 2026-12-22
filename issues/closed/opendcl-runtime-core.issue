@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: opendcl-runtime-core — minimal AutoLISP builtins for load/show/close
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: opendcl.plan
@@ -12,13 +12,37 @@ opendcl-runtime-core — minimal AutoLISP builtins for load/show/close
 See also: opendcl.plan, opendcl-wire-protocol.issue,
 opendcl-project-file.issue, opendcl-controls.issue.
 
+Resolution (2026-12-22, clautolisp 2.6.42)
+------------------------------------------
+
+Done, in `clautolisp/autolisp-opendcl/source/runtime.lisp`; the functions are
+listed in the user manual, "OpenDCL projects". `(command "_OPENDCL")` defines them.
+Tests: `clautolisp/autolisp-opendcl/tests/runtime-tests.lisp`, AutoLISP programs
+against a renderer that says what the test wrote: load, show modal, click, the
+handler runs and closes, unload.
+
+  - clautolisp holds the values of the properties, as upstream does: they outlive
+    the form. The renderer reports what the user changes, so nothing has to be
+    asked. The protocol of 2.6.41 was changed for that (no :get-property,
+    :property-changed instead), and for the Initialize event, which comes before
+    the form is visible (:form-open, then :form-show);
+  - a tab page is a form of its own in the project, without a name; its controls
+    are found under the name of its parent.
+
+Left to opendcl-renderer-scaffold: starting a renderer, and dealing with the
+events of modeless forms while the REPL waits. Not checked against upstream: the
+order of the Initialize and Close events of a form and of its tab pages.
+Not done: the password given to `dcl-Project-GetForms` (the reader only notes that
+there is one), file dialogs.
+
 Facts about upstream (checked 2026-12-22)
 -----------------------------------------
 
 From the reference in the upstream sources
 (https://github.com/opendcl/OpenDCL, `Studio/Localized/ENU/Content/Reference`):
 
-  - functions are named with hyphens, `dcl-Form-Show`, not `dcl_Form_Show`;
+  - functions are named with hyphens, `dcl-Form-Show`; `dcl_Form_Show`, the old
+    spelling, is defined too;
   - `(dcl-Project-Load PATH [FORCE-RELOAD [NEW-KEY]])` returns the project KEY, a
     string (nil when it fails), not an identifier number; loading a loaded
     project does nothing unless FORCE-RELOAD;

@@ -94,6 +94,7 @@
                ;;    conversion), so an alfe without libredwg still starts.
                "clautolisp/autolisp-compiler"
                "clautolisp/drawing-dwg"
+               "clautolisp/autolisp-opendcl"
                ;;  - the clautolisp program itself, for its debugger run
                ;;    machinery: alfe shares the debugger options
                ;;    (--on-error, --on-interrupt, --on-quit, --debugger-ui,

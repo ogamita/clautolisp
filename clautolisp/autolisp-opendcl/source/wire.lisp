@@ -6,8 +6,8 @@
 ;;;; DCL (autolisp-dcl/source/sexp-wire.lisp). They are described in
 ;;;; documentation/wire-protocol.org; the two tables below are the reference.
 ;;;;
-;;;; Unlike DCL, both sides ask questions: clautolisp for the value of a
-;;;; property, the renderer for what an event handler returns. A WIRE-CHANNEL is
+;;;; Unlike DCL, both sides ask questions: clautolisp to close a form
+;;;; and for where it was, the renderer for what an event handler returns. A WIRE-CHANNEL is
 ;;;; one end of the conversation. While it waits for an answer it goes on
 ;;;; answering the other side, which may need that before it can answer, and
 ;;;; keeps the other messages for later.
@@ -35,18 +35,19 @@ code the other side gave for refusing a request."))
     (:opendcl-hello :runtime  :id)
     (:project-load  :runtime  :string :project)
     (:project-unload :runtime :string)
-    (:form-show     :runtime  :id :string :string :position)
-    (:form-close    :runtime  :id :integer)
+    (:form-open     :runtime  :id :string :string :position)
+    (:form-show     :runtime  :id)
     (:property-set  :runtime  :id :id :string :value)
     (:bye           :runtime)
     (:event         :renderer :id :id :string :values)
+    (:property-changed :renderer :id :id :string :value)
     (:form-closed   :renderer :id :integer :position)
     (:error         :renderer :string)
     (:reply         :runtime  :id :answer)
     (:reply         :renderer :id :answer)))
 
 (defparameter *wire-requests*
-  '((:get-property  :runtime  :id :id :string)
+  '((:form-close    :runtime  :id :integer)
     (:call          :runtime  :id :id :string :values)
     (:event         :renderer :id :id :string :values)
     (:pick          :renderer :keyword :values))
@@ -121,18 +122,24 @@ has it; signal an OPENDCL-WIRE-ERROR of code :BAD-MESSAGE otherwise."
   input output
   side                                  ; which end: :runtime or :renderer
   answer-function
+  change-function
   (next-request 1)
   (waiting '())                         ; requests sent, not answered yet
   (answers (make-hash-table))           ; answers that came before their turn
   (kept '()))                           ; other messages, the last one first
 
-(defun make-wire-channel (input output &key (side :runtime) answer-function)
+(defun make-wire-channel (input output &key (side :runtime) answer-function
+                                             change-function)
   "The end SIDE, :runtime or :renderer, of a conversation that reads from INPUT
 and writes to OUTPUT. ANSWER-FUNCTION answers the requests of the other side: it
-is called with the name and the arguments of each and returns its value."
+is called with the name and the arguments of each and returns its value.
+CHANGE-FUNCTION is called with the arguments of each :PROPERTY-CHANGED as soon as
+it is read: before any message that follows, and also while waiting for an
+answer."
   (check-type side (member :runtime :renderer))
   (%make-wire-channel :input input :output output :side side
-                      :answer-function answer-function))
+                      :answer-function answer-function
+                      :change-function change-function))
 
 (defun wire-send (channel message)
   "Send MESSAGE, a list, without waiting for anything."
@@ -190,7 +197,10 @@ keep it. Return false at the end of the input."
                  (remove number (wire-channel-waiting channel))
                  (gethash number (wire-channel-answers channel))
                  (third message))))
-        (t (push message (wire-channel-kept channel))))
+        (t (if (and (eq (first message) :property-changed)
+                    (wire-channel-change-function channel))
+               (apply (wire-channel-change-function channel) (rest message))
+               (push message (wire-channel-kept channel)))))
       t)))
 
 (defun wire-request (channel name &rest arguments)
@@ -225,6 +235,18 @@ first; :EOF when the other side has ended. Requests are answered meanwhile."
         (return oldest)))
     (unless (receive-message channel)
       (return :eof))))
+
+(defun wire-message-pending-p (channel)
+  "Whether WIRE-NEXT-MESSAGE has something to read without waiting."
+  (or (wire-channel-kept channel)
+      (let ((input (wire-channel-input channel)))
+        ;; the end of the line after the last message is not a message
+        (loop for character = (read-char-no-hang input nil :eof)
+              while (member character '(#\Newline #\Return #\Space))
+              finally (return (when character
+                                (unless (eq character :eof)
+                                  (unread-char character input))
+                                t))))))
 
 (defun wire-greet-renderer (channel)
   "Begin the conversation, from clautolisp's end. Return what the renderer can

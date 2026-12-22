@@ -1,0 +1,814 @@
+(in-package #:clautolisp.autolisp-opendcl)
+
+;;;; runtime.lisp -- the OpenDCL functions an AutoLISP program calls: load a
+;;;; project, show and close its forms, read and set properties.
+;;;;
+;;;; clautolisp holds the projects and the values of all the properties. A
+;;;; renderer, reached through a WIRE-CHANNEL, shows the forms and reports what
+;;;; the user changes and does. So a property has a value whether its form is
+;;;; shown or not, and keeps it when the form is closed, as in OpenDCL.
+;;;;
+;;;; The functions do not exist until the command OPENDCL is run, which is how
+;;;; programs load OpenDCL in a CAD: (command "_OPENDCL").
+
+;;; Objects
+
+(defstruct (loaded-project (:conc-name project-))
+  key
+  tree                                  ; as READ-OPENDCL-PROJECT gives it
+  (forms '()))
+
+(defstruct (control (:constructor %make-control))
+  form id type name variable
+  (properties '())                      ; (NAME . VALUE), the current values
+  (events '())                          ; (NAME . HANDLER)
+  (changed '())                         ; names whose value is not the project's
+  handle)                               ; the AutoLISP value that stands for it
+
+(defstruct form
+  project type name id parent
+  (controls '())                        ; the first is the form itself
+  (number nil)                          ; its FID while it is active
+  (status nil))                         ; what it was closed with
+
+(defmethod print-object ((object loaded-project) stream)
+  (print-unreadable-object (object stream :type t)
+    (prin1 (project-key object) stream)))
+(defmethod print-object ((object form) stream)
+  (print-unreadable-object (object stream :type t)
+    (prin1 (form-path object) stream)))
+(defmethod print-object ((object control) stream)
+  (print-unreadable-object (object stream :type t)
+    (prin1 (control-path object) stream)))
+
+(defun form-itself (form)
+  "The control that holds the properties of FORM."
+  (first (form-controls form)))
+
+(defun form-path (form)
+  (format nil "~A/~A" (project-key (form-project form)) (form-name form)))
+
+(defun control-path (control)
+  (let ((form (control-form control)))
+    (if (eq control (form-itself form))
+        (form-path form)
+        (format nil "~A/~A" (form-path form) (control-name control)))))
+
+(defvar *projects* '() "The loaded projects, the last one first.")
+(defvar *handles* (make-hash-table :test #'equal)
+  "The value of the entity name that stands for a control -> the control.")
+(defvar *handle-count* 0)
+(defvar *active-forms* '() "The forms shown, the last one first.")
+(defvar *form-count* 0 "The number of the last form shown.")
+(defvar *channel* nil "The conversation with the renderer, or NIL.")
+(defvar *renderer-projects* '() "The projects the renderer was given.")
+
+(defvar *opendcl-renderer-function* nil
+  "A function of no argument that starts a renderer and returns two streams, one
+to read from it and one to write to it; NIL when there is no renderer.")
+
+(defun make-control-of (form tree)
+  "The control of FORM that TREE, from the project, describes."
+  (let* ((parts (rest tree))
+         (properties (getf parts :properties))
+         (control
+           (%make-control
+            :form form :id (or (getf parts :id) 0) :name (getf parts :name)
+            :type (if (eq (first tree) :form) :form (getf parts :type))
+            :properties (copy-alist properties)
+            :events (getf parts :events)
+            :variable (cdr (assoc "VarName" properties :test #'string=))))
+         (value (format nil "OpenDCL-~D" (incf *handle-count*))))
+    (setf (control-handle control) (make-autolisp-ename :value value)
+          (gethash value *handles*) control)
+    control))
+
+(defun make-loaded-project-of (tree key)
+  (let ((project (make-loaded-project :key key :tree tree)))
+    (dolist (part (getf (rest tree) :forms))
+      (destructuring-bind (&key type name id parent controls &allow-other-keys)
+          (rest part)
+        (let ((form (make-form :project project :type type :name name :id id
+                               :parent parent)))
+          (setf (form-controls form)
+                (cons (make-control-of form part)
+                      (mapcar (lambda (control) (make-control-of form control))
+                              controls)))
+          (push form (project-forms project)))))
+    (setf (project-forms project) (nreverse (project-forms project)))
+    ;; A tab page has no name: it goes by that of the form it is in.
+    (dolist (form (project-forms project))
+      (unless (form-name form)
+        (setf (form-name form)
+              (or (loop for parent = (form-parent-form form)
+                          then (form-parent-form parent)
+                        while parent
+                        when (form-name parent) return it)
+                  (form-id form)))))
+    project))
+
+(defun form-parent-form (form)
+  "The form of which FORM is a tab page, or NIL."
+  (and (form-parent form)
+       (find (form-parent form)
+             (remove form (project-forms (form-project form)))
+             :key #'form-id :test #'equal)))
+
+(defun form-pages (form)
+  "The tab pages of FORM."
+  (remove form (remove (form-id form) (project-forms (form-project form))
+                       :key #'form-parent :test-not #'equal)))
+
+(defun form-and-pages (form)
+  "FORM, its tab pages, the tab pages in these, and so on."
+  (let ((found '()))
+    (labels ((visit (form)
+               (unless (member form found)
+                 (push form found)
+                 (mapc #'visit (form-pages form)))))
+      (visit form))
+    (nreverse found)))
+
+(defun find-project (key)
+  (find key *projects* :key #'project-key :test #'string-equal))
+
+(defun find-form (project-key name)
+  (let ((project (find-project project-key)))
+    (and project
+         (find name (stable-sort (copy-list (project-forms project))
+                                 (lambda (a b)
+                                   (and (null (form-parent a)) (form-parent b))))
+               :key #'form-name :test #'equalp))))
+
+(defun find-control (form name)
+  "The control NAME of FORM or of its tab pages."
+  (loop for part in (form-and-pages form)
+          thereis (find name (rest (form-controls part))
+                        :key #'control-name :test #'equalp)))
+
+;;; The AutoLISP variables that hold the handles: that of a form as long as its
+;;; project is loaded, those of the controls as long as the form is active. The
+;;; names with _ instead of / are those of old versions.
+
+(defun symbol-named (name)
+  "The AutoLISP symbol that programs write as NAME."
+  (intern-autolisp-symbol (string-upcase name) :original-name name))
+
+(defun control-variables (control)
+  (let ((name (or (text-or-nil (or (control-variable control) ""))
+                  (control-path control))))
+    (remove-duplicates (list name (substitute #\_ #\/ name))
+                       :test #'string-equal)))
+
+(defun set-variables (control value)
+  (dolist (name (control-variables control))
+    (set-autolisp-symbol-value (symbol-named name) value)))
+
+(defun set-form-variables (project setp)
+  (dolist (form (project-forms project))
+    (unless (form-parent form)
+      (let ((control (form-itself form)))
+        (set-variables control (and setp (control-handle control)))))))
+
+(defun set-control-variables (form setp)
+  (dolist (control (rest (form-controls form)))
+    (when (or (control-name control)
+              (text-or-nil (or (control-variable control) "")))
+      (set-variables control (and setp (control-handle control))))))
+
+;;; Values
+
+(defun to-autolisp (value)
+  "The AutoLISP value of a property or of an argument of an event."
+  (typecase value
+    (string (make-autolisp-string value))
+    ((eql t) (autolisp-true-symbol))
+    ;; colours are unsigned in the file, LONG in AutoLISP
+    (integer (if (<= #x80000000 value #xFFFFFFFF) (- value (ash 1 32)) value))
+    (float (coerce value 'double-float))
+    (cons (mapcar #'to-autolisp value))
+    (t nil)))
+
+(defun from-autolisp (value)
+  "The value the wire carries for an AutoLISP VALUE; second value false when
+there is none."
+  (cond ((null value) (values nil t))
+        ((typep value 'autolisp-string) (values (autolisp-string-value value) t))
+        ((eq value (autolisp-true-symbol)) (values t t))
+        ((or (integerp value) (floatp value)) (values value t))
+        ((consp value)
+         (loop with result = '()
+               for rest = value then (cdr rest)
+               while (consp rest)
+               do (multiple-value-bind (item okp) (from-autolisp (car rest))
+                    (unless okp (return (values nil nil)))
+                    (push item result))
+               finally (return (if (null rest)
+                                   (values (nreverse result) t)
+                                   (values nil nil)))))
+        (t (values nil nil))))
+
+(defun true-value (generalized-boolean)
+  (and generalized-boolean (autolisp-true-symbol)))
+
+;;; Arguments. Each function gets the list of its arguments in *ARGUMENTS* and
+;;; takes them one by one, since a control is one argument or several.
+
+(defvar *function-name*)
+(defvar *arguments*)
+(defvar *argument-count*)
+
+(defun argument-error (control &rest arguments)
+  (signal-autolisp-runtime-error
+   :type-error "~A: argument ~D: ~?"
+   *function-name* (- *argument-count* (length *arguments*)) control arguments))
+
+(defun string-next-p ()
+  (typep (first *arguments*) 'autolisp-string))
+
+(defun need-argument ()
+  (unless *arguments*
+    (signal-autolisp-runtime-error :wrong-number-of-arguments
+                                   "~A: too few arguments" *function-name*)))
+
+(defun take-string ()
+  (need-argument)
+  (unless (string-next-p) (argument-error "a string is expected"))
+  (autolisp-string-value (pop *arguments*)))
+
+(defun take-integer ()
+  (need-argument)
+  (unless (integerp (first *arguments*))
+    (argument-error "an integer is expected"))
+  (pop *arguments*))
+
+(defun take-optional-flag (default)
+  "T or NIL when that is what comes next; DEFAULT otherwise."
+  (cond ((null *arguments*) default)
+        ((null (first *arguments*)) (pop *arguments*) nil)
+        ((eq (first *arguments*) (autolisp-true-symbol)) (pop *arguments*) t)
+        (t default)))
+
+(defun no-more-arguments ()
+  (when *arguments*
+    (signal-autolisp-runtime-error :wrong-number-of-arguments
+                                   "~A: too many arguments" *function-name*)))
+
+(defun take-control ()
+  "A control: its handle, or the names of its project, its form and itself. The
+form itself, when the third string is missing or names no control."
+  (need-argument)
+  (let ((argument (first *arguments*)))
+    (cond
+      ((typep argument 'autolisp-ename)
+       (let* ((value (autolisp-ename-value argument))
+              (control (and (stringp value) (gethash value *handles*))))
+         (unless control
+           (argument-error "this is not an OpenDCL form or control"))
+         (pop *arguments*)
+         control))
+      ((string-next-p)
+       (let* ((project (take-string))
+              (name (take-string))
+              (form (or (find-form project name)
+                        (argument-error "there is no form ~A/~A" project name)))
+              (control (and (string-next-p)
+                            (find-control form (autolisp-string-value
+                                                (first *arguments*))))))
+         (cond (control (pop *arguments*) control)
+               (t (form-itself form)))))
+      ((null argument) (argument-error "the form or control is nil"))
+      (t (argument-error "a form or a control is expected")))))
+
+(defun take-form ()
+  (let ((control (take-control)))
+    (unless (eq control (form-itself (control-form control)))
+      (argument-error "a form is expected, not a control"))
+    (control-form control)))
+
+(defun take-active-form ()
+  (let ((form (take-form)))
+    (unless (form-number form)
+      (argument-error "the form ~A is not active" (form-path form)))
+    form))
+
+(defun take-project ()
+  (let ((key (take-string)))
+    (or (find-project key) (argument-error "no project ~A is loaded" key))))
+
+;;; The conversation with the renderer
+
+(defun notice (control &rest arguments)
+  (format *standard-output* "~&; OpenDCL: ~?~%" control arguments)
+  (finish-output *standard-output*))
+
+(defun find-active-form (number)
+  (find number *active-forms* :key #'form-number))
+
+(defun find-control-by-id (form id)
+  (if (eql id 0)
+      (form-itself form)
+      (find id (rest (form-controls form)) :key #'control-id)))
+
+(defun forget-form (form status)
+  "FORM is closed, and its tab pages with it."
+  (dolist (part (form-and-pages form))
+    (when (form-number part)
+      (setf *active-forms* (remove part *active-forms*)
+            (form-number part) nil
+            (form-status part) status)
+      (set-control-variables part nil))))
+
+(defun disconnect-renderer ()
+  "Forget the renderer; the forms it showed are closed."
+  (when *channel*
+    (let ((channel *channel*))
+      (setf *channel* nil
+            *renderer-projects* '())
+      (ignore-errors (wire-send channel '(:bye)))
+      (ignore-errors (close (wire-channel-output channel)))
+      (ignore-errors (close (wire-channel-input channel))))
+    (loop while *active-forms*
+          do (forget-form (first *active-forms*) nil))))
+
+(defun connect-renderer ()
+  "The channel to the renderer, started if need be; NIL when there is none."
+  (or *channel*
+      (when *opendcl-renderer-function*
+        (multiple-value-bind (input output) (funcall *opendcl-renderer-function*)
+          (let ((channel (make-wire-channel input output
+                                            :answer-function 'answer-renderer
+                                            :change-function 'note-change)))
+            (wire-greet-renderer channel)
+            (setf *channel* channel))))))
+
+(defmacro with-renderer-errors (&body body)
+  "The values of BODY; NIL, after a word to the user, if the renderer is lost or
+says nonsense. A request it refuses leaves it as it is."
+  `(call-with-renderer-errors (lambda () ,@body)))
+
+(defun call-with-renderer-errors (function)
+  (handler-case (funcall function)
+    (opendcl-wire-error (condition)
+      (notice "~A" (sexp-wire-error-message condition))
+      (when (member (opendcl-wire-error-code condition)
+                    '(:closed :bad-message :version))
+        (disconnect-renderer))
+      nil)
+    (sexp-wire-error (condition)
+      (notice "~A" (sexp-wire-error-message condition))
+      (disconnect-renderer)
+      nil)))
+
+(defun note-change (number id name value)
+  "The user has changed a property."
+  (let* ((form (find-active-form number))
+         (control (and form (find-control-by-id form id)))
+         (property (and control
+                        (assoc name (control-properties control)
+                               :test #'string-equal))))
+    (when property
+      (setf (cdr property) value)
+      (pushnew (car property) (control-changed control) :test #'string=))))
+
+(defun call-handler (control event arguments)
+  "Call the function that handles EVENT, a name, of CONTROL. An error in it is
+reported and does not close the form."
+  (let ((handler (cdr (assoc event (control-events control)
+                             :test #'string-equal))))
+    (when handler
+      (handler-case
+          (apply #'call-autolisp-function
+                 (resolve-autolisp-function-designator (symbol-named handler))
+                 (mapcar #'to-autolisp arguments))
+        (autolisp-runtime-error (condition)
+          (notice "~A: error: ~A" handler
+                  (autolisp-runtime-error-message condition))
+          nil)))))
+
+(defun handle-event (number id name arguments)
+  (let* ((form (find-active-form number))
+         (control (and form (find-control-by-id form id))))
+    ;; A form closed meanwhile has no events any more.
+    (when control
+      (call-handler control name arguments))))
+
+(defun answer-renderer (request &rest arguments)
+  (ecase request
+    (:event (multiple-value-bind (value okp)
+                (from-autolisp (apply #'handle-event arguments))
+              ;; anything that is not nil is true, an entity name too
+              (if okp value t)))
+    (:pick (error "Picking in the drawing is not possible yet."))))
+
+(defun handle-message (message)
+  (ecase (first message)
+    (:event (apply #'handle-event (rest message)))
+    (:form-closed
+     (destructuring-bind (number status position) (rest message)
+       (let ((form (find-active-form number)))
+         (when form
+           (finish-form form status position)))))
+    (:error (notice "~A" (second message)))
+    (:opendcl-hello)))
+
+(defun finish-form (form status position)
+  "FORM has disappeared from the screen: its last event, then forget it."
+  (dolist (part (form-and-pages form))
+    (call-handler (form-itself part) "Close" (or position '(0 0))))
+  (forget-form form status))
+
+(defun wait-for-form (form number)
+  "Deal with what the renderer says until FORM, shown as NUMBER, is closed."
+  (loop while (eql (form-number form) number)
+        do (let ((message (wire-next-message *channel*)))
+             (when (eq message :eof)
+               (wire-error :closed "it has ended."))
+             (handle-message message))))
+
+(defun opendcl-handle-pending-messages ()
+  "Deal with what the renderer has said about the modeless forms, without
+waiting for more."
+  (with-renderer-errors
+    (loop while (and *channel* (wire-message-pending-p *channel*))
+          do (let ((message (wire-next-message *channel*)))
+               (when (eq message :eof)
+                 (wire-error :closed "it has ended."))
+               (handle-message message)))))
+
+;;; Showing and closing
+
+(defun send-property (control name)
+  (let ((form (control-form control)))
+    (wire-send *channel*
+               (list :property-set (form-number form)
+                     (if (eq control (form-itself form)) 0 (control-id control))
+                     name
+                     (cdr (assoc name (control-properties control)
+                                 :test #'string=))))))
+
+(defun open-form (form position)
+  "Have the renderer make FORM, let its Initialize handler prepare it, then show
+it. Return its number, or NIL when it was closed at once."
+  (let ((project (form-project form))
+        (number (1+ *form-count*)))
+    (unless (member project *renderer-projects*)
+      (wire-send *channel* (list :project-load (project-key project)
+                                 (project-to-wire (project-tree project))))
+      (push project *renderer-projects*))
+    (dolist (part (form-and-pages form))
+      (setf (form-number part) (incf *form-count*)
+            (form-status part) nil)
+      (push part *active-forms*)
+      (wire-send *channel* (list :form-open (form-number part)
+                                 (project-key project) (form-id part)
+                                 (and (eq part form) position)))
+      (dolist (control (form-controls part))
+        (dolist (name (reverse (control-changed control)))
+          (send-property control name)))
+      (set-control-variables part t))
+    (dolist (part (form-and-pages form))
+      (when (eql (form-number form) number)
+        (call-handler (form-itself part) "Initialize" '())))
+    (when (eql (form-number form) number)
+      (wire-send *channel* (list :form-show number))
+      number)))
+
+(defun show-form (form position)
+  "What dcl-Form-Show returns for FORM."
+  (cond
+    ;; a tab page is shown with the form that has it
+    ((or (form-parent form) (eq (form-type form) :options-tab)) nil)
+    ((form-number form)
+     (wire-send *channel* (list :form-show (form-number form)))
+     (form-number form))
+    ((not (connect-renderer))
+     (notice "~A cannot be shown: there is no program to show OpenDCL forms."
+             (form-path form))
+     nil)
+    ((not (eq (form-type form) :modal))
+     (open-form form position))
+    (t
+     (let ((number (open-form form position)))
+       (unwind-protect
+            (when number
+              (wait-for-form form number))
+         ;; left by a non-local exit, or by the loss of the renderer
+         (when (and number *channel* (eql (form-number form) number))
+           (ignore-errors
+            (wire-request *channel* :form-close number 2))
+           (forget-form form 2)))
+       (form-status form)))))
+
+(defun close-form (form status)
+  "Close FORM and return where it was."
+  (let ((number (form-number form)))
+    (handler-case
+        (let ((position (wire-request *channel* :form-close number status)))
+          (unless (argument-of-kind-p :position position)
+            (wire-error :bad-message "the position of a form is not one."))
+          (when (eql (form-number form) number)
+            (finish-form form status position))
+          (or position (list 0 0)))
+      (opendcl-wire-error (condition)
+        ;; The user has just closed it: the message that says so is on its way.
+        (unless (eq (opendcl-wire-error-code condition) :no-such-form)
+          (error condition))
+        nil))))
+
+;;; Projects
+
+(defun project-file (name)
+  "The file of the project NAME, looked for as LOAD does, or NIL."
+  (let ((file (substitute #\/ #\\ name)))
+    (flet ((look (name) (resolve-load-pathname name)))
+      (or (and (find #\. file :start (1+ (or (position #\/ file :from-end t) -1)))
+               (look file))
+          (look (concatenate 'string file ".odcl"))))))
+
+(defun load-project (name reload key)
+  "The project in the file NAME, loaded unless it is already; NIL if it cannot
+be."
+  (let ((expected (substitute #\_ #\Space
+                              (or key
+                                  (let ((start (position-if
+                                                (lambda (c) (find c "/\\:"))
+                                                name :from-end t)))
+                                    (let ((base (subseq name
+                                                        (if start (1+ start) 0))))
+                                      (subseq base 0 (position #\. base))))))))
+    (or (and (not reload) (find-project expected))
+        (let ((file (project-file name)))
+          (if (null file)
+              (progn (notice "~A: there is no such project file." name) nil)
+              (handler-case
+                  (let* ((tree (read-opendcl-project file))
+                         (key (or key (getf (rest tree) :name)))
+                         (loaded (find-project key)))
+                    (cond
+                      ((and loaded (not reload)) loaded)
+                      (t
+                       (when loaded (unload-project loaded t))
+                       (let ((project (make-loaded-project-of tree key)))
+                         (push project *projects*)
+                         (set-form-variables project t)
+                         project))))
+                (opendcl-project-error (condition)
+                  (notice "~A: ~A" name condition)
+                  nil)))))))
+
+(defun unload-project (project force)
+  "Forget PROJECT. Return false when a form is active, unless FORCE."
+  (let ((active (remove-if #'form-parent
+                           (intersection *active-forms*
+                                         (project-forms project)))))
+    (when (or force (null active))
+      (dolist (form active)
+        ;; a Close handler may have closed the next one
+        (when (form-number form)
+          (with-renderer-errors (close-form form 0)))
+        (forget-form form 0))
+      (set-form-variables project nil)
+      (dolist (form (project-forms project))
+        (dolist (control (form-controls form))
+          (remhash (autolisp-ename-value (control-handle control)) *handles*)))
+      (setf *projects* (remove project *projects*))
+      (when (and *channel* (member project *renderer-projects*))
+        (setf *renderer-projects* (remove project *renderer-projects*))
+        (with-renderer-errors
+          (wire-send *channel* (list :project-unload (project-key project)))
+          t))
+      t)))
+
+;;; Properties
+
+(defun find-property (control name)
+  "The (NAME . VALUE) of CONTROL; an AutoLISP error when it has none."
+  (cond ((string-equal name "(Name)")
+         (cons "(Name)" (control-name control)))
+        ((assoc name (control-properties control) :test #'string-equal))
+        ((let ((event (assoc name (control-events control) :test #'string-equal)))
+           event))
+        (t (argument-error "~A is not a property of ~A"
+                           name (control-path control)))))
+
+(defun property-value-accepted-p (old new)
+  "Whether a property whose value is OLD can have the value NEW."
+  (typecase old
+    (string (stringp new))
+    (integer (integerp new))
+    (float (realp new))
+    (cons (listp new))
+    ;; nil: false, an empty list, or no value
+    (t (or (typep new 'boolean) (and (null old) (listp new))))))
+
+(defun set-property (control name value)
+  "Give the property NAME of CONTROL the AutoLISP VALUE."
+  (let ((property (find-property control name)))
+    (multiple-value-bind (new okp) (from-autolisp value)
+      (unless (and okp
+                   (member property (control-properties control))
+                   (property-value-accepted-p (cdr property) new))
+        (argument-error "this is not a value for ~A" (car property)))
+      (setf (cdr property)
+            (if (and (floatp (cdr property)) (integerp new))
+                (coerce new 'double-float)
+                new)))
+    (pushnew (car property) (control-changed control) :test #'string=)
+    (when (form-number (control-form control))
+      (with-renderer-errors (send-property control (car property))))))
+
+(defun control-class-name (control)
+  "The type of CONTROL as OpenDCL names it: TextButton for :TEXT-BUTTON."
+  (case (control-type control)
+    (:active-x "AxControl")
+    (t (if (symbolp (control-type control))
+           (remove #\- (string-capitalize (control-type control)))
+           "Custom"))))
+
+;;; The functions
+
+(defparameter *opendcl-functions* '()
+  "The name of each function -> what it does, once its arguments are set.")
+
+(defmacro define-opendcl-function (name &body body)
+  "Define the AutoLISP function dcl-NAME. BODY takes the arguments with the TAKE-
+functions; NO-MORE-ARGUMENTS says that all are taken."
+  `(progn
+     (setf *opendcl-functions*
+           (acons ,name (lambda () ,@body)
+                  (remove ,name *opendcl-functions*
+                          :key #'car :test #'string=)))
+     ,name))
+
+(define-opendcl-function "GetProjects"
+  (no-more-arguments)
+  (mapcar (lambda (project) (make-autolisp-string (project-key project)))
+          (reverse *projects*)))
+
+(define-opendcl-function "Project-Load"
+  (let* ((name (take-string))
+         (reload (take-optional-flag nil))
+         (key (cond ((string-next-p) (text-or-nil (take-string)))
+                    (t (take-optional-flag nil) nil))))
+    (no-more-arguments)
+    (when (string= name "") (argument-error "the name of a file is expected"))
+    (let ((project (load-project name reload key)))
+      (and project (make-autolisp-string (project-key project))))))
+
+(define-opendcl-function "Project-Unload"
+  (let ((project (take-project))
+        (force (take-optional-flag nil)))
+    (no-more-arguments)
+    (true-value (unload-project project force))))
+
+(define-opendcl-function "Project-GetForms"
+  (let ((project (take-project))
+        (password (if (string-next-p) (take-string) "")))
+    (no-more-arguments)
+    ;; The project does not keep the password: only that there is one.
+    (cond ((and (getf (rest (project-tree project)) :protected)
+                (not (equal password "")))
+           (notice "the password of ~A cannot be checked." (project-key project))
+           nil)
+          ((getf (rest (project-tree project)) :protected) nil)
+          (t (loop for form in (project-forms project)
+                   collect (control-handle (form-itself form)))))))
+
+(define-opendcl-function "Form-Show"
+  (let* ((form (take-form))
+         (position (when (integerp (first *arguments*))
+                     (list (take-integer) (take-integer)))))
+    (when (eq (form-type form) :file-dialog)
+      (notice "~A: file dialogs cannot be shown yet." (form-path form))
+      (setf *arguments* '()))
+    (no-more-arguments)
+    (unless (eq (form-type form) :file-dialog)
+      (with-renderer-errors (show-form form position)))))
+
+(define-opendcl-function "Form-Close"
+  (let* ((form (take-active-form))
+         (status (if (integerp (first *arguments*)) (take-integer) 0)))
+    (no-more-arguments)
+    (when (form-parent form)
+      (argument-error "a tab page cannot be closed by itself"))
+    (let ((position (with-renderer-errors (close-form form status))))
+      ;; OpenDCL gives a point: reals
+      (mapcar (lambda (coordinate) (coerce coordinate 'double-float))
+              position))))
+
+(define-opendcl-function "Form-IsActive"
+  (cond ((and *arguments* (null (first *arguments*))) nil)
+        (t (let ((form (take-form)))
+             (no-more-arguments)
+             (true-value (form-number form))))))
+
+(define-opendcl-function "Form-GetControls"
+  (let ((form (take-form)))
+    (no-more-arguments)
+    (loop for member in (cons form (form-pages form))
+          append (mapcar #'control-handle (rest (form-controls member))))))
+
+(define-opendcl-function "Form-GetUUID"
+  (let ((form (take-form)))
+    (no-more-arguments)
+    (make-autolisp-string (form-id form))))
+
+(define-opendcl-function "Control-GetName"
+  (let ((control (take-control)))
+    (no-more-arguments)
+    (to-autolisp (control-name control))))
+
+(define-opendcl-function "Control-GetControlType"
+  (let ((control (take-control)))
+    (no-more-arguments)
+    (make-autolisp-string (control-class-name control))))
+
+(define-opendcl-function "Control-GetProperties"
+  (let ((control (take-control)))
+    (no-more-arguments)
+    (cons (make-autolisp-string "(Name)")
+          (loop for (name) in (append (control-properties control)
+                                      (control-events control))
+                collect (make-autolisp-string name)))))
+
+(define-opendcl-function "Control-GetProperty"
+  (let* ((control (take-control))
+         (name (take-string)))
+    (no-more-arguments)
+    (to-autolisp (cdr (find-property control name)))))
+
+(define-opendcl-function "Control-SetProperty"
+  (let ((control (take-control)))
+    (need-argument)
+    (cond
+      ((string-next-p)
+       (let ((name (take-string)))
+         (need-argument)
+         (set-property control name (first *arguments*))
+         (pop *arguments*)))
+      ((null (first *arguments*)) (pop *arguments*))
+      (t (loop while *arguments*
+               do (let ((pair (first *arguments*)))
+                    (unless (and (consp pair) (consp (cdr pair))
+                                 (null (cddr pair))
+                                 (typep (first pair) 'autolisp-string))
+                      (argument-error "a list of a name and a value is expected"))
+                    (set-property control (autolisp-string-value (first pair))
+                                  (second pair))
+                    (pop *arguments*)))))
+    (no-more-arguments)
+    (autolisp-true-symbol)))
+
+(defun property-function-names ()
+  "The names of the properties, for dcl-Control-GetCaption and the like."
+  (loop for name being the hash-values of *opendcl-property-names*
+        unless (char= (char name 0) #\()
+          collect name))
+
+(defun install-function (name body)
+  "Define dcl-NAME, and dcl_NAME with only underscores as old programs call it."
+  (let* ((full-name (concatenate 'string "dcl-" name))
+         (subr (make-autolisp-subr
+                (string-upcase full-name)
+                (lambda (&rest arguments)
+                  (let ((*function-name* full-name)
+                        (*arguments* arguments)
+                        (*argument-count* (length arguments)))
+                    (funcall body))))))
+    (set-autolisp-symbol-function (symbol-named full-name) subr)
+    (set-autolisp-symbol-function
+     (symbol-named (substitute #\_ #\- full-name)) subr)))
+
+(defun install-opendcl-functions ()
+  "Define the dcl-* functions in the current drawing's namespace, and the
+variables of the forms of the projects already loaded."
+  (loop for (name . body) in *opendcl-functions*
+        do (install-function name body))
+  (dolist (property (property-function-names))
+    (let ((property property))
+      (install-function
+       (concatenate 'string "Control-Get" property)
+       (lambda ()
+         (let ((control (take-control)))
+           (no-more-arguments)
+           (to-autolisp (cdr (find-property control property))))))
+      (install-function
+       (concatenate 'string "Control-Set" property)
+       (lambda ()
+         (let ((control (take-control)))
+           (need-argument)
+           (set-property control property (first *arguments*))
+           (pop *arguments*)
+           (no-more-arguments)
+           (autolisp-true-symbol))))))
+  (dolist (project *projects*)
+    (set-form-variables project t))
+  (values))
+
+(clautolisp.cador:define-cador-command
+ "OPENDCL"
+ (lambda (host tokens)
+   (declare (ignore host))
+   (install-opendcl-functions)
+   tokens))

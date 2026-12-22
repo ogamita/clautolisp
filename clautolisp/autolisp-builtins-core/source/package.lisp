@@ -231,6 +231,7 @@
    #:core-builtins
    #:find-core-builtin
    #:install-core-builtins
+   #:resolve-load-pathname
    #:activex-enumeration-constants
    #:install-activex-enumeration-constants
    #:set-clal-optimization-levels
