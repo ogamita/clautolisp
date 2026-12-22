@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: opendcl-host-pickers — entity / layer / block pickers via HAL
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: opendcl.plan
@@ -114,3 +114,21 @@ be scripted from a test fixture, so a full dialog flow that ends
 "… click EntityPicker, the user picks line 'abc'" is reproducible
 in CI without a CAD host. Build that ergonomic harness as part of
 this ticket.
+
+Closed in 2.6.69: OpenDCL has no such controls
+----------------------------------------------
+
+The 35 controls of OpenDCL 10.1.2.3 (its reference, and its code) include no picker of
+entities, layers, blocks or points: EntityPicker, LayerPicker, BlockPicker, ColorPicker
+and LinetypePicker above do not exist. What there is instead:
+
+  - a program closes its form, calls GETPOINT, ENTSEL or SSGET, then shows the form again
+    (its sample Selections.lsp does). This works, and has a test:
+    A-PROGRAM-PICKS-IN-THE-DRAWING-BETWEEN-TWO-APPEARANCES-OF-A-FORM;
+  - layers, linetypes and lineweights are in combo boxes (2.6.45) and in the dialogs of
+    dcl-SelectLineType and dcl-SelectLineWeight (2.6.63);
+  - colours are chosen in a dialog from the combo boxes of colours and from the cells of
+    styles 30 and 31 of grids: done in 2.6.69, `opendcl_colors.cpp`.
+
+So the HAL needs no REQUEST-PICK, and the message (:request RID :pick ...), which nobody
+sent, is no longer in the protocol.

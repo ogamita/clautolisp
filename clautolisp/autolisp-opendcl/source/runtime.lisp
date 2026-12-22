@@ -618,8 +618,7 @@ form."
                                  (apply #'handle-event arguments)))
               ;; anything that is not nil is true, an entity name too
               (if okp value t)))
-    (:cell-items (apply #'cell-items arguments))
-    (:pick (error "Picking in the drawing is not possible yet."))))
+    (:cell-items (apply #'cell-items arguments))))
 
 (defun handle-message (message)
   (ecase (first message)

@@ -34,6 +34,8 @@ add_executable(clautolisp-gui-qt
   source/opendcl_tree.cpp
   source/opendcl_tree.hpp
   source/opendcl_choices.cpp
+  source/opendcl_colors.cpp
+  source/opendcl_colors.hpp
   source/opendcl_functions.cpp
   source/opendcl_choices.hpp
   source/opendcl_values.cpp

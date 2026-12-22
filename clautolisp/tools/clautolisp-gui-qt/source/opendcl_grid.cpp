@@ -1,4 +1,5 @@
 #include "opendcl_grid.hpp"
+#include "opendcl_colors.hpp"
 #include "opendcl_form.hpp"
 
 #include <QApplication>
@@ -605,11 +606,14 @@ void Grid::openEditor() {
             placeEditor(edit);
             return;
         }
+        case 30: case 31:
+            chooseCellColor(style == 31);
+            return;
         default: break;
     }
     if (!((style >= 18 && style <= 29) || style == 32 || style == 33 ||
           (style >= 36 && style <= 41) || style == 43)) {
-        // nothing to edit it with; the colour dialogs of a CAD are not here yet
+        // nothing to edit it with
         endEditing(false);
         return;
     }
@@ -746,6 +750,38 @@ void Grid::chooseFile(bool folder, const Sexp& items) {
         endEditing(false);
     });
     dialog->open();
+}
+
+// The cell gets the name of the colour, and its number as image; -1 for a true one.
+void Grid::chooseCellColor(bool trueColors) {
+    const GridCell* cell = cells->at(editRow_, editColumn_);
+    CadColor now;
+    if (trueColors && cell->image == -1) {
+        // the text is red, green and blue
+        if (const auto color = colorNamed(cell->text, true)) now = *color;
+    } else {
+        now.index = cell->image < 0 ? cell->text.toInt() : cell->image;
+        if (now.index < 0 || now.index > 256) now.index = trueColors ? 7 : 256;
+    }
+    choosing_ = true;
+    const unsigned edition = edition_;
+    chooseColor(this, now, trueColors,
+                [this, edition](std::optional<CadColor> color) {
+        if (!editing_ || edition_ != edition) return;
+        window()->activateWindow();
+        GridCell* cell = cells->at(editRow_, editColumn_);
+        if (color && cell) {
+            cell->text = nameOf(*color);
+            cell->image = color->index;
+            cells->changed(editRow_, editColumn_);
+            changed_("CellColor",
+                     Sexp::makeList({number(editRow_), number(editColumn_),
+                                     Sexp::makeString(cell->text.toStdString()),
+                                     number(cell->image)}));
+        }
+        endEditing(false);
+        setFocus();
+    });
 }
 
 // What happens to the editor.

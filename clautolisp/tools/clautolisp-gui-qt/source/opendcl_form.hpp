@@ -199,6 +199,7 @@ private:
     // The user has selected the items INDICES of CONTROL, or has typed TEXT in
     // its edit box.
     void selected(Control& control, const QList<int>& indices);
+    void chooseOtherColor(Control& control);
     void typed(Control& control, const QString& text);
     void makeListView(Control& control);
     void rowMarked(Control& control, int row);

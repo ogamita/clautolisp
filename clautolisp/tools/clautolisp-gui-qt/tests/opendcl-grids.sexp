@@ -68,6 +68,7 @@
 (:type "Main" "Styles" "own")
 (:key "Main" :enter)
 (:cell "Main" "Styles" 4 3)
+(:answer "Select Color" "30" t)
 (:cell "Main" "Styles" 4 4 :double)
 (:header "Main" "Styles" 2)
 (:header "Main" "Styles" 0 70)

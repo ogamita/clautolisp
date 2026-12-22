@@ -1,4 +1,5 @@
 #include "opendcl_lists.hpp"
+#include "opendcl_colors.hpp"
 #include "opendcl_form.hpp"
 
 #include <QFontDatabase>
@@ -9,6 +10,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
 
 namespace clautolisp {
 
@@ -188,7 +190,8 @@ void FormPane::makeComboBox(Control& control) {
             QComboBox::AdjustToMinimumContentsLengthWithIcon);
         combo->dropDown = [this, self]() { userEvent(*self, "DropDown"); };
         connect(combo, &QComboBox::activated, this, [this, self](int index) {
-            selected(*self, {index});
+            if (index < self->spec.texts("List").size()) selected(*self, {index});
+            else chooseOtherColor(*self);
         });
         control.widget = combo;
         line = combo->lineEdit();
@@ -239,6 +242,8 @@ void FormPane::applyList(Control& control, const QString& key) {
         control.spec.set("Selection", Sexp::makeNil());
         if (combo) {
             combo->setItems(items);
+            // This one is only here: the program does not see it in its list.
+            if (spec.integer("ComboBoxStyle") == 4) combo->addItem("Select Color...");
         } else {
             list->clear();
             list->addItems(items);
@@ -354,6 +359,59 @@ void FormPane::selected(Control& control, const QList<int>& indices) {
         userEvent(control, "SelChanged",
                   {Sexp::makeInt(indices.size()), Sexp::makeString("")});
     }
+}
+
+// The last item of a combo box of colours: any other colour, which becomes an item.
+void FormPane::chooseOtherColor(Control& control) {
+    auto* combo = static_cast<ComboBox*>(control.widget);
+    const bool wasQuiet = std::exchange(quiet_, true);
+    applySelection(control);            // what is shown meanwhile, or if cancelled
+    quiet_ = wasQuiet;
+    auto data = [&control]() {
+        const auto known = control.spec.properties.constFind("itemdata");
+        return known == control.spec.properties.constEnd() ||
+                       known->value.type() != Sexp::Type::List
+                   ? SexpList() : known->value.asList();
+    };
+    CadColor now;
+    const SexpList colors = data();
+    if (const size_t i = static_cast<size_t>(combo->currentIndex());
+        i < colors.size()) {
+        now.index = static_cast<int>(colors[i].asInt());
+    }
+    Control* self = &control;
+    chooseColor(combo, now, false, [=](std::optional<CadColor> color) {
+        if (!color) return;
+        SexpList colors = data();
+        int index = 0;
+        for (const Sexp& other : colors) {
+            if (other.asInt() == color->index) break;
+            ++index;
+        }
+        if (index == static_cast<int>(colors.size())) {
+            SexpList items;
+            for (const QString& item : self->spec.texts("List")) {
+                items.push_back(Sexp::makeString(item.toStdString()));
+            }
+            if (items.size() != colors.size()) return;  // the program has its own
+            items.push_back(Sexp::makeString(nameOf(*color).toStdString()));
+            colors.push_back(Sexp::makeInt(color->index));
+            const Sexp selection = self->spec.properties.value("selection").value;
+            userChanged(*self, "List", Sexp::makeList(std::move(items)));
+            userChanged(*self, "ItemData", Sexp::makeList(std::move(colors)));
+            const bool wasQuiet = std::exchange(quiet_, true);
+            applyList(*self, "list");
+            applyList(*self, "itemdata");
+            self->spec.set("Selection", selection);
+            quiet_ = wasQuiet;
+        }
+        {
+            const bool wasQuiet = std::exchange(quiet_, true);
+            combo->setCurrentIndex(index);
+            quiet_ = wasQuiet;
+        }
+        selected(*self, {index});
+    });
 }
 
 void FormPane::typed(Control& control, const QString& text) {

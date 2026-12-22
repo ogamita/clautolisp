@@ -40,9 +40,10 @@ ActiveX controls, which only Windows has, and what each paragraph below calls "L
 Combo boxes and list boxes are done (2.6.44, `source/list-controls.lisp` and
 `opendcl_lists.cpp`), those that show things of the CAD too (2.6.45,
 `source/cad-combos.lisp`): colours, lineweights, arrow heads, layers, linetypes,
-fonts, folders. Left: the last items of the colours ("Select Color...") and arrow
-heads ("User Arrow..."), which open a dialog (opendcl-host-pickers); the colour and
-state of each layer; SHX fonts; folders as a tree; plot styles, plotters and papers.
+fonts, folders. "Select Color..." opens the dialog of the colours (2.6.69,
+`opendcl_colors.cpp`); the program does not see this item in its list, where OpenDCL
+probably has it: not measured. Left: the last item of the arrow heads ("User Arrow..."); the
+colour and state of each layer; SHX fonts; folders as a tree; plot styles, plotters and papers.
 The names of the arrow heads and the order of the colours, lineweights and arrow heads
 are those of AutoCAD's own dialogs, not measured with OpenDCL. Small differences left: an item that a
 right click selects also sends SelChanged; shift and click begin at the item with
@@ -62,9 +63,9 @@ stop at the last row. OpenDCL gives a column without a width the one Windows cho
 measured: here it is that of the caption, as documented. In a sorted list, FillList of
 OpenDCL seems to put the other columns in the wrong rows: not imitated.
 
-Grids are done (2.6.48, `source/grids.lisp`, `opendcl_grid.cpp`). Left: the dialogs of
-the colour cells, styles 30 and 31 (opendcl-host-pickers); the lists of plotters and plot
-styles; pictures of arrow heads and fonts; angles and distances converted to the units of
+Grids are done (2.6.48, `source/grids.lisp`, `opendcl_grid.cpp`). The cells of styles 30
+and 31 open the dialog of the colours (2.6.69). Left: color books (style 31); the lists of
+plotters and plot styles; pictures of arrow heads and fonts; angles and distances converted to the units of
 the drawing. Closing the list of a cell without choosing keeps its text,
 where OpenDCL empties it. A cell of a column inserted later has style 0, not that of the
 column, as in OpenDCL's code.
@@ -119,7 +120,7 @@ The general functions are done (2.6.63, `source/general-functions.lisp`,
 (`probes/sunset/probe-insert-file.lsp`). Left there: the contents of an external reference are
 not loaded; the command XREF; BricsCAD, `vla-InsertBlock` and units that only one of the two
 drawings has are not measured. Left:
-`dcl-GetDwgMouseCoords` (opendcl-host-pickers); loading linetypes from the dialog; the
+`dcl-GetDwgMouseCoords` (the drawing is in no window); loading linetypes from the dialog; the
 root of `dcl-SelectFolder`; delayed calls while a message box is shown; a command that
 `dcl-SendString` leaves waiting for the user is run with what it has. OpenDCL also has functions
 like those of DCL (`dcl-new_dialog`, `dcl-start_dialog`, `dcl-action_tile`...), not documented:
