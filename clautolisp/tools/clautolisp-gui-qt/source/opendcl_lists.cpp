@@ -401,7 +401,8 @@ Sexp FormPane::call(long long cid, const QString& function,
         return callCadView(*control, function.section('-', 1).toLower(),
                            arguments);
     }
-    if (control && control->spec.type == "LIST-VIEW") {
+    if (control && (control->spec.type == "LIST-VIEW" ||
+                    control->spec.type == "BLOCK-LIST")) {
         return callListView(*control, function.section('-', 1).toLower(),
                             arguments);
     }

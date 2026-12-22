@@ -308,6 +308,7 @@ void FormPane::makeListView(Control& control) {
     auto* list = new ListView(this);
     control.widget = list;
     list->setImages(control.spec.images);
+    if (control.spec.type == "BLOCK-LIST") list->setStyleNumber(0, true);
     for (QAbstractItemView* view :
          {static_cast<QAbstractItemView*>(list->table),
           static_cast<QAbstractItemView*>(list->icons)}) {
@@ -402,6 +403,12 @@ void FormPane::applyListView(Control& control, const QString& key) {
                 row, QItemSelectionModel::NoUpdate);
             list->view()->scrollTo(row);
         }
+    } else if (key == "blockscenes") {
+        applyBlockScenes(control);
+    } else if (spec.type == "BLOCK-LIST" &&
+               (key == "blockliststyle" || key == "iconalignment")) {
+        list->setStyleNumber(spec.integer("BlockListStyle") == 1 ? 2 : 0,
+                             spec.integer("IconAlignment") == 0);
     } else if (key == "listviewstyle" || key == "iconalignment") {
         list->setStyleNumber(static_cast<int>(spec.integer("ListViewStyle", 3)),
                              spec.integer("IconAlignment") == 0);
@@ -427,8 +434,12 @@ void FormPane::applyListView(Control& control, const QString& key) {
     } else if (key == "iconxspacing" || key == "iconyspacing" ) {
         int across = static_cast<int>(spec.integer("IconXSpacing"));
         int down = static_cast<int>(spec.integer("IconYSpacing"));
-        if (across > 0 && down > 0 && spec.integer("ListViewStyle", 3) == 0) {
-            QSize image = spec.images.isEmpty() ? QSize(0, 0)
+        const bool blocks = spec.type == "BLOCK-LIST";
+        if (across > 0 && down > 0 &&
+            (blocks ? spec.integer("BlockListStyle") != 1
+                    : spec.integer("ListViewStyle", 3) == 0)) {
+            QSize image = blocks ? QSize(32, 32)
+                : spec.images.isEmpty() ? QSize(0, 0)
                                                 : spec.images.first().size();
             list->icons->setGridSize(image + QSize(across, down));
         }
@@ -458,6 +469,11 @@ bool FormPane::listViewEvent(Control& control, QObject* object, QEvent* event) {
         pressed.insert(pressed.begin(), Sexp::makeInt(button));
         QModelIndex cell = list->cellAt(at);
         bool left = what->button() == Qt::LeftButton;
+        const bool blocks = control.spec.type == "BLOCK-LIST";
+        auto numbersOf = [blocks](const QModelIndex& cell) {
+            return blocks ? SexpList{Sexp::makeInt(cell.row())}
+                          : cellNumbers(cell);
+        };
         switch (event->type()) {
             case QEvent::MouseMove:
                 userEvent(control, "MouseMove", place);
@@ -472,9 +488,12 @@ bool FormPane::listViewEvent(Control& control, QObject* object, QEvent* event) {
                 userEvent(control, "MouseDown", pressed);
                 control.pressed = false;
                 pass();
-                if (cell.isValid() && button <= 2) {
+                if (blocks && left) {   // wherever it is
+                    userEvent(control, "DblClicked",
+                              {Sexp::makeInt(list->selectedRows().value(0, -1))});
+                } else if (cell.isValid() && button <= 2) {
                     userEvent(control, left ? "DblClicked" : "RightDblClick",
-                              cellNumbers(cell));
+                              numbersOf(cell));
                 }
                 return true;
             case QEvent::MouseButtonRelease:
@@ -483,7 +502,7 @@ bool FormPane::listViewEvent(Control& control, QObject* object, QEvent* event) {
                 if (std::exchange(control.pressed, false) && cell.isValid() &&
                     button <= 2) {
                     userEvent(control, left ? "Clicked" : "RightClick",
-                              cellNumbers(cell));
+                              numbersOf(cell));
                 }
                 userEvent(control, "MouseUp", pressed);
                 return true;

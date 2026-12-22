@@ -1,4 +1,5 @@
 #include "opendcl_form.hpp"
+#include "opendcl_blocks.hpp"
 #include "opendcl_choices.hpp"
 #include "opendcl_lists.hpp"
 #include "opendcl_pictures.hpp"
@@ -180,7 +181,7 @@ QStringList FormPane::controlTypes() {
             "SPLITTER", "RECTANGLE", "SLIDER", "SCROLL-BAR", "SPIN-BUTTON",
             "ANGLE-SLIDER", "PROGRESS-BAR", "HYPERLINK", "CALENDAR",
             "OPTION-LIST", "SLIDE-VIEW", "HATCH",
-            "DWG-PREVIEW", "DWG-LIST"};
+            "DWG-PREVIEW", "DWG-LIST", "BLOCK-VIEW", "BLOCK-LIST"};
 }
 
 FormPane::FormPane(long long fid, const OpenDclFormSpec& spec,
@@ -292,7 +293,7 @@ void FormPane::makeWidget(Control& control) {
         makeListBox(control);
     } else if (type == "DWG-LIST") {
         makeDrawingList(control);
-    } else if (type == "LIST-VIEW") {
+    } else if (type == "LIST-VIEW" || type == "BLOCK-LIST") {
         makeListView(control);
     } else if (type == "GRID") {
         makeGrid(control);
@@ -329,7 +330,7 @@ void FormPane::makeWidget(Control& control) {
             area->viewport()->installEventFilter(this);
         }
     }
-    for (const char* name : {"ListViewStyle", "ColumnHeader", "GridLines",
+    for (const char* name : {"ListViewStyle", "BlockListStyle", "ColumnHeader", "GridLines",
                              "RowHeader", "RowHeight", "AlternatingColor",
                              "ShowSelectAlways", "FullRowSelect",
                              "MultipleSelection", "EditLabels", "LabelWrap",
@@ -353,6 +354,7 @@ void FormPane::makeWidget(Control& control) {
         apply(control, "BorderStyle");
         apply(control, "HatchScale");
     }
+    if (type == "BLOCK-VIEW") apply(control, "RenderMode");
     if (type == "TAB-STRIP") apply(control, "MinTabWidth");
     if (type == "CALENDAR") apply(control, "MaxSelectCount");
     if (isValueControl(type)) {
@@ -390,6 +392,7 @@ void FormPane::applyColors(Control& control) {
                 control.spec.type == "LIST-BOX" ||
                 control.spec.type == "DWG-LIST" ||
                 control.spec.type == "LIST-VIEW" ||
+                control.spec.type == "BLOCK-LIST" ||
                 control.spec.type == "GRID" ||
                 control.spec.type == "TREE" ||
                 control.spec.type == "OPTION-LIST";
@@ -450,7 +453,7 @@ void FormPane::apply(Control& control, const QString& name) {
     if (type == "COMBO-BOX" || type == "LIST-BOX" || type == "DWG-LIST" ||
         type == "IMAGE-COMBO-BOX") {
         applyList(control, key);
-    } else if (type == "LIST-VIEW") {
+    } else if (type == "LIST-VIEW" || type == "BLOCK-LIST") {
         applyListView(control, key);
     } else if (type == "GRID") {
         applyGrid(control, key);
@@ -618,7 +621,8 @@ Control* FormPane::controlOf(QObject* widget) const {
         auto* simple = dynamic_cast<SimpleCombo*>(control->widget);
         if (simple && simple->line == widget) return control.get();
         // what a list view is made of
-        if (control->spec.type == "LIST-VIEW" && widget->isWidgetType() &&
+        if ((control->spec.type == "LIST-VIEW" ||
+             control->spec.type == "BLOCK-LIST") && widget->isWidgetType() &&
             control->widget->isAncestorOf(static_cast<QWidget*>(widget))) {
             return control.get();
         }
@@ -855,7 +859,8 @@ bool FormPane::eventFilter(QObject* object, QEvent* event) {
         control = nullptr;
     }
     if (!control) return QWidget::eventFilter(object, event);
-    if (control->spec.type == "LIST-VIEW") {
+    if (control->spec.type == "LIST-VIEW" ||
+        control->spec.type == "BLOCK-LIST") {
         if (event == passing_) return false;
         if (listViewEvent(*control, object, event)) return true;
         // the rest of this is for what has the focus
@@ -865,6 +870,9 @@ bool FormPane::eventFilter(QObject* object, QEvent* event) {
         return false;                   // they tell by themselves
     }
     if (event->type() == QEvent::MouseMove) {
+        if (auto* view = dynamic_cast<BlockView*>(control->widget)) {
+            view->move(static_cast<QMouseEvent*>(event)->position());
+        }
         mouseMoved(*control, *static_cast<QMouseEvent*>(event));
         return false;
     }

@@ -215,11 +215,14 @@ private:
     void mouseMoved(Control& control, const QMouseEvent& event);
     Sexp callPictureBox(Control& control, const QString& name,
                         const SexpList& arguments);
-    // Slide views and hatch patterns.
+    // Slide views, hatch patterns, previews of drawings and blocks.
     static bool isCadView(const QString& type);
     void makeCadView(Control& control);
     void applyCadView(Control& control, const QString& key);
+    void applyBlockView(Control& control, const QString& key);
     bool cadViewEvent(Control& control, QEvent* event);
+    // The images of a list of blocks, which is a list view.
+    void applyBlockScenes(Control& control);
     Sexp callCadView(Control& control, const QString& name,
                      const SexpList& arguments);
     void place();

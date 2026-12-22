@@ -30,6 +30,9 @@
   (entries '())                         ; of an image combo box: its items
   (file "")                             ; the folder or the drawing it shows
   (list-view nil)                       ; what a list view shows, a LIST-VIEW
+  (source nil)                          ; the drawing whose blocks it shows
+  (scene nil)                           ; of a block, or those of a list of them
+  (view nil)                            ; from where the scene is seen
   (grid nil)                            ; what a grid shows, a GRID
   (tree nil)                            ; what a tree shows, a TREE
   handle)                               ; the AutoLISP value that stands for it
@@ -655,6 +658,9 @@ active."
                            ((string= name "List") (items control))
                            ((member name '("Folder" "DwgName") :test #'string=)
                             (control-file control))
+                           ((member name '("Scene" "View" "BlockScenes")
+                                    :test #'string=)
+                            (block-to-wire control name))
                            ((and (control-list-view control)
                                  (member name '("Rows" "Columns" "SelectionMark")
                                          :test #'string=))
@@ -684,8 +690,8 @@ is active."
         do (let* ((control (pop *unsent-controls*))
                   (names (shiftf (control-unsent control) '())))
              ;; the items before what is selected among them
-             (dolist (name '("Picture" "DwgName" "Folder" "List" "ItemImages" "ItemData" "Rows"
-                             "Columns" "Changes" "Cells" "CurrentCell" "Selection"
+             (dolist (name '("Picture" "DwgName" "Folder" "List" "ItemImages" "ItemData"
+                             "Scene" "View" "BlockScenes" "Rows" "Columns" "Changes" "Cells" "CurrentCell" "Selection"
                              "SelectionMark" "Text" "Value"
                              "TabCaptionList" "ButtonCaptionList"
                              "ButtonToolTipList" "CurrentSelection"))
@@ -712,6 +718,7 @@ it. Return its number, or NIL when it was closed at once."
       (mapc #'prepare-list-control (form-controls part))
       (mapc #'prepare-drawing-control (form-controls part))
       (mapc #'prepare-list-view (form-controls part))
+      (mapc #'prepare-block-control (form-controls part))
       (mapc #'prepare-grid (form-controls part))
       (mapc #'prepare-tree (form-controls part))
       (dolist (control (form-controls part))
@@ -909,6 +916,7 @@ be."
         (send-changes)
         (send-property control (car property))))
     (list-property-set control (car property))
+    (block-property-set control (car property))
     (grid-property-set control (car property))))
 
 (defun control-class-name (control)
@@ -942,6 +950,8 @@ be."
     ("ListBox-GetSel" . "ListBox-IsItemSelected")
     ("ListBox-GetText" . "ListBox-GetItemText")
     ("ListBox-SetSel" . "ListBox-SelectItem")
+    ("BlockView-LoadDwg" . "BlockView-DisplayDwg")
+    ("BlockView-LoadDwgToScale" . "BlockView-DisplayDwgToScale")
     ("DwgList-DeleteString" . "DwgList-DeleteItem")
     ("DwgList-GetSel" . "DwgList-IsItemSelected")
     ("DwgList-SetSel" . "DwgList-SelectItem")
