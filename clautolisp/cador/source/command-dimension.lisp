@@ -1973,6 +1973,78 @@ leaves the dimension's entget unchanged. Remove rebuilds the dimension's lines c
            (%add-inspection-frame host entity shape label rate)))))
     tokens))
 
+(defun %qdim-stations (pts key)
+  "PTS (2D points) sorted ascending by KEY (#'first or #'second) and de-duplicated by
+KEY within tolerance -- the distinct dimension stations along the chosen axis."
+  (let ((sorted (sort (copy-list pts) #'< :key key))
+        (out '()))
+    (dolist (p sorted (nreverse out))
+      (when (or (null out) (> (abs (- (funcall key p) (funcall key (first out)))) 1d-6))
+        (push p out)))))
+
+(defun %qdim-entity-points (host entity)
+  "The endpoints of ENTITY's outline, as 2D points -- the candidate dimension
+stations QDIM extracts from a selected object."
+  (let ((pts '()))
+    (dolist (seg (ignore-errors (%entity-outline host entity)) pts)
+      (push (first seg) pts)
+      (push (second seg) pts))))
+
+(defun %cmd-qdim (host tokens)
+  "QDIM: quick dimension a selection set. cador implements the non-interactive
+Continuous half: select geometry (one or more picks ended by an empty token), then --
+with Continuous the default -- a dimension-line position point. cador extracts the
+geometry's endpoints as stations, picks the axis from their dominant extent (X ->
+horizontal dimensions, Y -> vertical), sorts and de-duplicates them, and builds a
+chain of continuous linear dimensions between consecutive stations at the position.
+
+Vendor: AutoCAD 2022 (probe-qdim) -- QDIM Continuous over two end-to-end horizontal
+lines (stations 0, 10, 25) makes two rotated-linear dimensions measuring 10 and 15,
+exactly the consecutive-station chain. The other QDIM modes (Staggered / Baseline /
+Ordinate / Radius / Diameter / datumPoint / Edit / seTtings) and the interactive pick
+loop are deferred to the cadgui layer; a mode keyword other than Continuous consumes a
+position and builds nothing. Only axis-aligned (horizontal / vertical) Continuous runs
+are exercised -- a diagonal run would need aligned dimensions (SPEC-UNCERTAIN)."
+  (let ((ents '()))
+    ;; selection set: picks until an empty / absent token
+    (loop
+      (let ((tok (first tokens)))
+        (when (or (null tok) (and (stringp tok) (string= tok "")))
+          (when tok (setf tokens (rest tokens)))
+          (return)))
+      (multiple-value-bind (e p r) (%take-pick host tokens)
+        (declare (ignore p))
+        (if (and e (not (eq r tokens)))
+            (progn (setf tokens r) (push e ents))
+            (progn (setf tokens (rest tokens)) (return)))))
+    (unless ents (return-from %cmd-qdim tokens))
+    ;; optional mode keyword
+    (let ((tok (first tokens)) (deferred-mode nil))
+      (cond
+        ((and tok (%command-option-p tok "c" "continuous")) (setf tokens (rest tokens)))
+        ((and tok (%command-option-p tok "s" "staggered" "b" "baseline" "o" "ordinate"
+                                     "r" "radius" "d" "diameter" "p" "datumpoint"
+                                     "e" "edit" "t" "settings"))
+         (setf tokens (rest tokens) deferred-mode t)))
+      (let ((pos (%command-token-point (first tokens))))
+        (when pos (setf tokens (rest tokens)))
+        (when (and pos (not deferred-mode))
+          (let ((pts '()))
+            (dolist (e ents) (setf pts (append pts (%qdim-entity-points host e))))
+            (when (rest pts)
+              (let* ((xs (mapcar #'first pts)) (ys (mapcar #'second pts))
+                     (xr (- (reduce #'max xs) (reduce #'min xs)))
+                     (yr (- (reduce #'max ys) (reduce #'min ys)))
+                     (horiz (>= xr yr))
+                     (p (%xy pos))
+                     (stations (%qdim-stations pts (if horiz #'first #'second))))
+                (loop for (a b) on stations while b
+                      do (let ((p3 (if horiz
+                                       (list (/ (+ (first a) (first b)) 2.0d0) (second p))
+                                       (list (first p) (/ (+ (second a) (second b)) 2.0d0)))))
+                           (%build-linear-dimension host a b p3 nil))))))))))
+  tokens)
+
 (define-cador-command "DIMLINEAR"   '%cmd-dimlinear)
 (define-cador-command "DIMALIGNED"  '%cmd-dimaligned)
 (define-cador-command "DIMRADIUS"   '%cmd-dimradius)
@@ -1990,6 +2062,7 @@ leaves the dimension's entget unchanged. Remove rebuilds the dimension's lines c
 (define-cador-command "DIMJOGLINE"  '%cmd-dimjogline)
 (define-cador-command "DIMBREAK"    '%cmd-dimbreak)
 (define-cador-command '("DIMINSPECT" "-DIMINSPECT") '%cmd-diminspect)
+(define-cador-command "QDIM"        '%cmd-qdim)
 (define-cador-command '("DIMSTYLE" "-DIMSTYLE") '%cmd-dimstyle)
 (define-cador-command "LEADER"      '%cmd-leader)
 (define-cador-command "QLEADER"     '%cmd-qleader)

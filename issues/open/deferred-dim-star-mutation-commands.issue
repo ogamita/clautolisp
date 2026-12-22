@@ -1,9 +1,16 @@
 #+TITLE: Remaining DIM* commands -- mutation and interactive (DIMEDIT / DIMTEDIT / DIMSPACE / DIMBREAK / DIMINSPECT / DIMJOGLINE / DIM / QDIM)
-#+STATUS: NEXT
+#+STATUS: DEFERRED
 #+PRIORITY: P2
 #+TYPE: feature
-#+DEPENDS: deferred-cadgui-dimension-associativity
+#+DEPENDS: deferred-cadgui-dimension-associativity, cadgui pick loop
 #+BRANCH: qt6-gui
+
+# DEFERRED 2.5.188: every headless-implementable DIM* mutation command is shipped
+# (DIMTEDIT, DIMEDIT incl. Oblique, DIMSPACE, DIMJOGLINE, DIMBREAK, DIMINSPECT, QDIM
+# Continuous batch half). The remainder -- the interactive DIM command, QDIM's
+# interactive / other modes, and the three SPEC-UNCERTAIN geometry refinements -- all
+# need the cadgui pick loop or GUI-vendor access accoreconsole cannot provide. See the
+# Remaining section.
 
 * Context
 
@@ -178,6 +185,19 @@ series from a selection set" half can land here.
   =command-diminspect-adds-an-inspection-frame=. Probe
   =probes/sources/probe-diminspect.lsp= (manifest-wired).
 
+- *QDIM (Continuous, the non-interactive batch half)* -- clautolisp 2.5.188. Select
+  geometry (picks ended by an empty token), then a dimension-line position; cador
+  extracts the geometry's endpoints as stations (=%qdim-entity-points=), picks the axis
+  from their dominant extent, sorts and de-duplicates them (=%qdim-stations=), and
+  builds a chain of continuous linear dimensions between consecutive stations via
+  =%build-linear-dimension=. Vendor-confirmed on AutoCAD 2022 (probe-qdim): QDIM
+  Continuous over two end-to-end lines (stations 0, 10, 25) makes two rotated-linear
+  dimensions measuring 10 and 15. The other QDIM modes and the interactive pick loop
+  are deferred to cadgui (a mode keyword other than Continuous consumes a position and
+  builds nothing). Only axis-aligned runs are exercised; a diagonal (aligned) run is
+  SPEC-UNCERTAIN. Test =command-qdim-chains-continuous-dimensions=. Probe
+  =probes/sources/probe-qdim.lsp= (manifest-wired).
+
 ** Vendor probe results (AutoCAD 2022, 2026-12-22)
 
 Ran =probes/sources/probe-dimtedit.lsp= + =probe-dimedit.lsp= on AutoCAD 2022
@@ -278,15 +298,34 @@ probe-results/autocad/ms-windows/20261222T014516Z) -- a horizontal DIMLINEAR:
   as block geometry (STUB marker + deferred-stubbed-functions), SPEC-UNCERTAIN, to be
   aligned later on a GUI vendor run or in the cadgui DCL dialog.
 
+Seventh run (QDIM Continuous, 2026-12-22, probe-qdim,
+probe-results/autocad/ms-windows/20261222T015248Z) -- two end-to-end horizontal LINEs
+(0,0)-(10,0) and (10,0)-(25,0), QDIM select both, position (0,5):
+- both token flows (position directly with Continuous the default, and the explicit
+  _Continuous keyword then position) give the SAME result: TWO rotated-linear
+  dimensions, #1 42=10 with extension origins (0,0)/(10,0), #2 42=15 with (10,0)/
+  (25,0). So QDIM Continuous extracts the stations 0, 10, 25 and chains consecutive
+  continuous linear dimensions at the position offset. cador 2.5.188 reproduces this.
+
 BricsCAD V26 (thalassa) cross-check deferred -- AutoCAD 2026/2022 is the behavioural
 template and the findings are standard-behaviour confirmations, not a divergence to
 resolve; a BricsCAD run can confirm no divergence later.
 
-** Remaining
+** Remaining -- all cadgui-gated (why this issue is now DEFERRED)
 
-The *QDIM* non-interactive "Continuous series from a selection set" batch half. DIM and
-QDIM interactive halves stay deferred to the cadgui pick loop. Also outstanding (lower
-priority, SPEC-UNCERTAIN refinements needing a display context accoreconsole lacks, so
-a GUI BricsCAD / AutoCAD run or the cadgui itself): a dedicated DIMJOGLINE probe to pin
-the exact zigzag geometry, the DIMBREAK Auto / object gap size, and the DIMINSPECT
-frame geometry / storage (tracked in deferred-stubbed-functions).
+Every DIM* mutation command that can be implemented and vendor-verified headless is
+shipped (DIMTEDIT, DIMEDIT incl. Oblique, DIMSPACE, DIMJOGLINE, DIMBREAK, DIMINSPECT,
+and the QDIM Continuous batch half). What is left all depends on the cadgui pick loop
+or GUI-vendor access that accoreconsole does not provide:
+
+- The *DIM* general interactive dimensioning command and QDIM's *interactive* half and
+  *other modes* (Staggered / Baseline / Ordinate / Radius / Diameter / datumPoint /
+  Edit / seTtings) -- these are driven by on-screen picking and mode dialogs, so they
+  belong to the cadgui pick loop (see the cadgui epic).
+- SPEC-UNCERTAIN geometry refinements that need a display context to characterise: the
+  exact DIMJOGLINE zigzag, the DIMBREAK Auto / object gap size, and the DIMINSPECT
+  frame geometry / storage (tracked in deferred-stubbed-functions). Resolve each on a
+  GUI BricsCAD / AutoCAD run or in the cadgui itself.
+
+When the cadgui pick loop lands, revisit this issue to finish DIM / interactive QDIM
+and to re-probe the three SPEC-UNCERTAIN items against a GUI vendor.

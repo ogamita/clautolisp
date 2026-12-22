@@ -1276,6 +1276,29 @@ default value DEFAULT at the origin). Returns nothing useful."
            mock (list "._diminspect" ename "_Remove"))
           (is (= (length (members)) n0)))))))
 
+(test command-qdim-chains-continuous-dimensions
+  ;; QDIM Continuous over two end-to-end horizontal lines ((0,0)-(10,0) and
+  ;; (10,0)-(25,0)) extracts the stations 0, 10, 25 and builds a chain of two
+  ;; continuous linear dimensions measuring 10 and 15 at the dimension-line position
+  ;; -- matching AutoCAD 2022 (probe-qdim: two rotated-linear dimensions, 42 = 10 then
+  ;; 15, extension origins the consecutive stations).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (let ((l1 (clautolisp.autolisp-host:host-entlast mock)))
+      (clautolisp.autolisp-host:host-command mock '("._line" "10,0" "25,0" ""))
+      (let ((l2 (clautolisp.autolisp-host:host-entlast mock)))
+        (clautolisp.autolisp-host:host-command mock (list "._qdim" l1 l2 "" "0,5"))
+        (let* ((dims (remove-if-not
+                      (lambda (e) (eq (clautolisp.cador::entity-handle-kind e) :dimension))
+                      (clautolisp.cador::%selectable-entities mock)))
+               (meas (sort (mapcar (lambda (e) (clautolisp.cador::%entity-group-value e 42))
+                                   dims)
+                           #'<)))
+          ;; two continuous dimensions measuring 10 and 15
+          (is (= (length dims) 2))
+          (is (< (abs (- (first meas) 10.0d0)) 1d-6))
+          (is (< (abs (- (second meas) 15.0d0)) 1d-6)))))))
+
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate
   ;; dimension adds ordinate dimensions on the SAME datum axis. Base: an X-datum

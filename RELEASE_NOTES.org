@@ -4009,3 +4009,12 @@ dimension's lines clean. In AutoCAD / BricsCAD DIMINSPECT is a dialog command (e
 -DIMINSPECT opens the dialog), so cador uses its own command-line order
 ([dimension] [Add|Remove] [shape] [label] [rate]) and the exact frame appearance is
 approximate.
+
+* clautolisp 2.5.188: QDIM quick-dimensions a selection set (Continuous)
+The =QDIM= command now works for the Continuous series: select geometry, then a
+dimension-line position, and cador extracts the geometry's endpoints as stations,
+chooses the axis from their dominant extent, and builds a chain of continuous linear
+dimensions between consecutive stations. Matching AutoCAD 2022, QDIM over two
+end-to-end lines (stations 0, 10, 25) makes two dimensions measuring 10 and 15. The
+other QDIM modes (Staggered / Baseline / Ordinate / Radius / Diameter / datumPoint /
+Edit / seTtings) and the interactive pick loop are deferred to the cadgui layer.

@@ -95,6 +95,8 @@ probe-dimoblique.lsp          cad-probe-run-dimoblique-probes
 probe-dimbreak.lsp            cad-probe-run-dimbreak-probes
 # DIMINSPECT: whether the inspection-frame dialog command runs headless at all.
 probe-diminspect.lsp          cad-probe-run-diminspect-probes
+# QDIM Continuous: how a selection set becomes a chain of continuous dimensions.
+probe-qdim.lsp                cad-probe-run-qdim-probes
 # Drives real commands (LINE/CIRCLE/...) to capture LASTPROMPT; keep near the
 # end, before the documents suite.
 probe-command-prompts.lsp     cad-probe-run-command-prompts-probes
