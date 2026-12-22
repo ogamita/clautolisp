@@ -1617,6 +1617,61 @@ by DIMSPACE."
                 (%entity-set-group entity 11 (list (first ntpos) (second ntpos) 0.0d0)))
               entity)))))))
 
+(defun %dimspace-select (host tokens)
+  "Read a DIMSPACE-style selection from TOKENS: a base dimension (a linear / aligned /
+rotated dimension, the one whose line stays put), then the dimensions to re-space
+(DIMENSION picks ended by an empty / absent token; non-linear picks are dropped).
+(values BASE OTHERS REST), or (values NIL NIL TOKENS) when the first pick is not a
+linear-base dimension."
+  (multiple-value-bind (base pick rest) (%take-pick host tokens)
+    (declare (ignore pick))
+    (if (and base (eq (entity-handle-kind base) :dimension)
+             (%dimension-linear-base-p base))
+        (let ((others '()) (tokens rest))
+          (loop
+            (let ((tok (first tokens)))
+              (when (or (null tok) (and (stringp tok) (string= tok "")))
+                (when tok (setf tokens (rest tokens)))
+                (return)))
+            (multiple-value-bind (e p r) (%take-pick host tokens)
+              (declare (ignore p))
+              (if (and e (not (eq r tokens)))
+                  (progn
+                    (setf tokens r)
+                    (when (and (eq (entity-handle-kind e) :dimension)
+                               (%dimension-linear-base-p e))
+                      (push e others)))
+                  (return))))
+          (values base (nreverse others) tokens))
+        (values nil nil tokens))))
+
+(defun %dimspace-apply (host base others value)
+  "Re-space the OTHERS dimensions relative to BASE by VALUE: 0 aligns them all onto
+BASE's dimension line (DIM aliGn / DIMSPACE 0); a positive VALUE stacks them outward
+from BASE in equal steps (DIM Distribute / DIMSPACE Auto), each side kept on its side,
+nearest first. Only linear / aligned / rotated dimensions take part; BASE's own line
+stays put."
+  (when (and value others)
+    (multiple-value-bind (bdl1 bdl2 bmid bu bnrm) (%linear-dim-line-geometry base)
+      (declare (ignore bdl1 bdl2 bmid bu))
+      (when bnrm
+        (let* ((base-off (%linear-dimension-offset base bnrm))
+               ;; each other dim's signed offset relative to the base, nearest first,
+               ;; each side ranked on its own side.
+               (ranked (stable-sort
+                        (mapcar (lambda (e)
+                                  (cons e (- (%linear-dimension-offset e bnrm)
+                                             base-off)))
+                                others)
+                        (lambda (a b) (< (abs (cdr a)) (abs (cdr b))))))
+               (up 0) (down 0))
+          (dolist (pair ranked)
+            (let* ((d (cdr pair))
+                   (rank (if (minusp d) (incf down) (incf up)))
+                   (sign (if (minusp d) -1.0d0 1.0d0))
+                   (new-off (+ base-off (* sign rank value))))
+              (%reposition-linear-dimension host (car pair) new-off))))))))
+
 (defun %cmd-dimspace (host tokens)
   "DIMSPACE: equalise the spacing between the dimension lines of parallel linear /
 aligned dimensions. Select a base dimension (its dimension line stays put), then the
@@ -1630,57 +1685,17 @@ dimensions (the ones that carry a dimension line) take part.
 Vendor: AutoCAD 2022 (probe-dimspace,
 probe-results/autocad/ms-windows/20261222T001015Z) -- base at offset 3, others at
 3+V, 3+2V for a value V (0 aligns all onto the base; Auto = 2*text height)."
-  (multiple-value-bind (base pick rest) (%take-pick host tokens)
-    (declare (ignore pick))
-    (unless (and base (eq (entity-handle-kind base) :dimension)
-                 (%dimension-linear-base-p base))
-      (return-from %cmd-dimspace tokens))
-    (setf tokens rest)
-    ;; collect the dimensions to space (DIMENSION picks until an empty / absent token)
-    (let ((others '()))
-      (loop
-        (let ((tok (first tokens)))
-          (when (or (null tok) (and (stringp tok) (string= tok "")))
-            (when tok (setf tokens (rest tokens)))
-            (return)))
-        (multiple-value-bind (e p r) (%take-pick host tokens)
-          (declare (ignore p))
-          (if (and e (not (eq r tokens)))
-              (progn
-                (setf tokens r)
-                (when (and (eq (entity-handle-kind e) :dimension)
-                           (%dimension-linear-base-p e))
-                  (push e others)))
-              (return))))
-      (setf others (nreverse others))
-      ;; read the spacing value: a number, 0, or Auto / empty (the default)
-      (let* ((tok (first tokens))
-             (auto (or (null tok) (%command-option-p tok "a" "auto")))
-             (value (if auto
-                        (* 2.0d0 (%dim-text-height host))
-                        (%command-token-number tok))))
-        (when tok (setf tokens (rest tokens)))
-        (when (and value others)
-          (multiple-value-bind (bdl1 bdl2 bmid bu bnrm) (%linear-dim-line-geometry base)
-            (declare (ignore bdl1 bdl2 bmid bu))
-            (when bnrm
-              (let* ((base-off (%linear-dimension-offset base bnrm))
-                     ;; each other dim's signed offset relative to the base, nearest
-                     ;; first, each side ranked on its own side.
-                     (ranked (stable-sort
-                              (mapcar (lambda (e)
-                                        (cons e (- (%linear-dimension-offset e bnrm)
-                                                   base-off)))
-                                      others)
-                              (lambda (a b) (< (abs (cdr a)) (abs (cdr b))))))
-                     (up 0) (down 0))
-                (dolist (pair ranked)
-                  (let* ((d (cdr pair))
-                         (rank (if (minusp d) (incf down) (incf up)))
-                         (sign (if (minusp d) -1.0d0 1.0d0))
-                         (new-off (+ base-off (* sign rank value))))
-                    (%reposition-linear-dimension host (car pair) new-off))))))))))
-  tokens)
+  (multiple-value-bind (base others rest) (%dimspace-select host tokens)
+    (if (null base)
+        tokens
+        (let* ((tok (first rest))
+               (auto (or (null tok) (%command-option-p tok "a" "auto")))
+               (value (if auto
+                          (* 2.0d0 (%dim-text-height host))
+                          (%command-token-number tok))))
+          (when tok (setf rest (rest rest)))
+          (%dimspace-apply host base others value)
+          rest))))
 
 (defun %dimension-add-jog (host entity jogpt)
   "Add a jog glyph -- the 'value not to scale' zigzag -- to linear / aligned
@@ -2254,11 +2269,14 @@ the command behaves identically headless and interactive.
 ;;; order) before the placement point and applied to the built dimension through the
 ;;; DIMEDIT New / Rotate machinery. Not yet modelled: line Horizontal / Vertical /
 ;;; Rotated<angle> (need a forced-orientation builder), arc Jogged (a multi-point
-;;; flow), and the aLign / Distribute / Update housekeeping options. Layer and Undo
-;;; ARE modelled: Layer <name> sets the DIMLAYER sysvar (a \".\" or empty name resets
-;;; to the current layer) which every dimension builder now reads, and Undo erases the
-;;; last dimension this DIM invocation created. A non line/arc/circle object, or an
-;;; unrecognised token, ends the command."
+;;; flow), and the Update housekeeping option. Layer, Undo, aliGn and Distribute ARE
+;;; modelled: Layer <name> sets the DIMLAYER sysvar (a \".\" or empty name resets to the
+;;; current layer) which every dimension builder now reads; Undo erases the last
+;;; dimension this DIM invocation created; aliGn and Distribute share the DIMSPACE
+;;; geometry (base dimension + dimensions to re-space), aliGn putting them all onto the
+;;; base's line (spacing 0) and Distribute stacking them outward by an Offset value or
+;;; an Equal / automatic gap. A non line/arc/circle object, or an unrecognised token,
+;;; ends the command."
   (let ((created '()))                           ; dimensions DIM built, newest first (Undo)
    (loop
     (let ((token (first tokens)))
@@ -2279,6 +2297,29 @@ the command behaves identically headless and interactive.
          ;; Undo: erase the last dimension this DIM invocation created.
          (pop tokens)
          (when created (%erase-entity-and-run host (pop created))))
+        ((%command-option-p token "g" "align")
+         ;; aliGn: select a base dimension and the dimensions to align, then put them
+         ;; all onto the base's dimension line (DIMSPACE with spacing 0).
+         (pop tokens)
+         (multiple-value-bind (base others rest) (%dimspace-select host tokens)
+           (setf tokens rest)
+           (when base (%dimspace-apply host base others 0.0d0))))
+        ((%command-option-p token "d" "dist" "distribute")
+         ;; Distribute: select a base and the dimensions to distribute, then read the
+         ;; method -- a number is the Offset spacing, Equal / Auto / empty the automatic
+         ;; equal gap (2*text height); the lines stack outward from the base.
+         (pop tokens)
+         (multiple-value-bind (base others rest) (%dimspace-select host tokens)
+           (setf tokens rest)
+           (when base
+             (let* ((tok (first tokens))
+                    (auto (or (null tok)
+                              (%command-option-p tok "e" "equal" "a" "auto")))
+                    (value (if auto
+                               (* 2.0d0 (%dim-text-height host))
+                               (%command-token-number tok))))
+               (when tok (setf tokens (rest tokens)))
+               (%dimspace-apply host base others value)))))
         ((%command-option-p token "a" "ang" "angular")
          (setf tokens (%cmd-dimangular  host (rest tokens))))
         ((%command-option-p token "b" "base" "baseline")

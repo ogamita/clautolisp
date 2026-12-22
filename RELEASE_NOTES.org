@@ -4029,6 +4029,13 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.198: DIM aliGn and Distribute housekeeping
+DIM gains the aliGn and Distribute options, which re-space previously placed
+dimensions: both select a base dimension and the dimensions to act on, then aliGn puts
+them all onto the base's dimension line while Distribute stacks them outward by an
+Offset value or an Equal / automatic gap. They share the DIMSPACE geometry (DIMSPACE 0
+is aliGn, DIMSPACE Auto is Distribute Equal).
+
 * clautolisp 2.5.197: DIM Undo and Layer housekeeping; DIMLAYER honoured
 DIM gains two top-level housekeeping options: Undo erases the last dimension the
 command created, and Layer <name> sets the DIMLAYER system variable (a "." or empty

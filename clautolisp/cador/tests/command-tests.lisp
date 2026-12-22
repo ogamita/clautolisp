@@ -1595,6 +1595,44 @@ default value DEFAULT at the origin). Returns nothing useful."
       (is (string= "DIMS" (autolisp-string-value (%ct-group data 8))))
       (is (string= "DIMS" (clautolisp.cador::%sysvar-value mock "DIMLAYER" nil))))))
 
+(test command-dim-align-puts-dimensions-on-the-base-line
+  ;; DIM aliGn aligns the selected dimensions onto the base dimension's line (DIMSPACE
+  ;; with spacing 0). Three stacked horizontal DIMLINEARs at y = 3, 6, 10; aliGn with
+  ;; the lowest as the base -> all three dimension lines at y = 3.
+  (flet ((y~ (g y) (and (consp g) (< (abs (- (second g) y)) 1d-6))))
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+      (let ((b (clautolisp.autolisp-host:host-entlast mock)))
+        (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,6"))
+        (let ((d2 (clautolisp.autolisp-host:host-entlast mock)))
+          (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,10"))
+          (let ((d3 (clautolisp.autolisp-host:host-entlast mock)))
+            (clautolisp.autolisp-host:host-command
+             mock (list* "._dim" "_aLign" b d2 d3 '("")))
+            (flet ((g10 (e) (%ct-group (clautolisp.autolisp-host:host-entget mock e) 10)))
+              (is (y~ (g10 b) 3.0d0))
+              (is (y~ (g10 d2) 3.0d0))
+              (is (y~ (g10 d3) 3.0d0)))))))))
+
+(test command-dim-distribute-spaces-dimensions-by-an-offset
+  ;; DIM Distribute with an Offset value stacks the selected dimensions outward from
+  ;; the base (DIMSPACE). Three stacked horizontal DIMLINEARs at y = 3, 6, 10;
+  ;; Distribute 2 with the lowest as base -> base 3, the others at 5 and 7.
+  (flet ((y~ (g y) (and (consp g) (< (abs (- (second g) y)) 1d-6))))
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,3"))
+      (let ((b (clautolisp.autolisp-host:host-entlast mock)))
+        (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,6"))
+        (let ((d2 (clautolisp.autolisp-host:host-entlast mock)))
+          (clautolisp.autolisp-host:host-command mock '("._dimlinear" "0,0" "10,0" "5,10"))
+          (let ((d3 (clautolisp.autolisp-host:host-entlast mock)))
+            (clautolisp.autolisp-host:host-command
+             mock (list* "._dim" "_Distribute" b d2 d3 '("" "2")))
+            (flet ((g10 (e) (%ct-group (clautolisp.autolisp-host:host-entget mock e) 10)))
+              (is (y~ (g10 b) 3.0d0))
+              (is (y~ (g10 d2) 5.0d0))
+              (is (y~ (g10 d3) 7.0d0)))))))))
+
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate
   ;; dimension adds ordinate dimensions on the SAME datum axis. Base: an X-datum

@@ -136,10 +136,19 @@ DONE (clautolisp 2.5.197) -- the top-level housekeeping options Layer and Undo:
 Tests: command-dim-undo-erases-the-last-dimension, command-dim-layer-places-dimensions-
 on-the-dimlayer, command-dimension-builders-honour-dimlayer.
 
-TODO (still headless-doable): aLign, Distribute (reuse DIMSPACE), Update; and the
-forced-orientation DIM overrides that need new builders: line Horizontal / Vertical /
-Rotated<angle>, arc Jogged (a multi-point flow). The text-Position / Move options
-overlap DIMTEDIT.
+DONE (clautolisp 2.5.198) -- the aliGn and Distribute housekeeping options:
+- *aliGn* puts the selected dimensions onto the base dimension's line (DIMSPACE 0).
+- *Distribute* stacks them outward from the base by an Offset value or an Equal /
+  automatic gap (DIMSPACE Auto).
+Both share the DIMSPACE geometry, extracted into %dimspace-select (base + dimensions
+to re-space) and %dimspace-apply (the offset re-stacking); %cmd-dimspace now calls the
+same two helpers, so DIMSPACE is unchanged.
+Tests: command-dim-align-puts-dimensions-on-the-base-line,
+command-dim-distribute-spaces-dimensions-by-an-offset (DIMSPACE's own test still green).
+
+TODO (still headless-doable): the Update option; and the forced-orientation DIM
+overrides that need new builders: line Horizontal / Vertical / Rotated<angle>, arc
+Jogged (a multi-point flow). The text-Position / Move options overlap DIMTEDIT.
 
 ** Slice 5 -- live hover / preview (C++ shell + live --mdi pass). HANDOFF.
 
@@ -188,3 +197,7 @@ in probes/sources/ and recorded per the Dialect Divergence rules.
   %dimension-layer-name helper) where it was inert before; Undo erases the last
   dimension DIM created. Still headless-doable: aLign / Distribute / Update and the
   forced-orientation overrides (line Horizontal / Vertical / Rotated, arc Jogged).
+- UPDATE (2026-12-22, 2.5.198): slice 4 -- aliGn and Distribute landed, sharing the
+  DIMSPACE geometry (extracted into %dimspace-select / %dimspace-apply). Still
+  headless-doable on this issue: the Update option and the forced-orientation overrides
+  (line Horizontal / Vertical / Rotated, arc Jogged). Everything else waits on slice 5.
