@@ -1,6 +1,7 @@
 #include "opendcl_form.hpp"
 #include "opendcl_blocks.hpp"
 #include "opendcl_browser.hpp"
+#include "opendcl_files.hpp"
 #include "opendcl_choices.hpp"
 #include "opendcl_lists.hpp"
 #include "opendcl_pictures.hpp"
@@ -183,7 +184,7 @@ QStringList FormPane::controlTypes() {
             "ANGLE-SLIDER", "PROGRESS-BAR", "HYPERLINK", "CALENDAR",
             "OPTION-LIST", "SLIDE-VIEW", "HATCH",
             "DWG-PREVIEW", "DWG-LIST", "BLOCK-VIEW", "BLOCK-LIST",
-            "HTML", "ANIMATION"};
+            "HTML", "ANIMATION", "FILE-EXPLORER"};
 }
 
 FormPane::FormPane(long long fid, const OpenDclFormSpec& spec,
@@ -310,6 +311,8 @@ void FormPane::makeWidget(Control& control) {
         makeValueControl(control);
     } else if (type == "HTML") {
         makeHtml(control);
+    } else if (type == "FILE-EXPLORER") {
+        makeFileExplorer(control);
     } else if (type == "ANIMATION") {
         control.widget = new AnimationView(this);
     } else if (type == "RECTANGLE") {
@@ -462,6 +465,8 @@ void FormPane::apply(Control& control, const QString& name) {
         applyList(control, key);
     } else if (type == "LIST-VIEW" || type == "BLOCK-LIST") {
         applyListView(control, key);
+    } else if (type == "FILE-EXPLORER") {
+        static_cast<FileExplorer*>(widget)->applyProperty(spec, key);
     } else if (type == "GRID") {
         applyGrid(control, key);
     } else if (type == "TREE") {
@@ -694,6 +699,11 @@ void FormPane::place() {
     }
     for (auto& control : controls_) {
         if (control->spec.type != "SPLITTER") placeOne(*control);
+        if (auto* files = dynamic_cast<FileExplorer*>(control->widget)) {
+            files->setGeometry(0, 0, qMax(0, width() - files->border.width()),
+                               qMax(0, height() - files->border.height()));
+            continue;
+        }
         control->widget->setGeometry(control->x.lead, control->y.lead,
                                      qMax(0, control->x.size),
                                      qMax(0, control->y.size));
@@ -960,7 +970,9 @@ FormWindow::FormWindow(FormPane* pane, FormReporter& reporter)
     : pane_(pane), reporter_(reporter) {
     const OpenDclObject& form = pane->form();
     pane->setParent(this);
-    if (form.type == "MODAL") setWindowModality(Qt::ApplicationModal);
+    if (form.type == "MODAL" || form.type == "FILE-DIALOG") {
+        setWindowModality(Qt::ApplicationModal);
+    }
     Qt::WindowFlags flags = windowFlags() & ~Qt::WindowContextHelpButtonHint;
     if (form.type == "PALETTE" || form.type == "CONTROL-BAR") {
         flags = Qt::Tool;
@@ -976,13 +988,14 @@ FormWindow::FormWindow(FormPane* pane, FormReporter& reporter)
 
 bool FormWindow::isDialog() const {
     const QString& type = pane_->form().type;
-    return type == "MODAL" || type == "MODELESS";
+    return type == "MODAL" || type == "MODELESS" || type == "FILE-DIALOG";
 }
 
 void FormWindow::applySize() {
     const OpenDclObject& form = pane_->form();
-    int width = qMax(1, static_cast<int>(form.integer("Width", 200)));
-    int height = qMax(1, static_cast<int>(form.integer("Height", 100)));
+    const QSize least = pane_->leastSize();
+    int width = qMax(least.width(), static_cast<int>(form.integer("Width", 200)));
+    int height = qMax(least.height(), static_cast<int>(form.integer("Height", 100)));
     setMinimumSize(1, 1);
     setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
     if (!form.flag("AllowResizing")) {
@@ -1116,6 +1129,7 @@ void FormWindow::askToClose(int status) {
 }
 
 void FormWindow::finish(int status) {
+    if (status == 1) pane_->reportFiles();
     if (isDialog()) event_(status == 1 ? "Ok" : "Cancel");
     reporter_.closed(pane_->fid(), status);
 }

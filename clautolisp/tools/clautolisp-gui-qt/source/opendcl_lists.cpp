@@ -414,6 +414,10 @@ Sexp FormPane::call(long long cid, const QString& function,
         return callTree(*control, function.section('-', 1).toLower(),
                         arguments);
     }
+    if (control && control->spec.type == "FILE-EXPLORER") {
+        return callFileExplorer(*control, function.section('-', 1).toLower(),
+                                arguments);
+    }
     if (control && control->spec.type == "HTML") {
         return callHtml(*control, function.section('-', 1).toLower(),
                         arguments);

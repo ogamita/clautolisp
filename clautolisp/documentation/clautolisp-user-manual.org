@@ -2031,13 +2031,13 @@ works, so a program can be loaded and its forms and properties inspected and
 changed.
 
 - Shown: modal and modeless dialogs, palettes and control bars (as windows of
-  their own), tab pages. Not yet: options tabs and file dialogs.
+  their own), tab pages, file dialogs. Not yet: options tabs.
 - Controls: labels, text buttons, text boxes, check boxes, option buttons, frames,
   tab strips, combo boxes (with images too), list boxes, list views, grids, trees,
   graphic buttons, picture boxes, splitters, rectangles, sliders, scroll bars, spin
   buttons, angle sliders, progress bars, hyperlinks, calendars, option lists, slide
   views, hatch patterns, drawing previews, drawing lists, block views, block lists, pages of
-  HTML and animations. *ActiveX controls are drawn as a grey box with the name of their type*, and do nothing. Windows metafiles are not shown.
+  HTML, animations, file explorers. *ActiveX controls are drawn as a grey box with the name of their type*, and do nothing. Windows metafiles are not shown.
 - Events: ~Clicked~, ~EditChanged~, ~MaxText~, ~ReturnPressed~, ~SetFocus~,
   ~KillFocus~, ~Changed~ (tab strip), ~SelChanged~, ~DropDown~ (combo box),
   ~DblClicked~ and ~RightClick~ (list box), ~SplitterMoved~, ~MouseMove~; ~KeyDown~
@@ -2052,7 +2052,8 @@ changed.
   ~MouseMove~ of drawing previews; those of a list box and ~FolderChanged~ for drawing
   lists; ~Clicked~, ~DblClicked~, ~RightClick~, ~MouseDown~, ~MouseUp~ and ~MouseMove~
   for block views; those of a list view, without the
-  column, for block lists; ~NavigationComplete~ and ~DocumentComplete~ of pages; ~Initialize~,
+  column, for block lists; ~NavigationComplete~ and ~DocumentComplete~ of pages;
+  ~SelChanged~, ~TypeChanged~ and ~FolderChanged~ of file explorers; ~Initialize~,
   ~CancelClose~, ~Ok~, ~Cancel~, ~Close~, ~Size~, ~Move~, ~Timer~ and ~Help~ (F1) of
   the forms, and ~MouseEntered~ and ~MouseMovedOff~ of those that are not modal.
 - ~EventInvoke~ :: when it is 1, in a form that is not modal, the handlers are called once
@@ -2138,6 +2139,14 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
   written. ~dcl-Html-UpdateHtmlCode~ calls no handler.
 - Animations :: all the functions ~dcl-Animation-...~. They play the files ~.avi~ that the
   control of Windows can play, not compressed or run-length encoded, without the sound.
+- File dialogs :: ~dcl-Form-Show~ takes, after the form, the folder to start in, a file
+  and the extension given to a name typed without one; each can be left out. It returns
+  the file, or the list of files when ~FileExplorerStyle~ is 1 (open) and
+  ~MultipleSelection~ is true, or a number when the user cancels (2) or a handler closes
+  the form. The functions are ~dcl-FileExplorer-...~, all of them. The dialog is that
+  of Qt, not that of the system, and *has no read-only check box*. ~MultipleSelection~,
+  ~FileMustExist~ and ~CreationPrompt~ count only for a file to open, ~OverWritePrompt~
+  only for one to save.
 - Hatch patterns :: ~dcl-Hatch-SetPattern~ and ~dcl-Hatch-Clear~. The pattern is sought in
   ~NAME.pat~, then in ~acad.pat~ or BricsCAD's ~default.pat~ (~acadiso.pat~ or ~iso.pat~
   when ~MEASUREMENT~ is 1): *put the folder of these files of your CAD on the support
@@ -2206,8 +2215,7 @@ the place to it.
 The old spelling with underscores, ~dcl_Form_Show~, works too. A form or a
 control is given by its handle, the value of the variable ~Demo/Main~ or
 ~Demo/Main/Ok~, or by the names of its project, its form and itself. The
-functions of ActiveX controls and of file dialogs (~dcl-AxControl-...~,
-~dcl-FileExplorer-...~) are not there. A project saved as ~.odcl.lsp~ can be loaded; one in the old text form cannot be read.
+functions of ActiveX controls (~dcl-AxControl-...~) are not there. A project saved as ~.odcl.lsp~ can be loaded; one in the old text form cannot be read.
 
 ** Interactive user input (~get*~ functions)
 AutoCAD and BricsCAD gather the answers to the interactive input

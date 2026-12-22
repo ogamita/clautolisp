@@ -62,6 +62,11 @@ The items of an image combo box have images: ="ItemImages"=, also of the wire on
 a list with =(IMAGE SELECTED-IMAGE INDENT)= for each item. An image is an index in the
 image list of the control, -1 for none. clautolisp sends it after ="List"=.
 
+A file explorer has a property of the wire only, ="Start"=, =(PATH EXTENSION)=, sent before
+=:form-show=. PATH ends in a slash when it is a folder; both may be =""=. When the form is
+closed with 1, the renderer first sends =:property-changed= with ="Files"=, the list of the
+files the user has taken, by their full names.
+
 A drawing list is a list box with two things more. ="Folder"=, of the wire only and sent
 before ="List"=, is the full name of the folder, where the renderer finds the previews. In
 ="ItemData"= 0 is a folder and 1 a drawing. When the user opens a folder, the renderer
@@ -239,7 +244,7 @@ for a HatchScale of 1; for a list view,
 GetColumnWidth, CalcColumnWidth, HitPointTest, StartLabelEdit, CancelLabelEdit and
 Arrange; for a block list, Arrange; for a page, all
 its functions but GoHome and GoSearch; for an animation, all of them, Play with its three
-numbers; for a block view, Zoom, =(FACTOR)=; for a grid, GetColumnWidth, CalcColumnWidth, HitPointTest, StartCellEdit and
+numbers; for a file explorer, all of them; for a block view, Zoom, =(FACTOR)=; for a grid, GetColumnWidth, CalcColumnWidth, HitPointTest, StartCellEdit and
 CancelCellEdit; for a tree, GetFirstVisibleItem, GetVisibleCount, StartLabelEdit and
 CancelLabelEdit; for a progress bar, Reset (the time it estimates begins now) and SetPos; for a calendar, all its functions, where a date is =(YEAR MONTH DAY)=; for
 an option list, GetTopIndex, SetTopIndex and SetButtonEnabled; for a tab strip,

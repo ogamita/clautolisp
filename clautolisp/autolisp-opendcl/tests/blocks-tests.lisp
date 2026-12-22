@@ -259,8 +259,7 @@ a line in its model space."
               drawing name :kind :point :value point))
     (uiop:with-temporary-file (:pathname file :type "dxf")
       (clautolisp.drawing:write-drawing drawing file :format :dxf-ascii)
-      (funcall function (substitute #\/ #\\ (uiop:native-namestring
-                                              (truename file)))))))
+      (funcall function (uiop:native-namestring (truename file))))))
 
 (defun blocks-value (program file &optional (messages '()))
   "The value of PROGRAM, where v is the view, l the list and f is FILE."

@@ -110,6 +110,10 @@ public:
 
     // Return false when there is no such control or property.
     bool hasControl(long long cid) const;
+    // The room a file explorer needs, else nothing much.
+    QSize leastSize() const;
+    // Tell the program which files the user has chosen, in a file dialog.
+    void reportFiles();
     bool setProperty(long long cid, const QString& name, const Sexp& value);
     // What the function "ListBox-GetTopIndex" and the like returns; throws
     // std::invalid_argument when CID has no such function.
@@ -225,6 +229,9 @@ private:
     void applyBlockScenes(Control& control);
     Sexp callCadView(Control& control, const QString& name,
                      const SexpList& arguments);
+    void makeFileExplorer(Control& control);
+    Sexp callFileExplorer(Control& control, const QString& name,
+                          const SexpList& arguments);
     void makeHtml(Control& control);
     Sexp callHtml(Control& control, const QString& name,
                   const SexpList& arguments);

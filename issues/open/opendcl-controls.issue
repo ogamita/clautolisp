@@ -21,7 +21,7 @@ each property has a getter and a setter, `dcl-Control-GetText`,
 `dcl-Control-SetText`. The `dcl_List_*` and `dcl_Tree_*` names below were a
 guess; see opendcl-runtime-core.issue for the source.
 
-State (2026-12-22, clautolisp 2.6.57)
+State (2026-12-22, clautolisp 2.6.58)
 -------------------------------------
 
 Shown by `clautolisp-gui-qt`: label, text button, text box, check box, option
@@ -29,7 +29,7 @@ button, frame, tab strip, combo box, list box, image combo box, graphic button,
 picture box, splitter, rectangle, list view, grid, tree, slider,
 scroll bar, spin button, angle slider, progress bar, hyperlink, calendar, option list,
 slide view, hatch, dwg preview, dwg list, block view, block list,
-html, animation: all but ActiveX.
+html, animation, file explorer: all but ActiveX.
 The others are a box with the name of their type.
 
 What remains
@@ -126,6 +126,10 @@ whole browser to build with and to update. A page of the network sees no file of
 machine. `dcl-Html-ReplaceText` replaces each occurrence once, where OpenDCL never ends when
 the new text contains the old one.
 
+File dialogs are done (2.6.58, `source/file-dialogs.lisp`, `opendcl_files.cpp`): a
+QFileDialog inside the form. Left: the read-only check box, whose state OpenDCL does not
+give to programs either.
+
 For each control:
 
   - its widget in `opendcl_form.cpp` (`makeWidget`, `apply`), its events, and its
@@ -138,7 +142,7 @@ For each control:
 
 Also:
 
-  - forms: file dialogs (`dcl-Form-Show` refuses them), options tabs, docking of
+  - forms: options tabs, docking of
     palettes and control bars;
   - for all controls: drag and drop.
 
