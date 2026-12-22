@@ -77,6 +77,7 @@
                 #:host-dictremove
                 #:host-dictrename
                 #:host-dictobjname
+                #:host-dictionary-entries
                 #:host-regapp
                 #:host-getvar
                 #:host-setvar

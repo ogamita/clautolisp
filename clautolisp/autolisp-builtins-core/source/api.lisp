@@ -12036,11 +12036,37 @@ into the argv list uiop:run-program wants."
 (defun builtin-vle-compile-shape (&rest _) (declare (ignore _)) nil)
 ;;; STUB: VLE-CURVE-GETPERIMETER — needs entity DB.
 (defun builtin-vle-curve-getperimeter (ename) (declare (ignore ename)) nil)
-;;; STUB: VLE-DICTIONARY-LIST — needs named-object dictionary.
-(defun builtin-vle-dictionary-list (&optional dict-ename) (declare (ignore dict-ename)) nil)
-;;; STUB: VLE-DICTOBJNAME — needs dictionary store.
+(defun builtin-vle-dictionary-list (dict sub-dict as-names)
+  "(vle-dictionary-list DICT SUBDICT ASNAMES) scans a dictionary and returns
+a list of its entries: the entry KEY strings when ASNAMES is non-nil,
+otherwise the member ENAMEs. DICT is a dictionary ENAME or a named-object-
+dictionary name string; when SUBDICT is non-nil it names a sub-dictionary
+inside DICT to scan instead of DICT itself. BricsCAD VLE Library Function
+(Vendor: BricsCAD V26 DevRef vledictionarylist.htm)."
+  (let* ((host (current-evaluation-host))
+         (dict-ename
+           (if (typep dict 'clautolisp.autolisp-runtime:autolisp-ename)
+               dict
+               (host-dictobjname host (host-namedobjdict host)
+                                 (autolisp-string-value
+                                  (require-string dict "VLE-DICTIONARY-LIST")))))
+         (target
+           (if (autolisp-true-p sub-dict)
+               (and dict-ename
+                    (host-dictobjname
+                     host dict-ename
+                     (autolisp-string-value
+                      (require-string sub-dict "VLE-DICTIONARY-LIST"))))
+               dict-ename)))
+    (and target
+         (host-dictionary-entries host target
+                                  :as-names (autolisp-true-p as-names)))))
+;;; STUB: VLE-DICTOBJNAME — the dictionary store exists (cf. VLE-DICTIONARY-LIST),
+;;; but this "optimised dictobjname" has a "Vendor-defined" return with no
+;;; example in the catalogue, so its shape is unpinned and not guessed.
 (defun builtin-vle-dictobjname (&rest _) (declare (ignore _)) nil)
-;;; STUB: VLE-DICTSEARCH — needs dictionary store.
+;;; STUB: VLE-DICTSEARCH — as VLE-DICTOBJNAME: store exists, return is
+;;; "Vendor-defined"/unpinned. deferred-stubbed-functions.
 (defun builtin-vle-dictsearch (&rest _) (declare (ignore _)) nil)
 ;;; STUB: VLE-DISPLAYPAUSE — UI display pause; no-op in headless.
 (defun builtin-vle-displaypause () nil)

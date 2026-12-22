@@ -201,3 +201,56 @@
         (is (null (nthcdr 4 payload)))
         ;; no AcDbObject marker anywhere
         (is (= 1 (count 100 view :key (lambda (p) (and (consp p) (car p))))))))))
+
+;;; --- host-dictionary-entries (backs VLE-DICTIONARY-LIST) --------
+
+(test dictionary-entries-lists-the-named-object-dictionary-keys
+  (let* ((mock (make-cador))
+         (nod (host-namedobjdict mock))
+         (keys (mapcar #'autolisp-string-value
+                       (host-dictionary-entries mock nod :as-names t))))
+    ;; default NOD sub-dictionaries of a fresh drawing
+    (is (not (null (member "ACAD_TABLESTYLE" keys :test #'string=))))
+    (is (not (null (member "ACAD_MLINESTYLE" keys :test #'string=))))))
+
+(test dictionary-entries-enames-resolve-to-members
+  (let* ((mock (make-cador))
+         (nod (host-namedobjdict mock))
+         (enames (host-dictionary-entries mock nod)))  ; as-names nil -> enames
+    (is (not (null enames)))
+    (is (every (lambda (e) (and (typep e 'autolisp-ename) (host-entget mock e)))
+               enames))))
+
+(test dictionary-entries-descends-into-a-sub-dictionary
+  (let* ((mock (make-cador))
+         (nod (host-namedobjdict mock))
+         (tablestyle (host-dictobjname mock nod "ACAD_TABLESTYLE"))
+         (keys (mapcar #'autolisp-string-value
+                       (host-dictionary-entries mock tablestyle :as-names t))))
+    (is (not (null (member "Standard" keys :test #'string=))))))
+
+(test vle-dictionary-list-builtin-over-a-cador-host
+  ;; end-to-end: the AutoLISP builtin (ename-or-string DICT, SUBDICT descent,
+  ;; ASNAMES) over a cador host bound as the default runtime host.
+  (let* ((mock (make-cador))
+         (nod (host-namedobjdict mock))
+         (clautolisp.autolisp-runtime:*default-runtime-host* mock))
+    ;; DICT = NOD ename, no SUBDICT, keys
+    (let ((keys (mapcar #'autolisp-string-value
+                        (clautolisp.autolisp-builtins-core::builtin-vle-dictionary-list
+                         nod nil t))))
+      (is (not (null (member "ACAD_TABLESTYLE" keys :test #'string=)))))
+    ;; DICT = NOD ename, SUBDICT = "ACAD_TABLESTYLE" -> its one entry
+    (let ((keys (mapcar #'autolisp-string-value
+                        (clautolisp.autolisp-builtins-core::builtin-vle-dictionary-list
+                         nod (mk-str "ACAD_TABLESTYLE") t))))
+      (is (not (null (member "Standard" keys :test #'string=)))))
+    ;; DICT given as a NOD name string resolves the same way
+    (let ((keys (mapcar #'autolisp-string-value
+                        (clautolisp.autolisp-builtins-core::builtin-vle-dictionary-list
+                         (mk-str "ACAD_TABLESTYLE") nil t))))
+      (is (not (null (member "Standard" keys :test #'string=)))))
+    ;; ASNAMES nil yields enames
+    (let ((enames (clautolisp.autolisp-builtins-core::builtin-vle-dictionary-list
+                   nod (mk-str "ACAD_TABLESTYLE") nil)))
+      (is (every (lambda (e) (typep e 'autolisp-ename)) enames)))))

@@ -62,6 +62,7 @@
    #:host-dictremove
    #:host-dictrename
    #:host-dictobjname
+   #:host-dictionary-entries
    #:host-regapp
    ;; --- System variables -----------------------------------------
    #:host-getcname

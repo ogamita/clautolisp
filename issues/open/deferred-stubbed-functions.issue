@@ -155,8 +155,11 @@ phases 8-16 for the per-surface schedule.
     serve entity-list queries.
 
   * Dictionary family (3): VLE-DICTIONARY-LIST, VLE-DICTOBJNAME,
-    VLE-DICTSEARCH. Real once the named-object dictionary lands
-    in MockHost.
+    VLE-DICTSEARCH. The named-object dictionary store landed in cador,
+    so VLE-DICTIONARY-LIST is now implemented (2.5.215 -- see the
+    Resolved tail). VLE-DICTOBJNAME and VLE-DICTSEARCH stay stubbed:
+    like VLE-TBLSEARCH their return value is "Vendor-defined" with no
+    example, so their shape is unpinned and is not guessed.
 
   * Symbol-table family (3): VLE-TABLE-LIST, VLE-TABLE-LIST-ALL,
     VLE-TBLSEARCH. The symbol-table store landed in cador, so
@@ -354,3 +357,45 @@ Docs: autolisp-spec ~*** clautolisp~ notes on all three (doc 0.14.25);
 RELEASE_NOTES 2.5.214. STUB markers removed from the two promoted
 functions (replaced by docstrings); VLE-TBLSEARCH keeps a STUB marker
 noting its return is vendor-undocumented. Both version stamps -> 2.5.214.
+
+*** VLE-DICTIONARY-LIST (clautolisp 2.5.215)
+
+Promoted from register-and-stub to a real implementation, the dictionary
+twin of the VLE-TABLE-LIST work above. The named-object-dictionary store
+it needs already exists in cador (it backs ~dictsearch~ / ~dictnext~ /
+~dictobjname~ / ~dictadd~), so again no new host state -- only a
+cursor-free enumeration.
+
+- New host-protocol generic ~host-dictionary-entries (host dict-ename
+  &key as-names)~ (autolisp-host/source/protocol.lisp): base method NIL.
+  cador implements it (cador/source/dictionary-api.lisp) over
+  ~clautolisp.drawing:dictionary-object-entries~ -- NOT the ~dictnext~
+  cursor -- in ~dictnext~ order, skipping entries whose object has
+  vanished (as ~dictnext~ does), each entry a KEY string or (as-names
+  nil) the member ENAME.
+- ~builtin-vle-dictionary-list~ (autolisp-builtins-core/source/api.lisp)
+  got its real arity-3 body ~(dict subDict asNames)~: ~dict~ is a
+  dictionary ENAME or a NOD name string (resolved via ~host-dictobjname~
+  on the NOD); a non-nil ~subDict~ descends one level (its ENAME via
+  ~host-dictobjname~ on ~dict~); then it delegates to
+  ~host-dictionary-entries~. Contract + examples: autolisp-spec
+  VLE-DICTIONARY-LIST (e.g. ~(vle-dictionary-list (namedobjdict)
+  "ACAD_TABLESTYLE" T)~ => ~("Standard")~, which a fresh cador drawing
+  reproduces).
+- Still BricsCAD-only (vendor-operator warning under non-owner dialects).
+
+Sibling stubs VLE-DICTOBJNAME and VLE-DICTSEARCH stay no-ops: like
+VLE-TBLSEARCH their return value is "Vendor-defined" with no example, so
+unpinned; their STUB markers now say so (they no longer claim to need the
+store, which exists).
+
+Tests: cador dictionary-api-tests.lisp -- three host-method tests (lists
+the NOD keys, enames resolve, descends into a sub-dictionary) plus an
+end-to-end ~builtin-vle-dictionary-list~ test (ename dict, string dict,
+subDict descent, asNames nil) over a cador host bound as
+~*default-runtime-host*~. builtins-core: ~(vle-dictionary-list)~ left the
+stub-returns-nil list. Both suites green (cador 116130/0,
+builtins-core 5435/0).
+
+Docs: autolisp-spec ~*** clautolisp~ note on VLE-DICTIONARY-LIST (doc
+0.14.26); RELEASE_NOTES 2.5.215. Both version stamps -> 2.5.215.

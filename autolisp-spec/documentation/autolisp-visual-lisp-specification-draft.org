@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.25
+#+VERSION: 0.14.26
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.25*.
+The current document version is *0.14.26*.
 
 Any modification of this document must increment its version number.
 
@@ -85093,6 +85093,19 @@ ACAD_COLOR
 *** Source Notes
 - [vle-dictionary-list (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vledictionarylist.htm)
 - Status: documented (Phase 3 follow-up: body filled from the BricsCAD V26 per-symbol page on 2026-04-26).
+
+*** clautolisp
+clautolisp implementation status -- not part of the normative
+specification above. Implemented since clautolisp 2.5.215 over the
+named-object-dictionary store (the same store ~dictsearch~ / ~dictnext~
+read): ~dict~ is a dictionary ENAME or a NOD name string; when ~subDict~
+is non-nil it names a sub-dictionary inside ~dict~ to scan instead;
+~asNames~ non-nil yields the entry KEY strings, otherwise the member
+ENAMEs. Entries whose object has vanished are skipped and the order
+matches ~dictnext~ (the order is vendor-defined). Sibling stubs
+VLE-DICTOBJNAME and VLE-DICTSEARCH stay no-ops: their return values are
+"Vendor-defined" with no example, so their shape is unpinned
+(deferred-stubbed-functions).
 
 #+LATEX: \newpage
 

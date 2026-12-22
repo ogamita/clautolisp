@@ -311,6 +311,22 @@ is no change of the drawing: DBMOD is left as it was."
                                drawing dict-handle key))))
         (and member (safe-find-entity drawing member) (handle->ename host member))))))
 
+(defmethod host-dictionary-entries ((host cador) dict-ename &key as-names)
+  ;; Cursor-free enumeration (does NOT touch cador-dictnext-iterators):
+  ;; the dictionary's (key . member-handle) pairs in DICTIONARY-OBJECT-ENTRIES
+  ;; order (what HOST-DICTNEXT walks), skipping entries whose object has
+  ;; vanished, as DICTNEXT does. Each entry is its KEY string (AS-NAMES) or
+  ;; the member ENAME.
+  (let* ((drawing (cador-active-drawing host))
+         (dict-handle (%require-dict-handle host dict-ename 'vle-dictionary-list)))
+    (when dict-handle
+      (loop for (key . member-handle)
+              in (clautolisp.drawing:dictionary-object-entries drawing dict-handle)
+            when (safe-find-entity drawing member-handle)
+              collect (if as-names
+                          (clautolisp.autolisp-runtime:make-autolisp-string key)
+                          (handle->ename host member-handle))))))
+
 (defmethod host-regapp ((host cador) name)
   (let ((app (cador-string-value name)))
     (and app

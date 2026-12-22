@@ -5634,7 +5634,6 @@ palette entry."
 code that wraps them in IF / WHEN keeps the falsy branch."
   (reset-autolisp-symbol-table)
   (dolist (form '("(vle-entmod nil)"
-                  "(vle-dictionary-list)"
                   "(vle-tblsearch \"LAYER\" \"X\")"
                   "(vle-is-curve 'foo)"
                   "(vle-ename-valid 'foo)"
