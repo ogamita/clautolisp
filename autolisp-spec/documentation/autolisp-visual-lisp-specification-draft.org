@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.22
+#+VERSION: 0.14.23
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.22*.
+The current document version is *0.14.23*.
 
 Any modification of this document must increment its version number.
 
@@ -66981,6 +66981,12 @@ permissively (pass-through). A POLYLINE/INSERT opens a subentity run
 whose VERTEX/ATTRIB/SEQEND pieces receive their ~(330 . <owner>)~ from
 the header unless one is supplied; the SEQEND closes the run.
 
+Since clautolisp 2.5.212, a definition whose ~(0 . "TYPE")~ names a
+symbol table (LAYER, LTYPE, STYLE, VIEW, UCS, VPORT, DIMSTYLE) and
+carries the ~(100 . "AcDbSymbolTableRecord")~ marker adds a *row* to that
+table rather than a database entity (see the ~tblsearch~ ~clautolisp~
+note); BLOCK/ENDBLK open and close a block definition as before.
+
 **** R13+ subclass markers (resolved divergence — chapter 25 case 2)
 
 For the entities AutoCAD introduced at R13 or later — ELLIPSE,
@@ -67403,11 +67409,19 @@ and ~APPID~ (also grown by ~regapp~). The string values in a returned
 table record are AutoLISP strings (so ~strcat~, ~=~ and ~type~ accept
 them directly, as on a real CAD). ~tblnext~ order is deterministic
 (name-sorted) but not contractually the vendor's order; assert
-membership, not iteration order. AutoLISP cannot *create* symbol-table
-records with ~entmake~ in clautolisp yet (a table record created that
-way is stored as an ordinary object, not a table row) — use ~regapp~
-for APPID; other tables are pre-seeded. This create-gap is tracked as a
-deferred item.
+membership, not iteration order. Since clautolisp 2.5.212, AutoLISP
+*creates* symbol-table records with ~entmake~ / ~entmakex~: a
+~(0 . "LAYER")~ (or ~LTYPE~, ~STYLE~, ~VIEW~, ~UCS~, ~VPORT~,
+~DIMSTYLE~) definition carrying the ~(100 . "AcDbSymbolTableRecord")~
+subclass marker adds a row to that table, keyed by its group-2 name, so
+~tblsearch~ / ~tblnext~ / ~tblobjname~ then find it and an entity created
+on it resolves — exactly as AutoCAD 2026 and BricsCAD V26 do (both add
+the row; a vendor-agreed behaviour, chapter 25 case 0). ~entmakex~
+returns the new record's ename. A definition missing the marker falls
+through to the ordinary-object path (it is *not* a table row), as before;
+a missing group-2 name fails (~nil~). ~APPID~ rows are added by ~regapp~,
+and ~BLOCK_RECORD~ rows through the ~BLOCK~ / ~ENDBLK~ definition run, so
+neither is created by this path.
 
 #+LATEX: \newpage
 

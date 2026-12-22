@@ -3451,3 +3451,83 @@ xref tests to attach."
             (is (= 2 (clautolisp.cador::%table-nrows data)))
             (is (= 2 (clautolisp.cador::%table-ncols data)))
             (is (cl:equal "S" (clautolisp.cador::%table-get-cell found 1 1)))))))))
+
+;;; --- ENTMAKE / ENTMAKEX of symbol-table records ------------------
+;;; entmake-symbol-table-records: a (0 . <table>) form carrying the
+;;; (100 . "AcDbSymbolTableRecord") marker adds a ROW to that table
+;;; (keyed by its group-2 name), found by TBLSEARCH / TBLNEXT; ENTMAKEX
+;;; returns the new record's ename. Vendor-agreed (chapter 25 case 0).
+
+(defun %em-tbl (mock type subclass name)
+  (clautolisp.autolisp-host:host-entmake
+   mock (cl:list (cl:cons 0 type) (cl:cons 100 "AcDbSymbolTableRecord")
+                 (cl:cons 100 subclass) (cl:cons 2 name) (cl:cons 70 0))))
+
+(defun %al-string-value (v)
+  (if (cl:stringp v) v (clautolisp.autolisp-runtime:autolisp-string-value v)))
+
+(defun %view-name (view)
+  (let ((pair (cl:assoc 2 view)))
+    (cl:and pair (%al-string-value (cl:cdr pair)))))
+
+(test entmake-layer-record-is-found-by-tblsearch-and-tblnext
+  (let ((mock (make-cador)))
+    (is (not (cl:null (%em-tbl mock "LAYER" "AcDbLayerTableRecord" "WALLS"))))
+    (is (not (cl:null (clautolisp.autolisp-host:host-tblsearch mock "LAYER" "WALLS"))))
+    ;; symbol-table keys are case-insensitive, as on the vendors
+    (is (not (cl:null (clautolisp.autolisp-host:host-tblsearch mock "LAYER" "walls"))))
+    (let ((found nil))
+      (cl:loop for rec = (clautolisp.autolisp-host:host-tblnext mock "LAYER" :rewind t)
+                 then (clautolisp.autolisp-host:host-tblnext mock "LAYER")
+               for i from 0 below 500 while rec
+               do (when (cl:equalp "WALLS" (%view-name rec)) (cl:setf found t)))
+      (is (not (cl:null found))))))
+
+(test entmakex-style-record-returns-a-resolvable-ename
+  (let ((mock (make-cador)))
+    (let ((e (clautolisp.autolisp-host:host-entmakex
+              mock '((0 . "STYLE") (100 . "AcDbSymbolTableRecord")
+                     (100 . "AcDbTextStyleTableRecord") (2 . "TITLE") (70 . 0)))))
+      (is (not (cl:null e)))
+      ;; the returned ename feeds entget and names the new record
+      (let ((view (clautolisp.autolisp-host:host-entget mock e)))
+        (is (cl:equalp "TITLE" (%view-name view))))
+      (is (not (cl:null (clautolisp.autolisp-host:host-tblsearch mock "STYLE" "TITLE")))))))
+
+(test entmake-table-record-without-a-name-group-fails
+  (let ((mock (make-cador)))
+    ;; no group 2 -> a row has no identity -> nil (a failed entmake)
+    (is (cl:null (clautolisp.autolisp-host:host-entmake
+                  mock '((0 . "LAYER") (100 . "AcDbSymbolTableRecord")
+                         (100 . "AcDbLayerTableRecord") (70 . 0)))))))
+
+(test entmake-layer-without-the-marker-is-not-a-table-row
+  (let ((mock (make-cador)))
+    ;; no AcDbSymbolTableRecord marker -> falls through to the ordinary
+    ;; object path, so TBLSEARCH does not find it (old behaviour, kept)
+    (clautolisp.autolisp-host:host-entmake
+     mock '((0 . "LAYER") (2 . "NOMARK") (70 . 0)))
+    (is (cl:null (clautolisp.autolisp-host:host-tblsearch mock "LAYER" "NOMARK")))))
+
+(test entmake-covers-every-creatable-symbol-table-kind
+  (let ((mock (make-cador)))
+    (dolist (row '(("LTYPE"    "AcDbLinetypeTableRecord"  "DASHED")
+                   ("VIEW"     "AcDbViewTableRecord"      "TOP")
+                   ("UCS"      "AcDbUCSTableRecord"       "MYUCS")
+                   ("VPORT"    "AcDbViewportTableRecord"  "MYVP")
+                   ("DIMSTYLE" "AcDbDimStyleTableRecord"  "MYDIM")))
+      (cl:destructuring-bind (type subclass name) row
+        (is (not (cl:null (%em-tbl mock type subclass name))) "entmake ~A" type)
+        (is (not (cl:null (clautolisp.autolisp-host:host-tblsearch mock type name)))
+            "tblsearch ~A ~A" type name)))))
+
+(test entity-created-on-an-entmade-layer-resolves
+  (let ((mock (make-cador)))
+    (%em-tbl mock "LAYER" "AcDbLayerTableRecord" "WALLS")
+    (let ((e (clautolisp.autolisp-host:host-entmakex
+              mock '((0 . "LINE") (100 . "AcDbEntity") (8 . "WALLS")
+                     (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 1.0 1.0 0.0)))))
+      (is (not (cl:null e)))
+      (let ((view (clautolisp.autolisp-host:host-entget mock e)))
+        (is (cl:equalp "WALLS" (%al-string-value (cl:cdr (cl:assoc 8 view)))))))
+    (is (not (cl:null (clautolisp.autolisp-host:host-tblsearch mock "LAYER" "WALLS"))))))

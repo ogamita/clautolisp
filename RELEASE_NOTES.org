@@ -4029,6 +4029,18 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.212: ENTMAKE / ENTMAKEX create symbol-table records
+=entmake= (and =entmakex=) now create a row in a symbol table from AutoLISP: a
+=(0 . "LAYER")= definition -- or LTYPE, STYLE, VIEW, UCS, VPORT, DIMSTYLE --
+carrying the =(100 . "AcDbSymbolTableRecord")= subclass marker adds a record to
+that table, keyed by its group-2 name, so =tblsearch= / =tblnext= / =tblobjname=
+then find it and an entity created on it resolves; =entmakex= returns the new
+record's ename. Before, such a form was stored as an ordinary object and the
+table never saw it. Both AutoCAD and BricsCAD do this (a vendor-agreed behaviour).
+APPID rows are still added by =regapp= and BLOCK_RECORD rows by the BLOCK / ENDBLK
+definition run. See the =tblsearch= clautolisp note in the spec
+(entmake-symbol-table-records).
+
 * clautolisp 2.5.211: TABLE command creates ACAD_TABLE objects (headless foundation)
 The new ~TABLE <columns> <rows> [<colwidth> <rowheight> [<x> <y>]] [Data <cell>...]~
 command creates an ACAD_TABLE whose grid lines and cell text live in a backing block,

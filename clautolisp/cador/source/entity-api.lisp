@@ -1602,19 +1602,82 @@ no definition is open."
            (setf (cador-open-block-definition host) nil)
            (clautolisp.autolisp-runtime:make-autolisp-string name)))))
 
+;;; --- Symbol-table record creation through ENTMAKE ----------------
+;;;
+;;; entmake-symbol-table-records: entmake of a group-0 type that names a
+;;; creatable symbol table (LAYER, LTYPE, STYLE, VIEW, UCS, VPORT,
+;;; DIMSTYLE) and carries the (100 . "AcDbSymbolTableRecord") subclass
+;;; marker adds a ROW to that table, keyed by its group-2 name -- exactly
+;;; as AutoCAD and BricsCAD do (both products add the row; a vendor-agreed
+;;; behaviour, chapter 25 case 0). TBLSEARCH / TBLNEXT / TBLOBJNAME then
+;;; find it and an entity created on it resolves. Before this, such a form
+;;; fell through to %HOST-ADD-ENTITY and was stored as an ordinary object,
+;;; so TBLSEARCH did not find it. BLOCK_RECORD rows are created through the
+;;; BLOCK / ENDBLK definition path above, and APPID rows through REGAPP;
+;;; neither is taken here. A re-entmade name overwrites its row, as
+;;; CADOR-ADD-TABLE-RECORD and block redefinition do.
+
+(defun %pure-has-symbol-table-record-marker-p (pure)
+  "T when PURE carries a (100 . \"AcDbSymbolTableRecord\") subclass marker --
+the discriminator that a (0 . <table>) entmake means a table ROW, not an
+ordinary object."
+  (dolist (pair pure nil)
+    (when (and (consp pair)
+               (eql (%group-code-integer (car pair)) 100)
+               (stringp (cdr pair))
+               (string-equal (cdr pair) "AcDbSymbolTableRecord"))
+      (return t))))
+
+(defun %entmake-table-record-kind (type pure)
+  "The symbol-table KIND an entmake of a (0 . TYPE) record targets -- when
+TYPE names a creatable symbol table and PURE carries the
+AcDbSymbolTableRecord marker -- or NIL. BLOCK_RECORD and APPID are owned by
+the BLOCK/ENDBLK and REGAPP paths and are not created here."
+  (and type
+       (%pure-has-symbol-table-record-marker-p pure)
+       (let ((entry (find type *symbol-tables* :key #'third :test #'string-equal)))
+         (and entry
+              (not (member (first entry) '(:block-record :appid)))
+              (first entry)))))
+
+(defun %entmake-symbol-table-record (host pure kind)
+  "Add a KIND symbol-table record from entmake PURE data, keyed by its
+group-2 name, and return the stored record. NIL (a failed entmake) when the
+name group is absent or empty -- a row has no identity without it."
+  (let ((name (%pure-group-string pure 2)))
+    (if (or (null name) (zerop (length name)))
+        (progn
+          (setf clautolisp.autolisp-runtime:*entmake-failure-reason*
+                :missing-table-record-name)
+          nil)
+        (cador-add-table-record
+         host (make-symbol-table-record :kind kind :name name
+                                        :data (copy-list pure))))))
+
+(defun %table-record-al-view (host record)
+  "The entget-style view of a freshly entmade symbol-table RECORD: the
+(-1 . ename) head over its wrapped data."
+  (cons (cons -1 (handle->ename host (symbol-table-record-id record)))
+        (table-record-al-view+extras host record)))
+
 (defmethod host-entmake ((host cador) data)
   ;; ENTMAKE returns the entget-style view (the (-1 . ename) head +
   ;; wrapped data) on success, nil on failure. The AutoLISP builtin
   ;; layer decides what the user ultimately sees (see BUILTIN-ENTMAKE).
   ;; BLOCK / ENDBLK are the block-definition pseudo-entities, not
-  ;; database entities — see above.
+  ;; database entities — see above. A symbol-table record (a (0 . <table>)
+  ;; type with the AcDbSymbolTableRecord marker) adds a table row.
   (let* ((pure (al-data->pure data 'entmake host))
-         (type (%data-type-string pure)))
+         (type (%data-type-string pure))
+         (table-kind (%entmake-table-record-kind type pure)))
     (cond
       ((and type (string-equal type "BLOCK"))
        (%entmake-open-block host pure))
       ((and type (string-equal type "ENDBLK"))
        (%entmake-close-block host))
+      (table-kind
+       (let ((record (%entmake-symbol-table-record host pure table-kind)))
+         (and record (%table-record-al-view host record))))
       (t
        (multiple-value-bind (entity ename) (%host-add-entity host data 'entmake)
          (declare (ignore ename))
@@ -1636,7 +1699,8 @@ no definition is open."
   ;; This used to refuse both (nil), so no block was ever defined and the
   ;; members landed in model space.
   (let* ((pure (al-data->pure data 'entmakex host))
-         (type (%data-type-string pure)))
+         (type (%data-type-string pure))
+         (table-kind (%entmake-table-record-kind type pure)))
     (cond
       ((and type (string-equal type "BLOCK"))
        (and (%entmake-open-block host pure)
@@ -1644,6 +1708,11 @@ no definition is open."
       ((and type (string-equal type "ENDBLK"))
        (let ((name (%entmake-close-block host)))
          (and name (%bricscad-dialect-for-entmakex-p) name)))
+      (table-kind
+       ;; ENTMAKEX returns the new record's ENAME (feedable to
+       ;; entget/tblobjname), as it does for ordinary entities.
+       (let ((record (%entmake-symbol-table-record host pure table-kind)))
+         (and record (handle->ename host (symbol-table-record-id record)))))
       (t
        (multiple-value-bind (entity ename) (%host-add-entity host data 'entmakex)
          (declare (ignore entity))
