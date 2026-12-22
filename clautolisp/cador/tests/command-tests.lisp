@@ -1352,6 +1352,42 @@ default value DEFAULT at the origin). Returns nothing useful."
           (is (< (abs (- (second meas) 10.0d0)) 1d-6))
           (is (< (abs (- (third meas) 25.0d0)) 1d-6)))))))
 
+(test command-qdim-datumpoint-offsets-the-ordinate-measurements
+  ;; QDIM datumPoint sets the ordinate origin: the series then measures each station
+  ;; RELATIVE to it. Stations 0/10/25 with datumPoint (5,0) -> three X-datum ordinate
+  ;; dimensions measuring -5, 5, 20 (station.x - 5). Vendor: AutoCAD 2022 (probe-qdim
+  ;; 20261222T103418Z, _datumPoint (0,0) then _Ordinate gave 0/10/25).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (let ((l1 (clautolisp.autolisp-host:host-entlast mock)))
+      (clautolisp.autolisp-host:host-command mock '("._line" "10,0" "25,0" ""))
+      (let ((l2 (clautolisp.autolisp-host:host-entlast mock)))
+        (clautolisp.autolisp-host:host-command
+         mock (list "._qdim" l1 l2 "" "_datumPoint" "5,0" "_Ordinate" "0,5"))
+        (let ((dims (%ct-qdim-dims mock)) (meas (%ct-qdim-measurements mock)))
+          (is (= (length dims) 3))
+          (is (every (lambda (e) (= 6 (logand (clautolisp.cador::%entity-group-value e 70) 7))) dims))
+          (is (< (abs (- (first meas) -5.0d0)) 1d-6))
+          (is (< (abs (- (second meas) 5.0d0)) 1d-6))
+          (is (< (abs (- (third meas) 20.0d0)) 1d-6)))))))
+
+(test command-qdim-settings-keyword-is-consumed-and-the-series-still-runs
+  ;; QDIM seTtings sets the associative snap priority (Endpoint / Intersection); cador
+  ;; snaps to endpoints, so the keyword + its priority argument are consumed and the
+  ;; series still runs. seTtings Endpoint then the default Continuous over stations
+  ;; 0/10/25 -> two continuous dimensions measuring 10 and 15.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (let ((l1 (clautolisp.autolisp-host:host-entlast mock)))
+      (clautolisp.autolisp-host:host-command mock '("._line" "10,0" "25,0" ""))
+      (let ((l2 (clautolisp.autolisp-host:host-entlast mock)))
+        (clautolisp.autolisp-host:host-command
+         mock (list "._qdim" l1 l2 "" "_seTtings" "_Endpoint" "0,5"))
+        (let ((meas (%ct-qdim-measurements mock)))
+          (is (= (length (%ct-qdim-dims mock)) 2))
+          (is (< (abs (- (first meas) 10.0d0)) 1d-6))
+          (is (< (abs (- (second meas) 15.0d0)) 1d-6)))))))
+
 (test command-qdim-radius-dimensions-each-circle
   ;; QDIM Radius over two circles (r 5 and r 3): one radius dimension per circle,
   ;; measuring 5 and 3.

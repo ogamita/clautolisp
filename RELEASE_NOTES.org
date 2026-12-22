@@ -4029,6 +4029,14 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.195: QDIM datumPoint and seTtings modifiers
+QDIM gains the two interactive-mode modifiers that drive from the command line:
+datumPoint <point> sets the ordinate datum, so an Ordinate series then measures each
+station relative to it (AutoCAD-confirmed, probe-qdim); seTtings <priority> is the
+associative snap priority (Endpoint / Intersection) -- cador snaps to endpoints, so
+the keyword is accepted and consumed (Intersection not yet modelled). The Staggered
+and Edit modes, being genuinely interactive, remain for the live cadgui pick loop.
+
 * clautolisp 2.5.194: DIM per-object type-override keywords
 DIM gains the per-object sub-keywords that override its inferred type: a circle's
 Radius (default Diameter), an arc's Diameter and arc Length (default Radius), and a

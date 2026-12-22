@@ -77,7 +77,7 @@ confirmed standalone command's. SPEC-UNCERTAIN marker on %cmd-dim. Still deferre
 (need a forced-orientation / multi-point builder or the Angle/Text machinery): line
 Horizontal / Vertical / Rotated<angle>, arc Jogged, the Angle/Text text overrides.
 
-** Slice 3 -- QDIM interactive modes. TODO.
+** Slice 3 -- QDIM interactive modes. PARTIAL (datumPoint + seTtings DONE 2.5.195).
 
 PROBED 2026-12-22 (probe-qdim interactive-mode cases on both vendors; AutoCAD
 20261222T103418Z, BricsCAD 20261222T103610Z). Findings:
@@ -99,10 +99,20 @@ PROBED 2026-12-22 (probe-qdim interactive-mode cases on both vendors; AutoCAD
   Ligne de base (Baseline) / Ordonnee / Rayon / Diametre / Point (datumPoint) /
   Editer (Edit) / PArametres (seTtings) / CLassique / NIveau de detail.
 
-Remaining engine work: datumPoint (ordinate datum, drivable); seTtings (a priority
-toggle). Staggered and Edit are genuinely interactive and wait on the live cadgui
-pick loop (slice 5). Mark the headless Staggered geometry SPEC-UNCERTAIN until a
-GUI-vendor pass pins the nesting.
+DONE (clautolisp 2.5.195) -- the headless-drivable half:
+- *datumPoint* sets the ordinate datum; an Ordinate series then measures each station
+  relative to it. %build-ordinate-dimension / %qdim-ordinate gained an optional datum
+  (default the world origin, so DIMORDINATE and plain QDIM Ordinate are unchanged);
+  %cmd-qdim consumes datumPoint <pt> as a modifier before the series mode.
+- *seTtings* <priority> (Endpoint / Intersection) is consumed as a modifier; cador
+  snaps to endpoints, so Endpoint is its behaviour and Intersection is not yet
+  modelled.
+Tests: command-qdim-datumpoint-offsets-the-ordinate-measurements (datum (5,0) ->
+-5/5/20), command-qdim-settings-keyword-is-consumed-and-the-series-still-runs.
+
+Still deferred to the live cadgui pick loop (slice 5): *Staggered* (nesting truncates
+headless on both vendors -- SPEC-UNCERTAIN until a GUI-vendor pass pins it) and *Edit*
+(the interactive add / remove of series points, confirmed interactive on both vendors).
 
 ** Slice 4 -- DIM housekeeping options. TODO.
 
@@ -140,3 +150,9 @@ in probes/sources/ and recorded per the Dialect Divergence rules.
   flow was found to diverge between vendors and be unconfirmable headless -- recorded
   as a case-3 divergence with the geometry inherited from the confirmed standalone
   builders.
+- UPDATE (2026-12-22, 2.5.195): slice 3 PARTIAL -- QDIM datumPoint (ordinate datum
+  offset) and seTtings (snap-priority modifier) landed, the headless-drivable half.
+  Staggered and Edit remain for the live cadgui pick loop (slice 5). Remaining
+  headless engine work on this issue is now only slice 4 (DIM housekeeping options +
+  the deferred DIM overrides: line Horizontal / Vertical / Rotated, arc Jogged,
+  Angle / Text); everything else waits on the live --mdi shell.

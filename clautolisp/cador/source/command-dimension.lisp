@@ -753,29 +753,33 @@ arc location -> an angular DIMENSION measuring the angle between the two rays."
 
 ;;; --- ordinate dimension: DIMORDINATE ----------------------------------------
 
-(defun %build-ordinate-dimension (host feature leader)
+(defun %build-ordinate-dimension (host feature leader &optional datum)
   "Ordinate DIMENSION: FEATURE point, LEADER endpoint (both 2D). A near-vertical
 leader makes an X-datum (measures FEATURE.x, group-70 bit 64 set); a near-
 horizontal leader a Y-datum (measures FEATURE.y). A single leader line plus the
 coordinate text, no arrowhead -- as the vendors' ordinate dimension has none.
-Returns the DIMENSION ename."
+DATUM (2D, default the world origin) is the ordinate origin: the measurement is the
+feature coordinate RELATIVE to it, and group 10 records it. Returns the DIMENSION
+ename."
   (let* ((layer (%current-layer-name host))
+         (origin (if datum datum (list 0.0d0 0.0d0)))
          (dx (abs (- (first leader) (first feature))))
          (dy (abs (- (second leader) (second feature))))
          (gap (%dim-text-gap host)))
     (multiple-value-bind (measurement type)
         (if (> dx dy)
-            (values (second feature) 6)              ; horizontal leader -> Y-datum
-            (values (first feature) (logior 6 64)))  ; vertical leader   -> X-datum
+            (values (- (second feature) (second origin)) 6)              ; Y-datum
+            (values (- (first feature) (first origin)) (logior 6 64)))   ; X-datum
       (let ((members (list (%dim-line-member feature leader layer)
                            (%dim-text-member host
                                              (list (+ (first leader) gap) (second leader))
                                              (%dim-linear-text host measurement) layer))))
         (let ((block (%make-dimension-block host members)))
-          ;; DXF ordinate: group 10 is the current UCS origin (the world origin
-          ;; here -- cador has no separate UCS), group 13 the feature location,
-          ;; group 14 the leader endpoint.
-          (%make-dimension-entity host block (list 0.0d0 0.0d0) leader type
+          ;; DXF ordinate: group 10 is the ordinate origin (the current UCS origin,
+          ;; or the QDIM datumPoint when one was set -- the world origin by default,
+          ;; as cador has no separate UCS), group 13 the feature location, group 14
+          ;; the leader endpoint.
+          (%make-dimension-entity host block origin leader type
                                   "AcDbOrdinateDimension" measurement ""
                                   (list (cons 13 feature) (cons 14 leader))))))))
 
@@ -2057,18 +2061,20 @@ then y=8.75 (step 3.75 = DIMDLI*DIMSCALE), exactly this geometry."
           (%build-linear-dimension host s0 s p3 nil)
           (incf i))))))
 
-(defun %qdim-ordinate (host horiz stations pos)
+(defun %qdim-ordinate (host horiz stations pos &optional datum)
   "Ordinate: an ordinate dimension at each station, the leader reaching POS's level, so
 a horizontal-axis set reads each station's X (vertical leaders) and a vertical-axis set
-each station's Y. Vendor: AutoCAD 2022 (probe-qdim, 20261222T085431Z) -- over stations
+each station's Y. DATUM (2D, optional) is the QDIM datumPoint ordinate origin, offsetting
+every measurement. Vendor: AutoCAD 2022 (probe-qdim, 20261222T085431Z) -- over stations
 0/10/25 QDIM Ordinate makes three ordinate dimensions (type &7=6, X-datum) measuring
 0/10/25, each with feature 13=(station) and leader 14=(station.x, POS.y), exactly this
-geometry."
+geometry; _datumPoint (0,0) then _Ordinate reproduced the same (20261222T103418Z), so the
+datum offsets the measured value and (0,0) is the default."
   (dolist (s stations)
     (let ((leader (if horiz
                       (list (first s) (second pos))     ; vertical leader   -> X-datum
                       (list (first pos) (second s)))))   ; horizontal leader -> Y-datum
-      (%build-ordinate-dimension host s leader))))
+      (%build-ordinate-dimension host s leader datum))))
 
 (defun %qdim-radial (host ents leader diameter-p)
   "Radius (DIAMETER-P nil) or diameter (DIAMETER-P t): one radial dimension per circle/
@@ -2103,10 +2109,17 @@ The Staggered mode is deferred as interactive-only, proven on BOTH references
 1 dim, 4/5 stations -> 2 dims, station count ignored past 4), and BricsCAD V26 makes no
 dimension at all for the station-chaining modes via the command-line token flow -- its
 QDIM needs interactive geometry picking. So Staggered belongs to the cadgui pick loop
-with the interactive DIM command. The datumPoint / Edit / seTtings options and the pick
-loop are likewise deferred to the cadgui layer; those tokens consume a position and
-build nothing. Only axis-aligned runs are exercised -- a diagonal run would need aligned
-dimensions (SPEC-UNCERTAIN)."
+with the interactive DIM command.
+
+Two modifier keywords are consumed before the series mode (probed on both vendors,
+20261222T103418Z / 20261222T103610Z): datumPoint <pt> sets the ordinate datum (the
+origin an Ordinate series measures from -- AutoCAD-drivable, _datumPoint then _Ordinate);
+seTtings <priority> is the associative snap priority (Endpoint / Intersection) -- cador
+snaps to endpoints, so the keyword is accepted and consumed, Intersection not yet
+modelled. The Edit mode (interactive add / remove of series points, confirmed on both
+vendors) and the on-screen pick loop stay deferred to the cadgui layer; the :edit /
+:staggered tokens consume a position and build nothing. Only axis-aligned runs are
+exercised -- a diagonal run would need aligned dimensions (SPEC-UNCERTAIN)."
   (let ((ents '()))
     ;; selection set: picks until an empty / absent token
     (loop
@@ -2120,27 +2133,45 @@ dimensions (SPEC-UNCERTAIN)."
             (progn (setf tokens r) (push e ents))
             (progn (setf tokens (rest tokens)) (return)))))
     (unless ents (return-from %cmd-qdim tokens))
-    ;; optional mode keyword (a point here is the position, Continuous the default)
-    (let* ((ktok (first tokens))
-           (keyword-p (and ktok (not (%command-token-point ktok))))
-           (mode (if keyword-p (%qdim-mode ktok) :continuous)))
-      (when keyword-p (setf tokens (rest tokens)))
-      (let ((pos (%command-token-point (first tokens))))
-        (when pos (setf tokens (rest tokens)))
-        (when pos
-          (case mode
-            ((:radius :diameter)
-             (%qdim-radial host (reverse ents) (%xy pos) (eq mode :diameter)))
-            ((:continuous :baseline :ordinate)
-             (multiple-value-bind (horiz stations) (%qdim-axis-stations host ents)
-               (when stations
-                 (let ((p (%xy pos)))
-                   (ecase mode
-                     (:continuous (%qdim-continuous host horiz stations p))
-                     (:baseline   (%qdim-baseline host horiz stations p))
-                     (:ordinate   (%qdim-ordinate host horiz stations p)))))))
-            ;; :staggered / :datumpoint / :edit / :settings / NIL -> deferred no-op
-            (t nil))))))
+    ;; modifier keywords consumed before the series mode: datumPoint <pt> sets the
+    ;; ordinate datum; seTtings <priority> sets the associative snap priority.
+    (let ((datum nil))
+      (loop
+        (let ((ktok (first tokens)))
+          (cond
+            ((and ktok (not (%command-token-point ktok)) (eq (%qdim-mode ktok) :datumpoint))
+             (setf tokens (rest tokens))
+             (let ((d (%command-token-point (first tokens))))
+               (when d (setf datum (%xy d) tokens (rest tokens)))))
+            ((and ktok (not (%command-token-point ktok)) (eq (%qdim-mode ktok) :settings))
+             (setf tokens (rest tokens))
+             ;; associative priority Endpoint / Intersection -- cador snaps to
+             ;; endpoints, so the keyword is accepted and consumed (Intersection is
+             ;; not yet modelled).
+             (when (and (first tokens) (not (%command-token-point (first tokens))))
+               (setf tokens (rest tokens))))
+            (t (return)))))
+      ;; the series mode keyword (a point here is the position, Continuous the default)
+      (let* ((ktok (first tokens))
+             (keyword-p (and ktok (not (%command-token-point ktok))))
+             (mode (if keyword-p (%qdim-mode ktok) :continuous)))
+        (when keyword-p (setf tokens (rest tokens)))
+        (let ((pos (%command-token-point (first tokens))))
+          (when pos (setf tokens (rest tokens)))
+          (when pos
+            (case mode
+              ((:radius :diameter)
+               (%qdim-radial host (reverse ents) (%xy pos) (eq mode :diameter)))
+              ((:continuous :baseline :ordinate)
+               (multiple-value-bind (horiz stations) (%qdim-axis-stations host ents)
+                 (when stations
+                   (let ((p (%xy pos)))
+                     (ecase mode
+                       (:continuous (%qdim-continuous host horiz stations p))
+                       (:baseline   (%qdim-baseline host horiz stations p))
+                       (:ordinate   (%qdim-ordinate host horiz stations p datum)))))))
+              ;; :staggered / :edit / NIL -> interactive / unrecognised -> no-op
+              (t nil)))))))
   tokens)
 
 ;;; --- DIM: the general interactive dimensioning command ----------------------
