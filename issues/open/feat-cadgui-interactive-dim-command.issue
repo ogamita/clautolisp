@@ -171,14 +171,142 @@ command ships alongside it. Test: command-dim-update-regenerates-the-selected-di
 This completes the headless-doable DIM option set, Update included. The text-Position /
 Move options overlap DIMTEDIT.
 
-** Slice 5 -- live hover / preview (C++ shell + live --mdi pass). HANDOFF.
+** Slice 5 -- live pick loop: hover / preview + QDIM Staggered / Edit. HANDOFF TO THALASSA.
 
-The engine half above is dialect-identical headless; the user-visible live
-behaviour -- hovering an object previews the suitable dimension type, the pending
-dimension follows the cursor -- is the B1/B3 preview + hover machinery of
-[[cadgui-interactive-ux-pass1]] applied to DIM. Wire it in cadgui-shell.cpp and
-validate on a real display with a screen-capable agent on thalassa. Cannot be done
-from headless poseidon.
+This is the hand-off packet for a screen-capable agent on thalassa (macOS, a real
+display, BricsCAD V26 installed). Everything headless on this issue is done through
+2.5.201; what remains needs a live display and cannot run on headless poseidon.
+
+*** What is already done (the engine half, dialect-identical, headless)
+
+The DIM / QDIM commands are complete as engine commands driven by a token stream:
+feeding the pick tokens in sequence produces the correct dimensions, and the full
+option set (type inference, per-object overrides, Angle / Text, line Horizontal /
+Vertical / Rotated, arc Jogged, Layer / Undo / aliGn / Distribute / Update) and QDIM
+datumPoint / seTtings are implemented and cador-tested. Dimension regeneration landed
+in 2.5.201 (DIMREGEN, DIM Update), so the restyle/regen path the live loop will call is
+in place. The live work does NOT need new geometry code -- it needs the GUI to FEED the
+existing commands interactively and to DRAW the pending result as the cursor moves.
+
+*** What remains (live-display only)
+
+1. *DIM / QDIM live hover + preview.* As the cursor hovers an object, preview the
+   dimension type DIM would infer (line -> linear, circle -> diameter, arc -> radius);
+   as the user drags the dimension-line location, the pending dimension follows the
+   cursor (rubber-band). On click, commit by feeding the pick as a token to the engine
+   command already implemented. This is the B1/B3 preview + hover machinery of
+   [[cadgui-interactive-ux-pass1]] applied to DIM -- reuse it, do not reinvent it.
+
+2. *QDIM Staggered.* Interactive-only (probe 2026-12-22 re-confirmed it: the nesting is
+   not a simple station chain, so it cannot be driven or validated headless). Implement
+   the staggered layout in the live loop and validate against BricsCAD V26 by eye +
+   DXFOUT diff.
+
+3. *QDIM Edit.* Interactive point add/remove on an existing QDIM group (both vendors
+   expose it live). Implement in the live loop; validate against BricsCAD V26.
+
+*** Prerequisites on thalassa
+
+- A checkout of branch =qt6-gui= (thalassa normally has none). Clone/worktree it and
+  build the live cadgui shell on macOS with =clautolisp/cadgui/shell/build.sh= (embedded
+  ECL + =pkg-config Qt6Widgets= + =ecl-config=; set =CADGUI_USE_LIB=1= after a first
+  =build-cadgui-lib.sh= to link the frozen =clautolisp--cadgui--all-systems.a= for
+  instant start -- the fast iteration path; =CADGUI_TRACE=1= enables CTRACE). Launch
+  with =clautolisp/cadgui/shell/run.sh= (or =clautolisp/test/build-and-run-mdi.sh= for a
+  one-step build+launch) and confirm it opens doc windows on the real display.
+- BricsCAD V26 at =/Applications/BricsCAD V26.app=, driven THROUGH alfe (a raw
+  =bricscad <dwg> -B <script>= segfaults on macOS V26 -- see
+  =probes/scripts/detect-cad.sh=), as the "BricsCAD thalassa GUI reference" /
+  headless-probe convention describes, for the side-by-side comparison.
+- NO creneau-cao.txt lock convention on thalassa (that is pfenny only); still, never
+  barge into another session's live CAD.
+
+*** Wiring map (grep targets -- verify current file:line against the tree, it drifts)
+
+Note the TWO distinct Qt things: the live CAD shell is
+=clautolisp/cadgui/shell/cadgui-shell.cpp= (embedded ECL, the =--mdi= app, ~3800 lines
+-- ALL pick/preview/hover work is here). =clautolisp/tools/clautolisp-gui-qt/= is a
+SEPARATE subprocess that only renders DCL dialogs over an s-expr wire protocol -- ignore
+it for the pick loop.
+
+- *The shell.* =cadgui-shell.cpp=: =main()= (argv parsing, =--mdi= / =--selftest NAME= /
+  =--demo= / =--render= / =--mdidemo=), =run_mdi_live= (the live multi-window app --
+  multiple top-level =DocWindow= widgets, not a QMdiArea), =struct DocView=, =MdiCanvas :
+  QWidget=, =DocWindow : QWidget= (its command =QLineEdit *cmd= + =promptLine=). Built by
+  the shell scripts in =clautolisp/cadgui/shell/= (NOT CMake).
+- *=--mdi= mode.* A pure C++ argv flag in =main()= (no cli-spec / main.lisp wiring). A
+  trailing PREFIX arg, or =--selftest NAME= / the =CADGUI_MDI_<NAME>=1= env gates, switch
+  it to a headless offscreen PNG grab -- how the self-tests run it headless.
+- *The pick bridge (click -> token).* Lisp side =clautolisp/cadgui/source/input.lisp=:
+  =cadgui-install-input= binds the host prompt-stream to a blocking =cadgui-input-stream=;
+  =%cis-fill= publishes the pending read kind into =*cadgui-pending-input*= (mirrors cador
+  =*cador-read-input-kind*=) and calls the per-doc fill-fn or =*cadgui-input-hook*= for the
+  next line; =cadgui-point-line x y= formats a world point as ="x,y"=. cador side:
+  =read-prompt-line= (=cador/source/prompt-api.lisp=) off =(cador-prompt-stream host)=,
+  =host-entsel= -> =%pick-entity= (=command-geometry.lisp=); commands consume picks as
+  tokens via =%take-pick= / =%command-token-point=. C++ side: blocking channels
+  =g_pointQueue= / =g_lineQueue= / =g_cmdQueue=; hooks =cadgui_shell_await_input= (single
+  doc) and =cadgui_gui_await= (per-doc), =cadgui_feed_line=; mouse feeds in
+  =Canvas::mousePressEvent= and =MdiCanvas::mousePressEvent / mouseMoveEvent /
+  mouseReleaseEvent / keyPressEvent=. Multidoc loop: =cadgui-document-command-loop=
+  (=cadgui/source/multidoc.lisp=).
+- *B1 preview (DONE -- reuse).* Engine parks =*cadgui-preview*= = =(KIND p0 p1 ...)= before
+  each getpoint; read via =cadgui-preview= / =cadgui-doc-preview=
+  (=cadgui/source/protocol.lisp=). C++: =struct PreviewSpec=, =parse_preview_spec=,
+  =pull_preview= / =pull_doc_preview=, =paintPreview=. DIM's pending-dimension rubber-band
+  sets =*cadgui-preview*= the same way.
+- *B3 hover / pick-first / grips -- THE actual wiring gap* ([[cadgui-interactive-ux-pass1]]
+  NEXT section). Grips DISPLAY + engine seams are DONE (=cadgui-grip-points=,
+  =entity-grip-points=, =grip-at-point=, =%apply-grip=, =cador-pick-first-entity=; MDI
+  wrappers =cadgui-doc-pick-at-point= / =cadgui-doc-grip-at-point= in =multidoc.lisp=;
+  C++ =pull_grips= / =paintGrips= / =paintSnapMarker=). NOT wired: on idle click call
+  =cadgui-doc-pick-at-point=; on mouse-move hover hit-test + overdraw; on press call
+  =cadgui-doc-grip-at-point= at the pickbox tolerance (=syncPickTolerance= already computes
+  it); on release run =(command "CLAL-GRIPEDIT" <grip-world-pt> <drop-pt>)=. DIM
+  hover/preview rides the same hover + preview path.
+- *QDIM Staggered / Edit deferral points.* =cador/source/command-dimension.lisp=:
+  =%cmd-qdim=, =%qdim-mode= (folds the option letters; =:staggered= / =:edit= land in the
+  =(t nil)= no-op branch, with the docstring explaining why they are interactive-only).
+  DIM itself: =%cmd-dim=, =%dim-build-for-kind=, registered
+  =(define-cador-command '("DIM" "DIMENSION") '%cmd-dim)=. The implemented QDIM modes
+  (=%qdim-continuous= / =-baseline= / =-ordinate= / =-radial=) are the layout code the
+  staggered/edit live paths build on.
+
+*** Validation (the comparison + regression the headless lane cannot do)
+
+- *Self-test / non-regression.* Add offscreen self-test gates the way the existing ones
+  work: =clautolisp/cadgui/shell/run-cadgui-selftests.py= runs
+  =QT_QPA_PLATFORM=offscreen cadgui-shell --mdi <grab-prefix>= under each
+  =CADGUI_MDI_<NAME>=1= gate and diffs against =cadgui-selftests.golden=; =--selftest
+  NAME= is the clean alias. Add DIM-hover / QDIM-staggered / QDIM-edit gates there for the
+  headless-drivable portions, and a manual row in
+  =clautolisp/cadgui/shell/cadgui-live-checklist.md= (the =clautolisp/test/cadgui-mdi-debug.md=
+  section-4 matrix is what the screen-capable agent drives by hand).
+- *BricsCAD V26 comparison.* Run the same program in BricsCAD V26 (through alfe) and in
+  cadgui on the same geometry, capture BricsCAD's result (DXFOUT + a screenshot of the
+  live preview), and diff entity structure + check the live feel by eye. The DIM / QDIM
+  characterisation probes already exist: =probes/sources/probe-dim.lsp= and
+  =probes/sources/probe-qdim.lsp= (their 2026-12-22 results under =probe-results/= are
+  what proved Staggered / Edit interactive-only on both vendors). Record any behavioural
+  divergence per the Dialect Divergence rules -- a probe in =probes/sources/= where a
+  headless probe is possible, a screenshot / notes record where it is not.
+
+*** Acceptance criteria
+
+- [ ] DIM: hovering an object previews the inferred dimension type; the pending
+      dimension follows the cursor; a click commits it via the existing engine command.
+- [ ] QDIM Staggered and Edit work in the live loop and match BricsCAD V26 (DXFOUT diff
+      + visual check).
+- [ ] The non-regression GUI harness (cadgui-gui-nonregression-harness) covers the new
+      DIM / QDIM live behaviour (self-test / headless-drivable portions where possible).
+- [ ] RELEASE_NOTES + the user-visible docs updated; divergences recorded.
+
+*** Why this cannot be done here
+
+poseidon is headless (no display); the live --mdi GUI needs a real screen, and the
+BricsCAD V26 comparison needs the macOS machine. The engine commands are already
+complete and dialect-identical, so the thalassa agent's job is GUI wiring + visual
+validation, not dimension geometry.
 
 * Test & doc approach
 
