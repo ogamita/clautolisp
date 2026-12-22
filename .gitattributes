@@ -8,3 +8,6 @@
 # continuation. CRLF checkout inserts a #\Return after `~`, turning it into
 # an invalid directive, so source files must remain LF on Windows.
 *.lisp text eol=lf
+*.avi binary
+# in Latin-1, on purpose
+clautolisp/tools/clautolisp-gui-qt/tests/pages/second.html binary

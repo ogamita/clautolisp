@@ -1,4 +1,4 @@
-(:opendcl-hello 1 (:modal :modeless :palette :control-bar :tab-page :label :text-button :frame :text-box :check-box :option-button :tab-strip :combo-box :list-box :list-view :grid :tree :image-combo-box :graphic-button :picture-box :splitter :rectangle :slider :scroll-bar :spin-button :angle-slider :progress-bar :hyperlink :calendar :option-list :slide-view :hatch :dwg-preview :dwg-list :block-view :block-list))
+(:opendcl-hello 1 (:modal :modeless :palette :control-bar :tab-page :label :text-button :frame :text-box :check-box :option-button :tab-strip :combo-box :list-box :list-view :grid :tree :image-combo-box :graphic-button :picture-box :splitter :rectangle :slider :scroll-bar :spin-button :angle-slider :progress-bar :hyperlink :calendar :option-list :slide-view :hatch :dwg-preview :dwg-list :block-view :block-list :html :animation))
 (:reply 1 (:ok t))
 (:event 1 1 "Paint" (nil))
 (:event 1 1 "SetFocus" ())

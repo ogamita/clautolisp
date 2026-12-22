@@ -414,6 +414,14 @@ Sexp FormPane::call(long long cid, const QString& function,
         return callTree(*control, function.section('-', 1).toLower(),
                         arguments);
     }
+    if (control && control->spec.type == "HTML") {
+        return callHtml(*control, function.section('-', 1).toLower(),
+                        arguments);
+    }
+    if (control && control->spec.type == "ANIMATION") {
+        return callAnimation(*control, function.section('-', 1).toLower(),
+                             arguments);
+    }
     if (control && isValueControl(control->spec.type)) {
         return callValueControl(*control, function.section('-', 1).toLower(),
                                 arguments);

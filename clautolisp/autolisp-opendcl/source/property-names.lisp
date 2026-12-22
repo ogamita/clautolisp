@@ -92,7 +92,7 @@
             254 "ToolTipBalloon"  255 "EnteringNoDocState"
             256 "UseVisualStyle"  257 "CaptionRemaining"  258 "LegendType"
             259 "KeepFocus"  260 "ListImages"  261 "DragOverFromControl"
-            262 "Move"  263 "Timer")
+            262 "Move"  263 "DocumentComplete"  264 "Timer")
           by #'cddr
           do (setf (gethash id table) name))
     table)

@@ -21,24 +21,21 @@ each property has a getter and a setter, `dcl-Control-GetText`,
 `dcl-Control-SetText`. The `dcl_List_*` and `dcl_Tree_*` names below were a
 guess; see opendcl-runtime-core.issue for the source.
 
-State (2026-12-22, clautolisp 2.6.56)
+State (2026-12-22, clautolisp 2.6.57)
 -------------------------------------
 
 Shown by `clautolisp-gui-qt`: label, text button, text box, check box, option
 button, frame, tab strip, combo box, list box, image combo box, graphic button,
 picture box, splitter, rectangle, list view, grid, tree, slider,
 scroll bar, spin button, angle slider, progress bar, hyperlink, calendar, option list,
-slide view, hatch, dwg preview, dwg list, block view, block list.
+slide view, hatch, dwg preview, dwg list, block view, block list,
+html, animation: all but ActiveX.
 The others are a box with the name of their type.
 
 What remains
 ------------
 
-The controls, by how often the 189 upstream sample projects use them:
-
-| control          | uses | functions (class)   |
-|------------------+------+---------------------|
-| html, animation | 7 to 35 each | mostly their own |
+ActiveX controls, which only Windows has, and what each paragraph below calls "Left".
 
 Combo boxes and list boxes are done (2.6.44, `source/list-controls.lisp` and
 `opendcl_lists.cpp`), those that show things of the CAD too (2.6.45,
@@ -122,6 +119,12 @@ and regions, xlines and rays, viewports, images; the lists do not follow the dra
 (OpenDCL has a reactor); the visual styles are flat, without a light of the drawing. The
 functions follow the code of OpenDCL: three reals are X, Y and the zoom.
 `dcl-BlockView-GetBlockSize` is disabled in OpenDCL, and not here either.
+
+Pages and animations are done (2.6.57, `source/pages.lisp`, `opendcl_browser.cpp`,
+`avi.cpp`). The page is a QTextBrowser: Qt WebEngine would show real pages, but is a
+whole browser to build with and to update. A page of the network sees no file of the
+machine. `dcl-Html-ReplaceText` replaces each occurrence once, where OpenDCL never ends when
+the new text contains the old one.
 
 For each control:
 

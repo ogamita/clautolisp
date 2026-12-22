@@ -6,6 +6,7 @@
 #include "opendcl_table.hpp"
 #include "opendcl_tree.hpp"
 
+#include <QTextBrowser>
 #include <QAbstractButton>
 #include <QApplication>
 #include <QFileDialog>
@@ -229,7 +230,8 @@ bool Player::perform(const SexpList& action) {
     }
     auto* options = dynamic_cast<OptionList*>(widget);
     if (what == "CLICK" && action.size() == 5) {
-        clickAt(options ? options->viewport() : widget, QPoint(static_cast<int>(action[3].asInt()),
+        auto* page = qobject_cast<QTextBrowser*>(widget);
+        clickAt(options ? options->viewport() : page ? page->viewport() : widget, QPoint(static_cast<int>(action[3].asInt()),
                                static_cast<int>(action[4].asInt())),
                 {}, QEvent::MouseButtonPress, Qt::LeftButton);
         return true;
