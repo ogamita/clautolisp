@@ -2069,7 +2069,9 @@ geometry."
 arc in ENTS, the text toward LEADER (non-circular entities are skipped). Vendor: AutoCAD
 2022 (probe-qdim, 20261222T085431Z) -- over two circles (r 5 and r 3) QDIM Radius makes
 two radius dimensions measuring 5 and 3, and QDIM Diameter two diameter dimensions
-measuring 10 and 6: one radial dimension per round object."
+measuring 10 and 6: one radial dimension per round object. Cross-confirmed on BricsCAD
+V26 (probe-results/bricscad/macos/20261222T095416Z), the one QDIM mode-family BricsCAD's
+command-line QDIM reproduces non-interactively."
   (dolist (e ents)
     (ignore-errors (%build-radial-dimension host e leader diameter-p))))
 
@@ -2090,11 +2092,15 @@ extent (X -> horizontal, Y -> vertical), and sorts/de-duplicates them. All five 
 are vendor-confirmed on AutoCAD 2022 (probe-qdim, probe-results/autocad/ms-windows/
 20261222T085431Z): stations 0/10/25 give Continuous 10+15, Baseline 10+25 (stacked
 DIMDLI apart), Ordinate 0/10/25, and two circles r5/r3 give Radius 5+3, Diameter 10+6.
-The Staggered mode is deferred: the same probe made only a single dimension for it (its
-nesting is not the simple station chain), so it needs a dedicated characterisation. The
-datumPoint / Edit / seTtings options and the interactive pick loop are deferred to the
-cadgui layer; those tokens consume a position and build nothing. Only axis-aligned runs
-are exercised -- a diagonal run would need aligned dimensions (SPEC-UNCERTAIN)."
+The Staggered mode is deferred as interactive-only, proven on BOTH references
+(probe-qdim characterisation cases): AutoCAD 2022 truncates it headless (2/3 stations ->
+1 dim, 4/5 stations -> 2 dims, station count ignored past 4), and BricsCAD V26 makes no
+dimension at all for the station-chaining modes via the command-line token flow -- its
+QDIM needs interactive geometry picking. So Staggered belongs to the cadgui pick loop
+with the interactive DIM command. The datumPoint / Edit / seTtings options and the pick
+loop are likewise deferred to the cadgui layer; those tokens consume a position and
+build nothing. Only axis-aligned runs are exercised -- a diagonal run would need aligned
+dimensions (SPEC-UNCERTAIN)."
   (let ((ents '()))
     ;; selection set: picks until an empty / absent token
     (loop

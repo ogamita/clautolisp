@@ -95,6 +95,34 @@
     (vl-catch-all-apply (function (lambda () (entdel before))) '()))
   row)
 
+;; author a chain of collinear horizontal LINEs through the x coordinates XS (at y=0),
+;; select them all, run (command "_.QDIM" <lines> "" . TAIL), report the created
+;; dimensions + LASTPROMPT, then erase everything. Lets a probe vary the station count
+;; (characterising QDIM Staggered, whose nesting depends on how many stations there are).
+(defun qd--author-chain (xs tail / before ents prev x e tmp row args)
+  (command)
+  (setq before (entlast) ents '() prev (car xs))
+  (foreach x (cdr xs)
+    (vl-catch-all-apply (function (lambda ()
+      (command "_.LINE" (strcat (rtos prev 2 6) ",0") (strcat (rtos x 2 6) ",0") ""))) '())
+    (setq e (entlast))
+    (if (and e (not (eq e before)) (not (member e ents))) (setq ents (cons e ents)))
+    (setq prev x))
+  (setq ents (reverse ents))
+  (if ents
+    (progn
+      (setq args (append ents (list "") tail))
+      (vl-catch-all-apply (function (lambda () (apply 'command (cons "_.QDIM" args)))) '())
+      (command)
+      (setq row (strcat "nlines=" (itoa (length ents)) " "
+                        (qd--new-dims before) " LASTPROMPT=\"" (getvar "LASTPROMPT") "\"")))
+    (setq row "(no-lines)"))
+  (if before (setq tmp (entnext before)) (setq tmp (entnext)))
+  (while tmp
+    (setq e tmp tmp (entnext tmp))
+    (vl-catch-all-apply (function (lambda () (entdel e))) '()))
+  row)
+
 (defun cad-probe-run-qdim-probes (/ dzin)
   (setq dzin (getvar "DIMZIN"))
   (vl-catch-all-apply (function (lambda () (setvar "DIMZIN" 0))) '())
@@ -117,6 +145,20 @@
     (function (lambda () (qd--author-circles (list 'C1 'C2 "" "_Radius" "10,10")))))
   (cad-probe-capture "qdim" "QDIM _Diameter (2 circles)"
     (function (lambda () (qd--author-circles (list 'C1 'C2 "" "_Diameter" "10,10")))))
+
+  ;; Staggered characterisation: vary the station count (2 / 3 / 4 / 5) to learn the
+  ;; nesting pattern -- the 3-station run (20261222T085431Z) made only ONE dimension, so
+  ;; the arrangement is not the simple chain. Continuous at 4 stations is the reference.
+  (cad-probe-capture "qdim" "QDIM _Staggered 2 stations (0,10)"
+    (function (lambda () (qd--author-chain '(0 10) '("_Staggered" "0,5")))))
+  (cad-probe-capture "qdim" "QDIM _Staggered 3 stations (0,10,25)"
+    (function (lambda () (qd--author-chain '(0 10 25) '("_Staggered" "0,5")))))
+  (cad-probe-capture "qdim" "QDIM _Staggered 4 stations (0,10,25,40)"
+    (function (lambda () (qd--author-chain '(0 10 25 40) '("_Staggered" "0,5")))))
+  (cad-probe-capture "qdim" "QDIM _Staggered 5 stations (0,10,25,40,60)"
+    (function (lambda () (qd--author-chain '(0 10 25 40 60) '("_Staggered" "0,5")))))
+  (cad-probe-capture "qdim" "QDIM Continuous 4 stations (0,10,25,40) reference"
+    (function (lambda () (qd--author-chain '(0 10 25 40) '("0,5")))))
 
   (vl-catch-all-apply (function (lambda () (setvar "DIMZIN" dzin))) '())
   (princ))

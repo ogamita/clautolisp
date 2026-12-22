@@ -1,0 +1,9 @@
+{
+  "product": "bricscad",
+  "platform": "macos",
+  "timestamp_utc": "20261222T095416Z",
+  "status": "completed",
+  "exit_code": 76,
+  "runner_template": "\"/opt/local/bin/alfe\" --no-init --bricscad --mode batch --timeout 180 -l __PROBE_FILE__",
+  "result_file": "probe-results/bricscad/macos/20261222T095416Z/results.sexp"
+}

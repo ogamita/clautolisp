@@ -353,11 +353,31 @@ modes Continuous / Baseline / Ordinate / Radius / Diameter). What is left all de
 the cadgui pick loop, GUI-vendor access that accoreconsole does not provide, or a CAD
 host being reachable again:
 
-- *QDIM Staggered* -- the AutoCAD 2022 probe (20261222T085431Z) made only ONE dimension
-  for Staggered over three stations, so its nesting is not the simple station chain and
-  was NOT implemented (a mode keyword of Staggered currently consumes a position and
-  builds nothing). It needs its own characterisation probe (2 / 3 / 4+ stations) before
-  implementation. The probe-qdim _Staggered case is staged for that.
+- *QDIM Staggered -- proven interactive-only on BOTH vendors, so it stays deferred to
+  the cadgui pick loop (not a headless gap).* The probe-qdim _Staggered characterisation
+  cases (2 / 3 / 4 / 5 stations, with the selected-line count verified) were run on both
+  references:
+  - AutoCAD 2022 (accoreconsole, probe-results/autocad/ms-windows/20261222T095212Z):
+    truncated and inconsistent -- 2 stations -> 1 dim, 3 stations -> 1 dim, 4 stations ->
+    2 dims (inner 10->25 at y=5, outer 0->40 at y=8.75), 5 stations -> IDENTICAL to 4
+    (station 60 absent though nlines=4). The staggered arrangement is computed with a
+    display context accoreconsole does not provide.
+  - BricsCAD V26 (alfe GUI, probe-results/bricscad/macos/20261222T095416Z): produced
+    ZERO dimensions for the station-chaining modes (Continuous / Baseline / Staggered)
+    via the command-line token flow -- its QDIM needs interactive geometry picking; only
+    the per-object modes (Radius / Diameter) completed. (BricsCAD's QDIM option list also
+    differs: Superposee = Staggered, plus Point / Editer / PArametres / CLassique /
+    NIveau de detail; the English "_Staggered" etc. tokens still select, being the
+    canonical option keywords.)
+  So Staggered cannot be characterised non-interactively on either reference; it belongs
+  to the cadgui pick loop with the interactive DIM command. A Staggered mode keyword
+  currently consumes a position and builds nothing.
+
+- *Cross-vendor confirmation (bonus).* The same BricsCAD V26 run independently confirmed
+  QDIM Radius (2 dims, R 5 and 3) and Diameter (2 dims, 2R 10 and 6), matching AutoCAD
+  2022 and cador. Continuous / Baseline / Ordinate stay AutoCAD-confirmed (the normative
+  template); BricsCAD simply is not scriptable for the chaining modes, which is a
+  BricsCAD interaction limitation, not a contradiction.
 
 - The *DIM* general interactive dimensioning command and QDIM's *interactive* bits --
   the datumPoint / Edit / seTtings options and the on-screen selection pick loop -- are
