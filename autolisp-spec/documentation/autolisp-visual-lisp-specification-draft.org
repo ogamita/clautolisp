@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.23
+#+VERSION: 0.14.24
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.23*.
+The current document version is *0.14.24*.
 
 Any modification of this document must increment its version number.
 
@@ -19317,6 +19317,19 @@ AutoCAD and BricsCAD. AutoCAD all; BricsCAD V20+.
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/view/ACD/2026/ENU/?guid=GUID-703858E3-9038-406A-B499-90A0C05BECBF
 - BricsCAD: https://help.bricsys.com/en-us/document/system-variable-reference/c/cecolor-system-variable
+
+*** clautolisp
+clautolisp implementation deviation -- not part of the normative
+specification above. Since clautolisp 2.5.213, ~getvar~ and ~setvar~
+present the documented string surface over an integer AutoCAD Color
+Index storage (the value the DXF header carries under group 62):
+~getvar~ returns "BYLAYER" for ACI 256, "BYBLOCK" for 0 and the decimal
+string for 1..255; ~setvar~ accepts those same strings (and, leniently,
+an integer). This is the vendor-agreed behaviour. *Not yet modelled*: a
+truecolor ~"RGB:r,g,b"~ string, and colour-book / colour-name strings,
+which the ACI-only storage cannot hold -- ~setvar~ refuses them for now
+(deferred-cador-colour-sysvar-string-surface). The same model applies to
+INTERFERECOLOR.
 
 #+LATEX: \newpage
 

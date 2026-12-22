@@ -206,28 +206,29 @@
     (is (eql 200 (host-getvar mock "MAXSORT")))
     (is (eql 1000 (host-getvar plain "MAXSORT")))))
 
-(test bricscad-overlay-survives-an-uncoercible-colour-default-on-a-seeded-host
-  ;; Regression: the --dialect bricscad hosted engine hung at "never
-  ;; reached READY" (the alfe protocol-* tests). On a SEEDED product host
-  ;; (:seed-drawing-p t, as cador / cadtui / cadgui open), the startup
-  ;; template header carries INTERFERECOLOR through DXF group 70 as an
-  ;; :INTEGER cell, while the catalogue types it :STRING. The shipped
-  ;; BricsCAD factory default INTERFERECOLOR = "BYLAYER" cannot coerce
-  ;; into that integer cell; the overlay must SKIP that one row, not
-  ;; raise -- an uncaught INVALID-SYSVAR-VALUE aborted the whole host
-  ;; init, so the engine never reached its protocol server loop. (A bare
-  ;; make-cador, as the other overlay tests use, never caught this: its
-  ;; INTERFERECOLOR cell comes from the catalogue as :STRING and accepts
-  ;; "BYLAYER" fine; only the seeded header is mistyped.) The deeper
-  ;; colour-sysvar string surface is deferred
-  ;; (deferred-cador-colour-sysvar-string-surface.issue).
+(test bricscad-overlay-applies-the-colour-default-on-a-seeded-host
+  ;; Regression + resolution. The --dialect bricscad hosted engine once hung
+  ;; at "never reached READY" (the alfe protocol-* tests). On a SEEDED product
+  ;; host (:seed-drawing-p t, as cador / cadtui / cadgui open), the startup
+  ;; template header carried INTERFERECOLOR through DXF group 62 as an
+  ;; :INTEGER cell, while the catalogue types it :STRING, so the shipped
+  ;; BricsCAD factory default INTERFERECOLOR = "BYLAYER" could not coerce and
+  ;; the overlay (made per-row resilient) SKIPPED it. Since the colour-sysvar
+  ;; string surface landed (deferred-cador-colour-sysvar-string-surface), the
+  ;; seeded cell now carries the :COLOUR surface (integer ACI storage, colour
+  ;; string surface), so "BYLAYER" coerces and the default APPLIES.
   (let ((seeded (make-cador :seed-drawing-p t)))
-    ;; Precondition: the seeded cell is the mistyped :integer one.
-    (is (eq :integer (sysvar-cell-kind (cador-sysvar seeded "INTERFERECOLOR"))))
-    ;; The overlay must complete and return the host; no error escapes.
+    ;; The seeded cell now carries the colour surface kind, not the mistyped
+    ;; :integer one.
+    (is (eq :colour (sysvar-cell-kind (cador-sysvar seeded "INTERFERECOLOR"))))
+    ;; The overlay completes and returns the host; no error escapes.
     (is (eq seeded (clautolisp.cador:apply-bricscad-dialect-sysvars seeded)))
-    ;; The uncoercible colour row was skipped, not applied.
-    (is (eql 1 (sysvar-cell-value (cador-sysvar seeded "INTERFERECOLOR"))))
+    ;; The colour default is now applied: stored as the BYLAYER ACI (256),
+    ;; presented as the "BYLAYER" string surface.
+    (is (eql 256 (sysvar-cell-value (cador-sysvar seeded "INTERFERECOLOR"))))
+    (is (cl:equal "BYLAYER"
+                  (clautolisp.autolisp-runtime:autolisp-string-value
+                   (host-getvar seeded "INTERFERECOLOR"))))
     ;; The overlay still applied its other (coercible) defaults on the
     ;; seeded host: PICKBOX is BricsCAD's 4, not AutoCAD's 3.
     (is (eql 4 (host-getvar seeded "PICKBOX")))))
@@ -466,3 +467,73 @@ fresh session. Returns (RESULT ERRNO-AFTER WARNING-TEXT)."
             (length windows) windows)
     ;; The later (full-ms) windows should fit many cached reads.
     (is (> (apply #'max windows) 100))))
+
+;;; --- Colour / char sysvar string surface -------------------------
+;;; deferred-cador-colour-sysvar-string-surface: on a seeded product host
+;;; the colour sysvars (CECOLOR, INTERFERECOLOR) and the char sysvar
+;;; DIMDSEP present / parse the vendor STRING surface while keeping the
+;;; integer STORAGE the DXF header / writer use (groups 62 / 70).
+
+(defun %sv-str (v)
+  (if (typep v 'clautolisp.autolisp-runtime:autolisp-string)
+      (clautolisp.autolisp-runtime:autolisp-string-value v)
+      v))
+
+(defun %al (s) (clautolisp.autolisp-runtime:make-autolisp-string s))
+
+(test colour-sysvars-have-the-colour-surface-on-a-seeded-host
+  (let ((seeded (make-cador :seed-drawing-p t)))
+    (is (eq :colour (sysvar-cell-kind (cador-sysvar seeded "CECOLOR"))))
+    (is (eq :colour (sysvar-cell-kind (cador-sysvar seeded "INTERFERECOLOR"))))
+    ;; getvar returns the colour string surface: 256 -> "BYLAYER", 1 -> "1"
+    (is (cl:equal "BYLAYER" (%sv-str (host-getvar seeded "CECOLOR"))))
+    (is (cl:equal "1" (%sv-str (host-getvar seeded "INTERFERECOLOR"))))
+    ;; storage stays the integer ACI the DXF writer needs (group 62)
+    (is (cl:integerp (sysvar-cell-value (cador-sysvar seeded "CECOLOR"))))
+    (is (eql 256 (sysvar-cell-value (cador-sysvar seeded "CECOLOR"))))))
+
+(test setvar-colour-sysvar-accepts-name-and-number-strings
+  (let ((mock (make-cador :seed-drawing-p t)))
+    ;; (setvar "CECOLOR" "BYLAYER") -- valid on both vendors, used to fail
+    (host-setvar mock "CECOLOR" (%al "BYLAYER"))
+    (is (cl:equal "BYLAYER" (%sv-str (host-getvar mock "CECOLOR"))))
+    (is (eql 256 (sysvar-cell-value (cador-sysvar mock "CECOLOR"))))
+    (host-setvar mock "CECOLOR" (%al "BYBLOCK"))
+    (is (cl:equal "BYBLOCK" (%sv-str (host-getvar mock "CECOLOR"))))
+    (is (eql 0 (sysvar-cell-value (cador-sysvar mock "CECOLOR"))))
+    (host-setvar mock "CECOLOR" (%al "3"))
+    (is (cl:equal "3" (%sv-str (host-getvar mock "CECOLOR"))))
+    (is (eql 3 (sysvar-cell-value (cador-sysvar mock "CECOLOR"))))
+    ;; an out-of-range / unparseable colour is refused
+    (is (cl:null
+         (nth-value 0
+           (ignore-errors (host-setvar mock "CECOLOR" (%al "999"))))))))
+
+(test dimdsep-has-the-char-code-surface-on-a-seeded-host
+  (let ((mock (make-cador :seed-drawing-p t)))
+    (is (eq :char-code (sysvar-cell-kind (cador-sysvar mock "DIMDSEP"))))
+    ;; getvar is the one-character string; storage is its ASCII code
+    (is (eql 1 (cl:length (%sv-str (host-getvar mock "DIMDSEP")))))
+    (is (cl:integerp (sysvar-cell-value (cador-sysvar mock "DIMDSEP"))))
+    ;; setvar takes a one-character string and stores its code
+    (host-setvar mock "DIMDSEP" (%al ","))
+    (is (cl:equal "," (%sv-str (host-getvar mock "DIMDSEP"))))
+    (is (eql (cl:char-code #\,) (sysvar-cell-value (cador-sysvar mock "DIMDSEP"))))))
+
+(test numeric-sysvar-mismatches-adopt-the-catalogue-kind
+  (let ((seeded (make-cador :seed-drawing-p t)))
+    ;; the harmless :SHORT / :REAL vs :INTEGER mismatches are reconciled so
+    ;; the surface no longer lies about their type
+    (is (eq :short (sysvar-cell-kind (cador-sysvar seeded "SPLINETYPE"))))
+    (is (eq :short (sysvar-cell-kind (cador-sysvar seeded "SURFTAB2"))))
+    (is (eq :short (sysvar-cell-kind (cador-sysvar seeded "CMLJUST"))))
+    (is (eq :short (sysvar-cell-kind (cador-sysvar seeded "USERI1"))))
+    (is (eq :integer (sysvar-cell-kind (cador-sysvar seeded "3DDWFPREC"))))))
+
+(test colour-surface-is-consistent-on-a-bare-host
+  ;; a non-seeded host sources CECOLOR from the catalogue; it still gets the
+  ;; colour surface, so getvar is "BYLAYER" and storage is the ACI integer
+  (let ((bare (make-cador :seed-drawing-p nil)))
+    (is (eq :colour (sysvar-cell-kind (cador-sysvar bare "CECOLOR"))))
+    (is (cl:equal "BYLAYER" (%sv-str (host-getvar bare "CECOLOR"))))
+    (is (eql 256 (sysvar-cell-value (cador-sysvar bare "CECOLOR"))))))

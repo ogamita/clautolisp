@@ -79,7 +79,66 @@
          :invalid-sysvar-value
          "Sysvar ~A expects a 2-D or 3-D point list, got ~S."
          cell-name value))))
+    ;; Surface/storage split (deferred-cador-colour-sysvar-string-surface):
+    ;; the colour sysvars (CECOLOR, INTERFERECOLOR) and the char sysvar
+    ;; DIMDSEP are documented :STRING on the getvar/setvar surface but stored
+    ;; as the integer the DXF header carries (an ACI under group 62, an ASCII
+    ;; code under group 70). These kinds parse the vendor string surface on
+    ;; setvar and keep the integer storage.
+    ((:colour)    (%coerce-colour-sysvar-value value cell-name))
+    ((:char-code) (%coerce-char-code-sysvar-value value cell-name))
     (t value)))
+
+(defun %colour-aci-in-range (n name value)
+  "N, when it is a valid AutoCAD Color Index (0 BYBLOCK .. 256 BYLAYER);
+otherwise :invalid-sysvar-value."
+  (if (and (integerp n) (<= 0 n 256))
+      n
+      (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+       :invalid-sysvar-value
+       "Sysvar ~A expects a colour (0..256, \"BYLAYER\" or \"BYBLOCK\"), got ~S."
+       name value)))
+
+(defun %parse-colour-string (s name value)
+  "Parse a colour-sysvar string surface to its stored ACI integer:
+\"BYLAYER\" -> 256, \"BYBLOCK\" -> 0, and a decimal \"0\"..\"256\" to itself."
+  (let ((trimmed (string-trim '(#\Space #\Tab) s)))
+    (cond
+      ((string-equal trimmed "BYLAYER") 256)
+      ((string-equal trimmed "BYBLOCK") 0)
+      ;; SPEC-UNCERTAIN: a truecolor "RGB:r,g,b" string, and colour-book /
+      ;; colour-name strings ("red"), are a documented setvar surface this
+      ;; ACI-only storage cannot hold; they are refused for now rather than
+      ;; silently mapped (deferred-cador-colour-sysvar-string-surface).
+      (t (let ((n (ignore-errors (parse-integer trimmed))))
+           (%colour-aci-in-range n name value))))))
+
+(defun %coerce-colour-sysvar-value (value name)
+  "Coerce a colour-sysvar VALUE to its stored ACI integer. Accepts the
+vendor string surface (\"BYLAYER\" / \"BYBLOCK\" / a decimal) and, leniently,
+an integer in range."
+  (let ((s (cador-string-of value)))
+    (cond
+      (s (%parse-colour-string s name value))
+      ((integerp value) (%colour-aci-in-range value name value))
+      ((numberp value)  (%colour-aci-in-range (truncate value) name value))
+      (t (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+          :invalid-sysvar-value
+          "Sysvar ~A expects a colour (0..256, \"BYLAYER\" or \"BYBLOCK\"), got ~S."
+          name value)))))
+
+(defun %coerce-char-code-sysvar-value (value name)
+  "Coerce a char-code sysvar VALUE (DIMDSEP) to its stored ASCII code: a
+one-character string to its CHAR-CODE, an integer to itself."
+  (let ((s (cador-string-of value)))
+    (cond
+      ((and s (= (length s) 1)) (char-code (char s 0)))
+      ((integerp value) value)
+      ((numberp value)  (truncate value))
+      (t (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+          :invalid-sysvar-value
+          "Sysvar ~A expects a one-character string, got ~S."
+          name value)))))
 
 ;;; --- SETVAR validation, as the products measure it ------------------
 ;;;
@@ -240,6 +299,14 @@ leaving the product's ERRNO (see the table above)."
                  (subseq point 0 2)
                  (%setvar-refuse 0 name value))
              point)))
+      ;; The surface/storage split kinds parse their vendor string surface to
+      ;; the integer the cell stores (ACI under group 62 / ASCII code under
+      ;; group 70), so SETVAR keeps the integer storage the DXF writer needs.
+      ;; SPEC-UNCERTAIN: the ERRNO a vendor leaves when it refuses a bad
+      ;; colour / char string is not measured; coercion signals the generic
+      ;; :invalid-sysvar-value (deferred-cador-colour-sysvar-string-surface).
+      ((:colour)    (%coerce-colour-sysvar-value value name))
+      ((:char-code) (%coerce-char-code-sysvar-value value name))
       (t value))))
 
 (defun present-sysvar-value (kind raw)
@@ -248,7 +315,82 @@ autolisp-string wrapper, others are returned as-is."
   (case kind
     ((:string)
      (clautolisp.autolisp-runtime:make-autolisp-string raw))
+    ((:colour)
+     (clautolisp.autolisp-runtime:make-autolisp-string (%colour-aci->string raw)))
+    ((:char-code)
+     (clautolisp.autolisp-runtime:make-autolisp-string (%char-code->surface-string raw)))
     (t raw)))
+
+(defun %colour-aci->string (raw)
+  "The colour-sysvar getvar surface string of a stored ACI integer:
+256 -> \"BYLAYER\", 0 -> \"BYBLOCK\", 1..255 -> the decimal string."
+  (cond
+    ((eql raw 256) "BYLAYER")
+    ((eql raw 0) "BYBLOCK")
+    ((integerp raw) (format nil "~D" raw))
+    ((stringp raw) raw)
+    (t (format nil "~A" raw))))
+
+(defun %char-code->surface-string (raw)
+  "The char-code sysvar (DIMDSEP) getvar surface: the one-character string
+of a stored ASCII code."
+  (cond
+    ((and (integerp raw) (<= 0 raw char-code-limit)) (string (code-char raw)))
+    ((stringp raw) raw)
+    (t (format nil "~A" raw))))
+
+;;; --- Surface-kind reconciliation ----------------------------------
+;;;
+;;; deferred-cador-colour-sysvar-string-surface. On a seeded product host
+;;; (make-cador :seed-drawing-p t) the DXF template header seeds a handful
+;;; of sysvar cells with a :KIND taken from their DXF storage group code --
+;;; e.g. CECOLOR / INTERFERECOLOR through group 62, DIMDSEP through group 70,
+;;; all integers -- while the generated catalogue (the vendor-documented
+;;; getvar/setvar surface) types them :STRING. populate-default-sysvars fills
+;;; gaps only, so the catalogue surface kind never reaches those cells. This
+;;; pass runs after seeding + population and brings each cell's :KIND to its
+;;; surface type: the colour sysvars gain the :COLOUR surface and DIMDSEP the
+;;; :CHAR-CODE surface (both keep the integer STORAGE the DXF writer uses),
+;;; and the purely numeric mismatches (3DDWFPREC, CMLJUST, SPLINETYPE,
+;;; SURFTAB2, USERI1..5) adopt the catalogue kind.
+
+(defparameter *colour-surface-sysvars* '("CECOLOR" "INTERFERECOLOR")
+  "Sysvars whose getvar/setvar surface is a colour string (name or number)
+but whose storage is the ACI integer the DXF header carries under group 62.")
+
+(defparameter *char-code-surface-sysvars* '("DIMDSEP")
+  "Sysvars whose surface is a one-character string but whose storage is the
+ASCII code the DXF header carries under group 70.")
+
+(defun %retype-sysvar-cell (table name kind)
+  "Set the KIND of the sysvar cell NAME in TABLE and coerce its stored value
+into that kind's storage; leave the value untouched when it cannot coerce
+(best effort, as the dialect overlay does)."
+  (let ((cell (gethash name table)))
+    (when cell
+      (let ((coerced (ignore-errors
+                      (coerce-sysvar-value kind (sysvar-cell-value cell) name))))
+        (setf (sysvar-cell-kind cell) kind)
+        (when coerced (setf (sysvar-cell-value cell) coerced))))))
+
+(defun reconcile-sysvar-surface-kinds (host)
+  "Bring each sysvar cell's :KIND to the surface type the vendors document,
+where the DXF template header left it the storage group's integer. Called at
+the end of POPULATE-DEFAULT-SYSVARS, so it runs after both the startup
+drawing's header seeding and the catalogue gap-fill."
+  (let ((table (cador-sysvars host)))
+    (dolist (name *colour-surface-sysvars*)
+      (%retype-sysvar-cell table name :colour))
+    (dolist (name *char-code-surface-sysvars*)
+      (%retype-sysvar-cell table name :char-code))
+    (dolist (spec *full-sysvar-catalogue*)
+      (let ((name (first spec))
+            (kind (second spec)))
+        (unless (or (member name *colour-surface-sysvars* :test #'string=)
+                    (member name *char-code-surface-sysvars* :test #'string=))
+          (let ((cell (gethash name table)))
+            (when (and cell (not (eq (sysvar-cell-kind cell) kind)))
+              (%retype-sysvar-cell table name kind))))))))
 
 ;;; --- ERRNO bridge -------------------------------------------------
 ;;;

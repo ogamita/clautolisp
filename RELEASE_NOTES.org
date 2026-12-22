@@ -4029,6 +4029,17 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.213: colour / char system variables present their string surface
+=(getvar "CECOLOR")= and =(getvar "INTERFERECOLOR")= now return the documented
+colour string ("BYLAYER", "BYBLOCK" or a number) and =(setvar "CECOLOR" "BYLAYER")=
+-- valid on AutoCAD and BricsCAD -- now works, instead of returning / rejecting an
+integer; =(getvar "DIMDSEP")= returns the one-character separator string. The
+integer storage the DXF header uses (ACI under group 62, ASCII code under group 70)
+is kept underneath. A handful of numeric system variables (3DDWFPREC, CMLJUST,
+SPLINETYPE, SURFTAB2, USERI1..5) also stop reporting the wrong type. Not yet
+modelled: a truecolor "RGB:r,g,b" string on setvar
+(deferred-cador-colour-sysvar-string-surface).
+
 * clautolisp 2.5.212: ENTMAKE / ENTMAKEX create symbol-table records
 =entmake= (and =entmakex=) now create a row in a symbol table from AutoLISP: a
 =(0 . "LAYER")= definition -- or LTYPE, STYLE, VIEW, UCS, VPORT, DIMSTYLE --

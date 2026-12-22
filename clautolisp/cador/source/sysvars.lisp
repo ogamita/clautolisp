@@ -557,6 +557,12 @@ with HOST-DERIVED-P defaulting to NIL for the :SEED list."
         (dolist (name '("TDCREATE" "TDUPDATE"))
           (let ((cell (gethash name table)))
             (when cell (setf (sysvar-cell-value cell) now))))))
+    ;; Surface/storage split: bring the colour / char sysvars (and the
+    ;; purely numeric mismatches) to their catalogue surface kind, now that
+    ;; both the template header and the catalogue gap-fill have run
+    ;; (deferred-cador-colour-sysvar-string-surface). Called by symbol: it
+    ;; lives in sysvar-api.lisp, loaded after this file.
+    (funcall 'reconcile-sysvar-surface-kinds host)
     ;; The clautolisp extension sysvars sit on top of either catalogue.
     (install-clautolisp-extension-sysvars host)))
 

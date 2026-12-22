@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-cador-colour-sysvar-string-surface — colour / char sysvars seeded as :INTEGER keep an integer getvar surface instead of the catalogue :STRING
-#+STATUS: DEFERRED
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: bug
 #+DEPENDS:
@@ -109,3 +109,56 @@ lightest to heaviest:
   (catalogue); =:seed-drawing-p t= gives :INTEGER 1 (template header).
 - 12-row mismatch table above, measured from the loaded
   =*full-sysvar-catalogue*= against a seeded host.
+
+* Resolved 2026-12-22 (clautolisp 2.5.213)
+
+DONE, via option 2 (the surface/storage split the issue calls "the right
+model"). Two new sysvar-cell :kinds in =sysvar-api.lisp=:
+
+- =:colour= -- stores the ACI integer (the DXF group-62 value) and
+  presents / parses the vendor colour-string surface: =getvar= returns
+  "BYLAYER" (256), "BYBLOCK" (0) or the decimal "1".."255"; =setvar=
+  accepts those strings (and, leniently, an integer). CECOLOR,
+  INTERFERECOLOR (=*colour-surface-sysvars*=).
+- =:char-code= -- stores the ASCII code (the DXF group-70 value) and
+  presents / parses the one-character string. DIMDSEP
+  (=*char-code-surface-sysvars*=).
+
+Both =coerce-sysvar-value= and =validate-setvar-value= (the two setvar
+paths) and =present-sysvar-value= (getvar) learned the new kinds, so the
+integer STORAGE the DXF writer needs is kept while the string SURFACE the
+vendors document is what =getvar= / =setvar= see.
+
+A new post-seeding pass =reconcile-sysvar-surface-kinds= (called at the
+end of =populate-default-sysvars=, after the startup drawing's header
+seeding and the catalogue gap-fill) brings every cell's :kind to its
+surface type: the colour / char cells to :colour / :char-code, and the
+purely numeric mismatches (3DDWFPREC :integer, CMLJUST / SPLINETYPE /
+SURFTAB2 / USERI1..5 :short) to the catalogue kind. So the surface no
+longer lies about any of the 12 measured mismatches, on seeded and bare
+hosts alike.
+
+Impact resolved: =(setvar "INTERFERECOLOR" "BYLAYER")= now works (was
+=:invalid-sysvar-value=); the =--dialect bricscad= overlay now APPLIES
+that factory default (was skipped by the 2.5.151 per-row mitigation,
+which stays as a guard); =(getvar "CECOLOR")= returns "BYLAYER".
+
+Still deferred (narrow, SPEC-UNCERTAIN marker in =sysvar-api.lisp=): a
+truecolor =RGB:r,g,b= string and colour-book / colour-name strings on
+=setvar=, which ACI-only storage cannot hold -- refused for now rather
+than silently mapped. A richer colour value (truecolor storage) would
+lift that.
+
+Tests: cador =sysvar-catalogue-tests.lisp= -- the former bug-precondition
+test became =bricscad-overlay-applies-the-colour-default-on-a-seeded-host=
+(the default now applies), plus five new tests
+(colour-sysvars-have-the-colour-surface-on-a-seeded-host,
+setvar-colour-sysvar-accepts-name-and-number-strings,
+dimdsep-has-the-char-code-surface-on-a-seeded-host,
+numeric-sysvar-mismatches-adopt-the-catalogue-kind,
+colour-surface-is-consistent-on-a-bare-host). cador suite green (116109
+checks, 0 failures); drawing suite green (660, 0).
+
+Docs: autolisp-spec CECOLOR clautolisp note (doc version 0.14.24);
+RELEASE_NOTES.org 2.5.213; the bricscad-overrides comment updated. Both
+version stamps bumped to 2.5.213.

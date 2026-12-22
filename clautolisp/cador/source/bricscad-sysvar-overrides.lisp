@@ -386,15 +386,16 @@ cador only; no-ops on hosts without a sysvar table. Returns HOST."
              ;; and the host init with it, so the engine never reaches its
              ;; protocol server loop -- every `--dialect bricscad'
              ;; hosted-engine request then hangs at "never reached READY".
-             ;; This bites the string-colour sysvars INTERFERECOLOR and
-             ;; CECOLOR and the char sysvar DIMDSEP: the AutoCAD-2026
-             ;; catalogue types them :STRING, but the seeded template header
-             ;; carries them through DXF group 70 as integers, so the live
-             ;; cell is :INTEGER and BricsCAD's "BYLAYER" default will not
-             ;; coerce. Applying the BricsCAD factory value for those waits
-             ;; on the colour-sysvar string surface
-             ;; (deferred-cador-colour-sysvar-string-surface.issue); the
-             ;; engine must start regardless.
+             ;; This once bit the string-colour sysvars INTERFERECOLOR and
+             ;; CECOLOR and the char sysvar DIMDSEP: the seeded template
+             ;; header carried them as integers (DXF groups 62 / 70) while the
+             ;; catalogue types them :STRING, so BricsCAD's "BYLAYER" default
+             ;; would not coerce. Since clautolisp 2.5.213 those cells carry
+             ;; the :COLOUR / :CHAR-CODE surface (integer storage, string
+             ;; surface -- deferred-cador-colour-sysvar-string-surface), so
+             ;; "BYLAYER" now coerces and the default APPLIES. The per-row
+             ;; resilience stays as a guard for any other uncoercible default:
+             ;; the engine must start regardless.
              (handler-case
                  (clautolisp.autolisp-host:host-set-derived-sysvar
                   host name value)
