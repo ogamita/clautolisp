@@ -21,13 +21,14 @@ each property has a getter and a setter, `dcl-Control-GetText`,
 `dcl-Control-SetText`. The `dcl_List_*` and `dcl_Tree_*` names below were a
 guess; see opendcl-runtime-core.issue for the source.
 
-State (2026-12-22, clautolisp 2.6.53)
+State (2026-12-22, clautolisp 2.6.54)
 -------------------------------------
 
 Shown by `clautolisp-gui-qt`: label, text button, text box, check box, option
 button, frame, tab strip, combo box, list box, image combo box, graphic button,
 picture box, splitter, rectangle, list view, grid, tree, slider,
-scroll bar, spin button, angle slider, progress bar, hyperlink, calendar, option list.
+scroll bar, spin button, angle slider, progress bar, hyperlink, calendar, option list,
+slide view, hatch.
 The others are a box with the name of their type.
 
 What remains
@@ -37,7 +38,7 @@ The controls, by how often the 189 upstream sample projects use them:
 
 | control          | uses | functions (class)   |
 |------------------+------+---------------------|
-| hatch, block view, slide view, html, dwg preview, dwg list, block list, animation | 7 to 35 each | mostly their own |
+| block view, html, dwg preview, dwg list, block list, animation | 7 to 35 each | mostly their own |
 
 Combo boxes and list boxes are done (2.6.44, `source/list-controls.lisp` and
 `opendcl_lists.cpp`), those that show things of the CAD too (2.6.45,
@@ -100,6 +101,12 @@ entering and leaving a form are done (2.6.53, `source/projects.lisp`). Left:
 `dcl-Project-SaveAs` and `-SetPicture`, `-Dump`, the export of icons. `dcl-Project-Export` gives the project
 as it was loaded, where OpenDCL writes the present values of the properties, the new key
 and the new password: this needs a writer of `.odcl` files.
+
+Slide views and hatch patterns are done (2.6.54, `source/slides.lisp`,
+`source/hatch.lisp`, `opendcl_views.cpp`, `slide.cpp`, which also draws the slides of
+DCL). Left: slides of level 1 (before release 9). clautolisp has only the patterns
+measured for HATCH; the others come from the files .pat of the CAD. The code of
+`dcl-SlideView-SlideImage` gives X + WIDTH as the width: not imitated.
 
 For each control:
 

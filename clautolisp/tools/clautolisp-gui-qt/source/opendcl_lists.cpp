@@ -389,6 +389,10 @@ Sexp FormPane::call(long long cid, const QString& function,
         return callPictureBox(*control, function.section('-', 1).toLower(),
                               arguments);
     }
+    if (control && isCadView(control->spec.type)) {
+        return callCadView(*control, function.section('-', 1).toLower(),
+                           arguments);
+    }
     if (control && control->spec.type == "LIST-VIEW") {
         return callListView(*control, function.section('-', 1).toLower(),
                             arguments);

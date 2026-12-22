@@ -1,4 +1,5 @@
 #include "opendcl_pictures.hpp"
+#include "opendcl_views.hpp"
 #include "opendcl_form.hpp"
 
 #include <QMouseEvent>
@@ -474,8 +475,13 @@ QSize FormPane::automaticSize(const Control& control) const {
 
 void FormPane::draw(long long cid, const SexpList& drawings) {
     Control* control = find(cid);
+    if (auto* view = control ? dynamic_cast<SlideView*>(control->widget)
+                             : nullptr) {
+        for (const Sexp& drawing : drawings) view->draw(drawing);
+        return;
+    }
     auto* box = control ? dynamic_cast<PictureBox*>(control->widget) : nullptr;
-    if (!box) throw std::runtime_error("This is not a picture box.");
+    if (!box) throw std::runtime_error("Nothing can be drawn in this.");
     for (const Sexp& drawing : drawings) box->draw(drawing, pictures_);
 }
 
@@ -556,23 +562,30 @@ bool FormPane::keyHandled(Control& control, const QKeyEvent& what) {
                     Sexp::makeInt(what.count()), Sexp::makeInt(flags)});
 }
 
+SexpList FormPane::mouseArguments(const Control& control,
+                                  const QMouseEvent& event) {
+    QPoint at = event.position().toPoint() -
+                control.widget->contentsRect().topLeft();
+    return {Sexp::makeInt(buttonNumber(event.button())),
+            flagsOf(event.buttons(), event.modifiers()),
+            Sexp::makeInt(at.x()), Sexp::makeInt(at.y())};
+}
+
+bool FormPane::wheelHandled(Control& control, const QWheelEvent& event) {
+    // flags distance x y, which are those of the screen
+    QPoint at = event.globalPosition().toPoint();
+    return handled(control, "MouseWheel",
+                   {flagsOf(event.buttons(), event.modifiers()),
+                    Sexp::makeInt(event.angleDelta().y()),
+                    Sexp::makeInt(at.x()), Sexp::makeInt(at.y())});
+}
+
 bool FormPane::pictureBoxEvent(Control& control, QEvent* event) {
-    QPoint corner = control.widget->contentsRect().topLeft();
-    auto place = [&corner](QPointF position) {
-        QPoint point = position.toPoint() - corner;
-        return SexpList{Sexp::makeInt(point.x()), Sexp::makeInt(point.y())};
-    };
-    // button flags x y
-    auto mouse = [&place](const QMouseEvent& what) {
-        SexpList at = place(what.position());
-        return SexpList{Sexp::makeInt(buttonNumber(what.button())),
-                        flagsOf(what.buttons(), what.modifiers()), at[0], at[1]};
-    };
     switch (event->type()) {
         case QEvent::MouseButtonPress: {
             auto* what = static_cast<QMouseEvent*>(event);
             if (!buttonNumber(what->button())) return false;
-            bool taken = handled(control, "MouseDown", mouse(*what));
+            bool taken = handled(control, "MouseDown", mouseArguments(control, *what));
             // a handler of MouseDown leaves no click
             if (what->button() == Qt::LeftButton) control.pressed = !taken;
             return true;
@@ -582,7 +595,7 @@ bool FormPane::pictureBoxEvent(Control& control, QEvent* event) {
             if (!buttonNumber(what->button())) return false;
             bool pressed = what->button() == Qt::LeftButton &&
                            std::exchange(control.pressed, false);
-            if (handled(control, "MouseUp", mouse(*what))) return true;
+            if (handled(control, "MouseUp", mouseArguments(control, *what))) return true;
             if (what->button() == Qt::RightButton) {
                 userEvent(control, "RightClick");
             } else if (pressed && control.widget->rect().contains(
@@ -594,7 +607,7 @@ bool FormPane::pictureBoxEvent(Control& control, QEvent* event) {
         case QEvent::MouseButtonDblClick: {
             auto* what = static_cast<QMouseEvent*>(event);
             if (!buttonNumber(what->button())) return false;
-            if (handled(control, "MouseDblClick", mouse(*what))) return true;
+            if (handled(control, "MouseDblClick", mouseArguments(control, *what))) return true;
             if (what->button() == Qt::LeftButton) {
                 handled(control, "DblClicked") || handled(control, "Clicked");
             } else if (what->button() == Qt::RightButton) {
@@ -605,15 +618,8 @@ bool FormPane::pictureBoxEvent(Control& control, QEvent* event) {
         }
         case QEvent::Enter: userEvent(control, "MouseEntered"); return false;
         case QEvent::Leave: userEvent(control, "MouseMovedOff"); return false;
-        case QEvent::Wheel: {
-            // flags distance x y, which are those of the screen
-            auto* what = static_cast<QWheelEvent*>(event);
-            QPoint at = what->globalPosition().toPoint();
-            return handled(control, "MouseWheel",
-                           {flagsOf(what->buttons(), what->modifiers()),
-                            Sexp::makeInt(what->angleDelta().y()),
-                            Sexp::makeInt(at.x()), Sexp::makeInt(at.y())});
-        }
+        case QEvent::Wheel:
+            return wheelHandled(control, *static_cast<QWheelEvent*>(event));
         case QEvent::KeyPress:
         case QEvent::KeyRelease: {
             auto* what = static_cast<QKeyEvent*>(event);
@@ -633,7 +639,7 @@ bool FormPane::pictureBoxEvent(Control& control, QEvent* event) {
 
 void FormPane::mouseMoved(Control& control, const QMouseEvent& event) {
     QPoint at = event.position().toPoint();
-    if (control.spec.type == "PICTURE-BOX") {
+    if (control.spec.type == "PICTURE-BOX" || isCadView(control.spec.type)) {
         at -= control.widget->contentsRect().topLeft();
     }
     userEvent(control, "MouseMove",

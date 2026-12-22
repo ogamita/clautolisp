@@ -11347,13 +11347,33 @@ NIL when no dialog is active or it has no such tile."
     (dcl-runtime-image-vector x1i y1i x2i y2i ci)
     ci))
 
+(defun %slide-path (text)
+  "TEXT, a slide file or \"library(slide)\", with the path of the file when it is
+on the support path: the renderer may have another current directory. The default
+types are .sld and .slb."
+  (let* ((open (and (string/= text "")
+                    (char= #\) (char text (1- (length text))))
+                    (position #\( text :from-end t)))
+         (name (subseq text 0 open))
+         (file (and (string/= name "")
+                    (resolve-load-pathname
+                     (if (filename-extension-present-p name)
+                         name
+                         (concatenate 'string name (if open ".slb" ".sld")))))))
+    (cond (file (concatenate 'string (uiop:native-namestring (truename file))
+                             (if open (subseq text open) "")))
+          ;; a file whose own name ends so
+          (open (let ((file (resolve-load-pathname text)))
+                  (if file (uiop:native-namestring (truename file)) text)))
+          (t text))))
+
 (defun builtin-slide-image (x y width height path)
   (let ((xi (require-int32 x "SLIDE_IMAGE"))
         (yi (require-int32 y "SLIDE_IMAGE"))
         (wi (require-int32 width "SLIDE_IMAGE"))
         (hi (require-int32 height "SLIDE_IMAGE"))
         (p (autolisp-string-value (require-string path "SLIDE_IMAGE"))))
-    (dcl-runtime-image-slide xi yi wi hi p)
+    (dcl-runtime-image-slide xi yi wi hi (%slide-path p))
     nil))
 
 (defun builtin-start-list (key &optional (operation 3) (index 0))

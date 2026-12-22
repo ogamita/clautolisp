@@ -994,8 +994,8 @@ Realised scope:
   via the OK callback.
 
 Remaining out of scope (intentional):
-- ~slide_image~ renders a placeholder rectangle, not the actual
-  ~.sld~ file content. Slide-file decoding is a Phase 16 concern.
+- ~slide_image~ rendered a placeholder rectangle, not the actual
+  ~.sld~ file content, up to 2.6.53.
 - ~image_button~ widgets are built but click events aren't yet
   wired upstream — a follow-up event filter on the QLabel can
   emit ~(:action KEY "0" :reason-selected)~ on ~mousePressEvent~.

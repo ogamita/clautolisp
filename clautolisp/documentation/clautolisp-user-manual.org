@@ -2035,8 +2035,9 @@ changed.
 - Controls: labels, text buttons, text boxes, check boxes, option buttons, frames,
   tab strips, combo boxes (with images too), list boxes, list views, grids, trees,
   graphic buttons, picture boxes, splitters, rectangles, sliders, scroll bars, spin
-  buttons, angle sliders, progress bars, hyperlinks, calendars and option lists. *The others are drawn as a grey
-  box with the name of their type*, and do nothing. Windows metafiles are not shown.
+  buttons, angle sliders, progress bars, hyperlinks, calendars, option lists, slide
+  views and hatch patterns. *The others are drawn as a grey box with the name of their
+  type*, and do nothing. Windows metafiles are not shown.
 - Events: ~Clicked~, ~EditChanged~, ~MaxText~, ~ReturnPressed~, ~SetFocus~,
   ~KillFocus~, ~Changed~ (tab strip), ~SelChanged~, ~DropDown~ (combo box),
   ~DblClicked~ and ~RightClick~ (list box), ~SplitterMoved~, ~MouseMove~; ~KeyDown~
@@ -2046,7 +2047,8 @@ changed.
   the same and ~ButtonClicked~; for trees ~ItemExpanding~, ~ItemExpanded~,
   ~DeleteItem~, those of the labels, of the keys and of the clicks; ~Scroll~,
   ~Scrolled~, ~ReleasedCapture~ and ~Changed~ of the controls with a value;
-  ~SelChanging~ (tab strip); ~SelChanged~ and ~Select~ (calendar); ~Initialize~,
+  ~SelChanging~ (tab strip); ~SelChanged~ and ~Select~ (calendar); the same as a picture
+  box for slide views, without the keys and ~Paint~ for hatch patterns; ~Initialize~,
   ~CancelClose~, ~Ok~, ~Cancel~, ~Close~, ~Size~, ~Move~, ~Timer~ and ~Help~ (F1) of
   the forms, and ~MouseEntered~ and ~MouseMovedOff~ of those that are not modal.
 - ~EventInvoke~ :: when it is 1, in a form that is not modal, the handlers are called once
@@ -2105,6 +2107,17 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
 - Hyperlinks :: a click opens the page or the file with the program the system has for
   it, without calling a handler.
 - Picture boxes :: all the functions ~dcl-PictureBox-...~.
+- Slide views :: all the functions ~dcl-SlideView-...~. ~dcl-SlideView-Load~ finds a
+  file ~.sld~ or ~.slb~ (then with the name of the slide) as ~LOAD~ finds a file. The
+  slides of AutoCAD before release 9 cannot be read. What is drawn stays until the slide,
+  the size or the background changes, also when it is drawn in the handler of
+  ~Initialize~.
+- Hatch patterns :: ~dcl-Hatch-SetPattern~ and ~dcl-Hatch-Clear~. The pattern is sought in
+  ~NAME.pat~, then in ~acad.pat~ or BricsCAD's ~default.pat~ (~acadiso.pat~ or ~iso.pat~
+  when ~MEASUREMENT~ is 1): *put the folder of these files of your CAD on the support
+  path*, since clautolisp does not have them. Without them there are only ANSI31, ANSI37
+  and SOLID. A pattern that is not found shows nothing, and clautolisp says so; the
+  function returns ~T~ all the same, as OpenDCL does.
 
 What is drawn in a picture box disappears when the box is painted again, unless
 ~dcl-PictureBox-StoreImage~ keeps it: draw in the handler of ~Paint~. While the box
@@ -2155,14 +2168,16 @@ returns ~T~; ~dcl-TabStrip-SetCurSel~, ~HideTab~ and ~ShowTab~ call the handler 
 ~Changed~ when they change the tab, the first one always, and the last two always return
 ~T~; ~dcl-Form-Enable~ returns ~T~ only when the form was disabled; ~dcl-Form-CloseAll~
 returns ~nil~ and closes the forms with -1; ~dcl-Control-ZOrder~ changes the order of the
-Tab key too; a form that a program resizes does not call the handler of ~Size~. Two
+Tab key too; a form that a program resizes does not call the handler of ~Size~. Three
 differences: ~PaintPicture~ with a mask draws a bitmap as documented, where OpenDCL draws
-nothing; ~dcl-Form-Center~ with a size gives the form this size, as documented.
+nothing; ~dcl-Form-Center~ with a size gives the form this size, as documented;
+~dcl-SlideView-SlideImage~ draws a slide with the width that is given, where OpenDCL adds
+the place to it.
 
 The old spelling with underscores, ~dcl_Form_Show~, works too. A form or a
 control is given by its handle, the value of the variable ~Demo/Main~ or
 ~Demo/Main/Ok~, or by the names of its project, its form and itself. The
-functions for the other kinds of controls (~dcl-Hatch-SetPattern~ and so on) are not
+functions for the other kinds of controls (~dcl-BlockView-LoadDwg~ and so on) are not
 there yet. A project saved as ~.odcl.lsp~ can be loaded; one in the old text form cannot be read.
 
 ** Interactive user input (~get*~ functions)

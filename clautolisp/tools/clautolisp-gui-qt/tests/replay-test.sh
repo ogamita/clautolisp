@@ -19,6 +19,9 @@ if [ ! -x "$program" ]; then
     exit 0
 fi
 
+program=$(cd "$(dirname "$program")" && pwd)/$(basename "$program")
+cd "$here" || exit 1            # the scripts name files from here
+
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 status=0

@@ -203,9 +203,20 @@ private:
     void applyPicture(Control& control, const QString& key);
     QSize automaticSize(const Control& control) const;
     bool pictureBoxEvent(Control& control, QEvent* event);
+    // What the handlers of a button of the mouse get: button flags x y.
+    static SexpList mouseArguments(const Control& control,
+                                   const QMouseEvent& event);
+    bool wheelHandled(Control& control, const QWheelEvent& event);
     void mouseMoved(Control& control, const QMouseEvent& event);
     Sexp callPictureBox(Control& control, const QString& name,
                         const SexpList& arguments);
+    // Slide views and hatch patterns.
+    static bool isCadView(const QString& type);
+    void makeCadView(Control& control);
+    void applyCadView(Control& control, const QString& key);
+    bool cadViewEvent(Control& control, QEvent* event);
+    Sexp callCadView(Control& control, const QString& name,
+                     const SexpList& arguments);
     void place();
     // Move SPLITTER where its ClosestInside and ClosestOutside let it be.
     void keepInside(Control& splitter);
