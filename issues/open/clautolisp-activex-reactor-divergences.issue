@@ -21,12 +21,36 @@ and backed by:
 - clautolisp baseline: reproduce with
   =clautolisp-sbcl --no-init -q -l <driver loading probe-core + probe-activex-reactors> -x '(princ "")'=
 
-None was fixed in the capture commit (2.5.225); this ticket tracks the work.
 They are not regressions -- they are pre-existing incompleteness in the
 in-process ActiveX / reactor emulation, surfaced now that the AutoCAD answer
 is pinned before the Windows runner is lost.
 
-* The six divergences (lightest -> heaviest)
+* STATUS: 4 of 6 fixed in clautolisp 2.5.226; 2 remain open
+
+Fixed in 2.5.226 (branch fix-clautolisp-activex-reactor-divergences),
+with a regression test (coverage-vlr-reactor-divergences-fixed-against-autocad
+in autolisp-builtins-core) and the spec Tested-Behaviour notes updated:
+
+- #1 =vlr-types= now returns the =:VLR-*-Reactor= type-name symbols (colon-
+  prefixed), shown mixed-case under non-BricsCAD products via
+  *autocad-shown-symbol-names* seeded from *reactor-type-table*. Two table
+  spellings were aligned to AutoCAD's exact display: VLR-AcDb-Reactor,
+  VLR-XREF-Reactor.
+- #2 =(type <reactor>)= now returns the =VLR-*-Reactor= designator (a clause
+  added to the runtime type-designator function) instead of erroring.
+- #3 =vlr-acdb-reactor= is now 2-arg =(data callbacks)= -- only
+  vlr-object-reactor keeps the owners first argument.
+- #4 =vlax-map-collection= now returns the collection object (was nil).
+
+The two remaining open items (#5, #6 below) are the heavier ones and keep this
+ticket open. Note #5 vs #6 are independent: #5 is a data-table gap, #6 is a
+dispatch-wiring question at the host layer. =vlr-type= (singular) was NOT in
+this capture (unprobed on AutoCAD) and is deliberately left returning the bare
+kind symbol until a probe pins its format.
+
+* Remaining open divergences
+
+The originally-filed list, for reference (#1..#4 fixed, see STATUS above):
 
 1. =vlr-types= return FORMAT. AutoCAD returns the reactor-type names as mixed
    -case =:VLR-*-Reactor= keywords =(:VLR-Linker-Reactor :VLR-Editor-Reactor

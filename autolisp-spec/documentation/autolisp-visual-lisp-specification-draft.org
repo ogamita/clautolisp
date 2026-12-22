@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.33
+#+VERSION: 0.14.34
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.33*.
+The current document version is *0.14.34*.
 
 Any modification of this document must increment its version number.
 
@@ -74301,8 +74301,9 @@ Probe =probes/sources/probe-activex-reactors.lsp= on a GUI AutoCAD 2022 seat
 once per member (count 1 over the one-layer Layers collection), and
 =vlax-map-collection= RETURNS THE COLLECTION OBJECT itself
 (=#<VLA-OBJECT IAcadLayers ...>=) -- not nil, not a list of results. So the
-aggregate return is the collection. clautolisp returns nil here (divergence,
-filed clautolisp-activex-reactor-divergences).
+aggregate return is the collection. clautolisp returned nil before 2.5.226;
+since 2.5.226 it returns the collection, matching AutoCAD
+(clautolisp-activex-reactor-divergences).
 
 
 *** Availability
@@ -75397,10 +75398,15 @@ Probe =probes/sources/probe-activex-reactors.lsp= on a GUI AutoCAD 2022 seat
 event-name VOCABULARY IS VALIDATED: a bogus =:vlr-*= is REJECTED with an error
 (=nom de reaction incorrect=). The reactor FIRES under a /b script -- after
 installing =:vlr-commandEnded= and running =(command "_.REGENALL")=, the
-callback had run. clautolisp accepts ANY event name (no vocabulary check),
-=(type reactor)= errors, =vlr-acdb-reactor= wants 3 args not 2, and the reactor
-did not fire in this probe (divergences, filed
-clautolisp-activex-reactor-divergences).
+callback had run. clautolisp 2.5.226 fixed two of the divergences this probe
+found: =(type reactor)= now returns the =VLR-Editor-Reactor= designator (it
+errored before), and =vlr-acdb-reactor= is 2-arg =(data callbacks)= like
+AutoCAD (it wanted 3 before). Two remain open
+(clautolisp-activex-reactor-divergences): clautolisp still accepts ANY event
+name (no vocabulary check -- it needs a per-kind event table), and an editor
+reactor does not yet FIRE under =(command ...)= (the runtime sends all tokens
+to the host in one call, so per-command commandWillStart / commandEnded
+boundaries belong to the host command loop -- scoped to the cadgui epic).
 
 
 *** Availability
@@ -76073,8 +76079,10 @@ Probe =probes/sources/probe-activex-reactors.lsp= on a GUI AutoCAD 2022 seat
 :VLR-Wblock-Reactor :VLR-SysVar-Reactor :VLR-DeepClone-Reactor
 :VLR-XREF-Reactor :VLR-Undo-Reactor :VLR-Window-Reactor
 :VLR-Toolbar-Reactor :VLR-Mouse-Reactor :VLR-Miscellaneous-Reactor
-:VLR-Object-Reactor)=. clautolisp returns bare upcased symbols =(ACDB
-COMMAND ...)= -- a format divergence (filed).
+:VLR-Object-Reactor)=. clautolisp returned bare kind symbols =(ACDB
+COMMAND ...)= before 2.5.226; since 2.5.226 it returns the
+=:VLR-*-Reactor= type-name symbols (shown mixed-case under non-BricsCAD
+products), matching AutoCAD (clautolisp-activex-reactor-divergences).
 
 
 *** Availability

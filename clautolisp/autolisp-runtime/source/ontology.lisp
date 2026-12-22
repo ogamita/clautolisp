@@ -53,7 +53,7 @@ keys, etc.) — only object-/entity-style reactors filter on it."
 ;; family to validate constructor arguments.
 
 (defparameter *reactor-type-table*
-  '((:acdb           :document     "VLR-Acdb-Reactor")
+  '((:acdb           :document     "VLR-AcDb-Reactor")
     (:command        :document     "VLR-Command-Reactor")
     (:deepclone      :document     "VLR-DeepClone-Reactor")
     (:document       :document     "VLR-Document-Reactor")
@@ -67,7 +67,7 @@ keys, etc.) — only object-/entity-style reactors filter on it."
     (:undo           :document     "VLR-Undo-Reactor")
     (:wblock         :document     "VLR-Wblock-Reactor")
     (:window         :document     "VLR-Window-Reactor")
-    (:xref           :document     "VLR-Xref-Reactor")
+    (:xref           :document     "VLR-XREF-Reactor")
     (:docmanager     :application  "VLR-DocManager-Reactor")
     (:editor         :application  "VLR-Editor-Reactor")
     (:linker         :application  "VLR-Linker-Reactor")
@@ -91,6 +91,23 @@ keys, etc.) — only object-/entity-style reactors filter on it."
 
 (defun reactor-type-keywords ()
   (mapcar #'first *reactor-type-table*))
+
+;; Display-case parity for the reactor type names. (type <reactor>) ->
+;; VLR-Editor-Reactor and (vlr-types) -> (:VLR-Editor-Reactor ...) intern
+;; their designators upper-case (clautolisp's canonical symbol case); AutoCAD
+;; shows them in the mixed case of *reactor-type-table* (measured
+;; probe-activex-reactors, 2026-12-22), BricsCAD upper-cases them. We register
+;; both the bare form (type designator) and the colon form (vlr-types element)
+;; in *autocad-shown-symbol-names*, seeded from the table so the two cannot
+;; drift. api.lisp (which defines the alist) loads before this file, so the
+;; variable is already bound. (clautolisp-activex-reactor-divergences.)
+(dolist (row *reactor-type-table*)
+  (let* ((canon (third row))
+         (upper (string-upcase canon)))
+    (pushnew (cons upper canon) *autocad-shown-symbol-names* :test #'equal)
+    (pushnew (cons (concatenate 'string ":" upper)
+                   (concatenate 'string ":" canon))
+             *autocad-shown-symbol-names* :test #'equal)))
 
 ;;; --- Re-entry depth limit ---------------------------------------
 

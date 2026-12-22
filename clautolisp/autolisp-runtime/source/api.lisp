@@ -6303,6 +6303,15 @@ callable."
      ;; an opaque handle onto a CL object reports its own type designator,
      ;; e.g. (type (clal-make-window …)) -> WINDOW
      (intern-autolisp-symbol (autolisp-lisp-object-type-name object)))
+    ((typep object 'reactor)
+     ;; (type <vlr-reactor>) -> the reactor type designator, e.g.
+     ;; VLR-Editor-Reactor -- measured on AutoCAD 2022 (probe-activex-reactors,
+     ;; probe-results/autocad/ms-windows/20261222T225522Z). Before clautolisp
+     ;; 2.5.226 this fell through to the error below
+     ;; (clautolisp-activex-reactor-divergences). The symbol is interned
+     ;; upper-case and shown mixed-case under non-BricsCAD products via
+     ;; *autocad-shown-symbol-names* (seeded from *reactor-type-table*).
+     (intern-autolisp-symbol (string-upcase (reactor-type-name (reactor-kind object)))))
     (t
      (signal-autolisp-runtime-error
       :unknown-runtime-type

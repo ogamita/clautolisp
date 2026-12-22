@@ -9294,11 +9294,15 @@ BricsCAD); always returns nil."
 
 (defun builtin-vlax-map-collection (collection function-designator)
   "Apply FUNCTION-DESIGNATOR to each member of an ActiveX COLLECTION
-(spec 71711); side-effecting traversal, returns nil."
+(spec 71711); side-effecting traversal. RETURNS THE COLLECTION OBJECT
+itself, measured on AutoCAD 2022 (probe-activex-reactors,
+probe-results/autocad/ms-windows/20261222T225522Z): vlax-map-collection
+returns the collection, not nil -- fixed clautolisp 2.5.226, was nil
+(clautolisp-activex-reactor-divergences)."
   (let ((fn (resolve-autolisp-function-designator function-designator)))
     (dolist (item (host-vlax-collection-items (current-evaluation-host) collection))
       (call-autolisp-function fn item))
-    nil))
+    collection))
 
 ;;; --- Curve geometry (Group E: vlax-curve-*) ----------------------
 ;;;
@@ -10048,17 +10052,20 @@ prefixed with `:vlr-`; we normalise to keywords."
 (defmacro define-vlr-constructor (name kind requires-owners-p)
   "Generate a vlr-FOO-reactor builtin for KIND.
 
-REQUIRES-OWNERS-P is non-nil for the constructors whose first
-argument is the owners list (vlr-object-reactor and
-vlr-acdb-reactor) and nil for the ones whose first argument is
-the data list."
+REQUIRES-OWNERS-P is non-nil only for vlr-object-reactor, whose first
+argument is the owners list (the VLA-objects to watch); every other
+constructor, vlr-acdb-reactor included, is 2-arg (data callbacks).
+Measured on AutoCAD 2022: (vlr-acdb-reactor nil '((:vlr-objectAppended
+. cb))) is accepted 2-arg (probe-activex-reactors,
+probe-results/autocad/ms-windows/20261222T225522Z) -- acdb took 3 args
+before clautolisp 2.5.226 (clautolisp-activex-reactor-divergences)."
   `(defun ,name (,@(if requires-owners-p '(owners) '())
                  data callbacks)
      ,(if requires-owners-p
           `(install-new-reactor ,kind owners data callbacks ',name)
           `(install-new-reactor ,kind nil data callbacks ',name))))
 
-(define-vlr-constructor builtin-vlr-acdb-reactor          :acdb           t)
+(define-vlr-constructor builtin-vlr-acdb-reactor          :acdb           nil)
 (define-vlr-constructor builtin-vlr-command-reactor       :command        nil)
 (define-vlr-constructor builtin-vlr-deepclone-reactor     :deepclone      nil)
 (define-vlr-constructor builtin-vlr-document-reactor      :document       nil)
@@ -10199,8 +10206,19 @@ the data list."
                    (reactor-kind (ensure-reactor reactor "VLR-TYPE"))))))
 
 (defun builtin-vlr-types ()
-  (mapcar (lambda (kw)
-            (intern-autolisp-symbol (string-upcase (symbol-name kw))))
+  ;; Each entry is the reactor TYPE name as a colon-prefixed symbol,
+  ;; e.g. :VLR-Editor-Reactor -- measured on AutoCAD 2022
+  ;; (probe-activex-reactors, probe-results/autocad/ms-windows/
+  ;; 20261222T225522Z): (vlr-types) returns (:VLR-Linker-Reactor
+  ;; :VLR-Editor-Reactor :VLR-AcDb-Reactor ...). Before clautolisp
+  ;; 2.5.226 this returned the bare kind symbols (ACDB COMMAND ...),
+  ;; which were neither the type names nor colon-prefixed
+  ;; (clautolisp-activex-reactor-divergences). The canonical mixed-case
+  ;; spelling is shown under non-BricsCAD products via
+  ;; *autocad-shown-symbol-names* (seeded from *reactor-type-table*).
+  (mapcar (lambda (kind)
+            (intern-autolisp-symbol
+             (concatenate 'string ":" (string-upcase (reactor-type-name kind)))))
           (reactor-type-keywords)))
 
 (defun builtin-vlr-reactors (&optional kind-filter)

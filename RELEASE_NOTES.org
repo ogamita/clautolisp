@@ -299,6 +299,16 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *ActiveX / reactor behaviour aligned with AutoCAD* (2.5.226). Four points
+  measured on AutoCAD 2022 (probe B11) now match: =(vlax-map-collection coll
+  fn)= returns the collection object (was nil); =(vlr-types)= returns the
+  =:VLR-*-Reactor= type-name symbols, shown mixed-case off BricsCAD (was the
+  bare kind symbols =ACDB COMMAND ...=); =(type <reactor>)= returns the
+  =VLR-*-Reactor= designator (was an error); and =vlr-acdb-reactor= is 2-arg
+  =(data callbacks)= like AutoCAD (was 3-arg). See autolisp-spec entries
+  VLAX-MAP-COLLECTION / VLR-TYPES / VLR-EDITOR-REACTOR;
+  clautolisp-activex-reactor-divergences.issue (reactor event-name validation
+  and reactor firing under =(command ...)= remain open there).
 - *Divide-by-zero is an error for every operand type* (2.5.224). =(/ 0.0 0.0)=
   and =(rem 0.0 0.0)= now signal a trappable "Division by zero" error instead of
   returning a NaN, matching AutoCAD (every divide-by-zero form errors; probe

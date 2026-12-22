@@ -4556,13 +4556,23 @@ dialect but the BricsCAD ones."
                              "nm"))))
                (if (typep v 'autolisp-string) (autolisp-string-value v) v)))))
 
-(test vlax-map-collection-runs-fn-and-returns-nil
+(test vlax-map-collection-runs-fn-and-returns-the-collection
+  ;; The function runs once per member (c -> 1 over the one open document).
   (is (equal '(1)
              (%vla (concatenate 'string
                     "(vl-load-com)(setq c 0)"
                     "(vlax-map-collection (vlax-get-property (vlax-get-acad-object) \"Documents\")"
                     "  '(lambda (x) (setq c (+ c 1))))"
-                    "(list c)")))))
+                    "(list c)"))))
+  ;; vlax-map-collection RETURNS THE COLLECTION OBJECT (a VLA-object), not nil
+  ;; -- measured on AutoCAD 2022, clautolisp-activex-reactor-divergences.
+  (let ((ret (%vla (concatenate 'string
+               "(vl-load-com)"
+               "(type (vlax-map-collection"
+               "         (vlax-get-property (vlax-get-acad-object) \"Documents\")"
+               "         '(lambda (x) x)))"))))
+    (is (string-equal "VLA-OBJECT"
+                      (if (typep ret 'autolisp-symbol) (autolisp-symbol-name ret) ret)))))
 
 (test reader-handles-newline-and-tab-string-escapes
   ;; "\n" / "\t" / "\r" in source code must produce real control
@@ -6134,7 +6144,7 @@ previously-untested constructors + vlr-type / vlr-types."
                 "(progn
                    (defun cb (a b) nil)
                    (mapcar (quote vlr-type)
-                     (list (vlr-acdb-reactor nil nil nil)
+                     (list (vlr-acdb-reactor nil nil)
                            (vlr-deepclone-reactor nil nil)
                            (vlr-document-reactor nil nil)
                            (vlr-dwg-reactor nil nil)
@@ -6161,6 +6171,47 @@ previously-untested constructors + vlr-type / vlr-types."
     (is (= 20 (length all))
         "vlr-types should list all 20 registered reactor kinds; got ~S"
         (length all))))
+
+(test coverage-vlr-reactor-divergences-fixed-against-autocad
+  "The B11 AutoCAD divergences now match: vlr-types yields :VLR-*-Reactor
+type-name symbols, (type reactor) yields the VLR-*-Reactor designator instead
+of erroring, and vlr-acdb-reactor is 2-arg
+(clautolisp-activex-reactor-divergences, fixed 2.5.226)."
+  (reset-autolisp-symbol-table)
+  ;; vlr-types elements are colon-prefixed reactor TYPE names, not bare kinds.
+  (let* ((all   (run-autolisp-string "(vlr-types)"
+                                     :setup-fn #'%install-reactor-test-env))
+         (names (mapcar #'autolisp-symbol-name all)))
+    (is (and (member ":VLR-EDITOR-REACTOR" names :test #'string=) t)
+        "vlr-types should contain :VLR-EDITOR-REACTOR; got ~S" names)
+    (is (and (member ":VLR-ACDB-REACTOR" names :test #'string=) t)
+        "vlr-types should contain :VLR-ACDB-REACTOR; got ~S" names)
+    (is (notany (lambda (n) (string= n "EDITOR")) names)
+        "vlr-types should no longer return bare kind symbols; got ~S" names))
+  ;; (type <reactor>) returns the reactor type designator, not an error.
+  (let ((ty (run-autolisp-string
+             "(progn (defun cb (a b) nil)
+                (type (vlr-editor-reactor nil
+                        (list (cons \"vlr-commandEnded\" (quote cb))))))"
+             :setup-fn #'%install-reactor-test-env)))
+    (is (string= "VLR-EDITOR-REACTOR"
+                 (if (typep ty 'autolisp-symbol) (autolisp-symbol-name ty) ty))
+        "(type reactor) should be VLR-EDITOR-REACTOR; got ~S" ty))
+  ;; vlr-acdb-reactor is 2-arg now (constructs), old 3-arg form errors.
+  (let ((two (run-autolisp-string
+              "(progn (defun cb (a b) nil)
+                 (vlr-type (vlr-acdb-reactor nil
+                             (list (cons \"vlr-objectAppended\" (quote cb))))))"
+              :setup-fn #'%install-reactor-test-env)))
+    (is (string= "ACDB"
+                 (if (typep two 'autolisp-symbol) (autolisp-symbol-name two) two))
+        "vlr-acdb-reactor should construct from (data callbacks); got ~S" two))
+  (is (eq t (handler-case
+                (progn (run-autolisp-string "(vlr-acdb-reactor nil nil nil)"
+                                            :setup-fn #'%install-reactor-test-env)
+                       nil)
+              (autolisp-runtime-error () t)))
+      "vlr-acdb-reactor with 3 args should now be an error (2-arg constructor)"))
 
 (test coverage-vlr-reactor-accessor-and-mutation-surface
   "The accessor / predicate / mutator surface on a live reactor:
