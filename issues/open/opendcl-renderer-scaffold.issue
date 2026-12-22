@@ -12,6 +12,11 @@ opendcl-renderer-scaffold — Qt6 subprocess for OpenDCL
 See also: opendcl.plan, opendcl-wire-protocol.issue,
 opendcl-runtime-core.issue, opendcl-controls.issue.
 
+The messages below were replaced by those of
+`clautolisp/autolisp-opendcl/documentation/wire-protocol.org` (2.6.41):
+:event with the names "Clicked", "KillFocus" ... instead of :opendcl-event, and
+:opendcl-hello with the types of forms and controls of the project tree.
+
 Context
 -------
 

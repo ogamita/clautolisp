@@ -12,6 +12,10 @@ opendcl-host-pickers — entity / layer / block pickers via HAL
 See also: opendcl.plan, opendcl-wire-protocol.issue,
 opendcl-runtime-core.issue, opendcl-controls.issue.
 
+The messages below were replaced by those of
+`clautolisp/autolisp-opendcl/documentation/wire-protocol.org` (2.6.41):
+(:request RID :pick KIND OPTIONS), answered by an ordinary :reply.
+
 Context
 -------
 

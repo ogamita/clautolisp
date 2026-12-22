@@ -8,6 +8,16 @@
                 #:opendcl-project-error
                 #:opendcl-project-error-code
                 #:opendcl-project-error-message
-                #:opendcl-project-error-position)
+                #:opendcl-project-error-position
+                #:*opendcl-protocol-version*
+                #:make-wire-channel
+                #:wire-send
+                #:wire-request
+                #:wire-next-message
+                #:wire-greet-renderer
+                #:project-to-wire
+                #:wire-to-project
+                #:opendcl-wire-error
+                #:opendcl-wire-error-code)
   (:export #:autolisp-opendcl-suite
            #:run-all-tests))

@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: opendcl-wire-protocol — extend the sexp-wire grammar for OpenDCL
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: opendcl.plan
@@ -11,6 +11,35 @@ opendcl-wire-protocol — extend the sexp-wire grammar for OpenDCL
 
 See also: opendcl.plan (master), opendcl-renderer-scaffold.issue,
 opendcl-runtime-core.issue, opendcl-host-pickers.issue.
+
+Resolution (2026-12-22, clautolisp 2.6.41)
+------------------------------------------
+
+Done, in `clautolisp/autolisp-opendcl/source/wire.lisp`, described in
+`clautolisp/autolisp-opendcl/documentation/wire-protocol.org`, tested by
+`clautolisp/autolisp-opendcl/tests/wire-tests.lisp`. It uses the reader and the
+writer of the DCL protocol, which is unchanged.
+
+Different from the catalogue below, after reading upstream's reference:
+
+  - both sides use the same :request / :reply. Six events (CancelClose,
+    SelChanging, DragnDropBegin, DragOverFromControl, DragnDropToAutoCAD,
+    GetDayState) need what their handler returns; picks go the same way, so
+    there is no :pick-reply;
+  - events and properties have upstream's names, "Clicked", "Caption", instead of
+    :click, and :event carries the arguments of the handler;
+  - one request, :call, for all the functions on controls, instead of
+    :list-populate, :get-selection, :image-paint and so on. Creating controls
+    while a form is shown has no counterpart upstream: no :control-create;
+  - a renderer that only knows DCL is silent (clautolisp-gui-qt ignores what
+    it does not know, :hello included), it does not answer (:dcl-only). The
+    renderer announces itself, and opendcl-runtime-core has to limit the time it
+    waits for that.
+
+The page is beside the code rather than in autolisp-spec; the OpenDCL chapter of
+opendcl-conformance.issue is to link to it.
+
+The rest of this ticket is as it was written.
 
 Context
 -------
