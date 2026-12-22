@@ -94,6 +94,7 @@ Phasing and dependencies
 
   Phase 0 — Foundations (unblock everything)
     opendcl-wire-protocol.issue       (envelope, message catalogue)
+                                      DONE in 2.6.41, issues/closed
     opendcl-project-file.issue        (.odcl parser → canonical tree)
                                       DONE in 2.6.40, issues/closed
 

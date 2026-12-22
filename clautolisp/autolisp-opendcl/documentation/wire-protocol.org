@@ -1,0 +1,118 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: The OpenDCL wire protocol
+#+LANGUAGE: en
+
+What clautolisp and the program that shows OpenDCL dialogs, the renderer, say to
+each other. The reference is the two tables at the top of =source/wire.lisp=;
+this is version 1.
+
+* The messages in general
+
+The renderer is a separate program; clautolisp writes to its standard input and
+reads its standard output. Each message is one s-expression on one line, in the
+notation of the DCL protocol (=autolisp-dcl/source/sexp-wire.lisp=): lists,
+strings, numbers, keywords, =t= and =nil=. =nil= is also false and the empty list.
+
+Every message is checked when it is sent and when it is received: its name, which
+side may send it, and the kind of each argument. Anything else is an error.
+
+These identify things:
+
+- PROJECT is the key of a project, a string, as =dcl-Project-Load= returns it.
+- FID is the number of a shown form. clautolisp chooses it; the same form shown
+  twice has two.
+- CID is the number of a control in its form, its =:id= in the project. 0 is the
+  form itself.
+- Properties, events and functions have the names OpenDCL gives them: ="Caption"=,
+  ="Clicked"=, ="ListBox-AddString"=.
+
+* From clautolisp
+
+| Message                                | Meaning                                  |
+|----------------------------------------+------------------------------------------|
+| =(:opendcl-hello VERSION)=             | the first message                        |
+| =(:project-load PROJECT TREE)=         | here is a project                        |
+| =(:project-unload PROJECT)=            | forget it                                |
+| =(:form-show FID PROJECT FORM POSITION)= | show the form named FORM, at =(X Y)=, or =nil= for no preference |
+| =(:form-close FID STATUS)=             | close it, with this status               |
+| =(:property-set FID CID NAME VALUE)=   | give a property a value                  |
+| =(:bye)=                               | the end                                  |
+
+TREE is the project as the reader gives it (project-file.org), except that
+properties and events are lists =(NAME VALUE)= and not pairs, and that images are
+=(:octets "...")=, in base 64. The type of the form says whether it is modal.
+
+* From the renderer
+
+| Message                              | Meaning                                    |
+|--------------------------------------+--------------------------------------------|
+| =(:opendcl-hello VERSION SHOWS)=     | the first message; SHOWS lists the types of forms and controls it can show, as in the project: =(:modal :label :text-button)= |
+| =(:event FID CID NAME ARGUMENTS)=    | an event, when nothing depends on what its handler returns |
+| =(:form-closed FID STATUS POSITION)= | the form is closed, the user or clautolisp having closed it: 1 for Enter, 2 for Esc, or the status of =:form-close=; POSITION is where its upper left corner was |
+| =(:error MESSAGE)=                   | something is wrong in the renderer         |
+
+ARGUMENTS are those OpenDCL gives the handler, in their order. The renderer sends
+only the events the project names a handler for.
+
+A renderer that only knows DCL says nothing when it starts. clautolisp must
+therefore not wait for =:opendcl-hello= without a limit of time;
+=wire-greet-renderer= does not have one, the caller sets it.
+
+* Requests and answers
+
+Each side can ask the other something:
+
+#+begin_example
+(:request 17 :get-property 1 3 "Text")
+(:reply 17 (:ok "alpha"))
+(:reply 17 (:error :no-such-form "Form 1 is closed."))
+#+end_example
+
+The number is chosen by the side that asks, and each side has its own sequence.
+Every request gets exactly one answer.
+
+| Request                             | Asked by   | Answer                        |
+|-------------------------------------+------------+-------------------------------|
+| =:get-property FID CID NAME=        | clautolisp | the value                     |
+| =:call FID CID FUNCTION ARGUMENTS=  | clautolisp | what the function returns     |
+| =:event FID CID NAME ARGUMENTS=     | renderer   | what the handler returns      |
+| =:pick KIND OPTIONS=                | renderer   | what the user picked in the drawing, =nil= for nothing |
+
+=:call= is for the functions that act on a control and need the renderer:
+=(:request 18 :call 1 3 "ListBox-AddString" ("x"))=.
+
+=:event= is a request for the events whose handler returns something OpenDCL
+uses. There are six: CancelClose, SelChanging, DragnDropBegin,
+DragOverFromControl, DragnDropToAutoCAD and GetDayState. All the others are
+plain messages.
+
+** While waiting
+
+A side that waits for an answer must go on answering requests, because the other
+one may need it first: the handler of CancelClose can read a property before it
+returns. clautolisp keeps the other messages, events among them, and deals with
+them afterwards in the order they came.
+
+** Codes of refusal
+
+A refusal has a code and a message for the user. clautolisp answers with
+=:failed= (the function that computes the answer signalled an error), =:aborted=
+(it was left before it answered), =:bad-value= (the answer cannot be written) and
+=:unsupported=. A renderer uses the same ones, and =:no-such-form=,
+=:no-such-control= and =:no-such-property=.
+
+* In Lisp
+
+#+begin_src lisp
+(let ((channel (make-wire-channel input output
+                                  :answer-function (lambda (name &rest arguments) ...))))
+  (wire-greet-renderer channel)            ; => (:modal :label ...)
+  (wire-send channel '(:form-show 1 "Demo" "Main" nil))
+  (wire-request channel :get-property 1 3 "Caption")  ; => "OK"
+  (wire-next-message channel))             ; => (:event ...), or :eof
+#+end_src
+
+What goes wrong signals =opendcl-wire-error=, with a code: that of the refusal, or
+=:closed= (the renderer has ended), =:bad-message= or =:version=. A channel has a
+=:side=, =:runtime= by default; =:renderer= makes the other end, for a renderer
+written in Lisp or for tests.

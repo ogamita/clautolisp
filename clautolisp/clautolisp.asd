@@ -321,16 +321,17 @@ application for headless interactive/scriptable testing (generalises cador)."
                          :success))
 
 (asdf:defsystem "clautolisp/autolisp-opendcl"
-  :description "OpenDCL for clautolisp: the reader of its project files."
+  :description "OpenDCL for clautolisp: project files, protocol with renderers."
   :author "Claude"
   :license "AGPL-3.0"
-  :depends-on ("babel")
+  :depends-on ("clautolisp/autolisp-dcl" "babel")
   :serial t
   :components
   ((:file "autolisp-opendcl/source/package")
    (:file "autolisp-opendcl/source/property-names")
    (:file "autolisp-opendcl/source/inflate")
-   (:file "autolisp-opendcl/source/project-reader"))
+   (:file "autolisp-opendcl/source/project-reader")
+   (:file "autolisp-opendcl/source/wire"))
   :in-order-to ((asdf:test-op
                  (asdf:test-op "clautolisp/autolisp-opendcl/tests")))
   :perform (asdf:test-op (op system)
@@ -731,7 +732,8 @@ identity / TEMPPREFIX stamping, option value parsers)."
   ((:file "autolisp-opendcl/tests/package")
    (:file "autolisp-opendcl/tests/test-harness")
    (:file "autolisp-opendcl/tests/project-writer")
-   (:file "autolisp-opendcl/tests/project-reader-tests"))
+   (:file "autolisp-opendcl/tests/project-reader-tests")
+   (:file "autolisp-opendcl/tests/wire-tests"))
   :perform (asdf:test-op (op system)
                          (declare (ignore op system))
                          (uiop:symbol-call :clautolisp.autolisp-opendcl.tests

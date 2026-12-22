@@ -37,6 +37,11 @@ From the reference in the upstream sources
 
 The function list of item 2 below was a guess and has to be replaced by these.
 
+The messages below were replaced by those of
+`clautolisp/autolisp-opendcl/documentation/wire-protocol.org` (2.6.41).
+The renderer must announce itself; an old one stays silent, so the wait for
+:opendcl-hello needs a limit of time.
+
 Context
 -------
 
