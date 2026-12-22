@@ -957,7 +957,7 @@ opendcl-controls.
 
 * Additional Windows deployment issue (2026-10-28)
 
-- DONE =windows-upgrade-selects-stale-libredwg= — CLOSED 2026-12-13: since 2.4.19 the shim's PE import is preloaded; installed-prefix upgrade test on pfenny (2.4.52 ZIPs + an unusable libredwg-0.dll beside the shim) passes all five checks incl. NATIVE-DWG-SAVED. Cleanup deferred: =deferred-run-forest-run-obsolete-dll-cleanup= (TODO, P3).
+- DONE =windows-upgrade-selects-stale-libredwg= — CLOSED 2026-12-13: since 2.4.19 the shim's PE import is preloaded; installed-prefix upgrade test on pfenny (2.4.52 ZIPs + an unusable libredwg-0.dll beside the shim) passes all five checks incl. NATIVE-DWG-SAVED. Cleanup deferred: =deferred-run-forest-run-obsolete-dll-cleanup= (PARTIAL, P3: our archives list their files since 2.6.73; the rest is in run-forest-run).
 
 * Additional CAD host issue (2026-10-29)
 

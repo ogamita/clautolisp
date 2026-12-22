@@ -57,4 +57,43 @@ else
     echo "FAIL: no .tar.bz2 produced for os=linux"; status=1
 fi
 
+# Each artefact lists its own files: what it unpacks to, neither more nor less.
+same_list () {                  # TREE KIND-OS-ARCH
+    if ( cd "$1" && find . -type f | sed 's|^\./||' | LC_ALL=C sort ) \
+         | diff - "$1/share/doc/clautolisp/files-$2.txt"; then
+        echo "ok  the list of $2 is that of its files"
+    else
+        echo "FAIL: the list of $2 differs from its files"; status=1
+    fi
+}
+mkdir "$work/win" "$work/nix"
+unzip -q "$work/dist/clautolisp-0.0.0-libraries-windows-x86-64.zip" -d "$work/win"
+same_list "$work/win" libraries-windows-x86-64
+tar -C "$work/nix" -xjf "$work/dist/clautolisp-0.0.0-binaries-linux-x86-64.tar.bz2"
+same_list "$work/nix" binaries-linux-x86-64
+
+# What it is for: an installer that extracts over an older release knows from the
+# two lists which files are no longer in it, and leaves those of others alone.
+older="$work/older"
+mkdir -p "$older/bin"
+echo old > "$older/bin/clautolisp"
+echo old > "$older/bin/old.dll"
+make -C "$root" release-libraries-pack-only \
+     PACK_STAGE="$older" PACK_KIND=libraries PACK_VER=0.0.0 \
+     PACK_OS=windows PACK_ARCH=x86-64 DIST="$work/dist-old" > "$work/old.log" 2>&1 || {
+    echo "FAIL: packing the older artefact errored:"; cat "$work/old.log"; exit 1; }
+prefix="$work/prefix"
+list="$prefix/share/doc/clautolisp/files-libraries-windows-x86-64.txt"
+mkdir -p "$prefix/bin"
+echo mine > "$prefix/bin/mine.dll"
+unzip -q "$work/dist-old/clautolisp-0.0.0-libraries-windows-x86-64.zip" -d "$prefix"
+cp "$list" "$work/before"
+unzip -qo "$work/dist/clautolisp-0.0.0-libraries-windows-x86-64.zip" -d "$prefix"
+LC_ALL=C comm -23 "$work/before" "$list" > "$work/gone"
+if [ "$(cat "$work/gone")" = bin/old.dll ]; then
+    echo "ok  the two lists tell the file that is no longer in the release"
+else
+    echo "FAIL: the lists give these obsolete files:"; cat "$work/gone"; status=1
+fi
+
 exit $status
