@@ -321,17 +321,17 @@ sysvar can exceed the smaller range -- CMPDIFFLIMIT is 10000000 by
 default -- and writing it as 70 gave a header libredwg would not read at
 all (DWG_ERR_IOERROR). The code is chosen from the VALUE, so a small one
 still uses 70 and nothing else about the header changes."
-  (is (= 70 (clautolisp.drawing::dxf-header-value-code :integer 40)))
-  (is (= 70 (clautolisp.drawing::dxf-header-value-code :integer -32768)))
-  (is (= 70 (clautolisp.drawing::dxf-header-value-code :integer 32767)))
-  (is (= 90 (clautolisp.drawing::dxf-header-value-code :integer 32768)))
-  (is (= 90 (clautolisp.drawing::dxf-header-value-code :integer -32769)))
-  (is (= 90 (clautolisp.drawing::dxf-header-value-code :integer 10000000)))
-  (is (= 70 (clautolisp.drawing::dxf-header-value-code :short 1)))
-  (is (= 90 (clautolisp.drawing::dxf-header-value-code :short 10000000)))
+  (is (= 70 (clautolisp.drawing::dxf-header-value-code nil :integer 40)))
+  (is (= 70 (clautolisp.drawing::dxf-header-value-code nil :integer -32768)))
+  (is (= 70 (clautolisp.drawing::dxf-header-value-code nil :integer 32767)))
+  (is (= 90 (clautolisp.drawing::dxf-header-value-code nil :integer 32768)))
+  (is (= 90 (clautolisp.drawing::dxf-header-value-code nil :integer -32769)))
+  (is (= 90 (clautolisp.drawing::dxf-header-value-code nil :integer 10000000)))
+  (is (= 70 (clautolisp.drawing::dxf-header-value-code nil :short 1)))
+  (is (= 90 (clautolisp.drawing::dxf-header-value-code nil :short 10000000)))
   ;; The untyped fallback follows the same rule.
-  (is (= 70 (clautolisp.drawing::dxf-header-value-code nil 7)))
-  (is (= 90 (clautolisp.drawing::dxf-header-value-code nil 10000000)))
+  (is (= 70 (clautolisp.drawing::dxf-header-value-code nil nil 7)))
+  (is (= 90 (clautolisp.drawing::dxf-header-value-code nil nil 10000000)))
   ;; And a big integer really is emitted as 90 in a written header.
   (let ((d (make-drawing :version :ac1027)))
     (ensure-drawing-variable d "CMPDIFFLIMIT" :kind :integer :value 10000000)
@@ -341,6 +341,43 @@ still uses 70 and nothing else about the header changes."
         (is (search "90" text :start2 pos :end2 (min (length text) (+ pos 24)))
             "a 10000000 sysvar must be written with group 90: ~S"
             (subseq text pos (min (length text) (+ pos 24))))))))
+
+(test dxf-header-named-variable-codes-match-the-dxf-reference
+  "A named header variable is written under the DXF-reference group code
+AutoCAD uses -- not a code guessed from the Lisp value's type. The table was
+extracted from a real AutoCAD 2018 DXF (deferred-dxf-header-group-codes)."
+  (flet ((code (name kind value)
+           (clautolisp.drawing::dxf-header-value-code name kind value)))
+    ;; colour indices -> 62 (not 70)
+    (is (= 62 (code "CECOLOR" :integer 256)))
+    (is (= 62 (code "INTERFERECOLOR" :integer 1)))
+    ;; name references -> 2 / 6 / 7 / 8 (not 1)
+    (is (= 8 (code "CLAYER" :string "0")))
+    (is (= 6 (code "CELTYPE" :string "ByLayer")))
+    (is (= 7 (code "TEXTSTYLE" :string "Standard")))
+    (is (= 2 (code "DIMSTYLE" :string "Standard")))
+    ;; angle -> 50 (a real, but its own code, not the generic 40)
+    (is (= 50 (code "ANGBASE" :real 0.0d0)))
+    ;; booleans / flags -> their own 2xx code (not 70)
+    (is (= 290 (code "LWDISPLAY" :integer 0)))
+    (is (= 280 (code "DIMASSOC" :integer 2)))
+    (is (= 370 (code "CELWEIGHT" :integer -1)))
+    ;; handle references -> 347 / 345 / 346
+    (is (= 347 (code "CMATERIAL" :string "95")))
+    ;; a 32-bit int keeps its reference code
+    (is (= 90 (code "ACADMAINTVER" :integer 125)))
+    ;; an unlisted variable still falls back to the kind-based default
+    (is (= 40 (code "CMPDIFFLIMIT" :real 1.0d0)))
+    ;; and a listed code wins in a written header
+    (let ((d (make-drawing :version :ac1027)))
+      (ensure-drawing-variable d "CECOLOR" :kind :integer :value 256)
+      (let* ((text (with-output-to-string (s) (dxf-write-drawing-to-stream d s)))
+             (pos (search "$CECOLOR" text)))
+        (is (integerp pos))
+        (when pos
+          (is (search "62" text :start2 pos :end2 (min (length text) (+ pos 20)))
+              "CECOLOR must be written under group 62: ~S"
+              (subseq text pos (min (length text) (+ pos 20)))))))))
 
 ;;; --- Entities name their owner -------------------------------------
 ;;;

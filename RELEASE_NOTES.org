@@ -4029,6 +4029,13 @@ and two circles r5/r3 give Radius 5+3 and Diameter 10+6. Staggered (whose nestin
 probe showed is not a simple station chain), the datumPoint / Edit / seTtings options
 and the interactive pick loop remain deferred to the cadgui layer.
 
+* clautolisp 2.5.209: DXF header variables use the DXF-reference group codes
+DXFOUT / SAVEAS now write each header variable under the typed group code AutoCAD
+uses (colour 62, name 2/6/7/8, angle 50, boolean 290, int8 280, lineweight 370,
+handle 347, ...) instead of a code guessed from the Lisp value's type, and the
+bundled empty-drawing template carries the corrected codes. More faithful on-disk
+DXF; the real-CAD AUDIT confirmation stays pending (deferred-dxf-header-group-codes).
+
 * clautolisp 2.5.208: CIRCLE Ttr / Ttt tangent to arcs and curved objects
 CIRCLE's Ttr and Ttt tangent constructions now accept arcs (the touch point is held
 to the arc's drawn sweep, and a pick with no on-sweep tangent is reported, not faked)

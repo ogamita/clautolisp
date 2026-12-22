@@ -95,6 +95,38 @@ This is the DXF companion of the §Dialect Divergence discipline: the write
 side should match the vendor's on-disk encoding, not an internally-consistent
 approximation.
 
+* Progress -- writer fixed + template patched (clautolisp 2.5.209, 2026-12-22)
+
+DONE (headless, the substantive fix):
+
+- =DXF-HEADER-VALUE-CODE= now takes the variable NAME and consults
+  =*DXF-HEADER-VARIABLE-CODES*= -- a 251-entry name->code table extracted
+  from the real AutoCAD 2018 example_2018.dxf HEADER section (the extractor
+  is in this issue; regenerate by rerunning it). A variable in the table is
+  written under AutoCAD's DXF-reference code (colour 62, name 2/6/7/8, angle
+  50, boolean 290, int8 280, lineweight 370, handle 347, ...); any variable
+  not in the table falls back to the previous KIND-based default, so a newer
+  sysvar AutoCAD 2018 never had (e.g. CMPDIFFLIMIT) still gets a sane code.
+- The bundled template =clautolisp/drawing/template/empty-drawing.dxf= was
+  patched IN PLACE: exactly the 49 header group-code lines corrected,
+  byte-for-byte identical otherwise (handseed, record handles, tables and
+  blocks untouched -- a surgical patch, not a writer round-trip, so no handle
+  drift). It is the exact set the Evidence table predicted.
+- Test =dxf-header-named-variable-codes-match-the-dxf-reference= (drawing
+  suite) asserts a sample of every shape (62 / 2 / 6 / 7 / 8 / 50 / 290 / 280
+  / 370 / 347), the unlisted-fallback, and a written-header round-trip; the
+  existing integer-group-code test was moved to the 3-arg signature. Suite
+  green (660 checks).
+
+* Remaining (CAD-gated -- keeps this issue open)
+
+The real-CAD AUDIT confirmation from the §Validation plan is still the open
+item: open a template-derived drawing in AutoCAD / BricsCAD and confirm AUDIT
+reports it clean (now that the codes are conformant it should, where before
+the generic codes were the question). This needs the CAD hardware (BricsCAD
+on thalassa, or the AutoCAD Windows runner) and is recorded here for that
+pass. The write side is correct regardless of the outcome.
+
 * Not in scope here
 
 The 2.5.145 template commit fixed only the four WRONG VALUES it found
