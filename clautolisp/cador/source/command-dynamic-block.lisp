@@ -1,0 +1,113 @@
+(in-package #:clautolisp.cador)
+
+;;;; Dynamic blocks -- model foundation + a minimal parameter/action round-trip.
+;;;;
+;;;; First landing for deferred-cadgui-dynamic-blocks (greenfield). A dynamic block
+;;;; is a block that carries a DESCRIPTOR -- a plist (:parameters P :actions A
+;;;; :effective-name E). The descriptor lives in the document-session dynamic-blocks
+;;;; table (model.lisp), keyed by block name.
+;;;;
+;;;; A block with a descriptor is a dynamic block: vlax IsDynamicBlock (vlax-api.lisp)
+;;;; reports it. Instantiating a dynamic block with a set of property values produces
+;;;; an anonymous *U representation block whose geometry has the actions applied; that
+;;;; representation's descriptor :effective-name is the dynamic parent, so an INSERT of
+;;;; it reports EffectiveName = the parent (vlax EffectiveName).
+;;;;
+;;;; This first landing models ONE parameter shape and ONE action so a real round-trip
+;;;; can be exercised and tested without the parametric-constraint solver:
+;;;;   parameter (:name N :type :linear :base B :value V :direction (DX DY))
+;;;;   action    (:type :move :parameter N :selection (member-index ...))
+;;;; -- the :move action translates the selected base members by (V - B) * direction.
+;;;;
+;;;; Deferred (see the issue): all other parameter types (point / polar / rotation /
+;;;; flip / visibility / lookup / alignment) and actions (stretch / scale / array /
+;;;; rotate / flip / lookup), visibility states and lookup tables, grips that edit
+;;;; parameter values, the DWG AcDbEvalGraph read/write, and the GUI authoring surface
+;;;; (BPARAMETER / BACTION in the block editor). Authoring here is the programmatic model
+;;;; API below, exercised by tests; the user-facing authoring is the (deferred) editor.
+
+(defun %dynamic-move-vector (parameter property-values)
+  "The translation vector a :linear PARAMETER contributes for PROPERTY-VALUES: (value -
+base) along the parameter's direction. PROPERTY-VALUES is an alist (name . value)."
+  (let* ((name (getf parameter :name))
+         (base (or (getf parameter :base) 0.0d0))
+         (cell (assoc name property-values :test #'string-equal))
+         (value (if cell (cdr cell) (or (getf parameter :value) base)))
+         (dir (or (getf parameter :direction) '(1.0d0 0.0d0)))
+         (k (- value base)))
+    (mapcar (lambda (c) (coerce (* k c) 'double-float)) dir)))
+
+(defun %translate-member-data (data vec)
+  "DATA (a member's DXF alist) with its point groups (10/11/13/14/15) translated by the
+2D vector VEC. Points keep their own arity (a Z stays put)."
+  (mapcar (lambda (pair)
+            (if (and (consp pair) (member (car pair) '(10 11 13 14 15))
+                     (consp (cdr pair)) (every #'realp (cdr pair)))
+                (cons (car pair)
+                      (loop for i from 0 for c in (cdr pair)
+                            collect (+ c (if (< i (length vec)) (nth i vec) 0))))
+                pair))
+          data))
+
+(defun %define-dynamic-block (host name &key parameters actions)
+  "Mark block NAME a dynamic block with PARAMETERS and ACTIONS (see the file header for
+the shapes). Creates an empty block when NAME is new. Returns NAME."
+  (%ensure-block-record host name)
+  (setf (gethash name (cador-dynamic-blocks host))
+        (list :parameters parameters :actions actions :effective-name nil))
+  name)
+
+(defun %apply-property-values (parameters property-values)
+  "PARAMETERS with each :value replaced by the matching entry in the PROPERTY-VALUES
+alist, so the representation records the values it was instantiated with."
+  (mapcar (lambda (p)
+            (let ((cell (assoc (getf p :name) property-values :test #'string-equal)))
+              (if cell
+                  (let ((copy (copy-list p))) (setf (getf copy :value) (cdr cell)) copy)
+                  p)))
+          parameters))
+
+(defun %instantiate-dynamic-block (host name property-values)
+  "Instantiate dynamic block NAME for PROPERTY-VALUES (an alist (param-name . value)):
+build an anonymous *U representation block whose base members have the block's :move
+actions applied, record its :effective-name as NAME, and return the representation
+block name. Returns NIL when NAME is not a dynamic block."
+  (let ((descriptor (%dynamic-block-descriptor host name)))
+    (when descriptor
+      (let* ((parameters (getf descriptor :parameters))
+             (actions (getf descriptor :actions))
+             (members (coerce (%block-member-snapshot host name) 'vector))
+             (anon (%allocate-anonymous-block-name host)))
+        (dolist (action actions)
+          (when (eq (getf action :type) :move)
+            (let* ((pname (getf action :parameter))
+                   (param (find pname parameters
+                                :key (lambda (p) (getf p :name)) :test #'string-equal))
+                   (vec (and param (%dynamic-move-vector param property-values))))
+              (when (and param vec)
+                (dolist (i (getf action :selection))
+                  (when (and (integerp i) (< -1 i (length members)))
+                    (setf (aref members i)
+                          (%translate-member-data (aref members i) vec))))))))
+        (let ((header (list (cons 0 "BLOCK") (cons 2 anon)
+                            (cons 70 1)   ; bit 0 = anonymous block
+                            (cons 10 (list 0.0d0 0.0d0 0.0d0)))))
+          (cador-add-table-record host (make-symbol-table-record
+                                        :kind :block-record :name anon :data header))
+          (clautolisp.drawing:add-block (cador-active-drawing host) anon header))
+        (loop for data across members
+              do (clautolisp.drawing:add-entity (cador-active-drawing host) data :block anon))
+        (setf (gethash anon (cador-dynamic-blocks host))
+              (list :parameters (%apply-property-values parameters property-values)
+                    :actions actions :effective-name name))
+        anon))))
+
+(defun %dynamic-block-properties (host name)
+  "The dynamic-block property list of NAME as an alist (param-name . value), using the
+stored value (or the base). NIL when NAME is not a dynamic block. The model behind vlax
+GetDynamicBlockProperties."
+  (let ((descriptor (%dynamic-block-descriptor host name)))
+    (when descriptor
+      (mapcar (lambda (p)
+                (cons (getf p :name) (or (getf p :value) (getf p :base) 0.0d0)))
+              (getf descriptor :parameters)))))

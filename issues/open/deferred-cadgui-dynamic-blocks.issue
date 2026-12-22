@@ -37,10 +37,49 @@ authored).
 
 * Acceptance criteria
 
-- [ ] A dynamic block definition with at least one parameter+action round-trips
-      through the model and renders its driven geometry.
-- [ ] vlax IsDynamicBlock / EffectiveName report the truth for such a block.
-- [ ] Headless cador/scene tests; suites green.
+- [X] A dynamic block definition with at least one parameter+action round-trips
+      through the model and renders its driven geometry. -- DONE (clautolisp
+      2.5.205, model level): a linear parameter + a move action; instantiating with
+      a property value produces an anonymous =*U= representation whose selected
+      members are translated by (value - base) * direction.
+- [X] vlax IsDynamicBlock / EffectiveName report the truth for such a block. --
+      DONE (clautolisp 2.5.205): =%block-record-dynamic-p= drives IsDynamicBlock;
+      EffectiveName of a =*U= representation INSERT returns the dynamic parent.
+- [X] Headless cador/scene tests; suites green. -- DONE: three cador tests
+      (linear-move round-trip, vlax-reports-truth, properties-report-values).
+
+* Progress -- model foundation + linear-move round-trip (clautolisp 2.5.205, 2026-12-22)
+
+New file =clautolisp/cador/source/command-dynamic-block.lisp= + a =dynamic-blocks=
+doc-session table (=model.lisp=); vlax wiring in =vlax-api.lisp=.
+
+- A dynamic block is a block carrying a DESCRIPTOR (:parameters / :actions /
+  :effective-name) in the =dynamic-blocks= table. =%define-dynamic-block= marks a block
+  dynamic; =%block-record-dynamic-p= answers IsDynamicBlock.
+- =%instantiate-dynamic-block host name property-values= applies the block's :move
+  actions to its base members (translate the selected members by the linear parameter's
+  (value - base) * direction), creates an anonymous =*U= representation block from the
+  driven geometry (=%allocate-anonymous-block-name=; 70 bit 0 = anonymous), and records
+  that representation's :effective-name as the parent. An INSERT of the representation
+  renders the driven geometry.
+- vlax: =%block-object= IsDynamicBlock = =%block-record-dynamic-p=;
+  =%entity-com-property-get= computes an INSERT's EffectiveName via =%block-effective-name=
+  (the =*U= representation's parent, else the block name).
+- =%dynamic-block-properties= -- the model behind vlax GetDynamicBlockProperties.
+- First landing models ONE parameter shape (:linear) and ONE action (:move) so a real
+  round-trip is exercised without the constraint solver.
+
+* Remaining (keeps this issue open)
+
+- All other parameter types (point / polar / rotation / flip / visibility / lookup /
+  alignment) and actions (stretch / scale / array / rotate / flip / lookup).
+- Visibility states and lookup tables; grips that edit parameter values.
+- The DWG =AcDbEvalGraph= / =AcDbBlockRepresentation= read and write (today the model
+  is in-memory, not persisted to DWG).
+- The GUI authoring surface -- BPARAMETER / BACTION in the block editor
+  ([[deferred-cadgui-block-editor]]); the B* authoring sysvars still carry no behaviour.
+- A user-facing (AutoLISP / command) authoring path -- authoring here is the programmatic
+  model API, exercised by tests.
 
 * References
 

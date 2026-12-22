@@ -3112,3 +3112,64 @@ xref tests to attach."
       (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "1"))
       (clautolisp.autolisp-host:host-command mock '("._refclose"))
       (is (= 2 (length (clautolisp.cador::%block-member-entities mock "B4")))))))
+
+;;; --- dynamic blocks: model + vlax truth + linear-move round-trip -----------
+
+(test command-dynamic-block-round-trips-a-linear-move
+  ;; A linear parameter + a move action: instantiating with a property value produces
+  ;; an anonymous *U representation whose selected member is translated by it.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "DYN"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYN"
+     :parameters (list (list :name "D" :type :linear :base 0.0d0 :value 0.0d0
+                             :direction '(1.0d0 0.0d0)))
+     :actions (list (list :type :move :parameter "D" :selection '(0))))
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYN" '(("D" . 5.0d0))))
+           (members (clautolisp.cador::%block-member-entities mock rep)))
+      (is (= 1 (length members)))
+      (let* ((line (first members))
+             (p1 (clautolisp.cador::%entity-group-value line 10))
+             (p2 (clautolisp.cador::%entity-group-value line 11)))
+        (is (< (abs (- (first p1) 5.0d0)) 1d-6))    ; start 0 -> 5
+        (is (< (abs (- (first p2) 6.0d0)) 1d-6))))))  ; end 1 -> 6
+
+(test command-dynamic-block-vlax-reports-truth
+  ;; IsDynamicBlock is true for a dynamic block (base or representation) and false for a
+  ;; plain block; EffectiveName of a *U representation is its dynamic parent.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "DYN2"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYN2"
+     :parameters (list (list :name "D" :type :linear :base 0.0d0 :direction '(1.0d0 0.0d0)))
+     :actions (list (list :type :move :parameter "D" :selection '(0))))
+    (is (clautolisp.cador::%block-record-dynamic-p mock "DYN2"))
+    (is (not (clautolisp.cador::%block-record-dynamic-p mock "NOPE")))
+    ;; the AutoCAD.Block object reports IsDynamicBlock
+    (let ((obj (clautolisp.cador::%block-object mock "DYN2")))
+      (is (gethash "IsDynamicBlock" (clautolisp.cador::cador-com-object-properties obj))))
+    (let ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYN2" '(("D" . 3.0d0)))))
+      (is (clautolisp.cador::%block-record-dynamic-p mock rep))
+      (is (string-equal "DYN2" (clautolisp.cador::%block-effective-name mock rep)))
+      ;; a non-representation block's effective name is itself
+      (is (string-equal "DYN2" (clautolisp.cador::%block-effective-name mock "DYN2"))))))
+
+(test command-dynamic-block-properties-report-instantiated-values
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "DYN3"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYN3"
+     :parameters (list (list :name "D" :type :linear :base 2.0d0 :value 2.0d0
+                             :direction '(1.0d0 0.0d0)))
+     :actions nil)
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYN3" '(("D" . 7.0d0))))
+           (props (clautolisp.cador::%dynamic-block-properties mock rep)))
+      (is (= 1 (length props)))
+      (is (string-equal "D" (car (first props))))
+      (is (< (abs (- (cdr (first props)) 7.0d0)) 1d-6)))))

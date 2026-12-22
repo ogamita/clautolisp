@@ -277,6 +277,11 @@ that is not part of a drawing."))
   ;; (NAME SNAPSHOT) -- NAME is the block being edited, SNAPSHOT the data
   ;; lists of its members at BEDIT time (for BCLOSE Discard).
   (block-edit-session nil)
+  ;; command-dynamic-block.lisp: block name -> dynamic-block descriptor
+  ;; (a plist :parameters / :actions / :effective-name). A block with a
+  ;; descriptor is a dynamic block (vlax IsDynamicBlock); an anonymous *U
+  ;; representation's :effective-name is its dynamic parent.
+  (dynamic-blocks (make-hash-table :test #'equalp))
   (ename-cache (make-hash-table :test #'equal))
   (ename-cache-drawing nil)
   ;; D1 §10: how many times the document's lock is held (a checked no-op).
@@ -338,6 +343,7 @@ whose own context thread performs the pick later."
 (%define-document-session-accessor cador-open-complex-handle doc-session-open-complex-handle)
 (%define-document-session-accessor cador-open-block-definition doc-session-open-block-definition)
 (%define-document-session-accessor cador-block-edit-session doc-session-block-edit-session)
+(%define-document-session-accessor cador-dynamic-blocks doc-session-dynamic-blocks)
 (%define-document-session-accessor %cador-block-entity-handle-cell doc-session-block-entity-handles)
 (%define-document-session-accessor %cador-extension-dictionary-cell doc-session-extension-dictionaries)
 (%define-document-session-accessor cador-ename-cache doc-session-ename-cache)
