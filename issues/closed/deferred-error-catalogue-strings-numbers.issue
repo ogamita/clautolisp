@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-error-catalogue-strings-numbers -- string and number builtins: error vs value per dialect
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: divergence
 #+DEPENDS: deferred-dialect-warning-rules-section-7
@@ -204,3 +204,21 @@ RTOS mode 3 went through single precision beyond 7 decimals: fixed.
 Not reproduced: the last digit at the limit (AutoCAD's 57.29577951308233 at 14
 decimals), the negative fraction of mode 4 / 5 at precision 31.
 Probes: probes/sunset/probe-catalogue-gaps-3.lsp and -4.lsp.
+
+* Done 2026-12-23 (clautolisp 2.6.74)
+
+Item 2: rows 63 (2.6.37), 67, 104, 111, 95 (2.4.100), 109, under each dialect,
+after a finer measure (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp,
+AutoCAD 2022, BricsCAD V25 fr_FR and V27 en_US). BricsCAD takes reals for
+integers in CHR, NTH, SUBSTR, BOOLE, LSH, VL-STRING-ELT, the starts of the string
+searches, the unit modes and precisions, not in ITOA, LOGAND, ~, GCD,
+VL-LIST->STRING; it does not check the only argument of +, *, /, MAX, MIN.
+The same on both products, hence under every dialect:
+- BOOLE has its 16 operators (clautolisp had 1, 6 and 7);
+- POLAR of a 2D point is a 2D point;
+- ANGTOF refuses a mode outside 0 to 4, and reads a number in mode 4;
+- VL-STRING-SUBST refuses a negative start.
+POLAR and DISTANCE carry a NaN.
+Known and left: on BricsCAD (chr 1e10) is "\000" (V25) or "" (V27).
+No new dialect warning: deferred-dialect-warning-rules-section-7.
+Tests: numeric-edge-catalogue-tests.lisp, nan-catalogue-tests.lisp.

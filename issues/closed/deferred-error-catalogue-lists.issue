@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-error-catalogue-lists -- list functions on improper lists and non-lists, per dialect
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: divergence
 #+DEPENDS: deferred-dialect-warning-rules-section-7
@@ -62,3 +62,18 @@ Done, under every dialect:
 Left: item 2, BricsCAD's values under --dialect bricscad (152 last, 160
 append, 172 apply, 180 subst, 195/196 foreach, 149 nth), with the warning
 the section 7 rules decide (deferred-dialect-warning-rules-section-7, pjb).
+
+* Done 2026-12-23 (clautolisp 2.6.74)
+
+Item 2: the value of each product under its dialect, after a finer measure
+(probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, AutoCAD 2022, BricsCAD
+V25 fr_FR and V27 en_US; results in probes/sunset/results). Found on the way,
+the same on both products, hence done under every dialect:
+- SUBST replaces the elements of the list only, not those of its sublists;
+- (nth 0 nil) is an error, (nth 0 '(1 . 2)) is 1;
+- FOREACH evaluates its body for the elements before a dotted tail.
+No new dialect warning: which of these differences warn, and when, is
+deferred-dialect-warning-rules-section-7. Case 157 (reverse) is in
+deferred-vendor-crash-diagnostics.
+Tests: list-edge-catalogue-tests.lisp, and equivalence-tests.lisp for the
+compiled FOREACH.

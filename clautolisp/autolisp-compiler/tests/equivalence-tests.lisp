@@ -217,6 +217,27 @@ portability warning is captured so it stays out of the test log."
     (is (null (%interpreted "(foreach e '(1 2 3))")))
     (is (null (%compiled "(foreach e '(1 2 3))")))))
 
+(test compiled-foreach-over-what-is-not-a-proper-list
+  "Atoms and dotted lists: BricsCAD answers the atom and drops the tail;
+elsewhere the body is evaluated for the elements, then it is an error
+(probes/sunset/probe-catalogue-gaps-5.lsp). Compiled as interpreted."
+  (let ((*error-output* (make-string-output-stream)))
+    (loop for (form expected) in '(("(foreach e 1 7)" 1)
+                                   ("(foreach e 1)" 1)
+                                   ("(foreach e '(1 2 . 3) (* e 10))" 20))
+          for bricscad = (format nil "(progn (setq *AUTOLISP-DIALECT* 'bricscad-v27) ~A)" form)
+          do (is (eql expected (%interpreted bricscad)) "~A interpreted" form)
+             (is (eql expected (%compiled bricscad)) "~A compiled" form)
+             (dolist (run '(%interpreted %compiled))
+               (is (eq :error
+                       (handler-case (funcall run form)
+                         (clautolisp.autolisp-runtime:autolisp-runtime-error ()
+                           :error)))
+                   "~A ~A" run form)))
+    (let ((text "(progn (setq seen nil) (vl-catch-all-apply '(lambda () (foreach e '(1 2 . 3) (setq seen (cons e seen))))) seen)"))
+      (is (equal '(2 1) (%interpreted text)))
+      (is (equal '(2 1) (%compiled text))))))
+
 
 (test compiled-calls-check-function-values-like-the-interpreter
   "A lambda LIST called directly is checked at the call site in compiled

@@ -34,6 +34,8 @@
                     ("(expt n 2)" . "-nan(ind).0")
                     ("(float n)" . "-nan(ind).0")
                     ("(list n)" . "(-nan(ind).0)")
+                    ("(polar '(0 0) n 1)" . "(-nan(ind).0 -nan(ind).0)")
+                    ("(distance (list n 0) '(0 0))" . "-nan(ind).0")
                     ("(atof \"nan\")" . "nan.0")
                     ("(atof \"-nan(ind)\")" . "-nan(ind).0")
                     ("(atof \"inf\")" . "inf.0")))

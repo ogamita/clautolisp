@@ -5,9 +5,9 @@
 ;;;; deferred-error-catalogue-lists, items 3 and 4 (error-processing
 ;;;; catalogue, AutoCAD 2022 / BricsCAD V25 / V26, 2026-11-03):
 ;;;; - (append '(1) 2) signals on both products (case 159);
-;;;; - (apply '+ '(1 . 2)) and (foreach x '(1 . 2) x) signalled with the
-;;;;   HOST Lisp's message (cases 172, 196): AutoLISP errors now, under
-;;;;   every dialect (BricsCAD's values wait for the section 7 rules).
+;;;; - each dialect's answer for dotted lists, atoms and reals as indexes:
+;;;;   probes/sunset/probe-catalogue-gaps-5.lsp (2026-12-23), AutoCAD 2022,
+;;;;   BricsCAD V25 / V27; the results are in probes/sunset/results/.
 ;;;; Uses %EDGE-RUN (numeric-edge-catalogue-tests.lisp).
 
 (defparameter +list-edge-dialects+ '(:strict :autocad-2022 :bricscad-v25 :bricscad-v27))
@@ -26,19 +26,76 @@
     (is (equal '(1) (%edge-run dialect "(append '(1) nil)")) "~S nil" dialect)
     (is (null (%edge-run dialect "(append)")) "~S none" dialect)))
 
-(test apply-on-a-dotted-argument-list-is-an-autolisp-error
-  (dolist (dialect +list-edge-dialects+)
-    (let ((message (%edge-error-message dialect "(apply '+ '(1 . 2))")))
-      (is (and message (search "APPLY expects a proper list of arguments, got (1 . 2)." message))
-          "~S: ~S" dialect message)
-      (is (not (and message (search "VALUES-LIST" message))) "~S host message" dialect))
-    (is (eql 3 (%edge-run dialect "(apply '+ '(1 2))")) "~S proper" dialect)
-    (is (eql 0 (%edge-run dialect "(apply '+ nil)")) "~S nil" dialect)))
+(defun %edge-rows (rows)
+  "Each of ROWS is (SOURCE OTHERS AUTOCAD BRICSCAD): the value of SOURCE under
+strict, AutoCAD 2022, BricsCAD V25 / V27; :ERROR for an error, T for the
+symbol T."
+  (loop for (source . expected) in rows
+        do (loop for dialect in +list-edge-dialects+
+                 for value in (list (first expected) (second expected)
+                                    (third expected) (third expected))
+                 for result = (%edge-run dialect source)
+                 do (if (eq value :error)
+                        (is (and (consp result) (eq :error (first result)))
+                            "~S ~A: ~S instead of an error" dialect source result)
+                        (is (if (eq value t)
+                                (eq result (clautolisp.autolisp-runtime:intern-autolisp-symbol "T"))
+                                (equal value result))
+                            "~S ~A: ~S instead of ~S" dialect source result value)))))
 
-(test foreach-on-a-dotted-list-is-an-autolisp-error
-  (dolist (dialect +list-edge-dialects+)
-    (let ((message (%edge-error-message dialect "(foreach x '(1 . 2) x)")))
-      (is (and message (search "FOREACH list argument must evaluate to a proper list" message))
-          "~S: ~S" dialect message)
-      (is (not (and message (search "is not of type" message))) "~S host message" dialect))
-    (is (eql 2 (%edge-run dialect "(foreach x '(1 2) x)")) "~S proper" dialect)))
+(test dotted-lists-and-atoms-per-dialect
+  (%edge-rows
+   '(("(last '(1 2 . 3))"                  :error :error 2)
+     ("(last 1)"                           :error :error :error)
+     ("(append '(1 . 2) '(3))"             :error :error (1 3))
+     ("(append '(1 . 2) '(3 . 4))"         :error :error (1 3 . 4))
+     ("(append '(1 . 2) '(3 . 4) '(5))"    :error :error (1 3 5))
+     ("(append '(1 . 2) nil)"              :error :error (1 . 2))
+     ("(append nil '(1 . 2) nil)"          :error :error (1))
+     ("(append '(1 . 2) '(3) nil)"         :error :error (1 3))
+     ("(append '(1) '(3 . 4))"             (1 3 . 4) :error (1 3 . 4))
+     ("(append '(1 . 2))"                  (1 . 2) :error (1 . 2))
+     ("(append nil 5 nil)"                 :error :error :error)
+     ("(apply '+ '(1 2 . 3))"              :error :error 3)
+     ("(apply 'list '(1 2 . 3))"           :error :error (1 2))
+     ("(apply 'list 1)"                    :error :error :error)
+     ("(apply '+ nil)"                     0 0 0))))
+
+(test subst-replaces-the-elements-of-the-list-only
+  (%edge-rows
+   '(("(subst 1 2 '(2 (2) 3))"             (1 (2) 3) (1 (2) 3) (1 (2) 3))
+     ("(subst 1 '(2) '(1 2))"              (1 2) (1 2) (1 2))
+     ("(subst 1 '(2) '(1 (2)))"            (1 1) (1 1) (1 1))
+     ("(subst 1 2 nil)"                    nil nil nil)
+     ("(subst 1 2 3)"                      3 :error 3)
+     ("(subst 1 2 2)"                      2 :error 2)
+     ("(subst 1 2 '(3 . 2))"               (3 . 2) :error (3))
+     ("(subst 1 2 '(2 . 3))"               (1 . 3) :error (1)))))
+
+(test nth-walks-no-further-than-its-index
+  (%edge-rows
+   '(("(nth 0 '(1 . 2))"                   1 1 1)
+     ("(nth 5 '(1 2))"                     nil nil nil)
+     ("(nth 0 nil)"                        :error :error :error)
+     ("(nth 1 nil)"                        :error :error :error)
+     ("(nth 0 1)"                          :error :error :error)
+     ("(nth 1 '(1 . 2))"                   :error :error :error)
+     ("(nth 1.9 '(1 2))"                   :error :error 2)
+     ("(nth -0.5 '(1 2))"                  :error :error 1)
+     ("(nth -1.5 '(1 2))"                  :error :error :error)
+     ("(nth 2.0 '(1 2))"                   :error :error nil))))
+
+(test foreach-on-what-is-not-a-proper-list
+  (%edge-rows
+   '(("(foreach x 1 7)"                    :error :error 1)
+     ("(foreach x 1)"                      :error :error 1)
+     ("(foreach x nil 7)"                  nil nil nil)
+     ("(foreach x '(1 . 2) x)"             :error :error 1)
+     ("(foreach x '(1 2 . 3) 7)"           :error :error 7)
+     ("(foreach x '(1 2) x)"               2 2 2)
+     ;; the elements before the tail are walked before the error
+     ("(progn (setq seen nil) (vl-catch-all-apply '(lambda () (foreach x '(1 2 . 3) (setq seen (cons x seen))))) seen)"
+      (2 1) (2 1) (2 1))
+     ;; and the variable is given back its value
+     ("(progn (setq x 9) (vl-catch-all-apply '(lambda () (foreach x '(1 . 2) x))) x)"
+      9 9 9))))

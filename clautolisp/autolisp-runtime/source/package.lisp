@@ -161,7 +161,9 @@
    #:check-usubr-arity
    #:autolisp-true-symbol
    #:check-repeat-count
-   #:check-foreach-sequence
+   #:foreach-initial-result
+   #:check-foreach-tail
+   #:do-foreach-elements
    #:bind-foreach-variable
    #:foreach-empty-body-result
    #:eval-lambda-form

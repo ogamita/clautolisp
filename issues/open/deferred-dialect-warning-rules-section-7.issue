@@ -156,3 +156,13 @@ section 7, and some contradict it:
   numeric-edges-vendor-divergences.issue: these were written under the AGENTS.md
   case 2 / case 3 rules (B.2). Each needs re-reading once B.1 to B.3 are
   decided.
+
+* Note 2026-12-23: divergences implemented without a warning
+
+clautolisp 2.6.37, 2.6.38 and 2.6.74 give the values of each product for the
+rows of deferred-error-catalogue-lists and -strings-numbers (both closed)
+without a new warning tag. Whether they need one is for this issue:
+dotted lists and atoms (LAST, APPEND, APPLY, SUBST, FOREACH), reals for
+integers (CHR, NTH, SUBSTR, BOOLE, LSH, ...), the unchecked only argument of
++, *, /, MAX, MIN, starts beyond the end of a string, symbols given for strings,
+unit modes out of range.
