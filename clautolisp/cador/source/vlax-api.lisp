@@ -363,7 +363,8 @@ return its (live, initially empty) AutoCAD.Block object."
       (cador-add-table-record
        host (make-symbol-table-record
              :kind :block-record :name name
-             :data (list (cons 0 "BLOCK") (cons 2 name) (cons 70 0)))))
+             :data (list (cons 0 "BLOCK") (cons 2 name) (cons 70 0)
+                         (cons 10 (append (%maybe-com-point (first args)) '()))))))
     (com-object->vla (%block-object host name))))
 
 (defun %layers-add (host args)
@@ -568,10 +569,7 @@ the displacement between the two points."
          (dx (- (first to) (first from)))
          (dy (- (second to) (second from)))
          (dz (- (or (third to) 0.0d0) (or (third from) 0.0d0))))
-    (%entity-translate entity dx dy dz)
-    (dolist (handle (%entity-subentity-handles host entity))
-      (let ((sub (cador-find-entity-by-handle host handle)))
-        (when sub (%entity-translate sub dx dy dz))))
+    (%entity-translate host entity dx dy dz)
     nil))
 
 (defun %entity-rotate (host entity args)
@@ -586,10 +584,7 @@ subentities) about the base point, in radians about +Z."
                   (coerce a 'double-float)))
          (bx (first base))
          (by (second base)))
-    (%entity-rotate-one entity bx by angle)
-    (dolist (handle (%entity-subentity-handles host entity))
-      (let ((sub (cador-find-entity-by-handle host handle)))
-        (when sub (%entity-rotate-one sub bx by angle))))
+    (%entity-rotate-one host entity bx by angle)
     nil))
 
 (defun %entity-copy (host entity)
@@ -857,8 +852,11 @@ cador approximates from the stored groups (deferred-spec-research)."
   "The entity-backed method surface. Returns (values RESULT T) when
 handled, (values NIL NIL) otherwise."
   (let ((entity (%resolve-backing-entity host object)))
-    (if (null entity)
-        (values nil nil)
+    (cond
+      ((%extension-dictionary-method-p host object name)
+       (values (%get-extension-dictionary host object) t))
+      ((null entity) (values nil nil))
+      (t
         (cond
           ((and (string-equal name "GetAttributes")
                 (eq (entity-handle-kind entity) :insert))
@@ -886,7 +884,9 @@ handled, (values NIL NIL) otherwise."
            (values (%lwpolyline-set-bulge entity (first args) (second args)) t))
           ((string-equal name "IntersectWith")
            (values (%entity-intersect-with host entity args) t))
-          (t (values nil nil))))))
+          ((%entity-method entity name)
+           (values (%call-entity-method host entity (%entity-method entity name) args) t))
+          (t (values nil nil)))))))
 
 (defun %lwpolyline-vertex-tail (entity index operator-name)
   "The data tail starting at the INDEX-th 10 group of an LWPOLYLINE."
@@ -985,15 +985,18 @@ returns (X1 Y1 Z1 X2 ...) -- an EMPTY one when they do not meet
 
 (defun %entity-fallback-method-p (host object name)
   (let ((entity (%resolve-backing-entity host object)))
-    (and entity
+    (if (or (null entity) (string-equal name "GetExtensionDictionary"))
+        (%extension-dictionary-method-p host object name)
+        (and
          (or (and (string-equal name "GetAttributes")
                   (eq (entity-handle-kind entity) :insert))
              (and (member name '("GetBulge" "SetBulge") :test #'string-equal)
                   (eq (entity-handle-kind entity) :lwpolyline))
              (member name '("Delete" "Erase" "Update" "Move" "Rotate"
                             "Copy" "GetBoundingBox" "IntersectWith")
-                     :test #'string-equal))
-         t)))
+                     :test #'string-equal)
+             (%entity-method entity name))
+         t))))
 
 (defun %collection-fallback-method (host object name args)
   "Handle the generic collection methods (Item, Add, Delete) that live
@@ -1002,6 +1005,8 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
   (let ((kind (cador-com-object-collection-kind object)))
     (cond
       ((%service-method object name) (%invoke-service-method host object name args))
+      ((%creation-method host object name)
+       (values (funcall (%creation-method host object name) host object args) t))
       ((%collection-method object name)
        (values (funcall (%collection-method object name) host object args) t))
       ((and (string-equal name "Item")
@@ -1062,6 +1067,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
   "Whether %COLLECTION-FALLBACK-METHOD would handle NAME on OBJECT."
   (let ((kind (cador-com-object-collection-kind object)))
     (or (and (%service-method object name) t)
+        (and (%creation-method host object name) t)
         (and (%collection-method object name) t)
         (and (cador-com-object-collection-p object) (string-equal name "Item"))
         (and (member kind '(:blocks :layers :textstyles :dimstyles)) (string-equal name "Add") t)
@@ -1130,6 +1136,8 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
                           :kinds (:text :attrib :attdef :insert))
     ("Mode"               :group 70  :type :integer :default 0
                           :kinds (:attrib :attdef))
+    ("NumberOfLoops"      :group 91  :type :integer :read-only t
+                          :kinds (:hatch))
     ("Elevation"          :group 38  :type :real    :default 0.0d0
                           :kinds (:lwpolyline))
     ("Name"               :group 2   :type :string  :default ""
@@ -1244,6 +1252,22 @@ ATTRIB / ATTDEF."
   (and (string-equal name "HasAttributes")
        (eq (entity-handle-kind entity) :insert)))
 
+(defun %entity-variant-object-name (entity)
+  "The ObjectName of an entity whose type has several classes, or NIL."
+  (flet ((last-marker ()
+           (let ((marker (find 100 (entity-handle-data entity) :from-end t
+                               :key (lambda (pair) (and (consp pair) (car pair))))))
+             (cdr marker))))
+    (case (entity-handle-kind entity)
+      ((:dimension :arc_dimension) (last-marker))
+      (:insert (and (equal (last-marker) "AcDbMInsertBlock") "AcDbMInsertBlock"))
+      (:polyline (let ((flags (or (%entity-group-value entity 70) 0)))
+                   (cond ((logtest 8 flags) "AcDb3dPolyline")
+                         ((logtest 16 flags) "AcDbPolygonMesh")
+                         ((logtest 64 flags) "AcDbPolyFaceMesh"))))
+      (:vertex (and (logtest 32 (or (%entity-group-value entity 70) 0))
+                    "AcDb3dPolylineVertex")))))
+
 (defun %entity-com-property-get (host object name)
   "Read entity-backed COM property NAME. Returns (values VALUE T) when
 bridged, (values NIL NIL) otherwise."
@@ -1253,7 +1277,8 @@ bridged, (values NIL NIL) otherwise."
       ((string-equal name "ObjectName")
        (let ((kind (entity-handle-kind entity)))
          (values (%al-string
-                  (or (cdr (assoc kind *entity-com-object-names*))
+                  (or (%entity-variant-object-name entity)
+                      (cdr (assoc kind *entity-com-object-names*))
                       (concatenate 'string "AcDb"
                                    (string-capitalize (symbol-name kind)))))
                  t)))
@@ -1312,7 +1337,9 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
         :com-read-only-property
         "VLA-OBJECT property ~A is read-only." name))
       ((%alignment-property-p entity name)
-       (values (setf (%entity-alignment entity) value) t))
+       (setf (%entity-alignment entity) value)
+       (%realign-text entity)
+       (values value t))
       ((%curve-com-property-p entity name)
        (values (%curve-com-property-put entity name value) t))
       ((string-equal name "Visible")
@@ -1348,7 +1375,13 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
                  (:point
                   (%entity-set-group entity group
                                      (%unwrap-com-point value name))))
+               (unless (string-equal name "InsertionPoint") (%realign-text entity))
                (values value t))))))))
+
+(defun %realign-text (entity)
+  "The first point of a justified text follows from its alignment point."
+  (when (member (entity-handle-kind entity) '(:text :attrib :attdef))
+    (setf (entity-handle-data entity) (%normalise-text-alignment (entity-handle-data entity)))))
 
 (defun %entity-com-property-known-p (host object name)
   (let ((entity (%resolve-backing-entity host object)))
@@ -2082,7 +2115,11 @@ radians, stored normalised into [0, 2pi) as entget reports them."
    host collection-kind
    (list (cons 0 "CIRCLE") (cons 8 (%current-layer-name host))
          (cons 10 (copy-list (%unwrap-com-point (first args) "AddCircle")))
-         (cons 40 (%com-real-argument (second args) "AddCircle")))
+         (cons 40 (let ((radius (%com-real-argument (second args) "AddCircle")))
+                    ;; AutoCAD 2022: degenerate geometry; BricsCAD takes any
+                    (unless (or (plusp radius) (eq :bricscad (%current-product)))
+                      (%automation-error "Automation Error. AddCircle: the radius is ~A" radius))
+                    radius)))
    'add-circle))
 
 (defun %model-add-lwpolyline (host collection-kind args)

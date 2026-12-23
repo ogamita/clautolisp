@@ -119,25 +119,8 @@ property group) when absent."
       (t rest))))
 
 ;;; --- SCALE: selection, base point, factor ----------------------------
-(defun %entity-scale (entity base k)
-  (let ((kind (entity-handle-kind entity))
-        (bx (first base)) (by (second base)) (bz (or (third base) 0.0d0)))
-    (flet ((about (p)
-             (let ((x (+ bx (* k (- (%num (first p)) bx))))
-                   (y (+ by (* k (- (%num (second p)) by)))))
-               (if (cddr p) (list x y (+ bz (* k (- (%num (third p)) bz)))) (list x y)))))
-      (%entity-map-point-groups
-       entity #'about
-       (case kind
-         ((:ellipse :ray :xline) '(10))      ; 11 is a vector / direction there
-         (t '(10 11 12 13))))
-      (case kind
-        ((:circle :arc :text :mtext :attrib :attdef)
-         (let ((r (%entity-group-value entity 40)))
-           (when r (%entity-set-group entity 40 (* k r)))))
-        (:ellipse (%entity-set-group entity 11 (%v* k (%entity-group-value entity 11))))
-        (:insert (dolist (c '(41 42 43))
-                   (%entity-set-group entity c (* k (or (%entity-group-value entity c) 1.0d0)))))))))
+(defun %entity-scale (host entity base k)
+  (%move-entity host entity (%scaling base (%num k))))
 
 (defun %cmd-scale (host tokens)
   (multiple-value-bind (entities rest) (%command-selection host tokens)
@@ -145,11 +128,7 @@ property group) when absent."
           (k (%command-token-number (second rest))))
       (when (and base k)
         (setf rest (cddr rest))
-        (dolist (e entities)
-          (%entity-scale e base k)
-          (dolist (handle (%entity-subentity-handles host e))
-            (let ((sub (cador-find-entity-by-handle host handle)))
-              (when sub (%entity-scale sub base k))))))
+        (dolist (e entities) (%entity-scale host e base k)))
       rest)))
 
 ;;; --- ALIGN: selection, source/destination pairs, RETURN, scale? -------
@@ -169,11 +148,8 @@ property group) when absent."
                           0.0d0))
                (dx (- (first d1) (first s1))) (dy (- (second d1) (second s1))))
           (dolist (e entities)
-            (dolist (x (cons e (loop for h in (%entity-subentity-handles host e)
-                                     for sub = (cador-find-entity-by-handle host h)
-                                     when sub collect sub)))
-              (%entity-rotate-one x (first s1) (second s1) angle)
-              (%entity-translate x dx dy 0.0d0)))))
+            (%entity-rotate-one host e (first s1) (second s1) angle)
+            (%entity-translate host e dx dy 0.0d0))))
       rest)))
 
 ;;; --- EXPLODE: polylines into their LINE / ARC spans -------------------
@@ -182,7 +158,8 @@ property group) when absent."
 layer and property groups."
   (let ((props (loop for code in (cons 8 *property-codes*)
                      for v = (%entity-group-value entity code)
-                     when v collect (cons code v))))
+                     ;; a thickness of 0 is not written
+                     when (and v (not (and (eql code 39) (zerop v)))) collect (cons code v))))
     (if (< (abs bulge) 1d-12)
         (append (list (cons 0 "LINE")) props
                 (list (cons 10 (list (first p) (second p) z))
@@ -268,7 +245,7 @@ layer and property groups."
                        (some (lambda (w) (%outline-in-window-p (%entity-outline host e)
                                                                (first w) (second w)))
                              windows))
-                  (%entity-translate e (first d) (second d) (or (third d) 0.0d0))
+                  (%entity-translate host e (first d) (second d) (or (third d) 0.0d0))
                   (case (entity-handle-kind e)
                     ((:line :lwpolyline :solid :trace)
                      (dolist (pair (entity-handle-data e))
@@ -277,7 +254,7 @@ layer and property groups."
                                   (inside-p (cdr pair)))
                          (setf (cdr pair) (moved (cdr pair))))))
                     (t (when (inside-p (%entity-group-value e 10))
-                         (%entity-translate e (first d) (second d)
+                         (%entity-translate host e (first d) (second d)
                                             (or (third d) 0.0d0))))))))))
       tokens)))
 

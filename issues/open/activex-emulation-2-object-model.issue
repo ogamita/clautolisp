@@ -84,6 +84,81 @@ Left out, or not as on a product:
 - Dictionaries.Add of a name that is there gives an object that is not =equal= to the first
   on AutoCAD; it is here, as on BricsCAD.
 
+** Slice 3, done 2026-12-23 (clautolisp 2.6.88)
+
+=autolisp-builtins-core/source/utility-object.lisp=; measured in AutoCAD 2022, BricsCAD V25.2
+and V27.1 (=probes/sunset/probe-activex-step2c.lsp=). V25 and V27 answer alike. A unit out of
+range is an error on AutoCAD; BricsCAD takes the nearest unit there is.
+
+AutoCAD 2022 gave no answer for 250 s on =(vla-angletostring u 0.785398 acdegrees 99)= in the
+first run and was stopped; the second run, without that line, went to its end. Whether it was
+a crash or a loop was not looked for: *do not probe that precision on AutoCAD*.
+
+Left out, or not as on a product:
+
+- GetInput, GetSubEntity, GetRemoteFile, PutRemoteFile and LaunchBrowserDialog: errors, and
+  =vlax-method-applicable-p= answers nil where the products answer T.
+- The prompts (Get..., GetEntity) were not measured, as they wait for the user. They follow the
+  documentation and the GET... functions.
+- =vla-polarpoint= of a point given as a plain list is an error on AutoCAD (=vlax-invoke= takes
+  it); clautolisp takes the list in both.
+
+** Slice 4, done 2026-12-23 (clautolisp 2.6.89)
+
+=cador/source/entity-creation.lisp= and =dimension-creation.lisp=; measured in AutoCAD 2022,
+BricsCAD V25.2 and V27.1 (=probes/sunset/probe-activex-step2d.lsp=: simple entities, =step2e=:
+hatches, leaders, dimensions, =step2f=: where the text of a dimension goes; the last not on V27).
+V25 and V27 answer alike.
+
+BricsCAD V25 stopped at =AddLeader= with =nil= for the annotation: *do not run that line there*.
+The probes do not have it any more.
+
+Left out, or not as on a product:
+
+- The patterns of hatches other than ANSI31, ANSI37 and SOLID have their name, but no lines (78 is
+  0): the definitions are in the products' own files. Gradients are not there.
+- The text of a dimension is placed as measured with the metric variables. DIMTAD 0 and DIMTIH 1
+  follow the documentation. Text that does not fit in the angle or in the arc: the products
+  move it outside, and the point of the arc (10 or 16) with it; here it stays in the middle.
+- BricsCAD puts the text of a radius or a diameter with a long leader 1.6 to 2.2 further than
+  here; the rule was not found. The width of "\U+2205" and of the arc sign is not that of the
+  products, which moves the text of a diameter by 0.3.
+- An aligned dimension between two equal points has its text elsewhere.
+- =AddMInsertBlock= makes no attributes.
+- A plain list is taken where AutoCAD wants a variant.
+- The properties of a dimension (Measurement, TextOverride, StyleName, TextPosition...) come with
+  slice 6.
+
+** Slice 5, done 2026-12-23 (clautolisp 2.6.90)
+
+=cador/source/entity-transform.lisp= (moving, turning, scaling, mirroring each kind of entity,
+for the methods and the commands) and =entity-methods.lisp=; measured in AutoCAD 2022, BricsCAD
+V25.2 and V27.1 (=probes/sunset/probe-activex-step2g.lsp=: transformations, =step2h=: offset,
+arrays, explode, extended data, extension dictionary, =step2i=: exploded blocks, mirrored
+texts, offset polylines). V25 and V27 answer alike.
+
+BricsCAD V25 stopped at =(vlax-invoke obj 'SetXData '(1001 1000) '("AXAPP" "z"))=, plain lists
+for arrays: *do not run that line there*. The probes do not have it any more.
+
+Left out, or not as on a product:
+
+- =Offset= of an ellipse or a spline is an error here; the products make a spline close to it.
+- A plain list as the matrix of =TransformBy= is an error here; AutoCAD takes it through
+  =vlax-invoke= and computes nonsense.
+- A number for a string (1000) of =SetXData=: BricsCAD stores bytes of memory; here an empty
+  string under a BricsCAD dialect.
+- =Offset= inward past the centre of the first arc of an open polyline: the products put an arc
+  about the corner in its place, here the arc is only left out.
+- An array of one row, several columns and several levels: AutoCAD 2022 gives the levels only
+  (measured for 1 x 2 x 2), and so does clautolisp under an AutoCAD dialect.
+- =Mirror= of a hatch on V25 turned the pattern (52), V27 did not; here it stays as on V27.
+- The scales of a block reference that differ (=Explode= under a BricsCAD dialect): circles, arcs,
+  lines, points and texts are right; a polyline with arcs, an MTEXT or a nested reference is not.
+- =Highlight= does nothing: there is no display.
+
+Besides: =Blocks.Add= keeps the base point, a justified text gets its first point again when a
+property changes, and the angle (50) of an MTEXT follows its direction (11).
+
 * Acceptance criteria
 
 - =entget=, the table functions and ActiveX see the same data after each call.

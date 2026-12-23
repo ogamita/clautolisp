@@ -274,6 +274,10 @@
    ;; The services of Application and Document (activex-emulation-2).
    (:file "cador/source/document-services")
    (:file "cador/source/document-collections")
+   (:file "cador/source/entity-creation")
+   (:file "cador/source/dimension-creation")
+   (:file "cador/source/entity-transform")
+   (:file "cador/source/entity-methods")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))
   :in-order-to ((asdf:test-op
@@ -408,6 +412,7 @@ application for headless interactive/scriptable testing (generalises cador)."
    ;; constants runs; cador-activex-enumeration-constants-unbound).
    (:file "autolisp-builtins-core/source/activex-constants-table")
    (:file "autolisp-builtins-core/source/api")
+   (:file "autolisp-builtins-core/source/utility-object")
    (:file "autolisp-builtins-core/source/diesel")
    ;; the source-file editing module (sedit-bugs-and-design.issue) — after api,
    ;; it uses the AutoLISP printer defined there.

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.87 / alfe 2.6.87 /
-read-autolisp 2.6.87). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.90 / alfe 2.6.90 /
+read-autolisp 2.6.90). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -715,6 +715,23 @@ include the sheet of a layout. The memory of a closed document is freed.
 properties of ~SummaryInfo~ are not saved in the file. The command ~UCS~ ~World~ makes the world
 coordinate system current. ~vlax-property-available-p~ takes its third argument, ~T~ to ask
 whether the property can be set. A variant prints as on the CADs: ~#<variant 8 abc>~.
+2.6.88: the ActiveX ~Utility~ object of the document: conversions (~AngleToReal~,
+~AngleToString~, ~DistanceToReal~, ~RealToString~), ~PolarPoint~, ~AngleFromXAxis~,
+~TranslateCoordinates~, ~CreateTypedArray~, ~IsURL~, ~GetObjectIdString~, ~Prompt~, and the
+prompts ~GetPoint~, ~GetCorner~, ~GetDistance~, ~GetAngle~, ~GetOrientation~, ~GetInteger~,
+~GetReal~, ~GetKeyword~, ~GetString~ and ~GetEntity~ with ~InitializeUserInput~.
+2.6.89: the ActiveX methods that make entities, in the model space, the paper space and blocks:
+~AddText~, ~AddMText~, ~AddPoint~, ~AddPolyline~, ~Add3DPoly~, ~AddRay~, ~AddXline~, ~AddEllipse~,
+~AddSpline~, ~AddSolid~, ~AddTrace~, ~Add3DFace~, ~AddShape~, ~AddMInsertBlock~, ~AddHatch~ (with
+~AppendOuterLoop~, ~AppendInnerLoop~, ~Evaluate~ and ~NumberOfLoops~), ~AddLeader~ and the eight
+~AddDim...~ methods, whose dimensions have their block. ~entget~ of an entity of the paper space
+gives the name of the layout (410). An array of blocks keeps its class in a DXF file.
+2.6.90: the ActiveX methods of the entities: ~Mirror~, ~Mirror3D~, ~Rotate3D~, ~ScaleEntity~,
+~TransformBy~, ~Offset~, ~ArrayPolar~, ~ArrayRectangular~, ~Explode~, ~GetXData~, ~SetXData~,
+~GetExtensionDictionary~ and ~Highlight~, and the property ~HasExtensionDictionary~. The commands
+MOVE, ROTATE, SCALE, MIRROR, ALIGN, ROTATE3D and ARRAY treat every kind of entity as the products
+do: they turn arcs, keep the axis of an ellipse, mirror bulges, and draw a dimension again, whose
+copy has a block of its own.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

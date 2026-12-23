@@ -462,7 +462,8 @@ note on ENTMAKE in the spec."
                                                (cons "AcDbEntity"
                                                      (entity-family-subclasses family))
                                                (entity-family-subclasses family))
-                                  unless (member m present :test #'string=)
+                                  unless (or (member m present :test #'string=)
+                                             (%other-class-present-p m present))
                                     collect (cons 100 m)))))))
           (values with-subclasses nil))))))
 
@@ -547,6 +548,18 @@ SUBCLASSES."
     (when (and (consp pair) (%group-code= (car pair) 100)
                (stringp (cdr pair)) (string-equal (cdr pair) marker))
       (return t))))
+
+(defparameter *sibling-classes*
+  '(("AcDbBlockReference" "AcDbMInsertBlock")
+    ("AcDb2dPolyline" "AcDb3dPolyline" "AcDbPolygonMesh" "AcDbPolyFaceMesh")
+    ("AcDb2dVertex" "AcDb3dPolylineVertex" "AcDbPolygonMeshVertex" "AcDbPolyFaceMeshVertex"
+     "AcDbFaceRecord"))
+  "(MARKER OTHER...): the class of a family, and those an entity of the family can have
+instead.")
+
+(defun %other-class-present-p (marker present)
+  "Whether one of the markers PRESENT is that of a class used instead of MARKER's."
+  (intersection (rest (assoc marker *sibling-classes* :test #'string=)) present :test #'string=))
 
 (defparameter *marker-only-types*
   '(("LEADER" "AcDbEntity" "AcDbLeader")

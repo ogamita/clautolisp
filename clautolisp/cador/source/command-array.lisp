@@ -19,29 +19,19 @@
 ;;;; the headless model does not hold.
 
 (defun %copy-translated (host entity dx dy &optional (dz 0.0d0))
-  (let ((clone (%clone-entity-with-run host entity)))
-    (%entity-translate clone dx dy dz)
-    (dolist (h (%entity-subentity-handles host clone))
-      (let ((sub (cador-find-entity-by-handle host h)))
-        (when sub (%entity-translate sub dx dy dz))))
-    clone))
+  (%copy-moved host entity (%translation dx dy dz) :in-command t))
 
 (defun %copy-rotated (host entity cx cy angle rotate-items)
   "A copy of ENTITY turned by ANGLE about (CX CY): moved along the circle,
 and itself rotated when ROTATE-ITEMS."
-  (let ((clone (%clone-entity-with-run host entity)))
-    (dolist (x (cons clone (loop for h in (%entity-subentity-handles host clone)
-                                 for sub = (cador-find-entity-by-handle host h)
-                                 when sub collect sub)))
-      (if rotate-items
-          (%entity-rotate-one x cx cy angle)
-          ;; Move the item's reference point only, keeping its orientation.
-          (let* ((p (%entity-group-value x 10))
-                 (c (cos angle)) (s (sin angle))
-                 (rx (- (first p) cx)) (ry (- (second p) cy)))
-            (%entity-translate x (- (+ cx (- (* c rx) (* s ry))) (first p))
-                               (- (+ cy (+ (* s rx) (* c ry))) (second p)) 0.0d0))))
-    clone))
+  (if rotate-items
+      (%copy-moved host entity (%rotation (list cx cy 0) '(0.0d0 0.0d0 1.0d0) angle)
+                   :in-command t)
+      ;; Move the item's reference point only, keeping its orientation.
+      (let* ((p (%entity-group-value entity 10)) (c (cos angle)) (s (sin angle))
+             (rx (- (first p) cx)) (ry (- (second p) cy)))
+        (%copy-translated host entity (- (+ cx (- (* c rx) (* s ry))) (first p))
+                          (- (+ cy (+ (* s rx) (* c ry))) (second p))))))
 
 (defun %rect-array (host entities rows cols row-gap col-gap &key column-major)
   (let ((cells (if column-major
