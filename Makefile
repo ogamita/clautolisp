@@ -401,6 +401,9 @@ check-native-pipeline-yaml:  ## Fail if GitLab would refuse .gitlab/native.yml (
 	python3 scripts/check-native-pipeline-yaml.py
 	python3 scripts/tests/test-check-native-pipeline-yaml.py
 
+check-cad-command-names:  ## Fail if cador's list of command names is not the one of the autolisp-spec inventory.
+	python3 scripts/command-names-to-cador.py --check
+
 check-probe-families:  ## Fail if a probe file is in no family, or a family is gated by no probe job (ci-detect-probe-changes.py).
 	python3 scripts/ci-detect-probe-changes.py check
 	python3 scripts/tests/test-ci-detect-probe-changes.py

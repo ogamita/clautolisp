@@ -243,6 +243,8 @@
    (:file "cador/source/bricscad-sysvar-overrides")
    (:file "cador/source/command-log")
    (:file "cador/source/prompt-api")
+   ;; embedded at compile time by the next source
+   (:static-file "cador/data/cad-commands.sexp")
    (:file "cador/source/command-api")
    (:file "cador/source/insert-file")
    (:file "cador/source/command-geometry")
