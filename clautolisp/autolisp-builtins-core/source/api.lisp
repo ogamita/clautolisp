@@ -459,13 +459,17 @@ really is the implementation this file names for it. NIL otherwise."
     subr))
 
 (defun builtin-boundp (object)
-  (unless (typep object 'autolisp-symbol)
-    (signal-builtin-argument-error
-     :invalid-symbol-argument
-     "BOUNDP"
-     "Expected an AutoLISP symbol, got ~S."
-     object))
-  (clautolisp.autolisp-runtime:autolisp-boundp object))
+  ;; What is no symbol, NIL included, is not bound: nil on AutoCAD 2022 and
+  ;; BricsCAD V25 / V26 (catalogue cases 213, 214).
+  (and (typep object 'autolisp-symbol)
+       (clautolisp.autolisp-runtime:autolisp-boundp object)))
+
+(defun builtin-vl-symbol-value (object)
+  ;; (vl-symbol-value nil) is nil on BricsCAD, an error on AutoCAD 2022
+  ;; (catalogue case 217).
+  (if (and (null object) (%bricscad-product-p))
+      nil
+      (autolisp-vl-symbol-value object)))
 
 (defun builtin-vl-bb-ref (object)
   ;; Both products take the name as a string too; nil is nil on BricsCAD and
@@ -6827,7 +6831,11 @@ Companion to %HOST-SYSVAR-STRING."
   ;; (atoms-family FORMAT [LIST]) -> list of names of currently-bound
   ;; symbols. FORMAT 0 = symbols, 1 = strings. With LIST, the return
   ;; is restricted to the supplied names; unbound names map to nil.
-  (let ((format (require-int32 format-flag "ATOMS-FAMILY"))
+  ;; 2 gives strings as 1 does, on AutoCAD 2022 and BricsCAD V25 / V26
+  ;; (catalogue case 216); other numbers are not measured.
+  (let ((format (if (eql format-flag 2)
+                    1
+                    (require-int32 format-flag "ATOMS-FAMILY")))
         (filter symbol-list))
     (when filter (require-proper-list filter "ATOMS-FAMILY"))
     (labels ((render (name)
@@ -6958,16 +6966,36 @@ for printing or for inclusion in a test report."
         (dolist (frame stack)
           (format out "~A~%" (format-call-stack-frame frame))))))
 
+(defun %bricscad-call-stack-lines (stack)
+  "The list BricsCAD's VL-BT returns, for STACK, most recent frame first: a
+header, a line for each user function from the outermost to the innermost, and
+the error (catalogue case 260, V25 / V27)."
+  (let ((names (loop for (kind . payload) in (reverse stack)
+                     when (and (eq kind :usubr) (car payload))
+                       collect (let ((name (car payload)))
+                                 (if (typep name 'autolisp-symbol)
+                                     (autolisp-symbol-name name)
+                                     (princ-to-string name))))))
+    (mapcar #'make-autolisp-string
+            (append (list (format nil "~%; ----- LISP : Call Stack -----"))
+                    (loop for (name . more) on names
+                          for depth from 0
+                          collect (format nil "[~D]~A~A~:[ <<--~;~]"
+                                          depth
+                                          (make-string (+ 3 (* 2 depth))
+                                                       :initial-element #\.)
+                                          name more))
+                    (list "error : <unknown>")))))
+
 (defun builtin-vl-bt ()
-  "(vl-bt) — print the AutoLISP call stack at the current evaluation
-point and return nil. The stack is captured by the clautolisp runtime
-through *autolisp-call-stack* and includes evaluator frames, special
-forms and SUBR / USUBR calls. The output mirrors what AutoCAD and
-BricsCAD show for their own vl-bt -- one line per frame, most recent
-on top."
-  (princ (render-call-stack
-          (clautolisp.autolisp-runtime:current-autolisp-call-stack)))
-  nil)
+  "(vl-bt) -- print the AutoLISP call stack at the current evaluation
+point, one line per frame, most recent on top, and return nil -- or, under
+BricsCAD, the list of lines it returns."
+  (let ((stack (clautolisp.autolisp-runtime:current-autolisp-call-stack)))
+    (princ (render-call-stack stack))
+    (if (%bricscad-product-p)
+        (%bricscad-call-stack-lines stack)
+        nil)))
 
 (defun builtin-vl-bt-on ()
   (setf *autolisp-backtrace-enabled-p* t)
@@ -6988,10 +7016,19 @@ most recent first."
      "VL-CATCH-ALL-ERROR-STACK"
      "VL-CATCH-ALL-ERROR-STACK expects a catch-all error object, got ~S."
      object))
-  ;; Convert the CL list of conses into AutoLISP-readable values.
-  ;; Each frame stays a cons (KIND . PAYLOAD); the harness can walk
-  ;; it with car/cdr/foreach.
-  (clautolisp.autolisp-runtime:autolisp-catch-all-error-call-stack object))
+  ;; Each frame stays a cons (KIND . PAYLOAD), KIND the symbol :EVAL,
+  ;; :SPECIAL-OP, :SUBR or :USUBR, and the name of a called function a string.
+  ;; The host's keywords and strings used to leak: TYPE of a KIND was an error,
+  ;; which failed 154 tests of the autolisp-test corpus.
+  (flet ((name-value (name)
+           (if (stringp name) (make-autolisp-string name) name)))
+    (loop for (kind . payload)
+            in (clautolisp.autolisp-runtime:autolisp-catch-all-error-call-stack object)
+          collect (cons (intern-autolisp-symbol (format nil ":~A" kind))
+                        (if (and (member kind '(:subr :usubr)) (consp payload))
+                            (cons (name-value (car payload)) (cdr payload))
+                            payload)))))
+
 ;;; --- Phase 10: entity-level builtins -------------------------------
 ;;;
 ;;; Each builtin is a thin wrapper around the corresponding HAL
@@ -8302,7 +8339,12 @@ none."
     (and entry (make-autolisp-string (first entry)))))
 
 (defun builtin-getvar (name)
-  (let ((string (autolisp-string-value (require-string name "GETVAR"))))
+  ;; NIL is nil on BricsCAD, an error on AutoCAD 2022, which takes a symbol for
+  ;; its name -- "(or stringp symbolp)" -- as the string functions do
+  ;; (catalogue cases 335, 336).
+  (when (and (null name) (%bricscad-product-p))
+    (return-from builtin-getvar nil))
+  (let ((string (%string-or-symbol-name name "GETVAR")))
     (when (%lispsys-name-p string)
       (%dispatch-lispsys-foreign-dialect-diagnostic "GETVAR"))
     (host-getvar (%sysvar-host (current-evaluation-host)) string)))
@@ -11688,6 +11730,9 @@ live process object, which would otherwise leak a non-nil PID
   ;; external program asynchronously. Autodesk returns the process
   ;; ID on success, nil on failure. We use uiop:launch-program
   ;; for the spawn; the program runs detached.
+  ;; NIL starts nothing: nil on BricsCAD (catalogue case 488).
+  (when (and (null command) (%bricscad-product-p))
+    (return-from builtin-startapp nil))
   (let* ((cmd (autolisp-string-value (require-string command "STARTAPP")))
          (arg (and file
                    (autolisp-string-value (require-string file "STARTAPP"))))
@@ -14694,7 +14739,7 @@ current. Returns T."
    (make-core-builtin-subr "ATOM" #'autolisp-atom)
    (make-core-builtin-subr "VL-SYMBOLP" #'autolisp-vl-symbolp)
    (make-core-builtin-subr "VL-SYMBOL-NAME" #'autolisp-vl-symbol-name)
-   (make-core-builtin-subr "VL-SYMBOL-VALUE" #'autolisp-vl-symbol-value)
+   (make-core-builtin-subr "VL-SYMBOL-VALUE" #'builtin-vl-symbol-value)
    (make-core-builtin-subr "VL-BB-REF" #'builtin-vl-bb-ref)
    (make-core-builtin-subr "VL-BB-SET" #'builtin-vl-bb-set)
    (make-core-builtin-subr "VL-PROPAGATE" #'builtin-vl-propagate)

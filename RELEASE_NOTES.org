@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.74 / alfe 2.6.74 /
-read-autolisp 2.6.74). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.75 / alfe 2.6.75 /
+read-autolisp 2.6.75). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -636,6 +636,9 @@ dialect, when given a dotted list, an atom, a real for an integer or a position 
 end. Under every dialect, as both products do: ~subst~ no longer replaces inside sublists,
 ~(nth 0 nil)~ is an error, ~polar~ of a 2D point is a 2D point, ~boole~ has its 16 operators,
 ~angtof~ refuses a mode outside 0 to 4.
+2.6.75: ~(boundp nil)~ and ~(boundp 1)~ are nil, and ~(atoms-family 2)~ gives strings, as on both
+products; ~getvar~, ~vl-symbol-value~ and ~startapp~ of nil, and the value of ~vl-bt~, follow the
+dialect. The frames of ~vl-catch-all-error-stack~ hold AutoLISP symbols and strings.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

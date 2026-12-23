@@ -248,3 +248,33 @@ list (:ERROR message)."
                       (list (format nil "(~A nil 1)" operator) :error :error :error)
                       (list (format nil "(~A 5)" operator) 5 5 5))))
   (%edge-rows '(("(- nil)" :error :error :error))))
+
+;;; deferred-error-catalogue-system: cases 213, 214, 216, 217, 260, 335, 488.
+
+(test symbols-and-variables-given-something-else
+  (%edge-rows
+   '(("(boundp 1)"                         nil nil nil)
+     ("(boundp nil)"                       nil nil nil)
+     ("(boundp \"car\")"                   nil nil nil)
+     ("(boundp 'car)"                      t t t)
+     ("(vl-symbol-value nil)"              :error :error nil)
+     ("(vl-symbol-value 1)"                :error :error :error)
+     ("(getvar nil)"                       :error :error nil)
+     ("(getvar 1)"                         :error :error :error)
+     ("(startapp nil)"                     :error :error nil)
+     ("(= 'str (type (car (atoms-family 2))))" t t t)
+     ("(= \"CAR\" (car (atoms-family 2 '(\"car\"))))" t t t))))
+
+(test vl-bt-returns-the-stack-under-bricscad
+  (dolist (dialect +list-edge-dialects+)
+    (let ((value (let ((*standard-output* (make-broadcast-stream)))
+                   (%edge-run dialect "(progn (defun bt-in () (vl-bt)) (defun bt-out ( / r) (setq r (bt-in)) r) (bt-out))"))))
+      (if (member dialect '(:bricscad-v25 :bricscad-v27))
+          (let ((lines (mapcar #'clautolisp.autolisp-runtime:autolisp-string-value value)))
+            (is (string= (format nil "~%; ----- LISP : Call Stack -----") (first lines)))
+            (is (equal '("BT-OUT" "BT-IN <<--")
+                       (mapcar (lambda (line) (subseq line (1+ (position #\. line :from-end t))))
+                               (last (butlast lines) 2)))
+                "~S: ~S" dialect lines)
+            (is (string= "error : <unknown>" (car (last lines)))))
+          (is (null value) "~S: ~S" dialect value)))))
