@@ -32,11 +32,15 @@
 ;;;; -- when the flip state (value) differs from its base, the :flip action mirrors the
 ;;;;    selected members about the parameter's reflection line (points reflected; angle
 ;;;;    groups 50/51 become 2*theta - angle; an ARC also swaps start / end).
+;;;;   parameter (:name N :type :linear-scale :base B :value V :location (CX CY))
+;;;;   action    (:type :scale :parameter N :selection (member-index ...))
+;;;; -- the :scale action scales the selected members about the parameter's :location by
+;;;;    V / B (point groups moved toward / away from the centre; size group 40 multiplied).
 ;;;;
 ;;;; Deferred (see the issue): the remaining parameter types (point / polar / lookup /
-;;;; alignment) and actions (stretch / scale / array / lookup), lookup tables, grips that
-;;;; edit parameter values, the DWG AcDbEvalGraph read/write, and the GUI authoring
-;;;; surface (BPARAMETER / BACTION in the block editor).
+;;;; alignment) and actions (stretch / array / lookup), lookup tables, grips that edit
+;;;; parameter values, the DWG AcDbEvalGraph read/write, and the GUI authoring surface
+;;;; (BPARAMETER / BACTION in the block editor).
 ;;;; Authoring here is the programmatic model API below, exercised by tests; the
 ;;;; user-facing authoring is the (deferred) editor.
 
@@ -94,6 +98,37 @@ rotation, ARC start / end) gain the rotation. Points keep their own arity (a Z s
                            rest)))))
          ((and (consp pair) (member (car pair) '(50 51)) (realp (cdr pair)))
           (cons (car pair) (coerce (mod (+ (cdr pair) deg) 360.0d0) 'double-float)))
+         (t pair)))
+     data)))
+
+(defun %dynamic-scale-factor (parameter property-values)
+  "The scale factor a :linear-scale PARAMETER contributes for PROPERTY-VALUES: value / base
+(base defaults to 1). 1.0 when base is (near) zero, so the member is left unscaled."
+  (let* ((name (getf parameter :name))
+         (base (or (getf parameter :base) 1.0d0))
+         (cell (assoc name property-values :test #'string-equal))
+         (value (if cell (cdr cell) (or (getf parameter :value) base))))
+    (if (< (abs base) 1d-12) 1.0d0 (/ value base))))
+
+(defun %scale-member-data (data factor center)
+  "DATA (a member's DXF alist) scaled by FACTOR about the 2D CENTER: point groups
+(10/11/13/14/15) move to center + factor*(p - center), and the size group 40 (CIRCLE /
+ARC radius, TEXT height) is multiplied by FACTOR. Points keep their own arity."
+  (let ((cx (coerce (first center) 'double-float))
+        (cy (coerce (second center) 'double-float))
+        (f (coerce factor 'double-float)))
+    (mapcar
+     (lambda (pair)
+       (cond
+         ((and (consp pair) (member (car pair) '(10 11 13 14 15))
+               (consp (cdr pair)) (>= (length (cdr pair)) 2) (every #'realp (cdr pair)))
+          (destructuring-bind (x y &rest rest) (cdr pair)
+            (cons (car pair)
+                  (list* (coerce (+ cx (* f (- x cx))) 'double-float)
+                         (coerce (+ cy (* f (- y cy))) 'double-float)
+                         rest))))
+         ((and (consp pair) (eql (car pair) 40) (realp (cdr pair)))
+          (cons 40 (coerce (* f (cdr pair)) 'double-float)))
          (t pair)))
      data)))
 
@@ -242,6 +277,18 @@ block name. Returns NIL when NAME is not a dynamic block."
                     (when (and (integerp i) (< -1 i (length members)))
                       (setf (aref members i)
                             (%mirror-member-data (aref members i) axis-point axis-dir)))))))))
+        (dolist (action actions)
+          (when (eq (getf action :type) :scale)
+            (let* ((pname (getf action :parameter))
+                   (param (find pname parameters
+                                :key (lambda (p) (getf p :name)) :test #'string-equal))
+                   (factor (and param (%dynamic-scale-factor param property-values)))
+                   (center (or (and param (getf param :location)) '(0.0d0 0.0d0))))
+              (when (and param factor (/= factor 1.0d0))
+                (dolist (i (getf action :selection))
+                  (when (and (integerp i) (< -1 i (length members)))
+                    (setf (aref members i)
+                          (%scale-member-data (aref members i) factor center))))))))
         (let ((header (list (cons 0 "BLOCK") (cons 2 anon)
                             (cons 70 1)   ; bit 0 = anonymous block
                             (cons 10 (list 0.0d0 0.0d0 0.0d0)))))

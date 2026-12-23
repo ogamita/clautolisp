@@ -325,6 +325,12 @@ refactors with no user-visible effect do not require an entry.
   aligned / rotated, ordinate and radius / diameter families; arc-length and jogged remain
   deferred (deferred-cadgui-dimension-associativity). Part of Phase 3 (2D parity) of the
   cadgui release-3.0 epic.
+- *Dynamic blocks: linear-scale parameter and scale action* (2.5.236). The dynamic-block
+  model gains a linear-scale parameter and a scale action: instantiating the block scales
+  the action's selected members about the parameter's location by value / base (points
+  moved and the size group 40 -- CIRCLE / ARC radius, TEXT height -- multiplied).
+  Model-level (the authoring surface is the deferred block editor); part of Phase 3 (2D
+  parity) of the cadgui release-3.0 epic.
 - *Dynamic blocks: flip parameter and flip action* (2.5.235). The dynamic-block model
   gains a flip parameter and a flip action: in the flipped state, instantiating the block
   mirrors the action's selected members about the parameter's reflection line (points

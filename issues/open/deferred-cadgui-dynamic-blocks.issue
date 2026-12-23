@@ -116,10 +116,25 @@ command-dynamic-block-round-trips-a-flip (a line mirrored about the Y axis; base
 unchanged). No spec change (model-level; the authoring surface is the deferred block
 editor).
 
+* Progress -- linear-scale parameter + scale action (clautolisp 2.5.236, 2026-12-23)
+
+=command-dynamic-block.lisp= gains a :linear-scale parameter and :scale action:
+
+  parameter (:name N :type :linear-scale :base B :value V :location (CX CY))
+  action    (:type :scale :parameter N :selection (member-index ...))
+
+=%dynamic-scale-factor= gives V / B (1.0 when base is ~0), and =%scale-member-data=
+moves a member's point groups (10/11/13/14/15) toward/away from the :location centre by
+the factor and multiplies the size group 40 (CIRCLE / ARC radius, TEXT height).
+=%instantiate-dynamic-block= applies the :scale actions parallel to move / rotate / flip.
+Test: command-dynamic-block-round-trips-a-scale (a circle centre (2,0) r1 scaled x2 about
+the origin -> centre (4,0) r2). No spec change (model-level; the authoring surface is the
+deferred block editor).
+
 * Remaining (keeps this issue open)
 
 - The remaining parameter types (point / polar / lookup / alignment) and actions
-  (stretch / scale / array / lookup).
+  (stretch / array / lookup).
 - Lookup tables; grips that edit parameter values.
 - The DWG =AcDbEvalGraph= / =AcDbBlockRepresentation= read and write (today the model
   is in-memory, not persisted to DWG).

@@ -3353,6 +3353,28 @@ xref tests to attach."
       (is (< (abs (- (first p2) -3.0d0)) 1d-6))
       (is (< (abs (- (second p2) 2.0d0)) 1d-6)))))
 
+(test command-dynamic-block-round-trips-a-scale
+  ;; A linear-scale parameter + a scale action: instantiating with a property value scales
+  ;; the selected member about the parameter's location by value / base (points and the
+  ;; size group 40).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "DYNS"))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "2,0" "1"))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYNS"
+     :parameters (list (list :name "S" :type :linear-scale :base 1.0d0 :value 1.0d0
+                             :location '(0.0d0 0.0d0)))
+     :actions (list (list :type :scale :parameter "S" :selection '(0))))
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYNS" '(("S" . 2.0d0))))
+           (circle (first (clautolisp.cador::%block-member-entities mock rep)))
+           (c (clautolisp.cador::%entity-group-value circle 10))
+           (r (clautolisp.cador::%entity-group-value circle 40)))
+      ;; factor 2 about the origin: centre 2,0 -> 4,0 ; radius 1 -> 2
+      (is (< (abs (- (first c) 4.0d0)) 1d-6))
+      (is (< (abs (- (second c) 0.0d0)) 1d-6))
+      (is (< (abs (- r 2.0d0)) 1d-6)))))
+
 (test command-dynamic-block-vlax-reports-truth
   ;; IsDynamicBlock is true for a dynamic block (base or representation) and false for a
   ;; plain block; EffectiveName of a *U representation is its dynamic parent.
