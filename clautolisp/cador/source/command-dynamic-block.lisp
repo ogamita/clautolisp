@@ -46,10 +46,16 @@
 ;;;; -- the lookup table drives the OTHER parameters: the lookup value selects a row, and
 ;;;;    the row's (param . value) entries become their property values (unless explicitly
 ;;;;    supplied). Resolved before the actions run, so every action sees them.
+;;;;   parameter (:name N :type :linear :base B :value V :direction (DX DY))  [reused]
+;;;;   action    (:type :stretch :parameter N :selection (member-index ...)
+;;;;              :frame (XMIN YMIN XMAX YMAX))
+;;;; -- the :stretch action translates only the point groups of the selected members that
+;;;;    lie within :frame by (V - B) * direction; points outside the frame stay (so a line
+;;;;    with one end in the frame is stretched, not moved).
 ;;;;
-;;;; Deferred (see the issue): the remaining parameter types (point / polar / alignment)
-;;;; and the stretch action, grips that edit parameter values, the DWG AcDbEvalGraph
-;;;; read/write, and the GUI authoring surface (BPARAMETER / BACTION in the block editor).
+;;;; Deferred (see the issue): the remaining parameter types (point / polar / alignment),
+;;;; grips that edit parameter values, the DWG AcDbEvalGraph read/write, and the GUI
+;;;; authoring surface (BPARAMETER / BACTION in the block editor).
 ;;;; Authoring here is the programmatic model API below, exercised by tests; the
 ;;;; user-facing authoring is the (deferred) editor.
 
@@ -140,6 +146,28 @@ ARC radius, TEXT height) is multiplied by FACTOR. Points keep their own arity."
           (cons 40 (coerce (* f (cdr pair)) 'double-float)))
          (t pair)))
      data)))
+
+(defun %point-in-frame-p (x y frame)
+  "True when the 2D point (X Y) lies within the stretch FRAME (XMIN YMIN XMAX YMAX),
+either corner order accepted (inclusive)."
+  (destructuring-bind (xmin ymin xmax ymax) frame
+    (and (<= (min xmin xmax) x (max xmin xmax))
+         (<= (min ymin ymax) y (max ymin ymax)))))
+
+(defun %stretch-member-data (data vec frame)
+  "DATA (a member's DXF alist) with the point groups (10/11/13/14/15) that lie within the
+stretch FRAME translated by the 2D VEC; points outside the frame stay put -- the stretch
+action's within-frame move (so a line with one endpoint in the frame is stretched, not
+moved). Points keep their own arity (a Z stays put)."
+  (mapcar (lambda (pair)
+            (if (and (consp pair) (member (car pair) '(10 11 13 14 15))
+                     (consp (cdr pair)) (>= (length (cdr pair)) 2) (every #'realp (cdr pair))
+                     (%point-in-frame-p (first (cdr pair)) (second (cdr pair)) frame))
+                (cons (car pair)
+                      (loop for i from 0 for c in (cdr pair)
+                            collect (+ c (if (< i (length vec)) (nth i vec) 0))))
+                pair))
+          data))
 
 (defun %dynamic-flipped-p (parameter property-values)
   "True when a :flip PARAMETER is in its flipped state for PROPERTY-VALUES: its value
@@ -361,6 +389,18 @@ block name. Returns NIL when NAME is not a dynamic block."
                   (when (and (integerp i) (< -1 i (length members)))
                     (setf (aref members i)
                           (%scale-member-data (aref members i) factor center))))))))
+        (dolist (action actions)
+          (when (eq (getf action :type) :stretch)
+            (let* ((pname (getf action :parameter))
+                   (param (find pname parameters
+                                :key (lambda (p) (getf p :name)) :test #'string-equal))
+                   (vec (and param (%dynamic-move-vector param property-values)))
+                   (frame (getf action :frame)))
+              (when (and param vec frame (= (length frame) 4))
+                (dolist (i (getf action :selection))
+                  (when (and (integerp i) (< -1 i (length members)))
+                    (setf (aref members i)
+                          (%stretch-member-data (aref members i) vec frame))))))))
         (let ((header (list (cons 0 "BLOCK") (cons 2 anon)
                             (cons 70 1)   ; bit 0 = anonymous block
                             (cons 10 (list 0.0d0 0.0d0 0.0d0)))))

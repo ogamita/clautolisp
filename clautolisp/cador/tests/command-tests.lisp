@@ -3422,6 +3422,27 @@ xref tests to attach."
            (p1 (clautolisp.cador::%entity-group-value line 10)))
       (is (< (abs (- (first p1) 2.0d0)) 1d-6)))))
 
+(test command-dynamic-block-round-trips-a-stretch
+  ;; A linear parameter + a stretch action: only the member points inside the stretch
+  ;; frame move, so a line with one endpoint in the frame is stretched, not moved.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "DYNT"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "10,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYNT"
+     :parameters (list (list :name "D" :type :linear :base 0.0d0 :value 0.0d0
+                             :direction '(1.0d0 0.0d0)))
+     :actions (list (list :type :stretch :parameter "D" :selection '(0)
+                          :frame '(5.0d0 -1.0d0 15.0d0 1.0d0))))
+    ;; value 3: the right endpoint (10,0) is in the frame -> (13,0); (0,0) is outside -> stays
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYNT" '(("D" . 3.0d0))))
+           (line (first (clautolisp.cador::%block-member-entities mock rep)))
+           (p1 (clautolisp.cador::%entity-group-value line 10))
+           (p2 (clautolisp.cador::%entity-group-value line 11)))
+      (is (< (abs (- (first p1) 0.0d0)) 1d-6))     ; start stays at 0
+      (is (< (abs (- (first p2) 13.0d0)) 1d-6)))))  ; end 10 -> 13
+
 (test command-dynamic-block-vlax-reports-truth
   ;; IsDynamicBlock is true for a dynamic block (base or representation) and false for a
   ;; plain block; EffectiveName of a *U representation is its dynamic parent.

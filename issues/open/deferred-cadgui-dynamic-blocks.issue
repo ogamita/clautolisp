@@ -160,9 +160,26 @@ command-dynamic-block-lookup-table-drives-another-parameter (Size Large/Small se
 8/2, which the move action applies). No spec change (model-level; the authoring surface is
 the deferred block editor).
 
+* Progress -- stretch action (clautolisp 2.5.239, 2026-12-23)
+
+=command-dynamic-block.lisp= gains a :stretch action (driven by a reused :linear parameter):
+
+  action (:type :stretch :parameter N :selection (member-index ...) :frame (XMIN YMIN XMAX YMAX))
+
+=%stretch-member-data= (with =%point-in-frame-p=) translates only the point groups
+(10/11/13/14/15) of the selected members that lie within :frame by (value - base) *
+direction; points outside the frame stay put -- so a line with one endpoint in the frame
+is stretched, not moved. Test: command-dynamic-block-round-trips-a-stretch (a line
+(0,0)-(10,0) whose right end is in the frame stretches to (0,0)-(13,0)). No spec change
+(model-level; the authoring surface is the deferred block editor).
+
+With this the modelled action set is move / stretch / scale / array / rotate / flip /
+lookup, and the parameter set is linear / linear-scale / rotation / flip / visibility /
+lookup.
+
 * Remaining (keeps this issue open)
 
-- The remaining parameter types (point / polar / alignment) and the stretch action.
+- The remaining parameter types: point / polar / alignment.
 - Grips that edit parameter values.
 - The DWG =AcDbEvalGraph= / =AcDbBlockRepresentation= read and write (today the model
   is in-memory, not persisted to DWG).
