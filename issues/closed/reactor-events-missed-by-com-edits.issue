@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: reactor-events-missed-by-com-edits -- vlr-acdb-reactor arity, vlr-erased never fired, ActiveX Move / Delete silent
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: bug
 #+DEPENDS: -
@@ -40,3 +40,21 @@ Found while taking the ActiveX/COM inventory; observed on clautolisp 2.6.42,
 - An object reactor receives =:vlr-erased= / =:vlr-unerased=.
 - Every ActiveX method that changes an entity notifies as the equivalent
   ENTMOD / ENTDEL does, with a test per method.
+
+* Done (2026-12-23, clautolisp 2.6.84)
+
+Measured first on GUI AutoCAD 2022, BricsCAD V25.2 and V27.1
+(probes/sunset/probe-com-edit-reactors.lsp, results/com-edit-reactors-*.txt).
+
+- =vlr-acdb-reactor= takes DATA and CALLBACKS.
+- One place signals a change (=%signal-entity-changed=, cador entity-api.lisp), with
+  the measured sequence of events: ENTMOD, ENTDEL, the ActiveX properties, Move,
+  Rotate, SetBulge, Copy and Delete, and the commands that move, copy or erase.
+- An object reactor gets =:vlr-erased= / =:vlr-unerased=.
+- Found by the measurement, and corrected: a database callback gets (DATABASE ENAME),
+  not (ENAME); a new entity does not fire =:vlr-objectReappended=; a property given
+  its own value does not notify on BricsCAD.
+
+Not modelled: the events of the BLOCK_RECORD around a new entity, those of
+VLA-UPDATE on AutoCAD, those of the attributes erased with their INSERT, and
+Block.Delete (not measured). Tests: vendor-operator-tests.lisp.

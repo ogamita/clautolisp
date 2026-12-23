@@ -6121,7 +6121,7 @@ previously-untested constructors + vlr-type / vlr-types."
                 "(progn
                    (defun cb (a b) nil)
                    (mapcar (quote vlr-type)
-                     (list (vlr-acdb-reactor nil nil nil)
+                     (list (vlr-acdb-reactor nil nil)
                            (vlr-deepclone-reactor nil nil)
                            (vlr-document-reactor nil nil)
                            (vlr-dwg-reactor nil nil)

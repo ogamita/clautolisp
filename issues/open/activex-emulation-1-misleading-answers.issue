@@ -3,7 +3,7 @@
 #+STATUS: TODO
 #+PRIORITY: P2
 #+TYPE: bug
-#+DEPENDS: reactor-events-missed-by-com-edits
+#+DEPENDS: reactor-events-missed-by-com-edits (closed)
 #+BRANCH: -
 #+DATE: 2026-12-22
 
@@ -27,7 +27,7 @@ These names exist and answer, but wrongly, so a program cannot detect the gap
   defines nothing.
 - Reactors: save, insert, undo and Lisp reactors install, but no code emits
   their events. The arity and entity-event bugs are in
-  [[file:reactor-events-missed-by-com-edits.issue][reactor-events-missed-by-com-edits]].
+  [[file:../closed/reactor-events-missed-by-com-edits.issue][reactor-events-missed-by-com-edits]].
 
 * To do
 

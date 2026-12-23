@@ -25,7 +25,7 @@ magnitude, not a coverage measure.
 * Steps, in order
 
 1. [[file:activex-emulation-1-misleading-answers.issue][activex-emulation-1-misleading-answers]]: what answers wrongly today
-   (with [[file:reactor-events-missed-by-com-edits.issue][reactor-events-missed-by-com-edits]]).
+   (with [[file:../closed/reactor-events-missed-by-com-edits.issue][reactor-events-missed-by-com-edits]]).
 2. [[file:activex-emulation-2-object-model.issue][activex-emulation-2-object-model]]: the Fast-COM names the drawing model
    already supports.
 3. [[file:activex-emulation-3-helper-servers.issue][activex-emulation-3-helper-servers]]: WScript.Shell, then
