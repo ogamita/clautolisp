@@ -543,7 +543,10 @@ of the way on it."
     ("AddDimOrdinate" 3 3 %add-dim-ordinate)
     ("AddDimAngular" 4 4 %add-dim-angular)
     ("AddDim3PointAngular" 4 4 %add-dim-3-point-angular)
-    ("AddDimArc" 4 4 %add-dim-arc))
+    ("AddDimArc" 4 4 %add-dim-arc)
+    ("Add3DMesh" 3 3 %add-3d-mesh)
+    ("AddPolyfaceMesh" 2 2 %add-polyface-mesh)
+    ("AddTolerance" 3 3 %add-tolerance))
   "(METHOD FEWEST MOST FUNCTION): FUNCTION takes the host, the block that owns the entity, and
 the arguments, and returns the groups of the entity, or its ename when it made it.")
 
@@ -561,6 +564,8 @@ block or adds a loop to a hatch, or NIL."
                      (%invalid-argument method "number of arguments"))
                    (let* ((owner (%space-owner-name kind))
                           (made (apply function host owner args)))
-                     (host-vlax-ename->vla-object
-                      host (if (listp made) (%create-entity host owner made method) made)))))))
+                     (%of-current-material
+                      host
+                      (host-vlax-ename->vla-object
+                       host (if (listp made) (%create-entity host owner made method) made))))))))
         (%hatch-method host object name))))

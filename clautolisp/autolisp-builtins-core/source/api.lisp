@@ -10177,27 +10177,46 @@ for call-compatibility and are inert in a terminal."
            (t (error condition))))))
     (t nil)))
 
-(defun builtin-vlax-get-property (vla name)
-  (host-vlax-get-property (current-evaluation-host) vla
-                          (cond
-                            ((typep name 'autolisp-string) (autolisp-string-value name))
-                            ((typep name 'autolisp-symbol) (autolisp-symbol-name name))
-                            (t name))))
+(defun %com-member-name (name)
+  (typecase name
+    (autolisp-string (autolisp-string-value name))
+    (autolisp-symbol (autolisp-symbol-name name))
+    (t name)))
 
-(defun builtin-vlax-put-property (vla name value)
-  "(vlax-put-property obj property value), and VLA-PUT-<property>: nil, on
+(defparameter *indexed-com-properties* '("Coordinate")
+  "The properties with an index: the host has them as methods, of the index and, to set the
+property, the value.")
+
+(defun %indexed-com-property-p (name)
+  (member name *indexed-com-properties* :test #'equalp))
+
+(defun %refuse-com-arguments (name)
+  (signal-builtin-argument-error
+   :invalid-com-argument "VLAX-GET-PROPERTY" "Wrong number of arguments for the property ~A." name))
+
+(defun builtin-vlax-get-property (vla name &optional (index nil index-p))
+  "(vlax-get-property obj property [index]): only Coordinate has an index."
+  (let ((name (%com-member-name name)))
+    (unless (eq (and index-p t) (and (%indexed-com-property-p name) t))
+      (%refuse-com-arguments name))
+    (if index-p
+        (host-vlax-invoke-method (current-evaluation-host) vla name (list index))
+        (host-vlax-get-property (current-evaluation-host) vla name))))
+
+(defun builtin-vlax-put-property (vla name value &optional (indexed nil index-p))
+  "(vlax-put-property obj property [index] value), and VLA-PUT-<property>: nil, on
 AutoCAD 2022 and BricsCAD V25 / V27 (probe-activex-step1.lsp)."
-  (host-vlax-put-property (current-evaluation-host) vla
-                          (cond
-                            ((typep name 'autolisp-string) (autolisp-string-value name))
-                            ((typep name 'autolisp-symbol) (autolisp-symbol-name name))
-                            (t name))
-                          value)
-  nil)
+  (let ((name (%com-member-name name)))
+    (unless (eq (and index-p t) (and (%indexed-com-property-p name) t))
+      (%refuse-com-arguments name))
+    (if index-p
+        (host-vlax-invoke-method (current-evaluation-host) vla name (list value indexed))
+        (host-vlax-put-property (current-evaluation-host) vla name value))
+    nil))
 
 (defparameter *com-output-arguments*
   '(("GetXRecordData" . 2) ("GetCustomByIndex" . 2) ("GetCustomByKey" . 1)
-    ("GetEntity" . -2) ("CreateTypedArray" . -1) ("GetXData" . 2))
+    ("GetEntity" . -2) ("CreateTypedArray" . -1) ("GetXData" . 2) ("GetWidth" . 2))
   "Method -> how many of its last arguments are outputs, or of its first ones when the
 number is negative: quoted symbols it sets. The host is called without them and returns the
 list of their values; the method returns nil.")
@@ -10757,11 +10776,13 @@ host does the case-insensitive match."
         ((and (%string-prefix-p "VLA-GET-" name) (> (length name) 8))
          (let ((prop (subseq name 8)))
            (make-core-builtin-subr
-            name (lambda (obj) (builtin-vlax-get-property obj prop)))))
+            name (lambda (obj &rest index)
+                   (apply #'builtin-vlax-get-property obj prop index)))))
         ((and (%string-prefix-p "VLA-PUT-" name) (> (length name) 8))
          (let ((prop (subseq name 8)))
            (make-core-builtin-subr
-            name (lambda (obj value) (builtin-vlax-put-property obj prop value)))))
+            name (lambda (obj value &rest indexed)
+                   (apply #'builtin-vlax-put-property obj prop value indexed)))))
         ;; Any other VLA-<method> (with a non-empty suffix, and not a
         ;; degenerate empty-property "VLA-GET-"/"VLA-PUT-") is a method
         ;; invocation. Names like VLA-GETBOUNDINGBOX (no hyphen after

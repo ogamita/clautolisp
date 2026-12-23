@@ -623,7 +623,10 @@ layer 0 or has the properties of the block takes those of the insert."
 ARGUMENTS; TYPES are those that have the method, all of them when there are none.")
 
 (defun %entity-method (entity name)
-  "The row of the method NAME of ENTITY in *ENTITY-METHODS*, or NIL."
+  "The row of the method NAME of ENTITY in *ENTITY-METHODS* or *ENTITY-PART-METHODS*, or NIL."
+  (or (%whole-entity-method entity name) (%entity-part-method entity name)))
+
+(defun %whole-entity-method (entity name)
   (let ((row (assoc name *entity-methods* :test #'string-equal)))
     (and row
          (or (null (fourth row)) (member (%entity-type entity) (fourth row) :test #'string=))
@@ -635,7 +638,7 @@ ARGUMENTS; TYPES are those that have the method, all of them when there are none
 (defun %call-entity-method (host entity row args)
   (destructuring-bind (name count function &rest types) row
     (declare (ignore types))
-    (unless (= count (length args))
+    (unless (or (null count) (= count (length args)))
       (%automation-error "Automation Error. ~A expects ~D argument~:P, got ~D." name count
                          (length args)))
     (apply function host entity args)))

@@ -57,7 +57,7 @@
 
 (defun %object-collection-kind (host handle)
   "What the wrapper of the object HANDLE is besides an entity: NIL, :XRECORD, or (KIND .
-HANDLE), KIND one of :DICTIONARIES, the root, :GROUPS, :DICTIONARY and :GROUP."
+HANDLE), KIND one of :DICTIONARIES, the root, :GROUPS, :MATERIALS, :DICTIONARY and :GROUP."
   (let* ((drawing (cador-active-drawing host))
          (entity (safe-find-entity drawing handle)))
     (case (and entity (entity-handle-kind entity))
@@ -70,6 +70,9 @@ HANDLE), KIND one of :DICTIONARIES, the root, :GROUPS, :DICTIONARY and :GROUP."
                      ((equalp handle (clautolisp.drawing:dictionary-member-handle
                                       drawing root "ACAD_GROUP"))
                       :groups)
+                     ((equalp handle (clautolisp.drawing:dictionary-member-handle
+                                      drawing root "ACAD_MATERIAL"))
+                      :materials)
                      (t :dictionary))
                handle))))))
 
@@ -78,7 +81,7 @@ HANDLE), KIND one of :DICTIONARIES, the root, :GROUPS, :DICTIONARY and :GROUP."
   (let ((kind (cador-com-object-collection-kind object)))
     (if (consp kind) (car kind) kind)))
 
-(defun %dictionary-type-p (type) (member type '(:dictionaries :groups :dictionary)))
+(defun %dictionary-type-p (type) (member type '(:dictionaries :groups :materials :dictionary)))
 
 (defun %dictionary-entries (host handle)
   "The (KEY . HANDLE) entries of the dictionary HANDLE whose objects are there, by key."
@@ -869,6 +872,7 @@ box around the point, 1% of the height of the view."
                                          (%require-com-string-argument args "Add")
                                          (%dictionary-dxf))))
      ("Delete" . %delete-dictionary-object-method))
+    (:materials ("Add" . %materials-add))
     (:hyperlinks ("Add" . %hyperlinks-add))
     (:groups
      ("Add" . ,(lambda (host object args)
@@ -1009,7 +1013,7 @@ Name property."
 (defparameter *document-collection-properties*
   '("Dictionaries" "Groups" "RegisteredApplications" "UserCoordinateSystems" "Viewports"
     "SummaryInfo" "SelectionSets" "ActiveUCS" "ActiveViewport" "ActiveSelectionSet"
-    "PickfirstSelectionSet" "Utility"))
+    "PickfirstSelectionSet" "Utility" "Materials" "ActiveMaterial"))
 
 (defun %document-collection-property (host name)
   "The value of the property NAME, one of *DOCUMENT-COLLECTION-PROPERTIES*."
@@ -1021,6 +1025,11 @@ Name property."
                  (and handle (%live-handle-p host handle) (%handle->vla host handle)))
                (%add-dictionary-object host (%named-object-handle host) "ACAD_GROUP"
                                        (%dictionary-dxf))))
+          ((is "Materials")
+           (%ensure-root-dictionary host)
+           (%handle->vla host (or (%named-object-handle host "ACAD_MATERIAL")
+                                  (%automation-error "Automation Error. No materials here."))))
+          ((is "ActiveMaterial") (%active-material host))
           ((is "SelectionSets") (com-object->vla (%selection-sets-collection host)))
           ((is "ActiveSelectionSet") (com-object->vla (%current-selection-set host)))
           ((is "PickfirstSelectionSet") (com-object->vla (%pickfirst-selection-set host)))
@@ -1059,6 +1068,8 @@ Name property."
            (%activate-ucs host (%table-object-name (record))))
           ;; the active viewport follows its properties at once
           ((and (string-equal name "ActiveViewport") (eq :vport (%record-table (record)))) nil)
+          ((string-equal name "ActiveMaterial")
+           (host-setvar host "CMATERIAL" (host-vlax-get-property host value "Name")))
           (t (%automation-error "Automation Error. ~A cannot be set to ~S." name value)))))
 
 (defun %collection-property-p (object name)
@@ -1066,7 +1077,8 @@ Name property."
 those with a table of properties."
   (flet ((in (names) (and (member name names :test #'string-equal) t)))
     (let ((type (%collection-type object)))
-      (or (and (%summary-info-p object) (in *summary-properties*))
+      (or (and (%table-property object name) t)
+          (and (%summary-info-p object) (in *summary-properties*))
           (and (assoc type *collection-object-names*) (in '("ObjectName")))
           (and (%record-property object name) t)
           (and (or (eq type :group) (eq type :dictionary) (eq type :xrecord)) (in '("Name")))
@@ -1081,7 +1093,9 @@ those with a table of properties."
 
 (defun %collection-property-get (host object name)
   (let ((entity (%resolve-backing-entity host object)))
-    (cond ((string-equal name "ObjectName")
+    (cond ((%table-property object name)
+           (%get-table-property host object (%table-property object name)))
+          ((string-equal name "ObjectName")
            (%al-string (cdr (assoc (%collection-type object) *collection-object-names*))))
           ((%summary-info-p object)
            (%al-string (gethash (%summary-key name) (cador-live-collection-ids host) "")))
@@ -1100,7 +1114,9 @@ those with a table of properties."
 
 (defun %collection-property-put (host object name value)
   (let ((entity (%resolve-backing-entity host object)))
-    (cond ((%summary-info-p object)
+    (cond ((%table-property object name)
+           (%put-table-property host object (%table-property object name) name value))
+          ((%summary-info-p object)
            (setf (gethash (%summary-key name) (cador-live-collection-ids host))
                  (%string-argument value)))
           ((%record-property object name)

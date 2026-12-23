@@ -523,6 +523,14 @@ an object a dictionary owns."
     ("POLYLINE AcDb3dPolyline" ("AcDb3dPolyline" 66 10 70 40 41 210 71 72 73 74 75))
     ("VERTEX AcDb3dPolylineVertex" ("AcDbVertex")
      ("AcDb3dPolylineVertex" 10 40 41 42 70 50 71 72 73 74))
+    ;; the same day (probe-activex-step2m.lsp)
+    ("POLYLINE AcDbPolygonMesh" ("AcDbPolygonMesh" 66 10 70 40 41 210 71 72 73 74 75))
+    ("POLYLINE AcDbPolyFaceMesh" ("AcDbPolyFaceMesh" 66 10 70 40 41 210 71 72 73 74 75))
+    ("VERTEX AcDbPolygonMeshVertex" ("AcDbVertex")
+     ("AcDbPolygonMeshVertex" 10 40 41 42 70 50 71 72 73 74))
+    ("VERTEX AcDbPolyFaceMeshVertex" ("AcDbVertex")
+     ("AcDbPolyFaceMeshVertex" 10 40 41 42 70 50 71 72 73 74))
+    ("VERTEX AcDbFaceRecord" ("AcDbFaceRecord" 10 40 41 42 70 50 71 72 73 74))
     ;; probe entity-defaults, 2026-10-27 (both products); a SPLINE's repeated
     ;; 40 / 10 follow its own groups
     ("ELLIPSE" ("AcDbEllipse" 10 11 210 40 41 42))
@@ -564,7 +572,22 @@ an object a dictionary owns."
     ("POLYLINE AcDb3dPolyline" (40 . 0.0d0) (41 . 0.0d0) (210 0.0d0 0.0d0 1.0d0) (71 . 0)
                                (72 . 0) (73 . 0) (74 . 0) (75 . 0))
     ("VERTEX AcDb3dPolylineVertex" (40 . 0.0d0) (41 . 0.0d0) (42 . 0.0d0) (50 . 0.0d0)
-                                   (71 . 0) (72 . 0) (73 . 0) (74 . 0))))
+                                   (71 . 0) (72 . 0) (73 . 0) (74 . 0))
+    ("POLYLINE AcDbPolygonMesh"
+     (40 . 0.0d0) (41 . 0.0d0) (210 0.0d0 0.0d0 1.0d0) (71 . 0)
+     (72 . 0) (73 . 0) (74 . 0) (75 . 0))
+    ("POLYLINE AcDbPolyFaceMesh"
+     (40 . 0.0d0) (41 . 0.0d0) (210 0.0d0 0.0d0 1.0d0) (71 . 0)
+     (72 . 0) (73 . 0) (74 . 0) (75 . 0))
+    ("VERTEX AcDbPolygonMeshVertex"
+     (40 . 0.0d0) (41 . 0.0d0) (42 . 0.0d0) (50 . 0.0d0) (71 . 0) (72 . 0)
+     (73 . 0) (74 . 0))
+    ("VERTEX AcDbPolyFaceMeshVertex"
+     (40 . 0.0d0) (41 . 0.0d0) (42 . 0.0d0) (50 . 0.0d0) (71 . 0) (72 . 0)
+     (73 . 0) (74 . 0))
+    ("VERTEX AcDbFaceRecord"
+     (40 . 0.0d0) (41 . 0.0d0) (42 . 0.0d0) (50 . 0.0d0) (71 . 0) (72 . 0)
+     (73 . 0) (74 . 0))))
 
 ;;; Where AutoCAD and BricsCAD differ (same probe): (PRODUCT TYPE ...),
 ;;; replacing the type's layout / added to its defaults under that product.
@@ -614,7 +637,7 @@ an object a dictionary owns."
   (and (consp pair) (%group-code-integer (car pair))))
 
 (defparameter *entget-types-as-stored*
-  '("HATCH" "LEADER" "SHAPE" "DIMENSION" "ARC_DIMENSION")
+  '("HATCH" "LEADER" "SHAPE" "DIMENSION" "ARC_DIMENSION" "TOLERANCE")
   "Types without an entity family listed with the common groups first, then as they are
 stored: they have several classes, or codes that repeat (2026-12-23, both products,
 probe-activex-step2d.lsp and -step2e.lsp).")
@@ -657,7 +680,13 @@ the entity's own class keeps its order."
   (let ((flags (or (%entity-group-value entity 70) 0)))
     (cond ((not (integerp flags)) type)
           ((and (string= type "POLYLINE") (logtest 8 flags)) "POLYLINE AcDb3dPolyline")
+          ((and (string= type "POLYLINE") (logtest 16 flags)) "POLYLINE AcDbPolygonMesh")
+          ((and (string= type "POLYLINE") (logtest 64 flags)) "POLYLINE AcDbPolyFaceMesh")
           ((and (string= type "VERTEX") (logtest 32 flags)) "VERTEX AcDb3dPolylineVertex")
+          ((and (string= type "VERTEX") (= 192 (logand 192 flags)))
+           "VERTEX AcDbPolyFaceMeshVertex")
+          ((and (string= type "VERTEX") (logtest 128 flags)) "VERTEX AcDbFaceRecord")
+          ((and (string= type "VERTEX") (logtest 64 flags)) "VERTEX AcDbPolygonMeshVertex")
           ((string= type "INSERT")
            (let* ((marker (cdr (find 100 (entity-handle-data entity) :from-end t
                                      :key (lambda (pair) (and (consp pair) (car pair))))))
@@ -1178,9 +1207,11 @@ reference."
         (let* ((flags (or (%data-group-value header 70) 0))
                (path (and (integerp flags) (logtest 4 flags)
                           (%data-group-value header 1))))
-          (list* (cons 0 "BLOCK") (cons 2 name) (cons 70 flags)
-                 (cons 10 (or (%data-group-value header 10) (list 0d0 0d0 0d0)))
-                 (and path (list (cons 1 path)))))
+          `((0 . "BLOCK") (2 . ,name) (70 . ,flags)
+            ,@(let ((comment (%data-group-value header 4)))
+                (and (stringp comment) (string/= "" comment) (list (cons 4 comment))))
+            (10 . ,(or (%data-group-value header 10) (list 0d0 0d0 0d0)))
+            ,@(and path (list (cons 1 path)))))
         data)))
 
 (defun table-record-al-view+extras (host record)

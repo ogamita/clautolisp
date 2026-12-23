@@ -124,8 +124,7 @@ itself a live collection of the entities the block owns."
              (gethash "ObjectName" props) (%al-string "AcDbBlockTableRecord")
              (gethash "IsLayout" props)   (%layout-block-name-p name)
              (gethash "IsXRef" props)     nil
-             (gethash "IsDynamicBlock" props) nil
-             (gethash "Explodable" props) t)
+             (gethash "IsDynamicBlock" props) nil)
        object))))
 
 (defun %layer-object (host name)
@@ -998,6 +997,16 @@ returns (X1 Y1 Z1 X2 ...) -- an EMPTY one when they do not meet
              (%entity-method entity name))
          t))))
 
+(defun %of-current-material (host vla)
+  "VLA, a new entity: CMATERIAL is its material."
+  (let* ((name (%getvar-string host "CMATERIAL" "ByLayer"))
+         (material (and (string-not-equal name "ByLayer")
+                        (cdr (assoc name (%materials host) :test #'string-equal))))
+         (entity (and material (cador-find-entity-by-handle host (%vla-handle host vla)))))
+    (when entity
+      (setf (entity-handle-data entity) (%put-group (entity-handle-data entity) 347 material)))
+    vla))
+
 (defun %collection-fallback-method (host object name args)
   "Handle the generic collection methods (Item, Add, Delete) that live
 collections support without a per-object handler. Returns (values
@@ -1026,7 +1035,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
        (values (%textstyle-delete host object) t))
       ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "InsertBlock"))
-       (values (%insert-block host kind args) t))
+       (values (%of-current-material host (%insert-block host kind args)) t))
       ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "AttachExternalReference"))
        (values (%attach-external-reference host kind args) t))
@@ -1035,19 +1044,19 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
        (values (%block-delete host object) t))
       ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "AddLine"))
-       (values (%model-add-line host kind args) t))
+       (values (%of-current-material host (%model-add-line host kind args)) t))
       ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "AddAttribute"))
-       (values (%block-add-attribute host kind args) t))
+       (values (%of-current-material host (%block-add-attribute host kind args)) t))
       ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "AddArc"))
-       (values (%model-add-arc host kind args) t))
+       (values (%of-current-material host (%model-add-arc host kind args)) t))
       ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "AddCircle"))
-       (values (%model-add-circle host kind args) t))
+       (values (%of-current-material host (%model-add-circle host kind args)) t))
       ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "AddLightWeightPolyline"))
-       (values (%model-add-lwpolyline host kind args) t))
+       (values (%of-current-material host (%model-add-lwpolyline host kind args)) t))
       ((and (eq kind :documents) (string-equal name "Add"))
        (values (%documents-add host) t))
       ((and (eq kind :documents) (string-equal name "Open"))
@@ -1108,7 +1117,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
     (:text . "AcDbText") (:mtext . "AcDbMText")
     (:attdef . "AcDbAttributeDefinition") (:attrib . "AcDbAttribute")
     (:insert . "AcDbBlockReference") (:3dface . "AcDbFace")
-    (:solid . "AcDbSolid") (:trace . "AcDbTrace")
+    (:solid . "AcDbSolid") (:trace . "AcDbTrace") (:tolerance . "AcDbFcf")
     (:group . "AcDbGroup") (:xrecord . "AcDbXrecord") (:dictionary . "AcDbDictionary"))
   "Entity kind -> the ActiveX ObjectName class string.")
 
@@ -1374,6 +1383,7 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
          (or (string-equal name "ObjectName")
              (string-equal name "Visible")
              (%entity-property entity name)
+             (and (string-equal name "Coordinate") (%entity-part-method entity name))
              (%alignment-property-p entity name)
              (%hasattributes-property-p entity name)
              (%curve-com-property-p entity name)
@@ -1543,7 +1553,10 @@ and ActiveX read back the same value. Returns VALUE."
     "AltToleranceSuppressZeroFeet" "AltToleranceSuppressZeroInches"
     "AltUnits" "DimLine1Suppress" "DimLine2Suppress" "ExtLine1Suppress" "ExtLine2Suppress"
     "ExtLineFixedLenSuppress" "ForceLineInside" "TextFill" "TextInside" "TextInsideAlign"
-    "TextOutsideAlign")
+    "TextOutsideAlign" "MClose" "NClose" "Used" "ViewportDefault" "CenterPlot" "PlotHidden"
+    "PlotViewportBorders" "PlotViewportsFirst" "PlotWithPlotStyles" "ScaleLineweights"
+    "ShowPlotStyles" "UseStandardScale" "Constant" "Invisible" "Verify" "Preset"
+    "LockPosition" "MTextAttribute")
   "ActiveX properties of type Boolean (VARIANT_BOOL): read as :VLAX-TRUE /
 :VLAX-FALSE, written as those, T / nil, or -1 / 0 (probe-triage3, BricsCAD
 V26 macOS job 16931597044 and V25 Windows job 16931597047).")
@@ -2220,6 +2233,9 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
                     value)))
     (if (nth-value 1 (gethash string (cador-com-object-properties object)))
         (progn
+          (when (%table-property-read-only-p object string)
+            (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+             :com-read-only-property "VLA-OBJECT property ~A is read-only." string))
           (when (and (string-equal string "Name")
                      (or (%layer-object-p object) (%textstyle-object-p object)))
             (%rename-table-object host object value))
@@ -2268,7 +2284,9 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
 (defmethod host-vlax-property-read-only-p ((host cador) vla name)
   (let* ((object (resolve-vla-object host vla 'vlax-property-available-p))
          (entity (%resolve-backing-entity host object)))
-    (and entity (%entity-com-property-read-only-p entity name))))
+    (if entity
+        (%entity-com-property-read-only-p entity name)
+        (%table-property-read-only-p object name))))
 
 (defmethod host-vlax-method-applicable-p ((host cador) vla name)
   (let* ((object (resolve-vla-object host vla 'vlax-method-applicable-p))

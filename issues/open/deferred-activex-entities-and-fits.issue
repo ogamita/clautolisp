@@ -1,0 +1,26 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-activex-entities-and-fits -- what the ActiveX object model still refuses for want of geometry
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: cad-runtime
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-23
+
+Left over from [[file:../closed/activex-emulation-2-object-model.issue][activex-emulation-2-object-model]]. Each is an error today, never a
+silent nil. The measures are in =probes/sunset/results/activex-step2*=.
+
+- =AddMline= and the =MLINE= entity (step2m): the element offsets and the miters come from the
+  multiline style. The two products differ in the scale and the justification, which are the
+  variables CMLSCALE and CMLJUST.
+- =AddDimRadialLarge= (step2m), a =LARGE_RADIAL_DIMENSION= with its block.
+- =Type= of a 2D or 3D polyline: the fit to arcs and to B-splines, with the vertices flagged 1,
+  8 and 16; the options Fit, Spline and Decurve of PEDIT need the same.
+- Gradients: =HatchObjectType= 1, =GradientAngle=, =GradientCentered=, =AddHatch= with a gradient.
+- =Offset= of an ellipse or a spline (step2h).
+- =CopyObjects= with the ID pairs, =GetLoopAt= (AutoCAD 2022 stopped at it: do not probe it there).
+
+* Acceptance criteria
+
+- Each gives the entity groups measured on AutoCAD 2022 and BricsCAD V27, within the usual
+  tolerance; =vlax-method-applicable-p= agrees.
