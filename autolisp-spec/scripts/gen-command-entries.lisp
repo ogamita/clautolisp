@@ -23,7 +23,7 @@
 ;;;; each command a product's GETCNAME knew gets a measured line in its
 ;;;; Availability ("- AutoCAD 2022 (...): present -- GETCNAME answers ...") --
 ;;;; which credits that product in the page builder's coverage flags -- and a
-;;;; documented "not present" Compatibility it contradicts is corrected
+;;;; Compatibility says so for a product that does not document it
 ;;;; (scripts/command-availability-to-sexp.py writes the file).
 
 (defpackage #:gen-command-entries (:use #:cl))
@@ -89,40 +89,47 @@ DEFINE-CADOR-COMMAND forms of the .lisp files in SOURCE-DIR."
     (hash-table-count *measured*)))
 
 (defvar *availability-products* '()
-  "((KEY PRODUCT SETTING) ...) of command-availability-measured.sexp.")
-(defvar *availability-date* nil)
+  "((KEY PRODUCT SETTING DATE) ...) of command-availability-measured.sexp.")
 (defvar *availability* (make-hash-table :test #'equal)
-  "Command name -> its measured plist (:autocad LOCAL :bricscad LOCAL :sysvar T).")
+  "Command name -> its measured plist (:autocad LOCAL :autocad-window LOCAL
+:autocad-on-demand T :bricscad LOCAL :sysvar T).")
 
 (defun read-measured-availability (inv-path)
   "Load command-availability-measured.sexp from the inventory's directory."
   (let ((path (merge-pathnames "command-availability-measured.sexp" inv-path)))
     (when (probe-file path)
       (let ((data (read-inventory path)))
-        (setf *availability-products* (getf data :products)
-              *availability-date* (getf data :date))
+        (setf *availability-products* (getf data :products))
         (dolist (pl (getf data :commands))
           (setf (gethash (getf pl :name) *availability*) pl))))
     (hash-table-count *availability*)))
 
 (defun measured-present-p (name key)
-  "True when the product KEY's GETCNAME knew NAME as a command."
+  "True when the product KEY, :AUTOCAD or :BRICSCAD, was seen to have the command NAME."
   (let ((pl (gethash name *availability*)))
-    (and pl (getf pl key)
-         (not (and (eq key :autocad) (getf pl :sysvar))))))
+    (if (eq key :autocad)
+        (or (getf pl :autocad-on-demand)
+            (and (or (getf pl :autocad) (getf pl :autocad-window))
+                 (not (getf pl :sysvar))))
+        (getf pl key))))
 
 (defun measured-availability-lines (name)
-  "One line per product whose GETCNAME knew NAME."
+  "One line per product, and per way of asking it, that knew NAME."
   (let ((pl (gethash name *availability*)))
     (when pl
-      (loop for (key product setting) in *availability-products*
+      (loop for (key product setting date) in *availability-products*
             for local = (getf pl key)
             when local
-              collect (if (and (eq key :autocad) (getf pl :sysvar))
-                          (format nil "- ~A (~A): not evidence -- GETCNAME answers ~S as for any system variable of that name (measured ~A)."
-                                  product setting local *availability-date*)
-                          (format nil "- ~A (~A): present -- GETCNAME answers ~S (measured ~A)."
-                                  product setting local *availability-date*))))))
+              collect (cond
+                        ((eq local t)
+                         (format nil "- ~A (~A): present -- loaded on demand (measured ~A)."
+                                 product setting date))
+                        ((and (member key '(:autocad :autocad-window)) (getf pl :sysvar))
+                         (format nil "- ~A (~A): not evidence -- GETCNAME answers ~S as for any system variable of that name (measured ~A)."
+                                 product setting local date))
+                        (t
+                         (format nil "- ~A (~A): present -- GETCNAME answers ~S (measured ~A)."
+                                 product setting local date)))))))
 
 (defun org-cell (text)
   "TEXT made safe inside an org table cell."
@@ -189,11 +196,11 @@ range -- or 'not documented' where the vendor has no such command."
         (:autocad-only
          (if (measured-present-p (getf pl :name) :bricscad)
              (format nil "AutoCAD ~A; BricsCAD: undocumented, but present (measured on V25)." (v acv))
-             (format nil "AutoCAD ~A only. BricsCAD: not present." (v acv))))
+             (format nil "AutoCAD ~A; BricsCAD: not documented." (v acv))))
         (:bricscad-only
          (if (measured-present-p (getf pl :name) :autocad)
              (format nil "BricsCAD ~A; AutoCAD: undocumented, but present (measured on 2022)." (v bcv))
-             (format nil "BricsCAD ~A only. AutoCAD: not present." (v bcv))))
+             (format nil "BricsCAD ~A; AutoCAD: not documented." (v bcv))))
         (:clautolisp "clautolisp-specific.")))))
 
 (defun tier-line (pl)

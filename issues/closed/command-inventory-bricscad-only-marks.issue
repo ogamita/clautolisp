@@ -1,10 +1,10 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: command-inventory-bricscad-only-marks -- commands of AutoCAD marked as BricsCAD's only
-#+STATUS: OPEN
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: documentation
 #+DEPENDS: -
-#+BRANCH: -
+#+BRANCH: command-inventory-autocad-window
 #+DATE: 2026-12-23
 
 =autolisp-spec/documentation/command-names.sexp= marks 708 commands
@@ -26,3 +26,19 @@ Run =probes/sunset/probe-getcname-sweep.lsp= in AutoCAD's GUI, correct the marks
 and the Availability of the entries of the specification that follow them. Then
 COMMAND-S could refuse, under the AutoCAD dialects, a command that only BricsCAD
 has (cador, =%autocad-knows-command-p=).
+
+* Closed 2026-12-23 (clautolisp 2.6.80)
+
+The sweep ran in AutoCAD 2022's window: 1418 names answered, against 1306 for
+accoreconsole. It is still nil for commands that are there, MTEXT and RECTANG among
+them, so the commands that AutoCAD loads on demand were read in the registry too
+(=probes/sunset/autocad-demand-load-commands.ps1=): RENDER, VISUALSTYLES, MTEXT...
+
+The marks of =command-names.sexp= stay: they say which reference documents a
+command. =command-availability-measured.sexp= has the two new sources, and the
+entries made from it say that AutoCAD has the command for 60 that only BricsCAD
+documents (29 before). The others say "not documented" instead of "not present",
+which nothing showed.
+
+Not settled: DDEDIT, VLIDE and TCASE, which neither source knows. So COMMAND-S
+still refuses no name of the inventory.

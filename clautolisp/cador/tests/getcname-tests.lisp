@@ -16,6 +16,7 @@
     ("_ZOOM" "ZOOM" "ZOOM") ("ZOOM" "_ZOOM" "_ZOOM")
     ("'ZOOM" "_ZOOM" nil) ("'_ZOOM" "_ZOOM" nil) ("_'ZOOM" "ZOOM" nil)
     (".LINE" nil nil) ("_.LINE" "LIGNE" nil) ("._LINE" nil nil) (".LIGNE" "_LINE" nil)
+    ("_MSLIDE" "MCLICHE" "MCLICHE") ("_MTEXT" nil "TEXTMULT")
     ("NOSUCHCMD" nil nil) ("_NOSUCHCMD" nil nil) ("" nil nil) ("_" nil nil)
     ("GETCNAMEPROBE" nil nil) ("_GETCNAMEPROBE" nil nil)
     ("_3DORBIT" "ORBITE3D" nil) ("3DORBIT" nil nil)
