@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: ci-reduce-jobs-in-flight-gitlab-activity-limit -- cut jobs-in-flight so gitlab.com stops rejecting pipelines
-#+STATUS: PARTIAL
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: ci-infra
 
@@ -147,3 +147,15 @@ Left (why the issue stays open): the two Verification items, after merge.
 - Auto-cancel on a new commit: not yet observed -- the pushes since the merge
   each came after the previous pipeline had finished. Left: two pushes to
   one MR while its first pipeline runs.
+
+* Closed 2026-12-23 -- auto-cancel observed
+
+Two merge requests got a second push while their first pipeline ran:
+
+- !667, 2026-12-22: pipeline 3235554010 cancelled at 19:53:21, one second after
+  3235606792 was created.
+- !629, 2026-12-21: pipeline 3228734040 cancelled when 3228773839 was created
+  (14:36:44), and in its child 3228736341 the 16 jobs that waited, at 14:36:45. Four
+  jobs that ran there were cancelled too; three stopped within a minute, a BricsCAD
+  probe on Windows at 14:47. That child reads "success" all the same: its jobs are
+  allowed to fail.
