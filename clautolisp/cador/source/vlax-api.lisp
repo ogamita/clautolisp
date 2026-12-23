@@ -278,6 +278,12 @@ the drawing for a live collection, the stored list for a static one."
       ((eq kind :layers)
        (mapcar (lambda (name) (com-object->vla (%layer-object host name)))
                (%table-names-sorted host :layer)))
+      ((eq kind :textstyles)
+       (mapcar (lambda (name) (com-object->vla (%textstyle-object host name)))
+               (%table-names-sorted host :style)))
+      ((eq kind :linetypes)
+       (mapcar (lambda (name) (com-object->vla (%linetype-object host name)))
+               (%table-names-sorted host :ltype)))
       ((eq kind :views)
        (mapcar (lambda (name) (com-object->vla (%view-object host name)))
                (%table-names-sorted host :view)))
@@ -997,6 +1003,10 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
        (values (%blocks-add host args) t))
       ((and (eq kind :layers) (string-equal name "Add"))
        (values (%layers-add host args) t))
+      ((and (eq kind :textstyles) (string-equal name "Add"))
+       (values (%textstyles-add host args) t))
+      ((and (%textstyle-object-p object) (string-equal name "Delete"))
+       (values (%textstyle-delete host object) t))
       ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "InsertBlock"))
        (values (%insert-block host kind args) t))
@@ -1040,7 +1050,8 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
   "Whether %COLLECTION-FALLBACK-METHOD would handle NAME on OBJECT."
   (let ((kind (cador-com-object-collection-kind object)))
     (or (and (cador-com-object-collection-p object) (string-equal name "Item"))
-        (and (member kind '(:blocks :layers)) (string-equal name "Add") t)
+        (and (member kind '(:blocks :layers :textstyles)) (string-equal name "Add") t)
+        (and (%textstyle-object-p object) (string-equal name "Delete") t)
         (and (eq kind :documents)
              (member name '("Add" "Open" "Close") :test #'string-equal) t)
         (and (eq kind :linetypes) (string-equal name "Load") t)
@@ -1488,15 +1499,23 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
                                     :collection-p t
                                     :collection-kind :linetypes))))
 
-(defun %layer-record-group (host name code)
-  "The value of DXF group CODE in layer NAME's :layer table record, or NIL."
-  (let ((record (cador-find-table-record host :layer name)))
+(defun %table-record-group (host kind name code)
+  "The value of DXF group CODE in the KIND table's record NAME, or NIL."
+  (let ((record (cador-find-table-record host kind name)))
     (and record (cdr (assoc code (symbol-table-record-data record))))))
 
+(defun %layer-record-group (host name code)
+  "The value of DXF group CODE in layer NAME's :layer table record, or NIL."
+  (%table-record-group host :layer name code))
+
 (defun %set-layer-record-group (host name code value)
-  "Set DXF group CODE of layer NAME's :layer table record to VALUE, so
-tblsearch \"LAYER\" and ActiveX read back the same value."
-  (let ((record (cador-find-table-record host :layer name)))
+  "Set DXF group CODE of layer NAME's :layer table record to VALUE."
+  (%set-table-record-group host :layer name code value))
+
+(defun %set-table-record-group (host kind name code value)
+  "Set DXF group CODE of the KIND table's record NAME to VALUE, so TBLSEARCH
+and ActiveX read back the same value. Returns VALUE."
+  (let ((record (cador-find-table-record host kind name)))
     (when record
       (let* ((data (symbol-table-record-data record))
              (pair (assoc code data)))
@@ -1799,6 +1818,8 @@ VALUE T) when handled."
     ((not (%document-object-p object)) (values nil nil))
     ((string-equal name "ActiveLayer")
      (values (com-object->vla (%layer-object host (%current-layer-name host))) t))
+    ((string-equal name "ActiveTextStyle")
+     (values (com-object->vla (%textstyle-object host (%current-textstyle-name host))) t))
     ((string-equal name "Active")
      (values (%vlax-boolean (equal (cador-com-object-document-key object)
                                    (cador-current-document-key host)))
@@ -1848,13 +1869,18 @@ profile, CPROFILE. Returns (values VALUE T) when handled."
       (values nil nil)))
 
 (defun %document-com-property-put (host object name value)
-  "Setting Document.ActiveLayer makes VALUE's layer current (CLAYER)."
-  (if (and (%document-object-p object) (string-equal name "ActiveLayer"))
-      (let* ((layer (resolve-vla-object host value 'vlax-put-property))
-             (layer-name (%table-object-name layer)))
-        (when layer-name (cador-set-sysvar host "CLAYER" layer-name))
-        (values value t))
-      (values nil nil)))
+  "Setting Document.ActiveLayer makes VALUE's layer current (CLAYER), setting
+ActiveTextStyle its text style (TEXTSTYLE)."
+  (let ((sysvar (and (%document-object-p object)
+                     (cdr (assoc name '(("ActiveLayer" . "CLAYER")
+                                        ("ActiveTextStyle" . "TEXTSTYLE"))
+                                 :test #'string-equal)))))
+    (if sysvar
+        (let ((record-name (%table-object-name
+                            (resolve-vla-object host value 'vlax-put-property))))
+          (when record-name (cador-set-sysvar host sysvar record-name))
+          (values value t))
+        (values nil nil))))
 
 ;;; The object-property dispatch: entity-backed, then the Layer table record,
 ;;; then the Document's dynamic properties.
@@ -1873,9 +1899,10 @@ profile, CPROFILE. Returns (values VALUE T) when handled."
           (if handled2
               (values value2 handled2)
               (multiple-value-bind (value3 handled3) (%document-com-property-get host object name)
-                (if handled3
-                    (values value3 handled3)
-                    (%preferences-com-property-get host object name))))))))
+                (cond (handled3 (values value3 handled3))
+                      ((%textstyle-object-p object)
+                       (%textstyle-com-property-get host object name))
+                      (t (%preferences-com-property-get host object name)))))))))
 
 (defun %object-com-property-put (host object name value)
   (multiple-value-bind (result0 handled0) (%application-com-property-put host object name value)
@@ -1892,9 +1919,10 @@ profile, CPROFILE. Returns (values VALUE T) when handled."
               (values result2 handled2)
               (multiple-value-bind (result3 handled3)
                   (%document-com-property-put host object name value)
-                (if handled3
-                    (values result3 handled3)
-                    (%preferences-com-property-put host object name value))))))))
+                (cond (handled3 (values result3 handled3))
+                      ((%textstyle-object-p object)
+                       (%textstyle-com-property-put host object name value))
+                      (t (%preferences-com-property-put host object name value)))))))))
 
 (defun %object-com-property-known-p (host object name)
   (or (%entity-com-property-known-p host object name)
@@ -1903,8 +1931,11 @@ profile, CPROFILE. Returns (values VALUE T) when handled."
                           "Plottable")
                    :test #'string-equal)
            t)
+      (and (%textstyle-object-p object)
+           (or (string-equal name "Handle") (%textstyle-com-property name))
+           t)
       (and (%document-object-p object)
-           (member name '("ActiveLayer" "Active" "Name" "FullName" "Path" "Saved" "ReadOnly")
+           (member name '("ActiveLayer" "ActiveTextStyle" "Active" "Name" "FullName" "Path" "Saved" "ReadOnly")
                    :test #'string-equal)
            t)
       (and (string-equal (cador-com-object-progid object) "AutoCAD.Application")
@@ -2168,6 +2199,9 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
                     value)))
     (if (nth-value 1 (gethash string (cador-com-object-properties object)))
         (progn
+          (when (and (string-equal string "Name")
+                     (or (%layer-object-p object) (%textstyle-object-p object)))
+            (%rename-table-object host object value))
           (setf (gethash string (cador-com-object-properties object)) value)
           (%accmcolor-after-put object string value))
         ;; Entity-backed objects write their properties into the
@@ -2319,6 +2353,7 @@ built against that document's drawing."
                (setf (gethash "Blocks" props) (com-object->vla (%blocks-collection host))
                      (gethash "Layers" props) (com-object->vla (%layers-collection host))
                      (gethash "Linetypes" props) (com-object->vla (%linetypes-collection host))
+                     (gethash "TextStyles" props) (com-object->vla (%textstyles-collection host))
                      (gethash "Views" props) (com-object->vla (%views-collection host))
                      (gethash "ModelSpace" props) (com-object->vla (%block-object host "*Model_Space"))
                      (gethash "PaperSpace" props) (com-object->vla (%block-object host "*Paper_Space"))
@@ -2329,14 +2364,20 @@ built against that document's drawing."
                   (declare (ignore args))
                   (call-with-cador-document
                    host (cador-com-object-document-key object)
-                   (lambda () (cador-undo-begin host)))
+                   (lambda ()
+                     (unless (eq :bricscad (%current-product))
+                       (%signal-undo-event :vlr-undosubcommandbegin))
+                     (cador-undo-begin host)))
                   nil)
                 (gethash "EndUndoMark" (cador-com-object-methods doc))
                 (lambda (host object args)
                   (declare (ignore args))
                   (call-with-cador-document
                    host (cador-com-object-document-key object)
-                   (lambda () (cador-undo-end host)))
+                   (lambda ()
+                     (unless (eq :bricscad (%current-product))
+                       (%signal-undo-event :vlr-undosubcommandend))
+                     (cador-undo-end host)))
                   nil))
           (setf (gethash "Activate" (cador-com-object-methods doc))
                 (lambda (host object args)

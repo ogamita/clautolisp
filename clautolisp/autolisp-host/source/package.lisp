@@ -36,6 +36,9 @@
    #:host-entmakex
    #:host-entdel
    #:host-entity-erased-p
+   #:host-object-properties
+   #:host-object-property
+   #:host-put-object-property
    #:host-entupd
    #:host-entlast
    #:host-entnext

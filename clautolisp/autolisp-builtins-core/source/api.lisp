@@ -10175,12 +10175,15 @@ for call-compatibility and are inert in a terminal."
                             (t name))))
 
 (defun builtin-vlax-put-property (vla name value)
+  "(vlax-put-property obj property value), and VLA-PUT-<property>: nil, on
+AutoCAD 2022 and BricsCAD V25 / V27 (probe-activex-step1.lsp)."
   (host-vlax-put-property (current-evaluation-host) vla
                           (cond
                             ((typep name 'autolisp-string) (autolisp-string-value name))
                             ((typep name 'autolisp-symbol) (autolisp-symbol-name name))
                             (t name))
-                          value))
+                          value)
+  nil)
 
 (defun builtin-vlax-invoke-method (vla name &rest args)
   (let ((method-name (cond
@@ -10315,12 +10318,56 @@ VLA-object or an ename. Writable = live and not flagged ReadOnly."
        nil)
       (t (autolisp-true)))))
 
-(defun builtin-vlax-import-type-library (&rest args)
-  "Import a COM type-library's wrappers (spec 70070). Headless clautolisp
-resolves vla-* dynamically (the accessor façade), so there are no static
-wrappers to generate; the keyword form is accepted and T is returned."
-  (declare (ignore args))
-  (autolisp-true))
+(defvar *imported-prefixes* '()
+  "The (METHODS-PREFIX . PROPERTIES-PREFIX), upper case or NIL, of the imports of the
+AutoCAD type library in this interpreter: RESOLVE-VLA-ACCESSOR takes a name that begins
+with one as it takes VLA-.")
+
+(defun %autocad-type-library-p (path)
+  "True when PATH is, by its name, the type library of AutoCAD or BricsCAD, the
+only ones clautolisp knows: acax24enu.tlb, acad.tlb, axdb24enu.tlb, BricscadApp.tlb."
+  (let ((name (string-downcase (or (pathname-name (pathname path)) ""))))
+    (some (lambda (prefix) (%string-prefix-p prefix name))
+          '("acax" "acad" "axdb" "bricscad"))))
+
+(defun builtin-vlax-import-type-library (&rest arguments)
+  "(vlax-import-type-library :tlb-filename FILE [:methods-prefix M] [:properties-prefix P]
+[:constants-prefix C]): define the methods, properties and constants of the type library
+FILE with the prefixes. T when done, nil for a library clautolisp does not know or a file
+there is not; that last is an error on AutoCAD (2022; nil on BricsCAD V25 / V27,
+probe-activex-step1.lsp)."
+  (flet ((argument (keyword)
+           (loop for (key value) on arguments by #'cddr
+                 when (and (typep key 'autolisp-symbol)
+                           (string-equal keyword (autolisp-symbol-name key)))
+                   return (and value
+                               (autolisp-string-value
+                                (require-string value "VLAX-IMPORT-TYPE-LIBRARY"))))))
+    (let* ((file (or (argument ":TLB-FILENAME")
+                     (signal-builtin-argument-error
+                      :wrong-number-of-arguments "VLAX-IMPORT-TYPE-LIBRARY"
+                      "VLAX-IMPORT-TYPE-LIBRARY needs :tlb-filename.")))
+           (found (builtin-findfile (make-autolisp-string file))))
+      (cond
+        ((and (null found) (%autocad-dialect-p))
+         (signal-builtin-argument-error
+          :invalid-argument "VLAX-IMPORT-TYPE-LIBRARY"
+          "bad argument type: VLA-OBJECT nil"))
+        ((or (null found) (not (%autocad-type-library-p file))) nil)
+        (t (let ((methods (argument ":METHODS-PREFIX"))
+                 (properties (argument ":PROPERTIES-PREFIX"))
+                 (constants (argument ":CONSTANTS-PREFIX")))
+             (flet ((prefix (string)
+                      (and string (plusp (length string)) (string-upcase string))))
+               (pushnew (cons (prefix methods) (prefix properties)) *imported-prefixes*
+                        :test #'equal)
+               (when (prefix constants)
+                 (loop for (name value) in (activex-enumeration-constants)
+                       do (clautolisp.autolisp-runtime:set-autolisp-symbol-value
+                           (intern-autolisp-symbol
+                            (concatenate 'string (prefix constants) (string-upcase name)))
+                           value)))))
+           (autolisp-true))))))
 
 (defun builtin-vlax-dump-object (vla &optional detail)
   "Print an object's properties (and, when DETAIL is non-nil, its
@@ -10666,7 +10713,8 @@ property/method name is the symbol-name suffix, passed verbatim — the
 host does the case-insensitive match."
   (declare (ignore context))
   (when *com-loaded-p*
-    (let ((name (autolisp-symbol-name symbol)))
+    (let* ((name (autolisp-symbol-name symbol))
+           (name (or (%vla-name-of-import name) name)))
       (cond
         ((and (%string-prefix-p "VLA-GET-" name) (> (length name) 8))
          (let ((prop (subseq name 8)))
@@ -10720,6 +10768,21 @@ take its value from without being called: the type library defines far
 more, but these are the ones AutoLISP code passes around or tests with
 BOUNDP. A name outside the list still resolves when CALLED.")
 
+(defun %vla-name-of-import (name)
+  "The VLA- name that NAME, a name of an imported type library, stands for, or NIL."
+  (loop for (methods . properties) in *imported-prefixes*
+        do (flet ((after (prefix)
+                    (and prefix (%string-prefix-p prefix name)
+                         (subseq name (length prefix)))))
+             (let ((property (after properties)) (method (after methods)))
+               (cond ((and property (or (%string-prefix-p "GET-" property)
+                                        (%string-prefix-p "PUT-" property)))
+                      (return (concatenate 'string "VLA-" property)))
+                     ((and method
+                           (member method *well-known-activex-methods*
+                                   :test #'string-equal))
+                      (return (concatenate 'string "VLA-" method))))))))
+
 (defun resolve-vla-accessor-value (symbol context)
   "Runtime hook (*RESOLVE-UNBOUND-VARIABLE-HOOK*): the SUBR that is the
 value of an unbound VLA-* SYMBOL after (vl-load-com), as on AutoCAD and
@@ -10729,7 +10792,8 @@ BricsCAD where (type vla-get-activedocument) is SUBR
 well-known ActiveX method, so that an unset user variable such as VLA-OBJ
 still reads as nil."
   (when *com-loaded-p*
-    (let ((name (autolisp-symbol-name symbol)))
+    (let* ((name (autolisp-symbol-name symbol))
+           (name (or (%vla-name-of-import name) name)))
       (when (or (%string-prefix-p "VLA-GET-" name)
                 (%string-prefix-p "VLA-PUT-" name)
                 (and (%string-prefix-p "VLA-" name)
@@ -10856,7 +10920,13 @@ still reads as nil."
 (defun builtin-vlax-safearray-fill (safe values)
   (require-proper-list values "VLAX-SAFEARRAY-FILL")
   (let* ((data (safearray-of safe "VLAX-SAFEARRAY-FILL"))
-         (storage (safearray-data-storage data)))
+         (storage (safearray-data-storage data))
+         ;; the rows of an array of several dimensions are lists
+         (values (if (rest (safearray-data-bounds data))
+                     (labels ((leaves (tree)
+                                (if (consp tree) (mapcan #'leaves tree) (list tree))))
+                       (leaves values))
+                     values)))
     (loop for value in values
           for i from 0
           while (< i (length storage))
@@ -10905,7 +10975,10 @@ type ... expected SAFEARRAY\"."
             (signal-builtin-argument-error
              :empty-safearray "VLAX-SAFEARRAY->LIST"
              "ActiveX Server returned an error: Invalid index"))))
-    (coerce storage 'list)))
+    ;; nested for several dimensions (BricsCAD V25 / V27, probe-activex-step1b.lsp)
+    (if (rest (safearray-data-bounds data))
+        (%safearray-nested-value (safearray-data-bounds data) storage)
+        (coerce storage 'list))))
 
 (defun builtin-vlax-safearray-type (safe)
   "The element type of SAFE as its vlax-vb* code (spec: Integer type code)."
@@ -12858,12 +12931,13 @@ table -- which it was, on every predicate and every relational operator."
         (autolisp-true)
         nil)))
 
-;;; STUB: VARIANTP — no ActiveX VARIANT type in clautolisp. See deferred-stubbed-functions.issue § VLE COM predicates.
-(defun builtin-vle-variantp    (x) (declare (ignore x)) nil)
-;;; STUB: SAFEARRAYP — no SAFEARRAY type. See deferred-stubbed-functions.issue § VLE COM predicates.
-(defun builtin-vle-safearrayp  (x) (declare (ignore x)) nil)
-;;; STUB: VLAOBJECTP — VLA objects exist only under the cador ActiveX bridge; not visible from the bare runtime. See deferred-stubbed-functions.issue § VLE COM predicates.
-(defun builtin-vle-vlaobjectp  (x) (declare (ignore x)) nil)
+;;; T for an object of the type, nil for anything else.
+(defun builtin-vle-variantp (x)
+  (if (typep x 'autolisp-variant) (autolisp-true) nil))
+(defun builtin-vle-safearrayp (x)
+  (if (typep x 'autolisp-safearray) (autolisp-true) nil))
+(defun builtin-vle-vlaobjectp (x)
+  (if (typep x 'autolisp-vla-object) (autolisp-true) nil))
 
 (defun builtin-vle-picksetp (x)
   ;; PICKSET is a real type in autolisp-runtime — promote out of
@@ -13474,8 +13548,15 @@ into the argv list uiop:run-program wants."
     (force-output *error-output*))
   nil)
 
-;;; STUB: VLE-COLLECTION->LIST — needs ActiveX collection. See deferred-stubbed-functions.issue.
-(defun builtin-vle-collection->list (col) (declare (ignore col)) nil)
+
+(defun builtin-vle-collection->list (collection)
+  "(vle-collection->list collection), and VLA-COLLECTION->LIST: the items of the
+ActiveX COLLECTION; nil for an empty one, and for anything else (BricsCAD V25 /
+V27, probe-activex-step1.lsp)."
+  (and (typep collection 'autolisp-vla-object)
+       (host-vlax-property-available-p (current-evaluation-host) collection "Count")
+       (host-vlax-collection-items (current-evaluation-host) collection)))
+
 ;;; STUB: VLE-COMPILE-SHAPE — SHX shape compile; out of scope.
 (defun builtin-vle-compile-shape (&rest _) (declare (ignore _)) nil)
 ;;; STUB: VLE-CURVE-GETPERIMETER — needs entity DB.
@@ -13557,8 +13638,18 @@ into the argv list uiop:run-program wants."
                               "0.0"))))
 ;;; STUB: VLE-NTH<X> — spec entry is the template that VLE-NTH0..NTH9 instantiate; no callable function under that exact name. Registered as a no-op so boundp probes succeed.
 (defun builtin-vle-nth<x> (&rest _) (declare (ignore _)) nil)
-;;; STUB: VLE-SAFEARRAY->LIST — needs SAFEARRAY (no COM in clautolisp).
-(defun builtin-vle-safearray->list (sa) (declare (ignore sa)) nil)
+
+(defun builtin-vle-safearray->list (safearray)
+  "(vle-safearray->list safearray): its elements, in nested lists when it has
+several dimensions; nil when it is empty, which VLAX-SAFEARRAY->LIST refuses. A
+variant is an error (BricsCAD V25 / V27, probe-activex-step1.lsp)."
+  (let* ((data (safearray-of safearray "VLE-SAFEARRAY->LIST"))
+         (bounds (safearray-data-bounds data))
+         (storage (safearray-data-storage data)))
+    (cond ((zerop (length storage)) nil)
+          ((rest bounds) (%safearray-nested-value bounds storage))
+          (t (coerce storage 'list)))))
+
 ;;; STUB: VLE-SELECTIONSET->LIST — needs pickset surface in a driven CAD; returns nil here.
 (defun builtin-vle-selectionset->list (ss) (declare (ignore ss)) nil)
 ;;; STUB: VLE-START-TRANSACTION — needs transaction manager.
@@ -14277,13 +14368,97 @@ survive the session as they do in the product's .cfg file."
 ;;; STUB: _VLAX-SAFEARRAY-MODE — internal ActiveX SAFEARRAY policy.
 (defun builtin-_vlax-safearray-mode (&optional mode) (declare (ignore mode)) nil)
 
-;;; STUB: ActiveX property accessors — no COM in clautolisp.
-(defun builtin-listallproperties (obj) (declare (ignore obj)) nil)
-(defun builtin-dumpallproperties (obj &optional depth) (declare (ignore obj depth)) nil)
-(defun builtin-ispropertyreadonly (obj name) (declare (ignore obj name)) nil)
-(defun builtin-ispropertyvalid    (obj name) (declare (ignore obj name)) nil)
-(defun builtin-getpropertyvalue   (obj name) (declare (ignore obj name)) nil)
-(defun builtin-setpropertyvalue   (obj name value) (declare (ignore obj name value)) nil)
+;;; --- Generic object properties ----------------------------------------------
+;;;
+;;; Measured 2026-12-23 on AutoCAD 2022, BricsCAD V25.2 and V27.1
+;;; (probes/sunset/probe-activex-step1.lsp, probe-property-values.lsp). The
+;;; properties are the host's (HOST-OBJECT-PROPERTY); here are the arguments, the
+;;; results and the errors. BricsCAD takes a VLA-object too, AutoCAD only an ename.
+
+(defun %property-object-ename (object operator-name)
+  "The ename of OBJECT, the first argument of the property operators."
+  (cond ((typep object 'autolisp-ename) object)
+        ((and (typep object 'autolisp-vla-object)
+              (not (%autocad-dialect-p))
+              (host-vlax-vla-object->ename (current-evaluation-host) object)))
+        ((%autocad-dialect-p)
+         (signal-builtin-argument-error :invalid-ename operator-name "bad ADS request"))
+        (t (signal-builtin-argument-error
+            :invalid-ename operator-name
+            "bad argument type <~A> ; expected ENTITYNAME at [~(~A~)]"
+            (autolisp-value->string object nil) operator-name))))
+
+(defun %unknown-property (name operator-name)
+  (if (%autocad-dialect-p)
+      (signal-builtin-argument-error :unknown-property operator-name "bad ADS request")
+      (signal-builtin-argument-error
+       :unknown-property operator-name
+       "~(~A~) : Unknown Property :  <\"~A\">" operator-name name)))
+
+(defun %object-properties (object operator-name)
+  "The properties of OBJECT, a list of (NAME READ-ONLY-P)."
+  (multiple-value-bind (properties known-p)
+      (clautolisp.autolisp-host:host-object-properties
+       (current-evaluation-host) (%property-object-ename object operator-name))
+    (unless known-p
+      (signal-builtin-argument-error :invalid-ename operator-name
+                                     "~A: the object is erased or unknown." operator-name))
+    properties))
+
+(defun %object-property (object name operator-name)
+  "(values VALUE ACCESS) of the property NAME of OBJECT; an error when it has none."
+  (let ((ename (%property-object-ename object operator-name))
+        (name (autolisp-string-value (require-string name operator-name))))
+    (multiple-value-bind (value access)
+        (clautolisp.autolisp-host:host-object-property (current-evaluation-host) ename name)
+      (unless access (%unknown-property name operator-name))
+      (values value access))))
+
+(defun builtin-getpropertyvalue (object name)
+  "(getpropertyvalue ename name): the value of the property NAME, of any case."
+  (values (%object-property object name "GETPROPERTYVALUE")))
+
+(defun builtin-ispropertyreadonly (object name)
+  "(ispropertyreadonly ename name): 1 when the property cannot be set, else 0."
+  (if (eq :ro (nth-value 1 (%object-property object name "ISPROPERTYREADONLY"))) 1 0))
+
+(defun builtin-setpropertyvalue (object name value)
+  "(setpropertyvalue ename name value): nil on AutoCAD, T on BricsCAD. An unknown
+or read-only property, or a value it does not take, is an error."
+  (let ((ename (%property-object-ename object "SETPROPERTYVALUE"))
+        (name (autolisp-string-value (require-string name "SETPROPERTYVALUE"))))
+    (unless (clautolisp.autolisp-host:host-put-object-property
+             (current-evaluation-host) ename name value)
+      (%unknown-property name "SETPROPERTYVALUE"))
+    (if (%bricscad-product-p) (autolisp-true) nil)))
+
+(defun %property-list-name (name)
+  "NAME as BricsCAD's LISTALLPROPERTIES gives it."
+  (make-autolisp-string (concatenate 'string name "~Native")))
+
+(defun builtin-listallproperties (object)
+  "(listallproperties ename): \"NAME~Native\" of each property, sorted."
+  (mapcar (lambda (property) (%property-list-name (first property)))
+          (%object-properties object "LISTALLPROPERTIES")))
+
+(defun builtin-ispropertyvalid (object name)
+  "(ispropertyvalid ename name): \"NAME~Native\", as LISTALLPROPERTIES has it, or nil."
+  (let* ((name (autolisp-string-value (require-string name "ISPROPERTYVALID")))
+         (property (assoc name (%object-properties object "ISPROPERTYVALID")
+                          :test #'string-equal)))
+    (and property (%property-list-name (first property)))))
+
+(defun builtin-dumpallproperties (object &optional style)
+  "(dumpallproperties ename [style]): print each property and its value; nil."
+  (declare (ignore style))
+  (loop for (name read-only-p) in (%object-properties object "DUMPALLPROPERTIES")
+        do (format *standard-output* "~A~:[~; (RO)~] = ~A~%" name read-only-p
+                   (autolisp-value->string
+                    (%object-property object (make-autolisp-string name)
+                                      "DUMPALLPROPERTIES")
+                    nil)))
+  (finish-output *standard-output*)
+  nil)
 
 ;;; STUB: VL-* management surface.
 (defun builtin-vl-list-loaded-lisp ()  nil) ; we don't track per-load filenames yet
@@ -14737,8 +14912,8 @@ AutoCAD 2025."
  "ACET-XDATA-SET"
     ;; VLAX-* — all now real: vlax-for is a runtime special form,
     ;; vlax-map-collection a builtin; nothing left to stub here.
-    ;; VLA-* (2)
- "VLA-COLLECTION->LIST" "VLA-POSTCOMMAND"
+    ;; VLA-* (1)
+ "VLA-POSTCOMMAND"
     ;; VLR-* (4)
  "VLR-BEEP-REACTION" "VLR-DOCUMENT" "VLR-REACTION-NAME"
  "VLR-REACTION-NAMES"
@@ -15653,6 +15828,7 @@ current. Returns T."
    ;; --- M3d VLE-* CAD / COM / UI stubs ---
    (make-core-builtin-subr "VLE-ALERT"               #'builtin-vle-alert)
    (make-core-builtin-subr "VLE-COLLECTION->LIST"    #'builtin-vle-collection->list)
+   (make-core-builtin-subr "VLA-COLLECTION->LIST"    #'builtin-vle-collection->list)
    (make-core-builtin-subr "VLE-COMPILE-SHAPE"       #'builtin-vle-compile-shape)
    (make-core-builtin-subr "VLE-CURVE-GETPERIMETER"  #'builtin-vle-curve-getperimeter)
    (make-core-builtin-subr "VLE-DICTIONARY-LIST"     #'builtin-vle-dictionary-list)
@@ -15909,7 +16085,9 @@ variable convention below."
   ;; VARIANT_FALSE) COM properties return and take, each a symbol whose
   ;; value is itself, so (= (vla-get-active doc) :vlax-true) compares
   ;; symbols (BricsCAD V26 returns :VLAX-TRUE for Document.Active).
-  (dolist (name '(":VLAX-TRUE" ":VLAX-FALSE"))
+  ;; The keywords of VLAX-IMPORT-TYPE-LIBRARY are their own values too.
+  (dolist (name '(":VLAX-TRUE" ":VLAX-FALSE" ":TLB-FILENAME" ":METHODS-PREFIX"
+                  ":PROPERTIES-PREFIX" ":CONSTANTS-PREFIX"))
     (let ((sym (intern-autolisp-symbol name)))
       (unless (autolisp-symbol-value-bound-p sym)
         (%clal-set-autolisp-var name sym)))))
@@ -15930,7 +16108,8 @@ variable convention below."
   ;; runtime/host state below them binds it with
   ;; WITHOUT-BUILTIN-LAYER-HOOKS, which lists every one of them -- keep
   ;; that list in step with this function.
-  (setf *com-loaded-p* nil)
+  (setf *com-loaded-p* nil
+        *imported-prefixes* '())
   (setf clautolisp.autolisp-runtime:*resolve-unbound-function-hook*
         #'resolve-vla-accessor)
   (setf clautolisp.autolisp-runtime:*resolve-unbound-variable-hook*

@@ -3999,8 +3999,9 @@ Value as its TextString; both are read through the façade as well."
   (is (%vla "(vl-load-com)(vlax-write-enabled-p (vla-get-activedocument (vlax-get-acad-object)))"))
   (is (%vla "(vl-load-com)(vlax-typeinfo-available-p (vla-get-activedocument (vlax-get-acad-object)))")))
 
-(test vlax-import-type-library-and-dump-object-return-t
-  (is (%vla "(vl-load-com)(vlax-import-type-library :tlb-filename \"x.tlb\")"))
+(test vlax-import-type-library-and-dump-object
+  ;; a library that is not there is not imported
+  (is (null (%vla "(vl-load-com)(vlax-import-type-library :tlb-filename \"nosuch.tlb\")")))
   (is (%vla "(vl-load-com)(vlax-dump-object (vla-get-activedocument (vlax-get-acad-object)))")))
 
 ;;; --- vlax-* group C (ldata) + group D (product-key / cmd) --------
@@ -6675,8 +6676,7 @@ a test run never writes the user's real configuration."
                   "(vl-local-undo-clear)"
                   "(vl-vector-project-pointtoentity '(0 0 0) 'foo nil)"
                   "(bpoly '(0 0))"
-                  "(vmon)"
-                  "(listallproperties 'foo)"))
+                  "(vmon)"))
     (is (null (run-autolisp-string form :setup-fn #'install-core-into))
         "~A should return nil under the stub impl" form)))
 
@@ -6782,7 +6782,6 @@ representative call (complete-unit-tests.issue coverage backfill)."
                   "(vle-hidepromptmenu)"
                   "(vle-showpromptmenu)"
                   "(vle-nth<x>)"
-                  "(vle-safearray->list nil)"
                   "(vle-table-list-all nil)"))
     (is (null (run-autolisp-string form :setup-fn #'install-core-into))
         "~A should return nil under the stub impl" form)))
@@ -6901,11 +6900,6 @@ representative call (complete-unit-tests.issue)."
   (reset-autolisp-symbol-table)
   (dolist (form '("(dlg-sysvars)"
                   "(term_dialog)"
-                  "(dumpallproperties 'foo)"
-                  "(getpropertyvalue 'foo \"Color\")"
-                  "(ispropertyreadonly 'foo \"Color\")"
-                  "(ispropertyvalid 'foo \"Color\")"
-                  "(setpropertyvalue 'foo \"Color\" 1)"
                   "(lisp$install)"
                   "(lisp$enablefastcom t)"
                   "(bcad$disable-extended-error)"

@@ -1,0 +1,80 @@
+product BricsCAD 25.0 BricsCAD 25.2.05 (UNICODE)
+(vlax-property-available-p ax-doc 'TextStyles) => T
+(type (vla-get-textstyles ax-doc)) => VLA-OBJECT
+(vla-get-count (vla-get-textstyles ax-doc)) => 1
+(setq ax-ts (vla-item (vla-get-textstyles ax-doc) 0)) => #<VLA-OBJECT IAcadTextStyle 000000010D926450>
+(mapcar '(lambda (p) (cons p (vl-catch-all-apply 'vlax-get (list ax-ts p)))) '(Name FontFile BigFontFile Height Width ObliqueAngle LastHeight TextGenerationFlag ObjectName Handle)) => ((NAME . "Standard") (FONTFILE . "arial.ttf") (BIGFONTFILE . "") (HEIGHT . 0.0) (WIDTH . 1.0) (OBLIQUEANGLE . 0.0) (LASTHEIGHT . 2.5) (TEXTGENERATIONFLAG . 0) (OBJECTNAME . "AcDbTextStyleTableRecord") (HANDLE . "11"))
+(progn (setq ax-t2 (vla-add (vla-get-textstyles ax-doc) "AXSTYLE")) (mapcar '(lambda (p) (vl-catch-all-apply 'vlax-get (list ax-t2 p))) '(Name FontFile Height Width ObliqueAngle))) => ("AXSTYLE" "" 0.2 1.0 0.0)
+(entget (tblobjname "STYLE" "AXSTYLE")) => ((-1 . <Entity name: 10d9dc2d0>) (0 . "STYLE") (5 . "96") (330 . <Entity name: e0686bc0>) (100 . "AcDbSymbolTableRecord") (100 . "AcDbTextStyleTableRecord") (2 . "AXSTYLE") (70 . 0) (40 . 0.2) (41 . 1.0) (50 . 0.0) (71 . 0) (42 . 2.5) (3 . "") (4 . ""))
+(progn (vla-put-width ax-t2 0.8) (vla-put-height ax-t2 2.5) (vla-put-obliqueangle ax-t2 0.1) (cdr (entget (tblobjname "STYLE" "AXSTYLE")))) => ((0 . "STYLE") (5 . "96") (330 . <Entity name: e0686bc0>) (100 . "AcDbSymbolTableRecord") (100 . "AcDbTextStyleTableRecord") (2 . "AXSTYLE") (70 . 0) (40 . 2.5) (41 . 0.8) (50 . 0.1) (71 . 0) (42 . 2.5) (3 . "") (4 . ""))
+(vla-put-width ax-t2 0.0) => nil
+(vla-put-fontfile ax-t2 "no-such-font.shx") => nil
+(vla-item (vla-get-textstyles ax-doc) "NOSUCHSTYLE") => ERR Automation Error 8020001a; [IAcadTextStyles] Error accessing [ITEM] method. ErrIndex=0;
+Clé introuvable
+(vla-get-activetextstyle ax-doc) => #<VLA-OBJECT IAcadTextStyle 000000010D926450>
+(progn (vla-delete ax-t2) (tblsearch "STYLE" "AXSTYLE")) => nil
+(type vle-collection->list) => SUBR
+(type vla-collection->list) => SUBR
+(type vle-safearray->list) => SUBR
+(vle-collection->list (vla-get-layers ax-doc)) => (#<VLA-OBJECT IAcadLayer 000000010D9255D0>)
+(vla-collection->list ax-doc 'Layers) => ERR too few / too many arguments at [VLA-COLLECTION->LIST]
+(vla-collection->list (vla-get-layers ax-doc)) => (#<VLA-OBJECT IAcadLayer 000000010D9255D0>)
+(vle-collection->list ax-o) => nil
+(vle-safearray->list ax-sa) => (1.0 2.0 3.0)
+(vle-safearray->list ax-s2) => ((1 2) (3 4))
+(vle-safearray->list (vlax-make-variant ax-sa)) => ERR bad argument type <#<variant 8197 ...>> ; expected SAFEARRAY at [vle-safearray->list]
+(type getpropertyvalue) => SUBR
+(type listallproperties) => SUBR
+(type dumpallproperties) => SUBR
+(getpropertyvalue ax-e "Length") => 5.0
+(getpropertyvalue ax-e "StartPoint") => (0.0 0.0 0.0)
+(getpropertyvalue ax-e "StartPoint/X") => ERR getpropertyvalue : Unknown Property :  <\"StartPoint/X\">
+(getpropertyvalue ax-e "LayerId/Name") => ERR getpropertyvalue : Unknown Property :  <\"LayerId/Name\">
+(getpropertyvalue ax-e "Color") => "256"
+(getpropertyvalue ax-e "ClassName") => ERR getpropertyvalue : Unknown Property :  <\"ClassName\">
+(getpropertyvalue ax-e "length") => 5.0
+(getpropertyvalue ax-e "NoSuch") => ERR getpropertyvalue : Unknown Property :  <\"NoSuch\">
+(getpropertyvalue ax-o "Length") => 5.0
+(setpropertyvalue ax-e "EndPoint/X" 6.0) => ERR setpropertyvalue : Unknown Property :  <\"EndPoint/X\">
+(setpropertyvalue ax-e "Length" 6.0) => T
+(setpropertyvalue ax-e "Color" 1) => T
+(entget ax-e) => ((-1 . <Entity name: 10d88bb60>) (0 . "LINE") (5 . "95") (330 . <Entity name: 9de0a7d0>) (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (62 . 0) (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 3.6 4.8 0.0) (210 0.0 0.0 1.0))
+(ispropertyvalid ax-e "Length") => "Length~Native"
+(ispropertyvalid ax-e "NoSuch") => nil
+(ispropertyreadonly ax-e "Length") => 0
+(ispropertyreadonly ax-e "EndPoint/X") => ERR ispropertyreadonly : Unknown Property :  <\"EndPoint/X\">
+(ispropertyreadonly ax-e "NoSuch") => ERR ispropertyreadonly : Unknown Property :  <\"NoSuch\">
+(listallproperties ax-e) => ("Angle~Native" "Annotative~Native" "AssemblyCode~BIM" "AssemblySubtype~BIM" "AssociativityColoring~BIM" "Associativity~BIM" "AxisAngle~BIM" "AxisDelta~BIM" "AxisLabelScaling~BIM" "AxisLength~BIM" "AxisNumber~BIM" "AxisType~BIM" "BeamType~BIM" "BendAngle~BIM" "BlockId~Native" "Building~BIM" "CastShadows~Native" "Centerline~BIM" "Color~Native" "ColumnType~BIM" "Composition~BIM" "ConstructionType~BIM" "CoveringType~BIM" "CrossSectionArea~Quantity" "Delta~Native" "Department~BIM" "Description~BIM" "DetailName~BIM" "DiffType~cadapp" "DisplayAxisLabels~BIM" "DisplayElevFillViewport~BIM" "DrawingCustomizationViewport~BIM" "EffectiveType~Native" "EndParam~Native" "EndPoint~BIM" "EndPoint~Native" "EntityType~Native" "ExtensionDictionary~Native" "FittingRadiusType~BIM" "FittingRadius~BIM" "FlowDirection~BIM" "FlowTerminalPointsQuantity~BIM" "FlowTerminalType~BIM" "FrameType~BIM" "GUID~BIM" "GrossArea~Quantity" "GrossFootprintArea~Quantity" "GrossSideArea~Quantity" "GrossSurfaceArea~Quantity" "GrossVolume~Quantity" "Handle~Native" "HasFields~Native" "HeadHeight~BIM" "Height~Quantity" "Hyperlink~Native" "InitialSectionScale~BIM" "InstancePropertySets~BIM" "InteriorElevations~BIM" "IsAProxy~Native" "IsA~Native" "IsEraseStatusToggled~Native" "IsErased~Native" "IsModifiedGraphics~Native" "IsModifiedXData~Native" "IsModified~Native" "IsObjectIdsInFlux~Native" "IsPeriodic~Native" "IsPlanar~Native" "IsReadEnabled~Native" "IsTransactionResident~Native" "IsUndoing~Native" "IsWriteEnabled~Native" "Layer~Native" "Length~Native" "Length~Quantity" "LightFixtureType~BIM" "LineWeight~Native" "LinetypeScale~Native" "Linetype~Native" "Material~Native" "Name~BIM" "NetArea~Quantity" "NetFootprintArea~Quantity" "NetSideArea~Quantity" "NetSurfaceArea~Quantity" "NetVolume~Quantity" "Number~BIM" "ObjectId~Native" "OperationType~BIM" "OuterSurfaceArea~Quantity" "OverallHeight~BIM" "OverallWidth~BIM" "OwnerId~Native" "PanelOperationBottom~BIM" "PanelOperationLeft~BIM" "PanelOperationMiddle~BIM" "PanelOperationRight~BIM" "PanelOperationTop~BIM" "Perimeter~Quantity" "PileType~BIM" "Plies~Quantity" "PlotStyle~Native" "Ply~Quantity" "PointType~BIM" "PredefinedType~BIM" "ProfileIndex~BIM" "Profile~BIM" "ProjectSection~BIM" "ProjectedArea~Quantity" "RailingType~BIM" "RampType~BIM" "ReceiveShadows~Native" "ReduceLengthType~BIM" "ReduceLength~BIM" "Representation~BIM" "RoofType~BIM" "RoomBounding~BIM" "RoomRepresentation~BIM" "RoomVolume~Quantity" "SanitaryTerminalType~BIM" "SectResBlockSourceModel~BIM" "SectResBlockSourceName~BIM" "SectResViewpSourceModel~BIM" "SectResViewpSourceName~BIM" "SectionApplyLayerState~BIM" "SectionCalloutPosition~BIM" "SectionLayerState~BIM" "SectionType~BIM" "SequenceNumber~BIM" "SillHeight~BIM" "SlabType~BIM" "Slope~Native" "SpaceAllowUpdate~BIM" "SpaceHeaterType~BIM" "SpaceStatus~BIM" "Space~BIM" "StairType~BIM" "StartParam~Native" "StartPoint~BIM" "StartPoint~Native" "Story~BIM" "SubtractAllSolids~BIM" "TangentLengthType~BIM" "TangentLength~BIM" "Thickness~Native" "Thickness~Quantity" "Transparency~Native" "Type~BIM" "UCSElevation~Native" "UseSectionPlaneOrientation~BIM" "UserDefinedOperationType~BIM" "UserDefinedPredefinedType~BIM" "UserDefinedWindowPartitionType~BIM" "UserDefinedWindowPredefinedType~BIM" "Visible~Native" "WallEast~BIM" "WallNorth~BIM" "WallSouth~BIM" "WallType~BIM" "WallWest~BIM" "Width~Quantity" "WindowInset~BIM" "WindowPredefinedType~BIM")
+(progn (setq ax-c (vla-getinterfaceobject ax-app (strcat "AutoCAD.AcCmColor." (substr (getvar "ACADVER") 1 2)))) (type ax-c)) => VLA-OBJECT
+(progn (vla-setrgb ax-c 10 20 30) (list (vla-get-red ax-c) (vla-get-green ax-c) (vla-get-blue ax-c) (vla-get-colormethod ax-c) (vla-get-colorindex ax-c))) => (10 20 30 194 168)
+(vlax-import-type-library :tlb-filename "C:/no/such/file.tlb" :methods-prefix "axm-" :properties-prefix "axp-" :constants-prefix "axc-") => nil
+(command "_.INSERT" "AXBLOCK" "0,0" 1 1 0) => nil
+   events ((:VLR-COMMAND-REACTOR :VLR-COMMANDWILLSTART ("INSERT")) (:VLR-COMMAND-REACTOR :VLR-COMMANDENDED ("INSERT")))
+(progn (vla-insertblock ax-ms (vlax-3d-point 0.0 0.0 0.0) "AXBLOCK" 1 1 1 0) nil) => nil
+(command "_.UNDO" "_BE") => nil
+   events ((:VLR-COMMAND-REACTOR :VLR-COMMANDWILLSTART ("UNDO")) (:VLR-UNDO-REACTOR :VLR-UNDOSUBCOMMANDBEGIN (0)) (:VLR-COMMAND-REACTOR :VLR-COMMANDENDED ("UNDO")))
+(command "_.LINE" "0,0" "1,1" "") => nil
+   events ((:VLR-COMMAND-REACTOR :VLR-COMMANDWILLSTART ("LINE")) (:VLR-COMMAND-REACTOR :VLR-COMMANDENDED ("LINE")))
+(command "_.UNDO" "_E") => nil
+   events ((:VLR-COMMAND-REACTOR :VLR-COMMANDWILLSTART ("UNDO")) (:VLR-UNDO-REACTOR :VLR-UNDOSUBCOMMANDEND (0)) (:VLR-COMMAND-REACTOR :VLR-COMMANDENDED ("UNDO")))
+(command "_.UNDO" "_M") => nil
+   events ((:VLR-COMMAND-REACTOR :VLR-COMMANDWILLSTART ("UNDO")) (:VLR-UNDO-REACTOR :VLR-UNDOSUBCOMMANDMARK (0)) (:VLR-COMMAND-REACTOR :VLR-COMMANDENDED ("UNDO")))
+(command "_.LINE" "0,0" "2,1" "") => nil
+   events ((:VLR-COMMAND-REACTOR :VLR-COMMANDWILLSTART ("LINE")) (:VLR-COMMAND-REACTOR :VLR-COMMANDENDED ("LINE")))
+(command "_.UNDO" "_B") => nil
+   events ((:VLR-COMMAND-REACTOR :VLR-COMMANDWILLSTART ("UNDO")) (:VLR-UNDO-REACTOR :VLR-UNDOSUBCOMMANDBACK (0)) (:VLR-COMMAND-REACTOR :VLR-COMMANDENDED ("UNDO")))
+(command "_.LINE" "0,0" "3,1" "") => nil
+   events ((:VLR-COMMAND-REACTOR :VLR-COMMANDWILLSTART ("LINE")) (:VLR-COMMAND-REACTOR :VLR-COMMANDENDED ("LINE")))
+(command "_.UNDO" 1) => nil
+   events ((:VLR-COMMAND-REACTOR :VLR-COMMANDWILLSTART ("UNDO")) (:VLR-UNDO-REACTOR :VLR-UNDOSUBCOMMANDNUMBER (0 1)) (:VLR-COMMAND-REACTOR :VLR-COMMANDENDED ("UNDO")))
+(command "_.U") => nil
+   events ((:VLR-COMMAND-REACTOR :VLR-COMMANDWILLSTART ("U")) (:VLR-UNDO-REACTOR :VLR-UNDOSUBCOMMANDNUMBER (0 1)) (:VLR-COMMAND-REACTOR :VLR-COMMANDENDED ("U")))
+(vla-startundomark ax-doc) => nil
+(vla-endundomark ax-doc) => nil
+(vla-saveas ax-doc (strcat ax-dir "/ax-saved.dwg")) => nil
+   events ((:VLR-DWG-REACTOR :VLR-BEGINSAVE (VLA-OBJECT "<path>ax-saved.dwg")) (:VLR-DWG-REACTOR :VLR-SAVECOMPLETE (VLA-OBJECT "<path>ax-saved.dwg")))
+(vla-save ax-doc) => nil
+   events ((:VLR-DWG-REACTOR :VLR-BEGINSAVE (VLA-OBJECT "<path>ax-saved.dwg")) (:VLR-DWG-REACTOR :VLR-SAVECOMPLETE (VLA-OBJECT "<path>ax-saved.dwg")))
+(command "_.QSAVE") => nil
+   events ((:VLR-COMMAND-REACTOR :VLR-COMMANDWILLSTART ("QSAVE")) (:VLR-DWG-REACTOR :VLR-BEGINSAVE (VLA-OBJECT "<path>ax-saved.dwg")) (:VLR-DWG-REACTOR :VLR-SAVECOMPLETE (VLA-OBJECT "<path>ax-saved.dwg")) (:VLR-COMMAND-REACTOR :VLR-COMMANDENDED ("QSAVE")))
+end

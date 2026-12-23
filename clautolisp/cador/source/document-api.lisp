@@ -112,7 +112,11 @@ DWGNAME then reports. Clears DBMOD (WRITE-DRAWING). Returns PATH."
   (multiple-value-bind (container default-version) (cador-default-drawing-format host)
     (let ((clautolisp.drawing:*default-drawing-format* container)
           (clautolisp.drawing:*default-drawing-version* default-version))
-      (clautolisp.drawing:write-drawing drawing path :format format :version version)))
+      (funcall '%call-with-save-events
+               host drawing path
+               (lambda ()
+                 (clautolisp.drawing:write-drawing drawing path
+                                                   :format format :version version)))))
   (setf (clautolisp.drawing:drawing-name drawing) (file-namestring path))
   path)
 

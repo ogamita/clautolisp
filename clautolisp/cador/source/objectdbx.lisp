@@ -40,14 +40,20 @@ the dialect names no version."
     (and (integerp version) (>= version 2000)
          (if (>= version 2025) 25 24))))
 
+(defparameter +accmcolor-progid-base+ "AutoCAD.AcCmColor")
+
 (defun %dbx-progid-p (host progid)
-  "True when PROGID names an AxDbDocument for the dialect's product: BricsCAD
+  "True when PROGID names an AxDbDocument for the dialect's product."
+  (%release-progid-p host progid +dbx-progid-base+))
+
+(defun %release-progid-p (host progid base)
+  "True when PROGID is BASE for a release the dialect's product takes: BricsCAD
 takes the bare name and any release suffix (.24, .25 measured); AutoCAD only
 its own release's (.24 on 2022; the bare name and .25 refused)."
   (let* ((progid (string-trim " " progid))
-         (base-length (length +dbx-progid-base+)))
+         (base-length (length base)))
     (and (>= (length progid) base-length)
-         (string-equal +dbx-progid-base+ progid :end2 base-length)
+         (string-equal base progid :end2 base-length)
          (let ((suffix (subseq progid base-length)))
            (if (eq :bricscad (%current-product))
                (or (string= suffix "")
@@ -86,6 +92,7 @@ its own release's (.24 on 2022; the bare name and .25 refused)."
        (setf (gethash "Blocks" props) (com-object->vla (%blocks-collection host))
              (gethash "Layers" props) (com-object->vla (%layers-collection host))
              (gethash "Linetypes" props) (com-object->vla (%linetypes-collection host))
+             (gethash "TextStyles" props) (com-object->vla (%textstyles-collection host))
              (gethash "Views" props) (com-object->vla (%views-collection host))
              (gethash "ModelSpace" props) (com-object->vla (%block-object host "*Model_Space"))
              (gethash "PaperSpace" props) (com-object->vla (%block-object host "*Paper_Space"))
@@ -124,24 +131,63 @@ side document, in place of what it held."
 
 (defun cador-get-interface-object (host object args)
   "Application.GetInterfaceObject(ProgID): an AxDbDocument for the dialect's
-ObjectDBX ProgIDs; any other ProgID is an Automation error."
+ObjectDBX ProgIDs, an AcCmColor for its AutoCAD.AcCmColor ones; any other ProgID
+is an Automation error."
   (declare (ignore object))
   (let ((progid (%require-com-string-argument args "GetInterfaceObject")))
+    (when (%release-progid-p host progid +accmcolor-progid-base+)
+      ;; a new one is ByLayer (BricsCAD V25 / V27, probe-activex-step1b.lsp)
+      (let ((color (%make-accmcolor host)))
+        (%accmcolor-set-index color 256)
+        (return-from cador-get-interface-object (com-object->vla color))))
     (unless (%dbx-progid-p host progid)
       (if (eq :bricscad (%current-product))
           (%automation-error "Automation Error E_FAIL; [IAcadApplication] function [GETINTERFACEOBJECT] unspecified failure")
           (%automation-error "Automation Error. Problem in loading application")))
-    (let* ((key (%new-side-document host))
-           (dbx (make-cador-com-object :progid +dbx-progid-base+ :document-key key))
-           (props (cador-com-object-properties dbx))
-           (methods (cador-com-object-methods dbx)))
-      (%register-cador-com-object host dbx)
-      (setf (gethash "Name" props) (%al-string "")
-            (gethash "Application" props) (%application-vla host)
-            (gethash "Open" methods) #'%dbx-open
-            (gethash "SaveAs" methods) #'%dbx-save-as)
-      (%bind-dbx-collections host dbx)
-      (com-object->vla dbx))))
+    (%side-document-vla host (%new-side-document host) "")))
+
+(defun %side-document-vla (host key name)
+  "A new AxDbDocument for the side document KEY, whose Name is NAME."
+  (let* ((dbx (make-cador-com-object :progid +dbx-progid-base+ :document-key key))
+         (props (cador-com-object-properties dbx))
+         (methods (cador-com-object-methods dbx)))
+    (%register-cador-com-object host dbx)
+    (setf (gethash "Name" props) (%al-string name)
+          (gethash "Application" props) (%application-vla host)
+          (gethash "Open" methods) #'%dbx-open
+          (gethash "SaveAs" methods) #'%dbx-save-as)
+    (%bind-dbx-collections host dbx)
+    (com-object->vla dbx)))
+
+;;; The insert reactor's events. Measured 2026-12-23 on BricsCAD V25.2 / V27.1
+;;; (probe-activex-step1b.lsp): only the insertion of a FILE gives them, by
+;;; INSERT or InsertBlock, not that of a block the drawing has.
+
+(defun %call-with-insert-events (host source path block-name function)
+  "Call FUNCTION, which defines BLOCK-NAME from the drawing SOURCE read from PATH,
+between beginInsert, with (DATABASE BLOCK-NAME SOURCE-DATABASE), and otherInsert and
+endInsert. The source's object lives only until the last event."
+  (let ((document (ignore-errors (current-document))))
+    (if (not (and document (%reactors-listen-p document :insert)))
+        (funcall function)
+        (let* ((key (format nil "*INSERT-~D*" (incf (cador-side-document-counter host))))
+               (database (%database-argument host document t))
+               (side nil))
+          (push (cons key source) (cador-side-documents host))
+          (unwind-protect
+               (progn
+                 (setf side (%side-document-vla host key (namestring path)))
+                 (%signal-reaction :insert :vlr-begininsert database
+                                   (%al-string block-name) side)
+                 (multiple-value-prog1 (funcall function)
+                   (%signal-reaction :insert :vlr-otherinsert database side)
+                   (%signal-reaction :insert :vlr-endinsert database)))
+            (when side
+              (setf (cador-com-object-released-p
+                     (resolve-vla-object host side 'insert)) t))
+            (setf (cador-side-documents host)
+                  (remove key (cador-side-documents host) :key #'car :test #'equal))
+            (remhash key (cador-document-sessions host)))))))
 
 ;;; ENTGET reads a side document's entity through its ename (both products).
 (defmethod host-entget :around ((host cador) ename &optional applist)

@@ -1154,13 +1154,46 @@ document: REACTION with the argument list (\"NAME\"). Measured on AutoCAD
 2022 (accoreconsole and GUI) and BricsCAD V25.2, 2026-12-18: a (command
 \"_LINE\" ...) fires :vlr-commandWillStart then :vlr-commandEnded, each
 with (\"LINE\"); cador signalled no command event before."
-  (let ((document (ignore-errors
-                   (clautolisp.autolisp-runtime:evaluation-context-current-document
-                    (clautolisp.autolisp-runtime:current-evaluation-context)))))
+  (%signal-reaction :command reaction
+                    (clautolisp.autolisp-runtime:make-autolisp-string name)))
+
+(defun %reactors-listen-p (document kind)
+  "True when a reactor of DOCUMENT, or of the application, takes events of KIND."
+  (flet ((listens-p (reactor)
+           (clautolisp.autolisp-runtime:reactor-receives-kind-p reactor kind)))
+    (or (some #'listens-p (clautolisp.autolisp-runtime:all-document-reactors document))
+        (let ((session (ignore-errors
+                        (clautolisp.autolisp-runtime:evaluation-context-session
+                         (clautolisp.autolisp-runtime:current-evaluation-context)))))
+          (and session
+               (some #'listens-p
+                     (clautolisp.autolisp-runtime:all-application-reactors session)))))))
+
+(defun %signal-reaction (kind reaction &rest args)
+  "Notify the reactors of KIND of the current document: REACTION with ARGS."
+  (let ((document (ignore-errors (current-document))))
     (when document
-      (clautolisp.autolisp-runtime:signal-document-event
-       document :command reaction
-       (list (clautolisp.autolisp-runtime:make-autolisp-string name))))))
+      (clautolisp.autolisp-runtime:signal-document-event document kind reaction args)))
+  nil)
+
+(defun %call-with-save-events (host drawing path function)
+  "Call FUNCTION, which writes DRAWING to PATH, between :vlr-beginSave and
+:vlr-saveComplete, each with (DATABASE PATH) -- when DRAWING is the current
+document's. Measured 2026-12-23 on AutoCAD 2022, BricsCAD V25.2 and V27.1 for
+QSAVE, Document.Save and Document.SaveAs (probe-activex-step1.lsp)."
+  (let ((document (and (eq drawing (cador-active-drawing host))
+                       (equal (cador-active-document-key host)
+                              (cador-current-document-key host))
+                       (ignore-errors (current-document)))))
+    (flet ((note (reaction)
+             (when document
+               (%signal-reaction
+                :dwg reaction (%database-argument host document t)
+                (clautolisp.autolisp-runtime:make-autolisp-string
+                 (namestring (merge-pathnames path (uiop:getcwd))))))))
+      (note :vlr-beginsave)
+      (multiple-value-prog1 (funcall function)
+        (note :vlr-savecomplete)))))
 
 (defmacro %embed-command-names (file)
   "The command names of FILE (relative to this source file), read at compile

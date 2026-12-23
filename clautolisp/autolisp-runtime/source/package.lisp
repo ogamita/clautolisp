@@ -567,6 +567,7 @@
    #:remove-reactor-from-session
    #:all-document-reactors
    #:all-application-reactors
+   #:reactor-receives-kind-p
    #:all-session-reactors
    #:signal-document-event
    #:signal-application-event

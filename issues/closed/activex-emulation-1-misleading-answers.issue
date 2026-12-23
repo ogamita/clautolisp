@@ -1,13 +1,13 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: activex-emulation-1-misleading-answers -- TextStyles, collection / safearray helpers, property accessors, missing reactor events
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: bug
 #+DEPENDS: reactor-events-missed-by-com-edits (closed)
 #+BRANCH: -
 #+DATE: 2026-12-22
 
-Step 1 of [[file:activex-emulation.issue][activex-emulation]].
+Step 1 of [[file:../open/activex-emulation.issue][activex-emulation]].
 
 * Problem
 
@@ -27,7 +27,7 @@ These names exist and answer, but wrongly, so a program cannot detect the gap
   defines nothing.
 - Reactors: save, insert, undo and Lisp reactors install, but no code emits
   their events. The arity and entity-event bugs are in
-  [[file:../closed/reactor-events-missed-by-com-edits.issue][reactor-events-missed-by-com-edits]].
+  [[file:reactor-events-missed-by-com-edits.issue][reactor-events-missed-by-com-edits]].
 
 * To do
 
@@ -50,4 +50,34 @@ These names exist and answer, but wrongly, so a program cannot detect the gap
 - No available object-valued property answers nil for lack of an
   implementation.
 - Each item has a test; the =STUB:= markers and their entries in
-  [[file:deferred-stubbed-functions.issue][deferred-stubbed-functions]] are removed.
+  [[file:../open/deferred-stubbed-functions.issue][deferred-stubbed-functions]] are removed.
+
+* Done (2026-12-23, clautolisp 2.6.85)
+
+Measured first in GUI AutoCAD 2022, BricsCAD V25.2 fr_FR and V27.1 en_US:
+=probes/sunset/probe-activex-step1.lsp=, =probe-activex-step1b.lsp= and
+=probe-property-values.lsp=, results beside them.
+
+- =cador/source/text-styles.lisp=: =TextStyles=, =TextStyle=, =ActiveTextStyle=;
+  renaming layers and styles. =Linetypes= had no members either: fixed.
+- =cador/source/object-properties.lisp=: the generic properties, a table of names,
+  kinds, access and values per product, behind three host generics.
+- =vle-collection->list=, =vla-collection->list=, =vle-safearray->list=,
+  =vle-variantp=, =vle-safearrayp=, =vle-vlaobjectp=; =vlax-safearray->list= and
+  =vlax-safearray-fill= with several dimensions.
+- =AutoCAD.AcCmColor[.NN]= through =GetInterfaceObject=.
+- =vlax-import-type-library= for the libraries of AutoCAD and BricsCAD.
+- Events: =beginSave= / =saveComplete=; =beginInsert= / =otherInsert= /
+  =endInsert= when a file is inserted; the =undoSubcommand...= family.
+- =vlax-put-property=, =vlax-put= and =vla-put-...= return nil, as measured.
+
+Not reproduced:
+
+- No product gave a =:vlr-lispWillStart= or =:vlr-lispEnded= event in the probes, so none
+  is emitted.
+- AutoCAD also gives =:vlr-undoSubcommandControl= twice around a save, and database events
+  (=databaseConstructed=, =dwgFileOpened=) with the insertion of a file.
+- AutoCAD refuses a =FontFile= that is not there; clautolisp takes it.
+- The generic properties for shadows, materials, hyperlinks, annotation and the measures
+  of a text are unknown here, an error rather than a made-up value.
+- Whether BricsCAD lets the current text style be deleted is not measured; it is refused.

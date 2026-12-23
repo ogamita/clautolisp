@@ -1,0 +1,81 @@
+product AutoCAD 24.1s (LMS Tech) S.203.0.0 (UNICODE)
+(vlax-property-available-p ax-doc 'TextStyles) => T
+(type (vla-get-textstyles ax-doc)) => VLA-OBJECT
+(vla-get-count (vla-get-textstyles ax-doc)) => 2
+(setq ax-ts (vla-item (vla-get-textstyles ax-doc) 0)) => #<VLA-OBJECT IAcadTextStyle 000001aa159d0178>
+(mapcar '(lambda (p) (cons p (vl-catch-all-apply 'vlax-get (list ax-ts p)))) '(Name FontFile BigFontFile Height Width ObliqueAngle LastHeight TextGenerationFlag ObjectName Handle)) => ((NAME . "Standard") (FONTFILE . "arial.ttf") (BIGFONTFILE . "") (HEIGHT . 0.0) (WIDTH . 1.0) (OBLIQUEANGLE . 0.0) (LASTHEIGHT . 2.5) (TEXTGENERATIONFLAG . 0) (OBJECTNAME . "AcDbTextStyleTableRecord") (HANDLE . "11"))
+(progn (setq ax-t2 (vla-add (vla-get-textstyles ax-doc) "AXSTYLE")) (mapcar '(lambda (p) (vl-catch-all-apply 'vlax-get (list ax-t2 p))) '(Name FontFile Height Width ObliqueAngle))) => ("AXSTYLE" "" 0.0 1.0 0.0)
+(entget (tblobjname "STYLE" "AXSTYLE")) => ((-1 . <Nom d'entité: 1aa605c4460>) (0 . "STYLE") (330 . <Nom d'entité: 1aa605bf030>) (5 . "2AE") (100 . "AcDbSymbolTableRecord") (100 . "AcDbTextStyleTableRecord") (2 . "AXSTYLE") (70 . 0) (40 . 0.0) (41 . 1.0) (50 . 0.0) (71 . 0) (42 . 2.5) (3 . "") (4 . ""))
+(progn (vla-put-width ax-t2 0.8) (vla-put-height ax-t2 2.5) (vla-put-obliqueangle ax-t2 0.1) (cdr (entget (tblobjname "STYLE" "AXSTYLE")))) => ((0 . "STYLE") (330 . <Nom d'entité: 1aa605bf030>) (5 . "2AE") (100 . "AcDbSymbolTableRecord") (100 . "AcDbTextStyleTableRecord") (2 . "AXSTYLE") (70 . 0) (40 . 2.5) (41 . 0.8) (50 . 0.1) (71 . 0) (42 . 2.5) (3 . "") (4 . ""))
+(vla-put-width ax-t2 0.0) => ERR Erreur Automation Entrée incorrecte
+(vla-put-fontfile ax-t2 "no-such-font.shx") => ERR Erreur Automation Erreur de fichier
+(vla-item (vla-get-textstyles ax-doc) "NOSUCHSTYLE") => ERR Erreur Automation Clé introuvable
+(vla-get-activetextstyle ax-doc) => #<VLA-OBJECT IAcadTextStyle 000001aa159d0178>
+(progn (vla-delete ax-t2) (tblsearch "STYLE" "AXSTYLE")) => nil
+(type vle-collection->list) => nil
+(type vla-collection->list) => nil
+(type vle-safearray->list) => nil
+(vle-collection->list (vla-get-layers ax-doc)) => ERR no function definition: VLE-COLLECTION->LIST
+(vla-collection->list ax-doc 'Layers) => ERR no function definition: VLA-COLLECTION->LIST
+(vla-collection->list (vla-get-layers ax-doc)) => ERR no function definition: VLA-COLLECTION->LIST
+(vle-collection->list ax-o) => ERR no function definition: VLE-COLLECTION->LIST
+(vle-safearray->list ax-sa) => ERR no function definition: VLE-SAFEARRAY->LIST
+(vle-safearray->list ax-s2) => ERR no function definition: VLE-SAFEARRAY->LIST
+(vle-safearray->list (vlax-make-variant ax-sa)) => ERR no function definition: VLE-SAFEARRAY->LIST
+(type getpropertyvalue) => EXRXSUBR
+(type listallproperties) => nil
+(type dumpallproperties) => EXRXSUBR
+(getpropertyvalue ax-e "Length") => 5.0
+(getpropertyvalue ax-e "StartPoint") => (0.0 0.0 0.0)
+(getpropertyvalue ax-e "StartPoint/X") => 0.0
+(getpropertyvalue ax-e "LayerId/Name") => ERR Demande ADS erronée
+(getpropertyvalue ax-e "Color") => "256"
+(getpropertyvalue ax-e "ClassName") => ""
+(getpropertyvalue ax-e "length") => 5.0
+(getpropertyvalue ax-e "NoSuch") => ERR Demande ADS erronée
+(getpropertyvalue ax-o "Length") => ERR type de données incorrect ou dépassement de données: #<VLA-OBJECT IAcadLine 000001aa156796b8>
+(setpropertyvalue ax-e "EndPoint/X" 6.0) => nil
+(setpropertyvalue ax-e "Length" 6.0) => ERR Demande ADS erronée
+(setpropertyvalue ax-e "Color" 1) => nil
+(entget ax-e) => ((-1 . <Nom d'entité: 1aa605c4450>) (0 . "LINE") (330 . <Nom d'entité: 1aa605bf1f0>) (5 . "2AD") (100 . "AcDbEntity") (67 . 0) (410 . "Model") (8 . "0") (62 . 1) (100 . "AcDbLine") (10 0.0 0.0 0.0) (11 6.0 4.0 0.0) (210 0.0 0.0 1.0))
+(ispropertyvalid ax-e "Length") => ERR no function definition: ISPROPERTYVALID
+(ispropertyvalid ax-e "NoSuch") => ERR no function definition: ISPROPERTYVALID
+(ispropertyreadonly ax-e "Length") => 1
+(ispropertyreadonly ax-e "EndPoint/X") => 0
+(ispropertyreadonly ax-e "NoSuch") => ERR Demande ADS erronée
+(listallproperties ax-e) => ERR no function definition: LISTALLPROPERTIES
+(progn (setq ax-c (vla-getinterfaceobject ax-app (strcat "AutoCAD.AcCmColor." (substr (getvar "ACADVER") 1 2)))) (type ax-c)) => VLA-OBJECT
+(progn (vla-setrgb ax-c 10 20 30) (list (vla-get-red ax-c) (vla-get-green ax-c) (vla-get-blue ax-c) (vla-get-colormethod ax-c) (vla-get-colorindex ax-c))) => (10 20 30 194 168)
+(vlax-import-type-library :tlb-filename "C:/no/such/file.tlb" :methods-prefix "axm-" :properties-prefix "axp-" :constants-prefix "axc-") => ERR type d'argument incorrect: VLA-OBJECT nil
+(command "_.INSERT" "AXBLOCK" "0,0" 1 1 0) => nil
+   events ((:VLR-Command-Reactor :VLR-commandWillStart ("INSERT")) (:VLR-Command-Reactor :VLR-commandEnded ("INSERT")))
+(progn (vla-insertblock ax-ms (vlax-3d-point 0.0 0.0 0.0) "AXBLOCK" 1 1 1 0) nil) => nil
+(command "_.UNDO" "_BE") => nil
+   events ((:VLR-Command-Reactor :VLR-commandWillStart ("UNDO")) (:VLR-Undo-Reactor :VLR-undoSubcommandBegin (0)) (:VLR-Command-Reactor :VLR-commandEnded ("UNDO")))
+(command "_.LINE" "0,0" "1,1" "") => nil
+   events ((:VLR-Command-Reactor :VLR-commandWillStart ("LINE")) (:VLR-Command-Reactor :VLR-commandEnded ("LINE")))
+(command "_.UNDO" "_E") => nil
+   events ((:VLR-Command-Reactor :VLR-commandWillStart ("UNDO")) (:VLR-Undo-Reactor :VLR-undoSubcommandEnd (0)) (:VLR-Command-Reactor :VLR-commandEnded ("UNDO")))
+(command "_.UNDO" "_M") => nil
+   events ((:VLR-Command-Reactor :VLR-commandWillStart ("UNDO")) (:VLR-Undo-Reactor :VLR-undoSubcommandMark (0)) (:VLR-Command-Reactor :VLR-commandEnded ("UNDO")))
+(command "_.LINE" "0,0" "2,1" "") => nil
+   events ((:VLR-Command-Reactor :VLR-commandWillStart ("LINE")) (:VLR-Command-Reactor :VLR-commandEnded ("LINE")))
+(command "_.UNDO" "_B") => nil
+   events ((:VLR-Command-Reactor :VLR-commandWillStart ("UNDO")) (:VLR-Undo-Reactor :VLR-undoSubcommandBack (0)) (:VLR-Command-Reactor :VLR-commandEnded ("UNDO")))
+(command "_.LINE" "0,0" "3,1" "") => nil
+   events ((:VLR-Command-Reactor :VLR-commandWillStart ("LINE")) (:VLR-Command-Reactor :VLR-commandEnded ("LINE")))
+(command "_.UNDO" 1) => nil
+   events ((:VLR-Command-Reactor :VLR-commandWillStart ("UNDO")) (:VLR-Undo-Reactor :VLR-undoSubcommandNumber (0 1)) (:VLR-Command-Reactor :VLR-commandEnded ("UNDO")))
+(command "_.U") => nil
+   events ((:VLR-Command-Reactor :VLR-commandWillStart ("U")) (:VLR-Undo-Reactor :VLR-undoSubcommandNumber (0 1)) (:VLR-Command-Reactor :VLR-commandEnded ("U")))
+(vla-startundomark ax-doc) => nil
+   events ((:VLR-Undo-Reactor :VLR-undoSubcommandBegin (0)))
+(vla-endundomark ax-doc) => nil
+   events ((:VLR-Undo-Reactor :VLR-undoSubcommandEnd (0)))
+(vla-saveas ax-doc (strcat ax-dir "/ax-saved.dwg")) => nil
+   events ((:VLR-DWG-Reactor :VLR-beginSave (VLA-OBJECT "<path>ax-saved.dwg")) (:VLR-Undo-Reactor :VLR-undoSubcommandControl (4 2)) (:VLR-Undo-Reactor :VLR-undoSubcommandControl (4 2)) (:VLR-DWG-Reactor :VLR-saveComplete (VLA-OBJECT "<path>ax-saved.dwg")))
+(vla-save ax-doc) => nil
+   events ((:VLR-DWG-Reactor :VLR-beginSave (VLA-OBJECT "<path>ax-saved.dwg")) (:VLR-Undo-Reactor :VLR-undoSubcommandControl (4 2)) (:VLR-Undo-Reactor :VLR-undoSubcommandControl (4 2)) (:VLR-DWG-Reactor :VLR-saveComplete (VLA-OBJECT "<path>ax-saved.dwg")))
+(command "_.QSAVE") => nil
+   events ((:VLR-Command-Reactor :VLR-commandWillStart ("QSAVE")) (:VLR-DWG-Reactor :VLR-beginSave (VLA-OBJECT "<path>ax-saved.dwg")) (:VLR-Undo-Reactor :VLR-undoSubcommandControl (4 2)) (:VLR-Undo-Reactor :VLR-undoSubcommandControl (4 2)) (:VLR-DWG-Reactor :VLR-saveComplete (VLA-OBJECT "<path>ax-saved.dwg")) (:VLR-Command-Reactor :VLR-commandEnded ("QSAVE")))
+end

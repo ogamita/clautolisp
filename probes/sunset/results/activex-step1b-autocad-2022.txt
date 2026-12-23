@@ -1,0 +1,65 @@
+product AutoCAD 24.1s (LMS Tech)
+(setq ax-t (vla-add ax-tss "AXS")) => #<VLA-OBJECT IAcadTextStyle 00000231a1d0de78>
+(progn (vla-put-height ax-t 1.0) (vla-get-height (vla-add ax-tss "axs"))) => 1.0
+(vla-add ax-tss "") => ERR Erreur Automation Argument Name incorrect dans Add method
+(vla-delete (vla-item ax-tss "Standard")) => ERR Erreur Automation Objet référencé par un ou plusieurs autres objets
+(progn (entmake '((0 . "TEXT") (8 . "0") (10 0.0 0.0 0.0) (40 . 1.0) (1 . "x") (7 . "AXS"))) (vla-delete ax-t)) => ERR Erreur Automation Objet référencé par un ou plusieurs autres objets
+(if (tblsearch "STYLE" "AXS") 'still 'gone) => STILL
+(progn (entdel (entlast)) (vla-put-activetextstyle ax-doc ax-t) (getvar "TEXTSTYLE")) => "AXS"
+(vla-delete ax-t) => ERR Erreur Automation Objet référencé par un ou plusieurs autres objets
+(progn (vla-put-name ax-t "AXR") (list (getvar "TEXTSTYLE") (vla-get-name ax-t) (if (tblsearch "STYLE" "AXS") 'still 'gone))) => ERR Le serveur ActiveX a renvoyé une erreur: Le type ne correspond pas
+(progn (setvar "TEXTSTYLE" "Standard") (vla-delete ax-t) (if (tblsearch "STYLE" "AXR") 'still 'gone)) => GONE
+(vla-put-obliqueangle (vla-add ax-tss "AXS") 2.0) => ERR Erreur Automation Entrée incorrecte
+(vla-put-height (vla-item ax-tss "AXS") -1.0) => ERR Erreur Automation Entrée incorrecte
+(vla-put-width (vla-item ax-tss "AXS") -1.0) => ERR Erreur Automation Entrée incorrecte
+(progn (vla-put-fontfile (vla-item ax-tss "AXS") "txt.shx") (vla-get-fontfile (vla-item ax-tss "AXS"))) => "txt.shx"
+(progn (vla-put-textgenerationflag (vla-item ax-tss "AXS") 2) (cdr (assoc 71 (tblsearch "STYLE" "AXS")))) => 2
+(vla-get-count (vla-get-dimstyles ax-doc)) => 3
+(progn (vla-put-name (vla-add ax-tss "AXN") "AXM") (list (if (tblsearch "STYLE" "AXN") 'still 'gone) (if (tblsearch "STYLE" "AXM") 'there 'absent))) => ERR Le serveur ActiveX a renvoyé une erreur: Le type ne correspond pas
+(progn (vla-add (vla-get-layers ax-doc) "AXL") (entmake '((0 . "POINT") (8 . "AXL") (10 0.0 0.0 0.0))) (vla-put-name (vla-item (vla-get-layers ax-doc) "AXL") "AXK") (list (if (tblsearch "LAYER" "AXL") 'still 'gone) (if (tblsearch "LAYER" "AXK") 'there 'absent) (cdr (assoc 8 (entget (entlast)))))) => (GONE THERE "AXK")
+(vla-put-name (vla-item (vla-get-layers ax-doc) "0") "AXZ") => ERR Erreur Automation Entrée incorrecte
+(vlax-get (vla-item ax-tss "AXS") 'NoSuch) => ERR Le serveur ActiveX a renvoyé l'erreur: nom inconnu: "NOSUCH"
+(vlax-safearray->list ax-s2) => ((1 2 3) (4 5 6))
+(vlax-variant-value (vlax-make-variant 1)) => 1
+(mapcar '(lambda (x) (vle-variantp x)) (list (vlax-make-variant 1) ax-s2 ax-doc 1 nil)) => ERR no function definition: VLE-VARIANTP
+(mapcar '(lambda (x) (vle-safearrayp x)) (list (vlax-make-variant 1) ax-s2 ax-doc 1 nil (vlax-make-variant ax-s2))) => ERR no function definition: VLE-SAFEARRAYP
+(mapcar '(lambda (x) (vle-vlaobjectp x)) (list (vlax-make-variant 1) ax-s2 ax-doc 1 nil)) => ERR no function definition: VLE-VLAOBJECTP
+(vlax-put-property ax-doc 'ActiveTextStyle (vla-item ax-tss "Standard")) => nil
+(vlax-put ax-doc 'ActiveTextStyle (vla-item ax-tss "Standard")) => nil
+AutoCAD.AcCmColor => ERR Erreur Automation Problème lors du chargement de l'application
+AutoCAD.AcCmColor.16 => ERR Erreur Automation Problème lors du chargement de l'application
+AutoCAD.AcCmColor.23 => ERR Erreur Automation Problème lors du chargement de l'application
+AutoCAD.AcCmColor.24 => (VLA-OBJECT 192 256 0)
+AutoCAD.AcCmColor.25 => ERR Erreur Automation Problème lors du chargement de l'application
+AutoCAD.AcCmColor.26 => ERR Erreur Automation Problème lors du chargement de l'application
+AutoCAD.AcCmColor.27 => ERR Erreur Automation Problème lors du chargement de l'application
+AutoCAD.AcCmColor.99 => ERR Erreur Automation Problème lors du chargement de l'application
+import scrrun exists yes => T counts (46 40 31) some (("AX1M-ADD" "AX1M-BUILDPATH" "AX1M-CLOSE" "AX1M-COPY" "AX1M-COPYFILE") ("AX1P-GET-ATENDOFLINE" "AX1P-GET-ATENDOFSTREAM" "AX1P-GET-ATTRIBUTES" "AX1P-GET-AVAILABLESPACE" "AX1P-GET-COLUMN") ("AX1C-ALIAS" "AX1C-ARCHIVE" "AX1C-BINARYCOMPARE" "AX1C-CDROM" "AX1C-COMPRESSED"))
+import acax24enu exists yes => T counts (487 1555 898) some (("AX2M-ACTIVATE" "AX2M-ADD" "AX2M-ADD3DFACE" "AX2M-ADD3DMESH" "AX2M-ADD3DPOLY") ("AX2P-GET-ACTION" "AX2P-GET-ACTIVE" "AX2P-GET-ACTIVEDIMSTYLE" "AX2P-GET-ACTIVEDOCUMENT" "AX2P-GET-ACTIVEINVPROJECT") ("AX2C-AC0DEGREES" "AX2C-AC1_1" "AX2C-AC1_10" "AX2C-AC1_100" "AX2C-AC1_128IN_1FT"))
+(command "_.LINE" "0,0" "1,1" "") => nil
+(command "_.UNDO" "_A" "_OFF") => nil
+   events ((:VLR-undoSubcommandAuto (4 nil)))
+(command "_.UNDO" "_A" "_ON") => nil
+   events ((:VLR-undoSubcommandAuto (4 T)))
+(command "_.UNDO" "_C" "_O") => nil
+   events ((:VLR-undoSubcommandControl (4 1)))
+(command "_.UNDO" "_C" "_A") => nil
+   events ((:VLR-undoSubcommandControl (4 2)))
+(command "_.LINE" "0,0" "1,1" "") => nil
+(command "_.LINE" "0,0" "1,1" "") => nil
+(command "_.UNDO" 2) => nil
+   events ((:VLR-undoSubcommandNumber (0 2)))
+(command "_.UNDO" "_E") => nil
+   events ((:VLR-undoSubcommandEnd (0)))
+(progn (command "_.LINE" "0,0" "1,1" "") (command "_.UNDO" "_BE") (command "_.UNDO" "_BE") (command "_.UNDO" "_E") (command "_.UNDO" "_E")) => nil
+   events ((:VLR-undoSubcommandBegin (0)) (:VLR-undoSubcommandBegin (0)) (:VLR-undoSubcommandEnd (0)) (:VLR-undoSubcommandEnd (0)))
+(command "_.-WBLOCK" (strcat ax-dir "/ax-wb.dwg") "" "0,0" (entlast) "") => nil
+   events ((:VLR-databaseConstructed (VLA-OBJECT)) (:VLR-beginSave (VLA-OBJECT "<path>ax-wb.dwg")) (:VLR-saveComplete (VLA-OBJECT "<path>ax-wb.dwg")) (:VLR-databaseConstructed (VLA-OBJECT)) (:VLR-dwgFileOpened (VLA-OBJECT "<path>ax-wb.dwg")))
+(command "_.INSERT" (strcat "AXFILE=" ax-dir "/ax-wb.dwg") "0,0" 1 1 0) => nil
+   events ((:VLR-databaseConstructed (VLA-OBJECT)) (:VLR-beginInsert (VLA-OBJECT "AXFILE" VLA-OBJECT)) (:VLR-otherInsert (VLA-OBJECT VLA-OBJECT)) (:VLR-endInsert (VLA-OBJECT)))
+(command "_.-SAVEAS" "" (strcat ax-dir "/ax-s2.dwg")) => nil
+(command "_.SAVEAS" "2018" (strcat ax-dir "/ax-s3.dwg")) => nil
+   events ((:VLR-beginSave (VLA-OBJECT "<path>ax-s3.dwg")) (:VLR-undoSubcommandControl (4 2)) (:VLR-undoSubcommandControl (4 2)) (:VLR-saveComplete (VLA-OBJECT "<path>ax-s3.dwg")))
+(vla-insertblock ax-ms (vlax-3d-point 0.0 0.0 0.0) (strcat ax-dir "/ax-wb.dwg") 1 1 1 0) => ERR Erreur Automation Clé introuvable
+   events ((:VLR-databaseConstructed (VLA-OBJECT)) (:VLR-dwgFileOpened (VLA-OBJECT "<path>ax-wb.dwg")) (:VLR-beginInsert (VLA-OBJECT "<path>ax-wb" VLA-OBJECT)) (:VLR-otherInsert (VLA-OBJECT VLA-OBJECT)) (:VLR-endInsert (VLA-OBJECT)))
+end

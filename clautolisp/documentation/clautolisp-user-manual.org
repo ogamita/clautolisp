@@ -1547,6 +1547,36 @@ provides that surface through the host backend:
   registers a linetype table record by name (the mock does not parse a
   ~.lin~ definition file — it registers the name so the linetype
   resolves).
+- ~(vla-get-textstyles doc)~ is a live collection of the text styles, with ~Add~, ~Item~ and
+  ~Count~; a ~TextStyle~ has ~Name~, ~FontFile~, ~BigFontFile~, ~Height~, ~Width~,
+  ~ObliqueAngle~ (radians), ~TextGenerationFlag~ and ~Delete~, over the groups ~tblsearch
+  "STYLE"~ shows. ~(vla-get-activetextstyle doc)~ is the style of ~TEXTSTYLE~. ~Standard~ and
+  the current style cannot be deleted; nor, but on BricsCAD, one in use. Setting ~Name~
+  renames a layer with its entities, and a style under the BricsCAD dialects (it is
+  read-only on AutoCAD). A font file that is not there is accepted, where AutoCAD refuses it.
+- ~(vla-getinterfaceobject acad "AutoCAD.AcCmColor.24")~ makes a colour object, ByLayer at
+  first. Under an AutoCAD dialect the number must be that of the release; under a BricsCAD
+  one any number, or none, does.
+- ~vlax-put-property~, ~vlax-put~ and ~vla-put-...~ return ~nil~.
+- ~(vlax-import-type-library :tlb-filename "acax24enu.tlb" :methods-prefix "axm-"
+  :properties-prefix "axp-" :constants-prefix "axc-")~ makes ~axm-addline~, ~axp-get-color~ and
+  ~axc-acRed~ work. The file must be there, but is not read: clautolisp knows the libraries
+  of AutoCAD and BricsCAD by name (~acax...~, ~acad...~, ~axdb...~, ~bricscad...~), and answers
+  ~nil~ for another. A file that is not there is an error on AutoCAD, ~nil~ on BricsCAD.
+- *Reactor events.* Besides the changes of entities, reactors get ~:vlr-beginSave~ and
+  ~:vlr-saveComplete~, ~:vlr-beginInsert~, ~:vlr-otherInsert~ and ~:vlr-endInsert~ when a drawing
+  file is inserted, and the ~:vlr-undoSubcommand...~ events of ~UNDO~. No Lisp reactor event
+  is emitted: the products gave none when measured.
+- *Lists.* ~vle-collection->list~ (or ~vla-collection->list~) and ~vle-safearray->list~ give
+  the members of a collection and of a safearray.
+- *Generic properties.* ~getpropertyvalue~, ~setpropertyvalue~, ~ispropertyreadonly~ (0 or 1)
+  and ~dumpallproperties~, with ~ispropertyvalid~ and ~listallproperties~ of BricsCAD, take an
+  entity name and property names that are not all the ActiveX ones: ~LayerId~ is an entity
+  name, ~Color~ a string, an INSERT has a ~Position~. AutoCAD alone knows ~"StartPoint/X"~. The
+  names, what is read-only and the values follow the product of the dialect. LINE, CIRCLE,
+  ARC, LWPOLYLINE, TEXT, MTEXT, INSERT and POINT are covered; another entity has only the
+  common properties. Shadows, materials, hyperlinks, annotative scales and the measured
+  width of a text are not there: such a name is an error.
 - The document's ~Layouts~ collection lists the drawing's layouts -- the
   paper layout ~Layout1~, then ~Model~, the order ~vlax-for~ walks them in
   on BricsCAD -- with ~Item~ by name; each ~Layout~ has ~Name~, ~ModelType~,

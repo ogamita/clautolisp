@@ -66,12 +66,13 @@ replace that block. T when done. Otherwise NIL and why, a string."
     (if (null path)
         (values nil (format nil "there is no drawing file ~A" name))
         (handler-case
-            (progn
-              (clautolisp.drawing:insert-drawing
-               (cador-active-drawing host)
-               (clautolisp.drawing:read-drawing path)
-               block-name)
-              (%move-block-to-origin host block-name)
+            (let ((source (clautolisp.drawing:read-drawing path)))
+              (funcall '%call-with-insert-events
+                       host source path block-name
+                       (lambda ()
+                         (clautolisp.drawing:insert-drawing
+                          (cador-active-drawing host) source block-name)
+                         (%move-block-to-origin host block-name)))
               t)
           (clautolisp.drawing:drawing-error (condition)
             (values nil (princ-to-string condition)))
