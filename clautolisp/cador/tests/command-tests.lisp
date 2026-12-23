@@ -3307,6 +3307,31 @@ xref tests to attach."
       (is (string-equal "D" (car (first props))))
       (is (< (abs (- (cdr (first props)) 7.0d0)) 1d-6)))))
 
+(test command-dynamic-block-visibility-state-hides-members
+  ;; A visibility parameter + a visibility action: members are visible by default; in a
+  ;; state that lists a member as hidden, instantiating drops it from the *U representation.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "DYNV"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))   ; member 0
+    (clautolisp.autolisp-host:host-command mock '("._circle" "3,3" "1"))      ; member 1
+    (clautolisp.autolisp-host:host-command mock '("._line" "5,5" "6,6" ""))   ; member 2
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYNV"
+     :parameters (list (list :name "V" :type :visibility :states '("S1" "S2") :value "S1"))
+     :actions (list (list :type :visibility :parameter "V" :hidden '(("S2" . (1))))))
+    ;; state S1 hides nothing: all three members present
+    (let* ((rep1 (clautolisp.cador::%instantiate-dynamic-block mock "DYNV" '(("V" . "S1"))))
+           (m1 (clautolisp.cador::%block-member-entities mock rep1)))
+      (is (= 3 (length m1)))
+      (is (find :circle m1 :key #'clautolisp.cador::entity-handle-kind)))
+    ;; state S2 hides member 1 (the circle): only the two lines remain
+    (let* ((rep2 (clautolisp.cador::%instantiate-dynamic-block mock "DYNV" '(("V" . "S2"))))
+           (m2 (clautolisp.cador::%block-member-entities mock rep2)))
+      (is (= 2 (length m2)))
+      (is (not (find :circle m2 :key #'clautolisp.cador::entity-handle-kind)))
+      (is (every (lambda (e) (eq :line (clautolisp.cador::entity-handle-kind e))) m2)))))
+
 ;;; --- per-style overrides: DIMOVERRIDE --------------------------------------
 
 (test command-dimoverride-applies-reads-back-and-clears

@@ -69,11 +69,27 @@ doc-session table (=model.lisp=); vlax wiring in =vlax-api.lisp=.
 - First landing models ONE parameter shape (:linear) and ONE action (:move) so a real
   round-trip is exercised without the constraint solver.
 
+* Progress -- visibility states (clautolisp 2.5.230, 2026-12-23)
+
+=command-dynamic-block.lisp= gains a :visibility parameter and :visibility action:
+
+  parameter (:name N :type :visibility :states ("S1" "S2" ...) :value "S1")
+  action    (:type :visibility :parameter N :hidden (("S2" . (member-index ...)) ...))
+
+Members are visible by default; =%dynamic-hidden-members= collects the indices a
+:visibility action hides in the current state (=%dynamic-visibility-state= reads the
+state from the property values, else the parameter's :value, else its first state), and
+=%instantiate-dynamic-block= drops those members from the =*U= representation (the hidden
+indices are into the pre-exclusion member vector, so the :move :selection indices stay
+valid). Test: command-dynamic-block-visibility-state-hides-members. No spec change (the
+authoring surface is still the deferred block editor; vlax GetDynamicBlockProperties
+already reports whatever the model holds).
+
 * Remaining (keeps this issue open)
 
-- All other parameter types (point / polar / rotation / flip / visibility / lookup /
-  alignment) and actions (stretch / scale / array / rotate / flip / lookup).
-- Visibility states and lookup tables; grips that edit parameter values.
+- The remaining parameter types (point / polar / rotation / flip / lookup / alignment) and
+  actions (stretch / scale / array / rotate / flip / lookup).
+- Lookup tables; grips that edit parameter values.
 - The DWG =AcDbEvalGraph= / =AcDbBlockRepresentation= read and write (today the model
   is in-memory, not persisted to DWG).
 - The GUI authoring surface -- BPARAMETER / BACTION in the block editor

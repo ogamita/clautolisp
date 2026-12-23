@@ -13,18 +13,21 @@
 ;;;; representation's descriptor :effective-name is the dynamic parent, so an INSERT of
 ;;;; it reports EffectiveName = the parent (vlax EffectiveName).
 ;;;;
-;;;; This first landing models ONE parameter shape and ONE action so a real round-trip
-;;;; can be exercised and tested without the parametric-constraint solver:
+;;;; The modelled parameter/action shapes (each exercised by a round-trip test):
 ;;;;   parameter (:name N :type :linear :base B :value V :direction (DX DY))
 ;;;;   action    (:type :move :parameter N :selection (member-index ...))
 ;;;; -- the :move action translates the selected base members by (V - B) * direction.
+;;;;   parameter (:name N :type :visibility :states ("S1" "S2" ...) :value "S1")
+;;;;   action    (:type :visibility :parameter N :hidden (("S2" . (member-index ...)) ...))
+;;;; -- members are visible by default; in the current state the :hidden members of that
+;;;;    state are dropped from the representation (AutoCAD's visibility-state model).
 ;;;;
-;;;; Deferred (see the issue): all other parameter types (point / polar / rotation /
-;;;; flip / visibility / lookup / alignment) and actions (stretch / scale / array /
-;;;; rotate / flip / lookup), visibility states and lookup tables, grips that edit
-;;;; parameter values, the DWG AcDbEvalGraph read/write, and the GUI authoring surface
-;;;; (BPARAMETER / BACTION in the block editor). Authoring here is the programmatic model
-;;;; API below, exercised by tests; the user-facing authoring is the (deferred) editor.
+;;;; Deferred (see the issue): the remaining parameter types (point / polar / rotation /
+;;;; flip / lookup / alignment) and actions (stretch / scale / array / rotate / flip /
+;;;; lookup), lookup tables, grips that edit parameter values, the DWG AcDbEvalGraph
+;;;; read/write, and the GUI authoring surface (BPARAMETER / BACTION in the block editor).
+;;;; Authoring here is the programmatic model API below, exercised by tests; the
+;;;; user-facing authoring is the (deferred) editor.
 
 (defun %dynamic-move-vector (parameter property-values)
   "The translation vector a :linear PARAMETER contributes for PROPERTY-VALUES: (value -
@@ -48,6 +51,29 @@ base) along the parameter's direction. PROPERTY-VALUES is an alist (name . value
                             collect (+ c (if (< i (length vec)) (nth i vec) 0))))
                 pair))
           data))
+
+(defun %dynamic-visibility-state (parameter property-values)
+  "The current visibility state (a string) of a :visibility PARAMETER for PROPERTY-VALUES:
+the matching property value, else the parameter's :value, else the first of its :states."
+  (let* ((name (getf parameter :name))
+         (cell (assoc name property-values :test #'string-equal)))
+    (or (and cell (cdr cell))
+        (getf parameter :value)
+        (first (getf parameter :states)))))
+
+(defun %dynamic-hidden-members (actions parameters property-values)
+  "The list of member indices hidden by the :visibility actions in the current state. A
+member is visible by default; a state's :hidden list names the members dropped in that
+state (AutoCAD's visibility-state model)."
+  (let ((hidden '()))
+    (dolist (action actions hidden)
+      (when (eq (getf action :type) :visibility)
+        (let* ((pname (getf action :parameter))
+               (param (find pname parameters
+                            :key (lambda (p) (getf p :name)) :test #'string-equal))
+               (state (and param (%dynamic-visibility-state param property-values)))
+               (cell (and state (assoc state (getf action :hidden) :test #'string-equal))))
+          (when cell (setf hidden (union hidden (cdr cell) :test #'eql))))))))
 
 (defun %define-dynamic-block (host name &key parameters actions)
   "Mark block NAME a dynamic block with PARAMETERS and ACTIONS (see the file header for
@@ -95,8 +121,15 @@ block name. Returns NIL when NAME is not a dynamic block."
           (cador-add-table-record host (make-symbol-table-record
                                         :kind :block-record :name anon :data header))
           (clautolisp.drawing:add-block (cador-active-drawing host) anon header))
-        (loop for data across members
-              do (clautolisp.drawing:add-entity (cador-active-drawing host) data :block anon))
+        ;; Visibility: members hidden in the current state are dropped from the
+        ;; representation (indices are into the pre-exclusion MEMBERS vector, so the
+        ;; :move SELECTION indices above stay valid).
+        (let ((hidden (%dynamic-hidden-members actions parameters property-values)))
+          (loop for data across members
+                for i from 0
+                unless (member i hidden :test #'eql)
+                  do (clautolisp.drawing:add-entity
+                      (cador-active-drawing host) data :block anon)))
         (setf (gethash anon (cador-dynamic-blocks host))
               (list :parameters (%apply-property-values parameters property-values)
                     :actions actions :effective-name name))

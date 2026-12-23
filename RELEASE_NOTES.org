@@ -307,6 +307,12 @@ refactors with no user-visible effect do not require an entry.
   reloads, and =Bind= converts the whole xref into an ordinary block. See
   autolisp-spec -XREF / XATTACH / XREF Command Entries. Part of Phase 3 (2D
   parity) of the cadgui release-3.0 epic.
+- *Dynamic blocks: visibility states* (2.5.230). The dynamic-block model gains
+  visibility parameters and visibility actions on top of the 2.5.205 linear-move
+  foundation: a block's members are visible by default, and instantiating it in a
+  visibility state drops that state's hidden members from the generated =*U=
+  representation. Model-level (the authoring surface is the deferred block editor);
+  part of Phase 3 (2D parity) of the cadgui release-3.0 epic.
 - *Reactor event vocabulary and command-reactor firing* (2.5.227). The last
   two B11 divergences are fixed, matching AutoCAD 2022. =(vlr-reaction-names
   type-or-reactor)= now returns the reactions a reactor type accepts (e.g. the
