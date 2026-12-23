@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: activex-emulation -- emulate the useful part of the ActiveX/COM surface on Linux, macOS and Windows
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: epic
 #+DEPENDS: -
@@ -24,12 +24,12 @@ magnitude, not a coverage measure.
 
 * Steps, in order
 
-1. [[file:../closed/activex-emulation-1-misleading-answers.issue][activex-emulation-1-misleading-answers]] (done, 2.6.85): what answers wrongly today
-   (with [[file:../closed/reactor-events-missed-by-com-edits.issue][reactor-events-missed-by-com-edits]]).
-2. [[file:../closed/activex-emulation-2-object-model.issue][activex-emulation-2-object-model]] (done, 2.6.92): the Fast-COM names the drawing
+1. [[file:activex-emulation-1-misleading-answers.issue][activex-emulation-1-misleading-answers]] (done, 2.6.85): what answers wrongly today
+   (with [[file:reactor-events-missed-by-com-edits.issue][reactor-events-missed-by-com-edits]]).
+2. [[file:activex-emulation-2-object-model.issue][activex-emulation-2-object-model]] (done, 2.6.92): the Fast-COM names the drawing
    model already supports; what is left out is listed there, and
-   [[file:deferred-activex-entities-and-fits.issue][deferred-activex-entities-and-fits]].
-3. [[file:activex-emulation-3-helper-servers.issue][activex-emulation-3-helper-servers]]: WScript.Shell, then
+   [[file:../open/deferred-activex-entities-and-fits.issue][deferred-activex-entities-and-fits]].
+3. [[file:activex-emulation-3-helper-servers.issue][activex-emulation-3-helper-servers]] (done, 2.6.93): WScript.Shell,
    Scripting.FileSystemObject and Scripting.Dictionary.
 
 * Out of scope
@@ -47,7 +47,7 @@ magnitude, not a coverage measure.
 - Windows: proposed, the same emulation by default so that programs behave
   alike on the three systems; real COM a later opt-in.
 - Step 2 relaxes the demand-driven rule of
-  [[file:vla-entity-property-table-on-demand.issue][vla-entity-property-table-on-demand]]: a vendor's published list would count
+  [[file:../open/vla-entity-property-table-on-demand.issue][vla-entity-property-table-on-demand]]: a vendor's published list would count
   as demand.
 
 * Unknown
@@ -61,3 +61,12 @@ needs the answer for its dialect classification.
 Classify each addition against the dialects first (AGENTS.md, Dialect
 Divergence and Warnings); keep it behind the host layer; one test per name; user
 manual and release notes in the same change.
+
+* Done (2026-12-23, clautolisp 2.6.93)
+
+The three steps are done. The unknown is answered: BricsCAD V26 on macOS returns =nil= for an
+external ProgID.
+
+The first open decision is taken as proposed, for want of another: clautolisp uses its own objects
+on Windows too. Real COM there would be a new issue. What remains of the entities is in
+deferred-activex-entities-and-fits.

@@ -417,6 +417,7 @@ application for headless interactive/scriptable testing (generalises cador)."
    (:file "autolisp-builtins-core/source/activex-constants-table")
    (:file "autolisp-builtins-core/source/api")
    (:file "autolisp-builtins-core/source/utility-object")
+   (:file "autolisp-builtins-core/source/com-servers")
    (:file "autolisp-builtins-core/source/diesel")
    ;; the source-file editing module (sedit-bugs-and-design.issue) — after api,
    ;; it uses the AutoLISP printer defined there.
@@ -908,6 +909,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "autolisp-builtins-core/tests/errno-coupling-tests")
    (:file "autolisp-builtins-core/tests/exit-status-tests")
    (:file "autolisp-builtins-core/tests/vendor-operator-tests")
+   (:file "autolisp-builtins-core/tests/com-server-tests")
    (:file "autolisp-builtins-core/tests/dialect-warning-rules-tests")
    (:file "autolisp-builtins-core/tests/type-of-function-tests")
    (:file "autolisp-builtins-core/tests/numeric-edge-catalogue-tests")

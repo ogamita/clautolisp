@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: activex-emulation-3-helper-servers -- WScript.Shell, Scripting.FileSystemObject, Scripting.Dictionary
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: activex-emulation
@@ -45,3 +45,27 @@ not translate it.
 - The same test program passes on Linux, macOS and Windows.
 - Creating any other ProgID still fails with the documented error.
 - The user manual lists the emulated servers and what is left out.
+
+* Done (2026-12-23, clautolisp 2.6.93)
+
+=autolisp-builtins-core/source/com-servers.lisp=: the three servers, below the hosts, so that they
+work with every host. =%vla-host= sends the vlax functions to them for their objects.
+
+Measured first:
+
+- =probe-activex-step3a.lsp=, BricsCAD V26 on macOS: =nil=, without an error, for the three servers and
+  for an unknown one. BricsCAD emulates no external server there. Linux is not measured, and
+  supposed alike: under the dialects of these two platforms the three are =nil= here too.
+- =probe-activex-step3b.lsp=, AutoCAD 2022, BricsCAD V25 (French) and V27 on Windows: 110 expressions
+  on the real servers. The products agree but for: small integers of a dictionary (VARIANT of type 3
+  on AutoCAD, 2 on BricsCAD), =CompareMode= (integer / VARIANT), =File.Copy= without its second argument
+  (error / works), =vlax-for= over a dictionary (error / nothing). All reported as =host-answer=.
+- An unknown ProgID gave an error here, =nil= in the products: corrected.
+
+The same program run here on Linux answers as the products, but for what is of Windows
+(=cmd=, drives, the registry's content, =C:\Windows=) and the texts of the errors.
+
+Left out: =WScript.Network= (the products create it; no demand), =SendKeys=, =AppActivate=,
+=CreateShortcut=, =LogEvent=, the binary and numeric values of =RegWrite=, the size, type and label of
+drives. =SpecialFolders= gives an object, but its =Item= cannot be called from Lisp in the products
+either.

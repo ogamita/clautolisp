@@ -1667,6 +1667,21 @@ provides that surface through the host backend:
   plot configurations and menus. ~Type~ of a polyline does not fit it to a curve, and a hatch does not become a
   gradient (~HatchObjectType~): an error. ~SplineFrame~, ~SplineMethod~, ~KnotParameterization~
   and ~EntityType~ exist on AutoCAD only. The names of units and linetypes are the English ones.
+- *Helper servers.* ~vlax-create-object~ makes the three objects of Windows scripting, on Linux and
+  macOS as well as on Windows, where clautolisp uses its own ones too, not those of the system:
+  - ~WScript.Shell~: ~Run~, ~Exec~ (with ~StdOut~, ~StdErr~, ~StdIn~, ~Status~, ~ExitCode~),
+    ~ExpandEnvironmentStrings~, ~Environment~, ~CurrentDirectory~, ~Popup~ (an alert with OK), and
+    ~RegRead~, ~RegWrite~ (strings only) and ~RegDelete~ on the registry that ~vl-registry-read~ uses.
+    ~Run~ and ~Exec~ give the command to the system's shell as it is: one written for ~cmd~ runs
+    only on Windows. ~SendKeys~, ~AppActivate~, ~CreateShortcut~ and ~LogEvent~ are errors.
+  - ~Scripting.FileSystemObject~: the methods on paths, files, folders and text files, the ~File~,
+    ~Folder~ and ~TextStream~ objects, and the ~Files~ and ~SubFolders~ collections. There are drives
+    only on Windows, without their size, type or label. A file has one date, that of its last
+    change, and constant ~Attributes~; the ~Force~ argument of the deletions is ignored.
+  - ~Scripting.Dictionary~, complete; its entries stay in the order they were added.
+  A property with an argument is read with ~(vlax-get-property d 'Item "key")~: as in the
+  products, ~vlax-invoke~ and ~vlax-get~ refuse it. Any other server gives ~nil~, and so do these
+  three under a macOS dialect, as measured on BricsCAD V26 for macOS, and under a Linux one.
 - ~(vlax-import-type-library :tlb-filename "acax24enu.tlb" :methods-prefix "axm-"
   :properties-prefix "axp-" :constants-prefix "axc-")~ makes ~axm-addline~, ~axp-get-color~ and
   ~axc-acRed~ work. The file must be there, but is not read: clautolisp knows the libraries
