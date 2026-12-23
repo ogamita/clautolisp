@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.81 / alfe 2.6.81 /
-read-autolisp 2.6.81). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.82 / alfe 2.6.82 /
+read-autolisp 2.6.82). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -668,6 +668,12 @@ and an error under any dialect; ~--strict --portability-warning-mode warn~ is wh
 was. ~clautolisp~ and the vendor dialects warn about every difference between the products,
 once per calling function; ~*AUTOLISP-WARN-OUT-OF-DIALECT*~, described in the manual, silences
 them.
+2.6.82: the arguments that AutoCAD and BricsCAD treat differently are reported by a dialect
+warning, an error under ~--strict~: dotted lists, a real for an integer, a symbol or nil for
+a string, integers beyond 32 bits, a search from beyond the end of a string, unit modes
+out of range, unknown modes of ~ssget~ and ~osnap~, keyboard aliases given to ~command~,
+entity data one product refuses, and others. The values are unchanged. Set
+~*AUTOLISP-WARN-OUT-OF-DIALECT*~ to nil, or give ~--lax~, to silence them.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

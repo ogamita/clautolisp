@@ -119,3 +119,12 @@ Remaining differences, under each vendor dialect: the error-message wording
 only. Tests: autocad-integers-still-overflow (rewritten: AutoCAD wraps,
 strict signals), gcd-arguments-as-the-products, builtin-basic-arithmetic's
 (gcd) case; two compiler-corpus cases now build INT_MIN as (- -2147483647 1).
+
+* Note 2026-12-23: the dialect warning rules (2.6.82)
+
+Read again after the decisions of deferred-dialect-warning-rules-section-7.issue
+(B.6). An integer result beyond 32 bits is reported =[integer-overflow]=: each vendor
+dialect warns and answers as its product, clautolisp warns and signals
+=:integer-overflow= as before, --strict signals =:non-portable-construct=. FIX and LSH,
+alike on both products, are not reported. EXPT outside its domain is
+=[expt-domain]=.

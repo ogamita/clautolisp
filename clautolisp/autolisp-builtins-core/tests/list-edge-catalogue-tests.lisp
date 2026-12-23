@@ -29,22 +29,47 @@
 (defvar *edge-runner* '%edge-run
   "What %EDGE-ROWS runs a source with: called with the dialect and the source.")
 
+(defun %edge-value-p (expected result)
+  "Whether RESULT is the EXPECTED value of a row: :ERROR for an error, T for the
+symbol T."
+  (case expected
+    (:error (and (consp result) (eq :error (first result))))
+    ((t) (eq result (clautolisp.autolisp-runtime:intern-autolisp-symbol "T")))
+    (t (equal expected result))))
+
+(defun %reported-p (result)
+  "Whether RESULT is the error that --strict signals for a dialect warning."
+  (and (consp result) (eq :error (first result))
+       (stringp (second result))
+       (plusp (length (second result)))
+       (char= #\[ (char (second result) 0))))
+
 (defun %edge-rows (rows)
   "Each of ROWS is (SOURCE OTHERS AUTOCAD BRICSCAD): the value of SOURCE under
-strict, AutoCAD 2022, BricsCAD V25 / V27; :ERROR for an error, T for the
-symbol T."
+strict with its warnings, AutoCAD 2022, BricsCAD V25 / V27; :ERROR for an error, T
+for the symbol T. And strict itself signals [TAG] where the products differ, and
+only there -- or prints it, for the tags that stay warnings
+(deferred-dialect-warning-rules-section-7)."
   (loop for (source . expected) in rows
         do (loop for dialect in +list-edge-dialects+
                  for value in (list (first expected) (second expected)
                                     (third expected) (third expected))
-                 for result = (funcall *edge-runner* dialect source)
-                 do (if (eq value :error)
-                        (is (and (consp result) (eq :error (first result)))
-                            "~S ~A: ~S instead of an error" dialect source result)
-                        (is (if (eq value t)
-                                (eq result (clautolisp.autolisp-runtime:intern-autolisp-symbol "T"))
-                                (equal value result))
-                            "~S ~A: ~S instead of ~S" dialect source result value)))))
+                 for result = (let ((*strict-warns* t))
+                                (funcall *edge-runner* dialect source))
+                 do (is (%edge-value-p value result)
+                        "~S ~A: ~S instead of ~S" dialect source result value))
+           (let* ((log (make-string-output-stream))
+                  (strict (let ((*strict-warns* nil) (*edge-log* log))
+                            (funcall *edge-runner* :strict source)))
+                  (printed (get-output-stream-string log))
+                  (reported (or (%reported-p strict)
+                                (search "[host-answer]" printed)
+                                (search "[result-order]" printed)
+                                (search "[vl-exit-message]" printed))))
+             (if (equal (second expected) (third expected))
+                 (is (not reported) "~A: reported, the products agreeing: ~S ~A"
+                     source strict printed)
+                 (is (not (null reported)) "~A: not reported: ~S ~A" source strict printed)))))
 
 (test dotted-lists-and-atoms-per-dialect
   (%edge-rows

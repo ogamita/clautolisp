@@ -1764,26 +1764,41 @@ name and a LEADER without points; the other dialects none. Measured 2026-12-22 (
          (record-p (kind name) (cador-find-table-record host kind name))
          (invalid-name-p (name)
            (or (string= name "") (find-if (lambda (c) (find c "<>/\\\":;?*|,=`")) name))))
-    (when (and (eq (%current-product) :bricscad)
-               (or (let ((layer (value 8)))
-                     (and (stringp layer) (string/= layer "") (invalid-name-p layer)))
-                   (and (%marked-p pure "AcDbLeader") (not (has 10)))))
-      (return-from %group-refusal 0))
-    (when (eq (%current-product) :autocad)
-      (let ((color (value 62)) (layer (value 8)) (linetype (value 6)) (style (value 7))
-            (type (or (%data-type-string pure) "")))
-        (cond
-          ((and (integerp color) (not (<= 0 color 256))) 27)
-          ((and (stringp layer) (invalid-name-p layer)) 25)
-          ((and (stringp linetype)
-                (not (member linetype '("ByLayer" "ByBlock" "Continuous") :test #'string-equal))
-                (not (record-p :ltype linetype)))
-           26)
-          ((and (string-equal type "TEXT") (stringp style) (not (record-p :style style))) 0)
-          ((%marked-p pure "AcDbLeader")
-           (and (string-equal type "LEADER") (not (has 10)) 1003))
-          ((%marked-p pure "AcDbHatch")
-           (and (string-equal type "HATCH") (not (has 91)) 1050)))))))
+    (let* ((bricscad
+             (and (or (let ((layer (value 8)))
+                        (and (stringp layer) (string/= layer "") (invalid-name-p layer)))
+                      (and (%marked-p pure "AcDbLeader") (not (has 10))))
+                  0))
+           (what nil)
+           (autocad
+             (let ((color (value 62)) (layer (value 8)) (linetype (value 6)) (style (value 7))
+                   (type (or (%data-type-string pure) "")))
+               (flet ((refusal (errno given) (setf what given) errno))
+                 (cond
+                   ((and (integerp color) (not (<= 0 color 256)))
+                    (refusal 27 "a colour outside 0 to 256"))
+                   ((and (stringp layer) (invalid-name-p layer))
+                    (refusal 25 "an invalid name of a layer"))
+                   ((and (stringp linetype)
+                         (not (member linetype '("ByLayer" "ByBlock" "Continuous")
+                                      :test #'string-equal))
+                         (not (record-p :ltype linetype)))
+                    (refusal 26 "a linetype that the drawing lacks"))
+                   ((and (string-equal type "TEXT") (stringp style)
+                         (not (record-p :style style)))
+                    (refusal 0 "a text style that the drawing lacks"))
+                   ((%marked-p pure "AcDbLeader")
+                    (and (string-equal type "LEADER") (not (has 10))
+                         (refusal 1003 "a LEADER without points")))
+                   ((%marked-p pure "AcDbHatch")
+                    (and (string-equal type "HATCH") (not (has 91))
+                         (refusal 1050 "a HATCH without its group 91"))))))))
+      (when (and autocad (not bricscad))
+        (clautolisp.autolisp-runtime:report-vendor-divergence
+         "entity-group" nil what "nil, nothing made" "accepted"))
+      (case (%current-product)
+        (:bricscad bricscad)
+        (:autocad autocad)))))
 
 (defun %ensure-entity-layer (host data)
   "Add the layer DATA's group 8 names to the LAYER table when it is not there,
@@ -1845,12 +1860,16 @@ and bricscad additionally warn."
           (return-from %host-add-entity (values nil nil)))))
     ;; AutoCAD 2022 refuses an XRECORD whose data has an AcDbEntity marker;
     ;; BricsCAD V25 / V27 take it (measured 2026-12-22).
-    (when (and (eq (%current-product) :autocad)
-               (equalp (%data-type-string pure) "XRECORD")
+    (when (and (equalp (%data-type-string pure) "XRECORD")
                (find-if (lambda (pair)
                           (and (consp pair) (eql (car pair) 100)
                                (equalp (cdr pair) "AcDbEntity")))
-                        pure))
+                        pure)
+               (progn
+                 (clautolisp.autolisp-runtime:report-vendor-divergence
+                  "entity-group" nil "for an XRECORD the marker AcDbEntity"
+                  "nil, nothing made" "accepted")
+                 (eq (%current-product) :autocad)))
       (setf clautolisp.autolisp-runtime:*entmake-failure-reason* 1206)
       (return-from %host-add-entity (values nil nil)))
     (when missing-markers
@@ -2538,7 +2557,6 @@ RECORD."
 (defun %entmod-refusal (host entity pure)
   "The ERRNO with which ENTMOD refuses PURE for ENTITY, or NIL (see above)."
   (let ((bricscad (eq (%current-product) :bricscad))
-        (autocad (eq (%current-product) :autocad))
         (old-type (and entity (%data-type-string (entity-handle-data entity))))
         (type (%data-type-string pure))
         (layer (%last-group 8 pure))
@@ -2553,10 +2571,16 @@ RECORD."
             (not (member linetype '("ByLayer" "ByBlock" "Continuous") :test #'string-equal))
             (not (cador-find-table-record host :ltype linetype)))
        26)
-      ((and autocad (string-equal old-type "LINE") (%has-group-p 40 pure)) 30)
-      ((and autocad (string-equal old-type "LWPOLYLINE")
+      ((and (string-equal old-type "LINE") (%has-group-p 40 pure))
+       (clautolisp.autolisp-runtime:report-vendor-divergence
+        "entity-group" "ENTMOD" "a group 40 for a LINE" "nil, nothing changed" "accepted")
+       (and (eq (%current-product) :autocad) 30))
+      ((and (string-equal old-type "LWPOLYLINE")
             (%marked-p pure "AcDbPolyline") (not (%marked-p pure "AcDbEntity")))
-       1170))))
+       (clautolisp.autolisp-runtime:report-vendor-divergence
+        "entity-group" "ENTMOD" "for an LWPOLYLINE the marker AcDbPolyline without AcDbEntity"
+        "nil, nothing changed" "accepted")
+       (and (eq (%current-product) :autocad) 1170)))))
 
 (defun %with-vertex-count (data)
   "DATA with, for an LWPOLYLINE, the 90 its vertices make and a 70: BricsCAD counts
@@ -2596,6 +2620,26 @@ XData cell if any (see above)."
                                 (member (car pair) '(-1 5 -3) :test #'group-code-equal-p)))
                          pure))
          (marked (%class-marked-p new)))
+    (when (and (not marked) (clautolisp.drawing:graphical-entity-p entity))
+      (cond ((equalp (%data-type-string old) "LWPOLYLINE")
+             (when (find-if (lambda (pair)
+                              (and (consp pair)
+                                   (not (member (car pair) '(0 100 330)
+                                                :test #'group-code-equal-p))))
+                            new)
+               (clautolisp.autolisp-runtime:report-vendor-divergence
+                "entity-group" "ENTMOD" "for an LWPOLYLINE groups without the marker AcDbPolyline"
+                "nothing changed" "the common groups changed")))
+            ((find-if (lambda (pair)
+                        (and (consp pair)
+                             (not (member (car pair) '(0 100 102 330)
+                                          :test #'group-code-equal-p))
+                             (not (member (car pair) +entity-common-groups+
+                                          :test #'group-code-equal-p))))
+                      new)
+             (clautolisp.autolisp-runtime:report-vendor-divergence
+              "entity-group" "ENTMOD" "groups of the entity's class without its subclass marker"
+              "the groups changed" "the groups ignored"))))
     (labels ((common-p (pair)
                (member (car pair) +entity-common-groups+ :test #'group-code-equal-p))
              (ignored-p (pair) (member (car pair) '(100 330) :test #'group-code-equal-p))
@@ -2679,6 +2723,10 @@ XData cell if any (see above)."
         (return-from host-entmod nil)))
     ;; AutoCAD 2022: a colour out of range is refused, ERRNO 27, and so is an
     ;; erased entity, 1080 (2026-12-22).
+    (let ((color (%last-group 62 pure)))
+      (when (and (integerp color) (not (<= 0 color 256)))
+        (clautolisp.autolisp-runtime:report-vendor-divergence
+         "entity-group" "ENTMOD" "a colour outside 0 to 256" "nil, nothing changed" "accepted")))
     (when (eq (%current-product) :autocad)
       (let ((color (cdr (find-if (lambda (pair)
                                    (and (consp pair) (group-code-equal-p (car pair) 62)))

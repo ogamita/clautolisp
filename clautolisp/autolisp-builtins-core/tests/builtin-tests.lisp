@@ -2742,6 +2742,7 @@ NIL when GETSTRING returns nil)."
         (is (and got (< (abs (- got expected)) 1d-9)) "~A mode ~D => ~S" text mode got)))))
 
 (test distof-input-forms-per-vendor
+  (with-strict-warnings
   ;; MEASURED 2026-10-03, and the vendors diverge: AutoCAD
   ;; (20261003T091920Z) reads a whole decimal or a fraction in mode 2 and
   ;; refuses feet/inch marks; BricsCAD (20261003T092024Z) reads every form in
@@ -2772,7 +2773,7 @@ NIL when GETSTRING returns nil)."
     (is (= -0.5d0 (d "-1/2\"" 2 :bricscad)))
     (is (= 17.5d0 (d "17 1/2" 2 :bricscad)))
     (is (null (d "" 2 :bricscad)))
-    (is (null (d "1'-x\"" 2 :bricscad)))))
+    (is (null (d "1'-x\"" 2 :bricscad))))))
 
 (test getdist-reads-architectural-input-under-lunits-4
   ;; getdist takes a distance in the CURRENT units: under LUNITS 4 the user

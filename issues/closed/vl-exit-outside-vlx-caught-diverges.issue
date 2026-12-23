@@ -64,3 +64,10 @@ it. *error* (local or global) is called with "" -- what a CAD passes its
 *error* in this case is not measured (alfe cannot reach the CAD's top-level
 *error*). Tests: builtin-tests (4 rewritten), autolisp-test
 tests/error/vl-exit.lsp; spec *** clautolisp sections updated.
+
+* Note 2026-12-23: the dialect warning rules (2.6.82)
+
+Read again after the decisions of deferred-dialect-warning-rules-section-7.issue
+(B.6). The difference left, the message of the caught error (nil on AutoCAD, "" on
+BricsCAD), was silent. It is reported =[vl-exit-message]= under every dialect but
+lax, and stays a warning under --strict: the form is portable, its result is not.

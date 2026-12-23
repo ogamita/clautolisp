@@ -116,7 +116,7 @@
   "SOURCE's value under DIALECT-NAME, on a fresh cador host; an AutoLISP
 error comes back as (:ERROR message)."
   (reset-autolisp-symbol-table)
-  (let ((*error-output* (make-broadcast-stream)))
+  (let ((*error-output* (or *edge-log* (make-broadcast-stream))))
     (let ((value
             (run-autolisp-string
              (format nil "(setq r (vl-catch-all-apply (function (lambda () ~A)) nil))
@@ -467,6 +467,7 @@ error comes back as (:ERROR message)."
       nil nil nil))))
 
 (test geometry-rules-of-the-seventh-probe
+  (with-strict-warnings
   (%edge-rows
    '(("(inters '(0 0 5) '(4 0 5) '(2 -1 5) '(2 2 5))" (2d0 0d0 5d0) (2d0 0d0 5d0) (2d0 0d0 5d0))
      ("(inters '(0 0 0) '(4 0 4) '(2 -1 2) '(2 2 2))" (2d0 0d0 2d0) (2d0 0d0 2d0) (2d0 0d0 2d0))
@@ -492,7 +493,7 @@ error comes back as (:ERROR message)."
                       (list (%edge-string dialect "(vl-string-translate \"ab\" \"x\" \"aabb\")")
                             (%edge-string dialect "(vl-string-translate \"abc\" \"\" \"abc\")")
                             (%edge-string dialect "(vl-string-translate \"aa\" \"xy\" \"abc\")")))
-               "~S" dialect)))
+               "~S" dialect))))
 
 (test command-s-of-a-name-that-is-no-command
   ;; deferred-error-catalogue-command, case 389: an error on AutoCAD 2022, nil on

@@ -447,6 +447,7 @@
    #:emit-dotdot-path-portability-warning
    ;; The common helper every dialect warning goes through, and the mode.
    #:report-dialect-warning
+   #:report-vendor-divergence
    #:forget-dialect-warnings
    #:*dialect-warnings-report-only*
    #:set-portability-warning-mode

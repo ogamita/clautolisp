@@ -1150,8 +1150,11 @@ none of AutoCAD's: \"Erreur inconnue de (command-s).\" on AutoCAD 2022, where
 COMMAND returns nil (deferred-error-catalogue-command, case 389). A command
 that AutoCAD has and cador has not is no error: the notice says it."
   (when (and clautolisp.autolisp-runtime:*command-synchronous-p*
-             (eq :autocad (%current-product))
-             (not (%autocad-knows-command-p host name)))
+             (not (%autocad-knows-command-p host name))
+             (progn
+               (clautolisp.autolisp-runtime:report-vendor-divergence
+                "command-refused" "COMMAND-S" "a name that is no command" "an error" "nil")
+               (eq :autocad (%current-product))))
     (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
      :invalid-command-argument
      "COMMAND-S: unknown command ~A."
@@ -1297,13 +1300,23 @@ itself, CAD-COMMAND-LINE-SOURCE)."
                   (string-upcase (subseq other 1))))))
     (if (or (null name) (known-p name))
         name
-        (let* ((aliased (and (not (eq (%current-product) :autocad))
-                             (cdr (assoc name (ignore-errors (host-command-aliases host))
-                                         :test #'string-equal))))
+        (let* ((autocad (eq (%current-product) :autocad))
+               (aliased (cdr (assoc name (ignore-errors (host-command-aliases host))
+                                    :test #'string-equal)))
                (target (and (stringp aliased)
                             (string-upcase (string-left-trim "._" aliased))))
                (local (or target name))
                (international (international local)))
+          (when (and target (known-p target))
+            (clautolisp.autolisp-runtime:report-vendor-divergence
+             "command-alias"
+             (if clautolisp.autolisp-runtime:*command-synchronous-p* "COMMAND-S" "COMMAND")
+             (format nil "~A, an alias of ~A" name target)
+             "no command" "the command"))
+          (when autocad
+            (setf target nil
+                  local name
+                  international (international name)))
           (cond ((and target (known-p target)) target)
                 ((and international (known-p international)) international)
                 (t name))))))

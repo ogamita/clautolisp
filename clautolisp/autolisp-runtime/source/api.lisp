@@ -3496,6 +3496,19 @@ the function concerned when the call stack cannot tell (DEFUN)."
            nil)
           (t (output (message))))))))
 
+(defun report-vendor-divergence (tag operator given autocad bricscad)
+  "Report the dialect warning TAG for a call of OPERATOR (a string, or NIL for
+the innermost built-in) that AUTOCAD and BRICSCAD answer differently: \"OPERATOR
+given GIVEN: AUTOCAD on AutoCAD, BRICSCAD on BricsCAD\". To be called only when
+they do differ, and before the operation has any effect. GIVEN is a string, or a
+function of no argument returning it, called only when the line is printed."
+  (let ((operator (or operator (%innermost-subr-name) "a function")))
+    (report-dialect-warning
+     tag
+     (lambda ()
+       (list operator (if (functionp given) (funcall given) given) autocad bricscad))
+     :operator operator)))
+
 (defun %portability-warning-location (occurrence &optional function-name)
   "\"FILE:LINE in FUNCTION\" for this occurrence, with whichever parts are
 known; NIL when none are.
@@ -5242,16 +5255,20 @@ interpreter and for compiled code."
   "The value of a FOREACH over SEQUENCE whose body never ran: NIL for a list;
 for another atom, the atom itself under BricsCAD and an error elsewhere."
   (cond ((listp sequence) nil)
-        ((eq :bricscad (%current-dialect-product)) sequence)
-        (t (signal-foreach-sequence-error sequence))))
+        (t (report-vendor-divergence "improper-list" "FOREACH" "an atom for its list"
+                                     "an error" "the atom, its value")
+           (if (eq :bricscad (%current-dialect-product))
+               sequence
+               (signal-foreach-sequence-error sequence)))))
 
 (defun check-foreach-tail (tail sequence)
   "Called with the TAIL left after the conses of SEQUENCE were walked: signal
 when it is not NIL, but under BricsCAD."
-  (when (and tail
-             (consp sequence)
-             (not (eq :bricscad (%current-dialect-product))))
-    (signal-foreach-sequence-error sequence)))
+  (when (and tail (consp sequence))
+    (report-vendor-divergence "improper-list" "FOREACH" "a dotted list"
+                              "an error at its end" "the end ignored")
+    (unless (eq :bricscad (%current-dialect-product))
+      (signal-foreach-sequence-error sequence))))
 
 (defmacro do-foreach-elements ((element sequence) &body body)
   "Evaluate BODY with ELEMENT bound to each element of SEQUENCE (a variable),

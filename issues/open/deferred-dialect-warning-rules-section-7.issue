@@ -447,4 +447,12 @@ Where both products answer alike there is no divergence, hence no diagnostic.
   =[path-case]= is printed under --lax too; the stubs that return nil now carry
   their vendor.
   A.5 is settled too: the record of what was reported is kept in the session.
-- Left: the tags of the note of 2026-12-23 (with B.6), A.1 (CHR), B.4 (crashes).
+- 2.6.82 (2026-12-23): the note of 2026-12-23 and B.6 done. One tag by family,
+  through =REPORT-VENDOR-DIVERGENCE=: improper-list, real-for-integer,
+  only-argument, start-beyond-end, non-string-argument, repeated-character,
+  unit-mode, nil-argument, integer-overflow, expt-domain, unknown-mode,
+  trans-space, entity-group, command-refused, command-alias, and, warnings under
+  strict too, vl-exit-message, result-order, host-answer. The tests check, for every
+  row of the catalogue, that strict signals where the products differ and only
+  there. Not reported: what differs in ERRNO alone.
+- Left: A.1 (CHR), B.4 (crashes).
