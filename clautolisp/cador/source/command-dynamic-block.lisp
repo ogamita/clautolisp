@@ -21,11 +21,16 @@
 ;;;;   action    (:type :visibility :parameter N :hidden (("S2" . (member-index ...)) ...))
 ;;;; -- members are visible by default; in the current state the :hidden members of that
 ;;;;    state are dropped from the representation (AutoCAD's visibility-state model).
+;;;;   parameter (:name N :type :rotation :base B :value V :location (BX BY))
+;;;;   action    (:type :rotate :parameter N :selection (member-index ...))
+;;;; -- the :rotate action rotates the selected base members about the parameter's
+;;;;    :location by (V - B) degrees (point groups 10/11/13/14/15 rotated; angle groups
+;;;;    50/51 gain the rotation).
 ;;;;
-;;;; Deferred (see the issue): the remaining parameter types (point / polar / rotation /
-;;;; flip / lookup / alignment) and actions (stretch / scale / array / rotate / flip /
-;;;; lookup), lookup tables, grips that edit parameter values, the DWG AcDbEvalGraph
-;;;; read/write, and the GUI authoring surface (BPARAMETER / BACTION in the block editor).
+;;;; Deferred (see the issue): the remaining parameter types (point / polar / flip /
+;;;; lookup / alignment) and actions (stretch / scale / array / flip / lookup), lookup
+;;;; tables, grips that edit parameter values, the DWG AcDbEvalGraph read/write, and the
+;;;; GUI authoring surface (BPARAMETER / BACTION in the block editor).
 ;;;; Authoring here is the programmatic model API below, exercised by tests; the
 ;;;; user-facing authoring is the (deferred) editor.
 
@@ -51,6 +56,40 @@ base) along the parameter's direction. PROPERTY-VALUES is an alist (name . value
                             collect (+ c (if (< i (length vec)) (nth i vec) 0))))
                 pair))
           data))
+
+(defun %dynamic-rotation-angle (parameter property-values)
+  "The rotation ANGLE (radians) a :rotation PARAMETER contributes for PROPERTY-VALUES:
+(value - base), where base and value are angles in DEGREES. PROPERTY-VALUES is an alist
+(name . value)."
+  (let* ((name (getf parameter :name))
+         (base (or (getf parameter :base) 0.0d0))
+         (cell (assoc name property-values :test #'string-equal))
+         (value (if cell (cdr cell) (or (getf parameter :value) base))))
+    (* (- value base) (/ pi 180.0d0))))
+
+(defun %rotate-member-data (data angle center)
+  "DATA (a member's DXF alist) rotated by ANGLE radians about the 2D CENTER. Point groups
+(10/11/13/14/15) are rotated about CENTER; angle groups (50/51, in degrees -- TEXT / INSERT
+rotation, ARC start / end) gain the rotation. Points keep their own arity (a Z stays put)."
+  (let ((cos (cos angle)) (sin (sin angle))
+        (deg (* angle (/ 180.0d0 pi)))
+        (cx (coerce (first center) 'double-float))
+        (cy (coerce (second center) 'double-float)))
+    (mapcar
+     (lambda (pair)
+       (cond
+         ((and (consp pair) (member (car pair) '(10 11 13 14 15))
+               (consp (cdr pair)) (>= (length (cdr pair)) 2) (every #'realp (cdr pair)))
+          (destructuring-bind (x y &rest rest) (cdr pair)
+            (let ((dx (- x cx)) (dy (- y cy)))
+              (cons (car pair)
+                    (list* (coerce (+ cx (- (* dx cos) (* dy sin))) 'double-float)
+                           (coerce (+ cy (+ (* dx sin) (* dy cos))) 'double-float)
+                           rest)))))
+         ((and (consp pair) (member (car pair) '(50 51)) (realp (cdr pair)))
+          (cons (car pair) (coerce (mod (+ (cdr pair) deg) 360.0d0) 'double-float)))
+         (t pair)))
+     data)))
 
 (defun %dynamic-visibility-state (parameter property-values)
   "The current visibility state (a string) of a :visibility PARAMETER for PROPERTY-VALUES:
@@ -115,6 +154,18 @@ block name. Returns NIL when NAME is not a dynamic block."
                   (when (and (integerp i) (< -1 i (length members)))
                     (setf (aref members i)
                           (%translate-member-data (aref members i) vec))))))))
+        (dolist (action actions)
+          (when (eq (getf action :type) :rotate)
+            (let* ((pname (getf action :parameter))
+                   (param (find pname parameters
+                                :key (lambda (p) (getf p :name)) :test #'string-equal))
+                   (angle (and param (%dynamic-rotation-angle param property-values)))
+                   (center (or (and param (getf param :location)) '(0.0d0 0.0d0))))
+              (when (and param angle (not (zerop angle)))
+                (dolist (i (getf action :selection))
+                  (when (and (integerp i) (< -1 i (length members)))
+                    (setf (aref members i)
+                          (%rotate-member-data (aref members i) angle center))))))))
         (let ((header (list (cons 0 "BLOCK") (cons 2 anon)
                             (cons 70 1)   ; bit 0 = anonymous block
                             (cons 10 (list 0.0d0 0.0d0 0.0d0)))))

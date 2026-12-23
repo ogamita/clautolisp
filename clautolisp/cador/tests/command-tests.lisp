@@ -3302,6 +3302,30 @@ xref tests to attach."
         (is (< (abs (- (first p1) 5.0d0)) 1d-6))    ; start 0 -> 5
         (is (< (abs (- (first p2) 6.0d0)) 1d-6))))))  ; end 1 -> 6
 
+(test command-dynamic-block-round-trips-a-rotate
+  ;; A rotation parameter + a rotate action: instantiating with a property value rotates
+  ;; the selected member about the parameter's location by (value - base) degrees.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "DYNR"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "1,0" "2,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYNR"
+     :parameters (list (list :name "R" :type :rotation :base 0.0d0 :value 0.0d0
+                             :location '(0.0d0 0.0d0)))
+     :actions (list (list :type :rotate :parameter "R" :selection '(0))))
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYNR" '(("R" . 90.0d0))))
+           (members (clautolisp.cador::%block-member-entities mock rep)))
+      (is (= 1 (length members)))
+      (let* ((line (first members))
+             (p1 (clautolisp.cador::%entity-group-value line 10))
+             (p2 (clautolisp.cador::%entity-group-value line 11)))
+        ;; 90 deg about the origin: (1,0) -> (0,1), (2,0) -> (0,2)
+        (is (< (abs (- (first p1) 0.0d0)) 1d-6))
+        (is (< (abs (- (second p1) 1.0d0)) 1d-6))
+        (is (< (abs (- (first p2) 0.0d0)) 1d-6))
+        (is (< (abs (- (second p2) 2.0d0)) 1d-6))))))
+
 (test command-dynamic-block-vlax-reports-truth
   ;; IsDynamicBlock is true for a dynamic block (base or representation) and false for a
   ;; plain block; EffectiveName of a *U representation is its dynamic parent.

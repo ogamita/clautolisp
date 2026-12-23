@@ -85,10 +85,25 @@ valid). Test: command-dynamic-block-visibility-state-hides-members. No spec chan
 authoring surface is still the deferred block editor; vlax GetDynamicBlockProperties
 already reports whatever the model holds).
 
+* Progress -- rotation parameter + rotate action (clautolisp 2.5.233, 2026-12-23)
+
+=command-dynamic-block.lisp= gains a :rotation parameter and :rotate action:
+
+  parameter (:name N :type :rotation :base B :value V :location (BX BY))
+  action    (:type :rotate :parameter N :selection (member-index ...))
+
+=%dynamic-rotation-angle= gives (value - base) in radians from degree angles, and
+=%rotate-member-data= rotates a member's point groups (10/11/13/14/15) about the
+parameter's :location and adds the rotation to its angle groups (50/51 -- TEXT / INSERT
+rotation, ARC start / end). =%instantiate-dynamic-block= applies the :rotate actions to
+the selected members, parallel to the :move actions. Test:
+command-dynamic-block-round-trips-a-rotate (a line rotated 90 degrees about the origin).
+No spec change (model-level; the authoring surface is the deferred block editor).
+
 * Remaining (keeps this issue open)
 
-- The remaining parameter types (point / polar / rotation / flip / lookup / alignment) and
-  actions (stretch / scale / array / rotate / flip / lookup).
+- The remaining parameter types (point / polar / flip / lookup / alignment) and actions
+  (stretch / scale / array / flip / lookup).
 - Lookup tables; grips that edit parameter values.
 - The DWG =AcDbEvalGraph= / =AcDbBlockRepresentation= read and write (today the model
   is in-memory, not persisted to DWG).
