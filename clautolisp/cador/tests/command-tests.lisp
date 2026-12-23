@@ -3579,9 +3579,12 @@ xref tests to attach."
 
 (test command-mview-creates-a-floating-viewport-entity
   ;; deferred-cadgui-layouts-plotting item 4: MVIEW with two corners creates one AcDbViewport
-  ;; entity in the current layout's paper-space block. BricsCAD V26 (thalassa probe 2026-12-23)
-  ;; numbers an MVIEW viewport from 3 -- the sheet (1) and the auto floating viewport (2) are
-  ;; reserved -- with status group 68 = the viewport id, and (vports) lists it after 1 and 2.
+  ;; entity in the current layout's paper-space block. Measured AutoCAD 2022 (pfenny) +
+  ;; BricsCAD V26 (thalassa), 2026-12-23: both number an MVIEW viewport from 3 (the sheet (1)
+  ;; and the auto floating viewport (2) are reserved) with 10 at the corner midpoint and
+  ;; 40/41 the width/height. The status (68), flag (90) and (vports) ORDER diverge; AutoCAD
+  ;; 2022 is normative, so the default (strict) follows it: 68 = the active floating viewport
+  ;; (2), and (vports) lists the floating viewports newest-first (descending): (1)(3)(2).
   (let ((mock (make-cador))
         (drawing nil))
     (setf drawing (clautolisp.cador::cador-active-drawing mock))
@@ -3592,21 +3595,22 @@ xref tests to attach."
       (is (= 1 (length members)))
       (let ((vp (first members)))
         (is (eq :viewport (clautolisp.drawing:entity-handle-kind vp)))
-        (is (eql 3 (clautolisp.cador::%entity-group-value vp 69)))     ; floating vp id
-        (is (eql 3 (clautolisp.cador::%entity-group-value vp 68)))     ; status = id (BricsCAD V26)
+        (is (eql 3 (clautolisp.cador::%entity-group-value vp 69)))     ; floating vp id (both)
+        (is (eql 2 (clautolisp.cador::%entity-group-value vp 68)))     ; status = active vp (AutoCAD)
+        (is (eql 819808 (clautolisp.cador::%entity-group-value vp 90))); flags (AutoCAD)
         (is (< (abs (- 100.0d0 (clautolisp.cador::%entity-group-value vp 40))) 1d-6)) ; width
         (is (< (abs (- 60.0d0 (clautolisp.cador::%entity-group-value vp 41))) 1d-6))  ; height
         (let ((center (clautolisp.cador::%entity-group-value vp 10)))
           (is (< (abs (- 60.0d0 (first center))) 1d-6))               ; midpoint x
           (is (< (abs (- 40.0d0 (second center))) 1d-6)))))           ; midpoint y
-    ;; (vports) in the layout now lists the MVIEW viewport after the sheet (1) and the
-    ;; auto floating viewport (2): ((1 ...) (2 ...) (3 (10 10) (110 70))).
+    ;; (vports) lists the sheet (1), then the floating viewports newest-first under the
+    ;; normative AutoCAD order: ((1 ...) (3 (10 10) (110 70)) (2 ...)).
     (let ((vports (clautolisp.autolisp-host:host-viewports mock)))
       (is (= 3 (length vports)))
       (is (eql 1 (first (first vports))))
-      (is (eql 2 (first (second vports))))
-      (let ((v3 (third vports)))
-        (is (eql 3 (first v3)))
+      (is (eql 3 (first (second vports))))
+      (is (eql 2 (first (third vports))))
+      (let ((v3 (second vports)))
         (is (< (abs (- 10.0d0 (first (second v3)))) 1d-6))   ; llx = cx - w/2
         (is (< (abs (- 10.0d0 (second (second v3)))) 1d-6))  ; lly = cy - h/2
         (is (< (abs (- 110.0d0 (first (third v3)))) 1d-6))   ; urx = cx + w/2
@@ -3617,7 +3621,33 @@ xref tests to attach."
     ;; on the Model tab MVIEW is a no-op (no paper-space viewport created)
     (clautolisp.autolisp-host:host-command mock '("._model"))
     (clautolisp.autolisp-host:host-command mock '("._mview" "1,1" "2,2"))
-    (is (= 2 (length (clautolisp.drawing:block-entities drawing "*Paper_Space0"))))))
+    (is (= 2 (length (clautolisp.drawing:block-entities drawing "*Paper_Space0")))))
+  ;; Under a BricsCAD dialect the deviant vendor values apply: status 68 = the viewport's own
+  ;; id, flags 90 = 819296, and (vports) lists the floating viewports ASCENDING: (1)(2)(3)
+  ;; (BricsCAD V26, thalassa 2026-12-23).
+  (let ((mock (make-cador))
+        (drawing nil)
+        (session (clautolisp.autolisp-runtime:evaluation-context-session
+                  (clautolisp.autolisp-runtime:current-evaluation-context))))
+    (setf drawing (clautolisp.cador::cador-active-drawing mock))
+    (unwind-protect
+         (progn
+           (clautolisp.autolisp-runtime:set-runtime-session-dialect
+            session (clautolisp.autolisp-reader:find-autolisp-dialect :bricscad))
+           (clautolisp.autolisp-host:host-command mock '("._-layout" "_n" "Plan"))
+           (clautolisp.autolisp-host:host-command mock '("._-layout" "_s" "Plan"))
+           (clautolisp.autolisp-host:host-command mock '("._mview" "10,10" "110,70"))
+           (let ((vp (first (clautolisp.drawing:block-entities drawing "*Paper_Space0"))))
+             (is (eql 3 (clautolisp.cador::%entity-group-value vp 69)))      ; id (both)
+             (is (eql 3 (clautolisp.cador::%entity-group-value vp 68)))      ; status = id (BricsCAD)
+             (is (eql 819296 (clautolisp.cador::%entity-group-value vp 90))))  ; flags (BricsCAD)
+           (let ((vports (clautolisp.autolisp-host:host-viewports mock)))
+             (is (= 3 (length vports)))
+             (is (eql 1 (first (first vports))))
+             (is (eql 2 (first (second vports))))    ; ascending: 1, 2, 3
+             (is (eql 3 (first (third vports))))))
+      (clautolisp.autolisp-runtime:set-runtime-session-dialect
+       session (clautolisp.autolisp-reader:autolisp-dialect-strict)))))
 
 ;;; --- per-style overrides: DIMOVERRIDE --------------------------------------
 

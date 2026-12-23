@@ -81,20 +81,23 @@ viewports, rendering, plotting). This issue scopes it, lightest -> heaviest.
    two corner points creates one rectangular floating viewport entity in the current
    layout's paper-space block (command-layout.lisp %cmd-mview / %mview-create-viewport);
    it round-trips through entget / ssget. MVIEW is a no-op on the Model tab.
-   The (vports) enumeration reconciliation (2.5.244) is DONE for the rectangular case:
-   measured on BricsCAD V26 (thalassa probe 2026-12-23), an MVIEW viewport takes the
-   next number -- 3 on a fresh layout, the sheet (1) and the auto floating viewport (2)
-   being reserved -- with status group 68 = the id and group 90 = 819296, and
-   host-viewports (viewports.lisp %layout-floating-viewports) now lists each real MVIEW
-   viewport after the measured sheet + initial pair, as (id (cx-w/2 cy-h/2)
-   (cx+w/2 cy+h/2)) from its center (10) and size (40/41). next-floating-viewport-id
-   therefore starts at 3.
+   The (vports) enumeration reconciliation is DONE for the rectangular case (2.5.244,
+   corrected to the AutoCAD-normative values in 2.5.245). Measured on AutoCAD 2022
+   (pfenny accoreconsole) and BricsCAD V26 (thalassa), 2026-12-23: an MVIEW viewport
+   takes the next number -- 3 on a fresh layout, the sheet (1) and the auto floating
+   viewport (2) being reserved -- with 10 at the corner midpoint and 40/41 = width/height
+   on both vendors. host-viewports (viewports.lisp %layout-floating-viewports) lists each
+   real MVIEW viewport alongside the measured sheet + auto pair, as (id (cx-w/2 cy-h/2)
+   (cx+w/2 cy+h/2)). next-floating-viewport-id starts at 3. The status (68), flag (90)
+   and (vports) order DIVERGE; AutoCAD 2022 is adopted as normative (clautolisp / strict:
+   68 = active vp 2, 90 = 819808, floating viewports listed newest-first), the BricsCAD
+   dialect reproduces BricsCAD (68 = own id, 90 = 819296, ascending) -- %viewport-product
+   dispatch; AutoCAD question in deferred-spec-research.issue is RESOLVED.
    STILL DEFERRED: the MVIEW option keywords (ON/OFF, Fit, 2/3/4, Object, Polygonal,
    Restore, Lock, Shadeplot, LAyer) -- the 2x2 tiling of MVIEW 4 into viewports 4/5/6/7
-   is now measured (thalassa probe) but not implemented -- non-rectangular viewports,
-   the viewport's 340 -> model view wiring, modelling the sheet (1) and auto floating
-   viewport (2) as real entities rather than the measured hard-coded pair, and
-   re-probing AutoCAD 2022 to confirm the numbering (deferred-spec-research.issue).
+   is measured on both vendors but not implemented -- non-rectangular viewports, the
+   viewport's 340 -> model view wiring, and modelling the sheet (1) and auto floating
+   viewport (2) as real entities rather than the measured hard-coded pair.
 
 5. *Layout / viewport rendering.* scene-view and the cadgui canvas render
    model space only; showing a layout (the paper sheet + each floating viewport

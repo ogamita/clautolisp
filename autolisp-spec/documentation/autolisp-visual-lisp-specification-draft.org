@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.45
+#+VERSION: 0.14.46
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.45*.
+The current document version is *0.14.46*.
 
 Any modification of this document must increment its version number.
 
@@ -12025,13 +12025,21 @@ job 16937174510). Both products agree on:
   then the layout's floating viewport, =(2 (25.7 19.5) (231.3 175.5))=;
 - a floating viewport created by =MVIEW= in a layout takes the next
   viewport number -- 3 on a fresh layout, the sheet and the auto viewport
-  being 1 and 2 -- and =(vports)= lists it after them, as
-  =(id (cx-w/2 cy-h/2) (cx+w/2 cy+h/2))= from its center and size: measured
-  on BricsCAD V26 (thalassa probe 2026-12-23), =MVIEW 10,10 110,70= on a
-  fresh Layout1 gave viewport 69=3 and =(vports)= of
-  =((1 ...) (2 ...) (3 (10.0 10.0) (110.0 70.0)))=. AutoCAD 2022 is presumed
-  compatible here (standard DXF numbering) but was not re-probed.
+  being 1 and 2 -- with its center (group 10) at the corner midpoint and
+  groups 40 / 41 the width / height; =(vports)= reports each as
+  =(id (cx-w/2 cy-h/2) (cx+w/2 cy+h/2))=. Measured 2026-12-23 on AutoCAD 2022
+  (pfenny accoreconsole) and BricsCAD V26 (thalassa): =MVIEW 10,10 110,70= on
+  a fresh layout gave viewport 69=3 on both.
 They differ on:
+- the =MVIEW= viewport's status (group 68) and flag (group 90) words, and
+  the =(vports)= ORDER. AutoCAD keeps group 68 = the layout's active
+  floating viewport (2) on every floating viewport and group 90 = 819808,
+  and lists the floating viewports newest-first: =((1 ...) (3 ...) (2 ...))=
+  after one =MVIEW=, =((1) (7) (6) (5) (4) (3) (2))= after =MVIEW 4=.
+  BricsCAD sets group 68 = the viewport's own id and group 90 = 819296, and
+  lists them ascending: =((1 ...) (2 ...) (3 ...))=. The autolisp-spec adopts
+  AutoCAD 2022 as normative (clautolisp / strict follow it); the BricsCAD
+  dialect reproduces BricsCAD's values.
 - =-VPORTS 2 Vertical=: the current viewport keeps the *right* half under
   AutoCAD (=((2 (0.5 0.0) (1.0 1.0)) (3 (0.0 0.0) (0.5 1.0)))=), the *left*
   one under BricsCAD (=((2 (0.0 0.0) (0.5 1.0)) (3 (0.5 0.0) (1.0 1.0)))=);

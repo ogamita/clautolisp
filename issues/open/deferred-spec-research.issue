@@ -413,23 +413,24 @@ with a Vendor cite. The sibling VLE-DICTSEARCH (still stubbed) needs the
 same pass, plus: does the "optimised" variant return the full entget list
 (as dictsearch) or a lighter ename?
 
-* MVIEW floating-viewport numbering on AutoCAD (clautolisp 2.5.244)
+* MVIEW floating-viewport numbering on AutoCAD -- RESOLVED (clautolisp 2.5.245)
 
-clautolisp numbers an MVIEW-created floating viewport from 3 -- a fresh
-layout holds the sheet (viewport 1) and one auto-created floating viewport
-(viewport 2), so MVIEW takes the next number. Measured on BricsCAD V26
-(thalassa probe 2026-12-23): MVIEW 10,10 110,70 on a fresh Layout1 gave
-viewport 69=3, 68=3, 90=819296, and (vports) ((1 ...) (2 ...)
-(3 (10.0 10.0) (110.0 70.0))). MVIEW 4 tiled the region into viewports
-4/5/6/7 (TL,TR,BL,BR, each half-size).
+RESOLVED 2026-12-23 by an AutoCAD 2022 re-probe (pfenny accoreconsole,
+version 24.1) against the earlier BricsCAD V26 measurement (thalassa). The
+SPEC-UNCERTAIN marker on =%mview-create-viewport= is removed; the (vports)
+Vendor Divergence note in the spec (0.14.46) is firmed up.
 
-Probe questions (AutoCAD 2022, the normative template):
-- Does a fresh layout likewise hold viewport 1 (sheet) + viewport 2 (auto
-  floating), so MVIEW's first viewport is 3?
-- Is the created entity's status group 68 equal to its number 69, and is
-  group 90 the same 819296, or an AutoCAD-specific flag word?
-- Does MVIEW 2 / 3 / 4 tile and number the pieces the same way?
-
-Once known, replace the SPEC-UNCERTAIN marker on =%mview-create-viewport=
-(command-layout.lisp) with a Vendor cite and firm up the (vports) Vendor
-Divergence note in the spec.
+Findings:
+- COMMON to both vendors: a fresh layout holds the sheet (viewport 1) and
+  one auto floating viewport (2), so MVIEW's first viewport is 3; the entity
+  has 10 at the corner midpoint, 40/41 = width/height; MVIEW 4 tiles the
+  region into viewports 4/5/6/7 (TL,TR,BL,BR, each half-size); (vports)
+  reports each as (id (cx-w/2 cy-h/2) (cx+w/2 cy+h/2)).
+- DIVERGENT (AutoCAD adopted as normative): the status word group 68 is 2
+  (the layout's active floating viewport) on every AutoCAD floating viewport
+  but = the viewport's own id on BricsCAD; the flag word group 90 is 819808
+  on AutoCAD, 819296 on BricsCAD; (vports) lists the floating viewports
+  newest-first (descending) on AutoCAD -- ((1)(3)(2)), ((1)(7)(6)(5)(4)(3)(2))
+  -- but ascending on BricsCAD -- ((1)(2)(3)). clautolisp / strict follow
+  AutoCAD; the BricsCAD dialect reproduces BricsCAD's values
+  (%viewport-product dispatch in command-layout.lisp + viewports.lisp).

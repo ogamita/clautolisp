@@ -28,11 +28,14 @@
 ;;;;     layout's floating viewport 2 at (25.7 19.5) (231.3 175.5) on both;
 ;;;;     viewport 1's corners are the products' own display extents, kept as
 ;;;;     measured: AutoCAD (0.0 0.0) (15.8893 9.0), BricsCAD (-28.613 -13.59)
-;;;;     (285.613 208.59). MVIEW-created floating viewports follow, numbered
-;;;;     from 3 (%layout-floating-viewports), each (id (cx-w/2 cy-h/2)
-;;;;     (cx+w/2 cy+h/2)) from its entity center (10) and size (40/41) --
-;;;;     confirmed on BricsCAD V26 (thalassa probe, 2026-12-23): MVIEW 10,10
-;;;;     110,70 made viewport 3 and (vports) gained (3 (10 10) (110 70)).
+;;;;     (285.613 208.59). MVIEW-created floating viewports are numbered from
+;;;;     3 (%layout-floating-viewports), each (id (cx-w/2 cy-h/2) (cx+w/2 cy+h/2))
+;;;;     from its entity center (10) and size (40/41) -- common to both vendors
+;;;;     (AutoCAD 2022 pfenny + BricsCAD V26 thalassa, 2026-12-23). The (vports)
+;;;;     ORDER diverges: after the sheet (1), BricsCAD lists the floating
+;;;;     viewports ASCENDING ((1)(2)(3)), AutoCAD newest-first / DESCENDING
+;;;;     ((1)(3)(2)). AutoCAD 2022 is normative, so clautolisp / strict descend.
+;;;;     The viewport entity's 68 / 90 groups diverge too (command-layout.lisp).
 ;;;; Join was not measured (it picks viewports) and changes nothing.
 
 (in-package #:clautolisp.cador)
@@ -72,8 +75,8 @@ tiled viewport."
   "The MVIEW-created AcDbViewport entities in HOST's current paper-space block, each as
 (ID (LLX LLY) (URX URY)) with the corners derived from the entity's center (group 10) and
 size (groups 40 / 41) -- the box is CENTER +/- half the width / height, exactly as (vports)
-reports it on BricsCAD V26 (thalassa probe, 2026-12-23). The list is sorted by viewport
-number (group 69) and is empty on the Model tab or when the layout holds no MVIEW viewport."
+reports it (measured AutoCAD 2022 + BricsCAD V26, 2026-12-23). Unsorted; the caller orders.
+Empty on the Model tab or when the layout holds no MVIEW viewport."
   (let ((block (ignore-errors (%current-paper-space-block host))))
     (when block
       (let ((vps '()))
@@ -90,13 +93,21 @@ number (group 69) and is empty on the Model tab or when the layout holds no MVIE
                             (list (- cx (/ w 2d0)) (- cy (/ h 2d0)))
                             (list (+ cx (/ w 2d0)) (+ cy (/ h 2d0))))
                       vps)))))
-        (sort vps #'< :key #'first)))))
+        vps))))
 
 (defmethod host-viewports ((host cador))
   (if (zerop (cador-tilemode host))
-      (append (list (%paper-sheet-viewport)
-                    (list 2 (list 25.7d0 19.5d0) (list 231.3d0 175.5d0)))
-              (%layout-floating-viewports host))
+      ;; The paper sheet (viewport 1) always comes first. The floating viewports -- the
+      ;; layout's auto viewport (2) plus any MVIEW-created ones (3 ...) -- follow, ordered
+      ;; per the measured vendor: BricsCAD lists them ASCENDING by number ((1)(2)(3)...),
+      ;; AutoCAD newest-first, i.e. DESCENDING ((1)(3)(2), (1)(7)(6)(5)(4)(3)(2)). AutoCAD
+      ;; 2022 is the normative template, so clautolisp / strict follow it.
+      (let* ((floating (cons (list 2 (list 25.7d0 19.5d0) (list 231.3d0 175.5d0))
+                             (%layout-floating-viewports host)))
+             (ordered (if (eq (%viewport-product) :bricscad)
+                          (sort (copy-list floating) #'< :key #'first)
+                          (sort (copy-list floating) #'> :key #'first))))
+        (cons (%paper-sheet-viewport) ordered))
       (mapcar (lambda (v)
                 (destructuring-bind (id llx lly urx ury) v
                   (list id (list llx lly) (list urx ury))))
