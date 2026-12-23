@@ -3749,6 +3749,47 @@ xref tests to attach."
         (is (box= (box bs 3) 0d0 75d0 100d0 150d0))
         (is (box= (box bs 4) 100d0 75d0 200d0 150d0))))))
 
+(test command-mview-on-off-and-lock-toggle-the-viewport-flags
+  ;; MVIEW ON / OFF / Lock operate on selected viewports (measured identical on AutoCAD 2022
+  ;; and BricsCAD V26, 2026-12-23): OFF sets the group-90 bit #x20000 and group 68 = 0, and
+  ;; the viewport drops out of (vports); ON clears the bit (68 = 2 under the default AutoCAD
+  ;; dialect) and re-lists it; Lock ON / OFF set / clear the group-90 lock bit #x4000. The
+  ;; viewport is selected here by its ename (a paper-space viewport is not (entlast)).
+  (labels ((vp-handle (mock)
+             (let ((blk (clautolisp.cador::%current-paper-space-block mock)))
+               (loop for h in (clautolisp.cador::%block-entity-handles mock blk)
+                     for e = (clautolisp.cador::cador-find-entity-by-handle mock h)
+                     when (and e (eq (clautolisp.cador::entity-handle-kind e) :viewport))
+                       return h)))
+           (ids (mock) (mapcar #'first (clautolisp.autolisp-host:host-viewports mock)))
+           (g90 (vp) (clautolisp.cador::%entity-group-value vp 90))
+           (g68 (vp) (clautolisp.cador::%entity-group-value vp 68)))
+    (let ((mock (make-cador)))
+      (clautolisp.autolisp-host:host-command mock '("._-layout" "_n" "P"))
+      (clautolisp.autolisp-host:host-command mock '("._-layout" "_s" "P"))
+      (clautolisp.autolisp-host:host-command mock '("._mview" "0,0" "200,150"))
+      ;; Select the viewport by its ename (a paper-space viewport is not (entlast)).
+      (let* ((vh (vp-handle mock))
+             (vp (clautolisp.cador::cador-find-entity-by-handle mock vh))
+             (en (clautolisp.cador::handle->ename mock vh)))
+        (is (not (null vp)))
+        (is (not (null (member 3 (ids mock)))))                 ; listed while on
+        ;; OFF
+        (clautolisp.autolisp-host:host-command mock (list "._mview" "_off" en ""))
+        (is (logtest (g90 vp) #x20000))
+        (is (eql 0 (g68 vp)))
+        (is (null (member 3 (ids mock))))                       ; dropped from (vports)
+        ;; ON
+        (clautolisp.autolisp-host:host-command mock (list "._mview" "_on" en ""))
+        (is (not (logtest (g90 vp) #x20000)))
+        (is (eql 2 (g68 vp)))                                   ; AutoCAD active = 2
+        (is (not (null (member 3 (ids mock)))))                 ; re-listed
+        ;; Lock ON then OFF
+        (clautolisp.autolisp-host:host-command mock (list "._mview" "_l" "_on" en ""))
+        (is (logtest (g90 vp) #x4000))
+        (clautolisp.autolisp-host:host-command mock (list "._mview" "_l" "_off" en ""))
+        (is (not (logtest (g90 vp) #x4000)))))))
+
 ;;; --- per-style overrides: DIMOVERRIDE --------------------------------------
 
 (test command-dimoverride-applies-reads-back-and-clears

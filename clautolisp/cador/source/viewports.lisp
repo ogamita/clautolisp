@@ -82,7 +82,11 @@ Empty on the Model tab or when the layout holds no MVIEW viewport."
       (let ((vps '()))
         (dolist (handle (%block-entity-handles host block))
           (let ((entity (cador-find-entity-by-handle host handle)))
-            (when (and entity (eq (entity-handle-kind entity) :viewport))
+            ;; A viewport turned OFF (MVIEW OFF: group-90 bit #x20000 set, group 68 = 0)
+            ;; drops out of (vports) -- measured identical on AutoCAD 2022 + BricsCAD V26,
+            ;; 2026-12-23.
+            (when (and entity (eq (entity-handle-kind entity) :viewport)
+                       (not (logtest (or (%entity-group-value entity 90) 0) #x20000)))
               (let* ((center (%entity-group-value entity 10))
                      (cx (float (or (first center) 0) 1d0))
                      (cy (float (or (second center) 0) 1d0))

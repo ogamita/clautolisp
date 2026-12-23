@@ -352,6 +352,14 @@ refactors with no user-visible effect do not require an entry.
   rendering remain deferred. See autolisp-spec MODEL / MSPACE / PSPACE Command Entries. Part
   of Phase 3 (2D parity) of the cadgui release-3.0 epic (deferred-cadgui-layouts-plotting
   item 3).
+- *Layouts: MVIEW ON / OFF / Lock* (2.5.248). =MVIEW ON= / =OFF= <selection> turn the
+  selected floating viewports' model-space display on or off (an off viewport drops out of
+  =(vports)=), and =MVIEW Lock ON= / =OFF= <selection> set or clear their display lock. The
+  group-90 flag bits are identical on AutoCAD 2022 and BricsCAD V26 (measured 2026-12-23):
+  OFF sets #x20000 and group 68 = 0, Lock sets #x4000. =MVIEW Fit= (a viewport covering the
+  layout's printable area) stays deferred -- it needs the plot-settings / printable-area
+  model. Part of Phase 3 (2D parity) of the cadgui release-3.0 epic
+  (deferred-cadgui-layouts-plotting item 4).
 - *Layouts: floating viewports (MVIEW) in (vports)* (2.5.243-246). =MVIEW= with two corner
   points creates a rectangular floating viewport as a real AcDbViewport entity in the current
   layout's paper space, round-trippable through =entget= / =ssget=; a no-op on the Model tab.

@@ -288,6 +288,27 @@ Returns the viewport's ename."
              (cons 72 100) (cons 90 flags))
        'command paper-block))))
 
+(defun %viewport-set-on (host entity on-p)
+  "Turn AcDbViewport ENTITY on (ON-P true) or off. MVIEW ON / OFF toggles the group-90 OFF
+bit (#x20000 = 131072) and the group-68 status: OFF sets the bit and 68 = 0 (and the
+viewport drops out of (vports)); ON clears the bit and restores the active status -- 68 = 2
+under AutoCAD, the viewport's own id under BricsCAD (%viewport-product). The OFF bit is
+identical on AutoCAD 2022 and BricsCAD V26 (measured 2026-12-23)."
+  (let ((flags (or (%entity-group-value entity 90) 0))
+        (id (or (%entity-group-value entity 69) 0)))
+    (if on-p
+        (progn (%entity-set-group entity 90 (logandc2 flags #x20000))
+               (%entity-set-group entity 68 (if (eq (%viewport-product) :bricscad) id 2)))
+        (progn (%entity-set-group entity 90 (logior flags #x20000))
+               (%entity-set-group entity 68 0)))))
+
+(defun %viewport-set-lock (entity lock-p)
+  "Set (LOCK-P true) or clear AcDbViewport ENTITY's display-lock: group-90 bit #x4000
+(16384) -- identical on AutoCAD 2022 and BricsCAD V26 (measured 2026-12-23). Does not change
+the (vports) listing."
+  (let ((flags (or (%entity-group-value entity 90) 0)))
+    (%entity-set-group entity 90 (if lock-p (logior flags #x4000) (logandc2 flags #x4000)))))
+
 (defun %mview-piece (kw x0 y0 x1 y1)
   "Corners (LLX LLY URX URY) of piece KW within the region (X0 Y0)-(X1 Y1), X0<=X1, Y0<=Y1:
 halves :LEFT :RIGHT :BOTTOM :TOP, quadrants :TL :TR :BL :BR, horizontal thirds :H1 (bottom)
@@ -362,13 +383,16 @@ arrangement ARR, creating each with %mview-create-viewport in the vendor's numbe
             pieces)))
 
 (defun %cmd-mview (host tokens)
-  "MVIEW: create floating viewport(s) in the current layout's paper space. Two corner points
-make one rectangular viewport. A 2 / 3 / 4 option -- optionally followed, for 2 and 3, by an
-arrangement keyword (2: Horizontal/Vertical; 3: Horizontal/Vertical/Above/Below/Left/Right) --
-and then two corner points defining a region, tiles that region into that many viewports
-(%mview-create-tiled). Meaningful only in a layout (TILEMODE 0); a no-op on the Model tab. The
-remaining options (ON/OFF, Fit, Object, Polygonal, Restore, Lock, Shadeplot, LAyer) are
-accepted but deferred (consumed). Returns the unconsumed tokens."
+  "MVIEW: create and control floating viewport(s) in the current layout's paper space. Two
+corner points make one rectangular viewport. A 2 / 3 / 4 option -- optionally followed, for 2
+and 3, by an arrangement keyword (2: Horizontal/Vertical; 3: Horizontal/Vertical/Above/Below/
+Left/Right) -- and then two corner points defining a region, tiles that region into that many
+viewports (%mview-create-tiled). ON / OFF <selection> turn the selected viewports' model-space
+display on / off (group-90 OFF bit + group 68; an off viewport drops out of (vports)); Lock
+ON / OFF <selection> set / clear their display lock (group-90 lock bit). Meaningful only in a
+layout (TILEMODE 0); a no-op on the Model tab. The remaining options (Fit, Object, Polygonal,
+Restore, Shadeplot, LAyer) are accepted but deferred (consumed). Returns the unconsumed
+tokens."
   (when (zerop (cador-tilemode host))
     (let ((paper (%current-paper-space-block host))
           (count nil) (arr nil) (p1 nil) (p2 nil))
@@ -387,7 +411,34 @@ accepted but deferred (consumed). Returns the unconsumed tokens."
             ((and count (null arr) (null p1) (%mview-parse-arrangement token))
              (setf arr (%mview-parse-arrangement token))
              (pop tokens))
-            ((%command-option-p token "on" "off" "f" "fit" "s" "shadeplot" "l" "lock"
+            ;; ON / OFF <selection>: toggle the selected viewports' display.
+            ((and (null count) (%command-option-p token "on" "off"))
+             (let ((on-p (%command-option-p token "on")))
+               (pop tokens)
+               (multiple-value-bind (ents rest) (%command-selection host tokens)
+                 (setf tokens rest)
+                 (dolist (e ents)
+                   (when (eq (entity-handle-kind e) :viewport)
+                     (%viewport-set-on host e on-p)))))
+             (return))
+            ;; Lock [ON/OFF] <selection>: set / clear the selected viewports' display lock
+            ;; (default ON when no ON/OFF keyword follows).
+            ((and (null count) (%command-option-p token "l" "lock"))
+             (pop tokens)
+             (let ((lock-p (cond ((and (stringp (first tokens))
+                                       (%command-option-p (first tokens) "off"))
+                                  (pop tokens) nil)
+                                 ((and (stringp (first tokens))
+                                       (%command-option-p (first tokens) "on"))
+                                  (pop tokens) t)
+                                 (t t))))
+               (multiple-value-bind (ents rest) (%command-selection host tokens)
+                 (setf tokens rest)
+                 (dolist (e ents)
+                   (when (eq (entity-handle-kind e) :viewport)
+                     (%viewport-set-lock e lock-p)))))
+             (return))
+            ((%command-option-p token "f" "fit" "s" "shadeplot"
                                       "o" "object" "p" "polygonal" "r" "restore"
                                       "la" "layer")
              (pop tokens) (return))

@@ -102,10 +102,21 @@ viewports, rendering, plotting). This issue scopes it, lightest -> heaviest.
    order -- which consecutive viewport number gets which piece -- DIVERGES for 3 Left/Above/
    Below and for 4 (AutoCAD normative, BricsCAD reproduced under its dialect via
    %viewport-product).
-   STILL DEFERRED: the remaining MVIEW option keywords (ON/OFF, Fit, Object, Polygonal,
-   Restore, Lock, Shadeplot, LAyer), non-rectangular viewports, the viewport's 340 -> model
-   view wiring, and modelling the sheet (1) and auto floating viewport (2) as real entities
-   rather than the measured hard-coded pair.
+   The MVIEW ON / OFF / Lock options are DONE (2.5.248): ON / OFF <selection> turn the
+   selected viewports' display on / off (%viewport-set-on: group-90 bit #x20000 + group 68;
+   an off viewport drops out of (vports) via the %layout-floating-viewports filter), and Lock
+   ON / OFF <selection> set / clear the display lock (%viewport-set-lock: group-90 bit #x4000).
+   Measured identical on AutoCAD 2022 (pfenny) and BricsCAD V26 (thalassa), 2026-12-23: OFF
+   sets #x20000 / 68=0 / drops from (vports); ON clears it and restores 68 (2 AutoCAD, own id
+   BricsCAD); Lock sets #x4000. Selection uses %command-selection (the viewport is picked, not
+   (entlast) -- a paper-space viewport is not a main-space entity).
+   STILL DEFERRED: MVIEW Fit -- measured as a viewport covering the layout's PRINTABLE AREA
+   (AutoCAD 256.997 x 194.998 centred 128.5,97.5; BricsCAD 257 x 195; both 2026-12-23), which
+   needs the plot-settings / printable-area model (item 6) before it can be faithful, so it is
+   deferred to land with item 6. Also still deferred: the Object / Polygonal / Restore /
+   Shadeplot / LAyer options, non-rectangular viewports, the viewport's 340 -> model view
+   wiring, and modelling the sheet (1) and auto floating viewport (2) as real entities rather
+   than the measured hard-coded pair.
 
 5. *Layout / viewport rendering.* scene-view and the cadgui canvas render
    model space only; showing a layout (the paper sheet + each floating viewport
