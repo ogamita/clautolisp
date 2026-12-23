@@ -29,7 +29,9 @@
 ;;;; SYSTEM VARIABLE, as for a command named the same in both languages:
 ;;;; "_FILEDIA" -> "FILEDIA", "FILEDIA" -> "_FILEDIA"; BricsCAD answers nil.
 ;;;; Headless AutoCAD knows fewer commands than its GUI: the 2026-10-26 GUI
-;;;; answers stay in the table beside the sweep's.
+;;;; answers stay in the table beside the sweep's, and so do those of the same
+;;;; sweep in the window (2026-12-23, 145 names more). Even there it is nil for
+;;;; commands that AutoCAD loads on demand, _MTEXT or _RECTANG.
 ;;;;
 ;;;; The tables (data/getcname/<locale>.sexp, scripts/getcname-to-cador.py)
 ;;;; hold what each product answered, the commands named the same in both

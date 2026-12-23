@@ -101,7 +101,7 @@ the two apart.
 command that the inventory (cador/data/cad-commands.sexp) or GETCNAME's table
 knows. A command that AutoCAD has and cador has not stays nil with its notice. A
 command of BricsCAD only is not refused either: the inventory's :bricscad-only is
-not reliable (=issues/open/command-inventory-bricscad-only-marks.issue=).
+not reliable (=issues/closed/command-inventory-bricscad-only-marks.issue=).
 
 P11 is in =issues/open/deferred-vendor-oddities-of-the-gaps-probes.issue=: under
 VL-CATCH-ALL-APPLY the same call is nil on AutoCAD (catalogue case 391), as in
