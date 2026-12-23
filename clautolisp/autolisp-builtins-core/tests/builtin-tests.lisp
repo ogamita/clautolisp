@@ -6213,6 +6213,53 @@ of erroring, and vlr-acdb-reactor is 2-arg
               (autolisp-runtime-error () t)))
       "vlr-acdb-reactor with 3 args should now be an error (2-arg constructor)"))
 
+(test coverage-vlr-reactor-event-vocabulary-is-validated
+  "vlr-reaction-names returns the per-kind event vocabulary, and a reactor
+constructor rejects a reaction name the kind does not define -- matching
+AutoCAD (clautolisp-activex-reactor-divergences #5, fixed 2.5.227)."
+  (reset-autolisp-symbol-table)
+  ;; vlr-reaction-names by type designator: command=5, editor=24 events.
+  (is (eql 5 (length (run-autolisp-string
+                      "(vlr-reaction-names (quote :vlr-command-reactor))"
+                      :setup-fn #'%install-reactor-test-env))))
+  (is (eql 24 (length (run-autolisp-string
+                       "(vlr-reaction-names (quote :vlr-editor-reactor))"
+                       :setup-fn #'%install-reactor-test-env))))
+  ;; ... and by a reactor object (acdb has 7 object events).
+  (is (eql 7 (length (run-autolisp-string
+                      "(progn (defun cb (a b) nil)
+                         (vlr-reaction-names
+                           (vlr-acdb-reactor nil
+                             (list (cons \"vlr-objectAppended\" (quote cb))))))"
+                      :setup-fn #'%install-reactor-test-env))))
+  ;; a reaction the kind defines constructs; one it does not is rejected.
+  (let ((ok (run-autolisp-string
+             "(progn (defun cb (a b) nil)
+                (if (vlr-command-reactor nil
+                      (list (cons \"vlr-commandEnded\" (quote cb)))) \"ok\" \"nil\"))"
+             :setup-fn #'%install-reactor-test-env)))
+    (is (string= "ok" (if (typep ok 'autolisp-string) (autolisp-string-value ok) ok))))
+  ;; objectAppended is an acdb reaction, NOT a command reaction -> rejected.
+  (is (eq t (handler-case
+                (progn (run-autolisp-string
+                        "(progn (defun cb (a b) nil)
+                           (vlr-command-reactor nil
+                             (list (cons \"vlr-objectAppended\" (quote cb)))))"
+                        :setup-fn #'%install-reactor-test-env)
+                       nil)
+              (autolisp-runtime-error () t)))
+      "a reaction name outside the kind's vocabulary must be rejected")
+  ;; a wholly bogus reaction name -> rejected (AutoCAD: nom de reaction incorrect).
+  (is (eq t (handler-case
+                (progn (run-autolisp-string
+                        "(progn (defun cb (a b) nil)
+                           (vlr-editor-reactor nil
+                             (list (cons \"vlr-totally-bogus\" (quote cb)))))"
+                        :setup-fn #'%install-reactor-test-env)
+                       nil)
+              (autolisp-runtime-error () t)))
+      "a bogus reaction name must be rejected"))
+
 (test coverage-vlr-reactor-accessor-and-mutation-surface
   "The accessor / predicate / mutator surface on a live reactor:
 vlr-added-p, vlr-data, vlr-owners + vlr-owner-add/remove, vlr-notification +

@@ -299,6 +299,20 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *Reactor event vocabulary and command-reactor firing* (2.5.227). The last
+  two B11 divergences are fixed, matching AutoCAD 2022. =(vlr-reaction-names
+  type-or-reactor)= now returns the reactions a reactor type accepts (e.g. the
+  five =:VLR-command*= names for a command reactor, the 24 editor reactions) --
+  it was a =nil= stub; a reactor constructor now rejects a reaction name the
+  type does not define, as AutoCAD does. Reactor callbacks are called with the
+  AutoLISP =(reactor params)= convention and =(vlr-current-reaction-name)=
+  returns the firing event, so =(command "_.LINE" ...)= fires
+  =:VLR-commandWillStart= then =:VLR-commandEnded= (each carrying the command
+  name) on editor and command reactors alike. =vlr-reaction-names= no longer
+  emits a spurious "BricsCAD-only" portability warning under =--autocad= (it is
+  common to both vendors). Closes clautolisp-activex-reactor-divergences.issue
+  (all six points). See autolisp-spec VLR-REACTION-NAMES /
+  VLR-CURRENT-REACTION-NAME / VLR-EDITOR-REACTOR.
 - *ActiveX / reactor behaviour aligned with AutoCAD* (2.5.226). Four points
   measured on AutoCAD 2022 (probe B11) now match: =(vlax-map-collection coll
   fn)= returns the collection object (was nil); =(vlr-types)= returns the

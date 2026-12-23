@@ -1,0 +1,10 @@
+{
+  "product": "autocad",
+  "platform": "ms-windows",
+  "timestamp_utc": "20261223T080555Z",
+  "status": "completed",
+  "exit_code": 0,
+  "runner_template": "acad.exe /nologo empty.dwg /b run-gui.scr  (GUI; COM live)",
+  "result_file": "probe-results/autocad/ms-windows/20261223T080555Z/results.sexp",
+  "note": "B11 follow-up: reactor event VOCABULARY and FIRING semantics on a GUI AutoCAD 2022 seat, to drive the #5/#6 fixes (clautolisp-activex-reactor-divergences). vlr-reaction-names gives the per-kind valid-event lists (19 AutoCAD reactor types; editor=24 events superset, command=5, acdb=7, object=13, ...). Callback CONVENTION: a 2-arg callback (reactor params) fires cleanly, so AutoCAD passes exactly two args; params is a list holding the command name (("LINE")); vlr-current-reaction-name inside returns the event keyword. FIRING: (command "_.LINE" ...) fires :VLR-commandWillStart then :VLR-commandEnded, each ("LINE"); cancelled/failed do not fire on a clean command. BOTH an editor reactor AND a command reactor receive the command events. AutoCAD has no VLR-Document-Reactor (clautolisp :document kind is a local extension)."
+}

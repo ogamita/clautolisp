@@ -9955,12 +9955,15 @@ arrays. Documented identical to vlax-safearray->list for 1D (spec 81442)."
        operator-name))
     session))
 
-(defun callbacks-list->table (alist operator-name)
+(defun callbacks-list->table (alist operator-name kind)
   "Validate and convert an AutoLISP callback alist of the form
 ((reaction-name . callback-fn) ...) to a hash-table from
 keyword reaction-name to AutoLISP callable. Reaction names may
 be supplied as keywords, AutoLISP-strings, or AutoLISP-symbols
-prefixed with `:vlr-`; we normalise to keywords."
+prefixed with `:vlr-`; we normalise to keywords. Each name must be
+a reaction KIND accepts -- AutoCAD rejects a reaction name a reactor
+type does not define (measured probe-activex-reactors; before 2.5.227
+clautolisp accepted any symbol, clautolisp-activex-reactor-divergences #5)."
   (require-proper-list alist operator-name)
   (let ((table (make-hash-table :test #'eq)))
     (dolist (pair alist table)
@@ -9971,6 +9974,13 @@ prefixed with `:vlr-`; we normalise to keywords."
          "~A: each callback entry must be (REACTION-NAME . FUNCTION), got ~S."
          operator-name pair))
       (let ((name (normalise-reaction-name (car pair) operator-name)))
+        (unless (clautolisp.autolisp-runtime:reactor-event-valid-p kind name)
+          (signal-builtin-argument-error
+           :invalid-reaction-name
+           operator-name
+           "~A: ~A is not a reaction name a ~A defines."
+           operator-name name
+           (clautolisp.autolisp-runtime:reactor-type-name kind)))
         (setf (gethash name table) (cdr pair))))))
 
 (defun normalise-reaction-name (object operator-name)
@@ -10024,7 +10034,7 @@ prefixed with `:vlr-`; we normalise to keywords."
          (callback-table
           (etypecase callbacks
             (hash-table callbacks)
-            (list (callbacks-list->table callbacks "VLR-CONSTRUCTOR")))))
+            (list (callbacks-list->table callbacks "VLR-CONSTRUCTOR" kind)))))
     (make-reactor :kind kind
                   :scope scope
                   :owners (coerce-owners-list owners "VLR-CONSTRUCTOR")
@@ -10172,11 +10182,47 @@ before clautolisp 2.5.226 (clautolisp-activex-reactor-divergences)."
                    (reactor-notification (ensure-reactor reactor "VLR-NOTIFICATION"))))))
 
 (defun builtin-vlr-current-reaction-name ()
-  ;; In Phase 14b we don't expose the dispatch-stack to the
-  ;; callback; this returns nil headlessly. Real AutoCAD would
-  ;; return the symbol-name of the reaction currently being
-  ;; dispatched.
-  nil)
+  ;; The reaction currently being dispatched, as the colon-prefixed event
+  ;; symbol (e.g. :VLR-commandEnded, shown mixed-case off BricsCAD), or nil
+  ;; outside a callback. invoke-reactor-callback binds *current-reaction-name*
+  ;; to the firing event keyword for exactly this (measured on AutoCAD 2022,
+  ;; probe-activex-reactors 20261223T080555Z).
+  (let ((name clautolisp.autolisp-runtime:*current-reaction-name*))
+    (when name
+      (intern-autolisp-symbol (concatenate 'string ":" (symbol-name name))))))
+
+(defun %reactor-kind-of-designator (object)
+  "The reactor-kind keyword OBJECT designates: a reactor object, a reactor-type
+symbol/keyword/string (:VLR-Editor-Reactor, \"VLR-Editor-Reactor\"), or a bare
+kind name (EDITOR). NIL when it names no known reactor type."
+  (if (typep object 'reactor)
+      (reactor-kind object)
+      (let* ((raw (cond ((typep object 'autolisp-symbol) (autolisp-symbol-name object))
+                        ((typep object 'autolisp-string) (autolisp-string-value object))
+                        ((symbolp object) (symbol-name object))
+                        ((stringp object) object)
+                        (t nil))))
+        (when raw
+          (let* ((s (string-upcase raw))
+                 (s (if (and (plusp (length s)) (char= (char s 0) #\:)) (subseq s 1) s)))
+            (dolist (kind (clautolisp.autolisp-runtime:reactor-type-keywords))
+              (when (or (string= s (string-upcase
+                                    (clautolisp.autolisp-runtime:reactor-type-name kind)))
+                        (string= s (symbol-name kind)))
+                (return kind))))))))
+
+(defun builtin-vlr-reaction-names (designator)
+  ;; The valid reaction names a reactor type accepts, as colon-prefixed event
+  ;; symbols -- e.g. (vlr-reaction-names :vlr-editor-reactor) ->
+  ;; (:VLR-unknownCommand :VLR-commandWillStart ...). DESIGNATOR is a reactor
+  ;; type symbol or a reactor object. Measured on AutoCAD 2022
+  ;; (probe-activex-reactors 20261223T080555Z); was a nil stub before 2.5.227
+  ;; (clautolisp-activex-reactor-divergences #5).
+  (let ((kind (%reactor-kind-of-designator designator)))
+    (when kind
+      (mapcar (lambda (ev)
+                (intern-autolisp-symbol (concatenate 'string ":" (string-upcase ev))))
+              (clautolisp.autolisp-runtime:reactor-valid-event-names kind)))))
 
 (defun builtin-vlr-reactions (reactor)
   (let ((acc '()))
@@ -13187,9 +13233,9 @@ stub. Used by CORE-BUILTINS to bulk-install the M6 inventory."
     ;; vlax-map-collection a builtin; nothing left to stub here.
     ;; VLA-* (2)
     "VLA-COLLECTION->LIST" "VLA-POSTCOMMAND"
-    ;; VLR-* (4)
+    ;; VLR-* (3) -- VLR-REACTION-NAMES is now a real builtin (returns the
+    ;; per-type event vocabulary; clautolisp-activex-reactor-divergences #5).
     "VLR-BEEP-REACTION" "VLR-DOCUMENT" "VLR-REACTION-NAME"
-    "VLR-REACTION-NAMES"
     ;; DOS_* (22)
     "DOS_ACITORGB" "DOS_COMMAND" "DOS_COPY" "DOS_DELTREE" "DOS_DIR"
     "DOS_DIRP" "DOS_DIRTREE" "DOS_ENCRYPT" "DOS_ENCRYPT_V25"
@@ -13762,6 +13808,7 @@ current. Returns T."
    (make-core-builtin-subr "VLR-SET-NOTIFICATION"      #'builtin-vlr-set-notification)
    (make-core-builtin-subr "VLR-NOTIFICATION"          #'builtin-vlr-notification)
    (make-core-builtin-subr "VLR-CURRENT-REACTION-NAME" #'builtin-vlr-current-reaction-name)
+   (make-core-builtin-subr "VLR-REACTION-NAMES"        #'builtin-vlr-reaction-names)
    (make-core-builtin-subr "VLR-REACTIONS"             #'builtin-vlr-reactions)
    (make-core-builtin-subr "VLR-REACTION-SET"          #'builtin-vlr-reaction-set)
    (make-core-builtin-subr "VLR-ADDED-P"               #'builtin-vlr-added-p)

@@ -33,6 +33,15 @@
 (defun %car-cmd-ended (reactor args)
   (setq *car-fired* (cons "commandEnded" *car-fired*)))
 
+;; Logging callback for the firing-detail suite: records, per firing,
+;; (current-reaction-name  the-params-argument). Deliberately 2-arg, the
+;; AutoLISP reactor-callback convention; if AutoCAD passed a different arity
+;; this would error and the case would be captured as such.
+(setq *car-evlog* nil)
+(defun %car-log-cb (rx params)
+  (setq *car-evlog*
+        (cons (list (vlr-current-reaction-name) params) *car-evlog*)))
+
 (defun %car-layers ()
   (vla-get-layers (vla-get-activedocument (vlax-get-acad-object))))
 
@@ -101,5 +110,49 @@
       (command "_.REGENALL")
       (vl-prin1-to-string *car-fired*))))
   (cad-probe--car-x "*car-fired*")
+  (cad-probe--car-x "(vlr-remove-all)")
+
+  ;; -- event VOCABULARY per reactor type (vlr-reaction-names) --
+  ;; The authoritative per-kind valid-event list: feeds clautolisp's
+  ;; reaction-name validation table (#5). Try each type keyword from
+  ;; (vlr-types), and also a constructed reactor object.
+  (cad-probe-note "activex-reactors" "vocabulary"
+    "vlr-reaction-names per reactor type -- the valid :vlr-* events each accepts")
+  (foreach ty (vlr-types)
+    (cad-probe--car (strcat "reaction-names:" (vl-prin1-to-string ty))
+      (function (lambda () (vl-prin1-to-string (vlr-reaction-names ty))))))
+  (cad-probe--car-x
+    "(vlr-reaction-names (vlr-editor-reactor nil '((:vlr-commandEnded . %car-cmd-ended))))")
+  (cad-probe--car-x "(vlr-remove-all)")
+
+  ;; -- callback CONVENTION + firing detail (editor) --
+  ;; How many arguments AutoCAD passes a callback, what the second (params)
+  ;; argument holds per event, whether vlr-current-reaction-name works inside,
+  ;; and the order events fire for one command. Feeds #6.
+  (cad-probe-note "activex-reactors" "callback-convention"
+    "args to a reactor callback + vlr-current-reaction-name + event order for a command")
+  (setq *car-evlog* nil)
+  (cad-probe--car-x
+    "(if (vlr-editor-reactor nil '((:vlr-commandWillStart . %car-log-cb)
+                                   (:vlr-commandEnded . %car-log-cb)
+                                   (:vlr-commandCancelled . %car-log-cb)
+                                   (:vlr-commandFailed . %car-log-cb))) \"installed\" \"nil\")")
+  (cad-probe--car "fire:line-command"
+    (function (lambda ()
+      (command "_.LINE" "0,0" "1,1" "")
+      (vl-prin1-to-string (reverse *car-evlog*)))))
+  (cad-probe--car-x "(reverse *car-evlog*)")
+  (cad-probe--car-x "(vlr-remove-all)")
+
+  ;; -- does a :command reactor ALSO get command events, or only :editor? --
+  (cad-probe-note "activex-reactors" "which-kind"
+    "install a vlr-command-reactor commandEnded; does it fire too, or only editor?")
+  (setq *car-evlog* nil)
+  (cad-probe--car-x
+    "(if (vlr-command-reactor nil '((:vlr-commandEnded . %car-log-cb))) \"installed\" \"nil\")")
+  (cad-probe--car "fire:line-command-reactor"
+    (function (lambda ()
+      (command "_.LINE" "0,0" "2,2" "")
+      (vl-prin1-to-string (reverse *car-evlog*)))))
   (cad-probe--car-x "(vlr-remove-all)")
   (princ))

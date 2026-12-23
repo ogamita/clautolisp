@@ -1719,7 +1719,13 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
              ;; undo.lisp: a top-level command is one undo step.
              (when (and (or handler lisp) (zerop *cador-command-nesting*))
                (funcall 'cador-undo-record-command host name))
+             ;; Reactor command events fire per command, to editor and command
+             ;; reactors alike, with the command name -- the AutoCAD convention
+             ;; (:VLR-commandWillStart before, :VLR-commandEnded on success,
+             ;; :VLR-commandFailed on failure; measured probe-activex-reactors
+             ;; 20261223T080555Z; clautolisp-activex-reactor-divergences #6).
              (cond (handler
+                    (clautolisp.autolisp-runtime:notify-command-will-start name)
                     (multiple-value-bind (rest ok)
                         (handler-case (values (let ((*cador-command-nesting*
                                                       (1+ *cador-command-nesting*)))
@@ -1728,12 +1734,24 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                           (error (condition)
                             (%command-notice host "~A failed: ~A" name condition)
                             (values nil nil)))
+                      (if ok
+                          (clautolisp.autolisp-runtime:notify-command-ended name)
+                          (clautolisp.autolisp-runtime:notify-command-failed name))
                       (unless ok (return))
                       (setf tokens rest)))
-                   ;; A LISP command: its own errors are the program's to see.
-                   (lisp (setf tokens (let ((*cador-command-nesting*
-                                              (1+ *cador-command-nesting*)))
-                                        (%run-lisp-command host lisp (rest tokens)))))
+                   ;; A LISP command: its own errors are the program's to see;
+                   ;; commandFailed still fires on a non-local exit.
+                   (lisp (clautolisp.autolisp-runtime:notify-command-will-start name)
+                         (let ((lisp-ok nil))
+                           (unwind-protect
+                                (progn
+                                  (setf tokens (let ((*cador-command-nesting*
+                                                      (1+ *cador-command-nesting*)))
+                                                 (%run-lisp-command host lisp (rest tokens))))
+                                  (setf lisp-ok t))
+                             (if lisp-ok
+                                 (clautolisp.autolisp-runtime:notify-command-ended name)
+                                 (clautolisp.autolisp-runtime:notify-command-failed name)))))
                    (refused
                     (%command-notice host "unknown command ~A (its name here is ~A; ~
                                            _~A forces the international name)"

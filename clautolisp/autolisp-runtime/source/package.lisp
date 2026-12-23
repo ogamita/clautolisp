@@ -552,6 +552,15 @@
    #:reactor-type-scope
    #:reactor-type-name
    #:reactor-type-keywords
+   #:*reactor-event-table*
+   #:reactor-valid-event-names
+   #:reaction-name-keyword
+   #:reactor-event-valid-p
+   #:*current-reaction-name*
+   #:notify-command-will-start
+   #:notify-command-ended
+   #:notify-command-failed
+   #:notify-command-cancelled
    #:document-reactor-registry
    #:session-reactor-registry
    #:add-reactor-to-document

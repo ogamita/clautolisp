@@ -109,10 +109,120 @@ keys, etc.) — only object-/entity-style reactors filter on it."
                    (concatenate 'string ":" canon))
              *autocad-shown-symbol-names* :test #'equal)))
 
+;;; --- Reaction-name vocabulary per reactor type ------------------
+;;
+;; The valid :vlr-* reaction names each reactor kind accepts, measured on
+;; AutoCAD 2022 with (vlr-reaction-names <type>)
+;; (probe-activex-reactors, probe-results/autocad/ms-windows/20261223T080555Z).
+;; Names are the canonical mixed-case spellings AutoCAD shows; validation and
+;; firing upcase them to keywords. :document is a clautolisp extension (AutoCAD
+;; has no VLR-Document-Reactor -- its document events live on the DocManager
+;; reactor); its vocabulary is the lifecycle events set-document-state emits.
+;; Backs vlr-reaction-names, the construction-time vocabulary check
+;; (clautolisp-activex-reactor-divergences #5), and the shown-case of the
+;; reaction-name symbols.
+
+(defparameter *reactor-event-table*
+  '((:linker        "VLR-rxAppLoaded" "VLR-rxAppUnLoaded")
+    (:editor        "VLR-unknownCommand" "VLR-commandWillStart" "VLR-commandEnded"
+                    "VLR-commandCancelled" "VLR-commandFailed" "VLR-lispWillStart"
+                    "VLR-lispEnded" "VLR-lispCancelled" "VLR-beginClose"
+                    "VLR-beginDxfIn" "VLR-abortDxfIn" "VLR-dxfInComplete"
+                    "VLR-beginDxfOut" "VLR-abortDxfOut" "VLR-dxfOutComplete"
+                    "VLR-beginDwgOpen" "VLR-endDwgOpen" "VLR-dwgFileOpened"
+                    "VLR-databaseConstructed" "VLR-databaseToBeDestroyed"
+                    "VLR-beginSave" "VLR-saveComplete" "VLR-sysVarWillChange"
+                    "VLR-sysVarChanged")
+    (:acdb          "VLR-objectAppended" "VLR-objectUnAppended" "VLR-objectReAppended"
+                    "VLR-objectOpenedForModify" "VLR-objectModified"
+                    "VLR-objectErased" "VLR-objectUnErased")
+    (:docmanager    "VLR-documentCreated" "VLR-documentToBeDestroyed"
+                    "VLR-documentLockModeWillChange" "VLR-documentLockModeChangeVetoed"
+                    "VLR-documentLockModeChanged" "VLR-documentBecameCurrent"
+                    "VLR-documentToBeActivated" "VLR-documentToBeDeactivated")
+    (:command       "VLR-unknownCommand" "VLR-commandWillStart" "VLR-commandEnded"
+                    "VLR-commandCancelled" "VLR-commandFailed")
+    (:lisp          "VLR-lispWillStart" "VLR-lispEnded" "VLR-lispCancelled")
+    (:dxf           "VLR-beginDxfIn" "VLR-abortDxfIn" "VLR-dxfInComplete"
+                    "VLR-beginDxfOut" "VLR-abortDxfOut" "VLR-dxfOutComplete")
+    (:dwg           "VLR-beginDwgOpen" "VLR-endDwgOpen" "VLR-dwgFileOpened"
+                    "VLR-databaseConstructed" "VLR-databaseToBeDestroyed"
+                    "VLR-beginSave" "VLR-saveComplete" "VLR-beginClose")
+    (:insert        "VLR-beginInsert" "VLR-beginInsertM" "VLR-otherInsert"
+                    "VLR-abortInsert" "VLR-endInsert")
+    (:wblock        "VLR-wblockNotice" "VLR-beginWblockPt" "VLR-beginWblockId"
+                    "VLR-beginWblock" "VLR-otherWblock" "VLR-abortWblock"
+                    "VLR-endWblock" "VLR-beginWblockObjects")
+    (:sysvar        "VLR-sysVarWillChange" "VLR-sysVarChanged")
+    (:deepclone     "VLR-beginDeepClone" "VLR-beginDeepCloneXlation"
+                    "VLR-abortDeepClone" "VLR-endDeepClone")
+    (:xref          "VLR-beginAttach" "VLR-otherAttach" "VLR-abortAttach"
+                    "VLR-endAttach" "VLR-redirected" "VLR-comandeered"
+                    "VLR-beginRestore" "VLR-abortRestore" "VLR-endRestore"
+                    "VLR-xrefSubcommandBindItem" "VLR-xrefSubcommandAttachItem"
+                    "VLR-xrefSubcommandOverlayItem" "VLR-xrefSubcommandDetachItem"
+                    "VLR-xrefSubcommandPathItem" "VLR-xrefSubcommandReloadItem"
+                    "VLR-xrefSubcommandUnloadItem")
+    (:undo          "VLR-undoSubcommandAuto" "VLR-undoSubcommandControl"
+                    "VLR-undoSubcommandBegin" "VLR-undoSubcommandEnd"
+                    "VLR-undoSubcommandMark" "VLR-undoSubcommandBack"
+                    "VLR-undoSubcommandNumber")
+    (:window        "VLR-docFrameMovedOrResized" "VLR-mainFrameMovedOrResized")
+    (:toolbar       "VLR-toolbarBitmapSizeWillChange" "VLR-toolbarBitmapSizeChanged")
+    (:mouse         "VLR-beginDoubleClick" "VLR-beginRightClick")
+    (:miscellaneous "VLR-pickfirstModified" "VLR-layoutSwitched")
+    (:object        "VLR-cancelled" "VLR-copied" "VLR-erased" "VLR-unerased"
+                    "VLR-goodbye" "VLR-openedForModify" "VLR-modified"
+                    "VLR-subObjModified" "VLR-modifyUndone" "VLR-modifiedXData"
+                    "VLR-unappended" "VLR-reappended" "VLR-objectClosed")
+    ;; clautolisp extension (no AutoCAD VLR-Document-Reactor):
+    (:document      "VLR-documentToBeActivated" "VLR-documentBecameCurrent"
+                    "VLR-documentToBeDeactivated" "VLR-documentBecameNotCurrent"
+                    "VLR-beginDocumentClose"))
+  "KIND-KEYWORD -> list of canonical mixed-case reaction-name strings.")
+
+(defun reactor-valid-event-names (kind)
+  "The list of canonical reaction-name strings KIND accepts, or NIL."
+  (cdr (assoc kind *reactor-event-table*)))
+
+(defun reaction-name-keyword (name)
+  "The matching keyword for a reaction-name string/keyword/symbol: upcased,
+colon stripped, interned in KEYWORD. :VLR-commandEnded, \"vlr-commandEnded\"
+and VLR-COMMANDENDED all map to :VLR-COMMANDENDED."
+  (let* ((s (string name))
+         (s (if (and (plusp (length s)) (char= (char s 0) #\:)) (subseq s 1) s)))
+    (intern (string-upcase s) '#:keyword)))
+
+(defun reactor-event-valid-p (kind name-keyword)
+  "True when KIND accepts the reaction NAME-KEYWORD (case-insensitively).
+True for an unknown KIND (no table row) so new kinds are not falsely rejected."
+  (let ((valid (reactor-valid-event-names kind)))
+    (or (null valid)
+        (member name-keyword valid
+                :key #'reaction-name-keyword :test #'eq))))
+
+;; Shown-case for the reaction-name symbols, seeded from the event table so
+;; (vlr-reaction-names ...) and (vlr-current-reaction-name) print mixed-case
+;; off BricsCAD, exactly as the type names do above.
+(dolist (row *reactor-event-table*)
+  (dolist (ev (cdr row))
+    (let ((upper (string-upcase ev)))
+      (pushnew (cons (concatenate 'string ":" upper)
+                     (concatenate 'string ":" ev))
+               *autocad-shown-symbol-names* :test #'equal))))
+
 ;;; --- Re-entry depth limit ---------------------------------------
 
 (defparameter *reactor-recursion-cap* 16)
 (defvar *reactor-recursion-depth* 0)
+
+;; The reaction name currently being dispatched, as a keyword (e.g.
+;; :VLR-COMMANDENDED), or NIL outside a callback. AutoLISP reactor callbacks
+;; take exactly two arguments -- (reactor params) -- and read the firing event
+;; name through (vlr-current-reaction-name), NOT from a third argument
+;; (measured on AutoCAD 2022, probe-activex-reactors 20261223T080555Z:
+;; a 2-arg callback fires and vlr-current-reaction-name returns the event).
+(defvar *current-reaction-name* nil)
 
 ;;; --- Internal: registry access ---------------------------------
 
@@ -303,13 +413,17 @@ in tests)."
                    (t nil))))
     (cond
       (target
-       (handler-case
-           (call-autolisp-function target reactor reaction-name args)
-         (autolisp-runtime-error (condition)
-           ;; Don't tear down the host on a single bad callback;
-           ;; record and continue.
-           (declare (ignore condition))
-           nil)))
+       (let ((*current-reaction-name* reaction-name))
+         (handler-case
+             ;; AutoLISP convention: the callback takes (reactor params).
+             ;; The firing event name is exposed via (vlr-current-reaction-name),
+             ;; not as a positional argument.
+             (call-autolisp-function target reactor args)
+           (autolisp-runtime-error (condition)
+             ;; Don't tear down the host on a single bad callback;
+             ;; record and continue.
+             (declare (ignore condition))
+             nil))))
       (t
        ;; Symbol resolved to nothing — log via the prompt-output
        ;; stream if a host is reachable; otherwise silently drop.
@@ -374,6 +488,43 @@ modelled here; per-event helpers may add more in later phases."
     (when (eq state :quit)
       (signal-application-event session :editor :vlr-endLogFile (list session)))
     (values old state)))
+
+;;; --- Command reactor events -------------------------------------
+;;
+;; Command events fire to BOTH the application-scoped editor reactors and the
+;; document-scoped command reactors, with the command name as the single
+;; parameter -- measured on AutoCAD 2022 (probe-activex-reactors
+;; 20261223T080555Z): (command "_.LINE" ...) fires :VLR-commandWillStart then
+;; :VLR-commandEnded, each with ("LINE"), on an editor reactor and a command
+;; reactor alike. cador's command loop calls these per command, so the
+;; per-command boundaries match the vendor (clautolisp-activex-reactor-divergences #6).
+
+(defun %current-session-and-document ()
+  (let ((context (ignore-errors (current-evaluation-context))))
+    (if context
+        (values (ignore-errors (evaluation-context-session context))
+                (ignore-errors (evaluation-context-current-document context)))
+        (values nil nil))))
+
+(defun notify-command-event (reaction-name command-name)
+  "Fire REACTION-NAME (a :vlr-command* keyword) to the editor and command
+reactors, with params (COMMAND-NAME) as a one-element AutoLISP-string list."
+  (multiple-value-bind (session document) (%current-session-and-document)
+    (let ((params (list (clautolisp.autolisp-runtime.internal::make-autolisp-string
+                         :value (string command-name)))))
+      (when session
+        (signal-application-event session :editor reaction-name params))
+      (when document
+        (signal-document-event document :command reaction-name params)))))
+
+(defun notify-command-will-start (command-name)
+  (notify-command-event :vlr-commandwillstart command-name))
+(defun notify-command-ended (command-name)
+  (notify-command-event :vlr-commandended command-name))
+(defun notify-command-failed (command-name)
+  (notify-command-event :vlr-commandfailed command-name))
+(defun notify-command-cancelled (command-name)
+  (notify-command-event :vlr-commandcancelled command-name))
 
 ;;; --- Application / document state accessors ---------------------
 

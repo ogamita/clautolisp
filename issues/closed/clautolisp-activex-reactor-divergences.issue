@@ -1,5 +1,5 @@
 #+TITLE: clautolisp-activex-reactor-divergences -- clautolisp's ActiveX/reactor layer diverges from AutoCAD on six observable points
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: divergence
 #+DEPENDS:
@@ -24,6 +24,45 @@ and backed by:
 They are not regressions -- they are pre-existing incompleteness in the
 in-process ActiveX / reactor emulation, surfaced now that the AutoCAD answer
 is pinned before the Windows runner is lost.
+
+* Resolved
+
+DONE in clautolisp 2.5.227 (branch qt6-gui). All six divergences are fixed:
+#1..#4 in 2.5.226, #5 and #6 in 2.5.227.
+
+- #5 Event-name VOCABULARY is now validated. A per-kind reaction-name table
+  (=*reactor-event-table*= in autolisp-runtime ontology.lisp), built from the
+  measured AutoCAD 2022 vocabulary (19 reactor types,
+  probe-results/autocad/ms-windows/20261223T080555Z), backs:
+  - =vlr-reaction-names= -- was a nil stub, now returns the kind's reactions as
+    colon-prefixed =:VLR-*= symbols shown mixed-case off BricsCAD (accepts a
+    reactor type designator or a reactor object);
+  - construction-time rejection: =callbacks-list->table= takes the reactor
+    kind and signals on a reaction name the kind does not define, as AutoCAD
+    does ("nom de reaction incorrect"). =:document= (a clautolisp extension; no
+    AutoCAD =VLR-Document-Reactor=) gets the lifecycle events set-document-state
+    emits.
+  - Incidental spec-accuracy fix: =vlr-reaction-names= was classed BricsCAD-only
+    in the spec Availability, which the AutoCAD 2022 probe contradicts -- it is
+    present in both vendors (AutoCAD undocumented). Availability corrected,
+    operator-availability.lisp regenerated (row dropped), so no spurious
+    =[vendor-operator]= portability warning fires under =--autocad=.
+- #6 Reactor FIRING. AutoLISP reactor callbacks are 2-arg =(reactor params)=
+  with the event read via =(vlr-current-reaction-name)= (measured; clautolisp
+  was calling them 3-arg, so a real 2-arg callback got an arity error and never
+  ran). =invoke-reactor-callback= now calls 2-arg and binds
+  =*current-reaction-name*=; =vlr-current-reaction-name= returns it. Command
+  events fire from cador's per-command loop (=%execute-command-tokens=):
+  =notify-command-will-start/-ended/-failed= dispatch =:vlr-commandWillStart=
+  then =:vlr-commandEnded= (or =-commandFailed=) to BOTH the editor
+  (application) and command (document) reactors, each carrying the command name
+  -- exactly as the probe recorded =(command "_.LINE" ...)= doing on AutoCAD.
+
+Regression tests: coverage-vlr-reactor-event-vocabulary-is-validated
+(autolisp-builtins-core), the updated 2-arg callback assertions in the runtime
+ontology suite, and cador-command-fires-commandwillstart-and-commandended
+(cador reactor-tests). Full suites green: builtins-core 5463, runtime 1055,
+cador 116148, 0 failures.
 
 * STATUS: 4 of 6 fixed in clautolisp 2.5.226; 2 remain open
 

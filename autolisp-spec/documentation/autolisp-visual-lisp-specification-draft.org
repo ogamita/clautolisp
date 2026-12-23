@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.34
+#+VERSION: 0.14.35
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.34*.
+The current document version is *0.14.35*.
 
 Any modification of this document must increment its version number.
 
@@ -84611,13 +84611,14 @@ events
 #+end_example
 
 *** Availability
-- AutoCAD 2026: not documented.
+- AutoCAD 2026: present though undocumented in the DevRef; measured on AutoCAD 2022.
 - BricsCAD V26: documented.
-- Status: BricsCAD-only.
+- Status: present in both vendors (AutoCAD implements it undocumented; BricsCAD V26 documents it).
 
 *** Source Notes
 - [vlr-reaction-names (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlr-reaction-names.htm)
 - Status: documented (Phase 3 follow-up: body filled from the BricsCAD V26 per-symbol page on 2026-04-26).
+- AutoCAD presence measured on a live AutoCAD 2022 seat: =(vlr-reaction-names (quote :vlr-command-reactor))= returned the five command reactions and =(vlr-reaction-names (quote :vlr-editor-reactor))= the full 24-reaction editor set (probe-activex-reactors, probe-results/autocad/ms-windows/20261223T080555Z). The function is therefore common to both vendors, not BricsCAD-only, so no portability warning is due under =--autocad=.
 
 #+LATEX: \newpage
 
