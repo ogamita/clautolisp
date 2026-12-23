@@ -3520,6 +3520,11 @@ xref tests to attach."
     (is (equal '("Layout1" "Plan") (clautolisp.autolisp-host:host-layout-names mock)))
     (is (string-equal "*Paper_Space0"
                       (getf (clautolisp.cador::%layout-record-for-name mock "Plan") :block)))
+    ;; a new layout gets a live ACAD_LAYOUT object, so its block record's 340 resolves
+    (let ((lh (clautolisp.cador::%named-object-handle mock "ACAD_LAYOUT" "Plan"))
+          (rec (clautolisp.cador::cador-find-table-record mock :block-record "*Paper_Space0")))
+      (is (not (null lh)))
+      (is (equal lh (cdr (assoc 340 (clautolisp.cador::%block-record-extras mock rec))))))
     ;; Set makes it current (CTAB)
     (clautolisp.autolisp-host:host-command mock '("._-layout" "_s" "Plan"))
     (is (string-equal "Plan" (clautolisp.cador::%layout-ctab mock)))
@@ -3527,11 +3532,15 @@ xref tests to attach."
     (clautolisp.autolisp-host:host-command mock '("._-layout" "_r" "Plan" "Site"))
     (is (equal '("Layout1" "Site") (clautolisp.autolisp-host:host-layout-names mock)))
     (is (string-equal "Site" (clautolisp.cador::%layout-ctab mock)))
-    ;; Delete removes it; CTAB falls back to Model, and the paper block is gone
+    ;; the ACAD_LAYOUT object was re-keyed: resolves under the new name, not the old
+    (is (null (clautolisp.cador::%named-object-handle mock "ACAD_LAYOUT" "Plan")))
+    (is (clautolisp.cador::%named-object-handle mock "ACAD_LAYOUT" "Site"))
+    ;; Delete removes it; CTAB falls back to Model, and the paper block + object are gone
     (clautolisp.autolisp-host:host-command mock '("._-layout" "_d" "Site"))
     (is (equal '("Layout1") (clautolisp.autolisp-host:host-layout-names mock)))
     (is (string-equal "Model" (clautolisp.cador::%layout-ctab mock)))
     (is (null (clautolisp.cador::cador-find-table-record mock :block-record "*Paper_Space0")))
+    (is (null (clautolisp.cador::%named-object-handle mock "ACAD_LAYOUT" "Site")))
     ;; Model is protected from deletion
     (clautolisp.autolisp-host:host-command mock '("._-layout" "_d" "Model"))
     (is (clautolisp.cador::%layout-record-for-name mock "Model"))))

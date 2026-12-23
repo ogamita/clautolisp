@@ -54,13 +54,13 @@ viewports, rendering, plotting). This issue scopes it, lightest -> heaviest.
    410 = "Model", ACAD_LAYOUT walk) stay green.
 
 2. *The LAYOUT / -LAYOUT command* on top of item 1: DONE for New / Set / Rename /
-   Delete / ? (clautolisp 2.5.240, command-layout.lisp). New allocates a fresh
-   *Paper_Space<n> block record and appends a record; Set makes current (CTAB);
-   Rename / Delete protect Model and keep CTAB in step. STILL DEFERRED: Copy,
-   Template / SAveas (drawing-template file I/O), and allocating the per-layout
-   ACAD_LAYOUT dictionary object for a NEW layout (the target shape is the existing
-   default-objects.lisp Layout2 tree) so a new layout's BLOCK_RECORD 340 resolves
-   on entget -- today a new layout's 340 is simply absent.
+   Delete / ? (clautolisp 2.5.240-241, command-layout.lisp). New allocates a fresh
+   *Paper_Space<n> block record, a live ACAD_LAYOUT dictionary object (the
+   default-objects.lisp Layout2 paper template, with the new name / tab order /
+   owning block record) so the new layout's BLOCK_RECORD 340 resolves on entget, and
+   appends a record; Set makes current (CTAB); Rename / Delete protect Model, keep
+   CTAB in step, and re-key / remove the ACAD_LAYOUT object (2.5.241). STILL
+   DEFERRED: Copy, Template / SAveas (drawing-template file I/O).
 
 3. *Active-space semantics: MSPACE / PSPACE / MODEL.* Only meaningful once the
    current layout actually re-targets entity creation and rendering (so a draw

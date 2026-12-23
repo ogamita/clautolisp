@@ -11,10 +11,10 @@
 ;;;;   Rename <old> <new>   rename a layout (not Model, not onto an existing name)
 ;;;;   Delete <name>        remove a layout (not Model) and its paper-space block
 ;;;;
-;;;; Deferred (see the issue): Copy, Template / SAveas (file I/O), and the per-layout
-;;;; ACAD_LAYOUT dictionary object for a NEW layout (so its BLOCK_RECORD 340 resolves on
-;;;; entget). The default Model / Layout1 keep their default-objects.lisp dictionary
-;;;; entries; a new layout's 340 is simply absent until that dictionary work lands.
+;;;; A NEW layout gets a live ACAD_LAYOUT dictionary object too (the paper-layout template
+;;;; from default-objects.lisp Layout2, with the layout's name, tab order and owning block
+;;;; record), so its BLOCK_RECORD hard-pointer, DXF group 340, resolves on entget exactly as
+;;;; Model / Layout1 do. Deferred (see the issue): Copy, Template / SAveas (file I/O).
 
 (defun %layout-ensure-table (host)
   "Promote the (possibly default) layout records into the document-session slot so later
@@ -40,28 +40,91 @@ already exists."
                                     :kind :block-record :name block-name :data header))
       (clautolisp.drawing:add-block drawing block-name header))))
 
+(defun %new-paper-layout-body (name tab-order block-record-handle)
+  "The entget body of a fresh paper-space LAYOUT object: the AcDbPlotSettings +
+AcDbLayout groups of the default Layout2 template (default-objects.lisp), with NAME, TAB-ORDER
+and the owning paper-space BLOCK_RECORD-HANDLE substituted."
+  (list (cons 100 "AcDbPlotSettings")
+        (cons 1 "") (cons 2 "None") (cons 4 "")
+        (cons 40 0.0d0) (cons 41 0.0d0) (cons 42 0.0d0) (cons 43 0.0d0)
+        (cons 44 0.0d0) (cons 45 0.0d0) (cons 46 0.0d0) (cons 47 0.0d0)
+        (cons 48 0.0d0) (cons 49 0.0d0) (cons 140 0.0d0) (cons 141 0.0d0)
+        (cons 142 1.0d0) (cons 143 1.0d0)
+        (cons 70 688) (cons 72 0) (cons 73 0) (cons 74 5)
+        (cons 7 "") (cons 75 16) (cons 147 1.0d0) (cons 76 0) (cons 77 2) (cons 78 300)
+        (cons 148 0.0d0) (cons 149 0.0d0)
+        (cons 100 "AcDbLayout")
+        (cons 1 name) (cons 70 1) (cons 71 tab-order)
+        (list 10 0.0d0 0.0d0 0.0d0) (list 11 12.0d0 9.0d0 0.0d0)
+        (list 12 0.0d0 0.0d0 0.0d0) (list 14 0.0d0 0.0d0 0.0d0) (list 15 0.0d0 0.0d0 0.0d0)
+        (cons 146 0.0d0)
+        (list 13 0.0d0 0.0d0 0.0d0) (list 16 1.0d0 0.0d0 0.0d0) (list 17 0.0d0 1.0d0 0.0d0)
+        (cons 76 0)
+        (cons 330 block-record-handle)))
+
+(defun %layout-create-layout-object (host name tab-order block-record-handle)
+  "Create a live LAYOUT object for layout NAME and file it in the ACAD_LAYOUT dictionary, so
+the owning BLOCK_RECORD's 340 resolves on entget. Mirrors the default-object population path
+(dictionary-api.lisp): add-entity, file in the dictionary, then append the body. Returns the
+new object's handle, or NIL when the ACAD_LAYOUT dictionary is absent."
+  (let ((dict-handle (%named-object-handle host "ACAD_LAYOUT")))
+    (when dict-handle
+      (let* ((drawing (cador-active-drawing host))
+             (object (clautolisp.drawing:add-entity drawing (list (cons 0 "LAYOUT"))))
+             (handle (clautolisp.drawing:entity-handle-id object)))
+        (clautolisp.drawing:dictionary-add-entry drawing dict-handle name handle)
+        (setf (clautolisp.drawing:entity-handle-data object)
+              (append (clautolisp.drawing:entity-handle-data object)
+                      (%new-paper-layout-body name tab-order block-record-handle)))
+        handle))))
+
 (defun %layout-new (host name)
-  "Add a paper layout named NAME: allocate a fresh *Paper_Space<n> block and append a layout
-record at the last tab order. Returns NAME, or NIL when NAME is empty or already a layout."
+  "Add a paper layout named NAME: allocate a fresh *Paper_Space<n> block, a live ACAD_LAYOUT
+object, and append a layout record at the last tab order. Returns NAME, or NIL when NAME is
+empty or already a layout."
   (when (and (stringp name) (plusp (length name))
              (not (%layout-record-for-name host name)))
     (%layout-ensure-table host)
     (let ((block (%next-paper-space-block-name host))
           (tab (%next-layout-tab-order host)))
       (%layout-create-paper-block host block)
+      (let ((record (cador-find-table-record host :block-record block)))
+        (%layout-create-layout-object host name tab (and record (symbol-table-record-id record))))
       (setf (cador-layouts host)
             (append (cador-layouts host)
                     (list (list :name name :tab-order tab :block block))))
       name)))
 
+(defun %layout-rename-dict-object (host old new)
+  "Re-key the ACAD_LAYOUT dictionary entry from OLD to NEW (same object) and update the LAYOUT
+object's own AcDbLayout name (group 1 after the AcDbLayout subclass marker), so the owning
+block record's 340 still resolves and the object reads back the new name."
+  (let ((dict-handle (%named-object-handle host "ACAD_LAYOUT"))
+        (obj-handle (%named-object-handle host "ACAD_LAYOUT" old))
+        (drawing (cador-active-drawing host)))
+    (when (and dict-handle obj-handle)
+      (clautolisp.drawing:dictionary-remove-entry drawing dict-handle old)
+      (clautolisp.drawing:dictionary-add-entry drawing dict-handle new obj-handle)
+      (let ((object (clautolisp.drawing:find-entity drawing obj-handle)))
+        (when object
+          (let ((data (clautolisp.drawing:entity-handle-data object))
+                (in-layout nil))
+            (dolist (pair data)
+              (cond ((and (eql (car pair) 100) (equal (cdr pair) "AcDbLayout"))
+                     (setf in-layout t))
+                    ((and in-layout (eql (car pair) 1))
+                     (setf (cdr pair) new)
+                     (return))))))))))
+
 (defun %layout-rename (host old new)
   "Rename layout OLD to NEW. Refuses Model, an empty NEW, or a NEW that already names a
-layout. Keeps CTAB in step. Returns NEW or NIL."
+layout. Keeps CTAB and the ACAD_LAYOUT dictionary object in step. Returns NEW or NIL."
   (when (and (stringp new) (plusp (length new))
              (not (string-equal old "Model")))
     (%layout-ensure-table host)
     (let ((record (%layout-record-for-name host old)))
       (when (and record (not (%layout-record-for-name host new)))
+        (%layout-rename-dict-object host old new)
         (setf (getf record :name) new)
         (when (string-equal (%layout-ctab host) old) (cador-set-sysvar host "CTAB" new))
         new))))
@@ -73,8 +136,12 @@ current layout was deleted, CTAB falls back to Model. Returns NAME or NIL."
     (%layout-ensure-table host)
     (let ((record (%layout-record-for-name host name)))
       (when record
-        (let ((block (getf record :block)))
+        (let ((block (getf record :block))
+              (dict-handle (%named-object-handle host "ACAD_LAYOUT")))
           (setf (cador-layouts host) (remove record (cador-layouts host)))
+          (when dict-handle
+            (clautolisp.drawing:dictionary-remove-entry
+             (cador-active-drawing host) dict-handle name))
           (when (and (stringp block) (not (string-equal block "*Model_Space")))
             (cador-remove-table-record host :block-record block)
             (remhash block (clautolisp.drawing:drawing-blocks (cador-active-drawing host))))
