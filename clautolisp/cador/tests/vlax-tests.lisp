@@ -24,7 +24,7 @@
          (visible (host-vlax-get-property mock vla "Visible"))
          (name (host-vlax-get-property mock vla "Name")))
     (is (%tv-vlax-boolean-p visible ":VLAX-TRUE"))
-    (is (string= "Mock AutoCAD" name))))
+    (is (string= "clautolisp" (clautolisp.autolisp-runtime:autolisp-string-value name)))))
 
 (test vlax-put-property-mutates-and-rejects-unknown-names
   (let* ((mock (make-cador))
@@ -111,7 +111,8 @@
   (let* ((mock (make-cador))
          (app  (host-vlax-get-acad-object mock)))
     (is (typep app 'clautolisp.autolisp-runtime:autolisp-vla-object))
-    (is (string= "Mock AutoCAD" (host-vlax-get-property mock app "Name")))
+    (is (string= "clautolisp" (clautolisp.autolisp-runtime:autolisp-string-value
+                               (host-vlax-get-property mock app "Name"))))
     (let ((doc (host-vlax-get-property mock app "ActiveDocument")))
       (is (typep doc 'clautolisp.autolisp-runtime:autolisp-vla-object))
       ;; It really is an AutoCAD.Document — its Name default proves it.

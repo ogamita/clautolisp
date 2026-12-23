@@ -271,6 +271,8 @@
    (:file "cador/source/text-styles")
    ;; GETPROPERTYVALUE ... (activex-emulation-1)
    (:file "cador/source/object-properties")
+   ;; The services of Application and Document (activex-emulation-2).
+   (:file "cador/source/document-services")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))
   :in-order-to ((asdf:test-op

@@ -1,9 +1,9 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: activex-emulation-2-object-model -- the Fast-COM objects, methods and properties the drawing model supports
-#+STATUS: TODO
+#+STATUS: PARTIAL
 #+PRIORITY: P2
 #+TYPE: cad-runtime
-#+DEPENDS: activex-emulation-1-misleading-answers
+#+DEPENDS: activex-emulation-1-misleading-answers (closed)
 #+BRANCH: -
 #+DATE: 2026-12-22
 
@@ -34,6 +34,34 @@ All absent from cador on 2.6.42. Suggested slices, each its own change:
 
 Slice 5 can share code with the commands cador has. TransformBy, SetXData,
 AddMText and AddPolyline are called by the Autodesk samples examined.
+
+* Progress
+
+** Slice 1, done 2026-12-23 (clautolisp 2.6.86)
+
+=cador/source/document-services.lisp=; measured in AutoCAD 2022, BricsCAD V25.2 and V27.1
+(=probes/sunset/probe-activex-step2a.lsp=). With what the slice needed of the others:
+DimStyles (Item, Add, Count), Document, Database, Application, ObjectID and OwnerID of the
+entities and table objects, GetAcadState.
+
+Left out, or not as on a product:
+
+- HWND, Width, Height, WindowState, StatusID and a real ListArx: there is no window and no
+  ARX module. An error rather than a made-up value.
+- =vla-postcommand= with the documented arguments is refused by BricsCAD V25 and V27;
+  clautolisp takes it.
+- =vla-setvariable= of a point given as a plain list is an error on AutoCAD; clautolisp
+  takes the list.
+- After =vla-objectidtoobject= of an unknown id AutoCAD 2022 is gone (0xC0000005).
+  clautolisp reports =[vendor-crash]= and signals an error. Never probe it again.
+- The margin of ZoomExtents is about 1% on AutoCAD, and depends on its window.
+- The input of SendCommand runs in the command-line tool (files, -x, REPL); the consoles of
+  cadtui and of the GUI do not run it yet.
+- =setvar= of TILEMODE and CTAB do not follow each other; the ActiveX properties set both.
+
+Found on the way: the tables of the ActiveX constants, of the previous UCSs and of the
+opening dates kept every closed document in memory; their keys are weak now. The built-ins
+suite went from more than 500 MB of live heap to 53 MB.
 
 * Acceptance criteria
 

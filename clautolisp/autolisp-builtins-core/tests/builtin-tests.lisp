@@ -6885,7 +6885,7 @@ and vlax-method-applicable-p answer T/nil against the cador mock document
   (is (%vla "(vl-load-com)(vlax-property-available-p (vla-get-activedocument (vlax-get-acad-object)) \"Name\")"))
   (is (null (%vla "(vl-load-com)(vlax-property-available-p (vla-get-activedocument (vlax-get-acad-object)) \"BogusProp\")")))
   (is (%vla "(vl-load-com)(vlax-method-applicable-p (vla-get-activedocument (vlax-get-acad-object)) \"Save\")"))
-  (is (null (%vla "(vl-load-com)(vlax-method-applicable-p (vla-get-activedocument (vlax-get-acad-object)) \"Regen\")"))))
+  (is (null (%vla "(vl-load-com)(vlax-method-applicable-p (vla-get-activedocument (vlax-get-acad-object)) \"NoSuchMethod\")"))))
 
 ;;;; ----- complete-unit-tests: misc stub / DCL / property / LISP$ / BCAD$ ---
 ;;;; (complete-unit-tests.issue) The remaining untested no-host operators:
@@ -8253,8 +8253,6 @@ the low half."
                   "ACET-STR-FORMAT" "ACET-RTOD" "ACET-LIST-SPLIT"
                   ;; VLAX-*
                   "VLAX-CURVE-GETAREA"
-                  ;; VLA-*
-                  "VLA-POSTCOMMAND"
                   ;; VLR-*
                   "VLR-DOCUMENT"
                   ;; DOS_*

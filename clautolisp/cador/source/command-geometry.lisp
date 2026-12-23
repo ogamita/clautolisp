@@ -182,6 +182,8 @@ pick the topmost of objects under the pick point."
           when (and entity
                     (not (entity-handle-deleted-p entity))
                     (main-space-entity-p entity)
+                    ;; not a LAYOUT or another object, which can have points
+                    (clautolisp.drawing:graphical-entity-p entity)
                     (not (member (entity-handle-kind entity) '(:attrib :vertex :seqend))))
             collect entity)))
 

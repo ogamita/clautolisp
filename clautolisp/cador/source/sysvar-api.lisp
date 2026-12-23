@@ -376,15 +376,20 @@ clock."
     "DWGNAME" "DWGTITLED" "DBMOD"
     "CMDACTIVE" "LOCALE" "CVPORT" "LOGFILENAME" "UNDOCTL" "UNDOMARKS"))
 
-(defvar *drawing-open-julian* (make-hash-table :test #'eq)
+(defvar *drawing-open-julian*
+  (or (clautolisp.autolisp-runtime:make-weak-key-eq-hash-table)
+      (make-hash-table :test 'eq))
   "Drawing -> the Julian date its session began (for TDINDWG / TDUSRTIMER).")
 
 (defun live-sysvar-name-p (string)
   (and (stringp string) (member string *live-sysvar-names* :test #'string-equal)))
 
 (defun %drawing-extents (host)
-  (let ((boxes (loop for e in (%selectable-entities host)
-                     for box = (ignore-errors (%entity-bounding-box host e))
+  ;; of the active space: the viewport of the paper layout is not in the model's
+  (let ((boxes (loop with paper = (eql 0 (cador-tilemode host))
+                     for e in (%selectable-entities host)
+                     for box = (and (eq paper (and (%ss-paper-space-entity-p e) t))
+                                    (ignore-errors (%entity-bounding-box host e)))
                      when box collect box)))
     (if (null boxes)
         (values (list 1d20 1d20 1d20) (list -1d20 -1d20 -1d20))

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.85 / alfe 2.6.85 /
-read-autolisp 2.6.85). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.86 / alfe 2.6.86 /
+read-autolisp 2.6.86). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -700,6 +700,15 @@ defines the prefixed names of the library of AutoCAD or BricsCAD, and no longer 
 a file that is not there. Reactors get the events of saving, of inserting a file and of undo.
 ~vlax-put-property~, ~vlax-put~ and the ~vla-put-...~ functions return ~nil~, as on AutoCAD and
 BricsCAD; they returned the value.
+2.6.86: the ActiveX services of the application and of the document: ~GetVariable~,
+~SetVariable~, ~HandleToObject~, ~ObjectIdToObject~, ~PurgeAll~, ~Regen~, ~SendCommand~,
+~PostCommand~, ~GetAcadState~ and the ~Zoom...~ methods; ~ActiveLinetype~, ~ActiveDimStyle~,
+~ActiveLayout~, ~ActiveSpace~, ~MSpace~, ~Limits~, ~ObjectSnapMode~, ~DimStyles~, ~Database~ and
+the elevations; ~ObjectID~, ~OwnerID~, ~Document~, ~Database~ and ~Application~ of an object. What
+~SendCommand~ sends runs when the Lisp code has ended, as on the CADs. ~Name~, ~Caption~ and
+~Version~ of the application are those of the product of the dialect. ~equal~ of two references
+to one ActiveX object is ~T~. ~EXTMIN~ and ~EXTMAX~ are those of the active space, and no longer
+include the sheet of a layout. The memory of a closed document is freed.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
