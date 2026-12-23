@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.39
+#+VERSION: 0.14.40
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.39*.
+The current document version is *0.14.40*.
 
 Any modification of this document must increment its version number.
 
@@ -12849,6 +12849,67 @@ with none.
 *** Availability
 - clautolisp: documented (this entry); implemented since
   clautolisp 2.4.72.
+- AutoCAD: NOT present.
+- BricsCAD: NOT present.
+
+*** Source Notes
+- clautolisp-only extension; see Commands, Keyboard command aliases.
+
+** Function Entry: CLAL-DEFINE-COMMAND-ALIAS
+*** Name
+~clal-define-command-alias~
+
+*** Class
+clautolisp Extension Function
+
+*** Syntax
+#+begin_example
+(clal-define-command-alias alias command)
+#+end_example
+
+*** Arguments and Values
+- ~alias~ -- string, the keyboard alias to define; surrounding blanks are
+  ignored and it is matched case-insensitively, so defining an alias that
+  already exists replaces it.
+- ~command~ -- string, the command the alias stands for.
+
+*** Description
+Add one keyboard alias to the session, so ~alias~ stands for ~command~
+(Commands, Keyboard command aliases). Where ~clal-load-pgp~ installs a whole
+~.pgp~ alias file, this adds a single alias at run time.
+
+*** Return Values
+A string, ~command~.
+
+*** Side Effects
+Adds (or replaces) the alias in the session's alias table
+(~clal-command-alias~, ~clal-command-aliases~). The session's alias table
+becomes explicit, as ~clal-load-pgp~'s does, so a later locale or dialect
+change no longer re-selects the specified built-in table.
+
+*** Affected By
+- The session's current alias table, which the new alias is added to.
+
+*** Exceptional Situations
+- ~:invalid-argument~ when ~alias~ or ~command~ is not a string.
+- ~:host-not-supported~ when the host backend keeps no alias table
+  (NullHost).
+
+*** Examples
+#+begin_example
+(clal-define-command-alias "LL" "LINE")
+=> "LINE"
+(clal-command-alias "ll")
+=> "LINE"
+(clal-define-command-alias " LL " "PLINE")   ; replaces it
+=> "PLINE"
+(clal-command-alias "LL")
+=> "PLINE"
+#+end_example
+
+*** Availability
+- clautolisp: documented (this entry); implemented since
+  clautolisp 2.5.234.
 - AutoCAD: NOT present.
 - BricsCAD: NOT present.
 

@@ -7284,6 +7284,24 @@ session (\"L\" -> \"LINE\", \"LIGNE\" under fr_FR), nil when it is none."
 (\"ALIAS\" . \"COMMAND\")."
   (%autolisp-alias-list (host-command-aliases (current-evaluation-host))))
 
+(defun builtin-clal-define-command-alias (alias command)
+  "CLAL-DEFINE-COMMAND-ALIAS: add one keyboard alias to the session so ALIAS stands for
+COMMAND (\"LL\" -> \"LINE\"), and return COMMAND. Both are strings; ALIAS is trimmed and
+matched case-insensitively, so defining an alias that already exists replaces it. Where
+CLAL-LOAD-PGP installs a whole .pgp file, this adds a single alias at run time. The
+session's alias table becomes explicit (as CLAL-LOAD-PGP's does), so a later locale or
+dialect change no longer re-selects the built-in table."
+  (let* ((host (current-evaluation-host))
+         (a (string-trim '(#\Space #\Tab)
+                         (autolisp-string-value
+                          (require-string alias "CLAL-DEFINE-COMMAND-ALIAS"))))
+         (c (autolisp-string-value
+             (require-string command "CLAL-DEFINE-COMMAND-ALIAS")))
+         (current (remove a (host-command-aliases host)
+                          :key #'car :test #'string-equal)))
+    (setf (host-command-aliases host) (acons a c current))
+    (make-autolisp-string c)))
+
 ;;; Command option keywords (spec: Commands, Command option keywords)
 
 (defun option-keyword-abbreviation (keyword)
@@ -13622,6 +13640,7 @@ current. Returns T."
    (make-core-builtin-subr "CLAL-LOAD-PGP"        #'builtin-clal-load-pgp)
    (make-core-builtin-subr "CLAL-COMMAND-ALIAS"   #'builtin-clal-command-alias)
    (make-core-builtin-subr "CLAL-COMMAND-ALIASES" #'builtin-clal-command-aliases)
+   (make-core-builtin-subr "CLAL-DEFINE-COMMAND-ALIAS" #'builtin-clal-define-command-alias)
    (make-core-builtin-subr "CLAL-OPTION-KEYWORDS" #'builtin-clal-option-keywords)
    (make-core-builtin-subr "CLAL-OPTION-KEYWORD"  #'builtin-clal-option-keyword)
    (make-core-builtin-subr "CLAL-INTERNATIONAL-OPTION-KEYWORD"

@@ -1434,6 +1434,31 @@ needs the compiler, which the test image loads)."
     (is (eql specified (clautolisp.autolisp-builtins-core::builtin-clal-load-pgp)))
     (is (eql specified (clautolisp.autolisp-builtins-core::builtin-clal-load-pgp nil)))))
 
+(test clal-define-command-alias-adds-and-replaces-one-alias
+  (setup-cador-context)
+  ;; add a new alias; it returns the command and is then resolvable (case-insensitively)
+  (is (equal "LINE"
+             (clautolisp.autolisp-runtime:autolisp-string-value
+              (clautolisp.autolisp-builtins-core::builtin-clal-define-command-alias
+               (%pgp-string "LL") (%pgp-string "LINE")))))
+  (is (equal "LINE"
+             (clautolisp.autolisp-runtime:autolisp-string-value
+              (clautolisp.autolisp-builtins-core::builtin-clal-command-alias (%pgp-string "ll")))))
+  ;; defining the same alias again (trimmed) replaces it, not duplicates it
+  (clautolisp.autolisp-builtins-core::builtin-clal-define-command-alias
+   (%pgp-string " LL ") (%pgp-string "PLINE"))
+  (is (equal "PLINE"
+             (clautolisp.autolisp-runtime:autolisp-string-value
+              (clautolisp.autolisp-builtins-core::builtin-clal-command-alias (%pgp-string "LL")))))
+  (is (eql 1 (count "LL" (%pgp-pairs (clautolisp.autolisp-builtins-core::builtin-clal-command-aliases))
+                    :key #'car :test #'string-equal)))
+  ;; a non-string argument is an AutoLISP error
+  (is (eq t (handler-case
+                (progn (clautolisp.autolisp-builtins-core::builtin-clal-define-command-alias
+                        42 (%pgp-string "X"))
+                       nil)
+              (clautolisp.autolisp-runtime:autolisp-runtime-error () t)))))
+
 (test clal-command-alias-rejects-a-non-string
   (setup-cador-context)
   (is (eq t (handler-case

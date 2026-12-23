@@ -307,6 +307,12 @@ refactors with no user-visible effect do not require an entry.
   reloads, and =Bind= converts the whole xref into an ordinary block. See
   autolisp-spec -XREF / XATTACH / XREF Command Entries. Part of Phase 3 (2D
   parity) of the cadgui release-3.0 epic.
+- *CLAL-DEFINE-COMMAND-ALIAS: define one keyboard alias at run time* (2.5.234). The new
+  =(clal-define-command-alias alias command)= extension adds (or case-insensitively
+  replaces) a single keyboard command alias in the session, completing the PGP story
+  alongside =clal-read-pgp= / =clal-load-pgp= / =clal-command-alias(es)=. See autolisp-spec
+  Function Entry CLAL-DEFINE-COMMAND-ALIAS. Part of Phase 3 (2D parity) of the cadgui
+  release-3.0 epic (deferred-cadgui-app-shell-palettes).
 - *LAYER LWeight and Plot write the layer record* (2.5.232). The =LAYER= / =-LAYER=
   =LWeight= option now stores the lineweight on the layer record (group 370, in 1/100 mm;
   =Default= = -3) and =Plot= stores the plot preference (group 290: =Plot= = 1, =Noplot=

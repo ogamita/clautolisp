@@ -56,10 +56,14 @@ remainder, lightest -> heaviest.
    QMenuBar duplicates (cadgui-shell.cpp ~862); derive the menu from the
    registry instead of maintaining two lists.
 
-6. *A runtime single-alias define API.* Today a user can load a whole .pgp
-   (CLAL-LOAD-PGP) or raw-setf the alias alist, but there is no builtin to add
-   one alias. A CLAL-DEFINE-COMMAND-ALIAS (or -ALIASEDIT) over
-   host-command-aliases would complete the PGP story.
+6. *A runtime single-alias define API.* DONE (clautolisp 2.5.234):
+   =(CLAL-DEFINE-COMMAND-ALIAS alias command)= adds (or, case-insensitively,
+   replaces) one keyboard alias in the session over host-command-aliases, and
+   returns the command. It makes the alias table explicit as CLAL-LOAD-PGP does.
+   autolisp-builtins-core api.lisp; spec Function Entry CLAL-DEFINE-COMMAND-ALIAS;
+   test clal-define-command-alias-adds-and-replaces-one-alias. This completes the
+   PGP read / load / per-alias-define story (CLAL-READ-PGP / -LOAD-PGP /
+   -COMMAND-ALIAS / -COMMAND-ALIASES / -DEFINE-COMMAND-ALIAS).
 
 ** Heaviest (greenfield -- a dockable-panel framework)
 
