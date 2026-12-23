@@ -3326,6 +3326,33 @@ xref tests to attach."
         (is (< (abs (- (first p2) 0.0d0)) 1d-6))
         (is (< (abs (- (second p2) 2.0d0)) 1d-6))))))
 
+(test command-dynamic-block-round-trips-a-flip
+  ;; A flip parameter + a flip action: in the flipped state the selected member is
+  ;; mirrored about the parameter's reflection line; in the base state it is unchanged.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "DYNF"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "1,0" "3,2" ""))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYNF"
+     :parameters (list (list :name "F" :type :flip :base 0 :value 0
+                             :axis-point '(0.0d0 0.0d0) :axis-direction '(0.0d0 1.0d0)))
+     :actions (list (list :type :flip :parameter "F" :selection '(0))))
+    ;; base state (0): unchanged
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYNF" '(("F" . 0))))
+           (line (first (clautolisp.cador::%block-member-entities mock rep)))
+           (p1 (clautolisp.cador::%entity-group-value line 10)))
+      (is (< (abs (- (first p1) 1.0d0)) 1d-6)))
+    ;; flipped about the Y axis (x = 0): (1,0)-(3,2) -> (-1,0)-(-3,2)
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYNF" '(("F" . 1))))
+           (line (first (clautolisp.cador::%block-member-entities mock rep)))
+           (p1 (clautolisp.cador::%entity-group-value line 10))
+           (p2 (clautolisp.cador::%entity-group-value line 11)))
+      (is (< (abs (- (first p1) -1.0d0)) 1d-6))
+      (is (< (abs (- (second p1) 0.0d0)) 1d-6))
+      (is (< (abs (- (first p2) -3.0d0)) 1d-6))
+      (is (< (abs (- (second p2) 2.0d0)) 1d-6)))))
+
 (test command-dynamic-block-vlax-reports-truth
   ;; IsDynamicBlock is true for a dynamic block (base or representation) and false for a
   ;; plain block; EffectiveName of a *U representation is its dynamic parent.

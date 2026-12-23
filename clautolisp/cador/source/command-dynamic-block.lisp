@@ -26,11 +26,17 @@
 ;;;; -- the :rotate action rotates the selected base members about the parameter's
 ;;;;    :location by (V - B) degrees (point groups 10/11/13/14/15 rotated; angle groups
 ;;;;    50/51 gain the rotation).
+;;;;   parameter (:name N :type :flip :base 0 :value 0
+;;;;              :axis-point (AX AY) :axis-direction (DX DY))
+;;;;   action    (:type :flip :parameter N :selection (member-index ...))
+;;;; -- when the flip state (value) differs from its base, the :flip action mirrors the
+;;;;    selected members about the parameter's reflection line (points reflected; angle
+;;;;    groups 50/51 become 2*theta - angle; an ARC also swaps start / end).
 ;;;;
-;;;; Deferred (see the issue): the remaining parameter types (point / polar / flip /
-;;;; lookup / alignment) and actions (stretch / scale / array / flip / lookup), lookup
-;;;; tables, grips that edit parameter values, the DWG AcDbEvalGraph read/write, and the
-;;;; GUI authoring surface (BPARAMETER / BACTION in the block editor).
+;;;; Deferred (see the issue): the remaining parameter types (point / polar / lookup /
+;;;; alignment) and actions (stretch / scale / array / lookup), lookup tables, grips that
+;;;; edit parameter values, the DWG AcDbEvalGraph read/write, and the GUI authoring
+;;;; surface (BPARAMETER / BACTION in the block editor).
 ;;;; Authoring here is the programmatic model API below, exercised by tests; the
 ;;;; user-facing authoring is the (deferred) editor.
 
@@ -90,6 +96,64 @@ rotation, ARC start / end) gain the rotation. Points keep their own arity (a Z s
           (cons (car pair) (coerce (mod (+ (cdr pair) deg) 360.0d0) 'double-float)))
          (t pair)))
      data)))
+
+(defun %dynamic-flipped-p (parameter property-values)
+  "True when a :flip PARAMETER is in its flipped state for PROPERTY-VALUES: its value
+differs from its base flip state (base defaults to 0). PROPERTY-VALUES is an alist
+(name . value)."
+  (let* ((name (getf parameter :name))
+         (base (or (getf parameter :base) 0))
+         (cell (assoc name property-values :test #'string-equal))
+         (value (if cell (cdr cell) (or (getf parameter :value) base))))
+    (not (eql value base))))
+
+(defun %mirror-member-data (data axis-point axis-dir)
+  "DATA (a member's DXF alist) mirrored about the line through the 2D AXIS-POINT along
+AXIS-DIR. Point groups (10/11/13/14/15) are reflected; angle groups (50/51, in degrees)
+become 2*theta - angle (theta the axis angle); an ARC also swaps its reflected start / end
+angles, since a mirror reverses its sweep. Points keep their own arity (a Z stays put)."
+  (let* ((ax (coerce (first axis-point) 'double-float))
+         (ay (coerce (second axis-point) 'double-float))
+         (dx (coerce (first axis-dir) 'double-float))
+         (dy (coerce (second axis-dir) 'double-float)))
+    (if (< (+ (* dx dx) (* dy dy)) 1d-18)
+        data                            ; degenerate axis: no reflection
+        (let* ((theta (atan dy dx))
+               (c (cos (* 2 theta))) (s (sin (* 2 theta)))
+               (two-theta-deg (* 2 theta (/ 180.0d0 pi)))
+               (arc-p (let ((kind (cdr (assoc 0 data :test #'eql))))
+                        (and (stringp kind) (string-equal kind "ARC"))))
+               (out (mapcar
+                     (lambda (pair)
+                       (cond
+                         ((and (consp pair) (member (car pair) '(10 11 13 14 15))
+                               (consp (cdr pair)) (>= (length (cdr pair)) 2)
+                               (every #'realp (cdr pair)))
+                          (destructuring-bind (x y &rest rest) (cdr pair)
+                            (let ((px (- x ax)) (py (- y ay)))
+                              (cons (car pair)
+                                    (list* (coerce (+ ax (* px c) (* py s)) 'double-float)
+                                           (coerce (+ ay (* px s) (- (* py c))) 'double-float)
+                                           rest)))))
+                         ((and (consp pair) (member (car pair) '(50 51)) (realp (cdr pair)))
+                          (cons (car pair)
+                                (coerce (mod (- two-theta-deg (cdr pair)) 360.0d0)
+                                        'double-float)))
+                         (t pair)))
+                     data)))
+          (if arc-p
+              ;; swap the (reflected) start / end angles of the arc
+              (let ((p50 (assoc 50 out :test #'eql))
+                    (p51 (assoc 51 out :test #'eql)))
+                (if (and p50 p51)
+                    (let ((v50 (cdr p50)) (v51 (cdr p51)))
+                      (mapcar (lambda (pair)
+                                (cond ((eql (car pair) 50) (cons 50 v51))
+                                      ((eql (car pair) 51) (cons 51 v50))
+                                      (t pair)))
+                              out))
+                    out))
+              out)))))
 
 (defun %dynamic-visibility-state (parameter property-values)
   "The current visibility state (a string) of a :visibility PARAMETER for PROPERTY-VALUES:
@@ -166,6 +230,18 @@ block name. Returns NIL when NAME is not a dynamic block."
                   (when (and (integerp i) (< -1 i (length members)))
                     (setf (aref members i)
                           (%rotate-member-data (aref members i) angle center))))))))
+        (dolist (action actions)
+          (when (eq (getf action :type) :flip)
+            (let* ((pname (getf action :parameter))
+                   (param (find pname parameters
+                                :key (lambda (p) (getf p :name)) :test #'string-equal)))
+              (when (and param (%dynamic-flipped-p param property-values))
+                (let ((axis-point (or (getf param :axis-point) '(0.0d0 0.0d0)))
+                      (axis-dir (or (getf param :axis-direction) '(1.0d0 0.0d0))))
+                  (dolist (i (getf action :selection))
+                    (when (and (integerp i) (< -1 i (length members)))
+                      (setf (aref members i)
+                            (%mirror-member-data (aref members i) axis-point axis-dir)))))))))
         (let ((header (list (cons 0 "BLOCK") (cons 2 anon)
                             (cons 70 1)   ; bit 0 = anonymous block
                             (cons 10 (list 0.0d0 0.0d0 0.0d0)))))

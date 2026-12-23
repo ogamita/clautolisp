@@ -100,10 +100,26 @@ the selected members, parallel to the :move actions. Test:
 command-dynamic-block-round-trips-a-rotate (a line rotated 90 degrees about the origin).
 No spec change (model-level; the authoring surface is the deferred block editor).
 
+* Progress -- flip parameter + flip action (clautolisp 2.5.235, 2026-12-23)
+
+=command-dynamic-block.lisp= gains a :flip parameter and :flip action:
+
+  parameter (:name N :type :flip :base 0 :value 0 :axis-point (AX AY) :axis-direction (DX DY))
+  action    (:type :flip :parameter N :selection (member-index ...))
+
+=%dynamic-flipped-p= is true when the flip state (value) differs from base, and
+=%mirror-member-data= reflects a member's point groups (10/11/13/14/15) about the
+parameter's reflection line and maps its angle groups (50/51) to 2*theta - angle (an ARC
+also swaps its reflected start / end, since a mirror reverses the sweep).
+=%instantiate-dynamic-block= applies the :flip actions only in the flipped state. Test:
+command-dynamic-block-round-trips-a-flip (a line mirrored about the Y axis; base state
+unchanged). No spec change (model-level; the authoring surface is the deferred block
+editor).
+
 * Remaining (keeps this issue open)
 
-- The remaining parameter types (point / polar / flip / lookup / alignment) and actions
-  (stretch / scale / array / flip / lookup).
+- The remaining parameter types (point / polar / lookup / alignment) and actions
+  (stretch / scale / array / lookup).
 - Lookup tables; grips that edit parameter values.
 - The DWG =AcDbEvalGraph= / =AcDbBlockRepresentation= read and write (today the model
   is in-memory, not persisted to DWG).

@@ -325,6 +325,12 @@ refactors with no user-visible effect do not require an entry.
   aligned / rotated, ordinate and radius / diameter families; arc-length and jogged remain
   deferred (deferred-cadgui-dimension-associativity). Part of Phase 3 (2D parity) of the
   cadgui release-3.0 epic.
+- *Dynamic blocks: flip parameter and flip action* (2.5.235). The dynamic-block model
+  gains a flip parameter and a flip action: in the flipped state, instantiating the block
+  mirrors the action's selected members about the parameter's reflection line (points
+  reflected, TEXT / INSERT / ARC angle groups mapped, an ARC's start / end swapped);
+  the base state leaves them unchanged. Model-level (the authoring surface is the deferred
+  block editor); part of Phase 3 (2D parity) of the cadgui release-3.0 epic.
 - *Dynamic blocks: rotation parameter and rotate action* (2.5.233). The dynamic-block
   model gains a rotation parameter and a rotate action: instantiating the block rotates
   the action's selected members about the parameter's base point by (value - base)
