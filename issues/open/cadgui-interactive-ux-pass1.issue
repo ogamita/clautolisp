@@ -332,3 +332,36 @@ shell item still genuinely open.
 
 Verified on poseidon (Linux): the harness exits 0, the line commits
 (=after-command: 1 entities= / =publish: 1 prims=) and paints on the canvas crop.
+
+* Progress -- status reconciled + entity hover implemented (clautolisp 2.5.252, 2026-12-24)
+
+CORRECTION to the 2.5.251 note above: A2 (keyboard routed to the command line) is
+NOT open -- it was done at 2.5.107 and is present in both canvases
+(=keyPressEvent= forwards non-pick keystrokes to the command =QLineEdit=, bare 'e'
+zoom-extents removed). The earlier note misread an xdotool window-targeting mistake
+(keystrokes went to the wrong X window) as a missing feature. Every item this issue
+tracks is implemented AND covered:
+
+- A1/A2/A3: done (2.5.106/107/108), offscreen-tested.
+- B1 (rubber-band preview), B2 (per-command point semantics): done (2.5.109-113).
+- B3 pick-first + visible grips + grip-drag->CLAL-GRIPEDIT: done (2.5.130 slice 3c,
+  =pickFirstAt= / =gripDragging= in =cadgui-shell.cpp=); the =grip= offscreen
+  self-test is GREEN in =cadgui-selftests.golden=; row G/B3a/B3b passed the live
+  thalassa matrix (2.5.114/116).
+
+The ONE user-facing want that was still unimplemented was B3c's **entity
+hover-highlight** ("moving the mouse over an entity highlights it", distinct from the
+already-done GRIP hover). It is now IMPLEMENTED in =cadgui-shell.cpp= for the MDI
+canvas: =docPrims= / =primAtDev= / =segDistDev= (a point-to-segment pick-box
+hit-test over the display list), wired in the idle branch of =mouseMoveEvent=
+(logs =hover: entity <handle>=), a soft-cyan overdraw in =paintEvent= (skipped when
+the entity is already the entsel selection), and a =leaveEvent= that clears it.
+Compiles clean (CADGUI_USE_LIB relink, exit 0).
+
+NOT YET LIVE-VERIFIED. The cadgui frozen library cannot be rebuilt from current
+source on this machine, so the hover cannot be exercised here --
+[[deferred-cadgui-shell-frozen-lib-rebuild-blocked]] (cffi-20260101 cold-compile +
+warm-cache ASDF PLAN::STAMP). The live-screenshot harness gained gate (c) for hover
+(=run-cadgui-live-screenshot.sh=: move over the drawn line, assert =hover: entity= +
+a hover shot); it is one command away from verifying once a rebuild path works.
+This issue stays OPEN on that single verification; everything else is done.

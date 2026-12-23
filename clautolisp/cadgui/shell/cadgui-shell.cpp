@@ -1931,6 +1931,47 @@ public:
         }
         return -1;
     }
+    // The document's display primitives (world coords), for idle hover hit-testing.
+    std::vector<Prim> docPrims() const {
+        std::vector<Prim> p;
+        if (idx >= 0 && idx < (int)g_mdidocs.size() && g_mdidocs[idx]) {
+            std::lock_guard<std::mutex> lk(g_mdidocs[idx]->mutex);
+            p = g_mdidocs[idx]->prims;
+        }
+        return p;
+    }
+    // Distance from device point P to segment A-B (device px).
+    static double segDistDev(QPointF p, QPointF a, QPointF b) {
+        double vx = b.x()-a.x(), vy = b.y()-a.y();
+        double wx = p.x()-a.x(), wy = p.y()-a.y();
+        double L2 = vx*vx + vy*vy;
+        double t = (L2 > 0) ? (wx*vx + wy*vy)/L2 : 0.0;
+        t = t < 0 ? 0 : (t > 1 ? 1 : t);
+        double cx = a.x() + t*vx, cy = a.y() + t*vy;
+        return std::hypot(p.x()-cx, p.y()-cy);
+    }
+    // Handle of the display primitive nearest device point D within the pick
+    // aperture (point-to-segment distance over the prim's segment chain), or "".
+    // This is the HOVER hit-test (visual only): it names what an idle click would
+    // pick-first, without touching the engine's selection (cadgui-interactive-ux-pass1 B3c).
+    std::string primAtDev(const std::vector<Prim> &prims, QPointF d) const {
+        const double r = 6.0;                        // aperture, device px (as grips)
+        double best = r; std::string hit;
+        for (const Prim &pr : prims) {
+            QVector<QPointF> poly;
+            for (size_t i=0;i+1<pr.pts.size();i+=2) poly.push_back(view.toDev(pr.pts[i],pr.pts[i+1]));
+            if (pr.closed && !poly.isEmpty()) poly.push_back(poly.first());
+            for (int i=0;i+1<poly.size();++i) {
+                double dd = segDistDev(d, poly[i], poly[i+1]);
+                if (dd < best) { best = dd; hit = pr.handle; }
+            }
+            if (poly.size()==1) {                    // a point entity
+                double dd = std::hypot(poly[0].x()-d.x(), poly[0].y()-d.y());
+                if (dd < best) { best = dd; hit = pr.handle; }
+            }
+        }
+        return hit;
+    }
     // Submit a command line to THIS document -- the same path as typing it and
     // pressing Enter (DocWindow's returnPressed -> postDocEvalCommand), so it runs
     // on the document thread and the after-command publish refreshes the view.
@@ -2032,10 +2073,20 @@ protected:
     }
     void mouseMoveEvent(QMouseEvent *e) override {
         cursorDev = e->position();
-        // Idle hover: highlight the grip under the cursor (nothing else active).
-        // While grabbing, cursorDev alone drives the rubber-band (painted below).
-        if (!gripDragging && !selPressed && !panning && !doc_wants_point(idx))
+        // Idle hover: highlight the grip under the cursor, else the ENTITY under it,
+        // so the user sees what a modeless click would grab / pick-first (nothing
+        // else active). While grabbing, cursorDev alone drives the rubber-band.
+        if (!gripDragging && !selPressed && !panning && !doc_wants_point(idx)) {
             hotGrip = gripAtDev(docGrips(), cursorDev);
+            std::string h = (hotGrip < 0) ? primAtDev(docPrims(), cursorDev) : std::string();
+            if (h != hoverHandle) {
+                hoverHandle = h;
+                if (!h.empty())
+                    gui_log("[cadgui] doc " + std::to_string(idx) + " hover: entity " + h);
+            }
+        } else if (!hoverHandle.empty()) {
+            hoverHandle.clear();
+        }
         // Object-snap preview while picking a point (slice 3d): mark the nearest
         // snap candidate under the cursor.
         hasSnap = false;
@@ -2069,6 +2120,9 @@ protected:
             feedSelectGesture();
             selDragging = false; update();
         }
+    }
+    void leaveEvent(QEvent *) override {         // drop the hover highlight off-canvas
+        if (!hoverHandle.empty()) { hoverHandle.clear(); update(); }
     }
     void wheelEvent(QWheelEvent *e) override {
         view.zoomAt(e->position(), (e->angleDelta().y() > 0) ? 1.15 : 1.0/1.15); update();
@@ -2129,6 +2183,25 @@ protected:
             if (pr.closed && !poly.isEmpty()) poly.push_back(poly.first());
             if (poly.size()>=2) g.drawPolyline(poly.constData(), poly.size());
             else if (poly.size()==1) g.drawPoint(poly.first());
+        }
+        // Idle HOVER highlight (B3c): the entity under the cursor, so a modeless
+        // click's pick-first target is visible before it is selected. A soft cyan
+        // overdraw, skipped when that entity is already the (brighter) entsel
+        // selection or a grip drag is in progress.
+        if (!hoverHandle.empty() && !gripDragging) {
+            bool isSel = false;
+            for (const Prim &pr : selected) if (pr.handle == hoverHandle) { isSel = true; break; }
+            if (!isSel) {
+                QPen hv(QColor(120, 220, 255)); hv.setWidthF(2.0);
+                g.setPen(hv);
+                for (const Prim &pr : prims) if (pr.handle == hoverHandle) {
+                    QVector<QPointF> poly;
+                    for (size_t i=0;i+1<pr.pts.size();i+=2) poly.push_back(view.toDev(pr.pts[i],pr.pts[i+1]));
+                    if (pr.closed && !poly.isEmpty()) poly.push_back(poly.first());
+                    if (poly.size()>=2) g.drawPolyline(poly.constData(), poly.size());
+                    else if (poly.size()==1) g.drawPoint(poly.first());
+                }
+            }
         }
         // The entsel selection, overdrawn highlighted (thick dashed white), as the
         // single-document canvas does -- the MDI had no highlight before (B3).
@@ -2221,6 +2294,9 @@ private:
     // CLAL-GRIPEDIT is fed on release).
     int hotGrip = -1;
     bool gripDragging = false;
+    // Display-list handle under the idle cursor -> a soft hover highlight (B3c),
+    // so a modeless click's pick-first target is visible before it is selected.
+    std::string hoverHandle;
     double grabGx = 0.0, grabGy = 0.0;
     // Object-snap state (slice 3d): HASSNAP is true when the cursor is within the
     // aperture of a snap candidate while a point is being picked; SNAPX/SNAPY is

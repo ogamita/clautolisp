@@ -106,8 +106,24 @@ if [ "$painted" != "1" ]; then
   exit 1
 fi
 
-echo "PASS: cadgui live -- Line drawn through the on-screen UI, committed and painted."
+# Gate (c): idle HOVER highlight (cadgui-interactive-ux-pass1 B3c). Move the
+# cursor OVER the drawn line's midpoint (no click) and confirm the shell's idle
+# hover hit-test fired -- it logs "hover: entity <handle>" when the cursor is
+# over a display primitive. A second screenshot captures the cyan hover overdraw.
+# The midpoint of the two canvas clicks above is about (205,280).
+hovshot="$out/cadgui-live-hover.png"
+xdotool mousemove 205 280 ; sleep 1
+xdotool mousemove 206 281 ; sleep 1            # nudge so a move event fires on the line
+import -window root "$hovshot" 2>/dev/null || { xwd -root -silent | convert xwd:- "$hovshot"; }
+if ! grep -q "hover: entity" "$log"; then
+  echo "FAIL: idle hover over the line did not fire the entity hover hit-test (see $log)"
+  grep -E "hover:|click:" "$log" | tail -10
+  exit 1
+fi
+
+echo "PASS: cadgui live -- Line drawn through the on-screen UI, committed and painted;"
+echo "      idle hover over it fired the entity hover highlight (B3c)."
 echo "      shell log: $log"
-echo "      screenshot: $shot  (painted fraction ${frac})"
+echo "      screenshots: $shot (painted fraction ${frac}); $hovshot (hover)"
 [ "$keep" = 1 ] || true
 exit 0

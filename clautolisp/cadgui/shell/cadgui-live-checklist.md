@@ -23,11 +23,19 @@ draw log (`after-command: 1 entities` / `publish: 1 prims`) AND the pixels paint
 on the canvas crop. It is the automated counterpart of **row G's draw+commit** and
 a smoke test that the live compositor/repaint path works at all; exit 0 = the line
 drew and painted. It drives via toolbar + canvas clicks (fixed `--mdi` layout
-coordinates), NOT the keyboard, so it is independent of the still-open command-line
-keyboard-routing item (cadgui-interactive-ux-pass1 A2). The rows below -- the ghost
+coordinates), NOT the keyboard, so it is independent of the command-line
+keyboard-routing (A2, already implemented). A second gate (c) moves the cursor OVER
+the drawn line and asserts the idle **entity hover highlight** fired (`hover: entity`
+in the shell log + a hover screenshot) -- the automated counterpart of B3c's hover.
+
+**Caveat (2026-12-24):** the harness can presently run only against the *prebuilt*
+`cadgui-shell`; the frozen library cannot be rebuilt from current source on this
+machine (see `issues/open/deferred-cadgui-shell-frozen-lib-rebuild-blocked.issue`:
+`cffi-20260101` cold-compile + warm-cache ASDF `PLAN::STAMP`). So gate (c) and any
+other current-source shell change are validated on a host with a working rebuild
+path, not here, until that blocker is fixed. The remaining rows -- the ghost
 rubber-band *following the cursor* mid-read (G.3), grip glyph crispness (N), live
-vertex-drag (O) -- remain for a screen-capable agent/human until each grows its own
-scripted-click + screenshot assertion in that harness.
+vertex-drag (O) -- still want their own scripted-click + screenshot assertions.
 
 ## Build and launch (per platform)
 
