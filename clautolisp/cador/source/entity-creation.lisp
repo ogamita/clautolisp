@@ -64,32 +64,6 @@
             (list 0.0d0 0.0d0 (third point)))
       ename)))
 
-(defun %mtext-lines (text)
-  "The lines of the MTEXT contents TEXT, or :FORMATTED when it has other codes than \\P."
-  (let ((lines '()) (start 0))
-    (loop for at = (position-if (lambda (c) (find c "\\{}")) text :start start)
-          do (cond ((null at)
-                    (push (subseq text start) lines)
-                    (return (nreverse lines)))
-                   ((and (char= #\\ (char text at)) (< (1+ at) (length text))
-                         (char= #\P (char text (1+ at))))
-                    (push (subseq text start at) lines)
-                    (setf start (+ at 2)))
-                   (t (return :formatted))))))
-
-(defun %mtext-extents (text height)
-  "(values WIDTH HEIGHT) of the ink of the MTEXT contents TEXT in the Standard style, or NIL.
-A line is 5/3 of the text height, and goes up to it at least."
-  (let ((lines (%mtext-lines text)))
-    (cond ((eq lines :formatted) nil)
-          ((string= text "") (values 0.0d0 0.0d0))
-          (t (let ((width 0.0d0) (ink 0.0d0))
-               (dolist (line lines)
-                 (multiple-value-bind (x0 y0 x1 y1)
-                     (clautolisp.autolisp-runtime:text-ink-box line height :bricscad t)
-                   (setf width (max width (- x1 x0)) ink (- (max y1 height) y0))))
-               (values width (+ ink (* 5/3 height (1- (length lines))))))))))
-
 (defun %add-mtext (host owner point width text)
   (declare (ignore owner))
   (let* ((text (%string-argument text))
@@ -101,8 +75,8 @@ A line is 5/3 of the text height, and goes up to it at least."
                   (cons 7 (%current-text-style host)))
             ;; the extents: BricsCAD computes them at once, AutoCAD when it draws
             (if (%bricscad-p)
-                (multiple-value-bind (ink-width ink-height) (%mtext-extents text height)
-                  (and ink-width (or (zerop width) (<= ink-width width))
+                (multiple-value-bind (ink-width ink-height) (%mtext-extents text height width)
+                  (and ink-width
                        (list (cons 42 ink-width) (cons 43 ink-height))))
                 (list (cons 42 0.0d0) (cons 43 0.0d0))))))
 

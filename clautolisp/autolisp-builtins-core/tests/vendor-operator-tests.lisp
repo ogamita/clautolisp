@@ -1324,7 +1324,7 @@ it. The stack is scanned conservatively: a few of the sessions may survive."
    "(defun pts (l) (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbdouble (cons 0 (1- (length l)))) l))) "
    "(defun objs (l) (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbobject (cons 0 (1- (length l)))) l))) "
    "(defun blk (d / e r) (setq e (cdr (assoc -2 (tblsearch \"BLOCK\" (cdr (assoc 2 (entget (vlax-vla-object->ename d)))))))) (while e (setq r (cons (cdr (assoc 0 (entget e))) r) e (entnext e))) (reverse r)) "
-   "(foreach v '((\"DIMTXT\" 2.5) (\"DIMASZ\" 2.5) (\"DIMGAP\" 0.625) (\"DIMTAD\" 1) (\"DIMTIH\" 0) (\"DIMEXE\" 1.25) (\"DIMEXO\" 0.625) (\"DIMDEC\" 2) (\"DIMZIN\" 8) (\"MEASUREMENT\" 1)) (setvar (car v) (cadr v))) "))
+   "(foreach v '((\"DIMTXT\" 2.5) (\"DIMASZ\" 2.5) (\"DIMGAP\" 0.625) (\"DIMTAD\" 1) (\"DIMTIH\" 0) (\"DIMTOH\" 0) (\"DIMTOFL\" 1) (\"DIMATFIT\" 3) (\"DIMEXE\" 1.25) (\"DIMEXO\" 0.625) (\"DIMDEC\" 2) (\"DIMZIN\" 8) (\"MEASUREMENT\" 1)) (setvar (car v) (cadr v))) "))
 
 (test simple-entities-are-made-through-activex
   (%with-activex-checks (dialect)
@@ -1373,7 +1373,7 @@ it. The stack is scanned conservatively: a few of the sessions may survive."
   (%with-activex-checks (dialect)
     (flet ((is-made (expected source)
              (is-print expected (concatenate 'string +creation-helpers+ source))))
-      (is-made "(\"AcDbAlignedDimension\" (\"DIMENSION\" \"*D1\" (1.56 5.08 0.0) (0.0 0.0 0.0) (3.0 4.0 0.0) 5.0 33) (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"MTEXT\"))"
+      (is-made "(\"AcDbAlignedDimension\" (\"DIMENSION\" \"*D1\" (1.56 5.08 0.0) (0.0 0.0 0.0) (3.0 4.0 0.0) 5.0 33) (\"LINE\" \"LINE\" \"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"MTEXT\" \"POINT\" \"POINT\" \"POINT\"))"
                "(setq d (vla-adddimaligned ms (vlax-3d-point 0 0 0) (vlax-3d-point 3 4 0) (vlax-3d-point 0 3 0))) (list (vla-get-objectname d) (g '(0 2 10 13 14 42 70) d) (blk d))")
       (is-made "(\"AcDbRotatedDimension\" (\"*D1\" (3.0 6.0 0.0) (0.0 0.0 0.0) (3.0 4.0 0.0) 3.0 0.0 32))"
                "(setq d (vla-adddimrotated ms (vlax-3d-point 0 0 0) (vlax-3d-point 3 4 0) (vlax-3d-point 0 6 0) 0.0)) (list (vla-get-objectname d) (g '(2 10 13 14 42 50 70) d))")
@@ -1447,7 +1447,7 @@ it. The stack is scanned conservatively: a few of the sessions may survive."
                                             (uiop:temporary-directory))))
          (source (format nil "(vla-addline (vla-add (vla-get-blocks doc) (vlax-3d-point 0 0 0) \"AXB\") (vlax-3d-point 0 0 0) (vlax-3d-point 1 0 0)) (setq d (vla-adddimaligned ms (vlax-3d-point 0 0 0) (vlax-3d-point 3 4 0) (vlax-3d-point 0 3 0)) m (vla-addminsertblock ms (vlax-3d-point 1 2 0) \"AXB\" 1.0 2.0 1.0 0.5 2 3 10.0 20.0) p (vla-add3dpoly ms (pts '(0.0 0.0 0.0 4.0 0.0 1.0 4.0 3.0 2.0))) s (vla-addspline ms (pts '(0.0 0.0 0.0 4.0 3.0 0.0 8.0 0.0 0.0)) (vlax-3d-point 1 0 0) (vlax-3d-point 1 0 0)) h (vla-addhatch ms achatchpatterntypepredefined \"SOLID\" :vlax-true)) (vla-appendouterloop h (objs (list (vla-addcircle ms (vlax-3d-point 5 5 0) 2.0)))) (vla-evaluate h) (vla-saveas doc ~S) (setq new (vla-open (vla-get-documents (vlax-get-acad-object)) ~:*~S) names nil) (vlax-for o (vla-get-modelspace new) (setq names (cons (vla-get-objectname o) names))) (vlax-for b (vla-get-blocks new) (if (= (vla-get-name b) \"*D1\") (setq names (cons (vla-get-count b) names)))) (reverse names)" file)))
     (unwind-protect
-         (is (string= "(\"AcDbAlignedDimension\" \"AcDbMInsertBlock\" \"AcDb3dPolyline\" \"AcDbSpline\" \"AcDbHatch\" \"AcDbCircle\" 6)"
+         (is (string= "(\"AcDbAlignedDimension\" \"AcDbMInsertBlock\" \"AcDb3dPolyline\" \"AcDbSpline\" \"AcDbHatch\" \"AcDbCircle\" 11)"
                       (%activex-print :autocad-2022 (concatenate 'string +creation-helpers+ source))))
       (uiop:delete-file-if-exists file))))
 
@@ -1478,7 +1478,7 @@ it. The stack is scanned conservatively: a few of the sessions may survive."
                "(setvar \"MIRRTEXT\" 1) (setq o (vla-addtext ms \"abc\" (vlax-3d-point 1 2 0) 2.0)) (list (g '(10 50 71) (vla-mirror o (vlax-3d-point 0 0 0) (vlax-3d-point 0 1 0))) (g '(10 50 71) (vla-mirror o (vlax-3d-point 0 0 0) (vlax-3d-point 1 0 0))))")
       (is-made "((-1.0 2.0 0.0) (1.0 0.0 0.0) 3)"
                "(setq o (vla-addmtext ms (vlax-3d-point 1 2 0) 10.0 \"abc\")) (g '(10 11 71) (vla-mirror o (vlax-3d-point 0 0 0) (vlax-3d-point 0 1 0)))")
-      (is-made "((\"*D1\" (60.0 12.0 0.0) (0.0 0.0 0.0) (60.0 0.0 0.0) 60.0) (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"MTEXT\") (\"*D2\" (30.0 -6.0 0.0) (0.0 0.0 0.0) (30.0 0.0 0.0) 30.0) (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"MTEXT\"))"
+      (is-made "((\"*D1\" (60.0 12.0 0.0) (0.0 0.0 0.0) (60.0 0.0 0.0) 60.0) (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"MTEXT\" \"POINT\" \"POINT\" \"POINT\") (\"*D2\" (30.0 -6.0 0.0) (0.0 0.0 0.0) (30.0 0.0 0.0) 30.0) (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"MTEXT\" \"POINT\" \"POINT\" \"POINT\"))"
                "(setq o (vla-adddimrotated ms (vlax-3d-point 0 0 0) (vlax-3d-point 30 0 0) (vlax-3d-point 0 6 0) 0.0) c (vla-mirror o (vlax-3d-point 0 0 0) (vlax-3d-point 1 0 0))) (vla-scaleentity o (vlax-3d-point 0 0 0) 2.0) (list (g '(2 10 13 14 42) o) (blk o) (g '(2 10 13 14 42) c) (blk c))")
       (is-made '("((0.0 1.0 1.0) (-2.0 1.0 1.0) (-2.0 0.0 0.0) (0.0 0.0 0.0))"
                  "((0.0 0.0 0.0) (-2.0 0.0 0.0) (-2.0 1.0 1.0) (0.0 1.0 1.0))")
@@ -1917,7 +1917,7 @@ and 75 and its Type, PL a new one.")
 
 (test the-radius-dimension-with-a-jog-is-made
   (%with-fit-checks
-    (is-fit "((\"LARGE_RADIAL_DIMENSION\" 41 100.0 (100.0 0.0 0.0) (50.0 20.0 0.0) (70.0 10.0 0.0) (78.75 1.901 0.0)) \"AcDbRadialDimensionLarge\" (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"MTEXT\") ((70.0 10.0 0.0) 0.785 0 \"\"))"
+    (is-fit "((\"LARGE_RADIAL_DIMENSION\" 41 100.0 (100.0 0.0 0.0) (50.0 20.0 0.0) (70.0 10.0 0.0) (78.75 1.901 0.0)) \"AcDbRadialDimensionLarge\" (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"MTEXT\" \"POINT\" \"POINT\" \"POINT\") ((70.0 10.0 0.0) 0.785 0 \"\"))"
             "(defun rl (c h v j a) (vla-adddimradiallarge ms c h v j a)) (setq o (rl (p 0 0 0) (p 100 0 0) (p 50 20 0) (p 70 10 0) 0.785398)) (list (rd (g '(0 70 42 15 13 14 11) o)) (vla-get-objectname o) (blk o) (rd (list (val (vla-get-joglocation o)) (vla-get-jogangle o) (vla-get-arrowheadtype o) (vla-get-textoverride o))))")
     ;; where the jog is
     (is-fit '("((56.927 45.903 0.0) (70.414 10.0 0.0) (75.0 10.0 0.0))"
@@ -2104,3 +2104,43 @@ of them; PE edits one; VE its vertices, with the flags of a VERTEX; HE its group
               "(setvar \"TEXTSIZE\" 2.5) (defun mk (l) (entget (entmakex l))) (setq a (mk '((0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (100 . \"AcDbPolyline\") (90 . 2) (10 3.0 1.0))) b (mk '((0 . \"MTEXT\") (100 . \"AcDbEntity\") (100 . \"AcDbMText\"))) c (mk '((0 . \"ELLIPSE\") (100 . \"AcDbEntity\") (100 . \"AcDbEllipse\") (10 0.0 0.0 0.0) (11 2.0 0.0 0.0) (40 . 0.5)))) (rd (list (list (k 90 a) (k 70 a) (k 10 a)) (list (k 40 b) (k 1 b)) (list (k 41 c) (k 42 c))))")
     (is-pedit '("(nil nil nil)" "(T T nil)")
               "(mapcar '(lambda (l) (not (null (entmake l)))) '(((0 . \"POINT\")) ((0 . \"3DFACE\") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0) (12 1.0 1.0 0.0)) ((0 . \"LINE\") (10 0.0 0.0 0.0))))")))
+(defparameter +block-helpers+
+  "(foreach v '((\"DIMZIN\" 8) (\"DIMDSEP\" \".\") (\"DIMTIH\" 0) (\"DIMTOH\" 0) (\"DIMTOFL\" 1) (\"DIMATFIT\" 3) (\"DIMTMOVE\" 0) (\"DIMCEN\" 2.5)) (setvar (car v) (cadr v))) (defun gs (e l) (setq e (entget e)) (mapcar '(lambda (k) (rd (cdr (assoc k e)))) l)) (defun tc (s) (apply 'strcat (mapcar '(lambda (c) (if (> c 127) (strcat \"#\" (itoa c)) (chr c))) (vl-string->list s)))) (defun gx (e l) (mapcar '(lambda (x) (if (= (type x) 'STR) (tc x) x)) (gs e l))) (defun bk (d / e r k) (setq e (cdr (assoc -2 (tblsearch \"BLOCK\" (cdr (assoc 2 (entget (vlax-vla-object->ename d)))))))) (while e (setq k (cdr (assoc 0 (entget e))) r (cons (cons k (gx e (cond ((= k \"LINE\") '(10 11)) ((= k \"ARC\") '(40 50 51)) ((= k \"SOLID\") '(12)) ((= k \"MTEXT\") '(10 1 42 43)) (t '(8 10))))) r) e (entnext e))) (reverse r)) "
+  "AutoLISP: metric dimensions, and BK, what is in the block of one: the kinds, and the points of
+each thing, rounded.")
+
+(test the-block-of-a-dimension-is-laid-out
+  ;; probes/sunset/probe-dimension-points.lsp and -2
+  (%with-fit-checks
+    (flet ((is-in (expected source)
+             (is-fit expected (concatenate 'string +block-helpers+ source))))
+      ;; no room for the arrows between the extension lines
+      (is-in '("((\"LINE\" (0.0 0.625 0.0) (0.0 11.25 0.0)) (\"LINE\" (4.0 0.625 0.0) (4.0 11.25 0.0)) (\"LINE\" (-2.5 10.0 0.0) (-5.0 10.0 0.0)) (\"LINE\" (6.5 10.0 0.0) (9.0 10.0 0.0)) (\"LINE\" (0.0 10.0 0.0) (4.0 10.0 0.0)) (\"SOLID\" (0.0 10.0 0.0)) (\"SOLID\" (4.0 10.0 0.0)) (\"MTEXT\" (2.0 11.875 0.0) \"4\" 1.729 2.5) (\"POINT\" \"Defpoints\" (0.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (4.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (4.0 10.0 0.0)))"
+                 "((\"LINE\" (0.0 0.625 0.0) (0.0 11.25 0.0)) (\"LINE\" (4.0 0.625 0.0) (4.0 11.25 0.0)) (\"LINE\" (0.0 10.0 0.0) (4.0 10.0 0.0)) (\"LINE\" (-2.5 10.0 0.0) (-5.0 10.0 0.0)) (\"LINE\" (6.5 10.0 0.0) (9.0 10.0 0.0)) (\"SOLID\" (0.0 10.0 0.0)) (\"SOLID\" (4.0 10.0 0.0)) (\"MTEXT\" (2.0 11.875 0.0) \"4\" 1.729 2.5) (\"POINT\" \"Defpoints\" (0.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (4.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (4.0 10.0 0.0)))")
+             "(bk (vla-adddimaligned ms (p 0 0 0) (p 4 0 0) (p 2 10 0)))")
+      ;; a radius, a diameter
+      (is-in '("(((\"LINE\" (33.608 0.0 0.0) (22.5 0.0 0.0)) (\"MTEXT\" (30.0 1.901 0.0) \"R20\" 5.965 2.553) (\"LINE\" (0.0 0.0 0.0) (20.0 0.0 0.0)) (\"SOLID\" (20.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (20.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (0.0 0.0 0.0))) ((\"LINE\" (10.526 14.034 0.0) (4.5 6.0 0.0)) (\"LINE\" (-4.5 -6.0 0.0) (-6.0 -8.0 0.0)) (\"MTEXT\" (6.686 12.2 0.0) \"#870910\" 6.293 2.693) (\"LINE\" (-3.0 -4.0 0.0) (3.0 4.0 0.0)) (\"SOLID\" (-3.0 -4.0 0.0)) (\"SOLID\" (3.0 4.0 0.0)) (\"POINT\" \"Defpoints\" (3.0 4.0 0.0)) (\"POINT\" \"Defpoints\" (-3.0 -4.0 0.0))))"
+                 "(((\"LINE\" (22.5 0.0 0.0) (33.608 0.0 0.0)) (\"MTEXT\" (30.0 1.901 0.0) \"R20\" 5.965 2.553) (\"LINE\" (0.0 0.0 0.0) (20.0 0.0 0.0)) (\"SOLID\" (20.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (20.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (0.0 0.0 0.0))) ((\"LINE\" (4.5 6.0 0.0) (10.526 14.034 0.0)) (\"LINE\" (-4.5 -6.0 0.0) (-6.0 -8.0 0.0)) (\"MTEXT\" (6.686 12.2 0.0) \"%%c10\" 6.293 2.693) (\"LINE\" (-3.0 -4.0 0.0) (3.0 4.0 0.0)) (\"SOLID\" (-3.0 -4.0 0.0)) (\"SOLID\" (3.0 4.0 0.0)) (\"POINT\" \"Defpoints\" (3.0 4.0 0.0)) (\"POINT\" \"Defpoints\" (-3.0 -4.0 0.0))))")
+             "(list (bk (vla-adddimradial ms (p 0 0 0) (p 20 0 0) 10.0)) (bk (vla-adddimdiametric ms (p 3 4 0) (p -3 -4 0) 3.0)))")
+      ;; angles
+      (is-in '("(((\"ARC\" 28.284 0.088 1.482) (\"SOLID\" (28.284 0.0 0.0)) (\"SOLID\" (0.0 28.284 0.0)) (\"MTEXT\" (21.345 21.345 0.0) \"90#176\" 4.904 2.553) (\"POINT\" \"Defpoints\" (24.495 14.142 0.0)) (\"POINT\" \"Defpoints\" (0.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (0.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (30.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (0.0 30.0 0.0))) ((\"LINE\" (29.375 0.0 0.0) (5.821 0.0 0.0)) (\"LINE\" (0.0 29.375 0.0) (0.0 5.821 0.0)) (\"ARC\" 7.071 5.572 5.928) (\"ARC\" 7.071 1.926 2.282) (\"ARC\" 7.071 0.0 1.571) (\"SOLID\" (7.071 0.0 0.0)) (\"SOLID\" (0.0 7.071 0.0)) (\"MTEXT\" (6.345 6.345 0.0) \"90#176\" 4.904 2.553) (\"POINT\" \"Defpoints\" (0.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (30.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (0.0 30.0 0.0)) (\"POINT\" \"Defpoints\" (6.124 3.536 0.0))))"
+                 "(((\"ARC\" 28.284 0.088 1.482) (\"SOLID\" (28.284 0.0 0.0)) (\"SOLID\" (0.0 28.284 0.0)) (\"MTEXT\" (21.345 21.345 0.0) \"90%%d\" 4.904 2.553) (\"POINT\" \"Defpoints\" (24.495 14.142 0.0)) (\"POINT\" \"Defpoints\" (0.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (0.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (30.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (0.0 30.0 0.0))) ((\"LINE\" (29.375 0.0 0.0) (5.821 0.0 0.0)) (\"LINE\" (0.0 29.375 0.0) (0.0 5.821 0.0)) (\"ARC\" 7.071 5.572 5.928) (\"ARC\" 7.071 1.926 2.282) (\"ARC\" 7.071 0.0 1.571) (\"SOLID\" (7.071 0.0 0.0)) (\"SOLID\" (0.0 7.071 0.0)) (\"MTEXT\" (6.345 6.345 0.0) \"90%%d\" 4.904 2.553) (\"POINT\" \"Defpoints\" (0.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (30.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (0.0 30.0 0.0)) (\"POINT\" \"Defpoints\" (6.124 3.536 0.0))))")
+             "(list (bk (vla-adddimangular ms (p 0 0 0) (p 30 0 0) (p 0 30 0) (p 20 20 0))) (bk (vla-adddim3pointangular ms (p 0 0 0) (p 30 0 0) (p 0 30 0) (p 5 5 0))))")
+      ;; an arc, an ordinate
+      (is-in '("(((\"LINE\" (30.625 0.0 0.0) (36.605 0.0 0.0)) (\"LINE\" (0.0 30.625 0.0) (0.0 36.605 0.0)) (\"ARC\" 35.355 0.071 1.5) (\"SOLID\" (35.355 0.0 0.0)) (\"SOLID\" (0.0 35.355 0.0)) (\"MTEXT\" (26.329 26.329 0.0) \"47.12\" 8.511 2.51) (\"ARC\" 2.008 5.498 2.356) (\"POINT\" \"Defpoints\" (0.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (30.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (0.0 30.0 0.0)) (\"POINT\" \"Defpoints\" (30.619 17.678 0.0))) ((\"LINE\" (5.0 6.625 0.0) (5.0 22.283 0.0)) (\"MTEXT\" (3.104 21.454 0.0) \"5\" 1.658 2.543) (\"POINT\" \"Defpoints\" (5.0 6.0 0.0)) (\"POINT\" \"Defpoints\" (5.0 20.0 0.0)) (\"POINT\" \"Defpoints\" (0.0 0.0 0.0))))"
+                 "(((\"LINE\" (30.625 0.0 0.0) (36.605 0.0 0.0)) (\"LINE\" (0.0 30.625 0.0) (0.0 36.605 0.0)) (\"ARC\" 35.355 0.071 1.5) (\"SOLID\" (35.355 0.0 0.0)) (\"SOLID\" (0.0 35.355 0.0)) (\"MTEXT\" (26.329 26.329 0.0) \"47.12\" 8.511 2.51) (\"ARC\" 2.73 0.024 1.546) (\"POINT\" \"Defpoints\" (0.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (30.0 0.0 0.0)) (\"POINT\" \"Defpoints\" (0.0 30.0 0.0)) (\"POINT\" \"Defpoints\" (30.619 17.678 0.0))) ((\"LINE\" (5.0 6.625 0.0) (5.0 22.283 0.0)) (\"MTEXT\" (3.104 21.454 0.0) \"5\" 1.658 2.543) (\"POINT\" \"Defpoints\" (5.0 6.0 0.0)) (\"POINT\" \"Defpoints\" (5.0 20.0 0.0)) (\"POINT\" \"Defpoints\" (0.0 0.0 0.0))))")
+             "(list (bk (vla-adddimarc ms (p 0 0 0) (p 30 0 0) (p 0 30 0) (p 25 25 0))) (bk (vla-adddimordinate ms (p 5 6 0) (p 5 20 0) :vlax-true)))")
+      ;; the layers: that of the dimension, and Defpoints
+      (is-in "(0 (\"DPL\" \"DPL\" \"DPL\" \"DPL\" \"DPL\" \"DPL\" \"Defpoints\" \"Defpoints\" \"Defpoints\"))"
+             "(vla-add (vla-get-layers doc) \"DPL\") (setq o (vla-adddimaligned ms (p 0 0 0) (p 60 0 0) (p 0 10 0))) (vla-put-layer o \"DPL\") (list (cdr (assoc 70 (tblsearch \"LAYER\" \"DEFPOINTS\"))) (progn (setq e (cdr (assoc -2 (tblsearch \"BLOCK\" (cdr (assoc 2 (en o)))))) r nil) (while e (setq r (cons (cdr (assoc 8 (entget e))) r) e (entnext e))) (reverse r)))")
+      ;; tolerances in their own height, and what an ordinate has not
+      (is-in '("((\"MTEXT\" (30.0 12.131 0.0) \"60{\\\\H1.25;\\\\S+0.1^-0.2;}\" 6.783 3.012) (nil nil nil W))"
+                 "((\"MTEXT\" (30.0 12.131 0.0) \"60{\\\\H1.250000;\\\\S+0.1^-0.2;}\" 6.783 3.012) (NIL NIL NIL W))")
+             "(setq o (vla-adddimaligned ms (p 0 0 0) (p 60 0 0) (p 0 10 0))) (vla-put-toleranceprecision o 1) (vla-put-toleranceheightscale o 0.5) (vla-put-toleranceupperlimit o 0.1) (vla-put-tolerancelowerlimit o 0.2) (vla-put-tolerancedisplay o 2) (list (assoc \"MTEXT\" (bk o)) (ro (vla-adddimordinate ms (p 5 6 0) (p 5 20 0) :vlax-true) '(\"TextInsideAlign\" \"TextOutsideAlign\" \"ForceLineInside\" \"TextInside\")))"))))
+
+(test the-extents-of-an-mtext-are-measured
+  ;; probes/sunset/probe-dimension-points.lsp and -2
+  (%with-fit-checks
+      ;; lines, percent codes, a height, a fraction
+      (is-fit "((6.326 2.042) (4.453 5.366) (7.337 5.366) (3.502 2.154) (6.718 5.176) (4.315 4.719) (0.776 2.0))"
+             "(defun tx (s w) (rd (mapcar '(lambda (k) (cdr (assoc k (entget (entmakex (list '(0 . \"MTEXT\") '(100 . \"AcDbEntity\") '(100 . \"AcDbMText\") '(10 0.0 0.0 0.0) '(40 . 2.0) (cons 41 w) (cons 1 s))))))) '(42 43)))) (mapcar '(lambda (x) (tx (car x) (cadr x))) '((\"R100\" 0.0) (\"one\\\\Ptwo\" 0.0) (\"two words\" 5.0) (\"%%c5\" 0.0) (\"\\\\H2x;big\" 0.0) (\"30\\\\S1^2;\" 0.0) (\" \" 0.0)))")))

@@ -556,8 +556,7 @@ an object a dictionary owns."
     ("ARC"     (210 0.0d0 0.0d0 1.0d0))
     ("ELLIPSE" (210 0.0d0 0.0d0 1.0d0))
     ("SPLINE"  (210 0.0d0 0.0d0 1.0d0) (74 . 0))
-    ;; MTEXT 42 / 43 (the text's measured width / height) depend on the font:
-    ;; not synthesized
+    ;; MTEXT 42 / 43, the width and the height of the text: %MTEXT-EXTENT-GROUPS
     ("MTEXT"   (41 . 0.0d0) (46 . 0.0d0) (71 . 1) (7 . "Standard") (210 0.0d0 0.0d0 1.0d0)
                (11 1.0d0 0.0d0 0.0d0) (50 . 0.0d0) (73 . 1) (44 . 1.0d0))
     ("3DFACE"  (70 . 0))
@@ -700,6 +699,16 @@ the entity's own class keeps its order."
                           (%3d direction))))
     (mod (atan (second v) (first v)) (* 2 pi))))
 
+(defun %mtext-extent-groups (entity)
+  "The groups 42 and 43 of the MTEXT ENTITY, the size of its text, when we know it: only the
+metrics of the Standard style are measured."
+  (let ((data (entity-handle-data entity)))
+    (when (string-equal "Standard" (or (%com-string (%group data 7)) "Standard"))
+      (multiple-value-bind (width height)
+          (%mtext-extents (or (%com-string (%group data 1)) "") (%num (%group data 40 1.0d0))
+                          (%num (%group data 41 0.0d0)))
+        (and width (list (cons 42 width) (cons 43 height)))))))
+
 (defun %vendor-body-order (entity rest)
   "REST (the entget view after the header) laid out as the vendors do for a
 graphical ENTITY: (100 . \"AcDbEntity\"), the common groups, then each
@@ -720,6 +729,9 @@ absent. Non-graphical objects and unknown types are left as they are."
                (direction (and (string= up "MTEXT") (%entity-group-value entity 11)))
                (defaults (if direction
                              (acons 50 (%mtext-angle entity direction) defaults)
+                             defaults))
+               (defaults (if (string= up "MTEXT")
+                             (append (%mtext-extent-groups entity) defaults)
                              defaults))
                (trailing (cdr (assoc up *entget-type-trailing* :test #'string=)))
                (markers (remove-if-not (lambda (pair) (eql 100 (%view-code pair))) rest))
@@ -1035,8 +1047,17 @@ group when absent (the entmod convention)."
         (setf (entity-handle-data entity)
               (append (entity-handle-data entity)
                       (list (cons code value)))))
+    (when (eql code 8)
+      (let ((host (ignore-errors (clautolisp.autolisp-runtime:current-evaluation-host))))
+        (when host (%follow-layer host entity))))
     (%note-entity-modified entity)
     value))
+
+(defun %follow-layer (host entity)
+  "What a dimension shows goes to its layer with it."
+  (when (member (%data-type-string (entity-handle-data entity))
+                '("DIMENSION" "ARC_DIMENSION" "LARGE_RADIAL_DIMENSION") :test #'equalp)
+    (%dimension-on-layer host (entity-handle-data entity))))
 
 (defvar *pending-modified-entities* :immediate
   "While a command runs, the entities it changed (each signalled once when
@@ -2987,6 +3008,7 @@ XData cell if any (see above)."
     (let ((entity (handler-case (clautolisp.drawing:modify-entity drawing handle pure)
                     (clautolisp.drawing:drawing-error () nil))))
       (when entity
+        (%follow-layer host entity)
         ;; BricsCAD says that the extended data changed on every ENTMOD, AutoCAD
         ;; when the list has some.
         (%signal-entity-changed entity :modified

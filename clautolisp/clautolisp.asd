@@ -275,7 +275,9 @@
    ;; The services of Application and Document (activex-emulation-2).
    (:file "cador/source/document-services")
    (:file "cador/source/document-collections")
+   (:file "cador/source/mtext-layout")
    (:file "cador/source/entity-creation")
+   (:file "cador/source/dimension-layout")
    (:file "cador/source/dimension-creation")
    (:file "cador/source/entity-transform")
    (:file "cador/source/entity-methods")
