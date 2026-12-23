@@ -580,7 +580,7 @@ which BricsCAD takes in French too; taken here under every dialect."
 
 (defun %checked-current-property (host name value)
   "VALUE as the current-property variable NAME stores it, or an error when both
-products refuse it: a CLAYER, CELTYPE or TEXTSTYLE the drawing lacks, a CECOLOR
+products refuse it: a CLAYER, CELTYPE, TEXTSTYLE or CMLSTYLE the drawing lacks, a CECOLOR
 that is no colour (catalogue cases 341 and 343, probe-catalogue-gaps-7.lsp).
 ERRNO 22 on AutoCAD, unchanged on BricsCAD."
   (let ((stored
@@ -596,6 +596,8 @@ ERRNO 22 on AutoCAD, unchanged on BricsCAD."
                       (cador-find-table-record host :style value))
                   value))
             ((string-equal name "CECOLOR") (%cecolor-value value))
+            ;; stored under the name of the style
+            ((string-equal name "CMLSTYLE") (nth-value 1 (%mline-style host value)))
             (t value))))
     (or stored
         (not (stringp value))

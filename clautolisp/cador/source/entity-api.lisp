@@ -2052,6 +2052,38 @@ entmade on it (2026-12-22)."
                       filled (nthcdr at data)))
             (append data filled))))))
 
+(defun %with-multiline-style (host data)
+  "The groups DATA of an ENTMAKE: those of an MLINESTYLE with its lines from the highest to the
+lowest, and its name in capitals on AutoCAD; those of an MLINE with its style (2, 340) as the
+product writes it. Other DATA as it is. (probe-multiline-styles*.lsp)"
+  (let ((type (%data-type-string data)) (name (cdr (assoc 2 data))))
+    (cond
+      ((equalp type "MLINESTYLE")
+       (when (and (stringp name) (string/= name (string-upcase name)))
+         (clautolisp.autolisp-runtime:report-vendor-divergence
+          "entity-group" nil "for an MLINESTYLE a name in small letters"
+          "the name is written in capitals" "the name stays as given")
+         (unless (%bricscad-p)
+           (setf data (substitute (cons 2 (string-upcase name)) (assoc 2 data) data :count 1))))
+       (let* ((at (position 49 data :key #'car))
+              (elements '()))
+         (loop for pair in (and at (nthcdr at data))
+               do (if (eql 49 (car pair)) (push (list pair) elements) (push pair (first elements))))
+         (if (null at)
+             data
+             (append (subseq data 0 at)
+                     (mapcan #'reverse
+                             (stable-sort (nreverse elements) #'>
+                                          :key (lambda (element) (cdr (car (last element))))))))))
+      ((and (equalp type "MLINE") (stringp name) (not (%data-has-code-p data 340)))
+       (multiple-value-bind (handle own-name) (funcall '%mline-style host name)
+         (if handle
+             (loop for pair in data
+                   if (eql 2 (car pair)) collect (cons 2 own-name) and collect (cons 340 handle)
+                   else collect pair)
+             data)))
+      (t data))))
+
 (defun %host-add-entity (host data operator-name &optional owner)
   "Shared worker for HOST-ENTMAKE / HOST-ENTMAKEX. Validate + normalise
 DATA against the entity-family registry (clautolisp.drawing), add the
@@ -2085,7 +2117,7 @@ and bricscad additionally warn."
         (return-from %host-add-entity (values nil nil)))
       (emit-entmakex-invalid-insert-warning operator-name (%pure-group-string pure 2)))
     (when (member operator-name '(entmake entmakex))
-      (setf pure (%with-filled-in-groups host pure))
+      (setf pure (%with-multiline-style host (%with-filled-in-groups host pure)))
       (let ((refusal (%group-refusal host pure)))
         (when refusal
           (setf clautolisp.autolisp-runtime:*entmake-failure-reason* refusal)

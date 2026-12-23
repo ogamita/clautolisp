@@ -21,7 +21,7 @@ Left over from [[file:../closed/deferred-activex-entities-and-fits.issue][deferr
   characters =\U+2205= and =\U+00B0= where ours gives one character; =TextString= gives =Ø= for the first.
 - =GetLoopAt= of a hatch: not implemented, an error. AutoCAD 2022 stopped at
   =(vla-getloopat hatch 0 'a)=: do not probe it there. BricsCAD is not measured.
-- =AddMLine= and =MLINE= draw the two lines of the style Standard, whatever =CMLSTYLE= says.
+- =CMLSTYLE= of a new drawing is =STANDARD= on AutoCAD 2022, =Standard= here until it is set.
 - The room under which AutoCAD puts the text of a =LARGE_RADIAL_DIMENSION= outside is a guess
   (=DIMASZ=): measured outside at 0.175, inside at 5.1.
 - The =Offset= of an ellipse or a spline has our own knots, and is refused where it would turn
@@ -42,6 +42,8 @@ Left over from [[file:../closed/deferred-activex-entities-and-fits.issue][deferr
 
 * Done
 
+- 2.6.98: =MLINE= and =AddMLine= draw the lines of the style =CMLSTYLE=; the options Justification,
+  Scale, STyle and Undo of =MLINE= (=results/multiline-styles*=).
 - 2.6.97: the blocks of dimensions have the lines, arcs, arrows, text and points (layer Defpoints)
   of the products; =MTEXT= has its extents (42, 43).
 - 2.6.96: Fit, Spline, Decurve, Join, Reverse and Ltype gen of =PEDIT=.

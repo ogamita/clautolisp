@@ -1616,7 +1616,7 @@ provides that surface through the host backend:
   the dimensions ~AddDimAligned~, ~AddDimRotated~, ~AddDimRadial~, ~AddDimDiametric~,
   ~AddDimOrdinate~, ~AddDimAngular~, ~AddDim3PointAngular~, ~AddDimArc~ and ~AddDimRadialLarge~
   (the radius with a jog), and ~AddMLine~, besides ~AddLine~, ~AddCircle~, ~AddArc~ and ~AddLightWeightPolyline~. A dimension gets its block (~*D1~...) with
-  its lines, arrows and text, drawn with the dimension variables. A hatch is filled in three
+  its lines, arrows, text and points (on the layer ~Defpoints~), drawn with the dimension variables. A hatch is filled in three
   steps: ~AddHatch~, ~AppendOuterLoop~ (and ~AppendInnerLoop~) with an array of objects, then
   ~Evaluate~. AutoCAD refuses a ray without direction, a circle of radius 0, an array of 0 rows,
   a leader of one point and an unknown shape; BricsCAD makes them. A leader without annotation
@@ -1641,7 +1641,10 @@ provides that surface through the host backend:
   makes a 2D polyline without a curve light again (~PLINETYPE~ 1 or 2); BricsCAD leaves it. The
   options Edit vertex, Undo and Multiple are not there.
 - *Multilines.* ~AddMLine~ takes the scale and the justification from ~CMLSCALE~ and ~CMLJUST~ on
-  BricsCAD; on AutoCAD they are 1 and centered. The lines are those of the style ~Standard~.
+  BricsCAD; on AutoCAD they are 1 and centered. The lines are those of the style
+  ~CMLSTYLE~ names, an ~MLINESTYLE~ in the dictionary ~ACAD_MLINESTYLE~, as for the command ~MLINE~.
+  After a change of ~MLineScale~ or ~Justification~ AutoCAD moves the lines only when the
+  ~Coordinates~ change too; BricsCAD moves them at once.
 - *Gradients.* ~(vla-addhatch space 0 "LINEAR" :vlax-false 1)~ makes a gradient; ~GradientName~,
   ~GradientAngle~, ~GradientCentered~, ~GradientColor1~ and ~GradientColor2~ change it, and
   ~HatchObjectType~ turns a hatch into one.
