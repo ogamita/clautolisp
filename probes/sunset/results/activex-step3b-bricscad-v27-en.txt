@@ -1,0 +1,138 @@
+product BricsCAD 27.0 BricsCAD
+(mapcar '(lambda (id / r) (setq r (vl-catch-all-apply 'vlax-create-object (list id))) (if (vl-catch-all-error-p r) (vl-catch-all-error-message r) (type r))) '("WScript.Shell" "wscript.shell" "Scripting.FileSystemObject" "Scripting.Dictionary" "WScript.Network" "Clal.NoSuchServer" "")) => (VLA-OBJECT VLA-OBJECT VLA-OBJECT VLA-OBJECT VLA-OBJECT NIL NIL)
+(setq r (vl-catch-all-apply 'vlax-get-object (list "WScript.Shell"))) (if (vl-catch-all-error-p r) (vl-catch-all-error-message r) r) => nil
+(progn (setq d (vlax-create-object "Scripting.Dictionary")) (= (type d) 'VLA-OBJECT)) => T
+(list (vlax-get-property d 'Count) (vlax-get-property d 'CompareMode)) => (0 (VARIANT 3 0))
+(vlax-invoke-method d 'Add "k" 1) => nil
+(vlax-invoke d 'Add "b" "two") => nil
+(vlax-invoke d 'Add "k" 5) => ERR Automation Error 800a01c9; [IDictionary] Error accessing [ADD] method. ErrIndex=0;
+
+(vlax-get-property d 'Item "k") => (VARIANT 2 1)
+(vlax-invoke d 'Item "k") => ERR Automation Error DISP_E_MEMBERNOTFOUND; [IDictionary] method [ITEM] not found, or read-only, or wrong number of arguments.
+
+(vlax-get d 'Item) => ERR too few / too many arguments at [vlax-get-property]
+(vlax-invoke-method d 'Item "b") => ERR Automation Error DISP_E_MEMBERNOTFOUND; [IDictionary] method [ITEM] not found, or read-only, or wrong number of arguments.
+
+(vlax-get-property d 'Item "none") => (VARIANT 0 NIL)
+(vlax-get-property d 'Count) => 3
+(vlax-invoke-method d 'Exists "k") => :VLAX-TRUE
+(vlax-invoke d 'Exists "zz") => 0
+(vlax-put-property d 'Item "k" 7) => nil
+(vlax-get-property d 'Item "k") => (VARIANT 2 7)
+(vlax-invoke-method d 'Keys) => (VARIANT 8204 (SAFEARRAY 12 (#<variant 8 k> #<variant 8 b> #<variant 8 none>)))
+(vlax-invoke d 'Keys) => ("k" "b" "none")
+(vlax-invoke-method d 'Items) => (VARIANT 8204 (SAFEARRAY 12 (#<variant 2 7> #<variant 8 two> #<variant 0 >)))
+(vlax-invoke d 'Items) => (7 "two" NIL)
+(vlax-put-property d 'Key "b" "c") => nil
+(vlax-invoke d 'Keys) => ("k" "c" "none")
+(vlax-put-property d 'CompareMode 1) => ERR Automation Error 800a0005; [IDictionary] Error accessing [COMPAREMODE] property. ErrIndex=0;
+
+(vlax-invoke d 'Remove "none") => nil
+(vlax-invoke-method d 'Remove "c") => nil
+(vlax-invoke d 'Add 2.5 '(1 2 3)) => nil
+(vlax-invoke d 'Item 2.5) => ERR Automation Error DISP_E_MEMBERNOTFOUND; [IDictionary] method [ITEM] not found, or read-only, or wrong number of arguments.
+
+(vlax-invoke-method d 'Add nil 1) => nil
+(vlax-invoke-method d 'Add "o" (vlax-create-object "Scripting.Dictionary")) => nil
+(vlax-get-property d 'Item "o") => (VARIANT 9 (OBJECT "?" "?"))
+(progn (setq l nil) (vlax-for x d (setq l (cons (ax-val x) l))) l) => nil
+(vlax-map-collection d '(lambda (x) x)) => (OBJECT "?" "?")
+(vlax-invoke-method d 'RemoveAll) => nil
+(progn (vlax-put-property d 'CompareMode 1) (vlax-invoke d 'Add "Ab" 1) (list (vlax-get d 'CompareMode) (vlax-invoke d 'Exists "aB"))) => (1 -1)
+(vlax-method-applicable-p d 'Exists) => T
+(vlax-property-available-p d 'Count) => T
+(vlax-property-available-p d 'Count T) => nil
+(vlax-property-available-p d 'Item T) => T
+(vlax-get-property d 'Nope) => ERR Automation Error. Property [NOPE] not available
+(vlax-invoke-method d 'Nope) => ERR Automation Error. Method [NOPE] not available
+(vlax-invoke-method d 'Add "x") => ERR too few / too many arguments at [vlax-invoke-method]
+(progn (setq w (vlax-create-object "WScript.Shell")) (= (type w) 'VLA-OBJECT)) => T
+(vlax-invoke w 'ExpandEnvironmentStrings "%OS%-%NOSUCHVAR%") => "Windows_NT-%NOSUCHVAR%"
+(vlax-invoke-method w 'ExpandEnvironmentStrings "%OS%") => "Windows_NT"
+(type (vlax-get-property w 'CurrentDirectory)) => STR
+(progn (setq cd (vlax-get w 'CurrentDirectory)) (vlax-put-property w 'CurrentDirectory "C:\\Windows")) => nil
+(vlax-get w 'CurrentDirectory) => "C:\\Windows"
+(progn (vlax-put-property w 'CurrentDirectory cd) (= cd (vlax-get w 'CurrentDirectory))) => T
+(vlax-put-property w 'CurrentDirectory "C:\\NoSuchDir9") => ERR Automation Error 80070002; [IWshShell3] Error accessing [CURRENTDIRECTORY] property. ErrIndex=0;
+
+(progn (setq e (vlax-get-property w 'Environment "Process")) (type e)) => VLA-OBJECT
+(vlax-get-property w 'Environment) => (OBJECT "?" "?")
+(vlax-invoke w 'Environment "Process") => ERR Automation Error DISP_E_MEMBERNOTFOUND; [IWshShell3] method [ENVIRONMENT] not found, or read-only, or wrong number of arguments.
+
+(vlax-get-property e 'Item "OS") => "Windows_NT"
+(vlax-put-property e 'Item "CLALVAR" "abc") => nil
+(list (vlax-get-property e 'Item "CLALVAR") (getenv "CLALVAR") (vlax-invoke w 'ExpandEnvironmentStrings "%CLALVAR%")) => ("abc" "abc" "abc")
+(vlax-invoke-method e 'Remove "CLALVAR") => nil
+(vlax-get-property e 'Item "CLALVAR") => ""
+(type (vlax-get-property e 'Count)) => ERR Automation Error DISP_E_MEMBERNOTFOUND; [IWshEnvironment] property [COUNT] not found, or read-only, or wrong number of arguments.
+
+(vlax-get-property e 'Length) => 51
+(progn (setq sf (vlax-get-property w 'SpecialFolders)) (type sf)) => VLA-OBJECT
+(type (vlax-get-property w 'SpecialFolders "Desktop")) => ERR Automation Error DISP_E_MEMBERNOTFOUND; [IWshShell3] property [SPECIALFOLDERS] not found, or read-only, or wrong number of arguments.
+
+(vl-filename-base (vlax-get-property sf 'Item "Fonts")) => ERR Automation Error DISP_E_MEMBERNOTFOUND; [IWshCollection] property [ITEM] not found, or read-only, or wrong number of arguments.
+
+(vlax-get-property sf 'Item "NoSuch") => ERR Automation Error DISP_E_MEMBERNOTFOUND; [IWshCollection] property [ITEM] not found, or read-only, or wrong number of arguments.
+
+(vlax-get-property sf 'Count) => ERR Automation Error DISP_E_MEMBERNOTFOUND; [IWshCollection] property [COUNT] not found, or read-only, or wrong number of arguments.
+
+(vlax-invoke w 'RegRead "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SystemRoot") => "C:\\WINDOWS"
+(vlax-invoke w 'RegRead "HKCU\\Software\\NoSuchKey9\\") => ERR Automation Error 80070002; [IWshShell3] Error accessing [REGREAD] method. ErrIndex=0;
+Invalid root in registry key 'HKCU\Software\NoSuchKey9\'.
+(vlax-invoke w 'RegRead "HKCU\\Control Panel\\Desktop\\UserPreferencesMask") => (158 62 7 128 18 0 0 0)
+(vlax-invoke-method w 'Run "cmd /c exit 3" 0 :vlax-true) => 3
+(vlax-invoke w 'Run "cmd /c exit 3" 0 -1) => 3
+(vlax-invoke w 'Run "cmd /c exit 3" 0) => 0
+(vlax-invoke w 'Run "nosuchprogram9.exe" 0 -1) => ERR Automation Error 80070002; [IWshShell3] Error accessing [RUN] method. ErrIndex=0;
+
+(progn (setq x (vlax-invoke w 'Exec "cmd /c echo hello&exit 4")) (setq o (vlax-get x 'StdOut)) (setq r (vlax-invoke o 'ReadAll)) (list r (vlax-get x 'Status) (vlax-get x 'ExitCode) (vlax-get o 'AtEndOfStream))) => ("hello\r\n" 1 4 -1)
+(progn (setq f (vlax-create-object "Scripting.FileSystemObject")) (= (type f) 'VLA-OBJECT)) => T
+(progn (setq td (strcat (vl-filename-directory okw-result-file) "\\fso9")) (vlax-invoke f 'FolderExists td)) => 0
+(mapcar '(lambda (s) (list (vlax-invoke f 'GetFileName s) (vlax-invoke f 'GetBaseName s) (vlax-invoke f 'GetExtensionName s) (vlax-invoke f 'GetParentFolderName s) (vlax-invoke f 'GetDriveName s))) '("C:\\a\\b.tar.gz" "C:\\a\\" "b" "" "C:\\" "c/d/e.txt" "\\\\srv\\sh\\x")) => (("b.tar.gz" "b.tar" "gz" "C:\\a" "C:") ("a" "a" "" "C:\\" "C:") ("b" "b" "" "" "") ("" "" "" "" "") ("" "" "" "" "C:") ("e.txt" "e" "txt" "c/d" "") ("x" "x" "" "\\\\srv\\sh" "\\\\srv\\sh"))
+(list (vlax-invoke f 'BuildPath "C:\\a" "b") (vlax-invoke f 'BuildPath "C:\\a\\" "b") (vlax-invoke f 'BuildPath "C:\\a" "\\b") (vlax-invoke f 'BuildPath "" "b") (vlax-invoke f 'GetAbsolutePathName "C:\\a\\..\\b\\.\\c")) => ("C:\\a\\b" "C:\\a\\b" "C:\\a\\b" "b" "C:\\b\\c")
+(list (vlax-invoke f 'FileExists "C:\\Windows\\win.ini") (vlax-invoke f 'FileExists "C:\\Windows") (vlax-invoke f 'FolderExists "C:\\Windows") (vlax-invoke f 'DriveExists "C:") (vlax-invoke f 'DriveExists "1")) => (-1 0 -1 -1 0)
+(progn (setq r (vlax-invoke f 'GetTempName)) (list (strlen r) (substr r 1 3) (vl-filename-extension r))) => (12 "rad" ".tmp")
+(vl-filename-base (vlax-get (vlax-invoke f 'GetSpecialFolder 0) 'Path)) => "Windows"
+(vlax-invoke-method f 'CreateFolder td) => (OBJECT "?" "fso9")
+(vlax-invoke f 'CreateFolder td) => ERR Automation Error 800a003a; [IFileSystem3] Error accessing [CREATEFOLDER] method. ErrIndex=0;
+
+(progn (setq p (strcat td "\\a.txt") s (vlax-invoke f 'CreateTextFile p -1)) (vlax-invoke s 'Write "one") (vlax-invoke s 'WriteLine " two") (vlax-invoke s 'WriteBlankLines 1) (vlax-invoke s 'WriteLine "three") (setq r (list (vlax-get s 'Line) (vlax-get s 'Column))) (vlax-invoke s 'Close) r) => (4 1)
+(vlax-invoke f 'CreateTextFile p 0) => ERR Automation Error 800a003a; [IFileSystem3] Error accessing [CREATETEXTFILE] method. ErrIndex=0;
+
+(progn (setq s (vlax-invoke f 'OpenTextFile p 1) r nil) (while (= 0 (vlax-get s 'AtEndOfStream)) (setq r (cons (vlax-invoke s 'ReadLine) r))) (setq r (list r (vlax-get s 'Line) (vlax-get s 'AtEndOfStream) (vl-catch-all-error-message (vl-catch-all-apply 'vlax-invoke (list s 'ReadLine))))) (vlax-invoke s 'Close) r) => (("three" "" "one two") 4 -1 "Automation Error 800a003e; [ITextStream] Error accessing [READLINE] method. ErrIndex=0;\n")
+(progn (setq s (vlax-invoke f 'OpenTextFile p 1)) (setq r (list (vlax-invoke s 'Read 2) (vlax-get s 'Column) (vlax-invoke s 'Skip 1) (vlax-get s 'AtEndOfLine) (vlax-invoke s 'SkipLine) (vlax-invoke s 'ReadAll) (vl-catch-all-error-message (vl-catch-all-apply 'vlax-invoke (list s 'Write "x"))))) (vlax-invoke s 'Close) r) => ("on" 3 NIL 0 NIL "\r\nthree\r\n" "Automation Error 800a0036; [ITextStream] Error accessing [WRITE] method. ErrIndex=0;\n")
+(progn (setq s (vlax-invoke f 'OpenTextFile p 8)) (vlax-invoke s 'Write "é") (vlax-invoke s 'Close) (vlax-get (vlax-invoke f 'GetFile p) 'Size)) => 19
+(vlax-invoke f 'OpenTextFile (strcat td "\\none.txt") 1) => ERR Automation Error 800a0035; [IFileSystem3] Error accessing [OPENTEXTFILE] method. ErrIndex=0;
+
+(progn (setq s (vlax-invoke f 'OpenTextFile (strcat td "\\new.txt") 2 -1)) (vlax-invoke s 'Close) (vlax-invoke f 'FileExists (strcat td "\\new.txt"))) => -1
+(progn (setq s (vlax-invoke f 'CreateTextFile (strcat td "\\u.txt") -1 -1)) (vlax-invoke s 'Write "ab") (vlax-invoke s 'Close) (setq s (vlax-invoke f 'OpenTextFile (strcat td "\\u.txt") 1 0 -1) r (vlax-invoke s 'ReadAll)) (vlax-invoke s 'Close) (list r (vlax-get (vlax-invoke f 'GetFile (strcat td "\\u.txt")) 'Size))) => ("ab" 6)
+(progn (setq g (vlax-invoke f 'GetFile p)) (list (vlax-get g 'Name) (= (vlax-get g 'Path) p) (vlax-get g 'Type) (vlax-get g 'Attributes) (vlax-get g 'ShortName) (vlax-get (vlax-get g 'ParentFolder) 'Name) (vlax-get (vlax-get g 'Drive) 'DriveLetter))) => ("a.txt" T "Text Document" 32 "a.txt" "fso9" "C")
+(ax-val (type (vlax-get g 'DateLastModified))) => REAL
+(vlax-variant-type (vlax-get-property g 'DateLastModified)) => ERR bad argument type <46379.8494907407> ; expected VARIANT at [vlax-variant-type]
+(progn (vlax-put g 'Name "b.txt") (list (vlax-get g 'Name) (vlax-invoke f 'FileExists p))) => ("b.txt" 0)
+(vlax-invoke-method g 'Copy (strcat td "\\c.txt")) => nil
+(vlax-invoke f 'CopyFile (strcat td "\\c.txt") (strcat td "\\d.txt") 0) => nil
+(vlax-invoke f 'CopyFile (strcat td "\\c.txt") (strcat td "\\d.txt") 0) => ERR Automation Error 800a003a; [IFileSystem3] Error accessing [COPYFILE] method. ErrIndex=0;
+
+(vlax-invoke f 'MoveFile (strcat td "\\d.txt") (strcat td "\\e.txt")) => nil
+(vlax-invoke f 'CopyFile (strcat td "\\none*.txt") td) => ERR Automation Error 800a0035; [IFileSystem3] Error accessing [COPYFILE] method. ErrIndex=0;
+
+(progn (setq h (vlax-invoke f 'GetFolder td) l nil) (vlax-for x (vlax-get h 'Files) (setq l (cons (vlax-get x 'Name) l))) (list (vlax-get h 'Name) (vlax-get h 'IsRootFolder) (vlax-get h 'Size) (vlax-get (vlax-get h 'Files) 'Count) (vlax-get (vlax-get h 'SubFolders) 'Count) l)) => ("fso9" 0 63 5 0 ("u.txt" "new.txt" "e.txt" "c.txt" "b.txt"))
+(vlax-get (vlax-get-property (vlax-get h 'Files) 'Item "b.txt") 'Name) => "b.txt"
+(vlax-get-property (vlax-get h 'Files) 'Item 0) => ERR Automation Error E_INVALIDARG; [IFileCollection] invalid argument for [ITEM] property.
+
+(vlax-get (vlax-invoke (vlax-get h 'SubFolders) 'Add "sub") 'Name) => "sub"
+(vlax-invoke f 'DeleteFile (strcat td "\\none.txt")) => ERR Automation Error 800a0035; [IFileSystem3] Error accessing [DELETEFILE] method. ErrIndex=0;
+
+(vlax-invoke f 'GetFile (strcat td "\\none.txt")) => ERR Automation Error 800a0035; [IFileSystem3] Error accessing [GETFILE] method. ErrIndex=0;
+
+(vlax-invoke f 'GetFolder (strcat td "\\none")) => ERR Automation Error 800a004c; [IFileSystem3] Error accessing [GETFOLDER] method. ErrIndex=0;
+
+(vlax-invoke f 'DeleteFile (strcat td "\\*.txt")) => nil
+(vlax-invoke f 'DeleteFolder td) => nil
+(vlax-invoke f 'FolderExists td) => 0
+(progn (setq v (vlax-invoke f 'GetDrive "C:")) (list (vlax-get v 'DriveLetter) (vlax-get v 'Path) (vlax-get v 'DriveType) (vlax-get v 'IsReady) (vlax-get v 'FileSystem) (type (vlax-get v 'FreeSpace)) (vlax-get (vlax-get v 'RootFolder) 'Path))) => ("C" "C:" 2 -1 "NTFS" REAL "C:\\")
+(list (vlax-method-applicable-p f 'GetFile) (vlax-property-available-p f 'Drives) (type (vlax-get (vlax-get f 'Drives) 'Count))) => (T T INT)
+(vlax-ename->vla-object nil) => ERR bad argument type <NIL> ; expected ENTITYNAME at [vlax-ename->vla-object]
+(list (vlax-release-object f) (vlax-object-released-p f)) => (0 T)
+done

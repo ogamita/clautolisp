@@ -4033,10 +4033,14 @@ location (SECURELOAD=2). Add its folder to TRUSTEDPATHS to trust it."
         (if (present-file new-path)
             nil
             (progn
-              (rename-file old-path new-path)
+              (%rename-file-as old-path new-path)
               (autolisp-true)))
       (file-error ()
         nil))))
+
+(defun %rename-file-as (old new)
+  "Rename the file OLD to NEW, which gets no type from OLD when it has none."
+  (rename-file old (if (pathname-type new) new (make-pathname :type :unspecific :defaults new))))
 
 (defun builtin-vl-file-size (filename)
   (let* ((value (autolisp-string-value
@@ -5107,6 +5111,7 @@ element (or the dotted tail) of a list being printed; STREAM-P: PRIN1 / PRINC
            ;; the CADs' spelling, whatever the value: #<variant 8 abc>
            (format nil "#<variant ~D ~A>" (builtin-vlax-variant-type object)
                    (cond ((eq :array (car pair)) "...")
+                         ((eq :empty (car pair)) "")
                          ((stringp (cdr pair)) (cdr pair))
                          (t (autolisp-value->string (cdr pair) t t))))
            (format nil "#<VARIANT>"))))
@@ -10145,11 +10150,32 @@ for call-compatibility and are inert in a terminal."
     (autolisp-string (autolisp-string-value object))
     (string object)))
 
+(defstruct com-server-object
+  "An object of the servers of com-servers.lisp, the value of its VLA-object: CLASS says what it
+is, DATA what it holds."
+  class data (released-p nil))
+
+(defvar *com-server-host*)
+
+(defun %com-server-vla-p (vla)
+  (and (typep vla 'autolisp-vla-object)
+       (typep (autolisp-vla-object-value vla) 'com-server-object)))
+
+(defun %vla-host (vla)
+  "The host that answers for the object VLA: the CAD's, or that of com-servers.lisp."
+  (if (%com-server-vla-p vla) *com-server-host* (current-evaluation-host)))
+
 (defun builtin-vlax-create-object (progid)
-  (host-vlax-create-object (current-evaluation-host)
-                           (ensure-vlax-string
-                            (require-string progid "VLAX-CREATE-OBJECT")
-                            "VLAX-CREATE-OBJECT")))
+  "(vlax-create-object prog-id): nil when there is no such server, as measured on AutoCAD 2022
+and BricsCAD V25 / V27 on Windows and V26 on macOS (probe-activex-step3a.lsp and -step3b.lsp)."
+  (let ((name (require-string progid "VLAX-CREATE-OBJECT")))
+    (or (make-com-server (autolisp-string-value name))
+        (handler-case (host-vlax-create-object (current-evaluation-host)
+                                               (ensure-vlax-string name "VLAX-CREATE-OBJECT"))
+          (autolisp-runtime-error (condition)
+            (if (eq :unknown-progid (autolisp-runtime-error-code condition))
+                nil
+                (error condition)))))))
 
 (defun builtin-vlax-get-object (progid)
   (host-vlax-get-object (current-evaluation-host)
@@ -10162,13 +10188,13 @@ for call-compatibility and are inert in a terminal."
       (builtin-vlax-create-object progid)))
 
 (defun builtin-vlax-release-object (vla)
-  (host-vlax-release-object (current-evaluation-host) vla))
+  (host-vlax-release-object (%vla-host vla) vla))
 
 (defun builtin-vlax-object-released-p (vla)
   (cond
     ((typep vla 'autolisp-vla-object)
      (handler-case
-         (progn (host-vlax-property-available-p (current-evaluation-host) vla "Name")
+         (progn (host-vlax-property-available-p (%vla-host vla) vla "Name")
                 nil)
        (autolisp-runtime-error (condition)
          (case (autolisp-runtime-error-code condition)
@@ -10197,6 +10223,9 @@ property, the value.")
 (defun builtin-vlax-get-property (vla name &optional (index nil index-p))
   "(vlax-get-property obj property [index]): only Coordinate has an index."
   (let ((name (%com-member-name name)))
+    (when (%com-server-vla-p vla)
+      (return-from builtin-vlax-get-property
+        (if index-p (com-server-get vla name index) (com-server-get vla name))))
     (unless (eq (and index-p t) (and (%indexed-com-property-p name) t))
       (%refuse-com-arguments name))
     (if index-p
@@ -10207,6 +10236,9 @@ property, the value.")
   "(vlax-put-property obj property [index] value), and VLA-PUT-<property>: nil, on
 AutoCAD 2022 and BricsCAD V25 / V27 (probe-activex-step1.lsp)."
   (let ((name (%com-member-name name)))
+    (when (%com-server-vla-p vla)
+      (return-from builtin-vlax-put-property
+        (com-server-put vla name (if index-p (list value indexed) (list value)))))
     (unless (eq (and index-p t) (and (%indexed-com-property-p name) t))
       (%refuse-com-arguments name))
     (if index-p
@@ -10253,7 +10285,7 @@ list of their values; the method returns nil.")
         ;; host hands the plain ((minx miny minz) (maxx maxy maxz)) box
         ;; up; the assignment happens here, where the evaluator's
         ;; symbols live.
-        (let ((box (host-vlax-invoke-method (current-evaluation-host) vla
+        (let ((box (host-vlax-invoke-method (%vla-host vla) vla
                                             method-name '())))
           (when (consp box)
             (clautolisp.autolisp-runtime:set-autolisp-symbol-value
@@ -10262,7 +10294,7 @@ list of their values; the method returns nil.")
              (second args) (%doubles->safearray (second box))))
           nil)
         (multiple-value-bind (inputs outputs) (%split-output-arguments method-name args)
-          (let ((result (host-vlax-invoke-method (current-evaluation-host) vla
+          (let ((result (host-vlax-invoke-method (%vla-host vla) vla
                                                  method-name inputs)))
             (cond (outputs
                    (mapc #'clautolisp.autolisp-runtime:set-autolisp-symbol-value outputs result)
@@ -10276,7 +10308,8 @@ every other value passes through."
   (cond
     ((typep value 'autolisp-variant)
      (let ((inner (autolisp-variant-value value)))
-       (%plain-com-value (if (and (consp inner) (eq (car inner) :array))
+       ;; a VARIANT is (KIND . VALUE), or the value alone
+       (%plain-com-value (if (and (consp inner) (keywordp (car inner)))
                              (cdr inner)
                              inner))))
     ((typep value 'autolisp-safearray)
@@ -10352,7 +10385,7 @@ objects that expose methods have type info; entity wrappers and bare
 records do not. SPEC-UNCERTAIN: the precise per-object answer (e.g.
 AcadDocument) is a vendor detail we approximate by method presence."
   (multiple-value-bind (props methods)
-      (host-vlax-describe-object (current-evaluation-host) vla)
+      (host-vlax-describe-object (%vla-host vla) vla)
     (declare (ignore props))
     (if methods (autolisp-true) nil)))
 
@@ -10430,7 +10463,7 @@ probe-activex-step1.lsp)."
   "Print an object's properties (and, when DETAIL is non-nil, its
 methods) to standard output; returns T (spec 69945)."
   (multiple-value-bind (props methods)
-      (host-vlax-describe-object (current-evaluation-host) vla)
+      (host-vlax-describe-object (%vla-host vla) vla)
     (let ((out *standard-output*))
       (format out "; Object properties:~%")
       (dolist (p props)
@@ -10536,7 +10569,7 @@ BricsCAD); always returns nil."
 (spec 71711); side-effecting traversal. Returns the COLLECTION, as AutoCAD
 2022 and BricsCAD V25.2 do (measured 2026-12-18; it returned nil)."
   (let ((fn (resolve-autolisp-function-designator function-designator)))
-    (dolist (item (host-vlax-collection-items (current-evaluation-host) collection))
+    (dolist (item (host-vlax-collection-items (%vla-host collection) collection))
       (call-autolisp-function fn item))
     collection))
 
@@ -10872,16 +10905,16 @@ and, with CHECK-MODIFY, when it can be set."
                 ((typep name 'autolisp-string) (autolisp-string-value name))
                 ((typep name 'autolisp-symbol) (autolisp-symbol-name name))
                 (t name))))
-    (if (and (host-vlax-property-available-p (current-evaluation-host) vla name)
+    (if (and (host-vlax-property-available-p (%vla-host vla) vla name)
              (not (and check-modify
                        (or (member name *read-only-com-properties* :test #'equalp)
-                           (host-vlax-property-read-only-p (current-evaluation-host) vla name)))))
+                           (host-vlax-property-read-only-p (%vla-host vla) vla name)))))
         (autolisp-true)
         nil)))
 
 (defun builtin-vlax-method-applicable-p (vla name)
   (if (host-vlax-method-applicable-p
-       (current-evaluation-host) vla
+       (%vla-host vla) vla
        (cond
          ((typep name 'autolisp-string) (autolisp-string-value name))
          ((typep name 'autolisp-symbol) (autolisp-symbol-name name))
@@ -13622,8 +13655,8 @@ into the argv list uiop:run-program wants."
 ActiveX COLLECTION; nil for an empty one, and for anything else (BricsCAD V25 /
 V27, probe-activex-step1.lsp)."
   (and (typep collection 'autolisp-vla-object)
-       (host-vlax-property-available-p (current-evaluation-host) collection "Count")
-       (host-vlax-collection-items (current-evaluation-host) collection)))
+       (host-vlax-property-available-p (%vla-host collection) collection "Count")
+       (host-vlax-collection-items (%vla-host collection) collection)))
 
 ;;; STUB: VLE-COMPILE-SHAPE — SHX shape compile; out of scope.
 (defun builtin-vle-compile-shape (&rest _) (declare (ignore _)) nil)
@@ -16190,7 +16223,7 @@ variable convention below."
   ;; COM protocol directly.
   (setf clautolisp.autolisp-runtime:*vlax-collection-items-hook*
         (lambda (collection)
-          (host-vlax-collection-items (current-evaluation-host) collection)))
+          (host-vlax-collection-items (%vla-host collection) collection)))
   ;; Point-valued COM properties (InsertionPoint, …) cross the
   ;; host/builtins boundary through these hooks: the host hands a plain
   ;; doubles list up, the builtins layer (which owns the safearray

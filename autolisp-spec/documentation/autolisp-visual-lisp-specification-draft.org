@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.14
+#+VERSION: 0.14.15
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -74590,20 +74590,21 @@ For example, `AutoCAD.AcCmColor.25`.
 Creates a new instance of an application automation object.
 
 *** Return Values
-Returns a VLA-object on success.
+Returns a VLA-object on success, and `nil` when there is no such automation class.
 
 *** Exceptional Situations
-Signals an AutoLISP-visible error if automation support is unavailable or object creation fails.
+Signals an AutoLISP-visible error if automation support is unavailable. An unknown or empty `prog-id` is no error: the value is `nil`.
 
 *** Notes
 - Autodesk documents this as available only in AutoCAD for Windows, not in AutoCAD LT for Windows, nor on macOS or Web.
 - This differs from `vlax-get-object`, which retrieves an already-running object.
+- Measured on 2026-12-23: AutoCAD 2022 and BricsCAD V25 / V27 on Windows return `nil` for an unknown class and for the empty string; the case of `prog-id` does not matter. BricsCAD V26 on macOS returns `nil` for `WScript.Shell`, `Scripting.FileSystemObject` and `Scripting.Dictionary` as well.
 - If the target application registers itself as a single-instance object, repeated calls may still yield only one instance.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- BricsCAD V25 and V27 on Windows: measured, as AutoCAD 2022. V26 on macOS: the function is there.
+- Status: AutoCAD documented; both measured.
 
 *** Source Notes
 - [vlax-create-object (AutoLISP/ActiveX)](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-LT-AutoLISP-Reference/files/GUID-D5A6811A-F110-49DD-AF83-1F64773D7DC1.htm)

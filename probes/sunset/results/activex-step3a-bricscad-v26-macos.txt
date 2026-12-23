@@ -1,0 +1,10 @@
+product BricsCAD 26.0 BricsCAD Mac OS X Version 26.5 (x86_64)
+? WScript.Shell
+WScript.Shell => nil nil
+? Scripting.FileSystemObject
+Scripting.FileSystemObject => nil nil
+? Scripting.Dictionary
+Scripting.Dictionary => nil nil
+? Clal.NoSuchServer
+Clal.NoSuchServer => nil nil
+done

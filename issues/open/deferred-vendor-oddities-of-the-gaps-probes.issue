@@ -24,3 +24,4 @@ most look like bugs of the product.
 | (setvar "CECOLOR" "red") | a French AutoCAD refuses it | 1, as an English one |
 | (command "_LINE" "pas-un-point" "") in a command run by a script | AutoCAD calls *error* with "Fonction annulee" and drops the script; nil under vl-catch-all-apply | nil |
 | CMDACTIVE after -LAYER Set of a missing layer | BricsCAD V25: 4 | 0 |
+| (strlen (read "\"\\U+00E9\"")) in a file it loads | AutoCAD keeps the 7 characters \U+00E9; BricsCAD V27 has made an e-acute of it before READ (seen in probe-activex-step3b.lsp, from the sizes of a file) | 6 on AutoCAD, the backslash is dropped |
