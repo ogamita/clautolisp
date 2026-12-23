@@ -261,6 +261,7 @@ case-insensitively."
 the drawing for a live collection, the stored list for a static one."
   (let ((kind (cador-com-object-collection-kind object)))
     (cond
+      ((nth-value 1 (%live-members host object)) (values (%live-members host object)))
       ((eq kind :blocks)
        (mapcar (lambda (name) (com-object->vla (%block-object host name)))
                (%block-names host)))
@@ -1001,6 +1002,11 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
   (let ((kind (cador-com-object-collection-kind object)))
     (cond
       ((%service-method object name) (%invoke-service-method host object name args))
+      ((%collection-method object name)
+       (values (funcall (%collection-method object name) host object args) t))
+      ((and (string-equal name "Item")
+            (nth-value 1 (%collection-keyed-item host object args)))
+       (%collection-keyed-item host object args))
       ((and (cador-com-object-collection-p object) (string-equal name "Item"))
        (values (%collection-item host object args "Item") t))
       ((and (eq kind :dimstyles) (string-equal name "Add"))
@@ -1056,6 +1062,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
   "Whether %COLLECTION-FALLBACK-METHOD would handle NAME on OBJECT."
   (let ((kind (cador-com-object-collection-kind object)))
     (or (and (%service-method object name) t)
+        (and (%collection-method object name) t)
         (and (cador-com-object-collection-p object) (string-equal name "Item"))
         (and (member kind '(:blocks :layers :textstyles :dimstyles)) (string-equal name "Add") t)
         (and (%textstyle-object-p object) (string-equal name "Delete") t)
@@ -1096,7 +1103,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
     (:attdef . "AcDbAttributeDefinition") (:attrib . "AcDbAttribute")
     (:insert . "AcDbBlockReference") (:3dface . "AcDbFace")
     (:solid . "AcDbSolid") (:trace . "AcDbTrace")
-    (:xrecord . "AcDbXrecord") (:dictionary . "AcDbDictionary"))
+    (:group . "AcDbGroup") (:xrecord . "AcDbXrecord") (:dictionary . "AcDbDictionary"))
   "Entity kind -> the ActiveX ObjectName class string.")
 
 (defparameter *entity-com-properties*
@@ -1539,7 +1546,7 @@ and ActiveX read back the same value. Returns VALUE."
   (%com-string (gethash "Name" (cador-com-object-properties object))))
 
 (defparameter *com-boolean-properties*
-  '("Visible" "Saved" "ReadOnly" "IsQuiescent" "MSpace" "ObjectSnapMode" "IsLayout" "IsXRef" "IsDynamicBlock"
+  '("Visible" "TranslateIDs" "SnapOn" "GridOn" "OrthoOn" "UCSIconOn" "Saved" "ReadOnly" "IsQuiescent" "MSpace" "ObjectSnapMode" "IsLayout" "IsXRef" "IsDynamicBlock"
     "Explodable" "HasAttributes" "LayerOn" "Freeze" "Lock" "Plottable"
     "Active" "ModelType" "Closed")
   "ActiveX properties of type Boolean (VARIANT_BOOL): read as :VLAX-TRUE /
@@ -2216,6 +2223,8 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
           (when (and (string-equal string "Name")
                      (or (%layer-object-p object) (%textstyle-object-p object)))
             (%rename-table-object host object value))
+          (when (and (string-equal string "Name") (%record-table object))
+            (%rename-record host object value))
           (setf (gethash string (cador-com-object-properties object)) value)
           (%accmcolor-after-put object string value))
         ;; Entity-backed objects write their properties into the
@@ -2471,7 +2480,10 @@ round-trips and vlax-curve-* can recover the entity."
         (com-object->vla cached)
         (let ((obj (%register-cador-com-object
                     host (make-cador-com-object :progid "AutoCAD.Entity"
-                                               :backing-ename handle))))
+                                               :backing-ename handle)))
+              (kind (%object-collection-kind host handle)))
+          (setf (cador-com-object-collection-kind obj) kind
+                (cador-com-object-collection-p obj) (consp kind))
           (setf (gethash handle (cador-entity-vla-map host))
                 (cador-com-object-id obj))
           (com-object->vla obj)))))

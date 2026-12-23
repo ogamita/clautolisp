@@ -63,6 +63,27 @@ Found on the way: the tables of the ActiveX constants, of the previous UCSs and 
 opening dates kept every closed document in memory; their keys are weak now. The built-ins
 suite went from more than 500 MB of live heap to 53 MB.
 
+** Slice 2, done 2026-12-23 (clautolisp 2.6.87)
+
+=cador/source/document-collections.lisp=; measured in AutoCAD 2022, BricsCAD V25.2 and V27.1
+(=probes/sunset/probe-activex-step2b.lsp=). V25 and V27 answer alike.
+
+BricsCAD V27.1.07 stopped on the first run (access violation in lispex.dll, V25 did not).
+The run without the lines of GetXRecordData, SetXRecordData, GetCustomByIndex and
+GetCustomByKey went to its end, so one of them is the cause. Which one was not looked for:
+*do not run these lines on V27*. The V27 results do not have them.
+
+Left out, or not as on a product:
+
+- SummaryInfo is not written to the DXF or DWG file, nor read from it.
+- Dictionary.Replace, View.SetLayoutId and Viewport.Split; SelectOnScreen (no pointer).
+- After Center and Height are set, the products' VIEWSIZE depends on their window (481 and
+  2000 for 25); clautolisp gives 25.
+- After its Delete a SelectionSet still tells its Name on BricsCAD; an error here.
+- The order of a selection by polygon, fence or window is taken from that of the mode All.
+- Dictionaries.Add of a name that is there gives an object that is not =equal= to the first
+  on AutoCAD; it is here, as on BricsCAD.
+
 * Acceptance criteria
 
 - =entget=, the table functions and ActiveX see the same data after each call.

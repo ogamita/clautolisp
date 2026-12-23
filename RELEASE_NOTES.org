@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.86 / alfe 2.6.86 /
-read-autolisp 2.6.86). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.87 / alfe 2.6.87 /
+read-autolisp 2.6.87). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -709,6 +709,12 @@ the elevations; ~ObjectID~, ~OwnerID~, ~Document~, ~Database~ and ~Application~ 
 ~Version~ of the application are those of the product of the dialect. ~equal~ of two references
 to one ActiveX object is ~T~. ~EXTMIN~ and ~EXTMAX~ are those of the active space, and no longer
 include the sheet of a layout. The memory of a closed document is freed.
+2.6.87: the ActiveX collections of the document: ~Dictionaries~ with XRecords, ~Groups~,
+~RegisteredApplications~, ~UserCoordinateSystems~, ~Views~, ~Viewports~, ~SelectionSets~, and
+~SummaryInfo~; ~ActiveUCS~, ~ActiveViewport~, ~ActiveSelectionSet~ and ~PickfirstSelectionSet~. The
+properties of ~SummaryInfo~ are not saved in the file. The command ~UCS~ ~World~ makes the world
+coordinate system current. ~vlax-property-available-p~ takes its third argument, ~T~ to ask
+whether the property can be set. A variant prints as on the CADs: ~#<variant 8 abc>~.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
