@@ -36,6 +36,24 @@ every reader of a string (ASCII, VL-STRING->LIST, SUBSTR ...). The first is
 simpler and matches what the products appear to do, but it is a decision.
 It also needs its own warning tag, or a reuse of [encoding-replacement].
 
+
+PJB:
+
+    #+begin_example
+    10:28[COMMUN+PPBN02261@PF5S26BT  PPBN02261 41G]$ alfe --bricscad --mode batch -norc -x '(princ (list (chr 44) (chr 73) (chr 300)))' -q
+    (, I I)10:29[COMMUN+PPBN02261@PF5S26BT  PPBN02261 41G]$ alfe --autocad --mode batch -norc -x '(princ (list (chr 44) (chr 73) (chr 300)))' -q
+    (, I ,)10:30[COMMUN+PPBN02261@PF5S26BT  PPBN02261 41G]$ 
+    #+end_example
+
+    It looks like it's CHR that projects the code to a character in the
+    supported character set. Ie. with AutoCAD-2022 and BricsCAD-V25 (with
+    their LISPSYS setting set to use the windows-1252 character set),
+    (chr 300) returns "I" (bricscad-v25) or "," (autocad-2022).
+
+    IIRC,with LISPSYS set to 2, utf-8 is used, so it's possible in that
+    case (chr 300) returns "Ĭ".
+
+
 ** A.2 Decoding
 
 Out of scope by the parent's instruction. A byte the encoding cannot DECODE
@@ -50,13 +68,35 @@ the vendors.
 - what AutoCAD writes for a character above U+FFFF (two UTF-16 units, two low
   bytes?);
 - what BricsCAD V26 on Windows writes (V26 was measured on macOS only);
+
+PJB:
+
+    #+begin_example
+    10:41[COMMUN+PPBN02261@PF5S26BT  PPBN02261 40G]$ for b in autocad bricscad clautolisp ; do alfe --${b} --mode batch -norc -x '(princ (list (chr 44) (chr 73) (chr (+ 65536 65))))' -x '(terpri)' -q ; done
+    (, I A)
+    (, I A)
+    alfe[warn]: CAD still alive after 20 s of natural shutdown; terminating it
+    alfe: the script succeeded (exit status 0); the CAD shutdown did not.
+    alfe: alfe BRICSCAD backend error (phase SHUTDOWN): The CAD alfe started did not exit within 20 s of its QUIT; it was terminated. [CAD-TERMINATED]
+    (, I 𐁁)
+    #+end_example
+
+    So, it seems that CHR also returns (string (character (mod code 256))) when (< 0xffff code).
+
+
 - whether PROMPT and the command line follow the file rule.
 
+PJB: In general, it's possible to run more probes to determine out of
+     bound behavior of each dialect.
+    
+    
 ** A.4 Terminal input and alfe's CAD backends
 
 -Ereplacement-out is forwarded to the clautolisp engine only. Under --autocad /
 --bricscad alfe ignores it with a warning: the CADs' own writes cannot be
 changed from outside.
+
+PJB: This is ok.
 
 ** A.5 Known limitation of the implementation
 
@@ -83,6 +123,99 @@ answer" has no meaning when one product signals and the other returns a value
 that --strict ALWAYS behaves as --clautolisp, plus the warning, and drop "the
 most common answer".
 
+PJB: Implement the "Behavior of --strict" as specified in the following section.
+
+*** Behavior of --strict (Claude, 2026-12-23) -- ACCEPTED as written by pjb, 2026-12-23: --strict signals
+
+Rule: under --strict, evaluating a form outside the common subset (an operator,
+or an argument shape, that the dialects do not share) signals an AutoLISP error,
+:non-portable-construct. The program can handle it like any other error. To run
+such a program, choose another dialect. This fits the spec's definition of
+strict, "the intersection of all dialects", and gives CI an exit status to test
+instead of a line on stderr.
+
+Conditions, with what was observed on clautolisp 2.6.42:
+
+1. Vendor-only operators look ABSENT under --strict: TYPE gives nil and a call
+   is the ordinary undefined-function error. Otherwise correctly guarded code
+   breaks. Today this takes the vendor branch under --strict, and warns:
+
+   #+begin_src lisp
+   (if (= (type vle-nth0) 'SUBR) (vle-nth0 l) (car l))
+   #+end_src
+
+   Precedent: the CLAUTOLISP... system variables already read as nil there.
+
+2. Only forms signal, not data or environment:
+
+   | family                                                       | under --strict |
+   |--------------------------------------------------------------+----------------|
+   | extension (case 1), divergent argument shape (cases 2 and 3) | error          |
+   | [real-format]                                                | warning        |
+   | [path-dotdot], [path-case], [path-slash-ellipsis]            | warning        |
+   | [encoding-replacement], [encoding-replacement-in]            | warning        |
+   | [sec-*]                                                      | warning        |
+   | [enc-*]                                                      | to decide, code by code |
+
+   Reasons: (princ (/ 1.0 3)) triggers [real-format]; the ALPM test suite
+   passes under --strict (54 tests) with 65 [sec-*] warnings, which concern
+   where the files are, not what the code does. Its one other warning is
+   [vendor-operator] for ERROR, called by alpm-error.
+
+3. The tagged diagnostic line is printed, THEN the error is signalled, before
+   the operation has any side effect, and at every evaluation. Today :error
+   mode signals without printing, so a broad vl-catch-all-apply would hide the
+   diagnostic and the program would silently take another path.
+
+4. --portability-warning-mode warn|error is implemented as an option of
+   clautolisp and alfe. The default is error under --strict and warn elsewhere.
+   "--strict --portability-warning-mode warn" is today's --strict: it lists
+   every hazard in one run, where an error stops at the first. The manual's
+   annex and spec chapter 25 already name the option, but clautolisp 2.6.42
+   answers "Unknown option --portability-warning-mode".
+
+5. The DEFAULT dialect becomes clautolisp instead of strict, for clautolisp and
+   for alfe's clautolisp backend; otherwise a plain "clautolisp foo.lsp" starts
+   failing. Consequence to announce in RELEASE_NOTES: the default source and
+   file encoding goes from ISO-8859-1 to UTF-8, and the other clautolisp-dialect
+   defaults apply (e.g. the working directory becomes implicitly trusted).
+
+6. *AUTOLISP-WARN-OUT-OF-DIALECT* = nil silences warnings, never errors. Today
+   some emitters test it before the mode, so it would also turn errors off.
+   alfe-error binds it to nil around its own call of ERROR and must be adapted.
+
+Work:
+- the dialect descriptor already has portability-warning-mode; strict's default
+  becomes :error, with the family table of point 2 kept in the register
+  (portability.lisp);
+- of the 32 emitters, 17 honour the mode and 15 do not: comparison-divergence,
+  foreach-empty-body, terpri-file-extension, exit-status-extension,
+  read-leading-comment, vl-catch-all-apply-arity, the declined-construct note,
+  the encoding and SECURELOAD diagnostics, and six in cador (entmake,
+  entmakex, entmod, IntersectWith). See B.3 for the common helper;
+- rules to rewrite: spec chapter 25 (Statement; "never as a dialect default";
+  the strict role and points 3 and 4 of "Resolution, symmetry, and error"),
+  with its version bump; AGENTS.md, "Dialect Divergence and Warnings" and
+  "Dialect extensions -- warn, don't error"; both user manuals, man pages and
+  --help; RELEASE_NOTES;
+- document *AUTOLISP-WARN-OUT-OF-DIALECT* (added at pjb's request, 2026-12-23).
+  Today it has no entry of its own, only "silences it" remarks on
+  [vendor-operator], [version-operator], [real-format] and the encoding argument
+  of OPEN; nothing gives its scope, that [error-message-lost] honours it too, or
+  that nil also cancels :error mode. To write, in the same change as the common
+  helper of B.3:
+  - one full entry in the clautolisp manual's list of *AUTOLISP-...* variables:
+    values, default (unset means on), scope (every divergence and out-of-dialect
+    warning, never an error), relation to --portability-warning-mode;
+  - a mention in that manual's dialect-warnings section, "Turning them into
+    errors";
+  - a row in the alfe manual's table of *AUTOLISP-...* globals;
+  - the scattered remarks (clautolisp manual, warnings annex through its
+    register, clautolisp specifications, alfe manual, spec OPEN entry) point to
+    that entry;
+- tests: those expecting a warning under :strict; the scripts and Makefiles
+  relying on the default dialect.
+
 ** B.2 Who is silent: AGENTS.md versus section 7
 
 - AGENTS.md, Dialect Divergence and Warnings, case 2 (resolved divergence):
@@ -99,6 +232,26 @@ silent" rule, or section 7 is read as applying to case 3 only. Encoding is a
 three-way divergence with no adopted vendor, so it is case 3 either way and
 MR !509 is right under both readings; the question matters for the other
 families.
+
+PJB: what we want: the proposal below, accepted as written.
+
+*** PROPOSAL (Claude, 2026-12-23) -- ACCEPTED as written by pjb, 2026-12-23
+
+- --dialect clautolisp warns on EVERY vendor divergence, resolved (case 2) or
+  not (case 3), and on vendor-only operators. It is silent only for
+  clautolisp's own extensions and the operators it adopts.
+- a vendor dialect warns on every divergence too, as section 7 says, and is
+  silent for its own extensions.
+- --strict signals (B.1). --lax is silent.
+
+The "adopted vendor is silent" rule is dropped from AGENTS.md and from spec
+chapter 25. The spec still records which behaviour is adopted: that decides what
+clautolisp DOES, no longer who warns.
+
+This is needed for B.1: with --strict signalling, --dialect clautolisp is where
+one looks for the warnings, and today it is silent on (princ "x" nil) and
+(setvar "ERRNO" 0). It stays silent on (terpri nil) and &REST, which are
+extensions it owns; "--strict --portability-warning-mode warn" lists those.
 
 ** B.3 "The first time the caller called the function" versus the existing emitters
 
@@ -122,12 +275,83 @@ Questions to settle:
   %portability-warning-function-name gives it, and what it is at top level
   (MR !509 keys every top-level call under NIL, so all of a file's
   top-level calls share one warning);
+
+PJB: The caller is the expression in user code that calls the divergent function.
+     So the frontier can be defined by the language:
+      - autolisp code is written by the user,
+      - common lisp code is system code.
+     Since we don't have autolisp code (library code) in clautolisp,
+     the caller is the first autolisp (interpreted source, or
+     compiled) code in the backtrace.
+     
 - whether "first time" is per session, per run or per LOAD;
+
+PJB: we want to minimise the number of warning, so it will be per session.
+
+     That said, when we work in multi-document mode, with one autolisp
+     thread per document (aka session), if we load the same code in several
+     documents, we can get the warning only on the first execution of
+     the code, or once for each document, depending on how it's
+     simplier to implement it.
+
+     eg. if we use a global table with a symbolic reference to the
+     source expression, we can get one warning for all documents, but
+     if we use a flag in the compiled (or interpreted) code block
+     itself, we can get one warning per document (since each document
+     loads and compile its own copy of the code).
+     
 - whether *AUTOLISP-WARN-OUT-OF-DIALECT* should silence every divergence
   warning or only the out-of-dialect operator ones (it says "out of
   dialect", which a divergence is not);
+
+PJB: See proposal below.
+
 - then align the 32 registered warnings on one helper, rather than each
   emitter carrying its own policy.
+
+*** PROPOSAL (Claude, 2026-12-23) -- ACCEPTED as written by pjb, 2026-12-23
+
+- Errors (--strict) are never deduplicated: each evaluation signals.
+- Warnings: once per (caller, function, tag) per session, for every tag, in a
+  table of the runtime session (this also settles A.5).
+- The caller is the innermost user DEFUN. At top level it is the file being
+  loaded, or the REPL, instead of the single NIL key of today.
+- *AUTOLISP-WARN-OUT-OF-DIALECT* = nil silences every divergence and
+  out-of-dialect warning, and no error (B.1, point 6).
+- One helper takes the tag and its arguments, and decides from the register:
+  silent, warn or signal, deduplication, message. The 32 emitters call it, so
+  none carries its own policy.
+
+**** Scope of *AUTOLISP-WARN-OUT-OF-DIALECT* (added at pjb's request, 2026-12-23)
+
+Every dialect warning honours it, tested once, in the common helper, by the
+KIND of the tag in the register (portability.lisp):
+
+| kind                                              | honours nil | why                                              |
+|---------------------------------------------------+-------------+--------------------------------------------------|
+| portability, extension notice, vendor divergence  | yes, all    | what the variable is for                         |
+| [enc-foreign-dialect], [enc-extension-used]       | yes, all    | dialect warnings; today only OPEN's honour it    |
+| the other [enc-*]                                 | no          | bad value or machine setting; they have          |
+|                                                   |             | CLAL-SUPPRESS-ENC-DIAGNOSTIC                     |
+| [sec-*]                                           | no          | trust, not dialect: a program must not hide that |
+|                                                   |             | it loads untrusted files                         |
+| the note on a declined construct (SETF ...)       | no          | explains the undefined-function error after it   |
+
+nil never cancels an error, nor the tagged line printed just before it (B.1,
+points 3 and 6): otherwise a library setting it to nil would switch --strict off
+for the whole program. To run without errors, use --portability-warning-mode
+warn or another dialect; nil then silences the warnings there too.
+
+A library that already handles a divergence makes the variable local, as
+alfe-error does, so that only its own calls are silenced:
+
+#+begin_src lisp
+(defun my-wrapper (x / *AUTOLISP-WARN-OUT-OF-DIALECT*) ...)
+#+end_src
+
+The name is kept, although a divergence is not strictly "out of dialect":
+alfe-error and existing programs use it. The manual entry (B.1, Work) states the
+scope.
 
 ** B.4 "The behaviour of the selected dialect" cannot cover 2.1
 
@@ -138,12 +362,22 @@ clautolisp column ("signal an error"). What do --dialect autocad / bricscad do
 there? Section 5 item 3 proposes a [vendor-crash] diagnostic: presumably
 signal plus that warning, but section 7 should say so.
 
+PJB:
+    Indeed, this is a good point.
+    Let's do as for --strict: issue the warning, and signal an error.
+    (but still honor --portability-warning-mode as specified for --strict,
+    so --strict --portability-warning-mode warn will just warn about the
+    crash and continue execution.)
+
+
 ** B.5 Section 2.7 text is stale
 
 Section 2.7 still says "clautolisp signals: WRITE-LINE ... cannot be
 encoded". Since 2.3.89 it writes per the dialect (low byte / best fit /
 \U+XXXX) and warns. Left untouched by MR !509 because the section sits in
 pjb's unpushed commit 9cf7f953.
+
+PJB: update Section 2.7.
 
 ** B.6 Section 4 items whose clautolisp behaviour predates section 7
 
@@ -156,6 +390,8 @@ section 7, and some contradict it:
   numeric-edges-vendor-divergences.issue: these were written under the AGENTS.md
   case 2 / case 3 rules (B.2). Each needs re-reading once B.1 to B.3 are
   decided.
+
+PJB: yes.
 
 * Note 2026-12-23: divergences implemented without a warning
 
