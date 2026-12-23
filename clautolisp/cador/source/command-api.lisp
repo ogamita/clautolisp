@@ -940,7 +940,7 @@ on off f freeze t thaw lo lock u unlock) to layer NAME, if it exists."
 
 (defun %cmd-layer (host tokens)
   "LAYER / -LAYER: an option loop until RETURN. New/Make create layer records
-(Make also sets CLAYER, Set sets CLAYER creating the layer if needed); Color
+(Make also sets CLAYER, Set sets CLAYER to a layer there is); Color
 and Ltype are applied to the named layer; the state keywords
 (On/Off/Freeze/Thaw/Lock/Unlock/Plot) are consumed. Comma-separated name lists
 are honoured (New/Off/... accept them)."
@@ -959,11 +959,14 @@ are honoured (New/Off/... accept them)."
            (when (%plain-string-token (first tokens))
              (let ((n (pop tokens))) (%ensure-layer host n)
                (cador-set-sysvar host "CLAYER" n))))
+          ;; Set does not make a layer: a name the drawing lacks changes nothing
+          ;; on AutoCAD 2022 and BricsCAD V25 / V27 (probe-catalogue-gaps-8.lsp).
           ((%command-option-p token "s" "set")
            (pop tokens)
            (when (%plain-string-token (first tokens))
-             (let ((n (pop tokens))) (%ensure-layer host n)
-               (cador-set-sysvar host "CLAYER" n))))
+             (let ((n (pop tokens)))
+               (when (cador-find-table-record host :layer n)
+                 (cador-set-sysvar host "CLAYER" n)))))
           ((%command-option-p token "c" "color" "colour")
            (pop tokens)
            (let* ((color (and (%plain-string-token (first tokens)) (pop tokens)))

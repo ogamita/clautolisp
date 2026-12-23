@@ -260,7 +260,8 @@ data, as a successful ENTMOD does."
     (multiple-value-bind (r w)
         (%d1-run "
   (setq e (entmakex (list (cons 0 \"CIRCLE\") (cons 10 (list 0.0 0.0 0.0)) (cons 40 1.0))))
-  (entmod (list (cons -1 e) (cons 0 \"CIRCLE\") (cons 10 (list 0.0 0.0 0.0)) (cons 40 2.0)))
+  (entmod (list (cons -1 e) (cons 0 \"CIRCLE\") (cons 100 \"AcDbCircle\")
+                (cons 10 (list 0.0 0.0 0.0)) (cons 40 2.0)))
   (cdr (assoc 40 (entget e)))" d)
       (is (and (numberp r) (= r 2.0)) "CIRCLE entmod should apply under ~S (got ~S)" d r)
       (is (string= "" w) "no warning expected for a graphical entmod under ~S; got: ~S" d w))))

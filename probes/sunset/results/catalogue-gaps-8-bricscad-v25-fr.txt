@@ -1,0 +1,24 @@
+product BricsCAD 25.0 BricsCAD 25.2.05 (UNICODE) LISPSYS 0 LOCALE fr_FR
+(progn (nl) (dat *l*)) => ((0 . "LINE") (8 . "0") (62 . 3) (39 . 2.0) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)) ; ERRNO 0
+(progn (nl) (entmod (list (cons -1 *l*) '(8 . "0"))) (dat *l*)) => ((0 . "LINE") (8 . "0") (62 . 3) (39 . 2.0) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)) ; ERRNO 0
+(progn (nl) (entmod (list (cons -1 *l*) '(62 . 5))) (dat *l*)) => ((0 . "LINE") (8 . "0") (62 . 5) (39 . 2.0) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)) ; ERRNO 0
+(progn (nl) (entmod (list (cons -1 *l*) '(10 1 1 1))) (dat *l*)) => ((0 . "LINE") (8 . "0") (62 . 3) (39 . 2.0) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)) ; ERRNO 0
+(progn (nl) (entmod (list (cons -1 *l*))) (dat *l*)) => ((0 . "LINE") (8 . "0") (62 . 3) (39 . 2.0) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)) ; ERRNO 0
+(progn (nl) (entmod (vl-remove-if '(lambda (p) (= (car p) 62)) (entget *l*))) (dat *l*)) => ((0 . "LINE") (8 . "0") (62 . 3) (39 . 2.0) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)) ; ERRNO 0
+(progn (nl) (entmod (vl-remove-if '(lambda (p) (= (car p) 39)) (entget *l*))) (dat *l*)) => ((0 . "LINE") (8 . "0") (62 . 3) (39 . 2.0) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)) ; ERRNO 0
+(progn (nl) (entmod (vl-remove-if '(lambda (p) (= (car p) 10)) (entget *l*))) (dat *l*)) => ((0 . "LINE") (8 . "0") (62 . 3) (39 . 2.0) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)) ; ERRNO 0
+(progn (nl) (entmod (vl-remove-if '(lambda (p) (= (car p) 0)) (entget *l*))) (dat *l*)) => ((0 . "LINE") (8 . "0") (62 . 3) (39 . 2.0) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)) ; ERRNO 0
+(progn (nl) (entmod (list (cons -1 *l*) '(0 . "CIRCLE") '(40 . 2.0))) (dat *l*)) => ((0 . "LINE") (8 . "0") (62 . 3) (39 . 2.0) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)) ; ERRNO 0
+(progn (nl) (entmod (list (cons -1 *l*) '(40 . 2.0))) (dat *l*)) => ((0 . "LINE") (8 . "0") (62 . 3) (39 . 2.0) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)) ; ERRNO 0
+(progn (nl) (entmod (list (cons -1 *l*) '(8 . "NEWLAY"))) (list (dat *l*) (tblsearch "LAYER" "NEWLAY"))) => (((0 . "LINE") (8 . "NEWLAY") (62 . 3) (39 . 2.0) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)) ((0 . "LAYER") (2 . "NEWLAY") (70 . 0) (62 . 7) (6 . "Continuous"))) ; ERRNO 0
+(progn (nl) (entmod (list (cons -1 *l*) '(6 . "NOLT"))) (dat *l*)) => ((0 . "LINE") (8 . "0") (62 . 3) (39 . 2.0) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)) ; ERRNO 0
+(progn (setq *p* (entmakex '((0 . "LWPOLYLINE") (100 . "AcDbEntity") (100 . "AcDbPolyline") (90 . 3) (70 . 0) (10 0 0) (42 . 0.5) (10 10 0) (10 10 10)))) (dat *p*)) => ((0 . "LWPOLYLINE") (8 . "0") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.5) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0)) ; ERRNO 0
+(progn (entmod (list (cons -1 *p*) '(70 . 1))) (dat *p*)) => ((0 . "LWPOLYLINE") (8 . "0") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.5) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0)) ; ERRNO 0
+(progn (entmod (list (cons -1 *p*) '(90 . 2) '(10 1 1) '(10 2 2))) (dat *p*)) => ((0 . "LWPOLYLINE") (8 . "0") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.5) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0)) ; ERRNO 0
+(progn (entmod (list (cons -1 *p*) '(10 5 5))) (dat *p*)) => ((0 . "LWPOLYLINE") (8 . "0") (90 . 3) (70 . 0) (43 . 0.0) (38 . 0.0) (39 . 0.0) (10 0.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.5) (91 . 0) (10 10.0 0.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0) (10 10.0 10.0) (40 . 0.0) (41 . 0.0) (42 . 0.0) (91 . 0)) ; ERRNO 0
+(progn (setq *t* (entmakex '((0 . "TEXT") (10 0 0 0) (40 . 1) (1 . "a") (50 . 0.5)))) (entmod (list (cons -1 *t*) '(1 . "bb"))) (dat *t*)) => ((0 . "TEXT") (8 . "0") (10 0.0 0.0 0.0) (40 . 1.0) (1 . "a") (50 . 0.5) (41 . 1.0) (51 . 0.0) (7 . "Standard") (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (73 . 0)) ; ERRNO 0
+(progn (nl) (setq *x* (entmod (list (cons -1 *l*) '(8 . "")))) (list *x* (dat *l*))) => (NIL ((0 . "LINE") (8 . "0") (62 . 3) (39 . 2.0) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0))) ; ERRNO -1
+(progn (nl) (setq *x* (entmod (list (cons -1 *l*) '(8 . "a*b")))) (list *x* (dat *l*))) => (NIL ((0 . "LINE") (8 . "0") (62 . 3) (39 . 2.0) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0))) ; ERRNO -1
+(progn (nl) (entdel *l*) (setq *x* (entmod (list (cons -1 *l*) '(8 . "0")))) (entdel *l*) (list *x* (dat *l*))) => (NIL ((0 . "LINE") (8 . "0") (62 . 3) (39 . 2.0) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0))) ; ERRNO 0
+(progn (command "_.-LAYER" "_S" "PCAT_NOPE" "") (list (tblsearch "LAYER" "PCAT_NOPE") (getvar "CLAYER") (getvar "CMDACTIVE"))) => (NIL "0" 4) ; ERRNO 0
+DONE

@@ -4706,6 +4706,8 @@ A result beyond the double range is the IEEE infinity, printed =inf.0= / =-inf.0
 *** Measured: arguments out of the ordinary
 Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: zero to a negative power, ~(expt 0 -1)~, is an error on AutoCAD and ~inf.0~ on BricsCAD.
 
+Measured on AutoCAD 2022, BricsCAD V25.2 and V27.1 (Windows), 2026-12-23: an integer to a negative integer power is a real on AutoCAD, ~(expt 2 -1)~ is ~0.5~, and an integer on BricsCAD: 0 on V25, 1 on V27 for that case. ~(expt 0 0)~ is an error on AutoCAD and ~1~ on BricsCAD.
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: documented under the BricsCAD-only name `power` *and* presumed to support `expt`. The BricsCAD analogue is recorded separately in chapter 24 — see Phase 4 cross-reference.
@@ -11368,6 +11370,8 @@ Since 2.4.105 clautolisp transforms through frames: 1 is UCSORG / UCSXDIR / UCSY
 *** Measured: arguments out of the ordinary
 Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: for an integer that names no coordinate system, AutoCAD returns the point and BricsCAD ~nil~: ~(trans '(0 0 0) 0 99)~.
 
+Measured on AutoCAD 2022, BricsCAD V25.2 and V27.1 (Windows), 2026-12-23: an unknown /source/ system, ~(trans '(1 2 3) 99 0)~, is ~nil~ on every product. A real as a code is an error on AutoCAD; BricsCAD takes it. The zero vector as a system gives ~(0.0 0.0 0.0)~ on AutoCAD and the point on BricsCAD; the name of an erased entity gives ~nil~ on AutoCAD and the point on BricsCAD.
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V25 / V27: measured (see Compatibility).
@@ -11844,6 +11848,8 @@ Updates the menu state, evaluates DIESEL, or displays an image-tile menu.
 *** Measured: arguments out of the ordinary
 Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: ~(menucmd nil)~ is an error, and =(menucmd "Gbogus.ID_Nope=~")=, on a group that is not loaded, is ~nil~.
 
+Measured on AutoCAD 2022, BricsCAD V25.2 and V27.1 (Windows), 2026-12-23: an area with no menu, ~(menucmd "P1=*")~, is ~nil~, not an empty string.
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: documented with reduced surface (only `P0`/`P1`–`P16`).
@@ -12012,6 +12018,9 @@ Updates the AutoLISP allocator's segment-size parameter.
 
 *** Examples
 - `(alloc 100)` returns `1000` (the previous segment size, on a fresh session with the documented default).
+
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25.2 and V27.1 (Windows), 2026-12-23: ~alloc~ returns the size set before, on AutoCAD too: 256 at first, and ~(alloc 5)~ after ~(alloc 1000)~ is ~1000~.
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -12427,6 +12436,8 @@ None.
 *** Measured: arguments out of the ordinary
 Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: ~(cvunit nil "inch" "cm")~ is an error.
 
+Measured on AutoCAD 2022, BricsCAD V25.2 and V27.1 (Windows), 2026-12-23: a value that is neither a number nor a list of two or three numbers is an error, ~(cvunit '(1) "inch" "cm")~. BricsCAD V25 returns a list of numbers without converting it; AutoCAD and V27 convert it.
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible.
@@ -12759,6 +12770,9 @@ Draws transient graphics; nothing is committed to the drawing database.
     (0.0 0.0 1.0 0.0)
     (0.0 0.0 0.0 1.0))
   #+end_example
+
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25.2 and V27.1 (Windows), 2026-12-23: ~(grvecs nil)~ is an error. A color with a single point after it, ~(grvecs '(1 (0 0)))~, is an error on AutoCAD and ~nil~ on BricsCAD.
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -67130,6 +67144,9 @@ ENTMOD returns the list it was given: `(entmod (list (cons -1 e) '(8 . "0")))` i
 
 Semantically paired with `entget`.
 
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25.2 and V27.1 (Windows), 2026-12-23: the groups that the list does not have keep their values, so ~(entmod (list (cons -1 e) '(62 . 5)))~ changes the color only, and removing a group from the list of ~entget~ removes nothing. ~(62 . 256)~ takes the color back to that of the layer. Of a group given twice the last counts. On BricsCAD the groups of the entity's own class, such as 10 and 11 of a LINE, are taken only after its marker ~(100 . "AcDbLine")~ and are ignored without it; AutoCAD needs no marker for a LINE, and refuses the list of an LWPOLYLINE without ~(100 . "AcDbEntity")~ that has the marker of its class, with ~ERRNO~ 1170. A new layer name makes the layer. Another type is refused, with ~ERRNO~ 24 on AutoCAD, and so are an unknown linetype, 26, and an illegal layer name, 25; nothing is then changed.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -67473,6 +67490,8 @@ The selection-method sublanguage should later be given its own dedicated specifi
 
 *** Measured: arguments out of the ordinary
 Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: for a string that is no selection method, ~(ssget "BOGUS")~, AutoCAD signals an error with ~ERRNO~ 98 and BricsCAD returns ~nil~.
+
+Measured on AutoCAD 2022, BricsCAD V25.2 and V27.1 (Windows), 2026-12-23: ~(ssget "_X")~ gives the newest entity first; on BricsCAD the entities of model space come before those of paper space. ~"_A"~ leaves out the entities on frozen layers. ~"_L"~ is the newest entity that is visible: AutoCAD skips one whose layer is off, BricsCAD does not; a filter that this entity does not match gives ~nil~. ~"_P"~ is the last selection that was not empty, without the entities erased since. AutoCAD reads ~"XX"~ as ~"X"~, BricsCAD returns ~nil~.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -68955,6 +68974,8 @@ This function is useful as a test vehicle for argument evaluation and error-repo
 
 *** Measured: arguments out of the ordinary
 Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: the point of four 2D points is a 2D point, ~(inters '(0 0) '(1 0) '(2 1) '(2 2) nil)~ is ~(2.0 0.0)~.
+
+Measured on AutoCAD 2022, BricsCAD V25.2 and V27.1 (Windows), 2026-12-23: four 3D points give a 3D point when the lines meet in space and ~nil~ when they do not, with ~nil~ as the fifth argument as well. As soon as one of the four is 2D, the others lose their Z and the result is a 2D point.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -71661,6 +71682,9 @@ None.
 *** Compatibility
 Character mapping semantics should be treated as Unicode-sensitive in modern hosts.
 
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25.2 and V27.1 (Windows), 2026-12-23: characters of the source set beyond the length of the destination set stay as they are: ~(vl-string-translate "ab" "x" "aabb")~ is ~"xxbb"~. When a character is twice in the source set, AutoCAD uses the last, BricsCAD the first: ~(vl-string-translate "aa" "xy" "abc")~ is ~"ybc"~ and ~"xbc"~.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -72397,6 +72421,9 @@ Erroneous if the entity name is invalid or the automation layer is unavailable.
 - part of the Visual LISP automation bridge
 - Autodesk documents this in the ActiveX/Windows-oriented layer
 - `clautolisp` may emulate this through a compatibility layer on non-Windows hosts
+
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25.2 and V27.1 (Windows), 2026-12-23: the name of an erased entity gives ~nil~ on BricsCAD V25 and V27, and, by the catalogue of 2026-11-03, on AutoCAD 2022.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -74001,7 +74028,7 @@ Returns the parameter of the endpoint of the curve.
 None.
 
 *** Measured: arguments out of the ordinary
-Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: an entity that is no curve (a TEXT) is an error, here as for ~vlax-curve-getArea~, ~vlax-curve-isClosed~ and ~vlax-curve-getStartPoint~. An erased curve is an error on AutoCAD; BricsCAD still answers from its data.
+Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: an entity that is no curve (a TEXT) is an error, here as for ~vlax-curve-getArea~, ~vlax-curve-isClosed~ and ~vlax-curve-getStartPoint~. An erased curve is an error too, on BricsCAD V25.2 and V27.1 as on AutoCAD 2022 (2026-12-23); BricsCAD V26 on macOS answered from its data.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -74606,6 +74633,9 @@ Returns non-`nil` if the object is erased; otherwise returns `nil`.
 
 *** Exceptional Situations
 Signals an AutoLISP-visible error if `obj` is not a suitable automation object.
+
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25.2 and V27.1 (Windows), 2026-12-23: BricsCAD takes an entity name as well as an object: it is ~T~ after ~entdel~ and ~nil~ before.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.76 / alfe 2.6.76 /
-read-autolisp 2.6.76). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.77 / alfe 2.6.77 /
+read-autolisp 2.6.77). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -645,6 +645,12 @@ a layer the drawing lacks, or a colour above 256, given to ActiveX or to ~setvar
 and CECOLOR; ~read-line~, ~read-char~, ~cvunit~ and ~menucmd~ of nil; ~(setq)~; ~(/ 0.0 0.0)~.
 ~(ssget "BOGUS")~, ~trans~ to a space that does not exist, ~osnap~ with an unknown mode and
 ~(expt 0 -1)~ answer as the dialect's product does.
+2.6.77: ~entmod~ keeps the groups that its list does not have, as both products do; it
+removed them, the type included. ~(ssget "_X")~ gives the newest entity first, and
+~(ssget "_A")~, ~"_L"~ and ~"_P"~ work. ~-LAYER~ ~_Set~ no longer makes a layer that is not
+there. ~inters~ of 3D points is a 3D point, or nil when the lines do not meet; ~setvar~ of
+CELTYPE, TEXTSTYLE and CECOLOR refuses what the products refuse; ~vl-string-translate~ keeps the
+characters without a counterpart; ~vlax-erased-p~ takes an entity name.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

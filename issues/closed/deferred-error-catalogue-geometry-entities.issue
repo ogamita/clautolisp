@@ -1,10 +1,10 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-error-catalogue-geometry-entities -- curves, entities and tables: nil, error or value per dialect
-#+STATUS: PARTIAL
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: divergence
 #+DEPENDS: deferred-dialect-warning-rules-section-7
-#+BRANCH: -
+#+BRANCH: entmod-partial-dialect-values
 #+DATE: 2026-12-11
 
 Split out of =issues/closed/error-processing-per-dialect.issue= (section
@@ -129,3 +129,14 @@ Left, waiting for probes/sunset/probe-catalogue-gaps-7.lsp and -8.lsp:
 - 396, -LAYER Set of a layer that is not there makes it in cador (the vendors'
   case 431, after it, still finds no such layer);
 - AutoCAD opens a BLOCK without a 2, and its ENDBLK is nil, ERRNO 43.
+
+* Closed 2026-12-23 (clautolisp 2.6.77)
+
+probe-catalogue-gaps-7.lsp, -8.lsp and -9.lsp ran on AutoCAD 2022, BricsCAD V25.2
+and V27.1 (probes/sunset/results/). Done from them: ENTMOD of a partial list and
+its refusals, the order and the modes A, L, P of SSGET, INTERS in 3D, TRANS, EXPT,
+ALLOC, VL-STRING-TRANSLATE, CVUNIT, -LAYER Set, the current properties, 380 (an
+error on BricsCAD V25 / V27 too), 408 (nil on BricsCAD too).
+
+What cador does not copy is in
+=issues/open/deferred-vendor-oddities-of-the-gaps-probes.issue=.
