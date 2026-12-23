@@ -28,7 +28,11 @@
 ;;;;     layout's floating viewport 2 at (25.7 19.5) (231.3 175.5) on both;
 ;;;;     viewport 1's corners are the products' own display extents, kept as
 ;;;;     measured: AutoCAD (0.0 0.0) (15.8893 9.0), BricsCAD (-28.613 -13.59)
-;;;;     (285.613 208.59).
+;;;;     (285.613 208.59). MVIEW-created floating viewports follow, numbered
+;;;;     from 3 (%layout-floating-viewports), each (id (cx-w/2 cy-h/2)
+;;;;     (cx+w/2 cy+h/2)) from its entity center (10) and size (40/41) --
+;;;;     confirmed on BricsCAD V26 (thalassa probe, 2026-12-23): MVIEW 10,10
+;;;;     110,70 made viewport 3 and (vports) gained (3 (10 10) (110 70)).
 ;;;; Join was not measured (it picks viewports) and changes nothing.
 
 (in-package #:clautolisp.cador)
@@ -64,10 +68,35 @@ tiled viewport."
       (list 1 (list -28.613d0 -13.59d0) (list 285.613d0 208.59d0))
       (list 1 (list 0d0 0d0) (list 15.8893d0 9d0))))
 
+(defun %layout-floating-viewports (host)
+  "The MVIEW-created AcDbViewport entities in HOST's current paper-space block, each as
+(ID (LLX LLY) (URX URY)) with the corners derived from the entity's center (group 10) and
+size (groups 40 / 41) -- the box is CENTER +/- half the width / height, exactly as (vports)
+reports it on BricsCAD V26 (thalassa probe, 2026-12-23). The list is sorted by viewport
+number (group 69) and is empty on the Model tab or when the layout holds no MVIEW viewport."
+  (let ((block (ignore-errors (%current-paper-space-block host))))
+    (when block
+      (let ((vps '()))
+        (dolist (handle (%block-entity-handles host block))
+          (let ((entity (cador-find-entity-by-handle host handle)))
+            (when (and entity (eq (entity-handle-kind entity) :viewport))
+              (let* ((center (%entity-group-value entity 10))
+                     (cx (float (or (first center) 0) 1d0))
+                     (cy (float (or (second center) 0) 1d0))
+                     (w (float (or (%entity-group-value entity 40) 0) 1d0))
+                     (h (float (or (%entity-group-value entity 41) 0) 1d0))
+                     (id (or (%entity-group-value entity 69) 0)))
+                (push (list id
+                            (list (- cx (/ w 2d0)) (- cy (/ h 2d0)))
+                            (list (+ cx (/ w 2d0)) (+ cy (/ h 2d0))))
+                      vps)))))
+        (sort vps #'< :key #'first)))))
+
 (defmethod host-viewports ((host cador))
   (if (zerop (cador-tilemode host))
-      (list (%paper-sheet-viewport)
-            (list 2 (list 25.7d0 19.5d0) (list 231.3d0 175.5d0)))
+      (append (list (%paper-sheet-viewport)
+                    (list 2 (list 25.7d0 19.5d0) (list 231.3d0 175.5d0)))
+              (%layout-floating-viewports host))
       (mapcar (lambda (v)
                 (destructuring-bind (id llx lly urx ury) v
                   (list id (list llx lly) (list urx ury))))

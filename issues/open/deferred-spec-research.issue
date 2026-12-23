@@ -412,3 +412,24 @@ Once known, replace the SPEC-UNCERTAIN marker on =builtin-vle-dictobjname=
 with a Vendor cite. The sibling VLE-DICTSEARCH (still stubbed) needs the
 same pass, plus: does the "optimised" variant return the full entget list
 (as dictsearch) or a lighter ename?
+
+* MVIEW floating-viewport numbering on AutoCAD (clautolisp 2.5.244)
+
+clautolisp numbers an MVIEW-created floating viewport from 3 -- a fresh
+layout holds the sheet (viewport 1) and one auto-created floating viewport
+(viewport 2), so MVIEW takes the next number. Measured on BricsCAD V26
+(thalassa probe 2026-12-23): MVIEW 10,10 110,70 on a fresh Layout1 gave
+viewport 69=3, 68=3, 90=819296, and (vports) ((1 ...) (2 ...)
+(3 (10.0 10.0) (110.0 70.0))). MVIEW 4 tiled the region into viewports
+4/5/6/7 (TL,TR,BL,BR, each half-size).
+
+Probe questions (AutoCAD 2022, the normative template):
+- Does a fresh layout likewise hold viewport 1 (sheet) + viewport 2 (auto
+  floating), so MVIEW's first viewport is 3?
+- Is the created entity's status group 68 equal to its number 69, and is
+  group 90 the same 819296, or an AutoCAD-specific flag word?
+- Does MVIEW 2 / 3 / 4 tile and number the pieces the same way?
+
+Once known, replace the SPEC-UNCERTAIN marker on =%mview-create-viewport=
+(command-layout.lisp) with a Vendor cite and firm up the (vports) Vendor
+Divergence note in the spec.

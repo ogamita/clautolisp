@@ -3579,7 +3579,9 @@ xref tests to attach."
 
 (test command-mview-creates-a-floating-viewport-entity
   ;; deferred-cadgui-layouts-plotting item 4: MVIEW with two corners creates one AcDbViewport
-  ;; entity in the current layout's paper-space block, numbered from 2, and round-trippable.
+  ;; entity in the current layout's paper-space block. BricsCAD V26 (thalassa probe 2026-12-23)
+  ;; numbers an MVIEW viewport from 3 -- the sheet (1) and the auto floating viewport (2) are
+  ;; reserved -- with status group 68 = the viewport id, and (vports) lists it after 1 and 2.
   (let ((mock (make-cador))
         (drawing nil))
     (setf drawing (clautolisp.cador::cador-active-drawing mock))
@@ -3590,12 +3592,25 @@ xref tests to attach."
       (is (= 1 (length members)))
       (let ((vp (first members)))
         (is (eq :viewport (clautolisp.drawing:entity-handle-kind vp)))
-        (is (eql 2 (clautolisp.cador::%entity-group-value vp 69)))     ; floating vp id
+        (is (eql 3 (clautolisp.cador::%entity-group-value vp 69)))     ; floating vp id
+        (is (eql 3 (clautolisp.cador::%entity-group-value vp 68)))     ; status = id (BricsCAD V26)
         (is (< (abs (- 100.0d0 (clautolisp.cador::%entity-group-value vp 40))) 1d-6)) ; width
         (is (< (abs (- 60.0d0 (clautolisp.cador::%entity-group-value vp 41))) 1d-6))  ; height
         (let ((center (clautolisp.cador::%entity-group-value vp 10)))
           (is (< (abs (- 60.0d0 (first center))) 1d-6))               ; midpoint x
           (is (< (abs (- 40.0d0 (second center))) 1d-6)))))           ; midpoint y
+    ;; (vports) in the layout now lists the MVIEW viewport after the sheet (1) and the
+    ;; auto floating viewport (2): ((1 ...) (2 ...) (3 (10 10) (110 70))).
+    (let ((vports (clautolisp.autolisp-host:host-viewports mock)))
+      (is (= 3 (length vports)))
+      (is (eql 1 (first (first vports))))
+      (is (eql 2 (first (second vports))))
+      (let ((v3 (third vports)))
+        (is (eql 3 (first v3)))
+        (is (< (abs (- 10.0d0 (first (second v3)))) 1d-6))   ; llx = cx - w/2
+        (is (< (abs (- 10.0d0 (second (second v3)))) 1d-6))  ; lly = cy - h/2
+        (is (< (abs (- 110.0d0 (first (third v3)))) 1d-6))   ; urx = cx + w/2
+        (is (< (abs (- 70.0d0 (second (third v3)))) 1d-6)))) ; ury = cy + h/2
     ;; a second MVIEW gets the next viewport number
     (clautolisp.autolisp-host:host-command mock '("._mview" "0,0" "50,50"))
     (is (= 2 (length (clautolisp.drawing:block-entities drawing "*Paper_Space0"))))

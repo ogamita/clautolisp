@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.44
+#+VERSION: 0.14.45
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.44*.
+The current document version is *0.14.45*.
 
 Any modification of this document must increment its version number.
 
@@ -12022,7 +12022,15 @@ job 16937174510). Both products agree on:
   =((2 (0.0 0.0) (1.0 1.0)))= -- not the =1= of the example above;
 - the current viewport comes first;
 - with =TILEMODE= 0, =CVPORT= is 1 and the list is the sheet, viewport 1,
-  then the layout's floating viewport, =(2 (25.7 19.5) (231.3 175.5))=.
+  then the layout's floating viewport, =(2 (25.7 19.5) (231.3 175.5))=;
+- a floating viewport created by =MVIEW= in a layout takes the next
+  viewport number -- 3 on a fresh layout, the sheet and the auto viewport
+  being 1 and 2 -- and =(vports)= lists it after them, as
+  =(id (cx-w/2 cy-h/2) (cx+w/2 cy+h/2))= from its center and size: measured
+  on BricsCAD V26 (thalassa probe 2026-12-23), =MVIEW 10,10 110,70= on a
+  fresh Layout1 gave viewport 69=3 and =(vports)= of
+  =((1 ...) (2 ...) (3 (10.0 10.0) (110.0 70.0)))=. AutoCAD 2022 is presumed
+  compatible here (standard DXF numbering) but was not re-probed.
 They differ on:
 - =-VPORTS 2 Vertical=: the current viewport keeps the *right* half under
   AutoCAD (=((2 (0.5 0.0) (1.0 1.0)) (3 (0.0 0.0) (0.5 1.0)))=), the *left*

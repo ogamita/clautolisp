@@ -294,9 +294,11 @@ that is not part of a drawing."))
   ;; in paper space, matching the measured CVPORT-1 default.
   (paper-space-active t)
   ;; command-layout.lisp MVIEW: the next AcDbViewport number (group 69) to assign to a
-  ;; floating viewport created in a layout. Paper-space floating viewports are numbered from
-  ;; 2 (1 is the paper sheet).
-  (next-floating-viewport-id 2)
+  ;; floating viewport created in a layout. A fresh layout already holds the paper sheet
+  ;; (viewport 1) and one auto-created floating viewport (viewport 2); an MVIEW-created
+  ;; viewport therefore takes the next number, 3. Measured on BricsCAD V26 (thalassa
+  ;; probe 2026-12-23): MVIEW on a fresh Layout1 produced viewport 69=3.
+  (next-floating-viewport-id 3)
   (ename-cache (make-hash-table :test #'equal))
   (ename-cache-drawing nil)
   ;; D1 §10: how many times the document's lock is held (a checked no-op).

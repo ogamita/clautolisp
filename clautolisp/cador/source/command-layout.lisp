@@ -226,12 +226,16 @@ paper-space block). A no-op on the Model tab, as in the vendors."
 
 ;;;; MVIEW -- floating viewports (deferred-cadgui-layouts-plotting item 4).
 ;;;;
-;;;; A first bounded increment: MVIEW with two corner points creates one rectangular
-;;;; AcDbViewport entity (group 69 viewport number) in the current layout's paper-space
-;;;; block. The entity round-trips through entget / ssget like any other. The other MVIEW
-;;;; options (ON / OFF, Fit, 2 / 3 / 4, Object, Polygonal, Restore, Lock, Shadeplot, LAyer)
-;;;; and reconciling (vports)'s paper-space enumeration with the real viewport entities are
-;;;; deferred -- the enumeration needs multi-floating-viewport vendor probes.
+;;;; MVIEW with two corner points creates one rectangular AcDbViewport entity (group 69
+;;;; viewport number) in the current layout's paper-space block. The entity round-trips
+;;;; through entget / ssget like any other, and host-viewports (viewports.lisp) now lists it
+;;;; in (vports) after the sheet (1) and the layout's auto floating viewport (2), so the
+;;;; paper-space enumeration and the real viewport entities agree. Measured on BricsCAD V26
+;;;; (thalassa probe, 2026-12-23): MVIEW 10,10 110,70 on a fresh Layout1 produced viewport
+;;;; 69=3, 68=3, 10=(60 40) (corner midpoint), 40=100 41=60 (width/height), 90=819296, and
+;;;; (vports) became ((1 ...) (2 ...) (3 (10 10) (110 70))) -- each entry (id (cx-w/2 cy-h/2)
+;;;; (cx+w/2 cy+h/2)). The other MVIEW options (ON / OFF, Fit, 2 / 3 / 4, Object, Polygonal,
+;;;; Restore, Lock, Shadeplot, LAyer) remain deferred (accepted and consumed).
 
 (defun %mview-create-viewport (host paper-block p1 p2)
   "Create one rectangular AcDbViewport entity spanning corner points P1 and P2 (paper-space
@@ -241,6 +245,9 @@ Returns the viewport's ename."
          (x2 (float (first p2) 1.0d0)) (y2 (float (second p2) 1.0d0))
          (cx (/ (+ x1 x2) 2.0d0)) (cy (/ (+ y1 y2) 2.0d0))
          (w (abs (- x2 x1))) (h (abs (- y2 y1)))
+         ;;; SPEC-UNCERTAIN: MVIEW numbering from 3 is measured on BricsCAD V26
+         ;;; (thalassa probe 2026-12-23); AutoCAD 2022 presumed identical (standard DXF
+         ;;; numbering) but not re-probed. See deferred-spec-research.issue.
          (id (cador-next-floating-viewport-id host)))
     (setf (cador-next-floating-viewport-id host) (1+ id))
     (nth-value 1
@@ -249,7 +256,7 @@ Returns the viewport's ename."
        (list (cons 0 "VIEWPORT") (cons 8 (%current-layer-name host))
              (list 10 cx cy 0.0d0)
              (cons 40 w) (cons 41 h)
-             (cons 68 1) (cons 69 id)
+             (cons 68 id) (cons 69 id)
              (list 12 0.0d0 0.0d0)            ; view center (DCS)
              (list 13 0.0d0 0.0d0)            ; snap base
              (list 14 1.0d0 1.0d0)            ; snap spacing
@@ -260,7 +267,7 @@ Returns the viewport's ename."
              (cons 43 0.0d0) (cons 44 0.0d0)  ; front / back clip
              (cons 45 h)                      ; view height
              (cons 50 0.0d0) (cons 51 0.0d0)  ; snap / twist angle
-             (cons 72 100) (cons 90 0))
+             (cons 72 100) (cons 90 819296))  ; status: on/active (BricsCAD V26: 68=69=id, 90=819296)
        'command paper-block))))
 
 (defun %cmd-mview (host tokens)
