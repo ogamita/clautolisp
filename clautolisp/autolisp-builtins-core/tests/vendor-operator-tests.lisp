@@ -1273,11 +1273,11 @@ it. The stack is scanned conservatively: a few of the sessions may survive."
       (is-utility '("(0.785398 0.794125 0.785398 1.5 0.785398 0.698132 5.49779)" "(0.785398163397448 0.79412480965742 0.785398163397448 1.5 0.785398163397448 0.698131700797732 5.49778714378214)")
                   "(mapcar '(lambda (s m) (vla-angletoreal u s m)) '(\"45\" \"45d30'\" \"50g\" \"1.5r\" \"N45dE\" \"400\" \"-45\") '(0 1 2 3 1 0 0))")
       (is-utility "(\"45.0000\" \"45d0'0\\\"\" \"50.000g\" \"0.785r\" \"57.30\")"
-                  "(list (vla-angletostring u 0.785398 0 4) (vla-angletostring u 0.785398 1 4) (vla-angletostring u 0.785398 2 3) (vla-angletostring u 0.785398 3 3) (vla-angletostring u 1 0 2))")
+                  "(setvar \"DIMZIN\" 0) (list (vla-angletostring u 0.785398 0 4) (vla-angletostring u 0.785398 1 4) (vla-angletostring u 0.785398 2 3) (vla-angletostring u 0.785398 3 3) (vla-angletostring u 1 0 2))")
       (is-utility "(17.5 17.5 17.5 17.5 17.5 17.5)"
                   "(mapcar '(lambda (s m) (vla-distancetoreal u s m)) '(\"17.5\" \"1.75E+01\" \"1'-5.5\\\"\" \"1'-5 1/2\\\"\" \"17 1/2\" \"17.5\") '(2 1 3 4 5 -1))")
       (is-utility "(\"1.750E+01\" \"17.500\" \"1'-5.500\\\"\" \"1'-5 1/2\\\"\" \"17 1/2\" \"17.500\")"
-                  "(mapcar '(lambda (m) (vla-realtostring u 17.5 m 3)) '(1 2 3 4 5 -1))")
+                  "(setvar \"DIMZIN\" 0) (mapcar '(lambda (m) (vla-realtostring u 17.5 m 3)) '(1 2 3 4 5 -1))")
       ;; a unit there is not
       (is-utility '("ERR" "(0.785398163397448 \"N 45d0'0\\\" E\" 17.5 \"17 1/2\")")
                   "(list (vla-angletoreal u \"45\" 99) (vla-angletostring u 0.785398 99 3) (vla-distancetoreal u \"17.5\" 99) (vla-realtostring u 17.5 99 3))")
