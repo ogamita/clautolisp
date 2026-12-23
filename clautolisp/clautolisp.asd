@@ -342,6 +342,7 @@ application for headless interactive/scriptable testing (generalises cador)."
    (:file "autolisp-opendcl/source/deflate")
    (:file "autolisp-opendcl/source/project-reader")
    (:file "autolisp-opendcl/source/image-files")
+   (:file "autolisp-opendcl/source/jpeg")
    (:file "autolisp-opendcl/source/wire")
    (:file "autolisp-opendcl/source/runtime")
    (:file "autolisp-opendcl/source/list-controls")

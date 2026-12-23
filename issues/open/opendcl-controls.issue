@@ -43,8 +43,8 @@ Combo boxes and list boxes are done (2.6.44, `source/list-controls.lisp` and
 fonts, folders. "Select Color..." opens the dialog of the colours (2.6.69,
 `opendcl_colors.cpp`); the program does not see this item in its list, where OpenDCL
 probably has it: not measured. Layers have
-their colour and state since 2.6.72. Left: the last item of the arrow heads ("User Arrow...");
-the same in the layer cells of grids; SHX fonts; folders as a tree; plot styles, plotters and papers.
+their colour and state since 2.6.72, in the cells of grids too since 2.6.79. Left: the last item of
+the arrow heads ("User Arrow..."); SHX fonts; folders as a tree; plot styles, plotters and papers.
 The names of the arrow heads and the order of the colours, lineweights and arrow heads
 are those of AutoCAD's own dialogs, not measured with OpenDCL. Small differences left: an item that a
 right click selects also sends SelChanged; shift and click begin at the item with
@@ -108,8 +108,9 @@ Windows takes, and whether OpenDCL Studio opens these files.
 Text boxes, binary files and image lists have their functions (2.6.62,
 `source/text-boxes.lisp`, `binary-files.lisp`, `image-lists.lisp`, `opendcl_text.cpp`).
 Of the functions of controls, forms and projects that OpenDCL documents, only those of
-ActiveX (`dcl-AxControl-...`, `dcl-AxObject-...`) are missing. Left: JPEG
-files and metafiles in image lists. Not as OpenDCL does: `dcl-TextBox-SetTabStops` counts
+ActiveX (`dcl-AxControl-...`, `dcl-AxObject-...`) are missing. JPEG files
+go in image lists since 2.6.79 (`source/jpeg.lisp`: sequential and progressive, not CMYK, arithmetic
+coding nor 12 bits). Left: metafiles in image lists. Not as OpenDCL does: `dcl-TextBox-SetTabStops` counts
 characters, as documented, where the code mixes two units; an image that takes the place of
 another one is transparent where it is light grey, as an added one. Not measured: how a
 dotted pair is written by a CAD (both orders are read), and a file written by OpenDCL.

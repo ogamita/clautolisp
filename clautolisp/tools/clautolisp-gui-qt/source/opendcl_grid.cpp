@@ -122,6 +122,7 @@ bool showsColor(int style) { return style == 20 || style == 30 || style == 31; }
 int pictureWidth(const GridCell& cell, const QVector<QImage>& images) {
     if (cell.style == 1 || cell.style == 2 || showsColor(cell.style)) return box;
     if (cell.style == 32) return 48;
+    if (!cell.layer.isNull()) return cell.layer.width();
     int image = cell.style == 3 && cell.checked ? cell.whenChecked : cell.image;
     return image >= 0 && image < images.size() ? images[image].width() : 0;
 }
@@ -171,7 +172,7 @@ void Grid::setImages(const QVector<QImage>& images) {
     }
 }
 
-static GridCell decodeCell(const Sexp& form) {
+static GridCell decodeCell(const Sexp& form, const QPalette& palette) {
     GridCell cell;
     if (form.type() != Sexp::Type::List) {
         cell.text = decodeText(form);
@@ -186,6 +187,11 @@ static GridCell decodeCell(const Sexp& form) {
     cell.image = part(2, -1);
     cell.checked = parts.size() > 3 && isTrue(parts[3]);
     cell.whenChecked = part(4, -1);
+    if (parts.size() > 5) {
+        if (auto layer = decodeLayer(parts[5], palette)) {
+            cell.layer = layerPicture(*layer);
+        }
+    }
     return cell;
 }
 
@@ -194,7 +200,9 @@ void Grid::setRows(const SexpList& rows) {
     all.reserve(static_cast<int>(rows.size()));
     for (const Sexp& row : rows) {
         QVector<GridCell> line;
-        for (const Sexp& cell : itemsOf(row)) line.append(decodeCell(cell));
+        for (const Sexp& cell : itemsOf(row)) {
+            line.append(decodeCell(cell, palette()));
+        }
         all.append(line);
     }
     bool wasQuiet = std::exchange(quiet_, true);
@@ -216,7 +224,7 @@ void Grid::setRows(const SexpList& rows) {
 
 void Grid::setCell(int row, int column, const Sexp& cell) {
     if (GridCell* old = cells->at(row, column)) {
-        *old = decodeCell(cell);
+        *old = decodeCell(cell, palette());
         cells->changed(row, column);
     }
 }
@@ -362,6 +370,8 @@ void Grid::paintCell(QPainter* painter, const QRect& all, int row,
         int thick = qBound(1, qRound(cell.image * 96 / 2540.0), box);
         painter->fillRect(picture.left(), picture.top() + (box - thick) / 2,
                           wide, thick, palette().color(group, QPalette::Text));
+    } else if (!cell.layer.isNull()) {
+        painter->drawPixmap(picture.topLeft(), cell.layer);
     } else if (wide) {
         int image = cell.style == 3 && cell.checked ? cell.whenChecked
                                                     : cell.image;
@@ -637,12 +647,15 @@ void Grid::openCombo(int style, const Sexp& items) {
     QStringList texts;
     QList<long long> values;
     QVector<ComboBox::ImagePlace> places;
+    QList<std::optional<ComboBox::Layer>> layers;
     for (const Sexp& item : itemsOf(items)) {
         const SexpList& parts = item.asList();
         texts.append(decodeText(parts.at(0)));
         values.append(parts.at(1).asInt());
         int image = static_cast<int>(values.last());
         places.append({image, image, 0});
+        layers.append(parts.size() > 2 ? decodeLayer(parts[2], palette())
+                                       : std::nullopt);
     }
     auto* combo = new ComboBox(viewport());
     bool typed = style >= 36;
@@ -651,6 +664,7 @@ void Grid::openCombo(int style, const Sexp& items) {
     combo->setItems(texts);
     if (style == 20) combo->showColors(values);
     else if (style == 32) combo->showLineweights(values);
+    else if (style == 27) combo->showLayers(layers);
     else if (style == 29) combo->showImages(images_, places);
     combo->setCurrentIndex(static_cast<int>(texts.indexOf(cell->text)));
     if (typed) {

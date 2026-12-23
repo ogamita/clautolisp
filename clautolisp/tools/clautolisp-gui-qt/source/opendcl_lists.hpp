@@ -2,12 +2,15 @@
 //
 // The widgets of the OpenDCL combo boxes and list boxes.
 
+#include "sexp.hpp"
+
 #include <QColor>
 #include <QComboBox>
 #include <QLineEdit>
 #include <QListWidget>
 
 #include <functional>
+#include <optional>
 
 namespace clautolisp {
 
@@ -26,9 +29,9 @@ public:
     // millimetre.
     void showColors(const QList<long long>& colors);
     void showLineweights(const QList<long long>& weights);
-    // Show beside each layer its colour, whether it is on, and thawed.
+    // Show beside each layer that there is its colour, whether it is on, and thawed.
     struct Layer { QColor color; bool off, frozen; };
-    void showLayers(const QList<Layer>& layers);
+    void showLayers(const QList<std::optional<Layer>>& layers);
     // Show beside the item I the image PLACES[I].image of IMAGES, or none; the
     // one selected has another.
     struct ImagePlace { int image, whenSelected, indent; };
@@ -55,6 +58,11 @@ public:
 protected:
     void showEvent(QShowEvent* event) override;
 };
+
+// The layer that (COLOUR OFF FROZEN) tells of; nothing when it is something else.
+std::optional<ComboBox::Layer> decodeLayer(const Sexp& state,
+                                           const QPalette& palette);
+QPixmap layerPicture(const ComboBox::Layer& layer);
 
 // The list, or null, and the edit box, or null, of the widget of a combo box or
 // of a list box.

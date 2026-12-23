@@ -94,10 +94,11 @@ measured one, and ="ItemText"=, =(ROW TEXT)=, when the user has edited a label.
 A grid has "Columns" too, and these:
 
 - ="Rows"=: for each row, the list of its cells, one for each column. A cell is its text,
-  or =(TEXT STYLE [IMAGE [CHECKED [OTHER]]])=: STYLE is the one to use, that of the cell
+  or =(TEXT STYLE [IMAGE [CHECKED [OTHER [LAYER]]]])=: STYLE is the one to use, that of the cell
   or of its column; IMAGE is an index in the image list, -1 for none, or the number of
   the colour or of the lineweight for the styles that show one. CHECKED is for the styles
-  1, 2 and 3, and OTHER, the image of the checked cell, for 3. clautolisp sends the rows
+  1, 2 and 3, and OTHER, the image of the checked cell, for 3. LAYER is for the style 27,
+  the layers: =(COLOUR OFF FROZEN)=, as in ="LayerStates"=. clautolisp sends the rows
   before the columns.
 - ="Cells"=: a list of =(ROW COLUMN CELL)=, the only ones to change.
 - ="CurrentCell"=: =(ROW COLUMN)=; COLUMN is -1 for the whole row, ROW is -1 for none.
@@ -252,7 +253,7 @@ Every request gets exactly one answer.
 | =:call FID CID FUNCTION ARGUMENTS=  | clautolisp | what the function returns     |
 | =:ask FUNCTION ARGUMENTS=           | clautolisp | the same, for what is asked of the user or of the screen and not of a form |
 | =:event FID CID NAME ARGUMENTS=     | renderer   | what the handler returns      |
-| =:cell-items FID CID ROW COLUMN=    | renderer   | the choices of a cell of a grid, a list of =(TEXT VALUE)= |
+| =:cell-items FID CID ROW COLUMN=    | renderer   | the choices of a cell of a grid, a list of =(TEXT VALUE [LAYER])= |
 
 =:call= is for the functions that ask what clautolisp cannot know:
 =(:request 18 :call 1 3 "ListBox-GetTopIndex" nil)=. These are, for a list box,

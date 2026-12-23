@@ -40,17 +40,23 @@
             collect (or (find name '("ByLayer" "ByBlock") :test #'string-equal)
                         name)))))
 
+(defun layer-state (name)
+  "(COLOUR OFF FROZEN) of the layer NAME, as OpenDCL shows them beside it, or NIL.
+COLOUR is a number of AutoCAD, or (RED GREEN BLUE)."
+  (let ((host (current-evaluation-host)))
+    (when (typep host 'clautolisp.cador:cador)
+      (loop for other being the hash-keys of (clautolisp.cador:cador-table host :layer)
+              using (hash-value record)
+            when (string-equal name other)
+              return (let* ((data (clautolisp.drawing:table-record-dxf record))
+                            (number (integer-group data 62 7)))
+                       (list (or (true-colour data) (abs number))
+                             (minusp number)
+                             (logtest 1 (integer-group data 70 0))))))))
+
 (defun layer-states (control)
-  "For each item of CONTROL (COLOUR OFF FROZEN), as OpenDCL shows them beside the name
-of a layer. COLOUR is a number of AutoCAD, or (RED GREEN BLUE)."
-  (let ((table (clautolisp.cador:cador-table (current-evaluation-host) :layer)))
-    (loop for name in (items control)
-          for record = (gethash name table)
-          for data = (and record (clautolisp.drawing:table-record-dxf record))
-          for number = (integer-group data 62 7)
-          collect (list (or (true-colour data) (abs number))
-                        (minusp number)
-                        (logtest 1 (integer-group data 70 0))))))
+  "The LAYER-STATE of each item of CONTROL."
+  (mapcar #'layer-state (items control)))
 
 (defvar *renderer-fonts* '()
   "(CHANNEL . NAMES): the fonts of the machine where the renderer runs.")

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.78 / alfe 2.6.78 /
-read-autolisp 2.6.78). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.79 / alfe 2.6.79 /
+read-autolisp 2.6.79). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -653,6 +653,8 @@ CELTYPE, TEXTSTYLE and CECOLOR refuses what the products refuse; ~vl-string-tran
 characters without a counterpart; ~vlax-erased-p~ takes an entity name.
 2.6.78: under the AutoCAD dialects ~command-s~ of a name that is no command, ~(command-s
 "_NOSUCHCMD")~, is an error, as on AutoCAD; ~command~ still returns ~nil~.
+2.6.79: OpenDCL: JPEG files in image lists; the layer cells of grids show the colour of the
+layer, and whether it is off or frozen, as the combo boxes of layers do.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
