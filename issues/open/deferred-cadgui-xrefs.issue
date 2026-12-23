@@ -37,8 +37,8 @@ block-record view).
       external model space in as members, and INSERTs it. "Renders" is the GUI's job;
       the block + INSERT the renderer draws from are in place.
 - [~] Overlay vs attach, reload/unload/detach, and XCLIP behave per the vendors. --
-      PARTIAL: Overlay (70 bit 16) + Detach (2.5.203) and Reload / Unload / Path (2.5.228)
-      done; Bind / XBIND / XCLIP / XOPEN remain (see Remaining).
+      PARTIAL: Overlay (70 bit 16) + Detach (2.5.203), Reload / Unload / Path (2.5.228) and
+      Bind (2.5.229) done; per-symbol XBIND / XCLIP / XOPEN remain (see Remaining).
 - [X] vlax IsXRef reports the truth. Headless cador tests; suites green. -- DONE
       (clautolisp 2.5.203): =%block-record-xref-p= drives IsXRef; three cador tests.
 
@@ -78,9 +78,23 @@ New file =clautolisp/cador/source/command-xref.lisp=:
   command-xref-path-repoints-the-xref-at-a-new-file. Spec -XREF / XATTACH / XREF Command
   Entries updated to the implemented subset (spec 0.14.36).
 
+* Progress -- Bind (clautolisp 2.5.229, 2026-12-23)
+
+=-XREF Bind <name>= (=%xref-bind=) converts a whole xref into an ordinary block: it clears
+the external-reference flags (BLOCK group-70 bits 4 and 16) and drops the group-1 external
+path on both the block record and the live block header, so =IsXRef= becomes false and the
+block no longer resolves to a file; its members and every INSERT of it stay as a plain
+block. Test: command-xref-bind-converts-the-xref-into-an-ordinary-block. Spec -XREF Command
+Entry note updated (spec 0.14.37). The standalone =-XBIND= / =XBIND= command (binding named
+dependent symbols only) was deliberately NOT registered: it is moot until the xref's
+dependent symbols are namespaced (see Remaining), so registering it would misrepresent the
+vendor command.
+
 * Remaining (keeps this issue open)
 
-- Bind (=XBIND= -- bind the xref or named dependent symbols into the drawing).
+- The =-XBIND= / =XBIND= command: binding individual named dependent symbols
+  (xrefname|symbolname). Blocked on dependent-symbol namespacing (below); =-XREF Bind=
+  already binds the whole xref.
 - =XCLIP= (a clip boundary on the reference) and =XOPEN= (open the external drawing for
   editing).
 - Dependent-symbol namespacing: the xref's layers / linetypes / text styles should be

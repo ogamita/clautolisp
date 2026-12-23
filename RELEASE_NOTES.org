@@ -299,11 +299,12 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
-- *External-reference lifecycle: XREF Reload / Unload / Path* (2.5.228). The
-  =-XREF= command gains the rest of the common xref lifecycle on top of
-  Attach / Overlay / Detach: =Unload= drops an xref's geometry while keeping the
-  reference, =Reload= re-reads the external file (picking up edits, or restoring
-  an unloaded xref), and =Path= repoints the xref at a new file and reloads. See
+- *External-reference lifecycle: XREF Reload / Unload / Path / Bind* (2.5.228,
+  2.5.229). The =-XREF= command gains the rest of the common xref lifecycle on
+  top of Attach / Overlay / Detach: =Unload= drops an xref's geometry while
+  keeping the reference, =Reload= re-reads the external file (picking up edits,
+  or restoring an unloaded xref), =Path= repoints the xref at a new file and
+  reloads, and =Bind= converts the whole xref into an ordinary block. See
   autolisp-spec -XREF / XATTACH / XREF Command Entries. Part of Phase 3 (2D
   parity) of the cadgui release-3.0 epic.
 - *Reactor event vocabulary and command-reactor firing* (2.5.227). The last

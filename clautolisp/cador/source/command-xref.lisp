@@ -10,9 +10,11 @@
 ;;;; an xref (its block definition + record + every INSERT of it).
 ;;;;
 ;;;; Done (clautolisp 2.5.228): Reload / Unload / Path editing (pure model ops on the xref
-;;;; block). Deferred (see the issue): Bind (XBIND), XCLIP, XOPEN, overlay-vs-attach
-;;;; nesting semantics, and dependent-symbol prefixing (xref|layer so the xref's layers /
-;;;; linetypes / styles stay namespaced). cador has no UCS, so the splice is in world
+;;;; block). Done (clautolisp 2.5.229): -XREF Bind -- convert a whole xref into an ordinary
+;;;; block. Deferred (see the issue): XCLIP, XOPEN, the -XBIND / XBIND per-symbol binding
+;;;; (meaningless until the xref's dependent symbols are namespaced xref|layer rather than
+;;;; spliced straight into the host tables), overlay-vs-attach nesting semantics, and that
+;;;; dependent-symbol prefixing itself. cador has no UCS, so the splice is in world
 ;;;; coordinates.
 
 (defun %xref-block-name (path)
@@ -115,6 +117,28 @@ NAME; only the file it points at changes, as the vendors' -XREF Path does."
         (clautolisp.drawing:add-block
          drawing name (%xref-set-data-group header 1 new-path))))
     (%xref-reload host name)))
+
+(defun %xref-bind (host name)
+  "Bind xref NAME into the drawing: convert the whole xref into an ordinary block. Clears
+the external-reference flags (BLOCK group-70 bits 4 and 16) and drops the group-1 external
+path on both the block record and the live block header, so IsXRef becomes false and the
+block no longer resolves to a file; its members and every INSERT of it stay as a plain
+block. Returns T when NAME was an xref, else NIL. (The dependent-symbol renaming the
+vendors do -- xref|layer -> xref$0$layer -- is not modelled; cador's spliced symbols
+already live in the host tables.)"
+  (when (%block-record-xref-p host name)
+    (let* ((drawing (cador-active-drawing host))
+           (record (cador-find-table-record host :block-record name))
+           (header (clautolisp.drawing:find-block drawing name)))
+      (flet ((unbind (data)
+               (let* ((flags (%data-group-value data 70))
+                      (cleared (logandc2 (if (integerp flags) flags 0) (logior 4 16))))
+                 (remove 1 (%xref-set-data-group data 70 cleared) :key #'car))))
+        (when record
+          (setf (symbol-table-record-data record) (unbind (symbol-table-record-data record))))
+        (when header
+          (clautolisp.drawing:add-block drawing name (unbind header)))))
+    t))
 
 (defun %xref-attach (host path point xscale yscale rotation overlay-p)
   "Read the external drawing PATH, splice its model space as an xref block and INSERT it
@@ -228,8 +252,14 @@ implemented (see command-xref.lisp header)."
              (when (and new (plusp (length new)))
                (pop tokens)
                (%xref-set-path host name new))))))
-      ((%command-option-p opt "b" "bind" "?")
-       (pop tokens))                    ; accepted, not yet implemented
+      ((%command-option-p opt "b" "bind")
+       (pop tokens)
+       (let ((name (%plain-string-token (first tokens))))
+         (when (and name (plusp (length name)))
+           (pop tokens)
+           (%xref-bind host name))))
+      ((%command-option-p opt "?")
+       (pop tokens))                    ; listing: accepted, not yet implemented
       (t nil)))
   tokens)
 

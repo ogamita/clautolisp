@@ -3151,6 +3151,32 @@ xref tests to attach."
                          :key #'clautolisp.cador::entity-handle-kind)))
           (is (clautolisp.cador::%block-record-xref-p mock name)))))))
 
+(test command-xref-bind-converts-the-xref-into-an-ordinary-block
+  ;; -XREF Bind turns a whole xref into a plain block: IsXRef becomes false, the external
+  ;; path (group 1) is dropped, but the members and the INSERT stay.
+  (uiop:with-temporary-file (:pathname p :type "dxf")
+    (%ct-write-external-dxf p)
+    (let* ((mock (make-cador))
+           (pstr (namestring p)))
+      (clautolisp.autolisp-host:host-command mock (list "._xattach" pstr "0,0"))
+      (let* ((name (clautolisp.cador::%xref-block-name pstr))
+             (drawing (clautolisp.cador::cador-active-drawing mock)))
+        (is (clautolisp.cador::%block-record-xref-p mock name))     ; an xref to start
+        (is (plusp (%ct-xref-member-count mock name)))
+        (clautolisp.autolisp-host:host-command mock (list "._-xref" "_Bind" name))
+        (is (not (clautolisp.cador::%block-record-xref-p mock name))) ; now a plain block
+        (is (null (clautolisp.cador::%xref-block-path mock name)))    ; path dropped
+        (is (plusp (%ct-xref-member-count mock name)))               ; members kept
+        (is (find :circle (clautolisp.drawing:block-entities drawing name)
+                  :key #'clautolisp.cador::entity-handle-kind))
+        ;; the INSERT of the (now bound) block survives
+        (is (find-if
+             (lambda (e)
+               (and (eq (clautolisp.cador::entity-handle-kind e) :insert)
+                    (let ((n (clautolisp.cador::%entity-group-value e 2)))
+                      (and (stringp n) (string-equal n name)))))
+             (clautolisp.cador::%selectable-entities mock)))))))
+
 
 ;;; --- block editor: BEDIT / BCLOSE / BSAVE / REFEDIT / REFCLOSE --------------
 

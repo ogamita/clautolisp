@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.36
+#+VERSION: 0.14.37
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.36*.
+The current document version is *0.14.37*.
 
 Any modification of this document must increment its version number.
 
@@ -105075,7 +105075,7 @@ block
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Implemented subset: Attach, Overlay, Detach, Reload, Unload, Path.
+- clautolisp: Implemented subset: Attach, Overlay, Detach, Reload, Unload, Path, Bind.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
@@ -105089,11 +105089,14 @@ INSERT of the xref and drops its block definition and record; Reload re-reads th
 file at the saved path and replaces the spliced members (picking up external edits and
 restoring an unloaded xref); Unload drops the spliced geometry but keeps the reference
 (block record, path and INSERTs stay, so Reload restores it); Path repoints the xref at a
-new file (keeping its name) and reloads. Not yet implemented and accepted as no-ops: Bind
-(XBIND), Pathtype, and the ? listing. Dependent-symbol namespacing (xref|layer) and
-overlay-vs-attach nesting are not modelled -- the spliced entities' symbol references
-resolve against the host drawing's tables.
-Support tier: partial -- the common attach/detach/reload lifecycle is implemented.
+new file (keeping its name) and reloads; Bind converts the whole xref into an ordinary
+block (clears the xref flags and drops the external path; members and INSERTs stay). Not
+yet implemented and accepted as no-ops: Pathtype and the ? listing. The separate -XBIND /
+XBIND command (binding named dependent symbols only) is not implemented, as the xref's
+dependent symbols are not namespaced (xref|layer) -- they are spliced straight into the
+host drawing's tables -- so per-symbol binding is moot; overlay-vs-attach nesting is not
+modelled.
+Support tier: partial -- the common attach/detach/reload/bind lifecycle is implemented.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-70599862-DF52-4291-B64B-8A4C45599F39.htm
