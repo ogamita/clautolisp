@@ -426,3 +426,12 @@ dotted lists and atoms (LAST, APPEND, APPLY, SUBST, FOREACH), reals for
 integers (CHR, NTH, SUBSTR, BOOLE, LSH, ...), the unchecked only argument of
 +, *, /, MAX, MIN, starts beyond the end of a string, symbols given for strings,
 unit modes out of range.
+
+Decided by pjb, 2026-12-23: yes, the rules of B.1 to B.3 apply to them. Where the
+products differ for these arguments:
+- --dialect clautolisp and the vendor dialects warn, and keep the values they
+  give today;
+- --strict prints the diagnostic and signals; --lax is silent;
+- each family gets a tag in the register (kind vendor-divergence), and its
+  emitter goes through the common helper.
+Where both products answer alike there is no divergence, hence no diagnostic.
