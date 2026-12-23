@@ -1636,8 +1636,10 @@ provides that surface through the host backend:
 - *Curves of a polyline.* ~Type~ of a 2D polyline fits arcs to it (1) or makes it a quadratic (2) or
   cubic (3) B-spline, and 0 gives the vertices back; a 3D polyline has the two B-splines, as 1
   and 2. ~SPLINESEGS~ is the number of segments for each vertex; a negative one makes arcs. The
-  curve follows when ~Coordinates~ or ~Closed~ change. The command ~PEDIT~ does not have these
-  options yet.
+  curve follows when ~Coordinates~ or ~Closed~ change. The command ~PEDIT~ has the
+  same curves (Fit, Spline, Decurve), and Join, Reverse, Ltype gen, Width, Close and Open. AutoCAD
+  makes a 2D polyline without a curve light again (~PLINETYPE~ 1 or 2); BricsCAD leaves it. The
+  options Edit vertex, Undo and Multiple are not there.
 - *Multilines.* ~AddMLine~ takes the scale and the justification from ~CMLSCALE~ and ~CMLJUST~ on
   BricsCAD; on AutoCAD they are 1 and centered. The lines are those of the style ~Standard~.
 - *Gradients.* ~(vla-addhatch space 0 "LINEAR" :vlax-false 1)~ makes a gradient; ~GradientName~,

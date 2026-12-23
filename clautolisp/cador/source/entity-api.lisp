@@ -596,8 +596,8 @@ an object a dictionary owns."
     (:bricscad "SOLID"   ("AcDbTrace" 10 11 12 13 210))
     (:autocad "TRACE"    ("AcDbTrace" 10 11 12 13 39 210))
     (:bricscad "TRACE"   ("AcDbTrace" 10 11 12 13 210))
-    (:autocad "POLYLINE" ("AcDb2dPolyline" 66 10 70 40 41 210 71 72 73 74 75))
-    (:bricscad "POLYLINE" ("AcDb2dPolyline" 66 10 70 40 41 71 72 73 74 210 75))
+    (:autocad "POLYLINE" ("AcDb2dPolyline" 66 10 39 70 40 41 210 71 72 73 74 75))
+    (:bricscad "POLYLINE" ("AcDb2dPolyline" 66 10 39 70 40 41 71 72 73 74 210 75))
     (:autocad "VERTEX"   ("AcDbVertex") ("AcDb2dVertex" 10 40 41 42 91 70 50))
     (:bricscad "VERTEX"  ("AcDbVertex") ("AcDb2dVertex" 10 40 41 42 70 50))
     ;; AutoCAD lists a first 280 (the attribute's version) before the tag
@@ -1984,6 +1984,53 @@ entmade on it (2026-12-22)."
              (and (consp pair) (group-code-equal-p (car pair) 100) (equalp (cdr pair) marker)))
            pure))
 
+;;; What ENTMAKE fills in when a group is not given: AutoCAD 2022, BricsCAD V25.2 and V27.1,
+;;; 2026-12-23 (probe-entmake-required.lsp).
+
+(defparameter *entmake-filled-in-groups*
+  '(("POLYLINE" (66 . 1) (10 0.0d0 0.0d0 0.0d0) (70 . 0))
+    ("LWPOLYLINE" (70 . 0))
+    ("MTEXT" (10 0.0d0 0.0d0 0.0d0) (40 . :text-size) (1 . ""))
+    ("ELLIPSE" (41 . 0.0d0) (42 . #.(* 2 pi))))
+  "(TYPE (CODE . VALUE) ...): in both products.")
+
+(defparameter *bricscad-filled-in-groups*
+  (let ((origin '(0.0d0 0.0d0 0.0d0)))
+    `(("POINT" (10 ,@origin))
+      ("INSERT" (10 ,@origin))
+      ("ELLIPSE" (10 ,@origin))
+      ("3DFACE" (10 ,@origin) (11 ,@origin) (12 ,@origin) (13 ,@origin))))
+  "The points BricsCAD fills in; AutoCAD makes no entity.")
+
+(defun %with-filled-in-groups (host data)
+  "The groups DATA of an ENTMAKE with those the product fills in."
+  (let ((type (%data-type-string data)))
+    (flet ((absent (table)
+             (loop for pair in (rest (assoc type table :test #'equalp))
+                   unless (%data-has-code-p data (car pair)) collect pair)))
+      (let ((filled (loop for (code . value) in (absent *entmake-filled-in-groups*)
+                          collect (cons code (if (eq value :text-size)
+                                                 (%num (%sysvar-value host "TEXTSIZE" 2.5d0))
+                                                 (if (consp value) (copy-list value) value)))))
+            (only-bricscad (absent *bricscad-filled-in-groups*)))
+        (when only-bricscad
+          (clautolisp.autolisp-runtime:report-vendor-divergence
+           "entity-group" nil (format nil "for ~A ~A without the point ~D"
+                                      (if (find (char type 0) "AEIO" :test #'char-equal) "an" "a")
+                                      type (car (first only-bricscad)))
+           "nil, nothing made" "the point is (0 0 0)")
+          (when (%bricscad-p)
+            (setf filled (append filled (loop for (code . value) in only-bricscad
+                                              collect (cons code (copy-list value)))))))
+        (if (equalp type "LWPOLYLINE")
+            ;; before the vertices, of which 90 is always the number
+            (let ((at (or (position 10 data :key #'car) (length data)))
+                  (count (count 10 data :key #'car)))
+              (append (loop for pair in (subseq data 0 at)
+                            collect (if (eql 90 (car pair)) (cons 90 count) pair))
+                      filled (nthcdr at data)))
+            (append data filled))))))
+
 (defun %host-add-entity (host data operator-name &optional owner)
   "Shared worker for HOST-ENTMAKE / HOST-ENTMAKEX. Validate + normalise
 DATA against the entity-family registry (clautolisp.drawing), add the
@@ -2017,6 +2064,7 @@ and bricscad additionally warn."
         (return-from %host-add-entity (values nil nil)))
       (emit-entmakex-invalid-insert-warning operator-name (%pure-group-string pure 2)))
     (when (member operator-name '(entmake entmakex))
+      (setf pure (%with-filled-in-groups host pure))
       (let ((refusal (%group-refusal host pure)))
         (when refusal
           (setf clautolisp.autolisp-runtime:*entmake-failure-reason* refusal)
@@ -2045,7 +2093,7 @@ and bricscad additionally warn."
           (setf clautolisp.autolisp-runtime:*entmake-failure-reason* 1206)
           (return-from %host-add-entity (values nil nil)))))
     (multiple-value-bind (normalised reason failure)
-        (clautolisp.drawing:validate-entity-dxf pure)
+        (clautolisp.drawing:validate-entity-dxf (%with-header-widths host pure))
       (declare (ignore reason))
       (setf clautolisp.autolisp-runtime:*entmake-failure-reason* failure)
       (when (and normalised (eq (%current-product) :bricscad))
@@ -2101,6 +2149,19 @@ augmented data."
              (not (%data-has-code-p normalised 330)))
         (append normalised (list (cons 330 open)))
         normalised)))
+
+(defun %with-header-widths (host data)
+  "The groups DATA; AutoCAD gives a VERTEX without widths those of its 2D POLYLINE
+(probe-pedit-curves-2.lsp)."
+  (let* ((open (and (not (%bricscad-p)) (equalp "VERTEX" (%data-type-string data))
+                    (cador-open-complex-handle host)))
+         (header (and open (cador-find-entity-by-handle host open))))
+    (if (and header (not (logtest (+ 8 16 64) (or (%entity-group-value header 70) 0))))
+        (append data (loop for code in '(40 41)
+                           for width = (%entity-group-value header code)
+                           when (and width (/= 0 width) (not (%data-has-code-p data code)))
+                             collect (cons code width)))
+        data)))
 
 (defun %update-open-complex (host entity normalised)
   "Update the host's open-complex run state after ENTITY was created

@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.15
+#+VERSION: 0.14.16
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67269,6 +67269,8 @@ One of the most characteristic AutoLISP functions because it exposes CAD entitie
 
 
 A group belongs to the subclass whose marker precedes it. When the marker of an ancestor subclass is followed by the family's own marker, a group the ancestor requires placed after that second marker makes the call fail (nil): ARC's 10 / 40 after =(100 . "AcDbArc")= once =(100 . "AcDbCircle")= came first, and ATTDEF / ATTRIB's 10 / 40 / 1 after =(100 . "AcDbAttributeDefinition")= / =(100 . "AcDbAttribute")= once =(100 . "AcDbText")= came first. Groups before any marker, optional ancestor groups (39, 210, 7, 41, 72, ...), common ones (8, 62) and data without the ancestor's marker are accepted. AutoCAD 2022 accepts every ARC arrangement and refuses the attribute ones; BricsCAD refuses both, leaving ERRNO unchanged. Measured: AutoCAD 2022, BricsCAD V25 / V26 (2026-11-16), BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.70 (entmake-subclass-group-order); ARC under the BricsCAD dialects only.
+
+Some groups may be left out. Both products make a POLYLINE from ~(0 . "POLYLINE")~ alone (66 is 1, 70 is 0, 10 is the origin) and an LWPOLYLINE without 70; its 90 is always the number of its points. An MTEXT without 10, 40 or 1 is at the origin, as high as ~TEXTSIZE~, empty; an ELLIPSE without 41 and 42 is whole. BricsCAD also puts at the origin a POINT, an INSERT or an ELLIPSE without 10, and the missing corners of a 3DFACE, where AutoCAD returns nil. A VERTEX without 40 and 41 takes those of its 2D POLYLINE on AutoCAD, and is 0 wide on BricsCAD. An LWPOLYLINE has a group 43 only when all its widths are the same. AutoCAD 2022 loses a point of an LWPOLYLINE that has no 90. Measured: AutoCAD 2022, BricsCAD V25.2 / V27.1 (probe-entmake-required.lsp and probe-pedit-curves*.lsp, 2026-12-23). clautolisp: since 2.6.96, except the lost point.
 *** clautolisp
 
 On success ~entmake~ returns the *supplied* definition list verbatim —
