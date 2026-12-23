@@ -28,6 +28,10 @@
 ;;;; Distances are arc lengths from the start of the curve: a bulge segment
 ;;;; contributes R * |theta|, theta = 4 * atan(bulge).
 ;;;;
+;;;;   ELLIPSE     param = angle, 41 .. 42, raised by 2pi when 42 is not above 41;
+;;;;   SPLINE      param = that of its knots.
+;;;; The last two are the type :SMOOTH, in smooth-curves.lisp.
+;;;;
 ;;;; What happens OUTSIDE the curve, at its ends and off it differs per entity
 ;;;; and per PRODUCT (the measured behaviour, AutoCAD's for every dialect but
 ;;;; the BricsCAD ones). The rules live in the functions below, each with its
@@ -276,6 +280,8 @@ lists of a 2D/3D POLYLINE's VERTEX sub-entities. PRODUCT (:autocad or
             (%polyline-vertices-from-vertex-dxfs dxf vertex-dxfs)
             (logbitp 0 flags) :polyline
             (third (%cg-v (or (%cg-ref dxf 10) '(0 0 0)))) product))))
+      ((equal type "ELLIPSE") (%make-smooth-curve :ellipse dxf product))
+      ((equal type "SPLINE") (%make-smooth-curve :spline dxf product))
       (t nil))))
 
 (defun host-curve-descriptor (host ename)
@@ -305,6 +311,7 @@ POLYLINE the following VERTEX entities up to SEQEND), or NIL."
     (:arc (* (getf curve :radius) (- (getf curve :end-angle) (getf curve :start-angle))))
     (:polyline (reduce #'+ (%segments curve) :key (lambda (s) (getf s :len))
                                              :initial-value 0.0d0))
+    (:smooth (%smooth-dist-at-param curve (getf curve :to)))
     (t nil)))
 
 (defun curve-total-angle (curve)
@@ -318,6 +325,7 @@ POLYLINE the following VERTEX entities up to SEQEND), or NIL."
   (case (getf curve :type)
     ((:line :circle :polyline :ray) 0.0d0)
     (:arc (getf curve :start-angle))
+    (:smooth (getf curve :from))
     (t nil)))
 
 (defun curve-end-param (curve)
@@ -326,6 +334,7 @@ POLYLINE the following VERTEX entities up to SEQEND), or NIL."
     (:circle +two-pi+)
     (:arc (getf curve :end-angle))
     (:polyline (coerce (length (%segments curve)) 'double-float))
+    (:smooth (getf curve :to))
     (t nil)))
 
 (defun %clamp-into (x lo hi scale)
@@ -386,6 +395,7 @@ extrapolates BELOW its start along its first segment (measured at -0.5 on a
 bulge segment: (5 5 0)), not above its end."
   (case (getf curve :type)
     (:circle (%cg-polar (getf curve :center) (getf curve :radius) param))
+    (:smooth (values (%smooth-value curve param)))
     (:arc (let ((p (%arc-param-on-arc curve param)))
             (and p (%cg-polar (getf curve :center) (getf curve :radius) p))))
     (t
@@ -416,6 +426,7 @@ first segment (measured -0.1 -> -0.1 * 5pi), nil above its end."
   (case (getf curve :type)
     ((:line :ray :xline) param)
     (:circle (* (getf curve :radius) param))
+    (:smooth (%smooth-dist-at-param curve param))
     (:arc (let ((p (if (%bricscad-p curve) (%bricscad-param-in-reach curve param) param)))
             (and p (* (getf curve :radius) (- p (getf curve :start-angle))))))
     (:polyline
@@ -452,6 +463,7 @@ nil at exactly getDistAtParam of the end param)."
         (bricscad (%bricscad-p curve)))
     (case (getf curve :type)
       (:line dist)
+      (:smooth (%smooth-param-at-dist curve dist))
       (:ray (and (>= dist (- *curve-param-tolerance*)) (max 0d0 dist)))
       (:xline dist)
       (:circle (let ((p (/ dist (getf curve :radius))))
@@ -501,6 +513,7 @@ catalogue case 376; not the unit vector).
 CIRCLE / ARC: R (-sin, cos). Polylines: see %SEGMENT-DERIV."
   (case (getf curve :type)
     (:line (%cg- (getf curve :end) (getf curve :start)))
+    (:smooth (nth-value 1 (%smooth-value curve param)))
     ((:ray :xline) (copy-list (getf curve :dir)))
     ((:circle :arc) (let ((r (getf curve :radius)))
                       (list (* (- r) (sin param)) (* r (cos param)) 0.0d0)))
@@ -515,6 +528,7 @@ ELEVATION as the Z of its second derivative (measured: (0 0 5) on a
 straight segment at elevation 5; BricsCAD (0 0 0))."
   (case (getf curve :type)
     ((:line :ray :xline) (list 0.0d0 0.0d0 0.0d0))
+    (:smooth (nth-value 2 (%smooth-value curve param)))
     ((:circle :arc) (let ((r (getf curve :radius)))
                       (list (* (- r) (cos param)) (* (- r) (sin param)) 0.0d0)))
     (:polyline
@@ -544,6 +558,7 @@ for AutoCAD, not for BricsCAD)."
 (defun %closest-and-param (curve pt extend)
   "(values POINT PARAM) of the curve point nearest PT (3D)."
   (case (getf curve :type)
+    (:smooth (%smooth-closest curve pt :extend extend))
     (:line
      (let* ((a (getf curve :start)) (len (getf curve :length)))
        (multiple-value-bind (cp f)
@@ -591,6 +606,10 @@ for AutoCAD, not for BricsCAD)."
 
 (defun curve-closest-point (curve pt &optional extend)
   (values (%closest-and-param curve (%plane-point curve pt) extend)))
+
+(defun curve-closest-point-seen (curve pt normal &optional extend)
+  "The point of CURVE, an ellipse or a spline, that is nearest PT seen along NORMAL."
+  (values (%smooth-closest curve (%plane-point curve pt) :extend extend :normal (%cg-v normal))))
 
 (defparameter *curve-bricscad-lwpolyline-tolerance* 1d-7
   "BricsCAD's LWPOLYLINE accepts a point 1e-8 off it in its plane (x and y
@@ -655,6 +674,10 @@ the end of a STRAIGHT segment: (1e-6, 1e-6) is on, (1e-5, 1e-5) off -- in
   "... at the end of a BULGE segment: (1e-8, 1e-8) on, (1e-6, 1e-6) off --
 in [1.41e-8, 1.41e-6).")
 
+(defparameter *curve-smooth-tolerance* 1d-6
+  "An ellipse on AutoCAD and a spline on both products: 1e-7 beside it is on, 1e-5 off, and
+1e-6 one or the other from case to case (probe curve-ellipse-spline).")
+
 (defun %segment-at (curve p)
   (and (eq (getf curve :type) :polyline)
        (values (%polyline-locate curve (or p 0d0)))))
@@ -687,6 +710,11 @@ or (values NIL NIL) for the strict default *CURVE-POINT-TOLERANCE*."
        (values (if (%bricscad-p curve)
                    *curve-bricscad-line-tolerance*
                    *curve-autocad-line-tolerance*)
+               nil))
+      ;; BricsCAD: the strict default for an ellipse
+      ((and (eq type :smooth) (not (and (%bricscad-p curve) (%smooth-ellipse-p curve))))
+       ;; exactly 1e-6 above it: off on AutoCAD, on on BricsCAD
+       (values (if (%bricscad-p curve) *curve-smooth-tolerance* (* *curve-smooth-tolerance* (- 1 1d-14)))
                nil))
       (t (values nil nil)))))
 
@@ -746,10 +774,10 @@ the end."
 (defun curve-param-at-point (curve pt)
   "Parameter of PT when it lies on the curve, else NIL -- with the measured
 vendor exceptions: AutoCAD's LWPOLYLINE ignores the Z of PT (1e-4 above
-the end vertex answers the end param); BricsCAD answers 0 instead of nil
-for a point off a LINE or a polyline lying in the plane Z = 0 (nil when
-elevated); a CIRCLE point just below angle 0 answers 2pi - epsilon on
-AutoCAD and 0 on BricsCAD."
+the end vertex answers the end param); BricsCAD takes a point off any curve
+for (0 0 0): when the curve begins or ends there it answers that end's param,
+else nil (probe curve-spline-off-point, V27); a CIRCLE point just below angle
+0 answers 2pi - epsilon on AutoCAD and 0 on BricsCAD."
   (let ((pt (%plane-point curve pt))
         (bricscad (%bricscad-p curve)))
     (when (and (not bricscad)
@@ -762,17 +790,25 @@ AutoCAD and 0 on BricsCAD."
          (cond ((and bricscad (eq (getf curve :type) :circle)
                      (> p (- +two-pi+ 1d-10)))
                 0.0d0)
+               ;; a closed curve: the end when PT is nearer to it, be it by the last bit
+               ((and (eq (getf curve :type) :smooth) (getf curve :closed)
+                     (or bricscad (not (%smooth-ellipse-p curve)))
+                     (< (- p (getf curve :from)) 1d-9)
+                     (< (%cg-dist pt (curve-end-point curve)) (%cg-dist pt (curve-start-point curve))))
+                (getf curve :to))
                ((and bricscad (eq (getf curve :type) :line))
                 (%bricscad-line-param curve pt))
                ((and (eq (getf curve :type) :polyline)
                      (eq (getf curve :subtype) :lwpolyline))
                 (%polyline-projected-end-param curve pt p))
                (t p)))
-        ((and bricscad cp
-              (member (getf curve :type) '(:line :polyline))
-              (zerop (%curve-plane-z curve)))
-         0.0d0)
+        ((and bricscad cp) (%param-of-end-at-origin curve))
         (t nil)))))
+
+(defun %param-of-end-at-origin (curve)
+  (flet ((origin-p (point) (and point (< (%cg-len point) *curve-point-tolerance*))))
+    (cond ((origin-p (curve-start-point curve)) (curve-start-param curve))
+          ((origin-p (curve-end-point curve)) (curve-end-param curve)))))
 
 (defun curve-dist-at-point (curve pt)
   (let ((p (curve-param-at-point curve pt))) (and p (curve-dist-at-param curve p))))
@@ -780,13 +816,18 @@ AutoCAD and 0 on BricsCAD."
 (defun curve-closed-p (curve)
   (case (getf curve :type)
     (:circle t)
-    (:polyline (getf curve :closed))
+    ((:polyline :smooth) (getf curve :closed))
     (t nil)))
 
+(defun curve-planar-p (curve)
+  (or (not (eq (getf curve :type) :smooth)) (and (getf curve :normal) t)))
+
 (defun curve-periodic-p (curve)
-  "CIRCLE and closed polylines (measured T on both vendors)."
+  "CIRCLE and closed polylines, an ELLIPSE even when it is an arc, and no SPLINE (measured on both
+vendors)."
   (case (getf curve :type)
     (:circle t)
+    (:smooth (%smooth-ellipse-p curve))
     (:polyline (getf curve :closed))
     (t nil)))
 
@@ -796,6 +837,7 @@ start (the vendor Area convention); a LINE has area 0. BricsCAD answers 0
 for an ARC whose stored angles lie outside [0, 2pi) (measured)."
   (case (getf curve :type)
     (:line 0.0d0)
+    (:smooth (%smooth-area curve))
     (:circle (* pi (getf curve :radius) (getf curve :radius)))
     (:arc (if (and (%bricscad-p curve) (getf curve :raw-out-of-range))
               0.0d0

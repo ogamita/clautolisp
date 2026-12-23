@@ -46,4 +46,4 @@ silent nil. The measures are in =probes/sunset/results/activex-step2*=.
 
 Not done: =GetLoopAt=, the options of =PEDIT=, and the differences listed in
 [[file:../open/deferred-activex-geometry-leftovers.issue][deferred-activex-geometry-leftovers]]. Found on the way:
-[[file:../open/deferred-vlax-curve-ellipse-and-spline.issue][deferred-vlax-curve-ellipse-and-spline]].
+[[file:deferred-vlax-curve-ellipse-and-spline.issue][deferred-vlax-curve-ellipse-and-spline]].

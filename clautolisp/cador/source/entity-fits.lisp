@@ -7,18 +7,6 @@
 
 ;;; --- B-splines ------------------------------------------------------------------------------
 
-(defun %de-boor (u span degree knots controls)
-  "The point at U, in the knots SPAN and SPAN + 1, of the B-spline of the CONTROLS, a vector."
-  (let ((d (make-array (1+ degree))))
-    (dotimes (j (1+ degree)) (setf (aref d j) (aref controls (+ j (- span degree)))))
-    (loop for r from 1 to degree
-          do (loop for j from degree downto r
-                   for low = (aref knots (+ j (- span degree)))
-                   for high = (aref knots (+ j 1 (- span r)))
-                   for a = (/ (- u low) (- high low))
-                   do (setf (aref d j) (%v+ (%v* (- 1 a) (aref d (1- j))) (%v* a (aref d j))))))
-    (aref d degree)))
-
 (defun %uniform-spline-points (controls degree closed steps)
   "STEPS points for each span of the uniform B-spline of the points CONTROLS; an open one
 begins and ends at the first and the last of them; the first point is not repeated in a
@@ -33,7 +21,7 @@ closed one."
       (setf (aref knots i) (if closed (- i degree) (max 0 (min spans (- i degree))))))
     (append (loop for span below spans
                   append (loop for step below steps
-                               collect (%de-boor (+ span (/ step steps)) (+ span degree) degree
+                               collect (clautolisp.autolisp-host:de-boor (+ span (/ step steps)) (+ span degree) degree
                                                  knots vector)))
             (unless closed (last controls)))))
 
@@ -264,80 +252,6 @@ follow the old ones there, before what was made since."
 (defparameter *offset-tolerance* 1d-5
   "How far from the true offset the spline may be, for a curve of size 1.")
 
-(defun %ellipse-curve (data)
-  "(values FUNCTION BREAKS NORMAL CLOSED-P): FUNCTION gives, at a parameter of a piece, the
-point and the two first derivatives."
-  (let* ((center (%3d (%group data 10))) (major (%3d (%group data 11)))
-         (minor (%ellipse-minor-axis data)) (from (%num (%group data 41 0.0d0)))
-         (to (%num (%group data 42 (* 2 pi)))))
-    (when (<= to from) (incf to (* 2 pi)))
-    (flet ((mix (a b) (%v+ (%v* a major) (%v* b minor))))
-      (values (lambda (u piece)
-                (declare (ignore piece))
-                (let ((c (cos u)) (s (sin u)))
-                  (values (%v+ center (mix c s)) (mix (- s) c) (mix (- c) (- s)))))
-              (loop for i to 4 collect (+ from (* i 1/4 (- to from))))
-              (%vunit (%3d (%group data 210 '(0 0 1))))
-              (>= (- to from) (- (* 2 pi) 1d-9))))))
-
-(defun %spline-derivative (controls knots degree)
-  "(values CONTROLS KNOTS) of the derivative."
-  (values (coerce (loop for i below (1- (length controls))
-                        for width = (- (aref knots (+ i degree 1)) (aref knots (1+ i)))
-                        collect (if (zerop width)
-                                    (%v* 0 (aref controls i))
-                                    (%v* (/ degree width) (%v- (aref controls (1+ i)) (aref controls i)))))
-                  'vector)
-          (subseq knots 1 (1- (length knots)))))
-
-(defun %plane-of-points (points normal)
-  "NORMAL when POINTS are in a plane it is the normal of, the normal of theirs, or NIL."
-  (flet ((flat-p (n) (every (lambda (p) (< (abs (%dot-product n (%v- p (first points))))
-                                           (* 1d-9 (+ 1 (%vlen p)))))
-                            points)))
-    (if (flat-p normal)
-        normal
-        (let ((sum (list 0.0d0 0.0d0 0.0d0)))
-          (loop for (p q) on (rest points) while q
-                do (setf sum (%v+ sum (%cross-product (%v- p (first points)) (%v- q (first points))))))
-          (and (plusp (%vlen sum)) (flat-p (%vunit sum)) (%vunit sum))))))
-
-(defun %spline-curve (data)
-  "As %ELLIPSE-CURVE; the normal is NIL when the spline is not in a plane."
-  (let* ((degree (%group data 71 3)) (points (%group-points data 10))
-         (weights (or (mapcar #'%num (%group-values data 41)) (mapcar (constantly 1.0d0) points)))
-         (controls (coerce (loop for p in points for w in weights
-                                 collect (append (%v* w p) (list w)))
-                           'vector))
-         (knots (coerce (mapcar #'%num (%group-values data 40)) 'vector))
-         (last (- (length knots) degree 1)))
-    (multiple-value-bind (controls1 knots1) (%spline-derivative controls knots degree)
-      (multiple-value-bind (controls2 knots2)
-          (if (> degree 1) (%spline-derivative controls1 knots1 (1- degree)) (values nil nil))
-        (values
-         (lambda (u span)
-           (destructuring-bind (p p1 p2)
-               (list (%de-boor u span degree knots controls)
-                     (%de-boor u (1- span) (1- degree) knots1 controls1)
-                     (if controls2
-                         (%de-boor u (- span 2) (- degree 2) knots2 controls2)
-                         (list 0.0d0 0.0d0 0.0d0 0.0d0)))
-             (flet ((part (v) (subseq v 0 3)))
-               (let* ((w (fourth p)) (c (%v* (/ w) (part p)))
-                      (c1 (%v* (/ w) (%v- (part p1) (%v* (fourth p1) c))))
-                      (c2 (%v* (/ w) (%v- (part p2) (%v+ (%v* (* 2 (fourth p1)) c1)
-                                                         (%v* (fourth p2) c))))))
-                 (values c c1 c2)))))
-         (loop for span from degree below last
-               for a = (aref knots span) for b = (aref knots (1+ span))
-               when (< a b) collect (list a b span))
-         (%plane-of-points points (%vunit (%3d (%group data 210 '(0 0 1)))))
-         (%flag-value data 70 1))))))
-
-(defun %curve-pieces (breaks)
-  "The pieces (FROM TO SPAN) of the BREAKS, which may be parameters."
-  (if (consp (first breaks)) breaks (loop for (a b) on breaks while b collect (list a b nil))))
-
 (defun %offset-pieces (curve pieces normal distance)
   "The pieces (FROM TO P P' Q Q') of the offset of CURVE by DISTANCE to its right, or NIL when
 the offset turns back somewhere."
@@ -390,8 +304,8 @@ the offset turns back somewhere."
   "The groups of the spline at DISTANCE on the right of the ellipse or the spline ENTITY, or NIL."
   (let ((data (entity-handle-data entity)))
     (multiple-value-bind (curve breaks normal closed)
-        (if (eq :ellipse (entity-handle-kind entity)) (%ellipse-curve data) (%spline-curve data))
-      (let ((pieces (and normal (%offset-pieces curve (%curve-pieces breaks) normal distance))))
+        (if (eq :ellipse (entity-handle-kind entity)) (clautolisp.autolisp-host:ellipse-curve data) (clautolisp.autolisp-host:spline-curve data))
+      (let ((pieces (and normal (%offset-pieces curve (clautolisp.autolisp-host:curve-pieces breaks) normal distance))))
         (multiple-value-bind (knots controls) (and pieces (%joined-pieces pieces))
           (when knots
             (let ((closed (and closed (%same-point-p (first controls) (car (last controls))))))

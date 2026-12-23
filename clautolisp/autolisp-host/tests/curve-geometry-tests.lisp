@@ -64,6 +64,9 @@
     (is (%cg~ (clautolisp.autolisp-host:curve-param-at-point pl '(4.0d0 0.0d0)) 0.4d0))))
 
 (test curve-unsupported-entities-are-nil
+  (is (null (%cg-curve '((0 . "HELIX")))))
+  ;; without their geometry
   (is (null (%cg-curve '((0 . "ELLIPSE")))))
+  (is (null (%cg-curve '((0 . "SPLINE")))))
   (is (null (%cg-curve '((0 . "POINT") (10 0.0d0 0.0d0 0.0d0)))))
   (is (null (%cg-curve '((0 . "LWPOLYLINE") (90 . 1) (70 . 0) (10 0.0d0 0.0d0))))))

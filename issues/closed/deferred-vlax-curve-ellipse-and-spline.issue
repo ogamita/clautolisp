@@ -1,0 +1,44 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-vlax-curve-ellipse-and-spline -- vlax-curve-* answer nil for an ellipse or a spline
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: cad-parity
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-23
+
+=(vlax-curve-getEndParam e)= and the other =vlax-curve-*= functions answer nil for an =ELLIPSE=, a
+=SPLINE=, a =HELIX= and a =LEADER= (=%curve= in =autolisp-builtins-core/source/api.lisp=, on purpose):
+the curve model of =autolisp-host= has only lines, circles, arcs and polylines. These are curves
+for AutoCAD and BricsCAD, which answer. A silent nil misleads programs.
+
+=%ellipse-curve= and =%spline-curve= (=cador/source/entity-fits.lisp=) already give the point and the
+two first derivatives at a parameter; the length, the parameter at a distance and the closest
+point need a numerical search.
+
+* Acceptance criteria
+
+- The parameters, points, distances, derivatives and closest points of ellipses, elliptical arcs
+  and splines, open and closed, measured on AutoCAD 2022 and BricsCAD V27, agree here within 1e-6.
+- The properties =Length= and =Area= read the same model.
+- The user manual (Curve geometry) lists the kinds of curves.
+
+* Done
+
+2026-12-23, clautolisp 2.6.95. Measured on AutoCAD 2022, BricsCAD V25 (fr) and V27 (en), which
+agree with each other: =probes/sunset/probe-curve-ellipse-spline.lsp=,
+=probe-curve-spline-off-point.lsp= (V27) and their results. The model is in
+=autolisp-host/source/smooth-curves.lisp=; the offsets of cador use the same evaluators.
+
+- Parameters, points, derivatives, areas and closest points agree within 1e-6, and so do the
+  lengths of ellipses.
+- *The lengths of splines do not, on purpose*: the products agree on 10.74461 for the cubic of the
+  probe, whose length is 10.7445037 (checked with 20000 chords and with quadrature). They are 1e-5
+  of the length off, 6e-5 on the rational one, and BricsCAD 1e-3 on the spline of degree 1.
+- BricsCAD takes a point that is not on a curve for (0 0 0), and answers when an end of the curve is
+  there. This holds for every kind of curve; what we had for lines and polylines (0 in the plane
+  Z = 0) came from curves that all began at the origin, and is corrected.
+- There is no =Length= property of a spline or an ellipse on either product.
+
+Not done, in [[file:../open/deferred-activex-geometry-leftovers.issue][deferred-activex-geometry-leftovers]]: =LEADER= and =HELIX=, still nil.
+*BricsCAD V25 and V27 stop at* =(vlax-curve-getPointAtParam leader 2.0)=: do not probe it there.
