@@ -177,9 +177,23 @@ With this the modelled action set is move / stretch / scale / array / rotate / f
 lookup, and the parameter set is linear / linear-scale / rotation / flip / visibility /
 lookup.
 
+* Progress -- point / polar parameters (clautolisp 2.5.249, 2026-12-23)
+
+=command-dynamic-block.lisp=: =%dynamic-move-vector= now dispatches on the parameter
+=:type=, so a *point* parameter (=:base (BX BY) :value (VX VY)=, a grip free in X and Y)
+and a *polar* parameter (=:base-distance D0 :base-angle A0 :value (D1 A1)=, angle in
+degrees, grip = =polar(distance,angle)=) each contribute a 2D displacement that drives the
+existing =:move= (and, unchanged, =:stretch=) action loops -- point by =value - base=,
+polar by =polar(value) - polar(base)=. No action-loop change was needed; both just read
+the generalised vector. Two cador tests:
+command-dynamic-block-round-trips-a-point-move,
+command-dynamic-block-round-trips-a-polar-move. Model-level only (no DWG persistence, no
+new operator/sysvar), so no spec change; RELEASE_NOTES updated.
+
 * Remaining (keeps this issue open)
 
-- The remaining parameter types: point / polar / alignment.
+- The =:alignment= parameter -- an insertion-time auto-rotate / auto-flip with no grip
+  property, so it has no headless model; deferred until the insertion/GUI surface exists.
 - Grips that edit parameter values.
 - The DWG =AcDbEvalGraph= / =AcDbBlockRepresentation= read and write (today the model
   is in-memory, not persisted to DWG).

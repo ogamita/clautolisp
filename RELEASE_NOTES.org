@@ -377,6 +377,14 @@ refactors with no user-visible effect do not require an entry.
   Polygonal, Restore, Lock, ...) remain deferred. See autolisp-spec =(vports)= Function Entry
   and the =MVIEW= Command Entry. Part of Phase 3 (2D parity) of the cadgui release-3.0 epic
   (deferred-cadgui-layouts-plotting item 4).
+- *Dynamic blocks: point and polar parameters* (2.5.249). The dynamic-block model gains
+  two more parameter types driving the existing move / stretch actions: a *point*
+  parameter (a grip free in X and Y, translating by the 2D =value - base=) and a *polar*
+  parameter (a grip given as =(distance angle)=, angle in degrees, translating by
+  =polar(value) - polar(base)=). Only the =:alignment= parameter now remains unmodelled
+  (it is an insertion-time auto-align with no grip property). Model-level (the authoring
+  surface is the deferred block editor); part of Phase 3 (2D parity) of the cadgui
+  release-3.0 epic (deferred-cadgui-dynamic-blocks).
 - *Dynamic blocks: stretch action* (2.5.239). The dynamic-block model gains a stretch
   action: instantiating the block translates only the selected members' points that lie
   within the action's stretch frame, so a line with one endpoint in the frame is stretched

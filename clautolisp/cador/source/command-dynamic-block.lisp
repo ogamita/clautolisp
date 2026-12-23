@@ -52,23 +52,60 @@
 ;;;; -- the :stretch action translates only the point groups of the selected members that
 ;;;;    lie within :frame by (V - B) * direction; points outside the frame stay (so a line
 ;;;;    with one end in the frame is stretched, not moved).
+;;;;   parameter (:name N :type :point :base (BX BY) :value (VX VY))
+;;;;   action    (:type :move :parameter N :selection (member-index ...))  [reused]
+;;;; -- a point parameter drives a :move (or :stretch) action by the 2D displacement
+;;;;    (value - base); unlike :linear the grip is free in both X and Y.
+;;;;   parameter (:name N :type :polar :base-distance D0 :base-angle A0 :value (D1 A1))
+;;;;   action    (:type :move :parameter N :selection (member-index ...))  [reused]
+;;;; -- a polar parameter's grip is a point given by (distance angle), angle in DEGREES;
+;;;;    it drives a :move (or :stretch) action by polar(D1,A1) - polar(D0,A0).
 ;;;;
-;;;; Deferred (see the issue): the remaining parameter types (point / polar / alignment),
-;;;; grips that edit parameter values, the DWG AcDbEvalGraph read/write, and the GUI
-;;;; authoring surface (BPARAMETER / BACTION in the block editor).
+;;;; Deferred (see the issue): the :alignment parameter (an insertion-time auto-rotate /
+;;;; auto-flip with no grip property, so it has no headless model), grips that edit
+;;;; parameter values, the DWG AcDbEvalGraph read/write, and the GUI authoring surface
+;;;; (BPARAMETER / BACTION in the block editor).
 ;;;; Authoring here is the programmatic model API below, exercised by tests; the
 ;;;; user-facing authoring is the (deferred) editor.
 
 (defun %dynamic-move-vector (parameter property-values)
-  "The translation vector a :linear PARAMETER contributes for PROPERTY-VALUES: (value -
-base) along the parameter's direction. PROPERTY-VALUES is an alist (name . value)."
+  "The 2D translation vector PARAMETER contributes for PROPERTY-VALUES (an alist
+(name . value)), dispatched on the parameter :type:
+
+  :linear -- (value - base) along the parameter's :direction; value and base are scalars
+             (the 1D grip distance). The result keeps the direction's arity.
+  :point  -- the current point minus the :base point, component-wise; value and :base are
+             2D points (X Y). The grip is free in X and Y, so both change.
+  :polar  -- the current polar point minus the base polar point. A polar point is
+             (distance angle) with the angle in DEGREES, resolved to the vector
+             distance*(cos angle, sin angle); value defaults to (:base-distance
+             :base-angle).
+
+Returns a list of double-floats (2 elements for :point / :polar; the :direction's arity
+for :linear). An unhandled type contributes no displacement -- (0 0)."
   (let* ((name (getf parameter :name))
-         (base (or (getf parameter :base) 0.0d0))
-         (cell (assoc name property-values :test #'string-equal))
-         (value (if cell (cdr cell) (or (getf parameter :value) base)))
-         (dir (or (getf parameter :direction) '(1.0d0 0.0d0)))
-         (k (- value base)))
-    (mapcar (lambda (c) (coerce (* k c) 'double-float)) dir)))
+         (cell (assoc name property-values :test #'string-equal)))
+    (case (getf parameter :type)
+      (:point
+       (let* ((base (or (getf parameter :base) '(0.0d0 0.0d0)))
+              (value (if cell (cdr cell) (or (getf parameter :value) base))))
+         (list (coerce (- (first value) (first base)) 'double-float)
+               (coerce (- (second value) (second base)) 'double-float))))
+      (:polar
+       (let* ((bd (or (getf parameter :base-distance) 0.0d0))
+              (ba (or (getf parameter :base-angle) 0.0d0))
+              (value (if cell (cdr cell) (or (getf parameter :value) (list bd ba))))
+              (d (first value)) (a (second value))
+              (rad (/ pi 180.0d0)))
+         (list (coerce (- (* d (cos (* a rad))) (* bd (cos (* ba rad)))) 'double-float)
+               (coerce (- (* d (sin (* a rad))) (* bd (sin (* ba rad)))) 'double-float))))
+      (:linear
+       (let* ((base (or (getf parameter :base) 0.0d0))
+              (value (if cell (cdr cell) (or (getf parameter :value) base)))
+              (dir (or (getf parameter :direction) '(1.0d0 0.0d0)))
+              (k (- value base)))
+         (mapcar (lambda (c) (coerce (* k c) 'double-float)) dir)))
+      (t (list 0.0d0 0.0d0)))))
 
 (defun %translate-member-data (data vec)
   "DATA (a member's DXF alist) with its point groups (10/11/13/14/15) translated by the

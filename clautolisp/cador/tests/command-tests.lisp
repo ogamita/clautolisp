@@ -3479,6 +3479,52 @@ xref tests to attach."
       (is (< (abs (- (first p1) 0.0d0)) 1d-6))     ; start stays at 0
       (is (< (abs (- (first p2) 13.0d0)) 1d-6)))))  ; end 10 -> 13
 
+(test command-dynamic-block-round-trips-a-point-move
+  ;; A point parameter + a move action: the grip is free in X and Y, so instantiating
+  ;; with a 2D property value translates the selected member by (value - base).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "DYNP"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYNP"
+     :parameters (list (list :name "P" :type :point :base '(0.0d0 0.0d0)
+                             :value '(0.0d0 0.0d0)))
+     :actions (list (list :type :move :parameter "P" :selection '(0))))
+    ;; value (3,4): both endpoints translate by (3,4)
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block
+                 mock "DYNP" '(("P" . (3.0d0 4.0d0)))))
+           (line (first (clautolisp.cador::%block-member-entities mock rep)))
+           (p1 (clautolisp.cador::%entity-group-value line 10))
+           (p2 (clautolisp.cador::%entity-group-value line 11)))
+      (is (< (abs (- (first p1) 3.0d0)) 1d-6))     ; (0,0) -> (3,4)
+      (is (< (abs (- (second p1) 4.0d0)) 1d-6))
+      (is (< (abs (- (first p2) 4.0d0)) 1d-6))     ; (1,0) -> (4,4)
+      (is (< (abs (- (second p2) 4.0d0)) 1d-6)))))
+
+(test command-dynamic-block-round-trips-a-polar-move
+  ;; A polar parameter + a move action: the grip point is (distance angle), angle in
+  ;; degrees; the move is polar(value) - polar(base). base (10 @ 0deg) = (10,0); value
+  ;; (10 @ 90deg) = (0,10); displacement = (-10,10).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "DYNPOL"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYNPOL"
+     :parameters (list (list :name "Q" :type :polar :base-distance 10.0d0 :base-angle 0.0d0
+                             :value '(10.0d0 0.0d0)))
+     :actions (list (list :type :move :parameter "Q" :selection '(0))))
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block
+                 mock "DYNPOL" '(("Q" . (10.0d0 90.0d0)))))
+           (line (first (clautolisp.cador::%block-member-entities mock rep)))
+           (p1 (clautolisp.cador::%entity-group-value line 10))
+           (p2 (clautolisp.cador::%entity-group-value line 11)))
+      (is (< (abs (- (first p1) -10.0d0)) 1d-6))   ; (0,0) -> (-10,10)
+      (is (< (abs (- (second p1) 10.0d0)) 1d-6))
+      (is (< (abs (- (first p2) -9.0d0)) 1d-6))    ; (1,0) -> (-9,10)
+      (is (< (abs (- (second p2) 10.0d0)) 1d-6)))))
+
 (test command-dynamic-block-vlax-reports-truth
   ;; IsDynamicBlock is true for a dynamic block (base or representation) and false for a
   ;; plain block; EffectiveName of a *U representation is its dynamic parent.
