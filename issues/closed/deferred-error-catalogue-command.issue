@@ -1,10 +1,10 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-error-catalogue-command -- COMMAND / COMMAND-S refusing input, per dialect
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: divergence
 #+DEPENDS: deferred-dialect-warning-rules-section-7
-#+BRANCH: -
+#+BRANCH: command-s-unknown-command
 #+DATE: 2026-12-11
 
 Split out of =issues/closed/error-processing-per-dialect.issue= (section
@@ -94,3 +94,15 @@ ERRNO -2 on BricsCAD V25 / V27. Not done for the AutoCAD dialects: the engine
 also calls unknown the AutoCAD commands it does not model, and an error for
 those would be wrong. It needs the command inventory (GETCNAME's table) to tell
 the two apart.
+
+* Closed 2026-12-23 (clautolisp 2.6.78)
+
+389 done under the AutoCAD dialects: COMMAND-S signals when its first token is no
+command that the inventory (cador/data/cad-commands.sexp) or GETCNAME's table
+knows. A command that AutoCAD has and cador has not stays nil with its notice. A
+command of BricsCAD only is not refused either: the inventory's :bricscad-only is
+not reliable (=issues/open/command-inventory-bricscad-only-marks.issue=).
+
+P11 is in =issues/open/deferred-vendor-oddities-of-the-gaps-probes.issue=: under
+VL-CATCH-ALL-APPLY the same call is nil on AutoCAD (catalogue case 391), as in
+clautolisp; only a script sees the cancellation.

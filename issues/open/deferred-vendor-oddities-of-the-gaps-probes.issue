@@ -22,4 +22,5 @@ most look like bugs of the product.
 | (cvunit '(1 2) "inch" "cm") | BricsCAD V25 returns (1.0 2.0) | converts, as AutoCAD and V27 |
 | (expand 1) | AutoCAD 2 | 1 |
 | (setvar "CECOLOR" "red") | a French AutoCAD refuses it | 1, as an English one |
+| (command "_LINE" "pas-un-point" "") in a command run by a script | AutoCAD calls *error* with "Fonction annulee" and drops the script; nil under vl-catch-all-apply | nil |
 | CMDACTIVE after -LAYER Set of a missing layer | BricsCAD V25: 4 | 0 |

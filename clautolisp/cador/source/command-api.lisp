@@ -1120,17 +1120,56 @@ with (\"LINE\"); cador signalled no command event before."
        document :command reaction
        (list (clautolisp.autolisp-runtime:make-autolisp-string name))))))
 
+(defmacro %embed-command-names (file)
+  "The command names of FILE (relative to this source file), read at compile
+time."
+  (with-open-file (in (merge-pathnames file (or *compile-file-truename* *load-truename*))
+                      :external-format :utf-8)
+    (with-standard-io-syntax
+      (let ((*read-eval* nil))
+        `',(read in)))))
+
+(defparameter *inventoried-commands*
+  (let ((table (make-hash-table :test #'equal)))
+    (dolist (name (%embed-command-names "../data/cad-commands.sexp") table)
+      (setf (gethash name table) t)))
+  "The names of the commands of the specification's inventory, most of which
+cador does not have (scripts/command-names-to-cador.py).")
+
+(defun %autocad-knows-command-p (host name)
+  "True when NAME, a command name without its prefixes, may be a command of
+AutoCAD: it is in the inventory, which does not tell reliably which product
+has it, or GETCNAME answers for it, in either language."
+  (or (gethash name *inventoried-commands*)
+      (ignore-errors (host-getcname host name))
+      (ignore-errors (host-getcname host (concatenate 'string "_" name)))))
+
+(defun %refuse-unknown-command-s (host token name)
+  "Under an AutoCAD dialect, the error of a COMMAND-S whose command TOKEN is
+none of AutoCAD's: \"Erreur inconnue de (command-s).\" on AutoCAD 2022, where
+COMMAND returns nil (deferred-error-catalogue-command, case 389). A command
+that AutoCAD has and cador has not is no error: the notice says it."
+  (when (and clautolisp.autolisp-runtime:*command-synchronous-p*
+             (eq :autocad (%current-product))
+             (not (%autocad-knows-command-p host name)))
+    (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+     :invalid-command-argument
+     "COMMAND-S: unknown command ~A."
+     token)))
+
 (defun %execute-command-tokens (host tokens)
   "Interpret TOKENS — one HOST-COMMAND call's normalized sequence —
 executing the drawing commands the engine knows, and the LISP commands
 registered with vlax-add-cmd; the first unknown command name stops
 interpretation (the sequence stays recorded on the command log either way).
 An engine command never signals (a CAD rejects bad input to COMMAND without a
-LISP error); a LISP command's own errors propagate. An engine command that
+LISP error), but for a COMMAND-S that starts with a name AutoCAD does not know
+(%REFUSE-UNKNOWN-COMMAND-S); a LISP command's own errors propagate. An engine command that
 fails, and an unknown command, are reported on the console with a `; cador:'
 notice (subject to CMDECHO, as the echo is) instead of vanishing: either is
 clautolisp declining what the program asked for (cador-4 slice 4)."
-  (loop while tokens
+  (loop with first = tokens
+        while tokens
         do (let* ((refused (%bare-international-name host (first tokens)))
                   (name (%resolve-command-name host (%command-name (first tokens))))
                   (handler (and name (not refused) (gethash name *cador-commands*)))
@@ -1173,7 +1212,9 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                    (t
                     (when name
                       (%command-notice host "unknown command ~A" name)
-                      (%unknown-command-errno))
+                      (%unknown-command-errno)
+                      (when (eq tokens first)
+                        (%refuse-unknown-command-s host (first tokens) name)))
                     (return)))))
   nil)
 

@@ -1,0 +1,28 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: command-inventory-bricscad-only-marks -- commands of AutoCAD marked as BricsCAD's only
+#+STATUS: OPEN
+#+PRIORITY: P3
+#+TYPE: documentation
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-23
+
+=autolisp-spec/documentation/command-names.sexp= marks 708 commands
+=:bricscad-only=. For 33 of them AutoCAD 2022's own GETCNAME answers (table
+=clautolisp/cador/data/getcname/fr_FR.sexp=): -3DOSNAP, -BHATCH, -OSNAP, -STYLE,
+-TEXT, AIDIMFLIPARROW, AIDIMPREC, AIDIMSTYLE, AIMLEADEREDITADD,
+AIMLEADEREDITREMOVE, BHATCH, BLIPMODE, CENTER, CLEANSCREENON, CVSHOW, DATE, DIM1,
+DIMOVERRIDE, DTEXT, DWGCODEPAGE, DXFIN, DXFOUT, EXPLORER, FILEOPEN, FILES,
+GEOMAPMODE, IMAGEFRAME, IMPRINT, PSETUPIN, RTPAN, RTZOOM, RULESURF, SHADE. (Some
+are system variables, for which AutoCAD's GETCNAME answers too: check each.)
+
+Others are commands of AutoCAD that accoreconsole does not have, so that the sweep
+of 2026-12-18 could not see them: RENDER, DDEDIT, MENULOAD, MSLIDE, VLIDE,
+VISUALSTYLES, TCASE and more.
+
+* To do
+
+Run =probes/sunset/probe-getcname-sweep.lsp= in AutoCAD's GUI, correct the marks,
+and the Availability of the entries of the specification that follow them. Then
+COMMAND-S could refuse, under the AutoCAD dialects, a command that only BricsCAD
+has (cador, =%autocad-knows-command-p=).

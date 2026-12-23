@@ -896,6 +896,7 @@ documentation:
     # this repository meets, and one it has already met. Seconds, in a lane
     # that always runs (test-file-without-in-suite-runs-nothing).
     - make check-test-suite-membership
+    - make check-cad-command-names
     # NB: check-native-pipeline-changes and check-ci-classify-changes moved to
     # the unconditional ci:sanity lane (this documentation lane is now change-
     # gated, and those classifier guards must run on EVERY pipeline).

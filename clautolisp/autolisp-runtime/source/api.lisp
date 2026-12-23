@@ -5120,6 +5120,11 @@ COMMAND token sequence to the HAL backend HOST. The autolisp-host
 module installs #'HOST-COMMAND here when loaded; tests may rebind
 it to capture routed tokens without a host system.")
 
+(defvar *command-synchronous-p* nil
+  "True while the tokens of a COMMAND-S are delivered to the host. AutoCAD
+refuses an unknown command name there with an error, where COMMAND returns
+nil (deferred-error-catalogue-command, case 389).")
+
 (defun autolisp-format-real (value)
   "The host-independent AutoLISP spelling of a real VALUE: the double-float
 PRINC form with the CL float-type marker elided and any exponent normalised
@@ -5327,12 +5332,14 @@ no command-input reading (nil, symbols, nested lists, functions, …)."
       "COMMAND argument must be a string, number, point list, entity name, or selection set, got ~S."
       value))))
 
-(defun dispatch-autolisp-command (values &optional (context (current-evaluation-context)))
+(defun dispatch-autolisp-command (values &optional (context (current-evaluation-context))
+                                            synchronous-p)
   "Normalize the evaluated argument VALUES to command tokens and route
 them through the active host's command channel in a single call.
 Returns the host's result. Signals :host-not-supported when no HAL
 backend (or no host module) is attached. Shared by the COMMAND /
-COMMAND-S special forms and the VL-CMDF builtin."
+COMMAND-S special forms and the VL-CMDF builtin. SYNCHRONOUS-P is true for
+COMMAND-S (*COMMAND-SYNCHRONOUS-P*)."
   (let ((tokens (mapcar #'command-token-from-value values))
         (host   (current-evaluation-host context))
         (router *host-command-function*))
@@ -5340,7 +5347,8 @@ COMMAND-S special forms and the VL-CMDF builtin."
       (signal-autolisp-runtime-error
        :host-not-supported
        "No host backend is attached; COMMAND requires a CAD host."))
-    (funcall router host tokens)))
+    (let ((*command-synchronous-p* synchronous-p))
+      (funcall router host tokens))))
 
 (defun %command-nil-argument-cancels-p (values context)
   "True when a NIL among the evaluated COMMAND arguments VALUES cancels the
@@ -5384,13 +5392,13 @@ other dialects signal :invalid-command-argument."
     (cond
       ((%command-nil-argument-cancels-p
         (if symbol-position (subseq values 0 symbol-position) values) context)
-       (dispatch-autolisp-command '() context)
+       (dispatch-autolisp-command '() context synchronous-p)
        (unless synchronous-p
          (set-autolisp-errno -3 context)))
       (symbol-position
-       (dispatch-autolisp-command (subseq values 0 symbol-position) context))
+       (dispatch-autolisp-command (subseq values 0 symbol-position) context synchronous-p))
       (t
-       (dispatch-autolisp-command values context))))
+       (dispatch-autolisp-command values context synchronous-p))))
   nil)
 
 (defun eval-command-s-form (arguments context)

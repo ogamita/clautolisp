@@ -14200,7 +14200,7 @@ survive the session as they do in the product's .cfg file."
 (defun builtin-vl-unload-vlx (name)    (declare (ignore name)) nil)
 (defun builtin-vl-list-exported-functions (&optional name) (declare (ignore name)) nil)
 (defun builtin-command-function (&rest arguments)
-  ;; The FUNCTION binding of COMMAND / COMMAND-S. A direct call
+  ;; The FUNCTION binding of COMMAND. A direct call
   ;; (command ...) is still the special form (EVAL-COMMAND-FORM), but on
   ;; AutoCAD and BricsCAD COMMAND is an ordinary function, so
   ;; (apply 'command lst), (mapcar 'command ...) and (funcall ...) work
@@ -14208,6 +14208,11 @@ survive the session as they do in the product's .cfg file."
   ;; (found by probes/sources/probe-commands.lsp, 2026-10-03). Same
   ;; routing, same nil return.
   (dispatch-autolisp-command arguments)
+  nil)
+
+(defun builtin-command-s-function (&rest arguments)
+  ;; The same for COMMAND-S, whose unknown command is an error on AutoCAD.
+  (dispatch-autolisp-command arguments (current-evaluation-context) t)
   nil)
 
 (defun builtin-vl-cmdf (&rest arguments)
@@ -15648,7 +15653,7 @@ current. Returns T."
    (make-core-builtin-subr "VL-VBARUN"               #'builtin-vl-vbarun)
    (make-core-builtin-subr "VL-CMDF"                 #'builtin-vl-cmdf)
    (make-core-builtin-subr "COMMAND"                 #'builtin-command-function)
-   (make-core-builtin-subr "COMMAND-S"               #'builtin-command-function)
+   (make-core-builtin-subr "COMMAND-S"               #'builtin-command-s-function)
    (make-core-builtin-subr "VL-ACAD-DEFUN"           #'builtin-vl-acad-defun)
    (make-core-builtin-subr "VL-ACAD-UNDEFUN"         #'builtin-vl-acad-undefun)
    (make-core-builtin-subr "VL-GET-RESOURCE"         #'builtin-vl-get-resource)

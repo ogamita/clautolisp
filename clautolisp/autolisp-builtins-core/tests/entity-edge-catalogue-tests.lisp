@@ -491,3 +491,21 @@ error comes back as (:ERROR message)."
                             (%edge-string dialect "(vl-string-translate \"abc\" \"\" \"abc\")")
                             (%edge-string dialect "(vl-string-translate \"aa\" \"xy\" \"abc\")")))
                "~S" dialect)))
+
+(test command-s-of-a-name-that-is-no-command
+  ;; deferred-error-catalogue-command, case 389: an error on AutoCAD 2022, nil on
+  ;; BricsCAD; COMMAND and VL-CMDF never signal
+  (%edge-line-rows
+   '(("(command-s \"_NOSUCHCMD\")" nil :error nil)
+     ("(command-s \"NOSUCHCMD\" '(0 0))" nil :error nil)
+     ("(apply 'command-s '(\"_NOSUCHCMD\"))" nil :error nil)
+     ("(command \"_NOSUCHCMD\")" nil nil nil)
+     ("(apply 'command '(\"_NOSUCHCMD\"))" nil nil nil)
+     ;; an alias is no command name there
+     ("(command-s \"_REC\" '(0 0) '(1 1))" nil :error nil)
+     ;; commands AutoCAD has and cador has not: documented, or known to GETCNAME
+     ("(command-s \"_.RENDER\")" nil nil nil)
+     ("(command-s \"_-PURGE\" \"_A\" \"*\" \"_N\")" nil nil nil)
+     ("(command-s \"_LINE\" '(0 0) '(5 5) \"\")" nil nil nil)
+     ("(command-s)" nil nil nil)
+     ("(command-s \"\")" nil nil nil))))

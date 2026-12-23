@@ -434,6 +434,7 @@
    #:*default-runtime-host*
    ;; COMMAND special form (deferred-command-special-form issue)
    #:*host-command-function*
+   #:*command-synchronous-p*
    #:command-token-from-value
    #:dispatch-autolisp-command
    #:run-autolisp-script-line

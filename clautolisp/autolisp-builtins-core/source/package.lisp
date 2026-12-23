@@ -75,6 +75,7 @@
                 #:set-autolisp-function-list-definition
                 #:set-autolisp-symbol-function
                 #:current-evaluation-dialect
+                #:current-evaluation-context
                 #:emit-dotdot-path-portability-warning
                 #:emit-forward-slash-ellipsis-portability-warning
                 #:current-evaluation-host
