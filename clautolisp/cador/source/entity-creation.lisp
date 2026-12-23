@@ -273,13 +273,14 @@ of the lines on the points."
          (points (loop for (x y) in points collect (list x y (third (first points)))))
          (scale (if bricscad (%num (%sysvar-value host "CMLSCALE" 1.0d0)) 1.0d0))
          (justification (if bricscad (%sysvar-value host "CMLJUST" 0) 1))
-         (offsets (%mline-offsets scale justification)))
-    (append (%entity-head host "MLINE" "AcDbMline")
-            (list (cons 2 (%mline-style-name host bricscad)) (cons 40 scale)
-                  (cons 70 justification) (cons 71 1) (cons 72 (length points))
-                  (cons 73 (if bricscad 0 (length offsets)))
-                  (cons 10 (first points)) (cons 210 (list 0.0d0 0.0d0 1.0d0)))
-            (%mline-vertices points offsets nil bricscad))))
+         (current (%sysvar-value host "CMLSTYLE" "Standard")))
+    (multiple-value-bind (style offsets) (%mline-style-groups host current)
+      (append (%entity-head host "MLINE" "AcDbMline")
+              style
+              (list (cons 40 scale) (cons 70 justification) (cons 71 1) (cons 72 (length points))
+                    (cons 73 (if bricscad 0 (length offsets)))
+                    (cons 10 (first points)) (cons 210 (list 0.0d0 0.0d0 1.0d0)))
+              (%mline-vertices points (%mline-offsets offsets scale justification) nil bricscad)))))
 
 (defun %entity-edges (entity)
   "ENTITY as (START END GROUPS REVERSED-GROUPS), the edge groups of a hatch loop; START is

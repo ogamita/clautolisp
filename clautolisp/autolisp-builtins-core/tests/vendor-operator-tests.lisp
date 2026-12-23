@@ -1908,8 +1908,9 @@ and 75 and its Type, PL a new one.")
     (is-fit '("((0.5 -0.5 5000.0 -5000.0 0.5 -0.5) ((0.0 1.0 0.0) (1.0 0.0 0.0) (1.0 0.0 0.0)) T)"
               "((1.0 -1.0 -1000.0 1000.0 1.0 -1.0) ((1.0 0.0 0.0) (1.0 0.0 0.0) (1.0 0.0 0.0)) nil)")
             "(defun ml (l) (vla-addmline ms (pts l))) (defun fr (d / a n r) (foreach x d (cond ((= 74 (car x)) (setq n T)) ((and n (= 41 (car x))) (setq n nil r (cons (rd (cdr x)) r))))) (reverse r)) (defun of (d k) (mapcar 'cdr (vl-remove-if '(lambda (x) (/= k (car x))) d))) (setvar \"CMLSCALE\" 2.0) (setvar \"CMLJUST\" 1) (list (fr (en (ml '(0.0 0.0 0.0 4.0 0.0 0.0 0.0 0.0 0.0)))) (of (en (ml '(0.0 0.0 0.0 0.0 0.0 0.0 4.0 0.0 0.0))) 12) (bad 'ml (list '(0.0 0.0 0.0))))")
-    ;; BricsCAD computes the distances again when the scale or the justification changes
-    (is-fit '("((0.5 -0.5) (0.5 -0.5) (1.0 -1.0) (5.0 5.0 0.0) T (W R W W nil nil))"
+    ;; BricsCAD computes the distances again when the scale or the justification changes,
+    ;; AutoCAD when the points do
+    (is-fit '("((0.5 -0.5) (3.0 0.0) (6.0 0.0) (5.0 5.0 0.0) T (W R W W nil nil))"
               "((0.0 -3.0) (3.0 0.0) (6.0 0.0) (5.0 5.0 0.0) nil (W R W W nil nil))")
             "(defun fr (d / a n r) (foreach x d (cond ((= 74 (car x)) (setq n T)) ((and n (= 41 (car x))) (setq n nil r (cons (rd (cdr x)) r))))) (setq r (reverse r)) (list (car r) (cadr r))) (setvar \"CMLSCALE\" 1.0) (setvar \"CMLJUST\" 0) (setq o (vla-addmline ms (pts l1)) k (ro o '(\"Coordinates\" \"StyleName\" \"MLineScale\" \"Justification\" \"Length\" \"Closed\"))) (vla-put-mlinescale o 3.0) (setq r (list (fr (en o)))) (vla-put-justification o 2) (vla-put-coordinates o (pts '(1.0 1.0 0.0 5.0 1.0 0.0 5.0 5.0 0.0 0.0 5.0 0.0))) (setq r (cons (fr (en o)) r) h (cdr (assoc 11 (cdr (member (assoc 11 (cdr (member (assoc 11 (en o)) (en o)))) (en o)))))) (vla-scaleentity o (p 0 0 0) 2.0) (append (reverse r) (list (fr (en o)) h (bad 'vla-put-justification (list o 5)) k))")
     (is-fit '("((0.0 -0.5 0.0) (4.5 3.0 0.0))" "((0.0 -1.0 0.0) (5.0 3.0 0.0))")
@@ -2144,3 +2145,33 @@ each thing, rounded.")
       ;; lines, percent codes, a height, a fraction
       (is-fit "((6.326 2.042) (4.453 5.366) (7.337 5.366) (3.502 2.154) (6.718 5.176) (4.315 4.719) (0.776 2.0))"
              "(defun tx (s w) (rd (mapcar '(lambda (k) (cdr (assoc k (entget (entmakex (list '(0 . \"MTEXT\") '(100 . \"AcDbEntity\") '(100 . \"AcDbMText\") '(10 0.0 0.0 0.0) '(40 . 2.0) (cons 41 w) (cons 1 s))))))) '(42 43)))) (mapcar '(lambda (x) (tx (car x) (cadr x))) '((\"R100\" 0.0) (\"one\\\\Ptwo\" 0.0) (\"two words\" 5.0) (\"%%c5\" 0.0) (\"\\\\H2x;big\" 0.0) (\"30\\\\S1^2;\" 0.0) (\" \" 0.0)))")))
+(defparameter +multiline-helpers+
+  "(defun sty (n l) (dictadd (cdr (assoc -1 (dictsearch (namedobjdict) \"ACAD_MLINESTYLE\"))) n (entmakex (append (list '(0 . \"MLINESTYLE\") '(100 . \"AcDbMlineStyle\") (cons 2 n) '(70 . 0) '(3 . \"\") '(62 . 256) '(51 . 1.5708) '(52 . 1.5708) (cons 71 (length l))) (apply 'append (mapcar '(lambda (o) (list (cons 49 o) '(62 . 256) '(6 . \"BYLAYER\"))) l)))))) (defun fr (d / n r) (foreach x d (cond ((= 74 (car x)) (setq n T)) ((and n (= 41 (car x))) (setq n nil r (cons (rd (cdr x)) r))))) (reverse r)) (defun ml (l) (vla-addmline ms (pts l))) (defun sum (d) (list (cdr (assoc 2 d)) (= (type (cdr (assoc 340 d))) 'ENAME) (cdr (assoc 73 d)) (fr d))) (defun md (l / e) (setq e (entlast)) (apply 'command (cons \"_.MLINE\" l)) (if (not (equal e (entlast))) (sum (entget (entlast))))) (foreach v '((\"CMLSCALE\" 1.0) (\"CMLJUST\" 0)) (setvar (car v) (cadr v))) (sty \"Mix\" '(-1.0 2.0 0.5)) "
+  "AutoLISP: STY a multiline style with its lines at some distances, FR the distances in an MLINE, SUM
+its style and them, ML and MD a new one, by AddMLine and by the command; the style Mix.")
+
+(test multilines-are-drawn-in-their-style
+  ;; probes/sunset/probe-multiline-styles.lsp, -2 and -3
+  (%with-fit-checks
+    (flet ((is-in (expected source)
+             (is-fit expected (concatenate 'string +multiline-helpers+ source))))
+      ;; the lines from the highest to the lowest, whatever the order in the style
+      (is-in '("(\"MIX\" \"MIX\" \"MIX\" ((\"MIX\" T 3 (0.0 -1.5 -3.0 0.0 -1.5 -3.0)) (\"MIX\" T 3 (2.0 0.5 -1.0 2.0 0.5 -1.0)) (\"MIX\" T 3 (3.0 1.5 0.0 3.0 1.5 0.0))))"
+                 "(\"Mix\" \"MIX\" \"Mix\" ((\"Mix\" T 3 (0.0 -1.5 -3.0 0.0 -1.5 -3.0)) (\"Mix\" T 3 (2.0 0.5 -1.0 2.0 0.5 -1.0)) (\"Mix\" T 3 (3.0 1.5 0.0 3.0 1.5 0.0))))")
+             "(list (cdr (assoc 2 (cdr (dictsearch (cdr (assoc -1 (dictsearch (namedobjdict) \"ACAD_MLINESTYLE\"))) \"mix\")))) (setvar \"CMLSTYLE\" \"MIX\") (getvar \"CMLSTYLE\") (mapcar '(lambda (j) (setvar \"CMLJUST\" j) (md '((0.0 0.0) (4.0 0.0) \"\"))) '(0 1 2)))")
+      ;; no such style: an error
+      (is-in '("(T \"MIX\")"
+                 "(T \"Mix\")")
+             "(setvar \"CMLSTYLE\" \"Mix\") (list (vl-catch-all-error-p (vl-catch-all-apply 'setvar '(\"CMLSTYLE\" \"NONE-SUCH\"))) (getvar \"CMLSTYLE\"))")
+      ;; the options of the command
+      (is-in '("((\"MIX\" T 3 (4.0 1.0 -2.0 4.0 1.0 -2.0)) \"MIX\" 1 2.0 nil)"
+                 "((\"Mix\" T 3 (4.0 1.0 -2.0 4.0 1.0 -2.0)) \"Mix\" 1 2.0 NIL)")
+             "(list (md '(\"_ST\" \"Mix\" \"_J\" \"_Z\" \"_S\" 2.0 (0.0 0.0) (4.0 0.0) (4.0 3.0) \"_U\" \"\")) (getvar \"CMLSTYLE\") (getvar \"CMLJUST\") (getvar \"CMLSCALE\") (md '((0.0 0.0) \"\")))")
+      ;; AddMLine, then its properties
+      (is-in '("((\"MIX\" T 3 (2.0 0.5 -1.0 2.0 0.5 -1.0)) \"MIX\" (2.0 0.5 -1.0 2.0 0.5 -1.0) (9.0 4.5 0.0 9.0 4.5 0.0))"
+                 "((\"Mix\" T 0 (0.0 -1.5 -3.0 0.0 -1.5 -3.0)) \"Mix\" (9.0 4.5 0.0 9.0 4.5 0.0) (9.0 4.5 0.0 9.0 4.5 0.0))")
+             "(setvar \"CMLSTYLE\" \"Mix\") (setq o (ml '(0.0 0.0 0.0 4.0 0.0 0.0)) r (list (vla-get-stylename o) (sum (en o)))) (vla-put-mlinescale o 3.0) (vla-put-justification o 2) (setq r (cons (fr (en o)) r)) (vla-put-coordinates o (pts '(0.0 0.0 0.0 0.0 5.0 0.0))) (reverse (cons (fr (en o)) r))")
+      ;; the name in the style is not its key
+      (is-in '("(T \"Outer\" \"OUTER\" (\"OUTER\" T 1 (0.7 0.7)))"
+                 "(T \"Outer\" \"Other\" (\"Other\" T 0 (0.0 0.0)))")
+             "(setq d (cdr (assoc -1 (dictsearch (namedobjdict) \"ACAD_MLINESTYLE\"))) e (cdr (assoc -1 (dictsearch d \"MIX\")))) (dictremove d \"Mix\") (sty \"Other\" '(0.7)) (setq e (cdr (assoc -1 (dictsearch d \"Other\")))) (dictrename d \"Other\" \"Outer\") (list (vl-catch-all-error-p (vl-catch-all-apply 'setvar '(\"CMLSTYLE\" \"Other\"))) (setvar \"CMLSTYLE\" \"Outer\") (getvar \"CMLSTYLE\") (sum (en (ml '(0.0 0.0 0.0 4.0 0.0 0.0)))))"))))

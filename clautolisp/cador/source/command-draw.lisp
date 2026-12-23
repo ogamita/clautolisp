@@ -394,29 +394,32 @@ a tangent (a unit vector). The knots are spaced by the POWER of the chords: 1, 1
 (define-cador-command "SPLINE" '%cmd-spline)
 
 ;;; MLINE: points until RETURN (or _Close), in the current multiline
-;;; style, scale and justification (CMLSTYLE, CMLSCALE, CMLJUST). Only the
-;;; STANDARD style's two elements (offsets +0.5 and -0.5) are modelled.
+;;; style, scale and justification (CMLSTYLE, CMLSCALE, CMLJUST), which its
+;;; options _STyle, _Scale and _Justification set; _Undo drops a point.
 ;;; Measured on BricsCAD (0,0) (4,0) (4,3), scale 20, Top: per vertex the
 ;;; vertex (11), the outgoing segment direction (12; the last segment's at
 ;;; the end), the miter (13: the normalised sum of the adjacent segments'
 ;;; left normals), then per element 74=2, the distance along the miter
 ;;; (offset x scale / (miter . left normal)), 0, 75=0.
+;;; Other styles: probes/sunset/probe-multiline-styles.lsp.
 
 (defun %sysvar-value (host name default)
   (let ((cell (ignore-errors (cador-sysvar host name))))
     (if cell (sysvar-cell-value cell) default)))
 
-(defun %mline-offsets (scale justification)
-  "The distances of the two lines of the style Standard from the points, on their left; the
-JUSTIFICATION 0 puts the upper line on them, 1 the middle, another one the lower line."
-  (mapcar (lambda (offset) (* scale offset))
-          (case justification (0 '(0.0d0 -1.0d0)) (1 '(0.5d0 -0.5d0)) (t '(1.0d0 0.0d0)))))
+(defun %mline-offsets (offsets scale justification)
+  "The distances from the points, on their left, of the lines at OFFSETS, the highest first; the
+JUSTIFICATION 0 puts the highest line on them, 1 the middle of the style, another one the lowest."
+  (let ((zero (case justification
+                (0 (first offsets)) (1 0.0d0) (t (car (last offsets))))))
+    (mapcar (lambda (offset) (* scale (- offset zero))) offsets)))
 
-(defun %mline-style-name (host bricscad)
-  "CMLSTYLE; measured: AutoCAD names the style \"STANDARD\", BricsCAD \"Standard\"."
-  (let* ((style (%sysvar-value host "CMLSTYLE" "Standard"))
-         (name (if (stringp style) style "Standard")))
-    (if bricscad name (string-upcase name))))
+(defun %mline-style-groups (host name)
+  "(values GROUPS OFFSETS) of a multiline in the style NAME: its groups 2 and 340."
+  (multiple-value-bind (handle own-name offsets) (%mline-style host name :own t)
+    (if (and handle offsets)
+        (values (list (cons 2 own-name) (cons 340 handle)) offsets)
+        (values (list (cons 2 (if (stringp name) name "Standard"))) (list 0.5d0 -0.5d0)))))
 
 (defun %mline-directions (points closed bricscad)
   "The direction of each segment of a multiline. Of one between two points at the same place,
@@ -454,27 +457,45 @@ that of the next one on BricsCAD, up on AutoCAD."
   (let ((closed nil) (points '()))
     (loop
       (let ((token (first tokens)))
+        ;; the options, before the first point
+        (loop while (and (null points) (rest tokens))
+              do (cond ((%command-option-p token "st" "style")
+                        (host-setvar host "CMLSTYLE" (second tokens)))
+                       ((%command-option-p token "s" "scale")
+                        (let ((scale (%command-token-number (second tokens))))
+                          (when scale (host-setvar host "CMLSCALE" scale))))
+                       ((%command-option-p token "j" "justification")
+                        (let ((place (position-if (lambda (names)
+                                                    (apply #'%command-option-p (second tokens) names))
+                                                  '(("t" "top") ("z" "zero") ("b" "bottom")))))
+                          (when place (host-setvar host "CMLJUST" place))))
+                       (t (return)))
+                 (setf tokens (cddr tokens) token (first tokens)))
         (cond ((null tokens) (return))
               ((equal token "") (pop tokens) (return))
-              ((%command-option-p token "c" "close") (setf closed t) (pop tokens) (return))
+              ((and points (%command-option-p token "c" "close"))
+               (setf closed t) (pop tokens) (return))
+              ((and (rest points) (%command-option-p token "u" "undo")) (pop points) (pop tokens))
               ((%command-token-point token)
                (push (%command-token-point token) points) (pop tokens))
               (t (return)))))
     (setf points (nreverse points))
     (when (>= (length points) 2)
-      (let* ((scale (coerce (%sysvar-value host "CMLSCALE" 1.0d0) 'double-float))
-             (just (%sysvar-value host "CMLJUST" 0))
-             (offsets (%mline-offsets scale just)))
-        (%command-entity
-         host
-         (append (list (cons 0 "MLINE")
-                       (cons 100 "AcDbEntity") (cons 100 "AcDbMline")
-                       (cons 8 (%current-layer-name host))
-                       (cons 2 (%mline-style-name host (%command-bricscad-p)))
-                       (cons 40 scale) (cons 70 just) (cons 71 (if closed 3 1))
-                       (cons 72 (length points)) (cons 73 (length offsets))
-                       (cons 10 (first points)))
-                 (%mline-vertices points offsets closed (%command-bricscad-p))))))
+      (multiple-value-bind (style offsets)
+          (%mline-style-groups host (%sysvar-value host "CMLSTYLE" "Standard"))
+        (let* ((scale (coerce (%sysvar-value host "CMLSCALE" 1.0d0) 'double-float))
+               (just (%sysvar-value host "CMLJUST" 0))
+               (offsets (%mline-offsets offsets scale just)))
+          (%command-entity
+           host
+           (append (list (cons 0 "MLINE")
+                         (cons 100 "AcDbEntity") (cons 100 "AcDbMline")
+                         (cons 8 (%current-layer-name host)))
+                   style
+                   (list (cons 40 scale) (cons 70 just) (cons 71 (if closed 3 1))
+                         (cons 72 (length points)) (cons 73 (length offsets))
+                         (cons 10 (first points)))
+                   (%mline-vertices points offsets closed (%command-bricscad-p)))))))
     tokens))
 
 (define-cador-command "MLINE" '%cmd-mline)

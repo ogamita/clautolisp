@@ -246,6 +246,37 @@ is no change of the drawing: DBMOD is left as it was."
       (setf handle (and handle
                         (clautolisp.drawing:dictionary-member-handle drawing handle key))))))
 
+;;; Multiline styles: probes/sunset/probe-multiline-styles*.lsp, on AutoCAD 2022, BricsCAD V25 and V27.
+
+(defun %mline-style (host name &key own)
+  "(values HANDLE NAME OFFSETS) of the multiline style with the key NAME, NIL when there is none;
+when OWN is true, NAME may also be the name in the style.
+Its name is the key in capitals on AutoCAD, the one in the style on BricsCAD; the OFFSETS of its
+lines, the highest first."
+  (let* ((key (cador-string-value name))
+         (drawing (cador-active-drawing host))
+         (handle
+           (and (stringp key)
+                (or (%named-object-handle host "ACAD_MLINESTYLE" key)
+                    (and own
+                         (loop for (nil . member) in (clautolisp.drawing:dictionary-object-entries
+                                                      drawing (%named-object-handle host "ACAD_MLINESTYLE"))
+                               for style = (safe-find-entity drawing member)
+                               when (and style
+                                         (equalp key (cador-string-value
+                                                      (cdr (assoc 2 (entity-handle-data style))))))
+                                 return member)))))
+         (style (and handle (safe-find-entity drawing handle))))
+    (when style
+      (let ((data (entity-handle-data style)))
+        (values handle
+                (if (eq (%current-product) :bricscad)
+                    (or (cador-string-value (cdr (assoc 2 data))) key)
+                    (string-upcase key))
+                (sort (loop for (code . value) in data
+                            when (eql code 49) collect (coerce value 'double-float))
+                      #'>))))))
+
 (defmethod host-namedobjdict ((host cador))
   (handle->ename host (clautolisp.drawing:entity-handle-id (%ensure-root-dictionary host))))
 

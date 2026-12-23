@@ -1186,39 +1186,34 @@ with :BASE or :OFFSET, which returns the new one."
 
 ;;; --- Multilines --------------------------------------------------------------------------------------------
 
-(defun %put-mline (data points)
-  "The MLINE DATA through POINTS, with its scale and its justification."
+(defun %put-mline (host data points)
+  "The MLINE DATA through POINTS, with its style, its scale and its justification."
   (let* ((from (member 11 data :key #'car))
-         ;; AutoCAD leaves the distances of the lines as they are
-         (offsets (if (%bricscad-p)
-                      (%mline-offsets (%num (%group data 40 1.0d0)) (%group data 70 0))
-                      (or (%mline-own-offsets from) (%mline-offsets 1.0d0 1)))))
+         (offsets (nth-value 1 (%mline-style-groups host (%group data 2 "Standard")))))
     (append (%put-groups (ldiff data from) 10 (first points) 72 (length points))
-            (%mline-vertices points offsets (%flag-value data 71 2) (%bricscad-p))
+            (%mline-vertices points
+                             (%mline-offsets offsets (%num (%group data 40 1.0d0)) (%group data 70 0))
+                             (%flag-value data 71 2) (%bricscad-p))
             (remove-if-not #'xdata-cell-p from))))
 
-(defun %mline-own-offsets (groups)
-  "The distances of the lines at the first vertex of an open MLINE, whose vertices are GROUPS."
-  (loop for ((code) next) on groups
-        until (and (eql code 11) distances)
-        when (eql code 74) collect (%num (cdr next)) into distances
-        finally (return distances)))
+;;; AutoCAD leaves the lines where they are when the scale or the justification changes, until the
+;;; points do (probe-multiline-styles-3.lsp).
 
 (define-entity-property "Coordinates" (:mline)
   :get (%points-variant (%group-points data 11))
   :put (let ((points (%point-values value name 3)))
          (unless (or (rest points) (%bricscad-p)) (%refuse-value name value))
-         (%put-mline data points)))
+         (%put-mline host data points)))
 
 (define-entity-property "MLineScale" (:mline)
   :get (%num (%group data 40 1.0d0))
   :put (let ((new (%put-group data 40 (%real-value value name))))
-         (if (%bricscad-p) (%put-mline new (%group-points data 11)) new)))
+         (if (%bricscad-p) (%put-mline host new (%group-points data 11)) new)))
 
 (define-entity-property "Justification" (:mline)
   :get (%group data 70 0)
   :put (let ((new (%put-group data 70 (%integer-value value name 0 (if (%bricscad-p) nil 2)))))
-         (if (%bricscad-p) (%put-mline new (%group-points data 11)) new)))
+         (if (%bricscad-p) (%put-mline host new (%group-points data 11)) new)))
 
 (define-entity-property "StyleName" (:mline) :get (%al-string (%group data 2 "Standard")))
 
