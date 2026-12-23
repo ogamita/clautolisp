@@ -143,6 +143,7 @@
                (:bmp (hide-light-grey
                       (values (dib-pixels data 14 :start (octets-field data 10 4)))))
                (:gif (gif-pixels data))
+               (:jpeg (hide-light-grey (jpeg-pixels data)))
                (t (image-error "a picture that clautolisp cannot put in an image list.")))))))
 
 (defun scaled-pixels (pixels width height)

@@ -8,6 +8,7 @@
 
 #include <QAbstractTableModel>
 #include <QImage>
+#include <QPixmap>
 #include <QPointer>
 #include <QTableView>
 
@@ -23,6 +24,7 @@ struct GridCell {
     int image = -1;                     // that when it is not checked
     bool checked = false;
     int whenChecked = -1;               // the image then, for the style 3
+    QPixmap layer;                      // what it shows of the layer it names
 };
 
 class GridModel : public QAbstractTableModel {

@@ -2123,8 +2123,8 @@ clautolisp. So a script that shows such a form needs ~-i~, as above.
   three reals is a point, as in a CAD.
 - Image lists :: ~dcl-ImageList-GetCount~, ~dcl-ImageList-GetSize~ and
   ~dcl-ImageList-SetAt~, for the property ~ImageList~ of grids, list views, tab strips and
-  trees, which can be set to the image list of another control. The images are bitmaps, PNG
-  GIF and icons, *not JPEG or metafiles*. Light grey (192 192 192) is
+  trees, which can be set to the image list of another control. The images are bitmaps, PNG,
+  GIF, JPEG (not in CMYK) and icons, *not metafiles*. Light grey (192 192 192) is
   transparent. A list that has been emptied takes the size of the next image.
 - Combo boxes and list boxes :: all the functions ~dcl-ComboBox-...~ and
   ~dcl-ListBox-...~ of OpenDCL. The form must be active, as in a CAD.

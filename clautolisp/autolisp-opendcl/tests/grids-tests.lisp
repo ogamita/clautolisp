@@ -432,3 +432,26 @@ renderer was sent."
                   (3 "12,34,56" -1) (4 "Yellow" 2))
                 (evaluate "(reverse trace)"))))
    (grids-project)))
+
+(test cells-of-layers-show-their-colour-and-state
+  (let ((*drawing-p* t))
+    (multiple-value-bind (value sent)
+        (value-with-grids
+         "(defun layer (name colour flags)
+            (entmake (list '(0 . \"LAYER\") '(100 . \"AcDbSymbolTableRecord\")
+                           '(100 . \"AcDbLayerTableRecord\")
+                           (cons 2 name) (cons 70 flags) (cons 62 colour))))
+          (layer \"Ice\" 1 1) (layer \"Dark\" -3 0)
+          (dcl-Grid-AddRow g \"\") (dcl-Grid-AddRow g \"\") (dcl-Grid-AddRow g \"\")
+          (foreach row '((0 \"ice\") (1 \"Dark\") (2 \"none\"))
+            (dcl-Grid-SetCellStyle g (car row) 0 27)
+            (dcl-Grid-SetCellText g (car row) 0 (cadr row)))
+          (dcl-Grid-GetCellText g 0 0)"
+         '((:request 1 :cell-items 1 2 0 0)))
+      (is (equal "ice" value))
+      (is (equal '(("ice" 27 -1 nil -1 (1 nil t)) ("Dark" 27 -1 nil -1 (3 t nil))
+                   ("none" 27))
+                 (mapcar #'first (first (last (sent-to sent 2 "Rows"))))))
+      (is (equal '((:ok (("0" -1 (7 nil nil)) ("Dark" -1 (3 t nil)) ("Ice" -1 (1 nil t)))))
+                 (loop for message in sent
+                       when (eq (first message) :reply) collect (third message)))))))

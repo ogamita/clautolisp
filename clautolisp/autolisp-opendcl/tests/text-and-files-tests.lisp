@@ -330,3 +330,100 @@ one and two are the image lists."
                 (dcl-Form-Show Demo/Main)")
      (is (equal '(nil t (4 0) t t 1 "more text" 9 0 t nil t "01" "more text" t t "some text")
                 (evaluate "r"))))))
+
+;;; JPEG files
+
+(defparameter *jpeg-files*
+  '((:baseline
+     "ffd8ffe000104a46494600010100000100010000ffdb00430002010101010102010101020202"
+     "02020403020202020504040304060506060605060606070908060709070606080b08090a0a0a"
+     "0a0a06080b0c0b0a0c090a0a0affdb004301020202020202050303050a0706070a0a0a0a0a0a"
+     "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a"
+     "0a0a0a0a0a0affc00011080010001003011100021101031101ffc40016000101010000000000"
+     "000000000000000009080affc40014100100000000000000000000000000000000ffc4001701"
+     "0003010000000000000000000000000008090a07ffc400141101000000000000000000000000"
+     "00000000ffda000c03010002110311003f0091c2f9f01140be88f06eb2034069b087da83ffd9")
+    (:progressive
+     "ffd8ffe000104a46494600010100000100010000ffdb00430002010101010102010101020202"
+     "02020403020202020504040304060506060605060606070908060709070606080b08090a0a0a"
+     "0a0a06080b0c0b0a0c090a0a0affdb004301020202020202050303050a0706070a0a0a0a0a0a"
+     "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a"
+     "0a0a0a0a0a0affc20011080010001003011100021101031101ffc40016000101010000000000"
+     "0000000000000000080709ffc40017010003010000000000000000000000000007080906ffda"
+     "000c03010002100310000001918bdf0450be2386ec8341a6c87ea3ffc4001410010000000000"
+     "0000000000000000000020ffda00080101000105021fffc40014110100000000000000000000"
+     "000000000020ffda0008010301013f011fffc400141101000000000000000000000000000000"
+     "20ffda0008010201013f011fffc40014100100000000000000000000000000000020ffda0008"
+     "010100063f021fffc40014100100000000000000000000000000000020ffda0008010100013f"
+     "211fffda000c03010002000300000010000fffc4001411010000000000000000000000000000"
+     "0020ffda0008010301013f101fffc40014110100000000000000000000000000000020ffda00"
+     "08010201013f101fffc40014100100000000000000000000000000000020ffda000801010001"
+     "3f101fffd9")
+    (:half-colours
+     "ffd8ffe000104a46494600010100000100010000ffdb00430002010101010102010101020202"
+     "02020403020202020504040304060506060605060606070908060709070606080b08090a0a0a"
+     "0a0a06080b0c0b0a0c090a0a0affdb004301020202020202050303050a0706070a0a0a0a0a0a"
+     "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a"
+     "0a0a0a0a0a0affc00011080010001003012200021101031101ffc40016000101010000000000"
+     "000000000000000009080affc40014100100000000000000000000000000000000ffc4001401"
+     "0100000000000000000000000000000000ffc400281100010203040b00000000000000000000"
+     "121113081415020442610617182122232541446264ffdd00040001ffda000c03010002110311"
+     "003f0091c8a03769b0891825d5ed2fafbefbfe280833f4db553c913baee45ae926d8b46e552e"
+     "97338a65d99632bb804bfb91e11e2fffd9")
+    (:grey
+     "ffd8ffe000104a46494600010100000100010000ffdb00430002010101010102010101020202"
+     "02020403020202020504040304060506060605060606070908060709070606080b08090a0a0a"
+     "0a0a06080b0c0b0a0c090a0a0affc0000b080010001001011100ffc400160001010100000000"
+     "00000000000000000009080affc40014100100000000000000000000000000000000ffda0008"
+     "010100003f0091c8a03769b1ffd9"))
+  "Files of 16 by 16 pixels, in hexadecimal: a red square, a green one on its right, a blue
+one and a light grey one below.")
+
+(defun jpeg-file (kind)
+  (let ((text (format nil "~{~A~}" (cdr (assoc kind *jpeg-files*)))))
+    (coerce (loop for i from 0 below (length text) by 2
+                  collect (parse-integer text :start i :end (+ i 2) :radix 16))
+            '(vector (unsigned-byte 8)))))
+
+(defun jpeg-colours (octets)
+  "(RED GREEN BLUE) near the four corners."
+  (let ((pixels (clautolisp.autolisp-opendcl::jpeg-pixels octets)))
+    (loop for (x y) in '((2 2) (13 2) (2 13) (13 13))
+          for place = (* 4 (+ x (* 16 y)))
+          collect (loop for i from 2 downto 0
+                        collect (aref (clautolisp.autolisp-opendcl::pixels-octets pixels)
+                                      (+ place i))))))
+
+(defun near-colours-p (one two)
+  (every (lambda (a b) (every (lambda (x y) (<= (abs (- x y)) 8)) a b)) one two))
+
+(test jpeg-files-are-read
+  (dolist (kind '(:baseline :progressive :half-colours))
+    (is (near-colours-p '((250 10 10) (10 250 10) (10 10 250) (192 192 192))
+                        (jpeg-colours (jpeg-file kind)))
+        "~S" kind))
+  (is (near-colours-p '((82 82 82) (151 151 151) (37 37 37) (192 192 192))
+                      (jpeg-colours (jpeg-file :grey)))))
+
+(test a-damaged-jpeg-file-is-an-error-of-its-own
+  (dolist (kind '(:baseline :progressive))
+    (let ((file (jpeg-file kind)))
+      (loop for length from 3 below (length file) by 7
+            do (is (eq :refused
+                       (handler-case (jpeg-colours (subseq file 0 length))
+                         (clautolisp.autolisp-opendcl::image-file-error () :refused)))
+                   "~S ~D" kind length)))))
+
+(test a-jpeg-file-goes-in-an-image-list
+  (with-image-file
+   (jpeg-file :baseline)
+   "(list (dcl-ImageList-SetAt one -1 new) (dcl-ImageList-GetCount one)
+          (dcl-ImageList-SetAt two 0 new) (dcl-ImageList-GetSize two))"
+   (lambda (program)
+     (is (equal '(2 3 0 (16 16)) (evaluate program)))
+     ;; the light grey is not shown, as in a bitmap
+     (let ((pixels (clautolisp.autolisp-opendcl::pixels-of-file (jpeg-file :baseline))))
+       (is (equal '(255 0)
+                  (loop for (x y) in '((2 2) (13 13))
+                        collect (aref (clautolisp.autolisp-opendcl::pixels-octets pixels)
+                                      (+ 3 (* 4 (+ x (* 16 y))))))))))))

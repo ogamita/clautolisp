@@ -178,8 +178,9 @@ its images any more."
 ;;; The renderer
 
 (defun cell-to-wire (control row column)
-  "(TEXT STYLE IMAGE CHECKED OTHER): without the last ones when they say nothing,
-and TEXT alone when it is all there is."
+  "(TEXT STYLE IMAGE CHECKED OTHER LAYER): without the last ones when they say
+nothing, and TEXT alone when it is all there is. LAYER is the LAYER-STATE of the
+layer that TEXT names, for the style of layers."
   (let* ((cell (nth-cell row column))
          (text (grid-cell-text-or-empty cell))
          (image (if cell (grid-cell-image cell) -1))
@@ -189,7 +190,9 @@ and TEXT alone when it is all there is."
       (3 (list text style (toggle-image control row column nil)
                (cell-checked-p control row column)
                (toggle-image control row column t)))
-      (t (cond ((/= image -1) (list text style image))
+      (t (cond ((and (= style 27) (layer-state text))
+                (list text style -1 nil -1 (layer-state text)))
+               ((/= image -1) (list text style image))
                ((plusp style) (list text style))
                (t text))))))
 
@@ -279,7 +282,8 @@ of an image, of a colour or of a lineweight, or -1."
             (26 (mapcar (lambda (name) (list name -1))
                         (folder-list (grid-cell-text-or-empty
                                       (nth-cell row column)))))
-            (27 (names (table-names :layer)))
+            (27 (loop for (name value) in (names (table-names :layer))
+                      collect (list name value (layer-state name))))
             (28 (names (table-names :dimstyle)))
             (32 (append (pairs *lineweight-items*) (own)))
             (33 (append (names (table-names :ltype)) (own)))
