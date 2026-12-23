@@ -353,10 +353,19 @@ NIL when it is closed. NIL for a kind that makes no boundary here."
 
 ;;; --- Leaders --------------------------------------------------------------------
 
+(defvar *dimension-data* nil
+  "The groups of the dimension or the leader that is drawn again, or NIL for a new one.")
+
+(defun %dimension-setting (host name default)
+  "The dimension variable NAME: the one of the entity that is drawn again, or the current one."
+  (if *dimension-data*
+      (%dimension-value host *dimension-data* name)
+      (%sysvar-value host name default)))
+
 (defun %dimension-variable (host name default)
   "The dimension variable NAME, times DIMSCALE when it is a size."
-  (let ((value (%sysvar-value host name default))
-        (scale (%sysvar-value host "DIMSCALE" 1.0d0)))
+  (let ((value (%dimension-setting host name default))
+        (scale (%dimension-setting host "DIMSCALE" 1.0d0)))
     (if (floatp value) (* value (if (and (realp scale) (plusp scale)) scale 1.0d0)) value)))
 
 (defun %leader-hook (host note points)
@@ -371,9 +380,11 @@ NIL when it is closed. NIL for a kind that makes no boundary here."
              (right (> (first (car (last points 2))) (+ (first at) (/ whole 2)))))
         (values (list (if right (+ (first at) whole gap) (- (first at) gap))
                       ;; under the text; without DIMTAD, at the middle of it
-                      (- (second at) (if (eql 0 (%sysvar-value host "DIMTAD" 1))
-                                         (/ height 2)
-                                         (+ height gap)))
+                      ;; -- or at its insertion point when the leader is changed
+                      (- (second at) (cond ((not (eql 0 (%dimension-setting host "DIMTAD" 1)))
+                                            (+ height gap))
+                                           (*dimension-data* 0)
+                                           (t (/ height 2))))
                       (or (third at) 0.0d0))
                 width height right)))))
 

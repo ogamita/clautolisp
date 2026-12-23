@@ -10853,7 +10853,8 @@ and, with CHECK-MODIFY, when it can be set."
                 (t name))))
     (if (and (host-vlax-property-available-p (current-evaluation-host) vla name)
              (not (and check-modify
-                       (member name *read-only-com-properties* :test #'equalp))))
+                       (or (member name *read-only-com-properties* :test #'equalp)
+                           (host-vlax-property-read-only-p (current-evaluation-host) vla name)))))
         (autolisp-true)
         nil)))
 

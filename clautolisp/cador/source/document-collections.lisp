@@ -869,6 +869,7 @@ box around the point, 1% of the height of the view."
                                          (%require-com-string-argument args "Add")
                                          (%dictionary-dxf))))
      ("Delete" . %delete-dictionary-object-method))
+    (:hyperlinks ("Add" . %hyperlinks-add))
     (:groups
      ("Add" . ,(lambda (host object args)
                  (%add-dictionary-object host (%object-handle-of-kind object)
@@ -977,6 +978,7 @@ SummaryInfo of this file, or NIL."
                      t))
             (t (case type
                  (:group (values (entities (%group-handles host (%object-handle-of-kind object))) t))
+                 (:hyperlinks (values (mapcar #'com-object->vla (%hyperlink-objects host object)) t))
                  (:registered-applications (values (records :appid) t))
                  (:ucss (values (records :ucs) t))
                  (:viewports (values (records :vport) t))

@@ -332,13 +332,13 @@ of the spline's second derivative."
     (setf (aref row (1+ i)) s (aref row i) (- s))
     row))
 
-(defun %fit-spline (fit &key start-tangent end-tangent)
+(defun %fit-spline (fit &key start-tangent end-tangent (power 1))
   "Knots and control points of the cubic through the FIT points, natural at an end without
-a tangent (a unit vector)."
+a tangent (a unit vector). The knots are spaced by the POWER of the chords: 1, 1/2 or 0."
   (let* ((p 3)
          (params (let ((acc (list 0.0d0)))
                    (loop for (a b) on fit while b
-                         do (push (+ (first acc) (%vlen (%v- b a))) acc))
+                         do (push (+ (first acc) (%num (expt (%vlen (%v- b a)) power))) acc))
                    (nreverse acc)))
          (last-u (car (last params)))
          (knots (coerce (append (make-list 4 :initial-element 0.0d0)
