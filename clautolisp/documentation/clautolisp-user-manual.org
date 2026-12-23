@@ -1610,6 +1610,17 @@ provides that surface through the host backend:
   ~CreateTypedArray~ set the quoted symbols they are given: ~(vla-getentity u 'obj 'pt "Select: ")~.
   A unit out of range is an error on AutoCAD; BricsCAD takes the nearest one. ~GetInput~,
   ~GetSubEntity~, ~GetRemoteFile~, ~PutRemoteFile~ and ~LaunchBrowserDialog~ are not there: an error.
+- *Making entities.* The model space, the paper space and a block have ~AddText~, ~AddMText~,
+  ~AddPoint~, ~AddPolyline~, ~Add3DPoly~, ~AddRay~, ~AddXline~, ~AddEllipse~, ~AddSpline~,
+  ~AddSolid~, ~AddTrace~, ~Add3DFace~, ~AddShape~, ~AddMInsertBlock~, ~AddHatch~, ~AddLeader~ and
+  the dimensions ~AddDimAligned~, ~AddDimRotated~, ~AddDimRadial~, ~AddDimDiametric~,
+  ~AddDimOrdinate~, ~AddDimAngular~, ~AddDim3PointAngular~ and ~AddDimArc~, besides ~AddLine~,
+  ~AddCircle~, ~AddArc~ and ~AddLightWeightPolyline~. A dimension gets its block (~*D1~...) with
+  its lines, arrows and text, drawn with the dimension variables. A hatch is filled in three
+  steps: ~AddHatch~, ~AppendOuterLoop~ (and ~AppendInnerLoop~) with an array of objects, then
+  ~Evaluate~. AutoCAD refuses a ray without direction, a circle of radius 0, an array of 0 rows,
+  a leader of one point and an unknown shape; BricsCAD makes them. A leader without annotation
+  (~nil~) is an error here in every dialect.
 - ~(vlax-import-type-library :tlb-filename "acax24enu.tlb" :methods-prefix "axm-"
   :properties-prefix "axp-" :constants-prefix "axc-")~ makes ~axm-addline~, ~axp-get-color~ and
   ~axc-acRed~ work. The file must be there, but is not read: clautolisp knows the libraries

@@ -103,6 +103,32 @@ Left out, or not as on a product:
 - =vla-polarpoint= of a point given as a plain list is an error on AutoCAD (=vlax-invoke= takes
   it); clautolisp takes the list in both.
 
+** Slice 4, done 2026-12-23 (clautolisp 2.6.89)
+
+=cador/source/entity-creation.lisp= and =dimension-creation.lisp=; measured in AutoCAD 2022,
+BricsCAD V25.2 and V27.1 (=probes/sunset/probe-activex-step2d.lsp=: simple entities, =step2e=:
+hatches, leaders, dimensions, =step2f=: where the text of a dimension goes; the last not on V27).
+V25 and V27 answer alike.
+
+BricsCAD V25 stopped at =AddLeader= with =nil= for the annotation: *do not run that line there*.
+The probes do not have it any more.
+
+Left out, or not as on a product:
+
+- The patterns of hatches other than ANSI31, ANSI37 and SOLID have their name, but no lines (78 is
+  0): the definitions are in the products' own files. Gradients are not there.
+- The text of a dimension is placed as measured with the metric variables. DIMTAD 0 and DIMTIH 1
+  follow the documentation. Text that does not fit in the angle or in the arc: the products
+  move it outside, and the point of the arc (10 or 16) with it; here it stays in the middle.
+- BricsCAD puts the text of a radius or a diameter with a long leader 1.6 to 2.2 further than
+  here; the rule was not found. The width of "\U+2205" and of the arc sign is not that of the
+  products, which moves the text of a diameter by 0.3.
+- An aligned dimension between two equal points has its text elsewhere.
+- =AddMInsertBlock= makes no attributes.
+- A plain list is taken where AutoCAD wants a variant.
+- The properties of a dimension (Measurement, TextOverride, StyleName, TextPosition...) come with
+  slice 6.
+
 * Acceptance criteria
 
 - =entget=, the table functions and ActiveX see the same data after each call.

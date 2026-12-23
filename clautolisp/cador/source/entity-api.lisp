@@ -518,6 +518,11 @@ an object a dictionary owns."
     ("ATTRIB"  ("AcDbText" 39 10 40 1 50 41 51 7 71 72 11 210)
                ("AcDbAttribute" 2 70 73 74 280))
     ("INSERT"  ("AcDbBlockReference" 66 2 10 41 42 43 50 70 71 44 45 210))
+    ("INSERT AcDbMInsertBlock" ("AcDbMInsertBlock" 66 2 10 41 42 43 50 70 71 44 45 210))
+    ;; 2026-12-23 (probe-activex-step2d.lsp, both products)
+    ("POLYLINE AcDb3dPolyline" ("AcDb3dPolyline" 66 10 70 40 41 210 71 72 73 74 75))
+    ("VERTEX AcDb3dPolylineVertex" ("AcDbVertex")
+     ("AcDb3dPolylineVertex" 10 40 41 42 70 50 71 72 73 74))
     ;; probe entity-defaults, 2026-10-27 (both products); a SPLINE's repeated
     ;; 40 / 10 follow its own groups
     ("ELLIPSE" ("AcDbEllipse" 10 11 210 40 41 42))
@@ -555,7 +560,11 @@ an object a dictionary owns."
     ("LWPOLYLINE" (210 0.0d0 0.0d0 1.0d0))
     ("SOLID"   (210 0.0d0 0.0d0 1.0d0))
     ("TRACE"   (210 0.0d0 0.0d0 1.0d0))
-    ("POLYLINE" (210 0.0d0 0.0d0 1.0d0))))
+    ("POLYLINE" (210 0.0d0 0.0d0 1.0d0))
+    ("POLYLINE AcDb3dPolyline" (40 . 0.0d0) (41 . 0.0d0) (210 0.0d0 0.0d0 1.0d0) (71 . 0)
+                               (72 . 0) (73 . 0) (74 . 0) (75 . 0))
+    ("VERTEX AcDb3dPolylineVertex" (40 . 0.0d0) (41 . 0.0d0) (42 . 0.0d0) (50 . 0.0d0)
+                                   (71 . 0) (72 . 0) (73 . 0) (74 . 0))))
 
 ;;; Where AutoCAD and BricsCAD differ (same probe): (PRODUCT TYPE ...),
 ;;; replacing the type's layout / added to its defaults under that product.
@@ -604,6 +613,58 @@ an object a dictionary owns."
 (defun %view-code (pair)
   (and (consp pair) (%group-code-integer (car pair))))
 
+(defparameter *entget-types-as-stored*
+  '("HATCH" "LEADER" "SHAPE" "DIMENSION" "ARC_DIMENSION")
+  "Types without an entity family listed with the common groups first, then as they are
+stored: they have several classes, or codes that repeat (2026-12-23, both products,
+probe-activex-step2d.lsp and -step2e.lsp).")
+
+(defun %entity-space-groups (entity)
+  "The groups 67 and 410 of ENTITY, by the block it is in."
+  (let ((owner (entity-handle-block entity)))
+    (cond ((or (null owner) (string-equal owner "*Model_Space"))
+           (list (cons 67 0) (%al-default-pair 410 "Model")))
+          ((string-equal owner "*Paper_Space")
+           (list (cons 67 1) (%al-default-pair 410 (%layout-name owner))))
+          (t '()))))
+
+(defun %stored-body-order (entity rest)
+  "REST with the AcDbEntity marker and the common groups first; what follows the marker of
+the entity's own class keeps its order."
+  (let* ((own (member-if (lambda (pair)
+                           (and (eql 100 (%view-code pair))
+                                (not (string-equal "AcDbEntity" (%view-marker-name pair)))))
+                         rest))
+         (before (ldiff rest own))
+         ;; put after the entity was made; their codes have no other meaning there
+         (late (remove-if-not (lambda (pair) (member (%view-code pair) '(8 6 62 370 48 60 420)))
+                              own))
+         (common (append (remove-if (lambda (pair) (eql 100 (%view-code pair))) before) late)))
+    (if (null own)
+        rest
+        (append (list (cons 100 (clautolisp.autolisp-runtime:make-autolisp-string "AcDbEntity")))
+                (loop for code in *entget-common-codes*
+                      append (remove code common :key #'%view-code :test-not #'eql)
+                      when (eql code 410)
+                        append (and (notany (lambda (pair) (member (%view-code pair) '(67 410)))
+                                            common)
+                                    (%entity-space-groups entity)))
+                (remove-if (lambda (pair) (member (%view-code pair) *entget-common-codes*)) common)
+                (remove-if (lambda (pair) (member pair late :test #'eq)) own)))))
+
+(defun %entget-layout-type (entity type)
+  "TYPE, or the key of the layout of one of its other classes: \"TYPE CLASS\"."
+  (let ((flags (or (%entity-group-value entity 70) 0)))
+    (cond ((not (integerp flags)) type)
+          ((and (string= type "POLYLINE") (logtest 8 flags)) "POLYLINE AcDb3dPolyline")
+          ((and (string= type "VERTEX") (logtest 32 flags)) "VERTEX AcDb3dPolylineVertex")
+          ((string= type "INSERT")
+           (let* ((marker (cdr (find 100 (entity-handle-data entity) :from-end t
+                                     :key (lambda (pair) (and (consp pair) (car pair))))))
+                  (key (format nil "~A ~A" type marker)))
+             (if (assoc key *entget-type-layout* :test #'string=) key type)))
+          (t type))))
+
 (defun %vendor-body-order (entity rest)
   "REST (the entget view after the header) laid out as the vendors do for a
 graphical ENTITY: (100 . \"AcDbEntity\"), the common groups, then each
@@ -612,8 +673,10 @@ absent. Non-graphical objects and unknown types are left as they are."
   (let* ((type (%data-type-string (entity-handle-data entity)))
          (family (and type (clautolisp.drawing:find-entity-family type))))
     (if (not (and family (clautolisp.drawing:entity-family-graphical-p family)))
-        rest
-        (let* ((up (string-upcase type))
+        (if (member type *entget-types-as-stored* :test #'equalp)
+            (%stored-body-order entity rest)
+            rest)
+        (let* ((up (%entget-layout-type entity (string-upcase type)))
                ;; the non-vendor dialects follow AutoCAD
                (product (or (%current-product) :autocad))
                (layout (%entget-type-layout up product))
@@ -621,10 +684,7 @@ absent. Non-graphical objects and unknown types are left as they are."
                (trailing (cdr (assoc up *entget-type-trailing* :test #'string=)))
                (markers (remove-if-not (lambda (pair) (eql 100 (%view-code pair))) rest))
                (others (remove-if (lambda (pair) (eql 100 (%view-code pair))) rest))
-               (owner (entity-handle-block entity))
-               (space (cond ((or (null owner) (string-equal owner "*Model_Space")) :model)
-                            ((string-equal owner "*Paper_Space") :paper)
-                            (t nil)))
+               (space-groups (%entity-space-groups entity))
                (used '()))
           (labels ((take (code)
                      ;; the stored pair for CODE (not yet used), or NIL
@@ -642,10 +702,7 @@ absent. Non-graphical objects and unknown types are left as they are."
             (let* ((common
                      (loop for code in *entget-common-codes*
                            for pair = (or (take code)
-                                          (case code
-                                            (67 (and space (cons 67 (if (eq space :paper) 1 0))))
-                                            (410 (and (eq space :model)
-                                                      (%al-default-pair 410 "Model")))))
+                                          (assoc code space-groups))
                            when pair collect pair))
                    (segments
                      (loop for (name . codes) in layout

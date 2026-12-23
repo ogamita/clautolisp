@@ -325,8 +325,16 @@ of the spline's second derivative."
               (dotimes (k (1+ n)) (decf (aref m r k) (* f (aref m c k)))))))))
     (loop for r below n collect (/ (aref m r n) (aref m r r)))))
 
-(defun %fit-spline (fit)
-  "Knots and control points of the natural cubic through the FIT points."
+(defun %end-tangent-row (n knots i scale-index)
+  "Coefficients of the derivative at an end: 3 (P_I+1 - P_I) over the end's knot span."
+  (let ((row (make-array n :initial-element 0.0d0))
+        (s (/ 3 (- (aref knots (+ scale-index 1)) (aref knots scale-index)))))
+    (setf (aref row (1+ i)) s (aref row i) (- s))
+    row))
+
+(defun %fit-spline (fit &key start-tangent end-tangent)
+  "Knots and control points of the cubic through the FIT points, natural at an end without
+a tangent (a unit vector)."
   (let* ((p 3)
          (params (let ((acc (list 0.0d0)))
                    (loop for (a b) on fit while b
@@ -343,14 +351,19 @@ of the spline's second derivative."
                                        (dotimes (i n)
                                          (setf (aref row i) (%bspline-basis i p u knots)))
                                        row))
-                       (list (%second-derivative-row n knots p 0)
-                             (%second-derivative-row n knots p (- n 3))))))
+                       (list (if start-tangent
+                                 (%end-tangent-row n knots 0 3)
+                                 (%second-derivative-row n knots p 0))
+                             (if end-tangent
+                                 (%end-tangent-row n knots (- n 2) (- n 1))
+                                 (%second-derivative-row n knots p (- n 3)))))))
     (values knots
             (let ((coords (loop for axis below 3
                                 collect (%solve-linear
                                          rows
                                          (append (mapcar (lambda (pt) (nth axis pt)) fit)
-                                                 (list 0.0d0 0.0d0))))))
+                                                 (list (nth axis (or start-tangent '(0.0d0 0.0d0 0.0d0)))
+                                                       (nth axis (or end-tangent '(0.0d0 0.0d0 0.0d0)))))))))
               (apply #'mapcar #'list coords)))))
 
 (defun %cmd-spline (host tokens)

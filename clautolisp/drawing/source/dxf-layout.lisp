@@ -138,7 +138,8 @@ by a command or by ENTMAKE may have all their markers first."
   "The classes of an entity of TYPE whose data have the markers GIVEN."
   (let ((layout (rest (assoc type *dxf-class-codes* :test #'equalp)))
         (family (and type (find-entity-family type))))
-    (cond (layout (mapcar #'first layout))
+    (cond ((and (equalp type "INSERT") (equal given '("AcDbMInsertBlock"))) given)
+          (layout (mapcar #'first layout))
           ;; ENTMAKE gives them those of a 2D one, whatever they are
           ((member type '("POLYLINE" "VERTEX") :test #'equalp) (%polyline-classes data))
           (given given)

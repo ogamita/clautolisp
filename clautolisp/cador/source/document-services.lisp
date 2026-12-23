@@ -7,6 +7,10 @@
 ;;;; clautolisp has no window: the Zoom methods set VIEWCTR and VIEWSIZE, as if the
 ;;;; window were *ZOOM-ASPECT* times as wide as high, and Regen has nothing to do.
 
+;; Defined with the collections, in the next file.
+(defvar *document-collection-properties*)
+(defvar *collection-object-names*)
+
 (defun %application-object-p (object)
   (string-equal (cador-com-object-progid object) "AutoCAD.Application"))
 

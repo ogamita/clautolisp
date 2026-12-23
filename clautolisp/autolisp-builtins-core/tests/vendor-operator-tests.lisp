@@ -1312,3 +1312,141 @@ it. The stack is scanned conservatively: a few of the sessions may survive."
                  (answer "(progn (vla-addcircle (vla-get-modelspace doc) (vlax-3d-point 0 0) 1.0) (setq n (vla-getentity u 'o 'p \"e? \")) (list n (vla-get-objectname o) (vlax-safearray->list (vlax-variant-value p))))" "1.0,0.0")))
     ;; nothing there
     (is (string= "ERR" (answer "(vla-getentity u 'o 'p \"e? \")" "1.0,0.0")))))
+
+;;;; activex-emulation-2, slice 4: the Add... methods that make entities
+;;;; (probes/sunset/probe-activex-step2d.lsp, step2e, step2f)
+
+(defparameter +creation-helpers+
+  ;; the groups of an object, points and objects as variants, what is in the block of a
+  ;; dimension; the dimension variables of a metric drawing
+  (concatenate 'string
+   "(defun g (ks o / e) (setq e (entget (vlax-vla-object->ename o))) (mapcar '(lambda (k) (cdr (assoc k e))) ks)) "
+   "(defun pts (l) (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbdouble (cons 0 (1- (length l)))) l))) "
+   "(defun objs (l) (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbobject (cons 0 (1- (length l)))) l))) "
+   "(defun blk (d / e r) (setq e (cdr (assoc -2 (tblsearch \"BLOCK\" (cdr (assoc 2 (entget (vlax-vla-object->ename d)))))))) (while e (setq r (cons (cdr (assoc 0 (entget e))) r) e (entnext e))) (reverse r)) "
+   "(foreach v '((\"DIMTXT\" 2.5) (\"DIMASZ\" 2.5) (\"DIMGAP\" 0.625) (\"DIMTAD\" 1) (\"DIMTIH\" 0) (\"DIMEXE\" 1.25) (\"DIMEXO\" 0.625) (\"DIMDEC\" 2) (\"DIMZIN\" 8) (\"MEASUREMENT\" 1)) (setvar (car v) (cadr v))) "))
+
+(test simple-entities-are-made-through-activex
+  (%with-activex-checks (dialect)
+    (flet ((is-made (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ source))))
+      (is-made "(\"TEXT\" (1.0 2.0 3.0) 2.5 \"abc\" \"Standard\" 0 0)"
+               "(g '(0 10 40 1 7 72 73) (vla-addtext ms \"abc\" (vlax-3d-point 1 2 3) 2.5))")
+      (is-made "((1.0 2.0 0.0) 10.0 \"abc\\\\Pdef\" 1 1)"
+               "(g '(10 41 1 71 73) (vla-addmtext ms (vlax-3d-point 1 2 0) 10.0 \"abc\\\\Pdef\"))")
+      (is-made "((\"POINT\" (1.0 2.0 3.0)) ((0.0 0.0 0.0) (0.6 0.8 0.0)) ((0.0 0.0 0.0) (0.6 0.8 0.0)))"
+               "(list (g '(0 10) (vla-addpoint ms (vlax-3d-point 1 2 3))) (g '(10 11) (vla-addray ms (vlax-3d-point 0 0 0) (vlax-3d-point 3 4 0))) (g '(10 11) (vla-addxline ms (vlax-3d-point 0 0 0) (vlax-3d-point 3 4 0))))")
+      (is-made "(\"AcDb2dPolyline\" (\"POLYLINE\" 1 0) 9 (4.0 0.0 0.0))"
+               "(setq p (vla-addpolyline ms (pts '(0.0 0.0 0.0 4.0 0.0 0.0 4.0 3.0 0.0)))) (list (vla-get-objectname p) (g '(0 66 70) p) (length (vlax-get p 'Coordinates)) (cdr (assoc 10 (entget (entnext (entnext (vlax-vla-object->ename p)))))))")
+      (is-made "(\"AcDb3dPolyline\" (\"POLYLINE\" 1 8) 32)"
+               "(setq p (vla-add3dpoly ms (pts '(0.0 0.0 0.0 4.0 0.0 1.0 4.0 3.0 2.0)))) (list (vla-get-objectname p) (g '(0 66 70) p) (cdr (assoc 70 (entget (entnext (vlax-vla-object->ename p))))))")
+      (is-made "(\"ELLIPSE\" (1.0 2.0 3.0) (4.0 0.0 0.0) 0.5 0.0)"
+               "(g '(0 10 11 40 41) (vla-addellipse ms (vlax-3d-point 1 2 3) (vlax-3d-point 4 0 0) 0.5))")
+      (is-made '("(\"SPLINE\" 1064 3 9 5 3 (1.0 0.0 0.0) (1.0 0.0 0.0))"
+                   "(\"SPLINE\" 1064 3 9 5 3 (1.0 0.0 0.0) (0.0 0.0 0.0))")
+               "(g '(0 70 71 72 73 74 12 13) (vla-addspline ms (pts '(0.0 0.0 0.0 4.0 3.0 0.0 8.0 0.0 0.0)) (vlax-3d-point 1 0 0) (vlax-3d-point 1 0 0)))")
+      (is-made "(\"SOLID\" (0.0 0.0 0.0) (1.0 0.0 0.0) (0.0 1.0 0.0) (1.0 1.0 0.0))"
+               "(g '(0 10 11 12 13) (vla-addsolid ms (vlax-3d-point 0 0 0) (vlax-3d-point 1 0 0) (vlax-3d-point 0 1 0) (vlax-3d-point 1 1 0)))")
+      (is-made "(\"TRACE\" (0.0 0.0 0.0) (1.0 0.0 0.0) (0.0 1.0 0.0) (1.0 1.0 0.0))"
+               "(g '(0 10 11 12 13) (vla-addtrace ms (pts '(0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 0.0 1.0 1.0 0.0))))")
+      (is-made "(\"3DFACE\" (0.0 0.0 0.0) (1.0 0.0 0.0) (1.0 1.0 1.0) (0.0 1.0 2.0) 0)"
+               "(g '(0 10 11 12 13 70) (vla-add3dface ms (vlax-3d-point 0 0 0) (vlax-3d-point 1 0 0) (vlax-3d-point 1 1 1) (vlax-3d-point 0 1 2)))")
+      (is-made "(\"AcDbMInsertBlock\" (\"INSERT\" \"AXB\" 1.0 2.0 0.5 3 2 20.0 10.0))"
+               "(vla-addline (vla-add (vla-get-blocks doc) (vlax-3d-point 0 0 0) \"AXB\") (vlax-3d-point 0 0 0) (vlax-3d-point 1 0 0)) (setq m (vla-addminsertblock ms (vlax-3d-point 1 2 0) \"AXB\" 1.0 2.0 1.0 0.5 2 3 10.0 20.0)) (list (vla-get-objectname m) (g '(0 2 41 42 50 70 71 44 45) m))")
+      (is-made '("ERR"
+                   "(0 0)")
+               "(vla-addline (vla-add (vla-get-blocks doc) (vlax-3d-point 0 0 0) \"AXB\") (vlax-3d-point 0 0 0) (vlax-3d-point 1 0 0)) (g '(70 71) (vla-addminsertblock ms (vlax-3d-point 1 2 0) \"AXB\" 1.0 1.0 1.0 0.0 0 0 10.0 20.0))"))))
+
+(test hatches-and-leaders-are-made-through-activex
+  (%with-activex-checks (dialect)
+    (flet ((is-made (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ source))))
+      (is-made "(0 2 (\"SOLID\" 1 1 2) (1 4 1 0 1 1))"
+               "(setq c (vla-addcircle ms (vlax-3d-point 5 5 0) 2.0) r (vla-addlightweightpolyline ms (pts '(0.0 0.0 10.0 0.0 10.0 10.0 0.0 10.0))) h (vla-addhatch ms achatchpatterntypepredefined \"SOLID\" :vlax-true)) (vla-put-closed r :vlax-true) (setq n0 (vla-get-numberofloops h)) (vla-appendouterloop h (objs (list r))) (vla-appendinnerloop h (objs (list c))) (vla-evaluate h) (list n0 (vla-get-numberofloops h) (g '(2 70 71 91) h) (mapcar 'cdr (vl-remove-if-not '(lambda (x) (member (car x) '(92 93 97))) (entget (vlax-vla-object->ename h)))))")
+      (is-made '("(\"ANSI31\" 0 0 1 1 0.785398 -2.24506 2.24506)"
+                   "(\"ANSI31\" 0 0 1 1 0.785398163397448 -2.24506399654981 2.24506399654981)")
+               "(g '(2 70 71 76 78 53 45 46) (vla-addhatch ms achatchpatterntypepredefined \"ANSI31\" :vlax-false))")
+      (is-made "(\"AcDbLeader\" (1 0 0 4) T)"
+               "(setq a (vla-addmtext ms (vlax-3d-point 4 2 0) 5.0 \"abc\") l (vla-addleader ms (pts '(0.0 0.0 0.0 2.0 2.0 0.0 4.0 2.0 0.0)) a aclinewitharrow)) (list (vla-get-objectname l) (g '(71 72 73 76) l) (eq (cdr (assoc 340 (entget (vlax-vla-object->ename l)))) (vlax-vla-object->ename a)))"))))
+
+(test dimensions-are-made-through-activex
+  (%with-activex-checks (dialect)
+    (flet ((is-made (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ source))))
+      (is-made "(\"AcDbAlignedDimension\" (\"DIMENSION\" \"*D1\" (1.56 5.08 0.0) (0.0 0.0 0.0) (3.0 4.0 0.0) 5.0 33) (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"MTEXT\"))"
+               "(setq d (vla-adddimaligned ms (vlax-3d-point 0 0 0) (vlax-3d-point 3 4 0) (vlax-3d-point 0 3 0))) (list (vla-get-objectname d) (g '(0 2 10 13 14 42 70) d) (blk d))")
+      (is-made "(\"AcDbRotatedDimension\" (\"*D1\" (3.0 6.0 0.0) (0.0 0.0 0.0) (3.0 4.0 0.0) 3.0 0.0 32))"
+               "(setq d (vla-adddimrotated ms (vlax-3d-point 0 0 0) (vlax-3d-point 3 4 0) (vlax-3d-point 0 6 0) 0.0)) (list (vla-get-objectname d) (g '(2 10 13 14 42 50 70) d))")
+      (is-made '("(\"AcDbRadialDimension\" ((0.0 0.0 0.0) (6.07299 11.2578 0.0) (3.0 4.0 0.0) 5.0 36))"
+                   "(\"AcDbRadialDimension\" ((0.0 0.0 0.0) (7.59004089608789 10.1200545281172 0.0) (3.0 4.0 0.0) 5.0 164))")
+               "(setq d (vla-adddimradial ms (vlax-3d-point 0 0 0) (vlax-3d-point 3 4 0) 2.0)) (list (vla-get-objectname d) (g '(10 11 15 42 70) d))")
+      (is-made "(\"AcDbDiametricDimension\" ((-3.0 -4.0 0.0) (3.0 4.0 0.0) 10.0 163))"
+               "(setq d (vla-adddimdiametric ms (vlax-3d-point 3 4 0) (vlax-3d-point -3 -4 0) 2.0)) (list (vla-get-objectname d) (g '(10 15 42 70) d))")
+      (is-made "(\"AcDbOrdinateDimension\" ((0.0 0.0 0.0) (3.0 4.0 0.0) (5.0 10.0 0.0) 3.0 102))"
+               "(setq d (vla-adddimordinate ms (vlax-3d-point 3 4 0) (vlax-3d-point 5 10 0) :vlax-true)) (list (vla-get-objectname d) (g '(10 13 14 42 70) d))")
+      (is-made '("(\"AcDb2LineAngularDimension\" (1.5708 34))"
+                   "(\"AcDb2LineAngularDimension\" (1.5707963267949 34))")
+               "(setq d (vla-adddimangular ms (vlax-3d-point 0 0 0) (vlax-3d-point 40 0 0) (vlax-3d-point 0 40 0) (vlax-3d-point 30 30 0))) (list (vla-get-objectname d) (g '(42 70) d))")
+      (is-made '("(\"AcDb3PointAngularDimension\" ((40.0 0.0 0.0) (0.0 40.0 0.0) (0.0 0.0 0.0) 1.5708 37))"
+                   "(\"AcDb3PointAngularDimension\" ((40.0 0.0 0.0) (0.0 40.0 0.0) (0.0 0.0 0.0) 1.5707963267949 37))")
+               "(setq d (vla-adddim3pointangular ms (vlax-3d-point 0 0 0) (vlax-3d-point 40 0 0) (vlax-3d-point 0 40 0) (vlax-3d-point 30 30 0))) (list (vla-get-objectname d) (g '(13 14 15 42 70) d))")
+      (is-made '("(\"AcDbArcDimension\" (\"ARC_DIMENSION\" 15.708 37))"
+                   "(\"AcDbArcDimension\" (\"ARC_DIMENSION\" 15.707963267949 40))")
+               "(setq d (vla-adddimarc ms (vlax-3d-point 0 0 0) (vlax-3d-point 10 0 0) (vlax-3d-point 0 10 0) (vlax-3d-point 10 10 0))) (list (vla-get-objectname d) (g '(0 42 70) d))")
+      (is-made "(\"*D2\")"
+               "(vla-adddimaligned ms (vlax-3d-point 0 0 0) (vlax-3d-point 3 4 0) (vlax-3d-point 0 3 0)) (g '(2) (vla-adddimaligned ms (vlax-3d-point 0 0 0) (vlax-3d-point 3 4 0) (vlax-3d-point 0 3 0)))"))))
+
+(test made-entities-are-in-their-space-and-notified
+  (%with-activex-checks (dialect)
+    (flet ((is-made (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ source))))
+      (is-made "(NOPE)"
+               "(vl-remove-if '(lambda (n) (vlax-method-applicable-p ms n)) '(AddText AddMText AddPoint AddPolyline Add3DPoly AddRay AddXline AddEllipse AddSpline AddSolid AddTrace Add3DFace AddShape AddMInsertBlock AddHatch AddLeader AddDimAligned AddDimRotated AddDimRadial AddDimDiametric AddDimOrdinate AddDimAngular AddDim3PointAngular AddDimArc Nope))")
+      (is-made "(\"TEXT\" \"POINT\")"
+               "(setq got nil) (defun cb (r l) (setq got (cons (cdr (assoc 0 (entget (cadr l)))) got))) (vlr-acdb-reactor nil '((:vlr-objectappended . cb))) (vla-addtext ms \"abc\" (vlax-3d-point 1 2 3) 2.5) (vla-addpoint ms (vlax-3d-point 1 2 3)) (reverse got)")
+      (is-made "(\"POINT\" 1 \"Layout1\")"
+               "(g '(0 67 410) (vla-addpoint (vla-get-paperspace doc) (vlax-3d-point 1 2 3)))")
+      (is-made "(0 1)"
+               "(progn (vla-addpoint (vla-get-paperspace doc) (vlax-3d-point 1 2 3)) (list (vla-get-count ms) (vla-get-count (vla-get-paperspace doc))))"))))
+
+(test what-cannot-be-made-is-refused
+  (%with-activex-checks (dialect)
+    (flet ((is-made (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ source))))
+      (is-made "ERR"
+               "(vla-addtext ms \"abc\" (vlax-3d-point 1 2 0) 0.0)")
+      (is-made "ERR"
+               "(vla-addpolyline ms (pts '(0.0 0.0 0.0)))")
+      (is-made "ERR"
+               "(vla-add3dpoly ms (pts '(0.0 0.0 0.0 1.0)))")
+      (is-made "ERR"
+               "(vla-addtext ms \"abc\" \"x\" 1.0)")
+      (is-made "ERR"
+               "(vla-addtext ms \"abc\")")
+      (is-made "ERR"
+               "(vla-addhatch ms achatchpatterntypepredefined \"NOPE\" :vlax-false)")
+      (is-made "ERR"
+               "(vla-addminsertblock ms (vlax-3d-point 1 2 0) \"NOPE\" 1.0 2.0 1.0 0.5 2 3 10.0 20.0)")
+      (is-made "ERR"
+               "(vla-addleader ms (pts '(0.0 0.0 0.0 2.0 2.0 0.0)) nil aclinewitharrow)")
+      (is-made '("ERR"
+                   "(\"RAY\" (1.0 1.0 0.0) (0.0 0.0 0.0))")
+               "(g '(0 10 11) (vla-addray ms (vlax-3d-point 1 1 0) (vlax-3d-point 1 1 0)))")
+      (is-made '("ERR"
+                   "(\"XLINE\" (1.0 1.0 0.0) (0.0 0.0 0.0))")
+               "(g '(0 10 11) (vla-addxline ms (vlax-3d-point 1 1 0) (vlax-3d-point 1 1 0)))")
+      (is-made '("ERR"
+                   "(\"CIRCLE\" 0.0)")
+               "(g '(0 40) (vla-addcircle ms (vlax-3d-point 1 1 0) 0.0))")
+      (is-made '("ERR"
+                   "(\"LEADER\" 1)")
+               "(setq a (vla-addmtext ms (vlax-3d-point 4 2 0) 5.0 \"abc\")) (g '(0 76) (vla-addleader ms (pts '(0.0 0.0 0.0)) a aclinewitharrow))"))))
+
+(test made-entities-are-saved-and-read-again
+  (let* ((file (namestring (merge-pathnames (format nil "made-~D.dxf" (random 1000000))
+                                            (uiop:temporary-directory))))
+         (source (format nil "(vla-addline (vla-add (vla-get-blocks doc) (vlax-3d-point 0 0 0) \"AXB\") (vlax-3d-point 0 0 0) (vlax-3d-point 1 0 0)) (setq d (vla-adddimaligned ms (vlax-3d-point 0 0 0) (vlax-3d-point 3 4 0) (vlax-3d-point 0 3 0)) m (vla-addminsertblock ms (vlax-3d-point 1 2 0) \"AXB\" 1.0 2.0 1.0 0.5 2 3 10.0 20.0) p (vla-add3dpoly ms (pts '(0.0 0.0 0.0 4.0 0.0 1.0 4.0 3.0 2.0))) s (vla-addspline ms (pts '(0.0 0.0 0.0 4.0 3.0 0.0 8.0 0.0 0.0)) (vlax-3d-point 1 0 0) (vlax-3d-point 1 0 0)) h (vla-addhatch ms achatchpatterntypepredefined \"SOLID\" :vlax-true)) (vla-appendouterloop h (objs (list (vla-addcircle ms (vlax-3d-point 5 5 0) 2.0)))) (vla-evaluate h) (vla-saveas doc ~S) (setq new (vla-open (vla-get-documents (vlax-get-acad-object)) ~:*~S) names nil) (vlax-for o (vla-get-modelspace new) (setq names (cons (vla-get-objectname o) names))) (vlax-for b (vla-get-blocks new) (if (= (vla-get-name b) \"*D1\") (setq names (cons (vla-get-count b) names)))) (reverse names)" file)))
+    (unwind-protect
+         (is (string= "(\"AcDbAlignedDimension\" \"AcDbMInsertBlock\" \"AcDb3dPolyline\" \"AcDbSpline\" \"AcDbHatch\" \"AcDbCircle\" 6)"
+                      (%activex-print :autocad-2022 (concatenate 'string +creation-helpers+ source))))
+      (uiop:delete-file-if-exists file))))

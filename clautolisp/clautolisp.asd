@@ -274,6 +274,8 @@
    ;; The services of Application and Document (activex-emulation-2).
    (:file "cador/source/document-services")
    (:file "cador/source/document-collections")
+   (:file "cador/source/entity-creation")
+   (:file "cador/source/dimension-creation")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))
   :in-order-to ((asdf:test-op

@@ -1002,6 +1002,8 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
   (let ((kind (cador-com-object-collection-kind object)))
     (cond
       ((%service-method object name) (%invoke-service-method host object name args))
+      ((%creation-method host object name)
+       (values (funcall (%creation-method host object name) host object args) t))
       ((%collection-method object name)
        (values (funcall (%collection-method object name) host object args) t))
       ((and (string-equal name "Item")
@@ -1062,6 +1064,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
   "Whether %COLLECTION-FALLBACK-METHOD would handle NAME on OBJECT."
   (let ((kind (cador-com-object-collection-kind object)))
     (or (and (%service-method object name) t)
+        (and (%creation-method host object name) t)
         (and (%collection-method object name) t)
         (and (cador-com-object-collection-p object) (string-equal name "Item"))
         (and (member kind '(:blocks :layers :textstyles :dimstyles)) (string-equal name "Add") t)
@@ -1130,6 +1133,8 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
                           :kinds (:text :attrib :attdef :insert))
     ("Mode"               :group 70  :type :integer :default 0
                           :kinds (:attrib :attdef))
+    ("NumberOfLoops"      :group 91  :type :integer :read-only t
+                          :kinds (:hatch))
     ("Elevation"          :group 38  :type :real    :default 0.0d0
                           :kinds (:lwpolyline))
     ("Name"               :group 2   :type :string  :default ""
@@ -1244,6 +1249,22 @@ ATTRIB / ATTDEF."
   (and (string-equal name "HasAttributes")
        (eq (entity-handle-kind entity) :insert)))
 
+(defun %entity-variant-object-name (entity)
+  "The ObjectName of an entity whose type has several classes, or NIL."
+  (flet ((last-marker ()
+           (let ((marker (find 100 (entity-handle-data entity) :from-end t
+                               :key (lambda (pair) (and (consp pair) (car pair))))))
+             (cdr marker))))
+    (case (entity-handle-kind entity)
+      ((:dimension :arc_dimension) (last-marker))
+      (:insert (and (equal (last-marker) "AcDbMInsertBlock") "AcDbMInsertBlock"))
+      (:polyline (let ((flags (or (%entity-group-value entity 70) 0)))
+                   (cond ((logtest 8 flags) "AcDb3dPolyline")
+                         ((logtest 16 flags) "AcDbPolygonMesh")
+                         ((logtest 64 flags) "AcDbPolyFaceMesh"))))
+      (:vertex (and (logtest 32 (or (%entity-group-value entity 70) 0))
+                    "AcDb3dPolylineVertex")))))
+
 (defun %entity-com-property-get (host object name)
   "Read entity-backed COM property NAME. Returns (values VALUE T) when
 bridged, (values NIL NIL) otherwise."
@@ -1253,7 +1274,8 @@ bridged, (values NIL NIL) otherwise."
       ((string-equal name "ObjectName")
        (let ((kind (entity-handle-kind entity)))
          (values (%al-string
-                  (or (cdr (assoc kind *entity-com-object-names*))
+                  (or (%entity-variant-object-name entity)
+                      (cdr (assoc kind *entity-com-object-names*))
                       (concatenate 'string "AcDb"
                                    (string-capitalize (symbol-name kind)))))
                  t)))
@@ -2082,7 +2104,11 @@ radians, stored normalised into [0, 2pi) as entget reports them."
    host collection-kind
    (list (cons 0 "CIRCLE") (cons 8 (%current-layer-name host))
          (cons 10 (copy-list (%unwrap-com-point (first args) "AddCircle")))
-         (cons 40 (%com-real-argument (second args) "AddCircle")))
+         (cons 40 (let ((radius (%com-real-argument (second args) "AddCircle")))
+                    ;; AutoCAD 2022: degenerate geometry; BricsCAD takes any
+                    (unless (or (plusp radius) (eq :bricscad (%current-product)))
+                      (%automation-error "Automation Error. AddCircle: the radius is ~A" radius))
+                    radius)))
    'add-circle))
 
 (defun %model-add-lwpolyline (host collection-kind args)
