@@ -2638,6 +2638,11 @@ result has (OPERATOR applied to the rational OPERANDS), as the products answer:
   (require-number first-number "/")
   (dolist (argument more-numbers)
     (require-number argument "/"))
+  ;; (/ 0.0 0.0) divides by zero on both products, as (/ 1.0 0.0) does; it was
+  ;; the NaN (catalogue case 4).
+  (when (and (notany #'%nan-p (cons first-number more-numbers))
+             (some #'zerop more-numbers))
+    (signal-builtin-host-error :division-by-zero "/" "Division by zero in /."))
   (let ((all-integer (and (integerp first-number)
                           (every #'integerp more-numbers))))
     (handler-case
@@ -4266,14 +4271,15 @@ time it is called."
               (%builtin-read-parse text)))
         (%builtin-read-parse text))))
 
-(defun builtin-read-line (&optional file)
+(defun builtin-read-line (&optional (file nil file-p))
   ;; AutoLISP `(read-line [file-desc])`: the file descriptor is
   ;; OPTIONAL — when omitted, input comes from the keyboard buffer
   ;; (here *standard-input*), mirroring `read-char`. Documented to set
   ;; ERRNO on failure. EOF is the canonical failure path; we use 8
   ;; ("End of entity file") which is the nearest documented value in
-  ;; the enumerated set.
-  (let ((stream (if file
+  ;; the enumerated set. An explicit nil is no file on AutoCAD 2022 and
+  ;; BricsCAD V25 / V26: an error, not the keyboard (catalogue case 447).
+  (let ((stream (if file-p
                     (require-open-file-stream file "READ-LINE")
                     *standard-input*)))
     (let ((line (read-line stream nil nil)))
@@ -4294,8 +4300,9 @@ time it is called."
           (errno-and-return (%kept-success-errno) (make-autolisp-string line))
           (errno-and-return 8 nil)))))
 
-(defun builtin-read-char (&optional file)
-  (if file
+(defun builtin-read-char (&optional (file nil file-p))
+  ;; An explicit nil is an error, as for READ-LINE (catalogue case 448).
+  (if file-p
       (let ((stream (require-open-file-stream file "READ-CHAR")))
         (let ((character (read-char stream nil nil)))
           (if character
@@ -5687,6 +5694,13 @@ sr-probe.lsp section A, 2026-12-14)."
      "EXPT result is undefined for ~A^~A."
      (autolisp-string-value (builtin-vl-prin1-to-string base))
      (autolisp-string-value (builtin-vl-prin1-to-string power))))
+  ;; Zero to a negative power is an error on AutoCAD 2022 (cases 12 and 13);
+  ;; BricsCAD's inf.0 is below.
+  (when (and (zerop base) (minusp power) (%autocad-dialect-p))
+    (signal-builtin-argument-error
+     :invalid-number-argument
+     "EXPT"
+     "EXPT is not defined for 0 to a negative power."))
   (let ((result (handler-case (expt base power)
                   ;; Out of the double range: inf.0 of the result's sign --
                   ;; (expt 10.0 400) inf.0, and (expt 0 -1) inf.0 too
@@ -6790,15 +6804,16 @@ Companion to %HOST-SYSVAR-STRING."
 
 ;;; --- Geometry ------------------------------------------------------
 
-(defun builtin-inters (p1 p2 p3 p4 &optional within-segments-p)
+(defun builtin-inters (p1 p2 p3 p4 &optional (within-segments-p nil flag-p))
   ;; (inters P1 P2 P3 P4 [FLAG]) -> point or nil. If FLAG is supplied
   ;; as nil, intersection may lie outside the segments. Default is to
-  ;; require that the point lies on both segments.
+  ;; require that the point lies on both segments. (A BOUNDP of the lexical
+  ;; variable kept the flag from ever being seen: catalogue case 273.)
   (require-proper-list p1 "INTERS")
   (require-proper-list p2 "INTERS")
   (require-proper-list p3 "INTERS")
   (require-proper-list p4 "INTERS")
-  (let* ((require-within (if (boundp 'within-segments-p)
+  (let* ((require-within (if flag-p
                              (autolisp-true-p within-segments-p)
                              t))
          (x1 (coerce (require-number (nth 0 p1) "INTERS") 'double-float))
@@ -6820,10 +6835,13 @@ Companion to %HOST-SYSVAR-STRING."
            (uu (/ u-num denom))
            (px (+ x1 (* tt (- x2 x1))))
            (py (+ y1 (* tt (- y2 y1)))))
-      (cond
-        ((not require-within) (list px py 0.0d0))
-        ((and (<= 0.0d0 tt 1.0d0) (<= 0.0d0 uu 1.0d0)) (list px py 0.0d0))
-        (t nil)))))
+      (if (or (not require-within)
+              (and (<= 0.0d0 tt 1.0d0) (<= 0.0d0 uu 1.0d0)))
+          ;; Four 2D points give a 2D point on both products (case 273).
+          (if (notany #'cddr (list p1 p2 p3 p4))
+              (list px py)
+              (list px py 0.0d0))
+          nil))))
 
 ;;; --- Predicate helpers --------------------------------------------
 
@@ -7096,7 +7114,10 @@ most recent first."
            (errno-and-return 0 data)
            ;; the host's reason, a measured AutoCAD ERRNO, when it has one
            (errno-and-return
-            (cond ((%bricscad-product-p) 0)
+            (cond ((and (%bricscad-product-p)
+                        ;; -1: the layer name BricsCAD refuses (case 303)
+                        (not (eql -1 clautolisp.autolisp-runtime:*entmake-failure-reason*)))
+                   0)
                   ((integerp clautolisp.autolisp-runtime:*entmake-failure-reason*)
                    clautolisp.autolisp-runtime:*entmake-failure-reason*)
                   (t 2))
@@ -10344,11 +10365,76 @@ BricsCAD); always returns nil."
 
 (defun %curve (curve operator-name)
   "The curve descriptor of the entity behind CURVE, or NIL if the entity is
-absent or not an analytically-supported curve type."
-  (let ((ename (%curve-ename curve operator-name)))
-    (and ename
-         (clautolisp.autolisp-host:host-curve-descriptor
-          (current-evaluation-host) ename))))
+not an analytically-supported curve type (ELLIPSE, SPLINE). An entity that is
+no curve is an error on both products -- AutoCAD 2022's `AcDbCurve 47',
+BricsCAD's `Property not available' --, and so is an erased one on AutoCAD
+(`AcDbCurve 48', catalogue cases 378-384)."
+  (let* ((host (current-evaluation-host))
+         (ename (%curve-ename curve operator-name))
+         (descriptor (and ename
+                          (clautolisp.autolisp-host:host-curve-descriptor host ename))))
+    (or descriptor
+        (let* ((data (and ename (host-entget host ename nil)))
+               (type (cdr (assoc 0 data)))
+               (name (if (typep type 'autolisp-string)
+                         (autolisp-string-value type)
+                         type)))
+          (cond
+            ((and (null data) (not (%autocad-dialect-p))) nil)
+            ((and data (member name '("ELLIPSE" "SPLINE" "HELIX" "LEADER" "POLYLINE")
+                               :test #'equal))
+             nil)
+            (t (signal-builtin-argument-error
+                :invalid-curve operator-name
+                (if data
+                    "~A expects a curve, got ~S."
+                    "~A expects a curve, got the erased entity ~S.")
+                operator-name curve)))))))
+
+;;; OSNAP and GRDRAW: nothing is drawn or picked headless, but their arguments
+;;; are checked as both products do (catalogue cases 279, 280, 499).
+
+(defun %require-point (point operator-name)
+  (unless (and (consp point) (consp (cdr point))
+               (list-length point)
+               (<= 2 (length point) 3)
+               (every #'realp point))
+    (signal-builtin-argument-error
+     :invalid-point operator-name
+     "~A expects a 2D or 3D point, got ~S." operator-name point))
+  point)
+
+(defun builtin-osnap (point mode)
+  "(osnap PT MODE): NIL, no object being near PT without a view. BricsCAD V25 /
+V26 answer PT itself for a mode string that names no mode."
+  (%require-point point "OSNAP")
+  (let ((mode (autolisp-string-value (require-string mode "OSNAP"))))
+    (if (and (%bricscad-product-p) (not (%osnap-modes-p mode)))
+        (%list->al-point (if (cddr point) point (append point (list 0))))
+        nil)))
+
+(defun %osnap-modes-p (string)
+  "True when STRING is a comma-separated list with an object snap mode, each
+known by its first three letters or more, with or without an underscore."
+  (some (lambda (name)
+          (let ((name (string-left-trim "_." (string-trim " " name))))
+            (and (>= (length name) 3)
+                 (some (lambda (mode)
+                         (and (<= (length name) (length mode))
+                              (string-equal name mode :end2 (length name))))
+                       '("ENDPOINT" "MIDPOINT" "CENTER" "GCENTER" "NODE" "QUADRANT"
+                         "INTERSECTION" "INSERTION" "PERPENDICULAR" "TANGENT"
+                         "NEAREST" "APPINT" "APPARENT" "EXTENSION" "PARALLEL"
+                         "QUICK" "NONE")))))
+        (uiop:split-string string :separator ",")))
+
+(defun builtin-grdraw (from to color &optional highlight)
+  "(grdraw FROM TO COLOR [HIGHLIGHT]): NIL, nothing being drawn headless."
+  (declare (ignore highlight))
+  (%require-point from "GRDRAW")
+  (%require-point to "GRDRAW")
+  (require-number color "GRDRAW")
+  nil)
 
 (defun %curve-point-arg (pt operator-name)
   (require-proper-list pt operator-name)
@@ -10364,7 +10450,8 @@ parsed descriptor (bound to CURVE-VAR), returning nil when the entity is
 not an analytically-supported curve."
   (let ((c (gensym)))
     `(defun ,name (,curve-var ,@extra)
-       (let ((,c (%curve ,curve-var ',name)))
+       (let ((,c (%curve ,curve-var ',(let ((string (string name)))
+                                        (subseq string (length "BUILTIN-"))))))
          (if (null ,c) nil
              (let ((,curve-var ,c)) ,@body))))))
 
@@ -12129,7 +12216,9 @@ that names no space."
                       (coerce (require-number (nth 2 point) "TRANS") 'double-float)
                       0d0))))
     (if (or (eq from-frame :unknown) (eq to-frame :unknown))
-        nil
+        ;; An integer that names no space: nil on BricsCAD, the point itself on
+        ;; AutoCAD 2022 (catalogue case 276).
+        (if (%bricscad-product-p) nil p)
         (destructuring-bind (fo fx fy fz) from-frame
           (destructuring-bind (to* tx ty tz) to-frame
             (let* ((world (loop for o in fo for x in fx for y in fy for z in fz
@@ -12255,17 +12344,23 @@ later M3 (vector math) functions can pick it up from one place.")
   (declare (ignore _))
   (errno-and-return 68 nil))
 ;;; STUB: menu-command accessor. See deferred-stubbed-functions.issue § Menu system stubs.
-(defun builtin-menucmd  (&optional request)
+(defun builtin-menucmd (&optional (request nil request-p))
   ;; (menucmd "M=<DIESEL>") evaluates the DIESEL expression and returns its
   ;; result (diesel.lisp) -- the way AutoLISP programs read EDTIME dates. The
   ;; other menu areas (P, B, A, T, I, G) have no menus to act on headless and
-  ;; keep the stub's "". system-variables.issue.
+  ;; keep the stub's "", but for "G<group>.<item>=~" on a group that is not
+  ;; loaded, nil on both products (catalogue case 497). system-variables.issue.
+  ;; An argument that is no string is an error on both (case 496).
+  (when request-p
+    (require-string request "MENUCMD"))
   (let ((text (and (typep request 'autolisp-string) (autolisp-string-value request))))
     (if (and text (>= (length text) 2) (string-equal "M=" text :end2 2))
         ;; nil for an unclosed $( -- AutoCAD's answer, measured
         (let ((result (diesel-evaluate (subseq text 2))))
           (and result (make-autolisp-string result)))
-        (make-autolisp-string ""))))
+        (if (and text (plusp (length text)) (char-equal #\G (char text 0)))
+            nil
+            (make-autolisp-string "")))))
 ;;; STUB: menu-group query. See deferred-stubbed-functions.issue § Menu system stubs.
 (defun builtin-menugroup (&optional _)
   (declare (ignore _))
@@ -13969,6 +14064,9 @@ survive the session as they do in the product's .cfg file."
   (find-if (lambda (unit) (member name (first unit) :test #'string-equal)) *cvunit-units*))
 
 (defun builtin-cvunit (value from to)
+  ;; No value to convert is an error on both products (catalogue case 72).
+  (when (null value)
+    (require-number value "CVUNIT"))
   (let ((a (%cvunit-unit (autolisp-string-value (require-string from "CVUNIT"))))
         (b (%cvunit-unit (autolisp-string-value (require-string to "CVUNIT")))))
     (when (and a b (eq (second a) (second b))
@@ -14515,13 +14613,13 @@ stub. Used by CORE-BUILTINS to bulk-install the M6 inventory."
     ;; Graphics primitives (GR*) (7)
     ;; GRREAD is no longer a nil stub — it has a real keyboard (code 2)
     ;; implementation (see builtin-grread / host-grread on cador).
- "GRARC" "GRCLEAR" "GRDRAW" "GRFILL" "GRVECS"
+ "GRARC" "GRCLEAR" "GRFILL" "GRVECS"
     ;; Interactive prompts (GET*/INITGET) (5) — ALERT is the real
     ;; impl above and is NOT in this list. GETPROPERTYVALUE landed in
     ;; M2-M5 per the issue text and is excluded here.
     ;; GETCNAME is real (BUILTIN-GETCNAME, the host's measured tables).
  "GETFILED" "GET_DISKSERIALID"
- "INITCOMMANDVERSION" "OSNAP")
+ "INITCOMMANDVERSION")
  "Names registered as nil-returning M6 stubs. See *m6-stub-names*'s
 docstring above the def for the upgrade-path reference.")
 
@@ -15535,6 +15633,8 @@ current. Returns T."
    (make-core-builtin-subr "ACET-SYS-LASTERR" #'builtin-acet-sys-lasterr)
    (make-core-builtin-subr "ACET-STR-TO-LIST" #'builtin-acet-str-to-list)
    (make-core-builtin-subr "ACET-LIST-REMOVE-DUPLICATES" #'builtin-acet-list-remove-duplicates)
+   (make-core-builtin-subr "OSNAP" #'builtin-osnap)
+   (make-core-builtin-subr "GRDRAW" #'builtin-grdraw)
    (make-core-builtin-subr "ALERT" #'builtin-alert))
    ;; VLE-READ-<type>[-BE] / VLE-WRITE-<type>[-BE] (DEFINE-VLE-BINARY-IO).
    (loop for type in *vle-binary-io-types*

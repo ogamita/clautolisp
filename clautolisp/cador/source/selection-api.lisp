@@ -449,6 +449,22 @@ over RECT and FILTER, in creation order, or NIL when none does."
 
 ;;; --- Method definitions ------------------------------------------
 
+(defun %ssget-mode-string-p (string)
+  "True when STRING is a selection mode of SSGET, modelled here or not: a
+method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
+  (let* ((text (string-left-trim "_.+" string))
+         (colon (position #\: text))
+         (method (string-right-trim "+." (subseq text 0 colon)))
+         (options (and colon (uiop:split-string (subseq text (1+ colon)) :separator ":"))))
+    (and (or (string= method "")
+             (member method '("A" "B" "C" "CP" "F" "G" "I" "L" "M" "P" "W" "WP" "X")
+                     :test #'string-equal))
+         (every (lambda (option)
+                  (member (string-right-trim "+." option)
+                          '("A" "D" "E" "L" "N" "P" "R" "S" "T" "U" "V")
+                          :test #'string-equal))
+                options))))
+
 (defmethod host-ssget ((host cador) filter &key mode points)
   ;; Phase-11 supported modes:
   ;;   "X" / "_X"     all entities, optionally filtered.
@@ -537,6 +553,14 @@ over RECT and FILTER, in creation order, or NIL when none does."
                            (if (string-equal (string-left-trim "_" mode-string) "W")
                                #'%ss-entity-inside-rect-p
                                #'%ss-entity-meets-rect-p)))
+      ((not (%ssget-mode-string-p mode-string))
+       ;; No mode of SSGET at all: nil on BricsCAD V25 / V26, an error leaving
+       ;; ERRNO 98 on AutoCAD 2022 (catalogue case 312).
+       (if (eq (ignore-errors (%current-product)) :bricscad)
+           nil
+           (clautolisp.autolisp-runtime:signal-autolisp-runtime-error-errno
+            98 :invalid-ssget-mode
+            "SSGET has no mode ~S." mode-string)))
       (t
        (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
         :unsupported-ssget-mode

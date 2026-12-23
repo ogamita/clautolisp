@@ -4966,10 +4966,11 @@ returning the last form's value. Outside a session this is AUTOLISP-EVAL-PROGN."
   (first arguments))
 
 (defun eval-setq-form (arguments context)
-  (unless (evenp (length arguments))
+  ;; (setq) is an error on both products, as an odd count is (case 230).
+  (unless (and arguments (evenp (length arguments)))
     (signal-autolisp-runtime-error
      :invalid-setq-arguments
-     "SETQ expects an even number of arguments, got ~D."
+     "SETQ expects pairs of a symbol and a value, got ~D argument~:P."
      (length arguments)))
   (let ((result nil)
         ;; Source-aware-defun-documentation: the parser's preceding-doc

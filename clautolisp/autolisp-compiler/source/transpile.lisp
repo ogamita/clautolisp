@@ -530,9 +530,9 @@ Never fails: an unhandled form becomes an interpreter call on itself."
 
          ((string= name "SETQ")
           ;; Pairs, left to right, yielding the LAST value assigned.
-          ;; An odd argument count is the interpreter's error to signal,
+          ;; No or an odd argument count is the interpreter's error to signal,
           ;; not ours -- fall back rather than invent a second diagnostic.
-          (if (oddp (length arguments))
+          (if (or (null arguments) (oddp (length arguments)))
               (%fallback form context-var)
               `(let ((%value nil))
                  (declare (ignorable %value))

@@ -496,10 +496,11 @@ nil at exactly getDistAtParam of the end param)."
     (and p (curve-point-at-param curve p))))
 
 (defun curve-first-deriv (curve param)
-  "LINE: END - START whatever the param (both vendors; not the unit vector).
+  "LINE: END - START whatever the param, past its ends too (both vendors,
+catalogue case 376; not the unit vector).
 CIRCLE / ARC: R (-sin, cos). Polylines: see %SEGMENT-DERIV."
   (case (getf curve :type)
-    (:line (and (%valid-param curve param) (%cg- (getf curve :end) (getf curve :start))))
+    (:line (%cg- (getf curve :end) (getf curve :start)))
     ((:ray :xline) (copy-list (getf curve :dir)))
     ((:circle :arc) (let ((r (getf curve :radius)))
                       (list (* (- r) (sin param)) (* r (cos param)) 0.0d0)))

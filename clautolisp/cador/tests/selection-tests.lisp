@@ -417,11 +417,11 @@ CIRCLE with xdata under application MYAPP."
     (is (eql 0 (host-getvar mock "CMDECHO")))
     (host-setvar mock "ANGBASE" 1.5)
     (is (= 1.5d0 (host-getvar mock "ANGBASE")))
-    (host-setvar mock "CLAYER"
+    (host-setvar mock "USERS1"
                  (clautolisp.autolisp-runtime:make-autolisp-string "Drafting"))
     (is (string= "Drafting"
                  (clautolisp.autolisp-runtime:autolisp-string-value
-                  (host-getvar mock "CLAYER"))))))
+                  (host-getvar mock "USERS1"))))))
 
 (test setvar-rejects-read-only-and-unknown
   (let ((mock (make-cador)))

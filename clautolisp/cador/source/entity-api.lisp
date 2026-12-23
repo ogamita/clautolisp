@@ -2540,6 +2540,15 @@ RECORD."
          (drawing (cador-active-drawing host)))
     (when (eq pure :reject)
       (return-from host-entmod nil))
+    ;; An empty layer name is refused by both products: ERRNO 25 on AutoCAD, -1
+    ;; on BricsCAD V25 / V26 (catalogue case 303).
+    (when (find-if (lambda (pair)
+                     (and (consp pair) (group-code-equal-p (car pair) 8)
+                          (equal (cdr pair) "")))
+                   pure)
+      (setf clautolisp.autolisp-runtime:*entmake-failure-reason*
+            (if (eq (%current-product) :bricscad) -1 25))
+      (return-from host-entmod nil))
     ;; AutoCAD 2022: a colour out of range is refused, ERRNO 27, and so is an
     ;; erased entity, 1080 (2026-12-22).
     (when (eq (%current-product) :autocad)

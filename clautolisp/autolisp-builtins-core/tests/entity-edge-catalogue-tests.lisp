@@ -112,7 +112,7 @@
 ;;;; value is nil, COMMAND leaves ERRNO -3 and COMMAND-S leaves it alone;
 ;;;; AutoCAD 2022 signals an error.
 
-(defun %command-nil-run (dialect-name source)
+(defun %cador-edge-run (dialect-name source)
   "SOURCE's value under DIALECT-NAME, on a fresh cador host; an AutoLISP
 error comes back as (:ERROR message)."
   (reset-autolisp-symbol-table)
@@ -137,7 +137,7 @@ error comes back as (:ERROR message)."
 (test command-nil-argument-cancels-under-bricscad
   (flet ((drawn (dialect form)
            ;; (ERRNO . whether an entity was made), or (:error message)
-           (%command-nil-run
+           (%cador-edge-run
             dialect
             (format nil "(progn (setvar \"ERRNO\" 0) ~A (cons (getvar \"ERRNO\") (if (entlast) 1 0)))"
                     form))))
@@ -160,7 +160,7 @@ error comes back as (:ERROR message)."
 
 (test command-symbol-argument-and-unknown-command-under-bricscad
   (flet ((drawn (dialect form)
-           (%command-nil-run
+           (%cador-edge-run
             dialect
             (format nil "(progn (setvar \"ERRNO\" 0) ~A (cons (getvar \"ERRNO\") (if (entlast) 1 0)))"
                     form))))
@@ -210,7 +210,7 @@ error comes back as (:ERROR message)."
       (is (equal '(1 nil nil) (vx-run dialect)) "~S" dialect))
     (dolist (dialect '(:bricscad-v25 :bricscad-v27))
       (is (equal '(:error "")
-                 (%command-nil-run dialect "(vl-exit-with-error \"message-vx\")"))
+                 (%cador-edge-run dialect "(vl-exit-with-error \"message-vx\")"))
           "~S" dialect))
     ;; with no *ERROR* it is still reported as an AutoLISP error
     (reset-autolisp-symbol-table)
@@ -271,3 +271,87 @@ error comes back as (:ERROR message)."
       (line "SLP3 extra")
       (is (search "takes no further input" (or (value "SL-GLOBAL") "")))))
   (clautolisp.autolisp-runtime:reset-default-evaluation-context))
+
+;;; The rows left of 2026-12-23: +EDGE-LINE+ makes a LINE from (0 0) to (10 0),
+;;; a TEXT TX and the LINE's object LO, on a fresh cador host.
+
+(defparameter +edge-line+
+  "(vl-load-com) (setq l (entmakex '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)))
+                      tx (entmakex '((0 . \"TEXT\") (10 0.0 0.0 0.0) (40 . 1.0) (1 . \"a\")))
+                      lo (vlax-ename->vla-object l)) ")
+
+(defun %edge-line-rows (rows)
+  (let ((*edge-runner* '%cador-edge-run))
+   (%edge-rows (loop for (source . expected) in rows
+                    collect (cons (concatenate 'string +edge-line+ source) expected)))))
+
+(test curves-refuse-an-entity-that-is-no-curve
+  ;; cases 378, 382-384: `AcDbCurve 47' on AutoCAD, `Property not available' on
+  ;; BricsCAD
+  (dolist (operator '("getEndParam" "getArea" "isClosed" "getStartPoint"))
+    (%edge-line-rows
+     (list (list (format nil "(vlax-curve-~A tx)" operator) :error :error :error))))
+  (let ((message (second (%cador-edge-run
+                          :autocad-2022
+                          (concatenate 'string +edge-line+ "(vlax-curve-getEndParam tx)")))))
+    (is (and message (eql 0 (search "VLAX-CURVE-GETENDPARAM expects a curve" message)))
+        "~S" message))
+  (%edge-line-rows
+   '(("(vlax-curve-getEndParam l)" 10d0 10d0 10d0)
+     ;; case 376: past the end of a LINE
+     ("(vlax-curve-getFirstDeriv l 25.0)" (10d0 0d0 0d0) (10d0 0d0 0d0) (10d0 0d0 0d0)))))
+
+(test an-erased-curve-is-an-error-on-autocad
+  ;; case 380
+  (let ((result (%cador-edge-run :autocad-2022
+                           (concatenate 'string +edge-line+
+                                        "(entdel l) (vlax-curve-getEndParam l)"))))
+    (is (and (consp result) (eq :error (first result))) "~S" result)))
+
+(test a-layer-or-a-colour-the-products-refuse
+  ;; cases 303, 341, 343, 431, 432, 438
+  (%edge-line-rows
+   '(("(vla-put-layer lo \"NOPE\")" :error :error :error)
+     ("(progn (vla-put-layer lo \"0\") (vla-put-color lo 256) nil)" nil nil nil)
+     ("(vla-put-color lo 999)" :error :error :error)
+     ("(setvar \"CLAYER\" \"NOPE\")" :error :error :error)
+     ("(setvar \"CECOLOR\" \"999\")" :error :error :error)
+     ("(vla-add (vla-get-layers (vla-get-activedocument (vlax-get-acad-object))) \"\")"
+      :error :error :error)
+     ("(entmod (subst '(8 . \"\") (assoc 8 (entget l)) (entget l)))" nil nil nil)))
+  (loop for (dialect errno) in '((:autocad-2022 25) (:bricscad-v25 -1))
+        do (is (eql errno (%cador-edge-run dialect
+                                     (concatenate 'string +edge-line+
+                                                  "(entmod (list (cons -1 l) '(8 . \"\")))
+                                                   (getvar \"ERRNO\")")))
+               "~S" dialect)))
+
+(test ssget-of-a-string-that-is-no-mode
+  ;; case 312; a mode cador lacks stays an error that says so
+  (%edge-line-rows '(("(ssget \"BOGUS\")" :error :error nil)))
+  (dolist (dialect +list-edge-dialects+)
+    (let ((message (second (%cador-edge-run dialect "(ssget \"_WP\" '((0 0) (1 0) (1 1)))"))))
+      (is (and message (search "does not yet support" message)) "~S: ~S" dialect message))))
+
+(test geometry-arguments-of-the-catalogue
+  ;; cases 72, 273, 276, 279, 280, 447, 448, 496, 497, 499, 230, 4, 12, 13
+  (%edge-rows
+   '(("(inters '(0 0) '(1 0) '(2 1) '(2 2) nil)" (2d0 0d0) (2d0 0d0) (2d0 0d0))
+     ("(inters '(0 0) '(1 0) '(2 1) '(2 2) T)" nil nil nil)
+     ("(inters '(0 0) '(1 0) '(2 1) '(2 2))" nil nil nil)
+     ("(trans '(1 2 3) 0 99)" (1d0 2d0 3d0) (1d0 2d0 3d0) nil)
+     ("(osnap '(3 4) \"_bogus\")" nil nil (3d0 4d0 0d0))
+     ("(osnap '(3 4) \"_end,_mid\")" nil nil nil)
+     ("(osnap nil \"_end\")" :error :error :error)
+     ("(grdraw nil nil 1)" :error :error :error)
+     ("(grdraw '(0 0) '(1 1) 1)" nil nil nil)
+     ("(cvunit nil \"inch\" \"cm\")" :error :error :error)
+     ("(read-line nil)" :error :error :error)
+     ("(read-char nil)" :error :error :error)
+     ("(menucmd nil)" :error :error :error)
+     ("(menucmd \"Gbogus.ID_Nope=~\")" nil nil nil)
+     ("(setq)" :error :error :error)
+     ("(/ 0.0 0.0)" :error :error :error)
+     ("(expt 0.0 1)" 0d0 0d0 0d0)
+     ("(expt 0 -1)" #.(clautolisp.autolisp-reader:autolisp-infinity nil) :error
+      #.(clautolisp.autolisp-reader:autolisp-infinity nil)))))
