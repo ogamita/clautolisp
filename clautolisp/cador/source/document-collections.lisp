@@ -772,6 +772,9 @@ box around the point, 1% of the height of the view."
 (defun %summary-info-p (object)
   (string-equal (cador-com-object-progid object) "AutoCAD.SummaryInfo"))
 
+(defun %utility-object-p (object)
+  (string-equal (cador-com-object-progid object) "AutoCAD.Utility"))
+
 (defun %summary-key (name) (concatenate 'string "SUMMARY:" (string-upcase name)))
 
 (defun %custom-info (host)
@@ -950,6 +953,11 @@ SummaryInfo of this file, or NIL."
   (flet ((in (methods) (cdr (assoc name methods :test #'string-equal))))
     (let ((type (%collection-type object)) (table (%record-table object)))
       (cond ((%summary-info-p object) (in *summary-methods*))
+            ((%utility-object-p object)
+             (let* ((hook clautolisp.autolisp-runtime:*com-utility-method-hook*)
+                    (method (and hook (funcall hook name))))
+               (and method
+                    (lambda (host object args) (declare (ignore host object)) (funcall method args)))))
             ((and table (string-equal name "Delete"))
              (lambda (host object args) (declare (ignore args)) (%delete-record host object)))
             ((and (eq table :ucs) (string-equal name "GetUCSMatrix")) '%ucs-matrix)
@@ -998,7 +1006,7 @@ Name property."
 (defparameter *document-collection-properties*
   '("Dictionaries" "Groups" "RegisteredApplications" "UserCoordinateSystems" "Viewports"
     "SummaryInfo" "SelectionSets" "ActiveUCS" "ActiveViewport" "ActiveSelectionSet"
-    "PickfirstSelectionSet"))
+    "PickfirstSelectionSet" "Utility"))
 
 (defun %document-collection-property (host name)
   "The value of the property NAME, one of *DOCUMENT-COLLECTION-PROPERTIES*."
@@ -1020,6 +1028,10 @@ Name property."
                    ;; measured: no named UCS is current
                    ((%bricscad-p) nil)
                    (t (%automation-error "Automation Error. No named UCS is current.")))))
+          ((is "Utility")
+           (com-object->vla
+            (%live-com-object host "UTILITY"
+                              (lambda () (make-cador-com-object :progid "AutoCAD.Utility")))))
           ((is "SummaryInfo")
            (com-object->vla
             (%live-com-object host "SUMMARYINFO"

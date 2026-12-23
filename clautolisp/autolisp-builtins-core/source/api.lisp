@@ -10196,22 +10196,27 @@ AutoCAD 2022 and BricsCAD V25 / V27 (probe-activex-step1.lsp)."
   nil)
 
 (defparameter *com-output-arguments*
-  '(("GetXRecordData" . 2) ("GetCustomByIndex" . 2) ("GetCustomByKey" . 1))
-  "Method -> how many of its last arguments are outputs: quoted symbols it sets. The host
-is called without them and returns the list of their values; the method returns nil.")
+  '(("GetXRecordData" . 2) ("GetCustomByIndex" . 2) ("GetCustomByKey" . 1)
+    ("GetEntity" . -2) ("CreateTypedArray" . -1))
+  "Method -> how many of its last arguments are outputs, or of its first ones when the
+number is negative: quoted symbols it sets. The host is called without them and returns the
+list of their values; the method returns nil.")
 
 (defun %split-output-arguments (method args)
   "(values INPUTS OUTPUTS) of the arguments ARGS of METHOD, OUTPUTS nil when it has none."
   (let ((count (or (cdr (assoc method *com-output-arguments* :test #'string-equal)) 0)))
     (if (zerop count)
         (values args nil)
-        (let ((outputs (last args count)))
-          (unless (and (= count (length outputs))
+        (let ((outputs (if (minusp count)
+                           (subseq args 0 (min (- count) (length args)))
+                           (last args count))))
+          (unless (and (= (abs count) (length outputs))
                        (every (lambda (argument) (typep argument 'autolisp-symbol)) outputs))
             (signal-builtin-argument-error
              :invalid-com-argument "VLAX-INVOKE-METHOD"
-             "~A needs ~D quoted symbol~:P as its last argument~:P." method count))
-          (values (butlast args count) outputs)))))
+             "~A needs ~D quoted symbols as its ~:[last~;first~] arguments."
+             method (abs count) (minusp count)))
+          (values (if (minusp count) (nthcdr (- count) args) (butlast args count)) outputs)))))
 
 (defun builtin-vlax-invoke-method (vla name &rest args)
   (let ((method-name (cond
@@ -16177,6 +16182,7 @@ variable convention below."
             (%safearray-variant array))))
   (setf clautolisp.autolisp-runtime:*com-variant-wrap-hook*
         (lambda (type value) (make-autolisp-variant :value (cons type value))))
+  (setf clautolisp.autolisp-runtime:*com-utility-method-hook* 'utility-method)
   (setf clautolisp.autolisp-runtime:*com-array-wrap-hook*
         (lambda (type values)
           (if (eq type :matrix)

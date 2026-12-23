@@ -84,6 +84,25 @@ Left out, or not as on a product:
 - Dictionaries.Add of a name that is there gives an object that is not =equal= to the first
   on AutoCAD; it is here, as on BricsCAD.
 
+** Slice 3, done 2026-12-23 (clautolisp 2.6.88)
+
+=autolisp-builtins-core/source/utility-object.lisp=; measured in AutoCAD 2022, BricsCAD V25.2
+and V27.1 (=probes/sunset/probe-activex-step2c.lsp=). V25 and V27 answer alike. A unit out of
+range is an error on AutoCAD; BricsCAD takes the nearest unit there is.
+
+AutoCAD 2022 gave no answer for 250 s on =(vla-angletostring u 0.785398 acdegrees 99)= in the
+first run and was stopped; the second run, without that line, went to its end. Whether it was
+a crash or a loop was not looked for: *do not probe that precision on AutoCAD*.
+
+Left out, or not as on a product:
+
+- GetInput, GetSubEntity, GetRemoteFile, PutRemoteFile and LaunchBrowserDialog: errors, and
+  =vlax-method-applicable-p= answers nil where the products answer T.
+- The prompts (Get..., GetEntity) were not measured, as they wait for the user. They follow the
+  documentation and the GET... functions.
+- =vla-polarpoint= of a point given as a plain list is an error on AutoCAD (=vlax-invoke= takes
+  it); clautolisp takes the list in both.
+
 * Acceptance criteria
 
 - =entget=, the table functions and ActiveX see the same data after each call.

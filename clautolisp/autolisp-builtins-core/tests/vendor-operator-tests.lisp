@@ -1261,3 +1261,54 @@ it. The stack is scanned conservatively: a few of the sessions may survive."
               "(setq l (vla-addline ms (vlax-3d-point 0 0) (vlax-3d-point 1 0))) (list (vlax-property-available-p l 'Layer) (vlax-property-available-p l 'Layer T) (vlax-property-available-p l 'Handle) (vlax-property-available-p l 'Handle T) (vlax-property-available-p l 'Nope T))")
     (is-print "\"#<variant 8 abc> #<variant 2 7> #<variant 5 2.5> #<variant 8197 ...>\""
               "(strcat (vl-princ-to-string (vlax-make-variant \"abc\")) \" \" (vl-princ-to-string (vlax-make-variant 7 vlax-vbinteger)) \" \" (vl-princ-to-string (vlax-make-variant 2.5)) \" \" (vl-princ-to-string (vlax-3d-point 1 2 3)))")))
+
+;;;; activex-emulation-2, slice 3: Utility (probes/sunset/probe-activex-step2c.lsp)
+
+(test utility-converts-and-computes
+  (%with-activex-checks (dialect)
+    (flet ((is-utility (expected source)
+             (is-print expected (concatenate 'string "(setq u (vla-get-utility doc)) " source))))
+      (is-utility '("((1.0 12.0 3.0) 0.785398 5.49779 0.0)" "((1.0 12.0 3.0) 0.785398163397448 5.49778714378214 0.0)")
+                  "(list (vlax-invoke u 'PolarPoint '(1.0 2.0 3.0) (/ pi 2) 10.0) (vla-anglefromxaxis u (vlax-3d-point 0 0 0) (vlax-3d-point 1 1 5)) (vla-anglefromxaxis u (vlax-3d-point 0 0 0) (vlax-3d-point 1 -1 0)) (vla-anglefromxaxis u (vlax-3d-point 0 0 0) (vlax-3d-point 0 0 0)))")
+      (is-utility '("(0.785398 0.794125 0.785398 1.5 0.785398 0.698132 5.49779)" "(0.785398163397448 0.79412480965742 0.785398163397448 1.5 0.785398163397448 0.698131700797732 5.49778714378214)")
+                  "(mapcar '(lambda (s m) (vla-angletoreal u s m)) '(\"45\" \"45d30'\" \"50g\" \"1.5r\" \"N45dE\" \"400\" \"-45\") '(0 1 2 3 1 0 0))")
+      (is-utility "(\"45.0000\" \"45d0'0\\\"\" \"50.000g\" \"0.785r\" \"57.30\")"
+                  "(list (vla-angletostring u 0.785398 0 4) (vla-angletostring u 0.785398 1 4) (vla-angletostring u 0.785398 2 3) (vla-angletostring u 0.785398 3 3) (vla-angletostring u 1 0 2))")
+      (is-utility "(17.5 17.5 17.5 17.5 17.5 17.5)"
+                  "(mapcar '(lambda (s m) (vla-distancetoreal u s m)) '(\"17.5\" \"1.75E+01\" \"1'-5.5\\\"\" \"1'-5 1/2\\\"\" \"17 1/2\" \"17.5\") '(2 1 3 4 5 -1))")
+      (is-utility "(\"1.750E+01\" \"17.500\" \"1'-5.500\\\"\" \"1'-5 1/2\\\"\" \"17 1/2\" \"17.500\")"
+                  "(mapcar '(lambda (m) (vla-realtostring u 17.5 m 3)) '(1 2 3 4 5 -1))")
+      ;; a unit there is not
+      (is-utility '("ERR" "(0.785398163397448 \"N 45d0'0\\\" E\" 17.5 \"17 1/2\")")
+                  "(list (vla-angletoreal u \"45\" 99) (vla-angletostring u 0.785398 99 3) (vla-distancetoreal u \"17.5\" 99) (vla-realtostring u 17.5 99 3))")
+      (is-utility "((-2.0 0.0 0.0) (1.0 3.0 0.0) (0.0 1.0 0.0) (3.0 1.0 2.0) (2.0 3.0 1.0))"
+                  "(vla-put-activeucs doc (vla-add (vla-get-usercoordinatesystems doc) (vlax-3d-point 1 2 0) (vlax-3d-point 1 3 0) (vlax-3d-point 0 2 0) \"U\")) (list (vlax-invoke u 'TranslateCoordinates '(1.0 0.0 0.0) 0 1 0) (vlax-invoke u 'TranslateCoordinates '(1.0 0.0 0.0) 1 0 0) (vlax-invoke u 'TranslateCoordinates '(1.0 0.0 0.0) 1 0 -1) (vlax-invoke u 'TranslateCoordinates '(1.0 2.0 3.0) 4 0 0 '(1.0 0.0 0.0)) (vlax-invoke u 'TranslateCoordinates '(1.0 2.0 3.0) 0 4 0 '(1.0 0.0 0.0)))")
+      (is-utility "(nil (1.0 2.0 3.0) 5 (1 2) 2)"
+                  "(setq r (vla-createtypedarray u 'a vlax-vbdouble 1.0 2.0 3.0)) (vlax-invoke-method u 'CreateTypedArray 'b vlax-vbinteger 1 2) (list r (vlax-safearray->list a) (vlax-safearray-type a) (vlax-safearray->list b) (vlax-safearray-type b))")
+      (is-utility "(:VLAX-TRUE :VLAX-FALSE T nil T)"
+                  "(list (vla-isurl u \"http://www.example.com\") (vla-isurl u \"c:/a.dwg\") (vlax-method-applicable-p u 'GetPoint) (vlax-method-applicable-p u 'Nope) (= (vla-getobjectidstring u ms 0) (itoa (vla-get-objectid ms))))")
+      (dolist (source '("(vla-angletoreal u \"abc\" 0)" "(vla-angletoreal u \"\" 0)"
+                        "(vla-distancetoreal u \"abc\" 2)" "(vla-realtostring u \"x\" 2 3)"
+                        "(vlax-invoke u 'TranslateCoordinates '(1.0 2.0 3.0) 4 0 0)"
+                        "(vlax-invoke u 'TranslateCoordinates '(1.0 2.0 3.0) 99 0 0)"
+                        "(vlax-get u 'ObjectName)"))
+        (is-utility "ERR" source)))))
+
+(test utility-asks-the-user
+  (flet ((answer (source input)
+           (reset-autolisp-symbol-table)
+           (autolisp-string-value
+            (%get-with-mock-input
+             (format nil "(progn (vl-load-com) (setq doc (vla-get-activedocument (vlax-get-acad-object)) u (vla-get-utility doc)) (setq r (vl-catch-all-apply '(lambda () ~A))) (vl-prin1-to-string (if (vl-catch-all-error-p r) 'ERR r)))" source)
+             input))))
+    (is (string= "(1.0 2.0 0.0)" (answer "(vlax-invoke u 'GetPoint nil \"p? \")" "1.0,2.0")))
+    (is (string= "42" (answer "(vla-getinteger u \"n? \")" "42")))
+    (is (string= "3.5" (answer "(vla-getreal u \"r? \")" "3.5")))
+    (is (string= "\"Yes\"" (answer "(progn (vla-initializeuserinput u 1 \"Yes No\") (vla-getkeyword u \"yn? \"))" "Yes")))
+    (is (string= "\"a b\"" (answer "(vla-getstring u :vlax-true \"s? \")" "a b")))
+    (is (string= "\"a\"" (answer "(vla-getstring u :vlax-false \"s? \")" "a b")))
+    ;; the object and the point go to the two quoted symbols
+    (is (string= "(nil \"AcDbCircle\" (1.0 0.0 0.0))"
+                 (answer "(progn (vla-addcircle (vla-get-modelspace doc) (vlax-3d-point 0 0) 1.0) (setq n (vla-getentity u 'o 'p \"e? \")) (list n (vla-get-objectname o) (vlax-safearray->list (vlax-variant-value p))))" "1.0,0.0")))
+    ;; nothing there
+    (is (string= "ERR" (answer "(vla-getentity u 'o 'p \"e? \")" "1.0,0.0")))))

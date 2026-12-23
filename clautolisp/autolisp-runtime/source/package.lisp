@@ -298,6 +298,7 @@
    #:*com-point-unwrap-hook*
    #:*com-variant-wrap-hook*
    #:*com-array-wrap-hook*
+   #:*com-utility-method-hook*
    #:*com-objects-wrap-hook*
    #:without-builtin-layer-hooks
    #:set-autolisp-errno

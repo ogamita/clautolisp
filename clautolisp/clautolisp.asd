@@ -408,6 +408,7 @@ application for headless interactive/scriptable testing (generalises cador)."
    ;; constants runs; cador-activex-enumeration-constants-unbound).
    (:file "autolisp-builtins-core/source/activex-constants-table")
    (:file "autolisp-builtins-core/source/api")
+   (:file "autolisp-builtins-core/source/utility-object")
    (:file "autolisp-builtins-core/source/diesel")
    ;; the source-file editing module (sedit-bugs-and-design.issue) — after api,
    ;; it uses the AutoLISP printer defined there.

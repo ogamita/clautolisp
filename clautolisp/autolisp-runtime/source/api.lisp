@@ -2376,6 +2376,11 @@ its elements of TYPE (:SHORT, :VARIANT); TYPE :MATRIX makes the VARIANT of a two
 array of doubles from a list of rows. Set by the builtins layer; when nil the list passes as
 is.")
 
+(defparameter *com-utility-method-hook* nil
+  "When non-nil, a function (NAME) returning the function (ARGS) that is the method NAME
+of the ActiveX Utility object, or NIL. The methods are those of the builtins layer, which
+sets it.")
+
 (defparameter *com-objects-wrap-hook* nil
   "When non-nil, a function (VALUES-LIST) returning the ActiveX
 VARIANT-wrapped SAFEARRAY of the given values (VLA-objects, typically)
@@ -2401,6 +2406,7 @@ This is the one list of those hooks: a new one gets added here too."
          (*com-point-wrap-hook* nil)
          (*com-variant-wrap-hook* nil)
          (*com-array-wrap-hook* nil)
+         (*com-utility-method-hook* nil)
          (*com-point-unwrap-hook* nil)
          (*com-objects-wrap-hook* nil))
      ,@body))
