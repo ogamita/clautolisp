@@ -159,6 +159,45 @@ Left out, or not as on a product:
 Besides: =Blocks.Add= keeps the base point, a justified text gets its first point again when a
 property changes, and the angle (50) of an MTEXT follows its direction (11).
 
+** Slice 6, done 2026-12-23 (clautolisp 2.6.91)
+
+=cador/source/entity-properties.lisp= (a table of the properties by kind of entity) and
+=dimension-properties.lisp= (the variables of a dimension or a leader, in its extended data
+ACAD DSTYLE); =dimension-creation.lisp= draws a dimension with its own variables. Measured in
+AutoCAD 2022, BricsCAD V25.2 and V27.1 (=probes/sunset/probe-activex-step2j.lsp=: what is read,
+=step2k=: what is set, =step2l=: the other properties of dimensions and leaders, points under
+another normal, hyperlinks, materials).
+
+Left out, or not as on a product:
+
+- =Type= of a 2D or 3D polyline fits it to arcs or to a B-spline on the products (with the
+  vertices flagged 1, 8 and 16); an error here. The command PEDIT does not fit either.
+- =HatchObjectType= 1 makes a gradient, =GradientAngle= and =GradientCentered= change it; an error.
+- =FitTolerance= is kept, but the spline still goes through its fit points.
+- BricsCAD, spline with one tangent set and the other null: the null one stops the curve
+  there; here that end is free.
+- The =POINT= entities on the layer Defpoints are not in the block of a dimension.
+- The text of a dimension with a tolerance or limits is up to 0.25 off its height on the
+  products; with =TextStyle= of another style, BricsCAD changes the height of the text.
+- BricsCAD draws the text of a radius elsewhere the first time and when it is drawn again; here
+  it stays.
+- BricsCAD: an empty =TextPrefix= drops the suffix too; =Name= of a block that is not there empties
+  the reference; =EntityTransparency= "abc" is 0; the measured width of an MTEXT changes with its
+  direction and line spacing. Not followed: the value is refused or the suffix kept.
+- =SubUnitsFactor= and =SubUnitsSuffix= are not there. =InsUnits= is always without unit.
+- =Annotation= of a leader set to a text, not an MTEXT: BricsCAD cuts the link; here it is kept.
+- French products answer "DuBloc", "DuCalque", "Sans unite"; the English names are given here.
+- =vla-get-EntityType= and =vla-get-EntityName= are not functions on AutoCAD, though
+  =vlax-get-property= knows both names; here they work.
+- =tblsearch= of a layer shows its true colour (420), the products only the 62.
+
+** Slice 7, to do
+
+- The vertices of polylines: =AddVertex=, =AppendVertex=, =GetWidth=, =SetWidth=, =GetBulge= and
+  =SetBulge= of the 2D ones.
+- Compare the published Fast-COM lists with what works, name by name, and record what is left
+  out with the reason; then close.
+
 * Acceptance criteria
 
 - =entget=, the table functions and ActiveX see the same data after each call.

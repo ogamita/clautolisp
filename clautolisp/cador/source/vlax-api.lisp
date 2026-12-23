@@ -1119,50 +1119,31 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
   '(("Handle"             :group 5   :type :string  :read-only t)
     ("Layer"              :group 8   :type :string  :default "0")
     ("Linetype"           :group 6   :type :string  :default "BYLAYER")
-    ("Color"              :group 62  :type :integer :default 256)
-    ("Lineweight"         :group 370 :type :integer :default -1)
-    ("Thickness"          :group 39  :type :real    :default 0.0d0)
+    ("Thickness"          :group 39  :type :real    :default 0.0d0
+                          :kinds (:line :circle :arc :lwpolyline :polyline :text :attrib
+                                  :attdef :point :solid :trace :shape))
     ("TextString"         :group 1   :type :string  :default ""
-                          :kinds (:text :mtext :attrib :attdef))
+                          :kinds (:text :attrib :attdef))
     ("TagString"          :group 2   :type :string  :default ""
                           :kinds (:attrib :attdef))
     ("PromptString"       :group 3   :type :string  :default ""
                           :kinds (:attdef))
-    ("StyleName"          :group 7   :type :string  :default "Standard"
-                          :kinds (:text :mtext :attrib :attdef))
-    ("Height"             :group 40  :type :real    :default 0.0d0
-                          :kinds (:text :mtext :attrib :attdef))
-    ("Rotation"           :group 50  :type :real    :default 0.0d0
-                          :kinds (:text :attrib :attdef :insert))
     ("Mode"               :group 70  :type :integer :default 0
                           :kinds (:attrib :attdef))
     ("NumberOfLoops"      :group 91  :type :integer :read-only t
                           :kinds (:hatch))
     ("Elevation"          :group 38  :type :real    :default 0.0d0
                           :kinds (:lwpolyline))
-    ("Name"               :group 2   :type :string  :default ""
-                          :kinds (:insert))
     ("EffectiveName"      :group 2   :type :string  :read-only t
                           :kinds (:insert))
-    ("XScaleFactor"       :group 41  :type :real    :default 1.0d0
-                          :kinds (:insert))
-    ("YScaleFactor"       :group 42  :type :real    :default 1.0d0
-                          :kinds (:insert))
-    ("ZScaleFactor"       :group 43  :type :real    :default 1.0d0
-                          :kinds (:insert))
     ("InsertionPoint"     :group 10  :type :point
-                          :kinds (:text :mtext :attrib :attdef :insert :point))
-    ("TextAlignmentPoint" :group 11  :type :point
-                          :kinds (:text :attrib :attdef))
+                          :kinds (:mtext :point))
     ;; curve geometry stored in groups (cador-curve-length-and-sampling);
     ;; angles are radians, as in entget and ActiveX.
-    ("Center"             :group 10  :type :point   :kinds (:circle :arc))
-    ("Radius"             :group 40  :type :real    :kinds (:circle :arc))
-    ("StartAngle"         :group 50  :type :real    :kinds (:arc))
-    ("EndAngle"           :group 51  :type :real    :kinds (:arc))
     ("StartPoint"         :group 10  :type :point   :kinds (:line))
     ("EndPoint"           :group 11  :type :point   :kinds (:line)))
-  "Scalar / point entity COM properties bridged onto DXF groups.
+  "Scalar / point entity COM properties bridged onto DXF groups; most are in
+entity-properties.lisp and dimension-properties.lisp.
 EffectiveName = Name headless — the host has no dynamic blocks
 (SPEC-UNCERTAIN; vla-entity-property-bridge.issue). ObjectName and
 Alignment are computed outside this table.")
@@ -1268,6 +1249,12 @@ ATTRIB / ATTDEF."
       (:vertex (and (logtest 32 (or (%entity-group-value entity 70) 0))
                     "AcDb3dPolylineVertex")))))
 
+(defun %entity-object-name (entity)
+  (let ((kind (entity-handle-kind entity)))
+    (or (%entity-variant-object-name entity)
+        (cdr (assoc kind *entity-com-object-names*))
+        (concatenate 'string "AcDb" (string-capitalize (symbol-name kind))))))
+
 (defun %entity-com-property-get (host object name)
   "Read entity-backed COM property NAME. Returns (values VALUE T) when
 bridged, (values NIL NIL) otherwise."
@@ -1275,13 +1262,9 @@ bridged, (values NIL NIL) otherwise."
     (cond
       ((null entity) (values nil nil))
       ((string-equal name "ObjectName")
-       (let ((kind (entity-handle-kind entity)))
-         (values (%al-string
-                  (or (%entity-variant-object-name entity)
-                      (cdr (assoc kind *entity-com-object-names*))
-                      (concatenate 'string "AcDb"
-                                   (string-capitalize (symbol-name kind)))))
-                 t)))
+       (values (%al-string (%entity-object-name entity)) t))
+      ((%entity-property entity name)
+       (values (%get-entity-property host entity (%entity-property entity name)) t))
       ((%alignment-property-p entity name)
        (values (%entity-alignment entity) t))
       ((%hasattributes-property-p entity name)
@@ -1329,6 +1312,8 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
   (let ((entity (%resolve-backing-entity host object)))
     (cond
       ((null entity) (values nil nil))
+      ((%entity-property entity name)
+       (values (%put-entity-property host entity (%entity-property entity name) name value) t))
       ((or (string-equal name "ObjectName")
            (%hasattributes-property-p entity name)
            (and (%entity-property-descriptor entity name)
@@ -1388,11 +1373,20 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
     (and entity
          (or (string-equal name "ObjectName")
              (string-equal name "Visible")
+             (%entity-property entity name)
              (%alignment-property-p entity name)
              (%hasattributes-property-p entity name)
              (%curve-com-property-p entity name)
              (%entity-property-descriptor entity name))
          t)))
+
+(defun %entity-com-property-read-only-p (entity name)
+  (let ((row (%entity-property entity name)))
+    (cond (row (null (third row)))
+          ((%alignment-property-p entity name) nil)
+          ((%hasattributes-property-p entity name) t)
+          ((%curve-com-property-p entity name) (not (third (%curve-com-property-entry entity name))))
+          (t (getf (%entity-property-descriptor entity name) :read-only)))))
 
 ;;; --- Computed curve properties ------------------------------------------
 ;;;
@@ -1409,19 +1403,12 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
   '(("ArcLength"     (:arc)                           nil)
     ("TotalAngle"    (:arc)                           nil)
     ("Length"        (:line :lwpolyline :polyline)    nil)
-    ("Area"          (:circle :arc :lwpolyline :polyline) nil)
+    ("Area"          (:arc :lwpolyline :polyline) nil)
     ("Circumference" (:circle)                        t)
     ("Diameter"      (:circle)                        t)
-    ("StartPoint"    (:arc)                           nil)
-    ("EndPoint"      (:arc)                           nil)
     ("Angle"         (:line)                          nil)
     ("Delta"         (:line)                          nil)
-    ("Closed"        (:lwpolyline :polyline)          t)
-    ;; measured on AutoCAD and BricsCAD: (vlax-get pl 'Coordinates) of the
-    ;; LWPOLYLINE (0,0) (10,0) (10,10) => (0 0 10 0 10 10); of a 2D POLYLINE
-    ;; (0,0) (10,0) => (0 0 0 10 0 0), x y z per vertex (BricsCAD V26,
-    ;; probe curve-geometry second round). Writable on the LWPOLYLINE only.
-    ("Coordinates"   (:lwpolyline :polyline)          t))
+    ("Closed"        (:lwpolyline :polyline)          t))
   "Computed (geometry-derived) entity COM properties.")
 
 (defun %curve-com-property-entry (entity name)
@@ -1446,8 +1433,6 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
         ((is "TotalAngle") (and curve (clautolisp.autolisp-host:curve-total-angle curve)))
         ((is "Area") (and curve (clautolisp.autolisp-host:curve-area curve)))
         ((is "Diameter") (* 2.0d0 (coerce (or (%entity-group-value entity 40) 0) 'double-float)))
-        ((is "StartPoint") (pt (and curve (clautolisp.autolisp-host:curve-start-point curve))))
-        ((is "EndPoint") (pt (and curve (clautolisp.autolisp-host:curve-end-point curve))))
         ((or (is "Angle") (is "Delta"))
          (let* ((a (%entity-group-value entity 10)) (b (%entity-group-value entity 11))
                 (d (mapcar (lambda (u v) (coerce (- v u) 'double-float))
@@ -1458,26 +1443,7 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
                (let ((ang (atan (second d) (first d))))
                  (if (minusp ang) (+ ang (* 2 pi)) ang)))))
         ((is "Closed")
-         (logbitp 0 (let ((f (%entity-group-value entity 70))) (if (integerp f) f 0))))
-        ((and (is "Coordinates") (eq (entity-handle-kind entity) :polyline))
-         ;; The header carries no vertex: they come from the VERTEX entities,
-         ;; through the curve descriptor -- each segment's start, and the last
-         ;; one's end unless the polyline is closed.
-         (and curve
-              (let* ((segs (getf curve :segments))
-                     (points (append (mapcar (lambda (seg) (getf seg :a)) segs)
-                                     (unless (getf curve :closed)
-                                       (list (getf (car (last segs)) :b))))))
-                (%wrap-com-point
-                 (loop for point in points
-                       append (mapcar (lambda (x) (coerce x 'double-float))
-                                      (subseq (append point (list 0 0 0)) 0 3)))))))
-        ((is "Coordinates")
-         (%wrap-com-point
-          (loop for pair in (entity-handle-data entity)
-                when (and (consp pair) (eql (car pair) 10))
-                  append (list (coerce (first (cdr pair)) 'double-float)
-                               (coerce (second (cdr pair)) 'double-float)))))))))
+         (logbitp 0 (let ((f (%entity-group-value entity 70))) (if (integerp f) f 0))))))))
 
 (defun %curve-com-property-put (entity name value)
   (let ((entry (%curve-com-property-entry entity name)))
@@ -1495,22 +1461,6 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
         ((string-equal name "Diameter") (%entity-set-group entity 40 (/ (real-value) 2)))
         ((string-equal name "Circumference")
          (%entity-set-group entity 40 (/ (real-value) (* 2 pi))))
-        ((and (string-equal name "Coordinates")
-              (eq (entity-handle-kind entity) :polyline))
-         (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
-          :com-read-only-property
-          "VLA-OBJECT property Coordinates of a 2D POLYLINE is read-only in cador."))
-        ((string-equal name "Coordinates")
-         (let* ((xs (%unwrap-com-point value name))
-                (cells (remove-if-not (lambda (pair) (and (consp pair) (eql (car pair) 10)))
-                                      (entity-handle-data entity))))
-           (unless (= (length xs) (* 2 (length cells)))
-             (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
-              :invalid-com-property-value
-              "Coordinates expects ~D numbers (x y per vertex), got ~D."
-              (* 2 (length cells)) (length xs)))
-           (loop for cell in cells for (x y) on xs by #'cddr
-                 do (setf (cdr cell) (list x y)))))
         ((string-equal name "Closed")
          (let ((f (%entity-group-value entity 70)))
            (%entity-set-group entity 70
@@ -1581,7 +1531,19 @@ and ActiveX read back the same value. Returns VALUE."
 (defparameter *com-boolean-properties*
   '("Visible" "TranslateIDs" "SnapOn" "GridOn" "OrthoOn" "UCSIconOn" "Saved" "ReadOnly" "IsQuiescent" "MSpace" "ObjectSnapMode" "IsLayout" "IsXRef" "IsDynamicBlock"
     "Explodable" "HasAttributes" "LayerOn" "Freeze" "Lock" "Plottable"
-    "Active" "ModelType" "Closed")
+    "Active" "ModelType" "Closed"
+    "Backward" "UpsideDown" "BackgroundFill" "LinetypeGeneration" "IsPeriodic" "IsPlanar"
+    "IsRational" "AssociativeHatch" "GradientCentered" "PatternDouble" "VisibilityEdge1"
+    "VisibilityEdge2" "VisibilityEdge3" "VisibilityEdge4"
+    "SuppressLeadingZeros" "SuppressTrailingZeros" "SuppressZeroFeet" "SuppressZeroInches"
+    "AltSuppressLeadingZeros" "AltSuppressTrailingZeros" "AltSuppressZeroFeet"
+    "AltSuppressZeroInches" "ToleranceSuppressLeadingZeros" "ToleranceSuppressTrailingZeros"
+    "ToleranceSuppressZeroFeet" "ToleranceSuppressZeroInches"
+    "AltToleranceSuppressLeadingZeros" "AltToleranceSuppressTrailingZeros"
+    "AltToleranceSuppressZeroFeet" "AltToleranceSuppressZeroInches"
+    "AltUnits" "DimLine1Suppress" "DimLine2Suppress" "ExtLine1Suppress" "ExtLine2Suppress"
+    "ExtLineFixedLenSuppress" "ForceLineInside" "TextFill" "TextInside" "TextInsideAlign"
+    "TextOutsideAlign")
   "ActiveX properties of type Boolean (VARIANT_BOOL): read as :VLAX-TRUE /
 :VLAX-FALSE, written as those, T / nil, or -1 / 0 (probe-triage3, BricsCAD
 V26 macOS job 16931597044 and V25 Windows job 16931597047).")
@@ -1648,7 +1610,8 @@ Anything else is an invalid argument, as on the vendors."
   (let* ((props (cador-com-object-properties object))
          (low (if (= method +color-method-by-rgb+)
                   (logior (ash r 16) (ash g 8) b)
-                  (logand index #xffffff)))
+                  ;; ByLayer is in the method alone
+                  (if (eql index 256) 0 (logand index #xffffff))))
          (entity (logior (ash method 24) low)))
     (setf (gethash "ColorMethod" props) method
           (gethash "ColorIndex" props)  index
@@ -2263,7 +2226,8 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
           (when (and (string-equal string "Name") (%record-table object))
             (%rename-record host object value))
           (setf (gethash string (cador-com-object-properties object)) value)
-          (%accmcolor-after-put object string value))
+          (%accmcolor-after-put object string value)
+          (%hyperlink-after-put host object))
         ;; Entity-backed objects write their properties into the
         ;; entity's DXF groups.
         (multiple-value-bind (result handled-p)
@@ -2300,6 +2264,11 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
         (and (cador-com-object-collection-p object)
              (string-equal string "Count"))
         (%object-com-property-known-p host object string))))
+
+(defmethod host-vlax-property-read-only-p ((host cador) vla name)
+  (let* ((object (resolve-vla-object host vla 'vlax-property-available-p))
+         (entity (%resolve-backing-entity host object)))
+    (and entity (%entity-com-property-read-only-p entity name))))
 
 (defmethod host-vlax-method-applicable-p ((host cador) vla name)
   (let* ((object (resolve-vla-object host vla 'vlax-method-applicable-p))
@@ -2380,6 +2349,7 @@ or :APPLICATION. A closed document's object signals :document-closed."
 (%define-document-bound-com-method host-vlax-invoke-method (name args))
 (%define-document-bound-com-method host-vlax-collection-items ())
 (%define-document-bound-com-method host-vlax-property-available-p (name))
+(%define-document-bound-com-method host-vlax-property-read-only-p (name))
 (%define-document-bound-com-method host-vlax-method-applicable-p (name))
 
 ;;; --- Documents: one AutoCAD.Document per open document ----------------------

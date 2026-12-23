@@ -1601,3 +1601,118 @@ it. The stack is scanned conservatively: a few of the sessions may survive."
       (is-made '("((-2.0 1.0 0.0) 2.0708 3.0708)"
                  "((-2.0 1.0 0.0) 2.0707963267949 3.0707963267949)")
                "(setq e (entmakex '((0 . \"ARC\") (10 1.0 2.0 0.0) (40 . 2.0) (50 . 0.5) (51 . 1.5)))) (command \"_.ROTATE\" e \"\" \"0,0\" \"90\") (mapcar '(lambda (k) (cdr (assoc k (entget e)))) '(10 50 51))"))))
+
+;;;; The properties of the entities (activex-emulation-2, slice 6)
+
+(defparameter +property-helpers+
+  "(defun en (o) (entget (vlax-vla-object->ename o) '(\"*\"))) (defun p (x y z) (vlax-3d-point x y z)) (defun val (v) (if (= (type v) 'VARIANT) (vlax-safearray->list (vlax-variant-value v)) v)) (defun put (o n v / a r) (setq a (en o) r (vl-catch-all-apply 'vlax-put-property (list o n v))) (if (vl-catch-all-error-p r) 'refused (list (val (vlax-get-property o n)) (vl-remove-if '(lambda (x) (member x a)) (en o))))) (defun ro (o l) (mapcar '(lambda (n) (if (vlax-property-available-p o n t) 'w (if (vlax-property-available-p o n) 'r))) l)) (foreach v '((\"DIMTDEC\" 2) (\"DIMTZIN\" 8) (\"DIMDSEP\" \".\") (\"DIMTOL\" 0) (\"DIMALT\" 0)) (setvar (car v) (cadr v))) "
+  "AutoLISP: PUT sets a property and gives its new value and the groups that are new; RO says
+what can be read and set, VAL the coordinates in an array.")
+
+(test the-properties-of-an-entity-that-only-read-are-known
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +property-helpers+ source))))
+      (is-put "(R R R W W R R W nil)"
+              "(setq o (vla-addline ms (p 1 1 0) (p 4 1 0))) (ro o '(\"Angle\" \"Delta\" \"Length\" \"Normal\" \"StartPoint\" \"Handle\" \"Hyperlinks\" \"Color\" \"Nope\"))")
+      (is-put "(R R R R R W W)"
+              "(setq o (vla-addarc ms (p 1 2 0) 2.0 0.5 1.5)) (ro o '(\"ArcLength\" \"Area\" \"StartPoint\" \"EndPoint\" \"TotalAngle\" \"Radius\" \"Thickness\"))")
+      (is-put '("(R W W W W)"
+                 "(R W W NIL NIL)")
+              "(setq o (vla-addspline ms (pts '(0.0 0.0 0.0 4.0 3.0 0.0 8.0 0.0 0.0)) (p 1 1 0) (p 1 -1 0))) (ro o '(\"Degree\" \"Knots\" \"ControlPoints\" \"SplineFrame\" \"KnotParameterization\"))")
+      (is-put "T"
+              "(setq o (vla-addline ms (p 1 1 0) (p 4 1 0))) (vl-catch-all-error-p (vl-catch-all-apply 'vlax-put-property (list o \"Length\" 5.0)))"))))
+
+(test the-general-properties-of-an-entity-are-set
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +property-helpers+ source))))
+      (is-put "(REFUSED (\"50\" ((440 . 33554559))) (2.0 ((48 . 2.0))) (30 ((370 . 30))) (1.5 ((39 . 1.5))) ((0.0 0.0 -1.0) ((210 0.0 0.0 -1.0))))"
+              "(setq o (vla-addline ms (p 1 1 0) (p 4 1 0))) (list (put o \"Material\" \"Nope\") (put o \"EntityTransparency\" \"50\") (put o \"LinetypeScale\" 2.0) (put o \"Lineweight\" 30) (put o \"Thickness\" 1.5) (put o \"Normal\" (p 0 0 -2)))")
+      (is-put "(\"Global\" \"ByBlock\" \"ByLayer\")"
+              "(setq o (vla-addline ms (p 1 1 0) (p 4 1 0))) (list (car (put o \"Material\" \"Global\")) (car (put o \"Material\" \"ByBlock\")) (car (put o \"Material\" \"ByLayer\")))")
+      (is-put "(1 \"http://example.com\" \"A site\" 0)"
+              "(setq o (vla-addline ms (p 1 1 0) (p 4 1 0))) (setq h (vla-get-hyperlinks o)) (vla-add h \"http://example.com\" \"A site\") (list (vla-get-count h) (vla-get-url (vla-item h 0)) (vla-get-urldescription (vla-item h 0)) (progn (vla-delete (vla-item h 0)) (vla-get-count h)))"))))
+
+(test circles-arcs-and-ellipses-are-changed
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +property-helpers+ source))))
+      (is-put "((3.0 ((40 . 3.0))) (8.0 ((40 . 4.0))) ((5.0 6.0 7.0) ((10 5.0 6.0 7.0))) ((0.0 0.0 -1.0) ((10 -5.0 6.0 -7.0) (210 0.0 0.0 -1.0))) (5.0 6.0 7.0))"
+              "(setq o (vla-addcircle ms (p 1 2 0) 2.0)) (list (put o \"Radius\" 3.0) (put o \"Diameter\" 8.0) (put o \"Center\" (p 5 6 7)) (put o \"Normal\" (p 0 0 -1)) (val (vla-get-center o)))")
+      (is-put '("((0.25 ((50 . 0.25))) (0.716815 ((51 . 0.716815))) (0.0 0.0 -1.0) \"-0.9378\")"
+                 "((0.25 ((50 . 0.25))) (0.716814692820414 ((51 . 0.716814692820414))) (0.0 0.0 -1.0) \"-0.9378\")")
+              "(setq o (vla-addarc ms (p 1 2 0) 2.0 0.5 1.5)) (list (put o \"StartAngle\" 0.25) (put o \"EndAngle\" 7.0) (car (put o \"Normal\" (p 0 0 -1))) (rtos (car (val (vla-get-startpoint o))) 2 4))")
+      (is-put '("(((0.0 6.0 0.0) ((11 0.0 6.0 0.0))) (1.0 ((40 . 0.166667))) REFUSED (0.5 ((41 . 1.27468))))"
+                 "(((0.0 6.0 0.0) ((11 0.0 6.0 0.0))) (1.0 ((40 . 0.166666666666667))) REFUSED (0.5 ((41 . 1.27468434521203))))")
+              "(setq o (vla-addellipse ms (p 1 2 0) (p 4 0 0) 0.5)) (list (put o \"MajorAxis\" (p 0 6 0)) (put o \"MinorRadius\" 1.0) (put o \"RadiusRatio\" 2.0) (put o \"StartAngle\" 0.5))"))))
+
+(test polylines-are-given-other-vertices
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +property-helpers+ source))))
+      (is-put "((0.0 0.0 4.0 0.0 4.0 3.0) ((1.0 1.0 2.0 2.0 3.0 1.0 4.0 4.0) ((90 . 4) (10 1.0 1.0) (10 2.0 2.0) (10 3.0 1.0) (10 4.0 4.0))) (0.5 ((43 . 0.5) (40 . 0.5) (41 . 0.5) (40 . 0.5) (41 . 0.5) (40 . 0.5) (41 . 0.5) (40 . 0.5) (41 . 0.5))) (2.0 ((38 . 2.0))) (1.0 1.0 2.0 2.0))"
+              "(setq o (vla-addlightweightpolyline ms (pts '(0.0 0.0 4.0 0.0 4.0 3.0)))) (list (val (vla-get-coordinates o)) (put o \"Coordinates\" (pts '(1.0 1.0 2.0 2.0 3.0 1.0 4.0 4.0))) (put o \"ConstantWidth\" 0.5) (put o \"Elevation\" 2.0) (car (put o \"Coordinates\" (pts '(1.0 1.0 2.0 2.0)))))")
+      (is-put '("((1.0 1.0 0.0 2.0 2.0 0.0 3.0 1.0 0.0 4.0 4.0 0.0) 5.9907 REFUSED 0.25)"
+                 "((1.0 1.0 0.0 2.0 2.0 0.0 3.0 1.0 0.0 4.0 4.0 0.0) 5.99070478491457 REFUSED 0.25)")
+              "(setq o (vla-addpolyline ms (pts '(0.0 0.0 0.0 4.0 0.0 0.0 4.0 3.0 0.0)))) (list (car (put o \"Coordinates\" (pts '(1.0 1.0 0.0 2.0 2.0 0.0 3.0 1.0 0.0 4.0 4.0 0.0)))) (vla-get-length o) (put o \"Type\" 7) (car (put o \"ConstantWidth\" 0.25)))"))))
+
+(test splines-are-fitted-again
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +property-helpers+ source))))
+      (is-put '("(3 :vlax-true (\"0\" \"1\" \"0\") (\"1.667\" \"4.589\" \"4.577\"))"
+                 "(3 :VLAX-TRUE (\"0\" \"1\" \"0\") (\"1.667\" \"4.571\" \"4.429\"))")
+              "(setq o (vla-addspline ms (pts '(0.0 0.0 0.0 4.0 3.0 0.0 8.0 0.0 0.0)) (p 1 1 0) (p 1 -1 0))) (list (vla-get-numberoffitpoints o) (vla-get-isplanar o) (mapcar '(lambda (x) (rtos x 2 3)) (car (put o \"StartTangent\" (p 0 1 0)))) (mapcar '(lambda (k) (rtos (nth k (val (vla-get-controlpoints o))) 2 3)) '(4 6 7)))"))))
+
+(test texts-are-changed
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +property-helpers+ source))))
+      (is-put '("((5.0 ((40 . 5.0))) (0.716815 ((50 . 0.716815))) (0.2 ((51 . 0.2))) (0.5 ((41 . 0.5))) (:vlax-true ((71 . 2))) REFUSED REFUSED)"
+                 "((5.0 ((40 . 5.0))) (0.716814692820414 ((50 . 7.0))) (0.2 ((51 . 0.2))) (0.5 ((41 . 0.5))) (:VLAX-TRUE ((71 . 2))) REFUSED (\"Standard\" NIL))")
+              "(setq o (vla-addtext ms \"Hello\" (p 1 2 0) 2.5)) (list (put o \"Height\" 5.0) (put o \"Rotation\" 7.0) (put o \"ObliqueAngle\" 0.2) (put o \"ScaleFactor\" 0.5) (put o \"Backward\" :vlax-true) (put o \"Height\" 0.0) (put o \"StyleName\" \"NOPE\"))")
+      (is-put '("(2.5 5 2.0 8.33333 REFUSED 30.0 :vlax-true 3 :vlax-false 2)"
+                 "(2.5 5 2.0 8.33333333333333 REFUSED 30.0 :VLAX-TRUE 3 :VLAX-FALSE 2)")
+              "(setq o (vla-addmtext ms (p 1 2 0) 20.0 \"Hello\")) (list (car (put o \"Height\" 2.5)) (car (put o \"AttachmentPoint\" 5)) (car (put o \"LineSpacingFactor\" 2.0)) (vla-get-linespacingdistance o) (put o \"LineSpacingFactor\" 5.0) (car (put o \"Width\" 30.0)) (car (put o \"BackgroundFill\" :vlax-true)) (cdr (assoc 90 (en o))) (car (put o \"BackgroundFill\" :vlax-false)) (cdr (assoc 90 (en o))))"))))
+
+(test references-and-hatches-are-changed
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +property-helpers+ source))))
+      (is-put '("(\"B1\" :vlax-false (2.0 ((41 . 2.0))) (0.716815 ((50 . 0.716815))) REFUSED ((3.0 4.0 5.0) ((10 3.0 4.0 5.0))))"
+                 "(\"B1\" :VLAX-FALSE (2.0 ((41 . 2.0))) (0.716814692820414 ((50 . 0.716814692820414))) REFUSED ((3.0 4.0 5.0) ((10 3.0 4.0 5.0))))")
+              "(setq b (vla-add (vla-get-blocks doc) (p 0 0 0) \"B1\")) (vla-addline b (p 0 0 0) (p 1 0 0)) (setq o (vla-insertblock ms (p 1 2 0) \"B1\" 1.0 1.0 1.0 0.5)) (list (vla-get-effectivename o) (vla-get-isdynamicblock o) (put o \"XScaleFactor\" 2.0) (put o \"Rotation\" 7.0) (put o \"YScaleFactor\" 0.0) (put o \"InsertionPoint\" (p 3 4 5)))")
+      (is-put "(\"12.5664\" 1 \"ANSI31\" 2.0 0.5 (\"2\" \"-0.9589\" \"1.7552\" \"0.5\" \"0.5\") 3.0)"
+              "(setq c (vla-addcircle ms (p 0 0 0) 2.0) o (vla-addhatch ms 0 \"ANSI31\" :vlax-false)) (vla-appendouterloop o (objs (list c))) (vla-evaluate o) (list (rtos (vla-get-area o) 2 4) (vla-get-numberofloops o) (vla-get-patternname o) (car (put o \"PatternScale\" 2.0)) (car (put o \"PatternAngle\" 0.5)) (mapcar '(lambda (k) (rtos (cdr (assoc k (en o))) 2 4)) '(41 45 46 52 53)) (car (put o \"Elevation\" 3.0)))"))))
+
+(test a-dimension-has-its-own-variables
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +property-helpers+ source))))
+      (is-put "((\"a\" ((-3 (\"ACAD\" (1000 . \"DSTYLE\") (1002 . \"{\") (1070 . 3) (1000 . \"a<>\") (1002 . \"}\"))))) (2 ((-3 (\"ACAD\" (1000 . \"DSTYLE\") (1002 . \"{\") (1070 . 177) (1070 . 2) (1070 . 3) (1000 . \"a<>\") (1002 . \"}\"))))) (3.0 ((-3 (\"ACAD\" (1000 . \"DSTYLE\") (1002 . \"{\") (1070 . 41) (1040 . 3.0) (1070 . 177) (1070 . 2) (1070 . 3) (1000 . \"a<>\") (1002 . \"}\"))))) \"a\" 2.5 REFUSED)"
+              "(setq o (vla-adddimrotated ms (p 0 0 0) (p 30 0 0) (p 15 6 0) 0.0)) (list (put o \"TextPrefix\" \"a\") (put o \"ExtensionLineColor\" 2) (put o \"ArrowheadSize\" 3.0) (vla-get-textprefix o) (getvar \"DIMASZ\") (put o \"PrimaryUnitsPrecision\" 99))")
+      (is-put "(\"x<>y\" 2.0 1 0 \";\" :vlax-false 1 2.0)"
+              "(setq o (vla-adddimrotated ms (p 0 0 0) (p 30 0 0) (p 15 6 0) 0.0)) (mapcar '(lambda (x) (car (put o (car x) (cadr x)))) '((\"TextOverride\" \"x<>y\") (\"LinearScaleFactor\" 2.0) (\"ToleranceDisplay\" 1) (\"VerticalTextPosition\" 0) (\"DecimalSeparator\" \";\") (\"SuppressTrailingZeros\" :vlax-false) (\"Fit\" 1) (\"ScaleFactor\" 2.0)))"))))
+
+(test the-picture-of-a-dimension-follows-its-properties
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +property-helpers+ source))))
+      (is-put '("((\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"a30\") (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"x30y\") (\"LINE\" \"LINE\" \"LINE\" \"INSERT\" \"SOLID\" \"30\") (\"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"30\") (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"30\") (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"30.0000\") (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"28\") (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"30\\\\S+0.2^-0;\") (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"3.00E+01\"))"
+                 "((\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"a30\") (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"x30y\") (\"LINE\" \"LINE\" \"LINE\" \"INSERT\" \"SOLID\" \"30\") (\"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"30\") (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"30\") (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"30.0000\") (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"28\") (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"30\\\\S+0.2^ 0;\") (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"SOLID\" \"3.00E+01\"))")
+              "(defun tx (o / e r) (setq e (cdr (assoc -2 (tblsearch \"BLOCK\" (cdr (assoc 2 (en o))))))) (while e (setq x (entget e) e (entnext e) r (cons (if (= (cdr (assoc 0 x)) \"MTEXT\") (cdr (assoc 1 x)) (cdr (assoc 0 x))) r))) (vl-remove \"POINT\" (reverse r))) (defun say (l) (setq o (vla-adddimrotated ms (p 0 0 0) (p 30 0 0) (p 15 6 0) 0.0)) (foreach x l (vlax-put-property o (car x) (cadr x))) (tx o)) (mapcar 'say '(((\"TextPrefix\" \"a\")) ((\"TextOverride\" \"x<>y\")) ((\"Arrowhead1Type\" 4)) ((\"ExtLine1Suppress\" :vlax-true)) ((\"DimLine1Suppress\" :vlax-true)) ((\"PrimaryUnitsPrecision\" 4) (\"SuppressTrailingZeros\" :vlax-false)) ((\"RoundDistance\" 7.0)) ((\"ToleranceUpperLimit\" 0.2) (\"ToleranceDisplay\" 2)) ((\"UnitsFormat\" 1))))")
+      (is-put "((\"5.54\" \"7.9\" \"0\") (\"24.46\" \"7.9\" \"0\") (\"-1.9\" \"9.66\" \"0\") (\"15\" \"7.9\" \"0\"))"
+              "(setq o (vla-adddimrotated ms (p 0 0 0) (p 30 0 0) (p 15 6 0) 0.0)) (mapcar '(lambda (n) (vlax-put-property o \"HorizontalTextPosition\" n) (mapcar '(lambda (x) (rtos x 2 2)) (cdr (assoc 11 (en o))))) '(1 2 3 0))")
+      (is-put "(30.0 60.0 :vlax-true REFUSED)"
+              "(setq o (vla-adddimrotated ms (p 0 0 0) (p 30 0 0) (p 15 6 0) 0.0)) (list (vla-get-measurement o) (progn (vlax-put-property o \"LinearScaleFactor\" 2.0) (vla-get-measurement o)) (progn (vlax-put-property o \"ExtLine2Suppress\" :vlax-true) (vla-get-extline2suppress o)) (put o \"Measurement\" 5.0))")
+      (is-put "(1 1.0 0 (W nil W R))"
+              "(setq o (vla-adddimradial ms (p 0 0 0) (p 3 4 0) 8.0)) (list (car (put o \"CenterType\" 1)) (car (put o \"CenterMarkSize\" 1.0)) (vla-get-arrowheadtype o) (ro o '(\"LeaderLength\" \"ExtLine1Point\" \"ArrowheadBlock\" \"Measurement\")))"))))
+
+(test a-leader-has-its-own-variables
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +property-helpers+ source))))
+      (is-put '("(1.0 0 3 REFUSED (R W))"
+                 "(1.0 0 3 (1 ((71 . 0) (72 . 1) (75 . 0) (76 . 3))) (R W))")
+              "(setq o (vla-addleader ms (pts '(0.0 0.0 0.0 2.0 2.0 0.0 5.0 2.0 0.0)) (vla-addmtext ms (p 5 2 0) 0.0 \"note\") 2)) (list (car (put o \"ArrowheadSize\" 1.0)) (vla-get-type o) (car (put o \"DimensionLineColor\" 3)) (put o \"Type\" 9) (ro o '(\"Normal\" \"ScaleFactor\")))"))))

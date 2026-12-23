@@ -585,18 +585,36 @@ they hear of the motion too, at the end of the command (measured for COPY)."
 (defun %dimension-class (data)
   (cdr (find 100 data :key (lambda (pair) (and (consp pair) (car pair))) :from-end t)))
 
+(defparameter *linear-dimensions* '("AcDbAlignedDimension" "AcDbRotatedDimension"))
+
 (defun %redrawn-dimension (host data class)
-  "The dimension DATA, whose points moved, made again: a linear one, whose text keeps its
-size and stays readable. NIL for another one."
-  (flet ((at (code) (%3d (%group data code))))
+  "The dimension DATA, whose points or variables changed, made again, or NIL. Called with
+*DIMENSION-DATA* bound to DATA."
+  (flet ((at (code) (%3d (%group data code)))
+         (is (name) (string= class name)))
     (let* ((*redrawn-dimension-block* (%group data 2))
-           (fresh (cond ((string= class "AcDbAlignedDimension")
-                         (%add-dim-aligned host nil (at 13) (at 14) (at 10)))
-                        ((string= class "AcDbRotatedDimension")
+           (placed (and (logtest 128 (%group data 70 0)) (at 11)))
+           (leader (if placed (%vlen (%v- placed (at 15))) 0.0d0))
+           (fresh (cond ((is "AcDbAlignedDimension") (%add-dim-aligned host nil (at 13) (at 14) (at 10)))
+                        ((is "AcDbRotatedDimension")
                          (%add-dim-rotated host nil (at 13) (at 14) (at 10)
-                                           (%num (%group data 50 0.0d0)))))))
+                                           (%num (%group data 50 0.0d0))))
+                        ((is "AcDbRadialDimension")
+                         (%add-dim-radial host nil (at 10) (at 15) leader))
+                        ((is "AcDbDiametricDimension")
+                         (%add-dim-diametric host nil (at 15) (at 10) leader))
+                        ((is "AcDbOrdinateDimension")
+                         (%add-dim-ordinate host nil (at 13) (at 14)
+                                            (if (logtest 64 (%group data 70 0)) -1 0)))
+                        ((is "AcDb2LineAngularDimension")
+                         (%add-dim-angular host nil (at 13) (at 14) (at 10) (at 16)))
+                        ((is "AcDb3PointAngularDimension")
+                         (%add-dim-3-point-angular host nil (at 15) (at 13) (at 14) (at 10)))
+                        ((is "AcDbArcDimension")
+                         (%add-dim-arc host nil (at 15) (at 13) (at 14) (at 10))))))
       (when fresh
-        (dolist (code '(10 11 42) data)
+        (dolist (code (if (member class *linear-dimensions* :test #'string=) '(10 11 42) '(11 42))
+                      data)
           (setf data (%put-group data code (%group fresh code))))))))
 
 (defun %moved-dimension (host data motion)
@@ -623,8 +641,8 @@ size and stays readable. NIL for another one."
          (moved (%put-normal moved (plane-normal plane)))
          (drawn (and (stringp block) (cador-find-table-record host :block-record block))))
     (cond ((and drawn (equal (plane-normal plane) '(0.0d0 0.0d0 1.0d0))
-                (member (%group data 1) '(nil "") :test #'equal)
-                (%redrawn-dimension host moved class)))
+                (member class *linear-dimensions* :test #'equal)
+                (let ((*dimension-data* moved)) (%redrawn-dimension host moved class))))
           (t (when drawn
                (dolist (part (%dimension-block-entities host block))
                  (setf (entity-handle-data part)

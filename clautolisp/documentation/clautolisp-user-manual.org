@@ -1632,6 +1632,23 @@ provides that surface through the host backend:
   does not scale uniformly; BricsCAD does not. ~(vla-getxdata obj "APP" 'types 'values)~ sets
   the two symbols, to ~nil~ when there is no such data; ~""~ stands for every application.
   The ~Offset~ of an ellipse or a spline is an error here.
+- *Properties of the entities.* Lines, arcs, circles, ellipses, polylines, splines, solids, faces,
+  rays, points, texts, multiline texts, block references, hatches, leaders and dimensions have
+  their ActiveX properties: ~MajorAxis~, ~Coordinates~, ~ControlPoints~, ~AttachmentPoint~,
+  ~XScaleFactor~, ~PatternScale~, ~TextOverride~... and all have ~TrueColor~, ~EntityTransparency~,
+  ~LinetypeScale~, ~Material~ and ~Hyperlinks~. ~(vlax-property-available-p obj "Length" t)~ is ~nil~
+  for a property that can only be read; to set it is an error, and so is a value out of range.
+  Center and insertion points are in world coordinates, the ~Coordinates~ of a flat polyline in
+  its plane. A spline is fitted again when its tangents or fit points change.
+- *Properties of a dimension.* ~TextPrefix~, ~ArrowheadSize~, ~ExtensionLineColor~,
+  ~PrimaryUnitsPrecision~, ~ToleranceDisplay~... are the dimension variables of that dimension
+  alone. They are kept in its extended data (~ACAD~, ~DSTYLE~), as the products do, and win over
+  its style. The dimension is drawn again: the text, its place, the colours, the arrowheads and
+  the lines that are left out follow. In ~TextOverride~, ~<>~ stands for the measure. A leader
+  has the same properties for its line, its arrowhead and its gap.
+- Not there: ~Type~ of a polyline does not fit it to a curve, and a hatch does not become a
+  gradient (~HatchObjectType~): an error. ~SplineFrame~, ~SplineMethod~, ~KnotParameterization~
+  and ~EntityType~ exist on AutoCAD only. The names of units and linetypes are the English ones.
 - ~(vlax-import-type-library :tlb-filename "acax24enu.tlb" :methods-prefix "axm-"
   :properties-prefix "axp-" :constants-prefix "axc-")~ makes ~axm-addline~, ~axp-get-color~ and
   ~axc-acRed~ work. The file must be there, but is not read: clautolisp knows the libraries

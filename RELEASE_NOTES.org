@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.90 / alfe 2.6.90 /
-read-autolisp 2.6.90). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.91 / alfe 2.6.91 /
+read-autolisp 2.6.91). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -732,6 +732,13 @@ gives the name of the layout (410). An array of blocks keeps its class in a DXF 
 MOVE, ROTATE, SCALE, MIRROR, ALIGN, ROTATE3D and ARRAY treat every kind of entity as the products
 do: they turn arcs, keep the axis of an ellipse, mirror bulges, and draw a dimension again, whose
 copy has a block of its own.
+2.6.91: the ActiveX properties of the entities: all those of lines, arcs, ellipses, polylines,
+splines, texts, multiline texts, block references, hatches, leaders and dimensions, with
+~Hyperlinks~, ~Material~ and ~EntityTransparency~. A property of a dimension (~TextPrefix~,
+~ArrowheadSize~, ~ToleranceDisplay~...) holds for that dimension alone, and the dimension is drawn
+again. The dimensions now follow DIMPOST, DIMRND, DIMLFAC, DIMALT, DIMTOL, DIMLIM, DIMJUST, DIMBLK,
+DIMCLRD, DIMCLRE, DIMCLRT, DIMSE1, DIMSD1 and their companions.
+~(vlax-property-available-p obj name t)~ is ~nil~ for the properties that can only be read.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
