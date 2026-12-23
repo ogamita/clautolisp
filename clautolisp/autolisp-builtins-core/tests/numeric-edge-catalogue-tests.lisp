@@ -9,11 +9,15 @@
 
 (defparameter +numeric-edge-dialects+ '(:strict :autocad-2022 :bricscad-v25 :bricscad-v27))
 
+(defvar *edge-log* nil
+  "The stream of the diagnostics of the sources run by these tests, or NIL to
+drop them.")
+
 (defun %edge-run (dialect-name source)
   "SOURCE's value under DIALECT-NAME; an AutoLISP error comes back as the
 list (:ERROR message)."
   (reset-autolisp-symbol-table)
-  (let ((*error-output* (make-broadcast-stream)))
+  (let ((*error-output* (or *edge-log* (make-broadcast-stream))))
     (let ((value (run-autolisp-string
                   (format nil "(setq r (vl-catch-all-apply (function (lambda () ~A)) nil))
                                (if (vl-catch-all-error-p r) (list 'error (vl-catch-all-error-message r)) r)"
@@ -84,6 +88,7 @@ list (:ERROR message)."
                    "~S ~A: ~S" dialect form result)))))
 
 (test rtos-and-angtos-refuse-a-mode-above-their-last
+  (with-strict-warnings
   ;; cases 62, 70, and the V27 edges: rtos 6 / 9, angtos 5 / 9 signal. AutoCAD
   ;; 2022 names the mode, and refuses 0 and negative modes too (2026-12-22).
   (dolist (dialect +numeric-edge-dialects+)
@@ -107,13 +112,14 @@ list (:ERROR message)."
         (if autocad
             (let ((result (%edge-run dialect form)))
               (is (and (consp result) (eq :error (first result))) "~S ~A: ~S" dialect form result))
-            (is (stringp (%edge-string dialect form)) "~S ~A" dialect form))))))
+            (is (stringp (%edge-string dialect form)) "~S ~A" dialect form)))))))
 
 ;;;; Lot B: IEEE infinities. A real that overflows is inf.0 / -inf.0 on AutoCAD
 ;;;; 2022 and BricsCAD V25 / V26 / V27 (catalogue cases 17, 60, 133; the rest
 ;;;; measured on BricsCAD V27 fr_FR, 2026-12-13), not an error.
 
 (test ieee-infinities-are-values
+  (with-strict-warnings
   (dolist (dialect +numeric-edge-dialects+)
     (flet ((printed (source)
              (%edge-string dialect (format nil "(vl-prin1-to-string ~A)" source))))
@@ -144,7 +150,7 @@ list (:ERROR message)."
         (let ((result (%edge-run dialect "(expt -8.0 (/ 1.0 3))")))
           (is (and (consp result) (eq :error (first result))
                    (search "EXPT result is undefined for -8.0^" (second result)))
-              "~S expt: ~S" dialect result))))))
+              "~S expt: ~S" dialect result)))))))
 
 ;;; probes/sunset/probe-catalogue-gaps-5.lsp (2026-12-23), AutoCAD 2022 and
 ;;; BricsCAD V25 / V27; %EDGE-ROWS is in list-edge-catalogue-tests.lisp.

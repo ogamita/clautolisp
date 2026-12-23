@@ -103,3 +103,10 @@ as in clautolisp. Only AutoCAD needs the dialect warning. So:
 - The deferred-spec-research ERROR entry is resolved; the AutoCAD ITOA
   question stays open there.
 
+* Note 2026-12-23: the dialect warning rules (2.6.82)
+
+Read again after the decisions of deferred-dialect-warning-rules-section-7.issue
+(B.6). ERROR follows the common rules: under --strict it is absent, as every operator
+of one vendor (=(type error)= is nil, a call is an undefined function after the
+=[vendor-operator]= line); the AutoCAD dialects run it and warn; it stays silent
+under --bricscad, --clautolisp (an operator it adopted) and --lax.

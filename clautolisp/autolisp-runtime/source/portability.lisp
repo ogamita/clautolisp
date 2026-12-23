@@ -1120,6 +1120,347 @@ AutoCAD and stops the program on BricsCAD."
  '(("clautolisp: emitted by" . "clautolisp/autolisp-builtins-core/source/api.lisp, RELATIONAL-ORDER-P")
    ("clautolisp: the ticket" . "issues/closed/comparison-operators-vendor-semantics.issue")))
 
+;;; --- the divergences of the error catalogue ------------------------------
+;;;
+;;; One tag by family (pjb, 2026-12-23, deferred-dialect-warning-rules-section-7).
+;;; Their emitters go through REPORT-VENDOR-DIVERGENCE (api.lisp), which fills
+;;; the same four places. The values were measured on AutoCAD 2022 and BricsCAD
+;;; V25 / V26 / V27: probes/error-processing/ and probes/sunset/.
+
+(defparameter +catalogue-divergence-message+ "~A given ~A: ~A on AutoCAD, ~A on BricsCAD"
+  "The message of every tag of this family.")
+
+(register-dialect-warning
+ :tag "improper-list"
+ :title "Dotted lists, and atoms, where a list is due"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [improper-list] in C:DEMO: APPEND given a dotted list: an error on AutoCAD, its end ignored, but in the last place on BricsCAD"
+ :dialects
+ "AutoCAD 2022 signals for the end of a dotted list given to LAST, APPEND, APPLY,
+SUBST and VL-LIST->STRING, for the end of the one FOREACH walks (after the body
+ran for each element), and for an atom given to SUBST or FOREACH; it refuses a
+list of GRVECS that ends before a second point. BricsCAD V25 / V27 ignore the end
+(APPEND keeps it in the last place) and answer the atom.
+The BricsCAD dialects do as BricsCAD, the AutoCAD ones as AutoCAD; clautolisp and
+lax signal, except for a dotted list in the last place of APPEND and for SUBST,
+which keep the end or the atom, and for GRVECS."
+ :rationale
+ "A dotted pair in the place of a list is mostly a mistake (cons for list),
+which BricsCAD hides."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-lists.issue")))
+
+(register-dialect-warning
+ :tag "real-for-integer"
+ :title "A real where an integer is due"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [real-for-integer] in C:DEMO: NTH given the real 1.9 for an integer: an error on AutoCAD, the real truncated on BricsCAD"
+ :dialects
+ "AutoCAD 2022 signals. BricsCAD V25 / V27 truncate the real in CHR, NTH, SUBSTR,
+BOOLE, LSH, ALLOC, VL-STRING-ELT, the starts of the VL-STRING- searches, the modes
+and precisions of RTOS, ANGTOS, ANGTOF and DISTOF and the coordinate systems of
+TRANS, and accept one for an integer group of ENTMAKE. ITOA, LOGAND, ~, GCD and VL-LIST->STRING refuse a real
+on both, and are not reported. The BricsCAD dialects truncate, the others signal,
+but for TRANS (a real with an integral value) and ENTMAKE, where clautolisp and lax
+accept the real."
+ :rationale
+ "(/ n 2.0) used as an index works on BricsCAD and stops on AutoCAD. Use FIX."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-strings-numbers.issue")))
+
+(register-dialect-warning
+ :tag "only-argument"
+ :title "One argument that is not of the right type"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [only-argument] in C:DEMO: + given one argument that is no number: an error on AutoCAD, the argument itself on BricsCAD"
+ :dialects
+ "BricsCAD V25 / V27 return the only argument of +, *, /, MAX, MIN and STRCAT without
+looking at its type: (+ nil) is nil, (strcat 1) is 1. AutoCAD 2022 signals. (- nil)
+is an error on both. (boole 0 5) is 0 on BricsCAD, 5 on AutoCAD, 0 being the operator
+whose value is always 0. The BricsCAD dialects do as BricsCAD, the others as AutoCAD."
+ :rationale
+ "(apply '+ l) and (apply 'strcat l) with a list of one wrong element do not
+stop on BricsCAD; the wrong value goes on."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-strings-numbers.issue")))
+
+(register-dialect-warning
+ :tag "start-beyond-end"
+ :title "A search that starts beyond the end of the string"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [start-beyond-end] in C:DEMO: VL-STRING-SEARCH given a start beyond the end of the string: an error on AutoCAD, nothing found on BricsCAD"
+ :dialects
+ "VL-STRING-SEARCH, VL-STRING-POSITION and VL-STRING-SUBST with a start greater than
+the length of the string: an error on AutoCAD 2022; on BricsCAD V25 / V27 nothing is
+found (nil, or the string unchanged). A start equal to the length finds nothing on both.
+The AutoCAD dialects signal, the others do as BricsCAD."
+ :rationale
+ "A loop that searches on from the last hit stops with an error on AutoCAD only."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-strings-numbers.issue")))
+
+(register-dialect-warning
+ :tag "non-string-argument"
+ :title "A symbol, or anything else, where a string is due"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [non-string-argument] in C:DEMO: VL-STRING-SEARCH given a symbol for a string: the name of the symbol on AutoCAD, an error on BricsCAD"
+ :dialects
+ "AutoCAD 2022 takes a symbol for its name in VL-STRING-SEARCH, VL-STRING-SUBST and
+GETVAR; BricsCAD V25 / V27 refuse it. BricsCAD looks at the new text of
+VL-STRING-SUBST only when there is something to replace, so (vl-string-subst nil
+\"a\" \"b\") is \"b\" there and an error on AutoCAD. Each product's dialects do as it
+does; the others signal in both cases."
+ :rationale
+ "Works on one product, stops the program on the other."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-strings-numbers.issue")))
+
+(register-dialect-warning
+ :tag "repeated-character"
+ :title "VL-STRING-TRANSLATE with a character twice in its first string"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [repeated-character] in C:DEMO: VL-STRING-TRANSLATE given a character twice in its first string: the last one counts on AutoCAD, the first one counts on BricsCAD"
+ :dialects
+ "(vl-string-translate \"aa\" \"xy\" \"a\") is \"y\" on AutoCAD 2022, \"x\" on BricsCAD V25 /
+V27. The AutoCAD dialects take the last, the others the first. Reported when the
+result differs."
+ :rationale
+ "The same call gives two texts."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-strings-numbers.issue")))
+
+(register-dialect-warning
+ :tag "unit-mode"
+ :title "RTOS, ANGTOS and DISTOF: modes and texts one product refuses"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [unit-mode] in C:DEMO: RTOS given a mode below the first one: an error on AutoCAD, the mode of the drawing on BricsCAD"
+ :dialects
+ "AutoCAD 2022 refuses a mode below the first (1 for RTOS, 0 for ANGTOS) and a negative
+precision; BricsCAD V25 / V27 take such a mode, and the precision -1, for the one of the
+system variable. ANGTOS refuses a precision above 32 on BricsCAD only. DISTOF
+refuses a mode outside 1 to 5 on AutoCAD; BricsCAD reads the text all the same, and
+reads feet and inches in every mode, where AutoCAD answers nil but in modes 3 and 4.
+Each product's dialects do as it does; clautolisp and lax accept the low modes and
+read texts as AutoCAD."
+ :rationale
+ "A mode computed, or read from a file, that one product refuses."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-strings-numbers.issue")))
+
+(register-dialect-warning
+ :tag "nil-argument"
+ :title "nil given to a function that takes a name"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [nil-argument] in C:DEMO: GETVAR given nil: an error on AutoCAD, nil on BricsCAD"
+ :dialects
+ "(getvar nil), (vl-symbol-value nil), (vl-bb-ref nil), (vl-doc-ref nil), (startapp nil)
+and (setview nil) are nil on BricsCAD V25 / V27 and an error on AutoCAD 2022. The
+BricsCAD dialects answer nil, the others signal."
+ :rationale
+ "An unset variable goes unnoticed on BricsCAD."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-system.issue")))
+
+(register-dialect-warning
+ :tag "integer-overflow"
+ :title "Integers beyond 32 bits"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [integer-overflow] in C:DEMO: * given integers whose result needs more than 32 bits: the low 32 bits on AutoCAD, a 64-bit integer, or a real on BricsCAD"
+ :dialects
+ "AutoCAD 2022 keeps the low 32 bits: (* 65536 65536) is 0. BricsCAD V25 / V26 / V27
+compute with 64 bits, + going on with a real and * with the low bits beyond them, and
+(expt 2 31) is a real. Each product's dialects do as it does; clautolisp signals
+:integer-overflow, and lax too."
+ :rationale
+ "Neither product signals: AutoCAD's answer is wrong, and BricsCAD's integer has no
+equal on AutoCAD. Compute with reals."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/numeric-edges-vendor-divergences.issue")))
+
+(register-dialect-warning
+ :tag "expt-domain"
+ :title "EXPT outside its domain"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [expt-domain] in C:DEMO: EXPT given 0 and a power that is not positive: an error on AutoCAD, inf.0 on BricsCAD"
+ :dialects
+ "AutoCAD 2022 signals for 0 to a power that is not positive, and for a negative base
+with a power that is no integer; BricsCAD V25 / V27 answer 1, inf.0 and a NaN.
+(expt 2 -1) is 0 on AutoCAD, 1 on BricsCAD. Each product's dialects do as it does;
+clautolisp and lax answer 1, inf.0 and 0.5, and signal for the NaN."
+ :rationale
+ "An infinity or a NaN goes on through a program that AutoCAD would have stopped."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-strings-numbers.issue")))
+
+(register-dialect-warning
+ :tag "unknown-mode"
+ :title "A string that names no mode, given to SSGET or OSNAP"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [unknown-mode] in C:DEMO: SSGET given a string that is no mode: an error on AutoCAD, nil on BricsCAD"
+ :dialects
+ "(ssget \"BOGUS\") is an error on AutoCAD 2022, nil on BricsCAD V25 / V26 / V27; a word
+that starts with X, \"XX\", is the mode X on AutoCAD. (osnap p \"_bogus\") is nil on AutoCAD
+and the point on BricsCAD. Each product's dialects do as it does, the others as AutoCAD,
+but for \"XX\", an error."
+ :rationale
+ "A misspelled mode is silent on one of the products."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-geometry-entities.issue")))
+
+(register-dialect-warning
+ :tag "command-alias"
+ :title "COMMAND given a keyboard alias"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [command-alias] in C:DEMO: COMMAND given REC, an alias of RECTANG: no command on AutoCAD, the command on BricsCAD"
+ :dialects
+ "On BricsCAD V27 COMMAND, COMMAND-S and VL-CMDF take a keyboard alias, \"L\", \"_L\" or
+\"REC\", for the name of its command. AutoCAD 2022 does not, in its window and with
+acad.pgp loaded: COMMAND draws nothing and COMMAND-S is an error. The AutoCAD dialects
+know no alias there, the others do as BricsCAD."
+ :rationale
+ "Aliases are for the keyboard, and each user changes them. Write the name,
+\"_.LINE\"."
+ :references
+ '(("clautolisp: the ticket" . "issues/open/deferred-aliases-more-locales.issue")))
+
+(register-dialect-warning
+ :tag "command-refused"
+ :title "COMMAND-S of a name that is no command"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [command-refused] in C:DEMO: COMMAND-S given a name that is no command: an error on AutoCAD, nil on BricsCAD"
+ :dialects
+ "(command-s \"_NOSUCHCMD\") is an error on AutoCAD 2022 and nil, with ERRNO -2, on
+BricsCAD V25 / V26 / V27. The AutoCAD dialects signal, the others answer nil. COMMAND
+and VL-CMDF signal on neither. A command that AutoCAD has and cador has not is
+reported in another way, by the notice of cador."
+ :rationale
+ "On BricsCAD the program goes on without the command."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-command.issue")))
+
+(register-dialect-warning
+ :tag "trans-space"
+ :title "TRANS to or from what is no coordinate system"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [trans-space] in C:DEMO: TRANS given the number of no coordinate system: the point on AutoCAD, nil on BricsCAD"
+ :dialects
+ "(trans p 0 99) is the point on AutoCAD 2022, nil on BricsCAD V25 / V27. For an erased
+entity AutoCAD answers nil and BricsCAD the point; for the vector (0 0 0), (0.0 0.0 0.0)
+and the point. Each product's dialects do as it does; clautolisp and lax give the point."
+ :rationale
+ "A wrong coordinate system is silent, and differently, on both."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-geometry-entities.issue")))
+
+(register-dialect-warning
+ :tag "entity-group"
+ :title "Entity data that one product refuses or ignores"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [entity-group] in C:DEMO: ENTMOD given groups of the entity's class without its subclass marker: the groups changed on AutoCAD, the groups ignored on BricsCAD"
+ :dialects
+ "ENTMAKE and ENTMAKEX: AutoCAD 2022 refuses, with nil, a colour outside 0 to 256, an
+unknown linetype, a TEXT of an unknown style, an invalid layer name, a HATCH without 91,
+an XRECORD with the marker AcDbEntity, and some orders of the groups of an ATTDEF, which
+BricsCAD V25 / V27 accept; BricsCAD refuses an ARC whose centre and radius follow the
+marker AcDbArc. ENTMOD: AutoCAD refuses such a colour, a 40 for a LINE and an
+LWPOLYLINE without the marker AcDbEntity; BricsCAD ignores the groups of the class
+(10, 11, 40, ...) that no subclass marker precedes, and AutoCAD every group of an
+LWPOLYLINE without the marker AcDbPolyline. Each product's dialects do as it does; the
+others accept."
+ :rationale
+ "The entity is not made, or not changed, on one of the products, and nothing says it.
+Pass the whole list of ENTGET with its markers."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-geometry-entities.issue")))
+
+(register-dialect-warning
+ :tag "vl-exit-message"
+ :title "VL-EXIT-WITH-ERROR and VL-EXIT-WITH-VALUE caught outside a VLX"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [vl-exit-message] in C:DEMO: VL-CATCH-ALL-APPLY given a function that calls VL-EXIT-WITH-ERROR or VL-EXIT-WITH-VALUE outside a VLX: an error whose message is nil on AutoCAD, one whose message is \"\" on BricsCAD"
+ :strict :warn
+ :dialects
+ "Outside a separate-namespace VLX both functions are an error without a message, and
+their argument is lost. (vl-catch-all-error-message e) is then nil on AutoCAD 2022, \"\" on
+BricsCAD V25 / V26. The BricsCAD dialects give \"\", the others nil. A warning under
+--strict too: the message differs, not the form of the program."
+ :rationale
+ "(strcat \"Error: \" (vl-catch-all-error-message e)) fails on AutoCAD."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/vl-exit-outside-vlx-caught-diverges.issue")))
+
+(register-dialect-warning
+ :tag "result-order"
+ :title "The order of a list the function returns"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [result-order] in C:DEMO: LAYOUTLIST given nothing: the layouts in the order of their names on AutoCAD, in the order of their tabs on BricsCAD"
+ :strict :warn
+ :dialects
+ "ACAD_STRLSORT sorts by character codes on AutoCAD, as the language does on BricsCAD V25
+/ V27; LAYOUTLIST gives the names sorted on AutoCAD 2022, in the order of the tabs on
+BricsCAD; (ssget \"_X\") puts the entities of model space first on BricsCAD. The BricsCAD
+dialects do as BricsCAD; clautolisp and lax sort as AutoCAD and give the layouts in
+the order of the tabs. Reported when the two orders differ. A warning under --strict too:
+it depends on the data."
+ :rationale
+ "Code that takes the first or the last element works with another one."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-system.issue")))
+
+(register-dialect-warning
+ :tag "host-answer"
+ :title "Functions of the program or of the system that answer differently"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [host-answer] in C:DEMO: SETCFG given a path outside AppData/: nil, nothing stored on AutoCAD, the value, stored on BricsCAD"
+ :strict :warn
+ :dialects
+ "VL-BB-REF of a symbol, SETCFG outside AppData/, CVUNIT of temperatures, the
+VL-REGISTRY- functions with a key without a root or a binary value, ARXLOAD and ARXUNLOAD
+that fail with a value for that case, VL-VBALOAD, VL-VBARUN, GRTEXT, VL-GET-RESOURCE,
+VL-BT, ALLOC of less than 1, and (ssget \"_L\") when the newest entity does not show. Each
+product's dialects do as it does; clautolisp and lax do as AutoCAD, but for the registry
+and (ssget \"_L\"), where they do as BricsCAD. A warning under --strict too."
+ :rationale
+ "The program must accept both answers."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-system.issue")))
+
 (register-dialect-warning
  :tag "intersectwith-order"
  :title "The order of the points IntersectWith returns"

@@ -3736,7 +3736,8 @@ catches it, ~*error*~ gets it.
 Some lines are never errors, because they report a *result* and not the
 form of the program: ~[real-format]~, ~[path-dotdot]~ and the other
 ~[path-*]~, ~[encoding-replacement]~, ~[encoding-replacement-in]~,
-~[sec-*]~, ~[intersectwith-order]~, ~[intersectwith-empty]~, and the
+~[sec-*]~, ~[intersectwith-order]~, ~[intersectwith-empty]~,
+~[vl-exit-message]~, ~[result-order]~, ~[host-answer]~, and the
 ~[enc-*]~ codes but ~[enc-extension-used]~. The annex says it for each tag.
 
 To silence the warnings, use

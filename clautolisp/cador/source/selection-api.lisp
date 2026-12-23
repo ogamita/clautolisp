@@ -484,9 +484,14 @@ products; BricsCAD puts those of paper space after those of model space."
                    (not (and all (%ss-frozen-p host entity)))
                    (or (null filter) (entity-matches-filter-p entity filter)))
           (push entity matches))))
-    (when (eq (ignore-errors (%current-product)) :bricscad)
-      (setf matches (append (remove-if #'%ss-paper-space-entity-p matches)
-                            (remove-if-not #'%ss-paper-space-entity-p matches))))
+    (let ((model-first (append (remove-if #'%ss-paper-space-entity-p matches)
+                               (remove-if-not #'%ss-paper-space-entity-p matches))))
+      (unless (equal model-first matches)
+        (clautolisp.autolisp-runtime:report-vendor-divergence
+         "result-order" "SSGET" "entities of both spaces"
+         "the newest first" "those of model space first"))
+      (when (eq (ignore-errors (%current-product)) :bricscad)
+        (setf matches model-first)))
     (and matches
          (let ((set (make-pickset :members matches)))
            (cador-register-pickset host set)
@@ -496,19 +501,19 @@ products; BricsCAD puts those of paper space after those of model space."
   (or (equalp (entity-handle-block entity) "*Paper_Space")
       (eql 1 (cdr (assoc 67 (entity-handle-data entity))))))
 
-(defun %ss-last-entity (host)
-  "The entity (ssget \"_L\") takes, or NIL (see above)."
+(defun %ss-last-entity (host visible-p)
+  "The entity (ssget \"_L\") takes, or NIL (see above): with VISIBLE-P, AutoCAD's, the
+newest one whose layer is neither frozen nor off."
   (flet ((value (name)
            (let ((cell (cador-sysvar host name))) (and cell (sysvar-cell-value cell)))))
-    (let ((paper (and (eql 0 (value "TILEMODE")) (eql 1 (value "CVPORT"))))
-          (autocad (eq (ignore-errors (%current-product)) :autocad)))
+    (let ((paper (and (eql 0 (value "TILEMODE")) (eql 1 (value "CVPORT")))))
       (dolist (handle (cador-creation-order host))
         (let ((entity (gethash handle (cador-entities host))))
           (when (and entity (not (entity-handle-deleted-p entity))
                      (main-space-entity-p entity)
                      (clautolisp.drawing:graphical-entity-p entity)
                      (eq paper (and (%ss-paper-space-entity-p entity) t))
-                     (or (not autocad)
+                     (or (not visible-p)
                          (not (or (%ss-frozen-p host entity)
                                   (minusp (%ss-layer-group host entity 62 7))))))
             (return entity)))))))
@@ -537,6 +542,14 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
                           :test #'string-equal))
                 options))))
 
+(defun %ssget-several-letters-p (string)
+  "Whether STRING is a word of several letters that starts with X, which AutoCAD
+2022 takes for the mode X."
+  (let ((word (string-left-trim "_" string)))
+    (and (< 1 (length word))
+         (char-equal #\X (char word 0))
+         (every #'alpha-char-p word))))
+
 (defmethod host-ssget ((host cador) filter &key mode points)
   ;; Phase-11 supported modes:
   ;;   "X" / "_X"     all entities, optionally filtered.
@@ -547,6 +560,14 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
   ;; Other modes (window, crossing, fence, last, previous, etc.)
   ;; signal :unsupported-ssget-mode for now.
   (let ((mode-string (and mode (cador-string-value mode))))
+    (when (and mode-string
+               (or (string= mode-string "")
+                   (not (%ssget-mode-string-p mode-string))))
+      (if (%ssget-several-letters-p mode-string)
+          (clautolisp.autolisp-runtime:report-vendor-divergence
+           "unknown-mode" "SSGET" "a word that starts with X" "the mode X" "nil")
+          (clautolisp.autolisp-runtime:report-vendor-divergence
+           "unknown-mode" "SSGET" "a string that is no mode" "an error" "nil")))
     (cond
       ;; Inside a LISP command run by COMMAND, the selection comes from
       ;; COMMAND's remaining input, up to its RETURN (as on the vendors).
@@ -567,11 +588,11 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
            (string-equal mode-string "_X")
            ;; AutoCAD 2022 takes "XX" and "_XL" for "X"
            (and (eq (ignore-errors (%current-product)) :autocad)
-                (eql 0 (search "X" (string-left-trim "_" mode-string) :test #'char-equal))
-                (every #'alpha-char-p (string-left-trim "_" mode-string))))
+                (%ssget-several-letters-p mode-string)))
        ;; Only graphical entities of model and paper space, as on the vendors:
        ;; no dictionary or xrecord, nor what a block definition holds.
        (%ss-select-if host filter #'main-space-entity-p))
+      ;; What follows down to the modes that cador lacks: known modes.
       ((or (string-equal mode-string "I")
            (string-equal mode-string "_I"))
        ;; Implied (pickfirst) selection — the read side of sssetfirst's
@@ -626,7 +647,18 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
                 (cador-register-pickset host set)
                 (pickset->ap set)))))
       ((%ssget-method-p mode-string "L")
-       (let ((entity (%ss-last-entity host)))
+       (let* ((shown (%ss-last-entity host t))
+              (newest (%ss-last-entity host nil))
+              (entity (if (eq (ignore-errors (%current-product)) :autocad) shown newest)))
+         (flet ((matching (entity)
+                  (and entity
+                       (or (null filter) (entity-matches-filter-p entity filter))
+                       entity)))
+           (unless (eq (matching shown) (matching newest))
+             (clautolisp.autolisp-runtime:report-vendor-divergence
+              "host-answer" "SSGET"
+              "the mode L when the newest entity is on a layer frozen or off"
+              "the newest one that shows" "the newest one")))
          (and entity
               (or (null filter) (entity-matches-filter-p entity filter))
               (let ((set (make-pickset :members (list entity))))
