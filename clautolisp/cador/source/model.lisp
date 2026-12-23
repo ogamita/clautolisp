@@ -282,6 +282,11 @@ that is not part of a drawing."))
   ;; descriptor is a dynamic block (vlax IsDynamicBlock); an anonymous *U
   ;; representation's :effective-name is its dynamic parent.
   (dynamic-blocks (make-hash-table :test #'equalp))
+  ;; command-layout.lisp: the drawing's layouts, an ordered list of plists
+  ;; (:name NAME :tab-order N :block BLOCK-NAME). NIL until a LAYOUT command
+  ;; populates it, so a drawing that never touches LAYOUT keeps the historical
+  ;; Model + Layout1 defaults (see %layout-records).
+  (layouts nil)
   (ename-cache (make-hash-table :test #'equal))
   (ename-cache-drawing nil)
   ;; D1 §10: how many times the document's lock is held (a checked no-op).
@@ -344,6 +349,7 @@ whose own context thread performs the pick later."
 (%define-document-session-accessor cador-open-block-definition doc-session-open-block-definition)
 (%define-document-session-accessor cador-block-edit-session doc-session-block-edit-session)
 (%define-document-session-accessor cador-dynamic-blocks doc-session-dynamic-blocks)
+(%define-document-session-accessor cador-layouts doc-session-layouts)
 (%define-document-session-accessor %cador-block-entity-handle-cell doc-session-block-entity-handles)
 (%define-document-session-accessor %cador-extension-dictionary-cell doc-session-extension-dictionaries)
 (%define-document-session-accessor cador-ename-cache doc-session-ename-cache)
@@ -353,6 +359,69 @@ whose own context thread performs the pick later."
 (%define-document-session-accessor %cador-model-viewports doc-session-model-viewports)
 (%define-document-session-accessor %cador-viewport-toggle doc-session-viewport-toggle)
 (%define-document-session-accessor %cador-viewport-configurations doc-session-viewport-configurations)
+
+;;; --- Layout table ------------------------------------------------
+;;;
+;;; The drawing's layouts are an ordered list of plists (:name NAME :tab-order N
+;;; :block BLOCK-NAME) in the document session's LAYOUTS slot. It is NIL until a
+;;; LAYOUT command populates it (command-layout.lisp); until then %layout-records
+;;; returns the historical Model + Layout1 defaults, so a drawing that never runs
+;;; LAYOUT behaves exactly as before. The readers in vlax-api / entity-api consult
+;;; these helpers (defined here, loaded first, so both see them).
+
+(defun %default-layout-records ()
+  "The historical two-layout defaults: Model (tab 0, *Model_Space) and Layout1 (tab 1,
+*Paper_Space)."
+  (list (list :name "Model"   :tab-order 0 :block "*Model_Space")
+        (list :name "Layout1" :tab-order 1 :block "*Paper_Space")))
+
+(defun %layout-records (host)
+  "The drawing's layout records (ordered plists (:name :tab-order :block)), defaulting to
+%default-layout-records when the table is empty."
+  (or (cador-layouts host) (%default-layout-records)))
+
+(defun %layout-record-for-block (host block-name)
+  "The layout record whose :block is BLOCK-NAME, or NIL."
+  (and (stringp block-name)
+       (find block-name (%layout-records host)
+             :key (lambda (r) (getf r :block)) :test #'string-equal)))
+
+(defun %layout-record-for-name (host name)
+  "The layout record whose :name is NAME, or NIL."
+  (and (stringp name)
+       (find name (%layout-records host)
+             :key (lambda (r) (getf r :name)) :test #'string-equal)))
+
+(defun %paper-space-block-name-p (name)
+  "True when NAME is a paper-space block record name: *Paper_Space or *Paper_Space<digits>."
+  (and (stringp name)
+       (let ((prefix "*Paper_Space"))
+         (and (>= (length name) (length prefix))
+              (string-equal (subseq name 0 (length prefix)) prefix)
+              (every #'digit-char-p (subseq name (length prefix)))))))
+
+(defun %layout-paper-records (host)
+  "The drawing's PAPER layout records (every record whose :block is not *Model_Space),
+sorted by :tab-order."
+  (sort (remove "*Model_Space" (copy-list (%layout-records host))
+                :key (lambda (r) (getf r :block)) :test #'string-equal)
+        #'< :key (lambda (r) (or (getf r :tab-order) 0))))
+
+(defun %next-paper-space-block-name (host)
+  "A fresh paper-space block-record name not yet used by any layout record: *Paper_Space,
+then *Paper_Space0, *Paper_Space1, ... (the vendors' naming)."
+  (let ((used (mapcar (lambda (r) (getf r :block)) (%layout-records host))))
+    (if (not (member "*Paper_Space" used :test #'string-equal))
+        "*Paper_Space"
+        (loop for n from 0
+              for candidate = (format nil "*Paper_Space~D" n)
+              unless (member candidate used :test #'string-equal)
+                return candidate))))
+
+(defun %next-layout-tab-order (host)
+  "One past the highest :tab-order in the layout table (so a new layout goes last)."
+  (1+ (reduce #'max (%layout-records host)
+              :key (lambda (r) (or (getf r :tab-order) 0)) :initial-value 0)))
 
 ;;; --- Active-drawing delegation ----------------------------------
 ;;;

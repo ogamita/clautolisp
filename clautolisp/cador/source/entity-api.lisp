@@ -1188,9 +1188,9 @@ CREATE is false, then NIL."
                      (symbol-table-record-data record)))
          (first (first (%block-entity-handles host name)))
          (walk (list (cons -2 (handle->ename host (or first (%endblk-handle host record))))))
-         (layout (%space-layout-name name))
+         (layout (%space-layout-name host name))
          (common (append (list (cons 100 "AcDbEntity")
-                               (cons 67 (if (string-equal name "*Paper_Space") 1 0)))
+                               (cons 67 (if (%paper-space-block-name-p name) 1 0)))
                          ;; a space's BLOCK names its layout (section 12)
                          (and layout (list (cons 410 layout)))
                          (list (cons 8 (or (%data-group-value header 8) "0"))
@@ -1217,18 +1217,22 @@ CREATE is false, then NIL."
                       walk
                       (pure-data->al-view host (list (cons 2 name) path)))))))
 
-(defun %space-layout-name (block-name)
-  "The layout a space's BLOCK names: Model for *Model_Space, Layout1 for
-*Paper_Space (a fresh drawing's first paper layout); NIL for another block."
-  (cond ((string-equal block-name "*Model_Space") "Model")
-        ((string-equal block-name "*Paper_Space") "Layout1")))
+(defun %space-layout-name (host block-name)
+  "The layout a space's BLOCK names, from the drawing's layout table: Model for
+*Model_Space, the paper layout's name for a paper-space block; NIL for another block (and
+for a paper-space block with no layout record yet)."
+  (when (%layout-block-name-p block-name)
+    (let ((record (%layout-record-for-block host block-name)))
+      (cond (record (getf record :name))
+            ((string-equal block-name "*Model_Space") "Model")
+            ((string-equal block-name "*Paper_Space") "Layout1")))))
 
 (defun %block-record-extras (host record)
   "The groups a BLOCK_RECORD lists after its 2 (section 12, both products):
 its BLOCK entity (360), a space's LAYOUT (340), and the {BLKREFS ...} INSERTs
 that reference the block."
   (let* ((name (symbol-table-record-name record))
-         (layout (%space-layout-name name))
+         (layout (%space-layout-name host name))
          (layout-handle (and layout (%named-object-handle host "ACAD_LAYOUT" layout)))
          (inserts (loop for handle in (reverse (cador-creation-order host))
                         for entity = (cador-find-entity-by-handle host handle)
@@ -1269,7 +1273,7 @@ CREATE is false and it has none yet)."
   (let* ((name (symbol-table-record-name record))
          (header (or (clautolisp.drawing:find-block (cador-active-drawing host) name)
                      (symbol-table-record-data record)))
-         (layout (%space-layout-name name))
+         (layout (%space-layout-name host name))
          (zero (cons 0 "ENDBLK"))
          (five (cons 5 (%endblk-handle host record)))
          (owner (cons 330 (symbol-table-record-id record))))
@@ -1280,7 +1284,7 @@ CREATE is false and it has none yet)."
                        (list zero five owner)
                        (list zero owner five))
                    (list (cons 100 "AcDbEntity")
-                         (cons 67 (if (string-equal name "*Paper_Space") 1 0)))
+                         (cons 67 (if (%paper-space-block-name-p name) 1 0)))
                    (and layout (list (cons 410 layout)))
                    (list (cons 8 (or (%data-group-value header 8) "0"))
                          (cons 100 "AcDbBlockEnd")))))))

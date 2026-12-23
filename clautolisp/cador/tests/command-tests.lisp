@@ -3506,6 +3506,36 @@ xref tests to attach."
       (is (not (find :circle m2 :key #'clautolisp.cador::entity-handle-kind)))
       (is (every (lambda (e) (eq :line (clautolisp.cador::entity-handle-kind e))) m2)))))
 
+;;; --- layouts: the LAYOUT command over the live layout table ----------------
+
+(test command-layout-new-set-rename-delete-manage-the-table
+  ;; The live layout table (deferred-cadgui-layouts-plotting item 1/2): a fresh drawing has
+  ;; the default Model + Layout1; LAYOUT New / Set / Rename / Delete manage the paper layouts
+  ;; and keep CTAB in step, and Model is protected.
+  (let ((mock (make-cador)))
+    ;; default: host-layout-names is the paper layouts only -> ("Layout1")
+    (is (equal '("Layout1") (clautolisp.autolisp-host:host-layout-names mock)))
+    ;; New adds a paper layout with a fresh *Paper_Space<n> block (Layout1 holds *Paper_Space)
+    (clautolisp.autolisp-host:host-command mock '("._-layout" "_n" "Plan"))
+    (is (equal '("Layout1" "Plan") (clautolisp.autolisp-host:host-layout-names mock)))
+    (is (string-equal "*Paper_Space0"
+                      (getf (clautolisp.cador::%layout-record-for-name mock "Plan") :block)))
+    ;; Set makes it current (CTAB)
+    (clautolisp.autolisp-host:host-command mock '("._-layout" "_s" "Plan"))
+    (is (string-equal "Plan" (clautolisp.cador::%layout-ctab mock)))
+    ;; Rename, and CTAB follows the rename
+    (clautolisp.autolisp-host:host-command mock '("._-layout" "_r" "Plan" "Site"))
+    (is (equal '("Layout1" "Site") (clautolisp.autolisp-host:host-layout-names mock)))
+    (is (string-equal "Site" (clautolisp.cador::%layout-ctab mock)))
+    ;; Delete removes it; CTAB falls back to Model, and the paper block is gone
+    (clautolisp.autolisp-host:host-command mock '("._-layout" "_d" "Site"))
+    (is (equal '("Layout1") (clautolisp.autolisp-host:host-layout-names mock)))
+    (is (string-equal "Model" (clautolisp.cador::%layout-ctab mock)))
+    (is (null (clautolisp.cador::cador-find-table-record mock :block-record "*Paper_Space0")))
+    ;; Model is protected from deletion
+    (clautolisp.autolisp-host:host-command mock '("._-layout" "_d" "Model"))
+    (is (clautolisp.cador::%layout-record-for-name mock "Model"))))
+
 ;;; --- per-style overrides: DIMOVERRIDE --------------------------------------
 
 (test command-dimoverride-applies-reads-back-and-clears

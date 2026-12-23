@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.40
+#+VERSION: 0.14.41
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.40*.
+The current document version is *0.14.41*.
 
 Any modification of this document must increment its version number.
 
@@ -137425,14 +137425,25 @@ view
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: partially implemented. New / Set / Rename / Delete and the ? list manage the drawing's layouts over a live layout table; Copy / Template / SAveas are deferred.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+
+LAYOUT / -LAYOUT manage a live per-drawing layout table (the layouts' names, tab order and
+owning paper-space block records), replacing the former fixed Model + Layout1 facade. The
+implemented options: New <name> allocates a fresh *Paper_Space<n> block record and appends a
+layout; Set <name> makes a layout current (the CTAB system variable); Rename <old> <new>
+renames a layout (Model is protected, and a name already in use is refused); Delete <name>
+removes a layout and its paper-space block (Model is protected), falling CTAB back to Model
+if the current layout was deleted. The ? / List option is accepted; the programmatic list is
+(layoutlist). Model always exists. Deferred: Copy, Template and SAveas (drawing-template file
+I/O), and the per-layout ACAD_LAYOUT dictionary object for a NEW layout (so a new layout's
+BLOCK_RECORD hard-pointer, DXF group 340, is absent until that lands -- Model and Layout1
+keep their default dictionary entries). See deferred-cadgui-layouts-plotting.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-BCE3AD90-9DE0-488C-9CA4-5FDB9401DCE0.htm

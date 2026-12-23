@@ -93,8 +93,11 @@ NIL when VALUE is not string-like."
     (t nil)))
 
 (defun %layout-block-name-p (name)
+  "True when NAME is a layout (space) block record: the model space *Model_Space, or a
+paper-space block *Paper_Space / *Paper_Space<n> (a LAYOUT command allocates the suffixed
+names). Name-pattern based, so it needs no host."
   (or (string-equal name "*Model_Space")
-      (string-equal name "*Paper_Space")))
+      (%paper-space-block-name-p name)))
 
 (defun %live-com-object (host key constructor)
   "Return the identity-stable live COM object registered under KEY,
@@ -179,10 +182,13 @@ itself a live collection of the entities the block owns."
   (clautolisp.autolisp-runtime:intern-autolisp-symbol
    (if generalized-boolean ":VLAX-TRUE" ":VLAX-FALSE")))
 
-(defun %layout-name (block-name)
-  "The layout a layout block belongs to: *Model_Space is \"Model\",
-*Paper_Space the first paper layout, \"Layout1\" (a fresh drawing's)."
-  (if (string-equal block-name "*Model_Space") "Model" "Layout1"))
+(defun %layout-name (host block-name)
+  "The layout name of layout block BLOCK-NAME, from the drawing's layout table (defaulting
+to Model for *Model_Space, else Layout1)."
+  (let ((record (%layout-record-for-block host block-name)))
+    (cond (record (getf record :name))
+          ((string-equal block-name "*Model_Space") "Model")
+          (t "Layout1"))))
 
 (defun %layout-object (host block-name)
   "The identity-stable AutoCAD.Layout COM object of layout block BLOCK-NAME."
@@ -191,21 +197,19 @@ itself a live collection of the entities the block owns."
    (lambda ()
      (let* ((object (make-cador-com-object :progid "AutoCAD.Layout"))
             (props (cador-com-object-properties object))
-            (model-p (string-equal block-name "*Model_Space")))
-       (setf (gethash "Name" props)       (%al-string (%layout-name block-name))
+            (model-p (string-equal block-name "*Model_Space"))
+            (record (%layout-record-for-block host block-name)))
+       (setf (gethash "Name" props)       (%al-string (%layout-name host block-name))
              (gethash "ObjectName" props) (%al-string "AcDbLayout")
              (gethash "ModelType" props)  (%vlax-boolean model-p)
-             (gethash "TabOrder" props)   (if model-p 0 1)
+             (gethash "TabOrder" props)   (if record (getf record :tab-order) (if model-p 0 1))
              (gethash "Block" props)      (com-object->vla (%block-object host block-name)))
        object))))
 
 (defmethod clautolisp.autolisp-host:host-layout-names ((host cador))
-  "The paper layouts of the drawing, in tab order: one per paper-space
-layout block (*Paper_Space is a fresh drawing's \"Layout1\")."
-  (mapcar #'%layout-name
-          (remove "*Model_Space"
-                  (remove-if-not #'%layout-block-name-p (%block-names host))
-                  :test #'string-equal)))
+  "The paper layouts of the drawing, in tab order: the layout table's paper records (every
+layout but Model), by name."
+  (mapcar (lambda (r) (getf r :name)) (%layout-paper-records host)))
 
 (defun %layouts-collection (host)
   "Document.Layouts: a live collection of the drawing's layouts."
@@ -294,13 +298,12 @@ the drawing for a live collection, the stored list for a static one."
       ((eq kind :documents)
        (mapcar (lambda (key) (com-object->vla (%document-object host key)))
                (host-document-list host)))
-      ;; Paper layouts first, then Model: the order vlax-for walks them in
-      ;; on BricsCAD (V26 macOS, V25 Windows).
+      ;; Paper layouts first (in tab order), then Model: the order vlax-for
+      ;; walks them in on BricsCAD (V26 macOS, V25 Windows). Driven by the
+      ;; drawing's layout table.
       ((eq kind :layouts)
-       (mapcar (lambda (name) (com-object->vla (%layout-object host name)))
-               (append (remove "*Model_Space"
-                               (remove-if-not #'%layout-block-name-p (%block-names host))
-                               :test #'string-equal)
+       (mapcar (lambda (block) (com-object->vla (%layout-object host block)))
+               (append (mapcar (lambda (r) (getf r :block)) (%layout-paper-records host))
                        (list "*Model_Space"))))
       ((eq kind :layers)
        (mapcar (lambda (name) (com-object->vla (%layer-object host name)))

@@ -325,6 +325,14 @@ refactors with no user-visible effect do not require an entry.
   aligned / rotated, ordinate and radius / diameter families; arc-length and jogged remain
   deferred (deferred-cadgui-dimension-associativity). Part of Phase 3 (2D parity) of the
   cadgui release-3.0 epic.
+- *Layouts: a live layout table and the LAYOUT command* (2.5.240). The former fixed
+  Model + Layout1 facade is replaced by a live per-drawing layout table, and =LAYOUT= /
+  =-LAYOUT= now manage it: =New= adds a paper layout (a fresh paper-space block), =Set=
+  makes one current (=CTAB=), =Rename= and =Delete= manage layouts with Model protected;
+  =(layoutlist)=, the =Layouts= ActiveX collection and the DXF 410 layout names all follow
+  the table. Copy / Template / SAveas and the per-new-layout ACAD_LAYOUT dictionary object
+  remain deferred. See autolisp-spec LAYOUT Command Entry. Part of Phase 3 (2D parity) of
+  the cadgui release-3.0 epic (deferred-cadgui-layouts-plotting).
 - *Dynamic blocks: stretch action* (2.5.239). The dynamic-block model gains a stretch
   action: instantiating the block translates only the selected members' points that lie
   within the action's stretch frame, so a line with one endpoint in the frame is stretched
