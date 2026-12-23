@@ -299,6 +299,13 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *CIRCLE Ttr / Ttt tangent to a polyline* (2.5.250). The tangent-circle constructions
+  (=CLAL-CIRCLE-TTR= / =CLAL-CIRCLE-TTT=, the cadgui CIRCLE =Ttr= / =Ttt= keywords) now
+  accept an LWPOLYLINE as a tangent object: the span nearest the pick is used -- a bulged
+  span is tangent along its arc (constrained to the drawn sweep), a straight span along its
+  line. Previously picking a polyline drew nothing. ELLIPSE tangents and old-style POLYLINE
+  spans remain deferred. Part of Phase 3 (2D parity) of the cadgui release-3.0 epic
+  (deferred-cadgui-circle-tangent-curved).
 - *External-reference lifecycle: XREF Reload / Unload / Path / Bind* (2.5.228,
   2.5.229). The =-XREF= command gains the rest of the common xref lifecycle on
   top of Attach / Overlay / Detach: =Unload= drops an xref's geometry while

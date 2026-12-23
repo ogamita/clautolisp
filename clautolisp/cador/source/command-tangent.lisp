@@ -16,19 +16,93 @@
 ;;;; point must lie on the arc's drawn sweep -- %candidate-valid-p enforces that
 ;;;; and a pick with no on-sweep solution is reported, not faked. Each construction
 ;;;; offers several solutions; the one nearest the pick points is chosen, as the
-;;;; vendors do. Geometry is planar (the z of the result is 0). Still deferred
-;;;; (deferred-cadgui-circle-tangent-curved): ELLIPSE and POLYLINE-span tangents,
-;;;; and pick-side refinement for near-symmetric configurations (needs a vendor
-;;;; probe).
+;;;; vendors do. Geometry is planar (the z of the result is 0). An LWPOLYLINE is
+;;;; tangent along the span nearest the pick: a bulged span reduces to an :ARC
+;;;; (sweep-constrained like a standalone ARC), a straight span to a :LINE (its
+;;;; infinite line, as a standalone LINE). Still deferred
+;;;; (deferred-cadgui-circle-tangent-curved): ELLIPSE tangents, old-style (VERTEX-run)
+;;;; POLYLINE spans, clipping a straight span's tangent to the finite segment, and
+;;;; pick-side refinement for near-symmetric configurations (needs a vendor probe).
 
 ;;; --- tangent targets: the selected object reduced to its tangency geometry ---
+
+(defun %lwpolyline-tangent-spans (entity)
+  "The spans of an LWPOLYLINE as a list (AX AY BX BY BULGE): each consecutive vertex pair
+(group 10) carrying the bulge (group 42) of the span that STARTS at the first vertex (0
+when absent), plus the closing span when the polyline is closed (group-70 bit 1). Planar
+world coordinates."
+  (let ((verts '()) (closed nil))
+    (dolist (pair (entity-handle-data entity))
+      (when (consp pair)
+        (cond ((group-code-equal-p (car pair) 10)
+               (let ((v (cdr pair)))
+                 (push (list (%num (first v)) (%num (second v)) 0d0) verts)))
+              ((group-code-equal-p (car pair) 70)
+               (setf closed (logtest 1 (truncate (%num (cdr pair))))))
+              ((and verts (group-code-equal-p (car pair) 42))
+               (setf (third (first verts)) (%num (cdr pair)))))))
+    (setf verts (nreverse verts))
+    (let ((seq (if (and closed (cdr verts)) (append verts (list (first verts))) verts)))
+      (loop for (a b) on seq
+            while b
+            collect (list (first a) (second a) (first b) (second b) (third a))))))
+
+(defun %span-arc (ax ay bx by bulge)
+  "The arc (CX CY R START END) of a bulged span (AX AY)->(BX BY): START->END is the CCW
+sweep that coincides with the drawn span (a negative bulge sweeps clockwise, so START/END
+are swapped). NIL for a straight span (bulge ~0) or a zero-length span."
+  (when (>= (abs bulge) 1d-9)
+    (let ((chord (sqrt (+ (expt (- bx ax) 2) (expt (- by ay) 2)))))
+      (when (> chord 1d-12)
+        (let* ((sweep (* 4 (atan bulge)))
+               (ux (/ (- bx ax) chord)) (uy (/ (- by ay) chord))
+               (nx (- uy)) (ny ux)
+               (mx (/ (+ ax bx) 2d0)) (my (/ (+ ay by) 2d0))
+               (h (/ (/ chord 2d0) (tan (/ sweep 2d0))))
+               (cx (+ mx (* h nx))) (cy (+ my (* h ny)))
+               (r (/ chord (* 2d0 (abs (sin (/ sweep 2d0))))))
+               (sa (atan (- ay cy) (- ax cx)))
+               (ea (atan (- by cy) (- bx cx))))
+          (if (plusp bulge) (list cx cy r sa ea) (list cx cy r ea sa)))))))
+
+(defun %span-distance (span px py)
+  "Distance from the pick (PX PY) to a polyline SPAN (AX AY BX BY BULGE): to the segment
+for a straight span, or to the arc (|d - r| on the drawn sweep, else the nearer endpoint)
+for a bulged span. Used to pick the span the user selected."
+  (destructuring-bind (ax ay bx by bulge) span
+    (let ((arc (%span-arc ax ay bx by bulge)))
+      (if arc
+          (destructuring-bind (cx cy r sa ea) arc
+            (let ((d (sqrt (+ (expt (- px cx) 2) (expt (- py cy) 2)))))
+              (if (and (> d 1d-9) (%ccw-between-p sa ea (atan (- py cy) (- px cx))))
+                  (abs (- d r))
+                  (min (sqrt (+ (expt (- px ax) 2) (expt (- py ay) 2)))
+                       (sqrt (+ (expt (- px bx) 2) (expt (- py by) 2)))))))
+          (%point-segment-distance (list px py) (list ax ay) (list bx by))))))
+
+(defun %lwpolyline-tangent-target (entity px py)
+  "The LWPOLYLINE span nearest the pick (PX PY) reduced to a tangency target: an :ARC
+target (sweep-constrained) for a bulged span, else a :LINE target (its infinite line, as
+for a standalone LINE). NIL when the polyline has no span."
+  (let* ((spans (%lwpolyline-tangent-spans entity))
+         (best (when spans
+                 (first (stable-sort (copy-list spans) #'<
+                                     :key (lambda (s) (%span-distance s px py)))))))
+    (when best
+      (destructuring-bind (ax ay bx by bulge) best
+        (let ((arc (%span-arc ax ay bx by bulge)))
+          (if arc
+              (destructuring-bind (cx cy r sa ea) arc
+                (list :arc cx cy r sa ea px py))
+              (list :line ax ay bx by px py)))))))
 
 (defun %tangent-target (entity pick)
   "ENTITY reduced to a tangency target carrying the PICK point (x y) that chose
 it: (:LINE AX AY BX BY PX PY) for a line (its infinite line), (:CIRCLE CX CY R PX
 PY) for a circle, or (:ARC CX CY R START END PX PY) for an arc (its underlying
-circle plus the drawn sweep START->END, CCW radians). NIL for an unsupported
-kind."
+circle plus the drawn sweep START->END, CCW radians). An LWPOLYLINE reduces to the
+target of its span nearest the pick (a bulged span -> an :ARC, a straight span ->
+a :LINE). NIL for an unsupported kind."
   (let ((data (entity-handle-data entity))
         (px (%num (first pick))) (py (%num (second pick))))
     (flet ((g (code) (cdr (assoc code data :test #'group-code-equal-p))))
@@ -40,6 +114,7 @@ kind."
         (:arc (let ((c (%xy (g 10))))
                 (list :arc (first c) (second c) (%num (g 40))
                       (%num (g 50)) (%num (g 51)) px py)))
+        (:lwpolyline (%lwpolyline-tangent-target entity px py))
         (t nil)))))
 
 (defun %tangent-target-pick (target)

@@ -68,10 +68,30 @@ the pick points wins. That increment solves the common, closed-form cases:
   expresses cx, cy affine in r and solves the resulting quadratic; all eight sign
   combinations are enumerated and the pick-nearest valid solution chosen.
 
+* Progress -- LWPOLYLINE span tangents (clautolisp 2.5.250, 2026-12-23)
+
+=command-tangent.lisp=: =%tangent-target= now accepts an LWPOLYLINE, reducing the span
+nearest the pick to a tangency target -- a bulged span to an :ARC (sweep-constrained like a
+standalone ARC, so the existing =%candidate-valid-p= filter applies), a straight span to a
+:LINE (its infinite line, as a standalone LINE). New helpers =%lwpolyline-tangent-spans=
+(vertex/bulge pairs, closed included), =%span-arc= (bulge -> centre/radius/sweep, start/end
+swapped for a CW bulge so the CCW sweep coincides with the drawn span) and =%span-distance=
+(point-to-segment or point-to-arc, to pick the selected span). Three cador tests:
+tangent-target-polyline-straight-span-reduces-to-a-line,
+tangent-target-polyline-bulged-span-reduces-to-an-arc,
+command-circle-ttr-tangent-to-a-polyline-span. cador 116305 pass, 0 fail. RELEASE_NOTES
+updated; no spec change (the CIRCLE Command Entry does not enumerate the Ttr/Ttt tangent
+objects, as with the 2.5.157 / 2.5.208 increments).
+
 * Remaining (keeps this issue open)
 
-- ELLIPSE and POLYLINE-span tangents (an ellipse is a conic, not a circle offset;
-  a polyline tangent is constrained to the selected span).
+- ELLIPSE tangents (a conic, not a circle offset -- needs general conic tangency; the
+  ellipse conic code in =intersect.lisp= is the starting point).
+- Old-style (VERTEX-run) POLYLINE spans -- =%tangent-target= has no host to walk the VERTEX
+  subentities today, so only LWPOLYLINE is handled.
+- Clipping a straight span's tangent to the FINITE segment (it is treated as an infinite
+  line now, as a standalone LINE is); whether the vendors clip is part of the pick-side
+  probe below.
 - Pick-side refinement for near-symmetric configurations: the nearest-pick-point
   heuristic matches the vendors for the common cases, but the ambiguous ones want
   an AutoCAD / BricsCAD probe to confirm (record per the dialect-divergence

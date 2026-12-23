@@ -3984,6 +3984,57 @@ xref tests to attach."
                  line (list :arc 0d0 3d0 2d0 0d0 pi 0d0 5d0) 0.5d0)))
       (is (null sol2)))))                               ; bottom touch off the top sweep
 
+(test tangent-target-polyline-straight-span-reduces-to-a-line
+  ;; %tangent-target on an LWPOLYLINE reduces the span nearest the pick: a straight span
+  ;; becomes a :LINE target (its infinite line, as a standalone LINE does).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._pline" "0,0" "10,0" ""))
+    (let* ((e (clautolisp.cador::cador-find-entity-by-handle
+               mock (clautolisp.autolisp-runtime:autolisp-ename-value
+                     (host-entlast mock))))
+           (target (clautolisp.cador::%tangent-target e '(5.0d0 0.1d0))))
+      (is (eq :line (first target)))
+      (is (< (abs (- (nth 1 target) 0.0d0)) 1d-9))     ; span start (0,0)
+      (is (< (abs (- (nth 2 target) 0.0d0)) 1d-9))
+      (is (< (abs (- (nth 3 target) 10.0d0)) 1d-9))    ; span end (10,0)
+      (is (< (abs (- (nth 4 target) 0.0d0)) 1d-9)))))
+
+(test tangent-target-polyline-bulged-span-reduces-to-an-arc
+  ;; A bulged LWPOLYLINE span becomes an :ARC target: a quarter-circle span (1,0)->(0,1)
+  ;; with bulge tan(pi/8) is the CCW arc of radius 1 about the origin, sweep 0 -> pi/2.
+  (let ((mock (make-cador)))
+    (clautolisp.cador::%command-entity
+     mock (list (cons 0 "LWPOLYLINE") (cons 100 "AcDbEntity") (cons 100 "AcDbPolyline")
+                (cons 8 "0") (cons 90 2) (cons 70 0)
+                (cons 10 (list 1.0d0 0.0d0)) (cons 42 (tan (/ pi 8)))
+                (cons 10 (list 0.0d0 1.0d0))))
+    (let* ((e (clautolisp.cador::cador-find-entity-by-handle
+               mock (clautolisp.autolisp-runtime:autolisp-ename-value
+                     (host-entlast mock))))
+           ;; pick on the arc at 45 degrees
+           (target (clautolisp.cador::%tangent-target
+                    e (list (cos (/ pi 4)) (sin (/ pi 4))))))
+      (is (eq :arc (first target)))
+      (is (< (abs (- (nth 1 target) 0.0d0)) 1d-6))      ; centre (0,0)
+      (is (< (abs (- (nth 2 target) 0.0d0)) 1d-6))
+      (is (< (abs (- (nth 3 target) 1.0d0)) 1d-6))      ; radius 1
+      (is (< (abs (- (nth 4 target) 0.0d0)) 1d-6))      ; start angle 0
+      (is (< (abs (- (nth 5 target) (/ pi 2))) 1d-6))))) ; end angle pi/2
+
+(test command-circle-ttr-tangent-to-a-polyline-span
+  ;; End to end: a radius-2 circle tangent to an LWPOLYLINE's straight span (on the x-axis)
+  ;; and a line (the y-axis) sits at (2,2), the quadrant nearest the pick points.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._pline" "0,0" "10,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "0,10" ""))
+    (clautolisp.autolisp-host:host-command mock '("._clal-circle-ttr" "5,0" "0,5" "2"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "CIRCLE" (autolisp-string-value (%ct-group data 0))))
+      (let ((c (%ct-group data 10)))
+        (is (< (abs (- 2.0d0 (first c))) 1d-6))
+        (is (< (abs (- 2.0d0 (second c))) 1d-6)))
+      (is (< (abs (- 2.0d0 (%ct-group data 40))) 1d-6)))))
+
 ;;; --- ACAD_TABLE entities (deferred-acad-table-and-field) --------------------
 
 (defun %find-table-entity (host)
