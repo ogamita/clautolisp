@@ -155,12 +155,36 @@ Conditions, with what was observed on clautolisp 2.6.42:
    | [path-dotdot], [path-case], [path-slash-ellipsis]            | warning        |
    | [encoding-replacement], [encoding-replacement-in]            | warning        |
    | [sec-*]                                                      | warning        |
-   | [enc-*]                                                      | to decide, code by code |
+   | [enc-extension-used]                                         | error          |
+   | the other [enc-*]                                            | warning, see below |
 
    Reasons: (princ (/ 1.0 3)) triggers [real-format]; the ALPM test suite
    passes under --strict (54 tests) with 65 [sec-*] warnings, which concern
    where the files are, not what the code does. Its one other warning is
    [vendor-operator] for ERROR, called by alpm-error.
+
+   The [enc-*] codes (decided by pjb, 2026-12-23):
+
+   - [enc-extension-used] is an error: the encoding argument of OPEN, its ,ccs=
+     suffix, the encoding argument of LOAD. The products do not share them.
+   - LISPSYS is ABSENT under --strict, like the vendor-only operators of point 1:
+     GETVAR gives nil, without a diagnostic, and SETVAR fails as for any unknown
+     variable. Today GETVAR gives 1 and warns. Guarded code then takes its
+     portable branch:
+
+     #+begin_src lisp
+     (if (and (getvar "LISPSYS") (> (getvar "LISPSYS") 0))
+         (open f "w" "utf8")
+         (open f "w"))
+     #+end_src
+
+   - [enc-codepage-mismatch], [enc-unknown-codepage] stay warnings: they come
+     from the drawing or the machine.
+   - nothing to do for the rest: [enc-unsupported-target] and
+     [enc-host-dependent] need an encoding argument, which signals first;
+     [enc-lispsys-out-of-range] is moot with LISPSYS absent;
+     [enc-foreign-dialect] is not emitted under --strict; no emitter of
+     [enc-invalid-value] was found.
 
 3. The tagged diagnostic line is printed, THEN the error is signalled, before
    the operation has any side effect, and at every evaluation. Today :error
