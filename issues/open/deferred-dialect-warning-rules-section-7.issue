@@ -1,13 +1,13 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-dialect-warning-rules-section-7 -- what MR !509 left undone, and where section 7 disagrees with the existing rules
-#+STATUS: DRAFT
+#+STATUS: TODO
 #+PRIORITY: P2
 #+TYPE: design
 #+DEPENDS: error-processing-per-dialect
 #+BRANCH: -
 #+DATE: 2026-11-04
 
-DRAFT for pjb to revise. It was written while finishing
+Revised by pjb, 2026-12-23: ready to implement. It was written while finishing
 encoding-replacement-character-option (MR !509, clautolisp / alfe 2.3.89). It
 collects (A) what that MR did not implement and (B) where pjb's section 7 of
 error-processing-per-dialect.issue ("Reminder for dialect warning rules and
