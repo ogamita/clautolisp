@@ -238,7 +238,15 @@ paper-space block). A no-op on the Model tab, as in the vendors."
 ;;;; template) is adopted: 68 = the layout's active floating viewport, 2 (BricsCAD: own id);
 ;;;; 90 = 819808 (BricsCAD: 819296); see %mview-create-viewport. The (vports) ORDER also
 ;;;; diverges and is handled in viewports.lisp. The other MVIEW options (ON / OFF, Fit,
-;;;; 2 / 3 / 4, Object, Polygonal, Restore, Lock, Shadeplot, LAyer) remain deferred.
+;;;; Object, Polygonal, Restore, Lock, Shadeplot, LAyer) remain deferred.
+;;;;
+;;;; MVIEW 2 / 3 / 4 tile a given region into that many viewports (%mview-create-tiled /
+;;;; %mview-arrangement / %mview-piece), with the optional arrangement keyword for 2
+;;;; (Horizontal/Vertical) and 3 (Horizontal/Vertical/Above/Below/Left/Right; default Right).
+;;;; Measured on AutoCAD 2022 (pfenny) + BricsCAD V26 (thalassa), 2026-12-23: the piece
+;;;; geometry is COMMON, but the numbering ORDER (which consecutive viewport gets which piece)
+;;;; diverges for 3 Left/Above/Below and for 4 -- AutoCAD is normative, BricsCAD reproduced
+;;;; under its dialect.
 
 (defun %mview-create-viewport (host paper-block p1 p2)
   "Create one rectangular AcDbViewport entity spanning corner points P1 and P2 (paper-space
@@ -280,13 +288,90 @@ Returns the viewport's ename."
              (cons 72 100) (cons 90 flags))
        'command paper-block))))
 
+(defun %mview-piece (kw x0 y0 x1 y1)
+  "Corners (LLX LLY URX URY) of piece KW within the region (X0 Y0)-(X1 Y1), X0<=X1, Y0<=Y1:
+halves :LEFT :RIGHT :BOTTOM :TOP, quadrants :TL :TR :BL :BR, horizontal thirds :H1 (bottom)
+:H2 (middle) :H3 (top) and vertical thirds :V1 (left) :V2 (middle) :V3 (right)."
+  (let* ((mx (/ (+ x0 x1) 2.0d0)) (my (/ (+ y0 y1) 2.0d0))
+         (w3 (/ (- x1 x0) 3.0d0)) (h3 (/ (- y1 y0) 3.0d0))
+         (tx1 (+ x0 w3)) (tx2 (+ x0 w3 w3))
+         (ty1 (+ y0 h3)) (ty2 (+ y0 h3 h3)))
+    (ecase kw
+      (:left   (list x0 y0 mx y1))
+      (:right  (list mx y0 x1 y1))
+      (:bottom (list x0 y0 x1 my))
+      (:top    (list x0 my x1 y1))
+      (:tl (list x0 my mx y1)) (:tr (list mx my x1 y1))
+      (:bl (list x0 y0 mx my)) (:br (list mx y0 x1 my))
+      (:h1 (list x0 y0 x1 ty1)) (:h2 (list x0 ty1 x1 ty2)) (:h3 (list x0 ty2 x1 y1))
+      (:v1 (list x0 y0 tx1 y1)) (:v2 (list tx1 y0 tx2 y1)) (:v3 (list tx2 y0 x1 y1)))))
+
+(defun %mview-parse-arrangement (token)
+  "Map a MVIEW arrangement TOKEN (Horizontal/Vertical/Above/Below/Left/Right, any case, with
+or without a leading _ or ._) to a keyword (:H :V :A :B :L :R), or NIL when TOKEN names no
+arrangement."
+  (when (stringp token)
+    (let ((s (string-downcase (string-left-trim "._" token))))
+      (cond ((zerop (length s)) nil)
+            ((or (string= s "h") (eql 0 (search "hor" s))) :h)
+            ((or (string= s "v") (eql 0 (search "ver" s))) :v)
+            ((or (string= s "a") (eql 0 (search "ab" s))) :a)
+            ((or (string= s "b") (eql 0 (search "be" s))) :b)
+            ((or (string= s "l") (eql 0 (search "le" s))) :l)
+            ((or (string= s "r") (eql 0 (search "ri" s))) :r)
+            (t nil)))))
+
+(defun %mview-arrangement (count arr product)
+  "Ordered list of %mview-piece keywords for COUNT (2/3/4) viewports with arrangement ARR
+(:H :V :A :B :L :R, or NIL = the vendor default: 2 -> Vertical, 3 -> Right) under PRODUCT
+(:autocad or :bricscad). The pieces are COMMON to both vendors; the ORDER -- which consecutive
+viewport number gets which piece -- diverges for 3 Left/Above/Below and for 4. Measured on
+AutoCAD 2022 (pfenny) and BricsCAD V26 (thalassa), 2026-12-23. NIL when (COUNT, ARR) is not a
+recognised tiling."
+  (let ((bricscad (eq product :bricscad)))
+    (case count
+      (2 (case (or arr :v)
+           (:v '(:left :right))
+           (:h '(:bottom :top))
+           (t nil)))
+      (3 (case (or arr :r)
+           (:r '(:tl :bl :right))
+           (:l (if bricscad '(:left :tr :br) '(:tr :br :left)))
+           (:a (if bricscad '(:top :bl :br) '(:bl :br :top)))
+           (:b (if bricscad '(:tl :tr :bottom) '(:tr :tl :bottom)))
+           (:h '(:h1 :h2 :h3))
+           (:v '(:v1 :v2 :v3))
+           (t nil)))
+      (4 (if bricscad '(:tl :tr :bl :br) '(:tr :tl :bl :br)))
+      (t nil))))
+
+(defun %mview-create-tiled (host paper-block count arr p1 p2)
+  "Tile the region between corner points P1 and P2 into COUNT (2/3/4) floating viewports with
+arrangement ARR, creating each with %mview-create-viewport in the vendor's numbering order
+(%mview-arrangement). Returns the list of viewport enames; NIL (nothing created) when
+(COUNT, ARR) is not a recognised tiling."
+  (let* ((x0 (min (float (first p1) 1.0d0) (float (first p2) 1.0d0)))
+         (x1 (max (float (first p1) 1.0d0) (float (first p2) 1.0d0)))
+         (y0 (min (float (second p1) 1.0d0) (float (second p2) 1.0d0)))
+         (y1 (max (float (second p1) 1.0d0) (float (second p2) 1.0d0)))
+         (product (if (eq (%viewport-product) :bricscad) :bricscad :autocad))
+         (pieces (%mview-arrangement count arr product)))
+    (mapcar (lambda (kw)
+              (destructuring-bind (llx lly urx ury) (%mview-piece kw x0 y0 x1 y1)
+                (%mview-create-viewport host paper-block (list llx lly) (list urx ury))))
+            pieces)))
+
 (defun %cmd-mview (host tokens)
-  "MVIEW: create a rectangular floating viewport in the current layout's paper space from two
-corner points. Meaningful only in a layout (TILEMODE 0); a no-op on the Model tab. The other
-MVIEW options are accepted but deferred (consumed). Returns the unconsumed tokens."
+  "MVIEW: create floating viewport(s) in the current layout's paper space. Two corner points
+make one rectangular viewport. A 2 / 3 / 4 option -- optionally followed, for 2 and 3, by an
+arrangement keyword (2: Horizontal/Vertical; 3: Horizontal/Vertical/Above/Below/Left/Right) --
+and then two corner points defining a region, tiles that region into that many viewports
+(%mview-create-tiled). Meaningful only in a layout (TILEMODE 0); a no-op on the Model tab. The
+remaining options (ON/OFF, Fit, Object, Polygonal, Restore, Lock, Shadeplot, LAyer) are
+accepted but deferred (consumed). Returns the unconsumed tokens."
   (when (zerop (cador-tilemode host))
     (let ((paper (%current-paper-space-block host))
-          (p1 nil) (p2 nil))
+          (count nil) (arr nil) (p1 nil) (p2 nil))
       (loop
         (let ((token (first tokens)))
           (cond
@@ -296,13 +381,21 @@ MVIEW options are accepted but deferred (consumed). Returns the unconsumed token
              (let ((pt (%command-token-point token)))
                (pop tokens)
                (if p1 (progn (setf p2 pt) (return)) (setf p1 pt))))
+            ((and (null count) (%command-option-p token "2" "3" "4"))
+             (setf count (parse-integer (string-left-trim "._" token)))
+             (pop tokens))
+            ((and count (null arr) (null p1) (%mview-parse-arrangement token))
+             (setf arr (%mview-parse-arrangement token))
+             (pop tokens))
             ((%command-option-p token "on" "off" "f" "fit" "s" "shadeplot" "l" "lock"
                                       "o" "object" "p" "polygonal" "r" "restore"
-                                      "la" "layer" "2" "3" "4")
+                                      "la" "layer")
              (pop tokens) (return))
             (t (return)))))
       (when (and paper p1 p2)
-        (%mview-create-viewport host paper p1 p2))))
+        (if count
+            (%mview-create-tiled host paper count arr p1 p2)
+            (%mview-create-viewport host paper p1 p2)))))
   tokens)
 
 (define-cador-command '("MVIEW" "MV") '%cmd-mview)

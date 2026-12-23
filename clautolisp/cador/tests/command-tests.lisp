@@ -3649,6 +3649,70 @@ xref tests to attach."
       (clautolisp.autolisp-runtime:set-runtime-session-dialect
        session (clautolisp.autolisp-reader:autolisp-dialect-strict)))))
 
+(test command-mview-tiling-splits-the-region-per-vendor
+  ;; MVIEW 2/3/4 tile a region into that many viewports. The piece geometry is COMMON to both
+  ;; vendors; the numbering order diverges for 3 Left/Above/Below and for 4. Measured AutoCAD
+  ;; 2022 (pfenny) + BricsCAD V26 (thalassa), 2026-12-23. AutoCAD 2022 is normative (strict).
+  (labels ((mv (dialect &rest tokens)
+             (let* ((mock (make-cador))
+                    (drawing (clautolisp.cador::cador-active-drawing mock))
+                    (session (clautolisp.autolisp-runtime:evaluation-context-session
+                              (clautolisp.autolisp-runtime:current-evaluation-context))))
+               (unwind-protect
+                    (progn
+                      (clautolisp.autolisp-runtime:set-runtime-session-dialect session dialect)
+                      (clautolisp.autolisp-host:host-command mock '("._-layout" "_n" "P"))
+                      (clautolisp.autolisp-host:host-command mock '("._-layout" "_s" "P"))
+                      (clautolisp.autolisp-host:host-command mock (cons "._mview" tokens))
+                      (mapcar (lambda (vp)
+                                (let ((c (clautolisp.cador::%entity-group-value vp 10))
+                                      (w (clautolisp.cador::%entity-group-value vp 40))
+                                      (h (clautolisp.cador::%entity-group-value vp 41)))
+                                  (list (clautolisp.cador::%entity-group-value vp 69)
+                                        (- (first c) (/ w 2)) (- (second c) (/ h 2))
+                                        (+ (first c) (/ w 2)) (+ (second c) (/ h 2)))))
+                              (clautolisp.drawing:block-entities drawing "*Paper_Space0")))
+                 (clautolisp.autolisp-runtime:set-runtime-session-dialect
+                  session (clautolisp.autolisp-reader:autolisp-dialect-strict)))))
+           (box (bs id) (cdr (assoc id bs)))
+           (box= (b x0 y0 x1 y1)
+             (and b (< (abs (- x0 (first b))) 1d-3) (< (abs (- y0 (second b))) 1d-3)
+                  (< (abs (- x1 (third b))) 1d-3) (< (abs (- y1 (fourth b))) 1d-3))))
+    (let ((ac (clautolisp.autolisp-reader:autolisp-dialect-strict))
+          (bc (clautolisp.autolisp-reader:find-autolisp-dialect :bricscad)))
+      ;; MVIEW 2 (default Vertical): 3=left, 4=right.
+      (let ((bs (mv ac "2" "0,0" "200,150")))
+        (is (= 2 (length bs)))
+        (is (box= (box bs 3) 0d0 0d0 100d0 150d0))
+        (is (box= (box bs 4) 100d0 0d0 200d0 150d0)))
+      ;; MVIEW 2 Horizontal: 3=bottom, 4=top.
+      (let ((bs (mv ac "2" "_h" "0,0" "200,150")))
+        (is (box= (box bs 3) 0d0 0d0 200d0 75d0))
+        (is (box= (box bs 4) 0d0 75d0 200d0 150d0)))
+      ;; MVIEW 3 (default Right): 3=top-left, 4=bottom-left, 5=right-full (both vendors).
+      (let ((bs (mv ac "3" "0,0" "200,150")))
+        (is (= 3 (length bs)))
+        (is (box= (box bs 3) 0d0 75d0 100d0 150d0))
+        (is (box= (box bs 4) 0d0 0d0 100d0 75d0))
+        (is (box= (box bs 5) 100d0 0d0 200d0 150d0)))
+      ;; MVIEW 3 Above DIVERGES: AutoCAD 3=BL,4=BR,5=top; BricsCAD 3=top,4=BL,5=BR.
+      (let ((bs (mv ac "3" "_a" "0,0" "200,150")))
+        (is (box= (box bs 3) 0d0 0d0 100d0 75d0))
+        (is (box= (box bs 5) 0d0 75d0 200d0 150d0)))
+      (let ((bs (mv bc "3" "_a" "0,0" "200,150")))
+        (is (box= (box bs 3) 0d0 75d0 200d0 150d0))
+        (is (box= (box bs 4) 0d0 0d0 100d0 75d0)))
+      ;; MVIEW 4 DIVERGES in order: AutoCAD 3=TR,4=TL,5=BL,6=BR; BricsCAD 3=TL,4=TR,...
+      (let ((bs (mv ac "4" "0,0" "200,150")))
+        (is (= 4 (length bs)))
+        (is (box= (box bs 3) 100d0 75d0 200d0 150d0))
+        (is (box= (box bs 4) 0d0 75d0 100d0 150d0))
+        (is (box= (box bs 5) 0d0 0d0 100d0 75d0))
+        (is (box= (box bs 6) 100d0 0d0 200d0 75d0)))
+      (let ((bs (mv bc "4" "0,0" "200,150")))
+        (is (box= (box bs 3) 0d0 75d0 100d0 150d0))
+        (is (box= (box bs 4) 100d0 75d0 200d0 150d0))))))
+
 ;;; --- per-style overrides: DIMOVERRIDE --------------------------------------
 
 (test command-dimoverride-applies-reads-back-and-clears

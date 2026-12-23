@@ -93,11 +93,19 @@ viewports, rendering, plotting). This issue scopes it, lightest -> heaviest.
    68 = active vp 2, 90 = 819808, floating viewports listed newest-first), the BricsCAD
    dialect reproduces BricsCAD (68 = own id, 90 = 819296, ascending) -- %viewport-product
    dispatch; AutoCAD question in deferred-spec-research.issue is RESOLVED.
-   STILL DEFERRED: the MVIEW option keywords (ON/OFF, Fit, 2/3/4, Object, Polygonal,
-   Restore, Lock, Shadeplot, LAyer) -- the 2x2 tiling of MVIEW 4 into viewports 4/5/6/7
-   is measured on both vendors but not implemented -- non-rectangular viewports, the
-   viewport's 340 -> model view wiring, and modelling the sheet (1) and auto floating
-   viewport (2) as real entities rather than the measured hard-coded pair.
+   The MVIEW 2 / 3 / 4 tiling options are DONE (2.5.246): they tile the region between the
+   two corner points into that many viewports, with the optional arrangement keyword for 2
+   (Horizontal/Vertical; default Vertical) and 3 (Horizontal/Vertical/Above/Below/Left/Right;
+   default Right), in command-layout.lisp (%mview-piece / %mview-parse-arrangement /
+   %mview-arrangement / %mview-create-tiled). Measured on AutoCAD 2022 (pfenny) and BricsCAD
+   V26 (thalassa), 2026-12-23: the piece geometry is COMMON to both vendors, but the numbering
+   order -- which consecutive viewport number gets which piece -- DIVERGES for 3 Left/Above/
+   Below and for 4 (AutoCAD normative, BricsCAD reproduced under its dialect via
+   %viewport-product).
+   STILL DEFERRED: the remaining MVIEW option keywords (ON/OFF, Fit, Object, Polygonal,
+   Restore, Lock, Shadeplot, LAyer), non-rectangular viewports, the viewport's 340 -> model
+   view wiring, and modelling the sheet (1) and auto floating viewport (2) as real entities
+   rather than the measured hard-coded pair.
 
 5. *Layout / viewport rendering.* scene-view and the cadgui canvas render
    model space only; showing a layout (the paper sheet + each floating viewport

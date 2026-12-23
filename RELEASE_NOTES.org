@@ -342,7 +342,7 @@ refactors with no user-visible effect do not require an entry.
   rendering remain deferred. See autolisp-spec MODEL / MSPACE / PSPACE Command Entries. Part
   of Phase 3 (2D parity) of the cadgui release-3.0 epic (deferred-cadgui-layouts-plotting
   item 3).
-- *Layouts: floating viewports (MVIEW) in (vports)* (2.5.243-245). =MVIEW= with two corner
+- *Layouts: floating viewports (MVIEW) in (vports)* (2.5.243-246). =MVIEW= with two corner
   points creates a rectangular floating viewport as a real AcDbViewport entity in the current
   layout's paper space, round-trippable through =entget= / =ssget=; a no-op on the Model tab.
   Measured on AutoCAD 2022 and BricsCAD V26, the viewport is numbered from 3 (the paper sheet
@@ -350,9 +350,14 @@ refactors with no user-visible effect do not require an entry.
   and =(vports)= in the layout now lists each MVIEW viewport alongside the sheet and the auto
   viewport, as =(id (llx lly) (urx ury))=. The viewport's status / flag groups and the
   =(vports)= order differ between the vendors; clautolisp follows the AutoCAD 2022 normative
-  values, the =--bricscad= dialect reproduces BricsCAD's. The MVIEW option keywords (ON/OFF,
-  Fit, 2/3/4, Object, Polygonal, Restore, Lock, ...) remain deferred. See autolisp-spec
-  =(vports)= Function Entry. Part of Phase 3 (2D parity) of the cadgui release-3.0 epic
+  values, the =--bricscad= dialect reproduces BricsCAD's. The =MVIEW 2 / 3 / 4= options
+  (2.5.246) tile the region between the two corner points into that many viewports, with the
+  arrangement keyword for 2 (Horizontal/Vertical) and 3
+  (Horizontal/Vertical/Above/Below/Left/Right); the piece geometry is common to both vendors,
+  the numbering order diverges for 3 Left/Above/Below and for 4 (AutoCAD normative,
+  =--bricscad= reproduced). The remaining MVIEW option keywords (ON/OFF, Fit, Object,
+  Polygonal, Restore, Lock, ...) remain deferred. See autolisp-spec =(vports)= Function Entry
+  and the =MVIEW= Command Entry. Part of Phase 3 (2D parity) of the cadgui release-3.0 epic
   (deferred-cadgui-layouts-plotting item 4).
 - *Dynamic blocks: stretch action* (2.5.239). The dynamic-block model gains a stretch
   action: instantiating the block translates only the selected members' points that lie
