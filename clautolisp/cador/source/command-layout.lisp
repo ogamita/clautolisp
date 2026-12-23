@@ -23,11 +23,17 @@ mutations persist. Returns the records now in the slot."
     (setf (cador-layouts host) (%default-layout-records)))
   (cador-layouts host))
 
-(defun %layout-ctab (host)
-  "The current layout name (the CTAB system variable), defaulting to \"Model\"."
-  (let ((cell (ignore-errors (cador-sysvar host "CTAB"))))
-    (or (and cell (stringp (sysvar-cell-value cell)) (sysvar-cell-value cell))
-        "Model")))
+(defun %layout-activate (host name)
+  "Make layout NAME the current one and set the active space consistently: the Model tab
+\(TILEMODE 1) for \"Model\", else a paper-space layout (TILEMODE 0, paper space active --
+PSPACE). CTAB names the layout in both cases. Returns NAME."
+  (cador-set-sysvar host "CTAB" name)
+  (cond ((string-equal name "Model")
+         (cador-set-sysvar host "TILEMODE" 1))
+        (t
+         (cador-set-sysvar host "TILEMODE" 0)
+         (setf (cador-paper-space-active host) t)))
+  name)
 
 (defun %layout-create-paper-block (host block-name)
   "Create an empty paper-space BLOCK record named BLOCK-NAME (a LAYOUT's owner), unless it
@@ -145,14 +151,15 @@ current layout was deleted, CTAB falls back to Model. Returns NAME or NIL."
           (when (and (stringp block) (not (string-equal block "*Model_Space")))
             (cador-remove-table-record host :block-record block)
             (remhash block (clautolisp.drawing:drawing-blocks (cador-active-drawing host))))
-          (when (string-equal (%layout-ctab host) name) (cador-set-sysvar host "CTAB" "Model"))
+          (when (string-equal (%layout-ctab host) name) (%layout-activate host "Model"))
           name)))))
 
 (defun %layout-set (host name)
-  "Make layout NAME current (set CTAB). Returns NAME, or NIL when NAME is not a layout."
+  "Make layout NAME current and active (CTAB + TILEMODE). Returns NAME, or NIL when NAME is
+not a layout."
   (let ((record (%layout-record-for-name host name)))
     (when record
-      (cador-set-sysvar host "CTAB" (getf record :name))
+      (%layout-activate host (getf record :name))
       name)))
 
 (defun %cmd-layout (host tokens)
@@ -184,3 +191,35 @@ but deferred (their tokens are consumed). Returns the unconsumed tokens."
     tokens))
 
 (define-cador-command '("LAYOUT" "-LAYOUT") '%cmd-layout)
+
+;;;; MODEL / MSPACE / PSPACE -- the active-space commands.
+;;;;
+;;;; deferred-cadgui-layouts-plotting item 3. These choose where new entities land
+;;;; (through %current-space-block, consulted by %host-add-entity) rather than merely
+;;;; toggling a sysvar: PSPACE draws into the current layout's paper-space block, MSPACE
+;;;; and the Model tab draw into model space. The floating-viewport entity MSPACE works
+;;;; through (item 4) is still deferred; MSPACE here only marks model space active.
+
+(defun %cmd-model (host tokens)
+  "MODEL: switch from a layout to the Model tab (TILEMODE 1, CTAB Model). New entities then
+land in model space."
+  (%layout-activate host "Model")
+  tokens)
+
+(defun %cmd-mspace (host tokens)
+  "MSPACE: in a paper-space layout, make model space the active space (draw into model space
+through the layout's floating viewport). A no-op on the Model tab, as in the vendors."
+  (when (zerop (cador-tilemode host))
+    (setf (cador-paper-space-active host) nil))
+  tokens)
+
+(defun %cmd-pspace (host tokens)
+  "PSPACE: in a paper-space layout, make paper space the active space (draw into the layout's
+paper-space block). A no-op on the Model tab, as in the vendors."
+  (when (zerop (cador-tilemode host))
+    (setf (cador-paper-space-active host) t))
+  tokens)
+
+(define-cador-command '("MODEL") '%cmd-model)
+(define-cador-command '("MSPACE" "MS") '%cmd-mspace)
+(define-cador-command '("PSPACE" "PS") '%cmd-pspace)

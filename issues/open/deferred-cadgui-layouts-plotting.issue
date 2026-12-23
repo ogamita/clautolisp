@@ -62,12 +62,16 @@ viewports, rendering, plotting). This issue scopes it, lightest -> heaviest.
    CTAB in step, and re-key / remove the ACAD_LAYOUT object (2.5.241). STILL
    DEFERRED: Copy, Template / SAveas (drawing-template file I/O).
 
-3. *Active-space semantics: MSPACE / PSPACE / MODEL.* Only meaningful once the
-   current layout actually re-targets entity creation and rendering (so a draw
-   after PSPACE lands in the current layout's paper-space block). Setting
-   TILEMODE/CTAB alone WITHOUT re-targeting would mislead (a script expecting
-   paper-space entities would get model-space ones) -- so this must wait for the
-   re-targeting work, not ship as a bare sysvar toggle.
+3. *Active-space semantics: MSPACE / PSPACE / MODEL.* DONE (clautolisp 2.5.242,
+   command-layout.lisp). A document-session PAPER-SPACE-ACTIVE flag plus the current
+   layout (CTAB) and TILEMODE drive %current-space-block (model.lisp), which
+   %host-add-entity now consults as the entity-owner fallback -- so entity creation
+   is really re-targeted, not a bare sysvar toggle. PSPACE draws into the current
+   layout's paper-space block (CVPORT 1); MSPACE and MODEL draw into model space
+   (MSPACE: CVPORT 2, model active in the layout; MODEL: TILEMODE 1, the Model tab).
+   LAYOUT Set couples CTAB + TILEMODE through %layout-activate. The floating-viewport
+   entity MSPACE conceptually activates, and layout/viewport RENDERING, are still
+   deferred (items 4-5).
 
 ** Heaviest: floating viewports, rendering, plotting
 

@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.42
+#+VERSION: 0.14.43
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.42*.
+The current document version is *0.14.43*.
 
 Any modification of this document must increment its version number.
 
@@ -141107,14 +141107,18 @@ view
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD: not documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: implemented. Switches to the Model tab (CTAB "Model", TILEMODE 1); new entities then land in model space.
 
 *** Compatibility
 AutoCAD all only. BricsCAD: not present.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: package-specific -- one vendor's surface; specified and classified, not scheduled for implementation.
+clautolisp implementation deviation -- not part of the normative specification above.
+
+MODEL switches to the Model tab: it sets CTAB to "Model" and TILEMODE to 1. clautolisp
+re-targets entity creation by the active space, so after MODEL a drawn or (entmake)d entity
+lands in model space, regardless of which paper layout was current. See
+deferred-cadgui-layouts-plotting and the PSPACE / MSPACE entries.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-2FC06AB4-8085-407E-A54B-D44057AEDC3B.htm
@@ -141460,14 +141464,21 @@ view
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: implemented (active-space semantics). In a layout, makes model space the active space (CVPORT 2); new entities then land in model space. A no-op on the Model tab. The floating-viewport entity it works through is still deferred.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+
+MSPACE, when a paper-space layout is current (TILEMODE 0), makes model space the active
+space: CVPORT becomes 2 and clautolisp re-targets entity creation so a subsequent drawn or
+(entmake)d entity lands in model space rather than the layout's paper-space block. On the
+Model tab (TILEMODE 1) it is a no-op, as in the vendors. clautolisp implements the
+active-space half of MSPACE; the floating-viewport entity it conceptually activates, and
+clipping a model view inside it, are deferred (deferred-cadgui-layouts-plotting item 4). See
+the PSPACE and MODEL entries.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-4FFCC0F6-ACA4-4C14-90BA-15A04E5ECA80.htm
@@ -147438,14 +147449,19 @@ view
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: implemented (active-space semantics). In a layout, makes paper space the active space (CVPORT 1); new entities then land in the current layout's paper-space block. A no-op on the Model tab.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+
+PSPACE, when a paper-space layout is current (TILEMODE 0), makes paper space the active
+space: CVPORT becomes 1 and clautolisp re-targets entity creation so a subsequent drawn or
+(entmake)d entity lands in the current layout's paper-space block. On the Model tab
+(TILEMODE 1) it is a no-op, as in the vendors. Paper space is the active space by default on
+entering a layout (matching the measured CVPORT-1 default). See the MSPACE and MODEL entries.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-38E17265-2CF0-4A9F-8DF5-BC6A317C3683.htm

@@ -52,9 +52,11 @@ current one first."
     (if (and cell (eql 0 (sysvar-cell-value cell))) 0 1)))
 
 (defun cador-current-viewport-id (host)
-  "CVPORT: 1 (the sheet) in paper space, else the current tiled viewport."
+  "CVPORT: in a layout (TILEMODE 0), 1 when paper space is active (PSPACE) and the floating
+viewport (2) when model space is active through it (MSPACE); on the Model tab, the current
+tiled viewport."
   (if (zerop (cador-tilemode host))
-      1
+      (if (cador-paper-space-active host) 1 2)
       (first (first (cador-model-viewports host)))))
 
 (defun %paper-sheet-viewport ()

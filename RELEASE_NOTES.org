@@ -334,6 +334,14 @@ refactors with no user-visible effect do not require an entry.
   ActiveX collection and the DXF 410 layout names all follow the table. Copy / Template /
   SAveas remain deferred. See autolisp-spec LAYOUT Command Entry. Part of Phase 3 (2D parity)
   of the cadgui release-3.0 epic (deferred-cadgui-layouts-plotting).
+- *Layouts: active-space commands MODEL / MSPACE / PSPACE* (2.5.242). The current space now
+  re-targets entity creation, not just a sysvar: =PSPACE= draws into the current layout's
+  paper-space block (CVPORT 1), =MSPACE= and =MODEL= draw into model space (MSPACE keeps the
+  layout current with CVPORT 2; MODEL returns to the Model tab, TILEMODE 1). =LAYOUT Set=
+  couples =CTAB= and =TILEMODE= accordingly. The floating-viewport entity and layout
+  rendering remain deferred. See autolisp-spec MODEL / MSPACE / PSPACE Command Entries. Part
+  of Phase 3 (2D parity) of the cadgui release-3.0 epic (deferred-cadgui-layouts-plotting
+  item 3).
 - *Dynamic blocks: stretch action* (2.5.239). The dynamic-block model gains a stretch
   action: instantiating the block translates only the selected members' points that lie
   within the action's stretch frame, so a line with one endpoint in the frame is stretched

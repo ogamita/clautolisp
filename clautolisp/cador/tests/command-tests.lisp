@@ -3545,6 +3545,38 @@ xref tests to attach."
     (clautolisp.autolisp-host:host-command mock '("._-layout" "_d" "Model"))
     (is (clautolisp.cador::%layout-record-for-name mock "Model"))))
 
+(test command-mspace-pspace-model-retarget-entity-creation
+  ;; deferred-cadgui-layouts-plotting item 3: MSPACE / PSPACE / MODEL choose the active space,
+  ;; and the active space re-targets where a drawn entity lands (not a bare sysvar toggle).
+  (let ((mock (make-cador))
+        (drawing nil))
+    (setf drawing (clautolisp.cador::cador-active-drawing mock))
+    (clautolisp.autolisp-host:host-command mock '("._-layout" "_n" "Plan"))
+    ;; Set Plan current -> TILEMODE 0, paper space active (PSPACE): a drawn line lands in the
+    ;; layout's paper-space block, not model space.
+    (clautolisp.autolisp-host:host-command mock '("._-layout" "_s" "Plan"))
+    (is (= 0 (clautolisp.cador::cador-tilemode mock)))
+    (is (= 1 (clautolisp.cador::cador-current-viewport-id mock)))     ; CVPORT 1 in paper
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (is (= 1 (length (clautolisp.drawing:block-entities drawing "*Paper_Space0"))))
+    ;; MSPACE: model space active -> CVPORT 2, and a drawn line does NOT grow the paper block.
+    (clautolisp.autolisp-host:host-command mock '("._mspace"))
+    (is (= 2 (clautolisp.cador::cador-current-viewport-id mock)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "2,2" "3,3" ""))
+    (is (= 1 (length (clautolisp.drawing:block-entities drawing "*Paper_Space0"))))
+    ;; PSPACE: paper space active again -> CVPORT 1, the paper block grows.
+    (clautolisp.autolisp-host:host-command mock '("._pspace"))
+    (is (= 1 (clautolisp.cador::cador-current-viewport-id mock)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "4,4" "5,5" ""))
+    (is (= 2 (length (clautolisp.drawing:block-entities drawing "*Paper_Space0"))))
+    ;; MODEL: back to the Model tab (TILEMODE 1, CTAB Model) -> a drawn line goes to model
+    ;; space, not the paper block.
+    (clautolisp.autolisp-host:host-command mock '("._model"))
+    (is (string-equal "Model" (clautolisp.cador::%layout-ctab mock)))
+    (is (= 1 (clautolisp.cador::cador-tilemode mock)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "6,6" "7,7" ""))
+    (is (= 2 (length (clautolisp.drawing:block-entities drawing "*Paper_Space0"))))))
+
 ;;; --- per-style overrides: DIMOVERRIDE --------------------------------------
 
 (test command-dimoverride-applies-reads-back-and-clears

@@ -1455,12 +1455,14 @@ and bricscad additionally warn."
                  (entity (handler-case
                              (clautolisp.drawing:add-entity
                               drawing owned
-                              ;; OWNER (InsertBlock's target space), or
-                              ;; the block whose entmake definition run
-                              ;; is open — NIL = model space.
+                              ;; OWNER (InsertBlock's target space), or the
+                              ;; block whose entmake definition run is open, or
+                              ;; the current space (a paper layout under PSPACE)
+                              ;; — NIL = model space.
                               :block (or owner
                                          (car (cador-open-block-definition
-                                               host))))
+                                               host))
+                                         (%current-space-block host)))
                            (clautolisp.drawing:drawing-error () nil))))
             (if (null entity)
                 (values nil nil)
