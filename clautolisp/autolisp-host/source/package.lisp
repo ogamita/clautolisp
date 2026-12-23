@@ -156,4 +156,12 @@
    #:curve-second-deriv
    #:curve-closed-p
    #:curve-periodic-p
+   #:curve-planar-p
+   #:curve-closest-point-seen
+   ;; smooth-curves.lisp
+   #:de-boor
+   #:ellipse-curve
+   #:spline-curve
+   #:curve-pieces
+   #:curve-area-of-sides
    #:curve-area))

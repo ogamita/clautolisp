@@ -1956,3 +1956,58 @@ and 75 and its Type, PL a new one.")
   (%with-fit-checks
     (is-fit '("(2 (T T -1 -1 -1) (nil nil -1 -1 -1))" "(2 nil)")
             "(setq c nil l (list (vla-addline ms (p 0 0 0) (p 1 0 0)) (vla-addcircle ms (p 1 2 0) 1.0)) r (vla-copyobjects doc (objs l) (vla-get-paperspace doc) 'c)) (cons (length (val r)) (if c (mapcar '(lambda (i) (list (= (vlax-get i 'Key) (vla-get-objectid (car l))) (= (vlax-get i 'Value) (vla-get-objectid (car (val r)))) (vlax-get i 'IsPrimary) (vlax-get i 'IsCloned) (vlax-get i 'IsOwnerXlated))) (vlax-safearray->list c)) (list c)))")))
+
+(defparameter +smooth-curves+
+  "(defun rd (x) (if (listp x) (mapcar 'rd x) (if (= (type x) 'REAL) (/ (fix (+ (* 1000.0 x) (if (minusp x) -0.5 0.5))) 1000.0) x))) (defun el (c m n r a b) (entmakex (list '(0 . \"ELLIPSE\") '(100 . \"AcDbEntity\") '(100 . \"AcDbEllipse\") (cons 10 c) (cons 11 m) (cons 210 n) (cons 40 r) (cons 41 a) (cons 42 b)))) (defun sp (fl deg k ps w) (entmakex (append (list '(0 . \"SPLINE\") '(100 . \"AcDbEntity\") '(100 . \"AcDbSpline\") '(210 0.0 0.0 1.0) (cons 70 fl) (cons 71 deg) (cons 72 (length k)) (cons 73 (length ps)) '(74 . 0)) (mapcar '(lambda (x) (cons 40 x)) k) (if w (apply 'append (mapcar '(lambda (p x) (list (cons 10 p) (cons 41 x))) ps w)) (mapcar '(lambda (p) (cons 10 p)) ps))))) (setq z '(0.0 0.0 1.0) e1 (el '(1.0 2.0 0.0) '(4.0 0.0 0.0) z 0.5 0.0 (* 2 pi)) a1 (el '(1.0 2.0 0.0) '(4.0 0.0 0.0) z 0.5 5.0 8.0) kn '(0.0 0.0 0.0 0.0 1.0 2.5 2.5 2.5 2.5) ps '((0.0 0.0 0.0) (2.0 3.0 0.0) (5.0 4.0 0.0) (7.0 1.0 0.0) (9.0 2.0 0.0)) s1 (sp 8 3 kn ps nil) s2 (sp 8 2 '(1.0 1.0 1.0 2.0 3.0 4.0 4.0 4.0) ps nil) s3 (sp 12 3 kn ps '(1.0 2.0 1.0 0.5 1.0)) s4 (sp 0 3 '(0.0 0.0 0.0 0.0 1.0 1.0 1.0 1.0) '((0.0 0.0 0.0) (2.0 3.0 1.0) (5.0 4.0 3.0) (7.0 1.0 -2.0)) nil) s5 (sp 8 3 '(0.0 0.0 0.0 0.0 1.0 2.0 2.0 2.0 2.0) '((0.0 0.0 0.0) (4.0 0.0 0.0) (6.0 5.0 0.0) (-2.0 4.0 0.0) (0.0 0.0 0.0)) nil)) "
+  "AutoLISP: RD rounds; E1 is an ellipse, A1 an arc of it, S1 a cubic, S2 a quadratic, S3 a
+rational spline, S4 one in no plane, S5 one that ends where it begins.")
+
+(defmacro %with-smooth-curves (&body body)
+  `(%with-activex-checks (dialect)
+     (flet ((is-curve (expected source)
+              (is-print expected (concatenate 'string +smooth-curves+ source))))
+       ,@body)))
+
+(test vlax-curve-of-an-ellipse
+  (%with-smooth-curves
+    (is-curve "((0.0 6.283 T T T) (5.0 8.0 nil T T) (5.0 7.283 nil T T))"
+              "(mapcar '(lambda (e) (list (rd (vlax-curve-getstartparam e)) (rd (vlax-curve-getendparam e)) (vlax-curve-isclosed e) (vlax-curve-isperiodic e) (vlax-curve-isplanar e))) (list e1 a1 (el '(1.0 2.0 0.0) '(4.0 1.0 0.0) z 0.5 5.0 1.0)))")
+    (is-curve "((-0.236 3.902 0.0) (-3.804 -0.618 0.0) (1.236 -1.902 0.0) 6.085 (4.98 1.8 0.0))"
+              "(setq u (* 0.6 pi)) (mapcar 'rd (list (vlax-curve-getpointatparam e1 u) (vlax-curve-getfirstderiv e1 u) (vlax-curve-getsecondderiv e1 u) (vlax-curve-getdistatparam e1 u) (vlax-curve-getpointatparam e1 -0.1)))")
+    (is-curve "(19.377 19.377 0.0 25.133 9.132 11.436)"
+              "(mapcar 'rd (list (vlax-curve-getdistatparam e1 (vlax-curve-getendparam e1)) (vlax-curve-getdistatparam e1 9.0) (vlax-curve-getdistatparam e1 -1.0) (vlax-curve-getarea e1) (vlax-curve-getdistatparam a1 8.0) (vlax-curve-getarea a1)))")
+    ;; a distance past the end goes round; BricsCAD counts the turns of an arc
+    (is-curve '("(3.142 -0.05 0.05 1.128 4.974 8.025 8.91)" "(3.142 -0.05 0.05 1.128 4.974 8.025 40.326)")
+              "(setq l (vlax-curve-getdistatparam e1 (* 2 pi)) m (vlax-curve-getdistatparam a1 8.0)) (append (mapcar '(lambda (d) (rd (vlax-curve-getparamatdist e1 d))) (list (/ l 2) -0.1 (+ l 0.1) (+ l 100.0))) (mapcar '(lambda (d) (rd (vlax-curve-getparamatdist a1 d))) (list -0.1 (+ m 0.1) (+ m 100.0))))")
+    ;; on the curve or not
+    (is-curve '("(1.885 1.885 nil nil 0.0 8.0)" "(1.885 nil nil nil 0.0 8.0)")
+              "(setq q (vlax-curve-getpointatparam e1 (* 0.6 pi))) (defun up (d) (list (car q) (cadr q) d)) (mapcar 'rd (list (vlax-curve-getparamatpoint e1 q) (vlax-curve-getparamatpoint e1 (up 1e-7)) (vlax-curve-getparamatpoint e1 (up 1e-6)) (vlax-curve-getdistatpoint e1 (up 0.1)) (vlax-curve-getparamatpoint e1 '(5.0 2.0 0.0)) (vlax-curve-getparamatpoint a1 (vlax-curve-getendpoint a1))))")
+    (is-curve "((0.008 0.062 0.0) (1.0 4.0 0.0) (2.2 3.908 0.0) (-0.278 3.895 0.0) (2.135 0.082 0.0) (0.008 0.062 0.0))"
+              "(mapcar 'rd (list (vlax-curve-getclosestpointto e1 '(0.0 0.0 0.0)) (vlax-curve-getclosestpointto e1 '(1.0 2.0 0.0)) (vlax-curve-getclosestpointto e1 '(3.0 9.0 5.0)) (vlax-curve-getclosestpointtoprojection e1 '(3.0 9.0 5.0) '(1.0 0.0 1.0)) (vlax-curve-getclosestpointto a1 '(0.0 0.0 0.0)) (vlax-curve-getclosestpointto a1 '(0.0 0.0 0.0) t)))")
+    (is-curve "((1.938 3.244 2.067) 20.106 (0.0 -1.28 0.96) 7.283)"
+              "(setq e (el '(1.0 2.0 3.0) '(4.0 0.0 0.0) '(0.0 0.6 0.8) 0.4 0.0 (* 2 pi))) (mapcar 'rd (list (vlax-curve-getclosestpointto e '(2.0 2.5 0.0)) (vlax-curve-getarea e) (vlax-curve-getfirstderiv e pi) (vla-get-endparameter (vlax-ename->vla-object (el '(1.0 2.0 0.0) '(4.0 1.0 0.0) z 0.5 5.0 1.0)))))")))
+
+(test vlax-curve-of-a-spline
+  (%with-smooth-curves
+    (is-curve "((0.0 2.5 nil nil T) (1.0 4.0 nil nil T) (0.0 1.0 nil nil nil) (0.0 2.0 T nil T))"
+              "(mapcar '(lambda (e) (list (vlax-curve-getstartparam e) (vlax-curve-getendparam e) (vlax-curve-isclosed e) (vlax-curve-isperiodic e) (vlax-curve-isplanar e))) (list s1 s2 s4 s5))")
+    (is-curve "((3.42 3.189 0.0) (3.48 0.608 0.0) (-1.92 -6.78 0.0) (207.157 629.843 0.0) (-0.625 -0.98 0.0) (2.828 3.17 0.0) (2.016 2.106 0.954))"
+              "(mapcar 'rd (list (vlax-curve-getpointatparam s1 0.75) (vlax-curve-getfirstderiv s1 0.75) (vlax-curve-getsecondderiv s1 0.75) (vlax-curve-getpointatparam s1 9.5) (vlax-curve-getpointatparam s1 -0.1) (vlax-curve-getpointatparam s3 0.75) (vlax-curve-getpointatparam s4 0.3)))")
+    ;; the true lengths: those of the products are 1e-5 of them longer
+    (is-curve "(10.7445 4.7857 10.7445 0.0 11.348 10.7299)"
+              "(mapcar '(lambda (x) (atof (rtos x 2 4))) (list (vlax-curve-getdistatparam s1 2.5) (vlax-curve-getdistatparam s1 0.75) (vlax-curve-getdistatparam s1 9.0) (vlax-curve-getdistatparam s1 -1.0) (vlax-curve-getdistatparam s2 4.0) (vlax-curve-getdistatparam s3 2.5)))")
+    ;; past the ends AutoCAD answers 0, whatever the first parameter
+    (is-curve '("(1.0 4.0 0.0 0.0 (-4.5 -8.5 0.0))" "(1.0 4.0 0.986 4.022 (9.089 2.046 0.0))")
+              "(setq l (vlax-curve-getdistatparam s2 4.0)) (mapcar 'rd (list (vlax-curve-getparamatdist s2 0.0) (vlax-curve-getparamatdist s2 l) (vlax-curve-getparamatdist s2 -0.1) (vlax-curve-getparamatdist s2 (+ l 0.1)) (vlax-curve-getpointatdist s2 (+ l 0.1))))")
+    (is-curve "(T T T)"
+              "(mapcar '(lambda (u) (equal u (vlax-curve-getparamatdist s1 (vlax-curve-getdistatparam s1 u)) 1e-9)) '(0.3 1.0 2.2))")
+    (is-curve "((1.304 1.731 0.0) (1.388 1.824 0.0) (9.0 2.0 0.0) (1.953 2.063 0.931) (3.119 2.651 1.228) (-0.543 2.106 0.0))"
+              "(mapcar 'rd (list (vlax-curve-getclosestpointto s1 '(1.0 2.0 0.0)) (vlax-curve-getclosestpointtoprojection s1 '(1.0 2.0 0.0) '(1.0 0.0 1.0)) (vlax-curve-getclosestpointto s1 '(20.0 3.0 0.0) t) (vlax-curve-getclosestpointto s4 '(2.0 2.5 0.0)) (vlax-curve-getclosestpointtoprojection s4 '(2.0 2.5 0.0) '(1.0 0.0 1.0)) (vlax-curve-getclosestpointto s5 '(1.0 2.0 0.0))))")
+    (is-curve '("(10.898 12.125 nil 14.55 11.063 12.435 14.55 ERR T)" "(10.898 12.125 nil 14.55 10.898 12.125 14.55 0.0 T)")
+              "(defun ar (e / r) (setq r (vl-catch-all-apply 'vla-get-area (list (vlax-ename->vla-object e)))) (if (vl-catch-all-error-p r) 'err (rd r))) (append (mapcar '(lambda (e) (rd (vlax-curve-getarea e))) (list s1 s2 s4 s5)) (mapcar 'ar (list s1 s2 s5 s4)) (list (= :vlax-true (vla-get-closed (vlax-ename->vla-object s5)))))")))
+
+(test a-point-off-a-curve-is-the-origin-for-bricscad
+  ;; probe curve-spline-off-point: only an end of the curve that is at (0 0 0) answers
+  (%with-smooth-curves
+    (is-curve '("(nil nil nil nil nil nil nil nil)" "(0.0 1.0 nil 0.0 nil 9.22 nil 2.0)")
+              "(defun off (e) (rd (vlax-curve-getparamatpoint e '(50.0 50.0 5.0)))) (defun ln (a b) (entmakex (list '(0 . \"LINE\") (cons 10 a) (cons 11 b)))) (defun lw (l) (entmakex (append (list '(0 . \"LWPOLYLINE\") '(100 . \"AcDbEntity\") '(100 . \"AcDbPolyline\") (cons 90 (length l)) '(70 . 0)) (mapcar '(lambda (p) (cons 10 p)) l)))) (mapcar 'off (list s1 s2 (sp 8 3 kn (cons '(1.0 1.0 0.0) (cdr ps)) nil) (ln '(0.0 0.0 0.0) '(9.0 2.0 0.0)) (ln '(1.0 1.0 0.0) '(9.0 2.0 0.0)) (ln '(9.0 2.0 0.0) '(0.0 0.0 0.0)) (lw '((9.0 2.0) (0.0 0.0) (-5.0 1.0))) (lw '((9.0 2.0) (5.0 0.0) (0.0 0.0)))))")))

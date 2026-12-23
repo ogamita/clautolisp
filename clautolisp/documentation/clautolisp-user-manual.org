@@ -1977,7 +1977,8 @@ provides that surface through the host backend:
   ~vlax-3d-point~ results (or plain lists) on writes.
 - *Curve geometry* (since 2.3.8): ~vlax-curve-*~ and the geometric
   ActiveX properties share one analytic model of LINE, RAY, XLINE,
-  CIRCLE, ARC, LWPOLYLINE and 2D/3D POLYLINE, with the vendor parameter
+  CIRCLE, ARC, LWPOLYLINE, 2D/3D POLYLINE and, since 2.6.95, ELLIPSE and
+  SPLINE, with the vendor parameter
   conventions: a LINE's parameter is the distance, a CIRCLE's or an
   ARC's is the *angle in radians* (an ARC runs from its start angle to
   its end angle, the latter raised by 2pi when it is not above the
@@ -2008,13 +2009,23 @@ provides that surface through the host backend:
   length), and AutoCAD's 2D POLYLINE refuses a distance at its length. A
   point counts as on the curve within 1e-10 (AutoCAD's LWPOLYLINE ignores
   the point's Z; a 2D point is in the curve's plane on AutoCAD, at Z 0 on
-  BricsCAD), and BricsCAD answers 0 rather than ~nil~ for a point off a
-  LINE or a polyline lying at Z 0. A LINE's first derivative is END -
+  BricsCAD). For a point that is not on the curve BricsCAD answers the
+  parameter of the curve's start or end when that one is at (0 0 0), and
+  ~nil~ otherwise, whatever the curve. A LINE's first derivative is END -
   START; on a bulge segment the derivative has length R. ~getArea~ of a
   LINE is 0, and a closed polyline is periodic. ~entmake~ normalises an
   ARC's angles into [0, 2pi) except under a BricsCAD dialect, which keeps
   them and measures from the stored start angle. LWPOLYLINE
   ~Coordinates~ reads and writes the flat x y list.
+
+  An ELLIPSE's parameter is its angle (group 41 to 42), a SPLINE's that of
+  its knots. Points and derivatives go on past the ends, distances stop
+  there. ~getParamAtDist~ of a distance past an end goes round an ellipse,
+  and goes on along a spline on BricsCAD; on AutoCAD it answers 0 for a
+  spline. A point is on them within 1e-6 (1e-10 for an ellipse on
+  BricsCAD). ~getClosestPointToProjection~ takes any direction for them.
+  The lengths of splines are exact here; those of the products are up to
+  1e-4 of the length off. A HELIX or a LEADER still answers ~nil~.
 - Block references work end-to-end: ~(vla-insertblock space pt name
   xs ys zs rot)~ creates the INSERT with an ATTRIB per non-constant
   ATTDEF of the definition (transformed to the placement);

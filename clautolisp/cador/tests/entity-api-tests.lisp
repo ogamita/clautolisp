@@ -816,8 +816,8 @@ latter with ERRNO 510 under BricsCAD when it has a 70 (V25 / V27, tr-probe,
     (is (eq before (host-entlast mock)))))
 
 (defun %points-of-curve (curve breaks count)
-  "COUNT points in each piece of CURVE, as %ELLIPSE-CURVE and %SPLINE-CURVE give it."
-  (loop for (from to span) in (clautolisp.cador::%curve-pieces breaks)
+  "COUNT points in each piece of CURVE, as ELLIPSE-CURVE and SPLINE-CURVE give it."
+  (loop for (from to span) in (clautolisp.autolisp-host:curve-pieces breaks)
         append (loop for i to count
                      collect (values (funcall curve (+ from (* (- to from) (/ i count))) span)))))
 
@@ -831,9 +831,9 @@ curve lies on the side asked for."
                   (offset (clautolisp.cador::%offset-curve mock source distance)))
              (multiple-value-bind (curve breaks)
                  (if (eq kind :ellipse)
-                     (clautolisp.cador::%ellipse-curve groups)
-                     (clautolisp.cador::%spline-curve groups))
-               (multiple-value-bind (curve* breaks*) (clautolisp.cador::%spline-curve offset)
+                     (clautolisp.autolisp-host:ellipse-curve groups)
+                     (clautolisp.autolisp-host:spline-curve groups))
+               (multiple-value-bind (curve* breaks*) (clautolisp.autolisp-host:spline-curve offset)
                  (let ((points (%points-of-curve curve breaks 2000)))
                    (loop for q in (%points-of-curve curve* breaks* 5)
                          maximize (abs (- (loop for p in points

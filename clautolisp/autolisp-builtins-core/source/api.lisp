@@ -10605,7 +10605,7 @@ BricsCAD); always returns nil."
 
 (defun %curve (curve operator-name)
   "The curve descriptor of the entity behind CURVE, or NIL if the entity is
-not an analytically-supported curve type (ELLIPSE, SPLINE). An entity that is
+a curve that is not supported (HELIX, LEADER). An entity that is
 no curve is an error on both products -- AutoCAD 2022's `AcDbCurve 47',
 BricsCAD's `Property not available' --, and so is an erased one (`AcDbCurve 48',
 catalogue cases 378-384)."
@@ -10755,17 +10755,20 @@ not an analytically-supported curve."
                     curve (%curve-point-arg pt 'vlax-curve-getclosestpointto)
                     (and extend t))))
 (%def-curve-op builtin-vlax-curve-getclosestpointtoprojection (curve pt normal &optional extend)
-  ;; SPEC-UNCERTAIN: only the planar (normal ~ Z) case is supported, where
+  ;; An ellipse or a spline: the nearest point seen along NORMAL (measured).
+  ;; SPEC-UNCERTAIN: for the others only the planar (normal ~ Z) case is supported, where
   ;; projection is the identity and this reduces to getclosestpointto;
   ;; a general oblique projection returns nil rather than wrong geometry.
   (%curve-point-arg pt 'vlax-curve-getclosestpointtoprojection)
   (%curve-point-arg normal 'vlax-curve-getclosestpointtoprojection)
   (let* ((n (mapcar (lambda (x) (coerce x 'double-float)) normal))
          (len (sqrt (reduce #'+ (mapcar #'* n n)))))
-    (if (and (plusp len) (> (abs (/ (or (third n) 0.0d0) len)) 0.999d0))
-        (%list->al-point (clautolisp.autolisp-host:curve-closest-point
-                          curve pt (and extend t)))
-        nil)))
+    (cond ((and (plusp len) (eq :smooth (clautolisp.autolisp-host:curve-type curve)))
+           (%list->al-point (clautolisp.autolisp-host:curve-closest-point-seen
+                             curve pt n (and extend t))))
+          ((and (plusp len) (> (abs (/ (or (third n) 0.0d0) len)) 0.999d0))
+           (%list->al-point (clautolisp.autolisp-host:curve-closest-point
+                             curve pt (and extend t)))))))
 (%def-curve-op builtin-vlax-curve-getarea (curve)
   (clautolisp.autolisp-host:curve-area curve))
 (%def-curve-op builtin-vlax-curve-getperimeter (curve)
@@ -10775,8 +10778,7 @@ not an analytically-supported curve."
 (%def-curve-op builtin-vlax-curve-isperiodic (curve)
   (if (clautolisp.autolisp-host:curve-periodic-p curve) (autolisp-true) nil))
 (%def-curve-op builtin-vlax-curve-isplanar (curve)
-  (declare (ignore curve))
-  (autolisp-true))
+  (if (clautolisp.autolisp-host:curve-planar-p curve) (autolisp-true) nil))
 
 ;;; --- Dynamic vla-* accessor façade -------------------------------
 ;;

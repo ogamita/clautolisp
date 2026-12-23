@@ -450,7 +450,9 @@ turn."
           ,@(loop for (end code default) in rows
                   append
                   `((define-entity-property ,(concatenate 'string end "Parameter") (:ellipse)
-                      :get (%num (%group data ,code ,default))
+                      :get ,(if (= code 42)
+                                '(clautolisp.autolisp-host:curve-end-param (%data-curve data))
+                                `(%num (%group data ,code ,default)))
                       :put (%put-group data ,code (%ellipse-parameter value name)))
                     (define-entity-property ,(concatenate 'string end "Angle") (:ellipse)
                       :get (%squeezed-angle (%num (%group data ,code ,default))
@@ -709,7 +711,9 @@ a mesh."
            (%automation-error "Automation Error. ~A: the spline is not rational" name)))
 
 (define-entity-property "Degree" (:spline) :get (%group data 71 3))
-(define-entity-property "Closed" (:spline) :get (%flag-value data 70 1))
+(define-entity-property "Closed" (:spline)
+  :get (or (%flag-value data 70 1)
+           (let ((curve (%data-curve data))) (and curve (clautolisp.autolisp-host:curve-closed-p curve)))))
 (define-entity-property "IsPeriodic" (:spline) :get (%flag-value data 70 2))
 (define-entity-property "IsRational" (:spline) :get (%flag-value data 70 4))
 (define-entity-property "IsPlanar" (:spline) :get (%flag-value data 70 8))
@@ -741,38 +745,20 @@ a mesh."
          ;; AutoCAD forgets the fit points
          (%put-group (%without-fit fitted) 70 flags)))
 
-(defun %spline-point (parameter degree knots controls weights)
-  (let ((sum (list 0.0d0 0.0d0 0.0d0)) (total 0.0d0))
-    (loop for i from 0 for point in controls for weight in weights
-          for part = (* weight (%bspline-basis i degree parameter knots))
-          unless (zerop part) do (setf sum (%v+ sum (%v* part point))) (incf total part))
-    (if (zerop total) (first controls) (%v* (/ total) sum))))
+(defun %data-curve (data)
+  "The curve model of the ELLIPSE or the SPLINE of the groups DATA, or NIL."
+  (clautolisp.autolisp-host:parse-curve-dxf data))
 
-(defun %spline-area (data)
-  "The area between the spline and its chord."
-  (let* ((degree (%group data 71 3)) (controls (%group-points data 10))
-         (knots (coerce (mapcar #'%num (%group-values data 40)) 'vector))
-         (weights (or (mapcar #'%num (%group-values data 41))
-                      (make-list (length controls) :initial-element 1.0d0)))
-         (breaks (remove-duplicates (subseq (coerce knots 'list) degree
-                                            (- (length knots) degree)))))
-    (flet ((polygon (steps)
-             (let ((points (loop for (a b) on breaks while b
-                                 append (loop for i below steps
-                                              collect (%spline-point (+ a (* (- b a) (/ i steps)))
-                                                                     degree knots controls weights)))))
-               (setf points (append points (last controls)))
-               ;; twice the area as a vector: the spline may be in any plane
-               (let ((sum (list 0.0d0 0.0d0 0.0d0)) (origin (first points)))
-                 (loop for (p q) on points while q
-                       do (setf sum (%v+ sum (%cross-product (%v- p origin) (%v- q origin)))))
-                 (%v* 0.5d0 sum)))))
-      ;; Romberg on three polygons
-      (let* ((a (polygon 8)) (b (polygon 16)) (c (polygon 32))
-             (ab (%v* 1/3 (%v- (%v* 4 b) a))) (bc (%v* 1/3 (%v- (%v* 4 c) b))))
-        (%vlen (%v* 1/15 (%v- (%v* 16 bc) ab)))))))
-
-(define-entity-property "Area" (:spline) :get (%spline-area data))
+(define-entity-property "Area" (:spline)
+  ;; of a spline that crosses its chord, AutoCAD adds the areas of both sides, but for degree 1
+  :get (let ((curve (%data-curve data)))
+         (cond ((null curve) 0.0d0)
+               ((%bricscad-p) (or (clautolisp.autolisp-host:curve-area curve) 0.0d0))
+               ((not (clautolisp.autolisp-host:curve-planar-p curve))
+                (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+                 :invalid-com-property-value "A spline that is not in a plane has no Area."))
+               ((eql 1 (%group data 71)) (clautolisp.autolisp-host:curve-area curve))
+               (t (clautolisp.autolisp-host:curve-area-of-sides curve)))))
 
 ;;; --- Texts --------------------------------------------------------------------------------------------
 
