@@ -1716,3 +1716,107 @@ what can be read and set, VAL the coordinates in an array.")
       (is-put '("(1.0 0 3 REFUSED (R W))"
                  "(1.0 0 3 (1 ((71 . 0) (72 . 1) (75 . 0) (76 . 3))) (R W))")
               "(setq o (vla-addleader ms (pts '(0.0 0.0 0.0 2.0 2.0 0.0 5.0 2.0 0.0)) (vla-addmtext ms (p 5 2 0) 0.0 \"note\") 2)) (list (car (put o \"ArrowheadSize\" 1.0)) (vla-get-type o) (car (put o \"DimensionLineColor\" 3)) (put o \"Type\" 9) (ro o '(\"Normal\" \"ScaleFactor\")))"))))
+
+;;;; The parts of entities, materials, layers, blocks and layouts (activex-emulation-2, slice 7)
+
+(defparameter +part-helpers+
+  "(defun en (o) (entget (vlax-vla-object->ename o) '(\"*\"))) (defun p (x y z) (vlax-3d-point x y z)) (defun val (v) (if (= (type v) 'VARIANT) (vlax-safearray->list (vlax-variant-value v)) v)) (defun put (o n v / a r) (setq a (en o) r (vl-catch-all-apply 'vlax-put-property (list o n v))) (if (vl-catch-all-error-p r) 'refused (list (val (vlax-get-property o n)) (vl-remove-if '(lambda (x) (member x a)) (en o))))) (defun ro (o l) (mapcar '(lambda (n) (if (vlax-property-available-p o n t) 'w (if (vlax-property-available-p o n) 'r))) l)) (foreach v '((\"DIMTDEC\" 2) (\"DIMTZIN\" 8) (\"DIMDSEP\" \".\") (\"DIMTOL\" 0) (\"DIMALT\" 0)) (setvar (car v) (cadr v))) (defun lw () (vla-addlightweightpolyline ms (pts '(0.0 0.0 4.0 0.0 4.0 3.0)))) (defun spl () (vla-addspline ms (pts '(0.0 0.0 0.0 4.0 3.0 0.0 8.0 0.0 0.0)) (p 1 1 0) (p 1 -1 0))) (defun htch (/ h) (setq h (vla-addhatch ms acHatchPatternTypePredefined \"ANSI31\" :vlax-false)) (vla-appendouterloop h (objs (list (vla-addcircle ms (p 1 2 0) 2.0)))) h) (defun ints (l) (vlax-make-variant (vlax-safearray-fill (vlax-make-safearray vlax-vbinteger (cons 0 (1- (length l)))) l))) (defun bad (f l) (vl-catch-all-error-p (vl-catch-all-apply f l))) (defun gets (o l) (mapcar '(lambda (n) (vlax-get-property o n)) l)) "
+  "AutoLISP: +PROPERTY-HELPERS+, LW, SPL and HTCH new entities, BAD whether a call fails, GETS
+the values of properties.")
+
+(test the-vertices-of-a-light-polyline-are-changed-one-by-one
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +part-helpers+ source))))
+      (is-put "(0.5 1.0 (nil) (4.0 3.0))"
+              "(setq o (lw)) (vla-setwidth o 1 0.5 1.0) (vla-getwidth o 1 'a 'b) (list a b (g '(43) o) (val (vla-get-coordinate o 2)))")
+      (is-put "((9.0 9.0 7.0 7.0 4.0 0.0 4.0 3.0 8.0 8.0) T T)"
+              "(setq o (lw)) (vla-addvertex o 0 (pts '(9.0 9.0))) (vla-addvertex o 4 (pts '(8.0 8.0))) (vla-put-coordinate o 1 (pts '(7.0 7.0))) (list (val (vla-get-coordinates o)) (bad 'vla-addvertex (list o 9 (pts '(1.0 1.0)))) (bad 'vla-get-coordinate (list o 5)))")
+      (is-put '("(nil nil nil)"
+                 "(T NONE NONE)")
+              "(setq o (lw)) (vla-setwidth o 1 0.5 1.0) (setq a 'none b 'none) (list (bad 'vla-getwidth (list o 9 'a 'b)) a b)"))))
+
+(test the-vertices-of-a-heavy-polyline-are-changed-one-by-one
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +part-helpers+ source))))
+      (is-put "(1.0 2.0 0.0 0.0 0.5 0.0 (0.0 0.0 0.0 4.0 0.0 0.0 9.0 9.0 0.0))"
+              "(setq o (vla-addpolyline ms (pts '(0.0 0.0 0.0 4.0 0.0 0.0)))) (vla-setbulge o 0 0.5) (vla-setwidth o 0 1.0 2.0) (vla-appendvertex o (p 9 9 0)) (vla-getwidth o 0 'a 'b) (vla-getwidth o 2 'c 'd) (list a b c d (vla-getbulge o 0) (vla-getbulge o 2) (val (vla-get-coordinates o)))")
+      (is-put "((0.0 0.0 0.0 7.0 8.0 9.0 9.0 9.0 5.0) nil nil)"
+              "(setq o (vla-add3dpoly ms (pts '(0.0 0.0 0.0 4.0 0.0 1.0)))) (vla-appendvertex o (p 9 9 5)) (vla-put-coordinate o 1 (p 7 8 9)) (list (val (vla-get-coordinates o)) (vlax-method-applicable-p o \"SetBulge\") (vlax-method-applicable-p o \"AddVertex\"))"))))
+
+(test the-edges-of-a-face-are-hidden
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +part-helpers+ source))))
+      (is-put '("(:vlax-true 0 (2.0 1.0 1.0))"
+                 "(:VLAX-FALSE 2 (2.0 1.0 1.0))")
+              "(setq o (vla-add3dface ms (p 0 0 0) (p 2 0 0) (p 2 1 1) (p 0 1 1))) (vla-setinvisibleedge o 1 :vlax-true) (list (vla-getinvisibleedge o 0) (cdr (assoc 70 (en o))) (val (vla-get-coordinate o 2)))"))))
+
+(test the-points-of-a-spline-are-changed-one-by-one
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +part-helpers+ source))))
+      (is-put "((2.0 5.0 0.0) 0)"
+              "(setq o (spl)) (vla-setcontrolpoint o 1 (p 2 5 0)) (list (val (vla-getcontrolpoint o 1)) (vla-get-numberoffitpoints o))")
+      (is-put "(4 (0.0 0.0 0.0 3.0 3.0 0.0 8.0 0.0 0.0) (3.0 3.0 0.0) 5)"
+              "(setq o (spl)) (vla-addfitpoint o 1 (p 2 2 0)) (setq r (vla-get-numberoffitpoints o)) (vla-deletefitpoint o 2) (vla-setfitpoint o 1 (p 3 3 0)) (list r (val (vla-get-fitpoints o)) (val (vla-getfitpoint o 1)) (vla-get-numberofcontrolpoints o))")
+      (is-put '("(((8.0 0.0 0.0) (-0.707107 0.707107 0.0)) 0 nil :vlax-true)"
+                 "(((8.0 0.0 0.0) (0.0 0.0 0.0)) 0 T :VLAX-FALSE)")
+              "(setq o (spl)) (vla-reverse o) (setq r (list (val (vla-getfitpoint o 0)) (val (vla-get-starttangent o)))) (vla-purgefitdata o) (list r (vla-get-numberoffitpoints o) (bad 'vla-setweight (list o 1 2.0)) (vla-get-isrational o))"))))
+
+(test a-hatch-is-given-another-pattern-and-another-loop
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +part-helpers+ source))))
+      (is-put '("(\"ANSI37\" 2.0 2 9.42478 T)"
+                 "(\"ANSI37\" 2.0 2 9.42477796076938 T)")
+              "(setq o (htch)) (vla-put-patternscale o 2.0) (vla-setpattern o acHatchPatternTypePredefined \"ANSI37\") (vla-insertloopat o 1 0 (objs (list (vla-addcircle ms (p 1 2 0) 1.0)))) (list (vla-get-patternname o) (vla-get-patternscale o) (vla-get-numberofloops o) (vla-get-area o) (bad 'vla-setpattern (list o 1 \"NOPE\")))"))))
+
+(test meshes-are-made
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +part-helpers+ source))))
+      (is-put "(\"AcDbPolygonMesh\" 2 3 49 (0.0 0.0 0.0 5.0 5.0 5.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0 1.0 1.0 2.0 1.0 1.0) T)"
+              "(setq o (vla-add3dmesh ms 2 3 (pts '(0.0 0.0 0.0 1.0 0.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0 1.0 1.0 2.0 1.0 1.0)))) (vla-put-mclose o :vlax-true) (vla-put-nclose o :vlax-true) (vla-put-coordinate o 1 (p 5 5 5)) (list (vla-get-objectname o) (vla-get-mvertexcount o) (vla-get-nvertexcount o) (cdr (assoc 70 (en o))) (val (vla-get-coordinates o)) (bad 'vla-add3dmesh (list ms 1 2 (pts '(0.0 0.0 0.0 1.0 0.0 0.0)))))")
+      (is-put "(\"AcDbPolyFaceMesh\" 1 4 (0.0 0.0 0.0 1.0 0.0 0.0 1.0 1.0 0.0 0.0 1.0 0.0) ((128 1) (192 0) (192 0) (192 0) (192 0)))"
+              "(setq o (vla-addpolyfacemesh ms (pts '(0.0 0.0 0.0 1.0 0.0 0.0 1.0 1.0 0.0 0.0 1.0 0.0)) (ints '(1 2 3 4)))) (setq e (entnext (vlax-vla-object->ename o)) r nil) (while (= (cdr (assoc 0 (entget e))) \"VERTEX\") (setq r (cons (list (cdr (assoc 70 (entget e))) (cdr (assoc 71 (entget e)))) r) e (entnext e))) (list (vla-get-objectname o) (vla-get-numberoffaces o) (vla-get-numberofvertices o) (val (vla-get-coordinates o)) r)"))))
+
+(test a-tolerance-is-made
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +part-helpers+ source))))
+      (is-put "(\"AcDbFcf\" \"abc\" (1.0 2.0 0.0) (1.0 0.0 0.0) \"Standard\" 1.0)"
+              "(setq o (vla-addtolerance ms \"{\\\\Fgdt;j}%%v0.1\" (p 1 2 0) (p 2 0 0))) (vla-put-textstring o \"abc\") (list (vla-get-objectname o) (vla-get-textstring o) (val (vla-get-insertionpoint o)) (val (vla-get-directionvector o)) (vla-get-textstyle o) (vla-get-scalefactor o))"))))
+
+(test objects-are-copied-to-a-block
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +part-helpers+ source))))
+      (is-put "((\"AcDbPolyline\" \"AcDbCircle\") 1 (0.0 0.0 0.0 4.0 0.0 0.0))"
+              "(setq r (vla-copyobjects doc (objs (list (lw) (vla-addcircle ms (p 1 2 0) 1.0))))) (setq b (vla-add (vla-get-blocks doc) (p 0 0 0) \"S7B\")) (vla-copyobjects doc (objs (list (vla-addpolyline ms (pts '(0.0 0.0 0.0 4.0 0.0 0.0))))) b) (list (mapcar 'vla-get-objectname (val r)) (vla-get-count b) (val (vla-get-coordinates (vla-item b 0))))"))))
+
+(test the-constant-attributes-of-a-reference-are-found
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +part-helpers+ source))))
+      (is-put "(\"TAG\" :vlax-true :vlax-false :vlax-false \"val\")"
+              "(setq b (vla-add (vla-get-blocks doc) (p 0 0 0) \"S7C\")) (vla-addattribute b 2.0 acAttributeModeConstant \"Prompt\" (p 0 0 0) \"TAG\" \"val\") (setq o (vla-insertblock ms (p 0 0 0) \"S7C\" 1.0 1.0 1.0 0.0) a (car (val (vla-getconstantattributes o)))) (list (vla-get-tagstring a) (vla-get-constant a) (vla-get-invisible a) (vla-get-lockposition a) (vla-fieldcode a))"))))
+
+(test new-entities-have-the-active-material
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +part-helpers+ source))))
+      (is-put "((3 4 \"Oak\" \"wood\" \"Oak\" \"Oak\") \"ByLayer\")"
+              "(setq m (vla-get-materials doc) r (vla-get-count m) o (vla-add m \"Oak\")) (vla-put-description o \"wood\") (vla-put-activematerial doc o) (setq l (vla-addline ms (p 0 0 0) (p 1 0 0))) (setq r (list r (vla-get-count m) (vla-get-name o) (vla-get-description o) (getvar \"CMATERIAL\") (vla-get-material l))) (vla-put-activematerial doc (vla-item m \"ByLayer\")) (list r (vla-get-name (vla-get-activematerial doc)))"))))
+
+(test layers-blocks-and-layouts-have-their-properties
+  (%with-activex-checks (dialect)
+    (flet ((is-put (expected source)
+             (is-print expected (concatenate 'string +creation-helpers+ +part-helpers+ source))))
+      (is-put "((\"\" -3 \"Global\" \"Color_7\" :vlax-false :vlax-false) \"walls\" 30 T nil)"
+              "(setq o (vla-add (vla-get-layers doc) \"S7L\")) (setq r (gets o '(\"Description\" \"Lineweight\" \"Material\" \"PlotStyleName\" \"Used\" \"ViewportDefault\"))) (vla-put-description o \"walls\") (vla-put-lineweight o 30) (list r (vla-get-description o) (cdr (assoc 370 (entget (tblobjname \"LAYER\" \"S7L\")))) (bad 'vla-put-lineweight (list o 31)) (vlax-property-available-p o \"Used\" t))")
+      (is-put "(((1.0 2.0 0.0) 0 0 :vlax-true \"\" :vlax-false) (6 1 :vlax-false \"note\") 0 \"note\" (3.0 4.0 0.0) T)"
+              "(setq o (vla-add (vla-get-blocks doc) (p 1 2 0) \"S7D\")) (setq r (cons (val (vla-get-origin o)) (gets o '(\"Units\" \"BlockScaling\" \"Explodable\" \"Comments\" \"IsLayout\")))) (vla-put-units o 6) (vla-put-blockscaling o 1) (vla-put-explodable o :vlax-false) (vla-put-comments o \"note\") (vla-put-origin o (p 3 4 0)) (setq b (tblsearch \"BLOCK\" \"S7D\")) (list r (gets o '(\"Units\" \"BlockScaling\" \"Explodable\" \"Comments\")) (cdr (assoc 70 b)) (cdr (assoc 4 b)) (cdr (assoc 10 b)) (bad 'vla-put-islayout (list o :vlax-true)))")
+      (is-put "(\"Model\" nil (:vlax-false 0 0 0 \"\" :vlax-true :vlax-false) 1 :vlax-true \"Solid line\")"
+              "(setq o (vla-get-layout ms)) (list (vla-get-name o) (vlax-property-available-p o \"ModelType\" t) (gets o '(\"CenterPlot\" \"PlotRotation\" \"PlotType\" \"StandardScale\" \"StyleSheet\" \"UseStandardScale\" \"PlotHidden\")) (progn (vla-put-plotrotation o 1) (vla-put-centerplot o :vlax-true) (vla-get-plotrotation o)) (vla-get-centerplot o) (vla-get-description (vla-item (vla-get-linetypes doc) \"Continuous\")))"))))

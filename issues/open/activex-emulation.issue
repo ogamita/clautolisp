@@ -26,8 +26,9 @@ magnitude, not a coverage measure.
 
 1. [[file:../closed/activex-emulation-1-misleading-answers.issue][activex-emulation-1-misleading-answers]] (done, 2.6.85): what answers wrongly today
    (with [[file:../closed/reactor-events-missed-by-com-edits.issue][reactor-events-missed-by-com-edits]]).
-2. [[file:activex-emulation-2-object-model.issue][activex-emulation-2-object-model]]: the Fast-COM names the drawing model
-   already supports.
+2. [[file:../closed/activex-emulation-2-object-model.issue][activex-emulation-2-object-model]] (done, 2.6.92): the Fast-COM names the drawing
+   model already supports; what is left out is listed there, and
+   [[file:deferred-activex-entities-and-fits.issue][deferred-activex-entities-and-fits]].
 3. [[file:activex-emulation-3-helper-servers.issue][activex-emulation-3-helper-servers]]: WScript.Shell, then
    Scripting.FileSystemObject and Scripting.Dictionary.
 

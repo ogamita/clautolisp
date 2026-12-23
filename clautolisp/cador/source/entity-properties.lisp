@@ -41,14 +41,17 @@ ENTITY, DATA (the groups of the entity), NAME, and in PUT VALUE, are bound."
 
 (defun %entity-classes (entity)
   "What the CLASSES of a property name: the kind of ENTITY, :GRAPHICAL, and for the kinds
-with several ObjectNames, :MINSERT, :POLYLINE-2D, :POLYLINE-3D or the ObjectName."
+with several ObjectNames, :MINSERT, :POLYLINE-2D, :POLYLINE-3D, :POLYGON-MESH, :POLYFACE-MESH or the
+ObjectName."
   (let* ((kind (entity-handle-kind entity)) (classes (list kind)))
     (unless (member kind *not-graphical-kinds*) (push :graphical classes))
     (case kind
       (:insert (when (%minsert-p entity) (push :minsert classes)))
       (:polyline (let ((flags (or (%entity-group-value entity 70) 0)))
                    (cond ((logtest 8 flags) (push :polyline-3d classes))
-                         ((not (logtest 80 flags)) (push :polyline-2d classes)))))
+                         ((logtest 16 flags) (push :polygon-mesh classes))
+                         ((logtest 64 flags) (push :polyface-mesh classes))
+                         (t (push :polyline-2d classes)))))
       ((:dimension :arc_dimension)
        (push (%dimension-class (entity-handle-data entity)) classes)))
     classes))
@@ -582,8 +585,10 @@ turn."
   :get (%polyline-type data t) :put (%put-polyline-type data value name t))
 
 (defun %own-vertices (host entity)
-  "The vertices of a POLYLINE its points are given by: not those a fit added."
-  (remove-if (lambda (vertex) (logtest 9 (or (%entity-group-value vertex 70) 0)))
+  "The vertices of a POLYLINE its points are given by: not those a fit added, nor the faces of
+a mesh."
+  (remove-if (lambda (vertex) (let ((flags (or (%entity-group-value vertex 70) 0)))
+                                (or (logtest 9 flags) (= 128 (logand 192 flags)))))
              (%polyline-vertices host entity)))
 
 (defun %put-vertices (host entity points)
@@ -604,7 +609,10 @@ turn."
                   drawing (remove-if (lambda (pair) (member (car pair) '(-1 5))) (copy-tree data))
                   :block (entity-handle-block entity))))
           (dolist (point (nthcdr (length vertices) points))
-            (add (%put-group (entity-handle-data (first vertices)) 10 point)))
+            ;; without the widths and the bulge of the vertex it is made of
+            (add (loop for (code . value)
+                         in (%put-group (entity-handle-data (first vertices)) 10 point)
+                       collect (cons code (if (member code '(40 41 42)) 0.0d0 value)))))
           (when end
             (setf (entity-handle-deleted-p end) t)
             (add (entity-handle-data end))))))

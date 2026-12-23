@@ -280,6 +280,8 @@
    (:file "cador/source/entity-methods")
    (:file "cador/source/entity-properties")
    (:file "cador/source/dimension-properties")
+   (:file "cador/source/entity-part-methods")
+   (:file "cador/source/record-properties")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))
   :in-order-to ((asdf:test-op

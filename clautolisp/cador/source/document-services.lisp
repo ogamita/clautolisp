@@ -379,6 +379,7 @@ always here."
                         (declare (ignore host))
                         (%com-integer-argument (first args) "Regen")
                         nil))
+        (cons "CopyObjects" '%document-copy-objects)
         (cons "PurgeAll" (lambda (host args) (declare (ignore args)) (%document-purge-all host)))
         (cons "SendCommand" (lambda (host args) (declare (ignore host)) (%document-send-command args)))
         (cons "PostCommand" (lambda (host args) (declare (ignore host)) (%document-send-command args))))
@@ -389,7 +390,8 @@ always here."
                          ((%document-object-p object) *document-methods*)
                          ((%database-object-p object)
                           (remove-if-not (lambda (entry)
-                                           (member (car entry) '("HandleToObject" "ObjectIdToObject")
+                                           (member (car entry) '("HandleToObject" "ObjectIdToObject"
+                                                     "CopyObjects")
                                                    :test #'string-equal))
                                          *document-methods*)))
               :test #'string-equal)))
@@ -406,7 +408,7 @@ always here."
 
 (defparameter *database-properties*
   '("Blocks" "Layers" "Linetypes" "TextStyles" "DimStyles" "Views" "Layouts"
-    "Dictionaries" "Groups" "RegisteredApplications" "UserCoordinateSystems" "Viewports"
+    "Dictionaries" "Groups" "Materials" "RegisteredApplications" "UserCoordinateSystems" "Viewports"
     "SummaryInfo" "ModelSpace" "PaperSpace" "Limits" "ElevationModelSpace" "ElevationPaperSpace")
   "The properties a Database has, its Document's.")
 

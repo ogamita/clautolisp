@@ -1646,7 +1646,25 @@ provides that surface through the host backend:
   its style. The dimension is drawn again: the text, its place, the colours, the arrowheads and
   the lines that are left out follow. In ~TextOverride~, ~<>~ stands for the measure. A leader
   has the same properties for its line, its arrowhead and its gap.
-- Not there: ~Type~ of a polyline does not fit it to a curve, and a hatch does not become a
+- *Parts of an entity.* ~(vla-get-coordinate obj 1)~ and ~(vla-put-coordinate obj 1 point)~ are one
+  vertex of a polyline, a solid, a face, a leader or a mesh. Polylines have ~GetWidth~,
+  ~SetWidth~, ~GetBulge~ and ~SetBulge~; a lightweight one ~AddVertex~, the others ~AppendVertex~.
+  ~(vla-getwidth obj 0 'start 'end)~ sets the two symbols. A spline has ~GetControlPoint~,
+  ~SetControlPoint~, ~GetFitPoint~, ~SetFitPoint~, ~AddFitPoint~, ~DeleteFitPoint~, ~GetWeight~,
+  ~SetWeight~ (an error on BricsCAD), ~PurgeFitData~ and ~Reverse~; a hatch ~SetPattern~ and
+  ~InsertLoopAt~; a reference ~GetConstantAttributes~. AutoCAD's ~GetInvisibleEdge~ is true for an
+  edge that shows.
+- *Meshes, tolerances and copies.* ~Add3DMesh~, ~AddPolyfaceMesh~ and ~AddTolerance~ make these
+  entities. ~(vla-copyobjects doc objects block)~ copies an array of objects to a block, or beside
+  the originals without ~block~.
+- *Materials.* ~vla-get-materials~ has ~Add~, ~Item~ and ~Count~; ~ActiveMaterial~ is ~CMATERIAL~, the
+  material of the new entities made through ActiveX.
+- *Layers, linetypes, blocks and layouts.* A layer has ~Description~, ~Lineweight~, ~Material~,
+  ~Used~ and ~ViewportDefault~; a linetype ~Description~; a block ~Origin~, ~Units~, ~BlockScaling~,
+  ~Explodable~ and ~Comments~; a layout its plot settings (~CanonicalMediaName~, ~PlotRotation~,
+  ~CenterPlot~, ~StyleSheet~...), which are kept but do not plot.
+- Not there: solids, regions, tables, multileaders, multilines, jogged radial dimensions,
+  plot configurations and menus. ~Type~ of a polyline does not fit it to a curve, and a hatch does not become a
   gradient (~HatchObjectType~): an error. ~SplineFrame~, ~SplineMethod~, ~KnotParameterization~
   and ~EntityType~ exist on AutoCAD only. The names of units and linetypes are the English ones.
 - ~(vlax-import-type-library :tlb-filename "acax24enu.tlb" :methods-prefix "axm-"

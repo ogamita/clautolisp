@@ -564,16 +564,21 @@ filled one."
 
 ;;; Text style and linetypes: the handle of a record.
 
+(defun %dimension-text-style (host data)
+  (let ((style (%dimension-value host data "DIMTXSTY")))
+    (%al-string (cond ((%record-name-of-handle host :style style))
+                      ((equal style "0") "")
+                      (t (or (%com-string style) "Standard"))))))
+
+(defun %put-dimension-text-style (host data value name)
+  (let ((record (cador-find-table-record host :style (%string-value value name))))
+    (cond (record (%put-dimension-variables host data "DIMTXSTY" (symbol-table-record-id record)))
+          ((%bricscad-p) (%put-dimension-variables host data "DIMTXSTY" "0"))
+          (t (%refuse-value name value)))))
+
 (define-dimension-property "TextStyle" () :again t
-  :get (let ((style (%dimension-value host data "DIMTXSTY")))
-         (%al-string (cond ((%record-name-of-handle host :style style))
-                           ((equal style "0") "")
-                           (t (or (%com-string style) "Standard")))))
-  :put (let ((record (cador-find-table-record host :style (%string-value value name))))
-         (cond (record (%put-dimension-variables host data "DIMTXSTY"
-                                                 (symbol-table-record-id record)))
-               ((%bricscad-p) (%put-dimension-variables host data "DIMTXSTY" "0"))
-               (t (%refuse-value name value)))))
+  :get (%dimension-text-style host data)
+  :put (%put-dimension-text-style host data value name))
 
 (macrolet
     ((linetypes (&rest rows)
