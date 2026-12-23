@@ -41,11 +41,15 @@
 ;;;; -- the :array action adds floor((V - B) / S) copies of the selected members, each at
 ;;;;    k * S along the parameter's unit direction (k = 1..count); the copies are new
 ;;;;    members in the representation, not transforms of the base indices.
+;;;;   parameter (:name N :type :lookup :value KEY
+;;;;              :table ((KEY (other-param . value) ...) ...))
+;;;; -- the lookup table drives the OTHER parameters: the lookup value selects a row, and
+;;;;    the row's (param . value) entries become their property values (unless explicitly
+;;;;    supplied). Resolved before the actions run, so every action sees them.
 ;;;;
-;;;; Deferred (see the issue): the remaining parameter types (point / polar / lookup /
-;;;; alignment) and actions (stretch / lookup), lookup tables, grips that edit parameter
-;;;; values, the DWG AcDbEvalGraph read/write, and the GUI authoring surface (BPARAMETER /
-;;;; BACTION in the block editor).
+;;;; Deferred (see the issue): the remaining parameter types (point / polar / alignment)
+;;;; and the stretch action, grips that edit parameter values, the DWG AcDbEvalGraph
+;;;; read/write, and the GUI authoring surface (BPARAMETER / BACTION in the block editor).
 ;;;; Authoring here is the programmatic model API below, exercised by tests; the
 ;;;; user-facing authoring is the (deferred) editor.
 
@@ -236,6 +240,33 @@ alist, so the representation records the values it was instantiated with."
                   p)))
           parameters))
 
+(defun %dynamic-lookup-value (parameter property-values)
+  "The current value of a :lookup PARAMETER for PROPERTY-VALUES: the matching property
+value, else the parameter's :value."
+  (let* ((name (getf parameter :name))
+         (cell (assoc name property-values :test #'string-equal)))
+    (or (and cell (cdr cell)) (getf parameter :value))))
+
+(defun %apply-lookup-tables (parameters property-values)
+  "Augment PROPERTY-VALUES from the :lookup parameters' tables. A :lookup parameter carries
+a :table, an alist (KEY (name . value) ...): its current value selects the row whose KEY
+matches (string-equal for string keys, eql otherwise), and the row's (name . value) entries
+are added for the OTHER parameters, unless an explicit property value for that name was
+already supplied. Returns the augmented alist (the lookup drives the other parameters)."
+  (let ((pv property-values))
+    (dolist (p parameters pv)
+      (when (eq (getf p :type) :lookup)
+        (let* ((val (%dynamic-lookup-value p property-values))
+               (row (and val (assoc val (getf p :table)
+                                    :test (lambda (a b)
+                                            (if (and (stringp a) (stringp b))
+                                                (string-equal a b)
+                                                (eql a b)))))))
+          (when row
+            (dolist (pair (rest row))
+              (unless (assoc (car pair) pv :test #'string-equal)
+                (setf pv (acons (car pair) (cdr pair) pv))))))))))
+
 (defun %dynamic-array-extra-members (actions parameters property-values members)
   "The extra member data the :array actions add to the representation: each selected member
 copied at k * spacing along the driving parameter's (unit) direction, for k = 1 .. count,
@@ -277,6 +308,10 @@ block name. Returns NIL when NAME is not a dynamic block."
     (when descriptor
       (let* ((parameters (getf descriptor :parameters))
              (actions (getf descriptor :actions))
+             ;; A :lookup parameter's value selects a table row that drives the other
+             ;; parameters, so resolve the lookup tables first and let every action below
+             ;; see the augmented property values.
+             (property-values (%apply-lookup-tables parameters property-values))
              (members (coerce (%block-member-snapshot host name) 'vector))
              (anon (%allocate-anonymous-block-name host)))
         (dolist (action actions)

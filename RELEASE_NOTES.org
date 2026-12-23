@@ -325,6 +325,11 @@ refactors with no user-visible effect do not require an entry.
   aligned / rotated, ordinate and radius / diameter families; arc-length and jogged remain
   deferred (deferred-cadgui-dimension-associativity). Part of Phase 3 (2D parity) of the
   cadgui release-3.0 epic.
+- *Dynamic blocks: lookup parameter and lookup table* (2.5.238). The dynamic-block model
+  gains a lookup parameter whose value selects a table row that drives the other
+  parameters, so picking a lookup value chooses a configuration (resolved before the
+  actions run). Model-level (the authoring surface is the deferred block editor); part of
+  Phase 3 (2D parity) of the cadgui release-3.0 epic.
 - *Dynamic blocks: array action* (2.5.237). The dynamic-block model gains an array action:
   instantiating the block adds floor((value - base) / spacing) copies of the action's
   selected members along the driving linear parameter's direction. Model-level (the

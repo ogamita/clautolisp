@@ -3396,6 +3396,32 @@ xref tests to attach."
       (is (= 4 (length members)))
       (is (every (lambda (a b) (< (abs (- a b)) 1d-6)) xs '(0.0d0 5.0d0 10.0d0 15.0d0))))))
 
+(test command-dynamic-block-lookup-table-drives-another-parameter
+  ;; A lookup parameter whose value selects a table row that drives another parameter: the
+  ;; lookup pre-sets "D", which a move action then applies -- so picking the lookup value
+  ;; chooses a configuration.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "DYNL"))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "1,0" ""))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYNL"
+     :parameters (list (list :name "D" :type :linear :base 0.0d0 :value 0.0d0
+                             :direction '(1.0d0 0.0d0))
+                       (list :name "Size" :type :lookup :value "Small"
+                             :table '(("Small" ("D" . 2.0d0)) ("Large" ("D" . 8.0d0)))))
+     :actions (list (list :type :move :parameter "D" :selection '(0))))
+    ;; Size Large -> the table sets D = 8 -> the member is moved 8 along X
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYNL" '(("Size" . "Large"))))
+           (line (first (clautolisp.cador::%block-member-entities mock rep)))
+           (p1 (clautolisp.cador::%entity-group-value line 10)))
+      (is (< (abs (- (first p1) 8.0d0)) 1d-6)))
+    ;; Size Small -> D = 2
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYNL" '(("Size" . "Small"))))
+           (line (first (clautolisp.cador::%block-member-entities mock rep)))
+           (p1 (clautolisp.cador::%entity-group-value line 10)))
+      (is (< (abs (- (first p1) 2.0d0)) 1d-6)))))
+
 (test command-dynamic-block-vlax-reports-truth
   ;; IsDynamicBlock is true for a dynamic block (base or representation) and false for a
   ;; plain block; EffectiveName of a *U representation is its dynamic parent.
