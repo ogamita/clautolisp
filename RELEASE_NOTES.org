@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.75 / alfe 2.6.75 /
-read-autolisp 2.6.75). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.76 / alfe 2.6.76 /
+read-autolisp 2.6.76). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -639,6 +639,12 @@ end. Under every dialect, as both products do: ~subst~ no longer replaces inside
 2.6.75: ~(boundp nil)~ and ~(boundp 1)~ are nil, and ~(atoms-family 2)~ gives strings, as on both
 products; ~getvar~, ~vl-symbol-value~ and ~startapp~ of nil, and the value of ~vl-bt~, follow the
 dialect. The frames of ~vl-catch-all-error-stack~ hold AutoLISP symbols and strings.
+2.6.76: ~(inters p1 p2 p3 p4 nil)~ takes the lines beyond their points (the nil was not
+seen). As on both products, these are errors: ~vlax-curve-…~ on an entity that is no curve;
+a layer the drawing lacks, or a colour above 256, given to ActiveX or to ~setvar~ of CLAYER
+and CECOLOR; ~read-line~, ~read-char~, ~cvunit~ and ~menucmd~ of nil; ~(setq)~; ~(/ 0.0 0.0)~.
+~(ssget "BOGUS")~, ~trans~ to a space that does not exist, ~osnap~ with an unknown mode and
+~(expt 0 -1)~ answer as the dialect's product does.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

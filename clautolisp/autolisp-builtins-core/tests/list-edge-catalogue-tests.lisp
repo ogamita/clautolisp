@@ -26,6 +26,9 @@
     (is (equal '(1) (%edge-run dialect "(append '(1) nil)")) "~S nil" dialect)
     (is (null (%edge-run dialect "(append)")) "~S none" dialect)))
 
+(defvar *edge-runner* '%edge-run
+  "What %EDGE-ROWS runs a source with: called with the dialect and the source.")
+
 (defun %edge-rows (rows)
   "Each of ROWS is (SOURCE OTHERS AUTOCAD BRICSCAD): the value of SOURCE under
 strict, AutoCAD 2022, BricsCAD V25 / V27; :ERROR for an error, T for the
@@ -34,7 +37,7 @@ symbol T."
         do (loop for dialect in +list-edge-dialects+
                  for value in (list (first expected) (second expected)
                                     (third expected) (third expected))
-                 for result = (%edge-run dialect source)
+                 for result = (funcall *edge-runner* dialect source)
                  do (if (eq value :error)
                         (is (and (consp result) (eq :error (first result)))
                             "~S ~A: ~S instead of an error" dialect source result)

@@ -4088,13 +4088,17 @@ Value as its TextString; both are read through the façade as well."
   (is (< (abs (- 1.5d0 (%curve +curve-pline+ "(vlax-curve-getparamatpoint e '(3.0 2.0 0.0))"))) 1d-9))
   (is (%pt~ (%curve +curve-pline+ "(vlax-curve-getclosestpointto e '(5.0 2.0 0.0))") '(3 2 0))))
 
-(test vlax-curve-accepts-vla-object-and-nils-unsupported
+(test vlax-curve-accepts-vla-object-and-refuses-no-curve
   ;; The curve arg may be a vla-object, not just an ename.
   (is (%pt~ (%curve +curve-line+ "(vlax-curve-getstartpoint (vlax-ename->vla-object e))") '(0 0 0)))
-  ;; A non-curve entity yields nil (documented failure return).
-  (is (null (%vla (concatenate 'string
-                   "(vl-load-com)(setq tp (entmakex '((0 . \"POINT\")(10 1.0 2.0 0.0))))"
-                   "(vlax-curve-getstartpoint tp)")))))
+  ;; An entity that is no curve is an error on both products (error catalogue,
+  ;; case 384), not nil.
+  (is (eq :error
+          (handler-case
+              (%vla (concatenate 'string
+                     "(vl-load-com)(setq tp (entmakex '((0 . \"POINT\")(10 1.0 2.0 0.0))))"
+                     "(vlax-curve-getstartpoint tp)"))
+            (clautolisp.autolisp-runtime:autolisp-runtime-error () :error)))))
 
 ;;; --- curve geometry: arcs, bulges, boundaries ----------------------
 ;;; cador-curve-length-and-sampling.issue: SCHMS read an ARC's length as
@@ -8267,7 +8271,7 @@ the low half."
   ;; (ACET-STR-FORMAT is real since 2.6.19 -- measured in GUI AutoCAD)
   (dolist (probe '(("ACET-LIST-SPLIT" "x" 42)
                    ("DOS_STRTRIM" "  hi  ")
-                   ("OSNAP" "1.0,2.0" "_END")
+                   ("NENTSEL" "1.0,2.0" "_END")
                    ("GRARC")))
     (let* ((name (first probe))
            (args (rest probe))

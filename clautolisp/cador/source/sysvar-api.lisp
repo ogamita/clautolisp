@@ -554,6 +554,19 @@ variable the dialect's product version predates (LISPSYS) is unknown."
           ((sysvar-cell-read-only-p cell) :read-only)
           (t :read-write))))
 
+(defun %check-current-property-sysvar (host name value)
+  "An error when both products refuse the string VALUE for the current-property
+variable NAME: a CLAYER the drawing lacks, a CECOLOR number outside 0-256
+(catalogue cases 341 and 343). ERRNO 22 on AutoCAD, unchanged on BricsCAD."
+  (when (and (stringp value)
+             (or (and (string-equal name "CLAYER")
+                      (not (cador-find-table-record host :layer value)))
+                 (and (string-equal name "CECOLOR")
+                      (let ((number (ignore-errors (parse-integer value))))
+                        (and number (not (<= 0 number 256)))))))
+    (%setvar-refuse (if (eq (ignore-errors (%current-product)) :bricscad) 0 22)
+                    name value)))
+
 (defmethod host-setvar ((host cador) name value)
   (let* ((string (ensure-sysvar-name name 'setvar))
          (cell (cador-sysvar host string)))
@@ -589,6 +602,7 @@ variable the dialect's product version predates (LISPSYS) is unknown."
                (clautolisp.autolisp-runtime:evaluation-context-current-document
                 (clautolisp.autolisp-runtime:current-evaluation-context)))
               (rendered-name (clautolisp.autolisp-runtime:make-autolisp-string string)))
+         (%check-current-property-sysvar host string coerced)
          (clautolisp.autolisp-runtime:signal-document-event
           document :sysvar :vlr-sysvarwillchange (list rendered-name))
          ;; SNAPANG ... and the VPORT *Active record (viewports.lisp)

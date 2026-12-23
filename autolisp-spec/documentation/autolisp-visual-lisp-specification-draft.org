@@ -1048,6 +1048,9 @@ Stable across vendors.
 *** Notes
 `set` differs by evaluating the symbol designator. AutoLISP is *Lisp-1*: ~setq~ and ~defun~ share the same per-symbol binding cell; the most recent write wins (chapter 7).
 
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: ~(setq)~ is an error.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -4699,6 +4702,9 @@ None.
 A NaN base or power gives the NaN; a negative base to a non-integer power -- (expt -8.0 (/ 1.0 3)) -- is the NaN on BricsCAD and an error on AutoCAD 2022 (catalogue case 14), and clautolisp follows the dialect's product. Measured: BricsCAD V25.2.05 fr_FR and V27.1.07 en_US, identical (2026-12-13, deferred-error-catalogue-strings-numbers). clautolisp: since 2.4.82.
 
 A result beyond the double range is the IEEE infinity, printed =inf.0= / =-inf.0=, not an error: =(expt 10.0 400)= is =inf.0=, =(expt -10.0 401)= =-inf.0=, and =(expt 0 -1)= =inf.0=. A negative base to a non-integer power is an error on AutoCAD 2022 (BricsCAD answers a NaN); clautolisp signals "EXPT result is undefined for -8.0^0.333333333333333.". Measured: AutoCAD 2022, BricsCAD V25 / V26 (error-processing catalogue, 2026-11-03) and BricsCAD V27 fr_FR (2026-12-13). clautolisp: since 2.4.71 (deferred-error-catalogue-strings-numbers, lot B); a NaN (inf - inf, 0 * inf) is still an error.
+
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: zero to a negative power, ~(expt 0 -1)~, is an error on AutoCAD and ~inf.0~ on BricsCAD.
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -8936,6 +8942,9 @@ Returns a character code according to the host's character model.
   `write-char` § /Notes/ for the full picture and the portability
   consequence.
 
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: an explicit ~nil~ for ~file-desc~ is an error, not the keyboard.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - AutoCAD 2022, BricsCAD V25 and V26: byte-level behaviour verified by
@@ -8966,6 +8975,9 @@ Reads one line of input. ~file-desc~ is *optional*: when supplied, the line is r
 
 *** Return Values
 Returns the line without the end-of-line marker, or `nil` at end of file.
+
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: an explicit ~nil~ for ~file-desc~ is an error, not the keyboard.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -11353,6 +11365,9 @@ Measured on BricsCAD V25.2 fr_FR and V27.1.07 en_US Windows (tt-probe, 2026-12-1
 *** clautolisp
 Since 2.4.105 clautolisp transforms through frames: 1 is UCSORG / UCSXDIR / UCSYDIR, 2 the view's TARGET and VIEWDIR (read as WCS, X and Y the arbitrary axes of VIEWDIR turned by -VIEWTWIST -- not measured off the plan view), 3 the identity, an entity name its 210, an extrusion vector its own arbitrary-axis ECS (a zero vector the WCS). Before, every space was the identity. The UCS changes with the VL-UCS-* functions; clautolisp's UCS command is still a no-op (deferred-ucs-command).
 
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: for an integer that names no coordinate system, AutoCAD returns the point and BricsCAD ~nil~: ~(trans '(0 0 0) 0 99)~.
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V25 / V27: measured (see Compatibility).
@@ -11825,6 +11840,9 @@ Updates the menu state, evaluates DIESEL, or displays an image-tile menu.
 - Display an image-tile menu: `(menucmd "I=moreicons")` then `(menucmd "I=*")`.
 - Check, then disable a pulldown item: `(setq s (menucmd "P11.3=?"))` and `(if (= s "") (menucmd "P11.3=~"))`.
 - Evaluate DIESEL: ~(menucmd "M=$(edtime,$(getvar,date),DDDD\",\" D MONTH YYYY)")~.
+
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: ~(menucmd nil)~ is an error, and =(menucmd "Gbogus.ID_Nope=~")=, on a group that is not loaded, is ~nil~.
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -12406,6 +12424,9 @@ None.
 - `(cvunit 1.0 "acre" "sq yard")` returns `4840.0`.
 - `(cvunit '(1.0 2.5) "ft" "in")` returns `(12.0 30.0)`.
 
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: ~(cvunit nil "inch" "cm")~ is an error.
+
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible.
@@ -12642,6 +12663,9 @@ Draws transient (non-persistent) graphics in the viewport.
 
 *** Examples
 Not documented on the vendor page.
+
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: ~(grdraw nil nil 1)~ is an error.
 
 *** Availability
 - AutoCAD 2026: documented.
@@ -67447,6 +67471,9 @@ Autodesk explicitly documents selection methods including at least:
 
 The selection-method sublanguage should later be given its own dedicated specification subsection.
 
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: for a string that is no selection method, ~(ssget "BOGUS")~, AutoCAD signals an error with ~ERRNO~ 98 and BricsCAD returns ~nil~.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -68926,6 +68953,9 @@ Autodesk explicitly uses `inters` as an example in error-handling documentation 
 *** Compatibility
 This function is useful as a test vehicle for argument evaluation and error-reporting semantics.
 
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: the point of four 2D points is a 2D point, ~(inters '(0 0) '(1 0) '(2 1) '(2 2) nil)~ is ~(2.0 0.0)~.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -68972,7 +69002,10 @@ None specified.
 probe-triage2, 2026-10-04: BricsCAD V25 returns the same point for ~(osnap pt "_qui,_end")~ as for ~(osnap pt "_end")~ (Windows job 16923993442) -- it accepts the QUIck modifier. AutoCAD 2022's headless console returns ~nil~ for both (no view), so it cannot confirm the documented 2016 change ("qui" no longer valid: ~nil~).
 
 *** clautolisp
-~osnap~ is a headless stub returning ~nil~ for every mode.
+~osnap~ checks its arguments and finds no point, having no view.
+
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: ~(osnap nil "_end")~ is an error; for a mode string with no known mode, AutoCAD returns ~nil~ and BricsCAD the point itself, ~(osnap '(0 0) "_bogus")~ being ~(0.0 0.0 0.0)~.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -73967,6 +74000,9 @@ Returns the parameter of the endpoint of the curve.
 *** Side Effects
 None.
 
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: an entity that is no curve (a TEXT) is an error, here as for ~vlax-curve-getArea~, ~vlax-curve-isClosed~ and ~vlax-curve-getStartPoint~. An erased curve is an error on AutoCAD; BricsCAD still answers from its data.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
 - BricsCAD V26: presumed compatible (no contradicting page found).
@@ -74039,6 +74075,9 @@ Returns the first derivative in WCS of a curve at the specified location.
 
 *** Side Effects
 None.
+
+*** Measured: arguments out of the ordinary
+Measured on AutoCAD 2022, BricsCAD V25 (Windows) and V26 (macOS), 2026-11-03: on a LINE the vector is the end less the start for any parameter, those beyond its ends included.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).

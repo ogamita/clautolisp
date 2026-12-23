@@ -112,3 +112,20 @@ probe-catalogue-gaps-3.lsp, -4.lsp and probe-block-definition-errors.lsp. Done: 
 names of table records and blocks, the type of a group's value, the block
 definition lost by a refusal or a second BLOCK, ENDBLK's ERRNO 46, (entmake).
 Left: AutoCAD opens a BLOCK without a 2, and its ENDBLK is nil, ERRNO 43.
+
+* Progress 2026-12-23 (clautolisp 2.6.76): the whole catalogue run again
+
+The 546 cases, run again under autocad-2022 and bricscad-v25, compared with the
+vendor logs of results/raw. The curve rows 354-372 already agreed. Done now:
+276, 279, 280, 312, 303 (nil; ERRNO 25 on AutoCAD, -1 on BricsCAD), 376, 378,
+380 (AutoCAD), 382-384, 431, 432, 438, 341, 343, and from other tickets 4, 12,
+13, 72, 230, 273 (INTERS never saw its fifth argument), 447, 448, 496, 497, 499.
+
+Left, waiting for probes/sunset/probe-catalogue-gaps-7.lsp and -8.lsp:
+- 380 on BricsCAD, which answers from the data of the erased entity; 408;
+- 113, vl-string-translate when the second string is shorter; 501, alloc;
+- *ENTMOD of a list with only some groups* removes all the others in cador,
+  the type included; what the products keep is not measured;
+- 396, -LAYER Set of a layer that is not there makes it in cador (the vendors'
+  case 431, after it, still finds no such layer);
+- AutoCAD opens a BLOCK without a 2, and its ENDBLK is nil, ERRNO 43.

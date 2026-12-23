@@ -335,10 +335,20 @@ covers both."
        "~A expects a name string argument, got ~S."
        operator-name args)))
 
+(defun %require-record-name (name operation)
+  "NAME, or an error when no symbol-table record can have it: both products'
+Add method refuses an empty one (catalogue case 438)."
+  (when (%refused-record-name-p name)
+    (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+     :invalid-com-argument
+     "~A: ~S is not a valid name." operation name))
+  name)
+
 (defun %blocks-add (host args)
   "Blocks.Add(Origin, Name): register a block-definition record and
 return its (live, initially empty) AutoCAD.Block object."
-  (let ((name (%require-com-string-argument args "Blocks.Add")))
+  (let ((name (%require-record-name
+               (%require-com-string-argument args "Blocks.Add") "Blocks.Add")))
     (unless (cador-find-table-record host :block-record name)
       (cador-add-table-record
        host (make-symbol-table-record
@@ -349,7 +359,8 @@ return its (live, initially empty) AutoCAD.Block object."
 (defun %layers-add (host args)
   "Layers.Add(Name): register a layer record and return its
 AutoCAD.Layer object."
-  (let ((name (%require-com-string-argument args "Layers.Add")))
+  (let ((name (%require-record-name
+               (%require-com-string-argument args "Layers.Add") "Layers.Add")))
     (unless (cador-find-table-record host :layer name)
       (cador-add-table-record
        host (make-symbol-table-record
@@ -1252,6 +1263,16 @@ bridged, (values NIL NIL) otherwise."
                                    (or value '(0.0d0 0.0d0 0.0d0))))))
                 t))))))))
 
+(defun %check-common-property (host group name value)
+  "An error when both products refuse VALUE for the entity property NAME of
+group code GROUP: a Layer the drawing lacks, a Color outside 0-256 (catalogue
+cases 431 and 432)."
+  (when (or (and (eql group 8) (not (cador-find-table-record host :layer value)))
+            (and (eql group 62) (not (<= 0 value 256))))
+    (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+     :invalid-com-property-value
+     "Property ~A does not take ~S." name value)))
+
 (defun %entity-com-property-put (host object name value)
   "Write entity-backed COM property NAME. Returns (values VALUE T) when
 bridged, (values NIL NIL) when unknown; a read-only property signals
@@ -1285,6 +1306,7 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
                       (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
                        :invalid-com-property-value
                        "Property ~A expects a string, got ~S." name value))
+                    (%check-common-property host group name string)
                     (%entity-set-group entity group string)))
                  (:real
                   (unless (realp value)
@@ -1297,6 +1319,7 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
                     (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
                      :invalid-com-property-value
                      "Property ~A expects an integer, got ~S." name value))
+                  (%check-common-property host group name value)
                   (%entity-set-group entity group value))
                  (:point
                   (%entity-set-group entity group
