@@ -2533,6 +2533,171 @@ RECORD."
                 (setf (symbol-table-record-data record)
                       (append data (list (cons code (cdr pair))))))))))))
 
+;;; --- ENTMOD of some of an entity's groups ---------------------------------
+;;;
+;;; Measured 2026-12-23 on AutoCAD 2022, BricsCAD V25.2 and V27.1
+;;; (probe-catalogue-gaps-7.lsp, -8.lsp and -9.lsp):
+;;;   - a group the list lacks keeps its value, in a list ENTGET gave as in one of
+;;;     two groups; the last of two equal codes counts; an unknown layer is made;
+;;;   - AutoCAD takes the entity's own groups without a subclass marker, BricsCAD
+;;;     only those after it: without one, only the groups of AcDbEntity count;
+;;;   - AutoCAD changes nothing of an LWPOLYLINE without the marker AcDbPolyline
+;;;     (ENTMOD still returns the list; a 70 then adds two vertices at (0 0) each
+;;;     time, which is not reproduced), and refuses one without AcDbEntity, 1170;
+;;;   - refused, changing nothing: another type (ERRNO 24), an unknown linetype
+;;;     (26), a layer name that is not valid (25, -1 on BricsCAD), and, on AutoCAD, a
+;;;     40 for a LINE (30).
+;;; Not reproduced: after the marker, BricsCAD takes the groups the list lacks as
+;;; their defaults (a LINE's 11 becomes (0 0 0)); here they keep their values.
+
+(defparameter +entity-common-groups+ '(6 8 48 60 62 67 284 347 370 390 410 420 430 440)
+  "The groups of the AcDbEntity section, which every entity takes.")
+
+(defun %last-group (code pure)
+  (cdr (find-if (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) code)))
+                pure :from-end t)))
+
+(defun %has-group-p (code pure)
+  (find-if (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) code))) pure))
+
+(defun %class-marked-p (pure)
+  "Whether PURE has a subclass marker other than AcDbEntity's."
+  (find-if (lambda (pair)
+             (and (consp pair) (group-code-equal-p (car pair) 100)
+                  (not (equalp (cdr pair) "AcDbEntity"))))
+           pure))
+
+(defun %entmod-refusal (host entity pure)
+  "The ERRNO with which ENTMOD refuses PURE for ENTITY, or NIL (see above)."
+  (let ((bricscad (eq (%current-product) :bricscad))
+        (autocad (eq (%current-product) :autocad))
+        (old-type (and entity (%data-type-string (entity-handle-data entity))))
+        (type (%data-type-string pure))
+        (layer (%last-group 8 pure))
+        (linetype (%last-group 6 pure)))
+    (cond
+      ((and (stringp layer)
+            (or (string= layer "") (find-if (lambda (c) (find c "<>/\\\":;?*|,=`")) layer)))
+       (if bricscad -1 25))
+      ((null old-type) nil)
+      ((and type (not (string-equal type old-type))) 24)
+      ((and (stringp linetype) (clautolisp.drawing:graphical-entity-p entity)
+            (not (member linetype '("ByLayer" "ByBlock" "Continuous") :test #'string-equal))
+            (not (cador-find-table-record host :ltype linetype)))
+       26)
+      ((and autocad (string-equal old-type "LINE") (%has-group-p 40 pure)) 30)
+      ((and autocad (string-equal old-type "LWPOLYLINE")
+            (%marked-p pure "AcDbPolyline") (not (%marked-p pure "AcDbEntity")))
+       1170))))
+
+(defun %with-vertex-count (data)
+  "DATA with, for an LWPOLYLINE, the 90 its vertices make and a 70: BricsCAD counts
+them itself, whatever the 90 given (probe-catalogue-gaps-9.lsp)."
+  (if (not (equalp (%data-type-string data) "LWPOLYLINE"))
+      data
+      (let ((count (cons 90 (count-if (lambda (pair) (group-code-equal-p (car pair) 10)) data)))
+            (at (position-if (lambda (pair)
+                               (and (group-code-equal-p (car pair) 100)
+                                    (equalp (cdr pair) "AcDbPolyline")))
+                             data)))
+        (cond
+          ((%has-group-p 90 data)
+           (setf data (substitute-if count (lambda (pair) (group-code-equal-p (car pair) 90))
+                                     data)))
+          (at (setf data (append (subseq data 0 (1+ at)) (list count) (subseq data (1+ at))))))
+        (if (%has-group-p 70 data)
+            data
+            (let ((at (position-if (lambda (pair) (group-code-equal-p (car pair) 90)) data)))
+              (if at
+                  (append (subseq data 0 (1+ at)) (list (cons 70 0)) (subseq data (1+ at)))
+                  data))))))
+
+(defun %entmod-merged-groups (entity pure)
+  "All the ordinary groups of ENTITY once ENTMOD gave it PURE, followed by PURE's
+XData cell if any (see above)."
+  (let* ((product (%current-product))
+         (old (remove-if (lambda (pair)
+                           (and (consp pair)
+                                (member (car pair) '(-1 5 -3) :test #'group-code-equal-p)))
+                         (entity-handle-data entity)))
+         (xdata (remove-if-not (lambda (pair)
+                                 (and (consp pair) (group-code-equal-p (car pair) -3)))
+                               pure))
+         (new (remove-if (lambda (pair)
+                           (and (consp pair)
+                                (member (car pair) '(-1 5 -3) :test #'group-code-equal-p)))
+                         pure))
+         (marked (%class-marked-p new)))
+    (labels ((common-p (pair)
+               (member (car pair) +entity-common-groups+ :test #'group-code-equal-p))
+             (ignored-p (pair) (member (car pair) '(100 330) :test #'group-code-equal-p))
+             (occurrences (code groups)
+               (count-if (lambda (pair)
+                           (and (consp pair) (group-code-equal-p (car pair) code)))
+                         groups))
+             (repeated-p (groups)
+               (find-if (lambda (pair)
+                          (or (group-code-equal-p (car pair) 102)
+                              (and (not (ignored-p pair)) (not (common-p pair))
+                                   (< 1 (occurrences (car pair) groups)))))
+                        groups))
+             (after-the-layer (groups added)
+               (let ((at (position-if (lambda (pair) (group-code-equal-p (car pair) 8)) groups)))
+                 (if at
+                     (append (subseq groups 0 (1+ at)) added (subseq groups (1+ at)))
+                     (append groups added))))
+             (substituted (wanted-p)
+               ;; OLD with the values of the groups of NEW that WANTED-P takes
+               (let* ((given (remove-if-not wanted-p new))
+                      (kept (mapcar (lambda (pair)
+                                      (if (%has-group-p (car pair) given)
+                                          (cons (car pair) (%last-group (car pair) given))
+                                          pair))
+                                    old))
+                      (added (remove-duplicates
+                              (remove-if (lambda (pair) (%has-group-p (car pair) old)) given)
+                              :key #'car :test #'group-code-equal-p)))
+                 (append (after-the-layer kept (remove-if-not #'common-p added))
+                         (remove-if #'common-p added)))))
+      (append
+       ;; A colour BYLAYER is no 62.
+       (remove-if
+        (lambda (pair)
+          (and (clautolisp.drawing:graphical-entity-p entity)
+               (group-code-equal-p (car pair) 62) (eql 256 (cdr pair))))
+        (cond
+         ((not (clautolisp.drawing:graphical-entity-p entity))
+          (if (%has-group-p 0 new)
+              new
+              (append (remove-if-not (lambda (pair) (group-code-equal-p (car pair) 0)) old) new)))
+         ((and (eq product :autocad) (not marked)
+               (equalp (%data-type-string old) "LWPOLYLINE"))
+          old)
+         ;; Repeated groups are one block, taken from NEW when it has the class
+         ;; marker; the common groups it lacks stay.
+         ((and marked (or (repeated-p old) (repeated-p new)))
+          (let ((missing (remove-if-not (lambda (pair)
+                                          (and (common-p pair)
+                                               (not (%has-group-p (car pair) new))))
+                                        old)))
+            (%with-vertex-count
+             (after-the-layer
+              (if (%has-group-p 0 new)
+                  new
+                  (cons (cons 0 (%data-type-string old)) new))
+              missing))))
+         ((and (eq product :bricscad) (not marked))
+          (substituted #'common-p))
+         (t
+          (substituted (lambda (pair)
+                         (and (not (ignored-p pair))
+                              (>= 1 (occurrences (car pair) old))
+                              (or (common-p pair)
+                                  (group-code-equal-p (car pair) 0)
+                                  (= 1 (occurrences (car pair) new))
+                                  (not (repeated-p new)))))))))
+       xdata))))
+
 (defmethod host-entmod ((host cador) data)
   (%vet-pointer-groups data 'entmod)
   (let* ((handle (extract-modified-handle data 'entmod host))
@@ -2540,15 +2705,10 @@ RECORD."
          (drawing (cador-active-drawing host)))
     (when (eq pure :reject)
       (return-from host-entmod nil))
-    ;; An empty layer name is refused by both products: ERRNO 25 on AutoCAD, -1
-    ;; on BricsCAD V25 / V26 (catalogue case 303).
-    (when (find-if (lambda (pair)
-                     (and (consp pair) (group-code-equal-p (car pair) 8)
-                          (equal (cdr pair) "")))
-                   pure)
-      (setf clautolisp.autolisp-runtime:*entmake-failure-reason*
-            (if (eq (%current-product) :bricscad) -1 25))
-      (return-from host-entmod nil))
+    (let ((refusal (%entmod-refusal host (safe-find-entity drawing handle) pure)))
+      (when refusal
+        (setf clautolisp.autolisp-runtime:*entmake-failure-reason* refusal)
+        (return-from host-entmod nil)))
     ;; AutoCAD 2022: a colour out of range is refused, ERRNO 27, and so is an
     ;; erased entity, 1080 (2026-12-22).
     (when (eq (%current-product) :autocad)
@@ -2586,6 +2746,10 @@ RECORD."
         (return-from host-entmod
           (and (%entmod-table-record host record pure)
                (%table-record-entget-view host record (handle->ename host handle))))))
+    (let ((old (safe-find-entity drawing handle)))
+      (when old
+        (setf pure (%entmod-merged-groups old pure))
+        (%ensure-entity-layer host pure)))
     (let ((entity (handler-case (clautolisp.drawing:modify-entity drawing handle pure)
                     (clautolisp.drawing:drawing-error () nil))))
       (when entity
@@ -2596,6 +2760,12 @@ RECORD."
           (clautolisp.autolisp-runtime:signal-document-event
            document :object :vlr-modified (list ename)))
         (entity->al-view host entity)))))
+
+(defmethod clautolisp.autolisp-host:host-entity-erased-p ((host cador) ename)
+  (let ((entity (safe-find-entity (cador-active-drawing host)
+                                  (ename->handle ename 'entget host)
+                                  :include-deleted t)))
+    (and entity (entity-handle-deleted-p entity) t)))
 
 (defmethod host-entdel ((host cador) ename)
   (let* ((handle (ename->handle ename 'entdel host))

@@ -2,7 +2,8 @@
 ;;;; error catalogue left after -6, and the rules behind them: INTERS and the
 ;;;; dimension of its points, TRANS and OSNAP with an argument they don't know, the
 ;;;; SSGET modes, vlax-curve-* on an entity that is no curve or is erased, values
-;;;; ActiveX and SETVAR refuse. Same use, in a new drawing. (2026-12-23)
+;;;; ActiveX and SETVAR refuse. Same use, in a new drawing. (Without (ssget
+;;;; "_X:Z") and the like, which wait for a pick on BricsCAD.) (2026-12-23)
 (vl-load-com)
 (defun m1-out (s / f) (setq f (open okw-result-file "a")) (write-line s f) (close f))
 (defun m1 (src / r)
@@ -67,18 +68,9 @@
              "(ssget \"Z\")"
              "(ssget \"XX\")"
              "(ssget \"_XL\")"
-             "(ssget \"_X:Z\")"
-             "(ssget \"_X:L\")"
              "(ssget \"_A\")"
              "(ssget \"_L\")"
              "(ssget \"_P\")"
-             "(ssget \"ALL\")"
-             "(ssget \"_F\" '((0 0 0)))"
-             "(ssget \"_F\")"
-             "(ssget \"_W\")"
-             "(ssget \"_W\" nil nil)"
-             "(ssget \"_CP\" '((0 0) (1 1)))"
-             "(ssget 1)"
              "(vlax-curve-getEndParam *t*)"
              "(vlax-curve-getStartParam *pt*)"
              "(vlax-curve-getStartPoint *t*)"

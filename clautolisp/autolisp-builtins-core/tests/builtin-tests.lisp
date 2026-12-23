@@ -4770,11 +4770,13 @@ reports has a positive used and free heap on SBCL and CCL."
     #+(or sbcl ccl)
     (progn (is (plusp used)) (is (plusp free)))))
 
-(test m2-alloc-returns-argument
-  "(alloc N) returns N (Autodesk: doesn't apply)."
+(test alloc-returns-the-size-before
+  ;; probe-catalogue-gaps-7.lsp: 256 at first, then what the last call gave.
   (reset-autolisp-symbol-table)
-  (is (eql 1234 (run-autolisp-string "(alloc 1234)"
-                                     :setup-fn #'install-core-into))))
+  (let ((clautolisp.autolisp-builtins-core::*alloc-segment-size* 256))
+    (is (equal '(256 1000)
+               (run-autolisp-string "(list (alloc 1000) (alloc 5))"
+                                    :setup-fn #'install-core-into)))))
 
 (test m2-vl-getcurrentdir-returns-string
   "(vl-getcurrentdir) returns the current working directory."

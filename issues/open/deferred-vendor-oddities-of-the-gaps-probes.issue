@@ -1,0 +1,25 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-vendor-oddities-of-the-gaps-probes -- answers of the products that clautolisp does not copy
+#+STATUS: OPEN
+#+PRIORITY: P4
+#+TYPE: divergence
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-23
+
+Split out of =issues/closed/deferred-error-catalogue-geometry-entities.issue=.
+Measured by =probes/sunset/probe-catalogue-gaps-3.lsp= to =-9.lsp=, results in
+=probes/sunset/results/=. None of these looks like something a program relies on;
+most look like bugs of the product.
+
+| expression | product | clautolisp |
+|---+---+---|
+| entmake of a BLOCK without a 2, then ENDBLK | AutoCAD opens it; ENDBLK is nil, ERRNO 43 | the BLOCK is refused |
+| entmod of an LWPOLYLINE with (70 . 1) only | AutoCAD adds two vertices at the origin and leaves the 70 | sets nothing, adds nothing |
+| entmod of an LWPOLYLINE with (62 . 4) only | AutoCAD applies it and sets ERRNO 30 | applies it, ERRNO 0 |
+| entmod of a LINE with its marker and a 10 only | BricsCAD V25 puts the 11 at the origin | keeps the 11 |
+| entmod of vertices without 42 | BricsCAD V25 shows (42 . 0.0) | no 42 group |
+| (cvunit '(1 2) "inch" "cm") | BricsCAD V25 returns (1.0 2.0) | converts, as AutoCAD and V27 |
+| (expand 1) | AutoCAD 2 | 1 |
+| (setvar "CECOLOR" "red") | a French AutoCAD refuses it | 1, as an English one |
+| CMDACTIVE after -LAYER Set of a missing layer | BricsCAD V25: 4 | 0 |

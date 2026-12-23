@@ -35,6 +35,7 @@
    #:host-entmake
    #:host-entmakex
    #:host-entdel
+   #:host-entity-erased-p
    #:host-entupd
    #:host-entlast
    #:host-entnext

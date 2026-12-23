@@ -554,18 +554,49 @@ variable the dialect's product version predates (LISPSYS) is unknown."
           ((sysvar-cell-read-only-p cell) :read-only)
           (t :read-write))))
 
-(defun %check-current-property-sysvar (host name value)
-  "An error when both products refuse the string VALUE for the current-property
-variable NAME: a CLAYER the drawing lacks, a CECOLOR number outside 0-256
-(catalogue cases 341 and 343). ERRNO 22 on AutoCAD, unchanged on BricsCAD."
-  (when (and (stringp value)
-             (or (and (string-equal name "CLAYER")
-                      (not (cador-find-table-record host :layer value)))
-                 (and (string-equal name "CECOLOR")
-                      (let ((number (ignore-errors (parse-integer value))))
-                        (and number (not (<= 0 number 256)))))))
-    (%setvar-refuse (if (eq (ignore-errors (%current-product)) :bricscad) 0 22)
-                    name value)))
+(defun %cecolor-value (string)
+  "STRING as CECOLOR stores it: \"BYLAYER\" for 256, \"BYBLOCK\" for 0, the number of
+a colour name; NIL when it is no colour. A French AutoCAD refuses \"red\",
+which BricsCAD takes in French too; taken here under every dialect."
+  (let ((number (ignore-errors (parse-integer string))))
+    (cond
+      (number (cond ((= number 256) "BYLAYER") ((= number 0) "BYBLOCK")
+                    ((< 0 number 256) string)))
+      ((member string '("BYLAYER" "BYBLOCK") :test #'string-equal) string)
+      ((%layer-color-number string) (princ-to-string (%layer-color-number string)))
+      ((and (< 4 (length string)) (string-equal "RGB:" string :end2 4))
+       (let ((parts (mapcar (lambda (part) (ignore-errors (parse-integer part)))
+                            (uiop:split-string (subseq string 4) :separator ","))))
+         (and (= 3 (length parts))
+              (every (lambda (n) (and n (<= 0 n 255))) parts)
+              string)))
+      ;; a colour of a book, "BOOK$NAME"
+      ((find #\$ string) string))))
+
+(defun %checked-current-property (host name value)
+  "VALUE as the current-property variable NAME stores it, or an error when both
+products refuse it: a CLAYER, CELTYPE or TEXTSTYLE the drawing lacks, a CECOLOR
+that is no colour (catalogue cases 341 and 343, probe-catalogue-gaps-7.lsp).
+ERRNO 22 on AutoCAD, unchanged on BricsCAD."
+  (let ((stored
+          (cond
+            ((not (stringp value)) value)
+            ((string-equal name "CLAYER") (and (cador-find-table-record host :layer value) value))
+            ((string-equal name "CELTYPE")
+             (and (or (member value '("BYLAYER" "BYBLOCK" "CONTINUOUS") :test #'string-equal)
+                      (cador-find-table-record host :ltype value))
+                  value))
+            ((string-equal name "TEXTSTYLE")
+             (and (or (string-equal value "STANDARD")
+                      (cador-find-table-record host :style value))
+                  value))
+            ((string-equal name "CECOLOR") (%cecolor-value value))
+            (t value))))
+    (or stored
+        (not (stringp value))
+        (%setvar-refuse (if (eq (ignore-errors (%current-product)) :bricscad) 0 22)
+                        name value))
+    stored))
 
 (defmethod host-setvar ((host cador) name value)
   (let* ((string (ensure-sysvar-name name 'setvar))
@@ -602,7 +633,7 @@ variable NAME: a CLAYER the drawing lacks, a CECOLOR number outside 0-256
                (clautolisp.autolisp-runtime:evaluation-context-current-document
                 (clautolisp.autolisp-runtime:current-evaluation-context)))
               (rendered-name (clautolisp.autolisp-runtime:make-autolisp-string string)))
-         (%check-current-property-sysvar host string coerced)
+         (setf coerced (%checked-current-property host string coerced))
          (clautolisp.autolisp-runtime:signal-document-event
           document :sysvar :vlr-sysvarwillchange (list rendered-name))
          ;; SNAPANG ... and the VPORT *Active record (viewports.lisp)

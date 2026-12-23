@@ -355,3 +355,139 @@ error comes back as (:ERROR message)."
      ("(expt 0.0 1)" 0d0 0d0 0d0)
      ("(expt 0 -1)" #.(clautolisp.autolisp-reader:autolisp-infinity nil) :error
       #.(clautolisp.autolisp-reader:autolisp-infinity nil)))))
+
+;;; probes/sunset/probe-catalogue-gaps-7.lsp, -8.lsp and -9.lsp (2026-12-23),
+;;; AutoCAD 2022, BricsCAD V25 / V27; results in probes/sunset/results/.
+
+(defparameter +edge-entmod+
+  "(progn
+     (setq l (entmakex '((0 . \"LINE\") (62 . 3) (10 0.0 0.0 0.0) (11 10.0 0.0 0.0)))
+           p (entmakex '((0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (100 . \"AcDbPolyline\")
+                         (90 . 3) (70 . 0) (10 0.0 0.0) (42 . 0.5) (10 10.0 0.0) (10 10.0 10.0))))
+     (defun g (e c) (mapcar 'cdr (vl-remove-if-not '(lambda (x) (= (car x) c)) (entget e))))
+     (defun em (e l) (if (entmod (cons (cons -1 e) l)) 1 0)))
+   ")
+
+(defun %edge-entmod-rows (rows)
+  (let ((*edge-runner* '%cador-edge-run))
+    (%edge-rows (loop for (source . expected) in rows
+                      collect (cons (concatenate 'string +edge-entmod+ source) expected)))))
+
+(test entmod-keeps-the-groups-its-list-lacks
+  (%edge-entmod-rows
+   '(("(list (em l '((62 . 5))) (g l 62) (g l 10) (g l 11))"
+      (1 (5) ((0d0 0d0 0d0)) ((10d0 0d0 0d0))) (1 (5) ((0d0 0d0 0d0)) ((10d0 0d0 0d0)))
+      (1 (5) ((0d0 0d0 0d0)) ((10d0 0d0 0d0))))
+     ;; even one that a list from ENTGET lost
+     ("(progn (entmod (vl-remove-if '(lambda (x) (= (car x) 62)) (entget l))) (g l 62))"
+      (3) (3) (3))
+     ("(progn (em l '((62 . 5) (62 . 6))) (g l 62))" (6) (6) (6))
+     ("(progn (em l '((62 . 256))) (g l 62))" nil nil nil)
+     ;; the entity's own groups: BricsCAD takes them after the marker only
+     ("(progn (em l '((10 1.0 1.0 1.0))) (g l 10))"
+      ((1d0 1d0 1d0)) ((1d0 1d0 1d0)) ((0d0 0d0 0d0)))
+     ("(progn (em l '((100 . \"AcDbLine\") (10 1.0 1.0 1.0))) (g l 10))"
+      ((1d0 1d0 1d0)) ((1d0 1d0 1d0)) ((1d0 1d0 1d0)))
+     ;; the layer is made
+     ("(progn (em l '((8 . \"NEW\"))) (if (tblsearch \"LAYER\" \"NEW\") 1 0))" 1 1 1))))
+
+(test entmod-refuses-and-changes-nothing
+  (%edge-entmod-rows
+   '(("(list (em l '((0 . \"CIRCLE\") (40 . 2.0))) (if (= (g l 0) '(\"LINE\")) 1 0) (g l 62))"
+      (0 0 (3)) (0 0 (3)) (0 0 (3)))
+     ("(list (em l '((62 . 5) (6 . \"NOLT\"))) (g l 62))" (0 (3)) (0 (3)) (0 (3)))
+     ("(list (em l '((8 . \"a*b\"))) (g l 62))" (0 (3)) (0 (3)) (0 (3)))
+     ("(list (em l '((62 . 5) (40 . 2.0))) (g l 62))" (1 (5)) (0 (3)) (1 (5)))))
+  (loop for (list errno) in '(("(0 . \"CIRCLE\")" 24) ("(6 . \"NOLT\")" 26) ("(40 . 2.0)" 30)
+                              ("(8 . \"a*b\")" 25))
+        do (is (eql errno (%cador-edge-run
+                           :autocad-2022
+                           (format nil "~A(em l '(~A)) (getvar \"ERRNO\")" +edge-entmod+ list)))
+               "~A" list)))
+
+(test entmod-of-an-lwpolyline-with-some-groups
+  (%edge-entmod-rows
+   '(("(list (em p '((62 . 4))) (g p 62) (g p 90) (length (g p 10)))"
+      (1 (4) (3) 3) (1 nil (3) 3) (1 (4) (3) 3))
+     ("(list (em p '((100 . \"AcDbPolyline\") (90 . 9) (10 1.0 1.0) (10 2.0 2.0))) (g p 90) (g p 10))"
+      (1 (2) ((1d0 1d0) (2d0 2d0)))
+      (0 (3) ((0d0 0d0) (10d0 0d0) (10d0 10d0)))
+      (1 (2) ((1d0 1d0) (2d0 2d0))))
+     ;; the whole list back, changed
+     ("(progn (entmod (subst '(70 . 1) '(70 . 0) (entget p))) (list (g p 70) (length (g p 10))))"
+      ((1) 3) ((1) 3) ((1) 3)))))
+
+(defparameter +edge-circles+
+  "(progn
+     (defun ly (n f c) (entmakex (list '(0 . \"LAYER\") '(100 . \"AcDbSymbolTableRecord\")
+       '(100 . \"AcDbLayerTableRecord\") (cons 2 n) (cons 70 f) (cons 62 c) '(6 . \"Continuous\"))))
+     (defun ci (r lay) (entmakex (list '(0 . \"CIRCLE\") (cons 8 lay) '(10 0.0 0.0 0.0) (cons 40 r))))
+     (defun hs (s / i r) (if s (progn (setq i 0) (repeat (sslength s)
+       (setq r (cons (fix (cdr (assoc 40 (entget (ssname s i))))) r) i (1+ i))) (reverse r))))
+     (ly \"FROZ\" 1 7) (ly \"LOCK\" 4 7) (ly \"OFF\" 0 -7)
+     (ci 1.0 \"0\") (ci 2.0 \"FROZ\") (ci 3.0 \"LOCK\") (ci 4.0 \"OFF\"))
+   ")
+
+(test ssget-order-and-the-modes-a-l-p
+  (let ((*edge-runner* '%cador-edge-run))
+    (%edge-rows
+     (loop for (source . expected) in
+           '(("(hs (ssget \"_X\"))" (4 3 2 1) (4 3 2 1) (4 3 2 1))
+             ("(hs (ssget \"_A\"))" (4 3 1) (4 3 1) (4 3 1))
+             ("(hs (ssget \"_L\"))" (4) (3) (4))
+             ("(hs (ssget \"_L\" '((40 . 1.0))))" nil nil nil)
+             ("(hs (ssget \"_P\"))" nil nil nil)
+             ("(progn (ssget \"_X\" '((40 . 1.0))) (ssget \"_X\" '((40 . 9.0))) (hs (ssget \"_P\")))"
+              (1) (1) (1))
+             ("(progn (setq s (ssget \"_X\")) (entdel (ssname s 0)) (hs (ssget \"_P\")))"
+              (3 2 1) (3 2 1) (3 2 1))
+             ("(hs (ssget \"XX\"))" :error (4 3 2 1) nil))
+           collect (cons (concatenate 'string +edge-circles+ source) expected)))))
+
+(test an-erased-entity-is-no-object
+  (%edge-line-rows
+   '(("(progn (entdel l) (vlax-ename->vla-object l))" nil nil nil)
+     ("(progn (entdel l) (if (vlax-erased-p l) 1 0))" 1 1 1)
+     ("(vlax-erased-p l)" nil nil nil)
+     ("(progn (entdel l) (vlax-curve-getStartPoint l))" :error :error :error)
+     ("(progn (entdel l) (trans '(1 2 3) 0 l))" (1d0 2d0 3d0) nil (1d0 2d0 3d0)))))
+
+(test current-properties-the-drawing-lacks
+  (%edge-line-rows
+   '(("(setvar \"CELTYPE\" \"NOPE\")" :error :error :error)
+     ("(setvar \"TEXTSTYLE\" \"NOPE\")" :error :error :error)
+     ("(setvar \"CECOLOR\" \"x\")" :error :error :error)
+     ("(setvar \"CECOLOR\" \"RGB:1,2,300\")" :error :error :error)
+     ("(progn (setvar \"CECOLOR\" \"256\") (if (= (getvar \"CECOLOR\") \"BYLAYER\") 1 0))" 1 1 1)
+     ("(progn (setvar \"CECOLOR\" \"RGB:1,2,3\") (setvar \"CELTYPE\" \"ByBlock\") 1)" 1 1 1)
+     ("(vla-put-linetype lo \"NOPE\")" :error :error :error)
+     ("(progn (command \"_.-LAYER\" \"_S\" \"NOPE\" \"\") (tblsearch \"LAYER\" \"NOPE\"))"
+      nil nil nil))))
+
+(test geometry-rules-of-the-seventh-probe
+  (%edge-rows
+   '(("(inters '(0 0 5) '(4 0 5) '(2 -1 5) '(2 2 5))" (2d0 0d0 5d0) (2d0 0d0 5d0) (2d0 0d0 5d0))
+     ("(inters '(0 0 0) '(4 0 4) '(2 -1 2) '(2 2 2))" (2d0 0d0 2d0) (2d0 0d0 2d0) (2d0 0d0 2d0))
+     ("(inters '(0 0 0) '(4 0 0) '(2 -1 1) '(2 2 1) nil)" nil nil nil)
+     ("(inters '(0 0 5) '(4 0 5) '(2 -1 5) '(2 2))" (2d0 0d0) (2d0 0d0) (2d0 0d0))
+     ("(trans '(1 2 3) 99 0)" nil nil nil)
+     ("(trans '(1 2 3) 0 1.0)" (1d0 2d0 3d0) :error (1d0 2d0 3d0))
+     ("(trans '(1 2 3) 0 '(0 0 0))" (1d0 2d0 3d0) (0d0 0d0 0d0) (1d0 2d0 3d0))
+     ("(expt 2 -1)" 0.5d0 0 1)
+     ("(expt -1 -1)" -1d0 -1 -1)
+     ("(expt 10 -3)" 0.001d0 0 0)
+     ("(expt 0 0)" 1 :error 1)
+     ("(cvunit \"a\" \"inch\" \"cm\")" :error :error :error)
+     ("(cvunit '(1) \"inch\" \"cm\")" :error :error :error)
+     ("(grvecs nil)" :error :error :error)
+     ("(grvecs '(1 (0 0)))" nil :error nil)
+     ("(grtext 1 2)" :error :error :error)
+     ("(strlen (vl-list->string '(97 . 98)))" :error :error 1)))
+  (loop for (dialect . expected) in '((:strict "xxbb" "abc" "xbc")
+                                      (:autocad-2022 "xxbb" "abc" "ybc")
+                                      (:bricscad-v25 "xxbb" "abc" "xbc"))
+        do (is (equal expected
+                      (list (%edge-string dialect "(vl-string-translate \"ab\" \"x\" \"aabb\")")
+                            (%edge-string dialect "(vl-string-translate \"abc\" \"\" \"abc\")")
+                            (%edge-string dialect "(vl-string-translate \"aa\" \"xy\" \"abc\")")))
+               "~S" dialect)))

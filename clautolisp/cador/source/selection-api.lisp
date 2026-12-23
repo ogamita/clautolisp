@@ -449,6 +449,78 @@ over RECT and FILTER, in creation order, or NIL when none does."
 
 ;;; --- Method definitions ------------------------------------------
 
+;;; (ssget "_A"), "_L" and "_P", measured 2026-12-23 on AutoCAD 2022, BricsCAD
+;;; V25.2 and V27.1 (probe-catalogue-gaps-9.lsp):
+;;;   - "_X" and "_A" give the newest entity first, over both spaces on AutoCAD,
+;;;     model space then paper space on BricsCAD;
+;;;   - "_A" takes what "_X" does but the entities on frozen layers; those on
+;;;     layers that are off or locked, and in the other space, are taken;
+;;;   - "_L" takes the last entity of the current space, on AutoCAD the last whose
+;;;     layer is on and thawed; a filter that refuses it gives nil, not another;
+;;;   - "_P" takes the last selection SSGET made, less what was erased since: "_X",
+;;;     "_A", "_L" and "_P" itself make one, but not an SSGET that gave nil, and
+;;;     SSADD does not change it.
+
+(defun %ssget-method-p (string method)
+  (member string (list method (concatenate 'string "_" method)) :test #'string-equal))
+
+(defun %ss-layer-group (host entity code default)
+  (let ((layer (cdr (assoc 8 (entity-handle-data entity)))))
+    (or (and (stringp layer) (%layer-record-group host layer code)) default)))
+
+(defun %ss-frozen-p (host entity)
+  (logbitp 0 (%ss-layer-group host entity 70 0)))
+
+(defun %ss-select-if (host filter predicate &optional all)
+  "The pickset of the live graphical entities PREDICATE and FILTER take, NIL when
+there are none; with ALL, but those on frozen layers. The newest is first, on both
+products; BricsCAD puts those of paper space after those of model space."
+  (let ((matches '()))
+    (dolist (handle (reverse (cador-creation-order host)))
+      (let ((entity (gethash handle (cador-entities host))))
+        (when (and entity (not (entity-handle-deleted-p entity))
+                   (funcall predicate entity)
+                   (clautolisp.drawing:graphical-entity-p entity)
+                   (not (and all (%ss-frozen-p host entity)))
+                   (or (null filter) (entity-matches-filter-p entity filter)))
+          (push entity matches))))
+    (when (eq (ignore-errors (%current-product)) :bricscad)
+      (setf matches (append (remove-if #'%ss-paper-space-entity-p matches)
+                            (remove-if-not #'%ss-paper-space-entity-p matches))))
+    (and matches
+         (let ((set (make-pickset :members matches)))
+           (cador-register-pickset host set)
+           (pickset->ap set)))))
+
+(defun %ss-paper-space-entity-p (entity)
+  (or (equalp (entity-handle-block entity) "*Paper_Space")
+      (eql 1 (cdr (assoc 67 (entity-handle-data entity))))))
+
+(defun %ss-last-entity (host)
+  "The entity (ssget \"_L\") takes, or NIL (see above)."
+  (flet ((value (name)
+           (let ((cell (cador-sysvar host name))) (and cell (sysvar-cell-value cell)))))
+    (let ((paper (and (eql 0 (value "TILEMODE")) (eql 1 (value "CVPORT"))))
+          (autocad (eq (ignore-errors (%current-product)) :autocad)))
+      (dolist (handle (cador-creation-order host))
+        (let ((entity (gethash handle (cador-entities host))))
+          (when (and entity (not (entity-handle-deleted-p entity))
+                     (main-space-entity-p entity)
+                     (clautolisp.drawing:graphical-entity-p entity)
+                     (eq paper (and (%ss-paper-space-entity-p entity) t))
+                     (or (not autocad)
+                         (not (or (%ss-frozen-p host entity)
+                                  (minusp (%ss-layer-group host entity 62 7))))))
+            (return entity)))))))
+
+(defmethod host-ssget :around ((host cador) filter &key &allow-other-keys)
+  (declare (ignore filter))
+  (let ((selection (call-next-method)))
+    (when selection
+      (setf (cador-previous-selection host)
+            (copy-list (pickset-members (ap->pickset host selection 'ssget)))))
+    selection))
+
 (defun %ssget-mode-string-p (string)
   "True when STRING is a selection mode of SSGET, modelled here or not: a
 method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
@@ -492,26 +564,14 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
       ((null mode-string)
        (signal-unavailable-in-headless host 'ssget))
       ((or (string-equal mode-string "X")
-           (string-equal mode-string "_X"))
-       (let* ((order (reverse (cador-creation-order host)))
-              (matches '()))
-         (dolist (handle order)
-           (let ((entity (gethash handle (cador-entities host))))
-             ;; The whole-database scan returns only graphical
-             ;; main-space entities, exactly like the vendor:
-             ;; dictionaries, xrecords and other non-graphical objects
-             ;; are never selected by ssget, and neither are the
-             ;; contents of block definitions.
-             (when (and entity (not (entity-handle-deleted-p entity))
-                        (main-space-entity-p entity)
-                        (clautolisp.drawing:graphical-entity-p entity)
-                        (or (null filter)
-                            (entity-matches-filter-p entity filter)))
-               (push entity matches))))
-         (let ((set (make-pickset :members (nreverse matches))))
-           (and (pickset-members set)
-                (progn (cador-register-pickset host set)
-                       (pickset->ap set))))))
+           (string-equal mode-string "_X")
+           ;; AutoCAD 2022 takes "XX" and "_XL" for "X"
+           (and (eq (ignore-errors (%current-product)) :autocad)
+                (eql 0 (search "X" (string-left-trim "_" mode-string) :test #'char-equal))
+                (every #'alpha-char-p (string-left-trim "_" mode-string))))
+       ;; Only graphical entities of model and paper space, as on the vendors:
+       ;; no dictionary or xrecord, nor what a block definition holds.
+       (%ss-select-if host filter #'main-space-entity-p))
       ((or (string-equal mode-string "I")
            (string-equal mode-string "_I"))
        ;; Implied (pickfirst) selection — the read side of sssetfirst's
@@ -553,6 +613,27 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
                            (if (string-equal (string-left-trim "_" mode-string) "W")
                                #'%ss-entity-inside-rect-p
                                #'%ss-entity-meets-rect-p)))
+      ((%ssget-method-p mode-string "A")
+       (%ss-select-if host filter #'main-space-entity-p :all))
+      ((%ssget-method-p mode-string "P")
+       (let ((members (remove-if-not (lambda (entity)
+                                       (and (not (entity-handle-deleted-p entity))
+                                            (or (null filter)
+                                                (entity-matches-filter-p entity filter))))
+                                     (cador-previous-selection host))))
+         (and members
+              (let ((set (make-pickset :members (copy-list members))))
+                (cador-register-pickset host set)
+                (pickset->ap set)))))
+      ((%ssget-method-p mode-string "L")
+       (let ((entity (%ss-last-entity host)))
+         (and entity
+              (or (null filter) (entity-matches-filter-p entity filter))
+              (let ((set (make-pickset :members (list entity))))
+                (cador-register-pickset host set)
+                (pickset->ap set)))))
+      ((and (eq (ignore-errors (%current-product)) :bricscad) (string= mode-string ""))
+       nil)
       ((not (%ssget-mode-string-p mode-string))
        ;; No mode of SSGET at all: nil on BricsCAD V25 / V26, an error leaving
        ;; ERRNO 98 on AutoCAD 2022 (catalogue case 312).

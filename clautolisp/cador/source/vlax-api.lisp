@@ -1265,9 +1265,12 @@ bridged, (values NIL NIL) otherwise."
 
 (defun %check-common-property (host group name value)
   "An error when both products refuse VALUE for the entity property NAME of
-group code GROUP: a Layer the drawing lacks, a Color outside 0-256 (catalogue
-cases 431 and 432)."
+group code GROUP: a Layer or a Linetype the drawing lacks, a Color outside 0-256
+(catalogue cases 431 and 432)."
   (when (or (and (eql group 8) (not (cador-find-table-record host :layer value)))
+            (and (eql group 6)
+                 (not (member value '("BYLAYER" "BYBLOCK" "CONTINUOUS") :test #'string-equal))
+                 (not (cador-find-table-record host :ltype value)))
             (and (eql group 62) (not (<= 0 value 256))))
     (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
      :invalid-com-property-value
