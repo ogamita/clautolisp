@@ -614,6 +614,35 @@ non-arc (a full CIRCLE has no endpoints to dimension an arc length between)."
     (let ((a0 (%entity-group-value entity 50)) (a1 (%entity-group-value entity 51)))
       (when (and (realp a0) (realp a1)) (values (%num a0) (%num a1))))))
 
+(defun %arc-dimension-members (host center radius a0 a1 dr text)
+  "Assemble the block members of an arc-length (DIMARC) dimension: the measured arc runs
+CCW from angle A0 to A1 (radians) at radius RADIUS about 2D CENTER; the dimension arc is
+drawn at radius DR with the measurement string TEXT at its midpoint, arrowheads tangent at
+its ends and extension lines from the measured-arc endpoints out to it. Returns (values
+MEMBERS DEFPOINT TPOS P0 P1): the member DXF-alist list in draw order, the group-10 point
+on the dimension arc, the group-11 text midpoint, and the two measured-arc endpoints
+(groups 13 / 14). Shared by %build-arc-dimension and %regen-arc-dimension so both draw
+identical geometry."
+  (let* ((layer (%dimension-layer-name host))
+         (sweep (mod (- a1 a0) (* 2 pi)))
+         (gap (%dim-text-gap host))
+         (amid (+ a0 (/ sweep 2.0d0)))
+         (umid (list (cos amid) (sin amid)))
+         (p0 (%v+ center (%v* radius (list (cos a0) (sin a0)))))
+         (p1 (%v+ center (%v* radius (list (cos a1) (sin a1)))))
+         (q0 (%v+ center (%v* dr (list (cos a0) (sin a0)))))
+         (q1 (%v+ center (%v* dr (list (cos a1) (sin a1)))))
+         (tpos (%v+ center (%v* (+ dr gap) umid)))
+         (defpoint (%v+ center (%v* dr umid)))
+         (members '()))
+    (push (%dim-line-member p0 q0 layer) members)             ; extension lines
+    (push (%dim-line-member p1 q1 layer) members)
+    (push (%dim-arc-member center dr a0 a1 layer) members)     ; the dimension arc
+    (push (%dim-arrowhead-member host q0 (list (- (sin a0)) (cos a0)) layer) members)
+    (push (%dim-arrowhead-member host q1 (list (sin a1) (- (cos a1))) layer) members)
+    (push (%dim-text-member host tpos text layer) members)
+    (values (nreverse members) defpoint tpos p0 p1)))
+
 (defun %build-arc-dimension (host entity loc)
   "Build a DIMARC (arc-length) DIMENSION on the ARC ENTITY, the dimension arc
 through 2D point LOC. The measurement is the arc LENGTH (radius * sweep); the
@@ -628,25 +657,9 @@ the DIMENSION ename, or NIL when ENTITY is not an arc."
   (multiple-value-bind (center radius) (%dim-circle-center-radius entity)
     (multiple-value-bind (a0 a1) (%entity-arc-angles entity)
       (when (and center a0)
-        (let* ((layer (%dimension-layer-name host))
-               (sweep (mod (- a1 a0) (* 2 pi)))
+        (let* ((sweep (mod (- a1 a0) (* 2 pi)))
                (arclen (* radius sweep))
-               (dr (max 1d-9 (%vlen (%v- loc center))))   ; dimension-arc radius
-               (gap (%dim-text-gap host))
-               (amid (+ a0 (/ sweep 2.0d0)))
-               (umid (list (cos amid) (sin amid)))
-               (p0 (%v+ center (%v* radius (list (cos a0) (sin a0)))))
-               (p1 (%v+ center (%v* radius (list (cos a1) (sin a1)))))
-               (q0 (%v+ center (%v* dr (list (cos a0) (sin a0)))))
-               (q1 (%v+ center (%v* dr (list (cos a1) (sin a1)))))
-               (tpos (%v+ center (%v* (+ dr gap) umid)))
-               (members '()))
-          (push (%dim-line-member p0 q0 layer) members)             ; extension lines
-          (push (%dim-line-member p1 q1 layer) members)
-          (push (%dim-arc-member center dr a0 a1 layer) members)     ; the dimension arc
-          (push (%dim-arrowhead-member host q0 (list (- (sin a0)) (cos a0)) layer) members)
-          (push (%dim-arrowhead-member host q1 (list (sin a1) (- (cos a1))) layer) members)
-          (push (%dim-text-member host tpos (%dim-linear-text host arclen) layer) members)
+               (dr (max 1d-9 (%vlen (%v- loc center)))))   ; dimension-arc radius
           ;; Vendor: AcDbArcDimension carries group 13 the arc start point, 14 the
           ;; arc end point, 15 the arc centre, and group 10 a point on the dimension
           ;; arc (at the dimension-arc radius) -- measured on AutoCAD 2022 and
@@ -655,11 +668,14 @@ the DIMENSION ename, or NIL when ENTITY is not an arc."
           ;; radius |LOC-centre|). The two vendors disagree only on group 16 (an
           ;; OCS arc-symbol point) -- AutoCAD the arc start, BricsCAD the origin --
           ;; so it is omitted rather than pick a side.
-          (let ((block (%make-dimension-block host (nreverse members))))
-            (%make-dimension-entity host block (%v+ center (%v* dr umid)) tpos 5
-                                    "AcDbArcDimension" arclen ""
-                                    (list (cons 13 p0) (cons 14 p1)
-                                          (cons 15 center)))))))))
+          (multiple-value-bind (members defpoint tpos p0 p1)
+              (%arc-dimension-members host center radius a0 a1 dr
+                                      (%dim-linear-text host arclen))
+            (let ((block (%make-dimension-block host members)))
+              (%make-dimension-entity host block defpoint tpos 5
+                                      "AcDbArcDimension" arclen ""
+                                      (list (cons 13 p0) (cons 14 p1)
+                                            (cons 15 center))))))))))
 
 (defun %cmd-dimarc (host tokens)
   "DIMARC: pick an ARC, then the arc-length dimension location -> an arc-length
@@ -2530,27 +2546,70 @@ location. Recomputes the members, the measured angle (group 42) and the text pos
         (%entity-set-group entity 11 (list (first tpos) (second tpos) 0.0d0))
         entity))))
 
+(defun %regen-arc-dimension (host entity)
+  "Regenerate an arc-length DIMENSION (group-70 type 5, AcDbArcDimension subclass) in
+place from its stored geometry: group 15 = arc centre, 13 / 14 = the measured-arc
+endpoints, 10 = a point on the dimension arc (giving its radius). Recomputes the members,
+the measured length (group 42), the group-10 defpoint and the text position (group 11)
+with the current dimension style. A user text override (group 1) is re-applied. Returns
+ENTITY or NIL."
+  (let* ((center (%dimension-defpoint entity 15))
+         (p0 (%dimension-defpoint entity 13))
+         (p1 (%dimension-defpoint entity 14))
+         (g10 (%dimension-defpoint entity 10))
+         (block (%entity-group-value entity 2)))
+    (when (and center p0 p1 g10 (stringp block))
+      (let ((radius (%vlen (%v- p0 center)))
+            (dr (max 1d-9 (%vlen (%v- g10 center)))))
+        (when (> radius 1d-9)
+          (let* ((a0 (atan (- (second p0) (second center)) (- (first p0) (first center))))
+                 (a1 (atan (- (second p1) (second center)) (- (first p1) (first center))))
+                 (sweep (mod (- a1 a0) (* 2 pi)))
+                 (arclen (* radius sweep))
+                 (override (let ((s (%entity-group-value entity 1)))
+                             (and (stringp s) (plusp (length s)) s)))
+                 (text (let ((m (%dim-linear-text host arclen)))
+                         (if override (%substitute-substring "<>" m override) m))))
+            (multiple-value-bind (members defpoint tpos q0 q1)
+                (%arc-dimension-members host center radius a0 a1 dr text)
+              (declare (ignore q0 q1))
+              (dolist (m (clautolisp.drawing:block-entities (cador-active-drawing host) block))
+                (%erase-entity-and-run host m))
+              (dolist (data members) (%host-add-entity host data 'command block))
+              (%entity-set-group entity 42 (coerce arclen 'double-float))
+              (%entity-set-group entity 10 (list (first defpoint) (second defpoint) 0.0d0))
+              (%entity-set-group entity 11 (list (first tpos) (second tpos) 0.0d0))
+              entity)))))))
+
 (defun %regen-dimension (host entity)
   "Regenerate DIMENSION ENTITY from its stored defining geometry with the current
 dimension style, in place. Linear / aligned / rotated (type 0 / 1), ordinate (6),
-radius / diameter (4 / 3) and 3-point angular (5) dimensions are regenerated; the
-arc-length and jogged types are not yet regenerable and are left unchanged. Returns
-ENTITY when regenerated, else NIL."
+radius / diameter (4 / 3), 3-point angular (5, AcDbAngular subclass) and arc-length
+(5, AcDbArcDimension) dimensions are regenerated. Type 5 and type 4 each cover two
+subclasses, told apart by the group-100 marker (%dimension-has-subclass-p): type 5 is
+arc-length vs angular, and a type-4 jogged dimension (AcDbRadialDimensionLarge) is left
+unchanged -- its leader / jog definition points are deliberately not stored (to avoid
+picking a vendor side on group 14), so it is not regenerable. Returns ENTITY when
+regenerated, else NIL."
   (when (eq (entity-handle-kind entity) :dimension)
     (let ((type (logand (or (%entity-group-value entity 70) 0) 7)))
       (case type
         ((0 1) (%regen-linear-dimension host entity))
         (6 (%regen-ordinate-dimension host entity))
-        ((3 4) (%regen-radial-dimension host entity))
-        (5 (%regen-angular-dimension host entity))
+        ((3 4) (unless (%dimension-has-subclass-p entity "AcDbRadialDimensionLarge")
+                 (%regen-radial-dimension host entity)))
+        (5 (if (%dimension-has-subclass-p entity "AcDbArcDimension")
+               (%regen-arc-dimension host entity)
+               (%regen-angular-dimension host entity)))
         (t nil)))))
 
 (defun %cmd-dimregen (host tokens)
   "DIMREGEN: regenerate every dimension -- rebuild its block and recompute its
 measurement from its stored defining geometry, using the current dimension style.
 Honours DIMASSOC: with DIMASSOC 0 (dimensions non-associative / exploded) it does
-nothing. Only the regenerable types (linear / aligned / rotated today) change. Takes no
-arguments."
+nothing. The regenerable types change: linear / aligned / rotated, ordinate, radius /
+diameter, 3-point angular and arc-length; a jogged dimension is left unchanged (its
+leader / jog defpoints are not stored). Takes no arguments."
   (let ((assoc (let ((v (%sysvar-value host "DIMASSOC" 2))) (if (realp v) v 2))))
     (when (> assoc 0)
       (dolist (e (%all-dimensions host)) (%regen-dimension host e))))

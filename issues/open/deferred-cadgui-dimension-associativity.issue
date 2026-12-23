@@ -73,21 +73,30 @@ style -- the same in-place block rewrite DIMEDIT Oblique uses.
    =%angular-dimension-members= (the geometry half, shared by create and regen) and a thin
    builder, and =%regen-angular-dimension= rebuilds the block and recomputes the angle
    (group 42) and text position (group 11) from those defpoints. DIMREGEN and DIM Update
-   therefore cover angular too. Still not regenerable: arc-length and jogged -- their
-   dimension-arc placement is NOT fully recoverable from the entget, so each still needs
-   its builder split the same way (a geometry half callable from both create and regen).
-   The radial regen recovers the leader (text location) by inverting group 11 = leader +
-   DIMGAP*normal, so a DIMGAP change shifts the leader line by the gap delta -- acceptable,
-   and the object-tracking work below will supersede it by recomputing from the live
-   defining circle.
+   therefore cover angular too. Arc-length regen landed in 2.5.247: =%build-arc-dimension=
+   was split into =%arc-dimension-members= (the geometry half) and a thin builder, and
+   =%regen-arc-dimension= recovers the centre (group 15), the measured-arc endpoints (13 /
+   14) and the dimension-arc radius (group 10) and rebuilds the block and recomputes the
+   length (group 42). Because arc-length shares the group-70 base type 5 with 3-point
+   angular (and jogged shares type 4 with radius), =%regen-dimension= now disambiguates on
+   the AcDb* subclass -- fixing a latent bug where a DIMREGEN rebuilt an arc-length
+   dimension as angular and a jogged one as a plain radius. Still NOT regenerable: *jogged*
+   -- its leader / jog definition points are deliberately NOT stored (to avoid picking a
+   vendor side on group 14, per the =%build-jogged-dimension= note), so it is left
+   unchanged rather than flattened; making it regenerable needs a vendor probe for the
+   group-14 jog point plus the representation change to store it. The radial regen recovers
+   the leader (text location) by inverting group 11 = leader + DIMGAP*normal, so a DIMGAP
+   change shifts the leader line by the gap delta -- acceptable, and the object-tracking
+   work below will supersede it by recomputing from the live defining circle.
 
 * Dependents
 
 - The DIM command's *Update* option -- DONE for the linear family (clautolisp 2.5.201):
   =(DIM ... Update <picks>)= regenerates the picked dimensions with the current style,
   independent of DIMASSOC. It extends to the other types as their regen lands
-  (Remaining 2): it now covers linear / aligned / rotated, ordinate, radius / diameter and
-  3-point angular (through 2.5.231), since =%dim-update= routes through =%regen-dimension=.
+  (Remaining 2): it now covers linear / aligned / rotated, ordinate, radius / diameter,
+  3-point angular and arc-length (through 2.5.247), since =%dim-update= routes through
+  =%regen-dimension=.
   The original parking note (2026-12-22, clautolisp 2.5.199, from
   [[feat-cadgui-interactive-dim-command]]) is thereby discharged for those families.
 

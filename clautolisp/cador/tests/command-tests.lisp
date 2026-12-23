@@ -1793,6 +1793,42 @@ default value DEFAULT at the origin). Returns nothing useful."
       (clautolisp.cador::%cmd-dimregen mock nil)
       (is (< (abs (- 45.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-6)))))
 
+(test command-dimregen-recomputes-an-arc-length-dimension
+  ;; DIMREGEN regenerates an arc-length dimension from its stored geometry (centre 15,
+  ;; measured-arc endpoints 13 / 14, dimension-arc point 10). A quarter arc r10 at the
+  ;; origin measures length 10*pi/2 = 15.708; move the stored arc end (group 14) to
+  ;; (-10,0), a half sweep, and DIMREGEN recomputes the length (group 42) to 10*pi =
+  ;; 31.416. This also exercises the type-5 subclass split: an arc-length dimension
+  ;; (AcDbArcDimension) must regen as arc-length, never as a 3-point angular dimension,
+  ;; which shares the group-70 base type 5.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command
+     mock '("._arc" "10,0" "7.0710678,7.0710678" "0,10"))
+    (clautolisp.autolisp-host:host-command mock '("._dimarc" "10,0" "20,20"))
+    (let ((dim (first (clautolisp.cador::%all-dimensions mock))))
+      (is (< (abs (- (* 10.0d0 (/ pi 2.0d0))
+                     (clautolisp.cador::%entity-group-value dim 42))) 1d-3))
+      (clautolisp.cador::%entity-set-group dim 14 (list -10.0d0 0.0d0 0.0d0))
+      (clautolisp.cador::%cmd-dimregen mock nil)
+      (is (< (abs (- (* 10.0d0 pi)
+                     (clautolisp.cador::%entity-group-value dim 42))) 1d-3)))))
+
+(test command-dimregen-leaves-a-jogged-dimension-unchanged
+  ;; A jogged radius dimension (group-70 type 4, AcDbRadialDimensionLarge) deliberately
+  ;; does not store its leader / jog definition points, so it is NOT regenerable:
+  ;; %regen-dimension returns NIL and leaves the dimension untouched. In particular it
+  ;; must not be regenerated as a plain radius (which the type-4 dispatch would otherwise
+  ;; do, flattening the jog) -- the block member count is unchanged.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (clautolisp.autolisp-host:host-command mock '("._dimjogged" "5,0" "5,5" "15,0" "10,2"))
+    (let* ((dim (first (clautolisp.cador::%all-dimensions mock)))
+           (block (clautolisp.cador::%entity-group-value dim 2))
+           (drawing (clautolisp.cador::cador-active-drawing mock))
+           (before (length (clautolisp.drawing:block-entities drawing block))))
+      (is (null (clautolisp.cador::%regen-dimension mock dim)))
+      (is (= before (length (clautolisp.drawing:block-entities drawing block)))))))
+
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate
   ;; dimension adds ordinate dimensions on the SAME datum axis. Base: an X-datum
