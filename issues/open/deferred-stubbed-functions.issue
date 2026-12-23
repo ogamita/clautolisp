@@ -163,9 +163,8 @@ phases 8-16 for the per-surface schedule.
     (LAYER / LTYPE / TEXTSTYLE / VPORT / VIEW / DIMSTYLE / UCS /
     APPID / BLOCK).
 
-  * Selection / pickset / collection (3): VLE-COLLECTION->LIST,
-    VLE-SELECTIONSET->LIST, VLE-SAFEARRAY->LIST. Real once
-    the host serves selection sets + the ActiveX SAFEARRAY type.
+  * Selection / pickset (1): VLE-SELECTIONSET->LIST. (The collection
+    and safearray helpers are done: activex-emulation-1, 2.6.85.)
 
   * UI display (5): VLE-DISPLAYPAUSE, VLE-DISPLAYUPDATE,
     VLE-EDITTEXTINPLACE, VLE-HIDEPROMPTMENU,
@@ -241,9 +240,8 @@ nil unless documented otherwise.
     TRANSPARENCY + SET-TRUECOLOR. Viewport-layer overrides.
   * VL-VECTOR-PROJECT-POINTTOENTITY: geometry op needing the
     entity DB.
-  * ActiveX property accessors (6): LISTALLPROPERTIES,
-    DUMPALLPROPERTIES, ISPROPERTYREADONLY, ISPROPERTYVALID,
-    GETPROPERTYVALUE, SETPROPERTYVALUE. No COM bridge.
+  * The six property accessors (GETPROPERTYVALUE etc.) are done:
+    activex-emulation-1, 2.6.85.
   * BricsCAD-specific (4): BCAD$DISABLE-EXTENDED-ERROR,
     BCAD$LICENSELEVELS, LISP$INSTALL, LISP$ENABLEFASTCOM.
     Vendor-specific configuration knobs.

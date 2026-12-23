@@ -747,3 +747,276 @@ under DIALECT on a fresh cador."
                (%entity-events dialect "(vla-setbulge pl 0 0.5)"
                                "(progn (entmake '((0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (8 . \"0\") (100 . \"AcDbPolyline\") (90 . 2) (70 . 0) (10 0.0 0.0) (10 1.0 0.0)))
                                        (setq pl (vlax-ename->vla-object (entlast))))")))))
+
+;;;; activex-emulation-1: answers that were nil or T for lack of an implementation,
+;;;; measured on AutoCAD 2022, BricsCAD V25.2 and V27.1
+;;;; (probes/sunset/probe-activex-step1.lsp, -step1b.lsp, probe-property-values.lsp).
+
+(defparameter +activex-prelude+
+  "(vl-load-com) (setq doc (vla-get-activedocument (vlax-get-acad-object)) ms (vla-get-modelspace doc) tss (vla-get-textstyles doc)) "
+  "The document, its model space and its text styles.")
+
+(defun %activex-print (dialect source)
+  "SOURCE's value after +ACTIVEX-PRELUDE+, printed; ERR for an error."
+  (values (%dialect-print dialect (concatenate 'string +activex-prelude+ source))))
+
+(test text-styles-are-a-live-collection
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (flet ((is-print (expected source)
+             (is (equal expected (%activex-print dialect source)) "~A: ~A" dialect source)))
+      (is-print "(1 \"Standard\")" "(list (vla-get-count tss) (vla-get-name (vla-item tss 0)))")
+      ;; the same values through ActiveX and through the table
+      (is-print "(0.8 2.5 0.1 \"txt.shx\" 2)"
+                "(setq s (vla-add tss \"AXS\")) (vla-put-width s 0.8) (vla-put-height s 2.5) (vla-put-obliqueangle s 0.1) (vla-put-fontfile s \"txt.shx\") (vla-put-textgenerationflag s 2) (mapcar '(lambda (c) (cdr (assoc c (tblsearch \"STYLE\" \"AXS\")))) '(41 40 50 3 71))")
+      (is-print "(\"AXS\" \"b.shx\" \"\" 1.5 0.9)"
+                "(entmake '((0 . \"STYLE\") (100 . \"AcDbSymbolTableRecord\") (100 . \"AcDbTextStyleTableRecord\") (2 . \"AXS\") (70 . 0) (40 . 1.5) (41 . 0.9) (3 . \"b.shx\"))) (setq s (vla-item tss \"axs\")) (list (vla-get-name s) (vla-get-fontfile s) (vla-get-bigfontfile s) (vla-get-height s) (vla-get-width s))")
+      ;; the current style
+      (is-print "(\"Standard\" \"AXS\")"
+                "(setq old (vla-get-name (vla-get-activetextstyle doc))) (vla-put-activetextstyle doc (vla-add tss \"AXS\")) (list old (getvar \"TEXTSTYLE\"))")
+      (is-print "nil" "(vla-delete (vla-add tss \"AXS\")) (tblsearch \"STYLE\" \"AXS\")")
+      (is-print "ERR" "(vla-item tss \"NOSUCH\")")
+      (is-print "nil" "(vla-put-height (vla-add tss \"AXS\") 1.0)")))
+  ;; a new style's height, and a width of zero
+  (is (equal "0.0" (%activex-print :autocad-2022 "(vla-get-height (vla-add tss \"AXS\"))")))
+  (is (equal "0.2" (%activex-print :bricscad-v27 "(vla-get-height (vla-add tss \"AXS\"))")))
+  (is (equal "ERR" (%activex-print :autocad-2022 "(vla-put-width (vla-add tss \"AXS\") 0.0)")))
+  (is (equal "nil" (%activex-print :bricscad-v27 "(vla-put-width (vla-add tss \"AXS\") 0.0)"))))
+
+(test styles-and-layers-are-renamed-with-their-records
+  (let ((rename-style "(vla-put-name (vla-add tss \"AXN\") \"AXM\") (list (null (tblsearch \"STYLE\" \"AXN\")) (cdr (assoc 2 (tblsearch \"STYLE\" \"AXM\"))))"))
+    ;; the Name of a text style is read-only on AutoCAD
+    (is (equal "ERR" (%activex-print :autocad-2022 rename-style)))
+    (is (equal "(T \"AXM\")" (%activex-print :bricscad-v27 rename-style))))
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (flet ((is-print (expected source)
+             (is (equal expected (%activex-print dialect source)) "~A: ~A" dialect source)))
+      ;; the entities of a layer follow it
+      (is-print "(T \"AXK\" \"AXK\")"
+                "(vla-add (vla-get-layers doc) \"AXL\") (entmake '((0 . \"POINT\") (8 . \"AXL\") (10 0.0 0.0 0.0))) (vla-put-name (vla-item (vla-get-layers doc) \"AXL\") \"AXK\") (list (null (tblsearch \"LAYER\" \"AXL\")) (cdr (assoc 2 (tblsearch \"LAYER\" \"AXK\"))) (cdr (assoc 8 (entget (entlast)))))")
+      (is-print "ERR" "(vla-put-name (vla-item (vla-get-layers doc) \"0\") \"AXZ\")")
+      (is-print "ERR" "(vla-delete (vla-item tss \"Standard\"))")))
+  ;; a style in use is deleted on BricsCAD only
+  (let ((delete-used "(setq s (vla-add tss \"AXS\")) (entmake '((0 . \"TEXT\") (8 . \"0\") (10 0.0 0.0 0.0) (40 . 1.0) (1 . \"x\") (7 . \"AXS\"))) (vla-delete s) (tblsearch \"STYLE\" \"AXS\")"))
+    (is (equal "ERR" (%activex-print :autocad-2022 delete-used)))
+    (is (equal "nil" (%activex-print :bricscad-v27 delete-used)))))
+
+(test the-linetypes-collection-has-members
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (is (equal "\"DASHED\""
+               (%activex-print dialect "(vla-load (vla-get-linetypes doc) \"DASHED\" \"acad.lin\") (vla-get-name (vla-item (vla-get-linetypes doc) \"dashed\"))")))))
+
+(test collections-and-safearrays-become-lists
+  (flet ((is-print (expected source)
+           (is (equal expected (%activex-print :bricscad-v27 source)) "~A" source)))
+    (dolist (name '("vle-collection->list" "vla-collection->list"))
+      (is-print "(\"0\")" (format nil "(mapcar 'vla-get-name (~A (vla-get-layers doc)))" name))
+      (is-print "nil" (format nil "(~A (vla-addline ms (vlax-3d-point 0 0 0) (vlax-3d-point 1 1 0)))" name))
+      (is-print "ERR" (format nil "(~A doc 'Layers)" name))
+      (is-print "nil" (format nil "(~A \"abc\")" name)))
+    (is-print "(1.0 2.0 3.0)" "(vle-safearray->list (vlax-safearray-fill (vlax-make-safearray vlax-vbdouble '(0 . 2)) '(1.0 2.0 3.0)))")
+    (is-print "((1 2) (3 4))" "(vle-safearray->list (vlax-safearray-fill (vlax-make-safearray vlax-vbinteger '(0 . 1) '(0 . 1)) '((1 2) (3 4))))")
+    (is-print "ERR" "(vle-safearray->list (vlax-3d-point 1 2 3))")
+    (is-print "ERR" "(vle-safearray->list nil)")
+    (is-print "((T NIL NIL) (NIL T NIL) (NIL NIL T))"
+              "(mapcar '(lambda (f) (mapcar f (list (vlax-make-variant 1) (vlax-make-safearray vlax-vbdouble '(0 . 2)) doc))) '(vle-variantp vle-safearrayp vle-vlaobjectp))")))
+
+(defun %reactor-events (dialect constructor events source)
+  "What the reactor of CONSTRUCTOR for EVENTS records while SOURCE runs, printed:
+a list of (EVENT ARGUMENT...), a string argument as STR and an object as VLA-OBJECT."
+  (string-upcase
+   (%activex-print
+    dialect
+    (format nil "(setq evs nil) (defun cb (r a) (setq evs (cons (cons (vlr-current-reaction-name) (mapcar '(lambda (x) (if (numberp x) x (type x))) a)) evs))) (setq rr (~A nil '(~{(~A . cb)~^ ~}))) ~A (vlr-remove rr) (reverse evs)"
+            constructor events source))))
+
+(test undo-gives-its-events
+  (let ((events '(":vlr-undosubcommandbegin" ":vlr-undosubcommandend" ":vlr-undosubcommandmark"
+                  ":vlr-undosubcommandback" ":vlr-undosubcommandnumber")))
+    (dolist (dialect '(:autocad-2022 :bricscad-v27))
+      (is (equal "((:VLR-UNDOSUBCOMMANDBEGIN 0) (:VLR-UNDOSUBCOMMANDEND 0) (:VLR-UNDOSUBCOMMANDMARK 0) (:VLR-UNDOSUBCOMMANDBACK 0) (:VLR-UNDOSUBCOMMANDNUMBER 0 1) (:VLR-UNDOSUBCOMMANDNUMBER 0 1))"
+                 (%reactor-events dialect "vlr-undo-reactor" events
+                                  "(foreach o '(\"_BE\" \"_E\" \"_M\" \"_B\" 1) (command \"_.UNDO\" o)) (command \"_.U\")"))
+          "~A" dialect))
+    (is (equal "((:VLR-UNDOSUBCOMMANDBEGIN 0) (:VLR-UNDOSUBCOMMANDEND 0))"
+               (%reactor-events :autocad-2022 "vlr-undo-reactor" events
+                                "(vla-startundomark doc) (vla-endundomark doc)")))
+    (is (equal "NIL" (%reactor-events :bricscad-v27 "vlr-undo-reactor" events
+                                      "(vla-startundomark doc) (vla-endundomark doc)")))))
+
+(test a-save-gives-beginsave-then-savecomplete
+  (uiop:with-temporary-file (:pathname file :type "dxf")
+    (dolist (dialect '(:autocad-2022 :bricscad-v27))
+      (dolist (source '("(vla-saveas doc \"~A\")" "(command \"_.SAVE\" \"~A\")"))
+        (is (equal "((:VLR-BEGINSAVE VLA-OBJECT STR) (:VLR-SAVECOMPLETE VLA-OBJECT STR))"
+                   (%reactor-events dialect "vlr-dwg-reactor" '(":vlr-beginsave" ":vlr-savecomplete")
+                                    (format nil source (uiop:native-namestring file))))
+            "~A ~A" dialect source)))))
+
+(defparameter +property-objects+
+  "(progn (defun mk (d) (entmake d) (entlast))
+ (entmake '((0 . \"BLOCK\") (2 . \"PB\") (70 . 0) (10 0.0 0.0 0.0))) (entmake '((0 . \"LINE\") (8 . \"0\") (10 0.0 0.0 0.0) (11 1.0 1.0 0.0))) (entmake '((0 . \"ENDBLK\")))
+ (setq li (mk '((0 . \"LINE\") (8 . \"0\") (10 0.0 0.0 0.0) (11 3.0 4.0 0.0)))
+       ci (mk '((0 . \"CIRCLE\") (8 . \"0\") (10 1.0 2.0 0.0) (40 . 2.0)))
+       ar (mk '((0 . \"ARC\") (8 . \"0\") (10 1.0 2.0 0.0) (40 . 2.0) (50 . 0.5) (51 . 2.0)))
+       pl (mk '((0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (8 . \"0\") (100 . \"AcDbPolyline\") (90 . 3) (70 . 1) (43 . 0.0) (10 0.0 0.0) (10 4.0 0.0) (10 4.0 3.0)))
+       te (mk '((0 . \"TEXT\") (8 . \"0\") (10 1.0 2.0 0.0) (40 . 2.5) (1 . \"abc\") (50 . 0.5) (41 . 0.8) (51 . 0.1) (7 . \"Standard\")))
+       mt (mk '((0 . \"MTEXT\") (100 . \"AcDbEntity\") (8 . \"0\") (100 . \"AcDbMText\") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 20.0) (71 . 1) (1 . \"mtx\") (7 . \"Standard\")))
+       in (mk '((0 . \"INSERT\") (8 . \"0\") (2 . \"PB\") (10 1.0 2.0 0.0) (41 . 2.0) (42 . 3.0) (43 . 1.0) (50 . 0.5)))
+       po (mk '((0 . \"POINT\") (8 . \"0\") (10 1.0 2.0 0.0)))) nil) "
+  "One entity of each measured type.")
+
+(defun %properties-print (dialect names)
+  "The value, rounded to four decimals, and the read-only flag of each property of
+NAMES, \"VARIABLE NAME\", printed."
+  (%activex-print
+   dialect
+   (format nil "~A (defun rd (x) (cond ((= (type x) 'REAL) (atof (rtos x 2 4))) ((= (type x) 'LIST) (mapcar 'rd x)) (t x))) (mapcar '(lambda (p) (list (rd (getpropertyvalue (eval (car p)) (cadr p))) (ispropertyreadonly (eval (car p)) (cadr p)))) '(~{~A~^ ~}))"
+           +property-objects+ names)))
+
+(test object-properties-have-the-measured-values
+  (flet ((check (dialect cases)
+           (is (equal (format nil "(~{~A~^ ~})" (mapcar #'second cases))
+                      (%properties-print dialect (mapcar #'first cases)))
+               "~A" dialect)))
+    (let ((both '(("(li \"Length\")" "(5.0 ~D)" 1 0) ("(li \"length\")" "(5.0 ~D)" 1 0)
+                  ("(li \"StartPoint\")" "((0.0 0.0 0.0) 0)") ("(li \"Color\")" "(\"256\" 0)")
+                  ("(li \"Angle\")" "(0.9273 1)") ("(li \"Delta\")" "((3.0 4.0 0.0) ~D)" 1 0)
+                  ("(li \"EndParam\")" "(5.0 1)") ("(li \"LineWeight\")" "(-1 0)")
+                  ("(li \"Visible\")" "(0 0)") ("(li \"IsPeriodic\")" "(0 1)")
+                  ("(ci \"Area\")" "(12.5664 ~D)" 1 0) ("(ci \"Diameter\")" "(4.0 0)")
+                  ("(ci \"Circumference\")" "(12.5664 0)") ("(ci \"IsPeriodic\")" "(1 1)")
+                  ("(ci \"Normal\")" "((0.0 0.0 1.0) ~D)" 1 0)
+                  ("(ar \"Length\")" "(3.0 1)") ("(ar \"Area\")" "(1.005 1)")
+                  ("(ar \"StartPoint\")" "((2.7552 2.9589 0.0) 1)")
+                  ("(ar \"StartParam\")" "(0.5 1)") ("(ar \"TotalAngle\")" "(1.5 ~D)" 1 0)
+                  ("(pl \"Length\")" "(12.0 1)") ("(pl \"Area\")" "(6.0 1)")
+                  ("(pl \"Closed\")" "(1 0)") ("(pl \"EndParam\")" "(3.0 1)")
+                  ("(pl \"IsOnlyLines\")" "(1 1)") ("(pl \"HasWidth\")" "(0 1)")
+                  ("(pl \"IsPeriodic\")" "(1 1)")
+                  ("(te \"TextString\")" "(\"abc\" 0)") ("(te \"Oblique\")" "(0.1 0)")
+                  ("(te \"WidthFactor\")" "(0.8 0)") ("(te \"AlignmentPoint\")" "((0.0 0.0 0.0) 1)")
+                  ("(mt \"Contents\")" "(\"mtx\" 0)") ("(mt \"Width\")" "(20.0 0)")
+                  ("(mt \"Location\")" "((1.0 2.0 0.0) 0)")
+                  ("(in \"Position\")" "((1.0 2.0 0.0) 0)") ("(in \"Rotation\")" "(0.5 0)")
+                  ("(in \"LinetypeScale\")" "(1.0 ~D)" 1 0))))
+      (loop for (dialect . column) in '((:autocad-2022 . 0) (:bricscad-v25 . 1) (:bricscad-v27 . 1))
+            do (check dialect
+                      (loop for (source expected . flags) in both
+                            collect (list source (if flags
+                                                     (format nil expected (nth column flags))
+                                                     expected))))))
+    ;; one product's only
+    (check :autocad-2022 '(("(li \"StartPoint/X\")" "(0.0 0)") ("(in \"ScaleFactors/Y\")" "(3.0 0)")
+                           ("(li \"Handle\")" "(nil 1)") ("(po \"Position/Y\")" "(2.0 0)")))
+    (check :bricscad-v27 '(("(pl \"Vertices\")" "(3 1)") ("(te \"Contents\")" "(\"abc\" 0)")
+                           ("(mt \"Position\")" "((1.0 2.0 0.0) 0)"))))
+  (dolist (case '((:autocad-2022 "(getpropertyvalue li \"Layer\")")
+                  (:autocad-2022 "(getpropertyvalue (vlax-ename->vla-object li) \"Length\")")
+                  (:autocad-2022 "(getpropertyvalue li \"NoSuch\")")
+                  (:bricscad-v27 "(getpropertyvalue li \"NoSuch\")")
+                  (:bricscad-v27 "(getpropertyvalue li \"StartPoint/X\")")
+                  (:bricscad-v27 "(ispropertyreadonly li \"NoSuch\")")
+                  (:bricscad-v27 "(getpropertyvalue li 'Color)")
+                  (:bricscad-v27 "(getpropertyvalue nil \"Color\")")
+                  (:bricscad-v27 "(listallproperties 'foo)")))
+    (is (equal "ERR" (%activex-print (first case)
+                                     (concatenate 'string +property-objects+ (second case))))
+        "~S" case))
+  (flet ((v27 (source) (%activex-print :bricscad-v27 (concatenate 'string +property-objects+ source))))
+    (is (equal "5.0" (v27 "(getpropertyvalue (vlax-ename->vla-object li) \"Length\")")))
+    (is (equal "(T T)" (v27 "(list (= (getpropertyvalue li \"Layer\") (tblobjname \"LAYER\" \"0\")) (= (getpropertyvalue te \"TextStyle\") (tblobjname \"STYLE\" \"Standard\")))")))
+    (is (equal "(\"Length~Native\" NIL)"
+               (v27 "(list (ispropertyvalid li \"length\") (ispropertyvalid li \"NoSuch\"))")))
+    (is (equal "(\"Angle~Native\" T)"
+               (v27 "(setq l (listallproperties li)) (list (car l) (= 'LIST (type (member \"Length~Native\" l))))")))))
+
+(test object-properties-are-set-as-measured
+  (flet ((check (dialect object name value codes expected)
+           (is (equal expected
+                      (%activex-print
+                       dialect
+                       (format nil "~A (setq r (vl-catch-all-apply 'setpropertyvalue (list ~A ~S ~A))) (cons (if (vl-catch-all-error-p r) 'E r) (vl-remove-if-not '(lambda (p) (member (car p) '~A)) (entget ~A)))"
+                               +property-objects+ object name value codes object)))
+               "~A ~A ~A ~A" dialect object name value)))
+    (loop for (object name value codes autocad bricscad)
+            in '(("li" "Color" "\"1\"" "(62 420)" "(nil (62 . 1))" "(T (62 . 1))")
+                 ("li" "Color" "\"red\"" "(62 420)" "(nil (62 . 0))" "(T (62 . 0))")
+                 ("li" "Color" "\"10,20,30\"" "(62 420)" "(nil (62 . 168) (420 . 660510))" "(T (62 . 168) (420 . 660510))")
+                 ("li" "Color" "\"BYLAYER\"" "(62 420)" "(nil (62 . 0))" "(T)")
+                 ("li" "Color" "5" "(62 420)" "(nil (62 . 5))" "(T (62 . 0))")
+                 ("li" "LayerId" "\"0\"" "(8)" "(E (8 . \"0\"))" "(E (8 . \"0\"))")
+                 ("li" "LinetypeScale" "3" "(48)" "(nil (48 . 3.0))" "(T (48 . 3.0))")
+                 ("li" "LinetypeScale" "\"4\"" "(48)" "(E)" "(E)")
+                 ("li" "StartPoint" "'(1.0 1.0 0.0)" "(10 11)" "(nil (10 1.0 1.0 0.0) (11 3.0 4.0 0.0))" "(T (10 1.0 1.0 0.0) (11 3.0 4.0 0.0))")
+                 ("li" "StartPoint/Y" "7.0" "(10)" "(nil (10 0.0 7.0 0.0))" "(E (10 0.0 0.0 0.0))")
+                 ("li" "Length" "10.0" "(11)" "(E (11 3.0 4.0 0.0))" "(T (11 6.0 8.0 0.0))")
+                 ("li" "Handle" "\"FF\"" "(39)" "(E)" "(E)")
+                 ("ci" "Radius" "-1.0" "(40)" "(E (40 . 2.0))" "(T (40 . -1.0))")
+                 ("ci" "Diameter" "8.0" "(40)" "(nil (40 . 4.0))" "(T (40 . 4.0))")
+                 ("pl" "Closed" "0" "(70)" "(nil (70 . 0))" "(T (70 . 0))")
+                 ("te" "TextString" "12" "(1)" "(E (1 . \"abc\"))" "(T (1 . \"12\"))")
+                 ("te" "Position" "'(3.0 3.0 0.0)" "(10)" "(nil (10 3.0 3.0 0.0))" "(T (10 3.0 3.0 0.0))")
+                 ("mt" "Contents" "\"new\"" "(1)" "(nil (1 . \"new\"))" "(T (1 . \"new\"))")
+                 ("in" "ScaleFactors/X" "5.0" "(41 42 43)" "(nil (41 . 5.0) (42 . 3.0) (43 . 1.0))" "(E (41 . 2.0) (42 . 3.0) (43 . 1.0))"))
+          do (check :autocad-2022 object name value codes autocad)
+             (check :bricscad-v27 object name value codes bricscad))))
+
+(test an-accmcolor-is-made-by-getinterfaceobject
+  (flet ((new (dialect progid)
+           (%activex-print
+            dialect
+            (format nil "(setq c (vla-getinterfaceobject (vlax-get-acad-object) ~S)) (setq a (list (vla-get-colormethod c) (vla-get-colorindex c))) (vla-setrgb c 10 20 30) (append a (list (vla-get-red c) (vla-get-green c) (vla-get-blue c) (vla-get-colormethod c) (vla-get-colorindex c)))"
+                    progid))))
+    (is (equal "(192 256 10 20 30 194 168)" (new :autocad-2022 "AutoCAD.AcCmColor.24")))
+    (dolist (progid '("AutoCAD.AcCmColor" "AutoCAD.AcCmColor.23" "AutoCAD.AcCmColor.25"))
+      (is (equal "ERR" (new :autocad-2022 progid)))
+      (is (equal "(192 256 10 20 30 194 168)" (new :bricscad-v27 progid))))))
+
+(test the-autocad-type-library-is-imported-with-its-prefixes
+  (let* ((directory (uiop:ensure-directory-pathname
+                     (merge-pathnames (format nil "clal-tlb-~36R/" (random (expt 36 8)))
+                                      (uiop:temporary-directory))))
+         (library (uiop:native-namestring (merge-pathnames "acax24enu.tlb" directory)))
+         (other (uiop:native-namestring (merge-pathnames "other.tlb" directory)))
+         (import "(vlax-import-type-library :tlb-filename ~S :methods-prefix \"axm-\" :properties-prefix \"axp-\" :constants-prefix \"axc-\")"))
+    (ensure-directories-exist directory)
+    (unwind-protect
+         (progn
+           (dolist (file (list library other))
+             (with-open-file (out file :direction :output :if-exists :supersede)
+               (write-line "a type library" out)))
+           (dolist (dialect '(:autocad-2022 :bricscad-v27))
+             (is (equal "(T \"0\" 1 SUBR)"
+                        (%activex-print
+                         dialect
+                         (format nil "(setq r ~@?) (axm-addline ms (vlax-3d-point 0 0 0) (vlax-3d-point 1 1 0)) (list r (axp-get-layer (vlax-ename->vla-object (entlast))) axc-acred (type axm-addline))"
+                                 import library)))
+                 "~A" dialect)
+             ;; a library whose names are not known is not said to be imported
+             (is (equal "nil" (%activex-print dialect (format nil import other)))))
+           (is (equal "nil" (%activex-print :bricscad-v27 (format nil import "/no/such/file.tlb"))))
+           (is (equal "ERR" (%activex-print :autocad-2022 (format nil import "/no/such/file.tlb")))))
+      (uiop:delete-directory-tree directory :validate (constantly t)))))
+
+(test the-insertion-of-a-file-gives-the-insert-events
+  (let ((events '(":vlr-begininsert" ":vlr-otherinsert" ":vlr-endinsert")))
+    (uiop:with-temporary-file (:pathname file :type "dxf")
+      (let ((name (uiop:native-namestring file)))
+        (dolist (source '("(command \"_.INSERT\" (strcat \"AXF=\" ~S) \"0,0\" 1 1 0)"
+                          "(vla-insertblock ms (vlax-3d-point 0 0 0) ~S 1 1 1 0)"))
+          (is (equal "((:VLR-BEGININSERT VLA-OBJECT STR VLA-OBJECT) (:VLR-OTHERINSERT VLA-OBJECT VLA-OBJECT) (:VLR-ENDINSERT VLA-OBJECT))"
+                     (%reactor-events
+                      :bricscad-v27 "vlr-insert-reactor" events
+                      (format nil "(entmake '((0 . \"LINE\") (8 . \"0\") (10 0.0 0.0 0.0) (11 1.0 1.0 0.0))) (vla-saveas doc ~S) ~@?"
+                              name source name)))
+              "~A" source))))
+    ;; a block of the drawing gives none
+    (is (equal "NIL" (%reactor-events
+                      :bricscad-v27 "vlr-insert-reactor" events
+                      "(entmake '((0 . \"BLOCK\") (2 . \"PB\") (70 . 0) (10 0.0 0.0 0.0))) (entmake '((0 . \"ENDBLK\"))) (command \"_.INSERT\" \"PB\" \"0,0\" 1 1 0) (vla-insertblock ms (vlax-3d-point 0 0 0) \"PB\" 1 1 1 0)")))))
+
+(test undo-control-and-auto-give-their-events
+  (is (equal "((:VLR-UNDOSUBCOMMANDAUTO 4 NIL) (:VLR-UNDOSUBCOMMANDAUTO 4 SYM) (:VLR-UNDOSUBCOMMANDCONTROL 4 1) (:VLR-UNDOSUBCOMMANDCONTROL 4 2))"
+             (%reactor-events :bricscad-v27 "vlr-undo-reactor"
+                              '(":vlr-undosubcommandauto" ":vlr-undosubcommandcontrol")
+                              "(command \"_.UNDO\" \"_A\" \"_OFF\") (command \"_.UNDO\" \"_A\" \"_ON\") (command \"_.UNDO\" \"_C\" \"_O\") (command \"_.UNDO\" \"_C\" \"_A\")"))))

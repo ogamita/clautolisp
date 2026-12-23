@@ -24,7 +24,7 @@ magnitude, not a coverage measure.
 
 * Steps, in order
 
-1. [[file:activex-emulation-1-misleading-answers.issue][activex-emulation-1-misleading-answers]]: what answers wrongly today
+1. [[file:../closed/activex-emulation-1-misleading-answers.issue][activex-emulation-1-misleading-answers]] (done, 2.6.85): what answers wrongly today
    (with [[file:../closed/reactor-events-missed-by-com-edits.issue][reactor-events-missed-by-com-edits]]).
 2. [[file:activex-emulation-2-object-model.issue][activex-emulation-2-object-model]]: the Fast-COM names the drawing model
    already supports.

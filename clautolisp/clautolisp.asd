@@ -267,6 +267,10 @@
    (:file "cador/source/option-keywords")
    (:file "cador/source/com-progids")
    (:file "cador/source/vlax-api")
+   ;; Document.TextStyles (activex-emulation-1)
+   (:file "cador/source/text-styles")
+   ;; GETPROPERTYVALUE ... (activex-emulation-1)
+   (:file "cador/source/object-properties")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))
   :in-order-to ((asdf:test-op

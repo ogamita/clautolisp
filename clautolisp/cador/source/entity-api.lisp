@@ -960,13 +960,13 @@ once.")
 ;;; Not modelled: the events of the owner (the BLOCK_RECORD), those that AutoCAD and
 ;;; BricsCAD order differently around a new entity, and VLA-UPDATE's on AutoCAD.
 
-(defun %database-argument (host document)
+(defun %database-argument (host document &optional always-p)
   "The first element of a database event's arguments, a VLA-object: the active
 document's, which answers for its database here. NIL when no database reactor is
-there to see it."
-  (and (some (lambda (reactor)
+there to see it, unless ALWAYS-P."
+  (and (or always-p (some (lambda (reactor)
                (eq :acdb (clautolisp.autolisp-runtime:reactor-kind reactor)))
-             (clautolisp.autolisp-runtime:all-document-reactors document))
+             (clautolisp.autolisp-runtime:all-document-reactors document)))
        (ignore-errors
         (host-vlax-get-property host (host-vlax-get-acad-object host) "ActiveDocument"))))
 

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.84 / alfe 2.6.84 /
-read-autolisp 2.6.84). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.85 / alfe 2.6.85 /
+read-autolisp 2.6.85). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -688,6 +688,18 @@ erase notify as ~entmod~ and ~entdel~ do. An object reactor gets ~:vlr-erased~ a
 ~:vlr-modifiedXData~ and ~:vlr-objectClosed~. A database reactor gets ~:vlr-objectOpenedForModify~,
 no longer gets ~:vlr-objectReappended~ for a new entity, and its callback gets the list
 ~(database ename)~ where it got ~(ename)~. ~vlr-acdb-reactor~ takes its two documented arguments.
+2.6.85: names that answered nil, or wrongly, now work. ActiveX: ~TextStyles~ and its ~TextStyle~
+objects, ~ActiveTextStyle~, the members of ~Linetypes~, an ~AcCmColor~ from ~GetInterfaceObject~,
+and renaming a layer or a text style through ~Name~. ~getpropertyvalue~, ~setpropertyvalue~,
+~ispropertyreadonly~, ~ispropertyvalid~, ~listallproperties~ and ~dumpallproperties~ work for
+lines, circles, arcs, light polylines, texts, inserts and points; the manual says which
+properties are missing. ~vle-collection->list~, ~vla-collection->list~, ~vle-safearray->list~,
+~vle-variantp~, ~vle-safearrayp~ and ~vle-vlaobjectp~ do what their names say, and
+~vlax-safearray->list~ gives nested lists for several dimensions. ~vlax-import-type-library~
+defines the prefixed names of the library of AutoCAD or BricsCAD, and no longer returns ~T~ for
+a file that is not there. Reactors get the events of saving, of inserting a file and of undo.
+~vlax-put-property~, ~vlax-put~ and the ~vla-put-...~ functions return ~nil~, as on AutoCAD and
+BricsCAD; they returned the value.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

@@ -199,51 +199,83 @@ the stored bits cador does not model."
        (or (string= token "")
            (%command-option-p token "y" "yes" "n" "no"))))
 
+;;; The undo reactor's events, measured 2026-12-23 on AutoCAD 2022, BricsCAD
+;;; V25.2 and V27.1 (probe-activex-step1.lsp): between commandWillStart and
+;;; commandEnded, BEgin / End / Mark / Back give theirs with (0), a number and
+;;; U undoSubcommandNumber with (0 COUNT); Auto gives undoSubcommandAuto with
+;;; (4 T) or (4 nil), Control undoSubcommandControl with (4 OPTION), 0 None, 1 One, 2
+;;; All (probe-activex-step1b.lsp). AutoCAD gives those of
+;;; Document.StartUndoMark and EndUndoMark too, BricsCAD not.
+
+(defun %signal-undo-event (reaction &rest args)
+  (apply #'%signal-reaction :undo reaction 0 args))
+
+(defun %signal-undo-option (reaction option)
+  (%signal-reaction :undo reaction 4 option))
+
 (defun %cmd-undo (host tokens)
   "UNDO: Enter the number of operations to undo or
 [Auto/Control/BEgin/End/Mark/Back] <1>."
   (let ((token (first tokens)))
     (cond
       ((or (null tokens) (equal token ""))
+       (%signal-undo-event :vlr-undosubcommandnumber 1)
        (cador-undo-steps host 1)
        (rest tokens))
       ((or (realp token) (%command-token-number token))
        (let ((count (if (realp token) token (%command-token-number token))))
-         (cador-undo-steps host (max 0 (round count))))
+         (setf count (max 0 (round count)))
+         (%signal-undo-event :vlr-undosubcommandnumber count)
+         (cador-undo-steps host count))
        (rest tokens))
-      ((%command-option-p token "be" "begin") (cador-undo-begin host) (rest tokens))
-      ((%command-option-p token "e" "end") (cador-undo-end host) (rest tokens))
-      ((%command-option-p token "m" "mark") (cador-undo-mark host) (rest tokens))
+      ((%command-option-p token "be" "begin")
+       (%signal-undo-event :vlr-undosubcommandbegin)
+       (cador-undo-begin host) (rest tokens))
+      ((%command-option-p token "e" "end")
+       (%signal-undo-event :vlr-undosubcommandend)
+       (cador-undo-end host) (rest tokens))
+      ((%command-option-p token "m" "mark")
+       (%signal-undo-event :vlr-undosubcommandmark)
+       (cador-undo-mark host) (rest tokens))
       ((%command-option-p token "b" "back")
        (let ((rest (rest tokens)))
          (if (plusp (cador-undo-marks host))
-             (progn (cador-undo-back host) rest)
+             (progn (%signal-undo-event :vlr-undosubcommandback)
+                    (cador-undo-back host)
+                    rest)
              ;; "This will undo everything. OK? <Y>"
              (let ((answer (and (%undo-yes-no-token-p (first rest)) (pop rest))))
                (unless (and answer (%command-option-p answer "n" "no"))
+                 (%signal-undo-event :vlr-undosubcommandback)
                  (cador-undo-back host))
                rest))))
       ((%command-option-p token "a" "auto")
        (let ((rest (rest tokens))
              (state (%undo-state host)))
          (cond ((%command-option-p (first rest) "on")
+                (%signal-undo-option :vlr-undosubcommandauto (clautolisp.autolisp-runtime:autolisp-true-symbol))
                 (setf (undo-state-auto state) t) (rest rest))
                ((%command-option-p (first rest) "off")
+                (%signal-undo-option :vlr-undosubcommandauto nil)
                 (setf (undo-state-auto state) nil) (rest rest))
                (t (when (equal (first rest) "") (pop rest)) rest))))
       ((%command-option-p token "c" "control")
        (let ((rest (rest tokens)))
          (cond ((%command-option-p (first rest) "a" "all")
+                (%signal-undo-option :vlr-undosubcommandcontrol 2)
                 (cador-undo-control host :all) (rest rest))
                ((%command-option-p (first rest) "n" "none")
+                (%signal-undo-option :vlr-undosubcommandcontrol 0)
                 (cador-undo-control host :none) (rest rest))
                ((%command-option-p (first rest) "o" "one")
+                (%signal-undo-option :vlr-undosubcommandcontrol 1)
                 (cador-undo-control host :one) (rest rest))
                (t (when (equal (first rest) "") (pop rest)) rest))))
       (t (error "invalid option ~S" token)))))
 
 (defun %cmd-u (host tokens)
   "U: undo the last step."
+  (%signal-undo-event :vlr-undosubcommandnumber 1)
   (cador-undo-steps host 1)
   tokens)
 

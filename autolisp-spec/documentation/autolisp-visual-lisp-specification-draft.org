@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.12
+#+VERSION: 0.14.13
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -72562,7 +72562,7 @@ Visual LISP Property Function
 Sets the value of a property on an automation object.
 
 *** Return Values
-Host-defined success value.
+~nil~ (measured 2026-12-23 in AutoCAD 2022, BricsCAD V25.2 and V27.1, ~probes/sunset/probe-activex-step1b.lsp~); so do ~vlax-put~ and the ~vla-put-...~ functions.
 
 *** Side Effects
 Mutates the state of the target automation object.
@@ -72578,8 +72578,8 @@ Core part of the ActiveX/VLA property-setting model.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- BricsCAD V26: documented.
+- Status: both; measured on AutoCAD 2022 and BricsCAD V25 / V27.
 
 *** Source Notes
 - [About Obtaining and Setting an Object's Property (AutoLISP/ActiveX)](https://help.autodesk.com/cloudhelp/2024/FRA/AutoCAD-AutoLISP/files/GUID-3221619A-85E4-470E-AF2E-34048BB3DED5.htm)
@@ -72607,10 +72607,25 @@ Property Function
 Returns the value of a named property of an object.
 
 *** Return Values
-Property value.
+The value of the property: an integer (also for a truth value, 0 or 1), a real, a
+string, a point, or an entity name (a layer, a linetype, a text style, an owner).
 
 *** Side Effects
 None.
+
+*** Notes
+Measured 2026-12-23 in AutoCAD 2022, BricsCAD V25.2 and V27.1 (~probes/sunset/probe-property-values.lsp~):
+- The names are not the ActiveX ones. ~LayerId~, ~LinetypeId~ and ~TextStyleId~ are entity
+  names, not strings; ~Color~ is a string, ~"256"~ for ByLayer; an INSERT and a TEXT have
+  ~Position~, not ~InsertionPoint~. Upper and lower case are the same.
+- AutoCAD takes a coordinate by its own name, ~"StartPoint/X"~; BricsCAD does not.
+- BricsCAD has ~Layer~, ~Linetype~ and ~TextStyle~ besides the names in ~Id~, ~ScaleX~,
+  ~ScaleY~ and ~ScaleZ~ where AutoCAD has ~ScaleFactors~, and ~PositionPoint~ of a POINT
+  where AutoCAD has ~Position~.
+- On AutoCAD ~Handle~ is ~nil~; on BricsCAD it is the handle.
+
+*** Exceptional Situations
+An error for a name the object does not have and for an argument that is no entity name.
 
 *** Compatibility
 - added by Autodesk in AutoCAD 2011
@@ -72619,8 +72634,8 @@ None.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- BricsCAD V26: documented.
+- Status: both; measured on AutoCAD 2022 and BricsCAD V25 / V27.
 
 *** Source Notes
 - [What's New or Changed with AutoLISP](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP/files/GUID-037BF4D4-755E-4A5C-8136-80E85CCEDF3E.htm)
@@ -72650,10 +72665,15 @@ Property Function
 Sets the value of a named property of an object.
 
 *** Return Values
-Host-defined success value.
+~nil~ on AutoCAD, ~T~ on BricsCAD (measured 2026-12-23 in AutoCAD 2022, BricsCAD V25.2 and V27.1).
 
 *** Side Effects
 Mutates the target object's property state.
+
+*** Exceptional Situations
+An error for an unknown property, a read-only one, or a value of another type. What is
+read-only differs: ~Length~, ~Delta~ and the ~Area~ of a CIRCLE can be set on BricsCAD, not
+on AutoCAD.
 
 *** Compatibility
 - added by Autodesk in AutoCAD 2011
@@ -72661,8 +72681,8 @@ Mutates the target object's property state.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- BricsCAD V26: documented.
+- Status: both; measured on AutoCAD 2022 and BricsCAD V25 / V27.
 
 *** Source Notes
 - [What's New or Changed with AutoLISP](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP/files/GUID-037BF4D4-755E-4A5C-8136-80E85CCEDF3E.htm)
@@ -72691,19 +72711,24 @@ Property Function
 Tests whether a named property is read-only.
 
 *** Return Values
-- `T` if the property is read-only
-- `nil` otherwise
+- 1 if the property is read-only
+- 0 otherwise
+
+Measured 2026-12-23 in AutoCAD 2022, BricsCAD V25.2 and V27.1; not ~T~ and ~nil~.
 
 *** Side Effects
 None.
+
+*** Exceptional Situations
+An error for a name the object does not have.
 
 *** Compatibility
 Part of the Autodesk generic property-function additions from AutoCAD 2011.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- BricsCAD V26: documented.
+- Status: both; measured on AutoCAD 2022 and BricsCAD V25 / V27.
 
 *** Source Notes
 - [What's New or Changed with AutoLISP](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP/files/GUID-037BF4D4-755E-4A5C-8136-80E85CCEDF3E.htm)
@@ -72732,7 +72757,7 @@ Property Function
 Displays or reports all available properties of an object.
 
 *** Return Values
-Host-defined diagnostic/reporting value.
+~nil~ (measured 2026-12-23 in AutoCAD 2022, BricsCAD V25.2 and V27.1).
 
 *** Side Effects
 Produces diagnostic output or property listing side effects in the host environment.
@@ -72742,8 +72767,8 @@ Added by Autodesk in AutoCAD 2011 as part of the generic property family.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- BricsCAD V26: documented.
+- Status: both; measured on AutoCAD 2022 and BricsCAD V25 / V27.
 
 *** Source Notes
 - [What's New or Changed with AutoLISP](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP/files/GUID-037BF4D4-755E-4A5C-8136-80E85CCEDF3E.htm)
@@ -73049,10 +73074,15 @@ Creates or registers bindings based on external type-library metadata.
 - Autodesk recommends calling this at top level, before any code that uses the generated wrappers or constants.
 - Autodesk recommends avoiding absolute paths for portability.
 
+- A file that is not there gives ~nil~ on BricsCAD V25 / V27 and an error on AutoCAD 2022
+  (measured 2026-12-23, ~probes/sunset/probe-activex-step1.lsp~).
+- Without prefixes the names of the library are defined as they are, and can replace
+  built-in functions: the ~Read~ of ~scrrun.dll~ replaced ~read~ on AutoCAD 2022.
+
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
-- BricsCAD V26: presumed compatible (no contradicting page found).
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- BricsCAD V26: documented.
+- Status: both; measured on AutoCAD 2022 and BricsCAD V25 / V27.
 
 *** Source Notes
 - [vlax-import-type-library (AutoLISP)](https://help.autodesk.com/cloudhelp/2026/CHS/AutoCAD-LT-AutoLISP-Reference/files/GUID-1699B6A0-C4A6-4BC4-82DF-5040CFF3394A.htm)
@@ -81763,7 +81793,8 @@ BricsCAD Extension Function
 Converts an ActiveX collection into an AutoLISP list.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+As ~vle-collection->list~: the list of the members, in order; ~nil~ for an object that is
+no collection (measured on BricsCAD V25 / V27, 2026-12-23).
 
 *** Side Effects
 Vendor-defined.
@@ -83659,8 +83690,8 @@ BricsCAD Generic-Properties Function
 isPropertyValid (ispropertyvalid ename property) This function verifies whether the specified property is applicable for the object or entity ename.
 
 *** Return Values
-T if property is applicable
-for the given object or entity
+Documented: T if the property is applicable for the object. Measured on BricsCAD V25 and
+V27 (2026-12-23): the full name of the property, ="Length~Native"=, or ~nil~.
 
 *** Examples
 #+begin_example
@@ -83695,14 +83726,15 @@ BricsCAD Generic-Properties Function
 
 *** Syntax
 #+begin_example
-(listallproperties)
+(listallproperties ename)
 #+end_example
 
 *** Description
 BricsCAD-only function. See vendor page cited under Source Notes.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+The sorted list of the names, each with its name space: =("Angle~Native" "BlockId~Native" ...)=
+(measured on BricsCAD V25 / V27, 2026-12-23).
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -85349,8 +85381,8 @@ BricsCAD VLE Library Function
 creates a normal list of items from given COM collection collection
 
 *** Return Values
-list of items, or NIL if
-collection is empty
+The list of the items; ~nil~ if the collection is empty, and for an argument that is no
+collection (measured on BricsCAD V25 / V27, 2026-12-23).
 
 *** Examples
 #+begin_example
@@ -87773,8 +87805,8 @@ BricsCAD VLE Library Function
 creates a normal list of items from given SafeArray safearray
 
 *** Return Values
-list of items, or NIL
-if safearray is empty
+The list of the items, or ~nil~ if the safearray is empty. An array of several dimensions
+gives nested lists. A variant and ~nil~ are errors (measured on BricsCAD V25 / V27, 2026-12-23).
 
 *** Examples
 #+begin_example
