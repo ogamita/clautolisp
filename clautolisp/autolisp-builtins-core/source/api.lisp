@@ -10256,8 +10256,13 @@ list of their values; the method returns nil.")
 (defun %split-output-arguments (method args)
   "(values INPUTS OUTPUTS) of the arguments ARGS of METHOD, OUTPUTS nil when it has none."
   (let ((count (or (cdr (assoc method *com-output-arguments* :test #'string-equal)) 0)))
-    (if (zerop count)
-        (values args nil)
+    (cond
+      ;; CopyObjects(Objects, Owner [, IDPairs]): its value is not lost
+      ((and (string-equal method "CopyObjects") (= 3 (length args))
+            (typep (third args) 'autolisp-symbol))
+       (values (list (first args) (second args) :id-pairs) (list (third args))))
+      ((zerop count) (values args nil))
+      (t
         (let ((outputs (if (minusp count)
                            (subseq args 0 (min (- count) (length args)))
                            (last args count))))
@@ -10267,7 +10272,7 @@ list of their values; the method returns nil.")
              :invalid-com-argument "VLAX-INVOKE-METHOD"
              "~A needs ~D quoted symbols as its ~:[last~;first~] arguments."
              method (abs count) (minusp count)))
-          (values (if (minusp count) (nthcdr (- count) args) (butlast args count)) outputs)))))
+          (values (if (minusp count) (nthcdr (- count) args) (butlast args count)) outputs))))))
 
 (defun builtin-vlax-invoke-method (vla name &rest args)
   (let ((method-name (cond
@@ -10298,7 +10303,8 @@ list of their values; the method returns nil.")
                                                  method-name inputs)))
             (cond (outputs
                    (mapc #'clautolisp.autolisp-runtime:set-autolisp-symbol-value outputs result)
-                   nil)
+                   ;; what comes after the outputs is the value
+                   (nth (length outputs) result))
                   (t result)))))))
 
 (defun %plain-com-value (value)

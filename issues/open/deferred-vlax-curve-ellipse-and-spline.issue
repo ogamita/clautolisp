@@ -1,0 +1,24 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-vlax-curve-ellipse-and-spline -- vlax-curve-* answer nil for an ellipse or a spline
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: cad-parity
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-23
+
+=(vlax-curve-getEndParam e)= and the other =vlax-curve-*= functions answer nil for an =ELLIPSE=, a
+=SPLINE=, a =HELIX= and a =LEADER= (=%curve= in =autolisp-builtins-core/source/api.lisp=, on purpose):
+the curve model of =autolisp-host= has only lines, circles, arcs and polylines. These are curves
+for AutoCAD and BricsCAD, which answer. A silent nil misleads programs.
+
+=%ellipse-curve= and =%spline-curve= (=cador/source/entity-fits.lisp=) already give the point and the
+two first derivatives at a parameter; the length, the parameter at a distance and the closest
+point need a numerical search.
+
+* Acceptance criteria
+
+- The parameters, points, distances, derivatives and closest points of ellipses, elliptical arcs
+  and splines, open and closed, measured on AutoCAD 2022 and BricsCAD V27, agree here within 1e-6.
+- The properties =Length= and =Area= read the same model.
+- The user manual (Curve geometry) lists the kinds of curves.

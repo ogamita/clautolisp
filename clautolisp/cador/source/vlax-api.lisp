@@ -695,6 +695,21 @@ after a vertex 10; closed when 70 has bit 1)."
                                     (%arc-extreme-points cx cy elevation (abs radius) a2 a1))
                                 points)))))))))))
 
+(defun %mline-box-points (e)
+  "The points of the lines of the MLINE E at its vertices: the first distance 41 of each line,
+after its 74, along the miter 13."
+  (let ((at nil) (miter nil) (points '()) (next nil))
+    (loop for pair in (entity-handle-data e)
+          when (consp pair)
+            do (destructuring-bind (code . value) pair
+                 (cond ((eql code 11) (setf at value))
+                       ((eql code 13) (setf miter value))
+                       ((eql code 74) (setf next t))
+                       ((and (eql code 41) next at miter)
+                        (push (mapcar (lambda (a m) (+ a (* value m))) at miter) points)
+                        (setf next nil)))))
+    points))
+
 (defun %entity-bounding-box (host entity)
   "A conservative ((minx miny minz) (maxx maxy maxz)) box over ENTITY's
 own point groups, its subentities', and — for an INSERT — the
@@ -779,6 +794,7 @@ cador approximates from the stored groups (deferred-spec-research)."
                (case (entity-handle-kind e)
                  ((:text :attrib :attdef) (text-box e (entity-handle-kind e)))
                  (:circle (circle-box e))
+                 (:mline (dolist (p (%mline-box-points e)) (push p points)))
                  (:arc (dolist (p (%arc-box-points e)) (push p points)))
                  (:ellipse (dolist (p (%ellipse-box-points e)) (push p points)))
                  (:lwpolyline
@@ -1249,7 +1265,7 @@ ATTRIB / ATTDEF."
                                :key (lambda (pair) (and (consp pair) (car pair))))))
              (cdr marker))))
     (case (entity-handle-kind entity)
-      ((:dimension :arc_dimension) (last-marker))
+      ((:dimension :arc_dimension :large_radial_dimension) (last-marker))
       (:insert (and (equal (last-marker) "AcDbMInsertBlock") "AcDbMInsertBlock"))
       (:polyline (let ((flags (or (%entity-group-value entity 70) 0)))
                    (cond ((logtest 8 flags) "AcDb3dPolyline")
@@ -1541,7 +1557,7 @@ and ActiveX read back the same value. Returns VALUE."
 (defparameter *com-boolean-properties*
   '("Visible" "TranslateIDs" "SnapOn" "GridOn" "OrthoOn" "UCSIconOn" "Saved" "ReadOnly" "IsQuiescent" "MSpace" "ObjectSnapMode" "IsLayout" "IsXRef" "IsDynamicBlock"
     "Explodable" "HasAttributes" "LayerOn" "Freeze" "Lock" "Plottable"
-    "Active" "ModelType" "Closed"
+    "Active" "ModelType" "Closed" "IsPrimary" "IsCloned" "IsOwnerXlated"
     "Backward" "UpsideDown" "BackgroundFill" "LinetypeGeneration" "IsPeriodic" "IsPlanar"
     "IsRational" "AssociativeHatch" "GradientCentered" "PatternDouble" "VisibilityEdge1"
     "VisibilityEdge2" "VisibilityEdge3" "VisibilityEdge4"

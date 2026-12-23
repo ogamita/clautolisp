@@ -1401,7 +1401,7 @@ it. The stack is scanned conservatively: a few of the sessions may survive."
     (flet ((is-made (expected source)
              (is-print expected (concatenate 'string +creation-helpers+ source))))
       (is-made "(NOPE)"
-               "(vl-remove-if '(lambda (n) (vlax-method-applicable-p ms n)) '(AddText AddMText AddPoint AddPolyline Add3DPoly AddRay AddXline AddEllipse AddSpline AddSolid AddTrace Add3DFace AddShape AddMInsertBlock AddHatch AddLeader AddDimAligned AddDimRotated AddDimRadial AddDimDiametric AddDimOrdinate AddDimAngular AddDim3PointAngular AddDimArc Nope))")
+               "(vl-remove-if '(lambda (n) (vlax-method-applicable-p ms n)) '(AddText AddMText AddPoint AddPolyline Add3DPoly AddRay AddXline AddEllipse AddSpline AddSolid AddTrace Add3DFace AddShape AddMInsertBlock AddHatch AddLeader AddDimAligned AddDimRotated AddDimRadial AddDimDiametric AddDimOrdinate AddDimAngular AddDim3PointAngular AddDimArc AddDimRadialLarge AddMLine Nope))")
       (is-made "(\"TEXT\" \"POINT\")"
                "(setq got nil) (defun cb (r l) (setq got (cons (cdr (assoc 0 (entget (cadr l)))) got))) (vlr-acdb-reactor nil '((:vlr-objectappended . cb))) (vla-addtext ms \"abc\" (vlax-3d-point 1 2 3) 2.5) (vla-addpoint ms (vlax-3d-point 1 2 3)) (reverse got)")
       (is-made "(\"POINT\" 1 \"Layout1\")"
@@ -1820,3 +1820,139 @@ the values of properties.")
               "(setq o (vla-add (vla-get-blocks doc) (p 1 2 0) \"S7D\")) (setq r (cons (val (vla-get-origin o)) (gets o '(\"Units\" \"BlockScaling\" \"Explodable\" \"Comments\" \"IsLayout\")))) (vla-put-units o 6) (vla-put-blockscaling o 1) (vla-put-explodable o :vlax-false) (vla-put-comments o \"note\") (vla-put-origin o (p 3 4 0)) (setq b (tblsearch \"BLOCK\" \"S7D\")) (list r (gets o '(\"Units\" \"BlockScaling\" \"Explodable\" \"Comments\")) (cdr (assoc 70 b)) (cdr (assoc 4 b)) (cdr (assoc 10 b)) (bad 'vla-put-islayout (list o :vlax-true)))")
       (is-put "(\"Model\" nil (:vlax-false 0 0 0 \"\" :vlax-true :vlax-false) 1 :vlax-true \"Solid line\")"
               "(setq o (vla-get-layout ms)) (list (vla-get-name o) (vlax-property-available-p o \"ModelType\" t) (gets o '(\"CenterPlot\" \"PlotRotation\" \"PlotType\" \"StandardScale\" \"StyleSheet\" \"UseStandardScale\" \"PlotHidden\")) (progn (vla-put-plotrotation o 1) (vla-put-centerplot o :vlax-true) (vla-get-plotrotation o)) (vla-get-centerplot o) (vla-get-description (vla-item (vla-get-linetypes doc) \"Continuous\")))"))))
+
+(defparameter +fit-helpers+
+  "(defun rd (x) (if (listp x) (mapcar 'rd x) (if (= (type x) 'REAL) (/ (fix (+ (* 1000.0 x) (if (minusp x) -0.5 0.5))) 1000.0) x))) (defun vs (o / e r d) (setq e (entnext (vlax-vla-object->ename o))) (while (= (cdr (assoc 0 (setq d (entget e)))) \"VERTEX\") (setq r (cons (rd (list (cadr (assoc 10 d)) (caddr (assoc 10 d)) (if (assoc 42 d) (cdr (assoc 42 d)) 0.0) (cdr (assoc 70 d)))) r) e (entnext e))) (reverse r)) (defun hd (o) (list (cdr (assoc 70 (en o))) (cdr (assoc 75 (en o))) (vla-get-type o))) (defun pl (l) (vla-addpolyline ms (pts l))) (setq l1 '(0.0 0.0 0.0 4.0 0.0 0.0 4.0 3.0 0.0) l2 '(0.0 0.0 0.0 10.0 0.0 0.0 14.0 8.0 0.0 2.0 9.0 0.0 0.0 4.0 0.0)) (setvar \"SPLINESEGS\" 8) "
+  "AutoLISP: RD rounds, VS the (X Y BULGE FLAGS) of the vertices of a polyline, HD its groups 70
+and 75 and its Type, PL a new one.")
+
+(defmacro %with-fit-checks (&body body)
+  `(%with-activex-checks (dialect)
+     (flet ((is-fit (expected source)
+              (is-print expected (concatenate 'string +creation-helpers+ +part-helpers+ +fit-helpers+
+                                              source))))
+       ,@body)))
+
+(test arcs-are-fitted-to-a-polyline
+  (%with-fit-checks
+    (is-fit "(1 ((0.0 0.0 0.236 0) (2.0 -1.0 0.236 1) (4.0 0.0 0.162 0) (4.5 1.5 0.162 1) (4.0 3.0 0.0 0)))"
+            "(setq o (pl l1)) (vla-put-type o 1) (list (vla-get-type o) (vs o))")
+    (is-fit "((2 0 1) ((0.0 0.0 0.148 0) (5.101 -1.544 0.154 1) (10.0 0.0 0.125 0) (13.593 4.164 0.181 1) (14.0 8.0 0.319 0) (9.467 11.826 0.226 1) (2.0 9.0 0.096 0) (0.56 6.764 0.091 1) (0.0 4.0 0.0 0)))"
+            "(setq o (pl l2)) (vla-put-type o 1) (list (hd o) (vs o))")
+    (is-fit "((3 0 1) (0.0 0.0 0.367 0) (2.711 -2.298 0.154 1) (-0.166 2.009 0.041 1))"
+            "(setq o (pl l2)) (vla-put-closed o :vlax-true) (vla-put-type o 1) (setq v (vs o)) (list (hd o) (car v) (cadr v) (last v))")
+    ;; a point twice, and back on its steps
+    (is-fit "(((0.0 0.0 0.0 0) (1.0 0.0 0.0 0) (1.0 0.0 0.0 0) (2.0 1.0 0.0 0)) ((0.0 0.0 0.0 0) (1.0 0.0 0.0 0) (0.0 0.0 -0.414 0) (-0.293 0.293 -0.199 1) (0.0 1.0 0.0 0)))"
+            "(setq a (pl '(0.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 2.0 1.0 0.0)) b (pl '(0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 0.0 0.0 1.0 0.0))) (vla-put-type a 1) (vla-put-type b 1) (list (vs a) (vs b))")
+    ;; closed, with a point twice: as many vertices as before, and the arcs
+    (is-fit "((0.0 0.0 0.0 0) (0.0 0.0) 3)"
+            "(setq o (pl '(0.0 0.0 0.0 0.0 0.0 0.0 4.0 0.0 0.0 4.0 3.0 0.0))) (vla-put-closed o :vlax-true) (vla-put-type o 1) (setq v (vs o)) (list (car v) (list (car (cadr v)) (cadr (cadr v))) (length (vl-remove-if-not '(lambda (x) (= 1 (last x))) v)))")))
+
+(test splines-are-fitted-to-a-polyline
+  (%with-fit-checks
+    (is-fit "((4 5 2) ((0.0 0.0 0.0 16) (0.0 0.0 0.0 8) (0.938 0.047 0.0 8) (1.75 0.188 0.0 8) (2.438 0.422 0.0 8) (3.0 0.75 0.0 8) (3.438 1.172 0.0 8) (3.75 1.688 0.0 8) (3.938 2.297 0.0 8) (4.0 3.0 0.0 8) (4.0 0.0 0.0 16) (4.0 3.0 0.0 16)))"
+            "(setq o (pl l1)) (vla-put-type o 2) (list (hd o) (vs o))")
+    (is-fit "((4 6 3) 9 (1.32 0.006 0.0 8) (3.5 0.375 0.0 8))"
+            "(setq o (pl l1)) (vla-put-type o 3) (list (hd o) (length (vlax-get o 'Coordinates)) (nth 2 (vs o)) (nth 5 (vs o)))")
+    (is-fit "((5 6 3) 45 (9.0 1.333 0.0 8) (9.825 1.891 0.0 8) (8.083 0.895 0.0 8))"
+            "(setq o (pl l2)) (vla-put-closed o :vlax-true) (vla-put-type o 3) (setq v (vs o)) (list (hd o) (length v) (cadr v) (caddr v) (nth 40 v))")
+    (is-fit "((5 5 2) 45 (5.0 0.0 0.0 8))"
+            "(setq o (pl l2)) (vla-put-closed o :vlax-true) (vla-put-type o 2) (setq v (vs o)) (list (hd o) (length v) (cadr v))")
+    (is-fit "(((12 6 2) (3.383 0.176 0.0 40)) ((12 5 1) (2.375 0.063 0.0 40)))"
+            "(defun s (n / o) (setq o (vla-add3dpoly ms (pts '(0.0 0.0 0.0 10.0 0.0 1.0 14.0 8.0 2.0 2.0 9.0 3.0 0.0 4.0 4.0)))) (vla-put-type o n) (list (hd o) (caddr (vs o)))) (list (s 2) (s 1))")
+    ;; the number of points, and arcs between them
+    (is-fit "((7.481 1.12 0.0 8) ((0.0 0.0 0.0 16) (0.0 0.0 0.105 8) (1.478 -0.252 0.113 1) (2.815 0.111 0.038 8)))"
+            "(setvar \"SPLINESEGS\" 3) (setq o (pl l2)) (vla-put-type o 3) (setq r (caddr (vs o))) (setvar \"SPLINESEGS\" -3) (setq o (pl l1)) (vla-put-type o 3) (setq v (vs o)) (setvar \"SPLINESEGS\" 8) (list r (list (car v) (cadr v) (caddr v) (nth 3 v)))")
+    ;; the widths go from the first to the last; the frame keeps its bulges on AutoCAD
+    (is-fit '("((1.0 2.0) (1.0 0.923) (0.923 0.854) 0.5)"
+              "((1.0 2.0) (1.0 0.923) (0.923 0.854) 0.0)")
+            "(setq o (pl l2)) (vla-setbulge o 1 0.5) (vla-setwidth o 0 1.0 2.0) (vla-put-type o 2) (setq e (vlax-vla-object->ename o) r nil) (repeat 3 (setq e (entnext e) r (cons (rd (list (cdr (assoc 40 (entget e))) (cdr (assoc 41 (entget e))))) r))) (append (reverse r) (list (vla-getbulge o 1)))")
+    (is-fit "((0.0 0.0 0.0 10.0 0.0 0.0 14.0 8.0 0.0 2.0 9.0 0.0 0.0 4.0 0.0) 26.476 64.558)"
+            "(setq o (pl l2)) (vla-put-type o 3) (list (vlax-get o 'Coordinates) (rd (vlax-get o 'Length)) (rd (vlax-get o 'Area)))")))
+
+(test a-fitted-polyline-goes-back-and-follows-its-vertices
+  (%with-fit-checks
+    (is-fit '("((0 0 0) (0 0 0) ((0.0 0.0 0.0 0) (4.0 0.0 0.0 0) (4.0 3.0 0.0 0)) ((0.0 0.0 0.236 0) (4.0 0.0 0.162 0) (4.0 3.0 0.0 0)))"
+              "((0 6 0) (0 0 0) ((0.0 0.0 0.0 0) (4.0 0.0 0.0 0) (4.0 3.0 0.0 0)) ((0.0 0.0 0.236 0) (4.0 0.0 0.162 0) (4.0 3.0 0.0 0)))")
+            "(setq a (pl l1) b (pl l1)) (vla-put-type a 2) (vla-put-type a 3) (vla-put-type a 0) (vla-put-type b 1) (vla-put-type b 0) (list (hd a) (hd b) (vs a) (vs b))")
+    ;; the vertices made stay with their polyline: what was made since comes after its end
+    (is-fit "(\"POLYLINE\" \"VERTEX\" \"VERTEX\" \"VERTEX\" \"VERTEX\" \"VERTEX\" \"SEQEND\" \"POINT\" \"CIRCLE\")"
+            "(setq o (pl l1)) (vla-addpoint ms (p 1 1 0)) (vla-addcircle ms (p 1 1 0) 1.0) (vla-put-type o 1) (setq e (vlax-vla-object->ename o) r nil) (while e (setq r (cons (cdr (assoc 0 (entget e))) r) e (entnext e))) (reverse r)")
+    ;; two points: an arc is a line, there is no spline
+    (is-fit '("((2 0 1) 2 T (0 0 0))" "((2 0 1) 2 nil (0 0 0))")
+            "(setq o (pl '(0.0 0.0 0.0 4.0 0.0 0.0)) b (pl '(0.0 0.0 0.0 4.0 0.0 0.0))) (vla-put-type o 1) (list (hd o) (length (vs o)) (bad 'vla-put-type (list b 3)) (hd b))")
+    (is-fit "(T T)" "(list (bad 'vla-put-type (list (pl l1) 4)) (bad 'vla-put-type (list (vla-add3dpoly ms (pts l1)) 3)))")
+    ;; other vertices, closed: the curve goes with them
+    (is-fit "(12 (1.875 0.094 0.0 8) (0.0 0.0 0.0 8.0 0.0 0.0 8.0 6.0 0.0) 27 (4.0 0.0 0.0 8))"
+            "(setq o (pl l1)) (vla-put-type o 2) (vla-put-coordinates o (pts '(0.0 0.0 0.0 8.0 0.0 0.0 8.0 6.0 0.0))) (setq r (list (length (vs o)) (caddr (vs o)) (vlax-get o 'Coordinates))) (vla-put-closed o :vlax-true) (append r (list (length (vs o)) (cadr (vs o))))")
+    ;; the pieces and the offset are those of the curve
+    (is-fit "(8 \"AcDbLine\" 0 9 9)"
+            "(setq o (pl l1)) (vla-put-type o 2) (setq x (val (vla-explode o)) f (car (val (vla-offset o 0.1)))) (list (length x) (vla-get-objectname (car x)) (vla-get-type f) (length (vs f)) (length (vl-remove-if-not '(lambda (v) (= 8 (last v))) (cdr (vs o)))))")))
+
+(test the-offset-of-an-ellipse-or-a-spline-is-a-spline
+  (%with-fit-checks
+    ;; how far it is from the ellipse: OFFSET-SPLINES-KEEP-THEIR-DISTANCE of cador
+    (is-fit '("(\"AcDbSpline\" 11 3 (5.5 2.0 0.0))" "(\"AcDbSpline\" 9 3 (5.5 2.0 0.0))")
+            "(setq o (car (val (vla-offset (vla-addellipse ms (p 1 2 0) (p 4 0 0) 0.5) 0.5)))) (list (vla-get-objectname o) (cdr (assoc 70 (en o))) (cdr (assoc 71 (en o))) (rd (cdr (assoc 10 (en o)))))")
+    (is-fit '("(8 (-0.354 0.354 0.0) (8.354 0.354 0.0))" "(8 (0.354 0.354 0.0) T)")
+            "(setq o (car (val (vla-offset (spl) -0.5))) d (en o) z (rd (cdr (assoc 10 (reverse d))))) (list (cdr (assoc 70 d)) (rd (cdr (assoc 10 d))) (if (= (car z) 8.354) z T))")
+    (is-fit "(T T)"
+            "(list (bad 'vla-offset (list (vla-addellipse ms (p 1 2 0) (p 4 0 0) 0.5) -3.0)) (bad 'vla-offset (list (vla-addspline ms (pts '(0.0 0.0 0.0 4.0 3.0 1.0 8.0 0.0 0.0 9.0 1.0 7.0)) (p 0 0 0) (p 0 0 0)) 0.5)))")))
+
+(test multilines-are-made-through-activex
+  (%with-fit-checks
+    (is-fit '("((\"MLINE\" \"STANDARD\" 1.0 1 1 3 2 (0.0 0.0 5.0)) ((0.0 0.0 5.0) (4.0 0.0 5.0) (4.0 3.0 5.0)) (0.5 -0.5 0.707 -0.707 0.5 -0.5) (-0.707 0.707 0.0) \"AcDbMline\" 40)"
+              "((\"MLINE\" \"Standard\" 20.0 0 1 3 0 (0.0 0.0 5.0)) ((0.0 0.0 5.0) (4.0 0.0 5.0) (4.0 3.0 5.0)) (0.0 -20.0 0.0 -28.284 0.0 -20.0) (-0.707 0.707 0.0) \"AcDbMline\" NONE)")
+            "(defun ml (l) (vla-addmline ms (pts l))) (defun fr (d / a n r) (foreach x d (cond ((= 74 (car x)) (setq n T)) ((and n (= 41 (car x))) (setq n nil r (cons (rd (cdr x)) r))))) (reverse r)) (defun of (d k) (mapcar 'cdr (vl-remove-if '(lambda (x) (/= k (car x))) d))) (setvar \"CMLSCALE\" 20.0) (setvar \"CMLJUST\" 0) (setq o (ml '(0.0 0.0 5.0 4.0 0.0 1.0 4.0 3.0 7.0)) d (en o)) (list (g '(0 2 40 70 71 72 73 10) o) (of d 11) (fr d) (rd (cadr (of d 13))) (vla-get-objectname o) (if (vl-catch-all-error-p (setq r (vl-catch-all-apply 'vla-get-entitytype (list o)))) 'none r))")
+    ;; back on its steps, a point twice, one point
+    (is-fit '("((0.5 -0.5 5000.0 -5000.0 0.5 -0.5) ((0.0 1.0 0.0) (1.0 0.0 0.0) (1.0 0.0 0.0)) T)"
+              "((1.0 -1.0 -1000.0 1000.0 1.0 -1.0) ((1.0 0.0 0.0) (1.0 0.0 0.0) (1.0 0.0 0.0)) nil)")
+            "(defun ml (l) (vla-addmline ms (pts l))) (defun fr (d / a n r) (foreach x d (cond ((= 74 (car x)) (setq n T)) ((and n (= 41 (car x))) (setq n nil r (cons (rd (cdr x)) r))))) (reverse r)) (defun of (d k) (mapcar 'cdr (vl-remove-if '(lambda (x) (/= k (car x))) d))) (setvar \"CMLSCALE\" 2.0) (setvar \"CMLJUST\" 1) (list (fr (en (ml '(0.0 0.0 0.0 4.0 0.0 0.0 0.0 0.0 0.0)))) (of (en (ml '(0.0 0.0 0.0 0.0 0.0 0.0 4.0 0.0 0.0))) 12) (bad 'ml (list '(0.0 0.0 0.0))))")
+    ;; BricsCAD computes the distances again when the scale or the justification changes
+    (is-fit '("((0.5 -0.5) (0.5 -0.5) (1.0 -1.0) (5.0 5.0 0.0) T (W R W W nil nil))"
+              "((0.0 -3.0) (3.0 0.0) (6.0 0.0) (5.0 5.0 0.0) nil (W R W W nil nil))")
+            "(defun fr (d / a n r) (foreach x d (cond ((= 74 (car x)) (setq n T)) ((and n (= 41 (car x))) (setq n nil r (cons (rd (cdr x)) r))))) (setq r (reverse r)) (list (car r) (cadr r))) (setvar \"CMLSCALE\" 1.0) (setvar \"CMLJUST\" 0) (setq o (vla-addmline ms (pts l1)) k (ro o '(\"Coordinates\" \"StyleName\" \"MLineScale\" \"Justification\" \"Length\" \"Closed\"))) (vla-put-mlinescale o 3.0) (setq r (list (fr (en o)))) (vla-put-justification o 2) (vla-put-coordinates o (pts '(1.0 1.0 0.0 5.0 1.0 0.0 5.0 5.0 0.0 0.0 5.0 0.0))) (setq r (cons (fr (en o)) r) h (cdr (assoc 11 (cdr (member (assoc 11 (cdr (member (assoc 11 (en o)) (en o)))) (en o)))))) (vla-scaleentity o (p 0 0 0) 2.0) (append (reverse r) (list (fr (en o)) h (bad 'vla-put-justification (list o 5)) k))")
+    (is-fit '("((0.0 -0.5 0.0) (4.5 3.0 0.0))" "((0.0 -1.0 0.0) (5.0 3.0 0.0))")
+            "(setvar \"CMLSCALE\" 1.0) (setvar \"CMLJUST\" 0) (vla-getboundingbox (vla-addmline ms (pts l1)) 'a 'b) (list (vlax-safearray->list a) (vlax-safearray->list b))")))
+
+(test the-radius-dimension-with-a-jog-is-made
+  (%with-fit-checks
+    (is-fit "((\"LARGE_RADIAL_DIMENSION\" 41 100.0 (100.0 0.0 0.0) (50.0 20.0 0.0) (70.0 10.0 0.0) (78.75 1.901 0.0)) \"AcDbRadialDimensionLarge\" (\"LINE\" \"LINE\" \"LINE\" \"SOLID\" \"MTEXT\") ((70.0 10.0 0.0) 0.785 0 \"\"))"
+            "(defun rl (c h v j a) (vla-adddimradiallarge ms c h v j a)) (setq o (rl (p 0 0 0) (p 100 0 0) (p 50 20 0) (p 70 10 0) 0.785398)) (list (rd (g '(0 70 42 15 13 14 11) o)) (vla-get-objectname o) (blk o) (rd (list (val (vla-get-joglocation o)) (vla-get-jogangle o) (vla-get-arrowheadtype o) (vla-get-textoverride o))))")
+    ;; where the jog is
+    (is-fit '("((56.927 45.903 0.0) (70.414 10.0 0.0) (75.0 10.0 0.0))"
+              "((50.0 50.0 0.0) (70.0 5.0 0.0) (30.0 0.0 0.0))")
+            "(defun j (c h v j a) (rd (val (vla-get-joglocation (vla-adddimradiallarge ms c h v j a))))) (list (j (p 0 0 0) (p 60 80 0) (p 60 20 0) (p 50 50 0) 1.0) (j (p 0 0 0) (p 100 0 0) (p 50 20 0) (p 70 5 0) 0.785398) (j (p 0 0 0) (p 100 0 0) (p 50 20 0) (p 30 0 0) 0.785398))")
+    (is-fit '("((78.957 1.901 0.0) (4.573 9.258 0.0))" "((81.25 1.901 0.0) (-0.07 3.068 0.0))")
+            "(defun at (c h v j a) (rd (val (vla-get-textposition (vla-adddimradiallarge ms c h v j a))))) (list (at (p 0 0 0) (p 100 0 0) (p 50 20 0) (p 70 5 0) 0.785398) (at (p 0 0 0) (p 3 4 0) (p 1 0 0) (p 2 2 0) 0.7))")
+    ;; the angle: 5 to 90 degrees
+    (is-fit '("((nil 78.75) (1.571 83.75) (nil 78.75))" "(ERR (1.571 83.75) ERR)")
+            "(defun an (a / o) (if (bad 'vla-adddimradiallarge (list ms (p 0 0 0) (p 100 0 0) (p 50 20 0) (p 70 10 0) a)) 'err (progn (setq o (vla-adddimradiallarge ms (p 0 0 0) (p 100 0 0) (p 50 20 0) (p 70 10 0) a)) (rd (list (cdr (assoc 1040 (cdadr (assoc -3 (en o))))) (cadr (assoc 11 (en o)))))))) (list (an 0.05) (an 1.5708) (an 1.58))")
+    ;; its properties draw it again, and it moves
+    (is-fit '("(80.54 (65.0 5.0 0.0) (1.0 80.54 1.901) nil)" "(80.54 (65.0 5.0 0.0) (1.0 80.54 1.901) R)")
+            "(setq o (vla-adddimradiallarge ms (p 0 0 0) (p 100 0 0) (p 50 20 0) (p 70 10 0) 0.785398)) (vla-put-jogangle o 1.0) (vla-put-textoverride o \"a<>\") (setq r (rd (car (val (vla-get-textposition o))))) (vla-put-overridecenter o (p 40 10 0)) (vla-put-joglocation o (p 65 5 0)) (list r (val (vla-get-joglocation o)) (progn (vla-put-overridecenter o (p 50 20 0)) (vla-put-joglocation o (p 70 10 0)) (vla-move o (p 0 0 0) (p 0 0 0)) (rd (list (vla-get-jogangle o) (car (val (vla-get-textposition o))) (cadr (val (vla-get-textposition o)))))) (car (ro o '(\"ExtensionLineColor\"))))")))
+
+(defparameter +gradient-helpers+
+  "(defun gr (n / h) (setq h (vla-addhatch ms 0 n :vlax-false 1)) (vla-appendouterloop h (objs (list (vla-addcircle ms (p 1 2 0) 2.0)))) h) (defun gg (o) (mapcar '(lambda (k) (mapcar 'cdr (vl-remove-if '(lambda (x) (/= k (car x))) (en o)))) '(2 76 450 460 63 421 470))) ")
+
+(test gradients-are-made-through-activex
+  (%with-fit-checks
+    (flet ((is-gradient (expected source)
+             (is-fit expected (concatenate 'string +gradient-helpers+ source))))
+      (is-gradient '("(((\"SOLID\") (0) (1) (0.0) (5 7) (255 16777215) (\"LINEAR\")) 1 :vlax-true (5 0 0 255) 12.566)"
+                     "(((\"SOLID\") (1) (1) (0.0) (7 18) (16777215 0) (\"linear\")) 1 :vlax-true (7 255 255 255) 12.566)")
+                   "(setq o (gr \"linear\") c (vla-get-gradientcolor1 o)) (list (gg o) (vla-get-hatchobjecttype o) (vla-get-gradientcentered o) (gets c '(\"ColorIndex\" \"Red\" \"Green\" \"Blue\")) (rd (vla-get-area o)))")
+      (is-gradient '("(T T T T)" "(nil nil nil T)")
+                   "(list (bad 'gr '(\"NOPE\")) (bad 'vla-addhatch (list ms 1 \"LINEAR\" :vlax-false 1)) (bad 'vla-put-gradientname (list (gr \"LINEAR\") \"NOPE\")) (bad 'vla-addhatch (list ms 0 \"LINEAR\" :vlax-false 7)))")
+      (is-gradient '("(((\"SOLID\") (0) (1) (0.5) (168 3) (660510 65280) (\"CURVED\")) :vlax-false 3 (-3 (\"GradientColor2ACI\" (1070 . 3))))"
+                     "(((\"SOLID\") (1) (1) (0.5) (168 3) (660510) (\"CURVED\")) :vlax-false 3 nil)")
+                   "(setq o (gr \"LINEAR\") c (vla-get-gradientcolor1 o)) (vla-put-gradientangle o 0.5) (vla-put-gradientcentered o :vlax-false) (vla-put-gradientname o \"CURVED\") (vla-setrgb c 10 20 30) (vla-put-gradientcolor1 o c) (vla-put-colorindex c 3) (vla-put-gradientcolor2 o c) (list (gg o) (vla-get-gradientcentered o) (vla-get-colorindex (vla-get-gradientcolor2 o)) (assoc -3 (en o)))")
+      ;; from a pattern, back, and a pattern again
+      (is-gradient '("(((\"SOLID\") (1) (1) (0.0) (5 7) (255 16777215) (\"LINEAR\")) 1 0 T \"SOLID\")"
+                     "(((\"SOLID\") (1) nil nil nil nil nil) 0 0 nil \"ANSI31\")")
+                   "(setq o (htch)) (vla-put-gradientname o \"LINEAR\") (vla-put-hatchobjecttype o 1) (setq r (list (gg o) (vla-get-hatchobjecttype o)) f (gr \"LINEAR\") h (gr \"LINEAR\")) (vla-put-hatchobjecttype f 0) (append r (list (vla-get-hatchobjecttype f) (bad 'vla-setpattern (list h 1 \"ANSI31\")) (vla-get-patternname h)))"))))
+
+(test the-id-pairs-of-copied-objects-are-given
+  (%with-fit-checks
+    (is-fit '("(2 (T T -1 -1 -1) (nil nil -1 -1 -1))" "(2 nil)")
+            "(setq c nil l (list (vla-addline ms (p 0 0 0) (p 1 0 0)) (vla-addcircle ms (p 1 2 0) 1.0)) r (vla-copyobjects doc (objs l) (vla-get-paperspace doc) 'c)) (cons (length (val r)) (if c (mapcar '(lambda (i) (list (= (vlax-get i 'Key) (vla-get-objectid (car l))) (= (vlax-get i 'Value) (vla-get-objectid (car (val r)))) (vlax-get i 'IsPrimary) (vlax-get i 'IsCloned) (vlax-get i 'IsOwnerXlated))) (vlax-safearray->list c)) (list c)))")))

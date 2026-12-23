@@ -28,7 +28,7 @@ magnitude, not a coverage measure.
    (with [[file:reactor-events-missed-by-com-edits.issue][reactor-events-missed-by-com-edits]]).
 2. [[file:activex-emulation-2-object-model.issue][activex-emulation-2-object-model]] (done, 2.6.92): the Fast-COM names the drawing
    model already supports; what is left out is listed there, and
-   [[file:../open/deferred-activex-entities-and-fits.issue][deferred-activex-entities-and-fits]].
+   [[file:deferred-activex-entities-and-fits.issue][deferred-activex-entities-and-fits]].
 3. [[file:activex-emulation-3-helper-servers.issue][activex-emulation-3-helper-servers]] (done, 2.6.93): WScript.Shell,
    Scripting.FileSystemObject and Scripting.Dictionary.
 
@@ -68,5 +68,6 @@ The three steps are done. The unknown is answered: BricsCAD V26 on macOS returns
 external ProgID.
 
 The first open decision is taken as proposed, for want of another: clautolisp uses its own objects
-on Windows too. Real COM there would be a new issue. What remains of the entities is in
-deferred-activex-entities-and-fits.
+on Windows too (confirmed by pjb, 2026-12-23). Real COM there is sketched in
+[[file:../open/deferred-libraries-switch-native-shared-com.issue][deferred-libraries-switch-native-shared-com]]. What remained of the entities was done in
+deferred-activex-entities-and-fits (2.6.94).

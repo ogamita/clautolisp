@@ -1,0 +1,49 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-activex-entities-and-fits -- what the ActiveX object model still refuses for want of geometry
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: cad-runtime
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-23
+
+Left over from [[file:activex-emulation-2-object-model.issue][activex-emulation-2-object-model]]. Each is an error today, never a
+silent nil. The measures are in =probes/sunset/results/activex-step2*=.
+
+- =AddMline= and the =MLINE= entity (step2m): the element offsets and the miters come from the
+  multiline style. The two products differ in the scale and the justification, which are the
+  variables CMLSCALE and CMLJUST.
+- =AddDimRadialLarge= (step2m), a =LARGE_RADIAL_DIMENSION= with its block.
+- =Type= of a 2D or 3D polyline: the fit to arcs and to B-splines, with the vertices flagged 1,
+  8 and 16; the options Fit, Spline and Decurve of PEDIT need the same.
+- Gradients: =HatchObjectType= 1, =GradientAngle=, =GradientCentered=, =AddHatch= with a gradient.
+- =Offset= of an ellipse or a spline (step2h).
+- =CopyObjects= with the ID pairs, =GetLoopAt= (AutoCAD 2022 stopped at it: do not probe it there).
+
+* Acceptance criteria
+
+- Each gives the entity groups measured on AutoCAD 2022 and BricsCAD V27, within the usual
+  tolerance; =vlax-method-applicable-p= agrees.
+
+* Done
+
+2026-12-23, clautolisp 2.6.94. Measured on AutoCAD 2022, BricsCAD V25 (fr) and V27 (en):
+=probes/sunset/probe-activex-step4a.lsp=, =probe-activex-step4b.lsp= and
+=probes/sunset/results/activex-step4*=.
+
+- =AddMLine=, with the properties of the multiline. AutoCAD ignores CMLSCALE and CMLJUST (scale 1,
+  centered); BricsCAD takes them, and computes the distances again when a property changes.
+- =AddDimRadialLarge=, with its block, its jog and its properties. AutoCAD moves the jog to the
+  middle line and ignores an angle outside 5 to 90 degrees; BricsCAD keeps the point, and refuses
+  the angle.
+- =Type= of the polylines: arcs, and quadratic and cubic B-splines (=SPLINESEGS=, a negative one makes
+  arcs); the curve follows =Coordinates=, =Closed= and =AppendVertex=. The new vertices stay next to
+  their polyline for =entnext= and in the files.
+- Gradients: =AddHatch=, =HatchObjectType=, =GradientName=, =GradientAngle=, =GradientCentered=,
+  =GradientColor1=, =GradientColor2=.
+- =Offset= of an ellipse or a flat spline, within 1e-5 of its size.
+- =CopyObjects= with the ID pairs.
+
+Not done: =GetLoopAt=, the options of =PEDIT=, and the differences listed in
+[[file:../open/deferred-activex-geometry-leftovers.issue][deferred-activex-geometry-leftovers]]. Found on the way:
+[[file:../open/deferred-vlax-curve-ellipse-and-spline.issue][deferred-vlax-curve-ellipse-and-spline]].

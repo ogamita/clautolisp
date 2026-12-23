@@ -508,6 +508,17 @@ Its alignment point keeps its place in the text."
 
 ;;; --- An entity -------------------------------------------------------------------------
 
+(defun %moved-mline (data motion)
+  (let ((plane (%plane-motion motion (%group data 210 '(0 0 1)))) (scale (motion-scale motion)))
+    (%put-normal
+     (%map-groups (lambda (code value)
+                    (case code
+                      ((10 11) (%move-point motion (%3d value)))
+                      ((12 13) (%tidy (%vunit (%move-vector motion (%3d value)))))
+                      ((40 41) (* scale (%num value)))))
+                  data)
+     (plane-normal plane))))
+
 (defun %moved-groups (host data motion &key polyline (mirror-text t))
   "The groups DATA of an entity after MOTION. POLYLINE: those its polyline had, for a
 VERTEX."
@@ -528,7 +539,8 @@ VERTEX."
             ((of "HATCH") (%moved-hatch data motion))
             ((of "TEXT" "ATTRIB" "ATTDEF" "SHAPE") (%moved-text data motion mirror-text))
             ((of "MTEXT") (%moved-mtext data motion mirror-text))
-            ((of "DIMENSION" "ARC_DIMENSION") (%moved-dimension host data motion))
+            ((of "MLINE") (%moved-mline data motion))
+            ((of "DIMENSION" "ARC_DIMENSION" "LARGE_RADIAL_DIMENSION") (%moved-dimension host data motion))
             ((of "SEQEND") data)
             (t (%map-groups (lambda (code value)
                               (and (<= 10 code 13) (consp value)
@@ -578,7 +590,7 @@ they hear of the motion too, at the end of the command (measured for COPY)."
 (defparameter *dimension-points*
   '(("AcDbAlignedDimension" 10 13 14) ("AcDbRotatedDimension" 10 13 14)
     ("AcDbOrdinateDimension" 10 13 14) ("AcDbRadialDimension" 10 15)
-    ("AcDbDiametricDimension" 10 15) ("AcDb2LineAngularDimension" 10 13 14 15 16)
+    ("AcDbDiametricDimension" 10 15) ("AcDbRadialDimensionLarge" 10 13 14 15) ("AcDb2LineAngularDimension" 10 13 14 15 16)
     ("AcDb3PointAngularDimension" 10 13 14 15) ("AcDbArcDimension" 10 13 14 15))
   "Class -> the groups with a point of the drawing.")
 
@@ -601,6 +613,10 @@ they hear of the motion too, at the end of the command (measured for COPY)."
                                            (%num (%group data 50 0.0d0))))
                         ((is "AcDbRadialDimension")
                          (%add-dim-radial host nil (at 10) (at 15) leader))
+                        ((is "AcDbRadialDimensionLarge")
+                         (%add-dim-radial-large host nil (at 10) (at 15) (at 13) (at 14)
+                                                (or (%dimension-value host data "DIMJOGANG")
+                                                    (/ pi 4))))
                         ((is "AcDbDiametricDimension")
                          (%add-dim-diametric host nil (at 15) (at 10) leader))
                         ((is "AcDbOrdinateDimension")
@@ -613,7 +629,9 @@ they hear of the motion too, at the end of the command (measured for COPY)."
                         ((is "AcDbArcDimension")
                          (%add-dim-arc host nil (at 15) (at 13) (at 14) (at 10))))))
       (when fresh
-        (dolist (code (if (member class *linear-dimensions* :test #'string=) '(10 11 42) '(11 42))
+        (dolist (code (cond ((member class *linear-dimensions* :test #'string=) '(10 11 42))
+                            ((is "AcDbRadialDimensionLarge") '(11 14 42))
+                            (t '(11 42)))
                       data)
           (setf data (%put-group data code (%group fresh code))))))))
 

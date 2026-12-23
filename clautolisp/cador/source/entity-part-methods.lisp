@@ -106,7 +106,8 @@
   (let* ((point (%point-argument point "AppendVertex"))
          (points (mapcar (lambda (vertex) (%3d (%entity-group-value vertex 10)))
                          (%own-vertices host entity))))
-    (%change-entity entity (%put-vertices host entity (append points (list point))))))
+    (%put-vertices host entity (append points (list point)))
+    (%change-entity entity (%fitted-again host entity))))
 
 (defun %entity-coordinate (host entity index &optional (new nil new-p))
   "The property Coordinate(INDEX): one of the points of Coordinates; it becomes NEW if given."
@@ -242,6 +243,8 @@
 
 (defun %hatch-set-pattern (host entity type name)
   "Hatch.SetPattern(PatternType, PatternName): the pattern keeps the scale and the angle."
+  (when (and (%gradient-p (entity-handle-data entity)) (not (%bricscad-p)))
+    (%automation-error "Automation Error. SetPattern: the hatch is a gradient"))
   (let* ((data (entity-handle-data entity))
          (scale (%group data 41)) (angle (%group data 52))
          (new (%add-hatch host nil type name (eql 1 (%group data 71)))))
@@ -472,9 +475,9 @@ before an edge that does not show."
       (mapc #'copy (%entity-parts host entity)))))
 
 (defun %document-copy-objects (host args)
-  "Document.CopyObjects(Objects, [Owner]): the copies, in the block Owner or beside each."
-  (destructuring-bind (objects &optional owner &rest more) args
-    (when more (%automation-error "Automation Error. CopyObjects: IDPairs is not given here"))
+  "Document.CopyObjects(Objects, [Owner]): the copies, in the block Owner or beside each; with
+:ID-PAIRS after them, the list of the IDPair objects and the copies."
+  (destructuring-bind (objects &optional owner id-pairs) args
     (let* ((entities (mapcar (lambda (vla) (cador-find-entity-by-handle host (%vla-handle host vla)))
                              (%com-list objects)))
            (kind (and owner (cador-com-object-collection-kind
@@ -482,12 +485,29 @@ before an edge that does not show."
       (when (or (null entities)
                 (and owner (not (and (consp kind) (eq :block-entities (car kind))))))
         (%invalid-argument "CopyObjects"))
-      (%wrap-com-objects
-       (mapcar (lambda (entity)
-                 (if owner
-                     (%copied-to host entity (%space-owner-name kind))
-                     (%entity-copy host entity)))
-               entities)))))
+      (let* ((copies (mapcar (lambda (entity)
+                               (if owner
+                                   (%copied-to host entity (%space-owner-name kind))
+                                   (%entity-copy host entity)))
+                             entities))
+             (result (%wrap-com-objects copies)))
+        (if id-pairs
+            ;; BricsCAD leaves the variable nil
+            (list (and (not (%bricscad-p))
+                       (%com-array :object
+                                   (loop for original in (%com-list objects) for copy in copies
+                                         collect (%id-pair host original copy))))
+                  result)
+            result)))))
+
+(defun %id-pair (host original copy)
+  "An IDPair: the ObjectID of ORIGINAL and that of its COPY."
+  (let* ((object (%register-cador-com-object host (make-cador-com-object :progid "AutoCAD.IDPair")))
+         (properties (cador-com-object-properties object)))
+    (flet ((id (vla) (host-vlax-get-property host vla "ObjectID")))
+      (setf (gethash "Key" properties) (id original) (gethash "Value" properties) (id copy)))
+    (dolist (name '("IsCloned" "IsPrimary" "IsOwnerXlated") (com-object->vla object))
+      (setf (gethash name properties) t))))
 
 ;;; --- Attributes ------------------------------------------------------------------------------------------
 

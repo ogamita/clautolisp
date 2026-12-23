@@ -406,6 +406,50 @@ a tangent (a unit vector). The knots are spaced by the POWER of the chords: 1, 1
   (let ((cell (ignore-errors (cador-sysvar host name))))
     (if cell (sysvar-cell-value cell) default)))
 
+(defun %mline-offsets (scale justification)
+  "The distances of the two lines of the style Standard from the points, on their left; the
+JUSTIFICATION 0 puts the upper line on them, 1 the middle, another one the lower line."
+  (mapcar (lambda (offset) (* scale offset))
+          (case justification (0 '(0.0d0 -1.0d0)) (1 '(0.5d0 -0.5d0)) (t '(1.0d0 0.0d0)))))
+
+(defun %mline-style-name (host bricscad)
+  "CMLSTYLE; measured: AutoCAD names the style \"STANDARD\", BricsCAD \"Standard\"."
+  (let* ((style (%sysvar-value host "CMLSTYLE" "Standard"))
+         (name (if (stringp style) style "Standard")))
+    (if bricscad name (string-upcase name))))
+
+(defun %mline-directions (points closed bricscad)
+  "The direction of each segment of a multiline. Of one between two points at the same place,
+that of the next one on BricsCAD, up on AutoCAD."
+  (let ((vectors (loop for (a b) on (if closed (append points (list (first points))) points)
+                       while b collect (%v- b a))))
+    (loop for rest on vectors
+          for next = (and bricscad (find-if #'plusp rest :key #'%vlen))
+          collect (cond ((plusp (%vlen (first rest))) (%vunit (first rest)))
+                        (next (%vunit next))
+                        (bricscad (list 1.0d0 0.0d0 0.0d0))
+                        (t (list 0.0d0 1.0d0 0.0d0))))))
+
+(defun %mline-vertices (points offsets closed bricscad)
+  "The groups of the vertices of a multiline through POINTS, whose lines are at OFFSETS."
+  (let* ((directions (or (%mline-directions points closed bricscad) (list (list 1.0d0 0.0d0 0.0d0))))
+         (last (car (last directions))))
+    (flet ((left (d) (list (- (second d)) (first d) 0.0d0))
+           (plain (v) (mapcar (lambda (x) (if (zerop x) 0.0d0 x)) v)))
+      (loop for point in points
+            for in = (and closed last) then out
+            for out = (or (pop directions) last)
+            for sum = (if in (%v+ (left in) (left out)) (left out))
+            ;; back on its steps: the lines go to a point far away
+            for back = (< (%vlen sum) 1d-9)
+            for miter = (cond ((not back) (%vunit sum)) (bricscad in) (t out))
+            for cosine = (cond ((not back) (%dot-product miter (left out))) (bricscad -1d-3) (t 1d-4))
+            append (list (cons 11 point) (cons 12 out) (cons 13 (plain miter)))
+            append (loop for offset in offsets
+                         append (list (cons 74 2)
+                                      (cons 41 (if (zerop offset) 0.0d0 (/ offset cosine)))
+                                      (cons 41 0.0d0) (cons 75 0)))))))
+
 (defun %cmd-mline (host tokens)
   (let ((closed nil) (points '()))
     (loop
@@ -420,43 +464,17 @@ a tangent (a unit vector). The knots are spaced by the POWER of the chords: 1, 1
     (when (>= (length points) 2)
       (let* ((scale (coerce (%sysvar-value host "CMLSCALE" 1.0d0) 'double-float))
              (just (%sysvar-value host "CMLJUST" 0))
-             (style (%sysvar-value host "CMLSTYLE" "Standard"))
-             (offsets (let ((raw '(0.5d0 -0.5d0)))
-                        (case just
-                          (0 (mapcar (lambda (o) (- o (reduce #'max raw))) raw))
-                          (2 (mapcar (lambda (o) (- o (reduce #'min raw))) raw))
-                          (t raw))))
-             (n (length points))
-             (dirs (loop for (a b) on (if closed (append points (list (first points))) points)
-                         while b collect (%vunit (%v- b a))))
-             (data (list (cons 0 "MLINE")
-                         (cons 100 "AcDbEntity") (cons 100 "AcDbMline")
-                         (cons 8 (%current-layer-name host))
-                         ;; Measured: AutoCAD names the style "STANDARD",
-                         ;; BricsCAD "Standard".
-                         (cons 2 (let ((name (if (stringp style) style "Standard")))
-                                   (if (%command-bricscad-p) name (string-upcase name))))
-                         (cons 40 scale) (cons 70 just)
-                         (cons 71 (if closed 3 1))
-                         (cons 72 n) (cons 73 (length offsets))
-                         (cons 10 (first points)))))
-        (flet ((left (d) (list (- (second d)) (first d) 0.0d0)))
-          (loop for i below n
-                for p = (nth i points)
-                for in = (if (plusp i) (nth (1- i) dirs) (and closed (car (last dirs))))
-                for out = (or (nth i dirs) (car (last dirs)))
-                for miter = (if in (%vunit (%v+ (left in) (left out))) (left out))
-                for cosine = (reduce #'+ (mapcar #'* miter (left out)))
-                do (setf data (append data
-                                      (list (cons 11 p) (cons 12 out) (cons 13 miter))))
-                   (dolist (o offsets)
-                     (setf data (append data
-                                        (list (cons 74 2)
-                                              (cons 41 (if (zerop cosine) 0.0d0
-                                                           (/ (* o scale) cosine)))
-                                              (cons 41 0.0d0)
-                                              (cons 75 0)))))))
-        (%command-entity host data)))
+             (offsets (%mline-offsets scale just)))
+        (%command-entity
+         host
+         (append (list (cons 0 "MLINE")
+                       (cons 100 "AcDbEntity") (cons 100 "AcDbMline")
+                       (cons 8 (%current-layer-name host))
+                       (cons 2 (%mline-style-name host (%command-bricscad-p)))
+                       (cons 40 scale) (cons 70 just) (cons 71 (if closed 3 1))
+                       (cons 72 (length points)) (cons 73 (length offsets))
+                       (cons 10 (first points)))
+                 (%mline-vertices points offsets closed (%command-bricscad-p))))))
     tokens))
 
 (define-cador-command "MLINE" '%cmd-mline)

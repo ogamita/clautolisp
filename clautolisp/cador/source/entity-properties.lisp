@@ -52,7 +52,7 @@ ObjectName."
                          ((logtest 16 flags) (push :polygon-mesh classes))
                          ((logtest 64 flags) (push :polyface-mesh classes))
                          (t (push :polyline-2d classes)))))
-      ((:dimension :arc_dimension)
+      ((:dimension :arc_dimension :large_radial_dimension)
        (push (%dimension-class (entity-handle-data entity)) classes)))
     classes))
 
@@ -65,9 +65,14 @@ ObjectName."
                                 (%bricscad-p)))
                       (gethash name *entity-properties*))))
     (and entries
-         (let ((classes (%entity-classes entity)))
-           (find-if (lambda (entry) (intersection (first entry) classes :test #'equal))
-                    entries)))))
+         (let* ((classes (%entity-classes entity))
+                (row (find-if (lambda (entry) (intersection (first entry) classes :test #'equal))
+                              entries)))
+           ;; a radius with a jog has no extension lines; BricsCAD shows what they would be
+           (if (and row (member :large_radial_dimension classes)
+                    (eql 0 (search "ExtensionLine" name :test #'char-equal)))
+               (and (%bricscad-p) (list (first row) (second row) nil))
+               row)))))
 
 (defun %get-entity-property (host entity row)
   (funcall (second row) host entity (entity-handle-data entity)))
@@ -566,24 +571,6 @@ turn."
   :get (third (%3d (%group data 10 '(0 0 0))))
   :put (%put-group data 10 (list 0.0d0 0.0d0 (%real-value value name))))
 
-(defun %polyline-type (data three-d)
-  "The Type of a POLYLINE: 0 as drawn, then fitted, a quadratic or a cubic B-spline."
-  (let ((flags (%group data 70 0)) (surface (%group data 75 0)))
-    (cond ((logtest 4 flags) (- (if (eql surface 6) 3 2) (if three-d 1 0)))
-          ((and (not three-d) (logtest 2 flags)) 1)
-          (t 0))))
-
-(defun %put-polyline-type (data value name three-d)
-  (let ((type (%integer-value value name 0 (if three-d 2 3))))
-    (unless (eql type (%polyline-type data three-d))
-      (%automation-error "Automation Error. Type: polylines are not fitted here"))
-    nil))
-
-(define-entity-property "Type" (:polyline-2d)
-  :get (%polyline-type data nil) :put (%put-polyline-type data value name nil))
-(define-entity-property "Type" (:polyline-3d)
-  :get (%polyline-type data t) :put (%put-polyline-type data value name t))
-
 (defun %own-vertices (host entity)
   "The vertices of a POLYLINE its points are given by: not those a fit added, nor the faces of
 a mesh."
@@ -625,14 +612,16 @@ a mesh."
              (elevation (third (%3d (%group data 10 '(0 0 0))))))
          (unless (rest points) (%refuse-value name value))
          (%put-vertices host entity
-                        (loop for (x y) in points collect (list x y elevation)))))
+                        (loop for (x y) in points collect (list x y elevation)))
+         (%fitted-again host entity)))
 
 (define-entity-property "Coordinates" (:polyline-3d)
   :get (%points-variant (loop for vertex in (%own-vertices host entity)
                               collect (%3d (%entity-group-value vertex 10))))
   :put (let ((points (%point-values value name 3)))
          (unless (rest points) (%refuse-value name value))
-         (%put-vertices host entity points)))
+         (%put-vertices host entity points)
+         (%fitted-again host entity)))
 
 ;;; --- Splines ---------------------------------------------------------------------------------------
 ;;;
@@ -1069,27 +1058,74 @@ with :BASE or :OFFSET, which returns the new one."
                                       (if (eq what :base) (%v+ vector shift) vector)))
              data)))
 
+(defun %gradient-p (data) (eql 1 (%group data 450)))
+
 (define-entity-property "HatchObjectType" (:hatch)
   :get (%group data 450 0)
-  :put (let ((type (%integer-value value name 0 1)))
-         (unless (eql type (%group data 450 0))
-           (%automation-error "Automation Error. HatchObjectType: no gradients are made here"))
-         nil))
+  :put (let ((type (%integer-value value name 0 1)) (from (member 75 data :key #'car)))
+         (cond ((eql type (%group data 450 0)) nil)
+               ((eql type 0) (%put-group data 450 0))
+               ;; a pattern becomes a gradient; BricsCAD only fills it
+               (t (append (%put-groups (ldiff data from) 2 "SOLID" 70 1)
+                          (list (cons 75 (%group data 75 0)) (cons 76 (%group data 76 1)))
+                          (%hatch-seeds)
+                          (unless (%bricscad-p) (%gradient-groups "LINEAR"))
+                          (remove-if-not #'xdata-cell-p from))))))
 
-(define-entity-property "GradientName" (:hatch) :get (%al-string (%group data 470 "")))
-(define-entity-property "GradientAngle" (:hatch) :get (%num (%group data 460 0.0d0)))
+(define-entity-property "GradientName" (:hatch)
+  :get (%al-string (%group data 470 ""))
+  ;; the hatch of a pattern stays what it is
+  :put (let ((gradient (%gradient-name (%string-value value name) name)))
+         (and (%gradient-p data) (%put-group data 470 gradient))))
+
+(define-entity-property "GradientAngle" (:hatch)
+  :get (%num (%group data 460 0.0d0))
+  :put (let ((angle (%real-value value name)))
+         (and (%gradient-p data) (%put-group data 460 angle))))
+
 (define-entity-property "GradientCentered" (:hatch)
-  :get (zerop (%num (%group data 461 0.0d0))))
+  :get (zerop (%num (%group data 461 0.0d0)))
+  :put (and (%gradient-p data) (%put-group data 461 (if value 0.0d0 1.0d0))))
+
+(defun %gradient-stop (data index)
+  "(values STOP TAIL): the groups of the colour INDEX of a gradient, 463 63 421, and those after."
+  (let* ((from (loop for rest on data
+                     when (and (consp (first rest)) (eql 463 (car (first rest)))
+                               (minusp (decf index)))
+                       return rest))
+         (tail (member-if-not (lambda (pair) (and (consp pair) (member (car pair) '(63 421))))
+                              (rest from))))
+    (values (ldiff from tail) tail)))
 
 (defun %gradient-color (host data index)
-  (let ((rgb (nth index (%group-values data 421))) (aci (nth index (%group-values data 63))))
-    (cond ((and (eql 1 (%group data 450)) rgb)
-           (com-object->vla (%color-of host (or aci 7) rgb)))
+  (let ((stop (and (%gradient-p data) (%gradient-stop data index))))
+    (cond (stop (com-object->vla (%color-of host (%group stop 63 7) (%group stop 421))))
           ((%bricscad-p) nil)
           (t (%automation-error "Automation Error. The hatch is not a gradient")))))
 
-(define-entity-property "GradientColor1" (:hatch) :get (%gradient-color host data 0))
-(define-entity-property "GradientColor2" (:hatch) :get (%gradient-color host data 1))
+(defun %put-gradient-color (host data index value name)
+  "AutoCAD keeps the true colour of one of the palette, and its number in extended data."
+  (let* ((color (%color-properties host value name)) (rgb (%color-rgb color))
+         (number (gethash "ColorIndex" color)))
+    (when (%gradient-p data)
+      (multiple-value-bind (stop tail) (%gradient-stop data index)
+        (let* ((shown (or rgb
+                          (and (not (%bricscad-p))
+                               (destructuring-bind (r g b) (%color-index-rgb number)
+                                 (logior (ash r 16) (ash g 8) b)))))
+               (new (append (ldiff data (member (first stop) data :test #'eq))
+                            (list (first stop) (cons 63 number))
+                            (and shown (list (cons 421 shown)))
+                            tail)))
+          (if (%bricscad-p)
+              new
+              (%put-xdata host new (format nil "GradientColor~DACI" (1+ index))
+                          (and (null rgb) (list (cons 1070 number))))))))))
+
+(define-entity-property "GradientColor1" (:hatch)
+  :get (%gradient-color host data 0) :put (%put-gradient-color host data 0 value name))
+(define-entity-property "GradientColor2" (:hatch)
+  :get (%gradient-color host data 1) :put (%put-gradient-color host data 1 value name))
 
 (defconstant +color-method-none+ 200)
 
@@ -1163,6 +1199,44 @@ with :BASE or :OFFSET, which returns the new one."
                     (setf known t loops next)
                     (incf total (if (logtest 17 flag) area (- area)))))
          (if known (abs total) (%automation-error "Automation Error. The area is not known"))))
+
+;;; --- Multilines --------------------------------------------------------------------------------------------
+
+(defun %put-mline (data points)
+  "The MLINE DATA through POINTS, with its scale and its justification."
+  (let* ((from (member 11 data :key #'car))
+         ;; AutoCAD leaves the distances of the lines as they are
+         (offsets (if (%bricscad-p)
+                      (%mline-offsets (%num (%group data 40 1.0d0)) (%group data 70 0))
+                      (or (%mline-own-offsets from) (%mline-offsets 1.0d0 1)))))
+    (append (%put-groups (ldiff data from) 10 (first points) 72 (length points))
+            (%mline-vertices points offsets (%flag-value data 71 2) (%bricscad-p))
+            (remove-if-not #'xdata-cell-p from))))
+
+(defun %mline-own-offsets (groups)
+  "The distances of the lines at the first vertex of an open MLINE, whose vertices are GROUPS."
+  (loop for ((code) next) on groups
+        until (and (eql code 11) distances)
+        when (eql code 74) collect (%num (cdr next)) into distances
+        finally (return distances)))
+
+(define-entity-property "Coordinates" (:mline)
+  :get (%points-variant (%group-points data 11))
+  :put (let ((points (%point-values value name 3)))
+         (unless (or (rest points) (%bricscad-p)) (%refuse-value name value))
+         (%put-mline data points)))
+
+(define-entity-property "MLineScale" (:mline)
+  :get (%num (%group data 40 1.0d0))
+  :put (let ((new (%put-group data 40 (%real-value value name))))
+         (if (%bricscad-p) (%put-mline new (%group-points data 11)) new)))
+
+(define-entity-property "Justification" (:mline)
+  :get (%group data 70 0)
+  :put (let ((new (%put-group data 70 (%integer-value value name 0 (if (%bricscad-p) nil 2)))))
+         (if (%bricscad-p) (%put-mline new (%group-points data 11)) new)))
+
+(define-entity-property "StyleName" (:mline) :get (%al-string (%group data 2 "Standard")))
 
 ;;; --- Extended data ---------------------------------------------------------------------------------------------
 

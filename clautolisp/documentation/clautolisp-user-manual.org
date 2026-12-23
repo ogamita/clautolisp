@@ -1614,8 +1614,8 @@ provides that surface through the host backend:
   ~AddPoint~, ~AddPolyline~, ~Add3DPoly~, ~AddRay~, ~AddXline~, ~AddEllipse~, ~AddSpline~,
   ~AddSolid~, ~AddTrace~, ~Add3DFace~, ~AddShape~, ~AddMInsertBlock~, ~AddHatch~, ~AddLeader~ and
   the dimensions ~AddDimAligned~, ~AddDimRotated~, ~AddDimRadial~, ~AddDimDiametric~,
-  ~AddDimOrdinate~, ~AddDimAngular~, ~AddDim3PointAngular~ and ~AddDimArc~, besides ~AddLine~,
-  ~AddCircle~, ~AddArc~ and ~AddLightWeightPolyline~. A dimension gets its block (~*D1~...) with
+  ~AddDimOrdinate~, ~AddDimAngular~, ~AddDim3PointAngular~, ~AddDimArc~ and ~AddDimRadialLarge~
+  (the radius with a jog), and ~AddMLine~, besides ~AddLine~, ~AddCircle~, ~AddArc~ and ~AddLightWeightPolyline~. A dimension gets its block (~*D1~...) with
   its lines, arrows and text, drawn with the dimension variables. A hatch is filled in three
   steps: ~AddHatch~, ~AppendOuterLoop~ (and ~AppendInnerLoop~) with an array of objects, then
   ~Evaluate~. AutoCAD refuses a ray without direction, a circle of radius 0, an array of 0 rows,
@@ -1631,7 +1631,18 @@ provides that surface through the host backend:
   original. AutoCAD refuses a scale of 0, a mirror line without length and a ~TransformBy~ that
   does not scale uniformly; BricsCAD does not. ~(vla-getxdata obj "APP" 'types 'values)~ sets
   the two symbols, to ~nil~ when there is no such data; ~""~ stands for every application.
-  The ~Offset~ of an ellipse or a spline is an error here.
+  The ~Offset~ of an ellipse or of a flat spline is a spline, within 0.001 % of its size; it is
+  an error where the curve is too tight for the distance. Its knots are not those of the products.
+- *Curves of a polyline.* ~Type~ of a 2D polyline fits arcs to it (1) or makes it a quadratic (2) or
+  cubic (3) B-spline, and 0 gives the vertices back; a 3D polyline has the two B-splines, as 1
+  and 2. ~SPLINESEGS~ is the number of segments for each vertex; a negative one makes arcs. The
+  curve follows when ~Coordinates~ or ~Closed~ change. The command ~PEDIT~ does not have these
+  options yet.
+- *Multilines.* ~AddMLine~ takes the scale and the justification from ~CMLSCALE~ and ~CMLJUST~ on
+  BricsCAD; on AutoCAD they are 1 and centered. The lines are those of the style ~Standard~.
+- *Gradients.* ~(vla-addhatch space 0 "LINEAR" :vlax-false 1)~ makes a gradient; ~GradientName~,
+  ~GradientAngle~, ~GradientCentered~, ~GradientColor1~ and ~GradientColor2~ change it, and
+  ~HatchObjectType~ turns a hatch into one.
 - *Properties of the entities.* Lines, arcs, circles, ellipses, polylines, splines, solids, faces,
   rays, points, texts, multiline texts, block references, hatches, leaders and dimensions have
   their ActiveX properties: ~MajorAxis~, ~Coordinates~, ~ControlPoints~, ~AttachmentPoint~,
@@ -1656,16 +1667,15 @@ provides that surface through the host backend:
   edge that shows.
 - *Meshes, tolerances and copies.* ~Add3DMesh~, ~AddPolyfaceMesh~ and ~AddTolerance~ make these
   entities. ~(vla-copyobjects doc objects block)~ copies an array of objects to a block, or beside
-  the originals without ~block~.
+  the originals without ~block~. A last argument, a quoted symbol, gets the ID pairs (~Key~, ~Value~).
 - *Materials.* ~vla-get-materials~ has ~Add~, ~Item~ and ~Count~; ~ActiveMaterial~ is ~CMATERIAL~, the
   material of the new entities made through ActiveX.
 - *Layers, linetypes, blocks and layouts.* A layer has ~Description~, ~Lineweight~, ~Material~,
   ~Used~ and ~ViewportDefault~; a linetype ~Description~; a block ~Origin~, ~Units~, ~BlockScaling~,
   ~Explodable~ and ~Comments~; a layout its plot settings (~CanonicalMediaName~, ~PlotRotation~,
   ~CenterPlot~, ~StyleSheet~...), which are kept but do not plot.
-- Not there: solids, regions, tables, multileaders, multilines, jogged radial dimensions,
-  plot configurations and menus. ~Type~ of a polyline does not fit it to a curve, and a hatch does not become a
-  gradient (~HatchObjectType~): an error. ~SplineFrame~, ~SplineMethod~, ~KnotParameterization~
+- Not there: solids, regions, tables, multileaders, plot configurations and menus.
+  ~SplineFrame~, ~SplineMethod~, ~KnotParameterization~
   and ~EntityType~ exist on AutoCAD only. The names of units and linetypes are the English ones.
 - *Helper servers.* ~vlax-create-object~ makes the three objects of Windows scripting, on Linux and
   macOS as well as on Windows, where clautolisp uses its own ones too, not those of the system:

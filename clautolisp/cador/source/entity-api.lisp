@@ -1189,7 +1189,7 @@ A dimension gets a block of its own."
               (when (and (consp pair) (group-code-equal-p (car pair) 330))
                 (setf (cdr pair) (entity-handle-id new))))
             (clautolisp.drawing:add-entity drawing data :block block)))))
-    (when (member (entity-handle-kind new) '(:dimension :arc_dimension))
+    (when (member (entity-handle-kind new) '(:dimension :arc_dimension :large_radial_dimension))
       (%copy-dimension-block host new))
     (when signal (%signal-entity-appended new entity))
     new))

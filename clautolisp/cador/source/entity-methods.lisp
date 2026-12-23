@@ -239,10 +239,14 @@ are left out. NIL when nothing is left."
   (remove :vertex (%entity-parts host entity) :key #'entity-handle-kind :test-not #'eq))
 
 (defun %polyline-parts (host entity)
-  "The groups of each vertex of ENTITY, of either kind of polyline."
+  "The groups of each vertex of ENTITY, of either kind of polyline: those of the curve that
+was fitted to it."
   (if (string= "LWPOLYLINE" (%entity-type entity))
       (nth-value 1 (%split-lwpolyline (entity-handle-data entity)))
-      (mapcar #'entity-handle-data (%polyline-vertices host entity))))
+      (let ((splined (integerp (%polyline-curve (entity-handle-data entity)))))
+        (loop for vertex in (%polyline-vertices host entity)
+              for data = (entity-handle-data vertex)
+              unless (and splined (%flag-value data 70 16)) collect data))))
 
 (defun %offset-polyline (host entity distance)
   "A new polyline at DISTANCE on the right of ENTITY, or NIL."
@@ -278,16 +282,15 @@ are left out. NIL when nothing is left."
                                     append (moved (nth index vertices) point bulge))
                               tail)))
               ;; there may be more vertices, or less: they are made again
-              (let* ((parts (%entity-parts host new))
-                     (data (mapcar (lambda (part) (copy-tree (entity-handle-data part))) parts))
-                     (vertices (remove-if-not (lambda (d) (equalp "VERTEX" (%data-type-string d))) data)))
-                (dolist (part parts) (setf (entity-handle-deleted-p part) t))
-                (dolist (groups (append (loop for (index point bulge) in places
-                                              collect (moved (nth index vertices) point bulge))
-                                        (set-difference data vertices :test #'eq)))
-                  (clautolisp.drawing:add-entity (cador-active-drawing host)
-                                                 (remove 5 groups :key #'car)
-                                                 :block (entity-handle-block new))))))
+              (let ((vertices (mapcar #'copy-tree (%polyline-parts host new))) (data (entity-handle-data new)))
+                (%set-polyline-run
+                 host new
+                 (loop for (index point bulge) in places
+                       ;; the curve is there, not what it was fitted to
+                       collect (%put-group (moved (nth index vertices) point bulge) 70 0)))
+                (when (%polyline-curve data)
+                  (setf (entity-handle-data new)
+                        (%put-groups data 70 (logandc2 (%group data 70 0) 6) 75 0))))))
         (%signal-entity-appended new entity)
         new))))
 
@@ -322,7 +325,12 @@ bigger, and goes to the right along a polyline."
                  (if (> radius 1d-9) (with 40 radius) (fail "nothing is left"))))
               ((member type '("LWPOLYLINE" "POLYLINE") :test #'string=)
                (or (%offset-polyline host entity distance) (fail "nothing is left")))
-              (t (fail "not of an ellipse or a spline here"))))))))
+              (t (let* ((groups (or (%offset-curve host entity distance)
+                                    (fail "the spline would turn back")))
+                        (new (clautolisp.drawing:add-entity (cador-active-drawing host) groups
+                                                            :block (entity-handle-block entity))))
+                   (%signal-entity-appended new)
+                   new))))))))
 
 ;;; --- Extended data and extension dictionary ------------------------------------------
 
