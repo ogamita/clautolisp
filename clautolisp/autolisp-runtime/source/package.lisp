@@ -448,6 +448,7 @@
    ;; The common helper every dialect warning goes through, and the mode.
    #:report-dialect-warning
    #:report-vendor-divergence
+   #:report-vendor-crash
    #:forget-dialect-warnings
    #:*dialect-warnings-report-only*
    #:set-portability-warning-mode

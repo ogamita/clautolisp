@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-dialect-warning-rules-section-7 -- what MR !509 left undone, and where section 7 disagrees with the existing rules
-#+STATUS: PARTIAL
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: design
 #+DEPENDS: error-processing-per-dialect
@@ -455,4 +455,20 @@ Where both products answer alike there is no divergence, hence no diagnostic.
   strict too, vl-exit-message, result-order, host-answer. The tests check, for every
   row of the catalogue, that strict signals where the products differ and only
   there. Not reported: what differs in ERRNO alone.
-- Left: A.1 (CHR), B.4 (crashes).
+- 2.6.83 (2026-12-23): A.1 and B.4 done.
+  - A.1. Measured at LISPSYS 0 on Windows (probe-chr-codes.lsp): AutoCAD 2022 narrows
+    in CHR itself, (= (chr 300) (chr 44)) is T; BricsCAD V25 and V27 do not: the
+    string keeps U+012C, only ASCII, VL-STRING->LIST and the output narrow, which is
+    why PRINC shows "I". Above 65535 both keep the low bits. The vendor dialects
+    already did this, but for some best fits; clautolisp keeps the Unicode code. New:
+    =[character-code]= for CHR and VL-LIST->STRING given a code outside 0 to 255, a
+    warning under strict too.
+  - A.3, the best-fit table: the whole of it is measured (probe-best-fit-table.lsp, the
+    same on V25 and V27, 479 codes) and replaces the letter rule for windows-1252.
+    V26 on Windows stays in deferred-spec-research.
+  - B.4. =[vendor-crash]=, an error under the dialects of the product that dies and
+    under strict, a warning elsewhere and with =--portability-warning-mode warn=. Going
+    on, REVERSE under the BricsCAD dialects ignores the end of the dotted list; the
+    other dialects signal their usual argument error. See
+    deferred-vendor-crash-diagnostics.
+- Closed: A.2 is out of scope, A.4 is accepted as it is.

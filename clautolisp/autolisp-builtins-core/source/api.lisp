@@ -1733,8 +1733,20 @@ which BricsCAD refuses as well."
             (t (require-proper-list object "NTH"))))))
 
 (defun builtin-reverse (object)
-  (require-proper-list object "REVERSE")
-  (reverse object))
+  ;; (reverse '(1 . 2)) is an error on AutoCAD and kills BricsCAD (catalogue
+  ;; case 157). Under its dialects, when only warnings are asked for
+  ;; (--portability-warning-mode warn), the end of the list is ignored.
+  (cond ((and (consp object) (not (proper-list-p object)))
+         (clautolisp.autolisp-runtime:report-vendor-crash
+          "REVERSE" "a dotted list" :bricscad "BricsCAD crashes")
+         (unless (%bricscad-product-p)
+           (require-proper-list object "REVERSE"))
+         (let ((result '()))
+           (loop while (consp object) do (push (pop object) result))
+           result))
+        (t
+         (require-proper-list object "REVERSE")
+         (reverse object))))
 
 (defun builtin-last (object)
   ;; (last '(1 . 2)) is 1 on BricsCAD, an error on AutoCAD (catalogue case 152).
@@ -3129,6 +3141,7 @@ only (catalogue cases 109, 110, probe-catalogue-gaps-5.lsp)."
                        (clautolisp.autolisp-reader:dialect-feature-for
                         (current-evaluation-dialect) :list-string-16-bit))))
        (dolist (code codes)
+         (%report-character-code code "VL-LIST->STRING" t)
          (let* ((int (let ((int (require-int32 code "VL-LIST->STRING")))
                        ;; BricsCAD Windows: an astral or negative code keeps its
                        ;; low 16 bits ((vl-list->string '(-1)) is U+FFFF, V25.2,
@@ -3207,8 +3220,6 @@ Unicode beyond."
         (:cp1252 (if (< code 256) (byte-character code) (code-char code)))
         (t (code-char code))))))
 
-;;; Windows' best-fit table is %BEST-FIT-BASE-LETTER: measured on 492
-;;; characters, the Latin diacritic rule elsewhere.
 (defun %character->code (character mode)
   "The code of CHARACTER under MODE. Under :CP1252 (BricsCAD on Windows) a
 character windows-1252 lacks is first best-fitted -- ā and α give 97, as
@@ -3221,7 +3232,7 @@ Unicode code when it has no best fit (ж stays 1078)."
           (declare (ignore decode))
           (or (and encode (gethash code encode))
               (and (eq mode :cp1252)
-                   (let ((base (clautolisp.autolisp-reader.internal::%best-fit-base-letter
+                   (let ((base (clautolisp.autolisp-reader.internal::%windows-1252-best-fit
                                 character)))
                      (and base encode (gethash (char-code base) encode))))
               (if (eq mode :byte) (logand code 255) code)))
@@ -3246,6 +3257,31 @@ Unicode code when it has no best fit (ж stays 1078)."
          code))
       character)))
 
+(defun %report-character-code (code operator refused-by-autocad-p)
+  "Report [character-code] for CODE, an integer outside 0 to 255 given to
+OPERATOR: at LISPSYS 0 on Windows, AutoCAD keeps its low byte -- or signals,
+when REFUSED-BY-AUTOCAD-P -- and BricsCAD its low 16 bits, whose best fit in
+windows-1252 is what ASCII and VL-STRING->LIST give. Measured on AutoCAD 2022,
+BricsCAD V25 / V27 (probe-chr-codes.lsp, 2026-12-23)."
+  (when (and (typep code '(signed-byte 32)) (not (<= 0 code 255)))
+    (let* ((unit (logand code #xFFFF))
+           ;; CCL has no character for a surrogate
+           (character (%code->character unit :cp1252))
+           (autocad (logand code 255))
+           (bricscad (if character (%character->code character :cp1252) unit)))
+      ;; (chr 65601) is "A" on both, not on BricsCAD for macOS nor in clautolisp
+      (unless (and (= autocad bricscad)
+                   (not refused-by-autocad-p)
+                   (ignore-errors
+                    (clautolisp.autolisp-reader:dialect-feature-for
+                     (current-evaluation-dialect) :chr-16-bit)))
+        (%divergence "character-code" operator
+                     (lambda () (format nil "the code ~D (LISPSYS 0, Windows)" code))
+                     (if refused-by-autocad-p
+                         "an error"
+                         (format nil "a character of code ~D" autocad))
+                     (format nil "a character of code ~D" bricscad))))))
+
 (defun builtin-chr (code)
   ;; On Windows both products keep strings as UTF-16 code units and CHR
   ;; keeps the low 16 bits of an astral code: (chr 128512) is U+F600 on
@@ -3262,6 +3298,7 @@ Unicode code when it has no best fit (ж stays 1078)."
   ;;   Elsewhere (AutoCAD at LISPSYS 1, macOS) not measured: an error.
   ;; (chr 65.5) is "A" on BricsCAD, an error on AutoCAD (catalogue case 104).
   (setf code (%truncated-index code "CHR"))
+  (%report-character-code code "CHR" nil)
   (when (eql code 0)
     (return-from builtin-chr (make-autolisp-string "")))
   (when (and (integerp code) (minusp code))

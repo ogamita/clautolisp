@@ -149,6 +149,41 @@ tolerating the \"_\" non-localized prefix."
 (defun %command-entity (host data)
   (%host-add-entity host data 'command))
 
+(defvar *command-input-refused* nil
+  "What the running command refused of its input -- a string, the first refusal
+--, or NIL. AutoCAD 2022 dies when that happens in a COMMAND-S; see
+%EXECUTE-COMMAND-TOKENS.")
+
+(defun %note-refused-input (control &rest arguments)
+  "Record that a CAD refuses the input described by CONTROL and ARGUMENTS. Only
+for what the products are known to refuse: a command option that cador does not
+have is not one."
+  (unless *command-input-refused*
+    (setf *command-input-refused* (apply #'format nil control arguments))))
+
+(defparameter *point-prompt-words*
+  '("ENDPOINT" "MIDPOINT" "MIDDLE" "CENTER" "CENTRE" "GCENTER" "NODE" "QUADRANT"
+    "INTERSECTION" "INSERTION" "PERPENDICULAR" "TANGENT" "NEAREST" "NONE" "NON"
+    "APPINT" "APPARENT" "EXTENSION" "PARALLEL" "QUICK" "FROM" "TT" "TK" "TRACKING"
+    "M2P" "MTP" "FROMPOINT"
+    "EXTREMITE" "MILIEU" "CENTRE" "NODAL" "QUADRANT" "INTERSECTION" "PROCHE"
+    "TANGENTE" "RAPIDE" "AUCUN" "DEPUIS" "REPERAGE")
+  "Words that a point prompt accepts, object snaps and point modifiers, English
+and French. Any beginning of one is accepted here.")
+
+(defun %refused-point-token-p (token &rest options)
+  "True when TOKEN, no point for cador, is certainly refused at a point prompt:
+a word that begins neither one of *POINT-PROMPT-WORDS* nor one of OPTIONS. A
+token with a digit or another sign may be a point cador does not read (@1<45, .x)."
+  (and (stringp token)
+       (let ((word (string-upcase (string-left-trim "_" token))))
+         (and (< 1 (length word))
+              (alpha-char-p (char word 0))
+              (every (lambda (c) (or (alpha-char-p c) (find c "-_"))) word)
+              (notany (lambda (known) (let ((end (mismatch word known)))
+                                        (or (null end) (= end (length word)))))
+                      (append options *point-prompt-words*))))))
+
 (defun %cmd-line (host tokens)
   "LINE: points until RETURN (or Close). Consecutive points become
 LINE entities; Close appends the closing segment."
@@ -165,7 +200,10 @@ LINE entities; Close appends the closing segment."
            (setf closed t)
            (pop tokens)
            (return))
-          (t (return)))))
+          (t
+           (when (%refused-point-token-p token "UNDO" "CLOSE" "ANNULER" "CLORE")
+             (%note-refused-input "~A, which LINE refuses" token))
+           (return)))))
     (let ((points (nreverse points))
           (layer (%current-layer-name host)))
       (loop for (a b) on points
@@ -189,10 +227,13 @@ LINE entities; Close appends the closing segment."
       (let ((radius (%command-token-number (first tokens))))
         (when radius
           (pop tokens)
-          (%command-entity host
-                           (list (cons 0 "CIRCLE")
-                                 (cons 8 (%current-layer-name host))
-                                 (cons 10 center) (cons 40 radius)))))))
+          ;; Neither product draws a circle of a negative radius (case 399).
+          (if (plusp radius)
+              (%command-entity host
+                               (list (cons 0 "CIRCLE")
+                                     (cons 8 (%current-layer-name host))
+                                     (cons 10 center) (cons 40 radius)))
+              (%note-refused-input "the radius ~F, which CIRCLE refuses" radius))))))
   tokens)
 
 (defparameter *text-justifications*
@@ -965,8 +1006,9 @@ are honoured (New/Off/... accept them)."
            (pop tokens)
            (when (%plain-string-token (first tokens))
              (let ((n (pop tokens)))
-               (when (cador-find-table-record host :layer n)
-                 (cador-set-sysvar host "CLAYER" n)))))
+               (if (cador-find-table-record host :layer n)
+                   (cador-set-sysvar host "CLAYER" n)
+                   (%note-refused-input "~A, a layer that LAYER does not find" n)))))
           ((%command-option-p token "c" "color" "colour")
            (pop tokens)
            (let* ((color (and (%plain-string-token (first tokens)) (pop tokens)))
@@ -1183,8 +1225,9 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                (funcall 'cador-undo-record-command host name))
              (cond (handler
                     (%signal-command-event :vlr-commandwillstart name)
-                    (multiple-value-bind (rest ok modified)
-                        (let ((*pending-modified-entities* '()))
+                    (multiple-value-bind (rest ok modified refused-input)
+                        (let ((*pending-modified-entities* '())
+                              (*command-input-refused* nil))
                           (multiple-value-bind (rest ok)
                               (handler-case (values (let ((*cador-command-nesting*
                                                             (1+ *cador-command-nesting*)))
@@ -1193,11 +1236,17 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                                 (error (condition)
                                   (%command-notice host "~A failed: ~A" name condition)
                                   (values nil nil)))
-                            (values rest ok *pending-modified-entities*)))
+                            (values rest ok *pending-modified-entities*
+                                    *command-input-refused*)))
                       ;; each entity the command changed, once, before it ends
                       (dolist (entity (reverse modified))
                         (%signal-entity-modified entity))
                       (%signal-command-event (if ok :vlr-commandended :vlr-commandfailed) name)
+                      ;; Cases 392, 397, 399: BricsCAD goes on and returns nil.
+                      (when (and refused-input
+                                 clautolisp.autolisp-runtime:*command-synchronous-p*)
+                        (clautolisp.autolisp-runtime:report-vendor-crash
+                         "COMMAND-S" refused-input :autocad "AutoCAD crashes"))
                       (unless ok (return))
                       (setf tokens rest)))
                    ;; A LISP command: its own errors are the program's to see.

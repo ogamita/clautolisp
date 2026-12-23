@@ -1442,6 +1442,50 @@ it depends on the data."
  '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-system.issue")))
 
 (register-dialect-warning
+ :tag "character-code"
+ :title "Character codes outside 0 to 255"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [character-code] in C:DEMO: CHR given the code 300 (LISPSYS 0, Windows): a character of code 44 on AutoCAD, a character of code 73 on BricsCAD"
+ :strict :warn
+ :dialects
+ "On Windows at LISPSYS 0, (chr 300) on AutoCAD 2022 is the character of its low byte,
+\",\"; VL-LIST->STRING refuses the code. BricsCAD V25 / V27 keep the low 16 bits: the string
+holds U+012C, but ASCII and VL-STRING->LIST give the code of its best fit in windows-1252,
+73, \"I\", or 300 itself for a character without one. Above 65535 both keep the low bits:
+(chr 65601) is \"A\". BricsCAD for macOS and AutoCAD at LISPSYS 1 or 2 use Unicode codes. Each
+product's dialects do as it does; clautolisp and lax use Unicode codes. A warning under
+--strict too: the code is data."
+ :rationale
+ "The same code names another character, without an error. For a character outside
+windows-1252, write \\U+012C in a string: BricsCAD reads it as the character."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/deferred-dialect-warning-rules-section-7.issue")))
+
+(register-dialect-warning
+ :tag "vendor-crash"
+ :title "Calls that kill the CAD"
+ :kind :vendor-divergence
+ :message "~A given ~A: ~A"
+ :arguments "the function; what it was given; what the product does"
+ :example ": [vendor-crash] in C:DEMO: REVERSE given a dotted list: BricsCAD crashes"
+ :dialects
+ "BricsCAD dies of (reverse '(1 . 2)), V25 and V26, and of a COMMAND whose tokens go on
+after a nil, V27; AutoCAD 2022 dies of a COMMAND-S whose command refuses its input: a word
+for a point of LINE, a layer that does not exist for LAYER Set, a negative radius for
+CIRCLE. Under the dialects of the product that dies, as under strict, the line is printed
+and an error is signalled; with --portability-warning-mode warn the program goes on. The
+other dialects print the line and go on. Under the BricsCAD dialects a LOAD that ends in a
+read error prints the line too, and signals its own error: BricsCAD V26 (macOS) then
+crashes when a document is opened later."
+ :rationale
+ "The user loses the session and the drawing; no handler of the program runs."
+ :references
+ '(("clautolisp: the ticket" . "issues/closed/deferred-vendor-crash-diagnostics.issue")
+   ("clautolisp: the catalogue" . "probes/error-processing/results/catalogue-divergences.org")))
+
+(register-dialect-warning
  :tag "host-answer"
  :title "Functions of the program or of the system that answer differently"
  :kind :vendor-divergence

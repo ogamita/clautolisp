@@ -3442,7 +3442,7 @@ tags that are not about a dialect), and the OWNERS of the construct --
 
 (defun report-dialect-warning (tag arguments
                                &key operator owners body occurrence location
-                                 function-name caller stream
+                                 function-name caller stream mode
                                  (dialect (ignore-errors (current-evaluation-dialect))))
   "Report the dialect warning TAG (a string, a key of the register) for what
 the program just did: be silent, print \"[TAG] LOCATION: MESSAGE\", or print it
@@ -3456,7 +3456,8 @@ OPERATOR names the function reported on; the innermost built-in by default.
 OWNERS lists who provides the construct (:AUTOCAD :BRICSCAD :CLAUTOLISP), hence
 stays silent; the register's OWNERS by default. OCCURRENCE is the source form,
 to find its line; LOCATION, a string, replaces what is found. FUNCTION-NAME is
-the function concerned when the call stack cannot tell (DEFUN)."
+the function concerned when the call stack cannot tell (DEFUN). MODE, :WARN or
+:ERROR, replaces the current portability warning mode."
   (let ((entry (or (find-dialect-warning tag)
                    (error "Unregistered dialect warning [~A]." tag)))
         (context (ignore-errors (current-evaluation-context))))
@@ -3479,7 +3480,7 @@ the function concerned when the call stack cannot tell (DEFUN)."
         (cond
           (*dialect-warnings-report-only* (output (message)))
           ((and (eq :error (dialect-warning-severity entry))
-                (eq :error (current-portability-warning-mode context)))
+                (eq :error (or mode (current-portability-warning-mode context))))
            (let ((message (message)))
              (output message)
              ;; "~A" and not MESSAGE as the control: a path or a token may
@@ -3508,6 +3509,30 @@ function of no argument returning it, called only when the line is printed."
      (lambda ()
        (list operator (if (functionp given) (funcall given) given) autocad bricscad))
      :operator operator)))
+
+(defun report-vendor-crash (operator given product what &key (signal-p t))
+  "Report [vendor-crash]: OPERATOR given GIVEN (a string, or a function of no
+argument returning it) kills PRODUCT, :AUTOCAD or :BRICSCAD, as WHAT says.
+Under the dialects of PRODUCT this prints the line and signals, as under
+strict, unless --portability-warning-mode warn asks to go on (pjb, 2026-12-23:
+deferred-dialect-warning-rules-section-7, B.4). SIGNAL-P nil: the line only,
+for a call that signals an error of its own."
+  (let* ((context (ignore-errors (current-evaluation-context)))
+         (session (and context
+                       (clautolisp.autolisp-runtime.internal::evaluation-context-session
+                        context))))
+    (report-dialect-warning
+     "vendor-crash"
+     (lambda () (list operator (if (functionp given) (funcall given) given) what))
+     :operator operator
+     :mode (cond ((not signal-p) :warn)
+                 ((and session (runtime-session-portability-warning-mode session)))
+                 ((eq product
+                      (ignore-errors
+                       (clautolisp.autolisp-reader:autolisp-dialect-product
+                        (current-evaluation-dialect context))))
+                  :error)
+                 (t nil)))))
 
 (defun %portability-warning-location (occurrence &optional function-name)
   "\"FILE:LINE in FUNCTION\" for this occurrence, with whichever parts are
@@ -5037,7 +5062,13 @@ other dialects signal :invalid-command-argument."
   ;; (%command-symbol-argument-position).
   (let* ((values (mapcar (lambda (argument) (autolisp-eval argument context))
                          arguments))
-         (symbol-position (%command-symbol-argument-position values context)))
+         (symbol-position (%command-symbol-argument-position values context))
+         (nil-position (position nil values)))
+    ;; Case 395c: (command "_LINE" '(0 0) nil '(5 5) "") kills BricsCAD V27.
+    ;; COMMAND-S, and a nil that comes first, are not measured.
+    (when (and nil-position (plusp nil-position) (not synchronous-p)
+               (nthcdr (1+ nil-position) values))
+      (report-vendor-crash "COMMAND" "nil, then more tokens" :bricscad "BricsCAD crashes"))
     (cond
       ((%command-nil-argument-cancels-p
         (if symbol-position (subseq values 0 symbol-position) values) context)
@@ -6458,7 +6489,17 @@ UTF-8, :ANSI for windows-1252, NIL (plain decoding) for anything else."
                            (clautolisp.autolisp-reader:input-bytes-replaced-external-format
                             condition)
                            (clautolisp.autolisp-reader:input-bytes-replaced-replacement
-                            condition)))))
+                            condition))))
+                      ;; A read error damages the session of BricsCAD V26
+                      ;; (macOS): a later Documents.Add kills it.
+                      (simple-error ; what the reader signals for a syntax error
+                        (lambda (condition)
+                          (declare (ignore condition))
+                          (when (eq product :bricscad)
+                            (report-vendor-crash
+                             "LOAD" "a file that cannot be read to its end" :bricscad
+                             "BricsCAD goes on, but may crash when a document is opened later"
+                             :signal-p nil)))))
                    (apply #'read-runtime-from-file path
                           ;; The caller's :INPUT-REPLACEMENT, if any, comes
                           ;; first and wins (GETF takes the first).
