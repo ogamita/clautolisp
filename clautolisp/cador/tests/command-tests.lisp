@@ -1780,6 +1780,19 @@ default value DEFAULT at the origin). Returns nothing useful."
       (clautolisp.cador::%cmd-dimregen mock nil)
       (is (< (abs (- 16.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-9)))))
 
+(test command-dimregen-recomputes-an-angular-dimension
+  ;; DIMREGEN regenerates a 3-point angular dimension from its stored geometry (vertex 15,
+  ;; ray endpoints 13 / 14, arc location 10). A 90 degree angle (rays +x and +y); move the
+  ;; second ray endpoint (group 14) to 10,10 (45 degrees) and DIMREGEN recomputes the
+  ;; measured angle (group 42) to 45.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._dimangular" "0,0" "10,0" "0,10" "5,5"))
+    (let ((dim (first (clautolisp.cador::%all-dimensions mock))))
+      (is (< (abs (- 90.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-6))
+      (clautolisp.cador::%entity-set-group dim 14 (list 10.0d0 10.0d0 0.0d0))
+      (clautolisp.cador::%cmd-dimregen mock nil)
+      (is (< (abs (- 45.0d0 (clautolisp.cador::%entity-group-value dim 42))) 1d-6)))))
+
 (test command-dimcontinue-chains-ordinate-dimensions
   ;; item 2 (deferred-cadgui-dimensioning-depth): DIMCONTINUE after an ordinate
   ;; dimension adds ordinate dimensions on the SAME datum axis. Base: an X-datum

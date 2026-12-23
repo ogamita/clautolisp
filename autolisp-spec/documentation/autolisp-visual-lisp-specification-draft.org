@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.37
+#+VERSION: 0.14.38
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.37*.
+The current document version is *0.14.38*.
 
 Any modification of this document must increment its version number.
 
@@ -126338,14 +126338,22 @@ dimension
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: implemented. Regenerates every dimension from its stored defining geometry, honouring the DIMASSOC system variable (0 = do nothing).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+
+DIMREGEN regenerates each dimension in place from the defining geometry it stores apart
+from its drawn block (the extension origins, dimension-line point, circle centre / arc
+point, ordinate feature, or angular vertex and rays), recomputing the measurement and
+rebuilding the block with the current dimension style. It honours DIMASSOC: with DIMASSOC
+0 it does nothing. Regenerable dimension types: linear / aligned / rotated, ordinate,
+radius / diameter, and 3-point angular. Arc-length and jogged dimensions, and true
+associativity (recompute driven by a change to the measured object, via AcDbDimAssoc
+defining-object tracking), are deferred -- see deferred-cadgui-dimension-associativity.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-02EA1694-1141-45E2-8EEA-274701F00D31.htm

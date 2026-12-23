@@ -733,11 +733,13 @@ dimension-line location, and the jog location -> a jogged radius DIMENSION."
 
 ;;; --- angular dimension: DIMANGULAR (3-point) --------------------------------
 
-(defun %build-angular-dimension (host v p1 p2 loc)
-  "3-point angular DIMENSION: vertex V, rays toward P1 and P2, dimension arc
-through LOC (all 2D). Draws extension lines from the rays out to the arc, the
-dimension arc on the side LOC lies on, arrowheads tangent at the arc ends, and
-the angle text (in degrees) at the arc midpoint. Returns the DIMENSION ename."
+(defun %angular-dimension-members (host v p1 p2 loc)
+  "The member entities, text position and measured angle (degrees) of a 3-point angular
+DIMENSION: vertex V, rays toward P1 and P2, dimension arc through LOC (all 2D). Draws
+extension lines from the rays out to the arc, the dimension arc on the side LOC lies on,
+arrowheads tangent at the arc ends, and the angle text at the arc midpoint. Shared by
+%build-angular-dimension (creation) and %regen-angular-dimension. Returns (values MEMBERS
+TPOS DEG), MEMBERS already in draw order."
   (let* ((layer (%dimension-layer-name host))
          (u1 (let ((d (%v- p1 v))) (if (< (%vlen d) 1d-9) (list 1.0d0 0.0d0) (%vunit d))))
          (u2 (let ((d (%v- p2 v))) (if (< (%vlen d) 1d-9) (list 0.0d0 1.0d0) (%vunit d))))
@@ -777,12 +779,18 @@ the angle text (in degrees) at the arc midpoint. Returns the DIMENSION ename."
         (let* ((tpos (%v+ v (%v* (+ rad gap) (list (cos amid) (sin amid)))))
                (text (%dim-angular-text host sweep)))
           (push (%dim-text-member host tpos text layer) members)
-          (let ((block (%make-dimension-block host (nreverse members))))
-            ;; DXF 3-point angular: group 10 the dimension-arc location (LOC), 13/14
-            ;; the ray endpoints, 15 the angle vertex.
-            (%make-dimension-entity host block loc tpos 5
-                                    "AcDb3PointAngularDimension" deg ""
-                                    (list (cons 13 p1) (cons 14 p2) (cons 15 v)))))))))
+          (values (nreverse members) tpos deg))))))
+
+(defun %build-angular-dimension (host v p1 p2 loc)
+  "3-point angular DIMENSION: vertex V, rays toward P1 and P2, dimension arc
+through LOC (all 2D). Returns the DIMENSION ename."
+  (multiple-value-bind (members tpos deg) (%angular-dimension-members host v p1 p2 loc)
+    (let ((block (%make-dimension-block host members)))
+      ;; DXF 3-point angular: group 10 the dimension-arc location (LOC), 13/14
+      ;; the ray endpoints, 15 the angle vertex.
+      (%make-dimension-entity host block loc tpos 5
+                              "AcDb3PointAngularDimension" deg ""
+                              (list (cons 13 p1) (cons 14 p2) (cons 15 v))))))
 
 (defun %cmd-dimangular (host tokens)
   "DIMANGULAR (3-point): vertex, first ray endpoint, second ray endpoint, then the
@@ -2502,18 +2510,39 @@ stored circle geometry (centre + arc point in groups 10 / 15) and text position 
               (%entity-set-group entity 11 (list (first newtpos) (second newtpos) 0.0d0))
               entity)))))))
 
+(defun %regen-angular-dimension (host entity)
+  "Regenerate a 3-point angular DIMENSION (group-70 type 5) in place from its stored
+geometry: group 15 = angle vertex, 13 / 14 = the ray endpoints, 10 = the dimension-arc
+location. Recomputes the members, the measured angle (group 42) and the text position
+(group 11) with the current dimension style. Returns ENTITY or NIL."
+  (let* ((v (%dimension-defpoint entity 15))
+         (p1 (%dimension-defpoint entity 13))
+         (p2 (%dimension-defpoint entity 14))
+         (loc (%dimension-defpoint entity 10))
+         (block (%entity-group-value entity 2)))
+    (when (and v p1 p2 loc (stringp block))
+      (multiple-value-bind (members tpos deg)
+          (%angular-dimension-members host (%xy v) (%xy p1) (%xy p2) (%xy loc))
+        (dolist (m (clautolisp.drawing:block-entities (cador-active-drawing host) block))
+          (%erase-entity-and-run host m))
+        (dolist (data members) (%host-add-entity host data 'command block))
+        (%entity-set-group entity 42 (coerce deg 'double-float))
+        (%entity-set-group entity 11 (list (first tpos) (second tpos) 0.0d0))
+        entity))))
+
 (defun %regen-dimension (host entity)
   "Regenerate DIMENSION ENTITY from its stored defining geometry with the current
-dimension style, in place. Linear / aligned / rotated (type 0 / 1), ordinate (6) and
-radius / diameter (4 / 3) dimensions are regenerated; the angular, arc-length and jogged
-types are not yet regenerable and are left unchanged. Returns ENTITY when regenerated,
-else NIL."
+dimension style, in place. Linear / aligned / rotated (type 0 / 1), ordinate (6),
+radius / diameter (4 / 3) and 3-point angular (5) dimensions are regenerated; the
+arc-length and jogged types are not yet regenerable and are left unchanged. Returns
+ENTITY when regenerated, else NIL."
   (when (eq (entity-handle-kind entity) :dimension)
     (let ((type (logand (or (%entity-group-value entity 70) 0) 7)))
       (case type
         ((0 1) (%regen-linear-dimension host entity))
         (6 (%regen-ordinate-dimension host entity))
         ((3 4) (%regen-radial-dimension host entity))
+        (5 (%regen-angular-dimension host entity))
         (t nil)))))
 
 (defun %cmd-dimregen (host tokens)

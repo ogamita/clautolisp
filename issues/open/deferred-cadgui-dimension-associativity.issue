@@ -67,21 +67,29 @@ style -- the same in-place block rewrite DIMEDIT Oblique uses.
    the osnap reference), and recompute on geometry change so moving the measured object
    updates the dimension by itself.
 2. *Regen for the remaining types.* Linear / aligned / rotated (2.5.201), ordinate and
-   radius / diameter (2.5.202) regenerate. Still not regenerable: angular, arc-length and
-   jogged -- their dimension-arc placement is not fully recoverable from the entget, so
-   each needs its builder split the way the linear and radial families were (a geometry
-   half callable from both create and regen). The radial regen recovers the leader (text
-   location) by inverting group 11 = leader + DIMGAP*normal, so a DIMGAP change shifts the
-   leader line by the gap delta -- acceptable, and the object-tracking work below will
-   supersede it by recomputing from the live defining circle.
+   radius / diameter (2.5.202), and 3-point angular (2.5.231) regenerate. The 3-point
+   angular dimension stores its full defining geometry (group 15 = vertex, 13 / 14 = the
+   ray endpoints, 10 = the arc location), so =%build-angular-dimension= was split into
+   =%angular-dimension-members= (the geometry half, shared by create and regen) and a thin
+   builder, and =%regen-angular-dimension= rebuilds the block and recomputes the angle
+   (group 42) and text position (group 11) from those defpoints. DIMREGEN and DIM Update
+   therefore cover angular too. Still not regenerable: arc-length and jogged -- their
+   dimension-arc placement is NOT fully recoverable from the entget, so each still needs
+   its builder split the same way (a geometry half callable from both create and regen).
+   The radial regen recovers the leader (text location) by inverting group 11 = leader +
+   DIMGAP*normal, so a DIMGAP change shifts the leader line by the gap delta -- acceptable,
+   and the object-tracking work below will supersede it by recomputing from the live
+   defining circle.
 
 * Dependents
 
 - The DIM command's *Update* option -- DONE for the linear family (clautolisp 2.5.201):
   =(DIM ... Update <picks>)= regenerates the picked dimensions with the current style,
   independent of DIMASSOC. It extends to the other types as their regen lands
-  (Remaining 2). The original parking note (2026-12-22, clautolisp 2.5.199, from
-  [[feat-cadgui-interactive-dim-command]]) is thereby discharged for linear dimensions.
+  (Remaining 2): it now covers linear / aligned / rotated, ordinate, radius / diameter and
+  3-point angular (through 2.5.231), since =%dim-update= routes through =%regen-dimension=.
+  The original parking note (2026-12-22, clautolisp 2.5.199, from
+  [[feat-cadgui-interactive-dim-command]]) is thereby discharged for those families.
 
 * References
 
