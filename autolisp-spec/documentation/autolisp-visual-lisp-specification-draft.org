@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.11
+#+VERSION: 0.14.12
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -75425,6 +75425,25 @@ Registers reactor state with the host event system.
 - Autodesk documents object reactors as associated with specific owner objects.
 - Autodesk documents that callback specifications are event/callback pairs.
 - Autodesk cautions that callbacks should not modify the objects that own the object reactor.
+
+*** Measured: the events of a change
+GUI AutoCAD 2022, BricsCAD V25.2 fr_FR and V27.1 en_US, 2026-12-23 (probes/sunset/probe-com-edit-reactors.lsp). The same events, in the same order, whether the change comes from ENTMOD, an ActiveX property or method (Move, Rotate, ScaleEntity, SetBulge) or a command; =object= is the object reactor of the entity, =database= the ~vlr-acdb-reactor~:
+
+| change       | events                                                                                    |
+|--------------+-------------------------------------------------------------------------------------------|
+| modification | object openedForModify, database objectOpenedForModify, object modified, database objectModified, object objectClosed |
+| erasure      | object openedForModify, database objectOpenedForModify, object erased, object modified, database objectErased, object objectClosed |
+| unerasure    | the same with unerased and objectUnErased                                                 |
+| copy         | object copied, its arguments the list of the new ename; database objectAppended and objectModified for the copy |
+
+- A database callback gets ~(reactor (database ename))~, the first element a VLA-object.
+- No product fires objectReAppended for a new entity.
+- modifiedXData precedes modified on every ENTMOD on BricsCAD, and on AutoCAD when the list has a -3 group.
+- A property given the value it has notifies on AutoCAD and not on BricsCAD.
+- The products differ in the events of the BLOCK_RECORD around a new entity.
+
+*** clautolisp
+As measured, since 2.6.84. The first argument of a database callback is the active document's object. Not modelled: the events of the BLOCK_RECORD, those of ~vla-update~ on AutoCAD, and of the subentities of an entity erased.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).

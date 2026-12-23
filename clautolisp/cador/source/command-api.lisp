@@ -443,7 +443,7 @@ SEQEND) deleted."
   (dolist (handle (%entity-subentity-handles host entity))
     (let ((sub (cador-find-entity-by-handle host handle)))
       (when sub (setf (entity-handle-deleted-p sub) t))))
-  (setf (entity-handle-deleted-p entity) t))
+  (%set-entity-erased entity t))
 
 (defun %cmd-erase (host tokens)
   "ERASE: object selection, then RETURN."

@@ -11308,17 +11308,16 @@ from the symbol :VLR-Command-Reactor -- as the kind."
 (defmacro define-vlr-constructor (name kind requires-owners-p)
   "Generate a vlr-FOO-reactor builtin for KIND.
 
-REQUIRES-OWNERS-P is non-nil for the constructors whose first
-argument is the owners list (vlr-object-reactor and
-vlr-acdb-reactor) and nil for the ones whose first argument is
-the data list."
+REQUIRES-OWNERS-P is non-nil for the constructor whose first
+argument is the owners list (vlr-object-reactor) and nil for the
+ones whose first argument is the data."
   `(defun ,name (,@(if requires-owners-p '(owners) '())
                  data callbacks)
      ,(if requires-owners-p
           `(install-new-reactor ,kind owners data callbacks ',name)
           `(install-new-reactor ,kind nil data callbacks ',name))))
 
-(define-vlr-constructor builtin-vlr-acdb-reactor          :acdb           t)
+(define-vlr-constructor builtin-vlr-acdb-reactor          :acdb           nil)
 (define-vlr-constructor builtin-vlr-command-reactor       :command        nil)
 (define-vlr-constructor builtin-vlr-deepclone-reactor     :deepclone      nil)
 (define-vlr-constructor builtin-vlr-document-reactor      :document       nil)

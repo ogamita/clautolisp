@@ -929,6 +929,10 @@ group when absent (the entmod convention)."
                          (and (consp pair)
                               (group-code-equal-p (car pair) code)))
                        (entity-handle-data entity))))
+    ;; BricsCAD: a property given the value it has is no change (VLA-PUT-COLOR 1,
+    ;; twice); AutoCAD notifies again.
+    (when (and pair (equal (cdr pair) value) (eq :bricscad (%current-product)))
+      (return-from %entity-set-group value))
     (if pair
         (setf (cdr pair) value)
         (setf (entity-handle-data entity)
@@ -942,19 +946,106 @@ group when absent (the entmod convention)."
 it ends); :IMMEDIATE outside a command, where a change is signalled at
 once.")
 
-(defun %signal-entity-modified (entity)
-  "Notify the reactors that ENTITY changed: :vlr-objectModified (database)
-and :vlr-modified (object reactors owning it). Measured on GUI AutoCAD 2022
-and BricsCAD V25.2, 2026-12-18: a VLA-PUT-COLOR, an ENTMOD and a CHPROP
-each fire the owner's object reactor once, at once (in the same Lisp call)."
+;;; The events of an entity, as GUI AutoCAD 2022 and BricsCAD V25.2 / V27.1 give
+;;; them for ENTMOD, ENTDEL, the ActiveX methods and the commands alike
+;;; (probe-com-edit-reactors.lsp, 2026-12-23), O the object reactors, whose
+;;; callback gets (OWNER REACTOR ARGS), D the database reactors, whose callback gets
+;;; (REACTOR (DATABASE ENAME)):
+;;;   a change  O openedForModify, D objectOpenedForModify, O modifiedXData, O modified,
+;;;             D objectModified, O objectClosed;
+;;;   an erasure  the same with O erased before O modified, and D objectErased for
+;;;             D objectModified; O unerased and D objectUnErased when it comes back;
+;;;   a new entity  D objectAppended, D objectModified, after O copied (the new ENAME)
+;;;             for the owners it is a copy of.
+;;; Not modelled: the events of the owner (the BLOCK_RECORD), those that AutoCAD and
+;;; BricsCAD order differently around a new entity, and VLA-UPDATE's on AutoCAD.
+
+(defun %database-argument (host document)
+  "The first element of a database event's arguments, a VLA-object: the active
+document's, which answers for its database here. NIL when no database reactor is
+there to see it."
+  (and (some (lambda (reactor)
+               (eq :acdb (clautolisp.autolisp-runtime:reactor-kind reactor)))
+             (clautolisp.autolisp-runtime:all-document-reactors document))
+       (ignore-errors
+        (host-vlax-get-property host (host-vlax-get-acad-object host) "ActiveDocument"))))
+
+(defun %call-with-entity-signallers (entity function)
+  "Call FUNCTION with two functions, OBJECT of (EVENT &REST ARGS) and DATABASE of
+(EVENT), that signal an event of ENTITY to the object and the database reactors.
+Nothing without a document."
   (let* ((host (ignore-errors (clautolisp.autolisp-runtime:current-evaluation-host)))
          (document (ignore-errors (current-document)))
          (ename (and host (ignore-errors (handle->ename host (entity-handle-id entity))))))
     (when (and document ename)
-      (clautolisp.autolisp-runtime:signal-document-event
-       document :acdb :vlr-objectmodified (list ename))
-      (clautolisp.autolisp-runtime:signal-document-event
-       document :object :vlr-modified (list ename)))))
+      (let ((database (%database-argument host document)))
+        (funcall function
+                 (lambda (event &rest args)
+                   (clautolisp.autolisp-runtime:signal-document-event
+                    document :object event (cons ename args)))
+                 (lambda (event)
+                   (clautolisp.autolisp-runtime:signal-document-event
+                    document :acdb event (list database ename)))))))
+  nil)
+
+(defun %signal-entity-changed (entity change &optional xdata-p)
+  "Notify the reactors that ENTITY changed. CHANGE is :MODIFIED, :ERASED or
+:UNERASED; XDATA-P: its extended data too."
+  (%call-with-entity-signallers
+   entity
+   (lambda (object database)
+     (funcall object :vlr-openedformodify)
+     (funcall database :vlr-objectopenedformodify)
+     (when xdata-p (funcall object :vlr-modifiedxdata))
+     (case change
+       (:erased (funcall object :vlr-erased))
+       (:unerased (funcall object :vlr-unerased)))
+     (funcall object :vlr-modified)
+     (funcall database (ecase change
+                         (:modified :vlr-objectmodified)
+                         (:erased :vlr-objecterased)
+                         (:unerased :vlr-objectunerased)))
+     (funcall object :vlr-objectclosed))))
+
+(defun %signal-entity-appended (entity &optional original)
+  "Notify the reactors that ENTITY is new, a copy of ORIGINAL when given."
+  (when original
+    (let ((ename (ignore-errors
+                  (handle->ename (clautolisp.autolisp-runtime:current-evaluation-host)
+                                 (entity-handle-id entity)))))
+      (%call-with-entity-signallers
+       original
+       (lambda (object database)
+         (declare (ignore database))
+         (funcall object :vlr-copied ename)))))
+  (%call-with-entity-signallers
+   entity
+   (lambda (object database)
+     (declare (ignore object))
+     (funcall database :vlr-objectappended)
+     (funcall database :vlr-objectmodified))))
+
+(defun %signal-entity-modified (entity)
+  "Notify the reactors that ENTITY changed, unless it is erased since."
+  (unless (entity-handle-deleted-p entity)
+    (%signal-entity-changed entity :modified)))
+
+(defun %call-signalling-changes-once (function)
+  "Call FUNCTION, then signal each entity it changed, once: several groups changed by
+one ActiveX call are one change. Inside a command, the command does it."
+  (if (listp *pending-modified-entities*)
+      (funcall function)
+      (let ((changed '()))
+        (multiple-value-prog1
+            (let ((*pending-modified-entities* '()))
+              (multiple-value-prog1 (funcall function)
+                (setf changed (reverse *pending-modified-entities*))))
+          (mapc #'%signal-entity-modified changed)))))
+
+(defun %set-entity-erased (entity erased-p)
+  "Erase ENTITY, or bring it back, and notify the reactors."
+  (setf (entity-handle-deleted-p entity) erased-p)
+  (%signal-entity-changed entity (if erased-p :erased :unerased)))
 
 (defun %note-entity-modified (entity)
   (if (listp *pending-modified-entities*)
@@ -983,7 +1074,8 @@ the geometry (the bas/haut discrimination bug, 1.8.19)."
     (when (and (consp pair)
                (member (car pair) codes :test #'group-code-equal-p)
                (consp (cdr pair)))
-      (setf (cdr pair) (funcall function (cdr pair))))))
+      (setf (cdr pair) (funcall function (cdr pair)))))
+  (%note-entity-modified entity))
 
 (defun %entity-translate (entity dx dy dz)
   (%entity-map-point-groups
@@ -1031,6 +1123,7 @@ same container; returns the new ENTITY-HANDLE."
                 (setf (cdr pair) (entity-handle-id new))))
             (clautolisp.drawing:add-entity drawing data
                                            :block (entity-handle-block sub))))))
+    (%signal-entity-appended new entity)
     new))
 
 (defun %record-table-data (host record)
@@ -1902,16 +1995,12 @@ and bricscad additionally warn."
                            (clautolisp.drawing:drawing-error () nil))))
             (if (null entity)
                 (values nil nil)
-                (let ((ename (handle->ename host (entity-handle-id entity)))
-                      (document (current-document)))
+                (let ((ename (handle->ename host (entity-handle-id entity))))
                   (when (and (member operator-name '(entmake entmakex))
                              (%current-product))
                     (%ensure-entity-layer host normalised))
                   (%update-open-complex host entity normalised)
-                  (clautolisp.autolisp-runtime:signal-document-event
-                   document :acdb :vlr-objectappended (list ename))
-                  (clautolisp.autolisp-runtime:signal-document-event
-                   document :acdb :vlr-objectreappended (list ename))
+                  (%signal-entity-appended entity)
                   (values entity ename))))))))
 
 ;;; --- Complex-entity ownership (330 owner of subentities) --------
@@ -2767,12 +2856,11 @@ XData cell if any (see above)."
     (let ((entity (handler-case (clautolisp.drawing:modify-entity drawing handle pure)
                     (clautolisp.drawing:drawing-error () nil))))
       (when entity
-        (let ((document (current-document))
-              (ename (handle->ename host handle)))
-          (clautolisp.autolisp-runtime:signal-document-event
-           document :acdb :vlr-objectmodified (list ename))
-          (clautolisp.autolisp-runtime:signal-document-event
-           document :object :vlr-modified (list ename)))
+        ;; BricsCAD says that the extended data changed on every ENTMOD, AutoCAD
+        ;; when the list has some.
+        (%signal-entity-changed entity :modified
+                                (or (eq :bricscad (%current-product))
+                                    (and (assoc -3 (remove-if-not #'consp pure)) t)))
         (entity->al-view host entity)))))
 
 (defmethod clautolisp.autolisp-host:host-entity-erased-p ((host cador) ename)
@@ -2789,13 +2877,8 @@ XData cell if any (see above)."
       ;; AutoLISP's entdel is a toggle: a second call undeletes.
       (let ((now (setf (clautolisp.drawing:entity-deleted-status drawing handle)
                        (not (clautolisp.drawing:entity-deleted-status
-                             drawing handle))))
-            (document (current-document)))
-        (let ((event (if now :vlr-objecterased :vlr-objectunerased)))
-          (clautolisp.autolisp-runtime:signal-document-event
-           document :acdb event (list ename))
-          (clautolisp.autolisp-runtime:signal-document-event
-           document :object event (list ename))))
+                             drawing handle)))))
+        (%signal-entity-changed entity (if now :erased :unerased)))
       ename)))
 
 (defmethod host-entupd ((host cador) ename)

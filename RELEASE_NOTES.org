@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.83 / alfe 2.6.83 /
-read-autolisp 2.6.83). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.84 / alfe 2.6.84 /
+read-autolisp 2.6.84). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -681,6 +681,13 @@ prints the line and goes on. ~[character-code]~ reports ~chr~ and ~vl-list->stri
 outside 0 to 255, which the products turn into different characters. The best fits in
 windows-1252 under the BricsCAD dialects are those of the whole table of Windows. ~CIRCLE~ given
 a negative radius draws nothing.
+2.6.84: reactors hear of every change of an entity, in the order of the CADs: ~vla-move~,
+~vla-rotate~, ~vla-copy~, ~vla-delete~, ~vla-setbulge~ and the commands that move, copy or
+erase notify as ~entmod~ and ~entdel~ do. An object reactor gets ~:vlr-erased~ and ~:vlr-unerased~
+(it got the names of the database events), ~:vlr-openedForModify~, ~:vlr-copied~,
+~:vlr-modifiedXData~ and ~:vlr-objectClosed~. A database reactor gets ~:vlr-objectOpenedForModify~,
+no longer gets ~:vlr-objectReappended~ for a new entity, and its callback gets the list
+~(database ename)~ where it got ~(ename)~. ~vlr-acdb-reactor~ takes its two documented arguments.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

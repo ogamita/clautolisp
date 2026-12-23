@@ -547,7 +547,7 @@ loaded, and insert it."
   (dolist (handle (%entity-subentity-handles host entity))
     (let ((sub (cador-find-entity-by-handle host handle)))
       (when sub (setf (entity-handle-deleted-p sub) t))))
-  (setf (entity-handle-deleted-p entity) t)
+  (%set-entity-erased entity t)
   nil)
 
 (defun %entity-move (host entity args)
@@ -912,6 +912,7 @@ handled, (values NIL NIL) otherwise."
     (if cell
         (setf (cdr cell) (coerce bulge 'double-float))
         (setf (cdr tail) (cons (cons 42 (coerce bulge 'double-float)) (cdr tail))))
+    (%note-entity-modified entity)
     nil))
 
 (defun %entity-intersect-with (host entity args)
@@ -2172,7 +2173,8 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
         ;; Entity-backed objects write their properties into the
         ;; entity's DXF groups.
         (multiple-value-bind (result handled-p)
-            (%object-com-property-put host object string value)
+            (%call-signalling-changes-once
+             (lambda () (%object-com-property-put host object string value)))
           (declare (ignore result))
           (unless handled-p
             (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
@@ -2188,7 +2190,8 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
     (if handler
         (funcall handler host object args)
         (multiple-value-bind (result handled-p)
-            (%collection-fallback-method host object string args)
+            (%call-signalling-changes-once
+             (lambda () (%collection-fallback-method host object string args)))
           (if handled-p
               result
               (clautolisp.autolisp-runtime:signal-autolisp-runtime-error

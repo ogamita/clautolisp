@@ -655,3 +655,95 @@ under DIALECT on a fresh cador."
   ;; the ProgIDs: AutoCAD only its own release's, BricsCAD the bare name too
   (is (string= "ERR" (%dialect-print :autocad-2022 "(progn (vl-load-com) (vla-getinterfaceobject (vlax-get-acad-object) \"ObjectDBX.AxDbDocument\"))")))
   (is (string= "VLA-OBJECT" (%dialect-print :bricscad-v25 "(progn (vl-load-com) (type (vla-getinterfaceobject (vlax-get-acad-object) \"ObjectDBX.AxDbDocument\")))"))))
+
+;;;; reactor-events-missed-by-com-edits: the events of a change, whatever makes it,
+;;;; measured on GUI AutoCAD 2022 and BricsCAD V25.2 / V27.1
+;;;; (probes/sunset/probe-com-edit-reactors.lsp).
+
+(defparameter +entity-events-program+
+  "(progn (vl-load-com)
+     (entmake '((0 . \"LINE\") (8 . \"0\") (10 0.0 0.0 0.0) (11 1.0 1.0 0.0)))
+     (setq a (entlast) va (vlax-ename->vla-object a) log nil
+           p0 (vlax-3d-point 0.0 0.0 0.0) p1 (vlax-3d-point 1.0 0.0 0.0))
+     (defun name (x) (cond ((equal x a) \"A\") ((equal x va) \"VA\") ((= (type x) 'ENAME) \"NEW\") (t \"?\")))
+     (defun cr-ob (owner reactor args)
+       (setq log (cons (strcat \"O \" (name owner) \" \" (vl-princ-to-string (vlr-current-reaction-name)) (if args \" NEW\" \"\")) log)))
+     (defun cr-db (reactor args)
+       (setq log (cons (strcat \"D \" (name (cadr args)) \" \" (vl-princ-to-string (vlr-current-reaction-name))
+                               (if (and (= 2 (length args)) (= (type (car args)) 'VLA-OBJECT)) \"\" \" BAD\")) log)))
+     (setq r1 (vlr-acdb-reactor \"db\" (mapcar '(lambda (e) (cons e 'cr-db))
+        '(:vlr-objectappended :vlr-objectunappended :vlr-objectreappended :vlr-objectopenedformodify :vlr-objectmodified :vlr-objecterased :vlr-objectunerased)))
+           r2 (vlr-object-reactor (list va) \"ob\" (mapcar '(lambda (e) (cons e 'cr-ob))
+        '(:vlr-cancelled :vlr-copied :vlr-erased :vlr-unerased :vlr-goodbye :vlr-openedformodify :vlr-modified :vlr-subobjmodified :vlr-modifyundone :vlr-modifiedxdata :vlr-unappended :vlr-reappended :vlr-objectclosed))))
+     ~A
+     (setq log nil)
+     ~A
+     (vlr-remove r1) (vlr-remove r2)
+     (apply 'strcat (mapcar '(lambda (s) (strcat s \"; \")) (reverse log))))"
+  "PRELUDE and SOURCE to fill in; its value is the events of SOURCE, in order.")
+
+(defun %entity-events (dialect source &optional (prelude ""))
+  "The events of SOURCE, a list of strings in lower case without \":vlr-\"."
+  (let* ((printed (%dialect-print dialect (format nil +entity-events-program+ prelude source)))
+         (text (remove #\" (string-downcase printed))))
+    (loop with start = 0
+          for end = (search "; " text :start2 start)
+          while end
+          collect (let* ((event (subseq text start end))
+                         (at (search ":vlr-" event)))
+                    (concatenate 'string (subseq event 0 at) (subseq event (+ at 5))))
+          do (setf start (+ end 2)))))
+
+(defparameter +change-events+
+  '("o va openedformodify" "d a objectopenedformodify" "o va modified"
+    "d a objectmodified" "o va objectclosed"))
+
+(defun %erase-events (erased)
+  (list "o va openedformodify" "d a objectopenedformodify"
+        (format nil "o va ~A" erased) "o va modified"
+        (format nil "d a object~A" erased) "o va objectclosed"))
+
+(test every-change-of-an-entity-notifies-alike
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (dolist (source '("(vla-move va p0 p1)" "(vla-move va p0 p0)" "(vla-rotate va p0 0.5)"
+                      "(vla-put-color va 1)" "(vla-put-startpoint va p1)"
+                      "(command \"_.MOVE\" a \"\" \"0,0\" \"1,1\")"))
+      (is (equal +change-events+ (%entity-events dialect source)) "~S ~A: ~S"
+          dialect source (%entity-events dialect source))))
+  ;; the same value again: AutoCAD notifies, BricsCAD does not
+  (is (equal +change-events+ (%entity-events :autocad-2022 "(vla-put-color va 1)" "(vla-put-color va 1)")))
+  (is (equal '() (%entity-events :bricscad-v27 "(vla-put-color va 1)" "(vla-put-color va 1)"))))
+
+(test entmod-notifies-of-the-extended-data-too
+  (let ((xdata (append (subseq +change-events+ 0 2) (list "o va modifiedxdata")
+                       (nthcdr 2 +change-events+))))
+    (is (equal +change-events+ (%entity-events :autocad-2022 "(entmod (entget a))")))
+    (is (equal xdata (%entity-events :bricscad-v27 "(entmod (entget a))")))
+    (dolist (dialect '(:autocad-2022 :bricscad-v27))
+      (is (equal xdata (%entity-events dialect "(entmod (list (cons -1 a) '(0 . \"LINE\") '(-3 (\"CRAPP\" (1000 . \"x\")))))"
+                                       "(regapp \"CRAPP\")"))))))
+
+(test an-erasure-notifies-the-owner-s-reactor-by-its-own-event
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (is (equal (%erase-events "erased") (%entity-events dialect "(entdel a)")))
+    (is (equal (%erase-events "unerased") (%entity-events dialect "(entdel a)" "(entdel a)")))
+    (is (equal (%erase-events "erased") (%entity-events dialect "(vla-delete va)")))
+    (is (equal (%erase-events "erased") (%entity-events dialect "(command \"_.ERASE\" a \"\")")))))
+
+(test a-new-entity-is-appended-then-modified
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (is (equal '("d new objectappended" "d new objectmodified")
+               (%entity-events dialect "(entmake '((0 . \"LINE\") (8 . \"0\") (10 0.0 0.0 0.0) (11 1.0 1.0 0.0)))")))
+    (is (equal '("o va copied new" "d new objectappended" "d new objectmodified")
+               (%entity-events dialect "(vla-copy va)")))
+    ;; one more objectModified for the displacement, at the end of the command
+    (is (equal '("o va copied new" "d new objectappended" "d new objectmodified"
+                 "d new objectopenedformodify" "d new objectmodified")
+               (%entity-events dialect "(command \"_.COPY\" a \"\" \"0,0\" \"2,2\" \"\")")))))
+
+(test setbulge-notifies
+  (dolist (dialect '(:autocad-2022 :bricscad-v27))
+    (is (equal '("d new objectopenedformodify" "d new objectmodified")
+               (%entity-events dialect "(vla-setbulge pl 0 0.5)"
+                               "(progn (entmake '((0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (8 . \"0\") (100 . \"AcDbPolyline\") (90 . 2) (70 . 0) (10 0.0 0.0) (10 1.0 0.0)))
+                                       (setq pl (vlax-ename->vla-object (entlast))))")))))

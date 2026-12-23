@@ -53,8 +53,10 @@ none."
          (base (cdr cell)))
     (unless (every #'zerop base)
       (destructuring-bind (x y z) base
-        (dolist (entity (clautolisp.drawing:block-entities drawing name))
-          (%entity-translate entity (- x) (- y) (- z))))
+        ;; a definition being made: no change to notify
+        (let ((*pending-modified-entities* '()))
+         (dolist (entity (clautolisp.drawing:block-entities drawing name))
+           (%entity-translate entity (- x) (- y) (- z)))))
       (setf (cdr cell) (list 0d0 0d0 0d0)))))
 
 (defun cador-define-block-from-file (host name block-name)
