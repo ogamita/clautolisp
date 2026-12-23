@@ -4116,12 +4116,23 @@ Modes 1 and 2 (decimal, scientific) are the caller's own decimal parser.
 ;;; width ratio for every character -- 10 x M and 10 x i measured alike, 6.0;
 ;;; the vendors say 11.43 and 2.92.
 
+(defparameter *symbol-glyph-metrics*
+  '((176 . #(0.08731d0 0.46589d0 0.5585d0 0.646d0 1.0d0))              ; degree
+    (177 . #(0.05320d0 0.71351d0 0.76671d0 0.0d0 0.797d0))         ; plus or minus
+    (216 . #(0.05640d0 1.03457d0 1.08641d0 -0.0389d0 1.03818d0))   ; diameter: O with a stroke
+    (8709 . #(0.05640d0 1.03457d0 1.08641d0 -0.0389d0 1.03818d0))) ; diameter: the empty set
+  "The metrics of the characters of the dimensions, as in %GLYPH-METRICS: their widths are what
+the extents of MTEXTs in AutoCAD 2022 and BricsCAD say (probes/sunset/probe-dimension-points.lsp
+and -points-2.lsp), the parts of their bearings that do not show there are about those of the font.")
+
 (defun %glyph-metrics (char)
   "#(LEFT-BEARING INK-RIGHT ADVANCE INK-BOTTOM INK-TOP) of CHAR at height 1.
-A character outside printable ASCII takes `n''s metrics: the font is not
-known for it, and a lowercase letter's is the least surprising guess."
+A character that is neither in printable ASCII nor in *SYMBOL-GLYPH-METRICS*
+takes `n''s metrics: the font is not known for it, and a lowercase letter's
+is the least surprising guess."
   (let ((code (char-code char)))
     (or (and (< 31 code 127) (aref *standard-glyph-metrics* code))
+        (cdr (assoc code *symbol-glyph-metrics*))
         (aref *standard-glyph-metrics* (char-code #\n)))))
 
 (defun text-ink-box (string height &key (width-factor 1.0d0) bricscad)

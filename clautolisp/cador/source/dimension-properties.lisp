@@ -323,7 +323,8 @@ filled one."
                   collect `(define-dimension-property ,name
                                ,(ecase classes
                                   ((nil) '()) (:linear *linear*) (:angular *angular*)
-                                  (:two *two-arrows*) (:extended (append *linear* *angular*)))
+                                  (:two *two-arrows*) (:extended (append *linear* *angular*))
+                                  (:measuring (append *linear* *angular* *round* *jogged*)))
                              :again t
                              :get (%get-variable host data ,variable ,kind)
                              :put (%put-variable host data value name ,variable ,kind
@@ -351,7 +352,7 @@ filled one."
    ("ExtLineFixedLen" "DIMFXL" :extended :real :from 0)
    ("ExtLineFixedLenSuppress" "DIMFXLON" :extended :flag)
    ("Fit" "DIMATFIT" nil :choice 0 3)
-   ("ForceLineInside" "DIMTOFL" nil :flag)
+   ("ForceLineInside" "DIMTOFL" :measuring :flag)
    ("FractionFormat" "DIMFRAC" nil :integer 0 2)
    ("HorizontalTextPosition" "DIMJUST" :extended :integer 0 4)
    ("PrimaryUnitsPrecision" "DIMDEC" nil :integer 0 8)
@@ -362,9 +363,9 @@ filled one."
    ("TextGap" "DIMGAP" nil :real)
    ("TextHeight" "DIMTXT" nil :real :above 0)
    ("TextInside" "DIMTIX" nil :flag)
-   ("TextInsideAlign" "DIMTIH" nil :flag)
+   ("TextInsideAlign" "DIMTIH" :measuring :flag)
    ("TextMovement" "DIMTMOVE" nil :choice 0 2)
-   ("TextOutsideAlign" "DIMTOH" nil :flag)
+   ("TextOutsideAlign" "DIMTOH" :measuring :flag)
    ("TextPrecision" "DIMADEC" :angular :integer -1 8)
    ("ToleranceHeightScale" "DIMTFAC" nil :real :above 0)
    ("ToleranceJustification" "DIMTOLJ" nil :integer 0 2)

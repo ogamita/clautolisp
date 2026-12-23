@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.96 / alfe 2.6.96 /
-read-autolisp 2.6.96). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.97 / alfe 2.6.97 /
+read-autolisp 2.6.97). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -761,6 +761,12 @@ begins or ends at (0 0 0).
 Decurve, Join, Reverse and Ltype gen besides Width, Close and Open; it turns an arc into a polyline, not
 only a line, and follows ~PEDITACCEPT~, ~SPLINETYPE~ and ~PLINETYPE~. ~entmake~ no longer requires group 70
 of a ~POLYLINE~ or an ~LWPOLYLINE~: ~(entmake '((0 . "POLYLINE")))~ is enough, as in the products.
+2.6.97: the block of a dimension is laid out as in AutoCAD and BricsCAD: arrows and text go outside
+when there is no room, radial leaders have their hook, arcs their symbol and centres their mark, and the
+points of the dimension are on the layer ~Defpoints~. A tolerance follows ~DIMTFAC~. ~entget~ of an ~MTEXT~
+gives the width and the height of the text (groups 42 and 43). An ordinate dimension no longer has the
+properties ~TextInsideAlign~, ~TextOutsideAlign~ and ~ForceLineInside~, as in the products.
+
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
