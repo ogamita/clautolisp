@@ -1580,6 +1580,28 @@ provides that surface through the host backend:
   AutoCAD, not on BricsCAD.
 - The window properties (~HWND~, ~Width~, ~WindowState~...) are not there: asking for one is an
   error.
+- *Dictionaries and groups.* ~vla-get-dictionaries~ is the named object dictionary, with ~Add~,
+  ~Item~ and ~Count~. A dictionary has ~AddXRecord~, ~AddObject~ (~"AcDbDictionary"~ and
+  ~"AcDbXrecord"~), ~GetObject~, ~GetName~, ~Remove~, ~Rename~ and ~Delete~; an XRecord
+  ~GetXRecordData~ and ~SetXRecordData~. ~vla-get-groups~ holds groups, with ~AppendItems~,
+  ~RemoveItems~, ~Item~ and ~Delete~; the ~Layer~, ~Color~, ~Linetype~, ~Lineweight~ or ~Visible~
+  given to a group goes to its entities. They are the objects ~dictsearch~ shows, and are saved
+  in the drawing.
+- *Tables.* ~vla-get-registeredapplications~, ~vla-get-usercoordinatesystems~, ~vla-get-views~ and
+  ~vla-get-viewports~ show the records ~tblsearch~ does, with ~Add~, ~Item~ and ~Count~; a record
+  has ~Name~, ~Delete~ and its own properties. ~vla-put-activeucs~ sets ~UCSNAME~, ~UCSORG~,
+  ~UCSXDIR~ and ~UCSYDIR~, and the command ~UCS~ ~World~ leaves it; entities and prompts stay in
+  world coordinates. AutoCAD refuses a UCS whose axes are not perpendicular, BricsCAD does not.
+  What is set on the active viewport takes effect at once.
+- *Selection sets.* ~vla-get-selectionsets~ has ~Add~, ~Item~ and ~Count~; a set has ~Select~
+  (window, crossing, previous, last, all), ~SelectByPolygon~, ~SelectAtPoint~, ~AddItems~,
+  ~RemoveItems~, ~Clear~, ~Erase~ and ~Delete~. ~SelectOnScreen~ needs a pointer: it is an error.
+  The filter must be two arrays, a list is refused by AutoCAD and selects nothing on
+  BricsCAD. ~vla-get-activeselectionset~ is what ~ssget~ selected last; it and
+  ~vla-get-pickfirstselectionset~ always count on BricsCAD. AutoCAD gives the newest entity
+  first, and minds the case of the name of a set.
+- *~vla-get-summaryinfo~* has the title, author... and the custom properties of the drawing. They
+  last as long as the session: they are not saved in the file yet.
 - ~(vlax-import-type-library :tlb-filename "acax24enu.tlb" :methods-prefix "axm-"
   :properties-prefix "axp-" :constants-prefix "axc-")~ makes ~axm-addline~, ~axp-get-color~ and
   ~axc-acRed~ work. The file must be there, but is not read: clautolisp knows the libraries

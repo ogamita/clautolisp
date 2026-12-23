@@ -5104,7 +5104,11 @@ element (or the dotted tail) of a list being printed; STREAM-P: PRIN1 / PRINC
     ((typep object 'autolisp-variant)
      (let ((pair (autolisp-variant-value object)))
        (if (consp pair)
-           (format nil "#<VARIANT ~S ~S>" (car pair) (cdr pair))
+           ;; the CADs' spelling, whatever the value: #<variant 8 abc>
+           (format nil "#<variant ~D ~A>" (builtin-vlax-variant-type object)
+                   (cond ((eq :array (car pair)) "...")
+                         ((stringp (cdr pair)) (cdr pair))
+                         (t (autolisp-value->string (cdr pair) t t))))
            (format nil "#<VARIANT>"))))
     ((consp object)
      (with-output-to-string (out)
@@ -10191,6 +10195,24 @@ AutoCAD 2022 and BricsCAD V25 / V27 (probe-activex-step1.lsp)."
                           value)
   nil)
 
+(defparameter *com-output-arguments*
+  '(("GetXRecordData" . 2) ("GetCustomByIndex" . 2) ("GetCustomByKey" . 1))
+  "Method -> how many of its last arguments are outputs: quoted symbols it sets. The host
+is called without them and returns the list of their values; the method returns nil.")
+
+(defun %split-output-arguments (method args)
+  "(values INPUTS OUTPUTS) of the arguments ARGS of METHOD, OUTPUTS nil when it has none."
+  (let ((count (or (cdr (assoc method *com-output-arguments* :test #'string-equal)) 0)))
+    (if (zerop count)
+        (values args nil)
+        (let ((outputs (last args count)))
+          (unless (and (= count (length outputs))
+                       (every (lambda (argument) (typep argument 'autolisp-symbol)) outputs))
+            (signal-builtin-argument-error
+             :invalid-com-argument "VLAX-INVOKE-METHOD"
+             "~A needs ~D quoted symbol~:P as its last argument~:P." method count))
+          (values (butlast args count) outputs)))))
+
 (defun builtin-vlax-invoke-method (vla name &rest args)
   (let ((method-name (cond
                        ((typep name 'autolisp-string) (autolisp-string-value name))
@@ -10215,8 +10237,13 @@ AutoCAD 2022 and BricsCAD V25 / V27 (probe-activex-step1.lsp)."
             (clautolisp.autolisp-runtime:set-autolisp-symbol-value
              (second args) (%doubles->safearray (second box))))
           nil)
-        (host-vlax-invoke-method (current-evaluation-host) vla
-                                 method-name args))))
+        (multiple-value-bind (inputs outputs) (%split-output-arguments method-name args)
+          (let ((result (host-vlax-invoke-method (current-evaluation-host) vla
+                                                 method-name inputs)))
+            (cond (outputs
+                   (mapc #'clautolisp.autolisp-runtime:set-autolisp-symbol-value outputs result)
+                   nil)
+                  (t result)))))))
 
 (defun %plain-com-value (value)
   "Vendor vlax-invoke / vlax-get data semantics: VARIANTs and
@@ -10807,15 +10834,23 @@ still reads as nil."
                              :test #'string-equal)))
         (resolve-vla-accessor symbol context)))))
 
-(defun builtin-vlax-property-available-p (vla name)
-  (if (host-vlax-property-available-p
-       (current-evaluation-host) vla
-       (cond
-         ((typep name 'autolisp-string) (autolisp-string-value name))
-         ((typep name 'autolisp-symbol) (autolisp-symbol-name name))
-         (t name)))
-      (autolisp-true)
-      nil))
+(defparameter *read-only-com-properties*
+  '("Application" "Count" "Database" "Document" "Handle" "HasExtensionDictionary"
+    "ObjectID" "ObjectName" "OwnerID")
+  "The ActiveX properties no object lets a program set.")
+
+(defun builtin-vlax-property-available-p (vla name &optional check-modify)
+  "(vlax-property-available-p obj property [check-modify]): T when OBJ has the property,
+and, with CHECK-MODIFY, when it can be set."
+  (let ((name (cond
+                ((typep name 'autolisp-string) (autolisp-string-value name))
+                ((typep name 'autolisp-symbol) (autolisp-symbol-name name))
+                (t name))))
+    (if (and (host-vlax-property-available-p (current-evaluation-host) vla name)
+             (not (and check-modify
+                       (member name *read-only-com-properties* :test #'equalp))))
+        (autolisp-true)
+        nil)))
 
 (defun builtin-vlax-method-applicable-p (vla name)
   (if (host-vlax-method-applicable-p
@@ -15062,7 +15097,7 @@ unknown name, as on BricsCAD."
 ;;;   - a LINE: origin its start point, X along it, Y = normal x X; a CIRCLE:
 ;;;     origin its centre, X and Y its OCS axes.
 ;;;
-;;; clautolisp's UCS command is a no-op, so only these functions feed the
+;;; clautolisp's UCS command only knows World, so only these functions feed the
 ;;; previous-UCS stack. SPEC-UNCERTAIN (not measured): the other entity kinds
 ;;; (origin the group-10 point, X and Y the OCS axes turned by group 50) and
 ;;; VL-UCS-VIEW off the top view (X and Y the arbitrary axes of VIEWDIR, the
@@ -16142,6 +16177,15 @@ variable convention below."
             (%safearray-variant array))))
   (setf clautolisp.autolisp-runtime:*com-variant-wrap-hook*
         (lambda (type value) (make-autolisp-variant :value (cons type value))))
+  (setf clautolisp.autolisp-runtime:*com-array-wrap-hook*
+        (lambda (type values)
+          (if (eq type :matrix)
+              (builtin-vlax-tmatrix values)
+              (make-autolisp-safearray
+               :value (make-safearray-data
+                       :type-tag type
+                       :bounds (list (list 0 (1- (length values))))
+                       :storage (coerce values 'vector))))))
   (setf clautolisp.autolisp-runtime:*com-point-unwrap-hook*
         (lambda (value)
           (and (or (typep value 'autolisp-safearray)

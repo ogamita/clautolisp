@@ -66,7 +66,7 @@ nothing on BricsCAD."
           ((%textstyle-object-p object) :style)
           ((string-equal progid "AutoCAD.Linetype") :ltype)
           ((string-equal progid "AutoCAD.DimStyle") :dimstyle)
-          ((string-equal progid "AutoCAD.View") :view))))
+          (t (%record-table object)))))
 
 (defun %object-block-name (object)
   (let ((kind (cador-com-object-collection-kind object)))
@@ -96,6 +96,8 @@ nothing on BricsCAD."
                          (:ltype (%linetype-object host name))
                          (:dimstyle (%dimstyle-object host name))
                          (:view (%view-object host name))
+                         ((:appid :ucs :vport) (%record-object host (symbol-table-record-kind record)
+                                                               name))
                          (:block-record (%block-object host name)))))
           (and object (com-object->vla object))))))
 
@@ -400,7 +402,8 @@ always here."
 
 (defparameter *database-properties*
   '("Blocks" "Layers" "Linetypes" "TextStyles" "DimStyles" "Views" "Layouts"
-    "ModelSpace" "PaperSpace" "Limits" "ElevationModelSpace" "ElevationPaperSpace")
+    "Dictionaries" "Groups" "RegisteredApplications" "UserCoordinateSystems" "Viewports"
+    "SummaryInfo" "ModelSpace" "PaperSpace" "Limits" "ElevationModelSpace" "ElevationPaperSpace")
   "The properties a Database has, its Document's.")
 
 (defparameter *document-service-properties*
@@ -428,9 +431,10 @@ always here."
 (defun %service-property-p (object name)
   (flet ((in (names) (and (member name names :test #'string-equal) t)))
     (cond ((%application-object-p object) (in *application-service-properties*))
-          ((%document-object-p object) (in *document-service-properties*))
+          ((%document-object-p object)
+           (or (in *document-service-properties*) (in *document-collection-properties*)))
           ((%database-object-p object) (in *database-properties*))
-          (t (%identity-property-p object name)))))
+          (t (or (%collection-property-p object name) (%identity-property-p object name))))))
 
 (defun %database-vla (host)
   (com-object->vla
@@ -464,7 +468,9 @@ on BricsCAD, where ElevationModelSpace does not change it."
                (coerce (host-getvar host "ELEVATION") 'double-float)
                (gethash (concatenate 'string "ELEVATION:" space) (cador-live-collection-ids host)
                         0d0))))
-    (cond ((is "ActiveLinetype")
+    (cond ((member name *document-collection-properties* :test #'string-equal)
+           (%document-collection-property host name))
+          ((is "ActiveLinetype")
            (com-object->vla (%linetype-object host (%getvar-string host "CELTYPE" "ByLayer"))))
           ((is "ActiveDimStyle")
            (com-object->vla (%dimstyle-object host (%current-dimstyle-name host))))
@@ -500,6 +506,8 @@ on BricsCAD, where ElevationModelSpace does not change it."
                   host (com-object->vla (%document-object host (cador-active-document-key host)))
                   name)
                  t))
+        ((%collection-property-p object name)
+         (values (%collection-property-get host object name) t))
         ((string-equal name "Document")
          (let ((key (cador-active-document-key host)))
            (if (assoc key (cador-documents host) :test #'equal)
@@ -520,7 +528,9 @@ on BricsCAD, where ElevationModelSpace does not change it."
 (defun %put-document-service-property (host name value)
   (flet ((is (string) (string-equal name string))
          (named () (%al-string (%table-object-name (resolve-vla-object host value 'vlax-put-property)))))
-    (cond ((is "ActiveLinetype") (host-setvar host "CELTYPE" (named)))
+    (cond ((member name *document-collection-properties* :test #'string-equal)
+           (%put-document-collection-property host name value))
+          ((is "ActiveLinetype") (host-setvar host "CELTYPE" (named)))
           ((is "ActiveDimStyle")
            ;; SETVAR does not set DIMSTYLE, the CAD does
            (setf (sysvar-cell-value (cador-sysvar host "DIMSTYLE")) (%com-string (named))))
@@ -562,6 +572,9 @@ on BricsCAD, where ElevationModelSpace does not change it."
               (member name '("Limits" "ElevationModelSpace" "ElevationPaperSpace")
                       :test #'string-equal))
          (%put-document-service-property host name value)
+         (values value t))
+        ((%collection-property-p object name)
+         (%collection-property-put host object name value)
          (values value t))
         (t (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
             :com-read-only-property "VLA-OBJECT property ~A is read-only." name))))

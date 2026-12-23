@@ -2370,6 +2370,12 @@ vlax-3d-point results for point-valued property writes.")
 (:SHORT, :DOUBLE, :STRING): what a COM method that returns a VARIANT gives. Set by the
 builtins layer, like *COM-POINT-WRAP-HOOK*; when nil the value passes as is.")
 
+(defparameter *com-array-wrap-hook* nil
+  "When non-nil, a function (TYPE VALUES) returning the bare SAFEARRAY of the list VALUES,
+its elements of TYPE (:SHORT, :VARIANT); TYPE :MATRIX makes the VARIANT of a two-dimensional
+array of doubles from a list of rows. Set by the builtins layer; when nil the list passes as
+is.")
+
 (defparameter *com-objects-wrap-hook* nil
   "When non-nil, a function (VALUES-LIST) returning the ActiveX
 VARIANT-wrapped SAFEARRAY of the given values (VLA-objects, typically)
@@ -2394,6 +2400,7 @@ This is the one list of those hooks: a new one gets added here too."
          (*vlax-collection-items-hook* nil)
          (*com-point-wrap-hook* nil)
          (*com-variant-wrap-hook* nil)
+         (*com-array-wrap-hook* nil)
          (*com-point-unwrap-hook* nil)
          (*com-objects-wrap-hook* nil))
      ,@body))

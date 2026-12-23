@@ -1154,3 +1154,110 @@ it. The stack is scanned conservatively: a few of the sessions may survive."
     (is (typep (sb-ext:weak-pointer-value (first hosts)) 'clautolisp.cador:cador))
     (sb-ext:gc :full t)
     (is (> 6 (count-if #'sb-ext:weak-pointer-value hosts)))))
+
+;;;; activex-emulation-2, slice 2: the collections of the document
+;;;; (probes/sunset/probe-activex-step2b.lsp)
+
+(test dictionaries-and-xrecords
+  (%with-activex-checks (dialect)
+    (is-print "(\"AcDbDictionary\" \"AXD\" 0 T T)"
+              "(setq ds (vla-get-dictionaries doc) d (vla-add ds \"AXD\")) (list (vla-get-objectname d) (vla-get-name d) (vla-get-count d) (equal d (vla-item ds \"axd\")) (equal \"DICTIONARY\" (cdr (assoc 0 (dictsearch (namedobjdict) \"AXD\")))))")
+    ;; the data of an XRecord, through ActiveX and through DICTSEARCH
+    (is-print "((1 40 70) (8 5 2) ((1 . \"abc\") (40 . 2.5) (70 . 7)))"
+              "(setq d (vla-add (vla-get-dictionaries doc) \"AXD\") x (vla-addxrecord d \"R\")) (vla-setxrecorddata x (vlax-safearray-fill (vlax-make-safearray vlax-vbinteger '(0 . 2)) '(1 40 70)) (vlax-safearray-fill (vlax-make-safearray vlax-vbvariant '(0 . 2)) (list \"abc\" 2.5 7))) (vla-getxrecorddata x 'ty 'va) (list (vlax-safearray->list ty) (mapcar 'vlax-variant-type (vlax-safearray->list va)) (cdr (member '(280 . 1) (dictsearch (vlax-vla-object->ename d) \"R\"))))")
+    (is-print "(nil nil)"
+              "(setq d (vla-add (vla-get-dictionaries doc) \"AXD\") x (vla-addxrecord d \"R\") ty 1 va 1) (vla-getxrecorddata x 'ty 'va) (list ty va)")
+    ;; a nested list is refused by BricsCAD
+    (is-print '("(10 1.0 2.0 3.0)" "ERR")
+              "(setq d (vla-add (vla-get-dictionaries doc) \"AXD\") x (vla-addxrecord d \"R\")) (vlax-invoke x 'SetXRecordData '(10) '((1.0 2.0 3.0))) (assoc 10 (dictsearch (vlax-vla-object->ename d) \"R\"))")
+    (is-print "(\"S\" \"T\" 2 (\"R\" \"T\") nil 1 0 nil)"
+              "(setq ds (vla-get-dictionaries doc) d (vla-add ds \"AXD\") x (vla-addxrecord d \"R\") s (vla-addobject d \"S\" \"AcDbDictionary\") a (vla-getname d s) l nil) (vla-rename d \"S\" \"T\") (setq b (vla-get-name s) n (vla-get-count d)) (vlax-for o d (setq l (cons (vla-get-name o) l))) (setq e (dictsearch (vlax-vla-object->ename d) \"S\")) (vla-remove d \"T\") (setq m (vla-get-count d)) (vla-delete x) (setq k (vla-get-count d)) (vla-delete d) (list a b n (reverse l) e m k (dictsearch (namedobjdict) \"AXD\"))")
+    (dolist (source '("(vla-item (vla-get-dictionaries doc) \"NOPE\")"
+                      "(vla-item (vla-get-dictionaries doc) 9999)"
+                      "(vla-remove (vla-add (vla-get-dictionaries doc) \"AXD\") \"NOPE\")"
+                      "(vla-delete (vla-get-dictionaries doc))"))
+      (is-print "ERR" source))))
+
+(defparameter +three-entities+
+  "(setq l1 (vla-addline ms (vlax-3d-point 0 0) (vlax-3d-point 1 0)) l2 (vla-addline ms (vlax-3d-point 0 1) (vlax-3d-point 1 1)) c1 (vla-addcircle ms (vlax-3d-point 5 5) 1.0)) ")
+
+(test groups-hold-entities
+  (%with-activex-checks (dialect)
+    (flet ((is-group (expected source)
+             (is-print expected
+                       (concatenate 'string +three-entities+
+                                    "(setq gs (vla-get-groups doc) g (vla-add gs \"G\")) (vlax-invoke g 'AppendItems (list l1 l2)) "
+                                    source))))
+      (is-group "(\"AcDbGroup\" 2 T 1)"
+                "(list (vla-get-objectname g) (vla-get-count g) (equal l1 (vla-item g 0)) (vla-get-count gs))")
+      ;; a property of the group goes to its entities
+      (is-group "(1 1 256)" "(vla-put-color g 1) (mapcar 'vla-get-color (list l1 l2 c1))")
+      (is-group "(1 \"H\" ERR 0 nil)"
+                "(vlax-invoke g 'RemoveItems (list l1)) (setq n (vla-get-count g)) (vla-put-name g \"H\") (setq h (vla-get-name (vla-item gs \"h\")) e (if (vl-catch-all-error-p (vl-catch-all-apply 'vla-item (list gs \"G\"))) 'ERR)) (vla-delete g) (list n h e (vla-get-count gs) (vlax-erased-p l2))")
+      ;; an erased entity leaves the group; a group is no drawable entity
+      (is-group "(1 2)" "(vla-delete l1) (list (vla-get-count g) (sslength (ssget \"_X\")))")
+      (dolist (source '("(vlax-invoke g 'AppendItems (list l1))" "(vla-get-visible g)" "(vla-item g 5)"))
+        (is-group "ERR" source)))))
+
+(test applications-ucss-and-views-are-collections
+  (%with-activex-checks (dialect)
+    (is-print "(\"ACAD\" \"AXA\" nil \"AXB\" nil)"
+              "(setq ra (vla-get-registeredapplications doc) r (vla-add ra \"AXA\") a (vla-get-name (vla-item ra \"acad\")) n (vla-get-name r) g (regapp \"AXA\")) (vla-put-name r \"AXB\") (setq b (cdr (assoc 2 (tblsearch \"APPID\" \"AXB\")))) (vla-delete r) (list a n g b (tblsearch \"APPID\" \"AXB\"))")
+    (is-print "((1.0 2.0 0.0) (0.0 1.0 0.0) (-1.0 0.0 0.0) ((0.0 -1.0 0.0 1.0) (1.0 0.0 0.0 2.0) (0.0 0.0 1.0 0.0) (0.0 0.0 0.0 1.0)))"
+              "(setq u (vla-add (vla-get-usercoordinatesystems doc) (vlax-3d-point 1 2 0) (vlax-3d-point 1 3 0) (vlax-3d-point 0 2 0) \"U\")) (list (vlax-get u 'Origin) (cdr (assoc 11 (tblsearch \"UCS\" \"U\"))) (vlax-get u 'YVector) (vlax-safearray->list (vlax-variant-value (vla-getucsmatrix u))))")
+    (is-print '("ERR" "1")
+              "(vla-add (vla-get-usercoordinatesystems doc) (vlax-3d-point 0 0 0) (vlax-3d-point 1 0 0) (vlax-3d-point 1 1 0) \"BAD\") (vla-get-count (vla-get-usercoordinatesystems doc))")
+    (is-print '("ERR" "nil") "(vla-get-activeucs doc)")
+    ;; on AutoCAD the current UCS follows its record; UCS World leaves it
+    (is-print '("(\"U\" (1.0 2.0 0.0) 0 (7.0 8.0 9.0) 1 \"\")" "(\"U\" (1.0 2.0 0.0) 0 (1.0 2.0 0.0) 1 \"\")")
+              "(setq u (vla-add (vla-get-usercoordinatesystems doc) (vlax-3d-point 1 2 0) (vlax-3d-point 1 3 0) (vlax-3d-point 0 2 0) \"U\")) (vla-put-activeucs doc u) (setq a (vla-get-name (vla-get-activeucs doc)) o (getvar \"UCSORG\") w (getvar \"WORLDUCS\")) (vla-put-origin u (vlax-3d-point 7 8 9)) (setq p (getvar \"UCSORG\")) (command \"_.UCS\" \"_W\") (list a o w p (getvar \"WORLDUCS\") (getvar \"UCSNAME\"))")
+    (is-print "((40 . 20.0) (41 . 30.0) (10 3.0 4.0) nil)"
+              "(setq vs (vla-get-views doc) v (vla-add vs \"V\")) (vla-put-height v 20.0) (vla-put-width v 30.0) (vlax-put v 'Center '(3.0 4.0)) (setq r (mapcar '(lambda (c) (assoc c (tblsearch \"VIEW\" \"V\"))) '(40 41 10))) (vla-delete v) (append r (list (tblsearch \"VIEW\" \"V\")))")
+    (is-print "(\"*Active\" 1 (1.0 1.0) 1 (11.0 12.0) 25.0 2 1)"
+              "(setq ps (vla-get-viewports doc) p (vla-get-activeviewport doc)) (vla-put-gridon p :vlax-true) (vlax-put p 'Center '(11.0 12.0)) (vla-put-height p 25.0) (vla-put-activeviewport doc p) (setq c (getvar \"VIEWCTR\") n (vla-get-count ps)) (vla-add ps \"P\") (setq m (vla-get-count ps)) (vla-deleteconfiguration ps \"P\") (list (vla-get-name p) n (vlax-get p 'UpperRightCorner) (getvar \"GRIDMODE\") (list (car c) (cadr c)) (getvar \"VIEWSIZE\") m (vla-get-count ps))")))
+
+(test selection-sets-select-and-hold-entities
+  (%with-activex-checks (dialect)
+    (flet ((is-set (expected source)
+             (is-print expected
+                       (concatenate 'string +three-entities+
+                                    "(setq sss (vla-get-selectionsets doc) s (vla-add sss \"S\")) (defun n () (vla-get-count s)) "
+                                    source))))
+      ;; BricsCAD counts CURRENT and PICKFIRST
+      (is-set '("1" "3") "(vla-get-count sss)")
+      (is-set '("(\"AcDbCircle\" \"AcDbLine\" \"AcDbLine\")" "(\"AcDbLine\" \"AcDbLine\" \"AcDbCircle\")")
+              "(vla-select s acselectionsetall) (vlax-for o s (setq l (cons (vla-get-objectname o) l))) (reverse l)")
+      (is-set "(2 2 3 0)"
+              "(vla-select s acselectionsetall (vlax-3d-point 0 0) (vlax-3d-point 1 1) (vlax-safearray-fill (vlax-make-safearray vlax-vbinteger '(0 . 0)) '(0)) (vlax-safearray-fill (vlax-make-safearray vlax-vbvariant '(0 . 0)) '(\"LINE\"))) (setq a (n)) (vlax-invoke s 'AddItems (list l1)) (setq b (n)) (vla-select s acselectionsetall) (setq c (n)) (vla-clear s) (list a b c (n))")
+      (is-set "(2 3 1 1 2 1 1)"
+              "(defun try (m a) (vla-clear s) (vlax-invoke-method s 'Select m (vlax-3d-point (car a)) (vlax-3d-point (cadr a))) (n)) (defun poly (m p) (vla-clear s) (vlax-invoke s 'SelectByPolygon m p) (n)) (list (try 0 '((-1 -1 0) (2 2 0))) (try 1 '((0.5 -1 0) (5 5 0))) (poly 6 '(3.0 3.0 0.0 7.0 3.0 0.0 7.0 7.0 0.0 3.0 7.0 0.0)) (poly 7 '(5.5 5.5 0.0 9.0 5.5 0.0 9.0 9.0 0.0)) (poly 2 '(0.5 -1.0 0.0 0.5 2.0 0.0)) (progn (vla-clear s) (vla-zoomcenter (vlax-get-acad-object) (vlax-3d-point 0 0) 20.0) (vla-selectatpoint s (vlax-3d-point 0.5 0)) (n)) (progn (vla-clear s) (vla-select s acselectionsetlast) (n)))")
+      (is-set '("ERR" "2") "(vlax-invoke s 'AddItems (list l1 l2)) (vlax-invoke s 'RemoveItems (list c1)) (n)")
+      (is-set "(T 0 nil)"
+              "(vlax-invoke s 'AddItems (list c1)) (vla-erase s) (list (vlax-erased-p c1) (n) (vlax-erased-p l1))")
+      ;; the case of the name; plain lists as a filter
+      (is-set '("ERR" "\"S\"") "(vla-get-name (vla-item sss \"s\"))")
+      (is-set '("ERR" "0") "(vlax-invoke s 'Select acselectionsetall nil nil '(0) '(\"LINE\")) (n)")
+      (is-set "(\"CURRENT\" 2 \"PICKFIRST\" 2)"
+              "(ssget \"_X\" '((0 . \"LINE\"))) (vla-select s acselectionsetlast) (setq c (vla-get-activeselectionset doc) p (vla-get-pickfirstselectionset doc)) (vla-delete s) (list (vla-get-name c) (vla-get-count c) (vla-get-name p) (vla-get-count sss))")
+      (dolist (source '("(vla-add sss \"S\")" "(vla-item s 3)" "(vla-item sss \"NOPE\")"
+                        "(vla-get-objectname s)" "(vla-select s 99)"))
+        (is-set "ERR" source)))))
+
+(test summary-info-keeps-the-properties-of-the-drawing
+  (%with-activex-checks (dialect)
+    (is-print "(\"\" \"t\" \"t\")"
+              "(setq si (vla-get-summaryinfo doc) a (vla-get-title si)) (vla-put-title si \"t\") (list a (vla-get-title si) (vla-get-title (vla-get-summaryinfo doc)))")
+    (is-print "(2 (\"K1\" \"V1\") \"W\" (\"K9\" \"V9\") 0)"
+              "(setq si (vla-get-summaryinfo doc)) (vla-addcustominfo si \"K1\" \"V1\") (vla-addcustominfo si \"K2\" \"V2\") (setq n (vla-numcustominfo si)) (vla-getcustombyindex si 0 'k 'v) (setq a (list k v)) (vla-setcustombykey si \"K2\" \"W\") (vla-getcustombykey si \"K2\" 'w) (vla-setcustombyindex si 0 \"K9\" \"V9\") (vla-getcustombyindex si 0 'k 'v) (vla-removecustombykey si \"K2\") (vla-removecustombyindex si 0) (list n a w (list k v) (vla-numcustominfo si))")
+    ;; a key twice, and a key that is not there
+    (is-print '("ERR" "2")
+              "(setq si (vla-get-summaryinfo doc)) (vla-addcustominfo si \"K\" \"1\") (vla-addcustominfo si \"K\" \"2\") (vla-numcustominfo si)")
+    (is-print '("ERR" "nil") "(vla-removecustombykey (vla-get-summaryinfo doc) \"NOPE\")")
+    (is-print "ERR" "(vla-getcustombykey (vla-get-summaryinfo doc) \"NOPE\" 'v)")))
+
+(test a-property-is-available-to-be-changed
+  (%with-activex-checks (dialect)
+    (is-print "(T T T nil nil)"
+              "(setq l (vla-addline ms (vlax-3d-point 0 0) (vlax-3d-point 1 0))) (list (vlax-property-available-p l 'Layer) (vlax-property-available-p l 'Layer T) (vlax-property-available-p l 'Handle) (vlax-property-available-p l 'Handle T) (vlax-property-available-p l 'Nope T))")
+    (is-print "\"#<variant 8 abc> #<variant 2 7> #<variant 5 2.5> #<variant 8197 ...>\""
+              "(strcat (vl-princ-to-string (vlax-make-variant \"abc\")) \" \" (vl-princ-to-string (vlax-make-variant 7 vlax-vbinteger)) \" \" (vl-princ-to-string (vlax-make-variant 2.5)) \" \" (vl-princ-to-string (vlax-3d-point 1 2 3)))")))

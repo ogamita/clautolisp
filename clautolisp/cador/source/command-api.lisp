@@ -1075,12 +1075,22 @@ ends at RETURN."
   tokens)
 
 (defun %cmd-recognised-noop (host tokens)
-  "ZOOM / UCS / PEDIT / BREAK / BROWSER / SHELL: recognised so the dispatch
-keeps flowing, but with no model-space effect. ZOOM/UCS are viewport/coordinate
-context (cador is model-only, WCS); BROWSER/SHELL launch external processes
+  "ZOOM / PEDIT / BREAK / BROWSER / SHELL: recognised so the dispatch
+keeps flowing, but with no model-space effect. ZOOM is viewport
+context (cador is model-only); BROWSER/SHELL launch external processes
 (no-ops headless); PEDIT/BREAK are edit paths whose geometry is deferred
 (schms-call-inventory §9). Swallows the command's remaining input line."
   (declare (ignore host))
+  (%consume-through-return tokens))
+
+(defun %cmd-ucs (host tokens)
+  "UCS: World makes the world coordinate system current; the other options have no effect."
+  (when (member (%com-string (first tokens)) '("W" "_W" "WORLD" "_WORLD" "")
+                :test #'equalp)
+    (loop for (variable value) in '(("UCSNAME" "") ("UCSORG" (0d0 0d0 0d0))
+                                    ("UCSXDIR" (1d0 0d0 0d0)) ("UCSYDIR" (0d0 1d0 0d0))
+                                    ("WORLDUCS" 1))
+          do (host-set-derived-sysvar host variable (if (consp value) (copy-list value) value))))
   (%consume-through-return tokens))
 
 ;;; --- The command table --------------------------------------------
@@ -1128,7 +1138,8 @@ tokens it did not consume.")
 ;; Recognised, but model-only no-ops (viewport / coordinate context /
 ;; external process / deferred edit): consume the input line and keep
 ;; flowing.
-(define-cador-command '("ZOOM" "UCS" "BROWSER" "SHELL")
+(define-cador-command "UCS" '%cmd-ucs)
+(define-cador-command '("ZOOM" "BROWSER" "SHELL")
                       '%cmd-recognised-noop)
 ;; Core-now commands (alref Phase 4 S1) whose subject the headless model
 ;; does not hold: a palette or dialog (PROPERTIES, MLSTYLE), raster /
