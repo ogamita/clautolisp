@@ -229,10 +229,48 @@ A line is 5/3 of the text height, and goes up to it at least."
     "ACAD_ISO14W100" "ACAD_ISO15W100")
   "The patterns both products have. The lines of most are not known here: command-hatch.lisp.")
 
+(defparameter *gradient-names*
+  '("LINEAR" "CYLINDER" "INVCYLINDER" "SPHERICAL" "INVSPHERICAL" "HEMISPHERICAL"
+    "INVHEMISPHERICAL" "CURVED" "INVCURVED"))
+
+(defun %gradient-name (name method)
+  "NAME as a hatch has it; AutoCAD knows nine of them, BricsCAD takes any."
+  (cond ((%bricscad-p) name)
+        ((find name *gradient-names* :test #'string-equal))
+        (t (%automation-error "Automation Error. ~A: no such gradient: ~A" method name))))
+
+(defun %hatch-seeds ()
+  (if (%bricscad-p) (list (cons 98 0)) (list (cons 98 1) (cons 10 (list 0.0d0 0.0d0 0.0d0)))))
+
+(defun %gradient-groups (name)
+  "The last groups of the gradient NAME, in the colours a new one has."
+  (destructuring-bind (single from from-rgb to to-rgb)
+      (if (%bricscad-p) '(1 7 #xffffff 18 0) '(0 5 #x0000ff 7 #xffffff))
+    (list (cons 450 1) (cons 451 0) (cons 460 0.0d0) (cons 461 0.0d0) (cons 452 single)
+          (cons 462 0.0d0) (cons 453 2) (cons 463 0.0d0) (cons 63 from) (cons 421 from-rgb)
+          (cons 463 1.0d0) (cons 63 to) (cons 421 to-rgb) (cons 470 name))))
+
+(defun %add-gradient (host type name associative)
+  "AddHatch with the ObjectType 1, a gradient: BricsCAD does not look at the pattern type."
+  (let ((name (%gradient-name (%string-argument name) "AddHatch")))
+    (unless (or (eql type 0) (%bricscad-p))
+      (%automation-error "Automation Error. AddHatch: a gradient of the pattern type ~A" type))
+    (append (%entity-head host "HATCH" "AcDbHatch")
+            (list (cons 10 (list 0.0d0 0.0d0 0.0d0)) (cons 210 (list 0.0d0 0.0d0 1.0d0))
+                  (cons 2 "SOLID") (cons 70 1) (cons 71 (if (%com-true-p associative) 1 0))
+                  (cons 91 0) (cons 75 0) (cons 76 (if (%bricscad-p) 1 0)))
+            (%hatch-seeds)
+            (%gradient-groups name))))
+
 (defun %add-hatch (host owner type name associative &optional object-type)
+  "AddHatch(PatternType, PatternName, Associativity [, HatchObjectType])."
   (declare (ignore owner))
-  (unless (member (and object-type (%com-plain object-type)) '(nil 0))
-    (%automation-error "Automation Error. AddHatch: no gradients here"))
+  (case (and object-type (%com-plain object-type))
+    ((nil 0) (%add-pattern-hatch host type name associative))
+    (1 (%add-gradient host (%com-plain type) name associative))
+    (t (%invalid-argument "AddHatch" "object type"))))
+
+(defun %add-pattern-hatch (host type name associative)
   (let* ((name (%string-argument name)) (type (%com-plain type))
          (solid (string-equal name "SOLID"))
          (lines (if (eql type 0) '((0 0 0 0 1)) (%hatch-pattern-lines host name))))
@@ -246,12 +284,28 @@ A line is 5/3 of the text height, and goes up to it at least."
                   (cons 75 0) (cons 76 (if (eql type 0) 0 1)))
             (unless solid
               (%hatch-pattern-groups (if (eq lines :unknown) '() lines) 1.0d0 0.0d0))
-            (if (%bricscad-p)
-                (list (cons 98 0))
-                (append (list (cons 98 1) (cons 10 (list 0.0d0 0.0d0 0.0d0)))
-                        (and solid (list (cons 450 0) (cons 451 0) (cons 460 0.0d0)
-                                         (cons 461 0.0d0) (cons 452 0) (cons 462 0.0d0)
-                                         (cons 453 0) (cons 470 ""))))))))
+            (%hatch-seeds)
+            (and solid (not (%bricscad-p))
+                 (list (cons 450 0) (cons 451 0) (cons 460 0.0d0) (cons 461 0.0d0) (cons 452 0)
+                       (cons 462 0.0d0) (cons 453 0) (cons 470 ""))))))
+
+(defun %add-mline (host owner points)
+  "AddMLine(VertexList). BricsCAD takes CMLSCALE and CMLJUST; AutoCAD a scale of 1, the middle
+of the lines on the points."
+  (declare (ignore owner))
+  (let* ((bricscad (%bricscad-p))
+         (points (%points-argument points "AddMLine" :minimum (if bricscad 1 2)))
+         ;; a multiline is flat
+         (points (loop for (x y) in points collect (list x y (third (first points)))))
+         (scale (if bricscad (%num (%sysvar-value host "CMLSCALE" 1.0d0)) 1.0d0))
+         (justification (if bricscad (%sysvar-value host "CMLJUST" 0) 1))
+         (offsets (%mline-offsets scale justification)))
+    (append (%entity-head host "MLINE" "AcDbMline")
+            (list (cons 2 (%mline-style-name host bricscad)) (cons 40 scale)
+                  (cons 70 justification) (cons 71 1) (cons 72 (length points))
+                  (cons 73 (if bricscad 0 (length offsets)))
+                  (cons 10 (first points)) (cons 210 (list 0.0d0 0.0d0 1.0d0)))
+            (%mline-vertices points offsets nil bricscad))))
 
 (defun %entity-edges (entity)
   "ENTITY as (START END GROUPS REVERSED-GROUPS), the edge groups of a hatch loop; START is

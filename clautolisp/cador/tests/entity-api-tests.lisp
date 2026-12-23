@@ -814,3 +814,40 @@ latter with ERRNO 510 under BricsCAD when it has a 70 (V25 / V27, tr-probe,
     (is (eq :missing-group clautolisp.autolisp-runtime:*entmake-failure-reason*))
     (is (null (host-tblsearch mock "BLOCK" "TRBR")))
     (is (eq before (host-entlast mock)))))
+
+(defun %points-of-curve (curve breaks count)
+  "COUNT points in each piece of CURVE, as %ELLIPSE-CURVE and %SPLINE-CURVE give it."
+  (loop for (from to span) in (clautolisp.cador::%curve-pieces breaks)
+        append (loop for i to count
+                     collect (values (funcall curve (+ from (* (- to from) (/ i count))) span)))))
+
+(test offset-splines-keep-their-distance
+  "Every point of the offset of an ellipse or a spline is at the distance from it, and the
+curve lies on the side asked for."
+  (flet ((worst (kind groups distance)
+           (let* ((mock (make-cador))
+                  (source (clautolisp.drawing:add-entity
+                           (clautolisp.cador::cador-active-drawing mock) groups))
+                  (offset (clautolisp.cador::%offset-curve mock source distance)))
+             (multiple-value-bind (curve breaks)
+                 (if (eq kind :ellipse)
+                     (clautolisp.cador::%ellipse-curve groups)
+                     (clautolisp.cador::%spline-curve groups))
+               (multiple-value-bind (curve* breaks*) (clautolisp.cador::%spline-curve offset)
+                 (let ((points (%points-of-curve curve breaks 2000)))
+                   (loop for q in (%points-of-curve curve* breaks* 5)
+                         maximize (abs (- (loop for p in points
+                                                minimize (sqrt (reduce #'+ (mapcar (lambda (a b) (expt (- a b) 2))
+                                                                                   p q))))
+                                          (abs distance))))))))))
+    (let ((ellipse (list (cons 0 "ELLIPSE") (list 10 1d0 2d0 0d0) (list 11 4d0 0d0 0d0)
+                         (list 210 0d0 0d0 1d0) (cons 40 0.5d0) (cons 41 0d0) (cons 42 (* 2 pi))))
+          (spline (list* (cons 0 "SPLINE") (cons 70 8) (cons 71 3) (list 210 0d0 0d0 1d0)
+                         (append (mapcar (lambda (knot) (cons 40 knot))
+                                         '(0d0 0d0 0d0 0d0 1d0 2d0 2d0 2d0 2d0))
+                                 '((10 0d0 0d0 0d0) (10 2d0 3d0 0d0) (10 5d0 4d0 0d0)
+                                   (10 7d0 1d0 0d0) (10 9d0 2d0 0d0))))))
+      (is (< (worst :ellipse ellipse 0.5d0) 1d-3))
+      (is (< (worst :ellipse ellipse -0.5d0) 1d-3))
+      (is (< (worst :spline spline 0.2d0) 1d-3))
+      (is (< (worst :spline spline -0.2d0) 1d-3)))))

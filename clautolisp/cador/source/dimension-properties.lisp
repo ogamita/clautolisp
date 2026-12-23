@@ -269,7 +269,7 @@ filled one."
         data)))
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
-  (defparameter *all-dimensions* '(:dimension :arc_dimension)))
+  (defparameter *all-dimensions* '(:dimension :arc_dimension :large_radial_dimension)))
 
 (defmacro define-dimension-property (name (&rest classes) &key get put again)
   "A property of the dimensions of CLASSES, all when there are none; AGAIN when it shows."
@@ -285,7 +285,8 @@ filled one."
     '("AcDb2LineAngularDimension" "AcDb3PointAngularDimension" "AcDbArcDimension"))
   (defparameter *round* '("AcDbRadialDimension" "AcDbDiametricDimension"))
   (defparameter *two-arrows* (append *linear* *angular* '("AcDbDiametricDimension")))
-  (defparameter *with-leaders* '(:dimension :arc_dimension :leader)))
+  (defparameter *jogged* '("AcDbRadialDimensionLarge"))
+  (defparameter *with-leaders* '(:dimension :arc_dimension :large_radial_dimension :leader)))
 
 ;;; One variable, as it is: (PROPERTY VARIABLE CLASSES KIND . MORE). KIND, and what is refused:
 ;;; :REAL with the bounds of %REAL-VALUE, :INTEGER with its bounds, :FLAG, :COLOR, :WEIGHT.
@@ -503,12 +504,12 @@ filled one."
 (macrolet
     ((centers ()
        `(progn
-          (define-dimension-property "CenterMarkSize" ,*round*
+          (define-dimension-property "CenterMarkSize" ,(append *round* *jogged*)
             :get (abs (%center-size host data))
             :put (let ((size (%real-value value name :from 0)))
                    (%put-dimension-variables
                     host data "DIMCEN" (if (minusp (%center-size host data)) (- size) size))))
-          (define-dimension-property "CenterType" ,*round*
+          (define-dimension-property "CenterType" ,(append *round* *jogged*)
             :get (let ((size (%center-size host data)))
                    (cond ((plusp size) 0) ((minusp size) 1) (t 2)))
             :put (let ((type (%integer-value value name 0 2))
@@ -550,17 +551,37 @@ filled one."
                                 "DIMSAH" 1)
       (%put-dimension-variables host data "DIMSAH" 1 "DIMBLK2" handle)))
 
-(define-dimension-property "ArrowheadType" ("AcDbRadialDimension") :again t
+(define-dimension-property "ArrowheadType" ("AcDbRadialDimension" "AcDbRadialDimensionLarge")
+  :again t
   :get (%arrowhead-type host data "DIMBLK2")
   :put (%put-only-arrowhead
         host data (%arrowhead-handle
                    host (first (nth (%integer-value value name 0 (1- (length *arrowheads*)))
                                     *arrowheads*)))))
 
-(define-dimension-property "ArrowheadBlock" ("AcDbRadialDimension") :again t
+(define-dimension-property "ArrowheadBlock" ("AcDbRadialDimension" "AcDbRadialDimensionLarge")
+  :again t
   :get (%al-string (%shown-block-name (%arrowhead-of host data "DIMBLK2")))
   :put (%put-only-arrowhead host data (or (%arrowhead-handle host (%string-value value name))
                                           (%refuse-value name value))))
+
+;;; A radius with a jog.
+
+(macrolet
+    ((points (&rest rows)
+       `(progn
+          ,@(loop for (name code) in rows
+                  collect `(define-dimension-property ,name ,*jogged* :again t
+                             :get (%point-variant (%group data ,code))
+                             :put (%put-group data ,code (%point-value value name)))))))
+  (points ("Center" 10) ("OverrideCenter" 13) ("JogLocation" 14) ("ChordPoint" 15)))
+
+(define-dimension-property "JogAngle" ("AcDbRadialDimensionLarge") :again t
+  :get (%num (or (%dimension-value host data "DIMJOGANG") (/ pi 4)))
+  :put (let ((angle (%real-value value name)))
+         (if (<= +smallest-jog-angle+ angle +largest-jog-angle+)
+             (%put-dimension-variables host data "DIMJOGANG" angle)
+             (%refuse-value name value))))
 
 ;;; Text style and linetypes: the handle of a record.
 

@@ -279,6 +279,7 @@
    (:file "cador/source/entity-transform")
    (:file "cador/source/entity-methods")
    (:file "cador/source/entity-properties")
+   (:file "cador/source/entity-fits")
    (:file "cador/source/dimension-properties")
    (:file "cador/source/entity-part-methods")
    (:file "cador/source/record-properties")

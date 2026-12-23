@@ -1,0 +1,30 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-activex-geometry-leftovers -- small differences left in dimensions, polyline curves and hatches
+#+STATUS: TODO
+#+PRIORITY: P4
+#+TYPE: cad-runtime
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-23
+
+Left over from [[file:../closed/deferred-activex-entities-and-fits.issue][deferred-activex-entities-and-fits]] (2.6.94). The measures are in
+=probes/sunset/results/activex-step4*=.
+
+- The blocks of all our dimensions lack the =POINT= entities (layer Defpoints) of the products,
+  and their =MTEXT= the extents (42, 43).
+- The options Fit, Spline and Decurve of =PEDIT=: =%fit-polyline= (=cador/source/entity-fits.lisp=)
+  does the work; what the command changes besides is not measured.
+- =GetLoopAt= of a hatch: not implemented, an error. AutoCAD 2022 stopped at
+  =(vla-getloopat hatch 0 'a)=: do not probe it there. BricsCAD is not measured.
+- =AddMLine= and =MLINE= draw the two lines of the style Standard, whatever =CMLSTYLE= says.
+- The room under which AutoCAD puts the text of a =LARGE_RADIAL_DIMENSION= outside is a guess
+  (=DIMASZ=): measured outside at 0.175, inside at 5.1.
+- The =Offset= of an ellipse or a spline has our own knots, and is refused where it would turn
+  back; what the products do there is not measured.
+- Not copied, on purpose: on BricsCAD V27 =GradientCentered= is ignored and =HatchObjectType= 0
+  makes an ANSI31 pattern (V25 and AutoCAD do otherwise); the order of the corners of its arrows.
+- =vlax-invoke= of =CopyObjects= sets the symbol of the ID pairs here; AutoCAD leaves it nil.
+
+* Acceptance criteria
+
+- Each item gives what was measured on AutoCAD 2022 and BricsCAD V27, or is refused by an error.

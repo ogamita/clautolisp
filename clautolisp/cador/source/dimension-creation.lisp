@@ -240,11 +240,13 @@ line, or when it is turned."
                     (cons 51 0.0d0) (cons 210 (list 0.0d0 0.0d0 1.0d0))
                     (cons 3 (or (%sysvar-value host "DIMSTYLE" nil) "Standard"))
                     (cons 100 marker) (at 13 at-13) (at 14 at-14) (at 15 at-15))
-              (if (string= type "DIMENSION")
-                  (list* (at 16 at-16) (cons 40 0.0d0) (cons 50 angle) more)
-                  (append (list (cons 70 0) (cons 40 0.0d0) (cons 41 0.0d0) (cons 71 0)
-                                (at 16 nil) (at 17 nil))
-                          more))))))
+              (cond
+                ((string= type "DIMENSION")
+                 (list* (at 16 at-16) (cons 40 0.0d0) (cons 50 angle) more))
+                ((string= type "LARGE_RADIAL_DIMENSION") (list (at 16 at-16) (cons 40 0.0d0)))
+                (t (append (list (cons 70 0) (cons 40 0.0d0) (cons 41 0.0d0) (cons 71 0)
+                                 (at 16 nil) (at 17 nil))
+                           more)))))))
 
 (defun %placed-text ()
   "Where the text of the entity that is drawn again was put by hand, or NIL."
@@ -391,6 +393,80 @@ of LEADER, or after two arrows when it is shorter; OVER the line or in it."
                                     (%flat chord) leader text (not placed))
                        "AcDbDiametricDimension" (if placed 163 35) measure
                        :at-10 far-chord :at-15 chord)))
+
+;;; --- A radius with a jog ------------------------------------------------------------------
+;;;
+;;; The dimension line starts at the override center, parallel to the radius of the chord
+;;; point, crosses to that radius at the jog, and goes on it to the chord point.
+
+(defconstant +smallest-jog-angle+ 0.08726d0 "5 degrees, but for what is lost in writing it.")
+(defconstant +largest-jog-angle+ 1.5709d0 "90 degrees.")
+
+(defun %jog-place (jog middle out override radius away)
+  "How far on the line through MIDDLE, along OUT, the jog is that is asked for at JOG; OVERRIDE
+is how far the override center is, along OUT and from the line, RADIUS how far the chord point.
+BricsCAD draws the jog through the point: AWAY, times how far that is from the line, is what
+the jog moves back by. AutoCAD turns the point onto the line, about the one as far before the
+override center as the line is from it; a jog that would not be between the override center
+and the chord point goes in the middle."
+  (let ((along (%dot-product (%v- jog middle) out)))
+    (if (%bricscad-p)
+        (- along (%dot-product (%v- jog middle) away))
+        (destructuring-bind (override gap) override
+          (let* ((base (- override gap))
+                 (place (+ base (%vlen (%v- jog (%v+ middle (%v* base out)))))))
+            (if (or (< along base) (> place radius)) (/ (+ override radius) 2) place))))))
+
+(defun %jogged-look (host center chord override jog angle text)
+  "(values LOOK JOG) for the points in the plane of the dimension; JOG is where it is."
+  (let* ((radius (%vlen (%v- chord center)))
+         (out (if (plusp radius) (%vunit (%v- chord center)) (list 1.0d0 0.0d0)))
+         (arm (%v- override center))
+         (across (%v- arm (%v* (%dot-product arm out) out)))
+         (middle (%v+ center (%v* 0.5d0 across)))
+         (place (%jog-place jog middle out
+                            (list (%dot-product arm out) (/ (%vlen across) 2)) radius
+                            (%v* (/ (tan angle)) (%vunit across))))
+         (half (/ (%vlen across) 2 (tan angle)))
+         (far (%v+ (%v+ center across) (%v* (+ place half) out)))
+         (near (%v+ center (%v* (- place half) out)))
+         (arrow (%dimension-variable host "DIMASZ" 2.5d0))
+         (back (- radius arrow)) (reading (%readable-angle (%angle-of out)))
+         ;; AutoCAD: beyond the chord when there is no room
+         (at (if (and (not (%bricscad-p)) (<= (- back (- place half)) arrow))
+                 (+ radius arrow (%text-beyond host text))
+                 (/ (+ (- place half) back) 2))))
+    (values
+     (make-dimension-look
+      :lines (list (list override far)
+                   (if (%bricscad-p) (list near far) (list far near))
+                   (list near (%v+ center (%v* back out))))
+      :arrows (list (list chord out (%arrowhead host "DIMBLK2")))
+      :text text :angle reading
+      :at (or (%placed-text)
+              (%spatial (%v+ (%v+ center (%v* at out))
+                             (%v* (%text-above host text) (%left-of (%direction reading)))))))
+     (%spatial (if (%bricscad-p) jog (%v+ middle (%v* place out)))))))
+
+(defun %add-dim-radial-large (host owner center chord override jog angle)
+  "AddDimRadialLarge(Center, ChordPoint, OverrideCenter, JogPoint, JogAngle)."
+  (declare (ignore owner))
+  (let* ((method "AddDimRadialLarge")
+         (center (%point-argument center method)) (chord (%point-argument chord method))
+         (override (%point-argument override method)) (jog (%point-argument jog method))
+         (angle (%number-argument angle method))
+         (valid (<= +smallest-jog-angle+ angle +largest-jog-angle+))
+         (measure (%scaled-measure host (%vlen (%v- chord center)))))
+    (unless (or valid (not (%bricscad-p))) (%invalid-argument method "jog angle"))
+    (multiple-value-bind (look jog)
+        (%jogged-look host (%flat center) (%flat chord) (%flat override) (%flat jog)
+                      (if valid angle (%num (%dimension-setting host "DIMJOGANG" (/ pi 4))))
+                      (%dimension-text host measure "R"))
+      (let ((groups (%dimension-groups host look "AcDbRadialDimensionLarge" 41 measure
+                                       :at-10 center :at-13 override :at-14 jog :at-15 chord
+                                       :type "LARGE_RADIAL_DIMENSION")))
+        ;; the angle is a variable of the entity
+        (if valid (%put-dimension-variables host groups "DIMJOGANG" angle) groups)))))
 
 ;;; --- Angles ----------------------------------------------------------------------------
 
@@ -539,11 +615,13 @@ of the way on it."
     ("AddDimAligned" 3 3 %add-dim-aligned)
     ("AddDimRotated" 4 4 %add-dim-rotated)
     ("AddDimRadial" 3 3 %add-dim-radial)
+    ("AddDimRadialLarge" 5 5 %add-dim-radial-large)
     ("AddDimDiametric" 3 3 %add-dim-diametric)
     ("AddDimOrdinate" 3 3 %add-dim-ordinate)
     ("AddDimAngular" 4 4 %add-dim-angular)
     ("AddDim3PointAngular" 4 4 %add-dim-3-point-angular)
     ("AddDimArc" 4 4 %add-dim-arc)
+    ("AddMLine" 1 1 %add-mline)
     ("Add3DMesh" 3 3 %add-3d-mesh)
     ("AddPolyfaceMesh" 2 2 %add-polyface-mesh)
     ("AddTolerance" 3 3 %add-tolerance))

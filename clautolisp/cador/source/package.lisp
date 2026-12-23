@@ -30,6 +30,7 @@
                 #:entity-handle-block
                 #:entity-handle-layer
                 #:entity-handle-data
+                #:entity-handle-p
                 #:entity-handle-deleted-p
                 #:symbol-table-record
                 #:make-symbol-table-record

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.93 / alfe 2.6.93 /
-read-autolisp 2.6.93). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.94 / alfe 2.6.94 /
+read-autolisp 2.6.94). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -749,6 +749,10 @@ linetypes, blocks (~Units~, ~Explodable~, ~Comments~...) and layouts (the plot s
 ~Scripting.Dictionary~ objects on every system; for an unknown server it returns ~nil~, as the
 products do, and no longer signals an error. ~vlax-invoke~ and ~vlax-get~ also turn the VARIANTs in an
 array into plain values. ~vl-file-rename~ to a name without a type no longer keeps the old type.
+2.6.94: more ActiveX geometry: ~AddMLine~ and ~AddDimRadialLarge~ (a radius dimension with a jog),
+with their properties; ~Type~ of a polyline fits arcs or B-splines to it; gradient hatches
+(~AddHatch~, ~GradientName~, ~GradientAngle~, ~GradientColor1~...); ~Offset~ of ellipses and flat
+splines; the ID pairs of ~CopyObjects~.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
