@@ -293,6 +293,10 @@ that is not part of a drawing."))
   ;; when TILEMODE is 1 (the Model tab). Defaults to T so entering a layout starts
   ;; in paper space, matching the measured CVPORT-1 default.
   (paper-space-active t)
+  ;; command-layout.lisp MVIEW: the next AcDbViewport number (group 69) to assign to a
+  ;; floating viewport created in a layout. Paper-space floating viewports are numbered from
+  ;; 2 (1 is the paper sheet).
+  (next-floating-viewport-id 2)
   (ename-cache (make-hash-table :test #'equal))
   (ename-cache-drawing nil)
   ;; D1 §10: how many times the document's lock is held (a checked no-op).
@@ -357,6 +361,7 @@ whose own context thread performs the pick later."
 (%define-document-session-accessor cador-dynamic-blocks doc-session-dynamic-blocks)
 (%define-document-session-accessor cador-layouts doc-session-layouts)
 (%define-document-session-accessor cador-paper-space-active doc-session-paper-space-active)
+(%define-document-session-accessor cador-next-floating-viewport-id doc-session-next-floating-viewport-id)
 (%define-document-session-accessor %cador-block-entity-handle-cell doc-session-block-entity-handles)
 (%define-document-session-accessor %cador-extension-dictionary-cell doc-session-extension-dictionaries)
 (%define-document-session-accessor cador-ename-cache doc-session-ename-cache)
@@ -436,6 +441,19 @@ then *Paper_Space0, *Paper_Space1, ... (the vendors' naming)."
     (or (and cell (stringp (sysvar-cell-value cell)) (sysvar-cell-value cell))
         "Model")))
 
+(defun %current-paper-space-block (host)
+  "The current layout's paper-space block name when a paper-space layout is current
+\(TILEMODE 0), else NIL. Unlike %current-space-block this ignores the PSPACE/MSPACE active
+sub-state -- a layout's paper sheet (where MVIEW places floating viewports) exists whichever
+space is active."
+  (when (zerop (cador-tilemode host))
+    (let ((record (%layout-record-for-name host (%layout-ctab host))))
+      (when record
+        (let ((block (getf record :block)))
+          (and (stringp block)
+               (not (string-equal block "*Model_Space"))
+               block))))))
+
 (defun %current-space-block (host)
   "The block new entities are created in for the current space, or NIL for model space.
 When a paper-space layout is current (TILEMODE 0) and paper space is the active space
@@ -444,12 +462,7 @@ Model tab, or model space active through a floating viewport (MSPACE) -- the ans
 (model space). This is the active-space re-targeting MSPACE / PSPACE rely on."
   (when (and (zerop (cador-tilemode host))
              (cador-paper-space-active host))
-    (let ((record (%layout-record-for-name host (%layout-ctab host))))
-      (when record
-        (let ((block (getf record :block)))
-          (and (stringp block)
-               (not (string-equal block "*Model_Space"))
-               block))))))
+    (%current-paper-space-block host)))
 
 ;;; --- Active-drawing delegation ----------------------------------
 ;;;

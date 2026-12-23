@@ -3577,6 +3577,33 @@ xref tests to attach."
     (clautolisp.autolisp-host:host-command mock '("._line" "6,6" "7,7" ""))
     (is (= 2 (length (clautolisp.drawing:block-entities drawing "*Paper_Space0"))))))
 
+(test command-mview-creates-a-floating-viewport-entity
+  ;; deferred-cadgui-layouts-plotting item 4: MVIEW with two corners creates one AcDbViewport
+  ;; entity in the current layout's paper-space block, numbered from 2, and round-trippable.
+  (let ((mock (make-cador))
+        (drawing nil))
+    (setf drawing (clautolisp.cador::cador-active-drawing mock))
+    (clautolisp.autolisp-host:host-command mock '("._-layout" "_n" "Plan"))
+    (clautolisp.autolisp-host:host-command mock '("._-layout" "_s" "Plan"))
+    (clautolisp.autolisp-host:host-command mock '("._mview" "10,10" "110,70"))
+    (let ((members (clautolisp.drawing:block-entities drawing "*Paper_Space0")))
+      (is (= 1 (length members)))
+      (let ((vp (first members)))
+        (is (eq :viewport (clautolisp.drawing:entity-handle-kind vp)))
+        (is (eql 2 (clautolisp.cador::%entity-group-value vp 69)))     ; floating vp id
+        (is (< (abs (- 100.0d0 (clautolisp.cador::%entity-group-value vp 40))) 1d-6)) ; width
+        (is (< (abs (- 60.0d0 (clautolisp.cador::%entity-group-value vp 41))) 1d-6))  ; height
+        (let ((center (clautolisp.cador::%entity-group-value vp 10)))
+          (is (< (abs (- 60.0d0 (first center))) 1d-6))               ; midpoint x
+          (is (< (abs (- 40.0d0 (second center))) 1d-6)))))           ; midpoint y
+    ;; a second MVIEW gets the next viewport number
+    (clautolisp.autolisp-host:host-command mock '("._mview" "0,0" "50,50"))
+    (is (= 2 (length (clautolisp.drawing:block-entities drawing "*Paper_Space0"))))
+    ;; on the Model tab MVIEW is a no-op (no paper-space viewport created)
+    (clautolisp.autolisp-host:host-command mock '("._model"))
+    (clautolisp.autolisp-host:host-command mock '("._mview" "1,1" "2,2"))
+    (is (= 2 (length (clautolisp.drawing:block-entities drawing "*Paper_Space0"))))))
+
 ;;; --- per-style overrides: DIMOVERRIDE --------------------------------------
 
 (test command-dimoverride-applies-reads-back-and-clears

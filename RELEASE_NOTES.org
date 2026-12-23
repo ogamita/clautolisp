@@ -342,6 +342,13 @@ refactors with no user-visible effect do not require an entry.
   rendering remain deferred. See autolisp-spec MODEL / MSPACE / PSPACE Command Entries. Part
   of Phase 3 (2D parity) of the cadgui release-3.0 epic (deferred-cadgui-layouts-plotting
   item 3).
+- *Layouts: floating viewports (MVIEW)* (2.5.243). =MVIEW= with two corner points creates a
+  rectangular floating viewport as a real AcDbViewport entity in the current layout's paper
+  space (numbered from 2, group 69), round-trippable through =entget= / =ssget=; a no-op on
+  the Model tab. The MVIEW option keywords (ON/OFF, Fit, 2/3/4, Object, Polygonal, Restore,
+  Lock, ...) and the paper-space =(vports)= enumeration of real viewports remain deferred.
+  See autolisp-spec MVIEW Command Entry. Part of Phase 3 (2D parity) of the cadgui release-3.0
+  epic (deferred-cadgui-layouts-plotting item 4).
 - *Dynamic blocks: stretch action* (2.5.239). The dynamic-block model gains a stretch
   action: instantiating the block translates only the selected members' points that lie
   within the action's stretch frame, so a line with one endpoint in the frame is stretched

@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.43
+#+VERSION: 0.14.44
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.43*.
+The current document version is *0.14.44*.
 
 Any modification of this document must increment its version number.
 
@@ -141709,14 +141709,23 @@ view
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: partially implemented. Two corner points create one rectangular AcDbViewport entity in the current layout's paper space; the option keywords (ON / OFF / Fit / 2 / 3 / 4 / Object / Polygonal / Restore / Lock / Shadeplot / Layer) are deferred.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+
+MVIEW with two corner points creates one rectangular floating viewport as a real
+AcDbViewport entity in the current layout's paper-space block: group 10 is the corners'
+midpoint, 40 / 41 the width / height, 69 the viewport number (floating viewports are numbered
+from 2; 1 is the paper sheet), with default view parameters. The entity round-trips through
+entget / ssget. MVIEW is a no-op on the Model tab (TILEMODE 1), as in the vendors. Deferred
+(deferred-cadgui-layouts-plotting item 4): the option keywords above, non-rectangular
+(Polygonal / Object) viewports, viewport ON/OFF and locking, and reconciling the paper-space
+(vports) enumeration with the real viewport entities (which needs multi-viewport vendor
+probes). See the PSPACE / MSPACE entries for the active-space behaviour.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-731B2752-B9E2-443E-816A-9B4851296455.htm

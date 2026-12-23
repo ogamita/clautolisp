@@ -223,3 +223,69 @@ paper-space block). A no-op on the Model tab, as in the vendors."
 (define-cador-command '("MODEL") '%cmd-model)
 (define-cador-command '("MSPACE" "MS") '%cmd-mspace)
 (define-cador-command '("PSPACE" "PS") '%cmd-pspace)
+
+;;;; MVIEW -- floating viewports (deferred-cadgui-layouts-plotting item 4).
+;;;;
+;;;; A first bounded increment: MVIEW with two corner points creates one rectangular
+;;;; AcDbViewport entity (group 69 viewport number) in the current layout's paper-space
+;;;; block. The entity round-trips through entget / ssget like any other. The other MVIEW
+;;;; options (ON / OFF, Fit, 2 / 3 / 4, Object, Polygonal, Restore, Lock, Shadeplot, LAyer)
+;;;; and reconciling (vports)'s paper-space enumeration with the real viewport entities are
+;;;; deferred -- the enumeration needs multi-floating-viewport vendor probes.
+
+(defun %mview-create-viewport (host paper-block p1 p2)
+  "Create one rectangular AcDbViewport entity spanning corner points P1 and P2 (paper-space
+XY) in PAPER-BLOCK, numbered with the drawing's next floating-viewport id (group 69).
+Returns the viewport's ename."
+  (let* ((x1 (float (first p1) 1.0d0)) (y1 (float (second p1) 1.0d0))
+         (x2 (float (first p2) 1.0d0)) (y2 (float (second p2) 1.0d0))
+         (cx (/ (+ x1 x2) 2.0d0)) (cy (/ (+ y1 y2) 2.0d0))
+         (w (abs (- x2 x1))) (h (abs (- y2 y1)))
+         (id (cador-next-floating-viewport-id host)))
+    (setf (cador-next-floating-viewport-id host) (1+ id))
+    (nth-value 1
+      (%host-add-entity
+       host
+       (list (cons 0 "VIEWPORT") (cons 8 (%current-layer-name host))
+             (list 10 cx cy 0.0d0)
+             (cons 40 w) (cons 41 h)
+             (cons 68 1) (cons 69 id)
+             (list 12 0.0d0 0.0d0)            ; view center (DCS)
+             (list 13 0.0d0 0.0d0)            ; snap base
+             (list 14 1.0d0 1.0d0)            ; snap spacing
+             (list 15 1.0d0 1.0d0)            ; grid spacing
+             (list 16 0.0d0 0.0d0 1.0d0)      ; view direction
+             (list 17 0.0d0 0.0d0 0.0d0)      ; view target
+             (cons 42 50.0d0)                 ; lens length
+             (cons 43 0.0d0) (cons 44 0.0d0)  ; front / back clip
+             (cons 45 h)                      ; view height
+             (cons 50 0.0d0) (cons 51 0.0d0)  ; snap / twist angle
+             (cons 72 100) (cons 90 0))
+       'command paper-block))))
+
+(defun %cmd-mview (host tokens)
+  "MVIEW: create a rectangular floating viewport in the current layout's paper space from two
+corner points. Meaningful only in a layout (TILEMODE 0); a no-op on the Model tab. The other
+MVIEW options are accepted but deferred (consumed). Returns the unconsumed tokens."
+  (when (zerop (cador-tilemode host))
+    (let ((paper (%current-paper-space-block host))
+          (p1 nil) (p2 nil))
+      (loop
+        (let ((token (first tokens)))
+          (cond
+            ((null tokens) (return))
+            ((equal token "") (pop tokens) (return))
+            ((%command-token-point token)
+             (let ((pt (%command-token-point token)))
+               (pop tokens)
+               (if p1 (progn (setf p2 pt) (return)) (setf p1 pt))))
+            ((%command-option-p token "on" "off" "f" "fit" "s" "shadeplot" "l" "lock"
+                                      "o" "object" "p" "polygonal" "r" "restore"
+                                      "la" "layer" "2" "3" "4")
+             (pop tokens) (return))
+            (t (return)))))
+      (when (and paper p1 p2)
+        (%mview-create-viewport host paper p1 p2))))
+  tokens)
+
+(define-cador-command '("MVIEW" "MV") '%cmd-mview)

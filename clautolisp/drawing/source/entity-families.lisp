@@ -225,6 +225,13 @@ A type here without a family is accepted unchanged, as before.")
   (register-entity-family "TRACE"
     :required '(10 11 12 13)
     :subclasses '("AcDbTrace"))
+  ;; --- Paper-space floating viewport (MVIEW) ---
+  (register-entity-family "VIEWPORT"
+    ;; 10 center in paper space, 40 width, 41 height, 68 status, 69 viewport id.
+    ;; A graphical paper-space entity; its AcDbViewport subclass carries the
+    ;; viewport's view parameters.
+    :required '(10 40 41)
+    :subclasses '("AcDbViewport"))
   ;; --- Non-graphical objects reachable by ENTMAKE / ENTMAKEX ---
   ;; SINCE-R13-P: MEASURED 2026-10-08 (probe-entget-pointers.lsp, jobs
   ;; 17026569911 / 12 / 13): AutoCAD 2022 refuses an XRECORD whose ENTMAKEX

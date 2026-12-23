@@ -75,11 +75,19 @@ viewports, rendering, plotting). This issue scopes it, lightest -> heaviest.
 
 ** Heaviest: floating viewports, rendering, plotting
 
-4. *Floating viewports (AcDbViewport entity) + MVIEW.* A paper-space viewport
-   entity (group 69 viewport number, 340 -> the model view) is greenfield --
-   "VIEWPORT" exists only as an entity-family name. MVIEW creates them; the
-   TILEMODE-0 paper case in viewports.lisp:66 is currently a hard-coded sheet +
-   one fixed floating viewport, not a real model.
+4. *Floating viewports (AcDbViewport entity) + MVIEW.* PARTIALLY DONE (clautolisp
+   2.5.243). The AcDbViewport paper-space entity family is registered
+   (entity-families.lisp: required 10/40/41, subclass AcDbViewport), and MVIEW with
+   two corner points creates one rectangular floating viewport entity in the current
+   layout's paper-space block (command-layout.lisp %cmd-mview / %mview-create-viewport),
+   numbered from 2 (group 69) via the document's next-floating-viewport-id counter;
+   it round-trips through entget / ssget. MVIEW is a no-op on the Model tab.
+   STILL DEFERRED: the MVIEW option keywords (ON/OFF, Fit, 2/3/4, Object, Polygonal,
+   Restore, Lock, Shadeplot, LAyer), non-rectangular viewports, the viewport's 340 ->
+   model view wiring, and reconciling the TILEMODE-0 paper (vports) enumeration
+   (viewports.lisp, still the measured hard-coded sheet + initial viewport) with the
+   real viewport entities -- the enumeration needs multi-floating-viewport vendor
+   probes.
 
 5. *Layout / viewport rendering.* scene-view and the cadgui canvas render
    model space only; showing a layout (the paper sheet + each floating viewport
