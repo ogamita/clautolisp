@@ -1,0 +1,42 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: reactor-events-missed-by-com-edits -- vlr-acdb-reactor arity, vlr-erased never fired, ActiveX Move / Delete silent
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-22
+
+* Symptoms
+
+Found while taking the ActiveX/COM inventory; observed on clautolisp 2.6.42,
+--host cador.
+
+1. =(vlr-acdb-reactor nil '((:vlr-objectappended . cb)))= fails: "expects 3,
+   got 2". autolisp-spec (and the vendors) document =(vlr-acdb-reactor data
+   callbacks)=.
+2. Erasing the owner of an object reactor with ENTDEL never calls a
+   =:vlr-erased= callback; the object reactor receives =:vlr-objecterased=,
+   which is the database reactor's event name.
+3. =vla-move= and =vla-delete= notify nobody: neither =:vlr-objectmodified= /
+   =:vlr-objecterased= (database) nor the object reactor's events.
+   =vla-put-color=, =vla-addline=, ENTMAKE, ENTMOD do notify.
+
+* Causes
+
+1. =clautolisp/autolisp-builtins-core/source/api.lisp=, =define-vlr-constructor=:
+   =vlr-acdb-reactor= is generated with REQUIRES-OWNERS-P true, like
+   =vlr-object-reactor=.
+2. =clautolisp/cador/source/entity-api.lisp=, =host-entdel= signals the same
+   event name to the =:acdb= and =:object= kinds.
+3. =clautolisp/cador/source/vlax-api.lisp=, =%entity-move= / =%entity-delete=
+   change the entity without signalling. Rotate, Copy and SetBulge were not
+   tested.
+
+* Acceptance criteria
+
+- =vlr-acdb-reactor= takes DATA and CALLBACKS; existing tests that pass three
+  arguments are corrected.
+- An object reactor receives =:vlr-erased= / =:vlr-unerased=.
+- Every ActiveX method that changes an entity notifies as the equivalent
+  ENTMOD / ENTDEL does, with a test per method.

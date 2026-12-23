@@ -1,0 +1,53 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: activex-emulation-1-misleading-answers -- TextStyles, collection / safearray helpers, property accessors, missing reactor events
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS: reactor-events-missed-by-com-edits
+#+BRANCH: -
+#+DATE: 2026-12-22
+
+Step 1 of [[file:activex-emulation.issue][activex-emulation]].
+
+* Problem
+
+These names exist and answer, but wrongly, so a program cannot detect the gap
+(clautolisp 2.6.42, --host cador):
+
+- =Document.TextStyles=: =vlax-property-available-p= says T, the value is nil.
+- =vle-collection->list=, =vla-collection->list=, =vle-safearray->list=: nil
+  for a real collection / safearray. Their stub notes say that clautolisp has
+  no COM or SAFEARRAY; it now has both.
+- =getpropertyvalue=, =setpropertyvalue=, =listallproperties=,
+  =dumpallproperties=, =ispropertyvalid=, =ispropertyreadonly=: nil stubs. Not
+  COM, but the usual substitute for =vla-get= / =vla-put= on AutoCAD for Mac.
+- =GetInterfaceObject "AutoCAD.AcCmColor.16"= fails under lax, although
+  =Layer.TrueColor= already builds an AcCmColor.
+- =vlax-import-type-library= returns T for a file that does not exist and
+  defines nothing.
+- Reactors: save, insert, undo and Lisp reactors install, but no code emits
+  their events. The arity and entity-event bugs are in
+  [[file:reactor-events-missed-by-com-edits.issue][reactor-events-missed-by-com-edits]].
+
+* To do
+
+- TextStyles: live collection over the STYLE table; TextStyle objects with at
+  least Name, FontFile, Height, Width, ObliqueAngle.
+- The three list helpers, over the existing collections and safearrays.
+- The property accessors, over the entity property table where the names agree.
+  Their property names are not all the ActiveX ones: check the vendor pages.
+- AcCmColor through GetInterfaceObject, with the release rule that
+  =cador/source/objectdbx.lisp= applies to AxDbDocument.
+- =vlax-import-type-library=: define the prefixed names for libraries we know;
+  settle by probe what a missing file does.
+- Emit =:vlr-beginSave= / =:vlr-saveComplete=, =:vlr-beginInsert= /
+  =:vlr-endInsert=, the =:vlr-undoSubcommand...= family and
+  =:vlr-lispWillStart= / =:vlr-lispEnded=. Order and arguments from vendor
+  probes.
+
+* Acceptance criteria
+
+- No available object-valued property answers nil for lack of an
+  implementation.
+- Each item has a test; the =STUB:= markers and their entries in
+  [[file:deferred-stubbed-functions.issue][deferred-stubbed-functions]] are removed.

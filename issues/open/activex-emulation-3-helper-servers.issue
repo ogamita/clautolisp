@@ -1,0 +1,47 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: activex-emulation-3-helper-servers -- WScript.Shell, Scripting.FileSystemObject, Scripting.Dictionary
+#+STATUS: TODO
+#+PRIORITY: P3
+#+TYPE: feature
+#+DEPENDS: activex-emulation
+#+BRANCH: -
+#+DATE: 2026-12-22
+
+Step 3 of [[file:activex-emulation.issue][activex-emulation]].
+
+* Demand
+
+Thin. In the Autodesk, Bricsys and outils-autolisp code examined on
+2026-12-22, WScript.Shell is created by a Bricsys library and by
+outils-autolisp; Scripting.* nowhere. The two Scripting objects are here
+because they are small and portable, so WScript.Shell comes first.
+
+* To do
+
+1. Probe =vlax-create-object= with these ProgIDs on BricsCAD macOS / Linux, and
+   the error raised for an unknown one. Classify before coding.
+2. WScript.Shell: Run, Exec, ExpandEnvironmentStrings, Environment,
+   CurrentDirectory, SpecialFolders, RegRead / RegWrite / RegDelete (over the
+   =vl-registry= backends), Popup (over ALERT). SendKeys and AppActivate raise
+   an error; CreateShortcut only where the system has an equivalent.
+3. Scripting.FileSystemObject: file, folder and path methods, TextStream,
+   File / Folder objects and their collections, Drives reduced to what the
+   system knows. Reuse the AutoLISP path mapping and encodings.
+4. Scripting.Dictionary: Add, Item, Exists, Remove, RemoveAll, Keys, Items,
+   Count, CompareMode, insertion order kept.
+
+Templates go through =register-com-progid=
+(=clautolisp/cador/source/com-progids.lisp=); if other hosts need them, move
+them below cador.
+
+* Caution
+
+Run and Exec start programs: subject to the same trust rules as =startapp=. A
+command line written for cmd.exe does not run elsewhere; report the failure, do
+not translate it.
+
+* Acceptance criteria
+
+- The same test program passes on Linux, macOS and Windows.
+- Creating any other ProgID still fails with the documented error.
+- The user manual lists the emulated servers and what is left out.

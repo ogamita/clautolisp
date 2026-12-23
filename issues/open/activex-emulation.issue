@@ -1,0 +1,62 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: activex-emulation -- emulate the useful part of the ActiveX/COM surface on Linux, macOS and Windows
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: epic
+#+DEPENDS: -
+#+BRANCH: -
+#+DATE: 2026-12-22
+
+* Context
+
+Inventory taken 2026-12-22 on clautolisp 2.6.42 (--host cador). The =vlax-*=
+functions mostly exist; the gap is in the objects behind them. pjb asked for
+this epic with one issue per step.
+
+BricsCAD has no COM on Linux and macOS either and ships an emulation,
+"Fast-COM", whose covered names it publishes. That list is the target:
+
+- [[https://developer.bricsys.com/bricscad/help/en_US/V25/DevRef/source/PropertiessupportingFast-COM.htm][properties]] -- cador has about a third of the names
+- [[https://developer.bricsys.com/bricscad/help/en_US/V25/DevRef/source/MethodssupportingFastCOM.htm][methods]] -- cador has about a sixth
+
+Both figures match names only, whatever object carries them: an order of
+magnitude, not a coverage measure.
+
+* Steps, in order
+
+1. [[file:activex-emulation-1-misleading-answers.issue][activex-emulation-1-misleading-answers]]: what answers wrongly today
+   (with [[file:reactor-events-missed-by-com-edits.issue][reactor-events-missed-by-com-edits]]).
+2. [[file:activex-emulation-2-object-model.issue][activex-emulation-2-object-model]]: the Fast-COM names the drawing model
+   already supports.
+3. [[file:activex-emulation-3-helper-servers.issue][activex-emulation-3-helper-servers]]: WScript.Shell, then
+   Scripting.FileSystemObject and Scripting.Dictionary.
+
+* Out of scope
+
+- VBA (=vl-vbaload=, =vl-vbarun=, LoadDVB, RunMacro).
+- Solids, surfaces, regions: they need a solid modeller.
+- Menus, toolbars and window state, beyond harmless values without a GUI.
+- Office, ADODB databases, WMI, Internet Explorer. A small workbook
+  read/write subset under Excel.Application would be a project of its own.
+- On demand only: VBScript.RegExp, ADODB.Stream, HTTP and XML objects, tables,
+  multileaders, plot configurations.
+
+* Open decisions (pjb)
+
+- Windows: proposed, the same emulation by default so that programs behave
+  alike on the three systems; real COM a later opt-in.
+- Step 2 relaxes the demand-driven rule of
+  [[file:vla-entity-property-table-on-demand.issue][vla-entity-property-table-on-demand]]: a vendor's published list would count
+  as demand.
+
+* Unknown
+
+What =vlax-create-object= accepts on BricsCAD macOS / Linux for an external
+ProgID: not found in the documentation pages read. A probe decides, and step 3
+needs the answer for its dialect classification.
+
+* Rules for every step
+
+Classify each addition against the dialects first (AGENTS.md, Dialect
+Divergence and Warnings); keep it behind the host layer; one test per name; user
+manual and release notes in the same change.

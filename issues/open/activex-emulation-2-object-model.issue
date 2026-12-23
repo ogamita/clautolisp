@@ -1,0 +1,45 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: activex-emulation-2-object-model -- the Fast-COM objects, methods and properties the drawing model supports
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: cad-runtime
+#+DEPENDS: activex-emulation-1-misleading-answers
+#+BRANCH: -
+#+DATE: 2026-12-22
+
+Step 2 of [[file:activex-emulation.issue][activex-emulation]].
+
+* Scope
+
+All absent from cador on 2.6.42. Suggested slices, each its own change:
+
+1. Document and Application services: GetVariable, SetVariable, SendCommand,
+   PostCommand, HandleToObject, ObjectIdToObject, Regen, PurgeAll; the Zoom
+   family (view variables only without a display); ActiveLinetype,
+   ActiveTextStyle, ActiveDimStyle, ActiveLayout, ActiveSpace, Limits, Database.
+2. Collections: DimStyles, Dictionaries (with XRecord), Groups,
+   RegisteredApplications, UserCoordinateSystems, Viewports, SelectionSets
+   (Add, Select, SelectByPolygon, Clear, Erase), SummaryInfo.
+3. Utility: the Get... prompts, PolarPoint, AngleToReal, DistanceToReal,
+   TranslateCoordinates, over the existing AutoLISP builtins.
+4. Entity creation: AddText, AddMText, AddPoint, AddPolyline, Add3DPoly,
+   AddRay, AddXline, AddEllipse, AddSpline, AddSolid, AddTrace, Add3DFace,
+   AddHatch, AddLeader, the AddDim... family, AddMInsertBlock.
+5. Entity methods: TransformBy, Mirror, Mirror3D, Rotate3D, ScaleEntity,
+   Offset, ArrayPolar, ArrayRectangular, Explode, GetXData, SetXData,
+   GetExtensionDictionary, Highlight.
+6. Entity properties: TrueColor, LinetypeScale, Normal, ObjectID, OwnerID,
+   Document, Database, EntityName, HasExtensionDictionary, then the
+   per-entity ones (ellipse, spline, hatch, dimension, mtext).
+
+Slice 5 can share code with the commands cador has. TransformBy, SetXData,
+AddMText and AddPolyline are called by the Autodesk samples examined.
+
+* Acceptance criteria
+
+- =entget=, the table functions and ActiveX see the same data after each call.
+- Edits notify the reactors as the ENTMOD / ENTDEL equivalent does.
+- =vlax-property-available-p= and =vlax-method-applicable-p= agree with what
+  works.
+- An unsupported name still raises an error, never a silent nil.
+- What Fast-COM lists and we leave out is recorded here, with the reason.
