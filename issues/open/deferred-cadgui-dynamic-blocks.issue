@@ -131,10 +131,24 @@ Test: command-dynamic-block-round-trips-a-scale (a circle centre (2,0) r1 scaled
 the origin -> centre (4,0) r2). No spec change (model-level; the authoring surface is the
 deferred block editor).
 
+* Progress -- array action (clautolisp 2.5.237, 2026-12-23)
+
+=command-dynamic-block.lisp= gains an :array action (driven by a reused :linear parameter):
+
+  action (:type :array :parameter N :selection (member-index ...) :spacing S)
+
+=%dynamic-array-extra-members= computes the extra members the :array actions contribute --
+each selected member copied at k * spacing along the parameter's unit direction, for
+k = 1 .. floor((value - base) / spacing) -- and =%instantiate-dynamic-block= adds them to
+the representation as new entities after the base members (not transforms of the base
+indices). Test: command-dynamic-block-round-trips-an-array (value 15, spacing 5 -> 3 copies
++ the original). No spec change (model-level; the authoring surface is the deferred block
+editor).
+
 * Remaining (keeps this issue open)
 
 - The remaining parameter types (point / polar / lookup / alignment) and actions
-  (stretch / array / lookup).
+  (stretch / lookup).
 - Lookup tables; grips that edit parameter values.
 - The DWG =AcDbEvalGraph= / =AcDbBlockRepresentation= read and write (today the model
   is in-memory, not persisted to DWG).

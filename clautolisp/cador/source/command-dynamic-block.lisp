@@ -36,11 +36,16 @@
 ;;;;   action    (:type :scale :parameter N :selection (member-index ...))
 ;;;; -- the :scale action scales the selected members about the parameter's :location by
 ;;;;    V / B (point groups moved toward / away from the centre; size group 40 multiplied).
+;;;;   parameter (:name N :type :linear :base B :value V :direction (DX DY))  [reused]
+;;;;   action    (:type :array :parameter N :selection (member-index ...) :spacing S)
+;;;; -- the :array action adds floor((V - B) / S) copies of the selected members, each at
+;;;;    k * S along the parameter's unit direction (k = 1..count); the copies are new
+;;;;    members in the representation, not transforms of the base indices.
 ;;;;
 ;;;; Deferred (see the issue): the remaining parameter types (point / polar / lookup /
-;;;; alignment) and actions (stretch / array / lookup), lookup tables, grips that edit
-;;;; parameter values, the DWG AcDbEvalGraph read/write, and the GUI authoring surface
-;;;; (BPARAMETER / BACTION in the block editor).
+;;;; alignment) and actions (stretch / lookup), lookup tables, grips that edit parameter
+;;;; values, the DWG AcDbEvalGraph read/write, and the GUI authoring surface (BPARAMETER /
+;;;; BACTION in the block editor).
 ;;;; Authoring here is the programmatic model API below, exercised by tests; the
 ;;;; user-facing authoring is the (deferred) editor.
 
@@ -231,6 +236,38 @@ alist, so the representation records the values it was instantiated with."
                   p)))
           parameters))
 
+(defun %dynamic-array-extra-members (actions parameters property-values members)
+  "The extra member data the :array actions add to the representation: each selected member
+copied at k * spacing along the driving parameter's (unit) direction, for k = 1 .. count,
+where count = floor of the parameter's (value - base) over the action's :spacing. MEMBERS
+is the (already move/rotate/flip/scale-transformed) member vector; the copies are made from
+those transformed members. Returns a list of member-data alists (empty when no :array
+action contributes)."
+  (let ((extra '()))
+    (dolist (action actions (nreverse extra))
+      (when (eq (getf action :type) :array)
+        (let* ((pname (getf action :parameter))
+               (param (find pname parameters
+                            :key (lambda (p) (getf p :name)) :test #'string-equal))
+               (spacing (getf action :spacing)))
+          (when (and param (realp spacing) (> (abs spacing) 1d-12))
+            (let* ((base (or (getf param :base) 0.0d0))
+                   (cell (assoc pname property-values :test #'string-equal))
+                   (value (if cell (cdr cell) (or (getf param :value) base)))
+                   (dist (- value base))
+                   (dir (or (getf param :direction) '(1.0d0 0.0d0)))
+                   (len (sqrt (+ (* (first dir) (first dir)) (* (second dir) (second dir)))))
+                   (count (if (> len 1d-12) (floor (/ dist spacing)) 0)))
+              (when (plusp count)
+                (let ((ux (/ (first dir) len)) (uy (/ (second dir) len)))
+                  (dolist (i (getf action :selection))
+                    (when (and (integerp i) (< -1 i (length members)))
+                      (loop for k from 1 to count do
+                        (push (%translate-member-data
+                               (aref members i)
+                               (list (* k spacing ux) (* k spacing uy)))
+                              extra)))))))))))))
+
 (defun %instantiate-dynamic-block (host name property-values)
   "Instantiate dynamic block NAME for PROPERTY-VALUES (an alist (param-name . value)):
 build an anonymous *U representation block whose base members have the block's :move
@@ -304,6 +341,10 @@ block name. Returns NIL when NAME is not a dynamic block."
                 unless (member i hidden :test #'eql)
                   do (clautolisp.drawing:add-entity
                       (cador-active-drawing host) data :block anon)))
+        ;; Array: the :array actions add copies of their selected members along the
+        ;; parameter direction (new entities, not transforms of the base indices).
+        (dolist (data (%dynamic-array-extra-members actions parameters property-values members))
+          (clautolisp.drawing:add-entity (cador-active-drawing host) data :block anon))
         (setf (gethash anon (cador-dynamic-blocks host))
               (list :parameters (%apply-property-values parameters property-values)
                     :actions actions :effective-name name))

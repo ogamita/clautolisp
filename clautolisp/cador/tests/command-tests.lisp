@@ -3375,6 +3375,27 @@ xref tests to attach."
       (is (< (abs (- (second c) 0.0d0)) 1d-6))
       (is (< (abs (- r 2.0d0)) 1d-6)))))
 
+(test command-dynamic-block-round-trips-an-array
+  ;; A linear parameter + an array action: instantiating with a property value adds
+  ;; floor((value - base) / spacing) copies of the selected member along the direction.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._bedit" "DYNA"))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "1"))
+    (clautolisp.autolisp-host:host-command mock '("._bclose"))
+    (clautolisp.cador::%define-dynamic-block
+     mock "DYNA"
+     :parameters (list (list :name "A" :type :linear :base 0.0d0 :value 0.0d0
+                             :direction '(1.0d0 0.0d0)))
+     :actions (list (list :type :array :parameter "A" :selection '(0) :spacing 5.0d0)))
+    ;; value 15, spacing 5 -> 3 copies at x = 5, 10, 15, plus the original at x = 0
+    (let* ((rep (clautolisp.cador::%instantiate-dynamic-block mock "DYNA" '(("A" . 15.0d0))))
+           (members (clautolisp.cador::%block-member-entities mock rep))
+           (xs (sort (mapcar (lambda (e) (first (clautolisp.cador::%entity-group-value e 10)))
+                             members)
+                     #'<)))
+      (is (= 4 (length members)))
+      (is (every (lambda (a b) (< (abs (- a b)) 1d-6)) xs '(0.0d0 5.0d0 10.0d0 15.0d0))))))
+
 (test command-dynamic-block-vlax-reports-truth
   ;; IsDynamicBlock is true for a dynamic block (base or representation) and false for a
   ;; plain block; EffectiveName of a *U representation is its dynamic parent.
