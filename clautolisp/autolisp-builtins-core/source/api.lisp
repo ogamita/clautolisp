@@ -1365,6 +1365,10 @@ when no debug session is active (the hook declines)."
     ((and (numberp a) (numberp b)) (= a b))
     ((and (typep a 'autolisp-string) (typep b 'autolisp-string))
      (string= (autolisp-string-value a) (autolisp-string-value b)))
+    ;; two references to one object (AutoCAD 2022, BricsCAD V25 / V27:
+    ;; probe-activex-step2a.lsp)
+    ((and (typep a 'autolisp-vla-object) (typep b 'autolisp-vla-object))
+     (equal (autolisp-vla-object-value a) (autolisp-vla-object-value b)))
     ((and (consp a) (consp b))
      (and (autolisp-equal-p (car a) (car b))
           (autolisp-equal-p (cdr a) (cdr b))))
@@ -1393,6 +1397,8 @@ when no debug session is active (the hook declines)."
     ((eql a b) t)
     ((and (typep a 'autolisp-string) (typep b 'autolisp-string))
      (string= (autolisp-string-value a) (autolisp-string-value b)))
+    ((and (typep a 'autolisp-vla-object) (typep b 'autolisp-vla-object))
+     (equal (autolisp-vla-object-value a) (autolisp-vla-object-value b)))
     ((and (consp a) (consp b))
      (and (autolisp-equal-fuzz-p (car a) (car b) tolerance strict-bound-p)
           (autolisp-equal-fuzz-p (cdr a) (cdr b) tolerance strict-bound-p)))
@@ -13883,9 +13889,12 @@ misspelling would hide a typo in a build script forever."
 ;;; CHAIN, before on_doc_load.lsp and S::STARTUP), otherwise at the first
 ;;; (vl-load-com); ONCE per document either way, never over a non-nil value.
 
-(defvar *activex-constants-installed* (make-hash-table :test 'eq)
+(defvar *activex-constants-installed*
+  (or (clautolisp.autolisp-runtime:make-weak-key-eq-hash-table)
+      (make-hash-table :test 'eq))
   "The documents (runtime document namespaces) whose (vl-load-com) has
-installed the ActiveX constants: the second call installs nothing.")
+installed the ActiveX constants: the second call installs nothing. Weak: a
+closed document must not be kept.")
 
 (defun %activex-constants-product ()
   "The current dialect's product for the constant table: :AUTOCAD,
@@ -14912,8 +14921,6 @@ AutoCAD 2025."
  "ACET-XDATA-SET"
     ;; VLAX-* — all now real: vlax-for is a runtime special form,
     ;; vlax-map-collection a builtin; nothing left to stub here.
-    ;; VLA-* (1)
- "VLA-POSTCOMMAND"
     ;; VLR-* (4)
  "VLR-BEEP-REACTION" "VLR-DOCUMENT" "VLR-REACTION-NAME"
  "VLR-REACTION-NAMES"
@@ -15061,7 +15068,9 @@ unknown name, as on BricsCAD."
 ;;; VL-UCS-VIEW off the top view (X and Y the arbitrary axes of VIEWDIR, the
 ;;; origin kept).
 
-(defvar *ucs-previous-stacks* (make-hash-table :test #'eq)
+(defvar *ucs-previous-stacks*
+  (or (clautolisp.autolisp-runtime:make-weak-key-eq-hash-table)
+      (make-hash-table :test 'eq))
   "Host -> the UCSs VL-UCS-PREVIOUS can return to, most recent first.")
 
 (defun %current-ucs (host)
@@ -16131,6 +16140,8 @@ variable convention below."
             (setf (safearray-data-type-tag (safearray-of array "COM-POINT"))
                   element-type)
             (%safearray-variant array))))
+  (setf clautolisp.autolisp-runtime:*com-variant-wrap-hook*
+        (lambda (type value) (make-autolisp-variant :value (cons type value))))
   (setf clautolisp.autolisp-runtime:*com-point-unwrap-hook*
         (lambda (value)
           (and (or (typep value 'autolisp-safearray)

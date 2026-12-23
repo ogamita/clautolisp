@@ -1020,3 +1020,137 @@ NAMES, \"VARIABLE NAME\", printed."
              (%reactor-events :bricscad-v27 "vlr-undo-reactor"
                               '(":vlr-undosubcommandauto" ":vlr-undosubcommandcontrol")
                               "(command \"_.UNDO\" \"_A\" \"_OFF\") (command \"_.UNDO\" \"_A\" \"_ON\") (command \"_.UNDO\" \"_C\" \"_O\") (command \"_.UNDO\" \"_C\" \"_A\")"))))
+
+;;; activex-emulation-2, slice 1: the services of Application and Document. The expected
+;;; values are those of probes/sunset/results/activex-step2a-*.txt.
+
+(defparameter +view+ "(defun view () (list (getvar \"VIEWCTR\") (getvar \"VIEWSIZE\"))) (setq acad (vlax-get-acad-object)) (entmake '((0 . \"LINE\") (8 . \"0\") (10 0.0 0.0 0.0) (11 10.0 10.0 0.0)))")
+
+(defmacro %with-activex-checks ((dialect) &body body)
+  `(dolist (,dialect '(:autocad-2022 :bricscad-v27))
+     (flet ((is-print (expected source)
+              (let ((expected (if (consp expected)
+                                  (if (eq ,dialect :autocad-2022) (first expected) (second expected))
+                                  expected)))
+                (is (string-equal expected (%activex-print ,dialect source))
+                    "~A: ~A~% gives ~A" ,dialect source (%activex-print ,dialect source)))))
+       ,@body)))
+
+(test the-document-gives-and-sets-system-variables
+  (%with-activex-checks (dialect)
+    (is-print "((8 \"0\") (2 2) (5 1.0) 8197)"
+              "(list (mapcar '(lambda (f) (f (vla-getvariable doc \"CLAYER\"))) (list vlax-variant-type vlax-variant-value)) (mapcar '(lambda (f) (f (vla-getvariable doc \"LUNITS\"))) (list vlax-variant-type vlax-variant-value)) (mapcar '(lambda (f) (f (vla-getvariable doc \"LTSCALE\"))) (list vlax-variant-type vlax-variant-value)) (vlax-variant-type (vla-getvariable doc \"INSBASE\")))")
+    (is-print "(0.0 0.0 0.0)" "(vlax-invoke doc 'GetVariable \"INSBASE\")")
+    (is-print "(nil 3.0 (1.0 2.0 3.0))"
+              "(list (vla-setvariable doc \"LTSCALE\" 3) (getvar \"LTSCALE\") (progn (vla-setvariable doc \"INSBASE\" (vlax-3d-point 1 2 3)) (getvar \"INSBASE\")))")
+    ;; what is refused: an error on AutoCAD, nothing on BricsCAD
+    (is-print '("ERR" "nil") "(vla-getvariable doc \"NOSUCHVAR\")")
+    (is-print '("ERR" "\"0\"") "(vla-setvariable doc \"CLAYER\" \"NOSUCH\") (getvar \"CLAYER\")")
+    (is-print '("ERR" "1.0") "(vla-setvariable doc \"LTSCALE\" \"4\") (getvar \"LTSCALE\")")))
+
+(test objects-are-found-by-handle-and-id
+  (%with-activex-checks (dialect)
+    (is-print "(T T \"AcDbLayerTableRecord\")"
+              "(setq li (vla-addline ms (vlax-3d-point 0 0 0) (vlax-3d-point 3 4 0))) (list (equal (vla-handletoobject doc (strcase (vla-get-handle li) t)) li) (equal (vla-objectidtoobject doc (vla-get-objectid li)) li) (vla-get-objectname (vla-handletoobject doc (cdr (assoc 5 (entget (tblobjname \"LAYER\" \"0\")))))))")
+    (is-print "ERR" "(vla-handletoobject doc \"FFFFFF\")")
+    (is-print "ERR" "(vla-handletoobject doc \"XYZ\")")
+    (is-print "(T T T T)"
+              "(setq li (vla-addline ms (vlax-3d-point 0 0 0) (vlax-3d-point 3 4 0))) (list (= (vla-get-ownerid li) (vla-get-objectid ms)) (equal (vla-get-document li) doc) (equal (vla-get-application li) (vlax-get-acad-object)) (= (vla-get-count (vla-get-modelspace (vla-get-database li))) (vla-get-count ms)))")
+    (is-print "(T nil T)"
+              "(mapcar '(lambda (n) (vlax-property-available-p (vla-get-database doc) n)) '(Layers Name Limits))")))
+
+(test the-zoom-methods-set-the-view
+  (flet ((source (&rest forms) (apply #'concatenate 'string +view+ (append forms '(" (view)")))))
+    (%with-activex-checks (dialect)
+      (is-print "((3.0 4.0 0.0) 20.0)" (source "(vla-zoomcenter acad (vlax-3d-point 3 4 0) 20.0)"))
+      (is-print "((3.0 4.0 0.0) 10.0)"
+                (source "(vla-zoomcenter acad (vlax-3d-point 3 4 0) 20.0) (vla-zoomscaled acad 2.0 acZoomScaledRelative)"))
+      ;; absolute: of the limits on AutoCAD, of the view on BricsCAD
+      (is-print '("((3.0 4.0 0.0) 50.0)" "((3.0 4.0 0.0) 10.0)")
+                (source "(setvar \"LIMMIN\" '(0 0)) (setvar \"LIMMAX\" '(100 100)) (vla-zoomcenter acad (vlax-3d-point 3 4 0) 20.0) (vla-zoomscaled acad 2.0 acZoomScaledAbsolute)"))
+      (is-print "((3.0 4.0 0.0) 20.0)"
+                (source "(vla-zoomcenter acad (vlax-3d-point 3 4 0) 20.0) (vla-zoomwindow acad (vlax-3d-point 0 0 0) (vlax-3d-point 1 1 0)) (vla-zoomprevious acad)"))
+      (is-print "((5.0 5.0 0.0) 10.0)"
+                (source "(vla-zoomwindow acad (vlax-3d-point 0 0 0) (vlax-3d-point 10 10 0))")))
+    (is (equal "((5.0 5.0 0.0) 10.2)"
+               (%activex-print :bricscad-v27
+                               (source "(vla-zoomall acad)"))))
+    ;; the paper viewport is not in the extents of the model
+    (is (equal "(T T)"
+               (%activex-print :bricscad-v27
+                               "(vla-addline ms (vlax-3d-point 0 0 0) (vlax-3d-point 3 4 0)) (setq a (getvar \"EXTMAX\")) (entget (tblobjname \"LAYER\" \"0\")) (list (equal a (getvar \"EXTMAX\")) (< (car a) 1e10))")))))
+
+(test the-document-has-its-active-objects
+  (%with-activex-checks (dialect)
+    (is-print "(\"ByLayer\" \"Continuous\")"
+              "(setq a (vla-get-name (vla-get-activelinetype doc))) (vla-put-activelinetype doc (vla-item (vla-get-linetypes doc) \"Continuous\")) (list a (getvar \"CELTYPE\"))")
+    (is-print "\"AXD\""
+              "(vla-put-activedimstyle doc (vla-add (vla-get-dimstyles doc) \"AXD\")) (getvar \"DIMSTYLE\")")
+    (is-print "(\"Model\" 1 0 :vlax-false \"Layout1\" 1 \"Model\")"
+              "(setq a (list (vla-get-name (vla-get-activelayout doc)) (vla-get-activespace doc))) (vla-put-activespace doc acPaperSpace) (setq a (append a (list (getvar \"TILEMODE\") (vla-get-mspace doc) (vla-get-name (vla-get-activelayout doc))))) (vla-put-activelayout doc (vla-item (vla-get-layouts doc) \"Model\")) (append a (list (getvar \"TILEMODE\") (getvar \"CTAB\")))")
+    (is-print '("ERR" ":vlax-true") "(vla-get-mspace doc)")
+    (is-print '("ERR" "1") "(vla-put-activespace doc 5) (getvar \"TILEMODE\")")
+    (is-print "((1.0 2.0) (30.0 40.0) (1.0 2.0 30.0 40.0))"
+              "(vlax-put doc 'Limits '(1.0 2.0 30.0 40.0)) (list (getvar \"LIMMIN\") (getvar \"LIMMAX\") (vlax-get doc 'Limits))")
+    (is-print "ERR" "(vlax-put doc 'Limits '(1.0 2.0 30.0))")
+    (is-print '("2.5" "0.0") "(vla-put-elevationmodelspace doc 2.5) (getvar \"ELEVATION\")")
+    (is-print "(:vlax-false 1)"
+              "(setvar \"OSMODE\" 0) (setq a (vla-get-objectsnapmode doc)) (vla-put-objectsnapmode doc :vlax-true) (list a (getvar \"OSMODE\"))")
+    (is-print "0" "(vlax-get (vla-getacadstate (vlax-get-acad-object)) 'IsQuiescent)")))
+
+(test purgeall-drops-what-nothing-uses
+  (%with-activex-checks (dialect)
+    (is-print "(nil nil T T T nil nil T)"
+              "(setq ls (vla-get-layers doc)) (foreach n '(\"PU1\" \"PU2\") (vla-add ls n)) (entmake '((0 . \"POINT\") (8 . \"PU2\") (10 0.0 0.0 0.0))) (vla-add tss \"PS1\") (vla-put-activedimstyle doc (vla-add (vla-get-dimstyles doc) \"PD1\")) (vla-add (vla-get-dimstyles doc) \"PD2\") (vla-add (vla-get-blocks doc) (vlax-3d-point 0 0 0) \"PB1\") (setq r (vla-purgeall doc)) (list r (tblsearch \"LAYER\" \"PU1\") (not (null (tblsearch \"LAYER\" \"PU2\"))) (not (null (tblsearch \"STYLE\" \"Standard\"))) (not (null (tblsearch \"DIMSTYLE\" \"PD1\"))) (tblsearch \"DIMSTYLE\" \"PD2\") (tblsearch \"BLOCK\" \"PB1\") (null (tblsearch \"STYLE\" \"PS1\")))")))
+
+(defun %after-sent-input (pieces &optional (setup ""))
+  "The value of BEFORE, X and the number of entities, printed, once the PIECES that
+SETUP's program sent to the command line have run."
+  (reset-autolisp-symbol-table)
+  (let ((context nil))
+    (run-autolisp-string
+     (format nil "(vl-load-com) (setq x nil) ~A (foreach s '(~{~S ~}) (vla-sendcommand (vla-get-activedocument (vlax-get-acad-object)) s)) (setq before x)"
+             setup pieces)
+     :setup-fn (lambda (c) (setf context c) (%install-cador-and-core c))
+     :dialect (%test-dialect :bricscad-v27))
+    (clautolisp.autolisp-runtime:run-command-line-input context)
+    (string-upcase
+     (clautolisp.autolisp-builtins-core:autolisp-value->string
+      (clautolisp.autolisp-runtime:autolisp-eval-progn
+       (clautolisp.autolisp-runtime:read-runtime-from-string
+        "(list before x (if (setq s (ssget \"_X\")) (sslength s) 0))")
+       context)
+      nil))))
+
+(test sendcommand-runs-when-the-code-has-ended
+  (is (equal "(NIL YES 0)" (%after-sent-input '("(setq x 'yes) "))))
+  ;; a command and its answers; two spaces end LINE
+  (is (equal "(NIL NIL 2)" (%after-sent-input '("_LINE 0,0 1,1 2,2  "))))
+  (is (equal "(NIL 1 2)" (%after-sent-input '("_LINE 0,0 1,1 2,2  (setq x 1) "))))
+  ;; in pieces, with an expression as an answer
+  (is (equal "(NIL NIL 1)" (%after-sent-input '("_CIRCLE 0,0 " "(* 2 3)" " "))))
+  ;; no Enter: still on the command line
+  (is (equal "(NIL NIL 0)" (%after-sent-input '("(setq x 1)"))))
+  ;; a LISP command, then another input
+  (is (equal "(NIL 3 0)" (%after-sent-input '("FOO (setq x (1+ x)) ")
+                                            "(defun c:foo () (setq x 2) (princ))")))
+  ;; an error ends its own input only
+  (is (equal "(NIL 2 0)" (%after-sent-input '("(car 1) (setq x 2) ")))))
+
+;;;; A session that is gone is not kept
+
+#+sbcl
+(test a-finished-session-is-not-retained
+  "What the runtime remembers about a document, a host or a drawing goes away with
+it. The stack is scanned conservatively: a few of the sessions may survive."
+  (let ((hosts '()))
+    (dotimes (i 12)
+      (reset-autolisp-symbol-table)
+      (run-autolisp-string
+       "(vl-load-com) (getvar \"TDINDWG\") (vla-get-name (vla-get-activelayer (vla-get-activedocument (vlax-get-acad-object))))"
+       :setup-fn (lambda (context)
+                   (push (sb-ext:make-weak-pointer (%install-cador-and-core context)) hosts))
+       :dialect (%test-dialect :bricscad-v27)))
+    (is (typep (sb-ext:weak-pointer-value (first hosts)) 'clautolisp.cador:cador))
+    (sb-ext:gc :full t)
+    (is (> 6 (count-if #'sb-ext:weak-pointer-value hosts)))))

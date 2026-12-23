@@ -284,6 +284,9 @@ the drawing for a live collection, the stored list for a static one."
       ((eq kind :linetypes)
        (mapcar (lambda (name) (com-object->vla (%linetype-object host name)))
                (%table-names-sorted host :ltype)))
+      ((eq kind :dimstyles)
+       (mapcar (lambda (name) (com-object->vla (%dimstyle-object host name)))
+               (%table-names-sorted host :dimstyle)))
       ((eq kind :views)
        (mapcar (lambda (name) (com-object->vla (%view-object host name)))
                (%table-names-sorted host :view)))
@@ -997,8 +1000,11 @@ collections support without a per-object handler. Returns (values
 RESULT T) when NAME was handled, (values NIL NIL) otherwise."
   (let ((kind (cador-com-object-collection-kind object)))
     (cond
+      ((%service-method object name) (%invoke-service-method host object name args))
       ((and (cador-com-object-collection-p object) (string-equal name "Item"))
        (values (%collection-item host object args "Item") t))
+      ((and (eq kind :dimstyles) (string-equal name "Add"))
+       (values (%dimstyles-add host args) t))
       ((and (eq kind :blocks) (string-equal name "Add"))
        (values (%blocks-add host args) t))
       ((and (eq kind :layers) (string-equal name "Add"))
@@ -1049,8 +1055,9 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
 (defun %collection-fallback-method-p (host object name)
   "Whether %COLLECTION-FALLBACK-METHOD would handle NAME on OBJECT."
   (let ((kind (cador-com-object-collection-kind object)))
-    (or (and (cador-com-object-collection-p object) (string-equal name "Item"))
-        (and (member kind '(:blocks :layers :textstyles)) (string-equal name "Add") t)
+    (or (and (%service-method object name) t)
+        (and (cador-com-object-collection-p object) (string-equal name "Item"))
+        (and (member kind '(:blocks :layers :textstyles :dimstyles)) (string-equal name "Add") t)
         (and (%textstyle-object-p object) (string-equal name "Delete") t)
         (and (eq kind :documents)
              (member name '("Add" "Open" "Close") :test #'string-equal) t)
@@ -1532,7 +1539,7 @@ and ActiveX read back the same value. Returns VALUE."
   (%com-string (gethash "Name" (cador-com-object-properties object))))
 
 (defparameter *com-boolean-properties*
-  '("Visible" "Saved" "ReadOnly" "IsLayout" "IsXRef" "IsDynamicBlock"
+  '("Visible" "Saved" "ReadOnly" "IsQuiescent" "MSpace" "ObjectSnapMode" "IsLayout" "IsXRef" "IsDynamicBlock"
     "Explodable" "HasAttributes" "LayerOn" "Freeze" "Lock" "Plottable"
     "Active" "ModelType" "Closed")
   "ActiveX properties of type Boolean (VARIANT_BOOL): read as :VLAX-TRUE /
@@ -1886,7 +1893,10 @@ ActiveTextStyle its text style (TEXTSTYLE)."
 ;;; then the Document's dynamic properties.
 
 (defun %object-com-property-get (host object name)
-  (multiple-value-bind (value0 handled0) (%application-com-property-get host object name)
+  (multiple-value-bind (value0 handled0)
+      (if (%service-property-p object name)
+          (%service-property-get host object name)
+          (%application-com-property-get host object name))
     (if handled0
         (values value0 handled0)
         (%object-com-property-get-1 host object name))))
@@ -1905,7 +1915,10 @@ ActiveTextStyle its text style (TEXTSTYLE)."
                       (t (%preferences-com-property-get host object name)))))))))
 
 (defun %object-com-property-put (host object name value)
-  (multiple-value-bind (result0 handled0) (%application-com-property-put host object name value)
+  (multiple-value-bind (result0 handled0)
+      (if (%service-property-p object name)
+          (%service-property-put host object name value)
+          (%application-com-property-put host object name value))
     (if handled0
         (values result0 handled0)
         (%object-com-property-put-1 host object name value))))
@@ -1925,7 +1938,8 @@ ActiveTextStyle its text style (TEXTSTYLE)."
                       (t (%preferences-com-property-put host object name value)))))))))
 
 (defun %object-com-property-known-p (host object name)
-  (or (%entity-com-property-known-p host object name)
+  (or (%service-property-p object name)
+      (%entity-com-property-known-p host object name)
       (and (%layer-object-p object)
            (member name '("Color" "TrueColor" "Linetype" "LayerOn" "Freeze" "Lock"
                           "Plottable")

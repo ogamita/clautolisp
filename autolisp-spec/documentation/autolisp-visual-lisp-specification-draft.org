@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.13
+#+VERSION: 0.14.14
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -81829,7 +81829,9 @@ BricsCAD Extension Function
 Posts a command to the BricsCAD execution queue, to run after the current call returns.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+~nil~ on AutoCAD 2022. BricsCAD V25 and V27 refused the documented call, "bad argument type
+... expected <STRING>" (measured 2026-12-23, ~probes/sunset/probe-activex-step2a.lsp~).
+~vla-sendcommand~ works on both, returns ~nil~, and its input also runs after the Lisp code.
 
 *** Side Effects
 Vendor-defined.

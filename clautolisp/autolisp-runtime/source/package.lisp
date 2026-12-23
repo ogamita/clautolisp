@@ -86,6 +86,9 @@
    #:forget-runtime-session-document-for-host-key
    #:runtime-session-pending-document-key
    #:apply-pending-document-switch
+   #:queue-command-line-input
+   #:run-command-line-input
+   #:make-weak-key-eq-hash-table
    #:*document-namespace-created-hook*
    #:*autolisp-value-printer*
    #:*autocad-legacy-engine-reader*
@@ -293,6 +296,7 @@
    #:*vlax-collection-items-hook*
    #:*com-point-wrap-hook*
    #:*com-point-unwrap-hook*
+   #:*com-variant-wrap-hook*
    #:*com-objects-wrap-hook*
    #:without-builtin-layer-hooks
    #:set-autolisp-errno

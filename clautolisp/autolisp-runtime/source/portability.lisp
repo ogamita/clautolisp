@@ -1474,11 +1474,11 @@ windows-1252, write \\U+012C in a string: BricsCAD reads it as the character."
  "BricsCAD dies of (reverse '(1 . 2)), V25 and V26, and of a COMMAND whose tokens go on
 after a nil, V27; AutoCAD 2022 dies of a COMMAND-S whose command refuses its input: a word
 for a point of LINE, a layer that does not exist for LAYER Set, a negative radius for
-CIRCLE. Under the dialects of the product that dies, as under strict, the line is printed
-and an error is signalled; with --portability-warning-mode warn the program goes on. The
-other dialects print the line and go on. Under the BricsCAD dialects a LOAD that ends in a
-read error prints the line too, and signals its own error: BricsCAD V26 (macOS) then
-crashes when a document is opened later."
+CIRCLE; and of an ObjectIdToObject given an id that no object has. Under the dialects of the
+product that dies, as under strict, the line is printed and an error is signalled; with
+--portability-warning-mode warn the program goes on. The other dialects print the line and go
+on. Under the BricsCAD dialects a LOAD that ends in a read error prints the line too, and
+signals its own error: BricsCAD V26 (macOS) then crashes when a document is opened later."
  :rationale
  "The user loses the session and the drawing; no handler of the program runs."
  :references

@@ -217,6 +217,9 @@ clautolisp-secureload-trust-model spec.")
   ;; the running form finishes in the document it started in
   ;; (deferred-document-lifecycle-command-semantics, option A).
   (pending-document-key nil)
+  ;; Text SendCommand typed on the command line, not run yet: it runs at the next
+  ;; top level (RUN-COMMAND-LINE-INPUT).
+  (command-line-input "" :type string)
   ;; The symbols bound in the startup document before any user code ran --
   ;; builtins, T / PI / PAUSE, :VLAX-TRUE, the CLI-transmitted variables:
   ;; what every document's namespace starts with (each AutoCAD drawing has

@@ -2365,6 +2365,11 @@ inside a VARIANT / SAFEARRAY point value, or NIL when VALUE is neither.
 The write-side companion of *COM-POINT-WRAP-HOOK*: lets a host accept
 vlax-3d-point results for point-valued property writes.")
 
+(defparameter *com-variant-wrap-hook* nil
+  "When non-nil, a function (TYPE VALUE) returning VALUE as an ActiveX VARIANT of TYPE
+(:SHORT, :DOUBLE, :STRING): what a COM method that returns a VARIANT gives. Set by the
+builtins layer, like *COM-POINT-WRAP-HOOK*; when nil the value passes as is.")
+
 (defparameter *com-objects-wrap-hook* nil
   "When non-nil, a function (VALUES-LIST) returning the ActiveX
 VARIANT-wrapped SAFEARRAY of the given values (VLA-objects, typically)
@@ -2388,6 +2393,7 @@ This is the one list of those hooks: a new one gets added here too."
          (*resolve-unbound-variable-hook* nil)
          (*vlax-collection-items-hook* nil)
          (*com-point-wrap-hook* nil)
+         (*com-variant-wrap-hook* nil)
          (*com-point-unwrap-hook* nil)
          (*com-objects-wrap-hook* nil))
      ,@body))
@@ -5186,6 +5192,125 @@ on a CAD's command line they end the command, not the application."
                 (mapcar #'make-autolisp-string tokens) context)
                nil)
              context))))))))
+
+;;; The command line input SendCommand queues. The text is read as if typed: a space, a
+;;; tab or a newline ends a token, two in a row are an empty answer (Enter), and an
+;;; AutoLISP expression at the start of a line is evaluated. A last token nothing ends
+;;; stays queued, like characters typed without Enter.
+
+(defun queue-command-line-input (text &optional (context (current-evaluation-context)))
+  "Type TEXT on the command line: it runs when the running code has ended
+(RUN-COMMAND-LINE-INPUT). Returns TEXT."
+  (let ((session (and context (evaluation-context-session context))))
+    (when session
+      (setf (clautolisp.autolisp-runtime.internal::runtime-session-command-line-input session)
+            (concatenate 'string
+                         (clautolisp.autolisp-runtime.internal::runtime-session-command-line-input
+                          session)
+                         ;; ^C and Escape cancel what runs: nothing does here
+                         (remove-if (lambda (c) (member (char-code c) '(3 27))) text))))
+    text))
+
+(defun %input-separator-p (char)
+  (member char '(#\Space #\Tab #\Newline #\Return)))
+
+(defun %expression-end (text start)
+  "The index after the AutoLISP expression at START of TEXT, or NIL when it is not
+complete."
+  (let ((depth 0) (string-p nil))
+    (loop for i from start below (length text)
+          for c = (char text i)
+          do (cond (string-p (case c (#\\ (incf i)) (#\" (setf string-p nil))))
+                   ((char= c #\") (setf string-p t))
+                   ((char= c #\() (incf depth))
+                   ((char= c #\)) (decf depth)
+                    (when (zerop depth) (return (1+ i))))))))
+
+(defun %next-command-line-input (text lisp-command-p)
+  "The next thing to run in TEXT: (values KIND WHAT REST), KIND :EXPRESSION with its text,
+:TOKENS with a command and its answers -- strings, or (:EXPRESSION . TEXT) --, or NIL when
+nothing is complete. LISP-COMMAND-P tells of a name that it is a C: function, which takes
+no answers."
+  (let ((start (position-if-not #'%input-separator-p text))
+        (length (length text)))
+    (cond
+      ((null start) (values nil nil ""))
+      ((char= #\( (char text start))
+       (let ((end (%expression-end text start)))
+         (if (and end (< end length))
+             (values :expression (subseq text start end) (subseq text (1+ end)))
+             (values nil nil (subseq text start)))))
+      (t
+       (let ((tokens '()) (position start))
+         (loop
+           (when (= position length)
+             (return (values :tokens (nreverse tokens) "")))
+           (let* ((expression-p (char= #\( (char text position)))
+                  (end (if expression-p
+                           (let ((end (%expression-end text position)))
+                             (and end (< end length) end))
+                           (position-if #'%input-separator-p text :start position))))
+             ;; an answer nothing ends: wait for the rest
+             (when (null end) (return (values nil nil (subseq text start))))
+             ;; after an empty answer or a line's end, an expression is a new input
+             (when (and expression-p tokens
+                        (or (equal "" (first tokens))
+                            (member (char text (1- position)) '(#\Newline #\Return))))
+               (return (values :tokens (nreverse tokens) (subseq text position))))
+             (let ((token (subseq text position end)))
+               (push (if expression-p (cons :expression token) token) tokens)
+               (setf position (1+ end))
+               (when (and (null (rest tokens)) (funcall lisp-command-p token))
+                 (return (values :tokens (nreverse tokens) (subseq text position))))))))))))
+
+(defun %script-expression-value (text context)
+  "The value of the AutoLISP expression TEXT typed on the command line."
+  (autolisp-eval-progn
+   (read-runtime-from-string
+    text :options (derive-reader-options-for-dialect (current-evaluation-dialect context)
+                                                     :source-name "<command-line>"))
+   context))
+
+(defun %run-command-line-tokens (tokens context)
+  (handler-case
+      (%call-at-script-top-level
+       (lambda ()
+         (dispatch-autolisp-command
+          (mapcar (lambda (token)
+                    (if (consp token)
+                        (%script-expression-value (cdr token) context)
+                        (make-autolisp-string token)))
+                  tokens)
+          context)
+         nil)
+       context)
+    (autolisp-runtime-error (condition)
+      (format *standard-output* "~&; error: ~A~%" (autolisp-runtime-error-message condition))
+      nil)))
+
+(defun run-command-line-input (&optional (context (current-evaluation-context)))
+  "At the top level: run the input SendCommand queued, and what that queues in turn.
+Each command or expression has the error handling of a script line. Returns NIL."
+  (let ((session (and context (evaluation-context-session context))))
+    (when session
+      (symbol-macrolet
+          ((input (clautolisp.autolisp-runtime.internal::runtime-session-command-line-input
+                   session)))
+        (flet ((lisp-command-p (name)
+                 (let ((symbol (find-autolisp-symbol
+                                (concatenate 'string "C:"
+                                             (string-upcase (string-left-trim "_." name))))))
+                   (and symbol (nth-value 1 (lookup-function symbol context))))))
+          (loop
+            (multiple-value-bind (kind what rest)
+                (%next-command-line-input input #'lisp-command-p)
+              (setf input rest)
+              (unless kind (return))
+              (apply-pending-document-switch context)
+              (cond ((eq kind :expression) (run-autolisp-script-line what context))
+                    ((null (rest what)) (run-autolisp-script-line (first what) context))
+                    (t (%run-command-line-tokens what context))))))))
+    nil))
 
 (defun eval-progn-form (arguments context)
   (autolisp-eval-progn arguments context))

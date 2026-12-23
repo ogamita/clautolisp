@@ -55,12 +55,10 @@ type-library ProgIDs. Idempotent."
   ;; AutoCAD.Application — top-level application object.
   (register-com-progid
    "AutoCAD.Application"
-   :properties (list "Name"            "Mock AutoCAD"
-                     "Visible"         t
-                     "Caption"         "Mock AutoCAD"
-                     "Version"         "Mock 0.1"
-                     "Path"            ""
-                     "FullName"        "Mock AutoCAD"
+   ;; Name, Caption and Version are live (document-services.lisp).
+   :properties (list "Visible"         t
+                     "Path"            (clautolisp.autolisp-runtime:make-autolisp-string "")
+                     "FullName"        (clautolisp.autolisp-runtime:make-autolisp-string "")
                      "ActiveDocument"  nil
                      "Documents"       nil
                      "Preferences"     nil)

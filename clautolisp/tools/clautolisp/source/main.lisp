@@ -1225,6 +1225,8 @@ Calls EXIT (a closure returning from the REPL loop) on AUTOLISP-TERMINATION."
           (unless (eq result :aborted)
             (format t "~A~%" (autolisp-value->string result nil))
             (%repl-rotate-history result context)))
+        ;; What SendCommand typed during the turn.
+        (clautolisp.autolisp-runtime:run-command-line-input context)
         ;; A turn that called (clal-nav-function 'NAME) etc. queued a
         ;; navigation request but never stopped; open the navigator now,
         ;; without faking a break (bug-aldo-nav-entry-and-breakpoint-flow).
@@ -2288,7 +2290,11 @@ machinery, not user intent)."
                             ;; boundaries (--front-end-action-boundaries).
                             (clautolisp.autolisp-cli:call-at-action-boundaries
                              boundaries (incf index) (car action) context
-                             (lambda () (eval-action-in-context context action dialect)))
+                             (lambda ()
+                               (multiple-value-prog1
+                                   (eval-action-in-context context action dialect)
+                                 ;; what SendCommand typed meanwhile
+                                 (clautolisp.autolisp-runtime:run-command-line-input context))))
                             (maybe-summarise-action (car action) (cdr action) start))))
                    (let ((batch (remove :interactive actions :key #'car)))
                      (if continue-p

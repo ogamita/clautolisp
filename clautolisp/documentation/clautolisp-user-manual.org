@@ -1558,6 +1558,28 @@ provides that surface through the host backend:
   first. Under an AutoCAD dialect the number must be that of the release; under a BricsCAD
   one any number, or none, does.
 - ~vlax-put-property~, ~vlax-put~ and ~vla-put-...~ return ~nil~.
+- *Services of the document.* ~vla-getvariable~ returns a VARIANT and ~vla-setvariable~ ~nil~.
+  What they refuse, such as an unknown variable or a layer that is not there, is an error on
+  AutoCAD; on BricsCAD ~vla-getvariable~ returns ~nil~ and ~vla-setvariable~ changes nothing.
+  ~vla-handletoobject~ and ~vla-objectidtoobject~ find entities, layers, linetypes, styles,
+  views and blocks; an ~ObjectID~ is the number its handle is, and valid in its drawing
+  only. AutoCAD 2022 crashes when ~vla-objectidtoobject~ gets an id it does not know:
+  clautolisp reports ~[vendor-crash]~. ~vla-purgeall~ drops the blocks, layers, linetypes, text
+  and dimension styles nothing uses, nested ones too.
+- ~vla-put-activespace~ and ~vla-put-activelayout~ switch between ~Model~ and ~Layout1~, and set
+  ~TILEMODE~ and ~CTAB~. ~vla-get-mspace~ is an error in model space on AutoCAD.
+- *~vla-sendcommand~* (and ~vla-postcommand~) types its text on the command line. It runs when
+  the running code has ended: after the file, the ~-x~ expression or the line of the REPL. A
+  space or a newline ends an answer, two in a row are an empty one, and an AutoLISP
+  expression can be an input or an answer. Text without a final space or newline waits for
+  more, as on the CADs. Errors are printed and the next input runs. In the windows of cadtui
+  and of the GUI nothing runs it yet.
+- *Zoom.* ~vla-zoomwindow~, ~vla-zoomcenter~, ~vla-zoomscaled~, ~vla-zoomextents~, ~vla-zoomall~
+  and ~vla-zoomprevious~ set ~VIEWCTR~ and ~VIEWSIZE~ and draw nothing. clautolisp supposes a
+  window 4 wide for 3 high. ~vla-zoomall~ and an absolute ~vla-zoomscaled~ use the limits on
+  AutoCAD, not on BricsCAD.
+- The window properties (~HWND~, ~Width~, ~WindowState~...) are not there: asking for one is an
+  error.
 - ~(vlax-import-type-library :tlb-filename "acax24enu.tlb" :methods-prefix "axm-"
   :properties-prefix "axp-" :constants-prefix "axc-")~ makes ~axm-addline~, ~axp-get-color~ and
   ~axc-acRed~ work. The file must be there, but is not read: clautolisp knows the libraries
