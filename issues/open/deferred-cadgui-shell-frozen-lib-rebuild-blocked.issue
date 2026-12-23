@@ -21,13 +21,21 @@ from current source. Both build paths fail:
   (the warm-cache make-build planner overflow the COLD path exists to avoid --
   see the header of =build-cadgui-lib.sh= / =build-cadgui-lib.lisp=).
 
-So neither the frozen monolithic library (=clautolisp--cadgui--all-systems.a=)
-nor the runtime-ASDF-load shell can be produced here. The prebuilt
-=cadgui-shell= on disk still runs, but it is the Dec-18 pair (its frozen lib
-predates current Lisp): relinking current =cadgui-shell.cpp= against that stale
-=.a= gives, at runtime,
+So neither the frozen monolithic library (=clautolisp--cadgui--all-systems.a=,
+the intact 2026-12-14 build) nor the runtime-ASDF-load shell can be produced
+here. Relinking current =cadgui-shell.cpp= against that stale =.a= gives, at
+runtime,
 =Cannot find the external symbol CADGUI-DOC-SET-PICK-TOLERANCE in #<"CLAUTOLISP.CADGUI" package>=
--- the C++ calls a Lisp export added after the lib was frozen.
+-- the C++ calls a Lisp export the frozen lib predates.
+
+NOTE (2026-12-24): the working prebuilt =cadgui-shell= binary that passed the
+2.5.251 harness was OVERWRITTEN during this investigation (a relink of current
+source against the stale =.a=), so it no longer runs either. Restoring a runnable
+binary here needs a =.cpp= checked out at a commit whose symbol set matches the
+=.a= (pre-2.5.156, before the pickbox exports) relinked against it, or -- better
+-- fixing the rebuild. Until then the offscreen self-tests and the live harness
+cannot run on THIS machine at all; validate cadgui shell changes on a host with a
+working rebuild path.
 
 * Cause (established)
 
