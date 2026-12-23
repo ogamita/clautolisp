@@ -151,6 +151,8 @@ value read back."
         (is (search "[setvar-readback-differs]" text))
         (is (search "reads back 0" text))
         (is (search "16-bit" text)))
+      ;; once per caller, function and tag
+      (clautolisp.autolisp-runtime:forget-dialect-warnings)
       (multiple-value-bind (outcome text) (%sv-warning mock "USERI1" 1.0d10)
         (is (equal '(1.0d10 0 0) outcome))
         (is (search "[setvar-readback-differs]" text)))

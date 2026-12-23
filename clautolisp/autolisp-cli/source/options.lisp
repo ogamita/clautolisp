@@ -22,7 +22,8 @@
   (cad              nil)              ; A   --cad DENOTATION (alfe backend selection)
   (attach-pid       nil)              ; A   --attach-pid PID: attach to that running CAD
   ;; Dialect + host
-  (dialect          :strict)          ; AC  :strict / :autocad-2026 / :bricscad-v26 / :clautolisp
+  (dialect          :clautolisp)      ; AC  :strict / :autocad-2026 / :bricscad-v26 / :clautolisp
+  (portability-warning-mode nil)      ; AC  --portability-warning-mode: :warn / :error, NIL = the dialect's default
   (host             :cador)           ; AC  :cador / :cadtui / :nihil (default :cador)
   ;; Encoding
   (load-encoding    nil)              ; AC  = the `source' situation (-Esource); mirrored for downstream
@@ -376,6 +377,17 @@ names/aliases, yielding the list of name strings."
                       :message
                       (format nil "~A got no interactor names in ~S" option value)))
              (nreverse names)))))
+
+(defun parse-portability-warning-mode (value option)
+  "The --portability-warning-mode: warn (a construct that is not portable to the
+dialect is reported, and the program goes on) or error (it is reported, then
+signals)."
+  (cond ((string-equal value "warn")  :warn)
+        ((string-equal value "error") :error)
+        (t (error 'cli-usage-error
+                  :option option
+                  :message (format nil "Unknown ~A ~S (expected warn or error)"
+                                   option value)))))
 
 (defun parse-dcl-mode (value option)
   "The --dcl DCL-renderer selection: tui (force the line / command-line form —

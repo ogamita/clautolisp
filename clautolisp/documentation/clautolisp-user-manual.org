@@ -908,7 +908,9 @@ parser.
 ** Dialect selection
 The dialect descriptor controls reader strictness, host-specific
 permissive parsing, and the runtime knobs documented in
-~autolisp-spec~. The default is the conservative ~strict~ profile.
+~autolisp-spec~. The default is ~clautolisp~: both vendors' common
+language and clautolisp's own extensions, with a warning for what the
+vendors do not share. (Until 2.6.80 the default was ~strict~.)
 
 - ~--dialect NAME~       :: Select the named dialect. NAME is one of
                             ~strict~, ~autocad-2026~, ~bricscad-v26~,
@@ -928,9 +930,20 @@ permissive parsing, and the runtime knobs documented in
 The ~clautolisp~ dialect includes `clautolisp extensions`
 (eg. variadic functions).
 
-Whatever the dialect selected, all the operators are available. Only
-those that are not specifically inside the set defined by the dialect
-produce warnings when compiled and when used.
+Under every dialect but ~strict~, all the operators are available; those
+that are not inside the set defined by the dialect produce warnings when
+used. Under ~strict~ the operators only one vendor provides are absent:
+~(type vle-nth0)~ is ~nil~, and calling one is an undefined-function error,
+so that a program testing for an operator takes its portable branch.
+~--portability-warning-mode~ (below) changes that.
+
+- ~--portability-warning-mode warn|error~ :: What becomes of a construct
+  that is not portable to the dialect: ~warn~ prints a line and goes on,
+  ~error~ prints the line and signals an AutoLISP error. The default is
+  ~error~ under ~strict~ and ~warn~ under every other dialect. Also
+  ~$AUTOLISP_PORTABILITY_WARNING_MODE~ and
+  ~$CLAUTOLISP_PORTABILITY_WARNING_MODE~. See /Dialect-portability
+  diagnostics/.
 
 For the operators only one vendor provides, that warning is
 =[vendor-operator]=. BricsCAD's =vle-*= family and its other extensions
@@ -942,26 +955,27 @@ in the CAD interface. Initial MAXSORT values are 1000 for AutoCAD,
 clautolisp and lax, and 200 for BricsCAD. Set it to match the size of GUI
 listings when needed; an explicit user value survives dialect switches.
 
-The first call of such an operator prints one notice for the session,
+The first call of such an operator by a function prints one notice,
 interpreted or compiled:
 
 #+begin_example
-[vendor-operator] VLE-NTH0 is a BricsCAD-only operator, not portable to strict
+[vendor-operator] in SORT-LAYERS: VLE-NTH0 is a BricsCAD-only operator, not portable to clautolisp
 #+end_example
 
 - It is silent under that vendor's own dialects (any =bricscad-…= or
   =autocad-…= spelling) and under =lax=.
-- It warns under the other vendor's dialects, and under =strict= and
-  =clautolisp=: =clautolisp= is the portable subset plus clautolisp's
-  /own/ extensions, not the vendors'.
-- =(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil)= silences it. Any other value,
-  or leaving the variable unset, keeps it on.
-- A dialect whose portability-warning mode is =error= makes it an error.
+- It warns under the other vendor's dialects, and under =clautolisp=:
+  =clautolisp= is the portable subset plus clautolisp's /own/ extensions,
+  not the vendors'. Under =strict= the line precedes the
+  undefined-function error.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= silences it: see
+  [[*The ~*AUTOLISP-WARN-OUT-OF-DIALECT*~ variable][the variable]].
+- =--portability-warning-mode error= makes it an error.
 
 =error= is a BricsCAD operator (undocumented, present in V26) that
 clautolisp provides as its own too, and AutoCAD has none. It reads
-=ERROR is a BricsCAD-only operator=, warns under =strict= and the AutoCAD
-dialects, and is silent under =bricscad=, =clautolisp= and =lax=. Code
+=ERROR is a BricsCAD-only operator=, warns under the AutoCAD dialects, is
+absent under =strict=, and is silent under =bricscad=, =clautolisp= and =lax=. Code
 that must also run on AutoCAD raises an error with an operation that
 fails on every host instead.
 
@@ -1037,15 +1051,14 @@ operator under its ~*** clautolisp~ note.
   (~0.333333333333333~, ~1000000.0~, ~1e-05~); ~clautolisp~, ~strict~ and
   ~lax~ in clautolisp's own spelling (~0.3333333333333333~, ~1.0e-5~). The
   first time a printed real is one the two products spell differently, a
-  ~[real-format]~ notice says so (once per session; not under ~lax~;
-  ~(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil)~ silences it). ~rtos~ and
+  ~[real-format]~ notice says so (once per calling function; not under
+  ~lax~). ~rtos~ and
   ~command~ keep the full value.
 - *An explicit ~nil~ file.* ~(princ x nil)~, ~(print x nil)~ and ~(prin1 x
   nil)~ print to the console, as both vendors document -- except under the
   ~autocad-*~ dialects, where they are a bad-argument error, as AutoCAD 2022
-  makes them (measured, 2.3.88). A ~[printer-nil-file]~ notice says so once
-  per run under ~autocad-*~ and ~strict~; ~bricscad*~, ~clautolisp~ and
-  ~lax~ are silent. Leave the argument out to print to the console
+  makes them (measured, 2.3.88). A ~[printer-nil-file]~ notice says so under
+  every dialect but ~lax~, and ~strict~ signals. Leave the argument out to print to the console
   portably: ~(if f (princ x f) (princ x))~.
 - ~(layoutlist)~ -- the paper layouts, never ~"Model"~: sorted by name under
   the ~autocad-*~ dialects, as AutoCAD 2022 returns them, in tab order
@@ -1066,9 +1079,10 @@ operator under its ~*** clautolisp~ note.
   8364))~ is 128. A macOS dialect (~bricscad-macos-v26~), ~LISPSYS~ 1 / 2
   and ~clautolisp~ use Unicode code points. Measured on the vendors.
 - ~open~'s third (encoding) argument and its ~",ccs=ENC"~ mode suffix are
-  always honoured, under every dialect (lenient, pjb 2026-10-06); where the
+  honoured under every dialect but ~strict~ (lenient, pjb 2026-10-06), where
+  they are an error, the file not opened; where the
   dialect's vendor would not do the same, ~open~ prints an out-of-dialect
-  warning (~[enc-foreign-dialect]~, or ~[enc-extension-used]~ under
+  line (~[enc-foreign-dialect]~, or ~[enc-extension-used]~ under
   ~strict~) saying what the vendor does, as measured by
   ~probe-open-encoding~ (AutoCAD 2022 at ~LISPSYS~ 0, BricsCAD V25 Windows,
   BricsCAD V26 macOS):
@@ -1079,14 +1093,13 @@ operator under its ~*** clautolisp~ note.
   | ~autocad-*~ (2021+) at ~LISPSYS~ 1 / 2 | silent (documented)       | warn: not documented      | warn: suffix ignored     |
   | ~bricscad~ / ~-v25~ / ~-v26~ (Windows) | warn: accepted, no effect | warn: bad argument type   | silent (honoured)        |
   | ~bricscad-mac~ / ~-linux~              | warn: accepted, no effect | warn: bad argument type   | warn: suffix ignored     |
-  | ~strict~                               | warn: not portable        | warn: not portable        | warn: not portable       |
+  | ~strict~                               | error: not portable       | error: not portable       | error: not portable      |
   | ~clautolisp~, ~lax~                    | silent                    | silent                    | silent                   |
 
   Under the Windows BricsCAD dialects only ~,ccs=UTF-8~ and ~,ccs=UTF-16LE~
   (measured) are silent; another ~ccs~ name warns as unmeasured. The
-  warning is printed at each call (the ~clal-lint-encoding-extensions~
-  lint reports the same); ~(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil)~
-  silences it. The file clautolisp writes is the same under every dialect,
+  warning is printed once per calling function; the
+  ~clal-lint-encoding-extensions~ lint reports each place. The file clautolisp writes is the same under every dialect,
   except that the AutoCAD dialects do what AutoCAD 2022 was measured to do
   (E1, 2026-10-06; clautolisp 2.2.222): ~(open f "w" "utf8-bom")~ writes a
   byte-order mark, ~(open f "r" "utf8")~ returns a BOM as the character
@@ -3197,6 +3210,9 @@ the alfe-side counterpart.
                                    inspector's form reads, which
                                    consult the variable at each
                                    read.
+- ~*AUTOLISP-WARN-OUT-OF-DIALECT*~ :: Not bound at launch; set it to ~nil~
+                                   to silence the dialect warnings. See
+                                   [[*The ~*AUTOLISP-WARN-OUT-OF-DIALECT*~ variable][below]].
 - ~*AUTOLISP-HOST*~             :: The selected host as a symbol:
                                    ~CADOR~ (the default), ~CADTUI~ or
                                    ~NIHIL~. A deprecated spelling names
@@ -3292,6 +3308,33 @@ This works however the outermost file was named: ~-l main.lsp~ from
 its own directory binds the absolute path too. Only the innermost load
 is visible:
 there is no access yet to the stack of the loads in progress.
+
+** The ~*AUTOLISP-WARN-OUT-OF-DIALECT*~ variable
+Whether the dialect warnings are printed
+([[*Dialect-portability diagnostics (~lambda-list-extension~, ~ext-bricscad-undocumented~)][Dialect-portability diagnostics]]). It is an ordinary AutoLISP variable,
+read each time a warning is due.
+
+- Values :: ~nil~, explicitly assigned, silences the warnings. Any other
+  value, or leaving the variable unset, prints them.
+- Default :: unset, hence on.
+- Scope :: every warning about a divergence between the products or a
+  construct outside the dialect, ~[enc-foreign-dialect]~ and
+  ~[enc-extension-used]~ included. Not the other ~[enc-*]~ codes, a bad
+  value or a machine setting (~clal-suppress-enc-diagnostic~ has them), nor
+  ~[sec-*]~: a program must not hide that it loads untrusted files. The
+  notes that explain an error (~setf~, ~let*~, an operator absent under
+  ~--strict~) are not warnings and stay.
+- Relation to the mode :: it silences warnings, never errors. Under
+  ~--strict~, or ~--portability-warning-mode error~, a non-portable
+  construct still prints its line and signals.
+
+It can be bound for the duration of a function, to silence what that
+function does knowingly:
+
+#+begin_src lisp
+(defun first-of (l / *AUTOLISP-WARN-OUT-OF-DIALECT*)   ; bound to nil here
+  (if vle-nth0 (vle-nth0 l) (car l)))
+#+end_src
 
 * Banner
 In REPL mode (and only in REPL mode) ~clautolisp~ prints a one-line
@@ -3632,22 +3675,30 @@ The exact set of error codes lives in the runtime; see
 ** Dialect-portability diagnostics (~lambda-list-extension~, ~ext-bricscad-undocumented~)
 Separate from the encoding diagnostics below, and following the same
 advisory principle: a construct that is not portable across CAD
-vendors still *runs*, but says so on standard error when the active
-dialect targets a host that lacks it.
+vendors still *runs*, but says so on standard error. Under ~--strict~ it
+is an *error* instead, after the same line.
 
 *How to see them.* Nothing to enable — they print to *standard error*
-during a normal ~clautolisp~ or ~alfe~ run, and no quiet/verbosity
-knob suppresses them. If you have never seen one, that is the
-expected outcome of running under ~--dialect clautolisp~ or ~--lax~,
-which are deliberately quiet; run the same file under ~--strict~ (the
-default) or ~--autocad~ to surface them. Each site reports at most
-once per run, so a loop around a non-portable form warns once, and a
-form that is never reached never warns at all.
+during a normal ~clautolisp~ or ~alfe~ run. What each dialect reports:
+
+| Dialect                  | Another vendor's operator     | What the two products do differently  | clautolisp's own extensions |
+|--------------------------+-------------------------------+---------------------------------------+-----------------------------|
+| ~clautolisp~ (default)   | warning                       | warning                               | silent                      |
+| ~autocad-*~, ~bricscad*~ | warning; its own: silent      | warning; it does as its product does  | warning                     |
+| ~strict~                 | absent: undefined function    | error                                 | error                       |
+| ~lax~                    | silent                        | silent                                | silent                      |
+
+An error is signalled every time, before the operation does anything. A
+warning is printed once per session for each *calling function* (the
+innermost ~defun~ running; outside any, the file being loaded or the
+REPL), function reported on and tag: a loop around a non-portable form
+warns once, two functions with the same problem warn twice, and a form
+that is never reached never warns at all.
 
 *What a diagnostic looks like.* Every one is a single line carrying a
 bracketed *tag*, the place, and what is wrong:
 
-: [lambda-list-extension] drawing.lsp:12 in COMPUTE-AREA: DEFUN `&REST': rest parameter not portable to strict
+: [lambda-list-extension] drawing.lsp:12 in COMPUTE-AREA: DEFUN `&REST': rest parameter not portable to autocad-2026
 
 The *tag* is the stable identifier: it is what to grep for, and what to
 look up. The location is ~FILE:LINE in FUNCTION~ with whichever parts
@@ -3669,17 +3720,27 @@ The tags fall into five families:
 |--------------------+---------------------------------------------------------------|
 | portability        | a construct one engine has and another does not               |
 | extension notice   | a clautolisp extension used outside ~--dialect clautolisp~     |
-| vendor divergence  | clautolisp follows the spec where a vendor does not           |
+| vendor divergence  | AutoCAD and BricsCAD do not do the same                       |
 | encoding           | the ~enc-*~ codes — encoding controls and codepages            |
 | trust              | the ~sec-*~ codes — SECURELOAD's warn-and-proceed path         |
 
-*Turning them into errors.* The dialect descriptor carries
-~:portability-warning-mode~, default ~:warn~. Set it to ~:error~ and
-the first non-portable construct actually reached aborts the run with
-a ~:non-portable-construct~ error instead of printing. This is
-non-conforming by design — it changes whether a program runs — so it
-is never a dialect default; it exists for a portability audit, in the
-same spirit as ~:unbound-variable-mode :strict-error~.
+*Turning them into errors, or back.* ~--portability-warning-mode error~
+makes the first non-portable construct actually reached signal a
+~:non-portable-construct~ error, under any dialect: for a portability
+audit of a vendor's program, say. It is what ~--strict~ does by default;
+~--strict --portability-warning-mode warn~ makes it print its warnings and
+go on instead, with the vendors' operators present, as ~--strict~ did until
+2.6.80. The error is an ordinary AutoLISP error: ~vl-catch-all-apply~
+catches it, ~*error*~ gets it.
+
+Some lines are never errors, because they report a *result* and not the
+form of the program: ~[real-format]~, ~[path-dotdot]~ and the other
+~[path-*]~, ~[encoding-replacement]~, ~[encoding-replacement-in]~,
+~[sec-*]~, ~[intersectwith-order]~, ~[intersectwith-empty]~, and the
+~[enc-*]~ codes but ~[enc-extension-used]~. The annex says it for each tag.
+
+To silence the warnings, use
+[[*The ~*AUTOLISP-WARN-OUT-OF-DIALECT*~ variable][~*AUTOLISP-WARN-OUT-OF-DIALECT*~]]; it never cancels an error.
 
 *Constructs clautolisp declines to implement.* A few BricsCAD
 constructs are deliberately absent rather than merely unimplemented,

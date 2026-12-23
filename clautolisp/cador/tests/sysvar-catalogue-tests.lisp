@@ -226,8 +226,7 @@ fresh session. Returns (RESULT ERRNO-AFTER WARNING-TEXT)."
   (clautolisp.autolisp-runtime:reset-default-evaluation-context)
   (let* ((mock (make-cador))
          (session (clautolisp.autolisp-runtime:evaluation-context-session
-                   (clautolisp.autolisp-runtime:current-evaluation-context)))
-         (clautolisp.autolisp-runtime::*errno-setvar-warned* nil))
+                   (clautolisp.autolisp-runtime:current-evaluation-context))))
     (unwind-protect
          (progn
            (clautolisp.autolisp-runtime:set-runtime-session-dialect
@@ -235,28 +234,36 @@ fresh session. Returns (RESULT ERRNO-AFTER WARNING-TEXT)."
            (clautolisp.autolisp-runtime:set-autolisp-errno 7)
            (let* (result
                   (warning (with-output-to-string (*error-output*)
-                             (setf result (host-setvar mock "ERRNO" value)))))
+                             (setf result
+                                   (handler-case (host-setvar mock "ERRNO" value)
+                                     (clautolisp.autolisp-runtime:autolisp-runtime-error (c)
+                                       (clautolisp.autolisp-runtime:autolisp-runtime-error-code c)))))))
              (list result (clautolisp.autolisp-runtime:autolisp-errno) warning)))
       (clautolisp.autolisp-runtime:set-runtime-session-dialect
-       session (clautolisp.autolisp-reader:autolisp-dialect-strict)))))
+       session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp)))))
 
 (test host-setvar-on-errno-writes-the-session-errno
   ;; ERRNO is documented read-only on both vendors, yet AutoCAD 2022,
   ;; BricsCAD V25 and V26 all ACCEPT (setvar "ERRNO" 0) -- the
   ;; error-processing catalogue resets it that way before each of its ~505
-  ;; cases (errno-setvar-accepted-by-vendors). So every dialect writes the
-  ;; session errno and returns the value; getvar reads it back.
-  (dolist (dialect '(:autocad :autocad-2022 :bricscad :bricscad-v25 :strict
+  ;; cases (errno-setvar-accepted-by-vendors). So every dialect but strict
+  ;; writes the session errno and returns the value; getvar reads it back.
+  (dolist (dialect '(:autocad :autocad-2022 :bricscad :bricscad-v25
                      :clautolisp :lax))
     (destructuring-bind (result errno warning) (%setvar-errno-under dialect 0)
       (declare (ignore warning))
       (is (eql 0 result) "~S: setvar ERRNO returned ~S" dialect result)
-      (is (eql 0 errno) "~S: errno after setvar is ~S" dialect errno))))
+      (is (eql 0 errno) "~S: errno after setvar is ~S" dialect errno)))
+  ;; strict: the line, then the error, and ERRNO is not written
+  (destructuring-bind (result errno warning) (%setvar-errno-under :strict 0)
+    (is (eq :non-portable-construct result))
+    (is (eql 7 errno))
+    (is (search "[errno-setvar]" warning))))
 
 (test host-setvar-on-errno-warns-once-except-clautolisp-and-lax
   ;; The tolerance is undocumented by both vendors: warn ([errno-setvar])
-  ;; under the vendor dialects and --strict (pjb, 2026-11-03: "with
-  ;; warning"), once per run; --clautolisp and --lax stay silent.
+  ;; under the vendor dialects (pjb, 2026-11-03: "with warning"), once per
+  ;; caller, and signal under --strict; --clautolisp and --lax stay silent.
   (dolist (dialect '(:autocad :bricscad-v26 :strict))
     (let ((warning (third (%setvar-errno-under dialect 0))))
       (is (search "[errno-setvar]" warning)
@@ -264,16 +271,20 @@ fresh session. Returns (RESULT ERRNO-AFTER WARNING-TEXT)."
   (dolist (dialect '(:clautolisp :lax))
     (let ((warning (third (%setvar-errno-under dialect 0))))
       (is (string= "" warning) "~S: expected silence, got ~S" dialect warning)))
-  ;; Once per run: a second setvar in the same run says nothing more.
+  ;; Once per caller: a second setvar in the same run says nothing more.
   (clautolisp.autolisp-runtime:reset-default-evaluation-context)
-  (let ((mock (make-cador))
-        (clautolisp.autolisp-runtime::*errno-setvar-warned* nil))
+  (clautolisp.autolisp-runtime:set-runtime-session-dialect
+   (clautolisp.autolisp-runtime:evaluation-context-session
+    (clautolisp.autolisp-runtime:current-evaluation-context))
+   (clautolisp.autolisp-reader:autolisp-dialect-autocad-2026))
+  (let ((mock (make-cador)))
     (let ((first (with-output-to-string (*error-output*)
                    (host-setvar mock "ERRNO" 0)))
           (second (with-output-to-string (*error-output*)
                     (host-setvar mock "ERRNO" 0))))
       (is (search "[errno-setvar]" first))
-      (is (string= "" second)))))
+      (is (string= "" second))))
+  (clautolisp.autolisp-runtime:reset-default-evaluation-context))
 
 (test host-getvar-errno-tracks-internal-helper
   ;; Internal failing-builtin helpers set ERRNO via SET-AUTOLISP-ERRNO;

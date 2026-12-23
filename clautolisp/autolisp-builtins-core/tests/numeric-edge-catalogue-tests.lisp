@@ -19,7 +19,7 @@ list (:ERROR message)."
                                (if (vl-catch-all-error-p r) (list 'error (vl-catch-all-error-message r)) r)"
                           source)
                   :setup-fn #'install-core-into
-                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect-name))))
+                  :dialect (%test-dialect dialect-name))))
       (if (and (consp value)
                (typep (first value) 'clautolisp.autolisp-runtime:autolisp-symbol)
                (string= "ERROR" (clautolisp.autolisp-runtime:autolisp-symbol-name (first value))))
@@ -88,7 +88,7 @@ list (:ERROR message)."
   ;; 2022 names the mode, and refuses 0 and negative modes too (2026-12-22).
   (dolist (dialect +numeric-edge-dialects+)
     (let ((autocad (eq :autocad (clautolisp.autolisp-reader:autolisp-dialect-product
-                                 (clautolisp.autolisp-reader:find-autolisp-dialect dialect)))))
+                                 (%test-dialect dialect)))))
       (loop for (function mode) in '(("rtos" 6) ("rtos" 9) ("angtos" 5) ("angtos" 9))
             for form = (format nil "(~A 1.0 ~D)" function mode)
             for expected = (if autocad
@@ -265,6 +265,7 @@ list (:ERROR message)."
      ("(= \"CAR\" (car (atoms-family 2 '(\"car\"))))" t t t))))
 
 (test vl-bt-returns-the-stack-under-bricscad
+  (with-strict-warnings
   (dolist (dialect +list-edge-dialects+)
     (let ((value (let ((*standard-output* (make-broadcast-stream)))
                    (%edge-run dialect "(progn (defun bt-in () (vl-bt)) (defun bt-out ( / r) (setq r (bt-in)) r) (bt-out))"))))
@@ -276,4 +277,4 @@ list (:ERROR message)."
                                (last (butlast lines) 2)))
                 "~S: ~S" dialect lines)
             (is (string= "error : <unknown>" (car (last lines)))))
-          (is (null value) "~S: ~S" dialect value)))))
+          (is (null value) "~S: ~S" dialect value))))))

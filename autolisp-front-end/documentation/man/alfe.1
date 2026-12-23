@@ -125,7 +125,17 @@ only. Repeatable.
 .SS Dialect, host, encoding
 .TP
 .BR \-\-dialect " " \fINAME\fR
-.BR strict " (default), " autocad-2026 ", " bricscad-v26 ", " clautolisp .
+.BR clautolisp " (default), " strict ", " autocad-2026 ", " bricscad-v26 ", " bricscad-v27 ", " lax .
+.TP
+.BR \-\-portability\-warning\-mode " " \fIwarn\fR|\fIerror\fR
+clautolisp backend: what is not portable to the dialect is reported and the
+program goes on
+.RB ( warn ),
+or gets an AutoLISP error
+.RB ( error ).
+Default: error under
+.BR strict ,
+warn elsewhere. Ignored, with a warning, on a CAD backend.
 .TP
 .BR \-\-host " " \fINAME\fR
 Host backend of the clautolisp backend (the CAD backends are their own host):

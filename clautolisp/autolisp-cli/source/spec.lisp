@@ -526,6 +526,15 @@ specs without mutating the shared template."
                (declare (ignore value name))
                (setf (cli-options-dialect opts) :lax)))
 
+   ;; What a dialect warning about the program's form does: warn or error
+   ;; (default: error under strict, warn elsewhere; autolisp-spec ch.25).
+   (make-option-spec
+    :longs '("--portability-warning-mode") :shorts nil :takes-arg-p t
+    :environment :portability-warning-mode
+    :handler (lambda (opts value name)
+               (setf (cli-options-portability-warning-mode opts)
+                     (parse-portability-warning-mode value name))))
+
    ;; --- host ------------------------------------------------------
    (make-option-spec
     :longs '("--host") :shorts nil :takes-arg-p t

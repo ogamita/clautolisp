@@ -32,7 +32,7 @@ the raw result value."
 dots go to *standard-output*, so rebinding *error-output* is clean."
   (reset-autolisp-symbol-table)
   (let ((warn (make-string-output-stream))
-        (dialect (or (clautolisp.autolisp-reader:find-autolisp-dialect dialect-keyword)
+        (dialect (or (%test-dialect dialect-keyword)
                      (error "unknown dialect ~S" dialect-keyword))))
     (let ((result (let ((*error-output* warn))
                     (run-autolisp-string source
@@ -70,9 +70,10 @@ dots go to *standard-output*, so rebinding *error-output* is clean."
 ;; strict (any divergence) and bricscad (the non-condoned deviant) warn.
 
 (test dd-d1-normative-dialects-reject-markerless-r13-entity
+  (with-strict-warnings
   (dolist (d '(:autocad-2026 :clautolisp :strict))
     (is (eql 0 (nth-value 0 (%d1-run *d1-markerless-ellipse* d)))
-        "marker-less ELLIPSE should be rejected under ~S" d)))
+        "marker-less ELLIPSE should be rejected under ~S" d))))
 
 (test dd-d1-deviant-dialects-accept-markerless-r13-entity
   (dolist (d '(:bricscad-v26 :lax))
@@ -101,16 +102,17 @@ marker; BricsCAD V25 / V27 take them (measured 2026-12-22)."
     (is (eql 0 (nth-value 0 (%d1-run source :autocad-2022))))
     (is (eql 1 (nth-value 0 (%d1-run source :bricscad-v27))))))
 
-(test dd-d1-warns-under-bricscad-and-strict-only
-  (dolist (d '(:bricscad-v26 :strict))
+(test dd-d1-warns-under-every-dialect-but-lax
+  (with-strict-warnings
+  (dolist (d '(:bricscad-v26 :autocad-2026 :clautolisp :strict))
     (multiple-value-bind (r w) (%d1-run *d1-markerless-ellipse* d)
       (declare (ignore r))
       (is (search "entmake-subclass-marker" w)
           "expected the [entmake-subclass-marker] warning under ~S; got: ~S" d w)))
-  (dolist (d '(:autocad-2026 :clautolisp :lax))
+  (dolist (d '(:lax))
     (multiple-value-bind (r w) (%d1-run *d1-markerless-ellipse* d)
       (declare (ignore r))
-      (is (string= "" w) "no warning expected under ~S; got: ~S" d w))))
+      (is (string= "" w) "no warning expected under ~S; got: ~S" d w)))))
 
 (test dd-d1-explicit-markers-portable-across-all-dialects
   ;; With the markers supplied, the create succeeds everywhere — including
@@ -162,11 +164,13 @@ marker; BricsCAD V25 / V27 take them (measured 2026-12-22)."
         "INSERT to an undefined block should be rejected under ~S" d)))
 
 (test dd-invalid-insert-permissive-dialects-accept-undefined-block
+  (with-strict-warnings
   (dolist (d '(:clautolisp :strict :lax))
     (is (eql 1 (nth-value 0 (%d1-run *ii-insert-undefined-block* d)))
-        "INSERT to an undefined block should be accepted (permissive) under ~S" d)))
+        "INSERT to an undefined block should be accepted (permissive) under ~S" d))))
 
 (test dd-invalid-insert-warns-under-clautolisp-and-strict-only
+  (with-strict-warnings
   (dolist (d '(:clautolisp :strict))
     (multiple-value-bind (r w) (%d1-run *ii-insert-undefined-block* d)
       (declare (ignore r))
@@ -175,7 +179,7 @@ marker; BricsCAD V25 / V27 take them (measured 2026-12-22)."
   (dolist (d '(:autocad-2026 :bricscad-v26 :lax))
     (multiple-value-bind (r w) (%d1-run *ii-insert-undefined-block* d)
       (declare (ignore r))
-      (is (string= "" w) "no warning expected under ~S; got: ~S" d w))))
+      (is (string= "" w) "no warning expected under ~S; got: ~S" d w)))))
 
 (test dd-invalid-insert-defined-block-creates-everywhere
   ;; A block reference to a DEFINED block is valid: it creates under every
@@ -223,9 +227,10 @@ marker; BricsCAD V25 / V27 take them (measured 2026-12-22)."
 ;; (bricscad, lax) apply. strict and bricscad warn.
 
 (test dd-d3-normative-dialects-noop-entmod-on-xrecord
+  (with-strict-warnings
   (dolist (d '(:autocad-2026 :clautolisp :strict))
     (is (string= "v1" (%d3-readback d))
-        "entmod on xrecord should be a no-op under ~S" d)))
+        "entmod on xrecord should be a no-op under ~S" d))))
 
 (test dd-d3-normative-noop-still-returns-the-data
   "AutoCAD 2022 answered non-nil for the ENTMOD it ignored (sunset campaign
@@ -242,16 +247,17 @@ data, as a successful ENTMOD does."
     (is (string= "v2" (%d3-readback d))
         "entmod on xrecord should apply under ~S" d)))
 
-(test dd-d3-warns-under-bricscad-and-strict-only
-  (dolist (d '(:bricscad-v26 :strict))
+(test dd-d3-warns-under-every-dialect-but-lax
+  (with-strict-warnings
+  (dolist (d '(:bricscad-v26 :autocad-2026 :clautolisp :strict))
     (multiple-value-bind (r w) (%d3-readback d)
       (declare (ignore r))
       (is (search "entmod-nongraphical" w)
           "expected the [entmod-nongraphical] warning under ~S; got: ~S" d w)))
-  (dolist (d '(:autocad-2026 :clautolisp :lax))
+  (dolist (d '(:lax))
     (multiple-value-bind (r w) (%d3-readback d)
       (declare (ignore r))
-      (is (string= "" w) "no warning expected under ~S; got: ~S" d w))))
+      (is (string= "" w) "no warning expected under ~S; got: ~S" d w)))))
 
 (test dd-d3-graphical-entmod-unaffected-by-object-gate
   ;; entmod on a graphical entity (CIRCLE) always applies, every dialect,

@@ -957,25 +957,20 @@ returns (X1 Y1 Z1 X2 ...) -- an EMPTY one when they do not meet
             ;; The empty result: AutoCAD returns an empty array of doubles
             ;; (8197), as the reference says; BricsCAD an empty array of
             ;; VARIANTs (8204) -- a divergence resolved for AutoCAD.
-            (multiple-value-bind (action warn-p) (%resolved-divergence-policy dialect)
-              (when warn-p
-                (emit-intersectwith-empty-divergence-warning))
+            (let ((action (%resolved-divergence-action dialect)))
+              (emit-intersectwith-empty-divergence-warning)
               (%wrap-com-point '() (if (and bricscad (eq action :deviant)) :variant :double)))
             (%wrap-com-point points))))))
 
 (defun emit-intersectwith-order-divergence-warning (count vendor)
-  (format *error-output*
-          "~&[intersectwith-order] IntersectWith: AutoCAD and BricsCAD return ~
-these ~D points in different orders (measured; the reference does not say) -- ~
-this run follows ~A. Do not rely on the order of the points.~%"
-          (floor count 3) vendor))
+  "Report `[intersectwith-order]': COUNT coordinates, in the order of VENDOR."
+  (clautolisp.autolisp-runtime:report-dialect-warning
+   "intersectwith-order" (list (floor count 3) vendor) :operator "IntersectWith"))
 
 (defun emit-intersectwith-empty-divergence-warning ()
-  (format *error-output*
-          "~&[intersectwith-empty] IntersectWith found no point: AutoCAD returns ~
-an empty array of doubles (vlax-variant-type 8197), as the reference says; ~
-BricsCAD an empty array of VARIANTs (8204). Test the upper bound, not the ~
-type.~%"))
+  "Report `[intersectwith-empty]'."
+  (clautolisp.autolisp-runtime:report-dialect-warning
+   "intersectwith-empty" '() :operator "IntersectWith"))
 
 (defun %entity-fallback-method-p (host object name)
   (let ((entity (%resolve-backing-entity host object)))

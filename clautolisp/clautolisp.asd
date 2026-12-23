@@ -892,6 +892,7 @@ identity / TEMPPREFIX stamping, option value parsers)."
    (:file "autolisp-builtins-core/tests/errno-coupling-tests")
    (:file "autolisp-builtins-core/tests/exit-status-tests")
    (:file "autolisp-builtins-core/tests/vendor-operator-tests")
+   (:file "autolisp-builtins-core/tests/dialect-warning-rules-tests")
    (:file "autolisp-builtins-core/tests/type-of-function-tests")
    (:file "autolisp-builtins-core/tests/numeric-edge-catalogue-tests")
    (:file "autolisp-builtins-core/tests/list-edge-catalogue-tests")

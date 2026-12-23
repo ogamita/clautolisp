@@ -17,7 +17,7 @@
   (clautolisp.autolisp-runtime:set-runtime-session-dialect
    (clautolisp.autolisp-runtime:evaluation-context-session
     (clautolisp.autolisp-runtime:current-evaluation-context))
-   (clautolisp.autolisp-reader:find-autolisp-dialect name)))
+   (%test-dialect name)))
 
 (defun %lone-cr-load (dialect separator)
   "LOAD a file whose last form is the string \"ab<SEPARATOR>cd\" under
@@ -40,6 +40,7 @@ DIALECT. => (values STRING-VALUE WARNING-TEXT)."
       (when (probe-file path) (delete-file path)))))
 
 (test load-lone-cr-in-string-per-dialect
+  (with-strict-warnings
   (dolist (case '(("strict"       #\Return  t)
                   ("autocad-2026" #\Return  t)
                   ("autocad-2022" #\Return  t)
@@ -56,7 +57,7 @@ DIALECT. => (values STRING-VALUE WARNING-TEXT)."
             (is (search "[lone-cr-in-string]" warning)
                 "~A: LOAD should warn, got ~S" dialect warning)
             (is (zerop (length warning))
-                "~A: LOAD should be silent, got ~S" dialect warning))))))
+                "~A: LOAD should be silent, got ~S" dialect warning)))))))
 
 (test load-crlf-in-string-is-a-line-feed-and-silent
   (dolist (dialect '("strict" "autocad-2026" "bricscad-v26" "clautolisp" "lax"))

@@ -63,7 +63,8 @@
 ;;; entry's prose in the annex file by hand -- it would drift.
 
 (defstruct (dialect-warning
-            (:constructor %make-dialect-warning))
+            (:constructor %make-dialect-warning)
+            (:conc-name %dialect-warning-))
   "One catalogued dialect warning: the register entry behind one [tag].
 
 TAG         the bracketed identifier, e.g. \"path-dotdot\". STABLE: it is
@@ -78,9 +79,8 @@ KIND        which family the tag belongs to. They share the bracketed
                                   gated by the construct catalogue.
             :extension-notice  -- a clautolisp extension used outside
                                   --dialect clautolisp. One message.
-            :vendor-divergence -- clautolisp follows the spec where a
-                                  vendor does not; the note says what the
-                                  vendor does and that we decline it.
+            :vendor-divergence -- the products answer the same form
+                                  differently; the note says how.
             :encoding          -- a code from *ENC-DIAGNOSTIC-CODES*.
                                   Message VARIES by call site; suppressed
                                   per-code by CLAL-SUPPRESS-ENC-DIAGNOSTIC.
@@ -98,6 +98,17 @@ DIALECTS    how the construct varies across dialects: who provides it,
             who rejects it, who stays silent and why.
 RATIONALE   why it is not portable -- the part that does not fit on the
             warning line and is the reason the annex exists.
+OWNERS      who provides the construct, hence is silent about it: a list of
+            :AUTOCAD, :BRICSCAD, :CLAUTOLISP. Empty for a divergence, which
+            every dialect but lax reports; an emitter whose owner varies
+            (an operator) passes it instead.
+STRICT      what the mode :ERROR, the default of --strict, makes of the tag:
+            :ERROR for what is wrong with the program's FORM (an operator, an
+            argument shape the products do not share), :WARN for its data or
+            its environment. NIL: by kind, :WARN for :encoding and :trust.
+SILENCEABLE whether *AUTOLISP-WARN-OUT-OF-DIALECT* nil silences it. :DEFAULT:
+            by kind, all but :encoding and :trust.
+UNDER-LAX   true for a tag --lax reports too: it is not about a dialect.
 REFERENCES  list of (LABEL . LOCATION): vendor documentation URLs, and
             in-repo documents/issues carrying the evidence. Empty vendor
             documentation is itself a finding for an undocumented
@@ -110,7 +121,38 @@ REFERENCES  list of (LABEL . LOCATION): vendor documentation URLs, and
   (example "" :type string)
   (dialects "" :type string)
   (rationale "" :type string)
+  (owners '() :type list)
+  (strict nil :type (member nil :error :warn))
+  (silenceable :default :type (member :default t nil))
+  (under-lax nil :type boolean)
   (references '() :type list))
+
+(defun dialect-warning-tag (entry) (%dialect-warning-tag entry))
+(defun dialect-warning-title (entry) (%dialect-warning-title entry))
+(defun dialect-warning-kind (entry) (%dialect-warning-kind entry))
+(defun dialect-warning-message (entry) (%dialect-warning-message entry))
+(defun dialect-warning-arguments (entry) (%dialect-warning-arguments entry))
+(defun dialect-warning-example (entry) (%dialect-warning-example entry))
+(defun dialect-warning-dialects (entry) (%dialect-warning-dialects entry))
+(defun dialect-warning-rationale (entry) (%dialect-warning-rationale entry))
+(defun dialect-warning-references (entry) (%dialect-warning-references entry))
+(defun dialect-warning-owners (entry) (%dialect-warning-owners entry))
+(defun dialect-warning-under-lax-p (entry) (%dialect-warning-under-lax entry))
+
+(defun dialect-warning-severity (entry)
+  "What the portability warning mode :ERROR makes of the tag of ENTRY: :ERROR
+(the line, then the error :NON-PORTABLE-CONSTRUCT) or :WARN (the line)."
+  (or (%dialect-warning-strict entry)
+      (case (%dialect-warning-kind entry)
+        ((:encoding :trust) :warn)
+        (t :error))))
+
+(defun dialect-warning-silenceable-p (entry)
+  "True when *AUTOLISP-WARN-OUT-OF-DIALECT* = nil silences the tag of ENTRY."
+  (let ((value (%dialect-warning-silenceable entry)))
+    (if (eq value :default)
+        (not (member (%dialect-warning-kind entry) '(:encoding :trust)))
+        value)))
 
 (defvar *dialect-warnings* (make-hash-table :test #'equal)
   "TAG (a string) -> DIALECT-WARNING. The register.")
@@ -165,7 +207,7 @@ annex generator and for any `--list-dialect-warnings' style report."
 `&REST' is a real, undocumented BricsCAD extension (V25 and V26) --
 confirmed by harvest, EXTPROBE REST-BINDS=(2 3 4) -- and clautolisp
 provides it. Silent under every BricsCAD dialect (bricscad-v25 ... v27),
-clautolisp and lax; --strict and the AutoCAD dialects warn.
+clautolisp and lax; the AutoCAD dialects warn, --strict signals.
 
 A bare `&' is NOT a rest separator: it is an ordinary symbol, and in a
 lambda list an ordinary parameter name. It was clautolisp's own early
@@ -204,7 +246,8 @@ established, construct by construct:
 
 Silent under every BricsCAD dialect (native),
 --dialect clautolisp (implemented as a blessed extension) and --lax.
-Warns under --strict and the AutoCAD dialects."
+Warns under the AutoCAD dialects. Under --strict LET is absent: TYPE gives nil,
+and using it prints this line, then the undefined-function error."
  :rationale
  "These constructs run on BricsCAD and on clautolisp and fail on
 AutoCAD -- the most dangerous shape of non-portability, because nothing
@@ -235,14 +278,13 @@ OPERATING SYSTEM, which is why it warns almost everywhere:
   links entirely.
 
 Even when both resolve, the two disagree the moment a symbolic link
-precedes the `..'. Silent ONLY under --lax; every other dialect warns,
-including --clautolisp, because the hazard is real whichever engine's
-semantics you prefer."
+precedes the `..'."
  :rationale
  "clautolisp chose UP everywhere (1.7.5) rather than following the host,
 so that one program behaves the same on every platform. The warning is
 what keeps that choice honest: it tells you the path is one whose
 meaning changes when the program moves."
+ :strict :warn
  :references
  '(("clautolisp: the probed matrix" . "issues/closed/cad-path-dotdot-resolution.issue")
    ("Autodesk: open (AutoLISP), 2024 ENU" . "https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-AutoLISP-Reference/files/GUID-089A323F-21FF-4337-99A9-375758E23BA4.htm")))
@@ -265,8 +307,7 @@ reported, nor is a `\\r' escape.
 No vendor document covers it, so the specification adopts neither
 (an unresolved divergence): --dialect autocad keeps the CR,
 --dialect bricscad turns it into an LF, and --dialect clautolisp and
---strict keep it, as READ does in every engine. All of them warn; only
---lax is silent (it keeps the CR).
+--strict keep it, as READ does in every engine; so does --lax.
 
 READ on a string holding a lone CR is NOT reported: every engine keeps
 the CR there."
@@ -297,15 +338,13 @@ it is what is not portable:
   match, which is the worst failure mode.
 - clautolisp and AutoCAD on macOS accept `/...'.
 
-Gated on the dialect's PLATFORM facet, so it warns under the Windows
-vendor dialects (--autocad, --bricscad) and stays silent on
---dialect autocad-mac and on the platform-neutral profiles (--strict,
---clautolisp, --lax, whose platform is unset). This is the first
-consumer of the platform axis."
+The difference is between the platforms of one product, so every dialect
+but --lax reports it."
  :rationale
  "Silent non-expansion means the program does not fail where the mistake
 is -- it fails later, looking like a missing file. Spelling it `\\...'
 works on every target."
+ :strict :warn
  :references
  '(("clautolisp: the platform axis" . "issues/open/dialect-platform-version-axis.issue")
    ("clautolisp: pathname mapping spec" . "clautolisp/documentation/clautolisp-windows-pathname-mapping-spec.org")))
@@ -318,7 +357,7 @@ works on every target."
  :example ": [path-case] sigfic.lsp:12 in LOAD-DIAL: LOAD \"dial/sigfic.lsp\": found as \"DIAL/SIGFIC.LSP\" -- the case differs, and only a case-insensitive filesystem forgives it"
  :dialects
  "This one is about the FILESYSTEM, not the dialect, so it warns
-wherever the fold actually happened. It is emitted only when
+wherever the fold actually happened, --lax included. It is emitted only when
 CLAUTOLISPCASEINSENSITIVEPATHS is 1 and a path was located under a name
 that differs from the one written -- never on an exact match, which is
 the common case and costs nothing.
@@ -335,6 +374,8 @@ would work here and keep the latent defect for the next strict system.
 Warning keeps both -- the run proceeds, and the developer learns which
 spelling is wrong and what the real name is. Without it the sysvar would
 merely sweep the problem under the carpet."
+ :strict :warn
+ :under-lax t
  :references
  '(("clautolisp: the request and its incident" . "issues/closed/case-insensitive-pathname-resolution.issue")
    ("clautolisp: the `..' warning this is modelled on" . "issues/closed/cad-path-dotdot-resolution.issue")))
@@ -355,12 +396,13 @@ merely sweep the problem under the carpet."
 the CAD hosts there is no process of your own to give a status to. What
 alfe does there instead is record the status through its own injected
 =autolisp-set-status=, so the same program can report a result under
-both. Silent under --dialect clautolisp; flagged everywhere else."
+both."
  :rationale
  "The operator does not fail on a CAD host -- it simply has nowhere to
 put the status, so a script relying on it to signal failure to a shell
 would report success. The notice is what makes that visible before the
 program is moved."
+ :owners '(:clautolisp)
  :references
  '(("clautolisp: emitted by" . "clautolisp/autolisp-builtins-core/source/api.lisp, REQUIRE-EXIT-STATUS")))
 
@@ -374,12 +416,12 @@ program is moved."
  :dialects
  "AutoCAD 2026 and BricsCAD V26 both have =terpri=, but command-line
 only: it takes no argument and writes a newline to the console. Passing
-a file descriptor is a clautolisp extension. Silent under --dialect
-clautolisp; flagged everywhere else."
+a file descriptor is a clautolisp extension."
  :rationale
  "The portable spelling is =(princ \"\\n\" <file>)=, which writes the same
 byte on every engine. Left as-is, the call is a plain wrong-number-of-
 arguments error on the vendor engines."
+ :owners '(:clautolisp)
  :references
  '(("clautolisp: emitted by" . "clautolisp/autolisp-builtins-core/source/api.lisp, the TERPRI builtin")))
 
@@ -387,6 +429,7 @@ arguments error on the vendor engines."
  :tag "errno-setvar"
  :title "SETVAR on the read-only ERRNO"
  :kind :portability
+ :owners '(:clautolisp)
  :message "(setvar \"ERRNO\" ~A) is accepted by AutoCAD and BricsCAD although both document ERRNO as read-only; clautolisp writes the session errno"
  :arguments "the value written"
  :example ": [errno-setvar] in RUN-CASE: (setvar \"ERRNO\" 0) is accepted by AutoCAD and BricsCAD although both document ERRNO as read-only; clautolisp writes the session errno"
@@ -397,11 +440,11 @@ the error-processing catalogue, which resets ERRNO with (setvar \"ERRNO\"
 0) before each of its cases; a refusal would have stopped it at the first.
 The next failing builtin sets ERRNO again, as usual.
 
-So every dialect writes the session errno and SETVAR returns the value.
+So every dialect but strict writes the session errno and SETVAR returns the
+value; clautolisp, which has it as its own behaviour, says nothing.
 Like [vl-catch-all-apply-arity], this is an UNDOCUMENTED tolerance that
-every engine has, and relying on it is flagged: the notice fires under
---dialect autocad, --dialect bricscad and --strict (pjb, 2026-11-03: \"with
-warning\"); --clautolisp and --lax are silent. Once per run."
+every engine has, and relying on it is reported (pjb, 2026-11-03: \"with
+warning\")."
  :rationale
  "A documented read-only variable that the engines happen to accept today
 is not a promise for tomorrow's version. The (setvar \"ERRNO\" 0) idiom
@@ -429,9 +472,9 @@ V27 (Windows) and V26 (macOS), inside a command run from a script
 call is \"no function definition: ERROR\".
 
 Under --dialect bricscad clautolisp signals with the message \"error\",
-as BricsCAD does, and says so once per run. Everywhere else the message
-is kept (ERROR there is already flagged by [vendor-operator] under
---dialect autocad and --strict); --clautolisp and --lax are silent."
+as BricsCAD does, and reports it. Everywhere else the message is kept; ERROR
+itself is reported by [vendor-operator] under --dialect autocad, and is absent
+under --strict."
  :rationale
  "A program that reports its failures with ERROR shows the user nothing
 on BricsCAD and stops with an undefined-function error on AutoCAD. The
@@ -463,9 +506,8 @@ value given: (setvar \"HPOBJWARNING\" 4294967297) is 1 on V25 and V27
 Windows, an error on V26 macOS. WARNINGMESSAGES is 64-bit on macOS, 32-bit
 on Windows. Measured identically on V25 / V27 (Windows) and V26 (macOS)
 otherwise (probe-useri.lsp, 2026-12-10).
-AutoCAD refuses a value outside 16 bits for a 16-bit variable. The notice
-fires under the BricsCAD dialects, each time a stored value differs from
-the one given."
+AutoCAD refuses a value outside 16 bits for a 16-bit variable. Reported under
+the BricsCAD dialects, when a stored value differs from the one given."
  :rationale
  "A program that stores a counter, a handle-derived number or a bit mask in
 a USERIn variable reads back a different number with no error: the bug
@@ -509,9 +551,8 @@ as BricsCAD V26 does -- nothing is lost and it reads back unambiguously. The
 system / environment variable choose for every dialect, =error= included (an
 AutoLISP error vl-catch-all-apply catches, before anything is written).
 
-Every dialect but --lax warns, the first time a calling function makes a
-builtin substitute -- even when the user chose the policy: the text will not
-read back the same on another engine. Portable code wraps the write, or
+It is reported even when the user chose the policy: the text will not read
+back the same on another engine. Portable code wraps the write, or
 writes an explicit Unicode file."
  :rationale
  "Except for the escape, the substitution loses the character. A program that depends on writing
@@ -519,6 +560,7 @@ characters outside its file's encoding behaves differently on every engine;
 write such files with an explicit Unicode encoding -- (open f \"w\" \"utf8\")
 on AutoCAD at LISPSYS 1 or 2, \"w,ccs=UTF-8\" on BricsCAD -- or keep to the
 code page's characters."
+ :strict :warn
  :references
  '(("clautolisp: the ticket" . "issues/closed/encoding-replacement-character-option.issue")
    ("clautolisp: the measurement" . "probes/error-processing/probe-error-catalogue.lsp")
@@ -543,11 +585,12 @@ dialects' measured decodings (a source that is not UTF-8 reread as
 windows-1252, (open f \"r\" \"utf8\") ending at the first bad byte) are left
 as they are.
 
-Every dialect but --lax warns, once per builtin and file: the vendors do not
-substitute this way, so the program reads different text on a CAD."
+The vendors do not substitute this way, so the program reads different text on
+a CAD."
  :rationale
  "The substitution loses the bytes. Portable code keeps its sources and data
 files in the encoding they are read with, or names that encoding."
+ :strict :warn
  :references
  '(("clautolisp: the ticket" . "issues/closed/encoding-replacement-in-option.issue")
    ("clautolisp: the user manual" . "clautolisp-user-manual.org, \"Source-file and terminal encoding\"")))
@@ -568,11 +611,9 @@ AutoCAD 2022 (accoreconsole, LISPSYS 0) rejects it for all three printers,
 product contradicts its own reference, so the specification keeps the
 documented behaviour as normative.
 
---dialect autocad (every version) reproduces AutoCAD's error and warns;
---strict prints to the command line and warns; --dialect bricscad,
---clautolisp and --lax print to the command line silently. The
-one-argument call (princ X) is the same everywhere and never warns. Once
-per run."
+--dialect autocad (every version) reproduces AutoCAD's error; the other
+dialects print to the command line. The one-argument call (princ X) is the
+same everywhere and is not reported."
  :rationale
  "Code that passes NIL to mean \"the console\" -- a helper taking an
 optional file, called without one -- works on BricsCAD and stops AutoCAD
@@ -609,13 +650,14 @@ notice.
   ones are used, with the notice.
 
 Also emitted when a program reads or sets one of them with
-GETVAR / SETVAR out of dialect. Once per variable per run. Silent under
---dialect clautolisp and --lax."
+GETVAR / SETVAR out of dialect; here the function of the once-per-caller rule
+is the variable."
  :rationale
  "A program that relies on a clautolisp system variable gets a different
 drawing, or a different file format, on the vendor's product -- where
 the variable does not exist and GETVAR returns nil. The notice says so,
 and names the vendor's own variable where there is one."
+ :owners '(:clautolisp)
  :references
  '(("Bricsys: BASEFILE" . "https://help.bricsys.com/en-us/document/system-variable-reference/b/basefile-system-variable")
    ("Bricsys: SAVEFORMAT" . "https://help.bricsys.com/en-us/document/system-variable-reference/s/saveformat-system-variable")
@@ -632,10 +674,8 @@ and names the vendor's own variable where there is one."
  :dialects
  "clautolisp implements operators of BOTH vendors -- BricsCAD's VLE-*
 family and its other extensions, AutoCAD's ACAD_* and Express Tools
-functions where it can -- and every one of them is callable whatever the
-dialect (clautolisp user manual, \"Dialect selection\": \"all the
-operators are available; only those that are not specifically inside the
-set defined by the dialect produce warnings\").
+functions where it can -- and every one of them is callable in every dialect
+but --strict.
 
 WHICH operators belong to one vendor only is the specification's call: the
 `*** Availability' section of each Function Entry, compiled into
@@ -646,21 +686,25 @@ except its owner's and lax):
 
 - under the OTHER vendor's dialects (a BricsCAD operator under
   --dialect autocad-*, and the reverse);
-- under --dialect strict (the portable subset) and --dialect clautolisp
-  (strict plus clautolisp's OWN extensions -- not the vendors');
+- under --dialect clautolisp (the portable subset plus clautolisp's OWN
+  extensions -- not the vendors');
 - never under its owner's dialects (any bricscad-* or autocad-*
   spelling, matched on the PRODUCT, so bricscad-mac is BricsCAD), and
   never under --lax.
+
+Under --strict (the portable subset) such an operator is ABSENT: TYPE of its
+name gives nil, so code guarded by (= (type vle-nth0) 'SUBR) takes its
+portable branch, and a call prints this line, then signals the ordinary
+undefined-function error. --portability-warning-mode warn makes it available
+again, with the warning.
 
 A few vendor-only operators are ADOPTED by clautolisp as its own extension
 as well (*CLAUTOLISP-ADOPTED-OPERATORS*, today only ERROR, which BricsCAD has
 and AutoCAD lacks): they keep their vendor owner, and are silent under
 --clautolisp too, so they warn only where they are missing -- the other
-vendor's dialects -- and under strict.
+vendor's dialects -- and are absent under strict.
 
-Once per operator per session, at its first CALL (interpreted or
-compiled), never at read time. (setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil)
-silences it; portability-warning-mode :error makes it an error instead."
+Reported at the CALL (interpreted or compiled), never at read time."
  :rationale
  "A program that calls VLE-STRING-SPLIT runs on clautolisp and on
 BricsCAD, and fails with `no function definition' on AutoCAD. The notice
@@ -687,11 +731,7 @@ autolisp-runtime/source/operator-versions.lisp, each row citing its source
 (pjb 2026-10-03: documented version differences are implemented in the
 dialect versions even where they cannot be tested yet). A call of such an
 operator under a dialect of that product whose version lacks it warns;
-dialects without a version (strict, clautolisp, lax) never do.
-
-Once per operator per session, at its first CALL. (setq
-*AUTOLISP-WARN-OUT-OF-DIALECT* nil) silences it; portability-warning-mode
-:error makes it an error instead."
+dialects without a version (strict, clautolisp, lax) never do."
  :rationale
  "A program that calls ACET-LOAD-EXPRESSTOOLS runs on AutoCAD 2025 and fails
 with `no function definition' on AutoCAD 2022. Under --dialect autocad-2022
@@ -710,9 +750,9 @@ the notice says so at the first call."
  :tag "entmake-subclass-marker"
  :title "ENTMAKE data missing an R13+ subclass marker"
  :kind :vendor-divergence
- :message "~A is an R13+ entity; the autolisp-spec (per AutoCAD) requires its (100 . …) subclass marker~P"
- :arguments "the entity type, the number of missing markers (for the plural)"
- :example ": [entmake-subclass-marker] in MAKE-LINE: LINE is an R13+ entity; the autolisp-spec (per AutoCAD) requires its (100 . \"AcDbLine\") subclass marker"
+ :message "~A is an R13+ entity; the autolisp-spec (per AutoCAD) requires the ~{(100 . ~S)~^, ~} subclass marker~P in the ENTMAKE / ENTMAKEX data; BricsCAD accepts them omitted. The create ~A."
+ :arguments "the entity type, the missing markers, their number (for the plural), what clautolisp does under the dialect"
+ :example ": [entmake-subclass-marker] in MAKE-LINE: LINE is an R13+ entity; the autolisp-spec (per AutoCAD) requires the (100 . \"AcDbLine\") subclass marker in the ENTMAKE / ENTMAKEX data; BricsCAD accepts them omitted. The create returns nil."
  :dialects
  "R13 and later entities carry subclass markers -- group-100 entries
 naming each level of the class hierarchy -- and the autolisp-spec, which
@@ -720,8 +760,7 @@ follows AutoCAD, requires them in the ENTMAKE / ENTMAKEX data.
 
 BricsCAD accepts the data with the markers omitted. That is a
 RECOGNISED divergence, and clautolisp does NOT condone it: the create
-returns nil under --autocad, --clautolisp and --strict, exactly as
-AutoCAD does. The warning explains the nil."
+returns nil under --autocad and --clautolisp, exactly as AutoCAD does."
  :rationale
  "This one bites in the direction people do not expect: code developed
 against BricsCAD looks correct, and fails on AutoCAD by returning nil
@@ -747,17 +786,15 @@ clautolisp, strict and lax keep clautolisp's own spelling (pjb, 2026-10-25:
 \"keep the 3 variants\"). Neither vendor's choice follows from a format
 specifier, so a program whose output depends on it is not portable.
 
-The notice fires, under every dialect but lax, the first time a printed
-real is one the two products spell differently -- more than six significant
-digits, or outside the range where both print it plainly. Once per session.
-(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil) silences it; portability-warning-
-mode :error makes it an error instead. RTOS and COMMAND tokens are not
-concerned: they keep the full value."
+Reported when a printed real is one the two products spell differently -- more
+than six significant digits, or outside the range where both print it plainly.
+RTOS and COMMAND tokens are not concerned: they keep the full value."
  :rationale
  "A report or a file written with PRINC shows 0.333333 on AutoCAD and
 0.333333333333333 on BricsCAD -- and a program that READs it back gets a
 different number on each. RTOS (with an explicit precision) is the portable
 way to print a real."
+ :strict :warn
  :references
  '(("clautolisp: the printer" . "clautolisp/autolisp-runtime/source/api.lisp, AUTOLISP-PRINT-REAL")
    ("clautolisp: the measurement" . "probes/sources/probe-versions.lsp")
@@ -789,9 +826,7 @@ treat the missing list as empty -- measured, not inferred:
 So this is NOT a vendor divergence -- there is nothing for one engine to
 do differently from the other. It is an UNDOCUMENTED tolerance, and that
 is a different hazard: --strict means the documented portable subset, so
-it warns; --autocad and --bricscad ask for a specific engine's measured
-behaviour and stay silent; --clautolisp and --lax silence it as they do
-everything of this kind."
+it alone reports it; every other dialect is silent, the products agreeing."
  :rationale
  "Two engines agreeing today is not a promise for tomorrow. Nothing in
 either vendor's documentation obliges them to keep accepting the
@@ -813,7 +848,7 @@ measurement."
  :tag "entmakex-invalid-insert"
  :title "ENTMAKE / ENTMAKEX of an INSERT referencing an undefined block"
  :kind :portability
- :message "cador accepted an INSERT rejected by AutoCAD and BricsCAD: its group-2 block is undefined. The create returns nil under the autocad and bricscad dialects."
+ :message "cador accepted an INSERT rejected by AutoCAD and BricsCAD: block ~A is undefined (its group-2 name resolves to no BLOCK_RECORD); the create returns nil under the autocad and bricscad dialects."
  :arguments "the group-2 block name"
  :example ": [entmakex-invalid-insert] cador accepted an INSERT rejected by AutoCAD and BricsCAD: block SCHME_TEST_C1 is undefined (its group-2 name resolves to no BLOCK_RECORD); the create returns nil under the autocad and bricscad dialects."
  :dialects
@@ -832,13 +867,13 @@ CAD. The per-dialect resolution:
   vendor; silent.
 - --dialect clautolisp -- keep the permissive mode (return the ename), and
   WARN: the acceptance is a cador leniency, not portable.
-- --strict -- accept but WARN (a divergence of any kind is unsafe to rely on).
+- --strict -- signal.
 - --lax -- accept, silent."
  :rationale
  "A DXF fixture or production path that entmakes an INSERT to a block it never
 defined is broken everywhere except cador's permissive mode; catching it at
-create time -- by rejecting under the vendor dialects and warning under
-clautolisp/strict -- stops the error hiding until a real CAD job fails. The
+create time -- by rejecting under the vendor dialects, warning under
+clautolisp and signalling under strict -- stops the error hiding until a real CAD job fails. The
 immediately checkable invariant is that the group-2 name resolves to a
 BLOCK_RECORD; group 66 announcing an attribute sequence that no ATTRIB/SEQEND
 completes is the related, deferred check."
@@ -868,7 +903,7 @@ the handle string, and entget returned it as a string.
 - --dialect autocad-* / bricscad-* -- the vendor's error, worded as the
   vendor words it; silent otherwise.
 - --dialect clautolisp -- store the value as given, and WARN.
-- --strict -- store it, and WARN.
+- --strict -- signal.
 - --lax -- store it, silent."
  :rationale
  "A program that builds a pointer from (cdr (assoc 5 ...)) instead of the
@@ -883,9 +918,9 @@ a real CAD job does."
  :tag "entmod-nongraphical"
  :title "ENTMOD on a non-graphical object"
  :kind :vendor-divergence
- :message "entmod on ~A: a non-graphical object's contents are not modified by entmod -- it is a no-op"
- :arguments "the object type (XRECORD, DICTIONARY, …)"
- :example ": [entmod-nongraphical] in UPDATE-XREC: entmod on XRECORD: a non-graphical object's contents are not modified by entmod -- it is a no-op"
+ :message "entmod on ~A: AutoCAD does not modify a non-graphical object's contents, BricsCAD does; clautolisp ~A here. Edit such objects with vlax-put or the dict* functions."
+ :arguments "the object type (XRECORD, DICTIONARY, …), what clautolisp does under the dialect"
+ :example ": [entmod-nongraphical] in UPDATE-XREC: entmod on XRECORD: AutoCAD does not modify a non-graphical object's contents, BricsCAD does; clautolisp does nothing here. Edit such objects with vlax-put or the dict* functions."
  :dialects
  "The autolisp-spec, following AutoCAD, specifies that ENTMOD does not
 modify the contents of a non-graphical object (XRECORD, DICTIONARY):
@@ -893,8 +928,8 @@ the call is a no-op. Such objects are edited through the object protocol
  (=vlax-put=) or the =dict*= functions.
 
 BricsCAD applies the change. Again a recognised, non-condoned
-divergence: under --autocad, --clautolisp and --strict the call stays a
-no-op, and this note explains why nothing happened."
+divergence: under --autocad and --clautolisp the call stays a no-op, and this
+line explains why nothing happened."
  :rationale
  "Silently doing nothing is the worst outcome to debug, and it is what
 AutoCAD does. The note turns it into something you can see, and names
@@ -907,9 +942,9 @@ the two APIs that do work."
  :tag "foreach-empty-body"
  :title "FOREACH with no body — return value"
  :kind :vendor-divergence
- :message "a FOREACH with no body returns nil under the spec and AutoCAD, but the list under BricsCAD"
- :arguments "the active dialect and which value clautolisp is about to return"
- :example ": [foreach-empty-body] a FOREACH with no body returns nil under the specification and AutoCAD, but BricsCAD returns the list left in its accumulator. clautolisp returns the list under --dialect bricscad; the two answers are not portable."
+ :message "a FOREACH with no body returns nil under the specification and AutoCAD, but the list under BricsCAD; clautolisp returns ~A under ~(~A~)"
+ :arguments "what clautolisp returns (\"the list\" / \"nil\"), the dialect name"
+ :example ": [foreach-empty-body] in DRAIN: a FOREACH with no body returns nil under the specification and AutoCAD, but the list under BricsCAD; clautolisp returns the list under bricscad-v27"
  :dialects
  "The autolisp-spec says FOREACH yields \"the final body value, or nil if
 no body exists\"; AutoCAD (2022, 2026) follows it and returns nil for a
@@ -917,17 +952,15 @@ body-less FOREACH over a non-empty list. BricsCAD (V25 Windows, V26 macOS)
 returns the LIST instead -- the value its loop left in the accumulator,
 plausibly an implementation accident.
 
-clautolisp returns nil under --autocad, --clautolisp and --strict (the
-spec value), and reproduces BricsCAD's list under --dialect bricscad and
---lax. strict and bricscad additionally warn: the return is not portable
-either way."
+clautolisp returns nil under --autocad and --clautolisp (the spec value),
+and reproduces BricsCAD's list under --dialect bricscad and --lax."
  :rationale
  "An empty loop body is not exotic -- (while (setq i (cdr i))) drains a
 list the same way -- so a program can depend on this return without a line
 that looks unusual. The warning names the hazard; the dialect switch lets
 BricsCAD-targeted code get BricsCAD's answer."
  :references
- '(("clautolisp: emitted by" . "clautolisp/autolisp-runtime/source/api.lisp, EMIT-FOREACH-EMPTY-BODY-DIVERGENCE-WARNING")
+ '(("clautolisp: emitted by" . "clautolisp/autolisp-runtime/source/api.lisp, FOREACH-EMPTY-BODY-RESULT")
    ("clautolisp: the ticket" . "issues/closed/foreach-empty-body-return-diverges.issue")))
 
 (defparameter +function-values-dialects+
@@ -947,9 +980,8 @@ definition\"); its (function (lambda ...)) is a function object.
 
 clautolisp follows each product under its dialects (the AutoCAD errors
 under the legacy engine: before 2021, or LISPSYS 0 -- the 2021+ engine is
-unmeasured, so the autocad dialects accept and warn there); --strict
-accepts and warns, at the use, for what is outside the intersection;
---clautolisp and --lax accept everything silently (pjb, 2026-12-18).")
+unmeasured, so the autocad dialects accept there); --clautolisp and --lax
+accept everything. What is outside the intersection is reported at the use.")
 
 (defparameter +function-values-rationale+
   "The portable intersection is simple to follow: CALL function objects
@@ -1015,8 +1047,7 @@ to APPLY or MAPCAR, (apply dq '(5)), (apply '((x) ...) l), AutoCAD signals
 \"bad argument type: numberp: nil\"; BricsCAD calls it.
 
 clautolisp signals AutoCAD's error under the AutoCAD dialects at LISPSYS 0
-(or before 2021); --strict, and the AutoCAD dialects at LISPSYS 1, call it
-and warn; the BricsCAD dialects, --clautolisp and --lax call it silently."
+(or before 2021); every other dialect calls it."
  :rationale
  "A DEFUN-Q function is a list, so passing it around as a value looks
 natural, and BricsCAD lets it work. Its NAME works everywhere."
@@ -1028,9 +1059,9 @@ natural, and BricsCAD lets it work. Its NAME works everywhere."
  :tag "read-leading-comment"
  :title "READ on a string starting with a comment"
  :kind :vendor-divergence
- :message ""
- :arguments "varies by call site -- comment kind (line / block), the active dialect, and what this call is about to return"
- :example ": [read-leading-comment] (read ...) on a string starting with a line comment returns NIL immediately, matching the real engine under --dialect bricscad."
+ :message "(read ...) of a string starting with a ~A comment returns NIL at once on BricsCAD V25 and V26, and the object after the comment on AutoCAD and BricsCAD V27; clautolisp ~A under ~(~A~)"
+ :arguments "the comment kind (\"line\" / \"block\"), what this call does, the dialect name"
+ :example ": [read-leading-comment] in PARSE: (read ...) of a string starting with a line comment returns NIL at once on BricsCAD V25 and V26, and the object after the comment on AutoCAD and BricsCAD V27; clautolisp returns NIL under bricscad-v26"
  :dialects
  "Neither vendor's `read' reference page documents comment-handling in
 its string argument at all (Autodesk's and Bricsys' pages are both
@@ -1052,13 +1083,8 @@ OTHER -- confirmed live against real installs, not inferred:
 - clautolisp's own reader is uniform and lenient: it always skips a
   leading comment, of either kind, and returns the following object.
 
-So `--dialect bricscad-v25' / `bricscad-v26' reproduce BricsCAD's NIL
-for both kinds (and warn for both), `bricscad-v27' skips silently; `--dialect autocad' skips both kinds
-silently, as AutoCAD 2022 does (2.4.50); `--strict' KEEPS clautolisp's lenient skip-and-return behaviour
-for both kinds but WARNS for both, because strict names no vendor and
-at least one real engine disagrees either way; `--dialect clautolisp'
-and `--lax' stay silent for both -- the same deliberate convenience
-already granted to every other clautolisp-only leniency."
+So `--dialect bricscad-v25' / `bricscad-v26' reproduce BricsCAD's NIL for
+both kinds, and every other dialect skips the comment."
  :rationale
  "A caller who wrote or generated a leading comment -- a `;;;;' file
 header, or an `;| ... |;' doc block -- and then handed the whole text
@@ -1073,6 +1099,63 @@ several calls later."
    ("Autodesk: read (AutoLISP), 2026 CHS" . "https://help.autodesk.com/cloudhelp/2026/CHS/AutoCAD-MAC-AutoLISP-Reference/files/GUID-5B50BB3E-C244-46E8-85D8-6A2D48B1FE51.htm")
    ("Bricsys: read (DevRef V26)" . "https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/read.htm")))
 
+(register-dialect-warning
+ :tag "comparison-divergence"
+ :title "< <= > >= on arguments the products order differently"
+ :kind :vendor-divergence
+ :message "(~A ...) stops at the first false pair on AutoCAD, which also accepts (>= x nil) and (<= nil x) for any x; BricsCAD signals a type error for these arguments. clautolisp ~A under ~(~A~)"
+ :arguments "the operator, what clautolisp does (\"signals, as BricsCAD\" / \"follows AutoCAD\"), the dialect name"
+ :example ": [comparison-divergence] in IN-RANGE: (< ...) stops at the first false pair on AutoCAD, which also accepts (>= x nil) and (<= nil x) for any x; BricsCAD signals a type error for these arguments. clautolisp follows AutoCAD under clautolisp"
+ :dialects
+ "AutoCAD compares the pairs from the left and stops at the first false one,
+so (< 2 1 'a) is nil there; it accepts nil on the right of >= and on the left
+of <= whatever the other argument. BricsCAD checks every pair and signals a
+type error for one it cannot compare. The BricsCAD dialects signal; the others
+follow AutoCAD. Arguments both products compare, or both refuse, are not
+reported."
+ :rationale
+ "A comparison with an unset variable, (>= x nil), silently answers T on
+AutoCAD and stops the program on BricsCAD."
+ :references
+ '(("clautolisp: emitted by" . "clautolisp/autolisp-builtins-core/source/api.lisp, RELATIONAL-ORDER-P")
+   ("clautolisp: the ticket" . "issues/closed/comparison-operators-vendor-semantics.issue")))
+
+(register-dialect-warning
+ :tag "intersectwith-order"
+ :title "The order of the points IntersectWith returns"
+ :kind :vendor-divergence
+ :message "IntersectWith: AutoCAD and BricsCAD return these ~D points in different orders (measured; the reference does not say); this run follows ~A. Do not rely on the order of the points."
+ :arguments "the number of points, the vendor followed"
+ :example ": [intersectwith-order] in CROSSINGS: IntersectWith: AutoCAD and BricsCAD return these 2 points in different orders (measured; the reference does not say); this run follows AutoCAD. Do not rely on the order of the points."
+ :dialects
+ "Both products find the same points and return them in different orders. The
+BricsCAD dialects follow BricsCAD's order, the others AutoCAD's."
+ :rationale
+ "A program that takes the first point takes another one on the other product.
+The call itself is portable, only its result differs, so --strict warns and
+does not signal."
+ :strict :warn
+ :references
+ '(("clautolisp: emitted by" . "clautolisp/cador/source/vlax-api.lisp, the IntersectWith method")))
+
+(register-dialect-warning
+ :tag "intersectwith-empty"
+ :title "What IntersectWith returns when there is no point"
+ :kind :vendor-divergence
+ :message "IntersectWith found no point: AutoCAD returns an empty array of doubles (vlax-variant-type 8197), as the reference says; BricsCAD an empty array of VARIANTs (8204). Test the upper bound, not the type."
+ :arguments "none"
+ :example ": [intersectwith-empty] in CROSSINGS: IntersectWith found no point: AutoCAD returns an empty array of doubles (vlax-variant-type 8197), as the reference says; BricsCAD an empty array of VARIANTs (8204). Test the upper bound, not the type."
+ :dialects
+ "The BricsCAD dialects and --lax return BricsCAD's array, the others the
+documented one."
+ :rationale
+ "A program that recognises the empty result by its type recognises it on one
+product only. The call itself is portable, only its result differs, so --strict
+warns and does not signal."
+ :strict :warn
+ :references
+ '(("clautolisp: emitted by" . "clautolisp/cador/source/vlax-api.lisp, the IntersectWith method")))
+
 ;;; ------------------------------------------------------------------
 ;;; :encoding — the *ENC-DIAGNOSTIC-CODES* family
 ;;; ------------------------------------------------------------------
@@ -1081,7 +1164,7 @@ several calls later."
 ;;; suppression surface, but each call site writes its own text, so
 ;;; MESSAGE stays empty here and EXAMPLE carries a real line. They are
 ;;; ALSO uniformly silenced by --lax, like every other dialect
-;;; diagnostic, and are never runtime errors.
+;;; diagnostic. Only enc-extension-used is an error under --strict.
 ;;;
 ;;; The authoritative per-code descriptions are in
 ;;; issues/closed/encoding-dispatch.issue under "Diagnostics"; what is
@@ -1103,6 +1186,7 @@ spelling and the dialect that does not have it. Silent under --lax."
 engine grew its own, and using the wrong one is silent -- the argument
 is ignored and the file is decoded with the default. The diagnostic is
 the only sign."
+ :silenceable t
  :references
  '(("clautolisp: authoritative descriptions" . "issues/closed/encoding-dispatch.issue, section \"Diagnostics\"")
    ("clautolisp: the situation model" . "issues/closed/encoding-situations-cli-options.issue")))
@@ -1117,12 +1201,18 @@ the only sign."
  "The --strict counterpart of enc-foreign-dialect: --strict reports EVERY
 encoding extension, whoever's it is, because strict means portable
 AutoLISP and portable AutoLISP has no encoding control at all. Only
---strict emits this; other dialects emit enc-foreign-dialect instead
-when the spelling is foreign to them."
+--strict emits this, and it is an error there: the encoding argument of OPEN,
+its ,ccs= suffix, the encoding argument of LOAD. Other dialects emit
+enc-foreign-dialect instead when the spelling is foreign to them. LISPSYS is
+simply absent under --strict: GETVAR gives nil, without a diagnostic, and SETVAR
+fails as for any unknown variable, so that code guarded by (getvar \"LISPSYS\")
+takes its portable branch."
  :rationale
  "It is the switch to run before shipping to an unknown engine: it lists
 every place the program depends on an encoding facility that portable
 AutoLISP does not define."
+ :strict :error
+ :silenceable t
  :references
  '(("clautolisp: authoritative descriptions" . "issues/closed/encoding-dispatch.issue, section \"Diagnostics\"")))
 
@@ -1269,7 +1359,7 @@ honoured and this diagnostic is emitted (warn-and-proceed); at the
 stricter setting it is refused instead. Silent under --lax.
 
 Listed in this register because it shares the bracketed-tag shape and
-the once-per-run, never-an-error discipline -- but note it is a TRUST
+the once-per-caller discipline, and is never an error -- but note it is a TRUST
 diagnostic, not a portability one: the same program on the same engine
 warns or not depending on where its files sit."
  :rationale
@@ -1513,22 +1603,29 @@ than by editing prose twice and letting the two drift."
   (format stream "The line is deliberately short. The tag is the stable name of the~%")
   (format stream "warning -- what to grep for, and what to look up here. The location~%")
   (format stream "is =FILE:LINE in FUNCTION=, with whichever parts are known.~%~%")
-  (format stream "A warning fires *once per source occurrence per run*, so a construct~%")
-  (format stream "inside a loop reports once, and a construct in a branch that is never~%")
-  (format stream "reached never reports at all.~%~%")
-  (format stream "Every warning is advisory: the program runs. Passing~%")
-  (format stream "=--portability-warning-mode error= turns a fired warning into a runtime~%")
-  (format stream "error instead (autolisp-spec ch.25); it is opt-in and never a dialect~%")
-  (format stream "default, because it changes whether the program runs.~%")
-  (format stream "~%The tags fall into five families. They share the bracketed shape~%")
-  (format stream "and the once-per-run discipline, but not their mechanism, so the~%")
-  (format stream "annex keeps them apart.~%")
+  (format stream "The dialect decides what is done with it:~%~%")
+  (format stream "- =--strict=: what is wrong with the *form* of the program -- an operator~%")
+  (format stream "  or an argument shape the dialects do not share -- is an *error*,~%")
+  (format stream "  =:non-portable-construct=, signalled after the line is printed, before the~%")
+  (format stream "  operation does anything, at every evaluation. What concerns its data or its~%")
+  (format stream "  environment is a warning. Each entry says which.~%")
+  (format stream "- =--clautolisp= and the vendor dialects *warn* about every divergence, also~%")
+  (format stream "  the ones the specification resolves, and stay silent about what they~%")
+  (format stream "  provide themselves.~%")
+  (format stream "- =--lax= is *silent*.~%~%")
+  (format stream "A warning is printed *once per session for each caller, function and tag*;~%")
+  (format stream "the caller is the innermost DEFUN, at top level the file being loaded or the~%")
+  (format stream "REPL. =--portability-warning-mode warn= turns the errors of =--strict= into~%")
+  (format stream "warnings, =--portability-warning-mode error= makes the other dialects signal~%")
+  (format stream "them. =(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil)= silences the warnings, never~%")
+  (format stream "an error; the user manual describes it, under \"The *AUTOLISP-WARN-OUT-OF-DIALECT* variable\".~%")
+  (format stream "~%The tags fall into five families.~%")
   (dolist (family '((:portability
                      . "Portability warnings --- a construct one engine has and another does not")
                     (:extension-notice
                      . "Extension notices --- a clautolisp extension used outside =--dialect clautolisp=")
                     (:vendor-divergence
-                     . "Vendor divergences --- clautolisp follows the spec where a vendor does not")
+                     . "Vendor divergences --- AutoCAD and BricsCAD answer the same form differently")
                     (:encoding
                      . "Encoding diagnostics --- the closed =*ENC-DIAGNOSTIC-CODES*= set")
                     (:trust
@@ -1553,6 +1650,18 @@ than by editing prose twice and letting the two drift."
                       (dialect-warning-arguments entry))
               (format stream
                       "The wording varies: this code is emitted from several call sites,~%each writing its own message. What is stable is the tag.~%~%"))
+          (format stream "*** What is done~%~%")
+          (format stream "- Under =--strict=: ~A.~%"
+                  (if (eq :error (dialect-warning-severity entry))
+                      "an error, after the line"
+                      "a warning"))
+          (when (dialect-warning-owners entry)
+            (format stream "- Silent under: ~{=--dialect ~(~A~)=~^, ~}.~%"
+                    (dialect-warning-owners entry)))
+          (when (dialect-warning-under-lax-p entry)
+            (format stream "- Printed under =--lax= too.~%"))
+          (format stream "- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil ~:[does not silence~;silences~] the warning.~%~%"
+                  (dialect-warning-silenceable-p entry))
           (format stream "*** How the dialects diverge~%~%~A~%~%"
                   (dialect-warning-dialects entry))
           (format stream "*** Why it matters~%~%~A~%~%"

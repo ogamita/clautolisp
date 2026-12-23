@@ -209,8 +209,12 @@ BricsCAD integers are 64-bit, except lsh / ~ (32-bit) and fix (a REAL past
 
 So no product signals. AutoCAD keeps the low byte of the code point,
 BricsCAD V25 best-fits to the code page, and V26 writes an escape. clautolisp
-signals: WRITE-LINE "the character with code 300 cannot be encoded", under
---dialect autocad. See encoding-replacement-character-option.issue.
+does not signal either: since 2.3.89 it writes what the dialect's product
+writes (or the character given with -Ereplacement-out) and warns
+[encoding-replacement], a warning about the data that stays one under --strict
+(deferred-dialect-warning-rules-section-7.issue, B.1). See
+encoding-replacement-character-option.issue. (When this section was measured,
+2.3.81 signalled: WRITE-LINE "the character with code 300 cannot be encoded".)
 (Case 539, ="utf8"= as the MODE, is a probe mistake: WCMATCH read "w,*" as
 an alternation.)
 

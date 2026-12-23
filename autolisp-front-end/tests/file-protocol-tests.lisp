@@ -3571,10 +3571,10 @@ fallback. Skipped when clautolisp-sbcl is not on disk."
                      (is (and (search "<" out) (search "[" out))
                          "~A: both handlers must run: ~S" label out)
                      ;; ERROR is a BricsCAD operator clautolisp adopts, and
-                     ;; warns under strict (clautolisp-error-silent-under-
+                     ;; warns under autocad (clautolisp-error-silent-under-
                      ;; autocad): the runtime's own raise must not earn the
-                     ;; user a [vendor-operator] notice from the engine, which
-                     ;; runs under its strict default.
+                     ;; user a [vendor-operator] notice from the engine,
+                     ;; whatever its dialect.
                      (is (not (search "[vendor-operator]" engine-diagnostics))
                          "~A: the runtime's raise must not warn: ~S"
                          label engine-diagnostics)
@@ -3588,14 +3588,15 @@ its message (clautolisp outside --dialect bricscad) the message a handler
 gets is MSG verbatim; where ERROR drops it (BricsCAD, and clautolisp
 --dialect bricscad) or is absent (AutoCAD, simulated by unbinding ERROR), it
 is quoted inside the host's bad-argument error. alfe defines no ERROR of its own: unbound before, it is
-still unbound after. And it warns nothing on the engine, whose dialect is
-the strict default. Skipped when clautolisp-sbcl is not on disk."
+still unbound after. And it warns nothing on the engine. Skipped when clautolisp-sbcl is not on disk."
   (let ((binary (clautolisp-engine-binary)))
     (if (not binary)
         (is (null (clautolisp-engine-binary))
             "clautolisp-sbcl not present; alfe-error test skipped.")
         (loop for (no-rest dialect unbind-error-p)
-                in '((t "autocad" nil) (nil "bricscad" nil) (t "autocad" t))
+                in '((t "autocad" nil) (nil "bricscad" nil) (t "autocad" t)
+                     ;; strict has no ERROR, whatever the user unbinds
+                     (t "strict" t))
               do (multiple-value-bind (statuses stdout stderr engine-diagnostics)
                      (drive-hosted-engine
                       binary

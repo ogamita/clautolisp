@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.9
+#+VERSION: 0.14.10
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.9*.
+The current document version is *0.14.10*.
 
 Any modification of this document must increment its version number.
 
@@ -303,7 +303,7 @@ lone CR met by LOAD per dialect (case 3: every dialect but =lax= warns
 | =autocad=       | kept (13)                     | yes     |
 | =bricscad=      | read as LF (10)               | yes     |
 | =clautolisp=    | kept (13)                     | yes     |
-| =strict=        | kept (13)                     | yes     |
+| =strict=        | error; warn mode: kept (13)   | yes     |
 | =lax=           | kept (13)                     | no      |
 
 =clautolisp= and =strict= keep the CR because that is what READ does in
@@ -1238,14 +1238,14 @@ loop with a body, the value over an empty list — was measured identical
 on both hosts.
 
 *** clautolisp
-Returns `nil` for a body-less `foreach` by default — under ~--strict~,
-~--autocad~ and ~--clautolisp~ — following the rule stated under /Return
+Returns `nil` for a body-less `foreach` by default — under ~--strict~ (in
+its warn mode), ~--autocad~ and ~--clautolisp~ — following the rule stated under /Return
 Values/ and AutoCAD (2022 and 2026 both measured `nil`). The return is
 now DISCRIMINATED BY DIALECT, like every other recognised vendor
 divergence: under ~--dialect bricscad~ (and ~--lax~) it returns the
-*list*, matching BricsCAD. ~--dialect bricscad~ and ~--strict~ also emit
-a `[foreach-empty-body]` portability warning, since the two answers are
-not portable. An empty list returns `nil` under every dialect — the
+*list*, matching BricsCAD. Every dialect but ~--lax~ also reports
+`[foreach-empty-body]`, since the two answers are not portable, and
+~--strict~ signals. An empty list returns `nil` under every dialect — the
 hosts agree there, so nothing diverges and nothing warns. Implemented in
 ~clautolisp/autolisp-runtime/source/api.lisp~ (FOREACH-EMPTY-BODY-RESULT),
 called by both the interpreter and the compiler so the two cannot drift;
@@ -1906,11 +1906,11 @@ error model:
   symbol, or ~&rest~ appearing after ~/~ (where it would name a local
   rather than introduce a rest parameter).
 
-Dialect handling: ~&rest~ is accepted under every dialect. It is silent
+Dialect handling: ~&rest~ is accepted under every dialect but =strict=. It is silent
 under =clautolisp=, =lax= and the BricsCAD dialects (where it is native,
-though undocumented); under =strict= and the AutoCAD dialects it draws
-the =[lambda-list-extension]= dialect portability warning (see
-/Normative Rules: Dialect Portability Warnings/), since AutoCAD has no
+though undocumented); under the AutoCAD dialects it draws the
+=[lambda-list-extension]= dialect portability warning, and under =strict=
+an error (see /Normative Rules: Dialect Portability Warnings/), since AutoCAD has no
 rest parameter.
 
 Only =&REST= (in any case) is a separator. A bare ~&~ is an ordinary
@@ -3324,7 +3324,7 @@ See "The Comparison Operators =, /=, <, <=, >, >=" for the shared rules and the 
 *** clautolisp
 clautolisp implementation deviation — not part of the normative specification above. Divergence case 2 (resolved: AutoCAD adopted). The vendors differ on:
 - ~(> nil 1 "a")~: AutoCAD ~nil~ (normative), BricsCAD type error.
-Under ~--autocad~, ~--clautolisp~ and ~--lax~ clautolisp gives AutoCAD's answer silently. Under ~--dialect bricscad~ it signals the type error, as BricsCAD does, and emits a ~[comparison-divergence]~ portability warning; under ~--strict~ it gives AutoCAD's answer and also warns. A comparison of two arguments never diverges except ~(>= x nil)~ and ~(<= nil x)~ with ~x~ neither nil, a number nor a string. Under a BricsCAD dialect the error reads as BricsCAD's, =bad argument type <X> ; expected <NUMBER> at [>=]=, X the refused pair's left argument. Implemented in ~clautolisp/autolisp-builtins-core/source/api.lisp~ (RELATIONAL-ORDER-P); see ~issues/closed/comparison-operators-vendor-semantics.issue~.
+Under ~--autocad~, ~--clautolisp~ and ~--lax~ clautolisp gives AutoCAD's answer. Under ~--dialect bricscad~ it signals the type error, as BricsCAD does. Every dialect but ~--lax~ reports ~[comparison-divergence]~, and ~--strict~ signals. A comparison of two arguments never diverges except ~(>= x nil)~ and ~(<= nil x)~ with ~x~ neither nil, a number nor a string. Under a BricsCAD dialect the error reads as BricsCAD's, =bad argument type <X> ; expected <NUMBER> at [>=]=, X the refused pair's left argument. Implemented in ~clautolisp/autolisp-builtins-core/source/api.lisp~ (RELATIONAL-ORDER-P); see ~issues/closed/comparison-operators-vendor-semantics.issue~.
 
 #+LATEX: \newpage
 
@@ -3377,7 +3377,7 @@ clautolisp implementation deviation — not part of the normative specification 
 - ~(>= 'a nil)~: AutoCAD ~T~ (normative), BricsCAD type error.
 - ~(>= nil 1 "a")~: AutoCAD ~nil~ (normative), BricsCAD type error.
 - ~(<= nil 'a)~ (the mirror, also with a list or ~T~): AutoCAD ~T~ (normative), BricsCAD V25 / V27 type error.
-Under ~--autocad~, ~--clautolisp~ and ~--lax~ clautolisp gives AutoCAD's answer silently. Under ~--dialect bricscad~ it signals the type error, as BricsCAD does, and emits a ~[comparison-divergence]~ portability warning; under ~--strict~ it gives AutoCAD's answer and also warns. A comparison of two arguments never diverges except ~(>= x nil)~ and ~(<= nil x)~ with ~x~ neither nil, a number nor a string. Under a BricsCAD dialect the error reads as BricsCAD's, =bad argument type <X> ; expected <NUMBER> at [>=]=, X the refused pair's left argument. Implemented in ~clautolisp/autolisp-builtins-core/source/api.lisp~ (RELATIONAL-ORDER-P); see ~issues/closed/comparison-operators-vendor-semantics.issue~.
+Under ~--autocad~, ~--clautolisp~ and ~--lax~ clautolisp gives AutoCAD's answer. Under ~--dialect bricscad~ it signals the type error, as BricsCAD does. Every dialect but ~--lax~ reports ~[comparison-divergence]~, and ~--strict~ signals. A comparison of two arguments never diverges except ~(>= x nil)~ and ~(<= nil x)~ with ~x~ neither nil, a number nor a string. Under a BricsCAD dialect the error reads as BricsCAD's, =bad argument type <X> ; expected <NUMBER> at [>=]=, X the refused pair's left argument. Implemented in ~clautolisp/autolisp-builtins-core/source/api.lisp~ (RELATIONAL-ORDER-P); see ~issues/closed/comparison-operators-vendor-semantics.issue~.
 
 #+LATEX: \newpage
 
@@ -5412,22 +5412,20 @@ function entries for the per-function detail and the vendor sources.
 
 *** clautolisp dispatch for ~LISPSYS~
 clautolisp accepts ~(getvar "LISPSYS")~ and ~(setvar "LISPSYS" n)~
-under every dialect — extensions are always available, the dialect
-controls diagnostic emission. Per encoding-dispatch.issue:
+under every dialect but ~--strict~, where the variable does not exist.
+Per encoding-dispatch.issue:
 
 | Dialect          | ~GETVAR~ / ~SETVAR~ on ~LISPSYS~ |
 |------------------+----------------------------------|
 | ~--autocad-2026~ | silent (native dialect)          |
-| ~--strict~       | ~enc-extension-used~             |
+| ~--strict~       | absent: ~nil~ / unknown variable |
 | ~--bricscad-v26~ | ~enc-foreign-dialect~ / bricscad (BricsCAD V23.1+ has LISPSYS too -- to revisit) |
 | ~--clautolisp~   | ~enc-foreign-dialect~ / clautolisp |
 
 Additionally, ~(setvar "LISPSYS" n)~ with ~n \notin {0,1,2}~ emits
 ~enc-lispsys-out-of-range~ under all dialects; the write itself
 still proceeds (matching the vendor 'permissive but warn'
-behaviour). The diagnostics are advisory — user code that calls
-~LISPSYS~ keeps running under every dialect; only the diagnosis
-varies. See the encoding-dispatch.issue 'Diagnostics' section for
+behaviour). The diagnostics are advisory. See the encoding-dispatch.issue 'Diagnostics' section for
 the full enc-* code table.
 
 ** Representation-Level Notes
@@ -8113,12 +8111,12 @@ above:
   other name there (unmeasured). Honoured as BricsCAD V25 does: mode ~"w"~
   writes the byte-order mark first; ~"a"~ on an existing file writes none;
   ~"a"~ creating the file writes it, as ~"w"~ (unmeasured).
-- ~strict~ warns for every form (not portable); ~clautolisp~ and ~lax~ are
-  silent.
+- ~strict~ signals for every form (not portable), before the file is opened;
+  ~clautolisp~ and ~lax~ are silent.
 
-The warning is printed at each call, through the encoding-diagnostic channel
-(pragma-suppressible; ~(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil)~ silences
-it); ~clal-lint-encoding-extensions~ reports the same forms statically.
+The warning is printed once per caller (chapter 25), through the
+encoding-diagnostic channel (pragma-suppressible;
+~(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil)~ silences it); ~clal-lint-encoding-extensions~ reports the same forms statically.
 
 *AutoCAD dialects: the encoding AutoCAD uses* (clautolisp 2.2.222,
 =autocad-open-encoding-lispsys-divergence=; clautolisp implementation
@@ -9444,7 +9442,7 @@ spelling, which shows the shortest digits that read back to the same value
 (=0.3333333333333333=, =1000000.0=, =1.2345678e7=, =1.0e-5=). Neither
 vendor's choice follows from a format specifier, so the first time a real
 the two products spell differently is printed, every dialect but =lax=
-prints a =[real-format]= notice -- once per session. =rtos= (with an explicit
+prints a =[real-format]= notice -- once per caller, and never an error. =rtos= (with an explicit
 precision) is the portable way to print a real; =rtos= and =command= tokens
 keep the full value under every dialect.
 
@@ -9465,8 +9463,8 @@ clautolisp implementation deviation -- not part of the normative
 specification above. =(prin1 x nil)= follows the same per-dialect rule as
 =princ= (see its "Tested Behaviour (explicit NIL file)" and "clautolisp: an
 explicit NIL file"): an error and a =[printer-nil-file]= warning under
-=--dialect autocad=, as AutoCAD 2022 does; output to the command line,
-warned under =--strict=, silent under the other dialects.
+=--dialect autocad=, as AutoCAD 2022 does; an error under =--strict=;
+output to the command line, with the warning but under =--lax=, elsewhere.
 
 #+LATEX: \newpage
 
@@ -9546,11 +9544,11 @@ of the dialect divergence rules, the documented behaviour normative.
 
 - =--dialect autocad= (every version): reproduces AutoCAD 2022 -- an
   explicit NIL file is a bad-argument error -- and warns;
-- =--strict=: prints to the command line, as documented, and warns;
-- =--dialect bricscad=, =--dialect clautolisp=, =--lax=: print to the
-  command line, silently.
+- =--strict=: the line, then an error;
+- =--dialect bricscad=, =--dialect clautolisp=: print to the command line,
+  and warn; =--lax= prints there silently.
 
-The warning is =[printer-nil-file]=, once per run. The one-argument call
+The warning is =[printer-nil-file]=, once per caller. The one-argument call
 (=(princ x)=) is the same everywhere and never warns. Portable spelling:
 omit the argument, =(if f (princ x f) (princ x))=. AutoCAD 2026 and
 LISPSYS 1 / 2 are unmeasured and assumed to behave as AutoCAD 2022
@@ -9618,8 +9616,8 @@ clautolisp implementation deviation -- not part of the normative
 specification above. =(print x nil)= follows the same per-dialect rule as
 =princ= (see its "Tested Behaviour (explicit NIL file)" and "clautolisp: an
 explicit NIL file"): an error and a =[printer-nil-file]= warning under
-=--dialect autocad=, as AutoCAD 2022 does; output to the command line,
-warned under =--strict=, silent under the other dialects.
+=--dialect autocad=, as AutoCAD 2022 does; an error under =--strict=;
+output to the command line, with the warning but under =--lax=, elsewhere.
 
 #+LATEX: \newpage
 
@@ -10112,15 +10110,15 @@ Aborts the running evaluation; ~*error*~ handlers may run.
 clautolisp implementation deviation -- not part of the normative
 specification above.
 
-clautolisp provides ~error~ as a builtin under every dialect. The message of
+clautolisp provides ~error~ as a builtin under every dialect but ~--strict~. The message of
 the error it signals is the text of ~message~, except under ~--dialect
-bricscad~, which signals "error" as BricsCAD does and says so once per run
+bricscad~, which signals "error" as BricsCAD does and says so once per caller
 (~[error-message-lost]~, ~issues/closed/error-processing-per-dialect.issue~).
 It is a BricsCAD operator (chapter 25, case 1, extension) that clautolisp also
-adopts as its own extension: a call emits the once-per-session
-~[vendor-operator]~ notice (~ERROR is a BricsCAD-only operator~) under
-~--autocad~ and ~--strict~, and is silent under ~--bricscad~, ~--clautolisp~
-and ~--lax~; the call proceeds in every dialect
+adopts as its own extension: a call emits the ~[vendor-operator]~ notice
+(~ERROR is a BricsCAD-only operator~) under ~--autocad~, and is silent under
+~--bricscad~, ~--clautolisp~ and ~--lax~; under ~--strict~ the operator is
+absent, the notice preceding the undefined-function error
 (~issues/closed/clautolisp-error-silent-under-autocad.issue~).
 
 #+LATEX: \newpage
@@ -10204,8 +10202,8 @@ Unconditionally cancels the running LISP code and terminates LISP processing for
 clautolisp accepts an OPTIONAL integer ~status~ argument (the
 exit-status channel; see ~autolisp-set-status~). ~(quit N)~ terminates
 with exit code ~N~; bare ~(quit)~ terminates with the pending status.
-Supplying the argument is a clautolisp extension: under ~--strict~ /
-~--autocad~ / ~--bricscad~ it emits a non-fatal out-of-dialect WARNING
+Supplying the argument is a clautolisp extension: under ~--autocad~ /
+~--bricscad~ it emits an out-of-dialect WARNING, under ~--strict~ an error
 (the zero-arg form stays standard and silent).
 
 *** Return Values
@@ -15309,9 +15307,8 @@ Sets the session's pending exit status.
 
 *** Exceptional Situations
 - ~:invalid-integer-argument~ when ~status~ is not a number.
-- Under ~--strict~ / ~--autocad~ / ~--bricscad~ the call emits a
-  non-fatal out-of-dialect WARNING (dialect problems warn, never
-  error); the status is still recorded. Silent under ~--clautolisp~
+- Under ~--autocad~ / ~--bricscad~ the call emits an out-of-dialect
+  WARNING and the status is recorded; under ~--strict~ it is an error. Silent under ~--clautolisp~
   and ~--lax~.
 
 *** Examples
@@ -15361,8 +15358,8 @@ An integer (0 when the channel was never touched).
 None.
 
 *** Exceptional Situations
-- Under ~--strict~ / ~--autocad~ / ~--bricscad~ the call emits a
-  non-fatal out-of-dialect WARNING; it still returns the status.
+- Under ~--autocad~ / ~--bricscad~ the call emits an out-of-dialect
+  WARNING and still returns the status; under ~--strict~ it is an error.
   Silent under ~--clautolisp~ and ~--lax~.
 
 *** Examples
@@ -31377,11 +31374,11 @@ others a successful ~entmake~, ~open~, ~write-line~ ... sets it to 0.
 *** clautolisp
 clautolisp implementation note -- not part of the normative specification
 above. Since clautolisp 2.3.85, =(setvar "ERRNO" n)= writes the session
-errno and returns =n= in every dialect, as the products do (before, it
+errno and returns =n= in every dialect but =--strict=, as the products do (before, it
 signalled "Sysvar ERRNO is read-only"). Being an undocumented tolerance
 that every engine has, it is flagged by the =[errno-setvar]= notice --
-once per run, under =--dialect autocad=, =--dialect bricscad= and
-=--strict= (pjb, 2026-11-03); =--clautolisp= and =--lax= are silent. The
+under =--dialect autocad= and =--dialect bricscad= (pjb, 2026-11-03), an
+error under =--strict=; =--clautolisp= and =--lax= are silent. The
 same treatment as =[vl-catch-all-apply-arity]=
 (=errno-setvar-accepted-by-vendors=).
 
@@ -67088,8 +67085,8 @@ follow the dialect's product (AutoCAD: strings, ~<Entity name: 0>~;
 BricsCAD: entity names, pair omitted); a pointer to an erased object is
 still the same entity name, whose ~entget~ is ~nil~. A handle string in
 a pointer code is an error under the vendor dialects, as on both
-vendors; under ~--dialect clautolisp~ and ~strict~ it is stored with an
-~[entmake-pointer-value]~ warning, under ~lax~ silently -- that
+vendors, and under ~strict~; under ~--dialect clautolisp~ it is stored with
+an ~[entmake-pointer-value]~ warning, under ~lax~ silently -- that
 acceptance is the deviation. Where cador also deviates: an entity it
 created in model or paper space
 carries no ~(330 . <block record>)~ owner, and the header groups come
@@ -99808,15 +99805,24 @@ selected dialect. The canonical example is the ~&rest~ parameter in
 (and to ~clautolisp~) but unsupported by AutoCAD, which has no
 variable-arity user functions.
 
-These warnings are *advisory*. They do not alter evaluation: under a
-dialect whose target host supports the construct natively, the construct
-runs and *no* warning is produced; under a dialect whose target host
-lacks it, the construct still runs in ~clautolisp~ (which is a superset)
-but a warning is printed. A construct that is portable under the active
-dialect never warns. An implementation may additionally offer a knob that
-escalates such a warning to an error (compare the ~:strict-error~
-diagnostic mode of ~:unbound-variable-mode~, chapter 3); escalation is
-optional and non-conforming when it changes whether a program runs.
+Under every dialect but ~strict~ these warnings are *advisory*: they do not
+alter evaluation. Under a dialect whose target host supports the construct
+natively, the construct runs and *no* warning is produced; under a dialect
+whose target host lacks it, the construct still runs in ~clautolisp~ (which
+is a superset) and a warning is printed.
+
+Under ~strict~, the portable subset, such a construct is an *error*
+(~:non-portable-construct~): the same line is printed, then the error is
+signalled, before the operation has any effect. What only one vendor
+provides is *absent* there: ~(type vle-nth0)~ is ~nil~ and a call of it is
+an undefined-function error, so that a program which tests for an operator
+takes its portable branch.
+
+The option ~--portability-warning-mode warn|error~ chooses between the two
+under any dialect. Its default is ~error~ under ~strict~, ~warn~ elsewhere.
+A warning about a *result* -- a character replaced on output, a real two
+products print differently, a path, a trust decision -- never becomes an
+error. A construct that is portable under the active dialect never warns.
 
 *** Behavior versus warning, and the divergence taxonomy
 The ~&rest~ example above is one of several *kinds* of portability
@@ -99837,7 +99843,8 @@ diagnostic written to the diagnostic channel (~*error-output*~); it is
 independent of whether the call returns or exits, and it never changes
 the value channel (stdout / the return value), so a dialect that
 reproduces a vendor stays byte-faithful on the value channel while
-clautolisp adds the warning on the side channel.
+clautolisp adds the warning on the side channel. The one exception is the
+~error~ mode (~strict~'s default): the operation is then not performed.
 
 **** Two sources of divergence
 A behavior is either *specified* — written in the AutoCAD reference
@@ -99855,73 +99862,74 @@ For each (function, argument-shape) clautolisp classifies the behavior:
 |---+------------------------------------------+----------------------------------------------------------------------------------------------------------+---------------------------------------------------|
 | 0 | *Common.* Both documents specify the     | the common behavior                                                                                       | nobody                                            |
 |   | same and both products match.            |                                                                                                          |                                                   |
-| 1 | *Extension.* Specified/present for some  | clautolisp (a superset) performs the owning vendor's behavior in every dialect                           | every dialect except the owner and ~lax~          |
-|   | implementations only.                    |                                                                                                          |                                                   |
-| 2 | *Divergence (resolved).* Vendors behave  | the autolisp-spec ADOPTS one vendor as normative (the ~*** clautolisp~ note records which and why — the  | the *deviant* (non-adopted) vendor's              |
-|   | differently — the DOCUMENTS differ, or a  | better-specified vendor, historically AutoCAD). The adopted-vendor dialect and ~clautolisp~ perform the   | dialect, and ~strict~ (~lax~ silent)              |
-|   | product contradicts an agreed document;   | normative behavior silently; ~strict~ performs it but WARNS (any divergence is unsafe to rely on); the    |                                                   |
-|   | the autolisp-spec resolves it.            | DEVIANT vendor's dialect reproduces the other behavior and warns (recognised, *not condoned*); ~lax~      |                                                   |
-|   |                                           | does the most useful thing, silent.                                                                       |                                                   |
-| 3 | *Divergence (unresolved, symmetric).* The | each vendor dialect its own document's behavior; ~clautolisp~ picks one; ~strict~ the safe /              | *every dialect except ~lax~* (symmetric)          |
-|   | autolisp-spec adopts NEITHER — genuinely  | most-restrictive one                                                                                      |                                                   |
+| 1 | *Extension.* Specified/present for some  | clautolisp (a superset) performs the owning vendor's behavior in every dialect but ~strict~, which does   | every dialect except the owner and ~lax~;         |
+|   | implementations only.                    | not have it                                                                                              | ~strict~ signals                                  |
+| 2 | *Divergence (resolved).* Vendors behave  | the autolisp-spec ADOPTS one vendor as normative (the ~*** clautolisp~ note records which and why — the  | *every dialect except ~lax~*; ~strict~ signals    |
+|   | differently — the DOCUMENTS differ, or a  | better-specified vendor, historically AutoCAD). The adopted-vendor dialect and ~clautolisp~ perform the   |                                                   |
+|   | product contradicts an agreed document;   | normative behavior; the DEVIANT vendor's dialect reproduces the other behavior (recognised, *not          |                                                   |
+|   | the autolisp-spec resolves it.            | condoned*); ~lax~ does the most useful thing                                                              |                                                   |
+| 3 | *Divergence (unresolved, symmetric).* The | each vendor dialect its own product's behavior; ~clautolisp~ picks one                                    | *every dialect except ~lax~*; ~strict~ signals    |
+|   | autolisp-spec adopts NEITHER — genuinely  |                                                                                                          |                                                   |
 |   | irreconcilable, no portable-safe choice.  |                                                                                                          |                                                   |
 
 **** Dialect roles
 - ~lax~ — do whatever is most useful to the program; *never* warn.
 - ~--autocad~ / ~--bricscad~ — reproduce that product's real behavior.
-  Silent for that product's own extensions and for behavior the
-  autolisp-spec adopts as normative. A vendor dialect warns only when it
-  reproduces a divergence the autolisp-spec did *not* adopt from it — the
-  deviant side of a resolved divergence (case 2), or either side of an
-  unresolved one (case 3). The diagnostic is on ~*error-output*~ and does
-  not disturb the value-faithful reproduction.
-- ~clautolisp~ — the superset. For an extension it runs it; for a
-  divergence it performs the autolisp-spec's adopted normative behavior
-  (case 2) or its own recorded pick (case 3); the choice is stated in the
-  function's ~*** clautolisp~ note. It is silent whenever its behavior is
-  the adopted/normative one, and warns only in case 3.
-- ~strict~ — the portable/conservative choice: it performs the adopted
-  normative behavior (case 2) or the safe / most-restrictive one (case
-  3), and it *warns whenever any other dialect would* — on every
-  extension used outside its owning dialect, and on *every* divergence,
-  resolved or not, because a divergence of any kind makes the feature
-  unsafe to rely on. Code that runs clean (no warning) under ~strict~ is
-  portable.
+  Silent for that product's own extensions; warns for the other product's,
+  and for *every* divergence between the two, whichever side the
+  autolisp-spec adopted: the program runs as on its product, and is told
+  what will not run the same on the other. The diagnostic is on
+  ~*error-output*~ and does not disturb the value-faithful reproduction.
+- ~clautolisp~ — the superset, and the default dialect of the clautolisp
+  program. For an extension it runs it; for a divergence it performs the
+  autolisp-spec's adopted normative behavior (case 2) or its own recorded
+  pick (case 3); the choice is stated in the function's ~*** clautolisp~
+  note. It warns for every divergence and for the operators only one vendor
+  provides; it is silent for its own extensions, the vendor operators it
+  adopted included.
+- ~strict~ — the portable subset. What both products do alike runs, in
+  silence; everything else is an *error*: an operator only one of them has
+  is absent, a construct or an argument shape they treat differently
+  signals ~:non-portable-construct~ after its line. With
+  ~--portability-warning-mode warn~ it performs the adopted normative
+  behavior (case 2) or the safe one (case 3) and warns instead. Code that
+  runs clean under ~strict~ is portable.
 
 **** Resolution, symmetry, and error
 1. *Resolution.* The autolisp-spec is clautolisp's normative reference;
    when vendors diverge it normally ADOPTS one vendor's behavior as
    normative — typically the one with the explicit, coherent
    specification (historically AutoCAD, the reference AutoLISP). The
-   other vendor's behavior is then recognised but *not condoned*: only
-   its dialect (and ~strict~) warn, while ~clautolisp~ and the adopted
-   vendor's dialect perform the normative behavior silently. Record the
-   adoption, with its documentary evidence, in the function's
+   other vendor's behavior is then recognised but *not condoned*. The
+   adoption says what ~clautolisp~ does, not who warns: a program written
+   for the adopted vendor still behaves differently on the other. Record
+   the adoption, with its documentary evidence, in the function's
    ~*** clautolisp~ note.
-2. *Symmetry (residual).* Only when the autolisp-spec adopts NEITHER
-   vendor (case 3) is the warning fully symmetric — every dialect except
-   ~lax~ — because no behavior is privileged. A *majority* behavior does
-   not make it "right". Classifying a difference as case 2 (resolved) vs
-   case 3 (unresolved) needs probe results matched against *both*
-   reference documents; until that evidence exists, treat it as case 3
-   (symmetric) so no vendor is wrongly blamed.
-3. *Strict warns on any divergence.* Independently of the case, ~strict~
-   emits a warning whenever the active feature diverges across vendors —
-   the purpose of ~strict~ is to surface every portability hazard, not to
-   pick winners. It still *performs* the adopted or safe behavior; only
-   the warning is unconditional.
+2. *Symmetry.* Divergence is a relation: when the products differ, every
+   dialect except ~lax~ reports it. A *majority* behavior does not make it
+   "right". Classifying a difference as case 2 (resolved) vs case 3
+   (unresolved) needs probe results matched against *both* reference
+   documents.
+3. *Strict signals on any divergence.* Independently of the case, ~strict~
+   signals whenever the active feature diverges across vendors — the
+   purpose of ~strict~ is to refuse every portability hazard, not to pick
+   winners. The error is signalled at every evaluation, before any side
+   effect.
 4. *Error is a behavior.* A dialect's chosen behavior may be to signal an
-   error (AutoLISP-level: ~nil~ + ~ERRNO~, or an ~*error*~ exit). The
-   warning, when due, is issued *before* the error. A hard abort of an
-   otherwise-running program happens only under the opt-in
-   ~--portability-warning-mode error~ escalation (see the ~*** Statement~
-   above), never as a dialect default.
+   error (AutoLISP-level: ~nil~ + ~ERRNO~, or an ~*error*~ exit), because
+   the product does. The warning, when due, is issued *before* the error.
+   That error is the product's; the ~:non-portable-construct~ error of the
+   ~error~ mode is clautolisp's. An argument that *crashes* a product is
+   reported as an error too, never reproduced: under the ~warn~ mode the
+   line is printed and the evaluation goes on.
+5. *Silencing.* ~(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil)~ silences the
+   warnings. It never cancels an error.
 
 **** Message form
 Each warning carries a distinct bracketed tag naming the construct
 (e.g. ~[lambda-list-extension]~, ~[terpri-file-extension]~), the active
 dialect, and, where useful, the fix. Tests key on the tag substring.
-The once-per-occurrence rule below applies to every case.
+The once-per-caller rule below applies to every case.
 
 *** Runtime semantics (executing implementation)
 In an executing implementation such as ~clautolisp~ the warning is a
@@ -99933,23 +99941,21 @@ In an executing implementation such as ~clautolisp~ the warning is a
   supports an extension and avoids it when it does not — is never
   evaluated on a host that lacks it, and therefore produces no warning
   and causes nothing wrong to happen.
-- Each distinct source *occurrence* warns *at most once per run*, on its
-  first evaluation. The first time ~foo~ (a ~defun~ using ~&rest~) is
-  evaluated, the warning prints; subsequent evaluations of the *same*
-  ~foo~ — including evaluations inside a loop — are silent.
-- A *different* occurrence warns separately: if ~bar~ also uses ~&rest~,
-  the first evaluation of ~bar~ prints its own warning, independently of
-  ~foo~'s. The dedup key is the occurrence, not the construct class.
-- For ~defun~ specifically the warning attaches to the definition site,
-  so it is rare in practice (once per definition); for warnings about a
-  specific function or argument usage the trigger is the call site, but
-  the same once-per-occurrence rule applies — an incompatible expression
-  executed repeatedly warns only on its first execution.
+- An *error* is signalled at every evaluation; it is never deduplicated.
+- A *warning* is printed at most once per session for each triple of the
+  *caller* -- the innermost user function (~defun~) running, or the file
+  being loaded, or the REPL -- the *function* reported on, and the *tag*.
+  Evaluated in a loop, or again by the next call of the same caller, the
+  construct is silent.
+- A *different* caller warns separately: if ~foo~ and ~bar~ both call
+  ~(vle-nth0 …)~, each is reported, since each has to be corrected.
+- For ~defun~ itself the caller is the function being defined, so a
+  ~&rest~ parameter is reported once per definition.
 
 A representative message form:
 
 #+begin_example
-DIALECT WARNING: DEFUN FOO with &REST only works in bricscad and clautolisp
+[lambda-list-extension] drawing.lsp:12 in FOO: DEFUN `&REST': rest parameter not portable to autocad-2026
 #+end_example
 
 *** Contrast with static analysis
@@ -99957,7 +99963,7 @@ A static-analysis tool built on the same knowledge base behaves
 differently by necessity: it must report *every* potentially incompatible
 occurrence whether or not it is ever evaluated, because it generally
 cannot prove that a given expression is unreachable or guarded. Thus the
-run-time discipline ("warn once, and only for what actually executes")
+run-time discipline ("warn once per caller, and only for what actually executes")
 and the static discipline ("flag every occurrence") are two consumers of
 *one* portability knowledge base — the catalogue of which constructs are
 supported by which host/dialect. The same catalogue feeds the

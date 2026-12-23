@@ -23,7 +23,7 @@
     (run-autolisp-string
      source
      :setup-fn #'install-core-into
-     :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect-name))))
+     :dialect (%test-dialect dialect-name))))
 
 (defun %typefn-name (dialect-name source)
   "The name of the symbol SOURCE yields under DIALECT-NAME, or the value when
@@ -91,6 +91,7 @@ it is not a symbol (NIL included)."
 ;;;; Autodesk documents DEFUN-Q as defining "a function as a list".
 
 (test defun-q-function-is-a-list
+  (with-strict-warnings
   (dolist (dialect '(:bricscad-v27 :bricscad-v25 :autocad-2022 :strict))
     (flet ((dq-run (source) (%typefn-run dialect source))
            (dq-name (source) (%typefn-name dialect source)))
@@ -127,7 +128,7 @@ it is not a symbol (NIL included)."
       (is (search "DQ"
                   (clautolisp.autolisp-runtime:autolisp-string-value
                    (dq-run "(defun-q dq (a) a) (vl-catch-all-error-message (vl-catch-all-apply (function (lambda () (dq 1 2))) nil))")))
-          "~S arity names it" dialect))))
+          "~S arity names it" dialect)))))
 
 (test a-list-operator-is-evaluated
   ;; BricsCAD V27 and AutoCAD 2022 (2026-12-18): ((quote ((x) (* x 2))) 3)

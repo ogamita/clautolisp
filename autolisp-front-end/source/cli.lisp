@@ -352,11 +352,16 @@ Actions (processed in order):
                          lines run from its script after alfe's session.
 
 Dialect, host, encoding:
-  --dialect NAME         strict (default), autocad[-mac][-YEAR], autocad-2022,
-                         autocad-2026, bricscad[-mac|-linux][-vNN], bricscad-v25,
-                         bricscad-v26, clautolisp, lax. Unversioned vendor => last
+  --dialect NAME         clautolisp (default), strict, autocad[-mac][-YEAR],
+                         autocad-2022, autocad-2026, bricscad[-mac|-linux][-vNN],
+                         bricscad-v25, -v26, -v27, lax. Unversioned vendor => last
                          known version; unqualified platform => windows.
                          Honoured under --clautolisp; ignored under --autocad/--bricscad.
+  --portability-warning-mode warn|error
+                         --clautolisp: what is not portable to the dialect is
+                         reported, and the program goes on (warn) or gets an error
+                         (error). Default: error under strict, warn elsewhere.
+                         Ignored, with a warning, under --autocad/--bricscad.
   --list-dialects        Print every --dialect name (strict first, lax last) and exit.
   --list-hosts           Print the --host backends with a one-line summary and exit.
   --list-situations      Print the encoding situations (source/file/console/…) and exit.
@@ -687,7 +692,7 @@ error rather than silently last-winning."
    ;; first-match-wins lookup picks them up.
    ;; Backend selectors set ONLY the backend; the dialect is resolved
    ;; later by EFFECTIVE-DIALECT (alfe-clautolisp-dialect.issue point 1):
-   ;; --clautolisp runs the strict dialect by default and honours an
+   ;; --clautolisp runs the clautolisp dialect by default and honours an
    ;; explicit --dialect (in any order); --autocad / --bricscad impose
    ;; the CAD's own dialect and ignore --dialect.
    (make-option-spec
@@ -1922,13 +1927,13 @@ the CAD, which has no aldo (use --clautolisp, or drop ~:[it~;them~])"
   "Resolve the dialect to run, per alfe-clautolisp-dialect.issue point 1.
 A CAD backend imposes its own dialect and IGNORES --dialect; the
 clautolisp backend (the default) HONOURS --dialect, defaulting to
-strict. Because the backend selectors only set the backend, --dialect
+clautolisp. Because the backend selectors only set the backend, --dialect
 takes effect regardless of option order."
   (case (cli-options-backend options)
     (:autocad  :autocad-2026)
     (:bricscad :bricscad-v26)
     ;; :clautolisp or nil (default backend): honour --dialect, whose
-    ;; slot defaults to :strict when the user gave no --dialect.
+    ;; slot defaults to :clautolisp when the user gave no --dialect.
     (t (cli-options-dialect options))))
 
 (defun %session-dwg (options backend workdir)
@@ -2148,6 +2153,7 @@ engine."
            ;; file would be a poorer copy of the same session
            ;; (alfe-dribble.issue; pjb's split).
            (%warn-encoding-replacement-ignored options backend)
+           (%warn-portability-warning-mode-ignored options backend)
            (%start-dribble-if-asked options version-text)
            (setf exit-code
              (progn
@@ -2472,6 +2478,15 @@ A report that cannot be written is warned about."
                    ("detail" . ,(and cleanup-error (princ-to-string cleanup-error)))))))
         (error (e)
           (log-warn "cli: --cleanup-report ~A cannot be written: ~A" file e))))))
+
+(defun %warn-portability-warning-mode-ignored (options backend)
+  "--portability-warning-mode is the clautolisp engine's: a CAD reports nothing
+about portability. Warned, never silently dropped."
+  (let ((mode (clautolisp.autolisp-cli:cli-options-portability-warning-mode options)))
+    (when (and mode (not (eq (alfe.backend:backend-name backend) :clautolisp)))
+      (log-warn "cli: --portability-warning-mode ~(~A~) ignored: the ~(~A~) backend ~
+runs the program in the CAD, which has no portability warnings."
+                mode (alfe.backend:backend-name backend)))))
 
 (defun %warn-encoding-replacement-ignored (options backend)
   "-Ereplacement-out, its per-situation forms and -Ereplacement-in are

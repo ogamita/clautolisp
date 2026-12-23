@@ -264,22 +264,12 @@ clautolisp-secureload-trust-model spec.")
   ;; couldn't see the CLI's encoding because it ran far below the
   ;; CLI layer).
   (default-source-encoding nil)
-  ;; Dialect portability warnings (autolisp-spec ch.25): the per-run
-  ;; once-per-occurrence dedup table. Keyed by the *source occurrence*
-  ;; (the lambda-list cons of a defun/lambda, i.e. object identity),
-  ;; NOT by construct class -- so `foo' and `bar' each warn on their own
-  ;; first evaluation, a loop around one `foo' warns only once, and a
-  ;; guarded/never-evaluated occurrence never warns. A fresh table is
-  ;; consed per session, so a new run (fresh process / fresh
-  ;; make-runtime-session) starts with a clean slate. See
-  ;; emit-lambda-list-extension-warning.
-  (portability-warnings-seen (make-hash-table :test #'eq))
-  ;; Dedup for the `..'-path portability warning (open / findfile / load
-  ;; on a path with a `..' component). Keyed by the path STRING (EQUAL),
-  ;; so a loop that opens the same `..' path warns once per run. Consed
-  ;; per session like PORTABILITY-WARNINGS-SEEN. See
-  ;; emit-dotdot-path-portability-warning / cad-path-dotdot-resolution.
-  (dotdot-path-warnings-seen (make-hash-table :test #'equal))
+  ;; Dialect warnings (autolisp-spec ch.25): the (CALLER FUNCTION TAG)
+  ;; triples already reported in this session; see REPORT-DIALECT-WARNING.
+  (dialect-warnings-seen (make-hash-table :test #'equal))
+  ;; --portability-warning-mode: :WARN, :ERROR, or NIL for the dialect's own
+  ;; default (:ERROR under strict, :WARN elsewhere).
+  (portability-warning-mode nil)
   ;; cador-2 slice 2a: the cooperative single-runner scheduler, or NIL. A
   ;; single-document session leaves this NIL and behaves exactly as before;
   ;; a multi-document session (cador-2) installs a DOCUMENT-SCHEDULER holding

@@ -807,9 +807,8 @@
   "issue read-string-does-not-skip-comments: READ on a string whose
 first non-blank content is a comment (mono-line `;' or block `;| |;')
 behaves differently per dialect -- reproducing the confirmed live
-vendor matrix under --dialect bricscad / --dialect autocad, warning
-but staying lenient under --strict, and staying silently lenient
-under --dialect clautolisp / --lax."
+vendor matrix under --dialect bricscad / --dialect autocad, lenient under
+--dialect clautolisp / --lax; every dialect warns but lax, and strict signals."
   (reset-autolisp-symbol-table)
   (install-core-builtins)
   (unwind-protect
@@ -819,8 +818,11 @@ under --dialect clautolisp / --lax."
                         (context (make-evaluation-context :session session)))
                    (set-default-evaluation-context context)
                    (let ((*error-output* (make-string-output-stream)))
-                     (values (call-autolisp-function read-fn
-                                                      (make-autolisp-string text))
+                     (values (handler-case
+                                 (call-autolisp-function read-fn
+                                                         (make-autolisp-string text))
+                               (autolisp-runtime-error (c)
+                                 (clautolisp.autolisp-runtime:autolisp-runtime-error-code c)))
                              (get-output-stream-string *error-output*)))))
                (bar-p (result)
                  (and (typep result 'autolisp-symbol)
@@ -838,14 +840,14 @@ under --dialect clautolisp / --lax."
                             block-comment)
               (is (null result))
               (is (search "[read-leading-comment]" warning)))
-            ;; --dialect bricscad-v27: V27 skips the comment, silently.
+            ;; --dialect bricscad-v27: V27 skips the comment, V25 does not.
             (dolist (text (list line-comment block-comment))
               (multiple-value-bind (result warning)
                   (read-under (clautolisp.autolisp-reader:autolisp-dialect-bricscad-v27)
                               text)
                 (is (bar-p result))
-                (is (not (search "[read-leading-comment]" warning)))))
-            ;; --dialect autocad: both kinds are skipped silently --
+                (is (search "[read-leading-comment]" warning))))
+            ;; --dialect autocad: both kinds are skipped --
             ;; AutoCAD 2022 reads (read ";| c |; 3") as 3 (probe
             ;; reader-printer, 2026-11-17).
             (dolist (text (list line-comment block-comment))
@@ -853,28 +855,27 @@ under --dialect clautolisp / --lax."
                   (read-under (clautolisp.autolisp-reader:autolisp-dialect-autocad-2026)
                               text)
                 (is (bar-p result))
-                (is (string= "" warning))))
-            ;; --strict: keeps the lenient skip-and-return behaviour,
-            ;; but warns for both kinds -- strict names no vendor and
-            ;; both kinds are a hazard on at least one real engine.
+                (is (search "[read-leading-comment]" warning))))
+            ;; --strict: an error for both kinds, a hazard on at least one
+            ;; real engine.
             (multiple-value-bind (result warning)
                 (read-under (clautolisp.autolisp-reader:autolisp-dialect-strict)
                             line-comment)
-              (is (bar-p result))
+              (is (eq :non-portable-construct result))
               (is (search "[read-leading-comment]" warning)))
             (multiple-value-bind (result warning)
                 (read-under (clautolisp.autolisp-reader:autolisp-dialect-strict)
                             block-comment)
-              (is (bar-p result))
+              (is (eq :non-portable-construct result))
               (is (search "[read-leading-comment]" warning)))
-            ;; --dialect clautolisp / --lax: lenient AND silent, for
-            ;; both kinds -- the deliberate clautolisp-only convenience.
+            ;; --dialect clautolisp / --lax: lenient, lax silently.
             (dolist (dialect (list (clautolisp.autolisp-reader:autolisp-dialect-clautolisp)
                                    (clautolisp.autolisp-reader:autolisp-dialect-lax)))
               (dolist (text (list line-comment block-comment))
                 (multiple-value-bind (result warning) (read-under dialect text)
                   (is (bar-p result))
-                  (is (string= "" warning))))))))
+                  (is (eq (eq dialect (clautolisp.autolisp-reader:autolisp-dialect-lax))
+                          (string= "" warning)))))))))
     (clautolisp.autolisp-runtime:reset-default-evaluation-context)))
 
 (test builtin-equal-fuzz-vendor-matrix
@@ -920,7 +921,7 @@ U+1F600 on BricsCAD V26 macOS and under clautolisp."
        (let ((chr-fn (autolisp-symbol-function (find-autolisp-symbol "CHR"))))
          (flet ((chr-under (name code)
                   (let* ((session (make-runtime-session
-                                   :dialect (clautolisp.autolisp-reader:find-autolisp-dialect name)))
+                                   :dialect (%test-dialect name)))
                          (context (make-evaluation-context :session session)))
                     (set-default-evaluation-context context)
                     (char-code (char (autolisp-string-value
@@ -1962,11 +1963,9 @@ lines as the running system does (CR LF on Windows)."
 (test builtin-terpri-dialect-gated-file-extension
   ;; AutoCAD 2026 and BricsCAD V26 both document `terpri` as ZERO-ARITY
   ;; and command-line-only. clautolisp extends `terpri` with an OPTIONAL
-  ;; file handle: SILENT under :clautolisp / :lax, a non-fatal
-  ;; out-of-dialect WARNING (NOT an error) under :strict / :autocad /
-  ;; :bricscad — and in every case the newline is still written
-  ;; (alfe-clautolisp-dialect.issue point 4: dialect problems are
-  ;; signalled with warnings, never errors).
+  ;; file handle: SILENT under :clautolisp / :lax, a WARNING under
+  ;; :autocad / :bricscad, the newline written; under :strict an error,
+  ;; before anything is written (deferred-dialect-warning-rules-section-7).
   (reset-autolisp-symbol-table)
   (clautolisp.autolisp-runtime:reset-default-evaluation-context)
   (install-core-builtins)
@@ -2000,12 +1999,12 @@ lines as the running system does (CR LF on Windows)."
                    (ignore-errors
                     (uiop:delete-directory-tree (pathname directory) :validate t))
                    (values ret contents (get-output-stream-string warn))))))
-      ;; --- :strict — file form WARNS but still writes the newline -----
+      ;; --- :autocad — file form WARNS but still writes the newline -----
       ;; NB: capture terpri's stdout output into a local BEFORE the `is`
       ;; checks — FiveAM writes a "." progress dot to *standard-output*
       ;; per passing check, which would pollute a rebound capture stream.
       (clautolisp.autolisp-runtime:set-runtime-session-dialect
-       session (clautolisp.autolisp-reader:autolisp-dialect-strict))
+       session (clautolisp.autolisp-reader:autolisp-dialect-autocad-2026))
       (let* ((out (make-string-output-stream))
              (ret (let ((*standard-output* out))
                     (call-autolisp-function terpri-fn)))    ; no-arg, no warning
@@ -2016,6 +2015,14 @@ lines as the running system does (CR LF on Windows)."
         (is (null ret))                                     ; not an error
         (is (string= (format nil "A~%") (%lf-normalised contents))) ; newline written
         (is (search "terpri-file-extension" warn)))         ; warning emitted
+      ;; --- :strict — the line, then the error ------------------------
+      (clautolisp.autolisp-runtime:set-runtime-session-dialect
+       session (clautolisp.autolisp-reader:autolisp-dialect-strict))
+      (is (eq :non-portable-construct
+              (handler-case (let ((*error-output* (make-broadcast-stream)))
+                              (terpri-to-file) :no-error)
+                (autolisp-runtime-error (c)
+                  (clautolisp.autolisp-runtime:autolisp-runtime-error-code c)))))
       ;; --- :clautolisp — accepts the file handle SILENTLY -------------
       (clautolisp.autolisp-runtime:set-runtime-session-dialect
        session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp))
@@ -2025,7 +2032,7 @@ lines as the running system does (CR LF on Windows)."
         (is (string= "" warn)))                             ; no warning
       ;; restore the default dialect so later tests are unaffected
       (clautolisp.autolisp-runtime:set-runtime-session-dialect
-       session (clautolisp.autolisp-reader:autolisp-dialect-strict)))))
+       session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp)))))
 
 (test builtin-print-trailing-space
   ;; AutoLISP `print` writes leading newline + prin1 form + trailing
@@ -2070,8 +2077,9 @@ lines as the running system does (CR LF on Windows)."
   ;; 2026-11-04). AutoCAD 2022 rejects it ("type d'argument incorrect:
   ;; FILE nil", accoreconsole, LISPSYS 0, measured 2026-11-04): a product
   ;; contradicting an agreed doc, case 2. The AutoCAD dialects reproduce
-  ;; the error and warn; strict accepts and warns; bricscad, clautolisp
-  ;; and lax accept silently. The 1-argument call never warns.
+  ;; the error and warn; strict signals, after its line; bricscad and
+  ;; clautolisp accept and warn; lax accepts silently. The 1-argument call
+  ;; never warns.
   (reset-autolisp-symbol-table)
   (clautolisp.autolisp-runtime:reset-default-evaluation-context)
   (install-core-builtins)
@@ -2093,15 +2101,14 @@ lines as the running system does (CR LF on Windows)."
                          (get-output-stream-string err))))
              (in-dialect (name)
                (clautolisp.autolisp-runtime:set-runtime-session-dialect
-                session (clautolisp.autolisp-reader:find-autolisp-dialect name))
-               (setf clautolisp.autolisp-runtime::*printer-nil-file-warned* nil)))
+                session (%test-dialect name))))
       (let ((x (make-autolisp-string "x"))
             (results '()))
         (dolist (dialect '(:autocad :autocad-2022 :strict :bricscad :clautolisp :lax))
           (in-dialect dialect)
           (dolist (name '("PRINC" "PRINT" "PRIN1"))
             ;; The notice is once per run: re-arm it for each operator.
-            (setf clautolisp.autolisp-runtime::*printer-nil-file-warned* nil)
+            (clautolisp.autolisp-runtime:forget-dialect-warnings)
             (multiple-value-bind (outcome out err) (call name x nil)
               (push (list dialect name
                           (if (consp outcome) (first outcome) :value)
@@ -2113,7 +2120,7 @@ lines as the running system does (CR LF on Windows)."
             (push (list dialect :one-arg-warns (and (search "[printer-nil-file]" err) t))
                   results)))
         (setf results (reverse results))
-        (in-dialect :strict)
+        (in-dialect :clautolisp)
         (dolist (name '("PRINC" "PRINT" "PRIN1"))
           ;; (dialect name outcome wrote-p warned-p)
           (is (equal (list :autocad name :error nil t)
@@ -2122,11 +2129,11 @@ lines as the running system does (CR LF on Windows)."
           (is (equal (list :autocad-2022 name :error nil t)
                      (find-if (lambda (r) (and (eq (first r) :autocad-2022) (equal (second r) name))) results))
               "autocad-2022 ~A: ~S" name results)
-          (is (equal (list :strict name :value t t)
+          (is (equal (list :strict name :error nil t)
                      (find-if (lambda (r) (and (eq (first r) :strict) (equal (second r) name))) results))
               "strict ~A: ~S" name results)
           (dolist (quiet '(:bricscad :clautolisp :lax))
-            (is (equal (list quiet name :value t nil)
+            (is (equal (list quiet name :value t (not (eq quiet :lax)))
                        (find-if (lambda (r) (and (eq (first r) quiet) (equal (second r) name))) results))
                 "~A ~A: ~S" quiet name results)))
         (dolist (dialect '(:autocad :autocad-2022 :strict :bricscad :clautolisp :lax))
@@ -2460,7 +2467,7 @@ lines as the running system does (CR LF on Windows)."
   (autolisp-string-value
    (run-autolisp-string expression
                         :setup-fn #'%install-cador-and-core
-                        :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect))))
+                        :dialect (%test-dialect dialect))))
 
 (test rtos-scientific-precision-0-and-ties-as-measured
   ;; probes/sources/probe-rtos.lsp, AutoCAD 2022 + BricsCAD, 2026-10-03:
@@ -2743,7 +2750,7 @@ NIL when GETSTRING returns nil)."
   (flet ((d (text mode &optional (dialect :strict))
            (run-autolisp-string (format nil "(distof ~S ~D)" text mode)
                                 :setup-fn #'%install-cador-and-core
-                                :dialect (clautolisp.autolisp-reader:find-autolisp-dialect
+                                :dialect (%test-dialect
                                           dialect))))
     ;; AutoCAD (strict follows it)
     (is (null (d "1'-6\"" 2)))
@@ -3240,7 +3247,14 @@ the host's prompt-output / command log after the run."
     :close-stream
     (let ((load-fn (autolisp-symbol-function (find-autolisp-symbol "LOAD"))))
       ;; Should not signal — strict default encoding is iso-8859-1.
-      (call-autolisp-function load-fn (make-autolisp-string (namestring p))))))
+      (let ((session (clautolisp.autolisp-runtime:evaluation-context-session
+                      (clautolisp.autolisp-runtime:current-evaluation-context))))
+        (clautolisp.autolisp-runtime:set-runtime-session-dialect
+         session (clautolisp.autolisp-reader:find-autolisp-dialect :strict))
+        (unwind-protect
+             (call-autolisp-function load-fn (make-autolisp-string (namestring p)))
+          (clautolisp.autolisp-runtime:set-runtime-session-dialect
+           session (clautolisp.autolisp-reader:find-autolisp-dialect :clautolisp)))))))
 
 (defun %load-octets-message (octets &optional (setup "") (encoding "\"utf-8\""))
   "Write OCTETS to a temporary .lsp, LOAD it (with ENCODING as LOAD's third
@@ -3709,7 +3723,7 @@ BricsCAD dialects only."
                           (%install-cador-and-core context)
                           (clautolisp.autolisp-runtime:set-runtime-session-dialect
                            (clautolisp.autolisp-runtime:evaluation-context-session context)
-                           (clautolisp.autolisp-reader:find-autolisp-dialect dialect))
+                           (%test-dialect dialect))
                           (clautolisp.autolisp-builtins-core::run-document-startup-chain context)
                           (setf seen (clautolisp.autolisp-runtime:lookup-variable
                                       (clautolisp.autolisp-runtime:intern-autolisp-symbol
@@ -7271,6 +7285,7 @@ Used by tests that exercise sysvar paths through GETVAR / SETVAR —
 the bare RUN-AUTOLISP-STRING uses nihil which signals
 :host-not-supported."
   (install-core-into context)
+  (%test-session-mode context)
   (let ((session (clautolisp.autolisp-runtime:evaluation-context-session
                   context))
         (mock (clautolisp.cador:make-cador)))
@@ -7289,7 +7304,7 @@ the LISPSYS tests; harmless for the LOAD tests that don't touch
 sysvars."
   (let* ((sink (make-string-output-stream))
          (dialect-struct
-          (or (clautolisp.autolisp-reader:find-autolisp-dialect dialect)
+          (or (%test-dialect dialect)
               (error "Unknown dialect keyword ~S" dialect))))
     (let* ((clautolisp.autolisp-runtime:*enc-diagnostic-stream* sink)
            (result (unwind-protect
@@ -7313,6 +7328,7 @@ sysvars."
           "Expected no diagnostic under --clautolisp; got: ~S" diagnostics))))
 
 (test load-encoding-diagnostic-enc-extension-used-under-strict
+  (with-strict-warnings
   (reset-autolisp-symbol-table)
   (uiop:with-temporary-file (:pathname path :type "lsp" :keep nil)
     (%write-latin1-msg-fixture path)
@@ -7323,7 +7339,7 @@ sysvars."
       (is (typep result 'autolisp-string))
       (is (search "[enc-extension-used]" diagnostics)
           "Expected [enc-extension-used] diagnostic under --strict; got: ~S"
-          diagnostics))))
+          diagnostics)))))
 
 (test load-encoding-diagnostic-enc-foreign-dialect-under-autocad
   (reset-autolisp-symbol-table)
@@ -7426,12 +7442,13 @@ sysvars."
     (is (string= "" diagnostics))))
 
 (test lispsys-getvar-extension-used-under-strict
+  (with-strict-warnings
   (multiple-value-bind (result diagnostics)
       (%capture-enc-diagnostics
        "(getvar \"LISPSYS\")"
        :dialect :strict)
     (declare (ignore result))
-    (is (search "[enc-extension-used]" diagnostics))))
+    (is (search "[enc-extension-used]" diagnostics)))))
 
 (test lispsys-setvar-in-range-silent-under-autocad
   (multiple-value-bind (result diagnostics)
@@ -7559,12 +7576,13 @@ attempts the I/O."
     (is (string= "" diagnostics))))
 
 (test open-positional-extension-used-under-strict
+  (with-strict-warnings
   (multiple-value-bind (result diagnostics)
       (%capture-enc-diagnostics
        (%open-fixture-form "\"w\" \"UTF-8\"")
        :dialect :strict)
     (declare (ignore result))
-    (is (search "[enc-extension-used]" diagnostics))))
+    (is (search "[enc-extension-used]" diagnostics)))))
 
 (test open-ccs-suffix-silent-under-bricscad
   (multiple-value-bind (result diagnostics)
@@ -7592,23 +7610,25 @@ attempts the I/O."
     (is (string= "" diagnostics))))
 
 (test open-ccs-suffix-extension-used-under-strict
+  (with-strict-warnings
   (multiple-value-bind (result diagnostics)
       (%capture-enc-diagnostics
        (%open-fixture-form "\"w,ccs=UTF-8\"")
        :dialect :strict)
     (declare (ignore result))
-    (is (search "[enc-extension-used]" diagnostics))))
+    (is (search "[enc-extension-used]" diagnostics)))))
 
-(test open-both-forms-emits-two-diagnostics-under-strict
+(test open-both-forms-emit-one-diagnostic-under-strict
   ;; Providing both forms simultaneously is unusual but documented;
-  ;; under --strict each form should surface its own diagnostic.
+  ;; the diagnostic is printed once per (caller, function, tag).
+  (with-strict-warnings
   (multiple-value-bind (result diagnostics)
       (%capture-enc-diagnostics
        (%open-fixture-form "\"w,ccs=UTF-8\" \"UTF-8\"")
        :dialect :strict)
     (declare (ignore result))
     (is (search ",ccs=UTF-8" diagnostics))
-    (is (search "third (encoding) argument" diagnostics))))
+    (is (not (search "third (encoding) argument" diagnostics))))))
 
 (test open-no-encoding-arg-silent-under-every-dialect
   ;; Bare OPEN should not emit any encoding diagnostic regardless
@@ -7888,6 +7908,7 @@ attempts the I/O."
     (is (eq signalled-p t))))
 
 (test clal-enable-enc-diagnostic-removes-suppression
+  (with-strict-warnings
   (let ((clautolisp.autolisp-runtime:*enc-diagnostic-suppress-codes* '()))
     (multiple-value-bind (result diagnostics)
         (%capture-enc-diagnostics
@@ -7897,9 +7918,10 @@ attempts the I/O."
          :dialect :strict)
       (declare (ignore result))
       (is (search "[enc-extension-used]" diagnostics)
-          "After re-enabling the code, the diagnostic should reappear"))))
+          "After re-enabling the code, the diagnostic should reappear")))))
 
 (test clal-enable-enc-diagnostic-no-arg-clears-all
+  (with-strict-warnings
   (let ((clautolisp.autolisp-runtime:*enc-diagnostic-suppress-codes*
          '(:enc-extension-used :enc-foreign-dialect)))
     (multiple-value-bind (result diagnostics)
@@ -7908,7 +7930,7 @@ attempts the I/O."
          :dialect :strict)
       (declare (ignore result))
       (is (search "[enc-extension-used]" diagnostics)
-          "Bare clal-enable-enc-diagnostic should remove every entry"))))
+          "Bare clal-enable-enc-diagnostic should remove every entry")))))
 
 (test clal-suppress-enc-diagnostic-returns-current-list
   (let ((clautolisp.autolisp-runtime:*enc-diagnostic-suppress-codes* '()))
@@ -8732,8 +8754,8 @@ objects. The same list object twice for list-same, so identity can hold."
 
 (test comparison-operators-bricscad-divergences
   ;; The three rows where BricsCAD differs from AutoCAD. --dialect
-  ;; bricscad reproduces BricsCAD (an error) and warns; strict performs
-  ;; AutoCAD's answer and warns; clautolisp / autocad / lax are silent.
+  ;; bricscad reproduces BricsCAD (an error) and warns; strict signals;
+  ;; the others perform AutoCAD's answer, and all but lax warn.
   (reset-autolisp-symbol-table)
   (clautolisp.autolisp-runtime:reset-default-evaluation-context)
   (install-core-builtins)
@@ -8752,8 +8774,9 @@ objects. The same list object twice for list-same, so identity can hold."
                      (list le (intern-autolisp-symbol "A") nil))))
     (flet ((outcomes-under (dialect-name)
              (clautolisp.autolisp-runtime:set-runtime-session-dialect
-              session (clautolisp.autolisp-reader:find-autolisp-dialect dialect-name))
+              session (%test-dialect dialect-name))
              (loop for (function . arguments) in rows
+                   do (clautolisp.autolisp-runtime:forget-dialect-warnings)
                    collect (let* ((warn (make-string-output-stream))
                                   (outcome (let ((*error-output* warn))
                                              (%comparison-outcome function arguments))))
@@ -8775,13 +8798,13 @@ objects. The same list object twice for list-same, so identity can hold."
                          (call-autolisp-function lt 1 2))
                        (get-output-stream-string warn)))))
         (is (equal '((:error t) (:error t) (:error t) (:error t) (:nil nil)) bricscad))
-        (is (equal '((:t t) (:nil t) (:nil t) (:t t) (:nil nil)) strict))
-        (is (equal '((:t nil) (:nil nil) (:nil nil) (:t nil) (:nil nil)) autocad))
-        (is (equal '((:t nil) (:nil nil) (:nil nil) (:t nil) (:nil nil)) clautolisp))
+        (is (equal '((:error t) (:error t) (:error t) (:error t) (:nil nil)) strict))
+        (is (equal '((:t t) (:nil t) (:nil t) (:t t) (:nil nil)) autocad))
+        (is (equal '((:t t) (:nil t) (:nil t) (:t t) (:nil nil)) clautolisp))
         (is (equal '((:t nil) (:nil nil) (:nil nil) (:t nil) (:nil nil)) lax))
         (is (string= "" plain))))
     (clautolisp.autolisp-runtime:set-runtime-session-dialect
-     session (clautolisp.autolisp-reader:find-autolisp-dialect "strict"))))
+     session (clautolisp.autolisp-reader:find-autolisp-dialect "clautolisp"))))
 
 (test comparison-operators-bricscad-error-text
   ;; BricsCAD's text names the refused pair's LEFT argument (V25 / V27,
@@ -8793,7 +8816,7 @@ objects. The same list object twice for list-same, so identity can hold."
                   (clautolisp.autolisp-runtime:current-evaluation-context))))
     (flet ((message-under (dialect-name operator &rest arguments)
              (clautolisp.autolisp-runtime:set-runtime-session-dialect
-              session (clautolisp.autolisp-reader:find-autolisp-dialect dialect-name))
+              session (%test-dialect dialect-name))
              (handler-case
                  (let ((*error-output* (make-broadcast-stream)))
                    (apply #'call-autolisp-function
@@ -8812,7 +8835,7 @@ objects. The same list object twice for list-same, so identity can hold."
         (is (search "incompatible comparison arguments"
                     (or (message-under "autocad" ">=" a a) "")))))
     (clautolisp.autolisp-runtime:set-runtime-session-dialect
-     session (clautolisp.autolisp-reader:find-autolisp-dialect "strict"))))
+     session (clautolisp.autolisp-reader:find-autolisp-dialect "clautolisp"))))
 
 ;;; § 3. (substr s start 0) returns the empty string.
 
@@ -9255,6 +9278,7 @@ itself fails loudly."
   ;; it's used in other dialects or strict." AutoCAD 2022 at LISPSYS 0 and
   ;; AutoCAD before 2021 say "too many arguments"; clautolisp opens the
   ;; file anyway and warns (open-encoding-third-argument-warns-per-dialect).
+  (with-strict-warnings
   (let ((path (namestring (merge-pathnames "clautolisp-open-utf8-axis.txt"
                                            (uiop:temporary-directory)))))
     (flet ((try (dialect lispsys)
@@ -9269,7 +9293,7 @@ itself fails loudly."
                           ("bricscad-v26" 0) ("bricscad-mac-v26" nil) ("strict" nil)))
              (is (string= "FILE" (autolisp-string-value (apply #'try row)))
                  "OPEN refused its third argument under ~S" row))
-        (ignore-errors (delete-file path))))))
+        (ignore-errors (delete-file path)))))))
 
 ;;; --- open-third-argument-dialect-divergence (pjb 2026-10-06) -----------
 ;;; The measured vendor behaviour (probe-open-encoding, MR !432) decides the
@@ -9307,6 +9331,7 @@ OPEN diagnostic lines and the file's first octets (up to 6)."
 
 (test open-encoding-third-argument-warns-per-dialect
   ;; (dialect lispsys) -> warns? for "utf8" / "cp1252" / ",ccs=UTF-8".
+  (with-strict-warnings
   (let ((matrix
           '((("autocad-2022" 0)     t   t   t)
             (("autocad-2022" 1)     nil t   t)
@@ -9340,9 +9365,10 @@ OPEN diagnostic lines and the file's first octets (up to 6)."
                                      (subseq (list* #xEF #xBB #xBF bytes) 0 6)
                                      bytes)))
                       (is (equal bytes written)
-                          "~A (open f ~A) wrote ~S, expected ~S" dialect form written bytes))))))))
+                          "~A (open f ~A) wrote ~S, expected ~S" dialect form written bytes)))))))))
 
 (test open-encoding-warning-says-what-the-vendor-does
+  (with-strict-warnings
   (flet ((diag (dialect lispsys form &optional (prelude ""))
            (values (%open-encoding-run dialect lispsys form prelude))))
     (is (search "AutoCAD 2022 (LISPSYS 0) rejects a third argument (too many arguments"
@@ -9366,7 +9392,7 @@ OPEN diagnostic lines and the file's first octets (up to 6)."
     (unwind-protect
          (is (string= "" (diag "autocad-2022" 0 "\"w\" \"utf8\""
                                "(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil)")))
-      (reset-autolisp-symbol-table))))
+      (reset-autolisp-symbol-table)))))
 
 ;;; --- vlax-boolean-properties-return-t (triage round 3, point 1) ---------
 ;;; probe-triage3: BricsCAD V26 macOS job 16931597044, V25 Windows 16931597047.
@@ -9553,13 +9579,14 @@ OPEN-ARGUMENTS...) under DIALECT after PRELUDE, as a printed list."
 (test open-utf8-bom-and-default-write-unchanged-outside-autocad
   ;; BricsCAD was measured to write no BOM (probe-open-encoding); the
   ;; clautolisp / lax / strict dialects keep their behaviour.
+  (with-strict-warnings
   (dolist (dialect '("bricscad-v26" "bricscad-mac" "clautolisp" "lax" "strict"))
     (is (equal *e1-utf8-octets* (%e1-write dialect "" "\"w\" \"utf8-bom\""))
         "~A (open f \"w\" \"utf8-bom\") changed" dialect))
   (dolist (dialect '("clautolisp" "strict" "bricscad-v26"))
     (is (equal *e1-utf8-octets*
                (%e1-write dialect "(setq *AUTOLISP-FILE-ENCODING* \"UTF-8\")" "\"w\""))
-        "~A default write no longer follows *AUTOLISP-FILE-ENCODING*" dialect)))
+        "~A default write no longer follows *AUTOLISP-FILE-ENCODING*" dialect))))
 
 (defun %ccs-write-then-append (dialect write-mode write-codes append-mode append-codes
                                &key (existing nil))
@@ -9611,13 +9638,14 @@ same suffix (jobs 16968316289, 17027935338)."
 (test open-ccs-writes-no-bom-elsewhere
   "The other dialects -- BricsCAD on macOS, AutoCAD, clautolisp, strict, lax
 -- are byte-for-byte unchanged: no BOM."
+  (with-strict-warnings
   (dolist (dialect '("bricscad-mac" "autocad-2022" "clautolisp" "strict" "lax"))
     (is (equal '(65 #xC3 #xA9 #xC3 #xA9)
                (%ccs-write-then-append dialect "w,ccs=UTF-8" '(65 233) "a,ccs=UTF-8" '(233)))
         "~A: w,ccs=UTF-8 changed" dialect)
     (is (equal '(65 0 66 0)
                (%ccs-write-then-append dialect "w,ccs=UTF-16LE" '(65) "a,ccs=UTF-16LE" '(66)))
-        "~A: w,ccs=UTF-16LE changed" dialect)))
+        "~A: w,ccs=UTF-16LE changed" dialect))))
 
 (test autocad-open-reads-as-autocad-2022-does
   (dolist (lispsys '(1 2))
@@ -9790,21 +9818,21 @@ BricsCAD answers with nil."
 the bare word \"error\" to VL-CATCH-ALL-ERROR-MESSAGE and to *error* for
 (error \"msg\"), and warn [error-message-lost] once; the other dialects keep
 the message."
-  (let ((form "(vl-catch-all-error-message (vl-catch-all-apply (function error) (list \"msg-a\")))"))
-    (let* ((clautolisp.autolisp-runtime:*error-message-lost-warned* nil)
-           (out (make-string-output-stream))
+  (let ((form "(vl-catch-all-error-message (vl-catch-all-apply 'error (list \"msg-a\")))"))
+    (let* ((out (make-string-output-stream))
            (value (let ((*error-output* out))
-                    (list (%ee form :bricscad-v25) (%ee form :bricscad-mac-v26))))
+                    (list (%ee form :bricscad-v25))))
            (text (get-output-stream-string out)))
-      (is (equal '("error" "error")
+      (is (equal '("error")
                  (mapcar #'autolisp-string-value value)))
       (is (search "[error-message-lost]" text))
       (is (= 1 (loop :with tag := "[error-message-lost]"
                      :for start := (search tag text) :then (search tag text :start2 (1+ start))
                      :while start :count t))
-          "warned once per run: ~S" text))
+          "warned once: ~S" text))
     (let ((*error-output* (make-broadcast-stream)))
-      (dolist (d '(:autocad-2022 :clautolisp :strict))
+      (is (equal "error" (autolisp-string-value (%ee form :bricscad-mac-v26))))
+      (dolist (d '(:autocad-2022 :clautolisp))
         (is (equal "msg-a" (autolisp-string-value (%ee form d)))
             "~S keeps the message" d)))))
 
@@ -9945,7 +9973,7 @@ error; its message is nil under the default dialect, as on AutoCAD 2022
 
 (defun %ee (form dialect)
   (run-autolisp-string form
-                       :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect)
+                       :dialect (%test-dialect dialect)
                        :setup-fn #'%install-cador-and-core))
 
 (test entmake-refuses-an-unknown-type-like-the-products
@@ -10146,7 +10174,7 @@ accented letter after its base. Other dialects keep the code-point order."
                      (1072) (1078))))
     (flet ((sorted-codes (dialect-name strings-codes)
              (clautolisp.autolisp-runtime:set-runtime-session-dialect
-              session (clautolisp.autolisp-reader:find-autolisp-dialect dialect-name))
+              session (%test-dialect dialect-name))
              (mapcar (lambda (s) (map 'list #'char-code (autolisp-string-value s)))
                      (clautolisp.autolisp-builtins-core::builtin-acad-strlsort
                       (mapcar (lambda (c) (make-autolisp-string (map 'string #'code-char c)))
@@ -10158,4 +10186,4 @@ accented letter after its base. Other dialects keep the code-point order."
       (is (equal '((66) (98) (98)) (sorted-codes "autocad" '((98) (66) (98)))))
       (is (equal '((66) (98) (98)) (sorted-codes "clautolisp" '((98) (66) (98))))))
     (clautolisp.autolisp-runtime:set-runtime-session-dialect
-     session (clautolisp.autolisp-reader:find-autolisp-dialect "strict"))))
+     session (clautolisp.autolisp-reader:find-autolisp-dialect "clautolisp"))))

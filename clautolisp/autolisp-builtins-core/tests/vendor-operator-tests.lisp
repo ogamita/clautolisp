@@ -16,7 +16,7 @@ STDERR)."
     (values (run-autolisp-string
              source
              :setup-fn #'install-core-into
-             :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect-name))
+             :dialect (%test-dialect dialect-name))
             (get-output-stream-string *error-output*))))
 
 (defun %occurrences (needle haystack)
@@ -48,11 +48,12 @@ STDERR)."
 (test vendor-operator-warns-exactly-once-under-strict
   ;; The ticket's acceptance test: under --strict, a BricsCAD-only operator
   ;; warns once; the second call is silent.
+  (with-strict-warnings
   (multiple-value-bind (result stderr)
       (%vendor-run :strict (format nil "~A ~A ~A" +bricscad-call+ +bricscad-call+ +bricscad-call+))
     (is (eql 1 result))
     (is (eql 1 (%occurrences "[vendor-operator]" stderr)) "~S" stderr)
-    (is (search "VLE-NTH0 is a BricsCAD-only operator, not portable to strict" stderr))))
+    (is (search "VLE-NTH0 is a BricsCAD-only operator, not portable to strict" stderr)))))
 
 (test vendor-operator-is-silent-under-its-owner-and-lax
   (dolist (dialect '(:bricscad :bricscad-v25 :bricscad-mac :lax))
@@ -75,6 +76,7 @@ STDERR)."
       (is (not (search "[vendor-operator]" stderr)) "~A: ~S" dialect stderr))))
 
 (test vendor-operator-silenced-by-the-variable
+  (with-strict-warnings
   (multiple-value-bind (result stderr)
       (%vendor-run :strict (format nil "(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil) ~A" +bricscad-call+))
     (is (eql 1 result))
@@ -83,26 +85,31 @@ STDERR)."
   (multiple-value-bind (result stderr)
       (%vendor-run :strict (format nil "(setq *AUTOLISP-WARN-OUT-OF-DIALECT* T) ~A" +bricscad-call+))
     (declare (ignore result))
-    (is (search "[vendor-operator]" stderr))))
+    (is (search "[vendor-operator]" stderr)))))
 
 (test vendor-operator-portable-calls-say-nothing
   (multiple-value-bind (result stderr) (%vendor-run :strict "(car (list 1 2)) (+ 1 2)")
     (is (eql 3 result))
     (is (not (search "[vendor-operator]" stderr)))))
 
-(test vendor-operator-error-mode-signals
-  (reset-autolisp-symbol-table)
-  (let ((strict-error (clautolisp.autolisp-reader:make-autolisp-dialect
-                       :name :strict :portability-warning-mode :error)))
-    (is (eq :non-portable-construct
-            (handler-case
-                (let ((*error-output* (make-string-output-stream)))
-                  (run-autolisp-string +bricscad-call+
-                                       :setup-fn #'install-core-into
-                                       :dialect strict-error)
-                  :no-error)
-              (clautolisp.autolisp-runtime:autolisp-runtime-error (c)
-                (clautolisp.autolisp-runtime:autolisp-runtime-error-code c)))))))
+(test vendor-operator-is-absent-under-strict
+  ;; --strict has the operators of both vendors only: TYPE gives nil, a call
+  ;; explains itself, each time, and is that of an undefined function.
+  (is (null (%vendor-run :strict "(type vle-nth0)")))
+  (is (not (null (%vendor-run :clautolisp "(type vle-nth0)"))))
+  (is (null (%vendor-run :strict "(if vle-nth0 1)")))
+  (multiple-value-bind (result stderr)
+      (%vendor-run :strict (format nil "(setq n 0)
+          (repeat 2 (if (vl-catch-all-error-p (vl-catch-all-apply '(lambda () ~A) nil)) (setq n (1+ n))))
+          n" +bricscad-call+))
+    (is (eql 2 result))
+    (is (eql 2 (%occurrences "[vendor-operator]" stderr)) "~S" stderr))
+  (is (eq :undefined-function
+          (handler-case (%vendor-run :strict +bricscad-call+)
+            (clautolisp.autolisp-runtime:autolisp-runtime-error (c)
+              (clautolisp.autolisp-runtime:autolisp-runtime-error-code c)))))
+  ;; a function of the program with that name is the program's
+  (is (eql 7 (%vendor-run :strict "(defun vle-nth0 (l) 7) (vle-nth0 nil)"))))
 
 ;;;; clautolisp-error-silent-under-autocad (revised 2026-10-15):
 ;;;; ERROR is undocumented by both vendors, but BricsCAD has it (pjb, V26
@@ -403,7 +410,7 @@ under DIALECT on a fresh cador."
                   (format nil "(progn (setq r (vl-catch-all-apply (function (lambda () ~A)))) (vl-prin1-to-string (if (vl-catch-all-error-p r) 'ERR r)))"
                           source)
                   :setup-fn #'%install-cador-and-core
-                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect)))))
+                  :dialect (%test-dialect dialect)))))
     (values value (get-output-stream-string *error-output*))))
 
 (defun %count-substring (needle haystack)
@@ -445,8 +452,9 @@ under DIALECT on a fresh cador."
         "~A" (first case))))
 
 (test strict-warns-on-non-portable-function-values-at-the-use
-  ;; strict and lax run all of it; strict warns once per occurrence, naming
-  ;; the form the value came from; lax and clautolisp stay silent.
+  ;; strict and lax run all of it; strict (in the warn mode) and
+  ;; clautolisp warn, naming the form the value came from; lax is silent.
+  (with-strict-warnings
   (let ((program "(progn (setq lo (function (lambda () 'lo))) (setq hi (lambda () 'hi)) (list (lo) (lo) (apply hi nil) (mapcar 1+ '(1)) (eval (list hi))))"))
     (multiple-value-bind (value stderr) (%dialect-print :strict program)
       (is (string= "(LO LO HI (2) HI)" value))
@@ -459,7 +467,7 @@ under DIALECT on a fresh cador."
     (dolist (dialect '(:lax :clautolisp))
       (multiple-value-bind (value stderr) (%dialect-print dialect program)
         (is (string= "(LO LO HI (2) HI)" value) "~A" dialect)
-        (is (not (search "[function-" stderr)) "~A: ~A" dialect stderr)))))
+        (is (eq (eq dialect :lax) (not (search "[function-" stderr))) "~A: ~A" dialect stderr))))))
 
 (test autocad-defun-q-list-functions-as-measured
   ;; defun-q-function-is-a-list: the DEFUN-Q part of
@@ -478,6 +486,7 @@ under DIALECT on a fresh cador."
       (is (string= (second case) (%acad0-print (first case))) "~A" (first case)))))
 
 (test list-function-as-a-value-warns-under-strict
+  (with-strict-warnings
   (multiple-value-bind (value stderr)
       (%dialect-print :strict "(progn (defun-q dq (a) (* a 2)) (apply dq '(5)))")
     (is (string= "10" value))
@@ -485,7 +494,7 @@ under DIALECT on a fresh cador."
   (multiple-value-bind (value stderr)
       (%dialect-print :bricscad-v25 "(progn (defun-q dq (a) (* a 2)) (apply dq '(5)))")
     (is (string= "10" value))
-    (is (not (search "[list-function" stderr)) "~A" stderr)))
+    (is (search "[list-function-argument]" stderr) "~A" stderr))))
 
 ;;;; windows-runner-sunset-probe-campaign B10 / B11, measured 2026-12-18 in
 ;;;; GUI AutoCAD 2022 and GUI BricsCAD V25.2 (probes/sunset/

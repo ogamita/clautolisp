@@ -41,7 +41,7 @@
                 #:set-autolisp-place
                 #:make-usubr-site
                 #:parse-let-binding
-                #:emit-bricscad-undocumented-warning
+                #:check-let-available
                 #:bind-dynamic-variable
                 #:eval-function-form
                 #:lambda-form-p

@@ -18,7 +18,7 @@ DIALECT, with the ERRNO it left: (STATUS ERRNO)."
                   (format nil "(setvar \"ERRNO\" 0) (setq e (entmakex '~A)) (list (if (= (type e) 'ENAME) 1 0) (getvar \"ERRNO\"))"
                           data-source)
                   :setup-fn #'%install-cador-and-core
-                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect)))))
+                  :dialect (%test-dialect dialect)))))
     (if (and (consp value) (integerp (first value)))
         (list (if (eql 1 (first value)) :created :rejected) (second value))
         (list :error value))))
@@ -75,6 +75,7 @@ DIALECT, with the ERRNO it left: (STATUS ERRNO)."
      :created :created)))
 
 (test entmake-refuses-ancestor-groups-after-the-family-marker
+  (with-strict-warnings
   (dolist (case +entmake-order-cases+)
     (destructuring-bind (name data autocad bricscad) case
       (dolist (dialect '(:bricscad-v25 :bricscad-v27))
@@ -86,7 +87,7 @@ DIALECT, with the ERRNO it left: (STATUS ERRNO)."
       (when autocad
         (dolist (dialect '(:autocad-2022 :strict))
           (let ((got (%entmake-order dialect data)))
-            (is (eq autocad (first got)) "~S ~A: ~S" dialect name got)))))))
+            (is (eq autocad (first got)) "~S ~A: ~S" dialect name got))))))))
 
 ;;;; AutoCAD 2022 (accoreconsole, 2026-12-21): the ERRNO of each refused
 ;;;; ATTDEF / ATTRIB ordering; BricsCAD V27 creates all but the first two.
@@ -166,7 +167,7 @@ DIALECT, with the ERRNO it left: (STATUS ERRNO)."
      (format nil "(setvar \"ERRNO\" 0) (entmake '((0 . \"LINE\") (10 0.0 0.0 0.0))) (vl-catch-all-apply (function (lambda () ~A)) nil) (getvar \"ERRNO\")"
              form)
      :setup-fn #'%install-cador-and-core
-     :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect))))
+     :dialect (%test-dialect dialect))))
 
 (defparameter +autocad-errno-after-cases+
   '(("(tblobjname \"LAYER\" \"0\")" 47)
@@ -203,7 +204,7 @@ DIALECT, with the ERRNO it left: (STATUS ERRNO)."
     (handler-case
         (let ((value (run-autolisp-string
                       form :setup-fn #'%install-cador-and-core
-                      :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect))))
+                      :dialect (%test-dialect dialect))))
           (if (typep value 'clautolisp.autolisp-runtime:autolisp-string)
               (clautolisp.autolisp-runtime:autolisp-string-value value)
               value))

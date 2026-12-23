@@ -620,7 +620,7 @@ the controller in autolisp-builtins-core/source/secureload.lisp."
 (defun transmit-dialect-keyword (bindings)
   "Recover the dialect keyword (:strict / :autocad-2026 / :bricscad-v26
 / :lax / :clautolisp) from the *AUTOLISP-DIALECT* binding, whose value
-is an AutoLISP symbol named after the dialect. Returns :strict when the
+is an AutoLISP symbol named after the dialect. Returns :clautolisp when the
 binding is absent."
   (let ((entry (assoc "*AUTOLISP-DIALECT*" bindings :test #'string=)))
     (if (and entry (second entry))
@@ -628,7 +628,7 @@ binding is absent."
                  (clautolisp.autolisp-runtime:autolisp-symbol-name
                   (second entry)))
                 :keyword)
-        :strict)))
+        :clautolisp)))
 
 (defun apply-dialect-trust-defaults (context dialect-keyword)
   "Apply the dialect-dependent SECURELOAD / TRUSTEDPATHS defaults and

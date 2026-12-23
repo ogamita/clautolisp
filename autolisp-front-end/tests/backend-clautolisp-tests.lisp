@@ -803,6 +803,7 @@ name it."
                    :dwg "/d/a.dwg" :load-encoding "utf-8"
                    :file-read-encoding "iso-8859-1" :log-encoding "utf-8"
                    :dribble "/tmp/d.log" :dribble-interactors :all
+                   :portability-warning-mode :error
                    :dcl :tui))
          (argv (alfe.backend.clautolisp::build-subprocess-argv
                 session (list (alfe.backend:action-eval "(princ)")))))
@@ -812,6 +813,7 @@ name it."
              (count option argv :test #'equal)))
       (is (equal "/x/clautolisp-sbcl" (first argv)))
       (is (equal "lax" (after "--dialect")))
+      (is (equal "error" (after "--portability-warning-mode")))
       (is (equal "nihil" (after "--host")))
       (is (equal "/d/a.dwg" (after "--dwg")))
       (is (equal "utf-8" (after "-Esource")))
@@ -832,7 +834,7 @@ name it."
                   :backend backend :dialect nil :dcl :auto)
                  nil)))
       (is (equal '("/x/clautolisp-sbcl" "--quiet" "--no-init"
-                   "--dialect" "strict" "--host" "cador" "-x" " ")
+                   "--dialect" "clautolisp" "--host" "cador" "-x" " ")
                  argv)
           "~S" argv))))
 
@@ -846,7 +848,7 @@ actions, when alfe calls per-action hooks."
          (session (alfe.backend.clautolisp::%make-subprocess-session
                    :backend backend :dialect nil :dcl :auto))
          (prefix '("/x/clautolisp-sbcl" "--quiet" "--no-init"
-                   "--dialect" "strict" "--host" "cador")))
+                   "--dialect" "clautolisp" "--host" "cador")))
     (flet ((argv (plan &rest keys)
              (apply #'alfe.backend.clautolisp::build-subprocess-argv
                     session plan keys)))

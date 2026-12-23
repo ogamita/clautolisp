@@ -41,10 +41,9 @@ the evaluation, and what went to *ERROR-OUTPUT*."
         (errors (make-string-output-stream)))
     (unwind-protect
          (let ((clautolisp.autolisp-runtime:*enc-diagnostic-stream* (make-broadcast-stream))
-               (clautolisp.autolisp-runtime:*encoding-replacement-warnings-seen*
-                (make-hash-table :test 'equal))
                (*error-output* errors))
            (reset-autolisp-symbol-table)
+           (clautolisp.autolisp-runtime:forget-dialect-warnings)
            (let ((result
                    (%al (format nil "(progn (setq *AUTOLISP-DIALECT* '~A)
                                        (setq *AUTOLISP-FILE-WRITE-ENCODING* \"windows-1252\")
@@ -88,7 +87,7 @@ the evaluation, and what went to *ERROR-OUTPUT*."
 (test encoding-replacement-dialect-defaults
   (flet ((default (name)
            (clautolisp.autolisp-runtime:dialect-encoding-replacement-default
-            (clautolisp.autolisp-reader:find-autolisp-dialect name))))
+            (%test-dialect name))))
     (is (eq :escape (default :strict)))
     (is (eq :escape (default :clautolisp)))
     (is (eq :escape (default :lax)))
@@ -228,6 +227,7 @@ the evaluation, and what went to *ERROR-OUTPUT*."
                (unwind-protect
                     (let ((clautolisp.autolisp-runtime:*enc-diagnostic-stream* (make-broadcast-stream)))
                       (reset-autolisp-symbol-table)
+                      (clautolisp.autolisp-runtime:forget-dialect-warnings)
                       (%al (format nil "(progn (setq f (open ~S \"w\" \":utf-8\")) (princ ~S f) (close f))"
                                    path *er-chr-300*))
                       (%er-octets path))
@@ -237,9 +237,10 @@ the evaluation, and what went to *ERROR-OUTPUT*."
 (test encoding-replacement-explicit-replacement-keeps-its-precedence
   ;; (open f "w" "(:cp1252 :replacement #\?)") is left to the designator,
   ;; whatever the policy says -- even "error" under --strict.
+  (with-strict-warnings
   (is (string= "?" (%er-write "strict" *er-chr-300*
                               :prelude "(setq *AUTOLISP-ENCODING-REPLACEMENT-OUT* \"error\")"
-                              :open-arguments "\"w\" \"(:cp1252 :replacement #\\\\?)\""))))
+                              :open-arguments "\"w\" \"(:cp1252 :replacement #\\\\?)\"")))))
 
 (test encoding-replacement-terminal
   ;; The terminal path: *STANDARD-OUTPUT* a windows-1252 stream.
@@ -247,14 +248,13 @@ the evaluation, and what went to *ERROR-OUTPUT*."
                                            (uiop:temporary-directory)))))
     (unwind-protect
          (let ((clautolisp.autolisp-runtime:*enc-diagnostic-stream* (make-broadcast-stream))
-               (clautolisp.autolisp-runtime:*encoding-replacement-warnings-seen*
-                (make-hash-table :test 'equal))
                (*error-output* (make-broadcast-stream)))
            (with-open-stream (out (clautolisp.autolisp-reader:open-with-external-format
                                    path :direction :output :if-exists :supersede
                                         :external-format :cp1252))
              (let ((*standard-output* out))
                (reset-autolisp-symbol-table)
+               (clautolisp.autolisp-runtime:forget-dialect-warnings)
                (%al (format nil "(progn (setq *AUTOLISP-DIALECT* 'autocad-2022) (princ ~S) (prompt ~S) nil)"
                             *er-a-zhong-b* *er-chr-300*))))
            (is (string= "a-b," (%er-text path)))
@@ -264,6 +264,7 @@ the evaluation, and what went to *ERROR-OUTPUT*."
                                         :external-format :cp1252))
              (let ((*standard-output* out))
                (reset-autolisp-symbol-table)
+               (clautolisp.autolisp-runtime:forget-dialect-warnings)
                (%al (format nil "(progn (setq *AUTOLISP-TERMINAL-ENCODING-REPLACEMENT* \"~~\") (princ ~S) nil)"
                             *er-a-zhong-b*))))
            (is (string= "a~b" (%er-text path))))
@@ -273,6 +274,7 @@ the evaluation, and what went to *ERROR-OUTPUT*."
 
 (test encoding-replacement-sysvar
   ;; CLAUTOLISPENCODINGREPLACEMENTOUT decides when no global does ...
+  (with-strict-warnings
   (is (string= "a+b" (%er-write "strict" *er-a-zhong-b*
                                 :prelude "(setvar \"CLAUTOLISPENCODINGREPLACEMENTOUT\" \"+\")")))
   (is (string= "aIb" (%er-write "clautolisp" (coerce (list #\a (code-char 300) #\b) 'string)
@@ -289,12 +291,12 @@ the evaluation, and what went to *ERROR-OUTPUT*."
   ;; ... and reading it for the write is not the program's use of it: no
   ;; [clautolisp-sysvar] notice under a vendor dialect.
   (multiple-value-bind (file result warnings)
-      (let ((clautolisp.autolisp-runtime:*clautolisp-sysvar-warnings-seen*
-              (make-hash-table :test 'equal)))
+      (progn
+        (clautolisp.autolisp-runtime:forget-dialect-warnings)
         (%er-write "autocad-2022" *er-chr-300*))
     (declare (ignore result))
     (is (string= "," file))
-    (is (not (search "[clautolisp-sysvar]" warnings)) "got ~S" warnings)))
+    (is (not (search "[clautolisp-sysvar]" warnings)) "got ~S" warnings))))
 
 (test encoding-replacement-sysvar-seeded-from-environment
   (flet ((seeded (value)
@@ -334,10 +336,9 @@ an AutoLISP error) and what went to *ERROR-OUTPUT*."
       (write-sequence (coerce octets '(vector (unsigned-byte 8))) out))
     (unwind-protect
          (let ((clautolisp.autolisp-runtime:*enc-diagnostic-stream* (make-broadcast-stream))
-               (clautolisp.autolisp-runtime:*encoding-replacement-in-warnings-seen*
-                (make-hash-table :test 'equal))
                (*error-output* errors))
            (reset-autolisp-symbol-table)
+           (clautolisp.autolisp-runtime:forget-dialect-warnings)
            (let ((result
                    (%al (format nil "(progn (setq *AUTOLISP-DIALECT* '~A)
                                        ~A
@@ -431,10 +432,9 @@ encoding asked for, under DIALECT."
                                            (uiop:temporary-directory)))))
     (unwind-protect
          (let ((clautolisp.autolisp-runtime:*enc-diagnostic-stream* (make-broadcast-stream))
-               (clautolisp.autolisp-runtime:*encoding-replacement-warnings-seen*
-                 (make-hash-table :test 'equal))
                (*error-output* (make-broadcast-stream)))
            (reset-autolisp-symbol-table)
+           (clautolisp.autolisp-runtime:forget-dialect-warnings)
            (%al (format nil "(progn (setq *AUTOLISP-DIALECT* '~A)
                                     (setq f (open ~S \"w\")) ~@? (close f))"
                         dialect path writer text))

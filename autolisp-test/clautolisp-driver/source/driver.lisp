@@ -68,7 +68,7 @@ from a CI driver after the ASDF compilation phase has completed."
 
 (defun run-autolisp-test-suite (&key (dialect nil) (debug nil))
   "Invoke the AutoLISP harness inside a fresh clautolisp runtime
-session. DIALECT defaults to the strict dialect descriptor.
+session. DIALECT defaults to the clautolisp dialect descriptor.
 
 DEBUG is a verbosity flag, not an error-propagation switch:
 
