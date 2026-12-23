@@ -308,3 +308,27 @@ pass and the Group-A usability fixes.
     =cadgui-live-checklist.md= rows N/O and add a hover/pick-first/grip-drag row).
   - Carries the pickbox prerequisite ([[cadgui-entsel-pickbox-and-selection-polish]],
     done 2.5.156) so a pick-first click is hittable.
+
+* Progress -- automated live (Xvfb) screenshot harness (clautolisp 2.5.251, 2026-12-23)
+
+The Lisp-side items of this issue are implemented and covered offscreen: A1
+(command-vs-lisp discrimination incl. =-COMMAND= projection, =cadgui-translate-input-line=)
+and A3 (the REPL transcript, =cadgui-run-command-line= / =cadgui-repl-transcript=) are
+done; the B2 per-command input models (LINE unbounded chain, PLINE unbounded vertices,
+ELLIPSE centre+axis+eccentricity) are the live action forms in actions.lisp; and the
+15 offscreen self-tests (grip, osnap, lineopts, circleopts, boxsel, lasso, ...) are green.
+
+What remained was the LIVE on-screen verification the checklist routed to "a screen-capable
+agent or human". That now has a first automated realisation on Linux:
+=clautolisp/cadgui/shell/run-cadgui-live-screenshot.sh= -- Xvfb + the real =--mdi= shell +
+xdotool, which DRAWS a line through the on-screen UI (doc A "Line" toolbar button + two
+canvas clicks: the real device->world->getpoint->commit path, with =*cadgui-preview*=
+exercised live), screenshots it, and gates on the shell draw log AND the painted canvas
+pixels. This is the "future screenshot-capturing CI" named in cadgui-gui-nonregression-harness,
+and it is the enabling harness for the NEXT shell items below (B3c hover/pick-first, B3d
+grip-drag): each grows a scripted-click + screenshot assertion in it. It drives via the
+mouse, so it does not depend on A2 (command-line keyboard routing), which is the one Group-A
+shell item still genuinely open.
+
+Verified on poseidon (Linux): the harness exits 0, the line commits
+(=after-command: 1 entities= / =publish: 1 prims=) and paints on the canvas crop.

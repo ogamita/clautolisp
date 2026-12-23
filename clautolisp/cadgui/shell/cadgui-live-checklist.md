@@ -11,6 +11,24 @@ one machine. Run it with a screen-capable agent (Claude Desktop computer-use /
 Claude-in-Chrome is not applicable -- this is a native app) or a human. It
 replaces the thalassa/macOS-only prose of the earlier `clautolisp/test/cadgui-mdi-debug.md`.
 
+## Automated (Xvfb) coverage of the draw + preview path -- `run-cadgui-live-screenshot.sh`
+
+The intended "future screenshot-capturing CI" named above now exists for Linux as
+`run-cadgui-live-screenshot.sh`. On a machine with Xvfb + xdotool + ImageMagick it
+brings up a headless X server, launches the real `--mdi` shell on it, draws a LINE
+through the **on-screen UI** (the doc A "Line" toolbar button, then two canvas
+clicks -- the real device->world->getpoint->commit path, with the `*cadgui-preview*`
+ghost exercised live), captures a screenshot, and gates on BOTH the shell's own
+draw log (`after-command: 1 entities` / `publish: 1 prims`) AND the pixels painted
+on the canvas crop. It is the automated counterpart of **row G's draw+commit** and
+a smoke test that the live compositor/repaint path works at all; exit 0 = the line
+drew and painted. It drives via toolbar + canvas clicks (fixed `--mdi` layout
+coordinates), NOT the keyboard, so it is independent of the still-open command-line
+keyboard-routing item (cadgui-interactive-ux-pass1 A2). The rows below -- the ghost
+rubber-band *following the cursor* mid-read (G.3), grip glyph crispness (N), live
+vertex-drag (O) -- remain for a screen-capable agent/human until each grows its own
+scripted-click + screenshot assertion in that harness.
+
 ## Build and launch (per platform)
 
 Build the shell, then launch the live multi-window app (no grab prefix => a real

@@ -954,7 +954,7 @@ an unknown command is reported. Returns the new scene entity count."
    :gui-command (lambda () +cadgui-draw-donut-command+))
   (cadgui-register-action
    :draw-polyline :category :draw
-   :doc "Start the interactive PLINE command on the active drawing: four vertex points (getpoint) draw one open LWPOLYLINE through them (unlike :draw-lines, which chains separate LINE entities). Returns the new scene entity count."
+   :doc "Start the interactive PLINE command on the active drawing: an unbounded run of vertex points (getpoint until Enter) draws one open LWPOLYLINE through them (unlike :draw-lines, which chains separate LINE entities). Returns the new scene entity count."
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-polyline-command+))
    :gui-command (lambda () +cadgui-draw-polyline-command+))
