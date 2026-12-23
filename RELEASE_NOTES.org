@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.95 / alfe 2.6.95 /
-read-autolisp 2.6.95). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.96 / alfe 2.6.96 /
+read-autolisp 2.6.96). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -757,6 +757,10 @@ splines; the ID pairs of ~CopyObjects~.
 answered ~nil~. ~Area~ and ~Closed~ of a spline follow the products. Under a BricsCAD dialect,
 ~vlax-curve-getParamAtPoint~ of a point that is not on a line or a polyline is ~nil~ unless the curve
 begins or ends at (0 0 0).
+2.6.96: the command ~PEDIT~ works on light, 2D and 3D polylines and has the options Fit, Spline,
+Decurve, Join, Reverse and Ltype gen besides Width, Close and Open; it turns an arc into a polyline, not
+only a line, and follows ~PEDITACCEPT~, ~SPLINETYPE~ and ~PLINETYPE~. ~entmake~ no longer requires group 70
+of a ~POLYLINE~ or an ~LWPOLYLINE~: ~(entmake '((0 . "POLYLINE")))~ is enough, as in the products.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

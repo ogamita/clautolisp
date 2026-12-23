@@ -2011,3 +2011,96 @@ rational spline, S4 one in no plane, S5 one that ends where it begins.")
   (%with-smooth-curves
     (is-curve '("(nil nil nil nil nil nil nil nil)" "(0.0 1.0 nil 0.0 nil 9.22 nil 2.0)")
               "(defun off (e) (rd (vlax-curve-getparamatpoint e '(50.0 50.0 5.0)))) (defun ln (a b) (entmakex (list '(0 . \"LINE\") (cons 10 a) (cons 11 b)))) (defun lw (l) (entmakex (append (list '(0 . \"LWPOLYLINE\") '(100 . \"AcDbEntity\") '(100 . \"AcDbPolyline\") (cons 90 (length l)) '(70 . 0)) (mapcar '(lambda (p) (cons 10 p)) l)))) (mapcar 'off (list s1 s2 (sp 8 3 kn (cons '(1.0 1.0 0.0) (cdr ps)) nil) (ln '(0.0 0.0 0.0) '(9.0 2.0 0.0)) (ln '(1.0 1.0 0.0) '(9.0 2.0 0.0)) (ln '(9.0 2.0 0.0) '(0.0 0.0 0.0)) (lw '((9.0 2.0) (0.0 0.0) (-5.0 1.0))) (lw '((9.0 2.0) (5.0 0.0) (0.0 0.0)))))")))
+
+;;; --- PEDIT (probe-pedit-curves.lsp, -2.lsp and -3.lsp) -------------------------------------------
+
+(defparameter +pedit-helpers+
+  "(setq w1 '((0.0 0.0 1.0 2.0 0.5) (10.0 0.0 3.0 4.0 0.0) (14.0 8.0 5.0 6.0 0.0) (2.0 9.0 7.0 8.0 0.25)) w0 (mapcar '(lambda (v) (list (car v) (cadr v) 0.0 0.0 0.0)) w1)) (defun lw (f l) (entmakex (append (list '(0 . \"LWPOLYLINE\") '(100 . \"AcDbEntity\") '(100 . \"AcDbPolyline\") (cons 90 (length l)) (cons 70 f)) (apply 'append (mapcar '(lambda (v) (list (list 10 (car v) (cadr v)) (cons 40 (nth 2 v)) (cons 41 (nth 3 v)) (cons 42 (nth 4 v)))) l))))) (defun old (f l) (entmake (list '(0 . \"POLYLINE\") '(66 . 1) '(10 0.0 0.0 0.0) (cons 70 f))) (foreach v l (entmake (list '(0 . \"VERTEX\") (list 10 (car v) (cadr v) 0.0) (cons 40 (nth 2 v)) (cons 41 (nth 3 v)) (cons 42 (nth 4 v)) '(70 . 0)))) (entmake '((0 . \"SEQEND\"))) (entlast)) (defun ln (a b) (entmakex (list '(0 . \"LINE\") (cons 10 a) (cons 11 b)))) (defun pe (e l) (apply 'command (append (list \"_.PEDIT\" e) l (list \"\"))) e) (defun k (c d) (cdr (assoc c d))) (defun ve (e / d r) (setq d (entget e)) (if (= (k 0 d) \"LWPOLYLINE\") (foreach g d (cond ((= 10 (car g)) (setq r (cons (list (caddr g) (cadr g)) r))) ((member (car g) '(40 41 42)) (setq r (cons (cons (cdr g) (car r)) (cdr r)))))) (progn (setq e (entnext e)) (while (= \"VERTEX\" (k 0 (setq d (entget e)))) (setq r (cons (list (k 70 d) (k 42 d) (k 41 d) (k 40 d) (cadr (k 10 d)) (car (k 10 d))) r) e (entnext e))))) (rd (reverse (mapcar 'reverse r)))) (defun he (e / d) (setq d (entget e)) (rd (list (k 0 d) (k 70 d) (k 75 d) (k 43 d)))) (setvar \"SPLINESEGS\" 2) (setvar \"SPLINETYPE\" 6) (setvar \"PLINETYPE\" 2) "
+  "AutoLISP: W1 and W0 vertices (X Y START END BULGE); LW and OLD make a light and a 2D polyline
+of them; PE edits one; VE its vertices, with the flags of a VERTEX; HE its groups 0, 70, 75, 43.")
+
+(defmacro %with-pedit-checks (&body body)
+  `(%with-activex-checks (dialect)
+     (flet ((is-pedit (expected source)
+              (is-print expected (concatenate 'string +creation-helpers+ +part-helpers+ +fit-helpers+
+                                              +pedit-helpers+ source))))
+       ,@body)))
+
+(test pedit-fits-a-curve-and-takes-it-away
+  (%with-pedit-checks
+    (is-pedit '("((\"POLYLINE\" 2 0 nil) (\"LWPOLYLINE\" 0 nil 0.0) T)"
+                "((\"POLYLINE\" 2 0 nil) (\"POLYLINE\" 0 0 nil) T)")
+              "(setq e (lw 0 w0) h (k 5 (entget e)) a (he (pe e '(\"_F\"))) b (he (pe e '(\"_D\")))) (list a b (= h (k 5 (entget e))))")
+    ;; the widths change along the two arcs
+    (is-pedit "((0.0 0.0 1.0 1.509 0.148 0) (5.101 -1.544 1.509 2.0 0.154 1) (10.0 0.0 3.0 3.576 0.125 0))"
+              "(setq v (ve (pe (lw 0 w1) '(\"_F\")))) (list (car v) (cadr v) (caddr v))")
+    (is-pedit "((0.0 0.0 1.0 2.0 0.0 16) (0.0 0.0 1.0 4.758 0.0 8) (9.25 4.125 4.758 8.0 0.0 8) (2.0 9.0 8.0 8.0 0.0 8) (10.0 0.0 3.0 4.0 0.0 16) (14.0 8.0 5.0 6.0 0.0 16) (2.0 9.0 7.0 8.0 0.0 16))"
+              "(ve (pe (old 0 w1) '(\"_S\")))")
+    ;; BricsCAD: the first vertex ends as wide as the curve did
+    (is-pedit '("((\"LWPOLYLINE\" 0 nil nil) (0.0 0.0 1.0 2.0 0.0))" "((\"POLYLINE\" 0 6 nil) (0.0 0.0 1.0 8.0 0.0 0))")
+              "(setq e (pe (old 0 w1) '(\"_S\" \"_D\"))) (list (he e) (car (ve e)))")
+    ;; PLINETYPE 0: no light one; SPLINETYPE 5: quadratic
+    (is-pedit "((\"POLYLINE\" 0 0 nil) (\"POLYLINE\" 4 5 nil))"
+              "(setvar \"PLINETYPE\" 0) (setvar \"SPLINETYPE\" 5) (list (he (pe (lw 0 w0) '(\"_F\" \"_D\"))) (he (pe (lw 0 w0) '(\"_S\"))))")
+    ;; two points: no spline; without a curve, no arc stays
+    (is-pedit "((\"LWPOLYLINE\" 0 nil 0.0) (\"LWPOLYLINE\" 0 nil nil) (0.0 0.0 1.0 2.0 0.0))"
+              "(setq e (pe (lw 0 w1) '(\"_D\"))) (list (he (pe (lw 0 (list (car w0) (cadr w0))) '(\"_S\"))) (he e) (car (ve e)))")
+    ;; closed and open again: the curve follows
+    (is-pedit "((5 12) (4 7) (3 8) (2 7))"
+              "(setq e (lw 1 w0)) (mapcar '(lambda (l) (pe e l) (list (k 70 (entget e)) (length (ve e)))) '((\"_S\") (\"_O\") (\"_F\" \"_C\") (\"_O\")))")
+    ;; what was made since still comes after, and U undoes it all
+    (is-pedit "(\"POLYLINE\" \"POINT\" \"LWPOLYLINE\" \"POINT\")"
+              "(setq e (lw 0 w0)) (vla-addpoint ms (p 1 1 0)) (command \"_.PEDIT\" e \"_F\" \"\") (setq f e) (while (/= \"SEQEND\" (k 0 (entget f))) (setq f (entnext f))) (setq a (k 0 (entget e)) b (k 0 (entget (entnext f)))) (command \"_.U\") (list a b (k 0 (entget e)) (k 0 (entget (entnext e))))")))
+
+(test pedit-closes-widens-and-reverses
+  (%with-pedit-checks
+    ;; the closing arc goes on with the arc before it
+    (is-pedit "((\"LWPOLYLINE\" 129 nil 0.25) (10.0 0.0 0.25 0.25 -0.5) (0.0 0.0 0.25 0.25 -0.46))"
+              "(setq e (lw 0 (cons (list 0.0 0.0 1.0 2.0 0.5) (cdr w0)))) (pe e '(\"_L\" \"_ON\" \"_R\" \"_W\" 0.25 \"_C\")) (setq v (ve e)) (list (he e) (nth 2 v) (nth 3 v))")
+    (is-pedit '("((2.0 9.0 6.0 5.0 0.0) (14.0 8.0 4.0 3.0 0.0) (10.0 0.0 2.0 1.0 -0.5) (0.0 0.0 8.0 7.0 0.25))"
+                "((2.0 9.0 6.0 5.0 0.0) (14.0 8.0 4.0 3.0 0.0) (10.0 0.0 2.0 1.0 -0.5) (0.0 0.0 8.0 7.0 -0.25))")
+              "(ve (pe (lw 0 w1) '(\"_R\")))")
+    ;; BricsCAD turns the closed curve itself round
+    (is-pedit '("((2.0 9.0 6.0 5.411 -0.206 0) (-0.951 3.968 7.584 7.0 -0.157 1))"
+                "((-0.951 3.968 7.584 7.0 -0.157 1) (0.0 0.0 8.0 7.584 -0.231 0))")
+              "(setq v (ve (pe (old 1 w1) '(\"_F\" \"_R\")))) (list (car v) (last v))")
+    (is-pedit '("((2.0 9.0 0.0 0.0 0.0 16) (11.333 6.833 0.0 0.0 0.0 8))" "((2.0 9.0 0.0 0.0 0.0 16) (5.125 0.354 0.0 0.0 0.0 8))")
+              "(setq v (ve (pe (old 1 w0) '(\"_S\" \"_R\")))) (list (car v) (cadr v))")
+    ;; in space
+    (is-pedit "((2.0 9.0 32) (0.0 0.0 32) (\"POLYLINE\" 9 0 nil))"
+              "(setq o (vla-add3dpoly ms (pts '(0.0 0.0 0.0 10.0 0.0 1.0 14.0 8.0 2.0 2.0 9.0 3.0))) e (vlax-vla-object->ename o)) (pe e '(\"_R\" \"_S\" \"_D\" \"_C\")) (setq v (mapcar '(lambda (x) (list (car x) (cadr x) (last x))) (ve e))) (list (car v) (last v) (he e))")))
+
+(test pedit-joins
+  (%with-pedit-checks
+    (is-pedit '("((-5.0 9.0 1.0 2.0 0.0) (0.0 0.0 1.0 2.0 0.5) (2.0 9.0 7.0 8.0 0.0) 6 nil nil)"
+                "((-5.0 9.0 0.0 0.0 0.0) (0.0 0.0 1.0 2.0 0.5) (2.0 9.0 7.0 8.0 0.0) 6 nil nil)")
+              "(setq a (ln '(-5.0 9.0 0.0) '(0.0 0.0 0.0)) b (ln '(0.0 20.0 0.0) '(2.0 9.0 0.0)) v (ve (pe (lw 0 w1) (list \"_J\" a b \"\")))) (list (car v) (cadr v) (nth 4 v) (length v) (entget a) (entget b))")
+    ;; an arc from its end, another polyline the other way round
+    (is-pedit "((2.0 9.0 0.0 0.0 -1.0) (2.0 13.0 0.0 0.0 0.0) (2.0 9.0 0.5 0.4 -0.6) (1.0 15.0 0.2 0.1 -0.3))"
+              "(setq a (entmakex '((0 . \"ARC\") (10 2.0 11.0 0.0) (40 . 2.0) (50 . 1.57079632679490) (51 . 4.71238898038469))) b (lw 0 '((0.0 20.0 0.1 0.2 0.3) (1.0 15.0 0.4 0.5 0.6) (2.0 9.0 0.7 0.8 0.9))) v (ve (pe (lw 0 w0) (list \"_J\" a \"\"))) w (ve (pe (lw 0 w0) (list \"_J\" b \"\")))) (list (nth 3 v) (nth 4 v) (nth 3 w) (nth 4 w))")
+    ;; back to the first point: closed. Apart, or at another height: not joined
+    (is-pedit "((\"LWPOLYLINE\" 1 nil 0.0) 4 4 T T)"
+              "(setq e (pe (lw 0 w0) (list \"_J\" (ln '(2.0 9.0 0.0) '(0.0 0.0 0.0)) \"\")) a (ln '(2.0 9.0001 0.0) '(0.0 20.0 0.0)) b (ln '(2.0 9.0 0.0) '(0.0 20.0 1.0))) (list (he e) (length (ve e)) (length (ve (pe (lw 0 w0) (list \"_J\" a b \"\")))) (null (null (entget a))) (null (null (entget b))))")
+    ;; the curve goes away; in space, only on BricsCAD
+    (is-pedit '("((\"LWPOLYLINE\" 0 nil 0.0) 5 4)" "((\"LWPOLYLINE\" 0 nil 0.0) 5 5)")
+              "(defun l3 (z) (ln (list 2.0 9.0 z) '(0.0 20.0 0.0))) (setq e (pe (lw 0 w0) (list \"_S\" \"_J\" (l3 0.0) \"\")) f (vlax-vla-object->ename (vla-add3dpoly ms (pts '(0.0 0.0 0.0 10.0 0.0 1.0 14.0 8.0 2.0 2.0 9.0 3.0))))) (list (he e) (length (ve e)) (length (ve (pe f (list \"_J\" (l3 3.0) \"\")))))")))
+
+(test pedit-makes-a-polyline-of-a-line-or-an-arc
+  (%with-pedit-checks
+    (is-pedit "((\"LWPOLYLINE\" 0 nil 0.5) 3 nil ((5.0 0.0 0.0 0.0 0.394) (0.354 4.987 0.0 0.0 0.0)) \"LINE\" \"LWPOLYLINE\")"
+              "(setvar \"PEDITACCEPT\" 0) (setq a (entmakex '((0 . \"LINE\") (62 . 3) (10 0.0 0.0 0.0) (11 5.0 1.0 0.0)))) (pe a '(\"_Y\" \"_W\" 0.5)) (setq r (list (he (entlast)) (k 62 (entget (entlast))) (entget a))) (pe (entmakex '((0 . \"ARC\") (10 0.0 0.0 0.0) (40 . 5.0) (50 . 0.0) (51 . 1.5))) '(\"_Y\")) (setq r (append r (list (ve (entlast))))) (setq a (ln '(0.0 0.0 0.0) '(5.0 1.0 0.0))) (command \"_.PEDIT\" a \"_N\") (setq r (append r (list (k 0 (entget a))))) (setvar \"PEDITACCEPT\" 1) (pe a '(\"_W\" 0.5)) (setvar \"PEDITACCEPT\" 0) (append r (list (k 0 (entget (entlast)))))")))
+
+(test a-vertex-has-the-widths-of-its-polyline-on-autocad
+  (%with-pedit-checks
+    (is-pedit '("((0.25 0.75) (1.0 2.0) (0.0 nil nil))" "((0.0 0.0) (1.0 2.0) (0.0 nil nil))")
+              "(entmake '((0 . \"POLYLINE\") (66 . 1) (40 . 0.25) (41 . 0.75) (10 0.0 0.0 0.0))) (entmake '((0 . \"VERTEX\") (10 0.0 0.0 0.0))) (entmake '((0 . \"VERTEX\") (10 1.0 0.0 0.0) (40 . 1.0) (41 . 2.0))) (entmake '((0 . \"SEQEND\"))) (setq v (ve (entlast))) (defun wd (x) (list (caddr x) (nth 3 x))) (list (wd (car v)) (wd (cadr v)) (list (nth 3 (he (lw 0 w0))) (nth 3 (he (lw 0 w1))) (nth 2 (he (lw 0 w1)))))")))
+
+(test entmake-fills-in-the-groups-that-are-not-given
+  ;; probe-entmake-required.lsp
+  (%with-pedit-checks
+    (is-pedit "(T (1 0 (0.0 0.0 0.0)) 3)"
+              "(setq a (entmake '((0 . \"POLYLINE\")))) (foreach x '(0.0 1.0 2.0) (entmake (list '(0 . \"VERTEX\") (list 10 x 0.0 0.0)))) (entmake '((0 . \"SEQEND\"))) (setq e (entlast) d (entget e)) (list (null (null a)) (list (k 66 d) (k 70 d) (k 10 d)) (length (ve e)))")
+    (is-pedit "((1 0 (3.0 1.0)) (2.5 \"\") (0.0 6.283))"
+              "(setvar \"TEXTSIZE\" 2.5) (defun mk (l) (entget (entmakex l))) (setq a (mk '((0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (100 . \"AcDbPolyline\") (90 . 2) (10 3.0 1.0))) b (mk '((0 . \"MTEXT\") (100 . \"AcDbEntity\") (100 . \"AcDbMText\"))) c (mk '((0 . \"ELLIPSE\") (100 . \"AcDbEntity\") (100 . \"AcDbEllipse\") (10 0.0 0.0 0.0) (11 2.0 0.0 0.0) (40 . 0.5)))) (rd (list (list (k 90 a) (k 70 a) (k 10 a)) (list (k 40 b) (k 1 b)) (list (k 41 c) (k 42 c))))")
+    (is-pedit '("(nil nil nil)" "(T T nil)")
+              "(mapcar '(lambda (l) (not (null (entmake l)))) '(((0 . \"POINT\")) ((0 . \"3DFACE\") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0) (12 1.0 1.0 0.0)) ((0 . \"LINE\") (10 0.0 0.0 0.0))))")))

@@ -1,7 +1,7 @@
 (in-package #:clautolisp.cador)
 
 ;;;; Geometry-editing commands (alref Phase 4 S5): TRIM, EXTEND, OFFSET,
-;;;; BREAK, FILLET, CHAMFER, PEDIT.
+;;;; BREAK, FILLET, CHAMFER.
 ;;;;
 ;;;; Implemented from the commands' geometry -- each result is determined
 ;;;; by the inputs (where two lines meet, which side a point is on) -- and
@@ -9,7 +9,7 @@
 ;;;; (TRIM, EXTEND, FILLET, CHAMFER, OFFSET, BREAK, PEDIT), which await the
 ;;;; CAD runners. Scope: LINEs as the objects edited, LINEs and circles /
 ;;;; arcs as cutting edges and boundaries; OFFSET also of circles and arcs;
-;;;; BREAK of circles; PEDIT turns a LINE into an LWPOLYLINE.
+;;;; BREAK of circles. PEDIT is in command-pedit.lisp.
 
 ;;; --- Picks: (ename point), a point on an object, or a bare ename -------
 
@@ -334,55 +334,12 @@ that is kept (the one on the picked side)."
                     rest)
              tokens))))))
 
-;;; --- PEDIT: a LINE becomes an LWPOLYLINE (_Yes); _Width _Close _Open --
-
-(defun %cmd-pedit (host tokens)
-  (multiple-value-bind (e pick rest) (%take-pick host tokens)
-    (declare (ignore pick))
-    (unless e (return-from %cmd-pedit (%consume-through-return tokens)))
-    (setf tokens rest)
-    (when (eq (entity-handle-kind e) :line)
-      ;; "Object selected is not a polyline. Do you want to turn it into one?"
-      (if (%command-option-p (first tokens) "n" "no")
-          (return-from %cmd-pedit (rest tokens))
-          (progn
-            (when (%command-option-p (first tokens) "y" "yes") (pop tokens))
-            (multiple-value-bind (a b) (%line-ends e)
-              (let ((layer (%entity-group-value e 8)))
-                (%erase-entity-and-run host e)
-                (%command-entity host (%lwpolyline-data host (list a b)))
-                (let ((new (cador-find-entity-by-handle
-                            host (clautolisp.autolisp-runtime:autolisp-ename-value
-                                  (host-entlast host)))))
-                  (%entity-set-group new 8 layer)
-                  (setf e new)))))))
-    (when (eq (entity-handle-kind e) :lwpolyline)
-      (loop
-        (let ((token (first tokens)))
-          (cond ((null tokens) (return))
-                ((or (equal token "") (%command-option-p token "x" "exit")) (pop tokens) (return))
-                ((%command-option-p token "w" "width")
-                 (pop tokens)
-                 (let ((w (%command-token-number (pop tokens))))
-                   (when w
-                     (%entity-set-group e 43 w)
-                     (dolist (pair (entity-handle-data e))
-                       (when (and (consp pair) (member (car pair) '(40 41)))
-                         (setf (cdr pair) w))))))
-                ((%command-option-p token "c" "close")
-                 (pop tokens) (%entity-set-group e 70 (logior 1 (or (%entity-group-value e 70) 0))))
-                ((%command-option-p token "o" "open")
-                 (pop tokens) (%entity-set-group e 70 (logandc2 (or (%entity-group-value e 70) 0) 1)))
-                (t (return))))))
-    tokens))
-
 (define-cador-command "TRIM"    '%cmd-trim)
 (define-cador-command "EXTEND"  '%cmd-extend)
 (define-cador-command "OFFSET"  '%cmd-offset)
 (define-cador-command "BREAK"   '%cmd-break)
 (define-cador-command "FILLET"  '%cmd-fillet)
 (define-cador-command "CHAMFER" '%cmd-chamfer)
-(define-cador-command "PEDIT"   '%cmd-pedit)
 
 ;;; --- -OVERKILL (Express Tools): exact duplicates erased -----------------
 ;;; Selection, RETURN, then the options line (RETURN for the defaults).

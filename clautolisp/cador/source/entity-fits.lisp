@@ -1,7 +1,7 @@
 ;;;; entity-fits.lisp -- the Type of a polyline (curves fitted to its vertices) and the offset
 ;;;; of an ellipse or a spline (activex-emulation).
 ;;;; Measured in AutoCAD 2022, BricsCAD V25.2 and V27.1: probes/sunset/probe-activex-step4a.lsp
-;;;; and -step4b.lsp.
+;;;; and -step4b.lsp, probe-pedit-curves.lsp, -2.lsp and -3.lsp.
 
 (in-package #:clautolisp.cador)
 
@@ -139,19 +139,22 @@ follow the old ones there, before what was made since."
           do (setf groups (%put-group groups code value)))
   groups)
 
-(defun %running-widths (points closed from to)
-  "For each of POINTS its (START END) widths, which go from FROM to TO along the line."
-  (let* ((lengths (loop for (p . more) on points
-                        for q = (or (first more) (and closed (first points)))
-                        collect (if q (%vlen (%v- q p)) 0.0d0)))
+(defun %running-widths (points from to)
+  "For each of POINTS its (START END) widths, which go from FROM to TO along the line; the way
+back to the first of a closed one is as wide as its end."
+  (let* ((lengths (loop for (p q) on points collect (if q (%vlen (%v- q p)) 0.0d0)))
          (total (reduce #'+ lengths)) (done 0.0d0))
     (flet ((width () (if (zerop total) from (+ from (* (- to from) (/ done total))))))
       (loop for length in lengths
             collect (list (width) (progn (incf done length) (width)))))))
 
-(defun %fitted-run (own closed)
-  "The vertices of the polyline of the vertices OWN with arcs fitted to them."
-  (loop for (vertex . more) on own
+(defun %arc-length (from to bulge)
+  (let ((chord (%vlen (%v- to from))) (bulge (abs bulge)))
+    (if (< bulge 1d-9) chord (/ (* chord (1+ (* bulge bulge)) (atan bulge)) bulge))))
+
+(defun %fitted-run (own closed again)
+  "The vertices of the polyline of the vertices OWN with arcs fitted to them; AGAIN: it had some."
+  (loop with points = (loop for vertex in own collect (%flat (%3d (%entity-group-value vertex 10)))) for (vertex . more) on own
         for groups = (entity-handle-data vertex)
         for (start middle end) in (%fit-arcs (mapcar (lambda (vertex)
                                                        (%3d (%entity-group-value vertex 10)))
@@ -159,9 +162,17 @@ follow the old ones there, before what was made since."
                                              closed)
         for from = (%num (%group groups 40 0.0d0))
         for to = (%num (%group groups 41 0.0d0))
-        for half = (if middle (/ (+ from to) 2) to)
+        for point in points
+        for next in (append (rest points) points)
+        ;; the width changes along the two arcs
+        for half = (if middle
+                       (let ((first (%arc-length point middle start)) (second (%arc-length middle next end)))
+                         (+ from (* (- to from) (/ first (+ first second)))))
+                       to)
+        ;; AutoCAD leaves the bulge of the last vertex of an open one
+        for bulge = (if (or more closed again (%bricscad-p)) (or start 0.0d0) (%num (%group groups 42 0.0d0)))
         do (setf (entity-handle-data vertex)
-                 (%vertex-with groups (logandc2 (%group groups 70 0) 25) 41 half 42 (or start 0.0d0)))
+                 (%vertex-with groups (logandc2 (%group groups 70 0) 25) 41 half 42 bulge))
         collect vertex
         when middle
           collect (%vertex-with groups 1 10 (append middle (cddr (%3d (%group groups 10))))
@@ -181,7 +192,7 @@ follow the old ones there, before what was made since."
          (all (loop for point in points for (start middle end) in arcs
                     collect (list point (+ base 8) (or start 0.0d0))
                     when middle collect (list (append middle (cddr point)) (+ base 1) end)))
-         (widths (%running-widths (mapcar #'first all) closed (%num (%group template 40 0.0d0))
+         (widths (%running-widths (mapcar #'first all) (%num (%group template 40 0.0d0))
                                   (%num (or (%entity-group-value (car (last own)) 41) 0.0d0)))))
     (dolist (vertex own)
       (setf (entity-handle-data vertex)
@@ -193,6 +204,28 @@ follow the old ones there, before what was made since."
                   collect (%vertex-with template flags 10 point 40 from 41 to 42 bulge))
             (rest own))))
 
+(defun %forget-curve-widths (host entity type)
+  "Give the vertices of the POLYLINE the end widths they have without its curve, for a new TYPE."
+  (let ((flags (%entity-group-value entity 70)) (vertices (%polyline-vertices host entity)))
+    (flet ((flagged-p (vertex bit) (logtest bit (%group (entity-handle-data vertex) 70 0)))
+           (end-width (vertex from)
+             (let ((width (%group (entity-handle-data from) 41)))
+               (when width
+                 (setf (entity-handle-data vertex)
+                       (%vertex-with (entity-handle-data vertex) (%group (entity-handle-data vertex) 70 0)
+                                     41 width))))))
+      (cond ((logtest 2 (or flags 0))
+             ;; BricsCAD: not for a spline
+             (unless (and (integerp type) (%bricscad-p))
+               (loop for (vertex next) on vertices
+                     when (and next (flagged-p next 1) (not (flagged-p vertex 1)))
+                       do (end-width vertex next))))
+            ;; BricsCAD: the first vertex ends as wide as the curve
+            ((and (logtest 4 (or flags 0)) (%bricscad-p) (not (integerp type)))
+             (let ((first (find-if-not (lambda (vertex) (flagged-p vertex 9)) vertices))
+                   (last (find-if (lambda (vertex) (flagged-p vertex 8)) vertices :from-end t)))
+               (when (and first last) (end-width first last))))))))
+
 (defun %fit-polyline (host entity type)
   "Give the POLYLINE the curve TYPE: NIL, :FIT, or the degree of a B-spline. Its new groups, or NIL."
   (let* ((data (entity-handle-data entity)) (flags (%group data 70 0))
@@ -201,17 +234,19 @@ follow the old ones there, before what was made since."
     (if (and (integerp type) (null (rest (rest own))))
         (%refuse-unless-bricscad "Type" type)
         (progn
+          (%forget-curve-widths host entity type)
           (%set-polyline-run
            host entity
            (case type
              ((nil) (dolist (vertex own own)
                       (setf (entity-handle-data vertex)
                             (%vertex-with (entity-handle-data vertex) (if three-d 32 0)))))
-             (:fit (%fitted-run own closed))
+             (:fit (%fitted-run own closed (logtest 2 flags)))
              (t (%splined-run host own closed type three-d))))
-          (let ((surface (case type (2 5) (3 6) (t (if (and (null type) (%bricscad-p))
-                                                       (%group data 75 0)
-                                                       0)))))
+          (let ((surface (case type (2 5) (3 6) ;; BricsCAD keeps that of the last spline
+                         (t (if (and (%bricscad-p) (not three-d))
+                                (%group data 75 0)
+                                0)))))
             (setf data (%put-group data 70 (logior (logandc2 flags 6)
                                                    (case type ((nil) 0) (:fit 2) (t 4)))))
             (if (eql surface (%group data 75 0)) data (%put-group data 75 surface)))))))

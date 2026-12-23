@@ -324,12 +324,20 @@ absent."
          (header (subseq data 0 (or first-vertex (length data))))
          (body (if first-vertex (subseq data first-vertex) '()))
          (width (%group-value header 43 0.0d0))
+         ;; without group 43: the width all the vertices have, or none when they differ
+         ;; (probe-pedit-curves.lsp, both products)
+         (widths (loop for g in body when (member (car g) '(40 41)) collect (cdr g)))
+         (one-p (or (assoc 43 header)
+                    (every (lambda (w) (and (realp w) (= w 0))) widths)
+                    (and (= (length widths) (* 2 (count 10 body :key #'car)))
+                         (every (lambda (w) (and (realp w) (= w (first widths)))) widths))))
          (head (loop for g in header
                      unless (member (car g) '(43 38 39)) collect g
                      when (eql (car g) 70)
-                       append (list (cons 43 width)
-                                    (cons 38 (%group-value header 38 0.0d0))
-                                    (cons 39 (%group-value header 39 0.0d0)))))
+                       append (append (and one-p
+                                           (list (cons 43 (if (assoc 43 header) width (or (first widths) width)))))
+                                      (list (cons 38 (%group-value header 38 0.0d0))
+                                            (cons 39 (%group-value header 39 0.0d0))))))
          (vertices '()) (trailer '()))
     ;; Split the body into per-vertex group runs and whatever follows them.
     (let ((current nil))
