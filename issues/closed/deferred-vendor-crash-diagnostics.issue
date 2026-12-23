@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-vendor-crash-diagnostics -- a [vendor-crash] error for the cases that kill the CAD
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: divergence
 #+DEPENDS: deferred-dialect-warning-rules-section-7
@@ -58,3 +58,20 @@ LOAD alone does not crash; it corrupts the session, and a COM document call
 afterwards does. Under the BricsCAD dialects clautolisp could warn
 [vendor-crash] on a LOAD that ends in a read error. To measure on BricsCAD
 Windows and AutoCAD.
+
+* Done (2026-12-23, clautolisp 2.6.83)
+
+=REPORT-VENDOR-CRASH= (autolisp-runtime api.lisp) prints =[vendor-crash]=, and signals
+under the dialects of the product that dies and under strict, unless
+=--portability-warning-mode warn= is given (pjb, section 7, B.4). Emitters:
+
+- 157: REVERSE of a dotted list (BricsCAD);
+- 392, 397, 399: COMMAND-S whose LINE is given a word that is no point, no option and no
+  object snap, whose LAYER Set names a layer that does not exist, whose CIRCLE is given
+  a radius that is not positive (AutoCAD). Only these: what cador does not know is
+  not reported as refused by AutoCAD. CIRCLE no longer draws a negative radius;
+- 395c: COMMAND with tokens before and after a nil (BricsCAD);
+- LOAD-READ-ERROR: the line only, under the BricsCAD dialects, before the error of LOAD.
+
+Tests: dialect-warning-rules-tests.lisp. The cases left "to measure" would kill a CAD
+to learn no more than that: not run.

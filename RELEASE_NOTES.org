@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.82 / alfe 2.6.82 /
-read-autolisp 2.6.82). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.83 / alfe 2.6.83 /
+read-autolisp 2.6.83). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -674,6 +674,13 @@ a string, integers beyond 32 bits, a search from beyond the end of a string, uni
 out of range, unknown modes of ~ssget~ and ~osnap~, keyboard aliases given to ~command~,
 entity data one product refuses, and others. The values are unchanged. Set
 ~*AUTOLISP-WARN-OUT-OF-DIALECT*~ to nil, or give ~--lax~, to silence them.
+2.6.83: the calls that kill a CAD are reported by ~[vendor-crash]~, with an error under the
+dialects of that CAD: ~(reverse '(1 . 2))~ and ~(command "_LINE" p nil q "")~ on BricsCAD, a
+~command-s~ whose command refuses its input on AutoCAD. ~--portability-warning-mode warn~
+prints the line and goes on. ~[character-code]~ reports ~chr~ and ~vl-list->string~ given a code
+outside 0 to 255, which the products turn into different characters. The best fits in
+windows-1252 under the BricsCAD dialects are those of the whole table of Windows. ~CIRCLE~ given
+a negative radius draws nothing.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 

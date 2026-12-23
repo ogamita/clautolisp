@@ -940,7 +940,8 @@ so that a program testing for an operator takes its portable branch.
 - ~--portability-warning-mode warn|error~ :: What becomes of a construct
   that is not portable to the dialect: ~warn~ prints a line and goes on,
   ~error~ prints the line and signals an AutoLISP error. The default is
-  ~error~ under ~strict~ and ~warn~ under every other dialect. Also
+  ~error~ under ~strict~ and ~warn~ under every other dialect (but for
+  ~[vendor-crash]~, an error under the dialects of the CAD that dies). Also
   ~$AUTOLISP_PORTABILITY_WARNING_MODE~ and
   ~$CLAUTOLISP_PORTABILITY_WARNING_MODE~. See /Dialect-portability
   diagnostics/.
@@ -3737,8 +3738,13 @@ Some lines are never errors, because they report a *result* and not the
 form of the program: ~[real-format]~, ~[path-dotdot]~ and the other
 ~[path-*]~, ~[encoding-replacement]~, ~[encoding-replacement-in]~,
 ~[sec-*]~, ~[intersectwith-order]~, ~[intersectwith-empty]~,
-~[vl-exit-message]~, ~[result-order]~, ~[host-answer]~, and the
-~[enc-*]~ codes but ~[enc-extension-used]~. The annex says it for each tag.
+~[vl-exit-message]~, ~[result-order]~, ~[host-answer]~, ~[character-code]~,
+and the ~[enc-*]~ codes but ~[enc-extension-used]~. The annex says it for each tag.
+
+One line is an error under more than ~--strict~: ~[vendor-crash]~, for a call
+that kills a CAD, such as ~(reverse '(1 . 2))~ on BricsCAD. Under the
+dialects of that CAD it signals too, unless ~--portability-warning-mode warn~
+is given.
 
 To silence the warnings, use
 [[*The ~*AUTOLISP-WARN-OUT-OF-DIALECT*~ variable][~*AUTOLISP-WARN-OUT-OF-DIALECT*~]]; it never cancels an error.

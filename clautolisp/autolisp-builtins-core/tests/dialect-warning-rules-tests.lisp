@@ -225,3 +225,114 @@ is given: (values RESULT STDERR), RESULT (:ERROR CODE) for an error."
     (multiple-value-bind (result stderr) (%rules-run :clautolisp source)
       (declare (ignore result))
       (is (string= "" stderr) "~A: ~S" source stderr))))
+
+;;;; [vendor-crash]: what kills a CAD (B.4). Never run on a CAD again.
+
+(defparameter +vendor-crash-sources+
+  '(("(reverse '(1 . 2))" :bricscad-v27 (1))
+    ("(command \"_LINE\" '(0 0) nil '(5 5) \"\")" :bricscad-v27 nil)
+    ("(command-s \"_LINE\" \"pas-un-point\" \"\")" :autocad-2022 nil)
+    ("(command-s \"_LAYER\" \"_S\" \"PCAT_NOPE_LAYER\" \"\")" :autocad-2022 nil)
+    ("(command-s \"_CIRCLE\" '(0 0) -5)" :autocad-2022 nil))
+  "(SOURCE DIALECT VALUE): SOURCE kills the product of DIALECT; VALUE is what it
+gives there when only warnings are asked for.")
+
+(test a-crash-of-the-product-is-an-error-under-its-dialect
+  (loop for (source dialect value) in +vendor-crash-sources+
+        do (dolist (name (list dialect :strict))
+             (multiple-value-bind (result stderr) (%rules-run name source)
+               (is (equal '(:error :non-portable-construct) result) "~S ~A: ~S" name source result)
+               (is (= 1 (%occurrences "[vendor-crash]" stderr)) "~S ~A: ~S" name source stderr)))
+           ;; the mode :warn goes on
+           (multiple-value-bind (result stderr) (%rules-run dialect source :warn)
+             (is (equal value result) "~A: ~S" source result)
+             (is (= 1 (%occurrences "[vendor-crash]" stderr)) "~A: ~S" source stderr))
+           ;; the variable does not cancel the error
+           (is (equal '(:error :non-portable-construct)
+                      (%rules-run dialect (format nil "(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil) ~A"
+                                                  source))))
+           ;; elsewhere: the line, and what the dialect does
+           (dolist (name (list :clautolisp (if (eq dialect :autocad-2022) :bricscad-v27 :autocad-2022)))
+             (multiple-value-bind (result stderr) (%rules-run name source)
+               (is (not (equal '(:error :non-portable-construct) result)) "~S ~A" name source)
+               (is (= 1 (%occurrences "[vendor-crash]" stderr)) "~S ~A: ~S" name source stderr)))
+           (is (not (search "[vendor-crash]" (nth-value 1 (%rules-run :lax source)))))))
+
+(test what-does-not-kill-a-cad-is-not-reported-as-a-crash
+  (dolist (source '("(reverse '(1 2))" "(reverse nil)"
+                    "(command nil)" "(command \"_LINE\" '(0 0) '(1 1) \"\")"
+                    "(command \"_LINE\" \"pas-un-point\" \"\")"
+                    "(command-s \"_LINE\" '(0 0) '(1 1) '(2 0) \"_C\")"
+                    "(command-s \"_LINE\" '(0 0) '(1 1) \"_U\" \"\")"
+                    "(command-s \"_LINE\" \"_end\" '(1 1) \"\")"
+                    "(command-s \"_LINE\" '(0 0) \"@1<45\" \"\")"
+                    "(command-s \"_CIRCLE\" '(0 0) 5)"
+                    "(command-s \"_CIRCLE\" \"_3P\" '(0 0) '(1 1) '(2 0))"
+                    "(command-s \"_LAYER\" \"_S\" \"0\" \"\")"))
+    (dolist (dialect '(:autocad-2022 :bricscad-v27))
+      (is (not (search "[vendor-crash]" (nth-value 1 (%rules-run dialect source))))
+          "~S ~A" dialect source))))
+
+(test a-circle-of-a-negative-radius-is-not-drawn
+  (is (null (%rules-run :clautolisp "(command \"_CIRCLE\" '(0 0) -5) (entlast)")))
+  (is (not (null (%rules-run :clautolisp "(command \"_CIRCLE\" '(0 0) 5) (entlast)")))))
+
+(test a-load-that-ends-in-a-read-error-may-kill-bricscad-later
+  (let ((path (namestring (merge-pathnames
+                           (format nil "clautolisp-rules-~D.lsp" (random 1000000))
+                           (uiop:temporary-directory)))))
+    (unwind-protect
+         (progn
+           (with-open-file (out path :direction :output :if-exists :supersede)
+             (write-string "(setq v 1" out))
+           (dolist (dialect '(:bricscad-v27 :autocad-2022 :clautolisp :strict))
+             (multiple-value-bind (result stderr)
+                 (%rules-run dialect (format nil "(load ~S)" path))
+               ;; its own error, not the one of the warning
+               (is (eq :error (first result)) "~S" result)
+               (is (not (eq :non-portable-construct (second result))))
+               (is (= (if (eq dialect :bricscad-v27) 1 0)
+                      (%occurrences "[vendor-crash]" stderr))
+                   "~S: ~S" dialect stderr))))
+      (ignore-errors (delete-file path)))))
+
+;;;; [character-code] (A.1).
+
+(defparameter +measured-character-codes+
+  ;; probe-chr-codes.lsp, LISPSYS 0, 2026-12-23
+  '((128 128 128) (150 150 150) (255 255 255) (256 0 65) (257 1 97) (300 44 73)
+    (321 65 76) (338 82 140) (352 96 138) (376 120 159) (402 146 131) (512 0 512)
+    (913 145 913) (945 177 97) (1046 22 1046) (1078 54 1078) (8211 19 150)
+    (8217 25 146) (8364 172 128) (8482 34 153) (9608 136 166) (12354 66 12354)
+    (20013 45 20013) (65279 255 65279) (65535 255 65535) (65536 0 0) (65537 1 1)
+    (65601 65 65) (65836 44 73) (128512 0 62976) (-1 255 65535) (-200 56 88)
+    (-256 0 65280) (-300 212 65236) (-65536 0 0) (-65471 65 65))
+  "(CODE AUTOCAD BRICSCAD): (ascii (chr CODE)) on AutoCAD 2022 and on BricsCAD
+V25 and V27 for Windows; VL-LIST->STRING signals on AutoCAD past 255.")
+
+(test character-codes-as-measured-and-reported
+  (loop for (code autocad bricscad) in +measured-character-codes+
+        do (loop for (dialect . value) in `((:autocad-2022 . ,autocad) (:bricscad-v27 . ,bricscad))
+                 do (multiple-value-bind (result stderr)
+                        (%rules-run dialect (format nil "(setvar \"LISPSYS\" 0) (ascii (chr ~D))" code))
+                      (is (eql value result) "~S ~D: ~S" dialect code result)
+                      (is (eq (/= autocad bricscad)
+                              (not (null (search "[character-code]" stderr))))
+                          "~S ~D: ~S" dialect code stderr))
+                    (multiple-value-bind (result stderr)
+                        (%rules-run dialect (format nil "(setvar \"LISPSYS\" 0) (vl-string->list (vl-list->string '(~D)))" code))
+                      (if (and (eq dialect :autocad-2022) (not (<= 0 code 255)))
+                          (is (eq :error (first result)) "~D: ~S" code result)
+                          (is (equal (list value) result) "~S ~D: ~S" dialect code result))
+                      (is (eq (not (<= 0 code 255))
+                              (not (null (search "[character-code]" stderr))))
+                          "~S ~D: ~S" dialect code stderr)))))
+
+(test a-character-code-is-data-for-strict
+  (multiple-value-bind (result stderr) (%rules-run :strict "(ascii (chr 300))")
+    (is (eql 300 result))
+    (is (search "a character of code 44 on AutoCAD, a character of code 73 on BricsCAD" stderr)
+        "~S" stderr))
+  (is (string= "" (nth-value 1 (%rules-run :strict "(ascii (chr 233))"))))
+  (is (search "[character-code]" (nth-value 1 (%rules-run :clautolisp "(chr 65601)"))))
+  (is (string= "" (nth-value 1 (%rules-run :lax "(chr 300)")))))

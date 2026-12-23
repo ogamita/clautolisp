@@ -291,7 +291,8 @@ ENCODING-REPLACEMENT-TEXT):
   2026-12-14, Greek alpha -> a, Cyrillic zhe, the fi ligature and CJK ->
   "?" (V25). RESOLVED 2026-12-22 (clautolisp 2.6.38): 492 characters measured
   on V25.2 and V27.1, the same on both (probe-catalogue-gaps-3.lsp), now in
-  +BEST-FIT-EXTRA+; outside those blocks the letter rule stands. And the escape of
+  +BEST-FIT-EXTRA+. The whole table is measured and in clautolisp since 2.6.83
+  (probe-best-fit-table.lsp). And the escape of
   V27 is WRITE-LINE's alone (probe-write-replacement.lsp).
 - BricsCAD V26 macOS default write encoding: é read back as 142, i.e.
   Mac Roman? (not the replacement, but measured in the same cases).

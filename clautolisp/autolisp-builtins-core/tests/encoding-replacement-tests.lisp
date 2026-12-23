@@ -480,6 +480,17 @@ WRITE-CHAR writes the low byte (probe-write-replacement.lsp, 2026-12-22)."
                                    (257 97) (319 nil) (320 nil) (1078 nil) (64257 nil))
           do (is (eql expected (fit code)) "~D" code))))
 
+(test the-best-fits-of-windows-1252-are-the-whole-table
+  ;; probe-best-fit-table.lsp: 479 of the codes from 256 to 65535 read as another
+  ;; code on BricsCAD V25.2 / V27.1, the 27 characters windows-1252 has included.
+  (flet ((code (code)
+           (clautolisp.autolisp-builtins-core::%character->code (code-char code) :cp1252)))
+    (is (= 479 (loop for code from 256 below 65536
+                     count (and (not (<= #xD800 code #xDFFF)) (/= code (code code))))))
+    (loop for (code expected) in '((512 512) (7683 7683) (393 208) (768 96) (8776 152) (9484 43)
+                                   (9608 166) (12288 32) (65373 125) (65374 126) (65311 65311) (1211 104))
+          do (is (eql expected (code code)) "~D" code))))
+
 (test bricscad-windows-character-codes-best-fit
   "In the :CP1252 code mode (BricsCAD on Windows at LISPSYS 0) a character
 windows-1252 lacks gets the code of its best fit when it has one (ā and α

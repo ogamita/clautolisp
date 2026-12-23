@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.10
+#+VERSION: 0.14.11
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -5766,8 +5766,12 @@ ls-probe, 2026-12-17 (AutoCAD 2022 accoreconsole at LISPSYS 0, BricsCAD V25.2 Wi
 - ~(chr 0)~ is ~""~ on both -- but ~(chr 256)~, whose code AutoCAD reduces to 0, is a one-character string.
 - A negative code: AutoCAD at LISPSYS 0 keeps its byte, ~(chr -1)~ is code 255 and ~(chr -256)~ code 0; BricsCAD Windows its low 16 bits, ~(chr -1)~ is U+FFFF (and ~(chr -255)~, U+FF01 FULLWIDTH EXCLAMATION MARK, reads 33 through its best fit). clautolisp: since 2.6.11; elsewhere (AutoCAD at LISPSYS 1, macOS) not measured, an error.
 
+probe-chr-codes.lsp, 2026-12-23 (AutoCAD 2022 accoreconsole, BricsCAD V25.2 fr_FR and V27.1 en_US, all on Windows at LISPSYS 0), 39 codes:
+- AutoCAD's CHR keeps the low byte of any code: ~(chr 300)~ is ~","~, ~(chr 65601)~ ~"A"~; the string holds that character, ~(= (chr 300) (chr 44))~ is T.
+- BricsCAD's CHR keeps the low 16 bits: ~(chr 300)~ is U+012C, equal to ~"\U+012C"~ and not to ~"I"~, but ~(ascii (chr 300))~ is 73, its best fit in windows-1252; ~(chr 65601)~ is ~"A"~.
+
 *** clautolisp
-Characters are Unicode inside clautolisp; the dialect decides the CODE a character has and the character a code names -- for ~chr~, ~ascii~, ~vl-string->list~, ~vl-list->string~, ~vl-string-elt~, ~vl-string-position~, ~read-char~ and ~write-char~ alike. Under an AutoCAD Windows dialect before 2021, or at LISPSYS 0, a code is reduced to a byte read as windows-1252; under a BricsCAD Windows dialect at LISPSYS 0, windows-1252 for the characters it has and Unicode beyond; otherwise Unicode code points.
+Characters are Unicode inside clautolisp; the dialect decides the CODE a character has and the character a code names -- for ~chr~, ~ascii~, ~vl-string->list~, ~vl-list->string~, ~vl-string-elt~, ~vl-string-position~, ~read-char~ and ~write-char~ alike. Under an AutoCAD Windows dialect before 2021, or at LISPSYS 0, a code is reduced to a byte read as windows-1252; under a BricsCAD Windows dialect at LISPSYS 0, windows-1252 for the characters it has and Unicode beyond; otherwise Unicode code points. Under every dialect but ~--lax~, ~[character-code]~ reports ~chr~ and ~vl-list->string~ given a code outside 0 to 255 (since 2.6.83); it never signals, the code being data.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -6833,6 +6837,12 @@ None.
 
 *** Examples
 - `(reverse '((a) b c)) => (C B (A))`
+
+*** Compatibility
+A dotted list, ~(reverse '(1 . 2))~, is an error on AutoCAD 2022 and kills BricsCAD (V25 Windows, V26 macOS; 2026-11-03).
+
+*** clautolisp
+Signals an error for a dotted list, and prints ~[vendor-crash]~ under every dialect but ~--lax~. Under the BricsCAD dialects with ~--portability-warning-mode warn~ it ignores the end of the list instead. Since 2.6.83.
 
 *** Availability
 - AutoCAD 2026: documented (per Autodesk reference page).
@@ -9120,8 +9130,8 @@ and V27, are Windows' own table: the accented Latin letters lose their accent (b
 gives =Ð=), =α β Γ δ ε Θ π Σ σ τ Φ φ Ω= give =a ß G d e T p S s t F f O=, the typographic
 spaces, dashes and primes their ASCII forms, =∞= =8=, =√= =v=, the letterlike capitals
 their letter; the other Greek letters, Cyrillic, the ligatures, arrows and thirds and
-eighths =?=. 492 characters are in
-probes/sunset/results/catalogue-gaps-3-bricscad-v25-fr.txt.
+eighths =?=. The whole table, 479 codes from 256 to 65535, the same on V25.2 and V27.1,
+is in probes/sunset/results/best-fit-table-bricscad-v27-en.txt (2026-12-23).
 
 *** clautolisp
 /clautolisp implementation deviation -- not part of the normative
@@ -9160,8 +9170,8 @@ AutoCAD's do (UTF-8 when well-formed, else windows-1252); their character
 codes best-fit as above. Line ends stay LF (deferred-windows-text-files-crlf).
 
 SPEC-UNCERTAIN: V26 on Windows (taken as V25), and Linux, are unmeasured;
-clautolisp's best fit strips the diacritic from a Latin letter and maps =α=,
-which approximates but is not Windows' best-fit table;
+clautolisp's best fit is the measured table in windows-1252, but in another
+encoding only strips the diacritic from a Latin letter;
 AutoCAD's low byte was measured at an unrecorded LISPSYS, and only in
 accoreconsole.
 
@@ -10457,6 +10467,11 @@ rejection of unfamiliar extensions; an explicit extension bypasses the
 search entirely. Applications may therefore choose their own source
 extension freely.
 
+A file whose text cannot be read to its end is an error on both products. On
+BricsCAD V26 (macOS) it also damages the session: a later ~Documents.Add~
+crashes the program (2026-12-21); the other versions are not measured.
+clautolisp prints ~[vendor-crash]~ before the error under the BricsCAD dialects.
+
 *** Source Notes
 - Bricsys, /BricsCAD Developer Reference/ V25, ~load~ —
   https://developer.bricsys.com/bricscad/help/en_US/V25/DevRef/source/load.htm
@@ -10713,6 +10728,8 @@ Invokes command processing and may modify the drawing, command stack, and UI sta
 
 *** Compatibility
 A =nil= among the arguments: AutoCAD 2022 signals an error ("Erreur inconnue de (command-s)." for COMMAND-S); BricsCAD sends none of the tokens, cancels the pending command and returns nil -- =(command-s "_LINE" '(0 0) '(5 5) nil)= draws nothing -- and COMMAND leaves ERRNO -3, COMMAND-S leaves it unchanged. clautolisp follows the dialect's product (the error without one). A =T= or other symbol argument is ignored by BricsCAD, which keeps the command pending: =(command "_LINE" '(0 0) T)= returns nil, draws nothing and leaves ERRNO 0; clautolisp, under the BricsCAD dialects, sends the tokens before the symbol (since 2.4.102; the other dialects signal the argument error). An unknown command name, =(command "_NOSUCHCMD")= or =(command-s "_NOSUCHCMD")=, returns nil on BricsCAD with ERRNO -2; on AutoCAD 2022 =command= returns nil and =command-s= signals an error, "Erreur inconnue de (command-s)." (measured 2026-11-03 and 2026-12-22), as it does for a keyboard alias, =(command-s "_REC")=. clautolisp signals it under the AutoCAD dialects since 2.6.78, but not for a command that it does not model; clautolisp sets ERRNO -2 under the BricsCAD dialects (since 2.4.102). Measured: BricsCAD V27.1.07 en_US (2026-12-13, deferred-error-catalogue-command, cases 389 / 395); AutoCAD 2022 accoreconsole (2026-11-03). clautolisp: since 2.4.83.
+
+Two uses kill a product. AutoCAD 2022 dies of a COMMAND-S whose command refuses its input: =(command-s "_LINE" "not-a-point" "")=, =(command-s "_LAYER" "_S" "NO_SUCH_LAYER" "")=, =(command-s "_CIRCLE" '(0 0) -5)=; BricsCAD returns nil. BricsCAD V27 dies of a COMMAND whose tokens go on after a nil: =(command "_LINE" '(0 0) nil '(5 5) "")=. clautolisp prints ~[vendor-crash]~ and, under the dialects of the product that dies and under ~--strict~, signals an error; the other dialects, and ~--portability-warning-mode warn~, go on (since 2.6.83). A nil that comes first, and COMMAND-S with tokens after a nil, are not measured.
 
 Closely related to `command`, but documented separately by Autodesk. Precise sequencing differences should be treated as host-significant.
 
@@ -99920,8 +99937,10 @@ For each (function, argument-shape) clautolisp classifies the behavior:
    the product does. The warning, when due, is issued *before* the error.
    That error is the product's; the ~:non-portable-construct~ error of the
    ~error~ mode is clautolisp's. An argument that *crashes* a product is
-   reported as an error too, never reproduced: under the ~warn~ mode the
-   line is printed and the evaluation goes on.
+   never reproduced: ~[vendor-crash]~ is printed, and the error is signalled
+   under the dialects of that product, whose mode for this tag is ~error~, as
+   under ~strict~. With ~--portability-warning-mode warn~ the line is printed
+   and the evaluation goes on.
 5. *Silencing.* ~(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil)~ silences the
    warnings. It never cancels an error.
 

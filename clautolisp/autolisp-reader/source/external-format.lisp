@@ -874,57 +874,116 @@ keeps the host's own behaviour rather than a guess of ours."
   (every (lambda (character) (character-encodable-p character external-format))
          string))
 
-(defparameter +best-fit-extra+
-  '((#x0110 . #xD0) (#x0131 . #x69) (#x0191 . #x192) (#x0393 . #x47) (#x0398 . #x54)
-    (#x03A3 . #x53) (#x03A6 . #x46) (#x03A9 . #x4F) (#x03B1 . #x61) (#x03B2 . #xDF)
-    (#x03B4 . #x64) (#x03B5 . #x65) (#x03BC . #xB5) (#x03C0 . #x70) (#x03C3 . #x73)
-    (#x03C4 . #x74) (#x03C6 . #x66) (#x2000 . #x20) (#x2001 . #x20) (#x2002 . #x20)
+(defparameter +windows-1252-best-fits+
+  '((#x0100 . #x41) (#x0101 . #x61) (#x0102 . #x41) (#x0103 . #x61) (#x0104 . #x41)
+    (#x0105 . #x61) (#x0106 . #x43) (#x0107 . #x63) (#x0108 . #x43) (#x0109 . #x63)
+    (#x010A . #x43) (#x010B . #x63) (#x010C . #x43) (#x010D . #x63) (#x010E . #x44)
+    (#x010F . #x64) (#x0110 . #xD0) (#x0111 . #x64) (#x0112 . #x45) (#x0113 . #x65)
+    (#x0114 . #x45) (#x0115 . #x65) (#x0116 . #x45) (#x0117 . #x65) (#x0118 . #x45)
+    (#x0119 . #x65) (#x011A . #x45) (#x011B . #x65) (#x011C . #x47) (#x011D . #x67)
+    (#x011E . #x47) (#x011F . #x67) (#x0120 . #x47) (#x0121 . #x67) (#x0122 . #x47)
+    (#x0123 . #x67) (#x0124 . #x48) (#x0125 . #x68) (#x0126 . #x48) (#x0127 . #x68)
+    (#x0128 . #x49) (#x0129 . #x69) (#x012A . #x49) (#x012B . #x69) (#x012C . #x49)
+    (#x012D . #x69) (#x012E . #x49) (#x012F . #x69) (#x0130 . #x49) (#x0131 . #x69)
+    (#x0134 . #x4A) (#x0135 . #x6A) (#x0136 . #x4B) (#x0137 . #x6B) (#x0139 . #x4C)
+    (#x013A . #x6C) (#x013B . #x4C) (#x013C . #x6C) (#x013D . #x4C) (#x013E . #x6C)
+    (#x0141 . #x4C) (#x0142 . #x6C) (#x0143 . #x4E) (#x0144 . #x6E) (#x0145 . #x4E)
+    (#x0146 . #x6E) (#x0147 . #x4E) (#x0148 . #x6E) (#x014C . #x4F) (#x014D . #x6F)
+    (#x014E . #x4F) (#x014F . #x6F) (#x0150 . #x4F) (#x0151 . #x6F) (#x0154 . #x52)
+    (#x0155 . #x72) (#x0156 . #x52) (#x0157 . #x72) (#x0158 . #x52) (#x0159 . #x72)
+    (#x015A . #x53) (#x015B . #x73) (#x015C . #x53) (#x015D . #x73) (#x015E . #x53)
+    (#x015F . #x73) (#x0162 . #x54) (#x0163 . #x74) (#x0164 . #x54) (#x0165 . #x74)
+    (#x0166 . #x54) (#x0167 . #x74) (#x0168 . #x55) (#x0169 . #x75) (#x016A . #x55)
+    (#x016B . #x75) (#x016C . #x55) (#x016D . #x75) (#x016E . #x55) (#x016F . #x75)
+    (#x0170 . #x55) (#x0171 . #x75) (#x0172 . #x55) (#x0173 . #x75) (#x0174 . #x57)
+    (#x0175 . #x77) (#x0176 . #x59) (#x0177 . #x79) (#x0179 . #x5A) (#x017A . #x7A)
+    (#x017B . #x5A) (#x017C . #x7A) (#x0180 . #x62) (#x0189 . #xD0) (#x0191 . #x192)
+    (#x0197 . #x49) (#x019A . #x6C) (#x019F . #x4F) (#x01A0 . #x4F) (#x01A1 . #x6F)
+    (#x01AB . #x74) (#x01AE . #x54) (#x01AF . #x55) (#x01B0 . #x75) (#x01B6 . #x7A)
+    (#x01C0 . #x7C) (#x01C3 . #x21) (#x01CD . #x41) (#x01CE . #x61) (#x01CF . #x49)
+    (#x01D0 . #x69) (#x01D1 . #x4F) (#x01D2 . #x6F) (#x01D3 . #x55) (#x01D4 . #x75)
+    (#x01D5 . #x55) (#x01D6 . #x75) (#x01D7 . #x55) (#x01D8 . #x75) (#x01D9 . #x55)
+    (#x01DA . #x75) (#x01DB . #x55) (#x01DC . #x75) (#x01DE . #x41) (#x01DF . #x61)
+    (#x01E4 . #x47) (#x01E5 . #x67) (#x01E6 . #x47) (#x01E7 . #x67) (#x01E8 . #x4B)
+    (#x01E9 . #x6B) (#x01EA . #x4F) (#x01EB . #x6F) (#x01EC . #x4F) (#x01ED . #x6F)
+    (#x01F0 . #x6A) (#x0261 . #x67) (#x02B9 . #x27) (#x02BA . #x22) (#x02BC . #x27)
+    (#x02C4 . #x5E) (#x02C8 . #x27) (#x02C9 . #xAF) (#x02CA . #xB4) (#x02CB . #x60)
+    (#x02CD . #x5F) (#x02DA . #xB0) (#x0300 . #x60) (#x0301 . #xB4) (#x0302 . #x5E)
+    (#x0303 . #x7E) (#x0304 . #xAF) (#x0305 . #xAF) (#x0308 . #xA8) (#x030A . #xB0)
+    (#x030E . #x22) (#x0327 . #xB8) (#x0331 . #x5F) (#x0332 . #x5F) (#x037E . #x3B)
+    (#x0393 . #x47) (#x0398 . #x54) (#x03A3 . #x53) (#x03A6 . #x46) (#x03A9 . #x4F)
+    (#x03B1 . #x61) (#x03B2 . #xDF) (#x03B4 . #x64) (#x03B5 . #x65) (#x03BC . #xB5)
+    (#x03C0 . #x70) (#x03C3 . #x73) (#x03C4 . #x74) (#x03C6 . #x66) (#x04BB . #x68)
+    (#x0589 . #x3A) (#x066A . #x25) (#x2000 . #x20) (#x2001 . #x20) (#x2002 . #x20)
     (#x2003 . #x20) (#x2004 . #x20) (#x2005 . #x20) (#x2006 . #x20) (#x2007 . #xA0)
     (#x2008 . #x20) (#x2009 . #x20) (#x200A . #x20) (#x2010 . #x2D) (#x2011 . #x2D)
     (#x2012 . #x2D) (#x2015 . #x2D) (#x2017 . #x3D) (#x201B . #x27) (#x201F . #x22)
     (#x2024 . #xB7) (#x202F . #xA0) (#x2032 . #x27) (#x2033 . #x22) (#x2035 . #x60)
-    (#x2036 . #x22) (#x2070 . #xB0) (#x2074 . #x34) (#x2075 . #x35) (#x2076 . #x36)
-    (#x2077 . #x37) (#x2078 . #x38) (#x207F . #x6E) (#x2080 . #x30) (#x2081 . #x31)
-    (#x2082 . #x32) (#x2083 . #x33) (#x2084 . #x34) (#x2085 . #x35) (#x2086 . #x36)
-    (#x2087 . #x37) (#x2088 . #x38) (#x2089 . #x39) (#x20A1 . #xA2) (#x20A4 . #xA3)
-    (#x20A7 . #x50) (#x2102 . #x43) (#x2107 . #x45) (#x210A . #x67) (#x210B . #x48)
-    (#x210C . #x48) (#x210D . #x48) (#x210E . #x68) (#x2110 . #x49) (#x2111 . #x49)
-    (#x2112 . #x4C) (#x2113 . #x6C) (#x2115 . #x4E) (#x2118 . #x50) (#x2119 . #x50)
-    (#x211A . #x51) (#x211B . #x52) (#x211C . #x52) (#x211D . #x52) (#x2124 . #x5A)
-    (#x2212 . #x2D) (#x2213 . #xB1) (#x2215 . #x2F) (#x2216 . #x5C) (#x2217 . #x2A)
-    (#x2218 . #xB0) (#x2219 . #xB7) (#x221A . #x76) (#x221E . #x38) (#x2500 . #x2D)
-    (#x2502 . #xA6))
-  "CHARACTER . BEST FIT, as codes: what BricsCAD V25.2 / V27.1 on Windows write
-in windows-1252 for a character it lacks, beyond the rules of
-%BEST-FIT-BASE-LETTER. Measured on 492 characters (probe-catalogue-gaps-3.lsp,
-2026-12-22): Latin Extended-A and the pairs of caron vowels, Greek and Coptic, the
-punctuation, superscripts and currencies, letterlike symbols, number forms, arrows,
-operators, ligatures and fullwidth forms.")
+    (#x2036 . #x22) (#x2044 . #x2F) (#x2070 . #xB0) (#x2074 . #x34) (#x2075 . #x35)
+    (#x2076 . #x36) (#x2077 . #x37) (#x2078 . #x38) (#x207F . #x6E) (#x2080 . #x30)
+    (#x2081 . #x31) (#x2082 . #x32) (#x2083 . #x33) (#x2084 . #x34) (#x2085 . #x35)
+    (#x2086 . #x36) (#x2087 . #x37) (#x2088 . #x38) (#x2089 . #x39) (#x20A1 . #xA2)
+    (#x20A4 . #xA3) (#x20A7 . #x50) (#x2102 . #x43) (#x2107 . #x45) (#x210A . #x67)
+    (#x210B . #x48) (#x210C . #x48) (#x210D . #x48) (#x210E . #x68) (#x2110 . #x49)
+    (#x2111 . #x49) (#x2112 . #x4C) (#x2113 . #x6C) (#x2115 . #x4E) (#x2118 . #x50)
+    (#x2119 . #x50) (#x211A . #x51) (#x211B . #x52) (#x211C . #x52) (#x211D . #x52)
+    (#x2124 . #x5A) (#x2128 . #x5A) (#x212A . #x4B) (#x212B . #xC5) (#x212C . #x42)
+    (#x212D . #x43) (#x212E . #x65) (#x212F . #x65) (#x2130 . #x45) (#x2131 . #x46)
+    (#x2133 . #x4D) (#x2134 . #x6F) (#x2205 . #xD8) (#x2212 . #x2D) (#x2213 . #xB1)
+    (#x2215 . #x2F) (#x2216 . #x5C) (#x2217 . #x2A) (#x2218 . #xB0) (#x2219 . #xB7)
+    (#x221A . #x76) (#x221E . #x38) (#x2223 . #x7C) (#x2229 . #x6E) (#x2236 . #x3A)
+    (#x223C . #x7E) (#x2248 . #x2DC) (#x2261 . #x3D) (#x2264 . #x3D) (#x2265 . #x3D)
+    (#x226A . #xAB) (#x226B . #xBB) (#x22C5 . #xB7) (#x2302 . #xA6) (#x2303 . #x5E)
+    (#x2310 . #xAC) (#x2320 . #x28) (#x2321 . #x29) (#x2329 . #x3C) (#x232A . #x3E)
+    (#x2500 . #x2D) (#x2502 . #xA6) (#x250C . #x2B) (#x2510 . #x2B) (#x2514 . #x2B)
+    (#x2518 . #x2B) (#x251C . #x2B) (#x2524 . #xA6) (#x252C . #x2D) (#x2534 . #x2D)
+    (#x253C . #x2B) (#x2550 . #x2D) (#x2551 . #xA6) (#x2552 . #x2B) (#x2553 . #x2B)
+    (#x2554 . #x2B) (#x2555 . #x2B) (#x2556 . #x2B) (#x2557 . #x2B) (#x2558 . #x2B)
+    (#x2559 . #x2B) (#x255A . #x2B) (#x255B . #x2B) (#x255C . #x2B) (#x255D . #x2B)
+    (#x255E . #xA6) (#x255F . #xA6) (#x2560 . #xA6) (#x2561 . #xA6) (#x2562 . #xA6)
+    (#x2563 . #xA6) (#x2564 . #x2D) (#x2565 . #x2D) (#x2566 . #x2D) (#x2567 . #x2D)
+    (#x2568 . #x2D) (#x2569 . #x2D) (#x256A . #x2B) (#x256B . #x2B) (#x256C . #x2B)
+    (#x2580 . #xAF) (#x2584 . #x5F) (#x2588 . #xA6) (#x258C . #xA6) (#x2590 . #xA6)
+    (#x2591 . #xA6) (#x2592 . #xA6) (#x2593 . #xA6) (#x25A0 . #xA6) (#x263C . #xA4)
+    (#x2758 . #x7C) (#x3000 . #x20) (#x3008 . #x3C) (#x3009 . #x3E) (#x300A . #xAB)
+    (#x300B . #xBB) (#x301A . #x5B) (#x301B . #x5D) (#x30FB . #xB7))
+  "CHARACTER . BEST FIT, as Unicode codes: the characters that windows-1252 lacks and for
+which Windows has a best fit in it, but the fullwidth forms U+FF01 to U+FF5E. The
+whole table, from 256 to 65535: what (ascii (chr CODE)) gives on BricsCAD V25.2 and
+V27.1 for Windows at LISPSYS 0 (probe-best-fit-table.lsp, 2026-12-23).")
+
+(defparameter *windows-1252-best-fits*
+  (let ((table (make-hash-table)))
+    (loop for (code . fit) in +windows-1252-best-fits+
+          do (setf (gethash code table) fit))
+    (loop for code from #xFF01 to #xFF5E
+          unless (= code #xFF1F)        ; the question mark: as without a fit
+          do (setf (gethash code table) (- code #xFEE0)))
+    table)
+  "+WINDOWS-1252-BEST-FITS+ and the fullwidth forms, by code.")
+
+(defun %windows-1252-best-fit (character)
+  "The character of windows-1252 that Windows writes for CHARACTER, which
+windows-1252 lacks; NIL when it has none (Windows writes \"?\")."
+  (let ((fit (gethash (char-code character) *windows-1252-best-fits*)))
+    (and fit (code-char fit))))
 
 (defparameter +no-best-fit+ '(#x013F #x0140)
-  "Characters the letter rule would fit, which the products write \"?\" (same
-probe).")
+  "Characters the letter rule would fit, which the products write \"?\"
+(probe-catalogue-gaps-3.lsp, 2026-12-22).")
 
-;;; Outside the blocks measured, the letter rule is an approximation of the
-;;; Windows table (SPEC-UNCERTAIN); other characters become "?".
 (defun %best-fit-base-letter (character)
-  "The unaccented letter CHARACTER is built on, from its Unicode name
-\(\"LATIN CAPITAL LETTER I WITH BREVE\" -> #\\I), or from +BEST-FIT-EXTRA+,
-or NIL. A portable stand-in for the best-fit table of Windows'
-WideCharToMultiByte: both SBCL and CCL name characters after Unicode, with
-underscores or spaces."
+  "The unaccented letter CHARACTER is built on: its best fit in windows-1252, or
+from its Unicode name (\"LATIN CAPITAL LETTER I WITH BREVE\" -> #\\I), or NIL. For
+the encodings but windows-1252, whose tables are not measured, and for the
+collation. Both SBCL and CCL name characters after Unicode, with underscores or
+spaces."
   (let ((name (ignore-errors (char-name character)))
-        (extra (cdr (assoc (char-code character) +best-fit-extra+))))
-    (when extra
-      (return-from %best-fit-base-letter (code-char extra)))
+        (fit (%windows-1252-best-fit character)))
+    (when fit
+      (return-from %best-fit-base-letter fit))
     (when (member (char-code character) +no-best-fit+)
       (return-from %best-fit-base-letter nil))
-    ;; The fullwidth ASCII forms U+FF01..U+FF5E best-fit to the ASCII they
-    ;; widen: U+FF01 FULLWIDTH EXCLAMATION MARK reads 33 on BricsCAD V25.2
-    ;; Windows (ls-probe, 2026-12-17), and so does the rest of the block
-    ;; (2026-12-22).
-    (when (<= #xFF01 (char-code character) #xFF5E)
-      (return-from %best-fit-base-letter (code-char (- (char-code character) #xFEE0))))
     (when name
       (let* ((words (uiop:split-string (substitute #\Space #\_ (string-upcase name))
                                        :separator " "))
@@ -967,7 +1026,9 @@ Returns a string; NIL when POLICY's substitute does not fit the target either
             (or (and candidate (fits (string candidate)))
                 "?")))
          (:best-fit
-          (let ((base (%best-fit-base-letter character)))
+          (let ((base (if (eq :cp1252 (external-format-base external-format))
+                          (%windows-1252-best-fit character)
+                          (%best-fit-base-letter character))))
             (or (and base (fits (string base)))
                 "?")))
          (:escape
