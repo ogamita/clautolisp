@@ -778,8 +778,8 @@
 ;;;   and quotes the string in the message is expected, not yet measured on
 ;;;   AutoCAD (issues/open/deferred-spec-research.issue, ITOA).
 ;;;
-;;; Under --dialect autocad (or strict) a clautolisp engine gives a
-;;; [vendor-operator] notice for ERROR. alfe-error's call is the RUNTIME's
+;;; Under --strict a clautolisp engine has no ERROR, as AutoCAD; under
+;;; --dialect autocad it gives a [vendor-operator] notice for it. alfe-error's call is the RUNTIME's
 ;;; portable raise, not a use of ERROR by the user, so it must not earn that
 ;;; notice: the local *AUTOLISP-WARN-OUT-OF-DIALECT* (nil, dynamically
 ;;; bound) silences it for this call only (clautolisp-error-silent-under-autocad).

@@ -216,27 +216,25 @@ ename in a 320-329 string code (AutoCAD) -- else NIL."
            (t nil)))))
 
 (defun emit-entmake-pointer-value-warning (operator-name pair)
-  (format *error-output*
-          "~&[entmake-pointer-value] ~A: ~A -- AutoCAD and BricsCAD refuse ~
-this group (a pointer code takes an ENAME, AutoCAD's 320-329 a handle ~
-string); clautolisp stores it as given, which is not portable.~%"
-          operator-name (%al-pair-text (car pair) (cdr pair))))
+  "Report `[entmake-pointer-value]' for PAIR in the data given to OPERATOR-NAME."
+  (clautolisp.autolisp-runtime:report-dialect-warning
+   "entmake-pointer-value"
+   (list operator-name (%al-pair-text (car pair) (cdr pair)))
+   :operator (string operator-name)))
 
 (defun %vet-pointer-groups (data operator-name)
   "Apply the vendors' group-code typing to the AutoLISP DATA of an
 ENTMAKE / ENTMAKEX / ENTMOD (top-level pairs; xdata is not concerned).
 Under an AutoCAD or BricsCAD dialect a mistyped pair is an error, worded
-as that vendor words it; clautolisp and strict warn and proceed; lax
-proceeds silently."
+as that vendor words it; the others proceed, after the report."
   (when (listp data)
     (let* ((product (%current-product))
            (bad (loop for pair in data
                       thereis (%bad-pointer-pair pair product))))
       (when bad
-        (multiple-value-bind (action warn-p)
-            (%invalid-insert-policy
-             (clautolisp.autolisp-runtime:current-evaluation-dialect-name))
-          (when warn-p
+        (let ((action (%invalid-insert-action
+                       (clautolisp.autolisp-runtime:current-evaluation-dialect-name))))
+          (when (eq action :accept)
             (emit-entmake-pointer-value-warning operator-name bad))
           (when (eq action :reject)
             (if (eq product :bricscad)
@@ -1688,33 +1686,22 @@ ENTGET's application list: a table record's XData is shown for it only."
 ;;;            (any divergence is unsafe to rely on); autocad, clautolisp
 ;;;            and lax are silent.
 
-(defun %resolved-divergence-policy (dialect-name)
-  "For a vendor divergence the autolisp-spec resolves in AutoCAD's favour
-(BricsCAD the non-condoned deviant), classify the active DIALECT-NAME and
-return two values:
-  ACTION -- :normative (perform AutoCAD's documented behaviour: reject /
-            no-op) or :deviant (perform BricsCAD's: accept / apply);
-  WARN-P -- T iff a portability warning is due.
-lax -> deviant, silent; bricscad -> deviant + warn; strict -> normative +
-warn (any divergence is unsafe); autocad / clautolisp / unknown ->
-normative, silent."
+(defun %resolved-divergence-action (dialect-name)
+  "For a vendor divergence the autolisp-spec resolves in AutoCAD's favour, what
+DIALECT-NAME does: :DEVIANT (accept or apply, as BricsCAD) under the BricsCAD
+dialects and lax, :NORMATIVE (reject or do nothing, as AutoCAD) elsewhere."
   (case (clautolisp.autolisp-reader:autolisp-dialect-template-name dialect-name)
-    ((:lax)                    (values :deviant   nil))
-    ((:bricscad-v26 :bricscad) (values :deviant   t))
-    ((:strict)                 (values :normative t))
-    (t                         (values :normative nil))))
+    ((:lax :bricscad-v26 :bricscad) :deviant)
+    (t                              :normative)))
 
-(defun emit-entmake-marker-divergence-warning (type missing)
-  "Advisory to *ERROR-OUTPUT*: TYPE's ENTMAKE data omits the R13+ subclass
-markers MISSING. The autolisp-spec (per AutoCAD) requires them; BricsCAD's
-acceptance of marker-less input is a recognised, non-condoned divergence."
-  (format *error-output*
-          "~&[entmake-subclass-marker] ~A is an R13+ entity; the ~
-autolisp-spec (per AutoCAD) requires the ~{(100 . ~S)~^, ~} subclass ~
-marker~P in the ENTMAKE / ENTMAKEX data. BricsCAD accepts them omitted, ~
-but that divergence is not portable and not condoned: the create returns ~
-nil under autocad, clautolisp and strict.~%"
-          type missing (length missing)))
+(defun emit-entmake-marker-divergence-warning (operator-name type missing action)
+  "Report `[entmake-subclass-marker]': the data of TYPE given to OPERATOR-NAME
+omits the R13+ subclass markers MISSING; ACTION is what the dialect does."
+  (clautolisp.autolisp-runtime:report-dialect-warning
+   "entmake-subclass-marker"
+   (list type missing (length missing)
+         (if (eq action :normative) "returns nil" "goes on without them"))
+   :operator (string operator-name)))
 
 ;;; --- Invalid INSERT (cador-entmakex-invalid-insert.issue) ---------
 ;;;
@@ -1739,26 +1726,18 @@ nil under autocad, clautolisp and strict.~%"
   (let ((name (and (symbolp dialect-name) (symbol-name dialect-name))))
     (and name (or (search "AUTOCAD" name) (search "BRICSCAD" name)) t)))
 
-(defun %invalid-insert-policy (dialect-name)
-  "For an INSERT whose group-2 block name is undefined, classify DIALECT-NAME.
-Returns (values ACTION WARN-P): ACTION is :reject (return nil, no entity — what
-AutoCAD and BricsCAD do) or :accept (cador's permissive construction mode).
-Vendor dialects reject; lax accepts silently; clautolisp and strict accept and
-warn (strict warns on any divergence)."
-  (cond
-    ((%vendor-dialect-p dialect-name) (values :reject nil))
-    ((eq dialect-name :lax)           (values :accept nil))
-    (t                                (values :accept t))))
+(defun %invalid-insert-action (dialect-name)
+  "For entity data both products refuse (an INSERT of an undefined block, a
+mistyped pointer group): :REJECT under the vendor dialects, :ACCEPT -- cador's
+permissive construction mode, which is reported -- elsewhere."
+  (if (%vendor-dialect-p dialect-name) :reject :accept))
 
-(defun emit-entmakex-invalid-insert-warning (block-name)
-  "Advisory to *ERROR-OUTPUT*: cador accepted an INSERT that AutoCAD and
-BricsCAD reject — its group-2 block BLOCK-NAME is undefined."
-  (format *error-output*
-          "~&[entmakex-invalid-insert] cador accepted an INSERT rejected by ~
-AutoCAD and BricsCAD: block ~A is undefined (its group-2 name resolves to no ~
-BLOCK_RECORD); the create returns nil under the autocad and bricscad ~
-dialects.~%"
-          (or block-name "(unnamed)")))
+(defun emit-entmakex-invalid-insert-warning (operator-name block-name)
+  "Report `[entmakex-invalid-insert]': cador accepts an INSERT that AutoCAD and
+BricsCAD reject, its group-2 block BLOCK-NAME being undefined."
+  (clautolisp.autolisp-runtime:report-dialect-warning
+   "entmakex-invalid-insert" (list (or block-name "(unnamed)"))
+   :operator (string operator-name)))
 
 (defun %invalid-insert-p (host pure)
   "True when PURE is an INSERT whose group-2 block name does not resolve to a
@@ -1855,13 +1834,10 @@ and bricscad additionally warn."
     ;; validated here — the command-engine INSERT stand-in stays permissive.
     (when (and (member operator-name '(entmake entmakex))
                (%invalid-insert-p host pure))
-      (multiple-value-bind (action warn-p)
-          (%invalid-insert-policy
-           (clautolisp.autolisp-runtime:current-evaluation-dialect-name))
-        (when warn-p
-          (emit-entmakex-invalid-insert-warning (%pure-group-string pure 2)))
-        (when (eq action :reject)
-          (return-from %host-add-entity (values nil nil)))))
+      (when (eq :reject (%invalid-insert-action
+                         (clautolisp.autolisp-runtime:current-evaluation-dialect-name)))
+        (return-from %host-add-entity (values nil nil)))
+      (emit-entmakex-invalid-insert-warning operator-name (%pure-group-string pure 2)))
     (when (member operator-name '(entmake entmakex))
       (let ((refusal (%group-refusal host pure)))
         (when refusal
@@ -1878,12 +1854,10 @@ and bricscad additionally warn."
       (setf clautolisp.autolisp-runtime:*entmake-failure-reason* 1206)
       (return-from %host-add-entity (values nil nil)))
     (when missing-markers
-      (multiple-value-bind (action warn-p)
-          (%resolved-divergence-policy
-           (clautolisp.autolisp-runtime:current-evaluation-dialect-name))
-        (when warn-p
-          (emit-entmake-marker-divergence-warning (%data-type-string pure)
-                                                  missing-markers))
+      (let ((action (%resolved-divergence-action
+                     (clautolisp.autolisp-runtime:current-evaluation-dialect-name))))
+        (emit-entmake-marker-divergence-warning operator-name (%data-type-string pure)
+                                                missing-markers action)
         (when (eq action :normative)
           ;; ERRNO 1206, "no such class" (AutoCAD 2022, 2026-12-22)
           (setf clautolisp.autolisp-runtime:*entmake-failure-reason* 1206)
@@ -2405,9 +2379,9 @@ then nil, ERRNO 46, on AutoCAD 2022 and BricsCAD V27 (2026-12-22)."
 ;;; entmod"); BricsCAD documents and applies the opposite. The
 ;;; autolisp-spec resolves this divergence in AutoCAD's favour (no-op is
 ;;; normative; BricsCAD's application is not condoned), so it is gated
-;;; exactly like D1 via %RESOLVED-DIVERGENCE-POLICY: normative dialects
-;;; (autocad, clautolisp, strict) no-op; deviant/lenient (bricscad, lax)
-;;; apply; strict and bricscad warn.
+;;; exactly like D1 via %RESOLVED-DIVERGENCE-ACTION: normative dialects
+;;; (autocad, clautolisp) no-op; deviant/lenient (bricscad, lax) apply;
+;;; strict signals.
 
 (defun %entmod-target-nongraphical-p (host handle)
   "True iff HANDLE names a live NON-GRAPHICAL object (XRECORD /
@@ -2418,19 +2392,13 @@ gate predicate: entmod on these is the divergent case."
          (family (and type (clautolisp.drawing:find-entity-family type))))
     (and family (not (clautolisp.drawing:entity-family-graphical-p family)))))
 
-(defun emit-entmod-object-divergence-warning (type)
-  "Advisory to *ERROR-OUTPUT*: ENTMOD on TYPE (a non-graphical object).
-The autolisp-spec (per AutoCAD) specifies entmod does not modify
-dictionary/xrecord entry contents — it is a no-op. BricsCAD applies it,
-a recognised, non-condoned divergence."
-  (format *error-output*
-          "~&[entmod-nongraphical] entmod on ~A: the autolisp-spec (per ~
-AutoCAD) specifies entmod does not modify a non-graphical object's ~
-contents (XRECORD, DICTIONARY) — it is a no-op; such objects are edited ~
-via the object protocol (vlax-put) or the dict* functions. BricsCAD ~
-applies the change, but that divergence is not portable and not ~
-condoned: it is a no-op under autocad, clautolisp and strict.~%"
-          type))
+(defun emit-entmod-object-divergence-warning (type action)
+  "Report `[entmod-nongraphical]': ENTMOD on TYPE, a non-graphical object, which
+AutoCAD does not modify and BricsCAD does; ACTION is what the dialect does."
+  (clautolisp.autolisp-runtime:report-dialect-warning
+   "entmod-nongraphical"
+   (list type (if (eq action :normative) "does nothing" "applies the change"))
+   :operator "ENTMOD"))
 
 (defun %xdata-pair-valid-p (host code value)
   "Whether one xdata pair names something that exists, as the vendors
@@ -2461,7 +2429,7 @@ application's xdata. Returns PURE (possibly with groups dropped), or
     (if (null cell)
         pure
         (let* ((bricscad (eq :deviant
-                             (%resolved-divergence-policy
+                             (%resolved-divergence-action
                               (clautolisp.autolisp-runtime:current-evaluation-dialect-name))))
                (kept '()))
           (dolist (group (cdr cell))
@@ -2727,12 +2695,10 @@ XData cell if any (see above)."
     ;; D3: entmod on a non-graphical object diverges — AutoCAD (normative)
     ;; no-ops, BricsCAD (deviant) applies. Apply the resolved policy first.
     (when (%entmod-target-nongraphical-p host handle)
-      (multiple-value-bind (action warn-p)
-          (%resolved-divergence-policy
-           (clautolisp.autolisp-runtime:current-evaluation-dialect-name))
-        (when warn-p
-          (emit-entmod-object-divergence-warning
-           (or (%data-type-string pure) "the object")))
+      (let ((action (%resolved-divergence-action
+                     (clautolisp.autolisp-runtime:current-evaluation-dialect-name))))
+        (emit-entmod-object-divergence-warning
+         (or (%data-type-string pure) "the object") action)
         ;; The no-op still RETURNS the data, as a successful ENTMOD does:
         ;; AutoCAD 2022 answered non-nil for an XRECORD in the named-object
         ;; dictionary and left it unchanged (sunset campaign B9, 2026-11-16).

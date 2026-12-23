@@ -117,21 +117,17 @@
   (hex-float-atof-p nil :type boolean)
   (open-ccs-mode-p nil :type boolean)
   (unbound-variable-mode :silent-nil :type keyword)
-  ;; Dialect portability warnings (autolisp-spec ch.25): when a program
-  ;; reaches a construct the dialect's target host lacks (e.g. `&REST'
-  ;; under :strict / :autocad-2026), clautolisp still runs it but emits
-  ;; an advisory warning. This knob is the optional warning->error
-  ;; escalation, mirroring `:unbound-variable-mode :strict-error':
-  ;;   :warn  (default) -- advisory, print once per occurrence, run on.
-  ;;   :error           -- signal an AutoLISP runtime error instead
-  ;;                      (non-conforming: changes whether the program
-  ;;                      runs; opt-in, never a dialect default).
+  ;; What a dialect warning about the program's FORM does (autolisp-spec
+  ;; ch.25): :WARN prints it, once per caller; :ERROR prints it, then signals
+  ;; :NON-PORTABLE-CONSTRUCT -- the default of :STRICT alone. The option
+  ;; --portability-warning-mode overrides it for a session.
   (portability-warning-mode :warn :type keyword)
   (default-source-encoding :iso-8859-1 :type keyword)
   (default-file-encoding   :iso-8859-1 :type keyword))
 
 (defparameter *autolisp-dialect-strict*
-  (make-autolisp-dialect :name :strict))
+  ;; What is not portable is an error here (autolisp-spec ch.25).
+  (make-autolisp-dialect :name :strict :portability-warning-mode :error))
 
 (defparameter *autolisp-dialect-autocad-2026*
   (make-autolisp-dialect

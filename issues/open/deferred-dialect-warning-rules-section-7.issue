@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-dialect-warning-rules-section-7 -- what MR !509 left undone, and where section 7 disagrees with the existing rules
-#+STATUS: TODO
+#+STATUS: PARTIAL
 #+PRIORITY: P2
 #+TYPE: design
 #+DEPENDS: error-processing-per-dialect
@@ -435,3 +435,16 @@ products differ for these arguments:
 - each family gets a tag in the register (kind vendor-divergence), and its
   emitter goes through the common helper.
 Where both products answer alike there is no divergence, hence no diagnostic.
+
+* Progress
+
+- 2.6.81 (2026-12-23): B.1, B.2, B.3 and B.5 done. Helper
+  =REPORT-DIALECT-WARNING= (autolisp-runtime api.lisp), severity and owners in
+  the register (portability.lisp), option =--portability-warning-mode=, default
+  dialect clautolisp, documentation and spec chapter 25. Choices made on the way:
+  =[errno-setvar]= and =[vl-catch-all-apply-arity]= signal under strict; the
+  order and the empty result of IntersectWith stay warnings there;
+  =[path-case]= is printed under --lax too; the stubs that return nil now carry
+  their vendor.
+  A.5 is settled too: the record of what was reported is kept in the session.
+- Left: the tags of the note of 2026-12-23 (with B.6), A.1 (CHR), B.4 (crashes).

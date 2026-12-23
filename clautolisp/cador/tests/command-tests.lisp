@@ -908,4 +908,4 @@ aliases are ALIASES."
              (is (equal '("LINE") (%ct-aliased aliases '("L" "0,0" "10,0" ""))))
              (is (equal '("CIRCLE") (%ct-aliased aliases '("C" "5,5" "2")))))
         (clautolisp.autolisp-runtime:set-runtime-session-dialect
-         session (clautolisp.autolisp-reader:autolisp-dialect-strict))))))
+         session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp))))))

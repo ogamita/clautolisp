@@ -712,7 +712,7 @@ Never fails: an unhandled form becomes an interpreter call on itself."
                   `(progn
                      ;; after the shape checks, before any init runs --
                      ;; the interpreter's order, kept
-                     (emit-bricscad-undocumented-warning "LET" ',binding-list)
+                     (check-let-available ',binding-list)
                      (let ((%let-values
                              (list ,@(mapcar (lambda (b)
                                                (transpile-form (second b) context-var))

@@ -1469,7 +1469,7 @@ The resulting full precedence is, strongest first:
 |------+-----------------------------------------+-------------------------------------------|
 |    1 | =-Esource ENC= on the alfe command line | Explicit user intent.                     |
 |    2 | =LC_ALL= / =LC_CTYPE= / =LANG=          | POSIX host hint.                          |
-|    3 | Dialect default                         | =strict=→latin-1, autocad/bricscad→utf-8. |
+|    3 | Dialect default                         | =strict=→latin-1, the others→utf-8.       |
 
 The matching slot lives on the runtime session, so it applies to
 every load in the session including the nested =(load …)= calls

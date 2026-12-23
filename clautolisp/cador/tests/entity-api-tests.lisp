@@ -729,7 +729,7 @@ its handle as 105 and a (5 . \"\") after its 4."
              (is (equal "" (%tr-value view 5)))
              (is (= 77 (length view)))))
       (clautolisp.autolisp-runtime:set-runtime-session-dialect
-       session (clautolisp.autolisp-reader:autolisp-dialect-strict)))))
+       session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp)))))
 
 (test autocad-table-record-defaults-and-views
   "AutoCAD 2022 (accoreconsole fr, trm-probe / trm2-probe, 2026-12-21): a new
@@ -798,7 +798,7 @@ style's 340; a VPORT may repeat a name, the first staying."
                (is (equal style (%tr-value view 340)))
                (is (equal style (%tr-value (host-tblsearch mock "DIMSTYLE" "TMDIM") 340)))))
         (clautolisp.autolisp-runtime:set-runtime-session-dialect
-         session (clautolisp.autolisp-reader:autolisp-dialect-strict))))))
+         session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp))))))
 
 (test entmake-refuses-appid-without-flags-and-block-record-rows
   "An APPID without its 70 and a bare BLOCK_RECORD row are refused, the

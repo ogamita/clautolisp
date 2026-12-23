@@ -45,6 +45,7 @@
     ;; every entry on one line, in this shape.
     (:host                              "HOST"                              :shared)
     (:dialect                           "DIALECT"                           :shared)
+    (:portability-warning-mode          "PORTABILITY_WARNING_MODE"          :shared)
     (:verbosity                         "VERBOSITY"                         :shared)
     (:dwg                               "DWG"                               :shared)
     (:dcl                               "DCL"                               :shared)

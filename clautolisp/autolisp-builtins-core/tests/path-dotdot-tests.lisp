@@ -38,7 +38,7 @@
   (clautolisp.autolisp-runtime:set-runtime-session-dialect
    (clautolisp.autolisp-runtime:evaluation-context-session
     (clautolisp.autolisp-runtime:current-evaluation-context))
-   (clautolisp.autolisp-reader:find-autolisp-dialect name)))
+   (%test-dialect name)))
 
 (defun %warning-for (dialect path who)
   "Run WHO's emitter for PATH under DIALECT and return what reached
@@ -60,14 +60,15 @@
 (test path-dotdot-silent-on-clean-path
   (is (zerop (length (%warning-for "strict" "a/sub/t.txt" "OPEN")))))
 
-(test path-dotdot-deduped-per-path-per-session
+(test path-dotdot-warns-once-per-caller-and-function
   (setup-mock-evaluation-context)
   (%set-test-dialect "strict")
   (let ((*error-output* (make-string-output-stream)))
-    ;; same path twice -> one warning; a different ..-path -> another
+    ;; once per (caller, function, tag), whatever the path
     (clautolisp.autolisp-runtime:emit-dotdot-path-portability-warning "a/../t.txt" "OPEN")
     (clautolisp.autolisp-runtime:emit-dotdot-path-portability-warning "a/../t.txt" "OPEN")
     (clautolisp.autolisp-runtime:emit-dotdot-path-portability-warning "b/../u.txt" "OPEN")
+    (clautolisp.autolisp-runtime:emit-dotdot-path-portability-warning "b/../u.txt" "LOAD")
     (let ((n (with-input-from-string
                  (s (get-output-stream-string *error-output*))
                (loop for line = (read-line s nil) while line
@@ -127,14 +128,17 @@
   (is (search "path-slash-ellipsis"
               (%slash-ellipsis-warning-for "autocad-2026" "support/..." "FINDFILE"))))
 
-(test slash-ellipsis-silent-on-autocad-mac
-  (is (zerop (length (%slash-ellipsis-warning-for "autocad-mac" "support/..." "FINDFILE")))))
+(test slash-ellipsis-warns-on-autocad-mac
+  ;; it works there, not on AutoCAD Windows: a divergence, so it is reported
+  (is (search "path-slash-ellipsis"
+              (%slash-ellipsis-warning-for "autocad-mac" "support/..." "FINDFILE"))))
 
-(test slash-ellipsis-silent-in-neutral-profiles
-  ;; strict / clautolisp / lax carry no platform -> silent
-  (dolist (dialect '("strict" "clautolisp" "lax"))
-    (is (zerop (length (%slash-ellipsis-warning-for dialect "support/..." "OPEN")))
-        "neutral dialect ~A must not flag `/...'" dialect)))
+(test slash-ellipsis-in-neutral-profiles
+  (dolist (dialect '("strict" "clautolisp"))
+    (is (search "path-slash-ellipsis"
+                (%slash-ellipsis-warning-for dialect "support/..." "OPEN"))
+        "~A must flag `/...'" dialect))
+  (is (string= "" (%slash-ellipsis-warning-for "lax" "support/..." "OPEN"))))
 
 (test slash-ellipsis-silent-on-clean-and-backslash-path
   (is (zerop (length (%slash-ellipsis-warning-for "autocad" "support/sub" "FINDFILE"))))

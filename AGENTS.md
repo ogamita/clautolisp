@@ -289,29 +289,33 @@ Read that section and apply it. In brief:
 - **Behaviour and warning are orthogonal.** Every value is accepted; the
   function does *something* (returns, or a non-local exit — an error can
   be the expected result). There is no "out-of-range / rejected" input.
-  A warning is a separate advisory portability diagnostic on
-  `*error-output*` that never changes the value channel.
+  A warning is a separate portability diagnostic on `*error-output*` that
+  never changes the value channel. The exception is the *error mode*
+  (`--portability-warning-mode error`, the default under `strict` only):
+  the line is printed, then `:non-portable-construct` is signalled before
+  any side effect.
 - Classify each `(function, argument-shape)` into one of four cases and
   set behaviour + warning per dialect (`lax`, `--autocad`, `--bricscad`,
   `clautolisp`, `strict`) accordingly:
   0. **Common** — both reference docs agree, both products match → no warning.
   1. **Extension** — present in some implementations only → clautolisp
-     runs it; warn under any dialect that isn't the owner (`lax` silent).
+     runs it; warn under any dialect that isn't the owner (`lax` silent);
+     absent, hence an error, under `strict`.
   2. **Divergence (resolved)** — vendors behave differently (the docs
      differ, *or* a product contradicts an agreed doc). The autolisp-spec
      **adopts one vendor as normative** (usually the better-specified —
      historically AutoCAD) and records which/why in the `*** clautolisp`
      note. The adopted-vendor dialect and `clautolisp` perform the
-     normative behaviour silently; the **deviant** vendor's dialect
-     reproduces the other behaviour and warns (*not condoned*); `strict`
-     performs the normative behaviour but **also warns**; `lax` does the
-     most useful thing, silently.
+     normative behaviour; the **deviant** vendor's dialect reproduces the
+     other (*not condoned*); `lax` does the most useful thing.
   3. **Divergence (unresolved, symmetric)** — the autolisp-spec adopts
-     *neither* (genuinely irreconcilable) → **every dialect except `lax`
-     warns** (a majority does not make it "right").
-- **`strict` warns on *any* divergence** (case 2 or 3) — a divergence of
-  any kind means the feature is unsafe to rely on. Code that runs clean
-  under `strict` is portable.
+     *neither* (genuinely irreconcilable); each vendor dialect does as its
+     product, `clautolisp` picks one.
+- **Every dialect but `lax` warns on every divergence** (case 2 or 3), the
+  adopted vendor's and `clautolisp` included: the program will not run the
+  same on the other product (pjb, 2026-12-23).
+- **`strict` signals on *any* divergence**: the feature is unsafe to rely
+  on. Code that runs clean under `strict` is portable.
 - Distinguishing case 2 (resolved) from case 3 (unresolved) needs probe
   results matched against **both** vendor reference documents; until that
   evidence exists, treat the difference as case 3 (symmetric) so no vendor
@@ -806,9 +810,9 @@ fresh a note is.
 
 ## Dialect system — single source of truth
 
-- Dialects modelled: `:strict` (default), `:autocad-2022`, `:autocad-2026`,
-  `:autocad`(→2026), `:bricscad-v25`, `:bricscad-v26`, `:bricscad`(→v26),
-  `:clautolisp`, `:lax`. Unversioned names alias the newest known version.
+- Dialects modelled: `:clautolisp` (default), `:strict`, `:autocad-2022`, `:autocad-2026`,
+  `:autocad`(→2026), `:bricscad-v25`, `:bricscad-v26`, `:bricscad-v27`,
+  `:bricscad`(→v27), `:lax`. Unversioned names alias the newest known version.
 - The registry (`*autolisp-named-dialects*`, `*autolisp-dialect-names*`) and
   the sole resolver `find-autolisp-dialect` live **only** in
   `clautolisp/autolisp-reader/source/dialect.lisp`. Everything delegates:
@@ -823,30 +827,41 @@ fresh a note is.
 - **alfe backend ≠ dialect (decoupled):** the backend flags set only the
   backend. `effective-dialect` (`cli.lisp`): a CAD backend imposes its own
   dialect and IGNORES `--dialect`; the clautolisp backend HONORS `--dialect`
-  in any argv order, defaulting to `strict`.
+  in any argv order, defaulting to `clautolisp`.
 - **`*AUTOLISP-DIALECT*` is dynamic.** `current-evaluation-dialect` consults
   the AutoLISP variable `*AUTOLISP-DIALECT*` first (via `lookup-variable`,
-  ignore-errors-guarded), then the runtime-session dialect, then strict. So
+  ignore-errors-guarded), then the runtime-session dialect, then clautolisp. So
   `(setq *AUTOLISP-DIALECT* 'lax)` changes dialect mid-run.
 
-## Dialect extensions — warn, don't error
+## Dialect warnings — one helper, one table
 
-clautolisp intentionally extends beyond real AutoCAD/BricsCAD. A
-clautolisp-only extension used under a non-clautolisp dialect emits a
-**non-fatal warning** to `*error-output*` and **proceeds** — silent under
-`:clautolisp` and `:lax`, warns under strict/autocad/bricscad. Pattern:
-`emit-…-extension-warning`, gated by `(member dialect '(:clautolisp :lax))`.
-Model: `emit-lambda-list-extension-warning`; canonical case `(terpri <file>)`
-(real AutoCAD 2026 + BricsCAD V26 `terpri` is zero-arity/command-line-only).
-**Do not make these hard errors** — pjb corrected exactly this. The
-VENDOR-ONLY operators have theirs since 2.2.147 (pjb asked for it
-2026-09-29): `emit-vendor-operator-warning`, fired from the subr call site on
-a builtin whose `autolisp-subr-owner` is set from the GENERATED
+clautolisp intentionally extends beyond real AutoCAD/BricsCAD, and reports
+what is not portable (rules decided by pjb, 2026-12-23,
+`issues/closed/deferred-dialect-warning-rules-section-7.issue`; user manual,
+*Dialect-portability diagnostics*; spec ch.25):
+
+- `:strict` prints the line, then SIGNALS `:non-portable-construct`, before
+  any side effect, at every evaluation; vendor-only operators, `LET` and
+  `LISPSYS` are absent there. `--portability-warning-mode warn|error` chooses
+  between warning and error under any dialect (default: error under strict).
+- `:clautolisp` and the vendor dialects warn on every vendor divergence and on
+  the operators the dialect's product lacks; each is silent for its own
+  extensions. `:lax` is silent.
+- A warning is printed once per session per (caller, function, tag).
+- Warnings about a result ([real-format], [path-*], [encoding-replacement],
+  [sec-*], most [enc-*]) are never errors: `:strict :warn` in the register.
+
+Every emitter goes through `report-dialect-warning`
+(`autolisp-runtime/source/api.lisp`) and a tag registered in
+`portability.lisp`; never write the dialect test, the deduplication or the
+`format` to `*error-output*` by hand. When you implement a behaviour the two
+products do not share, call it with a tag, in the same change. The
+VENDOR-ONLY operators are known from the GENERATED
 `operator-availability.lisp` (spec Availability → `make -C clautolisp
-operator-availability`; the documentation job checks it for drift). A wrong
-owner is fixed in the spec, never by hand in the table
-(`issues/closed/deferred-clautolisp-out-of-dialect-warnings.issue`). This is the *implementation* companion to the
-normative **Dialect Divergence and Warnings** section above.
+operator-availability`; the documentation job checks it for drift): a wrong
+owner is fixed in the spec, never by hand in the table. This is the
+*implementation* companion to the normative **Dialect Divergence and
+Warnings** section above.
 
 ## Version-bump discipline
 

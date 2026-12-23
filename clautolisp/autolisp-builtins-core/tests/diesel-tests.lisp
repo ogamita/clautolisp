@@ -101,7 +101,7 @@ menucmd returns nil."
          (result (run-autolisp-string
                   (format nil "(menucmd ~S)" (concatenate 'string "M=" expression))
                   :setup-fn #'%install-cador-and-core
-                  :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect))))
+                  :dialect (%test-dialect dialect))))
     (and result (autolisp-string-value result))))
 
 (test diesel-follows-bricscad-under-a-bricscad-dialect

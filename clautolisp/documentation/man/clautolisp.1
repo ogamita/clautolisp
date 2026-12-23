@@ -55,7 +55,16 @@ error calls *error*. Repeatable.
 .TP
 .BR \-\-dialect " " \fINAME\fR
 One of:
-.BR strict " (default), " autocad-2026 ", " bricscad-v26 .
+.BR clautolisp " (default), " strict ", " autocad-2026 ", " bricscad-v26 ", " bricscad-v27 ", " lax .
+.TP
+.BR \-\-portability\-warning\-mode " " \fIwarn\fR|\fIerror\fR
+What is not portable to the dialect is reported and the program goes on
+.RB ( warn ),
+or gets an AutoLISP error
+.RB ( error ).
+Default: error under
+.BR strict ,
+warn elsewhere.
 .TP
 .BR \-\-strict ", " \-\-autocad ", " \-\-bricscad ", " \-\-clautolisp
 Shorthands for the matching

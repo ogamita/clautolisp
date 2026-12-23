@@ -70,6 +70,7 @@ REVEAL it, and the first reveal applies the full precedence
 (setvar > env > default), so the environment's 1 is what shows: a reveal
 that ignored the environment would leave the reported trace wrong."
   (let ((context (%sdt-context)))
+    (%sdt-eval context "(setq *AUTOLISP-DIALECT* 'strict)")
     (is (null (%sdt-getvar context "CLAUTOLISPCASEINSENSITIVEPATHS")))
     (%sdt-eval context "(setq *AUTOLISP-DIALECT* 'bricscad-v26)")
     (is (eql 1 (%sdt-getvar context "CLAUTOLISPCASEINSENSITIVEPATHS")))))

@@ -1169,7 +1169,7 @@ install.
 TWO signals, because neither alone covers every call. BACKEND-NAME is
 what a real run carries (\"AUTOCAD\" / \"BRICSCAD\"): START-ENGINE on a
 CAD backend IGNORES the :dialect argument, so CLI-OPTIONS still holds
-the raw --dialect, which is :strict whenever the user gave none. The
+the raw --dialect, which is :clautolisp whenever the user gave none. The
 dialect is what a clautolisp-hosted session carries, where the backend
 name says nothing about the CAD being emulated. NIL for BricsCAD and
 for the vendor-neutral profiles, which keep probing the host.

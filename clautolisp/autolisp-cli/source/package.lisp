@@ -32,6 +32,7 @@
    #:cli-options-interactive-p   ; AC
    #:cli-options-quit-p          ; A
    #:cli-options-host            ; AC — :cador / :cadtui / :nihil
+   #:cli-options-portability-warning-mode ; AC — :warn / :error / NIL
    #:cli-options-dialect         ; AC — :strict / :autocad-2026 / :bricscad-v26 / :clautolisp
    #:cli-options-load-encoding   ; AC — the `source' situation (-Esource)
    #:cli-options-io-encoding     ; AC — the `terminal' situation (-Eterminal)
@@ -112,6 +113,7 @@
    #:parse-on-quit
    #:parse-user-interface
    #:parse-dcl-mode
+   #:parse-portability-warning-mode
    #:parse-optimize
    #:parse-aldb-listen
    #:parse-dribble-interactors

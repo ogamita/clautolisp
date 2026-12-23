@@ -277,23 +277,27 @@ accepted.
 
 | Option         | Dialect        | Notes                                           |
 |----------------+----------------+-------------------------------------------------|
-| =--dialect strict= / =--strict= | =strict=       | Default. Portable AutoCAD ∩ BricsCAD subset.    |
 | =--dialect autocad-2026= / =--autocad= | =autocad-2026= | AutoCAD 2026 surface. UTF-8 default encoding.   |
 | =--dialect bricscad-v26= / =--bricscad= | =bricscad-v26= | BricsCAD V26. Lax reader, hex-float =atof=.     |
-| =--dialect clautolisp= / =--clautolisp= | =clautolisp=   | Superset of strict + clautolisp extensions.     |
+| =--dialect clautolisp= / =--clautolisp= | =clautolisp=   | Default. Superset of strict + clautolisp extensions. |
+| =--dialect strict= / =--strict= | =strict=       | Portable AutoCAD ∩ BricsCAD subset; anything else is an error. |
 
 The dialect is independent of the backend — you can run
 =alfe --clautolisp --dialect bricscad-v26 script.lsp= to evaluate
 under the BricsCAD reader rules in the in-process engine, which
 is useful for testing.
 
-Whatever the dialect selected, all operators remain callable.
-Out-of-dialect operators get a diagnostic at use time: under the
-=clautolisp= backend, an operator only one vendor provides (BricsCAD's
-=vle-*= family, AutoCAD's =acad_*= functions, …) prints one
-=[vendor-operator]= notice per session at its first call, unless the
-dialect is that vendor's or =lax=. =(setq *AUTOLISP-WARN-OUT-OF-DIALECT* nil)=
-silences it. Under =--autocad= and =--bricscad= the CAD itself decides:
+Under the =clautolisp= backend, what is not portable to the dialect is
+reported on the error output: an operator only one vendor provides
+(BricsCAD's =vle-*= family, AutoCAD's =acad_*= functions, …), a construct
+or an argument AutoCAD and BricsCAD treat differently. The program goes on,
+except under =strict=, where it gets an AutoLISP error and the operators of
+one vendor are absent. =--portability-warning-mode warn= or =error= chooses
+between the two whatever the dialect. A warning is printed once per calling
+function. The clautolisp user manual describes them (/Dialect-portability
+diagnostics/). The variable =*AUTOLISP-WARN-OUT-OF-DIALECT*= (see the chapter
+on the =*AUTOLISP-…*= globals)
+silences the warnings. Under =--autocad= and =--bricscad= the CAD itself decides:
 an operator it lacks is simply undefined there.
 
 * Host selection
@@ -1681,9 +1685,9 @@ drives:
   =alfe-error= raises AutoCAD's own bad-argument error, whose message
   quotes =msg=, along the lines of =bad argument type: fixnump: "msg"=.
 
-Under =--clautolisp --dialect autocad= (or the default =strict=),
-clautolisp warns when your code calls =error= itself, since AutoCAD lacks
-it; =alfe-error= never warns.
+Under =--clautolisp --dialect autocad=, clautolisp warns when your code
+calls =error= itself, since AutoCAD lacks it, and under =--strict= =error=
+is undefined; =alfe-error= never warns, and works under both.
 
 ** =alfe-load= rewrites the file it loads
 
@@ -2444,6 +2448,7 @@ state:
 | =*AUTOLISP-BACKEND*=           | The engine running user code: =CLAUTOLISP= / =BRICSCAD= / =AUTOCAD=. |
 | =*AUTOLISP-HELP*=              | The --help banner of the front-end as a string.        |
 | =*AUTOLISP-DIALECT*=           | =:strict= / =:autocad-2026= / =:bricscad-v26= / =:clautolisp=. |
+| =*AUTOLISP-WARN-OUT-OF-DIALECT*= | Set it to =nil= to silence the dialect warnings of the clautolisp backend; unset (the default) or any other value prints them. It never cancels an error (=--strict=, =--portability-warning-mode error=). |
 | =*AUTOLISP-HOST*=              | The selected host: =CADOR= (the default), =CADTUI= or =NIHIL=. See /Host selection/. |
 | =*AUTOLISP-FILE-ENCODING*=     | Active source-file encoding (always a string). Empty string =""= means "no preference; fall through to the dialect default" — the documented degenerate case when neither =-Esource= nor any =LC_*= env var resolves an encoding. |
 | =*AUTOLISP-TERMINAL-ENCODING*= | Active terminal encoding (always a string, never empty — falls back to =US-ASCII= in the degenerate case). |
@@ -2729,6 +2734,7 @@ What alfe does with them:
 |-|-|-|-|
 | =--host= | =$AUTOLISP_HOST= | =$ALFE_HOST= | cador, cadtui, nihil |
 | =--dialect, --strict, --autocad, --bricscad, --clautolisp, --lax= | =$AUTOLISP_DIALECT= | =$ALFE_DIALECT= | a --list-dialects name |
+| =--portability-warning-mode= | =$AUTOLISP_PORTABILITY_WARNING_MODE= | =$ALFE_PORTABILITY_WARNING_MODE= | warn, error |
 | =-q, -v, -d= | =$AUTOLISP_VERBOSITY= | =$ALFE_VERBOSITY= | quiet, info, verbose, debug |
 | =--dwg= | =$AUTOLISP_DWG= | =$ALFE_DWG= | a drawing file |
 | =--dcl= | =$AUTOLISP_DCL= | =$ALFE_DCL= | tui, gui, auto |

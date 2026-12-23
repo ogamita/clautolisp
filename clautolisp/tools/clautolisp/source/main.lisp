@@ -20,20 +20,26 @@
   (format t "                         command script line: (EXPR), a C:NAME command, or a~%")
   (format t "                         host command line. An error calls *error*. Repeatable.~%")
   (format t "Dialect:~%")
-  (format t "  --dialect NAME         One of: strict (default), autocad[-mac][-YEAR], autocad-2022,~%")
-  (format t "                         autocad-2026, bricscad[-mac|-linux][-vNN], bricscad-v25,~%")
-  (format t "                         bricscad-v26, bricscad-v27, clautolisp, lax. An unversioned vendor~%")
+  (format t "  --dialect NAME         One of: clautolisp (default), strict, autocad[-mac][-YEAR],~%")
+  (format t "                         autocad-2022, autocad-2026, bricscad[-mac|-linux][-vNN],~%")
+  (format t "                         bricscad-v25, -v26, -v27, lax. An unversioned vendor~%")
   (format t "                         name maps to the last known version; an unqualified platform~%")
   (format t "                         means windows.~%")
   (format t "  --list-dialects        Print every --dialect name (strict first, lax last) and exit.~%")
   (format t "  --lax                  Shorthand for --dialect lax: every extension available, no~%")
   (format t "                         out-of-dialect diagnostic.~%")
-  (format t "  --strict               Shorthand for --dialect strict (portable AutoCAD ∩ BricsCAD).~%")
+  (format t "  --strict               Shorthand for --dialect strict (portable AutoCAD ∩ BricsCAD):~%")
+  (format t "                         what the products do not share is an error, and their own~%")
+  (format t "                         operators are absent.~%")
   (format t "  --autocad              Shorthand for --dialect autocad-2026.~%")
   (format t "  --bricscad             Shorthand for --dialect bricscad-v27.~%")
-  (format t "  --clautolisp           Shorthand for --dialect clautolisp. Enables clautolisp~%")
-  (format t "                         extensions (e.g. variadic functions). Out-of-dialect~%")
-  (format t "                         operators stay callable but emit a diagnostic at use.~%")
+  (format t "  --clautolisp           Shorthand for --dialect clautolisp (the default). Enables~%")
+  (format t "                         clautolisp extensions (e.g. variadic functions). The~%")
+  (format t "                         vendors' operators and differences emit a diagnostic at use.~%")
+  (format t "  --portability-warning-mode warn|error~%")
+  (format t "                         What is not portable to the dialect: warn (print the~%")
+  (format t "                         diagnostic, go on) or error (print it, then signal).~%")
+  (format t "                         Default: error under strict, warn elsewhere.~%")
   (format t "Host:~%")
   (format t "  --host NAME            Host backend: cador (default), cadtui, nihil.~%")
   (format t "                         cador = headless CAD core; cadtui = full textual UI-tree~%")
@@ -207,7 +213,7 @@
 name resolving to the last known version) to clautolisp's dialect
 descriptor. Delegates to the reader's single-source-of-truth registry
 so adding a dialect only touches dialect.lisp."
-  (or (find-autolisp-dialect (or dialect-keyword :strict))
+  (or (find-autolisp-dialect (or dialect-keyword :clautolisp))
       ;; Should never happen: parse-dialect validates against the same
       ;; registry. Fall back to strict rather than crash the launcher.
       (autolisp-dialect-strict)))
@@ -1248,7 +1254,8 @@ by BUILD-CONTEXT below."
   (and encoding-string
        (clautolisp.autolisp-cli:encoding-keyword encoding-string "-Esource")))
 
-(defun build-context (dialect host mock-input &optional load-encoding)
+(defun build-context (dialect host mock-input
+                      &optional load-encoding portability-warning-mode)
   "Make a fresh runtime context, install builtins, attach the host
 and any mock-input stream. Computes an effective default source-file
 encoding via the precedence:
@@ -1260,8 +1267,11 @@ encoding via the precedence:
 
 When (1) or (2) yields an encoding it is installed on the session;
 subsequent loads (including nested (load ...) calls in init files)
-use it instead of the dialect default."
+use it instead of the dialect default. PORTABILITY-WARNING-MODE is that of
+the option, NIL for the dialect's own."
   (let ((context (make-default-runtime-context :dialect dialect)))
+    (clautolisp.autolisp-runtime:set-portability-warning-mode
+     context portability-warning-mode)
     (setup-context context host mock-input)
     (let ((effective
             (or (and load-encoding (encoding-keyword load-encoding))
@@ -2213,6 +2223,8 @@ machinery, not user intent)."
       (let* ((action-error-seen nil) ; an action's error reported, run went on
              (context (build-context dialect host mock-input
                                      (clautolisp.autolisp-cli:cli-options-load-encoding
+                                      cli-options)
+                                     (clautolisp.autolisp-cli:cli-options-portability-warning-mode
                                       cli-options)))
              ;; A driving front end (alfe --backend subprocess) hands over
              ;; the bindings IT resolved, so the child engine shows user code

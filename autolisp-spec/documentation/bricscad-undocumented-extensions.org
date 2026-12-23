@@ -128,9 +128,10 @@ parallel binding (~eval-let-form~ in
 
 Availability is dialect-gated. ~let~ is accepted under ~--dialect
 bricscad~ / ~clautolisp~ / ~lax~. Under a portable-target dialect
-(~--dialect strict~ / ~autocad~) it still evaluates but emits the
-~[ext-bricscad-undocumented]~ warning (or errors when
-~--portability-warning-mode error~) — see §4.
+(~--dialect autocad~) it still evaluates but emits the
+~[ext-bricscad-undocumented]~ warning; under ~--dialect strict~ it is
+absent -- the line, then an undefined-function error -- unless
+~--portability-warning-mode warn~ — see §4.
 
 ** 3.3 ~let*~
 
@@ -173,7 +174,7 @@ clautolisp accepts both the ~&rest~ spelling and its own bare-~&~
 spelling as synonyms. Dialect gating is via the existing
 ~[lambda-list-extension]~ warning (~emit-lambda-list-extension-warning~):
 silent for ~&rest~ under ~--dialect bricscad~ / ~clautolisp~ / ~lax~;
-warns under ~--dialect strict~ / ~autocad~.
+warns under ~autocad~, is an error under ~strict~.
 
 ** 3.5 bare ~&~ (rest separator)
 
@@ -207,17 +208,16 @@ extension (autolisp-spec ch.25):
 
 - *Evaluation-tied*: it fires only when evaluation actually reaches the
   construct; a guarded (never-reached) occurrence is silent.
-- *Once-per-source-occurrence*: deduped by the source object's identity
-  (for ~let~, the binding-list cons), so a construct re-evaluated in a
-  loop warns at most once per run.
+- *Once per caller*: a warning is printed once per session for each
+  (caller, function, tag), so a construct re-evaluated in a loop warns once.
 - *Dialect matrix*:
   - ~--dialect bricscad~ — silent (native).
   - ~--dialect clautolisp~ — silent (blessed clautolisp extension).
   - ~--dialect lax~ — silent (catch-all "accept every vendor extension").
-  - ~--dialect strict~, ~--dialect autocad~ — warn; portable AutoLISP has
-    no such construct.
-- *Escalation knob*: when the active dialect's ~portability-warning-mode~
-  is ~:error~ (default ~:warn~), a non-silent occurrence signals a
+  - ~--dialect autocad~ — warn; ~--dialect strict~ — an error; portable
+    AutoLISP has no such construct.
+- *Mode*: under ~--portability-warning-mode error~ (the default of
+  ~strict~; ~warn~ elsewhere), a non-silent occurrence signals a
   ~:non-portable-construct~ AutoLISP runtime error instead of printing.
 - Warnings go to ~*error-output*~.
 

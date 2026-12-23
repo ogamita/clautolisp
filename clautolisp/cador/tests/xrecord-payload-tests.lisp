@@ -53,7 +53,7 @@ returns no ename, and ENTLAST / ENTNEXT skip non-graphical objects."
         (nested '((102 . "{") (1 . "a") (102 . "{") (1 . "b") (70 . 2) (102 . "}")
                   (102 . "}") (1 . "after")))
         (named '((102 . "{MYAPP") (1 . "x") (102 . "}"))))
-    (dolist (dialect '(:autocad-2022 :bricscad-v26 :strict))
+    (dolist (dialect '(:autocad-2022 :bricscad-v26 :strict-warn))
       (%with-dialect (dialect)
         (let ((mock (make-cador)))
           ;; free, by ENTMAKEX and by ENTMAKE

@@ -186,6 +186,7 @@
    #:usubr-site-compiled-instrumented-body
    #:parse-let-binding
    #:emit-bricscad-undocumented-warning
+   #:check-let-available
    #:eval-function-form
    #:lambda-form-p
    #:autolisp-usubr
@@ -444,18 +445,23 @@
    ;; `..'-path portability warning (cad-path-dotdot-resolution): the
    ;; path builtins call the emitter, which is silent only in --lax.
    #:emit-dotdot-path-portability-warning
+   ;; The common helper every dialect warning goes through, and the mode.
+   #:report-dialect-warning
+   #:forget-dialect-warnings
+   #:*dialect-warnings-report-only*
+   #:set-portability-warning-mode
+   #:runtime-session-portability-warning-mode
+   #:current-portability-warning-mode
+   #:foreign-operators-absent-p
+   #:*autolisp-load-pathname*
    #:autolisp-path-has-dotdot-component-p
    ;; `[clautolisp-sysvar]' notice (clal-drawing-sysvars-silent-out-of-dialect):
    ;; a clautolisp-only system variable used under a vendor dialect.
    #:emit-clautolisp-sysvar-warning
    #:emit-errno-setvar-warning
    #:emit-setvar-readback-warning
-   #:emit-printer-nil-file-warning
    #:printer-explicit-nil-file-action
-   #:*printer-nil-file-warned*
-   #:*errno-setvar-warned*
    #:emit-error-message-lost-warning
-   #:*error-message-lost-warned*
    ;; encoding-replacement-character-option: the replacement policy and its
    ;; `[encoding-replacement]' notice.
    #:parse-encoding-replacement
@@ -463,7 +469,6 @@
    #:dialect-encoding-replacement-default
    #:resolve-encoding-replacement
    #:emit-encoding-replacement-warning
-   #:*encoding-replacement-warnings-seen*
    #:+encoding-replacement-sysvar+
    ;; ... and its input counterpart: what a read makes of bytes the encoding
    ;; cannot decode (-Ereplacement-in).
@@ -471,12 +476,10 @@
    #:encoding-replacement-in-policy-name
    #:resolve-encoding-replacement-in
    #:emit-encoding-replacement-in-warning
-   #:*encoding-replacement-in-warnings-seen*
    #:+encoding-replacement-in-sysvar+
    #:*encoding-replacement-in-sysvar-reader*
    #:input-replacement-argument
    #:*internal-sysvar-read*
-   #:*clautolisp-sysvar-warnings-seen*
    ;; `/...' subfolder-recursion warning, platform-gated to Windows
    ;; (dialect-platform-version-axis): AutoCAD-Windows accepts only the
    ;; back-slash `\...' spelling of the `...' wildcard.
@@ -522,6 +525,10 @@
    #:dialect-warning-tags
    #:map-dialect-warnings
    #:dialect-warning-kind
+   #:dialect-warning-severity
+   #:dialect-warning-silenceable-p
+   #:dialect-warning-owners
+   #:dialect-warning-under-lax-p
    #:unregistered-construct-tags
    #:unregistered-diagnostic-codes
    #:render-dialect-warnings-annex

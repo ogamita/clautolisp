@@ -110,12 +110,9 @@
 (defun resolve-clautolisp-dialect (dialect-keyword)
   "Map an alfe dialect keyword (any --dialect name; see --list-dialects)
 to a clautolisp.autolisp-reader dialect descriptor, delegating to the
-reader's single-source-of-truth registry. NIL means the strict default.
-Unlike before, :clautolisp resolves to the real clautolisp dialect (not
-strict) so `--clautolisp --dialect clautolisp` enables clautolisp
-extensions; the strict DEFAULT for the --clautolisp backend is supplied
-upstream by EFFECTIVE-DIALECT, not by collapsing the keyword here."
-  (or (find-autolisp-dialect (or dialect-keyword :strict))
+reader's single-source-of-truth registry. NIL means the default, clautolisp.
+The default for the --clautolisp backend is that of the --dialect option."
+  (or (find-autolisp-dialect (or dialect-keyword :clautolisp))
       (error 'backend-bootstrap-error
              :backend :clautolisp
              :code :unknown-dialect
@@ -531,6 +528,8 @@ resolved at START-ENGINE time."
   ;; The -Ereplacement-out family the user gave, as the child's argv fragment
   ;; (encoding-replacement-character-option); NIL when none.
   (encoding-replacement-arguments nil)
+  ;; --portability-warning-mode (:warn / :error), NIL when not given.
+  (portability-warning-mode nil)
   ;; The user's --dribble / --dribble-interactors request, forwarded to
   ;; the spawned engine, which records its OWN REPL (alfe-dribble.issue).
   ;; T = the engine's default timestamped file, a string = that file.
@@ -681,6 +680,9 @@ SHUTDOWN."
            ;; been invoked directly, plus alfe-specific slots like
            ;; *AUTOLISP-MODE* / *AUTOLISP-DRAWING* / etc.
            (when cli-options
+             (clautolisp.autolisp-runtime:set-portability-warning-mode
+              context
+              (clautolisp.autolisp-cli:cli-options-portability-warning-mode cli-options))
              (clautolisp.autolisp-cli:install-transmit-variables
               context (direct-transmit-bindings cli-options version-text)))
            ;; Effective default source-file encoding precedence:
@@ -751,6 +753,10 @@ SHUTDOWN."
                               (when cli-options
                                 (clautolisp.autolisp-cli:encoding-replacement-option-arguments
                                  cli-options))
+                              :portability-warning-mode
+                              (when cli-options
+                                (clautolisp.autolisp-cli:cli-options-portability-warning-mode
+                                 cli-options))
                               :front-end-bindings
                               (when cli-options
                                 (direct-transmit-bindings cli-options version-text))
@@ -773,10 +779,11 @@ SHUTDOWN."
   "Render the alfe dialect keyword as the string clautolisp-sbcl's CLI
 --dialect accepts (any name listed by --list-dialects). The downcased
 keyword name matches the reader's dialect registry, so :clautolisp ->
-\"clautolisp\", :autocad-2022 -> \"autocad-2022\", etc.; NIL -> strict."
+\"clautolisp\", :autocad-2022 -> \"autocad-2022\", etc.; NIL -> clautolisp,
+the default dialect."
   (if dialect-keyword
       (string-downcase (symbol-name dialect-keyword))
-      "strict"))
+      "clautolisp"))
 
 (defun %dribble-interactors-cli-value (interactors)
   "The --dribble-interactors value to forward for INTERACTORS (the parsed
@@ -813,6 +820,7 @@ engine: NIL when none was asked for, `--dribble' for the engine's default file,
                                 dribble dribble-interactors dwg dcl
                                 front-end-bindings
                                 encoding-replacement-arguments
+                                portability-warning-mode
                                 debugger-arguments debugger-session-p
                                 request-timeout)
   ;; The Phase 1 subprocess variant defers the actual fork to
@@ -856,6 +864,7 @@ engine: NIL when none was asked for, `--dribble' for the engine's default file,
                     :dcl dcl
                     :front-end-bindings front-end-bindings
                     :encoding-replacement-arguments encoding-replacement-arguments
+                    :portability-warning-mode portability-warning-mode
                     :debugger-arguments debugger-arguments
                     :debugger-session-p debugger-session-p
                     :request-timeout request-timeout)))
@@ -1420,6 +1429,12 @@ write cp1252 into a pipe alfe read as UTF-8."
 (defun %forward-dialect (session)
   "--dialect NAME for the child (--dialect / --strict / --lax)."
   (list "--dialect" (dialect-cli-name (session-dialect session))))
+
+(defun %forward-portability-warning-mode (session)
+  "--portability-warning-mode MODE for the child, when the user gave one."
+  (let ((mode (clautolisp-subprocess-session-portability-warning-mode session)))
+    (when mode
+      (list "--portability-warning-mode" (string-downcase (symbol-name mode))))))
 
 (defun %forward-host (session)
   "--host NAME for the child: clautolisp's three hosts by their own names

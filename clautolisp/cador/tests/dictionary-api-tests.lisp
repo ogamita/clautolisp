@@ -69,7 +69,7 @@
              (is (string= "v2" (autolisp-string-value
                                 (cdr (assoc 1 (host-entget mock x)))))))
         (clautolisp.autolisp-runtime:set-runtime-session-dialect
-         session (clautolisp.autolisp-reader:autolisp-dialect-strict))))))
+         session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp))))))
 
 ;;; --- dictnext enumeration ---------------------------------------
 

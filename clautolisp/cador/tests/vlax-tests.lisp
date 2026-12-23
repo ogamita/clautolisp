@@ -965,28 +965,35 @@ merely because an ATTDEF came back."
                       (multiple-value-list
                        (clautolisp.cador:cador-default-drawing-format host)))))
       (clautolisp.autolisp-runtime:set-runtime-session-dialect
-       session (clautolisp.autolisp-reader:autolisp-dialect-strict)))))
+       session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp)))))
 
 ;;; --- vendor sysvar first, clautolisp as the fallback ---------------------
 ;;; pjb, 2026-09-28 (clal-drawing-sysvars-silent-out-of-dialect): under a vendor
 ;;; dialect the vendor's own system variable decides when it has one; the
 ;;; clautolisp one is the fallback, with a `[clautolisp-sysvar]' notice.
 
+(defun %test-dialect (name)
+  "The dialect called NAME; :STRICT-WARN is strict in the warn mode."
+  (if (eq name :strict-warn)
+      (clautolisp.autolisp-reader:make-autolisp-dialect
+       :name :strict :portability-warning-mode :warn)
+      (clautolisp.autolisp-reader:find-autolisp-dialect name)))
+
 (defmacro %with-dialect ((dialect) &body body)
   "Run BODY with DIALECT (a registry keyword) as the session dialect, restoring
-strict afterwards, and with the notice's once-per-run memory cleared so each
+the default afterwards, and with the notice's once-per-run memory cleared so each
 test sees its own first use."
   `(let ((session (clautolisp.autolisp-runtime:evaluation-context-session
                    (clautolisp.autolisp-runtime:current-evaluation-context))))
-     (clrhash clautolisp.autolisp-runtime:*clautolisp-sysvar-warnings-seen*)
+     (clautolisp.autolisp-runtime:forget-dialect-warnings)
      (unwind-protect
           (progn
             (clautolisp.autolisp-runtime:set-runtime-session-dialect
-             session (clautolisp.autolisp-reader:find-autolisp-dialect ,dialect))
+             session (%test-dialect ,dialect))
             ,@body)
-       (clrhash clautolisp.autolisp-runtime:*clautolisp-sysvar-warnings-seen*)
+       (clautolisp.autolisp-runtime:forget-dialect-warnings)
        (clautolisp.autolisp-runtime:set-runtime-session-dialect
-        session (clautolisp.autolisp-reader:autolisp-dialect-strict)))))
+        session (clautolisp.autolisp-reader:autolisp-dialect-clautolisp)))))
 
 (defmacro %stderr-of (&body body)
   `(let ((*error-output* (make-string-output-stream)))
@@ -1064,7 +1071,7 @@ entirely silent under --dialect autocad."
       (let ((err (%stderr-of (host-getvar host "CLAUTOLISPNEWDRAWINGTEMPLATE"))))
         (is (search "[clautolisp-sysvar]" err) "no notice: ~S" err))
       ;; a vendor sysvar never does
-      (clrhash clautolisp.autolisp-runtime:*clautolisp-sysvar-warnings-seen*)
+      (clautolisp.autolisp-runtime:forget-dialect-warnings)
       (is (equal "" (%stderr-of (host-getvar host "FILEDIA")))))))
 
 (test vlax-saveas-records-version-from-default

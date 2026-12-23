@@ -127,7 +127,7 @@ error comes back as (:ERROR message)."
                          (setf (clautolisp.autolisp-runtime.internal::runtime-session-host
                                 (clautolisp.autolisp-runtime:evaluation-context-session context))
                                (clautolisp.cador:make-cador)))
-             :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect-name))))
+             :dialect (%test-dialect dialect-name))))
       (if (and (consp value)
                (typep (first value) 'clautolisp.autolisp-runtime:autolisp-symbol)
                (string= "ERROR" (clautolisp.autolisp-runtime:autolisp-symbol-name (first value))))
@@ -135,6 +135,7 @@ error comes back as (:ERROR message)."
           value))))
 
 (test command-nil-argument-cancels-under-bricscad
+  (with-strict-warnings
   (flet ((drawn (dialect form)
            ;; (ERRNO . whether an entity was made), or (:error message)
            (%cador-edge-run
@@ -151,7 +152,7 @@ error comes back as (:ERROR message)."
         (is (and (consp value) (eq :error (first value))
                  (search "COMMAND argument must be" (second value)))
             "~S: ~S" dialect value))
-      (is (equal '(0 . 1) (drawn dialect "(command \"_LINE\" '(0 0) '(5 5) \"\")")) "~S" dialect))))
+      (is (equal '(0 . 1) (drawn dialect "(command \"_LINE\" '(0 0) '(5 5) \"\")")) "~S" dialect)))))
 
 ;;;; deferred-error-catalogue-command: a T or symbol argument, and an unknown
 ;;;; command. BricsCAD V27.1.07 en_US (2026-12-13): (command "_LINE" '(0 0) T)
@@ -159,6 +160,7 @@ error comes back as (:ERROR message)."
 ;;;; and (command-s "_NOSUCHCMD") return nil, ERRNO -2.
 
 (test command-symbol-argument-and-unknown-command-under-bricscad
+  (with-strict-warnings
   (flet ((drawn (dialect form)
            (%cador-edge-run
             dialect
@@ -174,7 +176,7 @@ error comes back as (:ERROR message)."
         (is (and (consp value) (eq :error (first value))
                  (search "COMMAND argument must be" (second value)))
             "~S: ~S" dialect value))
-      (is (equal '(0 . 0) (drawn dialect "(command \"_NOSUCHCMD\")")) "~S" dialect))))
+      (is (equal '(0 . 0) (drawn dialect "(command \"_NOSUCHCMD\")")) "~S" dialect)))))
 
 ;;;; VL-EXIT-WITH-ERROR outside a VLX, at the top level. AutoCAD 2022 and
 ;;;; BricsCAD V25 / V27 (probe-error-handler P10; again on V27.1.07 en_US,
@@ -193,7 +195,7 @@ error comes back as (:ERROR message)."
                (vl-exit-with-error \"message-vx\")
                (setq vx-after 1)"
               :setup-fn (lambda (context) (install-core-into context))
-              :dialect (clautolisp.autolisp-reader:find-autolisp-dialect dialect-name)))
+              :dialect (%test-dialect dialect-name)))
            (mapcar (lambda (name)
                      (let ((v (clautolisp.autolisp-runtime:autolisp-symbol-value
                                (clautolisp.autolisp-runtime:intern-autolisp-symbol name))))

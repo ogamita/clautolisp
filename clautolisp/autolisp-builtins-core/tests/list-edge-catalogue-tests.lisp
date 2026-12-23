@@ -97,8 +97,8 @@ symbol T."
      ("(foreach x '(1 2 . 3) 7)"           :error :error 7)
      ("(foreach x '(1 2) x)"               2 2 2)
      ;; the elements before the tail are walked before the error
-     ("(progn (setq seen nil) (vl-catch-all-apply '(lambda () (foreach x '(1 2 . 3) (setq seen (cons x seen))))) seen)"
+     ("(progn (setq seen nil) (vl-catch-all-apply '(lambda () (foreach x '(1 2 . 3) (setq seen (cons x seen)))) nil) seen)"
       (2 1) (2 1) (2 1))
      ;; and the variable is given back its value
-     ("(progn (setq x 9) (vl-catch-all-apply '(lambda () (foreach x '(1 . 2) x))) x)"
+     ("(progn (setq x 9) (vl-catch-all-apply '(lambda () (foreach x '(1 . 2) x)) nil) x)"
       9 9 9))))

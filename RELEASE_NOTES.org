@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.80 / alfe 2.6.80 /
-read-autolisp 2.6.80). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.81 / alfe 2.6.81 /
+read-autolisp 2.6.81). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -657,6 +657,17 @@ characters without a counterpart; ~vlax-erased-p~ takes an entity name.
 layer, and whether it is off or frozen, as the combo boxes of layers do.
 2.6.80: under a French AutoCAD dialect ~getcname~ knows the 145 names more that AutoCAD
 2022 knows in its window, such as ~_MSLIDE~ and ~_OPTIONS~.
+2.6.81: *the default dialect is now ~clautolisp~*, not ~strict~, for clautolisp and for alfe's
+clautolisp backend. So by default source and data files are read and written as UTF-8
+instead of ISO-8859-1, the working directory is a trusted place for ~load~, and clautolisp's
+extensions are silent; give ~--strict~ to have the former default. ~--strict~ now signals an
+AutoLISP error for what AutoCAD and BricsCAD do not share, after printing the line that
+explains it, and the operators of one vendor, ~let~ and ~LISPSYS~ are absent there. The new
+option ~--portability-warning-mode warn|error~, of both programs, chooses between a warning
+and an error under any dialect; ~--strict --portability-warning-mode warn~ is what ~--strict~
+was. ~clautolisp~ and the vendor dialects warn about every difference between the products,
+once per calling function; ~*AUTOLISP-WARN-OUT-OF-DIALECT*~, described in the manual, silences
+them.
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
 
@@ -716,7 +727,7 @@ refactors with no user-visible effect do not require an entry.
 - *An explicit ~nil~ file to ~princ~ / ~print~ / ~prin1~* (2.3.88): an error
   under ~--dialect autocad~, as on AutoCAD 2022, which rejects it although
   Autodesk documents it; output to the console elsewhere, as documented.
-  Flagged by ~[printer-nil-file]~ under the AutoCAD dialects and ~--strict~.
+  Flagged by ~[printer-nil-file]~ under every dialect but ~--lax~.
   In alfe on AutoCAD, such a call now reaches AutoCAD's own primitive. See
   the user manual's per-dialect behaviours.
 
@@ -1697,7 +1708,7 @@ separate binary for tool integrators.
   dialect targets a host that lacks it. First consumer: a ~defun~ /
   ~lambda~ ~&rest~ parameter (a BricsCAD extension AutoCAD does not
   support) — silent under ~--bricscad~ / ~--clautolisp~ / ~--lax~,
-  warns under ~--strict~ / ~--autocad~.
+  warns under ~--autocad~, is an error under ~--strict~.
 - ~(vl-catch-all-apply f)~ — the argument list may be OMITTED, and is
   then taken as empty. *Both engines accept it*, measured rather than
   assumed: BricsCAD V26 relies on it in its own shipped
@@ -1705,18 +1716,15 @@ separate binary for tool integrators.
   giving the engine's own arity error when the called function needed an
   argument. Autodesk's documentation calls the argument required — the
   documentation is what was wrong.
-  ~--strict~ still emits ~[vl-catch-all-apply-arity]~: not because the
+  ~--strict~ refuses it with ~[vl-catch-all-apply-arity]~: not because the
   engines disagree, but because neither /documents/ the tolerance, and
   strict means the documented subset. Silent under ~--autocad~,
   ~--bricscad~, ~--clautolisp~ and ~--lax~.
-- Once per occurrence: each source site warns at most once per run, on
-  its first evaluation — a loop around the same ~defun~ warns once, a
-  guarded/never-evaluated ~defun~ never warns, and a *different* ~defun~
-  warns independently. Warnings go to stderr, which a normal run
-  surfaces.
-- Optional warning→error escalation via the dialect
-  ~:portability-warning-mode :error~ knob (default ~:warn~), mirroring
-  ~:unbound-variable-mode :strict-error~; off unless opted in.
+- Once per session for each calling function, function reported on and
+  tag — a loop around the same form warns once, a guarded/never-evaluated
+  one never warns. Warnings go to stderr, which a normal run surfaces.
+- ~--portability-warning-mode error~ turns them into errors; that is the
+  default under ~--strict~ (2.6.81).
   See ~issues/closed/clautolisp-dialect-portability-warnings.issue~.
 - One knowledge base. Every portability decision now comes from a
   single catalogue
