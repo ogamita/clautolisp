@@ -1421,12 +1421,21 @@ on off f freeze t thaw lo lock u unlock) to layer NAME, if it exists."
           ((string= option "off") (%set-layer-record-group host name 62 (- (abs color))))
           ((string= option "on") (%set-layer-record-group host name 62 (abs color))))))))
 
+(defun %layer-lweight-value (token)
+  "The DXF group-370 lineweight for a -LAYER LWeight answer TOKEN: a lineweight in
+millimetres becomes hundredths of a millimetre (0.30 -> 30), as CHPROP's LWeight does;
+Default / ByLayer give the standard -3. NIL when TOKEN is neither."
+  (cond ((%command-option-p token "default" "d" "bylayer") -3)
+        (t (let ((n (%command-token-number token)))
+             (and n (round (* 100 n)))))))
+
 (defun %cmd-layer (host tokens)
   "LAYER / -LAYER: an option loop until RETURN. New/Make create layer records
-(Make also sets CLAYER, Set sets CLAYER creating the layer if needed); Color
-and Ltype are applied to the named layer; the state keywords
-(On/Off/Freeze/Thaw/Lock/Unlock/Plot) are consumed. Comma-separated name lists
-are honoured (New/Off/... accept them)."
+(Make also sets CLAYER, Set sets CLAYER creating the layer if needed); Color,
+Ltype, LWeight (group 370) and Plot (group 290, Plot/Noplot) are applied to the
+named layer; the state keywords (On/Off/Freeze/Thaw/Lock/Unlock) are applied too.
+TRansparency, MATerial, stAte and the ? listing are consumed. Comma-separated name
+lists are honoured (New/Off/... accept them)."
   (flet ((names (token) (%split-string-on #\, token)))
     (loop
       (let ((token (first tokens)))
@@ -1469,6 +1478,17 @@ are honoured (New/Off/... accept them)."
                  ;; The linetype name is stored on the layer record (group 6),
                  ;; as CHPROP's Ltype property does on an entity.
                  (when lt (%set-layer-record-group host n 6 lt))))))
+          ((%command-option-p token "lw" "lweight" "lineweight")
+           (pop tokens)
+           (let ((lw (and (%plain-string-token (first tokens)) (pop tokens)))
+                 (who (and (%plain-string-token (first tokens)) (pop tokens))))
+             (when who
+               (let ((val (and lw (%layer-lweight-value lw))))
+                 (dolist (n (names who))
+                   (%ensure-layer host n)
+                   ;; The lineweight is stored on the layer record (group 370),
+                   ;; in 1/100 mm, as CHPROP's LWeight does on an entity.
+                   (when val (%set-layer-record-group host n 370 val)))))))
           ;; The state options change the named layers' group 70 / 62 as
           ;; AutoCAD does: Freeze/Thaw bit 1, LOck/Unlock bit 4, OFF/ON the
           ;; sign of the colour (layer-record-entmod-and-layer-lock;
@@ -1479,7 +1499,21 @@ are honoured (New/Off/... accept them)."
              (when (%plain-string-token (first tokens))
                (dolist (n (names (pop tokens)))
                  (%apply-layer-state-option host n option)))))
-          ((%command-option-p token "p" "plot" "a" "?")
+          ((%command-option-p token "p" "plot")
+           (pop tokens)
+           ;; -LAYER Plot: a Plot / Noplot preference then a name list -> group 290
+           ;; (1 = plottable, 0 = not) on each layer record.
+           (let* ((pref (and (%plain-string-token (first tokens)) (pop tokens)))
+                  (who (and (%plain-string-token (first tokens)) (pop tokens)))
+                  (plottable (and pref
+                                  (cond ((%command-option-p pref "p" "plot" "y" "yes") 1)
+                                        ((%command-option-p pref "n" "no" "noplot") 0)
+                                        (t nil)))))
+             (when who
+               (dolist (n (names who))
+                 (%ensure-layer host n)
+                 (when plottable (%set-layer-record-group host n 290 plottable))))))
+          ((%command-option-p token "a" "?")
            (pop tokens)
            (when (%plain-string-token (first tokens)) (pop tokens)))
           (t (return)))))

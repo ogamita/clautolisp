@@ -2121,6 +2121,26 @@ default value DEFAULT at the origin). Returns nothing useful."
     (clautolisp.autolisp-host:host-command mock '("._layer" "_n" "PLAIN" ""))
     (is (string= "Continuous" (clautolisp.cador::%layer-record-group mock "PLAIN" 6)))))
 
+(test command-layer-lweight-sets-the-lineweight
+  ;; LAYER LWeight stores the lineweight on the layer record (group 370) in 1/100 mm,
+  ;; as CHPROP's LWeight does on an entity; a comma-list is honoured, and Default is -3.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command
+     mock '("._layer" "_lw" "0.30" "WALLS,DOORS" ""))
+    (is (= 30 (clautolisp.cador::%layer-record-group mock "WALLS" 370)))
+    (is (= 30 (clautolisp.cador::%layer-record-group mock "DOORS" 370)))
+    (clautolisp.autolisp-host:host-command mock '("._layer" "_lw" "default" "SLAB" ""))
+    (is (= -3 (clautolisp.cador::%layer-record-group mock "SLAB" 370)))))
+
+(test command-layer-plot-sets-the-plot-flag
+  ;; LAYER Plot stores the plot preference on the layer record (group 290): Noplot -> 0,
+  ;; Plot -> 1.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._layer" "_p" "_n" "HIDDEN" ""))
+    (is (eql 0 (clautolisp.cador::%layer-record-group mock "HIDDEN" 290)))
+    (clautolisp.autolisp-host:host-command mock '("._layer" "_p" "_p" "SHOWN" ""))
+    (is (eql 1 (clautolisp.cador::%layer-record-group mock "SHOWN" 290)))))
+
 (test command-reinit-reloads-the-specified-aliases
   ;; REINIT resets the session command-alias table to the specified (embedded)
   ;; one, discarding a table a prior load installed -- the vendors' PGP reload.

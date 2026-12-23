@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.38
+#+VERSION: 0.14.39
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.38*.
+The current document version is *0.14.39*.
 
 Any modification of this document must increment its version number.
 
@@ -136688,8 +136688,16 @@ layer
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Implemented in the cador host (executed against the drawing model).
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+
+Implemented in the cador host against the drawing model. New / Make / Set create layer
+records (Make and Set also set CLAYER); the applied options write the layer record:
+Color (group 62, sign preserved for OFF), Ltype (group 6), LWeight (group 370, the
+lineweight in 1/100 mm as CHPROP's LWeight, Default = -3), Plot (group 290, Plot = 1 /
+Noplot = 0), and the state keywords On/Off (the colour sign), Freeze/Thaw (group-70 bit
+1) and Lock/Unlock (group-70 bit 4). TRansparency, MATerial, Pstyle, stAte,
+Description, rEconcile, Xref and the ? listing are accepted but their tokens only
+consumed (see deferred-cadgui-app-shell-palettes).
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-9123091A-2DCB-4DE8-983C-F7CA38FA67BE.htm

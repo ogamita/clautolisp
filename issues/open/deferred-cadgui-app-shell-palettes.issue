@@ -21,11 +21,14 @@ remainder, lightest -> heaviest.
 
 ** Light (bounded, cador / builtins side)
 
-1. *Remaining LAYER / -LAYER options.* Rename, Lweight (group 370),
-   TRansparency (440), MATerial, Plot (290), Pstyle, stAte, Description (group
-   on the layer dictionary), rEconcile, Xref, and the ? listing are accepted
-   but their tokens only consumed. Lweight / TRansparency / Plot are one-line
-   record writes like the Ltype fix; ? needs a testable listing surface.
+1. *Remaining LAYER / -LAYER options.* LWeight (group 370) and Plot (group 290)
+   now write the layer record (clautolisp 2.5.232), like the Ltype fix: LWeight
+   stores the lineweight in 1/100 mm (Default = -3), Plot stores 1 (Plot) / 0
+   (Noplot). Still accepted-but-consumed: Rename, TRansparency (440 -- needs the
+   packed 0x02000000|alpha encoding and a vendor reference, so NOT the trivial
+   one-line write the others were), MATerial, Pstyle, stAte, Description (group on
+   the layer dictionary), rEconcile, Xref, and the ? listing (which needs a
+   testable listing surface).
 
 2. *A RENAME / -RENAME command.* Symbol-table records support rename-by-rewrite
    and the alias targets + spec page exist; a thin command over the table

@@ -307,6 +307,12 @@ refactors with no user-visible effect do not require an entry.
   reloads, and =Bind= converts the whole xref into an ordinary block. See
   autolisp-spec -XREF / XATTACH / XREF Command Entries. Part of Phase 3 (2D
   parity) of the cadgui release-3.0 epic.
+- *LAYER LWeight and Plot write the layer record* (2.5.232). The =LAYER= / =-LAYER=
+  =LWeight= option now stores the lineweight on the layer record (group 370, in 1/100 mm;
+  =Default= = -3) and =Plot= stores the plot preference (group 290: =Plot= = 1, =Noplot=
+  = 0), where before both were accepted but only consumed -- so =vlax= LineWeight and
+  IsPlottable now reflect them. Part of Phase 3 (2D parity) of the cadgui release-3.0 epic
+  (deferred-cadgui-app-shell-palettes).
 - *Dimension regeneration covers 3-point angular* (2.5.231). =DIMREGEN= and the DIM
   command's =Update= option now regenerate 3-point angular dimensions from their stored
   defining geometry (vertex, ray endpoints, arc location) in addition to the linear /
