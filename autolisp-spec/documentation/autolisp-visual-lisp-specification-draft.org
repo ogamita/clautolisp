@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.35
+#+VERSION: 0.14.36
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11,7 +11,7 @@ This document is a HyperSpec-style reference specification for the AutoLISP / Vi
 
 The short name of this document is *AutoLISP Spec*.
 
-The current document version is *0.14.35*.
+The current document version is *0.14.36*.
 
 Any modification of this document must increment its version number.
 
@@ -105075,14 +105075,25 @@ block
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented subset: Attach, Overlay, Detach, Reload, Unload, Path.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+Implemented subset (headless, world coordinates -- cador has no UCS): Attach and
+Overlay read the external drawing and splice its model space in as an xref block (BLOCK
+group-70 bit 4, +16 overlaid; group-1 external path), then INSERT it; Detach erases every
+INSERT of the xref and drops its block definition and record; Reload re-reads the external
+file at the saved path and replaces the spliced members (picking up external edits and
+restoring an unloaded xref); Unload drops the spliced geometry but keeps the reference
+(block record, path and INSERTs stay, so Reload restores it); Path repoints the xref at a
+new file (keeping its name) and reloads. Not yet implemented and accepted as no-ops: Bind
+(XBIND), Pathtype, and the ? listing. Dependent-symbol namespacing (xref|layer) and
+overlay-vs-attach nesting are not modelled -- the spliced entities' symbol references
+resolve against the host drawing's tables.
+Support tier: partial -- the common attach/detach/reload lifecycle is implemented.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-70599862-DF52-4291-B64B-8A4C45599F39.htm
@@ -163130,14 +163141,19 @@ block
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented (headless): XATTACH path [point [xscale [yscale [rotation]]]].
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+Implemented headless (no file-selection dialog): XATTACH reads the external drawing at the
+given path, splices its model space in as an xref block (BLOCK group-70 bit 4 + group-1
+path; world coordinates, as cador has no UCS), and INSERTs it at the point with the scale
+and rotation. The lifecycle (Overlay / Detach / Reload / Unload / Path) is on the -XREF
+command; see its clautolisp note. Dependent-symbol namespacing (xref|layer) is not modelled.
+Support tier: core-now -- implemented in the cador and cadtui hosts.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-BFD18916-9DFE-4FFF-8C98-4AE38A50A7F3.htm
@@ -163685,14 +163701,17 @@ block
 *** Availability
 - AutoCAD, all versions: documented.
 - BricsCAD, all versions: documented.
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented as the command-line -XREF form (no palette); see -XREF.
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
-Support tier: deferred -- in scope eventually, not scheduled now.
+clautolisp implementation deviation -- not part of the normative specification above.
+clautolisp is headless, so XREF does not open the External References palette; it is driven
+through the command-line -XREF form, whose implemented subset (Attach / Overlay / Detach /
+Reload / Unload / Path) is documented in the -XREF Command Entry's clautolisp note.
+Support tier: core-now -- implemented in the cador and cadtui hosts.
 
 *** Source Notes
 - AutoCAD: https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-7DD70C3C-B8AD-40F1-8A69-5D1EECEAB013.htm

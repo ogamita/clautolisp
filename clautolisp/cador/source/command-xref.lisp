@@ -9,10 +9,11 @@
 ;;;; (%block-record-xref-p, in vlax-api.lisp) then reports the truth; -XREF Detach drops
 ;;;; an xref (its block definition + record + every INSERT of it).
 ;;;;
-;;;; Deferred (see the issue): Reload / Unload / Bind / Path editing, XBIND, XCLIP,
-;;;; XOPEN, overlay-vs-attach nesting semantics, and dependent-symbol prefixing
-;;;; (xref|layer so the xref's layers / linetypes / styles stay namespaced). cador has no
-;;;; UCS, so the splice is in world coordinates.
+;;;; Done (clautolisp 2.5.228): Reload / Unload / Path editing (pure model ops on the xref
+;;;; block). Deferred (see the issue): Bind (XBIND), XCLIP, XOPEN, overlay-vs-attach
+;;;; nesting semantics, and dependent-symbol prefixing (xref|layer so the xref's layers /
+;;;; linetypes / styles stay namespaced). cador has no UCS, so the splice is in world
+;;;; coordinates.
 
 (defun %xref-block-name (path)
   "The xref block name for external drawing PATH: its file name without directory or
@@ -20,21 +21,22 @@ type (AutoCAD / BricsCAD name an xref after its file)."
   (let ((n (ignore-errors (pathname-name (pathname path)))))
     (if (and (stringp n) (plusp (length n))) n "XREF")))
 
-(defun %splice-xref-block (host name path external overlay-p)
-  "Create (or replace) the xref block record NAME in HOST's active drawing from the model
-space of the EXTERNAL drawing, flagged xref (group-70 bit 4, +16 when OVERLAY-P) with
-group 1 = PATH. The model-space entities are copied in as the block's members (world
-coordinates; the owner handle group 330 is stripped so it does not dangle). Returns
-NAME."
-  (let* ((drawing (cador-active-drawing host))
-         (flags (logior 4 (if overlay-p 16 0)))
-         (header (list (cons 0 "BLOCK") (cons 2 name) (cons 70 flags)
-                       (cons 10 (list 0.0d0 0.0d0 0.0d0)) (cons 1 path))))
-    (cador-add-table-record host (make-symbol-table-record
-                                  :kind :block-record :name name :data header))
-    (clautolisp.drawing:add-block drawing name header)
-    ;; EXTERNAL's model-space entities are those whose owning block is model space --
-    ;; stored either as NIL (the add-entity default) or the "*Model_Space" name.
+(defun %xref-set-data-group (data code value)
+  "Return DATA (a group-code list) with the first (CODE . x) pair's value set to VALUE,
+or with a fresh (CODE . VALUE) appended when none is present. Mutates an existing pair in
+place."
+  (let ((pair (find-if (lambda (p) (and (consp p) (eql (car p) code))) data)))
+    (if pair
+        (progn (setf (cdr pair) value) data)
+        (append data (list (cons code value))))))
+
+(defun %splice-xref-members (host name external)
+  "Copy EXTERNAL's model-space entities into block NAME of HOST's active drawing (world
+coordinates; the owner handle group 330 is stripped so it does not dangle). Model-space
+entities are those whose owning block is NIL (the add-entity default) or \"*Model_Space\".
+Returns the number copied."
+  (let ((drawing (cador-active-drawing host))
+        (count 0))
     (clautolisp.drawing:map-entities
      (lambda (e)
        (let ((blk (entity-handle-block e)))
@@ -43,9 +45,76 @@ NAME."
            (clautolisp.drawing:add-entity
             drawing
             (remove 330 (clautolisp.drawing:entity-handle-data e) :key #'car)
-            :block name))))
+            :block name)
+           (incf count))))
      external)
+    count))
+
+(defun %splice-xref-block (host name path external overlay-p)
+  "Create (or replace) the xref block record NAME in HOST's active drawing from the model
+space of the EXTERNAL drawing, flagged xref (group-70 bit 4, +16 when OVERLAY-P) with
+group 1 = PATH. Returns NAME."
+  (let* ((drawing (cador-active-drawing host))
+         (flags (logior 4 (if overlay-p 16 0)))
+         (header (list (cons 0 "BLOCK") (cons 2 name) (cons 70 flags)
+                       (cons 10 (list 0.0d0 0.0d0 0.0d0)) (cons 1 path))))
+    (cador-add-table-record host (make-symbol-table-record
+                                  :kind :block-record :name name :data header))
+    (clautolisp.drawing:add-block drawing name header)
+    (%splice-xref-members host name external)
     name))
+
+(defun %xref-block-path (host name)
+  "The external drawing path (BLOCK group 1) stored for xref block NAME, or NIL. Reads the
+live block header, else the block-record's stored data (as %block-record-xref-p does)."
+  (let ((header (or (clautolisp.drawing:find-block (cador-active-drawing host) name)
+                    (let ((r (cador-find-table-record host :block-record name)))
+                      (and r (symbol-table-record-data r))))))
+    (and header (%data-group-value header 1))))
+
+(defun %xref-clear-members (host name)
+  "Mark every member entity of block NAME deleted (drop the spliced geometry). Returns the
+count removed."
+  (let ((n 0))
+    (dolist (e (clautolisp.drawing:block-entities (cador-active-drawing host) name) n)
+      (setf (entity-handle-deleted-p e) t)
+      (incf n))))
+
+(defun %xref-reload (host name)
+  "Reload xref NAME: re-read its external file at the stored path and replace its spliced
+members (picking up external edits, and restoring an unloaded xref). Returns the number of
+members loaded, or NIL when NAME is not an xref or its file cannot be read."
+  (when (%block-record-xref-p host name)
+    (let* ((path (%xref-block-path host name))
+           (external (and path (ignore-errors (clautolisp.drawing:read-drawing path)))))
+      (when external
+        (%xref-clear-members host name)
+        (%splice-xref-members host name external)))))
+
+(defun %xref-unload (host name)
+  "Unload xref NAME: drop its spliced members (it renders nothing) but keep the reference
+-- the block record, its group-1 path and every INSERT of it stay, so Reload restores it.
+Returns T when NAME is an xref, else NIL."
+  (when (%block-record-xref-p host name)
+    (%xref-clear-members host name)
+    t))
+
+(defun %xref-set-path (host name new-path)
+  "Change xref NAME's saved external path (BLOCK group 1) to NEW-PATH on both the block
+record and the live block header, then Reload from it. Returns the reload result (member
+count, or NIL when NAME is not an xref or NEW-PATH cannot be read). The xref keeps its
+NAME; only the file it points at changes, as the vendors' -XREF Path does."
+  (when (%block-record-xref-p host name)
+    (let* ((drawing (cador-active-drawing host))
+           (record (cador-find-table-record host :block-record name))
+           (header (clautolisp.drawing:find-block drawing name)))
+      (when record
+        (setf (symbol-table-record-data record)
+              (%xref-set-data-group (symbol-table-record-data record) 1 new-path)))
+      (when header
+        (clautolisp.drawing:add-block
+         drawing name (%xref-set-data-group header 1 new-path))))
+    (%xref-reload host name)))
 
 (defun %xref-attach (host path point xscale yscale rotation overlay-p)
   "Read the external drawing PATH, splice its model space as an xref block and INSERT it
@@ -109,8 +178,10 @@ as an xref block and INSERT it. See the file header for the first-landing scope.
 
 (defun %cmd-xref (host tokens)
   "XREF / -XREF: Attach <path> [placement] (attach an xref), Overlay <path> [placement]
-(attach overlaid), Detach <name> (remove an xref). Reload / Unload / Bind / Path / ? are
-accepted but not yet implemented (first landing -- see command-xref.lisp header)."
+(attach overlaid), Detach <name> (remove an xref), Reload <name> (re-read the external
+file), Unload <name> (drop the spliced geometry, keep the reference), Path <name>
+<new-path> (repoint the xref at a new file and reload). Bind / ? are accepted but not yet
+implemented (see command-xref.lisp header)."
   (let ((opt (first tokens)))
     (cond
       ((null opt) nil)
@@ -136,7 +207,28 @@ accepted but not yet implemented (first landing -- see command-xref.lisp header)
          (when (and name (plusp (length name)))
            (pop tokens)
            (%xref-detach host name))))
-      ((%command-option-p opt "r" "reload" "u" "unload" "b" "bind" "p" "path" "?")
+      ((%command-option-p opt "r" "reload")
+       (pop tokens)
+       (let ((name (%plain-string-token (first tokens))))
+         (when (and name (plusp (length name)))
+           (pop tokens)
+           (%xref-reload host name))))
+      ((%command-option-p opt "u" "unload")
+       (pop tokens)
+       (let ((name (%plain-string-token (first tokens))))
+         (when (and name (plusp (length name)))
+           (pop tokens)
+           (%xref-unload host name))))
+      ((%command-option-p opt "p" "path")
+       (pop tokens)
+       (let ((name (%plain-string-token (first tokens))))
+         (when (and name (plusp (length name)))
+           (pop tokens)
+           (let ((new (%plain-string-token (first tokens))))
+             (when (and new (plusp (length new)))
+               (pop tokens)
+               (%xref-set-path host name new))))))
+      ((%command-option-p opt "b" "bind" "?")
        (pop tokens))                    ; accepted, not yet implemented
       (t nil)))
   tokens)

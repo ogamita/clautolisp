@@ -3091,6 +3091,66 @@ xref tests to attach."
                            (and (stringp n) (string-equal n name)))))
                   (clautolisp.cador::%selectable-entities mock))))))))
 
+(defun %ct-xref-member-count (mock name)
+  "The number of (non-deleted) member entities of xref block NAME in MOCK."
+  (length (clautolisp.drawing:block-entities
+           (clautolisp.cador::cador-active-drawing mock) name)))
+
+(test command-xref-unload-and-reload-round-trips-the-members
+  ;; -XREF Unload drops an xref's spliced geometry (it renders nothing) but keeps the
+  ;; reference -- the block record, its path, and the INSERT all stay; -XREF Reload
+  ;; re-reads the external file and restores the members.
+  (uiop:with-temporary-file (:pathname p :type "dxf")
+    (%ct-write-external-dxf p)
+    (let* ((mock (make-cador))
+           (pstr (namestring p)))
+      (clautolisp.autolisp-host:host-command mock (list "._xattach" pstr "0,0"))
+      (let ((name (clautolisp.cador::%xref-block-name pstr)))
+        (is (plusp (%ct-xref-member-count mock name)))     ; loaded by XATTACH
+        (clautolisp.autolisp-host:host-command mock (list "._-xref" "_Unload" name))
+        (is (zerop (%ct-xref-member-count mock name)))     ; unloaded: no geometry
+        (is (clautolisp.cador::%block-record-xref-p mock name)) ; reference kept
+        ;; the INSERT of the xref survives an Unload
+        (is (find-if
+             (lambda (e)
+               (and (eq (clautolisp.cador::entity-handle-kind e) :insert)
+                    (let ((n (clautolisp.cador::%entity-group-value e 2)))
+                      (and (stringp n) (string-equal n name)))))
+             (clautolisp.cador::%selectable-entities mock)))
+        (clautolisp.autolisp-host:host-command mock (list "._-xref" "_Reload" name))
+        (is (plusp (%ct-xref-member-count mock name)))      ; reloaded
+        (is (find :circle (clautolisp.drawing:block-entities
+                           (clautolisp.cador::cador-active-drawing mock) name)
+                  :key #'clautolisp.cador::entity-handle-kind))))))
+
+(test command-xref-path-repoints-the-xref-at-a-new-file
+  ;; -XREF Path <name> <new-path> keeps the xref NAME but repoints it at a new file and
+  ;; reloads, so its members become the new file's model space.
+  (uiop:with-temporary-file (:pathname p1 :type "dxf")
+    (uiop:with-temporary-file (:pathname p2 :type "dxf")
+      (%ct-write-external-dxf p1)                 ; a circle
+      (let ((ext (make-cador)))                   ; p2: a line
+        (clautolisp.autolisp-host:host-command ext '("._line" "0,0" "5,5" ""))
+        (clautolisp.drawing:write-drawing
+         (clautolisp.cador::cador-active-drawing ext) p2 :format :dxf-ascii))
+      (let* ((mock (make-cador))
+             (p1str (namestring p1))
+             (p2str (namestring p2)))
+        (clautolisp.autolisp-host:host-command mock (list "._xattach" p1str "0,0"))
+        (let* ((name (clautolisp.cador::%xref-block-name p1str))
+               (drawing (clautolisp.cador::cador-active-drawing mock)))
+          ;; starts as the circle from p1
+          (is (find :circle (clautolisp.drawing:block-entities drawing name)
+                    :key #'clautolisp.cador::entity-handle-kind))
+          (clautolisp.autolisp-host:host-command mock (list "._-xref" "_Path" name p2str))
+          ;; now the line from p2, no circle, name unchanged, still an xref
+          (is (string-equal p2str (clautolisp.cador::%xref-block-path mock name)))
+          (is (find :line (clautolisp.drawing:block-entities drawing name)
+                    :key #'clautolisp.cador::entity-handle-kind))
+          (is (not (find :circle (clautolisp.drawing:block-entities drawing name)
+                         :key #'clautolisp.cador::entity-handle-kind)))
+          (is (clautolisp.cador::%block-record-xref-p mock name)))))))
+
 
 ;;; --- block editor: BEDIT / BCLOSE / BSAVE / REFEDIT / REFCLOSE --------------
 

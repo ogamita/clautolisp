@@ -37,8 +37,8 @@ block-record view).
       external model space in as members, and INSERTs it. "Renders" is the GUI's job;
       the block + INSERT the renderer draws from are in place.
 - [~] Overlay vs attach, reload/unload/detach, and XCLIP behave per the vendors. --
-      PARTIAL: Overlay (70 bit 16) and Detach (2.5.203) done; Reload / Unload / Bind /
-      Path / XBIND / XCLIP / XOPEN remain (see Remaining).
+      PARTIAL: Overlay (70 bit 16) + Detach (2.5.203) and Reload / Unload / Path (2.5.228)
+      done; Bind / XBIND / XCLIP / XOPEN remain (see Remaining).
 - [X] vlax IsXRef reports the truth. Headless cador tests; suites green. -- DONE
       (clautolisp 2.5.203): =%block-record-xref-p= drives IsXRef; three cador tests.
 
@@ -59,10 +59,28 @@ New file =clautolisp/cador/source/command-xref.lisp=:
 - Tests (=cador/tests/command-tests.lisp=): command-xattach-attaches-an-external-drawing-
   as-an-xref, command-xref-overlay-sets-the-overlaid-bit, command-xref-detach-removes-the-xref.
 
+* Progress -- lifecycle (clautolisp 2.5.228, 2026-12-23)
+
+=command-xref.lisp= gained Reload / Unload / Path (pure model ops on the xref block):
+
+- =-XREF Unload <name>= -- =%xref-unload= marks every member entity of the xref block
+  deleted (it renders nothing) but keeps the reference: the block record, its group-1 path
+  and every INSERT of it stay.
+- =-XREF Reload <name>= -- =%xref-reload= re-reads the external file at the saved path
+  (=%xref-block-path=) and replaces the spliced members (=%xref-clear-members= then
+  =%splice-xref-members=, factored out of =%splice-xref-block=), picking up external edits
+  and restoring an unloaded xref.
+- =-XREF Path <name> <new-path>= -- =%xref-set-path= rewrites group 1 on both the block
+  record and the live block header (=%xref-set-data-group=), keeps the xref's NAME, and
+  reloads from the new file.
+- Tests (=cador/tests/command-tests.lisp=):
+  command-xref-unload-and-reload-round-trips-the-members,
+  command-xref-path-repoints-the-xref-at-a-new-file. Spec -XREF / XATTACH / XREF Command
+  Entries updated to the implemented subset (spec 0.14.36).
+
 * Remaining (keeps this issue open)
 
-- Reload / Unload (drop/re-read the external file without losing the reference), Bind
-  (=XBIND= -- bind the xref or named dependent symbols into the drawing), Path editing.
+- Bind (=XBIND= -- bind the xref or named dependent symbols into the drawing).
 - =XCLIP= (a clip boundary on the reference) and =XOPEN= (open the external drawing for
   editing).
 - Dependent-symbol namespacing: the xref's layers / linetypes / text styles should be
