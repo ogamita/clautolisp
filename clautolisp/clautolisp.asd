@@ -276,6 +276,8 @@
    (:file "cador/source/document-collections")
    (:file "cador/source/entity-creation")
    (:file "cador/source/dimension-creation")
+   (:file "cador/source/entity-transform")
+   (:file "cador/source/entity-methods")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))
   :in-order-to ((asdf:test-op

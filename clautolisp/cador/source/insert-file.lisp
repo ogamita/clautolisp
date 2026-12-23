@@ -56,7 +56,8 @@ none."
         ;; a definition being made: no change to notify
         (let ((*pending-modified-entities* '()))
          (dolist (entity (clautolisp.drawing:block-entities drawing name))
-           (%entity-translate entity (- x) (- y) (- z)))))
+           (unless (member (entity-handle-kind entity) '(:attrib :vertex :seqend))
+             (%entity-translate host entity (- x) (- y) (- z))))))
       (setf (cdr cell) (list 0d0 0d0 0d0)))))
 
 (defun cador-define-block-from-file (host name block-name)

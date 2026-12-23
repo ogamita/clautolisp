@@ -148,6 +148,7 @@ there is one of the same type."
           (dolist (entry (%dictionary-entries host handle))
             (%erase-dictionary-object host (cdr entry))))
         (when owner (clautolisp.drawing:dictionary-remove-entry drawing owner key))
+        (%forget-extension-dictionary host handle)
         (%entity-delete host entity))))
   nil)
 
@@ -1086,7 +1087,11 @@ those with a table of properties."
            (%record-property-get host object (%record-property object name)))
           ((null entity) (%automation-error "Automation Error. The object was erased."))
           ((string-equal name "Name")
-           (%al-string (or (nth-value 1 (%owning-dictionary host (entity-handle-id entity))) "")))
+           (let ((key (nth-value 1 (%owning-dictionary host (entity-handle-id entity)))))
+             ;; an extension dictionary has none
+             (unless (or key (not (eq :dictionary (%collection-type object))))
+               (%automation-error "Automation Error. The dictionary has no name."))
+             (%al-string (or key ""))))
           ((string-equal name "TranslateIDs")
            (%vlax-boolean (eql 1 (%entity-group-value entity 280))))
           (t (%automation-error "Automation Error. ~A of a group can only be set." name)))))

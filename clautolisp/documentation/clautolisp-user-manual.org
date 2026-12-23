@@ -1621,6 +1621,17 @@ provides that surface through the host backend:
   ~Evaluate~. AutoCAD refuses a ray without direction, a circle of radius 0, an array of 0 rows,
   a leader of one point and an unknown shape; BricsCAD makes them. A leader without annotation
   (~nil~) is an error here in every dialect.
+- *Changing entities.* Every entity has ~Mirror~, ~Mirror3D~, ~Rotate3D~, ~ScaleEntity~,
+  ~TransformBy~ (with a matrix of ~vlax-tmatrix~), ~ArrayPolar~, ~ArrayRectangular~,
+  ~GetXData~, ~SetXData~, ~GetExtensionDictionary~, ~HasExtensionDictionary~ and ~Highlight~,
+  besides ~Move~, ~Rotate~ and ~Copy~. ~Mirror~ and ~Mirror3D~ give the copy and leave the
+  original; the arrays give the copies only. A mirrored text stays readable unless ~MIRRTEXT~
+  is 1; a dimension is drawn again, its text keeps its size. ~Offset~ is for lines, circles,
+  arcs and flat polylines, ~Explode~ for polylines and block references; ~Explode~ leaves the
+  original. AutoCAD refuses a scale of 0, a mirror line without length and a ~TransformBy~ that
+  does not scale uniformly; BricsCAD does not. ~(vla-getxdata obj "APP" 'types 'values)~ sets
+  the two symbols, to ~nil~ when there is no such data; ~""~ stands for every application.
+  The ~Offset~ of an ellipse or a spline is an error here.
 - ~(vlax-import-type-library :tlb-filename "acax24enu.tlb" :methods-prefix "axm-"
   :properties-prefix "axp-" :constants-prefix "axc-")~ makes ~axm-addline~, ~axp-get-color~ and
   ~axc-acRed~ work. The file must be there, but is not read: clautolisp knows the libraries

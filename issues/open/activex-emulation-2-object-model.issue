@@ -129,6 +129,36 @@ Left out, or not as on a product:
 - The properties of a dimension (Measurement, TextOverride, StyleName, TextPosition...) come with
   slice 6.
 
+** Slice 5, done 2026-12-23 (clautolisp 2.6.90)
+
+=cador/source/entity-transform.lisp= (moving, turning, scaling, mirroring each kind of entity,
+for the methods and the commands) and =entity-methods.lisp=; measured in AutoCAD 2022, BricsCAD
+V25.2 and V27.1 (=probes/sunset/probe-activex-step2g.lsp=: transformations, =step2h=: offset,
+arrays, explode, extended data, extension dictionary, =step2i=: exploded blocks, mirrored
+texts, offset polylines). V25 and V27 answer alike.
+
+BricsCAD V25 stopped at =(vlax-invoke obj 'SetXData '(1001 1000) '("AXAPP" "z"))=, plain lists
+for arrays: *do not run that line there*. The probes do not have it any more.
+
+Left out, or not as on a product:
+
+- =Offset= of an ellipse or a spline is an error here; the products make a spline close to it.
+- A plain list as the matrix of =TransformBy= is an error here; AutoCAD takes it through
+  =vlax-invoke= and computes nonsense.
+- A number for a string (1000) of =SetXData=: BricsCAD stores bytes of memory; here an empty
+  string under a BricsCAD dialect.
+- =Offset= inward past the centre of the first arc of an open polyline: the products put an arc
+  about the corner in its place, here the arc is only left out.
+- An array of one row, several columns and several levels: AutoCAD 2022 gives the levels only
+  (measured for 1 x 2 x 2), and so does clautolisp under an AutoCAD dialect.
+- =Mirror= of a hatch on V25 turned the pattern (52), V27 did not; here it stays as on V27.
+- The scales of a block reference that differ (=Explode= under a BricsCAD dialect): circles, arcs,
+  lines, points and texts are right; a polyline with arcs, an MTEXT or a nested reference is not.
+- =Highlight= does nothing: there is no display.
+
+Besides: =Blocks.Add= keeps the base point, a justified text gets its first point again when a
+property changes, and the angle (50) of an MTEXT follows its direction (11).
+
 * Acceptance criteria
 
 - =entget=, the table functions and ActiveX see the same data after each call.

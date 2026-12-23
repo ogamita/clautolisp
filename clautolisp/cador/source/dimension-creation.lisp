@@ -65,10 +65,9 @@ line."
         for name = (format nil "*D~D" n)
         unless (cador-find-table-record host :block-record name) return name))
 
-(defun %make-dimension-block (host look)
-  "The anonymous block that draws LOOK; its name."
-  (let ((name (%dimension-block-name host))
-        (size (%dimension-variable host "DIMASZ" 2.5d0)))
+(defun %new-dimension-block (host)
+  "An empty anonymous block; its name."
+  (let ((name (%dimension-block-name host)))
     (cador-add-table-record
      host (make-symbol-table-record
            :kind :block-record :name name
@@ -77,6 +76,27 @@ line."
     (clautolisp.drawing:add-block (cador-active-drawing host) name
                                   (list (cons 0 "BLOCK") (cons 2 name) (cons 70 1)
                                         (cons 10 (list 0.0d0 0.0d0 0.0d0))))
+    name))
+
+(defun %dimension-block-entities (host name)
+  (loop for handle in (%block-entity-handles host name)
+        collect (cador-find-entity-by-handle host handle)))
+
+(defun %copy-dimension-block (host entity)
+  "Give the dimension ENTITY, a copy, a block of its own."
+  (let ((old (%entity-group-value entity 2)))
+    (when (and (stringp old) (cador-find-table-record host :block-record old))
+      (let ((new (%new-dimension-block host)))
+        (dolist (part (%dimension-block-entities host old))
+          (clautolisp.drawing:add-entity (cador-active-drawing host)
+                                         (copy-tree (entity-handle-data part)) :block new))
+        (setf (entity-handle-data entity) (%put-group (entity-handle-data entity) 2 new))))))
+
+(defun %draw-dimension (host name look)
+  "Draw LOOK in the block NAME, instead of what is in it; NAME."
+  (dolist (part (%dimension-block-entities host name))
+    (setf (entity-handle-deleted-p part) t))
+  (let ((size (%dimension-variable host "DIMASZ" 2.5d0)))
     (flet ((draw (type marker &rest groups)
              ;; quietly: the reactors hear of the dimension, not of its picture
              (clautolisp.drawing:add-entity
@@ -108,6 +128,9 @@ line."
 
 ;;; --- The entity --------------------------------------------------------------------
 
+(defvar *redrawn-dimension-block* nil
+  "The name of the block to draw a dimension in, when it is there already.")
+
 (defun %dimension-groups (host look marker flags measure &key (at-10 nil) (at-13 nil) (at-14 nil)
                                                            (at-15 nil) (at-16 nil) (angle 0.0d0)
                                                            (type "DIMENSION") more)
@@ -115,7 +138,10 @@ line."
   (let ((zero (list 0.0d0 0.0d0 0.0d0)))
     (flet ((at (code point) (cons code (copy-list (or point zero)))))
       (append (%entity-head host type "AcDbDimension")
-              (list (cons 280 0) (cons 2 (%make-dimension-block host look))
+              (list (cons 280 0) (cons 2 (%draw-dimension host
+                                               (or *redrawn-dimension-block*
+                                                   (%new-dimension-block host))
+                                               look))
                     (at 10 at-10) (at 11 (look-at look)) (at 12 nil) (cons 70 flags) (cons 1 "")
                     (cons 71 5) (cons 72 1) (cons 41 1.0d0) (cons 42 measure) (cons 73 0)
                     (cons 74 0) (cons 75 0) (cons 52 0.0d0) (cons 53 0.0d0) (cons 54 0.0d0)

@@ -424,7 +424,7 @@ always here."
                (%object-block-name object))
            t)
       (and (string-equal name "OwnerID") (cador-com-object-backing-ename object) t)
-      (and (string-equal name "ObjectID")
+      (and (member name '("ObjectID" "HasExtensionDictionary") :test #'string-equal)
            (or (cador-com-object-backing-ename object) (%object-table-kind object)
                (%object-block-name object))
            t)
@@ -519,6 +519,8 @@ on BricsCAD, where ElevationModelSpace does not change it."
                (%automation-error "Automation Error. The object's drawing has no document."))))
         ((string-equal name "Database") (values (%database-vla host) t))
         ((string-equal name "Application") (values (host-vlax-get-acad-object host) t))
+        ((string-equal name "HasExtensionDictionary")
+         (values (%com-boolean-out (%object-extension-dictionary host object)) t))
         (t
          (let ((handle (if (string-equal name "OwnerID")
                            (%owner-handle host object)

@@ -665,6 +665,12 @@ the entity's own class keeps its order."
              (if (assoc key *entget-type-layout* :test #'string=) key type)))
           (t type))))
 
+(defun %mtext-angle (entity direction)
+  "The angle of the DIRECTION of an MTEXT in its plane."
+  (let ((v (%world->plane (%plane-axes (%3d (or (%entity-group-value entity 210) '(0 0 1))))
+                          (%3d direction))))
+    (mod (atan (second v) (first v)) (* 2 pi))))
+
 (defun %vendor-body-order (entity rest)
   "REST (the entget view after the header) laid out as the vendors do for a
 graphical ENTITY: (100 . \"AcDbEntity\"), the common groups, then each
@@ -681,6 +687,11 @@ absent. Non-graphical objects and unknown types are left as they are."
                (product (or (%current-product) :autocad))
                (layout (%entget-type-layout up product))
                (defaults (%entget-type-defaults up product))
+               ;; the angle of an MTEXT is that of its direction
+               (direction (and (string= up "MTEXT") (%entity-group-value entity 11)))
+               (defaults (if direction
+                             (acons 50 (%mtext-angle entity direction) defaults)
+                             defaults))
                (trailing (cdr (assoc up *entget-type-trailing* :test #'string=)))
                (markers (remove-if-not (lambda (pair) (eql 100 (%view-code pair))) rest))
                (others (remove-if (lambda (pair) (eql 100 (%view-code pair))) rest))
@@ -1134,43 +1145,13 @@ the geometry (the bas/haut discrimination bug, 1.8.19)."
       (setf (cdr pair) (funcall function (cdr pair)))))
   (%note-entity-modified entity))
 
-(defun %entity-translate (entity dx dy dz)
-  (%entity-map-point-groups
-   entity
-   (lambda (p)
-     (let ((x (+ (coerce (first p) 'double-float) dx))
-           (y (+ (coerce (second p) 'double-float) dy)))
-       ;; Preserve the point's arity: LWPOLYLINE vertices are 2D.
-       (if (cddr p)
-           (list x y (+ (coerce (third p) 'double-float) dz))
-           (list x y))))))
-
-(defun %entity-rotate-one (entity bx by angle)
-  (let ((c (cos angle)) (s (sin angle)))
-    (%entity-map-point-groups
-     entity
-     (lambda (p)
-       (let ((x (- (coerce (first p) 'double-float) bx))
-             (y (- (coerce (second p) 'double-float) by)))
-         (let ((rx (+ bx (- (* c x) (* s y))))
-               (ry (+ by (+ (* s x) (* c y)))))
-           (if (cddr p)
-               (list rx ry (coerce (third p) 'double-float))
-               (list rx ry))))))
-    (when (member (entity-handle-kind entity)
-                  '(:text :mtext :attrib :attdef :insert))
-      (%entity-set-group entity 50
-                         (+ (coerce (or (%entity-group-value entity 50) 0.0d0)
-                                    'double-float)
-                            angle)))))
-
-(defun %clone-entity-with-run (host entity)
-  "Duplicate ENTITY (and its subentity run, owners remapped) in the
-same container; returns the new ENTITY-HANDLE."
+(defun %clone-entity-with-run (host entity &key (signal t) (block (entity-handle-block entity)))
+  "Duplicate ENTITY (and its subentity run, owners remapped) in BLOCK, the
+same container by default; returns the new ENTITY-HANDLE. The reactors hear of it if SIGNAL.
+A dimension gets a block of its own."
   (let* ((drawing (cador-active-drawing host))
          (new (clautolisp.drawing:add-entity
-               drawing (copy-tree (entity-handle-data entity))
-               :block (entity-handle-block entity))))
+               drawing (copy-tree (entity-handle-data entity)) :block block)))
     (dolist (handle (%entity-subentity-handles host entity))
       (let ((sub (cador-find-entity-by-handle host handle)))
         (when sub
@@ -1178,9 +1159,10 @@ same container; returns the new ENTITY-HANDLE."
             (dolist (pair data)
               (when (and (consp pair) (group-code-equal-p (car pair) 330))
                 (setf (cdr pair) (entity-handle-id new))))
-            (clautolisp.drawing:add-entity drawing data
-                                           :block (entity-handle-block sub))))))
-    (%signal-entity-appended new entity)
+            (clautolisp.drawing:add-entity drawing data :block block)))))
+    (when (member (entity-handle-kind new) '(:dimension :arc_dimension))
+      (%copy-dimension-block host new))
+    (when signal (%signal-entity-appended new entity))
     new))
 
 (defun %record-table-data (host record)

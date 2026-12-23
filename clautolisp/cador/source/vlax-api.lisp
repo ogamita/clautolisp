@@ -363,7 +363,8 @@ return its (live, initially empty) AutoCAD.Block object."
       (cador-add-table-record
        host (make-symbol-table-record
              :kind :block-record :name name
-             :data (list (cons 0 "BLOCK") (cons 2 name) (cons 70 0)))))
+             :data (list (cons 0 "BLOCK") (cons 2 name) (cons 70 0)
+                         (cons 10 (append (%maybe-com-point (first args)) '()))))))
     (com-object->vla (%block-object host name))))
 
 (defun %layers-add (host args)
@@ -568,10 +569,7 @@ the displacement between the two points."
          (dx (- (first to) (first from)))
          (dy (- (second to) (second from)))
          (dz (- (or (third to) 0.0d0) (or (third from) 0.0d0))))
-    (%entity-translate entity dx dy dz)
-    (dolist (handle (%entity-subentity-handles host entity))
-      (let ((sub (cador-find-entity-by-handle host handle)))
-        (when sub (%entity-translate sub dx dy dz))))
+    (%entity-translate host entity dx dy dz)
     nil))
 
 (defun %entity-rotate (host entity args)
@@ -586,10 +584,7 @@ subentities) about the base point, in radians about +Z."
                   (coerce a 'double-float)))
          (bx (first base))
          (by (second base)))
-    (%entity-rotate-one entity bx by angle)
-    (dolist (handle (%entity-subentity-handles host entity))
-      (let ((sub (cador-find-entity-by-handle host handle)))
-        (when sub (%entity-rotate-one sub bx by angle))))
+    (%entity-rotate-one host entity bx by angle)
     nil))
 
 (defun %entity-copy (host entity)
@@ -857,8 +852,11 @@ cador approximates from the stored groups (deferred-spec-research)."
   "The entity-backed method surface. Returns (values RESULT T) when
 handled, (values NIL NIL) otherwise."
   (let ((entity (%resolve-backing-entity host object)))
-    (if (null entity)
-        (values nil nil)
+    (cond
+      ((%extension-dictionary-method-p host object name)
+       (values (%get-extension-dictionary host object) t))
+      ((null entity) (values nil nil))
+      (t
         (cond
           ((and (string-equal name "GetAttributes")
                 (eq (entity-handle-kind entity) :insert))
@@ -886,7 +884,9 @@ handled, (values NIL NIL) otherwise."
            (values (%lwpolyline-set-bulge entity (first args) (second args)) t))
           ((string-equal name "IntersectWith")
            (values (%entity-intersect-with host entity args) t))
-          (t (values nil nil))))))
+          ((%entity-method entity name)
+           (values (%call-entity-method host entity (%entity-method entity name) args) t))
+          (t (values nil nil)))))))
 
 (defun %lwpolyline-vertex-tail (entity index operator-name)
   "The data tail starting at the INDEX-th 10 group of an LWPOLYLINE."
@@ -985,15 +985,18 @@ returns (X1 Y1 Z1 X2 ...) -- an EMPTY one when they do not meet
 
 (defun %entity-fallback-method-p (host object name)
   (let ((entity (%resolve-backing-entity host object)))
-    (and entity
+    (if (or (null entity) (string-equal name "GetExtensionDictionary"))
+        (%extension-dictionary-method-p host object name)
+        (and
          (or (and (string-equal name "GetAttributes")
                   (eq (entity-handle-kind entity) :insert))
              (and (member name '("GetBulge" "SetBulge") :test #'string-equal)
                   (eq (entity-handle-kind entity) :lwpolyline))
              (member name '("Delete" "Erase" "Update" "Move" "Rotate"
                             "Copy" "GetBoundingBox" "IntersectWith")
-                     :test #'string-equal))
-         t)))
+                     :test #'string-equal)
+             (%entity-method entity name))
+         t))))
 
 (defun %collection-fallback-method (host object name args)
   "Handle the generic collection methods (Item, Add, Delete) that live
@@ -1334,7 +1337,9 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
         :com-read-only-property
         "VLA-OBJECT property ~A is read-only." name))
       ((%alignment-property-p entity name)
-       (values (setf (%entity-alignment entity) value) t))
+       (setf (%entity-alignment entity) value)
+       (%realign-text entity)
+       (values value t))
       ((%curve-com-property-p entity name)
        (values (%curve-com-property-put entity name value) t))
       ((string-equal name "Visible")
@@ -1370,7 +1375,13 @@ bridged, (values NIL NIL) when unknown; a read-only property signals
                  (:point
                   (%entity-set-group entity group
                                      (%unwrap-com-point value name))))
+               (unless (string-equal name "InsertionPoint") (%realign-text entity))
                (values value t))))))))
+
+(defun %realign-text (entity)
+  "The first point of a justified text follows from its alignment point."
+  (when (member (entity-handle-kind entity) '(:text :attrib :attdef))
+    (setf (entity-handle-data entity) (%normalise-text-alignment (entity-handle-data entity)))))
 
 (defun %entity-com-property-known-p (host object name)
   (let ((entity (%resolve-backing-entity host object)))

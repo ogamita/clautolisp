@@ -465,10 +465,7 @@ SEQEND) deleted."
                   (dy (- (second to) (second from)))
                   (dz (- (third to) (third from))))
               (dolist (entity entities)
-                (%entity-translate entity dx dy dz)
-                (dolist (handle (%entity-subentity-handles host entity))
-                  (let ((sub (cador-find-entity-by-handle host handle)))
-                    (when sub (%entity-translate sub dx dy dz))))))))))
+                (%entity-translate host entity dx dy dz)))))))
     tokens))
 
 (defun %cmd-copy (host tokens)
@@ -485,11 +482,7 @@ the selection (subentity runs included) displaced by the two points."
                   (dy (- (second to) (second from)))
                   (dz (- (third to) (third from))))
               (dolist (entity entities)
-                (let ((clone (%clone-entity-with-run host entity)))
-                  (%entity-translate clone dx dy dz)
-                  (dolist (handle (%entity-subentity-handles host clone))
-                    (let ((sub (cador-find-entity-by-handle host handle)))
-                      (when sub (%entity-translate sub dx dy dz)))))))))))
+                (%copy-moved host entity (%translation dx dy dz) :in-command t)))))))
     tokens))
 
 (defun %cmd-rotate (host tokens)
@@ -507,11 +500,7 @@ AUNITS applies) and applied in radians."
                   (bx (first base))
                   (by (second base)))
               (dolist (entity entities)
-                (%entity-rotate-one entity bx by radians)
-                (dolist (handle (%entity-subentity-handles host entity))
-                  (let ((sub (cador-find-entity-by-handle host handle)))
-                    (when sub
-                      (%entity-rotate-one sub bx by radians))))))))))
+                (%entity-rotate-one host entity bx by radians)))))))
     tokens))
 
 (defun %cmd-block (host tokens)
@@ -553,12 +542,10 @@ happens (it purges beforehand)."
               (dz (- (third base))))
           (dolist (entity entities)
             (setf (entity-handle-block entity) name)
-            (%entity-translate entity dx dy dz)
             (dolist (handle (%entity-subentity-handles host entity))
               (let ((sub (cador-find-entity-by-handle host handle)))
-                (when sub
-                  (setf (entity-handle-block sub) name)
-                  (%entity-translate sub dx dy dz))))))
+                (when sub (setf (entity-handle-block sub) name))))
+            (%entity-translate host entity dx dy dz)))
         tokens))))
 
 ;;; --- The 14 SCHMS-driven commands (schms-call-inventory §7/§9) ----
@@ -817,29 +804,6 @@ consumed (Polyline additionally swallows its selection)."
 
 ;;; MIRROR — reflect a selection across a line; optionally erase the source.
 
-(defun %entity-mirror (entity x1 y1 x2 y2)
-  "Reflect ENTITY's point groups across the line (x1 y1)-(x2 y2), and flip the
-rotation (group 50) of angle-bearing kinds about the line's bearing."
-  (let* ((a (- x2 x1)) (b (- y2 y1)) (den (+ (* a a) (* b b))))
-    (when (> den 1d-12)
-      (%entity-map-point-groups
-       entity
-       (lambda (p)
-         (let* ((px (coerce (first p) 'double-float))
-                (py (coerce (second p) 'double-float))
-                (vx (- px x1)) (vy (- py y1))
-                (factor (/ (+ (* a vx) (* b vy)) den))
-                (rx (+ x1 (- (* 2.0d0 a factor) vx)))
-                (ry (+ y1 (- (* 2.0d0 b factor) vy))))
-           (if (cddr p) (list rx ry (coerce (third p) 'double-float)) (list rx ry)))))
-      (when (member (entity-handle-kind entity)
-                    '(:text :mtext :attrib :attdef :insert))
-        (let ((line-angle (atan b a)))
-          (%entity-set-group entity 50
-                             (- (* 2.0d0 line-angle)
-                                (coerce (or (%entity-group-value entity 50) 0.0d0)
-                                        'double-float))))))))
-
 (defun %cmd-mirror (host tokens)
   "MIRROR: object selection, RETURN, two mirror-line points, then the
 Delete-source answer (Yes/No; default No). Clones the selection reflected
@@ -858,11 +822,9 @@ across the line, erasing the originals when the source is deleted."
                    (x2 (first p2)) (y2 (second p2)))
               (when (%command-option-p (first tokens) "n" "no") (pop tokens))
               (dolist (entity entities)
-                (let ((clone (%clone-entity-with-run host entity)))
-                  (%entity-mirror clone x1 y1 x2 y2)
-                  (dolist (handle (%entity-subentity-handles host clone))
-                    (let ((sub (cador-find-entity-by-handle host handle)))
-                      (when sub (%entity-mirror sub x1 y1 x2 y2)))))
+                (%copy-moved host entity
+                             (%reflection (list x1 y1 0) (list (- y1 y2) (- x2 x1) 0))
+                             :mirror-text (%mirror-text-p host) :in-command t)
                 (when delete-source (%erase-entity-and-run host entity))))))))
     tokens))
 
