@@ -12,10 +12,16 @@
         when (and value (equalp value (%entity-group-value e2 code)))
           collect (cons code value)))
 
+(defun %shared-layer (host e1 e2)
+  "The layer of what FILLET and CHAMFER make: that of the entities E1 and E2, or the current one when they are on two
+\(BricsCAD V26, probe-bare-objects.lsp; AutoCAD's documentation)."
+  (let ((layer (%entity-group-value e1 8)))
+    (if (equalp layer (%entity-group-value e2 8)) layer (%current-layer-name host))))
+
 (defun %fillet-arc (host e1 e2 centre radius from to)
   "The arc from the angle FROM to the angle TO."
   (%command-entity host (list* (cons 0 "ARC")
-                               (cons 8 (%entity-group-value e1 8))
+                               (cons 8 (%shared-layer host e1 e2))
                                (cons 10 (%3d centre))
                                (cons 40 radius)
                                (cons 50 (mod from (* 2 pi)))
@@ -116,7 +122,7 @@ too short."
           (when q1
             (or (and (zerop d1) (zerop d2))
                 (%command-entity host (list* (cons 0 "LINE")
-                                             (cons 8 (%entity-group-value e1 8))
+                                             (cons 8 (%shared-layer host e1 e2))
                                              (cons 10 (%3d q1))
                                              (cons 11 (%3d q2))
                                              (%shared-properties e1 e2))))))))))

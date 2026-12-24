@@ -2059,7 +2059,7 @@ _Object works on both.
 
 - clautolisp: the ticket: issues/open/deferred-layout-leftovers.issue
 
-** =[special-form-function]= --- APPLY or MAPCAR of IF or PROGN
+** =[special-form-function]= --- A special form given to APPLY, MAPCAR or a VL- function
 
 *** Message
 
@@ -2076,15 +2076,46 @@ The part after the location is built from the template
 *** How the dialects diverge
 
 (apply 'if '(nil 2 3)) is 3 and (mapcar 'progn '(1 2)) is (1 2) on AutoCAD 2022,
-errors on BricsCAD V25 / V26 / V27. The BricsCAD dialects signal, the others answer.
+errors on BricsCAD V25 / V26 / V27; so are 'QUOTE, 'REPEAT, 'WHILE and 'COND. The other way round,
+(vl-every 'or l) and the like of 'AND and 'OR are errors on AutoCAD only. The dialects of a product do
+as it does, the others answer. VL-CATCH-ALL-APPLY of 'AND, 'OR or 'COMMAND is an error everywhere.
 
 *** Why it matters
 
-The program stops on BricsCAD. A lambda works on both.
+The program stops on one of the products. A lambda works on both.
 
 *** References
 
-- clautolisp: the ticket: issues/open/deferred-special-forms-as-functions.issue
+- clautolisp: the ticket: issues/closed/deferred-special-forms-as-functions.issue
+
+** =[catch-all-function]= --- VL-CATCH-ALL-APPLY of something that cannot be called
+
+*** Message
+
+: [catch-all-function] in C:DEMO: VL-CATCH-ALL-APPLY given VLAX-SLEEP, which it cannot call: the error is not caught on AutoCAD, the error is caught on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The function does not exist, or is a special form such as COMMAND or AND. AutoCAD 2022 looks for it
+before it guards the call, so that the error ends the program; BricsCAD V25 / V26 / V27 return the error
+object. The AutoCAD dialects do as AutoCAD, the others catch it.
+
+*** Why it matters
+
+The program that tests whether a function is there in this way stops on AutoCAD. Ask ATOMS-FAMILY, or
+give a lambda that calls the function.
+
+*** References
+
+- clautolisp: the ticket: issues/closed/autocad-runtime-vlax-sleep-and-rest.issue
 
 ** =[sysvar-word]= --- SETVAR of CETRANSPARENCY with a word
 

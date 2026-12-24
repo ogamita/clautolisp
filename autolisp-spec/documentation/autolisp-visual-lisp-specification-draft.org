@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.42
+#+VERSION: 0.14.43
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -2880,6 +2880,8 @@ Side effects are those of the called function.
 A dotted argument list -- `(apply '+ '(1 . 2))` -- is an error on AutoCAD 2022 ("Erreur au niveau de la fin de la liste d'arguments: 2") and `1` on BricsCAD (the tail is dropped). clautolisp does as each, and signals under the other dialects. Measured: AutoCAD 2022 and BricsCAD V25 / V26, error-processing catalogue (probes/error-processing, 2026-11-03). clautolisp: since 2.4.67 (deferred-error-catalogue-lists).
 
 `(apply 'list '(1 2 . 3))` is `(1 2)` on BricsCAD; an atom is an error on both. Measured: AutoCAD 2022, BricsCAD V25 / V27 (probes/sunset/probe-catalogue-gaps-5.lsp and -6.lsp, 2026-12-23). clautolisp: since 2.6.74.
+
+A special form as the function, `(apply 'if '(nil 2 3))`: AutoCAD 2022 calls `if`, `progn`, `repeat`, `while`, `quote` and `cond` with the values of the list, and so does `mapcar`; `setq`, `foreach`, `lambda` and `defun` are errors. BricsCAD V25 to V27 signals for all of them. `and` and `or` work on both, by name or as `(function and)`; by value, `(apply and l)`, they are errors on both. `vl-every`, `vl-some`, `vl-remove-if` and the like take `'and` and `'or` on BricsCAD only, `vl-catch-all-apply` on neither, nor does it take `'command`; `'vl-cmdf` and a lambda work. On AutoCAD 2022 `vl-catch-all-apply` does not catch the error of a function that it cannot call (a special form, or a name without a function); BricsCAD returns the error object. Measured: probes/sunset/probe-special-forms-as-functions.lsp and -2.lsp. clautolisp: since 2.6.137.
 
 *** Availability
 - AutoCAD 2026: documented.

@@ -1315,6 +1315,11 @@ to erase it. The Frames form is consumed."
            (when (and (<= 3 (length points))
                       (or (/= (first (first points)) (first (second points)))
                           (/= (second (first points)) (second (second points)))))
+             ;; the command makes the settings, ENTMAKE does not (probe-bare-objects.lsp)
+             (unless (funcall '%named-object-handle host "ACAD_WIPEOUT_VARS")
+               (funcall '%add-dictionary-object
+                        host (entity-handle-id (%ensure-root-dictionary host)) "ACAD_WIPEOUT_VARS"
+                        (list (cons 0 "WIPEOUTVARIABLES") (cons 330 "0") (cons 100 "AcDbWipeoutVariables") (cons 70 1))))
              (%command-entity host (%wipeout-data host points)))))
     (let ((token (first tokens)))
       (cond

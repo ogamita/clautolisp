@@ -45,6 +45,8 @@
                 #:make-autolisp-usubr
                 #:resolve-autolisp-function-designator
                 #:check-function-argument-value
+                #:logical-form-subr-p
+                #:signal-special-form-applied
                 #:autolisp-string-value
                 #:autolisp-symbol
                 #:autolisp-symbol-name

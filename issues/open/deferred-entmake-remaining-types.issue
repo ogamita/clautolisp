@@ -12,24 +12,24 @@ probe-entmake-raster*.lsp and probe-entmake-objects*.lsp; results in probes/suns
 
 Hatches:
 - MPOLYGON is accepted as given. AutoCAD refused the data of the probe; BricsCAD adds the groups of a
-  gradient, with 452 1.
+  gradient, with 452 1. Given the groups of a HATCH, BricsCAD V26 reads 73 and 72 the other way round
+  (=probe-bare-objects.lsp=); data as it writes them itself were not tried.
 - Boundaries that BricsCAD misreads: 92 without the polyline bit, 42 with 72 0, a spline without 97, an
   incomplete edge or pattern line. BricsCAD's ENTMOD also writes 97 1, and accepts data without 97.
 
 Images, shapes and viewports:
-- BricsCAD's IMAGE gets an IMAGEDEF_REACTOR object (360); clautolisp makes none.
-- WIPEOUT and IMAGE do not make the dictionaries ACAD_WIPEOUT_VARS and ACAD_IMAGE_VARS. The command
-  WIPEOUT was not measured in a UCS.
+- The command WIPEOUT was not measured in a UCS. (Since 2.6.137 it makes ACAD_WIPEOUT_VARS, which ENTMAKE does not on
+  BricsCAD V26, and an IMAGE of ENTMAKE gets its IMAGEDEF_REACTOR there.)
 - AutoCAD's SHAPE with a name the shape file does not have: we do not read .shx files.
 - OLE2FRAME: contents kept as given.
 - TABLE (ACAD_TABLE) is accepted as given.
 
 Objects and others:
 - AutoCAD refused the full data of a LIGHT; the groups it needs are not known. SUN is kept as given.
-- BricsCAD's defaults for a bare LAYOUT, PLOTSETTINGS, MATERIAL, VISUALSTYLE, MLEADERSTYLE, TABLESTYLE,
-  FIELD, FIELDLIST, SPATIAL_FILTER, SECTIONOBJECT, HELIX or CAMERA are measured but not filled in.
-- Copies: the 273 of a MATERIAL becomes 1, and a VISUALSTYLE loses its 420 on AutoCAD.
-- LAYER_INDEX with 8 and 90 on AutoCAD.
+- Since 2.6.137 the groups that are not given to a LAYOUT, PLOTSETTINGS, MATERIAL, VISUALSTYLE, MLEADERSTYLE, TABLESTYLE,
+  FIELD, FIELDLIST, SPATIAL_FILTER or SECTIONOBJECT are those of BricsCAD V25 to V27 (=probe-bare-objects.lsp=). The
+  SECTIONSETTINGS object that BricsCAD makes for a SECTIONOBJECT (360) is not made. What AutoCAD does of data that
+  have only some of these groups is not measured: they are kept as given.
 
 Polylines, meshes and helices (probe-entmake-solids*.lsp):
 - The spline of an AutoCAD helix has longer steps when its two radii differ (0.92 and 0.99 for 1 to 3 and

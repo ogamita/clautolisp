@@ -76,10 +76,14 @@ markers."
       (unless (eq written :refused)
         (append head written (%besides-parts own parts) xdata)))))
 
+(defun %definition-of-image-data (host own)
+  "The IMAGEDEF of the image of the groups OWN, or NIL."
+  (let ((handle (%com-string (%group own 340))))
+    (and handle (safe-find-entity (cador-active-drawing host) handle))))
+
 (defun %image-size (host own)
   "The size in pixels of the image of the groups OWN: that of its definition, or of a wipeout."
-  (let* ((handle (%com-string (%group own 340)))
-         (definition (and handle (safe-find-entity (cador-active-drawing host) handle))))
+  (let ((definition (%definition-of-image-data host own)))
     (or (and definition (%entity-group-value definition 10)) '(1.0d0 1.0d0 0.0d0))))
 
 (defun %image-boundary (type own size)
@@ -120,7 +124,10 @@ its kind; BricsCAD finds the kind, and the corners of an image without a boundar
                       ((not bricscad) (list (cons 340 "0"))))
                 (loop for (code . default) in '((70 . 7) (280 . 0) (281 . 50) (282 . 50) (283 . 0))
                       collect (%given-or own code default))
-                (unless bricscad (list (%given-or own 290 0) (cons 360 "0")))
+                (if bricscad
+                    ;; its IMAGEDEF_REACTOR, made after it (%NOTE-COPIED-IMAGE)
+                    (when (and (equalp type "IMAGE") (%definition-of-image-data host own)) (list (cons 360 "0")))
+                    (list (%given-or own 290 0) (cons 360 "0")))
                 boundary
                 (when bricscad (list (%given-or own 290 0)))
                 xdata)))))
@@ -176,6 +183,9 @@ its kind; BricsCAD finds the kind, and the corners of an image without a boundar
          (if bricscad
              (remove-if (lambda (pair) (member (car pair) '(280 1))) data)
              data))
+        ((and (is "LAYER_INDEX") (%data-has-code-p data 8)
+              (progn (report "a layer (8)" "nil, nothing made" "accepted") autocad))
+         (%refused-entity :missing-group))
         ;; the groups of a class whose marker lacks are not read
         ((and (is "LAYER_INDEX") bricscad (%without-its-markers-p data "AcDbIndex" "AcDbLayerIndex"))
          (remove 40 data :key #'car))
@@ -198,6 +208,127 @@ its kind; BricsCAD finds the kind, and the corners of an image without a boundar
          (if autocad (remove 70 data :key #'car) data))
         (t data)))))
 
+;;; --- What BricsCAD writes for the groups that are not given --------------------------------
+;;;
+;;; BricsCAD V25 to V27 (probe-entmake-raster.lsp, probe-bare-objects.lsp). AutoCAD 2022 makes nothing of these
+;;; types without any of their groups; what it does with some of them is not measured.
+
+(defparameter *bricscad-whole-objects*
+  '(
+    ("SECTIONOBJECT" "AcDbSection" (90 . 1) (91 . 4) (1 . "") (10 0.0d0 0.0d0 0.0d0) (40 . 5.0d0) (41 . 5.0d0)
+     (70 . 70) (92 . 0) (93 . 0))
+    ("LAYOUT" "AcDbPlotSettings" (1 . "") (2 . "none_device") (4 . "") (6 . "") (40 . 0.0d0) (41 . 0.0d0)
+     (42 . 0.0d0) (43 . 0.0d0) (44 . 0.0d0) (45 . 0.0d0) (46 . 0.0d0) (47 . 0.0d0) (48 . 0.0d0) (49 . 0.0d0)
+     (140 . 0.0d0) (141 . 0.0d0) (142 . 1.0d0) (143 . 1.0d0) (70 . 688) (72 . 0) (73 . 0) (74 . 5) (7 . "")
+     (75 . 16) (76 . 0) (77 . 2) (78 . 300) (147 . 1.0d0) (148 . 0.0d0) (149 . 0.0d0) "AcDbLayout" (1 . "")
+     (70 . 1) (71 . 0) (10 0.0d0 0.0d0 0.0d0) (11 0.0d0 0.0d0 0.0d0) (12 0.0d0 0.0d0 0.0d0)
+     (14 0.0d0 0.0d0 0.0d0) (15 0.0d0 0.0d0 0.0d0) (146 . 0.0d0) (13 0.0d0 0.0d0 0.0d0) (16 1.0d0 0.0d0 0.0d0)
+     (17 0.0d0 1.0d0 0.0d0) (76 . 0))
+    ("PLOTSETTINGS" "AcDbPlotSettings" (1 . "") (2 . "none_device") (4 . "") (6 . "") (40 . 0.0d0) (41 . 0.0d0)
+     (42 . 0.0d0) (43 . 0.0d0) (44 . 0.0d0) (45 . 0.0d0) (46 . 0.0d0) (47 . 0.0d0) (48 . 0.0d0) (49 . 0.0d0)
+     (140 . 0.0d0) (141 . 0.0d0) (142 . 1.0d0) (143 . 1.0d0) (70 . 688) (72 . 0) (73 . 0) (74 . 5) (7 . "")
+     (75 . 16) (76 . 0) (77 . 2) (78 . 300) (147 . 1.0d0) (148 . 0.0d0) (149 . 0.0d0))
+    ("MATERIAL" "AcDbMaterial" (1 . "") (2 . "") (70 . 0) (40 . 1.0d0) (71 . 0) (41 . 1.0d0) (42 . 1.0d0)
+     (72 . 1) (3 . "") (73 . 1) (74 . 1) (74 . 1) (75 . 1) (44 . 0.5d0) (76 . 0) (45 . 1.0d0) (46 . 1.0d0)
+     (77 . 1) (4 . "") (78 . 1) (79 . 1) (79 . 1) (170 . 1) (48 . 1.0d0) (171 . 1) (6 . "") (172 . 1) (173 . 1)
+     (173 . 1) (174 . 1) (140 . 1.0d0) (141 . 1.0d0) (175 . 1) (7 . "") (176 . 1) (177 . 1) (177 . 1) (178 . 1)
+     (143 . 1.0d0) (179 . 1) (8 . "") (270 . 1) (271 . 1) (271 . 1) (272 . 1) (145 . 1.0d0) (146 . 1.0d0) (273 . 0)
+     (9 . "") (274 . 1) (275 . 1) (275 . 1) (276 . 1) (148 . 0.0d0) (149 . 0.0d0) (468 . 0.0d0) (93 . 0)
+     (94 . 127) (282 . 0) (291 . 0) (460 . 100.0d0) (461 . 100.0d0) (462 . 100.0d0) (463 . 100.0d0) (290 . 1)
+     (270 . 0) (464 . 0.0d0) (293 . 0) (272 . 3) (273 . 3))
+    ("VISUALSTYLE" "AcDbVisualStyle" (2 . "") (70 . 10) (177 . 3) (291 . 0) (70 . 58) (90 . 2) (176 . 1)
+     (90 . 2) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (40 . 0.6d0) (176 . 1) (40 . 30.0d0) (176 . 1)
+     (62 . 7) (420 . 16777215) (176 . 1) (90 . 1) (176 . 1) (90 . 4) (176 . 1) (62 . 7) (176 . 1) (62 . 257)
+     (176 . 1) (90 . 1) (176 . 1) (90 . 1) (176 . 1) (40 . 1.0d0) (176 . 1) (90 . 8) (176 . 1) (62 . 7)
+     (176 . 1) (40 . 1.0d0) (176 . 1) (90 . 1) (176 . 1) (90 . 6) (176 . 1) (90 . 2) (176 . 1) (62 . 7)
+     (176 . 1) (90 . 5) (176 . 1) (90 . 0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (90 . 1) (176 . 1)
+     (40 . 0.0d0) (176 . 1) (90 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 1) (176 . 1) (290 . 1) (176 . 1)
+     (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1) (290 . 0) (176 . 1)
+     (290 . 0) (176 . 1) (90 . 50) (176 . 1) (40 . 0.0d0) (176 . 1) (40 . 1.0d0) (176 . 1) (90 . 0) (176 . 1)
+     (62 . 18) (420 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 3) (176 . 1) (62 . 5) (420 . 255) (176 . 1)
+     (290 . 0) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (90 . 50) (176 . 1) (290 . 0) (176 . 1)
+     (90 . 50) (176 . 1) (62 . 256) (176 . 0) (40 . 1.0d0) (176 . 0) (90 . 2) (176 . 1) (1 . "strokes_ogs.tif")
+     (176 . 1) (290 . 0) (176 . 1) (40 . 1.0d0) (176 . 1) (40 . 1.0d0) (176 . 1))
+    ("MLEADERSTYLE" "AcDbMLeaderStyle" (179 . 2) (170 . 2) (171 . 1) (172 . 0) (90 . 2) (40 . 0.0d0)
+     (41 . 0.0d0) (173 . 1) (91 . -1073741824) (92 . -2) (290 . 1) (42 . 0.4d0) (291 . 1) (43 . 2.0d0) (3 . "")
+     (44 . 0.18d0) (300 . "") (174 . 7) (178 . 6) (175 . 1) (176 . 0) (93 . -1073741824) (45 . 0.2d0) (292 . 0)
+     (297 . 0) (46 . 5.0d0) (94 . -1056964608) (47 . 1.0d0) (49 . 1.0d0) (140 . 1.0d0) (293 . 1) (141 . 0.0d0)
+     (294 . 1) (177 . 0) (142 . 1.0d0) (295 . 0) (296 . 0) (143 . 0.125d0) (271 . 0) (272 . 9) (273 . 9)
+     (298 . 0))
+    ("TABLESTYLE" "AcDbTableStyle" (3 . "") (70 . 0) (71 . 0) (40 . 0.06d0) (41 . 0.06d0) (280 . 0) (281 . 0)
+     (7 . "") (140 . 0.18d0) (170 . 2) (62 . 0) (63 . 257) (283 . 0) (90 . 4) (91 . 0) (1 . "") (274 . -2)
+     (284 . 1) (64 . 0) (275 . -2) (285 . 1) (65 . 0) (276 . -2) (286 . 1) (66 . 0) (277 . -2) (287 . 1)
+     (278 . -2) (288 . 1) (68 . 0) (279 . -2) (289 . 1) (69 . 0) (7 . "") (140 . 0.25d0) (170 . 1) (62 . 0)
+     (63 . 257) (283 . 0) (90 . 4) (91 . 0) (1 . "") (274 . -2) (284 . 1) (64 . 0) (275 . -2) (285 . 1) (65 . 0)
+     (276 . -2) (286 . 1) (66 . 0) (277 . -2) (287 . 1) (278 . -2) (288 . 1) (68 . 0) (279 . -2) (289 . 1)
+     (69 . 0) (7 . "") (140 . 0.18d0) (170 . 1) (62 . 0) (63 . 257) (283 . 0) (90 . 4) (91 . 0) (1 . "")
+     (274 . -2) (284 . 1) (64 . 0) (275 . -2) (285 . 1) (65 . 0) (276 . -2) (286 . 1) (66 . 0) (277 . -2)
+     (287 . 1) (278 . -2) (288 . 1) (68 . 0) (279 . -2) (289 . 1) (69 . 0))
+    ("FIELD" "AcDbField" (1 . "") (2 . "") (90 . 0) (97 . 0) (91 . 0) (92 . 0) (94 . 4) (95 . 1) (96 . 0)
+     (300 . "") (93 . 0) (7 . "ACFD_FIELD_VALUE") (93 . 3) (90 . 0) (91 . 0) (94 . 0) (300 . "") (302 . "")
+     (304 . "ACVALUE_END") (301 . "") (98 . 0))
+    ("FIELDLIST" "AcDbIdSet" (90 . 0) "AcDbFieldList")
+    ("SPATIAL_FILTER" "AcDbFilter" "AcDbSpatialFilter" (70 . 0) (210 0.0d0 0.0d0 0.0d0) (11 0.0d0 0.0d0 0.0d0)
+     (71 . 1) (72 . 0) (73 . 0) (40 . 1.0d0) (40 . 0.0d0) (40 . 0.0d0) (40 . 0.0d0) (40 . 0.0d0) (40 . 1.0d0)
+     (40 . 0.0d0) (40 . 0.0d0) (40 . 0.0d0) (40 . 0.0d0) (40 . 1.0d0) (40 . 0.0d0) (40 . 1.0d0) (40 . 0.0d0)
+     (40 . 0.0d0) (40 . 0.0d0) (40 . 0.0d0) (40 . 1.0d0) (40 . 0.0d0) (40 . 0.0d0) (40 . 0.0d0) (40 . 0.0d0)
+     (40 . 1.0d0) (40 . 0.0d0) (290 . 0))
+    ("ACDBDICTIONARYWDFLT" "AcDbDictionary" (281 . 1) "AcDbDictionaryWithDefault"))
+  "(TYPE MARKER-OR-GROUP...): an object BricsCAD makes from its type alone.")
+
+(defun %whole-object-groups (own whole)
+  "The groups WHOLE of a type, markers as strings, with the values of the groups OWN in their places; a group OWN that
+WHOLE does not have comes after the one before it. OWN as it is, its marks too, when it has more groups of a code
+than WHOLE, or some of a run."
+  (flet ((times (code groups) (count-if (lambda (part) (and (consp part) (eql code (car part)))) groups)))
+    (unless (every (lambda (pair)
+                     (or (eql 100 (car pair))
+                         (let ((given (times (car pair) own)) (known (times (car pair) whole)))
+                           (or (= 1 given) (zerop known) (= given known)))))
+                   own)
+      (return-from %whole-object-groups own))
+    ;; the subclasses are read apart when they are marked
+    (let ((slots (mapcar #'list whole)) (at -1) (from 0) (seen '()) (first '()))
+      (dolist (pair own)
+        (let ((code (car pair)))
+          (if (eql 100 code)
+              (let ((place (position (cdr pair) whole :test #'equalp)))
+                (when place (setf at place from place seen '())))
+              (let* ((nth (getf seen code 0))
+                     (place (loop for part in (nthcdr from whole)
+                                  for i from from
+                                  when (and (consp part) (eql code (car part)) (minusp (decf nth))) return i)))
+                (incf (getf seen code 0))
+                (cond (place (setf (first (nth place slots)) pair at place))
+                      ((minusp at) (push pair first))
+                      (t (setf (rest (last (nth at slots))) (list pair))))))))
+      (loop for slot in (cons (nreverse first) slots)
+            append (loop for part in slot
+                         collect (if (stringp part) (cons 100 part)
+                                     (cons (car part) (if (consp (cdr part)) (%3d (cdr part)) (cdr part)))))))))
+
+(defun %entmade-whole-object (data whole)
+  "The object or entity DATA, of the type that has the groups WHOLE, as the product writes it, or NIL."
+  (if (or (%bricscad-p) (null (%current-product)))
+      (if (%object-data-p data)
+          (let ((from (member-if-not (lambda (code) (member code '(0 5 102 330 360))) data :key #'car)))
+            (append (ldiff data from)
+                    (%whole-object-groups (remove-if #'xdata-cell-p from) whole)
+                    (remove-if-not #'xdata-cell-p from)))
+          (multiple-value-bind (head own xdata) (%split-common-groups data)
+            (append head (%whole-object-groups own whole) xdata)))
+      data))
+
+(defun %object-as-kept (data)
+  "The object DATA of an ENTMAKEX without what the products do not keep of it (probe-entmake-objects.lsp)."
+  (let ((type (%data-type-string data)))
+    (flet ((is (name) (equalp type name)))
+      (cond ((null (%current-product)) data)
+            ((is "MATERIAL") (substitute '(273 . 1) '(273 . 0) data :test #'equal))
+            ((is "TABLESTYLE") (remove 67 data :key #'car))
+            ((and (is "VISUALSTYLE") (eq (%current-product) :autocad)) (remove '(420 . 0) data :test #'equal))
+            (t data)))))
+
 (defparameter *types-autocad-never-makes*
   '("VIEWPORT" "ACDBPLACEHOLDER" "OBJECT_PTR")
   "Whatever their data; BricsCAD makes them.")
@@ -207,12 +338,20 @@ its kind; BricsCAD finds the kind, and the corners of an image without a boundar
     "SUNSTUDY")
   "The types neither product makes from data that have no group of their class.")
 
+(defparameter *types-autocad-makes-with-groups*
+  '("SUN" "CAMERA" "SECTIONOBJECT" "OLE2FRAME" "LAYOUT" "PLOTSETTINGS" "MATERIAL" "VISUALSTYLE" "MLEADERSTYLE"
+    "TABLESTYLE" "MLINESTYLE" "FIELD" "FIELDLIST" "SPATIAL_FILTER" "ACDBDICTIONARYWDFLT" "DATATABLE" "VBA_PROJECT")
+  "The types AutoCAD makes nothing of without any group of their class; BricsCAD does.")
+
 (defun %never-made-p (data)
   "Whether the product makes nothing of the DATA because of their type."
   (let ((type (%data-type-string data)))
     (flet ((is-in (types) (member type types :test #'equalp)))
       (cond ((is-in *types-autocad-never-makes*)
              (%report-entity-group type "any groups" "nil, nothing made" "accepted")
+             (eq (%current-product) :autocad))
+            ((and (is-in *types-autocad-makes-with-groups*) (null (nth-value 1 (%split-common-groups data))))
+             (%report-entity-group type "none of its groups" "nil, nothing made" "the groups are filled in")
              (eq (%current-product) :autocad))
             ((is-in *types-without-defaults*)
              (and (%current-product)
@@ -228,9 +367,14 @@ its kind; BricsCAD finds the kind, and the corners of an image without a boundar
             ((equalp type "SHAPE") (%entmade-shape host data))
             ((equalp type "VIEWPORT") (%entmade-viewport host data))
             ((parts *entity-groups*) (%entmade-by-parts data (parts *entity-groups*)))
+            ((and (equalp type "MLINESTYLE") (null (nth-value 1 (%split-object-groups data))))
+             (%entmade-whole-object data '("AcDbMlineStyle" (2 . "") (70 . 0) (3 . "") (62 . 256) (51 . #.(/ pi 2))
+                                           (52 . #.(/ pi 2)) (71 . 0))))
             ((parts *object-groups*)
              (let ((data (%entmade-particular-object data)))
                (and data (%entmade-object data (parts *object-groups*)))))
             ((equalp type "ACDBPLACEHOLDER") (remove 100 data :key #'car))
+            ((parts *bricscad-whole-objects*)
+             (%entmade-whole-object (%object-as-kept data) (parts *bricscad-whole-objects*)))
             (t (multiple-value-bind (made known) (%with-solid-groups data)
                  (if known made data)))))))

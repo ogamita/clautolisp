@@ -5914,10 +5914,26 @@ function, returns the message's arguments."
                             :operator operator
                             :occurrence (and (consp occurrence) occurrence))))
 
+(defun logical-form-subr-p (value)
+  "Whether VALUE is the function that APPLY calls for 'AND or 'OR. As a value -- (apply and l), or called
+through a variable -- it is refused by AutoCAD 2022 and BricsCAD V25 to V27, like that of any special form
+\(probe-special-forms-as-functions.lsp and -2.lsp)."
+  (and (typep value 'autolisp-subr)
+       (let ((name (autolisp-subr-name value)))
+         (case (length name)
+           (2 (string= name "OR"))
+           (3 (string= name "AND"))))))
+
+(defun signal-special-form-applied (name)
+  (signal-autolisp-runtime-error
+   :invalid-function-designator "~A is a special form; it cannot be applied as a function." name))
+
 (defun check-direct-call-value (value name &optional (context (current-evaluation-context)))
   "VALUE, the value of NAME, is about to be called directly -- (NAME ...).
 A lambda LIST (quoted, or from FUNCTION outside BricsCAD) is refused by
 AutoCAD, and by BricsCAD when quoted. Returns VALUE."
+  (when (and (logical-form-subr-p value) (not (equal name (autolisp-subr-name value))))
+    (signal-special-form-applied (autolisp-subr-name value)))
   (when (lambda-form-p value)
     (%function-value-warning "function-list-called" value (or name "the operator")
                              (lambda ()
@@ -6049,6 +6065,8 @@ decision as well (function-lambda-designator-recompiled-per-call)."
          (multiple-value-bind (binding boundp) (lookup-function designator context)
            (return-from eval-function-form
              (cond
+               ;; (apply (function and) l) works, (apply and l) does not
+               ((and boundp (logical-form-subr-p binding)) designator)
                (boundp binding)
                ((and *resolve-unbound-function-hook*
                      (funcall *resolve-unbound-function-hook* designator context)))

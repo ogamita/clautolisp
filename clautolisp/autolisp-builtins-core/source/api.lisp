@@ -1036,6 +1036,11 @@ argument list, under --strict. Both engines accept it; neither documents it."
   (clautolisp.autolisp-runtime:report-dialect-warning
    "vl-catch-all-apply-arity" '() :operator "VL-CATCH-ALL-APPLY"))
 
+(defun %function-text (designator)
+  (if (typep designator 'autolisp-symbol)
+      (autolisp-symbol-name designator)
+      (autolisp-string-value (builtin-vl-prin1-to-string designator))))
+
 (defun builtin-vl-catch-all-apply (function-designator
                                    &optional (arg-list nil arg-list-supplied-p))
   ;; The argument list is OPTIONAL because both engines were MEASURED and
@@ -1064,9 +1069,15 @@ argument list, under --strict. Both engines accept it; neither documents it."
            ;; (vl-catch-all-apply 'undefined-function nil)
            ;; (errno-eol-probe.lsp G6, 2026-12-14); it used to escape, the
            ;; designator being resolved before the handler was in place.
-           (handler-case (resolve-autolisp-function-designator
-                   (check-function-argument-value function-designator "VL-CATCH-ALL-APPLY"))
-             (autolisp-runtime-error (condition) condition)))
+           (handler-case (%called-function function-designator "VL-CATCH-ALL-APPLY")
+             (autolisp-runtime-error (condition)
+               ;; AutoCAD 2022 finds the function before it sets the guard: "fonction incorrecte: VLAX-SLEEP" and
+               ;; "fonction d'ordre incorrecte: COMMAND" ended alfe's session (autocad-runtime-vlax-sleep-and-rest)
+               (%divergence "catch-all-function" "VL-CATCH-ALL-APPLY"
+                            (format nil "~A, which it cannot call" (%function-text function-designator))
+                            "the error is not caught" "the error is caught")
+               (when (%autocad-product-p) (error condition))
+               condition)))
          ;; Record this catch on the per-thread catch stack so the
          ;; debugger's snapshot can show it (spec §10.2). The binding pops
          ;; automatically when the apply returns or unwinds. ARG-LIST is
@@ -1301,8 +1312,10 @@ when no debug session is active (the hook declines)."
   (declare (ignore value))
   (%vl-exit-outside-vlx))
 
-;;; APPLY and MAPCAR of 'IF, 'PROGN and 'REPEAT: AutoCAD 2022 calls them on the values, BricsCAD signals
-;;; (probes/sunset/probe-special-forms-as-functions.lsp, 2026-12-24).
+;;; APPLY and MAPCAR of 'IF, 'PROGN and the like: AutoCAD 2022 calls them on the values, BricsCAD signals.
+;;; 'AND and 'OR are called by both there, but not by VL-CATCH-ALL-APPLY, which refuses 'COMMAND too, nor by
+;;; AutoCAD's other VL- functions
+;;; (probes/sunset/probe-special-forms-as-functions.lsp and -2.lsp).
 
 (defun %applied-if (test then &optional else)
   (if test then else))
@@ -1313,17 +1326,47 @@ when no debug session is active (the hook declines)."
 (defun %applied-repeat (count &rest values)
   (if (and (integerp count) (plusp count)) (first (last values)) nil))
 
+(defun %applied-while (test &rest values)
+  ;; AutoCAD would go on for ever
+  (declare (ignore values))
+  (and test (signal-special-form-applied "WHILE")))
+
+(defun %applied-quote (value)
+  (list (intern-autolisp-symbol "QUOTE") value))
+
+(defun %applied-cond (&rest clauses)
+  (and clauses (signal-special-form-applied "COND")))
+
+(defun %called-function (designator operator)
+  "The function that the operator OPERATOR calls for its argument DESIGNATOR, or an error."
+  (let* ((name (and (typep designator 'autolisp-symbol) (autolisp-symbol-name designator)))
+         (logical (member name '("AND" "OR") :test #'equal))
+         (catching (string= operator "VL-CATCH-ALL-APPLY")))
+    (flet ((diverge (autocad bricscad)
+             (%divergence "special-form-function" operator (format nil "the special form ~A" name) autocad bricscad)))
+      (cond
+        ((and catching (or logical (equal name "COMMAND"))) (signal-special-form-applied name))
+        ((and logical (not (member operator '("APPLY" "MAPCAR") :test #'string=)))
+         (diverge "an error" "it is called")
+         (when (%autocad-product-p) (signal-special-form-applied name)))))
+    (let ((function (resolve-autolisp-function-designator (check-function-argument-value designator operator))))
+      (when (and (not logical) (logical-form-subr-p function))
+        (signal-special-form-applied (autolisp-subr-name function)))
+      function)))
+
 (defun %applied-function (designator operator)
   "The function that OPERATOR, APPLY or MAPCAR, calls for DESIGNATOR."
   (let* ((name (and (typep designator 'autolisp-symbol) (autolisp-symbol-name designator)))
-         (function (cond ((equal name "IF") #'%applied-if) ((equal name "PROGN") #'%applied-progn)
-                         ((equal name "REPEAT") #'%applied-repeat))))
+         (function (cdr (assoc name '(("IF" . %applied-if) ("PROGN" . %applied-progn) ("REPEAT" . %applied-repeat)
+                                      ("WHILE" . %applied-while) ("QUOTE" . %applied-quote)
+                                      ("COND" . %applied-cond))
+                               :test #'equal))))
     (when function
       (%divergence "special-form-function" operator (format nil "the special form ~A" name)
                    "it is called" "an error"))
     (if (and function (not (%bricscad-product-p)))
         (make-core-builtin-subr name function)
-        (resolve-autolisp-function-designator (check-function-argument-value designator operator)))))
+        (%called-function designator operator))))
 
 (defun builtin-mapcar (function-designator first-list &rest more-lists)
   (let* ((function (%applied-function function-designator "MAPCAR"))
@@ -1472,8 +1515,7 @@ when no debug session is active (the hook declines)."
            nil)))))
 
 (defun builtin-vl-every (function-designator first-list &rest more-lists)
-  (let* ((function (resolve-autolisp-function-designator
-                   (check-function-argument-value function-designator "VL-EVERY")))
+  (let* ((function (%called-function function-designator "VL-EVERY"))
          (lists (mapcar (lambda (object)
                           (require-proper-list object "VL-EVERY"))
                         (cons first-list more-lists))))
@@ -1487,8 +1529,7 @@ when no debug session is active (the hook declines)."
           finally (return (autolisp-true)))))
 
 (defun builtin-vl-some (function-designator first-list &rest more-lists)
-  (let* ((function (resolve-autolisp-function-designator
-                   (check-function-argument-value function-designator "VL-SOME")))
+  (let* ((function (%called-function function-designator "VL-SOME"))
          (lists (mapcar (lambda (object)
                           (require-proper-list object "VL-SOME"))
                         (cons first-list more-lists))))
@@ -1502,8 +1543,7 @@ when no debug session is active (the hook declines)."
           finally (return nil))))
 
 (defun builtin-vl-member-if (function-designator object)
-  (let ((function (resolve-autolisp-function-designator
-                   (check-function-argument-value function-designator "VL-MEMBER-IF"))))
+  (let ((function (%called-function function-designator "VL-MEMBER-IF")))
     (require-proper-list object "VL-MEMBER-IF")
     (do ((tail object (cdr tail)))
         ((null tail) nil)
@@ -1511,8 +1551,7 @@ when no debug session is active (the hook declines)."
         (return tail)))))
 
 (defun builtin-vl-member-if-not (function-designator object)
-  (let ((function (resolve-autolisp-function-designator
-                   (check-function-argument-value function-designator "VL-MEMBER-IF-NOT"))))
+  (let ((function (%called-function function-designator "VL-MEMBER-IF-NOT")))
     (require-proper-list object "VL-MEMBER-IF-NOT")
     (do ((tail object (cdr tail)))
         ((null tail) nil)
@@ -1520,16 +1559,14 @@ when no debug session is active (the hook declines)."
         (return tail)))))
 
 (defun builtin-vl-remove-if (function-designator object)
-  (let ((function (resolve-autolisp-function-designator
-                   (check-function-argument-value function-designator "VL-REMOVE-IF"))))
+  (let ((function (%called-function function-designator "VL-REMOVE-IF")))
     (require-proper-list object "VL-REMOVE-IF")
     (loop for element in object
           unless (autolisp-true-p (call-autolisp-function function element))
             collect element)))
 
 (defun builtin-vl-remove-if-not (function-designator object)
-  (let ((function (resolve-autolisp-function-designator
-                   (check-function-argument-value function-designator "VL-REMOVE-IF-NOT"))))
+  (let ((function (%called-function function-designator "VL-REMOVE-IF-NOT")))
     (require-proper-list object "VL-REMOVE-IF-NOT")
     (loop for element in object
           when (autolisp-true-p (call-autolisp-function function element))
@@ -5966,8 +6003,7 @@ sr-probe.lsp section A, 2026-12-14)."
   ;; (vl-sort LIST PREDICATE) — sort LIST stably under PREDICATE
   ;; (a < b iff (PREDICATE a b)). Returns a fresh list.
   (require-proper-list list "VL-SORT")
-  (let ((function (resolve-autolisp-function-designator
-                   (check-function-argument-value comparator "VL-SORT"))))
+  (let ((function (%called-function comparator "VL-SORT")))
     (sort (copy-list list)
           (lambda (a b)
             (autolisp-true-p (call-autolisp-function function a b))))))
@@ -5976,8 +6012,7 @@ sr-probe.lsp section A, 2026-12-14)."
   ;; (vl-sort-i LIST PREDICATE) — return the list of original indices
   ;; sorted under PREDICATE.
   (require-proper-list list "VL-SORT-I")
-  (let* ((function (resolve-autolisp-function-designator
-                   (check-function-argument-value comparator "VL-SORT-I")))
+  (let* ((function (%called-function comparator "VL-SORT-I"))
          (indexed (loop for x in list for i from 0 collect (cons i x))))
     (mapcar #'car
             (sort indexed
@@ -7224,6 +7259,12 @@ most recent first."
 (defun %bricscad-product-p ()
   "True when the current dialect's product is BricsCAD."
   (eq :bricscad (ignore-errors
+                 (clautolisp.autolisp-reader:autolisp-dialect-product
+                  (clautolisp.autolisp-runtime:current-evaluation-dialect)))))
+
+(defun %autocad-product-p ()
+  "True when the current dialect's product is AutoCAD."
+  (eq :autocad (ignore-errors
                  (clautolisp.autolisp-reader:autolisp-dialect-product
                   (clautolisp.autolisp-runtime:current-evaluation-dialect)))))
 

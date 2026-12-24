@@ -15,4 +15,6 @@ Left:
 
 - the HATCH of BricsCAD has extended data of its own: ACAD and HATCHBACKGROUNDCOLOR; AutoCAD's has GradientColor.
 - -BOUNDARY from a point of the view makes nothing here when the view does not show the boundary.
-- FILLET of lines whose properties differ is not measured.
+- FILLET and CHAMFER of lines whose properties differ: measured on BricsCAD V26 (=probe-bare-objects.lsp=); since 2.6.137
+  what they make is on the current layer when the two are on different ones, as AutoCAD's documentation has it too. The
+  other properties were right. Not measured on AutoCAD.

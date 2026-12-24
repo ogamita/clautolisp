@@ -75,9 +75,14 @@
   (if *AUTOLISP_QUIT_ON_FINISH*
     (progn
       (vl-catch-all-apply 'setvar (list "FILEDIA" 0))
-      (if (= 0 (getvar "DBMOD"))
-        (vl-catch-all-apply 'command (list "_.QUIT"))
-        (vl-catch-all-apply 'command (list "_.QUIT" "_N")))))
+      ;; A lambda: (vl-catch-all-apply 'command ...) is an error on BricsCAD,
+      ;; and one that is not even caught on AutoCAD.
+      (vl-catch-all-apply
+        '(lambda ()
+           (if (= 0 (getvar "DBMOD"))
+             (command "_.QUIT")
+             (command "_.QUIT" "_N")))
+        nil)))
   1)
 
 (defun autolisp-write-line (alfe--path alfe--text / alfe--f)

@@ -374,7 +374,7 @@ loaded and its I/O bridged, immediately before the server loop is entered.
     (if *AUTOLISP-QUIT-ON-FINISH*
       (progn
         (vl-catch-all-apply 'setvar (list "FILEDIA" 0))
-        (vl-catch-all-apply 'command (list "_QUIT" "_N"))))
+        (vl-catch-all-apply '(lambda () (command "_QUIT" "_N")) nil)))
     1)
 
   ;; --- User helpers (autolisp:2638-2747) ---

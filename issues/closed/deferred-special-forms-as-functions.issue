@@ -1,0 +1,33 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: What AutoCAD does of special forms given to APPLY, MAPCAR and VL-CATCH-ALL-APPLY
+#+STATUS: DONE
+#+PRIORITY: P3
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Since 2.6.104 =(mapcar 'set ...)=, =(apply 'and ...)= and =(apply 'or ...)= work. AutoCAD 2022, BricsCAD V25 and
+V27 were measured on 2026-12-24 (=probes/sunset/probe-special-forms-as-functions.lsp=, and the end of
+=probe-group-commands-3.lsp=): the three BricsCADs agree. Since 2.6.109 APPLY and MAPCAR of 'IF, 'PROGN and 'REPEAT
+work with the AutoCAD dialects, as there; BricsCAD signals.
+
+* Done (2.6.137)
+
+BricsCAD V26 was asked once more on 2026-12-25 (=probes/sunset/probe-special-forms-as-functions-2.lsp=).
+
+- APPLY and MAPCAR of 'WHILE, 'QUOTE and 'COND answer with the AutoCAD dialects, as there; =(apply 'while '(1 ...))= is
+  an error here, where AutoCAD would not end.
+- =(vl-catch-all-apply 'and ...)=, ='or= and ='command= are errors on every product, and here. BricsCAD catches the
+  error; on AutoCAD 2022 it goes through, as it does for a function that is not there
+  ([[file:autocad-runtime-vlax-sleep-and-rest.issue][autocad-runtime-vlax-sleep-and-rest]]): warning [catch-all-function].
+- =(vl-every 'or ...)=, VL-SOME, VL-REMOVE-IF and the like with 'AND or 'OR are errors on AutoCAD only: BricsCAD calls
+  them. (This issue said they were errors everywhere: V25, V26 and V27 all answer.)
+- alfe itself quit the CAD after a failed start, and slept in its DELAY mode, with =(vl-catch-all-apply 'command ...)=,
+  which did nothing on BricsCAD and ended the session on AutoCAD: it gives a lambda now.
+- =(apply or '(nil 1))=, =((eval 'and) 1 nil)=, and AND or OR called through a variable are errors everywhere.
+  =(apply (function and) '(1 2))= works.
+
+Every divergence gives the warning [special-form-function].
+
+Not done, seen only: =(mapcar 'command list)= is nil on BricsCAD V26, a list of nils here; AutoCAD's
+=(mapcar 'quote '(a (b c)))= gives =((quote (B C)) (quote (B C)))=, one list changed twice, where ours is right.
