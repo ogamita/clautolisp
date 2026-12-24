@@ -162,10 +162,39 @@ draws as its bounding-box placeholder:
   and a three-line MTEXT stacks correctly. RELEASE_NOTES + the cadgui spec
   display-list section updated.
 
-Still open on this issue: per-span inline formatting (render the font / height /
-colour changes the stripper currently drops, and stacked fractions), SHX stroke-font
-fidelity (parse the glyph strokes -> polylines), dashed-pattern dash phase (the
-SPEC-UNCERTAIN above), and the larger pattern catalogue (only ANSI31 / ANSI37 are
-defined in =*hatch-patterns-*=; adding more patterns is a data task). Also observed
-in passing: command-created entities (hatch, mtext, rectang) render BYLAYER rather
-than CECOLOR -- group 62 is not stored; filed as its own follow-on.
+* Progress -- MTEXT per-span inline formatting (clautolisp 2.5.259, 2026-12-24)
+
+The MTEXT inline codes the 2.5.257 stripper dropped are now rendered per run.
+
+- cador (=scene-view.lisp=): =%scene-mtext-spans= parses the content into display
+  lines, each a list of spans =(TEXT HFAC WFAC OBL ACI FLAGS KIND NUM DEN BAR)=:
+  height (=\H=, absolute or =x=-relative to the entity height), width factor (=\W=),
+  oblique (=\Q=), colour (=\C=, -1 = inherit), bold / italic (from =\f ...|b1|i1=),
+  under / over / strike (=\L \O \K= and their off twins), ={}= groups that save and
+  restore the full state, and stacked fractions (=\S num (^|/|#) den ;= -> a KIND
+  ="stack"= span with NUM / DEN and BAR 0/1/2). Tracking (=\T=), alignment (=\A=),
+  paragraph props (=\p=), =\c= true colour and the font family of =\f= are parsed and
+  dropped. The =(:MTEXT …)= primitive's trailing field is now the span-lines;
+  =%scene-mtext-lines= still gives the plain-text flatten used for the pick / extents
+  box. Base height passed in so =\H= absolute resolves to a factor.
+- shell (=cadgui-shell.cpp=): the MTEXT parser reads the nested span lists into a
+  =std::vector<std::vector<MSpan>>=; =draw_mtext_prim= tokenises each paragraph into
+  word / space / stack tokens, word-wraps across spans to the reference width using
+  per-span font metrics, and paints each run with its own QFont (pixel size = base x
+  HFAC, bold / italic), colour (ACI -> rgb or inherit), width scale, oblique shear and
+  under / over / strike lines; a stack span draws NUM over DEN at 0.6x with a
+  horizontal or diagonal bar.
+- Tests: the two former MTEXT tests became span-aware
+  (=scene-mtext-renders-as-an-mtext-primitive=,
+  =scene-mtext-plain-lines-strip-inline-formatting-codes=) plus five new ones (colour,
+  height factor, stacked fraction, {} restore, bold flag). cador suite 116376 pass,
+  0 fail; the 15 headless cadgui self-tests stay green. Verified live under Window
+  Maker / Xvfb: an MTEXT with per-run colour, a 2x run, bold, under / over / strike and
+  three stacked fractions all paint correctly. RELEASE_NOTES + the cadgui spec
+  display-list section updated.
+
+Still open on this issue: SHX stroke-font fidelity (parse the glyph strokes ->
+polylines), dashed-pattern dash phase (the SPEC-UNCERTAIN above), and the larger
+pattern catalogue (only ANSI31 / ANSI37 are defined in =*hatch-patterns-*=; adding
+more patterns is a data task). (The CECOLOR observation below was fixed separately in
+2.5.258, issues/closed/cecolor-not-applied-to-new-entities.issue.)

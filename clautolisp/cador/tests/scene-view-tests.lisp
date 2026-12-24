@@ -391,21 +391,73 @@
         (is (eq :mtext type))
         (is (eq t closed))
         (is (consp box))
+        ;; lines is now a list of span-lines; each span-line a list of spans.
         (is (= 2 (length lines)))
-        (is (string= "First line" (first lines)))
-        (is (string= "second line" (second lines)))
+        (is (string= "First line" (first (first (first lines)))))
+        (is (string= "second line" (first (first (second lines)))))
         (is (= 1 attach))
         (is (plusp height))
         (is (= 0.0d0 rot))))))
 
-(test scene-mtext-strips-inline-formatting-codes
-  (let ((mock (make-cador)))
-    (host-entmake mock (list (cons 0 "MTEXT") (cons 100 "AcDbEntity") (cons 100 "AcDbMText")
-                             (cons 8 "0") (cons 10 '(0.0d0 0.0d0)) (cons 40 2.0d0) (cons 71 1)
-                             (cons 1 "Red {\\C1;word} and \\H1.5;tall\\Pline two")))
-    (let ((mtexts (remove-if-not (lambda (p) (eq :mtext (first p))) (%scene-list mock))))
-      (is (= 1 (length mtexts)))
-      (let ((lines (car (last (first mtexts)))))
-        (is (= 2 (length lines)))
-        (is (string= "Red word and tall" (first lines)))
-        (is (string= "line two" (second lines)))))))
+(test scene-mtext-plain-lines-strip-inline-formatting-codes
+  ;; The plain-text flatten (used for the pick / extents box) still drops the codes.
+  (let ((lines (clautolisp.cador::%scene-mtext-lines
+                "Red {\\C1;word} and \\H1.5;tall\\Pline two")))
+    (is (= 2 (length lines)))
+    (is (string= "Red word and tall" (first lines)))
+    (is (string= "line two" (second lines)))))
+
+(defun %mtext-first-mtext-lines (mock content &rest extra-groups)
+  "Scene the MTEXT with CONTENT and return its span-lines."
+  (host-entmake mock
+                (list* (cons 0 "MTEXT") (cons 100 "AcDbEntity") (cons 100 "AcDbMText")
+                       (cons 8 "0") (cons 10 '(0.0d0 0.0d0)) (cons 40 2.0d0) (cons 71 1)
+                       (cons 1 content) extra-groups))
+  (let ((mtexts (remove-if-not (lambda (p) (eq :mtext (first p))) (%scene-list mock))))
+    (car (last (first mtexts)))))
+
+(test scene-mtext-colour-code-sets-the-span-aci
+  (let* ((lines (%mtext-first-mtext-lines (make-cador) "plain \\C1;red tail"))
+         (spans (first lines)))
+    (is (= 1 (length lines)))
+    ;; "plain " inherits (-1), "red tail" is ACI 1.
+    (is (string= "plain " (first (first spans))))
+    (is (= -1 (fifth (first spans))))
+    (is (string= "red tail" (first (second spans))))
+    (is (= 1 (fifth (second spans))))))
+
+(test scene-mtext-height-code-sets-the-span-height-factor
+  ;; entity height 2.0; \H3; -> absolute 3.0 -> factor 1.5; \H2x; -> relative 2x.
+  (let* ((lines (%mtext-first-mtext-lines (make-cador) "a\\H3;b\\H2x;c"))
+         (spans (first lines)))
+    (is (string= "a" (first (first spans))))
+    (is (= 1.0d0 (second (first spans))))
+    (is (string= "b" (first (second spans))))
+    (is (= 1.5d0 (second (second spans))))
+    (is (string= "c" (first (third spans))))
+    (is (= 3.0d0 (second (third spans))))))
+
+(test scene-mtext-stacked-fraction-is-a-stack-span
+  (let* ((lines (%mtext-first-mtext-lines (make-cador) "x \\S1/2; y"))
+         (spans (first lines))
+         (stack (find "stack" spans :key #'seventh :test #'string=)))
+    (is (not (null stack)))
+    (is (string= "1" (eighth stack)))
+    (is (string= "2" (ninth stack)))
+    (is (= 1 (tenth stack)))))      ; bar = 1 (/ fraction)
+
+(test scene-mtext-group-braces-restore-formatting
+  (let* ((lines (%mtext-first-mtext-lines (make-cador) "a{\\C1;b}c"))
+         (spans (first lines)))
+    (is (string= "a" (first (first spans))))
+    (is (= -1 (fifth (first spans))))
+    (is (string= "b" (first (second spans))))
+    (is (= 1 (fifth (second spans))))
+    (is (string= "c" (first (third spans))))
+    (is (= -1 (fifth (third spans))))))
+
+(test scene-mtext-bold-flag-from-font-code
+  (let* ((lines (%mtext-first-mtext-lines (make-cador) "n\\fArial|b1|i0;B"))
+         (spans (first lines)))
+    (is (= 0 (sixth (first spans))))      ; "n" no flags
+    (is (= 8 (logand 8 (sixth (second spans)))))))   ; "B" bold bit set

@@ -153,6 +153,16 @@ private:
 };
 
 // ---- the cador display-list model, marshalled to C++ ----------------------
+// text-hatch-rendering: one formatted run of an MTEXT line (see %scene-mtext-spans).
+struct MSpan {
+    std::string text;                  // run text (UTF-8); "" for a stacked fraction
+    double hfac = 1, wfac = 1, obl = 0;// height factor (x entity height), width factor, oblique deg
+    int aci = -1;                      // colour index, or -1 => inherit the entity colour
+    int flags = 0;                     // 1 underline 2 overline 4 strike 8 bold 16 italic
+    std::string kind = "run";          // "run" | "stack"
+    std::string num, den;              // stacked-fraction numerator / denominator
+    int bar = 0;                       // stack separator: 0 none (^) 1 bar (/) 2 diagonal (#)
+};
 struct Prim {
     std::string kind = "POLYLINE";     // POLYLINE (default) or TEXT
     std::string handle, layer;
@@ -176,7 +186,7 @@ struct Prim {
     double trefw = 0;                   // MTEXT reference width (world; 0 = unset)
     double tspacing = 1;               // MTEXT line-spacing factor (DXF 44)
     int tattach = 1;                   // MTEXT attachment point (DXF 71, 1-9)
-    std::vector<std::string> tlines;   // MTEXT paragraph lines
+    std::vector<std::vector<MSpan>> tspans;  // MTEXT paragraph lines, each a run of spans
     // text-hatch-rendering: SOLID hatch boundary loops (kind == "FILL"), each a flat
     // (x0 y0 x1 y1 ...) chain; the shell fills them even-odd so inner loops are islands.
     std::vector<std::vector<double>> loops;
@@ -233,8 +243,25 @@ static std::vector<Prim> pull_prims(const char *form) {
             out.trefw   = ecl_to_double(ecl_car(rest)); rest = ecl_cdr(rest);
             out.tattach = (int) ecl_to_fixnum(ecl_car(rest)); rest = ecl_cdr(rest);
             out.tspacing= ecl_to_double(ecl_car(rest)); rest = ecl_cdr(rest);
-            for (cl_object L = ecl_car(rest); L != ECL_NIL; L = ecl_cdr(L))
-                out.tlines.push_back(lisp_string(ecl_car(L)));
+            for (cl_object L = ecl_car(rest); L != ECL_NIL; L = ecl_cdr(L)) {
+                std::vector<MSpan> line;
+                for (cl_object S = ecl_car(L); S != ECL_NIL; S = ecl_cdr(S)) {
+                    cl_object sp = ecl_car(S);
+                    MSpan ms;
+                    ms.text  = lisp_string(ecl_car(sp)); sp = ecl_cdr(sp);
+                    ms.hfac  = ecl_to_double(ecl_car(sp)); sp = ecl_cdr(sp);
+                    ms.wfac  = ecl_to_double(ecl_car(sp)); sp = ecl_cdr(sp);
+                    ms.obl   = ecl_to_double(ecl_car(sp)); sp = ecl_cdr(sp);
+                    ms.aci   = (int) ecl_to_fixnum(ecl_car(sp)); sp = ecl_cdr(sp);
+                    ms.flags = (int) ecl_to_fixnum(ecl_car(sp)); sp = ecl_cdr(sp);
+                    ms.kind  = lisp_string(ecl_car(sp)); sp = ecl_cdr(sp);
+                    ms.num   = lisp_string(ecl_car(sp)); sp = ecl_cdr(sp);
+                    ms.den   = lisp_string(ecl_car(sp)); sp = ecl_cdr(sp);
+                    ms.bar   = (int) ecl_to_fixnum(ecl_car(sp));
+                    line.push_back(ms);
+                }
+                out.tspans.push_back(line);
+            }
             rest = ecl_cdr(rest);
         }
         if (out.kind == "FILL" && rest != ECL_NIL) {    // SOLID hatch boundary loops
@@ -669,32 +696,97 @@ static void draw_fill_prim(QPainter &g, const Prim &pr, const View &view) {
 // left/centre/right). The font pixel size matches the glyph cap height to the CAD
 // height, as draw_text_prim does. Per-span inline formatting and SHX stroke fonts
 // are the follow-ons (deferred-cadgui-text-hatch-rendering).
+// text-hatch-rendering: paint an MTEXT paragraph as formatted glyph runs. Each
+// paragraph line is a run of spans (cador %scene-mtext-spans) carrying per-run
+// height / width / oblique / colour / bold / italic / under-over-strike and stacked
+// fractions; the shell lays them out left to right, word-wraps to the reference
+// width, stacks the lines at CAD single spacing and anchors the block by the
+// attachment point, under the entity rotation.
 static void draw_mtext_prim(QPainter &g, const Prim &pr, const View &view) {
-    if (pr.tlines.empty() || pr.theight <= 0.0) return;
-    double px = pr.theight * view.scale;              // CAD height in device pixels
+    if (pr.tspans.empty() || pr.theight <= 0.0) return;
+    const double PI = 3.14159265358979323846;
+    const double px = pr.theight * view.scale;        // entity char height, device px
     if (px < 3.0) return;                             // too small to read at this zoom
-    QColor col = (pr.r >= 0) ? QColor(pr.r, pr.g, pr.b) : aci_to_rgb(pr.aci);
-    QFont f = g.font();
-    f.setPixelSize(std::max(3, (int) std::lround(px)));
-    {   QFontMetricsF m0(f); double cap = m0.capHeight();
-        if (cap > 0.5) f.setPixelSize(std::max(3, (int) std::lround(px * px / cap))); }
-    QFontMetricsF fm(f);
-    double refwPx = pr.trefw * view.scale;
-    QStringList disp;                                 // display lines after word-wrap
-    for (const auto &ln : pr.tlines) {
-        QString line = QString::fromUtf8(ln.c_str());
-        if (refwPx <= 1.0 || line.isEmpty()) { disp << line; continue; }
-        const QStringList words = line.split(' ');
-        QString acc;
-        for (const QString &w : words) {
-            QString trial = acc.isEmpty() ? w : acc + ' ' + w;
-            if (!acc.isEmpty() && fm.horizontalAdvance(trial) > refwPx) { disp << acc; acc = w; }
-            else acc = trial;
+    const QColor entCol = (pr.r >= 0) ? QColor(pr.r, pr.g, pr.b) : aci_to_rgb(pr.aci);
+
+    // Base pixel size whose CAP HEIGHT equals the entity height in device px (hfac 1).
+    double basePx = px;
+    {   QFont probe = g.font(); probe.setPixelSize(std::max(3, (int) std::lround(px)));
+        QFontMetricsF m0(probe); double cap = m0.capHeight();
+        if (cap > 0.5) basePx = px * px / cap; }
+
+    auto spanPixels = [&](const MSpan &s, double factor) -> int {
+        return std::max(3, (int) std::lround(basePx * (s.hfac > 0 ? s.hfac : 1.0) * factor)); };
+    auto spanFont = [&](const MSpan &s, double factor) -> QFont {
+        QFont f = g.font(); f.setPixelSize(spanPixels(s, factor));
+        f.setBold(s.flags & 8); f.setItalic(s.flags & 16); return f; };
+    auto spanColor = [&](const MSpan &s) -> QColor {
+        return (s.aci >= 0) ? aci_to_rgb(s.aci) : entCol; };
+
+    struct Tok { QString text; const MSpan *sp; int type; };   // 0 word, 1 space, 2 stack
+    auto tokAdvance = [&](const Tok &t) -> double {
+        const double wf = (t.sp->wfac > 0 ? t.sp->wfac : 1.0);
+        if (t.type == 2) {
+            QFont f = spanFont(*t.sp, 0.6); QFontMetricsF m(f);
+            double a = std::max(m.horizontalAdvance(QString::fromUtf8(t.sp->num.c_str())),
+                                m.horizontalAdvance(QString::fromUtf8(t.sp->den.c_str())));
+            return (a + m.horizontalAdvance(' ') * 0.4) * wf;
         }
-        disp << acc;
+        QFont f = spanFont(*t.sp, 1.0); QFontMetricsF m(f);
+        return m.horizontalAdvance(t.text) * wf;
+    };
+
+    const double refwPx = pr.trefw * view.scale;
+    std::vector<std::vector<Tok>> disp;               // display lines after word-wrap
+    for (const auto &para : pr.tspans) {
+        std::vector<Tok> toks;
+        for (const auto &s : para) {
+            if (s.kind == "stack") { toks.push_back({QString(), &s, 2}); continue; }
+            QString t = QString::fromUtf8(s.text.c_str());
+            int i = 0, n = t.size();
+            while (i < n) {
+                if (t[i] == ' ') { int j = i; while (j < n && t[j] == ' ') ++j;
+                    toks.push_back({QString(j - i, ' '), &s, 1}); i = j; }
+                else { int j = i; while (j < n && t[j] != ' ') ++j;
+                    toks.push_back({t.mid(i, j - i), &s, 0}); i = j; }
+            }
+        }
+        if (refwPx <= 1.0) { disp.push_back(toks); continue; }
+        std::vector<Tok> cur; double w = 0;
+        for (const auto &tk : toks) {
+            double a = tokAdvance(tk);
+            if (tk.type == 1) { if (!cur.empty()) { cur.push_back(tk); w += a; } continue; }
+            if (!cur.empty() && w + a > refwPx) {
+                while (!cur.empty() && cur.back().type == 1) { w -= tokAdvance(cur.back()); cur.pop_back(); }
+                disp.push_back(cur); cur.clear(); w = 0;
+            }
+            cur.push_back(tk); w += a;
+        }
+        while (!cur.empty() && cur.back().type == 1) cur.pop_back();
+        disp.push_back(cur);
     }
-    const int nlines = disp.size();
+
+    auto drawStack = [&](const MSpan &s, double x, double baseline) {
+        QFont f = spanFont(s, 0.6); QFontMetricsF m(f);
+        QString num = QString::fromUtf8(s.num.c_str()), den = QString::fromUtf8(s.den.c_str());
+        double aNum = m.horizontalAdvance(num), aDen = m.horizontalAdvance(den);
+        double wmax = std::max(aNum, aDen), gap = m.height() * 0.15, wf = (s.wfac > 0 ? s.wfac : 1.0);
+        QColor c = spanColor(s);
+        g.save(); g.translate(x, baseline); if (wf != 1.0) g.scale(wf, 1.0);
+        g.setFont(f); g.setPen(c);
+        g.drawText(QPointF((wmax - aNum) / 2.0, -gap - m.descent()), num);      // numerator above
+        g.drawText(QPointF((wmax - aDen) / 2.0, m.ascent() + gap), den);        // denominator below
+        if (s.bar != 0) {
+            QPen bp(c); bp.setWidthF(std::max(1.0, f.pixelSize() / 14.0)); g.setPen(bp);
+            if (s.bar == 2) g.drawLine(QPointF(0, m.ascent() * 0.6), QPointF(wmax, -m.ascent() * 0.6));
+            else            g.drawLine(QPointF(0, 0), QPointF(wmax, 0));
+        }
+        g.restore();
+    };
+
+    QFontMetricsF baseFm(([&]{ QFont f = g.font(); f.setPixelSize(std::max(3, (int) std::lround(basePx))); return f; })());
     const double step = px * (5.0 / 3.0) * (pr.tspacing > 0 ? pr.tspacing : 1.0);
+    const int nlines = (int) disp.size();
     const double Hpx = nlines * step;
     const int hcol = (pr.tattach - 1) % 3;           // 0 left, 1 centre, 2 right
     const int vrow = (pr.tattach - 1) / 3;           // 0 top, 1 middle, 2 bottom
@@ -702,14 +794,32 @@ static void draw_mtext_prim(QPainter &g, const Prim &pr, const View &view) {
     g.save();
     g.translate(view.toDev(pr.tx, pr.ty));
     g.rotate(-pr.trot);                              // world CCW -> device (Y-down)
-    g.setPen(col);
-    g.setFont(f);
     for (int k = 0; k < nlines; ++k) {
-        const QString &s = disp[k];
-        double adv = fm.horizontalAdvance(s);
-        double x = (hcol == 1) ? -adv / 2.0 : (hcol == 2) ? -adv : 0.0;
-        double baseline = ytop + k * step + fm.ascent();
-        g.drawText(QPointF(x, baseline), s);
+        const auto &line = disp[k];
+        double lineAdv = 0; for (const auto &t : line) lineAdv += tokAdvance(t);
+        double x = (hcol == 1) ? -lineAdv / 2.0 : (hcol == 2) ? -lineAdv : 0.0;
+        double baseline = ytop + k * step + baseFm.ascent();
+        for (const auto &t : line) {
+            double adv = tokAdvance(t);
+            if (t.type == 1) { x += adv; continue; }
+            if (t.type == 2) { drawStack(*t.sp, x, baseline); x += adv; continue; }
+            QFont f = spanFont(*t.sp, 1.0); QColor c = spanColor(*t.sp);
+            double wf = (t.sp->wfac > 0 ? t.sp->wfac : 1.0);
+            QFontMetricsF m(f);
+            double w = m.horizontalAdvance(t.text);
+            g.save(); g.translate(x, baseline); if (wf != 1.0) g.scale(wf, 1.0);
+            if (t.sp->obl != 0.0) g.shear(-std::tan(t.sp->obl * PI / 180.0), 0.0);
+            g.setFont(f); g.setPen(c);
+            g.drawText(QPointF(0, 0), t.text);
+            if (t.sp->flags & 7) {                   // under / over / strike
+                QPen lp(c); lp.setWidthF(std::max(1.0, f.pixelSize() / 14.0)); g.setPen(lp);
+                if (t.sp->flags & 1) g.drawLine(QPointF(0, m.descent() * 0.6), QPointF(w, m.descent() * 0.6));
+                if (t.sp->flags & 2) g.drawLine(QPointF(0, -m.ascent()), QPointF(w, -m.ascent()));
+                if (t.sp->flags & 4) g.drawLine(QPointF(0, -m.xHeight() * 0.5), QPointF(w, -m.xHeight() * 0.5));
+            }
+            g.restore();
+            x += adv;
+        }
     }
     g.restore();
 }

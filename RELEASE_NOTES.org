@@ -306,6 +306,15 @@ refactors with no user-visible effect do not require an entry.
   the cadgui canvas paints lines, circles, hatches and text in the current colour
   rather than white. (entmake is unchanged: an entity created with no colour is still
   BYLAYER.)
+- *cadgui MTEXT honours per-span inline formatting* (2.5.259). An MTEXT run now paints
+  the formatting the inline codes set instead of dropping it: per-span colour (=\C=),
+  height (=\H=, absolute or =x= relative), width factor (=\W=), oblique (=\Q=), bold /
+  italic (=\f...|b1|i1=), underline / overline / strikethrough (=\L \O \K=), grouping
+  braces ={}= that restore the prior state, and stacked fractions (=\S num/den= with a
+  bar, =num#den= diagonal, =num^den= tolerance). cador parses the content into a
+  per-run span model and the shell lays the runs out with per-run font, colour and
+  transform, word-wrapping across spans. Part of Phase 3 (2D parity) of the cadgui
+  release-3.0 epic (deferred-cadgui-text-hatch-rendering).
 - *cadgui canvas renders MTEXT as glyphs* (2.5.257). An MTEXT now paints its text as
   glyphs instead of the bounding-box placeholder: cador splits the content on =\P= and
   strips the inline formatting codes, emitting an =(:MTEXT …)= primitive with the

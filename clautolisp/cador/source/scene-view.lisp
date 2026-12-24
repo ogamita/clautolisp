@@ -206,45 +206,144 @@ heavier follow-ons tracked by deferred-cadgui-text-hatch-rendering)."
                              (list (%scene-df (first anchor)) (%scene-df (second anchor))
                                    height rot-deg obl-deg wfactor h v string))))))))))
 
-(defun %scene-mtext-lines (s)
-  "Split an MTEXT content string S on \\P paragraph breaks and strip the inline
-formatting codes, returning a list of plain-text lines (a line may be empty).
-Formatting codes -- font (\\f), height (\\H), width (\\W), oblique (\\Q), colour
-(\\C / \\c), tracking (\\T), alignment (\\A), paragraph props (\\p), the
-under / over / strike toggles (\\L \\l \\O \\o \\K \\k), grouping braces {} and the
-stacking code (\\S num ^|/|# den ;) -- are removed, their visual effect being a
-follow-on; the TEXT is preserved so the paragraph reads correctly. \\~ becomes a
-space and \\\\ \\{ \\} become the literal characters."
-  (let ((lines '()) (cur (make-string-output-stream)) (i 0) (n (length s)))
-    (flet ((endline () (push (get-output-stream-string cur) lines)))
+;;; MTEXT inline formatting -> per-span display model.
+;;;
+;;; An MTEXT content string carries inline codes that change the appearance of the
+;;; runs that follow. %scene-mtext-spans parses it into display LINES (split on \P),
+;;; each a list of SPANS the shell lays out left to right. A span is a flat list
+;;;   (TEXT HFAC WFAC OBL ACI FLAGS KIND NUM DEN BAR)
+;;; TEXT  the run text ("" for a stacked fraction)
+;;; HFAC  height factor relative to the entity char height (\H, group 40)
+;;; WFAC  width factor (\W)
+;;; OBL   oblique angle in degrees (\Q)
+;;; ACI   colour index for this run, or -1 to inherit the entity colour (\C)
+;;; FLAGS bitmask 1 underline 2 overline 4 strike 8 bold 16 italic (\L \O \K \f)
+;;; KIND  "run" or "stack"
+;;; NUM DEN  numerator / denominator text of a stacked fraction (\S), else ""
+;;; BAR   stack separator: 0 none (^ tolerance) 1 bar (/ fraction) 2 diagonal (#)
+;;; The font-family part of \f, tracking (\T), alignment (\A) and paragraph props
+;;; (\p) are parsed and dropped (the bold / italic flags of \f are kept); \~ -> a
+;;; space, \\ \{ \} -> the literal characters, {} group formatting changes locally.
+
+(defun %mtext-span (text state)
+  "A run span built from the accumulated TEXT and STATE (hfac wfac obl aci flags)."
+  (destructuring-bind (hfac wfac obl aci flags) state
+    (list text (%scene-df hfac) (%scene-df wfac) (%scene-df obl) aci flags "run" "" "" 0)))
+
+(defun %mtext-stack-span (num den bar state)
+  "A stacked-fraction span (NUM over DEN, separator BAR) in the current STATE."
+  (destructuring-bind (hfac wfac obl aci flags) state
+    (list "" (%scene-df hfac) (%scene-df wfac) (%scene-df obl) aci flags "stack" num den bar)))
+
+(defun %mtext-value (str)
+  "Parse an MTEXT numeric code value STR (\"2.5\" or \"1.5x\"); returns
+(values NUMBER RELATIVE-P), NUMBER NIL when STR is not a number."
+  (let* ((rel (and (plusp (length str)) (char-equal (char str (1- (length str))) #\x)))
+         (body (string-trim " " (if rel (subseq str 0 (1- (length str))) str)))
+         (v (ignore-errors (let ((*read-default-float-format* 'double-float))
+                             (read-from-string body nil nil)))))
+    (values (and (realp v) (coerce v 'double-float)) rel)))
+
+(defun %mtext-font-flags (spec flags)
+  "Update the bold (8) / italic (16) FLAGS bits from a \\f font SPEC's |b1 |i1
+sub-fields (family and the rest are dropped)."
+  (let ((f flags))
+    (when (search "|b1" spec) (setf f (logior f 8)))
+    (when (search "|b0" spec) (setf f (logandc2 f 8)))
+    (when (search "|i1" spec) (setf f (logior f 16)))
+    (when (search "|i0" spec) (setf f (logandc2 f 16)))
+    f))
+
+(defun %scene-mtext-spans (s base)
+  "Parse MTEXT content string S (entity char height BASE in drawing units) into
+display lines, each a list of spans -- see the span contract above."
+  (let ((lines '()) (spans '()) (acc (make-string-output-stream))
+        (hfac 1.0d0) (wfac 1.0d0) (obl 0.0d0) (aci -1) (flags 0)
+        (gstack '()) (i 0) (n (length s)))
+    (labels ((state () (list hfac wfac obl aci flags))
+             (flush ()
+               (let ((txt (get-output-stream-string acc)))
+                 (when (plusp (length txt)) (push (%mtext-span txt (state)) spans))))
+             (endline () (flush) (push (nreverse spans) lines) (setf spans '()))
+             (until-semi ()
+               (let ((start i))
+                 (loop while (and (< i n) (char/= (char s i) #\;)) do (incf i))
+                 (prog1 (subseq s start i) (when (< i n) (incf i))))))
       (loop while (< i n) do
         (let ((c (char s i)))
           (cond
             ((and (char= c #\\) (< (1+ i) n))
              (let ((d (char s (1+ i))))
                (case d
-                 (#\P (endline) (incf i 2))
-                 (#\\ (write-char #\\ cur) (incf i 2))
-                 (#\{ (write-char #\{ cur) (incf i 2))
-                 (#\} (write-char #\} cur) (incf i 2))
-                 (#\~ (write-char #\Space cur) (incf i 2))
-                 ((#\L #\l #\O #\o #\K #\k) (incf i 2))   ; under/over/strike toggles
-                 (#\S                                      ; \S num (^|/|#) den ;
-                  (incf i 2)
-                  (loop while (and (< i n) (char/= (char s i) #\;)) do
-                        (unless (char= (char s i) #\^) (write-char (char s i) cur))
-                        (incf i))
-                  (when (< i n) (incf i)))
-                 ((#\f #\F #\H #\W #\Q #\C #\c #\T #\A #\p) ; code … ;
-                  (incf i 2)
-                  (loop while (and (< i n) (char/= (char s i) #\;)) do (incf i))
-                  (when (< i n) (incf i)))
-                 (t (write-char d cur) (incf i 2)))))       ; unknown code: keep the char
-            ((char= c #\{) (incf i))                        ; grouping braces drop out
-            ((char= c #\}) (incf i))
-            (t (write-char c cur) (incf i)))))
+                 (#\P (incf i 2) (endline))
+                 (#\\ (incf i 2) (write-char #\\ acc))
+                 (#\{ (incf i 2) (write-char #\{ acc))
+                 (#\} (incf i 2) (write-char #\} acc))
+                 (#\~ (incf i 2) (write-char #\Space acc))
+                 (#\L (incf i 2) (flush) (setf flags (logior flags 1)))
+                 (#\l (incf i 2) (flush) (setf flags (logandc2 flags 1)))
+                 (#\O (incf i 2) (flush) (setf flags (logior flags 2)))
+                 (#\o (incf i 2) (flush) (setf flags (logandc2 flags 2)))
+                 (#\K (incf i 2) (flush) (setf flags (logior flags 4)))
+                 (#\k (incf i 2) (flush) (setf flags (logandc2 flags 4)))
+                 (#\H (incf i 2) (flush)
+                      (multiple-value-bind (v rel) (%mtext-value (until-semi))
+                        (when v (setf hfac (if rel (* hfac v)
+                                               (if (plusp base) (/ v base) v))))))
+                 (#\W (incf i 2) (flush)
+                      (multiple-value-bind (v rel) (%mtext-value (until-semi))
+                        (when v (setf wfac (if rel (* wfac v) v)))))
+                 (#\Q (incf i 2) (flush)
+                      (let ((v (%mtext-value (until-semi)))) (when v (setf obl v))))
+                 (#\C (incf i 2) (flush)
+                      (let ((v (%mtext-value (until-semi))))
+                        (when v (setf aci (max 0 (min 256 (truncate v)))))))
+                 (#\c (incf i 2) (flush) (until-semi))   ; \c true colour: inherit for now
+                 (#\f (incf i 2) (flush) (setf flags (%mtext-font-flags (until-semi) flags)))
+                 (#\F (incf i 2) (flush) (until-semi))
+                 (#\S (incf i 2) (flush)
+                      (let ((start i) (barpos nil) (bartype 0))
+                        (loop while (and (< i n) (char/= (char s i) #\;) (not barpos)) do
+                              (let ((cc (char s i)))
+                                (cond ((char= cc #\^) (setf barpos i bartype 0))
+                                      ((char= cc #\/) (setf barpos i bartype 1))
+                                      ((char= cc #\#) (setf barpos i bartype 2))
+                                      (t (incf i)))))
+                        (let ((num (subseq s start (or barpos i))))
+                          (when barpos (setf i (1+ barpos)))
+                          (let ((dstart i))
+                            (loop while (and (< i n) (char/= (char s i) #\;)) do (incf i))
+                            (let ((den (subseq s dstart i)))
+                              (when (< i n) (incf i))
+                              (push (%mtext-stack-span (string-trim " " num)
+                                                       (string-trim " " den)
+                                                       bartype (state))
+                                    spans))))))
+                 ((#\T #\A #\p) (incf i 2) (flush) (until-semi))  ; tracking/align/para: dropped
+                 (t (incf i 2) (write-char d acc)))))             ; unknown code: keep the char
+            ((char= c #\{) (incf i) (flush) (push (state) gstack))
+            ((char= c #\})
+             (incf i) (flush)
+             (when gstack
+               (destructuring-bind (h w o a fl) (pop gstack)
+                 (setf hfac h wfac w obl o aci a flags fl))))
+            (t (incf i) (write-char c acc)))))
       (endline))
     (nreverse lines)))
+
+(defun %scene-mtext-lines (s)
+  "Plain-text lines of MTEXT content S: the spans of %scene-mtext-spans flattened
+(a run contributes its text, a stacked fraction its NUM SEP DEN). Used for the
+pick / extents box estimate and as a plain-text view of the content."
+  (mapcar (lambda (spanline)
+            (with-output-to-string (o)
+              (dolist (sp spanline)
+                (destructuring-bind (text hfac wfac obl aci flags kind num den bar) sp
+                  (declare (ignore hfac wfac obl aci flags))
+                  (if (string= kind "stack")
+                      (format o "~A~A~A" num (if (zerop bar) " " "/") den)
+                      (write-string text o))))))
+          (%scene-mtext-spans s 1.0d0)))
 
 (defun %scene-mtext-box (ix iy w h attach)
   "An approximate axis-aligned bounding box (flat closed 4-point chain) for an
@@ -261,21 +360,23 @@ glyphs."
 
 (defun %scene-mtext-item (host handle entity)
   "The (:MTEXT HANDLE LAYER ACI CLOSED BOX RGB LWEIGHT DASHES IX IY HEIGHT ROT-DEG
-REFWIDTH ATTACH SPACING (LINE…)) display item for an MTEXT entity. Leading nine
-fields are the :POLYLINE contract (BOX an approximate block box so pick / extents
-work); the trailing fields let the shell lay out the paragraph: insertion point
-(group 10), char height (40), rotation in DEGREES (50 is radians), reference width
-(41, 0 = none), attachment point (71, 1-9), line-spacing factor (44), and the
-\\P-split, inline-code-stripped lines. NIL when ENTITY is not an MTEXT or has no
-content -- the caller then keeps the bounding-box placeholder (SHX stroke fonts and
-per-span inline formatting are the follow-ons in deferred-cadgui-text-hatch-rendering)."
+REFWIDTH ATTACH SPACING (SPAN-LINE…)) display item for an MTEXT entity. Leading
+nine fields are the :POLYLINE contract (BOX an approximate block box so pick /
+extents work); the trailing fields let the shell lay out the paragraph: insertion
+point (group 10), char height (40), rotation in DEGREES (50 is radians), reference
+width (41, 0 = none), attachment point (71, 1-9), line-spacing factor (44), and the
+\\P-split display lines, each a list of formatted spans (see %scene-mtext-spans:
+per-run height / width / oblique / colour / bold / italic / under-over-strike and
+stacked fractions). NIL when ENTITY is not an MTEXT or has no content -- the caller
+then keeps the bounding-box placeholder."
   (let ((raw (%entity-group-value entity 1)))
     (when (and (eq (entity-handle-kind entity) :mtext) (stringp raw) (plusp (length raw)))
-      (let ((lines (%scene-mtext-lines raw))
-            (ins (%entity-group-value entity 10)))
-        (when (and lines ins)
-          (let* ((height (%scene-df (or (%entity-group-value entity 40) 1.0d0)))
-                 (attach (let ((a (%entity-group-value entity 71))) (if (integerp a) a 1)))
+      (let* ((height (%scene-df (or (%entity-group-value entity 40) 1.0d0)))
+             (spanlines (%scene-mtext-spans raw height))
+             (plain (%scene-mtext-lines raw))
+             (ins (%entity-group-value entity 10)))
+        (when (and spanlines ins)
+          (let* ((attach (let ((a (%entity-group-value entity 71))) (if (integerp a) a 1)))
                  (refw (%scene-df (or (%entity-group-value entity 41) 0.0d0)))
                  (spacing (let ((v (%entity-group-value entity 44)))
                             (%scene-df (if (and (realp v) (plusp v)) v 1.0d0))))
@@ -283,14 +384,14 @@ per-span inline formatting are the follow-ons in deferred-cadgui-text-hatch-rend
                                         (/ 180.0d0 pi))))
                  (ix (%scene-df (first ins))) (iy (%scene-df (second ins)))
                  (w (if (plusp refw) refw
-                        (* height 0.6d0 (reduce #'max (mapcar #'length lines) :initial-value 1))))
-                 (h (* height 5/3 spacing (max 1 (length lines))))
+                        (* height 0.6d0 (reduce #'max (mapcar #'length plain) :initial-value 1))))
+                 (h (* height 5/3 spacing (max 1 (length spanlines))))
                  (box (%scene-mtext-box ix iy w h attach))
                  (aci (let ((a (%entity-group-value entity 62))) (if (integerp a) a 256))))
             (list* :mtext handle (%scene-layer-of entity) aci
                    t box
                    (append (%scene-entity-style host entity)
-                           (list ix iy height rot-deg refw attach spacing lines)))))))))
+                           (list ix iy height rot-deg refw attach spacing spanlines)))))))))
 
 (defun %scene-fill-item (host handle entity)
   "The (:FILL HANDLE LAYER ACI CLOSED OUTER-LOOP RGB LWEIGHT DASHES (LOOP…)) display
