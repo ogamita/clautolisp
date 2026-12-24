@@ -106,6 +106,7 @@ so a host that never sets CMDECHO keeps echoing. system-variables.issue
   (last-point nil)      ; LASTPOINT, LASTANGLE and CADOR-LAST-POINTS before it, then what it left
   (left-point nil)
   (previous-ucss '())
+  (previous-selection '())
   (wants-more nil))
 
 (defun %note-input-end (token)
@@ -136,7 +137,7 @@ that name; NIL otherwise."
     token))
 
 (defparameter *commands-of-one-call*
-  '("NEW" "OPEN" "CLOSE" "CLOSEALL" "QSAVE" "SAVE" "SAVEAS" "LOAD" "MENULOAD" "CUILOAD" "UNDO" "U")
+  '("NEW" "OPEN" "CLOSE" "CLOSEALL" "QSAVE" "SAVE" "SAVEAS" "LOAD" "MENULOAD" "CUILOAD" "UNDO" "U" "REDO")
   "The commands that are never open: running them again is no way to go on.")
 
 (defun %header-values (drawing)
@@ -176,7 +177,8 @@ that name; NIL otherwise."
       (clautolisp.drawing:restore-drawing (run-drawing run) snapshot
                                           :header-variable-p #'restored-p)))
   (%put-last-point-state host (run-last-point run))
-  (setf (gethash host *ucs-previous-stacks*) (run-previous-ucss run)))
+  (setf (gethash host *ucs-previous-stacks*) (run-previous-ucss run)
+        (cador-previous-selection host) (run-previous-selection run)))
 
 (defun %put-last-point-state (host state)
   (destructuring-bind (point angle kept) state
@@ -200,7 +202,8 @@ cannot stay open."
                           :undo-entry (and (not (eq entry before)) entry)
                           :last-point (%last-point-state host)
                           :count clautolisp.drawing:*drawing-modification-count*
-                          :previous-ucss (gethash host *ucs-previous-stacks*))))))
+                          :previous-ucss (gethash host *ucs-previous-stacks*)
+                          :previous-selection (cador-previous-selection host))))))
 
 (defun %command-alias-p (host name)
   (and (assoc name (ignore-errors (host-command-aliases host)) :test #'string-equal) t))
@@ -778,11 +781,17 @@ a corner of a 3DFACE, is for the edge that starts there. (BricsCAD V26, probe-ev
           (second token)))
 
 (defun %command-selection (host tokens &key (groups t))
-  "Consume object-selection input: live selection sets, entity-handle
-tokens and the _Last option, up to the closing RETURN; the options Group, Remove
-and Add too. With GROUPS, what selects an entity selects its groups (command-group.lisp).
-Returns \(values ENTITY-HANDLES REMAINING-TOKENS)."
-  (let ((entities '()) (kept '()) (removing nil)
+  "Consume object-selection input: live selection sets, entity-handle tokens, points and the
+options, up to the closing RETURN. With GROUPS, what selects an entity selects its groups
+\(command-group.lisp). It is the previous selection for the next one, when there is something in it.
+Returns \(values ENTITY-HANDLES REMAINING-TOKENS).
+What each option takes: probes/sunset/probe-more-commands-2.lsp, the same on the three products but
+for what is reported."
+  (let ((entities '()) (kept '()) (removing nil) (single nil) (multiple nil)
+        ;; KEPT before each step, for Undo
+        (history '())
+        ;; whether a point on nothing starts a window
+        (automatic (%command-bricscad-p)) (asked nil)
         (before *command-last-point*)
         (*command-first-point* *command-first-point*) (*command-keeps-point* nil))
     (loop
@@ -792,9 +801,11 @@ Returns \(values ENTITY-HANDLES REMAINING-TOKENS)."
           (when groups (setf given (funcall '%with-boundaries host (funcall '%with-groups host given))))
           (setf given (remove-if '%sheet-viewport-p given))
           (setf entities '())
+          (push kept history)
           (if removing
               (setf kept (remove-if (lambda (entity) (member entity given)) kept))
-              (dolist (entity given) (pushnew entity kept)))))
+              (dolist (entity given) (pushnew entity kept)))
+          (when single (return))))
       (let ((token (first tokens)))
         (cond
           ((null tokens) (return))
@@ -818,7 +829,13 @@ Returns \(values ENTITY-HANDLES REMAINING-TOKENS)."
                    (push entity entities)))))
            (pop tokens))
           ((not (stringp token)) (return))
-          ((equal token "") (pop tokens) (return))
+          ((equal token "")
+           (pop tokens)
+           (when multiple
+             (%report-edit-option "RETURN after the points of Multiple" "the selection goes on" "it ends"))
+           (if (and multiple (not (%command-bricscad-p)))
+               (setf multiple nil)
+               (return)))
           ((%command-option-p token "g" "group")
            (multiple-value-setq (entities tokens)
              (funcall '%take-group-selection host (rest tokens)))
@@ -826,30 +843,65 @@ Returns \(values ENTITY-HANDLES REMAINING-TOKENS)."
           ((%command-option-p token "r" "remove") (setf removing t) (pop tokens))
           ;; what is in the current space, also what is not on the screen
           ((%command-option-p token "all")
-           (setf entities (reverse (remove-if-not (lambda (entity) (%in-active-space-p host entity))
-                                                  (%selectable-entities host))))
+           (setf entities (remove-if-not (lambda (entity) (%in-active-space-p host entity))
+                                         (%selectable-entities host)))
+           (%report-edit-option "All in a selection" "the newest entity first" "the oldest first")
+           (unless (%command-bricscad-p) (setf entities (reverse entities)))
            (pop tokens))
           ;; without the "_", A and ADD are handles
           ((member token '("_A" "_ADD") :test #'string-equal) (setf removing nil) (pop tokens))
-          ;; Window / Crossing + two corners (alref Phase 4 S2): entities
-          ;; wholly inside, or inside-or-crossing, the rectangle.
-          ((and (%command-option-p token "w" "window" "c" "crossing")
+          ((%command-option-p token "p" "previous")
+           (setf entities (reverse (remove-if-not (lambda (entity)
+                                                    (and (not (entity-handle-deleted-p entity))
+                                                         (%in-active-space-p host entity)))
+                                                  (cador-previous-selection host))))
+           (pop tokens))
+          ((%command-option-p token "si" "single") (setf single t) (pop tokens))
+          ((%command-option-p token "au" "auto") (setf automatic t asked t) (pop tokens))
+          ((%command-option-p token "m" "multiple")
+           (setf multiple t)
+           (pop tokens))
+          ((%command-option-p token "u" "undo")
+           (when history (setf kept (pop history)))
+           (pop tokens))
+          ;; two corners: the entities wholly inside, or inside or crossing; for BOX it is where the
+          ;; second one is that tells
+          ((and (%command-option-p token "w" "window" "c" "crossing" "box")
                 (%command-token-point (second tokens))
                 (%command-token-point (third tokens)))
-           (let ((crossing (%command-option-p token "c" "crossing")))
-             (dolist (entity (%window-selection host
-                                                (%command-token-point (second tokens))
-                                                (%command-token-point (third tokens))
-                                                crossing))
-               (pushnew entity entities))
-             (setf tokens (cdddr tokens))))
+           (let ((from (%command-token-point (second tokens))) (to (%command-token-point (third tokens))))
+             (setf entities (%window-selection host from to
+                                               (or (%command-option-p token "c" "crossing")
+                                                   (and (%command-option-p token "box")
+                                                        (%leftwards-p host from to))))
+                   tokens (cdddr tokens))))
+          ;; the corners of a polygon, or of a fence, until RETURN
+          ((and (or (%command-option-p token "wp" "wpolygon" "cp" "cpolygon")
+                    ;; F alone can be a handle
+                    (and (%command-option-p token "f" "fence")
+                         (or (%note-input-end (second tokens)) (%command-token-point (second tokens)))))
+                (rest tokens))
+           (let ((points (progn (pop tokens)
+                                (loop while (%command-token-point (first tokens))
+                                      collect (%command-token-point (pop tokens))))))
+             (when (equal (first tokens) "") (pop tokens))
+             (when (rest points)
+               (setf entities (%chain-selection host points
+                                                (cond ((%command-option-p token "wp" "wpolygon") "WP")
+                                                      ((%command-option-p token "cp" "cpolygon") "CP")
+                                                      (t "F")))))))
           ;; A point picks the object under it (the newest, as the vendors
-          ;; pick the topmost); a point on nothing ends the selection.
+          ;; pick the topmost); one on nothing is the first corner of a window on BricsCAD.
           ((%command-token-point token)
-           (let ((entity (%pick-entity host (%command-token-point token))))
-             (unless entity (return))
-             (pushnew entity entities)
-             (pop tokens)))
+           (let* ((from (%command-token-point (pop tokens)))
+                  (entity (%pick-entity host from)))
+             (cond (entity (push entity entities))
+                   (t
+                    (unless (or asked multiple)
+                      (%report-edit-option "a point on nothing in a selection" "nothing" "the first corner of a window"))
+                    (when (and automatic (not multiple) (%command-token-point (first tokens)))
+                      (let ((to (%command-token-point (pop tokens))))
+                        (setf entities (%window-selection host from to (%leftwards-p host from to)))))))))
           ((%command-option-p token "l" "last")
            (let* ((ename (host-entlast host))
                   (entity
@@ -868,7 +920,30 @@ Returns \(values ENTITY-HANDLES REMAINING-TOKENS)."
     ;; on AutoCAD the points of a selection are not the last point of the command
     (unless (equal before *command-last-point*) (setf *command-point-differs* "a selection"))
     (unless (%command-bricscad-p) (setf *command-last-point* before))
-    (values (nreverse kept) tokens)))
+    (setf kept (nreverse kept))
+    (when kept (setf (cador-previous-selection host) (copy-list kept)))
+    (values kept tokens)))
+
+(defun %leftwards-p (host from to)
+  "Whether the corner TO is on the left of FROM, in the UCS: the window is a crossing one then."
+  (declare (ignore host))
+  (let ((way (%v- to from)))
+    (when *command-ucs*
+      (setf way (%move-vector (funcall '%frame-inverse *command-ucs*) way)))
+    (minusp (first way))))
+
+(defun %chain-selection (host points method)
+  "What the polygon or the fence POINTS takes, by METHOD: \"WP\", \"CP\" or \"F\"."
+  (remove-if-not (lambda (entity) (%in-active-space-p host entity))
+                 (reverse (%ss-chain-members host (%selectable-entities host) (mapcar #'%ss-xy points) method))))
+
+(defun %note-erased-entities (host entities)
+  "Remember ENTITIES and their parts, which a command is about to erase, for OOPS."
+  (when entities
+    (setf (cador-oops-handles host)
+          (loop for entity in entities
+                collect (entity-handle-id entity)
+                append (%entity-subentity-handles host entity)))))
 
 (defun %erase-entity-and-run (host entity)
   "Mark ENTITY and its subentity run (330-owned ATTRIBs / VERTEXes /
@@ -881,6 +956,7 @@ SEQEND) deleted."
 (defun %cmd-erase (host tokens)
   "ERASE: object selection, then RETURN."
   (multiple-value-bind (entities tokens) (%command-selection host tokens)
+    (%note-erased-entities host entities)
     (dolist (entity entities)
       (%erase-entity-and-run host entity))
     tokens))
@@ -960,6 +1036,7 @@ happens (it purges beforehand)."
                           ;; the axes of the UCS are those of the block
                           (funcall '%frame-inverse (cons base (rest *command-ucs*)))
                           (%translation (- (first base)) (- (second base)) (- (third base))))))
+          (%note-erased-entities host entities)
           ;; the entities of the block are new ones, in the order of those selected, which are erased
           (dolist (entity (sort (copy-list entities) #'<
                                 :key (lambda (entity)
@@ -1478,6 +1555,15 @@ tokens it did not consume.")
     (setf (gethash (string-upcase name) *cador-commands*) handler))
   names)
 
+(defparameter *autocad-commands* '("SCALETEXT" "JUSTIFYTEXT" "-LAYMRG" "-LAYDEL")
+  "The commands of the engine that BricsCAD V25 and V27 do not know (probe-more-commands.lsp).")
+
+(defun %command-of-product-p (name)
+  "Whether the product of the dialect has the command NAME of the engine. Reports one of AutoCAD only."
+  (or (not (member name *autocad-commands* :test #'string-equal))
+      (progn (%report-edit-option (concatenate 'string "the command " name) "it runs" "an unknown command")
+             (not (eq :bricscad (%current-product))))))
+
 (defun %command-handler (host name)
   "The function of the command NAME: one of the engine, or the one of a system variable."
   (or (gethash name *cador-commands*)
@@ -1649,7 +1735,8 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
         while tokens
         do (let* ((refused (%bare-international-name host (first tokens)))
                   (name (%resolve-command-name host (%command-name (first tokens))))
-                  (handler (and name (not refused) (%command-handler host name)))
+                  (handler (and name (not refused) (%command-handler host name)
+                                (%command-of-product-p name) (%command-handler host name)))
                   (lisp (and name (not refused) (not handler)
                              (%registered-lisp-command host name)))
                   (run (and (or handler lisp) (zerop *cador-command-nesting*)

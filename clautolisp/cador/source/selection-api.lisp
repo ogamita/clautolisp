@@ -494,14 +494,10 @@ over RECT and FILTER, the newest first, or NIL when none does."
                                             den))))
         when ways return (+ index (reduce #'min ways))))
 
-(defun %ss-select-by-chain (host filter points method)
-  "The pickset of METHOD -- \"WP\", \"CP\", \"F\", or NIL for a pick at the only point of POINTS."
-  (let* ((entities (remove-if-not (lambda (entity)
-                                    (or (null filter) (entity-matches-filter-p entity filter)))
-                                  (funcall '%selectable-entities host)))
-         (points (mapcar #'%ss-xy points))
-         (chain (loop for (a b) on (if (equal method "F") points (append points (list (first points))))
-                      while b collect (list a b))))
+(defun %ss-chain-members (host entities points method)
+  "Those of ENTITIES that METHOD -- \"WP\", \"CP\" or \"F\" -- takes with the POINTS."
+  (let ((chain (loop for (a b) on (if (equal method "F") points (append points (list (first points))))
+                     while b collect (list a b))))
     (flet ((meets-p (outline)
              (loop for (a b) in chain
                    thereis (loop for (p q) in outline
@@ -509,35 +505,44 @@ over RECT and FILTER, the newest first, or NIL when none does."
            (inside-p (outline every)
              (funcall (if every #'every #'some)
                       (lambda (segment) (%ss-in-polygon-p (first segment) chain)) outline)))
-      (let ((members
-              (if (null method)
-                  (let ((picked (find-if (lambda (entity)
-                                           (<= (funcall '%entity-point-distance host entity (first points))
-                                               (symbol-value '*pick-tolerance*)))
-                                         entities)))
-                    (and picked (list picked)))
-                  (remove-if-not (lambda (entity)
-                                   (let ((outline (funcall '%entity-outline host entity)))
-                                     (cond ((null outline) nil)
-                                           ((equal method "WP") (and (inside-p outline t)
-                                                                     (not (meets-p outline))))
-                                           ((equal method "F") (meets-p outline))
-                                           (t (or (inside-p outline nil) (meets-p outline))))))
-                                 entities))))
-        (when (and (equal method "F") (rest members))
-          (let ((along (stable-sort (reverse members) #'<
-                                    :key (lambda (entity)
-                                           (%ss-way-along chain (funcall '%entity-outline host entity))))))
-            (unless (equal along members)
-              (clautolisp.autolisp-runtime:report-vendor-divergence
-               "result-order" "SSGET" "a fence" "along the fence" "the newest first")
-              (unless (eq (ignore-errors (%current-product)) :bricscad)
-                (setf members along)))))
-        (setf members (%ss-with-groups host filter members))
-        (and members
-             (let ((set (make-pickset :members members)))
-               (cador-register-pickset host set)
-               (pickset->ap set)))))))
+      (remove-if-not (lambda (entity)
+                       (let ((outline (funcall '%entity-outline host entity)))
+                         (cond ((null outline) nil)
+                               ((equal method "WP") (and (inside-p outline t)
+                                                         (not (meets-p outline))))
+                               ((equal method "F") (meets-p outline))
+                               (t (or (inside-p outline nil) (meets-p outline))))))
+                     entities))))
+
+(defun %ss-select-by-chain (host filter points method)
+  "The pickset of METHOD -- \"WP\", \"CP\", \"F\", or NIL for a pick at the only point of POINTS."
+  (let* ((entities (remove-if-not (lambda (entity)
+                                    (or (null filter) (entity-matches-filter-p entity filter)))
+                                  (funcall '%selectable-entities host)))
+         (points (mapcar #'%ss-xy points))
+         (members
+           (if (null method)
+               (let ((picked (find-if (lambda (entity)
+                                        (<= (funcall '%entity-point-distance host entity (first points))
+                                            (symbol-value '*pick-tolerance*)))
+                                      entities)))
+                 (and picked (list picked)))
+               (%ss-chain-members host entities points method))))
+    (when (and (equal method "F") (rest members))
+      (let* ((chain (loop for (a b) on points while b collect (list a b)))
+             (along (stable-sort (reverse members) #'<
+                                 :key (lambda (entity)
+                                        (%ss-way-along chain (funcall '%entity-outline host entity))))))
+        (unless (equal along members)
+          (clautolisp.autolisp-runtime:report-vendor-divergence
+           "result-order" "SSGET" "a fence" "along the fence" "the newest first")
+          (unless (eq (ignore-errors (%current-product)) :bricscad)
+            (setf members along)))))
+    (setf members (%ss-with-groups host filter members))
+    (and members
+         (let ((set (make-pickset :members members)))
+           (cador-register-pickset host set)
+           (pickset->ap set)))))
 
 (defun %ss-world-points (host points)
   "The POINTS given to SSGET, in the UCS, in the world."

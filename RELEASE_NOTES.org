@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.120 / alfe 2.6.120 /
-read-autolisp 2.6.120). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.121 / alfe 2.6.121 /
+read-autolisp 2.6.121). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -932,6 +932,14 @@ for its annotation. A dimension with a turned text, or with little room, has its
 the CAD puts them. DIMREGEN is known, and does nothing. DIMLINEAR of a segment of a polyline asks again
 on AutoCAD and ends on BricsCAD, where DIMRADIUS takes the arc of a polyline. Where AutoCAD and BricsCAD
 differ each dialect does as its product, and warns. Measured on AutoCAD 2022, BricsCAD V25 and V27.
+
+*2.6.121*: more commands run: SELECT, OOPS, REDO, -WBLOCK, ATTSYNC, -UNITS, FILL, QTEXT, REGENAUTO, UCSICON,
+DELAY, AUDIT, those of the layers (LAYOFF, LAYON, LAYFRZ, LAYTHW, LAYLCK, LAYULK, LAYMCUR, LAYCUR, LAYISO,
+LAYUNISO), and, for the AutoCAD dialects, SCALETEXT, JUSTIFYTEXT, -LAYMRG and -LAYDEL. The selection of any
+command takes WPolygon, CPolygon, Fence, BOX, Previous, Undo, Multiple, Single and AUto too; a point on
+nothing does not end it any more; and what a command selects is the previous selection for the next one and
+for SSGET. Where AutoCAD and BricsCAD differ each dialect does as its product, and warns. Measured on
+AutoCAD 2022, BricsCAD V25 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
