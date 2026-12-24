@@ -2947,3 +2947,66 @@ line by ENTMAKE, N410 how many entities a layout has, ERR a call that may be an 
         (loop for (dialect expected) in `((:autocad-2022 ,autocad) (:bricscad-v27 ,bricscad))
               for got = (%activex-print dialect (concatenate 'string +property-objects+ +viewport-helpers+ helpers source))
               do (is (string-equal expected got) "~A: ~A~% gives ~A" dialect source got))))))
+
+(defparameter +last-point-helpers+
+  "(defun lp () (rnd (list (getvar \"LASTPOINT\") (getvar \"LASTANGLE\")))) (defun c (l) (setvar \"LASTPOINT\" '(1.0 2.0)) (apply 'command l) (lp)) (defun cs (ls) (mapcar 'c ls)) (setvar \"OSMODE\" 0) (defun g (e l / d) (setq d (entget e)) (rnd (mapcar '(lambda (c) (cdr (assoc c d))) l)))")
+
+(test a-command-leaves-its-last-point
+  ;; probes/sunset/probe-last-point.lsp and -2: AutoCAD 2022, BricsCAD V25 and V27
+  (dolist (case '(
+                  ;; the last point, the first one, the centre; the angle of lines, arcs and polylines
+                  ("(cs '((\"_.LINE\" (10.0 10.0) (30.0 20.0) (30.0 50.0) \"_C\") (\"_.CIRCLE\" (50.0 50.0) (55.0 50.0)) (\"_.CIRCLE\" \"_2P\" (50.0 50.0) (60.0 50.0)) (\"_.ARC\" (0.0 0.0) (5.0 5.0) (10.0 0.0)) (\"_.PLINE\" (0.0 0.0) (10.0 0.0) (10.0 10.0) \"_C\")))"
+                   "(((30.0 50.0 0.0) -2.034) ((50.0 50.0 0.0) -2.034) ((60.0 50.0 0.0) -2.034) ((10.0 0.0 0.0) -1.571) ((10.0 10.0 0.0) -2.356))"
+                   "(((10.0 10.0 0.0) 4.249) ((50.0 50.0 0.0) 4.249) ((60.0 50.0 0.0) 4.249) ((10.0 0.0 0.0) -1.571) ((10.0 10.0 0.0) 3.927))")
+                  ("(cs '((\"_.ELLIPSE\" (0.0 0.0) (10.0 0.0) 3.0) (\"_.XLINE\" (0.0 0.0) (10.0 5.0) \"\") (\"_.XLINE\" \"_H\" (3.0 4.0) (5.0 6.0) \"\") (\"_.TEXT\" (5.0 6.0) 2.5 0.0 \"abc\") (\"_.ERASE\" \"_W\" (300.0 300.0) \"@10,10\" \"\") (\"_.-PAN\" (0.0 0.0) (1.0 1.0)) (\"_.ZOOM\" \"_C\" (50.0 50.0) 100.0) (\"_.ID\" (13.0 14.0))))"
+                   "(((5.0 0.0 0.0) 0.0) ((0.0 0.0 0.0) 0.0) ((5.0 6.0 0.0) 0.0) ((5.0 6.0 0.0) 0.0) ((1.0 2.0 0.0) 0.0) ((1.0 2.0 0.0) 0.0) ((50.0 50.0 0.0) 0.0) ((13.0 14.0 0.0) 0.0))"
+                   "(((5.0 0.0 0.0) 0.0) ((0.0 0.0 0.0) 0.0) ((5.0 6.0 0.0) 0.0) ((5.0 6.0 0.0) 0.0) ((310.0 310.0 0.0) 0.0) ((1.0 1.0 0.0) 0.0) ((1.0 2.0 0.0) 0.0) ((13.0 14.0 0.0) 0.0))")
+                  ;; @ from it, and what goes on from a line or an arc
+                  ("(defun p (l c) (setvar \"LASTPOINT\" '(1.0 2.0)) (apply 'command l) (g (entlast) c)) (setq r (list (p '(\"_.LINE\" \"@10,0\" \"@0,5\" \"\") '(10 11)) (p '(\"_.POINT\" \"@10<90\") '(10)) (p '(\"_.CIRCLE\" (50.0 50.0) \"@3,0\") '(10 40)) (p '(\"_.LINE\" \"\" (5.0 5.0) \"\") '(10 11)) (p '(\"_.ARC\" (10.0 0.0) \"_C\" (0.0 0.0) \"_A\" 90.0) '(50 51)) (p '(\"_.ARC\" \"\" (-10.0 20.0)) '(10 40)))) (setvar \"ANGBASE\" (/ pi 2)) (setq r (cons (p '(\"_.POINT\" \"@10<90\") '(10)) r)) (setvar \"ANGBASE\" 0.0) r"
+                   "(((-9.0 2.0 0.0)) ((11.0 2.0 0.0) (11.0 7.0 0.0)) ((1.0 12.0 0.0)) ((50.0 50.0 0.0) 3.0) ((11.0 7.0 0.0) (5.0 5.0 0.0)) (0.0 1.571) ((0.0 20.0 0.0) 10.0))"
+                   "(((-9.0 2.0 0.0)) ((11.0 2.0 0.0) (11.0 7.0 0.0)) ((1.0 12.0 0.0)) ((50.0 50.0 0.0) 3.0) ((11.0 7.0 0.0) (5.0 5.0 0.0)) (0.0 1.571) ((0.0 20.0 0.0) 10.0))")
+                  ;; the UCS, the sheets, UNDO and ENTMAKE
+                  ("(c '(\"_.UCS\" \"_O\" (100.0 0.0 0.0))) (command \"_.LINE\" '(10.0 10.0) '(30.0 20.0) \"\") (setq r (list (lp))) (command \"_.UCS\" \"_Z\" 90.0) (setq r (cons (lp) r)) (command \"_.POINT\" '(6.0 1.0)) (command \"_.UCS\" \"_W\") (setq r (cons (lp) r)) (command \"_.POINT\" '(5.0 5.0)) (command \"_.UNDO\" 1) (setq r (cons (lp) r)) (entmake '((0 . \"POINT\") (10 77.0 7.0 0.0))) (setq r (cons (lp) r)) (setvar \"TILEMODE\" 0) (setq r (cons (lp) r)) (setvar \"LASTPOINT\" '(8.0 9.0)) (setvar \"TILEMODE\" 1) (cons (lp) r)"
+                   "(((5.0 5.0 0.0) 0.464) ((0.0 0.0 0.0) 0.0) ((5.0 5.0 0.0) 0.464) ((5.0 5.0 0.0) 0.464) ((99.0 6.0 0.0) 0.464) ((0.0 0.0 0.0) -1.107) ((30.0 20.0 0.0) 0.464))"
+                   "(((8.0 9.0 0.0) 0.464) ((5.0 5.0 0.0) 0.464) ((5.0 5.0 0.0) 0.464) ((5.0 5.0 0.0) 0.464) ((99.0 6.0 0.0) 0.464) ((0.0 0.0 0.0) 0.464) ((30.0 20.0 0.0) 0.464))")
+                  ;; LASTPOINT set while a command is open
+                  ("(setvar \"LASTPOINT\" '(1.0 2.0)) (command \"_.LINE\") (command \"@1,0\") (setvar \"LASTPOINT\" '(9.0 9.0)) (command \"@1,0\") (setvar \"LASTPOINT\" '(9.0 9.0)) (command \"_POINT\" \"@1,1\") (list (g (entlast) '(10)) (g (ssname (ssget \"_X\" '((0 . \"LINE\") (10 2.0 2.0 0.0))) 0) '(10 11)))"
+                   "(((10.0 10.0 0.0)) ((2.0 2.0 0.0) (3.0 2.0 0.0)))"
+                   "(((10.0 10.0 0.0)) ((2.0 2.0 0.0) (3.0 2.0 0.0)))")
+                  ;; one answer at a time
+                  ("(setvar \"LASTPOINT\" '(1.0 2.0)) (command \"_.LINE\") (command \"@1,1\") (command \"@1,1\") (command \"@1,1\") (command \"\") (list (lp) (g (entlast) '(10 11)))"
+                   "(((4.0 5.0 0.0) 0.785) ((3.0 4.0 0.0) (4.0 5.0 0.0)))"
+                   "(((4.0 5.0 0.0) 0.785) ((3.0 4.0 0.0) (4.0 5.0 0.0)))")))
+    (destructuring-bind (source autocad bricscad) case
+      (loop for (dialect expected) in `((:autocad-2022 ,autocad) (:bricscad-v27 ,bricscad))
+            for got = (%activex-print dialect (concatenate 'string +property-objects+ +viewport-helpers+ +last-point-helpers+ source))
+            do (is (string-equal expected got) "~A: ~A~% gives ~A" dialect source got)))))
+
+(test id-dist-and-area-set-their-variables
+  ;; probes/sunset/probe-inquiry-commands.lsp
+  (dolist (case '(
+                  ("(defun v (l) (apply 'command l) (rnd (list (getvar \"AREA\") (getvar \"PERIMETER\") (getvar \"DISTANCE\") (getvar \"LASTPOINT\")))) (setvar \"LASTPOINT\" '(1.0 2.0)) (mapcar 'v '((\"_.DIST\" (1.0 1.0) \"@3,4\") (\"_.DIST\" (0.0 0.0) \"_M\" (3.0 0.0) (3.0 4.0) \"\") (\"_.AREA\" (0.0 0.0) (10.0 0.0) (10.0 10.0) \"\") (\"_.AREA\" (0.0 0.0 0.0) (10.0 0.0 5.0) (10.0 10.0 5.0) \"\") (\"_.AREA\" \"_A\" (0.0 0.0) (10.0 0.0) (10.0 10.0) \"\" (20.0 0.0) (30.0 0.0) (30.0 10.0) \"\" \"\")))"
+                   "((0.0 0.0 5.0 (1.0 1.0 0.0)) (0.0 0.0 7.0 (3.0 4.0 0.0)) (50.0 34.142 7.0 (10.0 10.0 0.0)) (55.902 36.18 7.0 (10.0 10.0 5.0)) (100.0 34.142 7.0 (30.0 10.0 0.0)))"
+                   "((0.0 0.0 5.0 (1.0 1.0 0.0)) (0.0 0.0 7.0 (3.0 4.0 0.0)) (50.0 34.142 7.0 (10.0 10.0 0.0)) (50.0 34.142 7.0 (10.0 10.0 5.0)) (100.0 34.142 7.0 (30.0 10.0 0.0)))")
+                  ("(defun v (l) (apply 'command l) (rnd (list (getvar \"AREA\") (getvar \"PERIMETER\")))) (defun m (d) (entmakex d)) (setq b (m '((0 . \"CIRCLE\") (10 50.0 50.0 0.0) (40 . 10.0))) s (m '((0 . \"CIRCLE\") (10 50.0 50.0 0.0) (40 . 2.0))) p (m '((0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (100 . \"AcDbPolyline\") (90 . 3) (70 . 0) (10 0.0 0.0) (10 10.0 0.0) (42 . 1.0) (10 10.0 5.0))) e (m '((0 . \"ELLIPSE\") (100 . \"AcDbEntity\") (100 . \"AcDbEllipse\") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0) (40 . 0.5) (41 . 0.0) (42 . 3.0))) l (m '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0))) q (progn (entmake '((0 . \"POLYLINE\") (66 . 1) (70 . 8) (10 0.0 0.0 0.0))) (foreach p '((0.0 0.0 0.0) (10.0 0.0 5.0) (10.0 5.0 5.0)) (entmake (list '(0 . \"VERTEX\") (cons 10 p) '(70 . 32)))) (entmake '((0 . \"SEQEND\"))) (entlast))) (list (v (list \"_.AREA\" \"_O\" b)) (v (list \"_.AREA\" \"_O\" p)) (v (list \"_.AREA\" \"_E\" e)) (v (list \"_.AREA\" \"_O\" l)) (v (list \"_.AREA\" \"_O\" q)) (v (list \"_.AREA\" \"_A\" \"_O\" b \"\" \"_S\" \"_O\" s \"\" \"\")))"
+                   "((314.159 62.832) (34.817 17.854) (71.472 23.506) (71.472 23.506) (0.0 0.0) (301.593 12.566))"
+                   "((314.159 62.832) (34.817 17.854) (71.472 23.506) (0.0 10.0) (27.951 16.18) (301.593 12.566))")))
+    (destructuring-bind (source autocad bricscad) case
+      (loop for (dialect expected) in `((:autocad-2022 ,autocad) (:bricscad-v27 ,bricscad))
+            for got = (%activex-print dialect (concatenate 'string +property-objects+ +viewport-helpers+ source))
+            do (is (string-equal expected got) "~A: ~A~% gives ~A" dialect source got)))))
+
+(test a-last-point-the-products-disagree-on-warns-when-it-is-used
+  (flet ((warned-p (dialect source)
+           (let ((printed (nth-value 1 (%rules-run dialect (concatenate 'string +last-point-helpers+ source)))))
+             (and (search "[last-point]" printed) t))))
+    (let ((closed "(command \"_.LINE\" '(0.0 0.0) '(5.0 0.0) '(5.0 5.0) \"_C\")"))
+      (dolist (case `((,(concatenate 'string closed "(command \"_.POINT\" \"@1,1\")") t)
+                      (,(concatenate 'string closed "(getvar \"LASTPOINT\")") t)
+                      (,(concatenate 'string closed "(command \"_.POINT\" '(1.0 1.0))") nil)
+                      (,(concatenate 'string closed "(setvar \"LASTPOINT\" '(1.0 1.0)) (command \"_.POINT\" \"@1,1\")") nil)
+                      ("(command \"_.LINE\" '(0.0 0.0) \"@5,0\" \"@0,5\" \"\") (command \"_.POINT\" \"@1,1\")" nil)
+                      ("(command \"_.ERASE\" \"_W\" '(300.0 300.0) '(301.0 301.0) \"\") (command \"_.POINT\" \"@1,1\")" t)))
+        (destructuring-bind (source expected) case
+          (dolist (dialect '(:autocad-2022 :bricscad-v27))
+            (is (eq expected (warned-p dialect source)) "~A: ~A" dialect source)))))))

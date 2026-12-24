@@ -137,6 +137,11 @@ specified table of the session's locale and product (command-aliases.lisp).")
                              :accessor cador-helix-choices
                              :documentation "(TURNS LEFT) of the last command
 HELIX: what the next one proposes.")
+   (last-points              :initform '()
+                             :accessor cador-last-points
+                             :documentation "A property list: the SPACE that LASTPOINT is
+of, the point and the angle of the OTHER one, and the END of the last line or arc in the
+world, (POINT DIRECTION ARC) (command-last-point.lisp).")
    (last-text                :initform nil
                              :accessor cador-last-text
                              :documentation "The place of the last text of

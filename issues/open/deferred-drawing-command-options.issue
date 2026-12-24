@@ -1,0 +1,18 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: The options of the drawing commands that are read without effect, or not at all
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Seen in =probes/sunset/probe-last-point-2.lsp= (2026-12-24): cador draws something else than AutoCAD 2022 and
+BricsCAD V25 / V27, or nothing, for
+
+- ARC: start End and Angle, Direction or Radius; Center and chord Length.
+- PLINE: Arc and its options (the arcs come out straight), Width and Halfwidth (read, without effect), Length.
+- RECTANG: Fillet, Chamfer, Width, Elevation, Thickness, Area, Dimensions, Rotation.
+- ELLIPSE: Arc; a point for the other axis; Rotation.
+- SPLINE: Close. POLYGON: a point for the radius.
+- TEXT: Aligned and Fit, which have no height or no rotation to ask for.
+- INSERT: a corner for the scales.

@@ -44,9 +44,23 @@
          (*command-elevation* (%num (%sysvar-value host "ELEVATION" 0.0d0)))
          (*command-takes-current-properties* (%command-takes-current-properties name))
          (*command-points* (make-hash-table :test 'eq))
-         (*command-last-point* nil)
+         (start (let ((point (%last-point host)))
+                  (if (or world *command-draws*) point (%move-point (%frame-motion frame) point))))
+         (*command-last-point* start)
+         (*command-first-point* nil)
+         (*command-point-before* nil)
+         (*command-host* host)
+         (*command-start-point* start)
+         (*command-later-points* nil)
+         (*command-point-differs* nil)
+         (*command-keeps-point* (%point-kept name))
+         (*command-first-options* *options-taken*)
+         (*command-angles* (cons (%num (%sysvar-value host "ANGBASE" 0))
+                                 (if (eql 1 (%sysvar-value host "ANGDIR" 0)) -1 1)))
+         (*command-drawn* nil)
          (*command-polyline* nil))
-    (funcall function)))
+    (multiple-value-prog1 (funcall function)
+      (%leave-last-point host name start))))
 
 (defun %entity-in-ucs (host data)
   "The groups DATA, of an entity in the coordinates of the UCS, in the world."
@@ -66,6 +80,7 @@
   "Make FRAME the current UCS, under NAME."
   (let ((world (%world-frame-p frame)))
     (when world (setf frame '((0.0d0 0.0d0 0.0d0) (1.0d0 0.0d0 0.0d0) (0.0d0 1.0d0 0.0d0))))
+    (%last-point-in-new-ucs host (%ucs-frame host) frame world)
     (loop for variable in '("UCSORG" "UCSXDIR" "UCSYDIR")
           for value in frame
           do (host-set-derived-sysvar host variable (copy-list value)))

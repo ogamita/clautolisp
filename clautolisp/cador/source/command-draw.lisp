@@ -130,7 +130,9 @@ a command-made R13+ entity needs."
       (let* ((center (if centered p1 (%v* 0.5d0 (%v+ p1 p2))))
              (axis-end (if centered p2 p1))
              (data (%ellipse-data host center axis-end d)))
-        (when data (%command-entity host data)))
+        (when data
+          (%command-entity host data)
+          (setf *command-last-point* center)))
       tokens)))
 
 ;;; POLYGON: sides, then a center and Inscribed/Circumscribed with a

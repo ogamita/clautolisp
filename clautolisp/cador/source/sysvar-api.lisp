@@ -239,7 +239,8 @@ leaving the product's ERRNO (see the table above)."
              (if bricscad
                  (subseq point 0 2)
                  (%setvar-refuse 0 name value))
-             point)))
+             ;; a point of two numbers is at the height 0
+             (if (string-equal name "LASTPOINT") (list (first point) (second point) (or (third point) 0.0d0)) point))))
       (t value))))
 
 (defun present-sysvar-value (kind raw)
@@ -524,6 +525,9 @@ does not exist on the vendor's product, where GETVAR answers nil."
   (let* ((string (ensure-sysvar-name name 'getvar))
          (cell (cador-sysvar host string)))
     (%note-clautolisp-sysvar-access string)
+    (when (member string '("LASTPOINT" "LASTANGLE") :test #'string-equal)
+      (funcall '%sync-last-point host)
+      (when (string-equal string "LASTPOINT") (funcall '%report-last-point host "GETVAR")))
     (cond
       ;; Unknown name -> nil (§16 normative rule on unknown names).
       ((null cell) nil)
@@ -660,6 +664,9 @@ ERRNO 22 on AutoCAD, unchanged on BricsCAD."
                 (clautolisp.autolisp-runtime:current-evaluation-context)))
               (rendered-name (clautolisp.autolisp-runtime:make-autolisp-string string)))
          (setf coerced (%checked-current-property host string coerced))
+         (when (string-equal string "LASTPOINT")
+           (funcall '%sync-last-point host)
+           (setf (getf (cador-last-points host) :differs) nil))
          (when (and (string-equal string "CVPORT") (integerp coerced) (eql 0 (cador-tilemode host)))
            (funcall '%set-paper-viewport host coerced string value))
          (when (string-equal string "CTAB")

@@ -293,6 +293,7 @@
    (:file "cador/source/command-pedit")
    (:file "cador/source/current-properties")
    (:file "cador/source/command-ucs")
+   (:file "cador/source/command-last-point")
    (:file "cador/source/command-group")
    (:file "cador/source/record-properties")
    (:file "cador/source/command-layer")
@@ -302,6 +303,7 @@
    (:file "cador/source/command-view")
    (:file "cador/source/layout-viewports")
    (:file "cador/source/command-zoom")
+   (:file "cador/source/command-inquiry")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))
   :in-order-to ((asdf:test-op

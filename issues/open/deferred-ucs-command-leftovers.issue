@@ -12,8 +12,10 @@ Left by deferred-ucs-command (2.6.99). Probes: probes/sunset/probe-ucs-command*.
 - The names orthoGraphic gives on AutoCAD are in the language of the product (*HAUT* on a French one);
   clautolisp writes the English ones.
 - BricsCAD V25 reads three bare points another way than V27, whose way clautolisp has.
-- LASTPOINT becomes (0 0 0) after a change of UCS; clautolisp does not keep it, nor starts an @ from
-  the last point of an earlier command.
+- LASTPOINT and LASTANGLE are kept since 2.6.113 (=probes/sunset/probe-last-point.lsp= and =-2=), also over a
+  change of UCS. Left: after UCS ZAxis AutoCAD has (0 0 5), the point on the axis. A distance without a
+  direction goes toward the cursor on BricsCAD, so that POLYGON with a radius, OFFSET and LINE after an arc leave
+  another point there. BricsCAD V25 snapped points to the entities near them in the probe, OSMODE being 0.
 - getpoint, getcorner and the other prompts with a point typed at the terminal: still in the world.
 - BREAK of an LWPOLYLINE (BricsCAD V27 breaks it at the points of the arc nearest to those given;
   AutoCAD 2022 waited for more input in the probe).

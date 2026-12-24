@@ -83,6 +83,7 @@ on BricsCAD: there O is Out, In is the other way, and Right is there too. The vi
         ((named "scale") (scale (pop tokens)))
         ((named "center")
          (let ((centre (%command-token-point (pop tokens))) (size (pop tokens)))
+           (setf *command-keeps-point* :centre)
            (cond ((null centre) (%note-refused-input "the centre of ZOOM"))
                  ((or (null size) (equal size "")) (show centre (nth-value 1 (%view host))))
                  (t (multiple-value-bind (number kind) (%zoom-factor size)
