@@ -41,7 +41,8 @@ a command-made R13+ entity needs."
                 (cons 100 "AcDbEntity") (cons 100 "AcDbPolyline")
                 (cons 8 (%current-layer-name host))
                 (cons 90 (length points))
-                (cons 70 (if closed 1 0)))
+                (cons 70 (if closed 1 0))
+                (cons 38 (or (third (first points)) *command-elevation*)))
           (mapcar (lambda (p) (cons 10 (%pt2 p))) points)))
 
 ;;; POINT: one point.
@@ -69,9 +70,24 @@ a command-made R13+ entity needs."
                                     (cons 11 (%vunit (%v- p base))))))
       rest)))
 
-;;; XLINE: a point, then through points until RETURN (the default
-;;; two-point form; Hor/Ver/Ang/Bisect/Offset are not modelled).
+;;; XLINE: a point, then through points until RETURN; Hor or Ver and points,
+;;; Ang, the angle in degrees and points. Bisect and Offset are not modelled.
 (defun %cmd-xline (host tokens)
+  (let ((direction (cond ((%command-option-p (first tokens) "h" "hor") (pop tokens) '(1.0d0 0.0d0 0.0d0))
+                         ((%command-option-p (first tokens) "v" "ver") (pop tokens) '(0.0d0 1.0d0 0.0d0))
+                         ((and (%command-option-p (first tokens) "a" "ang")
+                               (%command-token-number (second tokens)))
+                          (let ((angle (* (%command-token-number (second tokens)) (/ pi 180))))
+                            (setf tokens (cddr tokens))
+                            (%spatial (%direction angle)))))))
+    (when direction
+      (multiple-value-bind (points rest) (%take-points tokens)
+        (dolist (p points)
+          (%command-entity host (list (cons 0 "XLINE")
+                                      (cons 100 "AcDbEntity") (cons 100 "AcDbXline")
+                                      (cons 8 (%current-layer-name host))
+                                      (cons 10 p) (cons 11 (copy-list direction)))))
+        (return-from %cmd-xline rest))))
   (let ((base (%command-token-point (first tokens))))
     (unless base (return-from %cmd-xline tokens))
     (pop tokens)
@@ -386,6 +402,7 @@ a tangent (a unit vector). The knots are spaced by the POWER of the chords: 1, 1
                  (when (%command-bricscad-p)
                    (list (cons 12 (list 0.0d0 0.0d0 0.0d0))
                          (cons 13 (list 0.0d0 0.0d0 0.0d0))))
+                 (when *command-ucs* (list (cons 210 (list 0.0d0 0.0d0 1.0d0))))
                  (map 'list (lambda (k) (cons 40 k)) knots)
                  (mapcar (lambda (c) (cons 10 c)) controls)
                  (mapcar (lambda (f) (cons 11 f)) fit)))))
@@ -494,7 +511,7 @@ that of the next one on BricsCAD, up on AutoCAD."
                    style
                    (list (cons 40 scale) (cons 70 just) (cons 71 (if closed 3 1))
                          (cons 72 (length points)) (cons 73 (length offsets))
-                         (cons 10 (first points)))
+                         (cons 10 (first points)) (cons 210 (list 0.0d0 0.0d0 1.0d0)))
                    (%mline-vertices points offsets closed (%command-bricscad-p)))))))
     tokens))
 

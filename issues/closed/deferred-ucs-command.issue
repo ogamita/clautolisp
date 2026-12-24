@@ -1,10 +1,10 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-ucs-command -- the UCS command and UCS-relative command input
-#+STATUS: DEFERRED
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: -
-#+BRANCH: -
+#+BRANCH: ucs-command
 
 deferred-ucs-command -- the UCS command and UCS-relative command input
 ======================================================================
@@ -42,3 +42,24 @@ programs that do (command "_.UCS" ...) and then (command "_.LINE" (trans p
      whose Z is not the WCS Z (210).
   4. Probe: UCS with a named UCS, UCSFOLLOW, the view's TARGET / VIEWDIR
      expressed in the UCS (getvar after a UCS change).
+
+* Done, 2026-12-24, clautolisp 2.6.99
+
+Measured on AutoCAD 2022, BricsCAD V25.2 and V27.1 (probes/sunset/probe-ucs-command.lsp, -2, -3
+and -4, probe-mtext-direction.lsp; results/ucs-command*, mtext-direction-*).
+
+- The command UCS (cador/source/command-ucs.lisp) with World, Origin, X, Y, Z, 3point, ZAxis,
+  OBject, View, orthoGraphic, Previous, NAmed, Save, Restore, Delete, and points alone. Previous and
+  VL-UCS-PREVIOUS use one stack, which has the names too.
+- A command that draws makes its entity in the UCS, then it is carried to the world with its 210;
+  the other commands get world points. ELEVATION, *x,y,z, @x,y and @d<a are read.
+- getvar gives VIEWDIR, TARGET and VIEWCTR in the UCS.
+- ssget reads its points in the UCS; the sides of a window stay those of the screen, for commands
+  too. New: the modes _WP, _CP and _F, and a point. The newest entity is first.
+- MTEXT: of 11 and 50 the last given counts; on AutoCAD 50, and on both the property Rotation, go
+  from the x axis of the UCS.
+- Found on the way: CIRCLE 2P, 3P, Diameter; XLINE Hor, Ver, Ang; -MTEXT and its options; the
+  displacement of MOVE and COPY; the elevation of PLINE, RECTANG, POLYGON and DONUT; -BLOCK makes new
+  entities and erases those selected.
+
+Not done: deferred-ucs-command-leftovers.

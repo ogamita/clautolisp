@@ -1,0 +1,22 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-ucs-command-leftovers -- what the UCS command and points in the UCS leave out
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+TYPE: feature
+#+DEPENDS: -
+#+BRANCH: -
+
+Left by deferred-ucs-command (2.6.99). Probes: probes/sunset/probe-ucs-command*.lsp.
+
+- UCS: the options Face and Apply, the settings of NAmed, UCSFOLLOW, UCSVP and UCSBASE.
+- The names orthoGraphic gives on AutoCAD are in the language of the product (*HAUT* on a French one);
+  clautolisp writes the English ones.
+- BricsCAD V25 reads three bare points another way than V27, whose way clautolisp has.
+- LASTPOINT becomes (0 0 0) after a change of UCS; clautolisp does not keep it, nor starts an @ from
+  the last point of an earlier command.
+- getpoint, getcorner and the other prompts with a point typed at the terminal: still in the world.
+- BREAK of an LWPOLYLINE (BricsCAD V27 breaks it at the points of the arc nearest to those given;
+  AutoCAD 2022 waited for more input in the probe).
+- XLINE Bisect and Offset; the options of -MTEXT Linespacing and Columns are read, without effect.
+- The outline of a flat entity whose 210 is not that of the world is taken from its own coordinates
+  by ssget and the windows of commands.

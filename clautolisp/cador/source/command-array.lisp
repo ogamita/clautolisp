@@ -21,17 +21,24 @@
 (defun %copy-translated (host entity dx dy &optional (dz 0.0d0))
   (%copy-moved host entity (%translation dx dy dz) :in-command t))
 
-(defun %copy-rotated (host entity cx cy angle rotate-items)
-  "A copy of ENTITY turned by ANGLE about (CX CY): moved along the circle,
+(defun %copy-rotated (host entity center angle rotate-items)
+  "A copy of ENTITY turned by ANGLE about CENTER: moved along the circle,
 and itself rotated when ROTATE-ITEMS."
-  (if rotate-items
-      (%copy-moved host entity (%rotation (list cx cy 0) '(0.0d0 0.0d0 1.0d0) angle)
-                   :in-command t)
-      ;; Move the item's reference point only, keeping its orientation.
-      (let* ((p (%entity-group-value entity 10)) (c (cos angle)) (s (sin angle))
-             (rx (- (first p) cx)) (ry (- (second p) cy)))
-        (%copy-translated host entity (- (+ cx (- (* c rx) (* s ry))) (first p))
-                          (- (+ cy (+ (* s rx) (* c ry))) (second p))))))
+  (let ((turn (%rotation center (%command-direction '(0.0d0 0.0d0 1.0d0)) angle)))
+    (if rotate-items
+        (%copy-moved host entity turn :in-command t)
+        ;; Move the item's reference point only, keeping its orientation.
+        (let* ((p (%3d (%entity-group-value entity 10)))
+               (p (if *command-ucs*
+                      (%plane->world (%plane-axes (%3d (or (%entity-group-value entity 210) '(0 0 1)))) p)
+                      p))
+               (way (%v- (%move-point turn p) p)))
+          (%copy-translated host entity (first way) (second way) (third way))))))
+
+(defun %copy-along-ucs (host entity dx dy &optional (dz 0.0d0))
+  "A copy of ENTITY moved by (DX DY DZ) in the UCS."
+  (destructuring-bind (x y z) (%command-direction (list dx dy dz))
+    (%copy-translated host entity x y z)))
 
 (defun %rect-array (host entities rows cols row-gap col-gap &key column-major)
   (let ((cells (if column-major
@@ -41,14 +48,14 @@ and itself rotated when ROTATE-ITEMS."
       (destructuring-bind (r c) cell
         (unless (and (zerop r) (zerop c))
           (dolist (e entities)
-            (%copy-translated host e (* c col-gap) (* r row-gap))))))))
+            (%copy-along-ucs host e (* c col-gap) (* r row-gap))))))))
 
 (defun %polar-array (host entities center items fill rotate)
   (let ((step (if (>= (abs fill) 360) (/ fill items) (/ fill (max 1 (1- items))))))
     (loop for i from 1 below items
           for angle = (* i step (/ pi 180))
           do (dolist (e entities)
-               (%copy-rotated host e (first center) (second center) angle rotate)))))
+               (%copy-rotated host e center angle rotate)))))
 
 ;;; -ARRAY: selection, then _Rectangular rows cols row-gap col-gap, or
 ;;; _Polar center items fill-angle rotate?.
@@ -177,7 +184,7 @@ and itself rotated when ROTATE-ITEMS."
                  (loop for l below levels
                        unless (= 0 r c l)
                          do (dolist (e entities)
-                              (%copy-translated host e (* c dx) (* r dy) (* l dz))))))
+                              (%copy-along-ucs host e (* c dx) (* r dy) (* l dz))))))
           (if (%command-bricscad-p)
               (loop for r below rows do (loop for c below cols do (cell r c)))
               (loop for c below cols do (loop for r below rows do (cell r c)))))))

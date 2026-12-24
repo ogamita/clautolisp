@@ -256,7 +256,11 @@ the sense of their curves."
                      (38 height)
                      (42 (if (plane-mirrored plane) (- (%num value)) value))))
                  data)))
-    (%put-normal (if (= height elevation) moved (%put-group moved 38 height))
+    (when (and (/= height elevation) (null (%group data 38)))
+      ;; before the vertices
+      (let ((at (or (position 10 moved :key (lambda (pair) (and (consp pair) (car pair)))) (length moved))))
+        (setf moved (append (subseq moved 0 at) (list (cons 38 height)) (nthcdr at moved)))))
+    (%put-normal moved
                  (plane-normal plane))))
 
 (defun %moved-polyline (data motion)

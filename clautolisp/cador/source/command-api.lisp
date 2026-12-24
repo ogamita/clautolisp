@@ -101,15 +101,70 @@ so a host that never sets CMDECHO keeps echoing. system-variables.issue
                        (read stream))))))
       (and (realp value) (coerce value 'double-float)))))
 
+;;; The points of a command (command-ucs.lisp binds these around it). They are given in the UCS
+;;; *COMMAND-UCS* (ORIGIN X Y), NIL for the world; the entities of a command that draws are
+;;; carried to the world when they are made, the points of another one when they are read.
+
+(defvar *command-ucs* nil "(ORIGIN X Y) of the current UCS, NIL for the world.")
+(defvar *command-draws* nil "Whether the command makes its entities in the UCS.")
+(defvar *command-elevation* 0.0d0 "The Z of a point given without one.")
+(defvar *command-points* nil "A hash table, token -> its point: @ is read once.")
+(defvar *command-last-point* nil "The last point read, from which @ goes.")
+(defvar *command-polyline* nil "The groups of the POLYLINE whose VERTEXes come next.")
+
+(defun %token-coordinates (token)
+  "(values POINT KIND) of the TOKEN x,y[,z] or distance<angle, after a * (KIND :WORLD) or an @
+(KIND :RELATIVE); NIL for another one."
+  (let* ((mark (and (plusp (length token)) (find (char token 0) "*@")))
+         (text (if mark (subseq token 1) token)))
+    (flet ((numbers (separator)
+             (let ((numbers (mapcar #'%command-token-number (%split-string-on separator text))))
+               (and (every #'identity numbers) numbers))))
+      (let ((point (cond ((find #\, text)
+                          (let ((numbers (numbers #\,)))
+                            (and (<= 2 (length numbers) 3) numbers)))
+                         ((find #\< text)
+                          (let ((numbers (numbers #\<)))
+                            (when (= 2 (length numbers))
+                              (let ((angle (* (second numbers) (/ pi 180))))
+                                (list (* (first numbers) (cos angle))
+                                      (* (first numbers) (sin angle)))))))
+                         ((and (eql mark #\@) (string= text "")) (list 0.0d0 0.0d0)))))
+        (when point
+          (values point (case mark (#\* :world) (#\@ :relative))))))))
+
 (defun %command-token-point (token)
-  "The 3D doubles list of an \"x,y[,z]\" command TOKEN, or NIL."
-  (when (and (stringp token) (find #\, token))
-    (let ((numbers (mapcar #'%command-token-number
-                           (%split-string-on #\, token))))
-      (when (and (<= 2 (length numbers) 3)
-                 (every #'identity numbers))
-        (list (first numbers) (second numbers)
-              (or (third numbers) 0.0d0))))))
+  "The 3D doubles list of a command TOKEN that is a point, or NIL. In the UCS for a command that
+draws, in the world for another one."
+  (when (stringp token)
+    (or (and *command-points* (copy-list (gethash token *command-points*)))
+        (multiple-value-bind (given kind) (%token-coordinates token)
+          (when given
+            (let* ((x (first given)) (y (second given)) (z (third given))
+                   (point (if (eq kind :relative)
+                              (%v+ (or *command-last-point* (list 0.0d0 0.0d0 0.0d0))
+                                   (list x y (or z 0.0d0)))
+                              (list x y (or z (if (eq kind :world) 0.0d0 *command-elevation*))))))
+              (when *command-ucs*
+                (cond ((eq kind :world)
+                       (when *command-draws*
+                         (setf point (%move-point (funcall '%frame-inverse *command-ucs*) point))))
+                      ((or *command-draws* (eq kind :relative)))
+                      (t (setf point (%move-point (funcall '%frame-motion *command-ucs*) point))))
+                (when (and (eq kind :relative) (not *command-draws*))
+                  ;; the last point is in the world, the way from it in the UCS
+                  (setf point (%v+ (or *command-last-point* (list 0.0d0 0.0d0 0.0d0))
+                                   (%command-direction (list x y (or z 0.0d0)))))))
+              (when *command-points*
+                (setf (gethash token *command-points*) point
+                      *command-last-point* point))
+              (copy-list point)))))))
+
+(defun %command-direction (vector)
+  "The direction in the world of VECTOR, in the UCS of the command."
+  (if *command-ucs*
+      (%move-vector (funcall '%frame-motion *command-ucs*) vector)
+      vector))
 
 (defun %command-name (token)
   "The upcased command name of TOKEN with the \".\" (English) and \"_\"
@@ -147,7 +202,10 @@ tolerating the \"_\" non-localized prefix."
         "Standard")))
 
 (defun %command-entity (host data)
-  (%host-add-entity host data 'command))
+  (%host-add-entity host (if (and *command-ucs* *command-draws*)
+                             (funcall '%entity-in-ucs host data)
+                             data)
+                    'command))
 
 (defvar *command-input-refused* nil
   "What the running command refused of its input -- a string, the first refusal
@@ -220,13 +278,35 @@ LINE entities; Close appends the closing segment."
     tokens))
 
 (defun %cmd-circle (host tokens)
-  "CIRCLE: center point, then radius."
-  (let ((center (%command-token-point (first tokens))))
+  "CIRCLE: center point, then radius or Diameter and its length; 2P and the ends of a diameter;
+3P and three points."
+  (let ((center (%command-token-point (first tokens)))
+        (count (cond ((%command-option-p (first tokens) "2p" "2point") 2)
+                     ((%command-option-p (first tokens) "3p" "3point") 3))))
+    (when count
+      (let ((points (loop for token in (rest tokens) repeat count
+                          collect (%command-token-point token))))
+        (when (and (= count (length points)) (every #'identity points))
+          (setf tokens (nthcdr (1+ count) tokens))
+          (multiple-value-bind (center radius)
+              (if (= count 2)
+                  (values (%v* 1/2 (%v+ (first points) (second points)))
+                          (/ (%vlen (%v- (second points) (first points))) 2))
+                  (apply #'%circumscribe points))
+            (when (and center (plusp radius))
+              (%command-entity host (list (cons 0 "CIRCLE")
+                                          (cons 8 (%current-layer-name host))
+                                          (cons 10 (list (first center) (second center)
+                                                         (third (first points))))
+                                          (cons 40 radius)))))))
+      (return-from %cmd-circle tokens))
     (when center
       (pop tokens)
-      (let ((radius (%command-token-number (first tokens))))
+      (let* ((diameter (when (%command-option-p (first tokens) "d" "diameter") (pop tokens) t))
+             (radius (%command-token-number (first tokens))))
         (when radius
           (pop tokens)
+          (when diameter (setf radius (/ radius 2)))
           ;; Neither product draws a circle of a negative radius (case 399).
           (if (plusp radius)
               (%command-entity host
@@ -313,7 +393,12 @@ constant width."
       (pop tokens)
       (let ((radius (/ (+ inside outside) 4.0d0))
             (width (/ (- outside inside) 2.0d0))
-            (layer (%current-layer-name host)))
+            (layer (%current-layer-name host))
+            ;; the two vertices are on the x axis of the plane, not on that of the UCS
+            (across (if *command-ucs*
+                        (%move-vector (funcall '%frame-inverse *command-ucs*)
+                                      (first (%plane-axes (%command-direction '(0.0d0 0.0d0 1.0d0)))))
+                        (list 1.0d0 0.0d0 0.0d0))))
         (loop
           (let ((token (first tokens)))
             (cond
@@ -327,12 +412,10 @@ constant width."
                   (list (cons 0 "LWPOLYLINE")
                         (cons 100 "AcDbEntity") (cons 100 "AcDbPolyline")
                         (cons 8 layer)
-                        (cons 90 2) (cons 70 1) (cons 43 width)
-                        (cons 10 (list (- (first center) radius)
-                                       (second center)))
+                        (cons 90 2) (cons 70 1) (cons 43 width) (cons 38 (third center))
+                        (cons 10 (%xy (%v- center (%v* radius across))))
                         (cons 42 1.0d0)
-                        (cons 10 (list (+ (first center) radius)
-                                       (second center)))
+                        (cons 10 (%xy (%v+ center (%v* radius across))))
                         (cons 42 1.0d0)))))
               (t (return))))))))
   tokens)
@@ -452,38 +535,37 @@ SEQEND) deleted."
       (%erase-entity-and-run host entity))
     tokens))
 
+(defun %take-displacement (tokens)
+  "(values VECTOR REST): two points, or one that is the displacement, then RETURN; NIL without."
+  (let* ((alone (when (%command-option-p (first tokens) "d" "displacement") (pop tokens) t))
+         (from (%command-token-point (first tokens)))
+         (to (and from (not alone) (%command-token-point (second tokens)))))
+    (cond (to (values (%v- to from) (cddr tokens)))
+          ((and from (or alone (equal (second tokens) "")))
+           ;; its coordinates, in the UCS
+           (values (%v- from (if *command-ucs* (first *command-ucs*) (list 0.0d0 0.0d0 0.0d0)))
+                   (if alone (rest tokens) (cddr tokens))))
+          (t (values nil (if from (rest tokens) tokens))))))
+
 (defun %cmd-move (host tokens)
-  "MOVE: object selection, RETURN, base point, second point."
+  "MOVE: object selection, RETURN, base point, second point; with RETURN for the second one, or
+after Displacement, the first is the displacement."
   (multiple-value-bind (entities tokens) (%command-selection host tokens)
-    (let ((from (%command-token-point (first tokens))))
-      (when from
-        (pop tokens)
-        (let ((to (%command-token-point (first tokens))))
-          (when to
-            (pop tokens)
-            (let ((dx (- (first to) (first from)))
-                  (dy (- (second to) (second from)))
-                  (dz (- (third to) (third from))))
-              (dolist (entity entities)
-                (%entity-translate host entity dx dy dz)))))))
-    tokens))
+    (multiple-value-bind (vector tokens) (%take-displacement tokens)
+      (when vector
+        (dolist (entity entities)
+          (%move-entity host entity (apply #'%translation vector))))
+      tokens)))
 
 (defun %cmd-copy (host tokens)
   "COPY: object selection, RETURN, base point, second point — clones
-the selection (subentity runs included) displaced by the two points."
+the selection (subentity runs included) displaced by the two points, as MOVE."
   (multiple-value-bind (entities tokens) (%command-selection host tokens)
-    (let ((from (%command-token-point (first tokens))))
-      (when from
-        (pop tokens)
-        (let ((to (%command-token-point (first tokens))))
-          (when to
-            (pop tokens)
-            (let ((dx (- (first to) (first from)))
-                  (dy (- (second to) (second from)))
-                  (dz (- (third to) (third from))))
-              (dolist (entity entities)
-                (%copy-moved host entity (%translation dx dy dz) :in-command t)))))))
-    tokens))
+    (multiple-value-bind (vector tokens) (%take-displacement tokens)
+      (when vector
+        (dolist (entity entities)
+          (%copy-moved host entity (apply #'%translation vector) :in-command t)))
+      tokens)))
 
 (defun %cmd-rotate (host tokens)
   "ROTATE: object selection, RETURN, base point, rotation angle —
@@ -496,11 +578,10 @@ AUNITS applies) and applied in radians."
         (let ((angle (%command-token-number (first tokens))))
           (when angle
             (pop tokens)
-            (let ((radians (* angle (/ pi 180.0d0)))
-                  (bx (first base))
-                  (by (second base)))
+            (let ((motion (%rotation base (%command-direction '(0.0d0 0.0d0 1.0d0))
+                                     (* angle (/ pi 180.0d0)))))
               (dolist (entity entities)
-                (%entity-rotate-one host entity bx by radians)))))))
+                (%move-entity host entity motion)))))))
     tokens))
 
 (defun %cmd-block (host tokens)
@@ -537,15 +618,16 @@ happens (it purges beforehand)."
                                           :name name :data header))
           (clautolisp.drawing:add-block (cador-active-drawing host)
                                         name header))
-        (let ((dx (- (first base)))
-              (dy (- (second base)))
-              (dz (- (third base))))
-          (dolist (entity entities)
-            (setf (entity-handle-block entity) name)
-            (dolist (handle (%entity-subentity-handles host entity))
-              (let ((sub (cador-find-entity-by-handle host handle)))
-                (when sub (setf (entity-handle-block sub) name))))
-            (%entity-translate host entity dx dy dz)))
+        (let ((motion (if *command-ucs*
+                          ;; the axes of the UCS are those of the block
+                          (funcall '%frame-inverse (cons base (rest *command-ucs*)))
+                          (%translation (- (first base)) (- (second base)) (- (third base))))))
+          ;; the entities of the block are new ones, in the order of those selected, which are erased
+          (dolist (entity (sort (copy-list entities) #'<
+                                :key (lambda (entity)
+                                       (parse-integer (entity-handle-id entity) :radix 16))))
+            (%move-entity host (%clone-entity-with-run host entity :signal nil :block name) motion)
+            (%erase-entity-and-run host entity)))
         tokens))))
 
 ;;; --- The 14 SCHMS-driven commands (schms-call-inventory §7/§9) ----
@@ -731,29 +813,42 @@ modelled (a straight-segment approximation)."
                        (cons 100 "AcDbEntity") (cons 100 "AcDbPolyline")
                        (cons 8 (%current-layer-name host))
                        (cons 90 (length points))
-                       (cons 70 (if closed 1 0)))
+                       (cons 70 (if closed 1 0))
+                       (cons 38 (third (first points))))
                  (mapcar (lambda (p) (cons 10 (list (first p) (second p)))) points)))))
     tokens))
 
 (defun %cmd-mtext (host tokens)
-  "MTEXT: first corner point, an optional opposite corner (its width goes to
-group 41), then the text line(s) until RETURN -> an MTEXT entity. The
-interactive Height/Justify/Rotation sub-prompts are consumed; height defaults
-to the current TEXTSIZE (or 2.5)."
+  "MTEXT, -MTEXT: first corner point, the options Height, Justify, Rotation (in degrees) and Style
+(Linespacing and Columns are read only), the opposite corner or Width and the width, which goes to
+group 41, then the text line(s) until RETURN -> an MTEXT entity. The height is TEXTSIZE otherwise."
   (let ((point (%command-token-point (first tokens))))
     (unless point (return-from %cmd-mtext tokens))
     (pop tokens)
-    (let ((width nil))
-      (when (%command-token-point (first tokens))
-        (let ((corner (%command-token-point (pop tokens))))
-          (setf width (abs (- (first corner) (first point))))))
-      ;; consume any sub-keyword + its argument until we reach the text/RETURN
-      (loop while (and (stringp (first tokens))
-                       (%command-option-p (first tokens)
-                                          "h" "height" "j" "justify" "r" "rotation"
-                                          "l" "linespacing" "s" "style" "w" "width" "c" "columns")
-                       (rest tokens))
-            do (pop tokens) (pop tokens))
+    (let ((width nil) (given-height nil) (attachment 1) (rotation 0.0d0) (style nil))
+      (loop
+        (let ((token (first tokens)) (value (second tokens)))
+          (cond ((%command-token-point token)
+                 (pop tokens)
+                 (when width (return))
+                 (let ((way (%v- (%command-token-point token) point)))
+                   (setf width (abs (+ (* (cos rotation) (first way)) (* (sin rotation) (second way)))))))
+                ((and (rest tokens)
+                      (%command-option-p token "h" "height" "j" "justify" "r" "rotation"
+                                         "l" "linespacing" "s" "style" "w" "width" "c" "columns"))
+                 (setf tokens (cddr tokens))
+                 (let ((number (%command-token-number value)))
+                   (cond ((%command-option-p token "h" "height") (setf given-height number))
+                         ((%command-option-p token "s" "style") (setf style value))
+                         ((and number (%command-option-p token "r" "rotation"))
+                          (setf rotation (* number (/ pi 180))))
+                         ((%command-option-p token "j" "justify")
+                          (let ((place (position-if (lambda (name) (%command-option-p value name))
+                                                    '("tl" "tc" "tr" "ml" "mc" "mr" "bl" "bc" "br"))))
+                            (when place (setf attachment (1+ place)))))
+                         ((and number (%command-option-p token "w" "width"))
+                          (setf width (abs number))))))
+                (t (return)))))
       (let ((lines '()))
         (loop
           (let ((token (first tokens)))
@@ -761,7 +856,8 @@ to the current TEXTSIZE (or 2.5)."
                   ((equal token "") (pop tokens) (return))
                   ((%plain-string-token token) (push (pop tokens) lines))
                   (t (return)))))
-        (let ((height (or (let ((c (ignore-errors (cador-sysvar host "TEXTSIZE"))))
+        (let ((height (or (and given-height (plusp given-height) given-height)
+                          (let ((c (ignore-errors (cador-sysvar host "TEXTSIZE"))))
                             (and c (numberp (sysvar-cell-value c))
                                  (plusp (sysvar-cell-value c))
                                  (coerce (sysvar-cell-value c) 'double-float)))
@@ -772,9 +868,11 @@ to the current TEXTSIZE (or 2.5)."
                          (cons 100 "AcDbEntity") (cons 100 "AcDbMText")
                          (cons 8 (%current-layer-name host))
                          (cons 10 (copy-list point)) (cons 40 height)
-                         (cons 71 1)
-                         (cons 7 (%current-text-style-name host))
+                         (cons 71 attachment)
+                         (cons 7 (or style (%current-text-style-name host)))
                          (cons 1 (format nil "~{~A~^\\P~}" (nreverse lines))))
+                   (unless (zerop rotation)
+                     (list (cons 11 (%spatial (%direction rotation))) (cons 50 rotation)))
                    (when (and width (plusp width)) (list (cons 41 width)))))))))
   tokens)
 
@@ -817,13 +915,12 @@ across the line, erasing the originals when the source is deleted."
             (pop tokens)
             (let* ((delete-source
                      (and (%command-option-p (first tokens) "y" "yes")
-                          (progn (pop tokens) t)))
-                   (x1 (first p1)) (y1 (second p1))
-                   (x2 (first p2)) (y2 (second p2)))
+                          (progn (pop tokens) t))))
               (when (%command-option-p (first tokens) "n" "no") (pop tokens))
               (dolist (entity entities)
                 (%copy-moved host entity
-                             (%reflection (list x1 y1 0) (list (- y1 y2) (- x2 x1) 0))
+                             (%reflection p1 (%cross-product (%command-direction '(0 0 1))
+                                                             (%v- p2 p1)))
                              :mirror-text (%mirror-text-p host) :in-command t)
                 (when delete-source (%erase-entity-and-run host entity))))))))
     tokens))
@@ -876,21 +973,25 @@ like attribute values are consumed so the driven sequence keeps flowing."
                                                       (first tokens)))
                                                 (let ((answer (pop tokens)))
                                                   (and (string/= answer "") answer))))))
-                  (%place-block host name point
-                                (* factor xscale) (* factor yscale) (* factor xscale)
-                                (* (coerce rotation 'double-float) (/ pi 180.0d0))
-                                :layer (%current-layer-name host) :texts texts)
+                  (let ((ename (%place-block host name point
+                                             (* factor xscale) (* factor yscale) (* factor xscale)
+                                             (* (coerce rotation 'double-float) (/ pi 180.0d0))
+                                             :layer (%current-layer-name host) :texts texts)))
+                    (when (and ename *command-ucs*)
+                      (%move-entity host (cador-find-entity-by-handle
+                                          host (ename->handle ename 'command host))
+                                    (funcall '%frame-motion *command-ucs*))))
                   tokens)))
             (%command-entity
              host
+             ;; no 66: neither product lists one for an INSERT without attributes
              (list (cons 0 "INSERT")
                    (cons 100 "AcDbEntity") (cons 100 "AcDbBlockReference")
                    (cons 8 (%current-layer-name host))
                    (cons 2 name) (cons 10 (copy-list point))
                    (cons 41 (* factor xscale)) (cons 42 (* factor yscale))
                    (cons 43 factor)
-                   (cons 50 (* (coerce rotation 'double-float) (/ pi 180.0d0)))
-                   (cons 66 0))))
+                   (cons 50 (* (coerce rotation 'double-float) (/ pi 180.0d0))))))
           ;; consume trailing attribute values (up to RETURN / the next command)
           (when attreq
             (loop
@@ -1045,16 +1146,6 @@ context (cador is model-only); BROWSER/SHELL launch external processes
   (declare (ignore host))
   (%consume-through-return tokens))
 
-(defun %cmd-ucs (host tokens)
-  "UCS: World makes the world coordinate system current; the other options have no effect."
-  (when (member (%com-string (first tokens)) '("W" "_W" "WORLD" "_WORLD" "")
-                :test #'equalp)
-    (loop for (variable value) in '(("UCSNAME" "") ("UCSORG" (0d0 0d0 0d0))
-                                    ("UCSXDIR" (1d0 0d0 0d0)) ("UCSYDIR" (0d0 1d0 0d0))
-                                    ("WORLDUCS" 1))
-          do (host-set-derived-sysvar host variable (if (consp value) (copy-list value) value))))
-  (%consume-through-return tokens))
-
 ;;; --- The command table --------------------------------------------
 ;;;
 ;;; Command name -> handler (HOST TOKENS) -> remaining TOKENS. Each
@@ -1091,7 +1182,7 @@ tokens it did not consume.")
 ;; The 14 SCHMS-driven commands (schms-call-inventory section 9).
 (define-cador-command "ARC"     '%cmd-arc)
 (define-cador-command "PLINE"   '%cmd-pline)
-(define-cador-command "MTEXT"   '%cmd-mtext)
+(define-cador-command '("MTEXT" "-MTEXT") '%cmd-mtext)
 (define-cador-command "WIPEOUT" '%cmd-wipeout)
 (define-cador-command "MIRROR"  '%cmd-mirror)
 (define-cador-command '("INSERT" "-INSERT")     '%cmd-insert)
@@ -1100,7 +1191,6 @@ tokens it did not consume.")
 ;; Recognised, but model-only no-ops (viewport / coordinate context /
 ;; external process / deferred edit): consume the input line and keep
 ;; flowing.
-(define-cador-command "UCS" '%cmd-ucs)
 (define-cador-command '("ZOOM" "BROWSER" "SHELL")
                       '%cmd-recognised-noop)
 ;; Core-now commands (alref Phase 4 S1) whose subject the headless model
@@ -1219,6 +1309,8 @@ LISP error), but for a COMMAND-S that starts with a name AutoCAD does not know
 fails, and an unknown command, are reported on the console with a `; cador:'
 notice (subject to CMDECHO, as the echo is) instead of vanishing: either is
 clautolisp declining what the program asked for (cador-4 slice 4)."
+  ;; each token its own object: see *COMMAND-POINTS*
+  (setf tokens (mapcar (lambda (token) (if (stringp token) (copy-seq token) token)) tokens))
   (loop with first = tokens
         while tokens
         do (let* ((refused (%bare-international-name host (first tokens)))
@@ -1237,7 +1329,9 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                           (multiple-value-bind (rest ok)
                               (handler-case (values (let ((*cador-command-nesting*
                                                             (1+ *cador-command-nesting*)))
-                                                      (funcall handler host (rest tokens)))
+                                                      (funcall '%call-in-ucs host name
+                                                               (lambda ()
+                                                                 (funcall handler host (rest tokens)))))
                                                     t)
                                 (error (condition)
                                   (%command-notice host "~A failed: ~A" name condition)

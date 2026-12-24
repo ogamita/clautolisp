@@ -286,6 +286,7 @@
    (:file "cador/source/dimension-properties")
    (:file "cador/source/entity-part-methods")
    (:file "cador/source/command-pedit")
+   (:file "cador/source/command-ucs")
    (:file "cador/source/record-properties")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))

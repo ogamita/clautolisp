@@ -299,9 +299,10 @@ than signalling (the builtin layer validates gross filter shape)."
 ;;; rectangle P1-P2, (ssget "_C" P1 P2) those INSIDE OR CROSSING it -- an
 ;;; entity crossing a boundary with no vertex inside included
 ;;; (ssget-crossing-selection-unsupported). The rectangle is taken in the XY
-;;; plane of the WCS: cador has no view, and its UCS is the WCS.
+;;; plane of the WCS: cador has no view. The points are given in the current
+;;; UCS (probe-ucs-command-3.lsp, 2026-12-24).
 ;;; SPEC-UNCERTAIN: the vendors' view-dependent behaviour (an entity off
-;;; screen) and a non-world UCS are not modelled.
+;;; screen) is not modelled.
 ;;;
 ;;; Exact for LINE, LWPOLYLINE (straight segments; a bulge is taken as its
 ;;; chord), CIRCLE, ARC (sampled), POINT; the other kinds use the entity's
@@ -432,7 +433,7 @@ else from %ENTITY-BOUNDING-BOX; NIL when it has no geometry."
 
 (defun %ss-select-in-rect (host filter rect predicate)
   "The pickset AP of the graphical main-space entities satisfying PREDICATE
-over RECT and FILTER, in creation order, or NIL when none does."
+over RECT and FILTER, the newest first, or NIL when none does."
   (let ((matches '()))
     (dolist (handle (reverse (cador-creation-order host)))
       (let ((entity (gethash handle (cador-entities host))))
@@ -443,9 +444,90 @@ over RECT and FILTER, in creation order, or NIL when none does."
                    (funcall predicate host entity rect))
           (push entity matches))))
     (and matches
-         (let ((set (make-pickset :members (nreverse matches))))
+         (let ((set (make-pickset :members matches)))
            (cador-register-pickset host set)
            (pickset->ap set)))))
+
+;;; (ssget "_WP" POINTS), "_CP", "_F" and (ssget POINT): probe-ucs-command-3.lsp,
+;;; AutoCAD 2022, BricsCAD V25.2 and V27.1, 2026-12-24. The newest is first, but
+;;; along a fence on AutoCAD, where they come as the fence meets them.
+
+(defun %ss-in-polygon-p (point polygon)
+  "Whether the 2D POINT is in the closed chain of segments POLYGON."
+  (let ((in nil) (x (first point)) (y (second point)))
+    (loop for ((x0 y0) (x1 y1)) in polygon
+          when (and (not (eq (> y0 y) (> y1 y)))
+                    (< x (+ x0 (/ (* (- x1 x0) (- y y0)) (- y1 y0)))))
+            do (setf in (not in)))
+    in))
+
+(defun %ss-way-along (fence outline)
+  "How far along the segments FENCE is the first one that meets OUTLINE, and where on it."
+  (loop for (a b) in fence
+        for index from 0
+        for d = (%v- b a)
+        for ways = (loop for (p q) in outline
+                         when (funcall '%segments-intersect-p a b p q)
+                           collect (let* ((e (%v- q p))
+                                          (den (- (* (first d) (second e)) (* (second d) (first e))))
+                                          (w (%v- p a)))
+                                     (if (zerop den)
+                                         0
+                                         (/ (- (* (first w) (second e)) (* (second w) (first e)))
+                                            den))))
+        when ways return (+ index (reduce #'min ways))))
+
+(defun %ss-select-by-chain (host filter points method)
+  "The pickset of METHOD -- \"WP\", \"CP\", \"F\", or NIL for a pick at the only point of POINTS."
+  (let* ((entities (remove-if-not (lambda (entity)
+                                    (or (null filter) (entity-matches-filter-p entity filter)))
+                                  (funcall '%selectable-entities host)))
+         (points (mapcar #'%ss-xy points))
+         (chain (loop for (a b) on (if (equal method "F") points (append points (list (first points))))
+                      while b collect (list a b))))
+    (flet ((meets-p (outline)
+             (loop for (a b) in chain
+                   thereis (loop for (p q) in outline
+                                 thereis (funcall '%segments-intersect-p a b p q))))
+           (inside-p (outline every)
+             (funcall (if every #'every #'some)
+                      (lambda (segment) (%ss-in-polygon-p (first segment) chain)) outline)))
+      (let ((members
+              (if (null method)
+                  (let ((picked (find-if (lambda (entity)
+                                           (<= (funcall '%entity-point-distance host entity (first points))
+                                               (symbol-value '*pick-tolerance*)))
+                                         entities)))
+                    (and picked (list picked)))
+                  (remove-if-not (lambda (entity)
+                                   (let ((outline (funcall '%entity-outline host entity)))
+                                     (cond ((null outline) nil)
+                                           ((equal method "WP") (and (inside-p outline t)
+                                                                     (not (meets-p outline))))
+                                           ((equal method "F") (meets-p outline))
+                                           (t (or (inside-p outline nil) (meets-p outline))))))
+                                 entities))))
+        (when (and (equal method "F") (rest members))
+          (let ((along (stable-sort (reverse members) #'<
+                                    :key (lambda (entity)
+                                           (%ss-way-along chain (funcall '%entity-outline host entity))))))
+            (unless (equal along members)
+              (clautolisp.autolisp-runtime:report-vendor-divergence
+               "result-order" "SSGET" "a fence" "along the fence" "the newest first")
+              (unless (eq (ignore-errors (%current-product)) :bricscad)
+                (setf members along)))))
+        (and members
+             (let ((set (make-pickset :members members)))
+               (cador-register-pickset host set)
+               (pickset->ap set)))))))
+
+(defun %ss-world-points (host points)
+  "The POINTS given to SSGET, in the UCS, in the world."
+  (let ((frame (funcall '%ucs-frame host)))
+    (if (funcall '%world-frame-p frame)
+        points
+        (let ((motion (funcall '%frame-motion frame)))
+          (mapcar (lambda (point) (funcall '%move-point motion (%3d point))) points)))))
 
 ;;; --- Method definitions ------------------------------------------
 
@@ -568,7 +650,17 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
            "unknown-mode" "SSGET" "a word that starts with X" "the mode X" "nil")
           (clautolisp.autolisp-runtime:report-vendor-divergence
            "unknown-mode" "SSGET" "a string that is no mode" "an error" "nil")))
+    (when points
+      (unless (every (lambda (p) (and (consp p) (realp (first p)) (consp (rest p)) (realp (second p))))
+                     points)
+        (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
+         :invalid-ssget-arguments "SSGET ~@[~S ~]needs points, got ~S." mode-string points))
+      (setf points (%ss-world-points host points)))
     (cond
+      ((and points (null mode-string))
+       (%ss-select-by-chain host filter points nil))
+      ((and points (find-if (lambda (method) (%ssget-method-p mode-string method)) '("WP" "CP" "F")))
+       (%ss-select-by-chain host filter points (string-upcase (string-left-trim "_" mode-string))))
       ;; Inside a LISP command run by COMMAND, the selection comes from
       ;; COMMAND's remaining input, up to its RETURN (as on the vendors).
       ((and (null mode-string) (cador-pending-input host))
@@ -677,8 +769,8 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
       (t
        (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
         :unsupported-ssget-mode
-        "cador does not yet support ssget mode ~S; accepted modes are ~S, ~S, ~S, ~S and ~S."
-        mode-string "X" "_X" "_I" "_W" "_C")))))
+        "cador does not yet support ssget mode ~S; accepted modes are ~{~S~^, ~}."
+        mode-string '("_X" "_A" "_I" "_L" "_P" "_W" "_C" "_WP" "_CP" "_F"))))))
 
 (defmethod host-ssadd ((host cador) ap ename)
   ;; (ssadd)        — create a new empty pickset (handled via the

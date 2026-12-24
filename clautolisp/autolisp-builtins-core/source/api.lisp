@@ -7583,6 +7583,8 @@ group."
   ;; (ssget "_W" P1 P2 [FILTER]) / (ssget "_C" P1 P2 [FILTER]): a window
   ;; or crossing over the rectangle P1-P2 (ssget-crossing-selection-
   ;; unsupported); the points travel to the host as :POINTS.
+  ;; (ssget "_WP" POINTS [FILTER]), "_CP" and "_F": a polygon or a fence;
+  ;; (ssget POINT): what is at that point.
   (let* ((host (current-evaluation-host))
          mode filter points)
     (cond
@@ -7591,6 +7593,7 @@ group."
        (let ((only (first arguments)))
          (cond
            ((typep only 'autolisp-string) (setf mode only))
+           ((and (consp only) (realp (first only))) (setf points (list only)))
            ((listp only) (setf mode (make-autolisp-string "X")
                               filter only))
            (t (signal-builtin-argument-error
@@ -7604,6 +7607,13 @@ group."
        (setf mode (first arguments)
              points (list (second arguments) (third arguments))
              filter (fourth arguments)))
+      ((and (typep (first arguments) 'autolisp-string)
+            (member (string-left-trim "_" (autolisp-string-value (first arguments)))
+                    '("WP" "CP" "F") :test #'string-equal)
+            (consp (second arguments)))
+       (setf mode (first arguments) points (second arguments) filter (third arguments)))
+      ((and (consp (first arguments)) (realp (first (first arguments))))
+       (setf points (list (first arguments)) filter (second arguments)))
       (t
        (setf mode (first arguments)
              filter (second arguments))))
@@ -8461,7 +8471,21 @@ none."
       (when (clautolisp.autolisp-runtime:foreign-operators-absent-p)
         (return-from builtin-getvar nil))
       (%dispatch-lispsys-foreign-dialect-diagnostic "GETVAR"))
-    (host-getvar (%sysvar-host (current-evaluation-host)) string)))
+    (let ((host (%sysvar-host (current-evaluation-host))))
+      (%in-current-ucs host string (host-getvar host string)))))
+
+(defun %in-current-ucs (host name value)
+  "VALUE of the variable NAME as GETVAR gives it: the view is in the coordinates of the current
+UCS (AutoCAD 2022, BricsCAD V25 and V27: probes/sunset/probe-ucs-command.lsp)."
+  (if (and (consp value)
+           (member name '("VIEWDIR" "TARGET" "VIEWCTR") :test #'string-equal)
+           (eql 0 (host-getvar host "WORLDUCS")))
+      (destructuring-bind (origin x y z) (%trans-ucs-frame host)
+        (let ((from (if (string-equal name "VIEWDIR") '(0d0 0d0 0d0) origin))
+              (point (%trans-doubles value)))
+          (loop for axis in (list x y z)
+                collect (reduce #'+ (mapcar (lambda (p o a) (* (- p o) a)) point from axis)))))
+      value))
 
 (defun lispsys-registry-key (&optional (dialect (ignore-errors (current-evaluation-dialect))))
   "Where LISPSYS is persisted for DIALECT's product, the way the vendor keeps
@@ -15165,21 +15189,18 @@ unknown name, as on BricsCAD."
 ;;;   - a LINE: origin its start point, X along it, Y = normal x X; a CIRCLE:
 ;;;     origin its centre, X and Y its OCS axes.
 ;;;
-;;; clautolisp's UCS command only knows World, so only these functions feed the
-;;; previous-UCS stack. SPEC-UNCERTAIN (not measured): the other entity kinds
+;;; They share the previous-UCS stack, *UCS-PREVIOUS-STACKS*, with the command
+;;; UCS (cador/source/command-ucs.lisp). SPEC-UNCERTAIN (not measured): the other entity kinds
 ;;; (origin the group-10 point, X and Y the OCS axes turned by group 50) and
 ;;; VL-UCS-VIEW off the top view (X and Y the arbitrary axes of VIEWDIR, the
 ;;; origin kept).
 
-(defvar *ucs-previous-stacks*
-  (or (clautolisp.autolisp-runtime:make-weak-key-eq-hash-table)
-      (make-hash-table :test 'eq))
-  "Host -> the UCSs VL-UCS-PREVIOUS can return to, most recent first.")
-
 (defun %current-ucs (host)
   (list (host-getvar host "UCSORG")
         (host-getvar host "UCSXDIR")
-        (host-getvar host "UCSYDIR")))
+        (host-getvar host "UCSYDIR")
+        (let ((name (host-getvar host "UCSNAME")))
+          (if (typep name 'autolisp-string) (autolisp-string-value name) name))))
 
 (defun %install-ucs (host origin xdir ydir)
   (flet ((d (v) (mapcar (lambda (c) (coerce c 'double-float)) v)))
@@ -15210,7 +15231,9 @@ current. Returns T."
   (let* ((host (current-evaluation-host))
          (previous (pop (gethash host *ucs-previous-stacks*))))
     (when previous
-      (apply #'%install-ucs host previous))
+      (destructuring-bind (origin xdir ydir &optional name) previous
+        (%install-ucs host origin xdir ydir)
+        (when name (host-set-derived-sysvar host "UCSNAME" name))))
     nil))
 
 (defun %normal-axes (normal)

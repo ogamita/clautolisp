@@ -332,7 +332,7 @@ error comes back as (:ERROR message)."
   ;; case 312; a mode cador lacks stays an error that says so
   (%edge-line-rows '(("(ssget \"BOGUS\")" :error :error nil)))
   (dolist (dialect +list-edge-dialects+)
-    (let ((message (second (%cador-edge-run dialect "(ssget \"_WP\" '((0 0) (1 0) (1 1)))"))))
+    (let ((message (second (%cador-edge-run dialect "(ssget \"_G\" \"GRP\")"))))
       (is (and message (search "does not yet support" message)) "~S: ~S" dialect message))))
 
 (test geometry-arguments-of-the-catalogue

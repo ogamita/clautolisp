@@ -1,0 +1,14 @@
+product AutoCAD 24.1s (LMS Tech)
+ssget w along ucs none
+ssget w along screen 2
+ssget c along ucs none
+ssget c along screen 2 1
+erase along ucs leaves 1 2
+erase along screen leaves 1
+world mtext 50 0.5 11 (0.87758 0.47943 0) Rotation 0.5
+turned mtext 50 -0.2854 11 (0.87758 0.47943 0) Rotation -0.2854
+turned entmod 0.25 mtext 50 0.25 11 (0.51018 0.86007 0) Rotation 0.25
+turned entmake 0.5 mtext 50 0.5 11 (0.28154 0.95955 0) Rotation 0.5
+tilted mtext 50 1.2854 11 (0.28154 0.95955 0) Rotation 1.2854
+world again mtext 50 1.2854 11 (0.28154 0.95955 0) Rotation 1.2854
+DONE

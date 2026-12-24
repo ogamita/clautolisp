@@ -1,0 +1,14 @@
+product BricsCAD 27.0 BricsCAD
+ssget w along ucs none
+ssget w along screen 2
+ssget c along ucs none
+ssget c along screen 2 1
+erase along ucs leaves 1 2
+erase along screen leaves 1
+world mtext 50 0.5 11 (0.87758 0.47943 0) Rotation 0.5
+turned mtext 50 0.5 11 (0.87758 0.47943 0) Rotation 5.99779
+turned entmod 0.25 mtext 50 0.25 11 (0.96891 0.2474 0) Rotation 5.74779
+turned entmake 0.5 mtext 50 0.5 11 (0.87758 0.47943 0) Rotation 5.99779
+tilted mtext 50 0.5 11 (0.87758 0.47943 0) Rotation 5.99779
+world again mtext 50 0.5 11 (0.87758 0.47943 0) Rotation 0.5
+DONE

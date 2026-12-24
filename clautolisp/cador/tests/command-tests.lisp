@@ -407,7 +407,8 @@
                  (< (abs (- 5.0d0 (second p))) 1d-9))))
       (is (< (abs (- 2.0d0 (%ct-group data 41))) 1d-9))        ; xscale
       (is (< (abs (- 3.0d0 (%ct-group data 42))) 1d-9))        ; yscale
-      (is (= 0 (%ct-group data 66))))))                        ; no attributes
+      ;; no attributes, no 66 (probe-ucs-command-2.lsp, the three products)
+      (is (null (%ct-group data 66))))))
 
 (test command-insert-consumes-attribute-values-and-keeps-flowing
   ;; Attribute values are swallowed (not modelled — schms §9), and a command

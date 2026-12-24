@@ -1361,7 +1361,7 @@ token sequence through the selected backend's command channel. cador
 *executes* the commands it implements (~LINE~, ~CIRCLE~, ~TRIM~,
 ~HATCH~, ~-VPORTS~, ~NEW~ / ~OPEN~ / ~SAVE~ ...: the command chapter of
 the AutoLISP Spec), accepts a few that have no effect headless (~ZOOM~,
-~UCS~ ...) as no-ops, and stops interpreting the tokens, without an
+~SHELL~ ...) as no-ops, and stops interpreting the tokens, without an
 error, at a command it does not know or one that fails -- leaving a
 ~; cador: ... -- the rest of the command sequence is ignored.~ line on the
 console (silenced by ~CMDECHO~ 0). Every normalized token sequence
@@ -1373,6 +1373,17 @@ a per-session log; ~command~ returns ~nil~. Read the log back with
 ~--host nihil~ every ~command~ call
 signals ~:host-not-supported~ (~vl-cmdf~ instead returns ~nil~, per
 its T / nil success contract).
+
+A point given to a command is in the current UCS, as in AutoCAD and
+BricsCAD: ~"X,Y"~ without a Z is at ~ELEVATION~, ~"*X,Y,Z"~ is in the
+world, ~"@X,Y"~ and ~"@D<A"~ go from the last point of the command. The
+command ~UCS~ has the options World, Origin, X, Y, Z, 3point, ZAxis,
+OBject, View, orthoGraphic, Previous, and NAmed with Save, Restore and
+Delete, or takes the points alone; ~vl-ucs-previous~ and ~Previous~ go
+back through the same UCSs. The names ~*TOP*~ ... that orthoGraphic
+gives on AutoCAD are the English ones. ~ssget~ reads its points in the
+UCS too, with the modes ~_W~, ~_C~, ~_WP~, ~_CP~ and ~_F~ or a point
+alone; the sides of a window are parallel to those of the plan view.
 
 *** Angles in DXF files
 
@@ -1590,8 +1601,9 @@ provides that surface through the host backend:
 - *Tables.* ~vla-get-registeredapplications~, ~vla-get-usercoordinatesystems~, ~vla-get-views~ and
   ~vla-get-viewports~ show the records ~tblsearch~ does, with ~Add~, ~Item~ and ~Count~; a record
   has ~Name~, ~Delete~ and its own properties. ~vla-put-activeucs~ sets ~UCSNAME~, ~UCSORG~,
-  ~UCSXDIR~ and ~UCSYDIR~, and the command ~UCS~ ~World~ leaves it; entities and prompts stay in
-  world coordinates. AutoCAD refuses a UCS whose axes are not perpendicular, BricsCAD does not.
+  ~UCSXDIR~ and ~UCSYDIR~, as the command ~UCS~ does; the points given to commands are then in
+  that UCS, those of ~entmake~, ~entget~ and the properties stay in world coordinates.
+  AutoCAD refuses a UCS whose axes are not perpendicular, BricsCAD does not.
   What is set on the active viewport takes effect at once.
 - *Selection sets.* ~vla-get-selectionsets~ has ~Add~, ~Item~ and ~Count~; a set has ~Select~
   (window, crossing, previous, last, all), ~SelectByPolygon~, ~SelectAtPoint~, ~AddItems~,
