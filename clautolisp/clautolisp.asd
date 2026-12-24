@@ -324,6 +324,7 @@
    (:file "cador/source/command-trim-hatch")
    (:file "cador/source/area-around")
    (:file "cador/source/subentities")
+   (:file "cador/source/selection-methods")
    (:file "cador/source/command-pedit-options")
    (:file "cador/source/command-image")
    (:file "cador/source/raster-images")

@@ -1266,7 +1266,8 @@ read texts as AutoCAD."
  :dialects
  "(getvar nil), (vl-symbol-value nil), (vl-bb-ref nil), (vl-doc-ref nil), (startapp nil)
 and (setview nil) are nil on BricsCAD V25 / V27 and an error on AutoCAD 2022. The
-BricsCAD dialects answer nil, the others signal."
+BricsCAD dialects answer nil, the others signal. The other way round, SSNAMEX with nil for
+its index tells of every entity on AutoCAD and is an error on BricsCAD."
  :rationale
  "An unset variable goes unnoticed on BricsCAD."
  :references
@@ -1703,7 +1704,8 @@ signals its own error: BricsCAD V26 (macOS) then crashes when a document is open
  "VL-BB-REF of a symbol, SETCFG outside AppData/, CVUNIT of temperatures, the
 VL-REGISTRY- functions with a key without a root or a binary value, ARXLOAD and ARXUNLOAD
 that fail with a value for that case, VL-VBALOAD, VL-VBARUN, GRTEXT, VL-GET-RESOURCE,
-VL-BT, ALLOC of less than 1, and (ssget \"_L\") when the newest entity does not show. Each
+VL-BT, ALLOC of less than 1, (ssget \"_L\") when the newest entity does not show, and SSNAMEX
+of a set taken by a window, a polygon or a fence or as the implied one. Each
 product's dialects do as it does; clautolisp and lax do as AutoCAD, but for the registry
 and (ssget \"_L\"), where they do as BricsCAD. A warning under --strict too."
  :rationale

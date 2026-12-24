@@ -20,9 +20,11 @@
 ;;; --- Selection set (session state) ------------------------------
 
 (defstruct pickset
-  "Bag of entity-handles preserving insertion order."
+  "Bag of entity-handles preserving insertion order. PICKED tells how members were
+selected, ((ENTITY METHOD . PLACE) ...), for SSNAMEX: see selection-methods.lisp."
   (id      (gensym "SS-") :type t)
-  (members nil :type list))
+  (members nil :type list)
+  (picked  nil :type list))
 
 ;;; --- COM object (session state) ---------------------------------
 
@@ -274,6 +276,8 @@ that is not part of a drawing."))
   (pickfirst nil)
   ;; the members of the last selection SSGET made, for its "_P"
   (previous-selection '())
+  ;; how that selection took them, as PICKSET-PICKED
+  (previous-picked '())
   ;; the handles of what the last ERASE, -BLOCK or -WBLOCK took away, for OOPS
   (oops-handles '())
   ;; command-layer-tools.lisp: the layers as they were before LAYISO, for LAYUNISO
@@ -329,6 +333,7 @@ that is not part of a drawing."))
 (%define-document-session-accessor cador-picksets doc-session-picksets)
 (%define-document-session-accessor cador-pickfirst doc-session-pickfirst)
 (%define-document-session-accessor cador-previous-selection doc-session-previous-selection)
+(%define-document-session-accessor cador-previous-picked doc-session-previous-picked)
 (%define-document-session-accessor cador-oops-handles doc-session-oops-handles)
 (%define-document-session-accessor cador-layer-isolation doc-session-layer-isolation)
 (%define-document-session-accessor cador-layer-states doc-session-layer-states)

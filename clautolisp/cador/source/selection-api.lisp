@@ -448,10 +448,17 @@ else from %ENTITY-BOUNDING-BOX; NIL when it has no geometry."
                    (or (null filter) (member entity entities) (entity-matches-filter-p entity filter)))
                  (funcall '%with-groups host entities)))
 
-(defun %ss-select-in-rect (host filter rect predicate)
-  "The pickset AP of the graphical main-space entities satisfying PREDICATE
-over RECT and FILTER, the newest first, or NIL when none does."
-  (let ((matches '()))
+(defun %ss-picked (members method place)
+  "MEMBERS as PICKSET-PICKED has them: all taken by METHOD at the same PLACE."
+  (loop for entity in members collect (list* entity method place)))
+
+(defun %ss-select-in-rect (host filter points method)
+  "The pickset AP of the graphical main-space entities inside the rectangle of
+the two POINTS (METHOD \"W\"), or meeting it, that FILTER takes, the newest first,
+or NIL when there are none."
+  (let ((matches '())
+        (rect (%ss-rect (first points) (second points)))
+        (predicate (if (equal method "W") #'%ss-entity-inside-rect-p #'%ss-entity-meets-rect-p)))
     (dolist (handle (reverse (cador-creation-order host)))
       (let ((entity (gethash handle (cador-entities host))))
         (when (and entity (not (entity-handle-deleted-p entity))
@@ -462,7 +469,9 @@ over RECT and FILTER, the newest first, or NIL when none does."
           (push entity matches))))
     (setf matches (%ss-with-groups host filter matches))
     (and matches
-         (let ((set (make-pickset :members matches)))
+         (let ((set (make-pickset :members matches
+                                  :picked (%ss-picked matches (if (equal method "W") 2 3)
+                                                      (cons :rectangle points)))))
            (cador-register-pickset host set)
            (pickset->ap set)))))
 
@@ -541,7 +550,12 @@ over RECT and FILTER, the newest first, or NIL when none does."
             (setf members along)))))
     (setf members (%ss-with-groups host filter members))
     (and members
-         (let ((set (make-pickset :members members)))
+         (let ((set (make-pickset
+                     :members members
+                     :picked (cond ((null method) (%ss-picked members 1 (cons :point points)))
+                                   ((equal method "F") (%ss-picked members 4 (cons :fence points)))
+                                   (t (%ss-picked members (if (equal method "WP") 2 3)
+                                                  (cons :polygon points)))))))
            (cador-register-pickset host set)
            (pickset->ap set)))))
 
@@ -628,8 +642,9 @@ newest one whose layer is neither frozen nor off."
   (declare (ignore filter))
   (let ((selection (call-next-method)))
     (when selection
-      (setf (cador-previous-selection host)
-            (copy-list (pickset-members (ap->pickset host selection 'ssget)))))
+      (let ((set (ap->pickset host selection 'ssget)))
+        (setf (cador-previous-selection host) (copy-list (pickset-members set))
+              (cador-previous-picked host) (copy-list (pickset-picked set)))))
     selection))
 
 (defun %ssget-mode-string-p (string)
@@ -734,7 +749,8 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
                   (push entity matches)))
               ;; Consume-on-read: taking the implied set clears it.
               (setf (cador-pickfirst host) nil)
-              (let ((set (make-pickset :members (nreverse matches))))
+              (let ((set (make-pickset :picked (%ss-picked matches 6 '())
+                                       :members (nreverse matches))))
                 (and (pickset-members set)
                      (progn (cador-register-pickset host set)
                             (pickset->ap set)))))))))
@@ -746,10 +762,7 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
          (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
           :invalid-ssget-arguments
           "SSGET ~S needs two corner points, got ~S." mode-string points))
-       (%ss-select-in-rect host filter (%ss-rect (first points) (second points))
-                           (if (string-equal (string-left-trim "_" mode-string) "W")
-                               #'%ss-entity-inside-rect-p
-                               #'%ss-entity-meets-rect-p)))
+       (%ss-select-in-rect host filter points (string-upcase (string-left-trim "_" mode-string))))
       ((%ssget-method-p mode-string "A")
        (%ss-select-if host filter #'main-space-entity-p :all))
       ((%ssget-method-p mode-string "P")
@@ -759,7 +772,8 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
                                                 (entity-matches-filter-p entity filter))))
                                      (cador-previous-selection host))))
          (and members
-              (let ((set (make-pickset :members (copy-list members))))
+              (let ((set (make-pickset :members (copy-list members)
+                                       :picked (copy-list (cador-previous-picked host)))))
                 (cador-register-pickset host set)
                 (pickset->ap set)))))
       ((%ssget-method-p mode-string "L")
@@ -830,8 +844,8 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
          (entity (cador-find-entity-by-handle host handle)))
     (cond
       ((and entity (member entity (pickset-members set)))
-       (setf (pickset-members set)
-             (remove entity (pickset-members set)))
+       (setf (pickset-members set) (remove entity (pickset-members set))
+             (pickset-picked set) (remove entity (pickset-picked set) :key #'first))
        ap)
       (t nil))))
 
