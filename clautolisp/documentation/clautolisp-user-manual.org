@@ -2006,6 +2006,9 @@ provides that surface through the host backend:
   ~CELTSCALE~, ~CELWEIGHT~, ~CETRANSPARENCY~ and, but for ActiveX,
   ~THICKNESS~. With ~entmake~ it is so for each group the data do not
   have; ~(62 . 256)~ or ~(6 . "ByLayer")~ asks for by layer.
+- The small commands work too: ~-COLOR~, ~-STYLE~, ~-RENAME~, ~-PURGE~,
+  ~-ATTDEF~, ~3DFACE~, ~ELEV~, ~LIMITS~, ~BASE~, ~SETVAR~, and any
+  writable system variable by its name, ~(command "_.LTSCALE" 2.0)~.
 - A command may be given over several calls:
   ~(command "_.PLINE") (foreach p points (command p)) (command "")~. In
   between it is open: ~CMDACTIVE~ is 1, ~CMDNAMES~ has its name, and the

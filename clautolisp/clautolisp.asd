@@ -295,6 +295,8 @@
    (:file "cador/source/command-group")
    (:file "cador/source/record-properties")
    (:file "cador/source/command-layer")
+   (:file "cador/source/record-rename")
+   (:file "cador/source/command-settings")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))
   :in-order-to ((asdf:test-op

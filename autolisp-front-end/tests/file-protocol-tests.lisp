@@ -1194,88 +1194,72 @@ when the runtime has published one or more timestamps."
 
 ;;; --- end-to-end mock CAD -------------------------------------------
 
-(defun mock-cad-runtime (session
-                         &key (initial-ready-delay 0.05)
-                              (running-delay 0.3)
-                              (done-delay 0.3))
+(defun mock-cad-runtime (session seen-p)
   "A tiny CAD-side runtime emulator. Runs the documented state
 machine — BOOTING (already published by INIT-SESSION) → READY 0 →
-RUNNING 1 → DONE 1 OK → READY 1 → STOPPING → STOPPED — pausing the
-configured delay between transitions so the alfe side has time to
-observe each one.
+RUNNING 1 → DONE 1 OK → READY 1 → STOPPING → STOPPED.
 
-RUNNING-DELAY and DONE-DELAY are the windows during which those two
-TRANSIENT states are observable before status.txt is overwritten. They
-MUST exceed the alfe-side poll primitive's initial back-off
-(=*poll-initial-ms*= = 50 ms) with margin, for the same reason STOPPING
-is held 0.2 s below — otherwise WAIT-FOR-STATUS-PREFIX can poll once,
-land after the window, and then wait out its whole timeout for a state
-that has already been overwritten and will never return. At the old
-0.05 s (BELOW the 50 ms back-off) that was missable even unloaded, and
-routine under a full-suite load — the PROTOCOL-MOCK-CAD-FULL-LIFECYCLE
-half of timing-flakes-in-process-and-socket-tests. A real CAD holds
-RUNNING for as long as the eval runs, so a generous hold is also the
-more faithful emulation, not a test-only fudge.
+RUNNING, DONE and STOPPING are transient: each is held until SEEN-P, a
+function of its name, says that the alfe side has seen it (10 s at most).
+A fixed pause is no guarantee under a full-suite load: the poll that comes
+after it waits out its timeout for a state that never returns
+(timing-flakes-in-process-and-socket-tests, and again on 2026-12-24).
 
 When stdin.txt arrives between READY 0 and RUNNING 1, the runtime
 treats its content as the request body, writes the body verbatim
 to stdout.txt (so the test can verify the round-trip), and deletes
 stdin.txt (destructive consumption per the spec)."
-  (alfe.protocol.file:write-atomic-file
-   (alfe.protocol.file:protocol-session-status-path session)
-   "READY 0")
-  (sleep initial-ready-delay)
-  ;; Wait briefly for a request on stdin.txt
-  (let ((stdin-path (alfe.protocol.file:protocol-session-stdin-path session))
-        (request nil)
-        (deadline (+ (get-internal-real-time)
-                     (* 2 internal-time-units-per-second))))
-    (loop until (probe-file stdin-path)
-          when (> (get-internal-real-time) deadline)
-            do (return)
-          do (sleep 0.02))
-    (when (probe-file stdin-path)
-      (setf request (alfe.protocol.file:read-file-as-string stdin-path))
-      (delete-file stdin-path))
+  (flet ((hold (state)
+           (loop repeat 1000 until (funcall seen-p state) do (sleep 0.01))))
     (alfe.protocol.file:write-atomic-file
      (alfe.protocol.file:protocol-session-status-path session)
-     "RUNNING 1")
-    (sleep running-delay)
-    ;; Echo the request to stdout.
-    (when request
-      (with-open-file (out (alfe.protocol.file:protocol-session-stdout-path session)
-                           :direction :output :if-exists :append
-                           :external-format :utf-8)
-        (write-string request out)))
-    (alfe.protocol.file:write-atomic-file
-     (alfe.protocol.file:protocol-session-status-path session)
-     "DONE 1 OK")
-    (sleep done-delay)
-    (alfe.protocol.file:write-atomic-file
-     (alfe.protocol.file:protocol-session-status-path session)
-     "READY 1")
-    ;; Wait for SHUTDOWN.
-    (let ((control-path (alfe.protocol.file:protocol-session-control-path session))
+     "READY 0")
+    ;; Wait briefly for a request on stdin.txt
+    (let ((stdin-path (alfe.protocol.file:protocol-session-stdin-path session))
+          (request nil)
           (deadline (+ (get-internal-real-time)
-                       (* 2 internal-time-units-per-second))))
-      (loop until (let ((text (alfe.protocol.file:read-file-as-string control-path)))
-                    (search "SHUTDOWN" text))
+                       (* 20 internal-time-units-per-second))))
+      (loop until (probe-file stdin-path)
             when (> (get-internal-real-time) deadline)
               do (return)
             do (sleep 0.02))
-      (when (probe-file control-path) (delete-file control-path)))
-    (alfe.protocol.file:write-atomic-file
-     (alfe.protocol.file:protocol-session-status-path session)
-     "STOPPING")
-    ;; Hold STOPPING longer than the polling primitive's initial
-    ;; back-off (*poll-initial-ms* = 50 ms) so the alfe-side
-    ;; WAIT-FOR-STATUS has a window to observe it. A real CAD
-    ;; shutdown takes much longer than this; the inflated delay is
-    ;; only there for the test's sake.
-    (sleep 0.2)
-    (alfe.protocol.file:write-atomic-file
-     (alfe.protocol.file:protocol-session-status-path session)
-     "STOPPED")))
+      (when (probe-file stdin-path)
+        (setf request (alfe.protocol.file:read-file-as-string stdin-path))
+        (delete-file stdin-path))
+      (alfe.protocol.file:write-atomic-file
+       (alfe.protocol.file:protocol-session-status-path session)
+       "RUNNING 1")
+      (hold "RUNNING")
+      ;; Echo the request to stdout.
+      (when request
+        (with-open-file (out (alfe.protocol.file:protocol-session-stdout-path session)
+                             :direction :output :if-exists :append
+                             :external-format :utf-8)
+          (write-string request out)))
+      (alfe.protocol.file:write-atomic-file
+       (alfe.protocol.file:protocol-session-status-path session)
+       "DONE 1 OK")
+      (hold "DONE")
+      (alfe.protocol.file:write-atomic-file
+       (alfe.protocol.file:protocol-session-status-path session)
+       "READY 1")
+      ;; Wait for SHUTDOWN.
+      (let ((control-path (alfe.protocol.file:protocol-session-control-path session))
+            (deadline (+ (get-internal-real-time)
+                         (* 20 internal-time-units-per-second))))
+        (loop until (let ((text (alfe.protocol.file:read-file-as-string control-path)))
+                      (search "SHUTDOWN" text))
+              when (> (get-internal-real-time) deadline)
+                do (return)
+              do (sleep 0.02))
+        (when (probe-file control-path) (delete-file control-path)))
+      (alfe.protocol.file:write-atomic-file
+       (alfe.protocol.file:protocol-session-status-path session)
+       "STOPPING")
+      (hold "STOPPING")
+      (alfe.protocol.file:write-atomic-file
+       (alfe.protocol.file:protocol-session-status-path session)
+       "STOPPED"))))
 
 (test protocol-mock-cad-full-lifecycle
   "End-to-end: the mock CAD runs the documented state machine in a
@@ -1285,24 +1269,30 @@ transition must be observed within the timeout."
   (let ((workdir (make-test-workdir "mock-cad")))
     (unwind-protect
         (let* ((session (alfe.protocol.file:init-session workdir))
+               (seen '())
                (cad-thread
                  (bordeaux-threads:make-thread
-                  (lambda () (mock-cad-runtime session))
+                  (lambda ()
+                    (mock-cad-runtime session
+                                      (lambda (state)
+                                        (member state seen :test #'string=))))
                   :name "mock-cad-runtime")))
           ;; BOOTING is already published; first observable transition
           ;; is READY 0.
           (is (alfe.protocol.file:wait-for-status-prefix
-               session "READY" :timeout 2))
+               session "READY" :timeout 10))
           ;; Issue a request.
           (alfe.protocol.file:send-stdin session "(+ 1 2)")
           ;; Wait for the runtime to start, finish, and re-publish READY.
           (is (alfe.protocol.file:wait-for-status-prefix
-               session "RUNNING" :timeout 2))
+               session "RUNNING" :timeout 10))
+          (push "RUNNING" seen)
           (is (alfe.protocol.file:wait-for-status-prefix
-               session "DONE" :timeout 2))
+               session "DONE" :timeout 10))
+          (push "DONE" seen)
           (multiple-value-bind (ok elapsed last)
               (alfe.protocol.file:wait-for-status session "READY 1"
-                                                   :timeout 2)
+                                                   :timeout 10)
             (declare (ignore elapsed))
             (is (not (null ok)))
             (is (string= "READY 1" last)))
@@ -1313,9 +1303,10 @@ transition must be observed within the timeout."
           ;; the state machine.
           (alfe.protocol.file:send-control session :shutdown)
           (is (alfe.protocol.file:wait-for-status
-               session "STOPPING" :timeout 2))
+               session "STOPPING" :timeout 10))
+          (push "STOPPING" seen)
           (is (alfe.protocol.file:wait-for-status
-               session "STOPPED" :timeout 2))
+               session "STOPPED" :timeout 10))
           (bordeaux-threads:join-thread cad-thread))
       (delete-workdir workdir))))
 

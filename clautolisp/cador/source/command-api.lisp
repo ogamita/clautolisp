@@ -175,7 +175,7 @@ cannot stay open."
 
 (defun %known-command-token-p (host token)
   (let ((name (and (stringp token) (%command-name token))))
-    (and name (gethash (%resolve-command-name host name) *cador-commands*) t)))
+    (and name (%command-handler host (%resolve-command-name host name)) t)))
 
 (defun %go-on-with-command (host run new)
   "Run the open command RUN again with the tokens NEW after its own. When it takes none of them,
@@ -448,60 +448,112 @@ LINE entities; Close appends the closing segment."
   "The TEXT command's justification options mapped onto the DXF
 72 (horizontal) and 73 (vertical) group values.")
 
-(defun %cmd-text (host tokens)
-  "TEXT [_Justify OPT | _Style NAME]… POINT HEIGHT ROTATION STRING.
-ROTATION is command input, read in decimal degrees (AUNITS 0, the
-factory default) and stored in radians per the entget convention.
-SPEC-UNCERTAIN: AUNITS/ANGDIR-sensitive angular input is not modelled
-\(deferred-spec-research.issue)."
-  (let ((justification '(0 . 0)) (style nil) (point nil))
+(defun %text-place (host tokens)
+  "(values PLACE REST) of a new text: its place (POINT HEIGHT ROTATION STYLE H . V) from the options
+Justify and Style, the point -- RETURN is the line below the last text --, the height, unless the style
+has one, and the rotation in degrees. RETURN is the last height and rotation; a point gives the distance
+and the angle from the start. PLACE is NIL when the input ends before.
+SPEC-UNCERTAIN: AUNITS/ANGDIR-sensitive angular input is not modelled (deferred-spec-research.issue)."
+  (let ((justification '(0 . 0)) (style nil) (last (cador-last-text host)) (point nil))
     (loop
       (let ((token (first tokens)))
         (cond
-          ((null tokens) (return-from %cmd-text tokens))
+          ((or (null tokens) (%note-input-end token))
+           (return-from %text-place (values nil tokens)))
           ((%command-option-p token "j" "justify")
            (pop tokens)
-           (let ((option (and (stringp (first tokens))
-                              (string-upcase
-                               (string-left-trim "_" (pop tokens))))))
-             (setf justification
-                   (or (cdr (assoc option *text-justifications*
-                                   :test #'string-equal))
-                       '(0 . 0)))))
+           (let ((option (and (stringp (first tokens)) (string-left-trim "_" (pop tokens)))))
+             (setf justification (or (cdr (assoc option *text-justifications* :test #'equalp))
+                                     '(0 . 0)))))
           ((%command-option-p token "s" "style")
            (pop tokens)
-           (when (stringp (first tokens))
-             (setf style (pop tokens))))
+           (when (stringp (first tokens)) (setf style (pop tokens))))
           ((%command-token-point token)
-           (setf point (%command-token-point token))
-           (pop tokens)
+           (setf point (%command-token-point (pop tokens)))
            (return))
-          (t (return-from %cmd-text tokens)))))
-    (let ((height (%command-token-number (first tokens))))
-      (unless height (return-from %cmd-text tokens))
-      (pop tokens)
-      (let ((rotation (%command-token-number (first tokens))))
-        (unless rotation (return-from %cmd-text tokens))
-        (pop tokens)
-        (let ((text (first tokens)))
-          (unless (stringp text) (return-from %cmd-text tokens))
-          (pop tokens)
-          (let ((h (car justification))
-                (v (cdr justification)))
-            (%command-entity
-             host
-             (append (list (cons 0 "TEXT")
-                           (cons 8 (%current-layer-name host))
-                           (cons 10 (copy-list point))
-                           (cons 40 height)
-                           (cons 50 (* rotation (/ pi 180.0d0)))
-                           (cons 1 text)
-                           (cons 7 (or style (%current-text-style-name host)))
-                           (cons 72 h) (cons 73 v))
-                     ;; A non-default justification aligns on group 11.
-                     (unless (and (zerop h) (zerop v))
-                       (list (cons 11 (copy-list point)))))))))))
-  tokens)
+          ((and last (equal token ""))
+           (pop tokens)
+           (destructuring-bind ((x y z) height rotation style . justification) last
+             (let ((down (* 5/3 height)))
+               (return-from %text-place
+                 (values (list* (list (+ x (* down (sin rotation))) (- y (* down (cos rotation))) z)
+                                height rotation style justification)
+                         tokens)))))
+          ((%explicit-command-token-p token) (return-from %text-place (values nil tokens)))
+          (t (pop tokens)))))
+    (let* ((style (or style (%current-text-style-name host)))
+           (record (cador-find-table-record host :style style))
+           (fixed (and record (cdr (assoc 40 (symbol-table-record-data record)))))
+           (starved nil))
+      (flet ((ask (from-number from-point default)
+               (loop
+                 (let ((token (first tokens)))
+                   (cond ((or (null tokens) (%note-input-end token)) (setf starved t) (return default))
+                         ((equal token "") (pop tokens) (return default))
+                         ((%command-token-number token)
+                          (return (funcall from-number (%command-token-number (pop tokens)))))
+                         ((%command-token-point token)
+                          (return (funcall from-point (%v- (%command-token-point (pop tokens)) point))))
+                         (t (pop tokens)))))))
+        (let* ((height (if (and (realp fixed) (plusp fixed))
+                           fixed
+                           (ask #'identity #'%vlen (%num (%sysvar-value host "TEXTSIZE" 2.5d0)))))
+               (rotation (ask (lambda (degrees) (* degrees (/ pi 180.0d0)))
+                              (lambda (way) (%norm-angle (atan (second way) (first way))))
+                              (if last (third last) 0.0d0))))
+          (values (and (not starved) (list* point height rotation style justification)) tokens))))))
+
+(defun %place-text (host place groups vertical-code)
+  "Make the text at PLACE, with the GROUPS of its own, which the next one goes below."
+  (destructuring-bind (point height rotation style h . v) place
+    (setf (cador-last-text host) place)
+    (cador-set-sysvar host "TEXTSIZE" height)
+    (%command-entity
+     host
+     (append (list (first groups) (cons 8 (%current-layer-name host)) (cons 10 (copy-list point))
+                   (cons 40 height) (cons 50 rotation) (cons 7 style) (cons 72 h) (cons vertical-code v))
+             (rest groups)
+             ;; A non-default justification aligns on group 11.
+             (unless (and (zerop h) (zerop v)) (list (cons 11 (copy-list point))))))))
+
+(defun %cmd-text (host tokens)
+  "TEXT: the place, then the text."
+  (multiple-value-bind (place tokens) (%text-place host tokens)
+    (cond ((null place) tokens)
+          ((or (null tokens) (%note-input-end (first tokens))) tokens)
+          (t (when (stringp (first tokens))
+               (%place-text host place (list (cons 0 "TEXT") (cons 1 (pop tokens))) 73))
+             tokens))))
+
+(defun %cmd-attdef (host tokens)
+  "-ATTDEF: the modes Invisible, Constant, Verify, Preset, Lock position and Multiple lines until RETURN,
+which AFLAGS keeps; the tag; the prompt, unless it is constant; the value; the place as for TEXT."
+  (let ((modes (%sysvar-value host "AFLAGS" 16)) (prompt nil))
+    (loop
+      (let ((token (first tokens)))
+        (cond ((or (null tokens) (%note-input-end token)) (return-from %cmd-attdef tokens))
+              ((equal token "") (pop tokens) (return))
+              (t (let ((bit (loop for (bit . names) in '((1 "i" "invisible") (2 "c" "constant") (4 "v" "verify")
+                                                         (8 "p" "preset") (16 "l" "lock") (32 "m" "multiple"))
+                                  when (apply #'%command-option-p token names) return bit)))
+                   (pop tokens)
+                   (when bit (setf modes (logxor modes bit))))))))
+    (host-setvar host "AFLAGS" modes)
+    (flet ((ask () (if (or (null tokens) (%note-input-end (first tokens)) (not (stringp (first tokens))))
+                       (return-from %cmd-attdef tokens)
+                       (pop tokens))))
+      (let ((tag (loop for tag = (ask) unless (string= tag "") return (string-upcase tag))))
+        (unless (logtest 2 modes)
+          (setf prompt (ask))
+          (when (string= prompt "") (setf prompt tag)))
+        (let ((value (ask)))
+          (multiple-value-bind (place tokens) (%text-place host tokens)
+            (when place
+              (%place-text host place
+                           (list (cons 0 "ATTDEF") (cons 1 value) (cons 3 (or prompt "")) (cons 2 tag)
+                                 (cons 70 (logand 15 modes)) (cons 280 (if (logtest 16 modes) 1 0)))
+                           74))
+            tokens))))))
 
 (defun %cmd-donut (host tokens)
   "DONUT: inside diameter, outside diameter, then center points until
@@ -542,29 +594,37 @@ constant width."
               (t (return))))))))
   tokens)
 
-(defun %cmd-solid (host tokens)
-  "SOLID: three or four corner points, then RETURN. A three-point
-solid repeats the third corner, as the vendors do."
-  (let ((points '()))
-    (loop
-      (let ((token (first tokens)))
-        (cond
-          ((null tokens) (return))
-          ((equal token "") (pop tokens) (return))
-          ((%command-token-point token)
-           (push (%command-token-point token) points)
-           (pop tokens))
-          (t (return)))))
-    (let ((points (nreverse points)))
-      (when (<= 3 (length points))
-        (let ((p1 (first points)) (p2 (second points))
-              (p3 (third points)) (p4 (or (fourth points) (third points))))
-          (%command-entity host
-                           (list (cons 0 "SOLID")
-                                 (cons 8 (%current-layer-name host))
-                                 (cons 10 p1) (cons 11 p2)
-                                 (cons 12 p3) (cons 13 p4)))))))
+(defun %cmd-quads (host tokens type)
+  "The corners of a SOLID or of 3DFACEs: four, then two for each next one, which starts from the last
+two. RETURN for the fourth corner is the third one again, for the third one the end. Invisible, before
+a corner of a 3DFACE, is for the edge that starts there. (BricsCAD V26, probe-everyday-commands*.lsp)"
+  (let ((corners '()) (hidden '()) (hide nil) (face-p (string= type "3DFACE")))
+    (flet ((corner (point)
+             (push point corners) (push hide hidden) (setf hide nil)
+             (when (= 4 (length corners))
+               (destructuring-bind (p4 p3 p2 p1) corners
+                 (%command-entity
+                  host (append (list (cons 0 type) (cons 8 (%current-layer-name host))
+                                     (cons 10 p1) (cons 11 p2) (cons 12 p3) (cons 13 p4))
+                               (when face-p
+                                 (list (cons 70 (loop for hidden-p in (reverse hidden) for bit = 1 then (* 2 bit)
+                                                      when hidden-p sum bit))))))
+                 (setf corners (list (copy-list p4) (copy-list p3))
+                       hidden (list nil (second hidden)))))))
+      (loop
+        (let ((token (first tokens)))
+          (cond
+            ((or (null tokens) (%note-input-end token)) (return))
+            ((equal token "")
+             (pop tokens)
+             (if (= 3 (length corners)) (corner (copy-list (first corners))) (return)))
+            ((%command-token-point token) (corner (%command-token-point (pop tokens))))
+            ((and face-p (%command-option-p token "i" "invisible")) (pop tokens) (setf hide t))
+            (t (return)))))))
   tokens)
+
+(defun %cmd-solid (host tokens) (%cmd-quads host tokens "SOLID"))
+(defun %cmd-3dface (host tokens) (%cmd-quads host tokens "3DFACE"))
 
 (defun %entsel-token-p (token)
   "Whether TOKEN is the ENTSEL form (ename point) COMMAND passes live."
@@ -1251,6 +1311,11 @@ tokens it did not consume.")
     (setf (gethash (string-upcase name) *cador-commands*) handler))
   names)
 
+(defun %command-handler (host name)
+  "The function of the command NAME: one of the engine, or the one of a system variable."
+  (or (gethash name *cador-commands*)
+      (and (not (%registered-lisp-command host name)) (funcall '%sysvar-command host name))))
+
 (defun cador-command-names ()
   "Every command name the engine runs or recognises, sorted."
   (sort (loop for name being the hash-keys of *cador-commands* collect name)
@@ -1258,7 +1323,9 @@ tokens it did not consume.")
 
 (define-cador-command "LINE"   '%cmd-line)
 (define-cador-command "CIRCLE" '%cmd-circle)
-(define-cador-command "TEXT"   '%cmd-text)
+(define-cador-command '("TEXT" "-TEXT" "DTEXT") '%cmd-text)
+(define-cador-command '("ATTDEF" "-ATTDEF") '%cmd-attdef)
+(define-cador-command "3DFACE" '%cmd-3dface)
 (define-cador-command "DONUT"  '%cmd-donut)
 (define-cador-command "SOLID"  '%cmd-solid)
 (define-cador-command "ERASE"  '%cmd-erase)
@@ -1418,7 +1485,7 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
         while tokens
         do (let* ((refused (%bare-international-name host (first tokens)))
                   (name (%resolve-command-name host (%command-name (first tokens))))
-                  (handler (and name (not refused) (gethash name *cador-commands*)))
+                  (handler (and name (not refused) (%command-handler host name)))
                   (lisp (and name (not refused) (not handler)
                              (%registered-lisp-command host name)))
                   (run (and (or handler lisp) (zerop *cador-command-nesting*)
@@ -1561,7 +1628,7 @@ is the error \"Erreur inconnue de (command-s).\"; \"RECTANG\", \"_RECTANG\",
 skipped: an alias is typed input only (the cadtui command line resolves it
 itself, CAD-COMMAND-LINE-SOURCE)."
   (flet ((known-p (n)
-           (or (gethash n *cador-commands*) (%registered-lisp-command host n)))
+           (or (%command-handler host n) (%registered-lisp-command host n)))
          (international (n)
            (let ((other (ignore-errors (host-getcname host n))))
              (and (stringp other)

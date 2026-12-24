@@ -1,0 +1,23 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: What is left of the small commands: -STYLE, -RENAME, -PURGE, -ATTDEF, SETVAR ...
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Since 2.6.107 cador has 3DFACE, -ATTDEF, -STYLE, -RENAME, -PURGE, -COLOR, SETVAR, ELEV, LIMITS, BASE, SNAP,
+GRID, ORTHO, -OSNAP, REGEN and the like, and the names of the system variables as commands, as BricsCAD V26
+(macOS) answered on 2026-12-24 to =probes/sunset/probe-everyday-commands.lsp= and =-2=.
+
+Left:
+
+- run both probes on AutoCAD 2022, and on BricsCAD V25 / V27.
+- the forms without the dash (STYLE, RENAME, PURGE, COLOR, ATTDEF, OSNAP) open a dialog on the products; here
+  they are the same as those with it. DTEXT waits in its editor on BricsCAD V26 (macOS), and is TEXT here.
+- -STYLE: BricsCAD refuses a font it does not find, and keeps no file name (group 3) for arial.ttf; cador has
+  no font folders and keeps the name.
+- -PURGE takes the options for materials, regapps, groups and the like and does nothing.
+- -VIEW (Save and Delete work on V26), REVERSE (measured for a polyline) and -LAYOUT (V26 changed nothing in
+  the probe) are not made. Neither are the commands that make dimensions.
+- the ACI colour books of -COLOR.

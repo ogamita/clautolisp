@@ -137,6 +137,10 @@ specified table of the session's locale and product (command-aliases.lisp).")
                              :accessor cador-helix-choices
                              :documentation "(TURNS LEFT) of the last command
 HELIX: what the next one proposes.")
+   (last-text                :initform nil
+                             :accessor cador-last-text
+                             :documentation "The place of the last text of
+TEXT or -ATTDEF, (POINT HEIGHT ROTATION STYLE H . V), or NIL.")
    (open-command             :initform nil
                              :accessor cador-open-command
                              :documentation "The COMMAND-RUN of the command

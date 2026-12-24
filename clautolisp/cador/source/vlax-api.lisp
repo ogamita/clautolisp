@@ -2257,6 +2257,8 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
             (%rename-table-object host object value))
           (when (and (string-equal string "Name") (%record-table object))
             (%rename-record host object value))
+          (when (and (string-equal string "Name") (funcall '%followed-record-kind object))
+            (funcall '%rename-followed-record host (funcall '%followed-record-kind object) object value))
           (setf (gethash string (cador-com-object-properties object)) value)
           (%accmcolor-after-put object string value)
           (%hyperlink-after-put host object))
