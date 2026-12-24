@@ -1358,6 +1358,20 @@ static void boot_ecl_and_load(int argc, char **argv) {
              "  (when (probe-file ql) (load ql)))");
     std::fprintf(stderr, "cadgui-shell: initializing linked-in clautolisp/cadgui ...\n");
     ecl_init_module(NULL, CADGUI_LIB_INIT);
+    // The drawing system resolves its DXF template at runtime via
+    // asdf:system-relative-pathname :clautolisp/drawing (drawing-template-path,
+    // used by cadgui-make-workspace to seed a new document since 2.5.141). The
+    // frozen image carries the CODE but no ASDF system REGISTRY, so that lookup
+    // throws MISSING-COMPONENT -> make-workspace aborts -> the MDI driver never
+    // starts -> every command hangs and nothing draws. Register the system
+    // DEFINITIONS (metadata only, no compile/load) from the source .asd so the
+    // path resolves. Harmless when the source tree is absent (ignore-errors);
+    // drawing-template-path then degrades to an empty drawing on the Lisp side.
+    {
+        std::string root = cadgui_clautolisp_root(argv[0]);
+        std::string f = "(ignore-errors (asdf:load-asd \"" + root + "/clautolisp.asd\"))";
+        eval_str(f.c_str());
+    }
     std::fprintf(stderr, "cadgui-shell: engine ready (frozen library).\n");
 #else
     std::string root = cadgui_clautolisp_root(argv[0]);

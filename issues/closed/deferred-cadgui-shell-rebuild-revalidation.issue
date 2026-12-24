@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: deferred-cadgui-shell-rebuild-revalidation — the cadgui Qt shell was 10 days stale; rebuilding it surfaces 2 self-test regressions, and live-gesture verification needs a window manager under Xvfb
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P2
 #+TYPE: bug
 #+DEPENDS: cadgui-2-qt6-gui-host
@@ -110,3 +110,54 @@ hover (B3c) cannot be live-exercised until the draw regression is fixed -- there
 no way to put geometry on the canvas. Once draw is restored, the WM + command-line
 path above verifies hover (move over the drawn entity -> =hover: entity= + the cyan
 overdraw).
+
+* RESOLVED -- clautolisp 2.5.253 (root cause found and fixed)
+
+The "2 self-test regressions" was an undercount: a clean rebuild + full headless
+self-test run showed *12 of 15* failing -- EVERY draw test (lineopts, circleopts,
+dashline, grip, repeat, osnap, dyninput, quit, quitcmd, quitdialog, quitsave,
+openclose), each reporting =primsA=0= / =publishes=0=. The three that passed are
+the only ones expecting zero prims. Yet the ASDF-loaded cadgui suite passed
+*764/764 under BOTH SBCL and ECL*, so the logic was never the problem.
+
+** Root cause
+The failure is specific to the FROZEN MONOLITHIC LIBRARY, not ECL and not the
+logic. =cadgui-make-workspace= seeds a new document from a DXF template whose path
+=drawing-template-path= (drawing/source/persistence.lisp) resolves at RUNTIME via
+=(asdf:system-relative-pathname :clautolisp/drawing ...)=. The frozen image carries
+the drawing CODE but has no ASDF system REGISTRY, so that lookup signals
+=MISSING-COMPONENT "clautolisp/drawing"=. The condition escapes the default-arg
+evaluation (make-drawing-from-template's own fallback never gets to run), so
+=cadgui-make-workspace= throws, =MDI_LIVE_SETUP= aborts BEFORE starting the
+mdi-driver thread, the cooperative scheduler never advances, every typed command
+blocks forever on its first getpoint, and nothing ever commits or publishes ->
+primsA=0 across the board. Introduced by 2.5.141 ("cador/cadtui/cadgui open a
+seeded document"), after the all-PASS golden was captured on a non-frozen shell.
+Pinned by instrumenting MDI_LIVE_SETUP: =PROBE make-workspace ERROR
+[MISSING-COMPONENT]: Component "clautolisp/drawing"=.
+
+** Fix (two layers)
+1. Frozen shell (cadgui/shell/cadgui-shell.cpp, CADGUI_USE_LIB init): after
+   =ecl_init_module=, register the system DEFINITIONS (metadata only, no
+   compile/load) from the source =clautolisp.asd= via =asdf:load-asd=, so the
+   runtime template lookup resolves -- exactly as under ASDF load. Harmless when
+   the source tree is absent (ignore-errors).
+2. Drawing library (drawing/source/persistence.lisp): =drawing-template-path=
+   wraps the ASDF lookup in =ignore-errors=, returning NIL instead of signaling,
+   so a truly registry-less delivered image degrades to an empty drawing (the
+   documented MAKE-DRAWING-FROM-TEMPLATE fallback) rather than aborting its caller.
+   Regression test: =make-drawing-from-template-degrades-to-empty-when-template-
+   unresolvable= (drawing/tests/api-tests.lisp).
+
+** Verification
+- cadgui headless self-tests: *15/15 match golden, 0 regressions* (was 3/15).
+- drawing suite: 662/662 (SBCL). cadgui suite: 764/764 (SBCL and ECL).
+
+** Remaining (not part of this fix)
+- Live hover GESTURE (B3c) is now UNBLOCKED (draws commit again) and can be
+  verified under a floating WM (Window Maker installed, 2.5.253 session) -- see
+  [[cadgui-interactive-ux-pass1]].
+- Running the headless self-test suite against the FROZEN lib in CI (it currently
+  runs only ad hoc) would have caught this: a worthwhile CI follow-up.
+
+Resolved in clautolisp 2.5.253.

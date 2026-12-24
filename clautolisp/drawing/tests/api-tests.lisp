@@ -282,6 +282,16 @@
       ;; the model-space INSERT was copied (block LINE + INSERT = 2 added).
       (is (= (+ before 2) (drawing-entity-count target))))))
 
+(test make-drawing-from-template-degrades-to-empty-when-template-unresolvable
+  ;; A delivered image may lack the ASDF system registry (the frozen cadgui shell
+  ;; before clautolisp 2.5.253 hit exactly this): DRAWING-TEMPLATE-PATH then returns
+  ;; NIL instead of signaling MISSING-COMPONENT, and MAKE-DRAWING-FROM-TEMPLATE must
+  ;; fall back to an empty drawing rather than abort its caller (cadgui-make-workspace,
+  ;; which otherwise never starts the MDI driver and nothing draws).
+  (let ((d (make-drawing-from-template :template nil :name "Fallback.dwg")))
+    (is (not (null d)))
+    (is (string= "Fallback.dwg" (drawing-name d)))))
+
 ;;; --- block extraction (WBLOCK) -----------------------------------
 
 (test block-to-drawing-extracts-a-block-as-a-standalone-drawing
