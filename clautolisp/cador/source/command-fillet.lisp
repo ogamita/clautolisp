@@ -1,5 +1,5 @@
 ;;;; command-fillet.lisp -- FILLET and CHAMFER with their options.
-;;;; Measured in AutoCAD 2022, BricsCAD V25.2 and V27: probes/sunset/probe-edit-options-2.lsp and -4.lsp.
+;;;; Measured in AutoCAD 2022, BricsCAD V25.2 and V27: probes/sunset/probe-edit-options-2.lsp, -4.lsp and -5.lsp.
 
 (in-package #:clautolisp.cador)
 
@@ -127,14 +127,20 @@ too short."
 (defun %round-centre (entity) (%xy (%entity-group-value entity 10)))
 (defun %round-radius (entity) (%num (%entity-group-value entity 40)))
 
-(defun %parallels (entity r)
-  "What is at R from ENTITY: lines (:LINE POINT WAY) or circles (:CIRCLE CENTRE RADIUS)."
+(defun %shape-of (entity)
+  "The shape a line, an arc or a circle lies on: (:LINE POINT WAY) or (:CIRCLE CENTRE RADIUS)."
   (if (%round-p entity)
-      (loop for radius in (list (+ (%round-radius entity) r) (abs (- (%round-radius entity) r)))
-            when (< 1d-12 radius) collect (list :circle (%round-centre entity) radius))
-      (multiple-value-bind (a b) (%line-ends entity)
-        (let* ((way (%vunit (%v- b a))) (side (list (- (second way)) (first way))))
-          (list (list :line (%v+ a (%v* r side)) way) (list :line (%v- a (%v* r side)) way))))))
+      (list :circle (%round-centre entity) (%round-radius entity))
+      (multiple-value-bind (a b) (%line-ends entity) (list :line a (%vunit (%v- b a))))))
+
+(defun %parallels (shape r)
+  "The shapes at R from SHAPE."
+  (destructuring-bind (kind point size) shape
+    (if (eq :circle kind)
+        (loop for radius in (list (+ size r) (abs (- size r)))
+              when (< 1d-12 radius) collect (list :circle point radius))
+        (let ((side (list (- (second size)) (first size))))
+          (list (list :line (%v+ point (%v* r side)) size) (list :line (%v- point (%v* r side)) size))))))
 
 (defun %meetings (one other)
   "The points where two of %PARALLELS meet."
@@ -157,14 +163,25 @@ too short."
              (let ((off (%v* (sqrt (max 0 reach)) way)))
                (list (%v+ foot off) (%v- foot off)))))))))
 
-(defun %touching-point (entity centre r)
-  "Where the circle of radius R about CENTRE touches ENTITY."
-  (if (%round-p entity)
-      (let* ((from (%round-centre entity)) (arm (%v* (%round-radius entity) (%vunit (%v- centre from))))
-             (near (%v+ from arm)) (far (%v- from arm)))
-        (if (< (abs (- r (%distance-2d centre near))) (abs (- r (%distance-2d centre far)))) near far))
-      (multiple-value-bind (a b) (%line-ends entity)
-        (let ((way (%vunit (%v- b a)))) (%v+ a (%v* (%dot-product (%v- centre a) way) way))))))
+(defun %touching-point (shape centre r)
+  "Where the circle of radius R about CENTRE touches SHAPE."
+  (destructuring-bind (kind point size) shape
+    (if (eq :circle kind)
+        (let* ((arm (%v* size (%vunit (%v- centre point)))) (near (%v+ point arm)) (far (%v- point arm)))
+          (if (< (abs (- r (%distance-2d centre near))) (abs (- r (%distance-2d centre far)))) near far))
+        (%v+ point (%v* (%dot-product (%v- centre point) size) size)))))
+
+(defun %nearest-touch (one other r p1 p2 &optional (fit (constantly t)))
+  "(CENTRE POINT1 POINT2) for the circle of radius R that touches the shapes ONE and OTHER nearest to P1 and
+P2, of those FIT is true of, called with the points; or NIL."
+  (let ((best nil) (least nil))
+    (dolist (first (%parallels one r) best)
+      (dolist (second (%parallels other r))
+        (dolist (centre (%meetings first second))
+          (let* ((t1 (%touching-point one centre r)) (t2 (%touching-point other centre r))
+                 (far (+ (%distance-2d p1 t1) (%distance-2d p2 t2))))
+            (when (and (or (null least) (< far least)) (funcall fit t1 t2))
+              (setf least far best (list centre t1 t2)))))))))
 
 (defun %trim-toward (entity pick point)
   "End ENTITY at POINT, and keep the side of PICK. A circle stays whole."
@@ -183,14 +200,7 @@ too short."
                                  (mod at (* 2 pi))))))))
 
 (defun %fillet-round (host e1 p1 e2 p2 r)
-  "The circle of radius R that touches both nearest to the picks."
-  (let ((best nil) (least nil))
-    (dolist (one (%parallels e1 r))
-      (dolist (other (%parallels e2 r))
-        (dolist (centre (%meetings one other))
-          (let* ((t1 (%touching-point e1 centre r)) (t2 (%touching-point e2 centre r))
-                 (far (+ (%distance-2d p1 t1) (%distance-2d p2 t2))))
-            (when (or (null least) (< far least)) (setf least far best (list centre t1 t2)))))))
+  (let ((best (%nearest-touch (%shape-of e1) (%shape-of e2) r p1 p2)))
     (when best
       (destructuring-bind (centre t1 t2) best
         (when (%trims-p host) (%trim-toward e1 p1 t1) (%trim-toward e2 p2 t2))
@@ -206,44 +216,140 @@ too short."
                   (42 (cons 42 bulge))
                   (t (cons code value)))))
 
-(defun %cut-polyline (host entity corner &optional only)
+;;; A span is (VERTEX FROM TO BULGE): a segment of a polyline with the groups of its first vertex.
+
+(defun %span-centre (from to bulge)
+  (let ((chord (%v- to from)) (offset (/ (- 1 (* bulge bulge)) (* 4 bulge))))
+    (list (- (/ (+ (first from) (first to)) 2) (* offset (second chord)))
+          (+ (/ (+ (second from) (second to)) 2) (* offset (first chord))))))
+
+(defun %span-way (span point)
+  "The direction of SPAN, a unit vector, at its POINT."
+  (destructuring-bind (vertex from to bulge) span
+    (declare (ignore vertex))
+    (if (zerop bulge)
+        (%vunit (%v- to from))
+        (let ((arm (%vunit (%v- point (%span-centre from to bulge)))))
+          (if (plusp bulge) (list (- (second arm)) (first arm)) (list (second arm) (- (first arm))))))))
+
+(defun %span-part (span point)
+  "How far POINT is on SPAN: 0 at its start, 1 at its end."
+  (destructuring-bind (vertex from to bulge) span
+    (declare (ignore vertex))
+    (if (zerop bulge)
+        (let ((way (%v- to from))) (/ (%dot-product (%v- point from) way) (%dot-product way way)))
+        (let* ((centre (%span-centre from to bulge)) (sweep (* 4 (atan bulge)))
+               (turn (- (%point-angle centre point) (%point-angle centre from))))
+          (/ (if (plusp bulge) (mod turn (* 2 pi)) (- (mod turn (* 2 pi)) (* 2 pi))) sweep)))))
+
+(defun %fillet-spans (before after r)
+  "Round the corner of two spans, one or both arcs: (values END START BULGE BULGE1 BULGE2), the ends of the
+spans, the bulge between them and their own; or NIL."
+  (flet ((shape (span)
+           (destructuring-bind (vertex from to bulge) span
+             (declare (ignore vertex))
+             (if (zerop bulge)
+                 (list :line from (%vunit (%v- to from)))
+                 (let ((centre (%span-centre from to bulge))) (list :circle centre (%distance-2d centre from))))))
+         (on-p (span point) (<= 1d-9 (%span-part span point) (- 1 1d-9)))
+         (turn (one other) (%half-turn (- (atan (second other) (first other)) (atan (second one) (first one))))))
+    (let ((corner (third before)))
+      (when (and (< 1d-12 r) (< 1d-6 (abs (turn (%span-way before corner) (%span-way after corner)))))
+        (let ((best (%nearest-touch (shape before) (shape after) r corner corner
+                                    (lambda (t1 t2) (and (on-p before t1) (on-p after t2))))))
+          (when best
+            (destructuring-bind (centre t1 t2) best
+              (declare (ignore centre))
+              (values t1 t2
+                      (tan (/ (turn (%span-way before t1) (%span-way after t2)) 4))
+                      (tan (* (atan (fourth before)) (%span-part before t1)))
+                      (tan (* (atan (fourth after)) (- 1 (%span-part after t2))))))))))))
+
+(defun %same-radius-bulge (span chord)
+  "The bulge of an arc of the radius of SPAN over CHORD."
+  (destructuring-bind (vertex from to bulge) span
+    (declare (ignore vertex))
+    (if (zerop bulge)
+        0.0d0
+        (let ((radius (/ (* (%distance-2d from to) (+ 1 (* bulge bulge))) (* 4 (abs bulge)))))
+          (* (signum bulge) (tan (/ (asin (min 1 (/ chord (* 2 radius)))) 2)))))))
+
+(defun %cut-spans (before after corner)
+  "Cut the corner of two spans, an arc by its chord, as %FILLET-SPANS gives it."
+  (let* ((at (third before)) (length1 (%distance-2d (second before) at)) (length2 (%distance-2d at (third after))))
+    (when (and (plusp length1) (plusp length2))
+      (let* ((u1 (%vunit (%v- (second before) at))) (u2 (%vunit (%v- (third after) at)))
+             (angle (acos (max -1d0 (min 1d0 (%dot-product u1 u2))))))
+        (when (< 1d-9 angle (- pi 1d-9))
+          (multiple-value-bind (d1 d2 turn) (funcall corner angle)
+            (when (and (or (plusp d1) (plusp d2)) (<= d1 (+ 1d-9 length1)) (<= d2 (+ 1d-9 length2)))
+              (values (%v+ at (%v* d1 u1)) (%v+ at (%v* d2 u2))
+                      (* (if (plusp (- (* (first u2) (second u1)) (* (second u2) (first u1)))) 1 -1) (tan (/ turn 4)))
+                      (%same-radius-bulge before (- length1 d1))
+                      (%same-radius-bulge after (- length2 d2))))))))))
+
+(defun %without-arcs (spans closed)
+  "SPANS without the arcs between two lines that meet in front of it: BricsCAD makes the corner there."
+  (let* ((spans (coerce (mapcar #'copy-list spans) 'vector)) (count (length spans)) (gone '()))
+    (loop for i from (if closed 0 1) below (if closed count (1- count))
+          for before = (aref spans (mod (1- i) count))
+          for after = (aref spans (mod (1+ i) count))
+          do (when (and (< 2 count) (not (zerop (fourth (aref spans i)))) (zerop (fourth before)) (zerop (fourth after)))
+               (let ((x (%line-intersection-point (second before) (third before) (second after) (third after))))
+                 (when (and x (< 1d-9 (%dot-product (%v- x (second before)) (%v- (third before) (second before))))
+                            (< 1d-9 (%dot-product (%v- (third after) x) (%v- (third after) (second after))))
+                            (<= -1d-9 (%dot-product (%v- x (third before)) (%v- (third before) (second before)))))
+                   (setf (third before) x (second after) x)
+                   (push i gone)))))
+    (loop for span across spans for i from 0 unless (member i gone) collect span)))
+
+(defun %cut-polyline (host entity corner &key only radius)
   "Cut the corners of the light polyline ENTITY, or the one of index ONLY. CORNER gives for the angle of a
-corner how much of the segments before and after it goes, and the angle between the new ends. True when one is cut."
+corner how much of the segments before and after it goes, and the angle between the new ends; RADIUS is the
+one of FILLET. AutoCAD cuts the corners of the arcs too, BricsCAD takes arcs between two lines out. True
+when something is done."
   (multiple-value-bind (head vertices tail) (%split-lwpolyline (entity-handle-data entity))
-    (let* ((vertices (coerce (mapcar (lambda (vertex) (if (assoc 42 vertex) vertex (append vertex (list (cons 42 0.0d0)))))
-                                     vertices)
-                             'vector))
-           (count (length vertices)) (closed (logtest 1 (%group head 70 0))) (made '()) (last '()) (done nil)
-           (left (make-array count)))
-      (labels ((at (i) (%xy (cdr (assoc 10 (aref vertices (mod i count))))))
-               (straight-p (i) (zerop (cdr (assoc 42 (aref vertices (mod i count)))))))
-        (dotimes (i count) (setf (aref left i) (%distance-2d (at i) (at (1+ i)))))
-        (dotimes (i count)
-          (let ((vertex (aref vertices i)) (before (mod (1- i) count)) (cut nil))
-            (when (and (if only (= i only) t) (or closed (< 0 i (1- count))) (straight-p before) (straight-p i)
-                       (plusp (aref left before)) (plusp (aref left i)))
-              (let* ((u1 (%vunit (%v- (at before) (at i)))) (u2 (%vunit (%v- (at (1+ i)) (at i))))
-                     (angle (acos (max -1d0 (min 1d0 (%dot-product u1 u2))))))
-                (when (< 1d-9 angle (- pi 1d-9))
-                  (multiple-value-bind (d1 d2 turn) (funcall corner angle)
-                    (when (and (or (plusp d1) (plusp d2))
-                               (<= d1 (+ 1d-9 (aref left before))) (<= d2 (+ 1d-9 (aref left i))))
-                      (decf (aref left before) d1) (decf (aref left i) d2)
-                      (let* ((left-turn (plusp (- (* (first u2) (second u1)) (* (second u2) (first u1)))))
-                             (in (%vertex-at vertex (%v+ (at i) (%v* d1 u1))
-                                             (* (if left-turn 1 -1) (tan (/ turn 4)))))
-                             (out (%vertex-at vertex (%v+ (at i) (%v* d2 u2)) 0.0d0)))
-                        (setf cut t done t)
-                        ;; the first corner of a closed one: its first point goes last
-                        (if (zerop i) (setf last (list in)) (push in made))
-                        (push out made)))))))
-            (unless cut (push vertex made)))))
-      (when done
-        (let ((new (append (reverse made) last)))
-          (setf (entity-handle-data entity)
-                (append (%put-group head 90 (length new)) (apply #'append new) tail))
-          (%note-entity-modified entity)
-          t)))))
+    (let* ((vertices (mapcar (lambda (vertex) (if (assoc 42 vertex) vertex (append vertex (list (cons 42 0.0d0)))))
+                             vertices))
+           (closed (logtest 1 (%group head 70 0))) (bricscad (%command-bricscad-p)) (done nil)
+           (spans (loop for (vertex . more) on vertices
+                        for next = (or (first more) (and closed (first vertices)))
+                        when next
+                          collect (list vertex (%xy (cdr (assoc 10 vertex))) (%xy (cdr (assoc 10 next)))
+                                        (%num (cdr (assoc 42 vertex)))))))
+      (when (and (not only) (notevery #'zerop (mapcar #'fourth spans)))
+        (%report-edit-option "FILLET or CHAMFER of a polyline with arcs" "the corners of the arcs are cut"
+                             "an arc between two lines that meet is replaced, the others stay"))
+      (when (and bricscad (not only))
+        (let ((count (length spans)))
+          (setf spans (%without-arcs spans closed))
+          (when (< (length spans) count) (setf done t))))
+      (let* ((spans (coerce (mapcar #'copy-list spans) 'vector)) (count (length spans))
+             (links (make-array count :initial-element nil)))
+        (loop for i from (if closed 0 1) below count
+              do (when (or (null only) (= i only))
+                   (let* ((k (mod (1- i) count)) (before (aref spans k)) (after (aref spans i))
+                          (straight (and (zerop (fourth before)) (zerop (fourth after)))))
+                     (when (or straight (not bricscad))
+                       (multiple-value-bind (end start bulge bulge1 bulge2)
+                           (if (and radius (not straight)) (%fillet-spans before after radius) (%cut-spans before after corner))
+                         (when end
+                           (setf done t (aref links k) bulge
+                                 (third before) end (fourth before) bulge1
+                                 (second after) start (fourth after) bulge2)))))))
+        (when done
+          (let* ((last (car (last vertices)))
+                 (new (append
+                       (loop for span across spans
+                             for link across links
+                             collect (%vertex-at (first span) (second span) (fourth span))
+                             when link collect (%vertex-at (first span) (third span) link))
+                       (unless closed
+                         (list (%vertex-at last (third (aref spans (1- count))) (cdr (assoc 42 last))))))))
+            (setf (entity-handle-data entity)
+                  (append (%put-group head 90 (length new)) (apply #'append new) tail))
+            (%note-entity-modified entity)
+            t))))))
 
 (defun %picked-segment (entity pick)
   "The index of the segment of the light polyline ENTITY that is nearest to PICK, and how many there are."
@@ -260,43 +366,50 @@ corner how much of the segments before and after it goes, and the angle between 
                    (when (or (null least) (< far least)) (setf least far best i))))
       (values best (length points)))))
 
-(defun %join-corner (host line p1 polyline p2 corner)
-  "Make the LINE a part of the open light POLYLINE, at its first or its last segment, and cut the corner."
+(defun %join-corner (host line p1 polyline p2 corner line-first)
+  "Make the LINE a part of the open light POLYLINE and cut the corner. The pick P2 tells the segment, and the
+side that stays: AutoCAD does it at an end only, BricsCAD drops what is on the other side. LINE-FIRST says
+the line was picked first, which the first distance is for."
   (multiple-value-bind (segment count) (%picked-segment polyline p2)
     (multiple-value-bind (head vertices tail) (%split-lwpolyline (entity-handle-data polyline))
-      (let* ((first (eql segment 0)) (last (eql segment (- count 2)))
-             (at (lambda (i) (%xy (cdr (assoc 10 (nth i vertices)))))))
-        ;; with one segment only, the pick tells the end
-        (when (and first last)
-          (if (<= (%distance-2d p2 (funcall at 0)) (%distance-2d p2 (funcall at 1))) (setf last nil) (setf first nil)))
-        (when (and (or first last) (not (logtest 1 (%group head 70 0)))
+      (flet ((at (i) (%xy (cdr (assoc 10 (nth i vertices))))))
+        (when (and segment (not (logtest 1 (%group head 70 0)))
                    (zerop (%num (or (cdr (assoc 42 (nth segment vertices))) 0))))
           (multiple-value-bind (a1 b1) (%line-ends line)
-            (let ((x (%line-intersection-point a1 b1 (funcall at segment) (funcall at (1+ segment)))))
+            (let ((x (%line-intersection-point a1 b1 (at segment) (at (1+ segment)))))
               (when x
-                (let* ((way (%v- p1 x))
+                (let* ((way (%v- p1 x)) (old (entity-handle-data polyline))
                        (far (if (> (%dot-product (%v- a1 x) way) (%dot-product (%v- b1 x) way)) a1 b1))
-                       (new (%vertex-at (first vertices) far 0.0d0)) (old (entity-handle-data polyline))
-                       (kept (if first
-                                 (list* new (%vertex-at (first vertices) x 0.0d0) (rest vertices))
-                                 (append (butlast vertices) (list (%vertex-at (car (last vertices)) x 0.0d0) new)))))
-                  (setf (entity-handle-data polyline)
-                        (append (%put-group head 90 (1+ count)) (apply #'append (mapcar #'copy-list kept)) tail))
-                  (cond ((%cut-polyline host polyline corner (if first 1 (1- count)))
-                         (%erase-entity-and-run host line)
-                         t)
-                        (t (setf (entity-handle-data polyline) old) nil)))))))))))
+                       (at-start (plusp (%dot-product (%v- p2 x) (%v- (at (1+ segment)) (at segment)))))
+                       (new (%vertex-at (first vertices) far 0.0d0))
+                       (kept (if at-start
+                                 (list* new (%vertex-at (first vertices) x 0.0d0) (nthcdr (1+ segment) vertices))
+                                 (append (subseq vertices 0 (1+ segment))
+                                         (list (%vertex-at (car (last vertices)) x 0.0d0) new)))))
+                  (unless (eql segment (if at-start 0 (- count 2)))
+                    (%report-edit-option "FILLET or CHAMFER of a line and a middle segment of a polyline" "nothing"
+                                         "the rest of the polyline goes"))
+                  (when (or (%command-bricscad-p) (eql segment (if at-start 0 (- count 2))))
+                    (setf (entity-handle-data polyline)
+                          (append (%put-group head 90 (length kept)) (apply #'append (mapcar #'copy-list kept)) tail))
+                    (cond ((%cut-polyline host polyline (if (eq at-start line-first) corner (%turned-corner corner))
+                                          :only (if at-start 1 (- (length kept) 2)))
+                           (%erase-entity-and-run host line)
+                           t)
+                          (t (setf (entity-handle-data polyline) old) nil))))))))))))
+
+(defun %turned-corner (corner)
+  "CORNER with its distances the other way round."
+  (lambda (angle) (multiple-value-bind (d1 d2 turn) (funcall corner angle) (values d2 d1 turn))))
 
 (defun %cut-segments (host entity p1 p2 corner)
   "Cut the corner between the segments of ENTITY at P1 and P2, when they are neighbours."
   (multiple-value-bind (one count) (%picked-segment entity p1)
     (let ((other (%picked-segment entity p2)))
-      (cond ((= other (mod (1+ one) count)) (%cut-polyline host entity corner other))
+      (cond ((= other (mod (1+ one) count)) (%cut-polyline host entity corner :only other))
             ((= one (mod (1+ other) count))
              ;; the first distance is for the first pick
-             (%cut-polyline host entity
-                            (lambda (angle) (multiple-value-bind (d1 d2 turn) (funcall corner angle) (values d2 d1 turn)))
-                            one))))))
+             (%cut-polyline host entity (%turned-corner corner) :only one))))))
 
 ;;; --- the commands -----------------------------------------------------------------------------------------
 
@@ -330,7 +443,8 @@ In a COMMAND, AutoCAD refuses Multiple and mEthod, and ends after the sizes."
              (multiple-value-bind (entity pick rest) (%take-pick host (rest tokens))
                (declare (ignore pick))
                (unless (and entity (eq :lwpolyline (entity-handle-kind entity))) (end tokens))
-               (%cut-polyline host entity corner)
+               (%cut-polyline host entity corner
+                              :radius (and round (%num (%sysvar-value host "FILLETRAD" 0.0d0))))
                (setf tokens rest)
                (unless multiple (end tokens))))
             (t
@@ -346,8 +460,8 @@ In a COMMAND, AutoCAD refuses Multiple and mEthod, and ends after the sizes."
                       (%report-edit-option (concatenate 'string name " of two segments of a polyline")
                                            "nothing" "the corner is cut")
                       (when (%command-bricscad-p) (%cut-segments host e1 p1 p2 corner)))
-                     ((and round p1 p2 (eq :line k1) (eq :lwpolyline k2)) (%join-corner host e1 p1 e2 p2 corner))
-                     ((and round p1 p2 (eq :line k2) (eq :lwpolyline k1)) (%join-corner host e2 p2 e1 p1 corner))
+                     ((and p1 p2 (eq :line k1) (eq :lwpolyline k2)) (%join-corner host e1 p1 e2 p2 corner t))
+                     ((and p1 p2 (eq :line k2) (eq :lwpolyline k1)) (%join-corner host e2 p2 e1 p1 corner nil))
                      (t (end tokens))))
                  (setf tokens rest)
                  (unless multiple (end tokens)))))))))))

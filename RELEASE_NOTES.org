@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.115 / alfe 2.6.115 /
-read-autolisp 2.6.115). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.116 / alfe 2.6.116 /
+read-autolisp 2.6.116). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -900,6 +900,11 @@ and FILLET and CHAMFER cut the corners of polylines, take Trim, and leave the en
 their order; CHAMFER goes by an angle too. A closed SPLINE has the shape it has on the products.
 Where AutoCAD and BricsCAD differ each dialect does as its product, and warns. Measured on AutoCAD
 2022, BricsCAD V25 and V27.
+
+*2.6.116*: ALIGN takes three pairs of points, and turns in space. CHAMFER joins a line and an open
+polyline, as FILLET does, and both cut the corners that arcs make in a polyline: AutoCAD rounds
+them, BricsCAD puts a corner in the place of an arc between two lines that meet; each dialect does
+as its product, and warns. Measured on AutoCAD 2022, BricsCAD V25 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
