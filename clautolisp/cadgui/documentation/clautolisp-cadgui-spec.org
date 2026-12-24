@@ -64,9 +64,19 @@ whose leading nine fields are the :POLYLINE contract — (OUTER-LOOP…) is the
 outer boundary flat chain, kept so pick / hover / extents keep working — and
 whose trailing field is the list of boundary loops, each a flat (X0 Y0 X1 Y1 …)
 point chain with bulged / arc edges tessellated. The shell fills the loops as one
-path under the even-odd rule, so inner loops punch islands. A pattern (non-SOLID)
-hatch keeps the boundary-outline placeholder; its pattern-line generation is the
-follow-on in deferred-cadgui-text-hatch-rendering.
+path under the even-odd rule, so inner loops punch islands.
+
+A pattern (non-SOLID) HATCH is expanded in cador into its pattern lines: each
+stored pattern-line family (DXF 53 angle, 43 / 44 base, 45 / 46 offset, 79 dash
+count) is replicated across the boundary bounding box and clipped to the boundary
+loops (even-odd, so islands stay empty), and each visible run is emitted as an
+ordinary 2-point =(:POLYLINE …)= segment in the hatch's colour — so the shell
+paints pattern hatches with no extra code. Continuous families (ANSI31 / ANSI37,
+the patterns clautolisp defines) render exactly; a dashed family (79 > 0) renders
+as continuous lines until its dash phase is pinned by a vendor probe. A hatch with
+no supported pattern (78 = 0) keeps the boundary-outline placeholder. Pattern-line
+generation is the follow-on to the SOLID fill, under
+deferred-cadgui-text-hatch-rendering.
 
 =cador-scene-extents= returns =(XMIN YMIN
 XMAX YMAX)= for zoom-extents.

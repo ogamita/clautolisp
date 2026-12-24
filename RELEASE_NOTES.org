@@ -299,6 +299,14 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *cadgui canvas draws HATCH pattern lines* (2.5.256). A pattern (non-SOLID) HATCH
+  now paints its pattern lines instead of only its boundary outline: cador replicates
+  each stored pattern-line family across the boundary and clips it to the boundary
+  loops (even-odd, so islands stay empty), emitting the visible runs as ordinary
+  =(:POLYLINE …)= segments in the hatch's colour. ANSI31 (parallel) and ANSI37
+  (crosshatch) render, clipped to straight or curved boundaries alike; an unsupported
+  pattern keeps the boundary placeholder. Part of Phase 3 (2D parity) of the cadgui
+  release-3.0 epic (deferred-cadgui-text-hatch-rendering).
 - *cadgui canvas fills SOLID hatches* (2.5.255). A SOLID HATCH now paints as a
   filled region (QPainterPath / even-odd so inner loops punch islands), in the
   hatch's colour, instead of only its boundary outline; boundary loops with

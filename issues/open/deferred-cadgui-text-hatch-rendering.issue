@@ -112,7 +112,32 @@ draws as its bounding-box placeholder:
   island punched out, and a circle-boundary hatch fills as a solid disc (arc-loop
   tessellation). RELEASE_NOTES + the cadgui spec display-list section updated.
 
+* Progress -- HATCH pattern lines (clautolisp 2.5.256, 2026-12-24)
+
+- cador: =%scene-hatch-pattern-items= (scene-view.lisp) expands a pattern
+  (non-SOLID) HATCH into its pattern lines. =%scene-pattern-families= reads the
+  entity's stored families (DXF 78 count, then 53 angle / 43 44 base / 45 46 offset
+  / 79 dash-count per family); for each family the lines are replicated across the
+  boundary bounding box (k from the offset projection of the box corners) and
+  clipped to the boundary loops by =%scene-clip-line-to-loops= (even-odd via
+  =%scene-line-seg-cross=, so islands stay empty). Each visible run is emitted as a
+  2-point =(:POLYLINE …)= segment in the hatch's colour, so the shell needs NO
+  change. Wired into =%scene-entity-items= after the SOLID :fill try, before the
+  boundary-placeholder fallback. A hatch with no supported pattern (78 = 0) still
+  keeps the placeholder.
+- Tests: the former "pattern keeps placeholder" test became
+  =scene-pattern-hatch-renders-as-clipped-line-segments= (ANSI31 -> many 2-point
+  segments, all within the boundary box) plus
+  =scene-unknown-pattern-hatch-keeps-the-boundary-placeholder=. cador suite 116337
+  pass, 0 fail; the 15 headless cadgui self-tests stay green. Verified live under
+  Window Maker / Xvfb: ANSI31 (parallel 45-degree lines), ANSI37 (crosshatch) and
+  ANSI31 clipped to a circle boundary all paint correctly. RELEASE_NOTES + the
+  cadgui spec display-list section updated.
+- SPEC-UNCERTAIN: dash phase for a dashed family (79 > 0) is unverified; the
+  defined patterns (ANSI31 / ANSI37) are continuous, so a dashed family currently
+  renders as continuous lines until a vendor probe pins the phase origin.
+
 Still open on this issue: MTEXT (paragraph layout + inline formatting codes), SHX
-stroke-font fidelity (parse the glyph strokes -> polylines), and HATCH pattern-line
-generation (the non-SOLID patterns -- ANSI31 etc. -- still render as the boundary
-placeholder).
+stroke-font fidelity (parse the glyph strokes -> polylines), dashed-pattern dash
+phase (the SPEC-UNCERTAIN above), and the larger pattern catalogue (only ANSI31 /
+ANSI37 are defined in =*hatch-patterns-*=; adding more patterns is a data task).

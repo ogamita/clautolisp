@@ -334,12 +334,41 @@
         (is (>= (length (first loops)) 6))             ; >= 3 points, flat
         (is (every (lambda (x) (typep x 'double-float)) (first loops)))))))
 
-(test scene-pattern-hatch-keeps-the-boundary-placeholder
+(test scene-pattern-hatch-renders-as-clipped-line-segments
+  ;; An ANSI31 pattern hatch expands into parallel 45-degree line segments
+  ;; clipped to the boundary -- NOT a fill, NOT just the boundary outline.
   (let ((mock (make-cador)))
-    (clautolisp.autolisp-host:host-command mock '("_.RECTANG" "0,0" "4,3"))
+    (clautolisp.autolisp-host:host-command mock '("_.RECTANG" "0,0" "10,8"))
     (clautolisp.autolisp-host:host-command mock '("_.-HATCH" "_P" "ANSI31" "_S" "_L" "" ""))
     (let* ((prims (%scene-list mock))
-           (fills (remove-if-not (lambda (p) (eq :fill (first p))) prims)))
+           (fills (remove-if-not (lambda (p) (eq :fill (first p))) prims))
+           ;; the pattern lines are the 2-point (4-coordinate) :polyline segments;
+           ;; the boundary rectangle is a closed 4/5-point polyline (>= 8 coords).
+           (segs (remove-if-not (lambda (p)
+                                  (and (eq :polyline (first p))
+                                       (= 4 (length (sixth p)))))
+                                prims)))
       (is (null fills))                                ; a pattern hatch is not filled
-      (is (consp prims))                               ; but the hatch is still displayed
-      (is (every (lambda (p) (eq :polyline (first p))) prims)))))  ; as boundary polylines
+      (is (> (length segs) 10))                        ; many clipped parallel lines
+      (is (every (lambda (p)                           ; every endpoint within the box
+                   (destructuring-bind (x0 y0 x1 y1) (sixth p)
+                     (and (<= -1d-6 x0 (+ 10 1d-6)) (<= -1d-6 y0 (+ 8 1d-6))
+                          (<= -1d-6 x1 (+ 10 1d-6)) (<= -1d-6 y1 (+ 8 1d-6)))))
+                 segs)))))
+
+(test scene-unknown-pattern-hatch-keeps-the-boundary-placeholder
+  ;; A hatch whose pattern has no known line family (78 = 0) stays a boundary
+  ;; polyline -- no fill, no spurious pattern segments.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.RECTANG" "0,0" "4,3"))
+    (clautolisp.autolisp-host:host-command mock '("_.-HATCH" "_P" "NOSUCHPATTERN" "_S" "_L" "" ""))
+    (let* ((prims (%scene-list mock))
+           (fills (remove-if-not (lambda (p) (eq :fill (first p))) prims))
+           (segs (remove-if-not (lambda (p)
+                                  (and (eq :polyline (first p))
+                                       (= 4 (length (sixth p)))))
+                                prims)))
+      (is (null fills))
+      (is (null segs))                                 ; no pattern lines
+      (is (consp prims))                               ; still displayed (boundary box)
+      (is (every (lambda (p) (eq :polyline (first p))) prims)))))

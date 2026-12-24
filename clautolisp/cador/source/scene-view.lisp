@@ -231,6 +231,112 @@ is the follow-on in deferred-cadgui-text-hatch-rendering)."
                (append (%scene-entity-style host entity)
                        (list loops)))))))
 
+(defun %scene-pattern-families (data)
+  "Parse a HATCH entity DATA's stored pattern-line families into a list of
+(ANGLE BASE-X BASE-Y OFF-X OFF-Y DASH…): the DXF 53 line angle (radians), the
+43 / 44 base point, the 45 / 46 offset vector between successive parallel lines,
+and the 79 dash lengths (empty for a continuous family). Empty when 78 = 0 (an
+unknown / unsupported pattern), in which case the hatch keeps its boundary
+placeholder."
+  (let* ((start (position 78 data :key #'car :test #'eql))
+         (groups (and start (nthcdr (1+ start) data)))
+         (families '()))
+    (loop
+      (let ((g (first groups)))
+        (unless (and g (eql (car g) 53)) (return))
+        (let* ((angle (cdr (pop groups)))
+               (bx (cdr (pop groups))) (by (cdr (pop groups)))
+               (ox (cdr (pop groups))) (oy (cdr (pop groups)))
+               (nd (cdr (pop groups)))
+               (dashes (loop repeat (if (integerp nd) nd 0)
+                             while (and (first groups) (eql (caar groups) 49))
+                             collect (cdr (pop groups)))))
+          (push (list* angle bx by ox oy dashes) families))))
+    (nreverse families)))
+
+(defun %scene-line-seg-cross (px py dx dy ax ay bx by)
+  "The line parameter T where the infinite line (PX PY) + T (DX DY) (DX DY a unit
+vector) crosses the segment A-B, or NIL when it does not. T is a signed world
+distance along the line."
+  (let* ((ex (- bx ax)) (ey (- by ay))
+         (den (- (* dx ey) (* dy ex))))
+    (when (> (abs den) 1d-12)
+      (let* ((qx (- ax px)) (qy (- ay py))
+             (s (/ (- (* dy qx) (* dx qy)) den)))
+        (when (and (<= -1d-9 s) (<= s (+ 1d0 1d-9)))
+          (/ (- (* qx ey) (* ex qy)) den))))))
+
+(defun %scene-clip-line-to-loops (px py dx dy loops)
+  "The inside intervals (T0 . T1) of the infinite line (PX PY) + T (DX DY) within
+the region bounded by LOOPS (each a closed list of (X Y) points), using the
+even-odd rule so inner loops are islands. Degenerate (near-zero) intervals are
+dropped."
+  (let ((ts '()))
+    (dolist (pts loops)
+      (loop for (a b) on pts while b
+            for tt = (%scene-line-seg-cross px py dx dy
+                                            (first a) (second a) (first b) (second b))
+            when tt do (push tt ts)))
+    (setf ts (sort ts #'<))
+    (loop for (t0 t1) on ts by #'cddr
+          when (and t1 (> (- t1 t0) 1d-9)) collect (cons t0 t1))))
+
+(defun %scene-hatch-pattern-items (host handle entity)
+  "The list of (:POLYLINE …) display items for a pattern (non-SOLID) HATCH: each
+of the hatch's stored pattern-line families is expanded into parallel lines
+across the boundary bounding box and clipped to the boundary loops (even-odd, so
+islands stay empty), one 2-point :POLYLINE segment per visible run, in the
+hatch's colour. NIL when the hatch has no boundary loops or no supported pattern
+families (78 = 0) -- then the hatch keeps its boundary-outline placeholder.
+;;; SPEC-UNCERTAIN: dash phase for a dashed family (79 > 0) is unverified -- the
+;;; patterns clautolisp defines (ANSI31 / ANSI37) are all continuous, so such a
+;;; family renders as continuous lines until a vendor probe pins the phase origin
+;;; (deferred-cadgui-text-hatch-rendering)."
+  (let* ((data (entity-handle-data entity))
+         (loops (loop for lg in (%hatch-loops data)
+                      for pairs = (%loop-vertices lg)
+                      for pts = (and pairs (%polyline-outline-points pairs t))
+                      when (and pts (cddr pts)) collect pts))
+         (families (%scene-pattern-families data)))
+    (when (and loops families)
+      (let* ((style (%scene-entity-style host entity))
+             (aci (let ((a (%entity-group-value entity 62))) (if (integerp a) a 256)))
+             (layer (%scene-layer-of entity))
+             (xs (loop for pts in loops append (mapcar #'first pts)))
+             (ys (loop for pts in loops append (mapcar #'second pts)))
+             (x0 (reduce #'min xs)) (x1 (reduce #'max xs))
+             (y0 (reduce #'min ys)) (y1 (reduce #'max ys))
+             (corners (list (list x0 y0) (list x1 y0) (list x1 y1) (list x0 y1)))
+             (items '()))
+        (dolist (fam families)
+          (destructuring-bind (angle bx by ox oy &rest dashes) fam
+            (declare (ignore dashes))
+            (let* ((ang (%scene-df angle))
+                   (dx (cos ang)) (dy (sin ang))
+                   (bx (%scene-df bx)) (by (%scene-df by))
+                   (ox (%scene-df ox)) (oy (%scene-df oy))
+                   (olen (sqrt (+ (* ox ox) (* oy oy)))))
+              (when (> olen 1d-9)
+                (let* ((ux (/ ox olen)) (uy (/ oy olen))
+                       (p0 (+ (* bx ux) (* by uy)))
+                       (projs (mapcar (lambda (c) (- (+ (* (first c) ux) (* (second c) uy)) p0))
+                                      corners))
+                       (kmin (1- (floor (/ (reduce #'min projs) olen))))
+                       (kmax (1+ (ceiling (/ (reduce #'max projs) olen)))))
+                  (loop for k from kmin to kmax
+                        for lx = (+ bx (* k ox))
+                        for ly = (+ by (* k oy))
+                        do (dolist (iv (%scene-clip-line-to-loops lx ly dx dy loops))
+                             (let ((t0 (car iv)) (t1 (cdr iv)))
+                               (push (list* :polyline handle layer aci nil
+                                            (list (%scene-df (+ lx (* t0 dx)))
+                                                  (%scene-df (+ ly (* t0 dy)))
+                                                  (%scene-df (+ lx (* t1 dx)))
+                                                  (%scene-df (+ ly (* t1 dy))))
+                                            style)
+                                     items)))))))))
+        (nreverse items)))))
+
 (defun %scene-transform-flat (flat fn)
   "Map the point-transform FN over each (X Y) pair of the flat coordinate list
 FLAT (X0 Y0 X1 Y1 ...), returning a new flat list of double-floats. FN takes a
@@ -462,6 +568,7 @@ nothing is drawable."
       ((eq (entity-handle-kind entity) :hatch)
        (or (let ((item (%scene-fill-item host handle entity)))
              (and item (list item)))
+           (%scene-hatch-pattern-items host handle entity)
            (single)))
       ((eq (entity-handle-kind entity) :leader)
        (or (%scene-leader-items host handle entity) (single)))
