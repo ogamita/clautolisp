@@ -411,3 +411,23 @@ in probes/sources/ and recorded per the Dialect Divergence rules.
   inferred-TYPE text hint next to the hovered object (adds a handle->type query + a
   near-cursor label paint), the two-point / per-object-override GUI paths, and QDIM
   Staggered / Edit with the BricsCAD V26 DXFOUT comparison. STATUS stays NEXT.
+- UPDATE (2026-12-24, 2.5.264): slice 5 item 1 completed -- the DIM inferred-TYPE hint.
+  While the general DIM command is picking its object, a short label beside the cursor
+  now names the dimension type DIM would create for the object under it (LINEAR for a
+  line, DIAMETER for a circle, RADIUS for an arc), so the user knows what a click will
+  make before clicking. Together with the hover-highlight (2.5.263) and the commit path
+  (2.5.262), DIM live hover + preview (slice 5 item 1) is done.
+  * Engine: cadgui-infer-dim-type (host handle) -> the type string, resolving the
+    display-list handle via cador-find-entity-by-handle + entity-handle-kind (the single
+    source the DIM action form's cond also follows); MDI peer cadgui-doc-infer-dim-type.
+    The handle round-trip was verified in SBCL (a LINE handle -> LINEAR, a CIRCLE -> DIAMETER).
+  * Shell: during the DIM object pick, on a hover-handle change the shell evaluates the
+    type query (refreshDimHint) and paints a short rounded label beside the cursor; a
+    dimHint accessor + a CADGUI_MDI_DIMHINT self-test (hover a line then a circle, assert
+    LINEAR then DIAMETER) + golden row.
+  Verified on poseidon: cadgui ASDF 768/768; offscreen self-tests now 18/18 (incl. dim +
+  dimhover + dimhint), 0 regressions. The thalassa (macOS) cross-platform build validation
+  is run after the commit, as for 2.5.262 (16/16) and 2.5.263 (17/17). STILL OPEN on slice
+  5: the two-point (empty-space) linear start and per-object type-override keywords in the
+  GUI form, and QDIM Staggered / Edit with the BricsCAD V26 DXFOUT comparison. STATUS stays
+  NEXT.

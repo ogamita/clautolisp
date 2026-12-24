@@ -2131,22 +2131,37 @@ public:
             "(clautolisp.cadgui:cadgui-doc-hover-infer (aref *mdi-docs* %d))", idx);
         dimInferActive = (eval_str(form) != ECL_NIL);
     }
+    // Refresh dimHintLabel: the dimension type the general DIM command would infer for
+    // the hover-highlighted object, from cadgui-doc-infer-dim-type (slice 5). Called when
+    // the DIM hover-handle changes; clears the hint when no DIM object is under the cursor.
+    void refreshDimHint() {
+        if (dimInferActive && !hoverHandle.empty()) {
+            std::string q = "(clautolisp.cadgui:cadgui-doc-infer-dim-type (aref *mdi-docs* "
+                + std::to_string(idx) + ") " + lisp_string_literal(hoverHandle) + ")";
+            dimHintLabel = lisp_string(eval_str(q.c_str()));
+        } else {
+            dimHintLabel.clear();
+        }
+    }
     // Headless hover driver (slice 5): move the cursor to world (WX,WY) and, if the
     // general DIM command is picking its object, run the same hover hit-test
     // mouseMoveEvent does during the pick -- so the offscreen self-test can assert the
-    // live hover-highlight appears on the entity under the cursor during a DIM pick.
+    // live hover-highlight (and the inferred-type hint) appear on the entity under the
+    // cursor during a DIM pick.
     void feedHover(double wx, double wy) {
         cursorDev = view.toDev(wx, wy);
         if (!gripDragging && !selPressed && !panning &&
             doc_wants_point(idx) && !doc_wants_select(idx)) {
             refreshDimInfer();
             hoverHandle = dimInferActive ? primAtDev(docPrims(), cursorDev) : std::string();
+            refreshDimHint();
         }
         update();
     }
-    // Test accessor (slice 5): true when a DIM object pick is active AND an entity is
-    // hover-highlighted under the cursor.
+    // Test accessors (slice 5): dimHoverHit is true when a DIM object pick is active AND
+    // an entity is hover-highlighted under the cursor; dimHint is the inferred-type label.
     bool dimHoverHit() const { return dimInferActive && !hoverHandle.empty(); }
+    std::string dimHint() const { return dimHintLabel; }
     // Publish this document's pick tolerance (drawing units) from the CURRENT
     // view scale, so a human click within PICKBOX device pixels of an object's
     // outline selects it (cadgui-entsel-pickbox-and-selection-polish). Called at
@@ -2411,6 +2426,7 @@ protected:
                 if (!h.empty())
                     gui_log("[cadgui] doc " + std::to_string(idx) + " hover: entity " + h);
             }
+            dimHintLabel.clear();            // idle hover is not a DIM inference
         } else if (!gripDragging && !selPressed && !panning &&
                    doc_wants_point(idx) && !doc_wants_select(idx)) {
             // An entity/point read is open (entsel is a :entity read -- doc_wants_point
@@ -2422,9 +2438,10 @@ protected:
             // lights the hover up for exactly that phase and nothing else.
             refreshDimInfer();
             std::string h = dimInferActive ? primAtDev(docPrims(), cursorDev) : std::string();
-            if (h != hoverHandle) hoverHandle = h;
-        } else if (!hoverHandle.empty()) {
+            if (h != hoverHandle) { hoverHandle = h; refreshDimHint(); }
+        } else if (!hoverHandle.empty() || !dimHintLabel.empty()) {
             hoverHandle.clear();
+            dimHintLabel.clear();
         }
         // Object-snap preview while picking a point (slice 3d): mark the nearest
         // snap candidate under the cursor.
@@ -2461,7 +2478,9 @@ protected:
         }
     }
     void leaveEvent(QEvent *) override {         // drop the hover highlight off-canvas
-        if (!hoverHandle.empty()) { hoverHandle.clear(); update(); }
+        if (!hoverHandle.empty() || !dimHintLabel.empty()) {
+            hoverHandle.clear(); dimHintLabel.clear(); update();
+        }
     }
     void wheelEvent(QWheelEvent *e) override {
         view.zoomAt(e->position(), (e->angleDelta().y() > 0) ? 1.15 : 1.0/1.15); update();
@@ -2544,6 +2563,23 @@ protected:
                     else if (poly.size()==1) g.drawPoint(poly.first());
                 }
             }
+        }
+        // The general DIM inferred-type hint (slice 5): a short label beside the cursor
+        // naming the dimension DIM would create for the hover-highlighted object
+        // ("LINEAR"/"DIAMETER"/"RADIUS"), so the user knows what clicking will make.
+        if (!dimHintLabel.empty()) {
+            QString lab = QString::fromUtf8(dimHintLabel.c_str());
+            QFont f = g.font(); f.setPointSizeF(9.0); g.setFont(f);
+            QFontMetricsF fm(f);
+            QPointF at = cursorDev + QPointF(14, -10);
+            QRectF box(at.x(), at.y() - fm.ascent(),
+                       fm.horizontalAdvance(lab) + 8, fm.height() + 2);
+            g.setPen(Qt::NoPen);
+            g.setBrush(QColor(20, 40, 55, 210));
+            g.drawRoundedRect(box, 3, 3);
+            g.setBrush(Qt::NoBrush);
+            g.setPen(QColor(150, 230, 255));
+            g.drawText(QPointF(box.x() + 4, at.y() + fm.descent() - 1), lab);
         }
         // The entsel selection, overdrawn highlighted (thick dashed white), as the
         // single-document canvas does -- the MDI had no highlight before (B3).
@@ -2644,6 +2680,10 @@ private:
     // is hover-highlighted DURING the object pick -- the idle hover-highlight is otherwise
     // suppressed while a command reads input. Refreshed from cadgui-doc-hover-infer.
     bool dimInferActive = false;
+    // The dimension type the general DIM command would infer for the hover-highlighted
+    // object ("LINEAR"/"DIAMETER"/"RADIUS"/""), shown as a short hint beside the cursor
+    // during the DIM object pick (feat-cadgui-interactive-dim-command slice 5).
+    std::string dimHintLabel;
     double grabGx = 0.0, grabGy = 0.0;
     // Object-snap state (slice 3d): HASSNAP is true when the cursor is within the
     // aperture of a snap candidate while a point is being picked; SNAPX/SNAPY is
@@ -3745,6 +3785,42 @@ static int run_mdi_live(const std::string &grabPrefix) {
                       "cadgui-shell: --mdi dimhover dimHoverHit=%d "
                       "(want 1, DIM lit the live hover-highlight on the line during its object pick) => %s\n",
                       pass ? 1 : 0, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
+    // Headless DIM inferred-type hint self-test (CADGUI_MDI_DIMHINT, feat-cadgui-
+    // interactive-dim-command slice 5): draw a LINE and a CIRCLE, start the general DIM
+    // command, hover each object during the pick, and assert the inferred-type hint reads
+    // "LINEAR" over the line and "DIAMETER" over the circle (cadgui-doc-infer-dim-type).
+    if (std::getenv("CADGUI_MDI_DIMHINT")) {
+        static int s = 0;
+        static bool gotLinear = false, gotDiameter = false;
+        QTimer t;
+        auto typ = [](int w, const char *text) {
+            g_mdiwins[w]->cmd->setText(text);
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            switch (s++) {
+              case 1:  typ(0, "(command \"LINE\" (list 0.0 0.0 0.0) (list 10.0 0.0 0.0) \"\")"); break;
+              case 3:  typ(0, "(command \"CIRCLE\" (list 20.0 20.0 0.0) 5.0)"); break;
+              case 5:  typ(0, "DIM"); break;                      // opens the object pick
+              case 7:  g_mdiwins[0]->canvas->feedHover(5, 0); break;    // hover the line
+              case 9:  gotLinear = (g_mdiwins[0]->canvas->dimHint() == "LINEAR"); break;
+              case 11: g_mdiwins[0]->canvas->feedHover(20, 25); break;  // hover the circle
+              case 13: gotDiameter = (g_mdiwins[0]->canvas->dimHint() == "DIAMETER"); break;
+              case 15: {
+                  bool pass = gotLinear && gotDiameter;
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi dimhint linear=%d diameter=%d "
+                      "(want both 1, DIM inferred-type hint over a line then a circle) => %s\n",
+                      gotLinear ? 1 : 0, gotDiameter ? 1 : 0, pass ? "PASS" : "FAIL");
                   _exit(pass ? 0 : 1);
               }
               default: break;

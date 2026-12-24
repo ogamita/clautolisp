@@ -639,6 +639,12 @@ context (same reason as cadgui-doc-preview)."
   (cadgui-hover-infer (clautolisp.autolisp-runtime:scheduled-context-context
                        (cadgui-doc-context doc))))
 
+(defun cadgui-doc-infer-dim-type (doc handle)
+  "The dimension type the general DIM command infers for DOC's entity named by the
+display-list HANDLE -- the MDI peer of cadgui-infer-dim-type, resolved on DOC's own
+host so the inference is read against the right document's drawing."
+  (cadgui-infer-dim-type (cadgui-doc-host doc) handle))
+
 (defun cadgui-workspace-all-finished-p (workspace)
   "True when every document's evaluation thread has finished -- the shell polls
 this to know when a batch of driven work is quiescent."

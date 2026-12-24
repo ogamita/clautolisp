@@ -32,6 +32,8 @@
    #:cadgui-preview
    #:cadgui-hover-infer
    #:cadgui-doc-hover-infer
+   #:cadgui-infer-dim-type
+   #:cadgui-doc-infer-dim-type
    ;; System-variable write side (the sysvar-set surface; get-state already
    ;; reports them via cadgui-workspace-sysvars).
    #:cadgui-get-sysvar

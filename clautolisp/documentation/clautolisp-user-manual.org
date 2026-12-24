@@ -2075,7 +2075,9 @@ and BricsCAD offer: instead of choosing a dimension type up front you *pick an
 object and the type is inferred*. Picking a *line* makes a linear dimension on
 its two endpoints, a *circle* a diameter dimension, an *arc* a radius
 dimension. While you are choosing the object, the entity under the cursor is
-highlighted so you can see which one ~DIM~ will dimension before you click. The
+highlighted and a short label beside the cursor names the type ~DIM~ will
+infer for it (~LINEAR~, ~DIAMETER~ or ~RADIUS~), so you can see which one
+~DIM~ will dimension, and what kind, before you click. The
 pending dimension previews as you move the cursor to place the
 dimension line; click to set it, and the command *loops* so one ~DIM~
 invocation can dimension object after object. Press Enter or Escape at the

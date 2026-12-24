@@ -171,6 +171,24 @@ thread must read the global through the document's own context."
               (clautolisp.autolisp-runtime:lookup-variable sym))
         (and boundp (clautolisp.autolisp-runtime:autolisp-true-p val) t)))))
 
+(defun cadgui-infer-dim-type (host handle)
+  "The dimension type the general DIM command infers for HOST's entity named by the
+display-list HANDLE (a string): \"LINEAR\" for a LINE, \"DIAMETER\" for a CIRCLE,
+\"RADIUS\" for an ARC, else \"\" (no inference). The shell shows this as a short hint
+beside the object hover-highlighted during the DIM object pick (slice 5); it is the
+single source of the inference the DIM action form's cond also follows. A missing or
+non-dimensionable entity yields \"\", never an error (the shell reads it per hover)."
+  (let ((entity (and (stringp handle) (plusp (length handle))
+                     (ignore-errors
+                       (clautolisp.cador:cador-find-entity-by-handle host handle)))))
+    (if entity
+        (case (clautolisp.cador:entity-handle-kind entity)
+          (:line "LINEAR")
+          (:circle "DIAMETER")
+          (:arc "RADIUS")
+          (t ""))
+        "")))
+
 ;;; --- model builders: populate the model via the REAL cador HAL --------
 
 (defun cadgui-add-line (x1 y1 x2 y2 &key (layer "0") color)
