@@ -42,9 +42,20 @@ in world coordinates, in creation order (back to front). HANDLE is the entity's
 creation-order handle (string, for pick/highlight), LAYER the layer name, ACI
 the colour index (256 = BYLAYER, 0 = BYBLOCK), CLOSED whether the polyline
 closes, and the last element a flat double-float coordinate list. LINE/ARC/
-LWPOLYLINE/POINT use the exact outline; CIRCLE is sampled to a closed polyline;
-TEXT/MTEXT/INSERT/... fall back to a bounding-box rectangle placeholder.
-=cador-scene-extents= returns =(XMIN YMIN XMAX YMAX)= for zoom-extents.
+LWPOLYLINE/POINT use the exact outline; CIRCLE is sampled to a closed polyline.
+A single-line TEXT emits instead a text primitive
+
+: (:TEXT HANDLE LAYER ACI CLOSED (BOX…) RGB LWEIGHT DASHES TX TY HEIGHT ROT-DEG OBLIQUE-DEG WFACTOR HALIGN VALIGN STRING)
+
+whose leading nine fields are the :POLYLINE contract — (BOX…) is the ink
+bounding box, kept so pick / hover / extents keep working — and whose trailing
+fields drive the glyphs the shell paints in place of the box: the baseline
+anchor (TX TY), the text HEIGHT, the rotation and oblique angle in DEGREES, the
+WFACTOR width factor, the DXF 72 / 73 HALIGN / VALIGN justification codes, and
+the STRING. MTEXT / INSERT / … still fall back to the bounding-box rectangle
+placeholder (MTEXT paragraph layout and SHX stroke fonts are follow-ons —
+deferred-cadgui-text-hatch-rendering). =cador-scene-extents= returns =(XMIN YMIN
+XMAX YMAX)= for zoom-extents.
 
 * The protocol (slices C/D/E/F — package clautolisp.cadgui)
 

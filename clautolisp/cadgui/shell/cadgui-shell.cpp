@@ -152,6 +152,7 @@ private:
 
 // ---- the cador display-list model, marshalled to C++ ----------------------
 struct Prim {
+    std::string kind = "POLYLINE";     // POLYLINE (default) or TEXT
     std::string handle, layer;
     long aci = 256; bool closed = false;
     std::vector<double> pts;
@@ -159,6 +160,15 @@ struct Prim {
     int r = -1, g = -1, b = -1;        // resolved RGB 0..255, or -1 => use aci_to_rgb
     double lineweight = -1;            // 1/100 mm, or -1 => default pen width
     std::vector<double> dashes;        // world-unit dash/gap lengths, empty => solid
+    // text-hatch-rendering: single-line TEXT glyph fields (kind == "TEXT"). PTS
+    // above is then the ink box (pick/hover/extents); these drive the glyphs.
+    std::string text;                  // the string (UTF-8)
+    double tx = 0, ty = 0;             // baseline anchor (world)
+    double theight = 1;                // text height (world units)
+    double trot = 0;                   // rotation, degrees CCW
+    double tobl = 0;                   // oblique angle, degrees
+    double twf = 1;                    // width factor
+    int halign = 0, valign = 0;        // DXF 72 (0 L/1 C/2 R/3 A/4 M/5 F), 73 (0 base/1 bot/2 mid/3 top)
 };
 // pull_* call into Lisp -- they run ONLY on the runner thread (or on the main
 // thread BEFORE the runner starts, when there is no concurrency).
@@ -166,8 +176,10 @@ static std::vector<Prim> pull_prims(const char *form) {
     std::vector<Prim> prims;
     cl_object dl = eval_str(form);
     for (cl_object p = dl; p != ECL_NIL; p = ecl_cdr(p)) {
-        cl_object prim = ecl_car(p), rest = ecl_cdr(prim);
+        cl_object prim = ecl_car(p);
+        cl_object rest = ecl_cdr(prim);
         Prim out;
+        out.kind = lisp_string(cl_symbol_name(ecl_car(prim)));   // POLYLINE | TEXT
         out.handle = lisp_string(ecl_car(rest)); rest = ecl_cdr(rest);
         out.layer  = lisp_string(ecl_car(rest)); rest = ecl_cdr(rest);
         out.aci    = ecl_to_fixnum(ecl_car(rest)); rest = ecl_cdr(rest);
@@ -186,9 +198,22 @@ static std::vector<Prim> pull_prims(const char *form) {
         if (rest != ECL_NIL) {                          // lineweight (1/100 mm) or -1
             out.lineweight = ecl_to_double(ecl_car(rest)); rest = ecl_cdr(rest);
         }
-        if (rest != ECL_NIL)                            // dashes: world-unit lengths or NIL
+        if (rest != ECL_NIL) {                          // dashes: world-unit lengths or NIL
             for (cl_object d = ecl_car(rest); d != ECL_NIL; d = ecl_cdr(d))
                 out.dashes.push_back(ecl_to_double(ecl_car(d)));
+            rest = ecl_cdr(rest);                       // advance so TEXT fields can follow
+        }
+        if (out.kind == "TEXT" && rest != ECL_NIL) {    // single-line TEXT glyph fields
+            out.tx      = ecl_to_double(ecl_car(rest)); rest = ecl_cdr(rest);
+            out.ty      = ecl_to_double(ecl_car(rest)); rest = ecl_cdr(rest);
+            out.theight = ecl_to_double(ecl_car(rest)); rest = ecl_cdr(rest);
+            out.trot    = ecl_to_double(ecl_car(rest)); rest = ecl_cdr(rest);
+            out.tobl    = ecl_to_double(ecl_car(rest)); rest = ecl_cdr(rest);
+            out.twf     = ecl_to_double(ecl_car(rest)); rest = ecl_cdr(rest);
+            out.halign  = (int) ecl_to_fixnum(ecl_car(rest)); rest = ecl_cdr(rest);
+            out.valign  = (int) ecl_to_fixnum(ecl_car(rest)); rest = ecl_cdr(rest);
+            out.text    = lisp_string(ecl_car(rest)); rest = ecl_cdr(rest);
+        }
         prims.push_back(out);
     }
     return prims;
@@ -241,6 +266,48 @@ static QPen pen_for_prim(const Prim &pr, double pixelsPerWorld) {
         }
     }
     return pen;
+}
+
+// text-hatch-rendering: paint a single-line TEXT primitive as TTF glyphs, the
+// pragmatic first step (QFont / QPainter::drawText on a painter transformed to the
+// baseline anchor). The font pixel size is chosen so the glyph CAP HEIGHT matches
+// the CAD text height (group 40) in device pixels; the DXF 72/73 justification
+// offsets the drawn string, the width factor stretches it horizontally and the
+// oblique angle shears it. SHX stroke fonts and MTEXT paragraph layout are the
+// heavier follow-ons (deferred-cadgui-text-hatch-rendering). ANCHORDEV is the
+// baseline anchor already mapped to device coordinates.
+static void draw_text_prim(QPainter &g, const Prim &pr, QPointF anchorDev,
+                           double pixelsPerWorld) {
+    if (pr.text.empty() || pr.theight <= 0.0) return;
+    const double PI = 3.14159265358979323846;
+    double px = pr.theight * pixelsPerWorld;          // CAD height in device pixels
+    if (px < 3.0) return;                              // too small to read at this zoom
+    QColor col = (pr.r >= 0) ? QColor(pr.r, pr.g, pr.b) : aci_to_rgb(pr.aci);
+    QFont f = g.font();
+    f.setPixelSize(std::max(3, (int) std::lround(px)));
+    {   // match the glyph cap height to the CAD height (QFont pixel size is the em)
+        QFontMetricsF m0(f);
+        double cap = m0.capHeight();
+        if (cap > 0.5) f.setPixelSize(std::max(3, (int) std::lround(px * px / cap)));
+    }
+    QFontMetricsF fm(f);
+    QString s = QString::fromUtf8(pr.text.c_str());
+    double adv = fm.horizontalAdvance(s);
+    double dx = (pr.halign == 1) ? -adv / 2.0                       // centre
+              : (pr.halign == 2 || pr.halign == 5) ? -adv : 0.0;    // right / fit
+    double dy = 0.0;                                                // 0 = baseline
+    if (pr.valign == 1)      dy = -fm.descent();                    // bottom
+    else if (pr.valign == 2) dy = (fm.ascent() - fm.descent()) / 2; // middle
+    else if (pr.valign == 3) dy = fm.ascent();                      // top
+    g.save();
+    g.translate(anchorDev);
+    g.rotate(-pr.trot);                               // world CCW -> device (Y-down)
+    if (pr.twf != 1.0) g.scale(pr.twf, 1.0);
+    if (pr.tobl != 0.0) g.shear(-std::tan(pr.tobl * PI / 180.0), 0.0);
+    g.setPen(col);
+    g.setFont(f);
+    g.drawText(QPointF(dx, dy), s);
+    g.restore();
 }
 
 // ---- grips (cadgui-interactive-ux-pass1 B3) -------------------------------
@@ -790,6 +857,7 @@ protected:
         g.drawLine(view.toDev(-1e5,0), view.toDev(1e5,0));
         g.drawLine(view.toDev(0,-1e5), view.toDev(0,1e5));
         for (const Prim &pr : s.prims) {
+            if (pr.kind == "TEXT") { draw_text_prim(g, pr, view.toDev(pr.tx, pr.ty), view.scale); continue; }
             g.setPen(pen_for_prim(pr, view.scale));
             QVector<QPointF> poly;
             for (size_t i = 0; i + 1 < pr.pts.size(); i += 2)
@@ -1419,6 +1487,7 @@ static bool render_prims_png(const std::vector<Prim> &prims, const std::string &
     g.drawLine(view.toDev(-1e5, 0), view.toDev(1e5, 0));
     g.drawLine(view.toDev(0, -1e5), view.toDev(0, 1e5));
     for (const Prim &pr : prims) {
+        if (pr.kind == "TEXT") { draw_text_prim(g, pr, view.toDev(pr.tx, pr.ty), view.scale); continue; }
         g.setPen(pen_for_prim(pr, view.scale));
         QVector<QPointF> poly;
         for (size_t i = 0; i + 1 < pr.pts.size(); i += 2)
@@ -2191,6 +2260,7 @@ protected:
         g.drawLine(view.toDev(-1e5,0), view.toDev(1e5,0));
         g.drawLine(view.toDev(0,-1e5), view.toDev(0,1e5));
         for (const Prim &pr : prims) {
+            if (pr.kind == "TEXT") { draw_text_prim(g, pr, view.toDev(pr.tx, pr.ty), view.scale); continue; }
             g.setPen(pen_for_prim(pr, view.scale));
             QVector<QPointF> poly;
             for (size_t i=0;i+1<pr.pts.size();i+=2) poly.push_back(view.toDev(pr.pts[i],pr.pts[i+1]));

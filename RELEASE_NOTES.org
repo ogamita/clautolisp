@@ -299,6 +299,13 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *cadgui canvas renders single-line TEXT as glyphs* (2.5.254). A single-line TEXT
+  entity now paints as actual glyphs (QFont / QPainter::drawText), honouring its height,
+  rotation, oblique angle, width factor and DXF 72 / 73 justification, instead of the former
+  bounding-box rectangle placeholder. cador's scene display list gains a =(:TEXT …)=
+  primitive for it (the ink box is kept so pick / hover / extents keep working). MTEXT,
+  SHX stroke fonts and the inline formatting codes remain deferred. Part of Phase 3
+  (2D parity) of the cadgui release-3.0 epic (deferred-cadgui-text-hatch-rendering).
 - *CIRCLE Ttr / Ttt tangent to a polyline* (2.5.250). The tangent-circle constructions
   (=CLAL-CIRCLE-TTR= / =CLAL-CIRCLE-TTT=, the cadgui CIRCLE =Ttr= / =Ttt= keywords) now
   accept an LWPOLYLINE as a tangent object: the span nearest the pick is used -- a bulged

@@ -168,6 +168,44 @@ for ENTITY under HANDLE (a string), or NIL when ENTITY has no drawable geometry.
        points
        (%scene-entity-style host entity)))))
 
+(defun %scene-text-item (host handle entity)
+  "The (:TEXT HANDLE LAYER ACI CLOSED BOX RGB LWEIGHT DASHES TX TY HEIGHT ROT-DEG
+OBLIQUE-DEG WFACTOR HALIGN VALIGN STRING) display item for a single-line TEXT
+entity. The leading nine fields match the :POLYLINE contract -- BOX is the ink
+bounding box, kept so pick / hover / extents keep working on the entity -- and the
+trailing fields describe the glyphs the shell paints in place of the box
+placeholder: the baseline anchor (group 11 when the text is justified, else group
+10), the text height (group 40), the rotation in DEGREES (group 50 is stored in
+radians), the oblique angle in degrees (group 51), the width factor (group 41),
+and the DXF 72 / 73 horizontal and vertical justification codes. NIL when ENTITY
+is not a TEXT or carries no string -- the caller then keeps the bounding-box
+placeholder (MTEXT, SHX stroke fonts and the inline formatting codes are the
+heavier follow-ons tracked by deferred-cadgui-text-hatch-rendering)."
+  (let ((string (%entity-group-value entity 1)))
+    (when (and (eq (entity-handle-kind entity) :text)
+               (stringp string) (plusp (length string)))
+      (multiple-value-bind (points closed) (%scene-entity-points host entity)
+        (when points
+          (let* ((h (let ((v (%entity-group-value entity 72))) (if (integerp v) v 0)))
+                 (v (let ((v (%entity-group-value entity 73))) (if (integerp v) v 0)))
+                 (anchor (if (and (zerop h) (zerop v))
+                             (%entity-group-value entity 10)
+                             (or (%entity-group-value entity 11)
+                                 (%entity-group-value entity 10))))
+                 (height (%scene-df (or (%entity-group-value entity 40) 1.0d0)))
+                 (rot-deg (%scene-df (* (or (%entity-group-value entity 50) 0.0d0)
+                                        (/ 180.0d0 pi))))
+                 (obl-deg (%scene-df (or (%entity-group-value entity 51) 0.0d0)))
+                 (wfactor (%scene-df (or (%entity-group-value entity 41) 1.0d0))))
+            (when anchor
+              (list* :text handle (%scene-layer-of entity)
+                     (let ((aci (%entity-group-value entity 62)))
+                       (if (integerp aci) aci 256))
+                     closed points
+                     (append (%scene-entity-style host entity)
+                             (list (%scene-df (first anchor)) (%scene-df (second anchor))
+                                   height rot-deg obl-deg wfactor h v string))))))))))
+
 (defun %scene-transform-flat (flat fn)
   "Map the point-transform FN over each (X Y) pair of the flat coordinate list
 FLAT (X0 Y0 X1 Y1 ...), returning a new flat list of double-floats. FN takes a
@@ -391,6 +429,10 @@ nothing is drawable."
             (stringp (%entity-group-value entity 2)))
        (or (%scene-block-items host handle (%entity-group-value entity 2)
                                (lambda (p) p))
+           (single)))
+      ((eq (entity-handle-kind entity) :text)
+       (or (let ((item (%scene-text-item host handle entity)))
+             (and item (list item)))
            (single)))
       ((eq (entity-handle-kind entity) :leader)
        (or (%scene-leader-items host handle entity) (single)))

@@ -259,3 +259,55 @@
     (let ((prims (%scene-list mock)))
       (is (= 1 (length prims)))
       (is (equal '(11.0d0 10.0d0 13.0d0 10.0d0) (sixth (first prims)))))))
+
+;;; deferred-cadgui-text-hatch-rendering -- single-line TEXT glyph rendering.
+;;; A TEXT entity emits a (:TEXT ... ) display primitive whose first nine fields
+;;; match the :POLYLINE contract (the ink box is kept for pick/hover/extents) and
+;;; whose trailing fields (TX TY HEIGHT ROT-DEG OBLIQUE-DEG WFACTOR HALIGN VALIGN
+;;; STRING) let the shell paint the actual glyphs instead of the box placeholder.
+
+(test scene-text-renders-as-a-text-primitive
+  (let ((mock (make-cador)))
+    (host-entmake mock (list (cons 0 "TEXT") (cons 8 "ANNO")
+                             (cons 10 '(2.0d0 3.0d0 0.0d0))
+                             (cons 40 0.5d0) (cons 50 0.0d0)
+                             (cons 1 "HELLO") (cons 72 0) (cons 73 0)))
+    (let ((prims (%scene-list mock)))
+      (is (= 1 (length prims)))
+      (destructuring-bind (type handle layer aci closed points rgb lweight dashes
+                           tx ty height rot obl wfactor halign valign string)
+          (first prims)
+        (declare (ignore handle aci rgb lweight dashes rot obl wfactor))
+        (is (eq :text type))
+        (is (string= "ANNO" layer))
+        (is (eq t closed))                               ; the ink box is a closed loop
+        (is (consp points))                              ; box kept for pick/hover/extents
+        (is (= 2.0d0 tx)) (is (= 3.0d0 ty))              ; baseline anchor = group 10
+        (is (= 0.5d0 height))
+        (is (= 0 halign)) (is (= 0 valign))
+        (is (string= "HELLO" string))
+        (is (every (lambda (x) (typep x 'double-float)) (list tx ty height)))))))
+
+(test scene-text-without-a-string-keeps-the-box-placeholder
+  (let ((mock (make-cador)))
+    (host-entmake mock (list (cons 0 "TEXT") (cons 8 "0")
+                             (cons 10 '(0.0d0 0.0d0 0.0d0))
+                             (cons 40 1.0d0) (cons 1 "")))
+    (let ((prims (%scene-list mock)))
+      (is (= 1 (length prims)))
+      (is (eq :polyline (first (first prims)))))))       ; empty string -> box, not :text
+
+(test scene-text-with-top-right-justification-anchors-on-group-11
+  (let ((mock (make-cador)))
+    (host-entmake mock (list (cons 0 "TEXT") (cons 8 "0")
+                             (cons 10 '(0.0d0 0.0d0 0.0d0))          ; left baseline point
+                             (cons 11 '(7.0d0 9.0d0 0.0d0))          ; alignment point
+                             (cons 40 1.0d0) (cons 1 "TR")
+                             (cons 72 2) (cons 73 3)))               ; top-right
+    (destructuring-bind (type handle layer aci closed points rgb lweight dashes
+                         tx ty height rot obl wfactor halign valign string)
+        (first (%scene-list mock))
+      (declare (ignore type handle layer aci closed points rgb lweight dashes
+                       height rot obl wfactor string))
+      (is (= 7.0d0 tx)) (is (= 9.0d0 ty))                ; anchored on group 11
+      (is (= 2 halign)) (is (= 3 valign)))))

@@ -63,3 +63,33 @@ primitive). To fill:
   3g colour/lineweight/linetype plumbing with no new shell code.
 - Add cador scene-view tests for any new primitive kind, and a headless
   CADGUI_MDI_* self-test where a pixel/township assertion is feasible.
+
+* Progress -- single-line TEXT glyph rendering (clautolisp 2.5.254, 2026-12-24)
+
+The TTF first step of the TEXT / MTEXT item is DONE. A single-line TEXT no longer
+draws as its bounding-box placeholder:
+
+- cador (=scene-view.lisp=): =%scene-text-item= emits a new
+  =(:TEXT HANDLE LAYER ACI CLOSED (BOX) RGB LWEIGHT DASHES TX TY HEIGHT ROT-DEG
+  OBLIQUE-DEG WFACTOR HALIGN VALIGN STRING)= display primitive for a TEXT entity,
+  wired into =%scene-entity-items=. The leading nine fields are the :POLYLINE
+  contract -- the ink box is kept so pick / hover / extents keep working -- and the
+  trailing fields carry the glyph layout (baseline anchor = group 11 when justified
+  else group 10, height = group 40, rotation group 50 converted to degrees, oblique
+  group 51, width factor group 41, DXF 72 / 73 justification, the string). An empty
+  string keeps the box placeholder.
+- shell (=cadgui-shell.cpp=): =draw_text_prim= paints it with QFont /
+  QPainter::drawText on a painter transformed to the baseline anchor; the font pixel
+  size matches the glyph cap height to the CAD height, justification offsets the
+  drawn string, the width factor stretches it and the oblique angle shears it. The
+  display-list parser branches on the primitive keyword; the text arm is in all
+  three paint loops (single-window, MDI DocView, render_prims_png).
+- Tests: three cador scene-view tests (a TEXT -> :TEXT primitive; an empty string
+  keeps the box; a top-right-justified TEXT anchors on group 11). cador suite 116323
+  pass, 0 fail; the 15 headless cadgui self-tests stay green. Verified live under
+  Window Maker / Xvfb: plain, 30-degree-rotated and centre-justified TEXT all paint
+  as glyphs. RELEASE_NOTES + the cadgui spec display-list section updated.
+
+Still open on this issue: MTEXT (paragraph layout + inline formatting codes), SHX
+stroke-font fidelity (parse the glyph strokes -> polylines), and the whole HATCH
+fill half (SOLID :fill primitive + pattern-line generation).
