@@ -2002,6 +2002,10 @@ provides that surface through the host backend:
   headless. Every call is still recorded on the command log
   (~clal-command-log~) and echoed per ~CMDECHO~; commands outside the
   engine's subset remain record-only.
+- New entities take the *current properties*: ~CECOLOR~, ~CELTYPE~,
+  ~CELTSCALE~, ~CELWEIGHT~, ~CETRANSPARENCY~ and, but for ActiveX,
+  ~THICKNESS~. With ~entmake~ it is so for each group the data do not
+  have; ~(62 . 256)~ or ~(6 . "ByLayer")~ asks for by layer.
 - A command may be given over several calls:
   ~(command "_.PLINE") (foreach p points (command p)) (command "")~. In
   between it is open: ~CMDACTIVE~ is 1, ~CMDNAMES~ has its name, and the

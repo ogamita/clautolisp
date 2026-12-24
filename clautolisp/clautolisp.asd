@@ -290,6 +290,7 @@
    (:file "cador/source/entmake-objects")
    (:file "cador/source/entmake-solids")
    (:file "cador/source/command-pedit")
+   (:file "cador/source/current-properties")
    (:file "cador/source/command-ucs")
    (:file "cador/source/command-group")
    (:file "cador/source/record-properties")

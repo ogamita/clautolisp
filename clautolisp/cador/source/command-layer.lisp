@@ -183,8 +183,7 @@ Freeze, Thaw, LOck, Unlock and Description, until RETURN."
                                       (and n (<= 0 n 90) n))))
                (with-layers (name :default t)
                  (%put-layer-xdata host name "AcCmTransparency"
-                                   (list (cons 1071 (logior #x2000000
-                                                            (floor (* 255 (- 100 percent)) 100))))))))
+                                   (list (cons 1071 (%transparency-group percent)))))))
             ((%command-option-p token "d" "description")
              (pop tokens)
              (let ((text (name-token)))

@@ -921,7 +921,7 @@ forms (End, chord Length, Direction, Radius) degrade to record-only."
                       (a3 (atan (- (second p3) cy) (- (first p3) cx))))
                  (multiple-value-bind (start end)
                      (if (%ccw-between-p a1 a3 a2) (values a1 a3) (values a3 a1))
-                   (%arc-entity host (list cx cy 0.0d0) radius start end)))))))
+                   (%arc-entity host (list cx cy (or (third p1) 0.0d0)) radius start end)))))))
        tokens))))
 
 (defun %cmd-pline (host tokens)

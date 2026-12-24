@@ -1,0 +1,22 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: What is left of the current properties of new entities
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Since 2.6.106 new entities take CECOLOR, CELTYPE, CELTSCALE, CELWEIGHT, CETRANSPARENCY and THICKNESS, as
+BricsCAD V26 (macOS) answered on 2026-12-24 to =probes/sunset/probe-current-properties.lsp= and =-2=
+(=cador/source/current-properties.lisp=).
+
+Left:
+
+- run both probes on AutoCAD 2022, and on BricsCAD V25 / V27. Every dialect follows V26 for now. The one to
+  look at first is the thickness that ENTMAKE gives.
+- cador has no command 3DFACE.
+- =(39 . 0.0)= given to ENTMAKE is listed here by ENTGET, not there.
+- FILLET: the arc has what both lines share; BricsCAD gave it the current transparency too. Lines that differ
+  are not measured.
+- the HATCH of V26 has extended data of its own: ACAD and HATCHBACKGROUNDCOLOR.
+- in V26 =(command "_.BREAK" ename p1 p2)= broke the line; cador made nothing of the same input.

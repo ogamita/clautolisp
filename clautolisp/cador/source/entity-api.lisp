@@ -2307,6 +2307,9 @@ and bricscad additionally warn."
     (when (and (member operator-name '(entmake entmakex)) (not (%data-has-code-p pure 8))
                (%layered-type-p (%data-type-string pure)))
       (setf pure (append pure (list (cons 8 (%current-layer-name host))))))
+    (let ((takes (funcall '%takes-current-properties operator-name pure)))
+      (when takes
+        (setf pure (funcall '%with-current-properties host pure (eq takes t)))))
     (when (member operator-name '(entmake entmakex))
       ;; both products: a DIMENSION needs its type, an MLINE its style
       (let ((needed (cdr (assoc (%data-type-string pure) '(("DIMENSION" . 70) ("MLINE" . 2))
@@ -3135,7 +3138,7 @@ XData cell if any (see above)."
        (remove-if
         (lambda (pair)
           (and (clautolisp.drawing:graphical-entity-p entity)
-               (group-code-equal-p (car pair) 62) (eql 256 (cdr pair))))
+               (funcall '%default-common-group-p pair)))
         (cond
          ((not (clautolisp.drawing:graphical-entity-p entity))
           (if (%has-group-p 0 new)

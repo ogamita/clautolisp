@@ -263,6 +263,13 @@ that is kept (the one on the picked side)."
               (multiple-value-bind (u2 far2) (toward a2 b2 p2)
                 (values x u1 u2 far1 far2)))))))))
 
+(defun %shared-properties (e1 e2)
+  "The common properties of what FILLET and CHAMFER make: those that the lines E1 and E2 share."
+  (loop for code in '(62 420 6 48 370 440)
+        for value = (%entity-group-value e1 code)
+        when (and value (equalp value (%entity-group-value e2 code)))
+          collect (cons code value)))
+
 (defun %fillet-lines (host e1 p1 e2 p2 r)
   (multiple-value-bind (x u1 u2 far1 far2) (%corner-geometry e1 p1 e2 p2)
     (when x
@@ -281,13 +288,14 @@ that is kept (the one on the picked side)."
                  (norm (lambda (a) (mod a (* 2 pi)))))
             (%set-line-ends e1 far1 t1)
             (%set-line-ends e2 t2 far2)
-            (%command-entity host (list (cons 0 "ARC")
+            (%command-entity host (list* (cons 0 "ARC")
                                         (cons 8 (%entity-group-value e1 8))
                                         (cons 10 (list (first c) (second c) 0.0d0))
                                         (cons 40 r)
                                         ;; ARCs run counter-clockwise
                                         (cons 50 (funcall norm (if ccw a2 a1)))
-                                        (cons 51 (funcall norm (if ccw a1 a2))))))))))
+                                        (cons 51 (funcall norm (if ccw a1 a2)))
+                                        (%shared-properties e1 e2))))))))
 
 (defun %chamfer-lines (host e1 p1 e2 p2 d1 d2)
   (multiple-value-bind (x u1 u2 far1 far2) (%corner-geometry e1 p1 e2 p2)
@@ -296,10 +304,11 @@ that is kept (the one on the picked side)."
         (%set-line-ends e1 far1 q1)
         (%set-line-ends e2 q2 far2)
         (unless (and (zerop d1) (zerop d2))
-          (%command-entity host (list (cons 0 "LINE")
+          (%command-entity host (list* (cons 0 "LINE")
                                       (cons 8 (%entity-group-value e1 8))
                                       (cons 10 (list (first q1) (second q1) 0.0d0))
-                                      (cons 11 (list (first q2) (second q2) 0.0d0)))))))))
+                                      (cons 11 (list (first q2) (second q2) 0.0d0))
+                                      (%shared-properties e1 e2))))))))
 
 (defun %cmd-fillet (host tokens)
   (cond
