@@ -1,0 +1,303 @@
+product "BricsCAD" "25.0 BricsCAD"
+? (MAPCAR 'VLE-ENAME-VALID (LIST E-LI E-DE VQ-D (TBLOBJNAME "LAYER" "0") (TBLOBJNAME "BLOCK" "VQB")))
+= (T NIL T T T)
+? (VLE-ENAME-VALID NIL)
+= nil
+? (VLE-ENAME-VALID 1)
+= nil
+? (VLE-ENAME-VALID "A")
+= nil
+? (VLE-ENAME-VALID (VLAX-ENAME->VLA-OBJECT E-LI))
+= nil
+? (MAPCAR 'VLE-IS-CURVE (LIST E-LI E-CI E-AR E-EL E-PL E-PC E-XL E-RY E-SP E-PO (ENTNEXT E-PO)))
+= (T T T T T T T T T T NIL)
+? (MAPCAR 'VLE-IS-CURVE (LIST E-TX E-PT E-3F E-IN VQ-D (TBLOBJNAME "LAYER" "0")))
+= (NIL NIL NIL NIL NIL NIL)
+? (VLE-IS-CURVE (VLAX-ENAME->VLA-OBJECT E-LI))
+= T
+? (VLE-IS-CURVE (VLAX-ENAME->VLA-OBJECT E-TX))
+= nil
+? (VLE-IS-CURVE NIL)
+= (ERROR "bad argument type <NIL> ; expected ENTITYNAME at [vle-is-curve]")
+? (VLE-IS-CURVE 1)
+= (ERROR "bad argument type <1> ; expected ENTITYNAME at [vle-is-curve]")
+? (VLE-IS-CURVE E-DE)
+= nil
+? (MAPCAR 'VLE-CURVE-GETPERIMETER (LIST E-LI E-CI E-AR E-EL E-PL E-PC E-SP E-PO))
+= (2.0 6.28318530717959 3.0 19.3768964410902 13.2831853071796 14.0 5.26842796969399 5.0)
+? (VLE-CURVE-GETPERIMETER (VLAX-ENAME->VLA-OBJECT E-CI))
+= 6.28318530717959
+? (VLE-CURVE-GETPERIMETER E-XL)
+= nil
+? (VLE-CURVE-GETPERIMETER E-RY)
+= nil
+? (VLE-CURVE-GETPERIMETER E-TX)
+= (ERROR "Property not available <\\\"\\\"> at [vlax-curve-getperimeter]")
+? (VLE-CURVE-GETPERIMETER NIL)
+= (ERROR "bad argument type <NIL> ; expected VLA-OBJECT at [vlax-curve-getperimeter]")
+? (VLE-CURVE-GETPERIMETER 1)
+= (ERROR "bad argument type <1> ; expected VLA-OBJECT at [vlax-curve-getperimeter]")
+? (VLE-CURVE-GETPERIMETER E-DE)
+= (ERROR "Property not available <\\\"\\\"> at [vlax-curve-getperimeter]")
+? (VLE-ENTGET-M '(0 8 10 11) E-LI)
+= ((0 . "LINE") (8 . "LA") (10 0.0 0.0 0.0) (11 2.0 0.0 0.0))
+? (VLE-ENTGET-M '(62 6 370 39 48 60 420 440 210 67 410 5 100 330 7 40 -1) E-LI)
+= ((62 . 256) (6 . "ByLayer") (370 . -1) (39 . 0.0) (48 . 1.0) (60 . 0) (440 . 0) (210 0.0 0.0 1.0) (67 . 0) (410 . "Model") (5 . "9F") (100 . "AcDbEntity") (330 ENAME "BLOCK_RECORD" "*Model_Space") (-1 ENAME "LINE" "LA"))
+? (VLE-ENTGET-M '(62 6 370 39 48) E-L2)
+= ((62 . 1) (6 . "Continuous") (370 . 50) (39 . 2.0) (48 . 3.0))
+? (VLE-ENTGET-M '(10) E-PC)
+= ((10 0.0 0.0))
+? (VLE-ENTGET-M '(8 8) E-LI)
+= ((8 . "LA") (8 . "LA"))
+? (VLE-ENTGET-M 'NIL E-LI)
+= (ERROR "bad argument type <NIL> ; expected <LIST> at [vle-entget-m]")
+? (VLE-ENTGET-M 8 E-LI)
+= (ERROR "bad argument type <8> ; expected <LIST> at [vle-entget-m]")
+? (VLE-ENTGET-M '(8) E-DE)
+= nil
+? (VLE-ENTGET-M '(8.0) E-LI)
+= (ERROR "bad argument type <8.0> ; expected <INTEGER> at [vle-entget-m]")
+? (VLE-ENTGET-M '("8") E-LI)
+= (ERROR "bad argument type <\\\"8\\\"> ; expected <INTEGER> at [vle-entget-m]")
+? (VLE-ENTGET-M '(8) NIL)
+= (ERROR "bad argument type <NIL> ; expected ENTITYNAME at [vle-entget-m]")
+? (VLE-ENTGET-M '(8 62) (VLAX-ENAME->VLA-OBJECT E-LI))
+= (ERROR "bad argument type <#<VLA-OBJECT IAcadLine 00000000F3958DD0>> ; expected ENTITYNAME at [vle-entget-m]")
+? (VLE-ENTGET-M '(2 70 62 6) (TBLOBJNAME "LAYER" "LA"))
+= ((2 . "LA") (70 . 0) (62 . 3) (6 . "Continuous"))
+? (VLE-ENTGET-M '(1 7 41 50 51 71 72 73) E-TX)
+= ((1 . "ABC") (7 . "Standard") (41 . 1.0) (50 . 0.0) (51 . 0.0) (71 . 0) (72 . 0) (73 . 0))
+? (MAPCAR '(LAMBDA (C) (VLE-ENTGET C E-LI)) '(6 370 39 48 60 420 440 210 67 410 7))
+= ("ByLayer" -1 0.0 1.0 0 NIL 0 (0.0 0.0 1.0) 0 "Model" NIL)
+? (MAPCAR '(LAMBDA (C) (VLE-ENTGET C E-TX)) '(7 41 50 51 71 72 73))
+= ("Standard" 1.0 0.0 0.0 0 0 0)
+? (VLE-ENTGET 10 E-PC)
+= (0.0 0.0)
+? (VLE-ENTGET-MASSOC 10 E-PC)
+= ((0.0 0.0) (4.0 0.0) (4.0 3.0) (0.0 3.0))
+? (VLE-ENTGET-MASSOC 42 E-PL)
+= (1.0 0.0 0.0 0.0)
+? (VLE-ENTGET-MASSOC 8 E-LI)
+= ("LA")
+? (VLE-ENTGET-MASSOC 77 E-LI)
+= nil
+? (VLE-ENTGET-MASSOC 62 E-LI)
+= nil
+? (VLE-ENTGET-MASSOC 100 E-LI)
+= ("AcDbEntity" "AcDbLine")
+? (VLE-ENTGET-MASSOC 10 E-DE)
+= nil
+? (VLE-ENTGET-MASSOC NIL E-LI)
+= (ERROR "bad argument type <NIL> ; expected <INTEGER> at [vle-entget-massoc]")
+? (VLE-ENTGET-MASSOC 10 NIL)
+= (ERROR "bad argument type <NIL> ; expected ENTITYNAME at [vle-entget-massoc]")
+? (VLE-ENTGET-MASSOC 10.0 E-LI)
+= ((0.0 0.0 0.0))
+? (VLE-ENTMOD 62 E-LI 112)
+= T
+? (ASSOC 62 (ENTGET E-LI))
+= (62 . 112)
+? (VLE-ENTMOD 62 E-LI 112)
+= T
+? (VLE-ENTMOD 8 E-LI "LB")
+= T
+? (ASSOC 8 (ENTGET E-LI))
+= (8 . "LB")
+? (VLE-ENTMOD 8 E-LI "NEWLAY")
+= T
+? (ASSOC 8 (ENTGET E-LI))
+= (8 . "NEWLAY")
+? (TBLSEARCH "LAYER" "NEWLAY")
+= ((0 . "LAYER") (2 . "NEWLAY") (70 . 0) (62 . 7) (6 . "Continuous"))
+? (VLE-ENTMOD 10 E-LI '(1.0 1.0 0.0))
+= T
+? (ASSOC 10 (ENTGET E-LI))
+= (10 1.0 1.0 0.0)
+? (VLE-ENTMOD 11 E-LI '(1.0 2.0))
+= T
+? (ASSOC 11 (ENTGET E-LI))
+= (11 1.0 2.0 0.0)
+? (VLE-ENTMOD 40 E-LI 2.0)
+= nil
+? (ASSOC 40 (ENTGET E-LI))
+= nil
+? (VLE-ENTMOD 62 E-LI 256)
+= T
+? (ASSOC 62 (ENTGET E-LI))
+= nil
+? (VLE-ENTMOD 6 E-LI "NOSUCH")
+= T
+? (ASSOC 6 (ENTGET E-LI))
+= nil
+? (VLE-ENTMOD 40 E-CI 3)
+= T
+? (ASSOC 40 (ENTGET E-CI))
+= (40 . 3.0)
+? (VLE-ENTMOD 40 E-CI "3")
+= (ERROR "bad argument type <\\\"3\\\"> ; expected <NUMBER> at [vle-entmod]")
+? (VLE-ENTMOD 0 E-CI "LINE")
+= T
+? (VLE-ENTMOD 10 E-PC '(9.0 9.0))
+= T
+? (VLE-ENTGET-MASSOC 10 E-PC)
+= ((9.0 9.0) (4.0 0.0) (4.0 3.0) (0.0 3.0))
+? (VLE-ENTMOD 62 E-DE 1)
+= nil
+? (VLE-ENTMOD 62 NIL 1)
+= (ERROR "bad argument type <NIL> ; expected ENTITYNAME at [vle-entmod]")
+? (VLE-ENTMOD 62 (VLAX-ENAME->VLA-OBJECT E-CI) 1)
+= (ERROR "bad argument type <#<VLA-OBJECT IAcadCircle 00000000F39591D0>> ; expected ENTITYNAME at [vle-entmod]")
+? (ASSOC 62 (ENTGET E-CI))
+= nil
+? (VLE-ENTMOD 62 (TBLOBJNAME "LAYER" "LB") 5)
+= T
+? (ASSOC 62 (ENTGET (TBLOBJNAME "LAYER" "LB")))
+= (62 . 5)
+? (VLE-ENTMOD 62 E-CI NIL)
+= nil
+? (ASSOC 62 (ENTGET E-CI))
+= nil
+? (VLE-ENTMOD-M '((8 . "LA") (62 . 12) (39 . 2.0)) E-LI)
+= T
+? (VLE-ENTGET-M '(8 62 39) E-LI)
+= ((8 . "LA") (62 . 12) (39 . 2.0))
+? (VLE-ENTMOD-M '((62 . 13) (40 . 2.0)) E-LI)
+= T
+? (ASSOC 62 (ENTGET E-LI))
+= (62 . 13)
+? (VLE-ENTMOD-M 'NIL E-LI)
+= (ERROR "bad argument type <NIL> ; expected <LIST> at [vle-entmod-m]")
+? (VLE-ENTMOD-M '((62 . 1)) NIL)
+= (ERROR "bad argument type <NIL> ; expected ENTITYNAME at [vle-entmod-m]")
+? (VLE-ENTMOD-M '((62 . 1)) E-DE)
+= nil
+? (VLE-ENTMOD-M 62 E-LI)
+= (ERROR "bad argument type <62> ; expected <LIST> at [vle-entmod-m]")
+? (VLE-ENTMOD-M '((10 1.0 1.0) (10 2.0 2.0) (10 3.0 3.0) (10 4.0 4.0)) E-PC)
+= T
+? (VLE-ENTGET-MASSOC 10 E-PC)
+= ((4.0 4.0) (4.0 0.0) (4.0 3.0) (0.0 3.0))
+? (VLE-TABLE-LIST "LAYER" T)
+= ("0" "LA" "LB" "NEWLAY")
+? (VLE-TABLE-LIST "layer" NIL)
+= ((ENAME "LAYER" "0") (ENAME "LAYER" "LA") (ENAME "LAYER" "LB") (ENAME "LAYER" "NEWLAY"))
+? (VLE-TABLE-LIST "BLOCK" T)
+= ("VQB")
+? (VLE-TABLE-LIST-ALL "BLOCK" T)
+= ("*Model_Space" "*Paper_Space" "*Paper_Space0" "VQB" "*U2")
+? (VLE-TABLE-LIST-ALL "BLOCK" NIL)
+= ((ENAME "BLOCK_RECORD" "*Model_Space") (ENAME "BLOCK_RECORD" "*Paper_Space") (ENAME "BLOCK_RECORD" "*Paper_Space0") (ENAME "BLOCK_RECORD" "VQB") (ENAME "BLOCK_RECORD" "*U2"))
+? (VLE-TABLE-LIST "LTYPE" T)
+= ("ByBlock" "ByLayer" "Continuous")
+? (VLE-TABLE-LIST "STYLE" T)
+= ("Standard")
+? (VLE-TABLE-LIST "DIMSTYLE" T)
+= ("ISO-25")
+? (VLE-TABLE-LIST "APPID" T)
+= ("ACAD")
+? (VLE-TABLE-LIST "UCS" T)
+= nil
+? (VLE-TABLE-LIST "VIEW" T)
+= nil
+? (VLE-TABLE-LIST "VPORT" T)
+= nil
+? (VLE-TABLE-LIST-ALL "VPORT" T)
+= ("*Active")
+? (VLE-TABLE-LIST "NOSUCH" T)
+= (ERROR "bad argument type <\\\"NOSUCH\\\"> ; expected <STRING> at [vle-table-list]")
+? (VLE-TABLE-LIST NIL T)
+= (ERROR "bad argument type <NIL> ; expected <STRING> at [vle-table-list]")
+? (VLE-TABLE-LIST "LAYER")
+= (ERROR "too few / too many arguments at [VLE-TABLE-LIST]")
+? (VLE-TABLE-LIST 1 T)
+= (ERROR "bad argument type <1> ; expected <STRING> at [vle-table-list]")
+? (VLE-TBLSEARCH "LAYER" "la")
+= T
+? (EQUAL (VLE-TBLSEARCH "LAYER" "LA") (TBLSEARCH "LAYER" "LA"))
+= nil
+? (VLE-TBLSEARCH "LAYER" "NOSUCH")
+= nil
+? (VLE-TBLSEARCH "BLOCK" "VQB")
+= T
+? (VLE-TBLSEARCH "LAYER" "LA" T)
+= (ERROR "too few / too many arguments at [VLE-TBLSEARCH]")
+? (VLE-TBLSEARCH "NOSUCH" "LA")
+= nil
+? (VLE-TBLSEARCH "LAYER" NIL)
+= (ERROR "bad argument type <NIL> ; expected <STRING> at [vle-tblsearch]")
+? (VLE-DICTIONARY-LIST VQ-D NIL T)
+= ("ACAD_DETAILVIEWSTYLE" "ACAD_GROUP" "ACAD_LAYOUT" "ACAD_MATERIAL" "ACAD_MLEADERSTYLE" "ACAD_MLINESTYLE" "ACAD_PLOTSETTINGS" "ACAD_PLOTSTYLENAME" "ACAD_SCALELIST" "ACAD_SECTIONVIEWSTYLE" "ACAD_TABLESTYLE" "ACAD_VISUALSTYLE" "AcDbVariableDictionary" "ACAD_RENDER_ACTIVE_SETTINGS" "ACAD_IMAGE_DICT" "ACAD_IMAGE_VARS")
+? (VLE-DICTIONARY-LIST VQ-D NIL NIL)
+= ((ENAME "DICTIONARY" "DICTIONARY") (ENAME "DICTIONARY" "DICTIONARY") (ENAME "DICTIONARY" "DICTIONARY") (ENAME "DICTIONARY" "DICTIONARY") (ENAME "DICTIONARY" "DICTIONARY") (ENAME "DICTIONARY" "DICTIONARY") (ENAME "DICTIONARY" "DICTIONARY") (ENAME "ACDBDICTIONARYWDFLT" NIL) (ENAME "DICTIONARY" "DICTIONARY") (ENAME "DICTIONARY" "DICTIONARY") (ENAME "DICTIONARY" "DICTIONARY") (ENAME "DICTIONARY" "DICTIONARY") (ENAME "DICTIONARY" "DICTIONARY") (ENAME "MENTALRAYRENDERSETTINGS" NIL) (ENAME "DICTIONARY" "DICTIONARY") (ENAME "RASTERVARIABLES" NIL))
+? (VLE-DICTIONARY-LIST VQ-D "ACAD_LAYOUT" T)
+= ("Présentation1" "Présentation2" "Model")
+? (VLE-DICTIONARY-LIST VQ-D "acad_group" T)
+= nil
+? (VLE-DICTIONARY-LIST "ACAD_LAYOUT" NIL T)
+= ("Présentation1" "Présentation2" "Model")
+? (VLE-DICTIONARY-LIST "acad_mlinestyle" NIL T)
+= ("Standard")
+? (VLE-DICTIONARY-LIST "ACAD_LAYOUT" NIL NIL)
+= ((ENAME "LAYOUT" "none_device") (ENAME "LAYOUT" "none_device") (ENAME "LAYOUT" "none_device"))
+? (VLE-DICTIONARY-LIST "NOSUCH" NIL T)
+= nil
+? (VLE-DICTIONARY-LIST VQ-D "NOSUCH" T)
+= (ERROR "bad argument type <\\\"NOSUCH\\\"> ; expected <STRING> at [vle-dictionary-list]")
+? (VLE-DICTIONARY-LIST E-LI NIL T)
+= (ERROR "bad argument type <<Entity name: f346c360>> ; expected ENTITYNAME at [vle-dictionary-list]")
+? (VLE-DICTIONARY-LIST NIL NIL T)
+= (ERROR "bad argument type <NIL> ; expected ENTITYNAME at [vle-dictionary-list]")
+? (VLE-DICTIONARY-LIST "NAMEDOBJDICT" NIL T)
+= nil
+? (VLE-DICTSEARCH VQ-D "ACAD_GROUP")
+= T
+? (EQUAL (VLE-DICTSEARCH VQ-D "ACAD_LAYOUT") (DICTSEARCH VQ-D "ACAD_LAYOUT"))
+= nil
+? (VLE-DICTSEARCH "ACAD_MLINESTYLE" "Standard")
+= (ERROR "bad argument type <\\\"ACAD_MLINESTYLE\\\"> ; expected ENTITYNAME at [vle-dictsearch]")
+? (VLE-DICTSEARCH VQ-D "NOSUCH")
+= nil
+? (VLE-DICTSEARCH "NOSUCH" "A")
+= (ERROR "bad argument type <\\\"NOSUCH\\\"> ; expected ENTITYNAME at [vle-dictsearch]")
+? (VLE-DICTSEARCH NIL "A")
+= (ERROR "bad argument type <NIL> ; expected ENTITYNAME at [vle-dictsearch]")
+? (VLE-DICTOBJNAME VQ-D "ACAD_GROUP")
+= (ENAME "DICTIONARY" "DICTIONARY")
+? (VLE-DICTOBJNAME "ACAD_MLINESTYLE" "Standard")
+= (ENAME "MLINESTYLE" "Standard")
+? (VLE-DICTOBJNAME VQ-D "NOSUCH")
+= nil
+? (VLE-DICTOBJNAME "NOSUCH" "A")
+= nil
+? (VLE-DICTOBJNAME NIL "A")
+= (ERROR "bad argument type <NIL> ; expected ENTITYNAME at [dictobjname]")
+? (VLE-SELECTIONSET->LIST (SSADD))
+= nil
+? (VLE-SELECTIONSET->LIST (SSADD E-CI (SSADD E-LI (SSADD))))
+= ((ENAME "LINE" "LA") (ENAME "CIRCLE" "0"))
+? (VLE-SELECTIONSET->LIST NIL)
+= nil
+? (VLE-SELECTIONSET->LIST 1)
+= (ERROR "bad argument type <1> ; expected SELECTIONSET at [vle-selectionset->list]")
+? (LENGTH (VLE-SELECTIONSET->LIST (SSGET "_X" '((0 . "LINE")))))
+= 2
+? (VLE-END-TRANSACTION)
+= nil
+? (VLE-START-TRANSACTION)
+= T
+? (VLE-START-TRANSACTION)
+= T
+? (VLE-ENTMOD 62 E-LI 77)
+= T
+? (ASSOC 62 (ENTGET E-LI))
+= (62 . 77)
+? (VLE-END-TRANSACTION)
+= nil
+? (VLE-END-TRANSACTION)
+= nil
+? (ASSOC 62 (ENTGET E-LI))
+= (62 . 77)
+? (VLE-EXTENSIONS-ACTIVE)
+= (ERROR "no function definition <VLE-EXTENSIONS-ACTIVE> ; expected FUNCTION at [eval]")
+END
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1))

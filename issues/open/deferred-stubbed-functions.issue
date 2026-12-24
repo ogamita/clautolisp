@@ -138,48 +138,21 @@ Upgrade paths:
 
 == VLE-* CAD / COM / UI stubs (M3d) ==
 
-34 Visual LISP Extensions register-and-stub, organised by sub-
-family. None has a non-trivial implementation today because each
-needs CAD-resident state (entity database, dictionaries, symbol
-tables, transaction manager, ActiveX/COM bridge, SAFEARRAY type,
-or interactive Bricsys IDE).
+Those on entities, tables, dictionaries, curves, selection sets and
+transactions are done (2.6.130, see Resolved); left are the ones of
+the interactive Bricsys IDE and display.
 
 Upgrade paths — most of these become real once the corresponding
 host surface lands. See `clautolisp/implementation-roadmap.org`
 phases 8-16 for the per-surface schedule.
-
-  * Entity DB family (8): VLE-ENTGET, VLE-ENTGET-M,
-    VLE-ENTGET-MASSOC, VLE-ENTMOD, VLE-ENTMOD-M,
-    VLE-ENAME-VALID, VLE-IS-CURVE, VLE-GETGEOMEXTENTS,
-    VLE-CURVE-GETPERIMETER. All real once MockHost extends to
-    serve entity-list queries.
-
-  * Dictionary family (3): VLE-DICTIONARY-LIST, VLE-DICTOBJNAME,
-    VLE-DICTSEARCH. Real once the named-object dictionary lands
-    in MockHost.
-
-  * Symbol-table family (3): VLE-TABLE-LIST, VLE-TABLE-LIST-ALL,
-    VLE-TBLSEARCH. Real once MockHost stores the symbol tables
-    (LAYER / LTYPE / TEXTSTYLE / VPORT / VIEW / DIMSTYLE / UCS /
-    APPID / BLOCK).
-
-  * Selection / pickset (1): VLE-SELECTIONSET->LIST. (The collection
-    and safearray helpers are done: activex-emulation-1, 2.6.85.)
 
   * UI display (5): VLE-DISPLAYPAUSE, VLE-DISPLAYUPDATE,
     VLE-EDITTEXTINPLACE, VLE-HIDEPROMPTMENU,
     VLE-SHOWPROMPTMENU. Real once alfe gains an interactive
     display surface.
 
-  * Transaction (2): VLE-START-TRANSACTION,
-    VLE-END-TRANSACTION. Real once a transactional store
-    backs the entity DB.
-
-  * Info / flags (5): VLE-LICENSELEVEL ("FULL" placeholder),
-    VLE-LISPINSTALL (""), VLE-LISPVERSION ("0.0"),
-    VLE-EXTENSIONS-ACTIVE (T — the names ARE registered),
-    VLE-ENABLESERVERBUSY (no-op). Light upgrade: tie
-    LICENSELEVEL into the CLI's --license flag if/when added.
+  * Info / flags (2): VLE-LISPINSTALL (""), VLE-ENABLESERVERBUSY
+    (no-op).
 
   * Compile (1): VLE-COMPILE-SHAPE. SHX shape compilation — out
     of scope for the in-process engine; deferred indefinitely.
@@ -228,18 +201,26 @@ nil unless documented otherwise.
     VL-GET-RESOURCE, VL-GETGEOMEXTENTS,
     VL-{HIDE,SHOW}PROMPTMENU. Real once VLX namespaces and the
     interactive prompt-menu UI land.
-  * VL-LOCAL-UNDO-* (5): CLEAR/POP/PUSH/RESET/STEPS. Light
-    upgrade: per-session undo stack object (no rollback);
-    medium: actual undo on a transactional store.
+  * VL-LOCAL-UNDO-* (5): CLEAR/POP/PUSH/RESET/STEPS. Measured
+    (probes/sunset/probe-vle-entities-2.lsp, BricsCAD V25 / V27):
+    PUSH gives T, STEPS the number of pushes, POP takes back what was
+    changed since the last PUSH and gives T, or nil without one;
+    after RESET and after CLEAR, both T, STEPS is 0. Not measured:
+    whether RESET takes the changes back. To do on cador's undo.
   * VL-ANNOTATIVE-* (11): ADDSCALE/GET/GETSCALES/REMOVE/
     REMOVESCALE/RESET/SCALELIST/SET/SETSCALES/SUPPORTED.
-    Annotative-scale machinery — CAD-only.
+    Measured (the same probe): SUPPORTED is T for a TEXT, nil for a
+    LINE; SCALELIST the names of the scales, sorted downwards; SET
+    makes an object annotative with the current scale; SETSCALES takes
+    a list of names; REMOVE gives nil and the object is no longer
+    annotative; SET, ADDSCALE and REMOVESCALE take their scales in
+    another way than (ename "1:2"), not found. How the drawing keeps
+    it (XDATA AcadAnnotative, the context dictionary) is to be measured.
   * VL-SUBENT-* (5): ATPOINT/SELECT/SSADD/SSDEL/SSMEMB.
     Subentity ops; need the entity DB.
-  * VL-VPLAYER-* (9): GET/SET for COLOR/LINETYPE/LINEWEIGHT/
-    TRANSPARENCY + SET-TRUECOLOR. Viewport-layer overrides.
-  * VL-VECTOR-PROJECT-POINTTOENTITY: geometry op needing the
-    entity DB.
+  * VL-VECTOR-PROJECT-POINTTOENTITY: a point below a CIRCLE at the
+    height 5, along Z, gives the point in the plane of the circle; a
+    LINE gave nil twice. One measure does not give the rule.
   * The six property accessors (GETPROPERTYVALUE etc.) are done:
     activex-emulation-1, 2.6.85.
   * BricsCAD-specific (4): BCAD$DISABLE-EXTENDED-ERROR,
@@ -275,6 +256,16 @@ When opening a new STUB marker in future M3/M4/M5 work, add an
 + a sorted-by-effort upgrade-paths bullet list.
 
 == Resolved ==
+
+  * VL-VPLAYER-* (9) and the VLE functions on entities, tables,
+    dictionaries, curves, selection sets and transactions (clautolisp
+    2.6.130): autolisp-builtins-core/source/vle-entities.lisp, measured
+    on BricsCAD V25 and V27 with probes/sunset/probe-vl-vplayer.lsp,
+    probe-vle-entities.lsp and -2.lsp. VLE-EXTENSIONS-ACTIVE is a
+    variable, VLE-LICENSELEVEL a list. Different still: the order of
+    the blocks and of the dictionary entries (sorted here); a colour
+    index of 0 in VL-VPLAYER-SET-COLOR hangs BricsCAD, nil here, as
+    for other values out of range, which were not measured.
 
   * GETCFG / SETCFG (clautolisp 2.4.89, 2026-12-14): the values go
     through the host (host-cfg-read / host-cfg-write). cador keeps them

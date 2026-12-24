@@ -82,7 +82,7 @@
     "VLE-END-TRANSACTION" "VLE-START-TRANSACTION"
     "VLE-ENTGET" "VLE-ENTGET-M" "VLE-ENTGET-MASSOC"
     "VLE-ENTMOD" "VLE-ENTMOD-M"
-    "VLE-EXTENSIONS-ACTIVE" "VLE-GETGEOMEXTENTS"
+    "VLE-GETGEOMEXTENTS"
     "VLE-HIDEPROMPTMENU" "VLE-SHOWPROMPTMENU"
     "VLE-IS-CURVE" "VLE-LICENSELEVEL"
     "VLE-LISPINSTALL" "VLE-LISPVERSION" "VLE-NTH<X>"
@@ -13729,14 +13729,6 @@ V27, probe-activex-step1.lsp)."
 
 ;;; STUB: VLE-COMPILE-SHAPE — SHX shape compile; out of scope.
 (defun builtin-vle-compile-shape (&rest _) (declare (ignore _)) nil)
-;;; STUB: VLE-CURVE-GETPERIMETER — needs entity DB.
-(defun builtin-vle-curve-getperimeter (ename) (declare (ignore ename)) nil)
-;;; STUB: VLE-DICTIONARY-LIST — needs named-object dictionary.
-(defun builtin-vle-dictionary-list (&optional dict-ename) (declare (ignore dict-ename)) nil)
-;;; STUB: VLE-DICTOBJNAME — needs dictionary store.
-(defun builtin-vle-dictobjname (&rest _) (declare (ignore _)) nil)
-;;; STUB: VLE-DICTSEARCH — needs dictionary store.
-(defun builtin-vle-dictsearch (&rest _) (declare (ignore _)) nil)
 ;;; STUB: VLE-DISPLAYPAUSE — UI display pause; no-op in headless.
 (defun builtin-vle-displaypause () nil)
 ;;; STUB: VLE-DISPLAYUPDATE — UI display refresh.
@@ -13745,51 +13737,13 @@ V27, probe-activex-step1.lsp)."
 (defun builtin-vle-edittextinplace (&rest _) (declare (ignore _)) nil)
 ;;; STUB: VLE-ENABLESERVERBUSY — Windows COM server-busy guard.
 (defun builtin-vle-enableserverbusy (flag) (declare (ignore flag)) nil)
-;;; STUB: VLE-ENAME-VALID — needs entity DB; with no entities, always nil.
-(defun builtin-vle-ename-valid (ename) (declare (ignore ename)) nil)
-;;; STUB: VLE-END-TRANSACTION — needs transaction manager.
-(defun builtin-vle-end-transaction () nil)
-;;; VLE-ENTGET (code ename): the value of ENAME's first group CODE, i.e.
-;;; (cdr (assoc code (entget ename))) -- measured on BricsCAD V27.1.07
-;;; (probe-vle-entget.lsp, 2026-12-10; the V26 DevRef catalogue's
-;;; (vle-entget ename) is wrong). CODE is an integer, or a real taken as
-;;; one ((vle-entget 8.0 e) is the layer); ENAME an entity name (NIL or a
-;;; VLA-object is a bad argument). An absent code, or a deleted entity,
-;;; answers NIL. VLE-ENTGETOLD is the same function.
-(defun builtin-vle-entget (code ename)
-  (unless (realp code)
-    (signal-builtin-argument-error
-     :invalid-integer-argument "VLE-ENTGET"
-     "VLE-ENTGET expects an integer group code, got ~S." code))
-  (let ((data (host-entget (current-evaluation-host)
-                           (require-ename ename "VLE-ENTGET")
-                           nil)))
-    (let ((pair (assoc code data
-                       :test (lambda (wanted key) (and (realp key) (= wanted key))))))
-      (cond (pair (cdr pair))
-            ;; A ByLayer colour has no 62 group in ENTGET, but BricsCAD's
-            ;; vle-entget answers 256 (measured on a LINE). The other
-            ;; defaulted groups (6, 370, 48 ...) were not measured.
-            ((and data (= code 62)) 256)
-            (t nil)))))
-;;; STUB: VLE-ENTGET-M — multi-entity entget; needs entity DB.
-(defun builtin-vle-entget-m (enames) (declare (ignore enames)) nil)
-;;; STUB: VLE-ENTGET-MASSOC — entget + cadrassoc combo.
-(defun builtin-vle-entget-massoc (&rest _) (declare (ignore _)) nil)
-;;; STUB: VLE-ENTMOD — entity-modify; needs entity DB.
-(defun builtin-vle-entmod (data) (declare (ignore data)) nil)
-;;; STUB: VLE-ENTMOD-M — batched entmod.
-(defun builtin-vle-entmod-m (datas) (declare (ignore datas)) nil)
-;;; STUB: VLE-EXTENSIONS-ACTIVE — BricsCAD VLE-loaded flag. T (we register the names).
-(defun builtin-vle-extensions-active () (autolisp-true))
 ;;; STUB: VLE-HIDEPROMPTMENU — interactive UI menu; no-op in headless.
 (defun builtin-vle-hidepromptmenu () nil)
 ;;; STUB: VLE-SHOWPROMPTMENU — interactive UI menu; no-op in headless.
 (defun builtin-vle-showpromptmenu (&rest _) (declare (ignore _)) nil)
-;;; STUB: VLE-IS-CURVE — entity predicate; needs entity DB.
-(defun builtin-vle-is-curve (ename) (declare (ignore ename)) nil)
-;;; STUB: VLE-LICENSELEVEL — BricsCAD license tier; static "PRO" placeholder.
-(defun builtin-vle-licenselevel () (make-autolisp-string "FULL"))
+(defun builtin-vle-licenselevel ()
+  "The levels of the licence, as BricsCAD Pro gives them; Communicator is an option of it."
+  (mapcar #'make-autolisp-string '("CLASSIC" "LITE" "PROFESSIONAL")))
 ;;; STUB: VLE-LISPINSTALL — BricsCAD install path.
 (defun builtin-vle-lispinstall () (make-autolisp-string ""))
 ;;; VLE-LISPVERSION — the LispEx version: "NN.0 (x64)" for BricsCAD VNN
@@ -13820,10 +13774,6 @@ variant is an error (BricsCAD V25 / V27, probe-activex-step1.lsp)."
           ((rest bounds) (%safearray-nested-value bounds storage))
           (t (coerce storage 'list)))))
 
-;;; STUB: VLE-SELECTIONSET->LIST — needs pickset surface in a driven CAD; returns nil here.
-(defun builtin-vle-selectionset->list (ss) (declare (ignore ss)) nil)
-;;; STUB: VLE-START-TRANSACTION — needs transaction manager.
-(defun builtin-vle-start-transaction () nil)
 (defun builtin-vle-sunid ()
   ;; (vle-sunid) -> the ENAME of the drawing's sun, or NIL.
   ;;; Vendor: documented range "ENAME or NIL"; BricsCAD V26 returns the
@@ -13848,13 +13798,6 @@ variant is an error (BricsCAD V25 / V27, probe-activex-step1.lsp)."
          (cut (position-if (lambda (c) (or (char= c #\/) (and windows (char= c #\\))))
                            s :from-end t)))
     (make-autolisp-string (if cut (subseq s (1+ cut)) s))))
-;;; STUB: VLE-TABLE-LIST — needs CAD symbol-table store.
-(defun builtin-vle-table-list (name) (declare (ignore name)) nil)
-;;; STUB: VLE-TABLE-LIST-ALL — needs CAD symbol-table store.
-(defun builtin-vle-table-list-all (name) (declare (ignore name)) nil)
-;;; STUB: VLE-TBLSEARCH — needs CAD symbol-table store.
-(defun builtin-vle-tblsearch (table-name entry &optional setnext) (declare (ignore table-name entry setnext)) nil)
-
 ;;; --- end M3d ------------------------------------------------------
 
 ;;; --- M4: VLISP-* IDE stubs ----------------------------------------
@@ -14761,17 +14704,6 @@ on AutoCAD 2022; for any box on BricsCAD V25 / V27; else nil."
 (defun builtin-vl-subent-ssadd     (&rest _) (declare (ignore _)) nil)
 (defun builtin-vl-subent-ssdel     (&rest _) (declare (ignore _)) nil)
 (defun builtin-vl-subent-ssmemb    (&rest _) (declare (ignore _)) nil)
-
-;;; STUB: VL-VPLAYER-* (9) — viewport-layer property accessors.
-(defun builtin-vl-vplayer-get-color         (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-vplayer-get-linetype      (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-vplayer-get-lineweight    (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-vplayer-get-transparency  (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-vplayer-set-color         (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-vplayer-set-linetype      (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-vplayer-set-lineweight    (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-vplayer-set-transparency  (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-vplayer-set-truecolor     (&rest _) (declare (ignore _)) nil)
 
 ;;; STUB: VL-VECTOR-PROJECT-POINTTOENTITY — needs entity geometry.
 (defun builtin-vl-vector-project-pointtoentity (&rest _)
@@ -16033,7 +15965,6 @@ current. Returns T."
    (make-core-builtin-subr "VLE-ENTGET-MASSOC"       #'builtin-vle-entget-massoc)
    (make-core-builtin-subr "VLE-ENTMOD"              #'builtin-vle-entmod)
    (make-core-builtin-subr "VLE-ENTMOD-M"            #'builtin-vle-entmod-m)
-   (make-core-builtin-subr "VLE-EXTENSIONS-ACTIVE"   #'builtin-vle-extensions-active)
    ;; The same function as VLE-GETBOUNDINGBOX on BricsCAD V27.1.07: same
    ;; boxes, and its errors name vle-getboundingbox (probe-vle-entget.lsp).
    (make-core-builtin-subr "VLE-GETGEOMEXTENTS"      #'builtin-vle-getboundingbox)
@@ -16304,7 +16235,7 @@ variable convention below."
   (setf clautolisp.autolisp-runtime:*resolve-unbound-function-hook*
         #'resolve-vla-accessor)
   (setf clautolisp.autolisp-runtime:*resolve-unbound-variable-hook*
-        #'resolve-vla-accessor-value)
+        #'resolve-variable-of-product)
   ;; The VLAX-FOR special form (in the runtime) gets its collection
   ;; members through this hook, since the runtime cannot reach the host
   ;; COM protocol directly.
