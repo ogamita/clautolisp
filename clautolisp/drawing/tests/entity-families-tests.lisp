@@ -164,7 +164,10 @@
   (is (null (entity-dxf-missing-markers
              '((0 . "LINE") (10 0.0d0 0.0d0 0.0d0) (11 1.0d0 1.0d0 0.0d0)))))
   ;; An unknown type is not flagged.
-  (is (null (entity-dxf-missing-markers '((0 . "WIPEOUT") (90 . 5))))))
+  (is (null (entity-dxf-missing-markers '((0 . "REGION") (70 . 1)))))
+  ;; probe-entmake-raster.lsp
+  (is (equal '("AcDbEntity" "AcDbWipeout")
+             (entity-dxf-missing-markers '((0 . "WIPEOUT") (90 . 5))))))
 
 ;;; --- XData-aware MODIFY-ENTITY -----------------------------------
 

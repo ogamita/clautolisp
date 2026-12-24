@@ -9974,7 +9974,10 @@ error; its message is nil under the default dialect, as on AutoCAD 2022
   (is (null (%ee "(entmake '((0 . \"NOSUCHTYPE\")))" :autocad-2022)))
   (is (null (%ee "(entmakex '((0 . \"NOSUCHTYPE\")))" :bricscad-v26)))
   ;; a type the products know, without a clautolisp family, is still taken
-  (is (not (null (%ee "(entmake '((0 . \"WIPEOUT\") (8 . \"0\") (90 . 5)))" :autocad-2022)))))
+  (is (not (null (%ee "(entmake '((0 . \"MULTILEADER\") (8 . \"0\") (100 . \"AcDbEntity\") (100 . \"AcDbMLeader\")))"
+                      :autocad-2022))))
+  ;; a WIPEOUT needs its markers on AutoCAD (probe-entmake-raster.lsp, 2026-12-24)
+  (is (null (%ee "(entmake '((0 . \"WIPEOUT\") (8 . \"0\") (90 . 5)))" :autocad-2022))))
 
 (test entmake-failures-leave-the-products-errno
   (is (eql 36 (%ee "(progn (entmake '((0 . \"NOSUCHTYPE\"))) (getvar \"ERRNO\"))" :autocad-2022)))

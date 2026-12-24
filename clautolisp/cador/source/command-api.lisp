@@ -876,29 +876,51 @@ group 41, then the text line(s) until RETURN -> an MTEXT entity. The height is T
                    (when (and width (plusp width)) (list (cons 41 width)))))))))
   tokens)
 
+(defun %wipeout-data (host points)
+  "The WIPEOUT with the corners POINTS: a square, from their lowest left corner, and the corners in
+it, from its middle and downwards (AutoCAD 2022, BricsCAD V25 / V27, probe-entmake-raster-2.lsp)."
+  (let* ((xs (mapcar (lambda (p) (%num (first p))) points))
+         (ys (mapcar (lambda (p) (%num (second p))) points))
+         (left (reduce #'min xs)) (low (reduce #'min ys))
+         (size (max (- (reduce #'max xs) left) (- (reduce #'max ys) low))))
+    (funcall '%entmade-image host
+             (append (list (cons 0 "WIPEOUT") (cons 8 (%current-layer-name host))
+                           (list 10 left low 0.0d0) (list 11 size 0.0d0 0.0d0) (list 12 0.0d0 size 0.0d0)
+                           (cons 280 1) (cons 71 2))
+                     (loop for (x y) in (append (mapcar #'list xs ys) (list (list (first xs) (first ys))))
+                           collect (list 14 (- (/ (- x left) size) 0.5d0) (- 0.5d0 (/ (- y low) size)) 0.0d0)))
+             "AcDbWipeout")))
+
 (defun %cmd-wipeout (host tokens)
-  "WIPEOUT: boundary points until RETURN -> a WIPEOUT entity carrying the
-boundary vertices (group 10 per vertex). The Frames/Polyline keyword forms are
-consumed (Polyline additionally swallows its selection)."
-  (let ((token (first tokens)))
-    (cond
-      ((%command-option-p token "f" "frames")
-       (pop tokens)
-       (when (stringp (first tokens)) (pop tokens))  ; ON/OFF
-       (return-from %cmd-wipeout tokens))
-      ((%command-option-p token "p" "polyline")
-       (pop tokens)
-       (return-from %cmd-wipeout (nth-value 1 (%command-selection host tokens))))))
-  (multiple-value-bind (points tokens) (%collect-points tokens)
-    (when (<= 3 (length points))
-      (%command-entity
-       host
-       (append (list (cons 0 "WIPEOUT")
-                     (cons 100 "AcDbEntity") (cons 100 "AcDbWipeout")
-                     (cons 8 (%current-layer-name host))
-                     (cons 90 (length points)))
-               (mapcar (lambda (p) (cons 10 (list (first p) (second p)))) points))))
-    tokens))
+  "WIPEOUT: the corners until RETURN, or Polyline: a closed polyline of straight sides and whether
+to erase it. The Frames form is consumed."
+  (flet ((make (points)
+           (when (and (<= 3 (length points))
+                      (or (/= (first (first points)) (first (second points)))
+                          (/= (second (first points)) (second (second points)))))
+             (%command-entity host (%wipeout-data host points)))))
+    (let ((token (first tokens)))
+      (cond
+        ((%command-option-p token "f" "frames")
+         (pop tokens)
+         (when (stringp (first tokens)) (pop tokens)) ; ON/OFF
+         tokens)
+        ((%command-option-p token "p" "polyline")
+         (multiple-value-bind (polyline pick rest) (funcall '%take-pick host (rest tokens))
+           (declare (ignore pick))
+           (let* ((data (and polyline (entity-handle-data polyline)))
+                  (erase (%command-option-p (first rest) "y" "yes")))
+             (when (stringp (first rest)) (pop rest))
+             (when (and polyline (eq :lwpolyline (entity-handle-kind polyline))
+                        (logtest 1 (%group data 70 0))
+                        (notany (lambda (pair) (and (eql 42 (car pair)) (/= 0 (cdr pair)))) data)
+                        (make (%group-points data 10))
+                        erase)
+               (%erase-entity-and-run host polyline))
+             rest)))
+        (t (multiple-value-bind (points rest) (%collect-points tokens)
+             (make points)
+             rest))))))
 
 ;;; MIRROR — reflect a selection across a line; optionally erase the source.
 

@@ -636,7 +636,8 @@ an object a dictionary owns."
   (and (consp pair) (%group-code-integer (car pair))))
 
 (defparameter *entget-types-as-stored*
-  '("HATCH" "LEADER" "SHAPE" "DIMENSION" "ARC_DIMENSION" "TOLERANCE" "MLINE")
+  '("HATCH" "LEADER" "SHAPE" "DIMENSION" "ARC_DIMENSION" "TOLERANCE" "MLINE" "WIPEOUT" "IMAGE"
+    "MPOLYGON" "VIEWPORT" "LIGHT" "OLE2FRAME")
   "Types without an entity family listed with the common groups first, then as they are
 stored: they have several classes, or codes that repeat (2026-12-23, both products,
 probe-activex-step2d.lsp and -step2e.lsp).")
@@ -2151,6 +2152,63 @@ product writes it. Other DATA as it is. (probe-multiline-styles*.lsp)"
              data)))
       (t data))))
 
+;;; For entmake-objects.lisp.
+(defparameter *object-groups*
+  '(("DICTIONARY" "AcDbDictionary" (280 0 :none) (281 1 1))
+    ("DICTIONARYVAR" "DictionaryVariables" (280 0 0) (1 :none ""))
+    ("GROUP" "AcDbGroup" (300 "" "") (70 0 0) (71 1 1))
+    ("SCALE" "AcDbScale" (70 :needed 0) (300 :needed "") (140 :needed 1.0d0) (141 :needed 1.0d0)
+     (290 :needed 0))
+    ("SORTENTSTABLE" "AcDbSortentsTable")
+    ("IDBUFFER" "AcDbIdBuffer")
+    ("LAYER_INDEX" "AcDbIndex" (40 :needed 0.0d0) "AcDbLayerIndex")
+    ("LAYER_FILTER" "AcDbFilter" "AcDbLayerFilter")
+    ("RASTERVARIABLES" "AcDbRasterVariables" (90 0 0) (70 1 1) (71 1 1) (72 1 0))
+    ("WIPEOUTVARIABLES" "AcDbWipeoutVariables" (70 1 1))
+    ("IMAGEDEF" "AcDbRasterImageDef" (90 0 0) (1 "" "") (10 (1.0d0 1.0d0 0.0d0) (1.0d0 1.0d0 0.0d0))
+     (11 (1.0d0 1.0d0 0.0d0) (0.0d0 0.0d0 0.0d0)) (280 0 1) (281 0 0))
+    ("SUN" "AcDbSun" (90 :unknown 1) (290 :unknown 0) (63 :unknown 7) (421 :unknown 16777215)
+     (40 :unknown 1.0d0) (291 :unknown 1) (91 :unknown 2455826) (92 :unknown 54000000)
+     (292 :unknown 0) (70 :unknown 2) (71 :unknown 256) (280 :unknown 1))
+    ("DATATABLE" "AcDbDataTable" (70 :unknown 2) (90 :unknown 1) (91 :unknown 0) (1 :unknown "")
+     (92 :unknown 0) (2 :unknown ""))
+    ("VBA_PROJECT" "AcDbVbaProject" (90 :unknown 0))
+    ("MLINESTYLE" "AcDbMlineStyle" (2 :unknown "") (70 :unknown 0) (3 :unknown "")))
+  "(TYPE PART...), in the order of the products. A PART is a marker, or (CODE AUTOCAD BRICSCAD): what
+each product writes when the group CODE is not given, :NEEDED when it makes nothing then, :NONE when it
+writes nothing, :UNKNOWN when that was not measured (nothing is written).")
+
+(defparameter *entity-groups*
+  '(("SHAPE" "AcDbShape" (10 :needed :needed) (40 :needed :needed) (2 :needed :needed) (50 0.0d0 0.0d0)
+     (41 1.0d0 1.0d0) (51 0.0d0 0.0d0) (210 (0.0d0 0.0d0 1.0d0) (0.0d0 0.0d0 1.0d0)))
+    ("LIGHT" "AcDbLight" (90 :unknown 1) (1 :unknown "") (70 :unknown 3) (290 :unknown 1)
+     (63 :unknown 7) (421 :unknown 16777215) (291 :unknown 0) (40 :unknown 1.0d0)
+     (10 :unknown (0.0d0 0.0d0 0.0d0)) (11 :unknown (1.0d0 1.0d0 1.0d0)) (72 :unknown 0)
+     (292 :unknown 0) (41 :unknown 1.0d0) (42 :unknown 10.0d0) (50 :unknown #.(/ pi 4))
+     (51 :unknown #.(* 50 (/ pi 180))) (293 :unknown 1) (73 :unknown 0) (91 :unknown 256)
+     (280 :unknown 1))
+    ("OLE2FRAME" "AcDbOle2Frame" (70 :unknown 2) (3 :unknown "") (10 :unknown (0.0d0 0.0d0 0.0d0))
+     (11 :unknown (0.0d0 0.0d0 0.0d0)) (71 :unknown 0) (72 :unknown 0) (73 :unknown 1))
+    ("VIEWPORT" "AcDbViewport" (10 :unknown (0.0d0 0.0d0 0.0d0)) (40 :unknown 0.0d0)
+     (41 :unknown 0.0d0) (68 :unknown 0) (69 :unknown -1) (12 :unknown (0.0d0 0.0d0 0.0d0))
+     (13 :unknown (0.0d0 0.0d0 0.0d0)) (14 :unknown (10.0d0 10.0d0 0.0d0))
+     (15 :unknown (10.0d0 10.0d0 0.0d0)) (16 :unknown (0.0d0 0.0d0 1.0d0))
+     (17 :unknown (0.0d0 0.0d0 0.0d0)) (42 :unknown 50.0d0) (43 :unknown 0.0d0) (44 :unknown 0.0d0)
+     (45 :unknown -1.0d0) (50 :unknown 0.0d0) (51 :unknown 0.0d0) (72 :unknown 100)
+     (90 :unknown 557152) (1 :unknown "") (281 :unknown 0) (71 :unknown 1) (74 :unknown 0)
+     (110 :unknown (0.0d0 0.0d0 0.0d0)) (111 :unknown (1.0d0 0.0d0 0.0d0))
+     (112 :unknown (0.0d0 1.0d0 0.0d0)) (79 :unknown 0) (146 :unknown 0.0d0) (170 :unknown 0)
+     (61 :unknown 5) (292 :unknown 0) (282 :unknown 1) (141 :unknown 0.0d0) (142 :unknown 0.0d0)
+     (63 :unknown 256)))
+  "As *OBJECT-GROUPS*, for entities.")
+
+(defun %object-data-p (data)
+  "Whether DATA are those of an object of the dictionaries, not of an entity."
+  (let* ((type (%data-type-string data)) (family (and type (clautolisp.drawing:find-entity-family type))))
+    (if family
+        (not (clautolisp.drawing:entity-family-graphical-p family))
+        (and (assoc type *object-groups* :test #'equalp) t))))
+
 (defun %layered-type-p (type)
   "Whether ENTMAKE puts an entity of the TYPE on the current layer when the data have no group 8."
   (let ((family (and type (clautolisp.drawing:find-entity-family type))))
@@ -2158,7 +2216,8 @@ product writes it. Other DATA as it is. (probe-multiline-styles*.lsp)"
         (and (clautolisp.drawing:entity-family-graphical-p family)
              (not (clautolisp.drawing:entity-family-subentity-p family)))
         (and (member type '("DIMENSION" "LEADER" "TOLERANCE" "HATCH" "MLINE" "SHAPE" "ARC_DIMENSION"
-                            "LARGE_RADIAL_DIMENSION")
+                            "LARGE_RADIAL_DIMENSION" "WIPEOUT" "IMAGE" "MPOLYGON" "VIEWPORT" "LIGHT"
+                            "OLE2FRAME" "CAMERA" "SECTIONOBJECT" "HELIX")
                      :test #'equalp)
              t))))
 
@@ -2197,7 +2256,8 @@ and bricscad additionally warn."
     (when (member operator-name '(entmake entmakex))
       (setf pure (%normalise-mtext-direction
                   host (%with-multiline-style host (%with-filled-in-groups host pure))))
-      (let ((refusal (%group-refusal host pure)))
+      ;; the groups of an object are not those all entities have
+      (let ((refusal (and (not (%object-data-p pure)) (%group-refusal host pure))))
         (when refusal
           (setf clautolisp.autolisp-runtime:*entmake-failure-reason* refusal)
           (return-from %host-add-entity (values nil nil)))))
@@ -2259,7 +2319,7 @@ and bricscad additionally warn."
                 (values nil nil)
                 (let ((ename (handle->ename host (entity-handle-id entity))))
                   (when (and (member operator-name '(entmake entmakex))
-                             (%current-product))
+                             (%current-product) (not (%object-data-p normalised)))
                     (%ensure-entity-layer host normalised))
                   (%update-open-complex host entity normalised)
                   (%signal-entity-appended entity)
@@ -2484,6 +2544,12 @@ not stored (a 5 group is the record's handle): %TBLSEARCH-VIEW-GROUPS.")
     ("BLOCK_RECORD" . "AcDbBlockTableRecord"))
   "TYPE -> the subclass marker AutoCAD requires of a record ENTMAKE makes.")
 
+(defun %shape-style-p (pure)
+  "Whether the record PURE is the STYLE without a name that loads a shape file (70 has 1)."
+  (flet ((value (code) (cdr (assoc code pure :test #'group-code-equal-p))))
+    (and (equalp "STYLE" (%data-type-string pure)) (equal "" (value 2)) (stringp (value 3))
+         (logtest 1 (or (value 70) 0)))))
+
 (defun %refused-record-name-p (name)
   "True when neither product's ENTMAKE takes NAME for a symbol-table record: it
 is empty, has one of <>/\\\":;?*|,=` or a space at either end. AutoCAD 2022
@@ -2529,7 +2595,7 @@ trm-probe / trm2-probe / tr-probe), where BricsCAD takes far more:
                      (name (and name-pair (stringp (cdr name-pair)) (cdr name-pair)))
                      (kind (cdr (assoc type *entmake-table-record-kinds* :test #'equalp))))
                 (cond
-                  ((and name (%refused-record-name-p name))
+                  ((and name (%refused-record-name-p name) (not (%shape-style-p pure)))
                    (if (and (string/= name "") (not (%refused-record-name-p (remove #\| name))))
                        1052
                        1032))
@@ -2614,6 +2680,14 @@ keeps the groups given, without the subclass markers, handle, owner and
                               (and (consp pair) (group-code-equal-p (car pair) 2)))
                             pure))))
     (cond
+      ((%shape-style-p pure)
+       (let ((file (cdr (assoc 3 pure))))
+         (pushnew file (cador-shape-files host) :test #'equalp)
+         (let ((data (list* (cons 0 "STYLE") (cons 2 "")
+                            (remove-if (lambda (pair) (member (car pair) '(0 2 5 100 102 330))) pure))))
+           (cador-add-table-record
+            host (make-symbol-table-record
+                  :kind kind :name "" :data (%entmake-table-record-data host kind data))))))
       ((or (not (and (stringp name) (plusp (length name))))
            (and (eq (%current-product) :bricscad)
                 (or (%refused-record-name-p name)
@@ -2839,16 +2913,17 @@ application's xdata. Returns PURE (possibly with groups dropped), or
 
 (defun %bricscad-xrecord-drop-explicit-280 (supplied normalised)
   "BricsCAD V25 / V26 (MEASURED 2026-10-08, probe-entget-pointers.lsp, jobs
-17026569912 / 17026569913): an XRECORD entmade with an explicit 280 right
+17026569912 / 17026569913): an XRECORD entmade with an explicit (280 . 0) right
 after (100 . \"AcDbXrecord\") reads back with NO 280 at all -- the pair
 is consumed as the cloning flag and not listed -- while one entmade without
 it reads back with (280 . 1). AutoCAD lists the supplied value. Returns
-NORMALISED without that 280 when SUPPLIED (the pure create data) had one."
+NORMALISED without that 280 when SUPPLIED (the pure create data) had it. An explicit
+(280 . 1) is listed (V25.2, V27.1, 2026-12-24, probe-entmake-objects.lsp)."
   (let ((type (%data-type-string supplied))
         (marker (%xrecord-marker-position supplied)))
     (if (and type (string-equal type "XRECORD") marker
              (let ((next (nth (1+ marker) supplied)))
-               (and (consp next) (group-code-equal-p (car next) 280))))
+               (and (consp next) (group-code-equal-p (car next) 280) (eql 0 (cdr next)))))
         (let ((at (%xrecord-marker-position normalised)))
           (if at
               (append (subseq normalised 0 (1+ at))
@@ -3106,7 +3181,10 @@ XData cell if any (see above)."
     (setf pure (%normalise-text-alignment pure))
     ;; D3: entmod on a non-graphical object diverges — AutoCAD (normative)
     ;; no-ops, BricsCAD (deviant) applies. Apply the resolved policy first.
-    (when (%entmod-target-nongraphical-p host handle)
+    ;; Not a DICTIONARYVAR: AutoCAD 2022 changes it (2026-12-24,
+    ;; probe-entmake-objects-2.lsp).
+    (when (and (%entmod-target-nongraphical-p host handle)
+               (not (equalp "DICTIONARYVAR" (%data-type-string pure))))
       (let ((action (%resolved-divergence-action
                      (clautolisp.autolisp-runtime:current-evaluation-dialect-name))))
         (emit-entmod-object-divergence-warning
@@ -3126,10 +3204,13 @@ XData cell if any (see above)."
                (%table-record-entget-view host record (handle->ename host handle))))))
     (let ((old (safe-find-entity drawing handle)))
       (when old
-        (setf pure (%entmod-merged-groups old (%normalise-mtext-direction host pure old)))
+        (setf pure
+              (if (eq :hatch (entity-handle-kind old))
+                  (or (%entmodded-hatch host old pure) (return-from host-entmod nil))
+                  (%entmod-merged-groups old (%normalise-mtext-direction host pure old))))
         (when (equalp "DIMENSION" (%data-type-string pure))
           (setf pure (or (%entmodded-dimension host old pure) (return-from host-entmod nil))))
-        (%ensure-entity-layer host pure)))
+        (unless (%object-data-p pure) (%ensure-entity-layer host pure))))
     (let ((entity (handler-case (clautolisp.drawing:modify-entity drawing handle pure)
                     (clautolisp.drawing:drawing-error () nil))))
       (when entity

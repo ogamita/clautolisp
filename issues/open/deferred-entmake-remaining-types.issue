@@ -1,0 +1,35 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-entmake-remaining-types -- what ENTMAKE of hatches, images and objects leaves out
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+TYPE: feature
+#+DEPENDS: -
+#+BRANCH: -
+
+Left by entity-family-hatch-image-boundary, entity-family-tables-viewport-misc and
+entity-family-nongraphical-objects (2.6.101). Probes: probes/sunset/probe-entmake-hatch*.lsp,
+probe-entmake-raster*.lsp and probe-entmake-objects*.lsp; results in probes/sunset/results.
+
+Hatches:
+- MPOLYGON is accepted as given. AutoCAD refused the data of the probe; BricsCAD adds the groups of a
+  gradient, with 452 1.
+- Boundaries that BricsCAD misreads: 92 without the polyline bit, 42 with 72 0, a spline without 97, an
+  incomplete edge or pattern line. BricsCAD's ENTMOD also writes 97 1, and accepts data without 97.
+
+Images, shapes and viewports:
+- BricsCAD's IMAGE gets an IMAGEDEF_REACTOR object (360); clautolisp makes none.
+- WIPEOUT and IMAGE do not make the dictionaries ACAD_WIPEOUT_VARS and ACAD_IMAGE_VARS. The command
+  WIPEOUT was not measured in a UCS.
+- AutoCAD's SHAPE with a name the shape file does not have: we do not read .shx files.
+- ENTMAKE with 67 or 410: the entity stays in model space.
+- OLE2FRAME: contents kept as given.
+- TABLE (ACAD_TABLE) is accepted as given.
+
+Objects and others:
+- AutoCAD refused the full data of a LIGHT; the groups it needs are not known. SUN is kept as given.
+- BricsCAD's defaults for a bare LAYOUT, PLOTSETTINGS, MATERIAL, VISUALSTYLE, MLEADERSTYLE, TABLESTYLE,
+  FIELD, FIELDLIST, SPATIAL_FILTER, SECTIONOBJECT, HELIX or CAMERA are measured but not filled in.
+- Copies: the 273 of a MATERIAL becomes 1, and a VISUALSTYLE loses its 420 on AutoCAD.
+- LAYER_INDEX with 8 and 90 on AutoCAD.
+
+Do not probe: ENTMAKE of an IMAGE without its 71 hangs AutoCAD 2022.

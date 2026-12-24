@@ -1484,6 +1484,21 @@ An entity made without a layer (8) goes on the current one. Of the annotation en
 Measured on AutoCAD 2022 and BricsCAD V25 / V27 by ~probes/sunset/probe-entmake-annotation.lsp~ and ~-2~
 (2026-12-24).
 
+Of the hatches, the images and the objects:
+
+- a ~HATCH~ needs all its groups, in order, on AutoCAD (~entmake~ gives ~nil~); on BricsCAD the missing
+  ones are filled in. The lines of a known pattern are computed again from its name (2), angle (52) and
+  scale (41). ~entmod~ does the same.
+- a ~WIPEOUT~ or an ~IMAGE~ needs its markers on AutoCAD, which refuses a polygonal frame that is not
+  closed. A ~SHAPE~ needs, on AutoCAD, a style that loads a shape file. A ~VIEWPORT~ is made on
+  BricsCAD only.
+- the objects of the dictionaries (~DICTIONARY~, ~DICTIONARYVAR~, ~XRECORD~, ~LAYER_INDEX~...) need the
+  markers of their class on AutoCAD, and get the groups that are not given. Types whose defaults were not
+  measured are kept as given.
+
+Measured on the same versions by ~probe-entmake-hatch~, ~probe-entmake-raster~ and
+~probe-entmake-objects~ in ~probes/sunset/~ (2026-12-24).
+
 *** cadtui localisation dictionaries
 
 Under ~--host cadtui~ the interaction language and the CAD vocabulary are

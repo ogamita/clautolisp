@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: entity-family-nongraphical-objects — the OBJECTS-section object families
-#+STATUS: DEFERRED
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: entity-mutation-parity
@@ -36,3 +36,13 @@ tests. These are model-only (no rendering, no persistence-format work
 beyond what drawing/source/dxf.lisp already round-trips).
 
 Reference: AutoCAD DXF reference, OBJECTS section.
+
+Done (2.6.101, 2026-12-24)
+--------------------------
+
+- cador/source/entmake-objects.lisp and drawing/source/entity-families.lisp: the markers of the objects,
+  and the groups the products fill in for DICTIONARY, DICTIONARYVAR, LAYER_INDEX, LAYER_FILTER,
+  RASTERVARIABLES and WIPEOUTVARIABLES. An object gets no layer.
+- BricsCAD's defaults for bare LAYOUT, MATERIAL, the styles and the fields are left out.
+
+What is left: deferred-entmake-remaining-types.issue.
