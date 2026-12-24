@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.119 / alfe 2.6.119 /
-read-autolisp 2.6.119). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.120 / alfe 2.6.120 /
+read-autolisp 2.6.120). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -925,6 +925,13 @@ follow each other. MVIEW has also Restore, LAyer, Shadeplot and Hideplot on Auto
 them. -LAYOUT Template takes layouts from another drawing, with what they need, and SAveas writes one
 to a file. SSGET gives no vertices, attributes or SEQENDs any more. Where AutoCAD and BricsCAD differ
 each dialect does as its product, and warns. Measured on AutoCAD 2022, BricsCAD V25 and V27.
+
+*2.6.120*: QDIM makes the dimensions of several entities at once (Continuous, Staggered, Baseline, Ordinate,
+Radius, Diameter, datumPoint), and QLEADER makes a leader with its text. LEADER takes a Block or a Copy
+for its annotation. A dimension with a turned text, or with little room, has its text and its lines where
+the CAD puts them. DIMREGEN is known, and does nothing. DIMLINEAR of a segment of a polyline asks again
+on AutoCAD and ends on BricsCAD, where DIMRADIUS takes the arc of a polyline. Where AutoCAD and BricsCAD
+differ each dialect does as its product, and warns. Measured on AutoCAD 2022, BricsCAD V25 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

@@ -1458,7 +1458,7 @@ do in every dialect."
 
 (register-dialect-warning
  :tag "edit-option"
- :title "The options of the editing commands that the products take otherwise"
+ :title "The options of the editing and the dimension commands that the products take otherwise"
  :kind :vendor-divergence
  :message +catalogue-divergence-message+
  :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
@@ -1467,9 +1467,11 @@ do in every dialect."
  "The BricsCAD dialects do as BricsCAD, the others as AutoCAD."
  :rationale
  "JOIN makes a polyline of lines and arcs that meet on BricsCAD; on AutoCAD the first one has to be a polyline. TRIM and
-EXTEND keep an edge that they have cut themselves as it was on AutoCAD; on BricsCAD V27 it is no edge any more."
+EXTEND keep an edge that they have cut themselves as it was on AutoCAD; on BricsCAD V27 it is no edge any more. QDIM puts the dimensions of Baseline and Staggered
+away from the entities on AutoCAD, towards them on BricsCAD."
  :references
- '(("probe" . "probes/sunset/probe-edit-options.lsp") ("probe" . "probes/sunset/probe-trim-extend.lsp")))
+ '(("probe" . "probes/sunset/probe-edit-options.lsp") ("probe" . "probes/sunset/probe-trim-extend.lsp")
+   ("probe" . "probes/sunset/probe-dimension-commands-6.lsp")))
 
 (register-dialect-warning
  :tag "zoom-option"

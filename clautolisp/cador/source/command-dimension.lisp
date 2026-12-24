@@ -97,6 +97,10 @@ style, in the order of their names."
   "POINT, of the world, in the UCS of the command."
   (if (and point *command-ucs*) (%move-point (%frame-inverse *command-ucs*) (%3d point)) point))
 
+(defun %out-of-ucs (point)
+  "POINT, in the UCS of the command, in the world."
+  (if (and point *command-ucs*) (%move-point (%frame-motion *command-ucs*) (%3d point)) point))
+
 (defun %take-point (tokens)
   "(values POINT REST) of the first of TOKENS that is a point; :RETURN, or NIL at their end."
   (loop
@@ -120,12 +124,15 @@ style, in the order of their names."
   (cond ((or (null tokens) (%note-input-end (first tokens))) (values nil nil tokens))
         ((and (stringp (first tokens)) (%command-token-point (first tokens)))
          (let ((point (%command-token-point (first tokens))))
-           (values (%pick-entity host (%xy (if *command-ucs*
-                                               (%move-point (%frame-motion *command-ucs*) point)
-                                               point)))
+           (values (%pick-entity host (%xy (%out-of-ucs point)))
                    point (rest tokens))))
         (t (multiple-value-bind (entity point rest) (%take-pick host tokens)
              (values entity point (if entity rest (rest tokens)))))))
+
+(defun %take-text-angle (tokens)
+  "(values ANGLE REST) of the angle of a text, which is never negative."
+  (multiple-value-bind (angle rest) (%take-angle tokens)
+    (values (and angle (mod angle (* 2 pi))) rest)))
 
 (defun %take-angle (tokens)
   "(values ANGLE REST), in radians."
@@ -167,7 +174,7 @@ there is no dimension."
                      (store :text (first tokens)))
                    (pop tokens)))
                 ((%command-option-p token "a" "angle")
-                 (multiple-value-bind (angle rest) (%take-angle (rest tokens))
+                 (multiple-value-bind (angle rest) (%take-text-angle (rest tokens))
                    (setf tokens rest)
                    (store :angle angle)))
                 (t (pop tokens))))))))
@@ -228,6 +235,12 @@ or under it."
 
 (defun %linear-dimension (host tokens aligned)
   (multiple-value-bind (from entity tokens pick) (%take-point-or-pick host tokens)
+    ;; what has no ends: AutoCAD asks for another one, BricsCAD ends the command
+    (loop while (and entity (not from) (not (member (entity-handle-kind entity) '(:line :arc :circle))))
+          do (%report-edit-option "the pick of an entity that DIMLINEAR cannot measure"
+                                  "asks for another one" "ends the command")
+             (when (eq (%current-product) :bricscad) (return-from %linear-dimension tokens))
+             (multiple-value-setq (entity pick tokens) (%take-dimension-pick host tokens)))
     (let ((to nil) (center nil) (radius nil))
       (if from
           (multiple-value-setq (to tokens) (%take-point tokens))
@@ -262,14 +275,35 @@ or under it."
 ;;; --- DIMRADIUS, DIMDIAMETER, DIMJOGGED, DIMARC, DIMCENTER ----------------------------------------------
 
 (defun %take-round (host tokens &optional (kinds '(:circle :arc)))
-  "(values ENTITY REST) of the first picked circle or arc."
+  "(values ENTITY REST PICK) of the first picked circle or arc."
   (loop
     (when (or (null tokens) (equal (first tokens) "") (%note-input-end (first tokens)))
       (return (values nil tokens)))
     (multiple-value-bind (entity at rest) (%take-dimension-pick host tokens)
-      (declare (ignore at))
       (setf tokens rest)
-      (when (and entity (member (entity-handle-kind entity) kinds)) (return (values entity tokens))))))
+      (when (and entity (member (entity-handle-kind entity) kinds)) (return (values entity tokens at))))))
+
+(defun %polyline-arcs (host entity)
+  "For each segment of the polyline ENTITY, the (CENTER RADIUS START STOP) of its arc in the UCS, or NIL."
+  (let* ((parts (%polyline-parts host entity))
+         (closed (logtest 1 (%group (entity-handle-data entity) 70 0))))
+    (loop for (part . more) on parts
+          for next = (or (first more) (and closed (first parts)))
+          for bulge = (%num (%group part 42 0.0d0))
+          when next
+            collect (unless (zerop bulge)
+                      (let* ((p (%into-ucs (%3d (%group part 10)))) (q (%into-ucs (%3d (%group next 10))))
+                             (arc (if (plusp bulge)
+                                      (%bulge-arc-edge (%xy p) (%xy q) bulge)
+                                      (%bulge-arc-edge (%xy q) (%xy p) (- bulge)))))
+                        (list (%spatial (%group arc 10) (third p)) (%group arc 40)
+                              (%group arc 50) (%group arc 51)))))))
+
+(defun %picked-arc (host entity pick)
+  "(CENTER RADIUS START STOP) of the circle or the arc ENTITY, or of the arc of a light polyline at PICK."
+  (if (eq :lwpolyline (entity-handle-kind entity))
+      (and pick (nth (%picked-segment entity (%xy (%out-of-ucs pick))) (%polyline-arcs host entity)))
+      (multiple-value-list (%round-geometry entity))))
 
 (defun %arc-to-chord (host radius start stop angle)
   "The (FROM TO) of the arc that goes from the one between START and STOP to the chord point at ANGLE
@@ -282,12 +316,24 @@ out of it, or NIL when it is on it."
            (list (mod (+ stop gap) circle) (mod (+ angle beyond) circle)))
           (t (list (mod (- angle beyond) circle) (mod (- start gap) circle))))))
 
+(defun %take-round-or-arc (host tokens)
+  "(values ENTITY REST GEOMETRY): BricsCAD takes the arc of a polyline too, AutoCAD asks again."
+  (loop
+    (multiple-value-bind (entity rest pick) (%take-round host tokens '(:circle :arc :lwpolyline))
+      (setf tokens rest)
+      (unless entity (return (values nil tokens nil)))
+      (let ((arc (%picked-arc host entity pick)) (part (eq :lwpolyline (entity-handle-kind entity))))
+        (when (and part arc)
+          (%report-edit-option "the radius of an arc of a polyline" "does not take it" "makes the dimension"))
+        (when (and arc (or (not part) (eq (%current-product) :bricscad)))
+          (return (values entity tokens arc)))))))
+
 (defun %round-dimension (host tokens diameter)
-  (multiple-value-bind (entity tokens) (%take-round host tokens)
+  (multiple-value-bind (entity tokens arc) (%take-round-or-arc host tokens)
     (unless entity (return-from %round-dimension tokens))
     (multiple-value-bind (place answers tokens) (%take-line-place tokens)
       (when place
-        (multiple-value-bind (center radius start stop) (%round-geometry entity)
+        (destructuring-bind (center radius &optional start stop) arc
           (let* ((way (%v- (%flat place) (%flat center)))
                  (angle (if (< (%vlen way) 1d-10) 0.0d0 (%angle-of way)))
                  (chord (%on-circle center radius angle))
@@ -544,96 +590,6 @@ first one for a BASELINE and the second one otherwise. The new entity."
 (defun %cmd-dimcontinue (host tokens) (%dimension-series host tokens nil))
 (defun %cmd-dimbaseline (host tokens) (%dimension-series host tokens t))
 
-;;; --- LEADER --------------------------------------------------------------------------------------------------------
-
-(defun %add-command-leader (host points arrow spline lines)
-  "Make the leader through POINTS and, for the text LINES, the MTEXT at its end."
-  (let* ((end (car (last points))) (before (car (last points 2)))
-         (left (< (first end) (first before)))
-         (over (not (eql 0 (%dimension-setting host "DIMTAD" 1))))
-         (gap (%dimension-variable host "DIMGAP" 0.625d0))
-         (height (%dimension-variable host "DIMTXT" 2.5d0))
-         (text (format nil "~{~A~^\\P~}" lines))
-         (spline (and spline (nthcdr 2 points)))
-         (vertices points) (hooked nil) (width nil) (tall nil) (leader nil))
-    (when lines
-      (multiple-value-setq (width tall) (%mtext-extents text height))
-      (multiple-value-setq (vertices hooked) (%leader-vertices host (if spline 1 0) points end left)))
-    (flet ((groups (note)
-             (%with-style-differences
-              host
-              (append (%entity-head host "LEADER" "AcDbLeader")
-                      (list (cons 3 (%current-dimstyle-name host))
-                            (cons 71 (if arrow 1 0)) (cons 72 (if spline 1 0)) (cons 73 (if lines 0 3))
-                            (cons 74 (if (or left (null lines)) 1 0)) (cons 75 (if hooked 1 0))
-                            (cons 40 (or tall 0.0d0)) (cons 41 (or width 0.0d0)) (cons 76 (length vertices)))
-                      (mapcar (lambda (point) (cons 10 (copy-list point))) vertices)
-                      (and note (list (cons 340 (entity-handle-id note))))
-                      (list (cons 211 (list 1.0d0 0.0d0 0.0d0)) (cons 210 (list 0.0d0 0.0d0 1.0d0))
-                            (cons 212 (list 0.0d0 0.0d0 0.0d0)) (cons 213 (list 0.0d0 0.0d0 0.0d0)))))))
-      (%command-entity host (groups nil))
-      (when lines
-        (setf leader (%newest-entity host))
-        (%command-entity
-         host (list (cons 0 "MTEXT") (cons 100 "AcDbEntity") (cons 100 "AcDbMText")
-                    (cons 8 (%current-layer-name host))
-                    (cons 10 (%v+ end (list (if left (- gap) gap) (if over gap 0.0d0) 0.0d0)))
-                    (cons 40 height) (cons 41 0.0d0)
-                    (cons 71 (if over (if left 9 7) (if left 6 4)))
-                    (cons 72 1) (cons 1 text) (cons 7 (%current-text-style-name host))))
-        ;; the leader comes first, and knows its text
-        (let* ((data (entity-handle-data leader)) (at (member 210 data :key #'car))
-               (at (or (member 211 data :key #'car) at)))
-          (setf (entity-handle-data leader)
-                (append (ldiff data at)
-                        (list (cons 340 (entity-handle-id (%newest-entity host)))) at)))))))
-
-(defun %cmd-leader (host tokens)
-  "LEADER: points, Undo, Format (Spline, STraight, Arrow, None, until RETURN), then RETURN or Annotation:
-the lines of a text, or RETURN and None."
-  (let ((points '()) (arrow t) (spline nil) (lines '()) (annotated nil))
-    (loop
-      (let ((token (first tokens)))
-        (cond ((or (null tokens) (%note-input-end token)) (return))
-              ((%command-token-point token) (push (%command-token-point token) points) (pop tokens))
-              ((null (rest points)) (pop tokens) (when (equal token "") (return)))
-              ((or (equal token "") (%command-option-p token "a" "annotation"))
-               (pop tokens) (setf annotated t) (return))
-              ((%command-option-p token "u" "undo") (pop tokens) (when (nthcdr 2 points) (pop points)))
-              ((%command-option-p token "f" "format")
-               (pop tokens)
-               (loop
-                 (let ((token (first tokens)))
-                   (when (or (null tokens) (%note-input-end token)) (return))
-                   (pop tokens)
-                   (cond ((or (equal token "") (%command-option-p token "x" "exit")) (return))
-                         ((%command-option-p token "s" "spline") (setf spline t))
-                         ((%command-option-p token "st" "straight") (setf spline nil))
-                         ((%command-option-p token "a" "arrow") (setf arrow t))
-                         ((%command-option-p token "n" "none") (setf arrow nil)))
-                   ;; AutoCAD takes one, BricsCAD goes on asking
-                   (when (eq (%current-product) :autocad) (return)))))
-              (t (pop tokens)))))
-    (flet ((read-lines ()
-             (loop
-               (let ((token (first tokens)))
-                 (when (or (null tokens) (%note-input-end token)) (return))
-                 (pop tokens)
-                 (if (equal token "") (return) (when (%text-token token) (push token lines)))))))
-      (when annotated
-        (cond ((equal (first tokens) "")
-               (pop tokens)
-               (cond ((or (null tokens) (%note-input-end (first tokens))))
-                     ((or (equal (first tokens) "") (%command-option-p (first tokens) "m" "mtext"))
-                      (pop tokens) (read-lines))
-                     ((%command-option-p (first tokens) "n" "none") (pop tokens))
-                     (t (%note-refused-input "~A, an annotation of LEADER that is not made" (first tokens))
-                        (setf tokens '()))))
-              (t (read-lines)))))
-    (when (rest points)
-      (%add-command-leader host (reverse points) arrow spline (nreverse lines)))
-    tokens))
-
 ;;; --- DIMEDIT, DIMTEDIT, DIMOVERRIDE -----------------------------------------------------------------------------------
 
 (defun %dimension-p (entity)
@@ -660,7 +616,7 @@ angle."
              (let ((text (pop tokens)))
                (when (stringp text) (setf editor (lambda (data) (%put-group data 1 text)))))))
           ((%command-option-p option "r" "rotate")
-           (multiple-value-bind (angle rest) (%take-angle tokens)
+           (multiple-value-bind (angle rest) (%take-text-angle tokens)
              (setf tokens rest)
              (when angle (setf editor (lambda (data) (%put-group data 53 angle))))))
           ((%command-option-p option "o" "oblique") (setf oblique t)))
@@ -705,7 +661,7 @@ angle."
                         (return))
                   ((%command-option-p token "h" "home") (edit #'%text-at-home) (return))
                   ((%command-option-p token "a" "angle")
-                   (multiple-value-bind (angle rest) (%take-angle tokens)
+                   (multiple-value-bind (angle rest) (%take-text-angle tokens)
                      (setf tokens rest)
                      (when angle (edit (lambda (data) (%put-group data 53 angle)))))
                    (return))
@@ -834,7 +790,6 @@ angle."
 (define-cador-command "DIMORDINATE" '%cmd-dimordinate)
 (define-cador-command "DIMCONTINUE" '%cmd-dimcontinue)
 (define-cador-command "DIMBASELINE" '%cmd-dimbaseline)
-(define-cador-command "LEADER" '%cmd-leader)
 (define-cador-command "DIMEDIT" '%cmd-dimedit)
 (define-cador-command "DIMTEDIT" '%cmd-dimtedit)
 (define-cador-command "DIMOVERRIDE" '%cmd-dimoverride)
