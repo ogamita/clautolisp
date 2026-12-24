@@ -74,18 +74,18 @@ returns no ename, and ENTLAST / ENTNEXT skip non-graphical objects."
               (is (equal flat (%xr-plain view)) "~A dictionary-owned" dialect)
               (is (= 1 (%xr-count-reactors view)) "~A one reactor group" dialect)
               (host-entmod mock view)
-              (let ((again (host-entget mock x)))
-                (is (equal flat (%xr-plain again)) "~A after entmod" dialect)
-                (is (equal (mapcar #'car view) (mapcar #'car again))
-                    "~A entmod stores nothing twice" dialect))
-              ;; entmod with a new payload: applied by BricsCAD, a no-op on a
-              ;; non-graphical object elsewhere ([entmod-nongraphical])
-              (host-entmod mock (append (ldiff view (member 100 view :key #'car))
-                                        (rest (%xr-data nested))))
-              (let ((changed (host-entget mock x)))
-                (is (equal (if (eq dialect :bricscad-v26) nested flat) (%xr-plain changed))
-                    "~A entmod new payload" dialect)
-                (is (= 1 (%xr-count-reactors changed)))))))))))
+              ;; AutoCAD puts the data behind those that are there, BricsCAD in their place
+              ;; (probe-entmod-objects.lsp)
+              (let* ((again (host-entget mock x)) (bricscad (eq dialect :bricscad-v26))
+                     (stored (if bricscad flat (append flat flat))))
+                (is (equal stored (%xr-plain again)) "~A after entmod" dialect)
+                (is (= 1 (%xr-count-reactors again)) "~A one reactor group after entmod" dialect)
+                (host-entmod mock (append (ldiff view (member 100 view :key #'car))
+                                          (rest (%xr-data nested))))
+                (let ((changed (host-entget mock x)))
+                  (is (equal (if bricscad nested (append stored nested)) (%xr-plain changed))
+                      "~A entmod new payload" dialect)
+                  (is (= 1 (%xr-count-reactors changed))))))))))))
 
 (test xrecord-330-pointer-in-the-payload-is-kept
   ;; a 330 after the 100 is the record's data, even naming a table record

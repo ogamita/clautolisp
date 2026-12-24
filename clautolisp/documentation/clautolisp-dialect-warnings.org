@@ -1019,14 +1019,14 @@ way to print a real.
 - clautolisp: the measurement: probes/sources/probe-versions.lsp
 - clautolisp: the ticket: issues/open/dialect-platform-version-axis.issue
 
-** =[entmod-nongraphical]= --- ENTMOD on a non-graphical object
+** =[entmod-nongraphical]= --- ENTMOD of an XRECORD that has data
 
 *** Message
 
-: [entmod-nongraphical] in UPDATE-XREC: entmod on XRECORD: AutoCAD does not modify a non-graphical object's contents, BricsCAD does; clautolisp does nothing here. Edit such objects with vlax-put or the dict* functions.
+: [entmod-nongraphical] in UPDATE-XREC: entmod on an XRECORD that has data: AutoCAD adds the data of the list to them, BricsCAD puts them in their place; clautolisp adds them here. Make a new XRECORD in its place.
 
 The part after the location is built from the template
-=entmod on ~A: AutoCAD does not modify a non-graphical object's contents, BricsCAD does; clautolisp ~A here. Edit such objects with vlax-put or the dict* functions.=, whose arguments are: the object type (XRECORD, DICTIONARY, …), what clautolisp does under the dialect.
+=entmod on an XRECORD that has data: AutoCAD adds the data of the list to them, BricsCAD puts them in their place; clautolisp ~A here. Make a new XRECORD in its place.=, whose arguments are: what clautolisp does under the dialect.
 
 *** What is done
 
@@ -1035,25 +1035,20 @@ The part after the location is built from the template
 
 *** How the dialects diverge
 
-The autolisp-spec, following AutoCAD, specifies that ENTMOD does not
-modify the contents of a non-graphical object (XRECORD, DICTIONARY):
-the call is a no-op. Such objects are edited through the object protocol
- (=vlax-put=) or the =dict*= functions.
-
-BricsCAD applies the change. Again a recognised, non-condoned
-divergence: under --autocad and --clautolisp the call stays a no-op, and this
-line explains why nothing happened.
+The BricsCAD dialects and lax put the data in the place of those that are there, the others add them, as AutoCAD.
+Every dialect but lax warns.
 
 *** Why it matters
 
-Silently doing nothing is the worst outcome to debug, and it is what
-AutoCAD does. The note turns it into something you can see, and names
-the two APIs that do work.
+On AutoCAD (assoc 1 (entget x)) still finds the old value after such an ENTMOD, which looks as if nothing had
+happened, and to write a list back as ENTGET gave it doubles the data. What does the same on both products: entmakex a
+new XRECORD, dictremove the old one, dictadd the new one, entdel the old one. ENTMOD of a DICTIONARY, a GROUP, an
+MLINESTYLE or a LAYOUT changes it alike on both.
 
 *** References
 
-- clautolisp: emitted by: clautolisp/cador/source/entity-api.lisp, EMIT-ENTMOD-OBJECT-DIVERGENCE-WARNING
-- clautolisp: the D3 divergence: issues/closed/vendor-probe-autocad-bricscad-divergences.issue
+- clautolisp: emitted by: clautolisp/cador/source/entity-api.lisp, %ENTMOD-OBJECT-GROUPS
+- probe: probes/sunset/probe-entmod-objects.lsp
 
 ** =[foreach-empty-body]= --- FOREACH with no body — return value
 

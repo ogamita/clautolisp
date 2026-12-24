@@ -204,11 +204,11 @@ marker; BricsCAD V25 / V27 take them (measured 2026-12-22)."
                  d)))
         "ENTLAST must stay nil after a rejected INSERT under ~S" d)))
 
-;;; --- Divergence D3: entmod on a non-graphical XRECORD (dialect) --
+;;; --- Divergence D3: ENTMOD of an XRECORD that has data --
 
-;; Create an XRECORD under a dict key, entmod its group-1 value, read it
-;; back; return the readback string. On AutoCAD entmod no-ops (old value),
-;; on BricsCAD it updates.
+;; Create an XRECORD under a dict key, entmod it with another group 1, and read the first one
+;; back: AutoCAD puts the data behind the old ones, so that is still the old value; BricsCAD
+;; puts them in their place. (probes/sunset/probe-entmod-objects.lsp)
 (defparameter *d3-xrecord-entmod*
   "(setq nod (namedobjdict))
    (setq xr (entmakex (list (cons 0 \"XRECORD\") (cons 100 \"AcDbXrecord\") (cons 1 \"v1\"))))
@@ -222,21 +222,16 @@ marker; BricsCAD V25 / V27 take them (measured 2026-12-22)."
   (multiple-value-bind (r w) (%d1-run *d3-xrecord-entmod* dialect-keyword)
     (values (and (typep r 'autolisp-string) (autolisp-string-value r)) w)))
 
-;; The autolisp-spec resolves D3 in AutoCAD's favour (entmod does not
-;; modify a non-graphical object -> no-op), so the NORMATIVE dialects
-;; (autocad, clautolisp, strict) keep the old value; the DEVIANT dialects
-;; (bricscad, lax) apply. strict and bricscad warn.
-
-(test dd-d3-normative-dialects-noop-entmod-on-xrecord
+(test dd-d3-normative-dialects-add-to-an-xrecord
   (with-strict-warnings
   (dolist (d '(:autocad-2026 :clautolisp :strict))
-    (is (string= "v1" (%d3-readback d))
-        "entmod on xrecord should be a no-op under ~S" d))))
+    (is (string= "v1" (%d3-readback d)) "the first group 1 stays under ~S" d)
+    (is (eql 2 (%d1-run (concatenate 'string *d3-xrecord-entmod*
+                                     " (length (vl-remove-if-not '(lambda (g) (= 1 (car g))) (dictsearch nod \"K\")))")
+                        d))
+        "both are there under ~S" d))))
 
-(test dd-d3-normative-noop-still-returns-the-data
-  "AutoCAD 2022 answered non-nil for the ENTMOD it ignored (sunset campaign
-B9, entity-access-arx-vba-vendor-divergences point 4): the no-op returns the
-data, as a successful ENTMOD does."
+(test dd-d3-entmod-returns-the-data
   (let ((form "(setq nod (namedobjdict))
    (setq xr (entmakex (list (cons 0 \"XRECORD\") (cons 100 \"AcDbXrecord\") (cons 1 \"v1\"))))
    (dictadd nod \"K\" xr)

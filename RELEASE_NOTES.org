@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.123 / alfe 2.6.123 /
-read-autolisp 2.6.123). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.124 / alfe 2.6.124 /
+read-autolisp 2.6.124). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -956,6 +956,12 @@ detach or adjust it. IMAGECLIP and TRANSPARENCY change an image instead of doing
 an external reference a boundary. MOVE, ROTATE, SCALE and MIRROR do not deform an image, a wipeout or a tolerance any
 more. A copy of an entity has an extension dictionary of its own; it had that of the original. Where AutoCAD and
 BricsCAD differ each dialect does as its product, and warns. Measured on AutoCAD 2022, BricsCAD V25 and V27.
+
+*2.6.124*: ENTMOD changes objects that are no entities under every dialect: the flags and the entries of a DICTIONARY,
+a GROUP, an MLINESTYLE, a LAYOUT. The AutoCAD, clautolisp and strict dialects did nothing. The data given to an XRECORD
+that has some are added behind them there, as AutoCAD does, and put in their place under the BricsCAD dialects and lax;
+the warning =[entmod-nongraphical]= says so. Programs that write an XRECORD back with ENTMOD under those dialects
+get its data twice, as on AutoCAD. Measured on AutoCAD 2022, BricsCAD V25 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

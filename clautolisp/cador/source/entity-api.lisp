@@ -2869,22 +2869,51 @@ then nil, ERRNO 46, on AutoCAD 2022 and BricsCAD V27 (2026-12-22)."
 ;;; (autocad, clautolisp) no-op; deviant/lenient (bricscad, lax) apply;
 ;;; strict signals.
 
-(defun %entmod-target-nongraphical-p (host handle)
-  "True iff HANDLE names a live NON-GRAPHICAL object (XRECORD /
-DICTIONARY — graphical-p nil in the entity-family registry). The D3
-gate predicate: entmod on these is the divergent case."
-  (let* ((entity (safe-find-entity (cador-active-drawing host) handle))
-         (type   (and entity (%data-type-string (entity-handle-data entity))))
-         (family (and type (clautolisp.drawing:find-entity-family type))))
-    (and family (not (clautolisp.drawing:entity-family-graphical-p family)))))
+(defun %entmod-object-groups (entity pure)
+  "The groups of the object ENTITY, no entity, once ENTMOD gave it PURE, but for its XData. What is before its first
+marker stays, its owner too. The data of an XRECORD come behind those it has on AutoCAD and in place of them on
+BricsCAD (probe-entmod-objects.lsp)."
+  (flet ((code-p (code) (lambda (pair) (and (consp pair) (group-code-equal-p (car pair) code)))))
+    (let* ((old (remove-if (code-p -3) (entity-handle-data entity)))
+           (new (remove-if (code-p -3) pure))
+           (body (member-if (code-p 100) old)) (given (member-if (code-p 100) new)))
+      (flet ((after-the-head (groups) (append (ldiff old body) groups)))
+        (cond
+          ((null body) (or new old))
+          ((not (equalp "XRECORD" (%data-type-string old)))
+           (if given
+               (after-the-head
+                ;; the entries of a dictionary that owns them are 360, on AutoCAD
+                (if (and (equalp "DICTIONARY" (%data-type-string old)) (eq :autocad (%current-product)))
+                    (let ((code (if (eql 1 (cdr (find-if (code-p 280) given))) 360 350)))
+                      (loop for pair in given
+                            collect (if (and (consp pair) (member (car pair) '(350 360))) (cons code (cdr pair)) pair)))
+                    given))
+               ;; without a marker: the groups that are there once
+               (after-the-head (loop for pair in body
+                                     for changed = (and (consp pair) (not (eql 100 (car pair)))
+                                                        (= 1 (count-if (code-p (car pair)) body))
+                                                        (find-if (code-p (car pair)) new :from-end t))
+                                     collect (or changed pair)))))
+          (t
+           ;; 280, the flag of the cloning, is before the data
+           (labels ((flag (groups) (and (funcall (code-p 280) (second groups)) (second groups)))
+                    (data (groups) (if (flag groups) (cddr groups) (rest groups))))
+             (let ((appends (eq :normative (%resolved-divergence-action
+                                            (clautolisp.autolisp-runtime:current-evaluation-dialect-name)))))
+               (when (data body)
+                 (clautolisp.autolisp-runtime:report-dialect-warning
+                  "entmod-nongraphical"
+                  (list (if appends "adds them" "puts them in place of those"))
+                  :operator "ENTMOD"))
+               (let ((flag (or (flag given) (and appends (flag body)) (cons 280 1))))
+                 (after-the-head
+                  (append (list (first body))
+                          ;; BricsCAD has no 0 there
+                          (unless (and (eql 0 (cdr flag)) (eq :bricscad (%current-product))) (list flag))
+                          (and appends (data body))
+                          (data given))))))))))))
 
-(defun emit-entmod-object-divergence-warning (type action)
-  "Report `[entmod-nongraphical]': ENTMOD on TYPE, a non-graphical object, which
-AutoCAD does not modify and BricsCAD does; ACTION is what the dialect does."
-  (clautolisp.autolisp-runtime:report-dialect-warning
-   "entmod-nongraphical"
-   (list type (if (eq action :normative) "does nothing" "applies the change"))
-   :operator "ENTMOD"))
 
 (defun %xdata-pair-valid-p (host code value)
   "Whether one xdata pair names something that exists, as the vendors
@@ -3146,10 +3175,7 @@ XData cell if any (see above)."
           (and (clautolisp.drawing:graphical-entity-p entity)
                (funcall '%default-common-group-p pair)))
         (cond
-         ((not (clautolisp.drawing:graphical-entity-p entity))
-          (if (%has-group-p 0 new)
-              new
-              (append (remove-if-not (lambda (pair) (group-code-equal-p (car pair) 0)) old) new)))
+         ((not (clautolisp.drawing:graphical-entity-p entity)) (%entmod-object-groups entity pure))
          ((and (eq product :autocad) (not marked)
                (equalp (%data-type-string old) "LWPOLYLINE"))
           old)
@@ -3208,21 +3234,6 @@ XData cell if any (see above)."
         (return-from host-entmod nil)))
     ;; A justified TEXT's 10 follows its 11 and its string, as on ENTMAKE.
     (setf pure (%normalise-text-alignment pure))
-    ;; D3: entmod on a non-graphical object diverges — AutoCAD (normative)
-    ;; no-ops, BricsCAD (deviant) applies. Apply the resolved policy first.
-    ;; Not a DICTIONARYVAR: AutoCAD 2022 changes it (2026-12-24,
-    ;; probe-entmake-objects-2.lsp).
-    (when (and (%entmod-target-nongraphical-p host handle)
-               (not (equalp "DICTIONARYVAR" (%data-type-string pure))))
-      (let ((action (%resolved-divergence-action
-                     (clautolisp.autolisp-runtime:current-evaluation-dialect-name))))
-        (emit-entmod-object-divergence-warning
-         (or (%data-type-string pure) "the object") action)
-        ;; The no-op still RETURNS the data, as a successful ENTMOD does:
-        ;; AutoCAD 2022 answered non-nil for an XRECORD in the named-object
-        ;; dictionary and left it unchanged (sunset campaign B9, 2026-11-16).
-        (when (eq action :normative)
-          (return-from host-entmod data))))       ; no-op
     ;; A symbol-table record (an ename from TBLOBJNAME): its own groups
     ;; change, as AutoCAD 2022 does -- (entmod (subst '(70 . 4) ...)) locks
     ;; the layer (layer-record-entmod-and-layer-lock). It returned nil.
