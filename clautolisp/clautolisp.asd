@@ -318,6 +318,7 @@
    (:file "cador/source/command-edit-options")
    (:file "cador/source/command-fillet")
    (:file "cador/source/command-trim")
+   (:file "cador/source/command-trim-curves")
    (:file "cador/source/command-pedit-options")
    (:file "cador/source/command-image")
    (:file "cador/source/command-xclip")
