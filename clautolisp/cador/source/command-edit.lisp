@@ -199,6 +199,9 @@ NIL when the first token is not a pick."
         (pop tokens)
         (setf p1 (and (%command-token-point (first tokens))
                       (%xy (%command-token-point (pop tokens))))))
+      ;; an entity given without a point asks for the first one
+      (when (and (null p1) (%command-token-point (first tokens)))
+        (setf p1 (%xy (%command-token-point (pop tokens)))))
       (let ((p2 (and (%command-token-point (first tokens))
                      (%xy (%command-token-point (pop tokens))))))
         (when (and p1 p2)

@@ -77,6 +77,14 @@ result is EQ to any other ename for the same record. (ename-eq-identity)"
     ;; entry, as on the vendors (see TABLE-RECORD-AL-VIEW+EXTRAS).
     (and record (table-record-al-view+extras host record))))
 
+;; Neither product's TBLNEXT gives the blocks of the spaces (probe-insert-file.lsp), nor BricsCAD V26
+;; ByLayer and ByBlock (probe-everyday-commands.lsp). TBLSEARCH finds them.
+(defun %record-tblnext-skips-p (kind name)
+  (flet ((prefix-p (prefix) (eql (length prefix) (or (mismatch prefix name :test #'char-equal) (length prefix)))))
+    (case kind
+      (:ltype (or (string-equal name "ByLayer") (string-equal name "ByBlock")))
+      (:block-record (or (prefix-p "*Model_Space") (prefix-p "*Paper_Space"))))))
+
 (defmethod host-tblnext ((host cador) kind &key rewind)
   (let* ((k (resolve-table-kind kind 'tblnext))
          (iterators (cador-tblnext-iterators host))
@@ -87,8 +95,7 @@ result is EQ to any other ename for the same record. (ename-eq-identity)"
       ;; present) further calls return nil until rewound.
       (let ((records '()))
         (maphash (lambda (name record)
-                   (declare (ignore name))
-                   (push record records))
+                   (unless (%record-tblnext-skips-p k name) (push record records)))
                  table)
         (setf (gethash k iterators)
               (sort records (lambda (a b)

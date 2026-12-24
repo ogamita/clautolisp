@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.106 / alfe 2.6.106 /
-read-autolisp 2.6.106). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.107 / alfe 2.6.107 /
+read-autolisp 2.6.107). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -820,6 +820,14 @@ makes the layers of an option that names one the drawing lacks.
 the commands that draw, for ActiveX (without the thickness) and for ~entmake~, for each group that the data do
 not have: a program that wants an entity by layer whatever the settings gives ~(62 . 256)~, ~(6 . "ByLayer")~
 and so on, which are not listed by ~entget~. ~CETRANSPARENCY~ takes the words ~"ByLayer"~ and ~"ByBlock"~.
+
+2.6.107: new commands: ~3DFACE~, ~-ATTDEF~, ~-STYLE~, ~-RENAME~, ~-PURGE~, ~-COLOR~, ~SETVAR~, ~ELEV~,
+~LIMITS~, ~BASE~, ~SNAP~, ~GRID~, ~ORTHO~, ~-OSNAP~, ~-TEXT~, ~DTEXT~, ~REGEN~, ~REGENALL~, ~REDRAW~ and
+~REDRAWALL~; and the name of a system variable is a command that sets it: ~(command "_.LTSCALE" 2.0)~. ~TEXT~
+takes points for its height and rotation, RETURN for the last ones and for the line below the last text, asks
+no height for a style that has one, and sets ~TEXTSIZE~. ~SOLID~ goes on after four corners, and ~BREAK~ takes
+an entity name and two points. ActiveX gives another name to a block, a linetype or a dimension style, which
+did nothing. ~tblnext~ no longer gives ~*Model_Space~, ~*Paper_Space~, ~ByLayer~ and ~ByBlock~.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

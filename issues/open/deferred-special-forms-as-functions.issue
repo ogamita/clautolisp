@@ -13,6 +13,7 @@ Left:
 
 - run the probe on AutoCAD 2022, and on BricsCAD V25 / V27. The other special forms (=SETQ=, =IF=, =PROGN=,
   =QUOTE=, =COND=, =FOREACH= ...) are refused by APPLY and MAPCAR in every dialect, from BricsCAD's answer.
+- =(vl-catch-all-apply 'command list)= is an error on BricsCAD V26, "bad argument type"; clautolisp runs it.
 - three answers of BricsCAD V26 that clautolisp does not give: =(vl-catch-all-apply 'and '(1 nil))= is an
   error there, nil here; =(apply or '(nil 1))= and =((eval 'and) 1 nil)=, with the value and not the name,
   are errors there too. They need AutoCAD's answers first, to report a divergence.

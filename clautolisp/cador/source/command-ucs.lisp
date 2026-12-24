@@ -29,7 +29,7 @@
     (make-motion :base origin :linear (list x y (%cross-product x y)))))
 
 (defparameter *drawing-commands*
-  '("LINE" "CIRCLE" "TEXT" "DONUT" "SOLID" "ARC" "PLINE" "MTEXT" "-MTEXT" "INSERT" "-INSERT" "POINT"
+  '("LINE" "CIRCLE" "TEXT" "-TEXT" "DTEXT" "ATTDEF" "-ATTDEF" "3DFACE" "DONUT" "SOLID" "ARC" "PLINE" "MTEXT" "-MTEXT" "INSERT" "-INSERT" "POINT"
     "RAY" "XLINE" "ELLIPSE" "POLYGON" "RECTANG" "TRACE" "3DPOLY" "SPLINE" "MLINE" "SHAPE" "ADDSELECTED"
     "UCS")
   "The commands that read points in the UCS and make entities from them alone.")
