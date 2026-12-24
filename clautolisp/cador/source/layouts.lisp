@@ -238,7 +238,10 @@
                      for block = (or (layout-block layout) "")
                      maximize (or (parse-integer block :start (min 12 (length block)) :junk-allowed t) -1)))
          ;; Model and the first one have no number, and the numbers start at 0
-         (name (format nil "*Paper_Space~D" (max (- made 2) (1+ (or used -1)) 0))))
+         ;; the blocks that are no layout count too
+         (blocks (loop for name being the hash-keys of (cador-table host :block-record)
+                       count (not (clautolisp.drawing:layout-block-name-p name))))
+         (name (format nil "*Paper_Space~D" (max (+ made -2 blocks) (1+ (or used -1)) 0))))
     (cador-add-table-record host (make-symbol-table-record
                                   :kind :block-record :name name
                                   :data (list (cons 0 "BLOCK_RECORD") (cons 2 name) (cons 70 0))))
@@ -298,9 +301,11 @@
                                           (assoc (car pair) (rest (%layout-groups (layout-entity copy)))))
                           collect (if kept (cons (car kept) (cdr kept)) (copy-tree pair))))))
     (unless (%command-bricscad-p) (%put-layout-at host copy place))
-    (dolist (handle (%block-entity-handles host (layout-block source)))
-      (%clone-entity-with-run host (cador-find-entity-by-handle host handle)
-                              :signal nil :block (layout-block copy)))
+    (funcall '%clip-copies host
+             (loop for handle in (%block-entity-handles host (layout-block source))
+                   for entity = (cador-find-entity-by-handle host handle)
+                   collect (cons entity (%clone-entity-with-run host entity :signal nil :block (layout-block copy)))))
+    (unless (%command-bricscad-p) (funcall '%never-shown host (layout-block copy)))
     copy))
 
 (defun %rename-layout (host layout name)
@@ -457,7 +462,7 @@
 ;;; --- LAYOUT and -LAYOUT --------------------------------------------------------------------
 
 (defun %cmd-layout (host tokens)
-  "LAYOUT / -LAYOUT: New, Copy, Rename, Set and Delete. RETURN for a name is the current paper layout, or the
+  "LAYOUT / -LAYOUT: New, Copy, Rename, Set, Delete, Template and SAveas (layout-files.lisp). RETURN for a name is the current paper layout, or the
 last one; a name that is taken, unknown or not valid ends the command."
   (let ((option (pop tokens))
         (default (layout-name (%last-paper-layout host))))
@@ -498,6 +503,9 @@ last one; a name that is taken, unknown or not valid ends the command."
                                         "ignored")
              (when (%command-bricscad-p) (setf name nil)))
            (when name (%rename-layout host layout name))))
+        ((%command-option-p option "t" "template") (setf tokens (funcall '%layout-template host tokens)))
+        ((%command-option-p option "sa" "saveas")
+         (let ((layout (paper))) (when layout (setf tokens (funcall '%layout-saveas host layout tokens)))))
         ((%command-option-p option "d" "delete")
          (let ((layout (paper))) (when layout (%delete-layout host layout))))
         ((or (equal option "") (%command-option-p option "s" "set"))

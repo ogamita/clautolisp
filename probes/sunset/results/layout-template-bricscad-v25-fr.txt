@@ -1,0 +1,20 @@
+product "BricsCAD" "25.0 BricsCAD"
+start => ("Model" ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0")) NIL)
+list => 0 n1 "Model"
+SAveas => 0 n3 (NIL "Model" "Dessin1.dwg")
+SAveas unknown => 0 n2 "Model"
+SAveas Model => 0 n2 "Model"
+SAveas return => 0 n3 (NIL "Model")
+Template, name taken => 0 n3 ("Model" ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0")))
+what came => (("Présentation2" NIL))
+Template again => 0 n3 ("Présentation1" "Présentation2")
+Template unknown layout => 0 n3 ("Présentation1" "Présentation2")
+Template unknown file => 0 n2 ("Présentation1" "Présentation2")
+Template all => 0 n3 ("Model" ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0")))
+the names before => ("Présentation1" "Présentation2")
+Template, name free, from the model => 0 n3 ("Model" ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space") (2 "Présentation2" "*Paper_Space0")) NIL NIL)
+layer of the drawing => 1
+Template, two => 0 n3 ("Présentation1" "Présentation2")
+in the file => (ERROR "Automation Error E_FAIL; [IAcadApplication] function [GETINTERFACEOBJECT] unspecified error\n")
+END
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1))

@@ -18,9 +18,14 @@ Left:
   - ZOOM and -PAN are there since 2.6.112 (=probes/sunset/probe-zoom.lsp= and =-2=); the window has the shape 4:3
     and no size (SCREENSIZE is 0 0), VIEWSIZE is 0 until the first view, and LASTPOINT stays. In a locked viewport
     the products zoom the sheet; here nothing happens. The option Dynamic does nothing.
-  - The options Object, Polygonal, Restore, LAyer and Shadeplot of MVIEW do nothing; VisualStyle, ModelView and
-    SheetView of a viewport are not there, nor CHSPACE through a viewport that is turned (51) or has another
-    direction (16).
+  - The options of MVIEW and VPCLIP are there since 2.6.119 (=viewport-clip.lisp=; =probes/sunset/probe-mview-options.lsp=,
+    =-2= and =-3=). Restore takes the configurations of -VPORTS. Left of them: a new viewport on AutoCAD has the
+    shade plot (170) that was given last; the extents of a spline are a rough estimate on AutoCAD, and here exact;
+    68 is -1 there after a viewport was erased and brought back. That BricsCAD puts the view in the target when a
+    boundary is scaled was measured with SCALE; ENTMOD of the radius is taken to do the same. That AutoCAD
+    numbers the viewports of a copied or imported layout in their order when it is first shown was not measured.
+  - VisualStyle, ModelView and SheetView of a viewport are not there, nor CHSPACE through a viewport that is turned
+    (51) or has another direction (16).
   - What depends on the window: the width of AutoCAD's sheet (40), VIEWSIZE of BricsCAD's, SCREENSIZE. A viewport
     that is very small on the screen has 68 = -1 on AutoCAD, and is not in (vports).
   - AutoCAD gives a layout made with -LAYOUT New a page without margins, cador that of Layout1. A layout that
@@ -34,5 +39,6 @@ Left:
 - V27 stores a refused name of Layouts.Add as a block without layout, so that the next one has a higher number.
 - V27 gives Model third in the collection Layouts, where the drawing has it; cador gives it last, as V25 and V26.
 - V27 keeps the name in the object (group 1) when DICTRENAME gives the entry another key; cador takes the key.
-- The options Template, SAveas and ? of -LAYOUT do nothing.
+- Template and SAveas of -LAYOUT are there since 2.6.119 (=layout-files.lisp=; =probes/sunset/probe-layout-template.lsp=).
+  "SAveas Model" ends the command on AutoCAD; here, as on V27, it stays open. The option ? does nothing.
 - Deleting a layout does not free the settings of its pages elsewhere (ACAD_PLOTSETTINGS).

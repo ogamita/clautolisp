@@ -495,8 +495,8 @@ each element is command-line input text; ="" = is the RETURN token and ="\\"=
   per-locale data (=clautolisp/cadtui/data/locale/<locale>/=, command names,
   option keywords, aliases), shared with =getcname=.
 
-*As built* (clautolisp 2.6.118) [S: =cador/source/command-*.lisp=,
-=define-cador-command=; =viewports.lisp=, =layout-viewports.lisp=]: the engine runs 151 commands -- LOAD (a shape file) and SHAPE since 2.2.203,
+*As built* (clautolisp 2.6.119) [S: =cador/source/command-*.lisp=,
+=define-cador-command=; =viewports.lisp=, =layout-viewports.lisp=, =viewport-clip.lisp=, =layout-files.lisp=]: the engine runs 152 commands -- LOAD (a shape file) and SHAPE since 2.2.203,
 -ARRAY, -ATTDEF, -BLOCK, -BOUNDARY, -COLOR, -DIMSTYLE, -GROUP, -HATCH, -HATCHEDIT, -INSERT, -LAYER,
 -LAYOUT, -LINETYPE, -MTEXT, -OSNAP, -OVERKILL, -PAN, -PURGE, -RENAME, -STYLE, -TEXT, -VIEW, -VPORTS, 3DARRAY,
 3DFACE, 3DMESH, 3DPOLY, 3DROTATE, ADDSELECTED, ALIGN, ARC, AREA, ARRAY, ARRAYPATH, ARRAYPOLAR, ARRAYRECT,
@@ -508,7 +508,7 @@ HATCHEDIT, HATCHGENERATEBOUNDARY, HELIX, ID, INSERT, JOIN, LAYER, LAYOUT, LEADER
 LINETYPE, MATCHPROP, MEASURE, MENULOAD, MIRROR, MLINE, MOVE, MSPACE, MTEXT, MVIEW, NEW, OFFSET, OPEN, ORTHO, OSNAP,
 OVERKILL, PEDIT, PLINE, POINT, POLYGON, PSPACE, PURGE, QSAVE, RAY, RECTANG, REDRAW, REDRAWALL, REGEN,
 REGENALL, RENAME, REVERSE, ROTATE, ROTATE3D, SAVE, SAVEAS, SCALE, SETBYLAYER, SETVAR, SNAP, SOLID,
-SPLINE, SPLINEDIT, STRETCH, STYLE, TEXT, TEXTSCR, TRACE, TRIM, U, UCS, UNDO, UNGROUP, WIPEOUT,
+SPLINE, SPLINEDIT, STRETCH, STYLE, TEXT, TEXTSCR, TRACE, TRIM, U, UCS, UNDO, UNGROUP, VPCLIP, WIPEOUT,
 XLINE, XPLODE, ZOOM (and the name of any writable system variable) -- and accepts 22 as recognised no-ops (no effect
 headless) -- -PDFIMPORT, ARRAYCLASSIC, BROWSER, CDORDER, CLIPIT, DRAWORDER, GEOMAPIMAGE,
 GEOMAPIMAGEUPDATE, GRADIENT, HATCHTOBACK, IMAGEADJUST, IMAGECLIP, IMAGEEDIT,

@@ -1396,6 +1396,8 @@ goes to the next tab when the current layout is deleted, and makes a new Layout1
 only one is deleted. Its property TabOrder moves the other tabs, and Layouts.Add of a name
 that is taken is an error. BricsCAD V27 puts a new tab first and a copy last, goes to the
 last tab, keeps the only layout, stores TabOrder as given and gives the layout there is.
+A viewport with a boundary (MVIEW Object and Polygonal, VPCLIP) takes only closed curves on
+AutoCAD, open ones too on BricsCAD, whose commands work on the boundary with the viewport.
 The BricsCAD dialects do as V27, the others as AutoCAD."
  :rationale
  "What is drawn next is in another layout, or a loop over the layouts sees another order."

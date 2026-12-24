@@ -1,0 +1,20 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+start => ("AA" ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space2") (2 "Présentation2" "*Paper_Space0") (3 "AA" "*Paper_Space")) (((0 . "VIEWPORT") (67 . 1) (410 . "AA") (8 . "0") (10 148.5 105.0 0.0) (40 . 520.326) (41 . 222.18) (68 . 1) (69 . 1)) ((0 . "VIEWPORT") (67 . 1) (410 . "AA") (8 . "0") (10 148.5 104.944 0.0) (40 . 237.6) (41 . 167.911) (68 . 2) (69 . 2)) ((0 . "CIRCLE") (67 . 1) (410 . "AA") (8 . "LT-USED") (10 50.0 50.0 0.0) (40 . 10.0)) ((0 . "INSERT") (67 . 1) (410 . "AA") (8 . "0") (2 . "LT-BLOCK") (10 5.0 5.0 0.0) (41 . 1.0))))
+list => 0 "AA"
+SAveas => 0 ("written" "AA" "empty.dwg")
+SAveas unknown => 0 "AA"
+SAveas Model => 0 "AA"
+SAveas return => 0 ("written" "AA")
+Template, name taken => 0 ("AA" ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space2") (2 "Présentation2" "*Paper_Space0") (3 "AA" "*Paper_Space") (4 "Présentation3-AA" "*Paper_Space3")))
+what came => (("Présentation2" nil) ("Présentation3-AA" (((0 . "VIEWPORT") (67 . 1) (410 . "Présentation3-AA") (8 . "0") (10 148.5 105.0 0.0) (40 . 520.326) (41 . 222.18) (68 . 0) (69 . 0)) ((0 . "VIEWPORT") (67 . 1) (410 . "Présentation3-AA") (8 . "0") (10 148.5 104.944 0.0) (40 . 237.6) (41 . 167.911) (68 . 0) (69 . 0)) ((0 . "CIRCLE") (67 . 1) (410 . "Présentation3-AA") (8 . "LT-USED") (10 50.0 50.0 0.0) (40 . 10.0)) ((0 . "INSERT") (67 . 1) (410 . "Présentation3-AA") (8 . "0") (2 . "LT-BLOCK") (10 5.0 5.0 0.0) (41 . 1.0)))))
+Template again => 0 ("AA" "Présentation1" "Présentation2" "Présentation3-AA" "Présentation4-AA")
+Template unknown layout => 1 ("AA" "Présentation1" "Présentation2" "Présentation3-AA" "Présentation4-AA")
+Template unknown file => 0 ("AA" "Présentation1" "Présentation2" "Présentation3-AA" "Présentation4-AA")
+Template all => 0 ("AA" ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space2") (2 "Présentation2" "*Paper_Space0") (3 "AA" "*Paper_Space") (4 "Présentation3-AA" "*Paper_Space3") (5 "Présentation4-AA" "*Paper_Space4") (6 "Présentation5-AA" "*Paper_Space5")))
+the names before => ("Présentation1" "Présentation2" "Présentation3-AA" "Présentation4-AA" "Présentation5-AA")
+Template, name free, from the model => 0 ("Model" ((0 "Model" "*Model_Space") (1 "Présentation1" "*Paper_Space2") (2 "Présentation2" "*Paper_Space0") (3 "Présentation3-AA" "*Paper_Space") (4 "Présentation4-AA" "*Paper_Space4") (5 "Présentation5-AA" "*Paper_Space5") (6 "AA" "*Paper_Space6")) (((0 . "VIEWPORT") (67 . 1) (410 . "AA") (8 . "0") (10 148.5 105.0 0.0) (40 . 520.326) (41 . 222.18) (68 . 0) (69 . 0)) ((0 . "VIEWPORT") (67 . 1) (410 . "AA") (8 . "0") (10 148.5 104.944 0.0) (40 . 237.6) (41 . 167.911) (68 . 0) (69 . 0)) ((0 . "CIRCLE") (67 . 1) (410 . "AA") (8 . "LT-USED") (10 50.0 50.0 0.0) (40 . 10.0)) ((0 . "INSERT") (67 . 1) (410 . "AA") (8 . "0") (2 . "LT-BLOCK") (10 5.0 5.0 0.0) (41 . 1.0))) ((0 . "LAYOUT") (5 . "2FD") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbPlotSettings") (1 . "") (2 . "PDF24") (4 . "A4") (40 . 0.0) (41 . 0.0) (42 . 0.111343) (43 . 0.0) (44 . 210.0) (45 . 297.0) (46 . 0.0) (47 . 0.0) (48 . 0.0) (49 . 0.0) (140 . 0.0) (141 . 0.0) (142 . 1.0) (143 . 1.0) (70 . 688) (72 . 1) (73 . 1) (74 . 5) (7 . "") (75 . 16) (147 . 1.0) (76 . 0) (77 . 2) (78 . 300) (148 . 0.0) (149 . 0.0) (100 . "AcDbLayout") (1 . "AA") (70 . 1) (71 . 6) (10 0.0 0.0 0.0) (11 297.0 210.0 0.0) (12 0.0 0.0 0.0) (14 5.0 5.0 0.0) (15 267.3 188.9 0.0) (146 . 0.0) (13 0.0 0.0 0.0) (16 1.0 0.0 0.0) (17 0.0 1.0 0.0) (76 . 0)))
+layer of the drawing => 1
+Template, two => 0 ("AA" "Présentation1" "Présentation2" "Présentation3-AA" "Présentation4-AA" "Présentation5-AA" "Présentation6-AA")
+in the file => (0 ("AA" 4) ("Model" 0) "0" "LT-USED" "*Model_Space" "*Paper_Space" "LT-BLOCK")
+END
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

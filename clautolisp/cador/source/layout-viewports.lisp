@@ -133,10 +133,15 @@ Without a page, that which the products give it: A4 or Letter, lying."
             (values low high)
             (values (limit "LIMMIN") (limit "LIMMAX")))))))
 
+(defun %pixels (host length)
+  "How many pixels of AutoCAD's window LENGTH on the sheet has."
+  (* (%num length) (/ *window-pixels* *sheet-margin* (second (%page host (%last-paper-layout host))))))
+
+(defun %too-small-to-show-p (host length) (< (%pixels host length) 10))
+
 (defun %viewport-margin (host width)
   "What AutoCAD leaves around the extents in a viewport of that WIDTH: 6 pixels of its window."
-  (let ((pixels (max 16 (* (%num width) (/ *window-pixels* *sheet-margin*
-                                           (second (%page host (%last-paper-layout host))))))))
+  (let ((pixels (max 16 (%pixels host width))))
     (/ pixels (- pixels 6))))
 
 (defun %fitted-view (host width height)
@@ -144,9 +149,9 @@ Without a page, that which the products give it: A4 or Letter, lying."
 on BricsCAD, with 6 pixels of its window on AutoCAD."
   (multiple-value-bind (low high) (%model-box host)
     (let* ((w (- (first high) (first low))) (h (- (second high) (second low)))
-           (margin (if (%bricscad-p) 1.02d0 (%viewport-margin host width))))
+           (margin (if (%bricscad-p) (constantly 1.02d0) (lambda (size) (%viewport-margin host size)))))
       (values (list (/ (+ (first low) (first high)) 2) (/ (+ (second low) (second high)) 2) 0.0d0)
-              (* margin (max h (* w (/ height width))))))))
+              (max (* h (funcall margin height)) (* w (funcall margin width) (/ height width)))))))
 
 (defun %viewport-data (layer centre width height number place view-centre view-height kind)
   "The groups of a viewport. KIND is :SHEET for that of a sheet, :MADE for one that ActiveX made, :VIEW for another."
@@ -164,9 +169,19 @@ on BricsCAD, with 6 pixels of its window on AutoCAD."
            (cons 142 0.0d0) (cons 63 (if (and bricscad (not (eq kind :view))) 256 250)))
      (unless bricscad (list (cons 421 3355443))))))
 
+(defun %number-viewports (host)
+  "Number the viewports of the current paper layout, when none has a number: the first is that of the sheet."
+  (let ((viewports (%sheet-viewports host)))
+    (when (and viewports (every (lambda (entity) (zerop (%viewport-number entity))) viewports))
+      (loop for entity in viewports for number from 1
+            do (%entity-set-group entity 69 number))
+      (%place-viewports (remove-if (lambda (entity) (logtest #x20000 (or (%entity-group-value entity 90) 0)))
+                                   viewports)))))
+
 (defun %show-layout (host)
   "The paper layout that gets current for the first time gets two viewports: that of the sheet, and one that shows
 the model on 80 % of what can be printed."
+  (%number-viewports host)
   (let ((layout (%layout-of-block host "*Paper_Space")))
     (when (and layout (null (%sheet-viewports host)))
       (destructuring-bind (width height left bottom right top) (%page host layout)
@@ -191,28 +206,33 @@ the model on 80 % of what can be printed."
                                            (entity-handle-data entity))
                                 (list (cons 331 (entity-handle-id sheet))))))))))))))
 
-(defun %next-viewport-number (host)
-  (1+ (reduce #'max (%sheet-viewports host) :key #'%viewport-number :initial-value 1)))
+(defun %next-viewport-number (host entity)
+  "The number of the viewport ENTITY, which has none: those of the erased ones are not used again."
+  (let ((others (remove-if-not (lambda (other)
+                                 (and (not (eq other entity)) (equalp "*Paper_Space" (entity-handle-block other))))
+                               (%all-viewports host))))
+    (1+ (reduce #'max others :key #'%viewport-number :initial-value (max 1 (length others))))))
 
 (defun %place-new-viewport (host entity)
   "Give the new viewport ENTITY, which is on, its number and its place: the next to the current one on AutoCAD, the
 last one on BricsCAD."
   (let ((others (remove entity (%shown-viewports host))))
     (%entity-set-group entity 69 (let ((number (%viewport-number entity)))
-                                   (if (plusp number) number (%next-viewport-number host))))
+                                   (if (plusp number) number (%next-viewport-number host entity))))
     (%place-viewports (if (%bricscad-p)
                           (append others (list entity))
                           (append (list (or (first others) entity)) (and others (list entity)) (rest others))))
     entity))
 
 (defun %number-copied-viewport (host entity)
-  "Give ENTITY, a copy in the same layout, a number of its own."
+  "Give ENTITY, a copy in the same layout, a number of its own. It has no boundary."
+  (funcall '%clip-copies host (list (cons entity entity)))
   (let ((on (plusp (%viewport-place entity))))
     (%entity-set-group entity 68 0)
     (%entity-set-group entity 69 0)
     (if on
         (%place-new-viewport host entity)
-        (%entity-set-group entity 69 (if (%bricscad-p) -1 (%next-viewport-number host))))))
+        (%entity-set-group entity 69 (if (%bricscad-p) -1 (%next-viewport-number host entity))))))
 
 (defun %turn-viewport (host entity on)
   "Show what is in the viewport ENTITY, or not. One that is off has no number on BricsCAD."
@@ -249,9 +269,12 @@ last one on BricsCAD."
   (destructuring-bind (width height left bottom right top) (%page host (%last-paper-layout host))
     (values (list 0.0d0 0.0d0 0.0d0) (list (- width left right) (- height bottom top) 0.0d0))))
 
+(defvar *last-restored-viewports* nil "The name MVIEW Restore had last, which RETURN gives again.")
+
 (defun %cmd-mview (host tokens)
-  "MVIEW: two corners, or Fit; 2, 3 or 4, how they lie, and two corners or Fit; ON, OFF and Lock of the viewports
-that are selected."
+  "MVIEW: two corners, or Fit; 2, 3 or 4, how they lie, and two corners or Fit; ON, OFF, Lock and Shadeplot of the
+viewports that are selected; Object and Polygonal (viewport-clip.lisp); on AutoCAD, Restore of tiled viewports
+that have a name."
   (when (eql 1 (cador-tilemode host))
     (%note-refused-input "MVIEW in the model")
     (return-from %cmd-mview '()))
@@ -274,11 +297,11 @@ that are selected."
                  (destructuring-bind (x0 y0 x1 y1) piece
                    (let* ((left (min ax bx)) (bottom (min ay by)) (width (abs (- bx ax))) (height (abs (- by ay)))
                           (w (* width (- x1 x0))) (h (* height (- y1 y0)))
-                          (last (and (not fitted) (not (%bricscad-p))
+                          (last (and (not fitted) (not (%bricscad-p)) (%too-small-to-show-p host (min w h))
                                      (find-if-not #'%sheet-p (%shown-viewports host)))))
                      (when (and (plusp w) (plusp h))
                        (multiple-value-bind (centre view)
-                           ;; two corners alone: AutoCAD shows what the last viewport that was current shows
+                           ;; two corners alone: one that is too small to be shown has the view of the last one
                            (if last
                                (values (%entity-group-value last 12) (%entity-group-value last 45))
                                (%fitted-view host w h))
@@ -294,7 +317,34 @@ that are selected."
                  (when corners
                    (dolist (piece (cddr (find-if (lambda (row) (and (eq :bricscad (first row)) (eq pieces (second row))))
                                                  *viewport-pieces*)))
-                     (add corners piece t))))))
+                     (add corners piece t)))))
+             (restore ()
+               ;; the pieces of the viewports that -VPORTS saved
+               (loop
+                 (let* ((name (pop tokens))
+                        (name (if (equal name "") *last-restored-viewports* (and (%text-token name) name)))
+                        (saved (and name (gethash name (%cador-viewport-configurations host)))))
+                   (cond ((or saved (null name) (string-equal name "*Active"))
+                          (when saved (setf *last-restored-viewports* name))
+                          (let ((corners (and tokens (corners (pop tokens)))))
+                            (when (and corners saved) (dolist (piece saved) (add corners (rest piece) t))))
+                          (return))
+                         (t (%note-refused-input "~A, no viewports of that name" name))))))
+             (shade ()
+               (loop until (or (null tokens) (%note-input-end (first tokens)))
+                     do (let* ((word (pop tokens))
+                               (kind (cond ((or (equal word "") (%command-option-p word "a" "as")) 0)
+                                           ((%command-option-p word "w" "wireframe") 1)
+                                           ((%command-option-p word "h" "hidden") 2))))
+                          (cond (kind (dolist (entity (selected)) (put-shade entity kind)) (return))
+                                (t (%note-refused-input "~A, for Shadeplot of MVIEW" word))))))
+             (only-autocad (name)
+               (%report-layout-divergence "COMMAND" (format nil "the option ~A of MVIEW" name) "there" "refused")
+               (not (%command-bricscad-p)))
+             (put-shade (entity kind)
+               (let ((flags (or (%entity-group-value entity 90) 0)))
+                 (%entity-set-group entity 170 kind)
+                 (%entity-set-group entity 90 (if (= kind 2) (logior flags #x800) (logandc2 flags #x800))))))
       (cond ((or (null option) (%note-input-end option)) nil)
             ((%command-option-p option "on") (dolist (entity (selected)) (%turn-viewport host entity t)))
             ((%command-option-p option "off") (dolist (entity (selected)) (%turn-viewport host entity nil)))
@@ -306,8 +356,25 @@ that are selected."
             ((%command-option-p option "2") (several 2))
             ((%command-option-p option "3") (several 3))
             ((%command-option-p option "4") (several 4))
+            ((%command-option-p option "o" "object") (setf tokens (funcall '%mview-object host tokens)))
+            ((%command-option-p option "p" "polygonal") (setf tokens (funcall '%mview-polygonal host tokens)))
+            ((and (%command-option-p option "r" "restore") (only-autocad "Restore")) (restore))
+            ((and (%command-option-p option "la" "layer") (only-autocad "LAyer"))
+             ;; no layer has properties of its own in a viewport here: nothing to take away
+             (when (or (equal (first tokens) "") (%command-option-p (first tokens) "y" "yes" "n" "no")) (pop tokens))
+             (selected))
+            ((and (%command-option-p option "s" "shadeplot") (only-autocad "Shadeplot")) (shade))
+            ((and (%command-option-p option "h" "hideplot") (only-autocad "Hideplot"))
+             (let ((on (%command-option-p (pop tokens) "on"))) (dolist (entity (selected)) (put-shade entity (if on 2 1)))))
             (t (let ((corners (corners option)))
-                 (when corners (add corners '(0 0 1 1) (not (%command-token-point option)))))))
+                 (cond (corners (add corners '(0 0 1 1) (not (%command-token-point option))))
+                       ((%command-token-point option) nil)
+                       ;; a word that is no option: the products ask again
+                       (t (%note-refused-input "~A, for MVIEW" option)
+                          (when tokens
+                            (setf tokens (if (and (%command-bricscad-p) (equal "" (first tokens)))
+                                             (rest tokens)
+                                             (%cmd-mview host tokens)))))))))
       tokens)))
 
 (defun %through-viewport (entity to-model)

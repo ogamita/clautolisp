@@ -1,0 +1,20 @@
+product "BricsCAD" "27.0 BricsCAD"
+start => ("AA" ((0 "Model" "*Model_Space") (1 "AA" "*Paper_Space") (2 "Layout1" "*Paper_Space2") (3 "Layout2" "*Paper_Space0")) (((0 . "VIEWPORT") (67 . 1) (410 . "AA") (8 . "0") (10 128.5 97.5 0.0) (40 . 314.226) (41 . 222.18) (68 . 1) (69 . 1)) ((0 . "VIEWPORT") (67 . 1) (410 . "AA") (8 . "0") (10 128.5 97.5 0.0) (40 . 205.6) (41 . 156.0) (68 . 2) (69 . 2)) ((0 . "CIRCLE") (67 . 1) (410 . "AA") (8 . "LT-USED") (10 50.0 50.0 0.0) (40 . 10.0)) ((0 . "INSERT") (67 . 1) (410 . "AA") (8 . "0") (2 . "LT-BLOCK") (10 5.0 5.0 0.0) (41 . 1.0))))
+list => 0 "AA"
+SAveas => 0 ("written" "AA" "Drawing1.dwg")
+SAveas unknown => 0 "AA"
+SAveas Model => 1 "AA"
+SAveas return => 0 ("written" "AA")
+Template, name taken => 0 ("AA" ((0 "Model" "*Model_Space") (1 "AA" "*Paper_Space") (2 "Layout1" "*Paper_Space2") (3 "Layout2" "*Paper_Space0") (4 "Layout4-AA" "*Paper_Space3")))
+what came => (("Layout2" NIL) ("Layout4-AA" (((0 . "VIEWPORT") (67 . 1) (410 . "Layout4-AA") (8 . "0") (10 128.5 97.5 0.0) (40 . 314.226) (41 . 222.18) (68 . 1) (69 . 1)) ((0 . "VIEWPORT") (67 . 1) (410 . "Layout4-AA") (8 . "0") (10 128.5 97.5 0.0) (40 . 205.6) (41 . 156.0) (68 . 2) (69 . 2)) ((0 . "CIRCLE") (67 . 1) (410 . "Layout4-AA") (8 . "LT-USED") (10 50.0 50.0 0.0) (40 . 10.0)) ((0 . "INSERT") (67 . 1) (410 . "Layout4-AA") (8 . "0") (2 . "LT-BLOCK") (10 5.0 5.0 0.0) (41 . 1.0)))))
+Template again => 0 ("Layout1" "Layout2" "AA" "Layout4-AA" "Layout5-AA")
+Template unknown layout => 0 ("Layout1" "Layout2" "AA" "Layout4-AA" "Layout5-AA")
+Template unknown file => 0 ("Layout1" "Layout2" "AA" "Layout4-AA" "Layout5-AA")
+Template all => 0 ("AA" ((0 "Model" "*Model_Space") (1 "AA" "*Paper_Space") (2 "Layout1" "*Paper_Space2") (3 "Layout2" "*Paper_Space0") (4 "Layout4-AA" "*Paper_Space3") (5 "Layout5-AA" "*Paper_Space4")))
+the names before => ("Layout1" "Layout2" "Layout4-AA" "Layout5-AA")
+Template, name free, from the model => 0 ("Model" ((0 "Model" "*Model_Space") (1 "Layout1" "*Paper_Space2") (2 "Layout2" "*Paper_Space0") (3 "Layout4-AA" "*Paper_Space3") (4 "Layout5-AA" "*Paper_Space") (5 "AA" "*Paper_Space5")) (((0 . "VIEWPORT") (67 . 1) (410 . "AA") (8 . "0") (10 128.5 97.5 0.0) (40 . 314.226) (41 . 222.18) (68 . 1) (69 . 1)) ((0 . "VIEWPORT") (67 . 1) (410 . "AA") (8 . "0") (10 128.5 97.5 0.0) (40 . 205.6) (41 . 156.0) (68 . 2) (69 . 2)) ((0 . "CIRCLE") (67 . 1) (410 . "AA") (8 . "LT-USED") (10 50.0 50.0 0.0) (40 . 10.0)) ((0 . "INSERT") (67 . 1) (410 . "AA") (8 . "0") (2 . "LT-BLOCK") (10 5.0 5.0 0.0) (41 . 1.0))) ((0 . "LAYOUT") (5 . "C2") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbPlotSettings") (1 . "") (2 . "none_device") (4 . "ISO_A4_(210.00_x_297.00_MM)") (6 . "") (40 . 7.5) (41 . 20.0) (42 . 7.5) (43 . 20.0) (44 . 210.0) (45 . 297.0) (46 . 0.0) (47 . 0.0) (48 . 0.0) (49 . 0.0) (140 . 0.0) (141 . 0.0) (142 . 1.0) (143 . 1.0) (70 . 688) (72 . 1) (73 . 1) (74 . 5) (7 . "") (75 . 16) (76 . 0) (77 . 2) (78 . 300) (147 . 1.0) (148 . 0.0) (149 . 0.0) (100 . "AcDbLayout") (1 . "AA") (70 . 1) (71 . 5) (10 -20.0 -7.5 0.0) (11 277.0 202.5 0.0) (12 0.0 0.0 0.0) (14 5.0 5.0 0.0) (15 231.3 175.5 0.0) (146 . 0.0) (13 0.0 0.0 0.0) (16 1.0 0.0 0.0) (17 0.0 1.0 0.0) (76 . 0)))
+layer of the drawing => 1
+Template, two => 0 ("Layout1" "Layout2" "Layout4-AA" "Layout5-AA" "AA" "Layout6-AA")
+in the file => (ERROR "Automation Error E_FAIL; [IAcadApplication] function [GETINTERFACEOBJECT] unspecified error\n")
+END
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1))
