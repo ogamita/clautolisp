@@ -61,11 +61,14 @@ stream containing LINES (one per get* read)."
   (let ((mock (cador-with-input '("12.5"))))
     (is (= 12.5d0 (clautolisp.autolisp-host:host-getdist mock nil)))))
 
-(test host-getangle-parses-radian-real
-  ;; 0.5 round-trips losslessly through CL's reader; 1.5708 would
-  ;; lose precision in the single-float -> double-float coerce.
-  (let ((mock (cador-with-input '("0.5"))))
-    (is (= 0.5d0 (clautolisp.autolisp-host:host-getangle mock nil)))))
+(test host-getangle-without-unit-is-in-the-current-units
+  ;; probes/sunset/probe-typed-input.lsp: degrees, unless AUNITS is 2 (grads) or 3 (radians)
+  (let ((mock (cador-with-input '("45" "50" "0.5"))))
+    (flet ((next () (clautolisp.autolisp-host:host-getangle mock nil))
+           (units (n) (clautolisp.autolisp-host:host-set-derived-sysvar mock "AUNITS" n)))
+      (is (< (abs (- (/ pi 4) (next))) 1d-9))
+      (units 2) (is (< (abs (- (/ pi 4) (next))) 1d-9))
+      (units 3) (is (= 0.5d0 (next))))))
 
 (defun %angle= (mock expected)
   "Read an angle from MOCK's host-getangle and compare it to EXPECTED
@@ -95,16 +98,13 @@ degrees is not bit-exact)."
 
 (test host-getangle-radians-pi-expressions
   (is (%angle= (cador-with-input '("pi rd")) pi))
-  (is (%angle= (cador-with-input '("2pi rd")) (* 2 pi)))
-  (is (%angle= (cador-with-input '("2 pi rd")) (* 2 pi)))
+  (is (%angle= (cador-with-input '("2pi rd")) 0))
+  (is (%angle= (cador-with-input '("2 pi rd")) 0))
   (is (%angle= (cador-with-input '("4/3 pi rd")) (* 4/3 pi)))
-  (is (%angle= (cador-with-input '("-3/2 pi rd")) (* -3/2 pi)))
+  ;; an angle is given from 0 to 2 pi
+  (is (%angle= (cador-with-input '("-3/2 pi rd")) (* 1/2 pi)))
   ;; pi with no explicit rd is still radians.
   (is (%angle= (cador-with-input '("pi")) pi)))
-
-(test host-getangle-bare-number-is-radians
-  ;; Back-compat: an un-united number is taken as radians.
-  (is (%angle= (cador-with-input '("0.5")) 0.5d0)))
 
 (test host-getangle-rejects-garbage
   (is (null (clautolisp.autolisp-host:host-getangle
@@ -129,22 +129,26 @@ degrees is not bit-exact)."
     (clautolisp.autolisp-host:host-initget mock 0 '("Yes" "No"))
     (is (null (clautolisp.autolisp-host:host-getkword mock nil)))))
 
-(test host-getkword-without-initget-returns-line
-  (let ((mock (cador-with-input '("anything"))))
-    (let ((kw (clautolisp.autolisp-host:host-getkword mock nil)))
-      (is (string= "anything"
-                   (clautolisp.autolisp-runtime:autolisp-string-value kw))))))
+(test host-getkword-without-initget-takes-return-only
+  (let ((mock (cador-with-input '("anything" "" "left"))))
+    (is (null (clautolisp.autolisp-host:host-getkword mock nil)))
+    (is (string= "left" (read-line (clautolisp.cador::cador-prompt-stream mock) nil)))))
+
+(test a-refused-answer-is-asked-again
+  (let ((mock (cador-with-input '("abc" "1.5" "0" "12"))))
+    (clautolisp.autolisp-host:host-initget mock 2 '())
+    (is (= 12 (clautolisp.autolisp-host:host-getint mock nil)))
+    (is (search "Requires" (get-output-stream-string (cador-prompt-output mock)))))
+  ;; the Lisp reader has no part in it
+  (is (null (clautolisp.autolisp-host:host-getreal (cador-with-input '("#.(+ 1 2)")) nil))))
 
 (test initget-state-is-one-shot
-  (let ((mock (cador-with-input '("first" "second"))))
-    (clautolisp.autolisp-host:host-initget mock 0 '("OK" "Cancel"))
-    ;; First call sees the initget keywords (and rejects "first").
-    (is (null (clautolisp.autolisp-host:host-getkword mock nil)))
-    ;; Second call: initget state already consumed; falls through to
-    ;; "return whatever line".
-    (let ((kw (clautolisp.autolisp-host:host-getkword mock nil)))
-      (is (string= "second"
-                   (clautolisp.autolisp-runtime:autolisp-string-value kw))))))
+  (let ((mock (cador-with-input '("first" "ok" "ok" ""))))
+    (clautolisp.autolisp-host:host-initget mock 1 '("OK" "Cancel"))
+    (is (string= "OK" (clautolisp.autolisp-runtime:autolisp-string-value
+                       (clautolisp.autolisp-host:host-getkword mock nil))))
+    ;; without its keywords "ok" is refused, and RETURN taken
+    (is (null (clautolisp.autolisp-host:host-getkword mock nil)))))
 
 (test prompt-text-precedes-input-prompt
   (let ((mock (cador-with-input '("ok"))))

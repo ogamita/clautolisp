@@ -156,7 +156,7 @@ device pixels.
 - No DWG open/save from the canvas UI (load via existing CLI / AutoLISP).
 - No Qt app shell (ribbon, properties/layer palettes, layout tabs) — a single
   canvas window + command line only.
-- =nentsel= (nested selection) — not implemented in cador yet; out of scope.
+- =nentsel= (nested selection) — cador has it for a typed point since 2.6.128; picking with the mouse is out of scope.
 
 * Buildable slices (each independently testable)
 

@@ -8288,7 +8288,6 @@ the low half."
   ;; (ACET-STR-FORMAT is real since 2.6.19 -- measured in GUI AutoCAD)
   (dolist (probe '(("ACET-LIST-SPLIT" "x" 42)
                    ("DOS_STRTRIM" "  hi  ")
-                   ("NENTSEL" "1.0,2.0" "_END")
                    ("GRARC")))
     (let* ((name (first probe))
            (args (rest probe))

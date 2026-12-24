@@ -423,7 +423,7 @@ The device has two channels, an *output sink* (prompts, =princ= echo) and an
 *input source* (the get-family and a bare =read-line=). On =cador= these are
 the =prompt-output= and =prompt-stream= slots; the input source may be a
 non-tty scripted source and *EOF returns =nil=* (AutoLISP's cancellation
-convention). [S: =cador/source/prompt-api.lisp:42–59, 201–209=] D2 §I.10
+convention). [S: =cador/source/prompt-api.lisp=] D2 §I.10
 specifies the headless console fully, including the scripted, non-interactive
 mode CI depends on.
 
@@ -442,12 +442,17 @@ mode CI depends on.
 | =host-getangle= | =getangle=   | host prompt &key base controls | an angle in radians, or =nil=           | as =getpoint=                                  |
 | =host-getorient= | =getorient= | host prompt &key base controls | an oriented angle in radians, or =nil=  | as =getpoint=                                  |
 | =host-getkword= | =getkword=   | host prompt &key controls     | a keyword string, or =nil=              | —                                              |
+| =host-entsel=   | =entsel=     | host prompt                   | =(ename point)=, a keyword, or =nil=    | —                                              |
+| =host-nentsel=  | =nentsel=    | host prompt                   | =(ename point [matrix inserts])=, a keyword, or =nil= | —                                |
+| =host-nentselp= | =nentselp=   | host prompt point             | as =nentsel=, with a matrix of 4 by 4   | —                                              |
 
-[S: protocol.lisp:123–134; cador/source/prompt-api.lisp] =initget= arms the
-next get-call and is consumed one-shot. [S: prompt-api.lisp:33–40] On =nihil=,
-every one signals not-supported. On =cador=, each reads one logical line from
-the input source and parses it to the target type; a genuinely *interactive
-pointing gesture* (rubber-band, drag) is =unavailable-in-headless=.
+[S: autolisp-host/source/protocol.lisp; cador/source/prompt-api.lisp and
+typed-input.lisp] =initget= arms the next get-call and is consumed one-shot.
+On =nihil=, every one signals not-supported. On =cador=, each reads one
+logical line from the input source and parses it as the products do; an answer
+the prompt does not take is asked again, and the end of the input returns
+=nil=. A pick is the point typed for it. A genuinely *interactive pointing
+gesture* (rubber-band, drag) is =unavailable-in-headless=.
 
 ** 6.3 Transient graphics
 
@@ -819,9 +824,8 @@ Notes on the matrix:
 6. =cadtui='s =activate= meta-command switches the console's runtime
    namespace (=console-runtime.lisp:160-171=); the host document it selects is
    =cador='s.
-7. =entsel= / =nentsel= / =nentselp= are =nil= stubs in the builtins today
-   (=autolisp-builtins-core=); =head= is the *contract* for =cador= (a picked
-   entity needs a pointer), not what the stub does.
+7. =entsel= / =nentsel= / =nentselp= on =cador= take the point of the pick
+   from the typed input (2.6.128); a pointer needs a graphical host.
 8. =cadtui='s cad-view selection is not yet the pickfirst set (=prop=, cadtui
    spec "Selection").
 9. =grread= on =cador= returns keyboard events =(2 code)= and has no pointer:

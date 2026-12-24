@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.127 / alfe 2.6.127 /
-read-autolisp 2.6.127). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.128 / alfe 2.6.128 /
+read-autolisp 2.6.128). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -985,6 +985,16 @@ that of the product. Measured on AutoCAD 2022, BricsCAD V25 and V27.
 MLINEs; the curves of a block, the lines of an MLINE, and under BricsCAD the sides of a SOLID are edges. Fence and
 Crossing find splines too. BREAK of what cannot be broken asks for another object. Measured on AutoCAD 2022,
 BricsCAD V25 and V27.
+
+*2.6.128*: the prompts of GETINT, GETREAL, GETDIST, GETPOINT, GETCORNER, GETANGLE, GETORIENT, GETKWORD and ENTSEL read
+what is typed as the CADs do: relative, polar and world points in the current UCS, feet and inches, surveyor's angles,
+abbreviated keywords, all the bits of INITGET. *Changes*: an answer that does not fit is asked again (it returned
+nil), GETINT refuses what is beyond 16 bits, and a bare number typed to GETANGLE or GETORIENT, also from
+=--mock-input=, is in the units of AUNITS, degrees by default, no longer in radians (=0.5r= is in radians). NENTSEL
+and NENTSELP pick in blocks. A pick on an insert or a dimension must hit what it shows, not its box; curves and
+entities in a tilted plane are picked by their true outline. UCS has Apply; UCSFOLLOW and UCSBASE work. Where the
+products differ, the dialect decides, with the warning =[typed-input]=. Measured on AutoCAD 2022, BricsCAD V25 and
+V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

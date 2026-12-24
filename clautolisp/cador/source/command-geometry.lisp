@@ -77,7 +77,21 @@ ON the object -- what a driven command supplies -- is within this.")
     (list (if (eq :ray (entity-handle-kind entity)) from (%v- from way)) (%v+ from way))))
 
 (defun %entity-outline (host entity)
-  "ENTITY's outline as a list of 2D segments ((x y) (x y))."
+  "ENTITY's outline as a list of 2D segments ((x y) (x y)), seen from above."
+  (let* ((segments (%entity-plane-outline host entity))
+         (normal (and segments (member (entity-handle-kind entity) '(:circle :arc :lwpolyline))
+                      (%group (entity-handle-data entity) 210 nil))))
+    (if (or (null normal) (and (zerop (first normal)) (zerop (second normal)) (plusp (third normal))))
+        segments
+        (let ((axes (%plane-axes (%vunit (%3d normal))))
+              (height (%num (if (eq :lwpolyline (entity-handle-kind entity))
+                                (%group (entity-handle-data entity) 38 0)
+                                (or (third (%group (entity-handle-data entity) 10 nil)) 0)))))
+          (flet ((world (point) (%xy (%plane->world axes (list (first point) (second point) height)))))
+            (loop for (a b) in segments collect (list (world a) (world b))))))))
+
+(defun %entity-plane-outline (host entity)
+  "The outline of ENTITY in the coordinates of its groups."
   (let ((data (entity-handle-data entity)))
     (flet ((g (code &optional default)
              (let ((cell (assoc code data :test #'group-code-equal-p)))
@@ -101,14 +115,18 @@ ON the object -- what a driven command supplies -- is within this.")
                      ((and pairs (group-code-equal-p (car pair) 42))
                       (setf (cdr (first pairs)) (%num (cdr pair)))))))
            (%chain->segments (%polyline-outline-points (nreverse pairs) closed))))
-        (t
-         ;; Anything else: the bounding box's rectangle.
-         (let ((box (%entity-bounding-box host entity)))
-           (when box
-             (destructuring-bind ((x0 y0 &rest r0) (x1 y1 &rest r1)) box
-               (declare (ignore r0 r1))
-               (%chain->segments (list (list x0 y0) (list x1 y0) (list x1 y1)
-                                       (list x0 y1) (list x0 y0)))))))))))
+        ((:ellipse :spline :helix :polyline)
+         (or (%chain->segments (mapcar #'%xy (%curve-points host entity)))
+             (%box-outline host entity)))
+        (t (%box-outline host entity))))))
+
+(defun %box-outline (host entity)
+  "The rectangle of the bounding box."
+  (let ((box (%entity-bounding-box host entity)))
+    (when box
+      (destructuring-bind ((x0 y0 &rest r0) (x1 y1 &rest r1)) box
+        (declare (ignore r0 r1))
+        (%chain->segments (list (list x0 y0) (list x1 y0) (list x1 y1) (list x0 y1) (list x0 y0)))))))
 
 (defun %point-in-rect-p (p x0 y0 x1 y1)
   (and (<= x0 (first p) x1) (<= y0 (second p) y1)))
@@ -163,7 +181,13 @@ ON the object -- what a driven command supplies -- is within this.")
 \(their outline is only a polygon), from the outline otherwise."
   (let ((data (entity-handle-data entity)) (p (%xy p)))
     (flet ((g (code) (cdr (assoc code data :test #'group-code-equal-p))))
-      (case (entity-handle-kind entity)
+      (case (if (or (eq :insert (entity-handle-kind entity)) (%dimension-p entity))
+                :block
+                (let ((normal (g 210)))
+                  (if (and normal (not (and (zerop (first normal)) (zerop (second normal)) (plusp (third normal)))))
+                      :tilted
+                      (entity-handle-kind entity))))
+        (:block (or (%nested-part host entity p) (%outline-distance host entity p)))
         (:circle (abs (- (%vlen (%v- p (%xy (g 10)))) (%num (g 40)))))
         (:arc
          (let* ((c (%xy (g 10)))
@@ -176,9 +200,114 @@ ON the object -- what a driven command supplies -- is within this.")
                (reduce #'min (mapcar (lambda (s) (min (%vlen (%v- p (first s)))
                                                       (%vlen (%v- p (second s)))))
                                      (%entity-outline host entity))))))
-        (t (reduce #'min (mapcar (lambda (s) (%point-segment-distance p (first s) (second s)))
-                                 (%entity-outline host entity))
-                   :initial-value most-positive-double-float))))))
+        (t (%outline-distance host entity p))))))
+
+(defun %outline-distance (host entity p)
+  "From P to the outline of ENTITY; a text of one line is taken by its letters, that is anywhere in its box."
+  (let ((outline (%entity-outline host entity)))
+    (if (and (member (entity-handle-kind entity) '(:text :attrib :attdef)) (%point-inside-outline-p p outline))
+        0.0d0
+        (loop with least = most-positive-double-float
+              for (a b) in outline
+              do (setf least (min least (%point-segment-distance p a b)))
+              finally (return least)))))
+
+;;; --- The parts of blocks ----------------------------------------------------------------------------
+;;;
+;;; An affine map is (LINEAR . SHIFT): three rows and what is added.
+
+(defun %motion-affine (motion &optional (shift '(0 0 0)))
+  (cons (motion-linear motion)
+        (%v+ shift (%v- (motion-target motion) (%move-vector motion (motion-base motion))))))
+
+(defun %apply-affine (affine point)
+  (%v+ (mapcar (lambda (row) (%dot-product row point)) (first affine)) (rest affine)))
+
+(defun %compose-affine (outer inner)
+  (let ((columns (apply #'mapcar #'list (first inner))))
+    (cons (mapcar (lambda (row) (mapcar (lambda (column) (%dot-product row column)) columns)) (first outer))
+          (%apply-affine outer (rest inner)))))
+
+(defun %point-under (affine p)
+  "The 2D point, at the height 0 of a block, that AFFINE puts above or below P; NIL when it stands upright."
+  (destructuring-bind ((a b x) (c d y) row) (mapcar (lambda (row s) (list (first row) (second row) s))
+                                                    (first affine) (rest affine))
+    (declare (ignore row))
+    (let ((area (- (* a d) (* b c))) (u (- (first p) x)) (v (- (second p) y)))
+      (unless (< (abs area) 1d-12)
+        (list (/ (- (* d u) (* b v)) area) (/ (- (* a v) (* c u)) area))))))
+
+(defun %insert-affines (host data)
+  "The maps of an INSERT, one for each of its rows and columns; the first one is that of its matrix."
+  (let* ((motion (%insert-motion host data))
+         (rows (max 1 (%group data 71 1))) (columns (max 1 (%group data 70 1)))
+         (axes (%plane-axes (%vunit (%3d (%group data 210 '(0 0 1))))))
+         (angle (%num (%group data 50 0))))
+    (when (< 10000 (* rows columns)) (setf rows 1 columns 1))
+    (loop for row below rows
+          append (loop for column below columns
+                       collect (let ((x (* column (%num (%group data 44 0)))) (y (* row (%num (%group data 45 0)))))
+                                 (%motion-affine motion (%plane->world axes (list (- (* x (cos angle)) (* y (sin angle)))
+                                                                                  (+ (* x (sin angle)) (* y (cos angle)))
+                                                                                  0.0d0))))))))
+
+(defun %nested-part (host entity p &optional (outer '(((1.0d0 0.0d0 0.0d0) (0.0d0 1.0d0 0.0d0) (0.0d0 0.0d0 1.0d0)) 0.0d0 0.0d0 0.0d0))
+                                    (depth 0))
+  "(values DISTANCE PART CONTAINERS AFFINE): what of ENTITY is nearest to the 2D point P: a part of its block, one of
+its attributes, or the vertex where the segment of an old polyline begins. OUTER puts ENTITY in the world, AFFINE
+the PART, the CONTAINERS are the inserts around it, the innermost first. NIL when it shows nothing."
+  (let ((best nil) (data (entity-handle-data entity)) (here (%point-under outer p)))
+    (labels ((offer (distance part containers affine)
+               (when (and distance (or (null best) (< distance (- (first best) 1d-12))))
+                 (setf best (list distance part containers affine))))
+             (scale (affine) (%vlen (mapcar #'first (first affine))))
+             (parts-of-block (name affines)
+               (let ((parts (reverse (loop for handle in (and name (%block-entity-handles host name))
+                                           for part = (cador-find-entity-by-handle host handle)
+                                           when (and part (not (entity-handle-deleted-p part))
+                                                     (not (member (entity-handle-kind part) '(:attrib :vertex :seqend)))
+                                                     (or (not (eq :attdef (entity-handle-kind part)))
+                                                         (%constant-attdef-p part)))
+                                             collect part))))
+                 (dolist (affine affines)
+                   (let ((affine (%compose-affine outer affine))
+                         (first (%compose-affine outer (first affines))))
+                     (dolist (part parts)
+                       (multiple-value-bind (distance leaf containers inner)
+                           (%nested-part host part p affine (1+ depth))
+                         (when distance
+                           (offer distance leaf (append containers (list entity)) (if containers inner first))))))))))
+      (cond
+        ((or (null here) (< 32 depth)))
+        ((eq :insert (entity-handle-kind entity))
+         (dolist (attribute (%entity-parts host entity))
+           (unless (or (not (eq :attrib (entity-handle-kind attribute)))
+                       (logtest 1 (or (%entity-group-value attribute 70) 0)))
+             (offer (* (scale outer) (%outline-distance host attribute here)) attribute '() outer)))
+         (parts-of-block (%com-string (%group data 2)) (%insert-affines host data)))
+        ((%dimension-p entity)
+         (parts-of-block (%com-string (%group data 2)) (list (%motion-affine (%translation 0 0 0)))))
+        ((and (eq :polyline (entity-handle-kind entity)) (not (logtest 80 (or (%entity-group-value entity 70) 0))))
+         (let* ((vertices (remove-if-not (lambda (part)
+                                           (and (eq :vertex (entity-handle-kind part))
+                                                (not (logtest 16 (or (%entity-group-value part 70) 0)))))
+                                         (%entity-parts host entity)))
+                (closed (logtest 1 (or (%entity-group-value entity 70) 0))))
+           (loop for (vertex next) on vertices
+                 for to = (or next (and closed (first vertices)))
+                 when to
+                   do (let ((chain (%polyline-outline-points
+                                    (list (cons (%xy (%entity-group-value vertex 10))
+                                                (%num (or (%entity-group-value vertex 42) 0)))
+                                          (cons (%xy (%entity-group-value to 10)) 0.0d0))
+                                    nil)))
+                        (loop for (a b) on chain
+                              while b
+                              do (offer (* (scale outer) (%point-segment-distance here a b)) vertex '() outer))))))
+        (t (let ((distance (%entity-point-distance host entity here)))
+             (unless (= distance most-positive-double-float)
+               (offer (* (scale outer) distance) entity '() outer))))))
+    (values-list best)))
 
 (defun %selectable-entities (host)
   "Live main-space entities (no subentities), NEWEST first -- the vendors

@@ -295,6 +295,7 @@
    (:file "cador/source/current-properties")
    (:file "cador/source/command-ucs")
    (:file "cador/source/command-last-point")
+   (:file "cador/source/typed-input")
    (:file "cador/source/command-group")
    (:file "cador/source/record-properties")
    (:file "cador/source/command-layer")

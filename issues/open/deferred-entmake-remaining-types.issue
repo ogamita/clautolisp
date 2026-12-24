@@ -21,7 +21,6 @@ Images, shapes and viewports:
 - WIPEOUT and IMAGE do not make the dictionaries ACAD_WIPEOUT_VARS and ACAD_IMAGE_VARS. The command
   WIPEOUT was not measured in a UCS.
 - AutoCAD's SHAPE with a name the shape file does not have: we do not read .shx files.
-- ENTMAKE with 67 or 410: the entity stays in model space.
 - OLE2FRAME: contents kept as given.
 - TABLE (ACAD_TABLE) is accepted as given.
 

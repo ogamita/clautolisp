@@ -119,30 +119,31 @@ standard view."
                (when point (%look-along host point 0.0d0)))))
     tokens))
 
+(defun %look-from-above (host frame)
+  "The plan view of the UCS FRAME, (ORIGIN X Y)."
+  (destructuring-bind (origin x y) frame
+    (declare (ignore origin))
+    (let* ((normal (%cross-product x y))
+           ;; the X axis of a view without twist
+           (across (if (< (abs (- 1 (abs (third normal)))) 1d-10)
+                       '(1d0 0d0 0d0)
+                       (%vunit (%cross-product '(0d0 0d0 1d0) normal))))
+           (twist (- (atan (%dot-product x (%cross-product normal across)) (%dot-product x across)))))
+      (%look-along host normal (if (< (abs twist) 1d-12) 0.0d0 (mod twist (* 2 pi)))))))
+
 (defun %cmd-plan (host tokens)
   "PLAN: the plan view of the Current UCS, which RETURN means, of a Ucs with a name, or of the World."
   (let ((option (and tokens (not (%note-input-end (first tokens))) (pop tokens))))
-    (flet ((look-at (frame)
-             (destructuring-bind (origin x y) frame
-               (declare (ignore origin))
-               (let* ((normal (%cross-product x y))
-                      ;; the X axis of a view without twist
-                      (across (if (< (abs (- 1 (abs (third normal)))) 1d-10)
-                                  '(1d0 0d0 0d0)
-                                  (%vunit (%cross-product '(0d0 0d0 1d0) normal))))
-                      (twist (- (atan (%dot-product x (%cross-product normal across)) (%dot-product x across)))))
-                 (%look-along host normal
-                              (if (< (abs twist) 1d-12) 0.0d0 (mod twist (* 2 pi))))))))
-      (cond ((null option))
-            ((or (equal option "") (%command-option-p option "c" "current")) (look-at (%ucs-frame host)))
-            ((%command-option-p option "w" "world") (look-at '((0d0 0d0 0d0) (1d0 0d0 0d0) (0d0 1d0 0d0))))
-            ((%command-option-p option "u" "ucs")
-             (loop for name = (and tokens (%text-token (first tokens)) (pop tokens))
-                   while name
-                   do (when (cador-find-table-record host :ucs name)
-                        (look-at (mapcar #'%3d (multiple-value-list (%ucs-axes host name))))
-                        (return))
-                      (%note-refused-input "~A, no UCS of the drawing" name)))))
+    (cond ((null option))
+          ((or (equal option "") (%command-option-p option "c" "current")) (%look-from-above host (%ucs-frame host)))
+          ((%command-option-p option "w" "world") (%look-from-above host '((0d0 0d0 0d0) (1d0 0d0 0d0) (0d0 1d0 0d0))))
+          ((%command-option-p option "u" "ucs")
+           (loop for name = (and tokens (%text-token (first tokens)) (pop tokens))
+                 while name
+                 do (when (cador-find-table-record host :ucs name)
+                      (%look-from-above host (mapcar #'%3d (multiple-value-list (%ucs-axes host name))))
+                      (return))
+                    (%note-refused-input "~A, no UCS of the drawing" name))))
     tokens))
 
 (define-cador-command "-VIEW" '%cmd-view)

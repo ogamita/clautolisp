@@ -7659,6 +7659,21 @@ headless host picks from the input a LISP command was given by COMMAND
 point."
   (host-entsel (current-evaluation-host) prompt))
 
+(defun builtin-nentsel (&optional prompt)
+  "(nentsel [prompt]): as ENTSEL, but a part of a block, an attribute or a vertex; for a part of a block also the
+matrix from the block to the world, four rows of three, and the inserts that hold it."
+  (host-nentsel (current-evaluation-host) prompt))
+
+(defun builtin-nentselp (&rest arguments)
+  "(nentselp [prompt] [point]): as NENTSEL, at POINT without asking, with a matrix of four rows of four."
+  (when (rest (rest arguments))
+    (signal-builtin-argument-error :wrong-number-of-arguments "NENTSELP" "NENTSELP takes a prompt and a point."))
+  (let ((prompt (find-if (lambda (argument) (typep argument 'autolisp-string)) arguments))
+        (point (find-if #'consp arguments)))
+    (when (and point (not (and (<= 2 (length point) 3) (every #'realp point))))
+      (signal-builtin-argument-error :invalid-point "NENTSELP" "NENTSELP: ~S is no point." point))
+    (host-nentselp (current-evaluation-host) prompt point)))
+
 (defun builtin-ssadd (&rest arguments)
   ;; (ssadd)              -> empty pickset
   ;; (ssadd ENAME)        -> singleton pickset
@@ -15122,7 +15137,6 @@ AutoCAD 2025."
     ;; XDROOM/XDSIZE are real too (provisional byte table, see
     ;; BUILTIN-XDSIZE); the ones left here stay nil stubs (interactive
     ;; picking).
- "NENTSEL" "NENTSELP"
  "SSNAMEX"
     ;; DCL dialogs / tiles (2)
     ;; GET_ATTR is real (BUILTIN-GET-ATTR).
@@ -15450,6 +15464,8 @@ current. Returns T."
    ;; Phase 11 — selection sets, table walkers, sysvars
    (make-core-builtin-subr "SSGET"      #'builtin-ssget)
    (make-core-builtin-subr "ENTSEL"     #'builtin-entsel)
+   (make-core-builtin-subr "NENTSEL"    #'builtin-nentsel)
+   (make-core-builtin-subr "NENTSELP"   #'builtin-nentselp)
    (make-core-builtin-subr "SSADD"      #'builtin-ssadd)
    (make-core-builtin-subr "SSDEL"      #'builtin-ssdel)
    (make-core-builtin-subr "SSNAME"     #'builtin-ssname)
