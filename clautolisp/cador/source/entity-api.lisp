@@ -762,15 +762,16 @@ its direction in 11 only; other data unchanged."
                                 (%pure-set-group pure 11 (%tidy (%vunit way)))
                                 pure))))))))))
 
-(defun %mtext-extent-groups (entity)
-  "The groups 42 and 43 of the MTEXT ENTITY, the size of its text, when we know it: only the
+(defun %mtext-data-extents (data)
+  "The groups 42 and 43 of the MTEXT DATA, the size of its text, when we know it: only the
 metrics of the Standard style are measured."
-  (let ((data (entity-handle-data entity)))
-    (when (string-equal "Standard" (or (%com-string (%group data 7)) "Standard"))
-      (multiple-value-bind (width height)
-          (%mtext-extents (or (%com-string (%group data 1)) "") (%num (%group data 40 1.0d0))
-                          (%num (%group data 41 0.0d0)))
-        (and width (list (cons 42 width) (cons 43 height)))))))
+  (when (string-equal "Standard" (or (%com-string (%group data 7)) "Standard"))
+    (multiple-value-bind (width height)
+        (%mtext-extents (or (%com-string (%group data 1)) "") (%num (%group data 40 1.0d0))
+                        (%num (%group data 41 0.0d0)))
+      (and width (list (cons 42 width) (cons 43 height))))))
+
+(defun %mtext-extent-groups (entity) (%mtext-data-extents (entity-handle-data entity)))
 
 (defun %vendor-body-order (host entity rest)
   "REST (the entget view after the header) laid out as the vendors do for a
@@ -3212,6 +3213,11 @@ XData cell if any (see above)."
                                   (not (repeated-p new)))))))))
        xdata))))
 
+(defun %extension-dictionary-run (data)
+  "The three groups of the extension dictionary in DATA, or NIL."
+  (let ((from (member '(102 . "{ACAD_XDICTIONARY") data :test #'equal)))
+    (and from (subseq from 0 (min 3 (length from))))))
+
 (defmethod host-entmod ((host cador) data)
   (%vet-pointer-groups data 'entmod)
   (let* ((handle (extract-modified-handle data 'entmod host))
@@ -3261,11 +3267,16 @@ XData cell if any (see above)."
         (when (equalp "DIMENSION" (%data-type-string pure))
           (setf pure (or (%entmodded-dimension host old pure) (return-from host-entmod nil))))
         (unless (%object-data-p pure) (%ensure-entity-layer host pure))))
-    (let ((reactors (let ((old (safe-find-entity drawing handle))) (and old (funcall '%reactors-of old))))
-          (entity (handler-case (clautolisp.drawing:modify-entity drawing handle pure)
-                    (clautolisp.drawing:drawing-error () nil))))
+    (let* ((old (safe-find-entity drawing handle))
+           (reactors (and old (funcall '%reactors-of old)))
+           (dictionary (and old (%extension-dictionary-run (entity-handle-data old))))
+           (entity (handler-case (clautolisp.drawing:modify-entity drawing handle pure)
+                     (clautolisp.drawing:drawing-error () nil))))
       (when entity
-        ;; its reactors stay, whatever the list says of them
+        ;; its reactors and its extension dictionary stay, whatever the list says of them
+        (when (and dictionary (not (%extension-dictionary-run (entity-handle-data entity))))
+          (let ((data (entity-handle-data entity)))
+            (setf (entity-handle-data entity) (list* (first data) (append dictionary (rest data))))))
         (when reactors (funcall '%put-reactors entity reactors))
         (%follow-layer host entity)
         ;; BricsCAD says that the extended data changed on every ENTMOD, AutoCAD

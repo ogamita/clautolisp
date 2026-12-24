@@ -326,7 +326,9 @@ view on BricsCAD like 1 and 2."
            (when (eq kind :insert) (use :block (%entity-group-value entity 2)))
            (when (member kind '(:dimension :leader :tolerance))
              (use :dimstyle (%entity-group-value entity 3))
-             (use :block (%entity-group-value entity 2)))))
+             (use :block (%entity-group-value entity 2)))
+           ;; what a dimension is at another annotation scale
+           (when (search "DIMOBJECTCONTEXTDATA" (symbol-name kind)) (use :block (%entity-group-value entity 2)))))
        (cador-active-drawing host))
       (dolist (layer (%table-names-sorted host :layer))
         (use :ltype (%layer-record-group host layer 6)))

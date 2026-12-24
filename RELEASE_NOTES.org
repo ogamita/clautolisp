@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.135 / alfe 2.6.135 /
-read-autolisp 2.6.135). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.136 / alfe 2.6.136 /
+read-autolisp 2.6.136). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1040,6 +1040,15 @@ BricsCAD V25 and V27.
 a fence, as the implied set, or by SSADD and the like, with the points and the outlines. It gave nil before. The products
 give the corners and the points of a fence in different orders; each dialect follows its product and warns
 ([host-answer]). Measured on AutoCAD 2022, BricsCAD V25 and V27.
+
+*2.6.136*: VL-ANNOTATIVE-SET, -SETSCALES, -REMOVE and -RESET (BricsCAD) give annotation scales to texts, multiline
+texts, inserts, attribute definitions, hatches, tolerances and dimensions (aligned, rotated, radial), and take them away.
+Setting CANNOSCALE shows these objects at the new scale, and CANNOSCALEVALUE follows; MOVE, SCALE, COPY and the like do
+their work for each scale. DXF files keep the scales: BricsCAD V26 reads those of clautolisp and the other way round.
+*Corrections*: a new drawing of a BricsCAD dialect, saved as DXF, was refused by BricsCAD (its materials had groups that
+do not belong in a file); a drawing with dimensions or tolerances could not be written as DWG (BricsCAD
+still refuses the DWG files that libredwg writes: use DXF for a CAD); ENTMOD lost the extension
+dictionary of the entity, and with it what VLAX-LDATA-PUT had stored there. Measured on BricsCAD V25, V26 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

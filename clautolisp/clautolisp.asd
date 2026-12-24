@@ -307,6 +307,7 @@
    (:file "cador/source/command-layer-tools")
    (:file "cador/source/command-viewport-layers")
    (:file "cador/source/bricscad-functions")
+   (:file "cador/source/annotative-objects")
    (:file "cador/source/command-more")
    (:file "cador/source/command-draw-order")
    (:file "cador/source/external-references")

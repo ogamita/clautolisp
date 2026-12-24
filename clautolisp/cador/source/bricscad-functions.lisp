@@ -75,20 +75,10 @@
         value)))
 
 (defmethod clautolisp.autolisp-host:host-object-annotation-scales ((host cador) ename)
-  (let* ((entity (%object-of-ename host ename)) (kind (and (typep entity 'entity-handle) (entity-handle-kind entity)))
-         (dictionary (and kind (%extension-dictionary-handle host (entity-handle-id entity)))))
-    (flet ((entry (dictionary key)
-             (and dictionary (%live-handle-p host dictionary)
-                  (cdr (assoc key (%dictionary-entries host dictionary) :test #'string-equal)))))
-      (values
-       ;; the data of each scale: its 340 is the SCALE
-       (let ((data (entry (entry dictionary "AcDbContextDataManager") "ACDB_ANNOTATIONSCALES")))
-         (when (and data (%live-handle-p host data))
-           (loop for (nil . handle) in (%dictionary-entries host data)
-                 for name = (%scale-name host (%entity-group-value (safe-find-entity (cador-active-drawing host) handle) 340))
-                 when name collect name)))
-       ;; SPEC-UNCERTAIN: LEADER and MULTILEADER were not measured
-       (and (member kind '(:text :mtext :insert :attdef :hatch :dimension :tolerance :leader :multileader)) t)))))
+  (let* ((entity (%object-of-ename host ename)) (kind (and (typep entity 'entity-handle) (entity-handle-kind entity))))
+    (values (and kind (funcall '%annotation-scale-names host (entity-handle-data entity)))
+            ;; SPEC-UNCERTAIN: LEADER and MULTILEADER were not measured
+            (and (member kind '(:text :mtext :insert :attdef :hatch :dimension :tolerance :leader :multileader)) t))))
 
 ;;; --- projection ---------------------------------------------------------------------------------------------------
 

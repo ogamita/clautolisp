@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.41
+#+VERSION: 0.14.42
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -82215,13 +82215,15 @@ BricsCAD Extension Function
 #+end_example
 
 *** Description
-Gives the object the annotation scale named `scale`, by default the current one, CANNOSCALE. An object without scales gets the current one first. `object` is an entity name or a VLA-object.
+Gives the object the annotation scale named `scale`, by default the current one, CANNOSCALE. An object without scales gets the current one first, but for an INSERT, which gets the given one only. Texts, multiline texts, inserts, attribute definitions, hatches, tolerances and dimensions can have scales; `object` is an entity name or a VLA-object.
 
 *** Return Values
 `T`; `nil` for a scale the drawing does not have and for an object that cannot have scales.
 
 *** Side Effects
-Vendor-defined.
+The object has, for each scale, a context: what it is at that scale. The first one is the default. The object shows the context of the current scale (CANNOSCALE), or the default one when it has none for it: setting CANNOSCALE changes the groups that ENTGET gives, the size of a text (40), its place when it is justified (10), the size of a multiline text (40, 41), the scale factors of an insert (41, 42, 43), the lines of the pattern of a hatch (45, 46, but not 41), the block and the place of the text of a dimension (2, 11). The sizes go as the units of the drawing for one of the paper: a text of 2.5 at 1:1 is 5.0 at 1:2.
+
+The contexts are objects in the extension dictionary of the object: ~AcDbContextDataManager~, there ~ACDB_ANNOTATIONSCALES~, there ~*A1~, ~*A2~ and so on, of the types ~ACDB_TEXTOBJECTCONTEXTDATA_CLASS~, ~ACDB_MTEXTOBJECTCONTEXTDATA_CLASS~, ~ACDB_BLKREFOBJECTCONTEXTDATA_CLASS~, ~ACDB_MTEXTATTRIBUTEOBJECTCONTEXTDATA_CLASS~ (attribute definitions), ~ACDB_FCFOBJECTCONTEXTDATA_CLASS~ (tolerances), ~ACDB_HATCHSCALECONTEXTDATA_CLASS~, ~ACDB_ALDIMOBJECTCONTEXTDATA_CLASS~ (aligned and rotated dimensions) and ~ACDB_RADIMOBJECTCONTEXTDATA_CLASS~. Their 340 is the SCALE, their 290 is 1 for the default. The object, or the block of an insert, has the extended data ~AcadAnnotative~. MOVE and SCALE change all contexts, a copy has its own; ENTMOD changes the object only, and the other scales follow in proportion.
 
 *** Examples
 Not documented in the BricsCAD-Specific LISP Functions catalogue page.
@@ -82232,7 +82234,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
-- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~.
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~, ~probe-annotative-objects.lsp~, ~probe-annotative-objects-file.lsp~.
 - [vl-annotative-set (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82251,13 +82253,13 @@ BricsCAD Extension Function
 #+end_example
 
 *** Description
-Adds the scales named in the list `scales` to those of the object; without the list, takes all of them away. Unknown names are passed over. `object` is an entity name or a VLA-object.
+Adds the scales named in the list `scales` to those of the object; without the list, takes all of them away: the object keeps the size that it has. An object without scales gets the current one first. Unknown names are passed over. `object` is an entity name or a VLA-object.
 
 *** Return Values
 `T`; `nil` for an object that cannot have scales.
 
 *** Side Effects
-Vendor-defined.
+As ~VL-ANNOTATIVE-SET~ and ~VL-ANNOTATIVE-REMOVE~.
 
 *** Examples
 Not documented in the BricsCAD-Specific LISP Functions catalogue page.
@@ -82268,7 +82270,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
-- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~.
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~, ~probe-annotative-objects.lsp~, ~probe-annotative-objects-file.lsp~.
 - [vl-annotative-setscales (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82359,13 +82361,13 @@ BricsCAD Extension Function
 #+end_example
 
 *** Description
-Takes the annotation scale named `scale`, by default the current one, away from the object. `object` is an entity name or a VLA-object.
+Takes the annotation scale named `scale`, by default the current one, away from the object. When it was the default one, the oldest that is left becomes the default. `object` is an entity name or a VLA-object.
 
 *** Return Values
 `T`; `nil` when the object has no scale.
 
 *** Side Effects
-Vendor-defined.
+The object shows the context of the current scale, or the default one that is left; without any it keeps its size, and the last 1070 of its extended data ~AcadAnnotative~ is 0.
 
 *** Examples
 Not documented in the BricsCAD-Specific LISP Functions catalogue page.
@@ -82376,7 +82378,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
-- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~.
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~, ~probe-annotative-objects.lsp~, ~probe-annotative-objects-file.lsp~.
 - [vl-annotative-remove (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82395,13 +82397,13 @@ BricsCAD Extension Function
 #+end_example
 
 *** Description
-Resets the representations of the object at its scales to that of the current scale. `object` is an entity name or a VLA-object.
+Resets the representations of the object at its scales to that of the current scale, says the documentation. Measured: it takes all scales away from a text, which keeps the size that it has; an insert keeps its scales. `object` is an entity name or a VLA-object.
 
 *** Return Values
 `T`.
 
 *** Side Effects
-Vendor-defined.
+As ~VL-ANNOTATIVE-REMOVE~.
 
 *** Examples
 Not documented in the BricsCAD-Specific LISP Functions catalogue page.
@@ -82412,7 +82414,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
-- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~.
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~, ~probe-annotative-objects.lsp~, ~probe-annotative-objects-file.lsp~.
 - [vl-annotative-reset (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 

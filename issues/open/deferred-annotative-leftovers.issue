@@ -1,0 +1,21 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: Annotation scales: leaders, other dimensions, annotative styles
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Left from [[file:../closed/deferred-annotative-objects.issue][deferred-annotative-objects]] (2.6.136).
+
+1. LEADER, MULTILEADER, and the angular, ordinate, diametric, arc and jogged dimensions: VL-ANNOTATIVE-SUPPORTED says T,
+   -SET gives nil, not done. Their contexts were not measured (=ACDB_LEADEROBJECTCONTEXTDATA_CLASS=,
+   =ACDB_ANGDIMOBJECTCONTEXTDATA_CLASS=, =ACDB_DMDIMOBJECTCONTEXTDATA_CLASS=, =ACDB_ORDDIMOBJECTCONTEXTDATA_CLASS=,
+   =ACDB_RADIMLGOBJECTCONTEXTDATA_CLASS= by their names in the file format).
+2. A dimension that gets its first scale while another one than 1:1 is current: we draw it for that scale. To measure.
+3. The attributes of an INSERT at another scale: we scale them with the insert. To measure.
+4. Whether ENTMOD of the place of an object changes the context that it shows at once: with us at the next change of
+   scale.
+5. ANNOAUTOSCALE: with a positive value, objects get each new current scale. The default, -4, does nothing.
+6. Annotative text styles, dimension styles and blocks: new objects of them get the current scale when they are made.
+7. AutoCAD: OBJECTSCALE and the annotation properties; its files were not compared.
