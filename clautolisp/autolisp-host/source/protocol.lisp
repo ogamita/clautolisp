@@ -233,6 +233,10 @@ when the file cannot be read."))
   (:documentation "Make the closed polyline of the area around POINT; its ENAME, or NIL without such an area.")
   (:method (host point) (declare (ignore point)) (signal-host-not-supported host 'bpoly)))
 
+(defgeneric host-subentities-at (host point)
+  (:documentation "((TYPE INDEX ENAME...) ...) of the one entity at POINT: its vertices (4), its edges (2) and itself (16), with the inserts that hold it after its ENAME; or NIL.")
+  (:method (host point) (declare (ignore point)) (signal-host-not-supported host 'vl-subent-atpoint)))
+
 ;; Named-object dictionaries
 (defgeneric host-namedobjdict (host)                  (:documentation "Return the ENAME of the root named-object dictionary."))
 (defgeneric host-dictsearch   (host dict-ename name &key next-after)

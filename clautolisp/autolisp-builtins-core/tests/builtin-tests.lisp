@@ -6207,18 +6207,6 @@ clears it, vlr-pers-dictname names the NOD entry."
       (is (string= "ACAD_REACTORS" (autolisp-string-value dictname))
           "vlr-pers-dictname names the persistent-reactor dictionary"))))
 
-(test coverage-vl-subent-stubs-return-nil
-  "The VL-SUBENT-* subentity-selection surface ships as documented nil stubs
-headless (no interactive subentity picking). Call-path coverage per
-complete-unit-tests.issue."
-  (reset-autolisp-symbol-table)
-  (flet ((stub-nil (form) (null (run-autolisp-string form
-                                                     :setup-fn #'install-core-into))))
-    (is (stub-nil "(vl-subent-select nil nil)"))
-    (is (stub-nil "(vl-subent-ssadd nil nil nil)"))
-    (is (stub-nil "(vl-subent-ssdel nil nil)"))
-    (is (stub-nil "(vl-subent-ssmemb nil nil nil)"))))
-
 (defun %get-with-mock-input (form-source input-line)
   "Evaluate FORM-SOURCE under a cador whose prompt-stream yields
 INPUT-LINE; return the raw AutoLISP result. Generalises
@@ -6234,6 +6222,14 @@ INPUT-LINE; return the raw AutoLISP result. Generalises
        (setf (clautolisp.autolisp-runtime.internal::runtime-session-host
               (clautolisp.autolisp-runtime:evaluation-context-session context))
              mock)))))
+
+(test vl-subent-select-asks-for-the-point
+  "VL-SUBENT-SELECT gives the parts of the entity at the point typed, and nil
+where nothing is."
+  (let ((source "(progn (setq l (entmakex '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 9.0 0.0 0.0))) r (vl-subent-select nil nil)) (if r (list (car r) (cadr (assoc 16 (cdr r))) (equal l (caddr (assoc 16 (cdr r)))))))"))
+    (is (equalp (list (list 3d0 0d0 0d0) 0 (intern-autolisp-symbol "T"))
+                (%get-with-mock-input source "3,0,0")))
+    (is (null (%get-with-mock-input source "3,50,0")))))
 
 (test grread-keyboard-event-is-a-proper-list
   "grread reads one keyboard character from the active host's input and returns
@@ -6644,7 +6640,6 @@ a test run never writes the user's real configuration."
                   "(vl-vlx-loaded-p \"foo.vlx\")"
                   "(vl-cmdf \"FOO\")"
                   "(vl-get-resource \"foo\")"
-                  "(vl-subent-atpoint nil)"
                   "(vmon)"))
     (is (null (run-autolisp-string form :setup-fn #'install-core-into))
         "~A should return nil under the stub impl" form)))

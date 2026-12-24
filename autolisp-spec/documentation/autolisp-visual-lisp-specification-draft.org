@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.39
+#+VERSION: 0.14.40
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -82488,20 +82488,26 @@ BricsCAD Extension Function
 
 *** Syntax
 #+begin_example
-(vl-subent-atpoint ename pt)
+(vl-subent-atpoint pt)
+(vl-subent-atpoint types pt)
 #+end_example
 
 *** Description
-Returns the sub-entity of `ename` at the given point.
+Finds the entity at the point `pt` and its parts there. The vendor documentation has `(vl-subent-atpoint point [subentTypes])`; measured, with two arguments the types come *first*, and the documented order is an error.
+
+`types` is a positive integer, a sum of 1 (faces), 2 (edges), 4 (vertices) and 16 (the entity itself); `nil` stands for all, 23. Measured, any of 1, 2 and 4 gives the edges and the vertices alike.
+
+Only polylines have edges and vertices, and 3DFACEs edges: vertices are numbered from 0, edges from 1; at a vertex both edges are given with it. Other entities are given as a whole; solids, hatches and texts also at a point inside them. Something is found within `PICKBOX` and about 2 pixels (5.1 pixels found, 6.4 not, with `PICKBOX` 4).
 
 *** Return Values
-Vendor-defined; see Source Notes.
+`(point (type index ename) ...)`, the entity itself as `(16 0 ename)`; for a block reference `(16 0 nested insert)`, the entity in the block first. `nil` when nothing is there, when the entity's layer is off, and when two entities are there.
 
 *** Side Effects
-Vendor-defined.
+None.
 
 *** Examples
-Not documented in the BricsCAD-Specific LISP Functions catalogue page.
+- On the first vertex of a closed rectangle: `((0.0 0.0 0.0) (4 0 e) (2 1 e) (2 4 e) (16 0 e))`.
+- On a line: `((3.0 0.0 0.0) (16 0 e))`.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -82509,6 +82515,8 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-subentities.lsp~.
+- Measured on BricsCAD V27 (2026-12-24): ~probes/sunset/probe-subentities-2.lsp~.
 - [vl-subent-atpoint (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82523,20 +82531,20 @@ BricsCAD Extension Function
 
 *** Syntax
 #+begin_example
-(vl-subent-select [prompt])
+(vl-subent-select [prompt] [types [osmode]])
 #+end_example
 
 *** Description
-Enables sub-entity selection mode.
+Asks for a point, with `prompt` ("Select entity:" without one), and finds the entity there and its parts as VL-SUBENT-ATPOINT does. `types` is 23 without a value, `osmode`, the object snaps to use, 591.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+As VL-SUBENT-ATPOINT.
 
 *** Side Effects
-Vendor-defined.
+None.
 
 *** Examples
-Not documented in the BricsCAD-Specific LISP Functions catalogue page.
+Not documented; not measured, it waits for a pick.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -82558,20 +82566,20 @@ BricsCAD Extension Function
 
 *** Syntax
 #+begin_example
-(vl-subent-ssadd subent ss)
+(vl-subent-ssadd [definition [ss]])
 #+end_example
 
 *** Description
-Adds a sub-entity to a selection set.
+Puts a part of an entity, `(type index ename)` as VL-SUBENT-ATPOINT gives them, in the selection set `ss`. SSLENGTH, SSNAME and SSNAMEX see the entity itself, once. Neither the index nor the type is checked against the entity.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+`ss`. Without `ss` a new set, which is *empty* even when a definition is given: to put a part in a new set, call the function twice. A definition of `nil` with a set is an error.
 
 *** Side Effects
-Vendor-defined.
+`ss` is changed.
 
 *** Examples
-Not documented in the BricsCAD-Specific LISP Functions catalogue page.
+- `(vl-subent-ssadd (list 2 1 e) (ssadd))`: a set with the first edge of `e`; its length is 1.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -82579,6 +82587,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V27 (2026-12-24): ~probes/sunset/probe-subentities-2.lsp~.
 - [vl-subent-ssadd (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82593,20 +82602,20 @@ BricsCAD Extension Function
 
 *** Syntax
 #+begin_example
-(vl-subent-ssdel subent ss)
+(vl-subent-ssdel definition ss)
 #+end_example
 
 *** Description
-Removes a sub-entity from a selection set.
+Takes a part of an entity out of the selection set `ss`. With its last part the entity leaves the set.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+`ss`. Anything but a set is an error.
 
 *** Side Effects
-Vendor-defined.
+`ss` is changed.
 
 *** Examples
-Not documented in the BricsCAD-Specific LISP Functions catalogue page.
+None.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -82614,6 +82623,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V27 (2026-12-24): ~probes/sunset/probe-subentities-2.lsp~.
 - [vl-subent-ssdel (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82628,20 +82638,20 @@ BricsCAD Extension Function
 
 *** Syntax
 #+begin_example
-(vl-subent-ssmemb subent ss)
+(vl-subent-ssmemb definition ss)
 #+end_example
 
 *** Description
-Tests sub-entity membership in a selection set.
+Tells whether VL-SUBENT-SSADD put that part of an entity in the selection set `ss`. An entity put in by SSADD has no parts in the set.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+`T` or `nil`. Anything but a set is an error.
 
 *** Side Effects
-Vendor-defined.
+None.
 
 *** Examples
-Not documented in the BricsCAD-Specific LISP Functions catalogue page.
+None.
 
 *** Availability
 - AutoCAD 2026: not documented.
@@ -82649,6 +82659,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V27 (2026-12-24): ~probes/sunset/probe-subentities-2.lsp~.
 - [vl-subent-ssmemb (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 

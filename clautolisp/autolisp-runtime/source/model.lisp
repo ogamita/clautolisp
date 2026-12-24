@@ -318,7 +318,9 @@ clautolisp-secureload-trust-model spec.")
   document)
 
 (defstruct autolisp-pickset
-  value)
+  value
+  ;; what VL-SUBENT-SSADD put in: ((TYPE INDEX ENAME) ...)
+  (subentities '()))
 
 (defstruct autolisp-subr
   (name "" :type string)

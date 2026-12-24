@@ -7696,6 +7696,7 @@ matrix from the block to the world, four rows of three, and the inserts that hol
         (length arguments))))))
 
 (defun builtin-ssdel (ename pickset)
+  (%drop-subentities ename pickset)
   (host-ssdel (current-evaluation-host)
               (require-pickset pickset "SSDEL")
               (require-ename ename "SSDEL")))
@@ -14681,13 +14682,6 @@ on AutoCAD 2022; for any box on BricsCAD V25 / V27; else nil."
 (defun builtin-vl-getgeomextents (object) (%geometric-extents object "VL-GETGEOMEXTENTS"))
 (defun builtin-vl-hidepromptmenu  () (autolisp-true))
 (defun builtin-vl-showpromptmenu  (&rest _) (declare (ignore _)) (autolisp-true))
-
-;;; STUB: VL-SUBENT-* (5) — subentity operations.
-(defun builtin-vl-subent-atpoint   (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-subent-select    (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-subent-ssadd     (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-subent-ssdel     (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-subent-ssmemb    (&rest _) (declare (ignore _)) nil)
 
 ;;; --- end M5 -------------------------------------------------------
 

@@ -70,6 +70,7 @@
    #:host-object-annotation-scales
    #:host-project-to-entity
    #:host-boundary-polyline
+   #:host-subentities-at
    ;; --- Dictionaries ---------------------------------------------
    #:host-namedobjdict
    #:host-dictsearch

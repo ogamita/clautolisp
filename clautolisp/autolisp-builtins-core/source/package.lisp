@@ -85,6 +85,7 @@
                 #:make-autolisp-ename
                 #:autolisp-pickset
                 #:autolisp-pickset-value
+                #:autolisp-pickset-subentities
                 #:make-autolisp-pickset
                 #:autolisp-vla-object
                 #:autolisp-vla-object-value
