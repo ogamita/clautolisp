@@ -54,11 +54,23 @@ Measured with =probes/sunset/probe-more-commands-4.lsp= and =-5.lsp= (AutoCAD 20
 
 Measured with =probes/sunset/probe-hatches-frames-overrides.lsp= and =-2.lsp= (AutoCAD 2022, BricsCAD V25 and V27).
 
+* Done in 2.6.132
+
+- a path that is given in full to -XREF, -IMAGE or -IMAGEATTACH is written relative to the drawing, when that has a name
+  and REFPATHTYPE is 1; Path and ActiveX keep it. A relative path is found from the directory of the drawing;
+- AddRaster, the properties of a raster image, and ClipBoundary.
+
+Measured with =probes/sunset/probe-hatches-fence-xref-paths.lsp= and =probe-activex-raster.lsp= (AutoCAD 2022, BricsCAD
+V25 and V27). BricsCAD V27 stopped at -IMAGEATTACH of a file above the directory of the drawing: not to be probed again.
+
 * What remains
 
 - the clipboard (COPYBASE, COPYCLIP, CUTCLIP, PASTECLIP);
 - LAYWALK, and the Settings of LAYOFF and LAYFRZ (what is done in a viewport);
-- -XREF of AutoCAD writes the path relative to the drawing (REFPATHTYPE 1); cador keeps it as it was given;
+- in a drawing without a name AutoCAD writes the path of a reference relative to its own directory; here it is kept, as on
+  BricsCAD. The values 0 and 2 of REFPATHTYPE are as documented, not measured; nor is what SAVEAS elsewhere does;
+- ScaleFactor of a raster image on BricsCAD was 1000 for an image one unit wide; whether that goes by INSUNITS is not
+  measured. V25 leaves the points of ClipBoundary as they are, which spoils the boundary; that is not followed;
 - VIEWCTR after a VPOINT that is no plan view is that of the plan;
 - Clipdepth of XCLIP changes nothing, as on BricsCAD; AutoCAD refused the number that was probed. The insert is not cut
   in what cador draws. Select polyline of IMAGECLIP gives the points in another order on BricsCAD, not followed;

@@ -836,7 +836,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
     (:text . "AcDbText") (:mtext . "AcDbMText")
     (:attdef . "AcDbAttributeDefinition") (:attrib . "AcDbAttribute")
     (:insert . "AcDbBlockReference") (:3dface . "AcDbFace")
-    (:solid . "AcDbSolid") (:trace . "AcDbTrace") (:tolerance . "AcDbFcf")
+    (:solid . "AcDbSolid") (:trace . "AcDbTrace") (:tolerance . "AcDbFcf") (:image . "AcDbRasterImage")
     (:group . "AcDbGroup") (:xrecord . "AcDbXrecord") (:dictionary . "AcDbDictionary"))
   "Entity kind -> the ActiveX ObjectName class string.")
 
@@ -1275,7 +1275,7 @@ and ActiveX read back the same value. Returns VALUE."
     "TextOutsideAlign" "MClose" "NClose" "Used" "ViewportDefault" "CenterPlot" "PlotHidden"
     "PlotViewportBorders" "PlotViewportsFirst" "PlotWithPlotStyles" "ScaleLineweights"
     "ShowPlotStyles" "UseStandardScale" "Constant" "Invisible" "Verify" "Preset"
-    "LockPosition" "MTextAttribute")
+    "LockPosition" "MTextAttribute" "ImageVisibility" "ShowRotation" "ClippingEnabled" "Transparency")
   "ActiveX properties of type Boolean (VARIANT_BOOL): read as :VLAX-TRUE /
 :VLAX-FALSE, written as those, T / nil, or -1 / 0 (probe-triage3, BricsCAD
 V26 macOS job 16931597044 and V25 Windows job 16931597047).")

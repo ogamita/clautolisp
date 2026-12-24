@@ -80,6 +80,36 @@ replace that block. T when done. Otherwise NIL and why, a string."
           (error ()
             (values nil (format nil "the drawing file ~A cannot be read" name)))))))
 
+;;; -XREF and the commands of the images write a path that is given in full relative to the drawing, when that has a
+;;; name and REFPATHTYPE is 1; ActiveX and the options Path write it as it is. Measured in AutoCAD 2022, BricsCAD V25.2
+;;; and V27: probes/sunset/probe-hatches-fence-xref-paths.lsp. The values 0 (in full) and 2 (the name alone) of
+;;; REFPATHTYPE are as documented, not measured.
+
+(defun %path-as-kept (host path)
+  "The PATH of a reference or an image, as a command writes it in the drawing."
+  (let ((drawing (clautolisp.drawing:drawing-path (cador-active-drawing host)))
+        (mode (%sysvar-value host "REFPATHTYPE" 1)))
+    (flet ((parts (path) (remove "" (uiop:split-string path :separator "/\\") :test #'string=))
+           (full-p (path) (or (find (char path 0) "/\\") (and (< 1 (length path)) (char= #\: (char path 1)))))
+           (same-p (one other) (if (find #\: one) (string-equal one other) (string= one other))))
+      (cond
+        ((or (string= path "") (not (full-p path))) path)
+        ((eql mode 2) (first (last (parts path))))
+        ((or (not (eql mode 1)) (null drawing)) path)
+        (t
+         (let* ((to (parts path)) (from (butlast (parts (uiop:native-namestring drawing))))
+                (common (or (mismatch from to :test #'same-p) (length from)))
+                (separator (if (or (find #\\ path) (find #\: path)) "\\" "/")))
+           (if (and (= 0 common) (or (find #\: (first to)) (find #\: (or (first from) ""))))
+               ;; on another drive
+               path
+               (format nil "~{~A~}~{~A~}"
+                       (if (= common (length from))
+                           (list "." separator)
+                           (loop repeat (- (length from) common) collect ".." collect separator))
+                       (loop for (part . more) on (nthcdr common to)
+                             collect part when more collect separator)))))))))
+
 (defun cador-define-external-reference (host name block-name &optional overlayp file)
   "Make BLOCK-NAME a reference to the drawing file NAME, with its base point, and load
 it (external-references.lisp). T when done; NIL and why when there is no such file, or a block

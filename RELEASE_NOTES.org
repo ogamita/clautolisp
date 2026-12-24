@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.131 / alfe 2.6.131 /
-read-autolisp 2.6.131). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.132 / alfe 2.6.132 /
+read-autolisp 2.6.132). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1014,6 +1014,13 @@ VLE-LICENSELEVEL gives a list; wrong arguments of these functions are errors, no
 VL-VECTOR-PROJECT-POINTTOENTITY on circles, closed polylines and 3DFACEs. As on BricsCAD, and unlike what its
 documentation says, every VL-LOCAL-UNDO-POP goes back to the state of the last push. Objects cannot be given
 annotation scales yet: VL-ANNOTATIVE-SET, -SETSCALES and -REMOVE give nil. Measured on BricsCAD V25 and V27.
+
+*2.6.132*: =-XREF=, =-IMAGE= and =-IMAGEATTACH= write a path that is given in full relative to the drawing, when that has
+a name and REFPATHTYPE is 1 (=.\sub\part.dwg=), as the CADs do; ActiveX and the option Path keep it as it is. A
+relative path is found from the directory of the drawing. New: AddRaster, the properties of raster images
+(Name, ImageFile, Origin, Width, Height, ImageWidth, ImageHeight, ScaleFactor, Rotation, Brightness, Contrast, Fade, ShowRotation,
+Transparency, ImageVisibility, ClippingEnabled) and ClipBoundary. TRIM cuts hatches by ellipses and splines, and those
+that a Fence or a Crossing meets. Measured on AutoCAD 2022, BricsCAD V25 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

@@ -324,6 +324,7 @@
    (:file "cador/source/command-trim-hatch")
    (:file "cador/source/command-pedit-options")
    (:file "cador/source/command-image")
+   (:file "cador/source/raster-images")
    (:file "cador/source/command-xclip")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))

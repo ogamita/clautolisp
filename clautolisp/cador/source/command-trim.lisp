@@ -383,6 +383,30 @@ else as %TAKE-OUT."
               (loop for u in (%crossings host #'at (%spline-samples spline) fence nil) collect (%xy (at u))))))
         (%points-in-common host form fence 0))))
 
+(defun %hatch-pick (host entity points edges crossing)
+  "Where the fence through POINTS takes the hatch ENTITY: on BricsCAD, when it stays in one of the parts that EDGES make
+of it, there; on AutoCAD at the first corner of a CROSSING, and nowhere for a fence."
+  (let* ((loops (mapcar #'%hatch-loop-spans (%hatch-loops (entity-handle-data entity)))))
+    (flet ((in-p (point) (%inside-loops-p loops point))
+           (line (from to) (make-entity-handle :kind :line :data (list (cons 0 "LINE") (cons 10 (%xyz from)) (cons 11 (%xyz to))))))
+      (let ((inside (and (notany #'null loops)
+                         (loop for (from to) on points while to
+                                 thereis (loop for part from 0 to 64
+                                               for point = (%v+ (%xy from) (%v* (/ part 64) (%v- (%xy to) (%xy from))))
+                                               when (in-p point) return point)))))
+        (when inside
+          (%report-edit-option "a hatch in the Fence or the Crossing of TRIM"
+                               "it is cut where a Crossing begins, and not by a Fence"
+                               "it is cut when they stay in one part of it")
+          (if (%command-bricscad-p)
+              (unless (loop for edge in edges
+                              thereis (and (not (eq edge entity))
+                                           (loop for curve in (%edge-curves host edge)
+                                                   thereis (loop for (from to) on points while to
+                                                                   thereis (some #'in-p (%fence-points host curve (line from to)))))))
+                inside)
+              (let ((first (%xy (first points)))) (and crossing (in-p first) first))))))))
+
 (defun %fence-picks (host points &optional once)
   "What a fence through POINTS meets, ((ENTITY . POINT) ...) along it; an entity comes for its first meeting
 only when ONCE."
@@ -465,7 +489,13 @@ Edge, eRase and Undo."
                (loop for (entity . point) in picks
                      unless (or (entity-handle-deleted-p entity)
                                 (eq :none (nth-value 2 (%path-range (%cut-form host entity)))))
-                       do (change entity point))))
+                       do (change entity point)))
+             (change-hatches (points crossing)
+               (when (and trims (rest points))
+                 (loop for entity in (%selectable-entities host)
+                       for pick = (and (eq :hatch (entity-handle-kind entity))
+                                       (%hatch-pick host entity points (edges-now) crossing))
+                       when pick do (change entity pick)))))
       (unless (quick-p) (take-edges))
       (loop
         (let ((token (first tokens)))
@@ -490,13 +520,16 @@ Edge, eRase and Undo."
              (pop tokens)
              (let ((points (loop while (%command-token-point (first tokens)) collect (%command-token-point (pop tokens)))))
                (when (equal "" (first tokens)) (pop tokens))
-               (change-all (%fence-picks host points))))
+               (change-all (%fence-picks host points))
+               (change-hatches points nil)))
             ((and (%command-option-p token "c" "crossing") (%command-token-point (second tokens))
                   (%command-token-point (third tokens)))
              (pop tokens)
              (let* ((p1 (%command-token-point (pop tokens))) (p2 (%command-token-point (pop tokens))))
                (setf start p1)
-               (change-all (%crossing-picks host p1 p2))))
+               (change-all (%crossing-picks host p1 p2))
+               (destructuring-bind ((x1 y1) (x2 y2)) (list (%xy p1) (%xy p2))
+                 (change-hatches (list p1 (list x1 y2) p2 (list x2 y1) p1) t))))
             (t (multiple-value-bind (entity pick rest) (%take-pick host tokens)
                  (unless (or entity pick) (return))
                  (setf tokens rest)

@@ -50,9 +50,36 @@ is one part in two spans."
                    (t (return nil)))
             finally (return (nreverse spans)))))
 
+;;; AutoCAD cuts a hatch by lines in the place of an ellipse, 34 for a whole one, and of a
+;;; spline, 43 for one of three pieces, all of the same step of the parameter. What these numbers depend on is not
+;;; measured (SPEC-UNCERTAIN). BricsCAD writes edges
+;;; that are ellipses and splines; here it gets the lines too, closer to the curve.
+
+(defun %curve-samples (entity)
+  "Points of the ELLIPSE or the SPLINE ENTITY, ((X Y) ...)."
+  (%report-edit-option "TRIM of a hatch by an ellipse or a spline" "the hatch gets short lines in its place"
+                       "the hatch gets the curve")
+  (let ((data (entity-handle-data entity)) (finer (if (%command-bricscad-p) 8 1)))
+    (if (eq :ellipse (entity-handle-kind entity))
+        (let* ((from (%num (%group data 41 0))) (turn (* 2 pi))
+               (sweep (- (%num (%group data 42 turn)) from)) (sweep (if (< sweep 1d-9) (+ sweep turn) sweep)))
+          (loop for u in (%samples from (+ from sweep) (* finer (max 2 (ceiling (- (* 34 (/ sweep turn)) 1d-6)))))
+                collect (%xy (%ellipse-point data u))))
+        (let ((form (%spline-form entity)))
+          (and form
+               (multiple-value-bind (from to) (%spline-ends form)
+                 (let ((pieces (1- (length (remove-duplicates (remove-if-not (lambda (knot) (<= from knot to))
+                                                                             (sf-knots form)))))))
+                   (loop for u in (%samples from to (* finer (round (* 43 pieces) 3)))
+                         collect (%xy (%spline-point form u))))))))))
+
+(defun %chords (points)
+  "The spans of the lines from one of POINTS to the next, each a part of its own."
+  (loop for (from to) on points for part from 0 while to collect (list part from to 0.0d0)))
+
 (defun %edge-spans (entity reach)
-  "((PART FROM TO BULGE) ...) of the edge ENTITY, NIL for an ellipse or a spline; a ray and an xline have the length
-REACH."
+  "((PART FROM TO BULGE) ...) of the edge ENTITY; an ellipse and a spline are short lines, a ray and an xline have the
+length REACH."
   (flet ((groups (code) (%entity-group-value entity code))
          (one-part (spans) (mapcar (lambda (span) (cons 0 span)) spans)))
     (let ((spans (case (entity-handle-kind entity)
@@ -60,6 +87,7 @@ REACH."
                    ((:ray :xline)
                     (let ((at (%xy (groups 10))) (way (%v* reach (%vunit (%xy (groups 11))))))
                       (one-part (list (list (if (eq :ray (entity-handle-kind entity)) at (%v- at way)) (%v+ at way) 0.0d0)))))
+                   ((:ellipse :spline) (%chords (%curve-samples entity)))
                    (:lwpolyline (loop for (nil . span) across (%spans-of entity) for part from 0 collect (cons part span)))
                    (:circle (one-part (%arc-spans (%xy (groups 10)) (%num (groups 40)) 0.0d0 (* 2 pi))))
                    (:arc (let ((start (%num (groups 50))))
