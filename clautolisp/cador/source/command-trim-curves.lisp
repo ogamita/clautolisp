@@ -386,4 +386,24 @@ cut at its start how long it is."
                             for corner = (%entity-group-value entity code) when corner collect (%3d corner))))
          (loop for (a b) on (append corners (list (first corners))) while b
                when (< 0 (%distance-2d a b)) collect (%made-line entity a b)))))
+    ((:text :mtext :attdef) (%text-frame host entity))
     (t (list entity))))
+
+(defun %text-frame (host entity)
+  "The sides of the frame that a text is as an edge: a quarter of its height around the ink; around an MTEXT, and what
+it was given for its width, a third on AutoCAD."
+  (let* ((bricscad (%command-bricscad-p)) (kind (entity-handle-kind entity))
+         (corners (case kind
+                    (:mtext
+                     (%report-edit-option "an MTEXT for an edge" "its frame has its width and a third of its height more"
+                                          "its frame has the width of its text and a quarter of its height more")
+                     (%mtext-corners entity :margin (if bricscad 1/4 1/3) :as-ink bricscad))
+                    (:attdef
+                     (%report-edit-option "an ATTDEF for an edge" "it is no edge" "its frame is an edge")
+                     (and bricscad (%text-corners entity :bricscad t :margin 1/4)))
+                    (t (%text-corners entity :bricscad t :margin 1/4))))
+         (motion (and corners (not (eq :mtext kind)) (%plane-axes (%3d (or (%entity-group-value entity 210) '(0 0 1)))))))
+    (declare (ignore host))
+    (when corners
+      (destructuring-bind (a b d c) (if motion (mapcar (lambda (corner) (%plane->world motion corner)) corners) corners)
+        (loop for (from to) on (list a b c d a) while to collect (%made-line entity from to))))))

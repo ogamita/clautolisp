@@ -1,5 +1,5 @@
 ;;;; command-trim.lisp -- TRIM, EXTEND and BREAK of lines, rays, xlines, arcs, circles, ellipses and light
-;;;; polylines; the others are in command-trim-curves.lisp. Measured in AutoCAD 2022, BricsCAD V25.2 and V27:
+;;;; polylines; the others are in command-trim-curves.lisp and command-trim-hatch.lisp. Measured in AutoCAD 2022, BricsCAD V25.2 and V27:
 ;;;; probes/sunset/probe-trim-extend.lsp, -2.lsp, -3.lsp and -4.lsp.
 
 (in-package #:clautolisp.cador)
@@ -267,6 +267,8 @@ made of the second part, or NIL. OPENED says to take a closed curve as an open o
 (defun %trim-at (host entity pick edges)
   "Take the part of ENTITY at PICK out, between the edges beside it: :NONE when no edge meets the entity,
 else as %TAKE-OUT."
+  (when (eq :hatch (entity-handle-kind entity))
+    (return-from %trim-at (%trim-hatch-at host entity pick edges)))
   (let ((form (%cut-form host entity)))
     (multiple-value-bind (low high closed) (%path-range form)
       (if (eq :none closed)
