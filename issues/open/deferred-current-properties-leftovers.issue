@@ -6,15 +6,13 @@
 #+DEPENDS: -
 #+BRANCH: -
 
-Since 2.6.106 new entities take CECOLOR, CELTYPE, CELTSCALE, CELWEIGHT, CETRANSPARENCY and THICKNESS, as
-BricsCAD V26 (macOS) answered on 2026-12-24 to =probes/sunset/probe-current-properties.lsp= and =-2=
-(=cador/source/current-properties.lisp=).
+Since 2.6.106 new entities take CECOLOR, CELTYPE, CELTSCALE, CELWEIGHT, CETRANSPARENCY and THICKNESS
+(=cador/source/current-properties.lisp=), as BricsCAD V26 answered to
+=probes/sunset/probe-current-properties.lsp= and =-2=. AutoCAD 2022, BricsCAD V25 and V27 were measured on
+2026-12-24: V25 and V27 do as V26, and 2.6.109 does what AutoCAD does where it differs.
 
 Left:
 
-- run both probes on AutoCAD 2022, and on BricsCAD V25 / V27. Every dialect follows V26 for now. The one to
-  look at first is the thickness that ENTMAKE gives.
-- =(39 . 0.0)= given to ENTMAKE is listed here by ENTGET, not there.
-- FILLET: the arc has what both lines share; BricsCAD gave it the current transparency too. Lines that differ
-  are not measured.
-- the HATCH of V26 has extended data of its own: ACAD and HATCHBACKGROUNDCOLOR.
+- the HATCH of BricsCAD has extended data of its own: ACAD and HATCHBACKGROUNDCOLOR; AutoCAD's has GradientColor.
+- -BOUNDARY from a point of the view makes nothing here when the view does not show the boundary.
+- FILLET of lines whose properties differ is not measured.

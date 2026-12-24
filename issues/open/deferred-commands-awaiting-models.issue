@@ -41,12 +41,12 @@ The full measurements are in issues/closed/autolisp-spec-alref-commands.issue,
 
 HELIX was in this table; it is built since 2.6.102 (entity-family-3d-solids).
 
-GROUP, -GROUP and UNGROUP were too; they are built since 2.6.103, from what BricsCAD V26 (macOS) answers.
-Still to do: AutoCAD 2022 and BricsCAD V25 / V27 on =probes/sunset/probe-group-commands.lsp= and =-2.lsp= (the
-Windows machine was out of reach on 2026-12-24). On AutoCAD these come from its documentation, unmeasured:
-the prompts of GROUP, UNGROUP of an entity given by its name, the positions of -GROUP Order, the case of a
-renamed group, the names refused, and the groups COPY, MIRROR and -ARRAY make. Not measured anywhere: MIRROR
-that erases its source (the original group keeps no entity here), and a selection by _L or _P of a member.
+GROUP, -GROUP and UNGROUP were too; they are built since 2.6.103, and measured on AutoCAD 2022, BricsCAD V25, V26 and
+V27 (=probes/sunset/probe-group-commands*.lsp=, 2026-12-24). Left: on AutoCAD =dictremove= of an unnamed group gives its
+name and leaves it, and =dictrename= of it is nil; here both do what they say. Not measured anywhere: MIRROR that
+erases its source (the original group keeps no entity here), and a selection by _L or _P of a member. AutoCAD
+hangs on a bad name given to -GROUP one token at a time, BricsCAD V27 on MOVE _G of a group that is not
+selectable, and on a MOVE that removes a member of a group from its selection.
 
 ## Acceptance
 

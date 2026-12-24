@@ -1365,6 +1365,55 @@ reported in another way, by the notice of cador."
  '(("clautolisp: the ticket" . "issues/closed/deferred-error-catalogue-command.issue")))
 
 (register-dialect-warning
+ :tag "group-command"
+ :title "A command that makes or copies groups"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [group-command] in C:DEMO: COMMAND given a name of group with a space: it is refused on AutoCAD, it is accepted on BricsCAD"
+ :dialects
+ "AutoCAD 2022 refuses a name of group with a space, writes the new name of a renamed
+group in capitals, gives a copy of a group no description, and explodes with UNGROUP
+the group of an entity given by its name. BricsCAD V25 / V26 / V27
+accept the space, keep the letters as given, copy the description, and find no group
+for UNGROUP there. The BricsCAD
+dialects do as BricsCAD, the others as AutoCAD."
+ :rationale
+ "The group has not the same name or description on the two products."
+ :references
+ '(("clautolisp: the ticket" . "issues/open/deferred-commands-awaiting-models.issue")))
+
+(register-dialect-warning
+ :tag "special-form-function"
+ :title "APPLY or MAPCAR of IF or PROGN"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [special-form-function] in C:DEMO: APPLY given the special form IF: it is called on AutoCAD, an error on BricsCAD"
+ :dialects
+ "(apply 'if '(nil 2 3)) is 3 and (mapcar 'progn '(1 2)) is (1 2) on AutoCAD 2022,
+errors on BricsCAD V25 / V26 / V27. The BricsCAD dialects signal, the others answer."
+ :rationale
+ "The program stops on BricsCAD. A lambda works on both."
+ :references
+ '(("clautolisp: the ticket" . "issues/open/deferred-special-forms-as-functions.issue")))
+
+(register-dialect-warning
+ :tag "sysvar-word"
+ :title "SETVAR of CETRANSPARENCY with a word"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [sysvar-word] in C:DEMO: SETVAR given the word ByLayer or ByBlock for CETRANSPARENCY: an error, the variable refuses it on AutoCAD, -1 or -2 on BricsCAD"
+ :dialects
+ "(setvar \"CETRANSPARENCY\" \"ByLayer\") is an error on AutoCAD 2022; on BricsCAD V25 / V26 /
+V27 it sets -1, and \"ByBlock\" -2. The AutoCAD dialects signal, the others take the word."
+ :rationale
+ "The variable keeps its value on AutoCAD. The numbers -1 and -2 are for both."
+ :references
+ '(("clautolisp: the ticket" . "issues/open/deferred-current-properties-leftovers.issue")))
+
+(register-dialect-warning
  :tag "trans-space"
  :title "TRANS to or from what is no coordinate system"
  :kind :vendor-divergence

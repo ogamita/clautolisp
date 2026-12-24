@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.108 / alfe 2.6.108 /
-read-autolisp 2.6.108). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.109 / alfe 2.6.109 /
+read-autolisp 2.6.109). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -835,6 +835,16 @@ did nothing. ~tblnext~ no longer gives ~*Model_Space~, ~*Paper_Space~, ~ByLayer~
 while dimension variables differ from the current style keeps the differences as its own overrides, for ActiveX
 too with the BricsCAD dialects. Also new: ~-VIEW~ (save, window, restore, delete and the standard views) and
 ~REVERSE~ (lines, polylines, splines).
+
+2.6.109: a command can be given one answer at a time, ~(foreach x answers (command x))~, whatever the command:
+many ended too soon and drew nothing, among them ~-GROUP~, ~-INSERT~, ~ARC~, ~ROTATE~ with Reference and ~MLINE~.
+A text or a name that is also the name of a command, or a letter such as ~C~, answers the open command. The
+AutoCAD dialects do what AutoCAD 2022 does where it differs from BricsCAD: ~-GROUP~ and ~UNGROUP~ (a new name in
+capitals, no space in a name, a taken name asked again); the current properties that new entities take (thickness
+of texts and rectangles, transparency of copies); ~-RENAME~, ~-ATTDEF~, ~-VIEW~ and ~-DIMSTYLE~; ~DIMRADIUS~,
+~DIMDIAMETER~, ~DIMANGULAR~, ~DIMORDINATE~, ~DIMCONTINUE~ and ~LEADER~; the characters of the text of a diameter
+or an angle; and ~apply~ or ~mapcar~ of ~'if~, ~'progn~ and ~'repeat~, which are errors on BricsCAD. ~entget~ lists
+the group 91 of each vertex after ~PEDIT~ and ~REVERSE~.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

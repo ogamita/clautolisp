@@ -92,7 +92,7 @@ so a host that never sets CMDECHO keeps echoing. system-variables.issue
 (defconstant +input-end+ :input-end)
 
 (defvar *command-run* nil "The COMMAND-RUN of the running top-level command.")
-(defvar *options-taken* '() "The tokens that spelled an option in the running command.")
+(defvar *options-taken* '() "The tokens the running command took as an option, a name or a text.")
 (defvar *continued-tokens* nil "The tokens that go on with an open command, while it runs again.")
 
 (defstruct (command-run (:conc-name run-))
@@ -118,6 +118,20 @@ so a host that never sets CMDECHO keeps echoing. system-variables.issue
           (setf (run-snapshot run) (clautolisp.drawing:copy-drawing (run-drawing run))))
         (setf (run-wants-more run) t)))
     t))
+
+(defun %rest-after-command (rest)
+  "REST, what a command left of its tokens, without the mark of the end. One that took the mark
+wanted more input."
+  (when (and *command-run* (not (member +input-end+ rest)) (not (run-wants-more *command-run*)))
+    (%note-input-end +input-end+))
+  (remove +input-end+ rest))
+
+(defun %text-token (token)
+  "TOKEN when it is a string, which the command takes as a name or a text even when a command has
+that name; NIL otherwise."
+  (when (and (not (%note-input-end token)) (stringp token))
+    (push token *options-taken*)
+    token))
 
 (defparameter *commands-of-one-call*
   '("NEW" "OPEN" "CLOSE" "CLOSEALL" "QSAVE" "SAVE" "SAVEAS" "LOAD" "MENULOAD" "CUILOAD" "UNDO" "U")
@@ -173,9 +187,18 @@ cannot stay open."
                           :count clautolisp.drawing:*drawing-modification-count*
                           :previous-ucss (gethash host *ucs-previous-stacks*))))))
 
+(defun %command-alias-p (host name)
+  (and (assoc name (ignore-errors (host-command-aliases host)) :test #'string-equal) t))
+
 (defun %known-command-token-p (host token)
+  "Whether TOKEN is the name of a command. A keyboard alias is not: C, T or LA answer the open command."
   (let ((name (and (stringp token) (%command-name token))))
-    (and name (%command-handler host (%resolve-command-name host name)) t)))
+    (and name
+         (or (find #\. token)
+             (%command-handler host name)
+             (not (%command-alias-p host name)))
+         (%command-handler host (%resolve-command-name host name))
+         t)))
 
 (defun %go-on-with-command (host run new)
   "Run the open command RUN again with the tokens NEW after its own. When it takes none of them,
@@ -467,7 +490,7 @@ SPEC-UNCERTAIN: AUNITS/ANGDIR-sensitive angular input is not modelled (deferred-
                                      '(0 . 0)))))
           ((%command-option-p token "s" "style")
            (pop tokens)
-           (when (stringp (first tokens)) (setf style (pop tokens))))
+           (when (%text-token (first tokens)) (setf style (pop tokens))))
           ((%command-token-point token)
            (setf point (%command-token-point (pop tokens)))
            (return))
@@ -521,7 +544,7 @@ SPEC-UNCERTAIN: AUNITS/ANGDIR-sensitive angular input is not modelled (deferred-
   (multiple-value-bind (place tokens) (%text-place host tokens)
     (cond ((null place) tokens)
           ((or (null tokens) (%note-input-end (first tokens))) tokens)
-          (t (when (stringp (first tokens))
+          (t (when (%text-token (first tokens))
                (%place-text host place (list (cons 0 "TEXT") (cons 1 (pop tokens))) 73))
              tokens))))
 
@@ -539,19 +562,20 @@ which AFLAGS keeps; the tag; the prompt, unless it is constant; the value; the p
                    (pop tokens)
                    (when bit (setf modes (logxor modes bit))))))))
     (host-setvar host "AFLAGS" modes)
-    (flet ((ask () (if (or (null tokens) (%note-input-end (first tokens)) (not (stringp (first tokens))))
-                       (return-from %cmd-attdef tokens)
-                       (pop tokens))))
+    (flet ((ask () (if (%text-token (first tokens)) (pop tokens) (return-from %cmd-attdef tokens))))
       (let ((tag (loop for tag = (ask) unless (string= tag "") return (string-upcase tag))))
         (unless (logtest 2 modes)
           (setf prompt (ask))
-          (when (string= prompt "") (setf prompt tag)))
+          (when (and (string= prompt "") (%command-bricscad-p)) (setf prompt tag)))
         (let ((value (ask)))
           (multiple-value-bind (place tokens) (%text-place host tokens)
             (when place
               (%place-text host place
-                           (list (cons 0 "ATTDEF") (cons 1 value) (cons 3 (or prompt "")) (cons 2 tag)
-                                 (cons 70 (logand 15 modes)) (cons 280 (if (logtest 16 modes) 1 0)))
+                           (append (list (cons 0 "ATTDEF") (cons 1 value))
+                                   ;; AutoCAD lists a version first
+                                   (when (eq (%current-product) :autocad) (list (cons 280 0)))
+                                   (list (cons 3 (or prompt "")) (cons 2 tag) (cons 70 (logand 15 modes))
+                                         (cons 280 (if (logtest 16 modes) 1 0))))
                            74))
             tokens))))))
 
@@ -766,17 +790,38 @@ the selection (subentity runs included) displaced by the two points, as MOVE."
           (%copy-moved host entity (apply #'%translation vector) :in-command t)))
       tokens)))
 
+(defun %reference-angle (base tokens)
+  "(values DEGREES REST) from an angle to another one: a number, or two points for the first one and
+a point for the second. NIL when the input ends before."
+  (flet ((way (from to) (let ((d (%v- to from))) (* (atan (second d) (first d)) (/ 180 pi)))))
+    (let* ((given (first tokens)) (from (%command-token-point given)) (old nil))
+      (cond ((equal given "") (setf old 0.0d0))
+            (from (let ((to (%command-token-point (second tokens))))
+                    (when to (pop tokens) (setf old (way from to)))))
+            (t (setf old (%command-token-number given))))
+      (let* ((next (second tokens)) (point (and old (%command-token-point next)))
+             (new (and old (if point (way base point) (%command-token-number next)))))
+        (if new
+            (values (- new old) (cddr tokens))
+            (values nil tokens))))))
+
 (defun %cmd-rotate (host tokens)
   "ROTATE: object selection, RETURN, base point, rotation angle —
 command angular input, read in decimal degrees (the TEXT note on
-AUNITS applies) and applied in radians."
+AUNITS applies) and applied in radians. Reference: the angle there is, by
+a number or by two points, and the new one, by a number or by a point from
+the base."
   (multiple-value-bind (entities tokens) (%command-selection host tokens)
     (let ((base (%command-token-point (first tokens))))
       (when base
         (pop tokens)
-        (let ((angle (%command-token-number (first tokens))))
+        (let ((angle (cond ((%command-option-p (first tokens) "r" "reference")
+                            (multiple-value-bind (angle rest) (%reference-angle base (rest tokens))
+                              (setf tokens rest)
+                              angle))
+                           ((%command-token-number (first tokens))
+                            (%command-token-number (pop tokens))))))
           (when angle
-            (pop tokens)
             (let ((motion (%rotation base (%command-direction '(0.0d0 0.0d0 1.0d0))
                                      (* angle (/ pi 180.0d0)))))
               (dolist (entity entities)
@@ -791,7 +836,7 @@ the vendor command contract. A same-name definition is redefined (its
 previous contents erased), which the SCHMS factory guarantees never
 happens (it purges beforehand)."
   (let ((name (first tokens)))
-    (unless (and (stringp name)
+    (unless (and (%text-token name)
                  (plusp (length name))
                  (not (%command-token-point name))
                  (not (%command-token-number name))
@@ -845,11 +890,12 @@ happens (it purges beforehand)."
   "TOKEN as a name/value string: a non-empty string that is not the PAUSE
 token and does not read as a coordinate point. Numbers pass (they are strings
 here); callers that need a number use %COMMAND-TOKEN-NUMBER."
-  (and (stringp token)
+  (and (not (%note-input-end token))
+       (stringp token)
        (plusp (length token))
        (not (string= token "\\"))
        (not (%command-token-point token))
-       token))
+       (%text-token token)))
 
 (defun %explicit-command-token-p (token)
   "True when TOKEN is an explicit command invocation — the SCHMS idiom drives
@@ -874,14 +920,14 @@ so a following `._LINE'/`-INSERT' still runs. Options like `_e' are consumed."
           ((%explicit-command-token-p (first tokens)) (return tokens))
           (t (pop tokens)))))
 
-(defun %collect-points (tokens)
-  "Collect leading coordinate points; returns (values POINTS REMAINING). A
+(defun %collect-points (tokens &optional count)
+  "Collect leading coordinate points, COUNT at most; returns (values POINTS REMAINING). A
 Close/RETURN or any non-point ends collection (RETURN is consumed)."
   (let ((points '()) (closed nil))
     (loop
       (let ((token (first tokens)))
         (cond
-          ((null tokens) (return))
+          ((or (null tokens) (eql count (length points))) (return))
           ((equal token "") (pop tokens) (return))
           ((%command-token-point token)
            (push (%command-token-point token) points) (pop tokens))
@@ -970,7 +1016,7 @@ forms (End, chord Length, Direction, Radius) degrade to record-only."
            (%arc-from-center host center start (cdddr tokens))
            (cddr tokens))))
     (t
-     (multiple-value-bind (points tokens) (%collect-points tokens)
+     (multiple-value-bind (points tokens) (%collect-points tokens 3)
        (when (= (length points) 3)
          (destructuring-bind (p1 p2 p3) points
            (multiple-value-bind (center radius) (%circumscribe p1 p2 p3)
@@ -1190,7 +1236,7 @@ like attribute values are consumed so the driven sequence keeps flowing."
                                    for flags = (or (%entity-group-value attdef 70) 0)
                                    collect (and attreq
                                                 (not (logtest 8 flags))
-                                                (stringp (first tokens))
+                                                (%text-token (first tokens))
                                                 (not (%explicit-command-token-p
                                                       (first tokens)))
                                                 (let ((answer (pop tokens)))
@@ -1218,7 +1264,7 @@ like attribute values are consumed so the driven sequence keeps flowing."
           (when attreq
             (loop
               (let ((token (first tokens)))
-                (cond ((null tokens) (return))
+                (cond ((or (null tokens) (eq token +input-end+)) (return))
                       ((equal token "") (pop tokens) (return))
                       ((%explicit-command-token-p token) (return))
                       ((%command-token-point token) (return))
@@ -1503,12 +1549,12 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                                                             (1+ *cador-command-nesting*)))
                                                       (funcall '%call-in-ucs host name
                                                                (lambda ()
-                                                                 (prog1 (remove +input-end+
-                                                                                (funcall handler host
-                                                                                         (if run
-                                                                                             (append (rest tokens)
-                                                                                                     (list +input-end+))
-                                                                                             (rest tokens))))
+                                                                 (prog1 (%rest-after-command
+                                                                         (funcall handler host
+                                                                                  (if run
+                                                                                      (append (rest tokens)
+                                                                                              (list +input-end+))
+                                                                                      (rest tokens))))
                                                                    (when *command-copies*
                                                                      (funcall '%copy-groups host
                                                                               (reverse *command-copies*)))))))
@@ -1531,10 +1577,13 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                       (when continued
                         ;; the first command alone goes on
                         (let ((new (shiftf continued nil)))
-                          (when (or (<= (length new) (length rest))
+                          (when (or (and (<= (length new) (length rest))
+                                         (not (and run (run-wants-more run))))
                                     (and (%known-command-token-p host (first new))
                                          (not (member (first new) *options-taken*))))
                             (throw 'not-continued run))))
+                      ;; it left what it took unread: it wants more after that
+                      (when (and run (run-wants-more run)) (setf rest '()))
                       (when (and run (null rest)) (%close-run host run))
                       (setf tokens rest)))
                    ;; A LISP command: its own errors are the program's to see.

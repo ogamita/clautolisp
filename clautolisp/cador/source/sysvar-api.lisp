@@ -613,9 +613,14 @@ ERRNO 22 on AutoCAD, unchanged on BricsCAD."
          (cell (cador-sysvar host string)))
     ;; the words that BricsCAD V26 takes, -1 and -2 for GETVAR (probe-current-properties.lsp)
     (when (string-equal string "CETRANSPARENCY")
-      (let ((word (%com-string value)))
-        (cond ((equalp word "ByLayer") (setf value -1))
-              ((equalp word "ByBlock") (setf value -2)))))
+      (let ((given (position (%com-string value) '("ByLayer" "ByBlock") :test #'equalp)))
+        (when given
+          (clautolisp.autolisp-runtime:report-vendor-divergence
+           "sysvar-word" "SETVAR" "the word ByLayer or ByBlock for CETRANSPARENCY"
+           "an error, the variable refuses it" "-1 or -2")
+          (when (eq (ignore-errors (%current-product)) :autocad)
+            (%setvar-refuse 0 string value))
+          (setf value (- -1 given)))))
     (%note-clautolisp-sysvar-access string)
     (cond
       ;; Unknown and read-only names: an error on both products, leaving

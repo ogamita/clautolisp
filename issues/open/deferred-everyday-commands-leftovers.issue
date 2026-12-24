@@ -7,17 +7,18 @@
 #+BRANCH: -
 
 Since 2.6.107 cador has 3DFACE, -ATTDEF, -STYLE, -RENAME, -PURGE, -COLOR, SETVAR, ELEV, LIMITS, BASE, SNAP,
-GRID, ORTHO, -OSNAP, REGEN and the like, and the names of the system variables as commands, as BricsCAD V26
-(macOS) answered on 2026-12-24 to =probes/sunset/probe-everyday-commands.lsp= and =-2=.
+GRID, ORTHO, -OSNAP, REGEN and the like, and the names of the system variables as commands. Measured on
+AutoCAD 2022, BricsCAD V25, V26 and V27 on 2026-12-24 (=probes/sunset/probe-everyday-commands.lsp= and =-2=).
 
 Left:
 
-- run both probes on AutoCAD 2022, and on BricsCAD V25 / V27.
 - the forms without the dash (STYLE, RENAME, PURGE, COLOR, ATTDEF, OSNAP) open a dialog on the products; here
   they are the same as those with it. DTEXT waits in its editor on BricsCAD V26 (macOS), and is TEXT here.
-- -STYLE: BricsCAD refuses a font it does not find, and keeps no file name (group 3) for arial.ttf; cador has
-  no font folders and keeps the name.
+- -STYLE: BricsCAD refuses a font it does not find (AutoCAD hangs), and keeps no file name (group 3) for
+  arial.ttf; cador has no font folders and keeps the name.
 - -PURGE takes the options for materials, regapps, groups and the like and does nothing.
-- -LAYOUT (V26 changed nothing in the probe) is not made. -VIEW, REVERSE and the commands that make dimensions
-  are, since 2.6.108: see [[file:deferred-dimension-commands-leftovers.issue]].
+- *-LAYOUT* is not made. BricsCAD V27 and V25 make, copy, rename, delete and set layouts with it (V26 on macOS
+  changed nothing in the probe).
+- BricsCAD V25: AFLAGS starts at 0, not 16, so that its ATTDEFs are not locked in place; -PURGE takes the answers
+  Yes / No otherwise; REVERSE stays open.
 - the ACI colour books of -COLOR.

@@ -2127,6 +2127,13 @@ x1 y1 x2 y2 ...; bulges are set afterwards with SetBulge."
      (append (list (cons 0 "LWPOLYLINE") (cons 100 "AcDbEntity")
                    (cons 100 "AcDbPolyline") (cons 8 (%current-layer-name host))
                    (cons 90 (/ (length xs) 2)) (cons 70 0))
+             (let ((elevation (%num (%sysvar-value host "ELEVATION" 0.0d0))))
+               ;; probe-current-properties-2.lsp, 2026-12-24
+               (unless (zerop elevation)
+                 (clautolisp.autolisp-runtime:report-vendor-divergence
+                  "entity-group" "AddLightWeightPolyline" "points while ELEVATION is not 0"
+                  "it is at this elevation" "it is at 0")
+                 (when (eq (%current-product) :autocad) (list (cons 38 elevation)))))
              (loop for (x y) on xs by #'cddr collect (list 10 x y)))
      'add-lwpolyline)))
 

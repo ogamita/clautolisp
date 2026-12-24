@@ -17,8 +17,7 @@ Left over from [[file:../closed/deferred-activex-entities-and-fits.issue][deferr
     place the arrows and a long text in other ways; so does AutoCAD with the point of the line of an
     =ARC_DIMENSION= of radius 7, at 2/3 of the arc instead of 1/3;
   - a negative =DIMCEN= (centre lines) is not measured.
-- The text of an AutoCAD diameter or angle (=results/dimension-characters*=): =entget= gives the 7
-  characters =\U+2205= and =\U+00B0= where ours gives one character; =TextString= gives =Ø= for the first.
+- The text of an AutoCAD diameter (=results/dimension-characters*=): =TextString= gives =Ø= for =\U+2205=.
 - =GetLoopAt= of a hatch: not implemented, an error. AutoCAD 2022 stopped at
   =(vla-getloopat hatch 0 'a)=: do not probe it there. BricsCAD is not measured.
 - =CMLSTYLE= of a new drawing is =STANDARD= on AutoCAD 2022, =Standard= here until it is set.

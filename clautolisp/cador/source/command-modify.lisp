@@ -76,9 +76,9 @@ property group) when absent."
   "Consume 'option value' pairs until RETURN, applying each to ENTITIES."
   (loop
     (let ((token (first tokens)))
-      (cond ((null tokens) (return))
+      (cond ((or (null tokens) (%note-input-end token)) (return))
             ((equal token "") (pop tokens) (return))
-            ((and (stringp token) (%property-option token) (stringp (second tokens)))
+            ((and (stringp token) (%property-option token) (not (%note-input-end (second tokens))) (stringp (second tokens)))
              (let ((option (%property-option token)) (value (second tokens)))
                (when (eq option :layer) (%ensure-layer-exists *current-command-host* value))
                (dolist (e entities) (%apply-property e option value))

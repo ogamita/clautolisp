@@ -157,12 +157,15 @@ there is no dimension."
                 ((%command-option-p token "t" "text")
                  (pop tokens)
                  (unless (%note-input-end (first tokens))
-                   (when (stringp (first tokens)) (store :text (first tokens)))
+                   (when (%text-token (first tokens)) (store :text (first tokens)))
                    (pop tokens)))
-                ;; the text of the editor is not read
+                ;; the editor: AutoCAD takes the next string for its text, BricsCAD does not read it
                 ((%command-option-p token "m" "mtext")
                  (pop tokens)
-                 (unless (%note-input-end (first tokens)) (pop tokens)))
+                 (unless (%note-input-end (first tokens))
+                   (when (and (eq (%current-product) :autocad) (%text-token (first tokens)))
+                     (store :text (first tokens)))
+                   (pop tokens)))
                 ((%command-option-p token "a" "angle")
                  (multiple-value-bind (angle rest) (%take-angle (rest tokens))
                    (setf tokens rest)
@@ -172,7 +175,7 @@ there is no dimension."
 (defun %add-command-dimension (host answers function &optional place)
   "Make the dimension whose groups FUNCTION returns, with the :TEXT and the :ANGLE of ANSWERS and its
 text at PLACE; its entity."
-  (let* ((text (getf answers :text)) (angle (getf answers :angle))
+  (let* ((text (getf answers :text)) (angle (getf answers :angle)) (*command-place-p* t)
          (*dimension-data* (append (list (cons 3 (%current-dimstyle-name host))
                                          (cons 70 (if place 128 0)))
                                    (and place (list (cons 11 place)))
@@ -212,7 +215,9 @@ text at PLACE; its entity."
 (defun %linear-angle (from to place answers)
   "The angle of the line of DIMLINEAR: upright when PLACE is beside the box of FROM and TO, not over
 or under it."
-  (flet ((within-p (value a b) (<= (min a b) value (max a b))))
+  (flet ((within-p (value a b)
+           ;; AutoCAD: on the edge is not beside
+           (funcall (if (eq (%current-product) :autocad) #'< #'<=) (min a b) value (max a b))))
     (cond ((getf answers :horizontal) 0.0d0)
           ((getf answers :vertical) (/ pi 2))
           ((getf answers :rotated))
@@ -320,9 +325,11 @@ out of it, or NIL when it is on it."
                 (%add-command-dimension
                  host answers
                  (lambda ()
-                   (%add-dim-radial-large
-                    host nil center (%on-circle center radius angle) override jog
-                    (%num (%dimension-setting host "DIMJOGANG" (/ pi 4)))))))))
+                   ;; the text is one that was placed
+                   (let ((groups (%add-dim-radial-large
+                                  host nil center (%on-circle center radius angle) override jog
+                                  (%num (%dimension-setting host "DIMJOGANG" (/ pi 4))))))
+                     (%put-group groups 70 (logior 128 (%group groups 70 0)))))))))
           tokens)))))
 
 (defun %cmd-dimarc (host tokens)
@@ -391,6 +398,8 @@ out of it, or NIL when it is on it."
                      (setf tokens rest)
                      (when other
                        (flet ((end (entity code) (%into-ucs (%3d (%entity-group-value entity code)))))
+                         ;; the line that is picked last is the first one on AutoCAD
+                         (when (eq (%current-product) :autocad) (rotatef entity other))
                          (setf maker (lambda (place)
                                        (%add-dim-2-line-angular host (end entity 10) (end entity 11)
                                                                 (end other 10) (end other 11) place))))))))))
@@ -409,7 +418,9 @@ out of it, or NIL when it is on it."
         (let* ((way (%v- end point))
                (x-p (cond ((getf answers :x) t)
                           ((getf answers :y) nil)
-                          (t (>= (abs (second way)) (abs (first way)))))))
+                          ;; as far over as beside: x on BricsCAD, y on AutoCAD
+                          (t (funcall (if (eq (%current-product) :autocad) #'> #'>=)
+                                      (abs (second way)) (abs (first way)))))))
           (%add-command-dimension
            host answers (lambda () (%add-dim-ordinate host nil point end (if x-p -1 0))))))
       tokens)))
@@ -446,7 +457,10 @@ out of it, or NIL when it is on it."
 (defun %linear-series-angle (data)
   (if (equal "AcDbRotatedDimension" (%dimension-class data))
       (%num (%group data 50 0.0d0))
-      (%angle-of (%v- (%flat (%3d (%group data 14))) (%flat (%3d (%group data 13)))))))
+      ;; AutoCAD goes on the other way
+      (mod (+ (%angle-of (%v- (%flat (%3d (%group data 14))) (%flat (%3d (%group data 13)))))
+              (if (eq (%current-product) :autocad) pi 0.0d0))
+           (* 2 pi))))
 
 (defun %next-dimension (host entity base baseline point)
   "Go on from the dimension ENTITY to POINT: from its extension line BASE, 13 or 14, or by default the
@@ -596,14 +610,16 @@ the lines of a text, or RETURN and None."
                          ((%command-option-p token "s" "spline") (setf spline t))
                          ((%command-option-p token "st" "straight") (setf spline nil))
                          ((%command-option-p token "a" "arrow") (setf arrow t))
-                         ((%command-option-p token "n" "none") (setf arrow nil))))))
+                         ((%command-option-p token "n" "none") (setf arrow nil)))
+                   ;; AutoCAD takes one, BricsCAD goes on asking
+                   (when (eq (%current-product) :autocad) (return)))))
               (t (pop tokens)))))
     (flet ((read-lines ()
              (loop
                (let ((token (first tokens)))
                  (when (or (null tokens) (%note-input-end token)) (return))
                  (pop tokens)
-                 (if (equal token "") (return) (when (stringp token) (push token lines)))))))
+                 (if (equal token "") (return) (when (%text-token token) (push token lines)))))))
       (when annotated
         (cond ((equal (first tokens) "")
                (pop tokens)
@@ -679,9 +695,13 @@ angle."
                             ((%command-option-p token "c" "center") 0))))
             (cond ((equal token "") (return))
                   (side (edit (lambda (data)
-                                (%put-overrides-by-name
-                                 host (%put-group data 70 (logandc2 (%group data 70 0) 128))
-                                 (list "DIMJUST" side))))
+                                (let ((data (%put-group data 70 (logandc2 (%group data 70 0) 128))))
+                                  ;; AutoCAD keeps no override that is as in the style
+                                  (if (and (eql 0 side) (eq (%current-product) :autocad)
+                                           (eql 0 (%dimstyle-value host (%group data 3) "DIMJUST")))
+                                      (%put-dimension-overrides
+                                       host data (remove 280 (%dimension-overrides data) :key #'first))
+                                      (%put-overrides-by-name host data (list "DIMJUST" side))))))
                         (return))
                   ((%command-option-p token "h" "home") (edit #'%text-at-home) (return))
                   ((%command-option-p token "a" "angle")
@@ -708,7 +728,7 @@ angle."
       (let ((token (first tokens)))
         (when (or (null tokens) (%note-input-end token)) (return))
         (pop tokens)
-        (let ((row (and (stringp token) (assoc token *dimension-variables* :test #'string-equal))))
+        (let ((row (and (%text-token token) (assoc token *dimension-variables* :test #'string-equal))))
           (cond ((equal token "") (return))
                 ((and (null settings) (%command-option-p token "c" "clear")) (setf clear t) (return))
                 (row
@@ -762,7 +782,7 @@ angle."
 (defun %cmd-dimstyle (host tokens)
   "-DIMSTYLE: Save and Restore with a name, Apply and the dimensions; STatus, Variables and ? only show."
   (flet ((style-named (token)
-           (let ((record (and (stringp token) (cador-find-table-record host :dimstyle token))))
+           (let ((record (and (%text-token token) (cador-find-table-record host :dimstyle token))))
              (and record (symbol-table-record-name record)))))
     (with-answers (tokens)
       (let ((option (answer (lambda (token)
@@ -783,7 +803,15 @@ angle."
                       (%save-dimension-style host (or old name))
                       (return))
                      ((%input-ended-early-p) (return))))))
-          (:restore (let ((name (answer #'style-named))) (when name (%restore-dimension-style host name))))
+          ;; AutoCAD ends the command after a name that it does not know
+          (:restore (let ((name (answer (lambda (token)
+                                          (or (style-named token)
+                                              (and (eq (%current-product) :autocad) (%text-token token)
+                                                   (string/= token "") :unknown))))))
+                      (case name
+                        ((nil))
+                        (:unknown (%note-refused-input "~A, a dimension style" "the name"))
+                        (t (%restore-dimension-style host name)))))
           (:variables (answer #'style-named))
           (:list (answer #'%answer-text))
           (:apply

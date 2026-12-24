@@ -67,7 +67,7 @@ curve."
                                     (cons 39 (%num (%group data 39 0.0d0))))
                               (loop for (point start end bulge) in vertices
                                     append (list (cons 10 point) (cons 40 start) (cons 41 end)
-                                                 (cons 42 bulge)))))))
+                                                 (cons 42 bulge) (cons 91 0)))))))
 
 (defun %make-light (host entity vertices closed)
   "ENTITY becomes the light polyline of VERTICES; it keeps its handle."

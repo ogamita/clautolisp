@@ -1,0 +1,79 @@
+product AutoCAD 24.1s (LMS Tech)
+  "_.PLINE" -> 1 "PLINE" nil
+  (EVAL (COMMAND (QUOTE (0.0 0.0)))) -> 1 "PLINE" ("LWPOLYLINE")
+  (EVAL (COMMAND (QUOTE (1.0 0.0)))) -> 1 "PLINE" ("LWPOLYLINE")
+  (EVAL (COMMAND (QUOTE (1.0 1.0)))) -> 1 "PLINE" ("LWPOLYLINE")
+  "" -> 0 "" ("LWPOLYLINE")
+PLINE point by point => ("LWPOLYLINE")
+  ("_.PLINE" (0.0 0.0) (1.0 0.0)) -> 1 "PLINE" ("LWPOLYLINE")
+  ((1.0 1.0) "_C") -> 0 "" ("LWPOLYLINE")
+PLINE with points and an option => ("LWPOLYLINE")
+  ("_.PLINE" (0.0 0.0) (1.0 0.0)) -> 1 "PLINE" ("LWPOLYLINE")
+  (EVAL (COMMAND)) -> 0 "" ("LWPOLYLINE")
+PLINE cancelled => ("LWPOLYLINE")
+  ("_.LINE" (0.0 0.0) (1.0 0.0)) -> 1 "LINE" ("LINE")
+  (EVAL (COMMAND (QUOTE (1.0 1.0)))) -> 1 "LINE" ("LINE" "LINE")
+  "_C" -> 0 "" ("LINE" "LINE" "LINE")
+LINE => ("LINE" "LINE" "LINE")
+  ("_.LINE" (0.0 0.0) (1.0 0.0)) -> 1 "LINE" ("LINE")
+  (EVAL (COMMAND)) -> 0 "" ("LINE")
+LINE cancelled => ("LINE")
+  "_.CIRCLE" -> 1 "CIRCLE" nil
+  (EVAL (COMMAND (QUOTE (0.0 0.0)))) -> 1 "CIRCLE" nil
+  2.0 -> 0 "" ("CIRCLE")
+CIRCLE => ("CIRCLE")
+  ("_.LINE" (0.0 0.0) (1.0 0.0)) -> 1 "LINE" ("LINE")
+  ("_.CIRCLE" (0.0 0.0) 2.0) -> 1 "LINE" ("LINE")
+  cancelled
+a command name in another command => ("LINE")
+  ("_.LINE" (0.0 0.0) (1.0 0.0)) -> 1 "LINE" ("LINE")
+  "foo" -> 1 "LINE" ("LINE")
+  (EVAL (COMMAND (QUOTE (1.0 1.0)))) -> 1 "LINE" ("LINE" "LINE")
+  "" -> 0 "" ("LINE" "LINE")
+a bad token => ("LINE" "LINE")
+  ("_.PLINE" (0.0 0.0) (1.0 0.0)) -> 1 "PLINE" ("LWPOLYLINE")
+  (EVAL (ENTMAKE (QUOTE ((0 . "POINT") (10 0.0 0.0 0.0))))) -> 1 "PLINE" ("LWPOLYLINE" "POINT")
+  (EVAL (COMMAND (QUOTE (1.0 1.0)))) -> 1 "PLINE" ("LWPOLYLINE" "POINT")
+  "" -> 0 "" ("LWPOLYLINE" "POINT")
+ENTMAKE between => ("LWPOLYLINE" "POINT")
+  ("_.PLINE" (0.0 0.0) (1.0 0.0)) -> 1 "PLINE" ("LWPOLYLINE")
+  (EVAL (SETVAR "CECOLOR" "3")) -> 1 "PLINE" ("LWPOLYLINE")
+  (EVAL (COMMAND (QUOTE (1.0 1.0)))) -> 1 "PLINE" ("LWPOLYLINE")
+  "" -> 0 "" ("LWPOLYLINE")
+SETVAR between => ("LWPOLYLINE")
+colour nil 3
+  "_.-LAYER" -> 1 "-LAYER" nil
+  ("_M" "OC1") -> 1 "-LAYER" nil
+  ("_C" "3") -> 1 "-LAYER" nil
+  "" -> 1 "-LAYER" nil
+  "" -> 0 "" nil
+-LAYER => nil
+layer (62 . 3) OC1
+  ("_.TEXT" (0.0 0.0)) -> 1 "TEXT" nil
+  (2.5 0.0) -> 1 "TEXT" nil
+  "words" -> 0 "" ("TEXT")
+TEXT => ("TEXT")
+  ("_.MOVE" <Nom d'entité: 20156350d40> "") -> 1 "MOVE" nil
+  (EVAL (COMMAND (QUOTE (0.0 0.0)))) -> 1 "MOVE" nil
+  (EVAL (COMMAND (QUOTE (5.0 5.0)))) -> 0 "" nil
+MOVE => nil
+  "_.ERASE" -> 1 "ERASE" nil
+  (<Nom d'entité: 20156350d40>) -> 1 "ERASE" nil
+  "" -> 0 "" nil
+ERASE => nil
+  ("_.PLINE" (0.0 0.0) (1.0 0.0)) -> 1 "PLINE" ("LWPOLYLINE")
+  (EVAL (WHILE (= 1 (LOGAND 1 (GETVAR "CMDACTIVE"))) (COMMAND ""))) -> 0 "" ("LWPOLYLINE")
+a loop until it ends => ("LWPOLYLINE")
+  ("_.LINE" (0.0 0.0) (1.0 0.0) (1.0 1.0)) -> 1 "LINE" ("LINE" "LINE")
+  last "LINE"
+  (EVAL (OC-OUT (STRCAT "  last " (VL-PRIN1-TO-STRING (CDR (ASSOC 0 (ENTGET (ENTLAST)))))))) -> 1 "LINE" ("LINE" "LINE")
+  "" -> 0 "" ("LINE" "LINE")
+ENTLAST in the middle => ("LINE" "LINE")
+  ("_.PLINE" (0.0 0.0) (1.0 0.0) (2.0 0.0)) -> 1 "PLINE" ("LWPOLYLINE")
+  "_U" -> 1 "PLINE" ("LWPOLYLINE")
+  (EVAL (COMMAND (QUOTE (1.0 1.0)))) -> 1 "PLINE" ("LWPOLYLINE")
+  "" -> 0 "" ("LWPOLYLINE")
+U in PLINE => ("LWPOLYLINE")
+corners ((0.0 0.0) (1.0 0.0) (1.0 1.0))
+DONE
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))
