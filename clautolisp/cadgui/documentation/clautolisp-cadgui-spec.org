@@ -94,13 +94,16 @@ path under the even-odd rule, so inner loops punch islands.
 A pattern (non-SOLID) HATCH is expanded in cador into its pattern lines: each
 stored pattern-line family (DXF 53 angle, 43 / 44 base, 45 / 46 offset, 79 dash
 count) is replicated across the boundary bounding box and clipped to the boundary
-loops (even-odd, so islands stay empty), and each visible run is emitted as an
-ordinary 2-point =(:POLYLINE …)= segment in the hatch's colour — so the shell
-paints pattern hatches with no extra code. Continuous families (ANSI31 / ANSI37,
-the patterns clautolisp defines) render exactly; a dashed family (79 > 0) renders
-as continuous lines until its dash phase is pinned by a vendor probe. A hatch with
-no supported pattern (78 = 0) keeps the boundary-outline placeholder. Pattern-line
-generation is the follow-on to the SOLID fill, under
+loops (even-odd, so islands stay empty), and each visible run is then broken by the
+family's dash specification (DXF 79 count / 49 lengths: >0 dash, <0 gap, 0 dot)
+before being emitted as ordinary 2-point =(:POLYLINE …)= segments in the hatch's
+colour — so the shell paints pattern hatches, dashed or continuous, with no extra
+code. The dash sequence is anchored at the family's base point (which carries the
+acad.pat along-line stagger); the exact vendor phase origin and the on-screen dot
+size are the remaining SPEC-UNCERTAIN (probes in probe-commands.lsp). clautolisp
+defines the ANSI family ANSI31..ANSI38 (from the stock acad.pat / acadiso.pat); a
+hatch with no supported pattern (78 = 0) keeps the boundary-outline placeholder.
+This completes the pattern-line follow-on to the SOLID fill, under
 deferred-cadgui-text-hatch-rendering.
 
 =cador-scene-extents= returns =(XMIN YMIN

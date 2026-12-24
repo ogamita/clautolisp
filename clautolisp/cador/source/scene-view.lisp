@@ -468,17 +468,42 @@ dropped."
     (loop for (t0 t1) on ts by #'cddr
           when (and t1 (> (- t1 t0) 1d-9)) collect (cons t0 t1))))
 
+(defun %scene-dash-runs (t0 t1 pattern)
+  "The pen-down sub-intervals (A . B) of the line interval [T0 T1] under the dash
+PATTERN (world lengths: >0 dash, <0 gap, 0 dot), the pattern repeating from phase 0
+at the line's anchor (T = 0). A dot renders as a short mark. An empty or zero-length
+PATTERN gives the whole interval (a solid line).
+;;; SPEC-UNCERTAIN: the phase ORIGIN is taken to be the family's stored base point
+;;; (T = 0 at the line anchor, which also carries the acad.pat along-line stagger);
+;;; whether a vendor anchors the dash sequence at exactly that point is unverified
+;;; (the ANSI33 / ANSI35 cases in probes/sources/probe-commands.lsp,
+;;; deferred-cadgui-text-hatch-rendering)."
+  (let ((period (reduce #'+ pattern :key (lambda (d) (abs (%scene-df d))) :initial-value 0d0)))
+    (if (or (null pattern) (<= period 1d-9))
+        (list (cons t0 t1))
+        (let* ((runs '())
+               (dot (* period 0.03d0))
+               (pos (* (ffloor (/ t0 period)) period)))
+          (loop while (< pos t1) do
+            (dolist (raw pattern)
+              (let* ((d (%scene-df raw))
+                     (len (abs d))
+                     (seg-end (+ pos (if (zerop d) dot len))))
+                (when (>= d 0d0)                       ; dash (>0) or dot (0): drawn
+                  (let ((a (max pos t0)) (b (min seg-end t1)))
+                    (when (> (- b a) 1d-9) (push (cons a b) runs))))
+                (incf pos len))))                      ; a dot adds 0 to the period
+          (nreverse runs)))))
+
 (defun %scene-hatch-pattern-items (host handle entity)
   "The list of (:POLYLINE …) display items for a pattern (non-SOLID) HATCH: each
 of the hatch's stored pattern-line families is expanded into parallel lines
 across the boundary bounding box and clipped to the boundary loops (even-odd, so
-islands stay empty), one 2-point :POLYLINE segment per visible run, in the
-hatch's colour. NIL when the hatch has no boundary loops or no supported pattern
-families (78 = 0) -- then the hatch keeps its boundary-outline placeholder.
-;;; SPEC-UNCERTAIN: dash phase for a dashed family (79 > 0) is unverified -- the
-;;; patterns clautolisp defines (ANSI31 / ANSI37) are all continuous, so such a
-;;; family renders as continuous lines until a vendor probe pins the phase origin
-;;; (deferred-cadgui-text-hatch-rendering)."
+islands stay empty); each visible run is then broken by the family's dash pattern
+(continuous when the family has no dashes), one 2-point :POLYLINE segment per
+drawn run, in the hatch's colour. NIL when the hatch has no boundary loops or no
+supported pattern families (78 = 0) -- then the hatch keeps its boundary-outline
+placeholder."
   (let* ((data (entity-handle-data entity))
          (loops (loop for lg in (%hatch-loops data)
                       for pairs = (%loop-vertices lg)
@@ -497,7 +522,6 @@ families (78 = 0) -- then the hatch keeps its boundary-outline placeholder.
              (items '()))
         (dolist (fam families)
           (destructuring-bind (angle bx by ox oy &rest dashes) fam
-            (declare (ignore dashes))
             (let* ((ang (%scene-df angle))
                    (dx (cos ang)) (dy (sin ang))
                    (bx (%scene-df bx)) (by (%scene-df by))
@@ -511,17 +535,20 @@ families (78 = 0) -- then the hatch keeps its boundary-outline placeholder.
                        (kmin (1- (floor (/ (reduce #'min projs) olen))))
                        (kmax (1+ (ceiling (/ (reduce #'max projs) olen)))))
                   (loop for k from kmin to kmax
+                        ;; the family base offset by k perpendicular steps; T measured
+                        ;; from this anchor, so the dash phase carries the stagger.
                         for lx = (+ bx (* k ox))
                         for ly = (+ by (* k oy))
                         do (dolist (iv (%scene-clip-line-to-loops lx ly dx dy loops))
-                             (let ((t0 (car iv)) (t1 (cdr iv)))
-                               (push (list* :polyline handle layer aci nil
-                                            (list (%scene-df (+ lx (* t0 dx)))
-                                                  (%scene-df (+ ly (* t0 dy)))
-                                                  (%scene-df (+ lx (* t1 dx)))
-                                                  (%scene-df (+ ly (* t1 dy))))
-                                            style)
-                                     items)))))))))
+                             (dolist (run (%scene-dash-runs (car iv) (cdr iv) dashes))
+                               (let ((t0 (car run)) (t1 (cdr run)))
+                                 (push (list* :polyline handle layer aci nil
+                                              (list (%scene-df (+ lx (* t0 dx)))
+                                                    (%scene-df (+ ly (* t0 dy)))
+                                                    (%scene-df (+ lx (* t1 dx)))
+                                                    (%scene-df (+ ly (* t1 dy))))
+                                              style)
+                                       items))))))))))
         (nreverse items)))))
 
 (defun %scene-transform-flat (flat fn)

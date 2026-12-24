@@ -306,6 +306,13 @@ refactors with no user-visible effect do not require an entry.
   the cadgui canvas paints lines, circles, hatches and text in the current colour
   rather than white. (entmake is unchanged: an entity created with no colour is still
   BYLAYER.)
+- *More hatch patterns, and dashed hatch lines* (2.5.260). The hatch pattern catalogue
+  gains the rest of the ANSI family (ANSI32..ANSI38) transcribed from the stock
+  =acad.pat= / =acadiso.pat= that AutoCAD and BricsCAD ship, so =-HATCH= / =HATCHEDIT=
+  accept them and store the same pattern-line groups the vendors do. A pattern family
+  with a dash specification (ANSI33 / ANSI35 / ANSI38) now draws as dashes, dots and
+  gaps on the cadgui canvas instead of continuous lines. Part of Phase 3 (2D parity) of
+  the cadgui release-3.0 epic (deferred-cadgui-text-hatch-rendering).
 - *cadgui MTEXT honours per-span inline formatting* (2.5.259). An MTEXT run now paints
   the formatting the inline codes set instead of dropping it: per-span colour (=\C=),
   height (=\H=, absolute or =x= relative), width factor (=\W=), oblique (=\Q=), bold /

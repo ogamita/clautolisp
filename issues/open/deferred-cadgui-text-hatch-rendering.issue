@@ -193,8 +193,32 @@ The MTEXT inline codes the 2.5.257 stripper dropped are now rendered per run.
   three stacked fractions all paint correctly. RELEASE_NOTES + the cadgui spec
   display-list section updated.
 
+* Progress -- larger pattern catalogue + dashed-pattern dash phase (clautolisp 2.5.260, 2026-12-24)
+
+- Catalogue (=command-hatch.lisp=): the ANSI family is completed -- ANSI32, ANSI33,
+  ANSI34, ANSI35, ANSI36, ANSI38 added to =*hatch-patterns-imperial*= and
+  =*hatch-patterns-metric*=, transcribed verbatim from the stock =acad.pat= and
+  =acadiso.pat= that AutoCAD and BricsCAD both ship (fetched and cross-checked, not
+  from memory). So =-HATCH= / =HATCHEDIT= accept them and store the same
+  43/44/45/46/78/79/49 groups the vendors do. ANSI31 / ANSI37 keep their measured
+  values.
+- Dashed rendering (=scene-view.lisp=): =%scene-dash-runs= breaks each clipped pattern
+  line into pen-down sub-intervals under the family's dash spec (DXF 49: >0 dash, <0
+  gap, 0 dot), the pattern repeating from phase 0 at the line anchor (so the acad.pat
+  along-line stagger between parallel lines is carried). A dot renders as a short mark.
+  =%scene-hatch-pattern-items= now feeds every clipped interval through it, so ANSI33 /
+  ANSI35 / ANSI38 paint dashed instead of continuous. A continuous family (empty dash
+  list) is unchanged.
+  SPEC-UNCERTAIN (narrowed): the exact vendor phase ORIGIN and on-screen dot size are
+  still unverified -- added to issues/open/deferred-spec-research.issue with
+  probe cases (ANSI32 / ANSI33 / ANSI35 / ANSI38) in probes/sources/probe-commands.lsp.
+- Tests: =scene-dash-runs-breaks-an-interval-by-the-dash-pattern=,
+  =hatch-catalogue-has-the-ansi-family=, =scene-dashed-pattern-hatch-renders-dashed-segments=.
+  cador suite 116394 pass, 0 fail; the 15 headless cadgui self-tests stay green.
+  Verified live under Window Maker / Xvfb: ANSI33 (continuous + staggered dashed family)
+  and ANSI38 (45deg + dashed 135deg cross) paint correctly. RELEASE_NOTES + the cadgui
+  spec updated.
+
 Still open on this issue: SHX stroke-font fidelity (parse the glyph strokes ->
-polylines), dashed-pattern dash phase (the SPEC-UNCERTAIN above), and the larger
-pattern catalogue (only ANSI31 / ANSI37 are defined in =*hatch-patterns-*=; adding
-more patterns is a data task). (The CECOLOR observation below was fixed separately in
-2.5.258, issues/closed/cecolor-not-applied-to-new-entities.issue.)
+polylines) is the last remaining item. (The CECOLOR observation originally noted here
+was fixed in 2.5.258, issues/closed/cecolor-not-applied-to-new-entities.issue.)

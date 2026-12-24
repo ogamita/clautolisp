@@ -434,3 +434,17 @@ Findings:
   -- but ascending on BricsCAD -- ((1)(2)(3)). clautolisp / strict follow
   AutoCAD; the BricsCAD dialect reproduces BricsCAD's values
   (%viewport-product dispatch in command-layout.lisp + viewports.lisp).
+
+** HATCH dashed-pattern dash phase (ANSI33 / ANSI35 / ANSI38; cador scene view)
+
+cadgui renders a dashed pattern-line family (acad.pat dash spec, DXF 79/49) by
+breaking each clipped line into dashes (%scene-dash-runs, scene-view.lisp). The
+dash sequence is anchored at the family's stored base point -- T = 0 at the line
+anchor (bx + k*ox, by + k*oy), which also carries the acad.pat along-line stagger.
+
+Unverified: whether a real AutoCAD / BricsCAD anchors the dash sequence at exactly
+that point (and the along-line stagger between successive parallel lines), and how
+a zero-length dash (a dot, in ANSI35 / ANSI36) is sized on screen -- clautolisp
+draws it as a short mark (period x 0.03). The ANSI33 / ANSI35 / ANSI38 cases in
+probes/sources/probe-commands.lsp exercise these; match the exhibited dash
+start-offset and dot rendering against a vendor screenshot / exploded hatch.

@@ -373,6 +373,47 @@
       (is (consp prims))                               ; still displayed (boundary box)
       (is (every (lambda (p) (eq :polyline (first p))) prims)))))
 
+(test scene-dash-runs-breaks-an-interval-by-the-dash-pattern
+  ;; pattern (2 -1): dash 2, gap 1, repeating from phase 0 -> [0,2] [3,5] [6,8] [9,10].
+  (let ((runs (clautolisp.cador::%scene-dash-runs 0d0 10d0 '(2 -1))))
+    (is (= 4 (length runs)))
+    (is (< (abs (- 0d0 (car (first runs)))) 1d-6))
+    (is (< (abs (- 2d0 (cdr (first runs)))) 1d-6))
+    (is (< (abs (- 3d0 (car (second runs)))) 1d-6))
+    (is (< (abs (- 9d0 (car (fourth runs)))) 1d-6)))
+  ;; an empty / zero pattern gives the whole interval (a solid line).
+  (let ((runs (clautolisp.cador::%scene-dash-runs 0d0 5d0 '())))
+    (is (= 1 (length runs)))
+    (is (< (abs (- 5d0 (cdr (first runs)))) 1d-6))))
+
+(test hatch-catalogue-has-the-ansi-family
+  ;; ANSI32..ANSI38 were added from the stock acad.pat / acadiso.pat.
+  (let ((mock (make-cador)))
+    (dolist (name '("ANSI32" "ANSI33" "ANSI34" "ANSI35" "ANSI36" "ANSI38"))
+      (is (not (eq :unknown (clautolisp.cador::%hatch-pattern-lines mock name)))))
+    ;; ANSI33 has two families and family 2 is dashed (lengths after the offset).
+    (let ((fams (clautolisp.cador::%hatch-pattern-lines mock "ANSI33")))
+      (is (= 2 (length fams)))
+      (is (plusp (length (nthcdr 5 (second fams))))))))
+
+(test scene-dashed-pattern-hatch-renders-dashed-segments
+  ;; ANSI33: a continuous family plus a dashed family. The dashed family breaks into
+  ;; many short segments; still no fill, still clipped to the boundary.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.RECTANG" "0,0" "20,16"))
+    (clautolisp.autolisp-host:host-command mock '("_.-HATCH" "_P" "ANSI33" "2" "0" "_S" "_L" "" ""))
+    (let* ((prims (%scene-list mock))
+           (fills (remove-if-not (lambda (p) (eq :fill (first p))) prims))
+           (segs (remove-if-not (lambda (p) (and (eq :polyline (first p))
+                                                 (= 4 (length (sixth p))))) prims)))
+      (is (null fills))
+      (is (> (length segs) 10))
+      (is (every (lambda (p)
+                   (destructuring-bind (x0 y0 x1 y1) (sixth p)
+                     (and (<= -1d-6 x0 (+ 20 1d-6)) (<= -1d-6 y0 (+ 16 1d-6))
+                          (<= -1d-6 x1 (+ 20 1d-6)) (<= -1d-6 y1 (+ 16 1d-6)))))
+                 segs)))))
+
 ;;; deferred-cadgui-text-hatch-rendering -- MTEXT glyph rendering. An MTEXT emits a
 ;;; (:MTEXT ... (LINE...)) display primitive: the content is split on \P and the
 ;;; inline formatting codes are stripped, the attachment / height / width / spacing
