@@ -680,10 +680,10 @@ The products give them in opposite orders: the newest first on AutoCAD."
 
 (defmacro %keeping-previous-selection ((host) &body body)
   "BODY, SSGET's previous selection left as it was: it is not ActiveX's."
-  (let ((previous (gensym)) (h (gensym)))
-    `(let* ((,h ,host) (,previous (cador-previous-selection ,h)))
+  (let ((previous (gensym)) (picked (gensym)) (h (gensym)))
+    `(let* ((,h ,host) (,previous (cador-previous-selection ,h)) (,picked (cador-previous-picked ,h)))
        (unwind-protect (progn ,@body)
-         (setf (cador-previous-selection ,h) ,previous)))))
+         (setf (cador-previous-selection ,h) ,previous (cador-previous-picked ,h) ,picked)))))
 
 (defun %selection-select (host object args)
   "SelectionSet.Select(Mode, Point1, Point2, FilterType, FilterData): add what the mode

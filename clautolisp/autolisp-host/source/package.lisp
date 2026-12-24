@@ -54,6 +54,7 @@
    #:host-ssadd
    #:host-ssdel
    #:host-ssname
+   #:host-ssnamex
    #:host-sslength
    #:host-ssmemb
    #:host-ssgetfirst

@@ -7712,6 +7712,16 @@ matrix from the block to the world, four rows of three, and the inserts that hol
         (errno-and-return 0 result)
         (errno-and-return 22 nil))))
 
+(defun builtin-ssnamex (pickset &optional (index nil index-p))
+  "(ssnamex set [index]): how the entities of the set were selected. A real is
+truncated; nil is no index on AutoCAD, an error on BricsCAD."
+  (let ((pickset (require-pickset pickset "SSNAMEX")))
+    (when (and index-p (null index))
+      (%divergence "nil-argument" "SSNAMEX" "nil for the index" "every entity" "an error"))
+    (unless (and (null index) (not (and index-p (%bricscad-product-p))))
+      (require-number index "SSNAMEX"))
+    (clautolisp.autolisp-host:host-ssnamex (current-evaluation-host) pickset (and index (truncate index)))))
+
 (defun builtin-sslength (pickset)
   (host-sslength (current-evaluation-host)
                  (require-pickset pickset "SSLENGTH")))
@@ -15042,7 +15052,6 @@ AutoCAD 2025."
     ;; XDROOM/XDSIZE are real too (provisional byte table, see
     ;; BUILTIN-XDSIZE); the ones left here stay nil stubs (interactive
     ;; picking).
- "SSNAMEX"
     ;; DCL dialogs / tiles (2)
     ;; GET_ATTR is real (BUILTIN-GET-ATTR).
  "INIT_DIALOG" "REDRAW_DIALOG"
@@ -15381,6 +15390,7 @@ current. Returns T."
    (make-core-builtin-subr "SSADD"      #'builtin-ssadd)
    (make-core-builtin-subr "SSDEL"      #'builtin-ssdel)
    (make-core-builtin-subr "SSNAME"     #'builtin-ssname)
+  (make-core-builtin-subr "SSNAMEX"    #'builtin-ssnamex)
    (make-core-builtin-subr "SSLENGTH"   #'builtin-sslength)
    (make-core-builtin-subr "SSMEMB"     #'builtin-ssmemb)
    (make-core-builtin-subr "SSGETFIRST" #'builtin-ssgetfirst)

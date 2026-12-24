@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.40
+#+VERSION: 0.14.41
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -69423,20 +69423,30 @@ Function
 
 *** Arguments and Values
 - `ss`: a selection set.
-- `index` (optional): integer or real (zero-based); the element position. With no `index`, every element is described.
+- `index` (optional): integer or real (zero-based); the element position. A real is truncated. With no `index`, or a negative one, every element is described; `nil` does the same on AutoCAD and is an error on BricsCAD.
 
 *** Description
 Returns the entity name at `index`, plus data describing how the entity was selected. Without `index`, returns the same information for every element in the selection set. Operates only on entities from the current drawing's model and paper spaces; nongraphical objects and entities in block definitions are excluded.
 
 *** Return Values
-A list of descriptors, each of the form `(selection-id ename data)` where `selection-id` is one of:
-- `0`: nonspecific (Last, All).
-- `1`: pick.
-- `2`: window or WPolygon.
-- `3`: crossing or CPolygon.
-- `4`: fence.
+A list of descriptors, each of the form `(selection-id ename 0 . data)` where `selection-id` is one of:
+- `0`: nonspecific (Last, All, SSADD); no `data`.
+- `1`: pick; `data` is the point, `((0 point))`.
+- `2`: window or WPolygon; `data` is `(-1)`, the number of the outline.
+- `3`: crossing or CPolygon; likewise.
+- `4`: fence; `data` has the points where the fence meets the entity, `((0 point) ...)`.
+- `6`: the implied selection, on AutoCAD; BricsCAD gives `0`.
 
-Returns `nil` if `index` is invalid.
+The outlines come after the entities, `(-1 (0 point) ...)`, once for all the entities that name them, also with an `index`. Points are in the world coordinate system.
+
+Returns `nil` if `index` is past the end, and for an empty set.
+
+Measured differences between the products:
+- A rectangle: AutoCAD gives the corners from the upper left one, clockwise, about half a pixel outside the points given; BricsCAD gives, of the points `(x1 y1)` and `(x2 y2)`, `(x1 y2)`, `(x2 y2)`, `(x2 y1)`, `(x1 y1)`, exactly.
+- A polygon: AutoCAD gives the points from the last to the first, BricsCAD as they were given.
+- A fence: AutoCAD gives the points along the fence, those on a circle twice; BricsCAD from the end of the fence backwards, each once.
+
+An entity that SSDEL takes out and SSADD puts back has the `selection-id` 0. An entity erased since is still described. The previous selection (`"_P"`) keeps how its entities were selected.
 
 *** Side Effects
 None.
@@ -69449,9 +69459,10 @@ None.
 *** Availability
 - AutoCAD 2026: documented.
 - BricsCAD V26: presumed compatible.
-- Status: AutoCAD documented; BricsCAD presumed-both pending Phase 4 verification.
+- Status: AutoCAD documented; BricsCAD measured (V25 and V27).
 
 *** Source Notes
+- Measured on AutoCAD 2022, BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-ssnamex.lsp~.
 - [ssnamex (AutoLISP 2026)](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-AutoLISP-Reference/files/GUID-0A0E41A1-8F97-4B2E-A6A6-FF6223C6E999.htm)
 - Status: documented (Phase 3 body fill).
 
@@ -82516,7 +82527,7 @@ None.
 
 *** Source Notes
 - Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-subentities.lsp~.
-- Measured on BricsCAD V27 (2026-12-24): ~probes/sunset/probe-subentities-2.lsp~.
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-subentities-2.lsp~.
 - [vl-subent-atpoint (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82587,7 +82598,7 @@ Puts a part of an entity, `(type index ename)` as VL-SUBENT-ATPOINT gives them, 
 - Status: BricsCAD-only.
 
 *** Source Notes
-- Measured on BricsCAD V27 (2026-12-24): ~probes/sunset/probe-subentities-2.lsp~.
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-subentities-2.lsp~.
 - [vl-subent-ssadd (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82623,7 +82634,7 @@ None.
 - Status: BricsCAD-only.
 
 *** Source Notes
-- Measured on BricsCAD V27 (2026-12-24): ~probes/sunset/probe-subentities-2.lsp~.
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-subentities-2.lsp~.
 - [vl-subent-ssdel (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82659,7 +82670,7 @@ None.
 - Status: BricsCAD-only.
 
 *** Source Notes
-- Measured on BricsCAD V27 (2026-12-24): ~probes/sunset/probe-subentities-2.lsp~.
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-subentities-2.lsp~.
 - [vl-subent-ssmemb (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
