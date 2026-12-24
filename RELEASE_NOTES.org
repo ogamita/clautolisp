@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.113 / alfe 2.6.113 /
-read-autolisp 2.6.113). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.114 / alfe 2.6.114 /
+read-autolisp 2.6.114). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -879,6 +879,15 @@ next command starts from there. LINE and ARC given RETURN go on from the last li
 second point gives the radius of CIRCLE, and ANGBASE and ANGDIR count in ~distance<angle~. Where
 AutoCAD and BricsCAD differ each dialect does as its product, and warns. Measured on AutoCAD
 2022, BricsCAD V25 and V27.
+
+*2.6.114*: The options of the drawing commands draw what they ask for; many were read without
+effect. ARC takes an end with an angle, a direction or a radius, and a chord length; PLINE draws
+arcs, by each of their options, widths, Length and Undo; RECTANG has Chamfer, Fillet, Width,
+Elevation and Thickness, which stay for the next one, and Area, Dimensions and Rotation; ELLIPSE
+has arcs and Rotation; SPLINE closes; TEXT can be Aligned or Fit between two points; -INSERT takes
+its scales by a corner, and the scale and the rotation before the point. Where AutoCAD and
+BricsCAD differ each dialect does as its product, and warns. Measured on AutoCAD 2022, BricsCAD
+V25 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

@@ -543,6 +543,21 @@ from the end of the last line or arc, and after an arc a length goes straight on
   "The TEXT command's justification options mapped onto the DXF
 72 (horizontal) and 73 (vertical) group values.")
 
+(defvar *text-second-point* nil "The other end of a text that is Aligned or Fit.")
+
+(defun %fitted-text (host string height style aligned)
+  "(values HEIGHT WIDTH-FACTOR) of STRING between its two points."
+  (declare (ignore style))
+  (let* ((from (first (cador-last-text host)))
+         (distance (%distance-2d from *text-second-point*))
+         (width (multiple-value-bind (x0 y0 x1 y1 advance)
+                    (clautolisp.autolisp-runtime:text-ink-box string 1.0d0 :bricscad (%command-bricscad-p))
+                  (declare (ignore x0 y0 y1))
+                  (if (%command-bricscad-p) advance (max advance x1)))))
+    (cond ((or (null width) (zerop width) (zerop distance)) (values height 1.0d0))
+          (aligned (values (%num (/ distance width)) 1.0d0))
+          (t (values height (%num (/ distance (* height width))))))))
+
 (defun %text-place (host tokens)
   "(values PLACE REST) of a new text: its place (POINT HEIGHT ROTATION STYLE H . V) from the options
 Justify and Style, the point -- RETURN is the line below the last text --, the height, unless the style
@@ -565,6 +580,10 @@ SPEC-UNCERTAIN: AUNITS/ANGDIR-sensitive angular input is not modelled (deferred-
            (when (%text-token (first tokens)) (setf style (pop tokens))))
           ((%command-token-point token)
            (setf point (%command-token-point (pop tokens)))
+           (when (member justification '((3 . 0) (5 . 0)) :test #'equal)
+             (setf *text-second-point* (%command-token-point (first tokens)))
+             (unless *text-second-point* (return-from %text-place (values nil tokens)))
+             (pop tokens))
            (return))
           ((and last (equal token ""))
            (pop tokens)
@@ -590,6 +609,16 @@ SPEC-UNCERTAIN: AUNITS/ANGDIR-sensitive angular input is not modelled (deferred-
                          ((%command-token-point token)
                           (return (funcall from-point (%v- (%command-token-point (pop tokens)) point))))
                          (t (pop tokens)))))))
+        (when *text-second-point*
+          (return-from %text-place
+            (let ((height (cond ((and (realp fixed) (plusp fixed)) fixed)
+                                ((eql 5 (first justification))
+                                 (ask #'identity #'%vlen (%num (%sysvar-value host "TEXTSIZE" 2.5d0))))
+                                (t (%num (%sysvar-value host "TEXTSIZE" 2.5d0))))))
+              (values (and (not starved)
+                           (list* point height (%norm-angle (%point-angle point *text-second-point*))
+                                  style justification))
+                      tokens))))
         (let* ((height (if (and (realp fixed) (plusp fixed))
                            fixed
                            (ask #'identity #'%vlen (%num (%sysvar-value host "TEXTSIZE" 2.5d0)))))
@@ -602,28 +631,35 @@ SPEC-UNCERTAIN: AUNITS/ANGDIR-sensitive angular input is not modelled (deferred-
   "Make the text at PLACE, with the GROUPS of its own, which the next one goes below."
   (destructuring-bind (point height rotation style h . v) place
     (setf (cador-last-text host) place)
-    (cador-set-sysvar host "TEXTSIZE" height)
+    (when *text-second-point*
+      (multiple-value-bind (fitted factor)
+          (%fitted-text host (cdr (find 1 groups :key #'car)) height style (eql h 3))
+        (setf height fitted)
+        (setf groups (append groups (list (cons 41 factor)))))
+      (when (and (%command-bricscad-p) (eql h 5)) (setf *command-last-point* point)))
+    (unless (and *text-second-point* (eql h 3)) (cador-set-sysvar host "TEXTSIZE" height))
     (%command-entity
      host
      (append (list (first groups) (cons 8 (%current-layer-name host)) (cons 10 (copy-list point))
                    (cons 40 height) (cons 50 rotation) (cons 7 style) (cons 72 h) (cons vertical-code v))
              (rest groups)
              ;; A non-default justification aligns on group 11.
-             (unless (and (zerop h) (zerop v)) (list (cons 11 (copy-list point))))))))
+             (unless (and (zerop h) (zerop v)) (list (cons 11 (copy-list (or *text-second-point* point)))))))))
 
 (defun %cmd-text (host tokens)
   "TEXT: the place, then the text."
-  (multiple-value-bind (place tokens) (%text-place host tokens)
-    (cond ((null place) tokens)
-          ((or (null tokens) (%note-input-end (first tokens))) tokens)
-          (t (when (%text-token (first tokens))
-               (%place-text host place (list (cons 0 "TEXT") (cons 1 (pop tokens))) 73))
-             tokens))))
+  (let ((*text-second-point* nil))
+    (multiple-value-bind (place tokens) (%text-place host tokens)
+      (cond ((null place) tokens)
+            ((or (null tokens) (%note-input-end (first tokens))) tokens)
+            (t (when (%text-token (first tokens))
+                 (%place-text host place (list (cons 0 "TEXT") (cons 1 (pop tokens))) 73))
+               tokens)))))
 
 (defun %cmd-attdef (host tokens)
   "-ATTDEF: the modes Invisible, Constant, Verify, Preset, Lock position and Multiple lines until RETURN,
 which AFLAGS keeps; the tag; the prompt, unless it is constant; the value; the place as for TEXT."
-  (let ((modes (%sysvar-value host "AFLAGS" 16)) (prompt nil))
+  (let ((modes (%sysvar-value host "AFLAGS" 16)) (prompt nil) (*text-second-point* nil))
     (loop
       (let ((token (first tokens)))
         (cond ((or (null tokens) (%note-input-end token)) (return-from %cmd-attdef tokens))
@@ -1070,6 +1106,12 @@ negative = clockwise). Returns the remaining tokens."
       ((%command-token-point token)
        (pop tokens)
        (%arc-entity host center radius a1 (%point-angle center (%command-token-point token))))
+      ((and (%command-option-p token "l" "length") (%command-token-distance (second tokens) start-point))
+       (let ((angle (%angle-of-chord (%command-token-distance (second tokens) start-point) radius)))
+         (setf tokens (cddr tokens) *command-last-point* start-point)
+         (if angle
+             (%arc-entity host center radius a1 (+ a1 angle))
+             (%note-refused-input "the length of the chord, for ARC"))))
       ((and (%command-option-p token "a" "angle")
             (%command-token-number (second tokens)))
        (let ((included (* (/ pi 180d0) (%command-token-number (second tokens)))))
@@ -1113,6 +1155,9 @@ forms (End, chord Length, Direction, Radius) degrade to record-only."
        (if center
            (%arc-from-center host center start (cdddr tokens))
            (cddr tokens))))
+    ((and (%command-token-point (first tokens)) (%command-option-p (second tokens) "e" "end"))
+     (let ((start (%command-token-point (first tokens))))
+       (%arc-from-ends host start (cddr tokens))))
     ((and (equal (first tokens) "") (%end-to-go-on-from host))
      (pop tokens)
      (multiple-value-bind (start way) (%end-to-go-on-from host)
@@ -1135,40 +1180,6 @@ forms (End, chord Length, Direction, Radius) degrade to record-only."
                      (if (%ccw-between-p a1 a3 a2) (values a1 a3) (values a3 a1))
                    (%arc-entity host (list cx cy (or (third p1) 0.0d0)) radius start end)))))))
        tokens))))
-
-(defun %cmd-pline (host tokens)
-  "PLINE: vertex points until Close/RETURN -> one LWPOLYLINE; Undo takes the last
-point back. The Arc/Width/Halfwidth/Length sub-keywords are consumed (their parameters skipped) so
-the polyline still forms through the entered vertices; arc bulges are not
-modelled (a straight-segment approximation)."
-  (let ((points '()) (closed nil))
-    (loop
-      (let ((token (first tokens)))
-        (cond
-          ((null tokens) (return))
-          ((equal token "") (pop tokens) (return))
-          ((%command-token-point token)
-           (push (%command-token-point token) points) (pop tokens))
-          ((%command-option-p token "c" "close") (setf closed t) (pop tokens) (return))
-          ((%command-option-p token "u" "undo") (pop points) (pop tokens))
-          ((%command-option-p token "a" "arc" "l" "line") (pop tokens))
-          ((%command-option-p token "w" "width" "h" "halfwidth")
-           (pop tokens)
-           (when (%command-token-number (first tokens)) (pop tokens))  ; start
-           (when (%command-token-number (first tokens)) (pop tokens))) ; end
-          (t (return)))))
-    (let ((points (nreverse points)))
-      (when (<= 2 (length points))
-        (%command-entity
-         host
-         (append (list (cons 0 "LWPOLYLINE")
-                       (cons 100 "AcDbEntity") (cons 100 "AcDbPolyline")
-                       (cons 8 (%current-layer-name host))
-                       (cons 90 (length points))
-                       (cons 70 (if closed 1 0))
-                       (cons 38 (third (first points))))
-                 (mapcar (lambda (p) (cons 10 (list (first p) (second p)))) points)))))
-    tokens))
 
 (defun %cmd-mtext (host tokens)
   "MTEXT, -MTEXT: first corner point, the options Height, Justify, Rotation (in degrees) and Style
@@ -1316,7 +1327,20 @@ like attribute values are consumed so the driven sequence keeps flowing."
     ;; a file: its block is there even if the insertion is cancelled
     (setf name (%insert-command-block host name))
     (unless name (return-from %cmd-insert '()))
-    (let ((point (%command-token-point (first tokens))))
+    (let ((point nil) (preset '()) (preset-rotation nil))
+      ;; Scale, X, Y, Z and Rotate before the point
+      (loop
+        (let ((axes (cond ((%command-option-p (first tokens) "s" "scale") '(:x :y :z))
+                          ((%command-option-p (first tokens) "x") '(:x))
+                          ((%command-option-p (first tokens) "y") '(:y))
+                          ((%command-option-p (first tokens) "z") '(:z)))))
+          (cond ((and axes (%command-token-number (second tokens)))
+                 (dolist (axis axes) (setf (getf preset axis) (%command-token-number (second tokens)))))
+                ((and (%command-option-p (first tokens) "r" "rotate") (%command-token-number (second tokens)))
+                 (setf preset-rotation (%command-token-number (second tokens))))
+                (t (return)))
+          (setf tokens (cddr tokens))))
+      (setf point (%command-token-point (first tokens)))
       (unless point (return-from %cmd-insert tokens))
       (pop tokens)
       ;; optional scales + rotation: consume up to three leading numbers,
@@ -1327,13 +1351,31 @@ like attribute values are consumed so the driven sequence keeps flowing."
                      ((%command-token-number (first tokens))
                       (%command-token-number (pop tokens)))
                      (t default))))
-        (let* ((xscale (next-number 1.0d0))
-               (yscale (next-number xscale))
-               (rotation (next-number 0.0d0))
+        (let* ((corner (cond (preset nil)
+                             ((%command-option-p (first tokens) "c" "corner")
+                              (pop tokens) (%command-token-point (pop tokens)))
+                             ((and (%command-token-point (first tokens))
+                                   (find #\, (first tokens)))
+                              (%command-token-point (pop tokens)))))
+               (spatial (and (not preset) (not corner) (%command-option-p (first tokens) "xyz") (pop tokens) t))
+               (way (and corner (%v- corner point)))
+               (xscale (cond (way (if (zerop (first way)) 1.0d0 (first way)))
+                             (preset (getf preset :x 1.0d0))
+                             (t (next-number 1.0d0))))
+               (yscale (cond (way (if (zerop (second way)) 1.0d0 (second way)))
+                             (preset (getf preset :y 1.0d0))
+                             (t (next-number xscale))))
+               (zscale (cond (spatial (next-number xscale)) (preset (getf preset :z 1.0d0)) (t xscale)))
+               (rotation (cond (preset-rotation)
+                               ((and (not (%command-token-number (first tokens)))
+                                     (%command-token-point (first tokens)))
+                                (* (/ 180 pi) (%point-angle point (%command-token-point (pop tokens)))))
+                               (t (next-number 0.0d0))))
                (attreq (let ((c (ignore-errors (cador-sysvar host "ATTREQ"))))
                          (or (null c) (not (eql (sysvar-cell-value c) 0))))))
           (let ((attdefs (%block-attdefs host name))
-                (factor (%insertion-factor host name)))
+                ;; a corner is in the units of the drawing
+                (factor (if corner 1 (%insertion-factor host name))))
             (when attdefs
               ;; as many answers as questions: the constant attributes and the
               ;; preset ones have none; an empty answer is the default value
@@ -1348,7 +1390,7 @@ like attribute values are consumed so the driven sequence keeps flowing."
                                                 (let ((answer (pop tokens)))
                                                   (and (string/= answer "") answer))))))
                   (let ((ename (%place-block host name point
-                                             (* factor xscale) (* factor yscale) (* factor xscale)
+                                             (* factor xscale) (* factor yscale) (* factor zscale)
                                              (* (coerce rotation 'double-float) (/ pi 180.0d0))
                                              :layer (%current-layer-name host) :texts texts)))
                     (when (and ename *command-ucs*)
@@ -1363,8 +1405,7 @@ like attribute values are consumed so the driven sequence keeps flowing."
                    (cons 100 "AcDbEntity") (cons 100 "AcDbBlockReference")
                    (cons 8 (%current-layer-name host))
                    (cons 2 name) (cons 10 (copy-list point))
-                   (cons 41 (* factor xscale)) (cons 42 (* factor yscale))
-                   (cons 43 factor)
+                   (cons 41 (* factor xscale)) (cons 42 (* factor yscale)) (cons 43 (* factor zscale))
                    (cons 50 (* (coerce rotation 'double-float) (/ pi 180.0d0))))))
           ;; consume trailing attribute values (up to RETURN / the next command)
           (when attreq
@@ -1487,7 +1528,6 @@ tokens it did not consume.")
 (define-cador-command '("BLOCK" "-BLOCK") '%cmd-block)
 ;; The 14 SCHMS-driven commands (schms-call-inventory section 9).
 (define-cador-command "ARC"     '%cmd-arc)
-(define-cador-command "PLINE"   '%cmd-pline)
 (define-cador-command '("MTEXT" "-MTEXT") '%cmd-mtext)
 (define-cador-command "WIPEOUT" '%cmd-wipeout)
 (define-cador-command "MIRROR"  '%cmd-mirror)

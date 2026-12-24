@@ -142,6 +142,10 @@ HELIX: what the next one proposes.")
                              :documentation "A property list: the SPACE that LASTPOINT is
 of, the point and the angle of the OTHER one, and the END of the last line or arc in the
 world, (POINT DIRECTION ARC) (command-last-point.lisp).")
+   (rectangle-choices        :initform '()
+                             :accessor cador-rectangle-choices
+                             :documentation "What RECTANG keeps for the next one: a property
+list of CUT, ROUND, WIDTH, ELEVATION, THICKNESS and ROTATION.")
    (last-text                :initform nil
                              :accessor cador-last-text
                              :documentation "The place of the last text of
