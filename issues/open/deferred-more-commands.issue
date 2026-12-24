@@ -1,0 +1,31 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-more-commands -- commands that programs call and that cador does not run
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: more-commands
+
+=(command "_.NAME" ...)= stops at a command cador does not have.
+
+* Done in 2.6.121
+
+- SELECT, OOPS, REDO, -WBLOCK, -UNITS, DELAY, AUDIT, ATTSYNC, SCALETEXT, JUSTIFYTEXT;
+- the layers: LAYOFF, LAYON, LAYFRZ, LAYTHW, LAYLCK, LAYULK, LAYMCUR, LAYCUR, LAYISO, LAYUNISO, -LAYMRG, -LAYDEL;
+- the settings: FILL, QTEXT, REGENAUTO, UCSICON;
+- the options of the selection of a command: WPolygon, CPolygon, Fence, BOX, Previous, Undo, Multiple, Single, AUto.
+
+Measured with =probes/sunset/probe-more-commands.lsp=, =-2.lsp= and =-3.lsp= (AutoCAD 2022, BricsCAD V25 and V27).
+SCALETEXT, JUSTIFYTEXT, -LAYMRG and -LAYDEL are not in BricsCAD.
+
+LAYISO locks the other layers or turns them off as its Settings say, which the products keep in the profile of the
+user. The BricsCADs locked them, the AutoCAD that was probed turned them off. cador locks them until Settings
+says otherwise; that locking is AutoCAD's own default too is assumed, not measured.
+
+* What remains
+
+- the clipboard (COPYBASE, COPYCLIP, CUTCLIP, PASTECLIP), -XREF, -IMAGE, DRAWORDER (does nothing now), PLAN;
+- LAYMCH, LAYERP, LAYVPI, LAYWALK, and the Settings of LAYOFF and LAYFRZ (what is done in a viewport);
+- -WBLOCK with =*= does not leave out the blocks, layers and styles that are not used;
+- UNDO is not open over several calls of COMMAND: =(command "_.UNDO") (command 2)=;
+- the options Paper and Match object of SCALETEXT are not measured, nor Settings of LAYISO.
