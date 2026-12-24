@@ -198,7 +198,7 @@ nil unless documented otherwise.
   * VL-* management (~14): VL-LIST-LOADED-{LISP,VLX},
     VL-VLX-LOADED-P, VL-UNLOAD-VLX, VL-LIST-EXPORTED-FUNCTIONS,
     VL-VBALOAD, VL-VBARUN, VL-CMDF, VL-{ACAD-DEFUN,ACAD-UNDEFUN},
-    VL-GET-RESOURCE, VL-GETGEOMEXTENTS,
+    VL-GET-RESOURCE,
     VL-{HIDE,SHOW}PROMPTMENU. Real once VLX namespaces and the
     interactive prompt-menu UI land.
   * VL-LOCAL-UNDO-* (5): RESOLVED 2.6.131, as measured on BricsCAD V25
@@ -218,8 +218,10 @@ nil unless documented otherwise.
     BCAD$LICENSELEVELS, LISP$INSTALL, LISP$ENABLEFASTCOM.
     Vendor-specific configuration knobs.
   * Misc (~9): ADS, INITDIA, INSPECTOR, DLG-SYSVARS, EXPAND
-    (returns its arg — CL GC handles memory), BPOLY, VMON,
+    (returns its arg — CL GC handles memory), VMON,
     _VLAX-SAFEARRAY-MODE.
+  * VL-GETGEOMEXTENTS and BPOLY: RESOLVED 2.6.133, as measured on
+    BricsCAD V25 and V27 (probes/sunset/probe-boundaries.lsp).
 
 == Session-state record-only impls (M5) ==
 

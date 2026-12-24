@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.132 / alfe 2.6.132 /
-read-autolisp 2.6.132). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.133 / alfe 2.6.133 /
+read-autolisp 2.6.133). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1021,6 +1021,15 @@ relative path is found from the directory of the drawing. New: AddRaster, the pr
 (Name, ImageFile, Origin, Width, Height, ImageWidth, ImageHeight, ScaleFactor, Rotation, Brightness, Contrast, Fade, ShowRotation,
 Transparency, ImageVisibility, ClippingEnabled) and ClipBoundary. TRIM cuts hatches by ellipses and splines, and those
 that a Fence or a Crossing meets. Measured on AutoCAD 2022, BricsCAD V25 and V27.
+
+*2.6.133*: =-BOUNDARY= and the internal points of =-HATCH= find areas that several curves bound together: lines that
+cross, arcs, circles that overlap, parts of polylines, ellipses, what blocks show; islands are found too, also one in
+another, and a hatch leaves the texts free. The loops are those of each product, down to the first vertex. BPOLY and
+VL-GETGEOMEXTENTS (BricsCAD) do their work; this one and VLE-GETGEOMEXTENTS take lists and selection sets. The
+vlax-curve functions work on a HELIX. *Changes*: a hatch made from a point has loops of the kind 7 (polyline, derived)
+and keeps the point as its seed; between circles that overlap =-BOUNDARY= gives the part around the point, no longer a
+whole circle; under the BricsCAD dialects MAPCAR ignores the end of a dotted list, under the others it still is an error.
+Measured on AutoCAD 2022, BricsCAD V25 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

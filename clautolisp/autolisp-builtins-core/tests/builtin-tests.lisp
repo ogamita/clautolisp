@@ -6645,7 +6645,6 @@ a test run never writes the user's real configuration."
                   "(vl-cmdf \"FOO\")"
                   "(vl-get-resource \"foo\")"
                   "(vl-subent-atpoint nil)"
-                  "(bpoly '(0 0))"
                   "(vmon)"))
     (is (null (run-autolisp-string form :setup-fn #'install-core-into))
         "~A should return nil under the stub impl" form)))
@@ -6653,7 +6652,7 @@ a test run never writes the user's real configuration."
 ;;;; ----- complete-unit-tests: VL-* stub family behavioural coverage -----
 ;;;; (complete-unit-tests.issue) Backfill the untested VL-* stubs that
 ;;;; coverage-report.sh flags:
-;;;; VL-GETGEOMEXTENTS, VL-LIST-EXPORTED-FUNCTIONS, VL-UNLOAD-VLX, VL-VBARUN,
+;;;; VL-LIST-EXPORTED-FUNCTIONS, VL-UNLOAD-VLX, VL-VBARUN,
 ;;;; VL-ACAD-DEFUN/UNDEFUN, VL-*PROMPTMENU, VL-PROPAGATE, VL-DOC-EXPORT/IMPORT.
 ;;;; These are documented stubs (real implementations tracked in
 ;;;; deferred-stubbed-functions.issue); the tests pin the CURRENT documented
@@ -6668,8 +6667,7 @@ a test run never writes the user's real configuration."
   "The untested nil-returning VL-* stubs each return nil under a
 representative call (complete-unit-tests.issue coverage backfill)."
   (reset-autolisp-symbol-table)
-  (dolist (form '("(vl-getgeomextents nil)"
-                  "(vl-list-exported-functions)"
+  (dolist (form '("(vl-list-exported-functions)"
                   "(vl-list-exported-functions \"APP\")"
                   "(vl-unload-vlx \"foo.vlx\")"
                   ;; vl-propagate is documented "always returns nil"; the stub

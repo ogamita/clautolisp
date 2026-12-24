@@ -282,6 +282,13 @@ lists of a 2D/3D POLYLINE's VERTEX sub-entities. PRODUCT (:autocad or
             (third (%cg-v (or (%cg-ref dxf 10) '(0 0 0)))) product))))
       ((equal type "ELLIPSE") (%make-smooth-curve :ellipse dxf product))
       ((equal type "SPLINE") (%make-smooth-curve :spline dxf product))
+      ;; the groups of its spline come first; those of AcDbHelix have the same codes
+      ((equal type "HELIX")
+       (%make-smooth-curve :spline
+                           (loop for group in dxf
+                                 until (and (eql 100 (car group)) (equalp "AcDbHelix" (%cg-string (cdr group))))
+                                 collect group)
+                           product))
       (t nil))))
 
 (defun host-curve-descriptor (host ename)

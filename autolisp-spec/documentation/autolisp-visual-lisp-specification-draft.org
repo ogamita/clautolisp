@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.38
+#+VERSION: 0.14.39
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -81207,14 +81207,14 @@ BricsCAD Extension Function
 
 *** Syntax
 #+begin_example
-(vl-getgeomextents ename)
+(vl-getgeomextents ename | selectionset | list-of-enames)
 #+end_example
 
 *** Description
-Returns the geometric extents of an entity.
+Returns the geometric extents of an entity, or of several together, in the WCS.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+((minx miny minz) (maxx maxy maxz)). Measured (BricsCAD V25.2 and V27.1, 2026-12-24, probes/sunset/probe-boundaries.lsp): NIL as argument gives the empty box ((1e+80 1e+80 1e+80) (-1e+80 -1e+80 -1e+80)); an erased entity and an empty selection set give NIL; anything else, a VLA-object too, is a bad argument.
 
 *** Side Effects
 Vendor-defined.
@@ -83585,6 +83585,8 @@ ENAME of the boundary
 polyline (if created), NIL otherwise
 
 *** Notes
+Measured (BricsCAD V25.2 and V27.1, 2026-12-24, probes/sunset/probe-boundaries.lsp): the polyline is the outer loop only; islands are left out, where the command -BOUNDARY makes a polyline of each. A 2D and a 3D point are taken, NIL is a bad argument.
+
 In AutoLISP, there is only
 the first argument point
 allowed, the original syntax (bpoly point
@@ -86446,7 +86448,7 @@ BricsCAD VLE Library Function
 - list-of-enames list of entity names
 
 *** Description
-The same function as `vle-getboundingbox`: the entity's ((minx miny minz) (maxx maxy maxz)) box; an entity name only, NIL giving the empty box ((1e+80 1e+80 1e+80) (-1e+80 -1e+80 -1e+80)). BricsCAD's errors for it name vle-getboundingbox.
+The same function as `vle-getboundingbox`: the entity's ((minx miny minz) (maxx maxy maxz)) box, or the box of the entities of a list or a selection set together; NIL gives the empty box ((1e+80 1e+80 1e+80) (-1e+80 -1e+80 -1e+80)). BricsCAD's errors for it name vle-getboundingbox.
 
 *** Return Values
 '(minpoint
@@ -86473,6 +86475,7 @@ returns  '((-1.0 2.0 0.0) (10.0 12.0
 
 *** Source Notes
 - Measured: probes/sources/probe-vle-entget.lsp, BricsCAD V27.1.07 Windows, 2026-12-10.
+- Measured: probes/sunset/probe-boundaries.lsp, BricsCAD V25.2 and V27.1, 2026-12-24 (lists and selection sets).
 - [vle-getgeomextents (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/vlegetgeomextents.htm)
 - Status: documented (Phase 3 follow-up: body filled from the BricsCAD V26 per-symbol page on 2026-04-26).
 

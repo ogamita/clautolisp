@@ -1328,7 +1328,10 @@ when no debug session is active (the hook declines)."
 (defun builtin-mapcar (function-designator first-list &rest more-lists)
   (let* ((function (%applied-function function-designator "MAPCAR"))
          (lists (mapcar (lambda (object)
-                          (require-proper-list object "MAPCAR"))
+                          (cond ((or (not (consp object)) (proper-list-p object)) (require-proper-list object "MAPCAR"))
+                                (t (%divergence "improper-list" "MAPCAR" "a dotted list" "an error" "its end ignored")
+                                   ;; BricsCAD V25 and V27: (90 . 4.0) is the list of 90 (probe-boundaries.lsp)
+                                   (if (%bricscad-product-p) (%list-of-conses object) (require-proper-list object "MAPCAR")))))
                         (cons first-list more-lists)))
          (results '()))
     (loop while (every #'consp lists)
@@ -14473,8 +14476,9 @@ survive the session as they do in the product's .cfg file."
 (defun builtin-lisp$install () nil)
 ;;; STUB: LISP$ENABLEFASTCOM — VLISP fast-COM toggle.
 (defun builtin-lisp$enablefastcom (&optional flag) (declare (ignore flag)) nil)
-;;; STUB: BPOLY — boundary polyline creation; needs CAD geometry.
-(defun builtin-bpoly (&rest _) (declare (ignore _)) nil)
+(defun builtin-bpoly (point)
+  "The polyline made around POINT, or nil (BricsCAD V25 and V27, 2026-12-24)."
+  (clautolisp.autolisp-host:host-boundary-polyline (current-evaluation-host) (%curve-point-arg point "BPOLY")))
 
 ;;; STUB: BricsCAD-specific status helpers.
 (defun builtin-bcad$disable-extended-error (&optional flag) (declare (ignore flag)) nil)
@@ -14674,7 +14678,7 @@ on AutoCAD 2022; for any box on BricsCAD V25 / V27; else nil."
   (declare (ignore name))
   (%divergence "host-answer" "VL-GET-RESOURCE" "the name of no resource" "nil" "\"\"")
   (if (%bricscad-product-p) (make-autolisp-string "") nil))
-(defun builtin-vl-getgeomextents (ename) (declare (ignore ename)) nil)
+(defun builtin-vl-getgeomextents (object) (%geometric-extents object "VL-GETGEOMEXTENTS"))
 (defun builtin-vl-hidepromptmenu  () (autolisp-true))
 (defun builtin-vl-showpromptmenu  (&rest _) (declare (ignore _)) (autolisp-true))
 
@@ -15117,22 +15121,29 @@ unknown name, as on BricsCAD."
       (autolisp-true)
       nil))
 
-;;; VLE-GETBOUNDINGBOX: the entity's ((minx miny minz) (maxx maxy maxz)) box,
-;;; the box GetBoundingBox gives. An entity name only (a VLA-object is a bad
-;;; argument); NIL answers the empty box ((1e80 1e80 1e80) (-1e80 -1e80
-;;; -1e80)), as on BricsCAD.
+;;; VL-GETGEOMEXTENTS and VLE-GETBOUNDINGBOX: the ((minx miny minz) (maxx maxy maxz)) box that GetBoundingBox gives.
+;;; NIL answers the empty box ((1e80 1e80 1e80) (-1e80 -1e80 -1e80)), an erased entity and an empty set NIL; a
+;;; VLA-object is a bad argument. As on BricsCAD V25 and V27 (probes/sunset/probe-boundaries.lsp).
 
-(defun builtin-vle-getboundingbox (ename)
-  (if (null ename)
+(defun %geometric-extents (object operator)
+  "The box around OBJECT, an entity name, a list of them or a selection set."
+  (if (null object)
       (list (list 1d80 1d80 1d80) (list -1d80 -1d80 -1d80))
-      (let* ((host (current-evaluation-host))
-             (vla (host-vlax-ename->vla-object
-                   host (require-ename ename "VLE-GETBOUNDINGBOX")))
-             (box (host-vlax-invoke-method host vla "GetBoundingBox" '())))
-        (and (consp box)
-             (mapcar (lambda (point)
-                       (mapcar (lambda (c) (coerce c 'double-float)) point))
-                     box)))))
+      (let ((host (current-evaluation-host)) (low nil) (high nil))
+        (dolist (ename (typecase object
+                         (autolisp-pickset
+                          (loop for index below (host-sslength host object) collect (host-ssname host object index)))
+                         (cons object)
+                         (t (list object))))
+          (when (host-entget host (require-ename ename operator) nil)
+            (let ((box (host-vlax-invoke-method host (host-vlax-ename->vla-object host ename) "GetBoundingBox" '())))
+              (when (consp box)
+                (destructuring-bind (from to) (mapcar (lambda (point) (mapcar (lambda (c) (coerce c 'double-float)) point)) box)
+                  (setf low (if low (mapcar #'min low from) from)
+                        high (if high (mapcar #'max high to) to)))))))
+        (and low (list low high)))))
+
+(defun builtin-vle-getboundingbox (object) (%geometric-extents object "VLE-GETBOUNDINGBOX"))
 
 ;;; VL-UCS-WORLD / VL-UCS-PREVIOUS / VL-UCS-VIEW / VL-UCS-ENTITY (BricsCAD
 ;;; V27.1.07; not in 27.1.05). Each sets the current UCS -- UCSORG UCSXDIR

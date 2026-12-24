@@ -1394,7 +1394,8 @@ entity; returns (values HATCH-DATA MOCK)."
     (clautolisp.autolisp-host:host-command mock '("_.-BOUNDARY" "2,1" ""))
     (let ((p (%ct-last-data mock)))
       (is (equal "LWPOLYLINE" (%ct-str p 0)))
-      (is (equal '((0 0) (4 0) (4 2) (0 2))
+      ;; AutoCAD's order (probe-boundaries.lsp)
+      (is (equal '((4 2) (0 2) (0 0) (4 0))
                  (mapcar (lambda (v) (mapcar #'round v)) (%ct-vertices p))))
       (is (= 2 (length (%ct-types mock)))))))
 
