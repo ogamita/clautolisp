@@ -1,0 +1,21 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-trim-extend-leftovers -- what TRIM, EXTEND and BREAK leave out
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Since 2.6.117 TRIM, EXTEND and BREAK cut lines, rays, xlines, arcs, circles, ellipses and light polylines
+(=clautolisp/cador/source/command-trim.lisp=). Probes: =probes/sunset/probe-trim-extend.lsp=, =-2= and =-3=.
+
+Left:
+
+- splines, old polylines (2D and 3D), MLINEs, hatches and what is in a block are neither cut nor extended;
+  of these only the old polylines are edges.
+- Project View (PROJMODE 2) looks along the axis Z, as Ucs does; and Ucs does it along that of the world.
+- The options Hatch edges and Shift. Fence and Crossing pass what lies wholly in the window.
+- TRIMEXTENDMODE 1, the quick mode. BricsCAD V27 asks a program for the edges all the same (measured), and the
+  BricsCAD dialects do so for a typed command too, where the product would not. The AutoCAD dialects take
+  every entity for an edge and erase what no edge meets, as its documentation has it for the user; what
+  AutoCAD does for a program in that mode is not measured (the one probed was in the standard mode).
