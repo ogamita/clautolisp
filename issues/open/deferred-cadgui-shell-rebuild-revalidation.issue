@@ -76,3 +76,37 @@ verifies hover.
 A fresh, WORKING =cadgui-shell= (current Lisp + the 2.5.252 hover) is now built on
 this machine (frozen lib dated 2026-12-24). The earlier note that the binary was
 left unrunnable no longer applies.
+
+* Window-manager testing (2026-12-24) -- both classes, per pjb
+
+Installed ratpoison 1.4.9 and Window Maker 0.96 and drove the fresh =--mdi= shell
+under each on Xvfb (the WM-less path could not deliver keyboard focus or reliable
+toolbar clicks). Findings:
+
+- *Window Maker (FLOATING)* -- GOOD. All three top-level windows render correctly
+  and keep their positions: "cadgui doc A" and "cadgui doc B" (menu + toolbar +
+  canvas + command line, decorated) side by side, and "cadgui trace" (console)
+  below. Keyboard focus works: a form typed after =windowactivate= reaches doc A's
+  command line (logged =doc 0 command: (command "LINE" ...)=). This is the WM to
+  use for the live-screenshot harness.
+- *ratpoison (TILING)* -- RUNS, but the multi-window MDI is cramped: ratpoison
+  maximises one window per frame, so the "cadgui trace" console fills the whole
+  screen and hides doc A / doc B (screenshot is all white). A user there must
+  switch frames (C-t) to reach a doc. No crash; the app is functional, but its
+  separate-top-level-window MDI design suits a floating WM and needs frame
+  management under a tiling one. Worth noting for anyone running cadgui under a
+  tiling WM, and an argument for an optional single-window (tabbed/docked) layout.
+
+* Live confirmation of the DRAW regression (2026-12-24)
+
+Under Window Maker (keyboard works), a typed =(command "LINE" "-9,5" "6,-8" "")=
+AND a typed =(command "CIRCLE" "0,0" "6")= both SUBMIT (each logs =doc 0 command:
+...=) but neither COMMITS -- no =after-command= / =publish=, nothing drawn.
+Selection still works live (idle canvas clicks fire =CLAL-PICK= pick-first). This
+matches the offscreen self-tests exactly (draw/grip regressed: grip + lineopts
+FAIL; selection fine: selall + boxsel PASS) and confirms the regression is in the
+draw/command-commit path of current Lisp, not the harness. Consequence: the entity
+hover (B3c) cannot be live-exercised until the draw regression is fixed -- there is
+no way to put geometry on the canvas. Once draw is restored, the WM + command-line
+path above verifies hover (move over the drawn entity -> =hover: entity= + the cyan
+overdraw).
