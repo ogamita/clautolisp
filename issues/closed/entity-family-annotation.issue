@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: entity-family-annotation — validate/default the annotation entity families
-#+STATUS: DEFERRED
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: entity-mutation-parity
@@ -9,7 +9,7 @@
 entity-family-annotation — validate/default the annotation entity families
 ==========================================================================
 
-Status: DEFERRED (schms-parity 1.6.6). Parent: entity-mutation-parity.
+Status: DONE (clautolisp 2.6.100, 2026-12-24; opened as schms-parity 1.6.6). Parent: entity-mutation-parity.
 
 The schms-parity pass registered and validated the 21 core entity
 families (LINE .. XLINE, XRECORD) in
@@ -42,3 +42,21 @@ block-sequence lands).
 Reference: AutoCAD DXF reference, ENTITIES section (DIMENSION, LEADER,
 MLEADER, TOLERANCE, MLINE) and OBJECTS section (MLEADERSTYLE,
 MLINESTYLE).
+
+Done (2026-12-24, clautolisp 2.6.100)
+-------------------------------------
+
+Measured in AutoCAD 2022, BricsCAD V25.2 and V27.1 (probes/sunset/probe-entmake-annotation.lsp, which makes
+each entity without each of its groups in turn, and -2.lsp, results in probes/sunset/results/).
+
+- cador/source/entmake-annotation.lisp: DIMENSION, LEADER, TOLERANCE, MLINE, RAY and XLINE get the groups
+  the products fill in, in their order; a dimension is laid out again from its points in its style, with
+  its block; ENTMOD of a dimension draws it again. drawing/source/entity-families.lisp: the markers of
+  each class of dimension, by its group 70.
+- The dimension lines between two lines that cross anywhere, oblique extension lines (52), other normals.
+- ENTMAKE without a layer: the current one, not 0.
+- Found on the way: an ordinate text between two level points was on the wrong side; the third point of
+  the arc is at two thirds when the text is outside; Explode moved the parts of a block from the layer 0
+  to that of the insert.
+
+What is left: deferred-entmake-annotation-leftovers.issue.

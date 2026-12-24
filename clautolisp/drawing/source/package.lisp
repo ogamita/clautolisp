@@ -206,4 +206,5 @@ from the cador package before the Phase-17a extraction.")
    #:validate-entity-dxf
    ;; Divergence D1: R13+ subclass-marker contract (pure inspection).
    #:entity-family-expected-markers
+   #:dimension-class-markers
    #:entity-dxf-missing-markers))

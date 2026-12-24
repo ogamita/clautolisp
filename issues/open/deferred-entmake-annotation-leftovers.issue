@@ -1,0 +1,26 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-entmake-annotation-leftovers -- what ENTMAKE of the annotation entities leaves out
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+TYPE: feature
+#+DEPENDS: -
+#+BRANCH: -
+
+Left by entity-family-annotation (2.6.100). Probes: probes/sunset/probe-entmake-annotation.lsp and -2.lsp.
+
+- MULTILEADER (and the MLEADERSTYLE it needs): accepted as given.
+- MTEXT: the columns, the background and the frame (44 to 50, 63, 75, 90, 101) are neither checked nor
+  filled in.
+- ARC_DIMENSION and LARGE_RADIAL_DIMENSION made by ENTMAKE are stored as given, not laid out again.
+- Groups in the wrong place: AutoCAD makes no DIMENSION when its group 52 comes after the marker of the
+  class; clautolisp takes it anywhere.
+- Dimensions whose points make no angle (two of them the same, or parallel lines): the products give
+  different measures and texts (AutoCAD -1 for parallel lines, BricsCAD pi); clautolisp gives -1 or 0,
+  and an empty block.
+- An MLINE with fewer vertices than its 72 says: each product makes up the missing one.
+- BricsCAD: the variables of the style in the extended data (ACAD, DSTYLE) given to ENTMAKE are not kept
+  in the probe, and the dimension has the values of its style; a text turned with 53 is put outside.
+- The text of an ARC_DIMENSION that AddDimArc puts inside while BricsCAD puts it outside (radius 8.5,
+  90 degrees).
+- TOLERANCE on AutoCAD: a direction (11) out of the plane changes the normal (210).
+- The command -DIMSTYLE (Restore, Save, Apply...) is not implemented; the probe needed it.

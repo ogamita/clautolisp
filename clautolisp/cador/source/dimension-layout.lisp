@@ -130,11 +130,16 @@ END is where the line meets the extension of TO."
          (m (%measures host text)) (arrow (m-arrow m)) (gap (m-gap m))
          (u (%direction angle)) (n (%left-of u))
          (height (%dot-product (%flat line-point) n))
+         ;; how far the extension lines go sideways: group 52 is their angle, 0 for upright ones
+         (oblique (%num (or (%group *dimension-data* 52) 0)))
+         (slant (if (< (abs (sin oblique)) 1d-9) 0.0d0 (/ (cos oblique) (sin oblique))))
          (beyond (%dimension-variable host "DIMEXE" 1.25d0))
          (one (%arrowhead host "DIMBLK1")) (two (%arrowhead host "DIMBLK2"))
          (arrow-1 (%arrowhead-length host one)) (arrow-2 (%arrowhead-length host two))
          (reading (%readable-angle angle)) (slanted (%slanted-p angle)))
-    (flet ((foot (p) (%v+ (%v* (%dot-product p u) u) (%v* height n)))
+    (flet ((foot (p)
+             (let ((up (%dot-product p n)))
+               (%v+ (%v* (+ (%dot-product p u) (* slant (- height up))) u) (%v* height n))))
            (away (p foot) (let ((v (%v- foot p))) (if (< (%vlen v) 1d-10) n (%vunit v)))))
       (let* ((a (foot (%flat from))) (b (foot (%flat to))) (length (%vlen (%v- b a)))
              (toward (if (< length 1d-10) u (%vunit (%v- b a))))
@@ -173,6 +178,12 @@ END is where the line meets the extension of TO."
                  (setf middle (%flat placed) above nil)
                  (let* ((s (%dot-product (%v- (%flat placed) a) toward))
                         (reach (if over (+ (/ (m-width m) 2) gap) (- (+ (/ (m-width m) 2) gap)))))
+                   ;; BricsCAD: past the arrows, when they are outside
+                   (when (and (%bricscad-p) (not arrows-inside) (not (<= 0 s length)))
+                     (let* ((least (+ (* 2 arrow) gap (/ (m-width m) 2)))
+                            (new (if (minusp s) (min s (- least)) (max s (+ length least)))))
+                       (setf placed (%along placed (- new s) (append toward (list 0.0d0)))
+                             s new)))
                    (setf middle (%along a s toward))
                    (cond ((minusp s)
                           (setf backwards t
@@ -334,7 +345,11 @@ CHORD, to the TEXT at LEADER from it, or after two arrowheads and a gap when tha
                                                     (%v+ at (%v- (%flat by-hand) place))
                                                     at))
         :place (cond ((and by-hand (not at-corner)) (%spatial by-hand))
-                     ((or placed (and hooked over)) (%spatial place))))
+                     ((or placed (and hooked over)
+                          ;; ENTMAKE on AutoCAD: also for a leader that is too short
+                          (and (not (%bricscad-p)) (plusp leader)
+                               (plusp (%num (%group *dimension-data* 40 0)))))
+                      (%spatial place))))
        placed))))
 
 ;;; --- A radius with a jog ------------------------------------------------------------------
@@ -440,7 +455,8 @@ and the chord point goes in the middle."
                   finally (return in)))))))
 
 (defun %angular-look (host center extensions start sweep radius text arc)
-  "The look of an angle, or of a length of ARC, from START for SWEEP at RADIUS from CENTER."
+  "(values LOOK TEXT-INSIDE) of an angle, or of a length of ARC, from START for SWEEP at RADIUS from
+CENTER."
   (let* ((m (%measures host text)) (arrow (m-arrow m)) (gap (m-gap m))
          (width (m-width m)) (height (m-height m))
          (symbol (%arc-symbol-p host arc))
@@ -451,6 +467,7 @@ and the chord point goes in the middle."
          (step-2 (%arc-of-chord (%arrowhead-length host two) radius))
          (tail (%arc-of-chord arrow radius))
          (chord (* 2 radius (sin (/ (min sweep pi) 2))))
+         (between (if (%bricscad-p) (* radius sweep) chord))
          (horizontal (and (%slanted-p reading) (%horizontal-text-p host nil)))
          (over-p (%over-line-p host)) (over (and over-p (not horizontal)))
          (box (make-dimension-measures
@@ -467,8 +484,8 @@ and the chord point goes in the middle."
              (%along point (+ gap (/ height 2)) (%left-of (%direction angle)))))
       (multiple-value-bind (text-inside arrows-inside)
           (if by-hand
-              (values t (<= arrows chord))
-              (%fitting host (<= room chord) (<= arrows chord) (<= (+ room arrows) chord)
+              (values t (<= arrows between))
+              (%fitting host (<= room chord) (<= arrows between) (<= (+ room arrows) chord)
                         ;; the larger of the two stays
                         (and (<= room arrows) (<= (* 3/2 arrows) (* radius sweep)))))
         (cond
@@ -523,7 +540,7 @@ and the chord point goes in the middle."
         (flet ((arrow (angle turn block)
                  (let ((direction (%vunit (%v- (at angle) (at (+ angle turn))))))
                    (%arrow-part (at angle) direction block direction))))
-          (make-dimension-look
+          (values (make-dimension-look
            :parts (append
                    (if (%bricscad-p)
                        (append text-line extensions tail-arc)
@@ -533,7 +550,8 @@ and the chord point goes in the middle."
                          (arrow stop (if arrows-inside (- step-2) step-2) two)
                          '(:text))
                    (when symbol (list (%arc-symbol m at text-angle))))
-           :text text :angle text-angle :at (%spatial at)))))))
+           :text text :angle text-angle :at (%spatial at))
+                  text-inside))))))
 
 ;;; --- A coordinate ----------------------------------------------------------------------------
 
@@ -543,7 +561,7 @@ on under a text that is over it."
   (let* ((m (%measures host text)) (arrow (m-arrow m)) (gap (m-gap m)) (width (m-width m))
          (over (%over-line-p host)) (angle (if x-axis (/ pi 2) 0.0d0))
          (along (if x-axis #'second #'first)) (across (if x-axis #'first #'second))
-         (way (if (minusp (- (funcall along end) (funcall along point))) -1 1)))
+         (way (if (plusp (- (funcall along end) (funcall along point))) 1 -1)))
     (flet ((at (along across) (if x-axis (list across along) (list along across))))
       (let* ((s0 (funcall along point)) (s1 (funcall along end))
              (c0 (funcall across point)) (c1 (funcall across end))

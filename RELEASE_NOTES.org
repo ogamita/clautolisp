@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.99 / alfe 2.6.99 /
-read-autolisp 2.6.99). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.100 / alfe 2.6.100 /
+read-autolisp 2.6.100). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -776,6 +776,14 @@ has the options 2P, 3P and Diameter, ~XLINE~ Hor, Ver and Ang, ~MOVE~ and ~COPY~
 ~-MTEXT~ is there; ~PLINE~, ~RECTANG~, ~POLYGON~ and ~DONUT~ keep the Z of their first point. ~-BLOCK~ makes
 new entities in the block and erases those it was given. ~ssget~ has the modes ~_WP~, ~_CP~ and ~_F~ and
 takes a point, and lists the newest entity first. An ~MTEXT~ given an angle (50) gets its direction (11).
+
+2.6.100: ~entmake~ of a ~DIMENSION~ lays it out as the products do: it needs its type (70), and its
+subclass markers on AutoCAD; the other groups have defaults, the measure and the place of the text are
+found again from the points, in the style the data name, and the picture is drawn in a block. ~entmod~ of a
+dimension draws it again. ~LEADER~, ~TOLERANCE~, ~MLINE~, ~RAY~ and ~XLINE~ get the groups that are not
+given. An entity made without a layer (8) goes on the current one, no longer on 0. ~Explode~ of a block
+leaves on the layer 0 what the block has there. An ordinate dimension whose two points are level and an
+angle whose text is outside were drawn slightly wrong.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

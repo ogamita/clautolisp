@@ -1467,6 +1467,23 @@ ENAME~.
 Measured on AutoCAD 2022 and BricsCAD V25 / V26 by
 ~probes/sources/probe-entget-pointers.lsp~ (2026-10-08).
 
+*** What entmake fills in
+
+An entity made without a layer (8) goes on the current one. Of the annotation entities:
+
+- a ~DIMENSION~ needs its type, 70; the points that are not given are the origin. It is laid out
+  again: the measure (42), the place of the text (11, unless 70 has 128) and the end of the line (10)
+  come from the points and the style (3), whatever the data say. The picture is drawn in the block the
+  data name (2), so a copy made with the list ~entget~ gave shares the block of the original, as in the
+  products; without a 2 a new ~*D~ block is made. A block or a style that is not there: ~nil~ on
+  AutoCAD, a new block and the current style on BricsCAD. ~entmod~ draws the dimension again.
+- a ~LEADER~ needs a point, an ~MLINE~ its style (2); ~TOLERANCE~, ~RAY~ and ~XLINE~ need nothing.
+  AutoCAD makes the directions one unit long, BricsCAD keeps them.
+- all of them need their subclass markers on AutoCAD (~entmake~ gives ~nil~), not on BricsCAD.
+
+Measured on AutoCAD 2022 and BricsCAD V25 / V27 by ~probes/sunset/probe-entmake-annotation.lsp~ and ~-2~
+(2026-12-24).
+
 *** cadtui localisation dictionaries
 
 Under ~--host cadtui~ the interaction language and the CAD vocabulary are

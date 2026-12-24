@@ -728,7 +728,8 @@ the shared blocker.
 | deferred-ucs-command-leftovers | DEFERRED (P4) | NOUVEAU 2026-12-24 : options Face et Apply, UCSFOLLOW, LASTPOINT, points tapes a l'invite, BREAK d'une LWPOLYLINE, XLINE Bisect / Offset. [[file:deferred-ucs-command-leftovers.issue][deferred-ucs-command-leftovers]] |
 | entmake-text-alignment-point       | DONE     | FERME 2026-12-16 (2.6.10) : ENTMAKE / ENTMOD / commande TEXT recalculent 10 depuis 11 pour toute justification, comme AutoCAD 2022 et BricsCAD V25 / V27 (identiques) ; ATTDEF aligne son etiquette (74). [[file:../closed/entmake-text-alignment-point.issue][entmake-text-alignment-point]] |
 | vl-list-string-astral-code-autocad | DONE     | FERME 2026-12-17 (2.6.11) : AutoCAD 2022 a LISPSYS 0 refuse en VL-LIST->STRING tout code hors 0..255 alors que CHR en garde l octet (negatifs compris) ; BricsCAD garde 16 bits des negatifs ; (chr 0) = "" partout ; formes pleine chasse en best fit. [[file:../closed/vl-list-string-astral-code-autocad.issue][vl-list-string-astral-code-autocad]] |
-| entity-family-annotation           | DEFERRED | schms-parity 1.6.6 |
+| entity-family-annotation           | DONE | FERME 2026-12-24 (2.6.100) : ENTMAKE des DIMENSION (recalculees et dessinees comme les produits, d'apres leurs points et leur style), LEADER, TOLERANCE, MLINE, RAY, XLINE ; ENTMOD redessine une cote ; calque courant par defaut. [[file:../closed/entity-family-annotation.issue][entity-family-annotation]] |
+| deferred-entmake-annotation-leftovers | DEFERRED (P4) | NOUVEAU 2026-12-24 : MULTILEADER, colonnes des MTEXT, ENTMAKE des ARC_DIMENSION et LARGE_RADIAL_DIMENSION, cotes degenerees, commande -DIMSTYLE. [[file:deferred-entmake-annotation-leftovers.issue][deferred-entmake-annotation-leftovers]] |
 | entity-family-hatch-image-boundary | DEFERRED | schms-parity 1.6.6 |
 | entity-family-3d-solids            | DEFERRED | schms-parity 1.6.6 |
 | entity-family-tables-viewport-misc | DEFERRED | schms-parity 1.6.6 |

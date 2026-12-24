@@ -559,9 +559,8 @@ layer 0 or has the properties of the block takes those of the insert."
                         41 (* (/ x y) (%num (%group data 41 1.0d0))))))))
 
 (defun %inherit-from-insert (entity insert)
+  "ENTITY, a part of INSERT, takes what it has \"by block\"; one on the layer 0 stays there."
   (let ((from (entity-handle-data insert)) (data (entity-handle-data entity)))
-    (when (equal "0" (%group data 8))
-      (setf data (%put-group data 8 (%group from 8 "0"))))
     (loop for (code block-value) in '((62 0) (6 "ByBlock") (370 -2))
           when (equalp block-value (%group data code))
             do (setf data (if (%group from code)

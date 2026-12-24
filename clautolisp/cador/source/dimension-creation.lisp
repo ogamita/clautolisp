@@ -245,7 +245,10 @@ the text, on both of its sides."
                     (cons 100 marker) (at 13 at-13) (at 14 at-14) (at 15 at-15))
               (cond
                 ((string= type "DIMENSION")
-                 (list* (at 16 at-16) (cons 40 0.0d0) (cons 50 angle) more))
+                 (list* (at 16 at-16)
+                        (if (and (%bricscad-p) (string= marker "AcDbDiametricDimension"))
+                            (list* (cons 50 angle) (cons 40 0.0d0) more)
+                            (list* (cons 40 0.0d0) (cons 50 angle) more))))
                 ((string= type "LARGE_RADIAL_DIMENSION") (list (at 16 at-16) (cons 40 0.0d0)))
                 (t (append (list (cons 70 0) (cons 40 0.0d0) (cons 41 0.0d0) (cons 71 0)
                                  (at 16 nil) (at 17 nil))
@@ -278,18 +281,18 @@ the text, on both of its sides."
                          :points (list from to end)
                          :more (list (cons 100 "AcDbRotatedDimension"))))))
 
-(defun %add-dim-ordinate (host owner point end x-axis)
-  "The distance of POINT from the origin of the drawing, along x when X-AXIS is true."
+(defun %add-dim-ordinate (host owner point end x-axis &optional (origin '(0.0d0 0.0d0 0.0d0)))
+  "The distance of POINT from ORIGIN, that of the drawing, along x when X-AXIS is true."
   (declare (ignore owner))
   (let* ((method "AddDimOrdinate")
          (point (%point-argument point method)) (end (%point-argument end method))
          (x-p (%com-true-p x-axis))
-         (measure (%scaled-measure host (abs (if x-p (first point) (second point)))))
+         (measure (%scaled-measure host (let ((v (%v- point origin))) (abs (if x-p (first v) (second v))))))
          (text (%dimension-text host measure)))
     (%dimension-groups
      host (%ordinate-look host (%flat point) (%flat end) x-p text)
      "AcDbOrdinateDimension" (if x-p 102 38) measure :at-13 point :at-14 end
-     :points (list point end (list 0.0d0 0.0d0 0.0d0)))))
+     :at-10 origin :points (list point end origin))))
 
 (defun %add-dim-radial (host owner center chord leader)
   (declare (ignore owner))
@@ -379,10 +382,11 @@ HIGH, or NIL when it reaches TIP or is not wanted."
           ((< before -1d-9) (list :line (%along low (- offset) direction)
                                   (%along tip (- beyond) direction) :extension)))))
 
-(defun %angular-parts (host method center first-end second-end text-point rays arc)
+(defun %angular-parts (host method center first-end second-end text-point rays arc
+                       &optional first-start second-start)
   "(values GROUP-POINTS LOOK MEASURE POINT): what the angular dimensions share. The dimension
 line goes through TEXT-POINT, in the sector of RAYS (2 or 4) that has it; POINT is a third
-of the way on it."
+of the way on it, or two when the text is outside. With 4, the sides are the lines from FIRST-START and SECOND-START to the ends."
   (let* ((center (%point-argument center method)) (a (%point-argument first-end method))
          (b (%point-argument second-end method)) (at (%point-argument text-point method))
          (c (%flat center)) (toward (%v- (%flat at) c)) (radius (%vlen toward))
@@ -396,12 +400,13 @@ of the way on it."
              (text (if arc
                        (%dimension-text host measure)
                        (%overridden-text (%angle-text host sweep))))
-             (ends (if (< (abs (sin (/ (- first-angle start) (if (= rays 4) 1 2)))) 1d-9)
-                       (list (%flat a) (%flat b))
-                       (list (%flat b) (%flat a))))
+             (in-order (< (abs (sin (/ (- first-angle start) (if (= rays 4) 1 2)))) 1d-9))
+             (ends (if in-order (list (%flat a) (%flat b)) (list (%flat b) (%flat a))))
+             (starts (let ((starts (list (%flat (or first-start center)) (%flat (or second-start center)))))
+                       (if in-order starts (reverse starts))))
              (stop (+ start sweep)) (from start) (to stop)
              (extensions '()))
-        (loop for end in ends for angle in (list start stop) for variable in '("DIMSE1" "DIMSE2")
+        (loop for end in ends for side-start in starts for angle in (list start stop) for variable in '("DIMSE1" "DIMSE2")
               for direction = (%direction angle)
               do (when (and arc (< sweep (- (/ pi 2) 1d-9)))
                    ;; the lines of a short arc are parallel
@@ -415,17 +420,19 @@ of the way on it."
                    (let* ((tip (%along c radius (%direction (if (= angle start) from to))))
                           (extension
                             (if (= rays 4)
-                                ;; a side is a line between the center and its end
-                                (let ((s (%dot-product (%v- end c) direction)))
-                                  (%angle-extension host (%along c (min 0 s) direction)
-                                                    (%along c (max 0 s) direction) tip direction))
+                                ;; a side is a line, between the center and its end for the method
+                                (let ((s (%dot-product (%v- end c) direction))
+                                      (r (%dot-product (%v- side-start c) direction)))
+                                  (%angle-extension host (%along c (min r s) direction)
+                                                    (%along c (max r s) direction) tip direction))
                                 (%angle-extension host end end tip direction))))
                      (when extension (push extension extensions)))))
         (let ((sweep (mod (- to from) (* 2 pi))))
-          (values (list center a b)
-                  (%angular-look host c (nreverse extensions) from sweep radius text arc)
-                  measure
-                  (%spatial (%along c radius (%direction (+ from (/ sweep 3)))))))))))
+          (multiple-value-bind (look text-inside)
+              (%angular-look host c (nreverse extensions) from sweep radius text arc)
+            (values (list center a b) look measure
+                    (%spatial (%along c radius
+                                      (%direction (+ from (* (if text-inside 1/3 2/3) sweep))))))))))))
 
 (defun %add-dim-angular (host owner center first-end second-end text-point)
   "Between two lines: the text can be in any of the four sectors they make."
@@ -436,6 +443,35 @@ of the way on it."
       (%dimension-groups host look "AcDb2LineAngularDimension" 34 measure
                          :at-10 b :at-13 center :at-14 a :at-15 center :at-16 point
                          :points (list point center center a b)))))
+
+(defun %add-dim-2-line-angular (host first-start first-end second-start second-end text-point)
+  "Between the line from FIRST-START to FIRST-END and the one from SECOND-START to SECOND-END; an
+error when they do not meet."
+  (let* ((u (%flat (%v- first-end first-start))) (v (%flat (%v- second-end second-start)))
+         (cross (- (* (first u) (second v)) (* (second u) (first v)))))
+    (when (< (abs cross) (* 1d-10 (%vlen u) (%vlen v))) (setf cross 0))
+    (when (zerop cross) (%invalid-argument "AddDimAngular" "lines"))
+    (let* ((between (%flat (%v- second-start first-start)))
+           (center (%along first-start (/ (- (* (first between) (second v))
+                                             (* (second between) (first v)))
+                                          cross)
+                           (append u (list 0.0d0))))
+           ;; a side that starts beyond the center goes away from it
+           (first-far (if (%nearer-p center first-end first-start) first-start first-end))
+           (second-far (if (%nearer-p center second-end second-start) second-start second-end)))
+      (multiple-value-bind (points look measure point)
+          (%angular-parts host "AddDimAngular" center first-far second-far text-point 4 nil
+                          (if (eq first-far first-end) first-start first-end)
+                          (if (eq second-far second-end) second-start second-end))
+        (declare (ignore points))
+        (%dimension-groups host look "AcDb2LineAngularDimension" 34 measure
+                           :at-10 second-end :at-13 first-start :at-14 first-end
+                           :at-15 second-start :at-16 point
+                           :points (list point first-start second-start first-end second-end))))))
+
+(defun %nearer-p (point a b)
+  "Whether A is nearer to POINT than B."
+  (< (%vlen (%flat (%v- a point))) (%vlen (%flat (%v- b point)))))
 
 (defun %add-dim-3-point-angular (host owner center first-end second-end text-point)
   (declare (ignore owner))

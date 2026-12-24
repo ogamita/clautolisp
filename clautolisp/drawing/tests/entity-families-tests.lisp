@@ -132,7 +132,16 @@
              (entity-dxf-missing-markers '((0 . "TOLERANCE") (100 . "AcDbEntity")))))
   (is (null (entity-dxf-missing-markers
              '((0 . "LEADER") (100 . "AcDbEntity") (100 . "AcDbLeader")))))
-  (is (null (entity-dxf-missing-markers '((0 . "MLINE"))))))
+  (is (null (entity-dxf-missing-markers '((0 . "SHAPE")))))
+  ;; probes/sunset/probe-entmake-annotation.lsp
+  (is (equal '("AcDbEntity" "AcDbMline") (entity-dxf-missing-markers '((0 . "MLINE")))))
+  (is (equal '("AcDbRotatedDimension")
+             (entity-dxf-missing-markers
+              '((0 . "DIMENSION") (70 . 32) (100 . "AcDbEntity") (100 . "AcDbDimension")
+                (100 . "AcDbAlignedDimension")))))
+  (is (equal '("AcDb3PointAngularDimension")
+             (entity-dxf-missing-markers
+              '((0 . "DIMENSION") (100 . "AcDbEntity") (100 . "AcDbDimension") (70 . 165))))))
 
 (test entity-dxf-missing-markers-reports-absent-r13-markers
   ;; A marker-less ELLIPSE is missing both the base and per-class marker.
