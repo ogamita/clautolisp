@@ -202,8 +202,9 @@ AutoCAD and ignored on BricsCAD."
   (flet ((store (name value)
            (cador-vport-before-setvar host name value)
            (setf (sysvar-cell-value (cador-sysvar host name)) value)))
-    (store "VIEWCTR" (list (first centre) (second centre) 0d0))
-    (store "VIEWSIZE" height)))
+    (unless (funcall '%store-paper-view host centre height)
+      (store "VIEWCTR" (list (first centre) (second centre) 0d0))
+      (store "VIEWSIZE" height))))
 
 (defun %view-history (host)
   "The views ZoomPrevious goes back to, the last one first."
@@ -427,7 +428,7 @@ always here."
   "The properties a Database has, its Document's.")
 
 (defparameter *document-service-properties*
-  '("ActiveLinetype" "ActiveDimStyle" "ActiveLayout" "ActiveSpace" "MSpace" "Limits"
+  '("ActiveLinetype" "ActiveDimStyle" "ActiveLayout" "ActiveSpace" "MSpace" "ActivePViewport" "Limits"
     "Database" "DimStyles" "ObjectSnapMode" "PaperSpace" "ElevationModelSpace" "ElevationPaperSpace"
     "WindowTitle"))
 
@@ -499,7 +500,8 @@ on BricsCAD, where ElevationModelSpace does not change it."
           ((is "MSpace")
            (when (and (eql 1 (cador-tilemode host)) (not (eq :bricscad (%current-product))))
              (%automation-error "Automation Error. Invalid mode: MSpace needs a paper layout."))
-           (%vlax-boolean (eql 1 (cador-tilemode host))))
+           (%vlax-boolean (funcall '%in-model-space-p host)))
+          ((is "ActivePViewport") (funcall '%active-paper-viewport host))
           ((is "Limits")
            (%wrap-com-point
             (loop for point in (list (host-getvar host "LIMMIN") (host-getvar host "LIMMAX"))
@@ -561,6 +563,10 @@ on BricsCAD, where ElevationModelSpace does not change it."
           ((is "ActiveLayout")
            (%make-layout-current host (%com-string (named))))
           ((is "ActiveSpace") (%put-active-space host value))
+          ((is "MSpace") (funcall '%put-model-space host value))
+          ((is "ActivePViewport")
+           (funcall '%put-active-paper-viewport host
+                    (%resolve-backing-entity host (resolve-vla-object host value 'vlax-put-property))))
           ((is "Limits")
            (let ((limits (%unwrap-com-point value "Limits")))
              (unless (= 4 (length limits))

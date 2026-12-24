@@ -1295,6 +1295,8 @@ A dimension gets a block of its own."
             (clautolisp.drawing:add-entity drawing data :block block)))))
     (when (member (entity-handle-kind new) '(:dimension :arc_dimension :large_radial_dimension))
       (%copy-dimension-block host new))
+    (when (and (eq :viewport (entity-handle-kind new)) (equalp block (entity-handle-block entity)))
+      (funcall '%number-copied-viewport host new))
     (when signal (%signal-entity-appended new entity))
     new))
 
@@ -3254,7 +3256,8 @@ XData cell if any (see above)."
   (let* ((handle (ename->handle ename 'entdel host))
          (drawing (cador-active-drawing host))
          (entity (safe-find-entity drawing handle :include-deleted t)))
-    (when entity
+    ;; nil for the viewport of a sheet on both products
+    (when (and entity (not (funcall '%sheet-viewport-p entity)))
       ;; AutoLISP's entdel is a toggle: a second call undeletes.
       (let ((now (setf (clautolisp.drawing:entity-deleted-status drawing handle)
                        (not (clautolisp.drawing:entity-deleted-status

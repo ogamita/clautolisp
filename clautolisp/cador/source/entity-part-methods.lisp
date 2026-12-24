@@ -300,7 +300,8 @@
   (%al-string (%group (entity-handle-data entity) 1 "")))
 
 (defparameter *entity-part-methods*
-  `(("GetWidth" 1 %vertex-get-width :lwpolyline :polyline-2d)
+  `(("Display" 1 %viewport-display :viewport)
+    ("GetWidth" 1 %vertex-get-width :lwpolyline :polyline-2d)
     ("SetWidth" 3 %vertex-set-width :lwpolyline :polyline-2d)
     ("GetBulge" 1 %vertex-get-bulge :polyline-2d)
     ("SetBulge" 2 %vertex-set-bulge :polyline-2d)

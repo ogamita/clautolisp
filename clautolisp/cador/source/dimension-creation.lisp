@@ -549,7 +549,8 @@ error when they do not meet."
     ("AddMLine" 1 1 %add-mline)
     ("Add3DMesh" 3 3 %add-3d-mesh)
     ("AddPolyfaceMesh" 2 2 %add-polyface-mesh)
-    ("AddTolerance" 3 3 %add-tolerance))
+    ("AddTolerance" 3 3 %add-tolerance)
+    ("AddPViewport" 3 3 %add-paper-viewport))
   "(METHOD FEWEST MOST FUNCTION): FUNCTION takes the host, the block that owns the entity, and
 the arguments, and returns the groups of the entity, or its ename when it made it.")
 

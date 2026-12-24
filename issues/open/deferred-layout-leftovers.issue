@@ -12,9 +12,20 @@ AutoCAD 2022, BricsCAD V25, V26 and V27 on 2026-12-24 (=probes/sunset/probe-layo
 
 Left:
 
-- *The viewports.* The first time a paper layout is current, both products make two VIEWPORTs in it (69 is 1 for
-  the sheet, 2 for the one that shows the model); a copy has them too. cador makes none: ENTLAST, SSGET and
-  the Count of the block differ by these two. (vports) gives them, with fixed corners.
+- *The viewports* are there since 2.6.111 (=cador/source/layout-viewports.lisp=; measured on 2026-12-24 with
+  =probes/sunset/probe-layout-viewports.lsp= and =-2=, AutoCAD 2022, BricsCAD V25 and V27): the two of a layout that
+  is first current, MVIEW, MSPACE, PSPACE, CHSPACE, CVPORT, MSpace, ActivePViewport, AddPViewport. Of them are left:
+  - ZOOM does nothing in cador, so =ZOOM nXP= does not set the scale of a viewport; CustomScale does.
+  - The options Object, Polygonal, Restore, LAyer and Shadeplot of MVIEW do nothing; VisualStyle, ModelView and
+    SheetView of a viewport are not there, nor CHSPACE through a viewport that is turned (51) or has another
+    direction (16).
+  - What depends on the window: the width of AutoCAD's sheet (40), VIEWSIZE of BricsCAD's, SCREENSIZE. A viewport
+    that is very small on the screen has 68 = -1 on AutoCAD, and is not in (vports).
+  - AutoCAD gives a layout made with -LAYOUT New a page without margins, cador that of Layout1. A layout that
+    was never set up gets A4 or Letter by MEASUREMENT; Letter was not measured.
+  - In a layout that is not current AutoCAD has 3 in 68 for every viewport but the first two.
+  - MVIEW in the model hangs BricsCAD V27, CHSPACE there AutoCAD 2022, COPY of a viewport all three. Here the first
+    two do nothing, and the copy of a viewport has the next number.
 - *BricsCAD V25 (French) and V26 (macOS).* There -LAYOUT New makes nothing that LAYOUTLIST shows, Copy stays
   open, and Set does not find the layouts; LAYOUT New does make one. After Layouts.Add the new layout is in the
   collection but not in LAYOUTLIST. The dialects bricscad-v25 and -v26 do as V27.

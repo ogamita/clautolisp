@@ -24,11 +24,8 @@
 ;;;;   - Save NAME records the layout (a VPORT table record NAME); Restore NAME
 ;;;;     rebuilds it, the current viewport's number on the saved current piece
 ;;;;     and the smallest unused numbers on the rest; Delete NAME removes it;
-;;;;   - TILEMODE 0: CVPORT 1, and (vports) is the sheet, viewport 1, then the
-;;;;     layout's floating viewport 2 at (25.7 19.5) (231.3 175.5) on both;
-;;;;     viewport 1's corners are the products' own display extents, kept as
-;;;;     measured: AutoCAD (0.0 0.0) (15.8893 9.0), BricsCAD (-28.613 -13.59)
-;;;;     (285.613 208.59).
+;;;;   - TILEMODE 0: the viewports of the sheet, see layout-viewports.lisp. AutoCAD
+;;;;     gives (0.0 0.0) (15.8893 9.0) for the corners of the sheet, its window.
 ;;;; Join was not measured (it picks viewports) and changes nothing.
 
 (in-package #:clautolisp.cador)
@@ -52,9 +49,9 @@ current one first."
     (if (and cell (eql 0 (sysvar-cell-value cell))) 0 1)))
 
 (defun cador-current-viewport-id (host)
-  "CVPORT: 1 (the sheet) in paper space, else the current tiled viewport."
+  "CVPORT: in paper space 1 (the sheet) or the number of a viewport, else the current tiled viewport."
   (if (zerop (cador-tilemode host))
-      1
+      (funcall '%paper-viewport-id host)
       (first (first (cador-model-viewports host)))))
 
 (defun %paper-sheet-viewport ()
@@ -64,8 +61,7 @@ current one first."
 
 (defmethod host-viewports ((host cador))
   (if (zerop (cador-tilemode host))
-      (list (%paper-sheet-viewport)
-            (list 2 (list 25.7d0 19.5d0) (list 231.3d0 175.5d0)))
+      (funcall '%paper-viewports host)
       (mapcar (lambda (v)
                 (destructuring-bind (id llx lly urx ury) v
                   (list id (list llx lly) (list urx ury))))

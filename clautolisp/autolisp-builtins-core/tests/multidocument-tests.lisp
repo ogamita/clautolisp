@@ -430,11 +430,11 @@ own; AutoCAD (job 16932759881) stays in the old drawing until the routine ends."
                       "(list (getvar \"CVPORT\") (vports))"))))
 
 (test vports-in-paper-space-and-setview-nil
-  (is (equal '(1 ((1 (0d0 0d0) (15.8893d0 9d0)) (2 (25.7d0 19.5d0) (231.3d0 175.5d0))))
-             (%vp-run "autocad-2022" "(setvar \"TILEMODE\" 0)"
+  (is (%vp-same-p '(1 ((1 (0d0 0d0) (15.8893d0 9d0)) (2 (25.7d0 19.5d0) (231.3d0 175.5d0))))
+             (%vp-run "autocad-2022" "(setvar \"MEASUREMENT\" 1)" "(setvar \"TILEMODE\" 0)"
                       "(list (getvar \"CVPORT\") (vports))")))
-  (is (equal '(1 ((1 (-28.613d0 -13.59d0) (285.613d0 208.59d0)) (2 (25.7d0 19.5d0) (231.3d0 175.5d0))))
-             (%vp-run "bricscad-v25" "(setvar \"TILEMODE\" 0)"
+  (is (%vp-same-p '(1 ((1 (-28.613d0 -13.59d0) (285.613d0 208.59d0)) (2 (25.7d0 19.5d0) (231.3d0 175.5d0))))
+             (%vp-run "bricscad-v25" "(setvar \"MEASUREMENT\" 1)" "(setvar \"TILEMODE\" 0)"
                       "(list (getvar \"CVPORT\") (vports))")))
   ;; (setview nil): nil under BricsCAD, a bad-argument error under AutoCAD.
   (is (null (%vp-run "bricscad-v25" "(setview nil)")))
@@ -608,6 +608,7 @@ an alist CASE-NAME -> the raw value."
         (probe (namestring (asdf:system-relative-pathname
                             "clautolisp" "../probes/sources/probe-viewports.lsp"))))
     (%md-turn context (format nil "(setq *AUTOLISP-DIALECT* '~A)" dialect))
+    (%md-turn context "(setvar \"MEASUREMENT\" 1)")
     (%md-turn context (format nil "(load ~S)" probe))
     ;; Raw values instead of their printed form; an error stays a value.
     (%md-turn context "(defun cad-probe--vp-show (th / r) (setq r (vl-catch-all-apply th '())) (if (vl-catch-all-error-p r) \"ERROR\" r))")
