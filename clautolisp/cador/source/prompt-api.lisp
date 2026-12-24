@@ -606,3 +606,25 @@ typed point. Returns (ENAME POINT) or NIL; RETURN gives NIL."
                 ;; grips drawn). A RETURN (no point) leaves the selection alone.
                 (point (setf (cador-last-pick host) nil) nil)
                 (t nil))))))
+
+(defmethod host-nentselp ((host cador) prompt pt)
+  "NENTSELP: pick a (nested) object. With PT supplied the pick is
+NON-INTERACTIVE (as the vendors document for a supplied point): the top-level
+entity whose outline passes within the pick tolerance of PT, returned as
+\(ENAME (X Y Z)), or NIL when nothing is there -- so it works headless and in a
+script, not only under a GUI. Without PT it is an interactive pick, delegated to
+HOST-ENTSEL.
+
+clautolisp deviation: clautolisp returns the TOP-LEVEL (ename point) form only.
+The nested-entity transformation matrix and the parent list that AutoCAD adds
+for a selection inside a block reference are not modelled (see the NENTSELP
+clautolisp deviation note in autolisp-spec)."
+  (if pt
+      (let* ((point (%xy pt))
+             (entity (and point (%pick-entity host point))))
+        (when entity
+          (setf (cador-last-pick host) entity)
+          (list (handle->ename host (entity-handle-id entity))
+                (list (%num (first point)) (%num (second point))
+                      (%num (if (and (consp pt) (realp (third pt))) (third pt) 0.0d0))))))
+      (host-entsel host prompt)))

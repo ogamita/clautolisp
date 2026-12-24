@@ -82,6 +82,7 @@
                 #:host-handent
                 #:host-ssget
                 #:host-entsel
+                #:host-nentselp
                 #:host-ssadd
                 #:host-ssdel
                 #:host-ssname

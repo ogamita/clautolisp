@@ -6550,6 +6550,24 @@ headless host picks from the input a LISP command was given by COMMAND
 point."
   (host-entsel (current-evaluation-host) prompt))
 
+(defun %nentselp-parse-arguments (arguments)
+  "NENTSELP's optional arguments are (msg) / (pt) / (msg pt) in that order: a
+string is the prompt, a list of numbers is the point. (values PROMPT PT)."
+  (let ((prompt nil) (pt nil))
+    (dolist (a arguments)
+      (cond ((stringp a) (setf prompt a))
+            ((and (consp a) (realp (first a))) (setf pt a))))
+    (values prompt pt)))
+
+(defun builtin-nentselp (&rest arguments)
+  "(nentselp [msg] [pt]): like ENTSEL/NENTSEL, but when PT is supplied the pick
+is performed WITHOUT user input -- the entity at PT as (ENAME POINT), or NIL.
+Without PT it prompts interactively. clautolisp returns the top-level
+(ename point) form; the nested-entity transformation matrix and parent list are
+not modelled (see the NENTSELP clautolisp deviation note in autolisp-spec)."
+  (multiple-value-bind (prompt pt) (%nentselp-parse-arguments arguments)
+    (host-nentselp (current-evaluation-host) prompt pt)))
+
 (defun builtin-ssadd (&rest arguments)
   ;; (ssadd)              -> empty pickset
   ;; (ssadd ENAME)        -> singleton pickset
@@ -13287,8 +13305,9 @@ stub. Used by CORE-BUILTINS to bulk-install the M6 inventory."
     ;; NAMEDOBJDICT/REGAPP are now real (drawing-data-structures parity);
     ;; XDROOM/XDSIZE are real too (provisional byte table, see
     ;; BUILTIN-XDSIZE); the ones left here stay nil stubs (interactive
-    ;; picking).
-    "NENTSEL" "NENTSELP"
+    ;; picking). NENTSELP is now real (BUILTIN-NENTSELP: a non-interactive
+    ;; point pick when PT is supplied; top-level only).
+    "NENTSEL"
     "SSNAMEX"
     ;; DCL dialogs / tiles (2)
     ;; GET_ATTR is real (BUILTIN-GET-ATTR).
@@ -13614,6 +13633,7 @@ current. Returns T."
    ;; Phase 11 — selection sets, table walkers, sysvars
    (make-core-builtin-subr "SSGET"      #'builtin-ssget)
    (make-core-builtin-subr "ENTSEL"     #'builtin-entsel)
+   (make-core-builtin-subr "NENTSELP"   #'builtin-nentselp)
    (make-core-builtin-subr "SSADD"      #'builtin-ssadd)
    (make-core-builtin-subr "SSDEL"      #'builtin-ssdel)
    (make-core-builtin-subr "SSNAME"     #'builtin-ssname)

@@ -50,7 +50,7 @@
                 #:*cadgui-console-hook* #:cadgui-console-emit #:cadgui-result-string
                 #:cadgui-repl-transcript #:cadgui-run-command-line)
   (:import-from #:clautolisp.autolisp-host
-                #:host-getpoint #:host-entsel)
+                #:host-getpoint #:host-entsel #:host-nentselp)
   (:export #:run-all-tests #:cadgui-suite))
 
 (in-package #:clautolisp.cadgui.tests)

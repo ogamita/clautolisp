@@ -431,3 +431,29 @@ in probes/sources/ and recorded per the Dialect Divergence rules.
   5: the two-point (empty-space) linear start and per-object type-override keywords in the
   GUI form, and QDIM Staggered / Edit with the BricsCAD V26 DXFOUT comparison. STATUS stays
   NEXT.
+- UPDATE (2026-12-24, 2.5.265): slice 5 item 2 completed -- the two-point (empty-space)
+  linear start in the GUI DIM form. At the DIM first prompt a click in EMPTY SPACE (no
+  object there) now begins a two-point linear dimension (first extension-line origin ->
+  second origin -> dimension-line location), while a click ON an object still infers the
+  type as before.
+  * Enabling primitive: NENTSELP promoted from a nil stub to a real builtin for the
+    POINT-SUPPLIED form -- (nentselp [msg] pt) now does a non-interactive point pick,
+    returning the top-level (ename point) at pt or nil. This is the hit-test the GUI form
+    needs: host-entsel cannot distinguish an empty-space click from RETURN (both nil), and
+    ssget has no single-point mode. Plumbed through the host protocol (defgeneric
+    host-nentselp + default + cador method via %pick-entity), the three package files, and
+    autolisp-builtins-core (builtin-nentselp + registration, removed from *m6-stub-names*).
+    Documented in autolisp-spec (NENTSELP *** clautolisp deviation: top-level only, no
+    nested matrix/parents; spec doc version 0.14.50) -- it is language surface, so it lives
+    in the spec, not the user manual.
+  * GUI form: first read is now getpoint (captures the click for both cases); nentselp on
+    that point decides object-inference vs two-point. Preview + hover-highlight + the
+    inferred-type hint still work (the shell gate is doc_wants_point, true for getpoint).
+  * Tests: two headless nentselp tests (point-pick hits a line / misses in empty space) in
+    cadgui input-tests; a new offscreen self-test dimtwopoint (empty drawing, DIM three
+    empty-space clicks -> a linear dimension) + golden row.
+  Verified on poseidon: cadgui ASDF 772/772; offscreen self-tests 19/19 (incl. dimtwopoint),
+  0 regressions. thalassa (macOS) cross-platform validation runs after the commit, as for
+  2.5.262 (16/16), 2.5.263 (17/17) and 2.5.264 (18/18). STILL OPEN on slice 5: per-object
+  type-override keywords in the GUI form, and QDIM Staggered / Edit with the BricsCAD V26
+  DXFOUT comparison. STATUS stays NEXT.

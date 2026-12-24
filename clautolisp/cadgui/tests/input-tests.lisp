@@ -37,6 +37,26 @@
              (*cadgui-input-hook* (lambda () (pop clicks))))
         (is (null (host-entsel host nil)))))))
 
+(test cadgui-nentselp-with-a-point-picks-non-interactively
+  ;; (nentselp pt): a supplied point picks WITHOUT user input (no *cadgui-input-hook*),
+  ;; returning the top-level (ename point) of the entity at pt -- the primitive the general
+  ;; DIM command uses to tell an object pick from an empty-space (two-point) pick.
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let ((host (cadgui-session-host *cadgui-session*)))
+      (cadgui-add-line 0 0 10 0)                         ; a line along y = 0
+      (let ((res (host-nentselp host nil (list 5.0d0 0.0d0 0.0d0))))
+        (is (not (null res)))                            ; found the line
+        (is (= 2 (length res)))                          ; (ename point), top-level form
+        (is (= 3 (length (second res))))))))             ; the point is (x y z)
+
+(test cadgui-nentselp-with-a-point-in-empty-space-is-nil
+  (let ((*cadgui-session* nil))
+    (cadgui-start)
+    (let ((host (cadgui-session-host *cadgui-session*)))
+      (cadgui-add-line 0 0 10 0)
+      (is (null (host-nentselp host nil (list 5.0d0 50.0d0 0.0d0)))))))  ; far from the line
+
 (test cadgui-pending-input-is-point-while-a-read-blocks-and-clears-after
   (let ((*cadgui-session* nil))
     (cadgui-start)

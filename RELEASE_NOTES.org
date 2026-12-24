@@ -306,6 +306,19 @@ refactors with no user-visible effect do not require an entry.
   the cadgui canvas paints lines, circles, hatches and text in the current colour
   rather than white. (entmake is unchanged: an entity created with no colour is still
   BYLAYER.)
+- *cadgui DIM two-point (empty-space) linear start* (2.5.265). At the general
+  =DIM= command's first prompt, clicking in EMPTY SPACE (where there is no object)
+  now begins a two-point linear dimension: that point is the first extension-line
+  origin, and =DIM= then reads the second origin and the dimension-line location.
+  Clicking ON an object still infers the dimension from it as before. See the
+  clautolisp user manual, cadgui DIM section. Part of
+  feat-cadgui-interactive-dim-command slice 5.
+- *=nentselp= with a supplied point* (2.5.265). =(nentselp [msg] pt)= now performs
+  a NON-INTERACTIVE point pick when =pt= is supplied, returning the top-level
+  =(ename point)= of the entity there or =nil= -- headless, scripted or under the
+  GUI. (It was a no-op stub before.) The nested-entity transformation matrix and
+  parent list are not modelled; see the =nentselp= clautolisp deviation note in the
+  AutoLISP Spec.
 - *cadgui DIM inferred-type hint* (2.5.264). While the general =DIM= command is
   picking its object, a short label beside the cursor now names the dimension type
   =DIM= would create for the object under it -- =LINEAR= for a line, =DIAMETER= for

@@ -2080,8 +2080,12 @@ infer for it (~LINEAR~, ~DIAMETER~ or ~RADIUS~), so you can see which one
 ~DIM~ will dimension, and what kind, before you click. The
 pending dimension previews as you move the cursor to place the
 dimension line; click to set it, and the command *loops* so one ~DIM~
-invocation can dimension object after object. Press Enter or Escape at the
-“Select object to dimension:” prompt to end. The individual ~DIMLINEAR~,
+invocation can dimension object after object. If instead you *click in empty
+space* -- where there is no object to dimension -- that point becomes the
+*first extension-line origin* of a linear dimension: ~DIM~ then asks for the
+second extension-line origin and the dimension-line location, drawing a linear
+dimension between the two points you pick (the two-point start, as the vendors
+do). Press Enter or Escape at the first prompt to end. The individual ~DIMLINEAR~,
 ~DIMALIGNED~, ~DIMRADIUS~, ~DIMDIAMETER~, ~DIMANGULAR~, ~DIMORDINATE~ and
 ~DIMCENTER~ commands remain available when you want a specific type, and the
 full ~DIM~ / ~QDIM~ option set (type overrides, text and angle overrides,

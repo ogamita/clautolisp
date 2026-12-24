@@ -3830,6 +3830,43 @@ static int run_mdi_live(const std::string &grabPrefix) {
         return app.exec();
     }
 
+    // Headless DIM two-point (empty-space) start self-test (CADGUI_MDI_DIMTWOPOINT,
+    // feat-cadgui-interactive-dim-command slice 5): with an EMPTY drawing, start the general
+    // DIM command and click three points. The first click lands in empty space (no object
+    // there -> nentselp nil), so it becomes the first extension-line origin of a linear
+    // dimension; the second click is the second origin, the third the dimension-line
+    // location. Assert a dimension was built (the canvas gains prims).
+    if (std::getenv("CADGUI_MDI_DIMTWOPOINT")) {
+        static int s = 0;
+        QTimer t;
+        auto typ = [](int w, const char *text) {
+            g_mdiwins[w]->cmd->setText(text);
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            switch (s++) {
+              case 1:  typ(0, "DIM"); break;                          // no objects -> empty-space picks
+              case 3:  g_mdiwins[0]->canvas->feedPoint(0, 0); break;  // first extension-line origin
+              case 5:  g_mdiwins[0]->canvas->feedPoint(10, 0); break; // second extension-line origin
+              case 7:  g_mdiwins[0]->canvas->feedPoint(5, 5); break;  // dimension-line location
+              case 9:  cadgui_feed_line(0, ""); break;                // RETURN ends the DIM loop
+              case 20: {
+                  size_t pa;
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); pa = g_mdidocs[0]->prims.size(); }
+                  bool pass = (pa > 1);
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi dimtwopoint primsA=%zu "
+                      "(want >1, DIM built a linear dimension from two empty-space points) => %s\n",
+                      pa, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
     // Headless typed-keyword selection self-test (CADGUI_MDI_SELALL, slice 3f):
     // draw two lines in doc A, run ERASE (opening the object-selection loop), then
     // feed the typed keyword "ALL" + Enter. ALL maps to ssget "_X" and selects
