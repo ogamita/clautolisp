@@ -1,0 +1,193 @@
+product "BricsCAD" "27.0 BricsCAD"
+? (LIST E-TEX E-MTE E-INS E-LIN E-ATT E-HAT E-DIM E-CIR E-TOL)
+= ((ENAME "TEXT" "0") (ENAME "MTEXT" "0") (ENAME "INSERT" "VQB") (ENAME "LINE" "0") (ENAME "ATTDEF" "T") (ENAME "HATCH" "SOLID") (ENAME "DIMENSION" "*D2") (ENAME "CIRCLE" "0") (ENAME "TOLERANCE" "0"))
+? (PROGN (VL-LOCAL-UNDO-PUSH) (CO 1) (VL-LOCAL-UNDO-PUSH) (CO 2) (LIST (LI-C) (VL-LOCAL-UNDO-STEPS) (VL-LOCAL-UNDO-POP) (LI-C) (VL-LOCAL-UNDO-STEPS) (VL-LOCAL-UNDO-POP) (LI-C) (VL-LOCAL-UNDO-STEPS)))
+= (2 2 T 1 1 T 1 0)
+? (PROGN (VL-LOCAL-UNDO-PUSH) (CO 1) (VL-LOCAL-UNDO-PUSH) (CO 2) (LIST (VL-LOCAL-UNDO-RESET) (LI-C) (VL-LOCAL-UNDO-STEPS)))
+= (T 1 0)
+? (PROGN (VL-LOCAL-UNDO-PUSH) (CO 1) (VL-LOCAL-UNDO-PUSH) (CO 2) (LIST (VL-LOCAL-UNDO-CLEAR) (LI-C) (VL-LOCAL-UNDO-STEPS) (VL-LOCAL-UNDO-POP) (LI-C) (CO 256)))
+= (T 2 0 NIL 2 T)
+? (LIST (VL-LOCAL-UNDO-RESET) (VL-LOCAL-UNDO-CLEAR))
+= (NIL T)
+? (PROGN (VL-LOCAL-UNDO-PUSH) (SETQ E-NEW (VQ-MK "CIRCLE")) (ENTDEL E-ATT) (ENTMAKE '((0 . "LAYER") (100 . "AcDbSymbolTableRecord") (100 . "AcDbLayerTableRecord") (2 . "VQL") (70 . 0) (62 . 7) (6 . "Continuous"))) (SETVAR "LTSCALE" 3.0) (LIST (VL-LOCAL-UNDO-POP) (NULL (ENTGET E-NEW)) (NULL (ENTGET E-ATT)) (TBLOBJNAME "LAYER" "VQL") (GETVAR "LTSCALE")))
+= (T T NIL NIL 1.0)
+? (PROGN (SETVAR "LTSCALE" 1.0) (EQUAL (ENTLAST) E-TOL))
+= T
+? (PROGN (LIST (VL-LOCAL-UNDO-PUSH E-LIN) (CO 1) (VLE-ENTMOD 62 E-CIR 1) (VL-LOCAL-UNDO-STEPS) (VL-LOCAL-UNDO-POP) (LI-C) (VLE-ENTGET 62 E-CIR) (VL-LOCAL-UNDO-STEPS)))
+= (T T T 1 T NIL 256 0)
+? (PROGN (LIST (VL-LOCAL-UNDO-PUSH E-LIN) (ENTDEL E-LIN) (VL-LOCAL-UNDO-POP) (NULL (ENTGET E-LIN))))
+= (T (ENAME "LINE" "0") T NIL)
+? (VL-LOCAL-UNDO-PUSH NIL)
+= T
+? (VL-LOCAL-UNDO-STEPS)
+= 1
+? (VL-LOCAL-UNDO-CLEAR)
+= T
+? (VL-LOCAL-UNDO-PUSH 1)
+= (ERROR "bad argument type <1> ; expected ENTITYNAME at [vl-local-undo-push]")
+? (VL-LOCAL-UNDO-PUSH (VLAX-ENAME->VLA-OBJECT E-LIN))
+= (ERROR "bad argument type <#<VLA-OBJECT IAcadLine 00000000F4104930>> ; expected ENTITYNAME at [vl-local-undo-push]")
+? (VL-LOCAL-UNDO-STEPS)
+= 0
+? (VL-LOCAL-UNDO-CLEAR)
+= T
+? (PROGN (VL-LOCAL-UNDO-PUSH) (COMMAND "_.MOVE" E-LIN "" '(0.0 0.0) '(0.0 7.0)) (LIST (CDR (ASSOC 10 (ENTGET E-LIN))) (VL-LOCAL-UNDO-STEPS) (VL-LOCAL-UNDO-POP) (CDR (ASSOC 10 (ENTGET E-LIN)))))
+= ((0.0 7.0 0.0) 1 T (0.0 0.0 0.0))
+? (MAPCAR 'VL-ANNOTATIVE-SUPPORTED (LIST E-TEX E-MTE E-INS E-LIN E-ATT E-HAT E-DIM E-CIR E-TOL))
+= (T T T NIL T T T NIL T)
+? (VL-ANNOTATIVE-SUPPORTED (VLAX-ENAME->VLA-OBJECT E-TEX))
+= T
+? (VL-ANNOTATIVE-SUPPORTED NIL)
+= (ERROR "bad argument type <NIL> ; expected ENTITYNAME at [vl-annotative-supported]")
+? (VL-ANNOTATIVE-SUPPORTED 1)
+= (ERROR "bad argument type <1> ; expected ENTITYNAME at [vl-annotative-supported]")
+? (VQ-DUMP E-TEX 0)
+= ((0 . "TEXT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 1.0 2.0 0.0) (40 . 2.5) (1 . "ABC") (50 . 0.0) (41 . 1.0) (51 . 0.0) (7 . "Standard") (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbText") (73 . 0))
+? (VL-ANNOTATIVE-SET E-TEX)
+= T
+? (VQ-DUMP E-TEX 0)
+= ((0 . "TEXT") (102 . "{ACAD_XDICTIONARY") (360 . "DICTIONARY") (102 . "}") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 1.0 2.0 0.0) (40 . 2.5) (1 . "ABC") (50 . 0.0) (41 . 1.0) (51 . 0.0) (7 . "Standard") (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbText") (73 . 0) (-3 ("AcadAnnotative" (1000 . "AnnotativeData") (1002 . "{") (1070 . 1) (1070 . 1) (1002 . "}"))) ((0 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "AcDbContextDataManager") (360 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "ACDB_ANNOTATIONSCALES") (350 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "*A1") (350 . "ACDB_TEXTOBJECTCONTEXTDATA_CLASS") ((0 . "ACDB_TEXTOBJECTCONTEXTDATA_CLASS") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbObjectContextData") (70 . 4) (290 . 1) (100 . "AcDbAnnotScaleObjectContextData") (340 . "SCALE") (70 . 0) (50 . 0.0) (10 1.0 2.0 0.0) (11 0.0 0.0 0.0))))))
+? (VL-ANNOTATIVE-SET E-TEX "1:2")
+= T
+? (VL-ANNOTATIVE-GETSCALES E-TEX)
+= ("1:1" "1:2")
+? (VQ-DUMP E-TEX 0)
+= ((0 . "TEXT") (102 . "{ACAD_XDICTIONARY") (360 . "DICTIONARY") (102 . "}") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 1.0 2.0 0.0) (40 . 2.5) (1 . "ABC") (50 . 0.0) (41 . 1.0) (51 . 0.0) (7 . "Standard") (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbText") (73 . 0) (-3 ("AcadAnnotative" (1000 . "AnnotativeData") (1002 . "{") (1070 . 1) (1070 . 1) (1002 . "}"))) ((0 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "AcDbContextDataManager") (360 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "ACDB_ANNOTATIONSCALES") (350 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "*A1") (350 . "ACDB_TEXTOBJECTCONTEXTDATA_CLASS") (3 . "*A2") (350 . "ACDB_TEXTOBJECTCONTEXTDATA_CLASS") ((0 . "ACDB_TEXTOBJECTCONTEXTDATA_CLASS") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbObjectContextData") (70 . 4) (290 . 1) (100 . "AcDbAnnotScaleObjectContextData") (340 . "SCALE") (70 . 0) (50 . 0.0) (10 1.0 2.0 0.0) (11 0.0 0.0 0.0)) ((0 . "ACDB_TEXTOBJECTCONTEXTDATA_CLASS") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbObjectContextData") (70 . 4) (290 . 0) (100 . "AcDbAnnotScaleObjectContextData") (340 . "SCALE") (70 . 0) (50 . 0.0) (10 1.0 2.0 0.0) (11 0.0 0.0 0.0))))))
+? (VL-ANNOTATIVE-SET E-TEX "NOSUCH")
+= nil
+? (VL-ANNOTATIVE-GET E-TEX)
+= T
+? (VL-ANNOTATIVE-GET E-TEX "1:2")
+= T
+? (VL-ANNOTATIVE-GET E-TEX "1:5")
+= nil
+? (VL-ANNOTATIVE-GET E-TEX "NOSUCH")
+= nil
+? (VL-ANNOTATIVE-GET E-LIN "1:2")
+= nil
+? (GETVAR "ANNOTATIVEDWG")
+= 0
+? (VL-ANNOTATIVE-REMOVE E-TEX)
+= T
+? (VL-ANNOTATIVE-GETSCALES E-TEX)
+= ("1:2")
+? (VQ-DUMP E-TEX 0)
+= ((0 . "TEXT") (102 . "{ACAD_XDICTIONARY") (360 . "DICTIONARY") (102 . "}") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 1.0 2.0 0.0) (40 . 5.0) (1 . "ABC") (50 . 0.0) (41 . 1.0) (51 . 0.0) (7 . "Standard") (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbText") (73 . 0) (-3 ("AcadAnnotative" (1000 . "AnnotativeData") (1002 . "{") (1070 . 1) (1070 . 1) (1002 . "}"))) ((0 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "AcDbContextDataManager") (360 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "ACDB_ANNOTATIONSCALES") (350 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "*A2") (350 . "ACDB_TEXTOBJECTCONTEXTDATA_CLASS") ((0 . "ACDB_TEXTOBJECTCONTEXTDATA_CLASS") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbObjectContextData") (70 . 4) (290 . 1) (100 . "AcDbAnnotScaleObjectContextData") (340 . "SCALE") (70 . 0) (50 . 0.0) (10 1.0 2.0 0.0) (11 0.0 0.0 0.0))))))
+? (VL-ANNOTATIVE-REMOVE E-TEX "1:2")
+= T
+? (VL-ANNOTATIVE-GETSCALES E-TEX)
+= nil
+? (VQ-DUMP E-TEX 0)
+= ((0 . "TEXT") (102 . "{ACAD_XDICTIONARY") (360 . "DICTIONARY") (102 . "}") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 1.0 2.0 0.0) (40 . 5.0) (1 . "ABC") (50 . 0.0) (41 . 1.0) (51 . 0.0) (7 . "Standard") (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbText") (73 . 0) (-3 ("AcadAnnotative" (1000 . "AnnotativeData") (1002 . "{") (1070 . 1) (1070 . 0) (1002 . "}"))) ((0 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "AcDbContextDataManager") (360 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "ACDB_ANNOTATIONSCALES") (350 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1)))))
+? (VL-ANNOTATIVE-REMOVE E-TEX)
+= nil
+? (VL-ANNOTATIVE-REMOVE E-LIN)
+= nil
+? (VL-ANNOTATIVE-RESET E-LIN)
+= T
+? (VL-ANNOTATIVE-SETSCALES E-TEX '("1:5" "1:10"))
+= T
+? (VL-ANNOTATIVE-GETSCALES E-TEX)
+= ("1:5" "1:10" "1:1")
+? (VL-ANNOTATIVE-SETSCALES E-TEX '("1:20"))
+= T
+? (VL-ANNOTATIVE-GETSCALES E-TEX)
+= ("1:20" "1:5" "1:10" "1:1")
+? (VL-ANNOTATIVE-SETSCALES E-TEX)
+= T
+? (VL-ANNOTATIVE-GETSCALES E-TEX)
+= nil
+? (VL-ANNOTATIVE-SETSCALES E-TEX '("NOSUCH" "1:2"))
+= T
+? (VL-ANNOTATIVE-GETSCALES E-TEX)
+= ("1:1" "1:2")
+? (VL-ANNOTATIVE-SETSCALES E-LIN '("1:2"))
+= nil
+? (VL-ANNOTATIVE-RESET E-TEX)
+= T
+? (VL-ANNOTATIVE-GETSCALES E-TEX)
+= nil
+? (VQ-DUMP E-TEX 0)
+= ((0 . "TEXT") (102 . "{ACAD_XDICTIONARY") (360 . "DICTIONARY") (102 . "}") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 1.0 2.0 0.0) (40 . 5.0) (1 . "ABC") (50 . 0.0) (41 . 1.0) (51 . 0.0) (7 . "Standard") (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbText") (73 . 0) (-3 ("AcadAnnotative" (1000 . "AnnotativeData") (1002 . "{") (1070 . 1) (1070 . 0) (1002 . "}"))) ((0 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "AcDbContextDataManager") (360 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "ACDB_ANNOTATIONSCALES") (350 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1)))))
+? (VL-ANNOTATIVE-SET E-MTE "1:2")
+= T
+? (VQ-DUMP E-MTE 0)
+= ((0 . "MTEXT") (102 . "{ACAD_XDICTIONARY") (360 . "DICTIONARY") (102 . "}") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbMText") (10 1.0 2.0 0.0) (40 . 2.5) (41 . 20.0) (46 . 0.0) (71 . 1) (72 . 1) (1 . "ABC") (7 . "Standard") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (42 . 7.04297407912688) (43 . 2.58526603001364) (50 . 0.0) (73 . 1) (44 . 1.0) (75 . 0) (-3 ("AcadAnnotative" (1000 . "AnnotativeData") (1002 . "{") (1070 . 1) (1070 . 1) (1002 . "}"))) ((0 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "AcDbContextDataManager") (360 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "ACDB_ANNOTATIONSCALES") (350 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "*A1") (350 . "ACDB_MTEXTOBJECTCONTEXTDATA_CLASS") (3 . "*A2") (350 . "ACDB_MTEXTOBJECTCONTEXTDATA_CLASS") ((0 . "ACDB_MTEXTOBJECTCONTEXTDATA_CLASS") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbObjectContextData") (70 . 4) (290 . 1) (100 . "AcDbAnnotScaleObjectContextData") (340 . "SCALE") (70 . 1) (10 1.0 0.0 0.0) (11 1.0 2.0 0.0) (40 . 20.0) (41 . 0.0) (42 . 7.04297407912688) (43 . 2.58526603001364) (71 . 0)) ((0 . "ACDB_MTEXTOBJECTCONTEXTDATA_CLASS") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbObjectContextData") (70 . 4) (290 . 0) (100 . "AcDbAnnotScaleObjectContextData") (340 . "SCALE") (70 . 1) (10 1.0 0.0 0.0) (11 1.0 2.0 0.0) (40 . 40.0) (41 . 0.0) (42 . 14.0859481582538) (43 . 5.17053206002729) (71 . 0))))))
+? (VL-ANNOTATIVE-SET E-INS "1:2")
+= T
+? (VQ-DUMP E-INS 0)
+= ((0 . "INSERT") (102 . "{ACAD_XDICTIONARY") (360 . "DICTIONARY") (102 . "}") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbBlockReference") (2 . "VQB") (10 0.0 0.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0) (50 . 0.0) (70 . 0) (71 . 0) (44 . 0.0) (45 . 0.0) (210 0.0 0.0 1.0) ((0 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "AcDbContextDataManager") (360 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "ACDB_ANNOTATIONSCALES") (350 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "*A1") (350 . "ACDB_BLKREFOBJECTCONTEXTDATA_CLASS") ((0 . "ACDB_BLKREFOBJECTCONTEXTDATA_CLASS") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbObjectContextData") (70 . 4) (290 . 1) (100 . "AcDbAnnotScaleObjectContextData") (340 . "SCALE") (50 . 0.0) (10 0.0 0.0 0.0) (41 . 2.0) (42 . 2.0) (43 . 2.0))))))
+? (VL-ANNOTATIVE-SET E-HAT "1:2")
+= T
+? (VQ-DUMP E-HAT 0)
+= ((0 . "HATCH") (102 . "{ACAD_XDICTIONARY") (360 . "DICTIONARY") (102 . "}") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbHatch") (10 0.0 0.0 0.0) (210 0.0 0.0 1.0) (2 . "SOLID") (70 . 1) (71 . 0) (91 . 1) (92 . 3) (72 . 0) (73 . 1) (93 . 3) (10 0.0 0.0 0.0) (10 5.0 0.0 0.0) (10 5.0 5.0 0.0) (97 . 0) (75 . 1) (76 . 1) (98 . 0) (-3 ("AcadAnnotative" (1000 . "AnnotativeData") (1002 . "{") (1070 . 1) (1070 . 1) (1002 . "}"))) ((0 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "AcDbContextDataManager") (360 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "ACDB_ANNOTATIONSCALES") (350 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "*A1") (350 . "ACDB_HATCHSCALECONTEXTDATA_CLASS") (3 . "*A2") (350 . "ACDB_HATCHSCALECONTEXTDATA_CLASS") ((0 . "ACDB_HATCHSCALECONTEXTDATA_CLASS") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbObjectContextData") (70 . 4) (290 . 1) (100 . "AcDbAnnotScaleObjectContextData") (340 . "SCALE") (100 . "AcDbHatchObjectContextData") (78 . 1) (53 . 0.785398163397448) (43 . 0.0) (44 . 0.0) (45 . -0.0883883476483184) (46 . 0.0883883476483184) (79 . 0) (40 . 1.0) (10 1.0 0.0 0.0) (90 . 0)) ((0 . "ACDB_HATCHSCALECONTEXTDATA_CLASS") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbObjectContextData") (70 . 4) (290 . 0) (100 . "AcDbAnnotScaleObjectContextData") (340 . "SCALE") (100 . "AcDbHatchObjectContextData") (78 . 1) (53 . 0.785398163397448) (43 . 0.0) (44 . 0.0) (45 . -0.176776695296637) (46 . 0.176776695296637) (79 . 0) (40 . 1.0) (10 1.0 0.0 0.0) (90 . 0))))))
+? (VL-ANNOTATIVE-SET E-DIM "1:2")
+= T
+? (VL-ANNOTATIVE-GETSCALES E-DIM)
+= ("1:1" "1:2")
+? (VQ-DUMP E-DIM 0)
+= ((0 . "DIMENSION") (102 . "{ACAD_XDICTIONARY") (360 . "DICTIONARY") (102 . "}") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbDimension") (280 . 0) (2 . "*D3") (10 10.0 5.0 0.0) (11 5.0 6.90143246930423 0.0) (12 0.0 0.0 0.0) (70 . 32) (1 . "") (71 . 5) (72 . 1) (41 . 1.0) (42 . 10.0) (73 . 0) (74 . 0) (75 . 0) (52 . 0.0) (53 . 0.0) (54 . 0.0) (51 . 0.0) (210 0.0 0.0 1.0) (3 . "ISO-25") (100 . "AcDbAlignedDimension") (13 0.0 0.0 0.0) (14 10.0 0.0 0.0) (15 0.0 0.0 0.0) (16 0.0 0.0 0.0) (40 . 0.0) (50 . 0.0) (100 . "AcDbRotatedDimension") (-3 ("AcadAnnotative" (1000 . "AnnotativeData") (1002 . "{") (1070 . 1) (1070 . 1) (1002 . "}")) ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . 147) (1040 . 0.625) (1070 . 141) (1040 . 2.5) (1070 . 42) (1040 . 0.625) (1070 . 44) (1040 . 1.25) (1070 . 41) (1040 . 2.5) (1070 . 140) (1040 . 2.5) (1070 . 40) (1040 . 0.0) (1002 . "}"))) ((0 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "AcDbContextDataManager") (360 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "ACDB_ANNOTATIONSCALES") (350 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "*A1") (350 . "ACDB_ALDIMOBJECTCONTEXTDATA_CLASS") (3 . "*A2") (350 . "ACDB_ALDIMOBJECTCONTEXTDATA_CLASS") ((0 . "ACDB_ALDIMOBJECTCONTEXTDATA_CLASS") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbObjectContextData") (70 . 4) (290 . 1) (100 . "AcDbAnnotScaleObjectContextData") (340 . "SCALE") (100 . "AcDbDimensionObjectContextData") (2 . "*D3") (293 . 0) (10 5.0 6.90143246930423 0.0) (294 . 1) (140 . 0.0) (298 . 0) (291 . 0) (70 . 0) (292 . 0) (71 . 0) (280 . 0) (295 . 0) (296 . 0) (297 . 0) (100 . "AcDbAlignedDimensionObjectContextData") (11 10.0 5.0 0.0)) ((0 . "ACDB_ALDIMOBJECTCONTEXTDATA_CLASS") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbObjectContextData") (70 . 4) (290 . 0) (100 . "AcDbAnnotScaleObjectContextData") (340 . "SCALE") (100 . "AcDbDimensionObjectContextData") (2 . "*D4") (293 . 0) (10 5.0 8.80286493860846 0.0) (294 . 1) (140 . 0.0) (298 . 0) (291 . 0) (70 . 0) (292 . 0) (71 . 0) (280 . 0) (295 . 0) (296 . 0) (297 . 0) (100 . "AcDbAlignedDimensionObjectContextData") (11 10.0 5.0 0.0))))))
+? (VL-ANNOTATIVE-SET E-ATT "1:2")
+= T
+? (VQ-DUMP E-ATT 0)
+= ((0 . "ATTDEF") (102 . "{ACAD_XDICTIONARY") (360 . "DICTIONARY") (102 . "}") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbText") (10 0.0 0.0 0.0) (40 . 2.5) (1 . "D") (50 . 0.0) (41 . 1.0) (51 . 0.0) (7 . "Standard") (71 . 0) (72 . 0) (11 0.0 0.0 0.0) (210 0.0 0.0 1.0) (100 . "AcDbAttributeDefinition") (3 . "P") (2 . "T") (70 . 0) (73 . 0) (74 . 0) (280 . 0) (-3 ("AcadAnnotative" (1000 . "AnnotativeData") (1002 . "{") (1070 . 1) (1070 . 1) (1002 . "}"))) ((0 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "AcDbContextDataManager") (360 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "ACDB_ANNOTATIONSCALES") (350 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "*A1") (350 . "ACDB_MTEXTATTRIBUTEOBJECTCONTEXTDATA_CLASS") (3 . "*A2") (350 . "ACDB_MTEXTATTRIBUTEOBJECTCONTEXTDATA_CLASS") ((0 . "ACDB_MTEXTATTRIBUTEOBJECTCONTEXTDATA_CLASS") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbObjectContextData") (70 . 4) (290 . 1) (100 . "AcDbAnnotScaleObjectContextData") (340 . "SCALE") (70 . 0) (50 . 0.0) (10 0.0 0.0 0.0) (11 0.0 0.0 0.0) (290 . 0)) ((0 . "ACDB_MTEXTATTRIBUTEOBJECTCONTEXTDATA_CLASS") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbObjectContextData") (70 . 4) (290 . 0) (100 . "AcDbAnnotScaleObjectContextData") (340 . "SCALE") (70 . 0) (50 . 0.0) (10 0.0 0.0 0.0) (11 0.0 0.0 0.0) (290 . 0))))))
+? (VL-ANNOTATIVE-SET E-TOL "1:2")
+= T
+? (VQ-DUMP E-TOL 0)
+= ((0 . "TOLERANCE") (102 . "{ACAD_XDICTIONARY") (360 . "DICTIONARY") (102 . "}") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbFcf") (3 . "") (10 0.0 0.0 0.0) (1 . "A") (210 0.0 0.0 1.0) (11 1.0 0.0 0.0) (-3 ("AcadAnnotative" (1000 . "AnnotativeData") (1002 . "{") (1070 . 1) (1070 . 1) (1002 . "}"))) ((0 . "DICTIONARY") (100 . "AcDbDictionary") (280 . 1) (281 . 1) (3 . "AcDbContextDataManager") (360 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "ACDB_ANNOTATIONSCALES") (350 . "DICTIONARY") ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "*A1") (350 . "ACDB_FCFOBJECTCONTEXTDATA_CLASS") (3 . "*A2") (350 . "ACDB_FCFOBJECTCONTEXTDATA_CLASS") ((0 . "ACDB_FCFOBJECTCONTEXTDATA_CLASS") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbObjectContextData") (70 . 4) (290 . 1) (100 . "AcDbAnnotScaleObjectContextData") (340 . "SCALE") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0)) ((0 . "ACDB_FCFOBJECTCONTEXTDATA_CLASS") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbObjectContextData") (70 . 4) (290 . 0) (100 . "AcDbAnnotScaleObjectContextData") (340 . "SCALE") (10 0.0 0.0 0.0) (11 1.0 0.0 0.0))))))
+? (VL-ANNOTATIVE-SET E-LIN)
+= nil
+? (VL-ANNOTATIVE-SET NIL)
+= (ERROR "bad argument type <NIL> ; expected ENTITYNAME at [vl-annotative-set]")
+? (VL-ANNOTATIVE-SCALELIST)
+= ("8:1" "4:1" "2:1" "1:8" "1:500" "1:50" "1:5" "1:40" "1:4" "1:30" "1:25" "1:20" "1:2" "1:16" "1:1000" "1:100" "1:10" "1:1" "10:1" "100:1")
+? (VL-ANNOTATIVE-ADDSCALE "1:3" 1 3)
+= T
+? (VL-ANNOTATIVE-ADDSCALE "1:3" 1 3)
+= T
+? (VL-ANNOTATIVE-ADDSCALE "7:2" 7.0 2.0)
+= T
+? (VL-ANNOTATIVE-SCALELIST)
+= ("8:1" "7:2" "4:1" "2:1" "1:8" "1:500" "1:50" "1:5" "1:40" "1:4" "1:30" "1:3" "1:25" "1:20" "1:2" "1:16" "1:1000" "1:100" "1:10" "1:1" "10:1" "100:1")
+? (VQ-DUMP (DICTOBJNAME (NAMEDOBJDICT) "ACAD_SCALELIST") 3)
+= ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "*A1") (350 . "SCALE") (3 . "*A2") (350 . "SCALE") (3 . "A0") (350 . "SCALE") (3 . "A1") (350 . "SCALE") (3 . "A2") (350 . "SCALE") (3 . "A3") (350 . "SCALE") (3 . "A4") (350 . "SCALE") (3 . "A5") (350 . "SCALE") (3 . "A6") (350 . "SCALE") (3 . "A7") (350 . "SCALE") (3 . "A8") (350 . "SCALE") (3 . "A9") (350 . "SCALE") (3 . "B0") (350 . "SCALE") (3 . "B1") (350 . "SCALE") (3 . "B2") (350 . "SCALE") (3 . "B3") (350 . "SCALE") (3 . "B4") (350 . "SCALE") (3 . "B5") (350 . "SCALE") (3 . "B6") (350 . "SCALE") (3 . "B7") (350 . "SCALE") (3 . "B8") (350 . "SCALE") (3 . "B9") (350 . "SCALE") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:3") (140 . 1.0) (141 . 3.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "7:2") (140 . 7.0) (141 . 2.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:1") (140 . 1.0) (141 . 1.0) (290 . 1)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:2") (140 . 1.0) (141 . 2.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:4") (140 . 1.0) (141 . 4.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:5") (140 . 1.0) (141 . 5.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:8") (140 . 1.0) (141 . 8.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:10") (140 . 1.0) (141 . 10.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:16") (140 . 1.0) (141 . 16.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:20") (140 . 1.0) (141 . 20.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:25") (140 . 1.0) (141 . 25.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:30") (140 . 1.0) (141 . 30.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:40") (140 . 1.0) (141 . 40.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:50") (140 . 1.0) (141 . 50.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:100") (140 . 1.0) (141 . 100.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:500") (140 . 1.0) (141 . 500.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:1000") (140 . 1.0) (141 . 1000.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "2:1") (140 . 2.0) (141 . 1.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "4:1") (140 . 4.0) (141 . 1.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "8:1") (140 . 8.0) (141 . 1.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "10:1") (140 . 10.0) (141 . 1.0) (290 . 0)) ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "100:1") (140 . 100.0) (141 . 1.0) (290 . 0)))
+? (VL-ANNOTATIVE-ADDSCALE "BAD" 0 1)
+= (ERROR "bad argument type <0> ; expected <FLOAT> at [vl-annotative-addscale]")
+? (VL-ANNOTATIVE-ADDSCALE 1 1 1)
+= (ERROR "bad argument type <1> ; expected <STRING> at [vl-annotative-addscale]")
+? (VL-ANNOTATIVE-REMOVESCALE "1:3")
+= T
+? (VL-ANNOTATIVE-REMOVESCALE "NOSUCH")
+= T
+? (VL-ANNOTATIVE-REMOVESCALE "1:1")
+= T
+? (VL-ANNOTATIVE-REMOVESCALE "1:2")
+= T
+? (VL-ANNOTATIVE-SCALELIST)
+= ("8:1" "7:2" "4:1" "2:1" "1:8" "1:500" "1:50" "1:5" "1:40" "1:4" "1:30" "1:25" "1:20" "1:16" "1:1000" "1:100" "1:10" "1:1" "10:1" "100:1")
+? (VL-ANNOTATIVE-GETSCALES E-MTE)
+= ("1:1")
+? (MAPCAR '(LAMBDA (G) (IF (= 'ENAME (TYPE (CDR G))) (VQ-DUMP (CDR G) 5) G)) (VL-REMOVE-IF '(LAMBDA (G) (MEMBER (CAR G) '(-1 5 330))) (DICTSEARCH (NAMEDOBJDICT) "ACAD_SCALELIST")))
+= ((0 . "DICTIONARY") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbDictionary") (281 . 1) (3 . "*A2") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "7:2") (140 . 7.0) (141 . 2.0) (290 . 0)) (3 . "A0") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:1") (140 . 1.0) (141 . 1.0) (290 . 1)) (3 . "A2") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:4") (140 . 1.0) (141 . 4.0) (290 . 0)) (3 . "A3") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:5") (140 . 1.0) (141 . 5.0) (290 . 0)) (3 . "A4") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:8") (140 . 1.0) (141 . 8.0) (290 . 0)) (3 . "A5") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:10") (140 . 1.0) (141 . 10.0) (290 . 0)) (3 . "A6") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:16") (140 . 1.0) (141 . 16.0) (290 . 0)) (3 . "A7") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:20") (140 . 1.0) (141 . 20.0) (290 . 0)) (3 . "A8") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:25") (140 . 1.0) (141 . 25.0) (290 . 0)) (3 . "A9") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:30") (140 . 1.0) (141 . 30.0) (290 . 0)) (3 . "B0") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:40") (140 . 1.0) (141 . 40.0) (290 . 0)) (3 . "B1") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:50") (140 . 1.0) (141 . 50.0) (290 . 0)) (3 . "B2") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:100") (140 . 1.0) (141 . 100.0) (290 . 0)) (3 . "B3") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:500") (140 . 1.0) (141 . 500.0) (290 . 0)) (3 . "B4") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "1:1000") (140 . 1.0) (141 . 1000.0) (290 . 0)) (3 . "B5") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "2:1") (140 . 2.0) (141 . 1.0) (290 . 0)) (3 . "B6") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "4:1") (140 . 4.0) (141 . 1.0) (290 . 0)) (3 . "B7") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "8:1") (140 . 8.0) (141 . 1.0) (290 . 0)) (3 . "B8") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "10:1") (140 . 10.0) (141 . 1.0) (290 . 0)) (3 . "B9") ((0 . "SCALE") (102 . "{ACAD_REACTORS") (102 . "}") (100 . "AcDbScale") (70 . 0) (300 . "100:1") (140 . 100.0) (141 . 1.0) (290 . 0)))
+? (VL-VECTOR-PROJECT-POINTTOENTITY '(1.0 1.0 0.0) '(0.0 0.0 1.0) E-CIR)
+= (1.0 1.0 5.0)
+? (VL-VECTOR-PROJECT-POINTTOENTITY '(1.0 1.0 9.0) '(0.0 0.0 1.0) E-CIR)
+= (1.0 1.0 5.0)
+? (VL-VECTOR-PROJECT-POINTTOENTITY '(3.0 1.0 0.0) '(0.0 0.0 1.0) E-CIR)
+= nil
+? (VL-VECTOR-PROJECT-POINTTOENTITY '(0.0 0.0 0.0) '(1.0 0.0 5.0) E-CIR)
+= (1.0 0.0 5.0)
+? (VL-VECTOR-PROJECT-POINTTOENTITY '(0.0 0.0 0.0) '(1.0 0.0 0.0) E-CIR)
+= nil
+? (VL-VECTOR-PROJECT-POINTTOENTITY '(0.0 0.0 0.0) '(0.0 0.0 0.0) E-CIR)
+= nil
+? (VL-VECTOR-PROJECT-POINTTOENTITY '(0.0 0.0) '(0.0 0.0 1.0) E-CIR)
+= (0.0 0.0 5.0)
+? (VL-VECTOR-PROJECT-POINTTOENTITY '(0.0 0.0 0.0) '(0.0 0.0 1.0) NIL)
+= (ERROR "bad argument type <NIL> ; expected ENTITYNAME at [vl-vector-project-pointtoentity]")
+? (PROGN (SETQ E-FAC (ENTMAKEX '((0 . "3DFACE") (10 0.0 0.0 0.0) (11 10.0 0.0 0.0) (12 10.0 10.0 10.0) (13 0.0 10.0 10.0)))) (LIST (VL-VECTOR-PROJECT-POINTTOENTITY '(5.0 5.0 0.0) '(0.0 0.0 1.0) E-FAC) (VL-VECTOR-PROJECT-POINTTOENTITY '(5.0 15.0 0.0) '(0.0 0.0 1.0) E-FAC)))
+= ((5.0 5.0 5.0) NIL)
+? (PROGN (SETQ E-POL (ENTMAKEX '((0 . "LWPOLYLINE") (100 . "AcDbEntity") (100 . "AcDbPolyline") (90 . 3) (70 . 1) (38 . 2.0) (10 0.0 0.0) (10 10.0 0.0) (42 . 1.0) (10 10.0 10.0)))) (LIST (VL-VECTOR-PROJECT-POINTTOENTITY '(8.0 2.0 0.0) '(0.0 0.0 1.0) E-POL) (VL-VECTOR-PROJECT-POINTTOENTITY '(13.0 5.0 0.0) '(0.0 0.0 1.0) E-POL) (VL-VECTOR-PROJECT-POINTTOENTITY '(1.0 9.0 0.0) '(0.0 0.0 1.0) E-POL)))
+= ((8.0 2.0 2.0) (13.0 5.0 2.0) NIL)
+END
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1))

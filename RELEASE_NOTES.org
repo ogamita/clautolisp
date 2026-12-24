@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.130 / alfe 2.6.130 /
-read-autolisp 2.6.130). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.131 / alfe 2.6.131 /
+read-autolisp 2.6.131). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1008,6 +1008,12 @@ VLE-CURVE-GETPERIMETER, VLE-TABLE-LIST, VLE-TABLE-LIST-ALL, VLE-TBLSEARCH, VLE-D
 VLE-DICTOBJNAME, VLE-SELECTIONSET->LIST, VLE-START-TRANSACTION and VLE-END-TRANSACTION. VLE-ENTGET gives the default of
 a group that ENTGET leaves out, such as ="ByLayer"= for 6. *Changes*: VLE-EXTENSIONS-ACTIVE is a variable, no function;
 VLE-LICENSELEVEL gives a list; wrong arguments of these functions are errors, not nil. Measured on BricsCAD V25 and V27.
+
+*2.6.131*: more functions of BricsCAD that gave nil do their work: VL-LOCAL-UNDO-PUSH, -POP, -STEPS, -RESET and
+-CLEAR; VL-ANNOTATIVE-SUPPORTED, -GET, -GETSCALES, -SCALELIST, -ADDSCALE and -REMOVESCALE;
+VL-VECTOR-PROJECT-POINTTOENTITY on circles, closed polylines and 3DFACEs. As on BricsCAD, and unlike what its
+documentation says, every VL-LOCAL-UNDO-POP goes back to the state of the last push. Objects cannot be given
+annotation scales yet: VL-ANNOTATIVE-SET, -SETSCALES and -REMOVE give nil. Measured on BricsCAD V25 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

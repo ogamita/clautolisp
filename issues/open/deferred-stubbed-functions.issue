@@ -201,26 +201,17 @@ nil unless documented otherwise.
     VL-GET-RESOURCE, VL-GETGEOMEXTENTS,
     VL-{HIDE,SHOW}PROMPTMENU. Real once VLX namespaces and the
     interactive prompt-menu UI land.
-  * VL-LOCAL-UNDO-* (5): CLEAR/POP/PUSH/RESET/STEPS. Measured
-    (probes/sunset/probe-vle-entities-2.lsp, BricsCAD V25 / V27):
-    PUSH gives T, STEPS the number of pushes, POP takes back what was
-    changed since the last PUSH and gives T, or nil without one;
-    after RESET and after CLEAR, both T, STEPS is 0. Not measured:
-    whether RESET takes the changes back. To do on cador's undo.
-  * VL-ANNOTATIVE-* (11): ADDSCALE/GET/GETSCALES/REMOVE/
-    REMOVESCALE/RESET/SCALELIST/SET/SETSCALES/SUPPORTED.
-    Measured (the same probe): SUPPORTED is T for a TEXT, nil for a
-    LINE; SCALELIST the names of the scales, sorted downwards; SET
-    makes an object annotative with the current scale; SETSCALES takes
-    a list of names; REMOVE gives nil and the object is no longer
-    annotative; SET, ADDSCALE and REMOVESCALE take their scales in
-    another way than (ename "1:2"), not found. How the drawing keeps
-    it (XDATA AcadAnnotative, the context dictionary) is to be measured.
+  * VL-LOCAL-UNDO-* (5): RESOLVED 2.6.131, as measured on BricsCAD V25
+    and V27 (probes/sunset/probe-undo-annotative.lsp,
+    probe-local-undo-2.lsp): one state only, that of the last PUSH.
+  * VL-ANNOTATIVE-*: ADDSCALE/GET/GETSCALES/REMOVESCALE/SCALELIST/
+    SUPPORTED RESOLVED 2.6.131. SET/SETSCALES/REMOVE/RESET are left:
+    [[file:deferred-annotative-objects.issue][deferred-annotative-objects]].
   * VL-SUBENT-* (5): ATPOINT/SELECT/SSADD/SSDEL/SSMEMB.
     Subentity ops; need the entity DB.
-  * VL-VECTOR-PROJECT-POINTTOENTITY: a point below a CIRCLE at the
-    height 5, along Z, gives the point in the plane of the circle; a
-    LINE gave nil twice. One measure does not give the rule.
+  * VL-VECTOR-PROJECT-POINTTOENTITY: RESOLVED 2.6.131 for circles,
+    closed LWPOLYLINEs and 3DFACEs. Left, nil today: POLYLINE of the old
+    form, meshes, regions, solids and surfaces.
   * The six property accessors (GETPROPERTYVALUE etc.) are done:
     activex-emulation-1, 2.6.85.
   * BricsCAD-specific (4): BCAD$DISABLE-EXTENDED-ERROR,

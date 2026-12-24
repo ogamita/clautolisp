@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.37
+#+VERSION: 0.14.38
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -81987,14 +81987,14 @@ BricsCAD Extension Function
 
 *** Syntax
 #+begin_example
-(vl-vector-project-pointtoentity pt vec ename)
+(vl-vector-project-pointtoentity point direction object)
 #+end_example
 
 *** Description
-Projects a point onto an entity along a vector.
+Projects the point onto the object along the direction, in both ways. Closed curves count as filled areas: circles, closed polylines with their arcs; also 3DFACEs and, by the vendor documentation, regions, solids, surfaces and meshes. `object` is an entity name or a VLA-object.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+The point where the line meets the object, in world coordinates; `nil` when it does not, when the direction is null or lies in the plane, and for other entities.
 
 *** Side Effects
 Vendor-defined.
@@ -82008,6 +82008,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~.
 - [vl-vector-project-pointtoentity (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82127,14 +82128,14 @@ BricsCAD Extension Function
 
 *** Syntax
 #+begin_example
-(vl-annotative-get ename)
+(vl-annotative-get object [scale])
 #+end_example
 
 *** Description
-Returns the annotative status of an entity.
+Tells whether the object has the annotation scale named `scale`, by default the current one, CANNOSCALE. `object` is an entity name or a VLA-object.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+`T` or `nil`; `nil` for a scale that the drawing does not have.
 
 *** Side Effects
 Vendor-defined.
@@ -82148,6 +82149,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~.
 - [vl-annotative-get (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82162,14 +82164,14 @@ BricsCAD Extension Function
 
 *** Syntax
 #+begin_example
-(vl-annotative-getscales ename)
+(vl-annotative-getscales object)
 #+end_example
 
 *** Description
-Returns the annotative-scales list of an entity.
+Gives the annotation scales of the object. `object` is an entity name or a VLA-object.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+A list of the names of the scales, or `nil`. BricsCAD V25 and V27 order them differently.
 
 *** Side Effects
 Vendor-defined.
@@ -82183,6 +82185,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~.
 - [vl-annotative-getscales (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82197,14 +82200,14 @@ BricsCAD Extension Function
 
 *** Syntax
 #+begin_example
-(vl-annotative-set ename flag)
+(vl-annotative-set object [scale])
 #+end_example
 
 *** Description
-Sets the annotative status of an entity.
+Gives the object the annotation scale named `scale`, by default the current one, CANNOSCALE. An object without scales gets the current one first. `object` is an entity name or a VLA-object.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+`T`; `nil` for a scale the drawing does not have and for an object that cannot have scales.
 
 *** Side Effects
 Vendor-defined.
@@ -82218,6 +82221,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~.
 - [vl-annotative-set (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82232,14 +82236,14 @@ BricsCAD Extension Function
 
 *** Syntax
 #+begin_example
-(vl-annotative-setscales ename scales)
+(vl-annotative-setscales object [scales])
 #+end_example
 
 *** Description
-Establishes the annotative-scales list of an entity.
+Adds the scales named in the list `scales` to those of the object; without the list, takes all of them away. Unknown names are passed over. `object` is an entity name or a VLA-object.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+`T`; `nil` for an object that cannot have scales.
 
 *** Side Effects
 Vendor-defined.
@@ -82253,6 +82257,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~.
 - [vl-annotative-setscales (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82271,10 +82276,10 @@ BricsCAD Extension Function
 #+end_example
 
 *** Description
-Returns the available annotative-scale list.
+Gives the annotation scales of the drawing.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+A list of names, sorted downwards by their characters: `"8:1" "4:1" ... "1:1" "10:1" "100:1"`.
 
 *** Side Effects
 Vendor-defined.
@@ -82288,6 +82293,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~.
 - [vl-annotative-scalelist (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82302,14 +82308,14 @@ BricsCAD Extension Function
 
 *** Syntax
 #+begin_example
-(vl-annotative-supported ename)
+(vl-annotative-supported object)
 #+end_example
 
 *** Description
-Tests whether annotative behaviour is supported on an entity.
+Tells whether the object can have annotation scales. `object` is an entity name or a VLA-object.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+`T` for TEXT, MTEXT, INSERT, ATTDEF, HATCH, DIMENSION and TOLERANCE, `nil` for LINE and CIRCLE. An argument that is no object is an error.
 
 *** Side Effects
 Vendor-defined.
@@ -82323,6 +82329,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~.
 - [vl-annotative-supported (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82337,14 +82344,14 @@ BricsCAD Extension Function
 
 *** Syntax
 #+begin_example
-(vl-annotative-remove ename)
+(vl-annotative-remove object [scale])
 #+end_example
 
 *** Description
-Removes annotative behaviour from an entity.
+Takes the annotation scale named `scale`, by default the current one, away from the object. `object` is an entity name or a VLA-object.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+`T`; `nil` when the object has no scale.
 
 *** Side Effects
 Vendor-defined.
@@ -82358,6 +82365,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~.
 - [vl-annotative-remove (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82372,14 +82380,14 @@ BricsCAD Extension Function
 
 *** Syntax
 #+begin_example
-(vl-annotative-reset ename)
+(vl-annotative-reset object)
 #+end_example
 
 *** Description
-Resets the annotative defaults for an entity.
+Resets the representations of the object at its scales to that of the current scale. `object` is an entity name or a VLA-object.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+`T`.
 
 *** Side Effects
 Vendor-defined.
@@ -82393,6 +82401,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~.
 - [vl-annotative-reset (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82407,14 +82416,14 @@ BricsCAD Extension Function
 
 *** Syntax
 #+begin_example
-(vl-annotative-addscale ename scale)
+(vl-annotative-addscale scale paper-units drawing-units)
 #+end_example
 
 *** Description
-Adds a scale to an annotative entity.
+Adds an annotation scale named `scale` to the drawing: `paper-units` on the paper for `drawing-units`.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+`T`, also when the drawing has a scale of this name, which stays as it is. A number that is 0 and a name that is no string are errors.
 
 *** Side Effects
 Vendor-defined.
@@ -82428,6 +82437,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~.
 - [vl-annotative-addscale (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82442,14 +82452,14 @@ BricsCAD Extension Function
 
 *** Syntax
 #+begin_example
-(vl-annotative-removescale ename scale)
+(vl-annotative-removescale scale)
 #+end_example
 
 *** Description
-Removes a scale from an annotative entity.
+Takes the annotation scale named `scale` out of the drawing, and with it out of the scales of the objects. The scale `1:1`, current, stayed.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+`T`, also when nothing was removed.
 
 *** Side Effects
 Vendor-defined.
@@ -82463,6 +82473,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~.
 - [vl-annotative-removescale (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82652,14 +82663,14 @@ BricsCAD Extension Function
 
 *** Syntax
 #+begin_example
-(vl-local-undo-push)
+(vl-local-undo-push [entity])
 #+end_example
 
 *** Description
-Saves the current local undo state.
+Keeps the state of the drawing, for VL-LOCAL-UNDO-POP. With an entity name too the whole drawing is kept: what was changed in other entities, new and erased entities, layers and the system variables of the drawing are taken back as well.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+`T`. Anything but an entity name or `nil` is an error.
 
 *** Side Effects
 Vendor-defined.
@@ -82673,6 +82684,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~ and ~probe-local-undo-2.lsp~.
 - [vl-local-undo-push (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82691,10 +82703,10 @@ BricsCAD Extension Function
 #+end_example
 
 *** Description
-Restores the previous local undo state.
+Brings the drawing back to a state kept by VL-LOCAL-UNDO-PUSH, and counts one push less. The vendor documentation has every POP go back to its own PUSH. Measured, BricsCAD goes back to the state of the last PUSH each time: after PUSH, change A, PUSH, change B, the first POP takes back B, and the second one does not take back A.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+`T`; `nil` when no push is left.
 
 *** Side Effects
 Vendor-defined.
@@ -82708,6 +82720,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~ and ~probe-local-undo-2.lsp~.
 - [vl-local-undo-pop (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82726,10 +82739,10 @@ BricsCAD Extension Function
 #+end_example
 
 *** Description
-Returns the local undo step count.
+Counts the pushes that were not popped.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+An integer, 0 without push.
 
 *** Side Effects
 Vendor-defined.
@@ -82743,6 +82756,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~ and ~probe-local-undo-2.lsp~.
 - [vl-local-undo-steps (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82761,10 +82775,10 @@ BricsCAD Extension Function
 #+end_example
 
 *** Description
-Clears the local undo history.
+Goes back as VL-LOCAL-UNDO-POP does, to the state of the last push, and forgets all the pushes. The vendor documentation has it go back to before the first push.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+`T`; `nil` when no push is left.
 
 *** Side Effects
 Vendor-defined.
@@ -82778,6 +82792,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~ and ~probe-local-undo-2.lsp~.
 - [vl-local-undo-reset (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 
@@ -82796,10 +82811,10 @@ BricsCAD Extension Function
 #+end_example
 
 *** Description
-Removes all local undo records.
+Forgets all the pushes. The changes stay.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+`T`.
 
 *** Side Effects
 Vendor-defined.
@@ -82813,6 +82828,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 - Status: BricsCAD-only.
 
 *** Source Notes
+- Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~ and ~probe-local-undo-2.lsp~.
 - [vl-local-undo-clear (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 

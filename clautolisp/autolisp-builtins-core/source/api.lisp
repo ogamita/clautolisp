@@ -14678,37 +14678,12 @@ on AutoCAD 2022; for any box on BricsCAD V25 / V27; else nil."
 (defun builtin-vl-hidepromptmenu  () (autolisp-true))
 (defun builtin-vl-showpromptmenu  (&rest _) (declare (ignore _)) (autolisp-true))
 
-;;; STUB: VL-LOCAL-UNDO-* (5) — local-scope undo stack; not wired
-;;; to a real transactional store. All return nil.
-(defun builtin-vl-local-undo-clear ()  nil)
-(defun builtin-vl-local-undo-pop ()    nil)
-(defun builtin-vl-local-undo-push ()   nil)
-(defun builtin-vl-local-undo-reset ()  nil)
-(defun builtin-vl-local-undo-steps ()  nil)
-
-;;; STUB: VL-ANNOTATIVE-* (11) — annotative-scale machinery.
-(defun builtin-vl-annotative-addscale       (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-annotative-get            (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-annotative-getscales      (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-annotative-remove         (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-annotative-removescale    (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-annotative-reset          (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-annotative-scalelist      (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-annotative-set            (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-annotative-setscales      (&rest _) (declare (ignore _)) nil)
-(defun builtin-vl-annotative-supported      (&rest _) (declare (ignore _)) nil)
-
 ;;; STUB: VL-SUBENT-* (5) — subentity operations.
 (defun builtin-vl-subent-atpoint   (&rest _) (declare (ignore _)) nil)
 (defun builtin-vl-subent-select    (&rest _) (declare (ignore _)) nil)
 (defun builtin-vl-subent-ssadd     (&rest _) (declare (ignore _)) nil)
 (defun builtin-vl-subent-ssdel     (&rest _) (declare (ignore _)) nil)
 (defun builtin-vl-subent-ssmemb    (&rest _) (declare (ignore _)) nil)
-
-;;; STUB: VL-VECTOR-PROJECT-POINTTOENTITY — needs entity geometry.
-(defun builtin-vl-vector-project-pointtoentity (&rest _)
-  (declare (ignore _))
-  nil)
 
 ;;; --- end M5 -------------------------------------------------------
 

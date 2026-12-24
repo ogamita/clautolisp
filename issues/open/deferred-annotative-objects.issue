@@ -1,0 +1,45 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: Annotation scales of objects: VL-ANNOTATIVE-SET, -SETSCALES, -REMOVE, -RESET
+#+STATUS: DEFERRED
+#+PRIORITY: P4
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Since 2.6.131 the scales of the drawing can be read, added and removed, and VL-ANNOTATIVE-GET and -GETSCALES read
+the scales an object of a file has. To give an object scales or take them away is not done: VL-ANNOTATIVE-SET,
+-SETSCALES and -REMOVE give nil, which says so to the program; -RESET gives T for an object without scales, nil for
+another.
+
+* Measured
+
+BricsCAD V25 and V27, 2026-12-24: =probes/sunset/probe-undo-annotative.lsp=, results beside it. AutoCAD has none of
+these functions.
+
+- SET adds the current scale (CANNOSCALE) first when the object has none, then the one given. T; nil for a scale the
+  drawing does not have, and for a kind of object that cannot have scales. An INSERT of a block that is not
+  annotative gets the scale given only, and its own scale factors change (1.0 becomes 2.0 for 1:2).
+- SETSCALES adds the scales of the list, and the current one when the object had none; unknown names are passed over.
+  Without the list all the scales go.
+- REMOVE: T; nil when the object has no scale. When the current scale goes, the object takes the size it has at the one
+  that is left: the 40 of a TEXT of 2.5 becomes 5.0 with 1:2.
+- RESET always gives T.
+
+* What the drawing keeps
+
+- XDATA of the object: ="AcadAnnotative"=, =(1000 . "AnnotativeData") (1002 . "{") (1070 . 1) (1070 . 1)
+  (1002 . "}")=. The last 1070 is 0 when no scale is left.
+- Extension dictionary, =AcDbContextDataManager=, =ACDB_ANNOTATIONSCALES=, and there one object per scale, with the keys
+  =*A1=, =*A2=...
+- The class of these objects goes by the kind of the entity: =ACDB_TEXTOBJECTCONTEXTDATA_CLASS=, and with MTEXT,
+  BLKREF, ALDIM (aligned dimensions), MTEXTATTRIBUTE and FCF (tolerances) in the place of TEXT;
+  =ACDB_HATCHSCALECONTEXTDATA_CLASS= for hatches. They have =(70 . 4)=, =(290)= for the default one, =(340)= the
+  SCALE, then the groups of the kind: position, size, and so on.
+
+* To do
+
+1. The objects above in the model, for each kind of entity.
+2. Writing them to DXF and DWG and reading them back: to be checked with the CADs, for a file with wrong context data
+   may be refused by them.
+3. The commands that change an object (MOVE, SCALE, ERASE of a scale...) have to change its context data too.
+4. CANNOSCALE and ANNOAUTOSCALE: the size an object shows when the current scale changes.

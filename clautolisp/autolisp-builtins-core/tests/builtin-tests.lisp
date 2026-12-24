@@ -6207,22 +6207,6 @@ clears it, vlr-pers-dictname names the NOD entry."
       (is (string= "ACAD_REACTORS" (autolisp-string-value dictname))
           "vlr-pers-dictname names the persistent-reactor dictionary"))))
 
-(test coverage-vl-annotative-stubs-return-nil
-  "The VL-ANNOTATIVE-* annotation-scale surface ships as documented nil
-stubs headless (no annotation-scale database). Exercises the call path per
-complete-unit-tests.issue (registration-only family)."
-  (reset-autolisp-symbol-table)
-  (flet ((stub-nil (form) (null (run-autolisp-string form
-                                                     :setup-fn #'install-core-into))))
-    (is (stub-nil "(vl-annotative-addscale nil 1.0)"))
-    (is (stub-nil "(vl-annotative-getscales nil)"))
-    (is (stub-nil "(vl-annotative-remove nil)"))
-    (is (stub-nil "(vl-annotative-removescale nil 1.0)"))
-    (is (stub-nil "(vl-annotative-reset nil)"))
-    (is (stub-nil "(vl-annotative-scalelist)"))
-    (is (stub-nil "(vl-annotative-set nil nil)"))
-    (is (stub-nil "(vl-annotative-setscales nil nil)"))))
-
 (test coverage-vl-subent-stubs-return-nil
   "The VL-SUBENT-* subentity-selection surface ships as documented nil stubs
 headless (no interactive subentity picking). Call-path coverage per
@@ -6660,11 +6644,7 @@ a test run never writes the user's real configuration."
                   "(vl-vlx-loaded-p \"foo.vlx\")"
                   "(vl-cmdf \"FOO\")"
                   "(vl-get-resource \"foo\")"
-                  "(vl-annotative-supported 'foo)"
-                  "(vl-annotative-get 'foo)"
                   "(vl-subent-atpoint nil)"
-                  "(vl-local-undo-clear)"
-                  "(vl-vector-project-pointtoentity '(0 0 0) 'foo nil)"
                   "(bpoly '(0 0))"
                   "(vmon)"))
     (is (null (run-autolisp-string form :setup-fn #'install-core-into))
@@ -6672,7 +6652,7 @@ a test run never writes the user's real configuration."
 
 ;;;; ----- complete-unit-tests: VL-* stub family behavioural coverage -----
 ;;;; (complete-unit-tests.issue) Backfill the untested VL-* stubs that
-;;;; coverage-report.sh flags: the VL-LOCAL-UNDO-*, VL-VPLAYER-* siblings,
+;;;; coverage-report.sh flags:
 ;;;; VL-GETGEOMEXTENTS, VL-LIST-EXPORTED-FUNCTIONS, VL-UNLOAD-VLX, VL-VBARUN,
 ;;;; VL-ACAD-DEFUN/UNDEFUN, VL-*PROMPTMENU, VL-PROPAGATE, VL-DOC-EXPORT/IMPORT.
 ;;;; These are documented stubs (real implementations tracked in
@@ -6692,10 +6672,6 @@ representative call (complete-unit-tests.issue coverage backfill)."
                   "(vl-list-exported-functions)"
                   "(vl-list-exported-functions \"APP\")"
                   "(vl-unload-vlx \"foo.vlx\")"
-                  "(vl-local-undo-pop)"
-                  "(vl-local-undo-push)"
-                  "(vl-local-undo-reset)"
-                  "(vl-local-undo-steps)"
                   ;; vl-propagate is documented "always returns nil"; the stub
                   ;; returns the variable's value, which is nil when unbound.
                   "(vl-propagate 'vl-unbound-probe-var)"))

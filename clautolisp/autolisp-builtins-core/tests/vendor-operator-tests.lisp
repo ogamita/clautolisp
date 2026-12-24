@@ -4405,3 +4405,40 @@ im-b.png, without a resolution, sub/im-a.png, 50 x 40, and im-j.jpg, 1920 x 1200
     (destructuring-bind (source expected) case
       (let ((got (%activex-print :bricscad-v27 source)))
         (is (string-equal expected got) "SOURCE ~A~% GIVES ~A~% END-GIVES" source got)))))
+
+(test states-of-the-drawing-by-vl-local-undo
+  ;; BricsCAD V25 and V27 (AutoCAD has none of them): probes/sunset/probe-undo-annotative.lsp, probe-local-undo-2.lsp
+  (dolist (case '(
+                  ("(progn (setq li (entmakex '((0 . \"LINE\") (62 . 7) (10 0.0 0.0 0.0) (11 2.0 0.0 0.0)))) (defun er (f) (vl-catch-all-error-p (vl-catch-all-apply f))) (defun co (n) (entmod (list (cons -1 li) (cons 62 n))) T) (defun st () (list (cdr (assoc 62 (entget li))) (vl-local-undo-steps))) (list (vl-local-undo-pop) (vl-local-undo-reset) (vl-local-undo-steps) (vl-local-undo-clear) (vl-local-undo-push) (co 1) (st) (vl-local-undo-pop) (st)))"
+                   "(NIL NIL 0 T T T (1 1) T (7 0))")
+                  ("(progn (setq li (entmakex '((0 . \"LINE\") (62 . 7) (10 0.0 0.0 0.0) (11 2.0 0.0 0.0)))) (defun er (f) (vl-catch-all-error-p (vl-catch-all-apply f))) (defun co (n) (entmod (list (cons -1 li) (cons 62 n))) T) (defun st () (list (cdr (assoc 62 (entget li))) (vl-local-undo-steps))) (list (vl-local-undo-push) (co 1) (vl-local-undo-push li) (co 2) (vl-local-undo-push nil) (co 3) (st) (vl-local-undo-pop) (st) (co 5) (vl-local-undo-pop) (st) (vl-local-undo-pop) (st) (vl-local-undo-pop)))"
+                   "(T T T T T T (3 3) T (2 2) T T (2 1) T (2 0) NIL)")
+                  ("(progn (setq li (entmakex '((0 . \"LINE\") (62 . 7) (10 0.0 0.0 0.0) (11 2.0 0.0 0.0)))) (defun er (f) (vl-catch-all-error-p (vl-catch-all-apply f))) (defun co (n) (entmod (list (cons -1 li) (cons 62 n))) T) (defun st () (list (cdr (assoc 62 (entget li))) (vl-local-undo-steps))) (list (vl-local-undo-push) (co 1) (vl-local-undo-reset) (st) (vl-local-undo-push) (co 1) (vl-local-undo-clear) (st) (vl-local-undo-pop) (er '(lambda () (vl-local-undo-push 1)))))"
+                   "(T T T (7 0) T T T (1 0) NIL T)")
+                  ("(progn (setq li (entmakex '((0 . \"LINE\") (62 . 7) (10 0.0 0.0 0.0) (11 2.0 0.0 0.0)))) (defun er (f) (vl-catch-all-error-p (vl-catch-all-apply f))) (defun co (n) (entmod (list (cons -1 li) (cons 62 n))) T) (defun st () (list (cdr (assoc 62 (entget li))) (vl-local-undo-steps))) (progn (setvar \"LTSCALE\" 1.0) (vl-local-undo-push) (setvar \"LTSCALE\" 3.0) (command \"_.-LAYER\" \"_N\" \"LU\" \"\") (command \"_.CIRCLE\" '(1.0 1.0) 2.0) (entdel li) (vl-local-undo-pop) (list (getvar \"LTSCALE\") (tblsearch \"LAYER\" \"LU\") (equal li (entlast)) (cdr (assoc 62 (entget li))))))"
+                   "(1.0 NIL T 7)")))
+    (destructuring-bind (source expected) case
+      (let ((got (%activex-print :bricscad-v27 source)))
+        (is (string-equal expected got) "SOURCE ~A~% GIVES ~A~% END-GIVES" source got)))))
+
+(test annotation-scales-of-the-drawing
+  ;; BricsCAD V25 and V27 (AutoCAD has none of them): probes/sunset/probe-undo-annotative.lsp
+  (dolist (case '(
+                  ("(progn (setq tx (entmakex '((0 . \"TEXT\") (10 0.0 0.0 0.0) (40 . 1.0) (1 . \"ABC\"))) li (entmakex '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 2.0 0.0 0.0)))) (defun er (f) (vl-catch-all-error-p (vl-catch-all-apply f))) (defun has (n) (if (member n (vl-annotative-scalelist)) T)) (list (vl-annotative-supported tx) (vl-annotative-supported li) (vl-annotative-supported (vlax-ename->vla-object tx)) (er '(lambda () (vl-annotative-supported nil))) (vl-annotative-get tx) (vl-annotative-get tx \"NOSUCH\") (vl-annotative-getscales tx) (vl-annotative-reset tx) (vl-annotative-remove tx)))"
+                   "(T NIL T T NIL NIL NIL T NIL)")
+                  ("(progn (setq tx (entmakex '((0 . \"TEXT\") (10 0.0 0.0 0.0) (40 . 1.0) (1 . \"ABC\"))) li (entmakex '((0 . \"LINE\") (10 0.0 0.0 0.0) (11 2.0 0.0 0.0)))) (defun er (f) (vl-catch-all-error-p (vl-catch-all-apply f))) (defun has (n) (if (member n (vl-annotative-scalelist)) T)) (list (has \"7:3\") (vl-annotative-addscale \"7:3\" 7 3.0) (has \"7:3\") (vl-annotative-addscale \"7:3\" 1 1) (- (length (vl-annotative-scalelist)) (length (vl-remove \"7:3\" (vl-annotative-scalelist)))) (vl-annotative-removescale \"7:3\") (has \"7:3\") (vl-annotative-removescale \"7:3\") (vl-annotative-removescale (getvar \"CANNOSCALE\")) (has (getvar \"CANNOSCALE\")) (er '(lambda () (vl-annotative-addscale \"0:1\" 0 1))) (er '(lambda () (vl-annotative-addscale 1 1 1)))))"
+                   "(NIL T T T 1 T NIL T T T T T)")))
+    (destructuring-bind (source expected) case
+      (let ((got (%activex-print :bricscad-v27 source)))
+        (is (string-equal expected got) "SOURCE ~A~% GIVES ~A~% END-GIVES" source got)))))
+
+(test projection-of-a-point-onto-an-entity
+  ;; BricsCAD V25 and V27 (AutoCAD has none of them): probes/sunset/probe-undo-annotative.lsp
+  (dolist (case '(
+                  ("(progn (setq ci (entmakex '((0 . \"CIRCLE\") (10 5.0 0.0 2.0) (40 . 1.0))) pc (entmakex '((0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (100 . \"AcDbPolyline\") (90 . 3) (70 . 1) (38 . 3.0) (10 0.0 0.0) (10 4.0 0.0) (10 4.0 3.0))) po (entmakex '((0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (100 . \"AcDbPolyline\") (90 . 3) (70 . 0) (10 0.0 0.0) (10 4.0 0.0) (10 4.0 3.0))) fa (entmakex '((0 . \"3DFACE\") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (12 4.0 4.0 4.0) (13 0.0 4.0 4.0)))) (defun pj (p d e) (vl-vector-project-pointtoentity p d e)) (list (pj '(5.5 0.0 9.0) '(0.0 0.0 1.0) ci) (pj '(5.5 0.0) '(0.0 0.0 -1.0) (vlax-ename->vla-object ci)) (pj '(6.5 0.0 0.0) '(0.0 0.0 1.0) ci) (pj '(5.0 0.0 0.0) '(1.0 0.0 0.0) ci) (pj '(5.0 0.0 0.0) '(0.0 0.0 0.0) ci)))"
+                   "((5.5 0.0 2.0) (5.5 0.0 2.0) NIL NIL NIL)")
+                  ("(progn (setq ci (entmakex '((0 . \"CIRCLE\") (10 5.0 0.0 2.0) (40 . 1.0))) pc (entmakex '((0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (100 . \"AcDbPolyline\") (90 . 3) (70 . 1) (38 . 3.0) (10 0.0 0.0) (10 4.0 0.0) (10 4.0 3.0))) po (entmakex '((0 . \"LWPOLYLINE\") (100 . \"AcDbEntity\") (100 . \"AcDbPolyline\") (90 . 3) (70 . 0) (10 0.0 0.0) (10 4.0 0.0) (10 4.0 3.0))) fa (entmakex '((0 . \"3DFACE\") (10 0.0 0.0 0.0) (11 4.0 0.0 0.0) (12 4.0 4.0 4.0) (13 0.0 4.0 4.0)))) (defun pj (p d e) (vl-vector-project-pointtoentity p d e)) (list (pj '(3.0 1.0 0.0) '(0.0 0.0 1.0) pc) (pj '(1.0 2.0 0.0) '(0.0 0.0 1.0) pc) (pj '(3.0 1.0 0.0) '(0.0 0.0 1.0) po) (pj '(1.0 3.0 0.0) '(0.0 0.0 1.0) fa) (pj '(5.0 3.0 0.0) '(0.0 0.0 1.0) fa) (vl-catch-all-error-p (vl-catch-all-apply 'pj (list '(0.0 0.0 0.0) '(0.0 0.0 1.0) nil)))))"
+                   "((3.0 1.0 3.0) NIL NIL (1.0 3.0 3.0) NIL T)")))
+    (destructuring-bind (source expected) case
+      (let ((got (%activex-print :bricscad-v27 source)))
+        (is (string-equal expected got) "SOURCE ~A~% GIVES ~A~% END-GIVES" source got)))))
