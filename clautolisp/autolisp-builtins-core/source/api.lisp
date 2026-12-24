@@ -14245,15 +14245,16 @@ on)."
 one (the reference: \"a list of all paper space layouts\"). Measured
 (probe-triage3, 2026-10-05): AutoCAD 2022 lists them SORTED by name --
 (\"ProbeLayout\" \"Présentation1\" \"Présentation2\") right after LAYOUT New
-ProbeLayout -- BricsCAD V25 / V26 in TAB order, the new one last."
+ProbeLayout -- BricsCAD in the order in which they were made (V27, probe-layouts.lsp:
+the tab of a new one is the first there)."
   (let* ((names (clautolisp.autolisp-host:host-layout-names (current-evaluation-host)))
          (dialect (ignore-errors (current-evaluation-dialect)))
          (product (and dialect (ignore-errors
                                 (clautolisp.autolisp-reader:autolisp-dialect-product dialect)))))
-    (let ((sorted (sort (copy-list names) #'string<)))
+    (let ((sorted (sort (copy-list names) #'string-lessp)))
       (unless (equal sorted names)
         (%divergence "result-order" "LAYOUTLIST" "nothing"
-                     "the layouts in the order of their names" "in the order of their tabs"))
+                     "the layouts in the order of their names" "in the order in which they were made"))
       (mapcar #'make-autolisp-string (if (eq product :autocad) sorted names)))))
 
 (defun builtin-acdimenableupdate (&optional flag)

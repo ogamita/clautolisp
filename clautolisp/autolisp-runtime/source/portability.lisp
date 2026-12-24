@@ -1384,6 +1384,25 @@ dialects do as BricsCAD, the others as AutoCAD."
  '(("clautolisp: the ticket" . "issues/open/deferred-commands-awaiting-models.issue")))
 
 (register-dialect-warning
+ :tag "layout"
+ :title "A layout that is made, copied, moved or deleted"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [layout] in C:DEMO: COMMAND given the option New of -LAYOUT: the tab of the new layout is the last one on AutoCAD, it is the first one on BricsCAD"
+ :dialects
+ "AutoCAD 2022 puts the tab of a new layout last and that of a copy next to the original,
+goes to the next tab when the current layout is deleted, and makes a new Layout1 when the
+only one is deleted. Its property TabOrder moves the other tabs, and Layouts.Add of a name
+that is taken is an error. BricsCAD V27 puts a new tab first and a copy last, goes to the
+last tab, keeps the only layout, stores TabOrder as given and gives the layout there is.
+The BricsCAD dialects do as V27, the others as AutoCAD."
+ :rationale
+ "What is drawn next is in another layout, or a loop over the layouts sees another order."
+ :references
+ '(("clautolisp: the ticket" . "issues/open/deferred-layout-leftovers.issue")))
+
+(register-dialect-warning
  :tag "special-form-function"
  :title "APPLY or MAPCAR of IF or PROGN"
  :kind :vendor-divergence

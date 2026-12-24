@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.109 / alfe 2.6.109 /
-read-autolisp 2.6.109). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.110 / alfe 2.6.110 /
+read-autolisp 2.6.110). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -845,6 +845,14 @@ of texts and rectangles, transparency of copies); ~-RENAME~, ~-ATTDEF~, ~-VIEW~ 
 ~DIMDIAMETER~, ~DIMANGULAR~, ~DIMORDINATE~, ~DIMCONTINUE~ and ~LEADER~; the characters of the text of a diameter
 or an angle; and ~apply~ or ~mapcar~ of ~'if~, ~'progn~ and ~'repeat~, which are errors on BricsCAD. ~entget~ lists
 the group 91 of each vertex after ~PEDIT~ and ~REVERSE~.
+
+*2.6.110*: The drawing has all its layouts. LAYOUT and -LAYOUT make, copy, rename,
+delete and set them, as measured on AutoCAD 2022 and BricsCAD V27, and so do Layouts.Add,
+Layout.Delete, Name, TabOrder and ActiveLayout. A new drawing has Layout1 and Layout2
+(LAYOUTLIST gave the first only), a file those that are in it. CTAB is the current layout,
+and setting it goes there: the block of that layout is then *Paper_Space, as on the
+products. What the commands draw while a paper layout is current is in that layout;
+ENTMAKE puts an entity where its groups 67 and 410 say, and SSGET selects by them.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

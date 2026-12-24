@@ -86,7 +86,6 @@ type-library ProgIDs. Idempotent."
                      ;; host-vlax-get-acad-object rebinds them to live
                      ;; drawing-backed objects (vlax-api.lisp).
                      "ModelSpace"       nil
-                     "PaperSpace"       nil
                      "Blocks"           nil
                      "Layers"           nil
                      "Linetypes"        nil

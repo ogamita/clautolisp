@@ -659,8 +659,8 @@ probe-activex-step2d.lsp and -step2e.lsp).")
   (let ((owner (entity-handle-block entity)))
     (cond ((or (null owner) (string-equal owner "*Model_Space"))
            (list (cons 67 0) (%al-default-pair 410 "Model")))
-          ((string-equal owner "*Paper_Space")
-           (list (cons 67 1) (%al-default-pair 410 (%layout-name owner))))
+          ((%paper-block-name-p owner)
+           (list (cons 67 1) (%al-default-pair 410 (%entity-layout-name entity))))
           (t '()))))
 
 (defun %stored-body-order (entity rest)
@@ -812,7 +812,7 @@ absent. Non-graphical objects and unknown types are left as they are."
                (trailing (cdr (assoc up *entget-type-trailing* :test #'string=)))
                (markers (remove-if-not (lambda (pair) (eql 100 (%view-code pair))) rest))
                (others (remove-if (lambda (pair)
-                                    (or (eql 100 (%view-code pair))
+                                    (or (member (%view-code pair) '(67 100 410))
                                         (and direction (eql 50 (%view-code pair)))))
                                   rest))
                (space-groups (%entity-space-groups entity))
@@ -1081,8 +1081,7 @@ block contents are reached through their block (tblobjname + entnext,
 or the ActiveX block collection)."
   (let ((owner (entity-handle-block entity)))
     (or (null owner)
-        (string-equal owner "*Model_Space")
-        (string-equal owner "*Paper_Space"))))
+        (clautolisp.drawing:layout-block-name-p owner))))
 
 (defun %block-entity-handles (host name)
   "Hex handles of the live entities owned by block NAME, oldest first.
@@ -1828,9 +1827,9 @@ CREATE is false, then NIL."
                      (symbol-table-record-data record)))
          (first (first (%block-entity-handles host name)))
          (walk (list (cons -2 (handle->ename host (or first (%endblk-handle host record))))))
-         (layout (%space-layout-name name))
+         (layout (%space-layout-name host name))
          (common (append (list (cons 100 "AcDbEntity")
-                               (cons 67 (if (string-equal name "*Paper_Space") 1 0)))
+                               (cons 67 (if (%paper-block-name-p name) 1 0)))
                          ;; a space's BLOCK names its layout (section 12)
                          (and layout (list (cons 410 layout)))
                          (list (cons 8 (or (%data-group-value header 8) "0"))
@@ -1857,18 +1856,16 @@ CREATE is false, then NIL."
                       walk
                       (pure-data->al-view host (list (cons 2 name) path)))))))
 
-(defun %space-layout-name (block-name)
-  "The layout a space's BLOCK names: Model for *Model_Space, Layout1 for
-*Paper_Space (a fresh drawing's first paper layout); NIL for another block."
-  (cond ((string-equal block-name "*Model_Space") "Model")
-        ((string-equal block-name "*Paper_Space") "Layout1")))
+(defun %space-layout-name (host block-name)
+  "The layout a space's BLOCK names; NIL for another block."
+  (%layout-name host block-name))
 
 (defun %block-record-extras (host record)
   "The groups a BLOCK_RECORD lists after its 2 (section 12, both products):
 its BLOCK entity (360), a space's LAYOUT (340), and the {BLKREFS ...} INSERTs
 that reference the block."
   (let* ((name (symbol-table-record-name record))
-         (layout (%space-layout-name name))
+         (layout (%space-layout-name host name))
          (layout-handle (and layout (%named-object-handle host "ACAD_LAYOUT" layout)))
          (inserts (loop for handle in (reverse (cador-creation-order host))
                         for entity = (cador-find-entity-by-handle host handle)
@@ -1909,7 +1906,7 @@ CREATE is false and it has none yet)."
   (let* ((name (symbol-table-record-name record))
          (header (or (clautolisp.drawing:find-block (cador-active-drawing host) name)
                      (symbol-table-record-data record)))
-         (layout (%space-layout-name name))
+         (layout (%space-layout-name host name))
          (zero (cons 0 "ENDBLK"))
          (five (cons 5 (%endblk-handle host record)))
          (owner (cons 330 (symbol-table-record-id record))))
@@ -1920,7 +1917,7 @@ CREATE is false and it has none yet)."
                        (list zero five owner)
                        (list zero owner five))
                    (list (cons 100 "AcDbEntity")
-                         (cons 67 (if (string-equal name "*Paper_Space") 1 0)))
+                         (cons 67 (if (%paper-block-name-p name) 1 0)))
                    (and layout (list (cons 410 layout)))
                    (list (cons 8 (or (%data-group-value header 8) "0"))
                          (cons 100 "AcDbBlockEnd")))))))
@@ -2327,7 +2324,8 @@ and bricscad additionally warn."
         (setf normalised (%bricscad-xrecord-drop-explicit-280 pure normalised)))
       (if (null normalised)
           (values nil nil)
-          (let* ((owned (%link-subentity-owner host normalised))
+          (let* ((owned (%link-subentity-owner
+                         host (if (%object-data-p normalised) normalised (%without-space-groups normalised))))
                  (entity (handler-case
                              (clautolisp.drawing:add-entity
                               drawing owned
@@ -2336,7 +2334,8 @@ and bricscad additionally warn."
                               ;; is open — NIL = model space.
                               :block (or owner
                                          (car (cador-open-block-definition
-                                               host))))
+                                               host))
+                                         (%new-entity-block host normalised operator-name)))
                            (clautolisp.drawing:drawing-error () nil))))
             (if (null entity)
                 (values nil nil)

@@ -1,0 +1,47 @@
+product "BricsCAD" "27.0 BricsCAD"
+tabs => ((0 "Model" "*Model_Space") (1 "Layout1" "*Paper_Space") (2 "Layout2" "*Paper_Space0"))
+nothing before it was current => (NIL NIL)
+new A => 0 ((0 "Model" "*Model_Space") (1 "AA" "*Paper_Space1") (2 "Layout1" "*Paper_Space") (3 "Layout2" "*Paper_Space0"))
+new B => 0 ((0 "Model" "*Model_Space") (1 "BB" "*Paper_Space2") (2 "AA" "*Paper_Space1") (3 "Layout1" "*Paper_Space") (4 "Layout2" "*Paper_Space0"))
+new, name taken => 0 ((0 "Model" "*Model_Space") (1 "BB" "*Paper_Space2") (2 "AA" "*Paper_Space1") (3 "Layout1" "*Paper_Space") (4 "Layout2" "*Paper_Space0"))
+new, name taken, other case => 0 ("Layout1" "Layout2" "AA" "BB")
+new, name taken, then another => 0 ("Layout1" "Layout2" "AA" "BB")
+rename to a name taken => 0 ((0 "Model" "*Model_Space") (1 "BB" "*Paper_Space2") (2 "AA" "*Paper_Space1") (3 "Layout1" "*Paper_Space") (4 "Layout2" "*Paper_Space0"))
+rename to a name taken, then another => 0 ("Layout1" "Layout2" "AA" "BB")
+copy to a name taken => 0 ("Layout1" "Layout2" "AA" "BB")
+copy, other case => 0 ((0 "Model" "*Model_Space") (1 "BB" "*Paper_Space2") (2 "AA" "*Paper_Space1") (3 "Layout1" "*Paper_Space") (4 "Layout2" "*Paper_Space0") (5 "EE" "*Paper_Space3"))
+delete, other case => 0 ("Layout1" "Layout2" "AA" "BB")
+new, bad name, then another => 0 ("Layout1" "Layout2" "AA" "BB")
+vla Add, bad name => (ERROR "Automation Error 802000ec; [IAcadLayouts] Error accessing [ADD] method. ErrIndex=0;\nInvalid Layout name")
+vla put Name taken => "bb"
+vla put Name taken by another => (ERROR "Automation Error 802000ed; [IAcadLayout] Error accessing [NAME] property. ErrIndex=0;\nLayout already exists")
+vla put Name of Model => (ERROR "Automation Error 802000eb; [IAcadLayout] Error accessing [NAME] property. ErrIndex=0;\nModel Space Layout can't be renamed")
+vla put TabOrder 2 => ((0 "Model" "*Model_Space") (2 "bb" "*Paper_Space2") (2 "AA" "*Paper_Space1") (3 "Layout1" "*Paper_Space") (4 "Layout2" "*Paper_Space0"))
+vla put TabOrder 99 => ((0 "Model" "*Model_Space") (2 "AA" "*Paper_Space1") (3 "Layout1" "*Paper_Space") (4 "Layout2" "*Paper_Space0") (99 "bb" "*Paper_Space2"))
+vla put TabOrder 0 => ((0 "bb" "*Paper_Space2") (0 "Model" "*Model_Space") (2 "AA" "*Paper_Space1") (3 "Layout1" "*Paper_Space") (4 "Layout2" "*Paper_Space0"))
+vla put TabOrder of Model => ((0 "bb" "*Paper_Space2") (1 "Model" "*Model_Space") (2 "AA" "*Paper_Space1") (3 "Layout1" "*Paper_Space") (4 "Layout2" "*Paper_Space0"))
+delete while in Model => 0 ((0 "Model" "*Model_Space") (1 "bb" "*Paper_Space2") (2 "AA" "*Paper_Space1") (3 "Layout1" "*Paper_Space"))
+copy from Model => 0 ((0 "Model" "*Model_Space") (1 "bb" "*Paper_Space2") (2 "AA" "*Paper_Space1") (3 "Layout1" "*Paper_Space") (4 "GG" "*Paper_Space6"))
+delete, return, in Model => 0 ("AA" "bb" "GG")
+set, return => 0 "GG"
+rename, return => 0 ("AA" "bb" "HH")
+set BB => 0 ("VIEWPORT" "VIEWPORT")
+vports => ((1 (-28.613 -13.59) (285.613 208.59)) (2 (25.7 19.5) (231.3 175.5)))
+default option => 0 "bb"
+list => 0 "bb"
+entities in paper => (((67 . 1) (410 . "bb") "*Paper_Space") "LINE" 1 T)
+entities of another layout => (ERROR "<SETVAR> value not valid for system variable 'CTAB' : <\\\"Layout1\\\">")
+block of BB while the first is current => (("*Paper_Space" ("AcDbLine" "AcDbViewport" "AcDbViewport")) ("*Paper_Space1" NIL) ("*Paper_Space2" ("AcDbViewport" "AcDbViewport")))
+vla Blocks => (("*Model_Space" :VLAX-TRUE) ("*Paper_Space" :VLAX-TRUE) ("*Paper_Space1" :VLAX-TRUE) ("*Paper_Space2" :VLAX-TRUE) ("*Paper_Space4" :VLAX-FALSE) ("*Paper_Space5" :VLAX-FALSE))
+vla PaperSpace add => "bb"
+vla Layout AddLine to another => "bb"
+insert LX as a layout object rename => (("AA" "B2" "HH") "bb")
+delete the paper one => 0 ((0 "Model" "*Model_Space") (1 "bb" "*Paper_Space") (2 "AA" "*Paper_Space1") (3 "HH" "*Paper_Space2"))
+tilemode and other => (((0 "Model" "*Model_Space") (1 "bb" "*Paper_Space") (2 "AA" "*Paper_Space1") (3 "HH" "*Paper_Space2")) "B2")
+del AA => 0 ("B2" 0 1 ("B2" "HH") (("B2" "*Paper_Space" 1) ("HH" "*Paper_Space2" 2) ("Model" "*Model_Space" 0)))
+del B2 => 0 ("HH" 0 1 ("HH") (("HH" "*Paper_Space" 1) ("Model" "*Model_Space" 0)))
+del HH => 0 ("HH" 0 1 ("HH") (("HH" "*Paper_Space" 1) ("Model" "*Model_Space" 0)))
+vla Delete the last => ("HH" 0 1 ("HH") (("HH" "*Paper_Space" 1) ("Model" "*Model_Space" 0)))
+back => "Model"
+END
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1))

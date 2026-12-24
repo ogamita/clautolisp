@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.23
+#+VERSION: 0.14.24
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -11685,10 +11685,10 @@ None.
 - `(layoutlist)` returns `("Layout1" "Layout2")` for a typical drawing.
 
 *** Measured: contents and order
-probe-triage3, 2026-10-05 (French templates): never ~"Model"~ -- only the paper layouts. AutoCAD 2022 (job 16931597043) sorts them by name: after ~LAYOUT New ProbeLayout~ it returns ~("ProbeLayout" "Présentation1" "Présentation2")~. BricsCAD V25 Windows (job 16931597047) and V26 macOS (job 16931597044) return TAB order, the new layout last: ~("Présentation1" "Présentation2" "ProbeLayout")~.
+probe-triage3, 2026-10-05 (French templates): never ~"Model"~ -- only the paper layouts. AutoCAD 2022 (job 16931597043) sorts them by name: after ~LAYOUT New ProbeLayout~ it returns ~("ProbeLayout" "Présentation1" "Présentation2")~. BricsCAD V25 Windows (job 16931597047) and V26 macOS (job 16931597044) return the new layout last: ~("Présentation1" "Présentation2" "ProbeLayout")~. That is the order in which the layouts were made, not that of the tabs: BricsCAD V27 puts the tab of a layout made by ~-LAYOUT New~ first, and still lists it last. AutoCAD 2022 sorts whatever the case of the letters (probes/sunset/probe-layouts.lsp, 2026-12-24).
 
 *** clautolisp
-The host's paper layouts (a fresh clautolisp drawing has one, ~"Layout1"~), sorted by name under the AutoCAD dialects, in tab order otherwise; ~nil~ without a drawing.
+The host's paper layouts (a fresh clautolisp drawing has ~"Layout1"~ and ~"Layout2"~), sorted by name under the AutoCAD dialects, in the order in which they were made otherwise; ~nil~ without a drawing.
 
 *** Availability
 - AutoCAD 2026: documented (Windows + macOS).
@@ -139320,13 +139320,13 @@ view
 - AutoCAD 2022 (fr_FR, accoreconsole): present -- GETCNAME answers "PRESENTATION" (measured 2026-12-18).
 - AutoCAD 2022 (fr_FR, window): present -- GETCNAME answers "PRESENTATION" (measured 2026-12-23).
 - BricsCAD V25.2 (fr_FR, Windows): present -- GETCNAME answers "PRESENTATION" (measured 2026-12-18).
-- clautolisp: Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+- clautolisp: Implemented in the cador host (executed against the drawing model).
 
 *** Compatibility
 AutoCAD all; BricsCAD all.
 
 *** clautolisp
-Not yet implemented: (command ...) stops at it, with a "; cador:" notice on the console and no AutoLISP error; the call is recorded on the command log.
+Implemented in the cador host (executed against the drawing model).
 Support tier: deferred -- in scope eventually, not scheduled now.
 
 *** Source Notes
