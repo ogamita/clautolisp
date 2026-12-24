@@ -239,6 +239,7 @@
    (:file "cador/source/layouts")
    (:file "cador/source/dictionary-variables")
    (:file "cador/source/table-api")
+   (:file "cador/source/bounding-box")
    (:file "cador/source/sysvar-api")
    (:file "cador/source/registry-native")
    (:file "cador/source/registry-api")

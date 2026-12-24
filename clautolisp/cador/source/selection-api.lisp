@@ -392,6 +392,7 @@ kind with no exact outline here (the bounding box is used for it)."
                                          (%ss-num a0) (%ss-num a1))
                          nil))))
     (:point (let ((p (%entity-group-value entity 10))) (and p (values (list (%ss-xy p)) nil))))
+    ((:ray :xline) (values (funcall '%long-segment entity) nil))
     (t nil)))
 
 (defun %ss-entity-box (host entity)

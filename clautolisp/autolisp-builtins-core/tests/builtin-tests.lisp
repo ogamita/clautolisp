@@ -9157,13 +9157,15 @@ itself fails loudly."
     (is (consp result))
     (let ((min-corner (first result))
           (max-corner (second result)))
-      ;; The glyph ink box of "boite" (as TEXTBOX measures it),
-      ;; placed at the insertion point (1 2).
-      (multiple-value-bind (x0 y0 x1 y1)
+      ;; As high as the ink of "boite" and, outside the BricsCAD dialects, as
+      ;; wide as its advance (probe-bounding-boxes.lsp, AutoCAD 2022), placed
+      ;; at the insertion point (1 2).
+      (multiple-value-bind (x0 y0 x1 y1 advance)
           (clautolisp.autolisp-runtime:text-ink-box "boite" 2.5d0)
-        (is (< (abs (- (+ 1.0d0 x0) (first min-corner))) 1d-9))
+        (declare (ignore x0 x1))
+        (is (< (abs (- 1.0d0 (first min-corner))) 1d-9))
         (is (< (abs (- (+ 2.0d0 y0) (second min-corner))) 1d-9))
-        (is (< (abs (- (+ 1.0d0 x1) (first max-corner))) 1d-9))
+        (is (< (abs (- (+ 1.0d0 advance) (first max-corner))) 1d-9))
         (is (< (abs (- (+ 2.0d0 y1) (second max-corner))) 1d-9))))))
 
 (test print-functions-without-argument-return-the-void-symbol

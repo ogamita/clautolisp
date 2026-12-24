@@ -85,7 +85,8 @@
 ;;; circles).
 
 (defun %selection-centre (host entities)
-  (let ((boxes (mapcar (lambda (e) (%entity-bounding-box host e)) entities)))
+  (let ((boxes (or (loop for e in entities for box = (%entity-bounding-box host e) when box collect box)
+                   '(((0.0d0 0.0d0) (0.0d0 0.0d0))))))
     (list (/ (+ (reduce #'min (mapcar #'caar boxes)) (reduce #'max (mapcar #'caadr boxes))) 2)
           (/ (+ (reduce #'min (mapcar #'cadar boxes)) (reduce #'max (mapcar #'cadadr boxes))) 2))))
 

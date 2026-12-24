@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.33
+#+VERSION: 0.14.34
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -88404,6 +88404,21 @@ The bounding box of the entity ENAME, the box its GetBoundingBox method gives. E
 
 *** Return Values
 ((minx miny minz) (maxx maxy maxz)); for NIL, the empty box ((1e+80 1e+80 1e+80) (-1e+80 -1e+80 -1e+80)).
+
+The boxes of =GetBoundingBox=, measured on AutoCAD 2022, BricsCAD V25 and V27 (probes/sunset/probe-bounding-boxes.lsp and -2.lsp, 2026-12-24):
+
+- The box of an INSERT is the box of what is in its block, whose corners are scaled, turned and moved: a circle in an
+  insert that is turned by 30 degrees has a box 1.37 times as wide as its diameter. Entities on layers that are frozen
+  or off, and invisible ones, count. Attributes count unless they are invisible, a constant ATTDEF counts, another one
+  does not. Of rows and columns only the first insert counts.
+- The width of a polyline does not count; the thickness does. A dimension has the box of its block with its definition
+  points, a LEADER that of its vertices, an image or a wipeout that of its boundary.
+- An MTEXT is as wide as its group 41, or as its ink when that is 0; its height is the group 43.
+- A TEXT has in BricsCAD the box of its ink; in AutoCAD the box goes from the insertion point to the end of the advance
+  of the last letter.
+- Without a box (a RAY, an XLINE, an empty text, an insert of an empty block) AutoCAD signals an automation error,
+  "Invalid extents" or "Null extents"; BricsCAD gives (1e+80 1e+80 1e+80) (-1e+80 -1e+80 -1e+80). An XLINE in a block
+  leaves its inserts without a box in AutoCAD only.
 
 *** Side Effects
 None.

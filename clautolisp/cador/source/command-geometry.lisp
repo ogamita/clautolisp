@@ -71,6 +71,11 @@ ON the object -- what a driven command supplies -- is within this.")
 (defun %chain->segments (points)
   (loop for (a b) on points while b collect (list a b)))
 
+(defun %long-segment (entity)
+  "Two points far away on the RAY or XLINE ENTITY; a ray begins at its first point."
+  (let ((from (%xy (%entity-group-value entity 10))) (way (%v* 1d6 (%xy (%entity-group-value entity 11)))))
+    (list (if (eq :ray (entity-handle-kind entity)) from (%v- from way)) (%v+ from way))))
+
 (defun %entity-outline (host entity)
   "ENTITY's outline as a list of 2D segments ((x y) (x y))."
   (let ((data (entity-handle-data entity)))
@@ -80,6 +85,7 @@ ON the object -- what a driven command supplies -- is within this.")
       (case (entity-handle-kind entity)
         (:line (list (list (%xy (g 10)) (%xy (g 11)))))
         (:point (let ((p (%xy (g 10)))) (list (list p p))))
+        ((:ray :xline) (list (%long-segment entity)))
         (:circle (let ((c (%xy (g 10))))
                    (%chain->segments (%arc-points (first c) (second c) (%num (g 40))
                                                   0.0d0 (* 2 pi)))))
@@ -97,11 +103,12 @@ ON the object -- what a driven command supplies -- is within this.")
            (%chain->segments (%polyline-outline-points (nreverse pairs) closed))))
         (t
          ;; Anything else: the bounding box's rectangle.
-         (destructuring-bind ((x0 y0 &rest r0) (x1 y1 &rest r1))
-             (%entity-bounding-box host entity)
-           (declare (ignore r0 r1))
-           (%chain->segments (list (list x0 y0) (list x1 y0) (list x1 y1)
-                                   (list x0 y1) (list x0 y0)))))))))
+         (let ((box (%entity-bounding-box host entity)))
+           (when box
+             (destructuring-bind ((x0 y0 &rest r0) (x1 y1 &rest r1)) box
+               (declare (ignore r0 r1))
+               (%chain->segments (list (list x0 y0) (list x1 y0) (list x1 y1)
+                                       (list x0 y1) (list x0 y0)))))))))))
 
 (defun %point-in-rect-p (p x0 y0 x1 y1)
   (and (<= x0 (first p) x1) (<= y0 (second p) y1)))

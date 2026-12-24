@@ -2135,9 +2135,13 @@ entmade on it (2026-12-22)."
             ;; before the vertices, of which 90 is always the number
             (let ((at (or (position 10 data :key #'car) (length data)))
                   (count (count 10 data :key #'car)))
-              (append (loop for pair in (subseq data 0 at)
-                            collect (if (eql 90 (car pair)) (cons 90 count) pair))
-                      filled (nthcdr at data)))
+              (flet ((of-all-p (pair) (member (car pair) '(38 39))))
+                (append (loop for pair in (subseq data 0 at)
+                              collect (if (eql 90 (car pair)) (cons 90 count) pair))
+                        filled
+                        ;; the elevation and the thickness can be given after the vertices
+                        (remove-if-not #'of-all-p (nthcdr at data))
+                        (remove-if #'of-all-p (nthcdr at data)))))
             (append data filled))))))
 
 (defun %with-multiline-style (host data)

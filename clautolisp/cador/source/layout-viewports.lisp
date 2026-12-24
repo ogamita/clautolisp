@@ -121,10 +121,11 @@ Without a page, that which the products give it: A4 or Letter, lying."
 
 (defun %model-box (host)
   "The low and the high corner of what is in the model, or of its limits when nothing is."
-  (let ((boxes (loop for entity in (%selectable-entities host)
-                     for box = (and (not (%ss-paper-space-entity-p entity))
-                                    (ignore-errors (%entity-bounding-box host entity)))
-                     when box collect box)))
+  (let ((boxes (with-block-boxes ()
+                 (loop for entity in (%selectable-entities host)
+                       for box = (and (not (%ss-paper-space-entity-p entity))
+                                      (ignore-errors (%entity-bounding-box host entity)))
+                       when box collect box))))
     (flet ((corner (least part i) (%num (reduce least boxes :key (lambda (box) (nth i (funcall part box))))))
            (limit (name) (mapcar #'%num (subseq (sysvar-cell-value (cador-sysvar host name)) 0 2))))
       (let ((low (and boxes (list (corner #'min #'first 0) (corner #'min #'first 1))))

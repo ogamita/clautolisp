@@ -1,0 +1,20 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+styles, entities, block => (("MS1" "MS2" "Standard") (("POLYLINE" nil) ("ARC" nil) ("TEXT" "") ("LINE" nil)) ("LINE" "TEXT" "LINE"))
+-PURGE All => 0 (("Standard") nil ("LINE" "TEXT" "LINE"))
+-PURGE Mlinestyles, a name => 0 ("MS4" "Standard")
+-PURGE Zero => 0 (nil ("LINE" "TEXT" "LINE"))
+-PURGE Empty => 0 (nil ("LINE" "TEXT" "LINE"))
+-PURGE Regapps, a pattern => 0 ("PQ1")
+-PURGE Regapps, asked => 1 ("PQ1")
+LAYVPI => 0 (("L1") nil 3)
+LAYVPI of two, Undo => 0 (("L1" "L2") nil 3)
+VPLAYER Thaw, eXcept => 0 (("L2") nil 3)
+VPLAYER two options in one command => 0 (("L1" "L2") nil 3)
+VPLAYER Freeze of a layer that is not there => 1 (("L1" "L2") nil 3)
+VPLAYER Newfrz of one that is there => 0 ((("L1" "L2") nil 3) 0)
+VPLAYER Vpvisdflt, RETURN => 0 n1 ((("L1" "L2") nil 3) nil)
+a copy by ENTMAKE => #<%catch-all-apply-error%>
+ENTMOD without the 331 => ("L1" "L2")
+ENTMOD with a 331 => ("L1" "L2")
+END
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))
