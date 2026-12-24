@@ -672,6 +672,7 @@ Returns \(values ENTITY-HANDLES REMAINING-TOKENS)."
       (when entities
         (let ((given (reverse entities)))
           (when groups (setf given (funcall '%with-groups host given)))
+          (setf given (remove-if '%sheet-viewport-p given))
           (setf entities '())
           (if removing
               (setf kept (remove-if (lambda (entity) (member entity given)) kept))
@@ -705,6 +706,11 @@ Returns \(values ENTITY-HANDLES REMAINING-TOKENS)."
              (funcall '%take-group-selection host (rest tokens)))
            (setf entities (reverse entities)))
           ((%command-option-p token "r" "remove") (setf removing t) (pop tokens))
+          ;; what is in the current space, also what is not on the screen
+          ((%command-option-p token "all")
+           (setf entities (reverse (remove-if-not (lambda (entity) (%in-active-space-p host entity))
+                                                  (%selectable-entities host))))
+           (pop tokens))
           ;; without the "_", A and ADD are handles
           ((member token '("_A" "_ADD") :test #'string-equal) (setf removing nil) (pop tokens))
           ;; Window / Crossing + two corners (alref Phase 4 S2): entities

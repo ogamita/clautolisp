@@ -374,7 +374,8 @@ clock."
 (defparameter *live-sysvar-names*
   '("EXTMIN" "EXTMAX" "TDINDWG" "TDUSRTIMER" "LOGINNAME" "DWGPREFIX"
     "DWGNAME" "DWGTITLED" "DBMOD"
-    "CMDACTIVE" "CMDNAMES" "LOCALE" "CVPORT" "CTAB" "LOGFILENAME" "UNDOCTL" "UNDOMARKS"))
+    "CMDACTIVE" "CMDNAMES" "LOCALE" "CVPORT" "CTAB" "LOGFILENAME" "UNDOCTL" "UNDOMARKS"
+    "LIMMIN" "LIMMAX" "VIEWCTR" "VIEWSIZE"))
 
 (defvar *drawing-open-julian*
   (or (clautolisp.autolisp-runtime:make-weak-key-eq-hash-table)
@@ -388,6 +389,7 @@ clock."
   ;; of the active space: the viewport of the paper layout is not in the model's
   (let ((boxes (loop for e in (%selectable-entities host)
                      for box = (and (%in-active-space-p host e)
+                                    (not (funcall '%sheet-viewport-p e))
                                     (ignore-errors (%entity-bounding-box host e)))
                      when box collect box)))
     (if (null boxes)
@@ -489,6 +491,9 @@ where the session cannot say."
         ((string-equal string "UNDOMARKS") (funcall 'cador-undo-marks host))
         ;; viewports.lisp: 1 in paper space, else the current tiled viewport.
         ((string-equal string "CVPORT") (funcall 'cador-current-viewport-id host))
+        ;; layout-viewports.lisp: a paper layout has its own.
+        ((member string '("LIMMIN" "LIMMAX" "VIEWCTR" "VIEWSIZE") :test #'string-equal)
+         (or (funcall '%paper-sysvar host string) (stored)))
         ;; layouts.lisp: that of the block *Paper_Space, or Model.
         ((string-equal string "CTAB") (%current-layout-name host))
         ((string-equal string "LOCALE")
@@ -655,6 +660,8 @@ ERRNO 22 on AutoCAD, unchanged on BricsCAD."
                 (clautolisp.autolisp-runtime:current-evaluation-context)))
               (rendered-name (clautolisp.autolisp-runtime:make-autolisp-string string)))
          (setf coerced (%checked-current-property host string coerced))
+         (when (and (string-equal string "CVPORT") (integerp coerced) (eql 0 (cador-tilemode host)))
+           (funcall '%set-paper-viewport host coerced string value))
          (when (string-equal string "CTAB")
            (let ((layout (%find-layout host coerced)))
              (unless layout (%setvar-refuse 0 string value))
@@ -663,8 +670,10 @@ ERRNO 22 on AutoCAD, unchanged on BricsCAD."
           document :sysvar :vlr-sysvarwillchange (list rendered-name))
          ;; SNAPANG ... and the VPORT *Active record (viewports.lisp)
          (funcall 'cador-vport-before-setvar host string coerced)
-         (setf (sysvar-cell-value cell) coerced)
-         (when (string-equal string "CTAB") (%make-layout-current host coerced))
+         (unless (funcall '%put-paper-limit host string coerced)
+           (setf (sysvar-cell-value cell) coerced))
+         (cond ((string-equal string "CTAB") (%make-layout-current host coerced))
+               ((and (string-equal string "TILEMODE") (eql 0 coerced)) (funcall '%show-layout host)))
          ;; CVPORT is derived (viewports.lisp): setting it makes that tiled
          ;; viewport current, as on AutoCAD and BricsCAD (probe-viewports).
          (when (and (string-equal string "CVPORT") (integerp coerced))

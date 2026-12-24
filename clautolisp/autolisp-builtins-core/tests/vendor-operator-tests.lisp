@@ -2855,16 +2855,16 @@ line by ENTMAKE, N410 how many entities a layout has, ERR a call that may be an 
                    "(((\"Layout1\" \"Layout2\" \"LX\" \"Layout3\") ((0 \"Model\" \"*Model_Space\") (1 \"Layout3\" \"*Paper_Space2\") (2 \"LX\" \"*Paper_Space1\") (3 \"Layout1\" \"*Paper_Space\") (4 \"Layout2\" \"*Paper_Space0\"))) ((0 \"Model\" \"*Model_Space\") (1 \"Layout3\" \"*Paper_Space2\") (2 \"LX\" \"*Paper_Space1\") (3 \"Layout1\" \"*Paper_Space\") (4 \"Layout2\" \"*Paper_Space0\") (5 \"LY\" \"*Paper_Space3\") (6 \"LX (2)\" \"*Paper_Space4\") (7 \"LD\" \"*Paper_Space5\")))")
                   ;; the current one is in *Paper_Space
                   ("(do '(\"_N\" \"LX\")) (do '(\"_S\" \"LX\")) (setq r (list (getvar \"CTAB\") (getvar \"TILEMODE\") (tabs) (ln nil))) (command \"_.CIRCLE\" '(0.0 0.0) 1.0) (setq r (cons (in (entlast)) r) b (vla-get-block (vla-item (vla-get-layouts doc) \"LX\"))) (list r (setvar \"CTAB\" \"layout1\") (getvar \"CTAB\") (vla-get-name b) (vla-get-count b) (n410 \"LX\") (vla-get-name (vla-get-layout (vla-get-paperspace doc))) (progn (setvar \"TILEMODE\" 1) (getvar \"CTAB\")) (progn (setvar \"TILEMODE\" 0) (getvar \"CTAB\")) (err 'setvar '(\"CTAB\" \"NOPE\")))"
-                   "(((1 \"LX\") \"LX\" 0 ((0 \"Model\" \"*Model_Space\") (1 \"Layout1\" \"*Paper_Space1\") (2 \"Layout2\" \"*Paper_Space0\") (3 \"LX\" \"*Paper_Space\")) (1 \"LX\")) \"layout1\" \"Layout1\" \"*Paper_Space1\" 2 2 \"Layout1\" \"Model\" \"Layout1\" ERROR)"
-                   "(((1 \"LX\") \"LX\" 0 ((0 \"Model\" \"*Model_Space\") (1 \"LX\" \"*Paper_Space\") (2 \"Layout1\" \"*Paper_Space1\") (3 \"Layout2\" \"*Paper_Space0\")) (1 \"LX\")) \"layout1\" \"Layout1\" \"*Paper_Space1\" 2 2 \"Layout1\" \"Model\" \"Layout1\" ERROR)")
+                   "(((1 \"LX\") \"LX\" 0 ((0 \"Model\" \"*Model_Space\") (1 \"Layout1\" \"*Paper_Space1\") (2 \"Layout2\" \"*Paper_Space0\") (3 \"LX\" \"*Paper_Space\")) (1 \"LX\")) \"layout1\" \"Layout1\" \"*Paper_Space1\" 4 4 \"Layout1\" \"Model\" \"Layout1\" ERROR)"
+                   "(((1 \"LX\") \"LX\" 0 ((0 \"Model\" \"*Model_Space\") (1 \"LX\" \"*Paper_Space\") (2 \"Layout1\" \"*Paper_Space1\") (3 \"Layout2\" \"*Paper_Space0\")) (1 \"LX\")) \"layout1\" \"Layout1\" \"*Paper_Space1\" 4 4 \"Layout1\" \"Model\" \"Layout1\" ERROR)")
                   ;; where ENTMAKE puts an entity
                   ("(do '(\"_N\" \"LX\")) (list (ln nil) (ln '((67 . 1))) (ln '((67 . 1) (410 . \"LX\"))) (ln '((410 . \"Model\"))) (ln '((67 . 1) (410 . \"NOPE\"))) (progn (setvar \"TILEMODE\" 0) (ln nil)) (ln '((410 . \"Model\"))) (n410 \"LX\") (n410 \"Layout1\") (sslength (ssget \"_X\" '((67 . 1)))))"
-                   "((0 \"Model\") (1 \"Layout1\") (1 \"LX\") (0 \"Model\") (1 \"Layout1\") (1 \"Layout1\") (0 \"Model\") 1 3 4)"
-                   "((0 \"Model\") (1 \"Layout1\") (1 \"LX\") (0 \"Model\") (1 \"Layout1\") (1 \"Layout1\") (0 \"Model\") 1 3 4)")
+                   "((0 \"Model\") (1 \"Layout1\") (1 \"LX\") (0 \"Model\") (1 \"Layout1\") (1 \"Layout1\") (0 \"Model\") 1 5 6)"
+                   "((0 \"Model\") (1 \"Layout1\") (1 \"LX\") (0 \"Model\") (1 \"Layout1\") (1 \"Layout1\") (0 \"Model\") 1 5 6)")
                   ;; copied with its contents, renamed and deleted
                   ("(do '(\"_N\" \"LX\")) (setvar \"CTAB\" \"LX\") (ln nil) (do '(\"_C\" \"LX\" \"LC\")) (do '(\"_R\" \"LX\" \"LZ\")) (setq r (list (n410 \"LC\") (n410 \"LX\") (n410 \"LZ\") (getvar \"CTAB\"))) (do '(\"_D\" \"\")) (setq r (list r (tabs) (getvar \"CTAB\") (n410 \"LZ\"))) (do '(\"_R\" \"LC\" \"lc\")) (list r (layoutlist) (progn (command \"_.UNDO\" 2) (layoutlist)))"
-                   "(((1 0 1 \"LZ\") ((0 \"Model\" \"*Model_Space\") (1 \"Layout1\" \"*Paper_Space1\") (2 \"Layout2\" \"*Paper_Space0\") (3 \"LC\" \"*Paper_Space\")) \"LC\" 0) (\"Layout1\" \"Layout2\" \"lc\") (\"Layout1\" \"Layout2\" \"LC\" \"LZ\"))"
-                   "(((1 0 1 \"LZ\") ((0 \"Model\" \"*Model_Space\") (1 \"Layout1\" \"*Paper_Space1\") (2 \"Layout2\" \"*Paper_Space0\") (3 \"LC\" \"*Paper_Space\")) \"LC\" 0) (\"Layout1\" \"Layout2\" \"LC\") (\"Layout1\" \"Layout2\" \"LZ\" \"LC\"))")
+                   "(((3 0 3 \"LZ\") ((0 \"Model\" \"*Model_Space\") (1 \"Layout1\" \"*Paper_Space1\") (2 \"Layout2\" \"*Paper_Space0\") (3 \"LC\" \"*Paper_Space\")) \"LC\" 0) (\"Layout1\" \"Layout2\" \"lc\") (\"Layout1\" \"Layout2\" \"LC\" \"LZ\"))"
+                   "(((3 0 3 \"LZ\") ((0 \"Model\" \"*Model_Space\") (1 \"Layout1\" \"*Paper_Space1\") (2 \"Layout2\" \"*Paper_Space0\") (3 \"LC\" \"*Paper_Space\")) \"LC\" 0) (\"Layout1\" \"Layout2\" \"LC\") (\"Layout1\" \"Layout2\" \"LZ\" \"LC\"))")
                   ;; what is refused
                   ("(do '(\"_N\" \"LX\")) (foreach l '((\"_N\" \"lx\") (\"_N\" \"A*B\") (\"_R\" \"LX\" \"Layout1\") (\"_C\" \"NOPE\" \"A\") (\"_R\" \"Model\" \"A\") (\"_D\" \"Model\") (\"_D\" \"L*\") (\"_S\" \"NOPE\")) (do l)) (list (layoutlist) (getvar \"CTAB\"))"
                    "((\"Layout1\" \"Layout2\" \"LX\") \"Model\")"
@@ -2880,4 +2880,45 @@ line by ENTMAKE, N410 how many entities a layout has, ERR a call that may be an 
     (destructuring-bind (source autocad bricscad) case
       (loop for (dialect expected) in `((:autocad-2022 ,autocad) (:bricscad-v27 ,bricscad))
             for got = (%activex-print dialect (concatenate 'string +property-objects+ +layout-helpers+ source))
+            do (is (string-equal expected got) "~A: ~A~% gives ~A" dialect source got)))))
+
+(defparameter +viewport-helpers+
+  "(if (setq s (ssget \"_X\")) (repeat (setq i (sslength s)) (entdel (ssname s (setq i (1- i)))))) (setvar \"MEASUREMENT\" 1) (setvar \"LIMMIN\" '(0.0 0.0)) (setvar \"LIMMAX\" '(420.0 297.0)) (defun rnd (v) (cond ((= 'real (type v)) (/ (fix (+ (* 1000.0 v) (if (< v 0) -0.5 0.5))) 1000.0)) ((listp v) (if (atom (cdr v)) (if (cdr v) (cons (rnd (car v)) (rnd (cdr v))) (list (rnd (car v)))) (cons (rnd (car v)) (rnd (cdr v))))) (t v))) (defun vps (/ s i r) (if (setq s (ssget \"_X\" (list '(0 . \"VIEWPORT\") (cons 410 (getvar \"CTAB\"))))) (repeat (setq i (sslength s)) (setq r (cons (ssname s (setq i (1- i))) r)))) (vl-sort r '(lambda (a b) (< (gr 69 a) (gr 69 b))))) (defun gr (c e) (cdr (assoc c (entget e)))) (defun sh (e) (rnd (mapcar '(lambda (c) (gr c e)) '(69 68 10 41 12 45)))) (defun ids () (mapcar 'car (vports))) (defun ml () (entmakex '((0 . \"LINE\") (410 . \"Model\") (10 0.0 0.0 0.0) (11 20.0 10.0 0.0)))) (defun in (e) (list (cdr (assoc 410 (entget e))) (rnd (gr 10 e)))) (defun err (f a / r) (setq r (vl-catch-all-apply f a)) (if (vl-catch-all-error-p r) 'error r)) "
+  "AutoLISP: an empty metric drawing; VPS the viewports of the layout, SH their groups 69 68 10 41 12 45, IDS those of
+(vports), ML a line in the model, IN the layout and the point of an entity, ERR a call that may be an error.")
+
+(test the-viewports-of-a-layout
+  ;; probes/sunset/probe-layout-viewports.lsp and -2: AutoCAD 2022, BricsCAD V25 and V27
+  (dolist (case '(
+                  ;; the two of a layout that is first current, and only then
+                  ("(ml) (setq a (vps)) (setvar \"TILEMODE\" 0) (setq r (list a (mapcar 'sh (vps)) (rnd (list (getvar \"LIMMIN\") (getvar \"LIMMAX\") (getvar \"EXTMIN\") (getvar \"EXTMAX\") (getvar \"VIEWCTR\") (getvar \"VIEWSIZE\"))))) (setvar \"TILEMODE\" 1) (setvar \"TILEMODE\" 0) (list r (length (vps)) (ids) (getvar \"CVPORT\"))"
+                   "((NIL ((1 1 (128.5 97.5 0.0) 222.18 (128.5 97.5 0.0) 222.18) (2 2 (128.5 97.5 0.0) 156.0 (10.0 5.0 0.0) 15.296)) ((-20.0 -7.5) (277.0 202.5) (25.7 19.5 0.0) (231.3 175.5 0.0) (128.5 97.5 0.0) 222.18)) 2 (1 2) 1)"
+                   "((NIL ((1 1 (128.5 97.5 0.0) 222.18 (128.5 97.5 0.0) 222.18) (2 2 (128.5 97.5 0.0) 156.0 (10.0 5.0 0.0) 15.479)) ((-20.0 -7.5) (277.0 202.5) (25.7 19.5 0.0) (231.3 175.5 0.0) (128.5 97.5 0.0) 222.18)) 2 (1 2) 1)")
+                  ;; the limits when the model is empty; those of the sheet are its own
+                  ("(setvar \"CTAB\" \"Layout2\") (setq r (sh (cadr (vps)))) (setvar \"LIMMAX\" '(100.0 50.0)) (list r (getvar \"LIMMAX\") (progn (setvar \"TILEMODE\" 1) (getvar \"LIMMAX\")))"
+                   "((2 2 (128.5 97.5 0.0) 156.0 (210.0 148.5 0.0) 321.226) (100.0 50.0) (420.0 297.0))"
+                   "((2 2 (128.5 97.5 0.0) 156.0 (210.0 148.5 0.0) 325.051) (100.0 50.0) (420.0 297.0))")
+                  ;; through a viewport to the model, and back to the sheet
+                  ("(setvar \"TILEMODE\" 0) (defun now () (list (getvar \"CVPORT\") (ids) (vla-get-mspace doc) (in (entmakex '((0 . \"POINT\") (10 1.0 2.0 0.0)))))) (list (now) (progn (command \"_.MSPACE\") (now)) (progn (setvar \"TILEMODE\" 1) (setvar \"TILEMODE\" 0) (getvar \"CVPORT\")) (progn (command \"_.PSPACE\") (now)) (progn (vla-put-mspace doc :vlax-true) (getvar \"CVPORT\")) (progn (setvar \"CVPORT\" 1) (getvar \"CVPORT\")) (err 'setvar '(\"CVPORT\" 7)) (progn (err 'setvar '(\"CVPORT\" 2)) (getvar \"CVPORT\")))"
+                   "((1 (1 2) :VLAX-FALSE (\"Layout1\" (1.0 2.0 0.0))) (2 (2 1) :VLAX-TRUE (\"Model\" (1.0 2.0 0.0))) 2 (1 (1 2) :VLAX-FALSE (\"Layout1\" (1.0 2.0 0.0))) 2 1 ERROR 1)"
+                   "((1 (1 2) :VLAX-FALSE (\"Layout1\" (1.0 2.0 0.0))) (2 (2 1) :VLAX-TRUE (\"Model\" (1.0 2.0 0.0))) 2 (1 (1 2) :VLAX-FALSE (\"Layout1\" (1.0 2.0 0.0))) 2 1 ERROR 2)")
+                  ;; MVIEW
+                  ("(ml) (setvar \"TILEMODE\" 0) (command \"_.MVIEW\" '(1.0 1.0) '(4.0 3.0)) (setq e (entlast) r (list (cdr (sh e)) (ids))) (command \"_.MVIEW\" \"_OFF\" e \"\") (setq r (cons (list (gr 68 e) (gr 69 e) (ids)) r)) (command \"_.MVIEW\" \"_ON\" e \"\") (command \"_.MVIEW\" \"_L\" \"_ON\" e \"\") (setq r (cons (list (gr 69 e) (logand 16384 (gr 90 e))) r)) (command \"_.MVIEW\" \"2\" \"_V\" '(0.0 0.0) '(6.0 4.0)) (command \"_.MVIEW\" \"_F\") (list r (mapcar 'sh (cddr (vps))))"
+                   "(((3 16384) (0 3 (1 2)) (2 (2.5 2.0 0.0) 2.0 (10.0 5.0 0.0) 15.296) (1 3 2)) ((3 5 (2.5 2.0 0.0) 2.0 (10.0 5.0 0.0) 15.296) (4 4 (1.5 2.0 0.0) 4.0 (10.0 5.0 0.0) 42.667) (5 3 (4.5 2.0 0.0) 4.0 (10.0 5.0 0.0) 42.667) (6 2 (128.5 97.5 0.0) 195.0 (10.0 5.0 0.0) 15.272)))"
+                   "(((3 16384) (0 -1 (1 2)) (3 (2.5 2.0 0.0) 2.0 (10.0 5.0 0.0) 13.6) (1 2 3)) ((3 3 (2.5 2.0 0.0) 2.0 (10.0 5.0 0.0) 13.6) (4 4 (1.5 2.0 0.0) 4.0 (10.0 5.0 0.0) 27.2) (5 5 (4.5 2.0 0.0) 4.0 (10.0 5.0 0.0) 27.2) (6 6 (128.5 97.5 0.0) 195.0 (10.0 5.0 0.0) 15.479)))")
+                  ;; by ActiveX: AddPViewport is off on AutoCAD; the scales
+                  ("(setvar \"TILEMODE\" 0) (setq p (vla-get-paperspace doc) o (vla-addpviewport p (vlax-3d-point 5.0 5.0 0.0) 3.0 2.0) e (vlax-vla-object->ename o)) (setq r (list (sh e) (vla-get-viewporton o))) (vla-display o :vlax-true) (setq r (list r (gr 68 e)) o (vlax-ename->vla-object (cadr (vps)))) (vla-put-customscale o 0.5) (setq r (list r (gr 45 (cadr (vps))) (vla-get-standardscale o))) (vla-put-standardscale o 4) (vla-put-height o 78.0) (list r (vla-get-customscale o) (vla-get-displaylocked o) (vla-get-gridon o) (vla-get-objectname (vla-get-activepviewport doc)) (err 'vla-addpviewport (list (vla-get-modelspace doc) (vlax-3d-point 5.0 5.0 0.0) 3.0 2.0)))"
+                   "(((((3 0 (5.0 5.0 0.0) 2.0 (128.5 97.5 0.0) 222.18) :VLAX-FALSE) 2) 312.0 3) 0.125 :VLAX-FALSE :VLAX-TRUE \"AcDbViewport\" ERROR)"
+                   "(((((3 3 (5.0 5.0 0.0) 2.0 (0.0 0.0 0.0) 2.0) :VLAX-TRUE) 3) 312.0 3) 0.125 :VLAX-FALSE :VLAX-FALSE \"AcDbViewport\" ERROR)")
+                  ;; no selection takes the sheet, and MOVE leaves what is shown
+                  ("(ml) (setvar \"TILEMODE\" 0) (vla-put-customscale (vlax-ename->vla-object (cadr (vps))) 1.0) (command \"_.MOVE\" \"_ALL\" \"\" '(0.0 0.0) '(1.0 0.0)) (setq r (mapcar 'sh (vps))) (command \"_.ERASE\" \"_ALL\" \"\") (list r (length (vps)) (ids) (progn (command \"_.MSPACE\") (getvar \"CVPORT\")) (sslength (ssget \"_X\")))"
+                   "(((1 1 (128.5 97.5 0.0) 222.18 (128.5 97.5 0.0) 222.18) (2 2 (129.5 97.5 0.0) 156.0 (10.0 5.0 0.0) 156.0)) 1 (1) 1 2)"
+                   "(((1 1 (128.5 97.5 0.0) 222.18 (128.5 97.5 0.0) 222.18) (2 2 (129.5 97.5 0.0) 156.0 (10.0 5.0 0.0) 156.0)) 1 (1) 1 2)")
+                  ;; CHSPACE: a new entity on BricsCAD, which stays in the model
+                  ("(setvar \"TILEMODE\" 0) (vla-put-standardscale (vlax-ename->vla-object (cadr (vps))) 4) (setq c (entmakex '((0 . \"CIRCLE\") (10 128.5 97.5 0.0) (40 . 5.0)))) (command \"_.CHSPACE\" c \"\") (setq d (if (entget c) c (entlast)) r (list (eq c d) (in d) (gr 40 d) (getvar \"CVPORT\"))) (command \"_.CHSPACE\" d \"\") (setq d (if (entget d) d (entlast))) (list r (in d) (gr 40 d) (getvar \"CVPORT\"))"
+                   "((T (\"Model\" (210.0 148.5 0.0)) 20.0 2) (\"Layout1\" (128.5 97.5 0.0)) 5.0 1)"
+                   "((NIL (\"Model\" (210.0 148.5 0.0)) 20.0 2) (\"Layout1\" (128.5 97.5 0.0)) 5.0 2)")))
+    (destructuring-bind (source autocad bricscad) case
+      (loop for (dialect expected) in `((:autocad-2022 ,autocad) (:bricscad-v27 ,bricscad))
+            for got = (%activex-print dialect (concatenate 'string +property-objects+ +viewport-helpers+ source))
             do (is (string-equal expected got) "~A: ~A~% gives ~A" dialect source got)))))

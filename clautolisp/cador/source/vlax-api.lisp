@@ -762,6 +762,8 @@ cador approximates from the stored groups (deferred-spec-research)."
                  ((:text :attrib :attdef) (text-box e (entity-handle-kind e)))
                  (:circle (circle-box e))
                  (:mline (dolist (p (%mline-box-points e)) (push p points)))
+                 ;; its place on the sheet, not what it shows
+                 (:viewport (dolist (p (funcall '%viewport-corners e)) (push (append p (list 0.0d0)) points)))
                  (:arc (dolist (p (%arc-box-points e)) (push p points)))
                  (:ellipse (dolist (p (%ellipse-box-points e)) (push p points)))
                  (:lwpolyline

@@ -29,9 +29,6 @@ ignored." notice, as for any command cador does not execute.
 |----------------------+---------------------------------------------------------|
 | REGION               | an ACIS writer (AutoCAD encrypted SAT, BricsCAD plain    |
 |                      | SAT 7.0 "Open Design Alliance ACIS Builder")             |
-| CHSPACE              | the viewport's view (centre / height) in cador's        |
-|                      | viewports; AutoCAD MOVES the entity to paper space,      |
-|                      | BricsCAD makes a NEW one                                 |
 | ARRAYEDIT            | associative arrays: BricsCAD's ARRAYRECT makes an INSERT |
 | ARRAYCLOSE           | of an anonymous block (*U9) plus association objects;    |
 |                      | AutoCAD's core console left the source alone             |
@@ -40,6 +37,9 @@ The full measurements are in issues/closed/autolisp-spec-alref-commands.issue,
 "Final round, measured (2026-10-06, MR !423)".
 
 HELIX was in this table; it is built since 2.6.102 (entity-family-3d-solids).
+
+CHSPACE was too; it is built since 2.6.111, with the viewports of the layouts
+(=probes/sunset/probe-layout-viewports.lsp= and =-2=, 2026-12-24).
 
 GROUP, -GROUP and UNGROUP were too; they are built since 2.6.103, and measured on AutoCAD 2022, BricsCAD V25, V26 and
 V27 (=probes/sunset/probe-group-commands*.lsp=, 2026-12-24). Left: on AutoCAD =dictremove= of an unnamed group gives its

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.110 / alfe 2.6.110 /
-read-autolisp 2.6.110). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.111 / alfe 2.6.111 /
+read-autolisp 2.6.111). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -853,6 +853,17 @@ Layout.Delete, Name, TabOrder and ActiveLayout. A new drawing has Layout1 and La
 and setting it goes there: the block of that layout is then *Paper_Space, as on the
 products. What the commands draw while a paper layout is current is in that layout;
 ENTMAKE puts an entity where its groups 67 and 410 say, and SSGET selects by them.
+
+*2.6.111*: A paper layout has its viewports. The first time it is current it gets two, as
+on the products: that of the sheet and one that shows the model on 80 % of what can be
+printed. (vports) and CVPORT give them, and those that MVIEW and AddPViewport make. MSPACE
+and PSPACE, CVPORT, Document.MSpace and ActivePViewport say whether what is drawn goes to
+the model or to the sheet, and CHSPACE brings entities from one to the other at the scale
+of the viewport. A viewport has its ActiveX properties, among them CustomScale,
+StandardScale, ViewportOn and DisplayLocked. A paper layout has LIMMIN, LIMMAX, VIEWCTR
+and VIEWSIZE of its own. The object selection of the commands knows ALL: what is in the
+current space, without the viewport of the sheet. Measured on AutoCAD 2022, BricsCAD V25
+and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

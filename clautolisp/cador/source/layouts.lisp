@@ -148,12 +148,13 @@
       (let ((model-p (string-equal "Model" (layout-name layout))))
         (unless model-p (%put-layout-first host layout))
         (cador-set-sysvar host "TILEMODE" (if model-p 1 0))
-        (cador-set-sysvar host "CTAB" (layout-name layout)))
+        (cador-set-sysvar host "CTAB" (layout-name layout))
+        (unless model-p (funcall '%show-layout host)))
       layout)))
 
 (defun %current-space-block (host)
   "The block of what the commands draw now: NIL for the model space."
-  (if (eql 1 (cador-tilemode host)) nil "*Paper_Space"))
+  (if (funcall '%in-model-space-p host) nil "*Paper_Space"))
 
 (defun %new-entity-block (host data operator)
   "The space of the entity of the groups DATA that OPERATOR makes without an owner; NIL for the model's."
@@ -180,9 +181,9 @@
              data))
 
 (defun %in-active-space-p (host entity)
-  "Whether ENTITY is in the layout that is current."
+  "Whether ENTITY is in the layout that is current, or in the model when a viewport shows it."
   (let ((block (entity-handle-block entity)))
-    (if (eql 1 (cador-tilemode host))
+    (if (funcall '%in-model-space-p host)
         (not (%ss-paper-space-entity-p entity))
         (or (equalp block "*Paper_Space")
             (and (null block) (%ss-paper-space-entity-p entity) t)))))

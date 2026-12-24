@@ -546,6 +546,13 @@ VERTEX."
             ((of "MLINE") (%moved-mline data motion))
             ((of "DIMENSION" "ARC_DIMENSION" "LARGE_RADIAL_DIMENSION") (%moved-dimension host data motion))
             ((of "SEQEND") data)
+            ;; its place and its size on the sheet, not what it shows
+            ((of "VIEWPORT")
+             (%map-groups (lambda (code value)
+                            (case code
+                              (10 (%move-point motion (%3d value)))
+                              ((40 41) (* (motion-scale motion) (%num value)))))
+                          data))
             (t (%map-groups (lambda (code value)
                               (and (<= 10 code 13) (consp value)
                                    (if (cddr value)
