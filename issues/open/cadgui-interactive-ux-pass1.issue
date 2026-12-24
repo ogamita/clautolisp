@@ -365,3 +365,26 @@ warm-cache ASDF PLAN::STAMP). The live-screenshot harness gained gate (c) for ho
 (=run-cadgui-live-screenshot.sh=: move over the drawn line, assert =hover: entity= +
 a hover shot); it is one command away from verifying once a rebuild path works.
 This issue stays OPEN on that single verification; everything else is done.
+
+* Progress -- CORRECTION after rebuilding the shell (clautolisp 2.5.252, 2026-12-24, later same day)
+
+Two things in the note just above need correcting, found by actually rebuilding
+the cadgui frozen lib from current source (which DOES build -- the earlier
+"blocked" claim was wrong; see [[deferred-cadgui-shell-rebuild-revalidation]]):
+
+1. The "grip self-test is GREEN" evidence held only against the PREBUILT (Dec-14)
+   binary. Against CURRENT Lisp the offscreen =grip= self-test FAILS ("no grips
+   after pick-first") and =lineopts= FAILS ("LINE Undo -> primsA=0"). So B3
+   (pick-first -> grips) and B2 (LINE options) have REGRESSED since the golden
+   baseline and must be revalidated/bisected before this issue can claim them
+   done. selall/boxsel still pass. These are Lisp drift, not the hover work (which
+   is inert offscreen).
+
+2. The entity hover (B3c): a fresh binary (current Lisp + the hover) now builds,
+   runs, renders, and pick-first fires -- but the hover GESTURE still is not
+   captured, because toolbar/keyboard synthetic input is unreliable under a
+   window-manager-less Xvfb (only position-based canvas clicks land). Verifying it
+   needs a WM in the Xvfb session (or an internal draw-then-stay-live scenario).
+
+Net: this issue stays OPEN, and the "everything else done + verified" summary is
+downgraded -- B2/B3 need re-checking against current Lisp first.

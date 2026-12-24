@@ -28,14 +28,18 @@ keyboard-routing (A2, already implemented). A second gate (c) moves the cursor O
 the drawn line and asserts the idle **entity hover highlight** fired (`hover: entity`
 in the shell log + a hover screenshot) -- the automated counterpart of B3c's hover.
 
-**Caveat (2026-12-24):** the harness can presently run only against the *prebuilt*
-`cadgui-shell`; the frozen library cannot be rebuilt from current source on this
-machine (see `issues/open/deferred-cadgui-shell-frozen-lib-rebuild-blocked.issue`:
-`cffi-20260101` cold-compile + warm-cache ASDF `PLAN::STAMP`). So gate (c) and any
-other current-source shell change are validated on a host with a working rebuild
-path, not here, until that blocker is fixed. The remaining rows -- the ghost
-rubber-band *following the cursor* mid-read (G.3), grip glyph crispness (N), live
-vertex-drag (O) -- still want their own scripted-click + screenshot assertions.
+**Caveat (2026-12-24):** the frozen library DOES rebuild from current source (the
+cold `build-cadgui-lib.sh` writes a current `.a`; an earlier "cannot rebuild"
+claim was wrong -- see `issues/open/deferred-cadgui-shell-rebuild-revalidation.issue`).
+The real limitation is the harness driver: under a *bare* Xvfb with **no window
+manager**, only position-based canvas clicks land reliably -- toolbar button
+clicks and keyboard input do not (no window gets focus, toolbar activation is
+racy). So the draw step (toolbar "Line") and gate (c)'s typed/hover steps are not
+reproducible here as written. Run a lightweight WM (openbox/twm) in the Xvfb
+session, or add an internal draw-then-stay-live scenario, before relying on this
+harness for a current build. The remaining rows -- the ghost rubber-band
+*following the cursor* mid-read (G.3), grip glyph crispness (N), live vertex-drag
+(O) -- still want their own scripted-click + screenshot assertions.
 
 ## Build and launch (per platform)
 

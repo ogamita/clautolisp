@@ -1,0 +1,78 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: deferred-cadgui-shell-rebuild-revalidation — the cadgui Qt shell was 10 days stale; rebuilding it surfaces 2 self-test regressions, and live-gesture verification needs a window manager under Xvfb
+#+STATUS: TODO
+#+PRIORITY: P2
+#+TYPE: bug
+#+DEPENDS: cadgui-2-qt6-gui-host
+#+TARGET: release 3.0
+#+BRANCH: qt6-gui
+#+DATE: 2026-12-24
+
+* What this is (CORRECTS an earlier wrong diagnosis)
+
+An earlier version of this ticket claimed the cadgui frozen library could not be
+rebuilt at all (cffi-20260101 cold-compile + warm-cache ASDF PLAN::STAMP). THAT
+WAS WRONG. The cold build (=build-cadgui-lib.sh=) completes and writes a current
+=clautolisp--cadgui--all-systems.a=. The apparent failures were:
+
+- a TRANSIENT cffi/strings error on one run (cffi compiles cleanly on its own and
+  as the full cold closure -- verified rc=0), most likely cache contention from
+  several ECL builds run concurrently against the one shared fasl cache;
+- the warm-cache =ASDF/PLAN::STAMP= error, which is the KNOWN make-build overflow
+  the cold path exists to avoid -- expected, not a blocker;
+- and plain misreading: the build is launched =&=-detached, so the "completed"
+  task notifications were the wrapper's =echo= returning while the real ECL build
+  kept running; a mid-compile log snapshot was mistaken for a failure.
+
+Lesson: build the frozen lib with EXACTLY ONE ECL process touching the cache, and
+wait for the ecl PID itself to exit (not a wrapper) before judging the result.
+
+* What rebuilding ACTUALLY surfaced
+
+The shipped/prebuilt =cadgui-shell= on disk was the 2026-12-14 pair; it had not
+been rebuilt in ~10 days while cador/cadgui Lisp moved on (2.5.x). Rebuilding the
+frozen lib from current source and running the OFFSCREEN self-tests
+(=run-cadgui-selftests.py=, internal synthetic input, deterministic) shows TWO
+golden PASS tests now FAIL against current Lisp:
+
+- =grip=:   "no grips after pick-first" -- pick-first selection no longer yields
+  grips (B3 of cadgui-interactive-ux-pass1). A regression OR an intended change
+  the golden was never updated for.
+- =lineopts=: "primsA=0 (want 1, LINE Undo removed the last segment)" -- LINE
+  Undo now removes one segment too many (B2 line options).
+
+=selall= and =boxsel= still PASS. These two are NOT caused by the 2.5.252 hover
+work: that code is inert in the offscreen tests (it acts only on a live
+mouse-move event, which the internal driver does not generate, so =hoverHandle=
+stays empty and the paint block is skipped). They are Lisp drift since the golden
+baseline, invisible until now because nothing rebuilt+retested the shell.
+
+Action: bisect each regression across the cador/cadgui commits since 2026-12-14,
+fix (or, if the new behaviour is correct, refresh =cadgui-selftests.golden= with a
+note), then re-run the full 15-test golden. A CI lane that rebuilds the shell per
+pipeline (deferred-cadgui-selftest-ci) would have caught both at the commit.
+
+* Live-gesture verification needs a window manager under Xvfb
+
+The live-screenshot harness (=run-cadgui-live-screenshot.sh=) drives the real
+window with xdotool. Under a bare Xvfb (NO window manager) this is unreliable:
+canvas clicks land (they are position-based) but TOOLBAR button clicks and
+KEYBOARD input do not -- without a WM no window gets activation/keyboard focus,
+and toolbar activation is racy. So the harness could draw via the toolbar against
+the older prebuilt binary once, but not reproducibly against the freshly built
+(slower-starting) one. Consequence: the entity hover-highlight (B3c, 2.5.252) is
+built and the binary RUNS and renders and pick-first fires, but the hover GESTURE
+(move over an entity -> it highlights) is not yet captured.
+
+Fix options for the harness: run a lightweight WM in the Xvfb session (openbox /
+twm) so focus + toolbar clicks are reliable; OR send clicks to a specific window
+with =xdotool --window=; OR add an internal "draw this, then stay live" scenario
+the harness can trigger without X input, then only the hover mouse-move goes
+through xdotool. Once one is in place, =run-cadgui-live-screenshot.sh= gate (c)
+verifies hover.
+
+* State of the binary on this machine
+
+A fresh, WORKING =cadgui-shell= (current Lisp + the 2.5.252 hover) is now built on
+this machine (frozen lib dated 2026-12-24). The earlier note that the binary was
+left unrunnable no longer applies.
