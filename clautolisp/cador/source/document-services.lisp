@@ -359,6 +359,7 @@ nothing uses."
     do (dolist (name (and (member :block-record kinds) (%block-names host)))
          (unless (or (gethash (cons :block (string-upcase name)) used)
                      (char= #\* (char name 0))
+                     (find #\| name) (%external-reference-p host name)
                      (not (funcall wanted-p :block-record name)))
            (%block-delete host (%block-object host name))
            (setf dropped t)))
@@ -366,6 +367,7 @@ nothing uses."
                                     (:dimstyle "DIMSTYLE:"))
              do (dolist (name (and (member kind kinds) (%table-names-sorted host kind)))
                   (unless (or (gethash (cons kind (string-upcase name)) used)
+                              (find #\| name) ; of an external reference
                               (not (funcall wanted-p kind name)))
                     (remhash name (cador-table host kind))
                     (let* ((ids (cador-live-collection-ids host))

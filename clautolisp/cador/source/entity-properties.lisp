@@ -511,6 +511,17 @@ turn."
 (defun %no-constant-width (name)
   (%automation-error "Automation Error. ~A: the segments have several widths" name))
 
+(define-entity-property "Path" (:insert)
+  :get (let ((block (%group data 2)))
+         (if (%external-reference-p host block)
+             (%al-string (or (%block-header-group host block 1) ""))
+             (%automation-error "Automation Error. ~A is no external reference" block)))
+  :put (let ((block (%group data 2)))
+         (unless (%external-reference-p host block)
+           (%automation-error "Automation Error. ~A is no external reference" block))
+         (%put-block-header-group host block 1 (%string-value value name))
+         nil))
+
 (define-entity-property "ConstantWidth" (:lwpolyline)
   :get (multiple-value-bind (head vertices) (%split-lwpolyline data)
          (or (and (notany (lambda (vertex) (or (%group vertex 40) (%group vertex 41))) vertices)

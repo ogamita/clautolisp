@@ -1,0 +1,31 @@
+product "AutoCAD" "24.1s (LMS Tech)"
+-WBLOCK => 0 T
+-PURGE => 0 nil
+-PURGE => 0 nil
+before => (("LAYER" ("0" 0)) ("LTYPE" ("Continuous" 0)) ("STYLE" ("Standard" 0)) ("DIMSTYLE" ("ISO-25" 0)) ("BLOCK") ("APPID" ("ACAD" 0) ("ACAD_DSTYLE_DIMJAG" 0) ("ACAD_DSTYLE_DIMTALN" 0) ("ACAD_MLEADERVER" 0) ("ACAD_NAV_VCDISPLAY" 0) ("ACAD_PSEXT" 0) ("APX" 0) ("AcadAnnoPO" 0) ("AcadAnnotative" 0)))
+Attach => 0 (("LAYER" ("0" 0) ("Defpoints" 0) ("XRA|LX" 48)) ("LTYPE" ("Continuous" 0) ("XRA|LTX" 48)) ("STYLE" ("Standard" 0) ("XRA|STX" 48) ("XRA|Standard" 48)) ("DIMSTYLE" ("ISO-25" 0) ("XRA|Annotatif" 48) ("XRA|ISO-25" 48)) ("BLOCK" ("*D|REF5" 49) ("XRA" 36) ("XRA|BI" 48)) ("APPID" ("ACAD" 0) ("ACAD_DSTYLE_DIMJAG" 0) ("ACAD_DSTYLE_DIMTALN" 0) ("ACAD_MLEADERVER" 0) ("ACAD_NAV_VCDISPLAY" 0) ("ACAD_PSEXT" 0) ("APX" 0) ("AcXRefLayerPropertyOverride" 0) ("AcadAnnoPO" 0) ("AcadAnnotative" 0)))
+contents => (("LINE" "XRA|LX" "XRA|LTX" nil nil nil) ("LINE" "0" "Continuous" nil nil nil) ("TEXT" "Defpoints" nil "XRA|STX" nil nil) ("TEXT" "0" nil "XRA|Standard" nil nil) ("INSERT" "XRA|LX" nil nil "XRA|BI" nil) ("DIMENSION" "0" nil nil "*D|REF5" "XRA|ISO-25"))
+Reload => 0 5
+Unload => 0 ((("LAYER" ("0" 0) ("Defpoints" 0) ("XRA|LX" 16)) ("LTYPE" ("Continuous" 0)) ("STYLE" ("Standard" 0)) ("DIMSTYLE" ("ISO-25" 0)) ("BLOCK" ("XRA" 4)) ("APPID" ("ACAD" 0) ("ACAD_DSTYLE_DIMJAG" 0) ("ACAD_DSTYLE_DIMTALN" 0) ("ACAD_MLEADERVER" 0) ("ACAD_NAV_VCDISPLAY" 0) ("ACAD_PSEXT" 0) ("APX" 0) ("AcXRefLayerPropertyOverride" 0) ("AcadAnnoPO" 0) ("AcadAnnotative" 0))) (("ENDBLK" "0" nil nil nil nil)))
+Reload all => 0 (("LINE" "XRA|LX" "XRA|LTX" nil nil nil) ("LINE" "0" "Continuous" nil nil nil) ("TEXT" "Defpoints" nil "XRA|STX" nil nil) ("TEXT" "0" nil "XRA|Standard" nil nil) ("INSERT" "XRA|LX" nil nil "XRA|BI" nil) ("DIMENSION" "0" nil nil "*D|REF5" "XRA|ISO-25"))
+LAYER Set => 1 n2 "0"
+-WBLOCK all => 1 n3 nil
+Detach => 0 (("LAYER" ("0" 0) ("Defpoints" 0)) ("LTYPE" ("Continuous" 0)) ("STYLE" ("Standard" 0)) ("DIMSTYLE" ("ISO-25" 0)) ("BLOCK") ("APPID" ("ACAD" 0) ("ACAD_DSTYLE_DIMJAG" 0) ("ACAD_DSTYLE_DIMTALN" 0) ("ACAD_MLEADERVER" 0) ("ACAD_NAV_VCDISPLAY" 0) ("ACAD_PSEXT" 0) ("APX" 0) ("AcXRefLayerPropertyOverride" 0) ("AcadAnnoPO" 0) ("AcadAnnotative" 0)))
+Attach nested => 1 n5 ((("LAYER" ("0" 0) ("Defpoints" 0)) ("LTYPE" ("Continuous" 0)) ("STYLE" ("Standard" 0)) ("DIMSTYLE" ("ISO-25" 0)) ("BLOCK") ("APPID" ("ACAD" 0) ("ACAD_DSTYLE_DIMJAG" 0) ("ACAD_DSTYLE_DIMTALN" 0) ("ACAD_MLEADERVER" 0) ("ACAD_NAV_VCDISPLAY" 0) ("ACAD_PSEXT" 0) ("APX" 0) ("AcXRefLayerPropertyOverride" 0) ("AcadAnnoPO" 0) ("AcadAnnotative" 0))) nil nil)
+Detach nested => 0 nil
+Detach XRC => 0 (nil nil)
+Attach => 0 nil
+Bind => 0 ((("LAYER" ("0" 0) ("Defpoints" 0) ("XRA$0$LX" 0)) ("LTYPE" ("Continuous" 0) ("XRA$0$LTX" 0)) ("STYLE" ("Standard" 0) ("XRA$0$STX" 0) ("XRA$0$Standard" 0)) ("DIMSTYLE" ("ISO-25" 0) ("XRA$0$Annotatif" 0) ("XRA$0$ISO-25" 0)) ("BLOCK" ("*D8" 1) ("XRA" 0) ("XRA$0$BI" 0)) ("APPID" ("ACAD" 0) ("ACAD_DSTYLE_DIMJAG" 0) ("ACAD_DSTYLE_DIMTALN" 0) ("ACAD_MLEADERVER" 0) ("ACAD_NAV_VCDISPLAY" 0) ("ACAD_PSEXT" 0) ("APX" 0) ("AcXRefLayerPropertyOverride" 0) ("AcadAnnoPO" 0) ("AcadAnnotative" 0))) (("LINE" "XRA$0$LX" "XRA$0$LTX" nil nil nil) ("LINE" "0" "Continuous" nil nil nil) ("TEXT" "Defpoints" nil "XRA$0$STX" nil nil) ("TEXT" "0" nil "XRA$0$Standard" nil nil) ("INSERT" "XRA$0$LX" nil nil "XRA$0$BI" nil) ("DIMENSION" "0" nil nil "*D8" "XRA$0$ISO-25")) (("XRA" (0.0 0.0 0.0) 1.0 1.0 1.0 0.0 "0")))
+ERASE => 0 nil
+-PURGE => 0 nil
+-PURGE => 0 nil
+Attach => 0 nil
+Bind, BINDTYPE 1 => 0 ((("LAYER" ("0" 0) ("Defpoints" 0) ("LX" 0)) ("LTYPE" ("Continuous" 0) ("LTX" 0)) ("STYLE" ("STX" 0) ("Standard" 0)) ("DIMSTYLE" ("Annotatif" 0) ("ISO-25" 0)) ("BLOCK" ("*D11" 1) ("BI" 0) ("XRA" 0)) ("APPID" ("ACAD" 0) ("ACAD_DSTYLE_DIMJAG" 0) ("ACAD_DSTYLE_DIMTALN" 0) ("ACAD_MLEADERVER" 0) ("ACAD_NAV_VCDISPLAY" 0) ("ACAD_PSEXT" 0) ("APX" 0) ("AcXRefLayerPropertyOverride" 0) ("AcadAnnoPO" 0) ("AcadAnnotative" 0))) (("LINE" "LX" "LTX" nil nil nil) ("LINE" "0" "Continuous" nil nil nil) ("TEXT" "Defpoints" nil "STX" nil nil) ("TEXT" "0" nil "Standard" nil nil) ("INSERT" "LX" nil nil "BI" nil) ("DIMENSION" "0" nil nil "*D11" "ISO-25")) (("XRA" (0.0 0.0 0.0) 1.0 1.0 1.0 0.0 "0")))
+LAYERP => 0 ("0" (("0" 7 0) ("Defpoints" -7 0) ("LX" 3 0) ("LY" 7 0)))
+LAYERP again => 0 ("0" (("0" 7 0) ("Defpoints" -7 0) ("LX" 3 0) ("LY" 7 0)))
+VPOINT => ((1.0 1.0 1.0) 0.0 (5.0 4.267 0.0))
+PLAN => 0 ((0.0 0.0 1.0) 0.0 (5.0 4.267 0.0))
+PLAN Current => 0 ((0.0 0.0 1.0) 5.76 (6.463 1.195 0.0))
+PLAN World => 0 ((0.0 0.0 1.0) 0.0 (5.0 4.267 0.0))
+END
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 0))

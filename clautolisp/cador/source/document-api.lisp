@@ -115,8 +115,11 @@ DWGNAME then reports. Clears DBMOD (WRITE-DRAWING). Returns PATH."
       (funcall '%call-with-save-events
                host drawing path
                (lambda ()
-                 (clautolisp.drawing:write-drawing drawing path
-                                                   :format format :version version)))))
+                 (funcall '%call-without-loaded-contents
+                          host drawing
+                          (lambda ()
+                            (clautolisp.drawing:write-drawing drawing path
+                                                              :format format :version version)))))))
   (setf (clautolisp.drawing:drawing-name drawing) (file-namestring path))
   path)
 
@@ -166,6 +169,7 @@ read. Returns the document KEY (the file's name)."
   (let ((drawing (clautolisp.drawing:read-drawing path))
         (key (file-namestring path)))
     (cador-prepare-document-drawing host drawing)
+    (funcall '%load-references-of host drawing)
     (setf (cador-documents host) (list (cons key drawing))
           (cador-active-drawing host) drawing
           (cador-active-document-key host) key)
@@ -182,6 +186,7 @@ read-only. An unreadable file signals BACKEND-ERROR."
                        host 'open-document-from-file condition))))
          (key (%cador-fresh-document-key host (file-namestring path))))
     (cador-prepare-document-drawing host drawing)
+    (funcall '%load-references-of host drawing)
     (setf (cador-documents host)
           (append (cador-documents host) (list (cons key drawing))))
     (when read-only

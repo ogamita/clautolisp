@@ -96,6 +96,21 @@ the current layer is asked about, otherwise it is refused."
     (dolist (entity entities) (%put-on-layer host entity (%layer-current host)))
     tokens))
 
+(defun %cmd-laymch (host tokens)
+  "LAYMCH: a selection, and a pick or Name and a name: the entities go to that layer. (AutoCAD 2022; BricsCAD V27 hangs)"
+  (multiple-value-bind (entities tokens) (%command-selection host tokens)
+    (when entities
+      (loop
+        (when (or (null tokens) (%note-input-end (first tokens))) (return))
+        (when (equal (first tokens) "") (pop tokens) (return))
+        (multiple-value-bind (name rest) (%take-layer-choice host tokens)
+          (when (eq rest :none) (return))
+          (setf tokens rest)
+          (when name
+            (dolist (entity entities) (%put-on-layer host entity name))
+            (return)))))
+    tokens))
+
 (defun %cmd-layon (host tokens)
   (dolist (name (%table-names-sorted host :layer) tokens) (%set-layer-off host name nil)))
 
@@ -227,9 +242,86 @@ and REST :NONE when it is neither."
 (define-cador-command "LAYULK" '%cmd-layulk)
 (define-cador-command "LAYMCUR" '%cmd-laymcur)
 (define-cador-command "LAYCUR" '%cmd-laycur)
+(define-cador-command "LAYMCH" '%cmd-laymch)
 (define-cador-command "LAYON" '%cmd-layon)
 (define-cador-command "LAYTHW" '%cmd-laythw)
 (define-cador-command "LAYISO" '%cmd-layiso)
 (define-cador-command "LAYUNISO" '%cmd-layuniso)
 (define-cador-command "-LAYMRG" '%cmd-laymrg)
 (define-cador-command "-LAYDEL" '%cmd-laydel)
+
+;;; --- LAYERP --------------------------------------------------------------------------------------------
+;;;
+;;; The layers as they were before each command that changed one, and each SETVAR of CLAYER. Layers that a
+;;; command made stay (probes/sunset/probe-xref-command-3.lsp and -4.lsp).
+
+(defparameter *layer-state-groups* '(62 420 430 6 370 290 390 1001 1071))
+
+(defun %layer-state (host)
+  "(CURRENT ((NAME . HANDLE) FLAGS . GROUPS) ...) of the layers of the drawing."
+  (let ((layers '()))
+    (clautolisp.drawing:map-table-records
+     (lambda (record)
+       (let ((data (symbol-table-record-data record)))
+         (push (list* (cons (symbol-table-record-name record) (symbol-table-record-id record))
+                      (logand 5 (or (cdr (assoc 70 data)) 0))
+                      (loop for pair in data
+                            when (member (car pair) *layer-state-groups*) collect (cons (car pair) (cdr pair))))
+               layers)))
+     (cador-active-drawing host) :layer)
+    (cons (%layer-current host) layers)))
+
+(defun %layer-in-state (layer state)
+  "The row of STATE for LAYER, (NAME . HANDLE): by the name on AutoCAD, on BricsCAD by the handle, so that a layer
+is found that has a new name since."
+  (let ((key (if (and (cdr layer) (%command-bricscad-p)) #'cdr #'car)))
+    (find (funcall key layer) (rest state) :key (lambda (row) (funcall key (first row))) :test #'equalp)))
+
+(defun %note-layer-state (host command before)
+  "COMMAND has run; the layers were BEFORE then. Keep that for LAYERP when it changed one."
+  (unless (member command '("LAYERP" "UNDO" "U" "REDO" "OPEN" "NEW") :test #'string-equal)
+    (let ((after (%layer-state host)))
+      ;; a layer that -LAYER made has what New gives it
+      (when (member command '("LAYER" "-LAYER") :test #'string-equal)
+        (setf before (append before
+                             (loop for (layer) in (rest after)
+                                   unless (find (cdr layer) (rest before) :key #'cdar :test #'equalp)
+                                     collect (list layer 0 (cons 62 7) (cons 6 "Continuous"))))))
+      (unless (and (string-equal (first before) (first after))
+                   (every (lambda (row)
+                            (let ((now (%layer-in-state (first row) after)))
+                              (or (null now) (equalp (rest now) (rest row)))))
+                          (rest before)))
+        (let ((states (cons before (cador-layer-states host))))
+          (setf (cador-layer-states host) (subseq states 0 (min 50 (length states)))))))))
+
+(defun %call-noting-layers (host function)
+  "What FUNCTION, which changes a layer and is no command, returns; LAYERP takes that change back too."
+  (if (plusp *cador-command-nesting*)
+      (funcall function)
+      (let ((before (%layer-state host)))
+        (multiple-value-prog1 (funcall function) (%note-layer-state host "" before)))))
+
+(defun %cmd-layerp (host tokens)
+  "LAYERP: the layers are as they were before the last command that changed one."
+  (let ((state (pop (cador-layer-states host))))
+    (when state
+      (clautolisp.drawing:map-table-records
+       (lambda (record)
+         (let ((row (%layer-in-state (cons (symbol-table-record-name record) (symbol-table-record-id record)) state)))
+           (when row
+             (destructuring-bind (flags . groups) (rest row)
+               (setf (symbol-table-record-data record)
+                     (append (loop for pair in (symbol-table-record-data record)
+                                   unless (member (car pair) *layer-state-groups*)
+                                     collect (if (and (eql 70 (car pair)) (integerp (cdr pair)))
+                                                 (cons 70 (logior flags (logandc2 (cdr pair) 5)))
+                                                 pair))
+                             (mapcar (lambda (pair) (cons (car pair) (cdr pair))) groups)))))))
+       (cador-active-drawing host) :layer)
+      (clautolisp.drawing:note-drawing-modified (cador-active-drawing host))
+      (when (cador-find-table-record host :layer (first state))
+        (cador-set-sysvar host "CLAYER" (first state)))))
+  tokens)
+
+(define-cador-command "LAYERP" '%cmd-layerp)

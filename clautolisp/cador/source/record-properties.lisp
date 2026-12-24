@@ -34,7 +34,7 @@ NAME and, in PUT, VALUE are bound."
   nil)
 
 (defparameter *read-only-table-properties*
-  '(("AutoCAD.Block" "IsLayout" "IsXRef" "IsDynamicBlock")
+  '(("AutoCAD.Block" "IsLayout" "IsDynamicBlock")
     ("AutoCAD.Layout" "ModelType"))
   "ProgID -> the properties its objects keep themselves that cannot be set.")
 
@@ -177,10 +177,13 @@ NAME and, in PUT, VALUE are bound."
            (%put-block-header-group host record 1 (%string-value value name))
            (%automation-error "Automation Error. The block is no external reference")))
 
+(define-table-property "IsXRef" "AutoCAD.Block"
+  :get (%external-reference-p host record))
+
 (define-table-property "XRefDatabase" "AutoCAD.Block"
-  :get (if (%bricscad-p)
-           nil
-           (%automation-error "Automation Error. The block has no database of its own")))
+  :get (cond ((%loaded-reference-p host record) (%reference-database host record))
+             ((%bricscad-p) nil)
+             (t (%automation-error "Automation Error. The block has no database of its own"))))
 
 (define-table-property "Layout" "AutoCAD.Block"
   :get (cond ((%layout-block-name-p record) (com-object->vla (%layout-object host (%layout-name host record))))

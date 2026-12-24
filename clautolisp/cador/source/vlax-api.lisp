@@ -122,7 +122,6 @@ itself a live collection of the entities the block owns."
        (setf (gethash "Name" props)       (%al-string name)
              (gethash "ObjectName" props) (%al-string "AcDbBlockTableRecord")
              (gethash "IsLayout" props)   (%layout-block-name-p name)
-             (gethash "IsXRef" props)     nil
              (gethash "IsDynamicBlock" props) nil)
        object))))
 
@@ -356,6 +355,8 @@ ActiveX."
       (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
        :com-cannot-delete-layout-block
        "Delete: block ~A is a layout block and cannot be deleted." name))
+    (when (%external-reference-p host name)
+      (%automation-error "Automation Error. ~A is an external reference" name))
     (dolist (handle (%block-entity-handles host name))
       (let ((entity (cador-find-entity-by-handle host handle)))
         (when entity (setf (entity-handle-deleted-p entity) t))))
@@ -451,8 +452,8 @@ the block, when it is not the origin."
 (defun %block-attdefs (host name)
   "The non-constant ATTDEF entities of block definition NAME, oldest
 first (constant attributes — 70 bit 1 — are not instantiated, as in
-the vendors)."
-  (loop for handle in (%block-entity-handles host name)
+the vendors). An external reference has none for its inserts."
+  (loop for handle in (and (not (%external-reference-p host name)) (%block-entity-handles host name))
         for entity = (cador-find-entity-by-handle host handle)
         when (and entity
                   (eq (entity-handle-kind entity) :attdef)
@@ -487,8 +488,8 @@ new block reference's VLA-object."
 
 (defun %attach-external-reference (host collection-kind args)
   "AttachExternalReference(PathName, Name, InsertionPoint, Xscale, Yscale, Zscale,
-Rotation, bOverlay): make the block Name a reference to a drawing file, which is not
-loaded, and insert it."
+Rotation, bOverlay): make the block Name a reference to a drawing file, and insert it. On
+BricsCAD it is not loaded yet."
   (let* ((path (%com-string (first args)))
          (name (or (%com-string (second args)) ""))
          (overlay (eighth args)))
@@ -502,6 +503,9 @@ loaded, and insert it."
       (unless donep
         (clautolisp.autolisp-runtime:signal-autolisp-runtime-error
          :attach-external-reference-failed "AttachExternalReference: ~A." reason)))
+    (when (%loaded-reference-p host name)
+      (%report-reference "vlax-invoke-method" "AttachExternalReference" "the reference is loaded" "it is loaded by Reload only")
+      (when (%command-bricscad-p) (%unload-reference host name :layers t)))
     (multiple-value-bind (ip block-name xs ys zs rot)
         (%parse-insert-block-args (list* name (subseq args 2 (min 7 (length args))))
                                   "AttachExternalReference")
@@ -1027,6 +1031,8 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
       ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "Delete"))
        (values (%block-delete host object) t))
+      ((and (consp kind) (eq (car kind) :block-entities) (%reference-method-p name))
+       (values (%reference-method host (cdr kind) name args) t))
       ((and (consp kind) (eq (car kind) :block-entities)
             (string-equal name "AddLine"))
        (values (%of-current-material host (%model-add-line host kind args)) t))
@@ -1070,7 +1076,7 @@ RESULT T) when NAME was handled, (values NIL NIL) otherwise."
              (member name '("Add" "Open" "Close") :test #'string-equal) t)
         (and (eq kind :linetypes) (string-equal name "Load") t)
         (and (consp kind) (eq (car kind) :block-entities)
-             (member name '("Delete" "InsertBlock" "AttachExternalReference"
+             (member name '("Delete" "InsertBlock" "AttachExternalReference" "Unload" "Reload" "Detach" "Bind"
                             "AddLine" "AddAttribute"
                             "AddArc" "AddCircle" "AddLightWeightPolyline")
                      :test #'string-equal)
@@ -2244,7 +2250,12 @@ is available; the .lin file is not parsed (cador has none). Returns nil."
         ;; entity's DXF groups.
         (multiple-value-bind (result handled-p)
             (%call-signalling-changes-once
-             (lambda () (%object-com-property-put host object string value)))
+             (lambda ()
+               (flet ((put () (%object-com-property-put host object string value)))
+                 ;; LAYERP takes the change of a layer back
+                 (if (%layer-object-p object)
+                     (funcall '%call-noting-layers host #'put)
+                     (put)))))
           (declare (ignore result))
           (unless handled-p
             (clautolisp.autolisp-runtime:signal-autolisp-runtime-error

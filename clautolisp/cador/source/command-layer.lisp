@@ -136,6 +136,8 @@ Freeze, Thaw, LOck, Unlock and Description, until RETURN."
                (when name
                  (cond ((not (cador-find-table-record host :layer name))
                         (%note-refused-input "~A, a layer that LAYER does not find" name))
+                       ((find #\| name)
+                        (%note-refused-input "~A, a layer of an external reference" name))
                        ((%layer-frozen-p host name)
                         (%note-refused-input "~A, a frozen layer" name))
                        (t (cador-set-sysvar host "CLAYER" name))))))

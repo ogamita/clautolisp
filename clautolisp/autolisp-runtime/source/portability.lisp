@@ -1457,6 +1457,24 @@ do in every dialect."
  '(("probe" . "probes/sunset/probe-drawing-options.lsp")))
 
 (register-dialect-warning
+ :tag "external-reference"
+ :title "What the products do otherwise with external references"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [external-reference] in C:DEMO: COMMAND given a reference to a file that is not there: it is refused on AutoCAD, the reference is there, and not loaded on BricsCAD"
+ :dialects
+ "The BricsCAD dialects do as BricsCAD, the others as AutoCAD."
+ :rationale
+ "AttachExternalReference loads the reference on AutoCAD; on BricsCAD it is not loaded until Reload. The option Attach of
+-XREF with the name of a reference that is there inserts it once more on AutoCAD and is refused on BricsCAD. The records that
+a reference brought have the flags 0 once it is bound on AutoCAD, 32 on BricsCAD, and its layers 16 instead of 48 when
+it is unloaded on AutoCAD. Unload, Reload, Bind and Detach of a block that is no reference are errors on AutoCAD only."
+ :references
+ '(("probe" . "probes/sunset/probe-xref-command.lsp")
+   ("probe" . "probes/sunset/probe-xref-command-3.lsp")))
+
+(register-dialect-warning
  :tag "edit-option"
  :title "The options of the editing and the dimension commands that the products take otherwise"
  :kind :vendor-divergence

@@ -107,6 +107,7 @@ so a host that never sets CMDECHO keeps echoing. system-variables.issue
   (left-point nil)
   (previous-ucss '())
   (previous-selection '())
+  (layer-states '())
   (wants-more nil))
 
 (defun %note-input-end (token)
@@ -178,7 +179,8 @@ that name; NIL otherwise."
                                           :header-variable-p #'restored-p)))
   (%put-last-point-state host (run-last-point run))
   (setf (gethash host *ucs-previous-stacks*) (run-previous-ucss run)
-        (cador-previous-selection host) (run-previous-selection run)))
+        (cador-previous-selection host) (run-previous-selection run)
+        (cador-layer-states host) (run-layer-states run)))
 
 (defun %put-last-point-state (host state)
   (destructuring-bind (point angle kept) state
@@ -203,7 +205,8 @@ cannot stay open."
                           :last-point (%last-point-state host)
                           :count clautolisp.drawing:*drawing-modification-count*
                           :previous-ucss (gethash host *ucs-previous-stacks*)
-                          :previous-selection (cador-previous-selection host))))))
+                          :previous-selection (cador-previous-selection host)
+                          :layer-states (cador-layer-states host))))))
 
 (defun %command-alias-p (host name)
   (and (assoc name (ignore-errors (host-command-aliases host)) :test #'string-equal) t))
@@ -1378,6 +1381,11 @@ like attribute values are consumed so the driven sequence keeps flowing."
     ;; a file: its block is there even if the insertion is cancelled
     (setf name (%insert-command-block host name))
     (unless name (return-from %cmd-insert '()))
+    (%insert-named-block host name tokens)))
+
+(defun %insert-named-block (host name tokens)
+  "What INSERT asks once it knows the block NAME."
+  (progn
     (let ((point nil) (preset '()) (preset-rotation nil))
       ;; Scale, X, Y, Z and Rotate before the point
       (loop
@@ -1392,7 +1400,7 @@ like attribute values are consumed so the driven sequence keeps flowing."
                 (t (return)))
           (setf tokens (cddr tokens))))
       (setf point (%command-token-point (first tokens)))
-      (unless point (return-from %cmd-insert tokens))
+      (unless point (return-from %insert-named-block tokens))
       (pop tokens)
       ;; optional scales + rotation: consume up to three leading numbers,
       ;; skipping RETURN defaults; stop at the first attribute value / command.
@@ -1430,7 +1438,7 @@ like attribute values are consumed so the driven sequence keeps flowing."
             (when attdefs
               ;; as many answers as questions: the constant attributes and the
               ;; preset ones have none; an empty answer is the default value
-              (return-from %cmd-insert
+              (return-from %insert-named-block
                 (let ((texts (loop for attdef in attdefs
                                    for flags = (or (%entity-group-value attdef 70) 0)
                                    collect (and attreq
@@ -1608,11 +1616,9 @@ tokens it did not consume.")
                         "GEOMAPIMAGE" "GEOMAPIMAGEUPDATE" "POINTCLOUDCROP"
                         "SKETCH")
                       '%cmd-recognised-noop)
-;; S2: draw order (DRAWORDER, TEXTTOFRONT, HATCHTOBACK, CDORDER) is
-;; display state, and TRANSPARENCY toggles a raster image's background --
+;; S2: CDORDER is not made (DRAWORDER, TEXTTOFRONT and HATCHTOBACK are, in command-draw-order.lisp), and TRANSPARENCY toggles a raster image's background --
 ;; neither is held by the headless model.
-(define-cador-command '("DRAWORDER" "TEXTTOFRONT" "HATCHTOBACK" "CDORDER"
-                        "TRANSPARENCY")
+(define-cador-command '("CDORDER" "TRANSPARENCY")
                       '%cmd-recognised-noop)
 
 (defun %signal-command-event (reaction name)
@@ -1740,7 +1746,8 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                   (lisp (and name (not refused) (not handler)
                              (%registered-lisp-command host name)))
                   (run (and (or handler lisp) (zerop *cador-command-nesting*)
-                            (%start-run host name tokens lisp))))
+                            (%start-run host name tokens lisp)))
+                  (layers (and handler (zerop *cador-command-nesting*) (funcall '%layer-state host))))
              (cond (handler
                     (%signal-command-event :vlr-commandwillstart name)
                     (multiple-value-bind (rest ok modified refused-input)
@@ -1772,6 +1779,7 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                       ;; each entity the command changed, once, before it ends
                       (dolist (entity (reverse modified))
                         (%signal-entity-modified entity))
+                      (when layers (funcall '%note-layer-state host name layers))
                       (%signal-command-event (if ok :vlr-commandended :vlr-commandfailed) name)
                       ;; Cases 392, 397, 399: BricsCAD goes on and returns nil.
                       (when (and refused-input

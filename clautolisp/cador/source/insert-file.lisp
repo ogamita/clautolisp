@@ -80,17 +80,23 @@ replace that block. T when done. Otherwise NIL and why, a string."
           (error ()
             (values nil (format nil "the drawing file ~A cannot be read" name)))))))
 
-(defun cador-define-external-reference (host name block-name &optional overlayp)
-  "Make BLOCK-NAME a reference to the drawing file NAME, with its base point. Its
-contents are not loaded. T when done; NIL and why when there is no such file, or a block
+(defun cador-define-external-reference (host name block-name &optional overlayp file)
+  "Make BLOCK-NAME a reference to the drawing file NAME, with its base point, and load
+it (external-references.lisp). T when done; NIL and why when there is no such file, or a block
 of that name that is something else."
+  (when (find #\= name)
+    (return-from cador-define-external-reference
+      (values nil (format nil "~A is not the name of a file" name))))
   (let* ((drawing (cador-active-drawing host))
          (record (cador-find-table-record host :block-record block-name))
-         (path (cador-find-drawing-file name))
+         (path (or file (cador-find-drawing-file name)))
          (source (and path (ignore-errors (clautolisp.drawing:read-drawing path)))))
-    (cond ((null path)
+    (when (and (null path) (not (string= name "")))
+      (%report-reference "COMMAND" "a reference to a file that is not there" "it is refused"
+                         "the reference is there, and not loaded"))
+    (cond ((and (null path) (or (string= name "") (not (%command-bricscad-p))))
            (values nil (format nil "there is no drawing file ~A" name)))
-          ((null source)
+          ((and path (null source))
            (values nil (format nil "the drawing file ~A cannot be read" name)))
           ((clautolisp.drawing:layout-block-name-p block-name)
            (values nil (format nil "~A is not the name of a block" block-name)))
@@ -104,10 +110,10 @@ of that name that is something else."
                  (values nil (format nil "~A is a block" block-name)))))
           (t
            ;; the flags and the base point of AutoCAD 2022: 32, the file was found
-           (let* ((base (clautolisp.drawing:drawing-variable source "INSBASE"))
-                  (units (clautolisp.drawing:drawing-variable source "INSUNITS"))
+           (let* ((base (and source (clautolisp.drawing:drawing-variable source "INSBASE")))
+                  (units (and source (clautolisp.drawing:drawing-variable source "INSUNITS")))
                   (header (list (cons 0 "BLOCK") (cons 8 "0") (cons 2 block-name)
-                                (cons 70 (if overlayp 44 36))
+                                (cons 70 (+ (if overlayp 12 4) (if source 32 0)))
                                 (cons 10 (if (consp base)
                                              (mapcar (lambda (x) (coerce x 'double-float))
                                                      base)
@@ -120,6 +126,7 @@ of that name that is something else."
                                 (cons 70 (if (integerp units) units 0))
                                 (cons 280 1) (cons 281 0))))
              (clautolisp.drawing:add-block drawing block-name header)
+             (when source (funcall '%load-reference host block-name source path))
              t)))))
 
 (defun %file-name-p (name)

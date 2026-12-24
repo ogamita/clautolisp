@@ -162,6 +162,22 @@ ENTITIES. Its base point is 1,1."
       (host-vlax-invoke-method (make-cador) (%if-space (make-cador)) "InsertBlock"
                                (list '(0d0 0d0 0d0) "/no/such.dwg" 1d0 1d0 1d0 0d0)))))
 
+(test a-reference-is-in-a-file-by-its-path-alone
+  ;; what it loaded is not written; it is loaded again when the file is opened
+  (%with-part (directory path)
+    (let ((mock (make-cador)) (file (concatenate 'string directory "whole.dxf")))
+      (host-vlax-invoke-method mock (%if-space mock) "AttachExternalReference"
+                               (list path "Other" '(0d0 0d0 0d0) 1d0 1d0 1d0 0d0 nil))
+      (flet ((inside (drawing) (length (clautolisp.drawing:block-entities drawing "Other"))))
+        (let ((count (inside (cador-active-drawing mock))))
+          (is (plusp count))
+          (clautolisp.cador::cador-save-drawing mock (cador-active-drawing mock) file :format :dxf-ascii)
+          (is (eql count (inside (cador-active-drawing mock))))
+          (is (eql 0 (inside (clautolisp.drawing:read-drawing file))))
+          (let ((other (make-cador)))
+            (clautolisp.autolisp-host:host-open-startup-drawing other file)
+            (is (eql count (inside (cador-active-drawing other))))))))))
+
 (test an-external-reference-is-attached
   (%with-part (directory path)
     (let* ((mock (make-cador))
