@@ -109,8 +109,9 @@ a command-made R13+ entity needs."
          (a (%vlen major)))
     (when (and (plusp a) (plusp distance))
       (when (> distance a)
-        ;; The other axis is the longer one: it becomes the major axis.
-        (let ((perp (%v* (/ distance a) (list (- (second major)) (first major) 0.0d0))))
+        ;; The other axis is the longer one: it becomes the major axis,
+        ;; a quarter turn to the left on AutoCAD, to the right on BricsCAD.
+        (let ((perp (%v* (/ (if (%command-bricscad-p) (- distance) distance) a) (list (- (second major)) (first major) 0.0d0))))
           (setf a distance major perp distance (%vlen (%v- axis-end center)))))
       (list (cons 0 "ELLIPSE")
             (cons 100 "AcDbEntity") (cons 100 "AcDbEllipse")
@@ -120,16 +121,22 @@ a command-made R13+ entity needs."
             (cons 41 0.0d0) (cons 42 (* 2 pi))))))
 
 (defun %cmd-ellipse (host tokens)
-  (let ((centered (%command-option-p (first tokens) "c" "center")))
+  (let* ((arc (and (%command-option-p (first tokens) "a" "arc") (pop tokens) t))
+         (centered (%command-option-p (first tokens) "c" "center")))
     (when centered (pop tokens))
-    (let ((p1 (%command-token-point (first tokens)))
-          (p2 (%command-token-point (second tokens)))
-          (d (%command-token-number (third tokens))))
+    (let* ((p1 (%command-token-point (first tokens)))
+           (p2 (%command-token-point (second tokens)))
+           (center (and p1 p2 (if centered p1 (%v* 0.5d0 (%v+ p1 p2)))))
+           (axis-end (if centered p2 p1))
+           (turned (and center (%command-option-p (third tokens) "r" "rotation") (%command-token-angle (fourth tokens))))
+           (d (cond ((null center) nil)
+                    (turned (* (abs (cos turned)) (%vlen (%v- axis-end center))))
+                    (t (%command-token-distance (third tokens) center)))))
       (unless (and p1 p2 d) (return-from %cmd-ellipse tokens))
-      (setf tokens (cdddr tokens))
-      (let* ((center (if centered p1 (%v* 0.5d0 (%v+ p1 p2))))
-             (axis-end (if centered p2 p1))
-             (data (%ellipse-data host center axis-end d)))
+      (setf tokens (if turned (cddddr tokens) (cdddr tokens)))
+      (let ((data (%ellipse-data host center axis-end d)))
+        (when (and arc data)
+          (setf (values data tokens) (%ellipse-arc data (%v- axis-end center) tokens)))
         (when data
           (%command-entity host data)
           (setf *command-last-point* center)))
@@ -150,6 +157,14 @@ a command-made R13+ entity needs."
           for a = (+ start (* j step))
           collect (list (+ (first center) (* r (cos a)))
                         (+ (second center) (* r (sin a)))))))
+
+(defun %polygon-toward (center point n inscribed)
+  "The polygon with a vertex at POINT, or with the middle of a side there."
+  (let* ((step (/ (* 2 pi) n)) (angle (%point-angle center point)) (distance (%vlen (%v- (%pt2 point) (%pt2 center)))))
+    (unless inscribed (setf angle (+ angle (/ step 2)) distance (/ distance (cos (/ step 2)))))
+    (loop for j below n
+          collect (list (+ (first center) (* distance (cos (+ angle (* j step)))))
+                        (+ (second center) (* distance (sin (+ angle (* j step)))))))))
 
 (defun %polygon-edge-vertices (p1 p2 n)
   (let ((step (/ (* 2 pi) n))
@@ -186,28 +201,16 @@ a command-made R13+ entity needs."
              (cond ((%command-option-p (first tokens) "i" "inscribed") (pop tokens))
                    ((%command-option-p (first tokens) "c" "circumscribed")
                     (setf inscribed nil) (pop tokens)))
-             (let ((radius (%command-token-number (first tokens))))
-               (when radius
+             (let* ((radius (%command-token-number (first tokens)))
+                    (point (and (not radius) (%command-token-point (first tokens)))))
+               (when (or radius point)
                  (pop tokens)
                  (%command-entity host (%lwpolyline-data
-                                        host (%polygon-vertices center radius n inscribed)
+                                        host (if point
+                                                 (%polygon-toward center point n inscribed)
+                                                 (%polygon-vertices center radius n inscribed))
                                         :closed t)))))))))
     tokens))
-
-;;; RECTANG: two corners -> a closed 4-vertex LWPOLYLINE, measured order
-;;; c1, (c2.x c1.y), c2, (c1.x c2.y) -- whichever way the corners go.
-(defun %cmd-rectang (host tokens)
-  (let ((c1 (%command-token-point (first tokens)))
-        (c2 (%command-token-point (second tokens))))
-    (when (and c1 c2)
-      (setf tokens (cddr tokens))
-      (%command-entity host (%lwpolyline-data
-                             host (list (%pt2 c1)
-                                        (list (first c2) (second c1))
-                                        (%pt2 c2)
-                                        (list (first c1) (second c2)))
-                             :closed t))))
-  tokens)
 
 ;;; TRACE: width, then points until RETURN. One TRACE per segment, its
 ;;; corners start-left, start-right, end-left, end-right; consecutive
@@ -284,7 +287,6 @@ a command-made R13+ entity needs."
 (define-cador-command "XLINE"   '%cmd-xline)
 (define-cador-command "ELLIPSE" '%cmd-ellipse)
 (define-cador-command "POLYGON" '%cmd-polygon)
-(define-cador-command "RECTANG" '%cmd-rectang)
 (define-cador-command "TRACE"   '%cmd-trace)
 (define-cador-command "3DPOLY"  '%cmd-3dpoly)
 
@@ -384,10 +386,38 @@ a tangent (a unit vector). The knots are spaced by the POWER of the chords: 1, 1
                                                        (nth axis (or end-tangent '(0.0d0 0.0d0 0.0d0)))))))))
               (apply #'mapcar #'list coords)))))
 
+(defun %closed-fit-spline (host fit)
+  "The closed spline through FIT: it keeps the fit points, the first again at the end, and
+has the same unit tangent, 12 and 13, at both ends. 70 has bit 2, periodic, on AutoCAD alone.
+SPEC-UNCERTAIN: the tangent here is that of the periodic spline; the products have another one, of an
+unknown rule (issues/open/deferred-drawing-command-options.issue)."
+  (let* ((controls (nth-value 1 (%fit-closed-spline fit)))
+         (tangent (%vunit (%v- (second controls) (first controls))))
+         (points (append fit (list (first fit)))))
+    (multiple-value-bind (knots controls) (%fit-spline points :start-tangent tangent :end-tangent tangent)
+      (%command-entity
+       host
+       (append (list (cons 0 "SPLINE") (cons 100 "AcDbEntity") (cons 100 "AcDbSpline")
+                     (cons 8 (%current-layer-name host))
+                     (cons 70 (if (%command-bricscad-p) 1065 1067)) (cons 71 3) (cons 72 (length knots)) (cons 73 (length controls))
+                     (cons 74 (length points)) (cons 42 0.0d0) (cons 43 0.0d0) (cons 44 0.0d0)
+                     (cons 12 tangent) (cons 13 tangent))
+               (when *command-ucs* (list (cons 210 (list 0.0d0 0.0d0 1.0d0))))
+               (map 'list (lambda (k) (cons 40 k)) knots)
+               (mapcar (lambda (c) (cons 10 c)) controls)
+               (mapcar (lambda (f) (cons 11 f)) points))))))
+
 (defun %cmd-spline (host tokens)
-  (multiple-value-bind (fit rest) (%take-points tokens)
+  (multiple-value-bind (fit rest closed) (%take-points tokens)
+    (when (and (<= 3 (length fit)) (%command-option-p (first rest) "c" "close"))
+      (setf closed t)
+      (pop rest))
     ;; The start / end tangent prompts, answered by RETURN.
-    (loop repeat 2 while (equal (first rest) "") do (pop rest))
+    (loop repeat (if closed 1 2) while (equal (first rest) "") do (pop rest))
+    (when (and closed (>= (length fit) 3))
+      (%closed-fit-spline host fit)
+      (setf *command-last-point* (first fit))
+      (return-from %cmd-spline rest))
     (when (>= (length fit) 2)
       (multiple-value-bind (knots controls) (%fit-spline fit)
         (%command-entity

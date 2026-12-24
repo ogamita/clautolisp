@@ -107,6 +107,7 @@
 (defparameter *last-point-differences*
   '(("LINE Close" "the last point given" "the first point")
     ("a selection" "the point before it" "the point given for the selection")
+    ("ARC Direction" "the end of the arc" "its start")
     ("ZOOM Center" "the centre" "the point before it")
     ("-PAN" "the point before it" "the second point")
     ("-VIEW" "the point before it" "the last corner")

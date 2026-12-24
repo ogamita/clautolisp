@@ -1437,6 +1437,24 @@ AREA as it was. On AutoCAD a LINE and an ARC are refused and a 3D polyline measu
  '(("probe" . "probes/sunset/probe-inquiry-commands.lsp")))
 
 (register-dialect-warning
+ :tag "drawing-option"
+ :title "The options of the drawing commands that the products take otherwise"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [drawing-option] in C:DEMO: COMMAND given ARC, End and _Center: it is refused: the centre is given alone on AutoCAD, the centre on BricsCAD"
+ :dialects
+ "The BricsCAD dialects do as BricsCAD, the others as AutoCAD."
+ :rationale
+ "The rectangle of RECTANG with Fillet or Chamfer looks the same, but its first vertex is another
+one; with a cut that is too large AutoCAD has each corner twice. After Undo in PLINE AutoCAD goes
+back to lines or arcs as before, BricsCAD stays with what it was asked last.
+The sizes and the area given to RECTANG count on AutoCAD only when a program gives them: here they
+do in every dialect."
+ :references
+ '(("probe" . "probes/sunset/probe-drawing-options.lsp")))
+
+(register-dialect-warning
  :tag "zoom-option"
  :title "The options O, In, Out and Right of ZOOM"
  :kind :vendor-divergence

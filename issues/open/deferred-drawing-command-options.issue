@@ -1,18 +1,44 @@
 # -*- mode:org; coding:utf-8 -*-
-#+TITLE: The options of the drawing commands that are read without effect, or not at all
+#+TITLE: What remains of the options of the drawing commands
 #+STATUS: TODO
-#+PRIORITY: P2
+#+PRIORITY: P3
 #+TYPE: parity
 #+DEPENDS: -
 #+BRANCH: -
 
-Seen in =probes/sunset/probe-last-point-2.lsp= (2026-12-24): cador draws something else than AutoCAD 2022 and
-BricsCAD V25 / V27, or nothing, for
+Done in 2.6.114, against =probes/sunset/probe-drawing-options.lsp= and =-2= (AutoCAD 2022, BricsCAD V25 and V27):
+ARC End with Angle, Direction or Radius, and chord Length; PLINE Arc with its options, Width, Halfwidth, Length and
+Undo; RECTANG Chamfer, Fillet, Width, Elevation, Thickness, Area, Dimensions and Rotation; ELLIPSE Arc, Rotation and a
+point for the other axis; POLYGON by a point; TEXT Aligned and Fit; -INSERT by a corner, and the options before the
+point.
 
-- ARC: start End and Angle, Direction or Radius; Center and chord Length.
-- PLINE: Arc and its options (the arcs come out straight), Width and Halfwidth (read, without effect), Length.
-- RECTANG: Fillet, Chamfer, Width, Elevation, Thickness, Area, Dimensions, Rotation.
-- ELLIPSE: Arc; a point for the other axis; Rotation.
-- SPLINE: Close. POLYGON: a point for the radius.
-- TEXT: Aligned and Fit, which have no height or no rotation to ask for.
-- INSERT: a corner for the scales.
+* To do
+
+** The tangent of a closed SPLINE
+
+A closed SPLINE goes through the same points as on the products, with the same knots, but with another tangent at the
+first point, so it is a little off between them. Both products have the same one, a unit vector at both ends (12, 13):
+
+| fit points                     | tangent          | here             |
+|--------------------------------+------------------+------------------|
+| (0 0) (10 5) (20 0)            | (0.245 0.970)    | (-0.197 0.980)   |
+| (0 0) (10 0) (10 10) (0 10)    | (0.789 -0.614)   | (0.707 -0.707)   |
+| (0 0) (10 0) (10 10)           | (0.761 -0.649)   | (0.415 -0.910)   |
+
+For the square it is (9 -7), normalised. It is not the tangent of the periodic spline, nor of the natural one (open or
+closed, with knots by the chords, their square roots or evenly spaced), nor Bessel's, nor a sum of two of these with
+one weight for the three cases. More cases, with all the digits, would help: even spacing, the points in the other
+order, one point moved.
+
+** CIRCLE Ttr
+
+It is refused, as input that has no answer here. In the probe AutoCAD and BricsCAD V25 refused it too, for they need the
+picks on objects: it takes a probe that gives =(list ename point)=.
+
+* Known differences, left as they are
+
+- BricsCAD's last vertex of a PLINE that ends with an arc has a bulge toward the cursor; here it is the one of the last
+  arc, as on AutoCAD. It draws nothing.
+- RECTANG Dimensions, in a script, has its sizes from the cursor on BricsCAD. So has Area on V25; on V27 it stops the
+  product. Here both do as on AutoCAD, and warn.
+- After =-INSERT _R= before the point, LASTPOINT is (0 0 0) on BricsCAD.

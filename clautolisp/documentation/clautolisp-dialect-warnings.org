@@ -1879,6 +1879,36 @@ AREA as it was. On AutoCAD a LINE and an ARC are refused and a 3D polyline measu
 
 - probe: probes/sunset/probe-inquiry-commands.lsp
 
+** =[drawing-option]= --- The options of the drawing commands that the products take otherwise
+
+*** Message
+
+: [drawing-option] in C:DEMO: COMMAND given ARC, End and _Center: it is refused: the centre is given alone on AutoCAD, the centre on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+The rectangle of RECTANG with Fillet or Chamfer looks the same, but its first vertex is another
+one; with a cut that is too large AutoCAD has each corner twice. After Undo in PLINE AutoCAD goes
+back to lines or arcs as before, BricsCAD stays with what it was asked last.
+The sizes and the area given to RECTANG count on AutoCAD only when a program gives them: here they
+do in every dialect.
+
+*** References
+
+- probe: probes/sunset/probe-drawing-options.lsp
+
 ** =[zoom-option]= --- The options O, In, Out and Right of ZOOM
 
 *** Message
