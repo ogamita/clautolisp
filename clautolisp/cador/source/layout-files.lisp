@@ -11,9 +11,10 @@
       (setf (cador-active-drawing host) current
             (%cador-extension-dictionary-cell host) cell))))
 
-(defun %copy-block-contents (host name source source-name)
+(defun %copy-block-contents (host name source source-name &key everything)
   "Copy what is in the block SOURCE-NAME of the drawing SOURCE into the block NAME of the current one."
-  (clautolisp.drawing:insert-block-contents (cador-active-drawing host) name source source-name)
+  (clautolisp.drawing:insert-block-contents (cador-active-drawing host) name source source-name
+                                            :everything everything)
   (dolist (handle (%block-entity-handles host name))
     (let ((entity (cador-find-entity-by-handle host handle)))
       (setf (entity-handle-data entity) (%without-space-groups (entity-handle-data entity))))))

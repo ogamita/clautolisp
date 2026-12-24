@@ -178,6 +178,10 @@ nowhere there goes."
 
 ;;; Tables and blocks
 
+(defvar *inserting-reference* nil
+  "Whether what is inserted is an external reference, whose records have their new names, REFERENCE|NAME, already, and
+whose anonymous blocks keep theirs.")
+
 (defun %insert-records (insertion kind &optional (wanted (constantly t)))
   "Give the target the records KIND of the source that it does not have, those whose name is WANTED. Return
 them, each with the data it had, whose pointers are still to be moved."
@@ -188,7 +192,7 @@ them, each with the data it had, whose pointers are still to be moved."
      (lambda (record)
        (let* ((name (symbol-table-record-name record))
               (present (find-table-record target kind name)))
-         (unless (or (find #\| name)     ; of an external reference
+         (unless (or (and (find #\| name) (not *inserting-reference*)) ; of an external reference
                      (not (or present (funcall wanted name))))
            (unless present
              (setf present (add-table-record
@@ -331,7 +335,7 @@ has; where it has one of the same name that one stays, and an anonymous one gets
         (copies '()))
     ;; the names first: the entities have them
     (dolist (block-name names)
-      (when (anonymous-block-name-p block-name)
+      (when (and (anonymous-block-name-p block-name) (not *inserting-reference*))
         (setf (gethash block-name (insertion-block-names insertion))
               (%fresh-block-name target block-name
                                  (let ((taken (make-hash-table :test #'equalp)))
@@ -471,20 +475,21 @@ INSIDE is what %ENTITIES-BY-BLOCK gives."
         (visit-data (entity-handle-data entity))))
     names))
 
-(defun insert-block-contents (target name source source-name)
+(defun insert-block-contents (target name source source-name &key everything)
   "Copy what is in the block SOURCE-NAME of the drawing SOURCE into the block NAME of TARGET, which is there,
 with the layers, the styles and the blocks that it needs; where TARGET has one of the same name, that of TARGET
-counts. SOURCE does not change."
+counts. SOURCE does not change. EVERYTHING: all the layers, styles and blocks, needed or not."
   (let* ((insertion (make-insertion source target))
          (inside (%entities-by-block source))
          (entities (if (string-equal source-name "*Model_Space")
                        (%model-space-entities source)
                        (reverse (gethash source-name inside))))
          (used (%names-used source entities inside))
+         (wanted-p (if everything (constantly t) (lambda (name) (gethash name used))))
          (records '()))
     (dolist (kind *insertion-tables*)
-      (setf records (append (%insert-records insertion kind (lambda (name) (gethash name used))) records)))
-    (let* ((names (remove-if-not (lambda (name) (gethash name used)) (%block-name-list source)))
+      (setf records (append (%insert-records insertion kind wanted-p) records)))
+    (let* ((names (remove-if-not wanted-p (%block-name-list source)))
            (copies (%insert-blocks insertion names inside)))
       (setf copies (nconc copies (%insert-entities insertion entities name)))
       (%move-pointers insertion records copies)

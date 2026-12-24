@@ -3227,7 +3227,9 @@ XData cell if any (see above)."
     (let ((record (%find-table-record-by-id host handle)))
       (when record
         (return-from host-entmod
-          (and (%entmod-table-record host record pure)
+          (and (if (eq :layer (symbol-table-record-kind record))
+                   (funcall '%call-noting-layers host (lambda () (%entmod-table-record host record pure)))
+                   (%entmod-table-record host record pure))
                (%table-record-entget-view host record (handle->ename host handle))))))
     (let ((old (safe-find-entity drawing handle)))
       (when old

@@ -25,7 +25,9 @@
     (%call-in-drawing
      host new
      (lambda ()
-       (%copy-block-contents host "*Model_Space" source source-name)
+       ;; the references without what they loaded
+       (%call-without-loaded-contents
+        host source (lambda () (%copy-block-contents host "*Model_Space" source source-name)))
        (let ((*pending-modified-entities* '()))
          (dolist (handle (%block-entity-handles host "*Model_Space"))
            (%move-entity host (cador-find-entity-by-handle host handle) base)))))
@@ -39,8 +41,22 @@
       (dolist (handle (%entity-subentity-handles host entity)) (setf (gethash handle handles) t)))
     (clautolisp.drawing:do-entities (entity copy)
       (when (and (clautolisp.drawing:graphical-entity-p entity) (%in-active-space-p host entity)
+                 ;; the contents of the blocks stay
+                 (or (null (entity-handle-block entity))
+                     (clautolisp.drawing:layout-block-name-p (entity-handle-block entity)))
                  (not (gethash (entity-handle-id entity) handles)))
         (setf (entity-handle-deleted-p entity) t)))
+    copy))
+
+(defun %purged-copy (host)
+  "A copy of the current drawing without the blocks, layers and styles that nothing uses."
+  (let ((copy (clautolisp.drawing:copy-drawing (cador-active-drawing host))) (ids (cador-live-collection-ids host)))
+    (%call-in-drawing host copy
+                      (lambda ()
+                        ;; the ActiveX objects are those of the current drawing
+                        (setf (cador-live-collection-ids host) (make-hash-table :test #'equalp))
+                        (unwind-protect (%document-purge-all host)
+                          (setf (cador-live-collection-ids host) ids))))
     copy))
 
 (defun %cmd-wblock (host tokens)
@@ -77,7 +93,7 @@ drawing, or RETURN, the base point and a selection, which is erased."
              (return)))
           ((equal token "*")
            (pop tokens)
-           (cador-save-drawing host (clautolisp.drawing:copy-drawing (cador-active-drawing host)) path)
+           (cador-save-drawing host (%purged-copy host) path)
            (return))
           ((not (%text-token token)) (return))
           (t (pop tokens)

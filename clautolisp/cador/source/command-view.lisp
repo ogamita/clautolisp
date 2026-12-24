@@ -100,6 +100,53 @@ standard view."
          (when (%pedit-class entity) (%pedit-reverse host entity)))))
     tokens))
 
+(defun %look-along (host direction twist)
+  "Look from DIRECTION with TWIST, at the whole drawing."
+  (host-set-derived-sysvar host "VIEWDIR" (%3d direction))
+  (host-set-derived-sysvar host "VIEWTWIST" twist)
+  (%zoom-extents host))
+
+(defun %cmd-vpoint (host tokens)
+  "VPOINT: the direction, a point, or Rotate with the angle in the plane XY and that from it."
+  (let ((token (and tokens (not (%note-input-end (first tokens))) (pop tokens))))
+    (cond ((null token))
+          ((%command-option-p token "r" "rotate")
+           (let ((turn (%command-token-number (pop tokens))) (rise (%command-token-number (pop tokens))))
+             (when (and turn rise)
+               (let ((turn (* turn (/ pi 180))) (rise (* rise (/ pi 180))))
+                 (%look-along host (list (* (cos turn) (cos rise)) (* (sin turn) (cos rise)) (sin rise)) 0.0d0)))))
+          (t (let ((point (%command-token-point token)))
+               (when point (%look-along host point 0.0d0)))))
+    tokens))
+
+(defun %cmd-plan (host tokens)
+  "PLAN: the plan view of the Current UCS, which RETURN means, of a Ucs with a name, or of the World."
+  (let ((option (and tokens (not (%note-input-end (first tokens))) (pop tokens))))
+    (flet ((look-at (frame)
+             (destructuring-bind (origin x y) frame
+               (declare (ignore origin))
+               (let* ((normal (%cross-product x y))
+                      ;; the X axis of a view without twist
+                      (across (if (< (abs (- 1 (abs (third normal)))) 1d-10)
+                                  '(1d0 0d0 0d0)
+                                  (%vunit (%cross-product '(0d0 0d0 1d0) normal))))
+                      (twist (- (atan (%dot-product x (%cross-product normal across)) (%dot-product x across)))))
+                 (%look-along host normal
+                              (if (< (abs twist) 1d-12) 0.0d0 (mod twist (* 2 pi))))))))
+      (cond ((null option))
+            ((or (equal option "") (%command-option-p option "c" "current")) (look-at (%ucs-frame host)))
+            ((%command-option-p option "w" "world") (look-at '((0d0 0d0 0d0) (1d0 0d0 0d0) (0d0 1d0 0d0))))
+            ((%command-option-p option "u" "ucs")
+             (loop for name = (and tokens (%text-token (first tokens)) (pop tokens))
+                   while name
+                   do (when (cador-find-table-record host :ucs name)
+                        (look-at (mapcar #'%3d (multiple-value-list (%ucs-axes host name))))
+                        (return))
+                      (%note-refused-input "~A, no UCS of the drawing" name)))))
+    tokens))
+
 (define-cador-command "-VIEW" '%cmd-view)
+(define-cador-command '("VPOINT" "-VPOINT") '%cmd-vpoint)
+(define-cador-command "PLAN" '%cmd-plan)
 (define-cador-command '("LAYOUT" "-LAYOUT") '%cmd-layout)
 (define-cador-command "REVERSE" '%cmd-reverse)

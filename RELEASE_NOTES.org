@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.121 / alfe 2.6.121 /
-read-autolisp 2.6.121). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.122 / alfe 2.6.122 /
+read-autolisp 2.6.122). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -940,6 +940,15 @@ command takes WPolygon, CPolygon, Fence, BOX, Previous, Undo, Multiple, Single a
 nothing does not end it any more; and what a command selects is the previous selection for the next one and
 for SSGET. Where AutoCAD and BricsCAD differ each dialect does as its product, and warns. Measured on
 AutoCAD 2022, BricsCAD V25 and V27.
+
+*2.6.122*: external references are loaded. AttachExternalReference and the new command -XREF (Attach, Overlay,
+Bind, Detach, Path, Unload, Reload, =?=) put the model space of the file into the block, with its layers,
+linetypes, styles and blocks as =REFERENCE|NAME=, and the references that are in it; a drawing that is opened
+loads its own; a file that is written has their paths alone. The blocks have IsXRef, XRefDatabase, Path, Unload,
+Reload, Bind and Detach. DRAWORDER, TEXTTOFRONT and HATCHTOBACK keep an order of drawing in the drawing, and LAYMCH,
+LAYERP, VPOINT and PLAN run. Purging leaves out what external references brought. -WBLOCK of a selection does not
+lose what is in its blocks any more, and with =*= leaves out what is not used. Where AutoCAD and BricsCAD differ
+each dialect does as its product, and warns. Measured on AutoCAD 2022, BricsCAD V25 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

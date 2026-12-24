@@ -1,0 +1,31 @@
+product "BricsCAD" "25.0 BricsCAD"
+-WBLOCK => 0 T
+-PURGE => 0 nil
+-PURGE => 0 nil
+before => (("LAYER" ("0" 0)) ("LTYPE" ("Continuous" 0)) ("STYLE" ("Standard" 0)) ("DIMSTYLE" ("ISO-25" 0)) ("BLOCK") ("APPID" ("ACAD" 0) ("APX" 0)))
+Attach => 0 (("LAYER" ("0" 0) ("Defpoints" 0) ("XRA|LX" 48)) ("LTYPE" ("Continuous" 0) ("XRA|LTX" 48)) ("STYLE" ("Standard" 0) ("XRA|STX" 48) ("XRA|Standard" 48)) ("DIMSTYLE" ("ISO-25" 0) ("XRA|ISO-25" 48)) ("BLOCK" ("*D|REF5" 49) ("XRA" 36) ("XRA|BI" 48)) ("APPID" ("ACAD" 0) ("APX" 0)))
+contents => (("LINE" "XRA|LX" "XRA|LTX" NIL NIL NIL) ("LINE" "0" "Continuous" NIL NIL NIL) ("TEXT" "Defpoints" NIL "XRA|STX" NIL NIL) ("TEXT" "0" NIL "XRA|Standard" NIL NIL) ("INSERT" "XRA|LX" NIL NIL "XRA|BI" NIL) ("DIMENSION" "0" NIL NIL "*D|REF5" "XRA|ISO-25"))
+Reload => 0 5
+Unload => 0 ((("LAYER" ("0" 0) ("Defpoints" 0) ("XRA|LX" 48)) ("LTYPE" ("Continuous" 0)) ("STYLE" ("Standard" 0)) ("DIMSTYLE" ("ISO-25" 0)) ("BLOCK" ("XRA" 4)) ("APPID" ("ACAD" 0) ("APX" 0) ("AcXRefLayerPropertyOverride" 0))) (("ENDBLK" "0" NIL NIL NIL NIL)))
+Reload all => 0 (("LINE" "XRA|LX" "XRA|LTX" NIL NIL NIL) ("LINE" "0" "Continuous" NIL NIL NIL) ("TEXT" "Defpoints" NIL "XRA|STX" NIL NIL) ("TEXT" "0" NIL "XRA|Standard" NIL NIL) ("INSERT" "XRA|LX" NIL NIL "XRA|BI" NIL) ("DIMENSION" "0" NIL NIL "*D|REF9" "XRA|ISO-25"))
+LAYER Set => 0 "0"
+-WBLOCK all => 0 T
+Detach => 0 (("LAYER" ("0" 0) ("Defpoints" 0)) ("LTYPE" ("Continuous" 0)) ("STYLE" ("Standard" 0)) ("DIMSTYLE" ("ISO-25" 0)) ("BLOCK") ("APPID" ("ACAD" 0) ("APX" 0) ("AcXRefLayerPropertyOverride" 0)))
+Attach nested => 0 ((("LAYER" ("0" 0) ("Defpoints" 0) ("XRA|LX" 48)) ("LTYPE" ("Continuous" 0) ("XRA|LTX" 48)) ("STYLE" ("Standard" 0) ("XRA|STX" 48) ("XRA|Standard" 48) ("XRC|Standard" 48)) ("DIMSTYLE" ("ISO-25" 0) ("XRA|ISO-25" 48) ("XRC|ISO-25" 48)) ("BLOCK" ("*D|REF13" 49) ("XRA" 36) ("XRA|BI" 48) ("XRC" 36)) ("APPID" ("ACAD" 0) ("APX" 0) ("AcXRefLayerPropertyOverride" 0))) (("INSERT" "0" NIL NIL "XRA" NIL)) (("LINE" "XRA|LX" "XRA|LTX" NIL NIL NIL) ("LINE" "0" "Continuous" NIL NIL NIL) ("TEXT" "Defpoints" NIL "XRA|STX" NIL NIL) ("TEXT" "0" NIL "XRA|Standard" NIL NIL) ("INSERT" "XRA|LX" NIL NIL "XRA|BI" NIL) ("DIMENSION" "0" NIL NIL "*D|REF13" "XRA|ISO-25")))
+Detach nested => 0 ("XRA" 36 "TMP/XRA.dwg" (0.0 0.0 0.0) T)
+Detach XRC => 0 (NIL NIL)
+Attach => 0 nil
+Bind => 0 ((("LAYER" ("0" 0) ("Defpoints" 0) ("XRA$0$LX" 32)) ("LTYPE" ("Continuous" 0) ("XRA$0$LTX" 32)) ("STYLE" ("Standard" 0) ("XRA$0$STX" 32) ("XRA$0$Standard" 32)) ("DIMSTYLE" ("ISO-25" 0) ("XRA$0$ISO-25" 32)) ("BLOCK" ("*D18" 33) ("XRA" 0) ("XRA$0$BI" 32)) ("APPID" ("ACAD" 0) ("APX" 0) ("AcXRefLayerPropertyOverride" 0))) (("LINE" "XRA$0$LX" "XRA$0$LTX" NIL NIL NIL) ("LINE" "0" "Continuous" NIL NIL NIL) ("TEXT" "Defpoints" NIL "XRA$0$STX" NIL NIL) ("TEXT" "0" NIL "XRA$0$Standard" NIL NIL) ("INSERT" "XRA$0$LX" NIL NIL "XRA$0$BI" NIL) ("DIMENSION" "0" NIL NIL "*D18" "XRA$0$ISO-25")) (("XRA" (0.0 0.0 0.0) 1.0 1.0 1.0 0.0 "0")))
+ERASE => 0 nil
+-PURGE => 0 nil
+-PURGE => 0 nil
+Attach => 0 nil
+Bind, BINDTYPE 1 => 0 ((("LAYER" ("0" 0) ("Defpoints" 0) ("LX" 32)) ("LTYPE" ("Continuous" 0) ("LTX" 32)) ("STYLE" ("STX" 32) ("Standard" 0)) ("DIMSTYLE" ("ISO-25" 0)) ("BLOCK" ("*D23" 33) ("BI" 32) ("XRA" 0)) ("APPID" ("ACAD" 0) ("APX" 0) ("AcXRefLayerPropertyOverride" 0))) (("LINE" "LX" "LTX" NIL NIL NIL) ("LINE" "0" "Continuous" NIL NIL NIL) ("TEXT" "Defpoints" NIL "STX" NIL NIL) ("TEXT" "0" NIL "Standard" NIL NIL) ("INSERT" "LX" NIL NIL "BI" NIL) ("DIMENSION" "0" NIL NIL "*D23" "ISO-25")) (("XRA" (0.0 0.0 0.0) 1.0 1.0 1.0 0.0 "0")))
+LAYERP => 0 ("0" (("0" 7 0) ("Defpoints" 7 0) ("LX" 3 32) ("LY" 7 0)))
+LAYERP again => 0 ("0" (("0" 7 0) ("Defpoints" 7 0) ("LX" 3 32) ("LY" 7 0)))
+VPOINT => ((1.0 1.0 1.0) 0.0 (1.911 1.178 -3.089))
+PLAN => 0 ((0.0 0.0 1.0) 0.0 (5.0 4.267 -3.089))
+PLAN Current => 0 ((0.0 0.0 1.0) 5.76 (6.463 1.195 -3.089))
+PLAN World => 0 ((0.0 0.0 1.0) 0.0 (5.0 4.267 -3.089))
+END
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1))

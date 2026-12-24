@@ -1,0 +1,36 @@
+product "BricsCAD" "25.0 BricsCAD"
+-WBLOCK => 0 T
+Attach => ("AcDbBlockReference" "XRA" "TMP/XRA.dwg")
+IsXRef => :VLAX-TRUE
+Path => "TMP/XRA.dwg"
+Count => 0
+XRefDatabase => nil
+table => (("XRA" 4 "TMP/XRA.dwg" (0.0 0.0 0.0) T) NIL)
+Unload => (NIL ("XRA" 4 "TMP/XRA.dwg" (0.0 0.0 0.0) T) NIL 0 :VLAX-TRUE)
+Reload => (NIL ("XRA" 36 "TMP/XRA.dwg" (0.0 0.0 0.0) T) (("XRA|LX" 48)) 1)
+Bind true => (NIL ("XRA" 0 NIL (0.0 0.0 0.0) T) ((0 . "LAYER") (2 . "LX") (70 . 0) (62 . 3) (6 . "Continuous")) NIL :VLAX-FALSE)
+Unload of a block => nil
+Path of a block => ""
+Delete => nil
+Attach 2 => ("AcDbBlockReference" "XRA" "TMP/XRA.dwg")
+Bind false => (NIL ("XRA" 0 NIL (0.0 0.0 0.0) T) ((0 . "LAYER") (2 . "LX") (70 . 0) (62 . 3) (6 . "Continuous")) (("XRA$0$LX" 32)))
+Delete 2 => nil
+Attach 3 => ("AcDbBlockReference" "XRA" "TMP/XRA.dwg")
+Delete of a reference => nil
+Detach => (NIL NIL (("XRA$0$LX" 32)) NIL)
+Attach of no file => #<VLA-OBJECT IAcadExternalReference 0000000113922820>
+-XREF Attach => 0 ("XRA" 36 "TMP/XRA.dwg" (0.0 0.0 0.0) T)
+-XREF Reload without the file => 0 (("XRA" 4 "TMP/XRA.dwg" (0.0 0.0 0.0) T) (("XRA$0$LX" 32) ("XRA|LX" 48)))
+-XREF Bind without the file => 0 (("XRA" 4 "TMP/XRA.dwg" (0.0 0.0 0.0) T) (("XRA$0$LX" 32) ("XRA|LX" 48)))
+-XREF Attach no file => 0 ("XRZ" 4 "TMP/XRZ.dwg" (0.0 0.0 0.0) T)
+layers => ("LY" 2 4)
+LAYERP 1 => 0 ("0" 2 4)
+LAYERP 2 => 0 ("0" 2 0)
+LAYERP 3 => 0 ("LY" 2 0)
+LAYERP 4 => 0 ("0" 2 0)
+LAYERP 5 => 0 ("0" 1 0)
+LAYERP 6 => 0 ("0" 7 0)
+TEXTTOFRONT => 0 (0 1 3 2 1 3 2)
+HATCHTOBACK => 0 (0 NIL 0 NIL 0 NIL 0 NIL 0 0 0 0 0 0 0 0 0 0 0 0 1 1 3 3 0)
+END
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1))
