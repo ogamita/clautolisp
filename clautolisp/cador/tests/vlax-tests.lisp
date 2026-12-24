@@ -1348,7 +1348,8 @@ entity; returns (values HATCH-DATA MOCK)."
                               :hpassoc 0)))
       (is (eql 0 (%ct-group d 71)))
       (is (eql 0 (%ct-group d 97)))
-      (is (null (%ct-group d 330))))
+      ;; its owner, and no object of a boundary
+      (is (eql 1 (count 330 d :key #'car))))
     ;; -HATCHEDIT to ANSI37 scale 1 angle 0: two lines, offsets
     ;; (-2.245064, +-2.245064); the loops are kept.
     (multiple-value-bind (d mock)

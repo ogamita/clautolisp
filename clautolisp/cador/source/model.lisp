@@ -133,6 +133,10 @@ will grow a set of open drawings with this as the active pointer.")
                              :documentation "The keyboard command
 aliases CLAL-LOAD-PGP installed in this session, or :SPECIFIED for the
 specified table of the session's locale and product (command-aliases.lisp).")
+   (helix-choices            :initform '()
+                             :accessor cador-helix-choices
+                             :documentation "(TURNS LEFT) of the last command
+HELIX: what the next one proposes.")
    (prompt-stream            :initform nil
                              :accessor cador-prompt-stream
                              :documentation "Optional input stream

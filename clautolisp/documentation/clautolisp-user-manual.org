@@ -1496,8 +1496,18 @@ Of the hatches, the images and the objects:
   markers of their class on AutoCAD, and get the groups that are not given. Types whose defaults were not
   measured are kept as given.
 
-Measured on the same versions by ~probe-entmake-hatch~, ~probe-entmake-raster~ and
-~probe-entmake-objects~ in ~probes/sunset/~ (2026-12-24).
+- the vertices of a 3D polyline or a mesh need the flags (70) of its kind; with others the polyline is
+  lost on AutoCAD, and ends there on BricsCAD. No other entity can be made before the ~SEQEND~.
+- a ~MESH~ gets its edges from its faces. A ~HELIX~ keeps the spline it is given on AutoCAD; BricsCAD
+  draws it from the axis, the radii and the turns.
+- a ~3DSOLID~, a ~REGION~ or a surface needs its ACIS data (1), which are kept as given: clautolisp does
+  not read them.
+
+The command ~HELIX~ draws the spline each product draws. On AutoCAD the knots of a helix whose two radii
+differ are not those of the product; the curve is.
+
+Measured on the same versions by ~probe-entmake-hatch~, ~probe-entmake-raster~, ~probe-entmake-objects~
+and ~probe-entmake-solids~ in ~probes/sunset/~ (2026-12-24).
 
 *** cadtui localisation dictionaries
 

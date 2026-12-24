@@ -732,7 +732,7 @@ the shared blocker.
 | deferred-entmake-annotation-leftovers | DEFERRED (P4) | NOUVEAU 2026-12-24 : MULTILEADER, colonnes des MTEXT, ENTMAKE des ARC_DIMENSION et LARGE_RADIAL_DIMENSION, cotes degenerees, commande -DIMSTYLE. [[file:deferred-entmake-annotation-leftovers.issue][deferred-entmake-annotation-leftovers]] |
 | deferred-entmake-remaining-types | DEFERRED (P4) | NOUVEAU 2026-12-24 : MPOLYGON, TABLE, LIGHT, IMAGEDEF_REACTOR, defauts BricsCAD des objets nus, ENTMAKE dans une presentation. [[file:deferred-entmake-remaining-types.issue][deferred-entmake-remaining-types]] |
 | [[file:../closed/entity-family-hatch-image-boundary.issue][entity-family-hatch-image-boundary]] | DONE | FAIT 2026-12-24 (2.6.101) : HATCH (contours, motifs, degrades) lus comme les deux produits, IMAGE, WIPEOUT et sa commande. Reste : deferred-entmake-remaining-types |
-| entity-family-3d-solids            | DEFERRED | schms-parity 1.6.6 |
+| [[file:../closed/entity-family-3d-solids.issue][entity-family-3d-solids]] | DONE | FAIT 2026-12-24 (2.6.102) : sommets des polylignes 3D et des maillages, MESH, HELIX, solides sans donnees ACIS refuses, commandes HELIX et 3DMESH. Reste : deferred-entmake-remaining-types |
 | [[file:../closed/entity-family-tables-viewport-misc.issue][entity-family-tables-viewport-misc]] | DONE | FAIT 2026-12-24 (2.6.101) : SHAPE, VIEWPORT, marqueurs des autres types. Reste : deferred-entmake-remaining-types |
 | [[file:../closed/entity-family-nongraphical-objects.issue][entity-family-nongraphical-objects]] | DONE | FAIT 2026-12-24 (2.6.101) : objets des dictionnaires : marqueurs et groupes par defaut. Reste : deferred-entmake-remaining-types |
 

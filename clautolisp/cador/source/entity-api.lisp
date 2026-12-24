@@ -394,7 +394,9 @@ space's (*Model_Space when unspecified) or its block definition's -- or
 NIL for a non-graphical object or an unknown record."
   (let* ((type (%data-type-string (entity-handle-data entity)))
          (family (and type (clautolisp.drawing:find-entity-family type))))
-    (when (and family (clautolisp.drawing:entity-family-graphical-p family))
+    (when (if family
+              (clautolisp.drawing:entity-family-graphical-p family)
+              (%layered-type-p type))
       (let ((record (cador-find-table-record
                      host :block-record
                      (or (entity-handle-block entity) "*Model_Space"))))
@@ -586,7 +588,7 @@ an object a dictionary owns."
      (73 . 0) (74 . 0))
     ("VERTEX AcDbFaceRecord"
      (40 . 0.0d0) (41 . 0.0d0) (42 . 0.0d0) (50 . 0.0d0) (71 . 0) (72 . 0)
-     (73 . 0) (74 . 0))))
+     (73 . 0))))
 
 ;;; Where AutoCAD and BricsCAD differ (same probe): (PRODUCT TYPE ...),
 ;;; replacing the type's layout / added to its defaults under that product.
@@ -611,6 +613,7 @@ an object a dictionary owns."
   '((:autocad "SOLID"   (39 . 0.0d0))
     (:autocad "TRACE"   (39 . 0.0d0))
     (:autocad "VERTEX"  (91 . 0))
+    (:autocad "VERTEX AcDbFaceRecord" (74 . 0))
     (:autocad "SPLINE"  (42 . 1.0d-9) (43 . 1.0d-10))
     (:bricscad "SPLINE" (42 . 1.0d-7) (43 . 1.0d-7))
     (:autocad "MTEXT"   (72 . 5))
@@ -637,7 +640,8 @@ an object a dictionary owns."
 
 (defparameter *entget-types-as-stored*
   '("HATCH" "LEADER" "SHAPE" "DIMENSION" "ARC_DIMENSION" "TOLERANCE" "MLINE" "WIPEOUT" "IMAGE"
-    "MPOLYGON" "VIEWPORT" "LIGHT" "OLE2FRAME")
+    "MPOLYGON" "VIEWPORT" "LIGHT" "OLE2FRAME" "MESH" "HELIX" "3DSOLID" "REGION" "BODY" "SURFACE"
+    "PLANESURFACE" "EXTRUDEDSURFACE" "LOFTEDSURFACE" "REVOLVEDSURFACE" "SWEPTSURFACE" "NURBSURFACE")
   "Types without an entity family listed with the common groups first, then as they are
 stored: they have several classes, or codes that repeat (2026-12-23, both products,
 probe-activex-step2d.lsp and -step2e.lsp).")
@@ -2217,7 +2221,9 @@ writes nothing, :UNKNOWN when that was not measured (nothing is written).")
              (not (clautolisp.drawing:entity-family-subentity-p family)))
         (and (member type '("DIMENSION" "LEADER" "TOLERANCE" "HATCH" "MLINE" "SHAPE" "ARC_DIMENSION"
                             "LARGE_RADIAL_DIMENSION" "WIPEOUT" "IMAGE" "MPOLYGON" "VIEWPORT" "LIGHT"
-                            "OLE2FRAME" "CAMERA" "SECTIONOBJECT" "HELIX")
+                            "OLE2FRAME" "CAMERA" "SECTIONOBJECT" "HELIX" "MESH" "3DSOLID" "REGION"
+                            "BODY" "SURFACE" "PLANESURFACE" "EXTRUDEDSURFACE" "LOFTEDSURFACE"
+                            "REVOLVEDSURFACE" "SWEPTSURFACE" "NURBSURFACE")
                      :test #'equalp)
              t))))
 
@@ -2256,6 +2262,8 @@ and bricscad additionally warn."
     (when (member operator-name '(entmake entmakex))
       (setf pure (%normalise-mtext-direction
                   host (%with-multiline-style host (%with-filled-in-groups host pure))))
+      (setf pure (or (%with-polyline-run host pure)
+                     (return-from %host-add-entity (values nil nil))))
       ;; the groups of an object are not those all entities have
       (let ((refusal (and (not (%object-data-p pure)) (%group-refusal host pure))))
         (when refusal
