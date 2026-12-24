@@ -900,16 +900,6 @@ after Displacement, the first is the displacement."
           (%move-entity host entity (apply #'%translation vector))))
       tokens)))
 
-(defun %cmd-copy (host tokens)
-  "COPY: object selection, RETURN, base point, second point — clones
-the selection (subentity runs included) displaced by the two points, as MOVE."
-  (multiple-value-bind (entities tokens) (%command-selection host tokens)
-    (multiple-value-bind (vector tokens) (%take-displacement tokens)
-      (when vector
-        (dolist (entity entities)
-          (%copy-moved host entity (apply #'%translation vector) :in-command t)))
-      tokens)))
-
 (defun %reference-angle (base tokens)
   "(values DEGREES REST) from an angle to another one: a number, or two points for the first one and
 a point for the second. NIL when the input ends before."
@@ -924,29 +914,6 @@ a point for the second. NIL when the input ends before."
         (if new
             (values (- new old) (cddr tokens))
             (values nil tokens))))))
-
-(defun %cmd-rotate (host tokens)
-  "ROTATE: object selection, RETURN, base point, rotation angle —
-command angular input, read in decimal degrees (the TEXT note on
-AUNITS applies) and applied in radians. Reference: the angle there is, by
-a number or by two points, and the new one, by a number or by a point from
-the base."
-  (multiple-value-bind (entities tokens) (%command-selection host tokens)
-    (let ((base (%command-token-point (first tokens))))
-      (when base
-        (pop tokens)
-        (let ((angle (cond ((%command-option-p (first tokens) "r" "reference")
-                            (multiple-value-bind (angle rest) (%reference-angle base (rest tokens))
-                              (setf tokens rest)
-                              angle))
-                           ((%command-token-number (first tokens))
-                            (%command-token-number (pop tokens))))))
-          (when angle
-            (let ((motion (%rotation base (%command-direction '(0.0d0 0.0d0 1.0d0))
-                                     (* angle (/ pi 180.0d0)))))
-              (dolist (entity entities)
-                (%move-entity host entity motion)))))))
-    tokens))
 
 (defun %cmd-block (host tokens)
   "-BLOCK: block name, base point, object selection, RETURN. Registers
@@ -1301,7 +1268,7 @@ across the line, erasing the originals when the source is deleted."
             (let* ((delete-source
                      (and (%command-option-p (first tokens) "y" "yes")
                           (progn (pop tokens) t))))
-              (when (%command-option-p (first tokens) "n" "no") (pop tokens))
+              (when (and (not delete-source) (%command-option-p (first tokens) "n" "no")) (pop tokens))
               (dolist (entity entities)
                 (%copy-moved host entity
                              (%reflection p1 (%cross-product (%command-direction '(0 0 1))
@@ -1523,8 +1490,6 @@ tokens it did not consume.")
 (define-cador-command "SOLID"  '%cmd-solid)
 (define-cador-command "ERASE"  '%cmd-erase)
 (define-cador-command "MOVE"   '%cmd-move)
-(define-cador-command "COPY"   '%cmd-copy)
-(define-cador-command "ROTATE" '%cmd-rotate)
 (define-cador-command '("BLOCK" "-BLOCK") '%cmd-block)
 ;; The 14 SCHMS-driven commands (schms-call-inventory section 9).
 (define-cador-command "ARC"     '%cmd-arc)

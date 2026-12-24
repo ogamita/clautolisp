@@ -148,46 +148,6 @@ NIL when the first token is not a pick."
 
 ;;; --- OFFSET: distance, then (object, side point) pairs until RETURN ---
 
-(defun %side-sign (a b p)
-  "+1 when P is left of A->B, -1 when right."
-  (if (>= (- (* (- (first b) (first a)) (- (second p) (second a)))
-             (* (- (second b) (second a)) (- (first p) (first a))))
-          0)
-      1 -1))
-
-(defun %offset-entity (host e d side)
-  (case (entity-handle-kind e)
-    (:line
-     (multiple-value-bind (a b) (%line-ends e)
-       (let* ((dir (%vunit (%v- b a)))
-              (n (%v* (* d (%side-sign a b side)) (list (- (second dir)) (first dir))))
-              (copy (%clone-entity-with-run host e)))
-         (%set-line-ends copy (%v+ a n) (%v+ b n)))))
-    ((:circle :arc)
-     (let* ((c (%xy (%entity-group-value e 10)))
-            (r (%num (%entity-group-value e 40)))
-            (outside (> (%vlen (%v- side c)) r))
-            (nr (if outside (+ r d) (- r d))))
-       (when (plusp nr)
-         (let ((copy (%clone-entity-with-run host e)))
-           (%entity-set-group copy 40 nr)))))))
-
-(defun %cmd-offset (host tokens)
-  (let ((d (%command-token-number (first tokens))))
-    (unless d (return-from %cmd-offset tokens))
-    (pop tokens)
-    (loop
-      (cond ((null tokens) (return))
-            ((equal (first tokens) "") (pop tokens) (return))
-            (t (multiple-value-bind (e pick rest) (%take-pick host tokens)
-                 (declare (ignore pick))
-                 (unless e (return))
-                 (let ((side (%command-token-point (first rest))))
-                   (unless side (return))
-                   (setf tokens (rest rest))
-                   (%offset-entity host e d (%xy side)))))))
-    tokens))
-
 ;;; --- BREAK: object (the pick is the first point), second point --------
 
 (defun %cmd-break (host tokens)
@@ -218,6 +178,25 @@ NIL when the first token is not a pick."
                        (t (let ((second (%clone-entity-with-run host e)))
                             (%set-line-ends e a (%v+ a (%v* lo d)))
                             (%set-line-ends second (%v+ a (%v* hi d)) b)))))))
+            (:arc
+             ;; What is between the two points goes.
+             (let* ((c (%xy (%entity-group-value e 10)))
+                    (from (%num (%entity-group-value e 50))) (to (%num (%entity-group-value e 51)))
+                    (sweep (mod (- to from) (* 2 pi)))
+                    (at (lambda (p) (let ((turn (mod (- (%point-angle c p) from) (* 2 pi))))
+                                      ;; past an end is that end
+                                      (cond ((<= turn sweep) turn)
+                                            ((< (- turn sweep) (- (* 2 pi) turn)) sweep)
+                                            (t 0)))))
+                    (one (funcall at p1)) (two (funcall at p2))
+                    (lo (min one two)) (hi (max one two))
+                    (angle (lambda (turn) (mod (+ from turn) (* 2 pi)))))
+               (cond ((and (<= lo 0) (>= hi sweep)) (%erase-entity-and-run host e))
+                     ((<= lo 0) (%entity-set-group e 50 (funcall angle hi)))
+                     ((>= hi sweep) (%entity-set-group e 51 (funcall angle lo)))
+                     (t (let ((second (%clone-entity-with-run host e)))
+                          (%entity-set-group e 51 (funcall angle lo))
+                          (%entity-set-group second 50 (funcall angle hi)))))))
             (:circle
              ;; The run counter-clockwise from the first point to the second
              ;; goes; the circle becomes the ARC from the second to the first.
@@ -234,128 +213,9 @@ NIL when the first token is not a pick."
                (%erase-entity-and-run host e)))))))
     tokens))
 
-;;; --- FILLET / CHAMFER of two lines ------------------------------------
-
-(defun %line-intersection-point (a b c d)
-  (let* ((r (%v- b a)) (s (%v- d c))
-         (den (- (* (first r) (second s)) (* (second r) (first s)))))
-    (unless (< (abs den) 1d-12)
-      (let ((tt (/ (- (* (- (first c) (first a)) (second s))
-                      (* (- (second c) (second a)) (first s)))
-                   den)))
-        (%v+ a (%v* tt r))))))
-
-(defun %corner-geometry (e1 p1 e2 p2)
-  "For two picked lines: (values CORNER U1 U2 FAR1 FAR2) -- the corner, the
-unit directions from it toward the PICKED sides, and the end of each line
-that is kept (the one on the picked side)."
-  (multiple-value-bind (a1 b1) (%line-ends e1)
-    (multiple-value-bind (a2 b2) (%line-ends e2)
-      (let ((x (%line-intersection-point a1 b1 a2 b2)))
-        (when x
-          (flet ((toward (a b p)
-                   (let* ((pa (or p (if (> (%vlen (%v- a x)) (%vlen (%v- b x))) a b)))
-                          (far (if (> (%vlen (%v- a x)) (%vlen (%v- b x))) a b))
-                          (u (%vunit (%v- pa x))))
-                     (when (< (%vlen (%v- pa x)) 1d-12) (setf u (%vunit (%v- far x))))
-                     ;; keep the end on the picked side of the corner
-                     (values u (if (> (reduce #'+ (mapcar #'* (%v- a x) u))
-                                      (reduce #'+ (mapcar #'* (%v- b x) u)))
-                                   a b)))))
-            (multiple-value-bind (u1 far1) (toward a1 b1 p1)
-              (multiple-value-bind (u2 far2) (toward a2 b2 p2)
-                (values x u1 u2 far1 far2)))))))))
-
-(defun %shared-properties (e1 e2)
-  "The common properties of what FILLET and CHAMFER make: those that the lines E1 and E2 share."
-  (loop for code in '(62 420 6 48 370 440)
-        for value = (%entity-group-value e1 code)
-        when (and value (equalp value (%entity-group-value e2 code)))
-          collect (cons code value)))
-
-(defun %fillet-lines (host e1 p1 e2 p2 r)
-  (multiple-value-bind (x u1 u2 far1 far2) (%corner-geometry e1 p1 e2 p2)
-    (when x
-      (if (< r 1d-12)
-          (progn (%set-line-ends e1 far1 x) (%set-line-ends e2 x far2))
-          (let* ((cosang (max -1d0 (min 1d0 (reduce #'+ (mapcar #'* u1 u2)))))
-                 (half (/ (acos cosang) 2))
-                 (dt (/ r (tan half)))
-                 (t1 (%v+ x (%v* dt u1)))
-                 (t2 (%v+ x (%v* dt u2)))
-                 (bis (%vunit (%v+ u1 u2)))
-                 (c (%v+ x (%v* (/ r (sin half)) bis)))
-                 (a1 (atan (- (second t1) (second c)) (- (first t1) (first c))))
-                 (a2 (atan (- (second t2) (second c)) (- (first t2) (first c))))
-                 (ccw (plusp (- (* (first u1) (second u2)) (* (second u1) (first u2)))))
-                 (norm (lambda (a) (mod a (* 2 pi)))))
-            (%set-line-ends e1 far1 t1)
-            (%set-line-ends e2 t2 far2)
-            (%command-entity host (list* (cons 0 "ARC")
-                                        (cons 8 (%entity-group-value e1 8))
-                                        (cons 10 (list (first c) (second c) 0.0d0))
-                                        (cons 40 r)
-                                        ;; ARCs run counter-clockwise
-                                        (cons 50 (funcall norm (if ccw a2 a1)))
-                                        (cons 51 (funcall norm (if ccw a1 a2)))
-                                        (append (%shared-properties e1 e2)
-                                                ;; the products give it the current one
-                                                (unless (or (%entity-group-value e1 440)
-                                                            (%entity-group-value e2 440))
-                                                  (funcall '%current-transparency-groups host))))))))))
-
-(defun %chamfer-lines (host e1 p1 e2 p2 d1 d2)
-  (multiple-value-bind (x u1 u2 far1 far2) (%corner-geometry e1 p1 e2 p2)
-    (when x
-      (let ((q1 (%v+ x (%v* d1 u1))) (q2 (%v+ x (%v* d2 u2))))
-        (%set-line-ends e1 far1 q1)
-        (%set-line-ends e2 q2 far2)
-        (unless (and (zerop d1) (zerop d2))
-          (%command-entity host (list* (cons 0 "LINE")
-                                      (cons 8 (%entity-group-value e1 8))
-                                      (cons 10 (list (first q1) (second q1) 0.0d0))
-                                      (cons 11 (list (first q2) (second q2) 0.0d0))
-                                      (%shared-properties e1 e2))))))))
-
-(defun %cmd-fillet (host tokens)
-  (cond
-    ((%command-option-p (first tokens) "r" "radius")
-     (let ((r (%command-token-number (second tokens))))
-       (when r (ignore-errors (host-setvar host "FILLETRAD" r)))
-       (nthcdr 2 tokens)))
-    (t
-     (multiple-value-bind (e1 p1 rest) (%take-pick host tokens)
-       (multiple-value-bind (e2 p2 rest) (and e1 (%take-pick host rest))
-         (if (and e1 e2 (eq (entity-handle-kind e1) :line) (eq (entity-handle-kind e2) :line))
-             (progn (%fillet-lines host e1 p1 e2 p2
-                                   (%num (%sysvar-value host "FILLETRAD" 0.0d0)))
-                    rest)
-             tokens))))))
-
-(defun %cmd-chamfer (host tokens)
-  (cond
-    ((%command-option-p (first tokens) "d" "distance")
-     (let ((d1 (%command-token-number (second tokens)))
-           (d2 (%command-token-number (third tokens))))
-       (when d1 (ignore-errors (host-setvar host "CHAMFERA" d1)))
-       (when d2 (ignore-errors (host-setvar host "CHAMFERB" d2)))
-       (nthcdr 3 tokens)))
-    (t
-     (multiple-value-bind (e1 p1 rest) (%take-pick host tokens)
-       (multiple-value-bind (e2 p2 rest) (and e1 (%take-pick host rest))
-         (if (and e1 e2 (eq (entity-handle-kind e1) :line) (eq (entity-handle-kind e2) :line))
-             (progn (%chamfer-lines host e1 p1 e2 p2
-                                    (%num (%sysvar-value host "CHAMFERA" 0.0d0))
-                                    (%num (%sysvar-value host "CHAMFERB" 0.0d0)))
-                    rest)
-             tokens))))))
-
 (define-cador-command "TRIM"    '%cmd-trim)
 (define-cador-command "EXTEND"  '%cmd-extend)
-(define-cador-command "OFFSET"  '%cmd-offset)
 (define-cador-command "BREAK"   '%cmd-break)
-(define-cador-command "FILLET"  '%cmd-fillet)
-(define-cador-command "CHAMFER" '%cmd-chamfer)
 
 ;;; --- -OVERKILL (Express Tools): exact duplicates erased -----------------
 ;;; Selection, RETURN, then the options line (RETURN for the defaults).

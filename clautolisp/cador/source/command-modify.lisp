@@ -122,36 +122,10 @@ property group) when absent."
 (defun %entity-scale (host entity base k)
   (%move-entity host entity (%scaling base (%num k))))
 
-(defun %cmd-scale (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host tokens)
-    (let ((base (%command-token-point (first rest)))
-          (k (%command-token-number (second rest))))
-      (when (and base k)
-        (setf rest (cddr rest))
-        (dolist (e entities) (%entity-scale host e base k)))
-      rest)))
-
 ;;; --- ALIGN: selection, source/destination pairs, RETURN, scale? -------
 ;;; Two pairs, no scaling: s1 goes to d1, the s1->s2 direction turns onto
 ;;; d1->d2 (measured: (0,0)-(2,0) aligned (0,0)->(1,1), (2,0)->(1,3) gives
 ;;; (1,1)-(1,3) on both vendors).
-(defun %cmd-align (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host tokens)
-    (multiple-value-bind (points rest) (%take-points rest)
-      (when (%command-option-p (first rest) "n" "no" "y" "yes") (pop rest))
-      (when (>= (length points) 2)
-        (let* ((s1 (first points)) (d1 (second points))
-               (s2 (third points)) (d2 (fourth points))
-               (angle (if (and s2 d2)
-                          (- (atan (- (second d2) (second d1)) (- (first d2) (first d1)))
-                             (atan (- (second s2) (second s1)) (- (first s2) (first s1))))
-                          0.0d0))
-               (dx (- (first d1) (first s1))) (dy (- (second d1) (second s1))))
-          (dolist (e entities)
-            (%entity-rotate-one host e (first s1) (second s1) angle)
-            (%entity-translate host e dx dy 0.0d0))))
-      rest)))
-
 ;;; --- EXPLODE: polylines into their LINE / ARC spans -------------------
 (defun %span-entity-data (entity p q bulge z)
   "The LINE or ARC a polyline span P->Q with BULGE becomes, with ENTITY's
@@ -226,11 +200,10 @@ layer and property groups."
                    (unless more (return))
                    (dolist (e more) (pushnew e entities))
                    (setf tokens (append rest (rest tokens))))))))
-    (let ((base (%command-token-point (first tokens)))
-          (second (%command-token-point (second tokens))))
-      (when (and base second)
-        (setf tokens (cddr tokens))
-        (let ((d (%v- second base)))
+    (multiple-value-bind (d rest) (%take-displacement tokens)
+      (setf tokens rest)
+      (when d
+        (progn
           (flet ((inside-p (p)
                    (some (lambda (w) (multiple-value-bind (x0 y0 x1 y1)
                                          (%rect-corners (first w) (second w))
@@ -261,41 +234,6 @@ layer and property groups."
 ;;; --- LENGTHEN: _DElta / _Total / _Percent, then picks until RETURN ----
 ;;; Measured on BricsCAD: _DE 1, pick (4,0) on (0,0)-(4,0) -> (0,0)-(5,0):
 ;;; the end NEAREST the pick moves along the line.
-(defun %cmd-lengthen (host tokens)
-  (let ((mode nil) (amount nil))
-    (cond ((%command-option-p (first tokens) "de" "delta") (setf mode :delta))
-          ((%command-option-p (first tokens) "t" "total") (setf mode :total))
-          ((%command-option-p (first tokens) "p" "percent") (setf mode :percent)))
-    (unless mode (return-from %cmd-lengthen tokens))
-    (pop tokens)
-    (setf amount (%command-token-number (first tokens)))
-    (unless amount (return-from %cmd-lengthen tokens))
-    (pop tokens)
-    (loop
-      (multiple-value-bind (picked pick)
-          (if (%entsel-token-p (first tokens))
-              (%entsel-entity host (first tokens))
-              (let ((p (%command-token-point (first tokens))))
-                (values (and p (%pick-entity host p)) p)))
-        (cond ((null tokens) (return))
-              ((equal (first tokens) "") (pop tokens) (return))
-              ((null pick) (return))
-              (t (pop tokens)
-                 (let ((e picked))
-                   (when (and e (eq (entity-handle-kind e) :line))
-                     (let* ((a (%entity-group-value e 10)) (b (%entity-group-value e 11))
-                            (at-b (<= (%vlen (%v- (%xy pick) (%xy b)))
-                                      (%vlen (%v- (%xy pick) (%xy a)))))
-                            (from (if at-b a b)) (to (if at-b b a))
-                            (len (%vlen (%v- to from)))
-                            (new-len (ecase mode
-                                       (:delta (+ len amount))
-                                       (:total amount)
-                                       (:percent (* len (/ amount 100.0d0)))))
-                            (end (%v+ from (%v* new-len (%vunit (%v- to from))))))
-                       (%entity-set-group e (if at-b 11 10) end))))))))
-    tokens))
-
 ;;; --- MATCHPROP: source object, destination objects until RETURN -------
 ;;; Measured on BricsCAD: the destination takes the source's colour (and
 ;;; layer, linetype ... ); a property the source has BYLAYER is removed.
@@ -359,11 +297,8 @@ layer and property groups."
 
 (define-cador-command "CHPROP"      '%cmd-chprop)
 (define-cador-command "CHANGE"      '%cmd-change)
-(define-cador-command "SCALE"       '%cmd-scale)
-(define-cador-command "ALIGN"       '%cmd-align)
 (define-cador-command "EXPLODE"     '%cmd-explode)
 (define-cador-command "STRETCH"     '%cmd-stretch)
-(define-cador-command "LENGTHEN"    '%cmd-lengthen)
 (define-cador-command "MATCHPROP"   '%cmd-matchprop)
 (define-cador-command "SETBYLAYER"  '%cmd-setbylayer)
 (define-cador-command "CONVERTPOLY" '%cmd-convertpoly)

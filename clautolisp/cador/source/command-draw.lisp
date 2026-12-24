@@ -72,34 +72,6 @@ a command-made R13+ entity needs."
 
 ;;; XLINE: a point, then through points until RETURN; Hor or Ver and points,
 ;;; Ang, the angle in degrees and points. Bisect and Offset are not modelled.
-(defun %cmd-xline (host tokens)
-  (let ((direction (cond ((%command-option-p (first tokens) "h" "hor") (pop tokens) '(1.0d0 0.0d0 0.0d0))
-                         ((%command-option-p (first tokens) "v" "ver") (pop tokens) '(0.0d0 1.0d0 0.0d0))
-                         ((and (%command-option-p (first tokens) "a" "ang")
-                               (%command-token-number (second tokens)))
-                          (let ((angle (* (%command-token-number (second tokens)) (/ pi 180))))
-                            (setf tokens (cddr tokens))
-                            (%spatial (%direction angle)))))))
-    (when direction
-      (multiple-value-bind (points rest) (%take-points tokens)
-        (dolist (p points)
-          (%command-entity host (list (cons 0 "XLINE")
-                                      (cons 100 "AcDbEntity") (cons 100 "AcDbXline")
-                                      (cons 8 (%current-layer-name host))
-                                      (cons 10 p) (cons 11 (copy-list direction)))))
-        (return-from %cmd-xline rest))))
-  (let ((base (%command-token-point (first tokens))))
-    (unless base (return-from %cmd-xline tokens))
-    (pop tokens)
-    (multiple-value-bind (throughs rest) (%take-points tokens)
-      (dolist (p throughs)
-        (%command-entity host (list (cons 0 "XLINE")
-                                    (cons 100 "AcDbEntity") (cons 100 "AcDbXline")
-                                    (cons 8 (%current-layer-name host))
-                                    (cons 10 base)
-                                    (cons 11 (%vunit (%v- p base))))))
-      rest)))
-
 ;;; ELLIPSE: axis endpoint, axis endpoint, distance to the other axis --
 ;;; or _Center: center, axis endpoint, distance. Measured: the center is
 ;;; the axis midpoint (or the given center), group 11 the vector from the
@@ -284,7 +256,6 @@ a command-made R13+ entity needs."
 
 (define-cador-command "POINT"   '%cmd-point)
 (define-cador-command "RAY"     '%cmd-ray)
-(define-cador-command "XLINE"   '%cmd-xline)
 (define-cador-command "ELLIPSE" '%cmd-ellipse)
 (define-cador-command "POLYGON" '%cmd-polygon)
 (define-cador-command "TRACE"   '%cmd-trace)
@@ -386,14 +357,26 @@ a tangent (a unit vector). The knots are spaced by the POWER of the chords: 1, 1
                                                        (nth axis (or end-tangent '(0.0d0 0.0d0 0.0d0)))))))))
               (apply #'mapcar #'list coords)))))
 
+(defun %start-of-cubic (points)
+  "The derivative at the first of four POINTS of the cubic through them."
+  (let* ((at (let ((sum 0.0d0))
+               (cons 0.0d0 (loop for (a b) on points while b
+                                 collect (incf sum (sqrt (%vlen (%v- b a))))))))
+         (weights (loop for i from 1 to 3
+                        collect (let ((x (nth i at)))
+                                  ;; of Lagrange's polynomials; that of the first point is minus their sum
+                                  (/ (reduce #'* (loop for j from 1 to 3 unless (= i j) collect (- (nth j at))))
+                                     (* x (reduce #'* (loop for j from 1 to 3 unless (= i j) collect (- x (nth j at))))))))))
+    (reduce #'%v+ (loop for point in (rest points) for weight in weights
+                        collect (%v* weight (%v- (%3d point) (%3d (first points))))))))
+
 (defun %closed-fit-spline (host fit)
   "The closed spline through FIT: it keeps the fit points, the first again at the end, and
-has the same unit tangent, 12 and 13, at both ends. 70 has bit 2, periodic, on AutoCAD alone.
-SPEC-UNCERTAIN: the tangent here is that of the periodic spline; the products have another one, of an
-unknown rule (issues/open/deferred-drawing-command-options.issue)."
-  (let* ((controls (nth-value 1 (%fit-closed-spline fit)))
-         (tangent (%vunit (%v- (second controls) (first controls))))
-         (points (append fit (list (first fit)))))
+has the same unit tangent, 12 and 13, at both ends: that of the cubic polynomial through its first four
+points, whose parameters are spaced by the square roots of the chords. 70 has bit 2, periodic, on AutoCAD
+alone."
+  (let* ((points (append fit (list (first fit))))
+         (tangent (%vunit (%start-of-cubic (subseq points 0 4)))))
     (multiple-value-bind (knots controls) (%fit-spline points :start-tangent tangent :end-tangent tangent)
       (%command-entity
        host

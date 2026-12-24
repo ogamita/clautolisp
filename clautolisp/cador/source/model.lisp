@@ -146,6 +146,10 @@ world, (POINT DIRECTION ARC) (command-last-point.lisp).")
                              :accessor cador-rectangle-choices
                              :documentation "What RECTANG keeps for the next one: a property
 list of CUT, ROUND, WIDTH, ELEVATION, THICKNESS and ROTATION.")
+   (edit-choices             :initform '()
+                             :accessor cador-edit-choices
+                             :documentation "What the editing commands keep for the next one: a
+property list of OFFSET-ERASES and OFFSET-LAYER, the current one.")
    (last-text                :initform nil
                              :accessor cador-last-text
                              :documentation "The place of the last text of

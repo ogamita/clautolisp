@@ -1455,6 +1455,20 @@ do in every dialect."
  '(("probe" . "probes/sunset/probe-drawing-options.lsp")))
 
 (register-dialect-warning
+ :tag "edit-option"
+ :title "The options of the editing commands that the products take otherwise"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [edit-option] in C:DEMO: COMMAND given JOIN of a line or an arc and what only meets it: nothing is joined on AutoCAD, a polyline on BricsCAD"
+ :dialects
+ "The BricsCAD dialects do as BricsCAD, the others as AutoCAD."
+ :rationale
+ "JOIN makes a polyline of lines and arcs that meet on BricsCAD; on AutoCAD the first one has to be a polyline."
+ :references
+ '(("probe" . "probes/sunset/probe-edit-options.lsp")))
+
+(register-dialect-warning
  :tag "zoom-option"
  :title "The options O, In, Out and Right of ZOOM"
  :kind :vendor-divergence
