@@ -241,13 +241,13 @@ everything recorded. Returns :MARK, :EVERYTHING, or NIL with nothing to undo."
     nil))
 
 (defun cador-undoctl (host)
-  "The live UNDOCTL: 1 enabled, 2 one-step, 4 auto, 8 a group is open, plus
-the stored bits cador does not model."
+  "The live UNDOCTL: 1 enabled, 2 one-step, 4 auto, 8 a group is open, plus the stored bits cador does not model,
+which BricsCAD does not have. With Control One, AutoCAD has no 4 (probe-more-commands-4.lsp)."
   (let ((state (%undo-state host)))
-    (logior (undo-state-other-bits state)
+    (logior (if (%bricscad-p) 0 (undo-state-other-bits state))
             (if (undo-state-enabled state) 1 0)
             (if (undo-state-one state) 2 0)
-            (if (undo-state-auto state) 4 0)
+            (if (and (undo-state-auto state) (or (not (undo-state-one state)) (%bricscad-p))) 4 0)
             (if (plusp (undo-state-depth state)) 8 0))))
 
 ;;; --- The UNDO and U commands ------------------------------------------
@@ -276,16 +276,21 @@ the stored bits cador does not model."
 [Auto/Control/BEgin/End/Mark/Back] <1>."
   (let ((token (first tokens)))
     (cond
-      ((or (null tokens) (equal token ""))
+      ;; the number comes with the next call
+      ((or (null tokens) (%note-input-end token)) tokens)
+      ((equal token "")
        (%signal-undo-event :vlr-undosubcommandnumber 1)
        (cador-undo-steps host 1)
        (rest tokens))
       ((or (realp token) (%command-token-number token))
-       (let ((count (if (realp token) token (%command-token-number token))))
-         (setf count (max 0 (round count)))
-         (%signal-undo-event :vlr-undosubcommandnumber count)
-         (cador-undo-steps host count))
-       (rest tokens))
+       (let ((count (round (if (realp token) token (%command-token-number token)))))
+         (cond ((plusp count)
+                (%signal-undo-event :vlr-undosubcommandnumber count)
+                (cador-undo-steps host count)
+                (rest tokens))
+               ;; asked again
+               (t (%note-refused-input "~A, the number of steps of UNDO" token)
+                  (%cmd-undo host (rest tokens))))))
       ((%command-option-p token "be" "begin")
        (%signal-undo-event :vlr-undosubcommandbegin)
        (cador-undo-begin host) (rest tokens))

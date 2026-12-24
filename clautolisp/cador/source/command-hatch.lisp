@@ -167,9 +167,9 @@ ISLAND when it lies inside another selected boundary."
                  (%point-inside-outline-p p (%entity-outline host other))))
           boundaries)))
 
-(defun %hatch-data (host boundaries name scale angle)
-  (let ((assoc (eql 1 (%sysvar-value host "HPASSOC" 1)))
-        (solid (string-equal name "SOLID")))
+(defun %hatch-data (host boundaries name scale angle
+                    &optional (assoc (eql 1 (%sysvar-value host "HPASSOC" 1))))
+  (let ((solid (string-equal name "SOLID")))
     (append (list (cons 0 "HATCH") (cons 100 "AcDbEntity")
                   (cons 8 (%current-layer-name host)) (cons 100 "AcDbHatch")
                   (cons 10 (list 0.0d0 0.0d0 *command-elevation*)) (cons 210 (list 0.0d0 0.0d0 1.0d0))
@@ -240,7 +240,7 @@ SCALE ANGLE-RADIANS REMAINING)."
 ;;; pattern, _Select objects (or an internal point) adds boundaries.
 (defun %cmd-hatch (host tokens)
   (multiple-value-bind (name scale angle) (%hatch-settings host)
-    (let ((boundaries '()))
+    (let ((boundaries '()) (drawn nil) (temporary '()))
       (loop
         (let ((token (first tokens)))
           (cond ((null tokens) (return))
@@ -254,14 +254,34 @@ SCALE ANGLE-RADIANS REMAINING)."
                    (setf tokens rest)
                    (dolist (e entities)
                      (when (%closed-boundary-p e) (pushnew e boundaries)))))
+                ((%command-option-p token "w" "draw" "drawboundary")
+                 (%report-edit-option "draW boundary of -HATCH" "the boundary is drawn with the options of PLINE"
+                                      "there is no such option")
+                 (when (%command-bricscad-p) (return))
+                 (pop tokens)
+                 (let ((retained (and (not (%note-input-end (first tokens))) (%yes-answer-p (pop tokens)))))
+                   (loop
+                     (cond ((or (null tokens) (%note-input-end (first tokens))) (return))
+                           ((%command-token-point (first tokens))
+                            (let ((before (host-entlast host)))
+                              (setf tokens (%cmd-pline host tokens))
+                              (let ((entity (%entlast-entity host)))
+                                (unless (or (equal before (host-entlast host)) (null entity))
+                                  (setf drawn t)
+                                  (unless retained (push entity temporary))
+                                  (when (%closed-boundary-p entity) (push entity boundaries))))))
+                           (t (when (equal (first tokens) "") (pop tokens)) (return))))))
                 ((%command-token-point token)
                  (pop tokens)
                  (let ((e (%enclosing-boundary host (%xy (%command-token-point token)))))
                    (when e (pushnew e boundaries))))
                 (t (return)))))
       (when boundaries
-        (%command-entity host (%hatch-data host (nreverse boundaries) name scale angle))
-        (%set-hatch-settings host name scale angle))))
+        ;; a hatch with a drawn boundary is not associative
+        (%command-entity host (%hatch-data host (nreverse boundaries) name scale angle
+                                           (and (not drawn) (eql 1 (%sysvar-value host "HPASSOC" 1)))))
+        (%set-hatch-settings host name scale angle))
+      (dolist (entity temporary) (%entity-delete host entity))))
   tokens)
 
 ;;; -HATCHEDIT / HATCHEDIT: the hatch, then _Properties name scale angle

@@ -138,7 +138,7 @@ that name; NIL otherwise."
     token))
 
 (defparameter *commands-of-one-call*
-  '("NEW" "OPEN" "CLOSE" "CLOSEALL" "QSAVE" "SAVE" "SAVEAS" "LOAD" "MENULOAD" "CUILOAD" "UNDO" "U" "REDO")
+  '("NEW" "OPEN" "CLOSE" "CLOSEALL" "QSAVE" "SAVE" "SAVEAS" "LOAD" "MENULOAD" "CUILOAD" "U" "REDO")
   "The commands that are never open: running them again is no way to go on.")
 
 (defun %header-values (drawing)

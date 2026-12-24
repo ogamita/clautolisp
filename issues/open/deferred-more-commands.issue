@@ -38,13 +38,21 @@ LAYMCH was measured on AutoCAD only: driven by COMMAND it hangs BricsCAD V27.
 
 Measured with =probes/sunset/probe-image-and-clip.lsp= and =-2.lsp= (AutoCAD 2022, BricsCAD V25 and V27).
 
+* Done in 2.6.126
+
+- VPLAYER (Freeze, Thaw, Reset, Newfrz, Vpvisdflt) and LAYVPI, which BricsCAD V25 does not have;
+- UNDO is open over several calls of COMMAND;
+- -PURGE drops the blocks of erased dimensions, and has Zero, Empty, Groups, Mlinestyles and Regapps;
+- draW boundary of -HATCH (AutoCAD only).
+
+Measured with =probes/sunset/probe-more-commands-4.lsp= and =-5.lsp= (AutoCAD 2022, BricsCAD V25 and V27).
+
 * What remains
 
 - the clipboard (COPYBASE, COPYCLIP, CUTCLIP, PASTECLIP);
-- LAYVPI, LAYWALK, and the Settings of LAYOFF and LAYFRZ (what is done in a viewport);
+- LAYWALK, and the Settings of LAYOFF and LAYFRZ (what is done in a viewport);
 - -XREF of AutoCAD writes the path relative to the drawing (REFPATHTYPE 1); cador keeps it as it was given;
 - VIEWCTR after a VPOINT that is no plan view is that of the plan;
-- -PURGE keeps an anonymous block of a dimension that is erased; both products drop it then (ERASE alone keeps it);
 - Clipdepth of XCLIP changes nothing, as on BricsCAD; AutoCAD refused the number that was probed. The insert is not cut
   in what cador draws. Select polyline of IMAGECLIP gives the points in another order on BricsCAD, not followed;
 - the group 281 of the IMAGEDEF of a BMP or a TIFF is not measured, nor -IMAGEATTACH of a file that is not there;
@@ -53,5 +61,9 @@ Measured with =probes/sunset/probe-image-and-clip.lsp= and =-2.lsp= (AutoCAD 202
   off; an MTEXT that wraps after two words that just fit wraps before them on the products; EXTMIN and EXTMAX are
   smaller on AutoCAD than the boxes of turned inserts, and BricsCAD's count an XLINE in a block;
 - the layers of a reference with VISRETAIN 0, and the references of a drawing on the side (ObjectDBX);
-- UNDO is not open over several calls of COMMAND: =(command "_.UNDO") (command 2)=;
+- the properties of layers in one viewport (Color, Ltype, LWeight, TRansparency of VPLAYER) are read and not kept, and
+  VPLAYEROVERRIDES stays 0; what cador draws does not leave out the layers that are frozen in a viewport;
+- the Z of VIEWCTR in a UCS that is moved is 0 on AutoCAD; here it is that of the UCS, as on BricsCAD;
+- a hatch that gets =_S= for its pattern is named =_SOLID= on AutoCAD, SOLID here;
+- the boundary of a hatch with a bulge that turns clockwise is a straight line in the loops of AutoCAD's form;
 - the options Paper and Match object of SCALETEXT are not measured, nor Settings of LAYISO.
