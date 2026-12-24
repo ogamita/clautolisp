@@ -226,7 +226,7 @@
           (strcat "UNKNOWN-COMMAND " cad-probe--unknown)
           (cons n (reverse out)))))))
 
-(defun cad-probe-run-command-probes ( / osmode cmdecho)
+(defun cad-probe-run-command-probes ( / osmode cmdecho trimmode)
   (setq osmode (getvar "OSMODE") cmdecho (getvar "CMDECHO"))
   (setvar "OSMODE" 0)
   (setvar "CMDECHO" 0)
@@ -297,6 +297,7 @@
 
   ;; S5 geometry: picks as (ename point); classic TRIM / EXTEND (edges
   ;; first, then the object), when the sysvar exists.
+  (setq trimmode (getvar "TRIMEXTENDMODE")) ; a setting of the user, put back at the end
   (vl-catch-all-apply 'setvar (list "TRIMEXTENDMODE" 0))
   (cad-probe--cmd-case "TRIM a line at a cutting edge"
     (function (lambda ( / a)
@@ -660,4 +661,5 @@
 
   (setvar "CMDECHO" cmdecho)
   (setvar "OSMODE" osmode)
+  (if trimmode (setvar "TRIMEXTENDMODE" trimmode))
   (princ))

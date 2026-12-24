@@ -1464,9 +1464,10 @@ do in every dialect."
  :dialects
  "The BricsCAD dialects do as BricsCAD, the others as AutoCAD."
  :rationale
- "JOIN makes a polyline of lines and arcs that meet on BricsCAD; on AutoCAD the first one has to be a polyline."
+ "JOIN makes a polyline of lines and arcs that meet on BricsCAD; on AutoCAD the first one has to be a polyline. TRIM and
+EXTEND keep an edge that they have cut themselves as it was on AutoCAD; on BricsCAD V27 it is no edge any more."
  :references
- '(("probe" . "probes/sunset/probe-edit-options.lsp")))
+ '(("probe" . "probes/sunset/probe-edit-options.lsp") ("probe" . "probes/sunset/probe-trim-extend.lsp")))
 
 (register-dialect-warning
  :tag "zoom-option"

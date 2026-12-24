@@ -17,8 +17,6 @@ Left by deferred-ucs-command (2.6.99). Probes: probes/sunset/probe-ucs-command*.
   direction goes toward the cursor on BricsCAD, so that POLYGON with a radius, OFFSET and LINE after an arc leave
   another point there. BricsCAD V25 snapped points to the entities near them in the probe, OSMODE being 0.
 - getpoint, getcorner and the other prompts with a point typed at the terminal: still in the world.
-- BREAK of an LWPOLYLINE (BricsCAD V27 breaks it at the points of the arc nearest to those given;
-  AutoCAD 2022 waited for more input in the probe).
-- XLINE Bisect and Offset; the options of -MTEXT Linespacing and Columns are read, without effect.
+- The options of -MTEXT Linespacing and Columns are read, without effect.
 - The outline of a flat entity whose 210 is not that of the world is taken from its own coordinates
   by ssget and the windows of commands.
