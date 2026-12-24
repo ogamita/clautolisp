@@ -21,8 +21,11 @@ Left:
   - BREAK in V25 has the second point of a 3D polyline and of a spline elsewhere (it looks for it otherwise).
 - Since 2.6.129 hatches are cut (=command-trim-hatch.lisp=), and the frames of TEXT, MTEXT and, under BricsCAD, ATTDEF
   are edges: =probes/sunset/probe-hatches-frames-overrides.lsp= and =-2.lsp=. Left of them:
-  - hatches with edges that are ellipses or splines are not cut, nor is a hatch by an edge that is one;
-  - a hatch in the selection of Fence or Crossing is passed over;
+  - since 2.6.132 ellipses and splines cut a hatch, and Fence and Crossing take hatches
+    (=probes/sunset/probe-hatches-fence-xref-paths.lsp=). AutoCAD puts short lines in the place of the curve: 34 for
+    the ellipse and 43 for the spline that were measured; what the numbers depend on is not known. BricsCAD writes
+    edges that are ellipses and splines; here it gets a polyline close to the curve;
+  - hatches whose own edges are ellipses or splines are not cut (nor were they on the products, by a line);
   - the group 47, the groups of a gradient, and the seed that BricsCAD gives an associative hatch are left as they were;
   - AutoCAD writes the part of a circular loop as a chord in one case; here it stays an arc;
   - the frame of a text with descenders differs: AutoCAD's own vertical measures of "gjg" and "xxx" are not ours

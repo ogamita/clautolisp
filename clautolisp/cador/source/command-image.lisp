@@ -132,21 +132,24 @@ there are none."
              '(1.0d0 1.0d0 10.0d0 1000.0d0 1.0d6 25.4d0 304.8d0 914.4d0 1609344.0d0))
         1.0d0)))
 
-(defun %define-image (host path)
+(defun %define-image (host path &key in-full name)
   "The handle of the definition of the image in the file PATH, the one there is or a new one. NIL and why, when the
-file cannot be read."
+file cannot be read. IN-FULL keeps the PATH as it is; with NAME a new definition is made, of this name."
   (let* ((file (%image-file host path)) (head (and file (%image-head file)))
-         (name (and file (pathname-name file)))
-         (shown (and file (if (or (find #\/ path) (find #\\ path)) path (uiop:native-namestring file)))))
+         (new name) (name (or name (and file (pathname-name file))))
+         (given (and file (if (or (find #\/ path) (find #\\ path)) path (uiop:native-namestring file))))
+         (kept (and file (if (eq given path) (%path-as-kept host path) given)))
+         (shown (if in-full given kept)))
     (cond
       ((null file) (values nil "there is no such file"))
       ((null head) (values nil "it is no image that can be read"))
       (t
        (let* ((entries (%image-definitions host)))
-         (or (cdr (find-if (lambda (entry)
-                             (let ((definition (safe-find-entity (cador-active-drawing host) (cdr entry))))
-                               (equal shown (%entity-group-value definition 1))))
-                           entries))
+         (or (and (null new)
+                  (cdr (find-if (lambda (entry)
+                                  (let ((definition (safe-find-entity (cador-active-drawing host) (cdr entry))))
+                                    (member (%entity-group-value definition 1) (list given kept) :test #'equal)))
+                                entries)))
              (let ((dictionary (%image-dictionary host t)) (free name))
                ;; another file with that name
                (when (assoc name entries :test #'string-equal)

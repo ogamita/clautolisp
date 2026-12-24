@@ -486,6 +486,17 @@ and styles."
                                       names))
           :test #'string-equal :from-end t))))
 
+(defun %attached-file (host path)
+  "The file that PATH, given to Attach, means: also from the directory of the drawing."
+  (or (cador-find-drawing-file path)
+      (let ((drawing (clautolisp.drawing:drawing-path (cador-active-drawing host))))
+        (and drawing
+             (string/= path "")
+             (let ((file (ignore-errors
+                          (probe-file (merge-pathnames (uiop:parse-unix-namestring (substitute #\/ #\\ path))
+                                                       (uiop:pathname-directory-pathname drawing))))))
+               (and file (pathname-name file) file))))))
+
 (defun %xref-attach (host tokens overlay)
   "The options Attach and Overlay: the file, or on AutoCAD the name of a reference, then what INSERT asks."
   (loop
@@ -497,7 +508,8 @@ and styles."
           (when (%command-bricscad-p) (return tokens)))
         (let ((name (or there (%file-block-name answer))))
           (multiple-value-bind (donep reason)
-              (if there t (cador-define-external-reference host answer name overlay))
+              (if there t (cador-define-external-reference host (%path-as-kept host answer) name overlay
+                                                                 (%attached-file host answer)))
             (cond ((and donep (not (%loaded-reference-p host name))) (return tokens))
                   (donep (return (%insert-named-block host name tokens)))
                   (t (%note-refused-input "~A, for a reference: ~A" answer reason)))))))))
