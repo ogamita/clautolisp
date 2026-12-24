@@ -1,0 +1,18 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: What AutoCAD does of special forms given to APPLY, MAPCAR and VL-CATCH-ALL-APPLY
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Since 2.6.104 =(mapcar 'set ...)=, =(apply 'and ...)= and =(apply 'or ...)= work, as BricsCAD V26 (macOS)
+answered to =probes/sunset/probe-special-forms-as-functions.lsp= on 2026-12-24. Before, they were errors.
+
+Left:
+
+- run the probe on AutoCAD 2022, and on BricsCAD V25 / V27. The other special forms (=SETQ=, =IF=, =PROGN=,
+  =QUOTE=, =COND=, =FOREACH= ...) are refused by APPLY and MAPCAR in every dialect, from BricsCAD's answer.
+- three answers of BricsCAD V26 that clautolisp does not give: =(vl-catch-all-apply 'and '(1 nil))= is an
+  error there, nil here; =(apply or '(nil 1))= and =((eval 'and) 1 nil)=, with the value and not the name,
+  are errors there too. They need AutoCAD's answers first, to report a divergence.

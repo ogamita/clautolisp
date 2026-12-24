@@ -14613,6 +14613,20 @@ or read-only property, or a value it does not take, is an error."
   (dispatch-autolisp-command arguments)
   nil)
 
+;;; The functions of SET, AND and OR, whose direct calls are special forms too: APPLY, MAPCAR,
+;;; VL-EVERY and the others call these, on values. Measured on BricsCAD V26
+;;; (probes/sunset/probe-special-forms-as-functions.lsp, 2026-12-24), where the other special forms
+;;; -- SETQ, IF, PROGN, QUOTE, COND ... -- are refused there, as here.
+
+(defun builtin-set-function (place value)
+  (clautolisp.autolisp-runtime:set-autolisp-place place value (current-evaluation-context)))
+
+(defun builtin-and-function (&rest arguments)
+  (if (every #'identity arguments) (autolisp-true) nil))
+
+(defun builtin-or-function (&rest arguments)
+  (if (some #'identity arguments) (autolisp-true) nil))
+
 (defun builtin-command-s-function (&rest arguments)
   ;; The same for COMMAND-S, whose unknown command is an error on AutoCAD.
   (dispatch-autolisp-command arguments (current-evaluation-context) t)
@@ -16054,6 +16068,9 @@ current. Returns T."
    (make-core-builtin-subr "VL-VBALOAD"              #'builtin-vl-vbaload)
    (make-core-builtin-subr "VL-VBARUN"               #'builtin-vl-vbarun)
    (make-core-builtin-subr "VL-CMDF"                 #'builtin-vl-cmdf)
+   (make-core-builtin-subr "SET"                     #'builtin-set-function)
+   (make-core-builtin-subr "AND"                     #'builtin-and-function)
+   (make-core-builtin-subr "OR"                      #'builtin-or-function)
    (make-core-builtin-subr "COMMAND"                 #'builtin-command-function)
    (make-core-builtin-subr "COMMAND-S"               #'builtin-command-s-function)
    (make-core-builtin-subr "VL-ACAD-DEFUN"           #'builtin-vl-acad-defun)
