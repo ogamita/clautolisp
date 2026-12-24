@@ -458,6 +458,7 @@ application for headless interactive/scriptable testing (generalises cador)."
    ;; constants runs; cador-activex-enumeration-constants-unbound).
    (:file "autolisp-builtins-core/source/activex-constants-table")
    (:file "autolisp-builtins-core/source/api")
+   (:file "autolisp-builtins-core/source/vle-entities")
    (:file "autolisp-builtins-core/source/utility-object")
    (:file "autolisp-builtins-core/source/com-servers")
    (:file "autolisp-builtins-core/source/diesel")

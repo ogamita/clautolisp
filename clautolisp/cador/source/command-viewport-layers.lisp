@@ -140,6 +140,59 @@ group of the value.")
                                 overrides
                                 (sort (copy-list overrides) #'< :key (lambda (pair) (parse-integer (car pair) :radix 16))))))))
 
+;;; What VL-VPLAYER-GET-... and VL-VPLAYER-SET-... of BricsCAD do: probes/sunset/probe-vl-vplayer.lsp.
+
+(defmethod clautolisp.autolisp-host:host-layout-viewport ((host cador) number)
+  (let ((viewport (and (not (eql 1 (cador-tilemode host)))
+                       (find number (%sheet-viewports host) :key #'%viewport-number))))
+    (and viewport (handle->ename host (entity-handle-id viewport)))))
+
+(defmethod clautolisp.autolisp-host:host-viewport-layer-property ((host cador) layer viewport property)
+  (let ((own (assoc (ename->handle viewport 'vl-vplayer host) (%layer-overrides host layer property) :test #'equalp)))
+    (if own
+        (let ((value (cdr own)))
+          (values (ecase property
+                    (:color (if (eql #xC2 (ldb (byte 8 24) value))
+                                (cons 420 (ldb (byte 24 0) value))
+                                (cons 62 (ldb (byte 16 0) value))))
+                    (:ltype (%linetype-name-of-handle host value))
+                    (:lweight value)
+                    (:transparency (ldb (byte 8 0) value)))
+                  t))
+        (values (ecase property
+                  (:color (let ((true (%layer-record-group host layer 420)))
+                            (if true (cons 420 true) (cons 62 (abs (or (%layer-record-group host layer 62) 7))))))
+                  (:ltype (or (%layer-record-group host layer 6) "Continuous"))
+                  (:lweight (or (%layer-record-group host layer 370) -3))
+                  (:transparency (let ((group (%layer-transparency-group host layer)))
+                                   (if group (ldb (byte 8 0) group) 255))))
+                nil))))
+
+(defun %linetype-name-of-handle (host handle)
+  (loop for name in (%table-names-sorted host :ltype)
+        when (equalp handle (clautolisp.drawing:ensure-record-handle (cador-active-drawing host)
+                                                                     (cador-find-table-record host :ltype name)))
+          return name))
+
+(defmethod clautolisp.autolisp-host:host-put-viewport-layer-property ((host cador) layers viewports property value)
+  (let ((group (and value
+                    (ecase property
+                      (:color (%viewport-color-group (cdr value) (and (eql 420 (car value)) (cdr value))))
+                      (:ltype (clautolisp.drawing:ensure-record-handle
+                               (cador-active-drawing host) (cador-find-table-record host :ltype value)))
+                      (:lweight value)
+                      (:transparency (logior #x2000000 value))))))
+    (dolist (layer layers)
+      (let ((overrides (%layer-overrides host layer property)))
+        (dolist (viewport viewports)
+          (let* ((handle (ename->handle viewport 'vl-vplayer host)) (known (assoc handle overrides :test #'equalp)))
+            (setf overrides (cond ((null group) (remove known overrides))
+                                  (known (substitute (cons handle group) known overrides))
+                                  (t (append overrides (list (cons handle group))))))))
+        (when (or overrides (%layer-overrides host layer property))
+          (%set-layer-overrides host layer property overrides))))
+    t))
+
 (defun %layer-has-value-p (host name property value)
   (ecase property
     (:color (let ((true (%layer-record-group host name 420)))

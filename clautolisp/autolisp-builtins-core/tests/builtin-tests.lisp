@@ -5656,7 +5656,7 @@ palette entry."
                   "VLE-ENAME-VALID" "VLE-END-TRANSACTION"
                   "VLE-START-TRANSACTION" "VLE-ENTGET" "VLE-ENTGET-M"
                   "VLE-ENTGET-MASSOC" "VLE-ENTMOD" "VLE-ENTMOD-M"
-                  "VLE-EXTENSIONS-ACTIVE" "VLE-GETGEOMEXTENTS"
+                  "VLE-GETGEOMEXTENTS"
                   "VLE-HIDEPROMPTMENU" "VLE-SHOWPROMPTMENU"
                   "VLE-IS-CURVE" "VLE-LICENSELEVEL"
                   "VLE-LISPINSTALL" "VLE-LISPVERSION" "VLE-NTH<X>"
@@ -5667,37 +5667,28 @@ palette entry."
            (subr (and sym (autolisp-symbol-function sym))))
       (is (typep subr 'autolisp-subr) "~A should bind to a SUBR, got ~S" name subr))))
 
-(test m3d-vle-entity-stubs-return-nil
-  "Entity DB / dictionary / table family stubs return nil so user
-code that wraps them in IF / WHEN keeps the falsy branch."
+(test vle-functions-that-give-nil-for-other-objects
+  "What VLE-ENAME-VALID and VLE-COLLECTION->LIST give for something else."
   (reset-autolisp-symbol-table)
-  (dolist (form '("(vle-entmod nil)"
-                  "(vle-dictionary-list)"
-                  "(vle-tblsearch \"LAYER\" \"X\")"
-                  "(vle-table-list \"LAYER\")"
-                  "(vle-is-curve 'foo)"
-                  "(vle-ename-valid 'foo)"
-                  "(vle-curve-getperimeter 'foo)"
+  (dolist (form '("(vle-ename-valid 'foo)"
                   "(vle-collection->list 'foo)"
-                  "(vle-selectionset->list 'foo)"))
+                  "(vle-selectionset->list nil)"))
     (is (null (run-autolisp-string form :setup-fn #'install-core-into))
-        "~A should return nil under the stub impl" form)))
+        "~A should return nil" form)))
 
 (test m3d-vle-info-stubs-return-strings
-  "LICENSELEVEL / LISPINSTALL / LISPVERSION return string
+  "LISPINSTALL / LISPVERSION return string
 placeholders so user code can format them without nil-checking."
   (reset-autolisp-symbol-table)
-  (dolist (form '("(vle-licenselevel)" "(vle-lispinstall)" "(vle-lispversion)"))
+  (dolist (form '("(vle-lispinstall)" "(vle-lispversion)"))
     (let ((result (run-autolisp-string form :setup-fn #'install-core-into)))
       (is (typep result 'autolisp-string)
           "~A should return a string, got ~S" form result))))
 
-(test m3d-vle-extensions-active-is-true
-  "(vle-extensions-active) returns T — the VLE-* names ARE
-registered, even if many are stubs."
+(test vle-extensions-active-is-a-variable
+  "VLE-EXTENSIONS-ACTIVE is a variable, T, no function (BricsCAD V25 / V27)."
   (reset-autolisp-symbol-table)
-  (let ((result (run-autolisp-string "(vle-extensions-active)"
-                                     :setup-fn #'install-core-into)))
+  (let ((result (run-autolisp-string "vle-extensions-active" :setup-fn #'install-core-into)))
     (is (typep result 'autolisp-symbol))
     (is (string= "T" (autolisp-symbol-name result)))))
 
@@ -6672,7 +6663,6 @@ a test run never writes the user's real configuration."
                   "(vl-annotative-supported 'foo)"
                   "(vl-annotative-get 'foo)"
                   "(vl-subent-atpoint nil)"
-                  "(vl-vplayer-get-color \"Layer\" 1)"
                   "(vl-local-undo-clear)"
                   "(vl-vector-project-pointtoentity '(0 0 0) 'foo nil)"
                   "(bpoly '(0 0))"
@@ -6706,14 +6696,6 @@ representative call (complete-unit-tests.issue coverage backfill)."
                   "(vl-local-undo-push)"
                   "(vl-local-undo-reset)"
                   "(vl-local-undo-steps)"
-                  "(vl-vplayer-get-linetype \"L\" 1)"
-                  "(vl-vplayer-get-lineweight \"L\" 1)"
-                  "(vl-vplayer-get-transparency \"L\" 1)"
-                  "(vl-vplayer-set-color \"L\" 1 1)"
-                  "(vl-vplayer-set-linetype \"L\" 1 \"X\")"
-                  "(vl-vplayer-set-lineweight \"L\" 1 1)"
-                  "(vl-vplayer-set-transparency \"L\" 1 1)"
-                  "(vl-vplayer-set-truecolor \"L\" 1 1)"
                   ;; vl-propagate is documented "always returns nil"; the stub
                   ;; returns the variable's value, which is nil when unbound.
                   "(vl-propagate 'vl-unbound-probe-var)"))
@@ -6768,21 +6750,14 @@ representative call (complete-unit-tests.issue coverage backfill)."
   (reset-autolisp-symbol-table)
   (dolist (form '("(vle-alert \"hi\")"
                   "(vle-compile-shape \"f.shp\")"
-                  "(vle-dictobjname nil \"X\")"
-                  "(vle-dictsearch nil \"X\")"
                   "(vle-displaypause)"
                   "(vle-displayupdate)"
                   "(vle-edittextinplace nil)"
                   "(vle-enableserverbusy t)"
                   "(vle-end-transaction)"
-                  "(vle-start-transaction)"
-                  "(vle-entget-m nil)"
-                  "(vle-entget-massoc nil 0)"
-                  "(vle-entmod-m nil)"
                   "(vle-hidepromptmenu)"
                   "(vle-showpromptmenu)"
-                  "(vle-nth<x>)"
-                  "(vle-table-list-all nil)"))
+                  "(vle-nth<x>)"))
     (is (null (run-autolisp-string form :setup-fn #'install-core-into))
         "~A should return nil under the stub impl" form)))
 

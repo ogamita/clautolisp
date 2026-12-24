@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.36
+#+VERSION: 0.14.37
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -83325,10 +83325,11 @@ BricsCAD Extension Function
 Optimised `tblsearch` for symbol-table lookups.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+~T~ when the table has the record, else ~nil~, where ~tblsearch~ returns its groups; an unknown table is ~nil~ too.
+(Measured on BricsCAD V25 and V27, clautolisp probe =probes/sunset/probe-vle-entities.lsp=.)
 
 *** Side Effects
-Vendor-defined.
+None.
 
 *** Examples
 Not documented in the BricsCAD-Specific LISP Functions catalogue page.
@@ -83360,10 +83361,11 @@ BricsCAD Extension Function
 Optimised `dictsearch` for dictionary lookups.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+~T~ when the dictionary, an entity name, has the entry, else ~nil~, where ~dictsearch~ returns the groups of the
+object. (Measured on BricsCAD V25 and V27, clautolisp probe =probes/sunset/probe-vle-entities.lsp=.)
 
 *** Side Effects
-Vendor-defined.
+None.
 
 *** Examples
 Not documented in the BricsCAD-Specific LISP Functions catalogue page.
@@ -83395,10 +83397,11 @@ BricsCAD Extension Function
 Optimised dictionary-to-entity-name access.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+The entity name of the object of the entry, or ~nil~. The dictionary is an entity name, or the name of one in the
+named object dictionary. (Measured on BricsCAD V25 and V27, clautolisp probe =probes/sunset/probe-vle-entities.lsp=.)
 
 *** Side Effects
-Vendor-defined.
+None.
 
 *** Examples
 Not documented in the BricsCAD-Specific LISP Functions catalogue page.
@@ -83430,10 +83433,11 @@ BricsCAD Extension Function
 Optimised entity-name validity check.
 
 *** Return Values
-Vendor-defined; see Source Notes.
+~T~ for the entity name of an object that is not erased, ~nil~ for anything else. (Measured on BricsCAD V25 and V27,
+clautolisp probe =probes/sunset/probe-vle-entities.lsp=.)
 
 *** Side Effects
-Vendor-defined.
+None.
 
 *** Examples
 Not documented in the BricsCAD-Specific LISP Functions catalogue page.
@@ -86157,14 +86161,15 @@ BricsCAD VLE Library Function
 
 *** Syntax
 #+begin_example
-(vle-extensions-active)
+vle-extensions-active
 #+end_example
 
 *** Description
 this variable indicates whether VLE extensions are present and active : T VLE extensions are active NIL VLE extensions are not active
 
 *** Return Values
-Vendor-defined; see Source Notes.
+A variable, not a function: its value is ~T~ on BricsCAD V25 and V27; calling it is an error there
+(clautolisp probe =probes/sunset/probe-vle-entities.lsp= and =-2.lsp=).
 
 *** Availability
 - AutoCAD 2026: not documented.

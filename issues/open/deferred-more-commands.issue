@@ -69,7 +69,6 @@ Measured with =probes/sunset/probe-hatches-frames-overrides.lsp= and =-2.lsp= (A
   smaller on AutoCAD than the boxes of turned inserts, and BricsCAD's count an XLINE in a block;
 - the layers of a reference with VISRETAIN 0, and the references of a drawing on the side (ObjectDBX);
 - what cador draws does not use the properties that a layer has in one viewport, nor leave out the layers that are
-  frozen in it; the entries of a viewport that is erased stay (BricsCAD drops them); the functions VL-VPLAYER-GET-...
-  and -SET-... of BricsCAD are stubs;
+  frozen in it; the entries of a viewport that is erased stay (BricsCAD drops them);
 - the Z of VIEWCTR in a UCS that is moved is 0 on AutoCAD; here it is that of the UCS, as on BricsCAD;
 - the options Paper and Match object of SCALETEXT are not measured, nor Settings of LAYISO.

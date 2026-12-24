@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.129 / alfe 2.6.129 /
-read-autolisp 2.6.129). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.130 / alfe 2.6.130 /
+read-autolisp 2.6.130). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1001,6 +1001,13 @@ VPLAYER has Color, Ltype, LWeight and TRansparency: the properties a layer has i
 as the CADs keep them, and VPLAYEROVERRIDES tells of them; what the GUI draws does not use them yet. =-HATCH= keeps
 arcs that turn clockwise in the loops of AutoCAD's form. *Change*: under the AutoCAD dialects =_S= as a pattern of
 =-HATCH= names the hatch =_SOLID=, as AutoCAD does. Measured on AutoCAD 2022, BricsCAD V25 and V27.
+
+*2.6.130*: functions of BricsCAD that gave nil do their work: VL-VPLAYER-GET-... and -SET-... (the properties of a
+layer in one viewport), VLE-ENTGET-M, VLE-ENTGET-MASSOC, VLE-ENTMOD, VLE-ENTMOD-M, VLE-ENAME-VALID, VLE-IS-CURVE,
+VLE-CURVE-GETPERIMETER, VLE-TABLE-LIST, VLE-TABLE-LIST-ALL, VLE-TBLSEARCH, VLE-DICTIONARY-LIST, VLE-DICTSEARCH,
+VLE-DICTOBJNAME, VLE-SELECTIONSET->LIST, VLE-START-TRANSACTION and VLE-END-TRANSACTION. VLE-ENTGET gives the default of
+a group that ENTGET leaves out, such as ="ByLayer"= for 6. *Changes*: VLE-EXTENSIONS-ACTIVE is a variable, no function;
+VLE-LICENSELEVEL gives a list; wrong arguments of these functions are errors, not nil. Measured on BricsCAD V25 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

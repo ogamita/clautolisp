@@ -39,6 +39,9 @@
    #:host-object-properties
    #:host-object-property
    #:host-put-object-property
+   #:host-layout-viewport
+   #:host-viewport-layer-property
+   #:host-put-viewport-layer-property
    #:host-entupd
    #:host-entlast
    #:host-entnext
@@ -59,6 +62,7 @@
    #:host-tblsearch
    #:host-tblnext
    #:host-tblobjname
+   #:host-table-records
    ;; --- Dictionaries ---------------------------------------------
    #:host-namedobjdict
    #:host-dictsearch

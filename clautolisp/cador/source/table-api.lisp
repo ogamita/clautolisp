@@ -109,6 +109,13 @@ result is EQ to any other ename for the same record. (ename-eq-identity)"
            (setf (gethash k iterators) (rest remaining))
            (table-record-al-view+extras host next)))))))
 
+(defmethod clautolisp.autolisp-host:host-table-records ((host cador) kind)
+  ;; the *Active of VPORT is several records of one name: once
+  (let ((kind (resolve-table-kind kind 'vle-table-list)))
+    (loop for name in (if (eq kind :block-record) (%block-names host) (%table-names-sorted host kind))
+          for record = (cador-find-table-record host kind name)
+          when record collect (cons (symbol-table-record-name record) (table-record->ename host record)))))
+
 (defmethod host-tblobjname ((host cador) kind name)
   ;; A BLOCK answers its BLOCK entity, not the BLOCK_RECORD (that is the
   ;; entity's 330, and the owner a LINE names): entget-pointers sections 10
