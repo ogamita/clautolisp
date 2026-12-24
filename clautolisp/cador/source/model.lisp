@@ -263,7 +263,12 @@ that is not part of a drawing."))
 ;;; The accessors keep their names and read the ACTIVE document's record, so
 ;;; every caller follows the current document unchanged.
 
+(defstruct local-undo
+  "What VL-LOCAL-UNDO-PUSH keeps: how many PUSHES there are, and the STATE of the DRAWING at the last one."
+  drawing (pushes 0) state)
+
 (defstruct doc-session
+  (local-undo nil)            ; a LOCAL-UNDO, or NIL
   (read-only nil)
   (picksets (make-hash-table :test #'eq))
   (pickfirst nil)

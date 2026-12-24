@@ -63,6 +63,12 @@
    #:host-tblnext
    #:host-tblobjname
    #:host-table-records
+   #:host-local-undo
+   #:host-annotation-scales
+   #:host-add-annotation-scale
+   #:host-remove-annotation-scale
+   #:host-object-annotation-scales
+   #:host-project-to-entity
    ;; --- Dictionaries ---------------------------------------------
    #:host-namedobjdict
    #:host-dictsearch

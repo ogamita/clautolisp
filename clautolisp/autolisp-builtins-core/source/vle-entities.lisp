@@ -324,3 +324,101 @@ VLE-EXTENSIONS-ACTIVE is a variable of BricsCAD, no function (probe-vle-entities
   (if (string= "VLE-EXTENSIONS-ACTIVE" (autolisp-symbol-name symbol))
       (and (not (eq :autocad (%vendor-product))) (autolisp-true))
       (resolve-vla-accessor-value symbol context)))
+
+;;; --- VL-LOCAL-UNDO-..., VL-ANNOTATIVE-... and projection: probe-undo-annotative.lsp --
+
+(defun %local-undo (operation)
+  (let ((result (clautolisp.autolisp-host:host-local-undo (current-evaluation-host) operation)))
+    (if (eq t result) (autolisp-true) result)))
+
+(defun builtin-vl-local-undo-push (&optional entity)
+  "(vl-local-undo-push [entity]): keep the state of the drawing; with an entity too, for BricsCAD then takes back
+what was changed elsewhere as well."
+  (when entity (require-ename entity "VL-LOCAL-UNDO-PUSH"))
+  (%local-undo :push))
+
+(defun builtin-vl-local-undo-pop () (%local-undo :pop))
+(defun builtin-vl-local-undo-steps () (%local-undo :steps))
+(defun builtin-vl-local-undo-reset () (%local-undo :reset))
+(defun builtin-vl-local-undo-clear () (%local-undo :clear))
+
+(defun %annotative-object (object operator-name)
+  "(values NAMES SUPPORTED-P) of the ENAME or VLA-object OBJECT."
+  (let ((host (current-evaluation-host)))
+    (clautolisp.autolisp-host:host-object-annotation-scales
+     host (if (typep object 'autolisp-vla-object)
+              (host-vlax-vla-object->ename host object)
+              (require-ename object operator-name)))))
+
+(defun builtin-vl-annotative-supported (object)
+  (if (nth-value 1 (%annotative-object object "VL-ANNOTATIVE-SUPPORTED")) (autolisp-true) nil))
+
+(defun builtin-vl-annotative-getscales (object)
+  (mapcar #'make-autolisp-string (%annotative-object object "VL-ANNOTATIVE-GETSCALES")))
+
+(defun builtin-vl-annotative-get (object &optional scale)
+  "(vl-annotative-get object [scale]): whether OBJECT has the SCALE, by default the current one."
+  (let ((name (if scale
+                  (require-string scale "VL-ANNOTATIVE-GET")
+                  (host-getvar (current-evaluation-host) "CANNOSCALE"))))
+    (if (member (%vplayer-text name) (%annotative-object object "VL-ANNOTATIVE-GET") :test #'equalp)
+        (autolisp-true)
+        nil)))
+
+(defun builtin-vl-annotative-scalelist ()
+  "The names of the scales of the drawing, the last in the order of the characters first."
+  (mapcar #'make-autolisp-string
+          (sort (copy-list (clautolisp.autolisp-host:host-annotation-scales (current-evaluation-host))) #'string>)))
+
+(defun builtin-vl-annotative-addscale (name paper drawing)
+  "(vl-annotative-addscale name paper drawing): PAPER units of the paper for DRAWING units; T also when it is there."
+  (let ((name (autolisp-string-value (require-string name "VL-ANNOTATIVE-ADDSCALE"))))
+    (dolist (units (list paper drawing))
+      (when (zerop (require-number units "VL-ANNOTATIVE-ADDSCALE"))
+        (signal-builtin-argument-error :invalid-number-argument "VL-ANNOTATIVE-ADDSCALE"
+                                       "VL-ANNOTATIVE-ADDSCALE expects a number that is not 0, got ~S." units)))
+    (if (clautolisp.autolisp-host:host-add-annotation-scale (current-evaluation-host) name paper drawing)
+        (autolisp-true)
+        nil)))
+
+(defun builtin-vl-annotative-removescale (name)
+  "(vl-annotative-removescale name): T also when there is no such scale."
+  (clautolisp.autolisp-host:host-remove-annotation-scale
+   (current-evaluation-host) (autolisp-string-value (require-string name "VL-ANNOTATIVE-REMOVESCALE")))
+  (autolisp-true))
+
+;;; STUB: the functions that give an object scales or take them away: nil, `not done'. See
+;;; deferred-annotative-objects.issue.
+
+(defun %annotative-change (object operator-name)
+  (%annotative-object object operator-name)
+  nil)
+
+(defun builtin-vl-annotative-set (object &optional scale)
+  (declare (ignore scale))
+  (%annotative-change object "VL-ANNOTATIVE-SET"))
+
+(defun builtin-vl-annotative-setscales (object &optional scales)
+  (declare (ignore scales))
+  (%annotative-change object "VL-ANNOTATIVE-SETSCALES"))
+
+(defun builtin-vl-annotative-remove (object &optional scale)
+  (declare (ignore scale))
+  (%annotative-change object "VL-ANNOTATIVE-REMOVE"))
+
+(defun builtin-vl-annotative-reset (object)
+  "T for an object without scales."
+  (if (%annotative-object object "VL-ANNOTATIVE-RESET") nil (autolisp-true)))
+
+(defun builtin-vl-vector-project-pointtoentity (point direction object)
+  "(vl-vector-project-pointtoentity point direction object): where the line through POINT, both ways, meets the area of
+a circle, a closed polyline or a 3DFACE; nil elsewhere."
+  (let ((name "VL-VECTOR-PROJECT-POINTTOENTITY") (host (current-evaluation-host)))
+    (flet ((xyz (point)
+             (let ((point (%curve-point-arg point name)))
+               (list (float (first point) 1d0) (float (second point) 1d0) (float (or (third point) 0) 1d0)))))
+      (clautolisp.autolisp-host:host-project-to-entity
+       host (xyz point) (xyz direction)
+       (if (typep object 'autolisp-vla-object)
+           (host-vlax-vla-object->ename host object)
+           (require-ename object name))))))
