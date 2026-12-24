@@ -312,6 +312,50 @@
       (is (= 7.0d0 tx)) (is (= 9.0d0 ty))                ; anchored on group 11
       (is (= 2 halign)) (is (= 3 valign)))))
 
+;;; deferred-cadgui-text-hatch-rendering -- SHX stroke-font text. A TEXT whose style
+;;; uses an SHX (stroke) font is drawn as glyph strokes (the built-in single-stroke
+;;; font) emitted as :polyline items, instead of the TTF :text primitive.
+
+(test stroke-font-decodes-glyphs
+  (multiple-value-bind (strokes adv) (clautolisp.cador::%stroke-char-glyph #\A)
+    (is (= 3 (length strokes)))              ; two diagonals + crossbar
+    (is (plusp adv))
+    (is (every (lambda (st) (every (lambda (p) (and (realp (car p)) (realp (cdr p)))) st)) strokes)))
+  (multiple-value-bind (strokes adv) (clautolisp.cador::%stroke-char-glyph #\Space)
+    (is (null strokes))                      ; a space draws nothing
+    (is (plusp adv))))                        ; but still advances the pen
+
+(defun %svt-add-style (mock name font)
+  "Install a text STYLE record NAME with primary FONT (group 3) in MOCK."
+  (clautolisp.cador::cador-add-table-record
+   mock (clautolisp.cador::make-symbol-table-record
+         :kind :style :name name
+         :data (list (cons 0 "STYLE") (cons 2 name) (cons 3 font) (cons 40 0.0d0)))))
+
+(test scene-text-with-shx-style-renders-as-stroke-polylines
+  (let ((mock (make-cador)))
+    (%svt-add-style mock "ROMANS" "romans.shx")
+    (host-entmake mock (list (cons 0 "TEXT") (cons 8 "0") (cons 10 '(0.0d0 0.0d0 0.0d0))
+                             (cons 40 1.0d0) (cons 1 "AV") (cons 7 "ROMANS")))
+    (let* ((prims (%scene-list mock))
+           (texts (remove-if-not (lambda (p) (eq :text (first p))) prims))
+           (segs (remove-if-not (lambda (p) (eq :polyline (first p))) prims)))
+      (is (null texts))                        ; SHX style -> strokes, not a :text primitive
+      (is (> (length segs) 4))                 ; several glyph strokes
+      ;; strokes sit in the glyph band: x from ~0 rightward, y within [0, height].
+      (is (every (lambda (p)
+                   (loop for (x y) on (sixth p) by #'cddr
+                         always (and (<= -0.5d0 x 6.0d0) (<= -0.1d0 y 1.2d0))))
+                 segs)))))
+
+(test scene-text-with-ttf-style-keeps-ttf-glyphs
+  (let ((mock (make-cador)))
+    (%svt-add-style mock "ARIALSTYLE" "arial.ttf")
+    (host-entmake mock (list (cons 0 "TEXT") (cons 8 "0") (cons 10 '(0.0d0 0.0d0 0.0d0))
+                             (cons 40 1.0d0) (cons 1 "AV") (cons 7 "ARIALSTYLE")))
+    (let ((texts (remove-if-not (lambda (p) (eq :text (first p))) (%scene-list mock))))
+      (is (= 1 (length texts))))))             ; a TTF style keeps the :TEXT primitive
+
 ;;; deferred-cadgui-text-hatch-rendering -- SOLID hatch fill. A SOLID HATCH emits a
 ;;; (:FILL ... (LOOP...)) display primitive: the leading nine fields are the
 ;;; :POLYLINE contract (the outer boundary is kept for pick/hover/extents) and the

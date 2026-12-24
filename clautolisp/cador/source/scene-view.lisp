@@ -756,6 +756,100 @@ MTEXT content. NIL when the leader has no vertices or landing."
                                       style))))))
         items))))
 
+;;; SHX stroke-font text (deferred-cadgui-text-hatch-rendering). A TEXT whose style
+;;; uses an SHX (stroke) font is drawn as glyph strokes -- the built-in single-stroke
+;;; font (stroke-font.lisp) -- emitted as (:POLYLINE ...) items so they inherit the
+;;; colour / lineweight / linetype plumbing.
+;;;
+;;; The trigger is an explicit ".shx" font file in the style's group 3. The
+;;; AutoCAD / BricsCAD default style "Standard" stores its font bare as "txt"
+;;; (meaning txt.shx, a stroke font), so to be fully faithful the default text would
+;;; stroke as well -- but that sweeping a default change (and leaving MTEXT, still
+;;; TTF here, inconsistent with TEXT for the same style) is a pjb-decision; for now a
+;;; bare / extensionless or .ttf font keeps the TTF :TEXT primitive, and only a
+;;; style whose font ends ".shx" (romans.shx, iso.shx, ...) strokes. Flipping the
+;;; predicate to also treat a bare name as SHX is the one-line change that enables
+;;; the vendor-default behaviour once decided.
+
+(defun %scene-text-style-font (host entity)
+  "The primary font file (STYLE record group 3) of ENTITY's text style (group 7,
+defaulting to \"Standard\"), or NIL when the style / font cannot be resolved."
+  (let* ((style (or (%entity-group-value entity 7) "Standard"))
+         (rec (and (stringp style)
+                   (ignore-errors (cador-find-table-record host :style style)))))
+    (when rec
+      (let ((font (cdr (assoc 3 (symbol-table-record-data rec) :test #'eql))))
+        (and (stringp font) font)))))
+
+(defun %scene-shx-style-p (host entity)
+  "True when ENTITY's text style uses an SHX (stroke) font -- a font file name ending
+in \".shx\" -- so the text is drawn as strokes rather than TTF glyphs."
+  (let ((font (%scene-text-style-font host entity)))
+    (and font
+         (let ((n (string-downcase font)))
+           (and (>= (length n) 4) (string= ".shx" n :start2 (- (length n) 4)))))))
+
+(defun %scene-stroke-text-primitives (host handle entity string ax ay height rot obl wf halign valign)
+  "The (:POLYLINE ...) stroke items tracing STRING with the built-in single-stroke
+font: baseline anchor (AX AY), text HEIGHT, rotation ROT (radians), oblique OBL
+(degrees), width factor WF, and the DXF 72 / 73 justification. Each glyph stroke is
+one open polyline in the entity's colour / lineweight."
+  (let* ((layer (%scene-layer-of entity))
+         (aci (let ((a (%entity-group-value entity 62))) (if (integerp a) a 256)))
+         (style (%scene-entity-style host entity))
+         (tanobl (tan (* obl (/ pi 180.0d0))))
+         (cosr (cos rot)) (sinr (sin rot))
+         (s height)
+         (adv (let ((a 0d0))
+                (loop for ch across string
+                      do (incf a (* (nth-value 1 (%stroke-char-glyph ch)) s wf)))
+                a))
+         (hoff (cond ((member halign '(1 4)) (- (/ adv 2d0)))
+                     ((member halign '(2 5)) (- adv))
+                     (t 0d0)))
+         (voff (cond ((eql valign 2) (- (/ height 2d0)))
+                     ((eql valign 3) (- height))
+                     ((eql halign 4) (- (/ height 2d0)))   ; 72=4 (middle) also centres vertically
+                     (t 0d0)))
+         (penx 0d0)
+         (items '()))
+    (flet ((emit (pts)
+             (when (cdr pts)
+               (let ((flat '()))
+                 (dolist (p pts)
+                   (let* ((lx (+ penx hoff (* (car p) s wf) (* (cdr p) s tanobl)))
+                          (ly (+ (* (cdr p) s) voff)))
+                     (push (%scene-df (+ ax (- (* lx cosr) (* ly sinr)))) flat)
+                     (push (%scene-df (+ ay (* lx sinr) (* ly cosr))) flat)))
+                 (push (list* :polyline handle layer aci nil (nreverse flat) style) items)))))
+      (loop for ch across string
+            do (multiple-value-bind (strokes gadv) (%stroke-char-glyph ch)
+                 (dolist (stroke strokes) (emit stroke))
+                 (incf penx (* gadv s wf)))))
+    (nreverse items)))
+
+(defun %scene-text-stroke-items (host handle entity)
+  "The list of (:POLYLINE ...) stroke items for a TEXT entity whose style uses an SHX
+font, or NIL when the style is TTF / the text is empty (then the caller keeps the TTF
+:TEXT item)."
+  (let ((string (%entity-group-value entity 1)))
+    (when (and (eq (entity-handle-kind entity) :text)
+               (stringp string) (plusp (length string))
+               (%scene-shx-style-p host entity))
+      (let* ((h (let ((v (%entity-group-value entity 72))) (if (integerp v) v 0)))
+             (v (let ((v (%entity-group-value entity 73))) (if (integerp v) v 0)))
+             (anchor (if (and (zerop h) (zerop v))
+                         (%entity-group-value entity 10)
+                         (or (%entity-group-value entity 11) (%entity-group-value entity 10))))
+             (height (%scene-df (or (%entity-group-value entity 40) 1.0d0)))
+             (rot (%scene-df (or (%entity-group-value entity 50) 0.0d0)))
+             (obl (%scene-df (or (%entity-group-value entity 51) 0.0d0)))
+             (wf (%scene-df (or (%entity-group-value entity 41) 1.0d0))))
+        (when (and anchor (> height 1d-9))
+          (%scene-stroke-text-primitives host handle entity string
+                                         (%scene-df (first anchor)) (%scene-df (second anchor))
+                                         height rot obl wf h v))))))
+
 (defun %scene-entity-items (host handle entity)
   "The display item(s) for ENTITY under HANDLE. A block reference expands to its
 member strokes: an INSERT at its placement, a DIMENSION at its anonymous *D block
@@ -776,7 +870,8 @@ nothing is drawable."
                                (lambda (p) p))
            (single)))
       ((eq (entity-handle-kind entity) :text)
-       (or (let ((item (%scene-text-item host handle entity)))
+       (or (%scene-text-stroke-items host handle entity)   ; SHX style -> glyph strokes
+           (let ((item (%scene-text-item host handle entity)))
              (and item (list item)))
            (single)))
       ((eq (entity-handle-kind entity) :mtext)

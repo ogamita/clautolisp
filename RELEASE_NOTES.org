@@ -306,6 +306,16 @@ refactors with no user-visible effect do not require an entry.
   the cadgui canvas paints lines, circles, hatches and text in the current colour
   rather than white. (entmake is unchanged: an entity created with no colour is still
   BYLAYER.)
+- *cadgui draws SHX (stroke-font) text as strokes* (2.5.261). A TEXT whose text style
+  uses an SHX stroke font (a group-3 font file ending =.shx=, e.g. =romans.shx=) now
+  paints as single-stroke glyphs -- a built-in vector font (public-domain Hershey
+  =futural=) tessellated to line segments -- instead of a filled TTF glyph, so the text
+  inherits the colour / lineweight / linetype of ordinary strokes and matches a CAD
+  stroke font. Height, rotation, oblique angle, width factor and the justification are
+  honoured. A TTF style keeps the filled-glyph rendering; the AutoCAD / BricsCAD default
+  "txt" style is left on TTF for now (making the vendor-default =txt.shx= stroke too is a
+  one-line change held for a separate decision). Part of Phase 3 (2D parity) of the
+  cadgui release-3.0 epic (deferred-cadgui-text-hatch-rendering).
 - *More hatch patterns, and dashed hatch lines* (2.5.260). The hatch pattern catalogue
   gains the rest of the ANSI family (ANSI32..ANSI38) transcribed from the stock
   =acad.pat= / =acadiso.pat= that AutoCAD and BricsCAD ship, so =-HATCH= / =HATCHEDIT=

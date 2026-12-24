@@ -54,6 +54,19 @@ anchor (TX TY), the text HEIGHT, the rotation and oblique angle in DEGREES, the
 WFACTOR width factor, the DXF 72 / 73 HALIGN / VALIGN justification codes, and
 the STRING.
 
+A TEXT whose text style uses an SHX (stroke) font — a STYLE group-3 font file name
+ending =.shx= — emits no =:TEXT= primitive at all: cador traces its glyphs with a
+built-in single-stroke vector font (the public-domain Hershey =futural=, decoded in
+=stroke-font.lisp=) and emits each glyph stroke as an ordinary =(:POLYLINE …)= segment
+in the entity's colour / lineweight / linetype, placed by the baseline anchor, HEIGHT,
+rotation, oblique angle, width factor and 72 / 73 justification. So an SHX style draws
+as strokes (matching a CAD stroke font) while a TTF style keeps the filled-glyph
+=:TEXT= primitive. The AutoCAD / BricsCAD default style "Standard" stores its font
+bare as "txt" (= txt.shx), so to be fully faithful default text would stroke too; that
+sweeping default change (and the resulting TEXT/MTEXT inconsistency, MTEXT still being
+TTF here) is held for a separate decision — the =%scene-shx-style-p= predicate is the
+one-line place to widen.
+
 An MTEXT emits instead a paragraph primitive
 
 : (:MTEXT HANDLE LAYER ACI CLOSED (BOX…) RGB LWEIGHT DASHES IX IY HEIGHT ROT-DEG REFWIDTH ATTACH SPACING (SPAN-LINE…))
@@ -78,8 +91,9 @@ prior state; tracking =\T=, alignment =\A=, paragraph props =\p= and the font fa
 of =\f= are dropped); the shell lays the runs out left to right with per-run font,
 colour and transform, word-wrapping across spans to REFWIDTH, stacking the lines at
 CAD single spacing (5/3 of the height × SPACING) and anchoring the block by ATTACH.
-INSERT / … still fall back to the bounding-box rectangle placeholder; SHX stroke
-fonts are the remaining follow-on (deferred-cadgui-text-hatch-rendering).
+INSERT / … still fall back to the bounding-box rectangle placeholder. MTEXT keeps the
+TTF span layout even under an SHX style; MTEXT-as-strokes is the remaining follow-on
+(single-line TEXT already strokes under an SHX style — see the =:TEXT= note above).
 
 A SOLID HATCH emits instead a fill primitive
 

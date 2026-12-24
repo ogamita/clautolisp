@@ -1,0 +1,51 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: cadgui: MTEXT-as-strokes under an SHX style, and the default-"txt" stroke decision
+#+STATUS: OPEN
+#+PRIORITY: P3
+#+TYPE: FEATURE
+#+DEPENDS: cadgui-3-2d-parity
+#+BRANCH:
+
+* Summary
+
+Split out of issues/closed/deferred-cadgui-text-hatch-rendering.issue when its SHX
+stroke-font item was delivered for single-line TEXT (clautolisp 2.5.261). Two pieces
+were deliberately NOT bundled into that change, because each is its own decision or its
+own layout work:
+
+* Item 1 -- MTEXT as strokes under an SHX style
+
+Single-line TEXT now strokes when its style resolves to an SHX font
+(=%scene-text-stroke-items= in =cador/source/scene-view.lisp=), but MTEXT keeps its TTF
+span layout (=:MTEXT= primitive + the shell's =draw_mtext_prim=) even under an SHX style.
+Making MTEXT stroke means redoing the per-span paragraph layout (wrap width, line
+stacking, per-run height / width / oblique / colour, under/over/strike, stacked
+fractions) in cador on top of the built-in stroke font, emitting the result as
+=(:POLYLINE …)= segments -- the span model is already parsed
+(=%scene-mtext-spans=); what is missing is a stroke layout pass that consumes it the way
+=draw_mtext_prim= consumes it for TTF. Lighter alternative: stroke only the plain text of
+each span (height + colour honoured) and leave the richer per-run geometry to TTF.
+
+* Item 2 -- should the vendor-default bare "txt" style stroke? (pjb-decision)
+
+=%scene-shx-style-p= triggers strokes only on a font file name ending =.shx=. The
+AutoCAD / BricsCAD default style "Standard" stores its font bare as "txt" (meaning
+txt.shx, a stroke font), so to be fully vendor-faithful ALL default text should stroke.
+That was held back because it is a sweeping default-behaviour change: every existing
+drawing's default text would switch from TTF to strokes at once, and (until item 1) it
+would leave default TEXT stroking while default MTEXT stays TTF -- an inconsistency in
+the same drawing. The change itself is one line (widen =%scene-shx-style-p= to treat a
+bare / extensionless font name, or any non-.ttf name, as SHX) plus updating the three
+=:text= scene tests that currently rely on default "txt" being TTF.
+
+Decision needed from pjb: do we want vendor-faithful default stroking (parity), or keep
+TTF as the cadgui default and stroke only explicitly-.shx styles (current behaviour)? If
+yes, ideally land it together with item 1 so TEXT and MTEXT switch consistently.
+
+* Notes
+
+- The stroke machinery is all in place: =cador/source/stroke-font.lisp= (the Hershey
+  futural font + decoder + =%stroke-char-glyph=) and =%scene-stroke-text-primitives= (the
+  TEXT layout pass). Item 1 is a second layout pass over the same font; item 2 is a
+  predicate widening + test update.
+- No vendor =.shx= files ship (they are binaries); the built-in Hershey font stands in.

@@ -270,6 +270,7 @@
    (:file "cador/source/command-dynamic-block")
    (:file "cador/source/command-layout")
    (:file "cador/source/command-table")
+   (:file "cador/source/stroke-font")
    (:file "cador/source/scene-view"))
   :in-order-to ((asdf:test-op
                  (asdf:test-op "clautolisp/cador/tests")))
