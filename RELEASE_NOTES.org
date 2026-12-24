@@ -306,6 +306,14 @@ refactors with no user-visible effect do not require an entry.
   the cadgui canvas paints lines, circles, hatches and text in the current colour
   rather than white. (entmake is unchanged: an entity created with no colour is still
   BYLAYER.)
+- *cadgui general DIM command: click-to-dimension* (2.5.262). Typing =DIM= in the
+  cadgui canvas now runs the interactive general dimensioning command (the AutoCAD
+  2016+/BricsCAD model): it loops picking an object and infers the dimension type --
+  a LINE makes a linear dimension, a CIRCLE a diameter, an ARC a radius -- previewing
+  the pending dimension as the dimension-line location is picked, and commits through
+  the matching DIM* engine command; RETURN / Escape ends the loop. First GUI slice of
+  the interactive dimensioning pick loop (feat-cadgui-interactive-dim-command, slice 5);
+  the engine half (the full DIM / QDIM option set) shipped headless in 2.5.193..2.5.201.
 - *cadgui draws SHX (stroke-font) text as strokes* (2.5.261). A TEXT whose text style
   uses an SHX stroke font (a group-3 font file ending =.shx=, e.g. =romans.shx=) now
   paints as single-stroke glyphs -- a built-in vector font (public-domain Hershey

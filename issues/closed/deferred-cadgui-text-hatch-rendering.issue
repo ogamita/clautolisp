@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: cadgui canvas: TEXT/MTEXT glyph rendering and HATCH fill patterns
-#+STATUS: OPEN
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: FEATURE
 #+DEPENDS: cadgui-3-2d-parity
@@ -219,6 +219,45 @@ The MTEXT inline codes the 2.5.257 stripper dropped are now rendered per run.
   and ANSI38 (45deg + dashed 135deg cross) paint correctly. RELEASE_NOTES + the cadgui
   spec updated.
 
-Still open on this issue: SHX stroke-font fidelity (parse the glyph strokes ->
-polylines) is the last remaining item. (The CECOLOR observation originally noted here
-was fixed in 2.5.258, issues/closed/cecolor-not-applied-to-new-entities.issue.)
+* Progress -- SHX stroke-font text (clautolisp 2.5.261, 2026-12-24)
+
+- Built-in single-stroke font (=cador/source/stroke-font.lisp=, new, in the ASDF system
+  before =scene-view=): the public-domain Hershey =futural= (single-stroke Roman) glyph
+  records are embedded verbatim, ASCII 32.. in order; =%stroke-decode-record= decodes
+  each =.jhf= record (id[5] count[3] then 2-char coordinate pairs, char - #\R, first pair
+  = left/right bounds, " R" = pen-up) into a list of polylines in normalized units (cap
+  height 1, baseline 0, X from 0, Y up), cached per glyph in =*stroke-glyphs*=;
+  =%stroke-char-glyph= is the accessor. We ship no vendor =.shx= (they are binaries), so
+  Hershey stands in -- it closely matches a CAD stroke font.
+- Scene emission (=scene-view.lisp=): a TEXT whose style resolves (STYLE group 3, via
+  =cador-find-table-record host :style=) to an SHX font -- font file name ending =.shx= --
+  emits no =:TEXT= primitive. =%scene-text-stroke-items= / =%scene-stroke-text-primitives=
+  trace each glyph with the built-in font and emit each stroke as an ordinary
+  =(:POLYLINE …)= 2-point-or-more segment in the entity's layer / colour / lineweight /
+  linetype, placed by the baseline anchor, HEIGHT, rotation, oblique angle (shear), width
+  factor and the DXF 72 / 73 justification. So the shell needs NO new paint arm -- the
+  strokes flow through the existing polyline path and inherit colour / lineweight for free,
+  exactly as the issue anticipated. A TTF style (.ttf) keeps the filled-glyph =:TEXT=.
+- Tests (=scene-view-tests.lisp=): =stroke-font-decodes-glyphs= (A = 3 strokes, space =
+  none but advances), =scene-text-with-shx-style-renders-as-stroke-polylines= (a
+  =romans.shx= style TEXT emits several glyph-band :polyline strokes and no :text),
+  =scene-text-with-ttf-style-keeps-ttf-glyphs= (an =arial.ttf= style keeps the :text).
+  The three pre-existing :text tests still pass (default "txt" stays TTF). cador suite
+  116403 pass, 0 fail; the 15 headless cadgui self-tests stay green; verified live under
+  Window Maker / Xvfb. RELEASE_NOTES + the cadgui spec updated.
+
+* Resolved (clautolisp 2.5.261, 2026-12-24)
+
+All four deferred items are done: SOLID hatch fill (2.5.255), HATCH pattern lines
+(2.5.256), TEXT glyphs (2.5.257) and MTEXT glyphs (2.5.257) with per-span inline
+formatting (2.5.259), CECOLOR on new entities (2.5.258,
+issues/closed/cecolor-not-applied-to-new-entities.issue), the larger ANSI pattern
+catalogue + dashed pattern lines (2.5.260), and now SHX stroke-font TEXT (2.5.261).
+STATUS: DONE.
+
+Two genuinely new follow-ons were split out rather than held here (an implemented issue
+does not stay open): =issues/open/deferred-cadgui-mtext-shx-and-default-stroke.issue=
+covers MTEXT-as-strokes under an SHX style and the pjb-decision on whether the
+vendor-default bare "txt" style should stroke too (the one-line =%scene-shx-style-p=
+widening). The hatch dash phase / dot size is tracked in
+=issues/open/deferred-spec-research.issue=.

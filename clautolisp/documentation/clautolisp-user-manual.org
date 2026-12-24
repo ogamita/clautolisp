@@ -2069,6 +2069,21 @@ exits it accounts for every *modified* drawing:
 
 A session with nothing modified exits immediately.
 
+*Dimensioning with the general ~DIM~ command.* Typing ~DIM~ (or ~DIMENSION~)
+starts the general dimensioning command, the same one AutoCAD (2016 and later)
+and BricsCAD offer: instead of choosing a dimension type up front you *pick an
+object and the type is inferred*. Picking a *line* makes a linear dimension on
+its two endpoints, a *circle* a diameter dimension, an *arc* a radius
+dimension. The pending dimension previews as you move the cursor to place the
+dimension line; click to set it, and the command *loops* so one ~DIM~
+invocation can dimension object after object. Press Enter or Escape at the
+“Select object to dimension:” prompt to end. The individual ~DIMLINEAR~,
+~DIMALIGNED~, ~DIMRADIUS~, ~DIMDIAMETER~, ~DIMANGULAR~, ~DIMORDINATE~ and
+~DIMCENTER~ commands remain available when you want a specific type, and the
+full ~DIM~ / ~QDIM~ option set (type overrides, text and angle overrides,
+layer, and the housekeeping options) is available by typing the command with
+its keywords; those operators are documented in the AutoLISP Spec.
+
 *Selecting and editing with grips.* With no command running, the cadgui
 canvas supports noun-first (pick-first) selection and hot-grip editing, as
 AutoCAD and BricsCAD do:

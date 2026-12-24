@@ -814,7 +814,12 @@ order -- the ghost the shell would show before each pick."
     (let* ((clicks (list "." (cadgui-point-line 5 0) "")) ; pick the rectangle, end selection
            (*cadgui-input-hook* (lambda () (pop clicks))))
       (cadgui-invoke-action :hatch))
-    (is (= 2 (cadgui-invoke-action :entity-count)))      ; rectangle + its hatch
+    ;; rectangle + its hatch -- count MODEL entities via entity-kinds, not the prim-based
+    ;; entity-count: a patterned hatch (default ANSI31) renders as many pattern-line
+    ;; primitives (cadgui draws SHX / hatch patterns as strokes since 2.5.256), so the
+    ;; display-list length is no longer one-per-entity. Same convention as the dimension
+    ;; tests below, where a multi-stroke dimension still reports a single :dimension.
+    (is (= 2 (length (cadgui-entity-kinds))))            ; two model entities
     (is (member :hatch (cadgui-entity-kinds)))            ; a HATCH entity was added
     (is (member :lwpolyline (cadgui-entity-kinds)))))     ; and the boundary remains
 
@@ -847,13 +852,15 @@ order -- the ghost the shell would show before each pick."
     (let* ((clicks (list "." (cadgui-point-line 5 0) ""))    ; pick it and hatch
            (*cadgui-input-hook* (lambda () (pop clicks))))
       (cadgui-invoke-action :hatch))
-    (is (= 2 (cadgui-invoke-action :entity-count)))          ; rectangle + hatch
+    ;; rectangle + hatch -- model-entity count (entity-kinds), not the prim-based
+    ;; entity-count: a patterned hatch renders as many pattern-line primitives (2.5.256).
+    (is (= 2 (length (cadgui-entity-kinds))))                ; two model entities
     (is (member "ANSI31" (cadgui-entity-hatch-patterns) :test #'equal)) ; default pattern
     ;; restyle: pick the hatch (newest at (5,0)), _P, pattern ANSI37, scale 2, angle 45
     (let* ((clicks (list (cadgui-point-line 5 0) "ANSI37" "2" "45"))
            (*cadgui-input-hook* (lambda () (pop clicks))))
       (cadgui-invoke-action :hatchedit))
-    (is (= 2 (cadgui-invoke-action :entity-count)))          ; count unchanged (edit in place)
+    (is (= 2 (length (cadgui-entity-kinds))))                ; count unchanged (edit in place)
     (is (member "ANSI37" (cadgui-entity-hatch-patterns) :test #'equal))   ; new pattern set
     (is (not (member "ANSI31" (cadgui-entity-hatch-patterns) :test #'equal))))) ; old gone
 

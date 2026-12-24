@@ -27,6 +27,7 @@ repeat         PASS      X    a second LINE in doc B does not crash (crash-1 eng
 grip           PASS      N/O  a grip edit moves the picked endpoint to the dragged point
 osnap          PASS      -    a click near an object-snap candidate snaps to it
 dyninput       PASS      -    the dynamic-input box receives the command's request per document
+dim            PASS      -    general DIM infers a linear dimension from a picked line and commits it
 lineopts       PASS      -    LINE Undo/Close options take effect
 circleopts     PASS      -    CIRCLE 2P/3P/Diameter options build the right circle
 dashline       PASS      -    a dash-projected (_-command) line draws

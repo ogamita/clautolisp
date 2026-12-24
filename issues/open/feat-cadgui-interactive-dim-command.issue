@@ -367,3 +367,29 @@ in probes/sources/ and recorded per the Dialect Divergence rules.
   current style, and the DIMREGEN command ships too. The headless DIM option set is now
   complete including Update. Only the live GUI work (slice 5, thalassa --mdi handoff)
   remains; STATUS stays NEXT for that handoff alone.
+- UPDATE (2026-12-24, 2.5.262): slice 5 STARTED -- the cadgui GUI general DIM command.
+  pjb cleared the thalassa-handoff work (thalassa available). First increment, done on
+  poseidon and validated on thalassa:
+  * macOS build re-validated: a fresh qt6-gui clone on thalassa builds the frozen cadgui
+    lib + shell on ECL 24.5.10 + Qt6 6.12.0 and passes the 15 offscreen self-tests 15/15
+    (confirms all cadgui work through 2.5.261 is cross-platform; the libredwg submodule is
+    NOT needed -- clautolisp/cadgui's closure is cador -> drawing).
+  * GUI DIM object-inference pick loop (+cadgui-dim-command+, cadgui/source/actions.lisp;
+    mapped in *cadgui-command-actions* and registered as the :dim action): typing DIM in
+    the canvas loops entsel-picking an object, infers the type from its DXF type (LINE ->
+    DIMLINEAR on groups 10/11, CIRCLE -> DIMDIAMETER, ARC -> DIMRADIUS), previews the
+    pending dimension via *cadgui-preview* during the placement getpoint, and commits via
+    the per-type engine command; RETURN ends the loop. Reuses the existing preview/engine
+    machinery -- no cador coupling, no new shell paint arm.
+  * Offscreen self-test CADGUI_MDI_DIM (cadgui-shell.cpp) + golden row "dim": draws a
+    line, runs DIM, picks the line and a placement, asserts the inferred linear dimension
+    was committed (scene grows past the one line). Runs on poseidon and thalassa offscreen.
+  * User manual: a "Dimensioning with the general DIM command" paragraph in the cadgui
+    section; RELEASE_NOTES 2.5.262.
+  Validation note: live pixel capture over SSH is blocked on thalassa (screencapture needs
+  Screen-Recording TCC for the sshd process), so by-eye preview "feel" is verified via the
+  offscreen PNG self-test rather than a live screenshot; the live window does launch and is
+  drivable (System Events sees it). STILL OPEN on slice 5: the live hover-infer-type
+  highlight before the pick (needs the B3 hover path extended to DIM), the two-point /
+  empty-space linear start and per-object type-override keywords in the GUI form, and QDIM
+  Staggered / Edit with the BricsCAD V26 comparison (DXFOUT diff). STATUS stays NEXT.

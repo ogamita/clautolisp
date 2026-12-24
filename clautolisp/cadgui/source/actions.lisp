@@ -118,6 +118,7 @@ structured self-description an AI driver reads to discover what is possible."
     ("TEXT" . :draw-text) ("DTEXT" . :draw-text) ("MTEXT" . :draw-mtext)
     ("HATCH" . :hatch) ("BHATCH" . :hatch) ("HATCHEDIT" . :hatchedit)
     ("BOUNDARY" . :boundary) ("BPOLY" . :boundary)
+    ("DIM" . :dim) ("DIMENSION" . :dim)
     ("DIMLINEAR" . :dim-linear) ("DIMALIGNED" . :dim-aligned)
     ("DIMANGULAR" . :dim-angular) ("DIMRADIUS" . :dim-radius)
     ("DIMDIAMETER" . :dim-diameter) ("DIMCENTER" . :dim-center)
@@ -427,6 +428,17 @@ typing the command directly).")
 ;; annotation string. Reuse cador's DIM*/LEADER commands (command-dimension.lisp);
 ;; the measured value, DIMSTYLE options and text overrides are available by typing
 ;; the command directly.
+(defparameter +cadgui-dim-command+
+  "(progn (setq *cadgui-preview* nil) (while (setq cadgui-dim-sel (entsel \"Select object to dimension or RETURN to end: \")) (progn (setq cadgui-dim-dxf (entget (car cadgui-dim-sel))) (setq cadgui-dim-ty (cdr (assoc 0 cadgui-dim-dxf))) (cond ((= cadgui-dim-ty \"LINE\") (setq *cadgui-preview* (list \"POLYLINE\" (cdr (assoc 10 cadgui-dim-dxf)) (cdr (assoc 11 cadgui-dim-dxf)))) (command \"DIMLINEAR\" (cdr (assoc 10 cadgui-dim-dxf)) (cdr (assoc 11 cadgui-dim-dxf)) (getpoint \"Specify dimension line location: \"))) ((= cadgui-dim-ty \"CIRCLE\") (setq *cadgui-preview* (list \"SEGMENT\" (cdr (assoc 10 cadgui-dim-dxf)))) (command \"DIMDIAMETER\" cadgui-dim-sel (getpoint \"Specify dimension line location: \"))) ((= cadgui-dim-ty \"ARC\") (setq *cadgui-preview* (list \"SEGMENT\" (cdr (assoc 10 cadgui-dim-dxf)))) (command \"DIMRADIUS\" cadgui-dim-sel (getpoint \"Specify dimension line location: \"))) (T (princ \"Object not valid for DIM; pick a line, circle or arc. \"))) (setq *cadgui-preview* nil))))"
+  "The :dim action's AutoLISP: the general DIM command (AutoCAD 2016+/BricsCAD model).
+It loops picking an object (entsel) and INFERS the dimension type from the object's DXF
+type -- LINE -> linear (DIMLINEAR on the line's two endpoints, groups 10/11), CIRCLE ->
+diameter (DIMDIAMETER), ARC -> radius (DIMRADIUS) -- previewing the pending dimension via
+*cadgui-preview* while the dimension-line location is picked (getpoint), and commits by
+delegating to the per-type engine command. RETURN / Escape at the object prompt (entsel ->
+nil) ends the loop; one DIM invocation dimensions many objects. The per-object type-override
+keywords and the two-point (empty-space) start are the headless engine command's (cador
+%cmd-dim); this GUI form drives the common object-inference path with a live preview.")
 (defparameter +cadgui-dim-linear-command+
   "(command \"DIMLINEAR\" (getpoint) (getpoint) (getpoint))"
   "The :dim-linear action's AutoLISP: DIMLINEAR reading the two extension-line origins
@@ -1000,6 +1012,12 @@ an unknown command is reported. Returns the new scene entity count."
    :params '()
    :fn (lambda () (cadgui-eval-command +cadgui-draw-mtext-command+))
    :gui-command (lambda () +cadgui-draw-mtext-command+))
+  (cadgui-register-action
+   :dim :category :annotate
+   :doc "Start the interactive general DIM command on the active drawing (AutoCAD 2016+/BricsCAD model): it loops picking an object (entsel) and infers the dimension type -- a LINE makes a linear dimension, a CIRCLE a diameter, an ARC a radius -- previewing the pending dimension while its dimension-line location is picked, and commits by delegating to the matching DIM* command. RETURN / Escape ends the loop. Returns the new scene entity count."
+   :params '()
+   :fn (lambda () (cadgui-eval-command +cadgui-dim-command+))
+   :gui-command (lambda () +cadgui-dim-command+))
   (cadgui-register-action
    :dim-linear :category :annotate
    :doc "Start the interactive DIMLINEAR command on the active drawing: two extension-line origins (getpoint, getpoint) and the dimension-line location (getpoint) draw a horizontal or vertical linear dimension (an associative DIMENSION entity whose anonymous *D block holds the drawn extension lines, dimension line, arrowheads and measurement text). Returns the new scene entity count."
