@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.107 / alfe 2.6.107 /
-read-autolisp 2.6.107). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.108 / alfe 2.6.108 /
+read-autolisp 2.6.108). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -828,6 +828,13 @@ takes points for its height and rotation, RETURN for the last ones and for the l
 no height for a style that has one, and sets ~TEXTSIZE~. ~SOLID~ goes on after four corners, and ~BREAK~ takes
 an entity name and two points. ActiveX gives another name to a block, a linetype or a dimension style, which
 did nothing. ~tblnext~ no longer gives ~*Model_Space~, ~*Paper_Space~, ~ByLayer~ and ~ByBlock~.
+
+2.6.108: new commands that make dimensions: ~DIMLINEAR~, ~DIMALIGNED~, ~DIMRADIUS~, ~DIMDIAMETER~, ~DIMJOGGED~,
+~DIMARC~, ~DIMCENTER~, ~DIMANGULAR~, ~DIMORDINATE~, ~DIMCONTINUE~, ~DIMBASELINE~ and ~LEADER~; that change them:
+~DIMEDIT~, ~DIMTEDIT~ and ~DIMOVERRIDE~; and ~-DIMSTYLE~ to save, restore and apply a style. A dimension made
+while dimension variables differ from the current style keeps the differences as its own overrides, for ActiveX
+too with the BricsCAD dialects. Also new: ~-VIEW~ (save, window, restore, delete and the standard views) and
+~REVERSE~ (lines, polylines, splines).
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

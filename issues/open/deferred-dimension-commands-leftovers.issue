@@ -1,0 +1,26 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: What is left of the commands that make dimensions, and of -VIEW and REVERSE
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Since 2.6.108 cador has DIMLINEAR, DIMALIGNED, DIMRADIUS, DIMDIAMETER, DIMJOGGED, DIMARC, DIMCENTER, DIMANGULAR,
+DIMORDINATE, DIMCONTINUE, DIMBASELINE, LEADER, DIMEDIT, DIMTEDIT, DIMOVERRIDE, -DIMSTYLE, -VIEW and REVERSE, as
+BricsCAD V26 (macOS) answered on 2026-12-24 to =probes/sunset/probe-dimension-commands.lsp=, =-2= and =-3=.
+
+Left, where V26 answers otherwise:
+
+- the place of a turned text: option Angle of DIMLINEAR, DIMALIGNED and DIMRADIUS, DIMTEDIT Angle, DIMEDIT Rotate;
+  the text of DIMANGULAR and DIMARC when it has no room; the text of DIMJOGGED (about 0.3 off, and group 70 has
+  128); DIMTEDIT of an oblique dimension.
+- the order of the points 13 and 14 in the block of a DIMCONTINUE.
+- LEADER with a block, a tolerance or a copy for its annotation makes nothing here.
+- DIMLINEAR of a segment of a polyline: V26 makes nothing.
+- the metric template has a style Standard here beside ISO-25.
+- entities of the current style read the dimension variables, not the record of the style.
+- -VIEW: the groups 110, 111, 112, 79 and 146 of the record; the aspect of the window (4/3 assumed); the UCS that
+  goes with an orthographic view. REVERSE: the groups 91 of an LWPOLYLINE.
+
+Not made: TOLERANCE, QLEADER, QDIM, MLEADER, DIMREGEN.

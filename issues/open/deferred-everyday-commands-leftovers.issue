@@ -18,6 +18,6 @@ Left:
 - -STYLE: BricsCAD refuses a font it does not find, and keeps no file name (group 3) for arial.ttf; cador has
   no font folders and keeps the name.
 - -PURGE takes the options for materials, regapps, groups and the like and does nothing.
-- -VIEW (Save and Delete work on V26), REVERSE (measured for a polyline) and -LAYOUT (V26 changed nothing in
-  the probe) are not made. Neither are the commands that make dimensions.
+- -LAYOUT (V26 changed nothing in the probe) is not made. -VIEW, REVERSE and the commands that make dimensions
+  are, since 2.6.108: see [[file:deferred-dimension-commands-leftovers.issue]].
 - the ACI colour books of -COLOR.

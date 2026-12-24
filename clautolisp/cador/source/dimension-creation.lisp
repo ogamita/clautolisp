@@ -567,6 +567,10 @@ block or adds a loop to a hatch, or NIL."
                      (%invalid-argument method "number of arguments"))
                    (let* ((owner (%space-owner-name kind))
                           (made (apply function host owner args)))
+                     ;; measured on BricsCAD only
+                     (when (and (consp made) (%bricscad-p)
+                                (or (eql 0 (search "AddDim" method)) (string= method "AddLeader")))
+                       (setf made (funcall '%with-style-differences host made)))
                      (%of-current-material
                       host
                       (host-vlax-ename->vla-object

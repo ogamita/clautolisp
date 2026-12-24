@@ -1,0 +1,99 @@
+(in-package #:clautolisp.cador)
+
+;;;; -VIEW and REVERSE. As BricsCAD V26 answered on 2026-12-24
+;;;; (probes/sunset/probe-dimension-commands.lsp and -2).
+
+(defparameter *orthographic-views*
+  '(((0 0 1) "top" "t") ((0 0 -1) "bottom" "b") ((0 -1 0) "front" "f") ((0 1 0) "back" "ba")
+    ((-1 0 0) "left" "l") ((1 0 0) "right" "r"))
+  "(VIEWDIR NAME ABBREVIATION); -VIEW takes the names, its option Orthographic the abbreviations too.")
+
+(defparameter *isometric-views*
+  '(((-1 -1 1) "swiso") ((1 -1 1) "seiso") ((1 1 1) "neiso") ((-1 1 1) "nwiso")))
+
+(defun %view-direction (token views)
+  (first (find-if (lambda (view) (apply #'%command-option-p token (rest view))) views)))
+
+(defun %save-view (host name centre height width)
+  "Make the view NAME, or give it these CENTRE, HEIGHT and WIDTH."
+  (let ((groups (list (cons 40 height) (cons 10 centre) (cons 41 width)
+                      (cons 11 (%3d (%sysvar-value host "VIEWDIR" '(0 0 1))))
+                      (cons 12 (%3d (%sysvar-value host "TARGET" '(0 0 0))))
+                      (cons 42 (%num (%sysvar-value host "LENSLENGTH" 50.0d0)))
+                      (cons 43 0.0d0) (cons 44 0.0d0)
+                      (cons 50 (%num (%sysvar-value host "VIEWTWIST" 0.0d0))) (cons 71 0)
+                      (cons 72 1)))
+        (record (cador-find-table-record host :view name)))
+    (if record
+        (loop for (code . value) in groups do (%set-table-record-group host :view name code value))
+        (cador-add-table-record
+         host (make-symbol-table-record
+               :kind :view :name name
+               :data (append (list (cons 0 "VIEW") (cons 2 name) (cons 70 0)) groups))))))
+
+(defun %restore-view (host name)
+  "Show the view NAME, whole in the window."
+  (let ((data (symbol-table-record-data (cador-find-table-record host :view name))))
+    (flet ((number (code) (%num (or (cdr (assoc code data)) 0))))
+      (host-set-derived-sysvar host "VIEWDIR" (%3d (or (cdr (assoc 11 data)) '(0 0 1))))
+      (host-set-derived-sysvar host "VIEWTWIST" (number 50))
+      (%set-view host (%flat (cdr (assoc 10 data))) (max (number 40) (/ (number 41) *zoom-aspect*))))))
+
+(defun %cmd-view (host tokens)
+  "-VIEW: Save and Window with a name, Restore, Delete with names, Orthographic, or the name of a
+standard view."
+  (with-answers (tokens)
+    (flet ((look-from (direction)
+             (host-set-derived-sysvar host "VIEWDIR" (%3d direction))
+             (host-set-derived-sysvar host "VIEWTWIST" 0.0d0)))
+      (let ((option (answer (lambda (token)
+                              (cond ((%command-option-p token "s" "save") :save)
+                                    ((%command-option-p token "w" "window") :window)
+                                    ((%command-option-p token "r" "restore") :restore)
+                                    ((%command-option-p token "d" "delete") :delete)
+                                    ((%command-option-p token "o" "orthographic") :orthographic)
+                                    ((string= token "?") :list)
+                                    ((%view-direction token (append (mapcar #'butlast *orthographic-views*)
+                                                                    *isometric-views*))))))))
+        (case option
+          ((nil))
+          (:save (let ((name (answer #'%answer-text)))
+                   (when name
+                     (multiple-value-bind (centre height) (%view host)
+                       (%save-view host name centre height (* height *zoom-aspect*))))))
+          (:window (let* ((name (answer #'%answer-text))
+                          (from (and name (answer #'%command-token-point)))
+                          (to (and from (answer #'%command-token-point))))
+                     (when to
+                       (%save-view host name (%flat (%v* 0.5d0 (%v+ from to)))
+                                   (abs (- (second to) (second from))) (abs (- (first to) (first from)))))))
+          (:restore (let ((name (answer (lambda (token) (and (cador-find-table-record host :view token) token)))))
+                      (when name (%restore-view host name))))
+          (:delete (let ((names (answer #'%answer-text)))
+                     (when names
+                       (dolist (view (%table-names-sorted host :view))
+                         (when (some (lambda (pattern) (simple-wildcard-match-p view pattern))
+                                     (%split-string-on #\, names))
+                           (remhash (symbol-table-record-name (cador-find-table-record host :view view))
+                                    (cador-table host :view)))))))
+          (:orthographic (let ((direction (answer (lambda (token) (%view-direction token *orthographic-views*)))))
+                           (when direction (look-from direction))))
+          (:list (answer #'%answer-text))
+          (t (look-from option))))))
+  tokens)
+
+(defun %cmd-reverse (host tokens)
+  "REVERSE: lines, polylines and splines go the other way round; the others stay."
+  (multiple-value-bind (entities tokens) (%command-selection host tokens)
+    (dolist (entity entities)
+      (case (entity-handle-kind entity)
+        (:line (let ((from (%entity-group-value entity 10)) (to (%entity-group-value entity 11)))
+                 (%entity-set-group entity 10 (copy-list to))
+                 (%entity-set-group entity 11 (copy-list from))))
+        (:spline (%spline-reverse entity))
+        ((:lwpolyline :polyline)
+         (when (%pedit-class entity) (%pedit-reverse host entity)))))
+    tokens))
+
+(define-cador-command "-VIEW" '%cmd-view)
+(define-cador-command "REVERSE" '%cmd-reverse)
