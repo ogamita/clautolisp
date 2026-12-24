@@ -86,6 +86,7 @@
 #include <QtGui/QShortcut>
 #include <QtGui/QKeySequence>
 #include <QtGui/QPainter>
+#include <QtGui/QPainterPath>
 #include <QtGui/QFontMetrics>
 #include <QtGui/QPixmap>
 #include <QtGui/QColor>
@@ -169,6 +170,9 @@ struct Prim {
     double tobl = 0;                   // oblique angle, degrees
     double twf = 1;                    // width factor
     int halign = 0, valign = 0;        // DXF 72 (0 L/1 C/2 R/3 A/4 M/5 F), 73 (0 base/1 bot/2 mid/3 top)
+    // text-hatch-rendering: SOLID hatch boundary loops (kind == "FILL"), each a flat
+    // (x0 y0 x1 y1 ...) chain; the shell fills them even-odd so inner loops are islands.
+    std::vector<std::vector<double>> loops;
 };
 // pull_* call into Lisp -- they run ONLY on the runner thread (or on the main
 // thread BEFORE the runner starts, when there is no concurrency).
@@ -213,6 +217,15 @@ static std::vector<Prim> pull_prims(const char *form) {
             out.halign  = (int) ecl_to_fixnum(ecl_car(rest)); rest = ecl_cdr(rest);
             out.valign  = (int) ecl_to_fixnum(ecl_car(rest)); rest = ecl_cdr(rest);
             out.text    = lisp_string(ecl_car(rest)); rest = ecl_cdr(rest);
+        }
+        if (out.kind == "FILL" && rest != ECL_NIL) {    // SOLID hatch boundary loops
+            for (cl_object L = ecl_car(rest); L != ECL_NIL; L = ecl_cdr(L)) {
+                std::vector<double> loop;
+                for (cl_object q = ecl_car(L); q != ECL_NIL; q = ecl_cdr(q))
+                    loop.push_back(ecl_to_double(ecl_car(q)));
+                out.loops.push_back(loop);
+            }
+            rest = ecl_cdr(rest);
         }
         prims.push_back(out);
     }
@@ -610,6 +623,25 @@ struct View {
     }
 };
 
+// text-hatch-rendering: fill a SOLID hatch primitive. Each boundary loop becomes a
+// closed subpath of one QPainterPath, filled with the even-odd rule so inner loops
+// (islands) punch holes, in the hatch's resolved colour. Pattern (non-SOLID) hatches
+// are not FILL primitives and never reach here.
+static void draw_fill_prim(QPainter &g, const Prim &pr, const View &view) {
+    if (pr.loops.empty()) return;
+    QColor col = (pr.r >= 0) ? QColor(pr.r, pr.g, pr.b) : aci_to_rgb(pr.aci);
+    QPainterPath path;
+    path.setFillRule(Qt::OddEvenFill);
+    for (const auto &loop : pr.loops) {
+        if (loop.size() < 6) continue;               // need at least a triangle
+        path.moveTo(view.toDev(loop[0], loop[1]));
+        for (size_t i = 2; i + 1 < loop.size(); i += 2)
+            path.lineTo(view.toDev(loop[i], loop[i+1]));
+        path.closeSubpath();
+    }
+    g.fillPath(path, QBrush(col));
+}
+
 // Paint the pending-element ghost (B1): PV is what the active draw command
 // published; CURWORLD is the live cursor in world coordinates. A dashed, pale-blue
 // overlay. All geometry is parametrised in WORLD coordinates and mapped through
@@ -858,6 +890,7 @@ protected:
         g.drawLine(view.toDev(0,-1e5), view.toDev(0,1e5));
         for (const Prim &pr : s.prims) {
             if (pr.kind == "TEXT") { draw_text_prim(g, pr, view.toDev(pr.tx, pr.ty), view.scale); continue; }
+            if (pr.kind == "FILL") { draw_fill_prim(g, pr, view); continue; }
             g.setPen(pen_for_prim(pr, view.scale));
             QVector<QPointF> poly;
             for (size_t i = 0; i + 1 < pr.pts.size(); i += 2)
@@ -1488,6 +1521,7 @@ static bool render_prims_png(const std::vector<Prim> &prims, const std::string &
     g.drawLine(view.toDev(0, -1e5), view.toDev(0, 1e5));
     for (const Prim &pr : prims) {
         if (pr.kind == "TEXT") { draw_text_prim(g, pr, view.toDev(pr.tx, pr.ty), view.scale); continue; }
+        if (pr.kind == "FILL") { draw_fill_prim(g, pr, view); continue; }
         g.setPen(pen_for_prim(pr, view.scale));
         QVector<QPointF> poly;
         for (size_t i = 0; i + 1 < pr.pts.size(); i += 2)
@@ -2261,6 +2295,7 @@ protected:
         g.drawLine(view.toDev(0,-1e5), view.toDev(0,1e5));
         for (const Prim &pr : prims) {
             if (pr.kind == "TEXT") { draw_text_prim(g, pr, view.toDev(pr.tx, pr.ty), view.scale); continue; }
+            if (pr.kind == "FILL") { draw_fill_prim(g, pr, view); continue; }
             g.setPen(pen_for_prim(pr, view.scale));
             QVector<QPointF> poly;
             for (size_t i=0;i+1<pr.pts.size();i+=2) poly.push_back(view.toDev(pr.pts[i],pr.pts[i+1]));

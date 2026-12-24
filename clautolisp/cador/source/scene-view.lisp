@@ -206,6 +206,31 @@ heavier follow-ons tracked by deferred-cadgui-text-hatch-rendering)."
                              (list (%scene-df (first anchor)) (%scene-df (second anchor))
                                    height rot-deg obl-deg wfactor h v string))))))))))
 
+(defun %scene-fill-item (host handle entity)
+  "The (:FILL HANDLE LAYER ACI CLOSED OUTER-LOOP RGB LWEIGHT DASHES (LOOP…)) display
+item for a SOLID HATCH -- the fill peer of the boundary-outline placeholder. The
+leading nine fields are the :POLYLINE contract (OUTER-LOOP, the outer boundary flat
+chain, kept so pick / hover / extents keep working); the trailing field is the list
+of boundary loops, each a flat (X0 Y0 X1 Y1 …) point chain with bulged edges
+tessellated, that the shell fills with an even-odd rule so inner loops punch islands.
+NIL unless ENTITY is a SOLID HATCH with at least one drawable loop -- a pattern
+(non-SOLID) hatch keeps the boundary-outline placeholder (its pattern-line generation
+is the follow-on in deferred-cadgui-text-hatch-rendering)."
+  (when (and (eq (entity-handle-kind entity) :hatch)
+             (let ((name (%entity-group-value entity 2)))
+               (and (stringp name) (string-equal name "SOLID"))))
+    (let ((loops (loop for lg in (%hatch-loops (entity-handle-data entity))
+                       for pairs = (%loop-vertices lg)
+                       for pts = (and pairs (%polyline-outline-points pairs t))
+                       when (and pts (cddr pts))
+                         collect (%scene-flatten pts))))
+      (when loops
+        (list* :fill handle (%scene-layer-of entity)
+               (let ((aci (%entity-group-value entity 62))) (if (integerp aci) aci 256))
+               t (first loops)
+               (append (%scene-entity-style host entity)
+                       (list loops)))))))
+
 (defun %scene-transform-flat (flat fn)
   "Map the point-transform FN over each (X Y) pair of the flat coordinate list
 FLAT (X0 Y0 X1 Y1 ...), returning a new flat list of double-floats. FN takes a
@@ -432,6 +457,10 @@ nothing is drawable."
            (single)))
       ((eq (entity-handle-kind entity) :text)
        (or (let ((item (%scene-text-item host handle entity)))
+             (and item (list item)))
+           (single)))
+      ((eq (entity-handle-kind entity) :hatch)
+       (or (let ((item (%scene-fill-item host handle entity)))
              (and item (list item)))
            (single)))
       ((eq (entity-handle-kind entity) :leader)

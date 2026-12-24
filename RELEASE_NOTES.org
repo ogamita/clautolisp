@@ -299,6 +299,15 @@ refactors with no user-visible effect do not require an entry.
 
 * clautolisp / read-autolisp (=clautolisp/documentation/clautolisp-user-manual.org=)
 
+- *cadgui canvas fills SOLID hatches* (2.5.255). A SOLID HATCH now paints as a
+  filled region (QPainterPath / even-odd so inner loops punch islands), in the
+  hatch's colour, instead of only its boundary outline; boundary loops with
+  arc / bulge edges are tessellated (a hatched circle fills as a disc). cador's
+  scene display list gains a =(:FILL …)= primitive for it (the outer boundary is
+  kept so pick / hover / extents keep working). Pattern (non-SOLID) hatches keep
+  the boundary-outline placeholder for now (pattern-line generation is the
+  follow-on). Part of Phase 3 (2D parity) of the cadgui release-3.0 epic
+  (deferred-cadgui-text-hatch-rendering).
 - *cadgui canvas renders single-line TEXT as glyphs* (2.5.254). A single-line TEXT
   entity now paints as actual glyphs (QFont / QPainter::drawText), honouring its height,
   rotation, oblique angle, width factor and DXF 72 / 73 justification, instead of the former

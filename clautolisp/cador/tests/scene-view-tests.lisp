@@ -311,3 +311,35 @@
                        height rot obl wfactor string))
       (is (= 7.0d0 tx)) (is (= 9.0d0 ty))                ; anchored on group 11
       (is (= 2 halign)) (is (= 3 valign)))))
+
+;;; deferred-cadgui-text-hatch-rendering -- SOLID hatch fill. A SOLID HATCH emits a
+;;; (:FILL ... (LOOP...)) display primitive: the leading nine fields are the
+;;; :POLYLINE contract (the outer boundary is kept for pick/hover/extents) and the
+;;; trailing field is the list of boundary loops the shell fills (even-odd for
+;;; islands). A pattern (non-SOLID) hatch keeps the boundary-outline placeholder.
+
+(test scene-solid-hatch-renders-as-a-fill-primitive
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.RECTANG" "0,0" "4,3"))
+    (clautolisp.autolisp-host:host-command mock '("_.-HATCH" "_P" "SOLID" "_S" "_L" "" ""))
+    (let ((fills (remove-if-not (lambda (p) (eq :fill (first p))) (%scene-list mock))))
+      (is (= 1 (length fills)))
+      (destructuring-bind (type handle layer aci closed pts rgb lweight dashes loops)
+          (first fills)
+        (declare (ignore handle layer aci rgb lweight dashes))
+        (is (eq :fill type))
+        (is (eq t closed))
+        (is (consp pts))                               ; outer loop kept for pick/hover
+        (is (consp loops))                             ; at least one fill loop
+        (is (>= (length (first loops)) 6))             ; >= 3 points, flat
+        (is (every (lambda (x) (typep x 'double-float)) (first loops)))))))
+
+(test scene-pattern-hatch-keeps-the-boundary-placeholder
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("_.RECTANG" "0,0" "4,3"))
+    (clautolisp.autolisp-host:host-command mock '("_.-HATCH" "_P" "ANSI31" "_S" "_L" "" ""))
+    (let* ((prims (%scene-list mock))
+           (fills (remove-if-not (lambda (p) (eq :fill (first p))) prims)))
+      (is (null fills))                                ; a pattern hatch is not filled
+      (is (consp prims))                               ; but the hatch is still displayed
+      (is (every (lambda (p) (eq :polyline (first p))) prims)))))  ; as boundary polylines

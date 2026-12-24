@@ -54,7 +54,21 @@ anchor (TX TY), the text HEIGHT, the rotation and oblique angle in DEGREES, the
 WFACTOR width factor, the DXF 72 / 73 HALIGN / VALIGN justification codes, and
 the STRING. MTEXT / INSERT / … still fall back to the bounding-box rectangle
 placeholder (MTEXT paragraph layout and SHX stroke fonts are follow-ons —
-deferred-cadgui-text-hatch-rendering). =cador-scene-extents= returns =(XMIN YMIN
+deferred-cadgui-text-hatch-rendering).
+
+A SOLID HATCH emits instead a fill primitive
+
+: (:FILL HANDLE LAYER ACI CLOSED (OUTER-LOOP…) RGB LWEIGHT DASHES (LOOP1… LOOP2… …))
+
+whose leading nine fields are the :POLYLINE contract — (OUTER-LOOP…) is the
+outer boundary flat chain, kept so pick / hover / extents keep working — and
+whose trailing field is the list of boundary loops, each a flat (X0 Y0 X1 Y1 …)
+point chain with bulged / arc edges tessellated. The shell fills the loops as one
+path under the even-odd rule, so inner loops punch islands. A pattern (non-SOLID)
+hatch keeps the boundary-outline placeholder; its pattern-line generation is the
+follow-on in deferred-cadgui-text-hatch-rendering.
+
+=cador-scene-extents= returns =(XMIN YMIN
 XMAX YMAX)= for zoom-extents.
 
 * The protocol (slices C/D/E/F — package clautolisp.cadgui)

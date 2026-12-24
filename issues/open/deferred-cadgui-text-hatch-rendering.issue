@@ -90,6 +90,29 @@ draws as its bounding-box placeholder:
   Window Maker / Xvfb: plain, 30-degree-rotated and centre-justified TEXT all paint
   as glyphs. RELEASE_NOTES + the cadgui spec display-list section updated.
 
+* Progress -- SOLID hatch fill (clautolisp 2.5.255, 2026-12-24)
+
+- cador: =%scene-fill-item= (scene-view.lisp) emits =(:FILL HANDLE LAYER ACI CLOSED
+  OUTER-LOOP RGB LWEIGHT DASHES (LOOP…))= for a SOLID HATCH, wired into
+  =%scene-entity-items= via a :hatch branch gated on pattern name = "SOLID". It
+  walks the hatch's boundary loops with =%hatch-loops= + =%loop-vertices= and
+  tessellates each (including arc / bulge edges) through =%polyline-outline-points=
+  into a flat point chain; the outer loop is kept as the :POLYLINE-contract points
+  so pick / hover / extents keep working. A pattern (non-SOLID) hatch returns NIL
+  and keeps the boundary-outline placeholder.
+- shell: Prim gains a loops vector; the parser reads the trailing loop list when
+  kind = "FILL". =draw_fill_prim= builds one QPainterPath (each loop a closed
+  subpath, Qt::OddEvenFill so inner loops punch islands) and fills it with the
+  resolved colour; the FILL arm is in all three paint loops. Added
+  =#include <QtGui/QPainterPath>=.
+- Tests: two cador scene-view tests (a SOLID hatch -> one :fill with >= 3 points;
+  a pattern hatch emits no :fill and keeps boundary polylines). cador suite 116333
+  pass, 0 fail; the 15 headless cadgui self-tests stay green. Verified live under
+  Window Maker / Xvfb: a rectangle with an inner-rectangle island fills with the
+  island punched out, and a circle-boundary hatch fills as a solid disc (arc-loop
+  tessellation). RELEASE_NOTES + the cadgui spec display-list section updated.
+
 Still open on this issue: MTEXT (paragraph layout + inline formatting codes), SHX
-stroke-font fidelity (parse the glyph strokes -> polylines), and the whole HATCH
-fill half (SOLID :fill primitive + pattern-line generation).
+stroke-font fidelity (parse the glyph strokes -> polylines), and HATCH pattern-line
+generation (the non-SOLID patterns -- ANSI31 etc. -- still render as the boundary
+placeholder).
