@@ -195,7 +195,7 @@ the model on 80 % of what can be printed."
             (multiple-value-bind (view-centre view-height) (%fitted-view host w h)
               (let ((sheet (add (%viewport-data "0" centre sheet-width shown 1 1 centre shown :sheet)))
                     (entity (layout-entity layout)))
-                (add (%viewport-data "0" at w h 2 2 view-centre view-height :view))
+                (add (%new-viewport-layers host (%viewport-data "0" at w h 2 2 view-centre view-height :view)))
                 (when entity
                   (flet ((put (code x y) (%put-layout-group entity code (list (%num x) (%num y) 0.0d0))))
                     (put 10 (- left) (- bottom))
@@ -249,8 +249,9 @@ last one on BricsCAD."
 
 (defun %add-sheet-viewport (host centre width height view-centre view-height)
   "A new viewport on the current sheet, on the current layer."
-  (let ((entity (%host-add-entity host (%viewport-data (%current-layer-name host) centre width height 0 0
-                                                       view-centre view-height :view)
+  (let ((entity (%host-add-entity host (%new-viewport-layers
+                                        host (%viewport-data (%current-layer-name host) centre width height 0 0
+                                                             view-centre view-height :view))
                                   'command "*Paper_Space")))
     (when entity (%place-new-viewport host entity))))
 
@@ -501,7 +502,7 @@ current, or back, and looks the same on the sheet."
                                  (if (and sheet (not bricscad)) (%entity-group-value sheet 12) (list 0.0d0 0.0d0 0.0d0))
                                  (if (and sheet (not bricscad)) (%entity-group-value sheet 45) height)
                                  :made)))
-      data)))
+      (%new-viewport-layers host data))))
 
 (define-entity-property "Center" (:viewport)
   :get (%point-variant (%group data 10)) :put (%put-group data 10 (%point-value value name)))

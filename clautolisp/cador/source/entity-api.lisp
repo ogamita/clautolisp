@@ -3121,6 +3121,10 @@ XData cell if any (see above)."
                                 (member (car pair) '(-1 5 -3) :test #'group-code-equal-p)))
                          pure))
          (marked (%class-marked-p new)))
+    ;; the layers that are frozen in a viewport are VPLAYER's (probe-more-commands-5.lsp)
+    (when (equalp (%data-type-string old) "VIEWPORT")
+      (setf new (%with-frozen-layers new (loop for pair in old
+                                               when (and (consp pair) (eql 331 (car pair))) collect (cdr pair)))))
     (when (and (not marked) (clautolisp.drawing:graphical-entity-p entity))
       (cond ((equalp (%data-type-string old) "LWPOLYLINE")
              (when (find-if (lambda (pair)

@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.125 / alfe 2.6.125 /
-read-autolisp 2.6.125). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.126 / alfe 2.6.126 /
+read-autolisp 2.6.126). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -973,6 +973,13 @@ dialects, a box that is inside out under the BricsCAD ones, with the warning =[n
 to the end of its advance under the AutoCAD dialects. Under every dialect =ssget= does not return an IMAGEDEF or
 another object of the dictionaries any more, and ENTMAKE takes the elevation of an LWPOLYLINE after its vertices.
 Measured on AutoCAD 2022, BricsCAD V25 and V27.
+
+*2.6.126*: VPLAYER and LAYVPI freeze layers in the viewports of a layout (the groups 331 of a VIEWPORT, which
+ENTMOD leaves as they are); new viewports get the layers that Newfrz and Vpvisdflt say. UNDO waits for its number,
+so that =(command "_.UNDO")= and =(command 2)= undo two steps, not one and then something else. -PURGE has Zero,
+Empty, Groups, Mlinestyles and Regapps, and All drops them too, but the applications; the blocks of erased
+dimensions go with All, and under AutoCAD with Blocks. -HATCH draws its boundary (=_W=, AutoCAD only). UNDOCTL is
+that of the product. Measured on AutoCAD 2022, BricsCAD V25 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

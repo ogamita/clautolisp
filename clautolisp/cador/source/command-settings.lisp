@@ -184,30 +184,120 @@ asks for another one."
           (error () (%note-refused-input "~A, a new name for ~A" new old))))))
   tokens)
 
+;;; What -PURGE drops beside the records of the tables: probes/sunset/probe-more-commands-4.lsp and -5.lsp.
+
+(defun %erase-entities-if (host predicate)
+  "Erase the entities of the model and of the layouts that PREDICATE takes; those in blocks stay."
+  (dolist (entity (%selectable-entities host))
+    (when (funcall predicate host entity) (%entity-delete host entity))))
+
+(defun %no-length-p (host entity)
+  "Whether ENTITY is a line or another curve without a length; a POINT is none."
+  (and (member (entity-handle-kind entity) '(:line :lwpolyline :polyline :arc))
+       (case (entity-handle-kind entity)
+         (:arc (equalp (%entity-group-value entity 50) (%entity-group-value entity 51)))
+         (t (let ((box (%entity-bounding-box host entity)))
+              (and box (equal (first box) (second box))))))))
+
+(defun %empty-text-p (host entity)
+  (declare (ignore host))
+  (and (member (entity-handle-kind entity) '(:text :mtext))
+       (every (lambda (part) (string= "" (string-trim " " (or (%com-string part) ""))))
+              (append (%entity-groups entity 3) (%entity-groups entity 1)))))
+
+(defun %purge-dimension-blocks (host)
+  "Drop the anonymous blocks of dimensions that are erased."
+  (let ((used (%names-in-use host)))
+    (dolist (name (%block-names host))
+      (when (and (< 2 (length name)) (string-equal "*D" name :end2 2) (every #'digit-char-p (subseq name 2))
+                 (not (gethash (cons :block (string-upcase name)) used)))
+        (%block-delete host (%block-object host name))))))
+
+(defun %purge-dictionary (host key wanted-p used-p)
+  "Take from the dictionary KEY the entries that WANTED-P takes by their name and USED-P, called with the name and the
+handle, does not."
+  (let* ((root (clautolisp.drawing:drawing-root-dictionary-handle (cador-active-drawing host)))
+         (dictionary (and root (cdr (assoc key (%dictionary-entries host root) :test #'string-equal)))))
+    (loop for (name . handle) in (and dictionary (%dictionary-entries host dictionary))
+          unless (or (funcall used-p name handle) (string-equal name "Standard") (not (funcall wanted-p name)))
+            do (%erase-dictionary-object host handle))))
+
+(defun %multiline-styles-in-use (host)
+  (let ((names (list (or (%com-string (%sysvar-value host "CMLSTYLE" "Standard")) "Standard"))))
+    (clautolisp.drawing:map-entities (lambda (entity)
+                                       (when (and (eq :mline (entity-handle-kind entity)) (not (entity-handle-deleted-p entity)))
+                                         (push (or (%com-string (%entity-group-value entity 2)) "") names)))
+                                     (cador-active-drawing host))
+    names))
+
+(defun %purge-applications (host wanted-p)
+  "Drop the names of applications without extended data. ACAD stays."
+  (let ((used (list "ACAD")))
+    (flet ((note (data)
+             (dolist (pair data)
+               (when (and (consp pair) (eql -3 (car pair)))
+                 (dolist (application (cdr pair))
+                   (when (consp application) (push (%com-string (car application)) used)))))))
+      (clautolisp.drawing:map-entities (lambda (entity) (note (entity-handle-data entity))) (cador-active-drawing host))
+      (dolist (kind '(:layer :style :ltype :dimstyle :block-record :view :ucs :vport))
+        (dolist (name (%table-names-sorted host kind))
+          (note (symbol-table-record-data (cador-find-table-record host kind name))))))
+    (dolist (name (%table-names-sorted host :appid))
+      (unless (or (member name used :test #'equalp) (not (funcall wanted-p name)))
+        (remhash name (cador-table host :appid))))))
+
 (defun %cmd-purge (host tokens)
   "-PURGE: a kind or All, the names, and whether to ask for each: what is not used goes."
   (with-answers (tokens)
     (let* ((what (answer (lambda (token)
                            (cond ((%command-option-p token "a" "all") :all)
                                  ((%table-of-option token))
+                                 ((%command-option-p token "g" "groups") :groups)
+                                 ((%command-option-p token "m" "mlinestyles") :mlinestyles)
+                                 ((%command-option-p token "r" "regapps") :regapps)
                                  ((%command-option-p token "ma" "materials" "mu" "multileader" "p" "plotstyles"
-                                                     "sh" "shapes" "t" "textstyles" "m" "mlinestyles"
-                                                     "ta" "tablestyles" "r" "regapps" "g" "groups" "de"
+                                                     "sh" "shapes" "t" "textstyles"
+                                                     "ta" "tablestyles" "de"
                                                      "detailviewstyles" "se" "sectionviewstyles")
                                   :other)
                                  ;; these ask nothing more
-                                 ((%command-option-p token "z" "zero" "e" "empty" "o" "orphaned") :nothing)))))
-           (names (and what (not (eq what :nothing))
+                                 ((%command-option-p token "z" "zero") :zero)
+                                 ((%command-option-p token "e" "empty") :empty)
+                                 ((%command-option-p token "o" "orphaned") :nothing)))))
+           (names (and what (not (member what '(:nothing :zero :empty)))
                        (or (answer #'%text-token) "*")))
            (ask (and names (not (%note-input-end (first tokens))) tokens
                      (not (%command-option-p (pop tokens) "n" "no")))))
+      (case what
+        (:zero (%erase-entities-if host #'%no-length-p))
+        (:empty (%erase-entities-if host #'%empty-text-p))
+        (:all (unless (%input-ended-early-p)
+                (%erase-entities-if host (lambda (host entity)
+                                           (or (%no-length-p host entity) (%empty-text-p host entity)))))))
       (when (and names (not (eq what :other)) (not (%input-ended-early-p)))
-        (%purge-tables host
-                       (if (eq what :all) '(:block-record :layer :style :ltype :dimstyle) (list what))
-                       (lambda (name)
-                         (and (some (lambda (pattern) (simple-wildcard-match-p name pattern))
-                                    (%split-string-on #\, names))
-                              (or (not ask) (%command-option-p (pop tokens) "y" "yes"))))))))
+        (flet ((wanted-p (name)
+                 (and (some (lambda (pattern) (simple-wildcard-match-p name pattern))
+                            (%split-string-on #\, names))
+                      (or (not ask) (%command-option-p (pop tokens) "y" "yes")))))
+          (when (eq what :block-record)
+            (%report-edit-option "Blocks of -PURGE" "the blocks of erased dimensions go too" "they stay"))
+          (when (or (eq what :all) (and (eq what :block-record) (not (%command-bricscad-p))))
+            (%purge-dimension-blocks host))
+          (when (member what '(:all :groups))
+            (%purge-dictionary host "ACAD_GROUP" #'wanted-p
+                               (lambda (name handle) (declare (ignore name)) (%group-entities host handle))))
+          (when (member what '(:all :mlinestyles))
+            (let ((used (%multiline-styles-in-use host)))
+              (%purge-dictionary host "ACAD_MLINESTYLE" #'wanted-p
+                                 (lambda (name handle)
+                                   (declare (ignore handle))
+                                   (member name used :test #'string-equal)))))
+          ;; All leaves the applications
+          (when (eq what :regapps) (%purge-applications host #'wanted-p))
+          (unless (member what '(:groups :mlinestyles :regapps))
+            (%purge-tables host
+                           (if (eq what :all) '(:block-record :layer :style :ltype :dimstyle) (list what))
+                           #'wanted-p))))))
   tokens)
 
 ;;; --- -STYLE -----------------------------------------------------------------------------
