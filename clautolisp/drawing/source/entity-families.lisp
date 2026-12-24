@@ -87,7 +87,7 @@ or NIL when the type is not in the registry."
     "LEADER" "LIGHT" "LINE" "LOFTEDSURFACE" "LWPOLYLINE" "MESH" "MLINE"
     "MPOLYGON" "MTEXT" "MULTILEADER" "NURBSURFACE" "OLE2FRAME" "OLEFRAME"
     "PDFUNDERLAY" "PLANESURFACE" "POINT" "POINTCLOUD" "POLYLINE" "RAY" "REGION"
-    "REVOLVEDSURFACE" "RTEXT" "SECTION" "SEQEND" "SHAPE" "SOLID" "SPLINE" "SUN"
+    "REVOLVEDSURFACE" "RTEXT" "SECTION" "SECTIONOBJECT" "SEQEND" "SHAPE" "SOLID" "SPLINE" "SUN"
     "SURFACE" "SWEPTSURFACE" "TABLE" "TEXT" "TOLERANCE" "TRACE" "UNDERLAY"
     "VERTEX" "VIEWPORT" "WIPEOUT" "XLINE"
     ;; OBJECTS section
@@ -518,9 +518,12 @@ dialects only -- the strict ones reject it upstream) is inserted with the
                           (and (consp pair) (realp (car pair))
                                (member (round (car pair)) '(-1 0 5 102 330 360))))
                         data)
-                       (length data))))
+                       (length data)))
+              (next nil))
+          (setf next (nth pos data))
           (append (subseq data 0 pos)
-                  (list (cons 100 "AcDbXrecord") (cons 280 1))
+                  (list (cons 100 "AcDbXrecord"))
+                  (unless (and (consp next) (%group-code= (car next) 280)) (list (cons 280 1)))
                   (nthcdr pos data))))))
 
 ;;; --- Divergence D1: R13+ subclass-marker contract ---------------
@@ -573,7 +576,40 @@ instead.")
   '(("LEADER" "AcDbEntity" "AcDbLeader")
     ("TOLERANCE" "AcDbEntity" "AcDbFcf")
     ("HATCH" "AcDbEntity" "AcDbHatch")
-    ("MLINE" "AcDbEntity" "AcDbMline"))
+    ("MLINE" "AcDbEntity" "AcDbMline")
+    ;; objects (probe-entmake-objects.lsp, 2026-12-24)
+    ("DICTIONARY" "AcDbDictionary")
+    ("DICTIONARYVAR" "DictionaryVariables")
+    ("GROUP" "AcDbGroup")
+    ("SCALE" "AcDbScale")
+    ("SORTENTSTABLE" "AcDbSortentsTable")
+    ("IDBUFFER" "AcDbIdBuffer")
+    ("LAYER_INDEX" "AcDbIndex" "AcDbLayerIndex")
+    ("RASTERVARIABLES" "AcDbRasterVariables")
+    ("WIPEOUTVARIABLES" "AcDbWipeoutVariables")
+    ;; probe-entmake-raster.lsp, 2026-12-24
+    ("WIPEOUT" "AcDbEntity" "AcDbWipeout")
+    ("IMAGE" "AcDbEntity" "AcDbRasterImage")
+    ("LIGHT" "AcDbEntity" "AcDbLight")
+    ("OLE2FRAME" "AcDbEntity" "AcDbOle2Frame")
+    ("CAMERA" "AcDbEntity" "AcDbCamera")
+    ("SECTIONOBJECT" "AcDbEntity" "AcDbSection")
+    ("ACDBDICTIONARYWDFLT" "AcDbDictionary" "AcDbDictionaryWithDefault")
+    ("HELIX" "AcDbEntity" "AcDbHelix")
+    ("IMAGEDEF" "AcDbRasterImageDef")
+    ("SUN" "AcDbSun")
+    ("DATATABLE" "AcDbDataTable")
+    ("VBA_PROJECT" "AcDbVbaProject")
+    ("LAYOUT" "AcDbPlotSettings" "AcDbLayout")
+    ("PLOTSETTINGS" "AcDbPlotSettings")
+    ("MATERIAL" "AcDbMaterial")
+    ("VISUALSTYLE" "AcDbVisualStyle")
+    ("MLEADERSTYLE" "AcDbMLeaderStyle")
+    ("TABLESTYLE" "AcDbTableStyle")
+    ("MLINESTYLE" "AcDbMlineStyle")
+    ("FIELD" "AcDbField")
+    ("FIELDLIST" "AcDbIdSet" "AcDbFieldList")
+    ("SPATIAL_FILTER" "AcDbFilter" "AcDbSpatialFilter"))
   "Types without an entity family (their required groups and ENTGET layout
 are not modelled) whose markers AutoCAD demands all the same: AutoCAD 2022
 refuses them unless both are there, BricsCAD V25 / V27 accept them bare
@@ -606,8 +642,8 @@ per the active dialect)."
                       (list* "AcDbEntity" "AcDbDimension"
                              (dimension-class-markers
                               (cdr (find 70 data :key (lambda (pair) (and (consp pair) (car pair))))))))
-                     ((null family)
-                      (rest (assoc type *marker-only-types* :test #'string-equal)))
+                     ((rest (assoc type *marker-only-types* :test #'string-equal)))
+                     ((null family) '())
                      ((entity-family-since-r13-p family)
                       (entity-family-expected-markers family))
                      (t '())))))

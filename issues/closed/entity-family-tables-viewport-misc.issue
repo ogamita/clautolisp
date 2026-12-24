@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: entity-family-tables-viewport-misc — TABLE, VIEWPORT, and misc graphical
-#+STATUS: DEFERRED
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: entity-mutation-parity
@@ -31,3 +31,12 @@ Register descriptors + dependent style/object records, honour the
 VIEWPORT ENTMOD restriction, add tests.
 
 Reference: AutoCAD DXF reference, ACAD_TABLE/VIEWPORT/SHAPE/LIGHT/SUN.
+
+Done (2.6.101, 2026-12-24)
+--------------------------
+
+- cador/source/entmake-objects.lisp: SHAPE, VIEWPORT (never made by AutoCAD, numbered by BricsCAD), and the
+  markers of the other types.
+- TABLE, and the defaults of LIGHT, SUN, CAMERA and SECTIONOBJECT, are left out.
+
+What is left: deferred-entmake-remaining-types.issue.

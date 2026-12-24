@@ -242,4 +242,5 @@ writes them."
           ((equalp type "MLINE") (%entmade-multiline host data))
           ((equalp type "RAY") (%entmade-half-line data "AcDbRay"))
           ((equalp type "XLINE") (%entmade-half-line data "AcDbXline"))
-          (t data))))
+          ((equalp type "HATCH") (%entmade-hatch host data))
+          (t (%with-object-groups host data)))))

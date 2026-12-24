@@ -1,0 +1,17 @@
+product AutoCAD 24.1s (LMS Tech)
+hatch without 97 => nil ERRNO 1050
+hatch without 98 => nil ERRNO 1050
+hatch without 10 => nil ERRNO 1050
+hatch without 91 => nil ERRNO 1050
+hatch minimal => made ERRNO 0
+scale without 70 => nil ERRNO 1048
+wipeout open => nil ERRNO 1000
+group with an erased entity => made ERRNO 0
+command wipeout => ((0 . "WIPEOUT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbWipeout") (90 . 0) (10 1 1 0 ) (11 6 0 0 ) (12 0 6 0 ) (13 1 1 0 ) (340 . ename) (70 . 7) (280 . 1) (281 . 50) (282 . 50) (283 . 0) (290 . 0) (360 . ename) (71 . 2) (91 . 5) (14 -0.5 0.5 0 ) (14 0.5 0.5 0 ) (14 0.5 0 0 ) (14 -0.5 -0.166667 0 ) (14 -0.5 0.5 0 ) )
+command wipeout tall => ((0 . "WIPEOUT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbWipeout") (90 . 0) (10 10 0 0 ) (11 8 0 0 ) (12 0 8 0 ) (13 1 1 0 ) (340 . ename) (70 . 7) (280 . 1) (281 . 50) (282 . 50) (283 . 0) (290 . 0) (360 . ename) (71 . 2) (91 . 4) (14 -0.5 0.5 0 ) (14 -0.25 0.5 0 ) (14 -0.375 -0.5 0 ) (14 -0.5 0.5 0 ) )
+command wipeout polyline => ((0 . "WIPEOUT") (100 . "AcDbEntity") (8 . "0") (100 . "AcDbWipeout") (90 . 0) (10 20 0 0 ) (11 4 0 0 ) (12 0 4 0 ) (13 1 1 0 ) (340 . ename) (70 . 7) (280 . 1) (281 . 50) (282 . 50) (283 . 0) (290 . 0) (360 . ename) (71 . 2) (91 . 4) (14 -0.5 0.5 0 ) (14 0.5 0.5 0 ) (14 0 -0.25 0 ) (14 -0.5 0.5 0 ) )
+polyline erased
+ACAD_WIPEOUT_VARS ((0 . "WIPEOUTVARIABLES") (100 . "AcDbWipeoutVariables") (70 . 1) )
+ACAD_IMAGE_VARS nil
+ACAD_IMAGE_DICT nil
+DONE

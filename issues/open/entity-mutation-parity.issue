@@ -139,14 +139,14 @@ for full modelling by:
 
   - ../closed/entity-family-annotation.issue DIMENSION, LEADER, MLEADER,
                                              TOLERANCE, MLINE, MTEXT-adv
-  - entity-family-hatch-image-boundary.issue HATCH/MPOLYGON, WIPEOUT,
+  - ../closed/entity-family-hatch-image-boundary.issue HATCH/MPOLYGON, WIPEOUT,
                                              IMAGE, OLE2FRAME
   - entity-family-3d-solids.issue            3DSOLID, REGION, BODY,
                                              SURFACE, MESH, POLYLINE-mesh,
                                              HELIX
-  - entity-family-tables-viewport-misc.issue ACAD_TABLE, VIEWPORT, SHAPE,
+  - ../closed/entity-family-tables-viewport-misc.issue ACAD_TABLE, VIEWPORT, SHAPE,
                                              LIGHT, SUN, etc.
-  - entity-family-nongraphical-objects.issue DICTIONARY, GROUP, LAYOUT,
+  - ../closed/entity-family-nongraphical-objects.issue DICTIONARY, GROUP, LAYOUT,
                                              PLOTSETTINGS, MATERIAL,
                                              *STYLE objects, etc.
 

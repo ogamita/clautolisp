@@ -372,7 +372,9 @@
      mock '("._wipeout" "0,0" "2,0" "2,2" "0,2" ""))
     (let ((data (%ct-last-data mock)))
       (is (string= "WIPEOUT" (autolisp-string-value (%ct-group data 0))))
-      (is (= 4 (%ct-group data 90))))))
+      (is (equal '(0.0d0 0.0d0 0.0d0) (%ct-group data 10)))
+      (is (equal '(2.0d0 0.0d0 0.0d0) (%ct-group data 11)))
+      (is (= 5 (%ct-group data 91))))))
 
 (test command-mirror-reflects-and-keeps-the-source
   (let ((mock (make-cador)))

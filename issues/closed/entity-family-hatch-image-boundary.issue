@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: entity-family-hatch-image-boundary — HATCH / raster / OLE entity families
-#+STATUS: DEFERRED
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: feature
 #+DEPENDS: entity-mutation-parity
@@ -33,3 +33,14 @@ IMAGEDEF object dependency, add tests, and extend the probe with a
 HATCH lifecycle once the boundary model exists.
 
 Reference: AutoCAD DXF reference, HATCH / IMAGE / WIPEOUT / OLE2FRAME.
+
+Done (2.6.101, 2026-12-24)
+--------------------------
+
+- cador/source/entmake-hatch.lisp: the boundaries, the patterns and the gradients of a HATCH, read in
+  order (AutoCAD) or with the missing groups filled in (BricsCAD); ENTMOD of a HATCH too.
+- cador/source/entmake-objects.lisp: IMAGE and WIPEOUT. The command WIPEOUT writes the groups the
+  products write, and has its Polyline option.
+- MPOLYGON, OLE2FRAME and the IMAGEDEF_REACTOR are left out.
+
+What is left: deferred-entmake-remaining-types.issue.

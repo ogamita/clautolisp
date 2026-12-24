@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.100 / alfe 2.6.100 /
-read-autolisp 2.6.100). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.101 / alfe 2.6.101 /
+read-autolisp 2.6.101). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -784,6 +784,14 @@ dimension draws it again. ~LEADER~, ~TOLERANCE~, ~MLINE~, ~RAY~ and ~XLINE~ get 
 given. An entity made without a layer (8) goes on the current one, no longer on 0. ~Explode~ of a block
 leaves on the layer 0 what the block has there. An ordinate dimension whose two points are level and an
 angle whose text is outside were drawn slightly wrong.
+
+2.6.101: ~entmake~ reads a ~HATCH~ as the products do: on AutoCAD every group must be there and in its
+place, or it gives ~nil~; BricsCAD fills in those that are missing. The lines of a pattern are computed
+again from its name, angle and scale. ~entmod~ of a hatch follows the same rules. ~WIPEOUT~ and
+~IMAGE~ entities, and the objects of the dictionaries (~DICTIONARY~, ~DICTIONARYVAR~, ~XRECORD~,
+~LAYER_INDEX~, ~RASTERVARIABLES~ and others), need their markers on AutoCAD and get the groups that are not
+given. A ~SHAPE~ needs a loaded shape file on AutoCAD, and a ~VIEWPORT~ is never made by ~entmake~ on AutoCAD. The command ~WIPEOUT~ writes the frame the
+products write, and takes a polyline. A nameless ~STYLE~ record loads a shape file.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
