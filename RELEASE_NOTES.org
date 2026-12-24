@@ -306,6 +306,14 @@ refactors with no user-visible effect do not require an entry.
   the cadgui canvas paints lines, circles, hatches and text in the current colour
   rather than white. (entmake is unchanged: an entity created with no colour is still
   BYLAYER.)
+- *cadgui DIM per-object type-override keywords* (2.5.266). After picking an
+  object with the general =DIM= command, you can now type a type-override keyword
+  before placing the dimension: for a line =Aligned= / =Horizontal= / =Vertical= /
+  =Rotated= <deg>; for a circle or arc =Radius= / =Diameter=; for an arc also
+  =Length=; and =Text= <string> / =Angle= <deg> for any object. The GUI reads the
+  keyword and routes it through the same engine =DIM= path used headless. See the
+  clautolisp user manual, cadgui DIM section. (=Jogged= is not yet offered in the
+  GUI loop; use =DIMJOGGED=.) Part of feat-cadgui-interactive-dim-command slice 5.
 - *cadgui DIM two-point (empty-space) linear start* (2.5.265). At the general
   =DIM= command's first prompt, clicking in EMPTY SPACE (where there is no object)
   now begins a two-point linear dimension: that point is the first extension-line

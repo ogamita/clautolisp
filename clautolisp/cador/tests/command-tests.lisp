@@ -765,6 +765,32 @@ default value DEFAULT at the origin). Returns nothing useful."
       (is (= 33 (%ct-group data 70)))                                     ; 1 aligned | 32 block ref
       (is (< (abs (- 5.0d0 (%ct-group data 42))) 1d-9)))))                ; |(3,4)-(0,0)| = 5
 
+(test command-dim-line-aligned-override-builds-an-aligned-dimension
+  ;; The token sequence the cadgui GUI DIM form feeds for a per-object override:
+  ;; (._dim <pick-on-line> "Aligned" <placement>). A diagonal LINE (0,0)-(4,3) picked
+  ;; at its midpoint, Aligned override, placement (5,5): the engine builds an ALIGNED
+  ;; dimension (group-70 type 1 aligned | 32 block ref = 33) measuring the true length 5,
+  ;; not the axis span. This is exactly (apply 'command (list "DIM" ename "Aligned" pt)).
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._line" "0,0" "4,3" ""))
+    (clautolisp.autolisp-host:host-command mock '("._dim" "2,1.5" "Aligned" "5,5"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "DIMENSION" (autolisp-string-value (%ct-group data 0))))
+      (is (= 33 (%ct-group data 70)))                                   ; aligned | block ref
+      (is (< (abs (- 5.0d0 (%ct-group data 42))) 1d-9)))))              ; true length 5
+
+(test command-dim-circle-radius-override-builds-a-radius-dimension
+  ;; A CIRCLE's DIM default is a diameter dimension; the Radius override flips it. The
+  ;; GUI token sequence (._dim <pick-on-circle> "Radius" <placement>): a radius DIMENSION
+  ;; (AcDbRadialDimension, group-70 type 4 | 32 = 36) measuring the radius 5.
+  (let ((mock (make-cador)))
+    (clautolisp.autolisp-host:host-command mock '("._circle" "0,0" "5"))
+    (clautolisp.autolisp-host:host-command mock '("._dim" "5,0" "Radius" "8,0"))
+    (let ((data (%ct-last-data mock)))
+      (is (string= "DIMENSION" (autolisp-string-value (%ct-group data 0))))
+      (is (= 36 (%ct-group data 70)))                                   ; radial | block ref
+      (is (< (abs (- 5.0d0 (%ct-group data 42))) 1d-9)))))              ; radius 5
+
 (test command-dimcontinue-chains-from-the-previous-second-origin
   ;; DIMLINEAR (0,0)-(10,0) with the line at (5,2), then DIMCONTINUE to (20,0):
   ;; a second DIMENSION whose first extension origin (13) is the previous second

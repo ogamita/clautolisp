@@ -429,21 +429,24 @@ typing the command directly).")
 ;; the measured value, DIMSTYLE options and text overrides are available by typing
 ;; the command directly.
 (defparameter +cadgui-dim-command+
-  "(progn (setq *cadgui-preview* nil) (setq cadgui-dim-go t) (while cadgui-dim-go (setq *cadgui-hover-infer* t) (setq cadgui-dim-p1 (getpoint \"Select object to dimension, or specify first extension line origin (RETURN to end): \")) (setq *cadgui-hover-infer* nil) (if cadgui-dim-p1 (progn (setq cadgui-dim-sel (nentselp cadgui-dim-p1)) (if cadgui-dim-sel (progn (setq cadgui-dim-dxf (entget (car cadgui-dim-sel))) (setq cadgui-dim-ty (cdr (assoc 0 cadgui-dim-dxf))) (cond ((= cadgui-dim-ty \"LINE\") (setq *cadgui-preview* (list \"POLYLINE\" (cdr (assoc 10 cadgui-dim-dxf)) (cdr (assoc 11 cadgui-dim-dxf)))) (command \"DIMLINEAR\" (cdr (assoc 10 cadgui-dim-dxf)) (cdr (assoc 11 cadgui-dim-dxf)) (getpoint \"Specify dimension line location: \"))) ((= cadgui-dim-ty \"CIRCLE\") (setq *cadgui-preview* (list \"SEGMENT\" (cdr (assoc 10 cadgui-dim-dxf)))) (command \"DIMDIAMETER\" cadgui-dim-sel (getpoint \"Specify dimension line location: \"))) ((= cadgui-dim-ty \"ARC\") (setq *cadgui-preview* (list \"SEGMENT\" (cdr (assoc 10 cadgui-dim-dxf)))) (command \"DIMRADIUS\" cadgui-dim-sel (getpoint \"Specify dimension line location: \"))) (T (princ \"Object not valid for DIM; pick a line, circle or arc. \"))) (setq *cadgui-preview* nil)) (progn (setq cadgui-dim-p2 (getpoint cadgui-dim-p1 \"Specify second extension line origin: \")) (if cadgui-dim-p2 (progn (setq *cadgui-preview* (list \"POLYLINE\" cadgui-dim-p1 cadgui-dim-p2)) (setq cadgui-dim-p3 (getpoint \"Specify dimension line location: \")) (if cadgui-dim-p3 (command \"DIMLINEAR\" cadgui-dim-p1 cadgui-dim-p2 cadgui-dim-p3)) (setq *cadgui-preview* nil)))))) (setq cadgui-dim-go nil))))"
+  "(progn (defun cadgui-dim-kwset (ty) (cond ((= ty \"LINE\") \"Aligned Horizontal Vertical Rotated Text Angle\") ((= ty \"CIRCLE\") \"Radius Diameter Text Angle\") ((= ty \"ARC\") \"Radius Diameter Length Text Angle\") (T nil))) (defun cadgui-dim-read-overrides (kwset / ckw r) (setq ckw nil) (initget kwset) (setq r (getpoint \"Specify dimension line location or option: \")) (while (= (type r) (quote STR)) (cond ((= r \"Text\") (setq ckw (append ckw (list \"Text\" (getstring t \"Dimension text: \"))))) ((= r \"Angle\") (setq ckw (append ckw (list \"Angle\" (getreal \"Dimension text angle (degrees): \"))))) ((= r \"Rotated\") (setq ckw (append ckw (list \"Rotated\" (getreal \"Dimension line angle (degrees): \"))))) (T (setq ckw (append ckw (list r))))) (initget kwset) (setq r (getpoint \"Specify dimension line location or option: \"))) (list ckw r)) (setq *cadgui-preview* nil) (setq cadgui-dim-go t) (while cadgui-dim-go (setq *cadgui-hover-infer* t) (setq cadgui-dim-p1 (getpoint \"Select object to dimension, or specify first extension line origin (RETURN to end): \")) (setq *cadgui-hover-infer* nil) (if cadgui-dim-p1 (progn (setq cadgui-dim-sel (nentselp cadgui-dim-p1)) (if cadgui-dim-sel (progn (setq cadgui-dim-dxf (entget (car cadgui-dim-sel))) (setq cadgui-dim-ty (cdr (assoc 0 cadgui-dim-dxf))) (setq cadgui-dim-kw (cadgui-dim-kwset cadgui-dim-ty)) (if cadgui-dim-kw (progn (if (= cadgui-dim-ty \"LINE\") (setq *cadgui-preview* (list \"POLYLINE\" (cdr (assoc 10 cadgui-dim-dxf)) (cdr (assoc 11 cadgui-dim-dxf)))) (setq *cadgui-preview* (list \"SEGMENT\" (cdr (assoc 10 cadgui-dim-dxf))))) (setq cadgui-dim-ov (cadgui-dim-read-overrides cadgui-dim-kw)) (setq *cadgui-preview* nil) (if (cadr cadgui-dim-ov) (apply (quote command) (append (list \"DIM\" (car cadgui-dim-sel)) (car cadgui-dim-ov) (list (cadr cadgui-dim-ov)))))) (princ \"Object not valid for DIM; pick a line, circle or arc. \"))) (progn (setq cadgui-dim-p2 (getpoint cadgui-dim-p1 \"Specify second extension line origin: \")) (if cadgui-dim-p2 (progn (setq *cadgui-preview* (list \"POLYLINE\" cadgui-dim-p1 cadgui-dim-p2)) (setq cadgui-dim-p3 (getpoint \"Specify dimension line location: \")) (if cadgui-dim-p3 (command \"DIMLINEAR\" cadgui-dim-p1 cadgui-dim-p2 cadgui-dim-p3)) (setq *cadgui-preview* nil)))))) (setq cadgui-dim-go nil))))"
   "The :dim action's AutoLISP: the general DIM command (AutoCAD 2016+/BricsCAD model).
 It loops reading a pick point (getpoint). If an object lies at that point (nentselp, a
-non-interactive point pick) it INFERS the dimension type from the object's DXF type --
-LINE -> linear (DIMLINEAR on the line's two endpoints, groups 10/11), CIRCLE -> diameter
-(DIMDIAMETER), ARC -> radius (DIMRADIUS). If the pick point is in EMPTY SPACE (no object
-there) it becomes the FIRST extension-line origin of a linear dimension: the second origin
-and the dimension-line location follow (two-point start, as the vendors do). Each case
-previews the pending dimension via *cadgui-preview* while the following point is picked,
-and commits by delegating to the per-type engine command. RETURN / Escape at the first
-prompt (getpoint -> nil) ends the loop; one DIM invocation dimensions many objects. The
-per-object type-override keywords remain the headless engine command's (cador %cmd-dim).
-While it is reading the object pick it sets *CADGUI-HOVER-INFER* so the shell shows the
-live entity hover-highlight and the inferred-type hint during the pick (cadgui-hover-infer,
-cadgui-infer-dim-type); both are cleared once past that read.")
+non-interactive point pick) it INFERS the dimension type from the object's DXF type (LINE
+-> linear, CIRCLE -> diameter, ARC -> radius) and then reads the dimension-line location,
+accepting PER-OBJECT TYPE-OVERRIDE keywords first (initget/getpoint): for a LINE,
+Aligned / Horizontal / Vertical / Rotated <deg>; for a CIRCLE or ARC, Radius / Diameter;
+for an ARC also Length (arc length); and Text <string> / Angle <deg> for any. The pick,
+the collected keyword tokens and the placement are fed to the engine DIM command (apply
+command), which routes every override (the same %cmd-dim path used headless), so the GUI
+and headless behave identically. If the pick point is in EMPTY SPACE (no object there) it
+becomes the FIRST extension-line origin of a two-point linear dimension (second origin +
+dimension-line location follow). RETURN / Escape at the first prompt ends the loop; one DIM
+invocation dimensions many objects. (Jogged is not offered in the GUI form yet -- it needs
+extra interactive points; it remains available headless.) Each case previews the pending
+dimension via *cadgui-preview*; while reading the object pick it sets *CADGUI-HOVER-INFER*
+so the shell shows the live hover-highlight and inferred-type hint (cadgui-hover-infer,
+cadgui-infer-dim-type), cleared once past that read.")
 (defparameter +cadgui-dim-linear-command+
   "(command \"DIMLINEAR\" (getpoint) (getpoint) (getpoint))"
   "The :dim-linear action's AutoLISP: DIMLINEAR reading the two extension-line origins

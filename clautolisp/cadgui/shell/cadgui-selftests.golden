@@ -31,6 +31,7 @@ dim            PASS      -    general DIM infers a linear dimension from a picke
 dimhover       PASS      -    general DIM lights the live hover-highlight on an object during its pick
 dimhint        PASS      -    general DIM shows the inferred-type hint (LINEAR/DIAMETER) beside the hovered object
 dimtwopoint    PASS      -    general DIM starts a two-point linear dimension from an empty-space pick
+dimoverride    PASS      -    general DIM accepts a per-object type-override keyword (Aligned) and builds the dimension
 lineopts       PASS      -    LINE Undo/Close options take effect
 circleopts     PASS      -    CIRCLE 2P/3P/Diameter options build the right circle
 dashline       PASS      -    a dash-projected (_-command) line draws

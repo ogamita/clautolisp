@@ -2085,12 +2085,26 @@ space* -- where there is no object to dimension -- that point becomes the
 *first extension-line origin* of a linear dimension: ~DIM~ then asks for the
 second extension-line origin and the dimension-line location, drawing a linear
 dimension between the two points you pick (the two-point start, as the vendors
-do). Press Enter or Escape at the first prompt to end. The individual ~DIMLINEAR~,
+do). Press Enter or Escape at the first prompt to end.
+
+After you pick an object, before you place the dimension line, you can type a
+*type-override keyword* to change what ~DIM~ makes for that object. For a
+*line*: ~Aligned~ (a dimension parallel to the line instead of horizontal or
+vertical), ~Horizontal~, ~Vertical~, or ~Rotated~ (then an angle in degrees for
+the dimension line). For a *circle* or *arc*: ~Radius~ or ~Diameter~ (overriding
+the default); for an *arc* also ~Length~ (an arc-length dimension). For any
+object, ~Text~ (then a replacement dimension text) or ~Angle~ (then an angle in
+degrees for the dimension text). Type the keyword (or its highlighted letters)
+at the "Specify dimension line location or option:" prompt; you can give more
+than one before placing the dimension. (The ~Jogged~ radius override is not yet
+offered in the GUI ~DIM~ loop -- use ~DIMJOGGED~ for it.)
+
+The individual ~DIMLINEAR~,
 ~DIMALIGNED~, ~DIMRADIUS~, ~DIMDIAMETER~, ~DIMANGULAR~, ~DIMORDINATE~ and
 ~DIMCENTER~ commands remain available when you want a specific type, and the
-full ~DIM~ / ~QDIM~ option set (type overrides, text and angle overrides,
-layer, and the housekeeping options) is available by typing the command with
-its keywords; those operators are documented in the AutoLISP Spec.
+full ~DIM~ / ~QDIM~ option set (the per-object overrides above plus layer and
+the housekeeping options) is available by typing the command with its keywords;
+those operators are documented in the AutoLISP Spec.
 
 *Selecting and editing with grips.* With no command running, the cadgui
 canvas supports noun-first (pick-first) selection and hot-grip editing, as

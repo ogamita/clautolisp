@@ -3867,6 +3867,44 @@ static int run_mdi_live(const std::string &grabPrefix) {
         return app.exec();
     }
 
+    // Headless DIM per-object type-override self-test (CADGUI_MDI_DIMOVERRIDE, feat-cadgui-
+    // interactive-dim-command slice 5): draw a diagonal LINE, start DIM, pick the line, type
+    // the "Aligned" override keyword at the dimension-line prompt, then place it. Assert a
+    // dimension was built -- the GUI form read the keyword (initget/getpoint) and fed it to
+    // the engine DIM (apply command) without error. The aligned GEOMETRY of that exact token
+    // sequence is asserted by the cador command-dim-line-aligned-override test.
+    if (std::getenv("CADGUI_MDI_DIMOVERRIDE")) {
+        static int s = 0;
+        QTimer t;
+        auto typ = [](int w, const char *text) {
+            g_mdiwins[w]->cmd->setText(text);
+            emit g_mdiwins[w]->cmd->returnPressed();
+        };
+        QObject::connect(&t, &QTimer::timeout, &app, [&] {
+            switch (s++) {
+              case 1:  typ(0, "(command \"LINE\" (list 0.0 0.0 0.0) (list 4.0 3.0 0.0) \"\")"); break;
+              case 3:  typ(0, "DIM"); break;
+              case 5:  g_mdiwins[0]->canvas->feedPoint(2, 1.5); break;   // pick the line (midpoint)
+              case 7:  cadgui_feed_line(0, "Aligned"); break;           // the per-object override keyword
+              case 9:  g_mdiwins[0]->canvas->feedPoint(5, 5); break;    // dimension-line location
+              case 11: cadgui_feed_line(0, ""); break;                  // RETURN ends the DIM loop
+              case 22: {
+                  size_t pa;
+                  { std::lock_guard<std::mutex> g(g_mdidocs[0]->mutex); pa = g_mdidocs[0]->prims.size(); }
+                  bool pass = (pa > 1);                                 // the line + the built dimension
+                  std::fprintf(stderr,
+                      "cadgui-shell: --mdi dimoverride primsA=%zu "
+                      "(want >1, DIM accepted the Aligned override keyword and built a dimension) => %s\n",
+                      pa, pass ? "PASS" : "FAIL");
+                  _exit(pass ? 0 : 1);
+              }
+              default: break;
+            }
+        });
+        t.start(100);
+        return app.exec();
+    }
+
     // Headless typed-keyword selection self-test (CADGUI_MDI_SELALL, slice 3f):
     // draw two lines in doc A, run ERASE (opening the object-selection loop), then
     // feed the typed keyword "ALL" + Enter. ALL maps to ssget "_X" and selects

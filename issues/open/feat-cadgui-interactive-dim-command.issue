@@ -457,3 +457,28 @@ in probes/sources/ and recorded per the Dialect Divergence rules.
   2.5.262 (16/16), 2.5.263 (17/17) and 2.5.264 (18/18). STILL OPEN on slice 5: per-object
   type-override keywords in the GUI form, and QDIM Staggered / Edit with the BricsCAD V26
   DXFOUT comparison. STATUS stays NEXT.
+- UPDATE (2026-12-24, 2.5.266): slice 5 item 3 completed -- the per-object type-override
+  keywords in the GUI DIM form. After picking an object, before placing the dimension, the
+  user can type a type-override keyword: for a line Aligned / Horizontal / Vertical /
+  Rotated <deg>; for a circle or arc Radius / Diameter; for an arc also Length; and Text
+  <string> / Angle <deg> for any. (Jogged is NOT offered in the GUI loop yet -- it needs
+  extra interactive points; it remains available headless via DIMJOGGED. New deferred work.)
+  * Mechanism: the GUI form collects the keywords via initget + getpoint (getpoint returns
+    the keyword string when a keyword is typed, a point for the placement), builds the token
+    list, and feeds it to the engine DIM command with (apply (quote command) (list \"DIM\"
+    ename <keyword-tokens> placement)). The engine %cmd-dim routes every override exactly as
+    it does headless, so GUI and headless behave identically -- no override logic is
+    duplicated in the form. (apply on COMMAND works because COMMAND has a subr binding,
+    builtin-command-function, routing through dispatch-autolisp-command.) The object path
+    now delegates all of line/circle/arc to the engine DIM (it infers the default type), in
+    place of the former direct DIMLINEAR/DIMDIAMETER/DIMRADIUS calls -- same default result.
+  * Tests: two cador command tests asserting the exact GUI token sequence routes correctly
+    -- (._dim <pick-on-line> \"Aligned\" <pt>) -> an aligned dimension (group-70 33, length
+    5), and (._dim <pick-on-circle> \"Radius\" <pt>) -> a radius dimension (group-70 36,
+    radius 5). A new offscreen self-test dimoverride (DIM on a line, type Aligned, place ->
+    a dimension builds through the GUI initget/getpoint + apply-command path) + golden row.
+  Verified on poseidon: cador tests 116409/116409; cadgui ASDF 772/772; offscreen self-tests
+  20/20 (incl. dimoverride), 0 regressions. thalassa (macOS) cross-platform validation runs
+  after the commit, as for 2.5.262..2.5.265. STILL OPEN on slice 5: QDIM Staggered / Edit
+  with the BricsCAD V26 DXFOUT comparison, and (new deferred) the GUI Jogged override.
+  STATUS stays NEXT.
