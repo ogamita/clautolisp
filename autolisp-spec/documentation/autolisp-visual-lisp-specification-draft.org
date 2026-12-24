@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.32
+#+VERSION: 0.14.33
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -67195,40 +67195,38 @@ Common-Lisp condition is raised.
 
 **** Non-graphical objects (resolved divergence — chapter 25 case 2)
 
-~entmod~ on a *non-graphical object* — an XRECORD or DICTIONARY entry
-(AcDbObject, not AcDbEntity) — does **not** modify the object's contents.
-This is the *normative* behaviour of this specification, adopted from
-AutoCAD, whose reference states it explicitly: "Dictionary objects can be
-examined with entget and their xdata modified with entmod. *Their entries
-cannot be altered with entmod.*" (and lists ~AcDbXrecord~ among the
-objects ~entmod~ does not support). Such objects are edited through the
-object protocol (~vlax-put~) or the dictionary functions (~dictadd~,
-~dictremove~), not ~entmod~. Only the object's *xdata* (~-3~) is editable
-by ~entmod~.
+~entmod~ changes a *non-graphical object* (AcDbObject, not AcDbEntity)
+as well. Measured on AutoCAD 2022, BricsCAD V25 and V27
+(~probes/sunset/probe-entmod-objects.lsp~, 2026-12-24), alike on both:
 
-BricsCAD's reference and product take the opposite position — it
-documents ~entmod~ on "an object or entity" with no carve-out and
-*applies* the change to an XRECORD. This specification recognises that
-divergence but does **not condone** it: the lack of an AutoCAD-style
-restriction in the BricsCAD documentation, and the resulting silent
-mutation of dictionary-entry contents, is treated as a non-portable
-vendor deviation, not as normative AutoLISP.
+- a DICTIONARY takes its flags (280, 281) and its entries from the list: an
+  entry (~3~ and ~350~ or ~360~) can be renamed, added, given another object, or
+  left out; the named-object dictionary too. AutoCAD's reference says the
+  opposite ("Their entries cannot be altered with entmod");
+- a GROUP, an MLINESTYLE and a LAYOUT take the groups of the list;
+- the owner and the handle stay, and the *xdata* (~-3~) are changed as those of
+  an entity.
+
+The products differ for an XRECORD that has data. AutoCAD puts the data of the
+list, what follows its ~(100 . "AcDbXrecord")~, *behind* the data that are there:
+~(entmod (subst '(1 . "b") '(1 . "a") (entget x)))~ leaves both values, ~assoc~
+still finds the first one, and to write a list back unchanged doubles the data.
+BricsCAD puts them *in the place* of the old ones. A list without the marker
+changes no data on AutoCAD and leaves none on BricsCAD. An earlier version of
+this specification took the first value that stays for a call without effect.
+
+To replace the data of an XRECORD portably, create a new one with ~entmakex~,
+then ~dictremove~ the old one, ~dictadd~ the new one and ~entdel~ the old one;
+~dictadd~ on a key in use is ~nil~ on both vendors.
 
 Per dialect (chapter 25, resolved divergence):
 
-- ~--dialect autocad-2026~, ~--dialect clautolisp~, and
-  ~--dialect strict~ — the normative behaviour: ~entmod~ on a
-  non-graphical object is a *no-op*: it returns its list, as on
-  success, and the contents are unchanged. Measured on AutoCAD 2022
-  (2026-12-22): the returned value does not tell the change was ignored.
-  To replace an XRECORD portably, create the new one with ~entmakex~, then
-  ~dictremove~ the old one, ~dictadd~ the new one and ~entdel~ the old
-  one; ~dictadd~ on a key in use is ~nil~ on both vendors. ~strict~ additionally emits the ~[entmod-nongraphical]~ warning; the
-  others are silent.
-- ~--dialect bricscad-v26~ — reproduces BricsCAD's application of the
-  change and emits the ~[entmod-nongraphical]~ warning (the non-condoned
-  deviant dialect).
-- ~--lax~ — applies the change, silently.
+- ~--dialect autocad-2026~, ~--dialect clautolisp~ and ~--dialect strict~: the
+  data are added, as on AutoCAD, with the ~[entmod-nongraphical]~ warning, which
+  ~strict~ signals;
+- ~--dialect bricscad-v26~: the data are put in the place of the old ones, with
+  the same warning;
+- ~--lax~: as BricsCAD, silently.
 
 ~entmod~ on a graphical entity is unaffected under every dialect.
 

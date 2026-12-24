@@ -55,11 +55,8 @@
       (host-dictadd mock nod (mk-str "K") x)
       ;; entget on the xrecord ename works
       (is (consp (host-entget mock x)))
-      ;; entmod that UPDATES an xrecord is the deviant (BricsCAD) behaviour;
-      ;; the autolisp-spec (per AutoCAD) makes it a no-op, so the normative
-      ;; dialects (autocad/clautolisp/strict) would keep the old value
-      ;; (divergence D3). Exercise the update under --lax (deviant, silent),
-      ;; then restore.
+      ;; entmod puts the data in the place of the old ones as BricsCAD does, not behind them
+      ;; as AutoCAD: under --lax, then restore.
       (unwind-protect
            (progn
              (clautolisp.autolisp-runtime:set-runtime-session-dialect
