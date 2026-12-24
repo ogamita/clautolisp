@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.133 / alfe 2.6.133 /
-read-autolisp 2.6.133). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.134 / alfe 2.6.134 /
+read-autolisp 2.6.134). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1030,6 +1030,11 @@ vlax-curve functions work on a HELIX. *Changes*: a hatch made from a point has l
 and keeps the point as its seed; between circles that overlap =-BOUNDARY= gives the part around the point, no longer a
 whole circle; under the BricsCAD dialects MAPCAR ignores the end of a dotted list, under the others it still is an error.
 Measured on AutoCAD 2022, BricsCAD V25 and V27.
+
+*2.6.134*: VL-SUBENT-ATPOINT, -SELECT, -SSADD, -SSDEL and -SSMEMB (BricsCAD) do their work: the edges and vertices of
+polylines and the edges of 3DFACEs at a point, and selection sets of such parts. As on BricsCAD, and against its
+documentation, the types come before the point, and VL-SUBENT-SSADD without a set gives an empty one. Measured on
+BricsCAD V25 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

@@ -323,6 +323,7 @@
    (:file "cador/source/command-trim-curves")
    (:file "cador/source/command-trim-hatch")
    (:file "cador/source/area-around")
+   (:file "cador/source/subentities")
    (:file "cador/source/command-pedit-options")
    (:file "cador/source/command-image")
    (:file "cador/source/raster-images")

@@ -1958,6 +1958,16 @@ measured), else NIL -- a DEFUN'd function, a built-in, an unbound symbol."
 (defun autolisp-pickset-value (object)
   (clautolisp.autolisp-runtime.internal::autolisp-pickset-value object))
 
+(defun autolisp-pickset-subentities (object)
+  "The parts of entities put in the selection set OBJECT by
+VL-SUBENT-SSADD."
+  (clautolisp.autolisp-runtime.internal::autolisp-pickset-subentities object))
+
+(defun (setf autolisp-pickset-subentities) (subentities object)
+  (setf (clautolisp.autolisp-runtime.internal::autolisp-pickset-subentities
+         object)
+        subentities))
+
 (defun make-autolisp-pickset (&key value)
   (clautolisp.autolisp-runtime.internal::make-autolisp-pickset :value value))
 

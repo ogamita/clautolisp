@@ -291,12 +291,12 @@ a text."
                                 :edges (loop for (from to) on (append corners (list (first corners))) while to
                                              collect (make-area-edge :from from :to to :bulge 0.0d0))))))))))
 
-(defun %text-box-corners (entity)
-  "The corners of the box that a hatch leaves free, a quarter of the height around the text; counter-clockwise."
+(defun %text-box-corners (entity &optional (margin 1/4))
+  "The corners of the box that a hatch leaves free, MARGIN, a part of the height, around the text; counter-clockwise."
   (let* ((bricscad (%command-bricscad-p)) (kind (entity-handle-kind entity))
          (corners (if (eq :mtext kind)
-                      (%mtext-corners entity :margin 1/4 :as-ink bricscad)
-                      (%text-corners entity :bricscad bricscad :margin 1/4))))
+                      (%mtext-corners entity :margin margin :as-ink bricscad)
+                      (%text-corners entity :bricscad bricscad :margin margin))))
     (when corners
       (destructuring-bind (a b d c)
           (if (eq :mtext kind)

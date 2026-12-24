@@ -151,6 +151,7 @@
    #:autolisp-ename-document
    #:autolisp-pickset
    #:autolisp-pickset-value
+   #:autolisp-pickset-subentities
    #:make-autolisp-pickset
    #:autolisp-subr
    #:make-autolisp-subr

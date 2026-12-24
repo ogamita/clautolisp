@@ -207,8 +207,15 @@ nil unless documented otherwise.
   * VL-ANNOTATIVE-*: ADDSCALE/GET/GETSCALES/REMOVESCALE/SCALELIST/
     SUPPORTED RESOLVED 2.6.131. SET/SETSCALES/REMOVE/RESET are left:
     [[file:deferred-annotative-objects.issue][deferred-annotative-objects]].
-  * VL-SUBENT-* (5): ATPOINT/SELECT/SSADD/SSDEL/SSMEMB.
-    Subentity ops; need the entity DB.
+  * VL-SUBENT-* (5): RESOLVED 2.6.134, as measured on BricsCAD V27, and
+    ATPOINT on V25 (probes/sunset/probe-subentities.lsp,
+    probe-subentities-2.lsp). Not measured: the numbers of the second and
+    the fourth side of a 3DFACE (2 and 4 assumed), solids, meshes and
+    regions (cador has no faces of them), SELECT's object snaps, and
+    probe-subentities-2.lsp on V25 (the disk of the machine was full).
+  * SSNAMEX: a stub that gives nil. BricsCAD V27 gives ((0 ename 0) ...)
+    for entities put in by SSADD or VL-SUBENT-SSADD; picks, windows and
+    fences are to be measured.
   * VL-VECTOR-PROJECT-POINTTOENTITY: RESOLVED 2.6.131 for circles,
     closed LWPOLYLINEs and 3DFACEs. Left, nil today: POLYLINE of the old
     form, meshes, regions, solids and surfaces.

@@ -422,3 +422,88 @@ a circle, a closed polyline or a 3DFACE; nil elsewhere."
        (if (typep object 'autolisp-vla-object)
            (host-vlax-vla-object->ename host object)
            (require-ename object name))))))
+
+;;; --- VL-SUBENT-... --------------------------------------------------------------------------------------------------
+
+;;; BricsCAD V25 and V27: probes/sunset/probe-subentities.lsp and -2.lsp. A definition is (TYPE INDEX ENAME ...): TYPE is
+;;; 1 a face, 2 an edge, 4 a vertex, 16 the entity itself.
+
+(defun %subentity-types (types name)
+  "The bits TYPES; nil stands for all."
+  (cond ((null types) 23)
+        ((and (integerp (require-int32 types name)) (plusp types)) types)
+        (t (signal-builtin-argument-error :invalid-argument name "~A expects a positive INTEGER, got ~S." name types))))
+
+(defun %subentities-at (point types)
+  "(POINT DEFINITION ...) or nil. Any of 1, 2 and 4 asks for all the parts, 16 for the entity."
+  (let ((found (remove-if-not (lambda (definition) (logtest types (if (eql 16 (first definition)) 16 7)))
+                              (clautolisp.autolisp-host:host-subentities-at (current-evaluation-host) point))))
+    (and found
+         (cons (list (float (first point) 1d0) (float (second point) 1d0) (float (or (third point) 0) 1d0)) found))))
+
+(defun builtin-vl-subent-atpoint (first &optional (second nil two-p))
+  "(vl-subent-atpoint point) or (vl-subent-atpoint types point): with two arguments the types come first, unlike in
+BricsCAD's documentation."
+  (let ((name "VL-SUBENT-ATPOINT"))
+    (if two-p
+        (let ((types (%subentity-types first name))) (%subentities-at (%curve-point-arg second name) types))
+        (%subentities-at (%curve-point-arg first name) 23))))
+
+(defun builtin-vl-subent-select (&optional prompt types osmode)
+  "(vl-subent-select [prompt] [types [osmode]]): the same at a point that the user gives; OSMODE has no use here."
+  (declare (ignore osmode))
+  (let* ((name "VL-SUBENT-SELECT")
+         (prompt (if prompt (autolisp-string-value (require-string prompt name)) "Select entity:"))
+         (types (%subentity-types types name))
+         (point (host-getpoint (current-evaluation-host) prompt)))
+    (and (consp point) (%subentities-at point types))))
+
+(defun %subentity-definition (object name)
+  "OBJECT as (TYPE INDEX ENAME), or NIL when it is a list of something else."
+  (require-proper-list object name)
+  (unless object
+    (signal-builtin-argument-error :invalid-list-argument name "~A expects a LIST, got nil." name))
+  (and (<= 3 (length object)) (integerp (first object)) (integerp (second object)) (typep (third object) 'autolisp-ename)
+       (subseq object 0 3)))
+
+(defun %same-subentity-p (one other)
+  (and (eql (first one) (first other)) (eql (second one) (second other))
+       (equal (autolisp-ename-value (third one)) (autolisp-ename-value (third other)))))
+
+(defun %drop-subentities (ename pickset)
+  "Forget the parts of ENAME that PICKSET has."
+  (when (and (typep pickset 'autolisp-pickset) (typep ename 'autolisp-ename))
+    (setf (autolisp-pickset-subentities pickset)
+          (remove (autolisp-ename-value ename) (autolisp-pickset-subentities pickset)
+                  :key (lambda (definition) (autolisp-ename-value (third definition))) :test #'equal))))
+
+(defun builtin-vl-subent-ssadd (&optional definition pickset)
+  "Put a part in PICKSET. As on BricsCAD a new set stays empty: only a set that is given gets the part."
+  (let ((name "VL-SUBENT-SSADD") (host (current-evaluation-host)))
+    (if (null pickset)
+        (host-ssadd host nil nil)
+        (let ((definition (%subentity-definition definition name)) (pickset (require-pickset pickset name)))
+          (when definition
+            (unless (member definition (autolisp-pickset-subentities pickset) :test #'%same-subentity-p)
+              (host-ssadd host pickset (third definition))
+              (push definition (autolisp-pickset-subentities pickset))))
+          pickset))))
+
+(defun builtin-vl-subent-ssdel (definition pickset)
+  "Take a part out of PICKSET, and with its last part the entity."
+  (let* ((name "VL-SUBENT-SSDEL") (pickset (require-pickset pickset name))
+         (definition (%subentity-definition definition name)) (parts (autolisp-pickset-subentities pickset)))
+    (when (and definition (member definition parts :test #'%same-subentity-p))
+      (let ((left (remove definition parts :test #'%same-subentity-p)) (value (autolisp-ename-value (third definition))))
+        (setf (autolisp-pickset-subentities pickset) left)
+        (unless (find value left :key (lambda (part) (autolisp-ename-value (third part))) :test #'equal)
+          (host-ssdel (current-evaluation-host) pickset (third definition)))))
+    pickset))
+
+(defun builtin-vl-subent-ssmemb (definition pickset)
+  "T when the part was put in PICKSET; an entity that SSADD put in has none."
+  (let* ((name "VL-SUBENT-SSMEMB") (pickset (require-pickset pickset name))
+         (definition (%subentity-definition definition name)))
+    (if (and definition (member definition (autolisp-pickset-subentities pickset) :test #'%same-subentity-p))
+        (autolisp-true)
+        nil)))
