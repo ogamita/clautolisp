@@ -110,6 +110,18 @@ vertices of bulge 1 BricsCAD measured."
           (cons 50 (%num a0)) (cons 51 (%num (if (< a1 a0) (+ a1 (* 2 pi)) a1)))
           (cons 73 1))))
 
+(defun %span-edge (from to bulge)
+  "The groups of the edge of a loop (72) from FROM to TO: a line, or an arc. The angles of one that turns clockwise
+are counted clockwise (probe-hatches-frames-overrides.lsp)."
+  (if (zerop bulge)
+      (list (cons 72 1) (cons 10 (%xyz from)) (cons 11 (%xyz to)))
+      (let* ((centre (%span-centre from to bulge)) (sign (if (plusp bulge) 1 -1))
+             (start (mod (* sign (%point-angle centre from)) (* 2 pi)))
+             (start (if (< (- (* 2 pi) start) 1d-12) 0.0d0 start)))
+        (list (cons 72 2) (cons 10 (%xyz centre)) (cons 40 (%num (%distance-2d centre from)))
+              (cons 50 (%num start)) (cons 51 (%num (+ start (* 4 (atan (abs bulge))))))
+              (cons 73 (if (plusp bulge) 1 0))))))
+
 (defun %island-order (pairs)
   "An island's vertices the way BricsCAD stores them (one measurement,
 round 2): the boundary walked backwards from its second vertex --
@@ -142,15 +154,15 @@ ISLAND when it lies inside another selected boundary."
             (append (list (cons 92 (if island 16 1)) (cons 93 (length pairs)))
                     (loop for ((p . b) (q)) on (append pairs (list (first pairs)))
                           while q
-                          append (if (> b 0)
-                                     (%bulge-arc-edge p q b)
-                                     (list (cons 72 1) (cons 10 (%xyz p)) (cons 11 (%xyz q))))))))))
+                          append (%span-edge p q b)))))))
 
 ;;; --- The HATCH entity ---------------------------------------------------
 
+(defun %solid-pattern-p (name) (string-equal (string-left-trim "_" name) "SOLID"))
+
 (defun %hatch-tail-groups (host name scale angle)
   "From 75 on: style, pattern type, pattern lines, seed points."
-  (let ((solid (string-equal name "SOLID")))
+  (let ((solid (%solid-pattern-p name)))
     (append (list (cons 75 (if (%command-bricscad-p) 0 1)) (cons 76 1))
             (unless solid
               (let ((lines (%hatch-pattern-lines host name)))
@@ -169,7 +181,7 @@ ISLAND when it lies inside another selected boundary."
 
 (defun %hatch-data (host boundaries name scale angle
                     &optional (assoc (eql 1 (%sysvar-value host "HPASSOC" 1))))
-  (let ((solid (string-equal name "SOLID")))
+  (let ((solid (%solid-pattern-p name)))
     (append (list (cons 0 "HATCH") (cons 100 "AcDbEntity")
                   (cons 8 (%current-layer-name host)) (cons 100 "AcDbHatch")
                   (cons 10 (list 0.0d0 0.0d0 *command-elevation*)) (cons 210 (list 0.0d0 0.0d0 1.0d0))
@@ -200,9 +212,13 @@ angle (degrees); RETURN keeps the current value. Returns (values NAME
 SCALE ANGLE-RADIANS REMAINING)."
   (multiple-value-bind (name scale angle) (%hatch-settings host)
     (let ((token (pop tokens)))
-      (cond ((%command-option-p token "s" "solid") (setf name "SOLID"))
+      (cond ((%command-option-p token "s" "solid")
+             (setf name "SOLID")
+             (when (and (stringp token) (%string-prefix-p "_" token))
+               (%report-edit-option "_S for the pattern of -HATCH" "it is named _SOLID" "it is named SOLID")
+               (unless (%command-bricscad-p) (setf name "_SOLID"))))
             ((and (stringp token) (string/= token "")) (setf name (string-upcase token)))))
-    (unless (string-equal name "SOLID")
+    (unless (%solid-pattern-p name)
       (let ((s (%command-token-number (first tokens))))
         (when (or s (equal (first tokens) "")) (pop tokens))
         (when s (setf scale (%num s))))
@@ -247,7 +263,9 @@ SCALE ANGLE-RADIANS REMAINING)."
                 ((equal token "") (pop tokens) (return))
                 ((%command-option-p token "p" "properties")
                  (pop tokens)
-                 (multiple-value-setq (name scale angle tokens) (%take-pattern host tokens)))
+                 (multiple-value-setq (name scale angle tokens) (%take-pattern host tokens))
+                 ;; they stay, also when no hatch is made
+                 (%set-hatch-settings host name scale angle))
                 ((%command-option-p token "s" "select" "selectobjects")
                  (pop tokens)
                  (multiple-value-bind (entities rest) (%command-selection host tokens)
@@ -307,7 +325,7 @@ SCALE ANGLE-RADIANS REMAINING)."
           (setf (entity-handle-data e)
                 (append prefix
                         (list (cons 2 (string-upcase name))
-                              (cons 70 (if (string-equal name "SOLID") 1 0))
+                              (cons 70 (if (%solid-pattern-p name) 1 0))
                               (assoc 71 data) (assoc 91 data))
                         (%hatch-loops-segment data)
                         (%hatch-tail-groups host name scale angle))))

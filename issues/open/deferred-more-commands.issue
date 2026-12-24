@@ -47,6 +47,13 @@ Measured with =probes/sunset/probe-image-and-clip.lsp= and =-2.lsp= (AutoCAD 202
 
 Measured with =probes/sunset/probe-more-commands-4.lsp= and =-5.lsp= (AutoCAD 2022, BricsCAD V25 and V27).
 
+* Done in 2.6.129
+
+- Color, Ltype, LWeight and TRansparency of VPLAYER, and VPLAYEROVERRIDES (AutoCAD only);
+- the clockwise arcs in the loops of AutoCAD's form, and =_S= as a pattern, which AutoCAD names =_SOLID=.
+
+Measured with =probes/sunset/probe-hatches-frames-overrides.lsp= and =-2.lsp= (AutoCAD 2022, BricsCAD V25 and V27).
+
 * What remains
 
 - the clipboard (COPYBASE, COPYCLIP, CUTCLIP, PASTECLIP);
@@ -61,9 +68,8 @@ Measured with =probes/sunset/probe-more-commands-4.lsp= and =-5.lsp= (AutoCAD 20
   off; an MTEXT that wraps after two words that just fit wraps before them on the products; EXTMIN and EXTMAX are
   smaller on AutoCAD than the boxes of turned inserts, and BricsCAD's count an XLINE in a block;
 - the layers of a reference with VISRETAIN 0, and the references of a drawing on the side (ObjectDBX);
-- the properties of layers in one viewport (Color, Ltype, LWeight, TRansparency of VPLAYER) are read and not kept, and
-  VPLAYEROVERRIDES stays 0; what cador draws does not leave out the layers that are frozen in a viewport;
+- what cador draws does not use the properties that a layer has in one viewport, nor leave out the layers that are
+  frozen in it; the entries of a viewport that is erased stay (BricsCAD drops them); the functions VL-VPLAYER-GET-...
+  and -SET-... of BricsCAD are stubs;
 - the Z of VIEWCTR in a UCS that is moved is 0 on AutoCAD; here it is that of the UCS, as on BricsCAD;
-- a hatch that gets =_S= for its pattern is named =_SOLID= on AutoCAD, SOLID here;
-- the boundary of a hatch with a bulge that turns clockwise is a straight line in the loops of AutoCAD's form;
 - the options Paper and Match object of SCALETEXT are not measured, nor Settings of LAYISO.

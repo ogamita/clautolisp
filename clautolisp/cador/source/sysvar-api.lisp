@@ -375,7 +375,7 @@ clock."
 (defparameter *live-sysvar-names*
   '("EXTMIN" "EXTMAX" "TDINDWG" "TDUSRTIMER" "LOGINNAME" "DWGPREFIX"
     "DWGNAME" "DWGTITLED" "DBMOD"
-    "CMDACTIVE" "CMDNAMES" "LOCALE" "CVPORT" "CTAB" "LOGFILENAME" "UNDOCTL" "UNDOMARKS"
+    "CMDACTIVE" "CMDNAMES" "LOCALE" "CVPORT" "CTAB" "LOGFILENAME" "UNDOCTL" "UNDOMARKS" "VPLAYEROVERRIDES"
     "LIMMIN" "LIMMAX" "VIEWCTR" "VIEWSIZE"))
 
 (defvar *drawing-open-julian*
@@ -493,6 +493,8 @@ where the session cannot say."
         ((string-equal string "UNDOMARKS") (funcall 'cador-undo-marks host))
         ;; viewports.lisp: 1 in paper space, else the current tiled viewport.
         ((string-equal string "CVPORT") (funcall 'cador-current-viewport-id host))
+        ;; command-viewport-layers.lisp: whether a layer has properties of its own in the current viewport.
+        ((string-equal string "VPLAYEROVERRIDES") (if (funcall '%viewport-overrides-p host) 1 0))
         ;; layout-viewports.lisp: a paper layout has its own.
         ((member string '("LIMMIN" "LIMMAX" "VIEWCTR" "VIEWSIZE") :test #'string-equal)
          (or (funcall '%paper-sysvar host string) (stored)))

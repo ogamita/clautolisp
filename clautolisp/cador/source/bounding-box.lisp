@@ -73,9 +73,10 @@
 (defun %constant-attdef-p (entity)
   (and (eq :attdef (entity-handle-kind entity)) (logtest 2 (or (%entity-group-value entity 70) 0))))
 
-(defun %text-corners (entity)
+(defun %text-corners (entity &key (bricscad (%bricscad-p)) (margin 0))
   "The corners of a TEXT, ATTRIB or ATTDEF in its plane; NIL without a text. In BricsCAD it is the box of the ink, as
-TEXTBOX has it; in AutoCAD it goes from the insertion point to where the next letter would begin."
+TEXTBOX has it; in AutoCAD it goes from the insertion point to where the next letter would begin. MARGIN, a part of
+the height, is left around it."
   (let* ((kind (entity-handle-kind entity))
          ;; an ATTDEF shows its tag, a constant one its value
          (string (or (%com-string (%entity-group-value
@@ -89,8 +90,7 @@ TEXTBOX has it; in AutoCAD it goes from the insertion point to where the next le
          (up (or (%entity-group-value entity (%text-vertical-code entity)) 0))
          (justified (or (/= 0 across) (/= 0 up)))
          (at (%3d (or (and justified (%entity-group-value entity 11)) (%entity-group-value entity 10)
-                      '(0 0 0))))
-         (bricscad (%bricscad-p)))
+                      '(0 0 0)))))
     (unless (string= string "")
       (multiple-value-bind (x0 y0 x1 y1 advance)
           (clautolisp.autolisp-runtime:text-ink-box string height :width-factor (%text-number entity 41 1.0d0)
@@ -107,20 +107,23 @@ TEXTBOX has it; in AutoCAD it goes from the insertion point to where the next le
                            (loop for (x y) in (list (list 0.0d0 y0) (list advance y0)
                                                     (list 0.0d0 y1) (list advance y1))
                                  collect (list (+ x (* slant y)) y))))
+              (gap (* margin height)) (left x0) (low y0)
               (dx (case across ((1 4) (- (/ advance 2))) (2 (- advance)) (t 0.0d0)))
               (dy (cond ((eql across 4) (- (/ (+ y0 y1) 2)))
                         (t (case up (3 (- height)) (2 (- (/ height 2))) (1 (- y0)) (t 0.0d0)))))
               (c (cos turn)) (s (sin turn)))
-          (loop for (u v) in corners
+          (loop for (u v) in (loop for (x y) in corners
+                                   for (right up) in '((-1 -1) (1 -1) (-1 1) (1 1))
+                                   collect (list (+ x (* gap right)) (+ y (* gap up))))
                 collect (let ((x (+ u dx)) (y (+ v dy)))
                           ;; mirrored at the insertion point, or in BricsCAD at the corner of the ink
-                          (when (logtest 2 flags) (setf x (if bricscad (- (* 2 (+ x0 dx)) x) (- x))))
-                          (when (logtest 4 flags) (setf y (if bricscad (- (* 2 (+ y0 dy)) y) (- y))))
+                          (when (logtest 2 flags) (setf x (if bricscad (- (* 2 (+ left dx)) x) (- x))))
+                          (when (logtest 4 flags) (setf y (if bricscad (- (* 2 (+ low dy)) y) (- y))))
                           (list (+ (first at) (- (* x c) (* y s))) (+ (second at) (+ (* x s) (* y c)))
                                 (third at)))))))))
 
-(defun %mtext-corners (entity)
-  "The corners of an MTEXT: as wide as it was given, or as its ink."
+(defun %mtext-corners (entity &key (margin 0) as-ink)
+  "The corners of an MTEXT: as wide as it was given, or as its ink. MARGIN, a part of the height, is left around it."
   (let* ((height (%text-number entity 40 1.0d0))
          (given (%text-number entity 41 0.0d0))
          (attachment (or (%entity-group-value entity 71) 1))
@@ -132,7 +135,8 @@ TEXTBOX has it; in AutoCAD it goes from the insertion point to where the next le
         (%mtext-extents (format nil "~{~A~}" (mapcar #'%com-string (append (%entity-groups entity 3)
                                                                            (%entity-groups entity 1))))
                         height given)
-      (let* ((width (if (plusp given) given (or width 0.0d0)))
+      (let* ((width (if (and (plusp given) (not as-ink)) given (or width 0.0d0)))
+             (gap (* margin height))
              (tall (if (and tall (plusp tall)) tall height))
              (u (if (and (consp axis) (/= 0 (%vlen (%3d axis))))
                     (%vunit (%3d axis))
@@ -140,8 +144,8 @@ TEXTBOX has it; in AutoCAD it goes from the insertion point to where the next le
              (v (%cross-product normal u)))
         (multiple-value-bind (row column) (floor (1- (if (<= 1 attachment 9) attachment 1)) 3)
           (let ((left (- (* width (/ column 2)))) (top (* tall (/ row 2))))
-            (loop for (x y) in (list (list left top) (list (+ left width) top)
-                                     (list left (- top tall)) (list (+ left width) (- top tall)))
+            (loop for (x y) in (list (list (- left gap) (+ top gap)) (list (+ left width gap) (+ top gap))
+                                     (list (- left gap) (- top tall gap)) (list (+ left width gap) (- top tall gap)))
                   collect (%v+ at (%v+ (%v* x u) (%v* y v))))))))))
 
 ;;; --- Hatches --------------------------------------------------------------------------------

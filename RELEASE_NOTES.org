@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.128 / alfe 2.6.128 /
-read-autolisp 2.6.128). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.129 / alfe 2.6.129 /
+read-autolisp 2.6.129). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -995,6 +995,12 @@ and NENTSELP pick in blocks. A pick on an insert or a dimension must hit what it
 entities in a tilted plane are picked by their true outline. UCS has Apply; UCSFOLLOW and UCSBASE work. Where the
 products differ, the dialect decides, with the warning =[typed-input]=. Measured on AutoCAD 2022, BricsCAD V25 and
 V27.
+
+*2.6.129*: TRIM cuts hatches, also with holes and arcs, and the frame of a text is an edge for TRIM and EXTEND.
+VPLAYER has Color, Ltype, LWeight and TRansparency: the properties a layer has in one viewport are kept in the drawing
+as the CADs keep them, and VPLAYEROVERRIDES tells of them; what the GUI draws does not use them yet. =-HATCH= keeps
+arcs that turn clockwise in the loops of AutoCAD's form. *Change*: under the AutoCAD dialects =_S= as a pattern of
+=-HATCH= names the hatch =_SOLID=, as AutoCAD does. Measured on AutoCAD 2022, BricsCAD V25 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
