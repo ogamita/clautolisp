@@ -240,8 +240,15 @@ one of the last ROTATE, or Reference: the angle there is, by a number or by two 
 
 ;;; --- ALIGN ----------------------------------------------------------------------------------------------
 
+(defun %align-axes (origin along side)
+  "The axes of the plane of three points, the first toward ALONG; NIL when they are on one line."
+  (let* ((x (%vunit (%v- (%3d along) (%3d origin)))) (z (%cross-product x (%v- (%3d side) (%3d origin)))))
+    (when (< 1d-9 (%vlen z))
+      (let ((z (%vunit z))) (list x (%cross-product z x) z)))))
+
 (defun %cmd-align (host tokens)
-  "ALIGN: object selection, RETURN; one pair of points moves, two turn too, and may scale to fit."
+  "ALIGN: object selection, RETURN; one pair of points moves, two turn too, and may scale to fit; three turn in
+space."
   (multiple-value-bind (entities tokens) (%command-selection host tokens)
     (let ((points '()) (start *command-last-point*) (scale 1))
       (loop until (= 6 (length points))
@@ -250,7 +257,17 @@ one of the last ROTATE, or Reference: the angle there is, by a number or by two 
                        ((and points (evenp (length points)) (equal (first tokens) "")) (pop tokens) (return))
                        (t (return-from %cmd-align tokens)))))
       (destructuring-bind (s1 d1 &optional s2 d2 s3 d3) (reverse points)
-        (declare (ignore s3 d3))
+        (when d3
+          (let ((from (%align-axes s1 s2 s3)) (to (%align-axes d1 d2 d3)))
+            (when (and from to)
+              (let ((motion (make-motion
+                             :base (%3d s1) :target (%3d d1)
+                             :linear (loop for row in (apply #'mapcar #'list to)
+                                           collect (loop for column in (apply #'mapcar #'list from)
+                                                         collect (%dot-product row column))))))
+                (dolist (entity entities) (%move-entity host entity motion)))))
+          (unless (%command-bricscad-p) (setf *command-last-point* start))
+          (return-from %cmd-align tokens))
         (when (= 4 (length points))
           (cond ((%command-option-p (first tokens) "y" "yes")
                  (pop tokens)

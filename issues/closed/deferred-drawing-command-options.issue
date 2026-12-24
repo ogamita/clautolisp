@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: What remains of the options of the drawing commands
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: parity
 #+DEPENDS: -
@@ -13,12 +13,13 @@ point for the other axis; POLYGON by a point; TEXT Aligned and Fit; -INSERT by a
 point. In 2.6.115 the tangent of a closed SPLINE: the derivative, at the first point, of the cubic through the first
 four points (the first one again after the last), at parameters spaced by the square roots of the chords.
 
-* To do
+* Done
 
-** CIRCLE Ttr
+** CIRCLE Ttr (2.6.116)
 
-It is refused, as input that has no answer here. In the probe AutoCAD and BricsCAD V25 refused it too, for they need the
-picks on objects: it takes a probe that gives =(list ename point)=.
+It is refused here as input without an answer, and that is what the products do: given =(list ename point)= for both
+picks, of lines, circles, arcs and a polyline, AutoCAD 2022, BricsCAD V25 and V27 all make no circle and go on asking
+(=probes/sunset/probe-edit-options-5.lsp=).
 
 * Known differences, left as they are
 

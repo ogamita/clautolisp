@@ -1,6 +1,6 @@
 # -*- mode:org; coding:utf-8 -*-
 #+TITLE: What remains of the options of the editing commands
-#+STATUS: TODO
+#+STATUS: DONE
 #+PRIORITY: P3
 #+TYPE: parity
 #+DEPENDS: -
@@ -10,18 +10,12 @@ Done in 2.6.115, against =probes/sunset/probe-edit-options.lsp=, =-2=, =-3= and 
 V27): the options of OFFSET, COPY, SCALE, ROTATE, ALIGN, LENGTHEN, JOIN, -ARRAY, DIVIDE, MEASURE, XLINE, FILLET and
 CHAMFER; FILLET of lines, arcs, circles and light polylines; BREAK of an arc and STRETCH by a displacement.
 
-* To do
+* Done
 
-** ALIGN with three pairs of points
+In 2.6.116, against =probes/sunset/probe-edit-options-5.lsp=: ALIGN by three pairs of points turns in space; FILLET and
+CHAMFER join a line and an open polyline, and cut the corners that arcs make in a polyline.
 
-It turns in space; here the third pair is read and has no effect.
-
-** FILLET: arcs in a polyline, and CHAMFER of a line and a polyline
-
-The corner of an arc and a straight segment of a polyline stays as it is here. For (0 0) (10 0), an arc to (15 5),
-(15 15) (0 15) and the radius 2, BricsCAD takes the arc out and puts (13 0) (15 2) with the new one; AutoCAD keeps it
-and has the vertex (15 5) twice. FILLET of a line and an open polyline joins them, as measured; CHAMFER of them was not
-measured and does nothing here.
+* Measured, and not explained
 
 ** SCALE by a point
 
@@ -32,6 +26,8 @@ fifth is not known: it may be something of that machine.
 
 * Known differences, left as they are
 
+- FILLET Polyline, on AutoCAD, puts a second vertex where an arc goes smoothly into a line, in some cases; here there is
+  one.
 - After COPY, STRETCH and others, a RETURN too many starts the command again on BricsCAD; here it does nothing.
 - STRETCH Displacement waits for more after the vector on BricsCAD, and moves nothing without it; here it moves.
 - -ARRAY Polar with RETURN for the angle to fill, then a number: BricsCAD takes the number for the answer to "rotate?".
