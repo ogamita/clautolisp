@@ -388,3 +388,23 @@ the cadgui frozen lib from current source (which DOES build -- the earlier
 
 Net: this issue stays OPEN, and the "everything else done + verified" summary is
 downgraded -- B2/B3 need re-checking against current Lisp first.
+
+* Update 2026-12-24 (clautolisp 2.5.253) -- B2/B3 revalidated, B3c hover LIVE-verified
+
+The draw regression noted in the previous update was NOT a grip/lineopts-specific
+bisect: the frozen monolithic lib drew NOTHING (12/15 self-tests, every draw ->
+primsA=0), root-caused to a runtime ASDF lookup that throws in the registry-less
+frozen image, and FIXED in 2.5.253 (see
+[[deferred-cadgui-shell-rebuild-revalidation]], closed). After the fix:
+
+- Headless self-tests 15/15 green -- B2 (LINE/CIRCLE options, dash-projected line)
+  and B3 (pick-first, grips, grip-drag) are REVALIDATED against current Lisp.
+- B3c entity hover-highlight is now LIVE-VERIFIED end to end under Window Maker on
+  Xvfb: a LINE typed at the command line commits and renders, and sweeping the
+  cursor over it logs `doc 0 hover: entity <h>` with the cyan overdraw. Recipe in
+  cadgui/shell/cadgui-live-checklist.md ("Run it under a floating window manager").
+
+Still open: the remaining by-eye rows (ghost rubber-band following the cursor
+mid-read G.3, grip glyph crispness N, live vertex-drag O) want their own
+scripted-click + screenshot assertions; and running the headless self-test suite
+against the frozen lib in CI.

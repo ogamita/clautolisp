@@ -28,18 +28,31 @@ keyboard-routing (A2, already implemented). A second gate (c) moves the cursor O
 the drawn line and asserts the idle **entity hover highlight** fired (`hover: entity`
 in the shell log + a hover screenshot) -- the automated counterpart of B3c's hover.
 
-**Caveat (2026-12-24):** the frozen library DOES rebuild from current source (the
-cold `build-cadgui-lib.sh` writes a current `.a`; an earlier "cannot rebuild"
-claim was wrong -- see `issues/open/deferred-cadgui-shell-rebuild-revalidation.issue`).
-The real limitation is the harness driver: under a *bare* Xvfb with **no window
-manager**, only position-based canvas clicks land reliably -- toolbar button
+**Run it under a floating window manager (2026-12-24).** Under a *bare* Xvfb with
+**no window manager**, only position-based canvas clicks land -- toolbar button
 clicks and keyboard input do not (no window gets focus, toolbar activation is
-racy). So the draw step (toolbar "Line") and gate (c)'s typed/hover steps are not
-reproducible here as written. Run a lightweight WM (openbox/twm) in the Xvfb
-session, or add an internal draw-then-stay-live scenario, before relying on this
-harness for a current build. The remaining rows -- the ghost rubber-band
-*following the cursor* mid-read (G.3), grip glyph crispness (N), live vertex-drag
-(O) -- still want their own scripted-click + screenshot assertions.
+racy). So drive the live app with a **floating** WM in the Xvfb session:
+
+- **Window Maker** (`wmaker`) is the one tested here. It keeps each MDI top-level
+  window (doc A, doc B, trace console) decorated and in place, and assigns
+  keyboard focus, so a form typed after `xdotool windowactivate <docA>` reaches
+  the command line and commits. This is how B3c's hover was verified live: type
+  `(command "LINE" "-9,5" "6,-8" "")`, then sweep the cursor across the canvas --
+  the shell log shows `after-command: 1 entities` -> `publish: 1 prims` ->
+  `doc 0 hover: entity <h>`. See `run-cadgui-live-screenshot.sh`.
+- **ratpoison** (tiling) also runs the shell but maximises one window per frame,
+  so the console covers the doc windows; reach a doc with `ratpoison -c
+  "select ..."`/split commands. Fine for a single-window check, awkward for the
+  multi-window MDI (argues for an optional tabbed/docked layout).
+
+(Historical: before clautolisp 2.5.253 the frozen-lib shell drew NOTHING -- a
+runtime ASDF lookup of `clautolisp/drawing` threw in the registry-less frozen
+image and the MDI driver never started; fixed, see
+`issues/closed/deferred-cadgui-shell-rebuild-revalidation.issue`.)
+
+The remaining rows -- the ghost rubber-band *following the cursor* mid-read
+(G.3), grip glyph crispness (N), live vertex-drag (O) -- still want their own
+scripted-click + screenshot assertions under the WM.
 
 ## Build and launch (per platform)
 
