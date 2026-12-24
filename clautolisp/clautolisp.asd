@@ -302,6 +302,8 @@
    (:file "cador/source/command-dimension")
    (:file "cador/source/command-view")
    (:file "cador/source/layout-viewports")
+   (:file "cador/source/viewport-clip")
+   (:file "cador/source/layout-files")
    (:file "cador/source/command-zoom")
    (:file "cador/source/command-inquiry")
    (:file "cador/source/command-draw-options")

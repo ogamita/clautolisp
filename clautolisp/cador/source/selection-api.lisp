@@ -436,6 +436,11 @@ else from %ENTITY-BOUNDING-BOX; NIL when it has no geometry."
                      (destructuring-bind (bx0 by0 bx1 by1) box
                        (and (<= bx0 x1) (<= x0 bx1) (<= by0 y1) (<= y0 by1))))))))))
 
+(defun %ss-whole-entity-p (entity)
+  "Whether ENTITY is graphical and no part of another one: a selection never has a VERTEX, an ATTRIB or a SEQEND."
+  (and (clautolisp.drawing:graphical-entity-p entity)
+       (not (member (entity-handle-kind entity) '(:attrib :vertex :seqend)))))
+
 (defun %ss-with-groups (host filter entities)
   "ENTITIES, with the others of their groups that FILTER takes."
   (remove-if-not (lambda (entity)
@@ -450,7 +455,7 @@ over RECT and FILTER, the newest first, or NIL when none does."
       (let ((entity (gethash handle (cador-entities host))))
         (when (and entity (not (entity-handle-deleted-p entity))
                    (main-space-entity-p entity)
-                   (clautolisp.drawing:graphical-entity-p entity)
+                   (%ss-whole-entity-p entity)
                    (or (null filter) (entity-matches-filter-p entity filter))
                    (funcall predicate host entity rect))
           (push entity matches))))
@@ -575,7 +580,7 @@ products; BricsCAD puts those of paper space after those of model space."
       (let ((entity (gethash handle (cador-entities host))))
         (when (and entity (not (entity-handle-deleted-p entity))
                    (funcall predicate entity)
-                   (clautolisp.drawing:graphical-entity-p entity)
+                   (%ss-whole-entity-p entity)
                    (not (and all (%ss-frozen-p host entity)))
                    (or (null filter) (entity-matches-filter-p entity filter)))
           (push entity matches))))
@@ -606,7 +611,7 @@ newest one whose layer is neither frozen nor off."
         (let ((entity (gethash handle (cador-entities host))))
           (when (and entity (not (entity-handle-deleted-p entity))
                      (main-space-entity-p entity)
-                     (clautolisp.drawing:graphical-entity-p entity)
+                     (%ss-whole-entity-p entity)
                      (%in-active-space-p host entity)
                      (or (not visible-p)
                          (not (or (%ss-frozen-p host entity)
@@ -717,7 +722,7 @@ method, options after colons (\"_X\", \"_:S\", \"_+.:E:S\"), or both."
             (let ((matches '()))
               (dolist (entity (pickset-members pf))
                 (when (and entity (not (entity-handle-deleted-p entity))
-                           (clautolisp.drawing:graphical-entity-p entity)
+                           (%ss-whole-entity-p entity)
                            (or (null filter)
                                (entity-matches-filter-p entity filter)))
                   (push entity matches)))

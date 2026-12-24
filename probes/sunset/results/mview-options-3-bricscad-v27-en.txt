@@ -1,0 +1,13 @@
+product "BricsCAD" "27.0 BricsCAD"
+before => 1
+polyline in the model => (2 0 0 1)
+attribute => (3 0 1)
+window => 3
+polyline on the sheet => (3 0)
+clipped => ((0 . "VIEWPORT") (330 "->" "BLOCK_RECORD" "*Paper_Space") (410 . "Layout1") (8 . "0") (10 50.0 50.0 0.0) (40 . 20.0) (41 . 20.0) (68 . 3) (69 . 3) (12 10.0 5.0 0.0) (13 0.0 0.0 0.0) (14 10.0 10.0 0.0) (15 10.0 10.0 0.0) (16 0.0 0.0 1.0) (17 0.0 0.0 0.0) (42 . 50.0) (43 . 0.0) (44 . 0.0) (45 . 20.4) (50 . 0.0) (51 . 0.0) (72 . 100) (90 . 884832) (340 "->" "CIRCLE" NIL) (281 . 0) (71 . 1) (74 . 0) (79 . 0) (170 . 0))
+MOVE the circle => 0 ((10 55.0 55.0 0.0) (40 . 20.0) (41 . 20.0) (12 10.0 5.0 0.0) (17 0.0 0.0 0.0) (45 . 20.4))
+entmod the centre => ((10 70.0 60.0 0.0) (40 . 20.0) (41 . 20.0) (12 10.0 5.0 0.0) (17 0.0 0.0 0.0) (45 . 20.4))
+SCALE the circle => 0 ((10 70.0 60.0 0.0) (40 . 40.0) (41 . 40.0) (12 0.0 0.0 0.0) (17 10.0 5.0 0.0) (45 . 40.8))
+copy of the layout => 0 (((0 . "VIEWPORT") (330 "->" "BLOCK_RECORD" "*Paper_Space2") (40 . 314.226) (68 . 1) (69 . 1) (90 . 557152)) ((0 . "VIEWPORT") (330 "->" "BLOCK_RECORD" "*Paper_Space2") (40 . 205.6) (68 . 2) (69 . 2) (90 . 819296)) ((0 . "POLYLINE") (330 "->" "BLOCK_RECORD" "*Paper_Space2") (40 . 0.0)) ((0 . "CIRCLE") (102 . "{ACAD_REACTORS") (330 "->" "VIEWPORT" NIL) (102 . "}") (330 "->" "BLOCK_RECORD" "*Paper_Space2") (40 . 20.0)) ((0 . "VIEWPORT") (330 "->" "BLOCK_RECORD" "*Paper_Space2") (40 . 40.0) (68 . 3) (69 . 3) (90 . 884832) (340 "->" "CIRCLE" NIL)))
+END
+RESTORED (("OSMODE" . 4135) ("PICKSTYLE" . 1) ("ATTREQ" . 1))

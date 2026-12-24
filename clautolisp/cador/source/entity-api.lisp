@@ -1191,7 +1191,8 @@ Nothing without a document."
 
 (defun %signal-entity-changed (entity change &optional xdata-p)
   "Notify the reactors that ENTITY changed. CHANGE is :MODIFIED, :ERASED or
-:UNERASED; XDATA-P: its extended data too."
+:UNERASED; XDATA-P: its extended data too. A viewport and its boundary follow each other."
+  (funcall '%follow-boundary entity change)
   (%call-with-entity-signallers
    entity
    (lambda (object database)
@@ -1261,6 +1262,8 @@ POLYLINE."
     (loop for handle in (reverse (cador-creation-order host))
           for sub = (cador-find-entity-by-handle host handle)
           when (and sub
+                    ;; what is no part can have ENTITY among its reactors
+                    (member (entity-handle-kind sub) '(:attrib :vertex :seqend))
                     (let ((owner (%entity-group-value sub 330)))
                       (and owner (string-equal owner id))))
             collect handle)))
@@ -3235,9 +3238,12 @@ XData cell if any (see above)."
         (when (equalp "DIMENSION" (%data-type-string pure))
           (setf pure (or (%entmodded-dimension host old pure) (return-from host-entmod nil))))
         (unless (%object-data-p pure) (%ensure-entity-layer host pure))))
-    (let ((entity (handler-case (clautolisp.drawing:modify-entity drawing handle pure)
+    (let ((reactors (let ((old (safe-find-entity drawing handle))) (and old (funcall '%reactors-of old))))
+          (entity (handler-case (clautolisp.drawing:modify-entity drawing handle pure)
                     (clautolisp.drawing:drawing-error () nil))))
       (when entity
+        ;; its reactors stay, whatever the list says of them
+        (when reactors (funcall '%put-reactors entity reactors))
         (%follow-layer host entity)
         ;; BricsCAD says that the extended data changed on every ENTMOD, AutoCAD
         ;; when the list has some.

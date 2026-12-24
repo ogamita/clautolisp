@@ -178,9 +178,9 @@ nowhere there goes."
 
 ;;; Tables and blocks
 
-(defun %insert-records (insertion kind)
-  "Give the target the records KIND of the source that it does not have. Return them,
-each with the data it had, whose pointers are still to be moved."
+(defun %insert-records (insertion kind &optional (wanted (constantly t)))
+  "Give the target the records KIND of the source that it does not have, those whose name is WANTED. Return
+them, each with the data it had, whose pointers are still to be moved."
   (let ((source (insertion-source insertion))
         (target (insertion-target insertion))
         (new '()))
@@ -188,7 +188,8 @@ each with the data it had, whose pointers are still to be moved."
      (lambda (record)
        (let* ((name (symbol-table-record-name record))
               (present (find-table-record target kind name)))
-         (unless (find #\| name)         ; of an external reference
+         (unless (or (find #\| name)     ; of an external reference
+                     (not (or present (funcall wanted name))))
            (unless present
              (setf present (add-table-record
                             target (make-symbol-table-record
@@ -321,6 +322,61 @@ is what %ENTITIES-BY-BLOCK gives."
                      (some #'visit (%inserted-names (gethash block-name entities)))))))
       (visit start))))
 
+(defun %insert-blocks (insertion names inside &optional (but ""))
+  "Give the target the blocks NAMES of the source, but the one it calls BUT, with their entities, those INSIDE
+has; where it has one of the same name that one stays, and an anonymous one gets a new name. Return what
+%INSERT-ENTITIES does."
+  (let ((source (insertion-source insertion))
+        (target (insertion-target insertion))
+        (copies '()))
+    ;; the names first: the entities have them
+    (dolist (block-name names)
+      (when (anonymous-block-name-p block-name)
+        (setf (gethash block-name (insertion-block-names insertion))
+              (%fresh-block-name target block-name
+                                 (let ((taken (make-hash-table :test #'equalp)))
+                                   (maphash (lambda (old new)
+                                              (declare (ignore old))
+                                              (setf (gethash new taken) t))
+                                            (insertion-block-names insertion))
+                                   taken)))))
+    (flet ((note-record (block-name handle)
+             (let ((id (%record-id source :block-record block-name)))
+               (when id
+                 (setf (gethash id (insertion-handles insertion)) handle)))))
+      (dolist (block-name names copies)
+        (let ((new-name (gethash block-name (insertion-block-names insertion)
+                                 block-name)))
+          (cond ((string-equal new-name but)) ; not used, and replaced by the drawing
+                ((or (find-block target new-name)
+                     (find-table-record target :block-record new-name))
+                 (note-record block-name (%record-id target :block-record new-name)))
+                (t (note-record
+                    block-name
+                    (%define-block
+                     target new-name
+                     (let ((record (find-table-record source :block-record block-name)))
+                       (substitute-if (cons 2 new-name)
+                                      (lambda (pair) (%group-code= (car pair) 2))
+                                      (%without-control-groups
+                                       (or (find-block source block-name)
+                                           (symbol-table-record-data record)))))
+                     (block-units source block-name)))
+                   (setf copies (append (%insert-entities
+                                         insertion (reverse (gethash block-name inside))
+                                         new-name)
+                                        copies)))))))))
+
+(defun %move-pointers (insertion records copies)
+  "Everything has its handle: give RECORDS and COPIES the groups they had, with the pointers of the target."
+  (loop for (record . data) in records
+        do (setf (symbol-table-record-data record)
+                 (%strip-codes (%moved-data insertion data) '(5 105 330))))
+  (loop for (copy . data) in copies
+        do (setf (entity-handle-data copy)
+                 (cons (cons 5 (entity-handle-id copy))
+                       (%strip-codes (%moved-data insertion data) '(5))))))
+
 (defun insert-drawing (target source name)
   "Copy the drawing SOURCE into TARGET, where its model space becomes the block NAME,
 whose base point is the INSBASE of SOURCE. A block NAME that TARGET had is replaced. The
@@ -361,43 +417,11 @@ itself."
           (check (gethash block-name inside)))))
     (dolist (kind *insertion-tables*)
       (setf records (append (%insert-records insertion kind) records)))
-    ;; the names first: the entities have them
-    (dolist (block-name names)
-      (when (anonymous-block-name-p block-name)
-        (setf (gethash block-name (insertion-block-names insertion))
-              (%fresh-block-name target block-name
-                                 (let ((taken (make-hash-table :test #'equalp)))
-                                   (maphash (lambda (old new)
-                                              (declare (ignore old))
-                                              (setf (gethash new taken) t))
-                                            (insertion-block-names insertion))
-                                   taken)))))
+    (setf copies (%insert-blocks insertion names inside name))
     (flet ((note-record (block-name handle)
              (let ((id (%record-id source :block-record block-name)))
                (when id
                  (setf (gethash id (insertion-handles insertion)) handle)))))
-      (dolist (block-name names)
-        (let ((new-name (gethash block-name (insertion-block-names insertion)
-                                 block-name)))
-          (cond ((string-equal new-name name)) ; not used, and replaced by the drawing
-                ((or (find-block target new-name)
-                     (find-table-record target :block-record new-name))
-                 (note-record block-name (%record-id target :block-record new-name)))
-                (t (note-record
-                    block-name
-                    (%define-block
-                     target new-name
-                     (let ((record (find-table-record source :block-record block-name)))
-                       (substitute-if (cons 2 new-name)
-                                      (lambda (pair) (%group-code= (car pair) 2))
-                                      (%without-control-groups
-                                       (or (find-block source block-name)
-                                           (symbol-table-record-data record)))))
-                     (block-units source block-name)))
-                   (setf copies (append (%insert-entities
-                                         insertion (reverse (gethash block-name inside))
-                                         new-name)
-                                        copies))))))
       (let ((base (drawing-variable source "INSBASE"))
             (units (drawing-variable source "INSUNITS")))
         (note-record "*Model_Space"
@@ -409,12 +433,59 @@ itself."
                                              (if (consp base) base '(0 0 0)))))
                       (if (integerp units) units 0)))))
     (setf copies (nconc copies (%insert-entities insertion space name)))
-    ;; everything has its handle: move the pointers
-    (loop for (record . data) in records
-          do (setf (symbol-table-record-data record)
-                   (%strip-codes (%moved-data insertion data) '(5 105 330))))
-    (loop for (copy . data) in copies
-          do (setf (entity-handle-data copy)
-                   (cons (cons 5 (entity-handle-id copy))
-                         (%strip-codes (%moved-data insertion data) '(5)))))
+    (%move-pointers insertion records copies)
     (find-block target name)))
+
+;;; What one block needs
+
+(defun %names-used (drawing entities inside)
+  "The names of the records and the blocks of DRAWING that ENTITIES need, at any depth, as the keys of a table;
+INSIDE is what %ENTITIES-BY-BLOCK gives."
+  (let ((names (make-hash-table :test #'equalp))
+        (records (make-hash-table :test #'equal)))
+    (dolist (kind (cons :block-record *insertion-tables*))
+      (map-table-records (lambda (record)
+                           (when (stringp (symbol-table-record-id record))
+                             (setf (gethash (symbol-table-record-id record) records) record)))
+                         drawing kind))
+    (labels ((visit-name (name)
+               (unless (or (gethash name names) (layout-block-name-p name))
+                 (setf (gethash name names) t)
+                 (dolist (kind (cons :block-record *insertion-tables*))
+                   (let ((record (find-table-record drawing kind name)))
+                     (when record (visit-data (symbol-table-record-data record)))))
+                 (dolist (entity (gethash name inside))
+                   (visit-data (entity-handle-data entity)))))
+             (visit-data (data)
+               (dolist (pair data)
+                 (let ((code (and (consp pair) (car pair))) (value (and (consp pair) (cdr pair))))
+                   (cond ((%group-code= code -3)
+                          (dolist (application value)
+                            (when (and (consp application) (stringp (car application)))
+                              (visit-name (car application)))))
+                         ((and (stringp value) (member code '(2 3 6 7 8))) (visit-name value))
+                         ((and (stringp value) (%handle-code-p code))
+                          (let ((record (gethash (ignore-errors (handle->string value)) records)))
+                            (when record (visit-name (symbol-table-record-name record))))))))))
+      (dolist (entity entities)
+        (visit-data (entity-handle-data entity))))
+    names))
+
+(defun insert-block-contents (target name source source-name)
+  "Copy what is in the block SOURCE-NAME of the drawing SOURCE into the block NAME of TARGET, which is there,
+with the layers, the styles and the blocks that it needs; where TARGET has one of the same name, that of TARGET
+counts. SOURCE does not change."
+  (let* ((insertion (make-insertion source target))
+         (inside (%entities-by-block source))
+         (entities (if (string-equal source-name "*Model_Space")
+                       (%model-space-entities source)
+                       (reverse (gethash source-name inside))))
+         (used (%names-used source entities inside))
+         (records '()))
+    (dolist (kind *insertion-tables*)
+      (setf records (append (%insert-records insertion kind (lambda (name) (gethash name used))) records)))
+    (let* ((names (remove-if-not (lambda (name) (gethash name used)) (%block-name-list source)))
+           (copies (%insert-blocks insertion names inside)))
+      (setf copies (nconc copies (%insert-entities insertion entities name)))
+      (%move-pointers insertion records copies)
+      name)))

@@ -121,8 +121,9 @@ thickness and the linetype scale, :OPAQUE for all but the transparency, :TRANSPA
         data)))
 
 (defun %copied-data (host data)
-  "The groups DATA of an entity for its copy: on AutoCAD it takes the current transparency when it has none."
-  (append (copy-tree data)
+  "The groups DATA of an entity for its copy, without its reactors: on AutoCAD it takes the current transparency
+when it has none."
+  (append (funcall '%without-reactor (copy-tree data))
           (and (eq (%current-product) :autocad) (not (%data-has-code-p data 440))
                (%current-transparency-groups host))))
 

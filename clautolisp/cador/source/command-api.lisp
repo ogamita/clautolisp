@@ -368,11 +368,18 @@ the name and each dash form is registered explicitly in the dispatch."
 
 (defun %command-option-p (token &rest spellings)
   "True when TOKEN spells one of the command-option SPELLINGS,
-tolerating the \"_\" non-localized prefix."
+tolerating the \"_\" non-localized prefix. With it a word can be cut, not shorter
+than the shortest spelling: _CO for Color; without it that could be a handle."
   (%note-input-end token)
   (when (and (stringp token)
-             (member (string-left-trim "_" token) spellings
-                     :test #'string-equal))
+             (or (member (string-left-trim "_" token) spellings
+                         :test #'string-equal)
+                 (and (< 1 (length token)) (char= #\_ (char token 0))
+                      (let ((word (string-left-trim "_" token)))
+                        (flet ((starts-p (start whole) (eql (length start) (or (mismatch start whole :test #'char-equal)
+                                                                               (length start)))))
+                          (and (starts-p (reduce (lambda (a b) (if (< (length b) (length a)) b a)) spellings) word)
+                               (some (lambda (spelling) (starts-p word spelling)) spellings)))))))
     (push token *options-taken*)
     t))
 
@@ -782,7 +789,7 @@ Returns \(values ENTITY-HANDLES REMAINING-TOKENS)."
       ;; ENTITIES is what the last token gave, KEPT what is selected, both the newest first
       (when entities
         (let ((given (reverse entities)))
-          (when groups (setf given (funcall '%with-groups host given)))
+          (when groups (setf given (funcall '%with-boundaries host (funcall '%with-groups host given))))
           (setf given (remove-if '%sheet-viewport-p given))
           (setf entities '())
           (if removing
