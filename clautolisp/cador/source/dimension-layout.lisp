@@ -150,7 +150,11 @@ END is where the line meets the extension of TO."
              (justification (%dimension-setting host "DIMJUST" 0))
              (first-end (%along a arrow-1 toward)) (second-end (%along b (- arrow-2) toward))
              (past (+ (* 2 gap) (/ (m-width m) 2)))
-             (middle (case justification
+             (middle (case (if (and (%bricscad-p) (member justification '(1 2))
+                                    (> (+ (m-width m) (* 2 gap)) (- length arrow-1 arrow-2)))
+                               ;; no room to go to a side
+                               0
+                               justification)
                        (1 (%along first-end past toward))
                        (2 (%along second-end (- past) toward))
                        (t (%v* 0.5d0 (%v+ first-end second-end)))))
@@ -273,9 +277,45 @@ END is where the line meets the extension of TO."
         (list (list :line (list (- x size) y) (list (+ x size) y))
               (list :line (list x (- y size)) (list x (+ y size))))))))
 
+(defvar *arc-to-chord* nil
+  "(CENTER RADIUS FROM TO) of the arc that a new radius or diameter draws, from the arc it measures to a
+chord point that is not on it.")
+
+(defun %inner-round-look (host center chord far-chord text place)
+  "The look of a radius or a diameter whose TEXT is in the circle, at PLACE: the arrowhead is in it too,
+and the line ends with the text."
+  (let* ((m (%measures host text)) (gap (m-gap m)) (half (+ gap (/ (m-width m) 2)))
+         (radius (%vlen (%v- chord center))) (out (%vunit (%v- chord center)))
+         ;; the text leaves room for two arrowheads; that of a radius, if it is then before the center
+         (limit (- radius (* 2 (m-arrow m)) half))
+         (at (let ((at (%dot-product (%v- (%flat place) center) out)))
+               (if (or far-chord (>= limit half)) (min at limit) at)))
+         (corner (%along center at out))
+         (over (%over-line-p host))
+         (reading (if (and (%slanted-p (%angle-of out)) (%horizontal-text-p host nil))
+                      0.0d0
+                      (%readable-angle (%angle-of out))))
+         (above (if over (+ gap (/ (m-height m) 2)) 0.0d0))
+         (block (%arrowhead host "DIMBLK2")))
+    (make-dimension-look
+     :parts (append (%line-part (%along chord (- (%arrowhead-length host block)) out)
+                                (%along corner (if over (- half) half) out))
+                    (list '(:text)
+                          (%arrow-part chord out block (%direction (%readable-angle (%angle-of out)))))
+                    (when *arc-to-chord* (list (list* :arc *arc-to-chord*))))
+     :text text :angle reading :place (%spatial corner)
+     :at (%spatial (%along corner above (%left-of (%direction reading)))))))
+
 (defun %round-look (host center chord far-chord leader text)
   "(values LOOK PLACED) of a radius, or of a diameter from FAR-CHORD: a line out of the circle at
 CHORD, to the TEXT at LEADER from it, or after two arrowheads and a gap when that is nearer."
+  (let ((place (%placed-text)) (way (%v- chord center)))
+    (if (and place (plusp (%vlen way))
+             (< (+ 1d-9 (%dot-product (%v- (%flat place) center) way)) (%dot-product way way)))
+        (values (%inner-round-look host center chord far-chord text place) t)
+        (%outer-round-look host center chord far-chord leader text))))
+
+(defun %outer-round-look (host center chord far-chord leader text)
   (let* ((m (%measures host text)) (arrow (m-arrow m)) (gap (m-gap m)) (width (m-width m))
          (radius (%vlen (%v- chord center)))
          (out (if (plusp radius) (%vunit (%v- chord center)) (list 1.0d0 0.0d0)))
@@ -340,7 +380,8 @@ CHORD, to the TEXT at LEADER from it, or after two arrowheads and a gap when tha
                 (when (and far-chord inside)
                   (list (%arrow-part far-chord out (%arrowhead host "DIMBLK1") along)))
                 (list (%arrow-part chord (%v* -1 out) block along))
-                (unless inside (%center-marks host center)))
+                (unless inside (%center-marks host center))
+                (when *arc-to-chord* (list (list* :arc *arc-to-chord*))))
         :text text :angle reading :at (%spatial (if (and by-hand (not at-corner))
                                                     (%v+ at (%v- (%flat by-hand) place))
                                                     at))

@@ -23,4 +23,3 @@ Left by entity-family-annotation (2.6.100). Probes: probes/sunset/probe-entmake-
 - The text of an ARC_DIMENSION that AddDimArc puts inside while BricsCAD puts it outside (radius 8.5,
   90 degrees).
 - TOLERANCE on AutoCAD: a direction (11) out of the plane changes the normal (210).
-- The command -DIMSTYLE (Restore, Save, Apply...) is not implemented; the probe needed it.

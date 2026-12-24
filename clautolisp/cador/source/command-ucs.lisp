@@ -31,6 +31,8 @@
 (defparameter *drawing-commands*
   '("LINE" "CIRCLE" "TEXT" "-TEXT" "DTEXT" "ATTDEF" "-ATTDEF" "3DFACE" "DONUT" "SOLID" "ARC" "PLINE" "MTEXT" "-MTEXT" "INSERT" "-INSERT" "POINT"
     "RAY" "XLINE" "ELLIPSE" "POLYGON" "RECTANG" "TRACE" "3DPOLY" "SPLINE" "MLINE" "SHAPE" "ADDSELECTED"
+    "DIMLINEAR" "DIMALIGNED" "DIMRADIUS" "DIMDIAMETER" "DIMJOGGED" "DIMARC" "DIMCENTER"
+    "DIMANGULAR" "DIMORDINATE" "DIMCONTINUE" "DIMBASELINE" "LEADER"
     "UCS")
   "The commands that read points in the UCS and make entities from them alone.")
 

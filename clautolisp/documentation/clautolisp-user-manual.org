@@ -2009,6 +2009,11 @@ provides that surface through the host backend:
 - The small commands work too: ~-COLOR~, ~-STYLE~, ~-RENAME~, ~-PURGE~,
   ~-ATTDEF~, ~3DFACE~, ~ELEV~, ~LIMITS~, ~BASE~, ~SETVAR~, and any
   writable system variable by its name, ~(command "_.LTSCALE" 2.0)~.
+- Dimensions are made by ~DIMLINEAR~, ~DIMALIGNED~, ~DIMRADIUS~,
+  ~DIMANGULAR~, ~DIMCONTINUE~ and the like, and by ~LEADER~, and changed by
+  ~DIMEDIT~, ~DIMTEDIT~ and ~DIMOVERRIDE~. ~-DIMSTYLE~ saves, restores and
+  applies styles. Dimension variables that differ from the current style
+  become overrides of the new dimension.
 - A command may be given over several calls:
   ~(command "_.PLINE") (foreach p points (command p)) (command "")~. In
   between it is open: ~CMDACTIVE~ is 1, ~CMDNAMES~ has its name, and the
