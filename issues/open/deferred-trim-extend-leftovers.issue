@@ -11,8 +11,17 @@ Since 2.6.117 TRIM, EXTEND and BREAK cut lines, rays, xlines, arcs, circles, ell
 
 Left:
 
-- splines, old polylines (2D and 3D), MLINEs, hatches and what is in a block are neither cut nor extended;
-  of these only the old polylines are edges.
+- Since 2.6.127 old polylines, splines and MLINEs are cut (=command-trim-curves.lisp=), and blocks, MLINEs, splines and,
+  under BricsCAD, SOLIDs are edges: =probes/sunset/probe-trim-extend-4.lsp= (AutoCAD 2022, BricsCAD V25 and V27).
+  Left of them:
+  - TRIM of a hatch, whose loops both products cut (AutoCAD into edges, BricsCAD into a polyline);
+  - the frame of a TEXT or an MTEXT is an edge on both; of a text of height 3 it was 0.414 before the insertion point,
+    of an MTEXT 1.0 on AutoCAD and 0.75 on BricsCAD. One measure does not give the rule;
+  - the last control point of a spline that is extended is 0.006 off for one that is 5 longer; a spline with weights
+    or a closed one is not extended, nor is an MLINE (not measured);
+  - not measured: a closed spline or MLINE, an MLINE cut by an edge that is not square to it (its points are cut where
+    the line through them meets the edge), old polylines with a curve (they lose the vertices of the frame);
+  - BREAK in V25 has the second point of a 3D polyline and of a spline elsewhere (it looks for it otherwise).
 - Project View (PROJMODE 2) looks along the axis Z, as Ucs does; and Ucs does it along that of the world.
 - The options Hatch edges and Shift. Fence and Crossing pass what lies wholly in the window.
 - TRIMEXTENDMODE 1, the quick mode. BricsCAD V27 asks a program for the edges all the same (measured), and the
