@@ -1821,6 +1821,64 @@ What is drawn next is in another layout, or a loop over the layouts sees another
 
 - clautolisp: the ticket: issues/open/deferred-layout-leftovers.issue
 
+** =[last-point]= --- LASTPOINT where the products have another one
+
+*** Message
+
+: [last-point] in C:DEMO: COMMAND given LASTPOINT after LINE Close: the last point given on AutoCAD, the first point on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The point is that of the product of the dialect. The warning comes when the program uses it: with
+@ for the first point of a command, or with GETVAR.
+
+*** Why it matters
+
+BricsCAD takes the points of a selection for last points, and the first point of a LINE that is
+closed; AutoCAD does not, but it takes the centre of ZOOM Center. After -PAN, -VIEW Window, an
+aligned TEXT and a POLYGON whose radius is a point they differ too. Setting LASTPOINT, or giving
+the first point in full, works on both.
+
+*** References
+
+- clautolisp: the ticket: issues/open/deferred-ucs-command-leftovers.issue
+
+** =[inquiry-command]= --- AREA and DIST where the products differ
+
+*** Message
+
+: [inquiry-command] in C:DEMO: COMMAND given AREA of the ARC: it has none on AutoCAD, its area and its length on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+On BricsCAD a LINE and an ARC have an area, a 3D polyline is measured in space, and AREA has no
+Undo; points at different heights are refused, and an area of 0 between points leaves the variable
+AREA as it was. On AutoCAD a LINE and an ARC are refused and a 3D polyline measures 0.
+
+*** References
+
+- probe: probes/sunset/probe-inquiry-commands.lsp
+
 ** =[zoom-option]= --- The options O, In, Out and Right of ZOOM
 
 *** Message

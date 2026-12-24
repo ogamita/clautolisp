@@ -1403,6 +1403,40 @@ The BricsCAD dialects do as V27, the others as AutoCAD."
  '(("clautolisp: the ticket" . "issues/open/deferred-layout-leftovers.issue")))
 
 (register-dialect-warning
+ :tag "last-point"
+ :title "LASTPOINT where the products have another one"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [last-point] in C:DEMO: COMMAND given LASTPOINT after LINE Close: the last point given on AutoCAD, the first point on BricsCAD"
+ :dialects
+ "The point is that of the product of the dialect. The warning comes when the program uses it: with
+@ for the first point of a command, or with GETVAR."
+ :rationale
+ "BricsCAD takes the points of a selection for last points, and the first point of a LINE that is
+closed; AutoCAD does not, but it takes the centre of ZOOM Center. After -PAN, -VIEW Window, an
+aligned TEXT and a POLYGON whose radius is a point they differ too. Setting LASTPOINT, or giving
+the first point in full, works on both."
+ :references
+ '(("clautolisp: the ticket" . "issues/open/deferred-ucs-command-leftovers.issue")))
+
+(register-dialect-warning
+ :tag "inquiry-command"
+ :title "AREA and DIST where the products differ"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [inquiry-command] in C:DEMO: COMMAND given AREA of the ARC: it has none on AutoCAD, its area and its length on BricsCAD"
+ :dialects
+ "The BricsCAD dialects do as BricsCAD, the others as AutoCAD."
+ :rationale
+ "On BricsCAD a LINE and an ARC have an area, a 3D polyline is measured in space, and AREA has no
+Undo; points at different heights are refused, and an area of 0 between points leaves the variable
+AREA as it was. On AutoCAD a LINE and an ARC are refused and a 3D polyline measures 0."
+ :references
+ '(("probe" . "probes/sunset/probe-inquiry-commands.lsp")))
+
+(register-dialect-warning
  :tag "zoom-option"
  :title "The options O, In, Out and Right of ZOOM"
  :kind :vendor-divergence

@@ -103,6 +103,8 @@ so a host that never sets CMDECHO keeps echoing. system-variables.issue
   (undo-entry nil)      ; or the entry of the undo history that holds it
   (count 0)             ; *DRAWING-MODIFICATION-COUNT* when it started, then when it ended
   (header nil)          ; the variables of the drawing when it ended
+  (last-point nil)      ; LASTPOINT, LASTANGLE and CADOR-LAST-POINTS before it, then what it left
+  (left-point nil)
   (previous-ucss '())
   (wants-more nil))
 
@@ -150,6 +152,7 @@ that name; NIL otherwise."
              (eq (run-drawing run) (cador-active-drawing host)))
     (setf (run-count run) clautolisp.drawing:*drawing-modification-count*
           (run-header run) (%header-values (run-drawing run))
+          (run-left-point run) (%last-point-state host)
           (cador-open-command host) run)))
 
 (defun %run-can-go-on-p (host run)
@@ -172,7 +175,18 @@ that name; NIL otherwise."
       (when (run-undo-entry run) (funcall '%undo-forget-newest host))
       (clautolisp.drawing:restore-drawing (run-drawing run) snapshot
                                           :header-variable-p #'restored-p)))
+  (%put-last-point-state host (run-last-point run))
   (setf (gethash host *ucs-previous-stacks*) (run-previous-ucss run)))
+
+(defun %put-last-point-state (host state)
+  (destructuring-bind (point angle kept) state
+    (host-set-derived-sysvar host "LASTPOINT" point)
+    (host-set-derived-sysvar host "LASTANGLE" angle)
+    (setf (cador-last-points host) (copy-list kept))))
+
+(defun %last-point-state (host)
+  (list (copy-list (%sysvar-value host "LASTPOINT" '(0 0 0))) (%sysvar-value host "LASTANGLE" 0)
+        (copy-list (cador-last-points host))))
 
 (defun %start-run (host name tokens lisp)
   "Record the undo step of the top-level command NAME (undo.lisp). Its COMMAND-RUN, or NIL when it
@@ -184,6 +198,7 @@ cannot stay open."
       (let ((entry (first (funcall 'undo-state-entries (funcall '%undo-state host)))))
         (make-command-run :name name :tokens tokens :drawing (cador-active-drawing host)
                           :undo-entry (and (not (eq entry before)) entry)
+                          :last-point (%last-point-state host)
                           :count clautolisp.drawing:*drawing-modification-count*
                           :previous-ucss (gethash host *ucs-previous-stacks*))))))
 
@@ -204,7 +219,10 @@ cannot stay open."
   "Run the open command RUN again with the tokens NEW after its own. When it takes none of them,
 they are a command of their own when they start with one, and so when it only has no such option;
 otherwise the first of them is refused, and it stays open."
-  (let ((old (run-tokens run)))
+  (let ((old (run-tokens run))
+        ;; LASTPOINT when the program set it since: for the next command
+        (given (let ((state (%last-point-state host)))
+                 (and (not (equal state (run-left-point run))) state))))
     (%take-run-back host run)
     (let ((again (catch 'not-continued
                    (let ((*continued-tokens* new))
@@ -213,6 +231,7 @@ otherwise the first of them is refused, and it stays open."
       (when again
         (%take-run-back host again)
         (%execute-token-list host old)
+        (when given (%put-last-point-state host given))
         (cond ((or (equal (first new) "") (%known-command-token-p host (first new)))
                (setf (cador-open-command host) nil)
                (%execute-token-list host new))
@@ -251,6 +270,16 @@ otherwise the first of them is refused, and it stays open."
 (defvar *command-elevation* 0.0d0 "The Z of a point given without one.")
 (defvar *command-points* nil "A hash table, token -> its point: @ is read once.")
 (defvar *command-last-point* nil "The last point read, from which @ goes.")
+(defvar *command-first-point* nil "The first point read.")
+(defvar *command-host* nil "The host of the command.")
+(defvar *command-start-point* nil "LASTPOINT when the command started, from which its first @ goes.")
+(defvar *command-later-points* nil "Whether it read more than one.")
+(defvar *command-point-differs* nil "What made *COMMAND-LAST-POINT* another one than on the other product.")
+(defvar *command-point-before* nil "The one read before the last one.")
+(defvar *command-keeps-point* nil "@ goes from the first point (:FIRST), or when no option came before it (:START).")
+(defvar *command-first-options* '() "*OPTIONS-TAKEN* when the command started.")
+(defvar *command-drawn* nil "The last entity the command made, in the UCS.")
+(defvar *command-angles* '(0 . 1) "ANGBASE, and 1 or -1 by ANGDIR: the angle of distance<angle.")
 (defvar *command-polyline* nil "The groups of the POLYLINE whose VERTEXes come next.")
 
 (defun %token-coordinates (token)
@@ -267,7 +296,8 @@ otherwise the first of them is refused, and it stays open."
                          ((find #\< text)
                           (let ((numbers (numbers #\<)))
                             (when (= 2 (length numbers))
-                              (let ((angle (* (second numbers) (/ pi 180))))
+                              (let ((angle (+ (car *command-angles*)
+                                              (* (cdr *command-angles*) (second numbers) (/ pi 180)))))
                                 (list (* (first numbers) (cos angle))
                                       (* (first numbers) (sin angle)))))))
                          ((and (eql mark #\@) (string= text "")) (list 0.0d0 0.0d0)))))
@@ -282,6 +312,8 @@ draws, in the world for another one."
     (or (and *command-points* (copy-list (gethash token *command-points*)))
         (multiple-value-bind (given kind) (%token-coordinates token)
           (when given
+            (when (and (eq kind :relative) *command-start-point* (eq *command-start-point* *command-last-point*))
+              (%report-last-point *command-host* "COMMAND"))
             (let* ((x (first given)) (y (second given)) (z (third given))
                    (point (if (eq kind :relative)
                               (%v+ (or *command-last-point* (list 0.0d0 0.0d0 0.0d0))
@@ -298,9 +330,20 @@ draws, in the world for another one."
                   (setf point (%v+ (or *command-last-point* (list 0.0d0 0.0d0 0.0d0))
                                    (%command-direction (list x y (or z 0.0d0)))))))
               (when *command-points*
-                (setf (gethash token *command-points*) point
-                      *command-last-point* point))
+                (setf (gethash token *command-points*) point)
+                (%note-point-read point))
               (copy-list point)))))))
+
+(defun %note-point-read (point)
+  "POINT was read: @ goes from it, unless it goes from the first one."
+  (setf *command-point-differs* nil
+        *command-later-points* (and *command-first-point* t))
+  (cond (*command-first-point*
+         (unless (eq *command-keeps-point* :first)
+           (setf *command-point-before* *command-last-point* *command-last-point* point)))
+        (t (setf *command-first-point* point *command-last-point* point)
+           (when (eq *command-keeps-point* :start)
+             (setf *command-keeps-point* (and (eq *options-taken* *command-first-options*) :first))))))
 
 (defun %command-direction (vector)
   "The direction in the world of VECTOR, in the UCS of the command."
@@ -346,6 +389,7 @@ tolerating the \"_\" non-localized prefix."
         "Standard")))
 
 (defun %command-entity (host data)
+  (setf *command-drawn* data)
   (%host-add-entity host (if (and *command-ucs* *command-draws*)
                              (funcall '%entity-in-ucs host data)
                              data)
@@ -386,10 +430,31 @@ token with a digit or another sign may be a point cador does not read (@1<45, .x
                                         (or (null end) (= end (length word)))))
                       (append options *point-prompt-words*))))))
 
+(defun %note-pick (point)
+  "POINT picked an entity: on BricsCAD it is a last point like another."
+  (when (and *command-points* (consp point))
+    (setf *command-point-differs* "a selection"))
+  (when (and *command-points* (%command-bricscad-p) (consp point))
+    (setf *command-last-point* (if (and *command-ucs* (not *command-draws*))
+                                   (%move-point (funcall '%frame-motion *command-ucs*) (%3d point))
+                                   (%3d point)))))
+
 (defun %cmd-line (host tokens)
   "LINE: points until RETURN (or Close). Consecutive points become
-LINE entities; Close appends the closing segment."
+LINE entities; Close appends the closing segment. RETURN for the first point goes on
+from the end of the last line or arc, and after an arc a length goes straight on."
   (let ((points '()) (closed nil))
+    (when (equal (first tokens) "")
+      (multiple-value-bind (start way arc) (%end-to-go-on-from host)
+        (cond ((null start) (return-from %cmd-line (rest tokens)))
+              (t (pop tokens)
+                 (push start points)
+                 (%note-point-read start)
+                 (let ((length (and arc (%command-token-number (first tokens)))))
+                   (when length
+                     (pop tokens)
+                     (push (%v+ start (%v* length way)) points)
+                     (%note-point-read (first points))))))))
     (loop
       (let ((token (first tokens)))
         (cond
@@ -402,7 +467,9 @@ LINE entities; Close appends the closing segment."
            (setf closed t)
            (pop tokens)
            (return))
-          ((%command-option-p token "u" "undo") (pop points) (pop tokens))
+          ((%command-option-p token "u" "undo")
+           (pop points) (pop tokens)
+           (when points (setf *command-last-point* (first points))))
           (t
            (when (%refused-point-token-p token "UNDO" "CLOSE" "ANNULER" "CLORE")
              (%note-refused-input "~A, which LINE refuses" token))
@@ -416,6 +483,8 @@ LINE entities; Close appends the closing segment."
                                       (cons 10 (copy-list a))
                                       (cons 11 (copy-list b)))))
       (when (and closed (<= 3 (length points)))
+        (when (%command-bricscad-p) (setf *command-last-point* (first points)))
+        (setf *command-point-differs* "LINE Close")
         (%command-entity host
                          (list (cons 0 "LINE") (cons 8 layer)
                                (cons 10 (copy-list (first (last points))))
@@ -448,7 +517,10 @@ LINE entities; Close appends the closing segment."
     (when center
       (pop tokens)
       (let* ((diameter (when (%command-option-p (first tokens) "d" "diameter") (pop tokens) t))
-             (radius (%command-token-number (first tokens))))
+             (through (and (not (%command-token-number (first tokens))) (%command-token-point (first tokens))))
+             (radius (if through
+                         (%vlen (%v- through center))
+                         (%command-token-number (first tokens)))))
         (when radius
           (pop tokens)
           (when diameter (setf radius (/ radius 2)))
@@ -657,6 +729,7 @@ a corner of a 3DFACE, is for the edge that starts there. (BricsCAD V26, probe-ev
 
 (defun %entsel-entity (host token)
   "The entity of an ENTSEL-form TOKEN (and, second value, its pick point)."
+  (%note-pick (second token))
   (values (cador-find-entity-by-handle
            host (clautolisp.autolisp-runtime:autolisp-ename-value (first token)))
           (second token)))
@@ -666,7 +739,9 @@ a corner of a 3DFACE, is for the edge that starts there. (BricsCAD V26, probe-ev
 tokens and the _Last option, up to the closing RETURN; the options Group, Remove
 and Add too. With GROUPS, what selects an entity selects its groups (command-group.lisp).
 Returns \(values ENTITY-HANDLES REMAINING-TOKENS)."
-  (let ((entities '()) (kept '()) (removing nil))
+  (let ((entities '()) (kept '()) (removing nil)
+        (before *command-last-point*)
+        (*command-first-point* *command-first-point*) (*command-keeps-point* nil))
     (loop
       ;; ENTITIES is what the last token gave, KEPT what is selected, both the newest first
       (when entities
@@ -747,6 +822,9 @@ Returns \(values ENTITY-HANDLES REMAINING-TOKENS)."
              (when entity (push entity entities) t))
            (pop tokens))
           (t (return)))))
+    ;; on AutoCAD the points of a selection are not the last point of the command
+    (unless (equal before *command-last-point*) (setf *command-point-differs* "a selection"))
+    (unless (%command-bricscad-p) (setf *command-last-point* before))
     (values (nreverse kept) tokens)))
 
 (defun %erase-entity-and-run (host entity)
@@ -1001,6 +1079,20 @@ negative = clockwise). Returns the remaining tokens."
              (%arc-entity host center radius a1 (+ a1 included))))))
     tokens))
 
+(defun %tangent-arc (host start way end)
+  "The arc from START, where its direction is WAY, to END."
+  (let* ((chord (%v- end start))
+         (turn (- (atan (second chord) (first chord)) (atan (second way) (first way))))
+         (half (- (mod (+ turn pi) (* 2 pi)) pi)))
+    (setf *command-first-point* start)
+    (if (or (< (abs (sin half)) 1d-12) (zerop (%vlen chord)))
+        (%note-refused-input "an arc that goes straight on")
+        (let* ((radius (/ (%vlen chord) (* 2 (sin half))))
+               (centre (list (- (first start) (* radius (second way))) (+ (second start) (* radius (first way)))
+                             (third start)))
+               (from (%point-angle centre start)) (to (%point-angle centre end)))
+          (%arc-entity host centre (abs radius) (if (plusp half) from to) (if (plusp half) to from))))))
+
 (defun %cmd-arc (host tokens)
   "ARC: three points (start, a point on the arc, end) -> an ARC entity with
 CCW start/end angles (group 50/51, radians in [0, 2pi)) oriented so the
@@ -1021,6 +1113,14 @@ forms (End, chord Length, Direction, Radius) degrade to record-only."
        (if center
            (%arc-from-center host center start (cdddr tokens))
            (cddr tokens))))
+    ((and (equal (first tokens) "") (%end-to-go-on-from host))
+     (pop tokens)
+     (multiple-value-bind (start way) (%end-to-go-on-from host)
+       (let ((end (%command-token-point (first tokens))))
+         (when end
+           (pop tokens)
+           (%tangent-arc host start way end))
+         tokens)))
     (t
      (multiple-value-bind (points tokens) (%collect-points tokens 3)
        (when (= (length points) 3)
