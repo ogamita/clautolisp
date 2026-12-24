@@ -172,7 +172,7 @@ ISLAND when it lies inside another selected boundary."
         (solid (string-equal name "SOLID")))
     (append (list (cons 0 "HATCH") (cons 100 "AcDbEntity")
                   (cons 8 (%current-layer-name host)) (cons 100 "AcDbHatch")
-                  (cons 10 (list 0.0d0 0.0d0 0.0d0)) (cons 210 (list 0.0d0 0.0d0 1.0d0))
+                  (cons 10 (list 0.0d0 0.0d0 *command-elevation*)) (cons 210 (list 0.0d0 0.0d0 1.0d0))
                   (cons 2 (string-upcase name)) (cons 70 (if solid 1 0))
                   (cons 71 (if assoc 1 0)) (cons 91 (length boundaries)))
             (loop for e in boundaries

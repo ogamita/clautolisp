@@ -34,13 +34,17 @@
   "Variables whose text is in capitals in the file: the dictionary where the name is as
 GETVAR gives it.")
 
+(defun %transparency-group (percent)
+  "The group 440 of a transparency of PERCENT: its opacity in 255ths, after a 2."
+  (logior #x2000000 (floor (* 255 (- 100 percent)) 100)))
+
 (defun %transparency->text (value)
   "The text of CETRANSPARENCY: by layer 0, by block, or the opacity of 255 after a 2, as in
 the group 440. Measured: -2 16777216, 0 33554687, 20 33554636, 45 33554572, 90 33554457."
   (princ-to-string (case value
                      (-1 0)
                      (-2 #x1000000)
-                     (t (logior #x2000000 (floor (* 255 (- 100 value)) 100))))))
+                     (t (%transparency-group value)))))
 
 (defun %text->transparency (number)
   (case (ash number -24)

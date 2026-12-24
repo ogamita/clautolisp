@@ -40,9 +40,9 @@
   (append (list (cons 0 type) (cons 100 "AcDbEntity") (cons 8 (%current-layer-name host)))
           (mapcar (lambda (marker) (cons 100 marker)) markers)))
 
-(defun %create-entity (host owner data method)
+(defun %create-entity (host owner data method &optional (operator 'add-entity))
   "Make the entity of the groups DATA in the block OWNER; its ename."
-  (multiple-value-bind (entity ename) (%host-add-entity host data 'add-entity owner)
+  (multiple-value-bind (entity ename) (%host-add-entity host data operator owner)
     (declare (ignore entity))
     (or ename (%invalid-argument method))))
 

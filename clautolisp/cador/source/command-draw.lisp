@@ -255,10 +255,10 @@ a command-made R13+ entity needs."
                          (%command-entity host
                                           (list (cons 0 "TRACE")
                                                 (cons 8 (%current-layer-name host))
-                                                (cons 10 (append sl '(0.0d0)))
-                                                (cons 11 (append sr '(0.0d0)))
-                                                (cons 12 (append el '(0.0d0)))
-                                                (cons 13 (append er '(0.0d0)))))
+                                                (cons 10 (append sl (list *command-elevation*)))
+                                                (cons 11 (append sr (list *command-elevation*)))
+                                                (cons 12 (append el (list *command-elevation*)))
+                                                (cons 13 (append er (list *command-elevation*)))))
                          (setf start-l el start-r er))))))
         rest))))
 

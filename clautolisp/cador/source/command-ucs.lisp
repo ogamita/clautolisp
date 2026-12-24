@@ -40,6 +40,9 @@
          (*command-ucs* (and (not world) frame))
          (*command-draws* (and (member name *drawing-commands* :test #'string-equal) t))
          (*command-elevation* (%num (%sysvar-value host "ELEVATION" 0.0d0)))
+         (*command-takes-current-properties*
+           (cond ((string-equal name "DONUT") :no-thickness)
+                 ((member name *commands-that-take-the-current-properties* :test #'string-equal) t)))
          (*command-points* (make-hash-table :test 'eq))
          (*command-last-point* nil)
          (*command-polyline* nil))

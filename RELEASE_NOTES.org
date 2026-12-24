@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.105 / alfe 2.6.105 /
-read-autolisp 2.6.105). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.106 / alfe 2.6.106 /
+read-autolisp 2.6.106). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -814,6 +814,12 @@ and ~CMDNAMES~ has its name; ~(command)~ ends it. ~LINE~ and ~PLINE~ know Undo. 
 (true colors too), Ltype, LWeight, TRansparency, Plot, Description and Rename, reads RETURN as the current
 layer where the products do, takes lists and patterns of names, and refuses what they refuse: it no longer
 makes the layers of an option that names one the drawing lacks.
+
+2.6.106: new entities take the current properties: ~CECOLOR~ (true colors too), ~CELTYPE~, ~CELTSCALE~,
+~CELWEIGHT~ and ~CETRANSPARENCY~, and ~THICKNESS~ for the kinds that have one. They were ignored. It is so for
+the commands that draw, for ActiveX (without the thickness) and for ~entmake~, for each group that the data do
+not have: a program that wants an entity by layer whatever the settings gives ~(62 . 256)~, ~(6 . "ByLayer")~
+and so on, which are not listed by ~entget~. ~CETRANSPARENCY~ takes the words ~"ByLayer"~ and ~"ByBlock"~.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

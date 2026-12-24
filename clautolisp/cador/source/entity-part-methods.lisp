@@ -470,7 +470,7 @@ before an edge that does not show."
            (%create-entity host owner
                            (remove-if (lambda (pair) (member (car pair) '(-1 5 67 330 410)))
                                       (copy-tree (entity-handle-data entity)))
-                           "CopyObjects")))
+                           "CopyObjects" 'copy-objects)))
     (prog1 (host-vlax-ename->vla-object host (copy entity))
       (mapc #'copy (%entity-parts host entity)))))
 

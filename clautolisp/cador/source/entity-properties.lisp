@@ -227,8 +227,7 @@ ObjectName."
          (cond ((string-equal text "ByLayer") (%drop-groups data 440))
                ((string-equal text "ByBlock") (%put-group data 440 +transparency-by-block+))
                ((and percent (<= percent 90))
-                (%put-group data 440 (logior +transparency-of-value+
-                                             (floor (* 255 (- 100 percent)) 100)))))))
+                (%put-group data 440 (%transparency-group percent))))))
 
 (defun %materials (host)
   "The (NAME . HANDLE) entries of the materials of the drawing."
