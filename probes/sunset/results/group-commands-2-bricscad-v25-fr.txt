@@ -1,0 +1,265 @@
+product BricsCAD 25.0 BricsCAD
+PICKSTYLE 1
+  "_.GROUP" -> 5 ": _.GROUP"
+  a -> 5 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  b -> 5 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  "" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : "
+  CMDACTIVE 5
+GROUP => nil
+  "_.GROUP" -> 5 ": _.GROUP"
+  a -> 5 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  b -> 5 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  "" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : "
+  "" -> 4 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : "
+  CMDACTIVE 4
+GROUP and two returns => nil
+  "_.GROUP" -> 5 ": _.GROUP"
+  "_N" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : _N"
+  "GN" -> 4 "Entrez le nom du groupe  [? pour lister] : GN"
+  c -> 4 "Groupe non trouvé"
+  d -> 4 ": "
+  "" -> 5 ": SCRIPT"
+  CMDACTIVE 5
+GROUP _N => nil
+  "_.GROUP" -> 5 ": _.GROUP"
+  "_D" -> 5 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  "words" -> 5 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  c -> 5 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  d -> 5 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  "" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : "
+  CMDACTIVE 5
+GROUP _D => nil
+  "_.GROUP" -> 5 ": _.GROUP"
+  "_C" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : _C"
+  "GC" -> 5 "Entrez le nom du groupe  * pour le créer sans nom [? pour lister] : GC"
+  "words" -> 5 "Entrez la description  : words"
+  a -> 5 "Entités dans le jeu : 1"
+  b -> 5 "Entités dans le jeu : 2"
+  "" -> 4 "Entités dans le jeu : 2"
+  CMDACTIVE 4
+GROUP _C => (("GC" ((300 . "words") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_C" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : _C"
+  "GC" -> 5 "Entrez le nom du groupe  * pour le créer sans nom [? pour lister] : GC"
+  "words" -> 5 "Entrez la description  : words"
+  a -> 5 "Entités dans le jeu : 1"
+  b -> 5 "Entités dans le jeu : 2"
+  "" -> 4 "Entités dans le jeu : 2"
+  CMDACTIVE 4
+-GROUP _C => (("GC" ((300 . "words") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_C" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : _C"
+  "GC" -> 5 "Le groupe GC existe déjà."
+  "other" -> 5 "Le groupe GC existe déjà."
+  c -> 5 "Le groupe GC existe déjà."
+  "" -> 4 "Le groupe GC existe déjà."
+  CMDACTIVE 4
+-GROUP _C of a name that is there => (("GC" ((300 . "words") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_S" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : _S"
+  "GC" -> 5 "Entrez le nom du groupe  [? pour lister] : GC"
+  "_Y" -> 4 "Entrez le nom du groupe  [? pour lister] : GC"
+  CMDACTIVE 4
+-GROUP _S => (("GC" ((300 . "words") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_A" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : _A"
+  "NONE" -> 4 "Entrez le nom du groupe  [? pour lister] : NONE"
+  c -> 4 "Groupe non trouvé"
+  "" -> 5 ": SCRIPT"
+  CMDACTIVE 5
+-GROUP _A of an unknown name => (("GC" ((300 . "words") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_REN" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : _REN"
+  "GC" -> 5 "Entrez le nom du groupe  [? pour lister] : GC"
+  "G C" -> 4 "Entrez le nom du groupe  [? pour lister] : GC"
+  CMDACTIVE 4
+-GROUP _REN to a name with a space => (("G C" ((300 . "words") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_E" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : _E"
+  "NONE" -> 4 "Entrez le nom du groupe  [? pour lister] : NONE"
+  CMDACTIVE 4
+-GROUP _E of an unknown name => (("G C" ((300 . "words") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) )
+  "_.UNGROUP" -> 5 ": _.UNGROUP"
+  a -> 5 "L'entité sélectionnée n'appartient à aucun groupe."
+  "" -> 4 "L'entité sélectionnée n'appartient à aucun groupe."
+  CMDACTIVE 4
+UNGROUP of an entity => (("G C" ((300 . "words") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_C" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : _C"
+  "GE" -> 5 "Entrez le nom du groupe  * pour le créer sans nom [? pour lister] : GE"
+  "" -> 5 "Entrez la description  : "
+  "" -> 4 "Entrez la description  : "
+  CMDACTIVE 4
+-GROUP without entities => nil
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_C" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : _C"
+  "GA" -> 5 "Entrez le nom du groupe  * pour le créer sans nom [? pour lister] : GA"
+  "" -> 5 "Entrez la description  : "
+  a -> 5 "Entités dans le jeu : 1"
+  b -> 5 "Entités dans le jeu : 2"
+  "" -> 4 "Entités dans le jeu : 2"
+  CMDACTIVE 4
+-GROUP a => (("GA" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_C" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : _C"
+  "GB" -> 5 "Entrez le nom du groupe  * pour le créer sans nom [? pour lister] : GB"
+  "" -> 5 "Entrez la description  : "
+  a -> 5 "Entités dans le jeu : 2"
+  c -> 5 "Entités dans le jeu : 3"
+  "" -> 4 "Entités dans le jeu : 3"
+  CMDACTIVE 4
+-GROUP b => (("GA" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) ("GB" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+  "_.UNGROUP" -> 5 ": _.UNGROUP"
+  a -> 5 "L'entité sélectionnée n'appartient à aucun groupe."
+  "" -> 4 "L'entité sélectionnée n'appartient à aucun groupe."
+  CMDACTIVE 4
+UNGROUP of an entity of two groups => (("GA" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) ("GB" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+  "_.UNGROUP" -> 5 ": _.UNGROUP"
+  "_N" -> 5 "Sélectionnez le groupe [Nom/sélectionner les options (?)] : _N"
+  "GA" -> 4 "Entrez le nom du groupe  [? pour lister] : GA"
+  CMDACTIVE 4
+UNGROUP _N => (("GB" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_R" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : _R"
+  "GB" -> 5 "Entrez le nom du groupe  [? pour lister] : GB"
+  a -> 5 "Entités dans le jeu : 1"
+  b -> 5 "Entités dans le jeu : 2"
+  c -> 5 "Entités dans le jeu : 3"
+  "" -> 4 "Entités dans le jeu : 3"
+  CMDACTIVE 4
+-GROUP remove all => (("GB" ((300 . "") (70 . 0) (71 . 1) ) ) )
+  CMDACTIVE 4
+two groups => (("TA" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  CMDACTIVE 4
+two groups => (("TA" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) ("TB" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+  CMDACTIVE 4
+move of one of two groups => (("TA" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) ("TB" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+moved are => ((a (0 0 5 ) ) (b (0 10 5 ) ) (c (0 20 5 ) ) (d (0 30 0 ) ) )
+  CMDACTIVE 4
+TA is not selectable => (("TA" ((300 . "") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) ("TB" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+  CMDACTIVE 4
+move => (("TA" ((300 . "") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) ("TB" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+moved are => ((a (0 0 10 ) ) (b (0 10 10 ) ) (c (0 20 10 ) ) (d (0 30 0 ) ) )
+  CMDACTIVE 4
+move of a group that is not selectable by name => (("TA" ((300 . "") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) ("TB" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+moved are => ((a (0 0 10 ) ) (b (0 10 10 ) ) (c (0 20 10 ) ) (d (0 30 0 ) ) )
+  CMDACTIVE 4
+move of an unknown group => (("TA" ((300 . "") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) ("TB" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+moved are => ((a (0 0 10 ) ) (b (0 10 10 ) ) (c (0 20 10 ) ) (d (0 30 0 ) ) )
+  CMDACTIVE 4
+windows => (("WIN" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+ssget _W => 3
+ssget _C => 3
+ssget _CP => 3
+ssget _X filtered => 1
+ssget point => 3
+ssget point filtered => nil
+ssget point, PICKSTYLE 0 => 1
+ssget _W, PICKSTYLE 0 => 1
+ssget point, PICKSTYLE 2 => 1
+ssget _W, PICKSTYLE 2 => 1
+ssget point, PICKSTYLE 3 => 3
+ssget _W, PICKSTYLE 3 => 3
+  CMDACTIVE 4
+move by window => (("WIN" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+moved are => ((a (0 0 5 ) ) (b (0 10 5 ) ) (c (0 20 5 ) ) (d (0 30 0 ) ) )
+  CMDACTIVE 4
+move with a member removed => (("WIN" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+moved are => ((a (0 0 5 ) ) (b (0 10 5 ) ) (c (0 20 5 ) ) (d (0 30 0 ) ) )
+  CMDACTIVE 4
+move of the last => (("WIN" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+moved are => ((a (0 0 5 ) ) (b (0 10 5 ) ) (c (0 20 5 ) ) (d (0 30 5 ) ) )
+  CMDACTIVE 4
+copies => (("CPY" ((300 . "its text") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  CMDACTIVE 4
+copy with another one => (("*A1" ((300 . "its text") (70 . 1) (71 . 1) (340 . e5) (340 . e6) ) ) ("CPY" ((300 . "its text") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+copied are => ((a (0 0 0 ) ) (b (0 10 0 ) ) (c (0 20 0 ) ) (d (0 30 0 ) ) (e5 (1 0 0 ) ) (e6 (1 10 0 ) ) (e7 (1 20 0 ) ) )
+  CMDACTIVE 4
+mirror => (("*A1" ((300 . "its text") (70 . 1) (71 . 1) (340 . e5) (340 . e6) ) ) ("*A2" ((300 . "its text") (70 . 1) (71 . 1) (340 . e8) (340 . e9) ) ) ("CPY" ((300 . "its text") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+mirrored are => ((a (0 0 0 ) ) (b (0 10 0 ) ) (c (0 20 0 ) ) (d (0 30 0 ) ) (e5 (1 0 0 ) ) (e6 (1 10 0 ) ) (e7 (1 20 0 ) ) (e8 (10 0 0 ) ) (e9 (10 10 0 ) ) )
+  CMDACTIVE 4
+PICKSTYLE 0 => (("CPY" ((300 . "its text") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  CMDACTIVE 4
+copy of one of two => (("CPY" ((300 . "its text") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  CMDACTIVE 4
+copy of both => (("*A3" ((300 . "its text") (70 . 1) (71 . 1) (340 . e5) (340 . e6) ) ) ("CPY" ((300 . "its text") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  CMDACTIVE 4
+UNGROUP with PICKSTYLE 0 => (("*A3" ((300 . "its text") (70 . 1) (71 . 1) (340 . e5) (340 . e6) ) ) ("CPY" ((300 . "its text") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  CMDACTIVE 4
+not selectable => (("NOT" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  CMDACTIVE 4
+not selectable => (("NOT" ((300 . "") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) )
+  CMDACTIVE 4
+copy of one of it => (("NOT" ((300 . "") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) )
+  CMDACTIVE 4
+copy of all of it => (("NOT" ((300 . "") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) )
+  CMDACTIVE 4
+erase => (("E1" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+both erased => (("E1" ((300 . "") (70 . 0) (71 . 1) ) ) )
+  CMDACTIVE 4
+copy of a selection set of one => (("E1" ((300 . "") (70 . 0) (71 . 1) ) ) ("E2" ((300 . "") (70 . 0) (71 . 1) (340 . c) (340 . d) ) ) )
+  CMDACTIVE 4
+copy of a selection set of one => (("*A4" ((300 . "") (70 . 1) (71 . 1) (340 . e5) (340 . e6) ) ) ("E1" ((300 . "") (70 . 0) (71 . 1) ) ) ("E2" ((300 . "") (70 . 0) (71 . 1) (340 . c) (340 . d) ) ) )
+  CMDACTIVE 4
+array => (("ARR" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  CMDACTIVE 4
+array => (("*A5" ((300 . "") (70 . 1) (71 . 1) (340 . e5) (340 . e6) ) ) ("*A6" ((300 . "") (70 . 1) (71 . 1) (340 . e7) (340 . e8) ) ) ("ARR" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+arrayed are => ((a (0 0 0 ) ) (b (0 10 0 ) ) (c (0 20 0 ) ) (d (0 30 0 ) ) (e5 (5 0 0 ) ) (e6 (5 10 0 ) ) (e7 (10 0 0 ) ) (e8 (10 10 0 ) ) )
+  CMDACTIVE 4
+ungroup => (("UNG" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  "_.UNGROUP" -> 5 ": _.UNGROUP"
+  a -> 5 "L'entité sélectionnée n'appartient à aucun groupe."
+  "" -> 4 "L'entité sélectionnée n'appartient à aucun groupe."
+  CMDACTIVE 4
+UNGROUP of an entity of one group => (("UNG" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_C" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : _C"
+  "ORD" -> 5 "Entrez le nom du groupe  * pour le créer sans nom [? pour lister] : ORD"
+  "" -> 5 "Entrez la description  : "
+  c -> 5 "Entités dans le jeu : 1"
+  a -> 5 "Entités dans le jeu : 2"
+  d -> 5 "Entités dans le jeu : 3"
+  "" -> 4 "Entités dans le jeu : 3"
+  CMDACTIVE 4
+order => (("ORD" ((300 . "") (70 . 0) (71 . 1) (340 . c) (340 . a) (340 . d) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_O" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : _O"
+  "ORD" -> 5 "Entrez le nom du groupe  [? pour lister] : ORD"
+  0 -> 5 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  2 -> 5 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  1 -> 5 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  "" -> 4 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  CMDACTIVE 4
+order => (("ORD" ((300 . "") (70 . 0) (71 . 1) (340 . d) (340 . a) (340 . c) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : "
+  "RET" -> 5 "Entrez le nom du groupe  * pour le créer sans nom [? pour lister] : RET"
+  "" -> 5 "Entrez la description  : "
+  a -> 5 "Entités dans le jeu : 3"
+  "" -> 4 "Entités dans le jeu : 3"
+  CMDACTIVE 4
+-GROUP and return => (("ORD" ((300 . "") (70 . 0) (71 . 1) (340 . d) (340 . a) (340 . c) ) ) ("RET" ((300 . "") (70 . 0) (71 . 1) (340 . d) (340 . a) (340 . c) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_C" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : _C"
+  "a,b" -> 4 "Entrez le nom du groupe  * pour le créer sans nom [? pour lister] : a,b"
+  "" -> 5 ": SCRIPT"
+  a -> 5 "Impossible de reconnaître la saisie. Veuillez réessayer."
+  "" -> 4 "Nouvelle hauteur de texte entrée"
+  CMDACTIVE 4
+-GROUP of a bad name => (("ORD" ((300 . "") (70 . 0) (71 . 1) (340 . d) (340 . a) (340 . c) ) ) ("RET" ((300 . "") (70 . 0) (71 . 1) (340 . d) (340 . a) (340 . c) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_C" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : _C"
+  "a b" -> 5 "Entrez le nom du groupe  * pour le créer sans nom [? pour lister] : a b"
+  "" -> 5 "Entrez la description  : "
+  a -> 5 "Entités dans le jeu : 3"
+  "" -> 4 "Entités dans le jeu : 3"
+  CMDACTIVE 4
+-GROUP of a name with a space => (("A B" ((300 . "") (70 . 0) (71 . 1) (340 . d) (340 . a) (340 . c) ) ) ("ORD" ((300 . "") (70 . 0) (71 . 1) (340 . d) (340 . a) (340 . c) ) ) ("RET" ((300 . "") (70 . 0) (71 . 1) (340 . d) (340 . a) (340 . c) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_REN" -> 5 "Entrez l'option du groupe [? pour lister/Ordre/Ajouter/Supprimer/Décomposer/Renommer/séLectionnable/Créer] <Créer> : _REN"
+  "ORD" -> 5 "Entrez le nom du groupe  [? pour lister] : ORD"
+  "RET" -> 4 "Entrez le nom du groupe  [? pour lister] : ORD"
+  CMDACTIVE 4
+-GROUP rename to one that is there => (("A B" ((300 . "") (70 . 0) (71 . 1) (340 . d) (340 . a) (340 . c) ) ) ("ORD" ((300 . "") (70 . 0) (71 . 1) (340 . d) (340 . a) (340 . c) ) ) ("RET" ((300 . "") (70 . 0) (71 . 1) (340 . d) (340 . a) (340 . c) ) ) )
+DONE
+RESTORED (("OSMODE" . 0) ("PICKSTYLE" . 1) ("ATTREQ" . 1))

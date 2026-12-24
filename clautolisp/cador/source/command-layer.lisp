@@ -38,7 +38,8 @@ current one, :REFUSED when they are asked again, NIL for none."
         ((null tokens) (values '() '()))
         ((equal (first tokens) "")
          (values (and default (list (%layer-current host))) (rest tokens)))
-        (t (values (%layers-named host (first tokens)) (rest tokens)))))
+        (t (%text-token (first tokens))
+           (values (%layers-named host (first tokens)) (rest tokens)))))
 
 (defun %take-layer-value (tokens reader default)
   "(values VALUE REST) of the first of TOKENS that READER takes; DEFAULT is the value of RETURN."
@@ -46,6 +47,7 @@ current one, :REFUSED when they are asked again, NIL for none."
     (cond ((or (null tokens) (%note-input-end (first tokens))) (return (values nil tokens)))
           ((equal (first tokens) "") (return (values default (rest tokens))))
           (t (let ((value (and (stringp (first tokens)) (funcall reader (first tokens)))))
+               (when value (%text-token (first tokens)))
                (pop tokens)
                (when value (return (values value tokens))))))))
 

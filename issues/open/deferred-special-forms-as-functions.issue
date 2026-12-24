@@ -6,14 +6,14 @@
 #+DEPENDS: -
 #+BRANCH: -
 
-Since 2.6.104 =(mapcar 'set ...)=, =(apply 'and ...)= and =(apply 'or ...)= work, as BricsCAD V26 (macOS)
-answered to =probes/sunset/probe-special-forms-as-functions.lsp= on 2026-12-24. Before, they were errors.
+Since 2.6.104 =(mapcar 'set ...)=, =(apply 'and ...)= and =(apply 'or ...)= work. AutoCAD 2022, BricsCAD V25 and
+V27 were measured on 2026-12-24 (=probes/sunset/probe-special-forms-as-functions.lsp=, and the end of
+=probe-group-commands-3.lsp=): the three BricsCADs agree. Since 2.6.109 APPLY and MAPCAR of 'IF, 'PROGN and 'REPEAT
+work with the AutoCAD dialects, as there; BricsCAD signals.
 
-Left:
+Left, all rare:
 
-- run the probe on AutoCAD 2022, and on BricsCAD V25 / V27. The other special forms (=SETQ=, =IF=, =PROGN=,
-  =QUOTE=, =COND=, =FOREACH= ...) are refused by APPLY and MAPCAR in every dialect, from BricsCAD's answer.
-- =(vl-catch-all-apply 'command list)= is an error on BricsCAD V26, "bad argument type"; clautolisp runs it.
-- three answers of BricsCAD V26 that clautolisp does not give: =(vl-catch-all-apply 'and '(1 nil))= is an
-  error there, nil here; =(apply or '(nil 1))= and =((eval 'and) 1 nil)=, with the value and not the name,
-  are errors there too. They need AutoCAD's answers first, to report a divergence.
+- AutoCAD: =(apply 'while '(nil 1))= is nil, =(apply 'quote '(x))= is =(quote X)=, =(apply 'cond nil)= is nil. Errors here.
+- errors on every product, answered here: =(vl-catch-all-apply 'and '(1 nil))=, =(vl-every 'or ...)=, =(vl-some 'and ...)=,
+  =(vl-remove-if 'and ...)=, and with the value instead of the name, =(apply or '(nil 1))= and =((eval 'and) 1 nil)=.
+- =(vl-catch-all-apply 'command list)= is an error on BricsCAD, "bad argument type"; clautolisp runs it.

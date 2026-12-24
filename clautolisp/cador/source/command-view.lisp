@@ -14,22 +14,27 @@
 (defun %view-direction (token views)
   (first (find-if (lambda (view) (apply #'%command-option-p token (rest view))) views)))
 
-(defun %save-view (host name centre height width)
-  "Make the view NAME, or give it these CENTRE, HEIGHT and WIDTH."
+(defun %save-view (host name centre height width &optional window-p)
+  "Make the view NAME, or give it these CENTRE, HEIGHT and WIDTH; WINDOW-P when two points gave them."
   (let ((groups (list (cons 40 height) (cons 10 centre) (cons 41 width)
                       (cons 11 (%3d (%sysvar-value host "VIEWDIR" '(0 0 1))))
                       (cons 12 (%3d (%sysvar-value host "TARGET" '(0 0 0))))
                       (cons 42 (%num (%sysvar-value host "LENSLENGTH" 50.0d0)))
                       (cons 43 0.0d0) (cons 44 0.0d0)
                       (cons 50 (%num (%sysvar-value host "VIEWTWIST" 0.0d0))) (cons 71 0)
-                      (cons 72 1)))
+                      ;; AutoCAD: no UCS icon in the view of a window
+                      (cons 72 (if (and window-p (eq (%current-product) :autocad)) 0 1))))
         (record (cador-find-table-record host :view name)))
     (if record
         (loop for (code . value) in groups do (%set-table-record-group host :view name code value))
         (cador-add-table-record
          host (make-symbol-table-record
                :kind :view :name name
-               :data (append (list (cons 0 "VIEW") (cons 2 name) (cons 70 0)) groups))))))
+               :data (append (list (cons 0 "VIEW") (cons 2 name) (cons 70 0)) groups
+                             ;; those of the UCS; ENTGET adds them on AutoCAD
+                             (unless (eq (%current-product) :autocad)
+                               (list (list 110 0.0d0 0.0d0 0.0d0) (list 111 1.0d0 0.0d0 0.0d0)
+                                     (list 112 0.0d0 1.0d0 0.0d0) (cons 79 0) (cons 79 0) (cons 146 0)))))))))
 
 (defun %restore-view (host name)
   "Show the view NAME, whole in the window."
@@ -66,7 +71,7 @@ standard view."
                           (to (and from (answer #'%command-token-point))))
                      (when to
                        (%save-view host name (%flat (%v* 0.5d0 (%v+ from to)))
-                                   (abs (- (second to) (second from))) (abs (- (first to) (first from)))))))
+                                   (abs (- (second to) (second from))) (abs (- (first to) (first from))) t))))
           (:restore (let ((name (answer (lambda (token) (and (cador-find-table-record host :view token) token)))))
                       (when name (%restore-view host name))))
           (:delete (let ((names (answer #'%answer-text)))

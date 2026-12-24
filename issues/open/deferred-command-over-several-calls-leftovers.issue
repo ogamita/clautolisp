@@ -6,21 +6,22 @@
 #+DEPENDS: -
 #+BRANCH: -
 
-Since 2.6.105 a command can be given over several calls of COMMAND, and -LAYER has its options, as
-BricsCAD V26 (macOS) answered on 2026-12-24 to =probes/sunset/probe-command-over-calls.lsp= and
-=probes/sunset/probe-layer-command.lsp=.
+Since 2.6.105 a command can be given over several calls of COMMAND, and -LAYER has its options. AutoCAD 2022,
+BricsCAD V25 and V27 were measured on 2026-12-24 (=probes/sunset/probe-command-over-calls.lsp=,
+=probe-layer-command.lsp=). Since 2.6.109 every command can be given one token a call.
 
 When the next call goes on with an open command, cador puts the drawing back as it was before the command
 and runs it again with all the input (=command-api.lisp=, "A command over several calls of COMMAND").
 
 Left:
 
-- run both probes on AutoCAD 2022, and on BricsCAD V25 / V27.
 - a program that changes the drawing between the calls (=entmake=, =entmod=, ActiveX): the open command ends
-  here with what it has; BricsCAD goes on with it. A setvar does not end it.
-- =(command "_.CIRCLE" ...)= while LINE is open: BricsCAD gives these to LINE, which refuses the name and
+  here with what it has; the products go on with it. A setvar does not end it.
+- =(command "_.CIRCLE" ...)= while LINE is open: the products give these to LINE, which refuses the name and
   takes the points. Here a name after a dot always starts a new command, on purpose: programs that forget
   the last "" draw what they mean to.
 - each run fires the reactors again, and handles are skipped.
 - TEXT with a point for its height: BricsCAD goes on, cador ends the command.
-- -LAYER: the options stAte, MATerial and rEconcile read one value and do nothing; "?" lists nothing.
+- -LAYER: the options stAte, MATerial and rEconcile read one value and do nothing; "?" lists nothing. BricsCAD
+  V25 lists the 420 of a true color directly after the 62, and locks the current layer for "".
+- AutoCAD 2022 hangs on =-LAYER Color 256=: not to be probed again.

@@ -150,6 +150,9 @@ or, but on BricsCAD, in use."
     (setf (cador-com-object-released-p object) t)
     nil))
 
+(defvar *command-renames-p* nil
+  "True while -RENAME renames an object: it may do what ActiveX refuses on AutoCAD.")
+
 (defun %rename-table-object (host object new-name)
   "Rename the text style or layer OBJECT is, and its record, to NEW-NAME, before
 its Name property is stored. The current one stays current; the layer 0 and the
@@ -164,7 +167,7 @@ style Standard keep their names (probe-activex-step1b.lsp)."
                                           (%current-layer-name host)
                                           (%current-textstyle-name host)))))
     ;; AutoCAD: a text style's Name is read-only
-    (when (and (not layer-p) (eq :autocad (%current-product)))
+    (when (and (not layer-p) (not *command-renames-p*) (eq :autocad (%current-product)))
       (%automation-error "ActiveX Server returned an error: Type mismatch"))
     (when (or (null new) (%refused-record-name-p new)
               (string-equal old (if layer-p "0" "Standard")))

@@ -66,6 +66,7 @@ takes, or NIL after a RETURN or without any."
   "SETVAR: a name and a value. An unknown name ends it."
   (cond ((or (null tokens) (%note-input-end (first tokens))) tokens)
         ((equal (first tokens) "") (rest tokens))
+        ((not (%text-token (first tokens))) (rest tokens))
         (t (let ((name (string-upcase (string-left-trim "_" (pop tokens)))))
              (if (ignore-errors (cador-sysvar host name))
                  (%take-sysvar-value host name tokens)
@@ -160,16 +161,26 @@ takes, or NIL after a RETURN or without any."
     (t (%record-object host kind name))))
 
 (defun %cmd-rename (host tokens)
-  "-RENAME: a kind, the name, the new one. A new name that is taken or not valid changes nothing."
+  "-RENAME: a kind, the name, the new one. A new name that is taken or not valid changes nothing; AutoCAD
+asks for another one."
   (with-answers (tokens)
     (let* ((kind (answer #'%table-of-option))
            (old (and kind (answer (lambda (token)
                                     (let ((record (cador-find-table-record host kind token)))
                                       (and record (symbol-table-record-name record)))))))
-           (new (and old (answer #'%answer-text))))
+           (new (and old (answer (lambda (token)
+                                   (let ((text (%answer-text token)))
+                                     (cond ((null text) nil)
+                                           ((and (eq (%current-product) :autocad)
+                                                 (cador-find-table-record host kind text)
+                                                 (not (string-equal text old)))
+                                            (%note-refused-input "~A, a new name for ~A" text old)
+                                            nil)
+                                           (t text))))))))
       (when new
-        (handler-case (host-vlax-put-property host (com-object->vla (%named-object host kind old))
-                                              "Name" (%al-string new))
+        (handler-case (let ((*command-renames-p* t))
+                        (host-vlax-put-property host (com-object->vla (%named-object host kind old))
+                                              "Name" (%al-string new)))
           (error () (%note-refused-input "~A, a new name for ~A" new old))))))
   tokens)
 
@@ -187,7 +198,7 @@ takes, or NIL after a RETURN or without any."
                                  ;; these ask nothing more
                                  ((%command-option-p token "z" "zero" "e" "empty" "o" "orphaned") :nothing)))))
            (names (and what (not (eq what :nothing))
-                       (or (answer (lambda (token) (and (stringp token) token))) "*")))
+                       (or (answer #'%text-token) "*")))
            (ask (and names (not (%note-input-end (first tokens))) tokens
                      (not (%command-option-p (pop tokens) "n" "no")))))
       (when (and names (not (eq what :other)) (not (%input-ended-early-p)))
@@ -205,7 +216,7 @@ takes, or NIL after a RETURN or without any."
   "-STYLE: the name, the font files, the height, the width, the oblique angle in degrees, backwards,
 upside down and, for a font of shapes, vertical. RETURN keeps what an existing style has."
   (with-answers (tokens)
-    (flet ((text-of (token) (and (stringp token) (plusp (length token)) token))
+    (flet ((text-of (token) (and (%text-token token) (plusp (length token)) token))
            (yes-no (token) (cond ((%command-option-p token "y" "yes") :yes)
                                  ((%command-option-p token "n" "no") :no))))
       (let* ((name (or (answer #'%answer-text) (%current-text-style host)))

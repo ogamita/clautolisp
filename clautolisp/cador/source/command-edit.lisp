@@ -298,7 +298,11 @@ that is kept (the one on the picked side)."
                                         ;; ARCs run counter-clockwise
                                         (cons 50 (funcall norm (if ccw a2 a1)))
                                         (cons 51 (funcall norm (if ccw a1 a2)))
-                                        (%shared-properties e1 e2))))))))
+                                        (append (%shared-properties e1 e2)
+                                                ;; the products give it the current one
+                                                (unless (or (%entity-group-value e1 440)
+                                                            (%entity-group-value e2 440))
+                                                  (funcall '%current-transparency-groups host))))))))))
 
 (defun %chamfer-lines (host e1 p1 e2 p2 d1 d2)
   (multiple-value-bind (x u1 u2 far1 far2) (%corner-geometry e1 p1 e2 p2)

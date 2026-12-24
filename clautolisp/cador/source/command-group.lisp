@@ -5,7 +5,11 @@
 ;;;; Built against probes/sunset/probe-group-commands.lsp and -2.lsp. A group is an object GROUP
 ;;;; of the dictionary ACAD_GROUP: 300 its description, 70 1 without a name (the key is then "*A1",
 ;;;; "*A2" ...), 71 1 when it is selectable, a 340 for each entity. With PICKSTYLE 1 or 3, what
-;;;; selects an entity selects the selectable groups it is in, whole.
+;;;; selects an entity selects the selectable groups it is in, whole. BricsCAD V25 and V27 do the same;
+;;;; AutoCAD 2022 has the differences that %REPORT-GROUP-DIVERGENCE reports.
+
+(defun %report-group-divergence (given autocad bricscad)
+  (clautolisp.autolisp-runtime:report-vendor-divergence "group-command" "COMMAND" given autocad bricscad))
 
 (defun %groups (host)
   "The (NAME . HANDLE) of the groups of the drawing, by name."
@@ -93,41 +97,70 @@ selectable group were copied, their copies are in a new group without a name."
       (dolist (round (nreverse rounds))
         (loop for (handle . entities) in groups
               for new = (mapcar (lambda (entity) (cdr (assoc entity round))) entities)
+              for text = (or (%entity-group-value (%group-object host handle) 300) "")
               when (every #'identity new)
-                do (%make-group host nil (or (%entity-group-value (%group-object host handle) 300) "")
-                                new))))))
+                do (unless (equal text "")
+                     (%report-group-divergence "a copy of a group with a description"
+                                               "the new group has none" "it has the same"))
+                   (%make-group host nil (if (%command-bricscad-p) text "") new))))))
 
 ;;; --- The commands --------------------------------------------------------------------------
 
+(defun %refused-group-name-p (name)
+  (or (%refused-record-name-p name)
+      (find #\* name)
+      (and (find #\Space name)
+           (progn (%report-group-divergence "a name of group with a space" "it is refused" "it is accepted")
+                  (not (%command-bricscad-p))))))
+
 (defun %take-group (host tokens)
-  "(values HANDLE REST NAME) of the group TOKENS name; NIL for the handle ends the command."
-  (let ((entry (and (stringp (first tokens))
+  "(values HANDLE REST NAME) of the group TOKENS name; NIL for the handle ends the command. AutoCAD asks
+for another name after one that is unknown, until RETURN."
+  (unless (%command-bricscad-p)
+    (loop while (and (rest tokens) (stringp (first tokens)) (string/= "" (first tokens))
+                     (not (assoc (first tokens) (%groups host) :test #'string-equal)))
+          do (pop tokens)))
+  (let ((entry (and (%text-token (first tokens))
                     (assoc (first tokens) (%groups host) :test #'string-equal))))
     (values (cdr entry) (rest tokens) (car entry))))
+
+(defun %take-new-group (host name tokens)
+  "Read the description and the entities of the group NAME, make it, and give the tokens after them."
+  (let ((description (or (%text-token (first tokens)) "")))
+    (multiple-value-bind (entities rest) (%command-selection host (rest tokens))
+      (when entities
+        (let ((old (cdr (assoc name (%groups host) :test #'string-equal))))
+          (when old (%erase-dictionary-object host old)))
+        (%make-group host (if (equal name "*") nil (string-upcase name)) description entities))
+      rest)))
 
 (defun %group-create (host tokens)
   (loop
     (let ((name (pop tokens)))
-      (cond ((or (not (stringp name)) (equal name "")) (return tokens))
+      (cond ((or (not (%text-token name)) (equal name "")) (return tokens))
             ;; the list of the groups with a pattern, then the name
             ((equal name "?") (pop tokens))
-            ;; one that is there: another name
-            ((assoc name (%groups host) :test #'string-equal))
-            ((and (not (equal name "*")) (or (%refused-record-name-p name) (char= #\* (char name 0))))
-             (return tokens))
-            (t
-             (let ((description (if (stringp (first tokens)) (first tokens) "")))
-               (multiple-value-bind (entities rest) (%command-selection host (rest tokens))
-                 (when entities
-                   (%make-group host (if (equal name "*") nil (string-upcase name)) description entities))
-                 (return rest))))))))
+            ;; one that is there: AutoCAD asks whether to define it again, BricsCAD for another name
+            ((assoc name (%groups host) :test #'string-equal)
+             (unless (%command-bricscad-p)
+               (loop until (or (null tokens) (%note-input-end (first tokens)) (equal "" (first tokens))
+                               (%command-option-p (first tokens) "y" "yes" "n" "no"))
+                     do (pop tokens))
+               (cond ((or (null tokens) (%note-input-end (first tokens))) (return tokens))
+                     ((%command-option-p (pop tokens) "y" "yes")
+                      (return (%take-new-group host name tokens)))
+                     (t (return tokens)))))
+            ((and (not (equal name "*")) (%refused-group-name-p name))
+             (if (%command-bricscad-p) (return tokens)))
+            (t (return (%take-new-group host name tokens)))))))
 
 (defun %group-reorder (host handle tokens)
   "Order: RETURN or Reverse reverses the group; otherwise the place of the first entity to
 move, from 0, its new place, and how many."
   (let ((members (%group-handles host handle))
         (from (%command-token-number (first tokens))))
-    (cond ((or (%command-bricscad-p) (null from))
+    (cond ((%note-input-end (first tokens)) tokens)
+          ((or (%command-bricscad-p) (null from))
            (%set-group-handles host handle (reverse members))
            (if (%command-bricscad-p) (%consume-through-return tokens) (rest tokens)))
           (t (let* ((to (%command-token-number (second tokens)))
@@ -143,7 +176,7 @@ move, from 0, its new place, and how many."
                (nthcdr 3 tokens))))))
 
 (defun %cmd--group (host tokens)
-  "-GROUP, and the GROUP of BricsCAD: Order, Add, Remove, Explode, REName, Selectable or Create,
+  "-GROUP and GROUP: Order, Add, Remove, Explode, REName, Selectable or Create,
 which RETURN means too, then the name of the group."
   (loop
     (let ((token (pop tokens)))
@@ -186,11 +219,14 @@ which RETURN means too, then the name of the group."
            (with-group (lambda (handle rest name)
                          (declare (ignore handle))
                          (let ((new (first rest)))
-                           (unless (or (not (stringp new)) (%refused-record-name-p new)
-                                       (char= #\* (char new 0))
+                           (unless (or (not (%text-token new)) (equal new "") (%refused-group-name-p new)
                                        (assoc new (%groups host) :test #'string-equal))
+                             (when (some #'lower-case-p new)
+                               (%report-group-divergence "a new name in lower case for a group"
+                                                         "it is in capitals" "it is as given"))
                              (%rename-dictionary-entry
-                              host (%named-object-handle host "ACAD_GROUP") name new)))
+                              host (%named-object-handle host "ACAD_GROUP") name
+                              (if (%command-bricscad-p) new (string-upcase new)))))
                          (rest rest))))
           ((is "s" "selectable")
            ;; the question is whether to change it
@@ -205,53 +241,46 @@ which RETURN means too, then the name of the group."
                          (declare (ignore name))
                          (%group-reorder host handle rest)))))))))
 
-(defun %cmd-group (host tokens)
-  "GROUP: the selection, with Name and Description before it; BricsCAD's is its -GROUP."
-  (if (%command-bricscad-p)
-      (%cmd--group host tokens)
-      (let ((name nil) (description ""))
-        (loop
-          (let ((token (first tokens)))
-            (cond ((%command-option-p token "n" "name")
-                   (setf name (second tokens) tokens (cddr tokens))
-                   (when (or (not (stringp name)) (equal name "") (%refused-record-name-p name)
-                             (assoc name (%groups host) :test #'string-equal))
-                     (return-from %cmd-group (%consume-through-return tokens))))
-                  ((%command-option-p token "d" "description")
-                   (setf description (if (stringp (second tokens)) (second tokens) "")
-                         tokens (cddr tokens)))
-                  (t (return)))))
-        (multiple-value-bind (entities rest) (%command-selection host tokens)
-          (when entities
-            (%make-group host (and name (string-upcase name)) description entities))
-          rest))))
-
 (defun %cmd-ungroup (host tokens)
-  "UNGROUP: an entity of the group, or Name and its name."
+  "UNGROUP: an entity of the group, or Name and its name. AutoCAD explodes a group that is not selectable
+too; for an entity of several groups it offers the last one, then with Next the one before."
   (if (%command-option-p (first tokens) "n" "name")
       (multiple-value-bind (handle rest) (%take-group host (rest tokens))
         (when handle (%erase-dictionary-object host handle))
         rest)
-      (let* ((token (first tokens))
+      (let* ((token (first tokens)) (bricscad (%command-bricscad-p))
              (named (and (stringp token) (not (%command-token-point token))
                          (safe-find-entity (cador-active-drawing host) token)))
-             (entities (and token (not (equal token ""))
+             (entities (and token (not (equal token "")) (not (%note-input-end token))
                             (%command-selection host (list token) :groups nil)))
-             (handle (and entities
-                          (loop for (nil . group) in (%groups host)
-                                when (and (%group-selectable-p host group)
-                                          (member (first entities) (%group-entities host group)))
-                                  return group))))
-        (cond ((null handle))
-              (named
-               (clautolisp.autolisp-runtime:report-vendor-divergence
-                "ename-input" "UNGROUP" "an entity name" "its group is exploded" "no group is found")
-               (unless (%command-bricscad-p) (%erase-dictionary-object host handle)))
-              (t (%erase-dictionary-object host handle)))
-        (cond ((and handle (not (and named (%command-bricscad-p))))
+             (handles (and entities
+                           (loop for (nil . group) in (%groups host)
+                                 when (and (or (not bricscad) (%group-selectable-p host group))
+                                           (member (first entities) (%group-entities host group)))
+                                   collect group))))
+        (when (and handles named)
+          (clautolisp.autolisp-runtime:report-vendor-divergence
+           "group-command" "UNGROUP" "an entity name" "its group is exploded" "no group is found"))
+        (cond ((or (null handles) (and named bricscad)) (%consume-through-return tokens))
+              (bricscad
+               (%erase-dictionary-object host (first handles))
                (if (equal (second tokens) "") (cddr tokens) (rest tokens)))
-              (t (%consume-through-return tokens))))))
+              (t
+               (setf handles (sort handles #'> :key (lambda (handle) (parse-integer handle :radix 16))))
+               (pop tokens)
+               (when (rest handles)
+                 (loop
+                   (let ((token (first tokens)))
+                     (cond ((or (null tokens) (%note-input-end token)) (return-from %cmd-ungroup tokens))
+                           ((or (equal token "") (%command-option-p token "a" "accept"))
+                            (pop tokens) (return))
+                           ((%command-option-p token "n" "next")
+                            (pop tokens)
+                            (setf handles (append (rest handles) (list (first handles)))))
+                           (t (pop tokens))))))
+               (%erase-dictionary-object host (first handles))
+               (if (equal (first tokens) "") (rest tokens) tokens))))))
 
 (define-cador-command "-GROUP"  '%cmd--group)
-(define-cador-command "GROUP"   '%cmd-group)
+(define-cador-command "GROUP"   '%cmd--group) ; so on both products, from a program
 (define-cador-command "UNGROUP" '%cmd-ungroup)

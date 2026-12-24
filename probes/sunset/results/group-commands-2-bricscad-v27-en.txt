@@ -1,0 +1,161 @@
+product BricsCAD 27.0 BricsCAD
+PICKSTYLE 1
+  "_.GROUP" -> 5 ": _.GROUP"
+  a -> 5 "Unable to recognize entry. Please try again."
+  b -> 5 "Unable to recognize entry. Please try again."
+  "" -> 5 "Enter group option [? to list/Order/Add/Remove/Explode/reName/Selectable/Create] <Create>: "
+  CMDACTIVE 5
+GROUP => nil
+  "_.GROUP" -> 5 ": _.GROUP"
+  a -> 5 "Unable to recognize entry. Please try again."
+  b -> 5 "Unable to recognize entry. Please try again."
+  "" -> 5 "Enter group option [? to list/Order/Add/Remove/Explode/reName/Selectable/Create] <Create>: "
+  "" -> 4 "Enter group option [? to list/Order/Add/Remove/Explode/reName/Selectable/Create] <Create>: "
+  CMDACTIVE 4
+GROUP and two returns => nil
+  "_.GROUP" -> 5 ": _.GROUP"
+  "_N" -> 5 "Enter group option [? to list/Order/Add/Remove/Explode/reName/Selectable/Create] <Create>: _N"
+  "GN" -> 4 "Enter a group name [? to list]: GN"
+  c -> 4 "Group not found"
+  d -> 4 ": "
+  "" -> 5 ": SCRIPT"
+  CMDACTIVE 5
+GROUP _N => nil
+  "_.GROUP" -> 5 ": _.GROUP"
+  "_D" -> 5 "Unable to recognize entry. Please try again."
+  "words" -> 5 "Unable to recognize entry. Please try again."
+  c -> 5 "Unable to recognize entry. Please try again."
+  d -> 5 "Unable to recognize entry. Please try again."
+  "" -> 5 "Enter group option [? to list/Order/Add/Remove/Explode/reName/Selectable/Create] <Create>: "
+  CMDACTIVE 5
+GROUP _D => nil
+  "_.GROUP" -> 5 ": _.GROUP"
+  "_C" -> 5 "Enter group option [? to list/Order/Add/Remove/Explode/reName/Selectable/Create] <Create>: _C"
+  "GC" -> 5 "Enter a group name * to create unnamed [? to list]: GC"
+  "words" -> 5 "Enter description: words"
+  a -> 5 "Entities in set: 1"
+  b -> 5 "Entities in set: 2"
+  "" -> 4 "Entities in set: 2"
+  CMDACTIVE 4
+GROUP _C => (("GC" ((300 . "words") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_C" -> 5 "Enter group option [? to list/Order/Add/Remove/Explode/reName/Selectable/Create] <Create>: _C"
+  "GC" -> 5 "Enter a group name * to create unnamed [? to list]: GC"
+  "words" -> 5 "Enter description: words"
+  a -> 5 "Entities in set: 1"
+  b -> 5 "Entities in set: 2"
+  "" -> 4 "Entities in set: 2"
+  CMDACTIVE 4
+-GROUP _C => (("GC" ((300 . "words") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_C" -> 5 "Enter group option [? to list/Order/Add/Remove/Explode/reName/Selectable/Create] <Create>: _C"
+  "GC" -> 5 "Group GC already exists."
+  "other" -> 5 "Group GC already exists."
+  c -> 5 "Group GC already exists."
+  "" -> 4 "Group GC already exists."
+  CMDACTIVE 4
+-GROUP _C of a name that is there => (("GC" ((300 . "words") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_S" -> 5 "Enter group option [? to list/Order/Add/Remove/Explode/reName/Selectable/Create] <Create>: _S"
+  "GC" -> 5 "Enter a group name [? to list]: GC"
+  "_Y" -> 4 "Enter a group name [? to list]: GC"
+  CMDACTIVE 4
+-GROUP _S => (("GC" ((300 . "words") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_A" -> 5 "Enter group option [? to list/Order/Add/Remove/Explode/reName/Selectable/Create] <Create>: _A"
+  "NONE" -> 4 "Enter a group name [? to list]: NONE"
+  c -> 4 "Group not found"
+  "" -> 5 ": SCRIPT"
+  CMDACTIVE 5
+-GROUP _A of an unknown name => (("GC" ((300 . "words") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_REN" -> 5 "Enter group option [? to list/Order/Add/Remove/Explode/reName/Selectable/Create] <Create>: _REN"
+  "GC" -> 5 "Enter a group name [? to list]: GC"
+  "G C" -> 4 "Enter a group name [? to list]: GC"
+  CMDACTIVE 4
+-GROUP _REN to a name with a space => (("G C" ((300 . "words") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_E" -> 5 "Enter group option [? to list/Order/Add/Remove/Explode/reName/Selectable/Create] <Create>: _E"
+  "NONE" -> 4 "Enter a group name [? to list]: NONE"
+  CMDACTIVE 4
+-GROUP _E of an unknown name => (("G C" ((300 . "words") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) )
+  "_.UNGROUP" -> 5 ": _.UNGROUP"
+  a -> 5 "The entity selected is not a member of a group."
+  "" -> 4 "The entity selected is not a member of a group."
+  CMDACTIVE 4
+UNGROUP of an entity => (("G C" ((300 . "words") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_C" -> 5 "Enter group option [? to list/Order/Add/Remove/Explode/reName/Selectable/Create] <Create>: _C"
+  "GE" -> 5 "Enter a group name * to create unnamed [? to list]: GE"
+  "" -> 5 "Enter description: "
+  "" -> 4 "Enter description: "
+  CMDACTIVE 4
+-GROUP without entities => nil
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_C" -> 5 "Enter group option [? to list/Order/Add/Remove/Explode/reName/Selectable/Create] <Create>: _C"
+  "GA" -> 5 "Enter a group name * to create unnamed [? to list]: GA"
+  "" -> 5 "Enter description: "
+  a -> 5 "Entities in set: 1"
+  b -> 5 "Entities in set: 2"
+  "" -> 4 "Entities in set: 2"
+  CMDACTIVE 4
+-GROUP a => (("GA" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_C" -> 5 "Enter group option [? to list/Order/Add/Remove/Explode/reName/Selectable/Create] <Create>: _C"
+  "GB" -> 5 "Enter a group name * to create unnamed [? to list]: GB"
+  "" -> 5 "Enter description: "
+  a -> 5 "Entities in set: 2"
+  c -> 5 "Entities in set: 3"
+  "" -> 4 "Entities in set: 3"
+  CMDACTIVE 4
+-GROUP b => (("GA" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) ("GB" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+  "_.UNGROUP" -> 5 ": _.UNGROUP"
+  a -> 5 "The entity selected is not a member of a group."
+  "" -> 4 "The entity selected is not a member of a group."
+  CMDACTIVE 4
+UNGROUP of an entity of two groups => (("GA" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) ("GB" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+  "_.UNGROUP" -> 5 ": _.UNGROUP"
+  "_N" -> 5 "Select group [Name/selection options (?)]: _N"
+  "GA" -> 4 "Enter a group name [? to list]: GA"
+  CMDACTIVE 4
+UNGROUP _N => (("GB" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+  "_.-GROUP" -> 5 ": _.-GROUP"
+  "_R" -> 5 "Enter group option [? to list/Order/Add/Remove/Explode/reName/Selectable/Create] <Create>: _R"
+  "GB" -> 5 "Enter a group name [? to list]: GB"
+  a -> 5 "Entities in set: 1"
+  b -> 5 "Entities in set: 2"
+  c -> 5 "Entities in set: 3"
+  "" -> 4 "Entities in set: 3"
+  CMDACTIVE 4
+-GROUP remove all => (("GB" ((300 . "") (70 . 0) (71 . 1) ) ) )
+  CMDACTIVE 4
+two groups => (("TA" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) )
+  CMDACTIVE 4
+two groups => (("TA" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) ("TB" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+  CMDACTIVE 4
+move of one of two groups => (("TA" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) ) ) ("TB" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+moved are => ((a (0 0 5 ) ) (b (0 10 5 ) ) (c (0 20 5 ) ) (d (0 30 0 ) ) )
+  CMDACTIVE 4
+TA is not selectable => (("TA" ((300 . "") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) ("TB" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+  CMDACTIVE 4
+move => (("TA" ((300 . "") (70 . 0) (71 . 0) (340 . a) (340 . b) ) ) ("TB" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+moved are => ((a (0 0 10 ) ) (b (0 10 10 ) ) (c (0 20 10 ) ) (d (0 30 0 ) ) )
+moved are => ((a (0 0 10 ) ) (b (0 10 10 ) ) (c (0 20 10 ) ) (d (0 30 0 ) ) )
+moved are => ((a (0 0 10 ) ) (b (0 10 10 ) ) (c (0 20 10 ) ) (d (0 30 0 ) ) )
+  CMDACTIVE 4
+windows => (("WIN" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+ssget _W => 3
+ssget _C => 3
+ssget _CP => 3
+ssget _X filtered => 1
+ssget point => 3
+ssget point filtered => nil
+ssget point, PICKSTYLE 0 => 1
+ssget _W, PICKSTYLE 0 => 1
+ssget point, PICKSTYLE 2 => 1
+ssget _W, PICKSTYLE 2 => 1
+ssget point, PICKSTYLE 3 => 3
+ssget _W, PICKSTYLE 3 => 3
+  CMDACTIVE 4
+move by window => (("WIN" ((300 . "") (70 . 0) (71 . 1) (340 . a) (340 . b) (340 . c) ) ) )
+moved are => ((a (0 0 5 ) ) (b (0 10 5 ) ) (c (0 20 5 ) ) (d (0 30 0 ) ) )

@@ -42,9 +42,7 @@
          (*command-ucs* (and (not world) frame))
          (*command-draws* (and (member name *drawing-commands* :test #'string-equal) t))
          (*command-elevation* (%num (%sysvar-value host "ELEVATION" 0.0d0)))
-         (*command-takes-current-properties*
-           (cond ((string-equal name "DONUT") :no-thickness)
-                 ((member name *commands-that-take-the-current-properties* :test #'string-equal) t)))
+         (*command-takes-current-properties* (%command-takes-current-properties name))
          (*command-points* (make-hash-table :test 'eq))
          (*command-last-point* nil)
          (*command-polyline* nil))
@@ -190,7 +188,7 @@ NAmed, Save, Restore, Delete, or points: the origin, one on the x axis, one besi
                    (and point
                         (if *command-ucs* (%move-point (%frame-motion *command-ucs*) point) point))))
                (turn (axis)
-                 (let* ((given (first tokens)) (from (world given)) (to (world (second tokens)))
+                 (let* ((given (first tokens)) (from (world given)) (to (and from (world (second tokens))))
                         (angle (cond ((%command-token-number given))
                                      ((and from to)
                                       (let ((d (%world->plane (list x y z) (%v- to from))))

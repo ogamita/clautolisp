@@ -314,7 +314,7 @@ the text, on both of its sides."
          (leader (%number-argument leader method))
          (measure (%scaled-measure host (%vlen (%v- chord far-chord))))
          ;; the character of a diameter
-         (sign (if (%bricscad-p) "%%c" (string (code-char 8709)))))
+         (sign (if (%bricscad-p) "%%c" "\\U+2205")))
     (multiple-value-bind (look placed)
         (%round-look host (%v* 0.5d0 (%v+ (%flat chord) (%flat far-chord))) (%flat chord)
                      (%flat far-chord) leader (%dimension-text host measure sign))
@@ -354,7 +354,7 @@ the text, on both of its sides."
         (case (%dimension-setting host "DIMAUNIT" 0)
           (2 (values (/ 200 pi) "g"))
           (3 (values 1 "r"))
-          (t (values (/ 180 pi) (if (%bricscad-p) "%%d" (string (code-char 176))))))
+          (t (values (/ 180 pi) (if (%bricscad-p) "%%d" "\\U+00B0"))))
       (concatenate 'string
                    (%decimal-text host (* factor angle) digits
                                   ;; DIMAZIN: 1 the leading zeros, 2 the trailing ones

@@ -7,7 +7,13 @@
 ;;;; - ENTMAKE and ENTMAKEX: every entity, the VERTEXes and ATTRIBs too; the thickness, but for a POINT;
 ;;;; - ActiveX: without the thickness; and the commands that draw, with it. The ATTRIBs of a block that
 ;;;;   these insert do not take them;
-;;;; - the commands that copy or edit keep the properties of the entities.
+;;;; - the commands that copy or edit keep the properties of the entities; the arc of FILLET takes the
+;;;;   current transparency when its lines have none.
+;;;;
+;;;; BricsCAD V25 and V27 do the same. AutoCAD 2022 (the same day): ENTMAKE gives the thickness to TEXT, POINT,
+;;;; ATTDEF and ATTRIB too, but an LWPOLYLINE takes neither it nor the linetype scale, an MTEXT and an ELLIPSE
+;;;; not that scale, and a SEQEND no transparency; DONUT gives the thickness, RECTANG does not. Any other new entity, a copy or an ATTRIB of an
+;;;; INSERT, takes the current transparency when it has none.
 
 (defparameter *types-with-thickness*
   '("LINE" "POINT" "CIRCLE" "ARC" "SOLID" "TRACE" "LWPOLYLINE" "POLYLINE" "SHAPE"))
@@ -19,26 +25,57 @@
     "DIMLINEAR" "DIMALIGNED" "DIMRADIUS" "DIMDIAMETER" "DIMJOGGED" "DIMARC" "DIMCENTER"
     "DIMANGULAR" "DIMORDINATE" "DIMCONTINUE" "DIMBASELINE" "LEADER"))
 
+(defparameter *autocad-types-with-thickness* '("TEXT" "POINT" "ATTRIB" "ATTDEF")
+  "Those that take the thickness in ENTMAKE on AutoCAD alone.")
+
 (defvar *command-takes-current-properties* nil)
 
-(defun %takes-current-properties (operator data)
-  "What the new entity of the groups DATA takes, made by OPERATOR: T, :NO-THICKNESS or NIL."
+(defun %command-takes-current-properties (name)
+  "What the entities of the command NAME take: T, :NO-THICKNESS or NIL."
+  (cond ((string-equal name (if (%command-bricscad-p) "DONUT" "RECTANG")) :no-thickness)
+        ((member name *commands-that-take-the-current-properties* :test #'string-equal) t)))
+
+(defun %entmake-takes-current-properties (host type)
+  "What an entity of TYPE takes in ENTMAKE, as %TAKES-CURRENT-PROPERTIES, where the products differ."
+  (let ((autocad (eq (%current-product) :autocad))
+        (thick (/= 0 (%num (%sysvar-value host "THICKNESS" 0.0d0)))))
+    (flet ((differ (when given in-autocad other)
+             (when when (%report-entity-group type given in-autocad other))))
+      (cond ((member type *autocad-types-with-thickness* :test #'equalp)
+             (differ thick "while THICKNESS is not 0" "it takes this thickness" "it takes none")
+             (if autocad t :no-thickness))
+            ((member type '("LWPOLYLINE" "MTEXT" "ELLIPSE") :test #'equalp)
+             (differ (or (and thick (equalp type "LWPOLYLINE")) (/= 1 (%num (%sysvar-value host "CELTSCALE" 1.0d0))))
+                     "while THICKNESS or CELTSCALE is set" "it takes neither" "it takes them")
+             (if autocad :flat t))
+            ((equalp type "SEQEND")
+             (differ (%current-transparency-groups host) "while CETRANSPARENCY is set" "it takes none"
+                     "it takes this transparency")
+             (if autocad :opaque t))
+            (t t)))))
+
+(defun %takes-current-properties (host operator data)
+  "What the new entity of the groups DATA takes, made by OPERATOR: T, :NO-THICKNESS, :FLAT for all but the
+thickness and the linetype scale, :OPAQUE for all but the transparency, :TRANSPARENCY for it alone, or NIL."
   (let ((type (%data-type-string data)))
-    (case operator
-      ((entmake entmakex)
-       (cond ((%object-data-p data) nil)
-             ((equalp type "POINT") :no-thickness)
-             ;; a mesh or a 3D polyline has none
-             ((and (equalp type "POLYLINE")
-                   (logtest (+ 8 16 64) (or (cdr (assoc 70 data)) 0)))
-              :no-thickness)
-             (t t)))
-      (command (cond ((not *command-takes-current-properties*) nil)
-                     ((or (equalp type "POLYLINE") (eq *command-takes-current-properties* :no-thickness))
-                      :no-thickness)
-                     (t t)))
-      ((add-entity add-line add-arc add-circle add-lwpolyline add-attribute) :no-thickness)
-      (insert-block (and (not (equalp type "ATTRIB")) :no-thickness)))))
+    (or (%operator-takes-current-properties host operator data type)
+        (and (eq (%current-product) :autocad) (not (%object-data-p data)) :transparency))))
+
+(defun %operator-takes-current-properties (host operator data type)
+  (case operator
+    ((entmake entmakex)
+     (cond ((%object-data-p data) nil)
+           ;; a mesh or a 3D polyline has none
+           ((and (equalp type "POLYLINE")
+                 (logtest (+ 8 16 64) (or (cdr (assoc 70 data)) 0)))
+            :no-thickness)
+           (t (%entmake-takes-current-properties host type))))
+    (command (cond ((not *command-takes-current-properties*) nil)
+                   ((or (equalp type "POLYLINE") (eq *command-takes-current-properties* :no-thickness))
+                    :no-thickness)
+                   (t t)))
+    ((add-entity add-line add-arc add-circle add-lwpolyline add-attribute) :no-thickness)
+    (insert-block (and (not (equalp type "ATTRIB")) :no-thickness))))
 
 (defun %current-color-groups (host)
   (let ((color (%getvar-string host "CECOLOR" "BYLAYER")))
@@ -52,6 +89,14 @@
                         (cons 420 true)))))
           (t (let ((index (ignore-errors (parse-integer color))))
                (and index (list (cons 62 index))))))))
+
+(defun %current-transparency-groups (host)
+  (let ((percent (%sysvar-value host "CETRANSPARENCY" -1)))
+    (case percent
+      (-1 '())
+      (-2 (list (cons 440 +transparency-by-block+)))
+      (t (when (and (integerp percent) (<= 0 percent 90))
+           (list (cons 440 (%transparency-group percent))))))))
 
 (defun %default-common-group-p (pair)
   "Whether the group PAIR has the value that an entity does not list: by layer, the scale 1."
@@ -75,33 +120,46 @@
               collect pair)
         data)))
 
-(defun %with-current-properties (host data &optional (thickness-p t))
-  "The groups DATA of a new entity with those of the current properties that they do not have."
+(defun %copied-data (host data)
+  "The groups DATA of an entity for its copy: on AutoCAD it takes the current transparency when it has none."
+  (append (copy-tree data)
+          (and (eq (%current-product) :autocad) (not (%data-has-code-p data 440))
+               (%current-transparency-groups host))))
+
+(defun %with-current-properties (host data &optional (takes t))
+  "The groups DATA of a new entity with those of the current properties that they do not have, as
+%TAKES-CURRENT-PROPERTIES says."
   (let ((new '()) (type (%data-type-string data)))
-    (flet ((has (&rest codes) (some (lambda (code) (%data-has-code-p data code)) codes))
+    (flet ((has (&rest codes)
+             (or (and (eq takes :transparency) (not (equal codes '(440))))
+                 (some (lambda (code) (%data-has-code-p data code)) codes)))
            (add (code value) (push (cons code value) new)))
       (unless (has 62 420 430)
         (loop for (code . value) in (%current-color-groups host) do (add code value)))
       (unless (has 6)
         (let ((linetype (%getvar-string host "CELTYPE" "ByLayer")))
           (unless (string-equal linetype "ByLayer") (add 6 linetype))))
-      (unless (has 48)
+      (unless (or (has 48) (eq takes :flat))
         (let ((scale (%num (%sysvar-value host "CELTSCALE" 1.0d0))))
           (unless (= 1 scale) (add 48 scale))))
       (unless (has 370)
         (let ((weight (%sysvar-value host "CELWEIGHT" -1)))
           (when (and (integerp weight) (/= -1 weight)) (add 370 weight))))
-      (unless (has 440)
-        (let ((percent (%sysvar-value host "CETRANSPARENCY" -1)))
-          (case percent
-            (-1)
-            (-2 (add 440 +transparency-by-block+))
-            (t (when (and (integerp percent) (<= 0 percent 90))
-                 (add 440 (%transparency-group percent)))))))
-      (when (and thickness-p (member type *types-with-thickness* :test #'equalp) (not (has 39)))
+      (unless (or (has 440) (eq takes :opaque))
+        (loop for (code . value) in (%current-transparency-groups host) do (add code value)))
+      (when (and (eq takes t) (not (has 39))
+                 (or (member type *types-with-thickness* :test #'equalp)
+                     (and (not *command-takes-current-properties*)
+                          (member type *autocad-types-with-thickness* :test #'equalp))))
         (let ((thickness (%num (%sysvar-value host "THICKNESS" 0.0d0))))
           (unless (zerop thickness) (add 39 thickness)))))
-    (setf data (%with-true-color-index (remove-if #'%default-common-group-p data)))
+    (setf data (%with-true-color-index
+                (remove-if (lambda (pair)
+                             (or (%default-common-group-p pair)
+                                 ;; only an LWPOLYLINE lists the thickness 0
+                                 (and (eql 39 (car pair)) (realp (cdr pair)) (zerop (cdr pair))
+                                      (not (equalp type "LWPOLYLINE")))))
+                           data)))
     (if (null new)
         data
         ;; before the points of a polyline, which repeat

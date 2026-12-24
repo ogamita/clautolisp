@@ -476,7 +476,10 @@ that of the next one on BricsCAD, up on AutoCAD."
       (let ((token (first tokens)))
         ;; the options, before the first point
         (loop while (and (null points) (rest tokens))
-              do (cond ((%command-option-p token "st" "style")
+              do (when (and (%command-option-p token "st" "style" "s" "scale" "j" "justification")
+                            (%note-input-end (second tokens)))
+                   (return-from %cmd-mline tokens))
+                 (cond ((%command-option-p token "st" "style")
                         (host-setvar host "CMLSTYLE" (second tokens)))
                        ((%command-option-p token "s" "scale")
                         (let ((scale (%command-token-number (second tokens))))

@@ -410,7 +410,7 @@ Turns, turn Height and tWist."
                  (setf tokens (cddr tokens))
                  (draw radius top (* value turns))
                  (return))
-                ((%command-option-p token "w" "twist")
+                ((and (%command-option-p token "w" "twist") (not (%note-input-end (second tokens))))
                  (setf left (%command-option-p (second tokens) "cw") tokens (cddr tokens)))
                 (t (return))))))))
     tokens))

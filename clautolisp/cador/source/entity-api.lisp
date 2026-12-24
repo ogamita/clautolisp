@@ -1285,11 +1285,11 @@ same container by default; returns the new ENTITY-HANDLE. The reactors hear of i
 A dimension gets a block of its own."
   (let* ((drawing (cador-active-drawing host))
          (new (clautolisp.drawing:add-entity
-               drawing (copy-tree (entity-handle-data entity)) :block block)))
+               drawing (funcall '%copied-data host (entity-handle-data entity)) :block block)))
     (dolist (handle (%entity-subentity-handles host entity))
       (let ((sub (cador-find-entity-by-handle host handle)))
         (when sub
-          (let ((data (copy-tree (entity-handle-data sub))))
+          (let ((data (funcall '%copied-data host (entity-handle-data sub))))
             (dolist (pair data)
               (when (and (consp pair) (group-code-equal-p (car pair) 330))
                 (setf (cdr pair) (entity-handle-id new))))
@@ -2307,9 +2307,9 @@ and bricscad additionally warn."
     (when (and (member operator-name '(entmake entmakex)) (not (%data-has-code-p pure 8))
                (%layered-type-p (%data-type-string pure)))
       (setf pure (append pure (list (cons 8 (%current-layer-name host))))))
-    (let ((takes (funcall '%takes-current-properties operator-name pure)))
+    (let ((takes (funcall '%takes-current-properties host operator-name pure)))
       (when takes
-        (setf pure (funcall '%with-current-properties host pure (eq takes t)))))
+        (setf pure (funcall '%with-current-properties host pure takes))))
     (when (member operator-name '(entmake entmakex))
       ;; both products: a DIMENSION needs its type, an MLINE its style
       (let ((needed (cdr (assoc (%data-type-string pure) '(("DIMENSION" . 70) ("MLINE" . 2))

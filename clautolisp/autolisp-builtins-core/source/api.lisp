@@ -1301,9 +1301,32 @@ when no debug session is active (the hook declines)."
   (declare (ignore value))
   (%vl-exit-outside-vlx))
 
+;;; APPLY and MAPCAR of 'IF, 'PROGN and 'REPEAT: AutoCAD 2022 calls them on the values, BricsCAD signals
+;;; (probes/sunset/probe-special-forms-as-functions.lsp, 2026-12-24).
+
+(defun %applied-if (test then &optional else)
+  (if test then else))
+
+(defun %applied-progn (&rest values)
+  (first (last values)))
+
+(defun %applied-repeat (count &rest values)
+  (if (and (integerp count) (plusp count)) (first (last values)) nil))
+
+(defun %applied-function (designator operator)
+  "The function that OPERATOR, APPLY or MAPCAR, calls for DESIGNATOR."
+  (let* ((name (and (typep designator 'autolisp-symbol) (autolisp-symbol-name designator)))
+         (function (cond ((equal name "IF") #'%applied-if) ((equal name "PROGN") #'%applied-progn)
+                         ((equal name "REPEAT") #'%applied-repeat))))
+    (when function
+      (%divergence "special-form-function" operator (format nil "the special form ~A" name)
+                   "it is called" "an error"))
+    (if (and function (not (%bricscad-product-p)))
+        (make-core-builtin-subr name function)
+        (resolve-autolisp-function-designator (check-function-argument-value designator operator)))))
+
 (defun builtin-mapcar (function-designator first-list &rest more-lists)
-  (let* ((function (resolve-autolisp-function-designator
-                   (check-function-argument-value function-designator "MAPCAR")))
+  (let* ((function (%applied-function function-designator "MAPCAR"))
          (lists (mapcar (lambda (object)
                           (require-proper-list object "MAPCAR"))
                         (cons first-list more-lists)))
@@ -1323,8 +1346,7 @@ when no debug session is active (the hook declines)."
   ;; symbol naming a function, or a (lambda ...) / (quote (lambda ...))
   ;; / (function ...) form. nil is permitted in place of an empty
   ;; arg-list.
-  (let ((function (resolve-autolisp-function-designator
-                   (check-function-argument-value function-designator "APPLY")))
+  (let ((function (%applied-function function-designator "APPLY"))
         (arguments (cond
                      ((null argument-list) '())
                      ((proper-list-p argument-list) argument-list)
