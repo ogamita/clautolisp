@@ -305,6 +305,8 @@
    (:file "cador/source/command-zoom")
    (:file "cador/source/command-inquiry")
    (:file "cador/source/command-draw-options")
+   (:file "cador/source/command-edit-options")
+   (:file "cador/source/command-fillet")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))
   :in-order-to ((asdf:test-op

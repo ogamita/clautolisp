@@ -10,25 +10,10 @@ Done in 2.6.114, against =probes/sunset/probe-drawing-options.lsp= and =-2= (Aut
 ARC End with Angle, Direction or Radius, and chord Length; PLINE Arc with its options, Width, Halfwidth, Length and
 Undo; RECTANG Chamfer, Fillet, Width, Elevation, Thickness, Area, Dimensions and Rotation; ELLIPSE Arc, Rotation and a
 point for the other axis; POLYGON by a point; TEXT Aligned and Fit; -INSERT by a corner, and the options before the
-point.
+point. In 2.6.115 the tangent of a closed SPLINE: the derivative, at the first point, of the cubic through the first
+four points (the first one again after the last), at parameters spaced by the square roots of the chords.
 
 * To do
-
-** The tangent of a closed SPLINE
-
-A closed SPLINE goes through the same points as on the products, with the same knots, but with another tangent at the
-first point, so it is a little off between them. Both products have the same one, a unit vector at both ends (12, 13):
-
-| fit points                     | tangent          | here             |
-|--------------------------------+------------------+------------------|
-| (0 0) (10 5) (20 0)            | (0.245 0.970)    | (-0.197 0.980)   |
-| (0 0) (10 0) (10 10) (0 10)    | (0.789 -0.614)   | (0.707 -0.707)   |
-| (0 0) (10 0) (10 10)           | (0.761 -0.649)   | (0.415 -0.910)   |
-
-For the square it is (9 -7), normalised. It is not the tangent of the periodic spline, nor of the natural one (open or
-closed, with knots by the chords, their square roots or evenly spaced), nor Bessel's, nor a sum of two of these with
-one weight for the three cases. More cases, with all the digits, would help: even spacing, the points in the other
-order, one point moved.
 
 ** CIRCLE Ttr
 

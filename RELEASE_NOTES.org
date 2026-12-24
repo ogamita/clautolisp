@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.114 / alfe 2.6.114 /
-read-autolisp 2.6.114). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.115 / alfe 2.6.115 /
+read-autolisp 2.6.115). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -888,6 +888,18 @@ has arcs and Rotation; SPLINE closes; TEXT can be Aligned or Fit between two poi
 its scales by a corner, and the scale and the rotation before the point. Where AutoCAD and
 BricsCAD differ each dialect does as its product, and warns. Measured on AutoCAD 2022, BricsCAD
 V25 and V27.
+
+*2.6.115*: The options of the editing commands do what they ask for; many were read without
+effect. OFFSET has Through, Erase, Layer, Multiple and Undo; COPY has Multiple, Array and Fit, and
+makes one copy without Multiple; SCALE and ROTATE have Copy and Reference, and RETURN gives ROTATE
+its last angle; ALIGN can scale; LENGTHEN takes angles, and arcs and open polylines too; JOIN makes
+one entity of arcs, or a circle of one; -ARRAY takes a cell by its corners and the angle between
+the items; DIVIDE and MEASURE place blocks and go from the end that was picked; XLINE has Ang
+Reference, Bisect and Offset; BREAK cuts arcs. FILLET joins arcs, circles and parallel lines too,
+and FILLET and CHAMFER cut the corners of polylines, take Trim, and leave the ends of the lines in
+their order; CHAMFER goes by an angle too. A closed SPLINE has the shape it has on the products.
+Where AutoCAD and BricsCAD differ each dialect does as its product, and warns. Measured on AutoCAD
+2022, BricsCAD V25 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.
