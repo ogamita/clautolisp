@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.111 / alfe 2.6.111 /
-read-autolisp 2.6.111). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.112 / alfe 2.6.112 /
+read-autolisp 2.6.112). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -864,6 +864,13 @@ StandardScale, ViewportOn and DisplayLocked. A paper layout has LIMMIN, LIMMAX, 
 and VIEWSIZE of its own. The object selection of the commands knows ALL: what is in the
 current space, without the viewport of the sheet. Measured on AutoCAD 2022, BricsCAD V25
 and V27.
+
+*2.6.112*: ZOOM changes the view (it did nothing), and there is -PAN. VIEWCTR and VIEWSIZE
+are as on the products after Window, All, Extents, Center, Previous, Object and a scale:
+~2~ for the limits, ~2x~ for the view, and in a viewport of a layout ~1/50xp~, which sets the
+scale of that viewport unless it is locked. The window is 4 by 3 here. ZOOM O is Object on
+AutoCAD and Out on BricsCAD, and In, Out and Right are on BricsCAD only; the dialects do so,
+and warn. Measured on AutoCAD 2022, BricsCAD V25 and V27.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

@@ -15,7 +15,9 @@ Left:
 - *The viewports* are there since 2.6.111 (=cador/source/layout-viewports.lisp=; measured on 2026-12-24 with
   =probes/sunset/probe-layout-viewports.lsp= and =-2=, AutoCAD 2022, BricsCAD V25 and V27): the two of a layout that
   is first current, MVIEW, MSPACE, PSPACE, CHSPACE, CVPORT, MSpace, ActivePViewport, AddPViewport. Of them are left:
-  - ZOOM does nothing in cador, so =ZOOM nXP= does not set the scale of a viewport; CustomScale does.
+  - ZOOM and -PAN are there since 2.6.112 (=probes/sunset/probe-zoom.lsp= and =-2=); the window has the shape 4:3
+    and no size (SCREENSIZE is 0 0), VIEWSIZE is 0 until the first view, and LASTPOINT stays. In a locked viewport
+    the products zoom the sheet; here nothing happens. The option Dynamic does nothing.
   - The options Object, Polygonal, Restore, LAyer and Shadeplot of MVIEW do nothing; VisualStyle, ModelView and
     SheetView of a viewport are not there, nor CHSPACE through a viewport that is turned (51) or has another
     direction (16).

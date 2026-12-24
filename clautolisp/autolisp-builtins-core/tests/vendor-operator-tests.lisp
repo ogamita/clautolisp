@@ -2922,3 +2922,28 @@ line by ENTMAKE, N410 how many entities a layout has, ERR a call that may be an 
       (loop for (dialect expected) in `((:autocad-2022 ,autocad) (:bricscad-v27 ,bricscad))
             for got = (%activex-print dialect (concatenate 'string +property-objects+ +viewport-helpers+ source))
             do (is (string-equal expected got) "~A: ~A~% gives ~A" dialect source got)))))
+
+(test zoom-and-pan-change-the-view
+  ;; probes/sunset/probe-zoom.lsp and -2: AutoCAD 2022, BricsCAD V25 and V27; the window is 4:3 here
+  (let ((helpers "(defun v () (rnd (list (getvar \"VIEWCTR\") (getvar \"VIEWSIZE\")))) (defun z (l) (apply 'command (cons \"_.ZOOM\" l)) (if (= 1 (logand 1 (getvar \"CMDACTIVE\"))) (command)) (v)) (defun zs (ls) (mapcar 'z ls)) (setq ln (ml) c (entmakex '((0 . \"CIRCLE\") (10 100.0 50.0 0.0) (40 . 10.0)))) "))
+    (dolist (case '(
+                    ;; windows, extents, scales
+                    ("(zs '((\"_W\" (0.0 0.0) (40.0 20.0)) ((40.0 40.0) (0.0 0.0)) (\"_E\") (\"2x\") (\"_S\" \".5x\") (\"2\") (\"2xp\") (\"_A\") (\"_W\" (5.0 5.0) (5.0 5.0)) (\"0x\")))"
+                     "(((20.0 10.0 0.0) 30.0) ((20.0 20.0 0.0) 40.0) ((55.0 30.0 0.0) 83.325) ((55.0 30.0 0.0) 41.663) ((55.0 30.0 0.0) 83.325) ((55.0 30.0 0.0) 148.5) ((55.0 30.0 0.0) 74.25) ((210.0 148.5 0.0) 318.15) ((210.0 148.5 0.0) 318.15) ((210.0 148.5 0.0) 318.15))"
+                     "(((20.0 10.0 0.0) 30.0) ((20.0 20.0 0.0) 40.0) ((55.0 30.0 0.0) 84.15) ((55.0 30.0 0.0) 42.075) ((55.0 30.0 0.0) 84.15) ((55.0 30.0 0.0) 148.5) ((55.0 30.0 0.0) 74.25) ((210.0 148.5 0.0) 321.3) ((210.0 148.5 0.0) 321.3) ((210.0 148.5 0.0) 321.3))")
+                    ;; centres, and back; -PAN; O is Out on BricsCAD
+                    ("(setq r (zs (list '(\"_C\" (50.0 50.0) 100.0) '(\"_C\" (60.0 50.0) \"2x\") '(\"_C\" (70.0 50.0) \"\") '(\"_P\") '(\"_P\") (list \"_O\" c \"\")))) (command \"_.-PAN\" '(0.0 0.0) '(10.0 5.0)) (setq r (list r (v))) (command \"_.-PAN\" '(10.0 5.0) \"\") (list r (v))"
+                     "(((((50.0 50.0 0.0) 100.0) ((60.0 50.0 0.0) 50.0) ((70.0 50.0 0.0) 50.0) ((60.0 50.0 0.0) 50.0) ((50.0 50.0 0.0) 100.0) ((100.0 50.0 0.0) 20.2)) ((90.0 45.0 0.0) 20.2)) ((80.0 40.0 0.0) 20.2))"
+                     "(((((50.0 50.0 0.0) 100.0) ((60.0 50.0 0.0) 50.0) ((70.0 50.0 0.0) 50.0) ((60.0 50.0 0.0) 50.0) ((50.0 50.0 0.0) 100.0) ((50.0 50.0 0.0) 200.0)) ((40.0 45.0 0.0) 200.0)) ((40.0 45.0 0.0) 200.0))")
+                    ;; a corner and a height; the names of the options
+                    ("(mapcar '(lambda (l) (z '(\"_C\" (0.0 0.0) 100.0)) (z l)) (list '(\"_L\" (10.0 10.0) 50.0) '(\"_R\" (10.0 10.0) 50.0) '(\"_C\" (1.0 1.0) 0.0) '(\"_OU\") '(\"_In\") (list \"_OBJ\" c \"\")))"
+                     "(((43.333 35.0 0.0) 50.0) ((0.0 0.0 0.0) 100.0) ((0.0 0.0 0.0) 100.0) ((0.0 0.0 0.0) 100.0) ((0.0 0.0 0.0) 100.0) ((100.0 50.0 0.0) 20.2))"
+                     "(((43.333 35.0 0.0) 50.0) ((-23.333 -15.0 0.0) 50.0) ((0.0 0.0 0.0) 100.0) ((0.0 0.0 0.0) 200.0) ((0.0 0.0 0.0) 50.0) ((100.0 50.0 0.0) 20.4))")
+                    ;; in a viewport: its scale, unless it is locked; the sheet has its own view
+                    ("(z '(\"_C\" (5.0 5.0) 10.0)) (setvar \"TILEMODE\" 0) (setq vp (cadr (vps))) (command \"_.MSPACE\") (setq r (zs '((\"1/50xp\") (\"2xp\") (\"_W\" (0.0 0.0) (40.0 20.0)) (\"_C\" (20.0 25.0) \"1xp\") (\"_P\"))) r (list r (sh vp))) (vla-put-displaylocked (vlax-ename->vla-object vp) :vlax-true) (setq r (list r (z '(\"4xp\")))) (command \"_.PSPACE\") (setq r (list r (z '(\"1\")) (z '(\"_E\")) (sh vp))) (setvar \"TILEMODE\" 1) (list r (v))"
+                     "(((((((55.0 30.0 0.0) 7800.0) ((55.0 30.0 0.0) 78.0) ((20.0 10.0 0.0) 30.35) ((20.0 25.0 0.0) 156.0) ((20.0 10.0 0.0) 30.35)) (2 1 (128.5 97.5 0.0) 156.0 (20.0 10.0 0.0) 30.35)) ((20.0 10.0 0.0) 30.35)) ((128.5 97.5 0.0) 210.0) ((128.5 97.5 0.0) 157.56) (2 2 (128.5 97.5 0.0) 156.0 (20.0 10.0 0.0) 30.35)) ((5.0 5.0 0.0) 10.0))"
+                     "(((((((55.0 30.0 0.0) 7800.0) ((55.0 30.0 0.0) 78.0) ((20.0 10.0 0.0) 30.35) ((20.0 25.0 0.0) 156.0) ((20.0 10.0 0.0) 30.35)) (2 1 (128.5 97.5 0.0) 156.0 (20.0 10.0 0.0) 30.35)) ((20.0 10.0 0.0) 30.35)) ((128.5 97.5 0.0) 210.0) ((128.5 97.5 0.0) 159.12) (2 2 (128.5 97.5 0.0) 156.0 (20.0 10.0 0.0) 30.35)) ((5.0 5.0 0.0) 10.0))")))
+      (destructuring-bind (source autocad bricscad) case
+        (loop for (dialect expected) in `((:autocad-2022 ,autocad) (:bricscad-v27 ,bricscad))
+              for got = (%activex-print dialect (concatenate 'string +property-objects+ +viewport-helpers+ helpers source))
+              do (is (string-equal expected got) "~A: ~A~% gives ~A" dialect source got))))))

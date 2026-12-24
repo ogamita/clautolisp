@@ -1403,6 +1403,23 @@ The BricsCAD dialects do as V27, the others as AutoCAD."
  '(("clautolisp: the ticket" . "issues/open/deferred-layout-leftovers.issue")))
 
 (register-dialect-warning
+ :tag "zoom-option"
+ :title "The options O, In, Out and Right of ZOOM"
+ :kind :vendor-divergence
+ :message +catalogue-divergence-message+
+ :arguments "the function; what it was given; what AutoCAD does; what BricsCAD does"
+ :example ": [zoom-option] in C:DEMO: COMMAND given the option O of ZOOM: Object: what is selected fills the view on AutoCAD, Out: the view is twice as high; OB is Object on BricsCAD"
+ :dialects
+ "ZOOM _O is Object on AutoCAD 2022 and Out on BricsCAD V25 and V27, which leaves the
+objects that follow for the next command. In, Out and Right are on BricsCAD only: AutoCAD
+refuses them. The BricsCAD dialects do as BricsCAD, the others as AutoCAD."
+ :rationale
+ "The view is another one, and the selection starts a command that is not there. ZOOM
+_Object works on both."
+ :references
+ '(("clautolisp: the ticket" . "issues/open/deferred-layout-leftovers.issue")))
+
+(register-dialect-warning
  :tag "special-form-function"
  :title "APPLY or MAPCAR of IF or PROGN"
  :kind :vendor-divergence

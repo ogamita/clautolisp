@@ -301,6 +301,7 @@
    (:file "cador/source/command-dimension")
    (:file "cador/source/command-view")
    (:file "cador/source/layout-viewports")
+   (:file "cador/source/command-zoom")
    ;; ObjectDBX side documents (drawing-database-api 17g)
    (:file "cador/source/objectdbx"))
   :in-order-to ((asdf:test-op

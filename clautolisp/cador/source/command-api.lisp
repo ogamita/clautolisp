@@ -1394,10 +1394,10 @@ tokens it did not consume.")
 (define-cador-command '("INSERT" "-INSERT")     '%cmd-insert)
 (define-cador-command '("LAYER" "-LAYER")       '%cmd-layer)
 (define-cador-command '("LINETYPE" "-LINETYPE") '%cmd-linetype)
-;; Recognised, but model-only no-ops (viewport / coordinate context /
+;; Recognised, but model-only no-ops (coordinate context /
 ;; external process / deferred edit): consume the input line and keep
 ;; flowing.
-(define-cador-command '("ZOOM" "BROWSER" "SHELL")
+(define-cador-command '("BROWSER" "SHELL")
                       '%cmd-recognised-noop)
 ;; Core-now commands (alref Phase 4 S1) whose subject the headless model
 ;; does not hold: a palette or dialog (PROPERTIES, MLSTYLE), raster /

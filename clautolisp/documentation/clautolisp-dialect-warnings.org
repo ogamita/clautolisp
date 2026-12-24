@@ -1821,6 +1821,35 @@ What is drawn next is in another layout, or a loop over the layouts sees another
 
 - clautolisp: the ticket: issues/open/deferred-layout-leftovers.issue
 
+** =[zoom-option]= --- The options O, In, Out and Right of ZOOM
+
+*** Message
+
+: [zoom-option] in C:DEMO: COMMAND given the option O of ZOOM: Object: what is selected fills the view on AutoCAD, Out: the view is twice as high; OB is Object on BricsCAD
+
+The part after the location is built from the template
+=~A given ~A: ~A on AutoCAD, ~A on BricsCAD=, whose arguments are: the function; what it was given; what AutoCAD does; what BricsCAD does.
+
+*** What is done
+
+- Under =--strict=: an error, after the line.
+- =*AUTOLISP-WARN-OUT-OF-DIALECT*= nil silences the warning.
+
+*** How the dialects diverge
+
+ZOOM _O is Object on AutoCAD 2022 and Out on BricsCAD V25 and V27, which leaves the
+objects that follow for the next command. In, Out and Right are on BricsCAD only: AutoCAD
+refuses them. The BricsCAD dialects do as BricsCAD, the others as AutoCAD.
+
+*** Why it matters
+
+The view is another one, and the selection starts a command that is not there. ZOOM
+_Object works on both.
+
+*** References
+
+- clautolisp: the ticket: issues/open/deferred-layout-leftovers.issue
+
 ** =[special-form-function]= --- APPLY or MAPCAR of IF or PROGN
 
 *** Message
