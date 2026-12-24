@@ -1,5 +1,5 @@
 # -*- mode:org; coding:utf-8 -*-
-#+TITLE: Annotation scales: leaders, other dimensions, annotative styles
+#+TITLE: Annotation scales: multileaders, AutoCAD
 #+STATUS: DEFERRED
 #+PRIORITY: P4
 #+TYPE: parity
@@ -8,14 +8,20 @@
 
 Left from [[file:../closed/deferred-annotative-objects.issue][deferred-annotative-objects]] (2.6.136).
 
-1. LEADER, MULTILEADER, and the angular, ordinate, diametric, arc and jogged dimensions: VL-ANNOTATIVE-SUPPORTED says T,
-   -SET gives nil, not done. Their contexts were not measured (=ACDB_LEADEROBJECTCONTEXTDATA_CLASS=,
-   =ACDB_ANGDIMOBJECTCONTEXTDATA_CLASS=, =ACDB_DMDIMOBJECTCONTEXTDATA_CLASS=, =ACDB_ORDDIMOBJECTCONTEXTDATA_CLASS=,
-   =ACDB_RADIMLGOBJECTCONTEXTDATA_CLASS= by their names in the file format).
-2. A dimension that gets its first scale while another one than 1:1 is current: we draw it for that scale. To measure.
-3. The attributes of an INSERT at another scale: we scale them with the insert. To measure.
-4. Whether ENTMOD of the place of an object changes the context that it shows at once: with us at the next change of
-   scale.
-5. ANNOAUTOSCALE: with a positive value, objects get each new current scale. The default, -4, does nothing.
-6. Annotative text styles, dimension styles and blocks: new objects of them get the current scale when they are made.
-7. AutoCAD: OBJECTSCALE and the annotation properties; its files were not compared.
+Done in 2.6.138 (BricsCAD V26, =probe-annotative-objects-2.lsp=, =-3.lsp= and =-file-2.lsp=): leaders, the other
+dimensions, the first scale given while another one than 1:1 is current, attributes, ANNOAUTOSCALE, annotative text
+styles, dimension styles and blocks.
+
+What is left:
+
+1. MULTILEADER: VL-ANNOTATIVE-SUPPORTED says T, -SET gives nil, not done. Its context,
+   =ACDB_MLEADEROBJECTCONTEXTDATA_CLASS=, is a copy of its =CONTEXT_DATA{= ... =}=, with the sizes (40 41 140 145, the
+   landing) times the scale and the places from the end of the landing; the answer of the third probe has one at 1:1 and
+   1:2. We also have no AddMLeader.
+2. MTEXT of an annotative text style gets the current scale, as TEXT does: not measured. AddText, AddMText and LEADER
+   with an annotative style: not measured, they give none.
+3. ANNOAUTOSCALE 1, 2 and 3: which layers are left out is from the documentation.
+4. Where BricsCAD differs and we do not follow: at another scale ENTGET of V26 gives an angular or a diametric dimension
+   its 11 or 15 as the 10, and a jogged one (0 0 0); after ENTMOD of the place of an object its context keeps the old
+   place, though the object comes back to the new one.
+5. AutoCAD: OBJECTSCALE and the annotation properties; its files were not compared.

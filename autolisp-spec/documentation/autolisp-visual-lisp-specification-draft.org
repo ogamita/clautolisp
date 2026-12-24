@@ -2,7 +2,7 @@
 #+SUBTITLE: HyperSpec-Style Draft Reference for clautolisp
 #+AUTHOR: Codex
 #+OPTIONS: toc:4 num:t
-#+VERSION: 0.14.43
+#+VERSION: 0.14.44
 #+LICENSE: CC-BY-SA
 
 * 1 Introduction
@@ -82217,15 +82217,17 @@ BricsCAD Extension Function
 #+end_example
 
 *** Description
-Gives the object the annotation scale named `scale`, by default the current one, CANNOSCALE. An object without scales gets the current one first, but for an INSERT, which gets the given one only. Texts, multiline texts, inserts, attribute definitions, hatches, tolerances and dimensions can have scales; `object` is an entity name or a VLA-object.
+Gives the object the annotation scale named `scale`, by default the current one, CANNOSCALE. An object without scales gets the current one first, but for an INSERT, which gets the given one only. Texts, multiline texts, inserts, attribute definitions, hatches, tolerances, dimensions, leaders and multileaders can have scales; `object` is an entity name or a VLA-object.
 
 *** Return Values
 `T`; `nil` for a scale the drawing does not have and for an object that cannot have scales.
 
 *** Side Effects
-The object has, for each scale, a context: what it is at that scale. The first one is the default. The object shows the context of the current scale (CANNOSCALE), or the default one when it has none for it: setting CANNOSCALE changes the groups that ENTGET gives, the size of a text (40), its place when it is justified (10), the size of a multiline text (40, 41), the scale factors of an insert (41, 42, 43), the lines of the pattern of a hatch (45, 46, but not 41), the block and the place of the text of a dimension (2, 11). The sizes go as the units of the drawing for one of the paper: a text of 2.5 at 1:1 is 5.0 at 1:2.
+The object has, for each scale, a context: what it is at that scale. The first one is the default. The object shows the context of the current scale (CANNOSCALE), or the default one when it has none for it: setting CANNOSCALE changes the groups that ENTGET gives, the size of a text (40), its place when it is justified (10), the size of a multiline text (40, 41), the scale factors of an insert (41, 42, 43), the lines of the pattern of a hatch (45, 46, but not 41), the block and the place of the text of a dimension (2, 11), the size of the attributes of an insert. A leader keeps its groups. The sizes go as the units of the drawing for one of the paper: a text of 2.5 at 1:1 is 5.0 at 1:2. An object keeps its size at the scale that is current when it gets its first one; a dimension then gets the variables of its sizes for the paper, and DIMSCALE 0, in its extended data.
 
-The contexts are objects in the extension dictionary of the object: ~AcDbContextDataManager~, there ~ACDB_ANNOTATIONSCALES~, there ~*A1~, ~*A2~ and so on, of the types ~ACDB_TEXTOBJECTCONTEXTDATA_CLASS~, ~ACDB_MTEXTOBJECTCONTEXTDATA_CLASS~, ~ACDB_BLKREFOBJECTCONTEXTDATA_CLASS~, ~ACDB_MTEXTATTRIBUTEOBJECTCONTEXTDATA_CLASS~ (attribute definitions), ~ACDB_FCFOBJECTCONTEXTDATA_CLASS~ (tolerances), ~ACDB_HATCHSCALECONTEXTDATA_CLASS~, ~ACDB_ALDIMOBJECTCONTEXTDATA_CLASS~ (aligned and rotated dimensions) and ~ACDB_RADIMOBJECTCONTEXTDATA_CLASS~. Their 340 is the SCALE, their 290 is 1 for the default. The object, or the block of an insert, has the extended data ~AcadAnnotative~. MOVE and SCALE change all contexts, a copy has its own; ENTMOD changes the object only, and the other scales follow in proportion.
+With ANNOAUTOSCALE from 1 to 4 the objects with scales get each new current one. TEXT, the dimension commands, INSERT, AddDimAligned and InsertBlock give the current scale to what they make with an annotative text style, dimension style or block (one with the extended data ~AcadAnnotative~), as large as this scale wants; ENTMAKE does not. DIMANNO tells whether the current dimension style is annotative.
+
+The contexts are objects in the extension dictionary of the object: ~AcDbContextDataManager~, there ~ACDB_ANNOTATIONSCALES~, there ~*A1~, ~*A2~ and so on, of the types ~ACDB_TEXTOBJECTCONTEXTDATA_CLASS~, ~ACDB_MTEXTOBJECTCONTEXTDATA_CLASS~, ~ACDB_BLKREFOBJECTCONTEXTDATA_CLASS~, ~ACDB_MTEXTATTRIBUTEOBJECTCONTEXTDATA_CLASS~ (attribute definitions), ~ACDB_FCFOBJECTCONTEXTDATA_CLASS~ (tolerances), ~ACDB_HATCHSCALECONTEXTDATA_CLASS~, ~ACDB_ALDIMOBJECTCONTEXTDATA_CLASS~ (aligned and rotated dimensions), ~ACDB_RADIMOBJECTCONTEXTDATA_CLASS~, ~ACDB_RADIMLGOBJECTCONTEXTDATA_CLASS~ (jogged), ~ACDB_DMDIMOBJECTCONTEXTDATA_CLASS~ (diametric), ~ACDB_ORDDIMOBJECTCONTEXTDATA_CLASS~, ~ACDB_ANGDIMOBJECTCONTEXTDATA_CLASS~ (angles and arcs), ~ACDB_LEADEROBJECTCONTEXTDATA_CLASS~ and ~ACDB_MLEADEROBJECTCONTEXTDATA_CLASS~. Their 340 is the SCALE, their 290 is 1 for the default. The object, or the block of an insert, has the extended data ~AcadAnnotative~. MOVE and SCALE change all contexts, a copy has its own; ENTMOD changes the object only, and the other scales follow in proportion.
 
 *** Examples
 Not documented in the BricsCAD-Specific LISP Functions catalogue page.
@@ -82237,6 +82239,7 @@ Not documented in the BricsCAD-Specific LISP Functions catalogue page.
 
 *** Source Notes
 - Measured on BricsCAD V25 and V27 (2026-12-24): ~probes/sunset/probe-undo-annotative.lsp~, ~probe-annotative-objects.lsp~, ~probe-annotative-objects-file.lsp~.
+- Measured on BricsCAD V26 (2026-12-25): the other dimensions, leaders, multileaders, attributes, ANNOAUTOSCALE, annotative styles and blocks: ~probes/sunset/probe-annotative-objects-2.lsp~, ~-3.lsp~ and ~probe-annotative-objects-file-2.lsp~.
 - [vl-annotative-set (BricsCAD V26 DevRef)](https://developer.bricsys.com/bricscad/help/en_US/V26/DevRef/source/BricsCADLISPFunctions.htm)
 - Status: documented (Phase 3 body fill from the BricsCAD V26 DevRef catalogue page).
 

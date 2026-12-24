@@ -51,7 +51,7 @@
 (defun dxf-x-coordinate-code-p (code)
   "True if CODE is the X of a DXF point triple (its Y is CODE+10, its
 Z is CODE+20)."
-  (or (<= 10 code 18) (= code 210)
+  (or (<= 10 code 18) (<= 210 code 213)      ; a LEADER has all four
       (<= 110 code 112) (<= 1010 code 1013)))
 
 ;;; --- Reader: tokeniser ------------------------------------------
@@ -270,7 +270,12 @@ records, whose (0 . TYPE) names the record type."
     ("ACDB_FCFOBJECTCONTEXTDATA_CLASS" "AcDbFcfObjectContextData")
     ("ACDB_HATCHSCALECONTEXTDATA_CLASS" "AcDbHatchScaleContextData")
     ("ACDB_ALDIMOBJECTCONTEXTDATA_CLASS" "AcDbAlignedDimensionObjectContextData" 10)
-    ("ACDB_RADIMOBJECTCONTEXTDATA_CLASS" "AcDbRadialDimensionObjectContextData" 10))
+    ("ACDB_RADIMOBJECTCONTEXTDATA_CLASS" "AcDbRadialDimensionObjectContextData" 10)
+    ("ACDB_RADIMLGOBJECTCONTEXTDATA_CLASS" "AcDbRadialDimensionLargeObjectContextData" 10)
+    ("ACDB_DMDIMOBJECTCONTEXTDATA_CLASS" "AcDbDiametricDimensionObjectContextData" 10)
+    ("ACDB_ORDDIMOBJECTCONTEXTDATA_CLASS" "AcDbOrdinateDimensionObjectContextData" 10)
+    ("ACDB_ANGDIMOBJECTCONTEXTDATA_CLASS" "AcDbAngularDimensionObjectContextData" 10)
+    ("ACDB_LEADEROBJECTCONTEXTDATA_CLASS" "AcDbLeaderObjectContextData"))
   "(TYPE CLASS . CODES): CODES of the points that a file has with two numbers.")
 
 (defun %dxf-context-class (data)

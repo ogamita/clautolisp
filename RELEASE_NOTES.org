@@ -11,8 +11,8 @@ reference. Each entry is intentionally short — one to three lines —
 and points at the relevant ~user-manual.org~ for normative details.
 
 This is not a changelog. Each section reflects the *current* state of
-master at the top of the file (clautolisp 2.6.137 / alfe 2.6.137 /
-read-autolisp 2.6.137). alfe tracks clautolisp's version: because
+master at the top of the file (clautolisp 2.6.138 / alfe 2.6.138 /
+read-autolisp 2.6.138). alfe tracks clautolisp's version: because
 =alfe --clautolisp= embeds essentially the whole clautolisp engine, a
 change to clautolisp's sources bumps alfe too — and alfe's own changes
 (the AutoCAD start-engine PROBE fix, =--on-error=) bump it independently.
@@ -1059,6 +1059,13 @@ VL-CATCH-ALL-APPLY refuses 'AND, 'OR and 'COMMAND, as everywhere: use a lambda, 
 that error, and the one for a function that does not exist, is not caught, as on AutoCAD 2022. The warnings
 [special-form-function] and [catch-all-function] tell. Measured on AutoCAD 2022, BricsCAD V25, V26 and V27.
 *alfe*: for this very reason the QUIT after a failed start did not reach the CAD; it is given from a lambda now.
+
+*2.6.138*: annotation scales (BricsCAD) of leaders and of the ordinate, diametric, angular, arc and jogged dimensions,
+and of the attributes of inserts. A dimension that gets its first scale while CANNOSCALE is not 1:1 keeps its size. With
+ANNOAUTOSCALE from 1 to 4 the objects with scales get each new CANNOSCALE. TEXT, INSERT and the dimension commands,
+InsertBlock and AddDimAligned and the like give the current scale to what they make with an annotative style or block;
+DIMANNO tells whether the dimension style is one. Measured on BricsCAD V26.
+*Correction*: a drawing with a leader could not be saved as DXF.
 
 For the chronology and the issue-by-issue
 history, see ~git log~ on master and the issues under ~issues/closed/~.

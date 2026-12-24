@@ -373,7 +373,7 @@ clock."
 ;;; documented bit 1), 0 otherwise.
 
 (defparameter *live-sysvar-names*
-  '("EXTMIN" "EXTMAX" "TDINDWG" "TDUSRTIMER" "LOGINNAME" "DWGPREFIX"
+  '("DIMANNO" "EXTMIN" "EXTMAX" "TDINDWG" "TDUSRTIMER" "LOGINNAME" "DWGPREFIX"
     "DWGNAME" "DWGTITLED" "DBMOD"
     "CMDACTIVE" "CMDNAMES" "LOCALE" "CVPORT" "CTAB" "LOGFILENAME" "UNDOCTL" "UNDOMARKS" "VPLAYEROVERRIDES"
     "LIMMIN" "LIMMAX" "VIEWCTR" "VIEWSIZE"))
@@ -461,6 +461,8 @@ where the session cannot say."
         (drawing (cador-active-drawing host)))
     (flet ((stored () (sysvar-cell-value cell)))
       (cond
+        ((string-equal string "DIMANNO")
+         (if (funcall '%annotative-record-p host :dimstyle (%current-dimstyle-name host)) 1 0))
         ((string-equal string "EXTMIN") (nth-value 0 (%drawing-extents host)))
         ((string-equal string "EXTMAX") (nth-value 1 (%drawing-extents host)))
         ((member string '("TDINDWG" "TDUSRTIMER") :test #'string-equal)

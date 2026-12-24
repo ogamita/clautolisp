@@ -574,13 +574,15 @@ block or adds a loop to a hatch, or NIL."
                    (unless (<= fewest (length args) most)
                      (%invalid-argument method "number of arguments"))
                    (let* ((owner (%space-owner-name kind))
-                          (made (apply function host owner args)))
+                          (made (apply function host owner args))
+                          (dimension-p (eql 0 (search "AddDim" method))))
                      ;; measured on BricsCAD only
                      (when (and (consp made) (%bricscad-p)
-                                (or (eql 0 (search "AddDim" method)) (string= method "AddLeader")))
+                                (or dimension-p (string= method "AddLeader")))
                        (setf made (funcall '%with-style-differences host made)))
-                     (%of-current-material
-                      host
-                      (host-vlax-ename->vla-object
-                       host (if (listp made) (%create-entity host owner made method) made))))))))
+                     (when (listp made) (setf made (%create-entity host owner made method)))
+                     (when dimension-p
+                       (funcall '%annotate-new-entity host
+                                (cador-find-entity-by-handle host (ename->handle made method host))))
+                     (%of-current-material host (host-vlax-ename->vla-object host made)))))))
         (%hatch-method host object name))))

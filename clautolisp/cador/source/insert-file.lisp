@@ -243,6 +243,7 @@ values, or TEXTS: a string for all of them, or a list, where NIL is the default.
                              'insert-block owner))
           ;; nothing follows the INSERT: what is made next is not in it
           (t (setf (cador-open-complex-handle host) nil)))
+        (funcall '%annotate-new-entity host entity)
         ename))))
 
 (defun cador-insert-block (host name point rotation &key (attributes :default))

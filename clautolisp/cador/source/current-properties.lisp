@@ -28,8 +28,6 @@
 (defparameter *autocad-types-with-thickness* '("TEXT" "POINT" "ATTRIB" "ATTDEF")
   "Those that take the thickness in ENTMAKE on AutoCAD alone.")
 
-(defvar *command-takes-current-properties* nil)
-
 (defun %command-takes-current-properties (name)
   "What the entities of the command NAME take: T, :NO-THICKNESS or NIL."
   (cond ((string-equal name (if (%command-bricscad-p) "DONUT" "RECTANG")) :no-thickness)
