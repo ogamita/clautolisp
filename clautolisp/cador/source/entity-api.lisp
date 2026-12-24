@@ -1175,6 +1175,7 @@ there to see it, unless ALWAYS-P."
   "Call FUNCTION with two functions, OBJECT of (EVENT &REST ARGS) and DATABASE of
 (EVENT), that signal an event of ENTITY to the object and the database reactors.
 Nothing without a document."
+  (incf clautolisp.drawing:*drawing-modification-count*)
   (let* ((host (ignore-errors (clautolisp.autolisp-runtime:current-evaluation-host)))
          (document (ignore-errors (current-document)))
          (ename (and host (ignore-errors (handle->ename host (entity-handle-id entity))))))

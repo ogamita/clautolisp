@@ -347,8 +347,13 @@ is a host-layer concern."
 NOTE-DRAWING-MODIFIED records -- a host's chance to refuse it (cador binds it
 to check document locking, D1 §10).")
 
+(defvar *drawing-modification-count* 0
+  "How many changes of the drawings there were: the same value at two times means that nothing
+changed between them.")
+
 (defun note-drawing-modified (drawing &optional (bit 1))
   "Record in DRAWING's DBMOD that its database changed (BIT 1 by default)."
+  (incf *drawing-modification-count*)
   (when *drawing-modification-hook*
     (funcall *drawing-modification-hook* drawing))
   (setf (drawing-dbmod drawing) (logior (drawing-dbmod drawing) bit))

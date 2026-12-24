@@ -68,6 +68,7 @@ from the cador package before the Phase-17a extraction.")
    #:make-sysvar-cell
    #:sysvar-cell-scope
    #:*drawing-modification-hook*
+   #:*drawing-modification-count*
    #:copy-sysvar-cell
    #:sysvar-cell-name
    #:sysvar-cell-kind

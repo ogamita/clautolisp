@@ -79,6 +79,123 @@ so a host that never sets CMDECHO keeps echoing. system-variables.issue
 ;;; so entlast / entnext / reactors see them. Unknown commands and
 ;;; malformed input degrade to record-only — never a signal.
 
+;;; --- A command over several calls of COMMAND ------------------------------
+;;;
+;;; (command "_.PLINE") (foreach p points (command p)) (command "")
+;;;
+;;; The command functions take the tokens of one call. After the last one they find +INPUT-END+:
+;;; one that looks at it wanted more, and the command stays open (CMDACTIVE 1). It has done what
+;;; it can with the input so far, as it always did for a call that ends early. When the next call
+;;; goes on, the drawing is put back as it was before the command, which runs again with the input
+;;; of all the calls. (COMMAND) and a command name after a dot end it.
+
+(defconstant +input-end+ :input-end)
+
+(defvar *command-run* nil "The COMMAND-RUN of the running top-level command.")
+(defvar *options-taken* '() "The tokens that spelled an option in the running command.")
+(defvar *continued-tokens* nil "The tokens that go on with an open command, while it runs again.")
+
+(defstruct (command-run (:conc-name run-))
+  name
+  tokens                ; from its name on, without the mark of the end
+  drawing
+  (snapshot nil)        ; the drawing before it: a COPY-DRAWING
+  (undo-entry nil)      ; or the entry of the undo history that holds it
+  (count 0)             ; *DRAWING-MODIFICATION-COUNT* when it started, then when it ended
+  (header nil)          ; the variables of the drawing when it ended
+  (previous-ucss '())
+  (wants-more nil))
+
+(defun %note-input-end (token)
+  "Whether TOKEN is the end of the input; the command wants more then."
+  (when (eq token +input-end+)
+    (let ((run *command-run*))
+      (when run
+        ;; without an undo step, there is still time to copy a drawing that did not change
+        (when (and (not (run-snapshot run)) (not (run-undo-entry run))
+                   (null *pending-modified-entities*)
+                   (eql (run-count run) clautolisp.drawing:*drawing-modification-count*))
+          (setf (run-snapshot run) (clautolisp.drawing:copy-drawing (run-drawing run))))
+        (setf (run-wants-more run) t)))
+    t))
+
+(defparameter *commands-of-one-call*
+  '("NEW" "OPEN" "CLOSE" "CLOSEALL" "QSAVE" "SAVE" "SAVEAS" "LOAD" "MENULOAD" "CUILOAD" "UNDO" "U")
+  "The commands that are never open: running them again is no way to go on.")
+
+(defun %header-values (drawing)
+  (let ((values (make-hash-table :test #'equalp)))
+    (maphash (lambda (name cell) (setf (gethash name values) (sysvar-cell-value cell)))
+             (clautolisp.drawing:drawing-header-variables drawing))
+    values))
+
+(defun %close-run (host run)
+  "Keep the RUN that just ended as the open command, when it wants more and can be run again."
+  (when (and (run-wants-more run)
+             (or (run-snapshot run) (run-undo-entry run))
+             (eq (run-drawing run) (cador-active-drawing host)))
+    (setf (run-count run) clautolisp.drawing:*drawing-modification-count*
+          (run-header run) (%header-values (run-drawing run))
+          (cador-open-command host) run)))
+
+(defun %run-can-go-on-p (host run)
+  "Whether nothing but the open command changed the drawing since it started."
+  (and (eq (run-drawing run) (cador-active-drawing host))
+       (eql (run-count run) clautolisp.drawing:*drawing-modification-count*)
+       (or (run-snapshot run)
+           (eq (run-undo-entry run) (first (funcall 'undo-state-entries (funcall '%undo-state host)))))))
+
+(defun %take-run-back (host run)
+  "Put the drawing back as it was before RUN; what the program set since stays."
+  (flet ((restored-p (name)
+           (and (drawing-saved-sysvar-p name)
+                (or (null (run-header run))
+                    (let ((cell (gethash name (clautolisp.drawing:drawing-header-variables
+                                               (run-drawing run)))))
+                      (or (null cell)
+                          (equalp (sysvar-cell-value cell) (gethash name (run-header run)))))))))
+    (let ((snapshot (or (run-snapshot run) (cdr (run-undo-entry run)))))
+      (when (run-undo-entry run) (funcall '%undo-forget-newest host))
+      (clautolisp.drawing:restore-drawing (run-drawing run) snapshot
+                                          :header-variable-p #'restored-p)))
+  (setf (gethash host *ucs-previous-stacks*) (run-previous-ucss run)))
+
+(defun %start-run (host name tokens lisp)
+  "Record the undo step of the top-level command NAME (undo.lisp). Its COMMAND-RUN, or NIL when it
+cannot stay open."
+  (let ((before (first (funcall 'undo-state-entries (funcall '%undo-state host)))))
+    (funcall 'cador-undo-record-command host name)
+    (unless (or lisp (member name *commands-of-one-call* :test #'string-equal)
+                clautolisp.autolisp-runtime:*command-synchronous-p*)
+      (let ((entry (first (funcall 'undo-state-entries (funcall '%undo-state host)))))
+        (make-command-run :name name :tokens tokens :drawing (cador-active-drawing host)
+                          :undo-entry (and (not (eq entry before)) entry)
+                          :count clautolisp.drawing:*drawing-modification-count*
+                          :previous-ucss (gethash host *ucs-previous-stacks*))))))
+
+(defun %known-command-token-p (host token)
+  (let ((name (and (stringp token) (%command-name token))))
+    (and name (gethash (%resolve-command-name host name) *cador-commands*) t)))
+
+(defun %go-on-with-command (host run new)
+  "Run the open command RUN again with the tokens NEW after its own. When it takes none of them,
+they are a command of their own when they start with one, and so when it only has no such option;
+otherwise the first of them is refused, and it stays open."
+  (let ((old (run-tokens run)))
+    (%take-run-back host run)
+    (let ((again (catch 'not-continued
+                   (let ((*continued-tokens* new))
+                     (%execute-token-list host (append old new)))
+                   nil)))
+      (when again
+        (%take-run-back host again)
+        (%execute-token-list host old)
+        (cond ((or (equal (first new) "") (%known-command-token-p host (first new)))
+               (setf (cador-open-command host) nil)
+               (%execute-token-list host new))
+              ;; what it refuses changes nothing
+              ((rest new) (%execute-command-tokens host (rest new))))))))
+
 (defun %split-string-on (character string)
   (loop with start = 0
         for pos = (position character string :start start)
@@ -94,6 +211,7 @@ so a host that never sets CMDECHO keeps echoing. system-variables.issue
 
 (defun %command-token-number (token)
   "The double-float value of a numeric command TOKEN, or NIL."
+  (%note-input-end token)
   (when (%numeric-token-p token)
     (let ((value (ignore-errors
                    (let ((*read-default-float-format* 'double-float))
@@ -136,6 +254,7 @@ so a host that never sets CMDECHO keeps echoing. system-variables.issue
 (defun %command-token-point (token)
   "The 3D doubles list of a command TOKEN that is a point, or NIL. In the UCS for a command that
 draws, in the world for another one."
+  (%note-input-end token)
   (when (stringp token)
     (or (and *command-points* (copy-list (gethash token *command-points*)))
         (multiple-value-bind (given kind) (%token-coordinates token)
@@ -184,10 +303,12 @@ the name and each dash form is registered explicitly in the dispatch."
 (defun %command-option-p (token &rest spellings)
   "True when TOKEN spells one of the command-option SPELLINGS,
 tolerating the \"_\" non-localized prefix."
-  (and (stringp token)
-       (member (string-left-trim "_" token) spellings
-               :test #'string-equal)
-       t))
+  (%note-input-end token)
+  (when (and (stringp token)
+             (member (string-left-trim "_" token) spellings
+                     :test #'string-equal))
+    (push token *options-taken*)
+    t))
 
 (defun %current-layer-name (host)
   (let ((cell (ignore-errors (cador-sysvar host "CLAYER"))))
@@ -258,6 +379,7 @@ LINE entities; Close appends the closing segment."
            (setf closed t)
            (pop tokens)
            (return))
+          ((%command-option-p token "u" "undo") (pop points) (pop tokens))
           (t
            (when (%refused-point-token-p token "UNDO" "CLOSE" "ANNULER" "CLORE")
              (%note-refused-input "~A, which LINE refuses" token))
@@ -473,6 +595,7 @@ Returns \(values ENTITY-HANDLES REMAINING-TOKENS)."
       (let ((token (first tokens)))
         (cond
           ((null tokens) (return))
+          ((%note-input-end token) (return))
           ((%entsel-token-p token)
            (let ((entity (%entsel-entity host token)))
              (when entity (pushnew entity entities)))
@@ -802,8 +925,8 @@ forms (End, chord Length, Direction, Radius) degrade to record-only."
        tokens))))
 
 (defun %cmd-pline (host tokens)
-  "PLINE: vertex points until Close/RETURN -> one LWPOLYLINE. The Arc/Width/
-Halfwidth/Length/Undo sub-keywords are consumed (their parameters skipped) so
+  "PLINE: vertex points until Close/RETURN -> one LWPOLYLINE; Undo takes the last
+point back. The Arc/Width/Halfwidth/Length sub-keywords are consumed (their parameters skipped) so
 the polyline still forms through the entered vertices; arc bulges are not
 modelled (a straight-segment approximation)."
   (let ((points '()) (closed nil))
@@ -815,7 +938,8 @@ modelled (a straight-segment approximation)."
           ((%command-token-point token)
            (push (%command-token-point token) points) (pop tokens))
           ((%command-option-p token "c" "close") (setf closed t) (pop tokens) (return))
-          ((%command-option-p token "a" "arc" "l" "line" "u" "undo") (pop tokens))
+          ((%command-option-p token "u" "undo") (pop points) (pop tokens))
+          ((%command-option-p token "a" "arc" "l" "line") (pop tokens))
           ((%command-option-p token "w" "width" "h" "halfwidth")
            (pop tokens)
            (when (%command-token-number (first tokens)) (pop tokens))  ; start
@@ -1064,85 +1188,15 @@ colour name: red yellow green cyan blue magenta white), or NIL."
                            :test #'string-equal)))
           (and i (1+ i))))))
 
-(defun %apply-layer-state-option (host name option)
-  "Apply the -LAYER state OPTION (a lower-case keyword or its abbreviation:
-on off f freeze t thaw lo lock u unlock) to layer NAME, if it exists."
-  (when (cador-find-table-record host :layer name)
-    (let ((flags (or (%layer-record-group host name 70) 0))
-          (color (or (%layer-record-group host name 62) 7)))
-      (flet ((flag (bit on) (%set-layer-record-group
-                             host name 70 (if on (logior flags bit) (logandc2 flags bit)))))
-        (cond
-          ((member option '("lo" "lock") :test #'string=) (flag 4 t))
-          ((member option '("u" "unlock") :test #'string=) (flag 4 nil))
-          ((member option '("f" "freeze") :test #'string=) (flag 1 t))
-          ((member option '("t" "thaw") :test #'string=) (flag 1 nil))
-          ((string= option "off") (%set-layer-record-group host name 62 (- (abs color))))
-          ((string= option "on") (%set-layer-record-group host name 62 (abs color))))))))
-
-(defun %cmd-layer (host tokens)
-  "LAYER / -LAYER: an option loop until RETURN. New/Make create layer records
-(Make also sets CLAYER, Set sets CLAYER to a layer there is); Color
-and Ltype are applied to the named layer; the state keywords
-(On/Off/Freeze/Thaw/Lock/Unlock/Plot) are consumed. Comma-separated name lists
-are honoured (New/Off/... accept them)."
-  (flet ((names (token) (%split-string-on #\, token)))
-    (loop
-      (let ((token (first tokens)))
-        (cond
-          ((null tokens) (return))
-          ((equal token "") (pop tokens) (return))
-          ((%command-option-p token "n" "new")
-           (pop tokens)
-           (when (%plain-string-token (first tokens))
-             (mapc (lambda (n) (%ensure-layer host n)) (names (pop tokens)))))
-          ((%command-option-p token "m" "make")
-           (pop tokens)
-           (when (%plain-string-token (first tokens))
-             (let ((n (pop tokens))) (%ensure-layer host n)
-               (cador-set-sysvar host "CLAYER" n))))
-          ;; Set does not make a layer: a name the drawing lacks changes nothing
-          ;; on AutoCAD 2022 and BricsCAD V25 / V27 (probe-catalogue-gaps-8.lsp).
-          ((%command-option-p token "s" "set")
-           (pop tokens)
-           (when (%plain-string-token (first tokens))
-             (let ((n (pop tokens)))
-               (if (cador-find-table-record host :layer n)
-                   (cador-set-sysvar host "CLAYER" n)
-                   (%note-refused-input "~A, a layer that LAYER does not find" n)))))
-          ((%command-option-p token "c" "color" "colour")
-           (pop tokens)
-           (let* ((color (and (%plain-string-token (first tokens)) (pop tokens)))
-                  (who (and (%plain-string-token (first tokens)) (pop tokens)))
-                  (aci (and color (%layer-color-number color))))
-             (when who
-               (dolist (n (names who))
-                 (%ensure-layer host n)
-                 (when aci
-                   ;; An OFF layer stays off: its colour keeps the minus sign.
-                   (let ((old (or (%layer-record-group host n 62) 7)))
-                     (%set-layer-record-group host n 62 (if (minusp old) (- aci) aci))))))))
-          ((%command-option-p token "l" "ltype" "linetype")
-           (pop tokens)
-           (let ((lt (and (%plain-string-token (first tokens)) (pop tokens)))
-                 (who (and (%plain-string-token (first tokens)) (pop tokens))))
-             (declare (ignore lt))
-             (when who (mapc (lambda (n) (%ensure-layer host n)) (names who)))))
-          ;; The state options change the named layers' group 70 / 62 as
-          ;; AutoCAD does: Freeze/Thaw bit 1, LOck/Unlock bit 4, OFF/ON the
-          ;; sign of the colour (layer-record-entmod-and-layer-lock;
-          ;; AutoCAD 2022 measured -LAYER _LOck setting bit 4).
-          ((%command-option-p token "on" "off" "f" "freeze" "t" "thaw"
-                                    "lo" "lock" "u" "unlock")
-           (let ((option (string-downcase (string-left-trim "_." (pop tokens)))))
-             (when (%plain-string-token (first tokens))
-               (dolist (n (names (pop tokens)))
-                 (%apply-layer-state-option host n option)))))
-          ((%command-option-p token "p" "plot" "a" "?")
-           (pop tokens)
-           (when (%plain-string-token (first tokens)) (pop tokens)))
-          (t (return)))))
-    tokens))
+(defun %ensure-linetype (host name)
+  (unless (cador-find-table-record host :ltype name)
+    (cador-add-table-record
+     host (make-symbol-table-record
+           :kind :ltype :name name
+           :data (list (cons 0 "LTYPE") (cons 2 name) (cons 70 0)
+                       (cons 3 "") (cons 72 65) (cons 73 0)
+                       (cons 40 0.0d0)))))
+  name)
 
 (defun %cmd-linetype (host tokens)
   "LINETYPE / -LINETYPE: Load creates an :ltype record (its definition file is
@@ -1157,14 +1211,9 @@ ends at RETURN."
          (pop tokens)
          (when (%plain-string-token (first tokens))
            (let ((n (pop tokens)))
-             (unless (cador-find-table-record host :ltype n)
-               (cador-add-table-record
-                host (make-symbol-table-record
-                      :kind :ltype :name n
-                      :data (list (cons 0 "LTYPE") (cons 2 n) (cons 70 0)
-                                  (cons 3 "") (cons 72 65) (cons 73 0)
-                                  (cons 40 0.0d0)))))
-             (when (%plain-string-token (first tokens)) (pop tokens))))) ; file
+             (%ensure-linetype host n)
+             ;; its file; RETURN for the usual one
+             (when (stringp (first tokens)) (pop tokens)))))
         ((%command-option-p token "s" "set")
          (pop tokens)
          (when (%plain-string-token (first tokens))
@@ -1337,6 +1386,23 @@ that AutoCAD has and cador has not is no error: the notice says it."
      token)))
 
 (defun %execute-command-tokens (host tokens)
+  "Interpret TOKENS, which may go on with the command the last call left open."
+  ;; each token its own object: see *COMMAND-POINTS*
+  (setf tokens (mapcar (lambda (token) (if (stringp token) (copy-seq token) token)) tokens)
+        *options-taken* '())
+  (if (or (plusp *cador-command-nesting*)
+          clautolisp.autolisp-runtime:*command-synchronous-p*)
+      (%execute-token-list host tokens)
+      (let ((open (shiftf (cador-open-command host) nil)))
+        (if (and tokens open
+                 (not (and (stringp (first tokens))
+                           (%explicit-command-token-p (string-left-trim "_" (first tokens)))))
+                 (%run-can-go-on-p host open))
+            (%go-on-with-command host open tokens)
+            (%execute-token-list host tokens))))
+  nil)
+
+(defun %execute-token-list (host tokens)
   "Interpret TOKENS — one HOST-COMMAND call's normalized sequence —
 executing the drawing commands the engine knows, and the LISP commands
 registered with vlax-add-cmd; the first unknown command name stops
@@ -1347,22 +1413,22 @@ LISP error), but for a COMMAND-S that starts with a name AutoCAD does not know
 fails, and an unknown command, are reported on the console with a `; cador:'
 notice (subject to CMDECHO, as the echo is) instead of vanishing: either is
 clautolisp declining what the program asked for (cador-4 slice 4)."
-  ;; each token its own object: see *COMMAND-POINTS*
-  (setf tokens (mapcar (lambda (token) (if (stringp token) (copy-seq token) token)) tokens))
   (loop with first = tokens
+        with continued = *continued-tokens*
         while tokens
         do (let* ((refused (%bare-international-name host (first tokens)))
                   (name (%resolve-command-name host (%command-name (first tokens))))
                   (handler (and name (not refused) (gethash name *cador-commands*)))
                   (lisp (and name (not refused) (not handler)
-                             (%registered-lisp-command host name))))
-             ;; undo.lisp: a top-level command is one undo step.
-             (when (and (or handler lisp) (zerop *cador-command-nesting*))
-               (funcall 'cador-undo-record-command host name))
+                             (%registered-lisp-command host name)))
+                  (run (and (or handler lisp) (zerop *cador-command-nesting*)
+                            (%start-run host name tokens lisp))))
              (cond (handler
                     (%signal-command-event :vlr-commandwillstart name)
                     (multiple-value-bind (rest ok modified refused-input)
                         (let ((*pending-modified-entities* '())
+                              (*command-run* run)
+                              
                               (*command-copies* '())
                               (*command-input-refused* nil))
                           (multiple-value-bind (rest ok)
@@ -1370,7 +1436,12 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                                                             (1+ *cador-command-nesting*)))
                                                       (funcall '%call-in-ucs host name
                                                                (lambda ()
-                                                                 (prog1 (funcall handler host (rest tokens))
+                                                                 (prog1 (remove +input-end+
+                                                                                (funcall handler host
+                                                                                         (if run
+                                                                                             (append (rest tokens)
+                                                                                                     (list +input-end+))
+                                                                                             (rest tokens))))
                                                                    (when *command-copies*
                                                                      (funcall '%copy-groups host
                                                                               (reverse *command-copies*)))))))
@@ -1390,6 +1461,14 @@ clautolisp declining what the program asked for (cador-4 slice 4)."
                         (clautolisp.autolisp-runtime:report-vendor-crash
                          "COMMAND-S" refused-input :autocad "AutoCAD crashes"))
                       (unless ok (return))
+                      (when continued
+                        ;; the first command alone goes on
+                        (let ((new (shiftf continued nil)))
+                          (when (or (<= (length new) (length rest))
+                                    (and (%known-command-token-p host (first new))
+                                         (not (member (first new) *options-taken*))))
+                            (throw 'not-continued run))))
+                      (when (and run (null rest)) (%close-run host run))
                       (setf tokens rest)))
                    ;; A LISP command: its own errors are the program's to see.
                    (lisp (%signal-command-event :vlr-commandwillstart name)

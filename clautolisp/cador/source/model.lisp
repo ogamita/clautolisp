@@ -137,6 +137,11 @@ specified table of the session's locale and product (command-aliases.lisp).")
                              :accessor cador-helix-choices
                              :documentation "(TURNS LEFT) of the last command
 HELIX: what the next one proposes.")
+   (open-command             :initform nil
+                             :accessor cador-open-command
+                             :documentation "The COMMAND-RUN of the command
+whose input ended before it did, which the next COMMAND may go on with, or
+NIL (command-continuation in command-api.lisp).")
    (prompt-stream            :initform nil
                              :accessor cador-prompt-stream
                              :documentation "Optional input stream

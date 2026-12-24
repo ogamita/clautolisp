@@ -1,0 +1,26 @@
+# -*- mode:org; coding:utf-8 -*-
+#+TITLE: What is left of commands given over several calls, and of -LAYER
+#+STATUS: DEFERRED
+#+PRIORITY: P3
+#+TYPE: parity
+#+DEPENDS: -
+#+BRANCH: -
+
+Since 2.6.105 a command can be given over several calls of COMMAND, and -LAYER has its options, as
+BricsCAD V26 (macOS) answered on 2026-12-24 to =probes/sunset/probe-command-over-calls.lsp= and
+=probes/sunset/probe-layer-command.lsp=.
+
+When the next call goes on with an open command, cador puts the drawing back as it was before the command
+and runs it again with all the input (=command-api.lisp=, "A command over several calls of COMMAND").
+
+Left:
+
+- run both probes on AutoCAD 2022, and on BricsCAD V25 / V27.
+- a program that changes the drawing between the calls (=entmake=, =entmod=, ActiveX): the open command ends
+  here with what it has; BricsCAD goes on with it. A setvar does not end it.
+- =(command "_.CIRCLE" ...)= while LINE is open: BricsCAD gives these to LINE, which refuses the name and
+  takes the points. Here a name after a dot always starts a new command, on purpose: programs that forget
+  the last "" draw what they mean to.
+- each run fires the reactors again, and handles are skipped.
+- TEXT with a point for its height: BricsCAD goes on, cador ends the command.
+- -LAYER: the options stAte, MATerial and rEconcile read one value and do nothing; "?" lists nothing.

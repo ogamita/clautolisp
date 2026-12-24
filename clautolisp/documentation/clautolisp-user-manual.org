@@ -2002,6 +2002,13 @@ provides that surface through the host backend:
   headless. Every call is still recorded on the command log
   (~clal-command-log~) and echoed per ~CMDECHO~; commands outside the
   engine's subset remain record-only.
+- A command may be given over several calls:
+  ~(command "_.PLINE") (foreach p points (command p)) (command "")~. In
+  between it is open: ~CMDACTIVE~ is 1, ~CMDNAMES~ has its name, and the
+  drawing has what the command made so far. ~(command)~ ends it, and so
+  does a command whose name comes after a dot, as in ~"_.LINE"~. When the
+  program changes the drawing in between, with ~entmake~ for instance, the
+  open command ends with what it has.
 - A ~(command ...)~ argument may be a *selection set* (the vendor
   contract for object-selection prompts): ~(command "._erase" ss "")~
   erases the set's members (and their subentity runs); ~MOVE~ and
