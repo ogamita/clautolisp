@@ -214,7 +214,7 @@ and itself rotated when ROTATE-ITEMS."
                                     (cons 10 (list (first p) (second p) 0.0d0))))))))
 
 (defun %cmd-divide (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host (list (first tokens)))
+  (multiple-value-bind (entities rest) (%command-selection host (list (first tokens)) :groups nil)
     (declare (ignore rest))
     (let ((n (%command-token-number (second tokens))))
       (when (and entities n (>= n 2))
@@ -225,7 +225,7 @@ and itself rotated when ROTATE-ITEMS."
       (nthcdr (if (and entities n) 2 1) tokens))))
 
 (defun %cmd-measure (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host (list (first tokens)))
+  (multiple-value-bind (entities rest) (%command-selection host (list (first tokens)) :groups nil)
     (declare (ignore rest))
     (let ((step (%command-token-number (second tokens))))
       (when (and entities step (plusp step))
@@ -239,7 +239,7 @@ and itself rotated when ROTATE-ITEMS."
 ;;; Measured: a circle selected, then "5,5" "2" -> a CIRCLE at (5,5) r 2,
 ;;; with the selected object's layer and properties.
 (defun %cmd-addselected (host tokens)
-  (multiple-value-bind (entities rest) (%command-selection host (list (first tokens)))
+  (multiple-value-bind (entities rest) (%command-selection host (list (first tokens)) :groups nil)
     (declare (ignore rest))
     (let ((source (first entities)))
       (if (null source)

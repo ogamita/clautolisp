@@ -1509,6 +1509,25 @@ differ are not those of the product; the curve is.
 Measured on the same versions by ~probe-entmake-hatch~, ~probe-entmake-raster~, ~probe-entmake-objects~
 and ~probe-entmake-solids~ in ~probes/sunset/~ (2026-12-24).
 
+*** Groups of entities
+
+~-GROUP~ makes and changes groups: Order, Add, Remove, Explode, REName, Selectable and Create, which RETURN
+means too; the name ~*~ makes a group without a name (~*A1~, ~*A2~...; a number is not used again). ~UNGROUP~
+takes ~_Name~ and a name, or an entity.
+
+- With the variable ~PICKSTYLE~ at 1 or 3, whatever selects an entity in a command -- its name, a selection
+  set, a point, a window -- selects the selectable groups it is in, whole. So do ~ssget~ at a point and in a
+  window; ~(ssget "_X")~ does not. In a selection, ~_G~ and a name take a group, ~_R~ removes (whole groups too),
+  ~_A~ adds again.
+- ~COPY~, ~MIRROR~ and the arrays put the copies in a new group without a name, with the same description, when
+  all the entities of a selectable group are copied.
+- An erased entity is not listed in its group, and is again when ~entdel~ brings it back.
+- ~GROUP~ takes entities, with ~_Name~ and ~_Description~ before them, on AutoCAD; on BricsCAD it has the
+  prompts of ~-GROUP~. BricsCAD's ~UNGROUP~ finds no group for an entity given by its name.
+
+Measured on BricsCAD V26 by ~probe-group-commands~ and ~probe-group-commands-2~ in ~probes/sunset/~
+(2026-12-24). AutoCAD's part follows its documentation and is not measured yet.
+
 *** cadtui localisation dictionaries
 
 Under ~--host cadtui~ the interaction language and the CAD vocabulary are
